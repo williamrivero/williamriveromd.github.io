@@ -659,6 +659,7 @@ def disaster_practice_main(tt, cases):
   <div class="section-tag">Start here &middot; a sample case</div>
   <h2>How to use the drills: a sample typhoon week</h2>
   <p>A fictional 24-station unit runs all three tools before and during typhoon season. Each sample below is fully worked: load it to see the finished result and how the facilitator reads it, then clear it and run your own.</p>
+  {explainer_embed.embed("disaster-drills")}
   <div class="rl-sample-box"><ol class="rl-steps">
     <li><b>Run the tabletop.</b> The facilitator picks &ldquo;Typhoon: Signal No. 3 by Thursday,&rdquo; starts the clock and reads each inject aloud; the team decides out loud, and the recorder taps each action as it is said. The sample shows six injects over about 40 minutes, the actions the team said with how long each took, two actions nobody said, and the timeline for the hot wash.
       <br><button type="button" class="rl-btn" data-dp-sample="dp-tt">Load the worked exercise</button></li>

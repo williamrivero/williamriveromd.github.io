@@ -44,6 +44,12 @@ VIDEOS = [
      "desc": "More than 250 free clinical calculators across every specialty: search, sample data, shared patient inputs, "
              "formulas and sources, and one download for use with no signal.",
      "tool": "/guides/calculators", "tool_label": "Open the calculators", "script": "calculo"},
+    {"name": "disaster-drills", "video": "/videos/academy/disaster-drills-explainer.mp4",
+     "poster": "videos/academy/disaster-drills-explainer.jpg",
+     "title": "Disaster Drills: a cartoon explainer",
+     "desc": "How a dialysis unit runs the Disaster Drills lab: a tabletop simulator, a call-down drill timer and an "
+             "evacuation sheet, plus ten branching cases. Free, and nothing leaves your device.",
+     "tool": "/academy/disaster-preparedness-practice", "tool_label": "Open Disaster Drills", "script": "disaster-drills"},
     {"name": "paratus", "video": "/videos/paratus/paratus-explainer.mp4",
      "poster": "videos/paratus/paratus-explainer.jpg",
      "title": "Meet Paratus: a cartoon explainer",

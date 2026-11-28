@@ -11,6 +11,6 @@ Pipeline: Piper each line -> pad 0.5 s / 0.8 s -> timeline.json -> render.py -> 
 Pages show them in a `details.rl-xpl` ("Watch the 1-minute explainer", preload none, transcript).
 Clinical lines need Dr. Rivero's check.
 
-Per-explainer voices: Lessac (female guide) for megacode, med-scheduler, interaction-checker, calculo; Ryan high (male guide, `head.js` in `paratus/`) for paratus and drug-index (same guide, teal badge; `still.py` renders check frames). `tl.py` builds `timeline.json` + `voice.wav` from `s1..sN.wav`; `render.py [scene ...]` re-renders only the listed scenes.
+Per-explainer voices: Lessac (female guide) for megacode, med-scheduler, interaction-checker, calculo, disaster-drills (folder has head.js / scenes.js / tail.js, cat them into anim.html); Ryan high (male guide, `head.js` in `paratus/`) for paratus and drug-index (same guide, teal badge; `still.py` renders check frames). `tl.py` builds `timeline.json` + `voice.wav` from `s1..sN.wav`; `render.py [scene ...]` re-renders only the listed scenes.
 
 Embedding (Nov 28 2026): every page shows an explainer as a small thumbnail card that opens a full-width video lightbox, from `explainer_embed.py` at the repo root (add the video to its `VIDEOS`). The watch pages keep their own full player.
