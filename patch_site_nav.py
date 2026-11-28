@@ -118,7 +118,7 @@ def patch_text(text: str, tag: str):
 
 def pages():
     for pat in ("*.html", "guides/*.html", "academy/*.html", "drugs/*.html",
-                "drugs/supplements/*.html", "drugs/category/*.html"):
+                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html"):
         yield from sorted(ROOT.glob(pat))
 
 

@@ -30,8 +30,16 @@
 <style>
 :root{--navy:#1f3864;--teal:#1a6b72;--dteal:#0e4a50;--text:#1e2a38;--mid:#475569;--bg:#f4f7f9;}
 *{box-sizing:border-box;} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;}
-.top{background:var(--navy);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;} .top a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em;}
-.top .all{font-weight:700;font-size:14px;letter-spacing:0;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;} .top .all:hover{background:rgba(255,255,255,.12);}
+.site-header{background:#1F3864;padding:0 24px;display:flex;align-items:center;justify-content:center;justify-content:safe center;gap:22px;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.08);}
+.site-header .brand,.header-nav a{color:rgba(255,255,255,.75);text-decoration:none;font:600 .78rem/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;transition:color .2s;white-space:nowrap;}
+.site-header .brand{flex-shrink:0;}
+.header-nav{display:flex;gap:22px;align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none;}
+.header-nav::-webkit-scrollbar{display:none;}
+.site-header .brand:hover,.header-nav a:hover{color:#fff;}
+.header-nav a.is-current{color:#d4af4f;pointer-events:none;}
+.crumb{display:inline-block;margin:0 0 6px;font:700 14px/1.2 Inter,system-ui,sans-serif;color:#0e4a50;text-decoration:none;}
+.crumb:hover{text-decoration:underline;}
+@media print{.site-header{display:none!important;}}
 .more{margin:14px 0 0;font-size:15px;} .more a{color:var(--dteal);font-weight:700;}
 main{max-width:980px;margin:0 auto;padding:26px 18px 40px;}
 h1{font-size:clamp(24px,4vw,36px);line-height:1.2;margin:4px 0 10px;color:var(--navy);}
@@ -49,8 +57,12 @@ footer{text-align:center;font-size:13.5px;color:#64748b;padding:18px;} footer a{
 </style>
 </head>
 <body>
-<div class="top"><a href="/">RENAL CARE MATTERS</a><a class="all" href="/watch/">All videos</a></div>
+<header class="site-header">
+  <a href="https://renalcarematters.com" class="brand">HOME</a>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology.html">PHYSIOLOGY</a><a href="/guides/nephrology-atlas.html">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.96c21ab503.js"></script>
+</header>
 <main>
+<a class="crumb" href="/watch/">&lsaquo; All videos</a>
 <h1>Renal Care Academy study tools: a cartoon explainer</h1>
 <p class="lead">How to move through an Academy module and use every study tool: the section bar and search, Listen, highlights, notes and bookmarks, glossary lookup, interactive cases, the review deck, preceptor sign-off, resume, the certificate and the Schola app for offline study.</p>
 <div class="player"><video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="/videos/academy/study-tools-explainer.jpg" width="1280" height="720"><source src="/videos/academy/study-tools-explainer.mp4" type="video/mp4"></video></div>

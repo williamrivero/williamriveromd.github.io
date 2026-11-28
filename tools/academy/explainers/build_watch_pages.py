@@ -87,6 +87,30 @@ def duration(path: Path) -> str:
     return f"{s // 60}:{s % 60:02d}"
 
 
+def site_header() -> str:
+    """The site header every page carries (HOME + the plain link row, replaced by the menu script). Nov 29 2026,
+    Dr. Rivero: "the top nav bar menus of the watch page has to follow the other pages". patch_site_nav.py also
+    scans watch/, so later menu changes reach these pages."""
+    import sys
+    sys.path.insert(0, str(REPO))
+    import patch_site_nav as psn
+    links = "".join(f'<a href="{href}">{label}</a>' for _, label, href in psn.NAV_ORDER)
+    return (f'<header class="site-header">\n  <a href="https://renalcarematters.com" class="brand">HOME</a>\n'
+            f'  <nav class="header-nav">{links}</nav>{psn.script_tag()}\n</header>')
+
+
+HEADER_CSS = """.site-header{background:#1F3864;padding:0 24px;display:flex;align-items:center;justify-content:center;justify-content:safe center;gap:22px;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.08);}
+.site-header .brand,.header-nav a{color:rgba(255,255,255,.75);text-decoration:none;font:600 .78rem/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;transition:color .2s;white-space:nowrap;}
+.site-header .brand{flex-shrink:0;}
+.header-nav{display:flex;gap:22px;align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none;}
+.header-nav::-webkit-scrollbar{display:none;}
+.site-header .brand:hover,.header-nav a:hover{color:#fff;}
+.header-nav a.is-current{color:#d4af4f;pointer-events:none;}
+.crumb{display:inline-block;margin:0 0 6px;font:700 14px/1.2 Inter,system-ui,sans-serif;color:#0e4a50;text-decoration:none;}
+.crumb:hover{text-decoration:underline;}
+@media print{.site-header{display:none!important;}}"""
+
+
 def card(v: dict, dur: str, out: Path) -> None:
     im = Image.open(REPO / v["poster"]).convert("RGB")
     w, h = 1200, 630
@@ -160,8 +184,7 @@ PAGE = """<!DOCTYPE html>
 <style>
 :root{{--navy:#1f3864;--teal:#1a6b72;--dteal:#0e4a50;--text:#1e2a38;--mid:#475569;--bg:#f4f7f9;}}
 *{{box-sizing:border-box;}} body{{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;}}
-.top{{background:var(--navy);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;}} .top a{{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em;}}
-.top .all{{font-weight:700;font-size:14px;letter-spacing:0;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;}} .top .all:hover{{background:rgba(255,255,255,.12);}}
+{header_css}
 .more{{margin:14px 0 0;font-size:15px;}} .more a{{color:var(--dteal);font-weight:700;}}
 main{{max-width:980px;margin:0 auto;padding:26px 18px 40px;}}
 h1{{font-size:clamp(24px,4vw,36px);line-height:1.2;margin:4px 0 10px;color:var(--navy);}}
@@ -179,8 +202,9 @@ footer{{text-align:center;font-size:13.5px;color:#64748b;padding:18px;}} footer 
 </style>
 </head>
 <body>
-<div class="top"><a href="/">RENAL CARE MATTERS</a><a class="all" href="/watch/">All videos</a></div>
+{header}
 <main>
+<a class="crumb" href="/watch/">&lsaquo; All videos</a>
 <h1>{title}</h1>
 <p class="lead">{desc}</p>
 <div class="player"><video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="/{poster}" width="1280" height="720"><source src="{video}" type="video/mp4"></video></div>
@@ -215,10 +239,7 @@ GROUPS = [
 INDEX_CSS = """<style id="vi-css">
 :root{--navy:#1f3864;--teal:#1a6b72;--dteal:#0e4a50;--text:#1e2a38;--mid:#475569;--bg:#f4f7f9;}
 *{box-sizing:border-box;} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;}
-.top{background:var(--navy);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
-.top a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em;}
-.top .all{font-weight:700;font-size:14px;letter-spacing:0;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;}
-.top .all:hover{background:rgba(255,255,255,.12);}
+__HEADER_CSS__
 .vi-hero{background:linear-gradient(135deg,#e2f1ee 0%,#eef2fb 55%,#fdf4ea 100%);border-bottom:1px solid #dfe6f0;}
 .vi-hero .in{max-width:1120px;margin:0 auto;padding:34px 18px 28px;}
 .vi-tag{display:inline-block;font:800 12.5px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;color:var(--dteal);background:rgba(26,107,114,.12);border-radius:999px;padding:7px 12px;}
@@ -343,10 +364,10 @@ def build_index(durs: dict) -> None:
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <script type="application/ld+json">{jsonld}</script>
-{INDEX_CSS}
+{INDEX_CSS.replace("__HEADER_CSS__", HEADER_CSS)}
 </head>
 <body>
-<div class="top"><a href="/">RENAL CARE MATTERS</a><a class="all" href="/">Home</a></div>
+{site_header()}
 <div class="vi-hero"><div class="in">
 <span class="vi-tag">VIDEOS</span>
 <h1>{title}</h1>
@@ -382,7 +403,7 @@ def main() -> None:
                              "thumbnailUrl": f"{SITE}/images/og/watch/{v['name']}.jpg", "contentUrl": SITE + v["video"],
                              "duration": f"PT{int(dur.split(':')[0])}M{int(dur.split(':')[1])}S", "uploadDate": "2026-11-28",
                              "url": url, "inLanguage": "en"}).replace("</", "<\\/")
-        page = PAGE.format(title=html.escape(v["title"]), desc=html.escape(v["desc"]), url=url,
+        page = PAGE.format(header=site_header(), header_css=HEADER_CSS, title=html.escape(v["title"]), desc=html.escape(v["desc"]), url=url,
                            img=f"{SITE}/images/og/watch/{v['name']}.jpg", vurl=SITE + v["video"], jsonld=jsonld,
                            poster=v["poster"], video=v["video"], tool=v["tool"], tool_label=html.escape(v["tool_label"]),
                            tr_block=(f'<details><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else ""))
