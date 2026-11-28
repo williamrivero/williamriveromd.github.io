@@ -80,6 +80,7 @@ VIDEOS = [
 ]
 
 
+
 def duration(path: Path) -> str:
     s = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
                              capture_output=True, text=True, check=True).stdout.strip())
@@ -128,81 +129,7 @@ def transcript(v: dict) -> str:
     return html.escape(" ".join(p.read_text(encoding="utf-8").split("\n")).strip()) if p.exists() else ""
 
 
-PAGE = """<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · Renal Care Matters</title>
-<meta name="description" content="{desc}">
-<link rel="canonical" href="{url}">
-<meta property="og:type" content="video.other">
-<meta property="og:site_name" content="Renal Care Matters">
-<meta property="og:title" content="{title}">
-<meta property="og:description" content="{desc}">
-<meta property="og:url" content="{url}">
-<meta property="og:image" content="{img}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{title}: a frame from the video with a play button">
-<meta property="og:video" content="{vurl}">
-<meta property="og:video:secure_url" content="{vurl}">
-<meta property="og:video:type" content="video/mp4">
-<meta property="og:video:width" content="1280">
-<meta property="og:video:height" content="720">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{title}">
-<meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{img}">
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<script type="application/ld+json">{jsonld}</script>
-<style>
-:root{{--navy:#1f3864;--teal:#1a6b72;--dteal:#0e4a50;--text:#1e2a38;--mid:#475569;--bg:#f4f7f9;}}
-*{{box-sizing:border-box;}} body{{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;}}
-.top{{background:var(--navy);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;}} .top a{{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em;}}
-.top .all{{font-weight:700;font-size:14px;letter-spacing:0;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;}} .top .all:hover{{background:rgba(255,255,255,.12);}}
-.more{{margin:14px 0 0;font-size:15px;}} .more a{{color:var(--dteal);font-weight:700;}}
-main{{max-width:980px;margin:0 auto;padding:26px 18px 40px;}}
-h1{{font-size:clamp(24px,4vw,36px);line-height:1.2;margin:4px 0 10px;color:var(--navy);}}
-.lead{{font-size:16.5px;line-height:1.6;color:var(--mid);margin:0 0 18px;}}
-.player{{border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(15,30,46,.18);}}
-.player video{{display:block;width:100%;height:auto;}}
-.row{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px;}}
-.btn{{display:inline-flex;align-items:center;gap:8px;font:700 16px Inter,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:12px 20px;border:0;cursor:pointer;}}
-.btn-main{{background:var(--dteal);color:#fff;}} .btn-main:hover{{background:var(--teal);}}
-.btn-ghost{{background:#fff;color:var(--dteal);border:2px solid rgba(14,74,80,.35);}}
-.btn svg{{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}}
-details{{margin-top:16px;background:#fff;border:1px solid #dfe6f0;border-radius:12px;padding:10px 14px;}}
-summary{{cursor:pointer;font-weight:700;color:var(--mid);}} details p{{line-height:1.6;color:var(--mid);}}
-footer{{text-align:center;font-size:13.5px;color:#64748b;padding:18px;}} footer a{{color:inherit;}}
-</style>
-</head>
-<body>
-<div class="top"><a href="/">RENAL CARE MATTERS</a><a class="all" href="/watch/">All videos</a></div>
-<main>
-<h1>{title}</h1>
-<p class="lead">{desc}</p>
-<div class="player"><video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="/{poster}" width="1280" height="720"><source src="{video}" type="video/mp4"></video></div>
-<div class="row">
-<a class="btn btn-main" href="{tool}">{tool_label} &rarr;</a>
-<button type="button" class="btn btn-ghost" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>
-</div>
-{tr_block}
-<p class="more"><a href="/watch/">See all the how-to videos &rarr;</a></p>
-</main>
-<footer>&copy; 2026 renalcarematters.com &middot; <a href="/terms">Terms of use</a></footer>
-<script>(function(){{var b=document.getElementById('share'),l=b.querySelector('span'),u='{url}';
-b.addEventListener('click',function(){{if(navigator.share){{navigator.share({{title:document.title,url:u}}).catch(function(){{}});return;}}
-function done(m){{l.textContent=m;setTimeout(function(){{l.textContent='Share';}},2200);}}
-if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){{done('Link copied');}},function(){{prompt('Copy this link',u);}});else prompt('Copy this link',u);}});}})();</script>
-</body>
-</html>
-"""
-
-
-# ---------- the Videos page, /watch/ (Nov 29 2026, Dr. Rivero: "an index or landing page for all the watch pages") ----------
-# Groups in page order; a video in VIDEOS but in no group lands in "More videos", so a new explainer is never left out.
+# Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
     ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools"]),
     ("Emergency Readiness", "Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
@@ -211,43 +138,6 @@ GROUPS = [
      ["drug-index", "interaction-checker", "med-scheduler"]),
     ("Calculators and Calculo", "Clinical calculators across every specialty, online or offline.", ["calculo"]),
 ]
-
-INDEX_CSS = """<style id="vi-css">
-:root{--navy:#1f3864;--teal:#1a6b72;--dteal:#0e4a50;--text:#1e2a38;--mid:#475569;--bg:#f4f7f9;}
-*{box-sizing:border-box;} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;}
-.top{background:var(--navy);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
-.top a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em;}
-.top .all{font-weight:700;font-size:14px;letter-spacing:0;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;}
-.top .all:hover{background:rgba(255,255,255,.12);}
-.vi-hero{background:linear-gradient(135deg,#e2f1ee 0%,#eef2fb 55%,#fdf4ea 100%);border-bottom:1px solid #dfe6f0;}
-.vi-hero .in{max-width:1120px;margin:0 auto;padding:34px 18px 28px;}
-.vi-tag{display:inline-block;font:800 12.5px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;color:var(--dteal);background:rgba(26,107,114,.12);border-radius:999px;padding:7px 12px;}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:14px 0 10px;color:var(--navy);}
-.vi-lead{font-size:17px;line-height:1.6;color:var(--mid);margin:0;max-width:760px;}
-.vi-stats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;}
-.vi-stat{font:600 14px/1 Inter,system-ui,sans-serif;color:var(--mid);background:rgba(255,255,255,.8);border:1px solid #d9e1ea;border-radius:999px;padding:8px 13px;}
-.vi-stat b{color:var(--navy);}
-main{max-width:1120px;margin:0 auto;padding:8px 18px 40px;}
-.vi-group{margin:30px 0 0;}
-.vi-group h2{font-size:22px;margin:0 0 4px;color:var(--navy);display:flex;align-items:center;gap:10px;}
-.vi-group h2:before{content:"";width:5px;height:22px;border-radius:3px;background:var(--teal);}
-.vi-group .vi-gd{margin:0 0 14px;color:var(--mid);font-size:15px;line-height:1.5;}
-.vi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px;}
-.vi-grid .xpl.vi-card{display:flex;flex-direction:column;max-width:none;margin:0;padding:0;overflow:hidden;align-items:stretch;column-gap:0;}
-.vi-card .xpl-thumb{width:100%;border-radius:0;}
-.vi-card .xpl-play{width:58px;height:58px;margin:-29px 0 0 -29px;}
-.vi-card .xpl-play svg{width:26px;height:26px;}
-.vi-card .xpl-dur{font-size:12.5px;right:8px;bottom:8px;padding:4px 7px;}
-.vi-body{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;flex:1;}
-.vi-body h3{margin:0;font:800 17px/1.3 Inter,system-ui,sans-serif;color:var(--xpl-ac);}
-.vi-d{margin:0;font-size:14.5px;line-height:1.55;color:var(--mid);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.vi-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:4px;}
-.vi-acts a{font:700 13.5px/1 Inter,system-ui,sans-serif;text-decoration:none;color:var(--xpl-ac);border:1.5px solid color-mix(in srgb,var(--xpl-ac) 40%,transparent);border-radius:999px;padding:8px 12px;}
-.vi-acts a:hover{background:color-mix(in srgb,var(--xpl-ac) 8%,transparent);}
-.vi-note{margin:34px 0 0;padding:16px 18px;background:#fff;border:1px solid #dfe6f0;border-radius:12px;color:var(--mid);font-size:15px;line-height:1.6;}
-footer{text-align:center;font-size:13.5px;color:#64748b;padding:18px;} footer a{color:inherit;}
-@media (max-width:600px){.vi-hero .in{padding:26px 16px 22px;}.vi-grid{grid-template-columns:1fr;}}
-</style>"""
 
 
 def index_card(out: Path) -> None:
@@ -276,6 +166,241 @@ def index_card(out: Path) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     im.save(out, "JPEG", quality=84, optimize=True, progressive=True)
 
+# ---------- page shell: the same look as the site's own pages (Nov 29 2026, Dr. Rivero: "it has to follow the style of
+# the other pages as well") — site header and menu, Inter/Manrope, Auto/Light/Dim/Dark/E-paper with the round theme
+# button, a hero band (animated on the Videos page, like the Academy, Calculators and Drug Index heroes), site footer.
+# Dark rules use [data-theme~="dark"] so build_theme_dim.py does not re-date the Dim CSS site-wide; Dim follows them.
+
+def site_header() -> str:
+    """The site header every page carries (HOME + the plain link row, replaced by the menu script). patch_site_nav.py
+    also scans watch/, so later menu changes reach these pages."""
+    import sys
+    sys.path.insert(0, str(REPO))
+    import patch_site_nav as psn
+    links = "".join(f'<a href="{href}">{label}</a>' for _, label, href in psn.NAV_ORDER)
+    return (f'<header class="site-header">\n  <a href="https://renalcarematters.com" class="brand">HOME</a>\n'
+            f'  <nav class="header-nav">{links}</nav>{psn.script_tag()}\n</header>')
+
+
+def theme_block(rel: str) -> str:
+    """The current pre-paint theme bootstrap (same block patch_theme_modes.py writes), so a rebuild never strips it."""
+    import sys
+    sys.path.insert(0, str(REPO))
+    import patch_theme_modes as ptm
+    js = ptm.fingerprint(ptm.ASSETS / "theme.js", "theme", "js")
+    css = ptm.fingerprint(ptm.ASSETS / "theme-dim.css", "theme-dim", "css")
+    ep = ptm.fingerprint(ptm.ASSETS / "theme-epaper.css", "theme-epaper", "css")
+    gp = ptm.ASSETS / "theme-dim-groups.json"
+    groups = json.loads(gp.read_text(encoding="utf-8")) if gp.exists() else {}
+    return ptm.BOOT.replace("__DIM__", css).replace("__EPAPER__", ep).replace("__JS__", js).replace("__G__", groups.get(rel, ""))
+
+
+FONTS = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+         '<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;display=swap" onload="this.onload=null;this.rel=\'stylesheet\'">\n'
+         '<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;display=swap"></noscript>')
+
+BASE_CSS = """:root{--navy:#1F3864;--teal:#1A6B72;--dteal:#0e4a50;--gold:#d4af4f;--bg:#f4f6f9;--card:#fff;--text:#1e2a38;--text-mid:#3d4a5c;--muted:#5b6678;--border:#dde3ec;--soft:#eef2f7;}
+html[data-theme~="dark"]{--bg:#0f1724;--card:#172235;--text:#e6ebf2;--text-mid:#c3cbd8;--muted:#9ba6b8;--border:#2c3a52;--soft:#1d2a40;--teal:#4fb3b8;--dteal:#8fd3d8;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 Manrope,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;}
+a{color:var(--teal);}
+.site-header{background:#1F3864;padding:0 24px;display:flex;align-items:center;justify-content:center;justify-content:safe center;gap:22px;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2);border-bottom:1px solid rgba(255,255,255,.08);}
+.site-header .brand,.header-nav a{color:rgba(255,255,255,.75);text-decoration:none;font:600 .78rem/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;transition:color .2s;white-space:nowrap;}
+.site-header .brand{flex-shrink:0;}
+.header-nav{display:flex;gap:22px;align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none;}
+.header-nav::-webkit-scrollbar{display:none;}
+.site-header .brand:hover,.header-nav a:hover{color:#fff;}
+.header-nav a.is-current{color:#d4af4f;pointer-events:none;}
+.w-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#e2f1ee 0%,#eef2fb 52%,#fdf4ea 100%);border-bottom:1px solid var(--border);}
+html[data-theme~="dark"] .w-hero{background:linear-gradient(135deg,#0f2a2c 0%,#16203a 55%,#2a1f14 100%);}
+.w-hero .in{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:40px 20px 34px;}
+.w-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font:700 13.5px/1.3 Inter,system-ui,sans-serif;color:var(--muted);}
+.w-crumb a{color:var(--teal);text-decoration:none;} .w-crumb a:hover{text-decoration:underline;}
+.w-tag{display:inline-block;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dteal);background:rgba(26,107,114,.12);border:1px solid rgba(26,107,114,.22);border-radius:999px;padding:7px 12px;}
+html[data-theme~="dark"] .w-tag{background:rgba(143,211,216,.1);border-color:rgba(143,211,216,.3);}
+.w-hero h1{font:800 clamp(28px,4.6vw,46px)/1.12 Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--navy);margin:14px 0 10px;max-width:900px;}
+html[data-theme~="dark"] .w-hero h1{color:#fff;}
+.w-lead{font:400 17px/1.6 "Nunito Sans",Manrope,system-ui,sans-serif;color:var(--text-mid);margin:0;max-width:760px;}
+.w-stats{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;}
+.w-stat{font:600 14px/1 Inter,system-ui,sans-serif;color:var(--text-mid);background:rgba(255,255,255,.78);border:1px solid var(--border);border-radius:999px;padding:8px 13px;}
+.w-stat b{color:var(--navy);} html[data-theme~="dark"] .w-stat{background:rgba(23,34,53,.85);} html[data-theme~="dark"] .w-stat b{color:#fff;}
+.w-main{max-width:1120px;margin:0 auto;padding:10px 20px 48px;}
+footer.w-foot{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 16px 40px;border-top:1px solid var(--border);}
+footer.w-foot a{color:inherit;}
+.float-controls{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:9999;}
+.float-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(31,56,100,.18);background:#fff;color:#1f3864;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(15,30,46,.18);transition:transform .2s,box-shadow .2s;position:relative;}
+.float-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,30,46,.24);}
+.float-btn svg{width:20px;height:20px;}
+.float-tooltip{position:absolute;right:54px;top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(20,28,42,.92);color:#fff;font:600 12px/1 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.float-btn:hover .float-tooltip{opacity:1;}
+html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-color:rgba(255,255,255,.18);box-shadow:0 6px 20px rgba(0,0,0,.5);}
+@media (max-width:600px){.w-hero .in{padding:28px 16px 24px;}.w-main{padding:6px 16px 40px;}.float-controls{bottom:16px;right:16px;}}
+@media print{.site-header,.float-controls,.w-float{display:none!important;}.w-hero{background:none;}}"""
+
+FLOAT = ('<div class="float-controls">\n  <button class="float-btn" id="darkToggle" onclick="toggleDark()" aria-label="Change the appearance">'
+         '<span class="float-tooltip">Appearance</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+         'stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>\n</div>')
+
+FOOT = '<footer class="w-foot">&copy; 2026 renalcarematters.com &middot; <a href="/terms">Terms of use</a></footer>'
+
+
+def shell(rel: str, meta: str, css: str, body: str, tail: str = "") -> str:
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+{theme_block(rel)}<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{meta}
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+{FONTS}
+<style id="w-base">
+{BASE_CSS}
+</style>
+{css}
+</head>
+<body>
+{site_header()}
+{body}
+{FOOT}
+{FLOAT}
+{tail}
+</body>
+</html>
+"""
+
+
+SHARE_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/>'
+              '<circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>')
+
+WATCH_CSS = """<style id="w-watch">
+.player{border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(15,30,46,.18);margin-top:22px;}
+.player video{display:block;width:100%;height:auto;}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px;}
+.btn{display:inline-flex;align-items:center;gap:8px;font:700 16px Inter,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:12px 20px;border:0;cursor:pointer;}
+.btn-main{background:#0e4a50;color:#fff;} .btn-main:hover{background:#1A6B72;}
+.btn-ghost{background:var(--card);color:var(--dteal);border:2px solid rgba(14,74,80,.35);}
+html[data-theme~="dark"] .btn-ghost{border-color:rgba(143,211,216,.45);}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.w-tr{margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;}
+.w-tr summary{cursor:pointer;font-weight:700;color:var(--text-mid);} .w-tr p{line-height:1.65;color:var(--text-mid);}
+.more{margin:16px 0 0;font-size:15px;} .more a{font-weight:700;}
+</style>"""
+
+
+def watch_page(v: dict, dur: str) -> str:
+    n = v["name"]
+    url, img, vurl = f"{SITE}/watch/{n}", f"{SITE}/images/og/watch/{n}.jpg", SITE + v["video"]
+    title, desc = html.escape(v["title"]), html.escape(v["desc"])
+    m, s = (int(x) for x in dur.split(":"))
+    jsonld = json.dumps({"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": v["desc"],
+                         "thumbnailUrl": img, "contentUrl": vurl, "duration": f"PT{m}M{s}S", "uploadDate": "2026-11-28",
+                         "url": url, "inLanguage": "en"}).replace("</", "<\\/")
+    meta = f"""<title>{title} · Renal Care Matters</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="video.other">
+<meta property="og:site_name" content="Renal Care Matters">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{title}: a frame from the video with a play button">
+<meta property="og:video" content="{vurl}">
+<meta property="og:video:secure_url" content="{vurl}">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{img}">
+<script type="application/ld+json">{jsonld}</script>"""
+    tr = transcript(v)
+    tr_block = f'<details class="w-tr"><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else ""
+    body = f"""<section class="w-hero"><div class="in">
+<div class="w-crumb"><a href="/watch/">Videos</a><span aria-hidden="true">›</span><span>Cartoon explainer</span></div>
+<span class="w-tag">Video · {dur}</span>
+<h1>{title}</h1>
+<p class="w-lead">{desc}</p>
+</div></section>
+<main class="w-main">
+<div class="player"><video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="/{v["poster"]}" width="1280" height="720"><source src="{v["video"]}" type="video/mp4"></video></div>
+<div class="row">
+<a class="btn btn-main" href="{v["tool"]}">{html.escape(v["tool_label"])} &rarr;</a>
+<button type="button" class="btn btn-ghost" id="share">{SHARE_ICON}<span>Share</span></button>
+</div>
+{tr_block}
+<p class="more"><a href="/watch/">See all the how-to videos &rarr;</a></p>
+</main>"""
+    tail = f"""<script>(function(){{var b=document.getElementById('share'),l=b.querySelector('span'),u='{url}';
+b.addEventListener('click',function(){{if(navigator.share){{navigator.share({{title:document.title,url:u}}).catch(function(){{}});return;}}
+function done(m){{l.textContent=m;setTimeout(function(){{l.textContent='Share';}},2200);}}
+if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){{done('Link copied');}},function(){{prompt('Copy this link',u);}});else prompt('Copy this link',u);}});}})();</script>"""
+    return shell(f"watch/{n}.html", meta, WATCH_CSS, body, tail)
+
+
+# ---------- the Videos page, /watch/ (Nov 29 2026, Dr. Rivero: "an index or landing page for all the watch pages") ----------
+INDEX_CSS = """<style id="vi-css">
+.w-float{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+.vw-w,.vw-i{position:absolute;top:0;left:0;opacity:0;will-change:transform,opacity;}
+.vw-w{font:600 16px/1 Inter,system-ui,sans-serif;white-space:nowrap;}
+.vw-i svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.vw-c0{color:#1A6B72;} .vw-c1{color:#1f3864;} .vw-c2{color:#b45309;} .vw-c3{color:#6b46c1;}
+html[data-theme~="dark"] .vw-c0{color:#7fd6c4;} html[data-theme~="dark"] .vw-c1{color:#c7d2fe;} html[data-theme~="dark"] .vw-c2{color:#fcd34d;} html[data-theme~="dark"] .vw-c3{color:#c4b5fd;}
+.w-hero.vi-anim{background-size:240% 240%;animation:vw-shift 26s ease-in-out infinite alternate;}
+@keyframes vw-shift{0%{background-position:0% 0%;}50%{background-position:85% 40%;}100%{background-position:100% 100%;}}
+@keyframes vw-drift{0%{transform:translate(var(--x0),var(--y0)) rotate(var(--r));opacity:0;}12%,88%{opacity:var(--op);}100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r));opacity:0;}}
+@keyframes vw-rise{0%{transform:translate(var(--x0),0) rotate(var(--r));opacity:0;}15%,80%{opacity:var(--op);}100%{transform:translate(var(--x1),var(--rise)) rotate(var(--r2));opacity:0;}}
+@media (prefers-reduced-motion:reduce){.w-hero.vi-anim{animation:none;}.vw-w,.vw-i{animation:none!important;opacity:.09;}}
+.vi-group{margin:30px 0 0;}
+.vi-group h2{font:800 22px/1.25 Inter,system-ui,sans-serif;margin:0 0 4px;color:var(--text);display:flex;align-items:center;gap:10px;}
+.vi-group h2:before{content:"";width:5px;height:22px;border-radius:3px;background:var(--teal);}
+.vi-gd{margin:0 0 14px;color:var(--muted);font-size:15px;line-height:1.5;}
+.vi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px;}
+.vi-grid .xpl.vi-card{display:flex;flex-direction:column;max-width:none;margin:0;padding:0;overflow:hidden;align-items:stretch;column-gap:0;background:var(--card);border-color:var(--border);}
+.vi-card .xpl-thumb{width:100%;border-radius:0;}
+.vi-card .xpl-play{width:58px;height:58px;margin:-29px 0 0 -29px;}
+.vi-card .xpl-play svg{width:26px;height:26px;}
+.vi-card .xpl-dur{font-size:12.5px;right:8px;bottom:8px;padding:4px 7px;}
+.vi-body{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;flex:1;}
+.vi-body h3{margin:0;font:800 17px/1.3 Inter,system-ui,sans-serif;color:var(--xpl-ac);}
+html[data-theme~="dark"] .vi-body h3{color:var(--xpl-ac-d);}
+.vi-d{margin:0;font-size:14.5px;line-height:1.55;color:var(--text-mid);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.vi-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:4px;}
+.vi-acts a{font:700 13.5px/1 Inter,system-ui,sans-serif;text-decoration:none;color:var(--xpl-ac);border:1.5px solid color-mix(in srgb,var(--xpl-ac) 40%,transparent);border-radius:999px;padding:8px 12px;}
+html[data-theme~="dark"] .vi-acts a{color:var(--xpl-ac-d);border-color:color-mix(in srgb,var(--xpl-ac-d) 45%,transparent);}
+.vi-acts a:hover{background:color-mix(in srgb,var(--xpl-ac) 8%,transparent);}
+.vi-note{margin:34px 0 0;padding:16px 18px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text-mid);font-size:15px;line-height:1.6;}
+@media (max-width:600px){.vi-grid{grid-template-columns:1fr;}}
+</style>"""
+
+INDEX_JS = r"""<script>(function(){var wrap=document.querySelector('.w-float');if(!wrap)return;
+var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var WORDS=['Listen','Highlight','Bookmark','Focus','Search','Glossary','Review deck','Certificate','Schola','Paratus','Megacode',
+ 'Disaster Drills','Drug Index','Dosis','Interactions','Med Scheduler','Calculo','Offline','Transcript','Watch'];
+var I='<svg viewBox="0 0 24 24" width="SZ" height="SZ">';
+var ICONS=['<rect x="3" y="5" width="18" height="14" rx="2.4"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
+ '<path d="M8 5.5v13l11-6.5z"/>','<path d="M4 9.5h16v10H4z"/><path d="m4 9.5 2.5-4h13L20 9.5M9 5.5l-1.5 4M14 5.5l-1.5 4"/>',
+ '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+ '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h3M7 15h6M13 12h4"/>','<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>'];
+function rnd(a,b){return a+Math.random()*(b-a);}
+var small=innerWidth<640,f=document.createDocumentFragment(),i,el,NW=small?8:15,NI=small?6:11;
+for(i=0;i<NW;i++){el=document.createElement('span');el.className='vw-w vw-c'+(i%4);el.textContent=WORDS[i%WORDS.length];
+ el.style.fontSize=rnd(11,21).toFixed(1)+'px';el.style.top=rnd(-2,96)+'%';var y0=rnd(-10,10);
+ el.style.setProperty('--x0',rnd(-14,6)+'vw');el.style.setProperty('--x1',rnd(88,118)+'vw');el.style.setProperty('--y0',y0+'px');
+ el.style.setProperty('--y1',(y0+rnd(-30,30))+'px');el.style.setProperty('--r',rnd(-6,6).toFixed(1)+'deg');el.style.setProperty('--op',rnd(.12,.26).toFixed(2));
+ var d=rnd(18,36);if(!still)el.style.animation='vw-drift '+d.toFixed(1)+'s '+(-rnd(0,d)).toFixed(1)+'s linear infinite';else el.style.transform='translate('+rnd(0,85)+'vw,0)';f.appendChild(el);}
+for(i=0;i<NI;i++){el=document.createElement('span');el.className='vw-i vw-c'+((i+1)%4);var sz=Math.round(rnd(18,40));
+ el.innerHTML=I.replace(/SZ/g,sz)+ICONS[i%ICONS.length]+'</svg>';el.style.top='100%';var x=rnd(2,96);
+ el.style.setProperty('--x0',x+'vw');el.style.setProperty('--x1',(x+rnd(-6,6))+'vw');el.style.setProperty('--rise',-rnd(320,520)+'px');
+ el.style.setProperty('--r',rnd(-14,14).toFixed(0)+'deg');el.style.setProperty('--r2',rnd(-14,14).toFixed(0)+'deg');el.style.setProperty('--op',rnd(.14,.28).toFixed(2));
+ var dd=rnd(14,26);if(!still)el.style.animation='vw-rise '+dd.toFixed(1)+'s '+(-rnd(0,dd)).toFixed(1)+'s ease-in-out infinite';else{el.style.top=rnd(10,80)+'%';el.style.transform='translate('+x+'vw,0)';}f.appendChild(el);}
+wrap.appendChild(f);})();</script>"""
+
 
 def build_index(durs: dict) -> None:
     import sys
@@ -292,7 +417,8 @@ def build_index(durs: dict) -> None:
     if rest:
         groups.append(("More videos", "", rest))
     secs = sum(int(m) * 60 + int(s) for m, s in (durs[n].split(":") for n in by))
-    def card(n):
+
+    def vcard(n):
         v = by[n]
         short = xe.VIDEOS[n][1] if n in xe.VIDEOS else v["title"]
         ac, ac_d = (xe.VIDEOS[n][4], xe.VIDEOS[n][5]) if n in xe.VIDEOS else ("#0e4a50", "#8fd3d8")
@@ -308,7 +434,7 @@ def build_index(durs: dict) -> None:
     body = "\n".join(
         f'<section class="vi-group" aria-labelledby="g{i}"><h2 id="g{i}">{html.escape(t)}</h2>'
         + (f'<p class="vi-gd">{html.escape(gd)}</p>' if gd else "")
-        + '<div class="vi-grid">' + "".join(card(n) for n in ns) + "</div></section>"
+        + '<div class="vi-grid">' + "".join(vcard(n) for n in ns) + "</div></section>"
         for i, (t, gd, ns) in enumerate(groups))
     url, img = f"{SITE}/watch/", f"{SITE}/images/og/watch/index.jpg"
     index_card(REPO / "images" / "og" / "watch" / "index.jpg")
@@ -319,12 +445,7 @@ def build_index(durs: dict) -> None:
                          "mainEntity": {"@type": "ItemList", "itemListElement": [
                              {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/watch/{n}"}
                              for i, n in enumerate(n for _, _, ns in groups for n in ns)]}}).replace("</", "<\\/")
-    page = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · Renal Care Matters</title>
+    meta = f"""<title>{title} · Renal Care Matters</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
@@ -340,28 +461,18 @@ def build_index(durs: dict) -> None:
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{html.escape(desc)}">
 <meta name="twitter:image" content="{img}">
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<script type="application/ld+json">{jsonld}</script>
-{INDEX_CSS}
-</head>
-<body>
-<div class="top"><a href="/">RENAL CARE MATTERS</a><a class="all" href="/">Home</a></div>
-<div class="vi-hero"><div class="in">
-<span class="vi-tag">VIDEOS</span>
+<script type="application/ld+json">{jsonld}</script>"""
+    page_body = f"""<section class="w-hero vi-anim"><div class="w-float" aria-hidden="true"></div><div class="in">
+<span class="w-tag">Videos</span>
 <h1>{title}</h1>
-<p class="vi-lead">Short cartoon explainers that show how to use the free tools on this site. Tap a video to play it here. Each one also has its own page to share, and a button that opens the tool.</p>
-<div class="vi-stats"><span class="vi-stat"><b>{len(by)}</b> videos</span><span class="vi-stat"><b>{round(secs / 60)}</b> minutes in all</span><span class="vi-stat">Each with a transcript</span></div>
-</div></div>
-<main>
+<p class="w-lead">Short cartoon explainers that show how to use the free tools on this site. Tap a video to play it here. Each one also has its own page to share, and a button that opens the tool.</p>
+<div class="w-stats"><span class="w-stat"><b>{len(by)}</b> videos</span><span class="w-stat"><b>{round(secs / 60)}</b> minutes in all</span><span class="w-stat">Each with a transcript</span></div>
+</div></section>
+<main class="w-main">
 {body}
 <p class="vi-note">Sharing a video on Facebook, Messenger or Viber sends its video page, which shows a preview with a play button. Tapping the preview opens the video here.</p>
-</main>
-<footer>&copy; 2026 renalcarematters.com &middot; <a href="/terms">Terms of use</a></footer>
-{xe.ASSETS}
-</body>
-</html>
-"""
+</main>"""
+    page = shell("watch/index.html", meta, INDEX_CSS + "\n" + xe.CSS, page_body, xe.JS + "\n" + INDEX_JS)
     (REPO / "watch" / "index.html").write_text(page, encoding="utf-8")
     print(f"watch/index.html  ({len(by)} videos, {round(secs / 60)} min)")
 
@@ -376,19 +487,9 @@ def main() -> None:
         durs[v["name"]] = dur
         img = REPO / "images" / "og" / "watch" / f"{v['name']}.jpg"
         card(v, dur, img)
-        url = f"{SITE}/watch/{v['name']}"
-        tr = transcript(v)
-        jsonld = json.dumps({"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": v["desc"],
-                             "thumbnailUrl": f"{SITE}/images/og/watch/{v['name']}.jpg", "contentUrl": SITE + v["video"],
-                             "duration": f"PT{int(dur.split(':')[0])}M{int(dur.split(':')[1])}S", "uploadDate": "2026-11-28",
-                             "url": url, "inLanguage": "en"}).replace("</", "<\\/")
-        page = PAGE.format(title=html.escape(v["title"]), desc=html.escape(v["desc"]), url=url,
-                           img=f"{SITE}/images/og/watch/{v['name']}.jpg", vurl=SITE + v["video"], jsonld=jsonld,
-                           poster=v["poster"], video=v["video"], tool=v["tool"], tool_label=html.escape(v["tool_label"]),
-                           tr_block=(f'<details><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else ""))
         out = REPO / "watch" / f"{v['name']}.html"
         out.parent.mkdir(exist_ok=True)
-        out.write_text(page, encoding="utf-8")
+        out.write_text(watch_page(v, dur), encoding="utf-8")
         print(f"watch/{v['name']}.html  ({dur}, card {img.stat().st_size // 1000} KB)")
     build_index(durs)
 
