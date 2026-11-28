@@ -30,7 +30,9 @@
 <style>
 :root{--navy:#1f3864;--teal:#1a6b72;--dteal:#0e4a50;--text:#1e2a38;--mid:#475569;--bg:#f4f7f9;}
 *{box-sizing:border-box;} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;}
-.top{background:var(--navy);padding:14px 22px;} .top a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em;}
+.top{background:var(--navy);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;} .top a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em;}
+.top .all{font-weight:700;font-size:14px;letter-spacing:0;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;} .top .all:hover{background:rgba(255,255,255,.12);}
+.more{margin:14px 0 0;font-size:15px;} .more a{color:var(--dteal);font-weight:700;}
 main{max-width:980px;margin:0 auto;padding:26px 18px 40px;}
 h1{font-size:clamp(24px,4vw,36px);line-height:1.2;margin:4px 0 10px;color:var(--navy);}
 .lead{font-size:16.5px;line-height:1.6;color:var(--mid);margin:0 0 18px;}
@@ -47,7 +49,7 @@ footer{text-align:center;font-size:13.5px;color:#64748b;padding:18px;} footer a{
 </style>
 </head>
 <body>
-<div class="top"><a href="/">RENAL CARE MATTERS</a></div>
+<div class="top"><a href="/">RENAL CARE MATTERS</a><a class="all" href="/watch/">All videos</a></div>
 <main>
 <h1>Meet Calculo: a cartoon explainer</h1>
 <p class="lead">More than 250 free clinical calculators across every specialty: search, sample data, shared patient inputs, formulas and sources, and one download for use with no signal.</p>
@@ -57,6 +59,7 @@ footer{text-align:center;font-size:13.5px;color:#64748b;padding:18px;} footer a{
 <button type="button" class="btn btn-ghost" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>
 </div>
 <details><summary>Read the transcript</summary><p>Meet Calculo, the clinical calculators of Renal Care Matters. More than two hundred and fifty calculators across every specialty, in one place, and free. Search by name, or browse twenty-three categories, from kidney function and drug dosing to cardiology, critical care, pediatrics and neurology. Each calculator is one clean card. Enter the values, choose your units, and the result appears at once. Not sure what to enter? Tap Sample data to try realistic values, then Clear sample to put your own back. Enter the patient&#x27;s age, weight and creatinine once, and related calculators fill them in for you, saved only on your device. Every result shows its formula, sources and limitations, so you can check the math and the evidence behind it. Open the Calculo tab on the left to install the app, and download every calculator once. Then they all work with no signal, on the ward, in the basement, or in the dialysis unit. Calculators support your clinical judgment; they never replace it. Find Calculo at Renal Care Matters dot com.</p></details>
+<p class="more"><a href="/watch/">See all the how-to videos &rarr;</a></p>
 </main>
 <footer>&copy; 2026 renalcarematters.com &middot; <a href="/terms">Terms of use</a></footer>
 <script>(function(){var b=document.getElementById('share'),l=b.querySelector('span'),u='https://renalcarematters.com/watch/calculo';

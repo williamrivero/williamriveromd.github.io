@@ -51,6 +51,7 @@ DEFAULTS = {
     "guide": ("monthly", "0.7"),
     "download": ("monthly", "0.6"),
     "toplevel": ("monthly", "0.7"),
+    "watch": ("monthly", "0.5"),
     "drugs_index": ("weekly", "0.8"),
     "drug": ("weekly", "0.5"),
     "supplement": ("monthly", "0.4"),
@@ -123,6 +124,10 @@ def _classify(rel_path: str) -> tuple[str, str] | None:
         return "/" + rel_path, "supplement"
     if rel_path.startswith("drugs/") and rel_path.count("/") == 1:   # drug monographs only (not drugs/category/)
         return "/" + rel_path, "drug"
+    if rel_path == "watch/index.html":            # Videos page (Nov 29 2026)
+        return "/watch/", "watch"
+    if rel_path.startswith("watch/") and rel_path.count("/") == 1:   # one page per cartoon explainer
+        return "/" + rel_path, "watch"
     if rel_path.startswith("downloads/"):
         return "/" + rel_path, "download"
     if "/" not in rel_path:                  # other top-level .html page
@@ -133,7 +138,7 @@ def _classify(rel_path: str) -> tuple[str, str] | None:
 def discover_pages() -> list[tuple[str, str]]:
     """Walk the repo and return sorted (url_path, kind) for indexable pages."""
     found: list[tuple[str, str]] = []
-    scan_dirs = [REPO_ROOT, REPO_ROOT / "guides", REPO_ROOT / "academy", REPO_ROOT / "downloads", REPO_ROOT / "drugs", REPO_ROOT / "drugs" / "supplements"]
+    scan_dirs = [REPO_ROOT, REPO_ROOT / "guides", REPO_ROOT / "academy", REPO_ROOT / "downloads", REPO_ROOT / "watch", REPO_ROOT / "drugs", REPO_ROOT / "drugs" / "supplements"]
     seen: set[str] = set()
     for base in scan_dirs:
         if not base.is_dir():
@@ -182,6 +187,7 @@ def sort_key(item: tuple[str, str]) -> tuple[int, str]:
         "drugs_index": 5,
         "drug": 6,
         "supplement": 7,
+        "watch": 8,
     }
     return (order.get(kind, 9), url_path)
 

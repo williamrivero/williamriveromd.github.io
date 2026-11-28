@@ -30,7 +30,9 @@
 <style>
 :root{--navy:#1f3864;--teal:#1a6b72;--dteal:#0e4a50;--text:#1e2a38;--mid:#475569;--bg:#f4f7f9;}
 *{box-sizing:border-box;} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;}
-.top{background:var(--navy);padding:14px 22px;} .top a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em;}
+.top{background:var(--navy);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;} .top a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.02em;}
+.top .all{font-weight:700;font-size:14px;letter-spacing:0;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;} .top .all:hover{background:rgba(255,255,255,.12);}
+.more{margin:14px 0 0;font-size:15px;} .more a{color:var(--dteal);font-weight:700;}
 main{max-width:980px;margin:0 auto;padding:26px 18px 40px;}
 h1{font-size:clamp(24px,4vw,36px);line-height:1.2;margin:4px 0 10px;color:var(--navy);}
 .lead{font-size:16.5px;line-height:1.6;color:var(--mid);margin:0 0 18px;}
@@ -47,7 +49,7 @@ footer{text-align:center;font-size:13.5px;color:#64748b;padding:18px;} footer a{
 </style>
 </head>
 <body>
-<div class="top"><a href="/">RENAL CARE MATTERS</a></div>
+<div class="top"><a href="/">RENAL CARE MATTERS</a><a class="all" href="/watch/">All videos</a></div>
 <main>
 <h1>Meet the Drug Index and Dosis: a cartoon explainer</h1>
 <p class="lead">Every FDA Philippines-registered drug product in one free index: official U.S. and EU label text, kidney dosing, interaction checks and a med scheduler, with one download for use with no signal.</p>
@@ -57,6 +59,7 @@ footer{text-align:center;font-size:13.5px;color:#64748b;padding:18px;} footer a{
 <button type="button" class="btn btn-ghost" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>
 </div>
 <details><summary>Read the transcript</summary><p>Meet the Drug Index, and Dosis, its app. It is the free drug reference of Renal Care Matters, built for clinicians in the Philippines. It lists every drug product registered with the FDA Philippines. That is more than thirty-seven thousand products, under about twenty-three hundred generic names. Over six thousand food supplement and medical nutrition brands are in too. Search by brand, generic, drug class, indication, manufacturer, or registration number. Or browse by class, therapeutic area, or kidney dosing. Each monograph carries the official U.S. or European prescribing information, word for word, with the Philippine brands and registrations beside it. Reviewed kidney dosing is color coded by kidney function, down to dialysis: no change, adjust, avoid, or not studied. Medicines that can injure the kidney are flagged too. Two tools work from the same data. The Interaction Checker grades every pair of medicines, and the Med Scheduler builds one daily timetable around meals and dialysis. Tap the teal Dosis tab on the left, install the app, and download the complete index once. Then every page works with no signal, even deep in the hospital. The labels are refreshed every Monday. Dosis supports your clinical judgment, it does not replace it, so always check the full prescribing information. Find Dosis at Renal Care Matters dot com.</p></details>
+<p class="more"><a href="/watch/">See all the how-to videos &rarr;</a></p>
 </main>
 <footer>&copy; 2026 renalcarematters.com &middot; <a href="/terms">Terms of use</a></footer>
 <script>(function(){var b=document.getElementById('share'),l=b.querySelector('span'),u='https://renalcarematters.com/watch/drug-index';

@@ -23,7 +23,7 @@
   // Icon tiles in category colors (Dr. Rivero chose this style, Nov 26 2026).
   // Groups (Dr. Rivero, Nov 28 2026): HOME · LEARN (Academy with its tracks, Physiology, Atlas, Emergency Readiness with 4 links) ·
   // BROADEN (Guides, curated topics: New, Updated and one link per audience) · REVIEW (Drug Index: Monographs,
-  // Interaction Analyzer, Med Scheduler; Calculators) · CONNECT (About, Feedback = /review, rate the site).
+  // Interaction Analyzer, Med Scheduler; Calculators) · CONNECT (About, Feedback = /review, rate the site, Videos = /watch/).
   // Colors: Learn teal, Broaden purple, Review orange; Orient/Connect gold.
   var ITEMS = {
     home:        { label: "Home",        hint: "Renal Care Matters",       icon: '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>' },
@@ -35,6 +35,7 @@
     academy:     { label: "Academy",     hint: "Training for every role in kidney care", icon: '<path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11.2v4.6c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.6"/><path d="M21.5 9v5.5"/>' },
     about:       { label: "About",       hint: "Clinics, schedules and appointments", icon: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>' },
     emergency:   { label: "Emergency Readiness", hint: "Resuscitation and disaster training, quick cards", icon: '<path d="M2.5 12.5h4l2-5 3.5 10 2.5-7 1.5 2h5.5"/>' },
+    videos:      { label: "Videos",      hint: "Short how-to explainers for every tool",     icon: '<rect x="2.8" y="5" width="18.4" height="14" rx="2.4"/><path d="M10 9.2v5.6l4.8-2.8z"/>' },
     review:      { label: "Feedback",    hint: "Rate the site, tell us what to improve",           icon: '<path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 6L12 16.6l-5.3 2.9 1.2-6-4.5-4.1 6-.7z"/>' }
   };
   // wide = full-width row card; others pair up two per row
@@ -43,7 +44,7 @@
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 0], ["atlas", 0], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1]] },
     { id: "tools",   title: "Review",  items: [["drugs", 1], ["calculators", 1]] },
-    { id: "connect", title: "Connect", items: [["about", 0], ["review", 0]] }
+    { id: "connect", title: "Connect", items: [["about", 0], ["review", 0], ["videos", 1]] }
   ];
 
   function keyOf(href) {
@@ -59,6 +60,7 @@
     if (/^\/academy(\/|$)/.test(p)) return "academy";
     if (/^\/about$/.test(p)) return "about";
     if (/^\/review(-admin)?$/.test(p)) return "review";
+    if (/^\/watch(\/|$)/.test(p)) return "videos";
     if (p === "/" || p === "/index") return "home";
     return null;
   }
@@ -75,6 +77,7 @@
     if (a.classList.contains("is-current")) currentKey = k;
   });
   if (!hrefs.review) hrefs.review = "/review.html";   // not in the desktop row; menu only
+  hrefs.videos = "/watch/";                             // menu only (Dr. Rivero, Nov 29 2026)
   hrefs.emergency = "/academy/emergency-readiness";     // menu only (Dr. Rivero, Nov 28 2026)
   if (keyOf(location.href) === "emergency") currentKey = "emergency";
   if (!currentKey) currentKey = keyOf(location.href);
