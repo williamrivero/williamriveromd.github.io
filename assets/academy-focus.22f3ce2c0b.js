@@ -23,8 +23,17 @@
   if (window.__rcmFocus) return;
   window.__rcmFocus = true;
 
-  var MAIN = document.querySelector('body > main.container') || document.querySelector('main');
+  /* The reading area: <main class="container"> on template pages; on older guides the patcher marks the reading
+     element(s) with data-rc-main (one per audience view, or one per section when sections sit directly in <body>). */
+  var MARKED = [].slice.call(document.querySelectorAll('[data-rc-main]'));
+  var MAIN = document.querySelector('body > main.container') || MARKED[0] || document.querySelector('main');
   if (!MAIN) return;
+  function shown(e) { return !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length); }
+  function roots() {
+    var list = MARKED.length ? MARKED.filter(shown) : [MAIN];
+    return list.length ? list : [MAIN];
+  }
+  function inRoots(t) { return roots().some(function (r) { return r.contains(t); }); }
   var d = document.documentElement;
   var ON_KEY = 'rcf-on', PREF_KEY = 'rcf-prefs';
   var SIZES = [{ id: 's', name: 'Smaller' }, { id: 'm', name: 'Medium' }, { id: 'l', name: 'Larger' }];
@@ -53,7 +62,7 @@
   var HIDE = [
     '.site-header', '.rcm-nav', '.nav-strip', '.hero-figure', '.hero-meta', '.rcm-share-slot', '.rcm-share',
     '.nc-bar', '.float-controls', '.float-controls-left', '.print-btn', '.scroll-top-btn', '.dl-fab',
-    '.rcm-rail', '.rcm-srch-fab', '.sch-tab', '.sch-appbar', '.sc-fab', '.hero-cards', '.rcf-enter'
+    '.rcm-rail', '.rcm-srch-fab', '.sch-tab', '.sch-appbar', '.sc-fab', '.hero-cards', '.algo-nav', 'nav.toc', '.md-toc', '.toc-sidebar', '.guide-lang-bar', '.dl-fab', '.print-fab', '.rcf-enter'
   ].map(function (s) { return 'html.rcf-on ' + s; }).join(',');
   var CSS =
     HIDE + '{display:none!important}' +
@@ -69,21 +78,20 @@
     'html.rcf-on .hero::before,html.rcf-on .hero::after{display:none!important}' +
     'html.rcf-on body .hero.hero h1{font-size:34px;line-height:1.18}' +
     '@media (max-width:640px){html.rcf-on body .hero.hero h1{font-size:27px}}' +
-    'html.rcf-on body > main.container,html.rcf-on body > div.container{max-width:600px;padding-left:22px;padding-right:22px}' +
+    'html.rcf-on body > main.container,html.rcf-on body > div.container,html.rcf-on [data-rc-main]{max-width:600px;padding-left:22px;padding-right:22px;margin-left:auto;margin-right:auto}' +
     'html.rcf-on .hero .container{max-width:750px;padding-left:22px;padding-right:22px}' +
-    'html.rcf-on.rcf-s body > main,html.rcf-on.rcf-s body > div.container{zoom:1.125;max-width:640px}' +
-    'html.rcf-on.rcf-m body > main,html.rcf-on.rcf-m body > div.container{zoom:1.25;max-width:600px}' +
-    'html.rcf-on.rcf-l body > main,html.rcf-on.rcf-l body > div.container{zoom:1.4;max-width:560px}' +
+    'html.rcf-on.rcf-s body > main,html.rcf-on.rcf-s body > div.container,html.rcf-on.rcf-s [data-rc-main]{zoom:1.125;max-width:640px}' +
+    'html.rcf-on.rcf-m body > main,html.rcf-on.rcf-m body > div.container,html.rcf-on.rcf-m [data-rc-main]{zoom:1.25;max-width:600px}' +
+    'html.rcf-on.rcf-l body > main,html.rcf-on.rcf-l body > div.container,html.rcf-on.rcf-l [data-rc-main]{zoom:1.4;max-width:560px}' +
     '@media (max-width:640px){html.rcf-on body > main.container,html.rcf-on body > div.container{padding-left:16px;padding-right:16px}' +
-    'html.rcf-on.rcf-s body > main,html.rcf-on.rcf-s body > div.container{zoom:1.05}' +
-    'html.rcf-on.rcf-m body > main,html.rcf-on.rcf-m body > div.container{zoom:1.15}' +
-    'html.rcf-on.rcf-l body > main,html.rcf-on.rcf-l body > div.container{zoom:1.28}}' +
+    'html.rcf-on.rcf-s body > main,html.rcf-on.rcf-s body > div.container,html.rcf-on.rcf-s [data-rc-main]{zoom:1.05}' +
+    'html.rcf-on.rcf-m body > main,html.rcf-on.rcf-m body > div.container,html.rcf-on.rcf-m [data-rc-main]{zoom:1.15}' +
+    'html.rcf-on.rcf-l body > main,html.rcf-on.rcf-l body > div.container,html.rcf-on.rcf-l [data-rc-main]{zoom:1.28}}' +
     'html.rcf-on main p,html.rcf-on main li{line-height:1.75}' +
     'html.rcf-on.rcf-serif main p,html.rcf-on.rcf-serif main li,html.rcf-on.rcf-serif .hero-sub{font-family:"Iowan Old Style","Source Serif 4",Georgia,"Noto Serif",serif}' +
     /* paragraph focus */
-    'html.rcf-on.rcf-ruler main section > *{transition:opacity .25s ease}' +
-    'html.rcf-on.rcf-ruler main section > .rcf-dim{opacity:.32}' +
-    'html.rcf-on.rcf-ruler main section > .rcf-dim:hover{opacity:.7}' +
+    'html.rcf-on.rcf-ruler .rcf-dim{opacity:.32;transition:opacity .25s ease}' +
+    'html.rcf-on.rcf-ruler .rcf-dim:hover{opacity:.7}' +
     /* bar */
     '.rcf-bar{display:none;position:fixed;z-index:9995;top:0;left:0;right:0;background:var(--white,#fff);color:var(--text,#1e2a38);border-bottom:1px solid var(--border,#d8dee8);font-family:Inter,system-ui,sans-serif}' +
     'html.rcf-on .rcf-bar{display:block}' +
@@ -122,11 +130,19 @@
   enter.title = 'Focus mode (F)';
   enter.setAttribute('aria-label', 'Focus mode: hide everything but the text');
   enter.addEventListener('click', function () { setOn(true); });
-  var pills = document.querySelector('.nav-strip .nav-pills'), bar0 = document.querySelector('.nc-bar');
-  if (pills) {
-    enter.className = 'nav-pill rcf-enter rcf-pill';
-    var srch = pills.querySelector('.rcm-srch-pill');
-    pills.insertBefore(enter, srch ? srch.nextSibling : pills.firstChild);
+  var pillBars = [].slice.call(document.querySelectorAll('.nav-strip .nav-pills')), bar0 = document.querySelector('.nc-bar');
+  var ownNav = document.querySelector('nav.algo-nav, nav.toc, nav.md-toc');   // older guides: their own section bar
+  if (pillBars.length) {
+    pillBars.forEach(function (pills, i) {   // guides with separate Patient / Clinician pages have one section bar each
+      var b = i ? enter.cloneNode(true) : enter;
+      if (i) b.addEventListener('click', function () { setOn(true); });
+      b.className = 'nav-pill rcf-enter rcf-pill';
+      var srch = pills.querySelector('.rcm-srch-pill');
+      pills.insertBefore(b, srch ? srch.nextSibling : pills.firstChild);
+    });
+  } else if (ownNav) {
+    enter.classList.add('rcf-pill');
+    ownNav.appendChild(enter);
   } else if (bar0) {
     var spacer = bar0.querySelector('.nc-spacer');
     if (spacer && spacer.nextSibling) bar0.insertBefore(enter, spacer.nextSibling); else bar0.appendChild(enter);
@@ -264,11 +280,23 @@
   }
 
   /* ── Section, progress, minutes left, paragraph focus ────────────────── */
-  var sections = [].slice.call(MAIN.querySelectorAll('section'));
-  function countWords() { return (MAIN.innerText || MAIN.textContent).split(/\s+/).length; }
-  var totalWords = countWords();
-  var blocks = [];
-  sections.forEach(function (s) { [].forEach.call(s.children, function (c) { if (c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE') blocks.push(c); }); });
+  var sections = [], blocks = [], totalWords = 0;
+  function collect() {   // re-read on entry and after a Patients / Clinicians switch (older guides show one view at a time)
+    var rs = roots();
+    sections = []; blocks.forEach(function (b) { b.classList.remove('rcf-dim'); }); blocks = [];
+    rs.forEach(function (r) {
+      var n = sections.length;
+      if (r.tagName === 'SECTION') sections.push(r);
+      [].forEach.call(r.querySelectorAll('section'), function (s) { sections.push(s); });
+      if (sections.length === n) {   // older guides that use <div id="..."> blocks instead of <section>
+        [].forEach.call(r.querySelectorAll(':scope > [id]'), function (s) { if (s.tagName !== 'SCRIPT') sections.push(s); });
+      }
+    });
+    sections.forEach(function (s) { [].forEach.call(s.children, function (c) { if (c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE') blocks.push(c); }); });
+    totalWords = rs.reduce(function (n, r) { return n + (r.innerText || r.textContent).split(/\s+/).length; }, 0);
+  }
+  collect();
+  function countWords() { collect(); return totalWords; }
   var active = null;
 
   function clearDim() { blocks.forEach(function (b) { b.classList.remove('rcf-dim'); }); active = null; }
@@ -283,7 +311,8 @@
     requestAnimationFrame(function () {
       ticking = false;
       var vh = window.innerHeight, line = vh * 0.36;
-      var r = MAIN.getBoundingClientRect();
+      var rs = roots(), a = rs[0].getBoundingClientRect(), z = rs[rs.length - 1].getBoundingClientRect();
+      var r = { top: a.top, height: z.bottom - a.top };
       var span = r.height - vh * 0.5;
       var p = span > 0 ? Math.min(1, Math.max(0, (line - r.top) / span)) : 1;
       progEl.style.width = (p * 100).toFixed(1) + '%';
@@ -311,6 +340,11 @@
       blocks.forEach(function (b) { b.classList.toggle('rcf-dim', b !== pick); });
     });
   }
+  document.addEventListener('click', function (e) {   // Patients / Clinicians switch: the reading area changes
+    if (e.target.closest && e.target.closest('.audience-tabs, .guide-toggle-bar, .mode-toggle')) {
+      setTimeout(function () { if (d.classList.contains('rcf-on')) { collect(); active = null; onScroll(); } }, 60);
+    }
+  });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
 
@@ -339,7 +373,7 @@
     var t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
     // only when the reader is in the page itself or our bar, never while a drawer, dialog or player has focus
-    var inPage = !t || t === document.body || t === d || bar.contains(t) || (MAIN.contains(t) && !t.closest('button,a,[role="dialog"]'));
+    var inPage = !t || t === document.body || t === d || bar.contains(t) || (inRoots(t) && !t.closest('button,a,[role="dialog"]'));
     if (!inPage) return;
     var on = d.classList.contains('rcf-on');
     if (e.key === 'Escape' && on) {

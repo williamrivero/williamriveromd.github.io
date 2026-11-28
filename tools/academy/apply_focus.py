@@ -41,7 +41,8 @@ def guide_eligible(name):
 # Content guides use the same script (Dr. Rivero, Nov 29 2026: Academy tools for the guides). Pilot first; set to None
 # to cover every guide (glossary terms: only guides that have a Glossary & abbreviations section).
 GUIDE_PILOT = None   # rolled out to every content guide (Dr. Rivero, Nov 29 2026, after the nephrotic-syndrome pilot)
-GUIDE_OK = lambda text: '<main class="container">' in text and 'class="nav-pills"' in text
+# template guides (<main class="container"> + section bar) and older guides marked by patch_reading_roots.py (data-rc-main)
+GUIDE_OK = lambda text: ('<main class="container">' in text and 'class="nav-pills"' in text) or 'data-rc-main' in text
 
 
 def bundle(dry):
