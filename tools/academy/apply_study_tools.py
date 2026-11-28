@@ -11,6 +11,8 @@ import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import explainer_embed  # noqa: E402  (cartoon explainer card + lightbox, Nov 29 2026)
 PAGE = ROOT / "academy" / "index.html"
 START, END = "<!-- STUDY-TOOLS-START -->", "<!-- STUDY-TOOLS-END -->"
 PILL = '<a class="nav-pill" href="#tools">Study tools</a>'
@@ -91,7 +93,8 @@ def block():
 <section class="section" id="tools">
   <div class="section-tag">Study tools</div>
   <h2>Study tools in every module</h2>
-  <p>Every module has the same tools for reading, listening and studying. Here is what each one does and where to find it.</p>
+  <p>Every module has the same tools for reading, listening and studying. The short video walks through a module from start to finish and shows each tool where you will find it; the cards below describe them one by one.</p>
+{explainer_embed.embed("study-tools", "tools-explainer")}
 <div class="tc-viz" role="group" aria-label="Study tools in every module"><p class="tc-viz-title">The tools at a glance</p><div class="tc-cards tc-two">
 {cards}
 </div></div>

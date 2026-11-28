@@ -44,6 +44,13 @@ VIDEOS = [
      "desc": "More than 250 free clinical calculators across every specialty: search, sample data, shared patient inputs, "
              "formulas and sources, and one download for use with no signal.",
      "tool": "/guides/calculators", "tool_label": "Open the calculators", "script": "calculo"},
+    {"name": "study-tools", "video": "/videos/academy/study-tools-explainer.mp4",
+     "poster": "videos/academy/study-tools-explainer.jpg",
+     "title": "Renal Care Academy study tools: a cartoon explainer",
+     "desc": "How to move through an Academy module and use every study tool: the section bar and search, Listen, "
+             "highlights, notes and bookmarks, glossary lookup, interactive cases, the review deck, preceptor sign-off, "
+             "resume, the certificate and the Schola app for offline study.",
+     "tool": "/academy/#tools", "tool_label": "Open the Academy", "script": "study-tools"},
     {"name": "disaster-drills", "video": "/videos/academy/disaster-drills-explainer.mp4",
      "poster": "videos/academy/disaster-drills-explainer.jpg",
      "title": "Disaster Drills: a cartoon explainer",
