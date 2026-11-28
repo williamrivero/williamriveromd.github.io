@@ -49,9 +49,9 @@ VIDEOS = [
     {"name": "study-tools", "video": "/videos/academy/study-tools-explainer.mp4",
      "poster": "videos/academy/study-tools-explainer.jpg",
      "title": "Renal Care Academy study tools: a cartoon explainer",
-     "desc": "How to move through an Academy module and use every study tool: the section bar and search, Listen, "
-             "highlights, notes and bookmarks, glossary lookup, interactive cases, the review deck, preceptor sign-off, "
-             "resume, the certificate and the Schola app for offline study.",
+     "desc": "How to move through an Academy module and use every study tool: the section bar and search, Focus mode, "
+             "Listen, highlights, notes and bookmarks, glossary lookup, interactive cases, the review deck, preceptor "
+             "sign-off, resume, the certificate and the Schola app for offline study.",
      "tool": "/academy/#tools", "tool_label": "Open the Academy", "script": "study-tools"},
     {"name": "disaster-drills", "video": "/videos/academy/disaster-drills-explainer.mp4",
      "poster": "videos/academy/disaster-drills-explainer.jpg",
