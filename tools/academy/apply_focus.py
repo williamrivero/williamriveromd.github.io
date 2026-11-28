@@ -27,6 +27,11 @@ PILOT = {"physician-on-duty-01-your-role-on-the-dialysis-floor.html"}
 
 TAG_RE = re.compile(r'\n?<script src="[^"]*assets/' + NAME + r'\.[0-9a-f]{10}\.js" defer></script>')
 MODULE_RE = re.compile(r"-\d\d-")
+GUIDES = ROOT / "guides"
+# Content guides use the same script (Dr. Rivero, Nov 29 2026: Academy tools for the guides). Pilot first; set to None
+# to cover every guide (glossary terms: only guides that have a Glossary & abbreviations section).
+GUIDE_PILOT = {"nephrotic-syndrome.html"}
+GUIDE_OK = lambda text: '<main class="container">' in text and 'class="nav-pills"' in text
 
 
 def bundle(dry):
@@ -54,8 +59,26 @@ def main(argv=None):
         old = f.read_text(encoding="utf-8")
         if "</body>" not in old:
             continue
+        if tag in old and len(TAG_RE.findall(old)) == 1 and wanted(f.name):
+            continue   # already tagged with the current copy: leave it where it is (no reordering churn)
         text = TAG_RE.sub("", old)
         if wanted(f.name):
+            i = text.rfind("</body>")
+            text = text[:i] + tag + "\n" + text[i:]
+        if text != old:
+            changed += 1
+            if not dry:
+                f.write_text(text, encoding="utf-8")
+    for f in sorted(GUIDES.glob("*.html")) if GUIDE_PILOT is None else [GUIDES / n for n in sorted(GUIDE_PILOT)]:
+        if not f.exists():
+            continue
+        old = f.read_text(encoding="utf-8")
+        if "</body>" not in old:
+            continue
+        if tag in old and len(TAG_RE.findall(old)) == 1 and GUIDE_OK(old):
+            continue   # already tagged with the current copy: leave it where it is (no reordering churn)
+        text = TAG_RE.sub("", old)
+        if GUIDE_OK(text):
             i = text.rfind("</body>")
             text = text[:i] + tag + "\n" + text[i:]
         if text != old:

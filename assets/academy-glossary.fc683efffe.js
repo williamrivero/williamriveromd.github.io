@@ -1,4 +1,4 @@
-/* Tap-to-define glossary terms in Academy modules (Dr. Rivero, Nov 28 2026). Source file: edit this, then run
+/* Tap-to-define glossary terms in Academy modules (Dr. Rivero, Nov 28 2026), and content guides (pilot Nov 29 2026). Source file: edit this, then run
    python3 tools/academy/apply_glossary_terms.py (fingerprints it and tags every module page).
    Reads the page's own "Glossary & abbreviations" section, marks the first use of each term in every section of the
    module, and on a tap shows the definition with a link to the term in the glossary (the side rail drawer on wide
@@ -27,7 +27,7 @@
     '@media print{.rcm-gl{text-decoration:none!important;background:none!important;}.rcm-glp{display:none!important;}}';
 
   var SKIP = "a,button,input,select,textarea,label,summary,code,pre,sup,svg,script,style,h1,h2,h3,h4,h5,h6,.section-tag," +
-    ".nc-cite,.rcm-gl,#quiz,#sim,form,.nc-nextprev,.rcm-tts-ui,.rcm-sk-ui,.rcn-ui,.rcm-share,[aria-hidden='true'],.lang-hidden,.acad-tracks,.rcn-hl";
+    ".nc-cite,.rcm-gl,.fig-abbrevs,#quiz,#sim,form,.nc-nextprev,.rcm-tts-ui,.rcm-sk-ui,.rcn-ui,.rcm-share,[aria-hidden='true'],.lang-hidden,.acad-tracks,.rcn-hl";
 
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 

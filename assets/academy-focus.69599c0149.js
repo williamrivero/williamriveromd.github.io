@@ -11,6 +11,10 @@
    Nothing leaves the device: the on/off state lives in sessionStorage (so it carries to the next module
    in the same tab and resets in a new session), the reading settings in localStorage.
 
+   Also used on content guides (Nov 29 2026): there the Aa panel adds the guide's four-language switch (the header
+   that holds it is hidden), the Patients / Clinicians tabs stay on the page, and the Symptom Checker button and the
+   clinician Evidence Scorecard card are hidden with the rest. Guide pages are tagged by the same patcher (GUIDE_PILOT).
+
    Source file: edit assets/academy-focus.js, then run tools/academy/apply_focus.py, which writes the
    fingerprinted copy (assets/academy-focus.<hash>.js) and points the module pages at it.
    Never link the unhashed file. */
@@ -43,13 +47,13 @@
   };
   function svg(p) { return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  function txt(n) { return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function txt(n) { return n ? (n.innerText || n.textContent).replace(/\s+/g, ' ').trim() : ''; }   // innerText: only the language on screen (guides carry EN/TL/CEB/KAP)
 
   /* ── Styles ──────────────────────────────────────────────────────────── */
   var HIDE = [
     '.site-header', '.rcm-nav', '.nav-strip', '.hero-figure', '.hero-meta', '.rcm-share-slot', '.rcm-share',
     '.nc-bar', '.float-controls', '.float-controls-left', '.print-btn', '.scroll-top-btn', '.dl-fab',
-    '.rcm-rail', '.rcm-srch-fab', '.sch-tab', '.sch-appbar', '.rcf-enter'
+    '.rcm-rail', '.rcm-srch-fab', '.sch-tab', '.sch-appbar', '.sc-fab', '.hero-cards', '.rcf-enter'
   ].map(function (s) { return 'html.rcf-on ' + s; }).join(',');
   var CSS =
     HIDE + '{display:none!important}' +
@@ -104,7 +108,10 @@
     '.rcf-hint{font-size:12.5px;line-height:1.45;opacity:.72;margin:-8px 0 16px}' +
     /* keep Highlights & Notes reachable, lower down once the other floating buttons are gone */
     'html.rcf-on .rcn-fab{bottom:24px!important;z-index:9996!important}' +
-    '@media print{.rcf-bar,.rcf-enter{display:none!important}}';
+    '.rcf-fab{display:none;position:fixed;left:24px;bottom:136px;z-index:9997;width:44px;height:44px;border-radius:50%;border:0;background:#1A6B72;color:#fff;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer}' +
+    '@media (max-width:1023px){.rcf-fab{display:flex}}html.rcf-on .rcf-fab{display:none!important}' +
+    '.rcf-fab:focus-visible{outline:2px solid #C55A11;outline-offset:2px}' +
+    '@media print{.rcf-bar,.rcf-enter,.rcf-fab{display:none!important}}';
 
   var st = el('style'); st.id = 'rcf-css'; st.textContent = CSS; document.head.appendChild(st);
 
@@ -125,6 +132,29 @@
     if (spacer && spacer.nextSibling) bar0.insertBefore(enter, spacer.nextSibling); else bar0.appendChild(enter);
   } else {
     MAIN.insertBefore(enter, MAIN.firstChild);
+  }
+
+  /* Guides: the section bar sits under the Patients / Clinicians tabs once you scroll, so the pill is only reachable at
+     the top. Give guides two more ways in: a Focus button on the side rail (wide screens) and a small round button in
+     the left floating stack on phones and tablets. */
+  var IS_GUIDE = /\/guides\//.test(location.pathname);
+  function addRailButton() {
+    var rail = document.querySelector('.rcm-rail');
+    if (!rail || rail.querySelector('.rcf-rail')) return !!rail;
+    var b = el('button', 'rcm-rail-btn rcf-rail', svg(ICON.focus) + '<span class="rcm-rail-tip">Focus mode</span>');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Focus mode');
+    b.addEventListener('click', function (e) { e.stopPropagation(); setOn(true); });   // not a rail tab: keep guide-rail.js out of it
+    rail.appendChild(b);
+    return true;
+  }
+  if (IS_GUIDE) {
+    if (!addRailButton()) window.addEventListener('load', addRailButton);
+    var fab = el('button', 'rcf-fab no-print', svg(ICON.focus));
+    fab.type = 'button'; fab.title = 'Focus mode'; fab.setAttribute('aria-label', 'Focus mode');
+    fab.addEventListener('click', function () { setOn(true); });
+    if (document.querySelector('.dl-fab')) fab.style.bottom = '192px';
+    document.body.appendChild(fab);
   }
 
   /* ── Focus bar ───────────────────────────────────────────────────────── */
@@ -150,6 +180,7 @@
         '<button type="button" class="rcf-opt" data-v="1">On</button>' +
         '<button type="button" class="rcf-opt" data-v="0">Off</button></div>' +
       '<p class="rcf-hint">Dims everything except the block you are reading, at the upper third of the screen.</p>' +
+      '<div class="rcf-langwrap"><p class="rcf-lab">Language</p><div class="rcf-grp rcf-langs"></div></div>' +
       '<div class="rcf-themewrap"><p class="rcf-lab">Appearance</p><div class="rcf-grp"><button type="button" class="rcf-opt rcf-theme"></button></div></div>' +
     '</div>';
   bar.querySelector('.rcf-mod').textContent = (heroTag ? heroTag + ' · ' : '') + title;
@@ -163,6 +194,21 @@
   document.body.appendChild(bar);
 
   var panel = bar.querySelector('.rcf-panel'), aa = bar.querySelector('.rcf-aa');
+  var LANGS = [['en', 'English'], ['tl', 'Tagalog'], ['ceb', 'Cebuano'], ['kap', 'Kapampangan']].filter(function (l) { return document.getElementById('glb-' + l[0]); });
+  var langGrp = bar.querySelector('.rcf-langs');
+  if (LANGS.length > 1) {
+    LANGS.forEach(function (l) {
+      var b = el('button', 'rcf-opt rcf-lang', l[0].toUpperCase());
+      b.type = 'button'; b.setAttribute('data-lang-to', l[0]); b.setAttribute('aria-label', l[1]); b.title = l[1];
+      langGrp.appendChild(b);
+    });
+  } else bar.querySelector('.rcf-langwrap').style.display = 'none';
+  function refreshTitles() {
+    title = txt(document.querySelector('.hero h1')) || document.title;
+    heroTag = txt(document.querySelector('.hero-tag'));
+    bar.querySelector('.rcf-mod').textContent = (heroTag ? heroTag + ' · ' : '') + title;
+    secEl.textContent = '';
+  }
   var secEl = bar.querySelector('.rcf-sec'), leftEl = bar.querySelector('.rcf-left'), progEl = bar.querySelector('.rcf-prog > i');
   var themeBtn = bar.querySelector('.rcf-theme');
   if (!window.rcTheme) bar.querySelector('.rcf-themewrap').style.display = 'none';
@@ -180,6 +226,12 @@
     var b = e.target.closest('.rcf-opt');
     if (!b) return;
     if (b === themeBtn) { try { window.rcTheme.cycle(); } catch (x) {} paintPanel(); return; }
+    if (b.hasAttribute('data-lang-to')) {   // the guide's own language buttons do the switching (and remember it)
+      var g = document.getElementById('glb-' + b.getAttribute('data-lang-to'));
+      if (g) g.click();
+      setTimeout(function () { refreshTitles(); paintPanel(); onScroll(); }, 30);
+      return;
+    }
     var k = b.parentNode.getAttribute('data-k'), v = b.getAttribute('data-v');
     if (k === 'size') prefs.size = v;
     else if (k === 'serif') prefs.serif = v === '1';
@@ -193,6 +245,10 @@
       var k = g.getAttribute('data-k');
       var cur = k === 'size' ? prefs.size : (prefs[k] ? '1' : '0');
       [].forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === cur ? 'true' : 'false'); });
+    });
+    [].forEach.call(panel.querySelectorAll('.rcf-lang'), function (b) {
+      var g = document.getElementById('glb-' + b.getAttribute('data-lang-to'));
+      b.setAttribute('aria-pressed', g && g.classList.contains('active') ? 'true' : 'false');
     });
     if (window.rcTheme) {
       var m = window.rcTheme.get();
@@ -209,7 +265,8 @@
 
   /* ── Section, progress, minutes left, paragraph focus ────────────────── */
   var sections = [].slice.call(MAIN.querySelectorAll('section'));
-  var totalWords = (MAIN.innerText || MAIN.textContent).split(/\s+/).length;
+  function countWords() { return (MAIN.innerText || MAIN.textContent).split(/\s+/).length; }
+  var totalWords = countWords();
   var blocks = [];
   sections.forEach(function (s) { [].forEach.call(s.children, function (c) { if (c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE') blocks.push(c); }); });
   var active = null;
@@ -233,7 +290,11 @@
       var mins = Math.ceil(totalWords * (1 - p) / WPM);
       leftEl.textContent = p >= 0.995 ? 'Done' : (mins <= 1 ? 'About 1 min left' : 'About ' + mins + ' min left');
       var cur = null;
-      for (var i = 0; i < sections.length; i++) { if (sections[i].getBoundingClientRect().top <= line) cur = sections[i]; else break; }
+      for (var i = 0; i < sections.length; i++) {
+        var sr = sections[i].getBoundingClientRect();
+        if (!sr.height) continue;                     // a section of the other audience view (guides) is not on screen
+        if (sr.top <= line) cur = sections[i]; else break;
+      }
       var name = cur ? secName(cur) : title;
       if (secEl.textContent !== name) secEl.textContent = name;
       if (!prefs.ruler) return;
@@ -266,7 +327,7 @@
     d.classList.toggle('rcf-on', on);
     ss(on);
     openPanel(false);
-    if (on) { applyPrefs(); paintPanel(); }
+    if (on) { totalWords = countWords(); applyPrefs(); paintPanel(); }
     else clearDim();
     if (anchor) window.scrollTo(0, window.scrollY + anchor.getBoundingClientRect().top - offset);
     if (on) { onScroll(); if (!quiet) bar.querySelector('.rcf-x').focus({ preventScroll: true }); }
