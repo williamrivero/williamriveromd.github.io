@@ -379,6 +379,155 @@ def paratus_xpl():
     return explainer_embed.embed("paratus")
 
 
+ER_HERO_CSS = r"""
+body .hero.erh{position:relative;overflow:hidden;padding:56px 0 46px;
+  background:linear-gradient(135deg,#fbe4e1 0%,#fdf4ea 45%,#e2f1ee 100%) !important;background-size:240% 240% !important;
+  color:#3b2a2a !important;animation:erh-shift 26s ease-in-out infinite alternate;}
+@keyframes erh-shift{0%{background-position:0% 0%;}50%{background-position:85% 40%;}100%{background-position:100% 100%;}}
+.erh::before,.erh::after{display:none !important;}
+.erh > .container{position:relative;z-index:2;}
+.erh h1{color:#1f2a44 !important;margin:14px 0 10px;}
+.erh h1 em{color:#b91c1c !important;font-style:italic;}
+.erh .hero-tagline{color:#4a3a3a !important;max-width:640px;}
+.erh-stats{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;}
+.erh-stat{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;font-size:.84rem;
+  background:rgba(255,255,255,.86);border:1px solid rgba(185,28,28,.2);color:#4a3a3a;}
+.erh-stat b{font-family:'Inter',sans-serif;font-size:1rem;color:#1f2a44;}
+.erh-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0;}
+.erh-link{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;text-decoration:none !important;
+  background:rgba(255,255,255,.9);border:1px solid rgba(31,42,68,.14);color:#1f2a44 !important;
+  box-shadow:0 2px 10px rgba(60,20,20,.06);transition:transform .2s,box-shadow .2s,background .2s;}
+.erh-link:hover{transform:translateY(-2px);background:#fff;box-shadow:0 8px 22px rgba(60,20,20,.13);}
+.erh-ico{flex:0 0 34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--ec);color:#fff;}
+.erh-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.erh-t{display:flex;flex-direction:column;line-height:1.3;min-width:0;}
+.erh-t strong{font-size:.9rem;} .erh-t small{font-size:.76rem;color:#5b4a4a;}
+.erh-float{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+.erh-w,.erh-i{position:absolute;top:0;left:0;opacity:0;will-change:transform,opacity;}
+.erh-w{font-family:'Inter',sans-serif;font-weight:600;white-space:nowrap;letter-spacing:.01em;}
+.erh-i svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.erh-c0{color:#b91c1c;} .erh-c1{color:#1f3864;} .erh-c2{color:#b45309;} .erh-c3{color:#1a6b72;}
+@keyframes erh-drift{0%{transform:translate(var(--x0),var(--y0)) rotate(var(--r));opacity:0;}12%,88%{opacity:var(--op);}
+  100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r));opacity:0;}}
+@keyframes erh-rise{0%{transform:translate(var(--x0),0) rotate(var(--r));opacity:0;}15%,80%{opacity:var(--op);}
+  100%{transform:translate(var(--x1),var(--rise)) rotate(var(--r2));opacity:0;}}
+/* dark: [data-theme~="dark"] on purpose, so build_theme_dim.py does not re-date the Dim CSS site-wide; Dim uses these too */
+html[data-theme~="dark"] body .hero.erh{background:linear-gradient(135deg,#2a1012 0%,#1b2030 48%,#0c2624 100%) !important;color:rgba(246,236,236,.88) !important;}
+html[data-theme~="dark"] .erh h1{color:#fff !important;} html[data-theme~="dark"] .erh h1 em{color:#fca5a5 !important;}
+html[data-theme~="dark"] .erh .hero-tagline{color:rgba(246,236,236,.86) !important;}
+html[data-theme~="dark"] .erh-stat{background:rgba(24,28,40,.82);border-color:rgba(252,165,165,.25);color:rgba(246,236,236,.86);}
+html[data-theme~="dark"] .erh-stat b{color:#fff;}
+html[data-theme~="dark"] .erh-link{background:rgba(24,28,40,.86);border-color:rgba(255,255,255,.14);color:#fff !important;box-shadow:none;}
+html[data-theme~="dark"] .erh-link:hover{background:rgba(36,42,58,.95);}
+html[data-theme~="dark"] .erh-t small{color:rgba(246,236,236,.74);}
+html[data-theme~="dark"] .erh-c0{color:#fca5a5;} html[data-theme~="dark"] .erh-c1{color:#c7d2fe;}
+html[data-theme~="dark"] .erh-c2{color:#fcd34d;} html[data-theme~="dark"] .erh-c3{color:#7fd6c4;}
+@media (max-width:900px){.erh-links{grid-template-columns:1fr 1fr;}}
+@media (max-width:640px){body .hero.erh{padding:38px 0 32px;}.erh-ico{display:none;}.erh-stat.opt{display:none;}}
+@media (prefers-reduced-motion:reduce){body .hero.erh{animation:none;}.erh-w,.erh-i{animation:none !important;opacity:.09;}}
+@media print{.erh-float{display:none;}body .hero.erh{background:#fff !important;color:#000 !important;}}
+"""
+
+ER_HERO_JS = r"""
+(function(){
+  var wrap=document.querySelector('.erh-float');
+  if(!wrap)return;
+  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var WORDS=['Call for help','Start compressions','Stop the blood pump','Clamp','Return the blood','Code team','Defibrillator',
+    'Rhythm check','ROSC','Hot wash','Tabletop drill','Call-down list','Typhoon signal','Earthquake: drop, cover, hold',
+    'Fire exit','Assembly point','Go-bag','Named watcher','Generator test','Megacode','Quick card','Evacuation sheet'];
+  var I='<svg viewBox="0 0 24 24" width="SZ" height="SZ">';
+  var ICONS=[
+    '<path d="M2 12h4l2-5 3 10 3-7 2 2h6"/>',
+    '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
+    '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M12 10v6M9 13h6"/><path d="M9 6V4h6v2"/>',
+    '<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 1 8.5 6M21 12a9 9 0 0 1-6 8.5M12 21a9 9 0 0 1-8.5-6M3 12a9 9 0 0 1 6-8.5"/>',
+    '<path d="M12 22c4 0 7-2.8 7-6.7 0-3.8-3-6.1-4-9.3-2 2-3 3.8-3 5.5C10.5 10 9.5 8.6 9 7c-2.5 2.4-4 5-4 8.3C5 19.2 8 22 12 22z"/>',
+    '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 10l-2 4 3 2-2 4"/>',
+    '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/>',
+    '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+    '<path d="M9 2h6l-1 7h-4z"/><path d="M10 9h4v11a2 2 0 0 1-4 0z"/><path d="M5 4l2 2M19 4l-2 2"/>'
+  ];
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  var small=window.innerWidth<640, frag=document.createDocumentFragment(), i, el;
+  var NW=small?8:15, NI=small?6:11;
+  for(i=0;i<NW;i++){
+    el=document.createElement('span');
+    el.className='erh-w erh-c'+(i%4);
+    el.textContent=WORDS[i%WORDS.length];
+    el.style.fontSize=rnd(11,21).toFixed(1)+'px';
+    el.style.top=rnd(-2,96)+'%';
+    var y0=rnd(-10,10);
+    el.style.setProperty('--x0',rnd(-14,6)+'vw'); el.style.setProperty('--x1',rnd(88,118)+'vw');
+    el.style.setProperty('--y0',y0+'px'); el.style.setProperty('--y1',(y0+rnd(-30,30))+'px');
+    el.style.setProperty('--r',rnd(-6,6).toFixed(1)+'deg'); el.style.setProperty('--op',rnd(.12,.26).toFixed(2));
+    var d=rnd(18,36); if(!still) el.style.animation='erh-drift '+d.toFixed(1)+'s '+(-rnd(0,d)).toFixed(1)+'s linear infinite';
+    else { el.style.transform='translate('+rnd(0,85)+'vw,0)'; }
+    frag.appendChild(el);
+  }
+  for(i=0;i<NI;i++){
+    el=document.createElement('span');
+    el.className='erh-i erh-c'+((i+1)%4);
+    var sz=Math.round(rnd(18,40));
+    el.innerHTML=I.replace(/SZ/g,sz)+ICONS[i%ICONS.length]+'</svg>';
+    el.style.top='100%';
+    var x=rnd(2,96);
+    el.style.setProperty('--x0',x+'vw'); el.style.setProperty('--x1',(x+rnd(-6,6))+'vw');
+    el.style.setProperty('--rise',-(rnd(320,520))+'px');
+    el.style.setProperty('--r',rnd(-14,14).toFixed(0)+'deg'); el.style.setProperty('--r2',rnd(-14,14).toFixed(0)+'deg');
+    el.style.setProperty('--op',rnd(.14,.28).toFixed(2));
+    var dd=rnd(14,26); if(!still) el.style.animation='erh-rise '+dd.toFixed(1)+'s '+(-rnd(0,dd)).toFixed(1)+'s ease-in-out infinite';
+    else { el.style.top=rnd(10,80)+'%'; el.style.transform='translate('+x+'vw,0)'; }
+    frag.appendChild(el);
+  }
+  wrap.appendChild(frag);
+})();
+"""
+
+ER_ICONS = {
+    "act": '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    "resus": '<path d="M2 12h4l2-5 3 10 3-7 2 2h6"/>',
+    "disaster": '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 10l-2 4 3 2-2 4"/>',
+    "practice": '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/>',
+}
+
+
+def er_hero():
+    """Emergency Readiness hero (Nov 29 2026, Dr. Rivero: "instead of a circular vignette ... a subtle animation like the
+    guides, atlas, academy, calculator index"): the Academy landing hero's family (moving color wash, emergency words drifting
+    across, emergency icons rising), in red / navy / amber / teal; breadcrumb, title, tagline, counts and four jump tiles."""
+    ec = ACADEMY / "emergency-cards.html"
+    ncards = len(re.findall(r'<article class="eqc\b', ec.read_text(encoding="utf-8"))) if ec.exists() else 0
+    nmods = len(MODS) + len(DMODS)
+    stats = []
+    if ncards: stats.append(f'<span class="erh-stat"><b>{ncards}</b> quick cards</span>')
+    if nmods: stats.append(f'<span class="erh-stat"><b>{nmods}</b> modules</span>')
+    stats += ['<span class="erh-stat"><b>2</b> practice labs</span>', '<span class="erh-stat opt">Works offline in Paratus</span>',
+              '<span class="erh-stat opt">Free &middot; no account</span>']
+    tiles = [("emergency-cards.html", "act", "#b91c1c", "Emergency quick cards", f"{ncards} cards" if ncards else "Act at the chair"),
+             (f"{HUB}.html", "resus", "#1f3864", "Resuscitation Lab", f"{len(MODS)} modules" if MODS else "Learn"),
+             (f"{DHUB}.html", "disaster", "#b45309", "Disaster Preparedness", f"{len(DMODS)} modules" if DMODS else "Learn"),
+             ("#parts", "practice", "#1a6b72", "Practice labs", "Megacode and drills")]
+    links = "\n".join(f'    <a class="erh-link" href="{h}" style="--ec:{c}"><span class="erh-ico"><svg viewBox="0 0 24 24" aria-hidden="true">'
+                      f'{ER_ICONS[k]}</svg></span><span class="erh-t"><strong>{t}</strong><small>{s}</small></span></a>'
+                      for h, k, c, t, s in tiles)
+    return f"""<style id="erh-style">{ER_HERO_CSS}</style>
+<section class="hero erh">
+  <div class="erh-float" aria-hidden="true"></div>
+  <div class="container">
+    <div class="nc-bar"><a href="./">Renal Care Academy</a><span class="nc-sep">›</span><span class="nc-cur">Emergency Readiness</span></div>
+    <h1>Emergency <em>Readiness</em></h1>
+    <p class="hero-tagline">Act, learn and practice for emergencies and disasters on the dialysis floor</p>
+    <div class="erh-stats">{''.join(stats)}</div>
+    <nav class="erh-links" aria-label="Emergency Readiness sections">
+{links}
+    </nav>
+  </div>
+</section>
+<script>{ER_HERO_JS}</script>"""
+
+
 def ready_main():
     rows = []
     for lvl, hubs in LEVEL.items():
@@ -391,7 +540,7 @@ def ready_main():
         rows.append(f"<tr><td><b>{lvl}</b></td><td>{', '.join(names)}</td></tr>")
     mods = "".join(f'<li><a href="{f}">Module {n}: {t}</a></li>' for n, (f, t) in sorted(MODS.items()))
     dmods = "".join(f'<li><a href="{f}">Module {n}: {t}</a></li>' for n, (f, t) in sorted(DMODS.items()))
-    return f"""{hero('<span class="nc-cur">Emergency Readiness</span>', 'Emergency <em>Readiness</em>', 'Act, learn and practice for emergencies and disasters on the dialysis floor', "emergency-readiness-vignette-hero", "A ready dialysis unit: a red crash cart with a defibrillator and bag-valve-mask parked beside an empty blue dialysis recliner, machines and palm-view windows behind.")}
+    return f"""{er_hero()}
 {CSS}
 <main class="container rl-main">
 <section class="section" id="parts">
