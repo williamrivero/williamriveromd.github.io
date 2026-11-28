@@ -16,3 +16,5 @@ Per-explainer voices: Lessac (female guide) for megacode, med-scheduler, interac
 Embedding (Nov 28 2026): every page shows an explainer as a small thumbnail card that opens a full-width video lightbox, from `explainer_embed.py` at the repo root (add the video to its `VIDEOS`). The watch pages keep their own full player.
 
 study-tools (Nov 29 2026, Dr. Rivero): "how to use them and how they can navigate through each module" — 16 scenes, 3 min 6 s, female guide, Lessac (Focus mode scene and a closing thank-you added the same day at his request). Scenes time their actions to the spoken words with `tw('<phrase>')` (the phrase's place in the line, scaled to the speech length; `SC` is set in tail.js). Embedded in the landing page's Study tools section by `apply_study_tools.py`; watch page /watch/study-tools.
+
+- `emergency-readiness/` (Nov 29 2026): "Welcome to Emergency Readiness", 2:19, female guide (Lessac), 10 scenes. Scene code is `helpers.js` + `scenes_main.js` (anim.html = head.js + helpers.js + scenes_main.js + tail.js). Scene 3 shows the real quick card 3 text; keep it in step with `tools/academy/emergency_cards_data.py`.

@@ -53,6 +53,13 @@ VIDEOS = [
              "Listen, highlights, notes and bookmarks, glossary lookup, interactive cases, the review deck, preceptor "
              "sign-off, resume, the certificate and the Schola app for offline study.",
      "tool": "/academy/#tools", "tool_label": "Open the Academy", "script": "study-tools"},
+    {"name": "emergency-readiness", "video": "/videos/academy/emergency-readiness-explainer.mp4",
+     "poster": "videos/academy/emergency-readiness-explainer.jpg",
+     "title": "Welcome to Emergency Readiness: a cartoon explainer",
+     "desc": "A tour of the Renal Care Academy's Emergency Readiness section: act with the emergency quick cards, learn "
+             "with the Resuscitation Lab and Disaster Preparedness courses, practice with the Megacode lab and Disaster "
+             "Drills, see which level each role needs, and take it all offline with Paratus.",
+     "tool": "/academy/emergency-readiness", "tool_label": "Open Emergency Readiness", "script": "emergency-readiness"},
     {"name": "disaster-drills", "video": "/videos/academy/disaster-drills-explainer.mp4",
      "poster": "videos/academy/disaster-drills-explainer.jpg",
      "title": "Disaster Drills: a cartoon explainer",
@@ -132,8 +139,8 @@ def transcript(v: dict) -> str:
 # Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
     ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools"]),
-    ("Emergency Readiness", "Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
-     ["paratus", "megacode-shared-monitor", "disaster-drills"]),
+    ("Emergency Readiness", "A tour of the section, Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
+     ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),
     ("Drug Index and Dosis", "Finding a medicine, checking interactions and building a medicine schedule.",
      ["drug-index", "interaction-checker", "med-scheduler"]),
     ("Calculators and Calculo", "Clinical calculators across every specialty, online or offline.", ["calculo"]),

@@ -376,6 +376,9 @@ def paratus_xpl():
     (explainer_embed.py at the repo root, shared with Dosis and Calculo); Share = the watch page /watch/paratus."""
     if not (ROOT / "videos" / "paratus" / "paratus-explainer.mp4").exists():
         return ""
+    # Nov 29 2026, Dr. Rivero: an orientation video for the whole section (female guide), first, then Meet Paratus.
+    if (ROOT / "videos" / "academy" / "emergency-readiness-explainer.mp4").exists():
+        return explainer_embed.embed("emergency-readiness", "er-explainer") + "\n" + explainer_embed.card("paratus")
     return explainer_embed.embed("paratus")
 
 
