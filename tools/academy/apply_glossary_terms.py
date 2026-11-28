@@ -24,9 +24,19 @@ NAME = "academy-glossary"
 TAG_RE = re.compile(r'\n?<script src="[^"]*assets/' + NAME + r'\.[0-9a-f]{10}\.js" defer></script>')
 MODULE_RE = re.compile(r"-\d\d-")
 GUIDES = ROOT / "guides"
+
+
+def guide_eligible(name):
+    """Content guides only: the Symptom Checker's eligibility (no calculators, index, logs, atlas/physiology tools)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("patch_symptom_widget", ROOT / "patch_symptom_widget.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m.eligible(name)
+
+
 # Content guides use the same script (Dr. Rivero, Nov 29 2026: Academy tools for the guides). Pilot first; set to None
 # to cover every guide (glossary terms: only guides that have a Glossary & abbreviations section).
-GUIDE_PILOT = {"nephrotic-syndrome.html"}
+GUIDE_PILOT = None   # rolled out to every content guide (Dr. Rivero, Nov 29 2026, after the nephrotic-syndrome pilot)
 GUIDE_OK = lambda text: 'class="glossary-acc"' in text and "nav-strip" in text
 
 
@@ -62,7 +72,7 @@ def main(argv=None):
             if not dry:
                 f.write_text(text, encoding="utf-8")
     for f in sorted(GUIDES.glob("*.html")) if GUIDE_PILOT is None else [GUIDES / n for n in sorted(GUIDE_PILOT)]:
-        if not f.exists():
+        if not f.exists() or not guide_eligible(f.name):
             continue
         old = f.read_text(encoding="utf-8")
         if "</body>" not in old:
