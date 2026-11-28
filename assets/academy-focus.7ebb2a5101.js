@@ -1,6 +1,6 @@
 /* Renal Care Academy: Focus Mode (Dr. Rivero, Nov 29 2026).
    A distraction-free reading view for module pages. Off by default; the learner turns it on with the
-   "Focus" pill in the section bar (or the F key) and leaves with the X (or Esc).
+   round "Focus" button in the left floating stack (above the notes pen), or the F key, and leaves with the X (or Esc).
 
    In Focus Mode the site header, section pills, hero picture, share row, side rail and floating buttons
    are hidden, and the module text sits in one narrow column under a slim bar that shows the module,
@@ -116,62 +116,46 @@
     '.rcf-hint{font-size:12.5px;line-height:1.45;opacity:.72;margin:-8px 0 16px}' +
     /* keep Highlights & Notes reachable, lower down once the other floating buttons are gone */
     'html.rcf-on .rcn-fab{bottom:24px!important;z-index:9996!important}' +
-    '.rcf-fab{display:none;position:fixed;left:24px;bottom:136px;z-index:9997;width:44px;height:44px;border-radius:50%;border:0;background:#1A6B72;color:#fff;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer}' +
-    '@media (max-width:1023px){.rcf-fab{display:flex}}html.rcf-on .rcf-fab{display:none!important}' +
+    '.rcf-fab{position:fixed;left:24px;bottom:136px;z-index:9997;width:44px;height:44px;border-radius:50%;border:0;background:#1A6B72;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;transition:transform .2s,box-shadow .2s}' +
+    '.rcf-fab svg{width:20px;height:20px}.rcf-fab:hover{transform:scale(1.1);box-shadow:0 6px 20px rgba(0,0,0,.35)}' +
+    '.rcf-tip{position:absolute;left:54px;background:rgba(31,56,100,.92);color:#fff;font:500 12px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;padding:5px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s}' +
+    '.rcf-fab:hover .rcf-tip,.rcf-fab:focus-visible .rcf-tip{opacity:1}' +
+    'html[data-theme="dark"] .rcf-fab{background:#0E4A50;box-shadow:0 4px 16px rgba(0,0,0,.5)}' +
+    'html.rcf-on .rcf-fab{display:none!important}' +
+    'body.rcm-tts-on .rcf-fab{translate:0 -86px}' +
+    'html.sch-app .rcf-fab{margin-bottom:calc(60px + env(safe-area-inset-bottom,0px))}' +
+    'html.pa-standalone .rcf-fab{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}' +
     '.rcf-fab:focus-visible{outline:2px solid #C55A11;outline-offset:2px}' +
     '@media print{.rcf-bar,.rcf-enter,.rcf-fab{display:none!important}}';
 
   var st = el('style'); st.id = 'rcf-css'; st.textContent = CSS; document.head.appendChild(st);
 
-  /* ── Entry button: a "Focus" pill in the sticky section bar (beside Search), so a reader can switch from
-     anywhere in the module; the breadcrumb bar when a page has no section bar ───────────────────────── */
-  var enter = el('button', 'rcf-enter', svg(ICON.focus) + '<span>Focus</span>');
-  enter.type = 'button';
-  enter.title = 'Focus mode (F)';
-  enter.setAttribute('aria-label', 'Focus mode: hide everything but the text');
-  enter.addEventListener('click', function () { setOn(true); });
-  var pillBars = [].slice.call(document.querySelectorAll('.nav-strip .nav-pills')), bar0 = document.querySelector('.nc-bar');
-  var ownNav = document.querySelector('nav.algo-nav, nav.toc, nav.md-toc');   // older guides: their own section bar
-  if (pillBars.length) {
-    pillBars.forEach(function (pills, i) {   // guides with separate Patient / Clinician pages have one section bar each
-      var b = i ? enter.cloneNode(true) : enter;
-      if (i) b.addEventListener('click', function () { setOn(true); });
-      b.className = 'nav-pill rcf-enter rcf-pill';
-      var srch = pills.querySelector('.rcm-srch-pill');
-      pills.insertBefore(b, srch ? srch.nextSibling : pills.firstChild);
-    });
-  } else if (ownNav) {
-    enter.classList.add('rcf-pill');
-    ownNav.appendChild(enter);
-  } else if (bar0) {
-    var spacer = bar0.querySelector('.nc-spacer');
-    if (spacer && spacer.nextSibling) bar0.insertBefore(enter, spacer.nextSibling); else bar0.appendChild(enter);
-  } else {
-    MAIN.insertBefore(enter, MAIN.firstChild);
-  }
-
-  /* Guides: the section bar sits under the Patients / Clinicians tabs once you scroll, so the pill is only reachable at
-     the top. Give guides two more ways in: a Focus button on the side rail (wide screens) and a small round button in
-     the left floating stack on phones and tablets. */
+  /* ── Entry button: one round floating button in the left stack, right above the Highlights & Notes pen on
+     Academy pages (above the download button, or in the pen's spot, on guides), on every screen size, so a reader
+     can switch from anywhere on the page (Dr. Rivero, Nov 29 2026; it replaced the section-bar pill and the side-rail
+     button). The F key still toggles. ──────────────────────────────────────────────────────────────── */
   var IS_GUIDE = /\/guides\//.test(location.pathname);
-  function addRailButton() {
-    var rail = document.querySelector('.rcm-rail');
-    if (!rail || rail.querySelector('.rcf-rail')) return !!rail;
-    var b = el('button', 'rcm-rail-btn rcf-rail', svg(ICON.focus) + '<span class="rcm-rail-tip">Focus mode</span>');
-    b.type = 'button';
-    b.setAttribute('aria-label', 'Focus mode');
-    b.addEventListener('click', function (e) { e.stopPropagation(); setOn(true); });   // not a rail tab: keep guide-rail.js out of it
-    rail.appendChild(b);
-    return true;
+  var fab = el('button', 'rcf-fab rcf-enter-fab no-print', svg(ICON.focus) + '<span class="rcf-tip">Focus mode (F)</span>');
+  fab.type = 'button';
+  fab.setAttribute('aria-label', 'Focus mode: hide everything but the text');
+  fab.addEventListener('click', function () { setOn(true); });
+  document.body.appendChild(fab);
+  /* Sit 12 px above the notes pen (Academy). The pen places itself above Print / Download / the view toggle, so
+     follow its own position; on pages without it, stack above those buttons the same way. */
+  function placeFab() {
+    var pen = document.querySelector('.rcn-fab');
+    if (pen && pen.style.bottom) { fab.style.bottom = (parseFloat(pen.style.bottom) + 56) + 'px'; return; }
+    var top = window.innerHeight - 24;
+    [].forEach.call(document.querySelectorAll('.print-btn, .dl-fab, .float-controls-left'), function (b) {
+      var r = b.getBoundingClientRect();
+      if (r.width && r.left < window.innerWidth / 2 && getComputedStyle(b).position === 'fixed') top = Math.min(top, r.top);
+    });
+    fab.style.bottom = (window.innerHeight - top + 12) + 'px';
   }
-  if (IS_GUIDE) {
-    if (!addRailButton()) window.addEventListener('load', addRailButton);
-    var fab = el('button', 'rcf-fab no-print', svg(ICON.focus));
-    fab.type = 'button'; fab.title = 'Focus mode'; fab.setAttribute('aria-label', 'Focus mode');
-    fab.addEventListener('click', function () { setOn(true); });
-    if (document.querySelector('.dl-fab')) fab.style.bottom = '192px';
-    document.body.appendChild(fab);
-  }
+  placeFab();
+  document.addEventListener('DOMContentLoaded', placeFab);
+  window.addEventListener('load', placeFab);
+  window.addEventListener('resize', function () { setTimeout(placeFab, 0); });
 
   /* ── Focus bar ───────────────────────────────────────────────────────── */
   var heroTag = txt(document.querySelector('.hero-tag'));
@@ -365,7 +349,7 @@
     else clearDim();
     if (anchor) window.scrollTo(0, window.scrollY + anchor.getBoundingClientRect().top - offset);
     if (on) { onScroll(); if (!quiet) bar.querySelector('.rcf-x').focus({ preventScroll: true }); }
-    else if (!quiet) enter.focus({ preventScroll: true });
+    else if (!quiet) fab.focus({ preventScroll: true });
   }
 
   document.addEventListener('keydown', function (e) {
