@@ -95,6 +95,8 @@ def main():
         N = importlib.util.module_from_spec(spec); spec.loader.exec_module(N); N.main()   # highlights, notes, bookmarks + Schola scripts
         spec = importlib.util.spec_from_file_location("apply_listen", Path(__file__).with_name("apply_listen.py"))
         L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L); L.main()   # Listen player (read aloud)
+        spec = importlib.util.spec_from_file_location("apply_focus", Path(__file__).with_name("apply_focus.py"))
+        FO = importlib.util.module_from_spec(spec); spec.loader.exec_module(FO); FO.main([])   # Focus Mode reading view
         spec = importlib.util.spec_from_file_location("apply_certificate", Path(__file__).with_name("apply_certificate.py"))
         CE = importlib.util.module_from_spec(spec); spec.loader.exec_module(CE); CE.main()   # certificate of completion on final exams
         spec = importlib.util.spec_from_file_location("apply_study_record", Path(__file__).with_name("apply_study_record.py"))
