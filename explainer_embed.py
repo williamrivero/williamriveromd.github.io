@@ -35,7 +35,7 @@ VIDEOS = {
     "calculo": ("/videos/calculo/calculo-explainer.mp4", "Meet Calculo", "1 min 13 s", "1:13", "#312e81", "#c7d2fe"),
     "paratus": ("/videos/paratus/paratus-explainer.mp4", "Meet Paratus", "1 min 23 s", "1:23", "#0e4a50", "#8fd3d8"),
     "disaster-drills": ("/videos/academy/disaster-drills-explainer.mp4", "How to run the Disaster Drills", "1 min 38 s", "1:38", "#0e4a50", "#8fd3d8"),
-    "study-tools": ("/videos/academy/study-tools-explainer.mp4", "How to use the Academy study tools", "2 min 35 s", "2:35", "#0e4a50", "#8fd3d8"),
+    "study-tools": ("/videos/academy/study-tools-explainer.mp4", "How to use the Academy study tools", "3 min 6 s", "3:06", "#0e4a50", "#8fd3d8"),
     "megacode-shared-monitor": ("/videos/academy/megacode-shared-monitor-explainer.mp4", "The shared monitor display", "59 s", "0:59", "#0e4a50", "#8fd3d8"),
 }
 

@@ -14,7 +14,7 @@ window.render = function (frame) {
   // the content fades between scenes; the guide stays
   var d = sc.frames / fps, f = Math.max(0, 1 - lt / .3, 1 - (d - lt) / .3);
   if (f > 0) { x.save(); x.globalAlpha = f; bg(i, T); x.restore(); }
-  guide(T, TL.amp[frame] || 0, i === 0 && lt < 3.5 ? 'wave' : 'point', lt);
+  guide(T, TL.amp[frame] || 0, (i === 0 && lt < 3.5) || (i === TL.scenes.length - 1 && lt > SC.lead + SC.speech - 4) ? 'wave' : 'point', lt);
   caption(sc, lt);
   if (frame < 12) { x.fillStyle = 'rgba(255,255,255,' + (1 - frame / 12) + ')'; x.fillRect(0, 0, W, H); }
 };
