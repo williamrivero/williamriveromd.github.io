@@ -47,16 +47,24 @@ const LIFE = {
       ['Hilum', [0.2241, 0.4717, -0.1103], ''],
       ['Upper and lower poles', [-0.0475, 0.826, -0.1753], ''],
     ] },
-  'tunneled-catheter': { file: 'tunneled-catheter-lifelike', short: 'Dual-lumen cuffed catheter: limbs, hub, cuff, shaft and tip',
-    what: 'The catheter itself, out of the body: the red (arterial) and blue (venous) limbs with clamps and caps, the hub with suture wings, the Dacron cuff and the shaft with its staggered tips.',
+  'tunneled-catheter': { file: 'tunneled-catheter-lifelike', view: { pos: [0.25, 0.1, 3], target: [-0.12, 0.08, 0], zoom: 1.25 }, short: 'Exit site, cuff, tunnel over the clavicle, right IJ, SVC, tip in the right atrium',
+    what: 'A chest seen from the front (the patient\'s right is on the image left) with a tunneled dialysis catheter in place. It leaves the skin on the upper right chest, runs up under the skin with its cuff, crosses over the collarbone, loops into the right internal jugular vein and runs down inside the brachiocephalic vein and superior vena cava, with its tip in the opened right atrium.',
     parts: [
-      ['Arterial limb (red)', [-0.0818, 0.6728, 0.0315], ''],
-      ['Venous limb (blue)', [0.1284, 0.7749, 0.0431], ''],
-      ['Luer-lock caps', [-0.1635, 0.8974, 0.0385], 'Screw caps that seal each lumen between treatments.'],
-      ['Hub with suture wings', [-0.1227, 0.4891, 0.0135], 'Where the two limbs join the shaft; the wings can be stitched to the skin.'],
-      ['Dacron cuff (under the skin)', [-0.0002, 0.2442, 0.0519], ''],
-      ['Catheter shaft', [-0.0002, -0.2049, 0.0307], 'One tube with two separate channels (lumens) inside.'],
-      ['Catheter tip', [-0.0002, -0.8786, 0.032], 'Sits in the right atrium. The two lumens open at different levels (staggered) so returning blood is not drawn straight back in.'],
+      ['Exit site', [-0.5581, 0.0722, 0.348], 'Where the catheter leaves the skin on the upper chest, below the collarbone. Kept clean and dry.'],
+      ['Dacron cuff (under the skin)', [-0.5059, 0.2752, 0.3535], 'Tissue grows into it within weeks; it anchors the catheter and seals the tunnel against infection.'],
+      ['Subcutaneous tunnel', [-0.4508, 0.4289, 0.2653], 'The catheter runs under the skin and over (in front of) the collarbone, never under it.'],
+      ['Venotomy loop', [-0.2188, 0.5448, 0.1465], 'One smooth curve at the base of the neck where the catheter enters the vein; a kink here blocks flow.'],
+      ['Right internal jugular vein', [-0.1898, 0.7536, 0.1107], 'The preferred vein: the straightest path to the heart.'],
+      ['Superior vena cava', [-0.1579, -0.0583, 0.4159], 'The catheter runs down inside it from the right brachiocephalic vein.'],
+      ['Left brachiocephalic vein', [0.2016, 0.3332, 0.2445], 'Crosses the midline to join the right one and form the superior vena cava.'],
+      ['Catheter tip (right atrium)', [-0.1173, -0.3772, 0.4458], 'The tip sits in the upper to mid right atrium for good blood flow.'],
+      ['Right atrium (opened)', [-0.1608, -0.5222, 0.4038], 'Its front wall is cut away to show the tip.'],
+      ['Arterial limb (red)', [-0.6103, -0.3569, 0.4653], 'Draws blood out to the machine.'],
+      ['Venous limb (blue)', [-0.5059, -0.3627, 0.5053], 'Returns cleaned blood to the patient.'],
+      ['Hub', [-0.5407, -0.1163, 0.4419], 'Where the two limbs join the single catheter.'],
+      ['Common carotid artery', [-0.0449, 0.6956, 0.1571], 'Lies just medial to the internal jugular vein; the vein is found with ultrasound to avoid it.'],
+      ['Clavicle', [-0.7553, 0.4173, -0.0962], 'The collarbone; the tunnel crosses in front of it.'],
+      ['Heart', [0.2306, -0.3482, 0.5267], 'The catheter tip must stay in the right atrium, not reach the right ventricle.'],
     ] },
   'kidney-section': { file: 'kidney-section-lifelike', view: { pos: [-0.45, 0.1, 3], target: [0, 0, 0], zoom: 1.04 },
     what: 'A left kidney cut in the coronal plane, seen from the front: the cortex outside, the striated medullary pyramids pointing inward, and the calyces draining into the renal pelvis, which leaves at the hilum (image left) as the ureter. Turn it to see the intact back.',
@@ -203,6 +211,23 @@ const LIFE = {
       ['Renal veins', [0.0589, -0.2917, 0.1195], 'Drain both kidneys into the inferior vena cava; the left is long and crosses in front of the aorta.'],
       ['Right kidney', [-0.5246, -0.5251, 0.0383], 'Tucked under the liver, so it sits lower than the left. In hepatorenal syndrome the kidney tissue is usually normal.'],
       ['Left kidney', [0.6424, -0.2334, 0.0548], 'Higher than the right. Because the kidneys themselves are not damaged, function often recovers after liver transplant.'],
+    ] },
+  'kidney-transplant': { file: 'kidney-transplant-lifelike', view: { pos: [0, 0.05, 3], target: [0, 0, 0], zoom: 1.0 },
+    what: 'The abdomen and pelvis from the front (the patient\'s right is on the image left) after a kidney transplant. The new kidney sits low in the right iliac fossa, its artery and vein joined to the side of the external iliac artery and vein, and its short ureter tunneled into the bladder. The two small native kidneys are still in place high in the back.',
+    parts: [
+      ['Transplanted kidney', [-0.4856, -0.0488, 0.3358], ''],
+      ['Graft artery anastomosis', [-0.2112, -0.1209, 0.3297], ''],
+      ['Graft vein anastomosis', [-0.2607, -0.2199, 0.3347], ''],
+      ['External iliac artery', [-0.2748, -0.3118, 0.2914], ''],
+      ['External iliac vein', [-0.3328, -0.4815, 0.3395], ''],
+      ['Transplant ureter', [-0.289, -0.4108, 0.3597], ''],
+      ['Bladder', [0.0321, -0.5042, 0.4821], ''],
+      ['Native kidneys', [-0.2819, 0.6754, 0.2257], ''],
+      ['Native ureters', [-0.1829, -0.0007, 0.2607], 'Still drain the native kidneys into the base of the bladder.'],
+      ['Aorta', [0.0943, 0.4858, 0.2851], ''],
+      ['Inferior vena cava', [-0.0302, 0.4858, 0.2889], ''],
+      ['Pelvis (iliac bones)', [-0.7232, 0.0785, 0.163], ''],
+      ['Psoas muscle', [0.4422, 0.2341, 0.0036], 'The native ureters run down on it.'],
     ] },
 };
 // Dr. Rivero (Nov 29 2026): where a realistic model exists it replaces the schematic one; no switch.
@@ -1031,6 +1056,51 @@ MODELS.push({
     api.part(kR, 'Kidneys (structurally intact)', 'In hepatorenal syndrome the kidney tissue is usually normal; function returns after liver transplant.', V3(-1.25, 0.1, -0.1));
     api.part(gut, 'Gut', 'Its blood drains to the liver through the portal vein.', V3(0.85, 0.2, 0.75));
     api.toggle('hrs', 'Hepatorenal physiology', true, on => { mkRA(on ? 0.028 : 0.05); asc.visible = on; [kL, kR].forEach(k => k.material.color.setHex(on ? 0x9a6a5e : C.capsule)); });
+  },
+});
+
+/* ---- 13. Kidney transplant ---- */
+MODELS.push({
+  id: 'kidney-transplant', set: 'Disease and transplant', title: 'Kidney transplant in the pelvis',
+  short: 'Graft in the right iliac fossa, iliac vessels, ureter to the bladder',
+  plain: 'A transplanted kidney is not put where the old kidneys are. It goes low in the front of the pelvis, usually on the right, and is joined to the large blood vessels of the leg and to the bladder. The old kidneys are usually left in place.',
+  points: [
+    'The graft is usually placed in the right iliac fossa, outside the peritoneum (extraperitoneal); the native kidneys usually stay in place.',
+    'The donor renal artery is joined end-to-side to the external iliac artery, and the donor renal vein to the external iliac vein.',
+    'The donor ureter is implanted into the bladder (ureteroneocystostomy), often over a temporary stent.',
+    'Lying just under the abdominal wall, the graft can be felt, scanned with ultrasound and biopsied easily.',
+    'Living donors usually give the left kidney, whose renal vein is longer.',
+  ],
+  view: { pos: [0, 0.2, 6.6], target: [0, -0.2, 0] },
+  build(api) {
+    const R = api.root;
+    const spine = new THREE.Group(); R.add(spine);
+    for (let i = 0; i < 6; i++) { const v = cyl(0.26, 0.26, 0.3, C.bone, { r: 0.8 }); v.position.set(0, 1.8 - i * 0.42, -0.55); spine.add(v); }
+    const pelvis = new THREE.Group(); R.add(pelvis);
+    [-1, 1].forEach(sd => { const w = ball(1, C.bone, [sd * 1.25, -1.25, -0.3], { scale: [0.55, 0.75, 0.18], r: 0.8 }); w.rotation.y = sd * 0.5; pelvis.add(w); });
+    const kL = kidney(-1); kL.scale.setScalar(0.45); kL.position.set(0.9, 1.4, -0.3); R.add(kL);
+    const kR = kidney(1); kR.scale.setScalar(0.45); kR.position.set(-0.9, 1.2, -0.3); R.add(kR);
+    const graft = kidney(1); graft.scale.setScalar(0.62); graft.position.set(-1.05, -0.95, 0.25); graft.rotation.set(0, 0, 0.35); R.add(graft);
+    const aorta = tube([V3(0.15, 2.4, -0.15), V3(0.12, -0.3, -0.12)], 0.12, C.artery); R.add(aorta);
+    const ivc = tube([V3(-0.3, 2.4, -0.1), V3(-0.22, -0.3, -0.05)], 0.14, C.vein); R.add(ivc);
+    const extA = tube([V3(0.12, -0.3, -0.12), V3(-0.45, -1.0, 0.0), V3(-0.8, -2.0, 0.2)], 0.08, C.artery); R.add(extA);
+    const extV = tube([V3(-0.22, -0.3, -0.05), V3(-0.6, -1.05, 0.05), V3(-0.95, -2.05, 0.2)], 0.1, C.vein); R.add(extV);
+    R.add(tube([V3(0.12, -0.3, -0.12), V3(0.6, -1.0, 0.0), V3(0.9, -2.0, 0.2)], 0.08, C.artery));
+    const ga = tube([V3(-0.78, -0.95, 0.25), V3(-0.62, -1.15, 0.1), V3(-0.5, -1.25, 0.0)], 0.04, C.artery, { seg: 24 }); R.add(ga);
+    const gv = tube([V3(-0.8, -1.05, 0.3), V3(-0.7, -1.3, 0.15), V3(-0.62, -1.35, 0.05)], 0.05, C.vein, { seg: 24 }); R.add(gv);
+    const bladder = ball(1, 0xe3a39a, [0, -2.05, 0.35], { scale: [0.55, 0.42, 0.45], r: 0.85 }); R.add(bladder);
+    const gu = tube([V3(-0.85, -1.25, 0.32), V3(-0.55, -1.7, 0.45), V3(-0.3, -1.95, 0.45)], 0.035, C.ureter, { seg: 32 }); R.add(gu);
+    api.part(graft, 'Transplanted kidney', 'Placed in the right iliac fossa, outside the peritoneum.', V3(-1.35, -0.8, 0.5));
+    api.part(ga, 'Graft artery anastomosis', 'Donor renal artery joined end-to-side to the external iliac artery.', V3(-0.55, -1.25, 0.1));
+    api.part(gv, 'Graft vein anastomosis', 'Donor renal vein joined end-to-side to the external iliac vein.', V3(-0.65, -1.4, 0.15));
+    api.part(extA, 'External iliac artery', 'Supplies the leg; it now also feeds the graft.', V3(-0.4, -0.9, 0.05));
+    api.part(extV, 'External iliac vein', 'Drains the leg; the graft vein empties into it.', V3(-0.75, -1.6, 0.2));
+    api.part(gu, 'Transplant ureter', 'Implanted into the bladder (ureteroneocystostomy).', V3(-0.5, -1.75, 0.5));
+    api.part(bladder, 'Bladder', 'Receives the transplant ureter.', V3(0.2, -2.0, 0.75));
+    api.part(kR, 'Native kidneys', 'Usually left in place; they shrink over time.', V3(-1.05, 1.2, -0.1));
+    api.part(aorta, 'Aorta', 'Divides into the common iliac arteries.', V3(0.15, 1.2, 0.0));
+    api.part(ivc, 'Inferior vena cava', 'Formed by the iliac veins.', V3(-0.3, 1.2, 0.05));
+    api.part(pelvis, 'Pelvis (iliac bones)', 'The iliac fossa is the hollow inside each iliac wing.', V3(1.3, -1.2, -0.1));
   },
 });
 
