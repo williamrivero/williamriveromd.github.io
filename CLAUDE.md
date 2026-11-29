@@ -1142,6 +1142,15 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   CSS fixes the Atlas dark theme (dark `--surface`, `--muted`, the `*-pale` badge tokens and navy titles), using
   `[data-theme~=dark]` so the Dim CSS is not regenerated. While a plate is open the landing hides (`html.al-detail`) and
   the plate scrolls to the top of the screen. A new tab needs `DESC` / `COLOR` entries.
+- **3D models (Nov 29 2026, Dr. Rivero):** `guides/nephrology-atlas-3d.html` (indexed; linked from the Atlas landing
+  "Turn it in 3D" banner; saved by Imago with the Atlas, so the Atlas worker also serves `/guides/nephrology-atlas-3d`).
+  Viewer source `assets/atlas-3d.src.js` (three.js bundled by `tools/atlas/build_atlas_3d.py`, which needs
+  `THREE3D_DIR` with node_modules, into `assets/atlas-3d.<hash>.js`). Codex's procedural GLB files live in
+  `models/atlas-3d/<id>.glb`; the build copies each to `<id>.<hash>.glb` and wires it in; a model without a GLB falls back
+  to the shapes built in code. Node extras `defaultVisible:false` / `flowPath` start hidden, `path_*` lines drive the flow
+  particles, `<key>__label` empties place the labels, `x_` nodes are decorative. The nephron GLB is held back (its distal
+  tubule does not return to its own glomerulus); the code-built nephron is used until a corrected file arrives.
+  Share card `images/og/nephrology-atlas-3d-og.jpg`.
 - **Look:** fonts are Inter (headings, labels, numbers) and Manrope (body), replacing Cormorant Garamond / DM Sans /
   DM Mono. Footer: "Nephrology Visual Atlas · All illustrations for clinical educational use" and
   "© 2026 renalcarematters.com · Terms of use". The top navbar brand reads HOME.

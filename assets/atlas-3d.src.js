@@ -15,7 +15,8 @@ const GLB_TOGGLES = {
   'kidney-section': [['Cut open', true, [], ['front_half']], ['Blood vessels', true, ['group_vessels'], []]],
   'kidney-hilum': [['Fat and fascia', false, ['group_wraps'], []]],
   'retroperitoneum': [['Liver and spleen', true, ['group_liver_spleen'], []]],
-  'glomerulus': [['Bowman capsule', true, ['bowman_capsule_and_space'], []]],
+  'glomerulus': [['Bowman capsule', true, ['bowman_capsule'], []]],
+  'nephron': [['Cortex and medulla bands', true, ['band_cortex', 'band_medulla'], []]],
   'av-fistula': [['Needles', true, ['group_needles'], []]],
   'tunneled-catheter': [['Skin outline', true, ['group_skin'], []]],
   'pd-catheter': [['Body outline', true, ['group_skin'], []], ['Bowel loops', true, ['group_bowel'], []]],
@@ -835,6 +836,7 @@ function start() {
       new GLTFLoader().loadAsync(GLB_DIR + GLB[m.id]).then(g => {
         if (!cur || cur.m !== m) return;
         group.add(g.scene); g.scene.updateMatrixWorld(true);
+        g.scene.traverse(o => { if (o.userData && (o.userData.defaultVisible === false || o.userData.flowPath)) o.visible = false; if (/^x_/.test(o.name)) o.userData.noPick = true; });
         const node = k => g.scene.getObjectByName(k);
         meta.forEach(p => {
           const k = keyOf(p.name), o = node(k), lab = node(k + '__label');
