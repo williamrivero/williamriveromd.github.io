@@ -1,6 +1,7 @@
 // GET  /api/reviews  -> public summary of APPROVED ratings: average, count, distribution, approved comments
 // POST /api/reviews  -> submit a rating (1-5) with an optional comment, name and role; held for approval
 import { db, json, hashIp, clean, ROLES, turnstileOk, COUNTED, ASPECTS, FEATURES } from "../../functions-lib/reviews.js";
+import { sendAlert, ADMIN_URL } from "../../functions-lib/notify.js";
 
 export async function onRequestGet({ env }) {
   const d = await db(env);
@@ -29,7 +30,8 @@ export async function onRequestGet({ env }) {
   }, 200, { "cache-control": "public, max-age=60" });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   const d = await db(env);
   if (!d) return json({ error: "not_configured" }, 503);
   let body;
@@ -60,5 +62,12 @@ export async function onRequestPost({ request, env }) {
   await d.prepare(`INSERT INTO reviews (created, stars, ${ASPECTS.join(", ")}, features, improve, comment, name, role, status, iph, page)
       VALUES (datetime('now'), ${["?", ...ASPECTS.map(() => "?"), "?", "?", "?", "?", "?"].join(", ")}, 'pending', ?, ?)`)
     .bind(stars, ...ASPECTS.map((k) => asp[k]), features || null, improve || null, comment || null, name || null, role || null, iph, page || null).run();
+  sendAlert(context, `New ${stars}-star rating waiting for approval`, [
+    `Stars: ${"★".repeat(stars)}${"☆".repeat(5 - stars)} (${stars}/5)`,
+    name ? `Name: ${name}` : "", role ? `Role: ${role}` : "", page ? `Page: ${page}` : "",
+    features ? `Likes most: ${features.replace(/,/g, ", ")}` : "",
+    comment ? `\nComment:\n${comment}` : "", improve ? `\nWhat to improve (private):\n${improve}` : "",
+    `\nApprove or reject it: ${ADMIN_URL}`,
+  ]);
   return json({ ok: true });
 }

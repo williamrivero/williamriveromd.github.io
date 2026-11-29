@@ -1143,6 +1143,7 @@ student), Learning value (only for those roles or when Academy is picked); "What
 3 per hashed connection per day, Turnstile. Admin page `/review-admin` (noindex; key kept in sessionStorage) flags
 "same connection" and "burst" (within 10 min). Dates shown American style; admin times in Manila time. Local test:
 `npx wrangler pages dev <site dir> --d1 REVIEWS_DB=local --binding REVIEWS_ADMIN_TOKEN=test` with `functions/` beside it.
+**Email alerts (Nov 29 2026, Dr. Rivero):** `functions-lib/notify.js` emails Dr. Rivero through Resend for every new rating (it waits for approval) and every newly issued Academy certificate (a reused same-day code sends nothing), with a link to /review-admin; sent with `context.waitUntil`, so a failed email never affects the visitor. Off until the Pages project has the secret `RESEND_API_KEY` and the variable `ALERT_EMAIL` (comma-separated for several); optional `ALERT_FROM` = a sender on a Resend-verified domain (without it Resend's test sender only delivers to the Resend account's own email).
 
 ## Drug database (`/drugs/`, Nov 2026)
 

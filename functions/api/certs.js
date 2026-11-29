@@ -4,6 +4,7 @@
 // POST /api/certs            -> register a certificate: {name, track, exam, modules, score, total, exam_min, study_min,
 //                               turnstile, website (honeypot)} -> { code, issued }
 import { db, json, hashIp, clean, turnstileOk, PASS, manilaDate, newCode, publicRecord } from "../../functions-lib/certs.js";
+import { sendAlert, ADMIN_URL } from "../../functions-lib/notify.js";
 
 const CODE_RE = /^RCA-[A-Z]{1,4}-\d{6}-[0-9A-F]{8}$/;
 
@@ -28,7 +29,8 @@ function int(v, lo, hi) {
   return Number.isInteger(n) && n >= lo && n <= hi ? n : null;
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   const d = await db(env);
   if (!d) return json({ error: "not_configured" }, 503);
   let b;
@@ -59,6 +61,15 @@ export async function onRequestPost({ request, env }) {
       await d.prepare(`INSERT INTO certificates (code, created, issued, name, track, exam, modules, modules_passed, active_min, score, total, exam_min, study_min, status, iph)
           VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'valid', ?)`)
         .bind(code, issued, name, track, exam, modules, modulesPassed, activeMin, score, total, examMin, studyMin, iph).run();
+      sendAlert(context, `Certificate issued: ${name}, ${track}`, [
+        `${name} earned a certificate of completion.`,
+        `Track: ${track}`, `Score: ${score}/${total} (${Math.round(score / total * 100)}%)`,
+        modules ? `Module quizzes passed: ${modulesPassed}/${modules}` : "",
+        examMin != null ? `Exam time: ${examMin} min` : "", activeMin ? `Time on module pages: ${activeMin} min` : "",
+        `Code: ${code} · Issued ${issued}`,
+        `\nVerify page: https://renalcarematters.com/verify?c=${code}`,
+        `Revoke if needed (Certificates tab): ${ADMIN_URL}`,
+      ]);
       return json({ code, issued });
     } catch (e) { /* code collision: try another */ }
   }
