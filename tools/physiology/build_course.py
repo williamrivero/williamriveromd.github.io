@@ -337,10 +337,17 @@ def module_page(M, mods, kpjs):
     D.append('<div class="kp-start"><div class="kp-card"><h3>Learning objectives</h3><ul class="kp-obj">' + ''.join(f'<li>{cites.sub(o)}</li>' for o in M['objectives']) + '</ul>'
              f'<div class="kp-meta"><span class="kp-chip l">Clinician review</span><span class="kp-chip">About {M["minutes"]} minutes</span><span class="kp-chip">{len(M["quiz"])} review questions</span></div></div>'
              f'<div class="kp-card"><h3>Read this module for</h3><p>{cites.sub(M["frame"])}</p></div></div>')
+    if M.get('intuition'):
+        t, body = M['intuition']
+        D.append(f'<aside class="kp-model" aria-label="The mental model"><div class="k">The mental model</div><h3>{esc(t)}</h3>{cites.sub(body)}</aside>')
     for i, (sid, pill, h2, body) in enumerate(M['sections']):
         D.append(f'<section class="section" id="{sid}">\n  <div class="section-tag">Module {n} · {esc(pill)}</div>\n  <h2>{esc(h2)}</h2>\n  {figs(cites.sub(body), used)}{figure_html(n, page_slug, sid, figmap)}\n</section>')
         if i == 0 and M.get('predict'):
             D.append(f'<div class="kp-predict" id="md-predict"><div class="k">Predict before you read on</div>{q_block(M["predict"], f"pp{n}", cites, "predict")}</div>')
+    if M.get('discovery'):
+        rows = ''.join(f'<li><span class="kp-tl-y">{esc(y)}</span><div><b>{esc(who)}</b><p>{cites.sub(what)}</p></div></li>' for y, who, what in M['discovery'])
+        D.append(f'<section class="section" id="md-how"><div class="section-tag">Module {n} · How we know</div><h2>How we know: the experiments behind the ideas</h2>'
+                 f'<ol class="kp-tl">{rows}</ol></section>')
     if M['numbers']: D.append(f'<section class="section" id="md-numbers"><div class="section-tag">Module {n} · Numbers</div><h2>Numbers to know</h2>'
              '<p>Typical values for a healthy adult, for orientation and review. They describe physiology, not treatment targets.</p>' + numbers_block(M['numbers'], cites) + '</section>')
     D.append(f'<section class="section" id="md-hy"><div class="section-tag">Module {n} · High-yield</div><h2>High-yield points and common pitfalls</h2>'
@@ -352,6 +359,13 @@ def module_page(M, mods, kpjs):
     D.append(f'<section class="section" id="md-quiz"><div class="section-tag">Module {n} · Review questions</div><h2>Test yourself</h2>'
              '<p>Answer each question, then check the reasoning. The questions test mechanism, not recall alone.</p>'
              '<div class="kp-quiz"><div class="k">Answer, then check the reasoning</div>' + ''.join(q_block(q, f'q{n}_{i}', cites, 'quiz') for i, q in enumerate(M['quiz'])) + '</div></section>')
+    if M.get('faculty'):
+        F = M['faculty']
+        D.append(f'<section class="section kp-faculty" id="md-teach"><div class="section-tag">Module {n} · For teachers</div><h2>Teaching this module</h2>'
+                 '<p>For faculty, chief residents and fellows leading a session on this topic.</p><div class="kp-fac">'
+                 '<div><h3>Chalk talk in five steps</h3><ol>' + ''.join(f'<li>{cites.sub(t)}</li>' for t in F['chalk']) + '</ol></div>'
+                 '<div><h3>Misconceptions to probe</h3><ul>' + ''.join(f'<li>{cites.sub(t)}</li>' for t in F['misconceptions']) + '</ul></div>'
+                 '<div><h3>Questions for rounds</h3><ul>' + ''.join(f'<li>{cites.sub(t)}</li>' for t in F['rounds']) + '</ul></div></div></section>')
     D.append('<div class="kp-take" id="md-take"><h3>Rules to carry</h3><ol>' + ''.join(f'<li>{cites.sub(t)}</li>' for t in M['c_takehome']) + '</ol></div>')
     summ = '\n'.join(f'      <p><strong>{esc(a)}</strong> {esc(b)}</p>' for a, b in M['summary'])
     hero_img = f'{page_slug}-vignette-hero'
@@ -380,7 +394,7 @@ def module_page(M, mods, kpjs):
   </div><!-- /container -->
 </section>'''
     pills = ''.join(f'<a class="nav-pill" href="#{s[0]}">{esc(s[1])}</a>' for s in M['sections']) + \
-            ('<a class="nav-pill" href="#md-numbers">Numbers</a>' if M['numbers'] else '') + '<a class="nav-pill" href="#md-hy">High-yield</a><a class="nav-pill" href="#md-now">Then → now</a><a class="nav-pill" href="#md-quiz">Questions</a>'
+            ('<a class="nav-pill" href="#md-how">How we know</a>' if M.get('discovery') else '') + ('<a class="nav-pill" href="#md-numbers">Numbers</a>' if M['numbers'] else '') + '<a class="nav-pill" href="#md-hy">High-yield</a><a class="nav-pill" href="#md-now">Then → now</a><a class="nav-pill" href="#md-quiz">Questions</a>' + ('<a class="nav-pill" href="#md-teach">For teachers</a>' if M.get('faculty') else '')
     nav = f'<nav class="nav-strip">\n  <div class="nav-pills">{pills}</div>\n</nav>'
     qband = f'<div class="kp-qband"><div class="kp-qk">The question for this module</div><div class="kp-qt">{esc(M["question"])}</div></div>'
     mark = f'<div class="kp-cross"><p>Finished this module? Your progress is kept on this device only.</p><button type="button" class="kp-btn kp-mark" data-n="{n}" aria-pressed="false"><span>Mark this module complete</span></button></div>'
