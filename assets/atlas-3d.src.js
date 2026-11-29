@@ -32,11 +32,70 @@ const GLB_TOGGLES = {
 /* Realistic views (Dr. Rivero, Nov 29 2026): lifelike textured models, no labels, beside the labeled teaching model.
    Made from Codex multi-view reference images with Meshy 7.5, catheter clamps recolored, compressed with gltf-transform
    (sources: ~/Downloads/Imago/meshy-pilot/v2). The file is models/atlas-3d/<file>.glb. */
+// parts: [name, [x, y, z] label point on the model surface (picked on an orthographic render, Nov 29 2026), gloss]
+// A gloss left empty is taken from the labeled model's part of the same name.
 const LIFE = {
   // Meshy exported the kidney facing -z (checked: the pelvis is nearest +z), so it is viewed from -z: the anterior surface.
   'kidney-hilum': { file: 'kidney-hilum-lifelike', view: { pos: [-0.55, 0.15, -3], target: [0, 0, 0], zoom: 1.06 },
-    what: 'A left kidney seen from the front: the hilum faces the midline (image left), with the renal vein (blue) in front, the renal artery (red) behind it and the pelvis at the back, narrowing into the ureter. Turn it to look into the hilum.' },
-  'tunneled-catheter': { file: 'tunneled-catheter-lifelike', what: 'The catheter itself, out of the body: the red (arterial) and blue (venous) limbs with clamps and caps, the hub with suture wings, the Dacron cuff and the shaft with its staggered tips.' },
+    what: 'A left kidney seen from the front: the hilum faces the midline (image left), with the renal vein (blue) in front, the renal artery (red) behind it and the pelvis at the back, narrowing into the ureter. Turn it to look into the hilum.',
+    parts: [
+      ['Renal vein (front)', [0.4721, 0.2356, -0.1638], ''],
+      ['Renal artery (middle)', [0.354, 0.3891, -0.0749], ''],
+      ['Renal pelvis (back)', [0.1887, 0.2237, -0.0743], ''],
+      ['Ureter', [0.3068, -0.473, -0.0112], ''],
+      ['Hilum', [0.2241, 0.4717, -0.1103], ''],
+      ['Upper and lower poles', [-0.0475, 0.826, -0.1753], ''],
+    ] },
+  'tunneled-catheter': { file: 'tunneled-catheter-lifelike',
+    what: 'The catheter itself, out of the body: the red (arterial) and blue (venous) limbs with clamps and caps, the hub with suture wings, the Dacron cuff and the shaft with its staggered tips.',
+    parts: [
+      ['Arterial limb (red)', [-0.0818, 0.6728, 0.0315], ''],
+      ['Venous limb (blue)', [0.1284, 0.7749, 0.0431], ''],
+      ['Luer-lock caps', [-0.1635, 0.8974, 0.0385], 'Screw caps that seal each lumen between treatments.'],
+      ['Hub with suture wings', [-0.1227, 0.4891, 0.0135], 'Where the two limbs join the shaft; the wings can be stitched to the skin.'],
+      ['Dacron cuff (under the skin)', [-0.0002, 0.2442, 0.0519], ''],
+      ['Catheter shaft', [-0.0002, -0.2049, 0.0307], 'One tube with two separate channels (lumens) inside.'],
+      ['Catheter tip', [-0.0002, -0.8786, 0.032], 'Sits in the right atrium. The two lumens open at different levels (staggered) so returning blood is not drawn straight back in.'],
+    ] },
+  'kidney-section': { file: 'kidney-section-lifelike', view: { pos: [-0.45, 0.1, 3], target: [0, 0, 0], zoom: 1.04 },
+    what: 'A left kidney cut in the coronal plane, seen from the front: the cortex outside, the striated medullary pyramids pointing inward, and the calyces draining into the renal pelvis, which leaves at the hilum (image left) as the ureter. Turn it to see the intact back.',
+    parts: [
+      ['Renal capsule', [0.5453, 0.2912, 0.1881], ''],
+      ['Renal cortex', [0.2419, 0.8253, 0.1911], ''],
+      ['Medullary pyramid', [0.1933, 0.1456, 0.2028], ''],
+      ['Renal column', [0.2904, -0.0001, 0.1988], ''],
+      ['Papilla and minor calyx', [0.0477, 0.0727, 0.1413], ''],
+      ['Major calyx', [-0.098, 0.4126, 0.1598], ''],
+      ['Renal pelvis', [-0.2437, 0.1213, 0.208], ''],
+      ['Ureter', [-0.4622, -0.607, 0.1761], ''],
+      ['Renal sinus fat', [-0.3165, -0.0729, 0.2043], ''],
+      ['Renal artery', [-0.535, 0.2184, 0.118], ''],
+      ['Renal vein', [-0.5835, 0.097, 0.2197], ''],
+    ] },
+  // Meshy exported the dialyzer facing -z (the side ports point to image right only from -z), so it is viewed from -z.
+  'dialyzer': { file: 'dialyzer-lifelike', view: { pos: [-0.45, 0.1, -3], target: [0, 0, 0], zoom: 1.04 },
+    what: 'A hollow-fiber dialyzer standing upright. Blood enters at the red bottom port and leaves at the blue top port, inside thousands of hollow fibers; dialysate enters the upper side port and leaves by the lower one, flowing the opposite way to the blood (countercurrent).',
+    parts: [
+      ['Blood in (arterial line)', [0.1076, -0.8125, -0.0574], ''],
+      ['Blood out (venous line)', [0.1076, 0.9185, -0.0563], ''],
+      ['Dialysate in', [-0.2557, 0.5765, -0.0668], ''],
+      ['Spent dialysate out', [-0.2557, -0.5347, -0.0669], ''],
+      ['Hollow fibers', [0.1931, -0.0005, -0.1394], ''],
+      ['Dialysate compartment', [0.0648, -0.2142, -0.168], ''],
+      ['Potting (end seal)', [0.2144, 0.6193, -0.1379], ''],
+      ['Header (end cap)', [0.2144, 0.7261, -0.1601], ''],
+    ] },
+  'pd-catheter': { file: 'pd-catheter-lifelike', view: { pos: [0.3, 0.1, 3], target: [0, 0, 0], zoom: 1.04 },
+    what: 'The catheter itself, out of the body: the coiled tip with its side holes, the deep cuff, the preformed swan-neck bend, the superficial cuff and the titanium adapter on the outside end.',
+    parts: [
+      ['Coiled tip', [-0.4531, -0.7703, 0.0283], 'The coiled end lies low in the pelvis inside the peritoneal cavity; dialysate flows in and out through its holes.'],
+      ['Side holes', [-0.1473, -0.0001, 0.0321], 'Many small holes along the inner segment let dialysate flow even if one opening is blocked.'],
+      ['Deep cuff', [-0.136, 0.6116, 0.0527], ''],
+      ['Swan-neck bend', [0.1133, 0.9287, 0.0306], 'A preformed bend between the two cuffs, so the outer end leaves the skin pointing downward without strain on the tube.'],
+      ['Superficial cuff', [0.4531, 0.2265, 0.0526], ''],
+      ['External segment and stripe', [0.4531, -0.2266, 0.0327], 'The part outside the body. The blue line is a radiopaque stripe that shows the catheter on an X-ray.'],
+      ['Titanium adapter', [0.4531, -0.793, 0.0379], 'Joins the catheter to the transfer set tubing used for each exchange.'],
+    ] },
 };
 const LIFE_VIEW = { pos: [0.55, 0.15, 3], target: [0, 0, 0], zoom: 1.06 };
 const hasLife = id => !!(LIFE[id] && GLB[LIFE[id].file]);
@@ -1025,7 +1084,9 @@ function start() {
       if (!cur || cur.root !== group) return;
       g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
       group.add(g.scene); cur.loading = false;
-      const n = info.querySelector('[data-loading]'); if (n) n.remove();
+      const meta = {}; { const dry = new THREE.Group(), keep = parts; parts = []; m.build({ root: dry, part(o, n, gl) { meta[n] = gl; }, toggle() {}, anim() {} }); disposeTree(dry); parts = keep; }
+      parts = (LIFE[m.id].parts || []).map(([name, at, gloss]) => ({ obj: null, name, gloss: gloss || meta[name] || '', anchor: V3(...at) }));
+      renderInfo(); renderLabels();
       fit(m); applyLook();
     }).catch(() => { if (cur && cur.root === group) { const n = info.querySelector('[data-loading]'); if (n) n.textContent = 'The realistic model could not load. Check your connection and try again.'; } });
     root.querySelectorAll('.m3-pick').forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
@@ -1047,9 +1108,18 @@ function start() {
     if (cur.life) {
       info.innerHTML = `<div class="m3-k">${m.set}</div><h2>${m.title}</h2>${viewSwitch(m)}
         <p class="m3-plain"><b>Realistic view.</b> ${LIFE[m.id].what}</p>
+        ${parts.length ? `<div class="m3-modes" role="tablist" aria-label="Study mode">${[['explore', 'Explore'], ['cards', 'Flashcards'], ['quiz', 'Quiz me']].map(([k, l]) => `<button type="button" role="tab" data-mode="${k}" aria-selected="${mode === k}">${l}</button>`).join('')}</div>
+        <div class="m3-sel" aria-live="polite"></div><div class="m3-q" aria-live="polite"></div>
+        <h3 class="m3-ph">${mode === 'cards' ? 'Parts: tap a number to reveal its name' : 'Parts'}</h3><ol class="m3-parts">${parts.map((p, i) => `<li><button type="button" data-p="${i}"><span class="n">${i + 1}</span><span class="nm">${p.name}</span></button></li>`).join('')}</ol>
+        ${mode === 'cards' ? '<div class="m3-cardbar"><button type="button" data-c="all">Reveal all</button><button type="button" data-c="none">Hide all</button></div>' : ''}` : ''}
         <h3>Teaching points</h3><ul class="m3-pts">${m.points.map(x => `<li>${x}</li>`).join('')}</ul>
-        <p class="m3-note">Lifelike model made for this site (AI-assisted from reference images, then checked). It has no labels: choose <b>Labeled model</b> to tap and name the parts, or to use Flashcards and Quiz me. Not to scale. Drag to turn, pinch or scroll to zoom.</p>`;
-      bindView(); root.classList.remove('m3-mode-cards', 'm3-mode-quiz');
+        <p class="m3-note">Lifelike model made for this site (AI-assisted from reference images, then checked). Tap a numbered dot to name a part; the labeled model has more structures and shows them in place in the body. Not to scale. Drag to turn, pinch or scroll to zoom.</p>`;
+      bindView();
+      info.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => tapPart(+b.dataset.p, true)));
+      info.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+      info.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { revealed = b.dataset.c === 'all' ? new Set(parts.map((_, i) => i)) : new Set(); syncHidden(); }));
+      root.classList.toggle('m3-mode-cards', mode === 'cards' && parts.length > 0); root.classList.toggle('m3-mode-quiz', mode === 'quiz' && parts.length > 0);
+      syncHidden(); if (mode === 'quiz' && parts.length) quizStart();
       return;
     }
     info.innerHTML = `<div class="m3-k">${m.set}</div><h2>${m.title}</h2>${viewSwitch(m)}
