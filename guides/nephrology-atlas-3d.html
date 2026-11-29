@@ -141,13 +141,14 @@ html[data-theme="dark"] .m3-dot .n,html[data-theme="dark"] .m3-parts .n,html[dat
 @media (max-width:1180px){#m3{grid-template-columns:230px minmax(0,1fr)}.m3-info{grid-column:1 / -1}
   /* The info panel sits in its own row here, so a sticky list or stage would slide down over it while scrolling (iPad portrait, Nov 30 2026). */
   .m3-list{position:static;max-height:min(78vh,760px)}.m3-stage{position:relative;top:0}}
-@media (max-width:820px){
-  #m3{grid-template-columns:1fr;padding:10px}
+/* Phones, and tablets or foldables held upright: one column (model strip on top, model, then the info panel), so nothing can sit over the info panel (Nov 30 2026). */
+@media (max-width:820px),(orientation:portrait) and (max-width:1100px){
+  #m3{grid-template-columns:1fr;padding:10px}.m3-info{grid-column:auto}
   .m3-list{position:static;max-height:none;flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:4px;scroll-snap-type:x mandatory}
   .m3-set{display:flex;gap:8px;align-items:stretch}
   .m3-set-h{writing-mode:vertical-rl;transform:rotate(180deg);margin:0;align-self:center}
   .m3-pick{width:210px;flex:none;margin:0;scroll-snap-align:start}
-  .m3-stage{position:relative;top:0;height:62vh;min-height:360px}
+  .m3-stage{position:relative;top:0;height:min(62vh,820px);min-height:360px}
   .m3-tools button span{display:none}
 }
 @media print{.m3-tools,#darkToggle,.site-header{display:none}.m3-stage{position:static;height:60vh}}
