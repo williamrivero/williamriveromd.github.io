@@ -12,10 +12,11 @@
 | Teaching points | All 139 plates now carry 5 labeled teaching points (Big idea · Structure/Mechanism · Why it matters/Evidence · At the bedside · Pitfall), written to the medical-teaching-standard (intuition → physiology → evidence → application; verbs matched to evidence strength; guideline years named). Shown under each image; searchable. |
 | Plate descriptions | 54 descriptions corrected (wrong numbers, outdated guidance, mislabeled anatomy, misquoted trials). All British spellings converted to American English. |
 | Numbered keys | Plates a39, c29, c30, c31, p23, p24 now show their numbered callouts under a "Key to the figure" heading. |
-| Attribution, masked in place | 98 images had "© williamriveromd.com" (or "© 2024 WilliamRiveroMD.com") replaced with "© renalcarematters.com", matched for color, size and position (PNG, WebP and 800-px phone copies). |
+| Attribution, replaced in place | The old "© williamriveromd.com" credit is now "© renalcarematters.com" on 114 plates (masked and redrawn in matching color, size and position; PNG, WebP and 800-px phone copies). Two sessions did this work on the same day; the merged result keeps one version per image. Edited images carry `?v=20261129` so browsers fetch the new files. |
 | Attribution, added | 4 images with no attribution and a clean corner received "© renalcarematters.com": a4, a12, a37, al6. |
 | Already correct | 8 images already read renalcarematters.com: a39, c24, c29, c30, c31, p13, p23, p24. |
-| Atlas footer | Now reads "renalcarematters.com · © 2026". |
+| Still without a credit | 15 plates: the 12 in Part C (no clean corner to add it) and rx12, rx14, p17, whose Part A/B jobs add it. |
+| Atlas footer | Reads "© 2026 renalcarematters.com · Terms of use". |
 
 Everything below needs the image generator.
 
@@ -35,7 +36,7 @@ Universal rules for every job (repeat them if the generator drifts):
 - American English in every label (hemodialysis, anemia, edema, color, center, liter, fiber).
 - Attribution footer: **`© renalcarematters.com`** — bottom-right, small, navy #1F3864 (or medium gray #6b7280 on algorithm plates), DM Sans; exact lowercase string, no `www.`, no `https://`, never overlapping content.
 - No garbled text, no placeholder text, no prompt text visible in the image.
-- Save the result with the **same file name** as the image it replaces (paths given), PNG; I will make the WebP and phone copies and update the cache-busting version on the page.
+- Save the result with the **same file name** as the image it replaces (paths given), PNG; I will make the WebP and phone copies, update the cache-busting version on the page and rebuild the Atlas app.
 
 ---
 
@@ -43,13 +44,13 @@ Universal rules for every job (repeat them if the generator drifts):
 
 | Category | Plates | Images needing GPT work | Reason |
 |---|---|---|---|
-| Anatomy & physiology | 39 | 1 content edit (a13) + 18 attribution-only | a13 "~50× higher UTI" figure is unsupported |
-| Conditions | 31 | 1 content edit (c6) + 2 attribution-only | c6 labels renal vein invasion as T3b (it is T3a) |
+| Anatomy & physiology | 39 | 1 content edit (a13) + 10 attribution-only | a13 "~50× higher UTI" figure is unsupported |
+| Conditions | 31 | 1 content edit (c6) | c6 labels renal vein invasion as T3b (it is T3a) |
 | Algorithms & maps | 12 | 3 content edits (al2, al5, al12) | Ca×P product, calcium gluconate dose, bicarbonate target |
 | Resuscitation | 14 | 4 content edits (rx4, rx5, rx12, rx14) | 2020 targets and energies; 2025 AHA values |
-| Procedures | 24 | 5 rebuilds (p8, p9, p17, p18, p20) + 3 attribution-only | Wrong panels pasted from other procedures; catheter size/tip errors |
-| Landmark trials | 11 | 3 rebuilds (lm9, lm10, lm11) + 3 edits (lm2, lm7, lm8) + 1 attribution-only | Wrong trial details |
-| Embryology | 8 | 2 content edits (e7, e8) + 1 attribution-only | Nephron-number range |
+| Procedures | 24 | 5 rebuilds (p8, p9, p17, p18, p20) + 2 attribution-only | Wrong panels pasted from other procedures; catheter size/tip errors |
+| Landmark trials | 11 | 3 rebuilds (lm9, lm10, lm11) + 3 edits (lm2, lm7, lm8) | Wrong trial details |
+| Embryology | 8 | 2 content edits (e7, e8) | Nephron-number range |
 | **Roster gaps** | — | **30 new plates** | See Part D |
 
 ---
@@ -462,11 +463,11 @@ QA: □ primary-negative vs positive tags correct □ CONVINCE HR 0.77 (0.65–0
 
 ---
 
-## Part C — ATTRIBUTION-ONLY EDITS (25 images)
+## Part C — ATTRIBUTION-ONLY EDITS (12 images)
 
-These images have either no attribution or the old one on a background I could not cleanly mask (photographic texture, gradients, or busy corners). Upload each image with this prompt:
+These images carry no attribution at all, and their content runs to the edges, so there is no clean corner to add one. Upload each image with this prompt:
 
-> Edit the uploaded medical illustration. Do not change anything except the attribution. Remove any existing "williamriveromd.com" or "WilliamRiveroMD.com" text completely, restoring the background beneath it. Add a small footer reading exactly "© renalcarematters.com" (all lowercase, no www, no https://) in the position given below, in DM Sans, navy #1F3864 on light backgrounds or light gray #C8D0DE on dark backgrounds, sized to roughly 1% of the image width, clear of every label, arrow and drawing. Keep the image size identical.
+> Edit the uploaded medical illustration. Do not change anything except the attribution. Remove any existing "williamriveromd.com" or "WilliamRiveroMD.com" text completely, restoring the background beneath it. Add a small footer reading exactly "© renalcarematters.com" (all lowercase, no www, no https://) in the position given below, in DM Sans, navy #1F3864 on light backgrounds or light gray #C8D0DE on dark backgrounds, sized to roughly 1% of the image width, clear of every label, arrow and drawing. If there is no clear space, nudge the nearest panel border inward by a few pixels or set the credit on a small rounded white pill in the outer margin; never cover text. Keep the image size identical.
 
 | Plate | Title (short) | Where to put the footer |
 |---|---|---|
@@ -474,29 +475,16 @@ These images have either no attribution or the old one on a background I could n
 | a3 | Renal Arterial Tree — Hierarchical 2D Schematic — `images/kidney-vascular-supply-2d.png` | bottom-right |
 | a9 | Retroperitoneal Relations — Bilateral 3D Spatial Render — `images/kidney-retroperitoneal-3d.png` | bottom-right on the dark background (light gray) |
 | a11 | Urinary System — Full Anatomy & Physiology Overview — `images/urinary-system-anatomy-physiology-overview-hybrid.png` | bottom-right |
-| a15 | Juxtaglomerular Apparatus — RAAS Trigger & Renin Release — `images/juxtaglomerular-apparatus-detailed-hybrid.png` | replace old text, bottom-right |
-| a19 | Urine Acidification — Proximal & Distal Mechanisms — `images/urine-acidification-visual-aid-hybrid.png` | replace old text, bottom-right |
-| a21 | MRI Urography — Sequences, Advantages & Clinical Indications — `images/mri-urography-visual-aid.png` | replace old text, bottom-right |
-| a25 | Oxygen Sensing — The PHD–HIF–VHL Molecular Switch — `images/kidney-functions-oxygen-sensing.png` | bottom-right |
-| a26 | Vitamin D Activation — Renal 1-α-Hydroxylase (Calcitriol Synthesis) — `images/kidney-functions-vitamin-d.png` | bottom-right |
 | a27 | Klotho–FGF23 Axis — Phosphate Regulation & Vascular Protection — `images/kidney-functions-klotho-fgf23.png` | bottom-right |
-| a28 | Mineral Homeostasis — Calcium & Phosphate Handling Axis — `images/kidney-functions-bone-mineral-axis.png` | bottom-right |
-| a29 | Bone Protection — The Skeleton–Kidney Endocrine Conversation — `images/kidney-functions-bone-protection.png` | bottom-right |
 | a31 | Magnesium Handling — TAL Paracellular & DCT TRPM6 — `images/kidney-functions-magnesium.png` | bottom-right |
 | a32 | Potassium Secretion — Distal Nephron & Cardiac Protection — `images/kidney-functions-potassium-secretion.png` | bottom-right |
-| a33 | Water Balance — Vasopressin & Aquaporin Trafficking — `images/kidney-functions-water-balance.png` | bottom-right |
 | a35 | Tubular Secretion of Drugs & Toxins — OAT/OCT/P-gp — `images/kidney-functions-tubular-secretion.png` | bottom-right |
 | a36 | Immune & Inflammatory Signaling — The Kidney as Immune Organ — `images/kidney-functions-immune.png` | bottom-right |
 | a38 | Homeostatic Integration — The Kidney as Master Regulator — `images/kidney-functions-homeostasis.png` | bottom-right |
-| c13 | Vesicoureteral Reflux — VUR Grading I–V & Management — `images/vesicoureteral-reflux-grading-hybrid.png` | replace old text, bottom-right |
-| c14 | Renal Papilla & Papillary Necrosis — Causes, Staging & Imaging — `images/renal-papilla-papillary-necrosis-hybrid.png` | replace old text in the red banner (white text) |
-| p10 | AV Fistula — Creation, Maturation & Cannulation — `images/av-fistula-creation-maturation-v2.png` | replace old text, bottom-right |
 | p16 | Laparoscopic Renal Cyst Ablation & Anderson-Hynes Pyeloplasty — `images/laparoscopic-cyst-ablation-pyeloplasty-hybrid-v2.png` | bottom-right |
 | p21 | Forearm AVF — Balloon Angioplasty (PTA) for Stenosis — `images/forearm-avf-ballon-angioplasty.png` | bottom-right |
-| lm1 | Landmark CKD Progression Trials — MDRD, AASK & SPRINT — `images/landmark-ckd-progression-mdrd-aask-sprint.png` | replace old text, bottom-right |
-| e3 | Ureteric Bud Emergence & MM Induction — Week 5–6 — `images/embryo-stage3-ureteric-bud-induction.png` | replace old text, bottom-right |
 
-(rx12, rx14, p17 and p20 also lack a correct footer; their Part A or Part B jobs already add it.)
+(rx12, rx14 and p17 also lack a footer; their Part A or Part B jobs add it.)
 
 ---
 
@@ -727,4 +715,4 @@ Drop the finished PNGs into a folder I can reach (or attach them). I will:
 1. check each image against its QA list (and OCR the attribution);
 2. make WebP and 800-px phone copies;
 3. add the 30 new plates to the atlas with descriptions and teaching points in the same format;
-4. bump the image version on the page so browsers fetch the new files.
+4. bump the image version on the page so browsers fetch the new files, and rebuild the Atlas app (`tools/atlas/build_atlas.py`); a new plate also needs an `atlas_extras.json` entry (plain-words line, guide links).
