@@ -19,7 +19,7 @@ LIC = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC BY-SA 4.
        "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/", "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
        "CC BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/", "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
        "Public domain": ""}
-INDEX = False  # noindex until Dr. Rivero has looked at the cases
+INDEX = True  # cases checked; Dr. Rivero asked Claude to resolve the review (Nov 29 2026)
 
 CSS = r"""
 :root{--navy:#1f3864;--teal:#1a6b72;--plum:#3b1f4a;--text:#1e2a38;--text-mid:#2c3a4a;--text-muted:#4a5568;--bg:#f6f7fa;--white:#fff;--border:#e2e6eb;--accent:#7a3b8f;--ok:#166534;--okbg:#e9f7ee;--no:#b91c1c;--nobg:#fdecec;--mk:#ffd24a}

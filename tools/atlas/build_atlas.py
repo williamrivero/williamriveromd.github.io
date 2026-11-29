@@ -158,6 +158,15 @@ def landing(page, dates):
                f'<span class="al-3d-t">Turn it in 3D</span><span class="al-3d-d">{n3d} interactive models: kidney, nephron, '
                'glomerulus, dialysis access and devices. Explore, then quiz yourself.</span><span class="al-3d-go">Open 3D models ›</span></a>'
                if n3d else '')
+    try:
+        sys.path.insert(0, str(Path(__file__).parent)); from radiology_cases import CASES as RX
+        nrx = len(RX) if (ROOT / "guides" / "nephrology-atlas-radiology.html").exists() else 0
+    except Exception:
+        nrx = 0
+    if nrx:
+        banner += (f'<a class="al-3d al-rx" href="nephrology-atlas-radiology.html"><span class="al-3d-k">New</span>'
+                   f'<span class="al-3d-t">Radiology cases</span><span class="al-3d-d">{nrx} real kidney images: ultrasound, CT and '
+                   'plain films, with markers, findings and a quiz.</span><span class="al-3d-go">Read the images ›</span></a>')
     land = ('<!-- ATLAS-LANDING -->\n<section class="al-land" aria-label="Explore the Atlas"><div class="al-wrap">'
             f'<div class="al-h"><h2>Explore by category</h2><span>{len(cats)} categories · {total} illustrations</span></div>'
             f'<div class="al-cats">{"".join(cats)}</div>'
@@ -295,6 +304,7 @@ LANDCSS = (
     "border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums}"
     ".al-3d{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:12px;margin:-8px 0 22px;padding:12px 16px;"
     "border-radius:12px;text-decoration:none;color:#fff;background:linear-gradient(110deg,#3e1c4f,#1f3864 60%,#0f5f66)}"
+    ".al-rx{margin-top:-12px;background:linear-gradient(110deg,#0f1b2d,#1f3864 55%,#3b1f4a)}"
     ".al-3d:hover,.al-3d:focus-visible{box-shadow:0 8px 22px rgba(15,23,42,.25);outline:none}"
     ".al-3d-k{font:700 10px 'Inter',system-ui,sans-serif;letter-spacing:1.2px;text-transform:uppercase;background:#f1c780;color:#2c1536;border-radius:999px;padding:3px 9px}"
     ".al-3d-t{font:700 1rem 'Inter',system-ui,sans-serif}.al-3d-d{font:500 .8rem/1.4 'Manrope',system-ui,sans-serif;color:#e2d4ee}"

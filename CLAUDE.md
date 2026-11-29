@@ -1184,8 +1184,10 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   (author, license, Commons page; verified with the Commons API). 24 open-licensed images: originals byte-identical in
   `data/atlas-radiology/originals/` (SHA-256 in manifest.csv; not deployed), web copies `images/atlas-radiology/<id>.webp`
   (max 1600 px) and `-thumb.webp`. Markers are an HTML overlay, never drawn into the picture; every case shows the credit
-  line (author, source, license, changes). Modes Explore / Flashcards / Quiz me. `INDEX = False` (noindex, not linked from
-  the Atlas) until Dr. Rivero has looked at it. Run `patch_theme_modes.py` after a rebuild. Radiopaedia, MedPix and
+  line (author, source, license, changes). Modes Explore / Flashcards / Quiz me. Indexed and linked from the Atlas landing
+  ("Radiology cases" banner under "Turn it in 3D", `nrx` in `build_atlas.py`) since Nov 29 2026 (Dr. Rivero asked Claude to
+  resolve the marker review; markers checked against the full-size originals). Share card
+  `images/og/nephrology-atlas-radiology-og.jpg` (credits the Commons contributors). Run `patch_theme_modes.py` after a rebuild. Radiopaedia, MedPix and
   publisher atlases are never copied (plan: `docs/atlas/radiology-pathology-atlas-plan.md`).
 - **Teaching points and figure keys (Nov 29 2026, Dr. Rivero: "Boost the teaching points"):** each plate in `TABS` carries
   `teach: [{k, t}]` — 5 labeled points (Big idea, Structure or Mechanism, Why it matters or Evidence, At the bedside,
