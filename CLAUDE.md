@@ -1135,7 +1135,12 @@ tests, integrate). Blueprint: `docs/physiology/GUIDE-BLUEPRINT-v2.md`. **All gen
   `assets/kidney-balance-core.js` (tests: `node tools/test_kidney_balance.cjs`, 51 pass). Card in Kidney Function & GFR on calculators.html.
 - **Menu:** `assets/site-nav.js` maps `/guides/(normal-)?kidney-physiology(-NN-…)` to Physiology, sends the Physiology card to the
   course home and adds pills Guided tour / 12 modules / Balance Explorer (`PHYS_LINKS`); the plain row still links the tour.
-  Tile in guides/index.html (neph-basics), entries in related_guides.json.
+  Entries in related_guides.json. **Not on guides/index and not in the Latest strip** (Dr. Rivero, Nov 30 2026: "It has its own
+  section"): `generate_latest_guides.py` skips `normal-kidney-physiology*` (`SKIP_PREFIX`), and its `local_thumb` also finds
+  share cards kept in `images/og/`. **Animated hero on the course home** (Nov 30 2026, Dr. Rivero: "its own subtle animated hero
+  like the other major sections"): `kph` classes in `HOME_CSS` / `KPH_JS` in build_course.py (teal, indigo, amber color wash,
+  physiology words drifting, kidney icons rising, count chips; the filtration counter stays on the right; dark rules use
+  `[data-theme~="dark"]`; still and faint for reduced motion; hidden in print). Module pages keep their vignette heroes.
 - **Images (Codex):** the plan lives in `tools/physiology/figures.py` (12 wordless hero vignettes, 22 teaching figures, 14 share-card
   art pieces; captions, alt text and abbreviation lists for the page). `python3 tools/physiology/build_prompts.py` writes the
   prompt pack `docs/physiology/IMAGE-PROMPTS.md` (copy in ~/Downloads/Physiology/). Codex saves PNGs with the exact names into

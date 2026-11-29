@@ -99,7 +99,7 @@ SKIP_EXACT = {
     "symptom-checker.html", "lab-interpreter-guide.html", "lab-interpreter.html",
     "nephrology-atlas.html",
 }
-SKIP_PREFIX = ("calc-", "nephrology-nursing-", "hemodialysis-technician-", "water-treatment-technician-", "dialysis-biomedical-technician-")  # nursing course: modules + educator page are reached from the hub (nephrology-nursing.html), which still appears in the strip
+SKIP_PREFIX = ("calc-", "nephrology-nursing-", "hemodialysis-technician-", "water-treatment-technician-", "dialysis-biomedical-technician-", "normal-kidney-physiology")  # nursing course: modules + educator page are reached from the hub (nephrology-nursing.html), which still appears in the strip
 SKIP_SUFFIX = ("-log.html", "-log-blank.html", "-blank.html")
 
 # Editing artifacts that must never reach the live strip. A hand-saved backup
@@ -179,6 +179,8 @@ def local_thumb(project_dir: Path, og_image: str, stem: str) -> str:
         return f"../images/{stem_no_ext}.webp"
     if (images / base).exists():
         return f"../images/{base}"
+    if "/images/og/" in (og_image or "") and (images / "og" / base).exists():
+        return f"../images/og/{base}"   # share cards kept in images/og/ (Normal Kidney Physiology course)
     # Last resort: the conventional OG card.
     for cand in (f"{stem}-og.webp", f"{stem}-og.png"):
         if (images / cand).exists():

@@ -444,16 +444,18 @@ def home_page(mods, kpjs, all_refs_order):
   {NAV}
 </header>
 
-<section class="hero kp-home-hero">
+<section class="hero kp-home-hero kph">
+  <div class="kph-float" aria-hidden="true"></div>
   <div class="container">
     <div class="hero-grid">
     <div class="hero-copy">
-    <div class="hero-tag">Course · 13 modules · free</div>
+    <div class="hero-tag">Course · {len(C.MODULES)} modules · free</div>
     <h1>Normal Kidney <em>Physiology</em></h1>
     <p class="hero-sub">{esc(C.SUBTITLE)}</p>
     <div class="hero-meta">
     </div>
-    <div class="kp-hero-cta"><a class="kp-btn pri" href="kidney-physiology.html">Start with Module 0</a><a class="kp-btn" href="#map">See the course map</a></div>
+    <div class="kph-stats"><span class="kph-stat"><b>{len(C.MODULES)}</b> modules</span><span class="kph-stat"><b>{sum(m[5] for m in C.MODULES)}</b> minutes</span><span class="kph-stat"><b>3</b> layers: understand, learn, apply</span><span class="kph-stat opt">Free · no account</span></div>
+    <div class="kp-hero-cta"><a class="kp-btn pri" href="kidney-physiology.html">Start with Module 0</a><a class="kp-btn" href="#map">See the course map</a><a class="kp-btn" href="calc-kidney-balance-explorer.html">Balance Explorer</a></div>
     </div>
     <figure class="hero-figure kp-counter-fig" aria-label="Filtration counter">
       <div class="kp-counter" data-kp-counter role="status" aria-live="off">
@@ -465,6 +467,7 @@ def home_page(mods, kpjs, all_refs_order):
   </div>
   </div>
 </section>
+<script>{KPH_JS}</script>
 
 <nav class="nav-strip">
   <div class="nav-pills"><a class="nav-pill" href="#start">Start here</a><a class="nav-pill" href="#map">Course map</a><a class="nav-pill" href="#modules">Modules</a><a class="nav-pill" href="#now">Then → now</a><a class="nav-pill" href="#tools">Tools</a><a class="nav-pill" href="#how">How it is made</a></div>
@@ -535,7 +538,89 @@ def home_page(mods, kpjs, all_refs_order):
            TAIL_SCRIPTS.replace('__MODE_SCRIPT__', '').replace('__KPJS__', kpjs))
     return fname, doc, [REFS[k] for k in cites.order]
 
+KPH_JS = r"""
+(function(){
+  var wrap=document.querySelector('.kph-float'); if(!wrap)return;
+  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var WORDS=['Glomerular filtration','180 liters a day','Nephron','Sodium balance','Potassium','Water and ADH','Renin',
+    'Aldosterone','Bicarbonate','Loop of Henle','Countercurrent','Tubuloglomerular feedback','Erythropoietin',
+    'Vitamin D','Phosphate','Urea','Creatinine','eGFR','Osmolality','Acid-base','Reabsorption','Secretion'];
+  var I='<svg viewBox="0 0 24 24" width="SZ" height="SZ">';
+  var ICONS=[
+    '<path d="M15 4c3.5 0 5 3.4 5 7.6S18 20 14.6 20c-2.4 0-3.2-1.7-3.2-3.4 0-1.4.9-2.3.9-3.9s-1-2.4-1-4.1C11.3 5.6 12.8 4 15 4z"/><path d="M11 12H6"/>',
+    '<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>',
+    '<circle cx="7" cy="6" r="3"/><path d="M9.5 7.8C12 10 15 9 16 12s-1 5-3 5-3-2-1-4 6-1 7 3"/>',
+    '<path d="M4 12h3l2-4 3 8 2-4h6"/>',
+    '<circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="7" r="1.5"/><circle cx="19" cy="7" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="18" cy="17" r="1.5"/>',
+    '<path d="M6 3h12M8 3v6l-4 9a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-4-9V3"/>',
+    '<path d="M3 17l5-6 4 4 4-7 5 9"/>',
+    '<path d="M12 4v16M5 9l7-5 7 5M5 15l7 5 7-5"/>'
+  ];
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  var small=window.innerWidth<640, frag=document.createDocumentFragment(), i, el;
+  var NW=small?8:15, NI=small?6:11;
+  for(i=0;i<NW;i++){
+    el=document.createElement('span'); el.className='kph-w kph-c'+(i%4);
+    el.textContent=WORDS[Math.floor(Math.random()*WORDS.length)];
+    el.style.fontSize=rnd(11,21).toFixed(1)+'px'; el.style.top=rnd(-2,96)+'%';
+    var y0=rnd(-10,10);
+    el.style.setProperty('--x0',rnd(-14,6)+'vw'); el.style.setProperty('--x1',rnd(88,118)+'vw');
+    el.style.setProperty('--y0',y0+'px'); el.style.setProperty('--y1',(y0+rnd(-30,30))+'px');
+    el.style.setProperty('--r',rnd(-5,5).toFixed(1)+'deg'); el.style.setProperty('--op',rnd(.11,.24).toFixed(2));
+    var d=rnd(20,38); if(!still) el.style.animation='kph-drift '+d.toFixed(1)+'s '+(-rnd(0,d)).toFixed(1)+'s linear infinite';
+    else el.style.transform='translate('+rnd(0,85)+'vw,0)';
+    frag.appendChild(el);
+  }
+  for(i=0;i<NI;i++){
+    el=document.createElement('span'); el.className='kph-i kph-c'+((i+1)%4);
+    var sz=Math.round(rnd(18,40)); el.innerHTML=I.replace(/SZ/g,sz)+ICONS[i%ICONS.length]+'</svg>';
+    el.style.top='100%'; var x=rnd(2,96);
+    el.style.setProperty('--x0',x+'vw'); el.style.setProperty('--x1',(x+rnd(-6,6))+'vw');
+    el.style.setProperty('--rise',-(rnd(320,520))+'px');
+    el.style.setProperty('--r',rnd(-14,14).toFixed(0)+'deg'); el.style.setProperty('--r2',rnd(-14,14).toFixed(0)+'deg');
+    el.style.setProperty('--op',rnd(.13,.26).toFixed(2));
+    var dd=rnd(15,27); if(!still) el.style.animation='kph-rise '+dd.toFixed(1)+'s '+(-rnd(0,dd)).toFixed(1)+'s ease-in-out infinite';
+    else { el.style.top=rnd(10,80)+'%'; el.style.transform='translate('+x+'vw,0)'; }
+    frag.appendChild(el);
+  }
+  wrap.appendChild(frag);
+})();
+"""
+
 HOME_CSS = '''
+/* Animated course hero (Nov 30 2026, Dr. Rivero: "its own subtle animated hero like the other major sections").
+   Dark rules use [data-theme~="dark"] so build_theme_dim.py does not regenerate the Dim CSS. */
+body .hero.kph{position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#e3f1ef 0%,#eef0fb 46%,#fbf3e6 100%) !important;background-size:240% 240% !important;
+  animation:kph-shift 28s ease-in-out infinite alternate}
+@keyframes kph-shift{0%{background-position:0% 0%}50%{background-position:80% 45%}100%{background-position:100% 100%}}
+.kph::before,.kph::after{display:none !important}
+.kph > .container{position:relative;z-index:2}
+.kph h1{color:#14213d !important}
+.kph h1 em{color:#1a6b72 !important}
+.kph-stats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.kph-stat{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;font-size:.84rem;
+  background:rgba(255,255,255,.86);border:1px solid rgba(26,107,114,.22);color:#33415c}
+.kph-stat b{font-family:Inter,sans-serif;font-size:1rem;color:#14213d}
+.kph-float{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.kph-w,.kph-i{position:absolute;top:0;left:0;opacity:0;will-change:transform,opacity}
+.kph-w{font-family:Inter,sans-serif;font-weight:600;white-space:nowrap;letter-spacing:.01em}
+.kph-i svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.kph-c0{color:#1a6b72}.kph-c1{color:#312e81}.kph-c2{color:#b45309}.kph-c3{color:#9d174d}
+@keyframes kph-drift{0%{transform:translate(var(--x0),var(--y0)) rotate(var(--r));opacity:0}12%,88%{opacity:var(--op)}
+  100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r));opacity:0}}
+@keyframes kph-rise{0%{transform:translate(var(--x0),0) rotate(var(--r));opacity:0}15%,80%{opacity:var(--op)}
+  100%{transform:translate(var(--x1),var(--rise)) rotate(var(--r2));opacity:0}}
+html[data-theme~="dark"] body .hero.kph{background:linear-gradient(135deg,#0c2624 0%,#1a1f38 50%,#2a2012 100%) !important}
+html[data-theme~="dark"] .kph h1{color:#fff !important}
+html[data-theme~="dark"] .kph h1 em{color:#7fd6c4 !important}
+html[data-theme~="dark"] .kph-stat{background:rgba(20,26,40,.82);border-color:rgba(127,214,196,.25);color:rgba(236,242,248,.86)}
+html[data-theme~="dark"] .kph-stat b{color:#fff}
+html[data-theme~="dark"] .kph-c0{color:#7fd6c4}html[data-theme~="dark"] .kph-c1{color:#c7d2fe}
+html[data-theme~="dark"] .kph-c2{color:#fcd34d}html[data-theme~="dark"] .kph-c3{color:#f9a8d4}
+@media (max-width:640px){.kph-stat.opt{display:none}}
+@media (prefers-reduced-motion:reduce){body .hero.kph{animation:none}.kph-w,.kph-i{animation:none !important;opacity:.08}}
+@media print{.kph-float{display:none}body .hero.kph{background:#fff !important}}
 .kp-home-hero .hero-grid{align-items:center}
 body.kp-home figure.hero-figure.kp-counter-fig{position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:auto!important;height:auto!important;transform:none!important;margin:0!important;max-width:none!important}
 .kp-hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
