@@ -55,6 +55,9 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .m3-hero h1{font:800 clamp(26px,4vw,38px)/1.1 Inter,sans-serif;letter-spacing:-.01em}
 .m3-hero p{max-width:720px;opacity:.92;font-size:15.5px}
 .m3-hero .m3-back{margin-left:auto;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 14px;font:600 13px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.m3-hero .m3-notice{display:inline-block;margin-top:10px;max-width:720px;padding:7px 12px;border:1px solid rgba(255,255,255,.4);border-radius:10px;background:rgba(255,255,255,.12);font-size:14px;line-height:1.45;opacity:1}
+.m3-hero .m3-notice b{color:#ffd780;font-weight:700}
+@media print{.m3-hero .m3-notice{display:none}}
 #m3{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:260px minmax(0,1fr) 340px;gap:16px;align-items:start}
 .m3-list{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:14px}
 .m3-set-h{font:700 11px/1.3 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted);margin:0 0 6px 2px}
@@ -160,6 +163,7 @@ html[data-theme="dark"] .m3-dot .n,html[data-theme="dark"] .m3-parts .n,html[dat
     <div>
       <h1>3D Models</h1>
       <p>Turn, zoom and tap the parts. Then switch to Flashcards or Quiz me to test yourself.</p>
+      <p class="m3-notice" role="note"><b>Coming soon:</b> photorealistic versions of these models are being built. The models here are teaching schematics, with the labeled parts you can tap.</p>
     </div>
     <a class="m3-back" href="nephrology-atlas.html">‹ Back to the illustrated plates</a>
   </div>
