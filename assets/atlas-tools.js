@@ -173,26 +173,32 @@
     D.body.appendChild(tab);
     sides[k] = { sel: conf[0], name: conf[1], tab: tab, el: null, on: false };
   }
+  // Nov 30 2026 fix: the observer below watches #rx / #m3 for class changes, and classList.add/remove record a change
+  // even when nothing changes. On wide screens apply() removed 'atl-grid1' from #m3 itself, which re-fired the observer
+  // forever and froze the 3D and radiology pages. Now a class is touched only when its state differs, and the
+  // observer re-checks at most once per frame.
+  function set(el, c, on) { if (el && el.classList.contains(c) !== on) el.classList.toggle(c, on); }
   function apply() {
     var small = mq();
     Object.keys(sides).forEach(function (k) {
       var s = sides[k], el = D.querySelector(s.sel);
       var want = !!el && small && (k === 'l' || !CONF.rOk || CONF.rOk());
       if (want && !s.on) {
-        s.el = el; s.on = true; el.classList.add('atl-drw', 'atl-drw-' + k);
-        if (el.parentElement) el.parentElement.classList.add('atl-grid1');
+        s.el = el; s.on = true; set(el, 'atl-drw', true); set(el, 'atl-drw-' + k, true);
+        if (el.parentElement) set(el.parentElement, 'atl-grid1', true);
       } else if (!want && s.on) {
         if (s.el.classList.contains('atl-open')) closeAll();
-        s.el.classList.remove('atl-drw', 'atl-drw-l', 'atl-drw-r', 'atl-open');
-        s.on = false; s.tab.setAttribute('aria-expanded', 'false');
+        ['atl-drw', 'atl-drw-l', 'atl-drw-r', 'atl-open'].forEach(function (c) { set(s.el, c, false); });
+        s.on = false; if (s.tab.getAttribute('aria-expanded') !== 'false') s.tab.setAttribute('aria-expanded', 'false');
       } else if (want && el !== s.el) { s.el = el; }
-      s.tab.classList.toggle('atl-show', s.on);
+      set(s.tab, 'atl-show', s.on);
     });
     var anyL = sides.l && sides.l.on, anyR = sides.r && sides.r.on;
-    var grid = sides.l && D.querySelector(sides.l.sel); if (grid && grid.parentElement && !anyL) grid.parentElement.classList.remove('atl-grid1');
-    if (!anyL && !anyR) { scrim.classList.remove('atl-open'); H.classList.remove('atl-lock'); }
-    else if (!D.querySelector('.atl-drw.atl-open')) { scrim.classList.remove('atl-open'); H.classList.remove('atl-lock'); }
+    var grid = sides.l && D.querySelector(sides.l.sel); if (grid && grid.parentElement && !anyL) set(grid.parentElement, 'atl-grid1', false);
+    if ((!anyL && !anyR) || !D.querySelector('.atl-drw.atl-open')) { set(scrim, 'atl-open', false); set(H, 'atl-lock', false); }
   }
+  var queued = false;
+  function later() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; apply(); }); }
   function drawers() {
     if (!CONF) return;
     scrim = D.createElement('div'); scrim.className = 'atl-scrim'; scrim.addEventListener('click', closeAll); D.body.appendChild(scrim);
@@ -205,9 +211,9 @@
       var t = e.target.closest && e.target.closest('button,a'); if (!t || !l.el.contains(t)) return;
       setTimeout(closeAll, 140);
     });
-    window.addEventListener('resize', apply);
+    window.addEventListener('resize', later);
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
-    if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(apply).observe(r, { attributes: true, attributeFilter: ['class'] }); });
+    if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(later).observe(r, { attributes: true, attributeFilter: ['class'] }); });
     apply();
   }
 
