@@ -15,7 +15,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <!-- /rc-theme-boot -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Four Processes That Make Urine · Normal Kidney Physiology</title>
+<title>Clearance, Filtered Load and Segmental Transport · Normal Kidney Physiology</title>
 <link rel="canonical" href="https://renalcarematters.com/guides/normal-kidney-physiology-03-four-processes">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -27,21 +27,21 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:modified_time" content="2026-05-01T00:00:00+08:00">
 <meta property="article:published_time" content="2026-11-30T02:19:32+08:00">
 <meta property="og:site_name" content="Renal Care Matters">
-<meta property="og:title" content="Four Processes That Make Urine · Normal Kidney Physiology">
-<meta property="og:description" content="Filtration, reabsorption, secretion and excretion: how 180 liters of filtrate become about 1.5 liters of urine in a textbook example, with the mass-balance equation and worked numbers.">
+<meta property="og:title" content="Clearance, Filtered Load and Segmental Transport · Normal Kidney Physiology">
+<meta property="og:description" content="Clinician review of the four renal processes, clearance and its uses, filtered load and transport maximum, fractional excretion, transport mechanisms (paracellular, transcellular, primary and secondary active), the segmental summary of reabsorption, and glomerulotubular balance.">
 <meta property="og:image" content="https://renalcarematters.com/images/og/normal-kidney-physiology-03-four-processes-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="Four Processes That Make Urine · Normal Kidney Physiology — renalcarematters.com">
+<meta property="og:image:alt" content="Clearance, Filtered Load and Segmental Transport · Normal Kidney Physiology — renalcarematters.com">
 <meta property="og:url" content="https://renalcarematters.com/guides/normal-kidney-physiology-03-four-processes">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Four Processes That Make Urine · Normal Kidney Physiology">
-<meta name="twitter:description" content="Filtration, reabsorption, secretion and excretion: how 180 liters of filtrate become about 1.5 liters of urine in a textbook example, with the mass-balance equation and worked numbers.">
+<meta name="twitter:title" content="Clearance, Filtered Load and Segmental Transport · Normal Kidney Physiology">
+<meta name="twitter:description" content="Clinician review of the four renal processes, clearance and its uses, filtered load and transport maximum, fractional excretion, transport mechanisms (paracellular, transcellular, primary and secondary active), the segmental summary of reabsorption, and glomerulotubular balance.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/normal-kidney-physiology-03-four-processes-og.jpg">
-<meta name="description" content="Filtration, reabsorption, secretion and excretion: how 180 liters of filtrate become about 1.5 liters of urine in a textbook example, with the mass-balance equation and worked numbers.">
-<meta name="keywords" content="filtration reabsorption secretion excretion, mass balance kidney, filtered load, tubular reabsorption, glomerulotubular balance, net secretion creatinine, renal physiology">
+<meta name="description" content="Clinician review of the four renal processes, clearance and its uses, filtered load and transport maximum, fractional excretion, transport mechanisms (paracellular, transcellular, primary and secondary active), the segmental summary of reabsorption, and glomerulotubular balance.">
+<meta name="keywords" content="renal clearance, filtered load, fractional excretion, transport maximum, splay, secondary active transport, paracellular transport, glomerulotubular balance, tubular secretion, inulin clearance">
 <meta name="author" content="W Rivero, MD, FPCP, DPSN">
 <meta name="robots" content="index, follow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1916,6 +1916,25 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 }
 @media (prefers-reduced-motion:reduce){.kp-track a,.kp-pager a{transition:none}}
 @media print{.kp-check,.kp-cross,.kp-coursebar{display:none}.kp-why{display:block!important}.kp-wonder{background:#fff!important;color:#000!important;border:1px solid #999}.kp-wonder h3,.kp-wonder p{color:#000!important}}
+/* Clinician review layer (Nov 30 2026) */
+.kp-hy{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+@media (max-width:760px){.kp-hy{grid-template-columns:1fr}}
+.kp-hy-col{border-radius:16px;padding:14px 16px 12px;border:1px solid color-mix(in srgb,var(--kp-teal) 32%,var(--border));background:color-mix(in srgb,var(--kp-teal) 6%,var(--white))}
+.kp-hy-col.kp-pit{border-color:color-mix(in srgb,#b45309 38%,var(--border));background:color-mix(in srgb,#b45309 6%,var(--white))}
+.kp-hy-col h3{font:800 13px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:0 0 8px;color:var(--kp-teal)}
+.kp-hy-col.kp-pit h3{color:#92400e}
+[data-theme~="dark"] .kp-hy-col.kp-pit h3{color:#fbbf24}
+.kp-hy-col ul{margin:0;padding-left:18px;display:grid;gap:7px}
+.kp-hy-col li{font-size:15px;line-height:1.55;color:var(--text)}
+.kp-numbers th[scope=row]{font-weight:700;color:var(--text);min-width:150px}
+.kp-eq{margin:14px 0;padding:12px 16px;border-left:4px solid var(--kp-violet);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--kp-violet) 6%,var(--white));font:600 15.5px/1.6 Inter,sans-serif;color:var(--text);overflow-x:auto}
+.kp-eq small{display:block;font:500 13.5px/1.5 Manrope,sans-serif;color:var(--text-mid);margin-top:4px}
+.kp-key{margin:16px 0;padding:12px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--kp-teal) 34%,var(--border));background:color-mix(in srgb,var(--kp-teal) 5%,var(--white))}
+.kp-key b.kp-key-k{display:block;font:800 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--kp-teal);margin-bottom:4px}
+.kp-key p{margin:0;font-size:15px;line-height:1.6;color:var(--text);text-align:left}
+.kp-case{margin:16px 0;padding:12px 16px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--kp-violet) 45%,var(--border))}
+.kp-case b.kp-case-k{display:block;font:800 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--kp-violet);margin-bottom:4px}
+.kp-case p{margin:0 0 6px;font-size:15px;line-height:1.6;text-align:left}
 
 </style>
 <script type="application/ld+json">
@@ -1925,12 +1944,16 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   "MedicalWebPage",
   "Article"
  ],
- "headline": "Four Processes That Make Urine · Normal Kidney Physiology",
- "name": "Four Processes That Make Urine · Normal Kidney Physiology",
- "description": "Filtration, reabsorption, secretion and excretion: how 180 liters of filtrate become about 1.5 liters of urine in a textbook example, with the mass-balance equation and worked numbers.",
+ "headline": "Clearance, Filtered Load and Segmental Transport · Normal Kidney Physiology",
+ "name": "Clearance, Filtered Load and Segmental Transport · Normal Kidney Physiology",
+ "description": "Clinician review of the four renal processes, clearance and its uses, filtered load and transport maximum, fractional excretion, transport mechanisms (paracellular, transcellular, primary and secondary active), the segmental summary of reabsorption, and glomerulotubular balance.",
  "url": "https://renalcarematters.com/guides/normal-kidney-physiology-03-four-processes",
  "inLanguage": "en",
  "isAccessibleForFree": true,
+ "audience": {
+  "@type": "MedicalAudience",
+  "audienceType": "Clinician"
+ },
  "about": {
   "@type": "MedicalSpecialty",
   "name": "Nephrology"
@@ -1962,7 +1985,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 {
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
-  "name": "Four Processes That Make Urine · Normal Kidney Physiology",
+  "name": "Clearance, Filtered Load and Segmental Transport · Normal Kidney Physiology",
   "url": "https://renalcarematters.com/guides/normal-kidney-physiology-03-four-processes",
   "author": {
     "@type": "Physician",
@@ -1980,74 +2003,46 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 </script>
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
 </head>
-<body>
-<script>/* pre-paint physician-mode restore — class applied before first paint, zero CLS.
-   Do NOT move this to the bottom of the page or convert it into a
-   post-paint restore — that reintroduces the CLS bug patch_mode_cls.py
-   exists to kill. See CLAUDE.md.
-   Falls back to the shared wgmr-visit-persona audience-portal choice
-   (see /guides/ and /guides/calculators.html) only when this guide has
-   no explicit per-guide choice yet; an in-page tab click always wins
-   on every later visit. */
-try{(function(){var v=localStorage.getItem('wgmr-kidphys-mode');if(v===null){var per=localStorage.getItem('wgmr-visit-persona');if(per==='nephrologist'||per==='internist-gp'||per==='dialysis-staff'||per==='dietitian')v='physician';}if(v==='physician'){document.body.classList.add('physician-mode');document.addEventListener('DOMContentLoaded',function(){var p=document.getElementById('tab-pt'),m=document.getElementById('tab-md');if(p)p.classList.remove('active');if(m)m.classList.add('active');});}})();}catch(e){}</script>
-
+<body class="physician-mode single-mode">
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">HOME</a>
   <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="normal-kidney-physiology.html" class="is-current">PHYSIOLOGY</a><a href="nephrology-atlas.html">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.36fb702020.js"></script>
 </header>
-<div class="audience-tabs">
-  <div class="tabs-inner" role="tablist" aria-label="Choose your reading level">
-    <button class="aud-tab active" id="tab-pt" role="tab" aria-selected="true" onclick="setMode('patient')">Patients &amp; Families</button>
-    <button class="aud-tab" id="tab-md" role="tab" aria-selected="false" onclick="setMode('physician')">Clinicians</button>
-  </div>
-</div>
 
 <section class="hero">
   <div class="container">
     <div class="hero-grid">
-    <aside class="hero-cards mode-physician">
-<div class="ov-card">
-<div class="ov-head"><span class="ov-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="ov-title">Evidence Scorecard</span></div>
-<div class="ov-list">
-<div class="ov-stat"><span class="v">180<span class="u">L/day</span></span><span class="l">Filtered volume at 125 mL/min, a deliberately chosen example</span></div>
-<div class="ov-stat"><span class="v">25,200<span class="u">mmol</span></span><span class="l">Filtered sodium per day at plasma sodium 140 mmol/L (scenario)</span></div>
-<div class="ov-stat"><span class="v">99.40<span class="u">%</span></span><span class="l">Apparent net sodium recovery if 150 mmol/day is excreted (scenario)</span></div>
-</div>
-<div class="ov-src">Teaching model · Edwards 2025</div>
-<a class="ov-foot" href="#md-now">View evidence</a>
-</div>
-</aside>
     <div class="hero-copy">
-    <div class="hero-tag">Normal Kidney Physiology · Module 3</div>
-    <h1>Four processes <em>that make urine</em></h1>
-    <p class="hero-sub">What enters the tubule, what leaves it, and what is left?</p>
+    <div class="hero-tag">Normal Kidney Physiology · Module 3 · Clinician review</div>
+    <h1>Clearance, filtered load and <em>segmental transport</em></h1>
+    <p class="hero-sub">How do filtration, reabsorption and secretion combine to set what the urine contains?</p>
     <div class="hero-abstract mode-physician" role="note" aria-label="Summary">
       <div class="ha-label">Summary</div>
-      <p><strong>Model.</strong> Urinary excretion equals filtered load minus reabsorption plus secretion; the urine reveals only the net of tubular transport.</p>
-      <p><strong>Numbers.</strong> With an absolute glomerular filtration rate (GFR) of 125 mL/min and plasma sodium 140 mmol/L, filtered sodium is 25,200 mmol/day; excreting 150 mmol/day implies 99.40% apparent net recovery, a teaching scenario.</p>
-      <p><strong>Interpretation.</strong> Excretion above filtered load implies net secretion under steady-state, matched-sample assumptions; reabsorption is flow-dependent (glomerulotubular balance).</p>
+      <p><strong>Framework.</strong> Excretion = filtration − reabsorption + secretion. Clearance (U × V ÷ P) expresses excretion as the volume of plasma cleared per minute and lets any substance be compared with glomerular filtration rate (GFR).</p>
+      <p><strong>Transport.</strong> The basolateral sodium pump powers nearly everything: it creates the gradient that drives secondary active uptake of glucose, amino acids, phosphate and bicarbonate, and paracellular movement follows.</p>
+      <p><strong>Coupling.</strong> Glomerulotubular balance keeps proximal reabsorption a near-constant fraction of the filtered load, so distal delivery is buffered against changes in GFR.</p>
     </div>
 <template class="clinical-abstract">
 <h4>Background</h4>
-<p>For any substance that is freely filtered and neither made nor destroyed by the kidney, excretion = filtered load − reabsorption + secretion. Filtered load is GFR multiplied by the plasma concentration that reaches the filtrate. With GFR in mL/min, filtered volume in L/day is GFR × 1.44; filtered load in mmol/day is GFR × plasma concentration (mmol/L) × 1.44, and in mg/day it is GFR × concentration (mg/dL) × 14.4.</p>
+<p>Four processes determine the fate of any substance that reaches the kidney. Filtration moves plasma water and small solutes into Bowman&#x27;s space. Reabsorption returns tubular contents to the peritubular blood. Secretion moves substances from the peritubular blood into the tubular lumen. Excretion is what remains in the final urine .</p>
 <h4>Key mechanisms</h4>
-<ul><li>Excretion = filtration − reabsorption + secretion, always with matched units.</li><li>Net recovery is not gross reabsorption; excretion above load means net secretion if the data are valid.</li><li>Reabsorption follows delivery: glomerulotubular balance.</li></ul>
+<ul><li>Excretion = filtration − reabsorption + secretion, using the free filtered concentration.</li><li>Clearance compared with GFR classifies renal handling.</li><li>Fractional excretion removes the effect of urine flow.</li><li>Saturable carriers give a threshold, a transport maximum and splay.</li><li>The sodium pump powers almost all reabsorption.</li><li>Distal delivery is protected by glomerulotubular balance and tubuloglomerular feedback.</li></ul>
+<h4>High-yield points</h4>
+<ul><li>Excretion = filtered load − reabsorption + secretion; filtered load uses the free plasma concentration.</li><li>Clearance = U × V ÷ P; compare with GFR to classify net reabsorption or secretion.</li><li>Fractional excretion is clearance relative to creatinine clearance and is independent of urine flow.</li><li>Inulin clearance equals GFR; PAH clearance approximates effective renal plasma flow.</li><li>Above the transport maximum, every extra amount filtered is excreted; splay reflects nephron heterogeneity.</li></ul>
 <h4>What we understand now</h4>
 <ul><li>Each segment reabsorbs a fixed percentage of the filtrate. <strong>Now:</strong> Transport depends on flow and delivery. When filtration rises, the proximal tubule takes back more, so the fraction stays similar (glomerulotubular balance), and faster flow in the distal nephron raises potassium secretion.</li></ul>
 <h4>Evidence</h4>
 <p>Edwards, McDonough and Ellison revisited flow-dependent processes from first principles: how glomerular blood flow shapes filtration, how GFR affects proximal reabsorption (glomerulotubular balance), how flow into the thick ascending limb affects solute transport, and how distal flow affects potassium secretion . The article is a narrative synthesis (indexed in PubMed as an editorial). It integrates animal, isolated-tubule and modeling work; it is not a clinical trial and makes no treatment recommendation.</p>
-<h4>Practice</h4>
-<p>A fractional excretion is a net quantity. It cannot separate reabsorption from secretion. Protein-bound drugs and toxins are filtered only in their unbound fraction; their clearance depends heavily on tubular secretion (Module 10). Small shifts in fractional reabsorption change excretion substantially because filtered loads are large. Explore this in the Kidney Balance Explorer.</p>
 <h4>Bottom line</h4>
-<p class="ca-bottom">Excretion above filtered load implies net secretion under steady-state, matched-sample assumptions; reabsorption is flow-dependent (glomerulotubular balance).</p>
+<p class="ca-bottom">Glomerulotubular balance keeps proximal reabsorption a near-constant fraction of the filtered load, so distal delivery is buffered against changes in GFR.</p>
 </template>
     <div class="hero-meta">
 <span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-11-30T02:19:32+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Nov 30, 2026</time></span>
-<span class="hero-refcount"><strong><span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">4</span></span>
-<span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT10M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~10 min</time></span>
+<span class="hero-refcount"><strong><span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">7</span></span>
+<span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT15M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~15 min</time></span>
 </div>
     </div>
-    <figure class="hero-figure mode-patient">
+    <figure class="hero-figure">
       <div class="hero-vignette vtrim" style="--vt:1.191">
         <picture>
           <source srcset="../images/normal-kidney-physiology-03-four-processes-vignette-hero.webp" type="image/webp">
@@ -2060,19 +2055,20 @@ try{(function(){var v=localStorage.getItem('wgmr-kidphys-mode');if(v===null){var
 </section>
 
 <nav class="nav-strip">
-  <div class="nav-pills"><a class="nav-pill mode-patient-pill" href="#p-start">Start here</a><a class="nav-pill mode-patient-pill" href="#p-numbers">The numbers</a><a class="nav-pill mode-patient-pill" href="#p-filtered">Filtered is not lost</a><a class="nav-pill mode-patient-pill" href="#p-now">Then → now</a><a class="nav-pill mode-patient-pill" href="#p-take">Take-home</a><a class="nav-pill mode-physician-pill" href="#md-answer">Mass balance</a><a class="nav-pill mode-physician-pill" href="#md-net">Net vs gross</a><a class="nav-pill mode-physician-pill" href="#md-gtb">Glomerulotubular balance</a><a class="nav-pill mode-physician-pill" href="#md-apply">Reading results</a><a class="nav-pill mode-physician-pill" href="#md-now">Then → now</a><a class="nav-pill mode-physician-pill" href="#md-quiz">Questions</a></div>
+  <div class="nav-pills"><a class="nav-pill" href="#s-four">Four processes</a><a class="nav-pill" href="#s-clearance">Clearance</a><a class="nav-pill" href="#s-tm">Transport maximum</a><a class="nav-pill" href="#s-mechanisms">Mechanisms</a><a class="nav-pill" href="#s-segments">Segment summary</a><a class="nav-pill" href="#s-gtb">Glomerulotubular balance</a><a class="nav-pill" href="#md-numbers">Numbers</a><a class="nav-pill" href="#md-hy">High-yield</a><a class="nav-pill" href="#md-now">Then → now</a><a class="nav-pill" href="#md-quiz">Questions</a></div>
 </nav>
 
 <main class="container">
-<nav class="kp-coursebar" aria-label="Course progress"><a class="kp-cb-home" href="normal-kidney-physiology.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Normal Kidney Physiology</a><span class="kp-cb-of">Module 3 of 12</span><div class="kp-track"><a href="kidney-physiology.html" class="" data-kp-n="0" title="Module 0: How your kidneys work: the guided tour"><span>Module 0: How your kidneys work: the guided tour</span></a><a href="normal-kidney-physiology-01-balance.html" class="" data-kp-n="1" title="Module 1: The kidney keeps your inside world steady"><span>Module 1: The kidney keeps your inside world steady</span></a><a href="normal-kidney-physiology-02-blood-and-filtrate.html" class="" data-kp-n="2" title="Module 2: Follow the blood and the filtrate"><span>Module 2: Follow the blood and the filtrate</span></a><a href="normal-kidney-physiology-03-four-processes.html" class="cur" data-kp-n="3" title="Module 3: Four processes that make urine" aria-current="page"><span>Module 3: Four processes that make urine</span></a><a href="normal-kidney-physiology-04-filtration-and-feedback.html" class="" data-kp-n="4" title="Module 4: Filtration, blood flow and feedback"><span>Module 4: Filtration, blood flow and feedback</span></a><a href="normal-kidney-physiology-05-sodium-and-volume.html" class="" data-kp-n="5" title="Module 5: Sodium and the fluid outside your cells"><span>Module 5: Sodium and the fluid outside your cells</span></a><a href="normal-kidney-physiology-06-water-and-concentration.html" class="" data-kp-n="6" title="Module 6: Water and urine concentration"><span>Module 6: Water and urine concentration</span></a><a href="normal-kidney-physiology-07-potassium.html" class="" data-kp-n="7" title="Module 7: Potassium as a coordinated system"><span>Module 7: Potassium as a coordinated system</span></a><a href="normal-kidney-physiology-08-acid-base-and-metabolism.html" class="" data-kp-n="8" title="Module 8: Acid, base and the kidney&#x27;s metabolism"><span>Module 8: Acid, base and the kidney&#x27;s metabolism</span></a><a href="normal-kidney-physiology-09-minerals-and-hormones.html" class="" data-kp-n="9" title="Module 9: Minerals and hormones"><span>Module 9: Minerals and hormones</span></a><a href="normal-kidney-physiology-10-nutrients-and-wastes.html" class="" data-kp-n="10" title="Module 10: Nutrient recovery and waste handling"><span>Module 10: Nutrient recovery and waste handling</span></a><a href="normal-kidney-physiology-11-tests.html" class="" data-kp-n="11" title="Module 11: What blood and urine tests can tell you"><span>Module 11: What blood and urine tests can tell you</span></a><a href="normal-kidney-physiology-12-integrate.html" class="" data-kp-n="12" title="Module 12: Integrate, predict and teach back"><span>Module 12: Integrate, predict and teach back</span></a></div></nav>
-<div class="kp-qband"><div class="kp-qk">The question for this module</div><div class="kp-qt">What enters the tubule, what leaves it, and what is left?</div></div>
-<!-- ═══ UNDERSTAND (Patients & Families) ═══ -->
-<div class="kp-start mode-patient"><div class="kp-card"><h3>In one minute</h3><p>Every substance in your urine got there through the same four steps. It is filtered out of the blood, much of it is taken back (reabsorbed), some extra may be added by the tubule (secreted), and what remains leaves the body (excreted). In a textbook adult, the kidneys filter about 180 liters a day and keep all but about one and a half. That is why a tiny change in what the tubule takes back can make a big change in what you lose.</p><div class="kp-meta"><span class="kp-chip u">Understand layer</span><span class="kp-chip">About 8 minutes</span></div></div><div class="kp-card"><h3>By the end you can</h3><ul class="kp-obj"><li>Name the four processes that make urine.</li><li>Explain how 180 liters of filtered fluid can become about 1.5 liters of urine in a textbook example.</li><li>Explain why something can be filtered and still not appear in the urine.</li></ul></div></div>
-<div class="kp-picture mode-patient"><div class="p1"><b>The picture</b><p>Think of a sorting line at a busy market. Everything from the delivery truck is dumped onto the belt (filtration). Workers pull back the good produce (reabsorption). A worker also tosses in spoiled items found in the stall (secretion). Whatever reaches the end of the belt goes to the trash (excretion).</p></div><div class="p2"><b>Where the picture stops</b><p>The picture has a limit. At the market you can see each item. In the kidney, the same substance can be taken back in one segment and added in another, so from the urine alone you only ever see the net result.</p></div></div>
-<section class="section mode-patient" id="p-start">
-  <div class="section-tag">Start here</div>
-  <h2>One simple equation</h2>
-  <div class="kp-eq" role="math" aria-label="Excretion equals filtration minus reabsorption plus secretion">Excretion = Filtration − Reabsorption + Secretion</div><p>This is the most useful sentence in kidney physiology. It says that what leaves the body is what was filtered, minus what was taken back, plus what was added.</p><figure class="kp-fig" id="fig-four-processes">
+<nav class="kp-coursebar" aria-label="Course progress"><a class="kp-cb-home" href="normal-kidney-physiology.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Normal Kidney Physiology</a><span class="kp-cb-of">Module 3 of 12</span><div class="kp-track"><a href="kidney-physiology.html" class="" data-kp-n="0" title="Module 0: How your kidneys work: the guided tour"><span>Module 0: How your kidneys work: the guided tour</span></a><a href="normal-kidney-physiology-01-balance.html" class="" data-kp-n="1" title="Module 1: Homeostasis, fluid compartments and the kidney as regulator"><span>Module 1: Homeostasis, fluid compartments and the kidney as regulator</span></a><a href="normal-kidney-physiology-02-blood-and-filtrate.html" class="" data-kp-n="2" title="Module 2: Renal circulation, the filtration barrier and nephron architecture"><span>Module 2: Renal circulation, the filtration barrier and nephron architecture</span></a><a href="normal-kidney-physiology-03-four-processes.html" class="cur" data-kp-n="3" title="Module 3: Clearance, filtered load and segmental transport" aria-current="page"><span>Module 3: Clearance, filtered load and segmental transport</span></a><a href="normal-kidney-physiology-04-filtration-and-feedback.html" class="" data-kp-n="4" title="Module 4: Filtration, blood flow and feedback"><span>Module 4: Filtration, blood flow and feedback</span></a><a href="normal-kidney-physiology-05-sodium-and-volume.html" class="" data-kp-n="5" title="Module 5: Sodium and the fluid outside your cells"><span>Module 5: Sodium and the fluid outside your cells</span></a><a href="normal-kidney-physiology-06-water-and-concentration.html" class="" data-kp-n="6" title="Module 6: Water and urine concentration"><span>Module 6: Water and urine concentration</span></a><a href="normal-kidney-physiology-07-potassium.html" class="" data-kp-n="7" title="Module 7: Potassium as a coordinated system"><span>Module 7: Potassium as a coordinated system</span></a><a href="normal-kidney-physiology-08-acid-base-and-metabolism.html" class="" data-kp-n="8" title="Module 8: Acid, base and the kidney&#x27;s metabolism"><span>Module 8: Acid, base and the kidney&#x27;s metabolism</span></a><a href="normal-kidney-physiology-09-minerals-and-hormones.html" class="" data-kp-n="9" title="Module 9: Minerals and hormones"><span>Module 9: Minerals and hormones</span></a><a href="normal-kidney-physiology-10-nutrients-and-wastes.html" class="" data-kp-n="10" title="Module 10: Nutrient recovery and waste handling"><span>Module 10: Nutrient recovery and waste handling</span></a><a href="normal-kidney-physiology-11-tests.html" class="" data-kp-n="11" title="Module 11: What blood and urine tests can tell you"><span>Module 11: What blood and urine tests can tell you</span></a><a href="normal-kidney-physiology-12-integrate.html" class="" data-kp-n="12" title="Module 12: Integrate, predict and teach back"><span>Module 12: Integrate, predict and teach back</span></a></div></nav>
+<div class="kp-qband"><div class="kp-qk">The question for this module</div><div class="kp-qt">How do filtration, reabsorption and secretion combine to set what the urine contains?</div></div>
+<div class="kp-start"><div class="kp-card"><h3>Learning objectives</h3><ul class="kp-obj"><li>Write the renal handling equation and the clearance equation, and use clearance to classify a substance as filtered only, net reabsorbed or net secreted.</li><li>Calculate filtered load, excretion rate, reabsorption rate and fractional excretion from plasma and urine data.</li><li>Explain transport maximum, threshold and splay using glucose as the example.</li><li>Describe paracellular and transcellular transport and the difference between primary active, secondary active and passive transport.</li><li>Summarize the share of filtered sodium and water reabsorbed in each segment.</li><li>Explain the physical and luminal mechanisms of glomerulotubular balance.</li></ul><div class="kp-meta"><span class="kp-chip l">Clinician review</span><span class="kp-chip">About 24 minutes</span><span class="kp-chip">8 review questions</span></div></div><div class="kp-card"><h3>Read this module for</h3><p>The quantitative core of renal physiology. Clearance, filtered load and fractional excretion recur in every electrolyte and drug-dosing problem.</p></div></div>
+<section class="section" id="s-four">
+  <div class="section-tag">Module 3 · Four processes</div>
+  <h2>Filtration, reabsorption, secretion and excretion</h2>
+  
+<p>Four processes determine the fate of any substance that reaches the kidney. Filtration moves plasma water and small solutes into Bowman's space. Reabsorption returns tubular contents to the peritubular blood. Secretion moves substances from the peritubular blood into the tubular lumen. Excretion is what remains in the final urine <sup class="kp-cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup>.</p>
+<div class="kp-eq">Excretion rate = filtered load − reabsorption rate + secretion rate<br>Filtered load = GFR × free (unbound) plasma concentration<small>Protein-bound drugs and hormones are filtered only in their free fraction. Calcium is about 40% protein-bound, so only about 60% of plasma calcium is filterable.</small></div>
+<figure class="kp-fig" id="fig-four-processes">
 <div class="kp-figk">Figure · schematic, not to scale</div>
 <svg viewBox="0 0 900 330" role="img" aria-labelledby="ffp-t ffp-d">
 <title id="ffp-t">The four processes: filtration, reabsorption, secretion and excretion</title>
@@ -2109,86 +2105,100 @@ try{(function(){var v=localStorage.getItem('wgmr-kidphys-mode');if(v===null){var
 </svg>
 <figcaption><p class="fig-desc">Each substance follows the same four steps. Arrows up carry it from the tubule back to the blood; dashed arrows down carry it from the blood into the tubule. The urine shows only the net result.</p></figcaption>
 </figure>
+<p>The scale is what makes renal physiology counterintuitive. At a GFR of 125 mL/min, about 180 liters of plasma are filtered each day. Filtered sodium is about 180 L × 140 mmol/L ≈ 25,000 mmol/day; a typical diet supplies about 100–200 mmol. More than 99% of filtered sodium and water must therefore be reabsorbed, and the regulated variable is the tiny fraction that is not. A 1% change in fractional reabsorption of sodium changes excretion by about 250 mmol/day, more than an entire day's intake <sup class="kp-cite"><a href="#ref-2" aria-label="Reference 2">2</a></sup>.</p>
+<div class="table-wrap"><table class="kp-table"><thead><tr><th>Substance</th><th>Approximate filtered per day</th><th>Approximate excreted per day</th><th>Fraction excreted</th></tr></thead><tbody>
+<tr><td>Water</td><td>~180 L</td><td>~1–2 L</td><td>&lt;1%</td></tr>
+<tr><td>Sodium</td><td>~25,000 mmol</td><td>~100–200 mmol (diet-dependent)</td><td>&lt;1%</td></tr>
+<tr><td>Bicarbonate</td><td>~4,500 mmol</td><td>~0 (urine pH usually &lt;6)</td><td>~0%</td></tr>
+<tr><td>Glucose</td><td>~180 g</td><td>~0 below threshold</td><td>~0%</td></tr>
+<tr><td>Potassium</td><td>~700–800 mmol</td><td>~50–100 mmol (diet-dependent)</td><td>~10–15%; can exceed 100% with secretion</td></tr>
+<tr><td>Urea</td><td>Varies with protein intake</td><td>Varies</td><td>~40–60%</td></tr>
+<tr><td>Creatinine</td><td>~1.5–2 g</td><td>~1.5–2 g</td><td>~100% plus a secreted share</td></tr>
+</tbody></table></div>
+<p>The values for a 125 mL/min GFR are teaching examples, not targets.</p>
+
 </section>
-<div class="kp-predict mode-patient" id="p-predict"><div class="k">Predict before you read on</div><fieldset class="kp-q" data-answer="1"><legend>A substance is filtered, completely taken back by the tubule, and never added by the tubule. How much of it appears in the urine?</legend><label class="kp-opt"><input type="radio" name="pp3" value="0"> <span>About the same as was filtered</span></label><label class="kp-opt"><input type="radio" name="pp3" value="1"> <span>None</span></label><label class="kp-opt"><input type="radio" name="pp3" value="2"> <span>Twice what was filtered</span></label><button type="button" class="kp-check">Check my prediction</button><div class="kp-why" aria-live="polite" data-why="Excretion = filtration − reabsorption + secretion. If reabsorption equals filtration and secretion is zero, excretion is zero. This is roughly what happens to glucose in a healthy person."></div></fieldset></div>
-<section class="section mode-patient" id="p-numbers">
-  <div class="section-tag">The numbers</div>
-  <h2>From 180 liters to 1.5 liters</h2>
-  <p>Here is a textbook example. These are teaching numbers for a healthy adult, not targets for anyone.</p><div class="kp-numgrid"><div><span class="v">125</span><span class="u">mL each minute</span><span class="l">Fluid filtered (an example value)</span></div><div><span class="v">180</span><span class="u">liters a day</span><span class="l">The same rate over 24 hours</span></div><div><span class="v">1.5</span><span class="u">liters a day</span><span class="l">Urine in this example</span></div><div><span class="v">99.2%</span><span class="u">of the water</span><span class="l">Taken back into the blood</span></div></div><p>If the tubules took back 98% instead of 99.2%, the urine would rise from 1.5 to 3.6 liters. A change of about one percentage point more than doubles the urine. <strong>Take-home: because so much is filtered, small changes in what is taken back have large effects.</strong></p>
+<div class="kp-predict" id="md-predict"><div class="k">Predict before you read on</div><fieldset class="kp-q" data-answer="0"><legend>Plasma glucose is 300 mg/dL, GFR 100 mL/min and the glucose transport maximum 375 mg/min. About how much glucose is excreted per minute?</legend><label class="kp-opt"><input type="radio" name="pp3" value="0"> <span>0 mg/min</span></label><label class="kp-opt"><input type="radio" name="pp3" value="1"> <span>About 75 mg/min</span></label><label class="kp-opt"><input type="radio" name="pp3" value="2"> <span>About 300 mg/min</span></label><label class="kp-opt"><input type="radio" name="pp3" value="3"> <span>About 375 mg/min</span></label><button type="button" class="kp-check">Check my prediction</button><div class="kp-why" aria-live="polite" data-why="Filtered load = GFR × plasma glucose = 100 mL/min × 3 mg/mL = 300 mg/min, which is below the transport maximum of 375 mg/min. In an idealized system no glucose is excreted; in reality splay causes a little glucosuria as filtered load approaches T&lt;sub&gt;m&lt;/sub&gt;, because some nephrons saturate first."></div></fieldset></div>
+<section class="section" id="s-clearance">
+  <div class="section-tag">Module 3 · Clearance</div>
+  <h2>Clearance: one equation, many uses</h2>
+  
+<p>Clearance converts an excretion rate into the volume of plasma that would contain that amount of the substance. It is a virtual flow, in mL/min.</p>
+<div class="kp-eq">Clearance of X (C<sub>X</sub>) = (U<sub>X</sub> × V) ÷ P<sub>X</sub><small>U<sub>X</sub> = urine concentration, V = urine flow rate (mL/min), P<sub>X</sub> = plasma concentration. Units of U and P cancel, so any consistent units work.</small></div>
+<p>Comparing a substance's clearance with GFR classifies its renal handling:</p>
+<div class="table-wrap"><table class="kp-table"><thead><tr><th>Clearance relative to GFR</th><th>Interpretation</th><th>Examples</th></tr></thead><tbody>
+<tr><td>Clearance = GFR</td><td>Freely filtered, neither reabsorbed nor secreted</td><td>Inulin, iohexol (by plasma clearance), iothalamate (small secreted share)</td></tr>
+<tr><td>Clearance &lt; GFR</td><td>Net reabsorption</td><td>Sodium, glucose, urea, bicarbonate, amino acids</td></tr>
+<tr><td>Clearance &gt; GFR</td><td>Net secretion</td><td>Creatinine (modestly), para-aminohippurate (PAH), penicillins, many organic acids and bases</td></tr>
+</tbody></table></div>
+<p>PAH is both filtered and almost completely secreted in a single pass at low plasma concentrations, so its clearance approximates effective renal plasma flow. Creatinine clearance overestimates GFR by the secreted fraction, which grows as GFR falls and is blocked by trimethoprim, cimetidine and some kinase inhibitors (Modules 10 and 11) <sup class="kp-cite"><a href="#ref-3" aria-label="Reference 3">3</a></sup>.</p>
+<p>Fractional excretion compares the clearance of a substance with GFR and is independent of urine flow rate:</p>
+<div class="kp-eq">Fractional excretion of X (FE<sub>X</sub>) = C<sub>X</sub> ÷ C<sub>creatinine</sub> = (U<sub>X</sub> × P<sub>Cr</sub>) ÷ (P<sub>X</sub> × U<sub>Cr</sub>) × 100%<small>Fractional excretion of sodium (FENa) in health on a usual diet is about 0.5–1%; values depend on intake, GFR and diuretics.</small></div>
+<div class="kp-case"><b class="kp-case-k">Worked example</b><p>Plasma Na<sup>+</sup> 140 mmol/L, plasma creatinine 1.0 mg/dL, urine Na<sup>+</sup> 70 mmol/L, urine creatinine 100 mg/dL. FENa = (70 × 1.0) ÷ (140 × 100) × 100% = 0.5%. The kidney is excreting half a percent of the sodium it filters. Whether that is "appropriate" depends entirely on intake and volume status.</p></div>
+
 </section>
-<section class="section mode-patient" id="p-filtered">
-  <div class="section-tag">Filtered is not lost</div>
-  <h2>Why something can be filtered and still not appear in urine</h2>
-  <p>Glucose is filtered every minute, yet healthy urine has almost none, because the tubule takes nearly all of it back <sup class="kp-cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup>. Creatinine, a waste product from muscle, is the opposite: it is filtered and the tubule also adds a little more <sup class="kp-cite"><a href="#ref-2" aria-label="Reference 2">2</a></sup>. So "filtered" tells you what entered the tubule, not what left the body.</p>
+<section class="section" id="s-tm">
+  <div class="section-tag">Module 3 · Transport maximum</div>
+  <h2>Saturable transport: threshold, transport maximum and splay</h2>
+  
+<p>Carrier-mediated reabsorption saturates. When filtered load exceeds the capacity of the transporters, the excess appears in the urine. Glucose is the classic example: below a plasma glucose of roughly 180–200 mg/dL (about 10–11 mmol/L) in adults with normal GFR, essentially all filtered glucose is reabsorbed by sodium–glucose cotransporter 2 (SGLT2) and SGLT1. Above that threshold, glucosuria begins, and once the transport maximum (T<sub>m</sub>) is reached, excretion rises in parallel with filtered load <sup class="kp-cite"><a href="#ref-4" aria-label="Reference 4">4</a></sup>.</p>
+<div class="kp-eq">Reabsorption rate = filtered load − excretion rate (when there is no secretion)<small>Below threshold: reabsorption ≈ filtered load. At and above T<sub>m</sub>: reabsorption is constant; every extra milligram filtered is excreted.</small></div>
+<p>The curve bends gradually rather than abruptly. This splay reflects heterogeneity between nephrons (each has its own filtered load and capacity) and the kinetics of the transporters. Threshold and T<sub>m</sub> shift in physiology and disease: pregnancy lowers the threshold (glucosuria of pregnancy); diabetes raises renal glucose reabsorptive capacity, which helps sustain hyperglycemia and is the rationale for SGLT2 inhibition <sup class="kp-cite"><a href="#ref-4" aria-label="Reference 4">4</a></sup>.</p>
+<p>The same logic applies to phosphate, whose proximal reabsorption capacity is set hormonally by PTH and FGF23 (Module 9), and to amino acids. Generalized proximal dysfunction (Fanconi syndrome) lowers many transport maxima at once, producing glucosuria with normal plasma glucose, aminoaciduria, phosphaturia, low-molecular-weight proteinuria and proximal renal tubular acidosis.</p>
+
 </section>
-<aside class="kp-wonder mode-patient" aria-label="Stop and wonder"><div class="k">Stop and wonder</div><h3>Your blood is cleaned many times a day</h3><p>At 180 liters a day, the kidneys filter the whole liquid part of your blood, about three liters, roughly 60 times a day in the textbook example. Almost all of it is returned, cleaned and adjusted, without your feeling a thing.</p></aside>
-<section class="section mode-patient" id="p-now"><div class="section-tag">Then → now</div><h2>What we understand now</h2><p>Science keeps refining the picture. Here is what has changed since many textbooks were written.</p><div class="kp-tn"><div class="kp-tn-row"><div class="kp-tn-then"><b>The older picture</b><p>Each segment reabsorbs a fixed percentage of the filtrate.</p></div><div class="kp-tn-arrow" aria-hidden="true"><span>→</span></div><div class="kp-tn-now"><b>What we understand now</b><p>Transport depends on flow and delivery. When filtration rises, the proximal tubule takes back more, so the fraction stays similar (glomerulotubular balance), and faster flow in the distal nephron raises potassium secretion.<sup class="kp-cite"><a href="#ref-3" aria-label="Reference 3">3</a></sup></p><span class="kp-tn-ev">Physiology review</span></div></div></div></section>
-<div class="kp-take mode-patient" id="p-take"><h3>Take-home</h3><ol><li>Excretion = filtration − reabsorption + secretion.</li><li>Because the filtered amount is huge, small changes in reabsorption matter a lot.</li><li>Being filtered does not mean being lost.</li></ol><p class="kp-teach"><b>Teach it back:</b> Explain to a family member why making a little less urine does not always mean the kidneys filter less.</p></div>
-<div class="kp-cross mode-patient"><p>Studying medicine, nursing or another health course? The Learn and Apply layers show the transporters, equations and evidence.</p><button type="button" class="kp-btn pri" data-kp-layer="physician">Go deeper: Learn &amp; Apply</button></div>
-<!-- ═══ LEARN + APPLY (Clinicians) ═══ -->
-<div class="kp-start mode-physician"><div class="kp-card"><h3>Learning objectives</h3><ul class="kp-obj"><li>State and apply excretion = filtration − reabsorption + secretion.</li><li>Calculate filtered volume, filtered load and apparent net fractional recovery with correct units.</li><li>Explain why excretion greater than filtered load indicates net secretion under the model assumptions, and list the alternative explanations.</li></ul><div class="kp-meta"><span class="kp-chip l">Learn</span><span class="kp-chip a">Apply</span><span class="kp-chip">About 12 minutes</span></div></div><div class="kp-card"><h3>The picture, and where it stops</h3><p>Think of a sorting line at a busy market. Everything from the delivery truck is dumped onto the belt (filtration). Workers pull back the good produce (reabsorption). A worker also tosses in spoiled items found in the stall (secretion). Whatever reaches the end of the belt goes to the trash (excretion). The picture has a limit. At the market you can see each item. In the kidney, the same substance can be taken back in one segment and added in another, so from the urine alone you only ever see the net result.</p></div></div>
-<section class="section mode-physician" id="md-answer">
-  <div class="section-tag">Module 3 · Learn</div>
-  <h2>Mass balance across the nephron</h2>
-  <p>For any substance that is freely filtered and neither made nor destroyed by the kidney, excretion = filtered load − reabsorption + secretion. Filtered load is GFR multiplied by the plasma concentration that reaches the filtrate. With GFR in mL/min, filtered volume in L/day is GFR × 1.44; filtered load in mmol/day is GFR × plasma concentration (mmol/L) × 1.44, and in mg/day it is GFR × concentration (mg/dL) × 14.4.</p><figure class="kp-fig" id="fig-four-processes-2">
-<div class="kp-figk">Figure · schematic, not to scale</div>
-<svg viewBox="0 0 900 330" role="img" aria-labelledby="ffp-t-2 ffp-d-2">
-<title id="ffp-t-2">The four processes: filtration, reabsorption, secretion and excretion</title>
-<desc id="ffp-d-2">A glomerulus on the left filters fluid into the tubule (1, filtration). Along the tubule, arrows go up from the tubule to the capillary (2, reabsorption) and down from the capillary into the tubule (3, secretion). Fluid leaving the end of the tubule is excreted (4, excretion).</desc>
-<defs>
-<marker id="ar4g-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c9a227"/></marker><marker id="ar4t-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a6b72"/></marker><marker id="ar4v-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker>
-</defs>
-<!-- capillary -->
-<rect x="200" y="40" width="560" height="34" rx="17" fill="color-mix(in srgb,#c0392b 14%,transparent)" class="kp-svg-blood" stroke-width="3"/>
-<text x="215" y="30" class="kp-svg-t">Capillary around the tubule (blood)</text>
-<!-- glomerulus -->
-<circle cx="110" cy="190" r="56" fill="color-mix(in srgb,#c0392b 10%,transparent)" class="kp-svg-blood" stroke-width="4"/>
-<text x="70" y="270" class="kp-svg-t">Glomerulus</text>
-<!-- tubule -->
-<rect x="200" y="170" width="600" height="44" rx="22" fill="color-mix(in srgb,#c9a227 14%,transparent)" class="kp-svg-filt" stroke-width="3" stroke-dasharray="10 6"/>
-<text x="215" y="240" class="kp-svg-t">Tubule (filtrate)</text>
-<!-- 1 filtration -->
-<path d="M166,190 H200" stroke="#c9a227" stroke-width="5" marker-end="url(#ar4g-2)"/>
-<circle cx="182" cy="160" r="14" fill="var(--kp-teal-d)"/><text x="182" y="165" text-anchor="middle" style="font:800 13px Inter,sans-serif;fill:#fff">1</text>
-<text x="128" y="128" class="kp-svg-s">Filtration</text>
-<!-- 2 reabsorption (up) -->
-<path d="M330,168 V84" stroke="#1a6b72" stroke-width="5" marker-end="url(#ar4t-2)"/><path d="M470,168 V84" stroke="#1a6b72" stroke-width="5" marker-end="url(#ar4t-2)"/>
-<circle cx="400" cy="124" r="14" fill="var(--kp-teal-d)"/><text x="400" y="129" text-anchor="middle" style="font:800 13px Inter,sans-serif;fill:#fff">2</text>
-<text x="350" y="104" class="kp-svg-s">Reabsorption (up)</text>
-<!-- 3 secretion (down) -->
-<path d="M610,78 V162" stroke="#6d28d9" stroke-width="5" stroke-dasharray="6 5" marker-end="url(#ar4v-2)"/>
-<circle cx="650" cy="124" r="14" fill="var(--kp-teal-d)"/><text x="650" y="129" text-anchor="middle" style="font:800 13px Inter,sans-serif;fill:#fff">3</text>
-<text x="672" y="129" class="kp-svg-s">Secretion (down, dashed)</text>
-<!-- 4 excretion -->
-<path d="M802,192 H876" stroke="#c9a227" stroke-width="6" marker-end="url(#ar4g-2)"/>
-<circle cx="840" cy="160" r="14" fill="var(--kp-teal-d)"/><text x="840" y="165" text-anchor="middle" style="font:800 13px Inter,sans-serif;fill:#fff">4</text>
-<text x="812" y="240" class="kp-svg-s">Excretion</text>
-<text x="200" y="300" class="kp-svg-t">Excretion = Filtration − Reabsorption + Secretion</text>
-</svg>
-<figcaption><p class="fig-desc">Each substance follows the same four steps. Arrows up carry it from the tubule back to the blood; dashed arrows down carry it from the blood into the tubule. The urine shows only the net result.</p></figcaption>
-</figure><div class="kp-worked"><h4>Worked example (teaching scenario)</h4><p>Absolute GFR 125 mL/min; plasma sodium 140 mmol/L; urinary sodium 150 mmol/day.</p><div class="kp-eq">Filtered volume = 125 × 1.44 = 180 L/day</div><div class="kp-eq">Filtered sodium = 125 × 140 × 1.44 = 25,200 mmol/day</div><div class="kp-eq">Apparent net recovery = 100 × (25,200 − 150) ÷ 25,200 = 99.40%</div><p>If urine is 1.5 L/day, (180 − 1.5) ÷ 180 = 99.17% of filtered water was returned under this net-balance model.</p></div><p class="kp-rule"><strong>Rule: use absolute GFR for whole-body loads. An estimated GFR (eGFR) indexed to 1.73 m² must be de-indexed by body surface area first.</strong></p>
+<section class="section" id="s-mechanisms">
+  <div class="section-tag">Module 3 · Mechanisms</div>
+  <h2>How epithelia move solutes and water</h2>
+  
+<p>Tubular epithelial cells are polarized: an apical (luminal) membrane faces the filtrate and a basolateral membrane faces the interstitium and blood. Tight junctions connect the cells and define the paracellular pathway. Two routes exist <sup class="kp-cite"><a href="#ref-5" aria-label="Reference 5">5</a></sup>:</p>
+<ul><li><b>Transcellular</b>: through the apical membrane, the cytoplasm and the basolateral membrane, using channels, carriers and pumps.</li><li><b>Paracellular</b>: through the tight junction, driven by concentration, electrical or osmotic gradients, with selectivity set by claudins.</li></ul>
+<p>The basolateral Na<sup>+</sup>/K<sup>+</sup>-ATPase is the primary active engine of almost all reabsorption. It pumps three sodium ions out and two potassium ions in per ATP, keeping intracellular sodium low (about 10–20 mmol/L) and the cell interior negative. Apical carriers use the inward sodium gradient for secondary active transport: cotransport (symport) of glucose, amino acids, phosphate or chloride with sodium, and countertransport (antiport) of protons or potassium in exchange for sodium.</p>
+<div class="table-wrap"><table class="kp-table"><thead><tr><th>Mechanism</th><th>Energy source</th><th>Renal examples</th></tr></thead><tbody>
+<tr><td>Primary active</td><td>ATP hydrolysis by the transporter</td><td>Na<sup>+</sup>/K<sup>+</sup>-ATPase (all segments, basolateral); H<sup>+</sup>-ATPase and H<sup>+</sup>/K<sup>+</sup>-ATPase (intercalated cells); Ca<sup>2+</sup>-ATPase (distal, basolateral)</td></tr>
+<tr><td>Secondary active (cotransport)</td><td>Sodium gradient</td><td>SGLT2, SGLT1, NaPi-IIa/IIc, NKCC2, NCC, sodium–bicarbonate cotransporter (basolateral, NBCe1)</td></tr>
+<tr><td>Secondary active (exchange)</td><td>Sodium or other gradient</td><td>NHE3 (Na<sup>+</sup> in, H<sup>+</sup> out); organic anion exchangers OAT1 and OAT3</td></tr>
+<tr><td>Facilitated diffusion</td><td>Concentration gradient</td><td>GLUT2 (glucose exit), urea transporters, aquaporins for water</td></tr>
+<tr><td>Channels</td><td>Electrochemical gradient</td><td>ENaC (Na<sup>+</sup>), ROMK and BK (K<sup>+</sup>), ClC-K (Cl<sup>−</sup>), TRPV5 (Ca<sup>2+</sup>)</td></tr>
+<tr><td>Paracellular</td><td>Transepithelial voltage or concentration</td><td>Ca<sup>2+</sup> and Mg<sup>2+</sup> in the thick ascending limb (claudin-16 and -19, driven by a lumen-positive voltage); Cl<sup>−</sup> in the late proximal tubule</td></tr>
+</tbody></table></div>
+<p>Water follows solute through aquaporins. In the proximal tubule, aquaporin-1 is constitutive and the epithelium is leaky, so reabsorption is isosmotic. In the collecting duct, aquaporin-2 inserts only with vasopressin, so water reabsorption there is regulated separately from solute (Module 6) <sup class="kp-cite"><a href="#ref-6" aria-label="Reference 6">6</a></sup>.</p>
+<div class="kp-key"><b class="kp-key-k">Why the thick ascending limb lumen is positive</b><p>NKCC2 brings in one Na<sup>+</sup>, one K<sup>+</sup> and two Cl<sup>−</sup>. Potassium recycles back to the lumen through ROMK, and chloride exits basolaterally. The net result is a lumen-positive voltage that drives Na<sup>+</sup>, Ca<sup>2+</sup> and Mg<sup>2+</sup> through the paracellular pathway. Loop diuretics abolish the voltage, which is why they increase calcium and magnesium excretion; thiazides do the opposite for calcium <sup class="kp-cite"><a href="#ref-7" aria-label="Reference 7">7</a></sup>.</p></div>
+
 </section>
-<section class="section mode-physician" id="md-net">
-  <div class="section-tag">Learn</div>
-  <h2>Net recovery is not gross reabsorption</h2>
-  <p>The urine reports only the net of reabsorption and secretion. Potassium, for example, is largely reabsorbed proximally and can then be secreted distally, so a "fractional recovery" for potassium blends opposite fluxes <sup class="kp-cite"><a href="#ref-4" aria-label="Reference 4">4</a></sup>. When excretion exceeds filtered load, the model requires net secretion, as for creatinine, which is filtered and secreted by the proximal tubule <sup class="kp-cite"><a href="#ref-2" aria-label="Reference 2">2</a></sup>. Before concluding secretion, exclude mismatched or non-simultaneous samples, an incomplete timed collection, a non-steady state, protein binding (only the unbound fraction is filtered) and intrarenal production.</p>
+<section class="section" id="s-segments">
+  <div class="section-tag">Module 3 · Segment summary</div>
+  <h2>The segmental summary: where sodium and water go</h2>
+  
+<p>Putting the segments together gives a profile that every clinician should be able to reproduce <sup class="kp-cite"><a href="#ref-2" aria-label="Reference 2">2</a></sup>:</p>
+<div class="table-wrap"><table class="kp-table"><thead><tr><th>Segment</th><th>Filtered Na<sup>+</sup> reabsorbed</th><th>Filtered water reabsorbed</th><th>Tubular fluid at the end</th><th>Main regulators</th></tr></thead><tbody>
+<tr><td>Proximal tubule</td><td>~60–70%</td><td>~60–70%</td><td>Isosmotic (~290 mOsm/kg)</td><td>Angiotensin II, sympathetic nerves, peritubular Starling forces, dopamine</td></tr>
+<tr><td>Thin descending limb</td><td>~0</td><td>~15% (long loops)</td><td>Hypertonic at the hairpin</td><td>Medullary interstitial osmolality</td></tr>
+<tr><td>Thick ascending limb</td><td>~20–25%</td><td>0</td><td>Hypotonic (~100–150 mOsm/kg)</td><td>Load-dependent; vasopressin, angiotensin II</td></tr>
+<tr><td>Distal convoluted tubule</td><td>~5–10%</td><td>0</td><td>Hypotonic</td><td>Angiotensin II, plasma K<sup>+</sup> (WNK–SPAK), aldosterone</td></tr>
+<tr><td>Connecting tubule and collecting duct</td><td>~2–5%</td><td>Variable: ~0 to ~15%+</td><td>50 to ~1,200 mOsm/kg</td><td>Aldosterone (ENaC), vasopressin (AQP2)</td></tr>
+</tbody></table></div>
+<p>Percentages are approximate and vary with conditions; they are useful for reasoning, not for calculation to the decimal.</p>
+<p>The profile explains diuretic potency. A drug acting where a large fraction is reabsorbed but distal segments can compensate (acetazolamide, proximal) produces a modest natriuresis. A drug acting at the thick ascending limb (loop diuretics) produces the largest effect because downstream capacity is limited. Distal agents (thiazides, amiloride, mineralocorticoid antagonists) act on smaller fractions and produce smaller natriuresis, but their effects on potassium and calcium are disproportionately large. Combining segments (sequential nephron blockade) overcomes distal compensation in diuretic resistance.</p>
+
 </section>
-<section class="section mode-physician" id="md-gtb">
-  <div class="section-tag">Learn</div>
-  <h2>Glomerulotubular balance: transport follows delivery</h2>
-  <p>Proximal reabsorption rises when GFR rises, so the fraction reabsorbed stays relatively constant. This glomerulotubular balance blunts the effect of changes in filtration on distal delivery <sup class="kp-cite"><a href="#ref-3" aria-label="Reference 3">3</a></sup>. The 2025 synthesis by Edwards, McDonough and Ellison updates Wright's 1982 account with modern transport mechanisms: flow along the thick ascending limb changes luminal ion concentrations, and flow along the distal nephron increases potassium secretion <sup class="kp-cite"><a href="#ref-3" aria-label="Reference 3">3</a></sup>. Many of the underlying experiments are in animals or isolated tubules; the principles are well established, while quantitative values vary with conditions.</p>
+<section class="section" id="s-gtb">
+  <div class="section-tag">Module 3 · Glomerulotubular balance</div>
+  <h2>Glomerulotubular balance and tubuloglomerular feedback</h2>
+  
+<p>If proximal reabsorption were a fixed amount, any rise in GFR would send its entire increment downstream and overwhelm the distal nephron. Instead, proximal reabsorption rises and falls roughly in proportion to filtered load. This is glomerulotubular balance <sup class="kp-cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup><sup class="kp-cite"><a href="#ref-2" aria-label="Reference 2">2</a></sup>.</p>
+<ul><li><b>Peritubular physical factors.</b> A higher filtration fraction raises peritubular oncotic pressure and lowers peritubular hydrostatic pressure, favoring uptake of reabsorbate.</li><li><b>Luminal load.</b> More filtered glucose, amino acids and bicarbonate means more substrate for sodium-coupled transporters.</li><li><b>Flow-dependent transport.</b> Higher luminal flow bends the brush-border microvilli, signaling increased NHE3 activity and other transport; this flow sensing is now well documented <sup class="kp-cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup>.</li></ul>
+<p>Tubuloglomerular feedback works in the other direction: if delivery to the macula densa rises, the afferent arteriole constricts and single-nephron GFR falls. Together, glomerulotubular balance (tubule adjusts to the glomerulus) and tubuloglomerular feedback (glomerulus adjusts to the tubule) hold distal delivery nearly constant, so the regulated distal segments can make fine adjustments without being swamped <sup class="kp-cite"><a href="#ref-2" aria-label="Reference 2">2</a></sup>.</p>
+<div class="kp-case"><b class="kp-case-k">Clinical link: SGLT2 inhibitors and the macula densa</b><p>Blocking proximal sodium–glucose cotransport increases sodium delivery to the macula densa. Tubuloglomerular feedback then constricts the afferent arteriole and lowers intraglomerular pressure, which is the hemodynamic explanation for the early, reversible dip in estimated GFR seen after starting an SGLT2 inhibitor. The proposed mechanism is well supported in animal and human physiology studies; it is one of several mechanisms considered for the kidney protection shown in clinical trials.</p></div>
+
 </section>
-<section class="section mode-physician kp-apply" id="md-apply">
-  <span class="kp-apply-chip">Apply</span><div class="section-tag">In practice</div>
-  <h2>Using the four processes when you read results</h2>
-  <ul><li>A fractional excretion is a net quantity. It cannot separate reabsorption from secretion.</li><li>Protein-bound drugs and toxins are filtered only in their unbound fraction; their clearance depends heavily on tubular secretion (Module 10).</li><li>Small shifts in fractional reabsorption change excretion substantially because filtered loads are large. Explore this in the Kidney Balance Explorer.</li></ul>
-</section>
-<section class="section mode-physician" id="md-now"><div class="section-tag">Then → now</div><h2>What we understand now</h2><div class="kp-tn"><div class="kp-tn-row"><div class="kp-tn-then"><b>The older picture</b><p>Each segment reabsorbs a fixed percentage of the filtrate.</p></div><div class="kp-tn-arrow" aria-hidden="true"><span>→</span></div><div class="kp-tn-now"><b>What we understand now</b><p>Transport depends on flow and delivery. When filtration rises, the proximal tubule takes back more, so the fraction stays similar (glomerulotubular balance), and faster flow in the distal nephron raises potassium secretion.<sup class="kp-cite"><a href="#ref-3" aria-label="Reference 3">3</a></sup></p><span class="kp-tn-ev">Physiology review</span></div></div></div><div class="kp-now"><div class="k">What we know now · evidence</div><h3>Flow-dependent transport, updated</h3><p>Edwards, McDonough and Ellison revisited flow-dependent processes from first principles: how glomerular blood flow shapes filtration, how GFR affects proximal reabsorption (glomerulotubular balance), how flow into the thick ascending limb affects solute transport, and how distal flow affects potassium secretion <sup class="kp-cite"><a href="#ref-3" aria-label="Reference 3">3</a></sup>.</p><p>The article is a narrative synthesis (indexed in PubMed as an editorial). It integrates animal, isolated-tubule and modeling work; it is not a clinical trial and makes no treatment recommendation.</p><div class="kp-badges"><span class="kp-badge"><i>Design</i>Narrative physiology synthesis</span><span class="kp-badge"><i>Population</i>Mechanistic, mainly animal and modeling studies</span><span class="kp-badge"><i>Limits</i>No patient outcome data; values vary with conditions</span></div></div></section>
-<section class="section mode-physician" id="md-quiz"><div class="section-tag">Retrieval practice</div><h2>Three questions</h2><div class="kp-quiz"><div class="k">Answer, then check the reasoning</div><fieldset class="kp-q" data-answer="1"><legend>Absolute GFR is 100 mL/min and plasma creatinine is 1 mg/dL. Urinary creatinine is 1,600 mg/day. What does the model show?</legend><label class="kp-opt"><input type="radio" name="q3_0" value="0"> <span>Net reabsorption of creatinine</span></label><label class="kp-opt"><input type="radio" name="q3_0" value="1"> <span>Net secretion of creatinine</span></label><label class="kp-opt"><input type="radio" name="q3_0" value="2"> <span>No net tubular transport</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="Filtered creatinine = 100 × 1 × 14.4 = 1,440 mg/day. Excretion of 1,600 mg/day exceeds the filtered load, so net secretion is required under the model assumptions, which fits creatinine&#x27;s known proximal secretion. Sampling error and non-steady state must still be excluded."></div></fieldset><fieldset class="kp-q" data-answer="1"><legend>Why must an eGFR reported in mL/min/1.73 m² be de-indexed before calculating a person's filtered load?</legend><label class="kp-opt"><input type="radio" name="q3_1" value="0"> <span>Because eGFR is always wrong</span></label><label class="kp-opt"><input type="radio" name="q3_1" value="1"> <span>Because indexed values describe filtration per standard body size, not the person's own filtration</span></label><label class="kp-opt"><input type="radio" name="q3_1" value="2"> <span>Because filtered load is measured in L/min</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="Indexing scales filtration to 1.73 m² so people of different sizes can be compared. Whole-body load needs the person&#x27;s own filtration: indexed eGFR × BSA ÷ 1.73."></div></fieldset><fieldset class="kp-q" data-answer="1"><legend>Is a small urine volume proof of reduced GFR?</legend><label class="kp-opt"><input type="radio" name="q3_2" value="0"> <span>Yes, always</span></label><label class="kp-opt"><input type="radio" name="q3_2" value="1"> <span>No; water recovery, solute load and intake also set urine volume</span></label><label class="kp-opt"><input type="radio" name="q3_2" value="2"> <span>Yes, if the urine is dark</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="Urine volume reflects how much water the tubules return and how much solute must be excreted. A healthy person conserving water can make little urine with a normal GFR."></div></fieldset></div></section>
-<div class="kp-take mode-physician" id="md-take"><h3>Rules to carry</h3><ol><li>Excretion = filtration − reabsorption + secretion, always with matched units.</li><li>Net recovery is not gross reabsorption; excretion above load means net secretion if the data are valid.</li><li>Reabsorption follows delivery: glomerulotubular balance.</li></ol></div>
-<div class="kp-cross mode-physician"><p>Explaining this to a patient or family? The plain-language version uses the same physiology without the jargon.</p><button type="button" class="kp-btn" data-kp-layer="patient">Plain-language version</button></div>
+<section class="section" id="md-numbers"><div class="section-tag">Module 3 · Numbers</div><h2>Numbers to know</h2><p>Typical values for a healthy adult, for orientation and review. They describe physiology, not treatment targets.</p><div class="table-wrap"><table class="kp-table kp-numbers"><thead><tr><th>Quantity</th><th>Typical adult value</th><th>Why it matters</th></tr></thead><tbody><tr><th scope="row">Filtered plasma per day</th><td>~180 L at GFR 125 mL/min</td><td>Teaching example, not a target</td></tr><tr><th scope="row">Filtered Na<sup>+</sup> per day</th><td>~25,000 mmol</td><td>Over 99% reabsorbed</td></tr><tr><th scope="row">FENa on a usual diet</th><td>~0.5–1%</td><td>Interpret only against intake, GFR and diuretics</td></tr><tr><th scope="row">Glucose threshold (adult)</th><td>Plasma ~180–200 mg/dL (~10–11 mmol/L)</td><td>Lower in pregnancy; varies with GFR</td></tr><tr><th scope="row">Glucose T<sub>m</sub></th><td>~375 mg/min (classical adult value)</td><td>Raised in diabetes <sup class="kp-cite"><a href="#ref-4" aria-label="Reference 4">4</a></sup></td></tr><tr><th scope="row">Intracellular Na<sup>+</sup></th><td>~10–20 mmol/L</td><td>Kept low by the Na<sup>+</sup>/K<sup>+</sup>-ATPase</td></tr><tr><th scope="row">Na<sup>+</sup>/K<sup>+</sup>-ATPase stoichiometry</th><td>3 Na<sup>+</sup> out : 2 K<sup>+</sup> in per ATP</td><td>Electrogenic; powers secondary transport</td></tr><tr><th scope="row">Thick ascending limb tubular fluid</th><td>~100–150 mOsm/kg</td><td>Diluted, whatever the vasopressin level</td></tr><tr><th scope="row">Filtered calcium</th><td>~60% of total plasma calcium</td><td>The protein-bound share is not filtered</td></tr></tbody></table></div></section>
+<section class="section" id="md-hy"><div class="section-tag">Module 3 · High-yield</div><h2>High-yield points and common pitfalls</h2><div class="kp-hy"><div class="kp-hy-col"><h3>High-yield</h3><ul><li>Excretion = filtered load − reabsorption + secretion; filtered load uses the free plasma concentration.</li><li>Clearance = U × V ÷ P; compare with GFR to classify net reabsorption or secretion.</li><li>Fractional excretion is clearance relative to creatinine clearance and is independent of urine flow.</li><li>Inulin clearance equals GFR; PAH clearance approximates effective renal plasma flow.</li><li>Above the transport maximum, every extra amount filtered is excreted; splay reflects nephron heterogeneity.</li><li>The basolateral Na<sup>+</sup>/K<sup>+</sup>-ATPase powers secondary active transport of glucose, phosphate, amino acids and protons.</li><li>The lumen-positive thick ascending limb voltage drives paracellular Ca<sup>2+</sup> and Mg<sup>2+</sup> reabsorption.</li><li>Glomerulotubular balance and tubuloglomerular feedback together keep distal delivery nearly constant.</li></ul></div><div class="kp-hy-col kp-pit"><h3>Pitfalls</h3><ul><li>Interpreting FENa without knowing diuretic exposure, intake or GFR; a "low" or "high" FENa is not diagnostic in isolation.</li><li>Forgetting that protein-bound substances (calcium, many drugs) are filtered only in their free fraction.</li><li>Treating creatinine clearance as GFR; tubular secretion makes it higher.</li><li>Expecting glucosuria to start abruptly at one plasma glucose value.</li><li>Assuming a proximal diuretic will be potent; distal segments compensate.</li></ul></div></div></section>
+<section class="section" id="md-now"><div class="section-tag">Module 3 · Then → now</div><h2>What we understand now</h2><div class="kp-tn"><div class="kp-tn-row"><div class="kp-tn-then"><b>The older picture</b><p>Each segment reabsorbs a fixed percentage of the filtrate.</p></div><div class="kp-tn-arrow" aria-hidden="true"><span>→</span></div><div class="kp-tn-now"><b>What we understand now</b><p>Transport depends on flow and delivery. When filtration rises, the proximal tubule takes back more, so the fraction stays similar (glomerulotubular balance), and faster flow in the distal nephron raises potassium secretion.<sup class="kp-cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup></p><span class="kp-tn-ev">Physiology review</span></div></div></div><div class="kp-now"><div class="k">Evidence in focus</div><h3>Flow-dependent transport, updated</h3><p>Edwards, McDonough and Ellison revisited flow-dependent processes from first principles: how glomerular blood flow shapes filtration, how GFR affects proximal reabsorption (glomerulotubular balance), how flow into the thick ascending limb affects solute transport, and how distal flow affects potassium secretion <sup class="kp-cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup>.</p><p>The article is a narrative synthesis (indexed in PubMed as an editorial). It integrates animal, isolated-tubule and modeling work; it is not a clinical trial and makes no treatment recommendation.</p><div class="kp-badges"><span class="kp-badge"><i>Design</i>Narrative physiology synthesis</span><span class="kp-badge"><i>Population</i>Mechanistic, mainly animal and modeling studies</span><span class="kp-badge"><i>Limits</i>No patient outcome data; values vary with conditions</span></div></div></section>
+<section class="section" id="md-quiz"><div class="section-tag">Module 3 · Review questions</div><h2>Test yourself</h2><p>Answer each question, then check the reasoning. The questions test mechanism, not recall alone.</p><div class="kp-quiz"><div class="k">Answer, then check the reasoning</div><fieldset class="kp-q" data-answer="2"><legend>Urine flow is 2 mL/min, urine inulin 60 mg/mL and plasma inulin 1 mg/mL. What is the GFR?</legend><label class="kp-opt"><input type="radio" name="q3_0" value="0"> <span>30 mL/min</span></label><label class="kp-opt"><input type="radio" name="q3_0" value="1"> <span>60 mL/min</span></label><label class="kp-opt"><input type="radio" name="q3_0" value="2"> <span>120 mL/min</span></label><label class="kp-opt"><input type="radio" name="q3_0" value="3"> <span>240 mL/min</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="Inulin clearance = U × V ÷ P = 60 × 2 ÷ 1 = 120 mL/min. Inulin is freely filtered and neither reabsorbed nor secreted, so its clearance equals GFR."></div></fieldset><fieldset class="kp-q" data-answer="1"><legend>A drug has a renal clearance of 400 mL/min in a patient whose GFR is 100 mL/min and whose free fraction is 1. What does this imply?</legend><label class="kp-opt"><input type="radio" name="q3_1" value="0"> <span>Net tubular reabsorption</span></label><label class="kp-opt"><input type="radio" name="q3_1" value="1"> <span>Net tubular secretion</span></label><label class="kp-opt"><input type="radio" name="q3_1" value="2"> <span>The drug is protein bound</span></label><label class="kp-opt"><input type="radio" name="q3_1" value="3"> <span>Measurement error; clearance cannot exceed GFR</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="Clearance above GFR means more is excreted than filtered, so the drug must be secreted. Organic anion and cation transporters in the proximal tubule secrete many drugs; clearance can approach renal plasma flow."></div></fieldset><fieldset class="kp-q" data-answer="1"><legend>Plasma Na<sup>+</sup> 140 mmol/L, creatinine 2.0 mg/dL; urine Na<sup>+</sup> 20 mmol/L, creatinine 80 mg/dL. What is the FENa?</legend><label class="kp-opt"><input type="radio" name="q3_2" value="0"> <span>0.14%</span></label><label class="kp-opt"><input type="radio" name="q3_2" value="1"> <span>0.36%</span></label><label class="kp-opt"><input type="radio" name="q3_2" value="2"> <span>1.4%</span></label><label class="kp-opt"><input type="radio" name="q3_2" value="3"> <span>3.6%</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="FENa = (U&lt;sub&gt;Na&lt;/sub&gt; × P&lt;sub&gt;Cr&lt;/sub&gt;) ÷ (P&lt;sub&gt;Na&lt;/sub&gt; × U&lt;sub&gt;Cr&lt;/sub&gt;) × 100 = (20 × 2.0) ÷ (140 × 80) × 100 = 40 ÷ 11,200 × 100 ≈ 0.36%."></div></fieldset><fieldset class="kp-q" data-answer="1"><legend>A patient has glucosuria with plasma glucose 90 mg/dL, aminoaciduria, hypophosphatemia and a normal anion gap metabolic acidosis. Where is the defect?</legend><label class="kp-opt"><input type="radio" name="q3_3" value="0"> <span>Glomerular filtration barrier</span></label><label class="kp-opt"><input type="radio" name="q3_3" value="1"> <span>Proximal tubule</span></label><label class="kp-opt"><input type="radio" name="q3_3" value="2"> <span>Thick ascending limb</span></label><label class="kp-opt"><input type="radio" name="q3_3" value="3"> <span>Collecting duct</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="Fanconi syndrome is generalized proximal tubule dysfunction: transport maxima for glucose, amino acids, phosphate and bicarbonate fall together, producing renal glucosuria, aminoaciduria, phosphaturia and proximal renal tubular acidosis."></div></fieldset><fieldset class="kp-q" data-answer="2"><legend>Which transporter is directly powered by ATP hydrolysis?</legend><label class="kp-opt"><input type="radio" name="q3_4" value="0"> <span>SGLT2</span></label><label class="kp-opt"><input type="radio" name="q3_4" value="1"> <span>NHE3</span></label><label class="kp-opt"><input type="radio" name="q3_4" value="2"> <span>Na<sup>+</sup>/K<sup>+</sup>-ATPase</span></label><label class="kp-opt"><input type="radio" name="q3_4" value="3"> <span>NKCC2</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="The Na&lt;sup&gt;+&lt;/sup&gt;/K&lt;sup&gt;+&lt;/sup&gt;-ATPase is primary active. SGLT2, NHE3 and NKCC2 are secondary active, using the sodium gradient the pump creates."></div></fieldset><fieldset class="kp-q" data-answer="1"><legend>Why do loop diuretics increase urinary calcium and magnesium?</legend><label class="kp-opt"><input type="radio" name="q3_5" value="0"> <span>They block TRPV5</span></label><label class="kp-opt"><input type="radio" name="q3_5" value="1"> <span>They abolish the lumen-positive voltage that drives paracellular divalent cation reabsorption in the thick ascending limb</span></label><label class="kp-opt"><input type="radio" name="q3_5" value="2"> <span>They raise PTH</span></label><label class="kp-opt"><input type="radio" name="q3_5" value="3"> <span>They increase GFR</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="NKCC2 plus potassium recycling through ROMK creates a lumen-positive voltage that pushes Ca&lt;sup&gt;2+&lt;/sup&gt; and Mg&lt;sup&gt;2+&lt;/sup&gt; through claudin-16/19 pores. Blocking NKCC2 removes the driving force."></div></fieldset><fieldset class="kp-q" data-answer="1"><legend>GFR rises by 20% after a protein meal. Which mechanism prevents a 20% rise in sodium delivery to the distal nephron?</legend><label class="kp-opt"><input type="radio" name="q3_6" value="0"> <span>Tubuloglomerular feedback only</span></label><label class="kp-opt"><input type="radio" name="q3_6" value="1"> <span>Glomerulotubular balance: proximal reabsorption rises roughly in proportion to filtered load</span></label><label class="kp-opt"><input type="radio" name="q3_6" value="2"> <span>Aldosterone suppression</span></label><label class="kp-opt"><input type="radio" name="q3_6" value="3"> <span>Vasopressin release</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="Glomerulotubular balance raises proximal reabsorption with filtered load through peritubular oncotic pressure, increased substrate for sodium-coupled transport and flow-dependent transport. Tubuloglomerular feedback also contributes but acts on GFR, not on proximal reabsorption."></div></fieldset><fieldset class="kp-q" data-answer="1"><legend>Which diuretic site gives the largest natriuresis when given alone?</legend><label class="kp-opt"><input type="radio" name="q3_7" value="0"> <span>Proximal tubule (acetazolamide)</span></label><label class="kp-opt"><input type="radio" name="q3_7" value="1"> <span>Thick ascending limb (furosemide)</span></label><label class="kp-opt"><input type="radio" name="q3_7" value="2"> <span>Distal convoluted tubule (hydrochlorothiazide)</span></label><label class="kp-opt"><input type="radio" name="q3_7" value="3"> <span>Collecting duct (amiloride)</span></label><button type="button" class="kp-check">Check answer</button><div class="kp-why" aria-live="polite" data-why="The thick ascending limb reabsorbs about 20–25% of filtered sodium, and downstream segments have limited capacity to compensate. Proximal blockade is largely offset downstream; distal sites handle smaller fractions."></div></fieldset></div></section>
+<div class="kp-take" id="md-take"><h3>Rules to carry</h3><ol><li>Excretion = filtration − reabsorption + secretion, using the free filtered concentration.</li><li>Clearance compared with GFR classifies renal handling.</li><li>Fractional excretion removes the effect of urine flow.</li><li>Saturable carriers give a threshold, a transport maximum and splay.</li><li>The sodium pump powers almost all reabsorption.</li><li>Distal delivery is protected by glomerulotubular balance and tubuloglomerular feedback.</li></ol></div>
 <div class="kp-cross"><p>Finished this module? Your progress is kept on this device only.</p><button type="button" class="kp-btn kp-mark" data-n="3" aria-pressed="false"><span>Mark this module complete</span></button></div>
-<nav class="kp-pager" aria-label="Previous and next module"><a class="" href="normal-kidney-physiology-02-blood-and-filtrate.html"><span class="dir">Previous module</span><span class="num">02</span><span class="ttl">Follow the blood and the filtrate</span></a><a class="nx" href="normal-kidney-physiology-04-filtration-and-feedback.html"><span class="dir">Next module</span><span class="num">04</span><span class="ttl">Filtration, blood flow and feedback</span></a></nav>
+<nav class="kp-pager" aria-label="Previous and next module"><a class="" href="normal-kidney-physiology-02-blood-and-filtrate.html"><span class="dir">Previous module</span><span class="num">02</span><span class="ttl">Renal circulation, the filtration barrier and nephron architecture</span></a><a class="nx" href="normal-kidney-physiology-04-filtration-and-feedback.html"><span class="dir">Next module</span><span class="num">04</span><span class="ttl">Filtration, blood flow and feedback</span></a></nav>
 </main>
 
 <div class="calc-cards-wrap">
@@ -2207,19 +2217,47 @@ try{(function(){var v=localStorage.getItem('wgmr-kidphys-mode');if(v===null){var
 <div style="padding:6px 26px 20px 26px;font-size:13.5px;line-height:1.7;color:var(--text-mid);">
   <h4 style="font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);margin:8px 0 4px;">Abbreviations</h4>
   <dl style="display:grid;grid-template-columns:max-content 1fr;column-gap:14px;row-gap:4px;margin:0 0 16px;">
+    <dt style="font-weight:700;color:var(--text);">AQP2</dt><dd style="margin:0;">Aquaporin-2.</dd>
+    <dt style="font-weight:700;color:var(--text);">BK</dt><dd style="margin:0;">Big-conductance potassium channel.</dd>
     <dt style="font-weight:700;color:var(--text);">BSA</dt><dd style="margin:0;">Body surface area.</dd>
+    <dt style="font-weight:700;color:var(--text);">ClC-K</dt><dd style="margin:0;">Kidney chloride channels.</dd>
     <dt style="font-weight:700;color:var(--text);">eGFR</dt><dd style="margin:0;">Estimated glomerular filtration rate.</dd>
+    <dt style="font-weight:700;color:var(--text);">ENaC</dt><dd style="margin:0;">Epithelial sodium channel.</dd>
+    <dt style="font-weight:700;color:var(--text);">FE</dt><dd style="margin:0;">Fractional excretion.</dd>
+    <dt style="font-weight:700;color:var(--text);">FENa</dt><dd style="margin:0;">Fractional excretion of sodium.</dd>
+    <dt style="font-weight:700;color:var(--text);">FGF23</dt><dd style="margin:0;">Fibroblast growth factor 23.</dd>
     <dt style="font-weight:700;color:var(--text);">GFR</dt><dd style="margin:0;">Glomerular filtration rate.</dd>
+    <dt style="font-weight:700;color:var(--text);">GLUT2</dt><dd style="margin:0;">Glucose transporter 2.</dd>
+    <dt style="font-weight:700;color:var(--text);">NBCe1</dt><dd style="margin:0;">Electrogenic sodium–bicarbonate cotransporter 1 (basolateral, proximal tubule).</dd>
+    <dt style="font-weight:700;color:var(--text);">NCC</dt><dd style="margin:0;">Sodium–chloride cotransporter.</dd>
+    <dt style="font-weight:700;color:var(--text);">NHE3</dt><dd style="margin:0;">Sodium–hydrogen exchanger 3.</dd>
+    <dt style="font-weight:700;color:var(--text);">NKCC2</dt><dd style="margin:0;">Sodium–potassium–2 chloride cotransporter.</dd>
+    <dt style="font-weight:700;color:var(--text);">OAT1</dt><dd style="margin:0;">Organic anion transporter 1.</dd>
+    <dt style="font-weight:700;color:var(--text);">OAT3</dt><dd style="margin:0;">Organic anion transporter 3.</dd>
+    <dt style="font-weight:700;color:var(--text);">PAH</dt><dd style="margin:0;">Para-aminohippurate, a substance cleared almost completely in one pass, used to estimate renal plasma flow.</dd>
+    <dt style="font-weight:700;color:var(--text);">PTH</dt><dd style="margin:0;">Parathyroid hormone.</dd>
+    <dt style="font-weight:700;color:var(--text);">ROMK</dt><dd style="margin:0;">Renal outer medullary potassium channel.</dd>
+    <dt style="font-weight:700;color:var(--text);">SGLT1</dt><dd style="margin:0;">Sodium–glucose cotransporter 1.</dd>
+    <dt style="font-weight:700;color:var(--text);">SGLT2</dt><dd style="margin:0;">Sodium–glucose cotransporter 2.</dd>
+    <dt style="font-weight:700;color:var(--text);">SPAK</dt><dd style="margin:0;">STE20/SPS1-related proline/alanine-rich kinase.</dd>
+    <dt style="font-weight:700;color:var(--text);">Tm</dt><dd style="margin:0;">Transport maximum.</dd>
+    <dt style="font-weight:700;color:var(--text);">TRPV5</dt><dd style="margin:0;">Transient receptor potential vanilloid 5.</dd>
+    <dt style="font-weight:700;color:var(--text);">WNK</dt><dd style="margin:0;">With-no-lysine kinase.</dd>
   </dl>
   <h4 style="font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);margin:8px 0 4px;">Terms</h4>
   <dl style="display:grid;grid-template-columns:max-content 1fr;column-gap:14px;row-gap:4px;margin:0 0 16px;">
+    <dt style="font-weight:700;color:var(--text);">Clearance</dt><dd style="margin:0;">The volume of plasma from which a substance is completely removed per unit time: U × V ÷ P.</dd>
     <dt style="font-weight:700;color:var(--text);">Excretion</dt><dd style="margin:0;">What leaves the body in urine.</dd>
-    <dt style="font-weight:700;color:var(--text);">Filtered load</dt><dd style="margin:0;">The amount of a substance entering the tubules per day.</dd>
+    <dt style="font-weight:700;color:var(--text);">Filtered load</dt><dd style="margin:0;">The amount of a substance filtered per unit time: GFR times the free plasma concentration.</dd>
     <dt style="font-weight:700;color:var(--text);">Filtration</dt><dd style="margin:0;">Movement of fluid and small solutes from glomerular blood into Bowman space.</dd>
     <dt style="font-weight:700;color:var(--text);">Fractional excretion</dt><dd style="margin:0;">The share of the filtered amount that appears in urine.</dd>
-    <dt style="font-weight:700;color:var(--text);">Glomerulotubular balance</dt><dd style="margin:0;">The rise in proximal reabsorption when filtration rises.</dd>
+    <dt style="font-weight:700;color:var(--text);">Glomerulotubular balance</dt><dd style="margin:0;">The tendency of proximal reabsorption to change in proportion to filtered load.</dd>
+    <dt style="font-weight:700;color:var(--text);">Paracellular pathway</dt><dd style="margin:0;">The route between cells through tight junctions.</dd>
     <dt style="font-weight:700;color:var(--text);">Reabsorption</dt><dd style="margin:0;">Movement from the tubule back into the blood.</dd>
+    <dt style="font-weight:700;color:var(--text);">Secondary active transport</dt><dd style="margin:0;">Uphill movement of a solute driven by the downhill movement of another, usually sodium.</dd>
     <dt style="font-weight:700;color:var(--text);">Secretion</dt><dd style="margin:0;">Movement from the blood into the tubule.</dd>
+    <dt style="font-weight:700;color:var(--text);">Splay</dt><dd style="margin:0;">The gradual rather than abrupt bend in a titration curve, caused by nephron heterogeneity and transporter kinetics.</dd>
+    <dt style="font-weight:700;color:var(--text);">Transport maximum</dt><dd style="margin:0;">The maximal rate of carrier-mediated reabsorption or secretion.</dd>
   </dl>
 </div>
 </details>
@@ -2232,13 +2270,16 @@ try{(function(){var v=localStorage.getItem('wgmr-kidphys-mode');if(v===null){var
 <summary style="cursor:pointer;list-style:none;padding:15px 20px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:15px;color:var(--text);display:flex;align-items:center;gap:10px;">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--teal);"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 <span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>
-<span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">4 sources</span>
+<span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">7 sources</span>
 </summary>
 <ol style="margin:0;padding:4px 26px 18px 44px;font-size:13.5px;line-height:1.75;color:var(--text-mid);">
-<li>Vallon, V. (2020). Glucose transporters in the kidney in health and disease. <em>Pflügers Archiv: European Journal of Physiology</em>, <em>472</em>(9), 1345–1370. <a href="https://doi.org/10.1007/s00424-020-02361-w">https://doi.org/10.1007/s00424-020-02361-w</a></li>
-<li>Alamilla-Sanchez, M., Alcalá Salgado, M. A., Ulloa Galván, V. M., Yanez Salguero, V., Yamá Estrella, M. B., Morales López, E. F., Ramos García, N. A., Carbajal Zárate, M. O., Salazar Hurtado, J. D., Delgado Pineda, D. A., López González, L., & Flores Garnica, J. M. (2025). Understanding renal tubular function: Key mechanisms, clinical relevance, and comprehensive urine assessment. <em>Pathophysiology</em>, <em>32</em>(3), 33. <a href="https://doi.org/10.3390/pathophysiology32030033">https://doi.org/10.3390/pathophysiology32030033</a></li>
 <li>Edwards, A., McDonough, A. A., & Ellison, D. H. (2025). Flow-dependent transport processes 2024: Filtration, absorption, and secretion. <em>American Journal of Physiology. Renal Physiology</em>, <em>328</em>(5), F627–F637. <a href="https://doi.org/10.1152/ajprenal.00303.2024">https://doi.org/10.1152/ajprenal.00303.2024</a></li>
-<li>Desai, N. B., & Hoenig, M. P. (2024). Potassium homeostasis. <em>Advances in Kidney Disease and Health</em>, <em>31</em>(6), 504–513. <a href="https://doi.org/10.1053/j.akdh.2024.08.001">https://doi.org/10.1053/j.akdh.2024.08.001</a></li>
+<li>Palmer, L. G., & Schnermann, J. (2015). Integrated control of Na transport along the nephron. <em>Clinical Journal of the American Society of Nephrology</em>, <em>10</em>(4), 676–687. <a href="https://doi.org/10.2215/CJN.12391213">https://doi.org/10.2215/CJN.12391213</a></li>
+<li>Delanaye, P., Cavalier, E., & Pottel, H. (2017). Serum creatinine: Not so simple! <em>Nephron</em>, <em>136</em>(4), 302–308. <a href="https://doi.org/10.1159/000469669">https://doi.org/10.1159/000469669</a></li>
+<li>Vallon, V. (2020). Glucose transporters in the kidney in health and disease. <em>Pflügers Archiv: European Journal of Physiology</em>, <em>472</em>(9), 1345–1370. <a href="https://doi.org/10.1007/s00424-020-02361-w">https://doi.org/10.1007/s00424-020-02361-w</a></li>
+<li>Curthoys, N. P., & Moe, O. W. (2014). Proximal tubule function and response to acidosis. <em>Clinical Journal of the American Society of Nephrology</em>, <em>9</em>(9), 1627–1638. <a href="https://doi.org/10.2215/CJN.10391012">https://doi.org/10.2215/CJN.10391012</a></li>
+<li>Feraille, E., Sassi, A., Olivier, V., Arnoux, G., & Martin, P. Y. (2022). Renal water transport in health and disease. <em>Pflügers Archiv: European Journal of Physiology</em>, <em>474</em>(8), 841–852. <a href="https://doi.org/10.1007/s00424-022-02712-9">https://doi.org/10.1007/s00424-022-02712-9</a></li>
+<li>Mount, D. B. (2014). Thick ascending limb of the loop of Henle. <em>Clinical Journal of the American Society of Nephrology</em>, <em>9</em>(11), 1974–1986. <a href="https://doi.org/10.2215/CJN.04480413">https://doi.org/10.2215/CJN.04480413</a></li>
 </ol>
 </details>
 </section>
@@ -2261,7 +2302,7 @@ try{(function(){var v=localStorage.getItem('wgmr-kidphys-mode');if(v===null){var
   <div class="related-cards">
   <a class="related-card" href="normal-kidney-physiology-02-blood-and-filtrate.html">
     <div class="related-card-tag">Course module</div>
-    <div class="related-card-title">Follow the Blood and the Filtrate</div>
+    <div class="related-card-title">Renal Circulation, the Filtration Barrier and Nephron Architecture</div>
     <div class="related-card-desc">Part of the Normal Kidney Physiology course.</div>
     <div class="related-card-arrow">Read →</div></a>
   <a class="related-card" href="normal-kidney-physiology-06-water-and-concentration.html">
@@ -2289,19 +2330,7 @@ try{(function(){var v=localStorage.getItem('wgmr-kidphys-mode');if(v===null){var
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
 </button>
 <button class="print-btn" onclick="window.print()" aria-label="Print this page"><span class="p-tip">Print / Save PDF</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
-<script>
-const GMODE_KEY = 'wgmr-kidphys-mode';
-function setMode(m) {
-  localStorage.setItem(GMODE_KEY, m);
-  document.body.classList.toggle('physician-mode', m === 'physician');
-  var tabPt = document.getElementById('tab-pt');
-  var tabMd = document.getElementById('tab-md');
-  if (tabPt) { tabPt.classList.toggle('active', m === 'patient'); tabPt.setAttribute('aria-selected', String(m === 'patient')); }
-  if (tabMd) { tabMd.classList.toggle('active', m === 'physician'); tabMd.setAttribute('aria-selected', String(m === 'physician')); }
-  var aud = document.querySelector('.audience-tabs');
-  if (aud) window.scrollTo({top: aud.offsetTop - 56, behavior: 'smooth'});
-}
-</script>
+
 <script>
   const DARK_KEY='wgmr-dark';
   function applyDark(on){document.documentElement.setAttribute('data-theme',on?'dark':'light');var l=document.getElementById('darkLabel');if(l)l.textContent=on?'Light mode':'Dark mode';}

@@ -51,6 +51,16 @@ def load_modules():
         for k, v in vars(m).items():
             if re.fullmatch(r'M\d\d', k) and isinstance(v, dict):
                 mods[v['n']] = v
+    # clinician review rewrite (Nov 30 2026): r*.py files hold R01..R12 dicts that replace the module's teaching content
+    for f in sorted((HERE / 'content').glob('r*.py')):
+        spec = importlib.util.spec_from_file_location(f.stem, f)
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        for k, v in vars(m).items():
+            if re.fullmatch(r'R\d\d', k) and isinstance(v, dict):
+                M = mods[int(k[1:])]
+                M.update(v)
+                M['abbr'] = {**M.get('abbr', {}), **v.get('abbr_add', {})}
+                M['terms'] = {**M.get('terms', {}), **v.get('terms_add', {})}
     return mods
 
 def esc(s): return html.escape(s, quote=True)
@@ -67,7 +77,7 @@ class Cites:
         def rep(m):
             keys = re.findall(r'R\d+', m.group(0))
             return ''.join(f'<sup class="kp-cite"><a href="#ref-{self.num(k)}" aria-label="Reference {self.num(k)}">{self.num(k)}</a></sup>' for k in keys)
-        return re.sub(r'(\[\[R\d+\]\])+', rep, text)
+        return re.sub(r'(\[\[R\d+(?:,\s*R\d+)*\]\])+', rep, text)
 
 def nofig(t):
     return t.replace('__FIG_DUALROUTE__', '').replace('__FIG_FOURPROC__', '')
@@ -225,11 +235,11 @@ def old_published(fname):
         if m: return m.group(1)
     return None
 
-def figure_html(n, page_slug, sid):
+def figure_html(n, page_slug, sid, figmap=None):
     """Codex teaching figures for this section (tools/physiology/figures.py), only once the image files exist."""
     out = []
     for f in FG.FIGS:
-        if f['n'] != n or f['section'] != sid: continue
+        if f['n'] != n or (figmap or {}).get(f['key'], f['section']) != sid: continue
         stem = f'{page_slug}-{f["key"]}'
         if not img_exists(stem): continue
         dl = ''
@@ -287,81 +297,81 @@ def emblem(n, icon):
             '<text x="100" y="128" text-anchor="middle" style="font:700 12px Inter,sans-serif;letter-spacing:.2em;fill:#4338ca">MODULE</text></svg></figure>')
 
 # ---------- module page ----------
+def plain(t): return strip_tags(re.sub(r'\[\[R\d+(?:,R\d+)*\]\]', '', t))
+
 def clinical_abstract(M):
-    first = re.search(r'<p>(.*?)</p>', M['c_sections'][0][4], re.S)
-    bg = strip_tags(re.sub(r'\[\[R\d+\]\]', '', first.group(1))) if first else ''
-    def plain(t): return strip_tags(re.sub(r'\[\[R\d+\]\]', '', t))
+    """Longer structured abstract for the side rail (CLAUDE.md rule 14), built only from the module's own text."""
+    first = re.search(r'<p>(.*?)</p>', M['sections'][0][3], re.S)
+    bg = plain(first.group(1)) if first else ''
     now = ''.join(f'<li>{esc(t[0])} <strong>Now:</strong> {esc(plain(t[1]))}</li>' for t in M['thennow'])
-    applied = [s for s in M['c_sections'] if s[3] == 'apply']
-    practice = plain(applied[0][4]) if applied else ''
-    ev = plain(M['evidence']['html'])
     parts = [f'<h4>Background</h4>\n<p>{esc(bg)}</p>',
-             '<h4>Key mechanisms</h4>\n<ul>' + ''.join(f'<li>{esc(t)}</li>' for t in M['c_takehome']) + '</ul>',
+             '<h4>Key mechanisms</h4>\n<ul>' + ''.join(f'<li>{esc(plain(t))}</li>' for t in M['c_takehome']) + '</ul>',
+             '<h4>High-yield points</h4>\n<ul>' + ''.join(f'<li>{esc(plain(t))}</li>' for t in M['pearls'][:5]) + '</ul>',
              f'<h4>What we understand now</h4>\n<ul>{now}</ul>',
-             f'<h4>Evidence</h4>\n<p>{esc(ev)}</p>',
-             f'<h4>Practice</h4>\n<p>{esc(practice)}</p>',
-             f'<h4>Bottom line</h4>\n<p class="ca-bottom">{esc(plain(M["c_summary"][-1][1]))}</p>']
+             f'<h4>Evidence</h4>\n<p>{esc(plain(M["evidence"]["html"]))}</p>',
+             f'<h4>Bottom line</h4>\n<p class="ca-bottom">{esc(plain(M["summary"][-1][1]))}</p>']
     return '<template class="clinical-abstract">\n' + '\n'.join(parts) + '\n</template>'
 
+def numbers_block(rows, cites):
+    trs = ''.join(f'<tr><th scope="row">{cites.sub(q)}</th><td>{cites.sub(v)}</td><td>{cites.sub(c)}</td></tr>' for q, v, c in rows)
+    return ('<div class="table-wrap"><table class="kp-table kp-numbers"><thead><tr><th>Quantity</th><th>Typical adult value</th><th>Why it matters</th></tr></thead>'
+            f'<tbody>{trs}</tbody></table></div>')
+
+def legacy_to_review(M):
+    """Interim: a module not yet rewritten keeps its existing clinician text, shown clinician-only."""
+    if 'sections' in M: return M
+    M = dict(M)
+    M['sections'] = [(sid, PILLS[M['n']][i] if i < len(PILLS[M['n']]) else tag, h2, body) for i, (sid, tag, h2, kind, body) in enumerate(M['c_sections'])]
+    M['summary'] = M['c_summary']
+    M['frame'] = M['picture'][0] + ' ' + M['picture'][1]
+    M['pearls'] = M['c_takehome']
+    M.setdefault('numbers', []); M.setdefault('pitfalls', [])
+    M['predict'] = None  # the old prediction was written for the patient layer
+    first = M['sections'][0][0]
+    M['figmap'] = {f['key']: (first if f['section'].startswith('p-') else f['section']) for f in FG.FIGS if f['n'] == M['n']}
+    M['minutes'] = M['minutes'] + 4
+    return M
+
 def module_page(M, mods, kpjs):
+    M = legacy_to_review(M)
     n, slug = M['n'], M['slug']
     fname = C.file_for(n, slug)
     page_slug = fname[:-5]
     cites = Cites()
     used = set()
-    # ---- patient layer
-    P = []
-    P.append(f'<div class="kp-start mode-patient"><div class="kp-card"><h3>In one minute</h3><p>{cites.sub(M["overview"])}</p>'
-             f'<div class="kp-meta"><span class="kp-chip u">Understand layer</span><span class="kp-chip">About {M["minutes"]} minutes</span></div></div>'
-             '<div class="kp-card"><h3>By the end you can</h3><ul class="kp-obj">' + ''.join(f'<li>{esc(o)}</li>' for o in M['p_objectives']) + '</ul></div></div>')
-    P.append(f'<div class="kp-picture mode-patient"><div class="p1"><b>The picture</b><p>{cites.sub(M["picture"][0])}</p></div>'
-             f'<div class="p2"><b>Where the picture stops</b><p>{cites.sub(M["picture"][1])}</p></div></div>')
-    for i, (sid, tag, h2, body) in enumerate(M['p_sections']):
-        P.append(f'<section class="section mode-patient" id="{sid}">\n  <div class="section-tag">{esc(tag)}</div>\n  <h2>{esc(h2)}</h2>\n  {figs(cites.sub(body), used)}{figure_html(n, page_slug, sid)}\n</section>')
-        if i == 0:
-            P.append(f'<div class="kp-predict mode-patient" id="p-predict"><div class="k">Predict before you read on</div>{q_block(M["predict"], f"pp{n}", cites, "predict")}</div>')
-    P.append(f'<aside class="kp-wonder mode-patient" aria-label="Stop and wonder"><div class="k">Stop and wonder</div><h3>{esc(M["wonder"][0])}</h3><p>{cites.sub(M["wonder"][1])}</p></aside>')
-    P.append(f'<section class="section mode-patient" id="p-now"><div class="section-tag">Then → now</div><h2>What we understand now</h2>'
-             f'<p>Science keeps refining the picture. Here is what has changed since many textbooks were written.</p>{thennow_block(M["thennow"], cites)}</section>')
-    P.append('<div class="kp-take mode-patient" id="p-take"><h3>Take-home</h3><ol>' + ''.join(f'<li>{esc(t)}</li>' for t in M['takehome']) + '</ol>'
-             f'<p class="kp-teach"><b>Teach it back:</b> {esc(M["teachback"])}</p></div>')
-    P.append('<div class="kp-cross mode-patient"><p>Studying medicine, nursing or another health course? The Learn and Apply layers show the transporters, equations and evidence.</p>'
-             '<button type="button" class="kp-btn pri" data-kp-layer="physician">Go deeper: Learn &amp; Apply</button></div>')
-    # ---- clinician layer
+    figmap = M.get('figmap', {})
     D = []
-    D.append('<div class="kp-start mode-physician"><div class="kp-card"><h3>Learning objectives</h3><ul class="kp-obj">' + ''.join(f'<li>{cites.sub(o)}</li>' for o in M['objectives']) + '</ul>'
-             f'<div class="kp-meta"><span class="kp-chip l">Learn</span><span class="kp-chip a">Apply</span><span class="kp-chip">About {M["minutes"] + 4} minutes</span></div></div>'
-             f'<div class="kp-card"><h3>The picture, and where it stops</h3><p>{cites.sub(M["picture"][0])} {cites.sub(M["picture"][1])}</p></div></div>')
-    for sid, tag, h2, kind, body in M['c_sections']:
-        cls = 'section mode-physician' + (' kp-apply' if kind == 'apply' else '')
-        chip = '<span class="kp-apply-chip">Apply</span>' if kind == 'apply' else ''
-        D.append(f'<section class="{cls}" id="{sid}">\n  {chip}<div class="section-tag">{esc(tag)}</div>\n  <h2>{esc(h2)}</h2>\n  {figs(cites.sub(body), used)}{figure_html(n, page_slug, sid)}\n</section>')
-    D.append(f'<section class="section mode-physician" id="md-now"><div class="section-tag">Then → now</div><h2>What we understand now</h2>{thennow_block(M["thennow"], cites)}'
-             f'<div class="kp-now"><div class="k">What we know now · evidence</div><h3>{esc(M["evidence"]["title"])}</h3>{cites.sub(M["evidence"]["html"])}'
+    D.append('<div class="kp-start"><div class="kp-card"><h3>Learning objectives</h3><ul class="kp-obj">' + ''.join(f'<li>{cites.sub(o)}</li>' for o in M['objectives']) + '</ul>'
+             f'<div class="kp-meta"><span class="kp-chip l">Clinician review</span><span class="kp-chip">About {M["minutes"]} minutes</span><span class="kp-chip">{len(M["quiz"])} review questions</span></div></div>'
+             f'<div class="kp-card"><h3>Read this module for</h3><p>{cites.sub(M["frame"])}</p></div></div>')
+    for i, (sid, pill, h2, body) in enumerate(M['sections']):
+        D.append(f'<section class="section" id="{sid}">\n  <div class="section-tag">Module {n} · {esc(pill)}</div>\n  <h2>{esc(h2)}</h2>\n  {figs(cites.sub(body), used)}{figure_html(n, page_slug, sid, figmap)}\n</section>')
+        if i == 0 and M.get('predict'):
+            D.append(f'<div class="kp-predict" id="md-predict"><div class="k">Predict before you read on</div>{q_block(M["predict"], f"pp{n}", cites, "predict")}</div>')
+    if M['numbers']: D.append(f'<section class="section" id="md-numbers"><div class="section-tag">Module {n} · Numbers</div><h2>Numbers to know</h2>'
+             '<p>Typical values for a healthy adult, for orientation and review. They describe physiology, not treatment targets.</p>' + numbers_block(M['numbers'], cites) + '</section>')
+    D.append(f'<section class="section" id="md-hy"><div class="section-tag">Module {n} · High-yield</div><h2>High-yield points and common pitfalls</h2>'
+             '<div class="kp-hy"><div class="kp-hy-col"><h3>High-yield</h3><ul>' + ''.join(f'<li>{cites.sub(t)}</li>' for t in M['pearls']) + '</ul></div>'
+             + ('<div class="kp-hy-col kp-pit"><h3>Pitfalls</h3><ul>' + ''.join(f'<li>{cites.sub(t)}</li>' for t in M['pitfalls']) + '</ul></div>' if M['pitfalls'] else '') + '</div></section>')
+    D.append(f'<section class="section" id="md-now"><div class="section-tag">Module {n} · Then → now</div><h2>What we understand now</h2>{thennow_block(M["thennow"], cites)}'
+             f'<div class="kp-now"><div class="k">Evidence in focus</div><h3>{esc(M["evidence"]["title"])}</h3>{cites.sub(M["evidence"]["html"])}'
              f'<div class="kp-badges"><span class="kp-badge"><i>Design</i>{esc(M["evidence"]["design"])}</span><span class="kp-badge"><i>Population</i>{esc(M["evidence"]["population"])}</span><span class="kp-badge"><i>Limits</i>{esc(M["evidence"]["limits"])}</span></div></div></section>')
-    D.append(f'<section class="section mode-physician" id="md-quiz"><div class="section-tag">Retrieval practice</div><h2>Three questions</h2>'
+    D.append(f'<section class="section" id="md-quiz"><div class="section-tag">Module {n} · Review questions</div><h2>Test yourself</h2>'
+             '<p>Answer each question, then check the reasoning. The questions test mechanism, not recall alone.</p>'
              '<div class="kp-quiz"><div class="k">Answer, then check the reasoning</div>' + ''.join(q_block(q, f'q{n}_{i}', cites, 'quiz') for i, q in enumerate(M['quiz'])) + '</div></section>')
-    D.append('<div class="kp-take mode-physician" id="md-take"><h3>Rules to carry</h3><ol>' + ''.join(f'<li>{esc(t)}</li>' for t in M['c_takehome']) + '</ol></div>')
-    D.append('<div class="kp-cross mode-physician"><p>Explaining this to a patient or family? The plain-language version uses the same physiology without the jargon.</p>'
-             '<button type="button" class="kp-btn" data-kp-layer="patient">Plain-language version</button></div>')
-    # ---- hero
-    sc = M['scorecard']
-    stats = '\n'.join(f'<div class="ov-stat"><span class="v">{esc(v)}{f"<span class=\"u\">{esc(u)}</span>" if u else ""}</span><span class="l">{esc(l)}</span></div>' for v, u, l in sc)
-    aside = (f'<aside class="hero-cards mode-physician">\n<div class="ov-card">\n<div class="ov-head"><span class="ov-ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="ov-title">Evidence Scorecard</span></div>\n'
-             f'<div class="ov-list">\n{stats}\n</div>\n<div class="ov-src">{esc(M["scorecard_src"])}</div>\n<a class="ov-foot" href="#md-now">View evidence</a>\n</div>\n</aside>')
-    summ = '\n'.join(f'      <p><strong>{esc(a)}</strong> {esc(b)}</p>' for a, b in M['c_summary'])
+    D.append('<div class="kp-take" id="md-take"><h3>Rules to carry</h3><ol>' + ''.join(f'<li>{cites.sub(t)}</li>' for t in M['c_takehome']) + '</ol></div>')
+    summ = '\n'.join(f'      <p><strong>{esc(a)}</strong> {esc(b)}</p>' for a, b in M['summary'])
     hero_img = f'{page_slug}-vignette-hero'
     if img_exists(hero_img):
-        figure = (f'<figure class="hero-figure mode-patient">\n      <div class="hero-vignette">\n        <picture>\n          <source srcset="../images/{hero_img}.webp" type="image/webp">\n'
+        figure = (f'<figure class="hero-figure">\n      <div class="hero-vignette">\n        <picture>\n          <source srcset="../images/{hero_img}.webp" type="image/webp">\n'
                   f'          <img src="../images/{hero_img}.png" alt="{esc(FG.HEROES.get(n, {}).get("alt", M["title"]))}" width="1536" height="1536" fetchpriority="high" loading="eager" decoding="async">\n        </picture>\n      </div>\n    </figure>')
     else:
         figure = emblem(n, M['icon'])
     hero = f'''<section class="hero">
   <div class="container">
     <div class="hero-grid">
-    {aside}
     <div class="hero-copy">
-    <div class="hero-tag">Normal Kidney Physiology · Module {n}</div>
+    <div class="hero-tag">Normal Kidney Physiology · Module {n} · Clinician review</div>
     <h1>{M['h1']}</h1>
     <p class="hero-sub">{esc(M['question'])}</p>
     <div class="hero-abstract mode-physician" role="note" aria-label="Summary">
@@ -376,15 +386,12 @@ def module_page(M, mods, kpjs):
   </div><!-- /hero-grid -->
   </div><!-- /container -->
 </section>'''
-    pills = ''.join(f'<a class="nav-pill mode-patient-pill" href="#{s[0]}">{esc(s[1])}</a>' for s in M['p_sections']) + \
-            '<a class="nav-pill mode-patient-pill" href="#p-now">Then → now</a><a class="nav-pill mode-patient-pill" href="#p-take">Take-home</a>' + \
-            ''.join(f'<a class="nav-pill mode-physician-pill" href="#{s[0]}">{esc(PILLS[n][i])}</a>' for i, s in enumerate(M['c_sections'])) + \
-            '<a class="nav-pill mode-physician-pill" href="#md-now">Then → now</a><a class="nav-pill mode-physician-pill" href="#md-quiz">Questions</a>'
+    pills = ''.join(f'<a class="nav-pill" href="#{s[0]}">{esc(s[1])}</a>' for s in M['sections']) + \
+            ('<a class="nav-pill" href="#md-numbers">Numbers</a>' if M['numbers'] else '') + '<a class="nav-pill" href="#md-hy">High-yield</a><a class="nav-pill" href="#md-now">Then → now</a><a class="nav-pill" href="#md-quiz">Questions</a>'
     nav = f'<nav class="nav-strip">\n  <div class="nav-pills">{pills}</div>\n</nav>'
     qband = f'<div class="kp-qband"><div class="kp-qk">The question for this module</div><div class="kp-qt">{esc(M["question"])}</div></div>'
     mark = f'<div class="kp-cross"><p>Finished this module? Your progress is kept on this device only.</p><button type="button" class="kp-btn kp-mark" data-n="{n}" aria-pressed="false"><span>Mark this module complete</span></button></div>'
-    main = ('<main class="container">\n' + coursebar(n, mods) + '\n' + qband + '\n<!-- ═══ UNDERSTAND (Patients & Families) ═══ -->\n' + '\n'.join(P) +
-            '\n<!-- ═══ LEARN + APPLY (Clinicians) ═══ -->\n' + '\n'.join(D) + '\n' + mark + '\n' + pager(n) + '\n</main>')
+    main = ('<main class="container">\n' + coursebar(n, mods) + '\n' + qband + '\n' + '\n'.join(D) + '\n' + mark + '\n' + pager(n) + '\n</main>')
     calcs = ''
     if M.get('calcs'):
         calcs = ('<div class="calc-cards-wrap">\n  <div class="calc-cards-label"><span data-lang="en">Try the tools</span></div>\n' +
@@ -397,11 +404,12 @@ def module_page(M, mods, kpjs):
             if mm: t = f'Module {mm[0][0]} · {mm[0][3]}'
             else: continue
         tag = 'Course module' if s.startswith(C.COURSE_SLUG) or s == 'kidney-physiology' else ('Calculator' if s.startswith('calc-') else 'Guide')
-        if s == 'kidney-physiology': t = 'Module 0 · How your kidneys work: the guided tour'
+        if s == 'kidney-physiology': t = 'Module 0 · How the kidneys work: the guided tour'
         rel.append((s, tag, t, 'Part of the Normal Kidney Physiology course.' if tag == 'Course module' else 'Related reading on renalcarematters.com.'))
     title = f"{M['title']} · Normal Kidney Physiology"
     ld = {"@context": "https://schema.org", "@type": ["MedicalWebPage", "Article"], "headline": title, "name": title, "description": M['desc'],
           "url": f"https://renalcarematters.com/guides/{page_slug}", "inLanguage": "en", "isAccessibleForFree": True,
+          "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"},
           "about": {"@type": "MedicalSpecialty", "name": "Nephrology"},
           "isPartOf": {"@type": "Course", "name": "Normal Kidney Physiology", "url": f"https://renalcarematters.com/guides/{C.COURSE_SLUG}",
                        "provider": {"@type": "Organization", "name": "renalcarematters.com"}},
@@ -409,12 +417,9 @@ def module_page(M, mods, kpjs):
           "publisher": {"@type": "Organization", "name": "renalcarematters.com", "logo": {"@type": "ImageObject", "url": "https://renalcarematters.com/brand/favicon.svg"}}}
     og = f'{page_slug}-og.jpg' if (ROOT / 'images' / 'og' / f'{page_slug}-og.jpg').exists() else f'{C.COURSE_SLUG}-og.jpg'
     doc = (head(title, M['desc'], M['keywords'], page_slug, old_published(fname), ld, og) +
-           '<body>\n<header class="site-header">\n  <a href="https://renalcarematters.com" class="brand">HOME</a>\n  ' + NAV + '\n</header>\n'
-           '<div class="audience-tabs">\n  <div class="tabs-inner" role="tablist" aria-label="Choose your reading level">\n'
-           '    <button class="aud-tab active" id="tab-pt" role="tab" aria-selected="true" onclick="setMode(\'patient\')">Patients &amp; Families</button>\n'
-           '    <button class="aud-tab" id="tab-md" role="tab" aria-selected="false" onclick="setMode(\'physician\')">Clinicians</button>\n  </div>\n</div>\n\n'
+           '<body class="physician-mode single-mode">\n<header class="site-header">\n  <a href="https://renalcarematters.com" class="brand">HOME</a>\n  ' + NAV + '\n</header>\n\n'
            + hero + '\n\n' + nav + '\n\n' + main + '\n\n' + calcs + glossary_block(M['abbr'], M['terms']) + DR_CARD + '\n\n' + related_block(rel) + '\n\n' + FOOTER + '\n' +
-           TAIL_SCRIPTS.replace('__MODE_SCRIPT__', MODE_SCRIPT).replace('__KPJS__', kpjs))
+           TAIL_SCRIPTS.replace('__MODE_SCRIPT__', '').replace('__KPJS__', kpjs))
     return fname, doc, [REFS[k] for k in cites.order]
 
 # ---------- course home ----------
@@ -425,7 +430,7 @@ def home_page(mods, kpjs, all_refs_order):
         ready = n == 0 or n in mods
         tile = f'images/{href[:-5]}-tile.webp'
         thumb = f'<img class="kp-mc-img" src="../{tile}" alt="" loading="lazy" decoding="async" width="640" height="360">' if (ROOT / tile).exists() else f'<div class="kp-mc-art" aria-hidden="true"><span>{n:02d}</span></div>'
-        layers = '<span class="kp-chip u">Understand</span>' + ('<span class="kp-chip l">Learn</span><span class="kp-chip a">Apply</span>' if n else '')
+        layers = '<span class="kp-chip u">Guided tour</span>' if n == 0 else '<span class="kp-chip l">Clinician review</span>'
         cards.append(f'<a class="kp-mc{"" if ready else " kp-soon"}" href="{href}" data-kp-n="{n}" data-kp-routes="{routes}">{thumb}'
                      f'<div class="kp-mc-body"><div class="kp-mc-k">Module {n} · {mins} min<span class="kp-done-lab" hidden> · ✓ done</span></div><div class="kp-mc-t">{esc(title)}</div>'
                      f'<div class="kp-mc-q">{esc(q)}</div><div class="kp-meta">{layers}</div></div></a>')
@@ -454,7 +459,7 @@ def home_page(mods, kpjs, all_refs_order):
     <p class="hero-sub">{esc(C.SUBTITLE)}</p>
     <div class="hero-meta">
     </div>
-    <div class="kph-stats"><span class="kph-stat"><b>{len(C.MODULES)}</b> modules</span><span class="kph-stat"><b>{sum(m[5] for m in C.MODULES)}</b> minutes</span><span class="kph-stat"><b>3</b> layers: understand, learn, apply</span><span class="kph-stat opt">Free · no account</span></div>
+    <div class="kph-stats"><span class="kph-stat"><b>{len(C.MODULES)}</b> modules</span><span class="kph-stat"><b>{sum(m[5] for m in C.MODULES)}</b> minutes</span><span class="kph-stat">For clinicians and students</span><span class="kph-stat opt">Free · no account</span></div>
     <div class="kp-hero-cta"><a class="kp-btn pri" href="kidney-physiology.html">Start with Module 0</a><a class="kp-btn" href="#map">See the course map</a><a class="kp-btn" href="calc-kidney-balance-explorer.html">Balance Explorer</a></div>
     </div>
     <figure class="hero-figure kp-counter-fig" aria-label="Filtration counter">
@@ -477,15 +482,8 @@ def home_page(mods, kpjs, all_refs_order):
 <section class="section" id="start">
   <div class="section-tag">Start here</div>
   <h2>Follow the blood, and the fluid inside the kidney</h2>
-  <p>Your kidneys do much more than make urine. Every minute, they adjust water, salt, potassium, acid and waste so that every cell in your body works in a stable environment. They also send signals that help set your blood pressure, make red blood cells and keep your bones strong. This course follows one simple sequence in every module: what the body needs, what the kidney senses, how the nephron responds, and what changes in blood and urine.</p>
-  <p>Each module has two layers on the same page. <strong>Patients &amp; Families</strong> gives the plain-language picture. <strong>Clinicians</strong> adds the transporters, equations, evidence and practice points for students and health workers. Every module also shows what has changed since many textbooks were written.</p>
-  <div class="kp-routes" role="group" aria-label="Choose a route">
-    <button type="button" class="kp-btn" data-kp-route="s" aria-pressed="false" data-info="Short route, about 45 minutes: Modules 0, 1, 2, 3, 5, 6, 9 and 10 in the Patients &amp; Families layer.">Short route · patients &amp; families</button>
-    <button type="button" class="kp-btn" data-kp-route="f" aria-pressed="false" data-info="Full course: every module in order, both layers.">Full course · students</button>
-    <button type="button" class="kp-btn" data-kp-route="p" aria-pressed="false" data-info="Practitioner route: Module 0 as a refresher, then Modules 4 to 12 in the Clinicians layer.">Practitioner route</button>
-    <button type="button" class="kp-btn" data-kp-route="all" aria-pressed="true" data-info="">Show all</button>
-  </div>
-  <p class="kp-route-info" data-kp-route-info aria-live="polite"></p>
+  <p>The kidney adjusts water, sodium, potassium, acid and nitrogen excretion so that the internal environment stays stable whatever the diet, and it signals to the circulation, the marrow and bone. Every module follows the same sequence: what the body must keep constant, what the kidney senses, which nephron segment responds and how, and what that predicts in blood and urine.</p>
+  <p>The course is written for clinicians, residents, nurses and health-science students. Each module works through one question at review depth: the mechanisms, the transporters and hormones, the equations and the numbers to know, the high-yield points and pitfalls, what current research has changed, and a set of review questions with worked reasoning. Module 0, the guided tour, is the visual introduction.</p>
 </section>
 
 <section class="section" id="map">
@@ -523,7 +521,7 @@ def home_page(mods, kpjs, all_refs_order):
 </main>
 '''
     title = 'Normal Kidney Physiology: A Free Course on How Healthy Kidneys Work'
-    desc = 'A free 13-module course on how healthy kidneys keep water, salt, potassium, acid and minerals in balance, with plain-language and clinician layers, current research and interactive tools.'
+    desc = 'A free 13-module course on how healthy kidneys keep water, salt, potassium, acid and minerals in balance, written for clinicians and students at review depth, with current research and interactive tools.'
     ld = {"@context": "https://schema.org", "@type": "Course", "name": "Normal Kidney Physiology", "description": desc,
           "url": f"https://renalcarematters.com/guides/{C.COURSE_SLUG}", "inLanguage": "en", "isAccessibleForFree": True,
           "provider": {"@type": "Organization", "name": "renalcarematters.com", "url": "https://renalcarematters.com"},
@@ -667,12 +665,16 @@ def main():
     kpjs = hashed_js()
     mods = load_modules()
     written, overrides, order = [], {}, []
+    only = [int(a.split('=')[1]) for a in sys.argv if a.startswith('--only=')]
     for n in sorted(mods):
+        if only and n not in only: continue
         fname, doc, refs = module_page(mods[n], mods, kpjs)
         (ROOT / 'guides' / fname).write_text(doc)
         overrides[fname] = refs; written.append(fname)
         for k in [k for k, v in REFS.items() if v in refs]:
             if k not in order: order.append(k)
+    if only:
+        print('wrote', ', '.join(written)); return
     global CSS
     base = CSS
     CSS = base + HOME_CSS

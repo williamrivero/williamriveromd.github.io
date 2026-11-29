@@ -1,15 +1,15 @@
 # Normal Kidney Physiology course — index, routes and course-level copy.
 COURSE_TITLE = 'Normal Kidney Physiology'
 COURSE_SLUG = 'normal-kidney-physiology'
-SUBTITLE = 'How the healthy kidney keeps you in balance, and what current research adds.'
+SUBTITLE = 'A clinician review of how the healthy kidney keeps the body in balance, and what current research adds.'
 SEARCH_DATE = 'November 30, 2026'
 
 # n, slug, short, title, question, minutes, icon, routes (s=short route, f=full, p=practitioner)
 MODULES = [
  (0, None, 'Introduction', 'How your kidneys work: the guided tour', 'What is it like inside a working kidney?', 12, 'kidney', 'sfp'),
- (1, 'balance', 'Balance', 'The kidney keeps your inside world steady', 'What must stay stable inside you, and who keeps it stable?', 7, 'scale', 'sf'),
- (2, 'blood-and-filtrate', 'Two paths', 'Follow the blood and the filtrate', 'Where does each fluid travel inside your kidney?', 8, 'kidney', 'sf'),
- (3, 'four-processes', 'Four processes', 'Four processes that make urine', 'What enters the tubule, what leaves it, and what is left?', 8, 'flow', 'sf'),
+ (1, 'balance', 'Balance', 'Homeostasis, fluid compartments and the kidney as regulator', 'What does the kidney regulate, how does it sense error, and what limits its output?', 24, 'scale', 'sf'),
+ (2, 'blood-and-filtrate', 'Circulation & barrier', 'Renal circulation, the filtration barrier and nephron architecture', 'How does the structure of the kidney make filtration and selective reabsorption possible?', 24, 'kidney', 'sf'),
+ (3, 'four-processes', 'Clearance & transport', 'Clearance, filtered load and segmental transport', 'How do filtration, reabsorption and secretion combine to set what the urine contains?', 24, 'flow', 'sf'),
  (4, 'filtration-and-feedback', 'Filtration', 'Filtration, blood flow and feedback', 'How does the kidney hold filtration steady when blood pressure changes?', 8, 'gauge', 'fp'),
  (5, 'sodium-and-volume', 'Sodium', 'Sodium and the fluid outside your cells', 'What happens to a salty meal?', 8, 'salt', 'sfp'),
  (6, 'water-and-concentration', 'Water', 'Water and urine concentration', 'Why is morning urine dark and urine after a big drink pale?', 8, 'drop', 'sfp'),
