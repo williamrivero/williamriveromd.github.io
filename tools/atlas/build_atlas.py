@@ -189,8 +189,44 @@ def landing(page, dates):
             f'<div class="al-h"><h2>Recently added</h2><span>{n_new} new in {month}</span></div>'
             f'<div class="al-recent">{"".join(recent)}</div>'
             '</div></section>\n<!-- /ATLAS-LANDING -->')
-    return stats, land
+    return stats, land, (total, len(tabs), n3d, nrx, npx)
 
+
+
+SITE = "https://renalcarematters.com"
+
+
+def seo(t, cnt):
+    """Current counts in the description tags, a canonical link, and an ImageGallery (JSON-LD) naming every plate
+    with its own alt text, link, credit and license, so search engines can index the plates the page draws in JS."""
+    total, ntab, n3d, nrx, npx = cnt
+    parts = [x for x in (f"{n3d} 3D models" if n3d else "", f"{nrx} radiology cases" if nrx else "",
+                         f"{npx} kidney biopsy cases" if npx else "") if x]
+    extra = (", ".join(parts[:-1]) + " and " + parts[-1]) if len(parts) > 1 else "".join(parts)
+    desc = (f"Nephrology Visual Atlas: {total} illustrated plates in {ntab} categories (anatomy, physiology, pathology, "
+            f"algorithms, interventions, landmark trials, emergencies and embryology), each with teaching points"
+            + (f", plus {extra}" if extra else "") + ".")
+    for pat in (r'(<meta name="description" content=")[^"]*(">)', r'(<meta property="og:description" content=")[^"]*(">)',
+                r'(<meta name="twitter:description" content=")[^"]*(">)'):
+        t = re.sub(pat, lambda m: m.group(1) + esc(desc) + m.group(2), t, count=1)
+    if 'rel="canonical"' not in t:
+        t = t.replace('<meta name="robots"', f'<link rel="canonical" href="{SITE}/guides/nephrology-atlas">\n<meta name="robots"', 1)
+    items = []
+    for m in re.finditer(r"\{ id:'([a-z]+\d+)', num:'([^']*)', title:'((?:[^'\\]|\\.)*)', webp:'([^']+)'.*?alt:'((?:[^'\\]|\\.)*)'", t):
+        pid, num, title, webp, alt = m.groups()
+        un = lambda x: x.replace("\\'", "'").replace("\\\\", "\\")
+        items.append({"@type": "ImageObject", "name": f"Plate {num}: {un(title)}", "description": un(alt),
+                      "contentUrl": SITE + "/" + webp.replace("../", "").split("?")[0], "url": f"{SITE}/guides/nephrology-atlas#{pid}",
+                      "creditText": "renalcarematters.com", "copyrightNotice": "© 2026 renalcarematters.com",
+                      "creator": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE + "/"},
+                      "license": SITE + "/terms", "acquireLicensePage": SITE + "/terms"})
+    ld = {"@context": "https://schema.org", "@type": "ImageGallery", "name": "Nephrology Visual Atlas",
+          "url": f"{SITE}/guides/nephrology-atlas", "description": desc, "numberOfItems": len(items), "image": items}
+    block = ('<!-- ATLAS-LD -->\n<script type="application/ld+json" id="atlas-ld">'
+             + json.dumps(ld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + '</script>\n<!-- /ATLAS-LD -->\n')
+    t = re.sub(r"<!-- ATLAS-LD -->.*?<!-- /ATLAS-LD -->\n?", "", t, flags=re.S)
+    i = t.rfind("</body>")
+    return t[:i] + block + t[i:]
 
 def main():
     page = PAGE.read_text(encoding="utf-8")
@@ -251,7 +287,8 @@ def main():
     t = re.sub(r'\n?<script src="/assets/atlas-app(?:\.[0-9a-f]{10})?\.js" defer></script>', "", t)
     i = t.rfind("</body>")
     t = t[:i] + f'<script src="/assets/{name}" defer></script>\n' + t[i:]
-    stats, land = landing(t, dates)
+    stats, land, cnt = landing(t, dates)
+    t = seo(t, cnt)
     t = re.sub(r"<!-- ATLAS-HERO-STATS -->.*?<!-- /ATLAS-HERO-STATS -->",
                lambda m: "<!-- ATLAS-HERO-STATS -->" + stats + "<!-- /ATLAS-HERO-STATS -->", t, flags=re.S)
     t = re.sub(r"<!-- ATLAS-LANDING -->.*?<!-- /ATLAS-LANDING -->\n*", "", t, flags=re.S)

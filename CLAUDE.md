@@ -1165,6 +1165,11 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   artery/vein/ureter, capsule/translucent, heart/muscle, other tissue) with shader-made grain, mottling and surface vessels
   (3D noise, no textures). New GLB material names should use those words so they get the right look.
   Share card `images/og/nephrology-atlas-3d-og.jpg`.
+- **Search engines (Nov 29 2026):** the plate cards are drawn by JavaScript (each `<img>` gets its plate's `alt`; landing
+  thumbnails beside visible titles keep `alt=""` on purpose). `build_atlas.py` (`seo()`) keeps the description, og and
+  twitter descriptions current with the counts, adds the canonical link, and writes an `ImageGallery` JSON-LD block
+  (ATLAS-LD markers, before `</body>`) with one `ImageObject` per plate: name, its alt text as description, image URL,
+  `#id` link, credit, copyright and license (`/terms`).
 - **Look:** fonts are Inter (headings, labels, numbers) and Manrope (body), replacing Cormorant Garamond / DM Sans /
   DM Mono. Footer: "Nephrology Visual Atlas · All illustrations for clinical educational use" and
   "© 2026 renalcarematters.com · Terms of use". The top navbar brand reads HOME.
