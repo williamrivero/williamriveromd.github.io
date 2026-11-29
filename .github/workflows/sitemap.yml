@@ -82,9 +82,12 @@ jobs:
       - name: Paratus (Emergency Readiness app) pages and offline file list
         run: python3 tools/academy/build_paratus.py
 
+      - name: Atlas (Nephrology Visual Atlas) script, app and offline file list
+        run: python3 tools/atlas/build_atlas.py
+
       - name: Commit if changed
         run: |
-          if git diff --quiet -- sitemap.xml guides/search-index.json && git diff --quiet -- '*.html' && git diff --quiet -- assets/ academy/schola-offline.json academy/pagefind paratus && [ -z "$(git ls-files --others --exclude-standard assets/ academy/pagefind paratus)" ]; then
+          if git diff --quiet -- sitemap.xml guides/search-index.json && git diff --quiet -- '*.html' && git diff --quiet -- assets/ guides/atlas-offline.json academy/schola-offline.json academy/pagefind paratus && [ -z "$(git ls-files --others --exclude-standard assets/ academy/pagefind paratus)" ]; then
             echo "sitemap.xml and search-index.json already in sync — nothing to commit."
             exit 0
           fi
@@ -94,6 +97,7 @@ jobs:
           git add -A -- '*.html'
           git add latest_guides.json
           git add academy/schola-offline.json academy/schola-sw.js academy/schola.webmanifest
+          git add guides/atlas-offline.json guides/atlas-sw.js guides/atlas.webmanifest
           git add -A academy/pagefind
           git add -A paratus
           git commit -m "Regenerate sitemap.xml, search index, Calculo and Schola app files, theme files [skip ci]"
