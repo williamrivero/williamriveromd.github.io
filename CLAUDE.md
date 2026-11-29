@@ -1125,8 +1125,8 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   the build stops on an unknown slug), "Sources: the References section of the linked guide" (no per-plate citations:
   never invent them), and "added to the Atlas <Month YYYY>" (from `dates`, else the plate image's first git commit).
   A new plate needs a `plates` entry in the JSON (the build lists plates without one).
-- **The Atlas app:** installable and offline like Calculo / Schola / Paratus. Left drawer opened by a plum "Atlas" tab
-  (round button on phones) or `#atlas-app`; one complete download (~156 files, ~39 MB: the page, every plate `.webp`, the
+- **Imago, the Atlas app** (Dr. Rivero, Nov 29 2026: named Imago, Latin for image, to go with Calculo / Dosis / Schola / Paratus): installable and offline. Left drawer opened by a plum "Imago" tab
+  (round button on phones) or `#atlas-app`; one complete download ("Download Imago"; ~156 files, ~39 MB: the page, every plate `.webp`, the
   scripts, theme files and icons; PNG fallbacks are not saved) into cache `atlas-saved`, record `rcm-atlas-offline`.
   `guides/atlas.webmanifest` (scope `/guides/nephrology-atlas`), `guides/atlas-sw.js` (page network first, 4 s, then the
   saved copy; plates saved-copy first), `guides/atlas-offline.json`. Icons `images/app/atlas-*.png` (white kidney with a

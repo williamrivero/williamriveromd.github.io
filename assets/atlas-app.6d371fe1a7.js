@@ -8,7 +8,7 @@
      wheel and double-tap zoom (the old double-click to a new tab is replaced; "Open original" stays in the viewer).
    - Under each plate: "In plain words" for patients and families, related guides (whose References sections are
      the sources for the topic), and the date the plate was added.
-   - The Atlas app: a left drawer (plum "Atlas" tab) to install it and save every plate for use without signal. */
+   - The Atlas app: a left drawer (plum "Imago" tab) to install it and save every plate for use without signal. */
 (function () {
   'use strict';
   if (window.__rcmAtlas || typeof TABS === 'undefined') return;
@@ -250,23 +250,23 @@
     + 'html[data-theme="dark"] .at-panel{background:#1c1622;border-color:#3d2e48;color:#eef2fb}html[data-theme="dark"] .at-panel h2,html[data-theme="dark"] .at-x{color:#d9c2e8}'
     + 'html[data-theme="dark"] .at-lead{color:#c9d2e0}html[data-theme="dark"] .at-card{background:#1a2535;border-color:#3a2d46}html[data-theme="dark"] .at-card h3{color:#eef2fb}'
     + 'html[data-theme="dark"] .at-card p,html[data-theme="dark"] .at-card li{color:#c9d2e0}html[data-theme="dark"] .at-note{color:#b4bfcf!important}html[data-theme="dark"] .at-btn.at-ghost{color:#d9c2e8;border-color:#8a6aa0}'
-    + 'html.at-offline body::after{content:"Offline · the Atlas is showing saved plates";position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#fff;background:#7a4b00;padding:8px 14px;border-radius:20px;pointer-events:none}'
+    + 'html.at-offline body::after{content:"Offline · Imago is showing saved plates";position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#fff;background:#7a4b00;padding:8px 14px;border-radius:20px;pointer-events:none}'
     + '@media print{.at-tab,.at-scrim,.at-panel{display:none!important}html.at-offline body::after{display:none}}';
   var ast = document.createElement('style'); ast.id = 'atlas-app-drawer-css'; ast.textContent = acss; document.head.appendChild(ast);
   function net() { document.documentElement.classList.toggle('at-offline', navigator.onLine === false); }
   window.addEventListener('online', net); window.addEventListener('offline', net); net();
-  var box = document.createElement('aside'); box.className = 'at-panel no-print'; box.id = 'atlas-app'; box.setAttribute('aria-label', 'Atlas app: install and download'); box.setAttribute('aria-hidden', 'true');
-  box.innerHTML = '<h2><img src="/images/app/atlas-192.png" alt="">Atlas: every plate, with no signal<button type="button" class="at-x" aria-label="Close">&times;</button></h2>'
-    + '<p class="at-lead">Install the Nephrology Visual Atlas as an app and save all 139 plates on this device, for the ward, the clinic or the dialysis unit when there is no signal.</p>'
-    + '<div class="at-card"><h3>1. Install</h3><p data-at="hint"></p><button type="button" class="at-btn at-h" data-at="install" hidden>Install the Atlas</button>'
-    + '<ol class="at-h" data-at="ios" hidden><li>Tap the <b>Share</b> button in Safari.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the Atlas from the Home Screen and download it there (the Home Screen app and Safari keep separate storage).</li></ol></div>'
+  var box = document.createElement('aside'); box.className = 'at-panel no-print'; box.id = 'atlas-app'; box.setAttribute('aria-label', 'Imago, the Atlas app: install and download'); box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<h2><img src="/images/app/atlas-192.png" alt="">Imago: every plate, with no signal<button type="button" class="at-x" aria-label="Close">&times;</button></h2>'
+    + '<p class="at-lead">Imago (Latin for &ldquo;image&rdquo;) is the Nephrology Visual Atlas as an app. Install it and save all 139 plates on this device, for the ward, the clinic or the dialysis unit when there is no signal.</p>'
+    + '<div class="at-card"><h3>1. Install</h3><p data-at="hint"></p><button type="button" class="at-btn at-h" data-at="install" hidden>Install Imago</button>'
+    + '<ol class="at-h" data-at="ios" hidden><li>Tap the <b>Share</b> button in Safari.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Imago from the Home Screen and download it there (the Home Screen app and Safari keep separate storage).</li></ol></div>'
     + '<div class="at-card" data-at="off"><h3>2. Download for use without signal</h3><p>Every plate in one download, so nothing is missing when you need it.</p>'
-    + '<button type="button" class="at-btn" data-at="dl">Download the Atlas</button><button type="button" class="at-btn at-ghost at-h" data-at="rm" hidden>Remove download</button>'
+    + '<button type="button" class="at-btn" data-at="dl">Download Imago</button><button type="button" class="at-btn at-ghost at-h" data-at="rm" hidden>Remove download</button>'
     + '<progress class="at-h" data-at="bar" hidden></progress><p class="at-note" data-at="status" aria-live="polite"></p></div>';
   var scrim = document.createElement('div'); scrim.className = 'at-scrim no-print';
   var tab = document.createElement('button'); tab.type = 'button'; tab.className = 'at-tab no-print';
-  tab.setAttribute('aria-label', 'Open the Atlas app: install it and save every plate for use without signal'); tab.setAttribute('aria-controls', 'atlas-app'); tab.setAttribute('aria-expanded', 'false');
-  tab.innerHTML = '<img src="/images/app/atlas-192.png" alt="" width="26" height="26"><span>Atlas</span>';
+  tab.setAttribute('aria-label', 'Open Imago, the Atlas app: install it and save every plate for use without signal'); tab.setAttribute('aria-controls', 'atlas-app'); tab.setAttribute('aria-expanded', 'false');
+  tab.innerHTML = '<img src="/images/app/atlas-192.png" alt="" width="26" height="26"><span>Imago</span>';
   document.body.appendChild(scrim); document.body.appendChild(box); document.body.appendChild(tab);
   function openP() { box.classList.add('at-open'); scrim.classList.add('at-open'); box.setAttribute('aria-hidden', 'false'); tab.setAttribute('aria-expanded', 'true'); box.querySelector('.at-x').focus(); }
   function closeP() { box.classList.remove('at-open'); scrim.classList.remove('at-open'); box.setAttribute('aria-hidden', 'true'); tab.setAttribute('aria-expanded', 'false');
@@ -280,9 +280,9 @@
   var deferred = null;
   function showInstall() {
     var hint = q('hint'), btn = q('install'), steps = q('ios');
-    if (standalone()) { btn.hidden = true; steps.hidden = true; hint.textContent = 'You are using the installed Atlas app.'; return; }
-    if (ios()) { btn.hidden = true; steps.hidden = false; hint.textContent = 'On iPhone or iPad, add the Atlas to your Home Screen:'; return; }
-    if (deferred) { btn.hidden = false; hint.textContent = 'Adds an Atlas icon to your home screen or desktop. It opens full screen and works offline.'; }
+    if (standalone()) { btn.hidden = true; steps.hidden = true; hint.textContent = 'You are using the installed Imago app.'; return; }
+    if (ios()) { btn.hidden = true; steps.hidden = false; hint.textContent = 'On iPhone or iPad, add Imago to your Home Screen:'; return; }
+    if (deferred) { btn.hidden = false; hint.textContent = 'Adds an Imago icon to your home screen or desktop. It opens full screen and works offline.'; }
     else hint.textContent = 'Use your browser menu: Install app, or Add to Home screen. On a computer, look for the install icon in the address bar.';
   }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; showInstall(); });
@@ -291,15 +291,15 @@
   q('install').addEventListener('click', function () { if (!deferred) return; deferred.prompt(); (deferred.userChoice || Promise.resolve()).then(function () { deferred = null; showInstall(); }); });
   var dl = q('dl'), rm = q('rm'), stx = q('status'), pbar = q('bar');
   if (!('caches' in window) || !('serviceWorker' in navigator)) { q('off').hidden = true; return; }
-  var busy = false, curM = null, LABEL = 'Download the Atlas';
+  var busy = false, curM = null, LABEL = 'Download Imago';
   function manifest() { return fetch(MAN, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function status() {
     var r = rec(); dl.disabled = busy; rm.disabled = busy; dl.textContent = LABEL;
     if (!r) { stx.textContent = 'Not downloaded on this device yet' + (curM ? ' (about ' + num(Math.max(1, Math.round(curM.all_bytes / 1e6))) + ' MB).' : '.'); rm.hidden = true; return; }
     rm.hidden = false;
-    var msg = r.done ? 'The Atlas is saved on this device (' + num(r.n) + ' files, ' + fmtDate(r.at) + ').' : 'Download interrupted at ' + num(r.n) + ' of ' + num(r.total) + ' files. Tap the button again to resume.';
+    var msg = r.done ? 'Imago is saved on this device (' + num(r.n) + ' files, ' + fmtDate(r.at) + ').' : 'Download interrupted at ' + num(r.n) + ' of ' + num(r.total) + ' files. Tap the button again to resume.';
     if (!r.done) dl.textContent = 'Resume download';
-    else if (curM && curM.h !== r.h) { msg += ' Updates are available.'; dl.textContent = 'Update the Atlas'; }
+    else if (curM && curM.h !== r.h) { msg += ' Updates are available.'; dl.textContent = 'Update Imago'; }
     else if (curM) dl.textContent = 'Up to date · check again';
     stx.textContent = msg;
   }
@@ -334,10 +334,10 @@
       return Promise.all([next(), next(), next(), next(), next(), next()]);
     }).then(function () {
       setRec({ v: 1, n: ok, total: total, at: Date.now(), h: failed ? '' : m.h, done: !failed });
-      busy = false; pbar.hidden = true; status(); tab.querySelector('span').textContent = 'Atlas';
+      busy = false; pbar.hidden = true; status(); tab.querySelector('span').textContent = 'Imago';
       if (failed) stx.textContent = num(failed) + ' files could not be saved. Tap the button again on a better connection to finish.';
     }).catch(function () {
-      busy = false; pbar.hidden = true; status(); tab.querySelector('span').textContent = 'Atlas';
+      busy = false; pbar.hidden = true; status(); tab.querySelector('span').textContent = 'Imago';
       stx.textContent = 'The download stopped. Check your connection and tap the button again; files already saved are kept.';
     }).then(function () { try { if (lock) lock.release(); } catch (e) {} });
   }
