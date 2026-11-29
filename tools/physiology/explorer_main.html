@@ -1,0 +1,192 @@
+<section class="section" id="start">
+<div class="section-tag">Start here</div>
+<h2>A large flow in, a small flow out</h2>
+<p>Your kidneys filter blood continuously. In a textbook adult example with a glomerular filtration rate (GFR) of 125 mL a minute, that is 180 liters of filtrate a day. Most of it goes back into the blood. This page lets you see the arithmetic behind that, one step at a time. Every number you type stays on this device: nothing is stored, sent or added to the page address.</p>
+<div class="kbx-intro" role="list">
+<div class="kbx-tile" role="listitem"><span class="kbx-n">1</span><b>Filtered load and recovery</b><span>How much of a substance enters the tubules each day, and how much the tubules take back.</span></div>
+<div class="kbx-tile" role="listitem"><span class="kbx-n">2</span><b>Water and solute</b><span>Why the same amount of solute can leave in 1 liter or in 6 liters of urine.</span></div>
+<div class="kbx-tile" role="listitem"><span class="kbx-n">3</span><b>Free-water clearance</b><span>Whether the urine is carrying water away from the body or keeping it.</span></div>
+<div class="kbx-tile" role="listitem"><span class="kbx-n">4</span><b>Indexed and absolute GFR</b><span>Moving between "per 1.73 m²" and a person's own mL per minute.</span></div>
+</div>
+<div class="alert alert-purple"><div class="alert-icon">🧭</div><div class="alert-body"><h4>What this tool is, and what it is not</h4><p>This is a teaching model of healthy physiology. It does not diagnose, label results as normal or abnormal, or suggest any medicine, fluid, potassium or bicarbonate. The examples are fictional scenarios. Use it to understand the kidney, not to make a decision about a person.</p></div></div>
+</section>
+
+<section class="section" id="load">
+<div class="section-tag">Tool 1</div>
+<h2 class="kbx-h">Filtered load and tubular recovery</h2>
+<div class="calc-wrap kbx-unit" data-calc-unit>
+<p class="kbx-q">How can such a large filtered load end as a small amount in the urine?</p>
+<div class="calc-grid">
+<div class="kbx-field">
+<label for="kbl-sol">Substance</label>
+<select id="kbl-sol" aria-describedby="kbl-sol-note">
+<option value="sodium">Sodium (Na⁺)</option>
+<option value="potassium">Potassium (K⁺)</option>
+<option value="glucose">Glucose</option>
+<option value="urea">Urea</option>
+<option value="creatinine">Creatinine</option>
+<option value="custom">Other solute (enter its molecular weight)</option>
+</select>
+<span class="kbx-hint" id="kbl-sol-note"></span>
+</div>
+<div class="kbx-field">
+<label for="kbl-gfr">Absolute GFR (mL/min)</label>
+<input type="text" inputmode="decimal" id="kbl-gfr" placeholder="e.g. 125" aria-describedby="kbl-gfr-hint kbl-gfr-err">
+<span class="kbx-hint" id="kbl-gfr-hint">The person's own filtration, not "per 1.73 m²". Convert an indexed eGFR in Tool 4.</span>
+<span class="kbx-err" id="kbl-gfr-err"></span>
+</div>
+<div class="kbx-field">
+<label for="kbl-conc">Plasma concentration</label>
+<div class="kbx-row"><input type="text" inputmode="decimal" id="kbl-conc" placeholder="e.g. 140" aria-describedby="kbl-conc-err">
+<span class="kbx-seg" role="group" aria-label="Concentration unit"><button type="button" id="kbl-cu-mmol" aria-pressed="true">mmol/L</button><button type="button" id="kbl-cu-mg" aria-pressed="false">mg/dL</button></span></div>
+<span class="kbx-err" id="kbl-conc-err"></span>
+</div>
+<div class="kbx-field" id="kbl-mw-wrap">
+<label for="kbl-mw">Molecular weight (g/mol)</label>
+<input type="text" inputmode="decimal" id="kbl-mw" aria-describedby="kbl-mw-hint kbl-mw-err">
+<span class="kbx-hint" id="kbl-mw-hint">Used only to convert between mmol and mg for this substance.</span>
+<span class="kbx-err" id="kbl-mw-err"></span>
+</div>
+<div class="kbx-field">
+<label for="kbl-exc">Urinary excretion per day <span class="kbx-hint">(optional)</span></label>
+<div class="kbx-row"><input type="text" inputmode="decimal" id="kbl-exc" placeholder="e.g. 150" aria-describedby="kbl-exc-err">
+<span class="kbx-seg" role="group" aria-label="Excretion unit"><button type="button" id="kbl-eu-mmol" aria-pressed="true">mmol/day</button><button type="button" id="kbl-eu-mg" aria-pressed="false">mg/day</button></span></div>
+<span class="kbx-err" id="kbl-exc-err"></span>
+</div>
+</div>
+<div class="kbx-actions">
+<button type="button" class="calc-btn" id="kbl-go">Calculate</button>
+<button type="button" class="kbx-ghost" data-ex="na">Example: sodium scenario</button>
+<button type="button" class="kbx-ghost" data-ex="cr">Example: creatinine scenario</button>
+<button type="button" class="kbx-ghost" id="kbl-copy" hidden>Copy result</button>
+</div>
+<div class="kbx-out" id="kbl-out" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="section" id="water">
+<div class="section-tag">Tool 2</div>
+<h2 class="kbx-h">Water–solute balance</h2>
+<div class="calc-wrap kbx-unit" data-calc-unit>
+<p class="kbx-q">Why can the same day's solute leave in a little urine or in a lot?</p>
+<div class="calc-grid">
+<div class="kbx-field">
+<label for="kbw-osm">Osmole excretion (mOsm/day)</label>
+<input type="text" inputmode="decimal" id="kbw-osm" placeholder="e.g. 600" aria-describedby="kbw-osm-hint kbw-osm-err">
+<span class="kbx-hint" id="kbw-osm-hint">The solute the urine must carry out: mostly urea and salts from food and metabolism.</span>
+<span class="kbx-err" id="kbw-osm-err"></span>
+</div>
+<div class="kbx-field">
+<label for="kbw-uosm">Urine osmolality (mOsm/kg)</label>
+<input type="text" inputmode="decimal" id="kbw-uosm" placeholder="e.g. 600" aria-describedby="kbw-uosm-err">
+<span class="kbx-err" id="kbw-uosm-err"></span>
+<div class="kbx-presets" role="group" aria-label="Urine osmolality scenarios">
+<button type="button" data-u="100" aria-pressed="false">100 · dilute</button><button type="button" data-u="300" aria-pressed="false">300</button><button type="button" data-u="600" aria-pressed="false">600</button><button type="button" data-u="900" aria-pressed="false">900 · concentrated</button>
+</div>
+</div>
+</div>
+<div class="kbx-actions">
+<button type="button" class="calc-btn" id="kbw-go">Calculate</button>
+<button type="button" class="kbx-ghost" data-ex="w">Example: 600 mOsm/day scenario</button>
+<button type="button" class="kbx-ghost" id="kbw-copy" hidden>Copy result</button>
+</div>
+<div class="kbx-out" id="kbw-out" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="section" id="clearance">
+<div class="section-tag">Tool 3 · Learn</div>
+<h2 class="kbx-h">Osmolar and free-water clearance</h2>
+<div class="calc-wrap kbx-unit" data-calc-unit>
+<p class="kbx-q">Is the urine removing water from the body, or keeping it?</p>
+<div class="calc-grid">
+<div class="kbx-field">
+<label for="kbc-uosm">Urine osmolality (mOsm/kg)</label>
+<input type="text" inputmode="decimal" id="kbc-uosm" placeholder="e.g. 600" aria-describedby="kbc-uosm-err"><span class="kbx-err" id="kbc-uosm-err"></span>
+</div>
+<div class="kbx-field">
+<label for="kbc-posm">Plasma osmolality (mOsm/kg)</label>
+<input type="text" inputmode="decimal" id="kbc-posm" placeholder="e.g. 300" aria-describedby="kbc-posm-err"><span class="kbx-err" id="kbc-posm-err"></span>
+</div>
+<div class="kbx-field">
+<label for="kbc-v">Urine flow, V (mL/min)</label>
+<input type="text" inputmode="decimal" id="kbc-v" placeholder="e.g. 1" aria-describedby="kbc-v-hint kbc-v-err">
+<span class="kbx-hint" id="kbc-v-hint">Or fill the timed collection below and V is worked out for you.</span><span class="kbx-err" id="kbc-v-err"></span>
+</div>
+<div class="kbx-field">
+<label for="kbc-vol">Timed collection: volume (mL) and minutes <span class="kbx-hint">(optional)</span></label>
+<div class="kbx-row"><input type="text" inputmode="decimal" id="kbc-vol" aria-label="Collected volume in mL"><input type="text" inputmode="decimal" id="kbc-min" aria-label="Collection time in minutes"></div>
+<span class="kbx-err" id="kbc-vol-err"></span>
+</div>
+</div>
+<div class="kbx-actions">
+<button type="button" class="calc-btn" id="kbc-go">Calculate</button>
+<button type="button" class="kbx-ghost" data-ex="c">Example: concentrated-urine scenario</button>
+<button type="button" class="kbx-ghost" id="kbc-copy" hidden>Copy result</button>
+</div>
+<div class="kbx-out" id="kbc-out" aria-live="polite"></div>
+</div>
+</section>
+
+<section class="section" id="index">
+<div class="section-tag">Tool 4</div>
+<h2 class="kbx-h">Indexed and absolute GFR</h2>
+<div class="calc-wrap kbx-unit" data-calc-unit>
+<p class="kbx-q">What is this person's own filtration in mL per minute?</p>
+<div class="calc-grid">
+<div class="kbx-field">
+<label for="kbi-ix">Indexed eGFR (mL/min/1.73 m²)</label>
+<input type="text" inputmode="decimal" id="kbi-ix" placeholder="e.g. 90" aria-describedby="kbi-ix-err"><span class="kbx-err" id="kbi-ix-err"></span>
+</div>
+<div class="kbx-field">
+<label for="kbi-bsa">Body surface area (m²)</label>
+<input type="text" inputmode="decimal" id="kbi-bsa" placeholder="e.g. 2.0" aria-describedby="kbi-bsa-hint kbi-bsa-err">
+<span class="kbx-hint" id="kbi-bsa-hint">Leave blank and give height and weight to use the Mosteller formula.</span><span class="kbx-err" id="kbi-bsa-err"></span>
+</div>
+<div class="kbx-field">
+<label for="kbi-hcm">Height (cm) and weight (kg) <span class="kbx-hint">(optional)</span></label>
+<div class="kbx-row"><input type="text" inputmode="decimal" id="kbi-hcm" aria-label="Height in centimeters"><input type="text" inputmode="decimal" id="kbi-wkg" aria-label="Weight in kilograms"></div>
+</div>
+</div>
+<div class="kbx-actions">
+<button type="button" class="calc-btn" id="kbi-go">Calculate</button>
+<button type="button" class="kbx-ghost" data-ex="i">Example: indexed 90, BSA 2.0</button>
+<button type="button" class="kbx-ghost" id="kbi-send" hidden>Use in Tool 1</button>
+<button type="button" class="kbx-ghost" id="kbi-copy" hidden>Copy result</button>
+</div>
+<div class="kbx-out" id="kbi-out" aria-live="polite"></div>
+</div>
+</section>
+
+<details class="mdc-acc" id="evidence">
+<summary>Formula &amp; evidence</summary>
+<div class="mdc-acc-body">
+<h3 class="mdc-sub">Equations</h3>
+<div class="table-wrap"><table class="lab-table">
+<thead><tr><th>Quantity</th><th>Equation</th><th>Units</th></tr></thead>
+<tbody>
+<tr><td>Filtered volume</td><td>GFR × 1.44</td><td>L/day from mL/min</td></tr>
+<tr><td>Filtered load</td><td>GFR × P × 1.44 &nbsp;or&nbsp; GFR × P × 14.4</td><td>mmol/day (P in mmol/L) or mg/day (P in mg/dL)</td></tr>
+<tr><td>Net removal from filtrate</td><td>Filtered load − urinary excretion</td><td>same as load</td></tr>
+<tr><td>Apparent net fractional recovery</td><td>100 × (load − excretion) ÷ load</td><td>%</td></tr>
+<tr><td>Urine volume from solute</td><td>Osmole excretion ÷ urine osmolality</td><td>L/day (water ≈ 1 kg/L)</td></tr>
+<tr><td>Osmolar clearance</td><td>Cosm = Uosm × V ÷ Posm</td><td>mL/min</td></tr>
+<tr><td>Solute-free water clearance</td><td>CH₂O = V − Cosm</td><td>mL/min</td></tr>
+<tr><td>Absolute GFR</td><td>indexed eGFR × BSA ÷ 1.73</td><td>mL/min</td></tr>
+<tr><td>BSA (Mosteller)</td><td>√(height cm × weight kg ÷ 3600)</td><td>m²</td></tr>
+</tbody></table></div>
+<h3 class="mdc-sub">Assumptions and limits</h3>
+<ul>
+<li>The substance is freely filtered: plasma concentration equals filtrate concentration. Protein-bound substances, such as many drugs, do not fit this model.</li>
+<li>"Net recovery" is not the same as gross reabsorption. Reabsorption and secretion can happen at the same time; the model sees only their sum.</li>
+<li>When excretion exceeds the filtered load, the model reports net secretion. That can be real (creatinine is also secreted) or can come from mismatched samples, an incomplete collection, a non-steady state, or production inside the kidney.</li>
+<li>Free-water clearance here is solute-free water clearance relative to all measured osmoles. It is not electrolyte-free water clearance, which uses urine and plasma electrolytes instead.</li>
+<li>Absolute GFR from an indexed eGFR is an estimate of filtration, not a creatinine clearance, and this page gives no dosing advice. Adult equations are not for children, pregnancy or rapidly changing kidney function.</li>
+</ul>
+<h3 class="mdc-sub">Test fixtures (all pass)</h3>
+<p>GFR 125 mL/min, sodium 140 mmol/L, excretion 150 mmol/day → 180 L/day, 25,200 mmol/day, 99.4047619% · 600 mOsm/day at 100 and 600 mOsm/kg → 6 and 1 L/day · Uosm 600, Posm 300, V 1 → Cosm 2, CH₂O −1 mL/min · indexed 90 with BSA 2.0 → 104.046 mL/min.</p>
+<p class="kbx-hint">Version 1.0 · November 30, 2026 · Built for the Normal Kidney Physiology course. Educational tool; not clinically validated as a medical device.</p>
+</div>
+</details>
+
+<div class="disclaimer"><strong>Teaching tool.</strong> Results describe a simplified model of healthy kidney physiology using the numbers you enter. They are not a diagnosis, a reference range or a treatment recommendation.</div>

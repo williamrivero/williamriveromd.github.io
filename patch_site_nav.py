@@ -68,7 +68,7 @@ def key_of(href: str):
     base = h.rstrip('/').split('/')[-1].replace('.html', '')
     if base.startswith('calc'):  # calculators.html / calc-*.html
         return 'calculators'
-    if base == 'kidney-physiology':
+    if base == 'kidney-physiology' or base.startswith('normal-kidney-physiology'):
         return 'physiology'
     if base in ('nephrology-atlas', 'nephrology-atlas-3d'):
         return 'atlas'

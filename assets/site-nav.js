@@ -28,7 +28,7 @@
   var ITEMS = {
     home:        { label: "Home",        hint: "Renal Care Matters",       icon: '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>' },
     guides:      { label: "Guides",      hint: "Curated topics for patients and clinicians", icon: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h6"/>' },
-    physiology:  { label: "Physiology",  hint: "How the kidney works",      icon: '<path d="M9.2 3C5.5 3 3.2 6.8 3.2 11.6S5.6 21 9.2 21c2.3 0 3.4-1.5 3.4-3.3 0-2-1.6-3-1.6-5.4s1.6-3.3 1.6-5.4C12.6 4.6 11.3 3 9.2 3z"/><path d="M11.4 12.4h4.8a3 3 0 0 1 3 3V21"/>' },
+    physiology:  { label: "Physiology",  hint: "A 13-part course",      icon: '<path d="M9.2 3C5.5 3 3.2 6.8 3.2 11.6S5.6 21 9.2 21c2.3 0 3.4-1.5 3.4-3.3 0-2-1.6-3-1.6-5.4s1.6-3.3 1.6-5.4C12.6 4.6 11.3 3 9.2 3z"/><path d="M11.4 12.4h4.8a3 3 0 0 1 3 3V21"/>' },
     atlas:       { label: "Atlas",       hint: "Visual atlas",             icon: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="15.5" cy="9.5" r="1.6"/><path d="m3.5 17 5.2-5.2 4.3 4.3 2.5-2.5 5 5"/>' },
     calculators: { label: "Calculators", hint: "Clinical calculators",     icon: '<rect x="5" y="2.8" width="14" height="18.4" rx="2.2"/><path d="M8.5 6.8h7"/><path d="M8.6 11h.01M12 11h.01M15.4 11h.01M8.6 14.4h.01M12 14.4h.01M15.4 14.4h.01M8.6 17.8h.01M12 17.8h.01M15.4 17.8h.01" stroke-width="2.6"/>' },
     drugs:       { label: "Drug Index",  hint: "Philippine drug monographs",               icon: '<path d="M10.4 3.9a5 5 0 0 1 7.1 7.1l-6.9 6.9a5 5 0 0 1-7.1-7.1z"/><path d="m7 7.3 6.9 6.9"/>' },
@@ -52,7 +52,7 @@
     try { p = new URL(href, location.href).pathname; } catch (e) { return null; }
     p = p.replace(/\.html$/, "");
     if (/\/guides\/calc/.test(p)) return "calculators";
-    if (/\/guides\/kidney-physiology$/.test(p)) return "physiology";
+    if (/\/guides\/(normal-)?kidney-physiology(-\d\d-[a-z0-9-]+)?$/.test(p)) return "physiology";   // course home, Module 0 tour, Modules 1-12
     if (/\/guides\/nephrology-atlas(-3d)?$/.test(p)) return "atlas";
     if (/^\/guides(\/|$)/.test(p)) return "guides";
     if (/^\/drugs(\/|$)/.test(p)) return "drugs";
@@ -77,6 +77,7 @@
     if (a.classList.contains("is-current")) currentKey = k;
   });
   if (!hrefs.review) hrefs.review = "/review.html";   // not in the desktop row; menu only
+  hrefs.physiology = "/guides/normal-kidney-physiology";   // course home (Dr. Rivero, Nov 30 2026); the row may still link the Module 0 tour
   hrefs.videos = "/watch/";                             // menu only (Dr. Rivero, Nov 29 2026)
   hrefs.emergency = "/academy/emergency-readiness";     // menu only (Dr. Rivero, Nov 28 2026)
   if (keyOf(location.href) === "emergency") currentKey = "emergency";
@@ -244,7 +245,10 @@
   // Drug Index tools
   var DRUG_LINKS = [["/drugs/#dd-browse", "Monographs", "#f2a36b"], ["/drugs/interactions", "Interaction Analyzer", "#f2a36b"],
     ["/drugs/med-scheduler", "Med Scheduler", "#f2a36b"]];
-  var SUBS = { academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, drugs: DRUG_LINKS };
+  // Normal Kidney Physiology course (Nov 30 2026)
+  var PHYS_LINKS = [["/guides/kidney-physiology", "Guided tour", "#5ec2c6"], ["/guides/normal-kidney-physiology#modules", "12 modules", "#5ec2c6"],
+    ["/guides/calc-kidney-balance-explorer", "Balance Explorer", "#f2a36b"]];
+  var SUBS = { physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, drugs: DRUG_LINKS };
   function subRow(list) {
     var tl = document.createElement("div");
     tl.className = "rsn-tracks";
