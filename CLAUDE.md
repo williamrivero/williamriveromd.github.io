@@ -1142,7 +1142,7 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   `/guides/nephrology-atlas-radiology` (`PAGERX`) with its own offline note.
 - **Landing (Nov 29 2026, Dr. Rivero: "update the aesthetics and design of the landing page"):** the hero has a large
   search field (`#al-hero-search`, mirrored into the sidebar search, so it searches the whole Atlas) with "Try" topic
-  chips (`.al-chips button[data-q]`), and three stat pills (illustrations, categories, new this month). Below the hero,
+  chips (`.al-chips button[data-q]`), and six stat pills (illustrations, categories, new this month; then 3D models, radiology cases and biopsy cases, counted from their sources and linking to their pages). Below the hero,
   "Explore by category" (one tile per tab: thumbnail, name, short description, live count; a tap switches the tab and
   scrolls to the plates) and "Recently added" (the 12 newest plates by date, `#id` links). `build_atlas.py` writes the
   stats between ATLAS-HERO-STATS markers, the tiles and strip between ATLAS-LANDING markers (static HTML, no layout

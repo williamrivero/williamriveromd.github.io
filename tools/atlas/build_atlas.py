@@ -129,11 +129,7 @@ def landing(page, dates):
     ym = newest[:7]
     month = f"{MONTHS[int(ym[5:7]) - 1]} {ym[:4]}" if ym else ""
     n_new = sum(1 for d in dates.values() if d.startswith(ym)) if ym else 0
-    stats = ('<div class="header-stats al-stats">'
-             f'<div class="stat-pill"><div class="stat-num">{total}</div><div class="stat-label">Illustrations</div></div>'
-             f'<div class="stat-pill"><div class="stat-num">{len(tabs)}</div><div class="stat-label">Categories</div></div>'
-             f'<div class="stat-pill"><div class="stat-num">{n_new}</div><div class="stat-label">New in {MONTHS[int(ym[5:7]) - 1][:3] if ym else ""}</div></div>'
-             '</div>')
+
     cats = []
     for key, its in tabs:
         if not its:
@@ -178,6 +174,14 @@ def landing(page, dates):
                    f'<span class="al-3d-t">Kidney biopsy cases</span><span class="al-3d-d">{npx} real biopsy images: light microscopy, '
                    'immunostains, immunofluorescence and electron microscopy, with markers and a quiz.</span>'
                    '<span class="al-3d-go">Read the slides ›</span></a>')
+    extra = ''.join(f'<a class="stat-pill al-stat-link" href="{h}"><div class="stat-num">{n}</div><div class="stat-label">{l}</div></a>'
+                    for n, l, h in ((n3d, "3D models", "nephrology-atlas-3d.html"), (nrx, "Radiology cases", "nephrology-atlas-radiology.html"),
+                                    (npx, "Biopsy cases", "nephrology-atlas-pathology.html")) if n)
+    stats = ('<div class="header-stats al-stats">'
+             f'<div class="stat-pill"><div class="stat-num">{total}</div><div class="stat-label">Illustrations</div></div>'
+             f'<div class="stat-pill"><div class="stat-num">{len(tabs)}</div><div class="stat-label">Categories</div></div>'
+             f'<div class="stat-pill"><div class="stat-num">{n_new}</div><div class="stat-label">New in {MONTHS[int(ym[5:7]) - 1][:3] if ym else ""}</div></div>'
+             f'{extra}</div>')
     land = ('<!-- ATLAS-LANDING -->\n<section class="al-land" aria-label="Explore the Atlas"><div class="al-wrap">'
             f'<div class="al-h"><h2>Explore by category</h2><span>{len(cats)} categories · {total} illustrations</span></div>'
             f'<div class="al-cats">{"".join(cats)}</div>'
@@ -347,7 +351,7 @@ LANDCSS = (
     "border:1px solid rgba(241,199,128,.3);border-radius:999px;padding:5px 11px;cursor:pointer;transition:background .15s,border-color .15s}"
     ".al-chips button:hover,.al-chips button:focus-visible{background:rgba(241,199,128,.2);border-color:#f1c780;outline:none}"
     ".header-stats.al-stats{grid-template-columns:repeat(3,minmax(104px,1fr));align-self:flex-end}"
-    ".al-stats .stat-pill{padding:16px 14px}.al-stats .stat-num{font-size:2.1rem}.al-stats .stat-label{font-size:9px;color:#c4a8d8}"
+    ".al-stats .stat-pill{padding:16px 14px}a.al-stat-link{text-decoration:none;color:inherit;display:block;cursor:pointer}a.al-stat-link:hover,a.al-stat-link:focus-visible{border-color:#f1c780;background:rgba(241,199,128,.14);outline:none}.al-stats .stat-num{font-size:2.1rem}.al-stats .stat-label{font-size:9px;color:#c4a8d8}"
     ".al-land{background:var(--bg)}.al-detail .al-land{display:none}"
     ".al-wrap{max-width:1400px;margin:0 auto;padding:22px 48px 4px}"
     ".al-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}"
