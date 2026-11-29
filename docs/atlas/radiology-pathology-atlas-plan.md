@@ -14,6 +14,7 @@ Image first ("read it yourself") → reveal arrows and labels → findings, diag
 
 ## Radiologic atlas — pilot (verified, data/atlas-radiology/sources-pilot.json)
 Ultrasound: normal adult kidney; end-stage CKD; echogenic parenchymal disease; moderate hydronephrosis; hydronephrosis versus vessels on color Doppler; end-stage hydronephrosis with cortical thinning; stone with posterior shadowing; stone at the pyeloureteric junction; staghorn calculus; simple cyst; ADPKD; chronic pyelonephritis scar; medullary nephrocalcinosis.
+Plain abdominal film (KUB) and urography: staghorn calculus; bilateral stones with pelvic phleboliths (the classic mimic); bladder stone; stones with a double-J stent; ureteral stent; normal intravenous urogram.
 CT: ADPKD; ureterovesical junction stone and the resulting hydronephrosis; angiomyolipoma before and after contrast; bilateral acute pyelonephritis.
 Next (PubMed Central CC BY case reports): emphysematous pyelonephritis, renal cell carcinoma, renal infarct, renal vein thrombosis, post-biopsy hematoma, Bosniak cysts, renal artery stenosis (Doppler and MR angiography), DMSA scar, MAG3 obstruction, voiding cystourethrogram reflux grades, fistulogram stenosis, chest X-ray fluid overload and catheter tip, lung B-lines, VExUS.
 
