@@ -22,4 +22,4 @@ Next (PubMed Central CC BY case reports): emphysematous pyelonephritis, renal ce
 Normal glomerulus (H&E, PAS, silver, trichrome); minimal change disease (EM foot process effacement); FSGS variants; membranous nephropathy (silver spikes, granular IgG, PLA2R); IgA nephropathy (mesangial IgA, MEST-C); lupus nephritis classes; ANCA crescentic glomerulonephritis; anti-GBM disease (linear IgG); diabetic kidney disease (Kimmelstiel-Wilson nodules); amyloidosis (Congo red, apple-green birefringence, EM fibrils); thrombotic microangiopathy; acute tubular injury; acute interstitial nephritis (eosinophils); myeloma cast nephropathy; oxalate nephropathy; hypertensive arterionephrosclerosis; Alport syndrome (EM basket-weave GBM); C3 glomerulopathy; transplant rejection (tubulitis, C4d) and BK polyomavirus nephropathy.
 Sources: Wikimedia Commons renal pathology uploads (license per file) and CC BY case reports and reviews in PubMed Central.
 
-Clinical text for every case needs Dr. Rivero's sign-off before publication.
+Clinical text signed off by Dr. Rivero (Nov 29 2026): publish without review or draft tags.
