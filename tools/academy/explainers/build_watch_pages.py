@@ -27,6 +27,12 @@ SITE = "https://renalcarematters.com"
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 
 VIDEOS = [
+    {"name": "guides", "video": "/videos/guides/guides-explainer.mp4",
+     "poster": "videos/guides/guides-explainer.jpg",
+     "title": "How to use the Guides: a cartoon explainer",
+     "desc": "A tour of the free kidney health guides on renalcarematters.com: search and categories, the Patients and "
+             "Clinicians tabs, four languages, tap-to-define words, Focus mode, Listen, bookmarks and the sources.",
+     "tool": "/guides/", "tool_label": "Open the Guides", "script": "guides"},
     {"name": "megacode-shared-monitor", "video": "/videos/academy/megacode-shared-monitor-explainer.mp4",
      "poster": "videos/academy/megacode-shared-monitor-explainer.jpg",
      "title": "The shared monitor display: a 1-minute explainer",
@@ -138,6 +144,7 @@ def transcript(v: dict) -> str:
 
 # Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
+    ("Guides", "Finding a guide and using its reading tools.", ["guides"]),
     ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools"]),
     ("Emergency Readiness", "A tour of the section, Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
      ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),
