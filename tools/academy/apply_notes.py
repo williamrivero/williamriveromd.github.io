@@ -59,7 +59,7 @@ def fingerprint(name, dry):
 # Content guides (Dr. Rivero, Nov 29 2026): the notes script in its guide mode (bookmarks + "pick up where you left
 # off", no highlighting). Pilot first; set to None to cover every template guide. Schola stays Academy-only.
 GUIDES = ROOT / "guides"
-GUIDE_PILOT = {"lupus-nephritis.html"}
+GUIDE_PILOT = None   # rolled out to every template guide (Dr. Rivero, Nov 29 2026, after the lupus-nephritis pilot)
 GUIDE_OK = lambda text: '<main class="container">' in text and 'class="nav-pills"' in text
 
 
