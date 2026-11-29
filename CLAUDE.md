@@ -1131,6 +1131,11 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   `guides/atlas.webmanifest` (scope `/guides/nephrology-atlas`), `guides/atlas-sw.js` (page network first, 4 s, then the
   saved copy; plates saved-copy first), `guides/atlas-offline.json`. Icons `images/app/atlas-*.png` (white kidney with a
   gold ureter on plum).
+  **3D models are optional (Nov 29 2026, Dr. Rivero):** `atlas-offline.json` holds the core (page, plates, scripts) in
+  `files` plus a `models3d` block (`files`, `bytes`, `h`: the 3D page, its script and the GLBs). The drawer shows an
+  "Include the 3D models" checkbox (localStorage `rcm-atlas-3d` = "1", off by default) with the added size; ticking or
+  unticking after a finished download tops up or trims the `atlas-saved` cache at once. The saved version is
+  `h` or `h+models3d.h`; the record keeps `m3`. Offline, an unsaved 3D page shows its own "not saved" note.
 - **Landing (Nov 29 2026, Dr. Rivero: "update the aesthetics and design of the landing page"):** the hero has a large
   search field (`#al-hero-search`, mirrored into the sidebar search, so it searches the whole Atlas) with "Try" topic
   chips (`.al-chips button[data-q]`), and three stat pills (illustrations, categories, new this month). Below the hero,

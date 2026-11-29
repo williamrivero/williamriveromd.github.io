@@ -224,7 +224,7 @@
   var st = document.createElement('style'); st.id = 'atlas-app-css'; st.textContent = css; document.head.appendChild(st);
 
   /* ── the Atlas app: install + one complete offline download ───────────── */
-  var SAVED = 'atlas-saved', KEY = 'rcm-atlas-offline', MAN = '/guides/atlas-offline.json', SCOPE = '/guides/nephrology-atlas';
+  var SAVED = 'atlas-saved', KEY = 'rcm-atlas-offline', OPT3D = 'rcm-atlas-3d', MAN = '/guides/atlas-offline.json', SCOPE = '/guides/nephrology-atlas';
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/guides/atlas-sw.js', { scope: SCOPE }).catch(function () {}); });
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
   function ios() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
@@ -248,6 +248,10 @@
     + '.at-btn:hover{background:#52306a}.at-btn[disabled]{opacity:.6;cursor:progress}.at-btn.at-ghost{color:' + PLUM + ';background:transparent;border-color:rgba(59,31,74,.45)}'
     + '.at-card progress{width:100%;height:8px;margin:2px 0 10px;accent-color:' + PLUM + '}.at-note{font-size:13px!important;color:#5b6b82!important}'
     + '[hidden].at-h,.at-h[hidden]{display:none!important}'
+    + '.at-opt{display:flex;gap:10px;align-items:flex-start;margin:2px 0 12px;padding:10px 12px;border:1px solid #e2d6ea;border-radius:10px;background:#faf6fc;cursor:pointer}'
+    + '.at-opt input{width:18px;height:18px;margin:2px 0 0;accent-color:' + PLUM + ';flex:none}.at-opt span{font-size:14px;line-height:1.45;color:#1e2a38}'
+    + '.at-opt small{display:block;font-size:12.5px;color:#5b6b82;margin-top:2px}'
+    + 'html[data-theme="dark"] .at-opt{background:#221a2a;border-color:#3d2e48}html[data-theme="dark"] .at-opt span{color:#eef2fb}html[data-theme="dark"] .at-opt small{color:#b4bfcf}'
     + 'html[data-theme="dark"] .at-panel{background:#1c1622;border-color:#3d2e48;color:#eef2fb}html[data-theme="dark"] .at-panel h2,html[data-theme="dark"] .at-x{color:#d9c2e8}'
     + 'html[data-theme="dark"] .at-lead{color:#c9d2e0}html[data-theme="dark"] .at-card{background:#1a2535;border-color:#3a2d46}html[data-theme="dark"] .at-card h3{color:#eef2fb}'
     + 'html[data-theme="dark"] .at-card p,html[data-theme="dark"] .at-card li{color:#c9d2e0}html[data-theme="dark"] .at-note{color:#b4bfcf!important}html[data-theme="dark"] .at-btn.at-ghost{color:#d9c2e8;border-color:#8a6aa0}'
@@ -258,10 +262,11 @@
   window.addEventListener('online', net); window.addEventListener('offline', net); net();
   var box = document.createElement('aside'); box.className = 'at-panel no-print'; box.id = 'atlas-app'; box.setAttribute('aria-label', 'Imago, the Atlas app: install and download'); box.setAttribute('aria-hidden', 'true');
   box.innerHTML = '<h2><img src="/images/app/atlas-192.png" alt="">Imago: every plate, with no signal<button type="button" class="at-x" aria-label="Close">&times;</button></h2>'
-    + '<p class="at-lead">Imago (Latin for &ldquo;image&rdquo;) is the Nephrology Visual Atlas as an app. Install it and save all 139 plates on this device, for the ward, the clinic or the dialysis unit when there is no signal.</p>'
+    + '<p class="at-lead">Imago (Latin for &ldquo;image&rdquo;) is the Nephrology Visual Atlas as an app. Install it and save every plate on this device, for the ward, the clinic or the dialysis unit when there is no signal.</p>'
     + '<div class="at-card"><h3>1. Install</h3><p data-at="hint"></p><button type="button" class="at-btn at-h" data-at="install" hidden>Install Imago</button>'
     + '<ol class="at-h" data-at="ios" hidden><li>Tap the <b>Share</b> button in Safari.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Imago from the Home Screen and download it there (the Home Screen app and Safari keep separate storage).</li></ol></div>'
     + '<div class="at-card" data-at="off"><h3>2. Download for use without signal</h3><p>Every plate in one download, so nothing is missing when you need it.</p>'
+    + '<label class="at-opt at-h" data-at="opt3" hidden><input type="checkbox" data-at="cb3"><span><b>Include the 3D models</b><small data-at="sz3">Turnable kidney, nephron, glomerulus and dialysis models, for use offline too.</small></span></label>'
     + '<button type="button" class="at-btn" data-at="dl">Download Imago</button><button type="button" class="at-btn at-ghost at-h" data-at="rm" hidden>Remove download</button>'
     + '<progress class="at-h" data-at="bar" hidden></progress><p class="at-note" data-at="status" aria-live="polite"></p></div>';
   var scrim = document.createElement('div'); scrim.className = 'at-scrim no-print';
@@ -293,19 +298,37 @@
   var dl = q('dl'), rm = q('rm'), stx = q('status'), pbar = q('bar');
   if (!('caches' in window) || !('serviceWorker' in navigator)) { q('off').hidden = true; return; }
   var busy = false, curM = null, LABEL = 'Download Imago';
+  var opt3 = q('opt3'), cb3 = q('cb3'), sz3 = q('sz3');
+  function want3() { try { return localStorage.getItem(OPT3D) === '1'; } catch (e) { return false; } }
+  cb3.checked = want3();
+  // the files and version this device should hold: the plates, plus the 3D models when ticked
+  function pick(m) {
+    var f = m.files.slice(), b = m.all_bytes, h = m.h, x = m.models3d;
+    if (x && cb3.checked) { f = f.concat(x.files); b += x.bytes; h += '+' + x.h; }
+    return { files: f, bytes: b, h: h };
+  }
+  function show3(m) {
+    var x = m && m.models3d; opt3.hidden = !x;
+    if (x) sz3.textContent = 'Turnable kidney, nephron, glomerulus and dialysis models, for use offline too. Adds about ' + num(Math.max(1, Math.round(x.bytes / 1e6))) + ' MB.';
+  }
+  cb3.addEventListener('change', function () {
+    try { localStorage.setItem(OPT3D, cb3.checked ? '1' : '0'); } catch (e) {}
+    var r = rec(); if (r && r.done && !busy) run(); else status();  // an existing download is topped up or trimmed at once
+  });
   function manifest() { return fetch(MAN, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function status() {
     var r = rec(); dl.disabled = busy; rm.disabled = busy; dl.textContent = LABEL;
-    if (!r) { stx.textContent = 'Not downloaded on this device yet' + (curM ? ' (about ' + num(Math.max(1, Math.round(curM.all_bytes / 1e6))) + ' MB).' : '.'); rm.hidden = true; return; }
+    cb3.disabled = busy;
+    if (!r) { stx.textContent = 'Not downloaded on this device yet' + (curM ? ' (about ' + num(Math.max(1, Math.round(pick(curM).bytes / 1e6))) + ' MB).' : '.'); rm.hidden = true; return; }
     rm.hidden = false;
-    var msg = r.done ? 'Imago is saved on this device (' + num(r.n) + ' files, ' + fmtDate(r.at) + ').' : 'Download interrupted at ' + num(r.n) + ' of ' + num(r.total) + ' files. Tap the button again to resume.';
+    var msg = r.done ? 'Imago is saved on this device (' + num(r.n) + ' files' + (r.m3 ? ', with the 3D models' : '') + ', ' + fmtDate(r.at) + ').' : 'Download interrupted at ' + num(r.n) + ' of ' + num(r.total) + ' files. Tap the button again to resume.';
     if (!r.done) dl.textContent = 'Resume download';
-    else if (curM && curM.h !== r.h) { msg += ' Updates are available.'; dl.textContent = 'Update Imago'; }
+    else if (curM && pick(curM).h !== r.h) { msg += (!!r.m3 !== cb3.checked) ? ' Tap the button to ' + (cb3.checked ? 'add' : 'remove') + ' the 3D models.' : ' Updates are available.'; dl.textContent = 'Update Imago'; }
     else if (curM) dl.textContent = 'Up to date · check again';
     stx.textContent = msg;
   }
   status();
-  if (navigator.onLine !== false) manifest().then(function (m) { curM = m; if (!busy) status(); var r0 = rec(); if (r0 && r0.done && r0.h && m.h !== r0.h && !busy) run(); }, function () {});
+  if (navigator.onLine !== false) manifest().then(function (m) { curM = m; show3(m); if (!busy) status(); var r0 = rec(); if (r0 && r0.done && r0.h && pick(m).h !== r0.h && !busy) run(); }, function () {});
   function run() {
     if (busy) return;
     if (navigator.onLine === false) { stx.textContent = 'You are offline. Connect to the internet to download.'; return; }
@@ -313,14 +336,15 @@
     var lock = null; try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }, function () {}); } catch (e) {}
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     var m, c, want = {}, have = {}, todo = [], ok = 0, failed = 0, total = 0;
-    manifest().then(function (x) { m = x; curM = x; m.files.forEach(function (p) { want[location.origin + p[0]] = p; }); return caches.open(SAVED); })
+    var sel, m3 = cb3.checked;
+    manifest().then(function (x) { m = x; curM = x; show3(x); sel = pick(x); m3 = !!(x.models3d && cb3.checked); sel.files.forEach(function (p) { want[location.origin + p[0]] = p; }); return caches.open(SAVED); })
     .then(function (cache) { c = cache; return c.keys(); }).then(function (keys) {
       return Promise.all(keys.map(function (k) { if (!want[k.url]) return c.delete(k); return c.match(k).then(function (res) { have[k.url] = res && res.headers.get('X-RCM-Hash'); }); }));
     }).then(function () {
       Object.keys(want).forEach(function (u) { if (have[u] !== want[u][1]) todo.push(u); });
       total = Object.keys(want).length; ok = total - todo.length; pbar.max = total; pbar.value = ok;
       var i = 0;
-      function save() { setRec({ v: 1, n: ok, total: total, at: Date.now(), h: m.h, done: false }); }
+      function save() { setRec({ v: 1, n: ok, total: total, at: Date.now(), h: sel.h, m3: m3, done: false }); }
       function next() {
         if (i >= todo.length) return Promise.resolve();
         var u = todo[i++], p = want[u];
@@ -334,7 +358,7 @@
       save();
       return Promise.all([next(), next(), next(), next(), next(), next()]);
     }).then(function () {
-      setRec({ v: 1, n: ok, total: total, at: Date.now(), h: failed ? '' : m.h, done: !failed });
+      setRec({ v: 1, n: ok, total: total, at: Date.now(), h: failed ? '' : sel.h, m3: m3, done: !failed });
       busy = false; pbar.hidden = true; status(); tab.querySelector('span').textContent = 'Imago';
       if (failed) stx.textContent = num(failed) + ' files could not be saved. Tap the button again on a better connection to finish.';
     }).catch(function () {

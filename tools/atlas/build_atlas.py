@@ -226,7 +226,16 @@ def main():
             continue
         add("/" + ref.replace("../", "").lstrip("/"))
     files.pop(f"/assets/{name}", None); files[f"/assets/{name}"] = (h, len(js.encode()))
+    for pat in ("theme-dim.*.css", "theme-epaper.*.css"):
+        for f in ASSETS.glob(pat):
+            add("/assets/" + f.name)
+    for icon in ICONS:
+        add(icon)
+    core = dict(files)
+    # The 3D models are an OPTIONAL part of the Imago download (Dr. Rivero, Nov 29 2026): the 3D page, its scripts
+    # and the model files, minus anything the core download already holds.
     p3 = ROOT / "guides" / "nephrology-atlas-3d.html"
+    x3 = {}
     if p3.exists():
         t3 = p3.read_text(encoding="utf-8"); b3 = t3.encode("utf-8")
         files["/guides/nephrology-atlas-3d"] = (hashlib.sha1(b3).hexdigest()[:12], len(b3))
@@ -235,18 +244,19 @@ def main():
                 add("/" + ref.replace("../", "").lstrip("/"))
         for f in sorted((ROOT / "models" / "atlas-3d").glob("*.*.glb")):
             add("/models/atlas-3d/" + f.name)
-    for pat in ("theme-dim.*.css", "theme-epaper.*.css"):
-        for f in ASSETS.glob(pat):
-            add("/assets/" + f.name)
-    for icon in ICONS:
-        add(icon)
+        x3 = {k: v for k, v in files.items() if k not in core}
+    files = core
     doc = {"v": 1, "files": [[p, *files[p]] for p in sorted(files)], "all_bytes": sum(v[1] for v in files.values())}
     doc["h"] = hashlib.sha1(json.dumps(doc, sort_keys=True).encode()).hexdigest()[:12]
+    if x3:
+        m3 = {"files": [[p, *x3[p]] for p in sorted(x3)], "bytes": sum(v[1] for v in x3.values())}
+        m3["h"] = hashlib.sha1(json.dumps(m3, sort_keys=True).encode()).hexdigest()[:12]
+        doc["models3d"] = m3
     write(ROOT / "guides" / "atlas-offline.json", json.dumps(doc, separators=(",", ":")))
     write(ROOT / "guides" / "atlas.webmanifest", json.dumps(MANIFEST, indent=1) + "\n")
     write(ROOT / "guides" / "atlas-sw.js", SW_JS.replace("__V__", hashlib.sha1(SW_JS.encode()).hexdigest()[:10]))
     print(f"atlas ({name}): {len(plates)} plates with extras, {len(dates)} dated, {len(files)} offline files, "
-          f"{doc['all_bytes'] / 1e6:.1f} MB" + (f"; no extras yet for {missing}" if missing else ""))
+          f"{doc['all_bytes'] / 1e6:.1f} MB" + (f" + optional 3D {len(x3)} files, {sum(v[1] for v in x3.values()) / 1e6:.1f} MB" if x3 else "") + (f"; no extras yet for {missing}" if missing else ""))
     if CHECK and changed:
         print("stale:", ", ".join(changed)); sys.exit(1)
 
@@ -350,13 +360,14 @@ var V = '__V__', SAVED = 'atlas-saved', RECENT = 'atlas-recent', MAN = '/guides/
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 function key(u) { var p = u.pathname; return (p === PAGE + '.html') ? PAGE : (p === PAGE3D + '.html') ? PAGE3D : p; }
-function offlinePage() {
+function offlinePage(is3d) {
   var body = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<title>Not saved for offline use</title><style>body{font:17px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;margin:0;'
     + 'background:#3b1f4a;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}'
     + 'main{max-width:420px;text-align:center}h1{font-size:24px;margin:0 0 8px}a{display:inline-block;margin-top:14px;background:#fff;color:#3b1f4a;'
     + 'text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px}</style></head><body><main><h1>Imago is not saved yet</h1>'
-    + '<p>You are offline, and Imago has not been downloaded on this device. When you have signal again, open the Atlas and tap <b>Download Imago</b>.</p>'
+    + (is3d ? '<p>You are offline, and the 3D models are not saved on this device. When you have signal again, open the Atlas, tap <b>Imago</b>, tick <b>Include the 3D models</b> and download.</p>'
+      : '<p>You are offline, and Imago has not been downloaded on this device. When you have signal again, open the Atlas and tap <b>Download Imago</b>.</p>')
     + '<a href="/guides/nephrology-atlas">Try again</a></main></body></html>';
   return new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
@@ -379,8 +390,8 @@ self.addEventListener('fetch', function (e) {
       function finish(r) { if (!done) { done = true; resolve(r); } }
       function fallback(failed) {
         if (done) return;
-        saved(k).then(function (r) { if (r) finish(r); else if (failed) finish(offlinePage()); })
-          .catch(function () { if (failed) finish(offlinePage()); });
+        saved(k).then(function (r) { if (r) finish(r); else if (failed) finish(offlinePage(k === PAGE3D)); })
+          .catch(function () { if (failed) finish(offlinePage(k === PAGE3D)); });
       }
       fetch(req).then(function (r) {
         if (r && r.ok && r.type === 'basic') { var c = r.clone(); caches.open(RECENT).then(function (x) { return x.put(k, c); }).catch(function () {}); }
