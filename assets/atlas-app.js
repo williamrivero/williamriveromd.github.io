@@ -18,8 +18,9 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function unent(s) { var t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-  var TAB_LABEL = { anatomy: 'Anatomy & Physiology', conditions: 'Pathology', procedures: 'Interventions', embryology: 'Embryology',
-    algorithms: 'Algorithms & Maps', landmarks: 'Landmark Trials', resuscitation: 'Resuscitation & Emergencies' };
+  var TAB_LABEL = { anatomy: 'Anatomy', physiology: 'Physiology', conditions: 'Pathology', body: 'Kidney & the Body',
+    procedures: 'Interventions', embryology: 'Embryology', algorithms: 'Algorithms & Maps', landmarks: 'Landmark Trials',
+    resuscitation: 'Resuscitation & Emergencies' };
 
   /* ── whole-Atlas search ───────────────────────────────────────────────── */
   var ALL = '__all', savedTab = null;

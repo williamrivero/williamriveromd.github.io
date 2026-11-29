@@ -1138,6 +1138,16 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   the credit baked into 110 plates (both the .webp and the .png) was replaced from "© williamriveromd.com" with
   "© renalcarematters.com" (OCR-located, painted over with the local background, redrawn in Inter Bold in the original
   color and position; navy pills redrawn white-on-navy). New Atlas art must carry "© renalcarematters.com".
+- **Categories (Nov 29 2026, Dr. Rivero: "Review the taxonomy of categories"):** nine tabs, in this order: Anatomy
+  (gross, nephron, urogenital, imaging) · Physiology (tubular transport, hormones & minerals, integration/eGFR/diuretics) ·
+  Pathology (congenital & cystic, stones & urinary tract, glomerular, AKI, CKD complications, vascular & hypertensive,
+  tumors, transplant medicine, diagnostics) · Kidney & the Body (other organ systems that affect the kidney: heart,
+  diabetes & metabolism, liver & gut, blood & cancer; new organ sections are added as plates arrive) · Algorithms & Maps
+  (risk maps, electrolytes, diagnostic evaluation, AKI/dialysis/infection) · Interventions · Landmark Trials ·
+  Resuscitation & Emergencies · Embryology. Plate ids never change when a plate moves, so #id links keep working;
+  mechanism plates with al ids now sit in Pathology and Kidney & the Body. A new tab needs a sidebar button, a header
+  stat pill (`data-stat-tab`) and a `TAB_LABEL` entry in `assets/atlas-app.js`; filter chips use the `CHIP` map (else the
+  first two words).
 - **Teaching points and figure keys (Nov 29 2026, Dr. Rivero: "Boost the teaching points"):** each plate in `TABS` carries
   `teach: [{k, t}]` — 5 labeled points (Big idea, Structure or Mechanism, Why it matters or Evidence, At the bedside,
   Pitfall) written to the medical-teaching-standard — shown as a "Teaching points" box under the plate and searched.
