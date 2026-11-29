@@ -1,0 +1,1069 @@
+/* Nephrology Visual Atlas: interactive 3D models (Dr. Rivero, Nov 29 2026).
+   Source file. Bundled with three.js by tools/atlas/build_atlas_3d.py into assets/atlas-3d.<hash>.js (do not edit that copy).
+   Every model is built in code here (no downloaded meshes): schematic, not to scale.
+   Coordinates: y up; the camera starts in front (+z), so for whole-body models the patient's RIGHT is on the image LEFT (-x). */
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+/* Model files made by the Codex pack (docs/atlas/atlas-3d-models-spec.md), written in by build_atlas_3d.py:
+   { id: 'file name with content hash' }. A model with a file loads it; the others use the shapes built below. */
+const GLB = /*__GLB__*/ {};
+const GLB_DIR = '/models/atlas-3d/';
+// Toggles for the model files: [label, on, nodes shown when on, nodes hidden when on]
+const GLB_TOGGLES = {
+  'kidney-section': [['Cut open', true, [], ['front_half']], ['Blood vessels', true, ['group_vessels'], []]],
+  'kidney-hilum': [['Fat and fascia', false, ['group_wraps'], []]],
+  'retroperitoneum': [['Liver and spleen', true, ['group_liver_spleen'], []]],
+  'glomerulus': [['Bowman capsule', true, ['bowman_capsule_and_space'], []]],
+  'av-fistula': [['Needles', true, ['group_needles'], []]],
+  'tunneled-catheter': [['Skin outline', true, ['group_skin'], []]],
+  'pd-catheter': [['Body outline', true, ['group_skin'], []], ['Bowel loops', true, ['group_bowel'], []]],
+  'heart-kidney': [['Venous congestion', false, ['ivc_congested', 'renal_veins_congested', 'kidneys_congested'], ['inferior_vena_cava', 'renal_veins', 'kidney_in_a_tight_capsule']]],
+  'liver-kidney': [['Hepatorenal physiology', true, ['renal_arteries_constricted', 'ascites'], ['renal_arteries_normal']]],
+};
+const FLOW_COLORS = { blood: 0xff5a4e, arterial: 0xff5a4e, fistula: 0xff6b5e, hand: 0xff6b5e, splanchnic: 0xff7a6e, venous: 0x6f9bff, filtrate: 0xfff3b0, water: 0x7fd3e6, dialysate: 0x4fd1c5 };
+const keyOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const C = {
+  capsule: 0xb5655a, cortex: 0xd99a86, medulla: 0x8f3a3e, stria: 0x6e2a2f, fat: 0xecd9a0, calyx: 0xf2e6cc,
+  ureter: 0xe2c86f, artery: 0xc0392b, vein: 0x2f5fb0, bone: 0xe8e1d3, muscle: 0xa8584a, liver: 0x8b3a2e,
+  skin: 0xe8b89a, adrenal: 0xd99a3e, heart: 0xb33a3a, cath: 0xf4f4f2, cuff: 0xf1e6c8, teal: 0x1a8f99,
+  pct: 0xc97b3a, thin: 0x7aa6c9, tal: 0x2f7f8a, dct: 0x8a6bbf, cd: 0xc9a227, gbm: 0x8fa3c0, podo: 0x6aa77a,
+};
+
+/* ---------- small geometry helpers ---------- */
+function mat(color, o = {}) {
+  const t = o.op != null && o.op < 1;
+  return new THREE.MeshStandardMaterial({
+    color, roughness: o.r != null ? o.r : 0.55, metalness: 0, transparent: t, opacity: t ? o.op : 1,
+    depthWrite: !t || o.op > 0.6, side: o.side || THREE.FrontSide, emissive: 0x000000,
+  });
+}
+function mesh(geo, color, o) { const m = new THREE.Mesh(geo, mat(color, o)); return m; }
+function curve(pts, closed) {
+  return new THREE.CatmullRomCurve3(pts.map(p => (p.isVector3 ? p : V3(p[0], p[1], p[2]))), !!closed, 'centripetal');
+}
+// A tube along points; r0 -> r1 tapers the radius from start to end.
+function tube(pts, r0, color, o = {}) {
+  const cv = pts.isCurve ? pts : curve(pts, o.closed);
+  const seg = o.seg || 96, rs = o.rs || 16, r1 = o.r1 != null ? o.r1 : r0;
+  const g = new THREE.TubeGeometry(cv, seg, 1, rs, !!o.closed);
+  const p = g.attributes.position, n = g.attributes.normal, c = V3();
+  for (let i = 0; i <= seg; i++) {
+    const t = i / seg, rad = r0 + (r1 - r0) * (o.ease ? o.ease(t) : t);
+    cv.getPointAt(Math.min(t, 1), c);
+    for (let j = 0; j <= rs; j++) {
+      const k = i * (rs + 1) + j;
+      p.setXYZ(k, c.x + n.getX(k) * rad, c.y + n.getY(k) * rad, c.z + n.getZ(k) * rad);
+    }
+  }
+  p.needsUpdate = true; g.computeVertexNormals();
+  const m = mesh(g, color, o); m.userData.curve = cv; return m;
+}
+function ball(r, color, pos, o = {}) {
+  const m = mesh(new THREE.SphereGeometry(r, o.w || 32, o.h || 24), color, o);
+  if (pos) m.position.copy(pos.isVector3 ? pos : V3(...pos));
+  if (o.scale) m.scale.set(...o.scale);
+  return m;
+}
+function cyl(rTop, rBot, h, color, o = {}) { return mesh(new THREE.CylinderGeometry(rTop, rBot, h, o.rs || 32, 1, !!o.open), color, o); }
+// Orient an object (built along +y) from point a to point b.
+function between(obj, a, b) {
+  const d = V3().subVectors(b, a); obj.position.copy(a).addScaledVector(d, 0.5);
+  obj.quaternion.setFromUnitVectors(V3(0, 1, 0), d.clone().normalize()); return obj;
+}
+
+/* ---------- kidney shape (one function for the 3D surface and the 2D coronal outline) ---------- */
+// s = +1: hilum on +x; s = -1: hilum on -x.
+function kshape(nx, ny, nz, s) {
+  const m = Math.max(0, nx * s);
+  const dent = 0.42 * Math.exp(-(ny * ny) / 0.09) * Math.pow(m, 1.5);
+  const taper = 1 - 0.06 * ny;
+  return [0.62 * nx * taper * (1 - dent), ny, 0.36 * nz * (1 - 0.35 * dent)];
+}
+function kidneyGeo(s, half) { // half: 'back' (z<=0), 'front' (z>=0) or undefined (whole)
+  const start = half === 'back' ? Math.PI : 0, len = half ? Math.PI : Math.PI * 2;
+  const g = new THREE.SphereGeometry(1, 96, 72, start, len);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const q = kshape(p.getX(i), p.getY(i), p.getZ(i), s); p.setXYZ(i, q[0], q[1], q[2]); }
+  g.computeVertexNormals(); return g;
+}
+function kOutline(s, n = 180) {
+  const pts = [];
+  for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, q = kshape(Math.cos(t), Math.sin(t), 0, s); pts.push(new THREE.Vector2(q[0], q[1])); }
+  return pts;
+}
+function kidney(s, color, o = {}) { return mesh(kidneyGeo(s), color != null ? color : C.capsule, o); }
+
+/* ---------- flowing particles along curves ---------- */
+function flow(curves, o = {}) {
+  const n = o.count || 40, g = new THREE.SphereGeometry(o.size || 0.03, 10, 8);
+  const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: o.color || 0xffffff, roughness: 0.4, emissive: o.color || 0xffffff, emissiveIntensity: 0.25 }), n);
+  im.userData.noPick = true;
+  const st = []; const lens = curves.map(c => c.getLength());
+  for (let i = 0; i < n; i++) st.push({ c: i % curves.length, t: Math.random() });
+  const m4 = new THREE.Matrix4(), p = V3();
+  function place() {
+    for (let i = 0; i < n; i++) { curves[st[i].c].getPointAt(st[i].t, p); m4.makeTranslation(p.x, p.y, p.z); im.setMatrixAt(i, m4); }
+    im.instanceMatrix.needsUpdate = true;
+  }
+  place();
+  im.userData.update = function (dt, k) {
+    const sp = (o.speed || 0.5) * (k == null ? 1 : k);
+    for (let i = 0; i < n; i++) { st[i].t += (sp * dt) / lens[st[i].c]; if (st[i].t >= 1) st[i].t -= 1; }
+    place();
+  };
+  return im;
+}
+
+/* =====================================================================================================
+   MODELS. Each: id, set, title, short, plain (patient words), points (teaching), view, build(api).
+   build() adds meshes to api.root, registers parts with api.part(mesh|null, name, gloss, anchor) and may
+   register toggles with api.toggle(key, label, on, fn) and animations with api.anim(fn).
+   ===================================================================================================== */
+const MODELS = [];
+
+/* ---- 1. Kidney coronal cut section ---- */
+MODELS.push({
+  id: 'kidney-section', set: 'Kidney anatomy', title: 'Kidney: coronal cut section',
+  short: 'Cortex, medulla, calyces, pelvis and blood supply',
+  plain: 'The kidney cut open like a bean split lengthwise. The outer layer (cortex) holds the filters; the darker triangles (pyramids) hold the long tubes that concentrate urine. Urine drips from the pyramid tips into cups (calyces), collects in the funnel (pelvis) and leaves through the ureter.',
+  points: [
+    'Left kidney viewed from the front: the hilum faces the spine (medially), the convex border faces outward.',
+    'Cortex (outer 1 to 1.5 cm) holds the glomeruli; renal columns are cortex reaching down between the pyramids.',
+    'Medullary pyramids point their apex (papilla) inward; each papilla drains into a minor calyx.',
+    'Minor calyces join into major calyces, then the renal pelvis, which leaves at the hilum as the ureter.',
+    'Arcuate vessels run along the corticomedullary junction at the pyramid bases; interlobar vessels run in the columns.',
+  ],
+  view: { pos: [0.4, 0.2, 3.9], target: [-0.1, 0, 0] },
+  build(api) {
+    const s = -1, R = api.root;
+    const back = mesh(kidneyGeo(s, 'back'), C.capsule, { side: THREE.DoubleSide, r: 0.7 }); R.add(back);
+    const front = mesh(kidneyGeo(s, 'front'), C.capsule, { r: 0.6 }); front.visible = false; R.add(front);
+    const outline = kOutline(s);
+    const cortex = mesh(new THREE.ShapeGeometry(new THREE.Shape(outline)), C.cortex, { side: THREE.DoubleSide });
+    cortex.position.z = 0.002; R.add(cortex);
+    const Cn = new THREE.Vector2(-0.06, 0);           // sinus center
+    const angs = [-128, -92, -58, -22, 22, 58, 92, 128].map(d => (d * Math.PI) / 180);
+    const at = (t) => { const q = kshape(Math.cos(t), Math.sin(t), 0, s); return new THREE.Vector2(q[0], q[1]); };
+    const pyr = [], apexes = [], stria = [];
+    const medMat = mat(C.medulla, { side: THREE.DoubleSide });
+    angs.forEach((t, i) => {
+      const P = at(t), d = P.clone().sub(Cn), L = d.length(), u = d.clone().normalize(), w = new THREE.Vector2(-u.y, u.x);
+      const B = Cn.clone().add(d.clone().multiplyScalar(0.84)), A = Cn.clone().add(d.clone().multiplyScalar(0.42));
+      const hw = 0.13 * L, b1 = B.clone().add(w.clone().multiplyScalar(hw)), b2 = B.clone().sub(w.clone().multiplyScalar(hw));
+      const sh = new THREE.Shape(); sh.moveTo(A.x, A.y); sh.lineTo(b1.x, b1.y);
+      const cp = Cn.clone().add(d.clone().multiplyScalar(0.9)); sh.quadraticCurveTo(cp.x, cp.y, b2.x, b2.y); sh.lineTo(A.x, A.y);
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), medMat); m.position.z = 0.004; R.add(m); pyr.push(m); apexes.push(A);
+      for (let k = 1; k < 6; k++) { // striations (straight tubules and vasa recta)
+        const f = -1 + (2 * k) / 6, e = B.clone().add(w.clone().multiplyScalar(hw * f * 0.92));
+        stria.push(A.x + (e.x - A.x) * 0.12, A.y + (e.y - A.y) * 0.12, 0.006, e.x, e.y, 0.006);
+      }
+      pyr[i].userData.B = B; pyr[i].userData.u = u; pyr[i].userData.L = L;
+    });
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(stria, 3));
+    const sl = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: C.stria, transparent: true, opacity: 0.55 })); sl.userData.noPick = true; R.add(sl);
+    const sinus = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(new THREE.EllipseCurve(-0.2, 0, 0.2, 0.36).getPoints(64))), mat(C.fat, { side: THREE.DoubleSide }));
+    sinus.position.z = 0.003; R.add(sinus);
+    // collecting system: minor calyx cups at each papilla -> major calyces -> pelvis -> ureter
+    const H = V3(-0.42, -0.04, 0.03), pelvisC = V3(-0.24, -0.02, 0.04), Mu = V3(-0.14, 0.28, 0.04), Ml = V3(-0.14, -0.3, 0.04);
+    const cal = new THREE.Group(); R.add(cal); const calyces = [];
+    apexes.forEach((A, i) => {
+      const u = pyr[i].userData.u, tip = V3(A.x - u.x * 0.035, A.y - u.y * 0.035, 0.04);
+      const cup = cyl(0.052, 0.024, 0.06, C.calyx, { open: true, side: THREE.DoubleSide });
+      between(cup, V3(tip.x - u.x * 0.07, tip.y - u.y * 0.07, 0.04), tip); cal.add(cup); calyces.push(cup);
+      const M = A.y > 0.02 ? Mu : A.y < -0.02 ? Ml : pelvisC;
+      cal.add(tube([tip.clone().addScaledVector(V3(u.x, u.y, 0), -0.06), M], 0.03, C.calyx, { r1: 0.045, seg: 24, rs: 10 }));
+    });
+    const majU = tube([Mu, V3(-0.2, 0.12, 0.04), pelvisC], 0.05, C.calyx, { r1: 0.08, seg: 32 }); cal.add(majU);
+    const majL = tube([Ml, V3(-0.2, -0.14, 0.04), pelvisC], 0.05, C.calyx, { r1: 0.08, seg: 32 }); cal.add(majL);
+    const pelvis = tube([pelvisC, V3(-0.34, -0.06, 0.035), H, V3(-0.5, -0.2, 0.03)], 0.12, C.calyx, { r1: 0.055, seg: 48 }); cal.add(pelvis);
+    const ureter = tube([V3(-0.5, -0.2, 0.03), V3(-0.56, -0.5, 0.0), V3(-0.55, -1.05, -0.02), V3(-0.5, -1.6, -0.02)], 0.055, C.ureter, { r1: 0.045 }); R.add(ureter);
+    // vessels: renal artery and vein at the hilum, interlobar in the columns, arcuate along the pyramid bases
+    const ves = new THREE.Group(); R.add(ves);
+    const artIn = tube([V3(-1.45, 0.1, 0.07), V3(-0.8, 0.08, 0.07), V3(-0.4, 0.06, 0.07)], 0.06, C.artery); ves.add(artIn);
+    const veinIn = tube([V3(-1.45, -0.04, 0.11), V3(-0.8, -0.02, 0.11), V3(-0.4, 0.0, 0.1)], 0.075, C.vein); ves.add(veinIn);
+    const arcs = [], inter = [];
+    for (let i = 0; i < angs.length; i++) {
+      const B = pyr[i].userData.B, u = pyr[i].userData.u, L = pyr[i].userData.L, w = V3(-u.y, u.x, 0);
+      const hw = 0.13 * L;
+      const a1 = V3(B.x + w.x * hw, B.y + w.y * hw, 0.03), a2 = V3(B.x - w.x * hw, B.y - w.y * hw, 0.03);
+      const mid = V3(B.x + u.x * 0.03, B.y + u.y * 0.03, 0.03);
+      const arc = tube([a1, mid, a2], 0.016, C.artery, { seg: 24, rs: 8 }); ves.add(arc); arcs.push(arc);
+      if (i < angs.length - 1) { // interlobar artery in the column between pyramid i and i+1
+        const tm = (angs[i] + angs[i + 1]) / 2, P = at(tm), d = P.clone().sub(Cn);
+        const p0 = V3(Cn.x + d.x * 0.36, Cn.y + d.y * 0.36, 0.03), p1 = V3(Cn.x + d.x * 0.86, Cn.y + d.y * 0.86, 0.03);
+        const il = tube([V3(-0.36, 0.05, 0.05), p0, p1], 0.02, C.artery, { r1: 0.014, seg: 32, rs: 8 }); ves.add(il); inter.push(il);
+        for (let k = -1; k <= 1; k += 2) { // interlobular branches toward the capsule
+          const q = d.clone().normalize(), w2 = V3(-q.y, q.x, 0);
+          const s0 = V3(p1.x + w2.x * 0.03 * k, p1.y + w2.y * 0.03 * k, 0.03);
+          ves.add(tube([s0, V3(Cn.x + d.x * 0.97 + w2.x * 0.04 * k, Cn.y + d.y * 0.97 + w2.y * 0.04 * k, 0.03)], 0.008, C.artery, { seg: 8, rs: 6 }));
+        }
+      }
+    }
+    api.part(front, 'Renal capsule', 'Thin, tough fibrous coat around the kidney.', V3(0.55, 0.62, 0.05), back);
+    api.part(cortex, 'Renal cortex', 'Outer layer, about 1 to 1.5 cm thick: holds the glomeruli (the filters) and the convoluted tubules.', V3(0.5, -0.25, 0.01));
+    api.part(pyr[2], 'Medullary pyramid', 'Cone of straight tubules and vessels (striped look). Concentrates the urine.', V3(0.3, -0.42, 0.01));
+    api.part(cortex, 'Renal column', 'Cortex reaching down between two pyramids; the interlobar vessels run here.', at(0).clone().multiplyScalar(0.62).toArray().concat([0.01]).reduce((v, x, i) => (i === 0 ? V3(x, 0, 0) : (i === 1 ? (v.y = x, v) : (v.z = x, v))), null));
+    api.part(calyces[3], 'Papilla and minor calyx', 'The pyramid tip (papilla) drips urine into a cup-shaped minor calyx.', V3(apexes[3].x, apexes[3].y, 0.06));
+    api.part(majU, 'Major calyx', 'Two or three minor calyces join to form a major calyx.', Mu.clone().add(V3(0.0, 0.05, 0.03)));
+    api.part(pelvis, 'Renal pelvis', 'Funnel that collects urine and leaves the kidney at the hilum, medially.', V3(-0.32, -0.08, 0.1));
+    api.part(ureter, 'Ureter', 'Muscular tube carrying urine to the bladder by peristalsis.', V3(-0.55, -1.0, 0));
+    api.part(sinus, 'Renal sinus fat', 'Fat around the calyces, pelvis and vessels inside the kidney.', V3(-0.24, -0.3, 0.01));
+    api.part(artIn, 'Renal artery', 'Brings about a fifth of the cardiac output to the kidneys.', V3(-1.1, 0.12, 0.08));
+    api.part(veinIn, 'Renal vein', 'Returns blood to the inferior vena cava; it lies in front of the artery at the hilum.', V3(-1.1, -0.06, 0.13));
+    api.part(arcs[5], 'Arcuate artery', 'Arches along the pyramid base, at the junction of cortex and medulla.', arcs[5].userData.curve.getPointAt(0.5));
+    api.part(inter[1], 'Interlobar artery', 'Runs in a renal column between pyramids toward the cortex.', inter[1].userData.curve.getPointAt(0.55));
+    api.part(back, 'Hilum', 'Notch on the medial border where the vein, artery and pelvis enter and leave.', V3(-0.4, 0.2, 0.02));
+    api.toggle('cut', 'Cut open', true, on => { front.visible = !on; [cortex, sinus, sl, cal, ves].concat(pyr).forEach(m => (m.visible = on)); });
+    api.toggle('vessels', 'Blood vessels', true, on => { ves.visible = on; });
+  },
+});
+
+/* ---- 2. Hilum: vein, artery, ureter (VAU) and the fat and fascia around the kidney ---- */
+MODELS.push({
+  id: 'kidney-hilum', set: 'Kidney anatomy', title: 'Kidney hilum: vein, artery, pelvis',
+  short: 'Front-to-back order at the hilum, perirenal fat and Gerota fascia',
+  plain: 'Three tubes enter or leave each kidney at the notch facing the spine: the vein in front, the artery in the middle and the urine funnel (pelvis) at the back. Memory aid: V-A-U, front to back.',
+  points: [
+    'At the hilum, from front to back: renal vein, renal artery, renal pelvis and ureter (VAU).',
+    'Arteries have a thick muscular wall; veins are wider and thin-walled; the ureter is a narrow muscular tube.',
+    'Perirenal fat and Gerota (renal) fascia enclose the kidney and the adrenal gland.',
+    'The upper pole sits more medial and more posterior than the lower pole.',
+    'Surgeons control the artery before the vein in nephrectomy; the ureter is divided last.',
+  ],
+  view: { pos: [-2.6, 0.5, 2.9], target: [-0.3, -0.1, 0] },
+  build(api) {
+    const R = api.root, s = -1;
+    const k = kidney(s); R.add(k);
+    const vein = tube([V3(-0.34, 0.06, 0.2), V3(-0.8, 0.1, 0.24), V3(-1.6, 0.18, 0.26)], 0.11, C.vein); R.add(vein);
+    const art = tube([V3(-0.34, 0.1, 0.03), V3(-0.8, 0.16, 0.02), V3(-1.6, 0.26, 0.0)], 0.075, C.artery); R.add(art);
+    const art2 = tube([V3(-0.34, 0.1, 0.03), V3(-0.3, 0.32, 0.08)], 0.04, C.artery, { seg: 16 }); R.add(art2);
+    const pel = tube([V3(-0.28, -0.06, -0.12), V3(-0.46, -0.16, -0.17), V3(-0.55, -0.4, -0.2)], 0.12, C.calyx, { r1: 0.06, seg: 48 }); R.add(pel);
+    const ur = tube([V3(-0.55, -0.4, -0.2), V3(-0.6, -0.9, -0.22), V3(-0.55, -1.7, -0.2)], 0.055, C.ureter, { r1: 0.045 }); R.add(ur);
+    const fat = mesh(new THREE.SphereGeometry(1, 48, 36), C.fat, { op: 0.22 }); fat.scale.set(0.95, 1.35, 0.7); fat.position.set(0.02, 0.08, 0); fat.renderOrder = 2; R.add(fat);
+    const fas = mesh(new THREE.SphereGeometry(1, 48, 36), 0xbfc8d6, { op: 0.12, side: THREE.DoubleSide }); fas.scale.set(1.05, 1.5, 0.8); fas.position.set(0.02, 0.15, 0); fas.renderOrder = 3; R.add(fas);
+    const adr = mesh(new THREE.ConeGeometry(0.28, 0.3, 24), C.adrenal, { r: 0.7 }); adr.position.set(-0.08, 1.1, -0.02); adr.rotation.z = 0.35; adr.scale.set(1, 1, 0.45); R.add(adr);
+    api.part(vein, 'Renal vein (front)', 'Widest, thin-walled, and the most anterior structure at the hilum.', V3(-1.2, 0.15, 0.36));
+    api.part(art, 'Renal artery (middle)', 'Thick muscular wall, round lumen; lies behind the vein.', V3(-1.2, 0.22, 0.02));
+    api.part(pel, 'Renal pelvis (back)', 'The most posterior structure at the hilum.', V3(-0.48, -0.17, -0.3));
+    api.part(ur, 'Ureter', 'Leaves the pelvis and runs down on the psoas muscle to the bladder.', V3(-0.6, -1.2, -0.22));
+    api.part(k, 'Hilum', 'Medial notch of the kidney, facing the spine.', V3(-0.34, -0.25, 0.1));
+    api.part(k, 'Upper and lower poles', 'Upper pole is more medial and posterior; the lower pole is more lateral and anterior.', V3(0.1, 0.95, 0.15));
+    api.part(adr, 'Adrenal gland', 'Sits on the upper pole, inside Gerota fascia.', V3(-0.08, 1.2, 0.1));
+    api.part(fat, 'Perirenal fat', 'Cushioning fat around the kidney.', V3(0.6, -0.5, 0.35));
+    api.part(fas, 'Gerota (renal) fascia', 'Envelope around the kidney, adrenal and perirenal fat.', V3(0.9, 0.7, 0.3));
+    api.toggle('wraps', 'Fat and fascia', false, on => { fat.visible = fas.visible = on; });
+  },
+});
+
+/* ---- 3. Kidneys in the retroperitoneum ---- */
+MODELS.push({
+  id: 'retroperitoneum', set: 'Kidney anatomy', title: 'Kidneys in the body (retroperitoneum)',
+  short: 'Spine, aorta, IVC, liver, adrenals and ureters',
+  plain: 'The kidneys sit high in the back of the belly, on each side of the spine, behind the lining of the abdomen. The right kidney sits a little lower because the liver is above it.',
+  points: [
+    'Front view: the patient\'s right kidney is on the image left. It sits lower than the left because of the liver.',
+    'The kidneys span roughly T12 to L3; upper poles tilt medially and backward.',
+    'The aorta lies just left of midline, the inferior vena cava (IVC) to the right.',
+    'The long left renal vein crosses in front of the aorta; the right renal artery passes behind the IVC.',
+    'Each ureter runs down on the psoas muscle and crosses the iliac vessels at the pelvic brim.',
+  ],
+  view: { pos: [0, 0.3, 6.6], target: [0, 0.15, 0] },
+  build(api) {
+    const R = api.root;
+    const spine = new THREE.Group(); R.add(spine); const verts = [];
+    const lv = ['T11', 'T12', 'L1', 'L2', 'L3', 'L4', 'L5'];
+    lv.forEach((n, i) => {
+      const y = 1.75 - i * 0.42, v = cyl(0.27, 0.27, 0.3, C.bone, { r: 0.8 }); v.position.set(0, y, -0.55); spine.add(v); verts.push([n, y]);
+      const sp = mesh(new THREE.BoxGeometry(0.12, 0.2, 0.5), C.bone, { r: 0.8 }); sp.position.set(0, y, -1.0); spine.add(sp);
+      if (i < lv.length - 1) { const d = cyl(0.26, 0.26, 0.1, 0xc9d3dd); d.position.set(0, y - 0.21, -0.55); spine.add(d); }
+    });
+    const psoasL = tube([V3(0.32, 1.0, -0.6), V3(0.55, -0.5, -0.45), V3(0.85, -1.4, -0.2)], 0.16, C.muscle, { r1: 0.24 }); R.add(psoasL);
+    const psoasR = tube([V3(-0.32, 1.0, -0.6), V3(-0.55, -0.5, -0.45), V3(-0.85, -1.4, -0.2)], 0.16, C.muscle, { r1: 0.24 }); R.add(psoasR);
+    const place = (k, x, y, side) => { k.scale.setScalar(0.62); k.position.set(x, y, -0.25); k.rotation.set(-0.25, side * 0.5, side * 0.25); };
+    const kL = kidney(-1); place(kL, 1.0, 0.75, 1); R.add(kL);     // patient left (image right), hilum faces -x
+    const kR = kidney(1); place(kR, -1.0, 0.45, -1); R.add(kR);    // patient right (image left), hilum faces +x
+    const aorta = tube([V3(0.15, 2.5, -0.15), V3(0.16, 0.5, -0.15), V3(0.12, -1.1, -0.12)], 0.13, C.artery); R.add(aorta);
+    const ilL = tube([V3(0.12, -1.1, -0.12), V3(0.5, -1.6, -0.05), V3(0.75, -2.1, 0.05)], 0.09, C.artery); R.add(ilL);
+    const ilR = tube([V3(0.12, -1.1, -0.12), V3(-0.3, -1.6, -0.05), V3(-0.6, -2.1, 0.05)], 0.09, C.artery); R.add(ilR);
+    const ivc = tube([V3(-0.35, 2.5, -0.1), V3(-0.33, 0.5, -0.08), V3(-0.25, -1.2, -0.05)], 0.15, C.vein); R.add(ivc);
+    const hL = V3(0.78, 0.72, -0.2), hR = V3(-0.78, 0.45, -0.2);
+    const raL = tube([V3(0.2, 0.75, -0.18), V3(0.5, 0.74, -0.22), hL], 0.05, C.artery, { seg: 32 }); R.add(raL);
+    const raR = tube([V3(0.08, 0.72, -0.2), V3(-0.33, 0.62, -0.3), hR], 0.05, C.artery, { seg: 32 }); R.add(raR); // behind the IVC
+    const rvL = tube([hL.clone().add(V3(0, -0.04, 0.12)), V3(0.45, 0.66, 0.08), V3(0.15, 0.62, 0.08), V3(-0.25, 0.6, -0.06)], 0.065, C.vein, { seg: 48 }); R.add(rvL); // in front of the aorta
+    const rvR = tube([hR.clone().add(V3(0, -0.04, 0.1)), V3(-0.5, 0.4, -0.04), V3(-0.38, 0.42, -0.06)], 0.07, C.vein, { seg: 24 }); R.add(rvR);
+    const urL = tube([V3(0.74, 0.5, -0.24), V3(0.62, -0.4, -0.3), V3(0.58, -1.55, 0.06), V3(0.35, -2.3, 0.35)], 0.04, C.ureter); R.add(urL);
+    const urR = tube([V3(-0.74, 0.22, -0.24), V3(-0.62, -0.5, -0.3), V3(-0.42, -1.55, 0.06), V3(-0.25, -2.3, 0.35)], 0.04, C.ureter); R.add(urR);
+    const adrL = mesh(new THREE.ConeGeometry(0.2, 0.24, 20), C.adrenal, { r: 0.7 }); adrL.position.set(0.85, 1.42, -0.3); adrL.rotation.z = 0.4; adrL.scale.set(1, 1, 0.45); R.add(adrL);
+    const adrR = mesh(new THREE.ConeGeometry(0.2, 0.24, 20), C.adrenal, { r: 0.7 }); adrR.position.set(-0.85, 1.12, -0.3); adrR.rotation.z = -0.4; adrR.scale.set(1, 1, 0.45); R.add(adrR);
+    const liver = ball(1, C.liver, [-1.0, 1.85, 0.1], { op: 0.28, scale: [1.1, 0.45, 0.8] }); liver.renderOrder = 3; R.add(liver);
+    const spleen = ball(1, 0x7a3550, [1.45, 1.55, -0.35], { op: 0.45, scale: [0.28, 0.42, 0.2] }); R.add(spleen);
+    api.part(kR, 'Right kidney', 'On the image left in this front view; lower than the left because of the liver.', V3(-1.25, 0.25, 0.0));
+    api.part(kL, 'Left kidney', 'Higher; its upper pole reaches the 11th to 12th rib level.', V3(1.25, 0.6, 0.0));
+    api.part(liver, 'Liver', 'Sits above the right kidney and pushes it down.', V3(-1.2, 1.9, 0.6));
+    api.part(aorta, 'Abdominal aorta', 'Just left of midline; gives the renal arteries at about L1 to L2.', V3(0.18, 1.6, 0.0));
+    api.part(ivc, 'Inferior vena cava', 'Right of midline; receives both renal veins.', V3(-0.35, 1.6, 0.05));
+    api.part(rvL, 'Left renal vein', 'Long; crosses in front of the aorta (it can be squeezed between the aorta and the superior mesenteric artery).', V3(0.15, 0.62, 0.15));
+    api.part(raR, 'Right renal artery', 'Passes behind the IVC to reach the right kidney.', V3(-0.55, 0.57, -0.3));
+    api.part(adrL, 'Adrenal glands', 'Cap the upper poles; they make aldosterone, cortisol and adrenaline.', V3(0.85, 1.55, -0.2));
+    api.part(psoasL, 'Psoas muscle', 'The kidneys and ureters lie on it.', V3(0.62, -0.7, -0.35));
+    api.part(urR, 'Ureters', 'Run down on the psoas and cross the iliac vessels at the pelvic brim.', V3(-0.5, -1.5, 0.08));
+    api.part(spine, 'Spine (T11 to L5)', 'The kidneys span about T12 to L3.', V3(0, -0.7, -0.35));
+    api.toggle('liver', 'Liver and spleen', true, on => { liver.visible = spleen.visible = on; });
+  },
+});
+
+/* ---- 4. Nephron ---- */
+MODELS.push({
+  id: 'nephron', set: 'Microanatomy', title: 'The nephron, segment by segment',
+  short: 'Glomerulus to collecting duct, with filtrate flowing',
+  plain: 'Each kidney has about a million tiny units called nephrons. The ball of blood vessels (glomerulus) filters the blood; the long tube that follows takes back what the body needs and leaves the waste as urine.',
+  points: [
+    'The glomeruli filter about 180 liters of plasma a day; about 1 to 2 liters leave as urine.',
+    'Proximal tubule: takes back about two-thirds of filtered salt and water, nearly all glucose (the SGLT2 inhibitor target) and most bicarbonate.',
+    'Thick ascending limb: NKCC2 takes back about a quarter of filtered sodium but no water (loop diuretic target), diluting the urine.',
+    'Distal convoluted tubule: NCC fine-tunes sodium (thiazide target), calcium and magnesium.',
+    'Collecting duct: aldosterone (ENaC, potassium secretion) and vasopressin (aquaporin-2) set the final salt and water.',
+  ],
+  view: { pos: [0.2, -0.1, 6.4], target: [0, -0.2, 0] },
+  build(api) {
+    const R = api.root;
+    const band = (y0, y1, color, op) => { const m = mesh(new THREE.PlaneGeometry(4.4, y1 - y0), color, { op, side: THREE.DoubleSide }); m.position.set(0, (y0 + y1) / 2, -0.7); m.userData.noPick = true; R.add(m); return m; };
+    band(0.3, 2.5, 0xe9b8a8, 0.45); band(-1.0, 0.3, 0xc98a8a, 0.4); band(-2.7, -1.0, 0xb07474, 0.4);
+    const G = V3(-1.1, 1.75, 0);
+    const caps = ball(0.36, 0xd7e3ea, G, { op: 0.35 }); caps.renderOrder = 2; R.add(caps);
+    const tuft = new THREE.Group(); tuft.position.copy(G); R.add(tuft);
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2; tuft.add(ball(0.11, C.artery, [Math.cos(a) * 0.14, Math.sin(a) * 0.12, Math.sin(a * 2) * 0.08])); }
+    const aff = tube([V3(-1.7, 2.35, 0.05), V3(-1.25, 2.05, 0.02), V3(-1.12, 1.92, 0)], 0.05, C.artery, { seg: 24 }); R.add(aff);
+    const eff = tube([V3(-1.02, 1.92, 0), V3(-0.85, 2.15, -0.05), V3(-0.6, 2.4, -0.1)], 0.035, C.artery, { seg: 24 }); R.add(eff);
+    const pctPts = [V3(-0.88, 1.5, 0)];
+    for (let i = 1; i <= 14; i++) { const t = i / 14; pctPts.push(V3(-0.75 + t * 0.55 + 0.18 * Math.sin(t * 9), 1.55 + 0.25 * Math.cos(t * 7) - t * 0.35, 0.18 * Math.sin(t * 6))); }
+    pctPts.push(V3(-0.15, 0.85, 0), V3(-0.2, 0.3, 0));
+    const pct = tube(pctPts, 0.07, C.pct, { seg: 220 }); R.add(pct);
+    const dtl = tube([V3(-0.2, 0.3, 0), V3(-0.22, -1.0, 0), V3(-0.22, -2.05, 0)], 0.035, C.thin, { seg: 60 }); R.add(dtl);
+    const bend = tube([V3(-0.22, -2.05, 0), V3(-0.16, -2.3, 0), V3(-0.04, -2.3, 0), V3(0.02, -2.05, 0)], 0.035, C.thin, { seg: 30 }); R.add(bend);
+    const atl = tube([V3(0.02, -2.05, 0), V3(0.03, -1.4, 0), V3(0.04, -0.95, 0)], 0.035, C.thin, { seg: 30 }); R.add(atl);
+    const tal = tube([V3(0.04, -0.95, 0), V3(0.05, 0.4, 0), V3(-0.25, 1.4, 0.15), V3(-0.72, 1.98, 0.2)], 0.06, C.tal, { seg: 120 }); R.add(tal);
+    const md = ball(0.075, 0x135a62, [-0.74, 1.99, 0.21], { scale: [1.4, 0.8, 0.8] }); R.add(md);
+    const dctPts = [V3(-0.72, 1.98, 0.2)];
+    for (let i = 1; i <= 10; i++) { const t = i / 10; dctPts.push(V3(-0.5 + t * 1.15 + 0.12 * Math.sin(t * 8), 2.0 + 0.18 * Math.sin(t * 7), 0.15 * Math.cos(t * 6))); }
+    dctPts.push(V3(0.85, 1.85, 0));
+    const dct = tube(dctPts, 0.055, C.dct, { seg: 160 }); R.add(dct);
+    const cd = tube([V3(0.85, 1.85, 0), V3(1.05, 1.5, 0), V3(1.1, 0, 0), V3(1.12, -2.45, 0)], 0.075, C.cd, { r1: 0.1, seg: 80 }); R.add(cd);
+    const cd2 = tube([V3(1.7, 2.3, -0.2), V3(1.5, 1.4, -0.1), V3(1.12, 0.6, 0)], 0.06, C.cd, { seg: 40 }); R.add(cd2); // another nephron joining
+    const all = [pct, dtl, bend, atl, tal, dct, cd].map(m => m.userData.curve);
+    const path = new THREE.CurvePath(); all.forEach(c => path.add(c));
+    const fl = flow([{ getPointAt: (t, p) => p.copy(path.getPointAt(t)), getLength: () => path.getLength() }], { count: 70, speed: 0.55, size: 0.028, color: 0xfff3b0 });
+    R.add(fl); api.anim((dt, k) => fl.userData.update(dt, k));
+    api.part(tuft, 'Glomerulus', 'A knot of capillaries that filters plasma into Bowman capsule (about 180 L a day from both kidneys).', G.clone().add(V3(0, 0.05, 0.3)));
+    api.part(caps, 'Bowman capsule', 'Cup around the glomerulus that collects the filtrate.', G.clone().add(V3(-0.3, -0.2, 0.15)));
+    api.part(aff, 'Afferent arteriole', 'Brings blood into the glomerulus; wider than the efferent.', V3(-1.45, 2.2, 0.08));
+    api.part(eff, 'Efferent arteriole', 'Carries blood out; its narrowing keeps filtration pressure up.', V3(-0.8, 2.2, 0));
+    api.part(pct, 'Proximal convoluted tubule', 'Takes back about two-thirds of salt and water, nearly all glucose (SGLT2) and most bicarbonate.', V3(-0.4, 1.35, 0.2));
+    api.part(dtl, 'Descending thin limb', 'Water leaves into the salty medulla; salt stays in.', V3(-0.22, -0.9, 0.05));
+    api.part(bend, 'Loop of Henle', 'Hairpin turn deep in the medulla; builds the salt gradient that lets urine be concentrated.', V3(-0.1, -2.3, 0.05));
+    api.part(tal, 'Thick ascending limb', 'NKCC2 pumps out about a quarter of filtered sodium, no water. Loop diuretics block NKCC2.', V3(0.05, -0.2, 0.08));
+    api.part(md, 'Macula densa', 'Senses salt reaching the distal tubule and signals the glomerulus and renin (tubuloglomerular feedback).', V3(-0.74, 2.05, 0.3));
+    api.part(dct, 'Distal convoluted tubule', 'NCC fine-tunes sodium (thiazide target); also handles calcium and magnesium.', V3(0.3, 2.08, 0.15));
+    api.part(cd, 'Collecting duct', 'Aldosterone adjusts sodium and potassium; vasopressin opens water channels (aquaporin-2) to concentrate urine.', V3(1.12, -0.8, 0.1));
+    api.part(null, 'Cortex', 'Outer kidney: glomeruli and convoluted tubules.', V3(-1.85, 0.6, -0.6));
+    api.part(null, 'Medulla', 'Inner kidney: loops and collecting ducts in a salty gradient.', V3(-1.85, -1.6, -0.6));
+    api.toggle('flow', 'Show filtrate flow', true, on => { fl.visible = on; });
+  },
+});
+
+/* ---- 5. Glomerulus ---- */
+MODELS.push({
+  id: 'glomerulus', set: 'Microanatomy', title: 'The glomerulus and its arterioles',
+  short: 'Capillary tuft, Bowman capsule, juxtaglomerular apparatus',
+  plain: 'A glomerulus is a tiny ball of looping blood vessels inside a cup. Blood pressure pushes water and small waste out of the loops into the cup; blood cells and protein stay in the blood.',
+  points: [
+    'Blood enters by the afferent arteriole and leaves by the narrower efferent arteriole; both sit at the vascular pole.',
+    'Filtration pressure in the tuft depends on the tone of both arterioles: afferent dilation or efferent constriction raises it.',
+    'Angiotensin II constricts the efferent arteriole; ACE inhibitors and ARBs relax it and lower glomerular pressure.',
+    'SGLT2 inhibitors restore tubuloglomerular feedback, constricting the afferent arteriole.',
+    'Filtrate collects in Bowman space and leaves at the urinary pole into the proximal tubule.',
+  ],
+  view: { pos: [0.6, 0.4, 4.2], target: [0, 0, 0] },
+  build(api) {
+    const R = api.root;
+    const caps = ball(1, 0xd7e3ea, [0, 0, 0], { op: 0.18, side: THREE.DoubleSide, w: 48, h: 36 }); caps.renderOrder = 4; R.add(caps);
+    const vp = V3(0, 0.95, 0), ain = V3(-0.12, 0.92, 0), aout = V3(0.12, 0.92, 0);
+    const aff = tube([V3(-1.6, 1.9, 0.2), V3(-0.7, 1.35, 0.1), ain], 0.12, C.artery, { r1: 0.1, seg: 48 }); R.add(aff);
+    const eff = tube([aout, V3(0.6, 1.3, -0.1), V3(1.5, 1.8, -0.2)], 0.075, C.artery, { seg: 48 }); R.add(eff);
+    const loops = [], rnd = (a) => (Math.sin(a * 12.9898) * 43758.5453) % 1;
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2, r = 0.45 + 0.2 * Math.abs(rnd(i + 1)), y = -0.35 + 0.5 * Math.abs(rnd(i + 7));
+      const p1 = V3(Math.cos(a) * r, y + 0.25, Math.sin(a) * r), p2 = V3(Math.cos(a + 0.5) * (r + 0.1), y - 0.25, Math.sin(a + 0.5) * (r + 0.1));
+      const lp = tube([ain, V3(Math.cos(a) * 0.25, 0.55, Math.sin(a) * 0.25), p1, p2, V3(Math.cos(a + 0.9) * 0.3, 0.5, Math.sin(a + 0.9) * 0.3), aout], 0.045, 0xc94b45, { seg: 64, rs: 10 });
+      R.add(lp); loops.push(lp);
+    }
+    const mes = new THREE.Group(); R.add(mes);
+    for (let i = 0; i < 6; i++) { const a = i; mes.add(ball(0.08, 0xd9c27a, [Math.cos(a) * 0.15, 0.25 + Math.sin(a) * 0.08, Math.sin(a) * 0.15])); }
+    const podo = new THREE.Group(); R.add(podo);
+    loops.forEach((lp, i) => { for (let k = 0; k < 2; k++) { const p = lp.userData.curve.getPointAt(0.35 + 0.3 * k); podo.add(ball(0.055, C.podo, p.clone().multiplyScalar(1.08), { scale: [1.2, 0.8, 1] })); } });
+    const pt = tube([V3(0, -0.98, 0), V3(0.1, -1.4, 0.1), V3(0.6, -1.9, 0.2), V3(1.4, -2.1, 0.1)], 0.16, C.pct, { r1: 0.13, seg: 64 }); R.add(pt);
+    const talT = tube([V3(1.6, 0.4, 0.6), V3(0.5, 1.12, 0.35), V3(-0.4, 1.15, 0.45), V3(-1.5, 0.6, 0.6)], 0.11, C.tal, { seg: 64 }); R.add(talT);
+    const md = ball(0.09, 0x135a62, [0.05, 1.12, 0.42], { scale: [2.2, 0.8, 1] }); R.add(md);
+    const jg = ball(0.06, 0xe0a030, [-0.45, 1.27, 0.18]); R.add(jg);
+    const fl = flow(loops.map(l => l.userData.curve), { count: 90, speed: 0.6, size: 0.03, color: 0xff7a6e }); R.add(fl);
+    const fil = flow([curve([V3(0.3, -0.2, 0.4), V3(0.2, -0.7, 0.2), V3(0, -1.0, 0), V3(0.3, -1.6, 0.15), V3(1.3, -2.08, 0.1)]),
+      curve([V3(-0.4, 0, -0.3), V3(-0.25, -0.7, -0.2), V3(0, -1.0, 0), V3(0.3, -1.6, 0.15), V3(1.3, -2.08, 0.1)])], { count: 24, speed: 0.45, size: 0.028, color: 0xfff3b0 });
+    R.add(fil); api.anim((dt, k) => { fl.userData.update(dt, k); fil.userData.update(dt, k); });
+    api.part(aff, 'Afferent arteriole', 'Wider vessel bringing blood in. Its wall holds renin-making (juxtaglomerular) cells.', V3(-1.0, 1.6, 0.2));
+    api.part(eff, 'Efferent arteriole', 'Narrower vessel taking blood out. Angiotensin II constricts it; ACE inhibitors and ARBs relax it.', V3(1.0, 1.6, -0.1));
+    api.part(loops[2], 'Capillary loops', 'Where filtration happens; their wall is the filtration barrier (see the next model).', loops[2].userData.curve.getPointAt(0.45));
+    api.part(podo, 'Podocytes', 'Cells wrapping the capillaries with interlocking foot processes.', podo.children[6].position.clone());
+    api.part(mes, 'Mesangium', 'Supporting cells and matrix between the loops; IgA deposits here in IgA nephropathy.', V3(0.0, 0.3, 0.25));
+    api.part(caps, 'Bowman capsule and space', 'The cup and the space that collects filtrate.', V3(-0.7, -0.55, 0.45));
+    api.part(pt, 'Urinary pole and proximal tubule', 'Filtrate leaves here into the proximal tubule.', V3(0.5, -1.85, 0.25));
+    api.part(md, 'Macula densa', 'Salt-sensing cells of the distal tubule touching the vascular pole.', V3(0.05, 1.18, 0.55));
+    api.part(jg, 'Juxtaglomerular cells', 'Release renin when pressure or salt delivery falls.', V3(-0.45, 1.33, 0.25));
+    api.toggle('flow', 'Show blood and filtrate flow', true, on => { fl.visible = fil.visible = on; });
+    api.toggle('capsule', 'Bowman capsule', true, on => { caps.visible = on; });
+  },
+});
+
+/* ---- 6. Filtration barrier ---- */
+MODELS.push({
+  id: 'filtration-barrier', set: 'Microanatomy', title: 'The filtration barrier up close',
+  short: 'Fenestrated endothelium, basement membrane, podocyte slits',
+  plain: 'The wall of each glomerular capillary is a three-layer sieve. Water and small waste pass through; blood cells and albumin are held back. Protein in the urine (albuminuria) means this sieve is damaged.',
+  points: [
+    'Layer 1, fenestrated endothelium: open pores stop blood cells; its surface coat repels proteins.',
+    'Layer 2, glomerular basement membrane (GBM): type IV collagen gel, the main size barrier; abnormal in Alport syndrome.',
+    'Layer 3, podocyte foot processes with slit diaphragms (nephrin, podocin): the final filter; gene variants cause nephrotic syndrome.',
+    'Albumin is mostly kept back by size and charge; albuminuria is an early marker of barrier injury and of risk.',
+    'Lowering glomerular pressure (ACE inhibitor or ARB, SGLT2 inhibitor) reduces albuminuria.',
+  ],
+  view: { pos: [2.6, 1.2, 4.6], target: [0, 0.1, 0] },
+  build(api) {
+    const R = api.root;
+    const sh = new THREE.Shape(); sh.moveTo(-2, -1.2); sh.lineTo(2, -1.2); sh.lineTo(2, 1.2); sh.lineTo(-2, 1.2); sh.lineTo(-2, -1.2);
+    for (let x = -1.7; x <= 1.7; x += 0.42) for (let z = -0.9; z <= 0.9; z += 0.45) { const hole = new THREE.Path(); hole.absarc(x + ((Math.round(z * 10) % 2) * 0.12), z, 0.09, 0, Math.PI * 2, true); sh.holes.push(hole); }
+    const endo = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: false, curveSegments: 16 }), 0xe08a8a, { r: 0.6 });
+    endo.rotation.x = Math.PI / 2; endo.position.y = 0.8; R.add(endo);
+    const gbm = mesh(new THREE.BoxGeometry(4, 0.32, 2.4), C.gbm, { op: 0.82 }); gbm.position.y = 0.48; R.add(gbm);
+    const feet = new THREE.Group(); R.add(feet);
+    const xs = []; for (let x = -1.85; x <= 1.86; x += 0.28) xs.push(x);
+    xs.forEach((x, i) => { const f = mesh(new THREE.CapsuleGeometry(0.1, 2.1, 6, 16), i % 2 ? C.podo : 0x5a9468, { r: 0.6 }); f.rotation.x = Math.PI / 2; f.position.set(x, 0.18, 0); feet.add(f); });
+    const slits = new THREE.Group(); R.add(slits);
+    xs.slice(0, -1).forEach(x => { const s = mesh(new THREE.PlaneGeometry(0.08, 2.2), 0x2f4f3a, { op: 0.6, side: THREE.DoubleSide }); s.rotation.x = Math.PI / 2; s.position.set(x + 0.14, 0.1, 0); slits.add(s); });
+    const body = ball(1, 0x6aa77a, [0, -0.75, 0], { op: 0.85, scale: [1.2, 0.35, 0.8] }); R.add(body);
+    const rbc = new THREE.Group(); R.add(rbc);
+    [[-1.2, 1.55, 0.3], [0.2, 1.7, -0.4], [1.3, 1.5, 0.5]].forEach(p => { const t = mesh(new THREE.TorusGeometry(0.17, 0.08, 12, 24), 0xc0392b); t.position.set(...p); t.rotation.x = 1.2; rbc.add(t); });
+    const albP = [[-0.6, 1.3, 0.2], [0.8, 1.32, -0.3], [-1.5, 1.28, -0.5], [0.1, 1.27, 0.6]];
+    const alb = new THREE.Group(); R.add(alb); albP.forEach(p => alb.add(ball(0.09, 0x8e44ad, p)));
+    const paths = []; xs.slice(0, -1).forEach((x, i) => { if (i % 2) return; paths.push(curve([V3(x + 0.1, 1.6, (i % 3 - 1) * 0.4), V3(x + 0.12, 0.85, (i % 3 - 1) * 0.4), V3(x + 0.14, 0.45, (i % 3 - 1) * 0.4), V3(x + 0.14, 0.1, (i % 3 - 1) * 0.4), V3(x + 0.14, -0.35, (i % 3 - 1) * 0.4)])); });
+    const water = flow(paths, { count: 60, speed: 0.5, size: 0.035, color: 0x7fd3e6 }); R.add(water);
+    api.anim((dt, k) => { water.userData.update(dt, k); alb.children.forEach((a, i) => { a.position.y = 1.3 + 0.06 * Math.sin(performance.now() / 500 + i) * (k ? 1 : 0); }); });
+    api.part(endo, 'Fenestrated endothelium', 'Inner lining with open pores (about 70 to 100 nm): stops blood cells.', V3(1.95, 0.88, 1.1));
+    api.part(gbm, 'Glomerular basement membrane', 'Type IV collagen gel; the main size barrier. Abnormal in Alport syndrome; antibodies target it in anti-GBM disease.', V3(1.95, 0.48, 1.25));
+    api.part(feet, 'Podocyte foot processes', 'Interlocking feet of podocytes covering the outside of the capillary.', V3(1.85, 0.18, 1.2));
+    api.part(slits, 'Slit diaphragm', 'Zipper-like protein bridge (nephrin, podocin) between feet: the last filter.', V3(-0.25, 0.08, 1.15));
+    api.part(body, 'Podocyte cell body', 'Floats in Bowman space; podocytes cannot divide, so their loss is permanent.', V3(0.9, -0.8, 0.55));
+    api.part(alb, 'Albumin', 'Mostly kept in the blood by size and charge; albumin in urine marks injury.', V3(0.8, 1.42, -0.3));
+    api.part(rbc, 'Red blood cells', 'Too big for the endothelial pores. Red cells in urine suggest glomerular bleeding.', V3(1.3, 1.65, 0.5));
+    api.part(water, 'Water and small solutes', 'Pass freely: about 180 liters of filtrate a day.', V3(-1.6, -0.3, 0.4));
+    api.part(null, 'Capillary lumen (blood side)', '', V3(-1.9, 1.75, 0));
+    api.part(null, 'Bowman space (urine side)', '', V3(-1.9, -0.55, 0.9));
+    api.toggle('flow', 'Show filtration', true, on => { water.visible = on; });
+  },
+});
+
+/* ---- 7. Radiocephalic AV fistula ---- */
+MODELS.push({
+  id: 'av-fistula', set: 'Dialysis access and devices', title: 'Arteriovenous fistula (radiocephalic)',
+  short: 'Anastomosis, arterialized vein and needle placement',
+  plain: 'For dialysis, a surgeon joins an artery to a vein at the wrist. Fast arterial blood makes the vein grow big and strong so two needles can be placed in it at each session.',
+  points: [
+    'Radiocephalic fistula: the cephalic vein is joined end-to-side to the radial artery at the wrist.',
+    'Arterial blood flows up the vein, which enlarges and thickens over 6 to 8 weeks or more (maturation).',
+    'Rule of 6s (KDOQI): flow over 600 mL/min, diameter at least 6 mm, no deeper than 6 mm, at about 6 weeks.',
+    'The arterial needle draws blood to the machine; the venous needle, placed farther up and pointing toward the heart, returns it.',
+    'Feel for a continuous thrill and listen for a continuous bruit at every session.',
+  ],
+  view: { pos: [0.0, 0.4, 5.6], target: [0, 0, 0] },
+  build(api) {
+    const R = api.root;
+    const arm = tube([V3(-3.0, 0, 0), V3(0, 0.02, 0), V3(3.0, 0.05, 0)], 0.6, C.skin, { r1: 0.82, op: 0.22, seg: 60, rs: 40 }); arm.renderOrder = 4; R.add(arm);
+    const hand = ball(1, C.skin, [-3.45, 0, 0], { op: 0.18, scale: [0.6, 0.75, 0.4] }); R.add(hand);
+    const rad = tube([V3(3.0, 0.3, 0.05), V3(0, 0.3, 0.08), V3(-2.0, 0.28, 0.1), V3(-3.2, 0.3, 0.05)], 0.06, C.artery, { r1: 0.05 }); R.add(rad);
+    const uln = tube([V3(3.0, -0.35, -0.05), V3(0, -0.4, -0.05), V3(-3.2, -0.38, -0.05)], 0.055, C.artery, { op: 0.6 }); R.add(uln);
+    const A = V3(-2.0, 0.28, 0.16);
+    const vein = tube([A, V3(-1.8, 0.33, 0.34), V3(-1.2, 0.36, 0.45), V3(0, 0.4, 0.5), V3(1.5, 0.38, 0.5), V3(3.0, 0.36, 0.45)], 0.07, C.vein, { r1: 0.15, ease: t => Math.min(1, t * 2.2), seg: 120 }); R.add(vein);
+    const stump = tube([V3(-2.45, 0.34, 0.36), V3(-2.12, 0.33, 0.3)], 0.05, C.vein, { seg: 8 }); R.add(stump);
+    const lig = cyl(0.065, 0.065, 0.03, 0x333333); between(lig, V3(-2.12, 0.33, 0.3), V3(-2.08, 0.33, 0.29)); R.add(lig);
+    const needle = (x, dir, color) => {
+      const g = new THREE.Group(), base = V3(x, 0.4, 0.5), tipLen = 0.55;
+      const d = V3(dir * Math.cos(0.45), 0, -Math.sin(0.45)).normalize();
+      const tip = base.clone().addScaledVector(d, 0.12), back = base.clone().addScaledVector(d, -tipLen);
+      g.add(between(cyl(0.012, 0.012, tipLen + 0.12, 0xc7ccd3, { r: 0.25 }), back, tip));
+      const hub = cyl(0.05, 0.05, 0.18, color); between(hub, back.clone().addScaledVector(d, -0.18), back); g.add(hub);
+      const w1 = mesh(new THREE.BoxGeometry(0.3, 0.02, 0.12), color); w1.position.copy(back); g.add(w1);
+      return g;
+    };
+    const nA = needle(-0.6, -1, C.artery); R.add(nA);   // arterial needle, pointing toward the anastomosis
+    const nV = needle(1.6, 1, C.vein); R.add(nV);        // venous needle, pointing toward the heart
+    const pa = curve([V3(3.0, 0.3, 0.05), V3(0, 0.3, 0.08), V3(-1.95, 0.28, 0.1), V3(-1.8, 0.33, 0.34), V3(-1.2, 0.36, 0.45), V3(0, 0.4, 0.5), V3(1.5, 0.38, 0.5), V3(3.0, 0.36, 0.45)]);
+    const pb = curve([V3(3.0, 0.3, 0.05), V3(0, 0.3, 0.08), V3(-2.0, 0.28, 0.1), V3(-3.2, 0.3, 0.05)]);
+    const fl = flow([pa, pa, pa, pb], { count: 80, speed: 1.2, size: 0.035, color: 0xff6b5e }); R.add(fl);
+    api.anim((dt, k) => fl.userData.update(dt, k));
+    api.part(rad, 'Radial artery', 'Supplies the fistula; flow runs from elbow to wrist.', V3(1.0, 0.36, 0.1));
+    api.part(vein, 'Arterialized cephalic vein', 'Enlarges and thickens with arterial flow; this is where the needles go.', V3(0.6, 0.5, 0.62));
+    api.part(vein, 'Anastomosis', 'Vein end joined to the side of the radial artery near the wrist.', V3(-2.0, 0.3, 0.3));
+    api.part(stump, 'Ligated distal vein', 'The vein end toward the hand is tied off.', V3(-2.35, 0.4, 0.45));
+    api.part(nA, 'Arterial needle (red)', 'Draws blood to the dialyzer; placed a safe distance from the anastomosis.', V3(-0.4, 0.42, 0.75));
+    api.part(nV, 'Venous needle (blue)', 'Returns cleaned blood; placed higher up, pointing toward the heart.', V3(1.3, 0.42, 0.78));
+    api.part(uln, 'Ulnar artery', 'Second artery to the hand: check hand circulation before surgery.', V3(0.5, -0.4, 0.0));
+    api.part(arm, 'Skin and depth', 'For easy needling the vein should lie within about 6 mm of the skin.', V3(2.4, 0.72, 0.45));
+    api.toggle('flow', 'Show blood flow', true, on => { fl.visible = on; });
+    api.toggle('needles', 'Needles', true, on => { nA.visible = nV.visible = on; });
+  },
+});
+
+/* ---- 8. Tunneled cuffed dialysis catheter (right internal jugular) ---- */
+MODELS.push({
+  id: 'tunneled-catheter', set: 'Dialysis access and devices', title: 'Tunneled dialysis catheter (right IJ)',
+  short: 'Exit site, cuff, tunnel, internal jugular, tip in the right atrium',
+  plain: 'A long-term dialysis catheter leaves the skin on the upper chest, runs under the skin over the collarbone, enters the big neck vein low in the neck, and its tip sits in the upper heart chamber. A felt cuff under the skin anchors it and blocks germs.',
+  points: [
+    'Front view: the patient\'s right is on the image left; the whole catheter stays on the patient\'s right.',
+    'Exit site on the right upper chest below the clavicle; the Dacron cuff sits inside the tunnel just above it.',
+    'The tunnel runs over (in front of) the clavicle and makes one smooth curve into the low right internal jugular vein.',
+    'Inside: internal jugular vein, right brachiocephalic vein, superior vena cava, tip in the upper to mid right atrium.',
+    'The right side is preferred: the left brachiocephalic vein is long and crosses the midline, so left-sided catheters work less well.',
+  ],
+  view: { pos: [-0.9, 1.1, 5.6], target: [-0.25, 1.15, 0.2] },
+  build(api) {
+    const R = api.root;
+    const torso = mesh(new THREE.CylinderGeometry(1.5, 1.4, 3.0, 48, 1, true), C.skin, { op: 0.16, side: THREE.DoubleSide }); torso.scale.z = 0.55; torso.position.y = 0.55; torso.renderOrder = 5; R.add(torso);
+    const neck = mesh(new THREE.CylinderGeometry(0.5, 0.55, 1.1, 32, 1, true), C.skin, { op: 0.16, side: THREE.DoubleSide }); neck.position.y = 2.55; neck.renderOrder = 5; R.add(neck);
+    const clR = tube([V3(-0.16, 1.75, 0.46), V3(-0.6, 1.8, 0.4), V3(-1.0, 1.92, 0.22), V3(-1.38, 1.98, 0.0)], 0.06, C.bone, { r: 0.8 }); R.add(clR);
+    const clL = tube([V3(0.16, 1.75, 0.46), V3(0.6, 1.8, 0.4), V3(1.0, 1.92, 0.22), V3(1.38, 1.98, 0.0)], 0.06, C.bone, { r: 0.8 }); R.add(clL);
+    const stern = mesh(new THREE.BoxGeometry(0.28, 1.6, 0.1), C.bone, { r: 0.8, op: 0.7 }); stern.position.set(0, 0.95, 0.48); R.add(stern);
+    const heart = ball(1, C.heart, [0.18, 0.15, 0.0], { op: 0.3, scale: [0.72, 0.58, 0.48] }); heart.renderOrder = 3; R.add(heart);
+    const ra = ball(0.26, 0x5a4aa0, [-0.28, 0.28, 0.1], { op: 0.55 }); R.add(ra);
+    const ijR = tube([V3(-0.33, 3.05, 0.04), V3(-0.35, 2.3, 0.07), V3(-0.37, 1.7, 0.1)], 0.085, C.vein, { op: 0.55 }); R.add(ijR);
+    const ijL = tube([V3(0.33, 3.05, 0.04), V3(0.35, 2.3, 0.07), V3(0.37, 1.7, 0.1)], 0.08, C.vein, { op: 0.45 }); R.add(ijL);
+    const scR = tube([V3(-1.25, 1.82, 0.05), V3(-0.7, 1.72, 0.1), V3(-0.37, 1.7, 0.1)], 0.07, C.vein, { op: 0.45 }); R.add(scR);
+    const scL = tube([V3(1.25, 1.82, 0.05), V3(0.7, 1.72, 0.1), V3(0.37, 1.7, 0.1)], 0.07, C.vein, { op: 0.45 }); R.add(scL);
+    const bcR = tube([V3(-0.37, 1.7, 0.1), V3(-0.3, 1.45, 0.13), V3(-0.24, 1.2, 0.14)], 0.1, C.vein, { op: 0.5 }); R.add(bcR);
+    const bcL = tube([V3(0.37, 1.7, 0.1), V3(0.15, 1.5, 0.2), V3(-0.24, 1.2, 0.14)], 0.09, C.vein, { op: 0.45 }); R.add(bcL);
+    const svc = tube([V3(-0.24, 1.2, 0.14), V3(-0.25, 0.85, 0.13), V3(-0.27, 0.5, 0.12)], 0.12, C.vein, { op: 0.5 }); R.add(svc);
+    const car = tube([V3(-0.16, 3.05, -0.05), V3(-0.17, 2.2, -0.05), V3(-0.12, 1.45, -0.08)], 0.055, C.artery, { op: 0.35 }); R.add(car);
+    const arch = tube([V3(0.05, 0.5, -0.05), V3(0.0, 1.15, -0.08), V3(0.3, 1.2, -0.25), V3(0.4, 0.6, -0.35)], 0.11, C.artery, { op: 0.3 }); R.add(arch);
+    // catheter path, in order (anatomy lock)
+    const E = V3(-0.75, 0.95, 0.66), CF = V3(-0.7, 1.16, 0.62);
+    const cpts = [E, CF, V3(-0.62, 1.45, 0.6), V3(-0.52, 1.85, 0.56), V3(-0.46, 2.12, 0.46), V3(-0.4, 2.24, 0.28), V3(-0.36, 2.12, 0.12), V3(-0.355, 1.95, 0.08),
+      V3(-0.37, 1.7, 0.1), V3(-0.3, 1.45, 0.13), V3(-0.24, 1.2, 0.14), V3(-0.25, 0.85, 0.13), V3(-0.27, 0.5, 0.12), V3(-0.28, 0.26, 0.11)];
+    const cath = tube(cpts, 0.032, C.cath, { seg: 260, r: 0.35 }); R.add(cath);
+    const cuff = cyl(0.052, 0.052, 0.13, C.cuff, { r: 0.95 }); between(cuff, V3(-0.715, 1.1, 0.63), V3(-0.685, 1.22, 0.615)); R.add(cuff);
+    const hub = cyl(0.06, 0.05, 0.14, 0xdddddd); between(hub, V3(-0.75, 0.82, 0.72), E); R.add(hub);
+    const limb = (dx, col) => { const g = new THREE.Group(); g.add(tube([V3(-0.75, 0.82, 0.72), V3(-0.75 + dx, 0.6, 0.76), V3(-0.75 + dx * 1.4, 0.35, 0.78)], 0.022, 0xeeeeee, { seg: 24 }));
+      const cl = mesh(new THREE.BoxGeometry(0.12, 0.05, 0.08), col); cl.position.set(-0.75 + dx * 1.2, 0.5, 0.775); g.add(cl);
+      const cap = cyl(0.035, 0.035, 0.08, col); cap.position.set(-0.75 + dx * 1.4, 0.31, 0.78); g.add(cap); return g; };
+    const red = limb(-0.08, 0xd03a2f), blue = limb(0.08, 0x2f63c0); R.add(red, blue);
+    const exitRing = mesh(new THREE.TorusGeometry(0.06, 0.012, 8, 24), 0x8a4b3a); exitRing.position.copy(E); exitRing.position.z += 0.005; R.add(exitRing);
+    api.part(exitRing, 'Exit site', 'Right upper chest below the clavicle; keep it clean and dry.', E.clone().add(V3(-0.12, -0.02, 0.05)));
+    api.part(cuff, 'Dacron cuff (under the skin)', 'Felt cuff inside the tunnel: tissue grows into it, anchoring the catheter and sealing the tunnel against infection.', V3(-0.62, 1.2, 0.66));
+    api.part(cath, 'Subcutaneous tunnel', 'Runs under the skin and over (in front of) the clavicle.', V3(-0.55, 1.6, 0.62));
+    api.part(cath, 'Venotomy loop into the internal jugular', 'One smooth curve entering the low right internal jugular vein.', V3(-0.42, 2.25, 0.3));
+    api.part(ijR, 'Right internal jugular vein', 'Lateral to the carotid artery; the preferred vein for dialysis catheters.', V3(-0.36, 2.6, 0.1));
+    api.part(bcR, 'Right brachiocephalic vein', 'Short and straight path to the superior vena cava.', V3(-0.3, 1.45, 0.2));
+    api.part(svc, 'Superior vena cava', 'Carries the catheter into the right atrium.', V3(-0.26, 0.85, 0.2));
+    api.part(ra, 'Catheter tip in the right atrium', 'Tip sits in the upper to mid right atrium for the best flow.', V3(-0.3, 0.26, 0.24));
+    api.part(red, 'Arterial limb (red)', 'Draws blood out to the machine.', V3(-0.88, 0.4, 0.8));
+    api.part(blue, 'Venous limb (blue)', 'Returns blood to the patient.', V3(-0.6, 0.4, 0.8));
+    api.part(bcL, 'Left brachiocephalic vein', 'Long and crosses the midline: why left-sided catheters are a second choice.', V3(0.1, 1.5, 0.25));
+    api.part(clR, 'Clavicle', 'The tunnel passes in front of it, never under it.', V3(-1.0, 1.98, 0.25));
+    api.toggle('skin', 'Skin outline', true, on => { torso.visible = neck.visible = on; });
+  },
+});
+
+/* ---- 9. Dialyzer hollow fibers ---- */
+MODELS.push({
+  id: 'dialyzer', set: 'Dialysis access and devices', title: 'Dialyzer: hollow fibers and countercurrent flow',
+  short: 'Blood inside the fibers, dialysate outside, opposite directions',
+  plain: 'A dialyzer is a tube packed with thousands of hair-thin hollow fibers. Blood runs inside the fibers; cleaning fluid (dialysate) runs outside them the opposite way. Waste moves across the fiber walls from blood into the fluid.',
+  points: [
+    'Blood enters at one end cap and leaves at the other, flowing inside thousands of hollow fibers.',
+    'Dialysate flows outside the fibers in the opposite direction (countercurrent), keeping a concentration gradient along the whole length.',
+    'Solutes move by diffusion across the semipermeable fiber wall; water is removed by ultrafiltration (pressure).',
+    'Dialysate enters at the end where blood leaves, and exits at the end where blood enters.',
+    'High-flux membranes have larger pores that also clear middle molecules such as beta-2 microglobulin.',
+  ],
+  view: { pos: [2.6, 0.6, 4.4], target: [0, 0, 0] },
+  build(api) {
+    const R = api.root, H = 3.0, RAD = 0.55;
+    const back = mesh(new THREE.CylinderGeometry(RAD, RAD, H, 48, 1, true, Math.PI / 2, Math.PI), 0xd5dde6, { op: 0.35, side: THREE.DoubleSide }); R.add(back);
+    const front = mesh(new THREE.CylinderGeometry(RAD, RAD, H, 48, 1, true, -Math.PI / 2, Math.PI), 0xd5dde6, { op: 0.12, side: THREE.DoubleSide }); front.renderOrder = 5; R.add(front);
+    const fibers = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.028, 0.028, H - 0.3, 8, 1, true), mat(0xf3efe6, { op: 0.7, side: THREE.DoubleSide }), 120);
+    const fpos = []; let n = 0; const m4 = new THREE.Matrix4();
+    for (let r = 0.06; r < RAD - 0.06 && n < 120; r += 0.09) { const k = Math.max(1, Math.round((2 * Math.PI * r) / 0.09)); for (let i = 0; i < k && n < 120; i++) { const a = (i / k) * 2 * Math.PI; fpos.push([Math.cos(a) * r, Math.sin(a) * r]); m4.makeTranslation(fpos[n][0], 0, fpos[n][1]); fibers.setMatrixAt(n++, m4); } }
+    fibers.count = n; R.add(fibers);
+    const pot = (y) => { const p = cyl(RAD, RAD, 0.12, 0xe8dcc0, { r: 0.9 }); p.position.y = y; R.add(p); return p; };
+    const potT = pot(H / 2 - 0.08), potB = pot(-H / 2 + 0.08);
+    const capT = mesh(new THREE.SphereGeometry(RAD, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), 0x2f63c0, { op: 0.85 }); capT.scale.y = 0.45; capT.position.y = H / 2; R.add(capT);
+    const capB = mesh(new THREE.SphereGeometry(RAD, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), 0xd03a2f, { op: 0.85 }); capB.scale.y = 0.45; capB.position.y = -H / 2; R.add(capB);
+    const bOut = tube([V3(0, H / 2 + 0.2, 0), V3(0, H / 2 + 0.9, 0)], 0.09, 0x2f63c0, { seg: 8 }); R.add(bOut);
+    const bIn = tube([V3(0, -H / 2 - 0.9, 0), V3(0, -H / 2 - 0.2, 0)], 0.09, 0xd03a2f, { seg: 8 }); R.add(bIn);
+    const dIn = tube([V3(RAD, H / 2 - 0.45, 0), V3(RAD + 0.55, H / 2 - 0.45, 0)], 0.09, C.teal, { seg: 8 }); R.add(dIn);
+    const dOut = tube([V3(RAD, -H / 2 + 0.45, 0), V3(RAD + 0.55, -H / 2 + 0.45, 0)], 0.09, 0xb07d1a, { seg: 8 }); R.add(dOut);
+    const bpaths = fpos.filter((_, i) => i % 3 === 0).map(p => curve([V3(0, -H / 2 - 0.9, 0), V3(p[0] * 0.5, -H / 2 - 0.1, p[1] * 0.5), V3(p[0], -H / 2 + 0.2, p[1]), V3(p[0], H / 2 - 0.2, p[1]), V3(p[0] * 0.5, H / 2 + 0.1, p[1] * 0.5), V3(0, H / 2 + 0.9, 0)]));
+    const dpaths = []; for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2, r = 0.12 + 0.3 * ((i * 7) % 10) / 10; dpaths.push(curve([V3(RAD + 0.55, H / 2 - 0.45, 0), V3(RAD - 0.05, H / 2 - 0.45, 0), V3(Math.cos(a) * r + 0.04, H / 2 - 0.55, Math.sin(a) * r + 0.04), V3(Math.cos(a) * r + 0.04, -H / 2 + 0.55, Math.sin(a) * r + 0.04), V3(RAD - 0.05, -H / 2 + 0.45, 0), V3(RAD + 0.55, -H / 2 + 0.45, 0)])); }
+    const fb = flow(bpaths, { count: 90, speed: 0.7, size: 0.026, color: 0xff5a4e }); R.add(fb);
+    const fd = flow(dpaths, { count: 60, speed: 0.7, size: 0.024, color: 0x4fd1c5 }); R.add(fd);
+    api.anim((dt, k) => { fb.userData.update(dt, k); fd.userData.update(dt, k); });
+    api.part(bIn, 'Blood in (arterial line)', 'Blood from the patient enters the lower end cap.', V3(0.18, -H / 2 - 0.7, 0));
+    api.part(bOut, 'Blood out (venous line)', 'Cleaned blood leaves the upper end cap back to the patient.', V3(0.18, H / 2 + 0.7, 0));
+    api.part(dIn, 'Dialysate in', 'Enters at the end where blood leaves (countercurrent).', V3(RAD + 0.55, H / 2 - 0.3, 0));
+    api.part(dOut, 'Spent dialysate out', 'Leaves at the end where blood enters, carrying the removed waste.', V3(RAD + 0.55, -H / 2 + 0.3, 0));
+    api.part(fibers, 'Hollow fibers', 'Thousands of hair-thin semipermeable tubes; blood flows inside them.', V3(-0.3, 0.3, 0.45));
+    api.part(back, 'Dialysate compartment', 'Space outside the fibers where dialysate flows.', V3(-0.5, -0.4, -0.25));
+    api.part(potT, 'Potting (end seal)', 'Resin that seals the fiber bundle and separates blood from dialysate.', V3(0.55, H / 2 - 0.08, 0.2));
+    api.part(capT, 'Header (end cap)', 'Distributes blood into, and collects it from, all the fibers.', V3(-0.4, H / 2 + 0.18, 0.2));
+    api.toggle('flow', 'Show flows', true, on => { fb.visible = fd.visible = on; });
+  },
+});
+
+/* ---- 10. Peritoneal dialysis catheter ---- */
+MODELS.push({
+  id: 'pd-catheter', set: 'Dialysis access and devices', title: 'Peritoneal dialysis catheter',
+  short: 'Exit site, two cuffs, coiled tip deep in the pelvis',
+  plain: 'For peritoneal dialysis, a soft tube passes through the belly wall into the abdominal cavity. Cleaning fluid is run in through it, sits for a few hours using the belly lining as a filter, then drains out.',
+  points: [
+    'The exit site points downward, which helps drainage and lowers the risk of infection.',
+    'Superficial cuff in the fat about 2 cm inside the exit site; deep cuff in the rectus muscle, outside the peritoneum.',
+    'The intraperitoneal segment runs down the front of the abdomen to a coiled tip deep in the pelvis.',
+    'The tip lies in the rectovesical pouch (men) or pouch of Douglas (women): between the bladder in front and the rectum behind.',
+    'The peritoneum, a large lining full of capillaries, acts as the dialysis membrane.',
+  ],
+  view: { pos: [3.6, 0.4, 3.6], target: [0, -0.5, 0.2] },
+  build(api) {
+    const R = api.root;
+    const body = ball(1, C.skin, [0, -0.4, 0], { op: 0.14, side: THREE.DoubleSide, scale: [1.5, 1.9, 1.05] }); body.renderOrder = 6; R.add(body);
+    const peri = ball(1, 0x8fb7c9, [0, -0.45, 0.02], { op: 0.16, side: THREE.DoubleSide, scale: [1.28, 1.65, 0.8] }); peri.renderOrder = 5; R.add(peri);
+    const rect = mesh(new THREE.BoxGeometry(0.42, 2.6, 0.1), C.muscle, { op: 0.55 }); rect.position.set(0.3, -0.35, 0.87); R.add(rect);
+    const rectL = mesh(new THREE.BoxGeometry(0.42, 2.6, 0.1), C.muscle, { op: 0.55 }); rectL.position.set(-0.3, -0.35, 0.87); R.add(rectL);
+    const umb = mesh(new THREE.TorusGeometry(0.06, 0.02, 8, 20), 0x8a5a4a); umb.position.set(0, 0, 1.04); R.add(umb);
+    const bladder = ball(1, 0xe8d57a, [0, -1.55, 0.45], { op: 0.75, scale: [0.42, 0.32, 0.32] }); R.add(bladder);
+    const rectum = tube([V3(0.2, -0.2, -0.55), V3(0.05, -1.2, -0.55), V3(0, -2.05, -0.35)], 0.17, 0x9b5b4b, { op: 0.8 }); R.add(rectum);
+    const bowel = new THREE.Group(); R.add(bowel);
+    for (let i = 0; i < 5; i++) bowel.add(tube([V3(-0.8, 0.6 - i * 0.28, -0.1), V3(0, 0.75 - i * 0.28, 0.2), V3(0.7, 0.55 - i * 0.28, -0.05)], 0.11, 0xd99a86, { op: 0.35, seg: 32 }));
+    const E = V3(0.62, -0.42, 1.02);
+    const pts = [V3(0.7, -0.95, 1.1), V3(0.66, -0.6, 1.08), E, V3(0.55, -0.25, 0.98), V3(0.45, -0.08, 0.9), V3(0.38, 0.0, 0.84), V3(0.34, -0.05, 0.74), V3(0.3, -0.6, 0.62), V3(0.18, -1.2, 0.3), V3(0.05, -1.6, 0.02)];
+    const cath = tube(pts, 0.035, C.cath, { seg: 160, r: 0.35 }); R.add(cath);
+    const coil = []; for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2.2; coil.push(V3(0.05 + Math.sin(a) * 0.17, -1.6 - (1 - Math.cos(a)) * 0.17, 0.02 + i * 0.002)); }
+    const tip = tube(coil, 0.035, C.cath, { seg: 80, r: 0.35 }); R.add(tip);
+    const cuffS = cyl(0.055, 0.055, 0.12, C.cuff, { r: 0.95 }); between(cuffS, V3(0.57, -0.3, 1.0), V3(0.52, -0.2, 0.97)); R.add(cuffS);
+    const cuffD = cyl(0.055, 0.055, 0.12, C.cuff, { r: 0.95 }); between(cuffD, V3(0.4, -0.04, 0.88), V3(0.36, 0.0, 0.84)); R.add(cuffD);
+    api.part(cath, 'Exit site (points downward)', 'Downward exit lets sweat and fluid drain away from the tunnel.', E.clone().add(V3(0.08, -0.05, 0.08)));
+    api.part(cuffS, 'Superficial cuff', 'In the fat about 2 cm inside the exit site.', V3(0.62, -0.2, 1.06));
+    api.part(cuffD, 'Deep cuff', 'In the rectus muscle, just outside the peritoneum; seals the entry.', V3(0.45, 0.06, 0.92));
+    api.part(rect, 'Rectus abdominis muscle', 'The catheter passes through it (paramedian approach).', V3(0.3, 0.5, 0.95));
+    api.part(peri, 'Peritoneum (the dialysis membrane)', 'A large lining full of capillaries; waste and water cross it into the dialysate.', V3(-1.0, -0.2, 0.5));
+    api.part(tip, 'Coiled tip in the pelvis', 'Rests in the rectovesical pouch or pouch of Douglas, the lowest part of the cavity.', V3(0.25, -1.75, 0.1));
+    api.part(bladder, 'Bladder (in front)', 'Empty the bladder before catheter insertion.', V3(-0.25, -1.55, 0.7));
+    api.part(rectum, 'Rectum (behind)', 'Constipation can push the catheter out of place: treat it.', V3(-0.1, -1.4, -0.7));
+    api.part(bowel, 'Bowel loops', 'Float in the cavity; the catheter tip lies below them.', V3(-0.6, 0.4, 0.2));
+    api.toggle('skin', 'Body outline', true, on => { body.visible = on; });
+    api.toggle('bowel', 'Bowel loops', true, on => { bowel.visible = on; });
+  },
+});
+
+/* ---- 11. Heart and kidney ---- */
+MODELS.push({
+  id: 'heart-kidney', set: 'Kidney and the body', title: 'Heart and kidney (cardiorenal)',
+  short: 'Forward flow, venous congestion and the salt-retention loop',
+  plain: 'The heart and kidneys depend on each other. A weak heart sends less blood forward and, more importantly, backs blood up into the veins; the kidneys then hold salt and water, which strains the heart further.',
+  points: [
+    'The kidneys receive about a fifth of the cardiac output through the renal arteries.',
+    'Venous congestion (high right atrial pressure) raises renal venous pressure and lowers kidney perfusion pressure.',
+    'The kidney sits in a tight capsule, so congestion raises its interstitial pressure and lowers the filtration rate.',
+    'Low effective flow activates renin-angiotensin-aldosterone and the sympathetic system: salt and water retention worsens congestion.',
+    'Decongestion often improves kidney function in heart failure; a modest creatinine rise during decongestion is not always harmful.',
+  ],
+  view: { pos: [0.2, 0.5, 6.4], target: [0, 0.3, 0] },
+  build(api) {
+    const R = api.root;
+    const heart = ball(1, C.heart, [0.2, 2.25, 0.25], { scale: [0.62, 0.72, 0.52] }); heart.rotation.z = -0.5; R.add(heart);
+    const raB = ball(0.28, 0x8a2f3a, [-0.3, 2.55, 0.25]); R.add(raB);
+    const aorta = tube([V3(0.25, 2.7, 0.15), V3(0.35, 3.2, 0.0), V3(0.6, 3.15, -0.25), V3(0.3, 2.4, -0.4), V3(0.15, 0.5, -0.35), V3(0.12, -1.6, -0.3)], 0.13, C.artery, { seg: 160 }); R.add(aorta);
+    const ivcG = new THREE.Group(); R.add(ivcG);
+    const ivcPts = [V3(-0.3, -1.6, -0.2), V3(-0.35, 0.5, -0.2), V3(-0.33, 2.0, 0.05), V3(-0.3, 2.45, 0.2)];
+    let ivc = tube(ivcPts, 0.14, C.vein, { seg: 120 }); ivcG.add(ivc);
+    const kL = kidney(-1); kL.scale.setScalar(0.55); kL.position.set(1.05, 0.2, -0.3); kL.rotation.set(-0.2, 0.45, 0.22); R.add(kL);
+    const kR = kidney(1); kR.scale.setScalar(0.55); kR.position.set(-1.05, 0.0, -0.3); kR.rotation.set(-0.2, -0.45, -0.22); R.add(kR);
+    const raL = tube([V3(0.15, 0.3, -0.35), V3(0.85, 0.22, -0.3)], 0.05, C.artery, { seg: 24 }); R.add(raL);
+    const raR = tube([V3(0.13, 0.25, -0.35), V3(-0.85, 0.05, -0.32)], 0.05, C.artery, { seg: 24 }); R.add(raR);
+    const vg = new THREE.Group(); R.add(vg);
+    const mkVeins = (r) => { vg.clear(); vg.add(tube([V3(0.85, 0.15, -0.18), V3(0.1, 0.18, 0.0), V3(-0.33, 0.2, -0.15)], r, C.vein, { seg: 24 })); vg.add(tube([V3(-0.85, -0.02, -0.2), V3(-0.33, 0.1, -0.18)], r, C.vein, { seg: 16 })); };
+    mkVeins(0.06);
+    const fa = flow([aorta.userData.curve, curve([V3(0.3, 2.4, -0.4), V3(0.15, 0.5, -0.35), V3(0.15, 0.3, -0.35), V3(0.85, 0.22, -0.3)]), curve([V3(0.3, 2.4, -0.4), V3(0.15, 0.5, -0.35), V3(0.13, 0.25, -0.35), V3(-0.85, 0.05, -0.32)])], { count: 70, speed: 1.2, size: 0.04, color: 0xff5a4e });
+    const fv = flow([curve(ivcPts), curve([V3(0.85, 0.15, -0.18), V3(0.1, 0.18, 0.0), V3(-0.33, 0.25, -0.15), V3(-0.33, 2.0, 0.05), V3(-0.3, 2.45, 0.2)])], { count: 50, speed: 1.0, size: 0.04, color: 0x6f9bff });
+    R.add(fa, fv); let cong = false;
+    api.anim((dt, k) => { fa.userData.update(dt, k * (cong ? 0.6 : 1)); fv.userData.update(dt, k * (cong ? 0.4 : 1)); });
+    api.part(heart, 'Heart', 'Pumps about 5 liters a minute; about a fifth goes to the kidneys.', V3(0.55, 2.3, 0.6));
+    api.part(raB, 'Right atrium', 'When its pressure rises, the back-pressure travels down the inferior vena cava to the kidneys.', V3(-0.5, 2.7, 0.4));
+    api.part(aorta, 'Aorta (forward flow)', 'Low cardiac output lowers kidney perfusion.', V3(0.15, 1.2, -0.25));
+    api.part(ivc, 'Inferior vena cava', 'Carries kidney blood back to the heart; it widens with congestion.', V3(-0.35, 1.2, -0.1));
+    api.part(vg, 'Renal veins', 'High venous pressure here lowers the pressure gradient across the kidney.', V3(0.45, 0.2, 0.05));
+    api.part(kR, 'Kidney in a tight capsule', 'Congestion raises pressure inside the kidney and lowers filtration.', V3(-1.25, -0.2, 0.1));
+    api.part(kL, 'Salt-retention loop', 'Renin-angiotensin-aldosterone and sympathetic activation make the kidney hold salt and water, worsening congestion.', V3(1.3, 0.05, 0.1));
+    api.toggle('cong', 'Venous congestion', false, on => {
+      cong = on; ivcG.remove(ivc); ivc = tube(ivcPts, on ? 0.24 : 0.14, C.vein, { seg: 120 }); ivcG.add(ivc); mkVeins(on ? 0.1 : 0.06);
+      [kL, kR].forEach(k => { k.material.color.setHex(on ? 0x8e4a72 : C.capsule); k.scale.setScalar(on ? 0.6 : 0.55); });
+    });
+  },
+});
+
+/* ---- 12. Liver and kidney ---- */
+MODELS.push({
+  id: 'liver-kidney', set: 'Kidney and the body', title: 'Liver and kidney (hepatorenal)',
+  short: 'Portal hypertension, splanchnic pooling, ascites, kidney vasoconstriction',
+  plain: 'In advanced liver scarring (cirrhosis), blood pools in the gut vessels and fluid leaks into the belly. The body senses too little blood in the arteries and tightens the kidney arteries, which can make the kidneys fail even though they are not damaged.',
+  points: [
+    'Cirrhosis raises portal pressure; nitric oxide and other mediators dilate the splanchnic (gut) arteries.',
+    'Blood pools in the splanchnic bed and effective arterial blood volume falls.',
+    'Renin-angiotensin-aldosterone, the sympathetic system and vasopressin are activated: salt and water retention, ascites and low sodium.',
+    'The renal arteries constrict, and the filtration rate falls (hepatorenal syndrome, HRS-AKI).',
+    'Management: stop diuretics and nephrotoxins (including NSAIDs), give albumin, and in HRS-AKI a vasoconstrictor such as terlipressin; liver transplant is definitive.',
+  ],
+  view: { pos: [0.4, 0.6, 6.2], target: [0, 0.2, 0] },
+  build(api) {
+    const R = api.root;
+    const liver = ball(1, C.liver, [-0.75, 1.75, 0.3], { scale: [1.25, 0.6, 0.85], r: 0.85 }); R.add(liver);
+    const nod = new THREE.Group(); R.add(nod);
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, b = (i % 5) / 5; nod.add(ball(0.11, 0x6f2c24, [-0.75 + Math.cos(a) * 1.05 * (0.6 + b * 0.4), 1.75 + Math.sin(a * 1.3) * 0.35, 0.3 + Math.sin(a) * 0.55], { r: 0.9 })); }
+    const gut = new THREE.Group(); R.add(gut);
+    for (let i = 0; i < 4; i++) gut.add(tube([V3(-0.9, 0.5 - i * 0.32, 0.45), V3(0, 0.62 - i * 0.32, 0.6), V3(0.9, 0.48 - i * 0.32, 0.45)], 0.13, 0xd99a86, { op: 0.8, seg: 32 }));
+    const aorta = tube([V3(0.15, 2.6, -0.4), V3(0.15, -1.5, -0.35)], 0.12, C.artery, { seg: 40 }); R.add(aorta);
+    const sma = tube([V3(0.15, 0.9, -0.33), V3(0.1, 0.6, 0.1), V3(0.0, 0.2, 0.4)], 0.07, C.artery, { r1: 0.11, seg: 32 }); R.add(sma);
+    const portal = tube([V3(0.0, 0.1, 0.35), V3(-0.2, 0.7, 0.25), V3(-0.5, 1.4, 0.25)], 0.11, 0x5a4aa0, { r1: 0.14, seg: 40 }); R.add(portal);
+    const kL = kidney(-1); kL.scale.setScalar(0.5); kL.position.set(1.0, 0.45, -0.45); kL.rotation.set(-0.2, 0.45, 0.22); R.add(kL);
+    const kR = kidney(1); kR.scale.setScalar(0.5); kR.position.set(-1.0, 0.25, -0.45); kR.rotation.set(-0.2, -0.45, -0.22); R.add(kR);
+    const rg = new THREE.Group(); R.add(rg);
+    const mkRA = (r) => { rg.clear(); rg.add(tube([V3(0.15, 0.5, -0.38), V3(0.8, 0.48, -0.4)], r, C.artery, { seg: 16 })); rg.add(tube([V3(0.15, 0.45, -0.38), V3(-0.8, 0.28, -0.4)], r, C.artery, { seg: 16 })); };
+    mkRA(0.05);
+    const asc = ball(1, 0x7fc4e6, [0, -0.55, 0.25], { op: 0.28, scale: [1.35, 0.75, 0.8] }); asc.renderOrder = 4; R.add(asc);
+    const fs = flow([sma.userData.curve, portal.userData.curve], { count: 40, speed: 0.6, size: 0.04, color: 0xff7a6e }); R.add(fs);
+    api.anim((dt, k) => fs.userData.update(dt, k));
+    api.part(liver, 'Cirrhotic liver', 'Scarring and nodules raise resistance to portal blood flow.', V3(-1.3, 2.15, 0.6));
+    api.part(portal, 'Portal vein', 'Carries gut blood to the liver; its pressure rises in cirrhosis (portal hypertension).', V3(-0.35, 1.05, 0.45));
+    api.part(sma, 'Splanchnic arteries', 'Dilate (nitric oxide), so blood pools in the gut circulation.', V3(0.2, 0.55, 0.35));
+    api.part(asc, 'Ascites', 'Fluid leaking into the abdomen; tense ascites also raises pressure on the kidneys.', V3(0.95, -0.75, 0.55));
+    api.part(rg, 'Renal arteries (constricted)', 'Low effective arterial volume triggers RAAS, sympathetic activity and vasopressin: the kidney arteries tighten.', V3(0.55, 0.55, -0.25));
+    api.part(kR, 'Kidneys (structurally intact)', 'In hepatorenal syndrome the kidney tissue is usually normal; function returns after liver transplant.', V3(-1.25, 0.1, -0.1));
+    api.part(gut, 'Gut', 'Its blood drains to the liver through the portal vein.', V3(0.85, 0.2, 0.75));
+    api.toggle('hrs', 'Hepatorenal physiology', true, on => { mkRA(on ? 0.028 : 0.05); asc.visible = on; [kL, kR].forEach(k => k.material.color.setHex(on ? 0x9a6a5e : C.capsule)); });
+  },
+});
+
+/* =====================================================================================================
+   VIEWER
+   ===================================================================================================== */
+function start() {
+  const root = document.getElementById('m3');
+  if (!root) return;
+  const stage = root.querySelector('.m3-stage'), canvasBox = root.querySelector('.m3-canvas'), overlay = root.querySelector('.m3-labels');
+  const listBox = root.querySelector('.m3-list'), info = root.querySelector('.m3-info');
+  const probe = document.createElement('canvas');
+  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) {
+    canvasBox.innerHTML = '<p class="m3-nogl">This browser cannot show 3D graphics (WebGL is off or not supported). The illustrated plates in the Atlas cover the same anatomy.</p>';
+    return;
+  }
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-shade') === 'epaper';
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  canvasBox.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 100);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a8, 1.15));
+  const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(3, 5, 6); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.55); fill.position.set(-4, 2, -3); scene.add(fill);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 1.2; controls.maxDistance = 14;
+  controls.addEventListener('change', () => (dirty = true));
+  controls.addEventListener('start', () => (moved = true));
+  let cur = null, parts = [], anims = [], toggles = [], sel = -1, dirty = true, playing = true, labelsOn = true, last = performance.now(), frame = 0;
+  let moved = false, mode = 'explore', revealed = new Set(), quiz = null;
+  const STORE = 'rcm-atlas3d-boxes';
+  const boxes = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } };
+  const saveBox = (name, ok) => { try { const b = boxes(), mb = b[cur.m.id] || (b[cur.m.id] = {}); mb[name] = ok ? Math.min(5, (mb[name] || 1) + 1) : 1; localStorage.setItem(STORE, JSON.stringify(b)); } catch (e) {} };
+
+  // ----- list of models -----
+  const sets = [];
+  MODELS.forEach(m => { let s = sets.find(x => x.name === m.set); if (!s) sets.push((s = { name: m.set, items: [] })); s.items.push(m); });
+  listBox.innerHTML = sets.map(s => `<div class="m3-set"><div class="m3-set-h">${s.name}</div>` + s.items.map(m =>
+    `<button type="button" class="m3-pick" data-id="${m.id}"><b>${m.title}</b><span>${m.short}</span></button>`).join('') + '</div>').join('');
+  listBox.addEventListener('click', e => { const b = e.target.closest('.m3-pick'); if (b) { load(b.dataset.id, true); if (window.innerWidth < 900) stage.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }); } });
+
+  function disposeTree(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(x => x.dispose()); }); }
+  // Frame the whole model whatever the stage shape: keep the model's viewing direction, fit its bounding sphere.
+  function fit(m) {
+    const box = new THREE.Box3(), tmp = new THREE.Box3();
+    (cur ? cur.root : scene).updateMatrixWorld(true);
+    (cur ? cur.root : scene).traverseVisible(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.noPick) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); box.union(tmp); } });
+    const sph = box.getBoundingSphere(new THREE.Sphere());
+    const dir = V3(...m.view.pos).sub(V3(...m.view.target)).normalize();
+    const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect), f = Math.min(vf, hf);
+    const dist = (sph.radius * (m.view.zoom || 0.82)) / Math.sin(f / 2);
+    controls.target.copy(sph.center); camera.position.copy(sph.center).addScaledVector(dir, dist * 0.92);
+    controls.maxDistance = dist * 2.5; controls.minDistance = dist * 0.15; controls.update(); dirty = true;
+  }
+
+  function load(id, push) {
+    const m = MODELS.find(x => x.id === id) || MODELS[0];
+    if (cur) { scene.remove(cur.root); disposeTree(cur.root); }
+    const group = new THREE.Group(); scene.add(group);
+    parts = []; anims = []; toggles = []; sel = -1; revealed = new Set(); quiz = null;
+    const api = {
+      root: group,
+      part(obj, name, gloss, anchor, alt) { parts.push({ obj, name, gloss, anchor: anchor.isVector3 ? anchor : V3(...anchor), alt }); if (obj) obj.userData.part = parts.length - 1; if (alt) alt.userData.part = parts.length - 1; },
+      toggle(k, label, on, fn) { toggles.push({ k, label, on, fn }); },
+      anim(fn) { anims.push(fn); },
+    };
+    if (GLB[m.id]) {
+      const dry = new THREE.Group(); const real = api.root; api.root = dry; m.build(api); disposeTree(dry); api.root = real;
+      const meta = parts.map(p => ({ name: p.name, gloss: p.gloss })); parts = []; anims = []; toggles = [];
+      cur = { m, root: group, loading: true }; renderInfo(); renderLabels();
+      info.querySelector('.m3-plain').insertAdjacentHTML('afterend', '<p class="m3-note" data-loading>Loading the 3D model…</p>');
+      new GLTFLoader().loadAsync(GLB_DIR + GLB[m.id]).then(g => {
+        if (!cur || cur.m !== m) return;
+        group.add(g.scene); g.scene.updateMatrixWorld(true);
+        const node = k => g.scene.getObjectByName(k);
+        meta.forEach(p => {
+          const k = keyOf(p.name), o = node(k), lab = node(k + '__label');
+          if (!o && !lab) return;
+          const at = V3();
+          if (lab) lab.getWorldPosition(at); else new THREE.Box3().setFromObject(o).getCenter(at);
+          group.worldToLocal(at); api.part(o && o.isObject3D && (o.isMesh || o.children.length) ? o : null, p.name, p.gloss, at);
+        });
+        const paths = [];
+        g.scene.traverse(o => { if (/^path_/.test(o.name) && (o.isLine || o.isLineSegments || o.isMesh) && o.geometry) {
+          const a = o.geometry.attributes.position, pts = []; for (let i = 0; i < a.count; i++) pts.push(V3(a.getX(i), a.getY(i), a.getZ(i)).applyMatrix4(o.matrixWorld));
+          o.visible = false; o.userData.noPick = true; if (pts.length > 1) paths.push([o.name, new THREE.CatmullRomCurve3(pts.map(v => group.worldToLocal(v.clone())))]); } });
+        const kinds = {}; paths.forEach(([n, c]) => { const k = n.replace(/^path_/, '').replace(/_\d+$/, ''); (kinds[k] = kinds[k] || []).push(c); });
+        const flows = Object.keys(kinds).map(k => { const f = flow(kinds[k], { count: Math.min(90, 14 * kinds[k].length + 20), speed: 0.7, size: 0.03, color: FLOW_COLORS[k] || 0xffffff }); group.add(f); return f; });
+        if (flows.length) { anims.push((dt, k) => flows.forEach(f => f.userData.update(dt, k))); toggles.push({ k: 'flow', label: 'Show flow', on: true, fn: on => flows.forEach(f => (f.visible = on)) }); }
+        (GLB_TOGGLES[m.id] || []).forEach(([label, on, show, hide]) => toggles.push({ k: label, label, on, fn: v => { show.forEach(n => { const o = node(n); if (o) o.visible = v; }); hide.forEach(n => { const o = node(n); if (o) o.visible = !v; }); } }));
+        toggles.forEach(t => t.fn(t.on));
+        cur.loading = false; renderInfo(); renderLabels(); fit(m);
+      }).catch(() => { if (cur && cur.m === m) { const n = info.querySelector('[data-loading]'); if (n) n.textContent = 'The 3D model could not load. Check your connection and try again.'; } });
+      root.querySelectorAll('.m3-pick').forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
+      if (push) { try { history.replaceState(null, '', '#' + m.id); } catch (e) {} }
+      document.title = m.title + ' · 3D Models · Nephrology Visual Atlas';
+      return;
+    }
+    m.build(api);
+    toggles.forEach(t => t.fn(t.on));
+    cur = { m, root: group }; moved = false;
+    root.querySelectorAll('.m3-pick').forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
+    renderInfo(); renderLabels(); fit(m);
+    if (push) { try { history.replaceState(null, '', '#' + m.id); } catch (e) {} }
+    document.title = m.title + ' · 3D Models · Nephrology Visual Atlas';
+  }
+
+  function renderInfo() {
+    const m = cur.m;
+    info.innerHTML = `<div class="m3-k">${m.set}</div><h2>${m.title}</h2>
+      <p class="m3-plain"><b>In plain words.</b> ${m.plain}</p>
+      <div class="m3-ctl">${toggles.map((t, i) => `<label class="m3-tg"><input type="checkbox" data-t="${i}" ${t.on ? 'checked' : ''}><span>${t.label}</span></label>`).join('')}</div>
+      <div class="m3-modes" role="tablist" aria-label="Study mode">${[['explore', 'Explore'], ['cards', 'Flashcards'], ['quiz', 'Quiz me']].map(([k, l]) => `<button type="button" role="tab" data-mode="${k}" aria-selected="${mode === k}">${l}</button>`).join('')}</div>
+      <div class="m3-sel" aria-live="polite"></div>
+      <div class="m3-q" aria-live="polite"></div>
+      <h3 class="m3-ph">${mode === 'cards' ? 'Parts: tap a number to reveal its name' : 'Parts'}</h3><ol class="m3-parts">${parts.map((p, i) => `<li><button type="button" data-p="${i}"><span class="n">${i + 1}</span><span class="nm">${p.name}</span></button></li>`).join('')}</ol>
+      ${mode === 'cards' ? '<div class="m3-cardbar"><button type="button" data-c="all">Reveal all</button><button type="button" data-c="none">Hide all</button></div>' : ''}
+      <h3>Teaching points</h3><ul class="m3-pts">${m.points.map(x => `<li>${x}</li>`).join('')}</ul>
+      <p class="m3-note">Schematic model built for this site, not to scale. Drag to turn, pinch or scroll to zoom, two-finger drag or right-drag to move.</p>`;
+    info.querySelectorAll('[data-t]').forEach(c => c.addEventListener('change', () => { const t = toggles[+c.dataset.t]; t.on = c.checked; t.fn(t.on); dirty = true; }));
+    info.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => tapPart(+b.dataset.p, true)));
+    info.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    info.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { revealed = b.dataset.c === 'all' ? new Set(parts.map((_, i) => i)) : new Set(); syncHidden(); }));
+    root.classList.toggle('m3-mode-cards', mode === 'cards'); root.classList.toggle('m3-mode-quiz', mode === 'quiz');
+    syncHidden(); if (mode === 'quiz') quizStart();
+  }
+
+  function setMode(k) { mode = k; if (sel >= 0) select(sel, false); quiz = null; revealed = new Set(); renderInfo(); }
+  // Flashcards: names hidden until revealed. Quiz: names hidden throughout.
+  function syncHidden() {
+    const hide = i => mode === 'quiz' || (mode === 'cards' && !revealed.has(i));
+    overlay.querySelectorAll('.m3-dot').forEach(b => b.classList.toggle('hid', hide(+b.dataset.p)));
+    info.querySelectorAll('.m3-parts [data-p]').forEach(b => b.classList.toggle('hid', hide(+b.dataset.p)));
+    const ph = info.querySelector('.m3-ph'), ol = info.querySelector('.m3-parts');
+    if (ph) ph.hidden = ol.hidden = mode === 'quiz';
+    dirty = true;
+  }
+  function tapPart(i, fromList, hitObj) {
+    if (mode === 'cards') { if (revealed.has(i)) revealed.delete(i); else revealed.add(i); syncHidden(); select(i, true); return; }
+    if (mode === 'quiz') { quizAnswer(i, hitObj); return; }
+    select(i, fromList);
+  }
+
+  // ----- quiz: "find it" (tap the part) and "name it" (pick the name), missed parts come back more often -----
+  function pickParts(n) {
+    const b = boxes()[cur.m.id] || {};
+    const pool = parts.map((p, i) => ({ i, w: 6 - (b[p.name] || 1) + Math.random() * 2 }));
+    pool.sort((a, c) => c.w - a.w);
+    return pool.slice(0, Math.min(n, parts.length)).map(x => x.i).sort(() => Math.random() - 0.5);
+  }
+  function quizStart() { quiz = { list: pickParts(8), at: 0, score: 0, done: false }; quizAsk(); }
+  function quizAsk() {
+    const qb = info.querySelector('.m3-q'); if (!qb) return;
+    if (sel >= 0) select(sel, false);
+    if (quiz.at >= quiz.list.length) {
+      qb.innerHTML = `<div class="m3-qh">Round complete</div><p class="m3-qs">${quiz.score} of ${quiz.list.length} correct.</p><p>Parts you missed come back more often next round. Your progress stays on this device.</p><div class="m3-qa"><button type="button" data-q="again">New round</button><button type="button" data-q="explore">Back to explore</button></div>`;
+      qb.querySelector('[data-q=again]').onclick = quizStart; qb.querySelector('[data-q=explore]').onclick = () => setMode('explore');
+      return;
+    }
+    const t = quiz.list[quiz.at], p = parts[t];
+    quiz.t = t; quiz.answered = false;
+    quiz.type = (quiz.at % 2 === 0) ? 'find' : 'name';
+    const head = `<div class="m3-qh">Question ${quiz.at + 1} of ${quiz.list.length} · score ${quiz.score}</div>`;
+    if (quiz.type === 'find') {
+      qb.innerHTML = head + `<p class="m3-qp">Find: <b>${p.name}</b></p><p class="m3-qhint">Tap its numbered dot or the structure itself.</p>`;
+    } else {
+      const others = parts.map((_, i) => i).filter(i => i !== t && parts[i].name !== p.name).sort(() => Math.random() - 0.5).slice(0, 3);
+      const ch = others.concat([t]).sort(() => Math.random() - 0.5);
+      qb.innerHTML = head + `<p class="m3-qp">What is part <span class="n">${t + 1}</span>?</p><div class="m3-qc">${ch.map(i => `<button type="button" data-ch="${i}">${parts[i].name}</button>`).join('')}</div>`;
+      qb.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => quizAnswer(+b.dataset.ch, null, b));
+      setGlow(p.obj, true); overlay.querySelectorAll('.m3-dot').forEach(b => b.classList.toggle('ask', +b.dataset.p === t));
+    }
+    dirty = true;
+  }
+  function quizAnswer(i, hitObj, btn) {
+    if (!quiz || quiz.answered || quiz.at >= quiz.list.length) return;
+    if (quiz.type === 'name' && !btn) return;   // in "name it" the answer is one of the buttons
+    const t = quiz.t, p = parts[t];
+    let ok = i === t || parts[i].name === p.name;
+    if (!ok && hitObj) { let o = hitObj; while (o) { if (o === p.obj || o === p.alt) { ok = true; break; } o = o.parent; } }
+    quiz.answered = true; if (ok) quiz.score++; saveBox(p.name, ok);
+    const qb = info.querySelector('.m3-q');
+    if (btn) { qb.querySelectorAll('[data-ch]').forEach(b => { b.disabled = true; if (+b.dataset.ch === t) b.classList.add('ok'); }); if (!ok) btn.classList.add('no'); }
+    overlay.querySelectorAll('.m3-dot').forEach(b => { b.classList.toggle('ask', false); b.classList.toggle('ok', +b.dataset.p === t); b.classList.toggle('hid', +b.dataset.p !== t); });
+    setGlow(p.obj, true);
+    const fb = document.createElement('div'); fb.className = 'm3-qf ' + (ok ? 'ok' : 'no');
+    fb.innerHTML = `<b>${ok ? 'Correct.' : 'Not quite.'}</b> <span class="n">${t + 1}</span> ${p.name}${p.gloss ? `: ${p.gloss}` : '.'}<div class="m3-qa"><button type="button">${quiz.at + 1 < quiz.list.length ? 'Next question' : 'See score'}</button></div>`;
+    qb.appendChild(fb);
+    fb.querySelector('button').onclick = () => { setGlow(p.obj, false); overlay.querySelectorAll('.m3-dot').forEach(b => b.classList.remove('ok')); quiz.at++; syncHidden(); quizAsk(); };
+    dirty = true;
+  }
+
+  function renderLabels() {
+    overlay.innerHTML = parts.map((p, i) => `<button type="button" class="m3-dot" data-p="${i}" aria-label="${i + 1}. ${p.name}"><span class="n">${i + 1}</span><span class="t">${p.name}</span></button>`).join('');
+    overlay.querySelectorAll('.m3-dot').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); tapPart(+b.dataset.p, false); }));
+    overlay.classList.toggle('names', labelsOn);
+  }
+
+  const glow = new THREE.Color();
+  function setGlow(obj, on) {
+    if (!obj) return;
+    obj.traverse(c => { if (c.material && c.material.emissive) { if (on) { glow.copy(c.material.color).multiplyScalar(0.45); c.material.emissive.copy(glow); } else c.material.emissive.setHex(0); } });
+  }
+  function select(i, fromList) {
+    if (sel >= 0 && parts[sel]) setGlow(parts[sel].obj, false);
+    sel = sel === i && !fromList ? -1 : i;
+    if (sel >= 0) setGlow(parts[sel].obj, true);
+    const box = info.querySelector('.m3-sel');
+    box.innerHTML = sel >= 0 ? `<b><span class="n">${sel + 1}</span> ${parts[sel].name}</b>${parts[sel].gloss ? `<p>${parts[sel].gloss}</p>` : ''}` : '';
+    box.classList.toggle('on', sel >= 0);
+    overlay.querySelectorAll('.m3-dot').forEach(b => b.classList.toggle('on', +b.dataset.p === sel));
+    info.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', +b.dataset.p === sel));
+    dirty = true;
+  }
+
+  // ----- picking on the canvas -----
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects(cur.root.children, true).filter(h => h.object.visible && !h.object.userData.noPick);
+    for (const h of hits) { let o = h.object; while (o && o.userData.part == null) o = o.parent; if (o) { tapPart(o.userData.part, false, h.object); return; } }
+    if (sel >= 0 && mode === 'explore') select(sel, false);
+  });
+
+  // ----- toolbar -----
+  root.querySelector('[data-a=reset]').addEventListener('click', () => { moved = false; fit(cur.m); });
+  const bL = root.querySelector('[data-a=labels]');
+  bL.addEventListener('click', () => { labelsOn = !labelsOn; overlay.classList.toggle('names', labelsOn); bL.setAttribute('aria-pressed', labelsOn); });
+  const bP = root.querySelector('[data-a=play]');
+  const syncPlay = () => { bP.setAttribute('aria-pressed', playing); bP.querySelector('span').textContent = playing ? 'Pause motion' : 'Play motion'; };
+  bP.addEventListener('click', () => { playing = !playing; syncPlay(); dirty = true; });
+  const bR = root.querySelector('[data-a=spin]');
+  bR.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 1.2; bR.setAttribute('aria-pressed', controls.autoRotate); });
+  root.querySelector('[data-a=full]').addEventListener('click', () => {
+    const el = stage; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  });
+  root.querySelector('[data-a=snap]').addEventListener('click', () => {
+    renderer.render(scene, camera);
+    const a = document.createElement('a'); a.download = cur.m.id + '-3d.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click();
+  });
+  if (reduce()) playing = false; syncPlay();
+
+  // ----- size, labels, loop -----
+  function resize() {
+    const w = canvasBox.clientWidth, h = canvasBox.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false); const was = camera.aspect; camera.aspect = w / h; camera.updateProjectionMatrix(); if (cur && Math.abs(was - camera.aspect) > 0.15 && !moved) fit(cur.m); dirty = true;
+  }
+  new ResizeObserver(resize).observe(canvasBox); resize();
+  const v = V3(), dir = V3();
+  function placeLabels(check) {
+    const w = canvasBox.clientWidth, h = canvasBox.clientHeight, dots = overlay.children;
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i], el = dots[i]; if (!el) continue;
+      v.copy(p.anchor); cur.root.localToWorld(v); const dist = v.distanceTo(camera.position);
+      v.project(camera);
+      const off = v.z > 1 || v.x < -1.05 || v.x > 1.05 || v.y < -1.05 || v.y > 1.05;
+      el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
+      el.style.display = off ? 'none' : '';
+      if (check && !off) {
+        dir.copy(p.anchor); cur.root.localToWorld(dir); dir.sub(camera.position).normalize();
+        ray.set(camera.position, dir);
+        const hit = ray.intersectObjects(cur.root.children, true).find(x => x.object.visible && !x.object.userData.noPick && !(x.object.material && x.object.material.transparent && x.object.material.opacity < 0.6));
+        let own = false; if (hit) { let o = hit.object; while (o) { if (o === p.obj || o === p.alt) { own = true; break; } o = o.parent; } }
+        el.classList.toggle('behind', !!hit && !own && hit.distance < dist - 0.08);
+      }
+    }
+    if (labelsOn) { // names that would overlap an earlier one shrink to their number
+      const boxes = [];
+      for (let i = 0; i < parts.length; i++) {
+        const el = dots[i]; if (!el || el.style.display === 'none') continue;
+        el.classList.remove('crowd');
+        const r = el.getBoundingClientRect();
+        if (boxes.some(b => r.left < b.right + 2 && r.right > b.left - 2 && r.top < b.bottom + 1 && r.bottom > b.top - 1)) el.classList.add('crowd');
+        else boxes.push(r);
+      }
+    }
+  }
+  let visible = true;
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (!visible || !cur) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    controls.update();
+    const moving = playing && anims.length;
+    if (moving) { anims.forEach(f => f(dt, 1)); dirty = true; }
+    if (controls.autoRotate) dirty = true;
+    if (!dirty) return;
+    renderer.render(scene, camera);
+    placeLabels(frame++ % 6 === 0 || !moving);
+    dirty = false;
+  }
+  new MutationObserver(() => { if (reduce()) { playing = false; syncPlay(); } dirty = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-shade'] });
+
+  const fromHash = () => { const id = (location.hash || '').slice(1); return MODELS.some(m => m.id === id) ? id : null; };
+  load(fromHash() || MODELS[0].id, false);
+  window.addEventListener('hashchange', () => { const id = fromHash(); if (id && (!cur || id !== cur.m.id)) load(id, false); });
+  requestAnimationFrame(loop);
+  root.classList.add('ready');
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

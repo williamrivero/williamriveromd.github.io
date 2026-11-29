@@ -70,7 +70,7 @@ def key_of(href: str):
         return 'calculators'
     if base == 'kidney-physiology':
         return 'physiology'
-    if base == 'nephrology-atlas':
+    if base in ('nephrology-atlas', 'nephrology-atlas-3d'):
         return 'atlas'
     if base == 'about':
         return 'about'

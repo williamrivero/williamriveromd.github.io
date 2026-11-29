@@ -1851,7 +1851,7 @@ def main():
         return
 
     # Files with custom CSS appended after the master block — skip to avoid data loss
-    EXCLUDE = {"nephrology-atlas.html"}
+    EXCLUDE = {"nephrology-atlas.html", "nephrology-atlas-3d.html"}
     files = sorted(f for f in guides_dir.glob("*.html") if f.name != "index.html" and f.name not in EXCLUDE)
     patched = skipped = 0
 

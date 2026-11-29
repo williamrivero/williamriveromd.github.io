@@ -101,7 +101,7 @@ def patch_file(path: Path, dry_run: bool = False) -> tuple[str, str]:
 
 # Pages that use their OWN font stack (Cormorant/DM Sans/DM Mono/Lora) and are
 # NOT on the themed master CSS — must keep their existing font link.
-EXCLUDE = {"index.html", "guides/index.html", "guides/nephrology-atlas.html"}
+EXCLUDE = {"index.html", "guides/index.html", "guides/nephrology-atlas.html", "guides/nephrology-atlas-3d.html"}
 
 
 def collect_files(project_dir: Path, guide: str | None) -> list[Path]:
