@@ -1104,6 +1104,232 @@ MODELS.push({
   },
 });
 
+/* ---- 14. Hydronephrosis ---- */
+MODELS.push({
+  id: 'hydronephrosis', needsLife: true, set: 'Disease and transplant', title: 'Obstructed vs normal kidney (hydronephrosis)',
+  short: 'Ureteric stone, dilated ureter, pelvis and calyces, thinned cortex',
+  plain: 'When a stone blocks the tube from the kidney to the bladder, urine backs up. The tube above the stone widens, the kidney\'s collecting space swells, and over time the working kidney tissue gets thinner. The other kidney, shown normal here, is for comparison.',
+  points: [
+    'Front view: the obstructed right kidney is on the image left, the normal left kidney on the image right.',
+    'Stones lodge at the narrow points of the ureter: where it leaves the pelvis, where it crosses the iliac vessels and where it enters the bladder.',
+    'Above the block the ureter (hydroureter), renal pelvis and calyces dilate; the calyces lose their cup shape and become rounded (blunted, clubbed).',
+    'Long-standing obstruction thins the cortex and can cause permanent loss of function.',
+    'Ultrasound shows the dilation; non-contrast CT finds the stone. An obstructed kidney with fever or infection needs urgent drainage (stent or nephrostomy).',
+  ],
+  view: { pos: [0, 0.2, 6.4], target: [0, -0.1, 0] },
+  build(api) {
+    const R = api.root;
+    const kN = kidney(-1); kN.scale.setScalar(0.62); kN.position.set(1.1, 0.9, 0); R.add(kN);
+    const kO = kidney(1); kO.scale.setScalar(0.7); kO.position.set(-1.1, 0.8, 0); R.add(kO);
+    const pelO = ball(1, C.calyx, [-0.75, 0.75, 0.2], { scale: [0.38, 0.32, 0.25] }); R.add(pelO);
+    const urO = tube([V3(-0.7, 0.4, 0.15), V3(-0.85, -0.4, 0.1), V3(-0.6, -1.2, 0.15)], 0.11, C.ureter, { seg: 32 }); R.add(urO);
+    const stone = ball(0.12, 0xb08a3e, [-0.5, -1.45, 0.2], { r: 1 }); R.add(stone);
+    const urO2 = tube([V3(-0.5, -1.55, 0.2), V3(-0.3, -1.9, 0.25)], 0.04, C.ureter); R.add(urO2);
+    const urN = tube([V3(0.8, 0.6, 0.1), V3(0.75, -0.5, 0.1), V3(0.35, -1.9, 0.25)], 0.04, C.ureter); R.add(urN);
+    const bladder = ball(1, 0xe3a39a, [0, -2.15, 0.3], { scale: [0.6, 0.42, 0.45], r: 0.85 }); R.add(bladder);
+    api.part(stone, 'Ureteric stone', 'Lodged just above the bladder (the ureterovesical junction), one of the narrow points of the ureter.', V3(-0.5, -1.45, 0.4));
+    api.part(urO, 'Dilated ureter (hydroureter)', 'Widened above the stone by backed-up urine.', V3(-0.95, -0.4, 0.3));
+    api.part(pelO, 'Dilated renal pelvis', 'Ballooned by urine that cannot drain.', V3(-0.75, 0.75, 0.45));
+    api.part(kO, 'Clubbed calyces and thinned cortex', 'The calyces lose their cup shape; long obstruction thins the working kidney tissue.', V3(-1.45, 1.0, 0.3));
+    api.part(kN, 'Normal kidney', 'Normal cortex thickness, cupped calyces and a slim pelvis, for comparison.', V3(1.4, 1.0, 0.3));
+    api.part(urN, 'Normal ureter', 'Slim along its whole length.', V3(0.75, -0.5, 0.25));
+    api.part(urO2, 'Ureter below the stone', 'Normal width: the dilation is only above the block.', V3(-0.35, -1.85, 0.4));
+    api.part(bladder, 'Bladder', 'Both ureters enter its base.', V3(0.3, -2.1, 0.7));
+  },
+});
+
+/* ---- 15. Polycystic kidney ---- */
+MODELS.push({
+  id: 'polycystic-kidney', needsLife: true, set: 'Disease and transplant', title: 'Normal kidney vs polycystic kidney (ADPKD)',
+  short: 'Enlarged kidney filled with cysts, beside a normal kidney',
+  plain: 'In polycystic kidney disease, an inherited condition, fluid-filled sacs (cysts) grow in both kidneys over many years. The kidneys get much bigger and the cysts squeeze the working tissue between them.',
+  points: [
+    'Autosomal dominant polycystic kidney disease (ADPKD) is inherited; most families carry a variant in PKD1 or PKD2.',
+    'Cysts grow from the tubules in both kidneys; the kidneys enlarge, often to several times normal size. Total kidney volume helps predict how fast function will fall.',
+    'Common problems: high blood pressure, flank pain, cyst bleeding (blood in the urine), cyst infection and kidney stones. Liver cysts are common; some families have brain aneurysms.',
+    'Kidney function often stays normal for years before it declines.',
+    'Care: control blood pressure; in selected adults at risk of rapid progression, tolvaptan can slow cyst growth.',
+  ],
+  view: { pos: [0, 0.2, 6.2], target: [0, 0, 0] },
+  build(api) {
+    const R = api.root;
+    const kN = kidney(1); kN.scale.setScalar(0.6); kN.position.set(-1.2, 0.2, 0); R.add(kN);
+    const kP = kidney(1, 0x9a6a50); kP.scale.setScalar(1.15); kP.position.set(1.0, 0.1, 0); R.add(kP);
+    const cysts = new THREE.Group(); R.add(cysts);
+    for (let i = 0; i < 40; i++) { const a = i * 2.39, h = ((i * 37) % 100) / 100 - 0.5; cysts.add(ball(0.12 + (i % 4) * 0.05, i % 9 === 0 ? 0x6e3324 : 0xe8cf8a, [1.0 + Math.cos(a) * 0.55, 0.1 + h * 1.9, Math.sin(a) * 0.35 + 0.05], { op: 0.95 })); }
+    const base = cyl(1.9, 1.9, 0.08, 0x9aa1ab); base.position.set(0, -1.35, 0); R.add(base);
+    api.part(kN, 'Normal kidney', 'About 11 cm long, smooth surface, normal inner structure.', V3(-1.5, 0.5, 0.3));
+    api.part(kP, 'Polycystic kidney', 'Much larger, its outline distorted by cysts.', V3(1.6, 0.9, 0.3));
+    api.part(cysts, 'Cysts', 'Fluid-filled sacs of many sizes, on the surface and throughout the inside.', V3(1.0, -0.4, 0.45));
+  },
+});
+
+/* ---- 16. PD catheter in place ---- */
+MODELS.push({
+  id: 'pd-catheter-abdomen', needsLife: true, set: 'Dialysis access and devices', title: 'Peritoneal dialysis catheter in place',
+  short: 'Exit site, cuffs, tunnel, abdominal wall layers, pelvic tip, dialysate',
+  plain: 'For peritoneal dialysis, a soft tube passes through the belly wall into the space inside the abdomen. Dialysis fluid runs in, stays for some hours while the lining of the belly filters the blood, and then drains out.',
+  points: [
+    'The exit site points downward, which helps keep it clean and dry.',
+    'The superficial cuff sits in the fat about 2 cm inside the exit site; the deep cuff sits in the rectus muscle, just outside the peritoneum. Tissue grows into both and seals the tunnel.',
+    'The tip lies deep in the pelvis (behind the bladder), where fluid collects and drains best.',
+    'The peritoneum is the filter: wastes pass into the fluid by diffusion, and glucose in the fluid draws out extra water (ultrafiltration).',
+    'Constipation and a tip that has moved out of the pelvis are common causes of poor drainage.',
+  ],
+  view: { pos: [0.3, 0.2, 6.4], target: [0, -0.2, 0] },
+  build(api) {
+    const R = api.root;
+    const wall = new THREE.Group(); R.add(wall);
+    const sk = mesh(new THREE.BoxGeometry(1.4, 2.4, 0.08), C.skin); sk.position.set(1.0, -0.3, 0.9); wall.add(sk);
+    const fat = mesh(new THREE.BoxGeometry(1.4, 2.4, 0.18), C.fat); fat.position.set(1.0, -0.3, 0.76); wall.add(fat);
+    const rect = mesh(new THREE.BoxGeometry(1.4, 2.4, 0.2), C.muscle); rect.position.set(1.0, -0.3, 0.55); wall.add(rect);
+    const per = mesh(new THREE.BoxGeometry(1.4, 2.4, 0.03), 0xe9d6cf, { op: 0.8 }); per.position.set(1.0, -0.3, 0.43); wall.add(per);
+    const cath = tube([V3(1.1, -1.3, 1.1), V3(1.05, -0.9, 0.85), V3(0.85, -0.6, 0.6), V3(0.55, -0.6, 0.35), V3(0.1, -1.6, 0.0)], 0.04, C.cath, { seg: 64 }); R.add(cath);
+    const c1 = cyl(0.07, 0.07, 0.16, C.cuff); c1.position.set(1.06, -0.98, 0.8); R.add(c1);
+    const c2 = cyl(0.07, 0.07, 0.16, C.cuff); c2.position.set(0.8, -0.6, 0.55); c2.rotation.z = 1.2; R.add(c2);
+    const bowel = new THREE.Group(); R.add(bowel);
+    for (let i = 0; i < 5; i++) bowel.add(tube([V3(-1.1, 0.8 - i * 0.25, 0.1), V3(0, 0.95 - i * 0.25, 0.25), V3(1.0, 0.8 - i * 0.25, 0.1)], 0.12, 0xd99a86, { seg: 32 }));
+    const fluid = ball(1, 0xf0dc8a, [0, -1.5, -0.1], { op: 0.45, scale: [1.2, 0.45, 0.6] }); R.add(fluid);
+    const bladder = ball(1, 0xe3a39a, [0, -1.55, 0.45], { scale: [0.45, 0.32, 0.3] }); R.add(bladder);
+    api.part(cath, 'Exit site', 'Where the catheter leaves the skin; it points downward.', V3(1.1, -1.35, 1.2));
+    api.part(c1, 'Superficial cuff', 'In the fat about 2 cm inside the exit site.', V3(1.15, -0.98, 0.95));
+    api.part(c2, 'Deep cuff', 'In the rectus muscle, just outside the peritoneum.', V3(0.8, -0.55, 0.7));
+    api.part(rect, 'Abdominal wall layers', 'Skin, fat, rectus sheath, rectus muscle, then the peritoneum.', V3(1.5, 0.4, 0.95));
+    api.part(per, 'Peritoneum', 'The thin lining of the abdomen; it acts as the dialysis filter.', V3(1.5, 0.7, 0.5));
+    api.part(fluid, 'Dialysate', 'Dialysis fluid pooled low in the abdomen and pelvis.', V3(-0.8, -1.4, 0.3));
+    api.part(bowel, 'Bowel', 'The fluid bathes the bowel loops; constipation can block drainage.', V3(-0.6, 0.6, 0.5));
+    api.part(bladder, 'Bladder', 'The catheter tip lies behind it, deep in the pelvis.', V3(0.3, -1.5, 0.8));
+  },
+});
+
+/* ---- 17. AV graft ---- */
+MODELS.push({
+  id: 'av-graft', needsLife: true, set: 'Dialysis access and devices', title: 'Arteriovenous graft (forearm loop)',
+  short: 'Loop graft, arterial and venous anastomoses, venous outflow stenosis',
+  plain: 'When the arm veins are not good enough for a fistula, a soft man-made tube (graft) is placed under the skin to join an artery to a vein. Dialysis needles go into the graft.',
+  points: [
+    'A synthetic tube, usually expanded PTFE, joins an artery to a vein under the skin; a forearm loop joins the brachial artery and a vein at the elbow.',
+    'A graft can usually be used within weeks, sooner than a fistula, which needs time to mature.',
+    'The most common problem is narrowing (stenosis) at or just beyond the venous anastomosis, from scar-like tissue growth; it can lead to clotting.',
+    'Check the graft every day: a buzz (thrill) and a pulse that is soft, not hard and pounding. A change can be the first sign of narrowing.',
+    'Grafts clot and get infected more often than fistulas.',
+  ],
+  view: { pos: [0, 0.2, 6], target: [0, 0, 0] },
+  build(api) {
+    const R = api.root;
+    const arm = cyl(0.75, 0.55, 4.2, C.skin, { op: 0.35 }); arm.position.set(0, 0, -0.2); R.add(arm);
+    const art = tube([V3(0.25, 2.2, 0.2), V3(0.2, 1.4, 0.25), V3(0.15, -2.0, 0.1)], 0.07, C.artery); R.add(art);
+    const vein = tube([V3(-0.35, 2.2, 0.25), V3(-0.38, 1.4, 0.3), V3(-0.35, 0.8, 0.3)], 0.1, C.vein); R.add(vein);
+    const graft = tube([V3(0.2, 1.4, 0.3), V3(0.35, 0.2, 0.45), V3(0.2, -1.3, 0.5), V3(-0.25, -1.3, 0.5), V3(-0.4, 0.2, 0.45), V3(-0.38, 1.3, 0.35)], 0.09, 0xf2f2ee, { seg: 96 }); R.add(graft);
+    const sten = ball(0.11, 0xe8dccf, [-0.37, 1.6, 0.3], { scale: [1, 1.4, 1] }); R.add(sten);
+    api.part(graft, 'Graft loop', 'A synthetic tube under the skin; dialysis needles go into it.', V3(0.0, -1.4, 0.65));
+    api.part(art, 'Arterial anastomosis', 'The graft joined to the side of the brachial artery near the elbow.', V3(0.35, 1.45, 0.4));
+    api.part(vein, 'Venous anastomosis', 'The graft joined to the side of a vein at the elbow.', V3(-0.5, 1.35, 0.45));
+    api.part(sten, 'Venous outflow stenosis', 'Narrowing just beyond the venous anastomosis, the most common site of graft failure.', V3(-0.55, 1.65, 0.45));
+  },
+});
+
+/* ---- 18. Kidney biopsy ---- */
+MODELS.push({
+  id: 'kidney-biopsy', needsLife: true, set: 'Disease and transplant', title: 'Ultrasound-guided kidney biopsy',
+  short: 'Prone, posterior approach, needle to the lower-pole cortex',
+  plain: 'For a kidney biopsy you lie face down. Using ultrasound to see the kidney, the doctor passes a thin needle through the back into the lower end of the kidney and takes a few thin cores of tissue to look at under the microscope.',
+  points: [
+    'The patient lies prone (face down); the kidney is approached from the back with real-time ultrasound guidance.',
+    'The target is the cortex of the lower pole, away from the large vessels at the hilum and the collecting system.',
+    'A spring-loaded core needle takes a few cores; they are examined by light microscopy, immunofluorescence and electron microscopy.',
+    'The main risk is bleeding: blood pressure, blood counts and clotting are checked beforehand, and blood thinners are stopped as the team directs.',
+    'Afterward the patient rests and is watched for some hours, including for blood in the urine.',
+  ],
+  view: { pos: [0, 0.4, 6], target: [0, 0, 0] },
+  build(api) {
+    const R = api.root;
+    const back = mesh(new THREE.BoxGeometry(3.2, 3.2, 0.1), C.skin, { op: 0.4 }); back.position.set(0, 0, 0.9); R.add(back);
+    const mus = mesh(new THREE.BoxGeometry(1.6, 2.6, 0.35), C.muscle, { op: 0.5 }); mus.position.set(-0.7, 0, 0.6); R.add(mus);
+    const k = kidney(-1); k.scale.setScalar(0.7); k.position.set(-0.7, 0.1, 0); R.add(k);
+    const ribs = new THREE.Group(); R.add(ribs);
+    [1.1, 1.4].forEach(y => ribs.add(tube([V3(-1.6, y - 0.2, 0.5), V3(-0.6, y, 0.6), V3(0.2, y + 0.1, 0.5)], 0.06, C.bone)));
+    const spine = cyl(0.2, 0.2, 3, C.bone); spine.position.set(0.4, 0, 0.4); R.add(spine);
+    const needle = tube([V3(-1.6, -1.5, 1.6), V3(-0.8, -0.45, 0.25)], 0.012, 0xcfd6dd, { seg: 8 }); R.add(needle);
+    const probe = mesh(new THREE.BoxGeometry(0.5, 0.18, 0.3), 0x7f8a96); probe.position.set(-1.25, -1.15, 1.15); R.add(probe);
+    api.part(k, 'Left kidney (lower pole)', 'The biopsy target: the outer cortex of the lower pole.', V3(-0.8, -0.4, 0.35));
+    api.part(needle, 'Biopsy needle', 'Passes in the ultrasound plane to the cortex, away from the hilum and collecting system.', V3(-1.3, -1.1, 1.0));
+    api.part(probe, 'Ultrasound probe', 'Shows the kidney and the needle in real time.', V3(-1.25, -1.15, 1.4));
+    api.part(ribs, '11th and 12th ribs', 'Lie above the lower pole; the needle stays below them.', V3(-0.6, 1.4, 0.75));
+    api.part(mus, 'Back muscles and fat', 'The layers the needle crosses before the kidney.', V3(-1.2, 0.5, 0.85));
+    api.part(spine, 'Spine', 'Midline landmark.', V3(0.4, 0.5, 0.65));
+  },
+});
+
+/* ---- 19. Vasa recta ---- */
+MODELS.push({
+  id: 'vasa-recta', needsLife: true, set: 'Microanatomy', title: 'Juxtamedullary nephron and vasa recta',
+  short: 'Long loop of Henle, hairpin blood vessels and the medullary salt gradient',
+  plain: 'Some nephrons have very long loops that dip deep into the kidney. Together with hairpin-shaped blood vessels beside them, they build a salt gradient deep in the kidney that lets you make concentrated urine when you are short of water.',
+  points: [
+    'Juxtamedullary nephrons start near the border of cortex and medulla and have long loops of Henle that reach the inner medulla.',
+    'The loop works as a countercurrent multiplier: the thick ascending limb pumps salt out without water, building a gradient that rises toward the papilla.',
+    'The vasa recta arise from the efferent arterioles of these glomeruli and run down and back up in hairpins (countercurrent exchange), feeding the medulla without washing the gradient away.',
+    'Medullary blood flow is slow and the inner medulla has little oxygen, which makes it vulnerable to injury.',
+    'Antidiuretic hormone (vasopressin) opens water channels in the collecting duct; water moves into the salty medulla and the urine becomes concentrated.',
+  ],
+  view: { pos: [0, 0, 6.2], target: [0, -0.2, 0] },
+  build(api) {
+    const R = api.root;
+    const zones = new THREE.Group(); R.add(zones);
+    [[0xe8c9a8, 1.3], [0xd99080, -0.1], [0xa8494a, -1.5]].forEach(([c, y]) => { const z = mesh(new THREE.BoxGeometry(3.2, 1.4, 0.05), c, { op: 0.55 }); z.position.set(0, y, -0.4); zones.add(z); });
+    const glom = ball(0.22, C.artery, [-0.6, 0.75, 0]); R.add(glom);
+    const loopD = tube([V3(-0.4, 0.7, 0), V3(-0.35, -2.0, 0)], 0.05, C.thin); R.add(loopD);
+    const loopA = tube([V3(-0.2, -2.0, 0), V3(-0.15, 0.7, 0)], 0.06, C.tal); R.add(loopA);
+    const cd = tube([V3(0.7, 2.0, 0), V3(0.7, -2.2, 0)], 0.08, C.cd); R.add(cd);
+    const vrD = tube([V3(-0.75, 0.6, 0.15), V3(-0.65, -2.0, 0.15)], 0.03, C.artery); R.add(vrD);
+    const vrA = tube([V3(-0.5, -2.0, 0.18), V3(-0.55, 0.6, 0.18)], 0.035, C.vein); R.add(vrA);
+    api.part(glom, 'Juxtamedullary glomerulus', 'Sits near the border of cortex and medulla.', V3(-0.6, 0.95, 0.2));
+    api.part(loopD, 'Descending thin limb', 'Lets water out into the salty medulla.', V3(-0.4, -0.6, 0.15));
+    api.part(loopA, 'Ascending limb', 'Pumps salt out without water (thick part), building the gradient.', V3(-0.15, 0.2, 0.15));
+    api.part(cd, 'Collecting duct', 'Water leaves it under antidiuretic hormone, concentrating the urine.', V3(0.75, -0.6, 0.15));
+    api.part(vrD, 'Descending vasa recta', 'Blood running down into the medulla.', V3(-0.75, -1.2, 0.3));
+    api.part(vrA, 'Ascending vasa recta', 'Blood running back up; the hairpin keeps the gradient in place.', V3(-0.5, -1.2, 0.35));
+    api.part(zones, 'Cortex to inner medulla gradient', 'Salt concentration rises from the cortex to the tip of the papilla.', V3(1.3, -1.5, -0.3));
+  },
+});
+
+/* ---- 20. Hemodialysis circuit ---- */
+MODELS.push({
+  id: 'hd-circuit', needsLife: true, set: 'Dialysis access and devices', title: 'The hemodialysis circuit',
+  short: 'Needles, blood pump, heparin, dialyzer, venous chamber, air detector',
+  plain: 'During hemodialysis, blood leaves the arm through one needle, is pumped through the dialyzer (the artificial kidney) where it is cleaned, passes an air trap and an air detector, and returns through a second needle.',
+  points: [
+    'Blood leaves through the arterial needle, nearer the anastomosis, and returns through the venous needle, farther along the vein toward the heart.',
+    'The roller pump sits on the arterial line; the pressure before it (arterial pressure) is negative.',
+    'Heparin is infused after the pump and before the dialyzer to stop the circuit clotting.',
+    'In the dialyzer, blood flows one way inside the fibers and dialysate the opposite way outside them (countercurrent), keeping the gradient for diffusion.',
+    'The venous drip chamber traps air and measures venous pressure; the air detector and line clamp are the last safety step before blood returns.',
+  ],
+  view: { pos: [0, 0.3, 6.6], target: [0, 0, 0] },
+  build(api) {
+    const R = api.root;
+    const arm = cyl(0.3, 0.25, 2.6, C.skin); arm.rotation.z = Math.PI / 2; arm.position.set(-1.6, -1.2, 0); R.add(arm);
+    const aLine = tube([V3(-2.2, -1.0, 0.2), V3(-2.0, 0.2, 0.2), V3(-0.8, 0.9, 0.2), V3(0.4, 0.9, 0.2)], 0.04, C.artery, { seg: 48 }); R.add(aLine);
+    const pump = cyl(0.3, 0.3, 0.15, 0x8a95a3); pump.rotation.x = Math.PI / 2; pump.position.set(-0.6, 0.9, 0.2); R.add(pump);
+    const dz = cyl(0.18, 0.18, 1.6, 0xeef2f6); dz.position.set(0.6, 0.2, 0.2); R.add(dz);
+    const vLine = tube([V3(0.6, 1.1, 0.2), V3(1.4, 1.2, 0.2), V3(1.6, 0, 0.2), V3(-1.0, -1.0, 0.2)], 0.04, C.vein, { seg: 48 }); R.add(vLine);
+    const vch = cyl(0.12, 0.12, 0.4, 0xdfe7ef); vch.position.set(1.55, 0.5, 0.2); R.add(vch);
+    const air = mesh(new THREE.BoxGeometry(0.25, 0.25, 0.25), 0x5b6675); air.position.set(1.3, -0.3, 0.2); R.add(air);
+    const hep = mesh(new THREE.BoxGeometry(0.45, 0.2, 0.2), 0xb7c2cf); hep.position.set(-0.1, 1.3, 0.2); R.add(hep);
+    const dia = tube([V3(0.8, 0.8, 0.2), V3(1.0, 0.8, -0.6), V3(1.0, -0.4, -0.6), V3(0.8, -0.4, 0.2)], 0.035, C.teal, { seg: 32 }); R.add(dia);
+    api.part(arm, 'Arteriovenous fistula', 'The access: blood leaves through one needle and returns through the other.', V3(-1.6, -1.45, 0.35));
+    api.part(aLine, 'Arterial line', 'Carries blood from the patient to the pump and dialyzer.', V3(-1.5, 0.75, 0.35));
+    api.part(pump, 'Blood pump', 'A roller pump on the arterial side.', V3(-0.6, 0.9, 0.45));
+    api.part(hep, 'Heparin pump', 'Infuses heparin after the blood pump, before the dialyzer.', V3(-0.1, 1.45, 0.35));
+    api.part(dz, 'Dialyzer', 'The artificial kidney: blood inside the fibers, dialysate outside, flowing opposite ways.', V3(0.6, 0.2, 0.45));
+    api.part(dia, 'Dialysate lines', 'Fresh dialysate in near the blood outlet, spent dialysate out near the blood inlet.', V3(1.05, 0.2, -0.6));
+    api.part(vch, 'Venous drip chamber', 'Traps air and measures venous pressure.', V3(1.55, 0.75, 0.4));
+    api.part(air, 'Air detector and clamp', 'The last safety check: stops the pump and clamps the line if air is seen.', V3(1.3, -0.3, 0.45));
+    api.part(vLine, 'Venous line', 'Returns cleaned blood to the patient.', V3(0.3, -0.55, 0.35));
+  },
+});
+
 /* =====================================================================================================
    VIEWER
    ===================================================================================================== */
@@ -1178,6 +1404,8 @@ function start() {
 
   // ----- list of models -----
   const sets = [];
+  // A model marked needsLife stays hidden until its realistic file is built (no schematic-only models on the page).
+  for (let i = MODELS.length - 1; i >= 0; i--) if (MODELS[i].needsLife && !hasLife(MODELS[i].id)) MODELS.splice(i, 1);
   MODELS.forEach(m => { let s = sets.find(x => x.name === m.set); if (!s) sets.push((s = { name: m.set, items: [] })); s.items.push(m); });
   listBox.innerHTML = sets.map(s => `<div class="m3-set"><div class="m3-set-h">${s.name}</div>` + s.items.map(m =>
     `<button type="button" class="m3-pick" data-id="${m.id}"><b>${m.title}</b><span>${(hasLife(m.id) && LIFE[m.id].short) || m.short}</span></button>`).join('') + '</div>').join('');
