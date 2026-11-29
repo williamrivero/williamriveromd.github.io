@@ -5847,7 +5847,11 @@ def main():
     bcore, bbrands = browse_data(entries, groups, ctx)
     write_if_changed(out_dir / "browse.json", json.dumps(bcore, ensure_ascii=False, separators=(",", ":")), a.dry_run)
     write_if_changed(out_dir / "browse-brands.json", json.dumps(bbrands, ensure_ascii=False, separators=(",", ":")), a.dry_run)
-    stats["index-" + finalize(out_dir / "index.html", index_page(entries, ctx, len(groups), offline_sizes(offline_manifest(out_dir))),
+    # Nov 30 2026: hero color wash on the compositor (hero_wash.py / patch_hero_wash.py), not a background-position animation
+    import patch_hero_wash as _phw
+    _idx = index_page(entries, ctx, len(groups), offline_sizes(offline_manifest(out_dir)))
+    _idx = _phw.patch(_idx, r'<section class="hero">', "body.dd-index-page section.hero") or _idx
+    stats["index-" + finalize(out_dir / "index.html", _idx,
                               today, a.dry_run, False)] += 1
     cdir = out_dir / "category"
     cdir.mkdir(exist_ok=True)

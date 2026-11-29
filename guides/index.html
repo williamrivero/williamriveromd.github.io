@@ -1372,21 +1372,24 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
     position: fixed;
     inset: 0;
     background: rgba(15, 23, 42, 0.55);
-    backdrop-filter: blur(3px);
     z-index: 200;
     display: flex;
     align-items: flex-end;
     justify-content: center;
     opacity: 0;
+    visibility: hidden;   /* Nov 30 2026: closed = out of the compositor; the blur below only while open */
     pointer-events: none;
-    transition: opacity 0.25s;
+    transition: opacity 0.25s, visibility 0s linear 0.25s;
   }
   @media (min-width: 600px) {
     .modal-overlay { align-items: center; }
   }
   .modal-overlay.open {
     opacity: 1;
+    visibility: visible;
+    backdrop-filter: blur(3px);
     pointer-events: all;
+    transition: opacity 0.25s, visibility 0s;
   }
   .modal-drawer {
     background: var(--white);
@@ -1741,10 +1744,12 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
     position: fixed;
     top: 0; left: 0;
     height: 3px;
-    width: 0%;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    will-change: transform;
     background: linear-gradient(to right, var(--teal), var(--teal-mid));
     z-index: 9999;
-    transition: width 0.1s linear;
     pointer-events: none;
   }
 
@@ -2300,6 +2305,7 @@ html[data-theme="dark"] .lib-dls-all, body.dark-mode .lib-dls-all { color: #9cc8
 @media (prefers-reduced-motion: reduce) { .lib-dl img { transition: none; } .lib-dl:hover img { transform: none; } }
 @media print { .lib-new, .lib-made, .lib-dls { display: none; } }
 </style>
+<style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}.hero{animation:none!important;isolation:isolate}</style>
 </head>
 <body>
 <div class="reading-progress" id="reading-progress"></div>
@@ -2313,6 +2319,7 @@ html[data-theme="dark"] .lib-dls-all, body.dark-mode .lib-dls-all { color: #9cc8
 
 <!-- HERO -->
 <div class="hero">
+  <div class="hx-wash" aria-hidden="true"></div>
   <div class="particles-wrap" id="hero-particles"></div>
   <div class="hero-inner">
     <div class="hero-eyebrow">Internal Medicine · Nephrology · Clinical Nutrition</div>
@@ -6405,10 +6412,20 @@ document.addEventListener('DOMContentLoaded', function() {
 (function() {
   var bar = document.getElementById('reading-progress');
   if (!bar) return;
-  window.addEventListener('scroll', function() {
+  // Nov 30 2026: once per frame, page height measured only when it changes, and a transform instead of width.
+  // Before, every scroll event read scrollHeight (a layout of the whole 6,000-element page) and then set the width.
+  var dh = 0, queued = false;
+  function measure(){ dh = document.documentElement.scrollHeight - window.innerHeight; }
+  function draw(){
+    queued = false;
     var st = window.scrollY || document.documentElement.scrollTop;
-    var dh = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.width = (dh > 0 ? Math.min(st / dh * 100, 100) : 0) + '%';
+    bar.style.transform = 'scaleX(' + (dh > 0 ? Math.min(st / dh, 1) : 0) + ')';
+  }
+  measure();
+  if (window.ResizeObserver) new ResizeObserver(function(){ measure(); draw(); }).observe(document.body);
+  window.addEventListener('resize', measure, { passive: true });
+  window.addEventListener('scroll', function() {
+    if (!queued){ queued = true; requestAnimationFrame(draw); }
   }, { passive: true });
 })();
 
@@ -6696,8 +6713,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function maxScroll(){ return strip.scrollWidth - strip.clientWidth; }
 
+  // Nov 30 2026: the loop runs only while the strip is on screen (it is hidden on this page, where it fed the
+  // Latest category); before, it woke the page 60 times a second forever.
+  var running = false;
+  function kick(){ if (!running && inView && strip.offsetWidth > 0){ running = true; requestAnimationFrame(step); } }
   function step(){
-    if (!paused && inView && maxScroll() > 4){
+    if (!inView || strip.offsetWidth === 0){ running = false; return; }
+    if (!paused && maxScroll() > 4){
       if (!resetting && strip.scrollLeft >= maxScroll() - 1){
         // auto-reset: glide back to the start, then resume forward scroll
         resetting = true;
@@ -6723,10 +6745,10 @@ document.addEventListener('DOMContentLoaded', function() {
   strip.addEventListener('pointerdown', userPause);
 
   if ('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){ inView = es[0].isIntersecting; }, { threshold: 0 }).observe(strip);
+    new IntersectionObserver(function(es){ inView = es[0].isIntersecting; kick(); }, { threshold: 0 }).observe(strip);
   }
 
-  requestAnimationFrame(step);
+  kick();
 })();
 </script>
 

@@ -722,7 +722,7 @@ def run_pipeline(files, ov):
         shutil.rmtree(keep, ignore_errors=True)
     # 2) Site-wide, idempotent: theme bootstrap (Auto/Light/Dim/Dark/E-paper), header menu, footer terms link.
     #    Run AFTER the restore above, so a new site-nav fingerprint reaches every page.
-    for cmd in (['patch_theme_modes.py'], ['patch_site_nav.py'], ['patch_footer_attribution.py']):
+    for cmd in (['patch_theme_modes.py'], ['patch_site_nav.py'], ['patch_footer_attribution.py'], ['patch_hero_wash.py']):
         r = subprocess.run(['python3'] + cmd, cwd=ROOT, capture_output=True, text=True)
         if r.returncode != 0:
             print('FAILED', cmd, r.stdout[-400:], r.stderr[-400:]); return

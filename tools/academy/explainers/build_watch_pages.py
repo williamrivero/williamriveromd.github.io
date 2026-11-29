@@ -675,6 +675,8 @@ def main() -> None:
         out.write_text(watch_page(v, dur), encoding="utf-8")
         print(f"watch/{v['name']}.html  ({dur}, card {img.stat().st_size // 1000} KB)")
     build_index(durs)
+    import subprocess, sys   # Nov 30 2026: hero color wash on the compositor
+    subprocess.run([sys.executable, str(REPO / 'patch_hero_wash.py')], check=True)
 
 
 if __name__ == "__main__":

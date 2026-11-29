@@ -845,6 +845,28 @@ render small and contained. **When building any single-tab guide, add `single-mo
 body class** (e.g. `<body class="physician-mode single-mode">`). The bleed is desktop-only;
 the ≤820px mobile stack is untouched, and `.hero{overflow:hidden}` clips the disc to the hero.
 
+### Performance rules (Nov 30 2026, Dr. Rivero: "the website, though, feels sluggish")
+
+Measured with the phone-class CPU slowed 4x. The fixes and the rules they set:
+- **Never animate `background-position`, `width`, `top/left` or a `filter` on a moving layer.** Each forces a style pass and a
+  repaint every frame. The eight section heroes (guides index, calculators, Atlas, Academy, Emergency Readiness + its Paratus
+  copies, Videos, Drug Index, physiology course) used a background-position color wash: on the guides index that was ~800 ms
+  of style work every 3 s while idle. They now carry `<div class="hx-wash">` as the hero's first child (`hero_wash.py`):
+  240% of the hero, `background:inherit` (so dark/Dim follow the hero's own rules), slid by `transform` on the graphics chip.
+  `patch_hero_wash.py` (idempotent, `--check`) installs it; the sitemap workflow, `publish_academy.py` (before the offline
+  lists), `build_course.py --pipeline`, `build_watch_pages.py` and `generate_drug_pages.py` (Drug Index) run it. A new
+  animated hero: use the wash, add it to `TARGETS`. Animate only `transform` and `opacity`.
+- **Homepage orbs** lost `filter: blur(60px)` and `mix-blend-mode: screen` (37 -> 60 fps idle); their radial gradients are
+  already soft.
+- **No forever-loops:** a `requestAnimationFrame` loop must stop when its element is hidden or off screen (the guides-index
+  Latest-strip auto-scroll ran 60 times a second while the strip was hidden). Scroll handlers run at most once per frame,
+  never read `scrollHeight`/`offsetHeight` per event (cache it, re-measure on resize), and move things by `transform`.
+- **Invisible overlays get `visibility:hidden`** and their `backdrop-filter` only while open (the guides-index pathway
+  dialog blurred the whole screen while invisible).
+- **MutationObservers must not react to their own changes.** `classList.add/remove` record a mutation even when nothing
+  changes; touch a class only when its state differs, and re-check in `requestAnimationFrame`. (`assets/atlas-tools.js`
+  froze the 3D, radiology and biopsy pages on wide screens on Nov 30 2026 this way.)
+
 ### Language system
 
 All pages use the same in-DOM multilingual pattern:

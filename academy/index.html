@@ -2077,6 +2077,7 @@ html[data-theme="dark"] .acad-col-h small{color:rgba(232,246,241,.74);}
 <meta name="apple-mobile-web-app-title" content="Schola">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- /SCHOLA-HEAD -->
+<style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}body .hero.acad-hero{animation:none!important;isolation:isolate}</style>
 </head>
 
 <body class="physician-mode single-mode" data-course="academy">
@@ -2142,6 +2143,7 @@ html[data-theme="dark"] .acad-c2{color:#e6bf62;} html[data-theme="dark"] .acad-c
 @media print{.acad-float{display:none;}body .hero.acad-hero{background:#fff !important;color:#000 !important;}}
 </style>
 <section class="hero acad-hero">
+  <div class="hx-wash" aria-hidden="true"></div>
   <div class="acad-float" aria-hidden="true"></div>
   <div class="container">
     <div class="hero-tag">Staff Training &middot; Dialysis &amp; Nephrology</div>

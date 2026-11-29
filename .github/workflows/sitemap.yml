@@ -62,6 +62,9 @@ jobs:
           pip install --quiet pillow
           python3 patch_vignette_trim.py
 
+      - name: Section heroes animate on the compositor (hx-wash, not background-position)
+        run: python3 patch_hero_wash.py
+
       - name: Homepage "By the numbers" counts
         run: python3 generate_home_stats.py
 

@@ -2032,6 +2032,7 @@ body.kp-home figure.hero-figure.kp-counter-fig{position:relative!important;top:a
   }
 }
 </script>
+<style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}body .hero.kph{animation:none!important;isolation:isolate}</style>
 </head>
 <body class="single-mode kp-home">
 <header class="site-header">
@@ -2040,6 +2041,7 @@ body.kp-home figure.hero-figure.kp-counter-fig{position:relative!important;top:a
 </header>
 
 <section class="hero kp-home-hero kph">
+  <div class="hx-wash" aria-hidden="true"></div>
   <div class="kph-float" aria-hidden="true"></div>
   <div class="container">
     <div class="hero-grid">

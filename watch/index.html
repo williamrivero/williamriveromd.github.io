@@ -155,13 +155,15 @@ html[data-theme~="dark"] .xpl-t{color:var(--xpl-ac-d);}
 @media print{#vid-lb{display:none!important;}}
 html.vlb-lock,html.vlb-lock body{overflow:hidden!important;}
 </style>
+<style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}.w-hero.vi-anim{animation:none!important;isolation:isolate}</style>
 </head>
 <body>
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">HOME</a>
   <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology.html">PHYSIOLOGY</a><a href="/guides/nephrology-atlas.html">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.36fb702020.js"></script>
 </header>
-<section class="w-hero vi-anim"><div class="w-float" aria-hidden="true"></div><div class="in">
+<section class="w-hero vi-anim">
+  <div class="hx-wash" aria-hidden="true"></div><div class="w-float" aria-hidden="true"></div><div class="in">
 <span class="w-tag">Videos</span>
 <h1>How-to videos</h1>
 <p class="w-lead">Short cartoon explainers that show how to use the free tools on this site. Tap a video to play it here. Each one also has its own page to share, and a button that opens the tool.</p>
