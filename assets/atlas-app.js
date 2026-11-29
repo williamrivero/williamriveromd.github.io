@@ -267,7 +267,7 @@
     + '<ol class="at-h" data-at="ios" hidden><li>Tap the <b>Share</b> button in Safari.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Imago from the Home Screen and download it there (the Home Screen app and Safari keep separate storage).</li></ol></div>'
     + '<div class="at-card" data-at="off"><h3>2. Download for use without signal</h3><p>Every plate in one download, so nothing is missing when you need it.</p>'
     + '<label class="at-opt at-h" data-at="opt3" hidden><input type="checkbox" data-at="cb3"><span><b>Include the 3D models</b><small data-at="sz3">Turnable kidney, nephron, glomerulus and dialysis models, for use offline too.</small></span></label>'
-    + '<label class="at-opt at-h" data-at="optr" hidden><input type="checkbox" data-at="cbr"><span><b>Include the radiology cases</b><small data-at="szr">Real ultrasound, CT and X-ray cases with markers and the quiz, for use offline too.</small></span></label>'
+    + '<label class="at-opt at-h" data-at="optr" hidden><input type="checkbox" data-at="cbr"><span><b>Include the radiology and biopsy cases</b><small data-at="szr">Real ultrasound, CT, X-ray and kidney biopsy cases with markers and the quiz, for use offline too.</small></span></label>'
     + '<button type="button" class="at-btn" data-at="dl">Download Imago</button><button type="button" class="at-btn at-ghost at-h" data-at="rm" hidden>Remove download</button>'
     + '<progress class="at-h" data-at="bar" hidden></progress><p class="at-note" data-at="status" aria-live="polite"></p></div>';
   var scrim = document.createElement('div'); scrim.className = 'at-scrim no-print';
@@ -314,7 +314,7 @@
     var x = m && m.models3d; opt3.hidden = !x;
     if (x) sz3.textContent = 'Turnable kidney, nephron, glomerulus and dialysis models, for use offline too. Adds about ' + num(Math.max(1, Math.round(x.bytes / 1e6))) + ' MB.';
     var r = m && m.radiology; optr.hidden = !r;
-    if (r) szr.textContent = 'Real ultrasound, CT and X-ray cases with markers and the quiz, for use offline too. Adds about ' + num(Math.max(1, Math.round(r.bytes / 1e6))) + ' MB.';
+    if (r) szr.textContent = 'Real ultrasound, CT, X-ray and kidney biopsy cases with markers and the quiz, for use offline too. Adds about ' + num(Math.max(1, Math.round(r.bytes / 1e6))) + ' MB.';
   }
   function onOpt(cb, k) { cb.addEventListener('change', function () {
     try { localStorage.setItem(k, cb.checked ? '1' : '0'); } catch (e) {}
@@ -327,7 +327,7 @@
     cb3.disabled = busy; cbr.disabled = busy;
     if (!r) { stx.textContent = 'Not downloaded on this device yet' + (curM ? ' (about ' + num(Math.max(1, Math.round(pick(curM).bytes / 1e6))) + ' MB).' : '.'); rm.hidden = true; return; }
     rm.hidden = false;
-    var msg = r.done ? 'Imago is saved on this device (' + num(r.n) + ' files' + (r.m3 && r.mr ? ', with the 3D models and radiology cases' : r.m3 ? ', with the 3D models' : r.mr ? ', with the radiology cases' : '') + ', ' + fmtDate(r.at) + ').' : 'Download interrupted at ' + num(r.n) + ' of ' + num(r.total) + ' files. Tap the button again to resume.';
+    var msg = r.done ? 'Imago is saved on this device (' + num(r.n) + ' files' + (r.m3 && r.mr ? ', with the 3D models and the radiology and biopsy cases' : r.m3 ? ', with the 3D models' : r.mr ? ', with the radiology and biopsy cases' : '') + ', ' + fmtDate(r.at) + ').' : 'Download interrupted at ' + num(r.n) + ' of ' + num(r.total) + ' files. Tap the button again to resume.';
     if (!r.done) dl.textContent = 'Resume download';
     else if (curM && pick(curM).h !== r.h) { msg += (!!r.m3 !== cb3.checked || !!r.mr !== cbr.checked) ? ' Tap the button to apply your choices.' : ' Updates are available.'; dl.textContent = 'Update Imago'; }
     else if (curM) dl.textContent = 'Up to date · check again';

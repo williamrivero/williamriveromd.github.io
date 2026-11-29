@@ -1137,7 +1137,7 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   unticking after a finished download tops up or trims the `atlas-saved` cache at once. The saved version is
   `h` or `h+models3d.h`; the record keeps `m3`. Offline, an unsaved 3D page shows its own "not saved" note.
   **Radiology cases are a second optional part (Nov 29 2026):** a `radiology` block in `atlas-offline.json` (the radiology
-  page plus every `/images/atlas-radiology/*.webp` it names; ~49 files, ~2.5 MB), checkbox "Include the radiology cases"
+  page plus every `/images/atlas-radiology/*.webp` it names; ~49 files, ~2.5 MB), checkbox "Include the radiology and biopsy cases" (the biopsy cases are in the same part)
   (localStorage `rcm-atlas-rx`), record field `mr`, saved version `...+r<radiology.h>`; the Atlas worker also serves
   `/guides/nephrology-atlas-radiology` (`PAGERX`) with its own offline note.
 - **Landing (Nov 29 2026, Dr. Rivero: "update the aesthetics and design of the landing page"):** the hero has a large
@@ -1193,6 +1193,15 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   resolve the marker review; markers checked against the full-size originals). Share card
   `images/og/nephrology-atlas-radiology-og.jpg` (credits the Commons contributors). Run `patch_theme_modes.py` after a rebuild. Radiopaedia, MedPix and
   publisher atlases are never copied (plan: `docs/atlas/radiology-pathology-atlas-plan.md`).
+- **Kidney biopsy cases (Nov 29 2026):** `guides/nephrology-atlas-pathology.html`, built by `python3 tools/atlas/build_pathology.py`
+  (`--check`; reuses the radiology viewer's CSS and JS from `build_radiology.py`) from `tools/atlas/pathology_cases.py` (groups
+  gl / ti / va / tx; findings ONLY from the image and its source's own label: the Commons file title or the PMC figure legend)
+  and `data/atlas-pathology/sources-pilot.json`. 35 images (28 Wikimedia Commons, 7 figures from CC BY 4.0 open-access
+  BMC Nephrology / Cureus case reports, credited with authors, journal, figure and DOI; their arrows and panel letters are the
+  authors'): originals byte-identical in `data/atlas-pathology/originals/` (SHA-256 in manifest.csv), web copies
+  `images/atlas-pathology/<id>.webp` (max 1600 px) and `-thumb.webp`. Landing banner "Kidney biopsy cases" (`npx`, `.al-px`);
+  share card `images/og/nephrology-atlas-pathology-og.jpg`. Imago saves it with the radiology cases (one optional part,
+  "Include the radiology and biopsy cases"; worker `PAGEPX`). `path-igan-if` is listed in the sources but not downloaded yet.
 - **Teaching points and figure keys (Nov 29 2026, Dr. Rivero: "Boost the teaching points"):** each plate in `TABS` carries
   `teach: [{k, t}]` — 5 labeled points (Big idea, Structure or Mechanism, Why it matters or Evidence, At the bedside,
   Pitfall) written to the medical-teaching-standard — shown as a "Teaching points" box under the plate and searched.
