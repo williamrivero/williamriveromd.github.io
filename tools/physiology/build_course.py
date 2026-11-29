@@ -83,15 +83,8 @@ def nofig(t):
     return t.replace('__FIG_DUALROUTE__', '').replace('__FIG_FOURPROC__', '')
 
 def figs(t, used):
-    for key, svg in (('__FIG_DUALROUTE__', svgs.DUALROUTE), ('__FIG_FOURPROC__', svgs.FOURPROC)):
-        if key in t:
-            if key in used:  # same figure in both layers: give the second copy unique ids
-                svg = re.sub(r'id="(f\w+-[td]|fig-[\w-]+|ar[-\w]*)"', lambda m: f'id="{m.group(1)}-2"', svg)
-                svg = svg.replace('aria-labelledby="fdr-t fdr-d"', 'aria-labelledby="fdr-t-2 fdr-d-2"').replace('aria-labelledby="ffp-t ffp-d"', 'aria-labelledby="ffp-t-2 ffp-d-2"')
-                svg = re.sub(r'url\(#(ar[-\w]*)\)', r'url(#\1-2)', svg)
-            used.add(key)
-            t = t.replace(key, svg, 1)
-    return t
+    """Inline SVG diagrams are retired (Dr. Rivero, Nov 30 2026: too schematic); teaching figures come from Codex."""
+    return nofig(t)
 
 # ---------- chrome ----------
 NAV = ('<nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="normal-kidney-physiology.html" class="is-current">PHYSIOLOGY</a>'
@@ -460,7 +453,7 @@ def home_page(mods, kpjs, all_refs_order):
     <div class="hero-meta">
     </div>
     <div class="kph-stats"><span class="kph-stat"><b>{len(C.MODULES)}</b> modules</span><span class="kph-stat"><b>{sum(m[5] for m in C.MODULES)}</b> minutes</span><span class="kph-stat">For clinicians and students</span><span class="kph-stat opt">Free · no account</span></div>
-    <div class="kp-hero-cta"><a class="kp-btn pri" href="kidney-physiology.html">Start with Module 0</a><a class="kp-btn" href="#map">See the course map</a><a class="kp-btn" href="calc-kidney-balance-explorer.html">Balance Explorer</a></div>
+    <div class="kp-hero-cta"><a class="kp-btn pri" href="kidney-physiology.html">Start with Module 0</a><a class="kp-btn" href="#modules">See all modules</a><a class="kp-btn" href="calc-kidney-balance-explorer.html">Balance Explorer</a></div>
     </div>
     <figure class="hero-figure kp-counter-fig" aria-label="Filtration counter">
       <div class="kp-counter" data-kp-counter role="status" aria-live="off">
@@ -475,7 +468,7 @@ def home_page(mods, kpjs, all_refs_order):
 <script>{KPH_JS}</script>
 
 <nav class="nav-strip">
-  <div class="nav-pills"><a class="nav-pill" href="#start">Start here</a><a class="nav-pill" href="#map">Course map</a><a class="nav-pill" href="#modules">Modules</a><a class="nav-pill" href="#now">Then → now</a><a class="nav-pill" href="#tools">Tools</a><a class="nav-pill" href="#how">How it is made</a></div>
+  <div class="nav-pills"><a class="nav-pill" href="#start">Start here</a><a class="nav-pill" href="#modules">Modules</a><a class="nav-pill" href="#now">Then → now</a><a class="nav-pill" href="#tools">Tools</a><a class="nav-pill" href="#how">How it is made</a></div>
 </nav>
 
 <main class="container">
@@ -484,13 +477,6 @@ def home_page(mods, kpjs, all_refs_order):
   <h2>Follow the blood, and the fluid inside the kidney</h2>
   <p>The kidney adjusts water, sodium, potassium, acid and nitrogen excretion so that the internal environment stays stable whatever the diet, and it signals to the circulation, the marrow and bone. Every module follows the same sequence: what the body must keep constant, what the kidney senses, which nephron segment responds and how, and what that predicts in blood and urine.</p>
   <p>The course is written for clinicians, residents, nurses and health-science students. Each module works through one question at review depth: the mechanisms, the transporters and hormones, the equations and the numbers to know, the high-yield points and pitfalls, what current research has changed, and a set of review questions with worked reasoning. Module 0, the guided tour, is the visual introduction.</p>
-</section>
-
-<section class="section" id="map">
-  <div class="section-tag">Course map</div>
-  <h2>Thirteen stops along one nephron</h2>
-  <p>The course is laid out like the journey of the filtrate itself, from the glomerulus to the collecting duct. Tap a station to open its module. <span data-kp-count></span></p>
-  <div class="kp-mapwrap">{svgs.course_map(C.MODULES, C.file_for)}</div>
 </section>
 
 <section class="section" id="modules">

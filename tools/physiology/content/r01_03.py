@@ -270,7 +270,6 @@ sections=[
 ('s-four', 'Four processes', 'Filtration, reabsorption, secretion and excretion', '''
 <p>Four processes determine the fate of any substance that reaches the kidney. Filtration moves plasma water and small solutes into Bowman's space. Reabsorption returns tubular contents to the peritubular blood. Secretion moves substances from the peritubular blood into the tubular lumen. Excretion is what remains in the final urine [[R3]].</p>
 <div class="kp-eq">Excretion rate = filtered load − reabsorption rate + secretion rate<br>Filtered load = GFR × free (unbound) plasma concentration<small>Protein-bound drugs and hormones are filtered only in their free fraction. Calcium is about 40% protein-bound, so only about 60% of plasma calcium is filterable.</small></div>
-__FIG_FOURPROC__
 <p>The scale is what makes renal physiology counterintuitive. At a GFR of 125 mL/min, about 180 liters of plasma are filtered each day. Filtered sodium is about 180 L × 140 mmol/L ≈ 25,000 mmol/day; a typical diet supplies about 100–200 mmol. More than 99% of filtered sodium and water must therefore be reabsorbed, and the regulated variable is the tiny fraction that is not. A 1% change in fractional reabsorption of sodium changes excretion by about 250 mmol/day, more than an entire day's intake [[R36]].</p>
 <div class="table-wrap"><table class="kp-table"><thead><tr><th>Substance</th><th>Approximate filtered per day</th><th>Approximate excreted per day</th><th>Fraction excreted</th></tr></thead><tbody>
 <tr><td>Water</td><td>~180 L</td><td>~1–2 L</td><td>&lt;1%</td></tr>
