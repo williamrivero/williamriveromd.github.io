@@ -54,6 +54,11 @@ DIS = load("distractors").D
 IMG = load("images")
 CUR = json.loads((CONTENT / "curriculum.json").read_text(encoding="utf-8"))
 WS = json.loads((CONTENT / "worksheets.json").read_text(encoding="utf-8"))
+# Tagalog for the bilingual modules (Everyday self-care, Nov 29 2026): content/tl.json mirrors each module's translatable
+# fields (same shape as curriculum.json); "_ui" holds the page labels. A module with no entry stays English only.
+TL_FILE = CONTENT / "tl.json"
+TL = json.loads(TL_FILE.read_text(encoding="utf-8")) if TL_FILE.exists() else {}
+UI = TL.get("_ui", {})
 N.ABBR.update(C.ABBR)
 
 HUB = C.HUB + ".html"
@@ -71,6 +76,7 @@ for i, raw in enumerate(CUR["modules"], 1):
     m["page"] = f"{C.HUB}-{m['nn']}-{m['slug']}"
     MODS[m["id"]] = m
     ORDER.append(m["id"])
+NUMW = {9: "nine", 10: "ten", 11: "eleven"}
 CERT_LABEL = {"strong": "Strong evidence", "moderate": "Moderate evidence", "limited": "Limited evidence", "policy": "Policy fact (dated)"}
 CERT_CLS = {"strong": "pcp-c-strong", "moderate": "pcp-c-mod", "limited": "pcp-c-lim", "policy": "pcp-c-pol"}
 
@@ -145,6 +151,11 @@ html[data-theme="dark"] .pcp-crit-tag{color:#ff9b9b;border-color:#ff9b9b;}
 .pcp-fq.pcp-right{border-color:var(--green);} .pcp-fq.pcp-wrong{border-color:var(--amber);}
 .pcp-result{border:2px solid var(--border);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:15.5px;line-height:1.6;}
 .pcp-result.pass{border-color:var(--green);} .pcp-result.notyet{border-color:var(--amber);}
+.pcp-h3{font:800 17px/1.35 Inter,system-ui,sans-serif;color:var(--text);margin:18px 0 6px;}
+.section .pcp-ul,.section .pcp-ol{margin:8px 0 12px;padding-left:22px;}
+.section .pcp-ul li,.section .pcp-ol li{margin:5px 0;font-size:16px;line-height:1.6;color:var(--text);}
+.pcp-warn{border:1px solid rgba(185,28,28,.3);border-left:5px solid var(--red);border-radius:0 12px 12px 0;background:var(--red-soft);padding:12px 16px;margin:14px 0;font-size:15.5px;line-height:1.6;color:var(--text);}
+.pcp-warn .tc-lab{color:var(--red);} html[data-theme="dark"] .pcp-warn{background:#2a1618;} html[data-theme="dark"] .pcp-warn .tc-lab{color:#ff9b9b;}
 @media (max-width:640px){.pcp-ws{padding:12px;}}
 @media print{.pcp-urgent{display:block;}.nc-quiz,.pcp-chooser,.pcp-noprint{display:none !important;}.pcp-ws{border:1px solid #999;page-break-inside:avoid;}.pcp-ws + .pcp-ws{page-break-before:always;}}
 """
@@ -158,6 +169,11 @@ def finish(page):
         fb = f"{SITE}/images/og/{og.name}" if og.exists() else f"{SITE}/images/og/academy/academy-index.jpg"
         page = re.sub(r"https://renalcarematters\.com/images/(?:og/)?" + team + r"\.(?:jpg|png)", fb, page)
     page = re.sub(r"<html([^>]*)>", lambda m: m.group(0) if "data-nc-store" in m.group(1) else f'<html{m.group(1)} data-nc-store="{C.STORE_KEY}">', page, count=1)
+    if 'class="pcp-l"' in page:
+        page = page.replace('<style id="pcp-course-style">', f'<style id="pcp-lang-style">{LANG_CSS}</style>\n<style id="pcp-course-style">', 1)
+        page = page.replace("<meta charset", LANG_HEAD + "\n<meta charset", 1) if "pcp-lang:" not in page else page
+        i = page.rfind("</body>")
+        page = page[:i] + LANG_JS + "\n" + page[i:]
     return N.merge_cites(page)
 
 
@@ -181,7 +197,9 @@ def urgent_link():
             f'No website or chat is watched in real time.</span></span></a>')
 
 
-def bar(label, link_hub=True):
+def bar(label, link_hub=True, bi=None):
+    if bi is not None and bi.on():
+        return bar_bi(label, bi)
     crumbs = (f'<a href="renal-care-academy.html">Renal Care Academy</a><span class="nc-sep">›</span>'
               + (f'<a href="{HUB}">{C.TITLE}</a><span class="nc-sep">›</span><span>{label}</span>' if link_hub else f'<span>{C.TITLE}</span>'))
     return f"""<div class="container">
@@ -197,6 +215,34 @@ def bar(label, link_hub=True):
   </div>
   {urgent_link()}
 </div>"""
+
+
+def bar_bi(label, bi):
+    crumbs = (f'<a href="renal-care-academy.html">Renal Care Academy</a><span class="nc-sep">›</span>'
+              f'<a href="{HUB}">{C.TITLE}</a><span class="nc-sep">›</span><span>{label}</span>')
+    return f"""<div class="container">
+  <div class="nc-bar">
+    {crumbs}
+  </div>
+  <div class="pcp-langsw" role="group" aria-label="Language / Wika"><span>Language &middot; Wika:</span>
+    <button type="button" data-pcp-lang="en" aria-pressed="true" lang="en">English</button>
+    <button type="button" data-pcp-lang="tl" aria-pressed="false" lang="tl">Tagalog</button>
+  </div>
+  {bi.s("", f'<p class="pcp-tlnote">{UI["tl_note"]}</p>', "div")}
+  <div class="alert alert-teal">
+    <div class="alert-icon">🤝</div>
+    <div class="alert-body">
+      <h4>{bi.s("For patients and care partners", UI["for_patients"])}</h4>
+      {bi.s(f"<p>{C.SCOPE_NOTE}</p>", f"<p>{UI['scope_note']}</p>", "div")}
+    </div>
+  </div>
+  {bi.s(urgent_link(), urgent_link_tl(), "div")}
+</div>"""
+
+
+def urgent_link_tl():
+    return (f'<a class="pcp-urgent" href="{URGENT}"><span aria-hidden="true" style="font-size:22px">&#128680;</span><span><b>{UI["urgent_t"]}</b>'
+            f'<span class="t">{UI["urgent_d"]}</span></span></a>')
 
 
 import audit_acronym_expansion as AUD  # noqa: E402
@@ -247,6 +293,102 @@ def para(t):
     return f"<p>{esc(t)}</p>"
 
 
+def inline(t):
+    """Plain text with **bold** runs (used in lesson blocks)."""
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc(t))
+
+
+def blocks(body):
+    """A lesson body: one plain paragraph (the original 32 modules), or a list of blocks for the richer modules:
+    "text" paragraph, {"h": subheading}, {"ul": [...]}, {"ol": [...]}, {"tip": text}, {"warn": text},
+    {"cards": [[title, text], ...]}."""
+    if isinstance(body, str):
+        return para(body)
+    out = []
+    for b in body:
+        if isinstance(b, str):
+            out.append(f"<p>{inline(b)}</p>")
+        elif "h" in b:
+            out.append(f'<h3 class="pcp-h3">{inline(b["h"])}</h3>')
+        elif "ul" in b:
+            out.append('<ul class="pcp-ul">' + "".join(f"<li>{inline(x)}</li>" for x in b["ul"]) + "</ul>")
+        elif "ol" in b:
+            out.append('<ol class="pcp-ol">' + "".join(f"<li>{inline(x)}</li>" for x in b["ol"]) + "</ol>")
+        elif "tip" in b:
+            out.append(f'<div class="tc-plain"><span class="tc-lab">{b.get("label", "Tip")}</span>{inline(b["tip"])}</div>')
+        elif "warn" in b:
+            out.append(f'<div class="pcp-warn"><span class="tc-lab">{b.get("label", "Safety")}</span>{inline(b["warn"])}</div>')
+        elif "cards" in b:
+            out.append('<div class="tc-cards">' + "".join(f'<div class="tc-card"><b>{inline(t)}</b>{inline(x)}</div>' for t, x in b["cards"]) + "</div>")
+        else:
+            err(f"unknown lesson block {b}")
+    return "\n".join(out)
+
+
+def shape(x):
+    """Structure of a lesson body, to check that the Tagalog mirrors the English block for block."""
+    if isinstance(x, str):
+        return "s"
+    if isinstance(x, list):
+        return [shape(i) for i in x]
+    if isinstance(x, dict):
+        return {k: shape(v) for k, v in x.items() if k != "label"}
+    return type(x).__name__
+
+
+class Bi:
+    """English, or English + Tagalog side by side (.pcp-l elements; the page shows one language at a time)."""
+    def __init__(self, code):
+        self.t = TL.get(code)
+
+    def on(self):
+        return self.t is not None
+
+    def s(self, en_html, tl_html, tag="span"):
+        if not self.t or tl_html is None:
+            return en_html
+        return f'<{tag} class="pcp-l" data-lang="en" lang="en">{en_html}</{tag}><{tag} class="pcp-l" data-lang="tl" lang="tl">{tl_html}</{tag}>'
+
+    def ui(self, en, key, **kw):
+        """A page label: English text plus its Tagalog from _ui (format fields allowed)."""
+        en_s = en.format(**kw)
+        if not self.t:
+            return en_s
+        return self.s(en_s, UI.get(key, en).format(**kw))
+
+    def field(self, *path):
+        v = self.t
+        for k in path:
+            if v is None:
+                return None
+            v = v[k] if isinstance(v, list) else v.get(k)
+        return v
+
+
+LANG_CSS = """
+/* English / Tagalog switch (bilingual modules). Pre-paint: the html class is set in <head>, so nothing shifts. */
+html:not(.pcp-tl) .pcp-l[data-lang="tl"],html.pcp-tl .pcp-l[data-lang="en"]{display:none !important;}
+.pcp-langsw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font:600 14px Inter,system-ui,sans-serif;color:var(--text-mid);}
+.pcp-langsw button{min-height:40px;border:2px solid var(--teal);background:var(--white);color:var(--teal);border-radius:999px;padding:6px 16px;font:700 14.5px Inter,system-ui,sans-serif;cursor:pointer;}
+.pcp-langsw button[aria-pressed="true"]{background:#0e4a50;border-color:#0e4a50;color:#fff;}
+.pcp-langsw button:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
+html[data-theme="dark"] .pcp-langsw button{background:transparent;color:#8fd3d8;border-color:#8fd3d8;}
+html[data-theme="dark"] .pcp-langsw button[aria-pressed="true"]{background:#8fd3d8;color:#0b1220;}
+.pcp-tlnote{font-size:13.5px;color:var(--text-muted);margin:6px 0 0;}
+@media print{.pcp-langsw{display:none !important;}}
+"""
+LANG_HEAD = ("<script>/* pcp-lang: English or Tagalog before first paint */try{var q=new URLSearchParams(location.search).get('lang'),"
+             "l=q||localStorage.getItem('rcm-pcp-lang');if(q)localStorage.setItem('rcm-pcp-lang',q);"
+             "if(l==='tl'){document.documentElement.classList.add('pcp-tl');document.documentElement.lang='tl';}}catch(e){}</script>")
+LANG_JS = """<script>/* pcp-lang switch */(function(){
+function apply(l){var tl=l==='tl',h=document.documentElement;h.classList.toggle('pcp-tl',tl);h.lang=tl?'tl':'en';
+ document.querySelectorAll('.pcp-l[data-lang]').forEach(function(e){e.classList.toggle('lang-hidden',e.getAttribute('data-lang')!==(tl?'tl':'en'));});
+ document.querySelectorAll('[data-pcp-lang]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-pcp-lang')===(tl?'tl':'en')));});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pcp-lang]');if(!b)return;
+ var l=b.getAttribute('data-pcp-lang');try{localStorage.setItem('rcm-pcp-lang',l);}catch(x){}apply(l);});
+apply(document.documentElement.classList.contains('pcp-tl')?'tl':'en');})();</script>"""
+
+
 # ───────────────────────── quiz ─────────────────────────
 def options(q):
     """Four options: the curriculum's three (IDs a-c) plus the reviewed distractor (d). Graded by data-correct, not position."""
@@ -260,32 +402,35 @@ def options(q):
     return opts
 
 
-def quiz_html(m):
+def quiz_html(m, bi=None):
+    bi = bi or Bi(None)
     out = []
     for qi, q in enumerate(m["quiz"], 1):
+        tq = bi.field("quiz", qi - 1) if bi.on() else None
         opts = []
         for oi, (oid_, text) in enumerate(options(q)):
             oid = f"q{qi}{'abcd'[oi]}"
             ok = oid_ == q["correctOptionId"]
-            rat = f'<div class="nc-rat" hidden>{esc(q["rationale"])}</div>' if ok else ""
+            t_tl = tq["options"].get(oid_) if tq else None
+            rat = f'<div class="nc-rat" hidden>{bi.s(esc(q["rationale"]), esc(tq["rationale"]) if tq else None)}</div>' if ok else ""
             opts.append(f"""    <div class="nc-opt">
-      <div class="nc-opt-row"><input type="radio" name="q{qi}" id="{oid}" value="{'abcd'[oi]}" data-correct="{1 if ok else 0}" aria-describedby="{oid}-fb"><label for="{oid}">{esc(text)}</label></div>
+      <div class="nc-opt-row"><input type="radio" name="q{qi}" id="{oid}" value="{'abcd'[oi]}" data-correct="{1 if ok else 0}" aria-describedby="{oid}-fb"><label for="{oid}">{bi.s(esc(text), esc(t_tl) if t_tl else None)}</label></div>
       <div id="{oid}-fb"><span class="nc-verdict"></span>{rat}</div>
     </div>""")
         crit = ' data-critical="1"' if q["safetyCritical"] else ""
-        tag = '<span class="pcp-crit-tag">Safety question</span>' if q["safetyCritical"] else ""
+        tag = f'<span class="pcp-crit-tag">{bi.ui("Safety question", "safety_q")}</span>' if q["safetyCritical"] else ""
         out.append(f"""  <fieldset class="nc-q" data-q="{qi}"{crit}>
-    <legend><span class="nc-qn">Question {qi} of {len(m['quiz'])}</span>{esc(q['stem'])}{tag}</legend>
+    <legend><span class="nc-qn">{bi.ui("Question {i} of {n}", "q_of", i=qi, n=len(m['quiz']))}</span>{bi.s(esc(q['stem']), esc(tq['stem']) if tq else None)}{tag}</legend>
 {chr(10).join(opts)}
   </fieldset>""")
     n = len(m["quiz"])
     return f"""  <form class="nc-quiz" id="nc-quiz" data-module="pcp{m['nn']}" data-draw="{n}" data-pass="{n - 1}" data-critical-pass novalidate>
 {chr(10).join(out)}
-    <label class="nc-remember"><input type="checkbox" id="nc-remember"><span>Remember my result on this device (optional). Stored only in this browser; untick to erase it.</span></label>
+    <label class="nc-remember"><input type="checkbox" id="nc-remember"><span>{bi.ui("Remember my result on this device (optional). Stored only in this browser; untick to erase it.", "remember")}</span></label>
     <div class="nc-actions">
-      <button type="submit" class="nc-btn">Check answers</button>
-      <button type="button" class="nc-btn nc-btn-ghost" data-nc-retry hidden>Try these again</button>
-      <button type="button" class="nc-btn nc-btn-ghost" data-nc-newset>Shuffle and try again</button>
+      <button type="submit" class="nc-btn">{bi.ui("Check answers", "check_answers")}</button>
+      <button type="button" class="nc-btn nc-btn-ghost" data-nc-retry hidden>{bi.ui("Try these again", "try_again")}</button>
+      <button type="button" class="nc-btn nc-btn-ghost" data-nc-newset>{bi.ui("Shuffle and try again", "shuffle")}</button>
     </div>
     <div class="nc-result" id="nc-result" role="status" aria-live="polite" tabindex="-1"></div>
   </form>"""
@@ -355,54 +500,61 @@ def tool_cards(m):
 # ───────────────────────── module page ─────────────────────────
 def build_module(code):
     m = MODS[code]
+    bi = Bi(code)
+    T = bi.field
     fname = m["page"] + ".html"
     cites = Cites(f"module {code}")
     i = ORDER.index(code)
     prev_m = MODS[ORDER[i - 1]] if i else None
     next_m = MODS[ORDER[i + 1]] if i < len(ORDER) - 1 else None
     path = m["pathway"]
+    nles = len(m["lessons"])
     parts = []
-    obj = "\n".join(f"    <li>{esc(o)}</li>" for o in m["objectives"])
+    obj = "\n".join(f"    <li>{bi.s(esc(o), esc(T('objectives', k)) if bi.on() else None)}</li>" for k, o in enumerate(m["objectives"]))
     pre = ", ".join(MODS[p]["id"] for p in m["prerequisites"]) or "none"
+    path_tl = UI.get("path_" + path, C.PATH_LABEL[path])
     parts.append(f"""<section class="section" id="objectives">
-  <div class="section-tag">Module {code} &middot; about {m['minutes']} minutes &middot; {C.PATH_LABEL[path]}</div>
-  <h2>After this module you should be able to</h2>
+  <div class="section-tag">{bi.s(f"Module {code} &middot; about {m['minutes']} minutes &middot; {C.PATH_LABEL[path]}", f"Modyul {code} &middot; mga {m['minutes']} minuto &middot; {path_tl}")}</div>
+  <h2>{bi.ui("After this module you should be able to", "obj_h")}</h2>
   <ul class="nc-obj">
 {obj}
   </ul>
-  <p style="font-size:14px;color:var(--text-muted)">Suggested earlier modules: {pre}. You may read any module in any order; the suggestion only helps the lessons build on each other.</p>
+  <p style="font-size:14px;color:var(--text-muted)">{bi.ui("Suggested earlier modules: {pre}. You may read any module in any order; the suggestion only helps the lessons build on each other.", "pre", pre=pre)}</p>
 </section>""")
     parts.append(f"""<section class="section" id="picture">
-  <div class="section-tag">Start here</div>
-  <h2>The everyday picture</h2>
-  <div class="tc-plain"><span class="tc-lab">In plain words</span>{esc(m['everydayPicture'])}</div>
+  <div class="section-tag">{bi.ui("Start here", "start")}</div>
+  <h2>{bi.ui("The everyday picture", "picture_h")}</h2>
+  <div class="tc-plain"><span class="tc-lab">{bi.ui("In plain words", "plain")}</span>{bi.s(esc(m['everydayPicture']), esc(T('everydayPicture')) if bi.on() else None)}</div>
 {figure_html(code, "picture")}
 </section>""")
     for li, les in enumerate(m["lessons"], 1):
+        tles = T("lessons", li - 1) if bi.on() else None
+        body = bi.s(blocks(les["body"]), blocks(tles["body"]) if tles else None, "div")
         parts.append(f"""<section class="section" id="lesson-{li}">
-  <div class="section-tag">Lesson {li} of 3</div>
-  <h2>{esc(les['title'])}</h2>
-{para(les['body'])}
+  <div class="section-tag">{bi.ui("Lesson {i} of {n}", "lesson_of", i=li, n=nles)}</div>
+  <h2>{bi.s(esc(les['title']), esc(tles['title']) if tles else None)}</h2>
+{body}
 {figure_html(code, f"lesson-{li}")}
 </section>""")
-    sit = m["realSituation"]
+    sit, tsit = m["realSituation"], (T("realSituation") if bi.on() else None)
     parts.append(f"""<section class="section" id="situation">
-  <div class="section-tag">A real situation &middot; fictional</div>
-  <h2>{esc(sit['title'])}</h2>
-  <div class="pcp-scene"><span class="tc-lab">What happened</span><p>{esc(sit['body'])}</p></div>
-  <p><strong>Before reading on:</strong> what would you do, and whom would you call?</p>
-  <div class="tc-keyp"><span class="tc-lab">What happened next, and why it matters</span>{esc(sit['debrief'])}</div>
+  <div class="section-tag">{bi.ui("A real situation &middot; fictional", "sit_tag")}</div>
+  <h2>{bi.s(esc(sit['title']), esc(tsit['title']) if tsit else None)}</h2>
+  <div class="pcp-scene"><span class="tc-lab">{bi.ui("What happened", "what_happened")}</span>{bi.s(f"<p>{esc(sit['body'])}</p>", f"<p>{esc(tsit['body'])}</p>" if tsit else None, "div")}</div>
+  <p>{bi.ui("<strong>Before reading on:</strong> what would you do, and whom would you call?", "before")}</p>
+  <div class="tc-keyp"><span class="tc-lab">{bi.ui("What happened next, and why it matters", "next_why")}</span>{bi.s(esc(sit['debrief']), esc(tsit['debrief']) if tsit else None)}</div>
 </section>""")
     ev = m["whatResearchShows"]
+    cert = bi.s(CERT_LABEL[ev["certainty"]], UI.get("cert_" + ev["certainty"]))
     parts.append(f"""<section class="section" id="research">
-  <div class="section-tag">What the research shows</div>
-  <h2>How sure are we? <span class="pcp-cert {CERT_CLS[ev['certainty']]}">{CERT_LABEL[ev['certainty']]}</span></h2>
-  <p>{esc(ev['text'])}{cites.sup(m['sourceIds'])}</p>
+  <div class="section-tag">{bi.ui("What the research shows", "research_tag")}</div>
+  <h2>{bi.ui("How sure are we?", "research_h")} <span class="pcp-cert {CERT_CLS[ev['certainty']]}">{cert}</span></h2>
+  <p>{bi.s(esc(ev['text']), esc(T('whatResearchShows', 'text')) if bi.on() else None)}{cites.sup(m['sourceIds'])}</p>
 </section>""")
-    asks = "\n".join(f"    <li>{esc(a)}</li>" for a in m["askYourTeam"])
+    asks = "\n".join(f"    <li>{bi.s(esc(a), esc(T('askYourTeam', k)) if bi.on() else None)}</li>" for k, a in enumerate(m["askYourTeam"]))
     parts.append(f"""<section class="section" id="ask">
-  <div class="section-tag">Bring to your next visit</div>
-  <h2>Questions to ask your team</h2>
+  <div class="section-tag">{bi.ui("Bring to your next visit", "ask_tag")}</div>
+  <h2>{bi.ui("Questions to ask your team", "ask_h")}</h2>
   <ul class="pcp-ask">
 {asks}
   </ul>
@@ -410,46 +562,55 @@ def build_module(code):
 </section>""")
     ws = next((w for w in WS if w["id"] == m["worksheet"]), None)
     wlink = f' Worksheet <a href="{WORKSHEETS}#{m["worksheet"].lower()}">{m["worksheet"]}: {esc(ws["title"])}</a> is ready to print.' if ws else ""
+    wlink_tl = f' Handa nang i-print ang worksheet na <a href="{WORKSHEETS}#{m["worksheet"].lower()}">{m["worksheet"]}: {esc(ws["title"])}</a> (nasa Ingles).' if ws else ""
+    act_en = f"<strong>Practice.</strong> {esc(m['activity'])}{wlink} Use invented details when practicing; keep your real health information on paper, not online."
+    act_tl = (f"<strong>Pagsasanay.</strong> {esc(T('activity'))}{wlink_tl} Gumamit ng gawa-gawang detalye habang nagsasanay; itago sa papel, hindi online, ang totoong impormasyon tungkol sa iyong kalusugan." if bi.on() else None)
+    tb_en = f"{esc(m['teachBack'])} If a nurse educator is with you, they can record this on the <a href=\"{FACIL}#teach-back\">teach-back record</a>. Reading and quizzes never count as a hands-on skill check."
+    tb_tl = (f"{esc(T('teachBack'))} Kung may kasama kang nurse educator, maitatala niya ito sa <a href=\"{FACIL}#teach-back\">teach-back record</a>. Ang pagbabasa at mga quiz ay hindi kailanman itinuturing na pagsusuri ng praktikal na kasanayan." if bi.on() else None)
     parts.append(f"""<section class="section" id="practice">
-  <div class="section-tag">Practice and teach back</div>
-  <h2>Try it, then say it in your own words</h2>
-  <p><strong>Practice.</strong> {esc(m['activity'])}{wlink} Use invented details when practicing; keep your real health information on paper, not online.</p>
-  <div class="tc-keyp"><span class="tc-lab">Teach back</span>{esc(m['teachBack'])} If a nurse educator is with you, they can record this on the <a href="{FACIL}#teach-back">teach-back record</a>. Reading and quizzes never count as a hands-on skill check.</div>
+  <div class="section-tag">{bi.ui("Practice and teach back", "practice_tag")}</div>
+  <h2>{bi.ui("Try it, then say it in your own words", "practice_h")}</h2>
+  {bi.s(f"<p>{act_en}</p>", f"<p>{act_tl}</p>" if act_tl else None, "div")}
+  <div class="tc-keyp"><span class="tc-lab">{bi.ui("Teach back", "teach_back")}</span>{bi.s(tb_en, tb_tl)}</div>
 </section>""")
     n_crit = sum(1 for q in m["quiz"] if q["safetyCritical"])
     crit_note = (f" Questions marked <em>Safety question</em> ({n_crit} here) must be answered correctly before the module counts as complete; the explanation shows you why." if n_crit else "")
+    crit_tl = (f" Ang mga tanong na may markang <em>Tanong pangkaligtasan</em> ({n_crit} dito) ay dapat masagot nang tama bago maituring na tapos ang modyul; ipinapakita ng paliwanag kung bakit." if n_crit else "")
+    nq = len(m["quiz"])
+    q_h = "Three quick questions" if nq == 3 else f"{nq} quick questions"
     parts.append(f"""<section class="section" id="quiz">
-  <div class="section-tag">Check your understanding</div>
-  <h2>Three quick questions</h2>
-  <p>Choose the best answer for each, then select <strong>Check answers</strong>. An explanation appears under the best answer. Try again as often as you like.{crit_note} Nothing you select is sent anywhere.</p>
-{quiz_html(m)}
+  <div class="section-tag">{bi.ui("Check your understanding", "quiz_tag")}</div>
+  <h2>{bi.s(q_h, UI.get("quiz_h", q_h) if nq == 3 else f"{nq} mabilis na tanong")}</h2>
+  {bi.s(f"<p>Choose the best answer for each, then select <strong>Check answers</strong>. An explanation appears under the best answer. Try again as often as you like.{crit_note} Nothing you select is sent anywhere.</p>", f"<p>{UI.get('quiz_p', '')}{crit_tl} {UI.get('quiz_p2', '')}</p>", "div")}
+{quiz_html(m, bi)}
 </section>""")
     rd = []
-    for f, why in C.READINGS.get(code, []):
+    for k, (f, why) in enumerate(C.READINGS.get(code, [])):
         meta = N.page_meta(f)
         if not meta:
             err(f"module {code}: reading not found: guides/{f}")
             continue
-        rd.append(f'    <li><a href="{f}">{N.D.READING_TITLES.get(f) or html.escape(meta[0], quote=False)}</a><span>{why}</span></li>')
+        why_tl = (T("readings", k) if bi.on() and T("readings") else None)
+        rd.append(f'    <li><a href="{f}">{N.D.READING_TITLES.get(f) or html.escape(meta[0], quote=False)}</a><span>{bi.s(why, why_tl)}</span></li>')
     np = [f'<a class="nc-np" href="{prev_m["page"]}.html"><small>← Previous &middot; {prev_m["id"]}</small>{esc(prev_m["title"])}</a>' if prev_m
           else f'<a class="nc-np" href="{HUB}"><small>← Course home</small>{C.TITLE}</a>',
           f'<a class="nc-np nc-np-next" href="{next_m["page"]}.html"><small>Next &middot; {next_m["id"]} →</small>{esc(next_m["title"])}</a>' if next_m
           else f'<a class="nc-np nc-np-next" href="{FINAL}"><small>Finish →</small>Final knowledge check</a>']
     rd_html = f"  <ul class=\"nc-read\">\n{chr(10).join(rd)}\n  </ul>" if rd else ""
     parts.append(f"""<section class="section" id="reading">
-  <div class="section-tag">Keep going</div>
-  <h2>Read next on this site</h2>
+  <div class="section-tag">{bi.ui("Keep going", "keep_tag")}</div>
+  <h2>{bi.ui("Read next on this site", "read_h")}</h2>
 {rd_html}
-  <p>Choose your own path on the <a href="{HUB}#pathways">course home</a>. Review status: {C.STATUS}. Last checked {C.REVIEW_HUMAN}.</p>
+  {bi.s(f'<p>Choose your own path on the <a href="{HUB}#pathways">course home</a>. Review status: {C.STATUS}. Last checked {C.REVIEW_HUMAN}.</p>', f'<p>{UI.get("keep_p", "").format(hub=HUB)}</p>', "div")}
   <div class="nc-nextprev">
     {np[0]}
     {np[1]}
   </div>
 </section>""")
     main = expand("\n\n".join(parts), fname)
-    nav = [("objectives", "Goals"), ("picture", "Picture"), ("lesson-1", "Lesson 1"), ("lesson-2", "Lesson 2"), ("lesson-3", "Lesson 3"),
-           ("situation", "Real situation"), ("research", "Research"), ("ask", "Ask your team"), ("practice", "Practice"),
-           ("quiz", "Check"), ("reading", "Keep going")]
+    nav = ([("objectives", "Goals"), ("picture", "Picture")] + [(f"lesson-{k}", f"Lesson {k}") for k in range(1, nles + 1)]
+           + [("situation", "Real situation"), ("research", "Research"), ("ask", "Ask your team"), ("practice", "Practice"),
+              ("quiz", "Check"), ("reading", "Keep going")])
     cards = [(HUB, "Course home", C.TITLE, "All pathways and modules.")]
     if next_m:
         cards.append((next_m["page"] + ".html", "Next module", esc(next_m["title"]), esc(next_m["objectives"][0]) + "."))
@@ -459,17 +620,24 @@ def build_module(code):
         meta = N.page_meta(f)
         if meta:
             cards.append((f, "Read next", N.D.READING_TITLES.get(f) or html.escape(meta[0], quote=False), why))
-    hero_stem, hero_alt = f"{m['page']}-vignette-hero", IMG.HERO_ALT[code]
+    hero_stem, hero_alt = f"{m['page']}-vignette-hero", IMG.HERO_ALT.get(code, m["title"])
     desc = f"Module {code} of the Renal Care Academy course for patients and care partners: {m['title']}. {m['objectives'][0]}."
+    if bi.on():
+        desc += " In English and Tagalog."
+    sub_en = esc(re.split(r"(?<=[.!?])\s", m["everydayPicture"], maxsplit=1)[0])
+    sub_tl = esc(re.split(r"(?<=[.!?])\s", T("everydayPicture"), maxsplit=1)[0]) if bi.on() else None
     page = N.shell(
         fname, f"{m['title']}: Patients and Care Partners Module {code}", esc(desc)[:300],
-        "kidney patient education Philippines, dialysis patient course, care partner training kidney, " + m["title"].lower(),
-        f"{C.GROUP} &middot; {C.PATH_LABEL[path]} &middot; Module {code}", esc(m["title"]), esc(re.split(r"(?<=[.!?])\s", m["everydayPicture"], maxsplit=1)[0]),
+        "kidney patient education Philippines, dialysis patient course, care partner training kidney, " + m["title"].lower()
+        + (", Tagalog kidney patient guide, gabay sa sakit sa bato" if bi.on() else ""),
+        f"{C.GROUP} &middot; {C.PATH_LABEL[path]} &middot; Module {code}", bi.s(esc(m["title"]), esc(T("title")) if bi.on() else None),
+        bi.s(sub_en, sub_tl),
         "People living with kidney disease and the people who support them",
-        nav, bar(f"Module {code}"), main, N.glossary_block(main, []), N.related_block(cards),
+        nav, bar(f"Module {code}", bi=bi), main, N.glossary_block(main, []), N.related_block(cards),
         jsonld_extra={"isPartOf": {"@type": "Course", "name": C.TITLE + " (Renal Care Academy)", "url": f"{SITE}/guides/{C.HUB}"},
                       "audience": {"@type": "PeopleAudience", "audienceType": "Patients and caregivers"},
-                      "learningResourceType": "Patient education module", "lastReviewed": C.REVIEW_DATE},
+                      "learningResourceType": "Patient education module", "lastReviewed": C.REVIEW_DATE,
+                      **({"inLanguage": ["en", "tl"]} if bi.on() else {})},
         hero_img={"file": hero_stem, "alt": hero_alt}, disclaimer=C.DISCLAIMER,
     )
     page = og_for(page, m["page"])
@@ -507,7 +675,7 @@ def build_hub():
             seen.add(x)
             ncrit = sum(1 for q in m["quiz"] if q["safetyCritical"])
             cards.append(tile(f'    <a class="nc-mod" href="{m["page"]}.html" data-module="pcp{m["nn"]}">',
-                              f"""      <span class="nc-mod-top"><span>{m['id']}</span><span class="nc-chip">{m['minutes']} min</span>{'<span class="nc-chip">Safety questions</span>' if ncrit else ''}</span>
+                              f"""      <span class="nc-mod-top"><span>{m['id']}</span><span class="nc-chip">{m['minutes']} min</span>{'<span class="nc-chip">Safety questions</span>' if ncrit else ''}{'<span class="nc-chip">English &middot; Tagalog</span>' if x in TL else ''}</span>
       <span class="nc-mod-title">{esc(m['title'])}</span>
       <span class="nc-mod-desc">{esc(m['objectives'][0])}.</span>
       <span class="nc-mod-status" aria-live="off"></span>""", f"{C.HUB}-{m['nn']}"))
@@ -540,7 +708,7 @@ def build_hub():
 
 <section class="section" id="modules">
   <div class="section-tag">Modules</div>
-  <h2>{len(ORDER)} modules in nine pathways</h2>
+  <h2>{len(ORDER)} modules in {NUMW[len(C.PATH_ORDER)]} pathways</h2>
   <div class="nc-progress" id="nc-progress" hidden><span class="nc-progress-text"></span><button type="button" class="nc-btn nc-btn-ghost">Clear saved progress</button></div>
 {chr(10).join(grids)}
 </section>
@@ -571,7 +739,7 @@ def build_hub():
   <div class="section-tag">Take-home toolkit</div>
   <h2>Worksheets and tools</h2>
   <div class="tc-cards">
-    <div class="tc-card"><b><a href="{WORKSHEETS}">23 printable worksheets</a></b>Goals and care team card, results questions, medicine list, meal plan, urgent help card, disruption plan, visit agenda and more. Print them blank; nothing is saved online.</div>
+    <div class="tc-card"><b><a href="{WORKSHEETS}">{len(WS)} printable worksheets</a></b>Goals and care team card, results questions, medicine list, meal plan, urgent help card, disruption plan, visit agenda and more. Print them blank; nothing is saved online.</div>
     <div class="tc-card"><b><a href="{C.TOOLKIT}">Patient and Care Partner Toolkit</a></b>Six small tools: results trend log, food label sodium counter, fluid counter, between-session weight gain, PhilHealth session counter, and a transplant medicine clock. You type your own team&rsquo;s numbers.</div>
     <div class="tc-card"><b><a href="{URGENT}">When to get urgent help</a></b>The warning signs and the 30-second call, on one page you can save for use with no signal.</div>
     <div class="tc-card"><b><a href="{FACIL}">For nurses and educators</a></b>How to run the course, teach-back records, a referral form for supervised training, and seven practice stations.</div>
@@ -588,19 +756,19 @@ def build_hub():
   <div class="section-tag">What the course is built on</div>
   <h2>Sources and review</h2>
   <p>The modules draw on international guidelines (KDIGO 2024, KDOQI vascular access 2019 and nutrition 2020, ISPD peritonitis 2022), large studies and systematic reviews (Global Burden of Disease 2023, DOPPS, Cochrane reviews of decision aids and of conservative care), surveillance data from the CDC, Philippine policy (PhilHealth circulars, the DOH dialysis licensing order), and patient resources from NIDDK and NICE.{srcs} Each module lists its own sources. Evidence was checked on November 28, 2026. PhilHealth amounts and dates change: confirm them with your facility. PhilHealth Circular 2026-0019 on transplants was published on November 21, 2026, with an expected effective date of December 6, 2026 calculated from its 15-day clause.</p>
-  <p><strong>Review status.</strong> {C.STATUS}. Philippine CKD and dialysis counts quoted in the modules are press-reported and will be replaced with Philippine Renal Disease Registry figures when available. Translations into Filipino, Cebuano and Kapampangan are planned and will appear only after independent review.</p>
+  <p><strong>Review status.</strong> {C.STATUS}. Philippine CKD and dialysis counts quoted in the modules are press-reported and will be replaced with Philippine Renal Disease Registry figures when available. The eight Everyday self-care modules are in English and Tagalog (switch at the top of each module); the Tagalog is a draft pending independent review. Translations of the other modules into Filipino, Cebuano and Kapampangan are planned and will appear only after independent review.</p>
 </section>"""
     main = expand(main, HUB)
     nav = [("start", "Start here"), ("pathways", "Find my path"), ("modules", "Modules"), ("how", "How it works"),
            ("assessment", "Checking learning"), ("toolkit", "Toolkit"), ("partners", "Care partners"), ("sources", "Sources")]
     related = [(MODS["C01"]["page"] + ".html", "Start", MODS["C01"]["title"], "Module C01: your goals and your care team."),
                (URGENT, "Urgent help", "When to Get Urgent Help", "Warning signs and the 30-second call."),
-               (WORKSHEETS, "Worksheets", "Printable Patient Worksheets", "23 blank A4 forms for your visits."),
+               (WORKSHEETS, "Worksheets", "Printable Patient Worksheets", f"{len(WS)} blank A4 forms for your visits."),
                (FINAL, "Final check", "Final Knowledge Check", "Built from the modules on your path.")]
     hero_stem, hero_alt = IMG.HUB_HERO, IMG.HERO_ALT["hub"]
     page = N.shell(
         HUB, "Renal Patients and Care Partners · Renal Care Academy",
-        "A free course for people living with kidney disease and their care partners in the Philippines: 32 short modules in nine pathways on results, choices, medicines, food, fluid, infection, emergencies, PhilHealth, dialysis, transplant and conservative care.",
+        f"A free course for people living with kidney disease and their care partners in the Philippines: {len(ORDER)} short modules in {NUMW[len(C.PATH_ORDER)]} pathways on results, choices, medicines, records, appointments, food, fluid, exercise, infection, emergencies, PhilHealth, dialysis, transplant and conservative care.",
         "kidney patient education Philippines, dialysis patient course, CKD patient learning, care partner kidney course, caregiver dialysis training, PhilHealth hemodialysis patient guide, renal care academy patients",
         f"{C.GROUP} &middot; Course home", "Renal Patients and <em>Care Partners</em>",
         "Understand your care, prepare your questions, and build confidence one short lesson at a time. Start with shared foundations, then choose the pathway that fits your treatment or the person you support.",
@@ -797,18 +965,18 @@ def build_worksheets():
     main = f"""<section class="section" id="how-to">
   <div class="section-tag">Printable worksheets</div>
   <h2>Print, write by hand, bring to your visit</h2>
-  <p>These 23 forms go with the modules. Print the whole page (each form starts on a new A4 page) or one form at a time. They are blank on purpose: write your real details on paper with your care team, and keep completed forms private. Contact cards must be completed with your treatment service; this site never supplies local phone numbers.</p>
+  <p>These {len(WS)} forms go with the modules. Print the whole page (each form starts on a new A4 page) or one form at a time. They are blank on purpose: write your real details on paper with your care team, and keep completed forms private. Contact cards must be completed with your treatment service; this site never supplies local phone numbers.</p>
   <p class="pcp-noprint"><button type="button" class="nc-btn" onclick="window.print()">Print all worksheets</button></p>
 </section>
 
 <section class="section" id="forms">
   <div class="section-tag">The forms</div>
-  <h2>Worksheets W01 to W23</h2>
+  <h2>Worksheets W01 to {WS[-1]["id"]}</h2>
 {chr(10).join(blocks)}
 </section>"""
     page = N.shell(
         WORKSHEETS, "Printable Patient Worksheets: Renal Patients and Care Partners · Renal Care Academy",
-        "23 blank printable A4 worksheets for kidney patients and care partners: goals and care team, results questions, medicine list, meals, monitoring, urgent help card, benefits questions, disruption plan, visit agenda, dialysis day, transplant routine, support roster and more.",
+        f"{len(WS)} blank printable A4 worksheets for kidney patients and care partners: goals and care team, results questions, medicine list, meals, monitoring, urgent help card, benefits questions, disruption plan, visit agenda, dialysis day, transplant routine, support roster and more.",
         "kidney patient worksheet printable, dialysis medicine list template, care partner roster, kidney visit agenda",
         f"{C.GROUP} &middot; Worksheets", "Printable <em>Worksheets</em>",
         "Blank forms to complete on paper with your care team. Nothing is saved online.",
@@ -877,8 +1045,35 @@ def build_facilitators():
 
 # ───────────────────────── checks, pipeline ─────────────────────────
 def check():
-    if len(ORDER) != 32:
-        err(f"expected 32 modules, found {len(ORDER)}")
+    if len(ORDER) != 40:
+        err(f"expected 40 modules, found {len(ORDER)}")
+    for code, t in TL.items():   # Tagalog must mirror the English module field for field
+        if code == "_ui":
+            continue
+        if code not in MODS:
+            err(f"tl.json: unknown module {code}"); continue
+        m = MODS[code]
+        for k in ("title", "everydayPicture", "activity", "teachBack"):
+            if not t.get(k):
+                err(f"tl.json {code}: missing {k}")
+        for k in ("objectives", "askYourTeam"):
+            if len(t.get(k, [])) != len(m[k]):
+                err(f"tl.json {code}: {k} count differs")
+        if len(t.get("lessons", [])) != len(m["lessons"]):
+            err(f"tl.json {code}: lesson count differs")
+        for a_, b_ in zip(m["lessons"], t.get("lessons", [])):
+            if shape(a_["body"]) != shape(b_["body"]):
+                err(f"tl.json {code}: lesson '{a_['title']}' blocks differ from the English")
+        for q, tq in zip(m["quiz"], t.get("quiz", [])):
+            if set(tq.get("options", {})) != {o["id"] for o in q["options"]} | {"d"}:
+                err(f"tl.json {code}: {q['id']} options differ")
+        if len(t.get("quiz", [])) != len(m["quiz"]):
+            err(f"tl.json {code}: quiz count differs")
+        if code in C.READINGS and len(t.get("readings", [])) != len(C.READINGS[code]):
+            err(f"tl.json {code}: readings count differs")
+        for k in ("title", "body", "debrief"):
+            if not t.get("realSituation", {}).get(k):
+                err(f"tl.json {code}: realSituation.{k} missing")
     qids = [q["id"] for c in ORDER for q in MODS[c]["quiz"]]
     if len(qids) != len(set(qids)):
         err("duplicate question IDs")

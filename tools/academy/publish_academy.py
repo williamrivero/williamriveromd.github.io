@@ -36,7 +36,9 @@ def academy_names():
     names = {f.name for f in GUIDES.glob("*.html") if is_academy(f.name)}
     if ACADEMY.is_dir():
         names |= {f.name for f in ACADEMY.glob("*.html") if is_academy(f.name)}
-        names |= {f.name for f in ACADEMY.glob("*.html")}   # pages built straight into academy/ (team drill, review deck, quick cards)
+        # pages built straight into academy/ (team drill, review deck, quick cards); never "index.html", or guides/index.html
+        # (the guides library) would be moved over the Academy landing page
+        names |= {f.name for f in ACADEMY.glob("*.html") if f.name != "index.html"}
         if (ACADEMY / "index.html").exists():
             names.add(LANDING)
     return names

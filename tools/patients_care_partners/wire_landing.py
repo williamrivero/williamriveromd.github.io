@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LANDING = ROOT / "academy" / "index.html"
 HUB = "patients-care-partners.html"
-N = 32
+N = 40
 ICON = ('<circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3 20v-2a5 5 0 0 1 5-5h1"/>'
         '<path d="M21 20v-2a5 5 0 0 0-5-5h-1"/><path d="M12 20s-3-1.8-3-4a1.6 1.6 0 0 1 3-.9 1.6 1.6 0 0 1 3 .9c0 2.2-3 4-3 4z"/>')
 
@@ -26,7 +26,7 @@ TRACK = f"""  <h3 id="track-patients">Patients &amp; Care Partners Track</h3>
   <p>For the people kidney care is for: patients at every stage and the family members and friends who support them. Short lessons in plain words, real Filipino situations, and questions to bring to the next visit. It builds understanding, not self-treatment: any target, dose or machine setting comes from your own kidney team.</p>
   <div class="tc-branches tc-tracks">
     <a class="tc-branch" href="{HUB}"><img class="nc-fig-img" src="../images/academy/landing/patients-care-partners.webp" alt="" loading="lazy" decoding="async" width="960" height="540" onerror="this.remove()">
-      <span class="tc-branch-body"><small>Patients, families and care partners</small><b>Renal Patients &amp; Care Partners</b><span>For people living with kidney disease and the people who support them: your test results, treatment choices, medicines, food, fluid, infection and access care, emergencies, PhilHealth, hemodialysis, peritoneal dialysis, transplant, conservative care, and caring for someone without burning out.</span><span><strong>{N} short modules &middot; nine pathways &middot; a toolkit and printable worksheets &middot; free, no account</strong></span></span>
+      <span class="tc-branch-body"><small>Patients, families and care partners</small><b>Renal Patients &amp; Care Partners</b><span>For people living with kidney disease and the people who support them: your test results, treatment choices, medicines and phone reminders, products to avoid, food, fluid, exercise, your records and appointments, infection and access care, safety in the dialysis unit, the rest of your body, emergencies, PhilHealth, hemodialysis, peritoneal dialysis, transplant, conservative care, and caring for someone without burning out.</span><span><strong>{N} short modules &middot; ten pathways &middot; a toolkit and printable worksheets &middot; free, no account</strong></span></span>
     </a>
   </div>"""
 
@@ -60,6 +60,9 @@ def main():
         tiles = list(re.finditer(r'<a class="acad-track[^"]*"[^>]*data-family="administrative"[^>]*>.*?</a>', nav.group(0), re.S))
         at = nav.start() + (tiles[-1].end() if tiles else nav.group(0).rfind("</nav>"))
         s = s[:at] + f"\n{start}\n{HERO}\n{end}" + s[at:]
+
+    # keep the module count on an existing hero tile current (the tile is not re-inserted once in place)
+    s = re.sub(r'(Renal Patients &amp; Care Partners</strong><small>)\d+( modules</small>)', rf"\g<1>{N}\g<2>", s)
 
     # Tracks section: after the Administrative Staff Track's card grid
     s, start, end = strip(s, "TRACK")
