@@ -33,7 +33,9 @@ const GLB_TOGGLES = {
    Made from Codex multi-view reference images with Meshy 7.5, catheter clamps recolored, compressed with gltf-transform
    (sources: ~/Downloads/Imago/meshy-pilot/v2). The file is models/atlas-3d/<file>.glb. */
 const LIFE = {
-  'kidney-hilum': { file: 'kidney-hilum-lifelike', what: 'A right kidney seen from the front, with the renal vein (blue) and renal artery (red) at the hilum and the ureter running down.' },
+  // Meshy exported the kidney facing -z (checked: the pelvis is nearest +z), so it is viewed from -z: the anterior surface.
+  'kidney-hilum': { file: 'kidney-hilum-lifelike', view: { pos: [-0.55, 0.15, -3], target: [0, 0, 0], zoom: 1.06 },
+    what: 'A left kidney seen from the front: the hilum faces the midline (image left), with the renal vein (blue) in front, the renal artery (red) behind it and the pelvis at the back, narrowing into the ureter. Turn it to look into the hilum.' },
   'tunneled-catheter': { file: 'tunneled-catheter-lifelike', what: 'The catheter itself, out of the body: the red (arterial) and blue (venous) limbs with clamps and caps, the hub with suture wings, the Dacron cuff and the shaft with its staggered tips.' },
 };
 const LIFE_VIEW = { pos: [0.55, 0.15, 3], target: [0, 0, 0], zoom: 1.06 };
@@ -951,7 +953,7 @@ function start() {
     const sph = box.getBoundingSphere(new THREE.Sphere());
     if (cur && !cur.real) { realize(cur.root, sph.radius); cur.real = true; if (real) applyLook(); }
     lightFor(sph);
-    const vw = cur && cur.life ? LIFE_VIEW : m.view;
+    const vw = cur && cur.life ? (LIFE[m.id].view || LIFE_VIEW) : m.view;
     const dir = V3(...vw.pos).sub(V3(...vw.target)).normalize();
     const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect), f = Math.min(vf, hf);
     const dist = (sph.radius * (vw.zoom || 0.82)) / Math.sin(f / 2);
