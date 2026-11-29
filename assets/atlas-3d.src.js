@@ -229,6 +229,36 @@ const LIFE = {
       ['Pelvis (iliac bones)', [-0.7232, 0.0785, 0.163], ''],
       ['Psoas muscle', [0.4422, 0.2341, 0.0036], 'The native ureters run down on it.'],
     ] },
+  'hydronephrosis': { file: 'hydronephrosis-lifelike', view: { pos: [0, 0.05, 3], target: [0, 0, 0], zoom: 1.0 },
+    what: 'Both kidneys cut open from the front (the patient\'s right is on the image left), with the ureters and bladder. On the patient\'s right a stone is stuck low in the ureter: above it the ureter, pelvis and calyces are swollen with urine and the kidney tissue is thinned. The left side is normal, for comparison.',
+    parts: [
+      ['Ureteric stone', [-0.2989, -0.4744, 0.0845], ''],
+      ['Dilated ureter (hydroureter)', [-0.3468, -0.1868, 0.0827], ''],
+      ['Dilated renal pelvis', [-0.235, 0.3458, 0.0903], ''],
+      ['Clubbed calyces', [-0.5066, 0.6654, 0.104], 'The cup-shaped calyces are pushed out into rounded sacs (blunting, clubbing).'],
+      ['Thinned cortex', [-0.6531, 0.4257, 0.1275], 'Long-standing back pressure thins the working kidney tissue; the loss can become permanent.'],
+      ['Normal kidney', [0.6253, 0.6388, -0.0341], ''],
+      ['Normal calyces and pyramids', [0.5054, 0.3192, 0.0186], 'Cup-shaped calyces hold the tips of the pyramids.'],
+      ['Normal ureter', [0.319, -0.1336, 0.0389], ''],
+      ['Bladder', [-0.0006, -0.7195, 0.4585], ''],
+      ['Renal artery and vein', [-0.1604, 0.5589, 0.038], 'Enter at the hilum, in front of the pelvis.'],
+      ['Spine', [0.0127, 0.1328, 0.1149], 'Lumbar vertebrae and sacrum, for orientation.'],
+      ['Psoas muscle', [-0.4533, -0.3999, -0.0329], 'The ureters run down on it.'],
+    ] },
+  'polycystic-kidney': { file: 'polycystic-kidney-lifelike', view: { pos: [0, 0.05, 3], target: [0, 0, 0], zoom: 1.0 },
+    what: 'A normal kidney (image left) beside a kidney with autosomal dominant polycystic kidney disease (image right), both cut open at the front. The polycystic kidney is about twice as long and is filled with cysts of many sizes, some dark from old bleeding, with only thin strands of squeezed kidney tissue left between them.',
+    parts: [
+      ['Normal kidney cortex', [-0.6203, -0.0006, 0.2234], 'The outer layer holding the filters (glomeruli).'],
+      ['Normal pyramids', [-0.3362, -0.0508, 0.2985], 'The medulla, where urine is concentrated.'],
+      ['Normal renal pelvis', [-0.4949, -0.3098, 0.2657], 'Collects urine from the calyces.'],
+      ['Renal artery and vein', [-0.7568, -0.3015, 0.2111], 'Enter and leave at the hilum.'],
+      ['Ureter', [-0.6927, -0.7193, 0.2036], 'Carries urine to the bladder.'],
+      ['Surface cysts', [0.7558, 0.1721, 0.2717], 'Bulge from the outside of the kidney and distort its outline.'],
+      ['Large fluid-filled cyst', [0.3574, 0.5203, 0.3217], 'Cysts grow slowly from the tubules over many years.'],
+      ['Hemorrhagic cyst', [0.4326, 0.147, 0.2847], 'Dark from old bleeding; bleeding into a cyst causes pain or blood in the urine.'],
+      ['Compressed kidney tissue', [0.2098, -0.0508, 0.3062], 'Thin strands of working tissue squeezed between the cysts.'],
+      ['Distorted collecting system', [0.1597, 0.1721, 0.299], 'The calyces and pelvis are stretched around the cysts.'],
+    ] },
 };
 // Dr. Rivero (Nov 29 2026): where a realistic model exists it replaces the schematic one; no switch.
 const LIFE_SWITCH = false;
@@ -1106,7 +1136,7 @@ MODELS.push({
 
 /* ---- 14. Hydronephrosis ---- */
 MODELS.push({
-  id: 'hydronephrosis', needsLife: true, set: 'Disease and transplant', title: 'Obstructed vs normal kidney (hydronephrosis)',
+  id: 'hydronephrosis', set: 'Disease and transplant', title: 'Obstructed vs normal kidney (hydronephrosis)',
   short: 'Ureteric stone, dilated ureter, pelvis and calyces, thinned cortex',
   plain: 'When a stone blocks the tube from the kidney to the bladder, urine backs up. The tube above the stone widens, the kidney\'s collecting space swells, and over time the working kidney tissue gets thinner. The other kidney, shown normal here, is for comparison.',
   points: [
@@ -1140,7 +1170,7 @@ MODELS.push({
 
 /* ---- 15. Polycystic kidney ---- */
 MODELS.push({
-  id: 'polycystic-kidney', needsLife: true, set: 'Disease and transplant', title: 'Normal kidney vs polycystic kidney (ADPKD)',
+  id: 'polycystic-kidney', set: 'Disease and transplant', title: 'Normal kidney vs polycystic kidney (ADPKD)',
   short: 'Enlarged kidney filled with cysts, beside a normal kidney',
   plain: 'In polycystic kidney disease, an inherited condition, fluid-filled sacs (cysts) grow in both kidneys over many years. The kidneys get much bigger and the cysts squeeze the working tissue between them.',
   points: [
