@@ -19,7 +19,10 @@
 
   var PATH = location.pathname.replace(/\.html$/, "");
   var K_FIGS = "rcm-tts-figs", figBtn = null;   // "0" = do not pause for figures (default: pause)
-  var K_POS = "rcm-tts:" + PATH, K_RATE = "rcm-tts-rate", K_VOICE = "rcm-tts-voice";
+  // Content guides use this player too (Dr. Rivero, Nov 29 2026): English only, the place kept per audience view.
+  var GUIDE = /\/guides\//.test(location.pathname), WORD = GUIDE ? "guide" : "module";
+  function posKey() { return "rcm-tts:" + PATH + (GUIDE && document.body.classList.contains("physician-mode") ? "#clinicians" : ""); }
+  var K_RATE = "rcm-tts-rate", K_VOICE = "rcm-tts-voice";
   var RATES = [0.8, 1, 1.15, 1.3, 1.5, 1.75, 2];
   var SKIP_SECTIONS = { quiz: 1, reading: 1, sim: 1 };   // sim = interactive case (needs the screen)
   var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -47,6 +50,7 @@
     UNIT.forEach(function (u) { s = s.replace(u[0], u[1]); });
     return s.replace(/\s+([,.;:!?])/g, "$1").replace(/\s+/g, " ").trim();
   }
+  function firstVisible(sel) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) if (visible(l[i])) return l[i]; return l[0] || null; }
   function visible(el) { return el.getClientRects().length > 0 && !el.closest(".lang-hidden,[hidden],[aria-hidden='true']"); }
   var EXCL = "button,svg,sup,script,style,.nc-cite,.rcn-bm,.rcm-tts-ui,.rcm-sk-ui,[aria-hidden='true'],.lang-hidden,input,select,textarea";
   // A box's own words: its text nodes and inline children, without nested blocks (those are read on their own).
@@ -112,10 +116,10 @@
   var items = [], sections = [];                                  // items: {el, sec, parts[]}
   function build() {
     items = []; sections = [];
-    var h1 = document.querySelector(".hero h1, h1");
+    var h1 = firstVisible(".hero h1, h1");
     if (h1) items.push({ el: h1, sec: -1, parts: chunks(speakable(cleanText(h1))) });
     // Dr. Rivero (Nov 28 2026): the module subtitle under the title was skipped; read it right after the title.
-    var sub = document.querySelector(".hero .hero-sub, .hero .hero-tagline");
+    var sub = firstVisible(".hero .hero-sub, .hero .hero-tagline");
     if (sub && visible(sub)) {
       var st = speakable(cleanText(sub));
       if (st.length > 1) items.push({ el: sub, sec: -1, parts: chunks(/[.!?:]$/.test(st) ? st : st + ".") });
@@ -195,7 +199,7 @@
         if (parts.length) items.push({ el: el, sec: si, parts: parts, spans: spans, map: m });
       });
     });
-    if (!items.some(function (it) { return it.note; })) items.push({ el: null, sec: sections.length - 1, note: 1, parts: ["End of module."] });
+    if (!items.some(function (it) { return it.note; })) items.push({ el: null, sec: sections.length - 1, note: 1, parts: ["End of the " + WORD + "."] });
     if (slides) items = items.filter(function (it) { return it.fig; });   // only the pictures, each with its description
   }
 
@@ -255,7 +259,7 @@
     hl("rcm-tts-sent", sp ? rangeOf(it.map, sp.a, sp.b) : null);
   }
   var slides = false;                                               // Figure slideshow mode (Dr. Rivero, Nov 27 2026)
-  function save() { if (slides) return; ls(K_POS, JSON.stringify({ i: idx, t: Date.now() })); }
+  function save() { if (slides) return; ls(posKey(), JSON.stringify({ i: idx, t: Date.now() })); }
 
 
   /* ---------- Natural voice (Piper, on device) ---------- */
@@ -421,7 +425,7 @@
     if (!("mediaSession" in navigator)) return;
     try {
       var h1 = document.querySelector(".hero h1, h1");
-      navigator.mediaSession.metadata = new MediaMetadata({ title: h1 ? cleanText(h1) : document.title, artist: "Renal Care Academy",
+      navigator.mediaSession.metadata = new MediaMetadata({ title: h1 ? cleanText(h1) : document.title, artist: GUIDE ? "Renal Care Matters" : "Renal Care Academy",
         album: secEl ? secEl.textContent : "" });
       navigator.mediaSession.playbackState = playing ? "playing" : "paused";
     } catch (e) {}
@@ -529,7 +533,7 @@
   function finish() {
     stop(false); idx = 0; part = 0;
     if (slides) { mark(); status("Slideshow finished. Tap play to watch again."); return; }
-    ls(K_POS, null); mark(); status("Finished. Tap play to listen again.");
+    ls(posKey(), null); mark(); status("Finished. Tap play to listen again.");
   }
   function jumpSection(d) {
     if (slides) {
@@ -588,7 +592,7 @@
       ui = document.createElement("div");
       ui.className = "rcm-tts-ui rcm-tts-bar no-print";
       ui.setAttribute("role", "region");
-      ui.setAttribute("aria-label", "Listen to this module");
+      ui.setAttribute("aria-label", "Listen to this " + WORD);
       ui.innerHTML =
         '<div class="rcm-tts-info"><span class="rcm-tts-status" aria-live="polite">Paused</span><span class="rcm-tts-sec"></span></div>' +
         '<div class="rcm-tts-ctrls">' +
@@ -688,16 +692,16 @@
   }
 
   /* ---------- launch button (in the hero, under the title) ---------- */
-  var launch = null;
+  var launch = null, launchRow = null;
   function addLaunch() {
     var anchor = document.querySelector(".hero .hero-meta") || document.querySelector(".hero h1");
     if (!anchor) return;
-    var saved = null; try { saved = JSON.parse(ls(K_POS) || "null"); } catch (e) {}
+    var saved = null; try { saved = JSON.parse(ls(posKey()) || "null"); } catch (e) {}
     launch = document.createElement("button");
     launch.type = "button";
     launch.className = "rcm-tts-ui rcm-tts-launch no-print";
-    launch.innerHTML = IC.head + '<span>' + (saved && saved.i > 0 ? "Resume listening" : "Listen to this module") + '</span>';
-    launch.setAttribute("aria-label", (saved && saved.i > 0 ? "Resume listening to" : "Listen to") + " this module, read aloud by your device");
+    launch.innerHTML = IC.head + '<span>' + (saved && saved.i > 0 ? "Resume listening" : "Listen to this " + WORD) + '</span>';
+    launch.setAttribute("aria-label", (saved && saved.i > 0 ? "Resume listening to" : "Listen to") + " this " + WORD + ", read aloud by your device");
     launch.addEventListener("click", function () {
       if (slides) { stop(true); slides = false; }
       openPlayer();
@@ -707,6 +711,7 @@
     });
     var row = document.createElement("div");
     row.className = "rcm-tts-row no-print";
+    launchRow = row;
     row.appendChild(launch);
     anchor.parentNode.insertBefore(row, anchor.nextSibling);
     if (saved && saved.i > 0) {                                     // a saved place: also offer a fresh start
@@ -714,13 +719,13 @@
       again.type = "button";
       again.className = "rcm-tts-ui rcm-tts-again no-print";
       again.innerHTML = IC.prev + '<span>Start from the beginning</span>';
-      again.setAttribute("aria-label", "Listen to this module from the beginning");
+      again.setAttribute("aria-label", "Listen to this " + WORD + " from the beginning");
       again.addEventListener("click", function () {
-        saved = null; try { localStorage.removeItem(K_POS); } catch (e) {}
+        saved = null; try { localStorage.removeItem(posKey()); } catch (e) {}
         if (slides) { stop(true); slides = false; }
         openPlayer(); idx = 0; part = 0; play();
         again.remove();
-        launch.querySelector("span").textContent = "Listen to this module";
+        launch.querySelector("span").textContent = "Listen to this " + WORD;
       });
       row.appendChild(again);
     }
@@ -785,5 +790,25 @@
   ].join("\n");
   document.head.appendChild(css);
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addLaunch); else addLaunch();
+  /* Guides: the voices read English, so the buttons show only while English is selected; switching the language or the
+     Patients / Clinicians view closes the player, and the buttons are rebuilt for the new view (its own saved place). */
+  function langOK() {
+    var en = document.querySelector("main [data-lang='en']");
+    return !en || !en.classList.contains("lang-hidden");
+  }
+  function guideSync(rebuild) {
+    if (ui && !ui.hidden && (rebuild || !langOK())) closePlayer();
+    if (rebuild) { if (launchRow) launchRow.remove(); launchRow = null; launch = null; addLaunch(); }
+    if (launchRow) launchRow.hidden = !langOK();
+  }
+  if (GUIDE) {
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest("[id^='glb-'], .lang-btn, .audience-tabs button, .audience-tabs a, .mode-toggle button, .guide-toggle-bar button");
+      if (!t) return;
+      var modeSwitch = !/^glb-/.test(t.id || "") && !t.classList.contains("lang-btn");
+      setTimeout(function () { guideSync(modeSwitch); }, 80);
+    });
+  }
+  function start() { addLaunch(); if (GUIDE) guideSync(false); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

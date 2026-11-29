@@ -18,6 +18,10 @@
 
   var ROOT = document.querySelector('main.container') || document.querySelector('main');
   if (!ROOT || !window.localStorage) return;
+  // Content guides (Dr. Rivero, Nov 29 2026): bookmarks and "pick up where you left off" only. No highlighting or
+  // notes (kept for the Academy), the site's own Print button stays, and guides never set the Academy's "Continue".
+  var GUIDE = /\/guides\//.test(location.pathname);
+  if (GUIDE) document.documentElement.classList.add('rcn-guide');
 
   var PREFIX = 'rcm-notes:';
   var PAGE = location.pathname.replace(/\.html$/, '').replace(/\/$/, '/index');
@@ -219,6 +223,7 @@
   var pending = null;   // { start, end, rect }
   function hideBar() { bar.classList.remove('rcn-show'); pending = null; }
   function checkSelection() {
+    if (GUIDE) return;
     var sel = window.getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount) { hideBar(); return; }
     var r = sel.getRangeAt(0);
@@ -395,6 +400,13 @@
     '<button type="button" data-act="forgetpos" class="rcn-danger">Forget where I left off</button>' +
     '</div><input type="file" accept="application/json,.json" class="rcn-file" hidden>';
   document.body.appendChild(drawer);
+  if (GUIDE) {
+    drawer.setAttribute('aria-label', 'My bookmarks');
+    drawer.querySelector('.rcn-dt').textContent = 'My bookmarks';
+    drawer.querySelector('.rcn-x').setAttribute('aria-label', 'Close my bookmarks');
+    ['printpage', 'md', 'print'].forEach(function (a) { var b = drawer.querySelector('[data-act="' + a + '"]'); if (b) b.remove(); });
+    drawer.querySelector('[data-act="clear"]').textContent = 'Delete this page\u2019s bookmarks';
+  }
   var bmList = drawer.querySelector('.rcn-bms');
   var list = drawer.querySelector('.rcn-list'), other = drawer.querySelector('.rcn-other'), fileIn = drawer.querySelector('.rcn-file');
 
@@ -411,7 +423,8 @@
     if (!drawer.classList.contains('rcn-show')) return;
     var items = ordered(), html = '', last = null;
     renderBookmarks();
-    if (!items.length) {
+    if (GUIDE) items = [];
+    if (!items.length && !GUIDE) {
       html = '<div class="rcn-sec">Highlights &amp; notes</div><p class="rcn-empty">No highlights yet. Select any text in this module, then pick a color or tap <b>Note</b>.</p>';
     }
     items.forEach(function (n) {
@@ -429,7 +442,7 @@
     list.innerHTML = html;
     var pages = otherPages();
     other.innerHTML = pages.length
-      ? '<div class="rcn-sec">Your notes &amp; bookmarks in other modules</div>' + pages.map(function (p) {
+      ? '<div class="rcn-sec">' + (GUIDE ? 'Your bookmarks on other pages' : 'Your notes &amp; bookmarks in other modules') + '</div>' + pages.map(function (p) {
           return '<a href="' + esc(p.url) + '">' + esc(p.title) + ' <span>' + p.count + '</span></a>';
         }).join('')
       : '';
@@ -592,6 +605,11 @@
   var fab = el('button', 'rcn-ui rcn-fab no-print', ICON_PEN + '<span class="rcn-tip">My notes &amp; bookmarks</span><span class="rcn-count" hidden></span>');
   fab.type = 'button';
   fab.setAttribute('aria-label', 'My notes, highlights and bookmarks');
+  if (GUIDE) {
+    fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+      '<span class="rcn-tip">My bookmarks</span><span class="rcn-count" hidden></span>';
+    fab.setAttribute('aria-label', 'My bookmarks');
+  }
   fab.addEventListener('click', function () { drawer.classList.contains('rcn-show') ? closeDrawer() : openDrawer(); });
   document.body.appendChild(fab);
   function placeFab() {
@@ -607,7 +625,7 @@
   window.addEventListener('load', placeFab);
   function refreshCount() {
     var c = fab.querySelector('.rcn-count');
-    var n = notes.length + marks.length;
+    var n = (GUIDE ? 0 : notes.length) + marks.length;
     c.textContent = n > 99 ? '99+' : String(n);
     c.hidden = !n;
   }
@@ -647,7 +665,7 @@
       toast('Bookmark removed.');
     } else {
       marks.push({ id: id, title: headingText(headingOf(s)), at: new Date().toISOString() });
-      toast('Bookmarked. Find it under the orange pen button.');
+      toast(GUIDE ? 'Bookmarked. Find it under the orange bookmark button.' : 'Bookmarked. Find it under the orange pen button.');
     }
     save(); syncRibbons(); refreshCount(); renderList();
   });
@@ -681,8 +699,8 @@
   /* ── Resume where you left off ────────────────────────────────────────── */
   var POS_KEY = 'rcm-pos:' + PAGE, LAST_KEY = 'rcm-last';
   var FILE = PAGE.split('/').pop();
-  var isModule = /-\d{2}-/.test(FILE);
-  var isHub = !isModule && !/final-exam|trainer/.test(FILE);
+  var isModule = GUIDE || /-\d{2}-/.test(FILE);
+  var isHub = !GUIDE && !isModule && !/final-exam|trainer/.test(FILE);
   function topOffset() {
     var off = 0;
     Array.prototype.forEach.call(document.querySelectorAll('.site-header, .nav-strip, .audience-tabs'), function (e) {
@@ -727,7 +745,7 @@
     buildIndex();
     var at = locate({ quote: p.quote, prefix: p.prefix, suffix: '', pos: p.pos });
     var target = at >= 0 ? elementAt(at) : null;
-    if (target) scrollToEl(target, false);
+    if (target && target.getClientRects().length) scrollToEl(target, false);
     else window.scrollTo(0, Math.round(p.pct / 100 * (document.documentElement.scrollHeight - window.innerHeight)));
   }
   function readJSON(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
@@ -738,7 +756,7 @@
     if (!a) return;
     try {
       localStorage.setItem(POS_KEY, JSON.stringify(a));
-      if (isModule) localStorage.setItem(LAST_KEY, JSON.stringify({ url: location.pathname, title: pageTitle(), sec: a.sec, pct: a.pct, at: a.at }));
+      if (isModule && !GUIDE) localStorage.setItem(LAST_KEY, JSON.stringify({ url: location.pathname, title: pageTitle(), sec: a.sec, pct: a.pct, at: a.at }));
     } catch (e) {}
   }
   ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function (ev) {
@@ -845,7 +863,7 @@
     '.rcn-actions button{border:1px solid rgba(31,56,100,.22);background:#fff;color:#1F3864;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}' +
     '.rcn-actions .rcn-primary{background:#1F3864;color:#fff;border-color:#1F3864}' +
     'html[data-theme="dark"] .rcn-actions .rcn-primary{background:#26467c;color:#fff;border-color:#26467c}' +
-    '.print-btn{display:none!important}' +          /* Print moved into the My notes drawer (Dr. Rivero, Nov 25 2026) */
+    'html:not(.rcn-guide) .print-btn{display:none!important}' +          /* Print moved into the My notes drawer (Dr. Rivero, Nov 25 2026) */
     '.rcn-actions .rcn-danger{color:#C00000;border-color:rgba(192,0,0,.3)}' +
     '.rcn-fab{position:fixed;left:24px;bottom:136px;z-index:9998;width:44px;height:44px;border-radius:50%;border:0;background:#C55A11;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:transform .2s,box-shadow .2s}' +
     '.rcn-fab:hover{transform:scale(1.1);box-shadow:0 6px 20px rgba(0,0,0,.35)}.rcn-fab svg{width:19px;height:19px}' +
@@ -890,9 +908,10 @@
   if (notes.some(function (n) { return n.orphan; })) toast('Some notes could not be placed because the module text changed. They are kept in My notes.');
   refreshCount();
   try {
-    if (!localStorage.getItem('rcm-notes-tip')) {
-      setTimeout(function () { toast('Tip: select any text to highlight it or add a note. Notes stay on this device.'); }, 1500);
-      localStorage.setItem('rcm-notes-tip', '1');
+    var TIP = GUIDE ? 'rcm-guide-bm-tip' : 'rcm-notes-tip';
+    if (!localStorage.getItem(TIP)) {
+      setTimeout(function () { toast(GUIDE ? 'Tip: tap the ribbon beside a section title to bookmark it. Bookmarks stay on this device.' : 'Tip: select any text to highlight it or add a note. Notes stay on this device.'); }, 1500);
+      localStorage.setItem(TIP, '1');
     }
   } catch (e) {}
 })();

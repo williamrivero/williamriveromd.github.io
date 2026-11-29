@@ -63,6 +63,45 @@ def bundle(dry):
     return out
 
 
+# Content guides (Dr. Rivero, Nov 29 2026): English-only read-aloud and the figure slideshow on guides. Pilot first;
+# set to None to cover every template guide.
+GUIDES = ROOT / "guides"
+GUIDE_PILOT = {"lupus-nephritis.html"}
+GUIDE_OK = lambda text: '<main class="container">' in text and 'class="nav-pills"' in text
+
+
+def guide_eligible(name):
+    sys.path.insert(0, str(ROOT))
+    from patch_symptom_widget import eligible  # noqa: E402
+    return eligible(name)
+
+
+def guide_wanted(f, text):
+    if GUIDE_PILOT is not None:
+        return f.name in GUIDE_PILOT
+    return guide_eligible(f.name) and GUIDE_OK(text)
+
+
+def tag_guides(tag, dry):
+    changed = 0
+    for f in sorted(GUIDES.glob("*.html")):
+        old = f.read_text(encoding="utf-8")
+        if "</body>" not in old:
+            continue
+        want = guide_wanted(f, old)
+        if want and tag in old and len(TAG_RE.findall(old)) == 1:
+            continue                                   # already current: leave the tag where it is
+        text = TAG_RE.sub("", old)
+        if want:
+            i = text.rfind("</body>")
+            text = text[:i] + tag + "\n" + text[i:]
+        if text != old:
+            changed += 1
+            if not dry:
+                f.write_text(text, encoding="utf-8")
+    return changed
+
+
 def wanted(name):
     return name in PILOT if PILOT is not None else bool(MODULE_RE.search(name))
 
@@ -84,7 +123,8 @@ def main():
             changed += 1
             if not dry:
                 f.write_text(text, encoding="utf-8")
-    print(f"academy listen ({hashed}): {changed} page(s) updated" + (" [dry run]" if dry else ""))
+    g = tag_guides(tag, dry)
+    print(f"academy listen ({hashed}): {changed} page(s) updated, {g} guide(s)" + (" [dry run]" if dry else ""))
 
 
 if __name__ == "__main__":
