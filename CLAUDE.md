@@ -1131,6 +1131,17 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   `guides/atlas.webmanifest` (scope `/guides/nephrology-atlas`), `guides/atlas-sw.js` (page network first, 4 s, then the
   saved copy; plates saved-copy first), `guides/atlas-offline.json`. Icons `images/app/atlas-*.png` (white kidney with a
   gold ureter on plum).
+- **Landing (Nov 29 2026, Dr. Rivero: "update the aesthetics and design of the landing page"):** the hero has a large
+  search field (`#al-hero-search`, mirrored into the sidebar search, so it searches the whole Atlas) with "Try" topic
+  chips (`.al-chips button[data-q]`), and three stat pills (illustrations, categories, new this month). Below the hero,
+  "Explore by category" (one tile per tab: thumbnail, name, short description, live count; a tap switches the tab and
+  scrolls to the plates) and "Recently added" (the 12 newest plates by date, `#id` links). `build_atlas.py` writes the
+  stats between ATLAS-HERO-STATS markers, the tiles and strip between ATLAS-LANDING markers (static HTML, no layout
+  shift), the 480 x 270 thumbnails `images/atlas-thumbs/<stem>.<hash>.webp` (stale ones pruned) and the CSS
+  `<style id="atlas-landing-css">` in the ATLAS-APP head block (`LANDCSS`, `TILE` / `DESC` / `COLOR` per tab). The same
+  CSS fixes the Atlas dark theme (dark `--surface`, `--muted`, the `*-pale` badge tokens and navy titles), using
+  `[data-theme~=dark]` so the Dim CSS is not regenerated. While a plate is open the landing hides (`html.al-detail`) and
+  the plate scrolls to the top of the screen. A new tab needs `DESC` / `COLOR` entries.
 - **Look:** fonts are Inter (headings, labels, numbers) and Manrope (body), replacing Cormorant Garamond / DM Sans /
   DM Mono. Footer: "Nephrology Visual Atlas · All illustrations for clinical educational use" and
   "© 2026 renalcarematters.com · Terms of use". The top navbar brand reads HOME.

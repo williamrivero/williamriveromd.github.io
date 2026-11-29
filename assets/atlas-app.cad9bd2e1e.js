@@ -345,3 +345,52 @@
   dl.addEventListener('click', run);
   rm.addEventListener('click', function () { if (busy) return; caches.delete(SAVED).then(function () { try { localStorage.removeItem(KEY); } catch (e) {} status(); }); });
 })();
+
+/* ── Landing (Nov 29 2026): hero search and topic chips, "Explore by category" tiles. The tiles and the
+   "Recently added" strip are written into the page by tools/atlas/build_atlas.py; plate links are #id. ── */
+(function () {
+  var hero = document.getElementById('al-hero-search'), side = document.getElementById('search-input');
+  var body = document.querySelector('.atlas-body');
+  function toGrid() {
+    if (!body) return;
+    var top = body.getBoundingClientRect().top + window.pageYOffset - 64;
+    window.scrollTo({ top: top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function search(q) {
+    if (!side) return;
+    side.value = q;
+    side.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  if (hero) {
+    var tot = 0; Object.keys(TABS).forEach(function (k) { if (k !== '__all') TABS[k].sections.forEach(function (s) { tot += s.items.length; }); });
+    hero.setAttribute('placeholder', 'Search all ' + tot + ' illustrations' + (window.innerWidth > 600 ? ': a structure, disease, drug or trial' : ''));
+    hero.addEventListener('input', function () { search(hero.value); });
+    hero.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(hero.value); toGrid(); } });
+  }
+  if (side && hero) side.addEventListener('input', function () { if (document.activeElement === side) hero.value = side.value; });
+
+  /* While a plate is open, the landing blocks step aside and the plate starts at the top of the screen. */
+  var oOpen = window.openDetail, oClose = window.closeDetail, de = document.documentElement;
+  if (typeof oOpen === 'function') window.openDetail = function (i) {
+    de.classList.add('al-detail'); oOpen(i);
+    requestAnimationFrame(function () {
+      var d = document.getElementById('detail-view');
+      var sb = document.querySelector('.atlas-sidebar'), off = 64;
+      if (sb && window.innerWidth <= 900) off = 56 + sb.offsetHeight + 8;
+      if (d && d.classList.contains('visible')) window.scrollTo({ top: Math.max(0, d.getBoundingClientRect().top + window.pageYOffset - off), behavior: 'auto' });
+    });
+  };
+  if (typeof oClose === 'function') window.closeDetail = function () { de.classList.remove('al-detail'); oClose(); };
+  document.querySelectorAll('.al-chips button[data-q]').forEach(function (b) {
+    b.addEventListener('click', function () { var q = b.getAttribute('data-q'); if (hero) hero.value = q; search(q); toGrid(); });
+  });
+  document.querySelectorAll('.al-cat[data-tab]').forEach(function (t) {
+    t.addEventListener('click', function () {
+      var key = t.getAttribute('data-tab');
+      if (side && side.value) { side.value = ''; if (hero) hero.value = ''; side.dispatchEvent(new Event('input', { bubbles: true })); }
+      var btn = document.querySelector('.atlas-sidebar .tab-btn[onclick*="\'' + key + '\'"]');
+      if (btn && typeof window.switchTab === 'function') window.switchTab(key, btn);
+      toGrid();
+    });
+  });
+})();

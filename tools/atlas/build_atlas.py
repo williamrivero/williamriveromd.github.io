@@ -30,6 +30,7 @@ HEAD = """<!-- ATLAS-APP -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Imago">
+<style id="atlas-landing-css">__LANDCSS__</style>
 <!-- /ATLAS-APP -->"""
 changed = []
 
@@ -59,6 +60,105 @@ def first_commit(path):
         return out[-1] if out else None
     except Exception:
         return None
+
+
+# ── Landing: hero stats, "Explore by category" tiles and "Recently added" strip (static HTML, no layout shift) ──
+TILE = {"anatomy": "a2", "conditions": "c10", "algorithms": "al1", "procedures": "p1", "landmarks": "lm1"}
+DESC = {"anatomy": "Gross anatomy, nephron, urogenital tract, imaging",
+        "physiology": "Tubular transport, hormones, minerals, measurement",
+        "conditions": "Glomerular disease, AKI, CKD, stones, transplant",
+        "body": "Heart, diabetes, liver, blood, brain, infections",
+        "algorithms": "Risk maps, electrolytes, diagnosis, AKI and dialysis",
+        "procedures": "Biopsy, dialysis access, dialysis, transplant",
+        "landmarks": "Visual abstracts of the trials that changed practice",
+        "resuscitation": "BLS, ACLS, PALS and emergencies on dialysis",
+        "embryology": "How the kidney and urinary tract develop"}
+COLOR = {"anatomy": "#0f7c84", "physiology": "#2563a8", "conditions": "#b4235a", "body": "#7c3aed",
+         "algorithms": "#c55a11", "procedures": "#1f3864", "landmarks": "#92710a", "resuscitation": "#b91c1c",
+         "embryology": "#2e6b3e"}
+THUMBS = ROOT / "images" / "atlas-thumbs"
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+
+
+def esc(x):
+    return (x.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def parse_tabs(page):
+    s = page.index("const TABS = {"); e = page.index("\n};", s); body = page[s:e]
+    tabs = []
+    marks = [(m.start(), m.group(1)) for m in re.finditer(r"\n  (\w+): \{", body)]
+    for i, (pos, key) in enumerate(marks):
+        seg = body[pos:marks[i + 1][0] if i + 1 < len(marks) else len(body)]
+        its = [{"id": m.group(1), "num": m.group(2), "title": m.group(3).replace("\\'", "'").replace("\\\\", "\\"),
+                "webp": m.group(4)}
+               for m in re.finditer(r"\{ id:'([a-z]+\d+)', num:'([^']*)', title:'((?:[^'\\]|\\.)*)', webp:'([^']+)'", seg)]
+        tabs.append((key, its))
+    labels = dict(re.findall(r"switchTab\('(\w+)',this\)[^>]*>\s*<svg.*?</svg>\s*(.*?)\s*<span class=\"tab-count\"", page, re.S))
+    return tabs, {k: v.replace("&amp;", "&") for k, v in labels.items()}
+
+
+def thumb(webp):
+    """480 x 270 cover crop (top-anchored, so a portrait plate shows its title), named by the source's hash."""
+    src = ROOT / webp.replace("../", "").split("?")[0]
+    b = src.read_bytes(); hh = hashlib.sha1(b).hexdigest()[:8]
+    out = THUMBS / f"{src.stem}.{hh}.webp"
+    if not out.exists():
+        changed.append(str(out.relative_to(ROOT)))
+        if not CHECK:
+            from PIL import Image
+            THUMBS.mkdir(parents=True, exist_ok=True)
+            im = Image.open(src).convert("RGB"); W, H = 480, 270
+            r = max(W / im.width, H / im.height); im = im.resize((round(im.width * r), round(im.height * r)), Image.LANCZOS)
+            x = (im.width - W) // 2; im = im.crop((x, 0, x + W, H))
+            im.save(out, "WEBP", quality=78, method=6)
+            for old in THUMBS.glob(f"{src.stem}.*.webp"):
+                if old != out and re.fullmatch(re.escape(src.stem) + r"\.[0-9a-f]{8}\.webp", old.name):
+                    old.unlink()
+    return f"/images/atlas-thumbs/{out.name}"
+
+
+def landing(page, dates):
+    tabs, labels = parse_tabs(page)
+    total = sum(len(i) for _, i in tabs)
+    newest = max(dates.values()) if dates else ""
+    ym = newest[:7]
+    month = f"{MONTHS[int(ym[5:7]) - 1]} {ym[:4]}" if ym else ""
+    n_new = sum(1 for d in dates.values() if d.startswith(ym)) if ym else 0
+    stats = ('<div class="header-stats al-stats">'
+             f'<div class="stat-pill"><div class="stat-num">{total}</div><div class="stat-label">Illustrations</div></div>'
+             f'<div class="stat-pill"><div class="stat-num">{len(tabs)}</div><div class="stat-label">Categories</div></div>'
+             f'<div class="stat-pill"><div class="stat-num">{n_new}</div><div class="stat-label">New in {MONTHS[int(ym[5:7]) - 1][:3] if ym else ""}</div></div>'
+             '</div>')
+    cats = []
+    for key, its in tabs:
+        if not its:
+            continue
+        rep = next((i for i in its if i["id"] == TILE.get(key)), its[0])
+        cats.append(f'<button type="button" class="al-cat" data-tab="{key}" style="--c:{COLOR.get(key, "#1f3864")}">'
+                    f'<img src="{thumb(rep["webp"])}" alt="" width="240" height="135" loading="lazy" decoding="async">'
+                    f'<span class="al-cat-b"><span class="al-cat-t">{esc(labels.get(key, key.title()))}</span>'
+                    f'<span class="al-cat-d">{esc(DESC.get(key, ""))}</span></span>'
+                    f'<span class="al-cat-n">{len(its)}</span></button>')
+    order = []
+    for key, its in tabs:
+        for k, i in enumerate(its):
+            order.append((dates.get(i["id"], ""), key, k, i))
+    order.sort(key=lambda x: (x[0], x[2]), reverse=True)
+    recent = []
+    for d, key, _, i in order[:12]:
+        recent.append(f'<a class="al-rc" href="#{i["id"]}" style="--c:{COLOR.get(key, "#1f3864")}">'
+                      f'<img src="{thumb(i["webp"])}" alt="" width="240" height="135" loading="lazy" decoding="async">'
+                      f'<span class="al-rc-k">{esc(labels.get(key, key))}</span>'
+                      f'<span class="al-rc-t">{esc(i["title"])}</span></a>')
+    land = ('<!-- ATLAS-LANDING -->\n<section class="al-land" aria-label="Explore the Atlas"><div class="al-wrap">'
+            f'<div class="al-h"><h2>Explore by category</h2><span>{len(cats)} categories · {total} illustrations</span></div>'
+            f'<div class="al-cats">{"".join(cats)}</div>'
+            f'<div class="al-h"><h2>Recently added</h2><span>{n_new} new in {month}</span></div>'
+            f'<div class="al-recent">{"".join(recent)}</div>'
+            '</div></section>\n<!-- /ATLAS-LANDING -->')
+    return stats, land
 
 
 def main():
@@ -93,10 +193,16 @@ def main():
     t = re.sub(r"\n?<!-- ATLAS-APP -->.*?<!-- /ATLAS-APP -->", "", page, flags=re.S)
     t = re.sub(r'\n?<link rel="manifest" href="/site\.webmanifest">', "", t)
     t = re.sub(r'\n?<link rel="apple-touch-icon"[^>]*href="/apple-touch-icon\.png">', "", t)
-    t = t.replace("</head>", HEAD + "\n</head>", 1)
+    t = t.replace("</head>", HEAD.replace("__LANDCSS__", LANDCSS) + "\n</head>", 1)
     t = re.sub(r'\n?<script src="/assets/atlas-app(?:\.[0-9a-f]{10})?\.js" defer></script>', "", t)
     i = t.rfind("</body>")
     t = t[:i] + f'<script src="/assets/{name}" defer></script>\n' + t[i:]
+    stats, land = landing(t, dates)
+    t = re.sub(r"<!-- ATLAS-HERO-STATS -->.*?<!-- /ATLAS-HERO-STATS -->",
+               lambda m: "<!-- ATLAS-HERO-STATS -->" + stats + "<!-- /ATLAS-HERO-STATS -->", t, flags=re.S)
+    t = re.sub(r"<!-- ATLAS-LANDING -->.*?<!-- /ATLAS-LANDING -->\n*", "", t, flags=re.S)
+    i = t.index("<!-- ═══ BODY ═══ -->")
+    t = t[:i] + land + "\n\n" + t[i:]
     write(PAGE, t)
     # offline list: the page, every plate picture (.webp; the .png is only a fallback for very old browsers),
     # the scripts and styles the page loads, the theme files and the app icons
@@ -127,6 +233,73 @@ def main():
           f"{doc['all_bytes'] / 1e6:.1f} MB" + (f"; no extras yet for {missing}" if missing else ""))
     if CHECK and changed:
         print("stale:", ", ".join(changed)); sys.exit(1)
+
+
+LANDCSS = (
+    ".header-text{padding-bottom:30px;max-width:680px}"
+    ".al-search{position:relative;margin:4px 0 12px;max-width:620px}"
+    ".al-search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#6b5a7a;pointer-events:none}"
+    ".al-search input{width:100%;height:52px;border:1px solid rgba(241,199,128,.35);border-radius:12px;background:rgba(255,255,255,.96);"
+    "padding:0 16px 0 46px;font:500 1rem 'Manrope',system-ui,sans-serif;color:#1e2a38;outline:none;box-shadow:0 8px 28px rgba(10,4,16,.35)}"
+    ".al-search input::placeholder{color:#6b6478}"
+    ".al-search input:focus{border-color:#f1c780;box-shadow:0 0 0 3px rgba(241,199,128,.35),0 8px 28px rgba(10,4,16,.35)}"
+    ".al-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}"
+    ".al-chips-lab{font:600 10px 'Inter',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#c9aede;margin-right:2px}"
+    ".al-chips button{font:600 .76rem 'Manrope',system-ui,sans-serif;color:#f6e6c8;background:rgba(255,255,255,.08);"
+    "border:1px solid rgba(241,199,128,.3);border-radius:999px;padding:5px 11px;cursor:pointer;transition:background .15s,border-color .15s}"
+    ".al-chips button:hover,.al-chips button:focus-visible{background:rgba(241,199,128,.2);border-color:#f1c780;outline:none}"
+    ".header-stats.al-stats{grid-template-columns:repeat(3,minmax(104px,1fr));align-self:flex-end}"
+    ".al-stats .stat-pill{padding:16px 14px}.al-stats .stat-num{font-size:2.1rem}.al-stats .stat-label{font-size:9px;color:#c4a8d8}"
+    ".al-land{background:var(--bg)}.al-detail .al-land{display:none}"
+    ".al-wrap{max-width:1400px;margin:0 auto;padding:22px 48px 4px}"
+    ".al-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}"
+    ".al-h h2{font:700 1.05rem 'Inter',system-ui,sans-serif;color:var(--text);margin:0;letter-spacing:-.01em}"
+    ".al-h span{font:500 .76rem 'Manrope',system-ui,sans-serif;color:var(--muted)}"
+    ".al-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}"
+    ".al-cat{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px 8px 8px;"
+    "background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--c);border-radius:10px;cursor:pointer;"
+    "text-align:left;font:inherit;color:inherit;transition:transform .15s,box-shadow .15s,border-color .15s}"
+    ".al-cat:hover,.al-cat:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,23,42,.12);outline:none}"
+    ".al-cat:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}"
+    ".al-cat img{width:112px;height:63px;object-fit:cover;object-position:top;border-radius:6px;display:block;background:var(--bg)}"
+    ".al-cat-b{display:flex;flex-direction:column;gap:2px;min-width:0}"
+    ".al-cat-t{font:700 .92rem 'Inter',system-ui,sans-serif;color:var(--text)}"
+    ".al-cat-d{font:500 .74rem/1.35 'Manrope',system-ui,sans-serif;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
+    ".al-cat-n{font:700 .8rem 'Inter',system-ui,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);"
+    "border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums}"
+    ".al-recent{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 12px;margin-bottom:6px;scrollbar-width:thin}"
+    ".al-rc{flex:0 0 220px;scroll-snap-align:start;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);"
+    "border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}"
+    ".al-rc:hover,.al-rc:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,23,42,.12);outline:none}"
+    ".al-rc img{width:220px;height:124px;object-fit:cover;object-position:top;display:block;background:var(--bg);border-bottom:3px solid var(--c)}"
+    ".al-rc-k{font:700 9.5px 'Inter',system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--c);padding:8px 10px 0}"
+    ".al-rc-t{font:600 .8rem/1.35 'Manrope',system-ui,sans-serif;color:var(--text);margin:3px 10px 10px;display:-webkit-box;"
+    "-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
+    "[data-theme~=dark]{--surface:#1a2535;--muted:#a3adbf;--teal-pale:rgba(43,168,176,.16);--amber-pale:rgba(251,191,36,.14);"
+    "--green-pale:rgba(74,222,128,.14);--red-pale:rgba(248,113,113,.14);--purple-pale:rgba(192,132,252,.14)}"
+    "[data-theme~=dark] :is(.thumb-title,.list-title,.detail-title,.section-hdr-title){color:#e8eaf0}"
+    "[data-theme~=dark] .filter-btn.active{color:#fff}"
+    "[data-theme~=dark] .detail-steps li{border-bottom-color:#2a3548}"
+    "[data-theme~=dark] .al-cat,[data-theme~=dark] .al-rc{border-color:#2f3b50}"
+    "[data-theme~=dark] .al-cat-n{color:#fff;background:color-mix(in srgb,var(--c) 60%,#1a2535)}"
+    "[data-theme~=dark] .al-rc-k{color:color-mix(in srgb,var(--c) 45%,#fff)}"
+    "[data-theme~=dark] .al-cat:hover,[data-theme~=dark] .al-rc:hover{box-shadow:0 8px 22px rgba(0,0,0,.45)}"
+    "@media(max-width:1100px){.al-cats{grid-template-columns:repeat(2,minmax(0,1fr))}}"
+    "@media(max-width:900px){.header-text{padding-bottom:22px}"
+    ".header-inner{flex-direction:column;align-items:stretch;gap:0}"
+    ".header-stats.al-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:none;padding-bottom:18px;align-self:stretch}"
+    ".al-stats .stat-pill{padding:9px 6px}.al-stats .stat-num{font-size:1.35rem}.al-stats .stat-label{font-size:8px}"
+    ".al-wrap{padding:16px 20px 0}"
+    ".al-cats{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;margin-bottom:12px;scrollbar-width:none}"
+    ".al-cats::-webkit-scrollbar{display:none}"
+    ".al-cat{flex:0 0 250px;scroll-snap-align:start;grid-template-columns:84px minmax(0,1fr) auto;gap:10px}"
+    ".al-cat img{width:84px;height:47px}.al-rc{flex-basis:180px}.al-rc img{width:180px;height:101px}}"
+    "@media(max-width:600px){.al-search input{height:48px;font-size:16px}"
+    ".al-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}"
+    ".al-chips::-webkit-scrollbar{display:none}.al-chips button{flex:0 0 auto}"
+    ".al-h h2{font-size:.98rem}}"
+    "@media print{.al-land,.al-search,.al-chips{display:none}}"
+)
 
 
 MANIFEST = {
