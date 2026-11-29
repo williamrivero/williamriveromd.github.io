@@ -53,7 +53,7 @@
     p = p.replace(/\.html$/, "");
     if (/\/guides\/calc/.test(p)) return "calculators";
     if (/\/guides\/kidney-physiology$/.test(p)) return "physiology";
-    if (/\/guides\/nephrology-atlas$/.test(p)) return "atlas";
+    if (/\/guides\/nephrology-atlas(-3d)?$/.test(p)) return "atlas";
     if (/^\/guides(\/|$)/.test(p)) return "guides";
     if (/^\/drugs(\/|$)/.test(p)) return "drugs";
     if (/^\/paratus(\/|$)/.test(p) || /^\/academy\/(emergency-readiness|emergency-cards|resuscitation-lab|disaster-preparedness)/.test(p)) return "emergency";
