@@ -29,24 +29,25 @@ const GLB_TOGGLES = {
   'heart-kidney': [['Venous congestion', false, ['ivc_congested', 'renal_veins_congested', 'kidneys_congested'], ['inferior_vena_cava', 'renal_veins', 'kidney_in_a_tight_capsule']]],
   'liver-kidney': [['Hepatorenal physiology', true, ['renal_arteries_constricted', 'ascites'], ['renal_arteries_normal']]],
 };
-/* Realistic views (Dr. Rivero, Nov 29 2026): lifelike textured models, no labels, beside the labeled teaching model.
+/* Realistic models (Dr. Rivero, Nov 29 2026): lifelike textured models with numbered parts; where one exists it replaces
+   the schematic model (LIFE_SWITCH = false: no Labeled/Realistic switch).
    Made from Codex multi-view reference images with Meshy 7.5, catheter clamps recolored, compressed with gltf-transform
    (sources: ~/Downloads/Imago/meshy-pilot/v2). The file is models/atlas-3d/<file>.glb. */
 // parts: [name, [x, y, z] label point on the model surface (picked on an orthographic render, Nov 29 2026), gloss]
 // A gloss left empty is taken from the labeled model's part of the same name.
 const LIFE = {
   // Meshy exported the kidney facing -z (checked: the pelvis is nearest +z), so it is viewed from -z: the anterior surface.
-  'kidney-hilum': { file: 'kidney-hilum-lifelike', view: { pos: [-0.55, 0.15, -3], target: [0, 0, 0], zoom: 1.06 },
+  'kidney-hilum': { file: 'kidney-hilum-lifelike', short: 'Vein, artery and pelvis at the hilum, front to back', view: { pos: [-0.55, 0.15, -3], target: [0, 0, 0], zoom: 1.06 },
     what: 'A left kidney seen from the front: the hilum faces the midline (image left), with the renal vein (blue) in front, the renal artery (red) behind it and the pelvis at the back, narrowing into the ureter. Turn it to look into the hilum.',
     parts: [
       ['Renal vein (front)', [0.4721, 0.2356, -0.1638], ''],
       ['Renal artery (middle)', [0.354, 0.3891, -0.0749], ''],
-      ['Renal pelvis (back)', [0.1887, 0.2237, -0.0743], ''],
+      ['Renal pelvis (back)', [0.1887, 0.0938, -0.0348], ''],
       ['Ureter', [0.3068, -0.473, -0.0112], ''],
       ['Hilum', [0.2241, 0.4717, -0.1103], ''],
       ['Upper and lower poles', [-0.0475, 0.826, -0.1753], ''],
     ] },
-  'tunneled-catheter': { file: 'tunneled-catheter-lifelike',
+  'tunneled-catheter': { file: 'tunneled-catheter-lifelike', short: 'Dual-lumen cuffed catheter: limbs, hub, cuff, shaft and tip',
     what: 'The catheter itself, out of the body: the red (arterial) and blue (venous) limbs with clamps and caps, the hub with suture wings, the Dacron cuff and the shaft with its staggered tips.',
     parts: [
       ['Arterial limb (red)', [-0.0818, 0.6728, 0.0315], ''],
@@ -85,7 +86,7 @@ const LIFE = {
       ['Potting (end seal)', [0.2144, 0.6193, -0.1379], ''],
       ['Header (end cap)', [0.2144, 0.7261, -0.1601], ''],
     ] },
-  'pd-catheter': { file: 'pd-catheter-lifelike', view: { pos: [0.3, 0.1, 3], target: [0, 0, 0], zoom: 1.04 },
+  'pd-catheter': { file: 'pd-catheter-lifelike', short: 'Coiled tip, two cuffs, swan-neck bend and adapter', view: { pos: [0.3, 0.1, 3], target: [0, 0, 0], zoom: 1.04 },
     what: 'The catheter itself, out of the body: the coiled tip with its side holes, the deep cuff, the preformed swan-neck bend, the superficial cuff and the titanium adapter on the outside end.',
     parts: [
       ['Coiled tip', [-0.4531, -0.7703, 0.0283], 'The coiled end lies low in the pelvis inside the peritoneal cavity; dialysate flows in and out through its holes.'],
@@ -97,6 +98,8 @@ const LIFE = {
       ['Titanium adapter', [0.4531, -0.793, 0.0379], 'Joins the catheter to the transfer set tubing used for each exchange.'],
     ] },
 };
+// Dr. Rivero (Nov 29 2026): where a realistic model exists it replaces the schematic one; no switch.
+const LIFE_SWITCH = false;
 const LIFE_VIEW = { pos: [0.55, 0.15, 3], target: [0, 0, 0], zoom: 1.06 };
 const hasLife = id => !!(LIFE[id] && GLB[LIFE[id].file]);
 const FLOW_COLORS = { blood: 0xff5a4e, arterial: 0xff5a4e, fistula: 0xff6b5e, hand: 0xff6b5e, splanchnic: 0xff7a6e, venous: 0x6f9bff, filtrate: 0xfff3b0, water: 0x7fd3e6, dialysate: 0x4fd1c5 };
@@ -1000,8 +1003,8 @@ function start() {
   const sets = [];
   MODELS.forEach(m => { let s = sets.find(x => x.name === m.set); if (!s) sets.push((s = { name: m.set, items: [] })); s.items.push(m); });
   listBox.innerHTML = sets.map(s => `<div class="m3-set"><div class="m3-set-h">${s.name}</div>` + s.items.map(m =>
-    `<button type="button" class="m3-pick" data-id="${m.id}"><b>${m.title}</b><span>${m.short}</span>${hasLife(m.id) ? '<i class="m3-life-chip">Realistic view</i>' : ''}</button>`).join('') + '</div>').join('');
-  listBox.addEventListener('click', e => { const b = e.target.closest('.m3-pick'); if (b) { if (b.dataset.id !== (cur && cur.m.id)) life = false; load(b.dataset.id, true); if (window.innerWidth < 900) stage.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }); } });
+    `<button type="button" class="m3-pick" data-id="${m.id}"><b>${m.title}</b><span>${(hasLife(m.id) && LIFE[m.id].short) || m.short}</span></button>`).join('') + '</div>').join('');
+  listBox.addEventListener('click', e => { const b = e.target.closest('.m3-pick'); if (b) { load(b.dataset.id, true); if (window.innerWidth < 900) stage.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }); } });
 
   function disposeTree(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(x => x.dispose()); }); }
   // Frame the whole model whatever the stage shape: keep the model's viewing direction, fit its bounding sphere.
@@ -1031,8 +1034,7 @@ function start() {
       toggle(k, label, on, fn) { toggles.push({ k, label, on, fn }); },
       anim(fn) { anims.push(fn); },
     };
-    if (!hasLife(m.id)) life = false;
-    if (life) { loadLife(m, group, push); return; }
+    if (hasLife(m.id)) { loadLife(m, group, push); return; }
     if (GLB[m.id]) {
       const dry = new THREE.Group(); const real = api.root; api.root = dry; m.build(api); disposeTree(dry); api.root = real;
       const meta = parts.map(p => ({ name: p.name, gloss: p.gloss })); parts = []; anims = []; toggles = [];
@@ -1075,11 +1077,11 @@ function start() {
     document.title = m.title + ' · 3D Models · Nephrology Visual Atlas';
   }
 
-  // Realistic view: the lifelike file alone, no parts, labels or quiz; its own textures and materials are kept.
+  // Realistic model: the lifelike file with its numbered parts (LIFE[id].parts); its own textures and materials are kept.
   function loadLife(m, group, push) {
     cur = { m, root: group, loading: true, life: true, real: true }; moved = false;
     renderInfo(); renderLabels();
-    info.querySelector('.m3-plain').insertAdjacentHTML('afterend', '<p class="m3-note" data-loading>Loading the realistic model…</p>');
+    info.querySelector('.m3-plain').insertAdjacentHTML('afterend', '<p class="m3-note" data-loading>Loading the 3D model…</p>');
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(GLB_DIR + GLB[LIFE[m.id].file]).then(g => {
       if (!cur || cur.root !== group) return;
       g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
@@ -1088,13 +1090,13 @@ function start() {
       parts = (LIFE[m.id].parts || []).map(([name, at, gloss]) => ({ obj: null, name, gloss: gloss || meta[name] || '', anchor: V3(...at) }));
       renderInfo(); renderLabels();
       fit(m); applyLook();
-    }).catch(() => { if (cur && cur.root === group) { const n = info.querySelector('[data-loading]'); if (n) n.textContent = 'The realistic model could not load. Check your connection and try again.'; } });
+    }).catch(() => { if (cur && cur.root === group) { const n = info.querySelector('[data-loading]'); if (n) n.textContent = 'The 3D model could not load. Check your connection and try again.'; } });
     root.querySelectorAll('.m3-pick').forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
     if (push) { try { history.replaceState(null, '', '#' + m.id); } catch (e) {} }
-    document.title = m.title + ' · Realistic view · 3D Models · Nephrology Visual Atlas';
+    document.title = m.title + ' · 3D Models · Nephrology Visual Atlas';
   }
   function viewSwitch(m) {
-    if (!hasLife(m.id)) return '';
+    if (!LIFE_SWITCH || !hasLife(m.id)) return '';
     return `<div class="m3-modes m3-view" role="tablist" aria-label="Model view">${[['lab', 'Labeled model'], ['life', 'Realistic view']].map(([k, l]) => `<button type="button" role="tab" data-view="${k}" aria-selected="${(k === 'life') === life}">${l}</button>`).join('')}</div>`;
   }
   function bindView() {
@@ -1104,16 +1106,16 @@ function start() {
   const badge = root.querySelector('.m3-badge');
   function renderInfo() {
     const m = cur.m;
-    if (badge) badge.textContent = (cur.life ? 'Realistic view' : 'Schematic') + ' · not to scale · © renalcarematters.com';
+    if (badge) badge.textContent = (cur.life ? '3D model' : 'Schematic') + ' · not to scale · © renalcarematters.com';
     if (cur.life) {
       info.innerHTML = `<div class="m3-k">${m.set}</div><h2>${m.title}</h2>${viewSwitch(m)}
-        <p class="m3-plain"><b>Realistic view.</b> ${LIFE[m.id].what}</p>
+        <p class="m3-plain"><b>In plain words.</b> ${LIFE[m.id].what}</p>
         ${parts.length ? `<div class="m3-modes" role="tablist" aria-label="Study mode">${[['explore', 'Explore'], ['cards', 'Flashcards'], ['quiz', 'Quiz me']].map(([k, l]) => `<button type="button" role="tab" data-mode="${k}" aria-selected="${mode === k}">${l}</button>`).join('')}</div>
         <div class="m3-sel" aria-live="polite"></div><div class="m3-q" aria-live="polite"></div>
         <h3 class="m3-ph">${mode === 'cards' ? 'Parts: tap a number to reveal its name' : 'Parts'}</h3><ol class="m3-parts">${parts.map((p, i) => `<li><button type="button" data-p="${i}"><span class="n">${i + 1}</span><span class="nm">${p.name}</span></button></li>`).join('')}</ol>
         ${mode === 'cards' ? '<div class="m3-cardbar"><button type="button" data-c="all">Reveal all</button><button type="button" data-c="none">Hide all</button></div>' : ''}` : ''}
         <h3>Teaching points</h3><ul class="m3-pts">${m.points.map(x => `<li>${x}</li>`).join('')}</ul>
-        <p class="m3-note">Lifelike model made for this site (AI-assisted from reference images, then checked). Tap a numbered dot to name a part; the labeled model has more structures and shows them in place in the body. Not to scale. Drag to turn, pinch or scroll to zoom.</p>`;
+        <p class="m3-note">3D model made for this site (AI-assisted from reference images, then checked against the anatomy). Tap a numbered dot or a part name to learn what it is. Not to scale. Drag to turn, pinch or scroll to zoom.</p>`;
       bindView();
       info.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => tapPart(+b.dataset.p, true)));
       info.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
