@@ -1464,7 +1464,8 @@ function start() {
   }
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-shade') === 'epaper';
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  // Nov 30 2026: 1.5x cap. At 2x on a Retina Mac the realistic pass froze Chrome (Dr. Rivero's MacBook).
+  renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
   canvasBox.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 100);
@@ -1478,11 +1479,14 @@ function start() {
   let real = (() => { try { return localStorage.getItem(RKEY) !== '0'; } catch (e) { return true; } })();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); key.shadow.radius = 4; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 4; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+  const AO = false;
   let composer = null, gtao = null;
   function buildComposer() {
-    if (composer || small) return;
+    // Ambient occlusion (GTAO, 16 samples, redrawn every frame while the model turns) is OFF (Nov 30 2026): it saturated
+    // the GPU on a MacBook until the tab froze. The realistic look keeps reflections, filmic color and shadows.
+    if (!AO || composer || small) return;
     try {
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
