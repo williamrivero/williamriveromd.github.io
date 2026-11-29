@@ -284,6 +284,18 @@ def main():
         for old in ASSETS.glob("atlas-app.*.js"):
             if old.name != name:
                 old.unlink()
+    # shared Atlas tools (appearance button, on-screen pointer, small-screen drawers): fingerprinted, on all four pages
+    tsrc = (ASSETS / "atlas-tools.js").read_text(encoding="utf-8")
+    tname = f"atlas-tools.{hashlib.sha1(tsrc.encode()).hexdigest()[:10]}.js"
+    write(ASSETS / tname, tsrc)
+    if not CHECK:
+        for old in ASSETS.glob("atlas-tools.*.js"):
+            if old.name != tname:
+                old.unlink()
+    def tag_tools(text):
+        text = re.sub(r'\n?<script src="/assets/atlas-tools(?:\.[0-9a-f]{10})?\.js" defer></script>', "", text)
+        j = text.rfind("</body>")
+        return text[:j] + f'<script src="/assets/{tname}" defer></script>\n' + text[j:]
     # tag the page: head block + script (replacing older ones); swap the site-wide manifest / icon for the app's
     t = re.sub(r"\n?<!-- ATLAS-APP -->.*?<!-- /ATLAS-APP -->", "", page, flags=re.S)
     t = re.sub(r'\n?<link rel="manifest" href="/site\.webmanifest">', "", t)
@@ -299,7 +311,12 @@ def main():
     t = re.sub(r"<!-- ATLAS-LANDING -->.*?<!-- /ATLAS-LANDING -->\n*", "", t, flags=re.S)
     i = t.index("<!-- ═══ BODY ═══ -->")
     t = t[:i] + land + "\n\n" + t[i:]
+    t = tag_tools(t)
     write(PAGE, t)
+    for other in ("nephrology-atlas-3d.html", "nephrology-atlas-radiology.html", "nephrology-atlas-pathology.html"):
+        op = ROOT / "guides" / other
+        if op.exists():
+            write(op, tag_tools(op.read_text(encoding="utf-8")))
     # offline list: the page, every plate picture (.webp; the .png is only a fallback for very old browsers),
     # the scripts and styles the page loads, the theme files and the app icons
     files = {}

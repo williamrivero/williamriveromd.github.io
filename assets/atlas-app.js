@@ -345,6 +345,7 @@
     QZ.querySelector('.axq-x').addEventListener('click', quizClose);
     QZ.addEventListener('click', function (e) {
       if (e.target === QZ) return quizClose();
+      var f = e.target.closest('[data-f]'); if (f) return fcAct(f.getAttribute('data-f'), f);
       var o = e.target.closest('[data-o]'); if (o && !o.disabled) return answer(+o.getAttribute('data-o'));
       var a = e.target.closest('[data-q]'); if (!a) return;
       var w = a.getAttribute('data-q');
@@ -354,11 +355,17 @@
       else if (w === 'open') { var id = a.getAttribute('data-id'); quizClose(); openId(id); }
     });
     window.addEventListener('keydown', function (e) { if (QZ.classList.contains('axq-on') && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); quizClose(); } }, true);
+    window.addEventListener('keydown', function (e) {
+      if (!QZ.classList.contains('axq-on') || !FC.on || e.target.closest('input,textarea,select')) return;
+      if (e.key === ' ' || e.key === 'Enter') { if (!FC.flip && FC.i < FC.deck.length) { e.preventDefault(); fcAct('flip'); } }
+      else if (e.key === 'ArrowRight' && FC.flip) { e.preventDefault(); fcAct('know'); }
+      else if (e.key === 'ArrowLeft' && FC.flip) { e.preventDefault(); fcAct('again'); }
+    });
     return QZ;
   }
   function quizOpen(title, sc, list) {
     if (!list.length) { toast('Not enough material for a quiz here yet'); return; }
-    quizUI(); qtitle = title; qscope = sc; qs = list; qi = 0; score = 0;
+    quizUI(); FC.on = false; QZ.classList.remove('axq-fc'); qtitle = title; qscope = sc; qs = list; qi = 0; score = 0;
     QZ.querySelector('.axq-k').textContent = title;
     QZ.classList.add('axq-on'); document.documentElement.classList.add('ax-v-lock'); draw();
   }
@@ -402,6 +409,51 @@
     var k = currentTab, name = k === SAV ? 'Saved plates' : k === ALL ? 'All plates' : (TAB_LABEL[k] || k);
     quizOpen('Quiz · ' + name, k, scopeQuestions(k));
   }
+  /* ── flashcards (Dr. Rivero, Nov 30 2026): the plate with its title band covered on the front; the back holds only the
+        plate's own title, steps or key and signed teaching points, so nothing new is invented ─────────────────────── */
+  var FC = { on: false, deck: [], i: 0, flip: false, known: 0, again: 0, scope: '' };
+  function fcItems(k) {
+    var items = (k === SAV ? favs().map(function (id) { return BYID[id]; }) : k === ALL ? allItems() : itemsOf(k)).filter(function (o) { return o && o.teach && o.teach.length; });
+    return items;
+  }
+  function flashOpen() {
+    var k = currentTab, items = fcItems(k);
+    if (!items.length) { toast('No flashcards here yet'); return; }
+    var name = k === SAV ? 'Saved plates' : k === ALL ? 'All plates' : (TAB_LABEL[k] || k);
+    quizUI(); FC = { on: true, deck: shuffle(items), i: 0, flip: false, known: 0, again: 0, scope: k };
+    QZ.classList.add('axq-fc'); QZ.querySelector('.axq-k').textContent = 'Flashcards · ' + name;
+    QZ.classList.add('axq-on'); document.documentElement.classList.add('ax-v-lock'); fcDraw();
+  }
+  function fcBack(it) {
+    var pts = ['Big idea', 'Mechanism', 'Structure', 'At the bedside', 'Pitfall'].map(function (k) { var t = tp(it, k); return t ? '<li><b>' + esc(k) + '.</b> ' + esc(t) + '</li>' : ''; }).join('');
+    var steps = (it.key && it.key.length ? it.key : (it.steps || [])).slice(0, 6);
+    return '<div class="axf-back"><div class="axf-num">Plate ' + esc(it.num) + '</div><h3 class="axf-title">' + esc(unent(it.title)) + '</h3>'
+      + (steps.length ? '<div class="axf-h">' + (it.key && it.key.length ? 'Key to the figure' : 'Key steps') + '</div><ol class="axf-steps">' + steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '')
+      + (pts ? '<div class="axf-h">Teaching points</div><ul class="axf-pts">' + pts + '</ul>' : '') + '</div>';
+  }
+  function fcDraw() {
+    var body = QZ.querySelector('.axq-body'), pr = QZ.querySelector('.axq-p'), left = FC.deck.length - FC.i;
+    if (FC.i >= FC.deck.length) {
+      pr.textContent = 'Deck finished';
+      body.innerHTML = '<div class="axq-end"><div class="axq-score">' + FC.known + '<small> known</small></div><p>' + (FC.again ? FC.again + ' card' + (FC.again === 1 ? '' : 's') + ' came back for another look.' : 'Every card known on the first pass.') + '</p>'
+        + '<div class="axq-acts"><button type="button" class="at-btn" data-f="restart">Shuffle and start again</button><button type="button" class="at-btn at-ghost" data-q="close">Close</button></div></div>';
+      body.querySelector('[data-f="restart"]').focus(); return;
+    }
+    var it = FC.deck[FC.i];
+    pr.textContent = 'Card ' + (FC.i + 1) + ' of ' + FC.deck.length + ' · ' + FC.known + ' known' + (left > 1 ? ' · ' + (left - 1) + ' to go' : '');
+    body.innerHTML = pic(it, !FC.flip)
+      + (FC.flip ? fcBack(it) + '<div class="axf-acts"><button type="button" class="at-btn at-ghost" data-f="again" title="Left arrow">Again later</button><button type="button" class="at-btn" data-f="know" title="Right arrow">I knew it</button><button type="button" class="axf-open" data-q="open" data-id="' + esc(it.id) + '">Open the plate</button></div>'
+        : '<h3 class="axq-q">Name this plate, then say its big idea and one bedside point.</h3><p class="axq-sub">Answer out loud or in your head, then flip the card.</p><div class="axf-acts"><button type="button" class="at-btn" data-f="flip" title="Space">Flip the card</button></div>');
+    var b = body.querySelector(FC.flip ? '[data-f="know"]' : '[data-f="flip"]'); if (b) b.focus();
+    body.scrollTop = 0;
+  }
+  function fcAct(w) {
+    if (w === 'flip') { FC.flip = true; }
+    else if (w === 'know') { FC.known++; FC.i++; FC.flip = false; }
+    else if (w === 'again') { FC.again++; var it = FC.deck[FC.i]; FC.deck.splice(FC.i, 1); var pos = Math.min(FC.deck.length, FC.i + 3 + Math.floor(Math.random() * 3)); FC.deck.splice(pos, 0, it); FC.flip = false; }
+    else if (w === 'restart') { FC = { on: true, deck: shuffle(fcItems(FC.scope)), i: 0, flip: false, known: 0, again: 0, scope: FC.scope }; }
+    fcDraw();
+  }
   var tb = document.querySelector('.toolbar'), cl = $('count-lbl');
   if (tb && cl) {
     var qb = document.createElement('button'); qb.type = 'button'; qb.className = 'ax-btn ax-quizbtn';
@@ -409,6 +461,11 @@
     qb.title = 'Ten questions from this category: name the plate, match the teaching point';
     qb.addEventListener('click', quizScope);
     tb.insertBefore(qb, cl);
+    var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'ax-btn ax-quizbtn';
+    fb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg>Flashcards';
+    fb.title = 'Flip through this category: the plate first, then its title, steps and teaching points';
+    fb.addEventListener('click', flashOpen);
+    tb.insertBefore(fb, qb);
   }
 
   /* ── one-page print of a single plate ─────────────────────────────────── */
@@ -523,6 +580,10 @@
     + '.axq-long button{font-weight:500;font-size:14px;line-height:1.5}.axq-opts button:hover:not(:disabled){border-color:#3b1f4a}.axq-opts button:focus-visible{outline:3px solid #b8860b;outline-offset:2px}'
     + '.axq-opts .axq-right{border-color:#2e6b3e;background:#e8f5ec;box-shadow:inset 4px 0 0 #2e6b3e}.axq-opts .axq-wrong{border-color:#b91c1c;background:#fdecec;box-shadow:inset 4px 0 0 #b91c1c}'
     + '.axq-fb{margin-top:12px}.axq-fb p{font:700 14px Inter,system-ui,sans-serif;margin:0 0 10px}.axq-okt{color:#2e6b3e}.axq-not{color:#b91c1c}'
+    + '.axf-back{margin-top:4px}.axf-num{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7b5a91}.axf-title{font:800 19px/1.3 Inter,system-ui,sans-serif;margin:2px 0 8px;color:inherit}'
+    + '.axf-h{font:700 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5b6678;margin:12px 0 4px}.axf-steps,.axf-pts{margin:0;padding-left:20px;font:500 14.5px/1.55 Manrope,system-ui,sans-serif}.axf-steps li,.axf-pts li{margin:3px 0}'
+    + '.axf-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.axf-open{border:0;background:none;color:#5b3a70;font:700 13.5px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:8px 4px}'
+    + 'html[data-theme~="dark"] .axf-num{color:#d8b4f0}html[data-theme~="dark"] .axf-h{color:#a9b4c6}html[data-theme~="dark"] .axf-open{color:#e2c6f3}'
     + '.axq-end{text-align:center;padding:8px 0}.axq-score{font:800 52px/1 Inter,system-ui,sans-serif;color:#3b1f4a}.axq-score small{font-size:20px;color:#5b6678}.axq-end p{font:500 15px Manrope,system-ui,sans-serif;margin:10px 0}.axq-best{color:#5b6678;font-size:13px!important}.axq-acts{margin-top:12px}'
     + 'html[data-theme~="dark"] .axq-box{background:#141c2a;color:#e6edf6}html[data-theme~="dark"] .axq-top{background:#1d1630;border-color:#334155}html[data-theme~="dark"] .axq-k,html[data-theme~="dark"] .axq-score{color:#e2c6f3}'
     + 'html[data-theme~="dark"] .axq-p,html[data-theme~="dark"] .axq-sub,html[data-theme~="dark"] .axq-best,html[data-theme~="dark"] .axq-score small{color:#a9b4c6}html[data-theme~="dark"] .axq-x{background:rgba(255,255,255,.1);color:#fff}'

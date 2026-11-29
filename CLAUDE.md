@@ -1259,6 +1259,17 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   guides" list names that guide (up to 4; EN/TL/CEB/KAP labels on multilingual guides). Academy modules: `tools/atlas/
   atlas_academy_match.py` (the module links a guide the plate lists, AND the plate title's distinctive words appear 6+ times
   in the module text; up to 3). Thumbnails `images/atlas-thumbs/` via `build_atlas.thumb()`. About 396 pages carry it.
+- **Atlas tools (Nov 30 2026, Dr. Rivero):** `assets/atlas-tools.js` (edit this), fingerprinted by `build_atlas.py` into
+  `assets/atlas-tools.<hash>.js` and tagged on all four Atlas pages (Atlas, 3D, radiology, biopsy; re-run `build_atlas.py` after
+  `build_radiology.py` / `build_pathology.py`, which drop the tag). It adds: the round Appearance button (Auto / Light / Dim /
+  Dark / E-paper) on the Atlas page, which had none; an on-screen **Pointer** (button on the plate image, the full-screen
+  viewer, the radiology/biopsy image and the 3D stage; "L" toggles, Esc stops): a red laser dot that follows the mouse or finger
+  and press-and-drag ink that fades after about 3 s, for teaching on a shared screen; and **drawers on smaller screens**: the left
+  panel (Atlas categories ≤ 1024 px; radiology/biopsy cases and 3D models ≤ 1180 px) and the right panel (findings, model notes;
+  Explore mode only, so quizzes stay on the page) slide out from pull tabs at the screen edges, so the image fills the screen.
+  The Atlas gallery toolbar also has **Flashcards** beside Quiz me (every category, including Algorithms & Maps; `flashOpen()`
+  in atlas-app.js): the plate with its title band covered, then its own title, steps or key and signed teaching points; "Again
+  later" brings a card back 3 to 5 cards on; Space flips, arrows mark it.
 - **Kidney biopsy cases (Nov 29 2026):** `guides/nephrology-atlas-pathology.html`, built by `python3 tools/atlas/build_pathology.py`
   (`--check`; reuses the radiology viewer's CSS and JS from `build_radiology.py`) from `tools/atlas/pathology_cases.py` (groups
   gl / ti / va / tx; findings ONLY from the image and its source's own label: the Commons file title or the PMC figure legend)
