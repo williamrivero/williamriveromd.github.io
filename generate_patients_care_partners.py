@@ -11,8 +11,8 @@ Pages (written to guides/, patched, then moved to academy/ by tools/academy/publ
   patients-care-partners-worksheets.html      23 printable A4 worksheets (blank; nothing is saved)
   patients-care-partners-facilitators.html    educator guide: teach-back record, referral form, capstone stations
 Content: tools/patients_care_partners/content/ (curriculum.json is canonical; course.py, refs.py, distractors.py,
-images.py, worksheets.json). Built from Blueprint v2.0 (November 28, 2026). Clinical content is a draft pending
-Dr. Rivero's sign-off.
+images.py, worksheets.json). Built from Blueprint v2.0 (November 28, 2026). Clinical content signed off by
+Dr. Rivero, November 29, 2026.
 
     python3 generate_patients_care_partners.py            # write pages, publish to academy/, wire the landing callout
     python3 generate_patients_care_partners.py --patch    # also run the /setup-guide patch pipeline on each page
@@ -601,7 +601,7 @@ def build_module(code):
   <div class="section-tag">{bi.ui("Keep going", "keep_tag")}</div>
   <h2>{bi.ui("Read next on this site", "read_h")}</h2>
 {rd_html}
-  {bi.s(f'<p>Choose your own path on the <a href="{HUB}#pathways">course home</a>. Review status: {C.STATUS}. Last checked {C.REVIEW_HUMAN}.</p>', f'<p>{UI.get("keep_p", "").format(hub=HUB)}</p>', "div")}
+  {bi.s(f'<p>Choose your own path on the <a href="{HUB}#pathways">course home</a>. Last checked {C.REVIEW_HUMAN}.</p>', f'<p>{UI.get("keep_p", "").format(hub=HUB)}</p>', "div")}
   <div class="nc-nextprev">
     {np[0]}
     {np[1]}
@@ -692,7 +692,7 @@ def build_hub():
     <div class="alert-icon">⚠️</div>
     <div class="alert-body">
       <h4>What this course is, and is not</h4>
-      <p>{C.IS_NOT} {C.STATUS}.</p>
+      <p>{C.IS_NOT}</p>
     </div>
   </div>
 </section>
@@ -756,7 +756,7 @@ def build_hub():
   <div class="section-tag">What the course is built on</div>
   <h2>Sources and review</h2>
   <p>The modules draw on international guidelines (KDIGO 2024, KDOQI vascular access 2019 and nutrition 2020, ISPD peritonitis 2022), large studies and systematic reviews (Global Burden of Disease 2023, DOPPS, Cochrane reviews of decision aids and of conservative care), surveillance data from the CDC, Philippine policy (PhilHealth circulars, the DOH dialysis licensing order), and patient resources from NIDDK and NICE.{srcs} Each module lists its own sources. Evidence was checked on November 28, 2026. PhilHealth amounts and dates change: confirm them with your facility. PhilHealth Circular 2026-0019 on transplants was published on November 21, 2026, with an expected effective date of December 6, 2026 calculated from its 15-day clause.</p>
-  <p><strong>Review status.</strong> {C.STATUS}. Philippine CKD and dialysis counts quoted in the modules are press-reported and will be replaced with Philippine Renal Disease Registry figures when available. The eight Everyday self-care modules are in English and Tagalog (switch at the top of each module); the Tagalog is a draft pending independent review. Translations of the other modules into Filipino, Cebuano and Kapampangan are planned and will appear only after independent review.</p>
+  <p><strong>Figures and languages.</strong> Philippine CKD and dialysis counts quoted in the modules are press-reported and will be replaced with Philippine Renal Disease Registry figures when available. The eight Everyday self-care modules are in English and Tagalog (switch at the top of each module). Translations of the other modules into Filipino, Cebuano and Kapampangan are planned and will appear only after independent review.</p>
 </section>"""
     main = expand(main, HUB)
     nav = [("start", "Start here"), ("pathways", "Find my path"), ("modules", "Modules"), ("how", "How it works"),

@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """Renal Patients and Care Partners: course-level copy for generate_patients_care_partners.py.
 Built from the v1.0 handoff and Blueprint v2.0 (November 28, 2026). Module text lives in curriculum.json (canonical).
-Every case and name is fictional. Status: draft pending Dr. Rivero's clinical sign-off."""
+Every case and name is fictional. Clinical content signed off by Dr. Rivero, November 29, 2026."""
 
 HUB = "patients-care-partners"
 REVIEW_DATE = "2026-11-28"
-REVIEW_HUMAN = "November 28, 2026"
+REVIEW_HUMAN = "November 29, 2026"
 STORE_KEY = "rcm-course-patients-care-partners-progress"
-STATUS = "Draft for clinical review: not yet signed off by the clinical editor"
+STATUS = ""   # signed off by Dr. Rivero, November 29, 2026; no review tag is shown (his request)
 
 TITLE = "Renal Patients and Care Partners"
 SHORT = "Patients &amp; Care Partners"
@@ -46,7 +46,7 @@ DISCLAIMER = ("Patient and care-partner education from the Renal Care Academy. I
 IS_NOT = ("This course is education, not treatment. It does not diagnose, choose a treatment, or set any personal number. "
           "Finishing it gives no job qualification, nursing or technician credential, PSN recognition, PhilHealth accreditation, "
           "DOH licensure or CPD credit, and it never authorizes anyone to perform dialysis or any procedure. Practical home "
-          "dialysis training and readiness are decided by your treatment service. The Everyday self-care modules are in English and Tagalog; the Tagalog is a draft pending independent review.")
+          "dialysis training and readiness are decided by your treatment service. The Everyday self-care modules are in English and Tagalog.")
 
 ABBR = {
     "CKD": ("chronic kidney disease", ""), "OTC": ("over-the-counter", ""), "LOA": ("letter of authorization", ""), "CT": ("computed tomography", ""), "MRI": ("magnetic resonance imaging", ""),
