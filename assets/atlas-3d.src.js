@@ -47,7 +47,7 @@ const LIFE = {
       ['Hilum', [0.2241, 0.4717, -0.1103], ''],
       ['Upper and lower poles', [-0.0475, 0.826, -0.1753], ''],
     ] },
-  'tunneled-catheter': { file: 'tunneled-catheter-lifelike', view: { pos: [0.25, 0.1, 3], target: [-0.12, 0.08, 0], zoom: 1.25 }, short: 'Exit site, cuff, tunnel over the clavicle, right IJ, SVC, tip in the right atrium',
+  'tunneled-catheter': { file: 'tunneled-catheter-lifelike', view: { pos: [0.25, 0.1, 3], target: [-0.12, 0.08, 0], zoom: 0.85 }, short: 'Exit site, cuff, tunnel over the clavicle, right IJ, SVC, tip in the right atrium',
     what: 'A chest seen from the front (the patient\'s right is on the image left) with a tunneled dialysis catheter in place. It leaves the skin on the upper right chest, runs up under the skin with its cuff, crosses over the collarbone, loops into the right internal jugular vein and runs down inside the brachiocephalic vein and superior vena cava, with its tip in the opened right atrium.',
     parts: [
       ['Exit site', [-0.5581, 0.0722, 0.348], 'Where the catheter leaves the skin on the upper chest, below the collarbone. Kept clean and dry.'],
@@ -258,6 +258,95 @@ const LIFE = {
       ['Hemorrhagic cyst', [0.4326, 0.147, 0.2847], 'Dark from old bleeding; bleeding into a cyst causes pain or blood in the urine.'],
       ['Compressed kidney tissue', [0.2098, -0.0508, 0.3062], 'Thin strands of working tissue squeezed between the cysts.'],
       ['Distorted collecting system', [0.1597, 0.1721, 0.299], 'The calyces and pelvis are stretched around the cysts.'],
+    ] },
+  'av-graft': { file: 'av-graft-lifelike', view: { pos: [0, 0.05, 3], target: [0, 0, 0], zoom: 1.2 },
+    what: 'A forearm, palm up, with the elbow at the top. A window in the skin shows a synthetic graft laid as a loop under the skin, its bend toward the wrist. One end is joined to the brachial artery (red) and the other to a vein (blue) at the elbow; just beyond the venous join the vein bulges and then narrows, the usual place a graft fails.',
+    parts: [
+      ['Graft loop', [-0.0487, -0.4057, 0.2534], ''],
+      ['Arterial limb of the graft', [0.0621, -0.0004, 0.2404], 'Blood enters the loop here from the artery; the arterial needle goes in this limb.'],
+      ['Venous limb of the graft', [-0.135, -0.0004, 0.2492], 'Blood leaves the loop toward the vein; the venous needle goes in this limb.'],
+      ['Arterial anastomosis', [0.0731, 0.3694, 0.1729], ''],
+      ['Venous anastomosis', [-0.1594, 0.3185, 0.1742], ''],
+      ['Dilated vein before the narrowing', [-0.1682, 0.3938, 0.1766], 'The vein widens just upstream of a narrowing.'],
+      ['Venous outflow stenosis', [-0.1594, 0.5045, 0.1528], ''],
+      ['Brachial artery', [0.0864, 0.5665, 0.0962], 'The main artery at the elbow; it feeds the graft.'],
+      ['Radial and ulnar arteries', [0.1484, 0.0727, 0.133], 'Continue down the forearm to supply the hand.'],
+      ['Wrist and hand', [0.0001, -0.8619, 0.3021], 'Check the hand for coldness, pain or numbness (steal), which can follow access surgery.'],
+    ] },
+  'kidney-biopsy': { file: 'kidney-biopsy-lifelike', view: { pos: [0, 0.05, 3], target: [0, 0, 0], zoom: 0.85 },
+    what: 'The lower back seen from behind, as the patient lies face down for a kidney biopsy (the patient\'s left is on the image left). A window through the skin, fat and back muscles shows the left kidney below the 11th and 12th ribs, with the spleen above it. An ultrasound probe on the skin guides a thin needle in a straight line into the cortex of the lower pole, away from the pelvis and the hilum vessels.',
+    parts: [
+      ['Lower pole cortex (target)', [-0.4422, -0.2847, 0.5743], 'The needle tip stops in the outer cortex of the lower pole, where the glomeruli are, away from big vessels.'],
+      ['Biopsy needle', [-0.5742, -0.426, 0.5987], ''],
+      ['Ultrasound probe', [-0.7063, -0.3522, 0.5948], ''],
+      ['Collecting system', [-0.3316, -0.0144, 0.4887], 'The pelvis and calyces; the needle stays away from them to avoid bleeding into the urine.'],
+      ['Renal cortex', [-0.218, 0.0808, 0.4505], 'The outer layer of the kidney.'],
+      ['Hilum vessels', [-0.1811, -0.0605, 0.5414], 'The renal artery and vein lie deep and toward the midline; the needle stays lateral to them.'],
+      ['11th and 12th ribs', [-0.4053, 0.3633, 0.4665], ''],
+      ['Spleen', [-0.4053, 0.222, 0.459], 'Lies above the left kidney; the needle stays below the ribs, away from it.'],
+      ['Back muscles', [-0.7063, -0.0881, 0.4179], ''],
+      ['Perirenal fat', [-0.5374, 0.09, 0.3851], 'The fat around the kidney.'],
+      ['Spine', [0.1014, 0.0808, 0.624], ''],
+      ['Skin of the back', [-0.8199, -0.5764, 0.5687], 'Cleaned and numbed with local anesthetic before the needle goes in.'],
+    ] },
+  'vasa-recta': { file: 'vasa-recta-lifelike', view: { pos: [0, 0.05, 3], target: [0, 0, 0], zoom: 1.1 },
+    what: 'A juxtamedullary nephron laid on a slab colored from pale cortex (top) to deep red inner medulla (bottom), the deepening color standing for the rising salt gradient. Its loop of Henle reaches the bottom; beside it, hairpin blood vessels (vasa recta) run down (red) and back up (blue) from the efferent arteriole.',
+    parts: [
+      ['Juxtamedullary glomerulus', [-0.2281, 0.6595, 0.1324], ''],
+      ['Bowman capsule', [-0.3227, 0.7274, 0.1064], 'Collects the filtrate from the glomerulus.'],
+      ['Afferent arteriole', [-0.3785, 0.8899, 0.0893], 'Brings blood into the glomerulus.'],
+      ['Efferent arteriole', [-0.4318, 0.6376, 0.137], 'Leaves the glomerulus and gives rise to the vasa recta.'],
+      ['Descending vasa recta', [-0.4706, -0.1361, 0.0398], ''],
+      ['Ascending vasa recta', [-0.4051, -0.1361, 0.0423], ''],
+      ['Proximal tubule', [-0.1893, 0.3223, 0.1637], 'Reabsorbs most of the filtered salt, water, glucose and bicarbonate.'],
+      ['Descending thin limb', [-0.216, -0.4053, 0.1051], ''],
+      ['Thin ascending limb', [-0.0413, -0.5387, 0.0901], 'Lets salt out passively in the inner medulla.'],
+      ['Thick ascending limb', [0.0533, 0.4048, 0.1132], 'Pumps salt out without water, building the gradient (the countercurrent multiplier).'],
+      ['Distal tubule', [0.1624, 0.7807, 0.1012], 'Fine-tunes salt and calcium.'],
+      ['Collecting duct', [0.4316, -0.1361, 0.1016], ''],
+      ['Cortex', [0.565, 0.5382, 0.0165], 'Salt concentration about the same as blood.'],
+      ['Outer medulla', [0.565, 0.0798, 0.016], 'Saltier.'],
+      ['Inner medulla', [0.565, -0.6745, 0.0181], 'The saltiest part, at the tip of the papilla.'],
+    ] },
+  'pd-catheter-abdomen': { file: 'pd-catheter-abdomen-lifelike', view: { pos: [0, 0.05, 3], target: [0, 0, 0], zoom: 1.0 },
+    what: 'The lower abdomen and pelvis from the front (the patient\'s right is on the image left), with the front wall removed and a stepped window through the wall on the patient\'s left lower side. A peritoneal dialysis catheter leaves the skin pointing downward, passes through a tunnel in the fat with its two cuffs, crosses the rectus muscle and the peritoneum, and coils deep in the pelvis behind the bladder, where the dialysis fluid pools.',
+    parts: [
+      ['Exit site', [0.6524, -0.2852, 0.5909], ''],
+      ['Titanium adapter', [0.6493, -0.4905, 0.6447], 'Connects the catheter to the transfer set and the bags.'],
+      ['Superficial cuff', [0.5574, -0.1503, 0.6181], ''],
+      ['Subcutaneous tunnel', [0.4501, -0.0553, 0.5395], 'The catheter curves through the fat between the two cuffs (swan-neck bend), so the exit site points down.'],
+      ['Deep cuff', [0.3122, 0.0122, 0.5705], ''],
+      ['Rectus muscle', [0.3673, 0.1348, 0.4561], 'The deep cuff sits in it, just outside the peritoneum.'],
+      ['Abdominal wall layers', [0.68, 0.4076, 0.2846], ''],
+      ['Skin', [0.7903, -0.0001, 0.3393], 'The exit site is kept clean and dry every day.'],
+      ['Coiled tip in the pelvis', [-0.0005, -0.4507, 0.275], 'Lies deep in the pelvis behind the bladder, where fluid drains best.'],
+      ['Dialysate', [-0.5737, -0.135, 0.1862], ''],
+      ['Small bowel', [-0.1354, 0.3279, 0.4315], 'The fluid bathes the bowel loops; constipation can push the catheter out of place and block drainage.'],
+      ['Bladder', [-0.0832, -0.6254, 0.6098], ''],
+      ['Rectovesical pouch', [-0.0005, -0.3281, 0.1925], 'The lowest part of the peritoneal cavity, behind the bladder.'],
+    ] },
+  'hd-circuit': { file: 'hd-circuit-lifelike', view: { pos: [0, 0.05, 3], target: [0, 0, 0], zoom: 0.85 },
+    what: 'A tabletop model of the hemodialysis circuit. Blood leaves the arm\'s fistula through the arterial needle (red), passes the arterial pressure monitor and the roller pump, takes in heparin, rises through the dialyzer from the red bottom port to the blue top port, then returns through the venous drip chamber, the air detector and the line clamp to the venous needle. Dialysate (green lines) enters the dialyzer at the upper side port and leaves at the lower one, against the blood flow.',
+    parts: [
+      ['Arterial needle (red)', [-0.7591, -0.1571, 0.2049], 'Draws blood out; it sits nearer the anastomosis (toward the wrist here).'],
+      ['Venous needle (blue)', [-0.67, 0.179, -0.0895], 'Returns blood; it sits farther along the vein, toward the heart.'],
+      ['Arteriovenous fistula', [-0.7016, 0.2911, -0.2671], ''],
+      ['Arterial line', [-0.6183, -0.2979, 0.3012], ''],
+      ['Arterial pressure monitor', [-0.3683, -0.4272, 0.3095], 'Measures the suction before the pump (negative pressure); a falling value can mean poor access flow.'],
+      ['Blood pump', [-0.0638, -0.4272, 0.2793], ''],
+      ['Heparin pump', [0.1258, -0.1887, 0.1727], ''],
+      ['Heparin line', [0.2063, -0.4272, 0.1805], 'Joins the arterial line after the pump and before the dialyzer.'],
+      ['Dialyzer', [0.4792, -0.0594, 0.048], ''],
+      ['Blood in (red port)', [0.4792, -0.364, 0.0744], 'Blood enters at the bottom and rises inside the fibers.'],
+      ['Blood out (blue port)', [0.4792, 0.2423, 0.0754], 'Cleaned blood leaves at the top.'],
+      ['Dialysate in', [0.6373, 0.1245, -0.0488], 'Fresh dialysate enters near the blood outlet.'],
+      ['Dialysate out', [0.6373, -0.2577, -0.0184], 'Spent dialysate and removed fluid leave near the blood inlet.'],
+      ['Dialysate supply', [0.7982, -0.4444, -0.3199], 'Mixes and warms the dialysate in the real machine.'],
+      ['Venous line', [0.3988, 0.4032, -0.0802], ''],
+      ['Venous drip chamber', [0.1258, 0.3859, -0.0707], ''],
+      ['Venous pressure monitor', [0.2695, 0.61, -0.0724], 'Measures the pressure returning blood meets; a rise can mean a narrowed vein or a clot.'],
+      ['Air detector', [-0.0638, 0.3715, -0.0841], 'Stops the pump if air is seen in the returning blood.'],
+      ['Line clamp', [-0.3051, 0.3715, -0.1174], 'Closes the line at once with the air detector: the last safety step before the patient.'],
     ] },
 };
 // Dr. Rivero (Nov 29 2026): where a realistic model exists it replaces the schematic one; no switch.
@@ -1196,7 +1285,7 @@ MODELS.push({
 
 /* ---- 16. PD catheter in place ---- */
 MODELS.push({
-  id: 'pd-catheter-abdomen', needsLife: true, set: 'Dialysis access and devices', title: 'Peritoneal dialysis catheter in place',
+  id: 'pd-catheter-abdomen', set: 'Dialysis access and devices', title: 'Peritoneal dialysis catheter in place',
   short: 'Exit site, cuffs, tunnel, abdominal wall layers, pelvic tip, dialysate',
   plain: 'For peritoneal dialysis, a soft tube passes through the belly wall into the space inside the abdomen. Dialysis fluid runs in, stays for some hours while the lining of the belly filters the blood, and then drains out.',
   points: [
@@ -1234,7 +1323,7 @@ MODELS.push({
 
 /* ---- 17. AV graft ---- */
 MODELS.push({
-  id: 'av-graft', needsLife: true, set: 'Dialysis access and devices', title: 'Arteriovenous graft (forearm loop)',
+  id: 'av-graft', set: 'Dialysis access and devices', title: 'Arteriovenous graft (forearm loop)',
   short: 'Loop graft, arterial and venous anastomoses, venous outflow stenosis',
   plain: 'When the arm veins are not good enough for a fistula, a soft man-made tube (graft) is placed under the skin to join an artery to a vein. Dialysis needles go into the graft.',
   points: [
@@ -1261,7 +1350,7 @@ MODELS.push({
 
 /* ---- 18. Kidney biopsy ---- */
 MODELS.push({
-  id: 'kidney-biopsy', needsLife: true, set: 'Disease and transplant', title: 'Ultrasound-guided kidney biopsy',
+  id: 'kidney-biopsy', set: 'Disease and transplant', title: 'Ultrasound-guided kidney biopsy',
   short: 'Prone, posterior approach, needle to the lower-pole cortex',
   plain: 'For a kidney biopsy you lie face down. Using ultrasound to see the kidney, the doctor passes a thin needle through the back into the lower end of the kidney and takes a few thin cores of tissue to look at under the microscope.',
   points: [
@@ -1293,7 +1382,7 @@ MODELS.push({
 
 /* ---- 19. Vasa recta ---- */
 MODELS.push({
-  id: 'vasa-recta', needsLife: true, set: 'Microanatomy', title: 'Juxtamedullary nephron and vasa recta',
+  id: 'vasa-recta', set: 'Microanatomy', title: 'Juxtamedullary nephron and vasa recta',
   short: 'Long loop of Henle, hairpin blood vessels and the medullary salt gradient',
   plain: 'Some nephrons have very long loops that dip deep into the kidney. Together with hairpin-shaped blood vessels beside them, they build a salt gradient deep in the kidney that lets you make concentrated urine when you are short of water.',
   points: [
@@ -1326,7 +1415,7 @@ MODELS.push({
 
 /* ---- 20. Hemodialysis circuit ---- */
 MODELS.push({
-  id: 'hd-circuit', needsLife: true, set: 'Dialysis access and devices', title: 'The hemodialysis circuit',
+  id: 'hd-circuit', set: 'Dialysis access and devices', title: 'The hemodialysis circuit',
   short: 'Needles, blood pump, heparin, dialyzer, venous chamber, air detector',
   plain: 'During hemodialysis, blood leaves the arm through one needle, is pumped through the dialyzer (the artificial kidney) where it is cleaned, passes an air trap and an air detector, and returns through a second needle.',
   points: [
