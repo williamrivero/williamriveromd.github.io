@@ -142,3 +142,17 @@ HERO_ALT = {
 }
 
 TOOLKIT_CARD = "patients-care-partners-toolkit-card"
+
+
+
+
+# --- self-care hero alts (D01-D08; images pending, Nov 29 2026)
+HERO_ALT["D01"] = "Aling Pacing sorts her kidney care papers into a labeled folder at the kitchen table while her son Migo photographs a page with his phone."
+HERO_ALT["D02"] = "Rey, a delivery rider, sets a labeled medicine alarm on his phone beside his motorcycle, a small pill case open on the seat."
+HERO_ALT["D03"] = "Mang Tonyo shows his medicine list to a pharmacist at a drugstore counter while she points to the ingredients on a cold-medicine box."
+HERO_ALT["D04"] = "Tess checks the calendar on her phone in a clinic waiting area, a folder and a short list of questions on her lap."
+HERO_ALT["D05"] = "Lolo Pido rests under a blanket during hemodialysis with his access arm left uncovered on the armrest while a nurse checks the lines."
+HERO_ALT["D06"] = "Carlo serves himself small portions at a family Christmas table while his sister pours him a small cup of water."
+HERO_ALT["D07"] = "Aling Dolor walks along a barangay street in the morning with her granddaughter, wearing walking shoes and a sun hat."
+HERO_ALT["D08"] = "Mang Isko checks the sole of his foot with a hand mirror at night while his wife holds a flashlight."
+# --- end self-care hero alts

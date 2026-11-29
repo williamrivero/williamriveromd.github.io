@@ -13,14 +13,15 @@ TITLE = "Renal Patients and Care Partners"
 SHORT = "Patients &amp; Care Partners"
 GROUP = "Patients &amp; Care Partners"
 
-PATH_ORDER = ["core", "ckd", "hd", "pd", "home-hd", "transplant", "supportive", "partner", "family"]
+PATH_ORDER = ["core", "selfcare", "ckd", "hd", "pd", "home-hd", "transplant", "supportive", "partner", "family"]
 PATH_LABEL = {
-    "core": "Shared foundations", "ckd": "Kidney disease before dialysis", "hd": "In-center hemodialysis",
+    "core": "Shared foundations", "selfcare": "Everyday self-care", "ckd": "Kidney disease before dialysis", "hd": "In-center hemodialysis",
     "pd": "Peritoneal dialysis at home", "home-hd": "Exploring home hemodialysis", "transplant": "Kidney transplant",
     "supportive": "Conservative kidney care", "partner": "Care partners", "family": "Families and transitions",
 }
 PATH_BLURB = {
     "core": "Twelve modules everyone takes: your team, your results, choices, medicines, food, fluid, infection, emergencies, wellbeing, costs, disasters and speaking up.",
+    "selfcare": "The daily habits that keep you well: your records, medicine reminders on your phone, products to avoid, appointments and clinic visits, safety in the dialysis unit, food and fluid, exercise, and the rest of your body. In English and Tagalog.",
     "ckd": "Protect the kidneys you have, plan ahead, and understand the heart, kidney and sugar connection.",
     "hd": "Treatment days, protecting your access, using reviews, and why potassium, phosphorus and fluid rules exist.",
     "pd": "Get ready for supervised training, spot infection early, and run a safe home routine.",
@@ -30,8 +31,8 @@ PATH_BLURB = {
     "partner": "Support without taking over, organize the practical load, and look after yourself.",
     "family": "Children and teenagers, growing independence, and coming home safely after a hospital stay.",
 }
-PATH_ICON = {"core": "🧭", "ckd": "🍃", "hd": "💧", "pd": "🌊", "home-hd": "🏠", "transplant": "🌱", "supportive": "☀️", "partner": "🤝", "family": "👪"}
-OG_KEY = {"core": "track", "ckd": "ckd", "hd": "hd", "pd": "pd", "home-hd": "homehd", "transplant": "tx", "supportive": "support", "partner": "partner", "family": "family"}
+PATH_ICON = {"core": "🧭", "selfcare": "📋", "ckd": "🍃", "hd": "💧", "pd": "🌊", "home-hd": "🏠", "transplant": "🌱", "supportive": "☀️", "partner": "🤝", "family": "👪"}
+OG_KEY = {"core": "track", "selfcare": "track", "ckd": "ckd", "hd": "hd", "pd": "pd", "home-hd": "homehd", "transplant": "tx", "supportive": "support", "partner": "partner", "family": "family"}
 
 SCOPE_NOTE = ("This course helps you understand your care and prepare questions. It does not give individual fluid limits, food "
               "limits, blood pressure targets, medicine doses or machine settings: those come from your own care team. Practical "
@@ -45,10 +46,11 @@ DISCLAIMER = ("Patient and care-partner education from the Renal Care Academy. I
 IS_NOT = ("This course is education, not treatment. It does not diagnose, choose a treatment, or set any personal number. "
           "Finishing it gives no job qualification, nursing or technician credential, PSN recognition, PhilHealth accreditation, "
           "DOH licensure or CPD credit, and it never authorizes anyone to perform dialysis or any procedure. Practical home "
-          "dialysis training and readiness are decided by your treatment service. Translations are not yet available.")
+          "dialysis training and readiness are decided by your treatment service. The Everyday self-care modules are in English and Tagalog; the Tagalog is a draft pending independent review.")
 
 ABBR = {
-    "CKD": ("chronic kidney disease", ""), "eGFR": ("estimated glomerular filtration rate", ""),
+    "CKD": ("chronic kidney disease", ""), "OTC": ("over-the-counter", ""), "LOA": ("letter of authorization", ""), "CT": ("computed tomography", ""), "MRI": ("magnetic resonance imaging", ""),
+    "HMO": ("health maintenance organization", ""), "BP": ("blood pressure", ""), "eGFR": ("estimated glomerular filtration rate", ""),
     "uACR": ("urine albumin-to-creatinine ratio", ""), "HD": ("hemodialysis", ""), "PD": ("peritoneal dialysis", ""),
     "NSAID": ("non-steroidal anti-inflammatory drug", ""), "CAPD": ("continuous ambulatory peritoneal dialysis", ""),
     "APD": ("automated peritoneal dialysis", ""), "CKM": ("conservative kidney management", ""),
@@ -94,6 +96,14 @@ READINGS = {
     "A02": [("caregiver-guide-ckd.html", "Organizing care at home."), ("personal-medical-journal-health-history.html", "Keeping records together.")],
     "A03": [("caregiver-guide-ckd.html", "Looking after the caregiver.")],
     "F01": [("caregiver-guide-ckd.html", "Supporting a family member.")],
+    "D01": [("personal-medical-journal-health-history.html", "A personal health journal for visits and emergencies."), ("first-nephrology-visit-guide.html", "What to bring to a kidney visit.")],
+    "D02": [("medicines-and-your-kidneys.html", "How kidney disease changes medicines."), ("medication-operational-guide.html", "Organizing many medicines.")],
+    "D03": [("nsaid-kidney-injury.html", "Pain relievers and kidney injury."), ("herbal-nephropathy.html", "Herbal products that harm kidneys."), ("natural-supplements-kidney.html", "Supplements and the kidneys."), ("contrast-nephropathy.html", "Contrast dye and the kidneys.")],
+    "D04": [("first-nephrology-visit-guide.html", "Getting ready for a kidney visit."), ("personal-medical-journal-health-history.html", "Bring your journal to every visit.")],
+    "D05": [("hemodialysis-complications.html", "Problems that can happen during hemodialysis."), ("dialysis-access-care.html", "Everyday access care.")],
+    "D06": [("eating-on-dialysis.html", "Eating well on dialysis."), ("fluid-management-dialysis.html", "Fluid on dialysis, explained."), ("meal-prep-fastfood-ckd.html", "Meal prep and eating out.")],
+    "D07": [("exercise-guide-ckd.html", "Starting exercise safely.")],
+    "D08": [("viral-infections-vaccinations-ckd.html", "Vaccines and infections in kidney disease."), ("heart-kidney-connection.html", "The heart and the kidneys."), ("ckd-mbd.html", "Bone and mineral health."), ("ckd-mental-health-sleep.html", "Mood and sleep.")],
     "F02": [("medicines-and-your-kidneys.html", "Medicine changes after a hospital stay."), ("personal-medical-journal-health-history.html", "Bringing records to every visit.")],
 }
 

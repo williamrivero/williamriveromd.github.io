@@ -512,7 +512,26 @@ def grounded_fig(code, section):
         return f"Module {code}, The everyday picture: {m['everydayPicture']}"
     li = int(section.split("-")[1]) - 1
     les = m["lessons"][li]
-    return f"Module {code}, Lesson {li + 1} \"{les['title']}\": {les['body']}"
+    return f"Module {code}, Lesson {li + 1} \"{les['title']}\": {flat(les['body'])}"
+
+
+def flat(body):
+    """Lesson body as plain text (lessons may be a string or a list of blocks)."""
+    if isinstance(body, str):
+        return body
+    out = []
+    for b in body:
+        if isinstance(b, str):
+            out.append(b)
+        elif "h" in b:
+            out.append(b["h"] + ":")
+        elif "ul" in b or "ol" in b:
+            out.append(" ".join(f"- {x}" for x in b.get("ul", b.get("ol"))))
+        elif "cards" in b:
+            out.append(" ".join(f"{t}: {x}" for t, x in b["cards"]))
+        else:
+            out.append(b.get("tip") or b.get("warn") or "")
+    return " ".join(out).replace("**", "")
 
 
 def fig_stem(code, key):
@@ -549,8 +568,101 @@ def tile_prompt(code):
             f"watercolor style, cartoon style, HDR.\n\nQUALITY CHECK:\nReadable at 320 px; one subject; light background; photographic; no text.")
 
 
+# --- Everyday self-care pathway (D01-D08), added November 29, 2026: prompts now, images later ----------------------------
+H.update({
+ "D01": (PH, "J Environmental Storytelling", "eye level, medium", "upper-left",
+  "Aling Pacing, a Filipina in her late 50s with shoulder-length wavy graying hair and reading glasses on a cord, sorts papers into a clear "
+  "plastic expanding folder with colored dividers at a kitchen table, while her son Migo, early 30s, short hair, gray T-shirt, photographs a "
+  "page with his phone; a small labeled envelope sits by the door behind them (all papers and screens blurred)",
+  "One folder, one summary on top, one envelope by the door."),
+ "D02": (PH, "E Lifestyle", "low angle, three-quarter", "upper-right",
+  "Rey, a Filipino delivery rider in his early 40s with a lean face, short black hair and a reflective vest, stands beside his parked "
+  "motorcycle at a roadside, setting an alarm on his phone (screen blurred); a small open pill case sits on the motorcycle seat next to a "
+  "packed lunch",
+  "A labeled alarm and a pill case that travel with you."),
+ "D03": (PH, "H Clinical", "over-the-shoulder from behind the counter", "upper-left",
+  "Mang Tonyo, a Filipino man in his late 60s with thinning white hair and a checked short-sleeved shirt, stands at a bright neighborhood "
+  "drugstore counter holding a handwritten medicine list, while a pharmacist in a white coat with a ponytail points to the ingredient panel "
+  "on a cold-medicine box (all print blurred); his adult daughter stands beside him",
+  "Ask first, at the counter, before anything new."),
+ "D04": (PH, "A Editorial Portrait", "close portrait, three-quarter", "right",
+  "Tess, a Filipina in her mid 50s with a neat short bob, small gold earrings and a teal blouse, sits in a calm clinic waiting area holding "
+  "a folder on her lap and checking the calendar on her phone (screen blurred), a short handwritten list of questions tucked in the folder",
+  "One calendar and three questions make every visit count."),
+ "D05": (PH, "H Clinical", "eye level, medium-wide", "upper-left",
+  "Lolo Pido, a Filipino man in his early 70s with a round face, white crew cut and a plaid flannel shirt, rests in a hemodialysis recliner "
+  "under a warm blanket that covers his body and legs, while his left forearm lies uncovered and visible on the armrest, the access under "
+  "a small white dressing with tubing taped along the forearm (no needles or blood visible); a nurse in navy scrubs checks the lines; "
+  "other chairs softly blurred",
+  "Keep the arm visible; speak up early; press and call."),
+ "D06": (PH, "J Environmental Storytelling", "slightly high, medium-wide", "upper-right",
+  "Carlo, a Filipino man in his late 30s with a goatee and a red holiday shirt, serves himself small portions at a family Christmas table "
+  "with ham, pancit and fruit, while his sister pours him a small cup of water; parol lanterns softly blurred behind",
+  "Celebrate with the family, on your own plan."),
+ "D07": (PH, "B Journey", "eye level, wide, from slightly behind", "upper-right",
+  "Aling Dolor, a Filipina in her early 60s with short permed hair, a sun hat and comfortable walking shoes, walks along a quiet barangay "
+  "street in the morning with her teenage granddaughter, who carries a water bottle; the barangay hall is softly visible ahead",
+  "A little movement most days, with someone beside you."),
+ "D08": (PH, "F Human Connection", "close, slightly high", "upper-left",
+  "Mang Isko, a Filipino man in his early 60s with a mustache and a sleeveless undershirt, sits on the edge of his bed at night checking "
+  "the sole of his foot with a hand mirror while his wife holds a small flashlight; a pair of closed shoes sits on the floor (no wounds shown)",
+  "A two-minute daily check that protects the rest of your body."),
+})
+FG += [
+ ("D01", "health-folder", "lesson-1", "simple-figure", "Labeled object diagram", "One folder, in this order",
+  "A clear expanding folder drawn open, with seven labeled dividers from front to back: \"One-page summary\", \"Medicine list\", "
+  "\"Laboratory results (newest in front)\", \"Treatment and access details\", \"Hospital papers\", \"Vaccines\", \"PhilHealth and HMO\". "
+  "Beside it a small envelope labeled \"Grab-and-go\" and a phone showing a blank emergency-information screen with the words \"Show when "
+  "locked\". Footer chip: \"Add each new page the day you get it.\"", None),
+ ("D02", "reminder-steps", "lesson-3", "simple-figure", "Step sequence", "Set one labeled alarm for each time of day",
+  "Four numbered steps across, each with a large phone screen showing a generic alarm app (no brand logos): \"1 Open Clock, then Alarm\", "
+  "\"2 Tap +\", \"3 Pick the time and the days\", \"4 Type a label: Blood pressure tablet after breakfast\". Below, a weekly pill organizer "
+  "with four rows labeled \"Morning\", \"Noon\", \"Evening\", \"Bedtime\". Footer chip: \"Never double a missed dose. Ask your team what to "
+  "do.\"", None),
+ ("D03", "ask-first", "lesson-3", "infographic-skill", "Warning card grid", "Ask before you take it",
+  "Four rounded cards in a row with simple semi-photoreal objects, each with an amber border: \"Pain relievers called NSAIDs: ibuprofen, "
+  "mefenamic acid, naproxen\", \"Cold and flu tablets with decongestants\", \"Magnesium antacids, laxatives and phosphate bowel "
+  "preparations\", \"Herbal cleansers, detox teas and salt substitutes\". A fifth card in red: \"Star fruit (balimbing): avoid completely\". "
+  "Below, a speech bubble from a patient to a pharmacist: \"I have kidney disease. Is this safe for my kidneys?\"", None),
+ ("D04", "visit-cycle", "lesson-2", "algorithm-generator-skill", "Circular workflow", "Before, during and after every visit",
+  "A three-part circular loop with arrows. \"Before\": labs done early, top three concerns, medicine list, logs, folder and cards. "
+  "\"During\": first concern first, say what other doctors changed, write the plan, teach-back. \"After\": update the list the same day, "
+  "add the next visit and tests to the calendar, file new papers. Center: a calendar icon with a bell. Footer chip: \"Missed a visit? "
+  "Call early to rebook.\"", None),
+ ("D05", "chair-safety", "lesson-2", "infographic-skill", "Do and don't panel", "Safe in the chair",
+  "Left panel in green, a seated patient in a dialysis recliner with a blanket over the body and legs and the access arm uncovered on the "
+  "armrest, with labels: \"Arm and needles visible\", \"Keep the arm still\", \"Speak up early\", \"Stay seated\". Right panel in red, the "
+  "same chair with a jacket over the arm, crossed out, labeled \"Never cover the access\". Bottom red banner: \"See blood? Press with your "
+  "free hand and call loudly.\" No needles in skin and no blood shown.", "avf"),
+ ("D06", "thirst-tips", "lesson-2", "simple-figure", "Cause and tips diagram", "Less salt, less thirst",
+  "Left: a salt shaker with an arrow to a glass of water and the words \"Salt drives thirst\". Right: five small labeled tips with simple "
+  "icons: \"Small cup, small sips\", \"Soup, ice and coffee count\", \"Ice chip or gum\", \"Rinse and spit\", \"Medicines with meals\". "
+  "Bottom red chip: \"Breathless or cannot lie flat? Get help now.\"", None),
+ ("D07", "start-small", "lesson-3", "simple-figure", "Step sequence", "Start small, build slowly",
+  "Three rising steps with a semi-photoreal older Filipina in walking shoes: \"Walk 5 to 10 minutes\", \"Add sit-to-stand twice a week, "
+  "if your team agrees\", \"Add a few minutes each week\". A talk-test bubble: \"You can talk, but not sing\". Red stop panel on the right: "
+  "\"Stop and get help: chest pressure, fainting, a racing heartbeat, severe breathlessness.\"", None),
+ ("D08", "body-check", "picture", "infographic-skill", "Body map with checks", "Kidney care is whole-body care",
+  "A calm standing figure outline with six callouts linked by thin teal lines: \"Heart: blood pressure, no smoking\", \"Eyes: yearly "
+  "exam with diabetes\", \"Mouth: dentist, tell them about dialysis\", \"Bones: binders and bone tests\", \"Feet: check every day\", "
+  "\"Mood and sleep: tell your team\". Side card: \"Vaccines: hepatitis B, flu, pneumonia\". No wounds shown.", None),
+]
+T.update({
+ "D01": "a clear plastic expanding folder with colored dividers and a small envelope on a light table",
+ "D02": "a weekly pill organizer beside a phone showing a blank alarm screen",
+ "D03": "a small boxed cold medicine and a halved star fruit on a pharmacy counter, set apart",
+ "D04": "a wall calendar page with a few circled dates and a pen",
+ "D05": "a folded warm blanket on an empty dialysis recliner armrest",
+ "D06": "a small cup of water beside a small portion of pancit on a white plate",
+ "D07": "a pair of comfortable walking shoes and a sun hat by a doorway",
+ "D08": "a hand mirror and a pair of clean socks on a bed",
+})
+SELFCARE = [c for c in ORDER if c.startswith("D")]
+# --- end self-care block
+
+
 OG_EXTRA = {
-    "hub": (HUB, "Renal Patients and Care Partners", "32 short modules · 9 pathways · free, no account", T["card"]),
+    "hub": (HUB, "Renal Patients and Care Partners", f"{len(ORDER)} short modules · {len(CUR['pathways'])} pathways · free, no account", T["card"]),
     "toolkit": ("calc-patient-care-partner-toolkit", "Patient and Care Partner Toolkit", "6 tools · results trend · label sodium · fluid · weight gain · sessions · medicine clock", T["toolkit"]),
     "urgent": (f"{HUB}-urgent-help", "When to Get Urgent Help", "Know the signs. Make the call.", T["C08"]),
     "worksheets": (f"{HUB}-worksheets", "Printable Patient Worksheets", "23 blank forms for your visits", T["toolkit"]),
@@ -563,7 +675,7 @@ def og_prompt(code):
         slug, title, sub, bg = OG_EXTRA[code]
     else:
         m = MODS[code]
-        slug, title, sub, bg = m["page"], m["title"], f"Patients &amp; Care Partners · Module {code} · {int(m['nn'])} of 32", T[code]
+        slug, title, sub, bg = m["page"], m["title"], f"Patients &amp; Care Partners · Module {code} · {int(m['nn'])} of {len(ORDER)}", T[code]
     out = f"images/og/{slug}-og.jpg"
     p = (f"Social share card, final size exactly 1200 × 630 px (1.91:1). Design on a white (#ffffff) to pale teal (#eef6f7) background; "
          f"generate at 1536 × 1024 and keep every element inside the central 1536 × 804 band so the prep script can crop to 1.91:1. Left 55%: "
@@ -602,7 +714,7 @@ def book():
     figs_by = {}
     for r in FG:
         figs_by.setdefault(r[0], []).append(r)
-    n_h, n_f, n_t, n_o = len(H), len(FG), len(T), 32 + len(OG_EXTRA)
+    n_h, n_f, n_t, n_o = len(H), len(FG), len(T), len(ORDER) + len(OG_EXTRA)
     total = n_h + n_f + n_t + n_o + 1
     o = ["# Renal Patients and Care Partners: image plan blueprint and GPT prompt pack (version 2)", "",
          "Renal Care Academy → Renal Patients and Care Partners. Prepared November 28, 2026 (evening). American English throughout. Stage 1 of the "
@@ -623,7 +735,7 @@ def book():
           f"| **Circular vignette hero** | Appreciation: the module&rsquo;s own person and moment | Top of the course home and every module | {n_h} |",
           f"| **Teaching figure** | Understanding (the mechanism) and application (an action path, card or checklist) | In the named lesson section of its module | {n_f} |",
           f"| **Course and module tiles** | Navigation: recognition on the module cards and Related Guides thumbnails | Course home cards; landing page tile | {n_t} |",
-          f"| **OG share card** | Reach: a share preview naming the page | `images/og/<page>-og.jpg` for the course home, 32 modules, urgent help, worksheets, final check and toolkit | {n_o} |",
+          f"| **OG share card** | Reach: a share preview naming the page | `images/og/<page>-og.jpg` for the course home, {len(ORDER)} modules, urgent help, worksheets, final check and toolkit | {n_o} |",
           "| **Track share-card art** | Background for the Academy composite card | `images/academy/og-art/patients-care-partners.webp` | 1 |", "",
           f"**Total: {total} prompts.** Suggested order: heroes and figures for the shared foundations (C01–C12) first, then the pathways, then tiles and share cards.", "",
           "## 3. Rules for every image", "",
@@ -652,7 +764,7 @@ def book():
     o += ["### Toolkit tile", "", "```", tile_prompt("toolkit"), "```", "", "## 7. Module prompts", ""]
     for c in ORDER:
         m = MODS[c]
-        o += [f"### Module {c} ({int(m['nn'])} of 32): {m['title']}", "", "**Hero (circular vignette)**", "", "```", hero_prompt(c), "```", ""]
+        o += [f"### Module {c} ({int(m['nn'])} of {len(ORDER)}): {m['title']}", "", "**Hero (circular vignette)**", "", "```", hero_prompt(c), "```", ""]
         for n, r in enumerate(figs_by.get(c, []), 1):
             o += [f"**Figure {'AB'[n - 1]}: {r[5]}**  ·  skill `{r[3]}`  ·  placed in `{r[2]}`", "", "```", fig_prompt(r), "```", ""]
         o += ["**Module tile**", "", "```", tile_prompt(c), "```", "", "**OG share card**", "", "```", og_prompt(c), "```", ""]
@@ -668,11 +780,38 @@ def book():
     return "\n".join(o).replace("&rsquo;", "’").replace("&lsquo;", "‘").replace("&amp;", "&")
 
 
+def selfcare_book():
+    """Just the Everyday self-care pathway (D01-D08): the prompts to generate next (November 29, 2026)."""
+    figs_by = {}
+    for r in FG:
+        figs_by.setdefault(r[0], []).append(r)
+    o = ["# Everyday self-care pathway (D01–D08): image prompts", "",
+         "Renal Care Academy → Renal Patients and Care Partners → Everyday self-care. Prepared November 29, 2026. American English. "
+         f"{len(SELFCARE) * 4} prompts: for each module a circular hero, one teaching figure, a tile and a share card. Same house style and "
+         "rules as the main pack (`patients-care-partners-image-prompts.md`, sections 3, 4 and 8). The pages already work without these "
+         "images: the hero, figure and tile appear as soon as each file is placed.", "",
+         "Save each PNG with the exact FILE NAME stem into `~/Downloads/Renal Patients & Care Partners/images-v2/`, then tell me and I will "
+         "audit, place and rebuild.", "", "| Module | Hero | Figure (section) |", "| --- | --- | --- |"]
+    for c in SELFCARE:
+        figs = "; ".join(f"{r[5]} (`{r[2]}`)" for r in figs_by.get(c, []))
+        o.append(f"| {c}. {MODS[c]['title']} | {MODS[c]['realSituation']['title']}: {H[c][5]} | {figs} |")
+    o.append("")
+    for c in SELFCARE:
+        m = MODS[c]
+        o += [f"## Module {c} ({int(m['nn'])} of {len(ORDER)}): {m['title']}", "", "**Hero (circular vignette)**", "", "```", hero_prompt(c), "```", ""]
+        for r in figs_by.get(c, []):
+            o += [f"**Figure: {r[5]}**  ·  skill `{r[3]}`  ·  placed in `{r[2]}`", "", "```", fig_prompt(r), "```", ""]
+        o += ["**Module tile**", "", "```", tile_prompt(c), "```", "", "**OG share card**", "", "```", og_prompt(c), "```", ""]
+    return "\n".join(o).replace("&rsquo;", "’").replace("&lsquo;", "‘").replace("&amp;", "&")
+
+
 def main():
     md = book()
     out = ROOT / "docs" / "tech-courses" / f"{HUB}-image-prompts.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(md, encoding="utf-8"); print("wrote", out)
+    sc = out.with_name(f"{HUB}-selfcare-image-prompts.md")
+    sc.write_text(selfcare_book(), encoding="utf-8"); print("wrote", sc)
     for w in WORKDIRS:
         if w.exists():
             (w / "RENAL-PATIENTS-CARE-PARTNERS-IMAGE-PROMPTS.md").write_text(md, encoding="utf-8"); print("wrote", w / "RENAL-PATIENTS-CARE-PARTNERS-IMAGE-PROMPTS.md"); break
