@@ -1148,8 +1148,8 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   `THREE3D_DIR` with node_modules, into `assets/atlas-3d.<hash>.js`). Codex's procedural GLB files live in
   `models/atlas-3d/<id>.glb`; the build copies each to `<id>.<hash>.glb` and wires it in; a model without a GLB falls back
   to the shapes built in code. Node extras `defaultVisible:false` / `flowPath` start hidden, `path_*` lines drive the flow
-  particles, `<key>__label` empties place the labels, `x_` nodes are decorative. The nephron GLB is held back (its distal
-  tubule does not return to its own glomerulus); the code-built nephron is used until a corrected file arrives.
+  particles, `<key>__label` empties place the labels, `x_` nodes are decorative. All 12 models load Codex files (the
+  nephron was rebuilt Nov 29 so its distal tubule returns to its own glomerulus at the macula densa).
   Share card `images/og/nephrology-atlas-3d-og.jpg`.
 - **Look:** fonts are Inter (headings, labels, numbers) and Manrope (body), replacing Cormorant Garamond / DM Sans /
   DM Mono. Footer: "Nephrology Visual Atlas · All illustrations for clinical educational use" and
