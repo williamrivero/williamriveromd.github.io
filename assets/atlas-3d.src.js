@@ -29,6 +29,15 @@ const GLB_TOGGLES = {
   'heart-kidney': [['Venous congestion', false, ['ivc_congested', 'renal_veins_congested', 'kidneys_congested'], ['inferior_vena_cava', 'renal_veins', 'kidney_in_a_tight_capsule']]],
   'liver-kidney': [['Hepatorenal physiology', true, ['renal_arteries_constricted', 'ascites'], ['renal_arteries_normal']]],
 };
+/* Realistic views (Dr. Rivero, Nov 29 2026): lifelike textured models, no labels, beside the labeled teaching model.
+   Made from Codex multi-view reference images with Meshy 7.5, catheter clamps recolored, compressed with gltf-transform
+   (sources: ~/Downloads/Imago/meshy-pilot/v2). The file is models/atlas-3d/<file>.glb. */
+const LIFE = {
+  'kidney-hilum': { file: 'kidney-hilum-lifelike', what: 'A right kidney seen from the front, with the renal vein (blue) and renal artery (red) at the hilum and the ureter running down.' },
+  'tunneled-catheter': { file: 'tunneled-catheter-lifelike', what: 'The catheter itself, out of the body: the red (arterial) and blue (venous) limbs with clamps and caps, the hub with suture wings, the Dacron cuff and the shaft with its staggered tips.' },
+};
+const LIFE_VIEW = { pos: [0.55, 0.15, 3], target: [0, 0, 0], zoom: 1.06 };
+const hasLife = id => !!(LIFE[id] && GLB[LIFE[id].file]);
 const FLOW_COLORS = { blood: 0xff5a4e, arterial: 0xff5a4e, fistula: 0xff6b5e, hand: 0xff6b5e, splanchnic: 0xff7a6e, venous: 0x6f9bff, filtrate: 0xfff3b0, water: 0x7fd3e6, dialysate: 0x4fd1c5 };
 const keyOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
@@ -921,7 +930,7 @@ function start() {
   controls.addEventListener('change', () => (dirty = true));
   controls.addEventListener('start', () => (moved = true));
   let cur = null, parts = [], anims = [], toggles = [], sel = -1, dirty = true, playing = true, labelsOn = true, last = performance.now(), frame = 0;
-  let moved = false, mode = 'explore', revealed = new Set(), quiz = null;
+  let moved = false, mode = 'explore', revealed = new Set(), quiz = null, life = false;
   const STORE = 'rcm-atlas3d-boxes';
   const boxes = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } };
   const saveBox = (name, ok) => { try { const b = boxes(), mb = b[cur.m.id] || (b[cur.m.id] = {}); mb[name] = ok ? Math.min(5, (mb[name] || 1) + 1) : 1; localStorage.setItem(STORE, JSON.stringify(b)); } catch (e) {} };
@@ -930,8 +939,8 @@ function start() {
   const sets = [];
   MODELS.forEach(m => { let s = sets.find(x => x.name === m.set); if (!s) sets.push((s = { name: m.set, items: [] })); s.items.push(m); });
   listBox.innerHTML = sets.map(s => `<div class="m3-set"><div class="m3-set-h">${s.name}</div>` + s.items.map(m =>
-    `<button type="button" class="m3-pick" data-id="${m.id}"><b>${m.title}</b><span>${m.short}</span></button>`).join('') + '</div>').join('');
-  listBox.addEventListener('click', e => { const b = e.target.closest('.m3-pick'); if (b) { load(b.dataset.id, true); if (window.innerWidth < 900) stage.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }); } });
+    `<button type="button" class="m3-pick" data-id="${m.id}"><b>${m.title}</b><span>${m.short}</span>${hasLife(m.id) ? '<i class="m3-life-chip">Realistic view</i>' : ''}</button>`).join('') + '</div>').join('');
+  listBox.addEventListener('click', e => { const b = e.target.closest('.m3-pick'); if (b) { if (b.dataset.id !== (cur && cur.m.id)) life = false; load(b.dataset.id, true); if (window.innerWidth < 900) stage.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }); } });
 
   function disposeTree(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(x => x.dispose()); }); }
   // Frame the whole model whatever the stage shape: keep the model's viewing direction, fit its bounding sphere.
@@ -942,9 +951,10 @@ function start() {
     const sph = box.getBoundingSphere(new THREE.Sphere());
     if (cur && !cur.real) { realize(cur.root, sph.radius); cur.real = true; if (real) applyLook(); }
     lightFor(sph);
-    const dir = V3(...m.view.pos).sub(V3(...m.view.target)).normalize();
+    const vw = cur && cur.life ? LIFE_VIEW : m.view;
+    const dir = V3(...vw.pos).sub(V3(...vw.target)).normalize();
     const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect), f = Math.min(vf, hf);
-    const dist = (sph.radius * (m.view.zoom || 0.82)) / Math.sin(f / 2);
+    const dist = (sph.radius * (vw.zoom || 0.82)) / Math.sin(f / 2);
     controls.target.copy(sph.center); camera.position.copy(sph.center).addScaledVector(dir, dist * 0.92);
     controls.maxDistance = dist * 2.5; controls.minDistance = dist * 0.15; controls.update(); dirty = true;
   }
@@ -960,6 +970,8 @@ function start() {
       toggle(k, label, on, fn) { toggles.push({ k, label, on, fn }); },
       anim(fn) { anims.push(fn); },
     };
+    if (!hasLife(m.id)) life = false;
+    if (life) { loadLife(m, group, push); return; }
     if (GLB[m.id]) {
       const dry = new THREE.Group(); const real = api.root; api.root = dry; m.build(api); disposeTree(dry); api.root = real;
       const meta = parts.map(p => ({ name: p.name, gloss: p.gloss })); parts = []; anims = []; toggles = [];
@@ -1002,9 +1014,43 @@ function start() {
     document.title = m.title + ' · 3D Models · Nephrology Visual Atlas';
   }
 
+  // Realistic view: the lifelike file alone, no parts, labels or quiz; its own textures and materials are kept.
+  function loadLife(m, group, push) {
+    cur = { m, root: group, loading: true, life: true, real: true }; moved = false;
+    renderInfo(); renderLabels();
+    info.querySelector('.m3-plain').insertAdjacentHTML('afterend', '<p class="m3-note" data-loading>Loading the realistic model…</p>');
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(GLB_DIR + GLB[LIFE[m.id].file]).then(g => {
+      if (!cur || cur.root !== group) return;
+      g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+      group.add(g.scene); cur.loading = false;
+      const n = info.querySelector('[data-loading]'); if (n) n.remove();
+      fit(m); applyLook();
+    }).catch(() => { if (cur && cur.root === group) { const n = info.querySelector('[data-loading]'); if (n) n.textContent = 'The realistic model could not load. Check your connection and try again.'; } });
+    root.querySelectorAll('.m3-pick').forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
+    if (push) { try { history.replaceState(null, '', '#' + m.id); } catch (e) {} }
+    document.title = m.title + ' · Realistic view · 3D Models · Nephrology Visual Atlas';
+  }
+  function viewSwitch(m) {
+    if (!hasLife(m.id)) return '';
+    return `<div class="m3-modes m3-view" role="tablist" aria-label="Model view">${[['lab', 'Labeled model'], ['life', 'Realistic view']].map(([k, l]) => `<button type="button" role="tab" data-view="${k}" aria-selected="${(k === 'life') === life}">${l}</button>`).join('')}</div>`;
+  }
+  function bindView() {
+    info.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { const v = b.dataset.view === 'life'; if (v !== life) { life = v; load(cur.m.id, true); } }));
+  }
+
+  const badge = root.querySelector('.m3-badge');
   function renderInfo() {
     const m = cur.m;
-    info.innerHTML = `<div class="m3-k">${m.set}</div><h2>${m.title}</h2>
+    if (badge) badge.textContent = (cur.life ? 'Realistic view' : 'Schematic') + ' · not to scale · © renalcarematters.com';
+    if (cur.life) {
+      info.innerHTML = `<div class="m3-k">${m.set}</div><h2>${m.title}</h2>${viewSwitch(m)}
+        <p class="m3-plain"><b>Realistic view.</b> ${LIFE[m.id].what}</p>
+        <h3>Teaching points</h3><ul class="m3-pts">${m.points.map(x => `<li>${x}</li>`).join('')}</ul>
+        <p class="m3-note">Lifelike model made for this site (AI-assisted from reference images, then checked). It has no labels: choose <b>Labeled model</b> to tap and name the parts, or to use Flashcards and Quiz me. Not to scale. Drag to turn, pinch or scroll to zoom.</p>`;
+      bindView(); root.classList.remove('m3-mode-cards', 'm3-mode-quiz');
+      return;
+    }
+    info.innerHTML = `<div class="m3-k">${m.set}</div><h2>${m.title}</h2>${viewSwitch(m)}
       <p class="m3-plain"><b>In plain words.</b> ${m.plain}</p>
       <div class="m3-ctl">${toggles.map((t, i) => `<label class="m3-tg"><input type="checkbox" data-t="${i}" ${t.on ? 'checked' : ''}><span>${t.label}</span></label>`).join('')}</div>
       <div class="m3-modes" role="tablist" aria-label="Study mode">${[['explore', 'Explore'], ['cards', 'Flashcards'], ['quiz', 'Quiz me']].map(([k, l]) => `<button type="button" role="tab" data-mode="${k}" aria-selected="${mode === k}">${l}</button>`).join('')}</div>
@@ -1014,6 +1060,7 @@ function start() {
       ${mode === 'cards' ? '<div class="m3-cardbar"><button type="button" data-c="all">Reveal all</button><button type="button" data-c="none">Hide all</button></div>' : ''}
       <h3>Teaching points</h3><ul class="m3-pts">${m.points.map(x => `<li>${x}</li>`).join('')}</ul>
       <p class="m3-note">Schematic model built for this site, not to scale. Drag to turn, pinch or scroll to zoom, two-finger drag or right-drag to move.</p>`;
+    bindView();
     info.querySelectorAll('[data-t]').forEach(c => c.addEventListener('change', () => { const t = toggles[+c.dataset.t]; t.on = c.checked; t.fn(t.on); dirty = true; }));
     info.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => tapPart(+b.dataset.p, true)));
     info.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
