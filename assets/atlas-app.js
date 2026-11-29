@@ -569,7 +569,7 @@
     + '.at-card p,.at-card li{font-size:14px;line-height:1.6;color:#34455f;margin:0 0 8px}.at-card ol{margin:4px 0 6px 20px;padding:0}'
     + '.at-btn{display:inline-flex;align-items:center;font:700 14px/1 Inter,system-ui,sans-serif;color:#fff;background:' + PLUM + ';border:1px solid ' + PLUM + ';border-radius:9px;padding:11px 15px;margin:2px 8px 8px 0;cursor:pointer}'
     + '.at-btn:hover{background:#52306a}.at-btn[disabled]{opacity:.6;cursor:progress}.at-btn.at-ghost{color:' + PLUM + ';background:transparent;border-color:rgba(59,31,74,.45)}'
-    + '.at-card progress{width:100%;height:8px;margin:2px 0 10px;accent-color:' + PLUM + '}.at-note{font-size:13px!important;color:#5b6b82!important}'
+    + '.at-card progress{width:100%;height:8px;margin:2px 0 10px;accent-color:' + PLUM + '}.at-note{font-size:13px!important;color:#5b6b82!important}.at-wifi{font-size:13.5px!important;margin:4px 0 10px!important;padding:8px 10px;border-radius:9px;background:#fff6dd;border:1px solid #ecd38c;color:#4a3a08!important}.at-wifi b{color:#4a3a08}.at-wifi.at-cell{background:#fde8e8;border-color:#e8a3a3;color:#6b1414!important}.at-wifi.at-cell b{color:#6b1414}'
     + '[hidden].at-h,.at-h[hidden]{display:none!important}'
     + '.at-opt{display:flex;gap:10px;align-items:flex-start;margin:2px 0 12px;padding:10px 12px;border:1px solid #e2d6ea;border-radius:10px;background:#faf6fc;cursor:pointer}'
     + '.at-opt input{width:18px;height:18px;margin:2px 0 0;accent-color:' + PLUM + ';flex:none}.at-opt span{font-size:14px;line-height:1.45;color:#1e2a38}'
@@ -577,7 +577,7 @@
     + 'html[data-theme="dark"] .at-opt{background:#221a2a;border-color:#3d2e48}html[data-theme="dark"] .at-opt span{color:#eef2fb}html[data-theme="dark"] .at-opt small{color:#b4bfcf}'
     + 'html[data-theme="dark"] .at-panel{background:#1c1622;border-color:#3d2e48;color:#eef2fb}html[data-theme="dark"] .at-panel h2,html[data-theme="dark"] .at-x{color:#d9c2e8}'
     + 'html[data-theme="dark"] .at-lead{color:#c9d2e0}html[data-theme="dark"] .at-card{background:#1a2535;border-color:#3a2d46}html[data-theme="dark"] .at-card h3{color:#eef2fb}'
-    + 'html[data-theme="dark"] .at-card p,html[data-theme="dark"] .at-card li{color:#c9d2e0}html[data-theme="dark"] .at-note{color:#b4bfcf!important}html[data-theme="dark"] .at-btn.at-ghost{color:#d9c2e8;border-color:#8a6aa0}'
+    + 'html[data-theme="dark"] .at-card p,html[data-theme="dark"] .at-card li{color:#c9d2e0}html[data-theme="dark"] .at-note{color:#b4bfcf!important}html[data-theme="dark"] .at-wifi{background:#3a3014;border-color:#7a6524;color:#f3e3b0!important}html[data-theme="dark"] .at-wifi b{color:#ffd780}html[data-theme="dark"] .at-wifi.at-cell{background:#3d1a1a;border-color:#8a3a3a;color:#f5c9c9!important}html[data-theme="dark"] .at-wifi.at-cell b{color:#ffb4b4}html[data-theme="dark"] .at-btn.at-ghost{color:#d9c2e8;border-color:#8a6aa0}'
     + 'html.at-offline body::after{content:"Offline · Imago is showing saved plates";position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;font:600 12.5px/1 Inter,system-ui,sans-serif;color:#fff;background:#7a4b00;padding:8px 14px;border-radius:20px;pointer-events:none}'
     + '@media print{.at-tab,.at-scrim,.at-panel{display:none!important}html.at-offline body::after{display:none}}';
   var ast = document.createElement('style'); ast.id = 'atlas-app-drawer-css'; ast.textContent = acss; document.head.appendChild(ast);
@@ -591,6 +591,7 @@
     + '<div class="at-card" data-at="off"><h3>2. Download for use without signal</h3><p>Every plate in one download, so nothing is missing when you need it.</p>'
     + '<label class="at-opt at-h" data-at="opt3" hidden><input type="checkbox" data-at="cb3"><span><b>Include the 3D models</b><small data-at="sz3">Turnable kidney, nephron, glomerulus and dialysis models, for use offline too.</small></span></label>'
     + '<label class="at-opt at-h" data-at="optr" hidden><input type="checkbox" data-at="cbr"><span><b>Include the radiology and biopsy cases</b><small data-at="szr">Real ultrasound, CT, X-ray and kidney biopsy cases with markers and the quiz, for use offline too.</small></span></label>'
+    + '<p class="at-wifi" data-at="wifi"><b>Download on Wi-Fi.</b> It is a large download, and the 3D models add more. Wi-Fi is faster and does not use up your mobile data.</p>'
     + '<button type="button" class="at-btn" data-at="dl">Download Imago</button><button type="button" class="at-btn at-ghost at-h" data-at="rm" hidden>Remove download</button>'
     + '<progress class="at-h" data-at="bar" hidden></progress><p class="at-note" data-at="status" aria-live="polite"></p></div>';
   var scrim = document.createElement('div'); scrim.className = 'at-scrim no-print';
@@ -622,6 +623,17 @@
   var dl = q('dl'), rm = q('rm'), stx = q('status'), pbar = q('bar');
   if (!('caches' in window) || !('serviceWorker' in navigator)) { q('off').hidden = true; return; }
   var busy = false, curM = null, LABEL = 'Download Imago';
+  (function () {
+    var w = box.querySelector('[data-at="wifi"]'), c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    function upd() {
+      if (!w || !c) return;
+      var cell = c.type === 'cellular' || !!c.saveData;
+      w.classList.toggle('at-cell', cell);
+      w.innerHTML = cell ? '<b>You seem to be on mobile data.</b> This is a large download, and the 3D models add more. Wait for Wi-Fi if you can.'
+                         : '<b>Download on Wi-Fi.</b> It is a large download, and the 3D models add more. Wi-Fi is faster and does not use up your mobile data.';
+    }
+    upd(); if (c && c.addEventListener) c.addEventListener('change', upd);
+  })();
   var opt3 = q('opt3'), cb3 = q('cb3'), sz3 = q('sz3'), optr = q('optr'), cbr = q('cbr'), szr = q('szr');
   function wantOpt(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
   cb3.checked = wantOpt(OPT3D); cbr.checked = wantOpt(OPTRX);

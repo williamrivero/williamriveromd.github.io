@@ -1164,7 +1164,7 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   MeshPhysicalMaterial preset chosen by the GLB material NAME (`PRESET`: catheter, cuff, gray, dialysate, bone, skin, fat,
   artery/vein/ureter, capsule/translucent, heart/muscle, other tissue) with shader-made grain, mottling and surface vessels
   (3D noise, no textures). New GLB material names should use those words so they get the right look.
-  Share card `images/og/nephrology-atlas-3d-og.jpg`.
+  Share card `images/og/nephrology-atlas-3d-og.jpg`. **Notices (Nov 29 2026, Dr. Rivero):** the 3D page header carries a `.m3-notice` box (hand-written in the page): "Large files" (each model 1 to 2 MB, slower to load, Wi-Fi rather than mobile data, download Imago on Wi-Fi with Include the 3D models) and "Coming soon" (photorealistic versions being built; a Meshy pilot of kidney, dialyzer and catheter is in `~/Downloads/Imago/meshy-pilot`, not published). The Imago download card shows a Wi-Fi tip (`.at-wifi`) above Download, turning red ("You seem to be on mobile data") where the browser reports `navigator.connection.type === "cellular"` or Save-Data.
 - **Search engines (Nov 29 2026):** the plate cards are drawn by JavaScript (each `<img>` gets its plate's `alt`; landing
   thumbnails beside visible titles keep `alt=""` on purpose). `build_atlas.py` (`seo()`) keeps the description, og and
   twitter descriptions current with the counts, adds the canonical link, and writes an `ImageGallery` JSON-LD block

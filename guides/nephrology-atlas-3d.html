@@ -56,7 +56,7 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .m3-hero p{max-width:720px;opacity:.92;font-size:15.5px}
 .m3-hero .m3-back{margin-left:auto;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 14px;font:600 13px Inter,sans-serif;text-decoration:none;white-space:nowrap}
 .m3-hero .m3-notice{display:inline-block;margin-top:10px;max-width:720px;padding:7px 12px;border:1px solid rgba(255,255,255,.4);border-radius:10px;background:rgba(255,255,255,.12);font-size:14px;line-height:1.45;opacity:1}
-.m3-hero .m3-notice b{color:#ffd780;font-weight:700}
+.m3-hero .m3-notice b{color:#ffd780;font-weight:700}.m3-hero .m3-notice p{margin:0;font-size:14px;opacity:1}.m3-hero .m3-notice p+p{margin-top:6px}.m3-hero .m3-notice a{color:#fff;text-decoration:underline;font-weight:600}
 @media print{.m3-hero .m3-notice{display:none}}
 #m3{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:260px minmax(0,1fr) 340px;gap:16px;align-items:start}
 .m3-list{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:14px}
@@ -163,7 +163,7 @@ html[data-theme="dark"] .m3-dot .n,html[data-theme="dark"] .m3-parts .n,html[dat
     <div>
       <h1>3D Models</h1>
       <p>Turn, zoom and tap the parts. Then switch to Flashcards or Quiz me to test yourself.</p>
-      <p class="m3-notice" role="note"><b>Coming soon:</b> photorealistic versions of these models are being built. The models here are teaching schematics, with the labeled parts you can tap.</p>
+      <div class="m3-notice" role="note"><p><b>Large files:</b> each 3D model is 1 to 2 MB, bigger than a picture, so it takes longer to load. Use Wi-Fi rather than mobile data if you can. To keep the models for use without signal, <a href="nephrology-atlas.html#atlas-app">download Imago on Wi-Fi</a> and tick <i>Include the 3D models</i>.</p><p><b>Coming soon:</b> photorealistic versions of these models are being built. The models here are teaching schematics, with the labeled parts you can tap.</p></div>
     </div>
     <a class="m3-back" href="nephrology-atlas.html">‹ Back to the illustrated plates</a>
   </div>
