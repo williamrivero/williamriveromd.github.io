@@ -5,6 +5,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 /* Model files made by the Codex pack (docs/atlas/atlas-3d-models-spec.md), written in by build_atlas_3d.py:
    { id: 'file name with content hash' }. A model with a file loads it; the others use the shapes built below. */
@@ -33,6 +38,88 @@ const C = {
   skin: 0xe8b89a, adrenal: 0xd99a3e, heart: 0xb33a3a, cath: 0xf4f4f2, cuff: 0xf1e6c8, teal: 0x1a8f99,
   pct: 0xc97b3a, thin: 0x7aa6c9, tal: 0x2f7f8a, dct: 0x8a6bbf, cd: 0xc9a227, gbm: 0x8fa3c0, podo: 0x6aa77a,
 };
+
+/* ---------- Realistic rendering (Nov 29 2026, Dr. Rivero: "photorealistic") ----------
+   Studio image-based lighting, filmic tone mapping, soft shadows and ambient occlusion, and physically based tissue
+   materials: a wet clear-coat film over each organ, fine surface grain, mottled color and small surface vessels, all
+   made in the shader from 3D noise (no texture downloads). Presets are chosen by the model's material names. */
+const NOISE = `
+varying vec3 vRcmP; uniform float uRcmF, uRcmMot, uRcmVein, uRcmBump, uRcmBF, uRcmRV;
+float rcmH(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float rcmN(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(rcmH(i), rcmH(i + vec3(1,0,0)), f.x), mix(rcmH(i + vec3(0,1,0)), rcmH(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(rcmH(i + vec3(0,0,1)), rcmH(i + vec3(1,0,1)), f.x), mix(rcmH(i + vec3(0,1,1)), rcmH(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float rcmF(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * rcmN(p); p = p * 2.03 + 17.1; a *= 0.5; } return s / 0.9375; }
+`;
+const PRESET = [
+  // [name test, physical props, shader props]
+  [/catheter/, { roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.08 }, { mot: 0.02, vein: 0, bump: 0.02, bf: 40, rv: 0.1 }],
+  [/cuff/, { roughness: 0.95, sheen: 1, sheenRoughness: 0.7, sheenColor: 0xffffff }, { mot: 0.08, vein: 0, bump: 0.55, bf: 140, rv: 0.1 }],
+  [/gray/, { roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2 }, { mot: 0.02, vein: 0, bump: 0, bf: 1, rv: 0.05 }],
+  [/dialysate|invisible/, { roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03 }, { mot: 0, vein: 0, bump: 0, bf: 1, rv: 0 }],
+  [/bone/, { roughness: 0.72, clearcoat: 0.15, clearcoatRoughness: 0.5 }, { mot: 0.14, vein: 0, bump: 0.35, bf: 26, rv: 0.25 }],
+  [/skin/, { roughness: 0.5, sheen: 0.5, sheenRoughness: 0.5, sheenColor: 0xffe2d0 }, { mot: 0.07, vein: 0, bump: 0.18, bf: 120, rv: 0.2 }],
+  [/fat/, { roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.2, sheen: 0.6, sheenRoughness: 0.4, sheenColor: 0xfff0b8 }, { mot: 0.12, vein: 0.25, bump: 0.6, bf: 18, rv: 0.25 }],
+  [/artery|vein|ureter/, { roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.14 }, { mot: 0.08, vein: 0.12, bump: 0.12, bf: 22, rv: 0.2 }],
+  [/capsule|translucent/, { roughness: 0.22, clearcoat: 0.9, clearcoatRoughness: 0.1 }, { mot: 0.06, vein: 0.18, bump: 0.08, bf: 20, rv: 0.15 }],
+  [/heart|muscle/, { roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.22, sheen: 0.25, sheenRoughness: 0.6, sheenColor: 0xffb0a0 }, { mot: 0.13, vein: 0.3, bump: 0.3, bf: 30, rv: 0.25 }],
+  [/./, { roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.24, sheen: 0.25, sheenRoughness: 0.6, sheenColor: 0xffc8b8 }, { mot: 0.14, vein: 0.35, bump: 0.28, bf: 24, rv: 0.25 }],
+];
+function realMaterial(old, freq) {
+  const n = (old.name || '').toLowerCase(), [, phys, sh] = PRESET.find(([re]) => re.test(n));
+  const m = new THREE.MeshPhysicalMaterial(Object.assign({
+    color: old.color ? old.color.clone() : new THREE.Color(0xffffff), metalness: 0, transparent: old.transparent, opacity: old.opacity,
+    depthWrite: old.depthWrite, side: old.side, vertexColors: old.vertexColors, name: old.name, envMapIntensity: 1,
+  }, phys));
+  if (phys.sheenColor != null) m.sheenColor = new THREE.Color(phys.sheenColor);
+  if (old.emissive) { m.emissive.copy(old.emissive); m.emissiveIntensity = old.emissiveIntensity; }
+  if (old.transparent && old.opacity < 1) { m.specularIntensity = 1; m.depthWrite = false; }
+  const u = { uRcmF: { value: freq }, uRcmMot: { value: sh.mot }, uRcmVein: { value: sh.vein }, uRcmBump: { value: sh.bump }, uRcmBF: { value: sh.bf }, uRcmRV: { value: sh.rv } };
+  m.userData.rcm = u;
+  m.onBeforeCompile = sp => {
+    Object.assign(sp.uniforms, u);
+    sp.vertexShader = 'varying vec3 vRcmP;\n' + sp.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vRcmP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sp.fragmentShader = NOISE + sp.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 rcmP = vRcmP * uRcmF;
+        float rcmM = rcmF(rcmP * 3.0);
+        diffuseColor.rgb *= 1.0 + uRcmMot * (rcmM - 0.5) * 2.2;
+        float rcmV = 1.0 - smoothstep(0.0, 0.045, abs(rcmF(rcmP * 2.2 + 7.3) - 0.5));
+        rcmV *= smoothstep(0.35, 0.75, rcmF(rcmP * 1.3 + 3.1));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.36, 0.42), rcmV * uRcmVein);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor * (1.0 + uRcmRV * (rcmF(rcmP * 9.0 + 2.0) - 0.5) * 2.0), 0.04, 1.0);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        if (uRcmBump > 0.0) {
+          float rcmBf = uRcmF * uRcmBF;
+          float rcmHt = uRcmBump * (rcmF(vRcmP * rcmBf) + 0.35 * rcmN(vRcmP * rcmBf * 4.1)) / rcmBf;
+          vec3 rcmDx = dFdx(-vViewPosition), rcmDy = dFdy(-vViewPosition);
+          float rcmHx = dFdx(rcmHt), rcmHy = dFdy(rcmHt);
+          vec3 rcmR1 = cross(rcmDy, normal), rcmR2 = cross(normal, rcmDx);
+          float rcmDet = dot(rcmDx, rcmR1);
+          vec3 rcmG = sign(rcmDet) * (rcmHx * rcmR1 + rcmHy * rcmR2);
+          normal = normalize(abs(rcmDet) * normal - rcmG);
+        }`);
+  };
+  m.customProgramCacheKey = () => 'rcm-real';
+  return m;
+}
+// Swap every standard material in a model for its realistic version; freq sets the grain size to the model's size.
+function realize(root, radius) {
+  const freq = 4 / Math.max(radius, 0.01), done = new Map();
+  root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || !o.material) return;
+    const one = x => {
+      if (!x.isMeshStandardMaterial || x.isMeshPhysicalMaterial) return x;
+      if (!done.has(x)) done.set(x, realMaterial(x, freq));
+      return done.get(x);
+    };
+    const was = o.material; o.material = Array.isArray(was) ? was.map(one) : one(was);
+    const solid = !(Array.isArray(o.material) ? o.material[0] : o.material).transparent;
+    o.castShadow = solid; o.receiveShadow = true;
+  });
+  done.forEach((n, x) => x.dispose());
+}
 
 /* ---------- small geometry helpers ---------- */
 function mat(color, o = {}) {
@@ -783,9 +870,49 @@ function start() {
   canvasBox.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 100);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a96a8, 1.15));
-  const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(3, 5, 6); scene.add(key);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8a96a8, 1.15); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(3, 5, 6); scene.add(key); scene.add(key.target);
   const fill = new THREE.DirectionalLight(0xdfe8ff, 0.55); fill.position.set(-4, 2, -3); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xfff1e6, 0); rim.position.set(-2, 3, -6); scene.add(rim);
+  // Realistic mode (default; "Simple" is remembered per device): studio reflections, filmic color, shadows, ambient occlusion.
+  const RKEY = 'rcm-atlas3d-real';
+  const small = Math.min(screen.width, screen.height) < 700;
+  let real = (() => { try { return localStorage.getItem(RKEY) !== '0'; } catch (e) { return true; } })();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); key.shadow.radius = 4; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+  let composer = null, gtao = null;
+  function buildComposer() {
+    if (composer || small) return;
+    try {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      gtao = new GTAOPass(scene, camera, 2, 2); gtao.blendIntensity = 0.85;
+      gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.6, thickness: 1.2, scale: 1.1, samples: 16 });
+      composer.addPass(gtao); composer.addPass(new OutputPass());
+    } catch (e) { composer = null; gtao = null; }
+  }
+  function applyLook() {
+    renderer.toneMapping = real ? THREE.NeutralToneMapping : THREE.NoToneMapping;
+    renderer.toneMappingExposure = real ? 0.9 : 1;
+    renderer.shadowMap.enabled = real; key.castShadow = real;
+    scene.environment = real ? envTex : null; scene.environmentIntensity = 0.55;
+    hemi.intensity = real ? 0.25 : 1.15; key.intensity = real ? 2.2 : 1.5; fill.intensity = real ? 0.35 : 0.55; rim.intensity = real ? 1.1 : 0;
+    if (real) buildComposer();
+    scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(x => (x.needsUpdate = true)); });
+    dirty = true;
+  }
+  function draw() {
+    if (real && composer) composer.render(); else renderer.render(scene, camera);
+  }
+  // Fit the shadow camera and the occlusion radius to the model.
+  function lightFor(sph) {
+    key.target.position.copy(sph.center); key.position.copy(sph.center).add(V3(3, 5, 6).normalize().multiplyScalar(sph.radius * 4));
+    const c = key.shadow.camera, r = sph.radius * 1.3; c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = sph.radius * 0.5; c.far = sph.radius * 8; c.updateProjectionMatrix();
+    rim.position.copy(sph.center).add(V3(-2, 3, -6).normalize().multiplyScalar(sph.radius * 4));
+    if (gtao) gtao.updateGtaoMaterial({ radius: sph.radius * 0.18 });
+  }
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 1.2; controls.maxDistance = 14;
   controls.addEventListener('change', () => (dirty = true));
@@ -810,6 +937,8 @@ function start() {
     (cur ? cur.root : scene).updateMatrixWorld(true);
     (cur ? cur.root : scene).traverseVisible(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.noPick) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); box.union(tmp); } });
     const sph = box.getBoundingSphere(new THREE.Sphere());
+    if (cur && !cur.real) { realize(cur.root, sph.radius); cur.real = true; if (real) applyLook(); }
+    lightFor(sph);
     const dir = V3(...m.view.pos).sub(V3(...m.view.target)).normalize();
     const vf = THREE.MathUtils.degToRad(camera.fov), hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect), f = Math.min(vf, hf);
     const dist = (sph.radius * (m.view.zoom || 0.82)) / Math.sin(f / 2);
@@ -1004,16 +1133,22 @@ function start() {
     const el = stage; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
   });
   root.querySelector('[data-a=snap]').addEventListener('click', () => {
-    renderer.render(scene, camera);
+    draw();
     const a = document.createElement('a'); a.download = cur.m.id + '-3d.png'; a.href = renderer.domElement.toDataURL('image/png'); a.click();
   });
   if (reduce()) playing = false; syncPlay();
+  const bQ = document.createElement('button'); bQ.type = 'button'; bQ.dataset.a = 'real';
+  bQ.title = 'Switch between realistic and simple rendering (simple is faster on older phones)';
+  bQ.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span></span>';
+  const syncReal = () => { bQ.setAttribute('aria-pressed', real); bQ.querySelector('span').textContent = real ? 'Realistic' : 'Simple'; };
+  bQ.addEventListener('click', () => { real = !real; try { localStorage.setItem(RKEY, real ? '1' : '0'); } catch (e) {} syncReal(); applyLook(); });
+  const bSnap = root.querySelector('[data-a=snap]'); bSnap.parentNode.insertBefore(bQ, bSnap); syncReal(); applyLook();
 
   // ----- size, labels, loop -----
   function resize() {
     const w = canvasBox.clientWidth, h = canvasBox.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false); const was = camera.aspect; camera.aspect = w / h; camera.updateProjectionMatrix(); if (cur && Math.abs(was - camera.aspect) > 0.15 && !moved) fit(cur.m); dirty = true;
+    renderer.setSize(w, h, false); if (composer) composer.setSize(w, h); const was = camera.aspect; camera.aspect = w / h; camera.updateProjectionMatrix(); if (cur && Math.abs(was - camera.aspect) > 0.15 && !moved) fit(cur.m); dirty = true;
   }
   new ResizeObserver(resize).observe(canvasBox); resize();
   const v = V3(), dir = V3();
@@ -1056,7 +1191,7 @@ function start() {
     if (moving) { anims.forEach(f => f(dt, 1)); dirty = true; }
     if (controls.autoRotate) dirty = true;
     if (!dirty) return;
-    renderer.render(scene, camera);
+    draw();
     placeLabels(frame++ % 6 === 0 || !moving);
     dirty = false;
   }

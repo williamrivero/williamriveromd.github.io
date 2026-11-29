@@ -1149,7 +1149,12 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   `models/atlas-3d/<id>.glb`; the build copies each to `<id>.<hash>.glb` and wires it in; a model without a GLB falls back
   to the shapes built in code. Node extras `defaultVisible:false` / `flowPath` start hidden, `path_*` lines drive the flow
   particles, `<key>__label` empties place the labels, `x_` nodes are decorative. All 12 models load Codex files (the
-  nephron was rebuilt Nov 29 so its distal tubule returns to its own glomerulus at the macula densa).
+  nephron was rebuilt Nov 29 so its distal tubule returns to its own glomerulus at the macula densa). **Realistic rendering (Nov 29 2026, Dr. Rivero: "photorealistic"):** default "Realistic" mode (button in the tool row;
+  "Simple" is remembered in localStorage `rcm-atlas3d-real` = "0"): RoomEnvironment reflections, Neutral tone mapping, soft
+  shadows, GTAO ambient occlusion (desktop only; phones skip the composer), and `realize()` swaps each material for a
+  MeshPhysicalMaterial preset chosen by the GLB material NAME (`PRESET`: catheter, cuff, gray, dialysate, bone, skin, fat,
+  artery/vein/ureter, capsule/translucent, heart/muscle, other tissue) with shader-made grain, mottling and surface vessels
+  (3D noise, no textures). New GLB material names should use those words so they get the right look.
   Share card `images/og/nephrology-atlas-3d-og.jpg`.
 - **Look:** fonts are Inter (headings, labels, numbers) and Manrope (body), replacing Cormorant Garamond / DM Sans /
   DM Mono. Footer: "Nephrology Visual Atlas · All illustrations for clinical educational use" and
