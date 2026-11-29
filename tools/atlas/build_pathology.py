@@ -129,6 +129,7 @@ def main():
     m = re.search(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", old, re.S)
     if m:
         out = re.sub(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", lambda _: m.group(0), out, flags=re.S)
+    out = R.keep_late_tags(out, old)
     if check:
         sys.exit(0 if out == old else 1)
     if out != old:

@@ -15,10 +15,47 @@ from PIL import Image  # noqa: E402
 
 PAGE = ROOT / "guides" / "nephrology-atlas-radiology.html"
 SRC3D = ROOT / "guides" / "nephrology-atlas-3d.html"
-LIC = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+LIC = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/", "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
        "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/", "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
        "CC BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/", "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
        "Public domain": ""}
+CHANGES = "Changes: resized for the web; numbered markers are a separate overlay added by renalcarematters.com."
+
+
+def lic_link(lic):
+    u = LIC.get(lic, "")
+    return f'<a href="{u}" rel="license noopener" target="_blank">{html.escape(lic)}</a>' if u else html.escape(lic)
+
+
+def credit_html(s, srcline=""):
+    """Credit line under each image (Nov 30 2026). Journal figures from open-access PubMed Central articles are credited
+    like the biopsy page's (build_pathology.credit); Wikimedia Commons images keep the original wording."""
+    changes = s.get("changes", CHANGES)
+    if s.get("pmc"):
+        return (f'Figure: {html.escape(s["citation"])} ({html.escape(s["figure"])}). '
+                f'<a href="https://doi.org/{s["doi"]}" target="_blank" rel="noopener">doi:{s["doi"]}</a> · '
+                f'<a href="{s["page"]}" target="_blank" rel="noopener">PubMed Central</a> · {lic_link(s["license"])}. '
+                f"Arrows, arrowheads, calipers, on-screen measurements and panel letters are the authors'. {changes}")
+    if srcline and srcline in s["author"]:
+        srcline = ""
+    return (f'Image: {html.escape(s["author"])}' + (f', {html.escape(srcline)}' if srcline else '') +
+            f' · <a href="{s["page"]}" target="_blank" rel="noopener">Wikimedia Commons</a> · {lic_link(s["license"])}. {changes}')
+
+
+# Tags that later steps add to this page (build_atlas.py: Atlas tools; patch_guide_rail.py / apply_readiness_rail.py: side rail).
+# Keep them on rebuild so --check passes in the documented build order (Nov 30 2026).
+_LATE_TAGS = [r'<script src="\.\./assets/guide-rail\.[0-9a-f]+\.js" defer></script>', r'<script src="/assets/atlas-tools\.[0-9a-f]+\.js" defer></script>']
+
+
+def keep_late_tags(out, old):
+    for pat in _LATE_TAGS:
+        m = re.search(pat, old)
+        if m and not re.search(pat, out):
+            k = out.rfind("</body>")
+            out = out[:k] + m.group(0) + "\n" + out[k:]
+    return out
+
+
 def plate_links(kind):
     """case id -> [[plate id, plate title, plate number]] from tools/atlas/atlas_crosslinks.json (kind 'rx' or 'px')."""
     page = (ROOT / "guides/nephrology-atlas.html").read_text(encoding="utf-8")
@@ -108,9 +145,14 @@ list.innerHTML=G.map(function(g){var items=C.filter(function(c){return c.g===g[0
   return '<button type="button" class="rx-pick" data-id="'+c.id+'"><img src="'+c.thumb+'" alt="" loading="lazy" width="52" height="40"><span><b>'+esc(c.title)+'</b><span>'+esc(c.short)+'</span></span></button>';}).join('')+'</div>';}).join('');
 list.addEventListener('click',function(e){var b=e.target.closest('.rx-pick');if(!b)return;if(mode==='quiz')return;show(b.dataset.id,true);});
 function marks(c){fig.querySelectorAll('.rx-mk,.rx-tap').forEach(function(n){n.remove();});
-  c.markers.forEach(function(m,i){var d=document.createElement('div');var sd=m[3]||(m[0]>=70?'l':m[0]<=30?'r':m[0]<50?'l':'r');d.className='rx-mk'+(sd==='l'?' l':'');d.style.left=m[0]+'%';d.style.top=m[1]+'%';d.innerHTML='<i>'+(i+1)+'</i><span>'+esc(m[2])+'</span>';fig.appendChild(d);});}
-function creditHTML(c){var lic=c.licUrl?'<a href="'+c.licUrl+'" rel="license noopener" target="_blank">'+c.lic+'</a>':c.lic;
-  return 'Image: '+esc(c.author)+(c.src?', '+esc(c.src):'')+' · <a href="'+c.page+'" target="_blank" rel="noopener">Wikimedia Commons</a> · '+lic+'. Changes: resized for the web; numbered markers are a separate overlay added by renalcarematters.com.';}
+  c.markers.forEach(function(m,i){var d=document.createElement('div');var sd=m[3]||(m[0]>=70?'l':m[0]<=30?'r':m[0]<50?'l':'r');d.className='rx-mk'+(sd==='l'?' l':'');d.style.left=m[0]+'%';d.style.top=m[1]+'%';d.innerHTML='<i>'+(i+1)+'</i><span>'+esc(m[2])+'</span>';fig.appendChild(d);});fitMarks();}
+// Flip a label to the other side of its dot when it would leave the image (phones; Nov 30 2026).
+function fitMarks(){var F=fig.getBoundingClientRect();if(!F.width)return;fig.querySelectorAll('.rx-mk').forEach(function(d){var sp=d.querySelector('span');if(!sp)return;
+  var out=function(){var r=sp.getBoundingClientRect();return r.left<F.left-1||r.right>F.right+1;};sp.style.whiteSpace='';sp.style.maxWidth='';if(!out())return;d.classList.toggle('l');if(!out())return;d.classList.toggle('l');
+  var x=d.querySelector('i').getBoundingClientRect(),cx=x.left+x.width/2,rr=F.right-cx,rl=cx-F.left;d.classList.toggle('l',rl>rr);
+  sp.style.whiteSpace='normal';sp.style.maxWidth=Math.max(60,Math.max(rr,rl)-30)+'px';});}
+var fitQ=0;window.addEventListener('resize',function(){if(fitQ)return;fitQ=requestAnimationFrame(function(){fitQ=0;fitMarks();});});
+function creditHTML(c){return c.cred;}
 function explore(c){var k=c.markers.map(function(m,i){return '<li><i>'+(i+1)+'</i>'+esc(m[2])+'</li>';}).join('');
   info.innerHTML='<div class="rx-mod">'+esc(c.gname)+'</div><h2>'+esc(c.title)+'</h2><ul class="rx-keys">'+k+'</ul><h3>What the image shows</h3><ul>'+c.findings.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul><h3>Why it looks this way</h3><p>'+esc(c.why)+'</p><h3>Teaching points</h3><ul>'+c.teach.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'
     +(c.plates&&c.plates.length?'<h3>In the illustrated Atlas</h3><ul class="rx-pl">'+c.plates.map(function(p){return '<li><a href="nephrology-atlas.html#'+p[0]+'">Plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>':'');}
@@ -182,12 +224,14 @@ def main():
                          findings=c["findings"], why=c["why"], teach=c["teach"], markers=c["markers"],
                          img=f"/images/atlas-radiology/{c['id']}.webp", thumb=f"/images/atlas-radiology/{c['id']}-thumb.webp",
                          full=f"/images/atlas-radiology/{c['id']}.webp", w=w, h=h, alt=f"{gname[c['id'].split('-')[0]]}: {c['title']}",
-                         author=s["author"], src=srcline, page=s["page"], lic=s["license"], licUrl=LIC.get(s["license"], ""), plates=PL.get(c["id"], [])))
+                         author=s["author"], src=srcline, page=s["page"], lic=s["license"], licUrl=LIC.get(s["license"], ""),
+                         cred=credit_html(s, srcline), plates=PL.get(c["id"], [])))
     t3 = SRC3D.read_text(encoding="utf-8")
     head = t3[t3.index("<head>") + 6:t3.index("<style>")]
     head = re.sub(r"<title>.*?</title>", "<title>Radiology · Nephrology Visual Atlas</title>", head)
-    desc = ("Real kidney ultrasound, CT and plain-film cases from open-licensed sources: normal kidney, chronic kidney disease, "
-            "hydronephrosis, stones, cysts, polycystic kidneys, pyelonephritis and stents. Read each image, then reveal the findings.")
+    desc = ("Real kidney ultrasound, CT and plain-film cases from open-licensed sources: chronic kidney disease, hydronephrosis, "
+            "stones, cysts, pyelonephritis, renal artery stenosis, transplant Doppler, dialysis access and catheters, fluid overload "
+            "and VExUS, vascular calcification and bone disease, emphysematous pyelonephritis. Read each image, then reveal the findings.")
     head = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{html.escape(desc)}">', head)
     head = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="' + ("index, follow" if INDEX else "noindex, follow") + '">', head)
     head = head.replace("nephrology-atlas-3d", "nephrology-atlas-radiology")
@@ -231,7 +275,7 @@ def main():
       <li><b>Explore:</b> pick a case, read the image first, then use the numbered markers, the findings and the teaching points. Tap the image to see it full screen.</li>
       <li><b>Flashcards:</b> the markers and names hide. Decide what is abnormal and where, then reveal the answer.</li>
       <li><b>Quiz me:</b> eight questions per round, alternating "Name it" (pick the diagnosis) and "Find it" (tap the finding).</li>
-      <li>Every image is a real study shared under an open license; the credit line under each image names the author, source and license. The findings describe only what each image shows. This page teaches image reading; it does not replace a radiologist's report.</li>
+      <li>Every image is a real study shared under an open license, from Wikimedia Commons or from open-access journal articles in PubMed Central; the credit line under each image names the author or article, the source and the license. The findings describe only what each image shows. This page teaches image reading; it does not replace a radiologist's report.</li>
     </ul>
   </details>
 </section>
@@ -253,6 +297,7 @@ def main():
     m = re.search(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", old, re.S)
     if m:
         out = re.sub(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", lambda _: m.group(0), out, flags=re.S)
+    out = keep_late_tags(out, old)
     if check:
         sys.exit(0 if out == old else 1)
     if out != old:

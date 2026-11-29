@@ -157,7 +157,13 @@ list.innerHTML=G.map(function(g){var items=C.filter(function(c){return c.g===g[0
   return '<button type="button" class="rx-pick" data-id="'+c.id+'"><img src="'+c.thumb+'" alt="" loading="lazy" width="52" height="40"><span><b>'+esc(c.title)+'</b><span>'+esc(c.short)+'</span></span></button>';}).join('')+'</div>';}).join('');
 list.addEventListener('click',function(e){var b=e.target.closest('.rx-pick');if(!b)return;if(mode==='quiz')return;show(b.dataset.id,true);});
 function marks(c){fig.querySelectorAll('.rx-mk,.rx-tap').forEach(function(n){n.remove();});
-  c.markers.forEach(function(m,i){var d=document.createElement('div');var sd=m[3]||(m[0]>=70?'l':m[0]<=30?'r':m[0]<50?'l':'r');d.className='rx-mk'+(sd==='l'?' l':'');d.style.left=m[0]+'%';d.style.top=m[1]+'%';d.innerHTML='<i>'+(i+1)+'</i><span>'+esc(m[2])+'</span>';fig.appendChild(d);});}
+  c.markers.forEach(function(m,i){var d=document.createElement('div');var sd=m[3]||(m[0]>=70?'l':m[0]<=30?'r':m[0]<50?'l':'r');d.className='rx-mk'+(sd==='l'?' l':'');d.style.left=m[0]+'%';d.style.top=m[1]+'%';d.innerHTML='<i>'+(i+1)+'</i><span>'+esc(m[2])+'</span>';fig.appendChild(d);});fitMarks();}
+// Flip a label to the other side of its dot when it would leave the image (phones; Nov 30 2026).
+function fitMarks(){var F=fig.getBoundingClientRect();if(!F.width)return;fig.querySelectorAll('.rx-mk').forEach(function(d){var sp=d.querySelector('span');if(!sp)return;
+  var out=function(){var r=sp.getBoundingClientRect();return r.left<F.left-1||r.right>F.right+1;};sp.style.whiteSpace='';sp.style.maxWidth='';if(!out())return;d.classList.toggle('l');if(!out())return;d.classList.toggle('l');
+  var x=d.querySelector('i').getBoundingClientRect(),cx=x.left+x.width/2,rr=F.right-cx,rl=cx-F.left;d.classList.toggle('l',rl>rr);
+  sp.style.whiteSpace='normal';sp.style.maxWidth=Math.max(60,Math.max(rr,rl)-30)+'px';});}
+var fitQ=0;window.addEventListener('resize',function(){if(fitQ)return;fitQ=requestAnimationFrame(function(){fitQ=0;fitMarks();});});
 function creditHTML(c){return c.cred;}
 function explore(c){var k=c.markers.map(function(m,i){return '<li><i>'+(i+1)+'</i>'+esc(m[2])+'</li>';}).join('');
   info.innerHTML='<div class="rx-mod">'+esc(c.gname)+'</div><h2>'+esc(c.title)+'</h2><ul class="rx-keys">'+k+'</ul><h3>What the image shows</h3><ul>'+c.findings.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul><h3>Why it looks this way</h3><p>'+esc(c.why)+'</p><h3>Teaching points</h3><ul>'+c.teach.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'

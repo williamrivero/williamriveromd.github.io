@@ -1257,7 +1257,15 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
 - **Radiology cases (Nov 29 2026):** `guides/nephrology-atlas-radiology.html`, built by `python3 tools/atlas/build_radiology.py`
   (`--check`) from `tools/atlas/radiology_cases.py` (findings ONLY from what each image shows and its Commons description;
   markers `[x%, y%, label, side?]`, first = the Quiz "Find it" target) and `data/atlas-radiology/sources-pilot.json`
-  (author, license, Commons page; verified with the Commons API). 24 open-licensed images: originals byte-identical in
+  (author, license, Commons page; verified with the Commons API). 36 open-licensed images (Tier 1 expansion Nov 30 2026: 12 cases
+  added on renal artery stenosis, transplant Doppler, dialysis access and catheters, fluid overload and VExUS, vascular
+  calcification and bone disease, renal infarction and emphysematous pyelonephritis; Dr. Rivero signed off all 12 on November
+  30, 2026). Seven are CC BY figures from open-access PubMed Central articles, credited like the biopsy page's journal figures
+  (citation, figure, DOI, PubMed Central, license; `credit_html()` in `build_radiology.py`, the page's `creditHTML` returns
+  `c.cred`); `ct-epn` had patient identifiers masked before commit (its `changes` field in the sources file says so; never commit
+  an unmasked identifiable image: the repo is public). Labels that would leave the image flip side or wrap (`fitMarks()`), on
+  this page and the biopsy page. Both builders keep the Atlas-tools and side-rail tags added by later steps, so all three
+  `--check` runs pass in the order radiology, pathology, atlas. Originals byte-identical in
   `data/atlas-radiology/originals/` (SHA-256 in manifest.csv; not deployed), web copies `images/atlas-radiology/<id>.webp`
   (max 1600 px) and `-thumb.webp`. Markers are an HTML overlay, never drawn into the picture; every case shows the credit
   line (author, source, license, changes). Modes Explore / Flashcards / Quiz me. Indexed and linked from the Atlas landing
