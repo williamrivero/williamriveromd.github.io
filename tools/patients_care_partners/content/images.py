@@ -143,9 +143,6 @@ HERO_ALT = {
 
 TOOLKIT_CARD = "patients-care-partners-toolkit-card"
 
-
-
-
 # --- self-care hero alts (D01-D08; images pending, Nov 29 2026)
 HERO_ALT["D01"] = "Aling Pacing sorts her kidney care papers into a labeled folder at the kitchen table while her son Migo photographs a page with his phone."
 HERO_ALT["D02"] = "Rey, a delivery rider, sets a labeled medicine alarm on his phone beside his motorcycle, a small pill case open on the seat."
@@ -155,4 +152,26 @@ HERO_ALT["D05"] = "Lolo Pido rests under a blanket during hemodialysis with his 
 HERO_ALT["D06"] = "Carlo serves himself small portions at a family Christmas table while his sister pours him a small cup of water."
 HERO_ALT["D07"] = "Aling Dolor walks along a barangay street in the morning with her granddaughter, wearing walking shoes and a sun hat."
 HERO_ALT["D08"] = "Mang Isko checks the sole of his foot with a hand mirror at night while his wife holds a flashlight."
+FIGURES += [
+    F("D01", "health-folder", "lesson-1", "One folder, in this order",
+      "A clear expanding folder with seven dividers from front to back: one-page summary, medicine list, laboratory results (newest in front), treatment and access details, hospital papers, vaccines, and PhilHealth and HMO. Beside it, a grab-and-go envelope and a phone emergency screen set to show when locked. Add each new page the day you get it."),
+    F("D02", "reminder-steps", "lesson-3", "Set one labeled alarm for each time of day",
+      "Four phone screens: open Clock, then Alarm; tap +; pick the time and the days; type a label such as \"Blood pressure tablet after breakfast.\" Below, a weekly pill organizer with morning, noon, evening and bedtime rows. Never double a missed dose; ask your team what to do."),
+    F("D03", "ask-first", "lesson-3", "Ask before you take it",
+      "Five cards: NSAID pain relievers (ibuprofen, mefenamic acid, naproxen); cold and flu tablets with decongestants; magnesium antacids, laxatives and phosphate bowel preparations; herbal cleansers, detox teas and salt substitutes; and, in red, star fruit (balimbing), to avoid completely. A patient asks the pharmacist, \"I have kidney disease. Is this safe for my kidneys?\""),
+    F("D04", "visit-cycle", "lesson-2", "Before, during and after every visit",
+      "A loop of three steps. Before: labs done early, top three concerns, medicine list, logs, folder and cards. During: first concern first, say what other doctors changed, write the plan, teach-back. After: update the list the same day, add the next visit and tests to the calendar, file new papers. Missed a visit? Call early to rebook."),
+    F("D04", "clinic-manners", "lesson-3", "Good manners make a better visit",
+      "A clinic waiting area with five habits: arrive on time and wait to be called, because one late patient pushes back everyone after; wait your turn; come clean and cover coughs, with a mask for a cold; phone on silent and children close; papers ready and a thank-you. A real reason to be seen sooner is told calmly to the staff."),
+    F("D05", "chair-safety", "lesson-2", "Safe in the chair",
+      "Left: a patient in a dialysis chair with a blanket over his body and legs and the access arm uncovered, with the labels arm and needles visible, keep the arm still, speak up early and stay seated. Right: the same chair with a jacket over the arm, crossed out: never cover the access. See blood? Press with your free hand and call loudly."),
+    F("D05", "unit-courtesy", "lesson-3", "Courtesy and hygiene in the unit",
+      "A dialysis unit with six habits: come clean and fresh with no strong perfume; arrive on time, because a late start delays the next patient in your chair; keep your voice low and use headphones; no photos of other patients; if your unit allows food, bring something small and mild-smelling and take wrappers home; and wait your turn, with real needs taken to the head nurse."),
+    F("D06", "thirst-tips", "lesson-2", "Less salt, less thirst",
+      "Salt drives thirst: a salt shaker leads to a glass of water. Five tips: small cup, small sips; soup, ice and coffee count; an ice chip or gum; rinse and spit; medicines with meals. Breathless or cannot lie flat? Get help now."),
+    F("D07", "start-small", "lesson-3", "Start small, build slowly",
+      "An older woman climbs three steps: walk 5 to 10 minutes; add sit-to-stand twice a week, if your team agrees; add a few minutes each week. A talk-test bubble: you can talk, but not sing. Stop and get help for chest pressure, fainting, a racing heartbeat or severe breathlessness."),
+    F("D08", "body-check", "picture", "Kidney care is whole-body care",
+      "A standing man with six callouts: heart (blood pressure, no smoking), eyes (yearly exam with diabetes), mouth (dentist; tell them about dialysis), bones (binders and bone tests), feet (check every day), and mood and sleep (tell your team). A side card lists vaccines: hepatitis B, flu and pneumonia."),
+]
 # --- end self-care hero alts
