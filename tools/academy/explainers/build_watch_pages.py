@@ -27,6 +27,13 @@ SITE = "https://renalcarematters.com"
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 
 VIDEOS = [
+    {"name": "atlas", "video": "/videos/guides/atlas-explainer.mp4",
+     "poster": "videos/guides/atlas-explainer.jpg",
+     "title": "How to use the Nephrology Visual Atlas: a cartoon explainer",
+     "desc": "A walkthrough of 212 illustrated kidney plates: search, the nine categories, filters and saved plates, "
+             "the plate view with teaching points, Test yourself and Quiz me, the 3D models, the radiology and biopsy cases, "
+             "and the Imago app. Free.",
+     "tool": "/guides/nephrology-atlas", "tool_label": "Open the Atlas", "script": "atlas"},
     {"name": "guides", "video": "/videos/guides/guides-explainer.mp4",
      "poster": "videos/guides/guides-explainer.jpg",
      "title": "How to use the Guides: a cartoon explainer",
@@ -144,7 +151,7 @@ def transcript(v: dict) -> str:
 
 # Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
-    ("Guides", "Finding a guide and using its reading tools.", ["guides"]),
+    ("Guides and the Atlas", "Finding a guide, using its reading tools, and finding your way around the Nephrology Visual Atlas.", ["guides", "atlas"]),
     ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools"]),
     ("Emergency Readiness", "A tour of the section, Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
      ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),

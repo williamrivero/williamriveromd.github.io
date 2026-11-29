@@ -29,6 +29,7 @@ REPO = Path(__file__).resolve().parent
 
 # name -> (video path, title, length label, length m:ss, accent, accent in dark mode)
 VIDEOS = {
+    "atlas": ("/videos/guides/atlas-explainer.mp4", "How to use the Nephrology Visual Atlas", "2 min 4 s", "2:04", "#3b1f4a", "#d9c2e8"),
     "guides": ("/videos/guides/guides-explainer.mp4", "How to use the Guides", "1 min 51 s", "1:51", "#0e4a50", "#8fd3d8"),
     "drug-index": ("/videos/dosis/drug-index-explainer.mp4", "Meet the Drug Index and Dosis", "1 min 26 s", "1:26", "#0e4a50", "#8fd3d8"),
     "med-scheduler": ("/videos/dosis/med-scheduler-explainer.mp4", "How the Med Scheduler works", "1 min 18 s", "1:18", "#0e4a50", "#8fd3d8"),
