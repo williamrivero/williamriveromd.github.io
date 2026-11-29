@@ -1207,7 +1207,7 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   Pitfall) written to the medical-teaching-standard — shown as a "Teaching points" box under the plate and searched.
   Plates whose image has numbered callouts (a39, c29, c30, c31, p23, p24) carry `key: [...]` instead of `steps`
   ("Key to the figure"). TABS item lines must keep single-quoted keys/strings (`{ id:'a1', ... webp:'...'`), because
-  `build_atlas.py` reads them by regex. A new plate needs `teach` written to the same standard. **Signed off by Dr. Rivero, November 29, 2026 (all 212 plates); at his request no review tag is shown.** New teaching points need his sign-off. Outstanding GPT image work
+  `build_atlas.py` reads them by regex. A new plate needs `teach` written to the same standard. **Signed off by Dr. Rivero, November 29, 2026 (all 212 plates); at his request no review tag is shown.** New teaching points need his sign-off. **Trial references (Nov 29 2026):** every Landmark Trials plate lists its own trials under "Trial references" (APA 7, PubMed-verified; replaces the generic Sources line), from `tools/atlas/atlas_trial_refs.json` (`refs` by key, `plates` = plate id -> keys; the build stops on an unknown key). A new trial plate needs its keys there. ADVOCATE (avacopan, plate LM25) was retracted by NEJM on June 29, 2026; it is cited as [Retracted] with the retraction notice and the KDIGO response. Outstanding GPT image work
   (content fixes, rebuilds, attribution-only edits, 30 roster-gap plates) is in `docs/atlas/atlas-image-prompts-2026-11.md`.
 
 

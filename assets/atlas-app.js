@@ -135,7 +135,12 @@
       h += '<div class="ax-rel"><div class="ax-lab">Read more in the guides</div>' + x.guides.map(function (g) {
         var t = unent(g[1]).replace(/\s*[|·–-]\s*(Renal Care Matters|W\.? ?Rivero.*)$/i, '');
         return '<a class="ax-guide" href="' + esc(g[0]) + '.html">' + esc(t) + '<span aria-hidden="true">›</span></a>';
-      }).join('') + '<p class="ax-src">Sources: the References section of the linked guide' + (x.guides.length > 1 ? 's' : '') + '. Atlas standard: KDIGO 2024, Brenner &amp; Rector, Netter.</p></div>';
+      }).join('') + (x.refs && x.refs.length ? '' : '<p class="ax-src">Sources: the References section of the linked guide' + (x.guides.length > 1 ? 's' : '') + '. Atlas standard: KDIGO 2024, Brenner &amp; Rector, Netter.</p>') + '</div>';
+    }
+    if (x.refs && x.refs.length) {
+      /* trial citations come from our own build data (tools/atlas/atlas_trial_refs.json), APA 7 with <em> and DOI links */
+      h += '<details class="ax-refs" open><summary class="ax-lab">Trial references (' + x.refs.length + ')</summary><ol>'
+        + x.refs.map(function (r) { return '<li>' + r.replace(/<a /g, '<a target="_blank" rel="noopener" ') + '</li>'; }).join('') + '</ol></details>';
     }
     var d = X.dates[it.id]; if (d) h += '<p class="ax-date">Plate ' + esc(it.num) + ' · added to the Atlas ' + esc(fmtMonth(d)) + '</p>';
     extra.innerHTML = h;
@@ -205,6 +210,10 @@
     + '.ax-rel .ax-lab{color:#1a6b72}'
     + '.ax-guide{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:0 0 8px;border:1px solid var(--border,#d8dee8);border-radius:10px;background:var(--surface,#fff);color:var(--navy,#1f3864)!important;text-decoration:none!important;font:700 14px/1.35 Inter,system-ui,sans-serif}'
     + '.ax-guide:hover{border-color:#1a6b72}.ax-guide span{font-size:20px;color:#1a6b72}'
+    + '.ax-refs{margin:14px 0 0}.ax-refs summary{cursor:pointer;list-style:revert}.ax-refs ol{margin:8px 0 0;padding-left:22px}'
+    + '.ax-refs li{font:400 13px/1.55 Manrope,system-ui,sans-serif;color:#3b4658;margin:0 0 7px;overflow-wrap:anywhere}'
+    + '.ax-refs a{color:#0f6f77}'
+    + 'html[data-theme~="dark"] .ax-refs li{color:#c9d2df}html[data-theme~="dark"] .ax-refs a{color:#6fd0d6}'
     + '.ax-src,.ax-date{font:500 12.5px/1.5 Manrope,system-ui,sans-serif;color:#5b6678;margin:6px 0 0}'
     + 'html[data-theme="dark"] .ax-plain{background:#132a1f;border-color:#2f5b43;border-left-color:#5fbf86}html[data-theme="dark"] .ax-plain p{color:#e6edf6}'
     + 'html[data-theme="dark"] .ax-lab{color:#7fd3a0}html[data-theme="dark"] .ax-rel .ax-lab{color:#7fd1d6}'

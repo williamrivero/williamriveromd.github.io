@@ -1,7 +1,8 @@
 """Nephrology Visual Atlas: reading tools + the offline Atlas app (Dr. Rivero, Nov 29 2026). Idempotent.
 
 Edit assets/atlas-app.js (behavior) and tools/atlas/atlas_extras.json (per plate: "In plain words" line, related
-guide slugs; "dates": the month each plate was added). Then run:
+guide slugs; "dates": the month each plate was added). Landmark-trial citations (APA 7, PubMed-verified) live in
+tools/atlas/atlas_trial_refs.json ("refs" by key, "plates" = plate id -> keys); they replace the generic Sources line. Then run:
     python3 tools/atlas/build_atlas.py          # (the sitemap workflow runs it on every push)
     python3 tools/atlas/build_atlas.py --check  # exit 1 if anything is stale
 
@@ -195,6 +196,14 @@ def main():
     for pid, x in data["plates"].items():
         if pid in items:
             plates[pid] = {"plain": x.get("plain", ""), "guides": [[g, guide_title(g)] for g in x.get("guides", [])]}
+    tr = json.loads((Path(__file__).with_name("atlas_trial_refs.json")).read_text(encoding="utf-8"))
+    for pid, keys in tr["plates"].items():
+        if pid not in plates:
+            sys.exit(f"build_atlas: trial refs for unknown plate {pid}")
+        bad = [k for k in keys if k not in tr["refs"]]
+        if bad:
+            sys.exit(f"build_atlas: unknown reference key(s) {bad} for {pid} (tools/atlas/atlas_trial_refs.json)")
+        plates[pid]["refs"] = [tr["refs"][k] for k in keys]
     dates = dict(data.get("dates", {}))
     for pid, webp in items.items():
         if not dates.get(pid):
