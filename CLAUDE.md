@@ -1191,7 +1191,7 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   line (author, source, license, changes). Modes Explore / Flashcards / Quiz me. Indexed and linked from the Atlas landing
   ("Radiology cases" banner under "Turn it in 3D", `nrx` in `build_atlas.py`) since Nov 29 2026 (Dr. Rivero asked Claude to
   resolve the marker review; markers checked against the full-size originals). Share card
-  `images/og/nephrology-atlas-radiology-og.jpg` (credits the Commons contributors). Run `patch_theme_modes.py` after a rebuild. Radiopaedia, MedPix and
+  `images/og/nephrology-atlas-radiology-og.jpg` (credits the Commons contributors). Run `patch_theme_modes.py` after a rebuild. **Findings and markers reviewed and signed off by a radiologist (Dr. Rivero, November 29, 2026); no review tag is shown.** Radiopaedia, MedPix and
   publisher atlases are never copied (plan: `docs/atlas/radiology-pathology-atlas-plan.md`).
 - **Kidney biopsy cases (Nov 29 2026):** `guides/nephrology-atlas-pathology.html`, built by `python3 tools/atlas/build_pathology.py`
   (`--check`; reuses the radiology viewer's CSS and JS from `build_radiology.py`) from `tools/atlas/pathology_cases.py` (groups
@@ -1201,13 +1201,13 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   authors'): originals byte-identical in `data/atlas-pathology/originals/` (SHA-256 in manifest.csv), web copies
   `images/atlas-pathology/<id>.webp` (max 1600 px) and `-thumb.webp`. Landing banner "Kidney biopsy cases" (`npx`, `.al-px`);
   share card `images/og/nephrology-atlas-pathology-og.jpg`. Imago saves it with the radiology cases (one optional part,
-  "Include the radiology and biopsy cases"; worker `PAGEPX`). `path-igan-if` is listed in the sources but not downloaded yet.
+  "Include the radiology and biopsy cases"; worker `PAGEPX`). `path-igan-if` is listed in the sources but not downloaded yet. **Findings and markers are awaiting review by a renal pathologist (Dr. Rivero, November 29, 2026); no tag is shown, but do not treat them as signed off.**
 - **Teaching points and figure keys (Nov 29 2026, Dr. Rivero: "Boost the teaching points"):** each plate in `TABS` carries
   `teach: [{k, t}]` — 5 labeled points (Big idea, Structure or Mechanism, Why it matters or Evidence, At the bedside,
   Pitfall) written to the medical-teaching-standard — shown as a "Teaching points" box under the plate and searched.
   Plates whose image has numbered callouts (a39, c29, c30, c31, p23, p24) carry `key: [...]` instead of `steps`
   ("Key to the figure"). TABS item lines must keep single-quoted keys/strings (`{ id:'a1', ... webp:'...'`), because
-  `build_atlas.py` reads them by regex. A new plate needs `teach` written to the same standard. Outstanding GPT image work
+  `build_atlas.py` reads them by regex. A new plate needs `teach` written to the same standard. **Signed off by Dr. Rivero, November 29, 2026 (all 212 plates); at his request no review tag is shown.** New teaching points need his sign-off. Outstanding GPT image work
   (content fixes, rebuilds, attribution-only edits, 30 roster-gap plates) is in `docs/atlas/atlas-image-prompts-2026-11.md`.
 
 
