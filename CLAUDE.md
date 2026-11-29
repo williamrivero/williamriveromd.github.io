@@ -1206,7 +1206,7 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   plate?", distractors = the same point from other plates in the category); the toolbar's **Quiz me** asks 10 questions
   from the current category (or Saved / search results): "which plate is this?" (plate image, title band covered) and
   "which plate teaches this?". Best scores in localStorage `rcm-atlas-quiz`. Numbered-key plates also get "Hide the key and
-  test yourself" (key text blurred, tap a row to reveal). **Print** builds `#ax-print` (plate, description, key, teaching
+  test yourself" (key text blurred, tap a row to reveal). **Answer-free quiz copies (Nov 29 2026, made by Codex: OCR + glyph masking, no image model; markers, titles and legends pixel-identical):** `images/<stem>-quiz.webp/.png` for a39, c29, c30, c31, p23, p24. `build_atlas.py` finds any `<stem>-quiz.webp` beside a plate's image and sets `X.plates[pid].quiz`; the app shows it while the key is hidden (button reads "Hide the key and the labels") and in the plate's "what does marker N show?" questions, and Imago saves the .webp. A new numbered-key plate gets the same treatment by dropping its quiz copy into images/ and rebuilding. **Print** builds `#ax-print` (plate, description, key, teaching
   points, plain words, trial references, link and © line) and shrinks the image (100 to 50 mm) and text (10.5 to 9 pt) until it
   fits one A4 or Letter page; trial references move to page 2 only when they would push text below 9 pt (3 plates);
   dark/Dim/E-paper are switched off while printing.

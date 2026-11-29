@@ -262,11 +262,20 @@
   keyBtn.type = 'button'; keyBtn.className = 'ax-keybtn'; keyBtn.hidden = true;
   var keyH = $('detail-key-h');
   if (keyH) keyH.parentNode.insertBefore(keyBtn, keyH.nextSibling);
-  function keyLabel() { keyBtn.textContent = keyHidden ? 'Show the key' : 'Hide the key and test yourself'; keyBtn.setAttribute('aria-pressed', keyHidden ? 'true' : 'false'); }
+  function keyLabel() { keyBtn.textContent = keyHidden ? 'Show the key' + (quizImg(cur()) ? ' and the labels' : '') : 'Hide the key' + (quizImg(cur()) ? ' and the labels' : '') + ' and test yourself'; keyBtn.setAttribute('aria-pressed', keyHidden ? 'true' : 'false'); }
   function splitKey(t) { var m = /^([0-9][0-9–\-, ]*)\s+(.*)$/.exec(t); return m ? [m[1].trim(), m[2]] : ['', t]; }
+  function quizImg(it) { var x = it && X.plates[it.id]; return x && x.quiz; }
+  function keyImage(it) {
+    var q = quizImg(it), sw = $('detail-source-webp'), im = $('detail-img');
+    if (!it || !sw || !im) return;
+    var on = !!(q && keyHidden && it.key && it.key.length);
+    var want = on ? q[0] : it.webp;
+    if (sw.srcset !== want && sw.getAttribute('srcset') !== want) { sw.srcset = want; im.src = on ? q[1] : it.png; }
+    im.alt = on ? 'Plate ' + it.num + ' with its labels removed: name each numbered marker' : (it.alt || it.title);
+  }
   function keyPrep(it) {
     var ul = $('detail-steps'), has = !!(it && it.key && it.key.length);
-    keyBtn.hidden = !has; if (!ul) return;
+    keyBtn.hidden = !has; keyImage(it); if (!ul) return;
     ul.classList.toggle('ax-hidekey', has && keyHidden);
     if (!has) return;
     keyLabel();
@@ -296,7 +305,7 @@
       var ks = it.key.map(splitKey).filter(function (p) { return p[0]; });
       shuffle(ks).slice(0, 4).forEach(function (p) {
         var d = shuffle(ks.filter(function (o) { return o !== p; })).slice(0, 3).map(function (o) { return o[1]; });
-        if (d.length === 3) qs.push({ img: it, prompt: 'On this plate, what does marker ' + p[0] + ' show?', options: shuffle([p[1]].concat(d)), answer: p[1] });
+        if (d.length === 3) qs.push({ img: it, bare: true, prompt: 'On this plate, what does marker ' + p[0] + ' show?', options: shuffle([p[1]].concat(d)), answer: p[1] });
       });
     }
     var pool = itemsOf(it.__tab).filter(function (o) { return o !== it && o.teach && o.teach.length; });
@@ -354,8 +363,9 @@
     QZ.classList.add('axq-on'); document.documentElement.classList.add('ax-v-lock'); draw();
   }
   function quizClose() { if (!QZ) return; QZ.classList.remove('axq-on'); document.documentElement.classList.remove('ax-v-lock'); }
-  function pic(it, cover) {
-    return '<div class="axq-img' + (cover ? ' axq-cover' : '') + '"><picture><source srcset="' + esc(it.webp) + '" type="image/webp"><img src="' + esc(it.png) + '" alt="Plate image for this question"></picture>' + (cover ? '<span>Title hidden</span>' : '') + '</div>';
+  function pic(it, cover, bare) {
+    var q = bare && quizImg(it), w = q ? q[0] : it.webp, p = q ? q[1] : it.png;
+    return '<div class="axq-img' + (cover ? ' axq-cover' : '') + '"><picture><source srcset="' + esc(w) + '" type="image/webp"><img src="' + esc(p) + '" alt="' + (q ? 'Plate image with its labels removed' : 'Plate image for this question') + '"></picture>' + (cover ? '<span>Title hidden</span>' : '') + '</div>';
   }
   function draw() {
     var body = QZ.querySelector('.axq-body'), pr = QZ.querySelector('.axq-p');
@@ -369,7 +379,7 @@
     }
     var q = qs[qi];
     pr.textContent = 'Question ' + (qi + 1) + ' of ' + qs.length + ' · ' + score + ' right';
-    body.innerHTML = (q.img ? pic(q.img, q.cover) : '') + (q.quote ? '<blockquote class="axq-quote">' + esc(q.quote) + '</blockquote>' : '')
+    body.innerHTML = (q.img ? pic(q.img, q.cover, q.bare) : '') + (q.quote ? '<blockquote class="axq-quote">' + esc(q.quote) + '</blockquote>' : '')
       + '<h3 class="axq-q">' + esc(q.prompt) + '</h3>' + (q.sub ? '<p class="axq-sub">' + esc(q.sub) + '</p>' : '')
       + '<div class="axq-opts' + (q.long ? ' axq-long' : '') + '">' + q.options.map(function (o, i) { return '<button type="button" data-o="' + i + '">' + esc(o) + '</button>'; }).join('') + '</div>'
       + '<div class="axq-fb" aria-live="polite"></div>';

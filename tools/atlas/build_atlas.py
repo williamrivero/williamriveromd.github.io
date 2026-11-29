@@ -259,6 +259,11 @@ def main():
                 sys.exit(f"build_atlas: unknown {kind} case(s) {bad} for {pid} (tools/atlas/atlas_crosslinks.json)")
             if ids:
                 plates[pid][kind] = [[i, names[i], f"/images/{folder}/{i}-thumb.webp"] for i in ids]
+    # answer-free quiz copies of numbered-key plates (images/<stem>-quiz.webp/.png; labels erased, markers kept)
+    for pid, webp in items.items():
+        stem = webp.replace("../", "").split("?")[0].rsplit(".", 1)[0]
+        if pid in plates and (ROOT / f"{stem}-quiz.webp").is_file():
+            plates[pid]["quiz"] = [f"/{stem}-quiz.webp", f"/{stem}-quiz.png"]
     dates = dict(data.get("dates", {}))
     for pid, webp in items.items():
         if not dates.get(pid):
@@ -305,6 +310,9 @@ def main():
     b = t.encode("utf-8"); files["/guides/nephrology-atlas"] = (hashlib.sha1(b).hexdigest()[:12], len(b))
     for w in sorted(set(items.values())):
         add("/" + w.replace("../", "").split("?")[0])  # ?v= cache-busting query: the file is the same path
+    for x in plates.values():
+        if x.get("quiz"):
+            add(x["quiz"][0])
     for ref in re.findall(r'(?:src|href)="([^"#?]+\.(?:js|css|jpg|png|svg|ico|webp))"', t):
         if ref.startswith(("http:", "https:", "//")):
             continue
