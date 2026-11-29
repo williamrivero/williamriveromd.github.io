@@ -616,7 +616,9 @@ FG += [
   "locked\". Footer chip: \"Add each new page the day you get it.\"", None),
  ("D02", "reminder-steps", "lesson-3", "simple-figure", "Step sequence", "Set one labeled alarm for each time of day",
   "Four numbered steps across, each with a large phone screen showing a generic alarm app (no brand logos): \"1 Open Clock, then Alarm\", "
-  "\"2 Tap +\", \"3 Pick the time and the days\", \"4 Type a label: Blood pressure tablet after breakfast\". Below, a weekly pill organizer "
+  "\"2 Tap +\", \"3 Pick the time and the days\", \"4 Type a label: Blood pressure tablet after breakfast\". The label also appears "
+  "typed on the fourth phone screen; spell it exactly \"Blood pressure tablet after breakfast\" (\"pressure\" has a double s) everywhere it "
+  "appears. Below, a weekly pill organizer "
   "with four rows labeled \"Morning\", \"Noon\", \"Evening\", \"Bedtime\". Footer chip: \"Never double a missed dose. Ask your team what to "
   "do.\"", None),
  ("D03", "ask-first", "lesson-3", "infographic-skill", "Warning card grid", "Ask before you take it",
@@ -657,6 +659,23 @@ T.update({
  "D07": "a pair of comfortable walking shoes and a sun hat by a doorway",
  "D08": "a hand mirror and a pair of clean socks on a bed",
 })
+FG += [
+ ("D04", "clinic-manners", "lesson-3", "infographic-skill", "Habit panel with scene", "Good manners make a better visit",
+  "A bright Philippine clinic waiting area with a queue-number display (blank) and a reception desk. Five numbered habit cards with "
+  "simple icons, each one short line: \"1 Arrive on time; late pushes everyone back\", \"2 Wait your turn\", \"3 Come clean; cover coughs; "
+  "mask for a cold\", \"4 Phone on silent; children close\", \"5 Papers ready; say thank you\". A small semi-photoreal scene: an older "
+  "Filipino couple seated calmly with a folder, a young mother keeping a child beside her, a man stepping outside to take a call. Footer "
+  "chip in teal: \"A real reason to be seen sooner? Tell the staff calmly.\"", None),
+ ("D05", "unit-courtesy", "lesson-3", "infographic-skill", "Habit panel with scene", "Courtesy and hygiene in the unit",
+  "A calm hemodialysis unit with several recliners (patients covered by blankets, access arms visible, no needles, tubing or blood shown). "
+  "Six short habit cards with simple icons: \"Come clean and fresh; no strong perfume\", \"On time; a late start delays the next "
+  "patient\", \"Low voices; headphones\", \"No photos of other patients\", \"If food is allowed: small, mild-smelling; take wrappers "
+  "home\", \"Wait your turn; real needs go to the head nurse\". A crossed-out icon of a strong-smelling fried fish next to the food card. "
+  "Footer chip in teal: \"Small courtesies help a long shift.\"", None),
+]
+EXTRA = [("D02", "reminder-steps", "Corrected: the first version misspelled \"pressure\" on the fourth phone screen."),
+         ("D04", "clinic-manners", "New figure for the manners, punctuality and hygiene lines added to Lesson 3."),
+         ("D05", "unit-courtesy", "New figure for the courtesy, punctuality, hygiene and food lines added to Lesson 3.")]
 SELFCARE = [c for c in ORDER if c.startswith("D")]
 # --- end self-care block
 
@@ -805,6 +824,22 @@ def selfcare_book():
     return "\n".join(o).replace("&rsquo;", "’").replace("&lsquo;", "‘").replace("&amp;", "&")
 
 
+def extra_book():
+    """Additional self-care figure prompts (November 29, 2026): one correction and two new figures."""
+    rows = {(r[0], r[1]): r for r in FG}
+    o = ["# Everyday self-care: additional figure prompts", "",
+         f"Renal Care Academy → Renal Patients and Care Partners. Prepared November 29, 2026. {len(EXTRA)} prompts. Same house style and "
+         "rules as `patients-care-partners-selfcare-image-prompts.md`. Save each PNG with its exact FILE NAME stem into "
+         "`~/Downloads/Self-Care/images/` (a WebP copy beside it is welcome). The pages place each figure as soon as it is there.", "",
+         "| Module | Figure | Why |", "| --- | --- | --- |"]
+    o += [f"| {c}. {MODS[c]['title']} | {rows[(c, k)][5]} (`{rows[(c, k)][2]}`) | {why} |" for c, k, why in EXTRA]
+    o.append("")
+    for c, k, why in EXTRA:
+        r = rows[(c, k)]
+        o += [f"## {c}: {r[5]}", "", why, "", "```", fig_prompt(r), "```", ""]
+    return "\n".join(o).replace("&rsquo;", "’").replace("&amp;", "&")
+
+
 def main():
     md = book()
     out = ROOT / "docs" / "tech-courses" / f"{HUB}-image-prompts.md"
@@ -812,6 +847,8 @@ def main():
     out.write_text(md, encoding="utf-8"); print("wrote", out)
     sc = out.with_name(f"{HUB}-selfcare-image-prompts.md")
     sc.write_text(selfcare_book(), encoding="utf-8"); print("wrote", sc)
+    ex = out.with_name(f"{HUB}-selfcare-extra-image-prompts.md")
+    ex.write_text(extra_book(), encoding="utf-8"); print("wrote", ex)
     for w in WORKDIRS:
         if w.exists():
             (w / "RENAL-PATIENTS-CARE-PARTNERS-IMAGE-PROMPTS.md").write_text(md, encoding="utf-8"); print("wrote", w / "RENAL-PATIENTS-CARE-PARTNERS-IMAGE-PROMPTS.md"); break
