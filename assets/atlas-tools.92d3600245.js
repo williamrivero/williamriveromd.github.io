@@ -70,12 +70,15 @@
   function pointer(host) {
     if (!host || host.__atlPt) return; host.__atlPt = 1;
     host.classList.add('atl-pt-host');
-    var btn = D.createElement('button'); btn.type = 'button'; btn.className = 'atl-pt-btn'; btn.setAttribute('aria-pressed', 'false');
+    // A viewer with its own toolbar (3D models: .m3-tools) gets Pointer as one of its pills (Nov 30 2026, Dr. Rivero: the
+    // floating button covered the toolbar pills); elsewhere it floats in the corner.
+    var bar = host.querySelector(':scope > .m3-tools');
+    var btn = D.createElement('button'); btn.type = 'button'; btn.className = bar ? 'atl-pt-inbar' : 'atl-pt-btn'; btn.setAttribute('aria-pressed', 'false');
     btn.title = 'Pointer: point and draw on the image to show others what you mean (L)';
     btn.innerHTML = ICON + '<span>Pointer</span>';
     var cv = D.createElement('canvas'); cv.className = 'atl-pt-cv'; cv.setAttribute('aria-hidden', 'true');
     var tip = D.createElement('div'); tip.className = 'atl-pt-tip'; tip.textContent = 'Move to point · press and drag to draw · Esc to stop';
-    host.appendChild(cv); host.appendChild(tip); host.appendChild(btn);
+    host.appendChild(cv); host.appendChild(tip); (bar || host).appendChild(btn);
     var ctx = cv.getContext('2d'), on = false, dot = null, trail = [], strokes = [], drawing = null, raf = 0, dpr = 1;
     function size() {
       var r = host.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
