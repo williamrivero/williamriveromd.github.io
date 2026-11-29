@@ -1136,6 +1136,10 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   "Include the 3D models" checkbox (localStorage `rcm-atlas-3d` = "1", off by default) with the added size; ticking or
   unticking after a finished download tops up or trims the `atlas-saved` cache at once. The saved version is
   `h` or `h+models3d.h`; the record keeps `m3`. Offline, an unsaved 3D page shows its own "not saved" note.
+  **Radiology cases are a second optional part (Nov 29 2026):** a `radiology` block in `atlas-offline.json` (the radiology
+  page plus every `/images/atlas-radiology/*.webp` it names; ~49 files, ~2.5 MB), checkbox "Include the radiology cases"
+  (localStorage `rcm-atlas-rx`), record field `mr`, saved version `...+r<radiology.h>`; the Atlas worker also serves
+  `/guides/nephrology-atlas-radiology` (`PAGERX`) with its own offline note.
 - **Landing (Nov 29 2026, Dr. Rivero: "update the aesthetics and design of the landing page"):** the hero has a large
   search field (`#al-hero-search`, mirrored into the sidebar search, so it searches the whole Atlas) with "Try" topic
   chips (`.al-chips button[data-q]`), and three stat pills (illustrations, categories, new this month). Below the hero,
