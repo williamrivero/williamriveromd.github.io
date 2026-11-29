@@ -71,6 +71,9 @@ jobs:
       - name: Appearance themes (Auto / Light / Dim / Dark bootstrap + Dim CSS)
         run: python3 patch_theme_modes.py
 
+      - name: Atlas plate cards ("See it in the Atlas") in guides and Academy modules
+        run: python3 patch_atlas_links.py
+
       - name: Academy search index (Pagefind) + search dialog tag
         run: |
           pip install --quiet 'pagefind[extended]'
@@ -87,7 +90,7 @@ jobs:
 
       - name: Commit if changed
         run: |
-          if git diff --quiet -- sitemap.xml guides/search-index.json && git diff --quiet -- '*.html' && git diff --quiet -- assets/ guides/atlas-offline.json academy/schola-offline.json academy/pagefind paratus && [ -z "$(git ls-files --others --exclude-standard assets/ academy/pagefind paratus)" ]; then
+          if git diff --quiet -- sitemap.xml guides/search-index.json && git diff --quiet -- '*.html' && git diff --quiet -- assets/ guides/atlas-offline.json academy/schola-offline.json academy/pagefind paratus images/atlas-thumbs && [ -z "$(git ls-files --others --exclude-standard assets/ academy/pagefind paratus images/atlas-thumbs)" ]; then
             echo "sitemap.xml and search-index.json already in sync — nothing to commit."
             exit 0
           fi
@@ -98,6 +101,7 @@ jobs:
           git add latest_guides.json
           git add academy/schola-offline.json academy/schola-sw.js academy/schola.webmanifest
           git add guides/atlas-offline.json guides/atlas-sw.js guides/atlas.webmanifest
+          git add -A -- images/atlas-thumbs
           git add -A academy/pagefind
           git add -A paratus
           git commit -m "Regenerate sitemap.xml, search index, Calculo and Schola app files, theme files [skip ci]"

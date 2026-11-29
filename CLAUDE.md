@@ -1193,6 +1193,29 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   resolve the marker review; markers checked against the full-size originals). Share card
   `images/og/nephrology-atlas-radiology-og.jpg` (credits the Commons contributors). Run `patch_theme_modes.py` after a rebuild. **Findings and markers reviewed and signed off by a radiologist (Dr. Rivero, November 29, 2026); no review tag is shown.** Radiopaedia, MedPix and
   publisher atlases are never copied (plan: `docs/atlas/radiology-pathology-atlas-plan.md`).
+- **Study tools on every plate (Nov 29 2026, Dr. Rivero), all in `assets/atlas-app.js`:** the plate toolbar has
+  **Save** (device-only list, localStorage `rcm-atlas-fav`; a "Saved plates" button at the end of the sidebar categories opens
+  them as a virtual tab `__saved`, saved cards carry a gold star; `#saved` opens the list), **Test yourself** and **Print**.
+  Quizzes never invent content: plate questions come from the plate's own Key (on the six numbered-key plates: "what does
+  marker N show?") and its signed teaching points ("which statement is the big idea / pitfall / bedside point on this
+  plate?", distractors = the same point from other plates in the category); the toolbar's **Quiz me** asks 10 questions
+  from the current category (or Saved / search results): "which plate is this?" (plate image, title band covered) and
+  "which plate teaches this?". Best scores in localStorage `rcm-atlas-quiz`. Numbered-key plates also get "Hide the key and
+  test yourself" (key text blurred, tap a row to reveal). **Print** builds `#ax-print` (plate, description, key, teaching
+  points, plain words, trial references, link and © line) and shrinks the image (100 to 50 mm) and text (10.5 to 9 pt) until it
+  fits one A4 or Letter page; trial references move to page 2 only when they would push text below 9 pt (3 plates);
+  dark/Dim/E-paper are switched off while printing.
+- **Links between the atlases (Nov 29 2026):** `tools/atlas/atlas_crosslinks.json` (plate id -> `rx` radiology case ids,
+  `px` biopsy case ids; curated by topic; every build stops on an unknown id). Plates show "See it on real images" cards;
+  radiology and biopsy cases show "In the illustrated Atlas" links back (`plate_links()` in `build_radiology.py`, used by
+  `build_pathology.py`). Add a row when a new plate or case shares a topic.
+- **"See it in the Atlas" in guides and Academy modules (Nov 29 2026):** `patch_atlas_links.py` (repo root; idempotent;
+  `--check`, `--report`; run by the sitemap workflow before the Academy search step and by `publish_academy.py`) puts plate
+  cards at the end of `<main>` (Academy: before the "Read next" section), between ATLAS-LINKS markers, `data-pagefind-ignore`,
+  own `<style id="atlas-see-css">` (`[data-theme~="dark"]`, so Dim is not regenerated). Guides: plates whose "Read more in the
+  guides" list names that guide (up to 4; EN/TL/CEB/KAP labels on multilingual guides). Academy modules: `tools/atlas/
+  atlas_academy_match.py` (the module links a guide the plate lists, AND the plate title's distinctive words appear 6+ times
+  in the module text; up to 3). Thumbnails `images/atlas-thumbs/` via `build_atlas.thumb()`. About 396 pages carry it.
 - **Kidney biopsy cases (Nov 29 2026):** `guides/nephrology-atlas-pathology.html`, built by `python3 tools/atlas/build_pathology.py`
   (`--check`; reuses the radiology viewer's CSS and JS from `build_radiology.py`) from `tools/atlas/pathology_cases.py` (groups
   gl / ti / va / tx; findings ONLY from the image and its source's own label: the Commons file title or the PMC figure legend)

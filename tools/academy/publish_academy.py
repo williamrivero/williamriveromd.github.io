@@ -135,6 +135,8 @@ def main():
         VT = importlib.util.module_from_spec(spec); spec.loader.exec_module(VT); sys.argv = sys.argv[:1]; VT.main()  # hero vignette fills its disc
         spec = importlib.util.spec_from_file_location("apply_glossary_terms", Path(__file__).with_name("apply_glossary_terms.py"))
         GT = importlib.util.module_from_spec(spec); spec.loader.exec_module(GT); GT.main([])   # tap-to-define glossary terms
+        spec = importlib.util.spec_from_file_location("patch_atlas_links", Path(__file__).resolve().parents[2] / "patch_atlas_links.py")
+        AL = importlib.util.module_from_spec(spec); spec.loader.exec_module(AL); sys.argv = sys.argv[:1]; AL.main()  # "See it in the Atlas" plate cards
         spec = importlib.util.spec_from_file_location("apply_search", Path(__file__).with_name("apply_search.py"))
         SR = importlib.util.module_from_spec(spec); spec.loader.exec_module(SR); SR.main([])   # Academy-wide search (Pagefind index + dialog)
         spec = importlib.util.spec_from_file_location("build_schola", Path(__file__).with_name("build_schola.py"))

@@ -204,6 +204,21 @@ def main():
         if bad:
             sys.exit(f"build_atlas: unknown reference key(s) {bad} for {pid} (tools/atlas/atlas_trial_refs.json)")
         plates[pid]["refs"] = [tr["refs"][k] for k in keys]
+    sys.path.insert(0, str(Path(__file__).parent))
+    from radiology_cases import CASES as RXC
+    from pathology_cases import CASES as PXC
+    rxt = {c["id"]: c["title"] for c in RXC}; pxt = {c["id"]: c["title"] for c in PXC}
+    xl = json.loads((Path(__file__).with_name("atlas_crosslinks.json")).read_text(encoding="utf-8"))["plates"]
+    for pid, d in xl.items():
+        if pid not in plates:
+            sys.exit(f"build_atlas: crosslinks for unknown plate {pid}")
+        for kind, names, folder in (("rx", rxt, "atlas-radiology"), ("px", pxt, "atlas-pathology")):
+            ids = d.get(kind, [])
+            bad = [i for i in ids if i not in names]
+            if bad:
+                sys.exit(f"build_atlas: unknown {kind} case(s) {bad} for {pid} (tools/atlas/atlas_crosslinks.json)")
+            if ids:
+                plates[pid][kind] = [[i, names[i], f"/images/{folder}/{i}-thumb.webp"] for i in ids]
     dates = dict(data.get("dates", {}))
     for pid, webp in items.items():
         if not dates.get(pid):

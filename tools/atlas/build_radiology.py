@@ -19,6 +19,21 @@ LIC = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC BY-SA 4.
        "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/", "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
        "CC BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/", "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
        "Public domain": ""}
+def plate_links(kind):
+    """case id -> [[plate id, plate title, plate number]] from tools/atlas/atlas_crosslinks.json (kind 'rx' or 'px')."""
+    page = (ROOT / "guides/nephrology-atlas.html").read_text(encoding="utf-8")
+    meta = {m.group(1): (m.group(2), m.group(3).replace("\\'", "'")) for m in re.finditer(
+        r"\{ id:'([a-z]+\d+)', num:'([^']+)', title:'((?:[^'\\]|\\.)*)'", page)}
+    xl = json.loads((ROOT / "tools/atlas/atlas_crosslinks.json").read_text(encoding="utf-8"))["plates"]
+    out = {}
+    for pid, d in xl.items():
+        if pid not in meta:
+            sys.exit(f"crosslinks: unknown plate {pid}")
+        for cid in d.get(kind, []):
+            out.setdefault(cid, []).append([pid, meta[pid][1], meta[pid][0]])
+    return out
+
+
 INDEX = True  # cases checked; Dr. Rivero asked Claude to resolve the review (Nov 29 2026)
 
 CSS = r"""
@@ -97,7 +112,8 @@ function marks(c){fig.querySelectorAll('.rx-mk,.rx-tap').forEach(function(n){n.r
 function creditHTML(c){var lic=c.licUrl?'<a href="'+c.licUrl+'" rel="license noopener" target="_blank">'+c.lic+'</a>':c.lic;
   return 'Image: '+esc(c.author)+(c.src?', '+esc(c.src):'')+' · <a href="'+c.page+'" target="_blank" rel="noopener">Wikimedia Commons</a> · '+lic+'. Changes: resized for the web; numbered markers are a separate overlay added by renalcarematters.com.';}
 function explore(c){var k=c.markers.map(function(m,i){return '<li><i>'+(i+1)+'</i>'+esc(m[2])+'</li>';}).join('');
-  info.innerHTML='<div class="rx-mod">'+esc(c.gname)+'</div><h2>'+esc(c.title)+'</h2><ul class="rx-keys">'+k+'</ul><h3>What the image shows</h3><ul>'+c.findings.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul><h3>Why it looks this way</h3><p>'+esc(c.why)+'</p><h3>Teaching points</h3><ul>'+c.teach.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>';}
+  info.innerHTML='<div class="rx-mod">'+esc(c.gname)+'</div><h2>'+esc(c.title)+'</h2><ul class="rx-keys">'+k+'</ul><h3>What the image shows</h3><ul>'+c.findings.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul><h3>Why it looks this way</h3><p>'+esc(c.why)+'</p><h3>Teaching points</h3><ul>'+c.teach.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'
+    +(c.plates&&c.plates.length?'<h3>In the illustrated Atlas</h3><ul class="rx-pl">'+c.plates.map(function(p){return '<li><a href="nephrology-atlas.html#'+p[0]+'">Plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>':'');}
 function flash(c){revealed=false;fig.classList.add('nomk');
   info.innerHTML='<div class="rx-mod">'+esc(c.gname)+' · Flashcard</div><h2>What is this?</h2><p>Read the image yourself first: what is abnormal, and where?</p><button type="button" class="rx-btn" data-x="reveal">Reveal the answer</button><button type="button" class="rx-btn ghost" data-x="next">Next card ›</button><div data-x="ans" hidden></div>';}
 function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
@@ -151,6 +167,10 @@ def main():
     _s = json.loads((ROOT / "data/atlas-radiology/sources-pilot.json").read_text()); _s = _s["items"] if isinstance(_s, dict) else _s
     src = {i["id"]: i for i in _s}
     gname = dict(GROUPS)
+    PL = plate_links("rx")
+    bad = set(PL) - {c["id"] for c in CASES}
+    if bad:
+        sys.exit(f"crosslinks: unknown radiology case(s) {sorted(bad)}")
     data = []
     for c in CASES:
         s = src[c["id"]]
@@ -162,7 +182,7 @@ def main():
                          findings=c["findings"], why=c["why"], teach=c["teach"], markers=c["markers"],
                          img=f"/images/atlas-radiology/{c['id']}.webp", thumb=f"/images/atlas-radiology/{c['id']}-thumb.webp",
                          full=f"/images/atlas-radiology/{c['id']}.webp", w=w, h=h, alt=f"{gname[c['id'].split('-')[0]]}: {c['title']}",
-                         author=s["author"], src=srcline, page=s["page"], lic=s["license"], licUrl=LIC.get(s["license"], "")))
+                         author=s["author"], src=srcline, page=s["page"], lic=s["license"], licUrl=LIC.get(s["license"], ""), plates=PL.get(c["id"], [])))
     t3 = SRC3D.read_text(encoding="utf-8")
     head = t3[t3.index("<head>") + 6:t3.index("<style>")]
     head = re.sub(r"<title>.*?</title>", "<title>Radiology · Nephrology Visual Atlas</title>", head)

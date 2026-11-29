@@ -67,7 +67,7 @@
   function findTab(id) {
     var ks = Object.keys(TABS);
     for (var i = 0; i < ks.length; i++) {
-      if (ks[i] === ALL) continue;
+      if (ks[i] === ALL || ks[i] === '__saved') continue;
       var secs = TABS[ks[i]].sections;
       for (var j = 0; j < secs.length; j++) for (var m = 0; m < secs[j].items.length; m++) if (secs[j].items[m].id === id) return ks[i];
     }
@@ -107,6 +107,9 @@
   bar.innerHTML = '<button type="button" class="ax-btn" data-ax="zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>'
     + '<button type="button" class="ax-btn" data-ax="share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>'
     + '<button type="button" class="ax-btn" data-ax="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/></svg>Copy link</button>'
+    + '<button type="button" class="ax-btn" data-ax="fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Save</span></button>'
+    + '<button type="button" class="ax-btn" data-ax="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>Test yourself</button>'
+    + '<button type="button" class="ax-btn" data-ax="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Print</button>'
     + '<span class="ax-toast" aria-live="polite"></span>';
   var meta = document.querySelector('.detail-meta-row');
   if (meta) meta.parentNode.insertBefore(bar, meta);
@@ -122,6 +125,9 @@
     var b = e.target.closest('[data-ax]'); if (!b) return; var it = cur(); if (!it) return;
     var a = b.getAttribute('data-ax');
     if (a === 'zoom') return viewer();
+    if (a === 'fav') return toggleFav(it);
+    if (a === 'quiz') return quizPlate(it);
+    if (a === 'print') return printPlate(it);
     if (a === 'share' && navigator.share) { navigator.share({ title: 'Plate ' + it.num + ': ' + it.title, url: plateUrl(it) }).catch(function () {}); return; }
     copy(plateUrl(it)).then(function () { toast('Link copied'); }, function () { toast(plateUrl(it)); });
   });
@@ -131,6 +137,15 @@
     var it = cur(); if (!it) return;
     var x = X.plates[it.id] || {}, h = '';
     if (x.plain) h += '<div class="ax-plain"><div class="ax-lab">In plain words</div><p>' + esc(x.plain) + '</p></div>';
+    if ((x.rx && x.rx.length) || (x.px && x.px.length)) {
+      var cs = function (arr, page, kind) {
+        return (arr || []).map(function (c) {
+          return '<a class="ax-case" href="' + page + '#' + esc(c[0]) + '"><img src="' + esc(c[2]) + '" alt="" loading="lazy" width="120" height="68" onerror="this.style.visibility=\'hidden\'"><span><em>' + kind + '</em>' + esc(c[1]) + '</span></a>';
+        }).join('');
+      };
+      h += '<div class="ax-real"><div class="ax-lab">See it on real images</div><div class="ax-cases">'
+        + cs(x.rx, 'nephrology-atlas-radiology.html', 'Radiology') + cs(x.px, 'nephrology-atlas-pathology.html', 'Biopsy') + '</div></div>';
+    }
     if (x.guides && x.guides.length) {
       h += '<div class="ax-rel"><div class="ax-lab">Read more in the guides</div>' + x.guides.map(function (g) {
         var t = unent(g[1]).replace(/\s*[|·–-]\s*(Renal Care Matters|W\.? ?Rivero.*)$/i, '');
@@ -144,6 +159,7 @@
     }
     var d = X.dates[it.id]; if (d) h += '<p class="ax-date">Plate ' + esc(it.num) + ' · added to the Atlas ' + esc(fmtMonth(d)) + '</p>';
     extra.innerHTML = h;
+    if (keyBtn) { favState(it); keyPrep(it); }
   };
   if ($('detail-view').classList.contains('visible')) window.populateDetail();
 
@@ -193,6 +209,246 @@
     else if (/^Arrow/.test(e.key)) e.stopPropagation();
   }, true);
 
+  /* ── saved plates (this device only: localStorage rcm-atlas-fav) ───────── */
+  var FAV = 'rcm-atlas-fav', SAV = '__saved', BYID = {};
+  Object.keys(TABS).forEach(function (k) {
+    if (k === ALL) return;
+    TABS[k].sections.forEach(function (sec) { sec.items.forEach(function (it) { BYID[it.id] = it; it.__tab = k; }); });
+  });
+  function favs() { try { var a = JSON.parse(localStorage.getItem(FAV) || '[]'); return Array.isArray(a) ? a.filter(function (id) { return BYID[id]; }) : []; } catch (e) { return []; } }
+  function setFavs(a) { try { localStorage.setItem(FAV, JSON.stringify(a)); } catch (e) {} }
+  function isFav(id) { return favs().indexOf(id) >= 0; }
+  TABS[SAV] = { sections: [] };
+  function rebuildSaved() {
+    var items = favs().map(function (id) { return BYID[id]; });
+    TABS[SAV].sections = items.length ? [{ title: 'Saved plates', badge: items.length + ' saved', badgeClass: 'sb-teal', items: items }] : [];
+  }
+  var cats = document.querySelector('.atlas-sidebar-cats'), savBtn = null;
+  if (cats) {
+    savBtn = document.createElement('button'); savBtn.type = 'button'; savBtn.className = 'tab-btn ax-savtab'; savBtn.setAttribute('aria-selected', 'false');
+    savBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Saved plates<span class="tab-count" id="ax-savcount">0</span>';
+    savBtn.addEventListener('click', function () { rebuildSaved(); switchTab(SAV, savBtn); });
+    cats.appendChild(savBtn);
+  }
+  function favCount() { var c = $('ax-savcount'); if (c) c.textContent = favs().length; }
+  favCount();
+  function favState(it) {
+    var b = bar.querySelector('[data-ax="fav"]'); if (!b || !it) return;
+    var on = isFav(it.id); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('ax-on', on);
+    b.querySelector('span').textContent = on ? 'Saved' : 'Save';
+  }
+  function toggleFav(it) {
+    var a = favs(), i = a.indexOf(it.id);
+    if (i >= 0) a.splice(i, 1); else a.unshift(it.id);
+    setFavs(a); favState(it); favCount(); toast(i >= 0 ? 'Removed from saved plates' : 'Saved on this device');
+  }
+  var r2 = window.renderCards;
+  window.renderCards = function () {
+    if (currentTab === SAV) rebuildSaved();
+    r2();
+    var box = $('cards-container'); if (!box) return;
+    if (currentTab === SAV && !currentItems.length && !(input && input.value.trim())) {
+      box.innerHTML = '<div class="empty-state ax-empty"><p><b>No saved plates yet.</b> Open any plate and tap <b>Save</b>; saved plates stay on this device and appear here.</p></div>';
+    }
+    var f = favs();
+    box.querySelectorAll('[data-idx]').forEach(function (el) { var it = currentItems[+el.getAttribute('data-idx')]; if (it && f.indexOf(it.id) >= 0) el.classList.add('ax-is-fav'); });
+  };
+  var c2 = window.closeDetail;
+  window.closeDetail = function () { c2(); if (currentTab === SAV) window.renderCards(); };
+  if (location.hash === '#saved' && savBtn) savBtn.click();
+
+  /* ── "Key to the figure": cover the key and test yourself ─────────────── */
+  var keyHidden = false, keyBtn = document.createElement('button');
+  keyBtn.type = 'button'; keyBtn.className = 'ax-keybtn'; keyBtn.hidden = true;
+  var keyH = $('detail-key-h');
+  if (keyH) keyH.parentNode.insertBefore(keyBtn, keyH.nextSibling);
+  function keyLabel() { keyBtn.textContent = keyHidden ? 'Show the key' : 'Hide the key and test yourself'; keyBtn.setAttribute('aria-pressed', keyHidden ? 'true' : 'false'); }
+  function splitKey(t) { var m = /^([0-9][0-9–\-, ]*)\s+(.*)$/.exec(t); return m ? [m[1].trim(), m[2]] : ['', t]; }
+  function keyPrep(it) {
+    var ul = $('detail-steps'), has = !!(it && it.key && it.key.length);
+    keyBtn.hidden = !has; if (!ul) return;
+    ul.classList.toggle('ax-hidekey', has && keyHidden);
+    if (!has) return;
+    keyLabel();
+    ul.querySelectorAll('li').forEach(function (li, i) {
+      var p = splitKey(it.key[i] || ''), num = li.querySelector('.step-num');
+      li.innerHTML = ''; if (num) li.appendChild(num);
+      li.insertAdjacentHTML('beforeend', (p[0] ? '<b class="ax-kn">' + esc(p[0]) + '</b> ' : '') + '<span class="ax-kt">' + esc(p[1]) + '</span>');
+      li.tabIndex = 0;
+    });
+  }
+  keyBtn.addEventListener('click', function () { keyHidden = !keyHidden; keyPrep(cur()); });
+  var stepsUl = $('detail-steps');
+  if (stepsUl) {
+    stepsUl.addEventListener('click', function (e) { var li = e.target.closest('li'); if (li && stepsUl.classList.contains('ax-hidekey')) li.classList.toggle('ax-rev'); });
+    stepsUl.addEventListener('keydown', function (e) { var li = e.target.closest('li'); if (li && (e.key === 'Enter' || e.key === ' ') && stepsUl.classList.contains('ax-hidekey')) { e.preventDefault(); li.classList.toggle('ax-rev'); } });
+  }
+
+  /* ── quizzes: questions are drawn only from the plates' own key and signed teaching points ── */
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function itemsOf(k) { var out = []; (TABS[k] ? TABS[k].sections : []).forEach(function (s) { out = out.concat(s.items); }); return out; }
+  function allItems() { return Object.keys(BYID).map(function (id) { return BYID[id]; }); }
+  function tp(it, k) { var f = (it.teach || []).filter(function (x) { return x.k === k; })[0]; return f ? f.t : ''; }
+  var TPQ = { 'Big idea': 'the big idea', 'Pitfall': 'the pitfall', 'At the bedside': 'the bedside point' };
+  function plateQuestions(it) {
+    var qs = [];
+    if (it.key && it.key.length >= 4) {
+      var ks = it.key.map(splitKey).filter(function (p) { return p[0]; });
+      shuffle(ks).slice(0, 4).forEach(function (p) {
+        var d = shuffle(ks.filter(function (o) { return o !== p; })).slice(0, 3).map(function (o) { return o[1]; });
+        if (d.length === 3) qs.push({ img: it, prompt: 'On this plate, what does marker ' + p[0] + ' show?', options: shuffle([p[1]].concat(d)), answer: p[1] });
+      });
+    }
+    var pool = itemsOf(it.__tab).filter(function (o) { return o !== it && o.teach && o.teach.length; });
+    if (pool.length < 3) pool = allItems().filter(function (o) { return o !== it && o.teach && o.teach.length; });
+    Object.keys(TPQ).forEach(function (k) {
+      var mine = tp(it, k); if (!mine) return;
+      var d = shuffle(pool).map(function (o) { return tp(o, k); }).filter(function (t) { return t && t !== mine; }).slice(0, 3);
+      if (d.length === 3) qs.push({ prompt: 'Which statement is ' + TPQ[k] + ' on this plate?', sub: 'Plate ' + it.num + ' · ' + it.title, options: shuffle([mine].concat(d)), answer: mine, long: true });
+    });
+    return qs;
+  }
+  function scopeQuestions(k) {
+    var items = itemsOf(k).filter(function (o) { return o.teach && o.teach.length; });
+    if (items.length < 4) items = allItems().filter(function (o) { return o.teach && o.teach.length; });
+    var qs = [];
+    shuffle(items).slice(0, 10).forEach(function (it, i) {
+      var others = items.filter(function (o) { return o !== it; });
+      var near = others.filter(function (o) { return o.__tab === it.__tab; });
+      var d = shuffle(near.length >= 3 ? near : others).slice(0, 3).map(function (o) { return o.title; });
+      var opts = shuffle([it.title].concat(d));
+      if (i % 2 === 0) qs.push({ img: it, cover: true, prompt: 'Which plate is this?', options: opts, answer: it.title, open: it });
+      else {
+        var k2 = shuffle(Object.keys(TPQ)).filter(function (kk) { return tp(it, kk); })[0];
+        qs.push({ quote: tp(it, k2), prompt: 'Which plate teaches this?', options: opts, answer: it.title, open: it });
+      }
+    });
+    return qs;
+  }
+  var QZ = null, qs = [], qi = 0, score = 0, qscope = '', qtitle = '';
+  var BEST = 'rcm-atlas-quiz';
+  function best(sc, v) { var b = {}; try { b = JSON.parse(localStorage.getItem(BEST) || '{}') || {}; } catch (e) {} if (v != null) { if (!(b[sc] >= v)) b[sc] = v; try { localStorage.setItem(BEST, JSON.stringify(b)); } catch (e) {} } return b[sc]; }
+  function quizUI() {
+    if (QZ) return QZ;
+    QZ = document.createElement('div'); QZ.className = 'axq'; QZ.setAttribute('role', 'dialog'); QZ.setAttribute('aria-modal', 'true'); QZ.setAttribute('aria-labelledby', 'axq-t');
+    QZ.innerHTML = '<div class="axq-box"><div class="axq-top"><div><div class="axq-k" id="axq-t"></div><div class="axq-p" aria-live="polite"></div></div><button type="button" class="axq-x" aria-label="Close">&times;</button></div><div class="axq-body"></div></div>';
+    document.body.appendChild(QZ);
+    QZ.querySelector('.axq-x').addEventListener('click', quizClose);
+    QZ.addEventListener('click', function (e) {
+      if (e.target === QZ) return quizClose();
+      var o = e.target.closest('[data-o]'); if (o && !o.disabled) return answer(+o.getAttribute('data-o'));
+      var a = e.target.closest('[data-q]'); if (!a) return;
+      var w = a.getAttribute('data-q');
+      if (w === 'next') { qi++; draw(); }
+      else if (w === 'again') { qs = qscope === 'plate' ? shuffle(plateQuestions(cur())) : scopeQuestions(qscope); qi = 0; score = 0; draw(); }
+      else if (w === 'close') quizClose();
+      else if (w === 'open') { var id = a.getAttribute('data-id'); quizClose(); openId(id); }
+    });
+    window.addEventListener('keydown', function (e) { if (QZ.classList.contains('axq-on') && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); quizClose(); } }, true);
+    return QZ;
+  }
+  function quizOpen(title, sc, list) {
+    if (!list.length) { toast('Not enough material for a quiz here yet'); return; }
+    quizUI(); qtitle = title; qscope = sc; qs = list; qi = 0; score = 0;
+    QZ.querySelector('.axq-k').textContent = title;
+    QZ.classList.add('axq-on'); document.documentElement.classList.add('ax-v-lock'); draw();
+  }
+  function quizClose() { if (!QZ) return; QZ.classList.remove('axq-on'); document.documentElement.classList.remove('ax-v-lock'); }
+  function pic(it, cover) {
+    return '<div class="axq-img' + (cover ? ' axq-cover' : '') + '"><picture><source srcset="' + esc(it.webp) + '" type="image/webp"><img src="' + esc(it.png) + '" alt="Plate image for this question"></picture>' + (cover ? '<span>Title hidden</span>' : '') + '</div>';
+  }
+  function draw() {
+    var body = QZ.querySelector('.axq-body'), pr = QZ.querySelector('.axq-p');
+    if (qi >= qs.length) {
+      var b = best(qscope, score);
+      pr.textContent = 'Finished';
+      body.innerHTML = '<div class="axq-end"><div class="axq-score">' + score + '<small> of ' + qs.length + '</small></div><p>' + (score === qs.length ? 'Every answer right.' : score >= qs.length * 0.7 ? 'Good work.' : 'Review the plates and try another round.') + '</p>'
+        + (b != null ? '<p class="axq-best">Your best on this quiz: ' + b + ' of ' + qs.length + ' (this device)</p>' : '')
+        + '<div class="axq-acts"><button type="button" class="at-btn" data-q="again">New round</button><button type="button" class="at-btn at-ghost" data-q="close">Close</button></div></div>';
+      body.querySelector('[data-q="again"]').focus(); return;
+    }
+    var q = qs[qi];
+    pr.textContent = 'Question ' + (qi + 1) + ' of ' + qs.length + ' · ' + score + ' right';
+    body.innerHTML = (q.img ? pic(q.img, q.cover) : '') + (q.quote ? '<blockquote class="axq-quote">' + esc(q.quote) + '</blockquote>' : '')
+      + '<h3 class="axq-q">' + esc(q.prompt) + '</h3>' + (q.sub ? '<p class="axq-sub">' + esc(q.sub) + '</p>' : '')
+      + '<div class="axq-opts' + (q.long ? ' axq-long' : '') + '">' + q.options.map(function (o, i) { return '<button type="button" data-o="' + i + '">' + esc(o) + '</button>'; }).join('') + '</div>'
+      + '<div class="axq-fb" aria-live="polite"></div>';
+    var first = body.querySelector('[data-o]'); if (first) first.focus();
+    body.scrollTop = 0;
+  }
+  function answer(i) {
+    var q = qs[qi], body = QZ.querySelector('.axq-body'), ok = q.options[i] === q.answer;
+    if (ok) score++;
+    body.querySelectorAll('[data-o]').forEach(function (b, j) { b.disabled = true; if (q.options[j] === q.answer) b.classList.add('axq-right'); else if (j === i) b.classList.add('axq-wrong'); });
+    var fb = body.querySelector('.axq-fb');
+    fb.innerHTML = '<p class="' + (ok ? 'axq-okt' : 'axq-not') + '">' + (ok ? 'Correct.' : 'Not quite. The right answer is highlighted.') + '</p>'
+      + (q.open ? '<button type="button" class="at-btn at-ghost" data-q="open" data-id="' + esc(q.open.id) + '">Open Plate ' + esc(q.open.num) + '</button>' : '')
+      + '<button type="button" class="at-btn" data-q="next">' + (qi + 1 < qs.length ? 'Next question' : 'See my score') + '</button>';
+    QZ.querySelector('.axq-p').textContent = 'Question ' + (qi + 1) + ' of ' + qs.length + ' · ' + score + ' right';
+    fb.querySelector('[data-q="next"]').focus();
+  }
+  function quizPlate(it) { quizOpen('Test yourself · Plate ' + it.num, 'plate', shuffle(plateQuestions(it))); }
+  function quizScope() {
+    var k = currentTab, name = k === SAV ? 'Saved plates' : k === ALL ? 'All plates' : (TAB_LABEL[k] || k);
+    quizOpen('Quiz · ' + name, k, scopeQuestions(k));
+  }
+  var tb = document.querySelector('.toolbar'), cl = $('count-lbl');
+  if (tb && cl) {
+    var qb = document.createElement('button'); qb.type = 'button'; qb.className = 'ax-btn ax-quizbtn';
+    qb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>Quiz me';
+    qb.title = 'Ten questions from this category: name the plate, match the teaching point';
+    qb.addEventListener('click', quizScope);
+    tb.insertBefore(qb, cl);
+  }
+
+  /* ── one-page print of a single plate ─────────────────────────────────── */
+  var PRINT = null;
+  function printPlate(it) {
+    var x = X.plates[it.id] || {};
+    if (!PRINT) { PRINT = document.createElement('div'); PRINT.id = 'ax-print'; document.body.appendChild(PRINT); }
+    var key = (it.key && it.key.length) ? '<h2>Key to the figure</h2><ul class="axp-key">' + it.key.map(function (k) { var p = splitKey(k); return '<li>' + (p[0] ? '<b>' + esc(p[0]) + '</b> ' : '') + esc(p[1]) + '</li>'; }).join('') + '</ul>' : '';
+    var teach = (it.teach && it.teach.length) ? '<h2>Teaching points</h2><dl class="axp-teach">' + it.teach.map(function (t) { return '<dt>' + esc(t.k) + '</dt><dd>' + esc(t.t) + '</dd>'; }).join('') + '</dl>' : '';
+    var refs = (x.refs && x.refs.length) ? '<div class="axp-refsec"><h2>Trial references</h2><ol class="axp-refs">' + x.refs.map(function (r) { return '<li>' + r.replace(/<a [^>]*>([^<]*)<\/a>/g, '$1') + '</li>'; }).join('') + '</ol></div>' : '';
+    PRINT.innerHTML = '<div class="axp-top"><span>Nephrology Visual Atlas · ' + esc(TAB_LABEL[it.__tab] || '') + '</span><span>Plate ' + esc(it.num) + '</span></div>'
+      + '<h1>' + esc(it.title) + '</h1>'
+      + '<div class="axp-fig"><img src="' + esc(it.webp) + '" alt="' + esc(it.alt || it.title) + '"></div>'
+      + (it.desc ? '<p class="axp-desc">' + esc(it.desc) + '</p>' : '') + key + teach
+      + (x.plain ? '<p class="axp-plain"><b>In plain words.</b> ' + esc(x.plain) + '</p>' : '') + refs
+      + '<div class="axp-foot"><span>renalcarematters.com/guides/nephrology-atlas#' + esc(it.id) + '</span><span>© 2026 renalcarematters.com · For education; not a substitute for clinical judgment</span></div>';
+    fitPrint();
+    var img = PRINT.querySelector('img');
+    var go = function () { fitPrint(); lightForPrint(true); document.documentElement.classList.add('ax-printing'); setTimeout(function () { window.print(); }, 60); };
+    if (img.complete && img.naturalWidth) go(); else { img.onload = go; img.onerror = go; }
+  }
+  // fit on one page: measure at the printable width of A4 / Letter (about 186 mm x 250 mm). The plate, its text and
+  // teaching points always share page 1 (text no smaller than 9 pt); trial references follow on page 2 only if they
+  // would push the text below that.
+  function fitPrint() {
+    var steps = [[100, 10.5], [88, 10.5], [76, 10], [66, 10], [58, 9.5], [50, 9]], refs = PRINT.querySelector('.axp-refsec');
+    PRINT.classList.add('axp-measure');
+    if (refs) refs.classList.remove('axp-p2');
+    var fit = function (withRefs) {
+      if (refs) refs.style.display = withRefs ? '' : 'none';
+      for (var i = 0; i < steps.length; i++) {
+        PRINT.style.setProperty('--axp-img', steps[i][0] + 'mm'); PRINT.style.setProperty('--axp-fs', steps[i][1] + 'pt');
+        if (PRINT.scrollHeight <= 940) return true;
+      }
+      return false;
+    };
+    if (refs && !fit(true)) { fit(false); refs.classList.add('axp-p2'); }
+    if (refs) refs.style.display = '';
+    if (!refs) fit(false);
+    PRINT.classList.remove('axp-measure');
+  }
+  var themeSaved = null;
+  function lightForPrint(on) {
+    var d = document.documentElement;
+    if (on) { themeSaved = [d.getAttribute('data-theme'), d.getAttribute('data-shade')]; d.removeAttribute('data-theme'); d.removeAttribute('data-shade'); }
+    else if (themeSaved) { if (themeSaved[0]) d.setAttribute('data-theme', themeSaved[0]); if (themeSaved[1]) d.setAttribute('data-shade', themeSaved[1]); themeSaved = null; }
+  }
+  window.addEventListener('afterprint', function () { document.documentElement.classList.remove('ax-printing'); lightForPrint(false); });
+  if ($('detail-view').classList.contains('visible')) window.populateDetail();
+
   /* ── styles ───────────────────────────────────────────────────────────── */
   var css = ''
     + 'html.ax-searching #filter-group{display:none}'
@@ -229,7 +485,55 @@
     + '.ax-v-orig{color:#fde68a!important;font-weight:700;white-space:nowrap}'
     + '.ax-v-x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:28px;line-height:1;cursor:pointer}'
     + '.ax-v-hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:rgba(255,255,255,.7);font:500 12.5px Inter,system-ui,sans-serif;pointer-events:none}'
-    + '@media print{.ax-actions,.ax-v{display:none!important}}';
+    + '.ax-btn.ax-on{background:#fff7e0;border-color:#b8860b;color:#7a5a00}.ax-btn.ax-on svg{fill:#e0a800;stroke:#b8860b}'
+    + 'html[data-theme~="dark"] .ax-btn.ax-on{background:#3a2f12;border-color:#d4a72c;color:#ffe08a}'
+    + '.ax-quizbtn{margin-left:auto;min-height:34px}'
+    + '.ax-is-fav .thumb-img-wrap::after,.ax-is-fav .list-thumb::after{content:"\\2605";position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:#fff7e0;color:#b8860b;font:700 14px/24px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}'
+    + '.ax-is-fav .thumb-img-wrap,.ax-is-fav .list-thumb{position:relative}'
+    + '.ax-empty p{max-width:460px;margin:0 auto;line-height:1.6}'
+    + '.ax-keybtn{display:inline-flex;margin:0 0 10px;min-height:34px;padding:0 14px;border:1px dashed #1a6b72;border-radius:999px;background:transparent;color:#1a6b72;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}.ax-keybtn[hidden]{display:none}'
+    + 'html[data-theme~="dark"] .ax-keybtn{color:#7fd1d6;border-color:#7fd1d6}'
+    + '.ax-kn{font-family:Inter,system-ui,sans-serif;margin-right:4px}'
+    + '#detail-steps.ax-hidekey li{cursor:pointer}#detail-steps.ax-hidekey .ax-kt{filter:blur(6px);user-select:none;transition:filter .15s}#detail-steps.ax-hidekey li.ax-rev .ax-kt{filter:none}'
+    + '.ax-real{margin:0 0 14px}.ax-real .ax-lab{color:#3b1f4a}.ax-cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}'
+    + '.ax-case{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--border,#d8dee8);border-radius:10px;background:var(--surface,#fff);text-decoration:none!important;color:var(--navy,#1f3864)!important;font:700 13px/1.3 Inter,system-ui,sans-serif}'
+    + '.ax-case:hover{border-color:#3b1f4a}.ax-case img{width:84px;height:48px;object-fit:cover;border-radius:6px;background:#111;flex:0 0 auto}.ax-case em{display:block;font:800 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#7a4b93;margin-bottom:2px}'
+    + 'html[data-theme~="dark"] .ax-real .ax-lab{color:#d9b8ec}html[data-theme~="dark"] .ax-case{background:#1a2535;border-color:#334155;color:#e6edf6!important}html[data-theme~="dark"] .ax-case em{color:#d9b8ec}'
+    + '.axq{position:fixed;inset:0;z-index:100006;background:rgba(10,18,32,.62);display:none;align-items:center;justify-content:center;padding:16px}.axq.axq-on{display:flex}'
+    + '.axq-box{width:min(760px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--text,#1e2a38);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}'
+    + '.axq-top{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border,#d8dee8);background:linear-gradient(180deg,#f8f3fb,#fff)}.axq-top>div{flex:1}'
+    + '.axq-k{font:800 15px/1.3 Inter,system-ui,sans-serif;color:#3b1f4a}.axq-p{font:600 12.5px Manrope,system-ui,sans-serif;color:#5b6678;margin-top:3px}'
+    + '.axq-x{width:40px;height:40px;border-radius:50%;border:0;background:rgba(59,31,74,.08);color:#3b1f4a;font-size:26px;line-height:1;cursor:pointer}'
+    + '.axq-body{padding:16px 18px 20px;overflow-y:auto}'
+    + '.axq-img{position:relative;margin:0 0 12px;background:#fff;border:1px solid var(--border,#d8dee8);border-radius:10px;overflow:hidden}.axq-img img{display:block;width:100%;max-height:42vh;object-fit:contain}'
+    + '.axq-cover::before{content:"";position:absolute;left:0;right:0;top:0;height:15%;background:#3b1f4a;z-index:1}.axq-cover span{position:absolute;z-index:2;left:0;right:0;top:0;height:15%;display:flex;align-items:center;justify-content:center;color:#f1c780;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}'
+    + '.axq-quote{margin:0 0 12px;padding:12px 14px;border-left:4px solid #3b1f4a;background:#f8f3fb;border-radius:8px;font:500 15px/1.6 Manrope,system-ui,sans-serif;color:#1e2a38}'
+    + '.axq-q{font:800 17px/1.35 Inter,system-ui,sans-serif;margin:0 0 4px}.axq-sub{font:500 13px Manrope,system-ui,sans-serif;color:#5b6678;margin:0 0 10px}'
+    + '.axq-opts{display:grid;gap:8px;margin:10px 0 0}.axq-opts button{text-align:left;min-height:44px;padding:10px 14px;border:1px solid var(--border,#d8dee8);border-radius:10px;background:var(--surface,#fff);color:var(--text,#1e2a38);font:600 14.5px/1.4 Manrope,system-ui,sans-serif;cursor:pointer}'
+    + '.axq-long button{font-weight:500;font-size:14px;line-height:1.5}.axq-opts button:hover:not(:disabled){border-color:#3b1f4a}.axq-opts button:focus-visible{outline:3px solid #b8860b;outline-offset:2px}'
+    + '.axq-opts .axq-right{border-color:#2e6b3e;background:#e8f5ec;box-shadow:inset 4px 0 0 #2e6b3e}.axq-opts .axq-wrong{border-color:#b91c1c;background:#fdecec;box-shadow:inset 4px 0 0 #b91c1c}'
+    + '.axq-fb{margin-top:12px}.axq-fb p{font:700 14px Inter,system-ui,sans-serif;margin:0 0 10px}.axq-okt{color:#2e6b3e}.axq-not{color:#b91c1c}'
+    + '.axq-end{text-align:center;padding:8px 0}.axq-score{font:800 52px/1 Inter,system-ui,sans-serif;color:#3b1f4a}.axq-score small{font-size:20px;color:#5b6678}.axq-end p{font:500 15px Manrope,system-ui,sans-serif;margin:10px 0}.axq-best{color:#5b6678;font-size:13px!important}.axq-acts{margin-top:12px}'
+    + 'html[data-theme~="dark"] .axq-box{background:#141c2a;color:#e6edf6}html[data-theme~="dark"] .axq-top{background:#1d1630;border-color:#334155}html[data-theme~="dark"] .axq-k,html[data-theme~="dark"] .axq-score{color:#e2c6f3}'
+    + 'html[data-theme~="dark"] .axq-p,html[data-theme~="dark"] .axq-sub,html[data-theme~="dark"] .axq-best,html[data-theme~="dark"] .axq-score small{color:#a9b4c6}html[data-theme~="dark"] .axq-x{background:rgba(255,255,255,.1);color:#fff}'
+    + 'html[data-theme~="dark"] .axq-opts button{background:#1a2535;border-color:#334155;color:#e6edf6}html[data-theme~="dark"] .axq-quote{background:#1d1630;color:#e6edf6}'
+    + 'html[data-theme~="dark"] .axq-opts .axq-right{background:#163322;border-color:#5fbf86}html[data-theme~="dark"] .axq-opts .axq-wrong{background:#3a1616;border-color:#f87171}html[data-theme~="dark"] .axq-okt{color:#7fd3a0}html[data-theme~="dark"] .axq-not{color:#fca5a5}'
+    + '@media (max-width:640px){.axq{padding:0;align-items:stretch}.axq-box{max-height:none;height:100%;border-radius:0}.ax-quizbtn{margin-left:0}}'
+    + '#ax-print{display:none}'
+    + '#ax-print.axp-measure{display:block;position:absolute;left:-10000px;top:0;width:703px;visibility:hidden}'
+    + '#ax-print{--axp-img:100mm;--axp-fs:10.5pt;font:400 var(--axp-fs)/1.42 Manrope,Arial,sans-serif;color:#111}'
+    + '#ax-print .axp-top{display:flex;justify-content:space-between;font:700 8.5pt Inter,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#3b1f4a;border-bottom:1.5pt solid #3b1f4a;padding-bottom:3pt;margin-bottom:6pt}'
+    + '#ax-print h1{font:800 calc(var(--axp-fs) * 1.55)/1.2 Inter,Arial,sans-serif;margin:0 0 6pt;color:#111}'
+    + '#ax-print h2{font:800 calc(var(--axp-fs) * .95)/1.2 Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#3b1f4a;margin:7pt 0 3pt}'
+    + '#ax-print .axp-fig{text-align:center;margin:0 0 6pt}#ax-print .axp-fig img{max-width:100%;max-height:var(--axp-img);object-fit:contain}'
+    + '#ax-print p{margin:0 0 4pt}#ax-print .axp-key{margin:0;padding-left:0;list-style:none;columns:2;column-gap:14pt}#ax-print .axp-key li{break-inside:avoid;margin:0 0 2pt}'
+    + '#ax-print .axp-teach{display:grid;grid-template-columns:auto 1fr;gap:2pt 8pt;margin:0}#ax-print .axp-teach dt{font-weight:800;font-family:Inter,Arial,sans-serif;color:#3b1f4a}#ax-print .axp-teach dd{margin:0}'
+    + '#ax-print .axp-plain{margin-top:5pt;padding:4pt 6pt;border-left:2.5pt solid #2e6b3e;background:#f2f8f4}'
+    + '#ax-print .axp-refsec.axp-p2{break-before:page}#ax-print .axp-p2 .axp-refs{font-size:9pt}'
+    + '#ax-print .axp-refs{margin:0;padding-left:14pt;font-size:calc(var(--axp-fs) * .82);line-height:1.3}#ax-print .axp-refs li{margin:0 0 1.5pt}'
+    + '#ax-print .axp-foot{display:flex;justify-content:space-between;gap:10pt;margin-top:7pt;padding-top:3pt;border-top:.75pt solid #999;font:500 7.5pt Inter,Arial,sans-serif;color:#444}'
+    + '@media print{html.ax-printing body>*:not(#ax-print){display:none!important}html.ax-printing #ax-print{display:block!important}html.ax-printing,html.ax-printing body{background:#fff!important;filter:none!important}@page{margin:12mm}}'
+    + '@media print{.ax-actions,.ax-v,.axq,.ax-keybtn,.ax-quizbtn{display:none!important}}';
   var st = document.createElement('style'); st.id = 'atlas-app-css'; st.textContent = css; document.head.appendChild(st);
 
   /* ── the Atlas app: install + one complete offline download ───────────── */

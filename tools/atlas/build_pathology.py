@@ -47,6 +47,10 @@ def main():
     src = {i["id"]: i for i in json.loads((ROOT / "data/atlas-pathology/sources-pilot.json").read_text())["items"]}
     gname = dict(GROUPS)
     data = []
+    PL = R.plate_links("px")
+    bad = set(PL) - {c["id"] for c in CASES}
+    if bad:
+        sys.exit(f"crosslinks: unknown pathology case(s) {sorted(bad)}")
     for c in CASES:
         s = src.get(c["id"]) or src[c["id"].replace("-figure-2", "")]
         fig = "Figure 2" if c["id"].endswith("-figure-2") else ("Figure 1" if c["id"] == "path-oxalate" else None)
@@ -55,7 +59,7 @@ def main():
                          findings=c["findings"], why=c["why"], teach=c["teach"], markers=c["markers"],
                          img=f"/images/atlas-pathology/{c['id']}.webp", thumb=f"/images/atlas-pathology/{c['id']}-thumb.webp",
                          full=f"/images/atlas-pathology/{c['id']}.webp", w=w, h=h, alt=f"Kidney biopsy: {c['title']}",
-                         cred=credit(s, fig)))
+                         cred=credit(s, fig), plates=PL.get(c["id"], [])))
     t3 = R.SRC3D.read_text(encoding="utf-8")
     head = t3[t3.index("<head>") + 6:t3.index("<style>")]
     head = re.sub(r"<title>.*?</title>", f"<title>{TITLE}</title>", head)
