@@ -130,6 +130,9 @@ ABBR = {
 
 # ── References not taken from PubMed (hand-built APA 7) ───────────────────────
 MANUAL_REFS = {
+    "advret2026": (
+        'Rubin, E. J. (2026). Retraction: Jayne DRW et al. Avacopan for the treatment of ANCA-associated vasculitis, N Engl J Med 2021;384:599-609. <em>New England Journal of Medicine</em>. <a href="https://doi.org/10.1056/NEJMe2608684">https://doi.org/10.1056/NEJMe2608684</a>'
+    ),
     "doh2012": (
         'Department of Health (DOH). (2012). <em>Administrative Order No. 2012-0001: New rules and regulations '
         'governing the licensure and regulation of dialysis facilities in the Philippines</em>. Republic of the Philippines. '

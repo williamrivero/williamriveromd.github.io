@@ -173,6 +173,7 @@ REFS = {'an01_1': 'Philippine Society of Nephrology. (2024). <em>Hemodialysis gu
            'H., McMahon, G. M., Palevsky, P. M., Parikh, S., Rosas, S. E., Tuttle, K., Vazquez, M. A., Vijayan, A., Rovin, B. H., & Kidney Precision Medicine '
            'Project (2020). Systematic review and meta-analysis of native kidney biopsy complications. <em>Clinical journal of the American Society of '
            'Nephrology : CJASN</em>, <em>15</em>(11), 1595–1602. <a href="https://doi.org/10.2215/CJN.04710420">https://doi.org/10.2215/CJN.04710420</a>',
+ 'an11_6': 'Rubin, E. J. (2026). Retraction: Jayne DRW et al. Avacopan for the treatment of ANCA-associated vasculitis, N Engl J Med 2021;384:599-609. <em>New England Journal of Medicine</em>. <a href="https://doi.org/10.1056/NEJMe2608684">https://doi.org/10.1056/NEJMe2608684</a>',
  'an12_1': 'KDIGO guideline library. https://kdigo.org/guidelines/',
  'an12_2': 'Kidney Disease: Improving Global Outcomes (KDIGO) ADPKD Work Group (2025). KDIGO 2025 clinical practice guideline for the evaluation, management, '
            'and treatment of autosomal dominant polycystic kidney disease (ADPKD). <em>Kidney International</em>, <em>107</em>(2S), S1–S239. <a '

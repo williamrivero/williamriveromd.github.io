@@ -83,7 +83,7 @@ EXTRA = [
 <p>The 2024 KDIGO update advises that waiting for a kidney biopsy to be done or reported should not delay starting treatment (a practice point).[[aav2024]] In outline, it advises:[[aav2024]]</p>
 <ul>
 <li>Initial treatment with glucocorticoids combined with rituximab or cyclophosphamide (grade 1B).</li>
-<li>Avacopan, a newer oral medicine that blocks a complement receptor, as an option to reduce glucocorticoid exposure. Patients at high risk of glucocorticoid toxicity are likely to benefit most (practice point).</li>
+<li>Avacopan, a newer oral medicine that blocks a complement receptor, as an option to reduce glucocorticoid exposure. Patients at high risk of glucocorticoid toxicity are likely to benefit most (practice point). In June 2026 the journal that published avacopan&rsquo;s main trial retracted that report, so follow the nephrologist&rsquo;s current plan for this medicine.[[advret2026]]</li>
 <li>Glucocorticoids tapered faster than in older regimens. A lower-dose regimen was as effective in trials, with fewer harms.</li>
 <li>Plasma exchange considered for selected patients, such as those with very severe kidney failure or bleeding in the lungs with low oxygen (practice point).</li>
 <li>Maintenance treatment afterward with rituximab, or azathioprine with low-dose glucocorticoids (grade 1C). The best duration is not precisely known; the guideline places it between about 18 months and 4 years. Relapses are treated again, preferably with rituximab (practice points).</li>
