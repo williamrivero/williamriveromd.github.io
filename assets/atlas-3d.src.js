@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -110,7 +111,9 @@ function realize(root, radius) {
   root.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || !o.material) return;
     const one = x => {
-      if (!x.isMeshStandardMaterial || x.isMeshPhysicalMaterial) return x;
+      if (!x.isMeshStandardMaterial) return x;
+      // Textured (photoreal) model files keep their own maps; only the plain-color ones get the shader-made detail.
+      if (x.isMeshPhysicalMaterial || x.map || x.normalMap || x.roughnessMap) return x;
       if (!done.has(x)) done.set(x, realMaterial(x, freq));
       return done.get(x);
     };
@@ -962,7 +965,7 @@ function start() {
       const meta = parts.map(p => ({ name: p.name, gloss: p.gloss })); parts = []; anims = []; toggles = [];
       cur = { m, root: group, loading: true }; renderInfo(); renderLabels();
       info.querySelector('.m3-plain').insertAdjacentHTML('afterend', '<p class="m3-note" data-loading>Loading the 3D model…</p>');
-      new GLTFLoader().loadAsync(GLB_DIR + GLB[m.id]).then(g => {
+      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(GLB_DIR + GLB[m.id]).then(g => {
         if (!cur || cur.m !== m) return;
         group.add(g.scene); g.scene.updateMatrixWorld(true);
         g.scene.traverse(o => { if (o.userData && (o.userData.defaultVisible === false || o.userData.flowPath)) o.visible = false; if (/^x_/.test(o.name)) o.userData.noPick = true; });
