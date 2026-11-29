@@ -282,18 +282,156 @@ SHARE_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5
               '<circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>')
 
 WATCH_CSS = """<style id="w-watch">
-.player{border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(15,30,46,.18);margin-top:22px;}
-.player video{display:block;width:100%;height:auto;}
+.player{position:relative;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(15,30,46,.18);margin-top:22px;}
+.player video{display:block;width:100%;height:auto;aspect-ratio:16/9;}
+.player [hidden],.row [hidden],.w-status [hidden]{display:none!important;}
+.wp-sound{position:absolute;top:12px;left:12px;z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 16px 9px 13px;border-radius:999px;border:2px solid rgba(255,255,255,.9);background:rgba(8,16,30,.84);color:#fff;font:800 15px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4);}
+.wp-sound:hover{background:rgba(14,74,80,.95);}
+.wp-sound svg,.wp-play-c svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.wp-sound svg{width:20px;height:20px;}
+.wp-play{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;margin:0;padding:0;border:0;background:rgba(5,12,24,.38);color:#fff;cursor:pointer;}
+.wp-play-c{width:84px;height:84px;border-radius:50%;background:#0e4a50;border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:transform .15s;}
+.wp-play-c svg{width:36px;height:36px;fill:#fff;stroke:none;margin-left:5px;}
+.wp-play:hover .wp-play-c{transform:scale(1.06);}
+.wp-play-l{font:800 16px/1 Inter,system-ui,sans-serif;background:rgba(8,16,30,.84);border-radius:999px;padding:9px 16px;}
+.wp-sound:focus-visible,.wp-play:focus-visible{outline:3px solid #f5c542;outline-offset:-5px;}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px;}
-.btn{display:inline-flex;align-items:center;gap:8px;font:700 16px Inter,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:12px 20px;border:0;cursor:pointer;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font:700 16px Inter,system-ui,sans-serif;text-decoration:none;border-radius:999px;padding:11px 20px;border:0;cursor:pointer;}
+.btn:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
+.btn[disabled]{opacity:.6;cursor:progress;}
 .btn-main{background:#0e4a50;color:#fff;} .btn-main:hover{background:#1A6B72;}
 .btn-ghost{background:var(--card);color:var(--dteal);border:2px solid rgba(14,74,80,.35);}
 html[data-theme~="dark"] .btn-ghost{border-color:rgba(143,211,216,.45);}
 .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.btn-sm{min-height:40px;font-size:14.5px;padding:8px 16px;}
+.w-status{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 0;font:600 15px/1.45 Manrope,system-ui,sans-serif;color:var(--text-mid);}
+.w-status:empty{display:none;}
+.w-status progress{width:160px;height:8px;accent-color:#1A6B72;}
+.w-status .err{color:#b42318;} html[data-theme~="dark"] .w-status .err{color:#fca5a5;}
+.w-guide{margin:14px 0 0;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:12px;font-size:15px;line-height:1.6;color:var(--text-mid);}
+.w-guide b{color:var(--text);}
 .w-tr{margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;}
 .w-tr summary{cursor:pointer;font-weight:700;color:var(--text-mid);} .w-tr p{line-height:1.65;color:var(--text-mid);}
 .more{margin:16px 0 0;font-size:15px;} .more a{font-weight:700;}
+@media (max-width:600px){.player{border-radius:10px;margin-top:16px;}.wp-sound{top:8px;left:8px;font-size:14px;}.wp-play-c{width:68px;height:68px;}.wp-play-c svg{width:30px;height:30px;}
+ .row .btn{flex:1 1 calc(50% - 10px);padding:11px 14px;}.row .btn-main{flex-basis:100%;}}
+@media (prefers-reduced-motion:reduce){.wp-play-c{transition:none;}}
+@media print{.wp-sound,.wp-play,.row,.w-status{display:none!important;}}
 </style>"""
+
+
+SOUND_OFF = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>')
+PLAY_BIG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>'
+LINK_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/>'
+             '<path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/></svg>')
+FILM_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.4"/>'
+             '<path d="M10 9.2v5.6l4.8-2.8z"/></svg>')
+DL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
+
+# Player and sharing (Nov 29 2026, Dr. Rivero). One script, configured by data attributes on #wp:
+# - Muted inline autoplay on open, with a "Tap for sound" button while muted. Sound is turned on only by that tap
+#   (a user gesture); if fewer than 15 s have played, the video restarts from the beginning so the narration is not
+#   missed. A rejected play() (autoplay blocked, Low Power Mode, data saver) or a reader who prefers reduced motion,
+#   has Data Saver on or uses the E-paper theme gets a large Play button instead; that tap plays with sound.
+# - Share link: navigator.share({title, url}) with the canonical page URL, else copy to the clipboard.
+# - Share video: shown only where navigator.canShare({files}) accepts an MP4. The file is fetched only on that tap
+#   (with progress and Cancel), kept in memory for a second share, and shared as files only (no text, so iOS keeps
+#   "Save Video"). Browsers allow share() only shortly after a tap (transient activation): if the download outlives
+#   it, a "Share now" button calls share() directly from its own tap.
+# - Download video: a same-origin link with a download file name; nothing is fetched on page load.
+WATCH_JS = r"""<script id="w-player">(function(){
+var wp=document.getElementById('wp');if(!wp)return;
+var v=wp.querySelector('video'),snd=wp.querySelector('.wp-sound'),pb=wp.querySelector('.wp-play');
+var SRC=wp.getAttribute('data-src'),FILE=wp.getAttribute('data-file'),TITLE=wp.getAttribute('data-title'),URL_=wp.getAttribute('data-url');
+var H=document.documentElement,mm=window.matchMedia;
+var reduce=mm&&mm('(prefers-reduced-motion: reduce)').matches;
+var saveData=navigator.connection&&navigator.connection.saveData;
+var epaper=H.getAttribute('data-shade')==='epaper';
+var started=false;
+function showPlay(){v.muted=false;v.removeAttribute('muted');snd.hidden=true;pb.hidden=false;}
+function syncSound(){var show=started&&v.muted&&pb.hidden;
+ if(!show&&snd.hidden===false&&document.activeElement===snd){try{v.focus({preventScroll:true});}catch(e){}}
+ snd.hidden=!show;}
+v.addEventListener('volumechange',syncSound);
+v.addEventListener('play',function(){started=true;pb.hidden=true;syncSound();});
+pb.addEventListener('click',function(){pb.hidden=true;v.muted=false;v.removeAttribute('muted');
+ var p=v.play();if(p&&p.catch)p.catch(function(){pb.hidden=false;});try{v.focus({preventScroll:true});}catch(e){}});
+snd.addEventListener('click',function(){v.muted=false;v.removeAttribute('muted');if(v.volume===0)v.volume=1;
+ if(v.currentTime<15&&!v.ended){try{v.currentTime=0;}catch(e){}}
+ if(v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){});}});
+if(reduce||saveData||epaper){showPlay();}
+else{v.muted=true;v.setAttribute('muted','');
+ var p;try{p=v.play();}catch(e){p=null;}
+ if(p&&p.then){p.then(function(){started=true;syncSound();},function(){showPlay();});}
+ else{setTimeout(function(){if(v.paused)showPlay();},3500);}
+ setTimeout(function(){if(!started&&v.paused&&pb.hidden)showPlay();},6000);}
+
+/* sharing */
+var bl=document.getElementById('w-share-link'),bf=document.getElementById('w-share-file'),st=document.getElementById('w-status');
+function say(html){st.innerHTML=html||'';}
+function flash(btn,msg){var l=btn.querySelector('span'),o=l.textContent;l.textContent=msg;setTimeout(function(){l.textContent=o;},2400);}
+function copyLink(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(function(){flash(bl,'Link copied');},function(){prompt('Copy this link',URL_);});}
+ else prompt('Copy this link',URL_);}
+bl.addEventListener('click',function(){
+ if(navigator.share){navigator.share({title:TITLE,url:URL_}).catch(function(e){if(e&&e.name==='AbortError')return;copyLink();});return;}
+ copyLink();});
+var canFiles=false;
+try{canFiles=!!(navigator.share&&navigator.canShare&&window.File&&navigator.canShare({files:[new File([new Uint8Array(1)],FILE,{type:'video/mp4'})]}));}catch(e){canFiles=false;}
+if(!canFiles)return;
+bf.hidden=false;
+var file=null,ctl=null,t0=0;
+function hasActivation(){var ua=navigator.userActivation;if(ua&&typeof ua.isActive==='boolean')return ua.isActive;return Date.now()-t0<1000;}
+function reset(){ctl=null;bf.disabled=false;bf.removeAttribute('aria-busy');}
+function shareNowPrompt(){say('<span>The video is ready.</span> <button type="button" class="btn btn-main btn-sm" id="w-share-now">'+
+ '<span>Share now</span></button>');var n=document.getElementById('w-share-now');
+ n.addEventListener('click',function(){doShare(true);});try{n.focus();}catch(e){}}
+function doShare(fromNow){
+ navigator.share({files:[file],title:TITLE}).then(function(){say('');reset();},function(e){
+  reset();var n=e&&e.name;
+  if(n==='AbortError'){say('');return;}
+  if(n==='NotAllowedError'&&!fromNow){shareNowPrompt();return;}
+  say('<span class="err">This device could not share the video file.</span> <span>Use Download video, or Share link.</span>');});}
+bf.addEventListener('click',function(){
+ if(ctl)return;
+ t0=Date.now();
+ if(file){doShare(false);return;}
+ ctl=new AbortController();bf.disabled=true;bf.setAttribute('aria-busy','true');
+ say('<span>Preparing the video…</span> <progress max="100" aria-label="Preparing the video"></progress>'+
+  ' <button type="button" class="btn btn-ghost btn-sm" id="w-cancel"><span>Cancel</span></button>');
+ var my=ctl,bar=st.querySelector('progress');
+ document.getElementById('w-cancel').addEventListener('click',function(){my.abort();});
+ fetch(SRC,{signal:my.signal}).then(function(r){
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  var total=+r.headers.get('content-length')||0;
+  if(!r.body||!r.body.getReader||!total)return r.blob();
+  var rd=r.body.getReader(),parts=[],got=0;
+  function pump(){return rd.read().then(function(x){if(x.done)return new Blob(parts,{type:'video/mp4'});
+   parts.push(x.value);got+=x.value.length;if(bar)bar.value=Math.round(got*100/total);return pump();});}
+  return pump();
+ }).then(function(b){
+  if(my.signal.aborted)return;
+  file=new File([b],FILE,{type:'video/mp4'});
+  if(!navigator.canShare({files:[file]})){reset();say('<span class="err">This device cannot share this video file.</span> <span>Use Download video, or Share link.</span>');return;}
+  if(hasActivation()){say('<span>Opening the share sheet…</span>');doShare(false);}
+  else{reset();shareNowPrompt();}
+ }).catch(function(e){
+  reset();
+  if(e&&e.name==='AbortError'){say('<span>Cancelled.</span>');setTimeout(function(){if(!ctl)say('');},2500);return;}
+  say('<span class="err">The video could not be prepared.</span> <span>Check your connection and try again, or use Download video.</span>');});
+});
+})();</script>"""
+
+
+def upload_date(v: dict) -> str:
+    """When the video file was first committed (Manila time), for VideoObject.uploadDate; today if not committed yet."""
+    import datetime
+    r = subprocess.run(["git", "log", "--diff-filter=A", "--format=%aI", "--", v["video"].lstrip("/")],
+                       cwd=REPO, capture_output=True, text=True)
+    lines = [x for x in r.stdout.split() if x]
+    if not lines:
+        return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).replace(microsecond=0).isoformat()
+    d = datetime.datetime.fromisoformat(lines[-1])
+    return d.astimezone(datetime.timezone(datetime.timedelta(hours=8))).isoformat()
 
 
 def watch_page(v: dict, dur: str) -> str:
@@ -301,9 +439,15 @@ def watch_page(v: dict, dur: str) -> str:
     url, img, vurl = f"{SITE}/watch/{n}", f"{SITE}/images/og/watch/{n}.jpg", SITE + v["video"]
     title, desc = html.escape(v["title"]), html.escape(v["desc"])
     m, s = (int(x) for x in dur.split(":"))
-    jsonld = json.dumps({"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": v["desc"],
-                         "thumbnailUrl": img, "contentUrl": vurl, "duration": f"PT{m}M{s}S", "uploadDate": "2026-11-28",
-                         "url": url, "inLanguage": "en"}).replace("</", "<\\/")
+    ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": v["desc"],
+          "thumbnailUrl": [img, f"{SITE}/{v['poster']}"], "contentUrl": vurl, "duration": f"PT{m}M{s}S",
+          "uploadDate": upload_date(v), "url": url, "inLanguage": "en",
+          "publisher": {"@type": "Organization", "name": "Renal Care Matters", "url": f"{SITE}/",
+                        "logo": {"@type": "ImageObject", "url": f"{SITE}/apple-touch-icon.png"}}}
+    tr_plain = transcript(v)
+    if tr_plain:
+        ld["transcript"] = html.unescape(tr_plain)
+    jsonld = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
     meta = f"""<title>{title} · Renal Care Matters</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
@@ -326,6 +470,7 @@ def watch_page(v: dict, dur: str) -> str:
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{img}">
 <script type="application/ld+json">{jsonld}</script>"""
+    fname = f"renalcarematters-{n}-explainer.mp4"
     tr = transcript(v)
     tr_block = f'<details class="w-tr"><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else ""
     body = f"""<section class="w-hero"><div class="in">
@@ -335,18 +480,23 @@ def watch_page(v: dict, dur: str) -> str:
 <p class="w-lead">{desc}</p>
 </div></section>
 <main class="w-main">
-<div class="player"><video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="/{v["poster"]}" width="1280" height="720"><source src="{v["video"]}" type="video/mp4"></video></div>
+<div class="player" id="wp" data-src="{v["video"]}" data-file="{fname}" data-title="{title}" data-url="{url}">
+<button type="button" class="wp-sound" hidden aria-label="Turn on sound">{SOUND_OFF}<span>Tap for sound</span></button>
+<button type="button" class="wp-play" hidden aria-label="Play the video with sound"><span class="wp-play-c">{PLAY_BIG}</span><span class="wp-play-l">Play video</span></button>
+<video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="/{v["poster"]}" width="1280" height="720" aria-label="Video: {title}"><source src="{v["video"]}" type="video/mp4"></video>
+</div>
 <div class="row">
 <a class="btn btn-main" href="{v["tool"]}">{html.escape(v["tool_label"])} &rarr;</a>
-<button type="button" class="btn btn-ghost" id="share">{SHARE_ICON}<span>Share</span></button>
+<button type="button" class="btn btn-ghost" id="w-share-link">{LINK_ICON}<span>Share link</span></button>
+<button type="button" class="btn btn-ghost" id="w-share-file" hidden>{FILM_ICON}<span>Share video</span></button>
+<a class="btn btn-ghost" id="w-dl" href="{v["video"]}" download="{fname}" type="video/mp4">{DL_ICON}<span>Download video</span></a>
 </div>
+<div class="w-status" id="w-status" role="status" aria-live="polite"></div>
+<p class="w-guide"><b>Sharing.</b> Share link sends this page, and people who open it can watch the video here. In Facebook, Messenger and Viber a link appears as a preview card that opens this page. Share video sends the video file itself, where your phone allows it. To have the video play in a Facebook feed, upload the file to Facebook as a video or Reel and add the link to this page in the post.</p>
 {tr_block}
 <p class="more"><a href="/watch/">See all the how-to videos &rarr;</a></p>
 </main>"""
-    tail = f"""<script>(function(){{var b=document.getElementById('share'),l=b.querySelector('span'),u='{url}';
-b.addEventListener('click',function(){{if(navigator.share){{navigator.share({{title:document.title,url:u}}).catch(function(){{}});return;}}
-function done(m){{l.textContent=m;setTimeout(function(){{l.textContent='Share';}},2200);}}
-if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){{done('Link copied');}},function(){{prompt('Copy this link',u);}});else prompt('Copy this link',u);}});}})();</script>"""
+    tail = WATCH_JS
     return shell(f"watch/{n}.html", meta, WATCH_CSS, body, tail)
 
 
@@ -381,9 +531,20 @@ html[data-theme~="dark"] .vi-body h3{color:var(--xpl-ac-d);}
 .vi-acts a{font:700 13.5px/1 Inter,system-ui,sans-serif;text-decoration:none;color:var(--xpl-ac);border:1.5px solid color-mix(in srgb,var(--xpl-ac) 40%,transparent);border-radius:999px;padding:8px 12px;}
 html[data-theme~="dark"] .vi-acts a{color:var(--xpl-ac-d);border-color:color-mix(in srgb,var(--xpl-ac-d) 45%,transparent);}
 .vi-acts a:hover{background:color-mix(in srgb,var(--xpl-ac) 8%,transparent);}
+.vi-share{display:inline-flex;align-items:center;gap:6px;min-height:34px;font:700 13.5px/1 Inter,system-ui,sans-serif;color:#fff;background:var(--xpl-ac);border:0;border-radius:999px;padding:8px 13px;cursor:pointer;}
+.vi-share svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.vi-share:hover{filter:brightness(1.15);} .vi-share:focus-visible,.vi-acts a:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
+html[data-theme~="dark"] .vi-share{background:var(--xpl-ac-d);color:#0b1220;}
+.vi-note b{color:var(--text);}
 .vi-note{margin:34px 0 0;padding:16px 18px;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text-mid);font-size:15px;line-height:1.6;}
 @media (max-width:600px){.vi-grid{grid-template-columns:1fr;}}
 </style>"""
+
+SHARE_LINK_JS = r"""<script>(function(){document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.vi-share');if(!b)return;
+var u=b.getAttribute('data-url'),t=b.getAttribute('data-title'),l=b.querySelector('span');
+function done(m){l.textContent=m;setTimeout(function(){l.textContent='Share link';},2400);}
+function copy(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){done('Link copied');},function(){prompt('Copy this link',u);});else prompt('Copy this link',u);}
+if(navigator.share){navigator.share({title:t,url:u}).catch(function(x){if(x&&x.name==='AbortError')return;copy();});return;}copy();});})();</script>"""
 
 INDEX_JS = r"""<script>(function(){var wrap=document.querySelector('.w-float');if(!wrap)return;
 var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -437,7 +598,8 @@ def build_index(durs: dict) -> None:
                 f'<div class="vi-body"><h3>{html.escape(short)}</h3><p class="vi-d">{html.escape(v["desc"])}</p>'
                 f'<div class="vi-acts"><a href="{v["tool"]}">{html.escape(v["tool_label"])} &rarr;</a>'
                 f'<a href="/watch/{n}">Video page</a>'
-                f'<button type="button" class="xpl-share" aria-label="Share this video">{xe.SHARE_SVG}<span>Share</span></button></div></div></div>')
+                f'<button type="button" class="vi-share" data-url="{SITE}/watch/{n}" data-title="{html.escape(v["title"])}" '
+                f'aria-label="Share the link to this video page">{xe.SHARE_SVG}<span>Share link</span></button></div></div></div>')
     body = "\n".join(
         f'<section class="vi-group" aria-labelledby="g{i}"><h2 id="g{i}">{html.escape(t)}</h2>'
         + (f'<p class="vi-gd">{html.escape(gd)}</p>' if gd else "")
@@ -477,9 +639,9 @@ def build_index(durs: dict) -> None:
 </div></section>
 <main class="w-main">
 {body}
-<p class="vi-note">Sharing a video on Facebook, Messenger or Viber sends its video page, which shows a preview with a play button. Tapping the preview opens the video here.</p>
+<p class="vi-note"><b>Sharing.</b> Share link sends the video&rsquo;s own page; in Facebook, Messenger and Viber it appears as a preview card that opens the page, where the video plays. Each video page also has Share video and Download video. To have a video play in a Facebook feed, upload the file to Facebook as a video or Reel and add the link to its page in the post.</p>
 </main>"""
-    page = shell("watch/index.html", meta, INDEX_CSS + "\n" + xe.CSS, page_body, xe.JS + "\n" + INDEX_JS)
+    page = shell("watch/index.html", meta, INDEX_CSS + "\n" + xe.CSS, page_body, xe.JS + "\n" + SHARE_LINK_JS + "\n" + INDEX_JS)
     (REPO / "watch" / "index.html").write_text(page, encoding="utf-8")
     print(f"watch/index.html  ({len(by)} videos, {round(secs / 60)} min)")
 
