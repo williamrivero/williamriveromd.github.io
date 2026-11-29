@@ -1178,6 +1178,15 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   mechanism plates with al ids now sit in Pathology and Kidney & the Body. A new tab needs a sidebar button, a header
   stat pill (`data-stat-tab`) and a `TAB_LABEL` entry in `assets/atlas-app.js`; filter chips use the `CHIP` map (else the
   first two words).
+- **Radiology cases (Nov 29 2026):** `guides/nephrology-atlas-radiology.html`, built by `python3 tools/atlas/build_radiology.py`
+  (`--check`) from `tools/atlas/radiology_cases.py` (findings ONLY from what each image shows and its Commons description;
+  markers `[x%, y%, label, side?]`, first = the Quiz "Find it" target) and `data/atlas-radiology/sources-pilot.json`
+  (author, license, Commons page; verified with the Commons API). 24 open-licensed images: originals byte-identical in
+  `data/atlas-radiology/originals/` (SHA-256 in manifest.csv; not deployed), web copies `images/atlas-radiology/<id>.webp`
+  (max 1600 px) and `-thumb.webp`. Markers are an HTML overlay, never drawn into the picture; every case shows the credit
+  line (author, source, license, changes). Modes Explore / Flashcards / Quiz me. `INDEX = False` (noindex, not linked from
+  the Atlas) until Dr. Rivero has looked at it. Run `patch_theme_modes.py` after a rebuild. Radiopaedia, MedPix and
+  publisher atlases are never copied (plan: `docs/atlas/radiology-pathology-atlas-plan.md`).
 - **Teaching points and figure keys (Nov 29 2026, Dr. Rivero: "Boost the teaching points"):** each plate in `TABS` carries
   `teach: [{k, t}]` — 5 labeled points (Big idea, Structure or Mechanism, Why it matters or Evidence, At the bedside,
   Pitfall) written to the medical-teaching-standard — shown as a "Teaching points" box under the plate and searched.
