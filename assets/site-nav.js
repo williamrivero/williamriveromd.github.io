@@ -246,8 +246,8 @@
   var DRUG_LINKS = [["/drugs/#dd-browse", "Monographs", "#f2a36b"], ["/drugs/interactions", "Interaction Analyzer", "#f2a36b"],
     ["/drugs/med-scheduler", "Med Scheduler", "#f2a36b"]];
   // Normal Kidney Physiology course (Nov 30 2026)
-  var PHYS_LINKS = [["/guides/kidney-physiology", "Guided tour", "#5ec2c6"], ["/guides/normal-kidney-physiology#modules", "12 modules", "#5ec2c6"],
-    ["/guides/normal-kidney-physiology#map", "Course map", "#5ec2c6"],     ["/guides/calc-kidney-balance-explorer", "Balance Explorer", "#f2a36b"]];
+  var PHYS_LINKS = [["/guides/normal-kidney-physiology#map", "Course map", "#5ec2c6"], ["/guides/kidney-physiology", "Guided tour", "#5ec2c6"],
+    ["/guides/normal-kidney-physiology#modules", "12 modules", "#5ec2c6"], ["/guides/calc-kidney-balance-explorer", "Balance Explorer", "#f2a36b"]];
   // Nephrology Visual Atlas sections (Dr. Rivero, Nov 30 2026: "add sections in the atlas as well")
   var ATLAS_LINKS = [["/guides/nephrology-atlas", "Illustrations", "#c9a3e8"], ["/guides/nephrology-atlas-3d", "3D models", "#c9a3e8"],
     ["/guides/nephrology-atlas-radiology", "Radiology cases", "#8fb0e8"], ["/guides/nephrology-atlas-pathology", "Biopsy cases", "#f08cb5"],
