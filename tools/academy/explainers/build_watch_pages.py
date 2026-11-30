@@ -200,13 +200,13 @@ def index_card(out: Path) -> None:
 # Dark rules use [data-theme~="dark"] so build_theme_dim.py does not re-date the Dim CSS site-wide; Dim follows them.
 
 def site_header() -> str:
-    """The site header every page carries (HOME + the plain link row, replaced by the menu script). patch_site_nav.py
+    """The site header every page carries (EXPLORE + the plain link row, replaced by the menu script). patch_site_nav.py
     also scans watch/, so later menu changes reach these pages."""
     import sys
     sys.path.insert(0, str(REPO))
     import patch_site_nav as psn
     links = "".join(f'<a href="{href}">{label}</a>' for _, label, href in psn.NAV_ORDER)
-    return (f'<header class="site-header">\n  <a href="https://renalcarematters.com" class="brand">HOME</a>\n'
+    return (f'<header class="site-header">\n  <a href="https://renalcarematters.com" class="brand">EXPLORE</a>\n'
             f'  <nav class="header-nav">{links}</nav>{psn.script_tag()}\n</header>')
 
 

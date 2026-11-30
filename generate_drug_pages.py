@@ -2703,10 +2703,10 @@ LEGACY_NAV = [("CALCULATORS", "/guides/calculators.html"), ("PHYSIOLOGY", "/guid
               ("ACADEMY", "/academy/"), ("ABOUT", "/about.html")]
 
 
-def _header(nav, current_drugs: bool, tail: str = "") -> str:
+def _header(nav, current_drugs: bool, tail: str = "", brand: str = "EXPLORE") -> str:
     links = "".join(f'<a href="{u}" class="is-current" aria-current="page">{t}</a>' if (t == "DRUGS" and current_drugs)
                     else f'<a href="{u}">{t}</a>' for t, u in nav)
-    return ('<header class="site-header">\n  <a href="https://renalcarematters.com" class="brand">HOME</a>\n'
+    return ('<header class="site-header">\n  <a href="https://renalcarematters.com" class="brand">' + brand + '</a>\n'
             f'  <nav class="header-nav" aria-label="Site">{links}</nav>{tail}\n</header>\n')
 
 
@@ -2716,7 +2716,7 @@ def header(current_drugs: bool) -> str:
 
 def legacy_header_for_hash(text: str) -> str:
     for cur in (True, False):
-        text = text.replace(header(cur), _header(LEGACY_NAV, cur))
+        text = text.replace(header(cur), _header(LEGACY_NAV, cur, brand="HOME"))   # brand renamed EXPLORE (Nov 30 2026); hash keeps HOME
     return text
 
 

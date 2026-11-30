@@ -27,6 +27,7 @@
   // Colors: Learn teal, Broaden purple, Review orange; Orient/Connect gold.
   var ITEMS = {
     home:        { label: "Home",        hint: "Renal Care Matters",       icon: '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>' },
+    journal:     { label: "Journal Club", hint: "Appraise new kidney research before you use it", icon: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H15l5 5v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M15 4v5h5"/><circle cx="10.5" cy="13.5" r="2.6"/><path d="m12.4 15.4 2.4 2.4"/>' },   // Journal Club (Dr. Rivero, Nov 30 2026)
     guides:      { label: "Guides",      hint: "Curated topics for patients and clinicians", icon: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h6"/>' },
     physiology:  { label: "Physiology",  hint: "A 13-part course",      icon: '<path d="M9.2 3C5.5 3 3.2 6.8 3.2 11.6S5.6 21 9.2 21c2.3 0 3.4-1.5 3.4-3.3 0-2-1.6-3-1.6-5.4s1.6-3.3 1.6-5.4C12.6 4.6 11.3 3 9.2 3z"/><path d="M11.4 12.4h4.8a3 3 0 0 1 3 3V21"/>' },
     atlas:       { label: "Atlas",       hint: "Illustrations, 3D models, real images",             icon: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="15.5" cy="9.5" r="1.6"/><path d="m3.5 17 5.2-5.2 4.3 4.3 2.5-2.5 5 5"/>' },
@@ -43,7 +44,7 @@
   var GROUPS = [
     { id: "base",    title: "Orient",  items: [["home", 1]] },
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
-    { id: "broaden", title: "Broaden", items: [["guides", 1]] },
+    { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Review",  items: [["drugs", 1], ["calculators", 1]] },
     { id: "connect", title: "Connect", items: [["about", 0], ["review", 0], ["videos", 0], ["updates", 0]] }   // What's new (Dr. Rivero, Nov 30 2026)
   ];
@@ -55,6 +56,7 @@
     if (/\/guides\/calc/.test(p)) return "calculators";
     if (/\/guides\/(normal-)?kidney-physiology(-\d\d-[a-z0-9-]+)?$/.test(p)) return "physiology";   // course home, Module 0 tour, Modules 1-12
     if (/\/guides\/nephrology-atlas(-3d|-radiology|-pathology|-videos)?$/.test(p)) return "atlas";
+    if (/^\/journal-club(\/|$)/.test(p)) return "journal";   // Journal Club (Nov 30 2026)
     if (/^\/guides(\/|$)/.test(p)) return "guides";
     if (/^\/drugs(\/|$)/.test(p)) return "drugs";
     if (/^\/paratus(\/|$)/.test(p) || /^\/academy\/(emergency-readiness|emergency-cards|resuscitation-lab|disaster-preparedness)/.test(p)) return "emergency";
@@ -80,6 +82,7 @@
   });
   if (!hrefs.review) hrefs.review = "/review.html";   // not in the desktop row; menu only
   hrefs.physiology = "/guides/normal-kidney-physiology";   // course home (Dr. Rivero, Nov 30 2026); the row may still link the Module 0 tour
+  hrefs.journal = "/journal-club/";                     // menu only (Dr. Rivero, Nov 30 2026)
   hrefs.updates = "/updates";                           // What's new, menu only (Dr. Rivero, Nov 30 2026)
   hrefs.videos = "/watch/";                             // menu only (Dr. Rivero, Nov 29 2026)
   hrefs.emergency = "/academy/emergency-readiness";     // menu only (Dr. Rivero, Nov 28 2026)
@@ -215,6 +218,8 @@
     ".rcm-nav .rcm-beacon i{animation:none!important;opacity:.45;transform:scale(2)}.rcm-nav .rcm-beacon i+i{display:none}}",
     "html[data-shade=epaper] .rcm-nav .rcm-beacon i{animation:none!important;opacity:.45;transform:scale(2)}html[data-shade=epaper] .rcm-nav .rcm-beacon i+i{display:none}",
     "html[data-shade=epaper] .rcm-nav-panel,html[data-shade=epaper] .rsn-host a.rsn-card,html[data-shade=epaper] .rcm-nav-scrim,html[data-shade=epaper] .rcm-dp{animation:none!important;backdrop-filter:none!important}",
+    // narrow tablets (641-900 px): the header row overflowed by up to 50 px on multilingual guides (Nov 30 2026)
+    "@media (min-width: 641px) and (max-width: 900px){.site-header.rcm-nav .lang-lbl{display:none!important}.site-header.rcm-nav .rcm-dt{padding:0 6px;letter-spacing:.04em;gap:4px}.site-header.rcm-nav .rcm-dnav{gap:0}}",
     "@media print{.rcm-nav-btn,.rcm-nav-cur,.rcm-nav-panel,.rcm-nav-scrim,.rcm-dnav{display:none!important}}"
   ].join("");
   if (!document.getElementById("rcm-site-nav-css")) {
@@ -254,6 +259,9 @@
     ["/guides/?for=patients", "Patients & Care Partners", "#5ec2c6"], ["/guides/?for=nurses", "Nephrology Nurses", "#5ec2c6"],
     ["/guides/?for=technicians", "Renal Technicians", "#f2a36b"], ["/guides/?for=physicians", "Physicians", "#8fb0e8"],
     ["/guides/?for=dietitians", "Dietitians", "#7fd39a"]];
+  // Journal Club (Dr. Rivero, Nov 30 2026): anchors on the Journal Club landing page
+  var JOURNAL_LINKS = [["/journal-club/#latest", "Latest appraisals", "#c9a3e8"], ["/journal-club/#appraise", "Appraise it yourself", "#b9a3e3"],
+    ["/journal-club/#method", "How we appraise", "#b9a3e3"], ["/journal-club/#verdicts", "Verdict labels", "#ecd08a"]];
   // Drug Index tools
   var DRUG_LINKS = [["/drugs/#dd-browse", "Monographs", "#f2a36b"], ["/drugs/interactions", "Interaction Analyzer", "#f2a36b"],
     ["/drugs/med-scheduler", "Med Scheduler", "#f2a36b"]];
@@ -266,7 +274,7 @@
     ["/guides/nephrology-atlas-videos", "Video lessons", "#7fd3c8"]];
   // a real mouse or trackpad only: on a touch tablet, sub-links that open on hover could not be reached by a tap
   var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, drugs: DRUG_LINKS };
+  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, drugs: DRUG_LINKS };
   function subRow(list) {
     var tl = document.createElement("div");
     tl.className = "rsn-tracks";

@@ -218,6 +218,8 @@
     ".rcm-nav .rcm-beacon i{animation:none!important;opacity:.45;transform:scale(2)}.rcm-nav .rcm-beacon i+i{display:none}}",
     "html[data-shade=epaper] .rcm-nav .rcm-beacon i{animation:none!important;opacity:.45;transform:scale(2)}html[data-shade=epaper] .rcm-nav .rcm-beacon i+i{display:none}",
     "html[data-shade=epaper] .rcm-nav-panel,html[data-shade=epaper] .rsn-host a.rsn-card,html[data-shade=epaper] .rcm-nav-scrim,html[data-shade=epaper] .rcm-dp{animation:none!important;backdrop-filter:none!important}",
+    // narrow tablets (641-900 px): the header row overflowed by up to 50 px on multilingual guides (Nov 30 2026)
+    "@media (min-width: 641px) and (max-width: 900px){.site-header.rcm-nav .lang-lbl{display:none!important}.site-header.rcm-nav .rcm-dt{padding:0 6px;letter-spacing:.04em;gap:4px}.site-header.rcm-nav .rcm-dnav{gap:0}}",
     "@media print{.rcm-nav-btn,.rcm-nav-cur,.rcm-nav-panel,.rcm-nav-scrim,.rcm-dnav{display:none!important}}"
   ].join("");
   if (!document.getElementById("rcm-site-nav-css")) {

@@ -285,9 +285,9 @@ def template_chunk(start_pat, end_pat):
 
 
 HEADER = template_chunk(r'<header class="site-header">', r"</header>")
-# site-wide header brand is "HOME" (some older templates still carry the name)
+# site-wide header brand is "EXPLORE" (renamed from HOME, Nov 30 2026) (some older templates still carry the name)
 HEADER = re.sub(r'<a class="brand" href="https://renalcarematters.com">.*?</a>',
-                '<a href="https://renalcarematters.com" class="brand">HOME</a>', HEADER, flags=re.S)
+                '<a href="https://renalcarematters.com" class="brand">EXPLORE</a>', HEADER, flags=re.S)
 FLOATING = template_chunk(r"<!-- ═══ FLOATING BUTTONS", r"(?=<!-- ═══ SCRIPTS)")
 FONTS = template_chunk(r'<link rel="preconnect" href="https://fonts.googleapis.com">', r"<!-- /FONTS-ASYNC -->")
 

@@ -452,7 +452,7 @@ def module_page(M, mods, kpjs):
           "publisher": {"@type": "Organization", "name": "renalcarematters.com", "logo": {"@type": "ImageObject", "url": "https://renalcarematters.com/brand/favicon.svg"}}}
     og = f'{page_slug}-og.jpg' if (ROOT / 'images' / 'og' / f'{page_slug}-og.jpg').exists() else f'{C.COURSE_SLUG}-og.jpg'
     doc = (head(title, M['desc'], M['keywords'], page_slug, old_published(fname), ld, og) +
-           '<body class="physician-mode single-mode">\n<header class="site-header">\n  <a href="https://renalcarematters.com" class="brand">HOME</a>\n  ' + NAV + '\n</header>\n\n'
+           '<body class="physician-mode single-mode">\n<header class="site-header">\n  <a href="https://renalcarematters.com" class="brand">EXPLORE</a>\n  ' + NAV + '\n</header>\n\n'
            + hero + '\n\n' + nav + '\n\n' + main + '\n\n' + calcs + glossary_block(M['abbr'], M['terms']) + DR_CARD + '\n\n' + related_block(rel) + '\n\n' + FOOTER + '\n' +
            TAIL_SCRIPTS.replace('__MODE_SCRIPT__', '').replace('__KPJS__', kpjs))
     return fname, doc, [REFS[k] for k in cites.order]
@@ -480,7 +480,7 @@ def home_page(mods, kpjs, all_refs_order):
     gl_abbr['CKD-EPI'] = 'Chronic Kidney Disease Epidemiology Collaboration (the eGFR equation group).'
     body = f'''<body class="single-mode kp-home">
 <header class="site-header">
-  <a href="https://renalcarematters.com" class="brand">HOME</a>
+  <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
   {NAV}
 </header>
 
