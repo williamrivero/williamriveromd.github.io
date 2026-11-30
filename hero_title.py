@@ -48,6 +48,10 @@ def css(rel):
     ]
     if rel == "guides/index.html":   # long title + tagline: the tagline stays a second, smaller line
         out.append(f"{h1} br{{display:none}}{em}{{display:block;font-size:.5em;font-weight:700;letter-spacing:-.01em;margin-top:.3em}}")
+        # the main title carries its own soft blend (Nov 30 2026, Dr. Rivero: "Title needs css gradient styling")
+        out.append(f"{h1} .hx-main{{padding-bottom:.06em;background:linear-gradient(100deg,#ffffff,#fde4c4 45%,#f3c98a 75%,#a8e0e3);"
+                   f"-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}"
+                   f"@media print{{{h1} .hx-main{{-webkit-text-fill-color:currentColor;background:none}}}}")
     if dark:
         out.append(f"{DARK} {em}{{background:linear-gradient(100deg,{dark});-webkit-background-clip:text;background-clip:text}}")
         if td:
