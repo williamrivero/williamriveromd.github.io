@@ -230,6 +230,32 @@ def old_published(fname):
         if m: return m.group(1)
     return None
 
+VLINKS = {int(k): v for k, v in json.loads((HERE / 'video_links.json').read_text(encoding='utf-8')).items() if k[0].isdigit()}
+def _video_meta():
+    sys.path.insert(0, str(ROOT / 'tools' / 'atlas'))
+    import video_cases as VC
+    src = {i['id']: i for i in json.loads((ROOT / 'data/atlas-videos/sources-pilot.json').read_text(encoding='utf-8'))['items']}
+    out = {}
+    for c in VC.CASES:
+        if not c['clips']: continue
+        s = sum(src[x]['duration_s'] for x in c['clips'])
+        out[c['id']] = (c['title'], c['short'], f'{s // 60}:{s % 60:02d}')
+    return out
+VMETA = _video_meta()
+
+
+def video_html(n, sid):
+    """Introductory Video Lessons for this section (tools/physiology/video_links.json; Dr. Rivero, Nov 30 2026)."""
+    ids = [v for s, v in VLINKS.get(n, []) if s == sid]
+    if not ids: return ''
+    for v in ids:
+        if v not in VMETA: sys.exit(f'video_links.json: module {n} names unknown or hidden video {v}')
+    items = ''.join(f'<a class="kp-vid-a" href="nephrology-atlas-videos.html#{v}"><span class="kp-vid-p" aria-hidden="true"></span>'
+                    f'<span class="kp-vid-t"><b>{esc(VMETA[v][0])}</b><span>{esc(VMETA[v][1])} · {VMETA[v][2]}</span></span></a>' for v in ids)
+    return (f'<aside class="kp-vid" aria-label="Introductory video lesson"><div class="k">Introductory video lesson{"s" if len(ids) > 1 else ""}</div>{items}'
+            '<p>An open-licensed video in the Atlas Video Lessons, with our teaching notes and what has changed since it was made. Watch it as an introduction; this module goes deeper.</p></aside>')
+
+
 def figure_html(n, page_slug, sid, figmap=None):
     """Codex teaching figures for this section (tools/physiology/figures.py), only once the image files exist."""
     out = []
@@ -343,7 +369,7 @@ def module_page(M, mods, kpjs):
         t, body = M['intuition']
         D.append(f'<aside class="kp-model" aria-label="The mental model"><div class="k">The mental model</div><h3>{esc(t)}</h3>{cites.sub(body)}</aside>')
     for i, (sid, pill, h2, body) in enumerate(M['sections']):
-        D.append(f'<section class="section" id="{sid}">\n  <div class="section-tag">Module {n} · {esc(pill)}</div>\n  <h2>{esc(h2)}</h2>\n  {figs(cites.sub(body), used)}{figure_html(n, page_slug, sid, figmap)}\n</section>')
+        D.append(f'<section class="section" id="{sid}">\n  <div class="section-tag">Module {n} · {esc(pill)}</div>\n  <h2>{esc(h2)}</h2>\n  {figs(cites.sub(body), used)}{figure_html(n, page_slug, sid, figmap)}{video_html(n, sid)}\n</section>')
         if i == 0 and M.get('predict'):
             D.append(f'<div class="kp-predict" id="md-predict"><div class="k">Predict before you read on</div>{q_block(M["predict"], f"pp{n}", cites, "predict")}</div>')
     if M.get('discovery'):

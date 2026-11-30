@@ -1952,6 +1952,22 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 .kp-fac ol,.kp-fac ul{margin:0;padding-left:18px;display:grid;gap:7px}
 .kp-fac li{font-size:14.5px;line-height:1.55;color:var(--text)}
 
+/* Introductory Video Lessons (Dr. Rivero, Nov 30 2026) */
+.kp-vid{margin:18px 0 6px;padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--kp-teal) 35%,var(--border));background:color-mix(in srgb,var(--kp-teal) 6%,var(--white))}
+.kp-vid .k{font:700 11.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--kp-teal);margin:0 0 8px}
+.kp-vid-a{display:flex;align-items:center;gap:12px;padding:8px 10px;margin:0 0 6px;border-radius:12px;background:var(--white);border:1px solid var(--border);text-decoration:none;color:var(--text)}
+.kp-vid-a:hover{border-color:var(--kp-teal)}
+.kp-vid-p{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:var(--kp-teal);position:relative}
+.kp-vid-p:after{content:"";position:absolute;left:13px;top:10px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #fff}
+.kp-vid-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kp-vid-t b{font:700 15px/1.3 Inter,sans-serif}
+.kp-vid-t span{font-size:13.5px;color:var(--text-mid)}
+.section .kp-vid p{font-size:13.5px;line-height:1.55;color:var(--text-mid);margin:4px 0 0;text-align:left;hyphens:manual}
+[data-theme~="dark"] .kp-vid{background:color-mix(in srgb,var(--kp-teal) 10%,#1a2535)}
+[data-theme~="dark"] .kp-vid-a{background:#1a2535}
+[data-theme~="dark"] .kp-vid-p{background:#0e4a50}
+@media print{.kp-vid{display:none}}
+
 /* Animated course hero (Nov 30 2026, Dr. Rivero: "its own subtle animated hero like the other major sections").
    Dark rules use [data-theme~="dark"] so build_theme_dim.py does not regenerate the Dim CSS. */
 body .hero.kph{position:relative;overflow:hidden;

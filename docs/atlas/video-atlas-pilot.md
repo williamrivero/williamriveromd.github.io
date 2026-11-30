@@ -106,16 +106,20 @@ Cards whose video has no English transcript show "Not yet checked against a tran
 4. **Our teaching, not a summary.** Each card has questions to hold while watching, our own teaching points, and a **What has changed since this video** box. The box exists because every video dates from 2014–2020. It covers KDIGO 2024 CKD, SGLT2 inhibitors, the four pillars in DKD, KDIGO 2025 IgAN (proteinuria below 0.5 g/day, ideally below 0.3), tolvaptan, the newer potassium binders, and ACR–NKF 2020 contrast risk.
 5. **The builder stops on errors:** an unknown plate or radiology id, a license not on the allow-list, or a source that no card uses.
 
-## Before going live (Dr. Rivero)
+## Before going live (Dr. Rivero) — done Nov 30 2026, except the quarterly re-check
 
-- [ ] Clinical sign-off of all 40 cards and the 42 viewer notes, especially the UOTW #10 reading.
-- [ ] Set `STATUS = "signed"` in `video_cases.py` and rebuild. The page then becomes indexed and the pilot banner disappears.
-- [ ] Link it from the Atlas: add a "Video lessons" banner beside Radiology and Biopsy cases in `build_atlas.py` (`nrx` / `npx` pattern), and add "Video lessons" to `ATLAS_LINKS` in the site menu.
-- [ ] Share card `images/og/nephrology-atlas-videos-og.jpg`.
-- [ ] Imago: videos stream and are not saved offline. Say so in the Imago drawer.
+- [x] Clinical sign-off of all 40 cards and the 42 viewer notes, including the UOTW #10 reading (Dr. Rivero, Nov 30 2026).
+- [x] Set `STATUS = "signed"` in `video_cases.py` and rebuild. The page then becomes indexed and the pilot banner disappears.
+- [x] Link it from the Atlas: add a "Video lessons" banner beside Radiology and Biopsy cases in `build_atlas.py` (`nrx` / `npx` pattern), and add "Video lessons" to `ATLAS_LINKS` in the site menu.
+- [x] Share card `images/og/nephrology-atlas-videos-og.jpg`.
+- [x] Imago: videos stream and are not saved offline. Say so in the Imago drawer.
 - [ ] Re-check licenses and links every quarter. A Commons file can be deleted or renamed.
 
 ## Next steps worth considering
 
 - **Filipino subtitles.** None of these videos has Tagalog, Cebuano, or Kapampangan subtitles on Commons. CC BY-SA permits translations, and Commons hosts subtitles as TimedText pages. Subtitles added there show up in this page's player and help every Filipino viewer of the video everywhere it's used.
 - **Clinical skills gap.** Commons has no openly licensed AVF examination, cannulation, or PD exchange videos. These would come from your own recordings (with consent, or using a simulator arm or manikin) or from YouTube embeds of society channels (embedding only, case by case).
+
+## Physiology course links (Nov 30 2026)
+
+Eleven cards are shown as "Introductory video lesson" boxes inside Normal Kidney Physiology modules 1, 2, 4, 5, 7, 8, 9 and 11 (`tools/physiology/video_links.json`); each card links back under "In the physiology course".

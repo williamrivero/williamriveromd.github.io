@@ -205,6 +205,7 @@ function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
   if(cur.since.length)h+='<h3>What has changed since this video ('+esc(cur.clips[0].year)+')</h3>'+ul(cur.since,'va-since');
   if(cur.links.length)h+='<h3>Emergency Quick Cards</h3><ul>'+cur.links.map(function(l){return '<li><a href="'+l[1]+'">'+esc(l[0])+'</a></li>';}).join('')+'</ul>';
   if(cur.plates.length)h+='<h3>In the illustrated Atlas</h3><ul>'+cur.plates.map(function(p){return '<li><a href="nephrology-atlas.html#'+p[0]+'">Plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>';
+  if(cur.phys&&cur.phys.length)h+='<h3>In the physiology course</h3><ul>'+cur.phys.map(function(r){return '<li><a href="'+r[0]+'">'+esc(r[1])+'</a></li>';}).join('')+'</ul>';
   if(cur.rx.length)h+='<h3>On real images</h3><ul>'+cur.rx.map(function(r){return '<li><a href="nephrology-atlas-radiology.html#'+r[0]+'">'+esc(r[1])+'</a></li>';}).join('')+'</ul>';
   if(n&&!cur.checked&&!cur.real)h+='<p class="va-review">Not yet checked against a transcript: Commons has no English transcript for this video. The "What has changed" box covers guidance known to be newer than the video.</p>';
   if(D.status==='draft')h+='<p class="va-review">Draft teaching notes: awaiting clinical sign-off.'+(n?' License checked '+esc(cur.clips[0].verified)+'.':'')+'</p>';
@@ -250,6 +251,18 @@ def main():
     src, TKEY = {i["id"]: i for i in SP["items"]}, SP["transcode_key"]
     gname = dict(GROUPS)
     PM, RX = plate_meta(), rx_meta()
+    # Links back to the Normal Kidney Physiology modules that show this video (tools/physiology/video_links.json)
+    sys.path.insert(0, str(ROOT / "tools" / "physiology"))
+    import course as KP  # noqa: E402
+    VL = json.loads((ROOT / "tools/physiology/video_links.json").read_text(encoding="utf-8"))
+    mods = {m[0]: m for m in KP.MODULES}
+    PHYS = {}
+    for k, pairs in VL.items():
+        if not k[0].isdigit(): continue
+        m = mods[int(k)]
+        for sid, vid in pairs:
+            row = [f"{KP.file_for(m[0], m[1])}#{sid}", f"Module {m[0]} · {m[3]}"]
+            if row not in PHYS.setdefault(vid, []): PHYS[vid].append(row)
     seen = set()
     data, hidden = [], []
     bad = set(CORRECTIONS) - {c["id"] for c in CASES if c["clips"]}
@@ -285,7 +298,7 @@ def main():
                          notes=[[int(m) * 60 + int(s), f"{m}:{s}", txt] for (ts, txt) in CORRECTIONS.get(c["id"], []) for m, s in [ts.split(":")]],
                          checked=c["id"] in CORRECTIONS, creditExtra=c.get("credit_extra", ""), chip=c.get("chip", ""), long=c.get("long", False), real=c.get("real", False),
                          vignette=c.get("vignette", ""), ask=c["ask"], reading=c.get("reading", []), teach=c["teach"], since=c["since"],
-                         plates=[[p, PM[p][1], PM[p][0]] for p in c["plates"]], rx=[[r, RX[r]] for r in c["rx"]], clips=clips))
+                         plates=[[p, PM[p][1], PM[p][0]] for p in c["plates"]], rx=[[r, RX[r]] for r in c["rx"]], phys=PHYS.get(c["id"], []), clips=clips))
     unused = set(src) - seen
     if unused:
         sys.exit(f"sources not used by any card: {sorted(unused)}")

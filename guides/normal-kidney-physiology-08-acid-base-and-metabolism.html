@@ -1952,6 +1952,22 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 .kp-fac ol,.kp-fac ul{margin:0;padding-left:18px;display:grid;gap:7px}
 .kp-fac li{font-size:14.5px;line-height:1.55;color:var(--text)}
 
+/* Introductory Video Lessons (Dr. Rivero, Nov 30 2026) */
+.kp-vid{margin:18px 0 6px;padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--kp-teal) 35%,var(--border));background:color-mix(in srgb,var(--kp-teal) 6%,var(--white))}
+.kp-vid .k{font:700 11.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--kp-teal);margin:0 0 8px}
+.kp-vid-a{display:flex;align-items:center;gap:12px;padding:8px 10px;margin:0 0 6px;border-radius:12px;background:var(--white);border:1px solid var(--border);text-decoration:none;color:var(--text)}
+.kp-vid-a:hover{border-color:var(--kp-teal)}
+.kp-vid-p{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:var(--kp-teal);position:relative}
+.kp-vid-p:after{content:"";position:absolute;left:13px;top:10px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #fff}
+.kp-vid-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kp-vid-t b{font:700 15px/1.3 Inter,sans-serif}
+.kp-vid-t span{font-size:13.5px;color:var(--text-mid)}
+.section .kp-vid p{font-size:13.5px;line-height:1.55;color:var(--text-mid);margin:4px 0 0;text-align:left;hyphens:manual}
+[data-theme~="dark"] .kp-vid{background:color-mix(in srgb,var(--kp-teal) 10%,#1a2535)}
+[data-theme~="dark"] .kp-vid-a{background:#1a2535}
+[data-theme~="dark"] .kp-vid-p{background:#0e4a50}
+@media print{.kp-vid{display:none}}
+
 </style>
 <script type="application/ld+json">
 {
@@ -2096,7 +2112,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <section class="section" id="md-apply">
   <div class="section-tag">Module 8 · Urine acid–base</div>
   <h2>Reading urine acid–base tests</h2>
-  <ul><li>Urine pH (the acidity scale) reflects free hydrogen ion concentration, a tiny fraction of total acid excretion. It cannot quantify ammonium or net acid excretion.</li><li>Net acid excretion needs measured ammonium, titratable acid and bicarbonate excretion rates; surrogate estimates of urinary ammonium belong in disease-specific guides.</li><li>Diagnosis and treatment of acid–base disorders are outside this physiology course.</li></ul>
+  <ul><li>Urine pH (the acidity scale) reflects free hydrogen ion concentration, a tiny fraction of total acid excretion. It cannot quantify ammonium or net acid excretion.</li><li>Net acid excretion needs measured ammonium, titratable acid and bicarbonate excretion rates; surrogate estimates of urinary ammonium belong in disease-specific guides.</li><li>Diagnosis and treatment of acid–base disorders are outside this physiology course.</li></ul><aside class="kp-vid" aria-label="Introductory video lesson"><div class="k">Introductory video lesson</div><a class="kp-vid-a" href="nephrology-atlas-videos.html#rta"><span class="kp-vid-p" aria-hidden="true"></span><span class="kp-vid-t"><b>Renal tubular acidosis</b><span>Types 1, 2 and 4 · 13:56</span></span></a><p>An open-licensed video in the Atlas Video Lessons, with our teaching notes and what has changed since it was made. Watch it as an introduction; this module goes deeper.</p></aside>
 </section>
 <section class="section" id="md-hy"><div class="section-tag">Module 8 · High-yield</div><h2>High-yield points and common pitfalls</h2><div class="kp-hy"><div class="kp-hy-col"><h3>High-yield</h3><ul><li>Reclamation prevents loss; ammonium and titratable acid add new base.</li><li>NAE = ammonium + titratable acid − bicarbonate, as rates.</li><li>Liver and kidney share nitrogen and bicarbonate bookkeeping.</li></ul></div></div></section>
 <section class="section" id="md-now"><div class="section-tag">Module 8 · Then → now</div><h2>What we understand now</h2><div class="kp-tn"><div class="kp-tn-row"><div class="kp-tn-then"><b>The older picture</b><p>Ammonia diffuses passively as NH₃ and is trapped in acidic urine as NH₄⁺.</p></div><div class="kp-tn-arrow" aria-hidden="true"><span>→</span></div><div class="kp-tn-now"><b>What we understand now</b><p>Specific membrane proteins transport ammonia and ammonium. Ammonia metabolism is the largest component of net acid excretion, is regulated (high potassium suppresses it; the proximal transporter NBCe1-A helps control it) and differs between the sexes.<sup class="kp-cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup></p><span class="kp-tn-ev">Review</span></div></div><div class="kp-tn-row"><div class="kp-tn-then"><b>The older picture</b><p>Acid–base balance is the kidney&#x27;s job alone.</p></div><div class="kp-tn-arrow" aria-hidden="true"><span>→</span></div><div class="kp-tn-now"><b>What we understand now</b><p>Liver and kidney coordinate nitrogen, bicarbonate and glucose handling. In metabolic acidosis the liver shifts nitrogen from urea toward glutamine, feeding kidney ammoniagenesis; glucagon links these processes.<sup class="kp-cite"><a href="#ref-3" aria-label="Reference 3">3</a></sup></p><span class="kp-tn-ev">Review</span></div></div></div><div class="kp-now"><div class="k">Evidence in focus</div><h3>Ammonia and the liver–kidney axis</h3><p>Weiner and Verlander's review establishes ammonia metabolism as the quantitatively greatest component of net acid excretion under basal conditions and in acid–base disturbances, and reviews the transporters and regulators involved <sup class="kp-cite"><a href="#ref-1" aria-label="Reference 1">1</a></sup>. Vallon and Wewer Albrechtsen's 2026 review frames gluconeogenesis, nitrogen metabolism and acid–base regulation as an interconnected triangle centered on liver–kidney crosstalk and glucagon <sup class="kp-cite"><a href="#ref-3" aria-label="Reference 3">3</a></sup>.</p><p>Both are narrative reviews drawing on human and animal work. Full text of the 2026 review was not available for this course; its use here is limited to the abstract-level framing.</p><div class="kp-badges"><span class="kp-badge"><i>Design</i>Narrative reviews</span><span class="kp-badge"><i>Population</i>Human and animal studies</span><span class="kp-badge"><i>Limits</i>Reviews; 2026 review used at abstract level only</span></div></div></section>
