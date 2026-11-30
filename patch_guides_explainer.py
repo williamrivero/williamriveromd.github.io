@@ -15,7 +15,7 @@ import explainer_embed
 ROOT = Path(__file__).resolve().parent
 PAGE = ROOT / "guides" / "index.html"
 START, END = "<!-- GUIDES-EXPLAINER-START -->", "<!-- GUIDES-EXPLAINER-END -->"
-BLOCK = (START + "\n<style id=\"gx-css\">.gx-wrap{display:flex;justify-content:center;margin:22px auto 0}"
+BLOCK = (START + "\n<style id=\"gx-css\">.gx-wrap{display:flex;justify-content:flex-start;margin:22px 0 0}"
          ".gx-wrap .xpl{margin:0}</style>\n<div class=\"gx-wrap\">\n"
          + explainer_embed.embed("guides", "guides-explainer") + "\n</div>\n" + END)
 
