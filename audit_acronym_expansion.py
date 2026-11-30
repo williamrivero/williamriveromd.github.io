@@ -154,6 +154,9 @@ def content_region(html):
     html = re.sub(r'<div class="clin-badges[^"]*"[^>]*>.*?</div>', ' ', html, flags=re.DOTALL)
     # Per-figure abbreviation lists are themselves definitions (rule 11), not running prose
     html = re.sub(r'<dl class="fig-abbrevs"[^>]*>.*?</dl>', ' ', html, flags=re.DOTALL)
+    # generated "See it in the Atlas" plate cards and labels drawn inside inline SVG diagrams are display chrome
+    html = re.sub(r'<!-- ATLAS-LINKS-START -->.*?<!-- ATLAS-LINKS-END -->', ' ', html, flags=re.DOTALL)
+    html = re.sub(r'<svg\b.*?</svg>', ' ', html, flags=re.DOTALL)
     # glossary + references + tail
     for marker in ('<!-- GLOSSARY-START -->', '<!-- REFERENCES-ACC-START -->',
                    '<!-- DR CARD -->', '<div class="dr-card-wrap"',
@@ -206,7 +209,7 @@ def first_use_expanded(text, acro):
     tok = re.escape(acro)
     # Match the acronym as a token, allowing a plural 's' (CVCs, KPIs, PIPs) — the
     # negative lookbehind still anchors the start so "SCr" won't match "SC".
-    m = re.search(r'(?<![A-Za-z0-9])' + tok + r's?(?![A-Za-z0-9])', text)
+    m = re.search(r'(?<![A-Za-z0-9₀-₉])' + tok + r's?(?![A-Za-z0-9₀-₉])', text)
     if not m:
         return None  # not present in content
     i, j = m.start(), m.end()
@@ -240,7 +243,7 @@ def audit_guide(path):
             continue
         present.append(a)
         if not r:
-            m = re.search(r'(?<![A-Za-z0-9])' + re.escape(a) + r's?(?![A-Za-z0-9])', text)
+            m = re.search(r'(?<![A-Za-z0-9₀-₉])' + re.escape(a) + r's?(?![A-Za-z0-9₀-₉])', text)
             ctx = text[max(0, m.start() - 45):m.start() + len(a) + 20].strip() if m else ''
             violations.append((a, ctx))
     return present, violations
