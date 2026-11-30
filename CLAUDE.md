@@ -1311,7 +1311,7 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   `build_radiology.py` / `build_pathology.py`, which drop the tag). It adds: the round Appearance button (Auto / Light / Dim /
   Dark / E-paper) on the Atlas page, which had none; an on-screen **Pointer** (button on the plate image, the full-screen
   viewer and the radiology/biopsy image; on the 3D page it is a pill in the viewer toolbar, `.m3-tools`, Nov 30 2026, since a
-  floating button covered the pills; "L" toggles, Esc or a second tap on Pointer stops; while it is on the 3D toolbar sits above the drawing layer, z-index 7, Nov 30 2026 fix: it used to be covered so the pointer could not be turned off): a red or green laser dot (color swatches beside the Pointer button while it is on, localStorage `rcm-atlas-ptr`; Dr. Rivero, Nov 30 2026) that follows the mouse or finger
+  floating button covered the pills; "L" toggles, Esc or a second tap on Pointer stops; it also turns off when the reader moves to another plate, case, model or lesson (a new #hash or a tap in the topic list), because its drawing layer sits over the viewer and blocks the video controls and 3D handling; on the video and 3D pages a note "Turn off Pointer to …" shows while it is on (Nov 30 2026, Dr. Rivero); while it is on the 3D toolbar sits above the drawing layer, z-index 7, Nov 30 2026 fix: it used to be covered so the pointer could not be turned off): a red or green laser dot (color swatches beside the Pointer button while it is on, localStorage `rcm-atlas-ptr`; Dr. Rivero, Nov 30 2026) that follows the mouse or finger
   and press-and-drag ink in the same color (each stroke keeps the color it was drawn in) that fades after about 3 s, for teaching on a shared screen; and **drawers on smaller screens**: the left
   panel (Atlas categories ≤ 1024 px; radiology/biopsy cases and 3D models ≤ 1180 px) and the right panel (findings, model notes;
   Explore mode only, so quizzes stay on the page) slide out from pull tabs at the screen edges, so the image fills the screen.
@@ -1378,6 +1378,15 @@ their file is in `images/` (`<!-- figure pending -->` otherwise). Images: prompt
 `guides/calc-five-factor-score.html` (1996 and 2009 FFS) built by `tools/anca/build_ffs_calc.py`. The avacopan box is dated
 "as of November 30, 2026": re-check kdigo.org, the Federal Register docket and EMA at every review. Not yet medically signed off
 (open items in blueprint Section 11).
+
+## CAKUT guide (`/guides/cakut-congenital-kidney-anomalies`, Nov 30 2026, Dr. Rivero)
+
+Same build as the ANCA guide: **generated, never hand-edit the page.** Content `tools/cakut/content_patient.py` (EN/TL/CEB/KAP)
+and `content_clinician.py`, CSS `tools/cakut/guide.css` (`ck-` classes), references `tools/cakut/refs.json`; rebuild with
+`./tools/cakut/pipeline.sh`. Images: prompts `docs/cakut/IMAGE-PROMPTS.md`, placement
+`python3 tools/cakut/place_images.py --src ~/Downloads/CAKUT/images` (hero, 10 figures, two share cards, tile). Companion calculator
+`guides/calc-cakut-genetic-testing.html` (`tools/cakut/build_calc.py`, `./tools/cakut/pipeline_calc.sh`, refs `refs_calc.json`).
+Eight Atlas plates list it under "Read more in the guides" (`tools/atlas/atlas_extras.json`).
 
 ## What's new (`/updates`, Nov 30 2026, Dr. Rivero: "a changelog or Site Updates in Connect")
 

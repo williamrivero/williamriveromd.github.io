@@ -38,7 +38,7 @@
     + 'html[data-theme~="dark"] .atl-pt-sw{background:rgba(31,41,55,.94);border-color:#4b5563}html[data-theme~="dark"] .atl-pt-c[aria-pressed="true"]{box-shadow:0 0 0 2px #f3f4f6}'
     + '.atl-pt-cv{position:absolute;inset:0;width:100%;height:100%;z-index:5;display:none;touch-action:none}'
     + '.atl-pt-on .atl-pt-cv{display:block;cursor:none}'
-    + '.atl-pt-tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;background:rgba(15,23,42,.82);color:#fff;font:600 12px Inter,system-ui,sans-serif;padding:5px 12px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}'
+    + '.atl-pt-tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;background:rgba(15,23,42,.82);color:#fff;font:600 12px Inter,system-ui,sans-serif;padding:5px 12px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}.va-stage>.atl-pt-tip{bottom:auto;top:54px}@media (max-width:640px){.atl-pt-tip{white-space:normal;text-align:center;width:max-content}}'
     + '.atl-pt-on .atl-pt-tip.atl-show{opacity:1}'
     + '.ax-v .atl-pt-btn{top:auto;bottom:16px;right:16px}'
     + 'html[data-theme~="dark"] .atl-pt-btn:not([aria-pressed="true"]){background:rgba(31,41,55,.94);color:#f3f4f6;border-color:#4b5563}'
@@ -116,7 +116,10 @@
     btn.title = 'Pointer: point and draw on the image to show others what you mean (L)';
     btn.innerHTML = ICON + '<span>Pointer</span>';
     var cv = D.createElement('canvas'); cv.className = 'atl-pt-cv'; cv.setAttribute('aria-hidden', 'true');
-    var tip = D.createElement('div'); tip.className = 'atl-pt-tip'; tip.textContent = 'Move to point · press and drag to draw · tap Pointer or Esc to stop';
+    var tip = D.createElement('div'); tip.className = 'atl-pt-tip'; // The drawing layer sits over the viewer, so its own controls cannot be reached while the Pointer is on. On the video
+    // and 3D pages a note says so for as long as the Pointer is on (Nov 30 2026, Dr. Rivero).
+    var KEEP = PAGE === 'va' ? 'Turn off Pointer to use the video controls' : PAGE === '3d' ? 'Turn off Pointer to rotate, zoom or tap the parts' : '';
+    tip.textContent = KEEP || 'Move to point · press and drag to draw · tap Pointer or Esc to stop';
     var sw = D.createElement('span'); sw.className = 'atl-pt-sw' + (bar ? '' : ' atl-fl'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Pointer color');
     Object.keys(PCOL).forEach(function (c) { var b = D.createElement('button'); b.type = 'button'; b.className = 'atl-pt-c'; b.setAttribute('data-c', c);
       b.style.background = PCOL[c][0]; b.title = PCOL[c][2]; b.setAttribute('aria-label', PCOL[c][2]); b.setAttribute('aria-pressed', c === pcol ? 'true' : 'false');
@@ -158,7 +161,7 @@
       on = v; host.classList.toggle('atl-pt-on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (on) {
         size(); placeSw(); active = api; hosts.forEach(function (h) { if (h !== api && h.isOn()) h.set(false); });
-        tip.classList.add('atl-show'); clearTimeout(tip.t); tip.t = setTimeout(function () { tip.classList.remove('atl-show'); }, 3200);
+        tip.classList.add('atl-show'); clearTimeout(tip.t); if (!KEEP) tip.t = setTimeout(function () { tip.classList.remove('atl-show'); }, 3200);
       } else { dot = null; trail = []; strokes = []; drawing = null; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
     }
     btn.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); set(!on); });
