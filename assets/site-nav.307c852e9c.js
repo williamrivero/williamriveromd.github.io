@@ -271,7 +271,7 @@
       L + " .edu-disclaimer-inner", L + " .library-intro-inner", L + " .pathways-inner", L + " body>section.lc-section>.container",
       A + " .ash-in", I + " .header-inner", I + " .al-wrap", AB + " .hero-content", AB + " .section-inner"
     ];
-    var H1L = "clamp(40px, 5.2vw, 64px)", H1C = "clamp(32px, 3.6vw + 4px, 44px)", H2 = "clamp(26px, 1.6vw + 14px, 32px)",
+    var H1L = "clamp(36px, 4.68vw, 57.6px)", H1C = "clamp(28.8px, 3.24vw + 3.6px, 39.6px)", H2 = "clamp(26px, 1.6vw + 14px, 32px)",
         BODY = "clamp(17px, .3vw + 16px, 18px)", LEAD = "clamp(17px, .4vw + 15.5px, 19px)";
     var S = "main :is(section,.section,article)";
     return [
@@ -291,7 +291,9 @@
       "html:not(" + HOME + ") .site-header.rcm-nav>.header-nav{margin-left:auto!important}}",
       // titles
       ":is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:" + H1L + "!important;line-height:1.06!important}",
-      "@media (max-width:760px){:is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:clamp(32px,9.5vw,44px)!important}}",
+      "@media (max-width:760px){:is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:clamp(28.8px,8.55vw,39.6px)!important}}",
+      // homepage title, 10% smaller too (Dr. Rivero, Nov 30 2026: "Make the title size in all pages 10% smaller")
+      "html" + HOME + " body h1{font-size:clamp(36px,7.2vw,82.8px)!important}",
       C + " :is(section.hero,div.hero,.a-hero) h1{font-size:" + H1C + "!important;line-height:1.12!important}",
       C + ":has(#academy-type) body .hero.hero h1{font-size:" + H1C + "!important}",
       // Academy text sits in a zoomed box (apply_type_scale.py): undo the zoom on the frame padding
