@@ -48,18 +48,25 @@ def make_images(src_png: Path, slug: str):
     im.resize((800, 450), Image.LANCZOS).save(VA / f"{slug}-800.webp", "WEBP", quality=84, method=6)
 
 
+# Images replaced after first publish keep their file name, so the address carries a version: /images/ is cached 30 days
+# (Nov 30 2026: the four December addendum entries first went live with placeholder art).
+VER = {s: "?v=2" for s in ("lupus-nephritis-triple-therapy-debate", "genetic-bias-creatinine-cystatin-egfr",
+                            "pegcetacoplan-podocyte-vacuolization", "gut-nitrate-indole-ckd-progression")}
+
+
 def figure(slug: str) -> str:
     alt = html.escape(ALT[slug], quote=True)
+    v = VER.get(slug, "")
     return (
         '<!-- VA-START -->\n'
         '  <figure class="jc-fig jc-va" id="visual-abstract">\n'
         '    <p class="lbl jc-va-lbl">Visual abstract</p>\n'
-        f'    <picture><source type="image/webp" srcset="/images/journal-club/va/{slug}-800.webp 800w, /images/journal-club/va/{slug}.webp 1600w" sizes="(max-width: 860px) 100vw, 820px">'
-        f'<img src="/images/journal-club/va/{slug}.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="{alt}"></picture>\n'
+        f'    <picture><source type="image/webp" srcset="/images/journal-club/va/{slug}-800.webp{v} 800w, /images/journal-club/va/{slug}.webp{v} 1600w" sizes="(max-width: 860px) 100vw, 820px">'
+        f'<img src="/images/journal-club/va/{slug}.jpg{v}" width="1600" height="900" loading="lazy" decoding="async" alt="{alt}"></picture>\n'
         '    <figcaption><p class="fig-desc">The study on one page: the question, who was studied, what was found, how far to trust it, and what it means. '
         'Our summary and design, made for this site from the facts of the study; not the publisher\'s visual abstract. '
         'Free to share for teaching with credit to renalcarematters.com.</p>'
-        f' <a class="jc-va-dl" href="/images/journal-club/va/{slug}.jpg" download="renalcarematters-visual-abstract-{slug}.jpg">Download the visual abstract</a></figcaption>\n'
+        f' <a class="jc-va-dl" href="/images/journal-club/va/{slug}.jpg{v}" download="renalcarematters-visual-abstract-{slug}.jpg">Download the visual abstract</a></figcaption>\n'
         '  </figure>\n'
         '  <!-- VA-END -->'
     )
