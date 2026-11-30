@@ -2118,6 +2118,18 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   body.dark-mode .float-btn{background:#2a3a55;}
   body.dark-mode .float-btn.active{background:#b8962e;}
 </style>
+<style id="gi-section-gradient">
+/* Category titles with the landing-title gradient, tinted per category (Dr. Rivero, Nov 30 2026) */
+.section-header .section-name{flex:0 1 auto;margin-right:auto;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:800;letter-spacing:-.01em;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--cat-color,#b45309) 62%,#0f1e2e) 0%,color-mix(in srgb,var(--cat-color,#b45309) 88%,#0f1e2e) 55%,color-mix(in srgb,var(--cat-color,#b45309) 70%,#1a6b72) 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--cat-color,#b45309);}
+.latest-section{--cat-color:#b45309;}
+body.dark-mode .section-header .section-name,html[data-theme~="dark"] .section-header .section-name{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--cat-color,#b45309) 38%,#fff) 0%,color-mix(in srgb,var(--cat-color,#b45309) 55%,#fff) 55%,color-mix(in srgb,var(--cat-color,#b45309) 40%,#9fe3e8) 100%);
+  -webkit-background-clip:text;background-clip:text;}
+.section-header .section-name::before{-webkit-text-fill-color:currentColor;}
+@media print{.section-header .section-name{-webkit-text-fill-color:currentColor;background:none;}}
+</style>
 <style id="guides-index-collapse">
 /* Collapsible sections (default collapsed) + Nephrology sub-groups */
 .gi-toolbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap;}
