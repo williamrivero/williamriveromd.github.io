@@ -249,11 +249,13 @@
   // landing pages, one for content pages; one size for section headings, body text and the line under a title.
   function frameCss() {
     var HOME = ':has(link[rel=canonical][href="https://renalcarematters.com/"])';
+    // the immersive physiology tour (course Module 0) keeps its own design, like the homepage (Dr. Rivero, Nov 30 2026)
+    var TOUR = ':has(link[rel=canonical][href="https://renalcarematters.com/guides/kidney-physiology"])';
     var L = "html:is(:has(#hx-title-css),:has(section.hero.kph))";                       // section landing pages (hero_title.py)
     var A = "html:has(section.ash)";                          // Atlas pages with the shared Atlas hero
     var I = "html:has(header.atlas-header)";                  // Atlas illustrations
     var AB = 'html:has(link[rel=canonical][href="https://renalcarematters.com/about"])';
-    var C = "html:not(:has(#hx-title-css)):not(:has(section.hero.kph)):not(" + HOME + ")";   // content pages: guides, modules, calculators, drugs, entries
+    var C = "html:not(:has(#hx-title-css)):not(:has(section.hero.kph)):not(" + HOME + "):not(" + TOUR + ")";   // content pages: guides, modules, calculators, drugs, entries
     var OUT = "max-width:none!important;margin-left:0!important;margin-right:0!important;width:auto!important;box-sizing:border-box!important;" +
       "padding-left:var(--rc-edge)!important;padding-right:var(--rc-edge)!important";
     var READ = "max-width:min(var(--rc-read),calc(100% - 2 * var(--rc-edge)))!important;margin-left:var(--rc-edge)!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important;box-sizing:content-box!important;width:auto!important";
@@ -264,7 +266,7 @@
       L + " body>.main-layout", L + " body>section.lc-section", L + " body>.cab-wrap",
       A + " body>section.ash", A + " body>main", A + " body>:is(.va-chips,#va,.va-how,#m3,.m3-flash,.rx-modes,#rx,.rx-how)",
       I + " body>header.atlas-header", I + " body>section.al-land", I + " body>.atlas-body",
-      AB + " body>section", "html:not(" + HOME + ") body>:is(footer.atlas-footer,footer.w-foot,.guide-toggle-bar,section.rcm-share-panel)"
+      AB + " body>section", "html:not(" + HOME + "):not(" + TOUR + ") body>:is(footer.atlas-footer,footer.w-foot,.guide-toggle-bar,section.rcm-share-panel)"
     ];
     var inner = [
       L + " body>section.hero>.container", L + " body>.hero>.hero-inner", L + " body>nav.nav-strip>.nav-pills", L + " body>.w-hero>.in",
@@ -287,8 +289,8 @@
       // Atlas pull tabs (atlas-tools.js) need a 42 px gutter on tablets: keep whichever is wider
       A + " body>.atl-gut-l{padding-left:max(42px,var(--rc-edge))!important}" + A + " body>.atl-gut-r{padding-right:max(42px,var(--rc-edge))!important}",
       // top bar: brand at the left edge of the frame, menus at the right edge (the home page keeps its centered bar)
-      "@media (min-width:641px){html:not(" + HOME + ") .site-header.rcm-nav{justify-content:flex-start!important;padding-left:var(--rc-edge)!important;padding-right:max(8px,calc(var(--rc-edge) - 11px))!important}",
-      "html:not(" + HOME + ") .site-header.rcm-nav>.header-nav{margin-left:auto!important}}",
+      "@media (min-width:641px){html:not(" + HOME + "):not(" + TOUR + ") .site-header.rcm-nav{justify-content:flex-start!important;padding-left:var(--rc-edge)!important;padding-right:max(8px,calc(var(--rc-edge) - 11px))!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") .site-header.rcm-nav>.header-nav{margin-left:auto!important}}",
       // titles
       ":is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:" + H1L + "!important;line-height:1.06!important}",
       "@media (max-width:760px){:is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:clamp(28.8px,8.55vw,39.6px)!important}}",
