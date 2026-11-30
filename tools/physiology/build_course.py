@@ -500,13 +500,6 @@ def home_page(mods, kpjs, all_refs_order):
     <div class="kp-hero-cta"><a class="kp-btn pri" href="kidney-physiology.html">Start with Module 0</a><a class="kp-btn" href="#modules">See all modules</a><a class="kp-btn" href="calc-kidney-balance-explorer.html">Balance Explorer</a></div>
     <!-- KP-EXPLAINER-START --><div class="kp-xpl">{XE.embed("physiology", "kp-explainer")}</div><!-- KP-EXPLAINER-END -->
     </div>
-    <figure class="hero-figure kp-counter-fig" aria-label="Filtration counter">
-      <div class="kp-counter" data-kp-counter role="status" aria-live="off">
-        <div class="kp-ctr-k">Filtered by two kidneys since you opened this page</div>
-        <div class="kp-ctr-v">0 mL</div>
-        <div class="kp-ctr-s">At 125 mL a minute, a textbook adult example (not a target): about 180 liters a day, almost all of it returned to the blood.</div>
-      </div>
-    </figure>
   </div>
   </div>
 </section>
@@ -676,13 +669,8 @@ html[data-theme~="dark"] .kph-c2{color:#fcd34d}html[data-theme~="dark"] .kph-c3{
 @media (prefers-reduced-motion:reduce){body .hero.kph{animation:none}.kph-w,.kph-i{animation:none !important;opacity:.08}}
 @media print{.kph-float{display:none}body .hero.kph{background:#fff !important}}
 .kp-home-hero .hero-grid{align-items:center}
-body.kp-home figure.hero-figure.kp-counter-fig{position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:auto!important;height:auto!important;transform:none!important;margin:0!important;max-width:none!important}
 .kp-hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .kp-xpl{margin-top:18px;max-width:420px}
-.kp-counter{border-radius:24px;padding:26px 24px;background:radial-gradient(120% 140% at 100% 0%,#1d3a63 0%,#0f1e33 60%,#0b1626 100%);color:#e9eef7;border-top:3px solid #c9a227;box-shadow:0 18px 40px -18px rgba(15,30,51,.5);max-width:420px;margin-left:auto}
-.kp-ctr-k{font:700 11.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f2cf63}
-.kp-ctr-v{font:800 clamp(38px,6vw,58px)/1.05 Inter,sans-serif;color:#fff;margin:10px 0;font-variant-numeric:tabular-nums}
-.kp-ctr-s{font-size:13.5px;line-height:1.55;color:#cdd7e6}
 .kp-routes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .kp-routes .kp-btn[aria-pressed="true"]{background:#0e4a50;border-color:#0e4a50;color:#fff}
 .kp-route-info{font-size:14px;color:var(--text-mid);min-height:1.4em}
@@ -713,7 +701,6 @@ body.kp-home figure.hero-figure.kp-counter-fig{position:relative!important;top:a
 .kp-mc-t{font:800 16.5px/1.3 Inter,sans-serif}
 .kp-mc-q{font-size:13.5px;line-height:1.45;color:var(--text-mid);flex:1}
 .kp-mc.kp-soon{pointer-events:none;opacity:.55}
-@media (max-width:820px){.kp-counter{margin:18px 0 0;max-width:none}}
 @media (prefers-reduced-motion:reduce){.kp-map-flow{animation:none}}
 '''
 

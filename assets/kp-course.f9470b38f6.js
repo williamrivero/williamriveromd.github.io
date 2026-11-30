@@ -80,13 +80,4 @@
     });
   });
 
-  // Course home: live filtration counter (scenario value: 125 mL/min)
-  var ctr = document.querySelector('[data-kp-counter]');
-  if (ctr) {
-    var t0 = Date.now(), rate = 125 / 60000; // mL per ms
-    var out = ctr.querySelector('.kp-ctr-v');
-    var tick = function () { var ml = (Date.now() - t0) * rate; out.textContent = ml < 1000 ? ml.toFixed(0) + ' mL' : (ml / 1000).toFixed(2) + ' L'; };
-    if (RM) { out.textContent = '7.5 L an hour'; }
-    else { tick(); setInterval(tick, 250); }
-  }
 })();
