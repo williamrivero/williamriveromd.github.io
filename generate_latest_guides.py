@@ -194,7 +194,7 @@ def versioned(project_dir: Path, rel_thumb: str) -> str:
     older version of a thumbnail keeps showing it (Nov 21 2026: an iPad showed a
     stale, differently shaped card for one guide)."""
     import hashlib
-    f = project_dir / "images" / rel_thumb.rsplit("/", 1)[-1]
+    f = project_dir / rel_thumb.split("?", 1)[0].removeprefix("../")   # images/... or images/og/... (Nov 30 2026: og cards were never versioned)
     if not f.exists():
         return rel_thumb
     return rel_thumb + "?v=" + hashlib.md5(f.read_bytes()).hexdigest()[:8]
