@@ -306,6 +306,9 @@
         "border:1px solid color-mix(in srgb,currentColor 38%,transparent)!important;border-radius:999px!important;" +
         "font:700 11.5px/1.35 Inter,system-ui,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important;font-style:normal!important}",
       ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar) :is(a,span){font:inherit!important;letter-spacing:inherit!important}",
+      // a breadcrumb label wraps like text, not one crumb per line
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) .nc-bar{display:inline-block!important;border-radius:16px!important}",
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) .nc-bar>*{display:inline!important;margin:0 .15em!important}",
       ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) h1{margin-top:0!important}",
       // the same space above the title on every landing page
       ":is(" + L + "," + A + "," + I + ") body>:is(section.hero,.hero,.w-hero,section.ash,header.atlas-header){padding-top:clamp(36px,4.5vw,60px)!important}",
