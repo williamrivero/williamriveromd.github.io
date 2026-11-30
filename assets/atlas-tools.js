@@ -4,14 +4,16 @@
  *     few seconds, for teaching with the image on a projector or a shared screen. Toggle with its button or "L".
  *  3. Drawers on smaller screens: the left panel (categories, cases, models) and the right panel (findings, model
  *     notes) slide out from pull tabs at the screen edges, so the image has the screen to itself.
- * Edit this file, then run: python3 tools/atlas/build_atlas.py (fingerprints it and tags the four pages).
+ *  Video Lessons (Nov 30 2026): Pointer on the player and a "Lessons" drawer on smaller screens; the teaching panel stays
+ *  under the video (no right drawer), because the card must stay in view while the video plays.
+ * Edit this file, then run: python3 tools/atlas/build_atlas.py (fingerprints it and tags the Atlas pages).
  */
 (function () {
   'use strict';
   if (window.__atlTools) return; window.__atlTools = 1;
   var D = document, H = D.documentElement;
   var path = location.pathname;
-  var PAGE = /nephrology-atlas-3d/.test(path) ? '3d' : /nephrology-atlas-(radiology|pathology)/.test(path) ? 'rx' : 'atlas';
+  var PAGE = /nephrology-atlas-3d/.test(path) ? '3d' : /nephrology-atlas-videos/.test(path) ? 'va' : /nephrology-atlas-(radiology|pathology)/.test(path) ? 'rx' : 'atlas';
 
   var CSS = ''
     + '.atl-theme{position:fixed;right:20px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(15,30,46,.15);background:#fff;color:#1e2a38;display:grid;place-items:center;cursor:pointer;z-index:900;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:0}'
@@ -51,7 +53,8 @@
     + '.atlas-sidebar.atl-drw .atlas-sidebar-cats{display:flex!important;flex-direction:column!important;overflow:visible!important;gap:2px!important}'
     + '.atlas-sidebar.atl-drw .tab-btn{width:100%!important;white-space:normal!important;border:0!important;border-radius:8px!important;padding:9px 10px!important}'
     + '.atlas-sidebar.atl-drw .tab-count{display:inline-flex!important}'
-    + '.rx-list.atl-drw{display:block!important}.rx-list.atl-drw .rx-set{display:block!important}.rx-list.atl-drw .rx-pick{width:100%!important;min-width:0!important}';
+    + '.rx-list.atl-drw{display:block!important}.rx-list.atl-drw .rx-set{display:block!important}.rx-list.atl-drw .rx-pick{width:100%!important;min-width:0!important}'
+    + '.va-list.atl-drw{display:flex!important;flex-direction:column!important;overflow:auto!important;max-height:none!important;gap:14px!important}.va-list.atl-drw .va-set{display:block!important}.va-list.atl-drw .va-set-h{display:block!important}.va-list.atl-drw .va-pick{width:100%!important;flex:initial!important;margin:0 0 6px!important}';
 
   function addCss() { var s = D.createElement('style'); s.id = 'atl-tools-css'; s.textContent = CSS; D.head.appendChild(s); }
 
@@ -136,7 +139,7 @@
     hosts.push(api);
   }
   function scanHosts() {
-    var sel = PAGE === '3d' ? ['.m3-stage'] : PAGE === 'rx' ? ['.rx-fig'] : ['#detail-img-zone', '.ax-v-stage'];
+    var sel = PAGE === '3d' ? ['.m3-stage'] : PAGE === 'rx' ? ['.rx-fig'] : PAGE === 'va' ? ['.va-stage'] : ['#detail-img-zone', '.ax-v-stage'];
     sel.forEach(function (s) { D.querySelectorAll(s).forEach(pointer); });
   }
   D.addEventListener('keydown', function (e) {
@@ -154,6 +157,7 @@
     atlas: { bp: 1024, color: '#3b1f4a', l: ['.atlas-sidebar', 'Categories', '22%'] },
     rx: { bp: 1180, color: '#3b2a6e', l: ['.rx-list', 'Cases', '52%'], r: ['.rx-info', 'Findings', '52%'],
           rOk: function () { var r = D.getElementById('rx'); return !r || r.classList.contains('rx-mode-explore'); } },
+    va: { bp: 1100, color: '#3b2a6e', l: ['.va-list', 'Lessons', '40%'] },
     '3d': { bp: 1180, color: '#3b2a6e', l: ['.m3-list', 'Models', '52%'], r: ['.m3-info', 'About this model', '52%'],
           rOk: function () { var r = D.getElementById('m3'); return !r || !(r.classList.contains('m3-mode-quiz') || r.classList.contains('m3-mode-cards')); } }
   }[PAGE];

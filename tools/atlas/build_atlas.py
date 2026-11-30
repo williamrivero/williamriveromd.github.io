@@ -313,7 +313,8 @@ def main():
     t = t[:i] + land + "\n\n" + t[i:]
     t = tag_tools(t)
     write(PAGE, t)
-    for other in ("nephrology-atlas-3d.html", "nephrology-atlas-radiology.html", "nephrology-atlas-pathology.html"):
+    for other in ("nephrology-atlas-3d.html", "nephrology-atlas-radiology.html", "nephrology-atlas-pathology.html",
+                  "nephrology-atlas-videos.html"):
         op = ROOT / "guides" / other
         if op.exists():
             write(op, tag_tools(op.read_text(encoding="utf-8")))
