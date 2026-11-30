@@ -8,7 +8,7 @@ F = "/usr/share/fonts/opentype/inter/Inter-{}.otf"
 def font(w, s): return ImageFont.truetype(F.format(w), s)
 NAVY, PURPLE, TEAL, MUTED = (15, 30, 46), (75, 50, 128), (26, 107, 114), (90, 104, 122)
 CHIP = {"inf": ((219, 234, 254), (29, 78, 216)), "pro": ((254, 243, 199), (113, 63, 18)), "ew": ((254, 226, 226), (153, 27, 27)),
-        "chg": ((220, 252, 231), (20, 83, 45)), "none": None}
+        "chg": ((220, 252, 231), (20, 83, 45)), "hyp": ((237, 233, 254), (76, 29, 149)), "none": None}
 def wrap(d, text, f, width):
     words, lines, cur = text.split(), [], ""
     for w in words:
@@ -57,3 +57,7 @@ card("journal-club-cakut-whole-genome-sequencing", "Genome sequencing in congeni
 card("journal-club-trident-diabetic-nephropathy-classification", "A fifth class of diabetic nephropathy?", "Promising, not ready", "pro", "What the TRIDENT biopsies add.")
 card("journal-club-fluconazole-nephrogenic-diabetes-insipidus", "Fluconazole for nephrogenic diabetes insipidus: a negative result", "Practice-informing", "inf", "Congenital AVP resistance.")
 card("journal-club-avacopan-advocate-retraction", "Evidence watch: avacopan after the ADVOCATE retraction", "Evidence watch", "ew", "What changed, and what KDIGO says.")
+card("journal-club-lupus-nephritis-triple-therapy-debate", "Does every new lupus nephritis case need triple therapy?", "Practice-informing", "inf", "A Point–Counterpoint and the editor's reading.")
+card("journal-club-genetic-bias-creatinine-cystatin-egfr", "Genes that move creatinine without touching filtration", "Hypothesis-generating", "hyp", "Genetic bias in estimated GFR.")
+card("journal-club-pegcetacoplan-podocyte-vacuolization", "Clear vacuoles on biopsy in patients on pegcetacoplan", "Practice-informing", "inf", "A PEG class effect, and how to avoid misreading it.")
+card("journal-club-gut-nitrate-indole-ckd-progression", "A uremic toxin that feeds the bacteria that make it", "Hypothesis-generating", "hyp", "Host nitrate, E. coli indole and CKD in mice.")

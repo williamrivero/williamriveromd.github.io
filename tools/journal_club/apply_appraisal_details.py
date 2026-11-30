@@ -55,6 +55,26 @@ D = {
         lens="Before-and-after study with no comparator (ROBINS-I domains as a guide): confounding by time and day-to-day variation, outcome measurement and selective reporting.",
         concerns="Only five patients; no placebo or blinding; short exposure; drug levels show exposure, not target engagement in the kidney.",
         cannot="That fluconazole has no effect at all, effects in women or children, or effects of other doses or longer treatment."),
+    "lupus-nephritis-triple-therapy-debate": dict(
+        design="Point–Counterpoint pair with an editorial: expert argument over existing randomized trials, not a new study.",
+        lens="Appraised as a narrative argument. We weigh each claim by the design of the trial it rests on (phase 3 primary endpoint, secondary endpoint, post hoc analysis, single-center subgroup or conference abstract) and separate what the trials measured from what each side infers.",
+        concerns="Selective citation is intrinsic to the format; histologic, eGFR-slope and serologic claims come from post hoc analyses; the proposed risk-stratification table has not been tested prospectively; all three author groups declare pharmaceutical payments.",
+        cannot="Whether triple therapy reduces kidney failure or death, which patients can safely start on two drugs, or whether triple therapy is cost-effective."),
+    "genetic-bias-creatinine-cystatin-egfr": dict(
+        design="Genome-wide association analysis of existing cohort data with polygenic scoring, pathway mapping and external validation against measured GFR in two cohorts.",
+        lens="A prediction and measurement question, so we look at how loci were classified, whether the classification could be confounded by a true GFR effect, how much variance the score explains, and how it performed outside the discovery cohort.",
+        concerns="No measured GFR in the discovery cohort, so “non-GFR” is inferred from asymmetric association; validation correlations are very weak; almost entirely European ancestry; candidate genes from expression data are not proven causal; the race-stratified estimate rests on a small subgroup of self-reported race.",
+        cannot="That a polygenic score improves GFR estimation in practice, how large the bias is in Asian or Filipino populations, or that any named drug biases eGFR."),
+    "pegcetacoplan-podocyte-vacuolization": dict(
+        design="Clinical-journey research letter: one indexed case with light and electron microscopy, plus three further patients with the same finding.",
+        lens="A case series, so we ask what the finding is, how consistently it appears, what else could explain it, and what it changes. There is no denominator, so frequency and risk cannot be estimated.",
+        concerns="Four patients and no comparison group; PEG was inferred from the drug class rather than identified in the tissue; transplant recipients on several drugs; no functional correlate; one author declares industry honoraria.",
+        cannot="How often this occurs, whether the vacuoles affect kidney function or graft survival, or whether the dose or duration of treatment should change."),
+    "gut-nitrate-indole-ckd-progression": dict(
+        design="Mechanistic animal and laboratory study: two mouse CKD models with gnotobiotic and gene-deleted strains, bacterial mutants, a pharmacologic inhibitor, cell culture, and human fecal cultures.",
+        lens="Appraised as preclinical mechanism. The strength is that each step was tested by removing it (bacterial gene deletion, host gene deletion, enzyme inhibition); the limit is species and model, so we rate human relevance separately from the mechanism.",
+        concerns="Mouse models of adenine and folic-acid injury may not represent human CKD; the human component is a small ex vivo culture at a fixed nitrate concentration; only Enterobacteriaceae were studied; diet, which supplies the tryptophan, was not varied; Enterobacteriaceae enrichment is inconsistent across human CKD cohorts.",
+        cannot="That the loop drives progression in people, that inhibiting iNOS or modulating PPAR-γ helps patients, or anything about nitrate in food."),
     "avacopan-advocate-retraction": dict(
         design="Evidence watch: a change in the evidence (a retraction and regulatory actions), not an appraisal of one study.",
         lens="We report the formal notices (journal, regulators, KDIGO) separately from our own interpretation, and date the status.",

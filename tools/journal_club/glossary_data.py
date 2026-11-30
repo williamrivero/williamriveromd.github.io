@@ -68,6 +68,15 @@ ABBR = [
     ("TRIDENT", "Transformative Research in Diabetic Nephropathy, a US multicenter kidney biopsy study.", r"\bTRIDENT\b"),
     ("UACR", "Urine albumin-to-creatinine ratio.", r"\bUACR\b"),
     ("V2", "Vasopressin type 2 receptor, on the cells of the kidney's collecting ducts.", r"\bV2\b"),
+    ("CNI", "Calcineurin inhibitor, a class that includes tacrolimus, cyclosporine and voclosporin.", r"\bCNIs?\b"),
+    ("eQTL", "Expression quantitative trait locus: a genetic variant linked to how much a nearby gene is expressed, used to suggest which gene a signal acts through.", r"\beQTLs?\b"),
+    ("GWAS", "Genome-wide association study: a scan of millions of genetic variants across a population for association with a trait.", r"\bGWAS\b"),
+    ("iNOS", "Inducible nitric oxide synthase, the enzyme encoded by Nos2 that makes nitric oxide during inflammation.", r"\biNOS\b"),
+    ("ISN/RPS", "International Society of Nephrology / Renal Pathology Society, whose classification grades lupus nephritis on biopsy.", r"\bISN/RPS\b"),
+    ("LN", "Lupus nephritis: kidney inflammation caused by systemic lupus erythematosus.", r"\bLN\b"),
+    ("PEG", "Polyethylene glycol, a long chemical chain attached to some drugs to make them last longer in the body.", r"\bPEGs?\b|\bPEGylated\b"),
+    ("PGC-1\u03b1", "A protein that switches on other genes controlling energy use in the cell; it works with PPAR-\u03b3.", r"PGC-1"),
+    ("PPAR-\u03b3", "Peroxisome proliferator-activated receptor gamma, a nuclear receptor that controls metabolism and dampens inflammatory genes.", r"PPAR-"),
 ]
 
 TERMS = [
@@ -181,4 +190,12 @@ TERMS = [
     ("Water deprivation test", "A supervised test that withholds fluids to see whether the kidneys can concentrate urine.", r"water deprivation"),
     ("Whole-genome sequencing", "Reading nearly all of a person's DNA, not only the protein-coding part (the exome).", r"whole[- ]genome sequencing"),
     ("Zona glomerulosa", "The outer layer of the adrenal cortex, where aldosterone is made.", r"zona glomerulosa"),
+    ("Colocalization", "A statistical test of whether two traits share the same causal genetic variant at a locus, rather than two different variants that sit close together.", r"colocaliz"),
+    ("Gnotobiotic", "An animal raised germ-free and then given a known, defined set of microbes.", r"gnotobiotic|germ-free"),
+    ("Indole", "A compound gut bacteria make from the amino acid tryptophan; the liver converts it to indoxyl sulfate.", r"\bindole\b"),
+    ("Indoxyl sulfate", "A uremic toxin made in the liver from bacterial indole. It binds tightly to albumin, so dialysis removes it poorly.", r"indoxyl sulfate"),
+    ("Nitrate respiration", "The ability of some bacteria to use nitrate instead of oxygen to generate energy, which lets them outgrow their neighbors in an inflamed gut.", r"nitrate respiration"),
+    ("Tryptophanase", "The bacterial enzyme, encoded by the tnaA gene, that breaks tryptophan down into indole.", r"tryptophanase|\btnaA\b"),
+    ("Vacuolization", "The appearance of clear bubble-like spaces inside cells under the microscope.", r"vacuoliz|vacuoles"),
+    ("Zebra bodies", "Striped structures seen inside cells in Fabry disease, which help tell it apart from other causes of cell vacuoles.", r"zebra bodies"),
 ]
