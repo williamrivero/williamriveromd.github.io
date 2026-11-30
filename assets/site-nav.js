@@ -263,14 +263,14 @@
     var outer = [
       L + " body>section.hero", L + " body>.hero", L + " body>main", L + " body>nav.nav-strip", L + " body>.related-guides",
       L + " body>.w-hero", L + " body>.edu-disclaimer", L + " body>.library-intro", L + " body>.pathways-section",
-      L + " body>.main-layout", L + " body>section.lc-section", L + " body>.cab-wrap",
+      L + " body>.main-layout", L + " body>section.lc-section", L + " body>.cab-wrap", L + " body>footer.site-footer",
       A + " body>section.ash", A + " body>main", A + " body>:is(.va-chips,#va,.va-how,#m3,.m3-flash,.rx-modes,#rx,.rx-how)",
       I + " body>header.atlas-header", I + " body>section.al-land", I + " body>.atlas-body",
       AB + " body>section", "html:not(" + HOME + "):not(" + TOUR + ") body>:is(footer.atlas-footer,footer.w-foot,.guide-toggle-bar,section.rcm-share-panel)"
     ];
     var inner = [
       L + " body>section.hero>.container", L + " body>.hero>.hero-inner", L + " body>nav.nav-strip>.nav-pills", L + " body>.w-hero>.in",
-      L + " .edu-disclaimer-inner", L + " .library-intro-inner", L + " .pathways-inner", L + " body>section.lc-section>.container",
+      L + " .edu-disclaimer-inner", L + " .library-intro-inner", L + " .pathways-inner", L + " footer.site-footer>:is(.footer-inner,.footer-disclaimer)", L + " body>section.lc-section>.container",
       A + " .ash-in", I + " .header-inner", I + " .al-wrap", AB + " .hero-content", AB + " .section-inner"
     ];
     var H1L = "clamp(36px, 4.68vw, 57.6px)", H1C = "clamp(28.8px, 3.24vw + 3.6px, 39.6px)", H2 = "clamp(26px, 1.6vw + 14px, 32px)",
