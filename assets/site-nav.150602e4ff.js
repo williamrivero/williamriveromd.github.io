@@ -196,6 +196,15 @@
     ".rcm-dp:before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px}",
     ".rcm-dg.open .rcm-dp{display:block;animation:rcmDpIn .18s cubic-bezier(.2,.8,.2,1)}",
     ".rcm-dp .rsn-gt{margin-top:2px}",
+    // the dropdown scrolls when it is taller than the window (Dr. Rivero, Nov 30 2026: Emergency Readiness was cut off)
+    ".rcm-dp{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}",
+    ".rcm-dp .rcm-hx{grid-column:1/-1;display:flex;flex-direction:column}",
+    ".rcm-dp .rcm-hx>.rsn-tracks{max-height:0;overflow:hidden;opacity:0;margin:0;transition:max-height .22s ease .14s,opacity .14s ease .14s,margin .22s ease .14s}",
+    ".rcm-dp .rcm-hx:hover>.rsn-tracks,.rcm-dp .rcm-hx:focus-within>.rsn-tracks{max-height:260px;opacity:1;margin:6px 0 2px;transition-delay:0s}",
+    ".rcm-dp .rcm-hx>a.rsn-card{padding-right:36px}",
+    ".rcm-dp .rcm-hc{position:absolute;right:12px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--g);opacity:.75;transition:transform .2s}",
+    ".rcm-dp .rcm-hc svg{width:16px;height:16px;display:block}",
+    ".rcm-dp .rcm-hx:hover .rcm-hc,.rcm-dp .rcm-hx:focus-within .rcm-hc{transform:rotate(180deg)}",
     // the dropdowns live inside .header-nav, whose link styles (uppercase, nowrap, small type) must not leak in
     ".site-header .header-nav .rcm-dp a{text-transform:none!important;letter-spacing:normal!important;white-space:normal!important;font-size:14px;line-height:1.3;opacity:1}",
     ".site-header .header-nav .rcm-dp a.rsn-trk{font:600 13px/1.25 " + F + "!important;color:#fff!important}",
@@ -255,6 +264,7 @@
   var ATLAS_LINKS = [["/guides/nephrology-atlas", "Illustrations", "#c9a3e8"], ["/guides/nephrology-atlas-3d", "3D models", "#c9a3e8"],
     ["/guides/nephrology-atlas-radiology", "Radiology cases", "#8fb0e8"], ["/guides/nephrology-atlas-pathology", "Biopsy cases", "#f08cb5"],
     ["/guides/nephrology-atlas-videos", "Video lessons", "#7fd3c8"]];
+  var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover)").matches);
   var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, drugs: DRUG_LINKS };
   function subRow(list) {
     var tl = document.createElement("div");
@@ -324,6 +334,17 @@
         grid.appendChild(sub);
         return;
       }
+      if (SUBS[k] && hoverable) {
+        // Wide screens with a mouse (Dr. Rivero, Nov 30 2026: "collapse subtopics to better fit the screen, on hover expand"):
+        // the sub-links stay folded under their card and open while the pointer (or keyboard focus) is on the card or its links.
+        var hx = document.createElement("div");
+        hx.className = "rcm-hx";
+        a.insertAdjacentHTML("beforeend", '<span class="rcm-hc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>');
+        hx.appendChild(a);
+        hx.appendChild(subRow(SUBS[k]));
+        grid.appendChild(hx);
+        return;
+      }
       grid.appendChild(a);
       if (SUBS[k]) grid.appendChild(subRow(SUBS[k]));
     });
@@ -355,7 +376,7 @@
   var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
   var dnav = document.createElement("div");
   dnav.className = "rcm-dnav";
-  var dgroups = [], closeTimer = null, hoverOpenedAt = 0, hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover)").matches);
+  var dgroups = [], closeTimer = null, hoverOpenedAt = 0;
   GROUPS.forEach(function (g, gi) {
     if (g.title === "Orient") return;                 // the HOME brand link covers Orient on wide screens
     n = 0;                                             // card entrance stagger restarts in each dropdown
@@ -411,6 +432,7 @@
       if (r.right > vw - 12) dx = vw - 12 - r.right;
       if (r.left + dx < 12) dx = 12 - r.left;
       dp.style.setProperty("--dx", Math.round(dx) + "px");
+      dp.style.maxHeight = Math.max(200, window.innerHeight - r.top - 14) + "px";
     } else if (dZ !== null) { header.style.zIndex = dZ || ""; dZ = null; }
   }
   if (dgroups.length) {
