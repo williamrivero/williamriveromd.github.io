@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Floating language switch (ENG · TAG · CEB · KAP) on every page with translations (Nov 30 2026, Dr. Rivero).
+
+A page qualifies when it has the four header language chips (#glb-en … #glb-kap). The widget sits above the
+Auto/Light/Dim/Dark/E-paper button in the bottom-right .float-controls stack and drives the page's own chips.
+
+The script is fingerprinted like guide-rail.js: edit assets/lang-float.js, then run this patcher. It writes
+assets/lang-float.<sha1[:10]>.js, prunes older copies and puts one deferred tag before the last </body>:
+    <script src="../assets/lang-float.<hash>.js" defer></script>
+Idempotent. --check exits 1 if any page needs a change; --dry-run lists them; --guide <file> limits to one page.
+"""
+import argparse
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+ASSETS = ROOT / "assets"
+TAG_RE = re.compile(r'\s*<script src="(?:\.\./|/)assets/lang-float(?:\.[0-9a-f]{10})?\.js"[^>]*></script>')
+
+
+def fingerprint(write: bool) -> str:
+    raw = (ASSETS / "lang-float.js").read_bytes()
+    name = f"lang-float.{hashlib.sha1(raw).hexdigest()[:10]}.js"
+    if write:
+        out = ASSETS / name
+        if not out.exists() or out.read_bytes() != raw:
+            out.write_bytes(raw)
+        for old in ASSETS.glob("lang-float.*.js"):
+            if old.name != name:
+                old.unlink()
+    return name
+
+
+def eligible(text: str) -> bool:
+    return all(f'id="glb-{c}"' in text for c in ("en", "tl", "ceb", "kap"))
+
+
+def patch(text: str, tag: str) -> str:
+    stripped = TAG_RE.sub("", text)
+    if not eligible(stripped):
+        return stripped
+    i = stripped.rfind("</body>")
+    if i < 0:
+        return stripped
+    return stripped[:i] + tag + "\n" + stripped[i:]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--guide")
+    a = ap.parse_args()
+    write = not (a.check or a.dry_run)
+    name = fingerprint(write)
+    tag = f'<script src="../assets/{name}" defer></script>'
+    pages = [ROOT / "guides" / a.guide] if a.guide else sorted((ROOT / "guides").glob("*.html"))
+    changed = []
+    for p in pages:
+        t = p.read_text(encoding="utf-8")
+        if "lang-float" not in t and not eligible(t):
+            continue
+        n = patch(t, tag)
+        if n != t:
+            changed.append(p.name)
+            if write:
+                p.write_text(n, encoding="utf-8")
+    if a.check and (changed or not (ASSETS / name).exists()):
+        print(f"lang-float: {len(changed)} page(s) need patching"); sys.exit(1)
+    print(f"lang-float ({name}): {len(changed)} page(s) {'would change' if not write else 'patched'}")
+    if a.dry_run:
+        for c in changed:
+            print("  ", c)
+
+
+if __name__ == "__main__":
+    main()

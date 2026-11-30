@@ -52,6 +52,9 @@ jobs:
           python3 patch_guide_rail.py
           python3 tools/academy/apply_readiness_rail.py
 
+      - name: Floating language switch (fingerprint lang-float.js, tag translated guides)
+        run: python3 patch_lang_float.py
+
       - name: Layout-shift guards (pre-sized hero share row, pre-paint Desktop view restore)
         run: |
           python3 patch_share_slot.py

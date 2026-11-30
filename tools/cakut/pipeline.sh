@@ -20,6 +20,7 @@ python3 patch_vignette_trim.py > /dev/null || true  # site-wide measure; revert 
 python3 patch_theme_modes.py --page guides/$G > /dev/null
 python3 patch_footer_attribution.py --guide $G > /dev/null || true
 python3 patch_atlas_links.py > /dev/null
+python3 patch_lang_float.py --guide $G > /dev/null
 for a in audit_apa_references audit_acronym_expansion audit_evidence_snapshot audit_hero_abstract; do
   python3 $a.py --guide $G | tail -4
 done
