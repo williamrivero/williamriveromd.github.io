@@ -313,15 +313,22 @@
       // drug pages are wide (contents list beside the text): the same frame as the landing pages
       C + " :is(.dd-hero-wide,body>.dd-layout){" + OUT + "}",
       // the label above every title: one style everywhere (Dr. Rivero, Nov 30 2026: "make the labels match as well")
-      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar)" +
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar,.dd-crumb,.crumb)" +
         "{display:inline-flex!important;align-items:center;gap:.5em;width:auto!important;max-width:100%;box-sizing:border-box;margin:0 0 18px!important;padding:6px 14px!important;" +
         "border:1px solid color-mix(in srgb,currentColor 38%,transparent)!important;border-radius:999px!important;" +
         "font:700 11.5px/1.35 Inter,system-ui,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important;font-style:normal!important}",
-      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar) :is(a,span){font:inherit!important;letter-spacing:inherit!important}",
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar,.dd-crumb,.crumb) :is(a,span){font:inherit!important;letter-spacing:inherit!important}",
       // a breadcrumb label wraps like text, not one crumb per line
-      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) .nc-bar{display:inline-block!important;border-radius:16px!important}",
-      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) .nc-bar>*{display:inline!important;margin:0 .15em!important}",
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.nc-bar,.dd-crumb,.crumb){display:inline-block!important;border-radius:16px!important}",
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.nc-bar,.dd-crumb,.crumb)>*{display:inline!important;margin:0 .15em!important}",
       ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) h1{margin-top:0!important}",
+      // drug pages: the breadcrumb is the label (the generic "Drug Database · Clinicians" tag is dropped)
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") .hero:has(.dd-crumb) .hero-tag{display:none!important}",
+      ".a-hero .a-tags{margin-bottom:14px!important}",
+      // the number chips under every landing title: one size, one font, the number in bold
+      "@media screen{:is(.w-stat,.dd-chip,.acad-stat,.erh-stat,.kph-stat,.ash-chips>li){display:inline-flex!important;align-items:center!important;gap:.35em!important;min-height:34px!important;height:auto!important;" +
+        "box-sizing:border-box!important;padding:5px 14px!important;border-radius:999px!important;border-width:1px!important;border-style:solid!important;font:600 13.5px/1.25 Inter,system-ui,sans-serif!important;letter-spacing:normal!important}" +
+        ":is(.w-stat,.dd-chip,.acad-stat,.erh-stat,.kph-stat,.ash-chips>li) :is(b,strong){font:700 15px/1 Inter,system-ui,sans-serif!important}}",
       // the same space above the title on every landing page
       ":is(" + L + "," + A + "," + I + ") body>:is(section.hero,.hero,.w-hero,section.ash,header.atlas-header){padding-top:clamp(36px,4.5vw,60px)!important}",
       ":is(" + L + "," + A + "," + I + ") body>:is(section.hero,.hero,.w-hero,section.ash,header.atlas-header) :is(.container,.hero-inner,.in,.ash-in,.header-inner){padding-top:0!important;margin-top:0!important}",
