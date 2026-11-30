@@ -94,9 +94,12 @@ jobs:
       - name: Atlas (Nephrology Visual Atlas) script, app and offline file list
         run: python3 tools/atlas/build_atlas.py
 
+      - name: Journal Club study tools (current rail/glossary/focus/listen/notes scripts) and search index
+        run: python3 tools/journal_club/apply_study_tools.py
+
       - name: Commit if changed
         run: |
-          if git diff --quiet -- sitemap.xml guides/search-index.json && git diff --quiet -- '*.html' && git diff --quiet -- assets/ guides/atlas-offline.json academy/schola-offline.json academy/pagefind paratus images/atlas-thumbs && [ -z "$(git ls-files --others --exclude-standard assets/ academy/pagefind paratus images/atlas-thumbs)" ]; then
+          if git diff --quiet -- sitemap.xml guides/search-index.json && git diff --quiet -- '*.html' && git diff --quiet -- assets/ guides/atlas-offline.json academy/schola-offline.json academy/pagefind journal-club/pagefind paratus images/atlas-thumbs && [ -z "$(git ls-files --others --exclude-standard assets/ academy/pagefind journal-club/pagefind paratus images/atlas-thumbs)" ]; then
             echo "sitemap.xml and search-index.json already in sync — nothing to commit."
             exit 0
           fi
@@ -109,6 +112,7 @@ jobs:
           git add guides/atlas-offline.json guides/atlas-sw.js guides/atlas.webmanifest
           git add -A -- images/atlas-thumbs
           git add -A academy/pagefind
+          git add -A journal-club/pagefind
           git add -A paratus
           git commit -m "Regenerate sitemap.xml, search index, Calculo and Schola app files, theme files [skip ci]"
           git push

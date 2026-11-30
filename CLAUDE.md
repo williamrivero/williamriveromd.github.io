@@ -1434,6 +1434,21 @@ Philippine practice. Guides stay the evergreen library; each entry ends with the
   pairs), printable on its own ("Print the checklist"). Every entry opens its `<main>` with an "Appraise it first" box
   (`#appraise-first`) asking the reader to open the DOI and record their own verdict before reading ours. Menu pill
   "Appraise it yourself". Keep both on every new entry.
+- **Study tools (Nov 30 2026, Dr. Rivero picked them from a checklist):** Listen, Focus mode, highlights and notes, bookmarks and
+  resume (full Academy mode; `rcm-last` is never written), a Glossary & abbreviations accordion with tap-to-define terms
+  (master list `tools/journal_club/glossary_data.py`), Journal Club search (Pagefind index in `journal-club/pagefind/`, dialog
+  `assets/journal-club-search.js`), the desktop side rail, and a **"My verdict" recorder** in each `#appraise-first` box
+  (`assets/journal-club-verdict.js`; localStorage `rcm-jc-verdict:<slug>`; compares with our verdict and certainty read from the
+  page). All installed by `python3 tools/journal_club/apply_study_tools.py` (idempotent, `--check`; the sitemap workflow runs it
+  so the pages follow re-fingerprinted shared scripts). Journal Club copies of the Listen and Notes scripts are generated from
+  the Academy sources (`journal-club-listen.<hash>.js`, `journal-club-notes.<hash>.js`); never edit them.
+- **Visual abstracts:** one per appraisal, our own design from `docs/journal-club/VISUAL-ABSTRACT-PROMPTS.md` (Codex), every
+  number checked against the appraisal before placing. `python3 tools/journal_club/wire_visual_abstracts.py --src <folder>`
+  writes `images/journal-club/va/<slug>.webp|-800.webp|.jpg` and a "Visual abstract" figure after the "In plain words" box
+  (VA-START/END markers, download link). Then re-run `apply_study_tools.py` for the search index.
+- **Critical appraisal decides guide updates (Dr. Rivero, Nov 30 2026):** the landing page says so (note `#appraisal-updates`,
+  the "Keep the guides current" card and a "How we keep it honest" rule). Keep that true: a new study changes a guide only
+  after it has been appraised, and the change is listed under "What we changed on the site".
 - **Verdict labels:** Practice-changing (green), Practice-informing (blue), Promising, not ready (amber),
   Hypothesis-generating (violet), Evidence watch (red; a change in the evidence, not a study verdict). Verdicts and
   certainty ratings need Dr. Rivero's sign-off before publishing.

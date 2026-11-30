@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Place the Journal Club visual abstracts (Nov 30 2026, Dr. Rivero).
+
+    python3 tools/journal_club/wire_visual_abstracts.py --src "<folder with journal-club-va-<slug>.png>"
+    python3 tools/journal_club/wire_visual_abstracts.py            # re-wire from images already in images/journal-club/va/
+
+For each appraisal with a visual abstract:
+- images/journal-club/va/<slug>.webp (1600 px), <slug>-800.webp (phones) and <slug>.jpg (fallback and download)
+- a "Visual abstract" figure right after the "In plain words" box in the Bottom line section (VA-START/END markers),
+  with a lightbox caption, a download link and the line that the summary and design are ours, not the publisher's.
+Idempotent. The images are original house art made from our own prompts (docs/journal-club/VISUAL-ABSTRACT-PROMPTS.md);
+every number on them was checked against the appraisal before placing.
+"""
+import argparse
+import html
+import re
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+JC = ROOT / "journal-club"
+VA = ROOT / "images" / "journal-club" / "va"
+
+ALT = {
+    "lorundrostat-explore-ckd": "Visual abstract of the Explore-CKD trial: lorundrostat versus placebo in 59 adults with CKD and uncontrolled hypertension lowered office systolic pressure by 7.5 mm Hg and albuminuria by about 26%, with hyperkalemia in 15.5% versus 3.5%. Verdict: promising, not ready.",
+    "pre-vs-post-filter-hdf-children": "Visual abstract of the pediatric hemodiafiltration crossover trial: pre-filter HDF gave 36 versus 14 L/m² of convection, lower middle-molecule levels and an 11 mm Hg higher diastolic pressure. Verdict: practice-informing.",
+    "dipstick-hemoglobinuria-iga-nephropathy": "Visual abstract of the IgA nephropathy dipstick study: in 441 adults, dipstick blood was more strongly linked to active lesions (odds ratio 2.28) than microscopy (1.36) or proteinuria (1.20). Verdict: practice-informing.",
+    "testosterone-measured-gfr-men": "Visual abstract of the Tromsø study: in 800 men aged 50 to 62 with iohexol-measured GFR over 11 years, testosterone and SHBG were not linked to faster GFR decline. Verdict: practice-informing.",
+    "cakut-whole-genome-sequencing": "Visual abstract of the 100,000 Genomes CAKUT study: whole-genome sequencing found a monogenic diagnosis in 4.9% of 1,052 people, 11.1% in cystic dysplasia, more often with family history, consanguinity or extra-renal features. Verdict: practice-informing.",
+    "trident-diabetic-nephropathy-classification": "Visual abstract of the TRIDENT biopsy cohort: a proposed class 5 of diabetic nephropathy identified the worst outcomes, with a modest gain in prediction (C statistic 0.67 versus 0.65). Verdict: promising, not ready.",
+    "fluconazole-nephrogenic-diabetes-insipidus": "Visual abstract of the fluconazole study in congenital nephrogenic diabetes insipidus: in 5 men, urine output and osmolality did not improve despite therapeutic drug levels. Verdict: practice-informing.",
+    "avacopan-advocate-retraction": "Visual abstract timeline of avacopan from FDA approval in October 2021 to the ADVOCATE retraction and the European revocation in August 2026; glucocorticoids with rituximab or cyclophosphamide remain the backbone of induction. Evidence watch.",
+}
+
+
+def make_images(src_png: Path, slug: str):
+    VA.mkdir(parents=True, exist_ok=True)
+    im = Image.open(src_png).convert("RGB")
+    if im.size != (1600, 900):
+        im = im.resize((1600, 900), Image.LANCZOS)
+    im.save(VA / f"{slug}.webp", "WEBP", quality=86, method=6)
+    im.save(VA / f"{slug}.jpg", "JPEG", quality=86, optimize=True, progressive=True)
+    im.resize((800, 450), Image.LANCZOS).save(VA / f"{slug}-800.webp", "WEBP", quality=84, method=6)
+
+
+def figure(slug: str) -> str:
+    alt = html.escape(ALT[slug], quote=True)
+    return (
+        '<!-- VA-START -->\n'
+        '  <figure class="jc-fig jc-va" id="visual-abstract">\n'
+        '    <p class="lbl jc-va-lbl">Visual abstract</p>\n'
+        f'    <picture><source type="image/webp" srcset="/images/journal-club/va/{slug}-800.webp 800w, /images/journal-club/va/{slug}.webp 1600w" sizes="(max-width: 860px) 100vw, 820px">'
+        f'<img src="/images/journal-club/va/{slug}.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="{alt}"></picture>\n'
+        '    <figcaption><p class="fig-desc">The study on one page: the question, who was studied, what was found, how far to trust it, and what it means. '
+        'Our summary and design, made for this site from the facts of the study; not the publisher\'s visual abstract. '
+        'Free to share for teaching with credit to renalcarematters.com.</p>'
+        f' <a class="jc-va-dl" href="/images/journal-club/va/{slug}.jpg" download="renalcarematters-visual-abstract-{slug}.jpg">Download the visual abstract</a></figcaption>\n'
+        '  </figure>\n'
+        '  <!-- VA-END -->'
+    )
+
+
+CSS = ('<style id="jc-va-css">.jc-va{margin:18px 0 6px}.jc-va .jc-va-lbl{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--purple,#4B3280)}html[data-theme~="dark"] .jc-va .jc-va-lbl{color:#c9b6f2}'
+       '.jc-va-dl{display:inline-block;margin-top:6px;font:700 13.5px Inter,system-ui,sans-serif;color:var(--purple,#4B3280);text-decoration:underline;text-underline-offset:3px}'
+       'html[data-theme~="dark"] .jc-va-dl{color:#c9b6f2}@media print{.jc-va-dl{display:none}}</style>')
+
+
+def wire(page: Path, slug: str) -> bool:
+    s = page.read_text(encoding="utf-8")
+    o = s
+    s = re.sub(r"\s*<!-- VA-START -->.*?<!-- VA-END -->", "", s, flags=re.S)
+    i = s.index('<div class="box plain">')
+    j = s.index("</div>", i) + len("</div>")
+    s = s[:j] + "\n\n  " + figure(slug) + s[j:]
+    if '<style id="jc-va-css">' in s:
+        s = re.sub(r'<style id="jc-va-css">.*?</style>', lambda m: CSS, s, count=1, flags=re.S)
+    else:
+        s = s.replace("</head>", CSS + "\n</head>", 1)
+    if s != o:
+        page.write_text(s, encoding="utf-8")
+    return s != o
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--src", help="folder with journal-club-va-<slug>.png")
+    a = ap.parse_args()
+    if a.src:
+        for p in sorted(Path(a.src).glob("journal-club-va-*.png")):
+            slug = p.stem[len("journal-club-va-"):]
+            if slug in ALT:
+                make_images(p, slug)
+                print("images:", slug)
+    n = 0
+    for slug in ALT:
+        if (VA / f"{slug}.webp").exists() and (JC / f"{slug}.html").exists():
+            n += wire(JC / f"{slug}.html", slug)
+    print(f"visual abstracts wired: {n} page(s) changed")
+
+
+if __name__ == "__main__":
+    main()

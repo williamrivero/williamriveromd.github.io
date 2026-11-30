@@ -47,6 +47,18 @@
 /academy/pagefind/pagefind-entry.json
   Cache-Control: no-cache
 
+# Journal Club study tools (tools/journal_club/apply_study_tools.py): fingerprinted scripts and the Pagefind search index
+/assets/journal-club-*
+  Cache-Control: public, max-age=31536000, immutable
+/journal-club/pagefind/fragment/*
+  Cache-Control: public, max-age=31536000, immutable
+/journal-club/pagefind/index/*
+  Cache-Control: public, max-age=31536000, immutable
+/journal-club/pagefind/filter/*
+  Cache-Control: public, max-age=31536000, immutable
+/journal-club/pagefind/pagefind-entry.json
+  Cache-Control: no-cache
+
 # Fingerprinted Academy Listen player (academy-listen.<hash>.js, written by tools/academy/apply_listen.py)
 /assets/academy-listen.*
   Cache-Control: public, max-age=31536000, immutable
