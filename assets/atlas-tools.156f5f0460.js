@@ -24,13 +24,23 @@
     + '.atl-pt-btn{position:absolute;top:10px;right:10px;z-index:6;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border-radius:999px;border:1px solid rgba(15,30,46,.18);background:rgba(255,255,255,.94);color:#1e2a38;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.14)}'
     + '.atl-pt-btn svg{width:16px;height:16px}.atl-pt-btn[aria-pressed="true"]{background:#b91c1c;border-color:#b91c1c;color:#fff}'
     + '.atl-pt-btn:focus-visible{outline:3px solid #b8860b;outline-offset:2px}'
+    // Nov 30 2026 (Dr. Rivero: "once you click it, there's no turning it off"): the 3D toolbar sat under the drawing layer.
+    + '.atl-pt-on > .m3-tools{z-index:7}.atl-pt-btn{z-index:7}'
+    + '.atl-pt-inbar[aria-pressed="true"]{background:#b91c1c!important;border-color:#b91c1c!important;color:#fff!important}'
+    + '.atl-pt-sw{display:none;align-items:center;gap:4px;height:34px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid rgba(15,30,46,.18);box-shadow:0 2px 10px rgba(0,0,0,.14)}'
+    + '.atl-pt-on .atl-pt-sw{display:inline-flex}'
+    + '.atl-pt-sw.atl-fl{position:absolute;top:10px;z-index:7}.ax-v .atl-pt-sw.atl-fl{top:auto;bottom:16px}'
+    + '.atl-pt-c{width:22px;height:22px;border-radius:50%;border:2px solid #fff;cursor:pointer;padding:0;box-shadow:0 0 0 1px rgba(15,30,46,.3)}'
+    + '.atl-pt-c[aria-pressed="true"]{box-shadow:0 0 0 2px #1e2a38}'
+    + '.atl-pt-c:focus-visible{outline:3px solid #b8860b;outline-offset:2px}'
+    + 'html[data-theme~="dark"] .atl-pt-sw{background:rgba(31,41,55,.94);border-color:#4b5563}html[data-theme~="dark"] .atl-pt-c[aria-pressed="true"]{box-shadow:0 0 0 2px #f3f4f6}'
     + '.atl-pt-cv{position:absolute;inset:0;width:100%;height:100%;z-index:5;display:none;touch-action:none}'
     + '.atl-pt-on .atl-pt-cv{display:block;cursor:none}'
     + '.atl-pt-tip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;background:rgba(15,23,42,.82);color:#fff;font:600 12px Inter,system-ui,sans-serif;padding:5px 12px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}'
     + '.atl-pt-on .atl-pt-tip.atl-show{opacity:1}'
     + '.ax-v .atl-pt-btn{top:auto;bottom:16px;right:16px}'
     + 'html[data-theme~="dark"] .atl-pt-btn:not([aria-pressed="true"]){background:rgba(31,41,55,.94);color:#f3f4f6;border-color:#4b5563}'
-    + '@media print{.atl-pt-btn,.atl-pt-cv,.atl-pt-tip,.atl-theme,.atl-tab,.atl-scrim,.atl-x{display:none!important}}'
+    + '@media print{.atl-pt-btn,.atl-pt-sw,.atl-pt-cv,.atl-pt-tip,.atl-theme,.atl-tab,.atl-scrim,.atl-x{display:none!important}}'
     /* drawers */
     + '.atl-grid1{grid-template-columns:minmax(0,1fr)!important}'
     + '.atl-drw{position:fixed!important;top:0!important;bottom:0!important;height:100%!important;max-height:none!important;width:min(86vw,360px)!important;margin:0!important;border-radius:0!important;'
@@ -70,6 +80,11 @@
   /* ── 2. on-screen pointer ─────────────────────────────────────────────────────────────── */
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8"/></svg>';
   var hosts = [], active = null;
+  // Pointer color (Nov 30 2026, Dr. Rivero: "add green pointer as an option"); the drawing ink stays amber.
+  var PCOL = { red: ['#ff2d2d', 'rgba(255,40,40,.9)', 'Red pointer'], green: ['#22c55e', 'rgba(34,197,94,.9)', 'Green pointer'] };
+  var pcol = 'red'; try { if (localStorage.getItem('rcm-atlas-ptr') === 'green') pcol = 'green'; } catch (x) {}
+  function setCol(c) { pcol = c; try { localStorage.setItem('rcm-atlas-ptr', c); } catch (x) {}
+    D.querySelectorAll('.atl-pt-c').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-c') === c ? 'true' : 'false'); }); }
   function pointer(host) {
     if (!host || host.__atlPt) return; host.__atlPt = 1;
     host.classList.add('atl-pt-host');
@@ -80,8 +95,13 @@
     btn.title = 'Pointer: point and draw on the image to show others what you mean (L)';
     btn.innerHTML = ICON + '<span>Pointer</span>';
     var cv = D.createElement('canvas'); cv.className = 'atl-pt-cv'; cv.setAttribute('aria-hidden', 'true');
-    var tip = D.createElement('div'); tip.className = 'atl-pt-tip'; tip.textContent = 'Move to point · press and drag to draw · Esc to stop';
-    host.appendChild(cv); host.appendChild(tip); (bar || host).appendChild(btn);
+    var tip = D.createElement('div'); tip.className = 'atl-pt-tip'; tip.textContent = 'Move to point · press and drag to draw · tap Pointer or Esc to stop';
+    var sw = D.createElement('span'); sw.className = 'atl-pt-sw' + (bar ? '' : ' atl-fl'); sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Pointer color');
+    Object.keys(PCOL).forEach(function (c) { var b = D.createElement('button'); b.type = 'button'; b.className = 'atl-pt-c'; b.setAttribute('data-c', c);
+      b.style.background = PCOL[c][0]; b.title = PCOL[c][2]; b.setAttribute('aria-label', PCOL[c][2]); b.setAttribute('aria-pressed', c === pcol ? 'true' : 'false');
+      b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); setCol(c); kick(); }); sw.appendChild(b); });
+    host.appendChild(cv); host.appendChild(tip); (bar || host).appendChild(btn); (bar || host).appendChild(sw);
+    function placeSw() { if (bar) return; sw.style.right = (host.clientWidth - btn.offsetLeft + 8) + 'px'; }
     var ctx = cv.getContext('2d'), on = false, dot = null, trail = [], strokes = [], drawing = null, raf = 0, dpr = 1;
     function size() {
       var r = host.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -102,11 +122,11 @@
       trail = trail.filter(function (p) { return now - p.t < 260; });
       for (var i = 1; i < trail.length; i++) {
         var k = 1 - (now - trail[i].t) / 260;
-        ctx.save(); ctx.globalAlpha = 0.55 * k; ctx.strokeStyle = '#ff2d2d'; ctx.lineWidth = 6 * k + 1; ctx.lineCap = 'round';
+        ctx.save(); ctx.globalAlpha = 0.55 * k; ctx.strokeStyle = PCOL[pcol][0]; ctx.lineWidth = 6 * k + 1; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke(); ctx.restore();
       }
       if (dot) {
-        ctx.save(); ctx.shadowColor = 'rgba(255,40,40,.9)'; ctx.shadowBlur = 18; ctx.fillStyle = '#ff2d2d';
+        ctx.save(); ctx.shadowColor = PCOL[pcol][1]; ctx.shadowBlur = 18; ctx.fillStyle = PCOL[pcol][0];
         ctx.beginPath(); ctx.arc(dot.x, dot.y, 7, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(dot.x, dot.y, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
@@ -116,7 +136,7 @@
     function set(v) {
       on = v; host.classList.toggle('atl-pt-on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (on) {
-        size(); active = api; hosts.forEach(function (h) { if (h !== api && h.isOn()) h.set(false); });
+        size(); placeSw(); active = api; hosts.forEach(function (h) { if (h !== api && h.isOn()) h.set(false); });
         tip.classList.add('atl-show'); clearTimeout(tip.t); tip.t = setTimeout(function () { tip.classList.remove('atl-show'); }, 3200);
       } else { dot = null; trail = []; strokes = []; drawing = null; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); }
     }

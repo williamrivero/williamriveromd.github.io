@@ -1302,7 +1302,7 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   `build_radiology.py` / `build_pathology.py`, which drop the tag). It adds: the round Appearance button (Auto / Light / Dim /
   Dark / E-paper) on the Atlas page, which had none; an on-screen **Pointer** (button on the plate image, the full-screen
   viewer and the radiology/biopsy image; on the 3D page it is a pill in the viewer toolbar, `.m3-tools`, Nov 30 2026, since a
-  floating button covered the pills; "L" toggles, Esc stops): a red laser dot that follows the mouse or finger
+  floating button covered the pills; "L" toggles, Esc or a second tap on Pointer stops; while it is on the 3D toolbar sits above the drawing layer, z-index 7, Nov 30 2026 fix: it used to be covered so the pointer could not be turned off): a red or green laser dot (color swatches beside the Pointer button while it is on, localStorage `rcm-atlas-ptr`; Dr. Rivero, Nov 30 2026) that follows the mouse or finger
   and press-and-drag ink that fades after about 3 s, for teaching on a shared screen; and **drawers on smaller screens**: the left
   panel (Atlas categories ≤ 1024 px; radiology/biopsy cases and 3D models ≤ 1180 px) and the right panel (findings, model notes;
   Explore mode only, so quizzes stay on the page) slide out from pull tabs at the screen edges, so the image fills the screen.
