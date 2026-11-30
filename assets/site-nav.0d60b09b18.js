@@ -262,7 +262,7 @@
       L + " body>section.hero", L + " body>.hero", L + " body>main", L + " body>nav.nav-strip", L + " body>.related-guides",
       L + " body>.w-hero", L + " body>.edu-disclaimer", L + " body>.library-intro", L + " body>.pathways-section",
       L + " body>.main-layout", L + " body>section.lc-section", L + " body>.cab-wrap",
-      A + " body>section.ash", A + " body>main",
+      A + " body>section.ash", A + " body>main", A + " body>:is(.va-chips,#va,.va-how,#m3,.m3-flash,.rx-modes,#rx,.rx-how)",
       I + " body>header.atlas-header", I + " body>section.al-land", I + " body>.atlas-body",
       AB + " body>section"
     ];
@@ -281,6 +281,8 @@
       "@media screen{",
       outer.join(",") + "{" + OUT + "}",
       inner.join(",") + "{" + IN + "}",
+      // Atlas pull tabs (atlas-tools.js) need a 42 px gutter on tablets: keep whichever is wider
+      A + " body>.atl-gut-l{padding-left:max(42px,var(--rc-edge))!important}" + A + " body>.atl-gut-r{padding-right:max(42px,var(--rc-edge))!important}",
       // top bar: brand at the left edge of the frame, menus at the right edge (the home page keeps its centered bar)
       "@media (min-width:641px){html:not(" + HOME + ") .site-header.rcm-nav{justify-content:flex-start!important;padding-left:var(--rc-edge)!important;padding-right:max(8px,calc(var(--rc-edge) - 11px))!important}",
       "html:not(" + HOME + ") .site-header.rcm-nav>.header-nav{margin-left:auto!important}}",

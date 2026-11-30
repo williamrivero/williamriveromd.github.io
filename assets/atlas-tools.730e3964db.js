@@ -56,7 +56,7 @@
     /* the last lines of a drawer stay clear of Safari's bottom toolbar and the home bar on iPad (Nov 30 2026: right panel looked cut off) */
     + '.atl-scrim{position:fixed;inset:0;background:rgba(10,18,32,.45);z-index:99990;opacity:0;pointer-events:none;transition:opacity .25s}.atl-scrim.atl-open{opacity:1;pointer-events:auto}'
     + '.atl-tab{position:fixed;z-index:99980;top:var(--atl-top,30%);display:none;writing-mode:vertical-rl;border:0;cursor:pointer;color:#fff;background:var(--atl-c,#1f3864);font:700 12.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;padding:14px 9px;box-shadow:0 4px 14px rgba(0,0,0,.22)}'
-    + '.atl-tab.atl-show{display:flex;align-items:center;gap:6px}.atl-tab-l{left:0;border-radius:0 10px 10px 0;transform:rotate(180deg)}.atl-tab-r{right:0;border-radius:10px 0 0 10px}'
+    + '.atl-tab.atl-show{display:flex;align-items:center;gap:6px}.atl-tab-l{left:0;border-radius:0 10px 10px 0;transform:translateY(-50%) rotate(180deg)}.atl-tab-r{right:0;border-radius:10px 0 0 10px;transform:translateY(-50%)}'
     + '.atl-tab:focus-visible{outline:3px solid #b8860b;outline-offset:2px}.atl-tab svg{width:14px;height:14px}'
     + '@media (max-width:600px){.atl-tab{padding:10px 6px;font-size:11px}}'
     + 'html.atl-lock{overflow:hidden}'
@@ -214,13 +214,13 @@
 
   /* ── 3. drawers on smaller screens ────────────────────────────────────────────────────── */
   var CONF = {
-    atlas: { bp: 1024, color: '#3b1f4a', l: ['.atlas-sidebar', 'Categories', '22%'], gut: '.al-wrap' },
+    atlas: { bp: 1024, color: '#3b1f4a', l: ['.atlas-sidebar', 'Categories', '28%'], gut: '.al-wrap' },
     rx: { bp: 1180, color: '#3b2a6e', l: ['.rx-list', 'Cases', '52%'], r: ['.rx-info', 'Findings', '52%'],
           rOk: function () { var r = D.getElementById('rx'); return !r || r.classList.contains('rx-mode-explore'); } },
     // 1180 like Radiology, Biopsy and 3D, so iPad landscape gets the Lessons drawer and a full-width player instead of
     // three cramped columns with a separately scrolling list (Nov 30 2026, Dr. Rivero: odd left and right panels on iPad)
     // the lesson notes (questions, teaching points, timestamped notes) open from the right like Findings (Nov 30 2026, Dr. Rivero)
-    va: { bp: 1180, color: '#3b2a6e', l: ['.va-list', 'Lessons', '40%'], r: ['.va-info', 'About this lesson', '52%', 'About'] },
+    va: { bp: 1180, color: '#3b2a6e', l: ['.va-list', 'Lessons', '52%'], r: ['.va-info', 'About this lesson', '52%', 'About'] },
     '3d': { bp: 1180, color: '#3b2a6e', l: ['.m3-list', 'Models', '52%'], r: ['.m3-info', 'About this model', '52%', 'About'],
           rOk: function () { var r = D.getElementById('m3'); return !r || !(r.classList.contains('m3-mode-quiz') || r.classList.contains('m3-mode-cards')); } }
   }[PAGE];
