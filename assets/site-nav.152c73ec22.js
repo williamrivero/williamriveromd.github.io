@@ -305,6 +305,9 @@
       C + " :is(body>:is(section,div).hero>.container,body>nav.nav-strip>.nav-pills,body>main.container,body>div.container,body>.related-guides," +
         "body>.calc-cards-wrap,body>.glossary-section,body>.ref-section,body>.dr-card-wrap,body>.audience-tabs>.tabs-inner," +
         "body>.a-hero>.in,body>main.a-main){" + READ + "}",
+      // older guides wrap their text in their own .container blocks (inside a mode wrapper, a section or a bare <main>):
+      // the outermost one takes the same reading column at the same edge
+      C + " .container:not(.container .container):not(.dd-hero-wide):not(.dd-wide):not(.hero-grid .container){" + READ + "}",
       C + ":has(#academy-type) :is(body>main.container,body>div.container,body>.related-guides,body>.glossary-section,body>.ref-section)" +
         "{margin-left:calc(var(--rc-edgev) / var(--rc-z))!important;max-width:min(calc(var(--rc-read) / var(--rc-z)),calc(100% - 2 * var(--rc-edgev) / var(--rc-z)))!important}",
       // drug pages are wide (contents list beside the text): the same frame as the landing pages

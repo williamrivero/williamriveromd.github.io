@@ -874,7 +874,11 @@ end or at the top; the calculators' bottom pill does the same on every screen. A
 in site-nav.js and to the edge rules in `frameCss()`. The calculators' old "Auto · Dim / Desktop" strip under the menu (`.guide-toggle-bar` with `#desktopToggle`) is turned by
 frameCss() into one round Desktop-view button at the bottom left; its appearance button is hidden where the round theme button
 exists. Bars holding the audience tabs (`#tab-pt`) are left alone. `/images/*` is cached one day with background revalidation
-(`_headers`), so a picture replaced under the same name reaches readers within a day.
+(`_headers`), so a picture replaced under the same name reaches readers within a day. One card style (frameCss: radius 14px, 1px outline, 2px hover lift; each section keeps its colors), one footer line
+(centered Manrope 13.5px with a rule above; guides, Atlas, Videos, Journal Club), tips (`.rcn-toast`) just below the top bar,
+and the older-style guides' outermost `.container` blocks on the same reading column. The homepage and the physiology tour
+(`guides/kidney-physiology.html`, course Module 0) are excluded from all of it (Dr. Rivero, Nov 30 2026: "Leave home page and
+physiology module 00 different"; `HOME` / `TOUR` in frameCss()).
 
 ### Performance rules (Nov 30 2026, Dr. Rivero: "the website, though, feels sluggish")
 
