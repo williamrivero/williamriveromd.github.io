@@ -219,8 +219,56 @@ var scenes = [
         if (on(lt, tq)) { box(X + 20, Y + 392, 378, 44, 10, '#fff7ed', '#fdba74', 1.5); txt('Find it: ' + cs[2][0][2], X + 36, Y + 414, 14, '#9a3412', 800); var m0 = cs[2][0], mx0 = p[0] + p[2] * m0[0] / 100, my0 = p[1] + p[3] * m0[1] / 100; tap(lt, tq + .6, mx0, my0); if (on(lt, tq + 1)) check(X + 370, Y + 414, 1, '#16a34a'); }
         else { txt('Findings', X + 20, Y + 400, 13, GRAY, 800); bars(X + 20, Y + 420, 370, 3, '#e2e8f0', 13); }
         txt('Real, openly licensed image · credit shown', X + 20, Y + 494, 11.5, GRAY, 700); }); });
+    // the Pointer (Nov 30 2026): a pill on the image, a red laser dot and ink that fades
+    var tp = tw('Pointer');
+    if (on(lt, tp - .4)) { var X0 = R + 10, Y0 = 60, pon = on(lt, tp + .4);
+      box(X0 + 300, Y0 + 104, 90, 28, 14, pon ? RED : '#fff', pon ? RED : '#cbd5e1', 1.5); txt('Pointer', X0 + 352, Y0 + 118, 12, pon ? '#fff' : NAVY, 800, 'center');
+      x.save(); x.fillStyle = pon ? '#fff' : NAVY; x.beginPath(); x.arc(X0 + 318, Y0 + 118, 5, 0, Math.PI * 2); x.fill(); x.restore();
+      tap(lt, tp, X0 + 345, Y0 + 118);
+      if (pon) { var u = Math.min(1, (lt - tp - .5) / 1.6), pts = [];
+        for (var k = 0; k <= 40 * u; k++) { var a2 = k / 40 * Math.PI * 1.7; pts.push([X0 + 210 + Math.cos(a2) * 70, Y0 + 236 + Math.sin(a2) * 46]); }
+        var fadeInk = Math.max(0, 1 - Math.max(0, lt - tp - 2.4) / 1.2);
+        if (pts.length > 1 && fadeInk > 0) { x.save(); x.globalAlpha = fadeInk; x.strokeStyle = 'rgba(239,68,68,.9)'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); pts.forEach(function (q, i) { x[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); x.stroke(); x.restore(); }
+        var last = pts[pts.length - 1] || [X0 + 280, Y0 + 236]; x.save(); x.fillStyle = 'rgba(239,68,68,.35)'; x.beginPath(); x.arc(last[0], last[1], 14, 0, Math.PI * 2); x.fill(); x.fillStyle = '#ef4444'; x.beginPath(); x.arc(last[0], last[1], 6, 0, Math.PI * 2); x.fill(); x.restore(); } }
   },
-  /* 11 · Imago */
+  /* 11 · Video lessons (Nov 30 2026) */
+  function videos(lt, T) {
+    var X = R + 10, Y = 50; screen(X, Y, 850, 540, 'renalcarematters.com · Video Lessons');
+    var tn = tw('Video lessons'), tf = tw('Forty'), tp = tw('play right'), tq = tw('questions'), tt = tw('teaching points'), tc = tw('what has changed'), tr = tw('the transcript');
+    popIn(lt, tn - .2, X + 70, Y + 62, function () { chip(X + 24, Y + 48, 'NEW', '#f1c780', '#2c1536', 12, 24); });
+    fade(lt, tn, function () { txt('Video Lessons', X + 90, Y + 60, 20, NAVY, 800); });
+    fade(lt, tf, function () { chip(X + 260, Y + 48, '40 videos · open licenses', '#e6f4f1', TEAL, 12, 24); });
+    // the player
+    var PX = X + 20, PY = Y + 88, PW = 470, PH = 270, play = on(lt, tp);
+    box(PX, PY, PW, PH, 12, '#0f172a');
+    x.save(); rr(PX, PY, PW, PH, 12); x.clip();
+    var g = x.createLinearGradient(PX, PY, PX + PW, PY + PH); g.addColorStop(0, '#13304a'); g.addColorStop(1, '#0d4a50'); x.fillStyle = g; x.fillRect(PX, PY, PW, PH);
+    var beat = play ? 1 + Math.sin(T * 5) * .04 : 1; bean(PX + 150, PY + 120, beat, '#fde68a');
+    x.strokeStyle = 'rgba(253,230,138,.8)'; x.lineWidth = 4; x.setLineDash([10, 8]); x.lineDashOffset = play ? -T * 40 : 0; x.beginPath(); x.moveTo(PX + 200, PY + 70); x.lineTo(PX + 400, PY + 70); x.moveTo(PX + 200, PY + 170); x.lineTo(PX + 400, PY + 170); x.stroke(); x.setLineDash([]);
+    txt('blood in', PX + 300, PY + 54, 13, '#fde68a', 700, 'center'); txt('urine out', PX + 300, PY + 154, 13, '#fde68a', 700, 'center');
+    x.restore();
+    if (!play) { x.save(); x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.arc(PX + PW / 2, PY + PH / 2, 34, 0, Math.PI * 2); x.fill(); x.fillStyle = TEAL; x.beginPath(); x.moveTo(PX + PW / 2 - 10, PY + PH / 2 - 16); x.lineTo(PX + PW / 2 - 10, PY + PH / 2 + 16); x.lineTo(PX + PW / 2 + 17, PY + PH / 2); x.closePath(); x.fill(); x.restore(); }
+    tap(lt, tp - .2, PX + PW / 2, PY + PH / 2);
+    if (play) { box(PX + 30, PY + PH - 60, PW - 60, 30, 6, 'rgba(0,0,0,.65)'); txt('Acute kidney injury, or AKI, is when the kidney isn’t…', PX + PW / 2, PY + PH - 45, 12.5, '#fff', 600, 'center'); }
+    var pr = play ? Math.min(1, (lt - tp) / 14) : 0; box(PX + 14, PY + PH - 16, PW - 28, 6, 3, 'rgba(255,255,255,.25)'); box(PX + 14, PY + PH - 16, Math.max(6, (PW - 28) * pr), 6, 3, '#f1c780');
+    txt('Video: Osmosis · Wikimedia Commons · CC BY-SA 4.0', PX, PY + PH + 18, 11.5, GRAY, 700);
+    // the learning path
+    ['How the kidney works', 'Acute kidney injury', 'Chronic kidney disease'].forEach(function (nm, i) { fade(lt, tf + i * .2, function () { var act = i === 1; box(PX, PY + PH + 38 + i * 42, PW, 34, 9, act ? '#e6f4f1' : '#fff', act ? TEAL : '#e2e8f0', 1.5); txt((i + 1) + ' · ' + nm, PX + 14, PY + PH + 55 + i * 42, 13, act ? TEAL : NAVY, 800); }); });
+    // the card, beside the player
+    var CX = X + 510, CY = Y + 88, CW = 320;
+    fade(lt, tp, function () { box(CX, CY, CW, 430, 12, '#fff', '#dfe6f0', 1.5);
+      txt('ACUTE KIDNEY INJURY', CX + 16, CY + 22, 10.5, TEAL, 800); txt('Prerenal acute kidney injury', CX + 16, CY + 46, 15.5, NAVY, 800); });
+    var y = CY + 72;
+    [[tq, 'While you watch, ask yourself', '#f1f5f9', NAVY, 2], [tt, 'Teaching points', '#f1f5f9', NAVY, 3], [tc, 'What has changed since this video', '#fff7ed', '#9a3412', 2]].forEach(function (sx) {
+      var yy = y; fade(lt, sx[0], function () { txt(sx[1].toUpperCase(), CX + 16, yy + 10, 10.5, sx[3], 800); box(CX + 12, yy + 22, CW - 24, 16 + sx[4] * 13, 8, sx[2]); bars(CX + 22, yy + 32, CW - 50, sx[4], sx[3] === NAVY ? '#cbd5e1' : '#fdba74', 13); });
+      hl(lt, sx[0], sx[0] + 1.6, CX + 12, yy + 2, CW - 24, 36 + sx[4] * 13, TEAL);
+      y += 52 + sx[4] * 13; });
+    var yt = y, open = on(lt, tr + .5);
+    fade(lt, tr, function () { box(CX + 12, yt, CW - 24, open ? 96 : 34, 8, '#fff', '#cbd5e1', 1.5); txt((open ? '▾ ' : '▸ ') + 'Read the transcript', CX + 24, yt + 17, 13, TEAL, 800);
+      if (open) { bars(CX + 24, yt + 38, CW - 60, 3, '#e2e8f0', 13); txt('Transcript: Osmosis subtitles, CC BY-SA 4.0', CX + 24, yt + 84, 10.5, GRAY, 700); } });
+    tap(lt, tr + .3, CX + 80, yt + 17);
+  },
+  /* 12 · Imago */
   function imago(lt, T) {
     var PX = R + 300, PY = 50; phone(PX, PY, 280, 540);
     var ti = tw('Install Imago'), tk = tw('keep every'), ta = tw('Add the 3D');
@@ -237,8 +285,9 @@ var scenes = [
       [['Include the 3D models', ta + .3], ['Include the radiology and biopsy cases', ta + 1.2]].forEach(function (c, i) { var cy = PY + 256 + i * 44, ok = on(lt, c[1]); box(dx + 20, cy, 22, 22, 5, ok ? '#7c3aed' : '#fff', '#7c3aed', 2); if (ok) check(dx + 31, cy + 11, .7, '#fff'); wrapTxt(c[0], dx + 52, cy + 7, 180, 12, INK, 700, 15); tap(lt, c[1] - .2, dx + 31, cy + 11); });
       fade(lt, tk + 1, function () { box(dx + 20, PY + 360, 210, 120, 12, '#f5f3ff', '#c4b5fd', 1.5); ic('offline', dx + 60, PY + 420, .9, '#6d28d9'); wrapTxt('Works without a signal, in the clinic or on the road.', dx + 96, PY + 400, 124, 12, '#4c1d95', 800, 16); });
       x.restore(); }
+    fade(lt, tw('The videos stream'), function () { box(PX + 310, PY + 210, 230, 110, 14, '#ecfeff', '#67e8f9', 2); ic('play', PX + 350, PY + 265, .8, SKY); wrapTxt('Video lessons stream, so they need a signal.', PX + 382, PY + 248, 140, 13, '#155e75', 800, 18); });
   },
-  /* 12 · closing */
+  /* 13 · closing */
   function close(lt, T) {
     popIn(lt, .3, R + 430, 200, function () { box(R + 110, 100, 640, 170, 22, '#fff', '#dfe6f0', 2); x.save(); rr(R + 110, 100, 640, 170, 22); x.clip(); x.fillStyle = PLUM; x.fillRect(R + 110, 100, 640, 8); x.restore();
       ic('book', R + 180, 185, .9, PLUM); wrapTxt('Illustrations for education: see it, understand it, ask about it.', R + 240, 168, 470, 22, NAVY, 800, 32); });
