@@ -847,6 +847,18 @@ render small and contained. **When building any single-tab guide, add `single-mo
 body class** (e.g. `<body class="physician-mode single-mode">`). The bleed is desktop-only;
 the ≤820px mobile stack is untouched, and `.hero{overflow:hidden}` clips the disc to the hero.
 
+### One page frame and type scale (Nov 30 2026, Dr. Rivero: "It's so hard for people with vision problems ... size changes in the size of the titles, the size of the font, the page, the margins")
+
+`assets/site-nav.js` (`frameCss()`, loaded synchronously on every page, so it applies before first paint) sets one frame and one
+type scale site-wide. Frame: content edge `--rc-edge` = max(clamp(20px,4vw,48px), (width - 1180px)/2); the top bar (brand left,
+menus right; the homepage keeps its centered bar), and on section landing pages (pages with `#hx-title-css`, the physiology course
+home, the Atlas `section.ash` pages, Atlas illustrations, About) the hero and the body below it all start at that edge. Titles:
+landing h1 clamp(40px,5.2vw,64px) (phones clamp(32px,9.5vw,44px)); content-page h1 (guides, modules, calculators, drugs, Journal
+Club entries) clamp(32px,3.6vw+4px,44px); line under a title 17–19px Manrope; section h2 26–32px; section body text (`p`/`li`
+directly in a section) 17–18px / 1.7. Academy text sits in a zoomed box (apply_type_scale.py), so sizes there are divided by
+`--rc-z` / `--rc-zh` to land on the same rendered size. A new landing page or page family: add its outer and inner containers to
+`outer` / `inner` in `frameCss()`, then run `patch_site_nav.py`. Do not give a new page its own hero title size or margins.
+
 ### Performance rules (Nov 30 2026, Dr. Rivero: "the website, though, feels sluggish")
 
 Measured with the phone-class CPU slowed 4x. The fixes and the rules they set:

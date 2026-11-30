@@ -242,7 +242,68 @@
     // narrow tablets (641-900 px): the header row overflowed by up to 50 px on multilingual guides (Nov 30 2026)
     "@media (min-width: 641px) and (max-width: 900px){.site-header.rcm-nav .lang-lbl{display:none!important}.site-header.rcm-nav .rcm-dt{padding:0 6px;letter-spacing:.04em;gap:4px}.site-header.rcm-nav .rcm-dnav{gap:0}.site-header.rcm-nav>.brand{letter-spacing:.04em!important}}",
     "@media print{.rcm-nav-btn,.rcm-nav-cur,.rcm-nav-panel,.rcm-nav-scrim,.rcm-dnav{display:none!important}}"
-  ].join("");
+  ].join("") + frameCss();
+  // One page frame and one type scale on every page (Dr. Rivero, Nov 30 2026: "It's so hard for people with vision
+  // problems ... size changes in the size of the titles, the size of the font, the page, the margins ... make it more
+  // uniform"). Same left/right edge for the top bar, every section landing page's hero and its body; one title size for
+  // landing pages, one for content pages; one size for section headings, body text and the line under a title.
+  function frameCss() {
+    var HOME = ':has(link[rel=canonical][href="https://renalcarematters.com/"])';
+    var L = "html:is(:has(#hx-title-css),:has(section.hero.kph))";                       // section landing pages (hero_title.py)
+    var A = "html:has(section.ash)";                          // Atlas pages with the shared Atlas hero
+    var I = "html:has(header.atlas-header)";                  // Atlas illustrations
+    var AB = 'html:has(link[rel=canonical][href="https://renalcarematters.com/about"])';
+    var C = "html:not(:has(#hx-title-css)):not(:has(section.hero.kph)):not(" + HOME + ")";   // content pages: guides, modules, calculators, drugs, entries
+    var OUT = "max-width:none!important;margin-left:0!important;margin-right:0!important;width:auto!important;box-sizing:border-box!important;" +
+      "padding-left:var(--rc-edge)!important;padding-right:var(--rc-edge)!important";
+    var IN = "max-width:none!important;margin-left:0!important;margin-right:0!important;width:auto!important;padding-left:0!important;padding-right:0!important";
+    var outer = [
+      L + " body>section.hero", L + " body>.hero", L + " body>main", L + " body>nav.nav-strip", L + " body>.related-guides",
+      L + " body>.w-hero", L + " body>.edu-disclaimer", L + " body>.library-intro", L + " body>.pathways-section",
+      L + " body>.main-layout", L + " body>section.lc-section", L + " body>.cab-wrap",
+      A + " body>section.ash", A + " body>main",
+      I + " body>header.atlas-header", I + " body>section.al-land", I + " body>.atlas-body",
+      AB + " body>section"
+    ];
+    var inner = [
+      L + " body>section.hero>.container", L + " body>.hero>.hero-inner", L + " body>nav.nav-strip>.nav-pills", L + " body>.w-hero>.in",
+      L + " .edu-disclaimer-inner", L + " .library-intro-inner", L + " .pathways-inner", L + " body>section.lc-section>.container",
+      A + " .ash-in", I + " .header-inner", I + " .al-wrap", AB + " .hero-content", AB + " .section-inner"
+    ];
+    var H1L = "clamp(40px, 5.2vw, 64px)", H1C = "clamp(32px, 3.6vw + 4px, 44px)", H2 = "clamp(26px, 1.6vw + 14px, 32px)",
+        BODY = "clamp(17px, .3vw + 16px, 18px)", LEAD = "clamp(17px, .4vw + 15.5px, 19px)";
+    var S = "main :is(section,.section,article)";
+    return [
+      ":root{--rc-gut:clamp(20px,4vw,48px);--rc-max:1180px;--rc-edge:max(var(--rc-gut),calc((100% - var(--rc-max)) / 2));--rc-edgev:max(var(--rc-gut),calc((100vw - var(--rc-max)) / 2));--rc-z:1;--rc-zh:1}",
+      "html:has(#academy-type){--rc-z:1.125;--rc-zh:1.12}",
+      "@media (max-width:640px){html:has(#academy-type){--rc-z:1.09;--rc-zh:1.08}}",
+      "@media screen{",
+      outer.join(",") + "{" + OUT + "}",
+      inner.join(",") + "{" + IN + "}",
+      // top bar: brand at the left edge of the frame, menus at the right edge (the home page keeps its centered bar)
+      "@media (min-width:641px){html:not(" + HOME + ") .site-header.rcm-nav{justify-content:flex-start!important;padding-left:var(--rc-edge)!important;padding-right:max(8px,calc(var(--rc-edge) - 11px))!important}",
+      "html:not(" + HOME + ") .site-header.rcm-nav>.header-nav{margin-left:auto!important}}",
+      // titles
+      ":is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:" + H1L + "!important;line-height:1.06!important}",
+      "@media (max-width:760px){:is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:clamp(32px,9.5vw,44px)!important}}",
+      C + " :is(section.hero,div.hero,.a-hero) h1{font-size:" + H1C + "!important;line-height:1.12!important}",
+      C + ":has(#academy-type) body .hero.hero h1{font-size:" + H1C + "!important}",
+      // Academy text sits in a zoomed box (apply_type_scale.py): undo the zoom on the frame padding
+      L + ":has(#academy-type) body>:is(main,.related-guides,div.container){padding-left:calc(var(--rc-edgev) / var(--rc-z))!important;padding-right:calc(var(--rc-edgev) / var(--rc-z))!important}",
+      // the same space above the title on every landing page
+      ":is(" + L + "," + A + "," + I + ") body>:is(section.hero,.hero,.w-hero,section.ash,header.atlas-header){padding-top:clamp(36px,4.5vw,60px)!important}",
+      ":is(" + L + "," + A + "," + I + ") body>:is(section.hero,.hero,.w-hero,section.ash,header.atlas-header) :is(.container,.hero-inner,.in,.ash-in,.header-inner){padding-top:0!important;margin-top:0!important}",
+      // one body font: the guides library intro was the last serif paragraph on a landing page
+      L + " .library-intro-inner :is(p,blockquote){font-family:Manrope,system-ui,sans-serif!important}",
+      // the line under a title
+      ":is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header,.hero-inner,.container,.in,.ash-in,.header-text,.kph-head) h1~p{font-size:" + LEAD + "!important;line-height:1.55!important;font-family:Manrope,system-ui,sans-serif!important}",
+      C + " :is(section.hero,div.hero,.a-hero) :is(.hero-sub,h1~p){font-size:calc(" + LEAD + " / var(--rc-zh,1))!important;line-height:1.55!important}",
+      // section headings and body text
+      ":is(" + L + "," + A + "," + C + ") " + S + ">h2{font-size:calc(" + H2 + " / var(--rc-z))!important;line-height:1.2!important}",
+      ":is(" + L + "," + A + "," + C + ") :is(" + S + ">p," + S + ">:is(ul,ol)>li){font-size:calc(" + BODY + " / var(--rc-z))!important;line-height:1.7!important}",
+      "}"
+    ].join("");
+  }
   if (!document.getElementById("rcm-site-nav-css")) {
     var st = document.createElement("style");
     st.id = "rcm-site-nav-css";
