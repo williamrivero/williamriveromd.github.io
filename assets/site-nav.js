@@ -91,8 +91,24 @@
   if (!currentKey) currentKey = keyOf(location.href);
 
   var F = "Inter,system-ui,-apple-system,'Segoe UI',sans-serif";
+  // The menu is set in Inter (labels) and Manrope (card hints). A few pages load other fonts (homepage, guides index,
+  // About, Verify), so the header fell back to the system font there and looked lighter or heavier. Load the two
+  // weights the menu needs when the page has no Inter of its own (Nov 30 2026).
+  if (!document.querySelector('link[href*="family=Inter"]')) {
+    var fl = document.createElement("link");
+    fl.rel = "stylesheet";
+    fl.href = "https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Manrope:wght@500&display=swap";
+    (document.head || header).appendChild(fl);
+  }
   var css = [
     ".rcm-nav-btn,.rcm-nav-cur,.rcm-nav-panel,.rcm-nav-scrim{display:none}",
+    // One header type on every page (Dr. Rivero, Nov 30 2026: "the top bar, nav bar, menus have different font weights
+    // across all pages"). Pages set the brand and language chips in their own CSS (Manrope 400/500/700, 13-16 px);
+    // these rules match them to the category bar: Inter 600, small caps-style uppercase.
+    ".site-header.rcm-nav>.brand,.site-header.rcm-nav .header-nav>a{font:600 .78rem/1 " + F + "!important;letter-spacing:.08em!important;text-transform:uppercase!important;font-style:normal!important}",
+    ".site-header.rcm-nav .header-lang .lang-lbl,.site-header.rcm-nav .header-lang button{font-family:" + F + "!important;font-weight:600!important;font-style:normal!important}",
+    // header letter-spacing must not leak into the menu cards
+    ".rsn-host .rsn-nh,.rsn-host a.rsn-trk,.rsn-host .rsn-more{letter-spacing:normal!important}",
     "@media " + PHONE + "{",
     ".site-header.rcm-nav{justify-content:flex-start!important;gap:10px!important;padding:0 8px 0 6px!important}",
     ".site-header.rcm-nav>.brand,.site-header.rcm-nav>.header-nav{display:none!important}",
@@ -224,7 +240,7 @@
     "html[data-shade=epaper] .rcm-nav .rcm-beacon i{animation:none!important;opacity:.45;transform:scale(2)}html[data-shade=epaper] .rcm-nav .rcm-beacon i+i{display:none}",
     "html[data-shade=epaper] .rcm-nav-panel,html[data-shade=epaper] .rsn-host a.rsn-card,html[data-shade=epaper] .rcm-nav-scrim,html[data-shade=epaper] .rcm-dp{animation:none!important;backdrop-filter:none!important}",
     // narrow tablets (641-900 px): the header row overflowed by up to 50 px on multilingual guides (Nov 30 2026)
-    "@media (min-width: 641px) and (max-width: 900px){.site-header.rcm-nav .lang-lbl{display:none!important}.site-header.rcm-nav .rcm-dt{padding:0 6px;letter-spacing:.04em;gap:4px}.site-header.rcm-nav .rcm-dnav{gap:0}}",
+    "@media (min-width: 641px) and (max-width: 900px){.site-header.rcm-nav .lang-lbl{display:none!important}.site-header.rcm-nav .rcm-dt{padding:0 6px;letter-spacing:.04em;gap:4px}.site-header.rcm-nav .rcm-dnav{gap:0}.site-header.rcm-nav>.brand{letter-spacing:.04em!important}}",
     "@media print{.rcm-nav-btn,.rcm-nav-cur,.rcm-nav-panel,.rcm-nav-scrim,.rcm-dnav{display:none!important}}"
   ].join("");
   if (!document.getElementById("rcm-site-nav-css")) {
