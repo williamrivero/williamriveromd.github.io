@@ -34,6 +34,13 @@ VIDEOS = [
              "the plate view with teaching points, Test yourself and Quiz me, the 3D models, the radiology and biopsy cases, "
              "and the Imago app. Free.",
      "tool": "/guides/nephrology-atlas", "tool_label": "Open the Atlas", "script": "atlas"},
+    {"name": "physiology", "video": "/videos/physiology/physiology-explainer.mp4",
+     "poster": "videos/physiology/physiology-explainer.jpg",
+     "title": "How to use the Normal Kidney Physiology course: a cartoon explainer",
+     "desc": "A walkthrough of the free 13-part course: the course map, Module 0 and the module cards, Then and now, the Balance "
+             "Explorer, and inside a module the question, objectives, mental model, prediction, sections, figures, review "
+             "questions, teaching notes, side rail, Listen, Focus mode, bookmarks and progress. Free.",
+     "tool": "/guides/normal-kidney-physiology", "tool_label": "Open the course", "script": "physiology"},
     {"name": "guides", "video": "/videos/guides/guides-explainer.mp4",
      "poster": "videos/guides/guides-explainer.jpg",
      "title": "How to use the Guides: a cartoon explainer",
@@ -151,7 +158,7 @@ def transcript(v: dict) -> str:
 
 # Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
-    ("Guides and the Atlas", "Finding a guide, using its reading tools, and finding your way around the Nephrology Visual Atlas.", ["guides", "atlas"]),
+    ("Guides, Physiology and the Atlas", "Finding a guide, using its reading tools, moving through the Normal Kidney Physiology course, and finding your way around the Nephrology Visual Atlas.", ["guides", "physiology", "atlas"]),
     ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools"]),
     ("Emergency Readiness", "A tour of the section, Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
      ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),

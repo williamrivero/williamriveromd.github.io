@@ -1163,6 +1163,7 @@ tests, integrate). Blueprint: `docs/physiology/GUIDE-BLUEPRINT-v2.md`. **All gen
   like the other major sections"): `kph` classes in `HOME_CSS` / `KPH_JS` in build_course.py (teal, indigo, amber color wash,
   physiology words drifting, kidney icons rising, count chips; the filtration counter stays on the right; dark rules use
   `[data-theme~="dark"]`; still and faint for reduced motion; hidden in print). Module pages keep their vignette heroes.
+- **Explainer and course map (Nov 30 2026, Dr. Rivero):** the course home carries "How to use the Normal Kidney Physiology course" (2:28, female guide, Lessac; `XE.embed("physiology")` under the hero buttons, KP-EXPLAINER markers; sources `tools/academy/explainers/physiology/`; watch page /watch/physiology). The SVG course map (`svgs.course_map`, section `#map`, nav pill "Course map") was restored as an exception to the no-SVG rule.
 - **Images (Codex):** the plan lives in `tools/physiology/figures.py` (12 wordless hero vignettes, 22 teaching figures, 14 share-card
   art pieces; captions, alt text and abbreviation lists for the page). `python3 tools/physiology/build_prompts.py` writes the
   prompt pack `docs/physiology/IMAGE-PROMPTS.md` (copy in ~/Downloads/Physiology/). Codex saves PNGs with the exact names into

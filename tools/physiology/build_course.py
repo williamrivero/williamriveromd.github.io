@@ -15,6 +15,8 @@ sys.path.insert(0, str(HERE))
 import course as C
 import svgs
 import figures as FG
+sys.path.insert(0, str(ROOT))
+import explainer_embed as XE
 
 REFS = json.loads((HERE / 'refs.json').read_text())
 CSS = (HERE / 'course.css').read_text()
@@ -468,6 +470,7 @@ def home_page(mods, kpjs, all_refs_order):
     </div>
     <div class="kph-stats"><span class="kph-stat"><b>{len(C.MODULES)}</b> modules</span><span class="kph-stat"><b>{sum(m[5] for m in C.MODULES)}</b> minutes</span><span class="kph-stat">For clinicians and students</span><span class="kph-stat opt">Free · no account</span></div>
     <div class="kp-hero-cta"><a class="kp-btn pri" href="kidney-physiology.html">Start with Module 0</a><a class="kp-btn" href="#modules">See all modules</a><a class="kp-btn" href="calc-kidney-balance-explorer.html">Balance Explorer</a></div>
+    <!-- KP-EXPLAINER-START --><div class="kp-xpl">{XE.embed("physiology", "kp-explainer")}</div><!-- KP-EXPLAINER-END -->
     </div>
     <figure class="hero-figure kp-counter-fig" aria-label="Filtration counter">
       <div class="kp-counter" data-kp-counter role="status" aria-live="off">
@@ -629,6 +632,7 @@ html[data-theme~="dark"] .kph-c2{color:#fcd34d}html[data-theme~="dark"] .kph-c3{
 .kp-home-hero .hero-grid{align-items:center}
 body.kp-home figure.hero-figure.kp-counter-fig{position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:auto!important;height:auto!important;transform:none!important;margin:0!important;max-width:none!important}
 .kp-hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.kp-xpl{margin-top:18px;max-width:420px}
 .kp-counter{border-radius:24px;padding:26px 24px;background:radial-gradient(120% 140% at 100% 0%,#1d3a63 0%,#0f1e33 60%,#0b1626 100%);color:#e9eef7;border-top:3px solid #c9a227;box-shadow:0 18px 40px -18px rgba(15,30,51,.5);max-width:420px;margin-left:auto}
 .kp-ctr-k{font:700 11.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f2cf63}
 .kp-ctr-v{font:800 clamp(38px,6vw,58px)/1.05 Inter,sans-serif;color:#fff;margin:10px 0;font-variant-numeric:tabular-nums}
