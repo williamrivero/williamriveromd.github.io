@@ -27,7 +27,12 @@ DATA_SERVED = ("data/drugs/supplements/", "data/allocation-calculators/")
 EXCLUDE_EXT = (".py", ".pyc", ".md", ".sh", ".cjs", ".log", ".command")
 
 
+PREVIEW = os.environ.get("CF_PAGES_BRANCH", "main") != "main"   # preview builds have a 20,000-file cap
+
+
 def served(path):
+    if PREVIEW and path.startswith(("drugs/category/", "images/incoming/", "images/resp/")):
+        return False
     if path.startswith(DATA_SERVED):
         return True
     if path.startswith("data/"):
