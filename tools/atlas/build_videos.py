@@ -57,6 +57,22 @@ def media(fname, codes, dur, key):
     return [[u, TYPES["mov" if u.endswith(".mov") else "webm"]] for _, u in order]
 
 
+TRDIR = ROOT / "data" / "atlas-videos" / "transcripts"
+
+
+def transcript(sid, author):
+    """Published English subtitles from Commons TimedText, saved once as data/atlas-videos/transcripts/<id>.en.txt
+    (Nov 30 2026): cue numbers and times removed, lines joined into paragraphs; the wording is as published."""
+    f = TRDIR / f"{sid}.en.txt"
+    if not f.exists():
+        return None
+    paras = [p.strip() for p in f.read_text(encoding="utf-8").split("\n\n") if p.strip()]
+    by = ("Transcript: Osmosis subtitles on Wikimedia Commons, CC BY-SA 4.0." if author == "Osmosis"
+          else "Transcript: Wikipedia VideoWiki subtitles on Wikimedia Commons, public domain." if "VideoWiki" in author
+          else f"Transcript: {author} subtitles on Wikimedia Commons.")
+    return dict(p=paras, by=by)
+
+
 def tracks(fname, langs):
     """Subtitle tracks from the Commons TimedText API (WebVTT, CORS-enabled with origin=*). English is the default."""
     t = quote("File:" + fname.replace(" ", "_"))
@@ -139,6 +155,8 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .va-ts:hover{background:var(--teal)}
 .va-since{background:var(--warnbg);color:var(--text);border-radius:10px;padding:8px 12px 2px 28px!important}
 .va-btn{font:700 14px Inter,sans-serif;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;margin:8px 0 0}
+.va-tr{margin:12px 0 4px;border:1px solid var(--border);border-radius:10px;padding:8px 12px}.va-tr summary{cursor:pointer;font:700 13px Inter,sans-serif;color:var(--accent)}
+.va-tr p{font-size:14px;line-height:1.6;margin:8px 0 2px}.va-tr p.va-tr-by{font-size:12.5px;color:var(--text-muted)}
 .va-review{margin-top:14px;font-size:12.5px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:10px}
 .va-how{max-width:1280px;margin:0 auto 20px;padding:0 16px}.va-how details{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:12px 16px}
 .va-how summary{font:700 15px Inter,sans-serif;cursor:pointer}.va-how ul{padding:8px 0 0 18px}.va-how li{margin:0 0 6px;font-size:14.5px}
@@ -183,6 +201,7 @@ function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
   h+='<h3>'+(n?'While you watch, ask yourself':'Questions to think about')+'</h3>'+ul(cur.ask);
   if(cur.reading&&cur.reading.length)h+='<h3>Our reading of the clips</h3><button type="button" class="va-btn" data-x="reveal">Show the reading</button><div data-x="ans" hidden>'+ul(cur.reading)+'</div>';
   h+='<h3>Teaching points</h3>'+ul(cur.teach);
+  cur.clips.forEach(function(k,i){if(k.tr)h+='<details class="va-tr"><summary>Read the transcript'+(n>1?' (clip '+(i+1)+')':'')+'</summary>'+k.tr.p.map(function(x){return '<p>'+esc(x)+'</p>';}).join('')+'<p class="va-tr-by">'+esc(k.tr.by)+'</p></details>';});
   if(cur.since.length)h+='<h3>What has changed since this video ('+esc(cur.clips[0].year)+')</h3>'+ul(cur.since,'va-since');
   if(cur.links.length)h+='<h3>Emergency Quick Cards</h3><ul>'+cur.links.map(function(l){return '<li><a href="'+l[1]+'">'+esc(l[0])+'</a></li>';}).join('')+'</ul>';
   if(cur.plates.length)h+='<h3>In the illustrated Atlas</h3><ul>'+cur.plates.map(function(p){return '<li><a href="nephrology-atlas.html#'+p[0]+'">Plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>';
@@ -256,7 +275,7 @@ def main():
                 sys.exit(f"{cid}: license {s['license']} not on the allowed list")
             clips.append(dict(page=s["page"], embed=s["page"] + "?embedplayer=yes", author=s["author"], lic=s["license"],
                               licUrl=LIC[s["license"]], licNote=s.get("license_note", ""), label=s.get("clip_label", ""), source=s.get("source", ""), len=mmss(s["duration_s"]), year=s["date"][:4], verified=s["verified"][:10],
-                              subs=[LANG.get(x, x) for x in s.get("subtitles", [])],
+                              subs=[LANG.get(x, x) for x in s.get("subtitles", [])], tr=transcript(cid, s["author"]),
                               src=media(s["commons_file"], s["transcodes"], s["duration_s"], TKEY), tracks=tracks(s["commons_file"], s.get("subtitles", [])),
                               thumbS=thumb(s["commons_file"], 330), thumbL=thumb(s["commons_file"], 960)))
         total = sum(src[cid]["duration_s"] for cid in c["clips"])

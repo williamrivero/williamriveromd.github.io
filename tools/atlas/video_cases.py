@@ -10,10 +10,10 @@ data/atlas-videos/sources-pilot.json. A card holds OUR teaching, not a summary o
            "No video yet" card: the topic matters but no open-licensed video exists (Nov 30 2026)
   who    : "patients", "clinicians" or both
   clips  : Commons source ids shown on the card (one, or several for a multi-clip case)
-STATUS = "draft": every card awaits Dr. Rivero's clinical sign-off before the page is indexed or linked.
+STATUS = "draft" keeps the page noindex and unlinked; "signed" (Dr. Rivero, Nov 30 2026) indexes it and drops the pilot banner.
 """
 
-STATUS = "draft"
+STATUS = "signed"
 
 # Curated as a learning path (Nov 30 2026, Dr. Rivero: "make it a well curated list"): one best video per topic,
 # a matching illustrated plate for every card, no two videos teaching the same thing. What was left out, and why,
