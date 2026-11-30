@@ -204,11 +204,15 @@
     ".rcm-dp{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}",
     ".rcm-dp .rcm-hx{grid-column:1/-1;display:flex;flex-direction:column}",
     ".rcm-dp .rcm-hx>.rsn-tracks{max-height:0;overflow:hidden;opacity:0;margin:0;transition:max-height .22s ease .14s,opacity .14s ease .14s,margin .22s ease .14s}",
-    ".rcm-dp .rcm-hx:hover>.rsn-tracks,.rcm-dp .rcm-hx:focus-within>.rsn-tracks{max-height:260px;opacity:1;margin:6px 0 2px;transition-delay:0s}",
+    // the pills open only after the pointer rests on the card (Dr. Rivero, Nov 30 2026: passing over Guides pushed the
+    // Journal Club card down and he could not catch it). Keyboard focus still opens them at once.
+    ".rcm-dp .rcm-hx:hover>.rsn-tracks{max-height:260px;opacity:1;margin:6px 0 2px;transition-delay:.4s}",
+    ".rcm-dp .rcm-hx:focus-within>.rsn-tracks{max-height:260px;opacity:1;margin:6px 0 2px;transition-delay:0s}",
     ".rcm-dp .rcm-hx>a.rsn-card{padding-right:36px}",
     ".rcm-dp .rcm-hc{position:absolute;right:12px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--g);opacity:.75;transition:transform .2s}",
     ".rcm-dp .rcm-hc svg{width:16px;height:16px;display:block}",
-    ".rcm-dp .rcm-hx:hover .rcm-hc,.rcm-dp .rcm-hx:focus-within .rcm-hc{transform:rotate(180deg)}",
+    ".rcm-dp .rcm-hx:hover .rcm-hc{transform:rotate(180deg);transition-delay:.4s}",
+    ".rcm-dp .rcm-hx:focus-within .rcm-hc{transform:rotate(180deg);transition-delay:0s}",
     // the dropdowns live inside .header-nav, whose link styles (uppercase, nowrap, small type) must not leak in
     ".site-header .header-nav .rcm-dp a{text-transform:none!important;letter-spacing:normal!important;white-space:normal!important;font-size:14px;line-height:1.3;opacity:1}",
     ".site-header .header-nav .rcm-dp a.rsn-trk{font:600 13px/1.25 " + F + "!important;color:#fff!important}",
@@ -424,7 +428,7 @@
         clearTimeout(closeTimer);
         if (!wrap.classList.contains("open")) { hoverOpenedAt = Date.now(); openD(wrap); }
       });
-      wrap.addEventListener("mouseleave", function () { clearTimeout(closeTimer); closeTimer = setTimeout(function () { openD(null); }, 220); });
+      wrap.addEventListener("mouseleave", function () { clearTimeout(closeTimer); closeTimer = setTimeout(function () { openD(null); }, 400); });
     }
     wrap.addEventListener("focusout", function (e) { if (!wrap.contains(e.relatedTarget)) { if (wrap.classList.contains("open")) openD(null); } });
   });

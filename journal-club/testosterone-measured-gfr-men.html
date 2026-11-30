@@ -137,7 +137,7 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
 @media (max-width:600px){.float-controls{bottom:16px;right:16px;}}
 @media print{.float-controls,.jc-float,.rcm-share,.rcm-share-slot{display:none!important;}}
 </style>
-<style id="jc-va-css">.jc-va{margin:18px 0 6px}.jc-va .jc-va-lbl{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--purple,#4B3280)}html[data-theme~="dark"] .jc-va .jc-va-lbl{color:#c9b6f2}.jc-va-dl{display:inline-block;margin-top:6px;font:700 13.5px Inter,system-ui,sans-serif;color:var(--purple,#4B3280);text-decoration:underline;text-underline-offset:3px}html[data-theme~="dark"] .jc-va-dl{color:#c9b6f2}@media print{.jc-va-dl{display:none}}</style>
+<style id="jc-va-css">.jc-va{margin:18px 0 6px}.jc-va .jc-va-lbl{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--purple,#4B3280)}html[data-theme~="dark"] .jc-va .jc-va-lbl{color:#c9b6f2}.jc-va picture{display:block}.jc-va img{display:block;width:100%;max-width:100%;height:auto}.jc-va-dl{display:inline-block;margin-top:6px;font:700 13.5px Inter,system-ui,sans-serif;color:var(--purple,#4B3280);text-decoration:underline;text-underline-offset:3px}html[data-theme~="dark"] .jc-va-dl{color:#c9b6f2}@media print{.jc-va-dl{display:none}}</style>
 <style id="jc-adt-css">.jc-adt{margin:16px 0 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}.jc-adt>summary{cursor:pointer;list-style:none;padding:12px 16px;font:800 14px/1.3 Inter,system-ui,sans-serif;color:var(--purple,#4B3280)}.jc-adt>summary::-webkit-details-marker{display:none}.jc-adt>summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .15s}.jc-adt[open]>summary::before{transform:rotate(90deg)}.jc-adt dl{margin:0;padding:0 16px 14px}.jc-adt dt{font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5b6475);margin-top:10px}.jc-adt dd{margin:3px 0 0;font-size:15px}html[data-theme~="dark"] .jc-adt>summary{color:#c9b6f2}@media print{.jc-adt{border:0}}</style>
 <!-- JC-TOOLS-HEAD-START -->
 <script>(function(){try{if(!('speechSynthesis' in window))document.documentElement.classList.add('jc-no-tts')}catch(e){}})()</script>
@@ -146,6 +146,8 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
 :root{--white:#fff;--text-muted:#5b6678;--text-faint:#5b6678;}
 html[data-theme~="dark"]{--white:#172235;--text-muted:#9ba6b8;--text-faint:#9ba6b8;}
 .a-main section[id],.a-main .ref-section{scroll-margin-top:72px;}
+/* nothing in the body may run past the text column (Dr. Rivero, Nov 30 2026: a visual abstract overflowed the page) */
+.a-main img,.a-main picture,.a-main svg,.a-main video{max-width:100%;height:auto;}
 .a-main section.section>h2:first-child,.a-main section.jc-aside>h2:first-child{margin-top:38px;}
 /* search entry points (written in the HTML, so nothing moves when the script loads) */
 .jcs-pill{display:inline-flex;align-items:center;gap:6px;font:700 13px/1 Inter,system-ui,sans-serif;color:#fff!important;background:#4B3280!important;border:1px solid #4B3280!important;border-radius:999px;padding:8px 12px;text-decoration:none;}
@@ -258,7 +260,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 <body>
 <header class="site-header">
   <a href="/" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/normal-kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators.html">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.85a8392d7f.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/normal-kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators.html">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.377a4def34.js"></script>
 </header>
 
 <section class="a-hero hero"><div class="in">

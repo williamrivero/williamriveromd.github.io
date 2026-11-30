@@ -62,8 +62,24 @@ def figure(slug: str) -> str:
 
 
 CSS = ('<style id="jc-va-css">.jc-va{margin:18px 0 6px}.jc-va .jc-va-lbl{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--purple,#4B3280)}html[data-theme~="dark"] .jc-va .jc-va-lbl{color:#c9b6f2}'
+       # the image is held to the text column by CSS, not only by the srcset sizes: with the WebP source unused (the JPEG
+# fallback, a blocked or broken WebP, a saved page) a 1600-wide image would otherwise run past the page width
+       '.jc-va picture{display:block}.jc-va img{display:block;width:100%;max-width:100%;height:auto}'
        '.jc-va-dl{display:inline-block;margin-top:6px;font:700 13.5px Inter,system-ui,sans-serif;color:var(--purple,#4B3280);text-decoration:underline;text-underline-offset:3px}'
        'html[data-theme~="dark"] .jc-va-dl{color:#c9b6f2}@media print{.jc-va-dl{display:none}}</style>')
+
+
+def refresh_css(page: Path) -> bool:
+    """Rewrite only the <style id="jc-va-css"> block, for pages whose image files are not on disk."""
+    s = page.read_text(encoding="utf-8")
+    o = s
+    if '<style id="jc-va-css">' in s:
+        s = re.sub(r'<style id="jc-va-css">.*?</style>', lambda m: CSS, s, count=1, flags=re.S)
+    else:
+        s = s.replace("</head>", CSS + "\n</head>", 1)
+    if s != o:
+        page.write_text(s, encoding="utf-8")
+    return s != o
 
 
 def wire(page: Path, slug: str) -> bool:
@@ -94,8 +110,15 @@ def main():
                 print("images:", slug)
     n = 0
     for slug in ALT:
-        if (VA / f"{slug}.webp").exists() and (JC / f"{slug}.html").exists():
-            n += wire(JC / f"{slug}.html", slug)
+        page = JC / f"{slug}.html"
+        if not page.exists():
+            continue
+        if (VA / f"{slug}.webp").exists():
+            n += wire(page, slug)
+        elif "<!-- VA-START -->" in page.read_text(encoding="utf-8"):
+            # a page already carrying a visual abstract keeps its styling current even where the image files are not
+            # checked out (sparse worktree), so a CSS fix reaches every page on the next run
+            n += refresh_css(page)
     print(f"visual abstracts wired: {n} page(s) changed")
 
 
