@@ -3,7 +3,9 @@
  *  2. On-screen pointer: a laser dot that follows the mouse or finger, and press-and-drag ink that fades after a
  *     few seconds, for teaching with the image on a projector or a shared screen. Toggle with its button or "L".
  *  3. Drawers on smaller screens: the left panel (categories, cases, models) and the right panel (findings, model
- *     notes) slide out from pull tabs at the screen edges, so the image has the screen to itself.
+ *     notes) slide out from pull tabs at the screen edges, so the image has the screen to itself. On phones (640 px and
+ *     below) the triggers are one pill at the bottom of the screen instead, because edge tabs covered text and images
+ *     there; on tablets the page keeps a gutter beside each tab (Nov 30 2026, Dr. Rivero: navigation on tablets/mobile).
  *  Video Lessons (Nov 30 2026): Pointer on the player and a "Lessons" drawer on smaller screens; the teaching panel stays
  *  under the video (no right drawer), because the card must stay in view while the video plays.
  * Edit this file, then run: python3 tools/atlas/build_atlas.py (fingerprints it and tags the Atlas pages).
@@ -20,7 +22,7 @@
     + '.atl-theme svg{width:20px;height:20px}.atl-theme:focus-visible{outline:3px solid #b8860b;outline-offset:2px}'
     + 'html[data-theme~="dark"] .atl-theme{background:#1f2937;color:#f3f4f6;border-color:#374151}'
     /* pointer */
-    + '.atl-pt-host{position:relative}'
+    + '.atl-pt-rel{position:relative}'
     + '.atl-pt-btn{position:absolute;top:10px;right:10px;z-index:6;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border-radius:999px;border:1px solid rgba(15,30,46,.18);background:rgba(255,255,255,.94);color:#1e2a38;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.14)}'
     + '.atl-pt-btn svg{width:16px;height:16px}.atl-pt-btn[aria-pressed="true"]{background:#b91c1c;border-color:#b91c1c;color:#fff}'
     + '.atl-pt-btn:focus-visible{outline:3px solid #b8860b;outline-offset:2px}'
@@ -40,7 +42,7 @@
     + '.atl-pt-on .atl-pt-tip.atl-show{opacity:1}'
     + '.ax-v .atl-pt-btn{top:auto;bottom:16px;right:16px}'
     + 'html[data-theme~="dark"] .atl-pt-btn:not([aria-pressed="true"]){background:rgba(31,41,55,.94);color:#f3f4f6;border-color:#4b5563}'
-    + '@media print{.atl-pt-btn,.atl-pt-sw,.atl-pt-cv,.atl-pt-tip,.atl-theme,.atl-tab,.atl-scrim,.atl-x{display:none!important}}'
+    + '@media print{.atl-pt-btn,.atl-pt-sw,.atl-pt-cv,.atl-pt-tip,.atl-theme,.atl-tab,.atl-pill,.atl-scrim,.atl-x{display:none!important}}'
     /* drawers */
     + '.atl-grid1{grid-template-columns:minmax(0,1fr)!important}'
     + '.atl-drw{position:fixed!important;top:0!important;bottom:0!important;height:100%!important;max-height:none!important;width:min(86vw,360px)!important;margin:0!important;border-radius:0!important;'
@@ -50,7 +52,8 @@
     + '.atl-x{position:fixed;top:10px;z-index:99992;width:38px;height:38px;border-radius:50%;border:1px solid rgba(15,30,46,.18);background:#fff;color:#1e2a38;font:400 24px/1 system-ui;cursor:pointer;display:none;box-shadow:0 2px 10px rgba(0,0,0,.2)}'
     + '.atl-x.atl-l{display:block;left:calc(min(86vw,360px) - 48px)}.atl-x.atl-r{display:block;right:calc(min(86vw,360px) - 48px)}'
     + 'html[data-theme~="dark"] .atl-x{background:#1f2937;color:#f3f4f6;border-color:#4b5563}'
-    + '.atl-drw{padding-top:56px!important}'
+    + '.atl-drw{padding-top:56px!important;height:100dvh!important;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}'
+    /* the last lines of a drawer stay clear of Safari's bottom toolbar and the home bar on iPad (Nov 30 2026: right panel looked cut off) */
     + '.atl-scrim{position:fixed;inset:0;background:rgba(10,18,32,.45);z-index:99990;opacity:0;pointer-events:none;transition:opacity .25s}.atl-scrim.atl-open{opacity:1;pointer-events:auto}'
     + '.atl-tab{position:fixed;z-index:99980;top:var(--atl-top,30%);display:none;writing-mode:vertical-rl;border:0;cursor:pointer;color:#fff;background:var(--atl-c,#1f3864);font:700 12.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;padding:14px 9px;box-shadow:0 4px 14px rgba(0,0,0,.22)}'
     + '.atl-tab.atl-show{display:flex;align-items:center;gap:6px}.atl-tab-l{left:0;border-radius:0 10px 10px 0;transform:rotate(180deg)}.atl-tab-r{right:0;border-radius:10px 0 0 10px}'
@@ -64,6 +67,20 @@
     + '.atlas-sidebar.atl-drw .tab-btn{width:100%!important;white-space:normal!important;border:0!important;border-radius:8px!important;padding:9px 10px!important}'
     + '.atlas-sidebar.atl-drw .tab-count{display:inline-flex!important}'
     + '.rx-list.atl-drw{display:block!important}.rx-list.atl-drw .rx-set{display:block!important}.rx-list.atl-drw .rx-pick{width:100%!important;min-width:0!important}'
+    /* phones: one bottom pill instead of edge tabs */
+    + '.atl-pill{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99980;display:none;border-radius:999px;background:var(--atl-c,#3b2a6e);box-shadow:0 6px 20px rgba(0,0,0,.28);overflow:hidden;max-width:calc(100vw - 140px)}'
+    + '.atl-pill button{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 15px;border:0;background:transparent;color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;white-space:nowrap}'
+    + '.atl-pill button+button{border-left:1px solid rgba(255,255,255,.3)}.atl-pill svg{width:15px;height:15px;flex:none}'
+    + '.atl-pill button:focus-visible{outline:3px solid #b8860b;outline-offset:-3px}'
+    + '@media (max-width:640px){.atl-tab.atl-show{display:none}.atl-pill.atl-show{display:inline-flex}}'
+    /* tablets: keep the page clear of the edge tabs */
+    + '@media (min-width:641px){.atl-gut-l{padding-left:42px!important}.atl-gut-r{padding-right:42px!important}}'
+    /* the video player is pinned only beside the lesson list; under a drawer it would cover the notes */
+    + '.atl-grid1>.va-stage{position:relative!important;top:auto!important}'
+    /* the floating buttons sit in the bottom corners: keep the footer links clear of them */
+    + '.atlas-footer{padding-bottom:96px!important}'
+    /* main Atlas: section headers wrap on phones (the nowrap badge made the page 19 px wider than the screen) */
+    + '@media (max-width:640px){.section-hdr{flex-wrap:wrap;row-gap:6px}.section-hdr-title{white-space:normal}.section-hdr-line{display:none}.section-badge{white-space:normal}}'
     + '.va-list.atl-drw{display:flex!important;flex-direction:column!important;overflow:auto!important;max-height:none!important;gap:14px!important}.va-list.atl-drw .va-set{display:block!important}.va-list.atl-drw .va-set-h{display:block!important}.va-list.atl-drw .va-pick{width:100%!important;flex:initial!important;margin:0 0 6px!important}';
 
   function addCss() { var s = D.createElement('style'); s.id = 'atl-tools-css'; s.textContent = CSS; D.head.appendChild(s); }
@@ -89,6 +106,9 @@
   function pointer(host) {
     if (!host || host.__atlPt) return; host.__atlPt = 1;
     host.classList.add('atl-pt-host');
+    // Only give the host a position when it has none: the video player and the 3D viewer are sticky, and forcing
+    // relative on them stopped them staying in view while the notes scroll (Nov 30 2026).
+    if (getComputedStyle(host).position === 'static') host.classList.add('atl-pt-rel');
     // A viewer with its own toolbar (3D models: .m3-tools) gets Pointer as one of its pills (Nov 30 2026, Dr. Rivero: the
     // floating button covered the toolbar pills); elsewhere it floats in the corner.
     var bar = host.querySelector(':scope > .m3-tools');
@@ -163,6 +183,22 @@
     var sel = PAGE === '3d' ? ['.m3-stage'] : PAGE === 'rx' ? ['.rx-fig'] : PAGE === 'va' ? ['.va-stage'] : ['#detail-img-zone', '.ax-v-stage'];
     sel.forEach(function (s) { D.querySelectorAll(s).forEach(pointer); });
   }
+  // Moving to another topic (plate, case, model or lesson) turns the Pointer off, so its drawing layer never sits over the
+  // next one (Nov 30 2026, Dr. Rivero: with the Pointer on, the next video seemed frozen). Topic changes show up as a new
+  // #hash (pushState / replaceState / hashchange) or as a tap in the topic list.
+  function ptOff() { hosts.forEach(function (h) { if (h.isOn()) h.set(false); }); }
+  var lastHash = location.hash;
+  function hashMoved() { if (location.hash !== lastHash) { lastHash = location.hash; ptOff(); } }
+  ['pushState', 'replaceState'].forEach(function (m) {
+    var orig = history[m]; if (!orig) return;
+    history[m] = function () { var r = orig.apply(this, arguments); try { hashMoved(); } catch (x) {} return r; };
+  });
+  window.addEventListener('hashchange', hashMoved); window.addEventListener('popstate', hashMoved);
+  D.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('button,a'); if (!t) return;
+    var list = PAGE === '3d' ? '.m3-list' : PAGE === 'rx' ? '.rx-list' : PAGE === 'va' ? '.va-list' : '.atlas-sidebar,.al-land,.cards-grid';
+    if (t.closest(list)) ptOff();
+  }, true);
   D.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]'))) return;
     if (e.key === 'Escape' && active && active.isOn()) { active.set(false); return; }
@@ -175,21 +211,28 @@
 
   /* ── 3. drawers on smaller screens ────────────────────────────────────────────────────── */
   var CONF = {
-    atlas: { bp: 1024, color: '#3b1f4a', l: ['.atlas-sidebar', 'Categories', '22%'] },
+    atlas: { bp: 1024, color: '#3b1f4a', l: ['.atlas-sidebar', 'Categories', '22%'], gut: '.al-wrap' },
     rx: { bp: 1180, color: '#3b2a6e', l: ['.rx-list', 'Cases', '52%'], r: ['.rx-info', 'Findings', '52%'],
           rOk: function () { var r = D.getElementById('rx'); return !r || r.classList.contains('rx-mode-explore'); } },
-    va: { bp: 1100, color: '#3b2a6e', l: ['.va-list', 'Lessons', '40%'] },
-    '3d': { bp: 1180, color: '#3b2a6e', l: ['.m3-list', 'Models', '52%'], r: ['.m3-info', 'About this model', '52%'],
+    // 1180 like Radiology, Biopsy and 3D, so iPad landscape gets the Lessons drawer and a full-width player instead of
+    // three cramped columns with a separately scrolling list (Nov 30 2026, Dr. Rivero: odd left and right panels on iPad)
+    va: { bp: 1180, color: '#3b2a6e', l: ['.va-list', 'Lessons', '40%'] },
+    '3d': { bp: 1180, color: '#3b2a6e', l: ['.m3-list', 'Models', '52%'], r: ['.m3-info', 'About this model', '52%', 'About'],
           rOk: function () { var r = D.getElementById('m3'); return !r || !(r.classList.contains('m3-mode-quiz') || r.classList.contains('m3-mode-cards')); } }
   }[PAGE];
-  var scrim, xbtn, sides = {};
+  var scrim, xbtn, pill, sides = {};
+  var PICON = { l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+               r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>' };
   var ARROW = { l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
                 r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>' };
-  function mq() { return window.matchMedia('(max-width:' + CONF.bp + 'px)').matches; }
-  function closeAll() { Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) s.el.classList.remove('atl-open'); s.tab.setAttribute('aria-expanded', 'false'); }); if (scrim) scrim.classList.remove('atl-open'); if (xbtn) xbtn.className = 'atl-x'; H.classList.remove('atl-lock'); }
+  // Touch tablets get the drawers at any width (Nov 30 2026, Dr. Rivero: on a tablet "the panels are able to scroll vertically
+  // without any anchors"): a pinned side panel that scrolls on its own drifts and paints badly in iPad Safari, and an
+  // iPad Pro is wider than the 1180 px breakpoint. A drawer is fixed to the screen edge, so it is always anchored.
+  function mq() { return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
+  function closeAll() { Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) s.el.classList.remove('atl-open'); s.tab.setAttribute('aria-expanded', 'false'); s.pb.setAttribute('aria-expanded', 'false'); }); if (scrim) scrim.classList.remove('atl-open'); if (xbtn) xbtn.className = 'atl-x'; H.classList.remove('atl-lock'); }
   function open(k) {
     var s = sides[k]; if (!s || !s.on) return; closeAll();
-    s.el.classList.add('atl-open'); scrim.classList.add('atl-open'); H.classList.add('atl-lock'); s.tab.setAttribute('aria-expanded', 'true');
+    s.el.classList.add('atl-open'); scrim.classList.add('atl-open'); H.classList.add('atl-lock'); s.tab.setAttribute('aria-expanded', 'true'); s.pb.setAttribute('aria-expanded', 'true');
     xbtn.className = 'atl-x atl-' + k; xbtn.setAttribute('aria-label', 'Close ' + s.name.toLowerCase()); xbtn.focus();
   }
   function side(k, conf) {
@@ -199,7 +242,12 @@
     tab.innerHTML = '<span>' + conf[1] + '</span>' + ARROW[k];
     tab.addEventListener('click', function () { open(k); });
     D.body.appendChild(tab);
-    sides[k] = { sel: conf[0], name: conf[1], tab: tab, el: null, on: false };
+    var pb = D.createElement('button'); pb.type = 'button'; pb.setAttribute('aria-expanded', 'false');
+    pb.setAttribute('aria-label', 'Open ' + conf[1].toLowerCase()); pb.style.display = 'none';
+    pb.innerHTML = (k === 'l' ? PICON.l : '') + '<span>' + (conf[3] || conf[1]) + '</span>' + (k === 'r' ? PICON.r : '');
+    pb.addEventListener('click', function () { open(k); });
+    if (k === 'l') pill.insertBefore(pb, pill.firstChild); else pill.appendChild(pb);
+    sides[k] = { sel: conf[0], name: conf[1], tab: tab, pb: pb, el: null, on: false };
   }
   // Nov 30 2026 fix: the observer below watches #rx / #m3 for class changes, and classList.add/remove record a change
   // even when nothing changes. On wide screens apply() removed 'atl-grid1' from #m3 itself, which re-fired the observer
@@ -220,8 +268,12 @@
         s.on = false; if (s.tab.getAttribute('aria-expanded') !== 'false') s.tab.setAttribute('aria-expanded', 'false');
       } else if (want && el !== s.el) { s.el = el; }
       set(s.tab, 'atl-show', s.on);
+      var gp = s.el && s.el.parentElement; if (gp) set(gp, 'atl-gut-' + k, s.on);
+      if (CONF.gut) D.querySelectorAll(CONF.gut).forEach(function (g) { set(g, 'atl-gut-' + k, s.on); });
+      var d = s.on ? '' : 'none'; if (s.pb.style.display !== d) s.pb.style.display = d;
     });
     var anyL = sides.l && sides.l.on, anyR = sides.r && sides.r.on;
+    set(pill, 'atl-show', !!(anyL || anyR));
     var grid = sides.l && D.querySelector(sides.l.sel); if (grid && grid.parentElement && !anyL) set(grid.parentElement, 'atl-grid1', false);
     if ((!anyL && !anyR) || !D.querySelector('.atl-drw.atl-open')) { set(scrim, 'atl-open', false); set(H, 'atl-lock', false); }
   }
@@ -231,6 +283,8 @@
     if (!CONF) return;
     scrim = D.createElement('div'); scrim.className = 'atl-scrim'; scrim.addEventListener('click', closeAll); D.body.appendChild(scrim);
     xbtn = D.createElement('button'); xbtn.type = 'button'; xbtn.className = 'atl-x'; xbtn.innerHTML = '&times;'; xbtn.addEventListener('click', closeAll); D.body.appendChild(xbtn);
+    pill = D.createElement('div'); pill.className = 'atl-pill'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Panels');
+    pill.style.setProperty('--atl-c', CONF.color); D.body.appendChild(pill);
     side('l', CONF.l); if (CONF.r) side('r', CONF.r);
     D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); closeAll(); } }, true);
     // picking a category, case or model closes the left drawer, so the image is in view straight away
@@ -240,6 +294,7 @@
       setTimeout(closeAll, 140);
     });
     window.addEventListener('resize', later);
+    ['(pointer:coarse)', '(hover:none)'].forEach(function (q) { var m = window.matchMedia(q); if (m.addEventListener) m.addEventListener('change', later); });
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(later).observe(r, { attributes: true, attributeFilter: ['class'] }); });
     apply();

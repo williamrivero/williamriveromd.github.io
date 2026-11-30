@@ -240,6 +240,10 @@ def seo(t, cnt):
     return t[:i] + block + t[i:]
 
 def main():
+    sys.path.insert(0, str(Path(__file__).parent))
+    import atlas_subhero  # shared subsection hero; the 3D page is hand-written, so its hero is kept current here
+    if atlas_subhero.apply_3d(write=not CHECK):
+        changed.append("guides/nephrology-atlas-3d.html")
     page = PAGE.read_text(encoding="utf-8")
     data = json.loads(DATA.read_text(encoding="utf-8"))
     items = dict(re.findall(r"\{\s*id:'([a-z]+\d+)'.*?webp:'([^']+)'", page))

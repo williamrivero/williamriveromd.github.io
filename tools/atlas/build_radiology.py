@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
 from radiology_cases import CASES, GROUPS  # noqa: E402
+import atlas_subhero as SH  # noqa: E402
 from PIL import Image  # noqa: E402
 
 PAGE = ROOT / "guides" / "nephrology-atlas-radiology.html"
@@ -82,11 +83,6 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .site-header .brand{color:#fff;font:700 13px/1 Inter,sans-serif;letter-spacing:.08em;text-decoration:none}
 .header-nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
 .header-nav a{color:rgba(255,255,255,.82);font:600 12px/1 Inter,sans-serif;letter-spacing:.06em;text-decoration:none}.header-nav a.is-current{color:#d4af4f}
-.rx-hero{background:linear-gradient(135deg,#0f1b2d 0%,#1f3864 55%,#3b1f4a 100%);color:#fff;padding:22px 20px 20px}
-.rx-hero-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
-.rx-crumb{font:600 12px/1.4 Inter,sans-serif;letter-spacing:.04em;opacity:.85;width:100%}.rx-crumb a{color:#fff}
-.rx-hero h1{font:800 clamp(26px,4vw,38px)/1.1 Inter,sans-serif;letter-spacing:-.01em}.rx-hero p{max-width:760px;opacity:.92;font-size:15.5px}
-.rx-back{margin-left:auto;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 14px;font:600 13px Inter,sans-serif;text-decoration:none;white-space:nowrap}
 .rx-modes{max-width:1280px;margin:14px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
 .rx-modes button{font:700 13.5px Inter,sans-serif;border:1px solid var(--border);background:var(--white);color:var(--text);border-radius:999px;padding:8px 16px;cursor:pointer}
 .rx-modes button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -245,16 +241,7 @@ def main():
 
 {hdr}
 
-<section class="rx-hero">
-  <div class="rx-hero-in">
-    <div class="rx-crumb"><a href="nephrology-atlas.html">Nephrology Visual Atlas</a> › Radiology</div>
-    <div>
-      <h1>Radiology cases</h1>
-      <p>{n} real kidney images from open-licensed sources: ultrasound, CT and plain films. Read each one yourself, then turn on the markers and the findings.</p>
-    </div>
-    <a class="rx-back" href="nephrology-atlas.html">‹ Back to the illustrated plates</a>
-  </div>
-</section>
+{SH.hero("rx", "Radiology <em>cases</em>", f"{n} real kidney images from open-licensed sources: ultrasound, CT and plain films. Read each one yourself, then turn on the markers and the findings.", [(n, "cases"), ("", "Ultrasound, CT and X-ray"), ("", "Explore, flashcards, quiz")])}
 
 <div class="rx-modes" role="group" aria-label="Study mode"><button type="button" data-m="explore" aria-pressed="true">Explore</button><button type="button" data-m="flash" aria-pressed="false">Flashcards</button><button type="button" data-m="quiz" aria-pressed="false">Quiz me</button></div>
 
@@ -291,7 +278,7 @@ def main():
 </body>
 </html>
 """
-    out = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + head + "<style>" + CSS + "</style>\n</head>\n" + body
+    out = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + head + "<style>" + CSS + "</style>\n" + SH.style_tag() + "\n</head>\n" + body
     old = PAGE.read_text(encoding="utf-8") if PAGE.exists() else ""
     # keep theme bootstrap blocks that patch_theme_modes.py wrote, if the page already has them
     m = re.search(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", old, re.S)

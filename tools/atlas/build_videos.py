@@ -19,6 +19,7 @@ from pathlib import Path
 from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
+import atlas_subhero as SH  # noqa: E402
 from video_cases import CASES, CORRECTIONS, GROUPS, STATUS  # noqa: E402
 
 PAGE = ROOT / "guides" / "nephrology-atlas-videos.html"
@@ -108,11 +109,6 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .site-header .brand{color:#fff;font:700 13px/1 Inter,sans-serif;letter-spacing:.08em;text-decoration:none}
 .header-nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
 .header-nav a{color:rgba(255,255,255,.82);font:600 12px/1 Inter,sans-serif;letter-spacing:.06em;text-decoration:none}.header-nav a.is-current{color:#d4af4f}
-.va-hero{background:linear-gradient(135deg,#0f1b2d 0%,#1f3864 50%,#1a6b72 100%);color:#fff;padding:22px 20px 20px}
-.va-hero-in{max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
-.va-crumb{font:600 12px/1.4 Inter,sans-serif;letter-spacing:.04em;opacity:.85;width:100%}.va-crumb a{color:#fff}
-.va-hero h1{font:800 clamp(26px,4vw,38px)/1.1 Inter,sans-serif;letter-spacing:-.01em}.va-hero p{max-width:780px;opacity:.92;font-size:15.5px}
-.va-back{margin-left:auto;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 14px;font:600 13px Inter,sans-serif;text-decoration:none;white-space:nowrap}
 .va-pilot{max-width:1280px;margin:14px auto 0;padding:0 16px}
 .va-pilot div{background:var(--warnbg);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:12px;padding:10px 14px;font-size:14px}
 .va-chips{max-width:1280px;margin:12px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap}
@@ -197,6 +193,8 @@ function credit(k){var lic=k.licUrl?'<a href="'+k.licUrl+'" rel="license noopene
 function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
   var n=cur.clips.length;
   stage.classList.remove('playing');
+  // a lesson change turns the Pointer off: left on, its drawing layer covered the new video, so Play seemed frozen (Nov 30 2026)
+  var ptb=stage.querySelector(':scope>.atl-pt-btn[aria-pressed="true"]');if(ptb)ptb.click();
   // keep the Atlas tools' pointer (button, canvas, tip, colors) when the stage is redrawn for another lesson
   var keep=[].slice.call(stage.querySelectorAll(':scope>.atl-pt-cv,:scope>.atl-pt-tip,:scope>.atl-pt-btn,:scope>.atl-pt-sw'));
   if(!n){stage.innerHTML='<div class="va-novid"><b>No video yet</b><p>'+esc(cur.novideo)+'</p>'+(cur.links.length?'<ul>'+cur.links.map(function(l){return '<li><a href="'+l[1]+'">'+esc(l[0])+'</a></li>';}).join('')+'</ul>':(cur.plates.length?'<ul>'+cur.plates.map(function(p){return '<li><a href="nephrology-atlas.html#'+p[0]+'">See plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>':''))+'</div>';}
@@ -349,16 +347,7 @@ def main():
 
 {hdr}
 
-<section class="va-hero">
-  <div class="va-hero-in">
-    <div class="va-crumb"><a href="nephrology-atlas.html">Nephrology Visual Atlas</a> › Video lessons</div>
-    <div>
-      <h1>Video Lessons</h1>
-      <p>{n} kidney videos from open-licensed sources (about {mins} minutes){f", plus {nnov} topics where no open video exists yet" if nnov else ""}, each with questions to ask while you watch, our teaching points, and what has changed since the video was made.</p>
-    </div>
-    <a class="va-back" href="nephrology-atlas.html">‹ Back to the illustrated plates</a>
-  </div>
-</section>
+{SH.hero("va", "Video <em>Lessons</em>", f"{n} kidney videos from open-licensed sources (about {mins} minutes){f", plus {nnov} topics where no open video exists yet" if nnov else ""}, each with questions to ask while you watch, our teaching points, and what has changed since the video was made.", [(n, "videos"), (mins, "minutes"), ("", "For patients and clinicians")])}
 
 {pilot}<div class="va-chips" role="group" aria-label="Show videos for"><button type="button" data-w="all" aria-pressed="true">All videos</button><button type="button" data-w="patients" aria-pressed="false">Patients and care partners</button><button type="button" data-w="clinicians" aria-pressed="false">Clinicians and students</button></div>
 
@@ -392,7 +381,7 @@ def main():
 </body>
 </html>
 """
-    out = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + head + "<style>" + CSS + "</style>\n</head>\n" + body
+    out = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + head + "<style>" + CSS + "</style>\n" + SH.style_tag() + "\n</head>\n" + body
     old = PAGE.read_text(encoding="utf-8") if PAGE.exists() else ""
     m = re.search(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", old, re.S)
     if m:

@@ -78,16 +78,7 @@ def main():
 
 {hdr}
 
-<section class="rx-hero">
-  <div class="rx-hero-in">
-    <div class="rx-crumb"><a href="nephrology-atlas.html">Nephrology Visual Atlas</a> › Kidney biopsy</div>
-    <div>
-      <h1>Kidney biopsy cases</h1>
-      <p>{n} real biopsy images from open-licensed sources: light microscopy, immunostains, immunofluorescence and electron microscopy. Read each slide yourself, then turn on the markers and the findings.</p>
-    </div>
-    <a class="rx-back" href="nephrology-atlas.html">‹ Back to the illustrated plates</a>
-  </div>
-</section>
+{R.SH.hero("px", "Kidney biopsy <em>cases</em>", f"{n} real biopsy images from open-licensed sources: light microscopy, immunostains, immunofluorescence and electron microscopy. Read each slide yourself, then turn on the markers and the findings.", [(n, "slides"), ("", "Light, immunofluorescence, electron"), ("", "Explore, flashcards, quiz")])}
 
 <div class="rx-modes" role="group" aria-label="Study mode"><button type="button" data-m="explore" aria-pressed="true">Explore</button><button type="button" data-m="flash" aria-pressed="false">Flashcards</button><button type="button" data-m="quiz" aria-pressed="false">Quiz me</button></div>
 
@@ -124,7 +115,7 @@ def main():
 </body>
 </html>
 """
-    out = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + head + "<style>" + R.CSS + "</style>\n</head>\n" + body
+    out = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>" + head + "<style>" + R.CSS + "</style>\n" + R.SH.style_tag() + "\n</head>\n" + body
     old = PAGE.read_text(encoding="utf-8") if PAGE.exists() else ""
     m = re.search(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", old, re.S)
     if m:

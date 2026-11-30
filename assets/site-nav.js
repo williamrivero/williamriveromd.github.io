@@ -264,7 +264,8 @@
   var ATLAS_LINKS = [["/guides/nephrology-atlas", "Illustrations", "#c9a3e8"], ["/guides/nephrology-atlas-3d", "3D models", "#c9a3e8"],
     ["/guides/nephrology-atlas-radiology", "Radiology cases", "#8fb0e8"], ["/guides/nephrology-atlas-pathology", "Biopsy cases", "#f08cb5"],
     ["/guides/nephrology-atlas-videos", "Video lessons", "#7fd3c8"]];
-  var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover)").matches);
+  // a real mouse or trackpad only: on a touch tablet, sub-links that open on hover could not be reached by a tap
+  var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, drugs: DRUG_LINKS };
   function subRow(list) {
     var tl = document.createElement("div");
@@ -438,7 +439,11 @@
   if (dgroups.length) {
     nav.appendChild(dnav);
     nav.classList.add("rcm-d");
-    document.addEventListener("click", function (e) { if (!dnav.contains(e.target)) openD(null); });
+    // pointerdown as well as click: iPad Safari sends no click for a tap on plain text or empty space, so an open
+    // dropdown stayed open over the page (Nov 30 2026, Dr. Rivero: navigation fails on a tablet)
+    var outside = function (e) { if (!dnav.contains(e.target)) openD(null); };
+    document.addEventListener("click", outside);
+    document.addEventListener("pointerdown", outside, { passive: true });
     dnav.addEventListener("click", function (e) { if (e.target.closest(".rcm-dp a")) openD(null); });
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
