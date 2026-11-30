@@ -53,7 +53,7 @@
     p = p.replace(/\.html$/, "");
     if (/\/guides\/calc/.test(p)) return "calculators";
     if (/\/guides\/(normal-)?kidney-physiology(-\d\d-[a-z0-9-]+)?$/.test(p)) return "physiology";   // course home, Module 0 tour, Modules 1-12
-    if (/\/guides\/nephrology-atlas(-3d|-radiology|-pathology)?$/.test(p)) return "atlas";
+    if (/\/guides\/nephrology-atlas(-3d|-radiology|-pathology|-videos)?$/.test(p)) return "atlas";
     if (/^\/guides(\/|$)/.test(p)) return "guides";
     if (/^\/drugs(\/|$)/.test(p)) return "drugs";
     if (/^\/paratus(\/|$)/.test(p) || /^\/academy\/(emergency-readiness|emergency-cards|resuscitation-lab|disaster-preparedness)/.test(p)) return "emergency";
@@ -250,7 +250,8 @@
     ["/guides/calc-kidney-balance-explorer", "Balance Explorer", "#f2a36b"]];
   // Nephrology Visual Atlas sections (Dr. Rivero, Nov 30 2026: "add sections in the atlas as well")
   var ATLAS_LINKS = [["/guides/nephrology-atlas", "Illustrations", "#c9a3e8"], ["/guides/nephrology-atlas-3d", "3D models", "#c9a3e8"],
-    ["/guides/nephrology-atlas-radiology", "Radiology cases", "#8fb0e8"], ["/guides/nephrology-atlas-pathology", "Biopsy cases", "#f08cb5"]];
+    ["/guides/nephrology-atlas-radiology", "Radiology cases", "#8fb0e8"], ["/guides/nephrology-atlas-pathology", "Biopsy cases", "#f08cb5"],
+    ["/guides/nephrology-atlas-videos", "Video lessons", "#7fd3c8"]];
   var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, drugs: DRUG_LINKS };
   function subRow(list) {
     var tl = document.createElement("div");

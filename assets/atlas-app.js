@@ -652,6 +652,7 @@
     + '<div class="at-card" data-at="off"><h3>2. Download for use without signal</h3><p>Every plate in one download, so nothing is missing when you need it.</p>'
     + '<label class="at-opt at-h" data-at="opt3" hidden><input type="checkbox" data-at="cb3"><span><b>Include the 3D models</b><small data-at="sz3">Turnable kidney, nephron, glomerulus and dialysis models, for use offline too.</small></span></label>'
     + '<label class="at-opt at-h" data-at="optr" hidden><input type="checkbox" data-at="cbr"><span><b>Include the radiology and biopsy cases</b><small data-at="szr">Real ultrasound, CT, X-ray and kidney biopsy cases with markers and the quiz, for use offline too.</small></span></label>'
+    + '<p class="at-note">Video lessons stream from Wikimedia Commons and are not saved offline.</p>'
     + '<p class="at-wifi" data-at="wifi"><b>Download on Wi-Fi.</b> It is a large download, and the 3D models add more. Wi-Fi is faster and does not use up your mobile data.</p>'
     + '<button type="button" class="at-btn" data-at="dl">Download Imago</button><button type="button" class="at-btn at-ghost at-h" data-at="rm" hidden>Remove download</button>'
     + '<progress class="at-h" data-at="bar" hidden></progress><p class="at-note" data-at="status" aria-live="polite"></p></div>';

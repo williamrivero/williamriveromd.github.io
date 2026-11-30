@@ -174,9 +174,20 @@ def landing(page, dates):
                    f'<span class="al-3d-t">Kidney biopsy cases</span><span class="al-3d-d">{npx} real biopsy images: light microscopy, '
                    'immunostains, immunofluorescence and electron microscopy, with markers and a quiz.</span>'
                    '<span class="al-3d-go">Read the slides ›</span></a>')
+    try:
+        from video_cases import CASES as VA
+        nva = sum(1 for c in VA if c.get("clips")) if (ROOT / "guides" / "nephrology-atlas-videos.html").exists() else 0
+    except Exception:
+        nva = 0
+    if nva:
+        banner += (f'<a class="al-3d al-va" href="nephrology-atlas-videos.html"><span class="al-3d-k">New</span>'
+                   f'<span class="al-3d-t">Video lessons</span><span class="al-3d-d">{nva} openly licensed kidney videos, each with '
+                   'questions to ask while you watch, our teaching points and what has changed since it was made.</span>'
+                   '<span class="al-3d-go">Watch and learn ›</span></a>')
     extra = ''.join(f'<a class="stat-pill al-stat-link" href="{h}"><div class="stat-num">{n}</div><div class="stat-label">{l}</div></a>'
                     for n, l, h in ((n3d, "3D models", "nephrology-atlas-3d.html"), (nrx, "Radiology cases", "nephrology-atlas-radiology.html"),
-                                    (npx, "Biopsy cases", "nephrology-atlas-pathology.html")) if n)
+                                    (npx, "Biopsy cases", "nephrology-atlas-pathology.html"),
+                                    (nva, "Video lessons", "nephrology-atlas-videos.html")) if n)
     stats = ('<div class="header-stats al-stats">'
              f'<div class="stat-pill"><div class="stat-num">{total}</div><div class="stat-label">Illustrations</div></div>'
              f'<div class="stat-pill"><div class="stat-num">{len(tabs)}</div><div class="stat-label">Categories</div></div>'
@@ -189,7 +200,7 @@ def landing(page, dates):
             f'<div class="al-h"><h2>Recently added</h2><span>{n_new} new in {month}</span></div>'
             f'<div class="al-recent">{"".join(recent)}</div>'
             '</div></section>\n<!-- /ATLAS-LANDING -->')
-    return stats, land, (total, len(tabs), n3d, nrx, npx)
+    return stats, land, (total, len(tabs), n3d, nrx, npx, nva)
 
 
 
@@ -199,9 +210,9 @@ SITE = "https://renalcarematters.com"
 def seo(t, cnt):
     """Current counts in the description tags, a canonical link, and an ImageGallery (JSON-LD) naming every plate
     with its own alt text, link, credit and license, so search engines can index the plates the page draws in JS."""
-    total, ntab, n3d, nrx, npx = cnt
+    total, ntab, n3d, nrx, npx, nva = cnt
     parts = [x for x in (f"{n3d} 3D models" if n3d else "", f"{nrx} radiology cases" if nrx else "",
-                         f"{npx} kidney biopsy cases" if npx else "") if x]
+                         f"{npx} kidney biopsy cases" if npx else "", f"{nva} video lessons" if nva else "") if x]
     extra = (", ".join(parts[:-1]) + " and " + parts[-1]) if len(parts) > 1 else "".join(parts)
     desc = (f"Nephrology Visual Atlas: {total} illustrated plates in {ntab} categories (anatomy, physiology, pathology, "
             f"algorithms, interventions, landmark trials, emergencies and embryology), each with teaching points"
@@ -313,7 +324,8 @@ def main():
     t = t[:i] + land + "\n\n" + t[i:]
     t = tag_tools(t)
     write(PAGE, t)
-    for other in ("nephrology-atlas-3d.html", "nephrology-atlas-radiology.html", "nephrology-atlas-pathology.html"):
+    for other in ("nephrology-atlas-3d.html", "nephrology-atlas-radiology.html", "nephrology-atlas-pathology.html",
+                  "nephrology-atlas-videos.html"):
         op = ROOT / "guides" / other
         if op.exists():
             write(op, tag_tools(op.read_text(encoding="utf-8")))
@@ -435,6 +447,7 @@ LANDCSS = (
     "border-radius:12px;text-decoration:none;color:#fff;background:linear-gradient(110deg,#3e1c4f,#1f3864 60%,#0f5f66)}"
     ".al-rx{margin-top:-12px;background:linear-gradient(110deg,#0f1b2d,#1f3864 55%,#3b1f4a)}"
     ".al-px{margin-top:-12px;background:linear-gradient(110deg,#2a1030,#5b1e4a 55%,#1f3864)}"
+    ".al-va{margin-top:-12px;background:linear-gradient(110deg,#0d2a2c,#1a6b72 55%,#1f3864)}"
     ".al-3d:hover,.al-3d:focus-visible{box-shadow:0 8px 22px rgba(15,23,42,.25);outline:none}"
     ".al-3d-k{font:700 10px 'Inter',system-ui,sans-serif;letter-spacing:1.2px;text-transform:uppercase;background:#f1c780;color:#2c1536;border-radius:999px;padding:3px 9px}"
     ".al-3d-t{font:700 1rem 'Inter',system-ui,sans-serif}.al-3d-d{font:500 .8rem/1.4 'Manrope',system-ui,sans-serif;color:#e2d4ee}"
