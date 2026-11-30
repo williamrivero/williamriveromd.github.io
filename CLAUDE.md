@@ -864,7 +864,14 @@ Inter 700 11.5 px, letter-spacing .14em, 18 px above the title (Dr. Rivero, Nov 
 tabs (Schola, Emergency, Paratus, Calculo, Dosis, Imago, Atlas lists) and the right side rail, so pages with and without
 drawers keep the same scale and edge (Dr. Rivero, Nov 30 2026: "no page content collides with drawers"). Atlas pages keep
 max(42px, edge) beside their pull tabs. The calculators' sticky toggle bar, the "Share this ..." panel and the Atlas / Videos
-footers sit on the same frame.
+footers sit on the same frame. **Floating buttons (Nov 30 2026, Dr. Rivero: "Move out all floating widgets closer to the edge so it won't obscure any body
+text"):** on screens wider than 640 px every floating button sits 8 px from the screen edge (left stack: notes pen, Focus, print,
+download, view toggle; right stack: theme, language, search, back-to-top), inside the 64 px page gutter; Symptom Check and the
+guides index "CKD Live" button become 44 px round buttons, and site-nav.js stacks the right-hand buttons in one column
+(`stack()`: float-controls, search, back-to-top, Symptom Check) so none overlaps another. On phones the margin is too narrow, so
+the floating buttons (class `rcm-fw`, tagged by site-nav.js) fade out while scrolling down and return on scrolling up, near the
+end or at the top; the calculators' bottom pill does the same on every screen. A new floating button: add its class to `FW`
+in site-nav.js and to the edge rules in `frameCss()`.
 
 ### Performance rules (Nov 30 2026, Dr. Rivero: "the website, though, feels sluggish")
 
@@ -1190,7 +1197,7 @@ tests, integrate). Blueprint: `docs/physiology/GUIDE-BLUEPRINT-v2.md`. **All gen
   section"): `generate_latest_guides.py` skips `normal-kidney-physiology*` (`SKIP_PREFIX`), and its `local_thumb` also finds
   share cards kept in `images/og/`. **Animated hero on the course home** (Nov 30 2026, Dr. Rivero: "its own subtle animated hero
   like the other major sections"): `kph` classes in `HOME_CSS` / `KPH_JS` in build_course.py (teal, indigo, amber color wash,
-  physiology words drifting, kidney icons rising, count chips; the filtration counter stays on the right; dark rules use
+  physiology words drifting, kidney icons rising, count chips; the live "filtered since you opened this page" counter was removed Nov 30 2026 at Dr. Rivero's request; dark rules use
   `[data-theme~="dark"]`; still and faint for reduced motion; hidden in print). Module pages keep their vignette heroes.
 - **Introductory video lessons (Nov 30 2026, Dr. Rivero):** `tools/physiology/video_links.json` (module -> [section id, Video Lessons card id]) puts an "Introductory video lesson" box (`.kp-vid`) at the end of the named section, linking `nephrology-atlas-videos.html#<id>` with the card's title, short line and length; `tools/atlas/build_videos.py` reads the same file and lists "In the physiology course" links on each card. Both builds stop on an unknown or hidden card. Rebuild the course (`--pipeline`) and the Video Lessons page after editing it.
 - **Explainer and course map (Nov 30 2026, Dr. Rivero):** the course home carries "How to use the Normal Kidney Physiology course" (2:28, female guide, Lessac; `XE.embed("physiology")` under the hero buttons, KP-EXPLAINER markers; sources `tools/academy/explainers/physiology/`; watch page /watch/physiology). The SVG course map (`svgs.course_map`, section `#map`, nav pill "Course map") was restored as an exception to the no-SVG rule.

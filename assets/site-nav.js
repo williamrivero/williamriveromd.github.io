@@ -328,9 +328,60 @@
       // section headings and body text
       ":is(" + L + "," + A + "," + C + ") " + S + ">h2{font-size:calc(" + H2 + " / var(--rc-z))!important;line-height:1.2!important}",
       ":is(" + L + "," + A + "," + C + ") :is(" + S + ">p," + S + ">:is(ul,ol)>li){font-size:calc(" + BODY + " / var(--rc-z))!important;line-height:1.7!important}",
-      "}"
+      "}",
+      // floating buttons hug the screen edges so they sit in the margin, not over text (Dr. Rivero, Nov 30 2026:
+      // "Move out all floating widgets closer to the edge so it won't obscure any body text")
+      "@media screen and (min-width:641px){",
+      ":is(.float-controls,.scroll-top-btn,.rcm-srch-fab,.atl-theme){right:8px!important}",
+      ":is(.float-controls-left,.print-btn,.dl-fab,.rcn-fab,.rcf-fab){left:8px!important}",
+      ".ckd-widget{left:8px!important}.ckd-widget-toggle{width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;font-size:0!important;gap:0!important}",
+      ".ckd-widget-toggle>:not(:first-child){display:none!important}",
+      // Symptom Check becomes a round button above the right-hand stack
+      ".sc-fab{right:8px!important;width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;border-radius:50%!important}",
+      ".sc-fab .sc-fab-text{display:none!important}",
+      "}",
+      // phones: there is no margin wide enough, so the floating buttons slide away while you read (scrolling down)
+      // and come back when you scroll up, stop near the end, or reach the top
+      ".rcm-fw{transition:opacity .25s,transform .25s}",
+      "@media (max-width:640px){html.rcm-fw-hide .rcm-fw{opacity:0!important;pointer-events:none!important}}",
+      "html.rcm-fw-hide .calc-nav-pill{opacity:0!important;pointer-events:none!important;transition:opacity .25s}",
+      "@media (prefers-reduced-motion:reduce){.rcm-fw{transition:none}}"
     ].join("");
   }
+  // tag the floating buttons and hide them while scrolling down (phones; the calculators' bottom pill everywhere)
+  (function () {
+    var FW = ".float-controls,.float-controls-left,.print-btn,.dl-fab,.scroll-top-btn,.rcm-srch-fab,.rcn-fab,.rcf-fab,.sc-fab,.ckd-widget," +
+      ".atl-theme,.atl-pill,.sch-tab,.pa-tab,.ca-tab,.dd-app-tab,.at-tab,.erd-tab,.calc-nav-pill";
+    var lastY = window.pageYOffset || 0, ticking = false, H = document.documentElement, SH = 0;
+    function measure() { SH = H.scrollHeight || 0; }
+    function tag() { var l = document.querySelectorAll(FW); for (var i = 0; i < l.length; i++) if (!l[i].classList.contains("rcm-fw")) l[i].classList.add("rcm-fw"); }
+    function onScroll() {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        var y = window.pageYOffset || 0, d = y - lastY, nearEnd = SH && y + innerHeight >= SH - 120;
+        if (y < 80 || nearEnd || d < -6) { if (H.classList.contains("rcm-fw-hide")) H.classList.remove("rcm-fw-hide"); }
+        else if (d > 6) { if (!H.classList.contains("rcm-fw-hide")) H.classList.add("rcm-fw-hide"); }
+        if (Math.abs(d) > 6) lastY = y;
+      });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tag); else tag();
+    // right-hand floating buttons: one tidy column from the bottom up, so none sits on another
+    function stack() {
+      var order = [".float-controls", ".rcm-srch-fab", ".scroll-top-btn", ".sc-fab"], y = null;
+      for (var i = 0; i < order.length; i++) {
+        var e = document.querySelector(order[i]); if (!e) continue;
+        var c = getComputedStyle(e); if (c.display === "none" || c.position !== "fixed") continue;
+        if (y === null) { y = parseFloat(c.bottom) || 24; y += e.offsetHeight + 12; continue; }
+        if (e.style.bottom !== y + "px") e.style.setProperty("bottom", y + "px", "important");
+        y += (e.offsetHeight || 44) + 12;
+      }
+    }
+    window.addEventListener("resize", function () { measure(); stack(); }, { passive: true });
+    window.addEventListener("load", function () { stack(); setTimeout(stack, 1600); setTimeout(stack, 4200); });
+    window.addEventListener("load", function () { tag(); measure(); setTimeout(function () { tag(); measure(); }, 1500); setTimeout(function () { tag(); measure(); }, 4000); });
+  })();
   if (!document.getElementById("rcm-site-nav-css")) {
     var st = document.createElement("style");
     st.id = "rcm-site-nav-css";
