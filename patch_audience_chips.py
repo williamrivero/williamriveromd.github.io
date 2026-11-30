@@ -27,7 +27,7 @@ INDEX = os.path.join(ROOT, 'guides', 'index.html')
 # Single-tab pages written for clinicians that the automatic rules do not catch
 CLINICIAN_PAGES = {
     'dialysis-machine-assignment.html', 'code-blue-acls-dialysis-unit.html',
-    'dialyzer-reprocessing-reuse.html', 'nephrology-atlas.html',
+    'dialyzer-reprocessing-reuse.html', 'nephrology-atlas-illustrations.html',
     'hemoperfusion-blood-purification.html', 'innovative-technologies-ckd.html',
     'new-therapeutic-agents-ckd.html', 'ketogenic-chrononutrition-ckd.html',
 }

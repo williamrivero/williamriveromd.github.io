@@ -90,7 +90,7 @@ def figs(t, used):
 
 # ---------- chrome ----------
 NAV = ('<nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="normal-kidney-physiology.html" class="is-current">PHYSIOLOGY</a>'
-       '<a href="nephrology-atlas.html">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav>')
+       '<a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav>')
 
 def head(title, desc, keywords, slug, published, ld, og_img):
     url = f'https://renalcarematters.com/guides/{slug}'

@@ -40,7 +40,7 @@ BROKEN = '../js/symptom-checker-widget.js'
 SKIP_EXACT = {
     "index.html", "symptom-checker.html", "calculators.html",
     "ckd-dri-calculator.html", "dyslipidemia-management-tool.html",
-    "nephrology-atlas.html", "nephrology-atlas-3d.html", "prostate-panel-interpreter.html",
+    "nephrology-atlas.html", "nephrology-atlas-illustrations.html", "nephrology-atlas-3d.html", "prostate-panel-interpreter.html",
 }
 SKIP_PREFIX = ("calc-",)
 SKIP_SUFFIX = ("-log.html", "-log-blank.html", "-blank.html")

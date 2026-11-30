@@ -17,21 +17,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-SIBS = [("plates", "Illustrated plates", "nephrology-atlas.html"),
-        ("3d", "3D models", "nephrology-atlas-3d.html"),
-        ("rx", "Radiology cases", "nephrology-atlas-radiology.html"),
-        ("px", "Biopsy cases", "nephrology-atlas-pathology.html"),
-        ("va", "Video lessons", "nephrology-atlas-videos.html")]
+# Section tabs (Nov 30 2026, Dr. Rivero: an Atlas landing page at /atlas/ with five sections, in this order)
+SIBS = [("home", "Overview", "/atlas/"),
+        ("plates", "Illustrations", "/guides/nephrology-atlas-illustrations"),
+        ("3d", "3D Models", "/guides/nephrology-atlas-3d"),
+        ("px", "Biopsy Cases", "/guides/nephrology-atlas-pathology"),
+        ("rx", "Radiology Cases", "/guides/nephrology-atlas-radiology"),
+        ("va", "Video Lessons", "/guides/nephrology-atlas-videos")]
 
 # accent (light text on the dark hero), glow color, eyebrow label
 KIND = {
+    "home": ("#f1c780", "rgba(214,170,80,.30)", "Overview"),
     "3d": ("#7fd6cf", "rgba(26,160,160,.34)", "3D Models"),
     "rx": ("#8fc8ff", "rgba(60,140,220,.32)", "Radiology Cases"),
-    "px": ("#f3a6c8", "rgba(214,90,150,.30)", "Kidney Biopsy Cases"),
+    "px": ("#f3a6c8", "rgba(214,90,150,.30)", "Biopsy Cases"),
     "va": ("#f1c780", "rgba(214,170,80,.30)", "Video Lessons"),
 }
 
 ICON = {  # small glyphs for the sibling pills, stroke currentColor
+    "home": '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
     "plates": '<path d="M4 5h16v14H4z"/><path d="m4 15 5-5 4 4 3-3 4 4"/>',
     "3d": '<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
     "rx": '<path d="M12 20 4.5 8.5a10 10 0 0 1 15 0z"/><path d="M12 20 9 9.5M12 20l3-10.5"/>',
@@ -41,6 +45,10 @@ ICON = {  # small glyphs for the sibling pills, stroke currentColor
 
 # faint motifs drawn on the right of the hero (viewBox 0 0 400 300)
 MOTIF = {
+    "home": ('<g class="ash-drift">'
+             + "".join(f'<rect x="{x}" y="{y}" width="92" height="62" rx="8"/>' for x, y in
+                       ((60, 50), (164, 50), (268, 50), (60, 124), (164, 124), (268, 124), (60, 198), (164, 198), (268, 198)))
+             + '</g><path class="ash-dash" d="M40 280 360 20"/>'),
     "3d": ('<g class="ash-spin">'
            + "".join(f'<ellipse cx="200" cy="150" rx="{rx}" ry="120"/>' for rx in (120, 92, 58, 22))
            + "".join(f'<ellipse cx="200" cy="150" rx="120" ry="{ry}"/>' for ry in (94, 60, 26))
@@ -106,7 +114,7 @@ html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 
 """
 
 
-def hero(kind, title_html, sub, chips, note=""):
+def hero(kind, title_html, sub, chips, note="", crumb=None):
     """kind: 3d|rx|px|va. title_html may hold one <em>accent</em>. chips: [(number or "", label)]."""
     acc, glow, label = KIND[kind]
     chip = "".join(f"<li>{'<b>' + html.escape(str(n)) + '</b>' if n != '' else ''}{html.escape(l)}</li>" for n, l in chips)
@@ -118,7 +126,7 @@ def hero(kind, title_html, sub, chips, note=""):
     return f"""<section class="ash ash-{kind}" style="--ash-acc:{acc};--ash-glow:{glow}">
   <svg class="ash-art" viewBox="0 0 400 300" aria-hidden="true" focusable="false">{MOTIF[kind]}</svg>
   <div class="ash-in">
-    <div class="ash-crumb"><a href="nephrology-atlas.html">Nephrology Visual Atlas</a> › {label}</div>
+    <div class="ash-crumb">{crumb or ('<a href="/atlas/">Nephrology Visual Atlas</a> › ' + label)}</div>
     <h1>{title_html}</h1>
     <p class="ash-sub">{sub}</p>
     <ul class="ash-chips">{chip}</ul>{note_html}
@@ -126,6 +134,14 @@ def hero(kind, title_html, sub, chips, note=""):
     <script>(function(){{var n=document.currentScript.previousElementSibling,c=n.querySelector('[aria-current]');if(c&&c.offsetLeft+c.offsetWidth>n.clientWidth)n.scrollLeft=c.offsetLeft-16;var f=function(){{var m=n.scrollWidth-n.clientWidth;n.classList.toggle('ash-ml',m>2&&n.scrollLeft>2);n.classList.toggle('ash-mr',m>2&&n.scrollLeft<m-2);}};f();n.addEventListener('scroll',f,{{passive:true}});addEventListener('resize',f);}})();</script>
   </div>
 </section>"""
+
+
+def sibs_nav(kind):
+    """The section tab row on its own (used by the illustrations page header and the /atlas/ landing)."""
+    cur = ' aria-current="page"'
+    return ('<nav class="ash-sibs" aria-label="Atlas sections">' + "".join(
+        f'<a href="{href}"{cur if k == kind else ""}><svg viewBox="0 0 24 24" aria-hidden="true">{ICON[k]}</svg>{t}</a>'
+        for k, t, href in SIBS) + '</nav>')
 
 
 def style_tag():
@@ -140,7 +156,7 @@ def n_models():
 THREE_D_NOTE = (
     '<p><b>Large files:</b> each 3D model is 1 to 6 MB (they are detailed, for better teaching), much bigger than a picture, '
     'so it takes longer to load. Use Wi-Fi rather than mobile data if you can. To keep the models for use without signal, '
-    '<a href="nephrology-atlas.html#atlas-app">download Imago on Wi-Fi</a> and tick <i>Include the 3D models</i>.</p>'
+    '<a href="nephrology-atlas-illustrations.html#atlas-app">download Imago on Wi-Fi</a> and tick <i>Include the 3D models</i>.</p>'
     '<p><b>New:</b> eight more models: a kidney transplant in the pelvis, an obstructed kidney (hydronephrosis) and a '
     'polycystic kidney each beside a normal one, the peritoneal dialysis catheter and an arteriovenous graft in place, an '
     'ultrasound-guided kidney biopsy, the vasa recta, and the whole hemodialysis circuit. The tunneled dialysis catheter is '

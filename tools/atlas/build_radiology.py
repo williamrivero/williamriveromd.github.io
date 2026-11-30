@@ -59,7 +59,7 @@ def keep_late_tags(out, old):
 
 def plate_links(kind):
     """case id -> [[plate id, plate title, plate number]] from tools/atlas/atlas_crosslinks.json (kind 'rx' or 'px')."""
-    page = (ROOT / "guides/nephrology-atlas.html").read_text(encoding="utf-8")
+    page = (ROOT / "guides/nephrology-atlas-illustrations.html").read_text(encoding="utf-8")
     meta = {m.group(1): (m.group(2), m.group(3).replace("\\'", "'")) for m in re.finditer(
         r"\{ id:'([a-z]+\d+)', num:'([^']+)', title:'((?:[^'\\]|\\.)*)'", page)}
     xl = json.loads((ROOT / "tools/atlas/atlas_crosslinks.json").read_text(encoding="utf-8"))["plates"]
@@ -151,7 +151,7 @@ var fitQ=0;window.addEventListener('resize',function(){if(fitQ)return;fitQ=reque
 function creditHTML(c){return c.cred;}
 function explore(c){var k=c.markers.map(function(m,i){return '<li><i>'+(i+1)+'</i>'+esc(m[2])+'</li>';}).join('');
   info.innerHTML='<div class="rx-mod">'+esc(c.gname)+'</div><h2>'+esc(c.title)+'</h2><ul class="rx-keys">'+k+'</ul><h3>What the image shows</h3><ul>'+c.findings.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul><h3>Why it looks this way</h3><p>'+esc(c.why)+'</p><h3>Teaching points</h3><ul>'+c.teach.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'
-    +(c.plates&&c.plates.length?'<h3>In the illustrated Atlas</h3><ul class="rx-pl">'+c.plates.map(function(p){return '<li><a href="nephrology-atlas.html#'+p[0]+'">Plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>':'');}
+    +(c.plates&&c.plates.length?'<h3>In the illustrated Atlas</h3><ul class="rx-pl">'+c.plates.map(function(p){return '<li><a href="nephrology-atlas-illustrations.html#'+p[0]+'">Plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>':'');}
 function flash(c){revealed=false;fig.classList.add('nomk');
   info.innerHTML='<div class="rx-mod">'+esc(c.gname)+' · Flashcard</div><h2>What is this?</h2><p>Read the image yourself first: what is abnormal, and where?</p><button type="button" class="rx-btn" data-x="reveal">Reveal the answer</button><button type="button" class="rx-btn ghost" data-x="next">Next card ›</button><div data-x="ans" hidden></div>';}
 function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];

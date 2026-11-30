@@ -8,7 +8,7 @@ tools/atlas/atlas_trial_refs.json ("refs" by key, "plates" = plate id -> keys); 
 
 Writes
   assets/atlas-app.<hash>.js        atlas-app.js with the plate data and guide titles injected (old copies pruned)
-  guides/nephrology-atlas.html      ATLAS-APP head block (manifest, Home Screen icon) and the script tag; nothing else
+  guides/nephrology-atlas-illustrations.html  ATLAS-APP head block (manifest, Home Screen icon) and the script tag; nothing else
   guides/atlas.webmanifest          app "Atlas", scope /guides/nephrology-atlas
   guides/atlas-sw.js                service worker: the page network first (4 s) then the saved copy; plates saved first
   guides/atlas-offline.json         the page, every plate (.webp), scripts, styles, icons: [path, hash, bytes]
@@ -19,7 +19,7 @@ import hashlib, json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PAGE = ROOT / "guides" / "nephrology-atlas.html"
+PAGE = ROOT / "guides" / "nephrology-atlas-illustrations.html"   # the Illustrations section (was nephrology-atlas.html until Nov 30 2026)
 ASSETS = ROOT / "assets"
 DATA = Path(__file__).with_name("atlas_extras.json")
 CHECK = "--check" in sys.argv
@@ -192,11 +192,11 @@ def landing(page, dates):
              f'<div class="stat-pill"><div class="stat-num">{total}</div><div class="stat-label">Illustrations</div></div>'
              f'<div class="stat-pill"><div class="stat-num">{len(tabs)}</div><div class="stat-label">Categories</div></div>'
              f'<div class="stat-pill"><div class="stat-num">{n_new}</div><div class="stat-label">New in {MONTHS[int(ym[5:7]) - 1][:3] if ym else ""}</div></div>'
-             f'{extra}</div>')
+             '</div>')   # other-section counts live on /atlas/ (Nov 30 2026)
     land = ('<!-- ATLAS-LANDING -->\n<section class="al-land" aria-label="Explore the Atlas"><div class="al-wrap">'
             f'<div class="al-h"><h2>Explore by category</h2><span>{len(cats)} categories · {total} illustrations</span></div>'
             f'<div class="al-cats">{"".join(cats)}</div>'
-            f'{banner}'
+            # the four other sections are introduced on the Atlas landing page /atlas/ (Nov 30 2026), not here
             f'<div class="al-h"><h2>Recently added</h2><span>{n_new} new in {month}</span></div>'
             f'<div class="al-recent">{"".join(recent)}</div>'
             '</div></section>\n<!-- /ATLAS-LANDING -->')
@@ -221,18 +221,18 @@ def seo(t, cnt):
                 r'(<meta name="twitter:description" content=")[^"]*(">)'):
         t = re.sub(pat, lambda m: m.group(1) + esc(desc) + m.group(2), t, count=1)
     if 'rel="canonical"' not in t:
-        t = t.replace('<meta name="robots"', f'<link rel="canonical" href="{SITE}/guides/nephrology-atlas">\n<meta name="robots"', 1)
+        t = t.replace('<meta name="robots"', f'<link rel="canonical" href="{SITE}/guides/nephrology-atlas-illustrations">\n<meta name="robots"', 1)
     items = []
     for m in re.finditer(r"\{ id:'([a-z]+\d+)', num:'([^']*)', title:'((?:[^'\\]|\\.)*)', webp:'([^']+)'.*?alt:'((?:[^'\\]|\\.)*)'", t):
         pid, num, title, webp, alt = m.groups()
         un = lambda x: x.replace("\\'", "'").replace("\\\\", "\\")
         items.append({"@type": "ImageObject", "name": f"Plate {num}: {un(title)}", "description": un(alt),
-                      "contentUrl": SITE + "/" + webp.replace("../", "").split("?")[0], "url": f"{SITE}/guides/nephrology-atlas#{pid}",
+                      "contentUrl": SITE + "/" + webp.replace("../", "").split("?")[0], "url": f"{SITE}/guides/nephrology-atlas-illustrations#{pid}",
                       "creditText": "renalcarematters.com", "copyrightNotice": "© 2026 renalcarematters.com",
                       "creator": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE + "/"},
                       "license": SITE + "/terms", "acquireLicensePage": SITE + "/terms"})
-    ld = {"@context": "https://schema.org", "@type": "ImageGallery", "name": "Nephrology Visual Atlas",
-          "url": f"{SITE}/guides/nephrology-atlas", "description": desc, "numberOfItems": len(items), "image": items}
+    ld = {"@context": "https://schema.org", "@type": "ImageGallery", "name": "Nephrology Visual Atlas: Illustrations",
+          "url": f"{SITE}/guides/nephrology-atlas-illustrations", "description": desc, "numberOfItems": len(items), "image": items}
     block = ('<!-- ATLAS-LD -->\n<script type="application/ld+json" id="atlas-ld">'
              + json.dumps(ld, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + '</script>\n<!-- /ATLAS-LD -->\n')
     t = re.sub(r"<!-- ATLAS-LD -->.*?<!-- /ATLAS-LD -->\n?", "", t, flags=re.S)
@@ -326,8 +326,19 @@ def main():
     t = re.sub(r"<!-- ATLAS-LANDING -->.*?<!-- /ATLAS-LANDING -->\n*", "", t, flags=re.S)
     i = t.index("<!-- ═══ BODY ═══ -->")
     t = t[:i] + land + "\n\n" + t[i:]
+    # the Atlas section tabs (Overview · Illustrations · 3D Models · Biopsy Cases · Radiology Cases · Video Lessons) at the
+    # foot of the header, as on the four other sections (Nov 30 2026)
+    t = re.sub(r"\n?<!-- ATLAS-SIBS -->.*?<!-- /ATLAS-SIBS -->", "", t, flags=re.S)
+    k = t.index("</header>", t.index('<header class="atlas-header">'))
+    t = t[:k] + '<!-- ATLAS-SIBS --><div class="al-sibs-wrap">' + atlas_subhero.sibs_nav("plates") + '</div><!-- /ATLAS-SIBS -->\n' + t[k:]
+    if '<style id="ash-css">' in t:
+        t = re.sub(r'<style id="ash-css">.*?</style>', lambda _: atlas_subhero.style_tag(), t, flags=re.S)
+    else:
+        t = t.replace("</head>", atlas_subhero.style_tag() + "\n</head>", 1)
     t = tag_tools(t)
     write(PAGE, t)
+    import build_atlas_home   # the Atlas landing page /atlas/ (Nov 30 2026)
+    build_atlas_home.build(cnt, dates, items, write, parse_tabs(t))
     for other in ("nephrology-atlas-3d.html", "nephrology-atlas-radiology.html", "nephrology-atlas-pathology.html",
                   "nephrology-atlas-videos.html"):
         op = ROOT / "guides" / other
@@ -340,7 +351,7 @@ def main():
         f = ROOT / p.lstrip("/")
         if f.is_file():
             b = f.read_bytes(); files[p] = (hashlib.sha1(b).hexdigest()[:12], len(b))
-    b = t.encode("utf-8"); files["/guides/nephrology-atlas"] = (hashlib.sha1(b).hexdigest()[:12], len(b))
+    b = t.encode("utf-8"); files["/guides/nephrology-atlas-illustrations"] = (hashlib.sha1(b).hexdigest()[:12], len(b))
     for w in sorted(set(items.values())):
         add("/" + w.replace("../", "").split("?")[0])  # ?v= cache-busting query: the file is the same path
     for x in plates.values():
@@ -417,6 +428,7 @@ def main():
 
 LANDCSS = (
     ".header-text{padding-bottom:30px;max-width:680px}"
+    ".header-eyebrow{font-size:11px;font-weight:700}.al-crumb{color:#f1c780;text-decoration:underline;text-decoration-color:rgba(241,199,128,.5);text-underline-offset:3px}.al-crumb:hover{color:#fff}"
     ".al-search{position:relative;margin:4px 0 12px;max-width:620px}"
     ".al-search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#6b5a7a;pointer-events:none}"
     ".al-search input{width:100%;height:52px;border:1px solid rgba(241,199,128,.35);border-radius:12px;background:rgba(255,255,255,.96);"
@@ -497,7 +509,7 @@ MANIFEST = {
     "name": "Imago · Nephrology Visual Atlas",
     "short_name": "Imago",
     "description": "Imago: every plate of the Nephrology Visual Atlas, saved on your device for use without signal.",
-    "start_url": "/guides/nephrology-atlas?source=atlas-app",
+    "start_url": "/guides/nephrology-atlas-illustrations?source=atlas-app",
     "scope": "/guides/nephrology-atlas",
     "display": "standalone",
     "background_color": "#3b1f4a",
@@ -513,7 +525,7 @@ MANIFEST = {
 SW_JS = r"""/* Imago (Atlas app) service worker. Generated by tools/atlas/build_atlas.py: do not edit.
    The Atlas page: network first; after 4 s without an answer, or with no signal, the saved copy (Download the Atlas),
    else the copy last opened, else a short "not saved" page. Plates, scripts and styles: the saved copy first. */
-var V = '__V__', SAVED = 'atlas-saved', RECENT = 'atlas-recent', MAN = '/guides/atlas-offline.json', PAGE = '/guides/nephrology-atlas', PAGE3D = '/guides/nephrology-atlas-3d', PAGERX = '/guides/nephrology-atlas-radiology', PAGEPX = '/guides/nephrology-atlas-pathology';
+var V = '__V__', SAVED = 'atlas-saved', RECENT = 'atlas-recent', MAN = '/guides/atlas-offline.json', PAGE = '/guides/nephrology-atlas-illustrations', OLD = '/guides/nephrology-atlas', PAGE3D = '/guides/nephrology-atlas-3d', PAGERX = '/guides/nephrology-atlas-radiology', PAGEPX = '/guides/nephrology-atlas-pathology';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 function key(u) { var p = u.pathname; return (p === PAGE + '.html') ? PAGE : (p === PAGE3D + '.html') ? PAGE3D : (p === PAGERX + '.html') ? PAGERX : (p === PAGEPX + '.html') ? PAGEPX : p; }
@@ -525,7 +537,7 @@ function offlinePage(is3d) {
     + 'text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px}</style></head><body><main><h1>Imago is not saved yet</h1>'
     + (is3d ? '<p>You are offline, and the ' + is3d + ' are not saved on this device. When you have signal again, open the Atlas, tap <b>Imago</b>, tick <b>Include the ' + is3d + '</b> and download.</p>'
       : '<p>You are offline, and Imago has not been downloaded on this device. When you have signal again, open the Atlas and tap <b>Download Imago</b>.</p>')
-    + '<a href="/guides/nephrology-atlas">Try again</a></main></body></html>';
+    + '<a href="/atlas/">Try again</a></main></body></html>';
   return new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 function saved(k) {
@@ -540,6 +552,13 @@ self.addEventListener('fetch', function (e) {
   if (u.origin !== self.location.origin) return;
   if (u.pathname === '/guides/atlas-sw.js' || u.pathname === MAN || u.pathname.indexOf('/api/') === 0) return;
   var k = key(u);
+  if (req.mode === 'navigate' && (u.pathname === OLD || u.pathname === OLD + '.html')) {
+    // the old Atlas address now redirects to /atlas/; with no signal, open the saved Illustrations instead.
+    // Imago installed before Nov 30 2026 starts at the old address: keep it inside the app on the Illustrations page.
+    if (/(^|&)source=atlas-app/.test(u.search.slice(1))) { e.respondWith(Response.redirect(PAGE + u.search, 302)); return; }
+    e.respondWith(fetch(req).catch(function () { return saved(PAGE).then(function (r) { return r || offlinePage(''); }); }));
+    return;
+  }
   if (req.mode === 'navigate') {
     if (k !== PAGE && k !== PAGE3D && k !== PAGERX && k !== PAGEPX) return;
     e.respondWith(new Promise(function (resolve) {

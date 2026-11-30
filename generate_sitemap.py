@@ -129,6 +129,8 @@ def _classify(rel_path: str) -> tuple[str, str] | None:
         return "/watch/", "watch"
     if rel_path.startswith("watch/") and rel_path.count("/") == 1:   # one page per cartoon explainer
         return "/" + rel_path, "watch"
+    if rel_path == "atlas/index.html":            # Atlas landing page (Nov 30 2026)
+        return "/atlas/", "toplevel"
     if rel_path == "journal-club/index.html":     # Journal Club landing (Nov 30 2026)
         return "/journal-club/", "journal"
     if rel_path.startswith("journal-club/") and rel_path.count("/") == 1:
@@ -143,7 +145,7 @@ def _classify(rel_path: str) -> tuple[str, str] | None:
 def discover_pages() -> list[tuple[str, str]]:
     """Walk the repo and return sorted (url_path, kind) for indexable pages."""
     found: list[tuple[str, str]] = []
-    scan_dirs = [REPO_ROOT, REPO_ROOT / "guides", REPO_ROOT / "academy", REPO_ROOT / "downloads", REPO_ROOT / "watch", REPO_ROOT / "journal-club", REPO_ROOT / "drugs", REPO_ROOT / "drugs" / "supplements"]
+    scan_dirs = [REPO_ROOT, REPO_ROOT / "guides", REPO_ROOT / "academy", REPO_ROOT / "downloads", REPO_ROOT / "watch", REPO_ROOT / "journal-club", REPO_ROOT / "atlas", REPO_ROOT / "drugs", REPO_ROOT / "drugs" / "supplements"]
     seen: set[str] = set()
     for base in scan_dirs:
         if not base.is_dir():

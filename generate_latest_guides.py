@@ -97,7 +97,7 @@ DEFAULT_CARD_COLOR = "#1a6b72"
 SKIP_EXACT = {
     "index.html", "calculators.html", "ckd-dri-calculator.html",
     "symptom-checker.html", "lab-interpreter-guide.html", "lab-interpreter.html",
-    "nephrology-atlas.html",
+    "nephrology-atlas.html", "nephrology-atlas-illustrations.html",
 }
 SKIP_PREFIX = ("calc-", "nephrology-nursing-", "hemodialysis-technician-", "water-treatment-technician-", "dialysis-biomedical-technician-", "normal-kidney-physiology")  # nursing course: modules + educator page are reached from the hub (nephrology-nursing.html), which still appears in the strip
 SKIP_SUFFIX = ("-log.html", "-log-blank.html", "-blank.html")

@@ -22,7 +22,7 @@ CHIPS = ('<div class="header-lang"><span class="lang-lbl">Lang:</span>'
          '<button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang(\'ceb\')">CEB</button>'
          '<button class="lang-btn-g" id="glb-kap" onclick="setGuideLang(\'kap\')">KAP</button></div>')
 
-SKIP_EXACT = {'guides/index.html','guides/calculators.html','guides/nephrology-atlas.html',
+SKIP_EXACT = {'guides/index.html','guides/calculators.html','guides/nephrology-atlas-illustrations.html',
               'guides/kidney-physiology.html','guides/ckd-dri-calculator.html'}
 
 def eligible(f, html):

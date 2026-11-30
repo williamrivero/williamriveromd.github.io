@@ -115,7 +115,7 @@
   if (meta) meta.parentNode.insertBefore(bar, meta);
   var extra = document.createElement('div'); extra.className = 'ax-extra';
   var tagsEl = $('detail-tags'); if (tagsEl) tagsEl.parentNode.insertBefore(extra, tagsEl.nextSibling);
-  function plateUrl(it) { return 'https://renalcarematters.com/guides/nephrology-atlas#' + it.id; }
+  function plateUrl(it) { return 'https://renalcarematters.com/guides/nephrology-atlas-illustrations#' + it.id; }
   function toast(t) { var s = bar.querySelector('.ax-toast'); s.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(function () { s.textContent = ''; }, 2400); }
   function copy(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
@@ -481,7 +481,7 @@
       + '<div class="axp-fig"><img src="' + esc(it.webp) + '" alt="' + esc(it.alt || it.title) + '"></div>'
       + (it.desc ? '<p class="axp-desc">' + esc(it.desc) + '</p>' : '') + key + teach
       + (x.plain ? '<p class="axp-plain"><b>In plain words.</b> ' + esc(x.plain) + '</p>' : '') + refs
-      + '<div class="axp-foot"><span>renalcarematters.com/guides/nephrology-atlas#' + esc(it.id) + '</span><span>© 2026 renalcarematters.com · For education; not a substitute for clinical judgment</span></div>';
+      + '<div class="axp-foot"><span>renalcarematters.com/guides/nephrology-atlas-illustrations#' + esc(it.id) + '</span><span>© 2026 renalcarematters.com · For education; not a substitute for clinical judgment</span></div>';
     fitPrint();
     var img = PRINT.querySelector('img');
     var go = function () { fitPrint(); lightForPrint(true); document.documentElement.classList.add('ax-printing'); setTimeout(function () { window.print(); }, 60); };
@@ -798,15 +798,18 @@
 
   /* While a plate is open, the landing blocks step aside and the plate starts at the top of the screen. */
   var oOpen = window.openDetail, oClose = window.closeDetail, de = document.documentElement;
-  if (typeof oOpen === 'function') window.openDetail = function (i) {
-    de.classList.add('al-detail'); oOpen(i);
+  function toPlate() {
     requestAnimationFrame(function () {
       var d = document.getElementById('detail-view');
       var sb = document.querySelector('.atlas-sidebar'), off = 64;
       if (sb && window.innerWidth <= 900) off = 56 + sb.offsetHeight + 8;
       if (d && d.classList.contains('visible')) window.scrollTo({ top: Math.max(0, d.getBoundingClientRect().top + window.pageYOffset - off), behavior: 'auto' });
     });
-  };
+  }
+  if (typeof oOpen === 'function') window.openDetail = function (i) { de.classList.add('al-detail'); oOpen(i); toPlate(); };
+  /* a plate opened from the address (#id) before this wrapper existed: hide the landing and bring the plate up */
+  var dv0 = document.getElementById('detail-view');
+  if (dv0 && dv0.classList.contains('visible')) { de.classList.add('al-detail'); toPlate(); }
   if (typeof oClose === 'function') window.closeDetail = function () { de.classList.remove('al-detail'); oClose(); };
   document.querySelectorAll('.al-chips button[data-q]').forEach(function (b) {
     b.addEventListener('click', function () { var q = b.getAttribute('data-q'); if (hero) hero.value = q; search(q); toGrid(); });

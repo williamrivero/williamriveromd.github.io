@@ -21,7 +21,7 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).parent
 IMAGES_DIR = REPO_ROOT / "images"
-GUIDE_PATH = REPO_ROOT / "guides" / "nephrology-atlas.html"
+GUIDE_PATH = REPO_ROOT / "guides" / "nephrology-atlas-illustrations.html"
 
 # Cards where loading="eager" should be used (first visible card in first tab)
 EAGER_IDS = {"a1"}

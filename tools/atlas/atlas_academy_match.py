@@ -5,7 +5,7 @@ import re,glob,json,random,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 ex=json.load(open(ROOT/'tools/atlas/atlas_extras.json'))['plates']
-h=open(ROOT/'guides/nephrology-atlas.html').read()
+h=open(ROOT/'guides/nephrology-atlas-illustrations.html').read()
 T={m.group(1):m.group(2).replace("\\'","'") for m in re.finditer(r"\{ id:'([a-z]+\d+)', num:'[^']+', title:'((?:[^'\\]|\\.)*)'",h)}
 STOP=set("kidney kidneys renal mechanism diagram overview patterns pattern classification comparison management algorithm clinical anatomy where when what your their trial trials during after before versus through panel injury disease diseases system systems function functional chronic acute three seven single cross section render hybrid schematic modified getting views avoiding protocol advantages indications technique surgical approach insertion choices treatment treatments symptoms report protecting unwell friendly whole affects window street screen two-way first second spiral bidirectional integrated defense master regulator conversation producing organ the and with from into".split())
 def kw(t):

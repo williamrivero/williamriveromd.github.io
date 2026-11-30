@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Clean up guides/nephrology-atlas.html:
+Clean up guides/nephrology-atlas-illustrations.html:
   1. Remove floating index sidebar
   2. Remove section-hdr divs
   3. Remove orphaned card-body blocks + their extra </div>
@@ -11,7 +11,7 @@ Clean up guides/nephrology-atlas.html:
 import re
 from pathlib import Path
 
-GUIDE = Path('guides/nephrology-atlas.html')
+GUIDE = Path('guides/nephrology-atlas-illustrations.html')
 html = GUIDE.read_text(encoding='utf-8')
 
 # ── 1. Remove sidebar block ──────────────────────────────────────────────────
