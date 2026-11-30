@@ -342,6 +342,19 @@
       ".sc-fab{right:8px!important;width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;border-radius:50%!important}",
       ".sc-fab .sc-fab-text{display:none!important}",
       "}",
+      // one card style across the sections: same corners, outline and lift on hover (Dr. Rivero, Nov 30 2026: cohesion);
+      // each section keeps its own colors
+      "html:not(" + HOME + "):not(" + TOUR + ") :is(.guide-tile,.latest-card,.lib-nc,.pathway-tile,.how-to-card,.acad-track,.tc-branch,.tc-subtrack," +
+        ".related-card,.jc-card,.jc-item,.dd-tool,.atl-sec,.atl-rc,.al-cat,.al-rc,.thumb-card,.kp-mc,.calc-card,.xpl,.lc-card)" +
+        "{border-radius:14px!important;border-width:1px!important;border-style:solid!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") :is(.related-card,.dd-tool){border-color:rgba(127,140,160,.25)!important}",
+      "@media (hover:hover){html:not(" + HOME + "):not(" + TOUR + ") :is(.guide-tile,.latest-card,.lib-nc,.pathway-tile,.acad-track,.tc-branch,.tc-subtrack," +
+        ".related-card,.jc-item,.dd-tool,.atl-sec,.atl-rc,.al-cat,.al-rc,.thumb-card,.kp-mc,.calc-card,.lc-card):hover" +
+        "{transform:translateY(-2px)!important;box-shadow:0 10px 24px rgba(0,0,0,.18)!important}}",
+      "@media (prefers-reduced-motion:reduce){:is(.guide-tile,.latest-card,.related-card,.jc-item,.kp-mc,.atl-sec,.al-rc,.calc-card):hover{transform:none!important}}",
+      "html[data-shade=epaper] :is(.guide-tile,.latest-card,.related-card,.jc-item,.kp-mc,.atl-sec,.al-rc,.calc-card):hover{transform:none!important;box-shadow:none!important}",
+      // short tips ("Tip: tap the ribbon ...") appear in one place on every page: just below the top bar, never over it
+      ".rcn-toast{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 68px)!important}",
       // the old "Auto · Dim / Desktop" strip under the menu (calculators): its appearance button repeats the round one, so it
       // goes; Desktop view becomes a round button at the bottom left like on the guides (Dr. Rivero, Nov 30 2026)
       "html:has(.float-controls #darkToggle) .guide-toggle-bar #darkToggle{display:none!important}",
