@@ -482,7 +482,7 @@ def home_page(mods, kpjs, all_refs_order):
 <script>{KPH_JS}</script>
 
 <nav class="nav-strip">
-  <div class="nav-pills"><a class="nav-pill" href="#start">Start here</a><a class="nav-pill" href="#modules">Modules</a><a class="nav-pill" href="#now">Then → now</a><a class="nav-pill" href="#tools">Tools</a><a class="nav-pill" href="#how">How it is made</a></div>
+  <div class="nav-pills"><a class="nav-pill" href="#start">Start here</a><a class="nav-pill" href="#map">Course map</a><a class="nav-pill" href="#modules">Modules</a><a class="nav-pill" href="#now">Then → now</a><a class="nav-pill" href="#tools">Tools</a><a class="nav-pill" href="#how">How it is made</a></div>
 </nav>
 
 <main class="container">
@@ -491,6 +491,13 @@ def home_page(mods, kpjs, all_refs_order):
   <h2>Follow the blood, and the fluid inside the kidney</h2>
   <p>The kidney adjusts water, sodium, potassium, acid and nitrogen excretion so that the internal environment stays stable whatever the diet, and it signals to the circulation, the marrow and bone. Every module follows the same sequence: what the body must keep constant, what the kidney senses, which nephron segment responds and how, and what that predicts in blood and urine.</p>
   <p>The course is written for clinicians, residents, nurses and health-science students. Each module works through one question at review depth: the mechanisms, the transporters and hormones, the equations and the numbers to know, the high-yield points and pitfalls, what current research has changed, and a set of review questions with worked reasoning. Module 0, the guided tour, is the visual introduction.</p>
+</section>
+
+<section class="section" id="map">
+  <div class="section-tag">Course map</div>
+  <h2>Thirteen stops along one nephron</h2>
+  <p>The course is laid out like the journey of the filtrate itself, from the glomerulus to the collecting duct. Tap a station to open its module. <span data-kp-count></span></p>
+  <div class="kp-mapwrap">{svgs.course_map(C.MODULES, C.file_for)}</div>
 </section>
 
 <section class="section" id="modules">
