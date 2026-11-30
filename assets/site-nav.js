@@ -381,6 +381,13 @@
       "html:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc) a:hover{border-color:var(--border,#d8dee8)!important;background:var(--bg,#f9fafb)!important}",
       "html[data-theme~=dark]:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc) a:hover{background:#1a2535!important;color:var(--text)!important}",
       "html:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc) .anl-num{display:none!important}",
+      // responsive content: pictures and videos never wider than their column, long words wrap, card headers wrap
+      "html:not(" + HOME + "):not(" + TOUR + ") :is(main,.section,article) :is(img,video){max-width:100%;height:auto}",
+      "html:not(" + HOME + "):not(" + TOUR + ") :is(.section,article) :is(p,li,dd,td){overflow-wrap:break-word}",
+      ".myth-header{flex-wrap:wrap!important}",
+      // homepage decorations (glow orbs, wave lines) must not widen the page on phones
+      "html" + HOME + " body{overflow-x:clip}",
+      ".rcm-tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}",
       // short tips ("Tip: tap the ribbon ...") appear in one place on every page: just below the top bar, never over it
       ".rcn-toast{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 68px)!important}",
       // the old "Auto · Dim / Desktop" strip under the menu (calculators): its appearance button repeats the round one, so it
@@ -434,6 +441,24 @@
     window.addEventListener("resize", function () { measure(); stack(); }, { passive: true });
     window.addEventListener("load", function () { stack(); setTimeout(stack, 1600); setTimeout(stack, 4200); });
     window.addEventListener("load", function () { tag(); measure(); setTimeout(function () { tag(); measure(); }, 1500); setTimeout(function () { tag(); measure(); }, 4000); });
+  })();
+  // tables wider than their column scroll sideways inside their own box instead of widening the page
+  (function () {
+    if (document.querySelector('link[rel=canonical][href="https://renalcarematters.com/"]')) return;
+    function wrapTables() {
+      var ts = document.querySelectorAll("body table");
+      for (var i = 0; i < ts.length; i++) {
+        var t = ts[i], p = t.parentElement; if (!p || p.classList.contains("rcm-tscroll")) continue;
+        var ox = getComputedStyle(p).overflowX; if (ox === "auto" || ox === "scroll") continue;
+        if (t.getBoundingClientRect().width > p.clientWidth + 2) {
+          var w = document.createElement("div"); w.className = "rcm-tscroll";
+          p.insertBefore(w, t); w.appendChild(t);
+        }
+      }
+    }
+    var rt = null;
+    window.addEventListener("load", wrapTables);
+    window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(wrapTables, 250); }, { passive: true });
   })();
   if (!document.getElementById("rcm-site-nav-css")) {
     var st = document.createElement("style");
