@@ -33,7 +33,7 @@ VIDEOS = [
      "desc": "A walkthrough of 212 illustrated kidney plates: search, the nine categories, filters and saved plates, "
              "the plate view with teaching points, Test yourself and Quiz me, the 3D models, the radiology and biopsy cases, "
              "and the Imago app. Free.",
-     "tool": "/guides/nephrology-atlas", "tool_label": "Open the Atlas", "script": "atlas"},
+     "tool": "/atlas/", "tool_label": "Open the Atlas", "script": "atlas"},
     {"name": "physiology", "video": "/videos/physiology/physiology-explainer.mp4",
      "poster": "videos/physiology/physiology-explainer.jpg",
      "title": "How to use the Normal Kidney Physiology course: a cartoon explainer",

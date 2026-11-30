@@ -50,7 +50,7 @@ SKIP_EXACT = {
     "ckd-label-scanner.html", "ckd-recipe-analyzer.html",
     "dyslipidemia-management-tool.html",
     "bp-log-blank.html", "bp-monitoring-log.html", "alcohol-drinking-log.html",
-    "nephrology-atlas.html", "nephrology-atlas-3d.html", "kidney-physiology.html",
+    "nephrology-atlas.html", "nephrology-atlas-illustrations.html", "nephrology-atlas-3d.html", "kidney-physiology.html",
 }
 SKIP_SUFFIX = ("-log.html", "-log-blank.html", "-blank.html")
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Transform guides/nephrology-atlas.html cards to thumbnail-grid + lightbox layout.
+Transform guides/nephrology-atlas-illustrations.html cards to thumbnail-grid + lightbox layout.
 Run from repo root: python3 patch_atlas_lightbox.py
 """
 import re, json, html as H
 from pathlib import Path
 
-SRC = Path('guides/nephrology-atlas.html')
+SRC = Path('guides/nephrology-atlas-illustrations.html')
 text = SRC.read_text('utf-8')
 
 # ── helpers ────────────────────────────────────────────────────────────────

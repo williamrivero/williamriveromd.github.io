@@ -19,7 +19,7 @@ from bs4 import BeautifulSoup
 
 EXCLUDE_EXACT = {
     'guides/index.html','guides/calculators.html',
-    'guides/nephrology-atlas.html','guides/kidney-physiology.html',
+    'guides/nephrology-atlas-illustrations.html','guides/kidney-physiology.html',
     'guides/ckd-dri-calculator.html',
     'guides/bp-log-blank.html','guides/bp-monitoring-log.html','guides/alcohol-drinking-log.html',
     'guides/ckd-recipe-analyzer.html','guides/nephrologist-interpreter.html',

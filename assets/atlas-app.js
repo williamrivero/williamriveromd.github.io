@@ -115,7 +115,7 @@
   if (meta) meta.parentNode.insertBefore(bar, meta);
   var extra = document.createElement('div'); extra.className = 'ax-extra';
   var tagsEl = $('detail-tags'); if (tagsEl) tagsEl.parentNode.insertBefore(extra, tagsEl.nextSibling);
-  function plateUrl(it) { return 'https://renalcarematters.com/guides/nephrology-atlas#' + it.id; }
+  function plateUrl(it) { return 'https://renalcarematters.com/guides/nephrology-atlas-illustrations#' + it.id; }
   function toast(t) { var s = bar.querySelector('.ax-toast'); s.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(function () { s.textContent = ''; }, 2400); }
   function copy(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
@@ -481,7 +481,7 @@
       + '<div class="axp-fig"><img src="' + esc(it.webp) + '" alt="' + esc(it.alt || it.title) + '"></div>'
       + (it.desc ? '<p class="axp-desc">' + esc(it.desc) + '</p>' : '') + key + teach
       + (x.plain ? '<p class="axp-plain"><b>In plain words.</b> ' + esc(x.plain) + '</p>' : '') + refs
-      + '<div class="axp-foot"><span>renalcarematters.com/guides/nephrology-atlas#' + esc(it.id) + '</span><span>© 2026 renalcarematters.com · For education; not a substitute for clinical judgment</span></div>';
+      + '<div class="axp-foot"><span>renalcarematters.com/guides/nephrology-atlas-illustrations#' + esc(it.id) + '</span><span>© 2026 renalcarematters.com · For education; not a substitute for clinical judgment</span></div>';
     fitPrint();
     var img = PRINT.querySelector('img');
     var go = function () { fitPrint(); lightForPrint(true); document.documentElement.classList.add('ax-printing'); setTimeout(function () { window.print(); }, 60); };

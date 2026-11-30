@@ -36,7 +36,7 @@ SRC = ROOT / "assets" / "site-nav.js"
 NAV_ORDER = [
     ("academy", "ACADEMY", "/academy/"),
     ("physiology", "PHYSIOLOGY", "/guides/kidney-physiology.html"),
-    ("atlas", "ATLAS", "/guides/nephrology-atlas.html"),
+    ("atlas", "ATLAS", "/atlas/"),
     ("guides", "GUIDES", "/guides/"),
     ("drugs", "DRUGS", "/drugs/"),
     ("calculators", "CALCULATORS", "/guides/calculators.html"),
@@ -70,7 +70,7 @@ def key_of(href: str):
         return 'calculators'
     if base == 'kidney-physiology' or base.startswith('normal-kidney-physiology'):
         return 'physiology'
-    if base in ('nephrology-atlas', 'nephrology-atlas-3d'):
+    if base in ('nephrology-atlas', 'nephrology-atlas-3d', 'nephrology-atlas-illustrations') or re.search(r'(^|/)atlas/?$', h):
         return 'atlas'
     if base == 'about':
         return 'about'
@@ -91,6 +91,8 @@ def reorder(nav_inner: str) -> str:
         k = key_of(m.group(1)) if m else None
         if k and k not in seen:
             seen.add(k)
+            if k == 'atlas':   # the Atlas row link opens the landing page (/atlas/, Nov 30 2026)
+                a = re.sub(r'href="[^"]*nephrology-atlas(\.html)?"', 'href="/atlas/"', a)
             known.append((RANK[k], a))
         else:
             other.append(a)
@@ -118,7 +120,7 @@ def patch_text(text: str, tag: str):
 
 def pages():
     for pat in ("*.html", "guides/*.html", "academy/*.html", "drugs/*.html",
-                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html"):   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
+                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html", "atlas/*.html"):   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
         yield from sorted(ROOT.glob(pat))
 
 

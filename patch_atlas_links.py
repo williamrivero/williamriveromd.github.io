@@ -77,12 +77,12 @@ def block(ids, meta, multi, prefix):
     for pid in ids:
         d = meta[pid]
         th = BA.thumb(d["webp"])
-        cards.append(f'<a class="as-card" href="/guides/nephrology-atlas#{pid}"><img src="{th}" alt="" width="480" height="270" '
+        cards.append(f'<a class="as-card" href="/guides/nephrology-atlas-illustrations#{pid}"><img src="{th}" alt="" width="480" height="270" '
                      f'loading="lazy" decoding="async"><span class="as-n">Plate {html.escape(d["num"])} · {html.escape(TAB.get(d["tab"], ""))}</span>'
                      f'<span class="as-t">{html.escape(d["title"])}</span></a>')
     return (f'{START}\n<section class="atlas-see" aria-labelledby="atlas-see-h" data-pagefind-ignore>{CSS}'
             f'<h2 id="atlas-see-h">{lang("h", multi)}</h2><p class="as-lead">{lang("p", multi)}</p>'
-            f'<div class="as-grid">{"".join(cards)}</div><a class="as-all" href="/guides/nephrology-atlas">{lang("a", multi)}</a></section>\n{END}\n')
+            f'<div class="as-grid">{"".join(cards)}</div><a class="as-all" href="/atlas/">{lang("a", multi)}</a></section>\n{END}\n')
 
 
 def put(s, blk):

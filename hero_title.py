@@ -15,7 +15,7 @@ PAGES = {
     #  file                              h1 selector                 light blend                                    dark blend                              text light / dark       one line  size
     "guides/index.html":               (".hero h1",               "#f3d27a,#e8b44c 45%,#8fd3d8",                  None,                                     None, None,             False, "clamp(32px,4.2vw,52px)"),
     "guides/calculators.html":         ("body.calc-page .hero h1", "#3b1d8f,#6d3bd4 50%,#2563eb",                  "#c4b5fd,#a78bfa 50%,#93c5fd",            "#2a2358", "#fff",      True,  "clamp(40px,5vw,62px)"),
-    "guides/nephrology-atlas.html":    (".atlas-header h1",        "#f3d27a,#f1c780 40%,#e9a8d8",                  None,                                     None, None,             True,  "clamp(34px,4.1vw,54px)"),
+    "guides/nephrology-atlas-illustrations.html":(".atlas-header h1",        "#f3d27a,#f1c780 40%,#e9a8d8",                  None,                                     None, None,             True,  "clamp(34px,4.1vw,54px)"),
     "academy/index.html":              ("body .hero.acad-hero h1", "#7a5200,#b8860b 45%,#1a6b72",                  "#f3d27a,#e0a43a 45%,#7fd6c4",            "#123a36", "#fff",      True,  "clamp(40px,5.2vw,64px)"),
     "academy/emergency-readiness.html":("body .hero.erh h1",       "#7f1d1d,#b91c1c 45%,#c2410c",                  "#fca5a5,#f87171 45%,#fdba74",            "#1f2a44", "#fff",      True,  "clamp(40px,5.2vw,64px)"),
     "paratus/index.html":              ("body .hero.erh h1",       "#7f1d1d,#b91c1c 45%,#c2410c",                  "#fca5a5,#f87171 45%,#fdba74",            "#1f2a44", "#fff",      True,  "clamp(40px,5.2vw,64px)"),

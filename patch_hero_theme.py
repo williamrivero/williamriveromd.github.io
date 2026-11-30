@@ -63,7 +63,7 @@ from html import unescape
 GUIDES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "guides")
 
 # Guides intentionally out of scope.
-EXCLUDE_EXACT = {"index.html", "nephrology-atlas.html"}
+EXCLUDE_EXACT = {"index.html", "nephrology-atlas.html", "nephrology-atlas-illustrations.html"}
 EXCLUDE_PREFIX = ("calc-",)
 
 START_MARKER = "<!-- HERO-THEME START -->"

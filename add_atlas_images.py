@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Add 16 new images to guides/nephrology-atlas.html.
+Add 16 new images to guides/nephrology-atlas-illustrations.html.
 Inserts new items into existing sections and adds new sections where needed.
 Updates stat pills and tab counts.
 """
 from pathlib import Path
 
-GUIDE = Path('guides/nephrology-atlas.html')
+GUIDE = Path('guides/nephrology-atlas-illustrations.html')
 html = GUIDE.read_text(encoding='utf-8')
 
 # ── NEW ANATOMY ITEMS for section 1 "Gross & spatial anatomy" ────────────────

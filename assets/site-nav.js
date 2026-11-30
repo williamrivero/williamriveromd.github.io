@@ -30,7 +30,7 @@
     journal:     { label: "Journal Club", hint: "Appraise new kidney research before you use it", icon: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H15l5 5v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M15 4v5h5"/><circle cx="10.5" cy="13.5" r="2.6"/><path d="m12.4 15.4 2.4 2.4"/>' },   // Journal Club (Dr. Rivero, Nov 30 2026)
     guides:      { label: "Guides",      hint: "Curated topics for patients and clinicians", icon: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h6"/>' },
     physiology:  { label: "Physiology",  hint: "A 13-part course",      icon: '<path d="M9.2 3C5.5 3 3.2 6.8 3.2 11.6S5.6 21 9.2 21c2.3 0 3.4-1.5 3.4-3.3 0-2-1.6-3-1.6-5.4s1.6-3.3 1.6-5.4C12.6 4.6 11.3 3 9.2 3z"/><path d="M11.4 12.4h4.8a3 3 0 0 1 3 3V21"/>' },
-    atlas:       { label: "Atlas",       hint: "Illustrations, 3D models, real images",             icon: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="15.5" cy="9.5" r="1.6"/><path d="m3.5 17 5.2-5.2 4.3 4.3 2.5-2.5 5 5"/>' },
+    atlas:       { label: "Atlas",       hint: "Illustrations, 3D models, real cases, videos",             icon: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="15.5" cy="9.5" r="1.6"/><path d="m3.5 17 5.2-5.2 4.3 4.3 2.5-2.5 5 5"/>' },
     calculators: { label: "Calculators", hint: "Clinical calculators",     icon: '<rect x="5" y="2.8" width="14" height="18.4" rx="2.2"/><path d="M8.5 6.8h7"/><path d="M8.6 11h.01M12 11h.01M15.4 11h.01M8.6 14.4h.01M12 14.4h.01M15.4 14.4h.01M8.6 17.8h.01M12 17.8h.01M15.4 17.8h.01" stroke-width="2.6"/>' },
     drugs:       { label: "Drug Index",  hint: "Philippine drug monographs",               icon: '<path d="M10.4 3.9a5 5 0 0 1 7.1 7.1l-6.9 6.9a5 5 0 0 1-7.1-7.1z"/><path d="m7 7.3 6.9 6.9"/>' },
     academy:     { label: "Academy",     hint: "Training for every role in kidney care", icon: '<path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11.2v4.6c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.6"/><path d="M21.5 9v5.5"/>' },
@@ -55,7 +55,7 @@
     p = p.replace(/\.html$/, "");
     if (/\/guides\/calc/.test(p)) return "calculators";
     if (/\/guides\/(normal-)?kidney-physiology(-\d\d-[a-z0-9-]+)?$/.test(p)) return "physiology";   // course home, Module 0 tour, Modules 1-12
-    if (/\/guides\/nephrology-atlas(-3d|-radiology|-pathology|-videos)?$/.test(p)) return "atlas";
+    if (/\/guides\/nephrology-atlas(-illustrations|-3d|-radiology|-pathology|-videos)?$/.test(p) || /^\/atlas(\/|$)/.test(p)) return "atlas";   // landing /atlas/ (Nov 30 2026)
     if (/^\/journal-club(\/|$)/.test(p)) return "journal";   // Journal Club (Nov 30 2026)
     if (/^\/guides(\/|$)/.test(p)) return "guides";
     if (/^\/drugs(\/|$)/.test(p)) return "drugs";
@@ -81,6 +81,7 @@
     if (a.classList.contains("is-current")) currentKey = k;
   });
   if (!hrefs.review) hrefs.review = "/review.html";   // not in the desktop row; menu only
+  hrefs.atlas = "/atlas/";                              // Atlas landing page (Dr. Rivero, Nov 30 2026)
   hrefs.physiology = "/guides/normal-kidney-physiology";   // course home (Dr. Rivero, Nov 30 2026); the row may still link the Module 0 tour
   hrefs.journal = "/journal-club/";                     // menu only (Dr. Rivero, Nov 30 2026)
   hrefs.updates = "/updates";                           // What's new, menu only (Dr. Rivero, Nov 30 2026)
@@ -269,9 +270,10 @@
   var PHYS_LINKS = [["/guides/normal-kidney-physiology#map", "Course map", "#5ec2c6"], ["/guides/kidney-physiology", "Guided tour", "#5ec2c6"],
     ["/guides/normal-kidney-physiology#modules", "12 modules", "#5ec2c6"], ["/guides/calc-kidney-balance-explorer", "Balance Explorer", "#f2a36b"]];
   // Nephrology Visual Atlas sections (Dr. Rivero, Nov 30 2026: "add sections in the atlas as well")
-  var ATLAS_LINKS = [["/guides/nephrology-atlas", "Illustrations", "#c9a3e8"], ["/guides/nephrology-atlas-3d", "3D models", "#c9a3e8"],
-    ["/guides/nephrology-atlas-radiology", "Radiology cases", "#8fb0e8"], ["/guides/nephrology-atlas-pathology", "Biopsy cases", "#f08cb5"],
-    ["/guides/nephrology-atlas-videos", "Video lessons", "#7fd3c8"]];
+  // Nov 30 2026 (Dr. Rivero): the Atlas card opens the landing page /atlas/; the five sections in his order
+  var ATLAS_LINKS = [["/guides/nephrology-atlas-illustrations", "Illustrations", "#c9a3e8"], ["/guides/nephrology-atlas-3d", "3D Models", "#c9a3e8"],
+    ["/guides/nephrology-atlas-pathology", "Biopsy Cases", "#f08cb5"], ["/guides/nephrology-atlas-radiology", "Radiology Cases", "#8fb0e8"],
+    ["/guides/nephrology-atlas-videos", "Video Lessons", "#7fd3c8"]];
   // a real mouse or trackpad only: on a touch tablet, sub-links that open on hover could not be reached by a tap
   var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, drugs: DRUG_LINKS };

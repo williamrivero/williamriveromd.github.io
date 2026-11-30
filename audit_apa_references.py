@@ -48,7 +48,7 @@ SKIP_EXACT = {
     "bp-log-blank.html", "bp-monitoring-log.html",
     "alcohol-drinking-log.html",
     # Atlas / physiology reference pages
-    "nephrology-atlas.html", "nephrology-atlas-3d.html", "kidney-physiology.html",
+    "nephrology-atlas.html", "nephrology-atlas-illustrations.html", "nephrology-atlas-3d.html", "kidney-physiology.html",
 }
 SKIP_SUFFIX = ("-log.html", "-log-blank.html", "-blank.html")
 

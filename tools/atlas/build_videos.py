@@ -89,7 +89,7 @@ def mmss(s):
 
 
 def plate_meta():
-    page = (ROOT / "guides/nephrology-atlas.html").read_text(encoding="utf-8")
+    page = (ROOT / "guides/nephrology-atlas-illustrations.html").read_text(encoding="utf-8")
     return {m.group(1): (m.group(2), m.group(3).replace("\\'", "'")) for m in re.finditer(
         r"\{ id:'([a-z]+\d+)', num:'([^']+)', title:'((?:[^'\\]|\\.)*)'", page)}
 
@@ -197,7 +197,7 @@ function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
   var ptb=stage.querySelector(':scope>.atl-pt-btn[aria-pressed="true"]');if(ptb)ptb.click();
   // keep the Atlas tools' pointer (button, canvas, tip, colors) when the stage is redrawn for another lesson
   var keep=[].slice.call(stage.querySelectorAll(':scope>.atl-pt-cv,:scope>.atl-pt-tip,:scope>.atl-pt-btn,:scope>.atl-pt-sw'));
-  if(!n){stage.innerHTML='<div class="va-novid"><b>No video yet</b><p>'+esc(cur.novideo)+'</p>'+(cur.links.length?'<ul>'+cur.links.map(function(l){return '<li><a href="'+l[1]+'">'+esc(l[0])+'</a></li>';}).join('')+'</ul>':(cur.plates.length?'<ul>'+cur.plates.map(function(p){return '<li><a href="nephrology-atlas.html#'+p[0]+'">See plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>':''))+'</div>';}
+  if(!n){stage.innerHTML='<div class="va-novid"><b>No video yet</b><p>'+esc(cur.novideo)+'</p>'+(cur.links.length?'<ul>'+cur.links.map(function(l){return '<li><a href="'+l[1]+'">'+esc(l[0])+'</a></li>';}).join('')+'</ul>':(cur.plates.length?'<ul>'+cur.plates.map(function(p){return '<li><a href="nephrology-atlas-illustrations.html#'+p[0]+'">See plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>':''))+'</div>';}
   else{
   stage.innerHTML='<div class="va-player"></div><button type="button" class="va-fs" aria-label="Full screen" title="Full screen">'+FS_IN+'</button>'
     +(n>1?'<div class="va-tabs" role="group" aria-label="Clips">'+cur.clips.map(function(k,i){return '<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'"><img src="'+k.thumbS+'" alt="" loading="lazy">'+(i+1)+(k.label?' · '+esc(k.label):' · '+esc(k.len))+'</button>';}).join('')+'</div>':'')
@@ -215,7 +215,7 @@ function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
   cur.clips.forEach(function(k,i){if(k.tr)h+='<details class="va-tr"><summary>Read the transcript'+(n>1?' (clip '+(i+1)+')':'')+'</summary>'+k.tr.p.map(function(x){return '<p>'+esc(x)+'</p>';}).join('')+'<p class="va-tr-by">'+esc(k.tr.by)+'</p></details>';});
   if(cur.since.length)h+='<h3>What has changed since this video ('+esc(cur.clips[0].year)+')</h3>'+ul(cur.since,'va-since');
   if(cur.links.length)h+='<h3>Emergency Quick Cards</h3><ul>'+cur.links.map(function(l){return '<li><a href="'+l[1]+'">'+esc(l[0])+'</a></li>';}).join('')+'</ul>';
-  if(cur.plates.length)h+='<h3>In the illustrated Atlas</h3><ul>'+cur.plates.map(function(p){return '<li><a href="nephrology-atlas.html#'+p[0]+'">Plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>';
+  if(cur.plates.length)h+='<h3>In the illustrated Atlas</h3><ul>'+cur.plates.map(function(p){return '<li><a href="nephrology-atlas-illustrations.html#'+p[0]+'">Plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>';
   if(cur.phys&&cur.phys.length)h+='<h3>In the physiology course</h3><ul>'+cur.phys.map(function(r){return '<li><a href="'+r[0]+'">'+esc(r[1])+'</a></li>';}).join('')+'</ul>';
   if(cur.rx.length)h+='<h3>On real images</h3><ul>'+cur.rx.map(function(r){return '<li><a href="nephrology-atlas-radiology.html#'+r[0]+'">'+esc(r[1])+'</a></li>';}).join('')+'</ul>';
   if(n&&!cur.checked&&!cur.real)h+='<p class="va-review">Not yet checked against a transcript: Commons has no English transcript for this video. The "What has changed" box covers guidance known to be newer than the video.</p>';
