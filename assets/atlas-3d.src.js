@@ -15,6 +15,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 /* Model files made by the Codex pack (docs/atlas/atlas-3d-models-spec.md), written in by build_atlas_3d.py:
    { id: 'file name with content hash' }. A model with a file loads it; the others use the shapes built below. */
 const GLB = /*__GLB__*/ {};
+const GLBSZ = /*__GLBSZ__*/ {};  // bytes per model file, written by build_atlas_3d.py — the list and the loading note show the download size
 const GLB_DIR = '/models/atlas-3d/';
 // Toggles for the model files: [label, on, nodes shown when on, nodes hidden when on]
 const GLB_TOGGLES = {
@@ -1531,7 +1532,8 @@ function start() {
   for (let i = MODELS.length - 1; i >= 0; i--) if (MODELS[i].needsLife && !hasLife(MODELS[i].id)) MODELS.splice(i, 1);
   MODELS.forEach(m => { let s = sets.find(x => x.name === m.set); if (!s) sets.push((s = { name: m.set, items: [] })); s.items.push(m); });
   listBox.innerHTML = sets.map(s => `<div class="m3-set"><div class="m3-set-h">${s.name}</div>` + s.items.map(m =>
-    `<button type="button" class="m3-pick" data-id="${m.id}"><b>${m.title}</b><span>${(hasLife(m.id) && LIFE[m.id].short) || m.short}</span></button>`).join('') + '</div>').join('');
+    `<button type="button" class="m3-pick" data-id="${m.id}"><b>${m.title}</b><span>${(hasLife(m.id) && LIFE[m.id].short) || m.short}</span>${bytesOf(m) ? `<i class="m3-size">${mbText(bytesOf(m))}</i>` : ''}</button>`).join('') + '</div>').join('');
+  info.addEventListener('click', e => { const b = e.target.closest('[data-retry]'); if (b) load(b.dataset.retry, false); });
   listBox.addEventListener('click', e => { const b = e.target.closest('.m3-pick'); if (b) { load(b.dataset.id, true); if (window.innerWidth < 900) stage.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }); } });
 
   function disposeTree(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) (Array.isArray(c.material) ? c.material : [c.material]).forEach(x => x.dispose()); }); }
@@ -1551,6 +1553,34 @@ function start() {
     controls.maxDistance = dist * 2.5; controls.minDistance = dist * 0.15; controls.update(); dirty = true;
   }
 
+
+  // Download size and a progress readout. The biggest models are 4-6 MB, and a bare "Loading the 3D
+  // model..." line with nothing moving reads as a page that is stuck (Dr. Rivero, Nov 30 2026).
+  // function declarations, not const: the model list above calls them while it renders.
+  function bytesOf(m) { return GLBSZ[hasLife(m.id) ? LIFE[m.id].file : m.id] || 0; }
+  function mbText(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function loadNote(m) {
+    const plain = info.querySelector('.m3-plain');
+    if (!plain) return { progress() {}, done() {}, fail() {} };
+    const total = bytesOf(m);
+    plain.insertAdjacentHTML('afterend', '<p class="m3-note" data-loading>Loading the 3D model\u2026 <span data-pct></span></p>');
+    const note = info.querySelector('[data-loading]'), pct = note.querySelector('[data-pct]');
+    if (total) pct.textContent = '0% of ' + mbText(total);
+    const slow = setTimeout(() => {
+      if (!document.body.contains(note)) return;
+      note.insertAdjacentHTML('afterend', '<p class="m3-note" data-loading-slow>This is a large model' + (total ? ' (' + mbText(total) + ')' : '') + '. On mobile data it can take a while \u2014 Wi-Fi is quicker.</p>');
+    }, 8000);
+    const done = () => { clearTimeout(slow); const sl = info.querySelector('[data-loading-slow]'); if (sl) sl.remove(); };
+    return {
+      progress(e) { if (!e) return; const t = e.total || total; if (!t) return; pct.textContent = Math.min(99, Math.round(e.loaded / t * 100)) + '% of ' + mbText(t); },
+      done,
+      fail() {
+        done(); const n = info.querySelector('[data-loading]'); if (!n) return;
+        n.innerHTML = 'The 3D model could not load. Check your connection and try again. <button type="button" class="m3-retry" data-retry="' + m.id + '">Try again</button>';
+      },
+    };
+  }
+
   function load(id, push) {
     const m = MODELS.find(x => x.id === id) || MODELS[0];
     if (cur) { scene.remove(cur.root); disposeTree(cur.root); }
@@ -1567,8 +1597,9 @@ function start() {
       const dry = new THREE.Group(); const real = api.root; api.root = dry; m.build(api); disposeTree(dry); api.root = real;
       const meta = parts.map(p => ({ name: p.name, gloss: p.gloss })); parts = []; anims = []; toggles = [];
       cur = { m, root: group, loading: true }; renderInfo(); renderLabels();
-      info.querySelector('.m3-plain').insertAdjacentHTML('afterend', '<p class="m3-note" data-loading>Loading the 3D model…</p>');
-      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(GLB_DIR + GLB[m.id]).then(g => {
+      const ln = loadNote(m);
+      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(GLB_DIR + GLB[m.id], ln.progress).then(g => {
+        ln.done();
         if (!cur || cur.m !== m) return;
         group.add(g.scene); g.scene.updateMatrixWorld(true);
         g.scene.traverse(o => { if (o.userData && (o.userData.defaultVisible === false || o.userData.flowPath)) o.visible = false; if (/^x_/.test(o.name)) o.userData.noPick = true; });
@@ -1590,7 +1621,7 @@ function start() {
         (GLB_TOGGLES[m.id] || []).forEach(([label, on, show, hide]) => toggles.push({ k: label, label, on, fn: v => { show.forEach(n => { const o = node(n); if (o) o.visible = v; }); hide.forEach(n => { const o = node(n); if (o) o.visible = !v; }); } }));
         toggles.forEach(t => t.fn(t.on));
         cur.loading = false; renderInfo(); renderLabels(); fit(m);
-      }).catch(() => { if (cur && cur.m === m) { const n = info.querySelector('[data-loading]'); if (n) n.textContent = 'The 3D model could not load. Check your connection and try again.'; } });
+      }).catch(() => { if (cur && cur.m === m) ln.fail(); });
       root.querySelectorAll('.m3-pick').forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
       if (push) { try { history.replaceState(null, '', '#' + m.id); } catch (e) {} }
       document.title = m.title + ' · 3D Models · Nephrology Visual Atlas';
@@ -1609,8 +1640,9 @@ function start() {
   function loadLife(m, group, push) {
     cur = { m, root: group, loading: true, life: true, real: true }; moved = false;
     renderInfo(); renderLabels();
-    info.querySelector('.m3-plain').insertAdjacentHTML('afterend', '<p class="m3-note" data-loading>Loading the 3D model…</p>');
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(GLB_DIR + GLB[LIFE[m.id].file]).then(g => {
+    const ln = loadNote(m);
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(GLB_DIR + GLB[LIFE[m.id].file], ln.progress).then(g => {
+      ln.done();
       if (!cur || cur.root !== group) return;
       g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
       group.add(g.scene); cur.loading = false;
@@ -1618,7 +1650,7 @@ function start() {
       parts = (LIFE[m.id].parts || []).map(([name, at, gloss]) => ({ obj: null, name, gloss: gloss || meta[name] || '', anchor: V3(...at) }));
       renderInfo(); renderLabels();
       fit(m); applyLook();
-    }).catch(() => { if (cur && cur.root === group) { const n = info.querySelector('[data-loading]'); if (n) n.textContent = 'The 3D model could not load. Check your connection and try again.'; } });
+    }).catch(() => { if (cur && cur.root === group) ln.fail(); });
     root.querySelectorAll('.m3-pick').forEach(b => b.classList.toggle('on', b.dataset.id === m.id));
     if (push) { try { history.replaceState(null, '', '#' + m.id); } catch (e) {} }
     document.title = m.title + ' · 3D Models · Nephrology Visual Atlas';

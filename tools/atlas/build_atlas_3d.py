@@ -16,17 +16,19 @@ def main():
     tmp = NM / "atlas-3d.src.js"
     src = SRC.read_text(encoding="utf-8")
     # model files from the Codex pack: models/atlas-3d/<id>.glb, copied to a content-hashed name the viewer loads
-    mdir = ROOT / "models" / "atlas-3d"; glb = {}
+    mdir = ROOT / "models" / "atlas-3d"; glb = {}; sz = {}
     for f in sorted(mdir.glob("*.glb")) if mdir.is_dir() else []:
         if re.search(r"\.[0-9a-f]{10}\.glb$", f.name):
             continue
         b = f.read_bytes(); name = f"{f.stem}.{hashlib.sha1(b).hexdigest()[:10]}.glb"
-        (mdir / name).write_bytes(b); glb[f.stem] = name
+        (mdir / name).write_bytes(b); glb[f.stem] = name; sz[f.stem] = len(b)
         for old in mdir.glob(f"{f.stem}.*.glb"):
             if old.name != name:
                 old.unlink()
     import json
     src = src.replace("/*__GLB__*/ {}", json.dumps(glb, sort_keys=True))
+    # the viewer shows each model's download size in the list and counts it up while loading
+    src = src.replace("/*__GLBSZ__*/ {}", json.dumps(sz, sort_keys=True))
     tmp.write_text(src, encoding="utf-8")
     subprocess.run([str(NM / "node_modules" / ".bin" / "esbuild"), str(tmp), "--bundle", "--minify", "--format=iife",
                     "--target=es2019", "--legal-comments=eof", f"--outfile={out}"], check=True, cwd=NM)
