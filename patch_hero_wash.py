@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from hero_wash import CSS, WASH_DIV, hero_rules
+import hero_title
 
 ROOT = Path(__file__).resolve().parent
 
@@ -34,7 +35,33 @@ TARGETS = [
     ("guides/normal-kidney-physiology.html", r'<section class="hero kp-home-hero kph">', "body .hero.kph"),
 ]
 
+TITLE_ONLY = ["updates.html"]   # What's new (static hero; hero_title.py only)
+
 STYLE_RE = re.compile(r'<style id="hx-wash-css">.*?</style>\n?', re.S)
+TITLE_RE = re.compile(r'<style id="hx-title-css">.*?</style>\n?', re.S)
+H1_RE = re.compile(r"<h1([^>]*)>(.*?)</h1>", re.S)
+
+
+def title(text, rel):
+    """Landing-page title (hero_title.py): its CSS block, and an <em> on the last word of a title that has none."""
+    tcss = hero_title.css(rel)
+    if not tcss:
+        return text
+    block = f'<style id="hx-title-css">{tcss}</style>\n'
+    if TITLE_RE.search(text):
+        text = TITLE_RE.sub(lambda m: block, text, count=1)
+    else:
+        i = text.find("</head>")
+        text = text[:i] + block + text[i:]
+    m = H1_RE.search(text)
+    if m and hero_title.PAGES[rel][5] and re.search(r"<br\s*/?>", m.group(2)):   # one-line title: a line break becomes a space
+        text = text[:m.start()] + f"<h1{m.group(1)}>" + re.sub(r"\s*<br\s*/?>\s*", " ", m.group(2)) + "</h1>" + text[m.end():]
+        m = H1_RE.search(text)
+    if m and "<em" not in m.group(2) and "<" not in m.group(2).strip():
+        words = m.group(2).strip().rsplit(" ", 1)
+        if len(words) == 2:
+            text = text[:m.start()] + f"<h1{m.group(1)}>{words[0]} <em>{words[1]}</em></h1>" + text[m.end():]
+    return text
 
 
 def patch(text, tag_re, sel):
@@ -67,11 +94,22 @@ def main():
         if new is None:
             missing.append(rel)
             continue
+        new = title(new, rel)
         if new != old:
             stale.append(rel)
             if not check:
                 f.write_text(new, encoding="utf-8")
         done.append(rel)
+    for rel in TITLE_ONLY:                      # landing pages with a static hero: the title treatment only
+        f = ROOT / rel
+        if not f.exists():
+            continue
+        old = f.read_text(encoding="utf-8")
+        new = title(old, rel)
+        if new != old:
+            stale.append(rel)
+            if not check:
+                f.write_text(new, encoding="utf-8")
     if missing:
         print("hero not found in:", ", ".join(missing))
     if check:

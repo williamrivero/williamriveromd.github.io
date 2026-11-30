@@ -1415,6 +1415,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 </style>
 <style id="text-size-adjust">html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%;}</style>
 <style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}.atlas-header{animation:none!important;isolation:isolate}</style>
+<style id="hx-title-css">/* hx-title: landing-page title (hero_title.py, Nov 30 2026) */.atlas-header h1{font:800 clamp(34px,4.1vw,54px)/1.04 Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;white-space:nowrap;max-width:none!important}.atlas-header h1 br{display:none}.atlas-header h1 em{font-style:normal!important;font-weight:800;padding-bottom:.06em;background:linear-gradient(100deg,#f3d27a,#f1c780 40%,#e9a8d8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.atlas-header h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#e9a8d8)}@media (max-width:760px){.atlas-header h1{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}@media print{.atlas-header h1 em{-webkit-text-fill-color:currentColor;background:none}.atlas-header h1::after{display:none}}</style>
 <!-- ATLAS-APP -->
 <link rel="manifest" href="/guides/atlas.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="/images/app/atlas-180.png">
@@ -1438,7 +1439,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   <div class="header-inner">
     <div class="header-text">
       <div class="header-eyebrow">Clinical Visual Reference · Nephrology</div>
-      <h1 class="header-title">Nephrology<br><em>Visual Atlas</em></h1>
+      <h1 class="header-title">Nephrology <em>Visual Atlas</em></h1>
       <p class="header-sub">Illustrated kidney anatomy, disease, procedures, and decision algorithms — for patients, students, and clinicians</p>
       <form class="al-search" role="search" onsubmit="return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>

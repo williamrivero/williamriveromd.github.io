@@ -156,6 +156,7 @@ html[data-theme~="dark"] .xpl-t{color:var(--xpl-ac-d);}
 html.vlb-lock,html.vlb-lock body{overflow:hidden!important;}
 </style>
 <style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}.w-hero.vi-anim{animation:none!important;isolation:isolate}</style>
+<style id="hx-title-css">/* hx-title: landing-page title (hero_title.py, Nov 30 2026) */.w-hero.vi-anim h1{font:800 clamp(40px,5.2vw,64px)/1.04 Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;white-space:nowrap;max-width:none!important;color:#1f3864!important}.w-hero.vi-anim h1 br{display:none}.w-hero.vi-anim h1 em{font-style:normal!important;font-weight:800;padding-bottom:.06em;background:linear-gradient(100deg,#0e4a50,#1a6b72 40%,#4338ca);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.w-hero.vi-anim h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#4338ca)}@media (max-width:760px){.w-hero.vi-anim h1{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}@media print{.w-hero.vi-anim h1 em{-webkit-text-fill-color:currentColor;background:none}.w-hero.vi-anim h1::after{display:none}}html[data-theme~="dark"] .w-hero.vi-anim h1 em{background:linear-gradient(100deg,#7fd6c4,#8fd3d8 45%,#a5b4fc);-webkit-background-clip:text;background-clip:text}html[data-theme~="dark"] .w-hero.vi-anim h1{color:#fff!important}</style>
 </head>
 <body>
 <header class="site-header">
@@ -165,7 +166,7 @@ html.vlb-lock,html.vlb-lock body{overflow:hidden!important;}
 <section class="w-hero vi-anim">
   <div class="hx-wash" aria-hidden="true"></div><div class="w-float" aria-hidden="true"></div><div class="in">
 <span class="w-tag">Videos</span>
-<h1>How-to videos</h1>
+<h1>How-to <em>videos</em></h1>
 <p class="w-lead">Short cartoon explainers that show how to use the free tools on this site. Tap a video to play it here. Each one also has its own page to share, and a button that opens the tool.</p>
 <div class="w-stats"><span class="w-stat"><b>12</b> videos</span><span class="w-stat"><b>21</b> minutes in all</span><span class="w-stat">Each with a transcript</span></div>
 </div></section>

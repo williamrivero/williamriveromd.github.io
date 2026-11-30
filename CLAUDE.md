@@ -856,6 +856,14 @@ Measured with the phone-class CPU slowed 4x. The fixes and the rules they set:
   `patch_hero_wash.py` (idempotent, `--check`) installs it; the sitemap workflow, `publish_academy.py` (before the offline
   lists), `build_course.py --pipeline`, `build_watch_pages.py` and `generate_drug_pages.py` (Drug Index) run it. A new
   animated hero: use the wash, add it to `TARGETS`. Animate only `transform` and `opacity`.
+- **Landing-page titles (Nov 30 2026, Dr. Rivero: "make it stand out more, bespoke and tastefully designed"; "Only the landing
+  pages get this treatment"):** `hero_title.py` (per page: h1 selector, light/dark accent blend, title colors, one line or not,
+  size) and `patch_hero_wash.py` (which writes `<style id="hx-title-css">` on every TARGETS page plus `TITLE_ONLY` = updates.html,
+  wraps the last word of a title with no `<em>`, and turns a `<br>` in a one-line title into a space) give the section landing
+  pages one look: Inter 800, about 61 px on a laptop, on one line where it fits (wraps at <= 760 px), the `<em>` accent painted
+  with the page's color blend, and a short gold-to-accent bar under it. The physiology course home has the same design in its
+  own builder. build_updates.py, build_watch_pages.py and generate_drug_pages.py emit the `<em>` themselves so their output
+  matches. Module pages and guides keep their own titles.
 - **Homepage orbs** lost `filter: blur(60px)` and `mix-blend-mode: screen` (37 -> 60 fps idle); their radial gradients are
   already soft.
 - **No forever-loops:** a `requestAnimationFrame` loop must stop when its element is hidden or off screen (the guides-index

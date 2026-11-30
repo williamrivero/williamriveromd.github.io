@@ -5352,7 +5352,7 @@ def index_page(entries: list[dict], ctx: Ctx, n_cats: int, off: dict | None = No
   <div class="container dd-hero-wide">
     <div class="hero-grid"><div class="hero-copy">
         <div class="hero-tag">Drug Database · Clinicians</div>
-        <h1>Drug Index</h1>
+        <h1>Drug <em>Index</em></h1>
         <p class="hero-sub">Every drug product registered with the Food and Drug Administration (FDA) Philippines, grouped by generic name.
 Search by brand, generic, class, indication, manufacturer or registration number.</p>
         <nav class="dd-tools no-print" aria-label="Clinical tools">

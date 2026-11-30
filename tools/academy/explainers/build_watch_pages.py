@@ -654,7 +654,7 @@ def build_index(durs: dict) -> None:
 <script type="application/ld+json">{jsonld}</script>"""
     page_body = f"""<section class="w-hero vi-anim"><div class="w-float" aria-hidden="true"></div><div class="in">
 <span class="w-tag">Videos</span>
-<h1>{title}</h1>
+<h1>{title.rsplit(" ", 1)[0]} <em>{title.rsplit(" ", 1)[1]}</em></h1>
 <p class="w-lead">Short cartoon explainers that show how to use the free tools on this site. Tap a video to play it here. Each one also has its own page to share, and a button that opens the tool.</p>
 <div class="w-stats"><span class="w-stat"><b>{len(by)}</b> videos</span><span class="w-stat"><b>{round(secs / 60)}</b> minutes in all</span><span class="w-stat">Each with a transcript</span></div>
 </div></section>

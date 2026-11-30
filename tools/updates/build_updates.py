@@ -135,7 +135,7 @@ def page(entries: list) -> str:
         for t, c in TAGS.items() if counts[t])
     hero = (f'<section class="w-hero"><div class="in">'
             f'<div class="w-tag">Site updates</div>'
-            f'<h1>What\'s new</h1>'
+            f'<h1>What\'s <em>new</em></h1>'
             f'<p class="w-lead">New features and changes on renalcarematters.com, newest first. Every guide, course and tool here is free.</p>'
             f'<div class="w-stats"><span class="w-stat"><b>{len(this_month)}</b> updates in {latest.strftime("%B")}</span>'
             f'<span class="w-stat">Last update <b>{fmt_day(latest)}</b></span></div></div></section>')
@@ -168,7 +168,10 @@ def page(entries: list) -> str:
 <meta name="twitter:description" content="{html.escape(desc)}">
 <meta name="twitter:image" content="{img}">
 <script type="application/ld+json">{jsonld}</script>"""
-    return bw.shell("updates.html", meta, CSS, hero + "\n" + main, JS)
+    sys.path.insert(0, str(REPO))
+    import hero_title   # the landing-page title treatment (also written by patch_hero_wash.py)
+    tcss = f'<style id="hx-title-css">{hero_title.css("updates.html")}</style>\n'
+    return bw.shell("updates.html", meta, CSS + "\n" + tcss, hero + "\n" + main, JS)
 
 
 def main() -> int:
