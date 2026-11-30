@@ -80,7 +80,8 @@
   /* ── 2. on-screen pointer ─────────────────────────────────────────────────────────────── */
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8"/></svg>';
   var hosts = [], active = null;
-  // Pointer color (Nov 30 2026, Dr. Rivero: "add green pointer as an option"); the drawing ink stays amber.
+  // Pointer color (Nov 30 2026, Dr. Rivero: "add green pointer as an option"); the drawn ink follows the chosen color
+  // (Dr. Rivero, Nov 30 2026: it stayed amber after picking green). Each stroke keeps the color it was drawn in.
   var PCOL = { red: ['#ff2d2d', 'rgba(255,40,40,.9)', 'Red pointer'], green: ['#22c55e', 'rgba(34,197,94,.9)', 'Green pointer'] };
   var pcol = 'red'; try { if (localStorage.getItem('rcm-atlas-ptr') === 'green') pcol = 'green'; } catch (x) {}
   function setCol(c) { pcol = c; try { localStorage.setItem('rcm-atlas-ptr', c); } catch (x) {}
@@ -116,7 +117,7 @@
         var a = s.end ? Math.max(0, Math.min(1, (3600 - (now - s.end)) / 600)) : 1;
         if (s.p.length < 2) return;
         ctx.save(); ctx.globalAlpha = 0.9 * a; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 5; ctx.shadowColor = 'rgba(255,179,0,.65)'; ctx.shadowBlur = 8;
+        var sc = PCOL[s.c || pcol]; ctx.strokeStyle = sc[0]; ctx.lineWidth = 5; ctx.shadowColor = sc[1]; ctx.shadowBlur = 8;
         ctx.beginPath(); ctx.moveTo(s.p[0].x, s.p[0].y); for (var i = 1; i < s.p.length; i++) ctx.lineTo(s.p[i].x, s.p[i].y); ctx.stroke(); ctx.restore();
       });
       trail = trail.filter(function (p) { return now - p.t < 260; });
@@ -144,7 +145,7 @@
     ['click', 'dblclick'].forEach(function (t) { cv.addEventListener(t, function (e) { e.stopPropagation(); e.preventDefault(); }); });
     cv.addEventListener('pointerdown', function (e) {
       e.stopPropagation(); e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
-      var p = pos(e); dot = p; drawing = { p: [p], end: 0 }; strokes.push(drawing); kick();
+      var p = pos(e); dot = p; drawing = { p: [p], end: 0, c: pcol }; strokes.push(drawing); kick();
     });
     cv.addEventListener('pointermove', function (e) {
       var p = pos(e); dot = p; trail.push(p); if (trail.length > 40) trail.shift();

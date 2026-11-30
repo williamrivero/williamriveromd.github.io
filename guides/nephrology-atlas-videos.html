@@ -78,6 +78,16 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .va-tabs button img{width:52px;height:30px;object-fit:cover;border-radius:6px;background:#000}
 .va-tabs button[aria-pressed="true"]{background:#2b3f5e;border-color:#6d87b3}
 .va-meta{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#0b111b}
+.va-fs{position:absolute;top:10px;left:10px;z-index:6;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(11,17,27,.62);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:.82;line-height:0}
+.va-fs:hover,.va-fs:focus-visible{opacity:1;outline:2px solid #8fd3d8;outline-offset:1px}
+.va-fs svg{width:18px;height:18px}
+.va-stage:fullscreen{display:flex;flex-direction:column;width:100vw;height:100vh;border:0;border-radius:0;margin:0;background:#000}
+.va-stage:-webkit-full-screen{display:flex;flex-direction:column;width:100vw;height:100vh;border:0;border-radius:0;margin:0;background:#000}
+.va-stage:fullscreen .va-player{flex:1;min-height:0}.va-stage:-webkit-full-screen .va-player{flex:1;min-height:0}
+.va-stage:fullscreen .va-player video,.va-stage:fullscreen .va-player iframe{height:100%;aspect-ratio:auto;object-fit:contain}
+.va-stage:-webkit-full-screen .va-player video,.va-stage:-webkit-full-screen .va-player iframe{height:100%;aspect-ratio:auto;object-fit:contain}
+.va-stage:fullscreen .va-tabs,.va-stage:fullscreen .va-meta,.va-stage:fullscreen .va-credit{display:none}
+.va-stage:-webkit-full-screen .va-tabs,.va-stage:-webkit-full-screen .va-meta,.va-stage:-webkit-full-screen .va-credit{display:none}
 .va-meta span{font:600 12px/1 Inter,sans-serif;color:#e6ebf2;background:#172235;border:1px solid #2a3547;border-radius:999px;padding:6px 10px}
 .va-credit{font-size:11.5px;line-height:1.45;color:#b3bccb;background:#0b111b;padding:0 10px 9px}.va-credit a{color:#cdd8ea}
 .va-info{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:16px 18px}
@@ -170,14 +180,17 @@ function credit(k){var lic=k.licUrl?'<a href="'+k.licUrl+'" rel="license noopene
 function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
   var n=cur.clips.length;
   stage.classList.remove('playing');
+  // keep the Atlas tools' pointer (button, canvas, tip, colors) when the stage is redrawn for another lesson
+  var keep=[].slice.call(stage.querySelectorAll(':scope>.atl-pt-cv,:scope>.atl-pt-tip,:scope>.atl-pt-btn,:scope>.atl-pt-sw'));
   if(!n){stage.innerHTML='<div class="va-novid"><b>No video yet</b><p>'+esc(cur.novideo)+'</p>'+(cur.links.length?'<ul>'+cur.links.map(function(l){return '<li><a href="'+l[1]+'">'+esc(l[0])+'</a></li>';}).join('')+'</ul>':(cur.plates.length?'<ul>'+cur.plates.map(function(p){return '<li><a href="nephrology-atlas.html#'+p[0]+'">See plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>':''))+'</div>';}
   else{
-  stage.innerHTML='<div class="va-player"></div>'
+  stage.innerHTML='<div class="va-player"></div><button type="button" class="va-fs" aria-label="Full screen" title="Full screen">'+FS_IN+'</button>'
     +(n>1?'<div class="va-tabs" role="group" aria-label="Clips">'+cur.clips.map(function(k,i){return '<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'"><img src="'+k.thumbS+'" alt="" loading="lazy">'+(i+1)+(k.label?' · '+esc(k.label):' · '+esc(k.len))+'</button>';}).join('')+'</div>':'')
     +'<div class="va-meta"><span>'+esc(cur.chip||(cur.real?'Real ultrasound':(cur.clips[0].author==='Osmosis'?'Animated explainer':'Video')))+'</span><span>'+esc(cur.len)+(cur.long?' · long':'')+'</span><span>'+esc(cur.clips[0].lic)+'</span><span>'+esc(cur.clips[0].year)+'</span>'
     +(cur.clips[0].subs.length?'<span>Subtitles: '+esc(cur.clips[0].subs.join(', '))+'</span>':'')+'</div>'
     +'<div class="va-credit">'+credit(cur.clips[0])+(cur.creditExtra?' '+esc(cur.creditExtra):'')+'</div>';
   load(0,false);}
+  keep.forEach(function(x){stage.appendChild(x);});
   var h='<div class="va-mod">'+esc(cur.gname)+' · For '+esc(cur.who.map(function(w){return w==='patients'?'patients and care partners':'clinicians and students';}).join(' and '))+'</div><h2>'+esc(cur.title)+'</h2>';
   if(cur.vignette)h+='<p class="va-vig">'+esc(cur.vignette)+'</p>';
   if(cur.notes.length)h+='<div class="va-notes"><h3>RENALCAREMATTERS NOTES: corrections and updates</h3><p>Checked against the video\'s transcript. Tap a time to jump there.</p><ul>'+cur.notes.map(function(x){return '<li><button type="button" class="va-ts" data-s="'+x[0]+'" aria-label="Jump to '+x[1]+'">'+x[1]+'</button><span>'+esc(x[2])+'</span></li>';}).join('')+'</ul></div>';
@@ -201,12 +214,24 @@ info.addEventListener('click',function(e){var ts=e.target.closest('.va-ts');if(t
 // ----- inline player: plays in the box, so the teaching points stay in view (Dr. Rivero, Nov 30 2026) -----
 // Native <video> streaming from Wikimedia's servers (preload none: only the poster loads until Play).
 // If the browser cannot play any version, the Commons player takes over in the same box.
+// Full screen on the whole stage, not the bare <video>, so the Pointer stays on top of the playing video
+// (Dr. Rivero, Nov 30 2026). iPhone has no element full screen: it falls back to the video's own.
+var FS_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    FS_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+var fsOK=!!(stage.requestFullscreen||stage.webkitRequestFullscreen);
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement;}
+function fsToggle(){if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+  if(fsOK){var p=(stage.requestFullscreen||stage.webkitRequestFullscreen).call(stage);if(p&&p.catch)p.catch(function(){});return;}
+  var v=stage.querySelector('video');if(v&&v.webkitEnterFullscreen)v.webkitEnterFullscreen();}
+['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){document.addEventListener(ev,function(){var on=fsEl()===stage, b=stage.querySelector('.va-fs');
+  if(b){b.innerHTML=on?FS_OUT:FS_IN;b.setAttribute('aria-label',on?'Exit full screen':'Full screen');b.title=on?'Exit full screen (Esc)':'Full screen';}});});
 function load(i,autoplay){var k=cur.clips[i], box=stage.querySelector('.va-player');
   stage.querySelectorAll('.va-tabs button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.i===i);});
   var v=document.createElement('video');
   v.controls=true;v.preload='none';v.setAttribute('playsinline','');v.crossOrigin='anonymous';v.poster=k.thumbL;
   v.setAttribute('aria-label',cur.title+(cur.clips.length>1?', clip '+(i+1):''));
   if(cur.real)v.loop=true;
+  if(fsOK){v.setAttribute('controlslist','nofullscreen');v.addEventListener('dblclick',function(e){e.preventDefault();fsToggle();});}
   k.src.forEach(function(s){var e=document.createElement('source');e.src=s[0];e.type=s[1];v.appendChild(e);});
   k.tracks.forEach(function(tr){var e=document.createElement('track');e.kind='subtitles';e.src=tr[0];e.srclang=tr[1];e.label=tr[2];if(tr[1]==='en')e['default']=true;v.appendChild(e);});
   var srcs=v.querySelectorAll('source'), last=srcs[srcs.length-1];
@@ -217,7 +242,7 @@ function load(i,autoplay){var k=cur.clips[i], box=stage.querySelector('.va-playe
   box.innerHTML='';box.appendChild(v);
   if(autoplay){var p=v.play();if(p&&p.catch)p.catch(function(){});}}
 function fallback(k,box){box.innerHTML='<iframe src="'+k.embed+'" title="'+esc(cur.title)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><span class="va-fb">Playing in the Wikimedia Commons player</span>';}
-stage.addEventListener('click',function(e){var b=e.target.closest('.va-tabs button');if(b)load(+b.dataset.i,true);});
+stage.addEventListener('click',function(e){if(e.target.closest('.va-fs')){fsToggle();return;}var b=e.target.closest('.va-tabs button');if(b)load(+b.dataset.i,true);});
 document.addEventListener('keydown',function(e){if(e.key==='k'&&e.target===document.body){var v=stage.querySelector('video');if(v){v.paused?v.play():v.pause();e.preventDefault();}}});
 document.querySelectorAll('.va-chips button').forEach(function(b){b.addEventListener('click',function(){who=b.dataset.w;
   document.querySelectorAll('.va-chips button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
@@ -227,6 +252,6 @@ window.addEventListener('hashchange',function(){var id=(location.hash||'').slice
 })();
 </script>
 <script src="../assets/guide-rail.5e6e920d39.js" defer></script>
-<script src="/assets/atlas-tools.156f5f0460.js" defer></script>
+<script src="/assets/atlas-tools.9a24392136.js" defer></script>
 </body>
 </html>
