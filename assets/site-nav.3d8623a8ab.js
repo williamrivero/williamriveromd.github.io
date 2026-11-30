@@ -279,7 +279,7 @@
       "html:has(#academy-type){--rc-z:1.125;--rc-zh:1.12}",
       // tablets and computers: the page edge clears the drawer tabs on the left (Schola, Emergency, Paratus, Calculo, Dosis,
       // Imago, Atlas lists) and the side rail on the right (Dr. Rivero, Nov 30 2026: "no page content collides with drawers")
-      "@media (min-width:641px){:root{--rc-gut:clamp(60px,4.5vw,72px)}}",
+      "@media (min-width:641px){:root{--rc-gut:clamp(64px,5vw,80px)}}",
       "@media (max-width:640px){html:has(#academy-type){--rc-z:1.09;--rc-zh:1.08}}",
       "@media screen{",
       outer.join(",") + "{" + OUT + "}",

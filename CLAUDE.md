@@ -860,7 +860,7 @@ directly in a section) 17–18px / 1.7. Academy text sits in a zoomed box (apply
 `outer` / `inner` in `frameCss()`, then run `patch_site_nav.py`. Do not give a new page its own hero title size or margins. Content pages (guides, calculators, modules, physiology modules, Journal Club entries) keep an 800 px reading column
 (`--rc-read`) but it starts at the same edge, not centered; drug pages use the full frame. The label above every title
 (`.hero-tag`, `.hero-eyebrow`, `.w-tag`, `.ash-crumb`, `.header-eyebrow`, the hero breadcrumb `.nc-bar`) is one outlined pill:
-Inter 700 11.5 px, letter-spacing .14em, 18 px above the title (Dr. Rivero, Nov 30 2026: "make the labels match as well"). On screens wider than 640 px the gutter is clamp(60px,4.5vw,72px) on EVERY page, wide enough to clear the left drawer
+Inter 700 11.5 px, letter-spacing .14em, 18 px above the title (Dr. Rivero, Nov 30 2026: "make the labels match as well"). On screens wider than 640 px the gutter is clamp(64px,5vw,80px) on EVERY page, wide enough to clear the left drawer
 tabs (Schola, Emergency, Paratus, Calculo, Dosis, Imago, Atlas lists) and the right side rail, so pages with and without
 drawers keep the same scale and edge (Dr. Rivero, Nov 30 2026: "no page content collides with drawers"). Atlas pages keep
 max(42px, edge) beside their pull tabs. The calculators' sticky toggle bar, the "Share this ..." panel and the Atlas / Videos
