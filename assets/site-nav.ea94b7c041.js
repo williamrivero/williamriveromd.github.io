@@ -264,7 +264,7 @@
       L + " body>.main-layout", L + " body>section.lc-section", L + " body>.cab-wrap",
       A + " body>section.ash", A + " body>main", A + " body>:is(.va-chips,#va,.va-how,#m3,.m3-flash,.rx-modes,#rx,.rx-how)",
       I + " body>header.atlas-header", I + " body>section.al-land", I + " body>.atlas-body",
-      AB + " body>section"
+      AB + " body>section", "html:not(" + HOME + ") body>:is(footer.atlas-footer,footer.w-foot,.guide-toggle-bar,section.rcm-share-panel)"
     ];
     var inner = [
       L + " body>section.hero>.container", L + " body>.hero>.hero-inner", L + " body>nav.nav-strip>.nav-pills", L + " body>.w-hero>.in",
@@ -277,6 +277,9 @@
     return [
       ":root{--rc-gut:clamp(20px,4vw,48px);--rc-max:1180px;--rc-edge:max(var(--rc-gut),calc((100% - var(--rc-max)) / 2));--rc-edgev:max(var(--rc-gut),calc((100vw - var(--rc-max)) / 2));--rc-z:1;--rc-zh:1;--rc-read:800px}",
       "html:has(#academy-type){--rc-z:1.125;--rc-zh:1.12}",
+      // tablets and computers: the page edge clears the drawer tabs on the left (Schola, Emergency, Paratus, Calculo, Dosis,
+      // Imago, Atlas lists) and the side rail on the right (Dr. Rivero, Nov 30 2026: "no page content collides with drawers")
+      "@media (min-width:641px){:root{--rc-gut:clamp(60px,4.5vw,72px)}}",
       "@media (max-width:640px){html:has(#academy-type){--rc-z:1.09;--rc-zh:1.08}}",
       "@media screen{",
       outer.join(",") + "{" + OUT + "}",
