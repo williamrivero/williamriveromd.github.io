@@ -31,6 +31,14 @@ CSS_BLOCK = """\
 
 # Mapping: guide filename → list of (calc_href, calc_title, calc_desc)
 CALC_MAP = {
+    "unlocking-urine-electrolytes-clinician.html": [
+        ("calc-hypophosphatemia-workup.html",
+         "Hypophosphatemia Work-up",
+         "Paired fasting FEPO₄, TRP and TmP/GFR with adult and pediatric handling, then the FGF23 pattern sorter."),
+        ("calc-mineral-metabolism-workbench.html",
+         "Mineral Metabolism Workbench",
+         "Renal phosphate handling, assay-aware PTH trends and an elemental calcium ledger."),
+    ],
     "understanding-ckd.html": [
         ("calc-egfr-ckd-epi.html",
          "eGFR Calculator — CKD-EPI 2021",
