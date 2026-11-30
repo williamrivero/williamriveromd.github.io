@@ -127,3 +127,16 @@ if it is reachable in your session.
 - The phone menu and the desktop BROADEN dropdown show the Journal Club card, with "You are here" on Journal Club pages.
 - Every decimal figure in the six study appraisals was matched against the source paper text.
 - Every `/guides/...` link points to an existing guide file.
+
+## 11. Study tools (Nov 30 2026, Dr. Rivero's checklist)
+
+`python3 tools/journal_club/apply_study_tools.py` (idempotent; `--check`, `--no-index`) adds to every appraisal: sections
+(`section.section` / `section.jc-aside` for Discuss and Site updates), the "My verdict" recorder in `#appraise-first`
+(`assets/journal-club-verdict.js`, localStorage `rcm-jc-verdict:<slug>`), a Glossary & abbreviations accordion
+(`tools/journal_club/glossary_data.py`; an entry appears only if the page uses it), the Source citation as a `.ref-section`
+list, a Search pill, and the scripts: side rail, tap-to-define glossary and Focus mode (the current Academy copies),
+Listen and Highlights & Notes (Journal Club copies built from the Academy sources, `journal-club-listen.<hash>.js` /
+`journal-club-notes.<hash>.js`: "this appraisal" wording, full notes mode, Resume, never the Academy "Continue" key), and
+`journal-club-search.<hash>.js` over the Pagefind index `journal-club/pagefind/` (search field in the landing hero).
+Re-run it after editing an appraisal or the glossary data, and whenever the shared Academy scripts are re-fingerprinted.
+Explainer script and shot list: `tools/academy/explainers/journal-club/` (not rendered).

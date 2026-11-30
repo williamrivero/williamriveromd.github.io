@@ -79,21 +79,22 @@
         '</div>' +
       '</div>' +
       '<p class="jcv-note2">' + (same ? 'You chose the same label. ' : 'You chose a different label. ') +
-        'Disagreement is fine: the reasons matter more than the label. Compare yours with the strengths and limitations we list.' + trustLink + '</p>' +
+        'Disagreement is fine: the reasons matter more than the label. Compare your reasoning with ours.' + trustLink + '</p>' +
       '<div class="jcv-act"><button type="button" class="jcv-btn" data-jcv-act="edit">Change my verdict</button>' +
       '<button type="button" class="jcv-btn jcv-ghost" data-jcv-act="hide">Hide comparison</button>' +
       '<button type="button" class="jcv-btn jcv-ghost jcv-del" data-jcv-act="del">Delete my verdict</button></div>';
     cmp.hidden = false;
+    box.classList.add('jcv-open');
   }
 
   function showSaved(v, open) {
     box.classList.add('jcv-has');
     sumT.textContent = summaryText(v);
     if (open) { renderCmp(v); var h = cmp.querySelector('.jcv-h'); if (h) h.focus({ preventScroll: true }); }
-    else cmp.hidden = true;
+    else { cmp.hidden = true; box.classList.remove('jcv-open'); }
   }
   function showForm(v) {
-    box.classList.remove('jcv-has');
+    box.classList.remove('jcv-has', 'jcv-open');
     cmp.hidden = true;
     form.reset();
     if (v) {
@@ -122,7 +123,7 @@
     if (!b) return;
     var act = b.getAttribute('data-jcv-act'), v = load();
     if (act === 'show') { if (v) { renderCmp(v); cmp.querySelector('.jcv-h').focus({ preventScroll: true }); } }
-    else if (act === 'hide') { cmp.hidden = true; box.querySelector('[data-jcv-act="show"]').focus({ preventScroll: true }); }
+    else if (act === 'hide') { cmp.hidden = true; box.classList.remove('jcv-open'); box.querySelector('[data-jcv-act="show"]').focus({ preventScroll: true }); }
     else if (act === 'edit') showForm(v);
     else if (act === 'del') {
       if (!b.getAttribute('data-armed')) {               // two-tap confirm instead of a blocking dialog

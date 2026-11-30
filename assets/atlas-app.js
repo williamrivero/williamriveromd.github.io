@@ -798,15 +798,18 @@
 
   /* While a plate is open, the landing blocks step aside and the plate starts at the top of the screen. */
   var oOpen = window.openDetail, oClose = window.closeDetail, de = document.documentElement;
-  if (typeof oOpen === 'function') window.openDetail = function (i) {
-    de.classList.add('al-detail'); oOpen(i);
+  function toPlate() {
     requestAnimationFrame(function () {
       var d = document.getElementById('detail-view');
       var sb = document.querySelector('.atlas-sidebar'), off = 64;
       if (sb && window.innerWidth <= 900) off = 56 + sb.offsetHeight + 8;
       if (d && d.classList.contains('visible')) window.scrollTo({ top: Math.max(0, d.getBoundingClientRect().top + window.pageYOffset - off), behavior: 'auto' });
     });
-  };
+  }
+  if (typeof oOpen === 'function') window.openDetail = function (i) { de.classList.add('al-detail'); oOpen(i); toPlate(); };
+  /* a plate opened from the address (#id) before this wrapper existed: hide the landing and bring the plate up */
+  var dv0 = document.getElementById('detail-view');
+  if (dv0 && dv0.classList.contains('visible')) { de.classList.add('al-detail'); toPlate(); }
   if (typeof oClose === 'function') window.closeDetail = function () { de.classList.remove('al-detail'); oClose(); };
   document.querySelectorAll('.al-chips button[data-q]').forEach(function (b) {
     b.addEventListener('click', function () { var q = b.getAttribute('data-q'); if (hero) hero.value = q; search(q); toGrid(); });
