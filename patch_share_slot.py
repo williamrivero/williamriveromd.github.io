@@ -27,7 +27,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-DIRS = ["guides", "academy"]
+DIRS = ["guides", "academy", "journal-club"]
 MARK = "share-buttons"
 SLOT = '<div class="rcm-share-slot" aria-hidden="true"></div>'
 CSS = (

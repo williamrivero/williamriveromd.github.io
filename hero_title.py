@@ -22,6 +22,7 @@ PAGES = {
     "paratus/emergency-readiness.html":("body .hero.erh h1",       "#7f1d1d,#b91c1c 45%,#c2410c",                  "#fca5a5,#f87171 45%,#fdba74",            "#1f2a44", "#fff",      True,  "clamp(40px,5.2vw,64px)"),
     "watch/index.html":                (".w-hero.vi-anim h1",      "#0e4a50,#1a6b72 40%,#4338ca",                  "#7fd6c4,#8fd3d8 45%,#a5b4fc",            "#1f3864", "#fff",      True,  "clamp(40px,5.2vw,64px)"),
     "drugs/index.html":                ("body.dd-index-page section.hero h1", "#831843,#9d174d 45%,#c2410c",       "#f9a8d4,#f472b6 45%,#fdba74",            "#5c0f30", "#fff",      True,  "clamp(40px,5.2vw,64px)"),
+    "journal-club/index.html":         (".w-hero.jc-anim h1",      "#3b1d6e,#4B3280 45%,#1A6B72",                  "#d6c8f5,#b9a3e3 45%,#7fd6c4",            "#1f3864", "#fff",      True,  "clamp(40px,5.2vw,64px)"),
     "updates.html":                    (".w-hero h1",              "#7a5200,#b8860b 40%,#1a6b72",                  "#f3d27a,#e0a43a 45%,#7fd6c4",            "#1f3864", "#fff",      True,  "clamp(40px,5.2vw,64px)"),
 }
 
