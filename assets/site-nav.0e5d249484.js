@@ -340,6 +340,16 @@
       ".sc-fab{right:8px!important;width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;border-radius:50%!important}",
       ".sc-fab .sc-fab-text{display:none!important}",
       "}",
+      // the old "Auto · Dim / Desktop" strip under the menu (calculators): its appearance button repeats the round one, so it
+      // goes; Desktop view becomes a round button at the bottom left like on the guides (Dr. Rivero, Nov 30 2026)
+      "html:has(.float-controls #darkToggle) .guide-toggle-bar #darkToggle{display:none!important}",
+      "html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)){position:fixed!important;left:8px!important;bottom:24px!important;top:auto!important;right:auto!important;z-index:9990!important;" +
+        "display:flex!important;flex-direction:column-reverse!important;gap:12px!important;background:none!important;border:0!important;padding:0!important;margin:0!important;width:auto!important;height:auto!important;box-shadow:none!important;backdrop-filter:none!important}",
+      "html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)) .toggle-btn{width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;justify-content:center!important;gap:0!important;" +
+        "background:#1e293b!important;color:#e3c26a!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 4px 14px rgba(0,0,0,.28)!important}",
+      "html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)) .toggle-btn span{display:none!important}",
+      "html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)) .toggle-btn svg{width:20px!important;height:20px!important}",
+      "@media print{html body>.guide-toggle-bar{display:none!important}}",
       // phones: there is no margin wide enough, so the floating buttons slide away while you read (scrolling down)
       // and come back when you scroll up, stop near the end, or reach the top
       ".rcm-fw{transition:opacity .25s,transform .25s}",
@@ -351,10 +361,10 @@
   // tag the floating buttons and hide them while scrolling down (phones; the calculators' bottom pill everywhere)
   (function () {
     var FW = ".float-controls,.float-controls-left,.print-btn,.dl-fab,.scroll-top-btn,.rcm-srch-fab,.rcn-fab,.rcf-fab,.sc-fab,.ckd-widget," +
-      ".atl-theme,.atl-pill,.sch-tab,.pa-tab,.ca-tab,.dd-app-tab,.at-tab,.erd-tab,.calc-nav-pill";
+      ".atl-theme,.atl-pill,.guide-toggle-bar,.sch-tab,.pa-tab,.ca-tab,.dd-app-tab,.at-tab,.erd-tab,.calc-nav-pill";
     var lastY = window.pageYOffset || 0, ticking = false, H = document.documentElement, SH = 0;
     function measure() { SH = H.scrollHeight || 0; }
-    function tag() { var l = document.querySelectorAll(FW); for (var i = 0; i < l.length; i++) if (!l[i].classList.contains("rcm-fw")) l[i].classList.add("rcm-fw"); }
+    function tag() { var l = document.querySelectorAll(FW); for (var i = 0; i < l.length; i++) if (!l[i].classList.contains("rcm-fw") && !l[i].querySelector("#tab-pt,#tab-md")) l[i].classList.add("rcm-fw"); }
     function onScroll() {
       if (ticking) return; ticking = true;
       requestAnimationFrame(function () {

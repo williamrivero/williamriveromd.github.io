@@ -871,7 +871,10 @@ guides index "CKD Live" button become 44 px round buttons, and site-nav.js stack
 (`stack()`: float-controls, search, back-to-top, Symptom Check) so none overlaps another. On phones the margin is too narrow, so
 the floating buttons (class `rcm-fw`, tagged by site-nav.js) fade out while scrolling down and return on scrolling up, near the
 end or at the top; the calculators' bottom pill does the same on every screen. A new floating button: add its class to `FW`
-in site-nav.js and to the edge rules in `frameCss()`.
+in site-nav.js and to the edge rules in `frameCss()`. The calculators' old "Auto · Dim / Desktop" strip under the menu (`.guide-toggle-bar` with `#desktopToggle`) is turned by
+frameCss() into one round Desktop-view button at the bottom left; its appearance button is hidden where the round theme button
+exists. Bars holding the audience tabs (`#tab-pt`) are left alone. `/images/*` is cached one day with background revalidation
+(`_headers`), so a picture replaced under the same name reaches readers within a day.
 
 ### Performance rules (Nov 30 2026, Dr. Rivero: "the website, though, feels sluggish")
 
