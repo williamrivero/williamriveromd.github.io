@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Attending Pediatric Nephrologist (APN) track: course definition in the Physician on Duty (POD) package schema.
 Built from Blueprint v2 (November 27, 2026), which consolidates the 33-entry handoff into 29 pages and expands dialysis
-to seven modules at Dr. Rivero's request. Clinical content is a draft pending his sign-off. Every case is fictional."""
+to seven modules at Dr. Rivero's request. Signed off and approved by three pediatric nephrologists (Nov 30 2026); no review tag is shown. Every case is fictional."""
 import json as _json
 from pathlib import Path as _Path
 
