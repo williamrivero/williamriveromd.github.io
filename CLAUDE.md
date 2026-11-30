@@ -1311,9 +1311,13 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
 - **Kidney biopsy cases (Nov 29 2026):** `guides/nephrology-atlas-pathology.html`, built by `python3 tools/atlas/build_pathology.py`
   (`--check`; reuses the radiology viewer's CSS and JS from `build_radiology.py`) from `tools/atlas/pathology_cases.py` (groups
   gl / ti / va / tx; findings ONLY from the image and its source's own label: the Commons file title or the PMC figure legend)
-  and `data/atlas-pathology/sources-pilot.json`. 35 images (28 Wikimedia Commons, 7 figures from CC BY 4.0 open-access
-  BMC Nephrology / Cureus case reports, credited with authors, journal, figure and DOI; their arrows and panel letters are the
-  authors'): originals byte-identical in `data/atlas-pathology/originals/` (SHA-256 in manifest.csv), web copies
+  and `data/atlas-pathology/sources-pilot.json`. 48 images (32 Wikimedia Commons, 16 figures from CC BY 4.0 open-access
+  case reports and reviews in PubMed Central, credited with authors, journal, figure and DOI; their arrows and panel letters are the
+  authors'). 13 added Nov 30 2026: ANCA fibrinoid necrosis, IgA nephropathy with crescents, membranous PLA2R/IgG subclasses,
+  full-house immunofluorescence, cryoglobulinemic GN, dense deposit disease (EM), light chain deposition disease, Congo red
+  amyloid, preeclampsia endotheliosis, Fabry disease (light and EM), myoglobin casts and T-cell-mediated rejection; their
+  findings were checked against the full PMC legends (the membranous IgG2 and DDD "Mes" wording follows the legends), signed
+  off by Dr. Rivero (no tag shown), and linked to 14 plates in `atlas_crosslinks.json`: originals byte-identical in `data/atlas-pathology/originals/` (SHA-256 in manifest.csv), web copies
   `images/atlas-pathology/<id>.webp` (max 1600 px) and `-thumb.webp`. Landing banner "Kidney biopsy cases" (`npx`, `.al-px`);
   share card `images/og/nephrology-atlas-pathology-og.jpg`. Imago saves it with the radiology cases (one optional part,
   "Include the radiology and biopsy cases"; worker `PAGEPX`). `path-igan-if` is listed in the sources but not downloaded yet. **Findings and markers are awaiting review by a renal pathologist (Dr. Rivero, November 29, 2026); no tag is shown, but do not treat them as signed off.**
