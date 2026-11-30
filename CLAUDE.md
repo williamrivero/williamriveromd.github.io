@@ -857,7 +857,10 @@ landing h1 clamp(40px,5.2vw,64px) (phones clamp(32px,9.5vw,44px)); content-page 
 Club entries) clamp(32px,3.6vw+4px,44px); line under a title 17–19px Manrope; section h2 26–32px; section body text (`p`/`li`
 directly in a section) 17–18px / 1.7. Academy text sits in a zoomed box (apply_type_scale.py), so sizes there are divided by
 `--rc-z` / `--rc-zh` to land on the same rendered size. A new landing page or page family: add its outer and inner containers to
-`outer` / `inner` in `frameCss()`, then run `patch_site_nav.py`. Do not give a new page its own hero title size or margins.
+`outer` / `inner` in `frameCss()`, then run `patch_site_nav.py`. Do not give a new page its own hero title size or margins. Content pages (guides, calculators, modules, physiology modules, Journal Club entries) keep an 800 px reading column
+(`--rc-read`) but it starts at the same edge, not centered; drug pages use the full frame. The label above every title
+(`.hero-tag`, `.hero-eyebrow`, `.w-tag`, `.ash-crumb`, `.header-eyebrow`, the hero breadcrumb `.nc-bar`) is one outlined pill:
+Inter 700 11.5 px, letter-spacing .14em, 18 px above the title (Dr. Rivero, Nov 30 2026: "make the labels match as well").
 
 ### Performance rules (Nov 30 2026, Dr. Rivero: "the website, though, feels sluggish")
 

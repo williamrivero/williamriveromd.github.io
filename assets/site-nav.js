@@ -256,6 +256,7 @@
     var C = "html:not(:has(#hx-title-css)):not(:has(section.hero.kph)):not(" + HOME + ")";   // content pages: guides, modules, calculators, drugs, entries
     var OUT = "max-width:none!important;margin-left:0!important;margin-right:0!important;width:auto!important;box-sizing:border-box!important;" +
       "padding-left:var(--rc-edge)!important;padding-right:var(--rc-edge)!important";
+    var READ = "max-width:min(var(--rc-read),calc(100% - 2 * var(--rc-edge)))!important;margin-left:var(--rc-edge)!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important;box-sizing:content-box!important;width:auto!important";
     var IN = "max-width:none!important;margin-left:0!important;margin-right:0!important;width:auto!important;padding-left:0!important;padding-right:0!important";
     var outer = [
       L + " body>section.hero", L + " body>.hero", L + " body>main", L + " body>nav.nav-strip", L + " body>.related-guides",
@@ -274,7 +275,7 @@
         BODY = "clamp(17px, .3vw + 16px, 18px)", LEAD = "clamp(17px, .4vw + 15.5px, 19px)";
     var S = "main :is(section,.section,article)";
     return [
-      ":root{--rc-gut:clamp(20px,4vw,48px);--rc-max:1180px;--rc-edge:max(var(--rc-gut),calc((100% - var(--rc-max)) / 2));--rc-edgev:max(var(--rc-gut),calc((100vw - var(--rc-max)) / 2));--rc-z:1;--rc-zh:1}",
+      ":root{--rc-gut:clamp(20px,4vw,48px);--rc-max:1180px;--rc-edge:max(var(--rc-gut),calc((100% - var(--rc-max)) / 2));--rc-edgev:max(var(--rc-gut),calc((100vw - var(--rc-max)) / 2));--rc-z:1;--rc-zh:1;--rc-read:800px}",
       "html:has(#academy-type){--rc-z:1.125;--rc-zh:1.12}",
       "@media (max-width:640px){html:has(#academy-type){--rc-z:1.09;--rc-zh:1.08}}",
       "@media screen{",
@@ -290,6 +291,22 @@
       C + ":has(#academy-type) body .hero.hero h1{font-size:" + H1C + "!important}",
       // Academy text sits in a zoomed box (apply_type_scale.py): undo the zoom on the frame padding
       L + ":has(#academy-type) body>:is(main,.related-guides,div.container){padding-left:calc(var(--rc-edgev) / var(--rc-z))!important;padding-right:calc(var(--rc-edgev) / var(--rc-z))!important}",
+      // content pages (guides, calculators, modules, Journal Club entries): the reading column starts at the same edge as
+      // every other page instead of floating in the middle (Dr. Rivero, Nov 30 2026: "Match it to the other pages")
+      C + " :is(body>:is(section,div).hero>.container,body>nav.nav-strip>.nav-pills,body>main.container,body>div.container,body>.related-guides," +
+        "body>.calc-cards-wrap,body>.glossary-section,body>.ref-section,body>.dr-card-wrap,body>footer.guide-footer>.footer-inner,body>.audience-tabs>.tabs-inner," +
+        "body>.a-hero>.in,body>main.a-main){" + READ + "}",
+      C + ":has(#academy-type) :is(body>main.container,body>div.container,body>.related-guides,body>.glossary-section,body>.ref-section)" +
+        "{margin-left:calc(var(--rc-edgev) / var(--rc-z))!important;max-width:min(calc(var(--rc-read) / var(--rc-z)),calc(100% - 2 * var(--rc-edgev) / var(--rc-z)))!important}",
+      // drug pages are wide (contents list beside the text): the same frame as the landing pages
+      C + " :is(.dd-hero-wide,body>.dd-layout){" + OUT + "}",
+      // the label above every title: one style everywhere (Dr. Rivero, Nov 30 2026: "make the labels match as well")
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar)" +
+        "{display:inline-flex!important;align-items:center;gap:.5em;width:auto!important;max-width:100%;box-sizing:border-box;margin:0 0 18px!important;padding:6px 14px!important;" +
+        "border:1px solid color-mix(in srgb,currentColor 38%,transparent)!important;border-radius:999px!important;" +
+        "font:700 11.5px/1.35 Inter,system-ui,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important;font-style:normal!important}",
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar) :is(a,span){font:inherit!important;letter-spacing:inherit!important}",
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) h1{margin-top:0!important}",
       // the same space above the title on every landing page
       ":is(" + L + "," + A + "," + I + ") body>:is(section.hero,.hero,.w-hero,section.ash,header.atlas-header){padding-top:clamp(36px,4.5vw,60px)!important}",
       ":is(" + L + "," + A + "," + I + ") body>:is(section.hero,.hero,.w-hero,section.ash,header.atlas-header) :is(.container,.hero-inner,.in,.ash-in,.header-inner){padding-top:0!important;margin-top:0!important}",
