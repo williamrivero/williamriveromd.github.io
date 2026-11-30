@@ -385,6 +385,15 @@
       "html:not(" + HOME + "):not(" + TOUR + ") :is(main,.section,article) :is(img,video){max-width:100%;height:auto}",
       "html:not(" + HOME + "):not(" + TOUR + ") :is(.section,article) :is(p,li,dd,td){overflow-wrap:break-word}",
       ".myth-header{flex-wrap:wrap!important}",
+      // grid and two-column cards may shrink below their content width; unit toggles wrap
+      "html:not(" + HOME + "):not(" + TOUR + ") :is(.two-col,.three-col,[class*='-grid'],[class$='grid'])>*{min-width:0}",
+      ".unit-toggle{flex-wrap:wrap;max-width:100%}",
+      ".intro-callout{position:relative;overflow:clip}",
+      // clinician badge chips were styled for a navy hero; the pastel hero needs darker gold text
+      "section.hero .clin-badge{color:#6f5310;border-color:rgba(150,112,28,.45);background:rgba(212,175,79,.14)}",
+      "html[data-theme~=\"dark\"] section.hero .clin-badge{color:#e2c06a;border-color:rgba(226,192,106,.45);background:rgba(226,192,106,.08)}",
+      // read time per audience tab (patch_reading_time.py writes both)
+      "body:not(.physician-mode) .hero-readtime .rt-md,body.physician-mode .hero-readtime .rt-pt{display:none}",
       // homepage decorations (glow orbs, wave lines) must not widen the page on phones
       "html" + HOME + " body{overflow-x:clip}",
       ".rcm-tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}",
