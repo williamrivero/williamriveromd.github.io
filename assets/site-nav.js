@@ -222,12 +222,12 @@
     ".rcm-dp .rcm-hx>.rsn-tracks{max-height:0;overflow:hidden;opacity:0;margin:0;transition:max-height .22s ease .14s,opacity .14s ease .14s,margin .22s ease .14s}",
     // the pills open only after the pointer rests on the card (Dr. Rivero, Nov 30 2026: passing over Guides pushed the
     // Journal Club card down and he could not catch it). Keyboard focus still opens them at once.
-    ".rcm-dp .rcm-hx:hover>.rsn-tracks{max-height:260px;opacity:1;margin:6px 0 2px;transition-delay:.4s}",
+    ".rcm-dp .rcm-hx.rcm-hx-on>.rsn-tracks{max-height:260px;opacity:1;margin:6px 0 2px;transition-delay:0s}",
     ".rcm-dp .rcm-hx:focus-within>.rsn-tracks{max-height:260px;opacity:1;margin:6px 0 2px;transition-delay:0s}",
     ".rcm-dp .rcm-hx>a.rsn-card{padding-right:36px}",
     ".rcm-dp .rcm-hc{position:absolute;right:12px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--g);opacity:.75;transition:transform .2s}",
     ".rcm-dp .rcm-hc svg{width:16px;height:16px;display:block}",
-    ".rcm-dp .rcm-hx:hover .rcm-hc{transform:rotate(180deg);transition-delay:.4s}",
+    ".rcm-dp .rcm-hx.rcm-hx-on .rcm-hc{transform:rotate(180deg);transition-delay:0s}",
     ".rcm-dp .rcm-hx:focus-within .rcm-hc{transform:rotate(180deg);transition-delay:0s}",
     // the dropdowns live inside .header-nav, whose link styles (uppercase, nowrap, small type) must not leak in
     ".site-header .header-nav .rcm-dp a{text-transform:none!important;letter-spacing:normal!important;white-space:normal!important;font-size:14px;line-height:1.3;opacity:1}",
@@ -369,6 +369,18 @@
       "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer) a{color:inherit!important;text-decoration:underline!important;text-underline-offset:2px;letter-spacing:normal!important}",
       "html:not(" + HOME + "):not(" + TOUR + ") body>footer.atlas-footer>*{display:block!important;letter-spacing:normal!important}",
       "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer) :is(.footer-inner,p,div){text-align:center!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;justify-content:center!important;font:inherit!important}",
+      // one top bar color on every page (some older guides set their own darker navy)
+      "html:not(" + HOME + "):not(" + TOUR + ") .site-header.rcm-nav{background:#1f3864!important;border-bottom:1px solid rgba(255,255,255,.08)!important}",
+      // older guides' own section bars (.algo-nav, .toc) look and sit like the standard section bar (.nav-strip)
+      "html:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc){background:var(--white,#fff)!important;border-bottom:1px solid var(--border,#d8dee8)!important;border-top:0!important;box-shadow:none!important;top:56px!important}",
+      "html[data-theme~=dark]:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc){background:#141c2a!important;border-color:#2a3548!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc)>:is(.algo-nav-inner,.toc-in){display:flex!important;gap:4px!important;padding:12px 0!important;overflow-x:auto!important;scrollbar-width:none;" +
+        "max-width:min(var(--rc-read),calc(100% - 2 * var(--rc-edge)))!important;margin-left:var(--rc-edge)!important;margin-right:auto!important;box-sizing:content-box!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc) a{white-space:nowrap!important;font:500 13px/1.4 Manrope,system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;" +
+        "color:var(--text-muted,#5b6578)!important;text-decoration:none!important;padding:6px 14px!important;border-radius:20px!important;border:1px solid transparent!important;background:transparent!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc) a:hover{border-color:var(--border,#d8dee8)!important;background:var(--bg,#f9fafb)!important}",
+      "html[data-theme~=dark]:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc) a:hover{background:#1a2535!important;color:var(--text)!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc) .anl-num{display:none!important}",
       // short tips ("Tip: tap the ribbon ...") appear in one place on every page: just below the top bar, never over it
       ".rcn-toast{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 68px)!important}",
       // the old "Auto · Dim / Desktop" strip under the menu (calculators): its appearance button repeats the round one, so it
@@ -553,6 +565,13 @@
         a.insertAdjacentHTML("beforeend", '<span class="rcm-hc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>');
         hx.appendChild(a);
         hx.appendChild(subRow(SUBS[k]));
+        // once opened (after a short rest of the pointer) the sub-links stay open until the menu closes, so the cards below
+        // never jump back up under the pointer (Dr. Rivero, Nov 30 2026: "Journal club impossible to click on mac")
+        (function (h) {
+          var t = null;
+          h.addEventListener("mouseenter", function () { clearTimeout(t); t = setTimeout(function () { h.classList.add("rcm-hx-on"); }, 350); });
+          h.addEventListener("mouseleave", function () { clearTimeout(t); });
+        })(hx);
         grid.appendChild(hx);
         return;
       }
@@ -623,11 +642,19 @@
       openD(wrap.classList.contains("open") ? null : wrap);
     });
     if (hoverable) {
+      // hover intent: when another menu is already open, switching waits a moment, so a pointer crossing a neighboring
+      // title on its way into the open menu does not swap it
+      var swapTimer = null;
       wrap.addEventListener("mouseenter", function () {
-        clearTimeout(closeTimer);
-        if (!wrap.classList.contains("open")) { hoverOpenedAt = Date.now(); openD(wrap); }
+        clearTimeout(closeTimer); clearTimeout(swapTimer);
+        if (wrap.classList.contains("open")) return;
+        var other = dgroups.some(function (x) { return x !== wrap && x.classList.contains("open"); });
+        swapTimer = setTimeout(function () { hoverOpenedAt = Date.now(); openD(wrap); }, other ? 350 : 60);
       });
-      wrap.addEventListener("mouseleave", function () { clearTimeout(closeTimer); closeTimer = setTimeout(function () { openD(null); }, 400); });
+      wrap.addEventListener("mouseleave", function () {
+        clearTimeout(swapTimer); clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () { if (!dgroups.some(function (x) { return x.matches(":hover"); })) openD(null); }, 900);
+      });
     }
     wrap.addEventListener("focusout", function (e) { if (!wrap.contains(e.relatedTarget)) { if (wrap.classList.contains("open")) openD(null); } });
   });
@@ -635,6 +662,7 @@
   function openD(w) {
     dgroups.forEach(function (x) {
       var on = x === w;
+      if (!on) { var hs = x.querySelectorAll(".rcm-hx-on"); for (var i = 0; i < hs.length; i++) hs[i].classList.remove("rcm-hx-on"); }
       x.classList.toggle("open", on);
       x.querySelector(".rcm-dt").setAttribute("aria-expanded", on ? "true" : "false");
     });

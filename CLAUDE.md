@@ -878,7 +878,13 @@ exists. Bars holding the audience tabs (`#tab-pt`) are left alone. `/images/*` i
 (centered Manrope 13.5px with a rule above; guides, Atlas, Videos, Journal Club), tips (`.rcn-toast`) just below the top bar,
 and the older-style guides' outermost `.container` blocks on the same reading column. The homepage and the physiology tour
 (`guides/kidney-physiology.html`, course Module 0) are excluded from all of it (Dr. Rivero, Nov 30 2026: "Leave home page and
-physiology module 00 different"; `HOME` / `TOUR` in frameCss()).
+physiology module 00 different"; `HOME` / `TOUR` in frameCss()). Also from frameCss(): one top-bar color (#1f3864) on every page; older guides' own section bars (`nav.algo-nav`, `nav.toc`)
+styled and placed like `.nav-strip`; hero number chips (`.w-stat`, `.dd-chip`, `.acad-stat`, `.erh-stat`, `.kph-stat`,
+`.ash-chips li`) one 34 px Inter chip; drug-page and Journal Club breadcrumbs (`.dd-crumb`, `.a-hero .crumb`) are the title
+label (the drug pages' generic `.hero-tag` is hidden). **Header menus (desktop, Nov 30 2026, Dr. Rivero: "Journal club impossible
+to click on mac"):** a menu closes 900 ms after the pointer leaves; switching to a neighboring menu while one is open waits
+350 ms (hover intent); a card's sub-links open after 350 ms of hover and stay open (`.rcm-hx-on`) until the menu closes, so the
+cards below never jump back under the pointer.
 
 ### Performance rules (Nov 30 2026, Dr. Rivero: "the website, though, feels sluggish")
 
