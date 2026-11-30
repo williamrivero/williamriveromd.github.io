@@ -303,7 +303,7 @@
       // content pages (guides, calculators, modules, Journal Club entries): the reading column starts at the same edge as
       // every other page instead of floating in the middle (Dr. Rivero, Nov 30 2026: "Match it to the other pages")
       C + " :is(body>:is(section,div).hero>.container,body>nav.nav-strip>.nav-pills,body>main.container,body>div.container,body>.related-guides," +
-        "body>.calc-cards-wrap,body>.glossary-section,body>.ref-section,body>.dr-card-wrap,body>footer.guide-footer>.footer-inner,body>.audience-tabs>.tabs-inner," +
+        "body>.calc-cards-wrap,body>.glossary-section,body>.ref-section,body>.dr-card-wrap,body>.audience-tabs>.tabs-inner," +
         "body>.a-hero>.in,body>main.a-main){" + READ + "}",
       C + ":has(#academy-type) :is(body>main.container,body>div.container,body>.related-guides,body>.glossary-section,body>.ref-section)" +
         "{margin-left:calc(var(--rc-edgev) / var(--rc-z))!important;max-width:min(calc(var(--rc-read) / var(--rc-z)),calc(100% - 2 * var(--rc-edgev) / var(--rc-z)))!important}",
@@ -353,6 +353,12 @@
         "{transform:translateY(-2px)!important;box-shadow:0 10px 24px rgba(0,0,0,.18)!important}}",
       "@media (prefers-reduced-motion:reduce){:is(.guide-tile,.latest-card,.related-card,.jc-item,.kp-mc,.atl-sec,.al-rc,.calc-card):hover{transform:none!important}}",
       "html[data-shade=epaper] :is(.guide-tile,.latest-card,.related-card,.jc-item,.kp-mc,.atl-sec,.al-rc,.calc-card):hover{transform:none!important;box-shadow:none!important}",
+      // one footer line on every page: centered, same size, same rule above it (guides, Atlas, Videos, Journal Club ...)
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer){text-align:center!important;font:500 13.5px/1.6 Manrope,system-ui,sans-serif!important;" +
+        "padding:26px var(--rc-edge)!important;border-top:1px solid rgba(127,140,160,.22)!important;margin-top:40px!important;background:transparent!important;letter-spacing:normal!important;display:block!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer) a{color:inherit!important;text-decoration:underline!important;text-underline-offset:2px;letter-spacing:normal!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer.atlas-footer>*{display:block!important;letter-spacing:normal!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer) :is(.footer-inner,p,div){text-align:center!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;justify-content:center!important;font:inherit!important}",
       // short tips ("Tip: tap the ribbon ...") appear in one place on every page: just below the top bar, never over it
       ".rcn-toast{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 68px)!important}",
       // the old "Auto · Dim / Desktop" strip under the menu (calculators): its appearance button repeats the round one, so it
