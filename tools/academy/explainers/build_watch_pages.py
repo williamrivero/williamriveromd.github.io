@@ -41,6 +41,13 @@ VIDEOS = [
              "Explorer, and inside a module the question, objectives, mental model, prediction, sections, figures, review "
              "questions, teaching notes, side rail, Listen, Focus mode, bookmarks and progress. Free.",
      "tool": "/guides/normal-kidney-physiology", "tool_label": "Open the course", "script": "physiology"},
+    {"name": "journal-club", "video": "/videos/journal-club/journal-club-explainer.mp4",
+     "poster": "videos/journal-club/journal-club-explainer.jpg",
+     "title": "How to use the Journal Club: a cartoon explainer",
+     "desc": "A walkthrough of the appraisals: the checklist for judging any study, recording your own verdict before you "
+             "read ours and comparing the two, what the five verdict labels mean, the order every appraisal follows, the "
+             "reading tools, and the guides each study changed. Free.",
+     "tool": "/journal-club/", "tool_label": "Open the Journal Club", "script": "journal-club"},
     {"name": "guides", "video": "/videos/guides/guides-explainer.mp4",
      "poster": "videos/guides/guides-explainer.jpg",
      "title": "How to use the Guides: a cartoon explainer",
@@ -158,7 +165,7 @@ def transcript(v: dict) -> str:
 
 # Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
-    ("Guides, Physiology and the Atlas", "Finding a guide, using its reading tools, moving through the Normal Kidney Physiology course, and finding your way around the Nephrology Visual Atlas.", ["guides", "physiology", "atlas"]),
+    ("Guides, the Journal Club, Physiology and the Atlas", "Finding a guide, appraising a new study with us, moving through the Normal Kidney Physiology course, and finding your way around the Nephrology Visual Atlas.", ["guides", "journal-club", "physiology", "atlas"]),
     ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools"]),
     ("Emergency Readiness", "A tour of the section, Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
      ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guides and Atlas explainers (Dr. Rivero): the "How to use the Guides" cartoon explainer (his avatar in a lab coat,
+"""Guides, Journal Club and Atlas explainers (Dr. Rivero): the "How to use the Guides" cartoon explainer (his avatar in a lab coat,
 Ryan's voice; Nov 29 2026) as a thumbnail card in the guides index hero, under the stats row, and "How to use the
 Nephrology Visual Atlas" (redone as a full walkthrough Nov 30 2026), now on the Atlas landing page /atlas/.
 Tapping either plays the
@@ -35,6 +35,26 @@ def atlas():
     if new != t:
         ATLAS.write_text(new, encoding="utf-8")
         print("guides/nephrology-atlas-illustrations.html: explainer card moved to /atlas/")
+JC = ROOT / "journal-club" / "index.html"
+J_START, J_END = "<!-- JC-EXPLAINER-START -->", "<!-- JC-EXPLAINER-END -->"
+J_BLOCK = (J_START + "\n<style id=\"jx-css\">.jx-wrap{margin:18px 0 0}.jx-wrap .xpl{margin:0}</style>\n<div class=\"jx-wrap\">\n"
+           + explainer_embed.embed("journal-club", "jc-explainer") + "\n</div>\n" + J_END)
+
+
+def journal_club():
+    """The Journal Club explainer card (Nov 30 2026, Dr. Rivero): in the hero, under the stats row."""
+    t = JC.read_text(encoding="utf-8")
+    new = re.sub(re.escape(J_START) + r".*?" + re.escape(J_END), lambda m: J_BLOCK, t, flags=re.S)
+    if new == t and J_START not in t:
+        anchor = t.index('</div></section>', t.index('<div class="w-stats">'))
+        new = t[:anchor] + "\n" + J_BLOCK + "\n" + t[anchor:]
+    if new != t:
+        JC.write_text(new, encoding="utf-8")
+        print("journal-club/index.html: explainer card updated")
+    else:
+        print("journal-club/index.html: already current")
+
+
 def main():
     t = PAGE.read_text(encoding="utf-8")
     new = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda m: BLOCK, t, flags=re.S)
@@ -48,6 +68,7 @@ def main():
     else:
         print("guides/index.html: already current")
     atlas()
+    journal_club()
 
 
 if __name__ == "__main__":
