@@ -487,10 +487,12 @@ def home_page(mods, kpjs, all_refs_order):
 <section class="hero kp-home-hero kph">
   <div class="kph-float" aria-hidden="true"></div>
   <div class="container">
+    <div class="kph-head">
+      <div class="hero-tag">Course · {len(C.MODULES)} modules · free</div>
+      <h1><span class="kph-l1">Normal Kidney</span> <em>Physiology</em></h1>
+    </div>
     <div class="hero-grid">
     <div class="hero-copy">
-    <div class="hero-tag">Course · {len(C.MODULES)} modules · free</div>
-    <h1>Normal Kidney <em>Physiology</em></h1>
     <p class="hero-sub">{esc(C.SUBTITLE)}</p>
     <div class="hero-meta">
     </div>
@@ -630,8 +632,25 @@ body .hero.kph{position:relative;overflow:hidden;
 @keyframes kph-shift{0%{background-position:0% 0%}50%{background-position:80% 45%}100%{background-position:100% 100%}}
 .kph::before,.kph::after{display:none !important}
 .kph > .container{position:relative;z-index:2}
-.kph h1{color:#14213d !important}
-.kph h1 em{color:#1a6b72 !important}
+/* Course title (Nov 30 2026, Dr. Rivero: "make it stand out more, bespoke and tastefully designed") */
+.kph h1{color:#14213d !important;font:800 clamp(40px,5.2vw,64px)/1.04 Inter,system-ui,sans-serif !important;letter-spacing:-.035em !important;
+  margin:14px 0 18px !important;max-width:none !important;white-space:nowrap}
+.kph h1 .kph-l1{color:#14213d}
+.kph h1 em{font-style:normal;color:#1a6b72 !important;padding-bottom:.06em;
+  background:linear-gradient(100deg,#0e4a50 0%,#1a6b72 38%,#2f5f9e 72%,#4338ca 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.kph-head{position:relative;z-index:2;margin:0 0 6px}
+@media (max-width:760px){.kph h1{white-space:normal;font-size:clamp(34px,10vw,46px) !important;text-wrap:balance}}
+.kph h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.22em;border-radius:6px;
+  background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#1a6b72)}
+.kph .hero-tag{font:700 11.5px/1 Inter,system-ui,sans-serif !important;letter-spacing:.16em !important;padding:8px 14px !important}
+.kph .hero-sub{font-size:clamp(17px,1.6vw,19.5px) !important;line-height:1.6 !important;max-width:34em}
+/* Section titles on the course home */
+.kp-home main .section > .section-tag{display:inline-flex;align-items:center;gap:10px;font:700 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#1a6b72;background:none;border:0;padding:0;margin:0 0 10px}
+.kp-home main .section > .section-tag::before{content:"";width:28px;height:3px;border-radius:3px;background:linear-gradient(90deg,#c9a227,#1a6b72)}
+.kp-home main .section > h2{font:800 clamp(28px,3.4vw,42px)/1.1 Inter,system-ui,sans-serif;letter-spacing:-.028em;color:#14213d;margin:0 0 14px;text-wrap:balance}
+html[data-theme~="dark"] .kp-home main .section > h2{color:#fff}
+html[data-theme~="dark"] .kp-home main .section > .section-tag{color:#7fd6c4}
+@media print{.kph h1 em{-webkit-text-fill-color:#1a6b72;background:none}.kph h1::after{display:none}}
 .kph-stats{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
 .kph-stat{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;font-size:.84rem;
   background:rgba(255,255,255,.86);border:1px solid rgba(26,107,114,.22);color:#33415c}
@@ -647,7 +666,8 @@ body .hero.kph{position:relative;overflow:hidden;
   100%{transform:translate(var(--x1),var(--rise)) rotate(var(--r2));opacity:0}}
 html[data-theme~="dark"] body .hero.kph{background:linear-gradient(135deg,#0c2624 0%,#1a1f38 50%,#2a2012 100%) !important}
 html[data-theme~="dark"] .kph h1{color:#fff !important}
-html[data-theme~="dark"] .kph h1 em{color:#7fd6c4 !important}
+html[data-theme~="dark"] .kph h1 em{color:#7fd6c4 !important;background:linear-gradient(100deg,#7fd6c4 0%,#8fd3d8 45%,#a5b4fc 100%);-webkit-background-clip:text;background-clip:text}
+html[data-theme~="dark"] .kph h1 .kph-l1{color:#fff}
 html[data-theme~="dark"] .kph-stat{background:rgba(20,26,40,.82);border-color:rgba(127,214,196,.25);color:rgba(236,242,248,.86)}
 html[data-theme~="dark"] .kph-stat b{color:#fff}
 html[data-theme~="dark"] .kph-c0{color:#7fd6c4}html[data-theme~="dark"] .kph-c1{color:#c7d2fe}
