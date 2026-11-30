@@ -2925,16 +2925,16 @@ html[data-theme~="dark"] .pv-rail{background:#1a2535;border-color:#2c3a52}
 .pv-rail-r{right:0;bottom:24px;border-right:0;border-radius:12px 0 0 12px}
 .pv-rail .pv-sep{width:26px;height:1px;background:#d8dee8;margin:4px 0}
 html[data-theme~="dark"] .pv-rail .pv-sep{background:#2c3a52}
-.pv-rail .pv-in{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;
+html .pv-rail [data-pv]{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;
   width:46px!important;height:46px!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:10px!important;
   background:transparent!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
   display:flex!important;align-items:center!important;justify-content:center!important;color:#1F3864!important;animation:none!important}
-html[data-theme~="dark"] .pv-rail .pv-in{color:#c9d6ea!important}
-.pv-rail .pv-in:hover{background:rgba(26,107,114,.12)!important}
+html[data-theme~="dark"] .pv-rail [data-pv]{color:#c9d6ea!important}
+.pv-rail [data-pv]:hover{background:rgba(26,107,114,.12)!important}
 .pv-rail .rcm-lf-main{width:46px!important;height:46px!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;border:0!important;color:inherit!important}
-.pv-rail .pv-in svg{width:22px!important;height:22px!important}
-.pv-rail .pv-in .sc-fab-text,.pv-rail .pv-in .float-tooltip{display:none!important}
-.pv-rail .rcm-fw{opacity:1!important;pointer-events:auto!important;transform:none!important}
+html .pv-rail [data-pv] svg{width:22px!important;height:22px!important}
+html .pv-rail [data-pv] .sc-fab-text,html .pv-rail [data-pv] .float-tooltip{display:none!important}
+html.rcm-fw-hide .pv-rail [data-pv],html .pv-rail [data-pv].rcm-fw{opacity:1!important;pointer-events:auto!important;transform:none!important}
 .pv-rail .sc-fab-pulse{top:8px!important;right:8px!important}
 .pv-tip{position:fixed;z-index:960;pointer-events:none;background:#1e2a38;color:#fff;font:600 12.5px Inter,system-ui,sans-serif;padding:6px 10px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .15s}
 .pv-banner{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:970;background:#b8860b;color:#1a1300;font:700 12.5px Inter,system-ui,sans-serif;padding:6px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
@@ -2957,14 +2957,14 @@ html[data-theme~="dark"] .pv-rail .pv-in{color:#c9d6ea!important}
   var LEFT=[['.rcf-fab','Focus mode'],['.rcn-fab','My bookmarks'],['.print-btn','Print'],['.dl-fab','Download'],['.float-controls-left button','Desktop view']];
   var RIGHT=[['.rcm-lf','Language'],['.float-controls > button, .float-controls .float-btn','Appearance'],['.rcm-srch-fab','Search'],['.sc-fab','Symptom Check'],['.scroll-top-btn','Back to top']];
   function take(list,box){var added=0;list.forEach(function(it){document.querySelectorAll(it[0]).forEach(function(e){
-    if(e.closest('.pv-rail')||e.closest('.pv-in'))return; if(box.contains(e))return;
+    if(e.closest('.pv-rail')||e.closest('[data-pv]'))return; if(box.contains(e))return;
     if(it[1]==='Language'&&added&&box===R&&box.querySelector('[data-pv=Language]'))return;
     e.classList.add('pv-in');e.setAttribute('data-pv',it[1]);if(!e.getAttribute('aria-label'))e.setAttribute('aria-label',it[1]);
     if(box===R&&it[1]!=='Language'&&!box.querySelector('.pv-sep')&&box.children.length){var sp=document.createElement('span');sp.className='pv-sep';box.appendChild(sp)}
     box.appendChild(e);added++;})});}
   function run(){take(LEFT,L);take(RIGHT,R);
     var fc=document.querySelectorAll('.float-controls,.float-controls-left');fc.forEach(function(c){if(!c.children.length)c.style.display='none'})}
-  function hint(e){var b=e.target.closest&&e.target.closest('.pv-in');if(!b){tip.style.opacity=0;return}
+  function hint(e){var b=e.target.closest&&e.target.closest('[data-pv]');if(!b){tip.style.opacity=0;return}
     var r=b.getBoundingClientRect();tip.textContent=b.getAttribute('data-pv');tip.style.opacity=1;
     var phone=innerWidth<=640;tip.style.top=(phone?r.top-34:r.top+r.height/2-14)+'px';
     tip.style.left=(phone?Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left+r.width/2-tip.offsetWidth/2)):(b.closest('.pv-rail-l')?r.right+8:r.left-tip.offsetWidth-8))+'px'}
