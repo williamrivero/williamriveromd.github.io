@@ -359,11 +359,14 @@ def main():
     m = re.search(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", old, re.S)
     if m:
         out = re.sub(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", lambda _: m.group(0), out, flags=re.S)
-    # keep the Atlas tools tag that build_atlas.py adds (Pointer, Lessons drawer), as build_radiology.py does
-    t = re.search(r'<script src="/assets/atlas-tools\.[0-9a-f]+\.js" defer></script>', old)
-    if t and t.group(0) not in out:
-        k = out.rfind("</body>")
-        out = out[:k] + t.group(0) + "\n" + out[k:]
+    # keep the tags later steps add (the side rail from patch_guide_rail.py; the Atlas tools from build_atlas.py:
+    # Pointer, Lessons drawer), as build_radiology.py does
+    for pat in (r'<script src="\.\./assets/guide-rail\.[0-9a-f]+\.js" defer></script>',
+                r'<script src="/assets/atlas-tools\.[0-9a-f]+\.js" defer></script>'):
+        t = re.search(pat, old)
+        if t and not re.search(pat, out):
+            k = out.rfind("</body>")
+            out = out[:k] + t.group(0) + "\n" + out[k:]
     if check:
         sys.exit(0 if out == old else 1)
     if out != old:
