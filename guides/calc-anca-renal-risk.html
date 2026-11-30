@@ -2189,7 +2189,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <span class="hero-readtime"><strong>Read time:</strong> <time datetime="PT5M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~5 min read</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
-<p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;·&nbsp; <a href="calc-igan-prediction.html" class="hero-xlink">IgAN prediction tool →</a></p>
+<p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;·&nbsp; <a href="anca-vasculitis.html" class="hero-xlink">ANCA vasculitis guide →</a> &nbsp;·&nbsp; <a href="calc-igan-prediction.html" class="hero-xlink">IgAN prediction tool →</a></p>
 </div>
 </section>
 <nav class="nav-strip">
@@ -2417,6 +2417,14 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="related-guides" id="related-guides">
   <h2>Related Guides</h2>
   <div class="related-cards">
+    <a class="related-card has-thumb" href="anca-vasculitis.html">
+      <div class="related-card-tag">Guide</div>
+      <div class="related-card-title">ANCA Vasculitis and the Kidney</div>
+      <img class="related-card-thumb" src="../images/anca-vasculitis-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
+    <a class="related-card has-thumb" href="calc-five-factor-score.html">
+      <div class="related-card-tag">Calculator</div>
+      <div class="related-card-title">Five-Factor Score</div>
+      <img class="related-card-thumb" src="../images/calc-five-factor-score-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
     <a class="related-card has-thumb" href="calc-igan-prediction.html">
       <div class="related-card-tag">Calculator</div>
       <div class="related-card-title">International IgAN Prediction Tool</div>
@@ -2588,6 +2596,15 @@ function calcANCA() {
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.classList.toggle('visible',window.scrollY>300);},{passive:true});})();</script>
 <script src="../assets/image-lightbox.js" defer></script>
 <script src="../assets/calc-handoff.js" defer></script>
+<!-- Floating dark-mode toggle (site-wide convention) -->
+<div class="float-controls no-print">
+  <button id="darkToggle" class="float-btn" type="button" onclick="toggleDark()" aria-label="Toggle dark mode" title="Switch to dark mode">
+    <span class="float-tooltip" id="darkLabel">Dark mode</span>
+    <svg id="darkIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</div>
+<script src="../assets/share-buttons.js" defer></script>
+<script src="../assets/guide-rail.5e6e920d39.js" defer></script>
 <!-- CALC-NAV-PILL-START -->
 <style id="calc-nav-pill-style">
 .calc-nav-pill{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:stretch;z-index:9997;background:#1f3864;border-radius:999px;box-shadow:0 6px 22px rgba(15,30,51,.32);border:1px solid rgba(255,255,255,.14);}
@@ -2612,17 +2629,8 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 <span class="cnp-div"></span>
 <button class="cnp-print" onclick="window.print()" aria-label="Print this page"><span class="cnp-tip">Print</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg></button>
 <span class="cnp-div"></span>
-<a href="understanding-ckd.html" aria-label="Go to related guide"><span class="cnp-tip">Related Guide</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+<a href="anca-vasculitis.html" aria-label="Go to related guide"><span class="cnp-tip">Related Guide</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
 </nav>
 <!-- CALC-NAV-PILL-END -->
-<!-- Floating dark-mode toggle (site-wide convention) -->
-<div class="float-controls no-print">
-  <button id="darkToggle" class="float-btn" type="button" onclick="toggleDark()" aria-label="Toggle dark mode" title="Switch to dark mode">
-    <span class="float-tooltip" id="darkLabel">Dark mode</span>
-    <svg id="darkIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-  </button>
-</div>
-<script src="../assets/share-buttons.js" defer></script>
-<script src="../assets/guide-rail.5e6e920d39.js" defer></script>
 </body>
 </html>
