@@ -144,14 +144,17 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
  pointer-events:none;fill:none;stroke:var(--ash-acc);stroke-width:1.4;opacity:.3}
 .ash-art .ash-nuc,.ash-art .ash-dot{fill:var(--ash-acc);stroke:none;opacity:.7}
 .ash-art .ash-dash{stroke-dasharray:3 7;opacity:.6}
+.ash-art.ash-home{width:min(36vw,430px);right:max(-20px,calc((100vw - 1280px)/2 - 10px));transform:translateY(-50%)}
 .ash-spin{transform-origin:200px 150px;transform-box:view-box;animation:ash-spin 40s linear infinite}
 .ash-sweep{transform-origin:200px 40px;transform-box:view-box;animation:ash-sweep 7s ease-in-out infinite alternate}
 .ash-drift{animation:ash-drift 18s ease-in-out infinite alternate}
+.ash-scan{animation:ash-scan 9s ease-in-out infinite alternate}
 @keyframes ash-spin{to{transform:rotate(360deg)}}
 @keyframes ash-sweep{from{transform:rotate(-34deg)}to{transform:rotate(34deg)}}
 @keyframes ash-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-14px,10px,0)}}
-@media (prefers-reduced-motion:reduce){.ash-spin,.ash-sweep,.ash-drift{animation:none}}
-html[data-shade=epaper] .ash-spin,html[data-shade=epaper] .ash-sweep,html[data-shade=epaper] .ash-drift{animation:none}
+@keyframes ash-scan{from{transform:translate3d(0,0,0)}to{transform:translate3d(196px,0,0)}}
+@media (prefers-reduced-motion:reduce){.ash-spin,.ash-sweep,.ash-drift,.ash-scan{animation:none}}
+html[data-shade=epaper] .ash-spin,html[data-shade=epaper] .ash-sweep,html[data-shade=epaper] .ash-drift,html[data-shade=epaper] .ash-scan{animation:none}
 html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 40%,var(--ash-glow) 0%,transparent 70%),linear-gradient(135deg,#1e0f26 0%,#2a1338 42%,#121c3a 100%)}
 @media (max-width:760px){.ash{padding:22px 16px 0}.ash-art{width:300px;right:-90px;opacity:.18}.ash-sub{font-size:15px}}
 @media print{.ash{background:none;color:#111;padding:0 0 8px}.ash h1,.ash-sub,.ash-crumb a{color:#111}.ash h1::after,.ash-art,.ash-sibs,.ash-note,.ash-chips{display:none}}
@@ -165,7 +168,7 @@ html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 
 </header>
 
 <section class="ash ash-va" style="--ash-acc:#f1c780;--ash-glow:rgba(214,170,80,.30)">
-  <svg class="ash-art" viewBox="0 0 400 300" aria-hidden="true" focusable="false"><g class="ash-drift"><rect x="70" y="80" width="260" height="150" rx="16"/><rect x="82" y="62" width="14" height="10" rx="2"/><rect x="82" y="238" width="14" height="10" rx="2"/><rect x="112" y="62" width="14" height="10" rx="2"/><rect x="112" y="238" width="14" height="10" rx="2"/><rect x="142" y="62" width="14" height="10" rx="2"/><rect x="142" y="238" width="14" height="10" rx="2"/><rect x="172" y="62" width="14" height="10" rx="2"/><rect x="172" y="238" width="14" height="10" rx="2"/><rect x="202" y="62" width="14" height="10" rx="2"/><rect x="202" y="238" width="14" height="10" rx="2"/><rect x="232" y="62" width="14" height="10" rx="2"/><rect x="232" y="238" width="14" height="10" rx="2"/><rect x="262" y="62" width="14" height="10" rx="2"/><rect x="262" y="238" width="14" height="10" rx="2"/><rect x="292" y="62" width="14" height="10" rx="2"/><rect x="292" y="238" width="14" height="10" rx="2"/><rect x="322" y="62" width="14" height="10" rx="2"/><rect x="322" y="238" width="14" height="10" rx="2"/><path d="M180 120v70l60-35z"/></g><path class="ash-dash" d="M40 270h320"/></svg>
+  <svg class="ash-art ash-va" viewBox="0 0 400 300" aria-hidden="true" focusable="false"><g class="ash-drift"><rect x="70" y="80" width="260" height="150" rx="16"/><rect x="82" y="62" width="14" height="10" rx="2"/><rect x="82" y="238" width="14" height="10" rx="2"/><rect x="112" y="62" width="14" height="10" rx="2"/><rect x="112" y="238" width="14" height="10" rx="2"/><rect x="142" y="62" width="14" height="10" rx="2"/><rect x="142" y="238" width="14" height="10" rx="2"/><rect x="172" y="62" width="14" height="10" rx="2"/><rect x="172" y="238" width="14" height="10" rx="2"/><rect x="202" y="62" width="14" height="10" rx="2"/><rect x="202" y="238" width="14" height="10" rx="2"/><rect x="232" y="62" width="14" height="10" rx="2"/><rect x="232" y="238" width="14" height="10" rx="2"/><rect x="262" y="62" width="14" height="10" rx="2"/><rect x="262" y="238" width="14" height="10" rx="2"/><rect x="292" y="62" width="14" height="10" rx="2"/><rect x="292" y="238" width="14" height="10" rx="2"/><rect x="322" y="62" width="14" height="10" rx="2"/><rect x="322" y="238" width="14" height="10" rx="2"/><path d="M180 120v70l60-35z"/></g><path class="ash-dash" d="M40 270h320"/></svg>
   <div class="ash-in">
     <div class="ash-crumb"><a href="/atlas/">Nephrology Visual Atlas</a> › Video Lessons</div>
     <h1>Video <em>Lessons</em></h1>

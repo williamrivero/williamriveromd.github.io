@@ -179,14 +179,17 @@ html[data-theme="dark"] .m3-dot .n,html[data-theme="dark"] .m3-parts .n,html[dat
  pointer-events:none;fill:none;stroke:var(--ash-acc);stroke-width:1.4;opacity:.3}
 .ash-art .ash-nuc,.ash-art .ash-dot{fill:var(--ash-acc);stroke:none;opacity:.7}
 .ash-art .ash-dash{stroke-dasharray:3 7;opacity:.6}
+.ash-art.ash-home{width:min(36vw,430px);right:max(-20px,calc((100vw - 1280px)/2 - 10px));transform:translateY(-50%)}
 .ash-spin{transform-origin:200px 150px;transform-box:view-box;animation:ash-spin 40s linear infinite}
 .ash-sweep{transform-origin:200px 40px;transform-box:view-box;animation:ash-sweep 7s ease-in-out infinite alternate}
 .ash-drift{animation:ash-drift 18s ease-in-out infinite alternate}
+.ash-scan{animation:ash-scan 9s ease-in-out infinite alternate}
 @keyframes ash-spin{to{transform:rotate(360deg)}}
 @keyframes ash-sweep{from{transform:rotate(-34deg)}to{transform:rotate(34deg)}}
 @keyframes ash-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-14px,10px,0)}}
-@media (prefers-reduced-motion:reduce){.ash-spin,.ash-sweep,.ash-drift{animation:none}}
-html[data-shade=epaper] .ash-spin,html[data-shade=epaper] .ash-sweep,html[data-shade=epaper] .ash-drift{animation:none}
+@keyframes ash-scan{from{transform:translate3d(0,0,0)}to{transform:translate3d(196px,0,0)}}
+@media (prefers-reduced-motion:reduce){.ash-spin,.ash-sweep,.ash-drift,.ash-scan{animation:none}}
+html[data-shade=epaper] .ash-spin,html[data-shade=epaper] .ash-sweep,html[data-shade=epaper] .ash-drift,html[data-shade=epaper] .ash-scan{animation:none}
 html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 40%,var(--ash-glow) 0%,transparent 70%),linear-gradient(135deg,#1e0f26 0%,#2a1338 42%,#121c3a 100%)}
 @media (max-width:760px){.ash{padding:22px 16px 0}.ash-art{width:300px;right:-90px;opacity:.18}.ash-sub{font-size:15px}}
 @media print{.ash{background:none;color:#111;padding:0 0 8px}.ash h1,.ash-sub,.ash-crumb a{color:#111}.ash h1::after,.ash-art,.ash-sibs,.ash-note,.ash-chips{display:none}}
@@ -201,7 +204,7 @@ html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 
 
 <!-- ATLAS-SUBHERO -->
 <section class="ash ash-3d" style="--ash-acc:#7fd6cf;--ash-glow:rgba(26,160,160,.34)">
-  <svg class="ash-art" viewBox="0 0 400 300" aria-hidden="true" focusable="false"><g class="ash-spin"><ellipse cx="200" cy="150" rx="120" ry="120"/><ellipse cx="200" cy="150" rx="92" ry="120"/><ellipse cx="200" cy="150" rx="58" ry="120"/><ellipse cx="200" cy="150" rx="22" ry="120"/><ellipse cx="200" cy="150" rx="120" ry="94"/><ellipse cx="200" cy="150" rx="120" ry="60"/><ellipse cx="200" cy="150" rx="120" ry="26"/></g><path class="ash-dash" d="M40 270 360 30"/></svg>
+  <svg class="ash-art ash-3d" viewBox="0 0 400 300" aria-hidden="true" focusable="false"><g class="ash-spin"><ellipse cx="200" cy="150" rx="120" ry="120"/><ellipse cx="200" cy="150" rx="92" ry="120"/><ellipse cx="200" cy="150" rx="58" ry="120"/><ellipse cx="200" cy="150" rx="22" ry="120"/><ellipse cx="200" cy="150" rx="120" ry="94"/><ellipse cx="200" cy="150" rx="120" ry="60"/><ellipse cx="200" cy="150" rx="120" ry="26"/></g><path class="ash-dash" d="M40 270 360 30"/></svg>
   <div class="ash-in">
     <div class="ash-crumb"><a href="/atlas/">Nephrology Visual Atlas</a> › 3D Models</div>
     <h1>3D <em>Models</em></h1>

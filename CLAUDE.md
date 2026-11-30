@@ -1266,6 +1266,7 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   twitter descriptions current with the counts, adds the canonical link, and writes an `ImageGallery` JSON-LD block
   (ATLAS-LD markers, before `</body>`) with one `ImageObject` per plate: name, its alt text as description, image URL,
   `#id` link, credit, copyright and license (`/terms`).
+- **Landing hero art (Nov 30 2026, Dr. Rivero: the nine empty boxes "said nothing about the page"):** the Overview hero's motif is a wire-mesh kidney (`KIDNEY` / `KLAT` / `KLON` and `MOTIF["home"]` in `tools/atlas/atlas_subhero.py`): the bean outline with latitude and longitude lines clipped to it, the hilum and ureter, three faint plate dots, and a scan line crossing it (`.ash-scan`, still for reduced motion and E-paper). `.ash-art.ash-home` sizes it so the whole bean fits the short hero. Changing the subhero CSS means rebuilding all five Atlas pages (radiology, pathology, videos, home, atlas).
 - **Look:** fonts are Inter (headings, labels, numbers) and Manrope (body), replacing Cormorant Garamond / DM Sans /
   DM Mono. Footer: "Nephrology Visual Atlas · All illustrations for clinical educational use" and
   "© 2026 renalcarematters.com · Terms of use". The top navbar brand reads EXPLORE.

@@ -124,14 +124,17 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
  pointer-events:none;fill:none;stroke:var(--ash-acc);stroke-width:1.4;opacity:.3}
 .ash-art .ash-nuc,.ash-art .ash-dot{fill:var(--ash-acc);stroke:none;opacity:.7}
 .ash-art .ash-dash{stroke-dasharray:3 7;opacity:.6}
+.ash-art.ash-home{width:min(36vw,430px);right:max(-20px,calc((100vw - 1280px)/2 - 10px));transform:translateY(-50%)}
 .ash-spin{transform-origin:200px 150px;transform-box:view-box;animation:ash-spin 40s linear infinite}
 .ash-sweep{transform-origin:200px 40px;transform-box:view-box;animation:ash-sweep 7s ease-in-out infinite alternate}
 .ash-drift{animation:ash-drift 18s ease-in-out infinite alternate}
+.ash-scan{animation:ash-scan 9s ease-in-out infinite alternate}
 @keyframes ash-spin{to{transform:rotate(360deg)}}
 @keyframes ash-sweep{from{transform:rotate(-34deg)}to{transform:rotate(34deg)}}
 @keyframes ash-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-14px,10px,0)}}
-@media (prefers-reduced-motion:reduce){.ash-spin,.ash-sweep,.ash-drift{animation:none}}
-html[data-shade=epaper] .ash-spin,html[data-shade=epaper] .ash-sweep,html[data-shade=epaper] .ash-drift{animation:none}
+@keyframes ash-scan{from{transform:translate3d(0,0,0)}to{transform:translate3d(196px,0,0)}}
+@media (prefers-reduced-motion:reduce){.ash-spin,.ash-sweep,.ash-drift,.ash-scan{animation:none}}
+html[data-shade=epaper] .ash-spin,html[data-shade=epaper] .ash-sweep,html[data-shade=epaper] .ash-drift,html[data-shade=epaper] .ash-scan{animation:none}
 html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 40%,var(--ash-glow) 0%,transparent 70%),linear-gradient(135deg,#1e0f26 0%,#2a1338 42%,#121c3a 100%)}
 @media (max-width:760px){.ash{padding:22px 16px 0}.ash-art{width:300px;right:-90px;opacity:.18}.ash-sub{font-size:15px}}
 @media print{.ash{background:none;color:#111;padding:0 0 8px}.ash h1,.ash-sub,.ash-crumb a{color:#111}.ash h1::after,.ash-art,.ash-sibs,.ash-note,.ash-chips{display:none}}
@@ -145,7 +148,7 @@ html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 
 </header>
 
 <section class="ash ash-px" style="--ash-acc:#f3a6c8;--ash-glow:rgba(214,90,150,.30)">
-  <svg class="ash-art" viewBox="0 0 400 300" aria-hidden="true" focusable="false"><g class="ash-drift"><circle cx="110" cy="90" r="34"/><circle cx="117" cy="85" r="11" class="ash-nuc"/><circle cx="190" cy="70" r="26"/><circle cx="195" cy="66" r="8" class="ash-nuc"/><circle cx="260" cy="120" r="38"/><circle cx="268" cy="114" r="12" class="ash-nuc"/><circle cx="150" cy="175" r="30"/><circle cx="156" cy="170" r="10" class="ash-nuc"/><circle cx="230" cy="215" r="32"/><circle cx="236" cy="210" r="10" class="ash-nuc"/><circle cx="320" cy="190" r="24"/><circle cx="325" cy="186" r="8" class="ash-nuc"/><circle cx="90" cy="230" r="22"/><circle cx="94" cy="227" r="7" class="ash-nuc"/><circle cx="300" cy="60" r="20"/><circle cx="304" cy="57" r="6" class="ash-nuc"/></g><path class="ash-dash" d="M60 150q70-60 140 0t140 0"/></svg>
+  <svg class="ash-art ash-px" viewBox="0 0 400 300" aria-hidden="true" focusable="false"><g class="ash-drift"><circle cx="110" cy="90" r="34"/><circle cx="117" cy="85" r="11" class="ash-nuc"/><circle cx="190" cy="70" r="26"/><circle cx="195" cy="66" r="8" class="ash-nuc"/><circle cx="260" cy="120" r="38"/><circle cx="268" cy="114" r="12" class="ash-nuc"/><circle cx="150" cy="175" r="30"/><circle cx="156" cy="170" r="10" class="ash-nuc"/><circle cx="230" cy="215" r="32"/><circle cx="236" cy="210" r="10" class="ash-nuc"/><circle cx="320" cy="190" r="24"/><circle cx="325" cy="186" r="8" class="ash-nuc"/><circle cx="90" cy="230" r="22"/><circle cx="94" cy="227" r="7" class="ash-nuc"/><circle cx="300" cy="60" r="20"/><circle cx="304" cy="57" r="6" class="ash-nuc"/></g><path class="ash-dash" d="M60 150q70-60 140 0t140 0"/></svg>
   <div class="ash-in">
     <div class="ash-crumb"><a href="/atlas/">Nephrology Visual Atlas</a> › Biopsy Cases</div>
     <h1>Kidney biopsy <em>cases</em></h1>

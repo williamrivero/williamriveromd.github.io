@@ -43,12 +43,25 @@ ICON = {  # small glyphs for the sibling pills, stroke currentColor
     "va": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
 }
 
+# the wire kidney of the Atlas landing hero: outline, then the mesh clipped to it
+KIDNEY = ("M252 42C176 42 122 76 108 116c-7 19 22 23 22 34 0 11-29 15-22 34 14 40 68 74 144 74 "
+          "70 0 104-46 104-108S322 42 252 42Z")
+KLAT = "".join(f'<path d="M112 {y}q110 {d} 254 0"/>' for y, d in ((82, -14), (116, -8), (150, 0), (184, 8), (218, 14)))
+KLON = "".join(f'<path d="M{x} 46q{b} 104 0 208"/>' for x, b in ((178, -20), (226, -8), (274, 4), (320, 14)))
+
 # faint motifs drawn on the right of the hero (viewBox 0 0 400 300)
 MOTIF = {
-    "home": ('<g class="ash-drift">'
-             + "".join(f'<rect x="{x}" y="{y}" width="92" height="62" rx="8"/>' for x, y in
-                       ((60, 50), (164, 50), (268, 50), (60, 124), (164, 124), (268, 124), (60, 198), (164, 198), (268, 198)))
-             + '</g><path class="ash-dash" d="M40 280 360 20"/>'),
+    # the Atlas itself: the kidney as a wire mesh with a slow scan line crossing it
+    # (Nov 30 2026, Dr. Rivero: the nine empty boxes said nothing about the page)
+    "home": ('<defs><clipPath id="ash-k"><path d="' + KIDNEY + '"/></clipPath></defs>'
+             '<g class="ash-drift">'
+             f'<path d="{KIDNEY}"/>'
+             f'<g clip-path="url(#ash-k)" opacity=".62">{KLAT}{KLON}</g>'
+             '<path d="M130 150q-20 10-28 30-8 20-6 48"/>'
+             + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" class="ash-dot"/>'
+                       for x, y, r in ((226, 116, 2.2), (274, 184, 1.8), (178, 184, 1.6)))
+             + '<g clip-path="url(#ash-k)"><g class="ash-scan"><path d="M150 24v252"/></g></g>'
+             '</g><path class="ash-dash" d="M86 272h268"/>'),
     "3d": ('<g class="ash-spin">'
            + "".join(f'<ellipse cx="200" cy="150" rx="{rx}" ry="120"/>' for rx in (120, 92, 58, 22))
            + "".join(f'<ellipse cx="200" cy="150" rx="120" ry="{ry}"/>' for ry in (94, 60, 26))
@@ -100,14 +113,17 @@ CSS = r"""
  pointer-events:none;fill:none;stroke:var(--ash-acc);stroke-width:1.4;opacity:.3}
 .ash-art .ash-nuc,.ash-art .ash-dot{fill:var(--ash-acc);stroke:none;opacity:.7}
 .ash-art .ash-dash{stroke-dasharray:3 7;opacity:.6}
+.ash-art.ash-home{width:min(36vw,430px);right:max(-20px,calc((100vw - 1280px)/2 - 10px));transform:translateY(-50%)}
 .ash-spin{transform-origin:200px 150px;transform-box:view-box;animation:ash-spin 40s linear infinite}
 .ash-sweep{transform-origin:200px 40px;transform-box:view-box;animation:ash-sweep 7s ease-in-out infinite alternate}
 .ash-drift{animation:ash-drift 18s ease-in-out infinite alternate}
+.ash-scan{animation:ash-scan 9s ease-in-out infinite alternate}
 @keyframes ash-spin{to{transform:rotate(360deg)}}
 @keyframes ash-sweep{from{transform:rotate(-34deg)}to{transform:rotate(34deg)}}
 @keyframes ash-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-14px,10px,0)}}
-@media (prefers-reduced-motion:reduce){.ash-spin,.ash-sweep,.ash-drift{animation:none}}
-html[data-shade=epaper] .ash-spin,html[data-shade=epaper] .ash-sweep,html[data-shade=epaper] .ash-drift{animation:none}
+@keyframes ash-scan{from{transform:translate3d(0,0,0)}to{transform:translate3d(196px,0,0)}}
+@media (prefers-reduced-motion:reduce){.ash-spin,.ash-sweep,.ash-drift,.ash-scan{animation:none}}
+html[data-shade=epaper] .ash-spin,html[data-shade=epaper] .ash-sweep,html[data-shade=epaper] .ash-drift,html[data-shade=epaper] .ash-scan{animation:none}
 html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 40%,var(--ash-glow) 0%,transparent 70%),linear-gradient(135deg,#1e0f26 0%,#2a1338 42%,#121c3a 100%)}
 @media (max-width:760px){.ash{padding:22px 16px 0}.ash-art{width:300px;right:-90px;opacity:.18}.ash-sub{font-size:15px}}
 @media print{.ash{background:none;color:#111;padding:0 0 8px}.ash h1,.ash-sub,.ash-crumb a{color:#111}.ash h1::after,.ash-art,.ash-sibs,.ash-note,.ash-chips{display:none}}
@@ -124,7 +140,7 @@ def hero(kind, title_html, sub, chips, note="", crumb=None):
         for k, t, href in SIBS)
     note_html = f'\n    <div class="ash-note" role="note">{note}</div>' if note else ""
     return f"""<section class="ash ash-{kind}" style="--ash-acc:{acc};--ash-glow:{glow}">
-  <svg class="ash-art" viewBox="0 0 400 300" aria-hidden="true" focusable="false">{MOTIF[kind]}</svg>
+  <svg class="ash-art ash-{kind}" viewBox="0 0 400 300" aria-hidden="true" focusable="false">{MOTIF[kind]}</svg>
   <div class="ash-in">
     <div class="ash-crumb">{crumb or ('<a href="/atlas/">Nephrology Visual Atlas</a> › ' + label)}</div>
     <h1>{title_html}</h1>
