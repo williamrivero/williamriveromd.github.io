@@ -131,6 +131,7 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
 @media print{.float-controls,.jc-float,.rcm-share,.rcm-share-slot{display:none!important;}}
 </style>
 <style id="jc-va-css">.jc-va{margin:18px 0 6px}.jc-va .jc-va-lbl{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--purple,#4B3280)}html[data-theme~="dark"] .jc-va .jc-va-lbl{color:#c9b6f2}.jc-va-dl{display:inline-block;margin-top:6px;font:700 13.5px Inter,system-ui,sans-serif;color:var(--purple,#4B3280);text-decoration:underline;text-underline-offset:3px}html[data-theme~="dark"] .jc-va-dl{color:#c9b6f2}@media print{.jc-va-dl{display:none}}</style>
+<style id="jc-adt-css">.jc-adt{margin:16px 0 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}.jc-adt>summary{cursor:pointer;list-style:none;padding:12px 16px;font:800 14px/1.3 Inter,system-ui,sans-serif;color:var(--purple,#4B3280)}.jc-adt>summary::-webkit-details-marker{display:none}.jc-adt>summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .15s}.jc-adt[open]>summary::before{transform:rotate(90deg)}.jc-adt dl{margin:0;padding:0 16px 14px}.jc-adt dt{font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5b6475);margin-top:10px}.jc-adt dd{margin:3px 0 0;font-size:15px}html[data-theme~="dark"] .jc-adt>summary{color:#c9b6f2}@media print{.jc-adt{border:0}}</style>
 <!-- JC-TOOLS-HEAD-START -->
 <script>(function(){try{if(!('speechSynthesis' in window))document.documentElement.classList.add('jc-no-tts')}catch(e){}})()</script>
 <noscript><style>.a-hero .in .hero-meta{padding-bottom:0!important}.jcv,.jcs-pill,.jcs-field{display:none!important}</style></noscript>
@@ -348,7 +349,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 
   <div class="box warn">
     <h3>Teaching point: two eGFRs, two different stories</h3>
-    <p style="margin:0">Creatinine-based eGFR fell about 11% with lorundrostat, but cystatin C eGFR fell only about 4.6%. Lorundrostat competes with creatinine for tubular secretion through the MATE1 transporter, so serum creatinine rises without any real fall in filtration. The investigators used cystatin C for this reason. The small remaining dip is the expected hemodynamic effect of lowering intraglomerular pressure, the same kind of dip seen when an ACE inhibitor, ARB or SGLT2 inhibitor is started. Whether it reverses after stopping, as those dips do, was not reported. See <a href="/guides/how-to-properly-assess-kidney-function.html">How to properly assess kidney function</a>.</p>
+    <p style="margin:0">Creatinine-based eGFR fell about 11% with lorundrostat, but cystatin C eGFR fell only about 4.6%. Lorundrostat competes with creatinine for tubular secretion through the MATE1 transporter, so serum creatinine rises without any real fall in filtration. The investigators used cystatin C for this reason. The small remaining dip is compatible with a hemodynamic effect of lowering intraglomerular pressure, the same kind of dip seen when an ACE inhibitor, ARB or SGLT2 inhibitor is started. Whether it reverses after stopping, as those dips do, was not reported. See <a href="/guides/how-to-properly-assess-kidney-function.html">How to properly assess kidney function</a>.</p>
   </div>
 </section>
 <section class="section" id="safety">
@@ -366,7 +367,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
     </tbody>
   </table></div>
   <p class="cap">Hyponatremia occurred at similar rates in both periods (no sodium below 125 mmol/L). Nine participants had a cystatin C eGFR fall of 25% or more; none fell 50% or more. There were no deaths and no meaningful change in cortisol.</p>
-  <p>The absolute risk increase for hyperkalemia was about 12 percentage points over 4 weeks, which is a number needed to harm of about 8. That figure comes from patients who started with potassium of 5.0 mmol/L or less and were checked often; in routine care, it would probably be higher.</p>
+  <p>The absolute risk increase for hyperkalemia was about 12 percentage points over 4 weeks, which is a number needed to harm of about 8 over 4 weeks. Treat that as a rough, descriptive figure: it comes from a small crossover trial with few events. It also comes from patients who started with potassium of 5.0 mmol/L or less and were checked often. In routine care, with less selected patients and less frequent checks, hyperkalemia may well be more common, which would make the number needed to harm smaller.</p>
 </section>
 <section class="section" id="trust">
 <h2>How far to trust it</h2>
@@ -377,7 +378,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
       <li>Standardized, unattended office BP with one device</li>
       <li>Albuminuria measured three ways, all pointing the same direction</li>
       <li>Cystatin C eGFR chosen to avoid the creatinine artifact</li>
-      <li>No period or carryover effect detected</li>
+      <li>Tests for period and carryover effects were negative (a negative test cannot fully exclude them)</li>
     </ul></div>
     <div class="box"><h3>Limitations</h3><ul>
       <li>Only 59 patients and 4 weeks per period</li>
@@ -398,7 +399,8 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
       <tr><td data-label="Outcome">Kidney and cardiovascular outcomes</td><td data-label="Certainty"><span class="cert n">No evidence yet</span></td><td data-label="Why">Not measured</td></tr>
     </tbody>
   </table></div>
-  <p class="cap">Certainty ratings are this appraisal's judgment, loosely modeled on GRADE.</p>
+  <p class="cap">Certainty ratings are this appraisal's editorial judgment for each outcome, informed by the GRADE domains (risk of bias, imprecision, inconsistency, indirectness and publication bias). They are not a formal GRADE evidence profile.</p>
+  <!-- ADT-START --><details class="jc-adt"><summary>Appraisal details</summary><dl><dt>Study design</dt><dd>Randomized, double-blind, placebo-controlled two-period crossover trial (phase 2).</dd><dt>Structured lens</dt><dd>RoB 2 for crossover trials: randomization, period and carryover effects, deviations from the intended treatment, missing data, outcome measurement and selective reporting.</dd><dt>Main concerns</dt><dd>Small and short; surrogate outcomes; patients with higher potassium excluded, so hyperkalemia is probably underestimated; sponsor-funded with company authors.</dd><dt>What it cannot establish</dt><dd>Whether lorundrostat protects the kidneys or heart, how it performs over months to years, or how often hyperkalemia occurs in unselected patients.</dd><dt>Certainty ratings</dt><dd>An editorial judgment for each outcome, informed by the GRADE domains; not a formal GRADE evidence profile.</dd></dl></details><!-- ADT-END -->
 </section>
 <section class="section" id="here">
 <h2>What it means in the Philippines</h2>

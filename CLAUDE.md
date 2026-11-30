@@ -1446,6 +1446,13 @@ Philippine practice. Guides stay the evergreen library; each entry ends with the
   number checked against the appraisal before placing. `python3 tools/journal_club/wire_visual_abstracts.py --src <folder>`
   writes `images/journal-club/va/<slug>.webp|-800.webp|.jpg` and a "Visual abstract" figure after the "In plain words" box
   (VA-START/END markers, download link). Then re-run `apply_study_tools.py` for the search index.
+- **Methods review (Codex, applied Nov 30 2026 at Dr. Rivero's request):** certainty ratings are labeled an editorial judgment
+  informed by the GRADE domains, not a formal GRADE profile (caption under every certainty table and on the landing page); the
+  checklist names the tool that fits each design (RoB 2 and its crossover version, ROBINS-I/E, QUADAS-3, PROBAST+AI, QUIPS); each
+  appraisal ends "How far to trust it" with a folded **Appraisal details** box (design, structured lens, main concerns, what it
+  cannot establish), written by `tools/journal_club/apply_appraisal_details.py` (ADT markers; edit the `D` dict). Wording rules
+  for new entries: "no association detected" is not "no effect"; odds ratios on different scales do not rank tests; mechanism
+  never raises certainty; separate practical suggestions from what the study showed; date regulatory status separately.
 - **Critical appraisal decides guide updates (Dr. Rivero, Nov 30 2026):** the landing page says so (note `#appraisal-updates`,
   the "Keep the guides current" card and a "How we keep it honest" rule). Keep that true: a new study changes a guide only
   after it has been appraised, and the change is listed under "What we changed on the site".
