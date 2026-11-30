@@ -219,7 +219,8 @@
           rOk: function () { var r = D.getElementById('rx'); return !r || r.classList.contains('rx-mode-explore'); } },
     // 1180 like Radiology, Biopsy and 3D, so iPad landscape gets the Lessons drawer and a full-width player instead of
     // three cramped columns with a separately scrolling list (Nov 30 2026, Dr. Rivero: odd left and right panels on iPad)
-    va: { bp: 1180, color: '#3b2a6e', l: ['.va-list', 'Lessons', '40%'] },
+    // the lesson notes (questions, teaching points, timestamped notes) open from the right like Findings (Nov 30 2026, Dr. Rivero)
+    va: { bp: 1180, color: '#3b2a6e', l: ['.va-list', 'Lessons', '40%'], r: ['.va-info', 'About this lesson', '52%', 'About'] },
     '3d': { bp: 1180, color: '#3b2a6e', l: ['.m3-list', 'Models', '52%'], r: ['.m3-info', 'About this model', '52%', 'About'],
           rOk: function () { var r = D.getElementById('m3'); return !r || !(r.classList.contains('m3-mode-quiz') || r.classList.contains('m3-mode-cards')); } }
   }[PAGE];
@@ -291,6 +292,11 @@
     side('l', CONF.l); if (CONF.r) side('r', CONF.r);
     D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); closeAll(); } }, true);
     // picking a category, case or model closes the left drawer, so the image is in view straight away
+    // a timestamp in the lesson notes (right drawer) jumps the video: close the drawer so the video is in view
+    D.addEventListener('click', function (e) {
+      var r = sides.r; if (!r || !r.on || !r.el || !r.el.classList.contains('atl-open')) return;
+      if (e.target.closest && e.target.closest('.va-ts')) setTimeout(closeAll, 140);
+    });
     D.addEventListener('click', function (e) {
       var l = sides.l; if (!l || !l.on || !l.el || !l.el.classList.contains('atl-open')) return;
       var t = e.target.closest && e.target.closest('button,a'); if (!t || !l.el.contains(t)) return;
