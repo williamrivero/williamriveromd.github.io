@@ -2,7 +2,8 @@
 """Floating language switch (ENG · TAG · CEB · KAP) on every page with translations (Nov 30 2026, Dr. Rivero).
 
 A page qualifies when it has the four header language chips (#glb-en … #glb-kap). The widget sits above the
-Auto/Light/Dim/Dark/E-paper button in the bottom-right .float-controls stack and drives the page's own chips.
+Auto/Light/Dim/Dark/E-paper button in the bottom-right .float-controls stack and drives the page's own chips,
+which a <style id="lang-hdr-hide"> in the head hides from the top navbar (the float is the only visible switch).
 
 The script is fingerprinted like guide-rail.js: edit assets/lang-float.js, then run this patcher. It writes
 assets/lang-float.<sha1[:10]>.js, prunes older copies and puts one deferred tag before the last </body>:
@@ -18,6 +19,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "assets"
 TAG_RE = re.compile(r'\s*<script src="(?:\.\./|/)assets/lang-float(?:\.[0-9a-f]{10})?\.js"[^>]*></script>')
+# The floating switch replaces the header chips (Nov 30 2026, Dr. Rivero: "We already have a circular widget for
+# language. Remove all lang toggles in the top navbar."). The chips stay in the DOM, hidden, because the float clicks
+# them and mirrors their active class; the style sits in <head> so they are hidden before first paint (no shift).
+# The second selector covers the older guides whose chips sit in the bar under the header (.guide-toggle-bar beside
+# the audience toggle, or .guide-lang-bar): it hides only the wrapper that holds the chips, never the audience toggle.
+HIDE_RE = re.compile(r'\s*<style id="lang-hdr-hide">.*?</style>', re.S)
+HIDE = ('<style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en)'
+        '{display:none!important}</style>')
 
 
 def fingerprint(write: bool) -> str:
@@ -38,13 +47,15 @@ def eligible(text: str) -> bool:
 
 
 def patch(text: str, tag: str) -> str:
-    stripped = TAG_RE.sub("", text)
+    stripped = HIDE_RE.sub("", TAG_RE.sub("", text))
     if not eligible(stripped):
         return stripped
     i = stripped.rfind("</body>")
     if i < 0:
         return stripped
-    return stripped[:i] + tag + "\n" + stripped[i:]
+    out = stripped[:i] + tag + "\n" + stripped[i:]
+    h = out.find("</head>")
+    return out[:h] + HIDE + "\n" + out[h:] if h >= 0 else out
 
 
 def main() -> None:

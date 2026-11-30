@@ -399,7 +399,10 @@
   }
   header.appendChild(scrim);
   header.appendChild(panel);
-  if (header.querySelector(".header-lang")) header.classList.add("rcm-has-lang");
+  // the chips are hidden where the floating language switch serves the page (lang-hdr-hide); then the phone header
+  // shows the section pill like every other page
+  var hl = header.querySelector(".header-lang");
+  if (hl && getComputedStyle(hl).display !== "none") header.classList.add("rcm-has-lang");
   header.classList.add("rcm-nav");
   if (getComputedStyle(header).position === "static") header.style.position = "relative";
 
