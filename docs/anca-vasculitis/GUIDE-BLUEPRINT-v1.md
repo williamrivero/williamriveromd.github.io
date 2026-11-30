@@ -7,8 +7,8 @@
 **Slug:** `guides/anca-vasculitis.html` · canonical `https://renalcarematters.com/guides/anca-vasculitis`
 **Shape:** Dual-mode guide (Patients & Families · Clinicians), four languages in patient mode, clinician mode English-only
 **Category on the guides index:** Nephrology & Kidney Disease › `glomerular` sub-group (`neph-glomerular`), icon `kidney` (or a new `vessel` glyph)
-**Version:** 1.0 · evidence search date November 30, 2026
-**Status:** Draft built to the site's medical teaching standard. **Not yet medically signed off.** Every statement marked ⚑ needs Dr. Rivero's check against the KDIGO text before the guide goes live.
+**Version:** 1.1 · evidence search date November 30, 2026 · KDIGO statements checked against the KDIGO website and the corrected guideline PDF (kdigo.org, November 30, 2026)
+**Status:** Draft built to the site's medical teaching standard. **Not yet medically signed off.** Statements still marked ⚑ need Dr. Rivero's decision before the guide goes live; KDIGO wording is now quoted from the guideline (v1.1).
 
 ---
 
@@ -20,6 +20,21 @@
 | 2 | ANCA vasculitis is covered only in passing: `nephritic-syndromes.html` (RPGN work-up), `anti-gbm-disease.html` (double-positive disease), `complement-targeted-therapy-kidney-disease.html` (avacopan), and the pediatric Academy module. | One page that owns the topic; the others link to it. |
 | 3 | **KDIGO's response to the ADVOCATE retraction** (Rovin et al., *Kidney International* 2026;110:1335–1336). | A dedicated, dated "Where avacopan stands" box: what happened, what is still pending, and what KDIGO said it will do. |
 | 4 | **The polyarteritis nodosa case** (Van Wynsberghe et al., *Kidney International* 2026;110:1615–1616): renal microaneurysms first read as pyelonephritis. | A section on telling small-vessel from medium-vessel disease, built around the case. |
+
+---
+
+### 0.0 KDIGO website check (November 30, 2026)
+
+- The guidelines index (kdigo.org/guidelines/) lists 18 guidelines with no status, update or notice lines. The ANCA vasculitis page has no banner, notice or update about ADVOCATE, the retraction or the Evidence Review Team. It still describes the 2024 update as covering avacopan "as an alternative to glucocorticoids."
+- The page lists the March 2024 *Kidney International Supplements* guideline (a focused update of the AAV chapter of the 2021 Glomerular Diseases guideline), the Executive Summary, both corrigenda (Figures 6–8 and 13; Practice Points 9.3.1.9 and 9.3.3.1), the Top 10 Takeaways for Clinicians, and a new **KDOQI US commentary (April 2026)**. It does not say the guideline is under review.
+- So the only public KDIGO position on avacopan after the retraction is the *Kidney International* editorial [R11]. The guide should say exactly that, and re-check the KDIGO page whenever the avacopan box is reviewed.
+
+Document links (KDIGO):
+- Guideline PDF (corrected): https://kdigo.org/wp-content/uploads/2024/05/KDIGO-2024-ANCA-Vasculitis-Guideline-Update.pdf
+- Executive Summary: https://kdigo.org/wp-content/uploads/2024/01/KDIGO-2024-ANCA-Vasculitis-Guideline-Update-Executive-Summary.pdf
+- Corrigendum: https://kdigo.org/wp-content/uploads/2024/01/KDIGO-2024-ANCA-Vasculitis-Guideline-Corrigendum.pdf
+- Top 10 Takeaways: https://kdigo.org/wp-content/uploads/2024/01/KDIGO-2024-AAV-Guideline-Top-10-Takeaways-for-Clinicians-1.pdf
+- KDOQI commentary (Almaani, Ayoub & Geetha, 2026): https://kdigo.org/wp-content/uploads/2026/04/KDOQI-Commentary-KDIGO-2024-ANCA-Vasculitis-Guideline.pdf
 
 ---
 
@@ -137,7 +152,7 @@ Infection or inflammation primes neutrophils so MPO/PR3 move to the cell surface
 
 - Renal: active sediment (dysmorphic red cells, red cell casts), subnephrotic proteinuria, rising creatinine; pulmonary–renal syndrome.
 - Same-day MPO/PR3-ANCA and anti-GBM; C3/C4 normal in AAV.
-- KDIGO 2024: do not delay immunosuppression solely for biopsy when presentation is compatible and ANCA is positive, especially if deteriorating [R1].
+- **KDIGO Practice Point 9.1.1:** in suspected small-vessel vasculitis with positive MPO- or PR3-ANCA, "waiting for a kidney biopsy to be performed or reported should not delay starting immunosuppressive therapy" [R1].
 - Biopsy: pauci-immune necrotizing crescentic GN; Berden classes focal / crescentic / mixed / sclerotic, prognostic at 1 and 5 years [R23].
 - **Calculator card here:** ANCA Renal Risk Score (normal glomeruli N0 >25% / N1 10–25% = 4 / N2 <10% = 6; interstitial fibrosis and tubular atrophy T1 >25% = 2; eGFR ≤15 = 3; low 0, intermediate 2–7, high 8–11; 36-month ESKD 0%, 26%, 68% in training and 0%, 27%, 78% in validation) [R24]. Note the improved score (Bate 2024) [R25]. Both predict kidney survival, not patient survival, and do not decide treatment.
 - Philippine note: the send-out map (which lab runs ANCA/anti-GBM, turnaround, pathology with immunofluorescence and electron microscopy); link the nephritic-syndromes "send-out map" box rather than duplicating it.
@@ -170,11 +185,16 @@ Figure: side-by-side "small vs medium vessel" schematic (see Section 6, F4).
 
 ### 4.7 C5 · Induction
 
-- **KDIGO 2024 Recommendation 9.3.1.1:** glucocorticoids in combination with rituximab or cyclophosphamide for new-onset AAV ⚑ (quote the grade exactly from the guideline). Rituximab preferred in children and adolescents and in people concerned about fertility [R1].
+- **KDIGO 2024 Recommendation 9.3.1.1 (1B):** "We recommend that glucocorticoids in combination with rituximab or cyclophosphamide be used as initial treatment of new-onset AAV" [R1].
+- **Practice Point 9.3.1.2:** with serum creatinine >4 mg/dL, data for rituximab are limited; cyclophosphamide with glucocorticoids, or rituximab plus cyclophosphamide, can be considered [R1].
+- **Practice Point 9.3.1.3 / Figure 7 (choosing the agent):** rituximab preferred for children and adolescents, premenopausal women and men concerned about fertility, frail older adults, when glucocorticoid-sparing matters most, relapsing disease and PR3-ANCA disease; cyclophosphamide preferred in severe GN (creatinine >4 mg/dL [354 µmol/L]) [R1]. (The PDF text layer runs the two columns together; confirm the column placement against the figure image before build.)
+- **Practice Point 9.3.1.4 / Figure 8:** oral vs intravenous cyclophosphamide [R1].
+- **Practice Point 9.3.1.5:** "Consider discontinuation of immunosuppressive therapy after 3 months in patients who remain on dialysis" and have no extrarenal disease [R1].
+- **Practice Point 9.3.1.6 / Figure 9:** oral prednisolone taper, including the PEXIVAS reduced-dose schedule; rapid tapering preferred [R1].
 - **RAVE** (197 ANCA-positive patients): remission 64% with rituximab vs 53% with cyclophosphamide, noninferior; in relapsing disease 67% vs 42% [R5].
 - **RITUXVAS** (44 patients, median age 68, GFR 18): sustained remission 76% vs 82%, no difference; adverse events similar [R6].
 - **CYCLOPS:** pulse vs daily oral cyclophosphamide, remission 88.1% vs 87.7%; cumulative dose 8.2 vs 15.9 g; less leukopenia (HR 0.41); more relapses after pulse [R7].
-- **Glucocorticoid dose:** PEXIVAS reduced-dose regimen noninferior for death or ESKD (27.9% vs 25.5%) with fewer serious infections in year one (incidence rate ratio 0.69) [R3]; LoVAS (140 patients, median age 73) reduced vs high-dose with rituximab: remission 71.0% vs 69.2%, serious adverse events 18.8% vs 36.9%, serious infections 7.2% vs 20.0% [R9] ⚑ (state LoVAS's exclusion criteria before generalizing to severe GN).
+- **Glucocorticoid dose:** PEXIVAS reduced-dose regimen noninferior for death or ESKD (27.9% vs 25.5%) with fewer serious infections in year one (incidence rate ratio 0.69) [R3]; LoVAS (140 patients, median age 73) reduced vs high-dose with rituximab: remission 71.0% vs 69.2%, serious adverse events 18.8% vs 36.9%, serious infections 7.2% vs 20.0% [R9]. KDIGO notes LoVAS enrolled Japanese patients, mostly MPO-ANCA, and **excluded severe glomerulonephritis and alveolar hemorrhage (oxygen >2 L/min)**, so its result does not extend to severe kidney disease [R1].
 - Doses: show only the regimens as the trials and KDIGO state them, in a table labeled with the source; no house doses.
 
 Algorithm figure F3 (journal style): new AAV → severity → induction choice → plasma exchange decision → maintenance.
@@ -184,13 +204,14 @@ Algorithm figure F3 (journal style): new AAV → severity → induction choice �
 - **MEPEX** (137 patients, creatinine >5.8 mg/dL): dialysis-independent at 3 months 69% vs 49%; ESKD at 12 months 19% vs 43%; survival similar [R10].
 - **PEXIVAS** (704 patients): death or ESKD 28.4% vs 31.0%, HR 0.86, not significant [R3].
 - **Walsh 2022 meta-analysis** (9 trials, 1,060 participants): no important effect on mortality (RR 0.90); lower 12-month ESKD (RR 0.62, 95% CI 0.39–0.98); more serious infections (RR 1.27); moderate certainty [R4].
-- **KDIGO 2024 Practice Point 9.3.1.9 (as corrected):** consider plasma exchange for creatinine >3.4 mg/dL (300 µmol/L), dialysis need or rapidly rising creatinine, and diffuse alveolar hemorrhage with hypoxemia [R1, R2]. Ungraded practice point: say so.
+- **KDIGO 2024 Practice Point 9.3.1.9 (as corrected):** consider plasma exchange for serum creatinine >3.4 mg/dL (>300 µmol/L), patients requiring dialysis or with rapidly rising creatinine, and diffuse alveolar hemorrhage with hypoxemia [R1, R2]. KDIGO assigns no grades to practice points: say so.
+- **Practice Point 9.3.1.10:** add plasma exchange for ANCA and anti-GBM overlap [R1]. **Practice Points 9.4.1.1–9.4.1.2 (refractory disease, alveolar hemorrhage):** increase glucocorticoids or switch between rituximab and cyclophosphamide, and consider plasma exchange [R1].
 - Reasoning: the benefit is absolute-risk dependent (greater with higher baseline creatinine); the cost is infection. Link `calc-plasma-volume.html`.
 - Philippine note: plasma exchange availability is center-dependent; early transfer.
 
 ### 4.9 C7 · Where avacopan stands (dated box; update when KDIGO acts)
 
-**What KDIGO 2024 said.** Practice Point 9.3.1.7: avacopan may be used as an alternative to glucocorticoids during induction, as an implementation consideration to Recommendation 9.3.1.1, based on ADVOCATE [R1, R8, R11].
+**What KDIGO 2024 said.** Practice Point 9.3.1.7: "Avacopan may be used as an alternative to glucocorticoids"; KDIGO adds that patients at higher risk of glucocorticoid toxicity may benefit most. It was an implementation consideration to Recommendation 9.3.1.1, based on ADVOCATE [R1, R8, R11]. As of November 30, 2026, the KDIGO guideline page still carries this wording with no notice; the editorial is KDIGO's only public update [R11].
 
 **What happened in 2026** (from the KDIGO editorial and the primary notices):
 
@@ -213,16 +234,20 @@ Algorithm figure F3 (journal style): new AAV → severity → induction choice �
 - **MAINRITSAN** (115 patients): major relapse at 28 months 5% with rituximab vs 29% with azathioprine (HR 6.61 for azathioprine) [R15].
 - **MAINRITSAN3** (97 patients): extended rituximab, relapse-free survival at 28 months 96% vs 74% with placebo [R16].
 - **RITAZAREM** (relapsing disease): rituximab superior to azathioprine (HR 0.41); serious adverse events 22% vs 36% [R17].
-- KDIGO 2024 maintenance agents and duration ⚑ (quote the practice point; do not paraphrase a duration from memory).
-- ANCA titers: a rise alone is not a reason to treat; pair with clinical and urinary review ⚑ (quote KDIGO wording).
+- **KDIGO Recommendation 9.3.2.1 (1C):** "We recommend maintenance therapy with either rituximab, or azathioprine and low-dose glucocorticoids" after induction [R1].
+- **Practice Point 9.3.2.1:** "Following rituximab induction, maintenance immunosuppressive therapy should be given to most patients." **9.3.2.2:** "The optimal duration of remission therapy is between 18 months and 4 years after induction of remission." **9.3.2.3:** weigh relapse risk before stopping, and tell patients to seek care promptly if symptoms return [R1].
+- **Practice Point 9.3.2.4:** mycophenolate mofetil or methotrexate may replace azathioprine if it is not tolerated; "Methotrexate should not be used for patients with a GFR <60 ml/min per 1.73 m2." **9.3.2.5 / Figure 13:** rituximab favored for relapsing disease, PR3-ANCA and frail older adults; azathioprine for allergy to rituximab, low baseline IgG or limited rituximab access. **9.3.2.6 / Figure 14:** doses and durations [R1].
+- **Relapse, Practice Point 9.3.3.1 (corrected):** "Patients with relapsing disease should be reinduced (Recommendation 9.3.1.1.), preferably with rituximab" [R1, R2].
+- **ANCA monitoring, Practice Point 9.2.3.1:** persistent ANCA, a rising level, or conversion from negative to positive may predict relapse and should inform treatment decisions [R1]. Phrase it as KDIGO does: a signal to look harder, alongside clinical and urine review.
 - Relapse vs damage: active sediment and new proteinuria vs stable scarring.
 
 ### 4.11 C9 · Infection prevention and long-term care
 
-- *Pneumocystis jirovecii* pneumonia (PJP) prophylaxis: in rheumatic disease on prolonged high-dose glucocorticoids, trimethoprim-sulfamethoxazole was associated with lower 1-year PJP incidence (adjusted HR 0.07); PJP mortality 36.7%; number needed to treat 52 vs number needed to harm for serious reaction 131 [R18] (observational; KDIGO prophylaxis point ⚑). Link drug page `sulfamethoxazole-trimethoprim`; kidney dose adjustment per the drug page.
-- Hepatitis B screening before rituximab; immunoglobulin levels on repeated rituximab ⚑; vaccines (link `viral-infections-vaccinations-ckd.html`).
+- *Pneumocystis jirovecii* pneumonia (PJP) prophylaxis: in rheumatic disease on prolonged high-dose glucocorticoids, trimethoprim-sulfamethoxazole was associated with lower 1-year PJP incidence (adjusted HR 0.07); PJP mortality 36.7%; number needed to treat 52 vs number needed to harm for serious reaction 131 [R18] (observational). KDIGO's rationale text (not a numbered practice point) advises low-dose trimethoprim-sulfamethoxazole "for the duration of the cyclophosphamide course or for 6 months following rituximab induction," with longer use considered for repeated rituximab [R1]. Link drug page `sulfamethoxazole-trimethoprim`; kidney dose adjustment per the drug page.
+- Hepatitis B: KDIGO lists HBV and HCV reactivation as a long-term risk that differs between agents but gives no screening instruction [R1]; the US rituximab label's boxed warning says to screen all patients for HBV before starting and to monitor during and after treatment [R34]. Immunoglobulin G at baseline and every 6 months on rituximab (KDIGO rationale text) [R1]. Vaccines: link `viral-infections-vaccinations-ckd.html`.
 - Cumulative cyclophosphamide (bladder, malignancy, fertility); glucocorticoid toxicity (bone, glucose, cataract).
-- Dialysis-dependent at presentation: recovery possible for months; when to stop immunosuppression ⚑ (KDIGO wording). Transplant timing after sustained remission ⚑.
+- Dialysis-dependent at presentation: Practice Point 9.3.1.5, consider stopping immunosuppression after 3 months on dialysis without extrarenal disease [R1].
+- **Transplant, Practice Point 9.4.2.1:** delay transplantation until complete clinical remission for at least 6 months; persistent ANCA should not delay it. AAV recurs after transplant at about 0.02–0.03 per patient-year, unaffected by remission length or pre-transplant ANCA status [R1].
 - Cardiovascular risk is raised after AAV; blood pressure and lipids per CKD care.
 
 ### 4.12 C10 · Prognosis and the Philippine setting
@@ -231,7 +256,7 @@ Algorithm figure F3 (journal style): new AAV → severity → induction choice �
 - Practical: send-out serology turnaround, biopsy access, rituximab cost and access ⚑ (no unverified prices; link the Drug Index product list), PhilHealth/HMO coverage ⚑ (verify before stating).
 
 ### 4.13 Pediatric note
-One paragraph linking `academy/attending-pediatric-nephrologist-12-lupus-vasculitis.html`; rituximab preferred in children (KDIGO 2024) [R1]; adult trial data extrapolated.
+One paragraph linking `academy/attending-pediatric-nephrologist-12-lupus-vasculitis.html`; KDIGO Figure 7 lists children and adolescents among those in whom rituximab is preferred [R1]; adult trial data are extrapolated.
 
 ---
 
@@ -299,9 +324,10 @@ All figures: `<figcaption>` with `.fig-desc` and `fig-abbrevs`; `© renalcaremat
 
 ## 10. Open items for Dr. Rivero
 
-1. Exact wording and grades of KDIGO 2024 Rec 9.3.1.1, the maintenance-duration and ANCA-monitoring practice points, the PJP prophylaxis point, and the transplant-timing point (KDIGO site could not be fetched during this draft).
+1. ~~KDIGO wording and grades~~ **Resolved in v1.1** from the corrected guideline PDF (Rec 9.3.1.1 1B; Rec 9.3.2.1 1C; PPs 9.1.1, 9.2.3.1, 9.3.1.2–9.3.1.10, 9.3.2.1–9.3.2.6, 9.3.3.1, 9.4.1.1–9.4.1.2, 9.4.2.1). Remaining check: Figure 7 column placement against the figure image.
 2. The practice phrasing in the avacopan box (C7): the sources give no recommendation.
-3. LoVAS exclusion criteria before generalizing reduced-dose steroids to severe GN.
+3. ~~LoVAS exclusions~~ **Resolved in v1.1:** severe GN and alveolar hemorrhage were excluded (KDIGO text).
+6. Whether to cite the KDOQI US commentary (April 2026) and the UK and Ireland Vasculitis Society (UKIVAS) statement on avacopan (May 1, 2026) in the avacopan box; both found during the KDIGO check, not yet reviewed.
 4. Philippine specifics: rituximab access and cost, PhilHealth/HMO coverage, plasma exchange centers.
 5. Hepatitis B-associated PAN: one line or a short subsection.
 
@@ -342,3 +368,4 @@ All figures: `<figcaption>` with `.fig-desc` and `fig-abbrevs`; `© renalcaremat
 31. **[R31]** Guillevin, L., Lhote, F., Gayraud, M., Cohen, P., Jarrousse, B., Lortholary, O., Thibult, N., & Casassus, P. (1996). Prognostic factors in polyarteritis nodosa and Churg-Strauss syndrome: A prospective study in 342 patients. *Medicine*, *75*(1), 17–28. https://doi.org/10.1097/00005792-199601000-00003
 32. **[R32]** Guillevin, L., Pagnoux, C., Seror, R., Mahr, A., Mouthon, L., Toumelin, P. L., & French Vasculitis Study Group (FVSG). (2011). The Five-Factor Score revisited: Assessment of prognoses of systemic necrotizing vasculitides based on the French Vasculitis Study Group (FVSG) cohort. *Medicine*, *90*(1), 19–27. https://doi.org/10.1097/MD.0b013e318205a4c6
 33. **[R33]** Weiß, M., Baker, M. L., Budiman, T., Lerner, G., Shelar, A., Moledina, D. G., Kakade, V. R., & Cantley, L. G. (2026). Resident immune cell neighborhoods associate with protein kinase pRIPK3 and fatty acid ligase FACL4 expression during cell injury in ANCA associated vasculitis and lupus nephritis. *Kidney International*, *110*, 1582–1587. https://doi.org/10.1016/j.kint.2026.07.031 (author list and pages from the article PDF; confirm issue number in PubMed)
+34. **[R34]** U.S. Food and Drug Administration. (2026). *RIABNI (rituximab-arrx) injection: Prescribing information* (Version 13, effective October 1, 2026) [Drug label]. DailyMed. https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=da1c4de7-0e5b-4f72-97ec-7a8d368f085f
