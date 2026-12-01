@@ -9,7 +9,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj iukor6e iz3bdw3 i8klwb7 cxq9bpt j6z7rhe juq3f1e joa4zqd js9w7ak j9mozki jup97ys jcb90q0 jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj iukor6e iz3bdw3 i8klwb7 cxq9bpt j6z7rhe juq3f1e joa4zqd js9w7ak j9mozki jup97ys jqol95t jcb90q0');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -1955,9 +1955,9 @@ html[data-theme="dark"] .hero em[style*="--gold-light"]{color:#f0c25a!important}
 </script>
 <script src="../assets/ckd-anemia-2026.js"></script>
 <link rel="stylesheet" href="../assets/ckd-anemia-2026.css">
-<style id="rx-css">.rx{white-space:nowrap}.rx[data-rx]::after,.rx[data-rx-nr]::after{content:"";display:inline-block;font-size:.72em;width:3.6em;margin-left:.4em;height:1px;vertical-align:baseline}html.rxa-on .rx::after{content:none}@media print{.rx::after{content:none!important}}</style>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
+<style id="rx-css">.rx{white-space:nowrap}.rx[data-rx]::after,.rx[data-rx-nr]::after{content:"";display:inline-block;font-size:.72em;width:3.6em;margin-left:.4em;height:1px;vertical-align:baseline}html.rxa-on .rx::after{content:none}@media print{.rx::after{content:none!important}}</style>
 </head>
 <body>
 <script>/* pre-paint physician-mode restore — class applied before first paint, zero CLS.
@@ -2847,7 +2847,7 @@ try{(function(){var v=localStorage.getItem('wgmr-anemia-mode');if(v===null){var 
 <p class="calc-disclaimer">Source: <a href="https://kdigo.org/wp-content/uploads/2026/04/KDIGO-2026-Anemia-in-CKD-Guideline.pdf">KDIGO 2026 Anemia in CKD</a>, recommendations 2.1–2.4 and 3.2.1–3.3.1; practice points 2.2–2.8 and 3.4.1.2–3.4.3.5. Reviewed November 6, 2026. Apply clinical judgment and the locally approved product label.</p></section>
 
 <!-- §6 ESA THERAPY -->
-<section class="section mode-physician" id="clin-esa"><h2>ESA Therapy</h2><div style="overflow-x:auto"><table class="lab-table"><thead><tr><th>Agent</th><th>Adult non-dialysis CKD examples</th><th>Adult HD/PD examples</th></tr></thead><tbody><tr><td><span class="rx" data-rx="epoetin-alfa">Epoetin alfa</span> / beta</td><td>About 50 U/kg once or twice weekly; adapt to regional product label.</td><td>50–100 U/kg three times weekly; confirm product and route.</td></tr><tr><td><span class="rx" data-rx-nr="darbepoetin alfa">Darbepoetin</span></td><td>0.45 µg/kg weekly, or 40–100 µg every 2–4 weeks, individualized.</td><td>0.45 µg/kg weekly or 0.75 µg/kg every 2 weeks.</td></tr><tr><td>Methoxy polyethylene glycol–<span class="rx" data-rx="epoetin-beta">epoetin beta</span> (CERA)</td><td>0.6 µg/kg every 2 weeks; other monthly regimens are product-specific.</td><td>0.6 µg/kg every 2 weeks; conversion and monthly maintenance require product-label review.</td></tr></tbody></table></div><p>Examples are from KDIGO 2026 Table 7 (S55), not interchangeable prescriptions. Do not infer injection frequency from a weekly total or switch products using an unvalidated ratio. Use the locally approved label, route, vial strengths, and facility protocol.</p><p style="font-size:12px;color:var(--text-muted);margin-top:8px;"><strong>Philippine brands (FDA Philippines registry data, as of November 16, 2026):</strong> epoetin alfa (Eposino® and other registered brands, including biosimilars), epoetin beta (Recormon®), methoxy polyethylene glycol–epoetin beta (Mircera®). Eprex® and darbepoetin alfa (Nesp®, Aranesp®) were not found in that data, which may be incomplete. Products are not interchangeable unit-for-unit; confirm local registration and label.</p>
+<section class="section mode-physician" id="clin-esa"><h2>ESA Therapy</h2><div style="overflow-x:auto"><table class="lab-table"><thead><tr><th>Agent</th><th>Adult non-dialysis CKD examples</th><th>Adult HD/PD examples</th></tr></thead><tbody><tr><td><span class="rx" data-rx="epoetin-alfa">Epoetin alfa</span> / beta</td><td>About 50 U/kg once or twice weekly; adapt to regional product label.</td><td>50–100 U/kg three times weekly; confirm product and route.</td></tr><tr><td><span class="rx" data-rx-nr="darbepoetin alfa">Darbepoetin</span></td><td>0.45 µg/kg weekly, or 40–100 µg every 2–4 weeks, individualized.</td><td>0.45 µg/kg weekly or 0.75 µg/kg every 2 weeks.</td></tr><tr><td>Methoxy polyethylene glycol–<span class="rx" data-rx="epoetin-beta">epoetin beta</span> (CERA)</td><td>0.6 µg/kg every 2 weeks; other monthly regimens are product-specific.</td><td>0.6 µg/kg every 2 weeks; conversion and monthly maintenance require product-label review.</td></tr></tbody></table></div><p>Examples are from KDIGO 2026 Table 7 (S55), not interchangeable prescriptions. Do not infer injection frequency from a weekly total or switch products using an unvalidated ratio. Use the locally approved label, route, vial strengths, and facility protocol.</p><p style="font-size:12px;color:var(--text-muted);margin-top:8px;"><strong>Philippine brands (FDA Philippines registry data, as of November 16, 2026):</strong> epoetin alfa (Eposino® and other registered brands, including biosimilars), epoetin beta (Recormon®), methoxy polyethylene glycol–epoetin beta (Mircera®). Eprex® (epoetin alfa, BR-702) and Nesp® (darbepoetin alfa, BR-1018 and BR-1019) are also registered on the FDA Philippines verification portal; our crawl of that portal misses some biologic registrations. Products are not interchangeable unit-for-unit; confirm local registration and label.</p>
 <h3 style="font-size:15px;font-weight:700;color:var(--navy);margin:24px 0 14px;">Key ESA Risks</h3>
 <div class="two-col">
 <div class="feature-card">
@@ -4270,7 +4270,7 @@ function switchAnemUnit(u){
   </svg>
 </button>
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.classList.toggle('visible',window.scrollY>300);},{passive:true});})();</script>
-<script src="../assets/symptom-widget.cbaa9c2257.js" defer></script>
+<script src="../assets/symptom-widget.41978ee8a0.js" defer></script>
 <script src="../assets/image-lightbox.js" defer></script>
 <!-- Floating dark + desktop toggles (relocated from the lang-bar strip) -->
 <!-- Floating desktop/mobile toggle (bottom-left, under print) -->
@@ -4291,7 +4291,7 @@ function switchAnemUnit(u){
 <script src="../assets/guide-rail.5e6e920d39.js" defer></script>
 <script src="../assets/academy-focus.7ebb2a5101.js" defer></script>
 <script src="../assets/academy-glossary.fc683efffe.js" defer></script>
-<script src="../assets/drug-avail.f0025986be.js" defer></script>
 <script src="../assets/lang-float.3c91f7b3ec.js" defer></script>
+<script src="../assets/drug-avail.65ed94919b.js" defer></script>
 </body>
 </html>

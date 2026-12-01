@@ -45,7 +45,7 @@
     en:  { btn: 'Symptom Check', title: 'Symptom Checker', close: 'Close' },
     tl:  { btn: 'Pagsusuri ng Sintomas', title: 'Pagsusuri ng Sintomas', close: 'Isara' },
     ceb: { btn: 'Pagsusi sa Sintomas',   title: 'Pagsusi sa Sintomas',    close: 'Sirado' },
-    kap: { btn: 'Pamanyiasat king Sakit', title: 'Pamanyiasat king Sakit', close: 'Isarad' }
+    kap: { btn: 'Symptom Checker', title: 'Symptom Checker', close: 'Close' }
   };
 
   // The page's own language: the active header chip (#glb-xx, also driven by the floating switch), else the saved choice
@@ -307,10 +307,10 @@
            rememberNote: 'Ang gipili nga konteksto ra ang i-save, ug niining device ra.', full: 'Ablihi ang tibuok Symptom Checker',
            show: 'Ipakita ang sunod nga lakang', hide: 'Itago ang sunod nga lakang', loading: 'Nag-load…', error: 'Dili ma-load ang checker.',
            readmore: 'Basaha pa', handle: 'Sirado (o i-swipe paubos)' },
-    kap: { search: 'Panintunan ing sintomas', nomatch: 'Alang tugmang sintomas.', remember: 'Tandanan ing konteksto ku king device a ini',
-           rememberNote: 'Ing pinili mung konteksto mu ing i-save, king device a ini mu.', full: 'Buksan ing buong Symptom Checker',
-           show: 'Ipakit ing susunod a lakad', hide: 'Itagu ing susunod a lakad', loading: 'Mag-load…', error: 'E ma-load ing checker.',
-           readmore: 'Basan pa', handle: 'Isarad (o i-swipe pababa)' }
+    kap: { search: 'Panintunan ing symptom', nomatch: 'Ala yang tugmang symptom.', remember: 'I-remember ing context ku king device a iti',
+           rememberNote: 'Ing context a pinili mu mu ing i-save, king device a iti mu.', full: 'Buksan ing full Symptom Checker',
+           show: 'Ipakit ing next steps', hide: 'Itagu ing next steps', loading: 'Loading…', error: 'E ma-load ing checker.',
+           readmore: 'Read more', handle: 'Close (o i-swipe pababa)' }
   };
   var TIER_NAME = { 1: 'ROUTINE', 2: 'URGENT', 3: 'SAMEDAY', 4: 'ER' };   // the page's own trigger labels
   var MEM_KEY = 'rcm-sc-context';                                          // only the context toggles, only when asked

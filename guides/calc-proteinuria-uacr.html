@@ -2740,7 +2740,7 @@ function calcProt() {
     action='Continue RAAS blockade — ensure you are at the maximum tolerated dose. ';
     if (aCat==='A3') action+='With severely elevated proteinuria (>300 mg/g), consider adding finerenone (Firialta) — proven to reduce proteinuria and slow progression in CKD+DM patients. ';
   }
-  if (riskLevel==='Very High'||riskLevel==='High') action+='Add SGLT2 inhibitor if eGFR≥25 (dapagliflozin/empagliflozin — Catania or Rhea brand). Target BP <130/80 mmHg. Protein restriction 0.6–0.8 g/kg/day. ';
+  if (riskLevel==='Very High'||riskLevel==='High') action+='Add SGLT2 inhibitor if eGFR≥25 (dapagliflozin/empagliflozin — Forxiga or Catania brand). Target BP <130/80 mmHg. Protein restriction 0.6–0.8 g/kg/day. ';
   action+='Recheck UACR in '+(freq>2?'3':'6')+' months after treatment changes to assess response.';
 
   document.getElementById('pr-verdict').innerHTML='<strong style="color:'+riskColor+'">'+riskLevel+' Risk — '+gCat+'/'+aCat+'</strong> — '+verdict;

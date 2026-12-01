@@ -263,8 +263,8 @@ def build():
         "none_head": langs(checker.select_one("#outHeadline")),
         "none_msg": langs(checker.select_one("#outMessage")),
         # headings the page writes from its script (renderOutput)
-        "what_to_do": {"en": "What to do now", "tl": "Ano ang gagawin ngayon", "ceb": "Unsa ang himuon karon", "kap": "Nanu ing gagawin ngeni"},
-        "what_triggered": {"en": "What triggered this", "tl": "Bakit ganito", "ceb": "Ngano kini", "kap": "Bakit ini"},
+        "what_to_do": {"en": "What to do now", "tl": "Ano ang gagawin ngayon", "ceb": "Unsa ang himuon karon", "kap": "Nanu ing gawan mu ngeni"},
+        "what_triggered": {"en": "What triggered this", "tl": "Bakit ganito", "ceb": "Ngano kini", "kap": "Nanu ing dahilan"},
         "related_title": langs(soup.select_one(".related-guides h2")),
     }
     # The two script-written headings are taken from the page script, checked here so they cannot drift

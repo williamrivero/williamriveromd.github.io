@@ -2261,7 +2261,7 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
       <div class="med-card med-border-sglt2">
         <div class="med-class med-class-sglt2">SGLT2 Inhibitor</div>
         <div class="med-name">Dapagliflozin</div>
-        <div class="med-brand">Catania / Rhea (Philippines)</div>
+        <div class="med-brand">Forxiga / Catania (Philippines)</div>
         <div class="med-action"><span data-lang="en">Independently proven to slow CKD progression in both diabetic and non-diabetic CKD. Reduces afferent arteriolar pressure via tubuloglomerular feedback. Also protects the heart. Now standard of care for DKD.</span><span data-lang="tl" class="lang-hidden">Napatunayang nakapag-iisa na mapabagal ang pag-usad ng CKD sa parehong diabetic at non-diabetic CKD. Binabawasan ang afferent arteriolar pressure sa pamamagitan ng tubuloglomerular feedback. Pinoprotektahan din ang puso. Kasalukuyang pamantayan ng pag-aalaga para sa DKD.</span><span data-lang="ceb" class="lang-hidden">Napatunayang nakapag-inusara sa pagpahinay sa pag-uswag sa CKD sa diabetic ug non-diabetic CKD. Gipakunhod ang afferent arteriolar pressure pinaagi sa tubuloglomerular feedback. Nagprotekta usab sa puso. Karon standard of care alang sa DKD.</span>
       <span data-lang="kap" class="lang-hidden">Napatunayang nakapag-iisa a mapabagal ing pag-usad ning CKD king parehong diabetic at non-diabetic CKD. Binabawasan ing afferent arteriolar pressure king pamamagitan ning tubuloglomerular feedback. Pinoprotektahan din ing pusu. Kasalukuyang pamantayan ning pag-aalaga para king DKD.</span></div>
       </div>
@@ -2563,7 +2563,7 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
           <select id="d-sglt2" onchange="calcDKD()">
             <option value="">Select…</option>
             <option value="none">Not currently taking one</option>
-            <option value="dapa">Taking dapagliflozin (Forxiga / Catania / Rhea)</option>
+            <option value="dapa">Taking dapagliflozin (Forxiga / Catania)</option>
             <option value="empa">Taking empagliflozin (Jardiance)</option>
             <option value="other">Taking another SGLT2i</option>
           </select>
@@ -2590,7 +2590,7 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
         <div class="calc-verdict-text" id="d-verdict"></div>
         <div class="calc-action-text" id="d-action"></div>
       </div>
-      <p class="calc-disclaimer">⚕ eAG = 28.7 × HbA1c − 46.7 (ADA formula). SGLT2i eligibility thresholds: dapagliflozin eGFR ≥25 (DAPA-CKD trial); empagliflozin eGFR ≥20 (EMPA-KIDNEY trial). UACR categories per KDIGO (Kidney Disease: Improving Global Outcomes) 2024. Prescribing decisions require physician evaluation. Philippine brands: dapagliflozin = Catania or Rhea (cost-effective); empagliflozin = Jardiance.</p>
+      <p class="calc-disclaimer">⚕ eAG = 28.7 × HbA1c − 46.7 (ADA formula). SGLT2i eligibility thresholds: dapagliflozin eGFR ≥25 (DAPA-CKD trial); empagliflozin eGFR ≥20 (EMPA-KIDNEY trial). UACR categories per KDIGO (Kidney Disease: Improving Global Outcomes) 2024. Prescribing decisions require physician evaluation. Philippine brands: dapagliflozin = Forxiga or Catania (cost-effective); empagliflozin = Jardiance.</p>
     </div>
   </section>
 
@@ -3083,7 +3083,7 @@ function calcDKD() {
   document.getElementById('d-uacr-badge').style.color=uacrColor;
 
   document.getElementById('d-verdict').innerHTML='<strong style="color:'+borderColor+'">Summary</strong> — '+sglt2Msg+' '+hba1cMsg;
-  document.getElementById('d-action').innerHTML='<strong style="color:'+borderColor+'">Key actions:</strong> '+(uacr>=30?'RAAS blockade (ACE inhibitor or ARB) is indicated for UACR ≥30 mg/g (≥3.4 mg/mmol) with DM. ':'')+(sglt2==='none'&&dapaOk?'Initiate SGLT2i (dapagliflozin 10mg OD — Catania or Rhea brand available in Philippines). ':'')+(uacr>=300?'With UACR '+uacrDisp+', target BP &lt;130/80 mmHg and consider finerenone (Firialta) if not already on it. ':'')+'Monitor eGFR and UACR every 3–6 months.';
+  document.getElementById('d-action').innerHTML='<strong style="color:'+borderColor+'">Key actions:</strong> '+(uacr>=30?'RAAS blockade (ACE inhibitor or ARB) is indicated for UACR ≥30 mg/g (≥3.4 mg/mmol) with DM. ':'')+(sglt2==='none'&&dapaOk?'Initiate SGLT2i (dapagliflozin 10mg OD — Forxiga or Catania brand available in Philippines). ':'')+(uacr>=300?'With UACR '+uacrDisp+', target BP &lt;130/80 mmHg and consider finerenone (Firialta) if not already on it. ':'')+'Monitor eGFR and UACR every 3–6 months.';
 }
 
 function switchNaGlucoseUnit(u){
@@ -3179,7 +3179,7 @@ function calcNaGlucose(){
   </svg>
 </button>
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.classList.toggle('visible',window.scrollY>300);},{passive:true});})();</script>
-<script src="../assets/symptom-widget.cbaa9c2257.js" defer></script>
+<script src="../assets/symptom-widget.41978ee8a0.js" defer></script>
 <script src="../assets/image-lightbox.js" defer></script>
 <!-- Floating dark + desktop toggles (relocated from the lang-bar strip) -->
 <!-- Floating desktop/mobile toggle (bottom-left, under print) -->

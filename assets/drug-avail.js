@@ -84,23 +84,23 @@
       fail: 'Dili ma-load ang detalye. Susiha ang inyong koneksyon ug sulayi pag-usab.'
     },
     kap: {
-      nf: 'Ali ya asabsab king data ning rehistru ning FDA Philippines', tipNf: 'Ali ya asabsab king kekaming data ning rehistru ning FDA Philippines: pindutan para king detalye',
-      nfBody: function (d) { return 'Ali mi asabsab ing gamut a iti king kekaming data ning rehistru ning FDA Philippines (anggang ' + d + '). Malyaring kulang ing kekaming data; suriin ye king FDA Philippines verification portal o kutnan yu ing pharmacist yu.'; },
-      ddNf: 'Reguladung dangerous drug (PDEA / Dangerous Drugs Board)',
-      ddBody: function (d, dd) { return 'Ing gamut a iti reguladung dangerous drug king Pilipinas (atiu king listahan ning Dangerous Drugs Board' + (dd ? ' anggang ' + dd : '') + '; kailangan ing lisensya ning PDEA). Ala ya king kekaming data ning rehistru ning FDA Philippines (anggang ' + d + '), oneng e na buri sabyan a ala yang makuang: malyaring kulang ing kekaming data. Suriin ye king FDA Philippines verification portal o kutnan yu ing pharmacist yu.'; },
-      vReg: 'Rehistradu king FDA Philippines (sinuri mi)', vNr: 'Ali rehistradu king FDA Philippines (sinuri mi)',
-      checked: function (d, src) { return 'Sinuri king ' + d + ': ' + src + '.'; }, regNo: 'Numeru ning rehistru: ',
-      reg: 'Rehistradu king FDA Philippines',
-      tipReg: 'Rehistradu king FDA Philippines: pindutan para king detalye',
-      prod: function (p, b) { return p + ' a rehistradung produktu' + (b ? ' manibat king ' + b + ' a brand' : ''); },
-      forms: 'Deng anyu', rx: 'Kailangan ing reseta ning doktor', otc: 'Malyari yang saliwan uli man ala yang reseta',
-      mixed: 'Atin produktung mangailangan reseta, atin ali', dd: 'Kontroladung gamut (S2): kailangan ing espesyal a reseta',
-      pnf: 'Kayabe king Philippine National Formulary',
-      price: 'Presyung sanggunian ning gobyernu (DOH Drug Price Reference Index, 2021): ', priceNote: 'E ini presyu king botika.',
-      stock: 'Ing pamagrehistru e na buri sabyan a atin stock king balang botika; kutnan yu ing pharmacist yu.',
-      index: 'Lawan king Drug Index', ix: 'Suriin ing interaction da reng gamut', verify: 'Suriin king FDA verification portal',
-      asof: function (d) { return 'Data ning FDA Philippines anggang ' + d + '.'; }, close: 'Isara', load: 'Loading…',
-      fail: 'E malyari ing detalye. Suriin ye ing koneksyun yu at subukan pasibayu.'
+      nf: 'Not found king FDA Philippines registry data', tipNf: 'Not found king kekaming FDA Philippines registry data: i-tap para king details',
+      nfBody: function (d) { return 'Not found ing gamut a iti king kekaming FDA Philippines registry data (as of ' + d + '). Malyaring kulang ing kekaming data; i-check ye king FDA Philippines verification portal o kutnan yu ing pharmacist yu.'; },
+      ddNf: 'Regulated dangerous drug (PDEA / Dangerous Drugs Board)',
+      ddBody: function (d, dd) { return 'Ing gamut a iti regulated dangerous drug king Pilipinas (atiu ya king Dangerous Drugs Board list' + (dd ? ' as of ' + dd : '') + '; kailangan ing PDEA license). Ala ya king kekaming FDA Philippines registry data (as of ' + d + '), oneng e na kayulugan a ala yang makuang: malyaring kulang ing kekaming data. I-check ye king FDA Philippines verification portal o kutnan yu ing pharmacist yu.'; },
+      vReg: 'Registered king FDA Philippines (checked by hand)', vNr: 'E registered king FDA Philippines (checked by hand)',
+      checked: function (d, src) { return 'Checked king ' + d + ': ' + src + '.'; }, regNo: 'Registration number: ',
+      reg: 'Registered king FDA Philippines',
+      tipReg: 'Registered king FDA Philippines: i-tap para king details',
+      prod: function (p, b) { return p + ' registered product' + (p === 1 ? '' : 's') + (b ? ' manibat king ' + b + ' brand' + (b === 1 ? '' : 's') : ''); },
+      forms: 'Forms', rx: 'Kailangan ing reseta ning doktor', otc: 'Malyari yang saliwan kahit ala yang reseta',
+      mixed: 'Atin products a kailangan reseta, atin ali', dd: 'Controlled drug (S2): kailangan ing special reseta',
+      pnf: 'Kayabe ya king Philippine National Formulary',
+      price: 'Government reference price (DOH Drug Price Reference Index, 2021): ', priceNote: 'E ini ing presyu king botika.',
+      stock: 'Ing pamag-register e na kayulugan a atin stock king balang botika; kutnan yu ing pharmacist yu.',
+      index: 'Lawan king Drug Index', ix: 'I-check ing interactions da reng gamut', verify: 'I-check king FDA verification portal',
+      asof: function (d) { return 'FDA Philippines data as of ' + d + '.'; }, close: 'Close', load: 'Loading…',
+      fail: 'E ma-load ing details. I-check ye ing connection yu at i-try yu pasibayu.'
     }
   };
 

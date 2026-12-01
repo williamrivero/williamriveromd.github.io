@@ -1,4 +1,13 @@
 {
  "_doc": "Hand-checked FDA Philippines registration status for medicines named in the guides, read by tools/drugdb/build_drug_availability.py (drugs/availability.json -> the PH chips, assets/drug-avail.js). Our registry data is a crawl of the FDA Philippines verification portal and may be incomplete, so a medicine we cannot find is shown as 'Not found in FDA Philippines registry data', never as 'not registered'. Record a status here only after checking it yourself (verification.fda.gov.ph, an FDA circular, a product insert with a registration number). Key: the not-found name as the chip uses it (e.g. 'lorazepam', 'darbepoetin alfa') or a Drug Index slug. Fields: status = 'registered' | 'not_registered' (required); source (required, e.g. 'FDA Philippines verification portal'); checked = 'YYYY-MM-DD' (required); url, reg_no (e.g. 'DRP-12345'), note (optional, shown on the card). Example: \"lorazepam\": {\"status\": \"registered\", \"source\": \"FDA Philippines verification portal\", \"checked\": \"2026-12-05\", \"reg_no\": \"DR-XY12345\"}. Rebuild: python3 tools/drugdb/build_drug_availability.py",
- "overrides": {}
+ "overrides": {
+  "darbepoetin alfa": {
+   "status": "registered",
+   "source": "FDA Philippines verification portal",
+   "checked": "2026-12-01",
+   "reg_no": "BR-1018, BR-1019",
+   "url": "https://verification.fda.gov.ph/ALL_DrugProductslist.php",
+   "note": "Nesp (Kyowa Kirin; distributed by Zuellig Pharma)."
+  }
+ }
 }
