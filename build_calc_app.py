@@ -234,12 +234,14 @@ def ui_block(ui: dict) -> str:
     return (UI_START + "\n"
             f'<link rel="stylesheet" href="{ui["css"][0]}">\n'
             f'<script src="{ui["js"][0]}" defer></script>\n'
-            # Dec 1 2026: calculator redesign PREVIEW flag, set before first paint (no flash); does nothing for normal visitors
+            # Dec 1 2026: the calculator redesign (calc-v2) for every visitor, set before first paint (no layout shift)
             + V2_FLAG + "\n" + UI_END)
 
 
-V2_FLAG = ("<script>try{var q=location.search,h=document.documentElement;if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';"
-           "else if(/[?&]v2=1(&|$)/.test(q)||localStorage.getItem('rcm-calc-v2')==='1')h.className+=' calc-v2'}catch(e){}</script>")
+# ?panel=1 = the flyout from the calculators index; ?v2=0 or localStorage rcm-calc-v2 = "0" = old layout (debugging only)
+V2_FLAG = ("<script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);"
+           "try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}"
+           "if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>")
 
 
 def patch_ui(t: str, ui: dict) -> str:
@@ -262,7 +264,14 @@ def patch_page(t: str) -> str:
     m = re.search(r'<meta[^>]*name="viewport"[^>]*>\n?', t)
     if not m:
         return t
-    t = t[:m.end()] + ("" if t[m.end() - 1] == "\n" else "\n") + HEAD_BLOCK + "\n" + t[m.end():]
+    at = m.end()
+    # patch_desktop_prepaint.py keeps its restore right after the viewport meta: go after it, so the two never swap
+    nxt = re.match(r"\n?<!-- DESKTOP-PREPAINT -->.*?<!-- /DESKTOP-PREPAINT -->", t[at:], flags=re.S)
+    if nxt:
+        at += nxt.end()
+        if t[at:at + 1] == "\n":
+            at += 1
+    t = t[:at] + ("" if t[at - 1] == "\n" else "\n") + HEAD_BLOCK + "\n" + t[at:]
     return t.replace(OLD_ICON, NEW_ICON)
 
 
@@ -308,6 +317,8 @@ def offline_manifest(texts: dict[Path, str]) -> dict:
         files.append(["/guides/" + p.stem, hashlib.sha1(raw).hexdigest()[:10], len(raw)])
         assets |= assets_of(p, t)
     assets.add(f"/assets/calc-app.js")
+    if (G / "calc-search-index.json").exists():   # the calculators index search (tools/calculators/build_calc_search_index.py)
+        assets.add("/guides/calc-search-index.json")
     for a in sorted(assets):
         raw = (REPO / a.lstrip("/")).read_bytes()
         files.append([a, hashlib.sha1(raw).hexdigest()[:10], len(raw)])

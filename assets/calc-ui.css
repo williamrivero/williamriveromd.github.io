@@ -162,10 +162,10 @@ html[data-theme="dark"] .cu-units, html[data-theme="dark"] details.cu-fine { bor
   details.cu-fine > :not(summary) { display: block !important; }
 }
 
-/* ══ Calculator redesign PREVIEW (Dec 1 2026) ══════════════════════════════════════════════════════════════
-   Everything below is scoped to html.calc-v2 (preview flag: ?v2=1, ?panel=1 or localStorage rcm-calc-v2)
-   or html.calc-panel (?panel=1, the phone flyout from guides/calculators-preview.html). Normal visitors are
-   unaffected. Dark rules use [data-theme~="dark"] so the generated Dim CSS is not regenerated. */
+/* ══ Calculator redesign (Dec 1 2026, the default) ══════════════════════════════════════════════════════════
+   Scoped to html.calc-v2 (set before first paint for every visitor by the CALC-UI head block; ?v2=0 or localStorage
+   rcm-calc-v2 = "0" turns it off for debugging) and html.calc-panel (?panel=1, the flyout from guides/calculators.html).
+   Dark rules use [data-theme~="dark"] so the generated Dim CSS is not regenerated. */
 html.calc-v2 .hero { padding-top: 22px !important; padding-bottom: 16px !important; min-height: 0 !important; }
 html.calc-v2 .hero h1 { font-size: clamp(24px, 3.2vw, 34px) !important; line-height: 1.15 !important; margin-bottom: 6px !important; }
 html.calc-v2 .hero h1 em { font-size: .62em; }

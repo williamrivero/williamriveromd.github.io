@@ -1,4 +1,4 @@
-/* Calculator library redesign PREVIEW (Dec 1 2026): guides/calculators-preview.html only. Site tokens, Inter
+/* Calculator library (Dec 1 2026): guides/calculators.html, laid out by tools/calculators/build_calc_index.py. Site tokens, Inter
    headlines, Manrope body; dark rules use [data-theme~="dark"] so the generated Dim CSS is not regenerated. */
 
 /* compact hero: title, one line of purpose, search, Calculo */
@@ -21,8 +21,6 @@
 .cv-calculo { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; font: 700 13px/1 Inter, system-ui, sans-serif;
   color: #fff !important; background: linear-gradient(135deg, #4338ca, #312e81); text-decoration: none !important; }
 .cv-calculo svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.cv-badge { font: 700 11px/1 Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #7a4b00; background: #fff4dc; border: 1px solid #e5bd6b; border-radius: 999px; padding: 5px 9px; }
-.cv-exit { font: 600 13px/1 Inter, system-ui, sans-serif; color: #0e4a50 !important; }
 @media (max-width: 640px) {
   .cv-index .hero { padding: 16px 0 16px !important; }
   .cv-index .hero .hero-tag { display: none; }
@@ -181,10 +179,12 @@ html[data-theme~="dark"] .cv-sheet-h { color: #e8edf2; }
 .cv-below { margin-top: 26px; }
 .cv-about { padding: 26px 0 8px; }
 .cv-about h2 { font: 800 22px/1.2 Inter, system-ui, sans-serif; margin: 0 0 12px; }
-.cv-about-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.cv-about-text { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+.cv-about-text > :not(.xpl):not(style):not(script) { grid-column: 1; }
+.cv-about-text > .xpl { grid-column: 2; grid-row: 1 / span 6; margin-top: 0; }
 .cv-about-text .hero-sub, .cv-about-text .hero-purpose { color: var(--text-mid); font-size: 15px; line-height: 1.6; max-width: none; }
 .cv-about-text .hero-xlink { color: var(--teal); }
-@media (max-width: 760px) { .cv-about-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .cv-about-text { grid-template-columns: 1fr; } .cv-about-text > .xpl { grid-column: 1; grid-row: auto; } }
 
 /* phone flyout */
 .cv-panel { position: fixed; inset: 0; z-index: 100020; display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: var(--bg, #f9fafb);
@@ -213,8 +213,7 @@ html[data-theme~="dark"] .cv-type { color: color-mix(in srgb, var(--sec-color, #
 html[data-theme~="dark"] .cv-q.active { background: #0e4a50; border-color: #3aa3ab; }
 html[data-theme~="dark"] .cv-sort[aria-pressed="true"], html[data-theme~="dark"] .cv-view button[aria-pressed="true"] { background: rgba(79, 179, 187, .16); color: #9fdde2; border-color: #3aa3ab; }
 html[data-theme~="dark"] .cv-card mark { background: #7c5a10; color: #fff; }
-html[data-theme~="dark"] .cv-badge { color: #f6d08a; background: rgba(217, 119, 6, .14); border-color: rgba(229, 189, 107, .45); }
-html[data-theme~="dark"] .cv-exit, html[data-theme~="dark"] .cv-rec-clear, html[data-theme~="dark"] .cv-p-open, html[data-theme~="dark"] .cv-none button, html[data-theme~="dark"] .cv-about-text .hero-xlink { color: #9fdde2 !important; }
+html[data-theme~="dark"] html[data-theme~="dark"] .cv-rec-clear, html[data-theme~="dark"] .cv-p-open, html[data-theme~="dark"] .cv-none button, html[data-theme~="dark"] .cv-about-text .hero-xlink { color: #9fdde2 !important; }
 html[data-theme~="dark"] .cv-kbd { background: #1a2535; border-color: #2c3a52; color: #b4bfcf; }
 html[data-theme~="dark"] .cv-panel, html[data-theme~="dark"] .cv-p-frame { background: #0f1724; }
 html[data-theme~="dark"] .cv-p-bar { background: #1a2535; border-color: #2c3a52; }
@@ -264,7 +263,7 @@ html[data-theme~="dark"].cv-index .cv-q.active { color: #11163a !important; }
 html[data-theme~="dark"].cv-index .cv-q.active span { background: rgba(17, 22, 58, .2); color: #11163a; }
 .cv-index .cv-sort[aria-pressed="true"], .cv-index .cv-view button[aria-pressed="true"], .cv-index .cv-side-toggle[aria-expanded="true"], .cv-index .cv-cats-btn {
   background: var(--cv-ind-soft) !important; color: var(--cv-ind) !important; border-color: color-mix(in srgb, var(--cv-ind) 45%, transparent) !important; }
-.cv-index .cv-exit, .cv-index .cv-rec-clear, .cv-index .cv-none button, .cv-index .cv-p-open, .cv-index .cv-about-text a, .cv-index .cv-sh button:hover { color: var(--cv-ind) !important; }
+.cv-index .cv-rec-clear, .cv-index .cv-none button, .cv-index .cv-p-open, .cv-index .cv-about-text a, .cv-index .cv-sh button:hover { color: var(--cv-ind) !important; }
 .cv-index .cv-calculo { background: var(--cv-ind) !important; }
 html[data-theme~="dark"].cv-index .cv-calculo { color: #11163a !important; } html[data-theme~="dark"].cv-index .cv-calculo svg { stroke: #11163a; }
 .cv-index .cv-search .cf-search:focus { border-color: var(--cv-ind) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cv-ind) 22%, transparent) !important; }

@@ -257,13 +257,14 @@
     root.addEventListener('change', function (e) { if (e.isTrusted && e.target.removeAttribute) e.target.removeAttribute('data-rcm-sample'); }, true);
   }
 
-  /* ── Calculator redesign PREVIEW (Dec 1 2026). Active only when <html> carries .calc-v2, which the pre-paint
-     snippet in the CALC-UI head block sets for ?v2=1, ?panel=1 or localStorage rcm-calc-v2 = "1" (set by
-     guides/calculators-preview.html). Normal visitors never get any of this. Never changes a calculation:
-     it only moves the page's own result box into a side column, and adds a placeholder, a "recalculate"
-     marker, Copy result and Print summary. ?panel=1 (.calc-panel) is the phone flyout from the preview index. */
+  /* ── Calculator redesign (Dec 1 2026, the default since Dr. Rivero approved it). The pre-paint snippet in the
+     CALC-UI head block (build_calc_app.py V2_FLAG) puts .calc-v2 on <html> for every visitor; ?panel=1 adds
+     .calc-panel (the phone/tablet flyout from guides/calculators.html). Hidden escape hatch for debugging only:
+     ?v2=0 or localStorage rcm-calc-v2 = "0" shows the old layout. Never changes a calculation: it moves the
+     page's own result box into a side column or bottom bar, and adds a placeholder, a "recalculate" marker,
+     Copy result and Print summary, a tool-first header, How to use, and the learn rail + drawers. */
   var H = d.documentElement;
-  // the preview builds its own rail + drawers, so the site rail (assets/guide-rail.js, loaded after this file) stands down
+  // calc-v2 builds its own rail + drawers, so the site rail (assets/guide-rail.js, loaded after this file) stands down
   if (H.classList.contains('calc-v2')) window.__rcmRail = true;
   function v2() {
     if (!H.classList.contains('calc-v2') || H.hasAttribute('data-cv-done')) return;
@@ -282,12 +283,6 @@
       R.unshift({ h: file, t: shortTitle, at: Date.now() });
       localStorage.setItem('rcm-calc-recent', JSON.stringify(R.slice(0, 12)));
     } catch (e) {}
-
-    // links back to the index go to the preview index while previewing
-    $$('a[href]').forEach(function (a) {
-      var h = a.getAttribute('href');
-      if (/^(\.\.\/guides\/|\/guides\/)?calculators(\.html)?(#.*)?$/.test(h)) a.setAttribute('href', h.replace(/calculators(\.html)?/, 'calculators-preview.html'));
-    });
 
     var units = $$(UNIT, main).filter(function (u) { return !u.parentElement.closest(UNIT); });
     var roots = units.length ? units : $$('#calculator, #toolkit', main).slice(0, 1);
@@ -559,7 +554,7 @@
       if (ins.id === 'instructions') ins.removeAttribute('id');
       det.innerHTML = '<summary>How to use</summary>';
       var seen = {}; try { seen = JSON.parse(localStorage.getItem('rcm-calc-howto') || '{}'); } catch (e) {}
-      if (!seen[file]) det.open = true;
+      if (!seen[file] && !small.matches) det.open = true;   // first visit opens it, except on phones (inputs stay on the first screen)
       seen[file] = 1; try { localStorage.setItem('rcm-calc-howto', JSON.stringify(seen)); } catch (e) {}
       var lab = ins.querySelector('.mdc-instr-label'); if (lab) lab.remove();
       ins.classList.add('cv-howto-body'); det.appendChild(ins);
@@ -762,6 +757,18 @@
     var foot = d.createElement('div'); foot.className = 'cv-panel-foot cv-keep';
     foot.innerHTML = '<a href="' + file + '?v2=1" target="_top">Open the full calculator and guide</a>';
     main.appendChild(foot);
+    // links inside the flyout replace the page instead of adding history, so the phone's Back closes the flyout
+    d.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || a.target === '_top' || a.target === '_blank' || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
+      if (u.origin !== location.origin) return;
+      e.preventDefault();
+      if (u.pathname === location.pathname && u.hash) {
+        var t = d.getElementById(decodeURIComponent(u.hash.slice(1))); if (t) t.scrollIntoView({ block: 'start' });
+        try { history.replaceState(history.state, '', u.hash); } catch (x) {}
+      } else location.replace(u.href);
+    });
     var post = function (m) { try { if (window.parent !== window) window.parent.postMessage({ rcmPanel: m }, location.origin); } catch (e) {} };
     window.addEventListener('keydown', function (e) { if (e.key === 'Escape') post('close'); }, true);
     var sx = 0, sy = 0, st = 0;

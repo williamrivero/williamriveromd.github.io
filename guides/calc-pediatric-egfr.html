@@ -15,6 +15,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <!-- /rc-theme-boot -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<!-- DESKTOP-PREPAINT --><script>try{if(localStorage.getItem('wgmr-desktop')==='1'){document.documentElement.setAttribute('data-view','desktop');var v=document.querySelector('meta[name=viewport]');if(v)v.setAttribute('content','width=1024');}}catch(e){}</script><!-- /DESKTOP-PREPAINT -->
 <!-- CALC-APP-START -->
 <link rel="manifest" href="/guides/calc-app.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,7 +24,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="/assets/calc-app.js?v=8" defer></script>
 <!-- CALC-APP-END -->
-<!-- DESKTOP-PREPAINT --><script>try{if(localStorage.getItem('wgmr-desktop')==='1'){document.documentElement.setAttribute('data-view','desktop');var v=document.querySelector('meta[name=viewport]');if(v)v.setAttribute('content','width=1024');}}catch(e){}</script><!-- /DESKTOP-PREPAINT -->
+
 <title>Pediatric eGFR — CKiD U25 &amp; Bedside Schwartz (Ages 1–25) Calculator</title>
 <meta name="description" content="Pediatric eGFR calculator using the CKiD U25 creatinine equation (Pierce et al., Kidney Int 2021) and Revised Bedside Schwartz (JASN 2009) for children and young adults ages 1–25. Supports cm/mg/dL and SI units.">
 <meta name="keywords" content="pediatric eGFR calculator, CKiD U25, Bedside Schwartz, children kidney function, pediatric CKD staging, eGFR kids Philippines, young adult kidney function, nephrology pediatric calculator">
@@ -2235,9 +2236,9 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
   html[data-theme="dark"] .peds-egfr-stage.s-g4{background:#2a1515;color:#e55;}
 </style>
 <!-- CALC-UI-START -->
-<link rel="stylesheet" href="/assets/calc-ui.84b5f57d79.css">
-<script src="/assets/calc-ui.a4021ade92.js" defer></script>
-<script>try{var q=location.search,h=document.documentElement;if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(/[?&]v2=1(&|$)/.test(q)||localStorage.getItem('rcm-calc-v2')==='1')h.className+=' calc-v2'}catch(e){}</script>
+<link rel="stylesheet" href="/assets/calc-ui.ccb4c0616c.css">
+<script src="/assets/calc-ui.ad1a19dfe0.js" defer></script>
+<script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
 <body class="calc-page">

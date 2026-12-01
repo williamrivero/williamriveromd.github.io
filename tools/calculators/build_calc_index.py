@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Calculator library redesign PREVIEW (Dec 1 2026).
+"""Calculator library layout (Dec 1 2026; the default since Dr. Rivero approved the preview).
 
-Builds guides/calculators-preview.html from guides/calculators.html (re-run after the index changes):
-search-first compact hero, sidebar categories that select directly, result toolbar (count, A-Z, grid/list,
-role chips), Favorites / Recently used chips, phone flyout panel (?panel=1), and the Latest strip, the
-Calculo video and the intro text moved below the library. noindex, canonical stays /guides/calculators,
-kept out of the sitemap and Calculo's offline list. The normal guides/calculators.html is not touched.
+Transforms guides/calculators.html IN PLACE, once, into the search-first library: compact hero with the search
+under the title, quick chips (All / Favorites / Recently used), the category sidebar (four groups) that selects
+directly, a results toolbar (count, A-Z, cards/list, role chips), the phone/tablet flyout (?panel=1), and the
+Latest strip, Calculo video and intro text moved below the library. The first run leaves <!-- CALC-V2-INDEX -->
+in the head; later runs only refresh the fingerprinted assets/calc-index.css|js tags and the tool count, so
+re-running (and running the other generators that edit this page) changes nothing. Other generators keep
+working on their own markers: LATEST-CALCS (generate_latest_calculators.py, now below the library), and
+CALC-APP-CTA / CALCULO-EXPLAINER (build_calc_app.py, anchored on the "Guides" link, also below the library).
+The card markup in .calc-results stays the source of truth (the script renders from it; it is the no-JS view).
 
-    python3 tools/calculators/build_calc_preview.py
+    python3 tools/calculators/build_calc_index.py
 """
 import hashlib
 import re
@@ -16,8 +20,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 G = REPO / "guides"
-SRC, OUT = G / "calculators.html", G / "calculators-preview.html"
-ASSETS = {"css": REPO / "assets" / "calc-preview.css", "js": REPO / "assets" / "calc-preview.js"}
+SRC = OUT = G / "calculators.html"
+ASSETS = {"css": REPO / "assets" / "calc-index.css", "js": REPO / "assets" / "calc-index.js"}
+MARK = "<!-- CALC-V2-INDEX -->"
 
 
 def cut(t: str, start: str, end: str, inclusive=True):
@@ -35,27 +40,40 @@ def fingerprint() -> dict:
     out = {}
     for ext, src in ASSETS.items():
         raw = src.read_bytes()
-        url = f"/assets/calc-preview.{hashlib.sha1(raw).hexdigest()[:10]}.{ext}"
+        url = f"/assets/calc-index.{hashlib.sha1(raw).hexdigest()[:10]}.{ext}"
         dest = REPO / url.lstrip("/")
         if not dest.exists():
             dest.write_bytes(raw)
-        for old in (REPO / "assets").glob(f"calc-preview.*.{ext}"):
+        for old in (REPO / "assets").glob(f"calc-index.*.{ext}"):
             if old != dest and len(old.name.split(".")) == 3:
                 old.unlink()
         out[ext] = url
     return out
 
 
+def refresh(t: str, urls: dict) -> str:
+    """Every run: current asset fingerprints and the tool count (the number of distinct calculator cards)."""
+    t = re.sub(r'<link rel="stylesheet" href="/assets/calc-index\.[0-9a-f]{10}\.css" id="cv-index-css">', f'<link rel="stylesheet" href="{urls["css"]}" id="cv-index-css">', t)
+    t = re.sub(r'<script src="/assets/calc-index\.[0-9a-f]{10}\.js" id="cv-index-js" defer></script>', f'<script src="{urls["js"]}" id="cv-index-js" defer></script>', t)
+    i = t.find('<div class="calc-results">')
+    n = len(set(re.findall(r'<a class="related-card[^"]*" href="([^"]+)"', t[i:]))) if i >= 0 else 0
+    t = re.sub(r'<span id="cv-total">\d+</span>', f'<span id="cv-total">{n}</span>', t)
+    return t
+
+
 def main():
     t = SRC.read_text(encoding="utf-8")
     urls = fingerprint()
+    if MARK in t:
+        new = refresh(t, urls)
+        if new != t:
+            OUT.write_text(new, encoding="utf-8")
+        print(f"calculators.html: {'updated' if new != t else 'unchanged'}")
+        return
 
-    # head: noindex (canonical stays /guides/calculators), preview title, preview stylesheet
-    t = re.sub(r'<meta name="robots"[^>]*>\n?', "", t)
-    t = re.sub(r'(<meta[^>]*name="viewport"[^>]*>\n?)', r'\1<meta name="robots" content="noindex, nofollow">\n', t, count=1)
-    t = re.sub(r"<title>(.*?)</title>", r"<title>Preview · \1</title>", t, count=1, flags=re.S)
-    t = t.replace("</head>", f'<link rel="stylesheet" href="{urls["css"]}">\n'
-                  "<script>try{localStorage.setItem('rcm-calc-v2','1');document.documentElement.className+=' calc-v2 cv-index'}catch(e){}</script>\n</head>", 1)
+    # head: the layout's stylesheet and the pre-paint class (no layout shift)
+    t = t.replace("</head>", MARK + f'\n<link rel="stylesheet" href="{urls["css"]}" id="cv-index-css">\n'
+                  "<script>document.documentElement.classList.add('cv-index')</script>\n</head>", 1)
 
     # hero: pull out the long text, the Calculo button, the Guides link and the video (moved below the library)
     t, sub = cut(t, '<p class="hero-sub">', "</p>")
@@ -77,7 +95,7 @@ def main():
         + search + "\n"
         '<div class="cv-hero-row"><a class="cv-calculo" href="#calc-app"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/>'
         '<path d="M12 7v7"/><path d="m9 11 3 3 3-3"/></svg>Get Calculo offline</a>'
-        '<span class="cv-badge">Preview of the new layout</span><a class="cv-exit" href="/guides/calculators" id="cv-exit">Exit preview</a></div>\n')
+        '</div>\n')
     m = re.search(r'(<div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.*?</style>\n)', t, flags=re.S)
     if not m:
         sys.exit("share slot not found")
@@ -116,13 +134,13 @@ def main():
     t = re.sub(r'(<div class="calc-no-results" id="calc-no-results">.*?</div>\n</div>\n)(</div>)', r'\1</div>\n\2', t, count=1, flags=re.S)
 
     # below the library: Latest strip, video, Calculo details, intro text
+    # same order build_calc_app.py writes (CTA before the Guides link, video right after it), so its re-runs are no-ops
     about = ('\n<div class="cv-below">\n' + latest + '\n<section class="cv-about container">\n<h2>About this library</h2>\n'
-             '<div class="cv-about-grid"><div class="cv-about-text">' + sub + "\n" + purpose + "\n" + cta + "\n" + glink + "\n</div>\n"
-             '<div class="cv-about-vid">' + xpl + "</div></div>\n</section>\n</div>\n")
+             '<div class="cv-about-text">' + sub + "\n" + purpose + "\n" + cta + "\n" + glink + "\n" + xpl + "\n</div>\n</section>\n</div>\n")
     t = t.replace('<div class="disclaimer">', about + '<div class="disclaimer">', 1)
     t = t.replace("</head>", a_style + "\n</head>", 1)
 
-    # old index scripts replaced by the preview script (filter/favorites, collapsible categories, group headings)
+    # old index scripts replaced by assets/calc-index.js (filter/favorites, collapsible categories, group headings)
     t = re.sub(r"<script>\n\(function\(\)\{\n  const FAV_KEY='wgmr-calc-favs';.*?</script>\n", "", t, count=1, flags=re.S)
     t = re.sub(r"<script>\n/\* Collapsible categories \+ live counts.*?</script>\n", "", t, count=1, flags=re.S)
     t = re.sub(r'<script id="calc-groups-js">.*?</script>\n', "", t, count=1, flags=re.S)
@@ -134,9 +152,11 @@ def main():
              '<div class="cv-p-bar"><button type="button" class="cv-p-x" aria-label="Close">×</button>'
              '<span class="cv-p-title" id="cv-p-title"></span><a class="cv-p-open" href="#" target="_top">Full page</a></div>'
              '<div class="cv-p-load" aria-hidden="true"></div><iframe class="cv-p-frame" title="Calculator"></iframe></div>\n')
-    t = t.replace("</body>", panel + f'<script src="{urls["js"]}" defer></script>\n</body>', 1)
+    i = t.rfind("</body>")
+    t = t[:i] + panel + f'<script src="{urls["js"]}" id="cv-index-js" defer></script>\n' + t[i:]
+    t = refresh(t, urls)
     OUT.write_text(t, encoding="utf-8")
-    print(f"wrote {OUT.relative_to(REPO)} ({len(t)//1024} KB)")
+    print(f"transformed {OUT.relative_to(REPO)} ({len(t)//1024} KB)")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 
 Read from inside every guides/calc-*.html: title, meta description and keywords, h2/h3/h4 headings, nav-strip labels,
 formula / score names, abbreviations in the page (glossary <dt>, figure abbreviation lists, "Term (ABBR)" pairs) and
-distinctive body words. guides/calculators-preview.html fetches it on first focus of the search box. Deterministic:
+distinctive body words. guides/calculators.html (assets/calc-index.js) fetches it on first focus of the search box. Deterministic:
 the same pages give the same bytes.
 
     python3 tools/calculators/build_calc_search_index.py

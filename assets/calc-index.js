@@ -1,8 +1,7 @@
-/* Calculator library redesign PREVIEW (Dec 1 2026): guides/calculators-preview.html only (built by
-   tools/calculators/build_calc_preview.py). Reads the index's own cards (the .calc-results sections stay in the
+/* Calculator library (Dec 1 2026): guides/calculators.html (laid out by tools/calculators/build_calc_index.py). Reads the index's own cards (the .calc-results sections stay in the
    page as the no-JavaScript fallback) and renders one results pane: category, Favorites, Recently used, or ranked
    search across every category (guides/calc-search-index.json, fetched on first focus). Phones open a calculator
-   in a full-height flyout (?panel=1); larger screens open the full page (?v2=1) and Back restores the index. */
+   in a full-height flyout (?panel=1); larger screens open the full page and Back restores the index. */
 (function () {
   'use strict';
   var d = document, H = d.documentElement;
@@ -104,7 +103,7 @@
   /* ── render ── */
   function cardHTML(c, toks) {
     var fav = favs.has(c.href);
-    return '<a class="cv-card" href="' + esc(c.href) + '?v2=1" data-h="' + esc(c.href) + '" data-aud="' + esc(c.secs.map(function (s) { return s.aud; }).join(' ')) +
+    return '<a class="cv-card" href="' + esc(c.href) + '" data-h="' + esc(c.href) + '" data-aud="' + esc(c.secs.map(function (s) { return s.aud; }).join(' ')) +
       '" data-g="' + (GRP[c.sec.grp] || 'g1') + '">' +
       '<span class="cv-c-top"><span class="cv-gdot" aria-hidden="true"></span><span class="cv-type">' + esc(c.type) + '</span>' + (c.tag && c.tag.toLowerCase() !== c.type.toLowerCase() ? '<span class="cv-tag">' + mark(c.tag, toks) + '</span>' : '') + '</span>' +
       '<span class="cv-title">' + mark(c.title, toks) + '</span><span class="cv-desc">' + mark(c.desc, toks) + '</span>' +
@@ -216,7 +215,6 @@
       openTool(e, a.getAttribute('href'), c ? c.title : a.textContent.trim());
     }
   });
-  var exit = $('#cv-exit'); if (exit) exit.addEventListener('click', function () { try { localStorage.removeItem('rcm-calc-v2'); } catch (x) {} });
 
   /* ── open a tool: flyout on phones, full page elsewhere ── */
   function remember() {
@@ -230,7 +228,7 @@
   function openTool(e, href, title) {
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     var m = mode();
-    if (m === 'desktop') { remember(); return; }   // normal navigation to href?v2=1
+    if (m === 'desktop') { remember(); return; }   // normal navigation to the calculator page
     e.preventDefault();
     P.classList.toggle('cv-side', m === 'tablet');
     if (m === 'tablet') { scrim.hidden = false; void scrim.offsetWidth; scrim.classList.add('on'); }
@@ -238,7 +236,7 @@
     lastFocus = d.activeElement;
     clearTimeout(closeT);
     $('#cv-p-title').textContent = title;
-    $('.cv-p-open', P).href = href + '?v2=1';
+    $('.cv-p-open', P).href = href;
     P.classList.add('loading');
     // a fresh iframe each time: a new frame's first load adds no history entry, so Back still closes the panel
     var nf = frame.cloneNode(false); nf.removeAttribute('src'); nf.src = href + '?panel=1';

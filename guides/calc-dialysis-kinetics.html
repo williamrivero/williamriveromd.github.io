@@ -16,6 +16,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <!-- /rc-theme-boot -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<!-- DESKTOP-PREPAINT --><script>try{if(localStorage.getItem('wgmr-desktop')==='1'){document.documentElement.setAttribute('data-view','desktop');var v=document.querySelector('meta[name=viewport]');if(v)v.setAttribute('content','width=1024');}}catch(e){}</script><!-- /DESKTOP-PREPAINT -->
 <!-- CALC-APP-START -->
 <link rel="manifest" href="/guides/calc-app.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,7 +25,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="/assets/calc-app.js?v=8" defer></script>
 <!-- CALC-APP-END -->
-<!-- DESKTOP-PREPAINT --><script>try{if(localStorage.getItem('wgmr-desktop')==='1'){document.documentElement.setAttribute('data-view','desktop');var v=document.querySelector('meta[name=viewport]');if(v)v.setAttribute('content','width=1024');}}catch(e){}</script><!-- /DESKTOP-PREPAINT -->
+
 <title>Dialysis Kinetics — TMP & Filtration Fraction Calculator</title>
 <meta name="description" content="Hemodialysis kinetics calculators — compute transmembrane pressure (TMP) from the four dialyzer pressures and filtration fraction (FF) for post- and pre-dilution HDF, with operating ranges, alarm thresholds, and safe-target bands.">
 <meta name="keywords" content="transmembrane pressure calculator, TMP dialysis, filtration fraction HDF, hemodiafiltration filtration fraction, dialysis kinetics calculator, dialyzer KUF, internal filtration, post-dilution HDF, pre-dilution HDF, plasma water flow, chronic kidney disease Philippines, CKD Philippines, hemodialysis Philippines, nephrologist Philippines, dialysis adequacy">
@@ -2264,9 +2265,9 @@ html[data-theme="dark"] .mdc-acc#nextsteps>summary{color:var(--teal)!important;}
 html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
-<link rel="stylesheet" href="/assets/calc-ui.84b5f57d79.css">
-<script src="/assets/calc-ui.a4021ade92.js" defer></script>
-<script>try{var q=location.search,h=document.documentElement;if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(/[?&]v2=1(&|$)/.test(q)||localStorage.getItem('rcm-calc-v2')==='1')h.className+=' calc-v2'}catch(e){}</script>
+<link rel="stylesheet" href="/assets/calc-ui.ccb4c0616c.css">
+<script src="/assets/calc-ui.ad1a19dfe0.js" defer></script>
+<script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
 <body class="calc-page">
