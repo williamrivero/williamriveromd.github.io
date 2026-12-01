@@ -39,6 +39,7 @@ import build_watch_pages as bw  # noqa: E402  (site shell: header and menu, them
 import patch_hero_wash as phw  # noqa: E402
 import patch_site_nav as psn  # noqa: E402
 import patch_share_slot as pss  # noqa: E402
+import explainer_embed as xe  # noqa: E402  (cartoon explainer thumbnail card + video lightbox)
 
 SITE = "https://renalcarematters.com"
 DL = REPO / "downloads"
@@ -486,6 +487,7 @@ def landing(rows) -> str:
 {SLOT}
 <div class="w-stats"><span class="w-stat"><b>{len(pub)}</b> handouts</span><span class="w-stat"><b>{n_fill}</b> fillable on screen</span>{lang_stat}<span class="w-stat"><b>{n_pages}</b> pages in all</span></div>
 <div class="ho-hbtns"><a class="ho-hbtn main" href="#browse">Browse handouts</a><a class="ho-hbtn" href="#how">How to use them</a><a class="ho-hbtn" href="#clinicians">For clinicians</a></div>
+{xe.embed("handouts", "handouts-explainer")}
 </div></section>"""
 
     how = """<section class="ho-sec" id="how" aria-labelledby="how-h"><h2 id="how-h">How to use these handouts</h2>

@@ -54,6 +54,12 @@ VIDEOS = [
      "desc": "A tour of the free kidney health guides on renalcarematters.com: search and categories, the Patients and "
              "Clinicians tabs, four languages, tap-to-define words, Focus mode, Listen, bookmarks and the sources.",
      "tool": "/guides/", "tool_label": "Open the Guides", "script": "guides"},
+    {"name": "handouts", "video": "/videos/handouts/handouts-explainer.mp4",
+     "poster": "videos/handouts/handouts-explainer.jpg",
+     "title": "How to use the Handouts: a cartoon explainer",
+     "desc": "A tour of the free printable handouts on renalcarematters.com: finding one, printing at 100% on A4, filling it in "
+             "on screen, saving it to your phone, the QR code to the full guide, and the Prepare and print tool for clinicians. Free.",
+     "tool": "/downloads/", "tool_label": "Open the Handouts", "script": "handouts"},
     {"name": "epo-injection", "video": "/videos/handouts/epo-injection-explainer.mp4",
      "poster": "videos/handouts/epo-injection-explainer.jpg",
      "title": "How to inject your EPO at home: a cartoon explainer",
@@ -186,8 +192,8 @@ GROUPS = [
     ("Drug Index and Dosis", "Finding a medicine, checking interactions and building a medicine schedule.",
      ["drug-index", "interaction-checker", "med-scheduler"]),
     ("Calculators and Calculo", "Clinical calculators across every specialty, online or offline.", ["calculo"]),
-    ("Medicines at home", "How to inject EPO and insulin at home, step by step, with the handouts to print.",
-     ["epo-injection", "insulin-injection"]),
+    ("Handouts and medicines at home", "How to use the printable handouts, and how to inject EPO and insulin at home, step by step.",
+     ["handouts", "epo-injection", "insulin-injection"]),
 ]
 
 
