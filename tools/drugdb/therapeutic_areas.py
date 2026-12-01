@@ -6,6 +6,7 @@ Each generic is described by its class text (US FDA Established Pharmacologic Cl
 US label, else the de-duplicated FDA Philippines pharmacologic category), its name/ingredients and its dosage-form groups.
 
 How a generic is assigned (first hit wins):
+  0. OVERRIDES: a short list of generics pinned to an area, each with its WHO ATC code as the reason.
   1. PRE rules on the class text (vaccines, fluids/dialysis solutions, counterirritant liniments) — these override route.
   2. ROUTE rules: a generic registered only as eye/ear/nose products -> Eye & ENT; only topical -> Dermatology;
      only inhalation -> Respiratory.
@@ -77,8 +78,8 @@ AREAS = [
      r"dextrose|sodium chloride|ringer|potassium chloride|sodium bicarbonate|hemodialy|haemodialy|peritoneal|"
      r"sevelamer|lanthanum|patiromer|polystyrene sulfonate|calcium acetate|water for injection|mannitol|"
      r"oral rehydration|bicarbonate|hartmann|plasma-lyte|balanced salt"),
-    (NUTR, r"vitamin|mineral|nutrition|amino acid|appetite|keto ?analog|dietary|supplement|trace element|"
-           r"lipid emulsion|nutrient|tonic",
+    (NUTR, r"vitamin|\bminerals?\b|nutrition|amino acid|appetite|keto ?analog|dietary|supplement|trace element|"
+           r"lipid emulsion|nutrient|\btonic|neurotonic",
      r"vitamin|multivit|thiamine|pyridoxine|cyanocobalamin|methylcobalamin|folic|ascorbic|cholecalciferol|"
      r"colecalciferol|ergocalciferol|retinol|tocopherol|niacin|riboflavin|zinc|calcium|magnesium|selenium|"
      r"amino acid|ketoanalog|lysine|carnitine|omega|fish oil|lecithin|biotin|coenzyme|glutathione|collagen|"
@@ -87,7 +88,7 @@ AREAS = [
      r"gadolinium|gado|iohexol|iopamidol|iodixanol|ioversol|iopromide|naloxone|flumazenil|acetylcysteine inj|"
      r"atropine|pralidoxime|methylene blue|sugammadex|neostigmine|protamine|tuberculin|fluorescein|indocyanine"),
     (ANES, r"general anesth|general anaesth|local anesth|local anaesth|neuromuscular block|anesthetic|anaesthetic|"
-           r"sedat.*icu|vasopressor|inotrop|catecholamine|sympathomimetic|surfactant|adjuvant to surgery",
+           r"sedat.*icu|vasopressor|\binotrop|catecholamine|(?<!para)sympathomimetic|surfactant|adjuvant to surgery",
      r"propofol|ketamine|sevoflurane|isoflurane|desflurane|etomidate|thiopental|lidocaine|bupivacaine|"
      r"ropivacaine|levobupivacaine|mepivacaine|rocuronium|vecuronium|atracurium|cisatracurium|succinylcholine|"
      r"suxamethonium|dexmedetomidine|midazolam|remifentanil|norepinephrine|noradrenaline|epinephrine|adrenaline|"
@@ -105,7 +106,7 @@ AREAS = [
     (CV, r"angiotensin|ace inhib|converting enzyme|\barb\b|beta[- ]?block|beta-adrenergic block|calcium channel|"
          r"diuretic|antihypertens|nitrate vasodil|antiangin|anti-angin|antiarrhythm|cardiac glycoside|hmg[- ]?coa|"
          r"statin|lipid|hyperlipid|cholesterol|fibrate|vasodilat|endothelin|pulmonary arterial|neprilysin|renin|"
-         r"cardiovascular|cardiac|heart failure|potassium[- ]sparing|aldosterone|mineralocorticoid receptor|"
+         r"cardiovascular|cardiac|heart failure|potassium[- ]sparing|aldosterone|mineralocorticoid[- ]receptor|"
          r"sinus node|peripheral vasc|venotonic|vasoprotect|capillary stabil|centrally acting antiadrenergic|"
          r"alpha-?2|cardiotonic|ezetimibe|pcsk9|kidney|renal|carbonic anhydrase",
      r"sartan|pril$|pril\b|olol|dipine|statin|thiazide|furosemide|torsemide|bumetanide|spironolactone|eplerenone|"
@@ -122,7 +123,7 @@ AREAS = [
      r"methylprednisolone|dexamethasone|hydrocortisone|betamethasone|fludrocortisone|cinacalcet|calcitriol|"
      r"paricalcitol|alfacalcidol|doxercalciferol|testosterone|desmopressin|octreotide|somatropin"),
     (RESP, r"bronchodil|beta-?2|β2|adrenergic agonist|antiasthm|leukotriene|mucolytic|expectorant|antitussive|"
-           r"cough|(?<!ocular )decongest|antihistamine|anti-allerg|antiallerg|xanthine|methylxanthine|respiratory|"
+           r"cough|(?<!ocular )decongest|antihistamine|anti-allerg|antiallerg|xanthine(?![- ]oxidase)|respiratory|"
            r"histamine-1|h1 receptor|histamine h1|mast cell stabil|common cold|cold preparation|airway|angioedema",
      r"salbutamol|albuterol|terbutaline|salmeterol|formoterol|tiotropium|ipratropium|budesonide|fluticasone|"
      r"montelukast|theophylline|doxofylline|aminophylline|ambroxol|carbocisteine|bromhexine|guaifenesin|"
@@ -164,7 +165,7 @@ AREAS = [
      r"strontium|calcitonin|hyaluron"),
     (DERM, r"acne|keratolyt|emollient|psoria|antipruritic|anti-pruritic|dermatolog|skin|antiseptic|disinfectant|"
            r"wound|cicatri|sunscreen|depigment|hair|retinoid|wart|eczema|dermatitis|antiperspirant|"
-           r"topical corticosteroid|topical|scar|hyperpigment|whitening|moisturi",
+           r"topical corticosteroid|topical|scar|hyperpigment|melasma|whitening|moisturi",
      r"hydroquinone|tretinoin|adapalene|benzoyl peroxide|isotretinoin|clobetasol|mometasone|betamethasone val|"
      r"hydrocortisone acetate|calcipotriol|salicylic acid|urea|zinc oxide|silver sulfadiazine|mupirocin|"
      r"fusidic|povidone|chlorhexidine|alcohol|hydrogen peroxide|minoxidil topical|permethrin|lindane|"
@@ -186,6 +187,13 @@ AREAS = [
      r"choriogonadotropin|cabergoline|bromocriptine|letrozole fert|cranberry|isoxsuprine|dienogest"),
 ]
 
+# 0. per-generic pins, only where the keyword rules cannot place a generic correctly; the WHO ATC code is the reason
+OVERRIDES = {
+    "alfacalcidol": (NUTR, "A11CC03 vitamin D and analogues"),           # PH class "Bone metabolism regulators" reads as MSK
+    "choline-alfoscerate": (NEURO, "N07AX02 other parasympathomimetics"),   # nootropic, not an anesthesia drug
+    "pentosan-polysulfate": (WOMEN, "G04BX15 other urologicals"),          # class "Urinary analgesic and anesthetic"
+}
+
 _PRE = [(a, re.compile(rx, re.I)) for a, rx in PRE]
 _AREAS = [(a, re.compile(c, re.I), re.compile(n, re.I)) for a, c, n in AREAS]
 
@@ -200,6 +208,9 @@ def name_text(e: dict) -> str:
 
 def assign(e: dict) -> tuple[str, str]:
     """(area, why) for one search-index entry {n, c, cl[], i[], f[]}."""
+    if e.get("s") in OVERRIDES:
+        area, atc = OVERRIDES[e["s"]]
+        return area, f"pinned: ATC {atc}"
     ct, nt = class_text(e), name_text(e)
     for area, rx in _PRE:
         if rx.search(ct):

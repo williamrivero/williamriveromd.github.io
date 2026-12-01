@@ -2666,8 +2666,7 @@ class Ctx:
                 if best and best not in [b for _, b, _ in items]:
                     items.append((ing, best, keys[best]))
             if items:
-                fg = [(form_group(ws(p.get("dosage_strength_form"))), ws(p.get("dosage_strength_form")))
-                      for p in self.by_slug.get(slug, [])]
+                fg = [(form_group(route_form(p)), route_form(p)) for p in self.by_slug.get(slug, [])]
                 local = [d for f, d in fg if f not in NX_SYSTEMIC or NX_LOCAL.search(d)]
                 # a liquid or unclassified product with no oral wording counts as systemic only on a page with no
                 # local products (e.g. "0.3% w/v Sterile Suspension" among eye drops is an eye product)
@@ -4247,8 +4246,8 @@ def company_brands(products, generic_name: str, brands: list[str], regnos: list[
 FORM_GROUPS = [
     ("injection", r"inject|infusion|vial|ampul|ampoul|i\.v\.|intravenous|parenteral|for solution for|pre-?filled|syringe|lyophili"),
     ("inhalation", r"inhal|nebul|respule|aerosol|rotacap|turbuhaler|evohaler"),
-    ("eye/ear/nose", r"ophth|eye|otic|ear|nasal"),
-    ("topical", r"cream|ointment|gel|lotion|topical|patch|transdermal|shampoo|soap|spray|powder for topical|emulsion"),
+    ("eye/ear/nose", r"ophth|eye|\botic\b|\bears?\b|nasal"),
+    ("topical", r"cream|ointment|\bgels?\b(?![- ]?cap)|emulgel|lotion|topical|patch|transdermal|shampoo|soap|spray|powder for topical|emulsion"),
     ("suppository", r"suppos|rectal|enema|vaginal|pessar|ovule"),
     ("oral liquid", r"syrup|suspension|solution|elixir|drops|liquid|oral emulsion|granules for|powder for oral|sachet"),
     ("capsule", r"capsule"),
@@ -4288,6 +4287,17 @@ def render_nephrotox(nx: dict, ctx: "Ctx", combo: bool) -> str:
               'A drug without this tag is not necessarily safe for the kidneys. Avoiding kidney toxins also protects '
               'residual kidney function in patients on dialysis. <a href="/drugs/?view=nephrotox">All drugs with a kidney '
               'injury warning</a>.</p></div>')
+
+
+# registrations whose form text omits the route; the route is added for the kidney-injury and interaction route checks
+# (DR-XY43179 Easevag, clindamycin + clotrimazole "Softgel Capsule": a vaginal capsule, like its sibling Vagclr-3)
+ROUTE_PINS = {"DR-XY43179": "for vaginal use"}
+
+
+def route_form(p: dict) -> str:
+    f = ws(p.get("dosage_strength_form"))
+    pin = ROUTE_PINS.get(ws(p.get("registration_number")))
+    return f"{f} {pin}" if pin else f
 
 
 def form_group(form: str) -> str:
@@ -5491,7 +5501,7 @@ IX_ORAL = {"tablet", "capsule", "oral liquid"}
 
 def route_flags(ctx: "Ctx", slug: str) -> tuple[bool, bool]:
     """(taken by mouth, every product applied locally: skin, eye, ear, nose, vagina)."""
-    fg = [(form_group(ws(p.get("dosage_strength_form"))), ws(p.get("dosage_strength_form"))) for p in ctx.by_slug.get(slug, [])]
+    fg = [(form_group(route_form(p)), route_form(p)) for p in ctx.by_slug.get(slug, [])]
     oral = any(f in IX_ORAL and not NX_LOCAL.search(d) for f, d in fg)
     local = bool(fg) and all(f not in NX_SYSTEMIC or NX_LOCAL.search(d) for f, d in fg)
     return oral, local
