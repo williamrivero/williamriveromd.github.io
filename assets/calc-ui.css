@@ -437,3 +437,14 @@ html.cv-tf .cv-sum-d { color: var(--cv-res-ink) !important; }
 html.cv-tf .cv-drawer[data-mode="fly"], html.cv-tf .cv-drawer[data-mode="sheet"] { z-index: 10060; }
 html.cv-tf .cv-dscrim { z-index: 10050; }
 html.cv-tf .cv-out.cv-barred.cv-open { z-index: 10040; }
+
+/* Related cards: light tiles in the current site style (Dec 1 2026, Dr. Rivero: "old one is too dark") */
+html body .related-card{background:linear-gradient(135deg,#eef6f7 0%,#fff 70%);border:1px solid #d7e3e6;border-top:3px solid var(--teal,#1a6b72);box-shadow:none}
+html body .related-card:hover{box-shadow:0 8px 22px rgba(26,107,114,.14);transform:translateY(-2px)}
+html body .related-card .related-card-tag{color:#155e66}
+html body .related-card .related-card-title{color:#14233f}
+html body .related-card .related-card-desc{color:#475569}
+html[data-theme~="dark"] body .related-card{background:linear-gradient(135deg,#1d3a44 0%,#1a2535 75%);border-color:#2a3a52;border-top-color:#5ec2c6}
+html[data-theme~="dark"] body .related-card .related-card-tag{color:#8fd9dc}
+html[data-theme~="dark"] body .related-card .related-card-title{color:#eef3f9}
+html[data-theme~="dark"] body .related-card .related-card-desc{color:#b8c3d3}

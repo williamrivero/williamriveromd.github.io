@@ -3947,97 +3947,102 @@ html[data-theme="dark"] .cap-card-tag{color:#5fc8d1;}
 .lc-label{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;}
 .lc-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;}
 .lc-strip::-webkit-scrollbar{display:none;}
-.lc-card{flex:0 0 248px;scroll-snap-align:start;min-height:120px;position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(135deg,#1f3864 0%,#16294a 100%);padding:12px 96px 12px 14px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;transition:transform .18s,box-shadow .18s;}
-.lc-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(15,30,51,.3);}
-.lc-thumb{position:absolute;top:0;right:0;width:92px;height:100%;object-fit:cover;opacity:.85;-webkit-mask-image:linear-gradient(to right,transparent,#000 60%);mask-image:linear-gradient(to right,transparent,#000 60%);pointer-events:none;}
-.lc-eyebrow{font-size:.6rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#5fc8d1;margin-bottom:3px;display:flex;align-items:center;gap:5px;}
-.lc-dot{width:6px;height:6px;border-radius:50%;background:#5fc8d1;box-shadow:0 0 0 3px rgba(95,200,209,.22);flex:none;}
-.lc-title{font-size:.85rem;font-weight:600;color:#fff;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.lc-desc{font-size:.7rem;color:rgba(255,255,255,.72);line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.lc-date{font-size:.65rem;color:rgba(255,255,255,.55);margin-top:4px;}
+.lc-card{--cc:#1a6b72;flex:0 0 248px;scroll-snap-align:start;min-height:120px;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 9%,#fff) 0%,#fff 70%);border:1px solid color-mix(in srgb,var(--cc) 22%,#e2e6eb);border-top:3px solid var(--cc);padding:12px 96px 12px 14px;text-decoration:none;display:flex;flex-direction:column;justify-content:center;transition:transform .18s,box-shadow .18s;}
+.lc-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px color-mix(in srgb,var(--cc) 18%,rgba(15,30,51,.08));}
+.lc-thumb{position:absolute;top:0;right:0;width:92px;height:100%;object-fit:cover;opacity:.9;-webkit-mask-image:linear-gradient(to right,transparent,#000 60%);mask-image:linear-gradient(to right,transparent,#000 60%);pointer-events:none;}
+.lc-eyebrow{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--cc) 72%,#1e2a38);margin-bottom:3px;display:flex;align-items:center;gap:5px;}
+.lc-dot{width:6px;height:6px;border-radius:50%;background:var(--cc);box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 22%,transparent);flex:none;}
+.lc-title{font-size:.85rem;font-weight:700;color:#14233f;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.lc-desc{font-size:.7rem;color:#475569;line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.lc-date{font-size:.65rem;color:#5b6577;margin-top:4px;}
+[data-theme~="dark"] .lc-card{background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 22%,#1a2535) 0%,#1a2535 75%);border-color:color-mix(in srgb,var(--cc) 35%,#2a3a52);}
+[data-theme~="dark"] .lc-eyebrow{color:color-mix(in srgb,var(--cc) 45%,#e6edf5);}
+[data-theme~="dark"] .lc-title{color:#eef3f9;}
+[data-theme~="dark"] .lc-desc{color:#b8c3d3;}
+[data-theme~="dark"] .lc-date{color:#9ba6b8;}
 </style>
 <section class="lc-section"><div class="container">
   <div class="lc-label">Latest calculators</div>
   <div class="lc-strip">
-      <a href="calc-hypophosphatemia-workup.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#b91c1c 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#b91c1c;box-shadow:0 0 0 3px color-mix(in srgb,#b91c1c 30%,transparent);"></span>New calculator</span>
+      <a href="calc-hypophosphatemia-workup.html" class="lc-card" style="--cc:#b91c1c;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Hypophosphatemia Work-up — Paired TmP/GFR and the FGF23 Pattern Sorter</span>
         <span class="lc-desc">Work up a low serum phosphate: grade it by convention, screen the three doors (shift, intake, renal leak),…</span>
         <span class="lc-date"><time datetime="2026-11-30T19:09:40+08:00">Nov 30, 2026</time></span>
         <img class="lc-thumb" src="../images/calc-hypophosphatemia-workup-og.png" alt="Hypophosphatemia Work-up calculator — renalcarematters.com" loading="lazy" decoding="async">
       </a>
-      <a href="calc-loop-diuretic-response.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#ea580c 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#ea580c;box-shadow:0 0 0 3px color-mix(in srgb,#ea580c 30%,transparent);"></span>New calculator</span>
+      <a href="calc-loop-diuretic-response.html" class="lc-card" style="--cc:#ea580c;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Loop Diuretic Response Calculator: Spot Urine Sodium and Predicted Natriuresis</span>
         <span class="lc-desc">Predict the 6-hour sodium output after an intravenous loop diuretic from a spot urine sample (Testani…</span>
         <span class="lc-date"><time datetime="2026-11-30T14:54:33+08:00">Nov 30, 2026</time></span>
         <img class="lc-thumb" src="../images/og/calc-loop-diuretic-response-og.jpg" alt="Loop Diuretic Response calculator · renalcarematters.com" loading="lazy" decoding="async">
       </a>
-      <a href="calc-cakut-genetic-testing.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#ea580c 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#ea580c;box-shadow:0 0 0 3px color-mix(in srgb,#ea580c 30%,transparent);"></span>New calculator</span>
+      <a href="calc-cakut-genetic-testing.html" class="lc-card" style="--cc:#ea580c;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">CAKUT Genetic Testing Pointer: Criteria, Published Yields and Gene Clues</span>
         <span class="lc-desc">For congenital anomalies of the kidney and urinary tract (CAKUT): which published genetic testing criteria…</span>
         <span class="lc-date"><time datetime="2026-11-30T12:45:25+08:00">Nov 30, 2026</time></span>
         <img class="lc-thumb" src="../images/og/calc-cakut-genetic-testing-og.jpg" alt="CAKUT Genetic Testing Pointer · renalcarematters.com" loading="lazy" decoding="async">
       </a>
-      <a href="calc-five-factor-score.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#b45309 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#b45309;box-shadow:0 0 0 3px color-mix(in srgb,#b45309 30%,transparent);"></span>New calculator</span>
+      <a href="calc-five-factor-score.html" class="lc-card" style="--cc:#b45309;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Five-Factor Score (1996 and 2009): Prognosis in Necrotizing Vasculitis</span>
         <span class="lc-desc">Calculate the 1996 Five-Factor Score (polyarteritis nodosa, EGPA) and the 2009 revised Five-Factor Score…</span>
         <span class="lc-date"><time datetime="2026-11-30T12:03:12+08:00">Nov 30, 2026</time></span>
         <img class="lc-thumb" src="../images/og/calc-five-factor-score-og.jpg" alt="Five-Factor Score calculator · renalcarematters.com" loading="lazy" decoding="async">
       </a>
-      <a href="calc-kidney-balance-explorer.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#1a6b72 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#1a6b72;box-shadow:0 0 0 3px color-mix(in srgb,#1a6b72 30%,transparent);"></span>New calculator</span>
+      <a href="calc-kidney-balance-explorer.html" class="lc-card" style="--cc:#1a6b72;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Kidney Balance Explorer</span>
         <span class="lc-desc">See how a huge filtered load becomes a small urinary loss. Educational calculators for filtered load and…</span>
         <span class="lc-date"><time datetime="2026-11-30T01:57:37+08:00">Nov 30, 2026</time></span>
         <img class="lc-thumb" src="../images/og/calc-kidney-balance-explorer-og.jpg" alt="Kidney Balance Explorer — renalcarematters.com" loading="lazy" decoding="async">
       </a>
-      <a href="calc-patient-care-partner-toolkit.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#1d4ed8 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#1d4ed8;box-shadow:0 0 0 3px color-mix(in srgb,#1d4ed8 30%,transparent);"></span>New calculator</span>
+      <a href="calc-patient-care-partner-toolkit.html" class="lc-card" style="--cc:#1d4ed8;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Patient and Care Partner Toolkit: 6 Kidney Care Tools</span>
         <span class="lc-desc">Six small tools for people with kidney disease and their care partners: results trend log, food label…</span>
         <span class="lc-date"><time datetime="2026-11-28T20:55:40+08:00">Nov 28, 2026</time></span>
         <img class="lc-thumb" src="../images/og/calc-patient-care-partner-toolkit-og.jpg" alt="Renal Care Academy: Patient and Care Partner Toolkit" loading="lazy" decoding="async">
       </a>
-      <a href="calc-resuscitation-lab-toolkit.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#1f3864 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#1f3864;box-shadow:0 0 0 3px color-mix(in srgb,#1f3864 30%,transparent);"></span>New calculator</span>
+      <a href="calc-resuscitation-lab-toolkit.html" class="lc-card" style="--cc:#1f3864;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Resuscitation Lab Toolkit: Compression Fraction, Megacode Timeline, Pediatric Dose Trainer</span>
         <span class="lc-desc">Five drill tools for dialysis resuscitation teams: CPR interruption and compression-fraction analyzer,…</span>
         <span class="lc-date"><time datetime="2026-11-28T07:00:25+08:00">Nov 28, 2026</time></span>
         <img class="lc-thumb" src="../images/og/calc-resuscitation-lab-toolkit-og.jpg" alt="Renal Care Academy: Resuscitation Lab toolkit" loading="lazy" decoding="async">
       </a>
-      <a href="calc-oral-iron-replacement.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#b91c1c 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#b91c1c;box-shadow:0 0 0 3px color-mix(in srgb,#b91c1c 30%,transparent);"></span>New calculator</span>
+      <a href="calc-oral-iron-replacement.html" class="lc-card" style="--cc:#b91c1c;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Oral Iron Replacement Planner — Dose, Duration &amp; Preparation Comparison</span>
         <span class="lc-desc">Convert oral iron preparations to elemental iron, estimate absorption in CKD, and compare how long each…</span>
         <span class="lc-date"><time datetime="2026-11-27T19:30:00+08:00">Nov 27, 2026</time></span>
         <img class="lc-thumb" src="../images/hero-cat-minerals-anemia.webp" alt="Minerals, Anemia & Iron — clinical calculators · renalcarematters.com" loading="lazy" decoding="async">
       </a>
-      <a href="calc-pediatric-nephrotic-course.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#ea580c 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#ea580c;box-shadow:0 0 0 3px color-mix(in srgb,#ea580c 30%,transparent);"></span>New calculator</span>
+      <a href="calc-pediatric-nephrotic-course.html" class="lc-card" style="--cc:#ea580c;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Pediatric Nephrotic Syndrome Course Classifier — KDIGO 2025 Definitions</span>
         <span class="lc-desc">Classify a child's nephrotic syndrome course by KDIGO 2025: steroid response, relapse pattern, steroid…</span>
         <span class="lc-date"><time datetime="2026-11-27T19:00:00+08:00">Nov 27, 2026</time></span>
         <img class="lc-thumb" src="../images/og/calc-pediatric-nephrotic-course-og.jpg" alt="Pediatric Nephrotic Syndrome Course Classifier, KDIGO 2025 definitions" loading="lazy" decoding="async">
       </a>
-      <a href="calc-pediatric-dialysis-nurse-toolkit.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#1d4ed8 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#1d4ed8;box-shadow:0 0 0 3px color-mix(in srgb,#1d4ed8 30%,transparent);"></span>New calculator</span>
+      <a href="calc-pediatric-dialysis-nurse-toolkit.html" class="lc-card" style="--cc:#1d4ed8;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Pediatric Dialysis Nurse Toolkit: 6 Order-Verification Tools</span>
         <span class="lc-desc">Six order-verification tools for pediatric dialysis nurses: body surface area and PD fill volume per…</span>
         <span class="lc-date"><time datetime="2026-11-27T18:33:02+08:00">Nov 27, 2026</time></span>
         <img class="lc-thumb" src="../images/og/pediatric-dialysis-nurse-toolkit.jpg" alt="Renal Care Academy: Pediatric Dialysis Nurse toolkit" loading="lazy" decoding="async">
       </a>
-      <a href="calc-dialysis-owner-toolkit.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#1f3864 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#1f3864;box-shadow:0 0 0 3px color-mix(in srgb,#1f3864 30%,transparent);"></span>New calculator</span>
+      <a href="calc-dialysis-owner-toolkit.html" class="lc-card" style="--cc:#1f3864;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Dialysis Unit Owner Toolkit: 8 Calculators</span>
         <span class="lc-desc">Eight calculators for owners and governing boards of hemodialysis units: contribution margin and…</span>
         <span class="lc-date"><time datetime="2026-11-25T19:01:14+08:00">Nov 25, 2026</time></span>
         <img class="lc-thumb" src="../images/og/calc-dialysis-owner-toolkit.jpg" alt="Dialysis Unit Owner Toolkit: eight calculators for break-even, capacity, cash, loan coverage, and the patient's share" loading="lazy" decoding="async">
       </a>
-      <a href="calc-social-worker-toolkit.html" class="lc-card" style="background:linear-gradient(135deg,color-mix(in srgb,#1d4ed8 30%,#16294a) 0%,#14233f 100%);">
-        <span class="lc-eyebrow"><span class="lc-dot" style="background:#1d4ed8;box-shadow:0 0 0 3px color-mix(in srgb,#1d4ed8 30%,transparent);"></span>New calculator</span>
+      <a href="calc-social-worker-toolkit.html" class="lc-card" style="--cc:#1d4ed8;">
+        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>
         <span class="lc-title">Social Worker Toolkit: 6 Planning Tools for Kidney Care</span>
         <span class="lc-desc">Six planning tools for renal social workers: treatment access cost and gap, household health-spending…</span>
         <span class="lc-date"><time datetime="2026-11-25T17:11:29+08:00">Nov 25, 2026</time></span>
