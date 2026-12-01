@@ -33,7 +33,8 @@ def text(s: str) -> str:
 EXTRA = [
     ("/drugs/scpwd-calculator.html", REPO / "drugs" / "scpwd-calculator.html",
      "senior citizen · senior · PWD · person with disability · discount · 20% · 20 percent · VAT · VAT-exempt · "
-     "medicine price · drugstore · pharmacy · RA 9994 · RA 10754 · OSCA · BIR · SC/PWD"),
+     "medicine price · drugstore · pharmacy · RA 9994 · RA 10754 · OSCA · BIR · SC/PWD · professional fee · "
+     "doctor's fee · laboratory · diagnostic test · dental · hemodialysis · hospital bill · PhilHealth · HMO"),
 ]
 
 

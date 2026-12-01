@@ -5776,22 +5776,23 @@ def explainer(name: str, label: str = "") -> str:
 
 
 def scpwd_page() -> str:
-    """SC/PWD medicine discount calculator (Dec 1 2026; approved by Dr. Rivero and live Dec 2 2026). English only; body, CSS and JS from tools/drugdb/scpwd.py
+    """SC/PWD discount calculator (medicines Dec 1 2026, approved and live Dec 2 2026; medical services added Dec 2 2026, preview). English only; body, CSS and JS from tools/drugdb/scpwd.py
     (inline, so drugdb.css/js and every drug page stay unchanged)."""
     canonical = f"{SITE}/drugs/scpwd-calculator"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "@id": canonical, "url": canonical,
-                         "name": "Senior citizen and PWD medicine discount calculator · Drug Index",
+                         "name": "Senior citizen and PWD discount calculator: medicines and medical services · Drug Index",
                          "applicationCategory": "HealthApplication", "dateModified": "__ISO__", "inLanguage": "en",
                          "audience": {"@type": "Audience", "audienceType": "Patients, care partners and pharmacists"}}).replace("</", "<\\/")
-    return (head("SC/PWD medicine discount calculator · Renal Care Matters",
-                 "Compute the senior citizen or PWD price of a medicine in the Philippines: 12% VAT removed first, then 20% off, "
-                 "or 20% off a VAT-exempt medicine. With the rules, what to bring, and sources.", canonical, jsonld, "__HASH__")
+    return (head("SC/PWD discount calculator: medicines and medical services · Renal Care Matters",
+                 "Compute the senior citizen or PWD price of a medicine or a medical service in the Philippines (doctor's fee, "
+                 "lab test, dental care, hemodialysis, hospital bill with PhilHealth and HMO): VAT out where it applies, then 20% "
+                 "off. With the rules, what to bring, and sources.", canonical, jsonld, "__HASH__")
             + '<body class="physician-mode single-mode dd-index-page sc-page">\n' + header(True) + """
 <section class="hero"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
 <div class="dd-crumb"><a href="/drugs/">Drug Index</a> · <a href="/drugs/interactions.html">Interaction checker</a> · <a href="/drugs/med-scheduler.html">Med Scheduler</a></div>
 <div class="hero-tag">Drug Database · Patients and pharmacists</div>
-<h1>SC/PWD medicine discount calculator</h1>
-<p class="hero-sub">Senior citizens and persons with disability pay no VAT and get 20% off on medicines. Enter the shelf price to see what to pay, step by step, with the rule behind each step.</p>
+<h1>SC/PWD discount calculator</h1>
+<p class="hero-sub">Senior citizens and persons with disability get 20% off, and pay no VAT, on medicines and on medical services: doctors’ fees, lab tests, dental care, dialysis and hospital bills. Enter the price to see what to pay, step by step, with the rule behind each step.</p>
 <div class="hero-meta"><span><strong>Last updated:</strong> <time class="dd-meta-time" datetime="__ISO__">__DATE__</time></span></div>
 </div></div></div></section>
 """ + SCPWD.body() + FOOTER + FLOAT)
