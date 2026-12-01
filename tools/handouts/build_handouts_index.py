@@ -16,7 +16,8 @@ Writes
   downloads/prepare.html               the Prepare & print tool page (noindex)
   assets/handout-prepare.<hash>.js     fingerprinted copy of assets/handout-prepare.js (old copies pruned)
   images/og/handouts.jpg               1200 x 630 share card (typeset)
-  images/downloads/<name>.webp         first-page thumbnails, only where one is missing (240 px wide, pdftoppm)
+  images/downloads/<name>.webp         first-page thumbnails, only where one is missing (240 px wide, pdftoppm);
+                                       --refresh-thumbs remakes all of them from the current PDFs; src carries ?v=<hash>
 Then the page gets the section-hero color wash and title (patch_hero_wash.py) and the menu script (patch_site_nav.py)
 in memory, so --check compares the final bytes.
 
@@ -220,12 +221,15 @@ def items():
     return rows
 
 
+REFRESH = "--refresh-thumbs" in sys.argv   # Dec 1 2026: rebuild every first-page thumbnail from the current PDF
+
+
 def ensure_thumbs(rows, check: bool):
     """First-page thumbnail (240 px wide WebP), made only where none exists. Returns the ones it would make."""
     made = []
     for it in rows:
         f, src = it["thumb_file"], it["thumb_src"]
-        if f.exists() or src is None or not it["published"]:
+        if src is None or not it["published"] or (f.exists() and not REFRESH):
             continue
         made.append(f)
         if check:
@@ -242,6 +246,7 @@ def ensure_thumbs(rows, check: bool):
             from PIL import Image
             with Image.open(it["thumb_file"]) as im:
                 it["thumb_wh"] = im.size
+            it["thumb"] = it["thumb"].split("?")[0] + "?v=" + hashlib.sha1(it["thumb_file"].read_bytes()).hexdigest()[:8]
         else:
             it["thumb_wh"] = (240, 339)
     return made
