@@ -41,11 +41,11 @@ def css(rel):
         f"{'white-space:nowrap;' if one else 'text-wrap:balance;'}max-width:none!important{';color:' + tl + '!important' if tl else ''}}}",
         f"{h1} br{{display:none}}" if one else "",
         f"{em}{{font-style:normal!important;font-weight:800;padding-bottom:.06em;"
-        f"background:linear-gradient(100deg,{light});-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}",
+        f"background:linear-gradient(100deg,{light});-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent}}",
         f"{h1}::after{{content:\"\";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;"
         f"background:linear-gradient(90deg,#c9a227,#e0a43a 40%,{light.split(',')[-1].split()[0]})}}",
         f"@media (max-width:760px){{{h1}{{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}}}",
-        f"@media print{{{em}{{-webkit-text-fill-color:currentColor;background:none}}{h1}::after{{display:none}}}}",
+        f"@media print{{{em}{{-webkit-text-fill-color:currentColor;background:none!important}}{h1}::after{{display:none}}}}",
     ]
     if rel == "guides/index.html":   # long title + tagline: the tagline stays a second, smaller line
         out.append(f"{h1} br{{display:none}}{em}{{display:block;font-size:.5em;font-weight:700;letter-spacing:-.01em;margin-top:.3em}}")
