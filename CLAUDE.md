@@ -1885,6 +1885,23 @@ A MIMS/Lexi-style drug reference for clinicians, generated — never hand-edit `
   repeated title stem, an all-caps brand, a body-starter verb); titles never break mid-word. Prose is 16 px, line-height
   1.7, max 72ch. **Presentation-only changes: build with `python3 generate_drug_pages.py --keep-dates`** (keeps every page's
   Last updated date; commit the output so CI finds the same hashes), never let a layout change re-date 2,000+ pages.
+- **Redesign PREVIEW (Dec 1 2026, Dr. Rivero approved an opt-in preview; not the default):** the calculator redesign's UI on
+  the Drug Index home, the interaction checker, the Med Scheduler and the monographs. Opt in with `?v2=1` on any drug page (this
+  tab only, sessionStorage) or by opening `/drugs/index-preview` (noindex, canonical /drugs/, not in the sitemap or the offline
+  manifest; sets localStorage `rcm-drug-v2` = "1"); the "Exit preview" button or `?v2=0` clears it. Every page carries one tiny
+  pre-paint script (`v2_head()` in `generate_drug_pages.py`) that, only after opt-in, puts `drug-v2` on `<html>`, writes the
+  fingerprinted `assets/drug-v2.<hash>.css` (its URL is assembled in JS so `build_theme_dim.py` never scans it) and loads
+  `assets/drug-v2.<hash>.js`. Edit the sources `assets/dosis-v2.css|js` (never the hashed copies), then run
+  `python3 generate_drug_pages.py --keep-dates` (writes the hashed pair, prunes old ones, repoints every page, precaches the pair
+  in `drugs/sw.js`, whose `fresh()` repoints saved pages) and `python3 patch_theme_modes.py`. The tag is chrome, stripped from the
+  content hash like `APP_HEAD`, so no page is re-dated. All changes happen in the browser by MOVING the page's own elements
+  (no markup, data, interaction rows, grades, timing rules or print sheet change): index = search in a compact hero, chips,
+  All / Favorites / Recently viewed (`wgmr-drug-favs`, `wgmr-drug-recent`; monographs add themselves to Recent in the preview),
+  the Browse-by tabs and filters as a left sidebar (bottom sheet ≤ 760 px, collapsible on tablets), toolbar with live count and
+  Cards / List (`rcm-drug-view-mode`), light tiles with one dot per view; tools = inputs and full output left, a derived result
+  summary in a sticky right column ≥ 1100 px or a bottom bar + sheet below, "How it works" and the video in a Learn drawer opened
+  from hero chips or a desktop icon rail; monographs = the table of contents as a right rail ≥ 1024 px, a "Sections" button and
+  sheet below, light related-guide tiles. `_headers` caches `/assets/drug-v2.*` immutable.
 - **Build:** `python3 tools/drugdb/build_related_guides.py && python3 tools/drugdb/merge_renal_short.py && python3 generate_drug_pages.py` (workflow
   `drugdb-pages` rebuilds on data changes and Mondays). `generate_sitemap.py` includes `drugs/*.html`
   (not `drugs/category/`). Nav: `patch_nav_drugs.py` adds DRUGS after GUIDES in every guide header.

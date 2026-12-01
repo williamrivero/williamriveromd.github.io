@@ -1,0 +1,454 @@
+/* Drug Index redesign PREVIEW (Dec 1 2026). Source file: generate_drug_pages.py fingerprints it as
+   assets/drug-v2.<hash>.css and loads it ONLY when <html> carries `drug-v2` (opt-in: ?v2=1 or /drugs/index-preview).
+   Same language as the calculator redesign: navy ink and header, indigo #4f46e5 for navigation, teal #1a6b72 for tools
+   and results, neutral surfaces, one color dot per group. Dark rules use [data-theme~="dark"] so the generated Dim
+   CSS is not regenerated. Every rule is scoped to html.drug-v2: nothing here can touch a normal visit. */
+
+html.drug-v2 {
+  --dv-ink: #0f1e2e; --dv-mid: #3b4a5e; --dv-muted: #5b6b80; --dv-ind: #4f46e5; --dv-ind-ink: #4338ca; --dv-ind-soft: #eef0fe;
+  --dv-teal: #1a6b72; --dv-teal-ink: #0e4a50; --dv-teal-soft: #e6f2f3; --dv-page: #f6f8fa; --dv-card: #fff; --dv-line: #dfe5ec;
+  --dv-shadow: 0 10px 26px -16px rgba(15, 30, 51, .35);
+  --dv-g-generic: #1a6b72; --dv-g-brand: #4f46e5; --dv-g-class: #c2410c; --dv-g-area: #be185d; --dv-g-disp: #92710a;
+  --dv-g-kidney: #0e7490; --dv-g-nephrotox: #b91c1c; --dv-g-pn: #2e6b3e;
+}
+html.drug-v2[data-theme~="dark"] {
+  --dv-ink: #e8edf2; --dv-mid: #c9d3e1; --dv-muted: #aeb9c8; --dv-ind: #a5b4fc; --dv-ind-ink: #c7d2fe; --dv-ind-soft: rgba(165, 180, 252, .14);
+  --dv-teal: #5fb3b9; --dv-teal-ink: #9fdde2; --dv-teal-soft: rgba(79, 179, 187, .16); --dv-page: #0f1724; --dv-card: #1a2535; --dv-line: #2c3a52;
+  --dv-shadow: 0 10px 26px -16px rgba(0, 0, 0, .7);
+  --dv-g-generic: #5fb3b9; --dv-g-brand: #a5b4fc; --dv-g-class: #fb9a6b; --dv-g-area: #f48fbf; --dv-g-disp: #e3c25a;
+  --dv-g-kidney: #67e8f9; --dv-g-nephrotox: #fca5a5; --dv-g-pn: #86d39a;
+}
+html.drug-v2 body { background: var(--dv-page); }
+html.drug-v2 .site-header { background: #0f1e2e !important; }
+
+/* ── preview banner ── */
+.dv-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; padding: 7px 16px; background: var(--dv-ind-soft);
+  border-bottom: 1px solid color-mix(in srgb, var(--dv-ind) 30%, transparent); font: 600 13px/1.4 Inter, system-ui, sans-serif; color: var(--dv-ind-ink); text-align: center; }
+.dv-banner strong { font-weight: 800; }
+.dv-banner button { font: 700 13px/1 Inter, system-ui, sans-serif; color: var(--dv-ind-ink); background: none; border: 1px solid color-mix(in srgb, var(--dv-ind) 45%, transparent);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.dv-banner button:hover { background: color-mix(in srgb, var(--dv-ind) 12%, transparent); }
+.dv-banner button:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-ind) 45%, transparent); outline-offset: 2px; }
+
+/* ── compact hero (every v2 page) ── */
+html.drug-v2 section.hero { padding: 22px 0 18px !important; min-height: 0 !important; }
+html.drug-v2 section.hero .hero-tag { margin-bottom: 6px !important; font-size: 10.5px !important; padding: 4px 10px !important; }
+html.drug-v2 body section.hero h1:not(#_):not(#_) { margin: 0 0 6px !important; font-size: clamp(30px, 4.2vw, 46px) !important; }
+html.drug-v2 section.hero h1::after { display: none !important; }
+html.drug-v2 section.hero .hero-sub:not(#_):not(#_) { max-width: 720px; margin: 6px 0 0 !important; font-size: 15.5px !important; line-height: 1.5 !important; }
+html.drug-v2 section.hero .hero-meta { margin-top: 8px !important; font-size: 13px; }
+html.drug-v2 section.hero .rcm-share-slot:empty { height: 30px; margin-top: 4px; }
+html.drug-v2 section.hero .rcm-share { margin-top: 4px !important; }
+html.drug-v2 section.hero .rcm-share-btn { width: 28px !important; height: 28px !important; }
+html.drug-v2 section.hero .rcm-share-btn svg { width: 13px; height: 13px; }
+html.drug-v2 .dd-crumb { font-size: 13px; margin-bottom: 4px; }
+html.drug-v2 .dd-crumb a { color: var(--dv-ind-ink) !important; font-weight: 700; }
+@media (max-width: 640px) {
+  html.drug-v2 section.hero { padding: 14px 0 14px !important; }
+  html.drug-v2 section.hero .hero-tag { display: none !important; }
+  html.drug-v2 section.hero .hero-sub:not(#_):not(#_) { font-size: 14.5px !important; }
+  html.drug-v2 section.hero .rcm-share-lbl { display: none; }
+}
+
+/* chips row under the title (tools, Learn, cross-links) */
+.dv-chips { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+.dv-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--dv-line);
+  background: var(--dv-card); color: var(--dv-ink) !important; font: 700 13px/1 Inter, system-ui, sans-serif; text-decoration: none !important; cursor: pointer; }
+.dv-chip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.dv-chip:hover { border-color: var(--dv-ind); color: var(--dv-ind-ink) !important; }
+.dv-chip:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-ind) 45%, transparent); outline-offset: 2px; }
+.dv-chip.dv-primary { background: var(--dv-ind); border-color: var(--dv-ind); color: #fff !important; }
+.dv-chip.dv-primary:hover { background: #4338ca; color: #fff !important; }
+html[data-theme~="dark"] .dv-chip.dv-primary, html[data-theme~="dark"] .dv-chip.dv-primary:hover { background: #a5b4fc; border-color: #a5b4fc; color: #11163a !important; }
+.dv-chip.dv-teal { background: var(--dv-teal-soft); border-color: color-mix(in srgb, var(--dv-teal) 45%, transparent); color: var(--dv-teal-ink) !important; }
+
+/* ═════════════ Drug Index home ═════════════ */
+html.drug-v2 #dd-index { max-width: 1240px; }
+html.drug-v2 .dd-index-page .hero .dd-tools, html.drug-v2 .dd-index-page .hero .dd-app-cta { display: none !important; }
+/* hero search */
+.dv-search { position: relative; z-index: 2; max-width: 760px; margin: 14px 0 0; }
+.dv-search .dd-search { margin: 0 !important; }
+.dv-search #dd-sq { height: 54px !important; font-size: 17px !important; padding: 0 92px 0 48px !important; border-radius: 16px !important;
+  border: 1px solid var(--dv-line) !important; background: var(--dv-card) !important; color: var(--dv-ink) !important; box-shadow: 0 6px 18px -12px rgba(15, 30, 51, .35); width: 100%; box-sizing: border-box; }
+.dv-search #dd-sq:focus { outline: none; border-color: var(--dv-ind) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dv-ind) 22%, transparent) !important; }
+.dv-search .dv-sico { position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); fill: none; stroke: var(--dv-muted); stroke-width: 2.2; stroke-linecap: round; pointer-events: none; z-index: 1; }
+.dv-kbd { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font: 600 12px/1 Inter, system-ui, sans-serif; color: var(--dv-muted);
+  border: 1px solid var(--dv-line); border-radius: 6px; padding: 4px 7px; background: var(--dv-page); pointer-events: none; }
+.dv-search:focus-within .dv-kbd, .dv-search.dv-has .dv-kbd { display: none; }
+.dv-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent;
+  color: var(--dv-muted); font-size: 24px; line-height: 1; cursor: pointer; }
+.dv-clear[hidden] { display: none; }
+.dv-clear:hover { background: var(--dv-page); }
+@media (max-width: 640px) { .dv-search #dd-sq { height: 50px !important; font-size: 16px !important; } .dv-kbd { display: none; } }
+
+/* quick chips: All / Favorites / Recently viewed */
+.dv-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 12px; }
+.dv-q { font: 600 13.5px/1 Inter, system-ui, sans-serif; padding: 9px 14px; min-height: 38px; border-radius: 999px; border: 1px solid var(--dv-line); background: var(--dv-card);
+  color: var(--dv-ink); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.dv-q span { font-size: 11.5px; color: var(--dv-muted); background: var(--dv-page); border-radius: 999px; padding: 2px 7px; }
+.dv-q[aria-pressed="true"] { background: var(--dv-ind); border-color: var(--dv-ind); color: #fff; }
+.dv-q[aria-pressed="true"] span { background: rgba(255, 255, 255, .2); color: #fff; }
+html[data-theme~="dark"] .dv-q[aria-pressed="true"] { color: #11163a; }
+html[data-theme~="dark"] .dv-q[aria-pressed="true"] span { background: rgba(17, 22, 58, .2); color: #11163a; }
+.dv-q:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-ind) 45%, transparent); outline-offset: 2px; }
+html.drug-v2 #dd-favs { display: none !important; }
+.dv-shelf { margin: 0 0 18px; padding: 14px; border: 1px solid var(--dv-line); border-radius: 14px; background: var(--dv-card); }
+.dv-shelf[hidden] { display: none; }
+.dv-shelf h2:not(#_):not(#_) { margin: 0 0 10px !important; font: 800 16px/1.3 Inter, system-ui, sans-serif !important; color: var(--dv-ink); }
+.dv-shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.dv-shelf-grid a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--dv-line); background: var(--dv-page);
+  color: var(--dv-ink) !important; font: 700 14px/1.3 Inter, system-ui, sans-serif; text-decoration: none !important; min-width: 0; overflow-wrap: anywhere; }
+.dv-shelf-grid a:hover { border-color: var(--dv-ind); color: var(--dv-ind-ink) !important; }
+.dv-shelf-grid a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dv-g-generic); flex: none; }
+.dv-shelf-foot { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font: 600 13.5px/1.4 Inter, system-ui, sans-serif; }
+.dv-shelf-foot a, .dv-shelf-foot button { color: var(--dv-ind-ink) !important; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
+.dv-empty { margin: 0; color: var(--dv-muted); font: 500 14px/1.5 Manrope, system-ui, sans-serif; }
+
+/* layout: sidebar + library */
+.dv-layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 26px; align-items: start; }
+.dv-main { min-width: 0; }
+.dv-side { position: sticky; top: 70px; max-height: calc(100vh - 86px); overflow-y: auto; overscroll-behavior: contain; padding: 10px 8px 14px;
+  border: 1px solid var(--dv-line); border-radius: 14px; background: var(--dv-card); scrollbar-width: thin; }
+.dv-sub { display: flex; align-items: center; gap: 6px; font: 700 10.5px/1.2 Inter, system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; color: var(--dv-muted); margin: 12px 10px 6px; }
+.dv-sub:first-of-type { margin-top: 4px; }
+html.drug-v2 .dv-side .dd-browse { display: flex !important; flex-direction: column; gap: 2px; padding: 0; border: 0; background: none !important; overflow: visible; border-radius: 0; }
+html.drug-v2 .dv-side .dd-browse::before, html.drug-v2 .dv-side .dd-browse::after { display: none !important; }
+html.drug-v2 .dv-side .dd-browse button { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 9px 10px; min-height: 40px; border-radius: 10px;
+  font: 600 14px/1.25 Inter, system-ui, sans-serif; background: transparent !important; color: var(--dv-ink) !important; box-shadow: none !important; white-space: normal; }
+html.drug-v2 .dv-side .dd-browse button:hover { background: var(--dv-page) !important; }
+html.drug-v2 .dv-side .dd-browse button[aria-selected="true"] { background: var(--dv-ind-soft) !important; color: var(--dv-ind-ink) !important; font-weight: 800; }
+html.drug-v2 .dv-side .dd-browse button:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-ind) 45%, transparent); outline-offset: -1px; }
+.dv-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--dv-g, var(--dv-g-generic)); }
+[data-v="generic"] { --dv-g: var(--dv-g-generic); } [data-v="brand"] { --dv-g: var(--dv-g-brand); } [data-v="class"] { --dv-g: var(--dv-g-class); }
+[data-v="area"] { --dv-g: var(--dv-g-area); } [data-v="disp"] { --dv-g: var(--dv-g-disp); } [data-v="kidney"] { --dv-g: var(--dv-g-kidney); }
+[data-v="nephrotox"] { --dv-g: var(--dv-g-nephrotox); } [data-v="pn"] { --dv-g: var(--dv-g-pn); }
+html.drug-v2 .dd-browse-wrap { display: none !important; }
+/* filters in the sidebar */
+html.drug-v2 .dv-side .dd-facets { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin: 0 4px; padding: 0; border: 0; background: none; }
+html.drug-v2 .dv-side .dd-facets > label:not(.dd-check), html.drug-v2 .dv-side .dd-facets > * { flex: none !important; }
+html.drug-v2 .dv-side .dd-facets > label:not(.dd-check) { display: block; width: 100%; }
+html.drug-v2 .dv-side .dd-facets select { width: 100%; max-width: 100%; min-height: 38px; font-size: 13.5px; border-radius: 9px; }
+html.drug-v2 .dv-side .dd-facets .dd-check { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 2px 6px; font-size: 13.5px; color: var(--dv-ink); border-radius: 8px; }
+html.drug-v2 .dv-side .dd-facets .dd-check:hover { background: var(--dv-page); }
+html.drug-v2 .dv-side .dd-facets .dd-check input { width: 17px; height: 17px; accent-color: var(--dv-ind); flex: none; }
+html.drug-v2 .dv-side #dd-f-clear { align-self: flex-start; margin: 4px 6px 0; }
+.dv-more { list-style: none; margin: 0; padding: 0; }
+.dv-more a { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 10px; font: 600 13.5px/1.3 Inter, system-ui, sans-serif; color: var(--dv-ind-ink) !important; text-decoration: none !important; }
+.dv-more a:hover { background: var(--dv-ind-soft); }
+.dv-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* toolbar */
+.dv-tb { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 2px 0 10px; border-bottom: 1px solid var(--dv-line); scroll-margin-top: 72px; }
+.dv-tb-l { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.dv-tb-l h2:not(#_):not(#_) { margin: 0 !important; display: inline-flex; align-items: center; gap: 9px; font: 800 clamp(20px, 2.2vw, 26px)/1.2 Inter, system-ui, sans-serif !important; letter-spacing: -.015em; color: var(--dv-ink) !important; }
+.dv-tb-l h2 .dv-dot { width: 10px; height: 10px; }
+.dv-count { font: 600 13px/1 Inter, system-ui, sans-serif; color: var(--dv-muted); }
+.dv-tb-r { display: flex; align-items: center; gap: 8px; }
+.dv-btn { display: inline-flex; align-items: center; gap: 5px; font: 700 12.5px/1 Inter, system-ui, sans-serif; min-height: 36px; padding: 0 11px; border: 1px solid var(--dv-line);
+  background: var(--dv-card); color: var(--dv-mid); cursor: pointer; border-radius: 9px; }
+.dv-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dv-btn[aria-pressed="true"], .dv-btn[aria-expanded="true"] { background: var(--dv-ind-soft); color: var(--dv-ind-ink); border-color: color-mix(in srgb, var(--dv-ind) 45%, transparent); }
+.dv-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-ind) 45%, transparent); outline-offset: 2px; }
+.dv-btn .dv-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--dv-ind); color: #fff; font-size: 11px; display: inline-grid; place-items: center; }
+html[data-theme~="dark"] .dv-btn .dv-badge { color: #11163a; }
+.dv-btn .dv-badge[hidden] { display: none; }
+.dv-view { display: inline-flex; }
+.dv-view .dv-btn:first-child { border-radius: 9px 0 0 9px; }
+.dv-view .dv-btn:last-child { border-radius: 0 9px 9px 0; border-left: 0; }
+.dv-cats-btn, .dv-side-toggle, .dv-sheet-h { display: none; }
+html.drug-v2 #dd-sinfo { margin: 10px 0 4px; }
+html.drug-v2 #dd-alpha { margin: 12px 0 4px; gap: 4px; }
+html.drug-v2 #dd-alpha button { min-width: 32px; min-height: 32px; border-radius: 8px; font-size: 12.5px; background: var(--dv-card); border: 1px solid var(--dv-line); color: var(--dv-mid); }
+html.drug-v2 #dd-alpha button[aria-pressed="true"] { background: var(--dv-ind); border-color: var(--dv-ind); color: #fff; }
+html[data-theme~="dark"].drug-v2 #dd-alpha button[aria-pressed="true"] { color: #11163a; }
+
+/* light tiles (cards) and rows (list) */
+html.drug-v2 #dd-index ul.dd-list { columns: auto !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 18px; padding: 0; }
+html.drug-v2 #dd-index ul.dd-list > li { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 14px 13px 14px; border: 1px solid var(--dv-line) !important;
+  border-radius: 12px; background: var(--dv-card); transition: transform .15s, box-shadow .15s; font-size: 14px; }
+html.drug-v2 #dd-index ul.dd-list > li:hover { transform: translateY(-2px); box-shadow: var(--dv-shadow); }
+html.drug-v2 #dd-index ul.dd-list > li > a:first-child { display: inline-flex; align-items: baseline; gap: 8px; color: var(--dv-ink) !important; font: 700 15px/1.3 Inter, system-ui, sans-serif; }
+html.drug-v2 #dd-index ul.dd-list > li > a:first-child::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dv-cur, var(--dv-g-generic)); flex: none; transform: translateY(-2px); }
+html.drug-v2 #dd-index ul.dd-list > li > a:first-child::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }   /* whole tile clickable */
+html.drug-v2 #dd-index ul.dd-list > li a:not(:first-child) { position: relative; z-index: 1; }
+html.drug-v2 #dd-index ul.dd-list > li:focus-within { outline: 3px solid color-mix(in srgb, var(--dv-ind) 45%, transparent); outline-offset: 1px; }
+html.drug-v2 #dd-index ul.dd-list > li a:focus-visible { outline: none; }
+html.drug-v2 #dd-index ul.dd-list .dd-sub { color: var(--dv-mid); font-size: 13px; line-height: 1.45; }
+html.drug-v2 #dd-index ul.dd-list .dd-arrow { color: var(--dv-muted); font-weight: 600; }
+html.drug-v2 #dd-index ul.dd-list > li > .dd-kbadge { position: absolute; top: 10px; right: 10px; z-index: 1; margin: 0; }
+html.drug-v2 #dd-index ul.dd-list > li:has(> .dd-kbadge) { padding-right: 40px; }
+html.drug-v2 #dd-index ul.dd-list mark { background: #fde68a; color: inherit; border-radius: 3px; }
+html[data-theme~="dark"].drug-v2 #dd-index ul.dd-list mark { background: #7c5a10; color: #fff; }
+html.drug-v2 #dd-index[data-dv-v] { --dv-cur: var(--dv-g-generic); }
+html.drug-v2 #dd-index[data-dv-v="brand"] { --dv-cur: var(--dv-g-brand); } html.drug-v2 #dd-index[data-dv-v="class"] { --dv-cur: var(--dv-g-class); }
+html.drug-v2 #dd-index[data-dv-v="area"] { --dv-cur: var(--dv-g-area); } html.drug-v2 #dd-index[data-dv-v="disp"] { --dv-cur: var(--dv-g-disp); }
+html.drug-v2 #dd-index[data-dv-v="kidney"] { --dv-cur: var(--dv-g-kidney); } html.drug-v2 #dd-index[data-dv-v="nephrotox"] { --dv-cur: var(--dv-g-nephrotox); }
+html.drug-v2 #dd-index[data-dv-v="pn"] { --dv-cur: var(--dv-g-pn); }
+/* search results (listbox) stay a list, styled as tiles in one column */
+html.drug-v2 #dd-index ul#dd-results { grid-template-columns: 1fr; gap: 8px; }
+html.drug-v2 #dd-index ul#dd-results > li[aria-selected="true"] { border-color: var(--dv-ind) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--dv-ind) 35%, transparent); }
+/* letter / group headings */
+html.drug-v2 #dd-index :is(#dd-az, #dd-view) :is(.dd-letter, .dd-vletter) > h2:not(#_) { display: flex; align-items: center; gap: 8px; margin: 18px 0 0 !important;
+  font: 800 13px/1.2 Inter, system-ui, sans-serif !important; letter-spacing: .08em; text-transform: uppercase; color: var(--dv-muted) !important; border: 0 !important; }
+html.drug-v2 #dd-index details.dd-vg { border: 1px solid var(--dv-line); border-radius: 12px; background: var(--dv-card); margin: 10px 0; padding: 0 12px; }
+html.drug-v2 #dd-index details.dd-vg > summary { padding: 12px 2px; font: 700 15px/1.3 Inter, system-ui, sans-serif; color: var(--dv-ink); cursor: pointer; }
+html.drug-v2 #dd-index details.dd-vg > ul.dd-list { padding: 0 0 12px !important; }
+html.drug-v2 #dd-index details.dd-vg ul.dd-list > li { background: var(--dv-page); }
+/* list view */
+html.drug-v2 #dd-index.dv-list ul.dd-list { grid-template-columns: 1fr !important; gap: 0; border: 1px solid var(--dv-line); border-radius: 12px; overflow: hidden; background: var(--dv-card); }
+html.drug-v2 #dd-index.dv-list ul.dd-list > li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: baseline; gap: 2px 16px; border: 0 !important;
+  border-bottom: 1px solid var(--dv-line) !important; border-radius: 0; padding: 9px 40px 9px 14px; }
+html.drug-v2 #dd-index.dv-list ul.dd-list > li:last-child { border-bottom: 0 !important; }
+html.drug-v2 #dd-index.dv-list ul.dd-list > li:hover { transform: none; box-shadow: none; background: var(--dv-page); }
+html.drug-v2 #dd-index.dv-list ul.dd-list > li > :not(a:first-child):not(.dd-kbadge) { grid-column: 2; }
+html.drug-v2 #dd-index.dv-list ul.dd-list > li > a:first-child { font-size: 14.5px; }
+html.drug-v2 #dd-index.dv-list ul.dd-list > li > a:first-child::after { border-radius: 0; }
+html.drug-v2 #dd-index.dv-list details.dd-vg ul.dd-list { border: 0; border-radius: 0; background: transparent; }
+@media (max-width: 760px) {
+  html.drug-v2 #dd-index.dv-list ul.dd-list > li { grid-template-columns: 1fr; }
+  html.drug-v2 #dd-index.dv-list ul.dd-list > li > :not(a:first-child):not(.dd-kbadge) { grid-column: 1; }
+}
+html.drug-v2 .dd-index-page .disclaimer { margin-top: 20px; }
+
+/* "About the Drug Index" below the library */
+.dv-about { margin: 28px 0 8px; padding: 22px 0 0; border-top: 1px solid var(--dv-line); }
+.dv-about > h2:not(#_):not(#_) { font: 800 22px/1.2 Inter, system-ui, sans-serif !important; margin: 0 0 12px !important; color: var(--dv-ink) !important; }
+.dv-about-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+.dv-about-grid > .xpl { grid-column: 2; grid-row: 1 / span 6; margin-top: 0; }
+.dv-about-grid > :not(.xpl):not(style):not(script) { grid-column: 1; }
+.dv-about .hero-sub:not(#_):not(#_) { color: var(--dv-mid); font-size: 15px; line-height: 1.6; margin: 0 0 12px; }
+.dv-about .dd-chips { margin: 0 0 12px; }
+.dv-about .hero-meta { margin: 0; }
+@media (max-width: 760px) { .dv-about-grid { grid-template-columns: 1fr; } .dv-about-grid > .xpl { grid-column: 1; grid-row: auto; margin-top: 14px; } }
+
+/* sheets and flyouts (shared) */
+.dv-scrim { position: fixed; inset: 0; z-index: 100015; background: rgba(15, 30, 51, .32); opacity: 0; transition: opacity .25s; }
+.dv-scrim.on { opacity: 1; }
+.dv-scrim[hidden] { display: none; }
+html.dv-lock, html.dv-lock body { overflow: hidden; }
+.dv-sheet-x { width: 40px; height: 40px; border: 0; background: transparent; font-size: 26px; line-height: 1; color: var(--dv-ink); cursor: pointer; border-radius: 50%; flex: none; }
+.dv-sheet-x:hover { background: var(--dv-page); }
+.dv-sheet-x:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-ind) 45%, transparent); outline-offset: -3px; }
+
+/* ≤ 760 px: sidebar = bottom sheet opened by "Browse & filter" */
+@media (max-width: 760px) {
+  .dv-cats-btn { display: inline-flex; }
+  .dv-layout { grid-template-columns: 1fr; gap: 0; }
+  .dv-side { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 100016; max-height: min(80vh, 80dvh); margin: 0; padding: 0 10px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0; border: 0; box-shadow: 0 -12px 34px rgba(15, 30, 51, .25); transform: translateY(105%); visibility: hidden;
+    transition: transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s .26s; }
+  html.dv-side-open .dv-side { transform: none; visibility: visible; transition: transform .26s cubic-bezier(.2, .8, .2, 1); }
+  .dv-sheet-h { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1; background: var(--dv-card); padding: 14px 4px 8px 8px;
+    font: 800 17px/1.2 Inter, system-ui, sans-serif; color: var(--dv-ink); border-bottom: 1px solid var(--dv-line); margin-bottom: 4px; }
+  .dv-sheet-h::before { content: ""; position: absolute; top: 5px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--dv-line); }
+  html.drug-v2 .dv-side .dd-browse button { min-height: 44px; font-size: 15px; }
+  html.drug-v2 #dd-index ul.dd-list { grid-template-columns: 1fr; gap: 8px; }
+  .dv-view .dv-btn span { display: none; }
+}
+/* tablets: two columns of tiles, collapsible sidebar */
+@media (min-width: 761px) and (max-width: 1099px), (pointer: coarse) and (min-width: 761px) and (max-width: 1366px) {
+  .dv-side-toggle { display: inline-flex; }
+  .dv-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 20px; }
+  html.dv-nav-collapsed .dv-layout { grid-template-columns: minmax(0, 1fr); }
+  html.dv-nav-collapsed .dv-side { display: none; }
+  html.drug-v2 #dd-index ul.dd-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.dv-nav-collapsed.drug-v2 #dd-index ul.dd-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ═════════════ Tools: interaction checker and Med Scheduler ═════════════ */
+html.drug-v2 .dd-ix-page section.hero .xpl, html.drug-v2 .dd-ms-page section.hero .xpl { display: none; }   /* moved to Learn; hidden until moved */
+.dv-cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.dv-tool { min-width: 0; }
+html.drug-v2 .dv-tool .dd-ix-pick { margin-top: 0; }
+html.drug-v2 .dv-tool .dd-ms-grid { grid-template-columns: minmax(0, 1fr); }
+html.drug-v2 .dv-tool .dd-ms-grid > * { min-width: 0; }
+html.drug-v2 #dd-ix, html.drug-v2 #dd-ms { max-width: 1320px; padding-top: 18px; }
+html.drug-v2 .dv-tool .dd-ix-pick, html.drug-v2 .dv-tool .dd-ix-card { border-color: var(--dv-line); border-radius: 14px; }
+html.drug-v2 .dv-tool .dd-ix-pick { border-top: 3px solid var(--dv-teal); }
+html.drug-v2 .dv-tool #ms-build, html.drug-v2 .dv-tool #dd-ix-parse { background: var(--dv-teal); border-color: var(--dv-teal); }
+html[data-theme~="dark"].drug-v2 .dv-tool #ms-build, html[data-theme~="dark"].drug-v2 .dv-tool #dd-ix-parse { background: #0e4a50; border-color: #5fb3b9; color: #fff; }
+.dv-res { position: sticky; top: 72px; max-height: calc(100vh - 88px); display: flex; flex-direction: column; border: 1px solid var(--dv-line); border-radius: 14px;
+  background: var(--dv-card); box-shadow: var(--dv-shadow); overflow: hidden; }
+.dv-res-bar { display: none; }
+.dv-res-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: var(--dv-teal); color: #fff; }
+html[data-theme~="dark"] .dv-res-head { background: #0e4a50; }
+.dv-res-head h2 { margin: 0 !important; font: 800 15px/1.2 Inter, system-ui, sans-serif !important; color: #fff !important; letter-spacing: .01em; }
+.dv-res-head .dv-sheet-x { display: none; color: #fff; }
+.dv-res-head .dv-sheet-x:hover { background: rgba(255, 255, 255, .14); }
+.dv-res-body { overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 14px; scrollbar-width: thin; }
+.dv-res-line { margin: 0 0 10px; font: 700 15px/1.45 Inter, system-ui, sans-serif; color: var(--dv-ink); }
+.dv-res-empty { margin: 0; font: 500 14px/1.55 Manrope, system-ui, sans-serif; color: var(--dv-muted); }
+.dv-res-stale { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; padding: 8px 10px; border-radius: 10px;
+  background: #fff7e6; border: 1px solid #f0c36d; color: #7a4a00; font: 700 13px/1.35 Inter, system-ui, sans-serif; }
+html[data-theme~="dark"] .dv-res-stale { background: rgba(240, 195, 109, .12); border-color: #a5751c; color: #f6d38c; }
+.dv-res-stale[hidden] { display: none; }
+.dv-res-stale button { font: 700 12.5px/1 Inter, system-ui, sans-serif; padding: 7px 10px; border-radius: 8px; border: 0; background: #7a4a00; color: #fff; cursor: pointer; }
+html[data-theme~="dark"] .dv-res-stale button { background: #f6d38c; color: #2a1a00; }
+.dv-res-sec { margin: 12px 0 0; }
+.dv-res-sec > h3 { margin: 0 0 6px !important; font: 800 11px/1.2 Inter, system-ui, sans-serif !important; letter-spacing: .07em; text-transform: uppercase; color: var(--dv-muted) !important; }
+.dv-res-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dv-res-list a, .dv-res-list button.dv-res-go { display: flex; align-items: flex-start; gap: 8px; width: 100%; box-sizing: border-box; text-align: left; padding: 9px 10px; border-radius: 10px;
+  border: 1px solid var(--dv-line); background: var(--dv-page); color: var(--dv-ink) !important; font: 600 13.5px/1.35 Inter, system-ui, sans-serif; text-decoration: none !important; cursor: pointer; }
+.dv-res-list a:hover, .dv-res-list button.dv-res-go:hover { border-color: var(--dv-teal); }
+.dv-res-list a:focus-visible, .dv-res-list button.dv-res-go:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-teal) 45%, transparent); outline-offset: 1px; }
+.dv-res-list .dd-ix-g { flex: none; }
+.dv-res-tt { width: 100%; border-collapse: collapse; font: 500 13px/1.4 Manrope, system-ui, sans-serif; color: var(--dv-ink); }
+.dv-res-tt th { text-align: left; vertical-align: top; white-space: nowrap; padding: 6px 8px 6px 0; font: 800 13px/1.35 Inter, system-ui, sans-serif; color: var(--dv-teal-ink); width: 1%; }
+.dv-res-tt td { padding: 6px 0; border-top: 1px solid var(--dv-line); }
+.dv-res-tt tr:first-child td { border-top: 0; }
+.dv-res-tt tr + tr th { border-top: 1px solid var(--dv-line); }
+.dv-res-note { margin: 10px 0 0; font: 500 13px/1.5 Manrope, system-ui, sans-serif; color: var(--dv-mid); }
+.dv-res-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-top: 1px solid var(--dv-line); background: var(--dv-card); }
+.dv-res-acts .dv-btn { min-height: 38px; }
+.dv-res-acts .dv-btn.dv-go { background: var(--dv-teal); border-color: var(--dv-teal); color: #fff; }
+html[data-theme~="dark"] .dv-res-acts .dv-btn.dv-go { background: #0e4a50; border-color: #5fb3b9; color: #fff; }
+html.drug-v2 .dd-ix-page .dd-ix-pair, html.drug-v2 .dd-ms-page .dd-ms-day { scroll-margin-top: 80px; }
+.dv-flash { animation: dvflash 1.4s ease-out; }
+@keyframes dvflash { 0% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--dv-teal) 55%, transparent); } 100% { box-shadow: 0 0 0 4px transparent; } }
+
+/* below 1100 px: the result is a bottom bar that opens into a sheet */
+@media (max-width: 1099px) {
+  .dv-cols { grid-template-columns: minmax(0, 1fr); }
+  .dv-res { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 100016; max-height: min(82vh, 82dvh); border-radius: 18px 18px 0 0; border: 0;
+    border-top: 1px solid var(--dv-line); box-shadow: 0 -10px 30px rgba(15, 30, 51, .22); }
+  .dv-res-bar { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 100%; box-sizing: border-box; white-space: normal; min-height: 58px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); border: 0; background: var(--dv-card);
+    color: var(--dv-ink); text-align: left; cursor: pointer; font: inherit; }
+  .dv-res-bar:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-teal) 45%, transparent); outline-offset: -3px; }
+  .dv-res-bar .dv-res-k { flex: none; font: 800 10.5px/1 Inter, system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; color: #fff; background: var(--dv-teal); padding: 5px 8px; border-radius: 6px; }
+  html[data-theme~="dark"] .dv-res-bar .dv-res-k { background: #0e4a50; }
+  .dv-res-bar .dv-res-t { flex: 1 1 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; font: 700 14px/1.3 Inter, system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .dv-res-bar svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; transition: transform .2s; }
+  .dv-res-head, .dv-res-body, .dv-res-acts { display: none; }
+  html.dv-res-open .dv-res-bar { display: none; }
+  html.dv-res-open .dv-res-head { display: flex; position: relative; }
+  html.dv-res-open .dv-res-head::before { content: ""; position: absolute; top: 5px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: rgba(255, 255, 255, .5); }
+  html.dv-res-open .dv-res-head .dv-sheet-x { display: grid; place-items: center; }
+  html.dv-res-open .dv-res-body { display: block; flex: 1; }
+  html.dv-res-open .dv-res-acts { display: flex; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  html.drug-v2 .dd-ix-page main, html.drug-v2 .dd-ms-page main { padding-bottom: 76px; }
+  html.dv-has-bar .float-controls, html.dv-has-bar .print-btn, html.dv-has-bar .scroll-top-btn, html.dv-has-bar .sc-fab, html.dv-has-bar .dd-app-tab,
+  html.dv-has-bar .dd-appbar ~ * .float-controls { transform: translateY(-66px); }
+}
+@media (min-width: 641px) and (max-width: 1099px) { .dv-res { left: auto; right: 16px; bottom: 12px; width: min(460px, calc(100vw - 32px)); border-radius: 16px; border: 1px solid var(--dv-line); }
+  .dv-res-bar { border-radius: 16px; padding-bottom: 8px; } }
+
+/* icon rail (desktop) and the Learn drawer */
+.dv-rail { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 9990; display: none; flex-direction: column; gap: 6px; padding: 6px;
+  border: 1px solid var(--dv-line); border-radius: 14px; background: var(--dv-card); box-shadow: var(--dv-shadow); }
+.dv-rail button, .dv-rail a { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--dv-mid); cursor: pointer; }
+.dv-rail button:hover, .dv-rail a:hover, .dv-rail [aria-expanded="true"] { background: var(--dv-ind-soft); color: var(--dv-ind-ink); }
+.dv-rail button:focus-visible, .dv-rail a:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-ind) 45%, transparent); outline-offset: 1px; }
+.dv-rail svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dv-rail [data-tip]::after { content: attr(data-tip); position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 6px 9px; border-radius: 7px;
+  background: #0f1e2e; color: #fff; font: 600 12px/1 Inter, system-ui, sans-serif; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.dv-rail [data-tip]:hover::after, .dv-rail [data-tip]:focus-visible::after { opacity: 1; }
+@media (min-width: 1100px) and (hover: hover) {
+  .dv-rail { display: flex; }
+  html.dv-has-rail .dv-cols { margin-right: 56px; }
+}
+.dv-learn { position: fixed; top: 0; right: 0; bottom: 0; z-index: 100020; width: min(440px, 92vw); display: flex; flex-direction: column; background: var(--dv-card);
+  border-left: 1px solid var(--dv-line); box-shadow: -12px 0 30px rgba(15, 30, 51, .22); transform: translateX(105%); visibility: hidden;
+  transition: transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s .26s; }
+html.dv-learn-open .dv-learn { transform: none; visibility: visible; transition: transform .26s cubic-bezier(.2, .8, .2, 1); }
+.dv-learn-h { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 10px 8px 16px; border-bottom: 1px solid var(--dv-line); }
+.dv-learn-h strong { font: 800 17px/1.2 Inter, system-ui, sans-serif; color: var(--dv-ink); }
+.dv-tabs { flex: none; display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--dv-line); }
+.dv-tabs button { font: 700 13px/1 Inter, system-ui, sans-serif; min-height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--dv-mid); cursor: pointer; }
+.dv-tabs button[aria-selected="true"] { background: var(--dv-ind-soft); color: var(--dv-ind-ink); border-color: color-mix(in srgb, var(--dv-ind) 35%, transparent); }
+.dv-tabs button:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-ind) 45%, transparent); outline-offset: 1px; }
+.dv-learn-b { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); }
+.dv-learn-b [role="tabpanel"][hidden] { display: none; }
+html.drug-v2 .dv-learn .dd-ix-about { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html.drug-v2 .dv-learn .dd-ix-about h2 { font: 800 17px/1.3 Inter, system-ui, sans-serif !important; margin: 0 0 10px !important; color: var(--dv-ink) !important; }
+html.drug-v2 .dv-learn .dd-ix-about p, html.drug-v2 .dv-learn .dd-ix-about li { font-size: 14.5px; line-height: 1.6; color: var(--dv-mid); }
+html.drug-v2 .dv-learn .xpl { margin: 0; }
+@media (max-width: 640px) {
+  .dv-learn { top: auto; left: 0; width: auto; max-height: min(86vh, 86dvh); border-left: 0; border-radius: 18px 18px 0 0; transform: translateY(105%); }
+  .dv-learn-h { position: relative; padding-top: 16px; }
+  .dv-learn-h::before { content: ""; position: absolute; top: 6px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--dv-line); }
+}
+
+/* ═════════════ Monographs: right section rail + phone "Sections" sheet ═════════════ */
+@media (min-width: 1024px) {
+  html.drug-v2 body.dd-mono .dd-layout { grid-template-columns: minmax(0, 1fr) 224px; gap: 36px; }
+  html.drug-v2 body.dd-mono .dd-toc { order: 2; padding: 18px 0 24px; }
+  html.drug-v2 body.dd-mono .dd-toc ol { border-left: 0; display: flex; flex-direction: column; gap: 1px; }
+  html.drug-v2 body.dd-mono .dd-toc a { margin: 0; border-left: 0; border-radius: 8px; padding: 6px 10px 6px 22px; position: relative; color: var(--dv-mid); }
+  html.drug-v2 body.dd-mono .dd-toc a::before { content: ""; position: absolute; left: 9px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--dv-line); }
+  html.drug-v2 body.dd-mono .dd-toc a:hover { background: var(--dv-ind-soft); color: var(--dv-ind-ink); }
+  html.drug-v2 body.dd-mono .dd-toc a[aria-current] { background: var(--dv-ind-soft); color: var(--dv-ind-ink); font-weight: 800; }
+  html.drug-v2 body.dd-mono .dd-toc a[aria-current]::before { background: var(--dv-ind); }
+  html.drug-v2 body.dd-mono .dd-toc-h { padding-left: 10px; }
+}
+.dv-secbtn { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9995; display: none; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: #0f1e2e; color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif;
+  box-shadow: 0 10px 24px -8px rgba(15, 30, 51, .55); cursor: pointer; max-width: calc(100vw - 150px); }
+.dv-secbtn span.dv-cur { font-weight: 600; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34vw; }
+.dv-secbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; flex: none; }
+.dv-secbtn:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+html[data-theme~="dark"] .dv-secbtn { background: #a5b4fc; color: #11163a; }
+.dv-secsheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100016; max-height: min(78vh, 78dvh); overflow-y: auto; overscroll-behavior: contain; background: var(--dv-card);
+  border-radius: 18px 18px 0 0; box-shadow: 0 -12px 34px rgba(15, 30, 51, .25); padding: 0 10px calc(16px + env(safe-area-inset-bottom)); transform: translateY(105%); visibility: hidden;
+  transition: transform .26s cubic-bezier(.2, .8, .2, 1), visibility 0s .26s; }
+html.dv-sec-open .dv-secsheet { transform: none; visibility: visible; transition: transform .26s cubic-bezier(.2, .8, .2, 1); }
+.dv-secsheet .dv-sheet-h { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--dv-card); padding: 14px 4px 8px 8px;
+  font: 800 17px/1.2 Inter, system-ui, sans-serif; color: var(--dv-ink); border-bottom: 1px solid var(--dv-line); }
+.dv-secsheet .dv-sheet-h::before { content: ""; position: absolute; top: 5px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: var(--dv-line); }
+.dv-secsheet ol { list-style: none; margin: 6px 0 0; padding: 0; columns: 2 170px; column-gap: 8px; }
+.dv-secsheet li { break-inside: avoid; }
+.dv-secsheet a { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 10px; border-radius: 10px; font: 600 15px/1.25 Inter, system-ui, sans-serif; color: var(--dv-ink) !important; text-decoration: none !important; }
+.dv-secsheet a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dv-line); flex: none; }
+.dv-secsheet a[aria-current] { background: var(--dv-ind-soft); color: var(--dv-ind-ink) !important; font-weight: 800; }
+.dv-secsheet a[aria-current]::before { background: var(--dv-ind); }
+@media (max-width: 1023px) {
+  html.drug-v2 body.dd-mono .nav-strip.dd-pills { display: none !important; }
+  html.drug-v2 body.dd-mono .dv-secbtn { display: inline-flex; }
+  html.drug-v2 body.dd-mono .dd-sec { scroll-margin-top: 72px; }
+  html.drug-v2 body.dd-mono main { padding-bottom: 60px; }
+}
+/* related guides and calculators: light tiles */
+html.drug-v2 .dd-rg a { position: relative; border: 1px solid var(--dv-line) !important; border-radius: 14px; background: var(--dv-card); padding: 13px 14px 14px; transition: transform .15s, box-shadow .15s; }
+html.drug-v2 .dd-rg a:hover, html.drug-v2 .dd-rg a:focus-visible { transform: translateY(-2px); box-shadow: var(--dv-shadow); border-color: var(--dv-line) !important; }
+html.drug-v2 .dd-rg a:focus-visible { outline: 3px solid color-mix(in srgb, var(--dv-ind) 45%, transparent); outline-offset: 2px; }
+html.drug-v2 .dd-rg .dd-rg-k { display: inline-flex; align-items: center; gap: 6px; color: var(--dv-ind-ink) !important; }
+html.drug-v2 .dd-rg .dd-rg-k::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dv-teal); }
+html.drug-v2 .dd-rg .dd-rg-t { color: var(--dv-ink) !important; }
+html.drug-v2 .dd-rg .dd-rg-d { color: var(--dv-mid) !important; }
+html.drug-v2 .dd-rg img { border-radius: 10px; }
+
+/* print: everything expanded, preview chrome hidden */
+@media print {
+  .dv-banner, .dv-chips, .dv-quick, .dv-shelf, .dv-tb-r, .dv-side, .dv-scrim, .dv-rail, .dv-learn, .dv-secbtn, .dv-secsheet, .dv-res, .dv-search .dv-clear, .dv-kbd { display: none !important; }
+  .dv-layout, .dv-cols { display: block !important; margin: 0 !important; }
+  html.drug-v2 .dd-ix-page main, html.drug-v2 .dd-ms-page main { padding-bottom: 0 !important; }
+  html.drug-v2 #dd-index ul.dd-list > li { break-inside: avoid; box-shadow: none !important; transform: none !important; }
+  html.drug-v2 body.dd-ms-page:has(#ms-sheet) :is(.dv-cols, .dv-tool) > *:not(:has(#ms-sheet)):not(#ms-sheet) { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-side, .dv-learn, .dv-secsheet, .dv-scrim, .dv-res-bar svg, html.drug-v2 #dd-index ul.dd-list > li, html.drug-v2 .dd-rg a { transition: none !important; }
+  .dv-flash { animation: none; }
+}
+html[data-shade~="epaper"] .dv-flash { animation: none; }
+
+/* ── refinements ── */
+html.drug-v2 .dd-ix-qrow[hidden] { display: none !important; }   /* empty Favorites / Recent rows stay hidden */
+@media (max-width: 640px) {
+  html.drug-v2 section.hero .hero-tag:not(#_):not(#_) { display: none !important; }
+  .dv-banner { justify-content: space-between; text-align: left; padding: 6px 12px; font-size: 12.5px; flex-wrap: nowrap; }
+  .dv-banner .dv-bl { display: none; }
+  .dv-banner button { padding: 6px 10px; white-space: nowrap; }
+  .dv-chips .dv-hide-phone { display: none; }
+  .dv-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 14px -16px 10px; padding: 0 16px; }
+  .dv-quick::-webkit-scrollbar { display: none; }
+  .dv-q { flex: none; }
+  html.drug-v2 #dd-alpha:not(#_) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  html.drug-v2 #dd-alpha button { flex: none; }
+  .dv-tb { gap: 8px; }
+}
+/* the medicine list table on phones scrolls inside its card instead of widening the page */
+html.drug-v2 #ms-list { max-width: 100%; overflow-x: auto; contain: paint; -webkit-overflow-scrolling: touch; }
+html.drug-v2 .dv-tool, html.drug-v2 .dv-tool .dd-ix-pick { min-width: 0; max-width: 100%; box-sizing: border-box; }
+html.drug-v2 .dv-search #dd-sq::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+html.drug-v2 .dv-learn .dd-ix-about p { margin: 0 0 12px; }
+.dv-rest { display: none; }
+@media print { .dv-rest { display: inline !important; } }

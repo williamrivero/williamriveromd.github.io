@@ -6,6 +6,11 @@
 /drugs/drugdb.*
   Cache-Control: public, max-age=31536000, immutable
 
+# Drug Index redesign PREVIEW (drug-v2.<hash>.css/js, written by generate_drug_pages.py from assets/dosis-v2.css/js;
+# loaded only after the ?v2=1 or /drugs/index-preview opt-in)
+/assets/drug-v2.*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Fingerprinted site navigation / phone menu (site-nav.<hash>.js, written by patch_site_nav.py)
 /assets/site-nav.*
   Cache-Control: public, max-age=31536000, immutable

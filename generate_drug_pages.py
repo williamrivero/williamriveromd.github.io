@@ -2726,7 +2726,7 @@ def head(title, desc, canonical, jsonld, content_hash, keywords="", robots="inde
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-{APP_HEAD}<script>try{{if(localStorage.getItem('wgmr-dark')==='1')document.documentElement.setAttribute('data-theme','dark');}}catch(e){{}}</script>
+{APP_HEAD}{v2_head()}<script>try{{if(localStorage.getItem('wgmr-dark')==='1')document.documentElement.setAttribute('data-theme','dark');}}catch(e){{}}</script>
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 {f'<meta name="keywords" content="{esc(keywords)}">' if keywords else ''}
@@ -2815,6 +2815,45 @@ APP_HEAD = (APP_MARK + '\n<meta name="mobile-web-app-capable" content="yes">\n'
             "<script>if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serviceWorker"
             ".register('/drugs/sw.js',{scope:'/drugs/'}).catch(function(){});});</script>\n")
 
+# ═════════════════════════════════════════════════════════════════════════════
+# Redesign PREVIEW (Dec 1 2026, Dr. Rivero approved an opt-in preview): the calculator redesign's UI applied to the
+# Drug Index, the interaction checker, the Med Scheduler and the monographs. Nothing changes for normal visitors:
+# a tiny pre-paint script puts `drug-v2` on <html> only after an opt-in (?v2=1 for this browser tab, or opening
+# /drugs/index-preview, which remembers it in localStorage rcm-drug-v2 = "1"; ?v2=0 or "Exit preview" clears it),
+# and only then loads the fingerprinted assets/drug-v2.<hash>.css|js (sources: assets/dosis-v2.css|js). Every page
+# change is made in the browser, so no page markup changes. The tag is chrome, excluded from the content hash like
+# APP_HEAD, so adding it (or a new asset hash) keeps every page's "Last updated" date.
+# ═════════════════════════════════════════════════════════════════════════════
+V2_SRC = {"css": REPO / "assets" / "dosis-v2.css", "js": REPO / "assets" / "dosis-v2.js"}
+_V2 = {}
+
+
+def v2_assets() -> dict:
+    if not _V2:
+        for k, src in V2_SRC.items():
+            body = src.read_text(encoding="utf-8") if src.exists() else ""
+            _V2[k] = body
+            _V2[k + "_url"] = f"/assets/drug-v2.{hashlib.sha1(body.encode('utf-8')).hexdigest()[:10]}.{k}"
+    return _V2
+
+
+def v2_head() -> str:
+    a = v2_assets()
+    if not a["css"] or not a["js"]:
+        return ""
+    return ("<script>/*drug-v2*/(function(){try{var s=location.search,k='rcm-drug-v2',L=localStorage,S=sessionStorage;"
+            "if(/[?&]v2=0(&|$)/.test(s)){L.removeItem(k);S.removeItem(k);}else if(/[?&]v2=1(&|$)/.test(s))S.setItem(k,'1');"
+            "if(L.getItem(k)==='1'||S.getItem(k)==='1'){document.documentElement.classList.add('drug-v2');"
+            f"document.write('<link rel=\"stylesheet\" href=\"'+'{a['css_url']}'+'\">');"
+            "addEventListener('DOMContentLoaded',function(){var x=document.createElement('script');"
+            f"x.src='{a['js_url']}';document.head.appendChild(x);}});}}}}catch(e){{}}}})();</script>\n")
+
+
+# The stylesheet URL is assembled ('…'+'url'+'…') so no literal <link> to it appears in the HTML: build_theme_dim.py
+# scans linked stylesheets for dark-mode rules, and the preview CSS must not regenerate the Dim theme or its page groups.
+V2_PREVIEW_OPTIN = "<script>try{localStorage.setItem('rcm-drug-v2','1');}catch(e){}</script>\n"
+
+
 APP_MANIFEST = {
     "id": "/drugs/",
     "name": "Dosis · Drug Index",
@@ -2854,6 +2893,7 @@ var CORE_PAGES=['/drugs/','/drugs/offline','/drugs/supplements/','/drugs/interac
 var DATA_URLS=__DATA__;
 var ASSET_URLS=__ASSETS__;
 var MAX_PAGES=300,MAX_ASSETS=400;
+var V2=__V2__;                      // preview assets (drug-v2.<hash>.css/js): saved pages point at the current pair
 var RC_THEME=null;/*rc-theme*/   // filled by patch_theme_modes.py: current theme bootstrap for saved pages
 
 function pageKey(u){u=new URL(u,self.location.origin);var p=u.pathname;
@@ -2898,6 +2938,7 @@ function fresh(hit){
   return hit.clone().text().then(function(t){
     var u=t.replace(/\/drugs\/drugdb\.[0-9a-f]{6,}\.css/g,SHELL_URLS[0]).replace(/\/drugs\/drugdb\.[0-9a-f]{6,}\.js/g,SHELL_URLS[1])
            .replace(/,\s*viewport-fit=cover/g,'');
+    if(V2[0])u=u.replace(/\/assets\/drug-v2\.[0-9a-f]{6,}\.css/g,V2[0]).replace(/\/assets\/drug-v2\.[0-9a-f]{6,}\.js/g,V2[1]);
     // Appearance themes: saved copies may predate the theme bootstrap or point at pruned theme files
     // (theme.<hash>.js, theme-dim.<hash>.css). Swap in the current bootstrap, keeping the page's own Dim groups.
     if(RC_THEME){
@@ -2975,7 +3016,10 @@ def build_sw() -> str:
             f"/drugs/browse.json?v={ASSET_VERSION}", f"/drugs/browse-brands.json?v={ASSET_VERSION}"]
     assets = ["/assets/share-buttons.js", "/drugs/app.webmanifest", "/images/app/dosis-192.png", "/favicon.ico",
               "/favicon-32x32.png", "/images/app/dosis-180.png"]
-    js = (SW_JS.replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
+    va = v2_assets()
+    v2 = [va["css_url"], va["js_url"]] if va["css"] and va["js"] else []
+    assets += v2
+    js = (SW_JS.replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
           .replace("__DATA__", json.dumps(data)).replace("__ASSETS__", json.dumps(assets)))
     v = hashlib.sha1((js + offline_page()).encode("utf-8")).hexdigest()[:10]   # new offline page -> new worker
     return js.replace("__V__", v)
@@ -2995,7 +3039,7 @@ def offline_manifest(out_dir: Path) -> dict:
         rows.append([path, (m.group(1) if m else hashlib.sha1(raw).hexdigest())[:10], len(raw)])
 
     for f in sorted(out_dir.glob("*.html")):
-        if re.fullmatch(r"[a-z0-9][a-z0-9-]*", f.stem) and f.stem not in ("index", "offline"):
+        if re.fullmatch(r"[a-z0-9][a-z0-9-]*", f.stem) and f.stem not in ("index", "offline", "index-preview"):
             add(f"/drugs/{f.stem}", f)
     for sub in ("category", "supplements"):
         for f in sorted((out_dir / sub).glob("*.html")):
@@ -5718,7 +5762,9 @@ def finalize(path: Path, template: str, today: dt.date, dry: bool, force_date: b
     Returns 'new' | 'changed' | 'same'."""
     legacy = (template.replace("__DRUGDB_CSS__", f"/drugs/drugdb.css?v={ASSET_VERSION}")
               .replace("__DRUGDB_JS__", f"/drugs/drugdb.js?v={ASSET_VERSION}"))
-    hashed = (legacy_header_for_hash(legacy).replace(APP_HEAD, "").replace(f"?v={ASSET_VERSION}", f"?v={HASH_ASSET_VERSION}")
+    v2h = v2_head()
+    hashed = (legacy_header_for_hash(legacy).replace(APP_HEAD, "").replace(v2h, "") if v2h else legacy_header_for_hash(legacy).replace(APP_HEAD, ""))
+    hashed = (hashed.replace(f"?v={ASSET_VERSION}", f"?v={HASH_ASSET_VERSION}")
               .replace(APP_ICON_TAG, LEGACY_ICON_TAG)
               .replace(HASH_NAV_ADDED, "")    # nav links added later are chrome, not content
               .replace(TERMS_LINK, ""))       # footer Terms link: chrome, not content
@@ -5743,7 +5789,7 @@ def finalize(path: Path, template: str, today: dt.date, dry: bool, force_date: b
                 if body_txt is None:
                     body_txt = path.read_text(encoding="utf-8")
                 return u in body_txt
-            if (APP_HEAD in headtxt and APP_ICON_TAG in headtxt and _has(css_url) and _has(js_url)
+            if (APP_HEAD in headtxt and APP_ICON_TAG in headtxt and (not v2h or v2h not in template or v2h in headtxt) and _has(css_url) and _has(js_url)
                     and (TERMS_LINK not in template or _has(TERMS_LINK))):
                 return "same"
             if d:
@@ -5808,6 +5854,14 @@ def main():
         for f in list(out_dir.glob("drugdb.*.css")) + list(out_dir.glob("drugdb.*.js")):
             if "/drugs/" + f.name not in (da["css_url"], da["js_url"]):
                 f.unlink()
+    va = v2_assets()
+    if va["css"] and va["js"]:
+        for k in ("css", "js"):
+            write_if_changed(REPO / va[k + "_url"].lstrip("/"), va[k], a.dry_run)
+        if not a.dry_run:   # drop older fingerprinted preview copies
+            for f in (REPO / "assets").glob("drug-v2.*.*"):
+                if "/assets/" + f.name not in (va["css_url"], va["js_url"]):
+                    f.unlink()
     write_if_changed(out_dir / "app.webmanifest", json.dumps(APP_MANIFEST, ensure_ascii=False, indent=1) + "\n", a.dry_run)
     write_if_changed(out_dir / "sw.js", build_sw(), a.dry_run)
     finalize(out_dir / "offline.html", offline_page(), today, a.dry_run, False)
@@ -5855,6 +5909,10 @@ def main():
     _idx = _phw.patch(_idx, r'<section class="hero">', "body.dd-index-page section.hero") or _idx
     stats["index-" + finalize(out_dir / "index.html", _idx,
                               today, a.dry_run, False)] += 1
+    if v2_head():   # opt-in preview of the redesigned index: noindex, canonical stays /drugs/, never in the offline list
+        _prev = (_idx.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">', 1)
+                 .replace(v2_head(), V2_PREVIEW_OPTIN + v2_head(), 1))
+        stats["preview-" + finalize(out_dir / "index-preview.html", _prev, today, a.dry_run, False)] += 1
     cdir = out_dir / "category"
     cdir.mkdir(exist_ok=True)
     stats["catindex-" + finalize(cdir / "index.html", category_index_page(groups), today, a.dry_run, False)] += 1
@@ -5865,7 +5923,7 @@ def main():
         stats["cat-" + finalize(cdir / f"{cs}.html", category_page(c, items), today, a.dry_run, False)] += 1
 
     if not a.no_prune and only is None:
-        keep = {e["s"] for e in entries} | {"index", "offline", "interactions", "med-scheduler"}
+        keep = {e["s"] for e in entries} | {"index", "offline", "interactions", "med-scheduler", "index-preview"}
         for d, kp in ((out_dir, keep), (cdir, cat_keep)):
             for f in d.glob("*.html"):
                 if f.stem in kp or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", f.stem):
