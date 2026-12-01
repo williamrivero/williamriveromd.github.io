@@ -542,6 +542,8 @@ def dim_rules(css, memo):
             for prop, val in split_decls(body):
                 if not COLOR_PROPS.match(prop):
                     continue
+                if prop.lower() == "background" and val.lstrip().lower().startswith(("linear-gradient", "radial-gradient", "conic-gradient", "repeating-")):
+                    prop = "background-image"   # Dec 1 2026: the shorthand reset background-clip:text, so gradient titles turned into solid boxes in Dim
                 new = map_value(prop, val)
                 if new is not None:
                     any_changed = True

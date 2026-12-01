@@ -54,7 +54,7 @@ def css(rel):
                    f"-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}"
                    f"@media print{{{h1} .hx-main{{-webkit-text-fill-color:currentColor;background:none}}}}")
     if dark:
-        out.append(f"{DARK} {em}{{background:linear-gradient(100deg,{dark});-webkit-background-clip:text;background-clip:text}}")
+        out.append(f"{DARK} {em}{{background-image:linear-gradient(100deg,{dark});-webkit-background-clip:text;background-clip:text}}")
         if td:
             out.append(f"{DARK} {h1}{{color:{td}!important}}")
     return "".join(x for x in out if x)
