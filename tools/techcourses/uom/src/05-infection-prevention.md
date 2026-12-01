@@ -57,7 +57,7 @@ The report has sat in the shared inbox for nine days. During those nine days, Mr
 
 **Isolating patients with hepatitis B is established practice.** Since CDC recommendations were introduced in 1977, hepatitis B among United States dialysis patients and staff fell sharply.[[uom_cdc2001]] Current standards call for patients positive for HBsAg to dialyze in a separate room or area with dedicated machines, equipment, supplies, and staff.
 
-**Hepatitis C is managed differently.** Kidney Disease: Improving Global Outcomes (KDIGO) guidance on hepatitis C in chronic kidney disease (2018) emphasizes rigorous standard precautions and regular audits rather than routine isolation or dedicated machines.[[uom_kdigo_hcv2018]] Your unit policy, the Philippine Society of Nephrology (PSN) guidelines, and Department of Health (DOH) requirements decide local practice. Know which your unit follows and why.
+**Hepatitis C is managed differently.** Kidney Disease: Improving Global Outcomes (KDIGO) guidance on hepatitis C in chronic kidney disease (2018) emphasizes rigorous standard precautions and regular audits rather than routine isolation or dedicated machines.[[uom_kdigo_hcv2018]] In the Philippines, the Department of Health (DOH) licensing order requires a dedicated machine for hepatitis B only,[[doh2012]] and the Philippine Society of Nephrology (PSN) 2024 guidelines do not recommend a dedicated hepatitis C machine when standard precautions are strictly followed, although a center may choose to keep one.[[psn2024]] PhilHealth&rsquo;s 2005 accreditation requirements listed dedicated hepatitis C machines too,[[philhealth2005]] so follow your unit&rsquo;s accreditation requirements and written policy, and know why it says what it says.
 
 ## The CDC Core Interventions, from the manager's side
 
@@ -194,7 +194,7 @@ You need: bloodstream infection events in the month (positive blood cultures mee
 - [ ] Mandatory dedicated rooms for all HCV patients
 - [ ] Stopping dialysis for HCV patients
 - [ ] No infection control measures
-> Local policy, PSN guidelines and DOH rules determine your practice.
+> DOH licensing requires a dedicated machine for hepatitis B only; PSN 2024 does not recommend one for hepatitis C, though a center may keep one. Follow your unit's accreditation requirements and written policy.
 
 **Q13.** Why is a single month's BSI rate in a small unit hard to interpret?
 - [x] One event can change the rate dramatically

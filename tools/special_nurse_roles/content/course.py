@@ -239,7 +239,7 @@ MANUAL_REFS = {
 }
 
 # Shared references reused from the parent nursing course (tools/nursing/content/common.py MANUAL_REFS):
-SHARED_MANUAL = ["doh2012", "doh2013", "psn2024", "ra9173", "ra10173", "iso23500_3", "iso23500_5", "anemia2026", "cdc2001", "anna7"]
+SHARED_MANUAL = ["doh2012", "doh2013", "psn2024", "ra9173", "ra10173", "iso23500_3", "iso23500_5", "anemia2026", "cdc2001", "anna7", "philhealth2005"]
 
 HUB_REFS = ["doh2012", "psn2024", "ra9173", "ra10173", "phic2024_29", "phic2024_23", "phic2026_idx", "cdc_core", "who_ipc",
             "va2019", "anemia2026", "hd2015", "txcand2020", "anna_spec", "bcr_team", "nhs_edu", "nhsbt_coord"]

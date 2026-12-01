@@ -27,7 +27,7 @@ MODULE = {
         ("why", "Why dialysis", "Why dialysis patients and units are prone to infection", """
 <p><strong>The host.</strong> Kidney failure weakens white cell function. Diabetes, poor nutrition, and iron therapy add to it. Vaccines work less well, which is why hepatitis B vaccination uses higher doses and antibody levels are rechecked.</p>
 <p><strong>The portal.</strong> A patient with a fistula has the skin broken by a needle about 300 times a year. A patient with a catheter has a plastic tube open to the bloodstream all the time.</p>
-<p><strong>The environment.</strong> Hepatitis B virus survives on surfaces for days at high concentrations and spreads through invisible blood on shared equipment. That durability, not the severity of the disease, is why hepatitis B alone needs a dedicated room, machine, supplies, and staff. Hepatitis C is less hardy. Guidelines do not recommend isolating it and rely on strict standard precautions, because outbreaks have been traced to lapses such as shared medicine vials and poor station cleaning.</p>
+<p><strong>The environment.</strong> Hepatitis B virus survives on surfaces for days at high concentrations and spreads through invisible blood on shared equipment. That durability, not the severity of the disease, is why hepatitis B alone needs a dedicated room, machine, supplies, and staff. Hepatitis C is less hardy. Guidelines do not recommend isolating it and rely on strict standard precautions, because outbreaks have been traced to lapses such as shared medicine vials and poor station cleaning. In the Philippines, the Department of Health (DOH) licensing order requires a dedicated machine for hepatitis B only,[[doh2012]] and the Philippine Society of Nephrology (PSN) 2024 guidelines do not recommend a dedicated hepatitis C machine when standard precautions are strictly followed, although a center may choose to keep one.[[psn2024]] PhilHealth&rsquo;s 2005 accreditation requirements listed dedicated hepatitis C machines too,[[philhealth2005]] so follow your unit&rsquo;s accreditation requirements and written policy.</p>
 <p><strong>The fluid.</strong> Gram-negative water organisms grow in stagnant water, bicarbonate concentrate, and reused containers. Module 6 covers the water system.</p>
 {{fig:hn05_hub}}
 {{scene:One glucose meter for the whole floor|<p>On the morning shift, one glucose meter moves from station to station as patients with diabetes are checked. Between patients it is put back in its case. It is not wiped. Nobody sees blood on it.</p>
@@ -89,7 +89,7 @@ MODULE = {
          "Durability on surfaces drives spread through shared equipment."),
         ("Why is hepatitis C not isolated?",
          ["It is not infectious", "Guidelines rely on strict standard precautions, because it is less hardy", "It cannot be detected", "Isolation is too costly"], 1,
-         "Outbreaks have followed lapses such as shared vials."),
+         "Outbreaks have followed lapses such as shared vials. DOH licensing requires a dedicated machine for hepatitis B only; PSN 2024 does not recommend one for hepatitis C, though a center may keep one."),
         ("For catheters used for months, where should prevention effort focus most?",
          ["The dressing color", "The hub, each time it is opened", "The patient&rsquo;s diet", "The blood pump"], 1,
          "Most long-term catheter infections start inside the lumen."),

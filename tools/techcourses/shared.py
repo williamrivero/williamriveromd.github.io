@@ -46,6 +46,9 @@ REFS = {
     "psn2024": ("Philippine Society of Nephrology (PSN) Committee on Hemodialysis. (2024). <em>Guidelines for nephrologists in the "
                 "operation of hemodialysis clinics in the Philippines</em>. "
                 '<a href="https://psn.org.ph/wp-content/uploads/2024/03/HD-Guidelines-for-Nephrologists-Final-Revision-3.14.24.pdf">https://psn.org.ph/wp-content/uploads/2024/03/HD-Guidelines-for-Nephrologists-Final-Revision-3.14.24.pdf</a>'),
+    "philhealth2005": ("Philippine Health Insurance Corporation (PhilHealth). (2005). <em>Revisions on accreditation requirements for "
+                       "freestanding dialysis clinics</em> (PhilHealth Circular No. 20, s. 2005). "
+                       '<a href="https://www.philhealth.gov.ph/circulars/2005/circ20_2005.pdf">https://www.philhealth.gov.ph/circulars/2005/circ20_2005.pdf</a>'),
     "mei7": ("Medical Education Institute (MEI). (n.d.). <em>Core curriculum for the dialysis technician</em> (7th ed.). "
              '<a href="https://mei.org/core-curriculum/">https://mei.org/core-curriculum/</a>'),
     "cms494": ("Centers for Medicare &amp; Medicaid Services (CMS). (n.d.). <em>42 CFR &sect; 494.140: Condition, personnel qualifications</em>. "

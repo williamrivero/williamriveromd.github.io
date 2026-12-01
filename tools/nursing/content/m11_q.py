@@ -69,7 +69,7 @@ QUIZ = [
          ("He is right, and the focus should stay on preventing spread to others in the unit", False, "Infection control matters, but hepatitis C is now curable in most patients with kidney disease."),
          ("Hepatitis C is now curable in most dialysis patients, so he should be referred for treatment", True, "Direct-acting antiviral tablets cure hepatitis C in most patients with kidney disease, including those on dialysis, so every patient with the infection should be referred for treatment."),
          ("Treatment is possible only after a kidney transplant, so he should wait until then", False, "Treatment is effective on dialysis as well as after transplantation; there is no need to wait."),
-         ("He must first be moved to a separate isolation room before any treatment can be discussed with him", False, "Isolation is not required for hepatitis C under the cited recommendations, and it is not a condition for treatment."),
+         ("He must first be moved to a separate isolation room before any treatment can be discussed with him", False, "Isolation is not required for hepatitis C under the cited recommendations or by DOH licensing, and it is not a condition for treatment."),
      ],
      "objective": "Adapt kidney nursing care for children, pregnant women, older and frail adults, people with diabetes, and people living with blood-borne viral infection.", "sources": ["hcv2022"], "flag": ""},
     {"stem": "A woman on hemodialysis is several months into her pregnancy. Over the last few sessions she has had low blood pressure and cramps near the end of treatment while fluid is removed down to the target weight set before pregnancy. What should the nurse do?",

@@ -43,9 +43,7 @@ MODULE = {'objectives': ['Trace the pathways by which bacteria and bloodborne vi
                'machines, equipment, supplies, and staff.</p>\n'
                '<p><strong>Hepatitis C is managed differently.</strong> Kidney Disease: Improving Global Outcomes (KDIGO) '
                'guidance on hepatitis C in chronic kidney disease (2018) emphasizes rigorous standard precautions and regular '
-               'audits rather than routine isolation or dedicated machines.[[uom_kdigo_hcv2018]] Your unit policy, the '
-               'Philippine Society of Nephrology (PSN) guidelines, and Department of Health (DOH) requirements decide local '
-               'practice. Know which your unit follows and why.</p>'),
+               'audits rather than routine isolation or dedicated machines.[[uom_kdigo_hcv2018]] In the Philippines, the Department of Health (DOH) licensing order requires a dedicated machine for hepatitis B only,[[doh2012]] and the Philippine Society of Nephrology (PSN) 2024 guidelines do not recommend a dedicated hepatitis C machine when standard precautions are strictly followed, although a center may choose to keep one.[[psn2024]] PhilHealth&rsquo;s 2005 accreditation requirements listed dedicated hepatitis C machines too,[[philhealth2005]] so follow your unit&rsquo;s accreditation requirements and written policy, and know why it says what it says.</p>'),
               ('the-cdc-core-interventions-from-the-mana',
                'The CDC Core Interventions',
                "The CDC Core Interventions, from the manager's side",
@@ -200,7 +198,7 @@ MODULE = {'objectives': ['Trace the pathways by which bacteria and bloodborne vi
             'Rigorous standard precautions and audits rather than routine isolation',
             'No infection control measures'],
            2,
-           'Local policy, PSN guidelines and DOH rules determine your practice.'),
+           'DOH licensing requires a dedicated machine for hepatitis B only; PSN 2024 does not recommend one for hepatitis C, though a center may keep one. Follow your unit&rsquo;s accreditation requirements and written policy.'),
           ("Why is a single month's BSI rate in a small unit hard to interpret?",
            ['Rates are always zero',
             'One event can change the rate dramatically',

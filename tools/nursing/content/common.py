@@ -143,6 +143,11 @@ MANUAL_REFS = {
         'monitoring and maintenance of water used in dialysis facilities</em>. Republic of the Philippines. '
         '<a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/69036">https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/69036</a>'
     ),
+    "philhealth2005": (
+        'Philippine Health Insurance Corporation (PhilHealth). (2005). <em>Revisions on accreditation requirements for freestanding '
+        'dialysis clinics</em> (PhilHealth Circular No. 20, s. 2005). '
+        '<a href="https://www.philhealth.gov.ph/circulars/2005/circ20_2005.pdf">https://www.philhealth.gov.ph/circulars/2005/circ20_2005.pdf</a>'
+    ),
     "psn2024": (
         'Philippine Society of Nephrology (PSN) Committee on Hemodialysis. (2024). <em>Guidelines for nephrologist in the operation '
         'of hemodialysis clinics in the Philippines</em> (3rd ed.). Philippine Society of Nephrology. '

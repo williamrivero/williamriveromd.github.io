@@ -51,7 +51,7 @@ MODULE = {
 <p>For patients positive for HBsAg, CDC adds a separate room with dedicated machines, equipment, supplies, and medicines. Staff caring for these patients do not care for susceptible patients at the same time. Isolation of this kind was associated with 70% to 80% reductions in new hepatitis B infections among hemodialysis patients.[[cdc2001]] That figure comes from experience in United States units, not from a randomized trial. Philippine licensing rules require a clinic to assign at least one machine to patients with hepatitis B.[[doh2012]]</p>
 {{fig:pod11_isolation|The hepatitis B station: a separate room, a dedicated machine, and its own supplies.}}
 <h3>Hepatitis C and HIV: flawless standard precautions</h3>
-<p>KDIGO 2022 takes a different line for hepatitis C. Its prevention chapter was carried over unchanged from 2018.[[kdigo_hcv_synopsis2023]] It recommends not using dedicated machines for patients with hepatitis C (1D) and suggests not isolating them (2C). Their dialyzers may be reused if standard infection control is followed (2D). Prevention should rest on infection control, not mainly on treating infected patients (Not Graded).[[kdigo_hcv2022]] The logic follows from the outbreaks: a separate machine does not stop a soiled glove or a vial prepared beside a blood sample. The letters C and D show low to very low certainty, and some regulators and units still dedicate machines to hepatitis C. Where your unit&rsquo;s rule is stricter, follow it.</p>
+<p>KDIGO 2022 takes a different line for hepatitis C. Its prevention chapter was carried over unchanged from 2018.[[kdigo_hcv_synopsis2023]] It recommends not using dedicated machines for patients with hepatitis C (1D) and suggests not isolating them (2C). Their dialyzers may be reused if standard infection control is followed (2D). Prevention should rest on infection control, not mainly on treating infected patients (Not Graded).[[kdigo_hcv2022]] The logic follows from the outbreaks: a separate machine does not stop a soiled glove or a vial prepared beside a blood sample. The letters C and D show low to very low certainty, In the Philippines, Department of Health (DOH) licensing requires a dedicated machine for hepatitis B only,[[doh2012]] and the Philippine Society of Nephrology (PSN) 2024 guidelines do not recommend a dedicated hepatitis C machine when standard precautions are strictly followed, although a center may choose to keep one.[[psn2024]] PhilHealth&rsquo;s 2005 accreditation requirements listed dedicated hepatitis C machines too,[[philhealth2005]] and some units still keep one. Where your unit&rsquo;s accreditation requirements or written policy is stricter, follow it.</p>
 <p>For HIV, CDC does not recommend routine testing for infection control; standard precautions apply.[[cdc2001]] Testing for clinical care is a separate question (Module 27).</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Status</th><th>Where</th><th>Machine</th><th>Staff</th><th>Source and grade</th></tr></thead>
@@ -62,7 +62,7 @@ MODULE = {
 <tr><td>Hepatitis C</td><td>General area with strict precautions, unless your unit&rsquo;s rule differs</td><td>Shared (1D)</td><td>Standard precautions</td><td>KDIGO 2022: no isolation (2C), reuse allowed (2D)</td></tr>
 <tr><td>HIV</td><td>General area</td><td>Shared</td><td>Standard precautions</td><td>CDC 2001, not graded</td></tr>
 </tbody></table></div>
-{{key:Hepatitis B gets its own room, machine, and staff. Hepatitis C is controlled by flawless standard precautions, not by a separate machine, according to KDIGO. Where your unit&rsquo;s rule differs, follow your unit&rsquo;s rule.}}
+{{key:Hepatitis B gets its own room, machine, and staff. Hepatitis C is controlled by flawless standard precautions, not by a separate machine, according to KDIGO; DOH licensing requires a dedicated machine for hepatitis B only. Where your unit&rsquo;s rule differs, follow your unit&rsquo;s rule.}}
 """),
         ("serology", "Serology", "Reading the Serology Panel and the Testing Schedule", """
 <p>Think of the panel as five questions. HBsAg: is hepatitis B present now? Anti-HBs: is the patient protected? Anti-HBc: was the patient ever infected? Its IgM (immunoglobulin M) form marks a recent infection. Anti-HCV: was the patient ever exposed to hepatitis C? HCV RNA: is hepatitis C present now?</p>
@@ -154,7 +154,7 @@ MODULE = {
 {{call:Stop and call for every needlestick, cut with a used instrument, or splash of blood or body fluid onto a mucous membrane or broken skin, whether or not the source is known to be positive. Start first aid, follow your unit&rsquo;s exposure protocol, and inform the designated clinician and the attending nephrologist.}}
 <h3>What is uncertain</h3>
 <ul>
-<li>KDIGO advises against dedicated machines (1D) and isolation (2C) for hepatitis C on low to very low certainty evidence, and some regulators and units require more.[[kdigo_hcv2022]]</li>
+<li>KDIGO advises against dedicated machines (1D) and isolation (2C) for hepatitis C on low to very low certainty evidence, and some accreditation requirements and unit policies require more, although DOH licensing does not.[[kdigo_hcv2022]]</li>
 <li>The best hepatitis B vaccine product, dose count, and booster timing for dialysis patients are uncertain; comparative data are retrospective.[[manley2023]]</li>
 <li>Tuberculosis tests miss infection in dialysis patients, the WHO recommendation rests on low-certainty evidence, and Philippine data on tuberculosis in dialysis patients were not found.[[romanowski2016]][[who_tpt2024]]</li>
 </ul>
@@ -206,7 +206,7 @@ MODULE = {
           "Dedicated machines are suggested when the unit is busy (2C)",
           "The guideline makes no statement",
           "Not using dedicated machines (1D)"], 3,
-         "KDIGO relies on standard infection control. Grade D means very low certainty, and some units keep stricter rules."),
+         "KDIGO relies on standard infection control. Grade D means very low certainty. DOH licensing requires a dedicated machine for hepatitis B only; PSN 2024 leaves a hepatitis C machine to the center, and some units keep stricter rules."),
         ("A new patient&rsquo;s panel shows HBsAg negative, anti-HBs 150 mIU/mL, and anti-HBc negative. What does it mean?",
          ["Immune by vaccination",
           "Immune after past infection",
