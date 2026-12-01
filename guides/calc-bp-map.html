@@ -2272,7 +2272,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="alert-icon">⚠️</div>
 <div class="alert-body">
 <h4>When NOT to rely on it alone</h4>
-<p>A single BP reading is insufficient for treatment decisions — BP is inherently variable. Do not use this calculator to start or stop antihypertensive therapy without physician evaluation. White-coat hypertension (elevated in clinic, normal at home) and masked hypertension (normal in clinic, elevated at home) are common in CKD and require 24-hour ambulatory BP monitoring for confirmation. If the result shows hypertensive crisis (SBP ≥180 or DBP ≥120), seek immediate medical attention.</p>
+<p>A single BP reading is insufficient for treatment decisions — BP is inherently variable. Do not use this calculator to start or stop antihypertensive therapy without physician evaluation. White-coat hypertension (elevated in clinic, normal at home) and masked hypertension (normal in clinic, elevated at home) are common in CKD and require 24-hour ambulatory BP monitoring for confirmation. If the result is in the crisis range (systolic ≥180 or diastolic ≥110), rest 5 minutes and recheck; if it is still that high, call your doctor the same day. Any reading with chest pain, shortness of breath, weakness or numbness, trouble speaking, vision change, confusion or a severe headache needs the emergency room now.</p>
 </div>
 </div>
 </div>
@@ -2386,7 +2386,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     <div class="calc-verdict-text" id="bp-verdict"></div>
     <div class="calc-action-text" id="bp-action"></div>
   </div>
-  <p class="calc-disclaimer">⚕ MAP = DBP + (SBP − DBP) ÷ 3. Pulse pressure = SBP − DBP; PP &gt;60 mmHg suggests arterial stiffness, common in CKD and associated with increased cardiovascular risk. CKD targets per the KDIGO 2021 blood pressure guideline (systolic below 120 mmHg by standardized office reading, when tolerated; transplant below 130/80). KDIGO sets no numeric target for patients on dialysis. Home BP monitoring (morning before medications) is more reliable than office readings for CKD patients. This tool is educational — antihypertensive adjustments require physician evaluation.</p>
+  <p class="calc-disclaimer">⚕ MAP = DBP + (SBP − DBP) ÷ 3. Pulse pressure = SBP − DBP; PP &gt;60 mmHg suggests arterial stiffness, common in CKD and associated with increased cardiovascular risk. CKD targets per the KDIGO 2021 blood pressure guideline (systolic below 120 mmHg by standardized office reading, when tolerated; transplant below 130/80). KDIGO sets no numeric target for patients on dialysis. The patient alert (systolic ≥180 or diastolic ≥110: rest, recheck, same-day call; warning symptoms: emergency room) is set lower on purpose than the 2025 AHA/ACC definition of severe hypertension (&gt;180 and/or &gt;120 mmHg; a hypertensive emergency when acute target-organ damage is present). Home BP monitoring (morning before medications) is more reliable than office readings for CKD patients. This tool is educational — antihypertensive adjustments require physician evaluation.</p>
 </div>
 </section>
 
@@ -2601,11 +2601,11 @@ function calcBP() {
   }
 
   const atTarget = sbp < targetSBP && dbp < 90;
-  const crisis = sbp >= 180 || dbp >= 120;
+  const crisis = sbp >= 180 || dbp >= 110; // site patient alert line (Dr. Rivero, Dec 1 2026); AHA/ACC 2025 severe HTN is >180 and/or >120
   const ppHigh = pp > 60;
 
   let borderColor, bg;
-  if (crisis) { borderColor='#8b0000'; bg=isDark?'rgba(139,0,0,.1)':'#fdf0ef'; }
+  if (crisis) { borderColor=isDark?'#ff8a80':'#8b0000'; bg=isDark?'rgba(139,0,0,.1)':'#fdf0ef'; }
   else if (!atTarget && sbp>=160) { borderColor='#c0392b'; bg=isDark?'rgba(192,57,43,.08)':'#fdf0ef'; }
   else if (!atTarget) { borderColor='#f5a623'; bg=isDark?'rgba(154,101,0,.08)':'#fef9ec'; }
   else { borderColor='#2d7a4f'; bg=isDark?'rgba(45,122,79,.08)':'#edf7f2'; }
@@ -2628,15 +2628,15 @@ function calcBP() {
   document.getElementById('bp-target-badge').style.color=atTarget?'#2d7a4f':'#c0392b';
 
   const statusEl=document.getElementById('bp-status-val');
-  statusEl.textContent=crisis?'Hypertensive Crisis':atTarget?'At Target':sbp>=160?'Stage 2':'Above Target';
-  statusEl.style.color=crisis?'#8b0000':atTarget?'#2d7a4f':(sbp>=160?'#c0392b':'#9a6500');
+  statusEl.textContent=crisis?'Crisis Range':atTarget?'At Target':sbp>=160?'Stage 2':'Above Target';
+  statusEl.style.color=crisis?borderColor:atTarget?'#2d7a4f':(sbp>=160?'#c0392b':'#9a6500');
   document.getElementById('bp-status-badge').textContent=sbp+'/'+dbp+' mmHg';
   document.getElementById('bp-status-badge').style.color=borderColor;
 
   let verdict='', action='';
   if (crisis) {
-    verdict='BP of '+sbp+'/'+dbp+' mmHg is a hypertensive crisis (SBP ≥180 or DBP ≥120). Immediate medical attention is required. Do not drive yourself — call for assistance. Check for end-organ damage symptoms: headache, visual changes, chest pain, shortness of breath, decreased urine output.';
-    action='Present to emergency department immediately. Do not abruptly self-medicate with extra doses of antihypertensives — controlled reduction is required. If on dialysis, emergency ultrafiltration may be needed.';
+    verdict='BP of '+sbp+'/'+dbp+' mmHg is at or above this site\'s alert line (systolic 180 or higher, or diastolic 110 or higher). Rest quietly for 5 minutes and measure again. If it is still that high, call your doctor the same day. If you have chest pain, shortness of breath, weakness or numbness, trouble speaking, a change in vision, confusion or a severe headache, go to the emergency room now, whatever the reading, and do not drive yourself.';
+    action='Do not take extra doses of your blood pressure medicines on your own; lowering blood pressure too fast can also be harmful. If you are on dialysis, tell your dialysis unit the same day, because extra fluid removal may be needed. Clinician note: the 2025 AHA/ACC guideline defines severe hypertension as >180 and/or >120 mmHg, and a hypertensive emergency as severe hypertension with acute target-organ damage; this tool alerts patients at a lower line on purpose.';
   } else if (!atTarget) {
     verdict='BP of '+sbp+'/'+dbp+' mmHg is above the '+targetLabel+' target for your profile.'+
       (ppHigh?' Pulse pressure of '+pp+' mmHg signals arterial stiffness — common in CKD due to vascular calcification and calcium-phosphorus deposition. This independently increases cardiovascular risk.':'')+' '+targetNote;
@@ -2649,7 +2649,7 @@ function calcBP() {
       (ppHigh?' However, pulse pressure of '+pp+' mmHg is elevated — even with controlled BP, arterial stiffness contributes to cardiovascular risk in CKD. Address calcium-phosphorus balance and minimize vascular calcification.':' Pulse pressure is normal.')+' Well-controlled BP is the single most modifiable factor in slowing CKD progression. '+targetNote;
     action='Maintain current regimen. Home BP monitoring: measure every morning before medications. Record and bring readings to appointments. Continue sodium restriction (<2g/day). Recheck in 1–3 months.';
   }
-  document.getElementById('bp-verdict').innerHTML='<strong style="color:'+borderColor+'">'+(crisis?'HYPERTENSIVE CRISIS':atTarget?'At target':'Above target')+'</strong> — '+verdict;
+  document.getElementById('bp-verdict').innerHTML='<strong style="color:'+borderColor+'">'+(crisis?'CRISIS RANGE':atTarget?'At target':'Above target')+'</strong> — '+verdict;
   document.getElementById('bp-action').innerHTML='<strong style="color:'+borderColor+'">Recommended action:</strong> '+action;
 }
 </script>

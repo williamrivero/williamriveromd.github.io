@@ -1816,6 +1816,9 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 .calc-card-desc{font-size:.78rem;color:var(--text-mid,#4b5563);line-height:1.4;}
 .calc-card-arrow{flex:none;font-size:.8rem;font-weight:700;color:var(--teal);white-space:nowrap;padding-left:8px;}
 html[data-theme="dark"] .calc-card{background:rgba(26,107,114,.16);border-color:rgba(26,107,114,.4);}
+/* Classification bars: wrap on phones so every note (incl. the 180/110 recheck rule) stays visible; readable labels in dark mode */
+@media (max-width:600px){.bp-row{flex-wrap:wrap;row-gap:4px}.bp-label{min-width:0;flex:1 1 140px}.bp-note{flex:1 1 100%}}
+html[data-theme="dark"] .bp-label{color:var(--text-mid);}
 </style>
 
 <script type="application/ld+json">
@@ -1862,7 +1865,7 @@ html[data-theme="dark"] .calc-card{background:rgba(26,107,114,.16);border-color:
     <div class="hero-meta">
 <span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
 <span class="hero-refcount"><strong><span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">5</span></span>
-<span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT16M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~16 min</time></span>
+<span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT17M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~17 min</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
     </div>
@@ -2030,14 +2033,16 @@ html[data-theme="dark"] .calc-card{background:rgba(26,107,114,.16);border-color:
       <div class="bp-row">
         <div class="bp-bar" style="background:#8b0000;width:85%;"><span data-lang="en">Crisis</span><span data-lang="tl" class="lang-hidden">Krisis</span><span data-lang="ceb" class="lang-hidden">Krisis</span>
       <span data-lang="kap" class="lang-hidden">Krisis</span></div>
-        <div class="bp-label"><span data-lang="en">180/110 or higher</span><span data-lang="tl" class="lang-hidden">180/110 o mas mataas</span><span data-lang="ceb" class="lang-hidden">180/110 o mas taas</span>
-      <span data-lang="kap" class="lang-hidden">180/110 o mas matas</span></div>
-        <div class="bp-note"><span data-lang="en">Seek emergency care immediately.</span><span data-lang="tl" class="lang-hidden">Humingi agad ng pang-emergency na pag-aalaga.</span><span data-lang="ceb" class="lang-hidden">Mangita dayon og emergency nga pag-atiman.</span>
-      <span data-lang="kap" class="lang-hidden">Humingi agad ning pang-emergency a pag-aalaga.</span></div>
+        <div class="bp-label"><span data-lang="en">180 or higher on top, or 110 or higher on the bottom</span><span data-lang="tl" class="lang-hidden">180 o mas mataas sa itaas, o 110 o mas mataas sa ibaba</span><span data-lang="ceb" class="lang-hidden">180 o mas taas sa ibabaw, o 110 o mas taas sa ubos</span>
+      <span data-lang="kap" class="lang-hidden">180 o mas matas king babo, o 110 o mas matas king lalam</span></div>
+        <div class="bp-note"><span data-lang="en">Rest 5 minutes and recheck. Still this high? Call your doctor the same day. Any <a href="#red-flags" style="color:inherit;font-weight:600;">warning symptom</a>? Go to the ER now.</span><span data-lang="tl" class="lang-hidden">Magpahinga nang 5 minuto at sukatin muli. Ganoon pa rin kataas? Tawagan ang inyong doktor sa araw ding iyon. May <a href="#red-flags" style="color:inherit;font-weight:600;">babalang sintomas</a>? Pumunta agad sa ER.</span><span data-lang="ceb" class="lang-hidden">Pahulay og 5 minutos ug sukda pag-usab. Ingon gihapon kataas? Tawagi ang inyong doktor sa samang adlaw. Adunay <a href="#red-flags" style="color:inherit;font-weight:600;">timaan sa peligro</a>? Adto dayon sa ER.</span>
+      <span data-lang="kap" class="lang-hidden">Lukluk kayung tahimik 5 minutu at sukatan yu pasibayu. Anti pa murin katas? Tawagan yu ing doktor yu ngening aldo. Atin kayung <a href="#red-flags" style="color:inherit;font-weight:600;">warning symptom</a>? Munta kayu king ER ngeni.</span></div>
       </div>
     </div>
 
     <p style="font-size:13px;color:var(--text-muted);margin-top:6px;"><span data-lang="en">The stages above follow the international (US AHA/ACC, 2025) scheme. Filipino doctors use a simpler local classification and define hypertension at 140/90 — see <a href="#ph-cpg" style="color:var(--teal);font-weight:600;">What the 2020 Philippine Guidelines Recommend</a> below. For people with CKD, the international kidney guideline, Kidney Disease: Improving Global Outcomes (KDIGO), sets its own target.</span><span data-lang="tl" class="lang-hidden">Ang mga yugto sa itaas ay sumusunod sa internasyonal (US AHA/ACC, 2025) na pamamaraan. Gumagamit ang mga doktor na Pilipino ng mas simpleng lokal na klasipikasyon at tinutukoy ang hypertension sa 140/90 — tingnan ang <a href="#ph-cpg" style="color:var(--teal);font-weight:600;">Ang Inirerekomenda ng 2020 Philippine Guidelines</a> sa ibaba. Para sa may CKD, may sariling target ang internasyonal na gabay sa bato, ang Kidney Disease: Improving Global Outcomes (KDIGO).</span><span data-lang="ceb" class="lang-hidden">Ang mga yugto sa ibabaw nagsunod sa internasyonal (US AHA/ACC, 2025) nga pamaagi. Naggamit ang mga doktor nga Pilipino og mas simple nga lokal nga klasipikasyon ug gihubit ang hypertension sa 140/90 — tan-awa ang <a href="#ph-cpg" style="color:var(--teal);font-weight:600;">Ang Girekomenda sa 2020 Philippine Guidelines</a> sa ubos. Para sa adunay CKD, adunay kaugalingong target ang internasyonal nga giya sa kidney, ang Kidney Disease: Improving Global Outcomes (KDIGO).</span><span data-lang="kap" class="lang-hidden">Deng stage king babo sasundan da ing international (US AHA/ACC, 2025) scheme. Deng doktor a Pilipinu gagamit lang mas simpleng local classification at hypertension ne nung 140/90 — lawan ing <a href="#ph-cpg" style="color:var(--teal);font-weight:600;">Nanu ing Sasabyan ning 2020 Philippine Guidelines</a> king lalam. Para karing atin CKD, atin yang sariling target ing international kidney guideline, ing Kidney Disease: Improving Global Outcomes (KDIGO).</span></p>
+
+    <p style="font-size:13px;color:var(--text-muted);margin-top:6px;"><strong>For clinicians:</strong> the 2025 AHA/ACC guideline defines severe hypertension as systolic &gt;180 and/or diastolic &gt;120 mmHg, and a hypertensive emergency as severe hypertension with acute target-organ damage. This page deliberately uses a lower line for patients: systolic &ge;180 or diastolic &ge;110 at home means rest, recheck and a same-day call to the doctor, and any reading with warning symptoms means the emergency room. The lower line is the site's safety choice for home readings, not a guideline threshold.</p>
 
     <div class="num-grid">
       <div class="num-card">
@@ -2568,11 +2573,9 @@ html[data-theme="dark"] .calc-card{background:rgba(26,107,114,.16);border-color:
     <h2><span data-lang="en">When to Seek Immediate Care</span><span data-lang="tl" class="lang-hidden">Kailan Humingi ng Agarang Pag-aalaga</span><span data-lang="ceb" class="lang-hidden">Kanus-a Mangita og Dayon nga Pag-atiman</span>
       <span data-lang="kap" class="lang-hidden">Kailan Humingi ning Agarang Pag-aalaga</span></h2>
     <div class="red-flags">
-      <h3>⚠ <span data-lang="en">Go to the ER immediately if you experience:</span><span data-lang="tl" class="lang-hidden">Pumunta agad sa ER kung naranasan ninyo ang:</span><span data-lang="ceb" class="lang-hidden">Adto dayon sa ER kon masinati ninyo ang:</span>
-      <span data-lang="kap" class="lang-hidden">Pumunta agad king ER nung naranasan ninyo ing:</span></h3>
+      <h3>⚠ <span data-lang="en">Go to the ER now if you have any of these, whatever your blood pressure reading:</span><span data-lang="tl" class="lang-hidden">Pumunta agad sa ER kung mayroon kayong alinman dito, anuman ang reading ng inyong presyon:</span><span data-lang="ceb" class="lang-hidden">Adto dayon sa ER kon aduna kay bisan usa niini, bisan unsa pa ang pagbasa sa inyong presyon:</span>
+      <span data-lang="kap" class="lang-hidden">Munta kayu king ER ngeni nung atin kayung nanuman kareni, maski nanu pa ing pamamasa ning BP yu:</span></h3>
       <div class="red-flags-grid">
-        <div class="red-flag-item"><div class="rf-dot"></div><span data-lang="en">Blood pressure 180/110 mmHg or higher</span><span data-lang="tl" class="lang-hidden">Presyon ng dugo na 180/110 mmHg o mas mataas</span><span data-lang="ceb" class="lang-hidden">Presyon sa dugo nga 180/110 mmHg o mas taas</span>
-      <span data-lang="kap" class="lang-hidden">Presyon ning daya a 180/110 mmHg o mas matas</span></div>
         <div class="red-flag-item"><div class="rf-dot"></div><span data-lang="en">Severe headache, especially at the back of the head</span><span data-lang="tl" class="lang-hidden">Matinding sakit ng ulo, lalo na sa likod ng ulo</span><span data-lang="ceb" class="lang-hidden">Grabe nga sakit sa ulo, labi na sa likod sa ulo</span>
       <span data-lang="kap" class="lang-hidden">Matinding sakit ning ulo, lalo a king likod ning ulo</span></div>
         <div class="red-flag-item"><div class="rf-dot"></div><span data-lang="en">Sudden vision changes or blurring</span><span data-lang="tl" class="lang-hidden">Biglang pagbabago ng paningin o pagkukulimlim</span><span data-lang="ceb" class="lang-hidden">Kalit nga pagbag-o sa panan-aw o pagkubo</span>
@@ -2589,6 +2592,7 @@ html[data-theme="dark"] .calc-card{background:rgba(26,107,114,.16);border-color:
       <span data-lang="kap" class="lang-hidden">Kalituhan o biglang pagbabago ning gawi</span></div>
       </div>
     </div>
+    <p><span data-lang="en"><strong>A very high reading with none of these symptoms</strong> (top number 180 or higher, or bottom number 110 or higher): rest quietly for 5 minutes and measure again. If it is still that high, <strong>call your doctor the same day</strong>. Do not take extra tablets on your own; lowering blood pressure too fast can also be harmful.</span><span data-lang="tl" class="lang-hidden"><strong>Napakataas na reading pero walang alinman sa mga sintomas na ito</strong> (180 o higit pa ang itaas na numero, o 110 o higit pa ang ibabang numero): magpahinga nang tahimik nang 5 minuto at sukatin muli. Kung ganoon pa rin kataas, <strong>tawagan ang inyong doktor sa araw ding iyon</strong>. Huwag uminom ng dagdag na tableta nang kusa; nakasasama rin ang sobrang bilis na pagbaba ng presyon.</span><span data-lang="ceb" class="lang-hidden"><strong>Taas kaayo nga pagbasa apan walay bisan usa niining mga sintomas</strong> (180 o labaw pa ang ibabaw nga numero, o 110 o labaw pa ang ubos nga numero): pahulay nga hilom sulod sa 5 minutos ug sukda pag-usab. Kung ingon gihapon kataas, <strong>tawagi ang inyong doktor sa samang adlaw</strong>. Ayaw pag-inom og dugang tableta sa inyong kaugalingon; makadaot usab ang kusog kaayo nga pagkunhod sa presyon.</span><span data-lang="kap" class="lang-hidden"><strong>Sobrang matas a pamamasa pero alang nanuman kareng sintomas a reni</strong> (180 o mas matas ing numero king babo, o 110 o mas matas ing numero king lalam): lukluk kayung tahimik 5 minutu at sukatan yu pasibayu. Nung anti pa murin katas, <strong>tawagan yu ing doktor yu ngening aldo</strong>. E kayu minum dagdag a tableta king sarili yu; makasakit mu rin ing sobrang bilis a pamababa ning presyun.</span></p>
   </section>
 
 
@@ -2661,7 +2665,7 @@ html[data-theme="dark"] .calc-card{background:rgba(26,107,114,.16);border-color:
         <div class="calc-verdict-text" id="bp-verdict"></div>
         <div class="calc-action-text" id="bp-action"></div>
       </div>
-      <p class="calc-disclaimer">⚕ MAP = DBP + (SBP − DBP) ÷ 3. Pulse pressure = SBP − DBP; PP &gt;60 mmHg suggests arterial stiffness, common in CKD and associated with increased cardiovascular risk. CKD targets per KDIGO 2021 (systolic below 120 mmHg by standardized office reading, when tolerated; transplant below 130/80). KDIGO sets no numeric target for patients on dialysis. Home BP monitoring (morning before medications) is more reliable than office readings for CKD patients. This tool is educational — antihypertensive adjustments require physician evaluation.</p>
+      <p class="calc-disclaimer">⚕ MAP = DBP + (SBP − DBP) ÷ 3. Pulse pressure = SBP − DBP; PP &gt;60 mmHg suggests arterial stiffness, common in CKD and associated with increased cardiovascular risk. CKD targets per KDIGO 2021 (systolic below 120 mmHg by standardized office reading, when tolerated; transplant below 130/80). KDIGO sets no numeric target for patients on dialysis. The patient alert (systolic ≥180 or diastolic ≥110: rest, recheck, same-day call; warning symptoms: emergency room) is set lower on purpose than the 2025 AHA/ACC definition of severe hypertension (&gt;180 and/or &gt;120 mmHg; a hypertensive emergency when acute target-organ damage is present). Home BP monitoring (morning before medications) is more reliable than office readings for CKD patients. This tool is educational — antihypertensive adjustments require physician evaluation.</p>
     </div>
   </section>
 
@@ -2958,11 +2962,11 @@ function calcBP() {
   }
 
   const atTarget = sbp < targetSBP && dbp < 90;
-  const crisis = sbp >= 180 || dbp >= 120;
+  const crisis = sbp >= 180 || dbp >= 110; // site patient alert line (Dr. Rivero, Dec 1 2026); AHA/ACC 2025 severe HTN is >180 and/or >120
   const ppHigh = pp > 60;
 
   let borderColor, bg;
-  if (crisis) { borderColor='#8b0000'; bg=isDark?'rgba(139,0,0,.1)':'#fdf0ef'; }
+  if (crisis) { borderColor=isDark?'#ff8a80':'#8b0000'; bg=isDark?'rgba(139,0,0,.1)':'#fdf0ef'; }
   else if (!atTarget && sbp>=160) { borderColor='#c0392b'; bg=isDark?'rgba(192,57,43,.08)':'#fdf0ef'; }
   else if (!atTarget) { borderColor='#f5a623'; bg=isDark?'rgba(154,101,0,.08)':'#fef9ec'; }
   else { borderColor='#2d7a4f'; bg=isDark?'rgba(45,122,79,.08)':'#edf7f2'; }
@@ -2984,15 +2988,15 @@ function calcBP() {
   document.getElementById('bp-target-badge').style.color=atTarget?'#2d7a4f':'#c0392b';
 
   const statusEl=document.getElementById('bp-status-val');
-  statusEl.textContent=crisis?'Hypertensive Crisis':atTarget?'At Target':sbp>=160?'Stage 2':'Above Target';
-  statusEl.style.color=crisis?'#8b0000':atTarget?'#2d7a4f':(sbp>=160?'#c0392b':'#9a6500');
+  statusEl.textContent=crisis?'Crisis Range':atTarget?'At Target':sbp>=160?'Stage 2':'Above Target';
+  statusEl.style.color=crisis?borderColor:atTarget?'#2d7a4f':(sbp>=160?'#c0392b':'#9a6500');
   document.getElementById('bp-status-badge').textContent=sbp+'/'+dbp+' mmHg';
   document.getElementById('bp-status-badge').style.color=borderColor;
 
   let verdict='', action='';
   if (crisis) {
-    verdict='BP of '+sbp+'/'+dbp+' mmHg is a hypertensive crisis (SBP ≥180 or DBP ≥120). Immediate medical attention is required. Do not drive yourself — call for assistance. Check for end-organ damage symptoms: headache, visual changes, chest pain, shortness of breath, decreased urine output.';
-    action='Present to emergency department immediately. Do not abruptly self-medicate with extra doses of antihypertensives — controlled reduction is required. If on dialysis, emergency ultrafiltration may be needed.';
+    verdict='BP of '+sbp+'/'+dbp+' mmHg is at or above this site\'s alert line (systolic 180 or higher, or diastolic 110 or higher). Rest quietly for 5 minutes and measure again. If it is still that high, call your doctor the same day. If you have chest pain, shortness of breath, weakness or numbness, trouble speaking, a change in vision, confusion or a severe headache, go to the emergency room now, whatever the reading, and do not drive yourself.';
+    action='Do not take extra doses of your blood pressure medicines on your own; lowering blood pressure too fast can also be harmful. If you are on dialysis, tell your dialysis unit the same day, because extra fluid removal may be needed. Clinician note: the 2025 AHA/ACC guideline defines severe hypertension as >180 and/or >120 mmHg, and a hypertensive emergency as severe hypertension with acute target-organ damage; this tool alerts patients at a lower line on purpose.';
   } else if (!atTarget) {
     verdict='BP of '+sbp+'/'+dbp+' mmHg is above the '+targetLabel+' target for your profile ('+profile.replace('ckd-prot','CKD with proteinuria').replace('ckd-noprot','CKD without proteinuria').replace('ckd-dm','CKD+DM').replace('dialysis','dialysis').replace('transplant','transplant').replace('no-ckd','no CKD')+').'+
       (ppHigh?' Pulse pressure of '+pp+' mmHg signals arterial stiffness — common in CKD due to vascular calcification and calcium-phosphorus deposition. This independently increases cardiovascular risk.':'')+' '+targetNote;
@@ -3005,7 +3009,7 @@ function calcBP() {
       (ppHigh?' However, pulse pressure of '+pp+' mmHg is elevated — even with controlled BP, arterial stiffness contributes to cardiovascular risk in CKD. Address calcium-phosphorus balance and minimize vascular calcification.':' Pulse pressure is normal.')+' Well-controlled BP is the single most modifiable factor in slowing CKD progression. '+targetNote;
     action='Maintain current regimen. Home BP monitoring: measure every morning before medications. Record and bring readings to appointments. Continue sodium restriction (<2g/day). Recheck in 1–3 months.';
   }
-  document.getElementById('bp-verdict').innerHTML='<strong style="color:'+borderColor+'">'+(crisis?'HYPERTENSIVE CRISIS':atTarget?'At target':'Above target')+'</strong> — '+verdict;
+  document.getElementById('bp-verdict').innerHTML='<strong style="color:'+borderColor+'">'+(crisis?'CRISIS RANGE':atTarget?'At target':'Above target')+'</strong> — '+verdict;
   document.getElementById('bp-action').innerHTML='<strong style="color:'+borderColor+'">Recommended action:</strong> '+action;
 }
 </script>
