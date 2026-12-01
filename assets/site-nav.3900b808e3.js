@@ -192,6 +192,8 @@
     ".rsn-host .rsn-more[aria-expanded=true] svg{transform:rotate(180deg)}",
     ".rsn-host .rsn-tracks[hidden]{display:none}",
     ".rsn-host .rsn-tracks{display:grid;grid-template-columns:1fr 1fr;gap:6px;grid-column:1/-1;margin:0 0 4px}",
+    ".rsn-host .rsn-trh{grid-column:1/-1;font:800 10.5px/1.2 " + F + ";letter-spacing:.08em!important;text-transform:uppercase;color:rgba(255,255,255,.66);padding:8px 4px 0}",   // group headings in long pill lists (Calculators, Dec 1 2026)
+    ".rsn-host .rsn-grouped{gap:3px 6px}.rsn-host .rsn-grouped a.rsn-trk{padding:6px 10px}",
     ".rsn-host a.rsn-trk{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;text-decoration:none;color:#fff;",
     "font:600 13px/1.25 " + F + ";background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:background .15s}",
     ".rsn-host a.rsn-trk:hover{background:rgba(255,255,255,.09)}",
@@ -227,6 +229,7 @@
     // Journal Club card down and he could not catch it). Keyboard focus still opens them at once.
     ".rcm-dp .rcm-hx.rcm-hx-on>.rsn-tracks{max-height:260px;opacity:1;margin:6px 0 2px;transition-delay:0s}",
     ".rcm-dp .rcm-hx:focus-within>.rsn-tracks{max-height:260px;opacity:1;margin:6px 0 2px;transition-delay:0s}",
+    ".rcm-dp .rcm-hx.rcm-hx-on>.rsn-tracks.rsn-grouped,.rcm-dp .rcm-hx:focus-within>.rsn-tracks.rsn-grouped{max-height:1000px}",
     ".rcm-dp .rcm-hx>a.rsn-card{padding-right:36px}",
     ".rcm-dp .rcm-hc{position:absolute;right:12px;top:50%;margin-top:-8px;width:16px;height:16px;color:var(--g);opacity:.75;transition:transform .2s}",
     ".rcm-dp .rcm-hc svg{width:16px;height:16px;display:block}",
@@ -540,6 +543,23 @@
     ["/downloads/?cat=medicines", "Medicines & safety", "#f08cb5"], ["/downloads/?cat=logs", "Logs & trackers", "#7fd39a"],
     ["/downloads/?cat=emergencies", "Emergencies", "#f0938a"]];
   // Drug Index tools
+  // Calculator categories, grouped (Dr. Rivero, Dec 1 2026: "grouped sub-categories for calculators in the menu").
+  // An entry with "h" as its color is a group heading. Anchors are the section ids on guides/calculators.html.
+  var CC = "/guides/calculators#", K1 = "#5ec2c6", K2 = "#f2a36b", K3 = "#f08cb5", K4 = "#ecd08a";
+  var CALC_LINKS = [["", "Kidney and dialysis", "h"],
+    [CC + "function", "Kidney function & GFR", K1], [CC + "risk", "CKD risk & progression", K1], [CC + "aki", "Acute kidney injury", K1],
+    [CC + "dialysis", "Dialysis & fluid", K1], [CC + "transplant", "Kidney transplant", K1], [CC + "stones", "Kidney stones", K1],
+    ["", "Labs, medicines and nutrition", "h"],
+    [CC + "electrolytes", "Electrolytes & acid–base", K2], [CC + "minerals", "Minerals, anemia & iron", K2],
+    [CC + "pharmacology", "Drug dosing", K2], [CC + "nutrition", "Nutrition & lifestyle", K2],
+    ["", "Other specialties", "h"],
+    [CC + "cardiometabolic", "Cardiometabolic", K3], [CC + "endocrine", "Endocrine & glucose", K3],
+    [CC + "critical-care", "Critical care & emergency", K3], [CC + "pulmonary", "Pulmonary & infection", K3],
+    [CC + "oncology", "Oncology & urology", K3], [CC + "rheumatology", "Rheumatology", K3],
+    [CC + "neurology", "Neurology & stroke", K3], [CC + "gastroenterology", "Gastroenterology", K3],
+    ["", "Ages, scores and tools", "h"],
+    [CC + "pediatric", "Pediatric", K4], [CC + "geriatric", "Geriatric & comorbidity", K4],
+    [CC + "screening", "Screening & symptoms", K4], [CC + "proms", "Patient-reported outcomes", K4], [CC + "other-tools", "Other tools", K4]];
   var DRUG_LINKS = [["/drugs/#dd-browse", "Monographs", "#f2a36b"], ["/drugs/interactions", "Interaction Analyzer", "#f2a36b"],
     ["/drugs/med-scheduler", "Med Scheduler", "#f2a36b"]];
   // Normal Kidney Physiology course (Nov 30 2026)
@@ -552,11 +572,12 @@
     ["/guides/nephrology-atlas-videos", "Video Lessons", "#7fd3c8"]];
   // a real mouse or trackpad only: on a touch tablet, sub-links that open on hover could not be reached by a tap
   var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, handouts: HANDOUT_LINKS, drugs: DRUG_LINKS };
+  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, handouts: HANDOUT_LINKS, drugs: DRUG_LINKS, calculators: CALC_LINKS };
   function subRow(list) {
     var tl = document.createElement("div");
     tl.className = "rsn-tracks";
     list.forEach(function (tr) {
+      if (tr[2] === "h") { tl.classList.add("rsn-grouped"); var hd = document.createElement("div"); hd.className = "rsn-trh"; hd.textContent = tr[1]; tl.appendChild(hd); return; }
       var a = document.createElement("a");
       a.className = "rsn-trk";
       a.href = tr[0].charAt(0) === "/" ? tr[0] : "/academy/#" + tr[0];
