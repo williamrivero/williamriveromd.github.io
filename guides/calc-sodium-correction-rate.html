@@ -2251,7 +2251,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="mdc-instructions"><span class="mdc-instr-label">Instructions</span>
 <ol style="margin:0 0 8px 1.1em;padding:0;line-height:1.8;">
 <li>Enter the current measured serum Na⁺ (mEq/L), body weight, and the total-body-water fraction (sex/age) — these set total body water.</li>
-<li>Enter the <strong>time interval</strong> (hours) over which the sources are given, and set <strong>duration</strong> (chronic vs. acute) and any <strong>high-ODS risk factors</strong> (alcoholism, malnutrition, K⁺ &lt; 3.0, liver disease) — the limit is the site standard for every patient (European guideline, 2014): no more than +10 mEq/L in the first 24 h and +8 mEq/L in each 24 h after. High-risk patients get the same limit, but aim well below it and check sodium more often.</li>
+<li>Enter the <strong>time interval</strong> (hours) over which the sources are given, and set <strong>duration</strong> (chronic vs. acute) and any <strong>high-ODS risk factors</strong> (alcoholism, malnutrition, K⁺ &lt; 3.0, liver disease) — the limit is the site standard for every patient (European guideline, 2014): no more than +10 mEq/L in the first 24 h and +8 mEq/L in each 24 h after. High-risk patients (and anyone with Na⁺ &lt; 105 mEq/L) get an alert: aim for 4–6 mEq/L per day, never more than 8 mEq/L in any 24 h, and check sodium more often.</li>
 <li>Add up to <strong>three sodium sources</strong> in any combination — IV saline (3% / 2% / 1.5% / NS) and/or oral NaCl / NaHCO₃ tablets — each with its dose (mL for fluids, number of tablets for oral). Leave unused slots on “— none —”.</li>
 <li>Read the live result: the <strong>combined ΔNa⁺</strong> from all sources, predicted serum Na⁺, the correction rate, and the projected 24-h rise versus the safe ceiling (green = within, red = exceeds).</li>
 <li>Treat the ceiling as a hard limit — if exceeded, reduce a source, slow the rate, or extend the interval, and recheck Na⁺ every 2–4 h.</li>
@@ -2310,8 +2310,8 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <details class="mdc-acc" id="why">
 <summary>Why Use It</summary>
 <div class="mdc-acc-body">
-<p>Overcorrection of chronic hyponatremia is one of the most feared iatrogenic neurological injuries in hospital medicine. When serum sodium has been chronically low, brain cells compensate by losing organic osmolytes over 24–48 hours. Rapid re-elevation of serum sodium pulls water out of those cells faster than they can replenish osmolytes, causing osmotic demyelination — a demyelinating injury affecting the pons and extrapontine sites that produces dysarthria, dysphagia, paraparesis, and the locked-in syndrome. ODS is largely irreversible. The threshold of harm is correction exceeding 10–12 mEq/L in 24 hours in the general population and 6 mEq/L in 24 hours in the highest-risk group (alcohol use disorder, malnutrition, hypokalemia, liver disease, or baseline Na⁺ &lt; 105 mEq/L).</p>
-<p>Conversely, under-correction of acute symptomatic hyponatremia leaves the patient at risk of cerebral edema, herniation, and death. This calculator navigates both failure modes by stratifying risk and providing concrete target numbers.</p>
+<p>Overcorrection of chronic hyponatremia is one of the most feared iatrogenic neurological injuries in hospital medicine. When serum sodium has been chronically low, brain cells compensate by losing organic osmolytes over 24–48 hours. Rapid re-elevation of serum sodium pulls water out of those cells faster than they can replenish osmolytes, causing osmotic demyelination — a demyelinating injury affecting the pons and extrapontine sites that produces dysarthria, dysphagia, paraparesis, and the locked-in syndrome. ODS is largely irreversible. The threshold of harm is correction exceeding 10–12 mEq/L in 24 hours in the general population and lower in the highest-risk group, where experts advise never more than 8 mEq/L in any 24 hours (alcohol use disorder, malnutrition, hypokalemia, liver disease, or baseline Na⁺ &lt; 105 mEq/L).</p>
+<p>Conversely, under-correction of acute symptomatic hyponatremia leaves the patient at risk of cerebral edema, herniation, and death. This calculator navigates both failure modes by applying the site standard limit, flagging high-risk patients, and providing concrete target numbers.</p>
 </div>
 </details>
 
@@ -2359,7 +2359,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     <option value="no">No high-risk factors</option>
     <option value="yes">Yes — alcoholism, malnutrition, K⁺ &lt;3.0, liver disease</option>
   </select>
-  <div class="field-hint">High risk: same limit; aim well below it and recheck often.</div>
+  <div class="field-hint">High risk: aim for 4–6 mEq/L per day, never more than 8 in any 24 h; recheck often.</div>
 </div>
 </div>
 
@@ -2456,14 +2456,14 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="mdc-acc-body">
 <h3 class="mdc-sub">Formula &amp; Equations</h3>
 <table class="lab-table">
-<thead><tr><th>Condition</th><th>Max correction per 24 h</th><th>Max correction per 48 h</th></tr></thead>
+<thead><tr><th>Condition</th><th>Limit, first 24 h</th><th>Limit, 48 h</th></tr></thead>
 <tbody>
-<tr><td>Chronic hyponatremia, no high-risk factors</td><td>8–10 mEq/L</td><td>18 mEq/L</td></tr>
-<tr><td>Chronic hyponatremia, high-risk factors (alcohol, malnutrition, K⁺&lt;3, liver disease, or Na⁺&lt;105)</td><td>6 mEq/L</td><td>12 mEq/L</td></tr>
-<tr><td>Acute hyponatremia (&lt;48 h, confirmed)</td><td>12 mEq/L (symptom-driven)</td><td>24 mEq/L</td></tr>
+<tr><td>Chronic or unknown onset — site standard for every patient (European guideline, 2014; usual practice in the Philippines)</td><td>+10 mEq/L</td><td>+18 mEq/L (10 + 8)</td></tr>
+<tr><td>High ODS risk (Na⁺ &lt; 105 mEq/L, or a ticked risk factor: alcohol use disorder, malnutrition, K⁺ &lt; 3.0, liver disease)</td><td>The calculator still checks +10 mEq/L and shows a high-risk alert. Aim for 4–6 mEq/L per day and never more than 8 mEq/L in any 24 h (US/Irish expert panel).</td><td>≤8 mEq/L in any 24 h</td></tr>
+<tr><td>Acute (&lt;48 h, documented)</td><td>Same +10 mEq/L check; the duration setting changes only the label</td><td>+18 mEq/L</td></tr>
 </tbody>
 </table>
-<p>The 24-hour Na⁺ target = min(current Na⁺ + maxPer24, 145). The calculator applies the Na⁺ = 120 threshold: any patient with a starting Na⁺ &lt; 120 mEq/L is automatically escalated to the high-risk tier regardless of other factors, because severely depleted brain osmolytes carry the highest ODS risk.</p>
+<p>The calculator applies one limit to every patient: maxPer24 = 10 mEq/L and maxPer48 = 18 mEq/L (10 + 8). The 24-hour Na⁺ ceiling shown = min(current Na⁺ + 10, 145), and the projected 24-hour rise turns red above 10 mEq/L. A starting Na⁺ &lt; 105 mEq/L or a ticked high-risk factor shows the high-ODS-risk alert but does not change the limit or the red/green check, so in those patients compare the projected rise with 8 mEq/L yourself, aim for 4–6 mEq/L per day, and check sodium more often.</p>
 <h3 style="margin-top:24px;">Emergency acute symptomatic protocol (for reference)</h3>
 <table class="lab-table">
 <thead><tr><th>Step</th><th>Action</th><th>Target</th></tr></thead>
@@ -2474,7 +2474,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </tbody>
 </table>
 <h3 class="mdc-sub">Evidence &amp; References</h3>
-<p>The correction-rate limits derive from retrospective and prospective case series linking rapid correction to ODS and from the landmark 2014 European clinical practice guideline (Spasovski et al.) and the 2015 NEJM review by Sterns. The Adrogué–Madias 2000 NEJM review remains the standard reference for pathophysiology and management targets. Site standard (Nov 27 2026): the European limits (Spasovski et al., 2014) for every patient, +10 mEq/L in the first 24 h and +8 mEq/L in each 24 h after. Some experts advise a lower ceiling (6 to 8 mEq/L per 24 h) at the highest risk, because case series show ODS events below 10 mEq/24 h in patients with alcohol use disorder, malnutrition, and severe hypokalemia; the calculator flags these patients so you can aim well below the limit.</p>
+<p>The correction-rate limits derive from retrospective and prospective case series linking rapid correction to ODS and from the landmark 2014 European clinical practice guideline (Spasovski et al.) and the 2015 NEJM review by Sterns. The Adrogué–Madias 2000 NEJM review remains the standard reference for pathophysiology and management targets. Site standard (Nov 27 2026; confirmed by Dr. Rivero Dec 1 2026): the European limits (Spasovski et al., 2014), +10 mEq/L in the first 24 h and +8 mEq/L in each 24 h after, which is usual practice in the Philippines. At high ODS risk the site follows the US/Irish expert panel (aim for 4–6 mEq/L per day, never more than 8 mEq/L in any 24 h), because case series show ODS events below 10 mEq/24 h in patients with alcohol use disorder, malnutrition, and severe hypokalemia; the calculator flags these patients with an alert.</p>
 <ol style="margin:8px 0 0 1.1em;padding:0;line-height:1.85;font-size:.94rem;">
 <li>Adrogué HJ, Madias NE. Hyponatremia. <em>N Engl J Med.</em> 2000;342(21):1581–1589.</li>
 <li>Sterns RH. Disorders of plasma sodium — causes, consequences, and correction. <em>N Engl J Med.</em> 2015;372(1):55–65.</li>
@@ -2685,7 +2685,7 @@ function calcHNA(){
     verdict='Add one or more <strong>sodium sources</strong> (IV and/or oral) with a dose, plus a <strong>time interval</strong>, to predict the combined sodium rise and correction rate.';
   }
   if(isHighRisk){
-    alertBox='<div style="background:var(--red-soft);border:1px solid rgba(185,28,28,.25);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:13px;color:var(--red);"><strong>High ODS risk:</strong> Same 10 mEq/L limit, but aim well below it (many experts use 6 to 8 mEq/L per 24 h); check Na⁺ every ~6 h. Keep desmopressin (DDAVP) 1–2 mcg IV/SC available to halt overcorrection.</div>';
+    alertBox='<div style="background:var(--red-soft);border:1px solid rgba(185,28,28,.25);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:13px;color:var(--red);"><strong>High ODS risk:</strong> This calculator’s red/green check uses the 10 mEq/L limit; for this patient aim for 4–6 mEq/L per day and never more than 8 mEq/L in any 24 h, and check Na⁺ more often (every 2–4 h while correcting). Keep desmopressin (DDAVP) 1–2 mcg IV/SC available to halt overcorrection.</div>';
   }
   showCalcResult(el,
     '<div class="calc-metrics-row">'+cards+'</div>'+
