@@ -448,3 +448,17 @@ html[data-theme~="dark"] body .related-card{background:linear-gradient(135deg,#1
 html[data-theme~="dark"] body .related-card .related-card-tag{color:#8fd9dc}
 html[data-theme~="dark"] body .related-card .related-card-title{color:#eef3f9}
 html[data-theme~="dark"] body .related-card .related-card-desc{color:#b8c3d3}
+
+/* Alignment fixes (Dec 1 2026, Dr. Rivero: date fields overlapped and labels of different lengths pushed inputs out of line) */
+html.calc-v2 .calc-grid > *, html.calc-v2 .calc-field { min-width: 0; }
+html.calc-v2 :is(input, select, textarea) { max-width: 100%; box-sizing: border-box; }
+html.calc-v2 :is(input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"]) {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; text-align: left; }
+html.calc-v2 input::-webkit-date-and-time-value { text-align: left; }
+@supports (grid-template-rows: subgrid) {
+  html.calc-v2 .calc-grid:not(:has(> :not(.calc-field))) { grid-auto-rows: auto; row-gap: 14px !important; }
+  html.calc-v2 .calc-grid:not(:has(> :not(.calc-field))) > .calc-field:not(:has(> :nth-child(4))) {
+    display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 5px; align-content: start; }
+  html.calc-v2 .calc-grid:not(:has(> :not(.calc-field))) > .calc-field > label { align-self: end; }
+}
+html.calc-panel .hero { display: none !important; }
