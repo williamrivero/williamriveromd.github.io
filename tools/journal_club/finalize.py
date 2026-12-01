@@ -37,6 +37,7 @@ SHARE_TAG = '<script defer src="/assets/share-buttons.js"></script>'
 # guides' MASTER_CSS, which Journal Club pages do not load, so it is copied here (from patch_master_css.py).
 LB_TAG = '<script defer src="/assets/image-lightbox.js"></script>'
 LB_CSS = """.jc-fig img{cursor:zoom-in;}
+.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
 .jc-fig .fig-abbrevs{display:none;}
 #img-lb.lb-overlay {
 display: none; position: fixed; inset: 0;

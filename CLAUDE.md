@@ -1612,7 +1612,7 @@ Philippine practice. Guides stay the evergreen library; each entry ends with the
   (`#appraise`, kept open), then every other intro section folded inside `<details class="jc-how" id="how">` "How this Journal
   Club works" (`#about`, `#purpose`, `#vs-guides`, `#method`, `#verdicts`, `#patients`, `#rules`). `<script id="jc-order-js">`
   opens the fold when a link or #hash points inside it, and before printing. Keep new intro material inside the fold.
-- **Image lightbox (Dec 2 2026):** `finalize.py` adds `assets/image-lightbox.js` and its overlay CSS (`<style id="jc-lb-css">`) to every appraisal with a figure; Journal Club pages do not load MASTER_CSS, so never add the script without that CSS. Each figure needs a `.fig-desc` and, when the image has acronyms, a `dl.fig-abbrevs`.
+- **Image lightbox (Dec 2 2026):** `finalize.py` adds `assets/image-lightbox.js` and its overlay CSS (`<style id="jc-lb-css">`) to every appraisal with a figure; Journal Club pages do not load MASTER_CSS, so never add the script without that CSS. Each figure needs a `.fig-desc` and, when the image has acronyms, a `dl.fig-abbrevs`. Visual abstracts (`figure.jc-fig.jc-va`) are capped at 640 px wide and centered (Dec 2 2026, Dr. Rivero: readers enlarge them in the lightbox); the rule is in `LB_CSS`, so every appraisal gets it.
 - **Purpose first: appraise before you apply (Dr. Rivero: "it promotes critical thinking as my mentors taught me"; "do it
   scientifically and prevent our own biases").** The landing page's `#appraise` section is a checklist any resident, fellow or
   clinician can use on any article (1 Can I believe it? · 2 What did it show? · 3 Does it apply to my patient? · 4 Check your
