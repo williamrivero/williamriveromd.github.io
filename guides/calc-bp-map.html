@@ -2225,7 +2225,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <p class="hero-sub">Enter your systolic and diastolic BP plus your CKD profile to compute mean arterial pressure, pulse pressure, and how your reading compares with the KDIGO 2021 target for your clinical situation.</p>
 <div class="hero-meta">
 <span class="hero-published"><strong>Published:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
-<span class="hero-refcount"><strong>References:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">2</span></span>
+<span class="hero-refcount"><strong>References:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">3</span></span>
 <span class="hero-readtime"><strong>Read time:</strong> <time datetime="PT7M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~7 min</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
@@ -2386,7 +2386,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     <div class="calc-verdict-text" id="bp-verdict"></div>
     <div class="calc-action-text" id="bp-action"></div>
   </div>
-  <p class="calc-disclaimer">⚕ MAP = DBP + (SBP − DBP) ÷ 3. Pulse pressure = SBP − DBP; PP &gt;60 mmHg suggests arterial stiffness, common in CKD and associated with increased cardiovascular risk. CKD targets per the KDIGO 2021 blood pressure guideline (systolic below 120 mmHg by standardized office reading, when tolerated; transplant below 130/80). KDIGO sets no numeric target for patients on dialysis. The patient alert (systolic ≥180 or diastolic ≥110: rest, recheck, same-day call; warning symptoms: emergency room) is set lower on purpose than the 2025 AHA/ACC definition of severe hypertension (&gt;180 and/or &gt;120 mmHg; a hypertensive emergency when acute target-organ damage is present). Home BP monitoring (morning before medications) is more reliable than office readings for CKD patients. This tool is educational — antihypertensive adjustments require physician evaluation.</p>
+  <p class="calc-disclaimer">⚕ MAP = DBP + (SBP − DBP) ÷ 3. Pulse pressure = SBP − DBP; PP &gt;60 mmHg suggests arterial stiffness, common in CKD and associated with increased cardiovascular risk. CKD targets per the KDIGO 2021 blood pressure guideline (systolic below 120 mmHg by standardized office reading, when tolerated; transplant below 130/80). KDIGO sets no numeric target for patients on dialysis. Without CKD: below 130/80 for most adults (below 140/90 at age 80 or older), per the 2020 Philippine guideline and the 2025 AHA/ACC guideline. The patient alert (systolic ≥180 or diastolic ≥110: rest, recheck, same-day call; warning symptoms: emergency room) is set lower on purpose than the 2025 AHA/ACC definition of severe hypertension (&gt;180 and/or &gt;120 mmHg; a hypertensive emergency when acute target-organ damage is present). Home BP monitoring (morning before medications) is more reliable than office readings for CKD patients. This tool is educational — antihypertensive adjustments require physician evaluation.</p>
 </div>
 </section>
 
@@ -2414,7 +2414,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <tr><td>Pulse Pressure (PP)</td><td>SBP − DBP (mmHg)</td></tr>
 </tbody>
 </table>
-<h3 style="margin-top:24px;">BP Target Reference (KDIGO 2021)</h3>
+<h3 style="margin-top:24px;">BP Target Reference</h3>
 <table class="lab-table">
 <thead><tr><th>Clinical Profile</th><th>Target</th><th>Rationale</th></tr></thead>
 <tbody>
@@ -2423,15 +2423,16 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <tr><td>CKD without proteinuria (UACR &lt;30 mg/g)</td><td>Systolic &lt;120 mmHg, if tolerated</td><td>KDIGO 2021 no longer sets a separate target by albuminuria</td></tr>
 <tr><td>On dialysis (HD or PD)</td><td>Individualized (no numeric target)</td><td>KDIGO sets no numeric dialysis BP target; use pre-, intra- and post-dialysis and home readings. Optimal dry weight via ultrafiltration is the primary BP intervention</td></tr>
 <tr><td>Post kidney transplant</td><td>&lt;130/80 mmHg</td><td>KDIGO 2021 (1C); calcineurin inhibitors cause vasoconstriction; CCBs first-line</td></tr>
-<tr><td>Hypertension without CKD</td><td>&lt;140/90 mmHg</td><td>Standard ACC/AHA / ESH 2023 target</td></tr>
+<tr><td>Hypertension without CKD</td><td>&lt;130/80 mmHg for most adults; &lt;140/90 mmHg if age 80 or older</td><td>2020 Philippine guideline (both goals) and 2025 AHA/ACC guideline (&lt;130/80); individualize in frailty or orthostatic hypotension</td></tr>
 </tbody>
 </table>
 <p style="font-size:.88rem;color:var(--text-muted);margin-top:10px;">MAP target: generally &lt;100 mmHg; MAP 70–100 mmHg ensures adequate organ perfusion while limiting glomerular hypertension. The MAP formula shown uses the standard clinical approximation; the exact formula integrates the arterial waveform but gives numerically similar results at normal heart rates.</p>
 <h3 class="mdc-sub">Evidence &amp; References</h3>
-<p>The BP targets in this calculator follow two landmark guidelines. The KDIGO 2021 Guideline for the Management of Blood Pressure in CKD, which synthesized over 130 randomized trials, replaced the earlier albuminuria-based targets with a single systolic target below 120 mmHg (standardized office reading, when tolerated) for most adults with CKD not on dialysis, based largely on SPRINT; kidney transplant recipients keep a target below 130/80. The 2017 ACC/AHA Hypertension Guideline established the general framework and the universal &lt;130/80 mmHg goal for patients with CKD, diabetes, or established cardiovascular disease.</p>
+<p>The CKD targets in this calculator follow the KDIGO 2021 Guideline for the Management of Blood Pressure in CKD, which synthesized over 130 randomized trials, replaced the earlier albuminuria-based targets with a single systolic target below 120 mmHg (standardized office reading, when tolerated) for most adults with CKD not on dialysis, based largely on SPRINT; kidney transplant recipients keep a target below 130/80. For adults without CKD, the goal is below 130/80 mmHg for most adults, as in the 2020 Philippine Clinical Practice Guidelines for the Management of Hypertension and the 2025 AHA/ACC guideline; the Philippine guideline sets below 140/90 mmHg for adults aged 80 or older. Frailty, falls and dizziness on standing call for an individualized goal.</p>
 <ol style="margin:8px 0 0 1.1em;padding:0;line-height:1.85;font-size:.94rem;">
-<li>KDIGO 2021 Clinical Practice Guideline for the Management of Blood Pressure in Chronic Kidney Disease. <em>Kidney International.</em> 2021;99(3S):S1–S87.</li>
-<li>Whelton PK, Carey RM, Aronow WS, et al. 2017 ACC/AHA/AAPA/ABC/ACPM/AGS/APhA/ASH/ASPC/NMA/PCNA Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults. <em>Hypertension.</em> 2018;71(6):e13–e115.</li>
+<li>Kidney Disease: Improving Global Outcomes (KDIGO) Blood Pressure Work Group. (2021). KDIGO 2021 clinical practice guideline for the management of blood pressure in chronic kidney disease. <em>Kidney International</em>, <em>99</em>(3S), S1&ndash;S87. <a href="https://doi.org/10.1016/j.kint.2020.11.003" target="_blank" rel="noopener">https://doi.org/10.1016/j.kint.2020.11.003</a></li>
+<li>Ona, D. I. D., Jimeno, C. A., Jasul, G. V., Bunyi, M. L. E., Oliva, R., Gonzalez-Santos, L. E., Mercado-Asis, L. B., Luz, V. A., Leus, A. G., Diaz, A. B. F., Santos, M. I., Belen, A. A., Bonzon, D. D., Bote-Nunez, J., Cawed-Mende, R. M. N., Chua, A. S., Javier, A. M. J. T., Juangco, D. N. A., Madrigal-Dy, C., . . . Villanueva, N. J. (2021). Executive summary of the 2020 clinical practice guidelines for the management of hypertension in the Philippines. <em>Journal of Clinical Hypertension</em>, <em>23</em>(9), 1637&ndash;1650. <a href="https://doi.org/10.1111/jch.14335" target="_blank" rel="noopener">https://doi.org/10.1111/jch.14335</a></li>
+<li>Jones, D. W., Ferdinand, K. C., Taler, S. J., Johnson, H. M., Shimbo, D., Abdalla, M., Altieri, M. M., Bansal, N., Bello, N. A., Bress, A. P., Carter, J., Cohen, J. B., Collins, K. J., Commodore-Mensah, Y., Davis, L. L., Egan, B., Khan, S. S., Lloyd-Jones, D. M., Melnyk, B. M., . . . Williamson, J. D. (2025). 2025 AHA/ACC/AANP/AAPA/ABC/ACCP/ACPM/AGS/AMA/ASPC/NMA/PCNA/SGIM guideline for the prevention, detection, evaluation and management of high blood pressure in adults: A report of the American College of Cardiology/American Heart Association Joint Committee on Clinical Practice Guidelines. <em>Hypertension</em>, <em>82</em>(10), e212&ndash;e316. <a href="https://doi.org/10.1161/HYP.0000000000000249" target="_blank" rel="noopener">https://doi.org/10.1161/HYP.0000000000000249</a></li>
 </ol>
 </div>
 </details>
@@ -2447,11 +2448,12 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <summary style="cursor:pointer;list-style:none;padding:15px 20px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:15px;color:var(--text);display:flex;align-items:center;gap:10px;">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--teal);"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 <span data-lang="en">References</span>
-<span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">2 sources</span>
+<span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">3 sources</span>
 </summary>
 <ol style="margin:0;padding:4px 26px 18px 44px;font-size:13.5px;line-height:1.75;color:var(--text-mid);">
-<li>KDIGO 2021 BP in CKD Guideline</li>
-<li>ACC/AHA 2017 Hypertension Guideline</li>
+<li>Kidney Disease: Improving Global Outcomes (KDIGO) Blood Pressure Work Group. (2021). KDIGO 2021 clinical practice guideline for the management of blood pressure in chronic kidney disease. <em>Kidney International</em>, <em>99</em>(3S), S1&ndash;S87. <a href="https://doi.org/10.1016/j.kint.2020.11.003" target="_blank" rel="noopener">https://doi.org/10.1016/j.kint.2020.11.003</a></li>
+<li>Jones, D. W., Ferdinand, K. C., Taler, S. J., Johnson, H. M., Shimbo, D., Abdalla, M., Altieri, M. M., Bansal, N., Bello, N. A., Bress, A. P., Carter, J., Cohen, J. B., Collins, K. J., Commodore-Mensah, Y., Davis, L. L., Egan, B., Khan, S. S., Lloyd-Jones, D. M., Melnyk, B. M., . . . Williamson, J. D. (2025). 2025 AHA/ACC/AANP/AAPA/ABC/ACCP/ACPM/AGS/AMA/ASPC/NMA/PCNA/SGIM guideline for the prevention, detection, evaluation and management of high blood pressure in adults: A report of the American College of Cardiology/American Heart Association Joint Committee on Clinical Practice Guidelines. <em>Hypertension</em>, <em>82</em>(10), e212&ndash;e316. <a href="https://doi.org/10.1161/HYP.0000000000000249" target="_blank" rel="noopener">https://doi.org/10.1161/HYP.0000000000000249</a></li>
+<li>Ona, D. I. D., Jimeno, C. A., Jasul, G. V., Bunyi, M. L. E., Oliva, R., Gonzalez-Santos, L. E., Mercado-Asis, L. B., Luz, V. A., Leus, A. G., Diaz, A. B. F., Santos, M. I., Belen, A. A., Bonzon, D. D., Bote-Nunez, J., Cawed-Mende, R. M. N., Chua, A. S., Javier, A. M. J. T., Juangco, D. N. A., Madrigal-Dy, C., . . . Villanueva, N. J. (2021). Executive summary of the 2020 clinical practice guidelines for the management of hypertension in the Philippines. <em>Journal of Clinical Hypertension</em>, <em>23</em>(9), 1637&ndash;1650. <a href="https://doi.org/10.1111/jch.14335" target="_blank" rel="noopener">https://doi.org/10.1111/jch.14335</a></li>
 </ol>
 </details>
 </section>
@@ -2596,11 +2598,12 @@ function calcBP() {
     targetSBP=130; targetLabel='<130/80 mmHg';
     targetNote='Post-transplant: calcineurin inhibitors cause vasoconstriction and sodium retention — CCBs are first-line. Avoid RAAS blockers in first 3–6 months post-transplant';
   } else {
-    targetSBP=140; targetLabel='<140/90 mmHg';
-    targetNote='Standard hypertension target. Consider tighter control if additional risk factors present';
+    targetSBP=130; targetLabel='<130/80 mmHg';
+    targetNote='2020 Philippine guideline and AHA/ACC 2025: goal <130/80 for most adults (<140/90 if age 80 or older). Individualize in frailty or orthostatic hypotension';
   }
 
-  const atTarget = sbp < targetSBP && dbp < 90;
+  const targetDBP = (targetSBP===130) ? 80 : 90; // 130/80 profiles test the diastolic goal too (same grading as managing-hypertension.html)
+  const atTarget = sbp < targetSBP && dbp < targetDBP;
   const crisis = sbp >= 180 || dbp >= 110; // site patient alert line (Dr. Rivero, Dec 1 2026); AHA/ACC 2025 severe HTN is >180 and/or >120
   const ppHigh = pp > 60;
 
