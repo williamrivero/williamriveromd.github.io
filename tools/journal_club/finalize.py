@@ -95,7 +95,7 @@ pointer-events: none; text-align: center; letter-spacing: .02em;
 .lb-hint { white-space: normal; font-size: 10px; }
 }
 @media print { #img-lb.lb-overlay { display: none !important; } }
-#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
+#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}\n#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
 #img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}"""
 
 # ---- landing hero, same family as the Videos / Calculators / Academy heroes ----
