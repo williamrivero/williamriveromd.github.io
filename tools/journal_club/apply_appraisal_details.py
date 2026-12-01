@@ -100,6 +100,56 @@ D = {
         lens="We report the formal notices (journal, regulators, KDIGO) separately from our own interpretation, and date the status.",
         concerns="Regulatory decisions were still pending when this was written; status can change after the date shown.",
         cannot="Whether avacopan is effective; that question now rests on evidence other than ADVOCATE."),
+    "pisces-fish-oil-hemodialysis": dict(
+        design='Pragmatic, multicenter, double-blind, placebo-controlled randomized trial; 1,228 adults on maintenance hemodialysis at 26 sites in Canada and Australia; 3.5 years of follow-up; primary analysis of recurrent events.',
+        lens='RoB 2 for parallel-group trials, with attention to the estimand (all events versus first event), the choice of an active-looking placebo (corn oil), prespecification of the analysis (protocol published after follow-up), and the size of the effect against the design assumption.',
+        concerns='Single unreplicated trial; observed effect far larger than planned; recurrent-event weighting; bleeding, AF and all-cause mortality not reported in the abstract; exclusion of patients on heavy antithrombotic therapy; appraised from the abstract and protocol only.',
+        cannot='Whether other fish-oil products or lower doses work, how fish oil prevents events, its safety with dual antiplatelet therapy or anticoagulation, or whether the benefit holds in populations with higher baseline omega-3 intake.'),
+    "achieve-alchemist-spironolactone-dialysis": dict(
+        design='Two double-blind, placebo-controlled randomized trials with open-label run-in periods (ACHIEVE: 2,538 patients on maintenance dialysis in 12 countries, median 1.8 years; ALCHEMIST: 644 patients on hemodialysis in France, Belgium and Monaco, median 32.6 months), plus an updated meta-analysis of double-blind MRA trials in hemodialysis.',
+        lens='RoB 2 for parallel-group trials, with attention to early termination (futility versus funding), run-in enrichment, the precision of a neutral result, end-point validity on dialysis (heart-failure hospitalization), and, for the meta-analysis, the restriction to double-blind trials.',
+        concerns='Both trials ended early; ALCHEMIST is imprecise; the run-in removed intolerant patients, so harms are understated; short follow-up in ACHIEVE; appraised from the abstracts only.',
+        cannot='Whether patients on dialysis with heart failure with reduced ejection fraction, residual urine output or primary aldosteronism benefit; whether finerenone or aldosterone synthase inhibitors would behave differently; or the safety of starting spironolactone in unselected patients.'),
+    "align-applause-origin-visionary-igan": dict(
+        design='Four international, double-blind, placebo-controlled phase 3 randomized trials, each with an interim proteinuria analysis and a final eGFR analysis (ALIGN final appraised from the abstract only), read against the KDIGO 2025 guideline and a 2026 KDIGO commentary.',
+        lens='RoB 2 for parallel-group trials, with attention to estimands and intercurrent events (rescue therapy, discontinuation), differential dropout, changes to analysis timing, and the validity of proteinuria and eGFR slope as surrogates; for the guideline and commentary, grading, scope and conflicts of interest.',
+        concerns='Surrogate end points with few hard events; sponsor-run trials; more placebo discontinuation; ORIGIN 3 analysis brought forward with few patients at week 104; ALIGN final not read in full; different slope and composite definitions make cross-trial comparison invalid.',
+        cannot='Which drug is best, whether combinations add benefit, the right sequence or duration of therapy, long-term safety of complement or B-cell suppression, or effects on kidney failure and death.'),
+    "hyponatremia-correction-rate-debate": dict(
+        design='Systematic review and meta-analysis of 16 cohort studies (14 retrospective, 1 prospective, 1 randomized trial analyzed as a cohort), read with a narrative review that rebuts it.',
+        lens="ROBINS-I for the included cohorts (the review's own tool), with attention to confounding, classification of the exposure and time zero; GRADE for each outcome; the rebuttal weighed claim by claim against the design of the evidence it cites.",
+        concerns='Exposure is the achieved rate, a post-treatment variable shaped by the cause and severity of illness; adjusted estimates come from few cohorts; definitions of rapid, slow and ODS differ; patients at high ODS risk are not separable in pooled data.',
+        cannot='That faster correction causes lower mortality, that current limits cause harm, or that faster correction is safe for patients with alcohol use disorder, malnutrition, hypokalemia, advanced liver disease or sodium of 105 mmol/L or lower.'),
+    "ripc-contrast-aki-meta-analysis": dict(
+        design='Systematic review and meta-analysis of 36 RCTs (30 pooled for the primary outcome), read with one double-blind, sham-controlled single-center RCT of 420 patients.',
+        lens='For the review: protocol registration, search, RoB 2 by outcome, heterogeneity and prediction interval, small-study effects from the forest plot, GRADE. For the trial: RoB 2 (randomization and concealment, blinding of a cuff intervention, post-randomization exclusions, outcome measurement).',
+        concerns='Small-study effects with an attenuated estimate in larger and lower-risk-of-bias trials; creatinine-only, mostly stage 1 outcomes defined differently across trials; no hard-outcome benefit; certainty not downgraded for risk of bias; review authors also ran an included trial; a fragile primary result in the trial.',
+        cannot='That RIPC reduces dialysis, death or lasting kidney damage; the best cuff protocol or timing; any effect with intravenous contrast for CT; benefit beyond standard hydration and contrast minimization.'),
+    "bproad-esprit-intensive-blood-pressure": dict(
+        design='Two open-label randomized trials with blinded outcome adjudication: BPROAD (12,821 adults with type 2 diabetes, median 4.2 years) and ESPRIT (11,255 adults at high cardiovascular risk, median 3.4 years), both comparing SBP targets below 120 and below 140 mm Hg in China.',
+        lens='RoB 2 for parallel-group trials, with attention to the open-label design (deviations from intended treatment, adverse event ascertainment), the measurement protocol behind the target, and applicability to CKD and to frail older adults.',
+        concerns='Open label; appraised from abstracts and the BPROAD design report rather than the full papers; CKD with low eGFR or heavy proteinuria excluded (BPROAD; ESPRIT not checked); people with postural hypotension excluded (BPROAD); low reported adverse event rates.',
+        cannot='Whether a target below 120 helps or harms people with a low eGFR or heavy proteinuria, whether any eGFR decline with intensive lowering is harmless in the long run, or what target fits a routine (non-standardized) clinic reading.'),
+    "confidence-finerenone-empagliflozin": dict(
+        design='Phase 2, international, double-blind, active-controlled, three-arm randomized trial; 800 adults with albuminuric CKD and type 2 diabetes; 180 days of treatment and 30 days off; with a prespecified exploratory analysis of 360 participants from Asia.',
+        lens='RoB 2 for parallel-group trials, with attention to the surrogate end point (UACR), the choice of comparator (monotherapy, not a sequential strategy), sponsor involvement and the credibility of a regional subgroup analysis.',
+        concerns='Surrogate primary outcome; short treatment; sponsor-funded with sponsor authors; potassium above 4.8 mmol/L and eGFR below 30 excluded; Asia analysis exploratory, confounded by diuretic use, and without Filipino participants.',
+        cannot='Whether a simultaneous start prevents more kidney failure, cardiovascular events or deaths than a sequential start, its safety beyond 6 months, or its safety in patients with higher baseline potassium or eGFR below 30.'),
+    "dialize-outcomes-szc-hemodialysis": dict(
+        design='Multinational, event-driven, randomized, double-blind, placebo-controlled parallel-group trial, terminated early.',
+        lens="RoB 2: randomization, deviations from the intended intervention (high discontinuation), missing outcome data, outcome measurement and selective reporting; plus a power check against the protocol's event target.",
+        concerns='Early termination with about a third of planned events; discontinuation diluting the comparison; sponsor-run; abstract-only appraisal.',
+        cannot='That potassium binders have no effect on cardiac events, effects in patients who stay on the drug, or effects of other potassium strategies such as dialysate changes.'),
+    "dialysis-deserts-philippines": dict(
+        design='National cross-sectional geospatial modeling study (ecological): registry facility locations, census population grid and terrain, with scenario modeling.',
+        lens='No standard risk-of-bias tool fits a travel-time model; we used the STROBE (Strengthening the Reporting of Observational Studies in Epidemiology) reporting items and checked data sources, the definition of the threshold, model assumptions, sensitivity analyses and internal consistency.',
+        concerns='Binary facility access without capacity; best-case travel assumptions; general-population denominator; mismatched data years; one internal inconsistency in the BARMM figure.',
+        cannot='How many patients would actually choose or stay on peritoneal dialysis, whether shorter travel improves survival, or what integration would cost.'),
+    "pig-kidney-xenotransplant-bridge": dict(
+        design='Single-patient, first-in-human case report under FDA expanded access (the first of a planned three-patient study), read with a single-patient multi-omics immune study of a different, earlier recipient.',
+        lens='Case report appraisal (patient selection, ascertainment of outcomes, causality, reporting completeness), with conflict-of-interest review.',
+        concerns='One patient; selection; many simultaneous interventions; sponsor and supplier authorship; abstract-only reading of the main paper.',
+        cannot='Rates of graft survival, rejection, zoonosis or sensitization; benefit over dialysis or over waiting for a human kidney.'),
 }
 
 CSS = ('<style id="jc-adt-css">.jc-adt{margin:16px 0 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}'
