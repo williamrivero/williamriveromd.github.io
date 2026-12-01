@@ -1593,9 +1593,25 @@ Philippine practice. Guides stay the evergreen library; each entry ends with the
   (PICO) → Physiology first → What they did / found (tables with `<thead>` get `class="t stack"` + `data-label` cells) →
   How far to trust it (certainty by outcome) → What it means in the Philippines → Questions for discussion → What we changed
   on the site (status chips `Planned` / `Checked` / `Done · <date>` = `span.st.done`) → Source and disclaimer. Variants:
-  short (fluconazole) and Evidence watch (avacopan, with a timeline). Add each new entry to the landing "Latest" list and
-  the stat count.
-- **Landing order (Dec 2 2026, Dr. Rivero: returning readers had to scroll past the intro every visit):** hero, then the appraisal list (`#latest`), then the "Appraise it yourself" checklist (`#appraise`, kept open), then every other intro section folded inside `<details class="jc-how" id="how">` "How this Journal Club works" (`#about`, `#purpose`, `#vs-guides`, `#method`, `#verdicts`, `#patients`, `#rules`). `<script id="jc-order-js">` opens the fold when a link or #hash points inside it, and before printing. Keep new intro material inside the fold.
+  short (fluconazole) and Evidence watch (avacopan, with a timeline). Add each new entry to the landing list (a `jc-item`
+  tile, then `build_landing.py`) and the stat count.
+- **Landing layout ("Option B", Dec 2 2026, Dr. Rivero):** hero (unchanged, with its Pagefind search and explainer), then
+  `#latest`: its kicker, h2 and intro paragraph, then a two-column block between `<!-- JC-LANDING-START -->` /
+  `<!-- JC-LANDING-END -->` written by `python3 tools/journal_club/build_landing.py` (idempotent; `--check` exits 1 when
+  stale). Left sidebar (`aside.jcl-side`, 280-320 px, not sticky): an instant "Filter appraisals" field (filters the tiles on
+  the page; separate from the hero's Pagefind search), Topics (All topics + broad groups with live counts; `TOPICS` in the
+  script maps each tile's `.jc-cat` to a group, unmapped categories go to "Other"; stored as `data-topic` on each tile), "What
+  the labels mean" (the five verdicts as toggle filters, meanings = the first sentence of each card in `#verdicts`) and the
+  purple "Appraise it yourself first" box (the four `#appraise` questions, links to `#appraise` and `#method`). Right column:
+  the newest appraisal as a featured card, then compact rows under month headings, newest first; while a filter is active the
+  featured card becomes a row and empty months hide. At 900 px and below the sidebar stacks above the list and Topics and the
+  verdicts become horizontal chip rows. CSS `<style id="jc-landing-css">` (head), script `#jc-landing-js` (inside the markers,
+  filters only; all markup is server-rendered). **To add an appraisal, add its `<a class="jc-item">` tile (the original tile
+  markup works) anywhere between the markers, then run `build_landing.py`**: the tiles are the source of truth, re-sorted by
+  date and re-rendered; a new `.jc-cat` needs a `TOPICS` entry. After the list: the "Appraise it yourself" checklist
+  (`#appraise`, kept open), then every other intro section folded inside `<details class="jc-how" id="how">` "How this Journal
+  Club works" (`#about`, `#purpose`, `#vs-guides`, `#method`, `#verdicts`, `#patients`, `#rules`). `<script id="jc-order-js">`
+  opens the fold when a link or #hash points inside it, and before printing. Keep new intro material inside the fold.
 - **Image lightbox (Dec 2 2026):** `finalize.py` adds `assets/image-lightbox.js` and its overlay CSS (`<style id="jc-lb-css">`) to every appraisal with a figure; Journal Club pages do not load MASTER_CSS, so never add the script without that CSS. Each figure needs a `.fig-desc` and, when the image has acronyms, a `dl.fig-abbrevs`.
 - **Purpose first: appraise before you apply (Dr. Rivero: "it promotes critical thinking as my mentors taught me"; "do it
   scientifically and prevent our own biases").** The landing page's `#appraise` section is a checklist any resident, fellow or
