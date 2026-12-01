@@ -2386,7 +2386,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     <div class="calc-verdict-text" id="bp-verdict"></div>
     <div class="calc-action-text" id="bp-action"></div>
   </div>
-  <p class="calc-disclaimer">⚕ MAP = DBP + (SBP − DBP) ÷ 3. Pulse pressure = SBP − DBP; PP &gt;60 mmHg suggests arterial stiffness, common in CKD and associated with increased cardiovascular risk. CKD targets per the KDIGO 2021 blood pressure guideline (systolic below 120 mmHg by standardized office reading, when tolerated; transplant below 130/80). KDIGO sets no numeric target for patients on dialysis. Without CKD: below 130/80 for most adults (below 140/90 at age 80 or older), per the 2020 Philippine guideline and the 2025 AHA/ACC guideline. The patient alert (systolic ≥180 or diastolic ≥110: rest, recheck, same-day call; warning symptoms: emergency room) is set lower on purpose than the 2025 AHA/ACC definition of severe hypertension (&gt;180 and/or &gt;120 mmHg; a hypertensive emergency when acute target-organ damage is present). Home BP monitoring (morning before medications) is more reliable than office readings for CKD patients. This tool is educational — antihypertensive adjustments require physician evaluation.</p>
+  <p class="calc-disclaimer">⚕ MAP = DBP + (SBP − DBP) ÷ 3. Pulse pressure = SBP − DBP; PP &gt;60 mmHg suggests arterial stiffness, common in CKD and associated with increased cardiovascular risk. CKD targets per the KDIGO 2021 blood pressure guideline (systolic below 120 mmHg by standardized office reading, when tolerated; transplant below 130/80). KDIGO sets no numeric target for patients on dialysis. Without CKD: below 130/80 for most adults, per the 2020 Philippine guideline and the 2025 AHA/ACC guideline; below 140/90 at age 80 or older, per the 2020 Philippine guideline. The patient alert (systolic ≥180 or diastolic ≥110: rest, recheck, same-day call; warning symptoms: emergency room) is set lower on purpose than the 2025 AHA/ACC definition of severe hypertension (&gt;180 and/or &gt;120 mmHg; a hypertensive emergency when acute target-organ damage is present). Home BP monitoring (morning before medications) is more reliable than office readings for CKD patients. This tool is educational — antihypertensive adjustments require physician evaluation.</p>
 </div>
 </section>
 
@@ -2423,7 +2423,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <tr><td>CKD without proteinuria (UACR &lt;30 mg/g)</td><td>Systolic &lt;120 mmHg, if tolerated</td><td>KDIGO 2021 no longer sets a separate target by albuminuria</td></tr>
 <tr><td>On dialysis (HD or PD)</td><td>Individualized (no numeric target)</td><td>KDIGO sets no numeric dialysis BP target; use pre-, intra- and post-dialysis and home readings. Optimal dry weight via ultrafiltration is the primary BP intervention</td></tr>
 <tr><td>Post kidney transplant</td><td>&lt;130/80 mmHg</td><td>KDIGO 2021 (1C); calcineurin inhibitors cause vasoconstriction; CCBs first-line</td></tr>
-<tr><td>Hypertension without CKD</td><td>&lt;130/80 mmHg for most adults; &lt;140/90 mmHg if age 80 or older</td><td>2020 Philippine guideline (both goals) and 2025 AHA/ACC guideline (&lt;130/80); individualize in frailty or orthostatic hypotension</td></tr>
+<tr><td>Hypertension without CKD</td><td>&lt;130/80 mmHg for most adults; &lt;140/90 mmHg if age 80 or older</td><td>&lt;130/80: 2020 Philippine guideline and 2025 AHA/ACC guideline. &lt;140/90 at age 80 or older: 2020 Philippine guideline (Statement 3.2); the 2025 AHA/ACC guideline sets no separate goal by age. Individualize in frailty or orthostatic hypotension</td></tr>
 </tbody>
 </table>
 <p style="font-size:.88rem;color:var(--text-muted);margin-top:10px;">MAP target: generally &lt;100 mmHg; MAP 70–100 mmHg ensures adequate organ perfusion while limiting glomerular hypertension. The MAP formula shown uses the standard clinical approximation; the exact formula integrates the arterial waveform but gives numerically similar results at normal heart rates.</p>
@@ -2599,7 +2599,7 @@ function calcBP() {
     targetNote='Post-transplant: calcineurin inhibitors cause vasoconstriction and sodium retention — CCBs are first-line. Avoid RAAS blockers in first 3–6 months post-transplant';
   } else {
     targetSBP=130; targetLabel='<130/80 mmHg';
-    targetNote='2020 Philippine guideline and AHA/ACC 2025: goal <130/80 for most adults (<140/90 if age 80 or older). Individualize in frailty or orthostatic hypotension';
+    targetNote='Goal <130/80 for most adults (2020 Philippine guideline and AHA/ACC 2025); <140/90 if age 80 or older (2020 Philippine guideline). Individualize in frailty or orthostatic hypotension';
   }
 
   const targetDBP = (targetSBP===130) ? 80 : 90; // 130/80 profiles test the diastolic goal too (same grading as managing-hypertension.html)

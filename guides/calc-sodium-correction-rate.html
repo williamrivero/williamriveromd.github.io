@@ -2251,7 +2251,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="mdc-instructions"><span class="mdc-instr-label">Instructions</span>
 <ol style="margin:0 0 8px 1.1em;padding:0;line-height:1.8;">
 <li>Enter the current measured serum Na⁺ (mEq/L), body weight, and the total-body-water fraction (sex/age) — these set total body water.</li>
-<li>Enter the <strong>time interval</strong> (hours) over which the sources are given, and set <strong>duration</strong> (chronic vs. acute) and any <strong>high-ODS risk factors</strong> (alcoholism, malnutrition, K⁺ &lt; 3.0, liver disease) — the limit is the site standard for most patients (European guideline, 2014): no more than +10 mEq/L in the first 24 h and +8 mEq/L in each 24 h after. High-risk patients (and anyone with Na⁺ ≤105 mEq/L) are checked against a stricter limit of 8 mEq/L in any 24 h (16 mEq/L over 48 h) and get an alert: aim for 4–6 mEq/L per day and check sodium more often.</li>
+<li>Enter the <strong>time interval</strong> (hours) over which the sources are given, and set <strong>duration</strong> (chronic vs. acute) and any <strong>high-ODS risk factors</strong> (alcoholism, malnutrition, hypokalemia, liver disease) — the limit is the site standard for most patients (European guideline, 2014): no more than +10 mEq/L in the first 24 h and +8 mEq/L in each 24 h after. High-risk patients (and anyone with Na⁺ ≤105 mEq/L) are checked against a stricter limit of 8 mEq/L in any 24 h (16 mEq/L over 48 h) and get an alert: aim for 4–6 mEq/L per day and check sodium more often.</li>
 <li>Add up to <strong>three sodium sources</strong> in any combination — IV saline (3% / 2% / 1.5% / NS) and/or oral NaCl / NaHCO₃ tablets — each with its dose (mL for fluids, number of tablets for oral). Leave unused slots on “— none —”.</li>
 <li>Read the live result: the <strong>combined ΔNa⁺</strong> from all sources, predicted serum Na⁺, the correction rate, and the projected 24-h rise versus the safe ceiling (green = within, red = exceeds).</li>
 <li>Treat the ceiling as a hard limit — if exceeded, reduce a source, slow the rate, or extend the interval, and recheck Na⁺ every 2–4 h.</li>
@@ -2357,7 +2357,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
   <label>High ODS risk factors?</label>
   <select id="hna-risk" onchange="calcHNA()">
     <option value="no">No high-risk factors</option>
-    <option value="yes">Yes — alcoholism, malnutrition, K⁺ &lt;3.0, liver disease</option>
+    <option value="yes">Yes — alcoholism, malnutrition, hypokalemia, liver disease</option>
   </select>
   <div class="field-hint">High risk: aim for 4–6 mEq/L per day, never more than 8 in any 24 h; recheck often.</div>
 </div>
@@ -2459,7 +2459,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <thead><tr><th>Condition</th><th>Limit, first 24 h</th><th>Limit, 48 h</th></tr></thead>
 <tbody>
 <tr><td>Chronic or unknown onset, no high-risk factor — site standard (European guideline, 2014; usual practice in the Philippines)</td><td>+10 mEq/L</td><td>+18 mEq/L (10 + 8)</td></tr>
-<tr><td>High ODS risk (Na⁺ ≤105 mEq/L, or a ticked risk factor: alcohol use disorder, malnutrition, K⁺ &lt; 3.0, liver disease)</td><td>+8 mEq/L; the calculator checks against 8 and shows a high-risk alert. Aim for 4–6 mEq/L per day (US/Irish expert panel).</td><td>+16 mEq/L (≤8 in any 24 h)</td></tr>
+<tr><td>High ODS risk (Na⁺ ≤105 mEq/L, or a ticked risk factor: alcohol use disorder, malnutrition, hypokalemia, liver disease)</td><td>+8 mEq/L; the calculator checks against 8 and shows a high-risk alert. Aim for 4–6 mEq/L per day (US/Irish expert panel).</td><td>+16 mEq/L (≤8 in any 24 h)</td></tr>
 <tr><td>Acute (&lt;48 h, documented)</td><td>Same +10 mEq/L check; the duration setting changes only the label</td><td>+18 mEq/L</td></tr>
 </tbody>
 </table>

@@ -2959,7 +2959,7 @@ function calcBP() {
     targetNote='Post-transplant: calcineurin inhibitors cause vasoconstriction and sodium retention — CCBs are first-line. Avoid RAAS blockers in first 3–6 months post-transplant';
   } else {
     targetSBP=130; targetLabel='<130/80 mmHg';
-    targetNote='2020 Philippine guideline and AHA/ACC 2025: goal <130/80 for most adults (<140/90 if age 80 or older). Individualize in frailty or orthostatic hypotension';
+    targetNote='Goal <130/80 for most adults (2020 Philippine guideline and AHA/ACC 2025); <140/90 if age 80 or older (2020 Philippine guideline). Individualize in frailty or orthostatic hypotension';
   }
 
   const targetDBP = (targetSBP===130) ? 80 : 90; // 130/80 profiles test the diastolic goal too
@@ -3011,6 +3011,10 @@ function calcBP() {
       meds==='1'?'Consider combining an ACE inhibitor/ARB with a calcium channel blocker (amlodipine) — well tolerated in CKD and synergistic. Sodium restriction is still the most powerful non-drug intervention (target <2g/day).':
       meds==='2'?'Add a thiazide-like diuretic (chlorthalidone, indapamide) as third agent if eGFR permits. If eGFR <30, switch to loop diuretic (furosemide). Ensure medication adherence before adding a fourth agent.':
       'Resistant hypertension (≥3 agents). Evaluate for secondary causes: renal artery stenosis, primary aldosteronism, obstructive sleep apnea. Consider spironolactone as 4th agent if K+ permits. Reassess dry weight if on dialysis.';
+  } else if (profile==='no-ckd') { // at target without CKD: this guide's own text, no CKD wording
+    verdict='BP of '+sbp+'/'+dbp+' mmHg is at target ('+targetLabel+').'+
+      (ppHigh?' Pulse pressure of '+pp+' mmHg signals arterial stiffness, which independently increases cardiovascular risk.':' Pulse pressure is normal.')+' High blood pressure is the single most common preventable cause of heart attack, stroke, and kidney failure in the Philippines, so staying at goal matters. '+targetNote;
+    action=(meds==='0'?'Keep up your lifestyle changes and keep checking at home.':'Take every dose as prescribed (never stop or lower a medicine on your own).')+' A 7-day home log before every clinic visit gives your doctor the data needed to fine-tune your treatment. Keep sodium below 2,000 mg a day.';
   } else {
     verdict='BP of '+sbp+'/'+dbp+' mmHg is at target ('+targetLabel+').'+
       (ppHigh?' However, pulse pressure of '+pp+' mmHg is elevated — even with controlled BP, arterial stiffness contributes to cardiovascular risk in CKD. Address calcium-phosphorus balance and minimize vascular calcification.':' Pulse pressure is normal.')+' Well-controlled BP is the single most modifiable factor in slowing CKD progression. '+targetNote;

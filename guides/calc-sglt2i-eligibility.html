@@ -2314,7 +2314,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 
 <div class="mdc-instructions"><span class="mdc-instr-label">Instructions</span>
 <ol style="margin:0 0 8px 1.1em;padding:0;line-height:1.8;">
-<li>Choose the <strong>drug</strong> — dapagliflozin (Forxiga) or empagliflozin (Jardiance), the two SGLT2 inhibitors with the strongest CKD and heart-failure evidence.</li>
+<li>Choose the <strong>drug</strong> — dapagliflozin (Forxiga) or empagliflozin (local generic brands such as Empagem), the two SGLT2 inhibitors with the strongest CKD and heart-failure evidence.</li>
 <li>Select the <strong>primary indication</strong> for starting therapy: CKD (albuminuric or progressive), heart failure (HFrEF or HFpEF), or type 2 diabetes for glycemic control.</li>
 <li>Enter the patient's current <strong>eGFR</strong> (mL/min/1.73 m²).</li>
 <li>Tick <strong>on dialysis</strong> or <strong>type 1 diabetes</strong> if applicable — either flag overrides the eGFR logic.</li>
@@ -2388,7 +2388,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <label>Drug</label>
 <select id="sg-drug" onchange="calcSglt2()">
 <option value="dapa">Dapagliflozin (Forxiga)</option>
-<option value="empa">Empagliflozin (Jardiance)</option>
+<option value="empa">Empagliflozin</option>
 </select>
 <div class="field-hint">The two SGLT2i with the strongest CKD/HF trial evidence</div>
 </div>
@@ -2464,7 +2464,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <thead><tr><th>Drug</th><th>CKD / HF eGFR floor</th><th>Glycemia-only eGFR floor</th><th>Dose</th></tr></thead>
 <tbody>
 <tr><td>Dapagliflozin (Forxiga)</td><td>≥ 25 (DAPA-CKD, DAPA-HF, DELIVER)</td><td>≥ 45 (limited glycemic efficacy below)</td><td>10 mg once daily</td></tr>
-<tr><td>Empagliflozin (Jardiance)</td><td>≥ 20 (EMPA-KIDNEY, EMPEROR-Reduced/Preserved)</td><td>≥ 30 (limited glycemic efficacy below ~45)</td><td>10 mg once daily (up to 25 mg for glycemia if eGFR ≥ 45)</td></tr>
+<tr><td>Empagliflozin (generic brands, e.g., Empagem)</td><td>≥ 20 (EMPA-KIDNEY, EMPEROR-Reduced/Preserved)</td><td>≥ 30 (limited glycemic efficacy below ~45)</td><td>10 mg once daily (up to 25 mg for glycemia if eGFR ≥ 45)</td></tr>
 </tbody>
 </table>
 <p style="font-size:.88rem;color:var(--text-muted);margin-top:10px;">Once initiated, both agents are continued until dialysis or transplant even if eGFR falls below the floor. Maintenance dialysis is a contraindication; type 1 diabetes is not an indication (high euglycemic DKA risk).</p>
@@ -2686,7 +2686,7 @@ function calcSglt2(){
   const AMBER = {b:'#92400e', bg:isDark?'rgba(146,64,14,.12)':'#fffbeb', v:isDark?'#d4a24a':'#92400e'};
   const RED   = {b:'#b91c1c', bg:isDark?'rgba(185,28,28,.12)':'#fff0f0', v:'#b91c1c'};
 
-  const drugName = drug==='dapa' ? 'Dapagliflozin (Forxiga)' : 'Empagliflozin (Jardiance)';
+  const drugName = drug==='dapa' ? 'Dapagliflozin (Forxiga)' : 'Empagliflozin';
   const cardiorenalFloor = drug==='dapa' ? 25 : 20;   // CKD / HF
   const glycemicFloor    = drug==='dapa' ? 45 : 30;   // glycemia-only initiation floor
   const trialRef = drug==='dapa'
