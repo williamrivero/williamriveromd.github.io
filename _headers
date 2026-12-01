@@ -14,6 +14,17 @@
 /assets/guide-rail.*
   Cache-Control: public, max-age=31536000, immutable
 
+# Handouts "Prepare & print" tool (Dec 1 2026): fingerprinted script (tools/handouts/build_handouts_index.py) and the
+# vendored, version-named pdf.js and pdf-lib copies
+/assets/handout-prepare.*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/pdfjs-4.10.38/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/vendor/pdfjs-4.10.38/*.mjs
+  Content-Type: text/javascript; charset=utf-8
+/assets/vendor/pdf-lib-1.17.1/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Fingerprinted FDA Philippines registration chips in the guides (drug-avail.<hash>.js, written by patch_drug_chips.py)
 /assets/drug-avail.*
   Cache-Control: public, max-age=31536000, immutable

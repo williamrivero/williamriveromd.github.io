@@ -86,7 +86,7 @@
   hrefs.atlas = "/atlas/";                              // Atlas landing page (Dr. Rivero, Nov 30 2026)
   hrefs.physiology = "/guides/normal-kidney-physiology";   // course home (Dr. Rivero, Nov 30 2026); the row may still link the Module 0 tour
   hrefs.journal = "/journal-club/";
-  hrefs.handouts = "/guides/#sec-downloads";             // menu only: the Downloads category of the guides library (Dr. Rivero, Dec 1 2026)                     // menu only (Dr. Rivero, Nov 30 2026)
+  hrefs.handouts = "/downloads/";                         // menu only: the Handouts landing page (Dr. Rivero, Dec 1 2026; was /guides/#sec-downloads)                     // menu only (Dr. Rivero, Nov 30 2026)
   hrefs.updates = "/updates";                           // What's new, menu only (Dr. Rivero, Nov 30 2026)
   hrefs.videos = "/watch/";                             // menu only (Dr. Rivero, Nov 29 2026)
   hrefs.emergency = "/academy/emergency-readiness";     // menu only (Dr. Rivero, Nov 28 2026)
@@ -535,6 +535,10 @@
   // Journal Club (Dr. Rivero, Nov 30 2026): anchors on the Journal Club landing page
   var JOURNAL_LINKS = [["/journal-club/#latest", "Latest appraisals", "#c9a3e8"], ["/journal-club/#appraise", "Appraise it yourself", "#b9a3e3"],
     ["/journal-club/#method", "How we appraise", "#b9a3e3"], ["/journal-club/#verdicts", "Verdict labels", "#ecd08a"]];
+  // Handouts (Dr. Rivero, Dec 1 2026): categories of the Handouts landing page (/downloads/?cat=<key>)
+  var HANDOUT_LINKS = [["/downloads/?cat=diet", "Diet & nutrition", "#ecd08a"], ["/downloads/?cat=dialysis", "Dialysis", "#5ec2c6"],
+    ["/downloads/?cat=medicines", "Medicines & safety", "#f08cb5"], ["/downloads/?cat=logs", "Logs & trackers", "#7fd39a"],
+    ["/downloads/?cat=emergencies", "Emergencies", "#f0938a"]];
   // Drug Index tools
   var DRUG_LINKS = [["/drugs/#dd-browse", "Monographs", "#f2a36b"], ["/drugs/interactions", "Interaction Analyzer", "#f2a36b"],
     ["/drugs/med-scheduler", "Med Scheduler", "#f2a36b"]];
@@ -548,7 +552,7 @@
     ["/guides/nephrology-atlas-videos", "Video Lessons", "#7fd3c8"]];
   // a real mouse or trackpad only: on a touch tablet, sub-links that open on hover could not be reached by a tap
   var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, drugs: DRUG_LINKS };
+  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, handouts: HANDOUT_LINKS, drugs: DRUG_LINKS };
   function subRow(list) {
     var tl = document.createElement("div");
     tl.className = "rsn-tracks";

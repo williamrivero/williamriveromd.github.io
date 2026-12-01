@@ -27,7 +27,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-DIRS = ["guides", "academy", "journal-club"]
+DIRS = ["guides", "academy", "journal-club", "downloads"]   # downloads/: the Handouts landing page (Dec 1 2026)
 MARK = "share-buttons"
 SLOT = '<div class="rcm-share-slot" aria-hidden="true"></div>'
 CSS = (

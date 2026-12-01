@@ -120,7 +120,7 @@ def patch_text(text: str, tag: str):
 
 def pages():
     for pat in ("*.html", "guides/*.html", "academy/*.html", "drugs/*.html",
-                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html", "atlas/*.html"):   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
+                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html", "atlas/*.html", "downloads/index.html", "downloads/prepare.html"):   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
         yield from sorted(ROOT.glob(pat))
 
 

@@ -8,7 +8,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','i413djy iaol7vz ikqio4c idlj4mo ijs69ps iv5cxiw j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','i413djy iaol7vz ikqio4c idlj4mo ijs69ps imkwode iv5cxiw j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -2358,6 +2358,11 @@ html[data-theme="dark"] #guide-search{border-color:#4f8f96}
 html[data-theme="dark"] .footer-heading{color:rgba(255,255,255,.72)}
 html[data-theme="dark"] .footer-disclaimer{color:rgba(255,255,255,.7)}
 </style>
+<style id="ho-page-link-css">/* link to the Handouts landing page /downloads/ (Dec 1 2026) */
+#sec-downloads .ho-page-link{display:block;margin:2px 0 10px;padding:9px 12px;border:1px dashed #d9b84a;border-radius:8px;font:700 .8rem/1.35 Inter,system-ui,sans-serif;color:#6b5207;text-decoration:none;background:#fffaeb}
+#sec-downloads .ho-page-link:hover{text-decoration:underline}
+body.dark-mode #sec-downloads .ho-page-link,[data-theme~="dark"] #sec-downloads .ho-page-link{color:#f3d27a;background:rgba(146,113,10,.12);border-color:rgba(243,210,122,.4)}
+</style>
 </head>
 <body>
 <div class="reading-progress" id="reading-progress"></div>
@@ -2366,7 +2371,7 @@ html[data-theme="dark"] .footer-disclaimer{color:rgba(255,255,255,.7)}
 <!-- NAV -->
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/" class="is-current">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.2b2ad4e9cb.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/" class="is-current">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.ec155c8e3f.js"></script>
 </header>
 
 <!-- HERO -->
@@ -2910,6 +2915,9 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
       <button class="filter-btn" data-filter="download">
         <span class="filter-dot" style="background:#92710a"></span>All handouts<span class="count">26</span>
       </button>
+      <a class="filter-btn filter-link" href="/downloads/">
+        <span class="filter-dot" style="background:#92710a"></span>See the Handouts page<span class="count count-arrow" aria-hidden="true">→</span>
+      </a>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-heading">Filter by role</div>
@@ -5382,6 +5390,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
         <span class="section-chevron">▾</span>
       </div>
       <div class="section-body">
+        <a class="ho-page-link" href="/downloads/">See the Handouts page: every handout with how-to notes, filters and previews &rarr;</a>
         <a href="../downloads/three-day-emergency-kidney-diet.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="new download philippines dialysis patient caregiver" data-text="three-day emergency kidney diet hemodialysis missed dialysis typhoon flood earthquake ashfall power outage disaster meal plan no-cook no refrigerator fluid allowance hold for now buko juice potassium salt substitute food safety water bleach boil diabetes low blood sugar warning signs kit checklist printable handout">
           <div class="tile-icon dl" data-icon="download"></div>
           <div class="tile-body">

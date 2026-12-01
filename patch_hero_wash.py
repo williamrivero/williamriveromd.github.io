@@ -34,6 +34,7 @@ TARGETS = [
     ("drugs/index.html", r'<section class="hero">', "body.dd-index-page section.hero"),
     ("guides/normal-kidney-physiology.html", r'<section class="hero kp-home-hero kph">', "body .hero.kph"),
     ("journal-club/index.html", r'<section class="w-hero jc-anim">', ".w-hero.jc-anim"),   # Journal Club (Nov 30 2026)
+    ("downloads/index.html", r'<section class="w-hero ho-anim">', ".w-hero.ho-anim"),   # Handouts (Dec 1 2026)
 ]
 
 TITLE_ONLY = ["updates.html"]   # What's new (static hero; hero_title.py only)
