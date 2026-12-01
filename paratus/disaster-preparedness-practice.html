@@ -8,7 +8,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj irep30q i4tcorr ixwl75m idjqf25 iv5cxiw j6z7rhe jx0cflf joa4zqd js9w7ak jiuqsll');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj irep30q i4tcorr ixwl75m idjqf25 iv5cxiw j6z7rhe jx0cflf j15110s jish0vu jiuqsll joa4zqd js9w7ak');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -1977,6 +1977,10 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
   body > main, body > div.container, body > .glossary-section, body > .ref-section, body > .related-guides,
   .hero .hero-sub, .hero .hero-meta, .hero .hero-abstract { zoom: 1; }
 }
+/* Plain text links (Dec 1 2026, Dr. Rivero: no browser-blue links): the site link teal (--teal flips to its lighter
+   variant in dark mode). Zero specificity, so buttons, cards, pills and any link with its own color keep theirs. */
+:where(main, .hero, .related-guides, .glossary-section, .ref-section) :where(a:not([class])) { color: var(--teal); text-underline-offset: 2px; }
+:where(.xpl-thumb) { color: inherit; }
 </style>
 <style id="academy-track-colors">
 .acad-hero .hero-tagline{margin:-2px 0 12px;font-family:Inter,Manrope,system-ui,sans-serif;font-size:clamp(1.05rem,1.9vw,1.4rem);font-weight:600;line-height:1.3;letter-spacing:-.005em;color:#1a5953;max-width:760px;}
@@ -2041,6 +2045,7 @@ html[data-theme="dark"] .acad-col-h small{color:rgba(232,246,241,.74);}
 .acad-tracks.acad-cols .acad-track[data-family]:hover{box-shadow:0 6px 18px rgba(18,58,54,.10);border-color:color-mix(in srgb,var(--fam) 45%,transparent);}
 .acad-tracks.acad-cols .acad-col-h{border-bottom:1.5px solid color-mix(in srgb,var(--fam) 55%,transparent);}
 </style>
+
 
 
 
@@ -2553,6 +2558,7 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 
 
 <script src="../assets/academy-notes.bdf7f17f82.js" defer></script>
+
 
 
 
