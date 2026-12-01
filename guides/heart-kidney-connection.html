@@ -8,7 +8,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj irosb8s iz3bdw3 j6z7rhe juq3f1e joa4zqd js9w7ak j9mozki jup97ys jqol95t jcb90q0');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj irosb8s iz3bdw3 j6z7rhe juq3f1e joa4zqd js9w7ak j9mozki jup97ys jcb90q0 jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -1855,9 +1855,9 @@ html[data-theme="dark"] .alert-navy{background:#101a2e;}
   }
 }
 </script>
+<style id="rx-css">.rx{white-space:nowrap}.rx[data-rx]::after,.rx[data-rx-nr]::after{content:"";display:inline-block;font-size:.72em;width:3.6em;margin-left:.4em;height:1px;vertical-align:baseline}html.rxa-on .rx::after{content:none}@media print{.rx::after{content:none!important}}</style>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
-<style id="rx-css">.rx{white-space:nowrap}.rx[data-rx]::after,.rx[data-rx-nr]::after{content:"";display:inline-block;font-size:.72em;width:3.6em;margin-left:.4em;height:1px;vertical-align:baseline}html.rxa-on .rx::after{content:none}@media print{.rx::after{content:none!important}}</style>
 </head>
 <body>
 <script>/* pre-paint physician-mode restore — class applied before first paint, zero CLS.
@@ -1872,7 +1872,7 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.191a9b8751.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.d089da4254.js"></script>
 </header>
 <div class="audience-tabs">
   <div class="tabs-inner">
@@ -3504,7 +3504,7 @@ function calcCRS() {
 <script src="../assets/guide-rail.5e6e920d39.js" defer></script>
 <script src="../assets/academy-focus.7ebb2a5101.js" defer></script>
 <script src="../assets/academy-glossary.fc683efffe.js" defer></script>
-<script src="../assets/lang-float.3c91f7b3ec.js" defer></script>
 <script src="../assets/drug-avail.65ed94919b.js" defer></script>
+<script src="../assets/lang-float.3c91f7b3ec.js" defer></script>
 </body>
 </html>
