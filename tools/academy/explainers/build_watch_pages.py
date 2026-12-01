@@ -362,6 +362,11 @@ html[data-theme~="dark"] .btn-ghost{border-color:rgba(143,211,216,.45);}
  .row .btn{flex:1 1 calc(50% - 10px);padding:11px 14px;}.row .btn-main{flex-basis:100%;}}
 @media (prefers-reduced-motion:reduce){.wp-play-c{transition:none;}}
 @media print{.wp-sound,.wp-play,.row,.w-status{display:none!important;}}
+/* One page frame and type scale (Dec 1 2026, Dr. Rivero): a watch page is a content page, so its hero and body start at
+   the site's content edge (--rc-edge from site-nav.js frameCss: 64 px at 1280, 20 px on phones) and its title uses the
+   content-page h1 scale. The Videos landing page (/watch/) does not load this block and keeps the landing scale. */
+.w-hero .in,.w-main{max-width:none;margin-left:0;margin-right:0;padding-left:var(--rc-edge,20px);padding-right:var(--rc-edge,20px);}
+.w-hero h1{font-size:clamp(28.8px,3.24vw + 3.6px,39.6px);line-height:1.12;margin-top:0;max-width:none;}
 </style>"""
 
 
@@ -468,8 +473,15 @@ bf.addEventListener('click',function(){
 
 
 def upload_date(v: dict) -> str:
-    """When the video file was first committed (Manila time), for VideoObject.uploadDate; today if not committed yet."""
-    import datetime
+    """When the video file was first committed (Manila time), for VideoObject.uploadDate; today if not committed yet.
+    A page that already exists keeps its date (Dec 1 2026): a rebuild for a style change, or a run in a shallow clone,
+    must not re-stamp every watch page."""
+    import datetime, re
+    page = REPO / "watch" / f"{v['name']}.html"
+    if page.exists():
+        m = re.search(r'"uploadDate": "([^"]+)"', page.read_text(encoding="utf-8"))
+        if m:
+            return m.group(1)
     r = subprocess.run(["git", "log", "--diff-filter=A", "--format=%aI", "--", v["video"].lstrip("/")],
                        cwd=REPO, capture_output=True, text=True)
     lines = [x for x in r.stdout.split() if x]

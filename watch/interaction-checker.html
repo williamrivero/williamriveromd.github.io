@@ -8,7 +8,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','inz014u ipm2qru j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','inz014u ivkefja j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -118,6 +118,11 @@ html[data-theme~="dark"] .btn-ghost{border-color:rgba(143,211,216,.45);}
  .row .btn{flex:1 1 calc(50% - 10px);padding:11px 14px;}.row .btn-main{flex-basis:100%;}}
 @media (prefers-reduced-motion:reduce){.wp-play-c{transition:none;}}
 @media print{.wp-sound,.wp-play,.row,.w-status{display:none!important;}}
+/* One page frame and type scale (Dec 1 2026, Dr. Rivero): a watch page is a content page, so its hero and body start at
+   the site's content edge (--rc-edge from site-nav.js frameCss: 64 px at 1280, 20 px on phones) and its title uses the
+   content-page h1 scale. The Videos landing page (/watch/) does not load this block and keeps the landing scale. */
+.w-hero .in,.w-main{max-width:none;margin-left:0;margin-right:0;padding-left:var(--rc-edge,20px);padding-right:var(--rc-edge,20px);}
+.w-hero h1{font-size:clamp(28.8px,3.24vw + 3.6px,39.6px);line-height:1.12;margin-top:0;max-width:none;}
 </style>
 </head>
 <body>

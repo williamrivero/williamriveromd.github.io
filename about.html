@@ -8,7 +8,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','i4uyeos iw9vkvu i94gubi is9f2t2 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','in0m1b3 iw9vkvu i94gubi i457byu j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -62,7 +62,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 }
 </script>
 
-<!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Manrope:wght@400;500;600;700&display=swap"></noscript><!-- /FONTS-ASYNC -->
+<!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap"></noscript><!-- /FONTS-ASYNC -->
 <style>
   :root {
     --navy: #0f1e33;
@@ -149,7 +149,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   }
   @media(max-width:900px){ .appt-wrap { grid-template-columns: 1fr; gap: 32px; } }
   .appt-info h3 {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: 22px;
     font-weight: 500;
     color: var(--navy);
@@ -179,7 +179,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
     display: flex; align-items: center; gap: 12px;
   }
   .appt-form-header h3 {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: 20px; font-weight: 500; color: white; margin: 0;
   }
   .appt-form-header p { font-size: 12px; color: rgba(255,255,255,.5); margin: 3px 0 0; }
@@ -358,7 +358,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
     margin-bottom: 20px;
   }
   .hero-name {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: clamp(40px, 5vw, 62px);
     font-weight: 300;
     color: white;
@@ -454,7 +454,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
     margin-bottom: 12px;
   }
   .section-title {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: clamp(28px, 3.5vw, 42px);
     font-weight: 600;
     color: var(--navy);
@@ -524,7 +524,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   }
   .stat-item { text-align: center; padding: 0 32px; }
   .stat-number {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: 38px;
     font-weight: 500;
     color: var(--gold-light);
@@ -638,7 +638,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
     padding: 24px 26px;
   }
   .faq-q {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: 20px;
     font-weight: 600;
     color: var(--navy);
@@ -667,7 +667,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   }
   @media(max-width:768px){ .research-grid { grid-template-columns: 1fr; gap: 40px; } }
   .research-col h3 {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: 20px;
     font-weight: 500;
     color: var(--navy);
@@ -757,7 +757,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
     margin-bottom: 18px;
   }
   .spec-card h3 {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: 20px;
     font-weight: 500;
     color: var(--navy);
@@ -842,7 +842,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
     text-align: center;
   }
   .contact-book h3 {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: 26px;
     font-weight: 400;
     color: white;
@@ -1031,6 +1031,21 @@ html[data-theme="dark"] .spec-icon svg,html[data-theme="dark"] .spec-icon svg *{
 html[data-theme="dark"] .faq-a a:not([class]){color:#6cc8cf}
 .contact-book p[style*="rgba(255,255,255,.5)"]{color:rgba(255,255,255,.7)!important}
 </style>
+<style id="about-frame">
+/* Site type, title scale and footer (Dec 1 2026, Dr. Rivero: one page frame and type scale). Inter headings, Manrope body.
+   About is framed like a landing page, so its title takes the landing h1 scale (set on the h1 through --ab-h1, because
+   site-nav.js frameCss sizes every non-landing hero h1 with the content-page scale). */
+:root{--ab-h1:clamp(36px,4.68vw,57.6px)}
+@media (max-width:760px){:root{--ab-h1:clamp(28.8px,8.55vw,39.6px)}}
+.hero-name{font-weight:800;letter-spacing:-.03em}
+.hero-name strong{font-weight:800;color:var(--gold-light)}
+.section-title{font-size:clamp(26px,1.6vw + 14px,32px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+:is(.appt-info,.appt-form-header,.research-col,.spec-card,.contact-book) h3,.faq-q{font-weight:700;letter-spacing:-.01em}
+.stat-number{font-weight:800;letter-spacing:-.02em}
+/* the standard footer line (site-nav.js frameCss styles body>footer.guide-footer: centered Manrope 13.5px, rule above) */
+body>footer.guide-footer :is(p,p strong,a){color:var(--muted)}
+body>footer.guide-footer p+p{margin-top:4px}
+</style>
 </head>
 <body>
 
@@ -1053,7 +1068,7 @@ html[data-theme="dark"] .faq-a a:not([class]){color:#6cc8cf}
       <div class="hero-eyebrow">
         About the Physician &bull; Nephrology &bull; Internal Medicine &bull; Nutrition
       </div>
-      <h1 class="hero-name" style="font-size:clamp(32px,4.5vw,56px);line-height:1.15;margin-bottom:12px;">
+      <h1 class="hero-name" style="font-size:var(--ab-h1)!important;line-height:1.08;margin-bottom:12px;">
         A physician who listens,<br><strong>thinks, and cares.</strong>
       </h1>
       <p class="hero-desc">
@@ -1529,7 +1544,7 @@ html[data-theme="dark"] .faq-a a:not([class]){color:#6cc8cf}
     }
   }
   .voice-mark {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-size: 60px;
     line-height: 1;
     color: var(--teal);
@@ -1541,7 +1556,7 @@ html[data-theme="dark"] .faq-a a:not([class]){color:#6cc8cf}
   .voice-card.peer .voice-mark { color: var(--gold); }
   .voice-body { position: relative; z-index: 1; }
   .voice-body p {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Manrope', system-ui, sans-serif;
     font-size: 18px;
     line-height: 1.65;
     color: var(--navy);
@@ -2091,7 +2106,7 @@ html[data-theme="dark"] .faq-a a:not([class]){color:#6cc8cf}
 </section>
 
 <!-- FOOTER -->
-<footer>
+<footer class="guide-footer">
   <p><strong>William Gregory M. Rivero, MD, FPCP, DPSN</strong> &mdash; Nephrology &bull; Internal Medicine &bull; Clinical Nutrition &mdash; Metro Manila, Pampanga &amp; Bulacan, Philippines</p>
   <p>&copy; 2026 <a href="/">Renal Care Matters</a>. Educational content only — always consult your physician. · <a href="/terms">Terms of use</a></p>
 </footer>

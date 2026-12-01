@@ -8,7 +8,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj ia4qx75 jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ix1l26h j6z7rhe jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -1894,6 +1894,33 @@ html[data-theme="dark"] .tool-wrapper{background:#141c2a;border-color:#2a3548;}
 .triage-banner.tb-urgent{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd);}
 .triage-banner.tb-sameday{background:var(--orange-bg);color:var(--orange);border-color:var(--orange-bd);}
 .triage-banner.tb-er{background:var(--red-bg);color:var(--red);border-color:var(--red-bd);animation:pulseRed 1.6s ease-in-out infinite;}
+/* ── Site frame, cards and buttons (Dec 1 2026, Dr. Rivero: one card style, 14 px corners and a 1 px outline;
+   buttons on the calculators' 10 px radius). The page now carries the standard site header, so site-nav.js frameCss
+   puts it on the content frame and gives it the standard footer line. CSS only: the checker's logic and data are unchanged. ── */
+.sym-card,.band-card,.how-to-step,.ctx-card,.tool-wrapper{border-radius:14px;}
+.sym-card,.band-card{border-width:1px;border-style:solid;}
+.btn-action,.clear-btn{border-radius:10px;}
+/* Tokens this page's own rules use but the master CSS no longer defines (they were lost with the old first style block,
+   so the triage colors, band pills and outlines rendered blank). Mapped onto the master tokens, which flip in dark mode. */
+:root{--red-bg:var(--red-soft);--red-bd:color-mix(in srgb,var(--red) 40%,transparent);
+  --green-bg:var(--green-soft);--green-bd:color-mix(in srgb,var(--green) 40%,transparent);
+  --amber-bg:var(--amber-soft);--amber-bd:color-mix(in srgb,var(--amber) 45%,transparent);
+  --orange:#c2410c;--orange-bg:#fff4ec;--orange-bd:color-mix(in srgb,var(--orange) 40%,transparent);
+  --gray-bd:var(--border);--navy-light:#2a4b80;--muted:var(--text-muted);
+  --font-body:'Manrope',system-ui,sans-serif;--font-display:'Inter',system-ui,sans-serif;}
+html[data-theme="dark"]{--orange:#fb923c;--orange-bg:#2a1a0e;}
+/* Text contrast (WCAG AA, Dec 1 2026 audit): navy headings and bold leads turn light in Dark and Dim; the hero accent
+   lightens on the dark hero; the related cards' small text and "Read" link are lifted on their navy card. */
+html[data-theme="dark"] :is(.band-card h4,.callout p strong,.ctx-check strong,.ctx-title,.legal strong,.out-msg strong,.out-subtitle,.out-triggers strong,.sym-group h3,.sym-mod-label){color:#e8eaf0;}
+html[data-theme="dark"] .sym-group h3{border-bottom-color:#3a4a64;}
+html[data-theme="dark"] .hero-sub em{color:#f3c46a;}
+.related-card p{color:rgba(255,255,255,.78);}
+.related-card .read-more{color:#8fd3d8;}
+html[data-theme="dark"] .out-triggers{background:rgba(255,255,255,.06);}
+html[data-theme="dark"] .output-panel.out-er{border-color:var(--red-bd);}
+html[data-theme="dark"] .output-panel.out-sameday{border-color:var(--orange-bd);}
+html[data-theme="dark"] .output-panel.out-urgent{border-color:var(--amber-bd);}
+html[data-theme="dark"] .output-panel.out-routine{border-color:var(--green-bd);}
 </style>
 <script type="application/ld+json">
 {
@@ -1922,12 +1949,9 @@ html[data-theme="dark"] .tool-wrapper{background:#141c2a;border-color:#2a3548;}
 <body>
 
 <!-- SITE HEADER -->
-<header style="background:var(--navy);padding:0 32px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(255,255,255,0.08);">
-  <a href="https://renalcarematters.com" style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:400;color:white;text-decoration:none;letter-spacing:0.01em;">W. G. M. <strong style="font-weight:600;color:#d4af4f;">Rivero</strong>, MD</a>
-  <div style="display:flex;align-items:center;gap:16px;">
-    <a href="/guides/" style="font-size:12px;color:rgba(255,255,255,0.55);text-decoration:none;letter-spacing:0.04em;"><span class="lang-en">← Guides</span><span class="lang-tl" style="display:none;">← Mga Gabay</span><span class="lang-ceb" style="display:none;">← Mga Giya</span><span class="lang-kap" style="display:none;">← Ding Gabay</span></a>
-    <a href="/about.html" style="font-size:12px;color:rgba(255,255,255,0.55);text-decoration:none;letter-spacing:0.04em;">About</a>
-  </div>
+<header class="site-header">
+  <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.c5a9376846.js"></script>
 </header>
 
 <div class="guide-toggle-bar">
@@ -2596,7 +2620,7 @@ html[data-theme="dark"] .tool-wrapper{background:#141c2a;border-color:#2a3548;}
       <span class="read-more">Read →</span>
     </a>
   </div>
-</section>
+</div>
 <!-- RELATED-GUIDES-END -->
 <footer class="guide-footer">
 <div class="footer-inner">

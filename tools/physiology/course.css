@@ -218,3 +218,8 @@
 [data-theme~="dark"] .kp-vid-a{background:#1a2535}
 [data-theme~="dark"] .kp-vid-p{background:#0e4a50}
 @media print{.kp-vid{display:none}}
+
+/* Plain text links in the course (Dec 1 2026, Dr. Rivero: no browser-blue links): the site link teal, its lighter
+   variant in dark mode (--kp-teal flips). Zero specificity, so buttons, cards, pills and any link with its own color keep theirs. */
+:where(main) :where(a:not([class])){color:var(--kp-teal);text-underline-offset:2px}
+:where(.xpl-thumb){color:inherit}

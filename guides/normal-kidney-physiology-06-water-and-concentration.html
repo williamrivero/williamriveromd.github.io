@@ -8,7 +8,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj iuo7swl j6z7rhe juq3f1e joa4zqd js9w7ak jkr1tqe jx0cflf j9mozki jup97ys');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','igk93de i7g67gc j6z7rhe juq3f1e joa4zqd js9w7ak jkr1tqe jx0cflf j9mozki jup97ys');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -1681,16 +1681,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .fig-abbrevs dt { font-weight: 700; color: var(--text-mid); }
   .fig-abbrevs dd { margin: 0; color: var(--text-muted); }
 
-  /* ═══════════════════════════════════════════════════════════════════════════
-     Keep the floating Symptom-Checker FAB clear of the floating dark/light
-     toggle. Every guide now carries the floating dark widget at bottom:24px
-     right:24px (44px wide), so the FAB (default bottom:22px right:22px)
-     would collide. Shift it ~70px left so they sit side-by-side.
-  ═══════════════════════════════════════════════════════════════════════════ */
-  .sc-fab { right: 88px !important; }
-  @media (max-width: 600px) {
-    .sc-fab { right: 72px !important; bottom: 16px !important; }
-  }
+  /* Symptom-Checker button: placed and styled by assets/symptom-checker-widget.js itself (Dec 1 2026:
+     a 44 px round button stacked above the theme / language buttons), so no master-CSS rule here. */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      PRINT
@@ -1967,6 +1959,11 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 [data-theme~="dark"] .kp-vid-a{background:#1a2535}
 [data-theme~="dark"] .kp-vid-p{background:#0e4a50}
 @media print{.kp-vid{display:none}}
+
+/* Plain text links in the course (Dec 1 2026, Dr. Rivero: no browser-blue links): the site link teal, its lighter
+   variant in dark mode (--kp-teal flips). Zero specificity, so buttons, cards, pills and any link with its own color keep theirs. */
+:where(main) :where(a:not([class])){color:var(--kp-teal);text-underline-offset:2px}
+:where(.xpl-thumb){color:inherit}
 
 </style>
 <script type="application/ld+json">
@@ -2326,7 +2323,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   </button>
 </div>
 <script src="../assets/kp-course.f9470b38f6.js" defer></script>
-<script src="../assets/symptom-widget.41978ee8a0.js" defer></script>
+<script src="../assets/symptom-widget.faaf007f3e.js" defer></script>
 <script src="../assets/share-buttons.js" defer></script>
 <script src="../assets/guide-rail.5e6e920d39.js" defer></script>
 <script src="../assets/academy-listen.2fd32e0e0c.js" defer></script>

@@ -26,13 +26,20 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
   body > main, body > div.container, body > .glossary-section, body > .ref-section, body > .related-guides,
   .hero .hero-sub, .hero .hero-meta, .hero .hero-abstract { zoom: 1; }
 }
+/* Plain text links (Dec 1 2026, Dr. Rivero: no browser-blue links): the site link teal (--teal flips to its lighter
+   variant in dark mode). Zero specificity, so buttons, cards, pills and any link with its own color keep theirs. */
+:where(main, .hero, .related-guides, .glossary-section, .ref-section) :where(a:not([class])) { color: var(--teal); text-underline-offset: 2px; }
+:where(.xpl-thumb) { color: inherit; }
 </style>"""
 
 BLOCK_RE = re.compile(r'\n?<style id="academy-type">.*?</style>', re.S)
 
 
 def apply(text):
-    text = BLOCK_RE.sub("", text)
+    # Update the block where it stands (Dec 1 2026), so a CSS change does not reorder every head; a page without
+    # the block gets it last in the head, after the course CSS it overrides.
+    if BLOCK_RE.search(text):
+        return BLOCK_RE.sub(lambda m: "\n" + CSS if m.group(0).startswith("\n") else CSS, text, count=1)
     return text.replace("</head>", CSS + "\n</head>", 1)
 
 

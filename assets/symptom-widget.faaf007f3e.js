@@ -37,7 +37,7 @@
   var FLYOUT = PILOT === null || PILOT.indexOf(STEM) >= 0 || /[?&]scflyout=1\b/.test(location.search);
   // patch_symptom_widget.py replaces the placeholder with the fingerprinted data file (assets/symptom-widget.<hash>.json);
   // the unhashed source (local testing only) falls back to the build output.
-  var DATA_FILE = 'symptom-widget.29e9bc8758.json';
+  var DATA_FILE = 'symptom-widget.8e11d0137b.json';
   var DATA_URL = DATA_FILE.indexOf('__') === 0 ? '../data/symptom-checker.json' : DATA_FILE;
   try { DATA_URL = new URL(DATA_URL, ME).href; } catch (e) {}
 

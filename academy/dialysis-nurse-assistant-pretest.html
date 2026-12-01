@@ -1955,6 +1955,10 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
   body > main, body > div.container, body > .glossary-section, body > .ref-section, body > .related-guides,
   .hero .hero-sub, .hero .hero-meta, .hero .hero-abstract { zoom: 1; }
 }
+/* Plain text links (Dec 1 2026, Dr. Rivero: no browser-blue links): the site link teal (--teal flips to its lighter
+   variant in dark mode). Zero specificity, so buttons, cards, pills and any link with its own color keep theirs. */
+:where(main, .hero, .related-guides, .glossary-section, .ref-section) :where(a:not([class])) { color: var(--teal); text-underline-offset: 2px; }
+:where(.xpl-thumb) { color: inherit; }
 </style>
 <meta name="robots" content="noindex, follow">
 <!-- SCHOLA-HEAD -->

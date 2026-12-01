@@ -75,6 +75,20 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   footer.tm-foot { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 16px 40px; border-top: 1px solid var(--border); }
   @media print { .site-header { display: none !important; } .tm-hero { background: none; color: #000; } .tm-hero p { color: #000; } }
 </style>
+<style id="rc-frame">
+/* One page frame and type scale (Dec 1 2026, Dr. Rivero): the hero, label, title and body start at the site's content
+   edge (--rc-edge from site-nav.js frameCss: 64 px at 1280, 20 px on phones), the title uses the content-page h1 scale,
+   the label is the site's outlined pill, h2 sit in the 26-32 px section scale, and the footer is the standard centered
+   line (body>footer.guide-footer, styled by frameCss). The text keeps a reading width but starts at the same edge. */
+.tm-hero{text-align:left;padding-left:var(--rc-edge,20px);padding-right:var(--rc-edge,20px);padding-top:clamp(36px,4.5vw,60px)}
+.tm-eyebrow{display:flex;width:fit-content;max-width:100%;margin:0 0 18px;padding:6px 14px;font:700 11.5px/1.35 Inter,system-ui,sans-serif;letter-spacing:.14em}
+.tm-hero h1{font-size:clamp(28.8px,3.24vw + 3.6px,39.6px);line-height:1.12;margin:0 0 10px;max-width:800px}
+.tm-hero p{margin:0;max-width:640px;font-size:clamp(17px,.4vw + 15.5px,19px);line-height:1.55}
+.tm-wrap{max-width:calc(800px + 2 * var(--rc-edge,20px));margin:0;padding-left:var(--rc-edge,20px);padding-right:var(--rc-edge,20px)}
+.tm-wrap h2{font-size:clamp(26px,1.6vw + 14px,32px);line-height:1.2;margin:38px 0 10px}
+.tm-wrap .tm-summary h2{margin-top:0}
+.tm-wrap>p,.tm-wrap li{font-size:clamp(17px,.3vw + 16px,18px);line-height:1.7}
+</style>
 <style id="rc-appear-css">
 /* Appearance button (same round 44 px control as every other page) */
 .float-controls.rc-appear{position:fixed;right:16px;bottom:24px;z-index:9990;display:flex;flex-direction:column;gap:10px}
@@ -155,7 +169,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
   </div>
 </main>
 
-<footer class="tm-foot">&copy; 2026 renalcarematters.com</footer>
+<footer class="tm-foot guide-footer">&copy; 2026 renalcarematters.com</footer>
 <script>
 (function () {
   // Address assembled at runtime so simple scrapers cannot harvest it.
