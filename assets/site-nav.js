@@ -260,8 +260,12 @@
     var L = "html:is(:has(#hx-title-css),:has(section.hero.kph))";                       // section landing pages (hero_title.py)
     var A = "html:has(section.ash)";                          // Atlas pages with the shared Atlas hero
     var I = "html:has(header.atlas-header)";                  // Atlas illustrations
-    var AB = 'html:has(link[rel=canonical][href="https://renalcarematters.com/about"])';
-    var C = "html:not(:has(#hx-title-css)):not(:has(section.hero.kph)):not(" + HOME + "):not(" + TOUR + ")";   // content pages: guides, modules, calculators, drugs, entries
+    var ABOUT = ':has(link[rel=canonical][href="https://renalcarematters.com/about"])';
+    var AB = "html" + ABOUT;
+    // About keeps the homepage's typefaces (Newsreader headings, Public Sans text; Dr. Rivero, Dec 1 2026), so it is not a
+    // content page: it takes the landing title scale below and sets its own fonts. :where() adds no specificity, so the
+    // content-page rules weigh exactly what they did before on every other page.
+    var C = "html:not(:has(#hx-title-css)):not(:has(section.hero.kph)):not(" + HOME + "):not(" + TOUR + "):not(:where(" + ABOUT + "))";   // content pages: guides, modules, calculators, drugs, entries
     var OUT = "max-width:none!important;margin-left:0!important;margin-right:0!important;width:auto!important;box-sizing:border-box!important;" +
       "padding-left:var(--rc-edge)!important;padding-right:var(--rc-edge)!important";
     var READ = "max-width:min(var(--rc-read),calc(100% - 2 * var(--rc-edge)))!important;margin-left:var(--rc-edge)!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important;box-sizing:content-box!important;width:auto!important";
@@ -302,8 +306,8 @@
       "@media (min-width:641px){html .site-header.rcm-nav{justify-content:flex-start!important;padding-left:var(--rc-edge)!important;padding-right:max(8px,calc(var(--rc-edge) - 11px))!important}",
       "html .site-header.rcm-nav>.header-nav{margin-left:auto!important}}",
       // titles
-      ":is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:" + H1L + "!important;line-height:1.06!important}",
-      "@media (max-width:760px){:is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:clamp(28.8px,8.55vw,39.6px)!important}}",
+      ":is(" + L + "," + A + "," + I + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:" + H1L + "!important;line-height:1.06!important}",
+      "@media (max-width:760px){:is(" + L + "," + A + "," + I + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:clamp(28.8px,8.55vw,39.6px)!important}}",
       // homepage title, 10% smaller too (Dr. Rivero, Nov 30 2026: "Make the title size in all pages 10% smaller")
       "html" + HOME + " body h1{font-size:clamp(36px,7.2vw,82.8px)!important}",
       C + " :is(section.hero,div.hero,.a-hero) h1{font-size:" + H1C + "!important;line-height:1.12!important}",
@@ -330,7 +334,7 @@
       ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar,.dd-crumb,.crumb,.cv-kicker)" +
         "{display:inline-flex!important;align-items:center;gap:.5em;width:auto!important;max-width:100%;box-sizing:border-box;margin:0 0 18px!important;padding:6px 14px!important;" +
         "border:1px solid color-mix(in srgb,currentColor 38%,transparent)!important;border-radius:999px!important;" +
-        "font:700 11.5px/1.35 Inter,system-ui,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important;font-style:normal!important}",
+        "font:700 11.5px/1.35 var(--rc-label-font,Inter),system-ui,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important;font-style:normal!important}",   // --rc-label-font: About sets Public Sans
       ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar,.dd-crumb,.crumb,.cv-kicker) :is(a,span){font:inherit!important;letter-spacing:inherit!important}",
       // a breadcrumb label wraps like text, not one crumb per line
       ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.nc-bar,.dd-crumb,.crumb){display:inline-block!important;border-radius:16px!important}",
@@ -350,7 +354,7 @@
       L + " .library-intro-inner :is(p,blockquote){font-family:Manrope,system-ui,sans-serif!important}",
       // the line under a title
       ":is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header,.hero-inner,.container,.in,.ash-in,.header-text,.kph-head) h1~p{font-size:" + LEAD + "!important;line-height:1.55!important;font-family:Manrope,system-ui,sans-serif!important}",
-      C + " :is(section.hero,div.hero,.a-hero) :is(.hero-sub,h1~p){font-size:calc(" + LEAD + " / var(--rc-zh,1))!important;line-height:1.55!important}",
+      ":is(" + C + "," + AB + ") :is(section.hero,div.hero,.a-hero) :is(.hero-sub,h1~p){font-size:calc(" + LEAD + " / var(--rc-zh,1))!important;line-height:1.55!important}",
       // section headings and body text
       ":is(" + L + "," + A + "," + C + ") " + S + ">h2{font-size:calc(" + H2 + " / var(--rc-z))!important;line-height:1.2!important}",
       // Journal Club entries keep most section headings inside a box (section>.box>h2): same size as every section heading
