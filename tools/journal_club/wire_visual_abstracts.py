@@ -42,6 +42,14 @@ ALT = {
 }
 
 
+# Alt text for entries placed on a packet branch, one file per slug (tools/journal_club/va_alt/<slug>.txt), so
+# branches that add visual abstracts merge without touching this dict (Dec 1 2026).
+_ALT_DIR = Path(__file__).resolve().parent / "va_alt"
+if _ALT_DIR.is_dir():
+    for _p in sorted(_ALT_DIR.glob("*.txt")):
+        ALT.setdefault(_p.stem, _p.read_text(encoding="utf-8").strip())
+
+
 def make_images(src_png: Path, slug: str):
     VA.mkdir(parents=True, exist_ok=True)
     im = Image.open(src_png).convert("RGB")
