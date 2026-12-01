@@ -8,7 +8,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','i7wkx9e iowt09a ilykkwb i0j43i0 i1ajbgl iivix9g ihu2uxd im5pr4z j6z7rhe joa4zqd js9w7ak jup97ys jaxsqks j9mozki jn30eey j5rwk4h');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','i7wkx9e iowt09a ilykkwb i0j43i0 i1ajbgl iivix9g ihu2uxd i54h0fo j6z7rhe joa4zqd js9w7ak jup97ys jaxsqks j9mozki jn30eey j5rwk4h');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -145,6 +145,70 @@ html[data-theme~="dark"] .vd.inf{background:rgba(96,165,250,.16);color:#93c5fd;}
 </style>
 <style id="jc-adt-css">.jc-adt{margin:16px 0 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}.jc-adt>summary{cursor:pointer;list-style:none;padding:12px 16px;font:800 14px/1.3 Inter,system-ui,sans-serif;color:var(--purple,#4B3280)}.jc-adt>summary::-webkit-details-marker{display:none}.jc-adt>summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .15s}.jc-adt[open]>summary::before{transform:rotate(90deg)}.jc-adt dl{margin:0;padding:0 16px 14px}.jc-adt dt{font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5b6475);margin-top:10px}.jc-adt dd{margin:3px 0 0;font-size:15px}html[data-theme~="dark"] .jc-adt>summary{color:#c9b6f2}@media print{.jc-adt{border:0}}</style>
 <style id="jc-va-css">.jc-va{margin:18px 0 6px}.jc-va .jc-va-lbl{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--purple,#4B3280)}html[data-theme~="dark"] .jc-va .jc-va-lbl{color:#c9b6f2}.jc-va picture{display:block}.jc-va img{display:block;width:100%;max-width:100%;height:auto}.jc-va-dl{display:inline-block;margin-top:6px;font:700 13.5px Inter,system-ui,sans-serif;color:var(--purple,#4B3280);text-decoration:underline;text-underline-offset:3px}html[data-theme~="dark"] .jc-va-dl{color:#c9b6f2}@media print{.jc-va-dl{display:none}}</style>
+<style id="jc-lb-css">
+.jc-fig img{cursor:zoom-in;}
+.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
+.jc-fig .fig-abbrevs{display:none;}
+#img-lb.lb-overlay {
+display: none; position: fixed; inset: 0;
+background: rgba(0,0,0,.93); z-index: 9500;
+flex-direction: column; align-items: center; justify-content: center;
+padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
+}
+#img-lb.lb-overlay.open { display: flex; }
+.lb-body {
+display: flex; flex-direction: column; align-items: center;
+max-width: min(95vw, 1280px); cursor: default;
+}
+.lb-img {
+max-width: 100%; max-height: 72vh; border-radius: 8px;
+object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
+cursor: zoom-in; display: block;
+}
+.lb-caption-panel {
+width: 100%; background: rgba(255,255,255,.07);
+border: 1px solid rgba(255,255,255,.13); border-top: none;
+border-radius: 0 0 8px 8px; padding: 14px 18px;
+}
+.lb-desc {
+color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
+margin: 0 0 10px; font-style: italic;
+}
+.lb-desc:last-child { margin-bottom: 0; }
+.lb-abbrevs {
+display: grid; grid-template-columns: auto 1fr;
+column-gap: 12px; row-gap: 3px; margin: 0;
+border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
+}
+.lb-abbrevs dt {
+color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
+font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.lb-abbrevs dd {
+color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
+}
+.lb-close {
+position: fixed; top: 16px; right: 20px;
+color: #fff; font-size: 24px; line-height: 1;
+background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
+border-radius: 50%; width: 40px; height: 40px;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; transition: background .15s; z-index: 9501;
+}
+.lb-close:hover { background: rgba(255,255,255,.28); }
+.lb-hint {
+margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
+pointer-events: none; text-align: center; letter-spacing: .02em;
+}
+@media (max-width: 600px) {
+.lb-img { max-height: 58vh; }
+.lb-hint { white-space: normal; font-size: 10px; }
+}
+@media print { #img-lb.lb-overlay { display: none !important; } }
+#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
+#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
+#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
+</style>
 <!-- JC-TOOLS-HEAD-START -->
 <script>(function(){try{if(!('speechSynthesis' in window))document.documentElement.classList.add('jc-no-tts')}catch(e){}})()</script>
 <noscript><style>.a-hero .in .hero-meta{padding-bottom:0!important}.jcv,.jcs-pill,.jcs-field{display:none!important}</style></noscript>
@@ -262,70 +326,6 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 .a-main p.ref.jc-about{border-top:0;padding-top:0;margin-top:14px;}
 </style>
 <!-- JC-TOOLS-HEAD-END -->
-<style id="jc-lb-css">
-.jc-fig img{cursor:zoom-in;}
-.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
-.jc-fig .fig-abbrevs{display:none;}
-#img-lb.lb-overlay {
-display: none; position: fixed; inset: 0;
-background: rgba(0,0,0,.93); z-index: 9500;
-flex-direction: column; align-items: center; justify-content: center;
-padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
-}
-#img-lb.lb-overlay.open { display: flex; }
-.lb-body {
-display: flex; flex-direction: column; align-items: center;
-max-width: min(95vw, 1280px); cursor: default;
-}
-.lb-img {
-max-width: 100%; max-height: 72vh; border-radius: 8px;
-object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
-cursor: zoom-in; display: block;
-}
-.lb-caption-panel {
-width: 100%; background: rgba(255,255,255,.07);
-border: 1px solid rgba(255,255,255,.13); border-top: none;
-border-radius: 0 0 8px 8px; padding: 14px 18px;
-}
-.lb-desc {
-color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
-margin: 0 0 10px; font-style: italic;
-}
-.lb-desc:last-child { margin-bottom: 0; }
-.lb-abbrevs {
-display: grid; grid-template-columns: auto 1fr;
-column-gap: 12px; row-gap: 3px; margin: 0;
-border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
-}
-.lb-abbrevs dt {
-color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
-font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.lb-abbrevs dd {
-color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
-}
-.lb-close {
-position: fixed; top: 16px; right: 20px;
-color: #fff; font-size: 24px; line-height: 1;
-background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
-border-radius: 50%; width: 40px; height: 40px;
-display: flex; align-items: center; justify-content: center;
-cursor: pointer; transition: background .15s; z-index: 9501;
-}
-.lb-close:hover { background: rgba(255,255,255,.28); }
-.lb-hint {
-margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
-pointer-events: none; text-align: center; letter-spacing: .02em;
-}
-@media (max-width: 600px) {
-.lb-img { max-height: 58vh; }
-.lb-hint { white-space: normal; font-size: 10px; }
-}
-@media print { #img-lb.lb-overlay { display: none !important; } }
-#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
-#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
-#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
-</style>
 </head>
 <body>
 <header class="site-header">
@@ -496,7 +496,7 @@ pointer-events: none; text-align: center; letter-spacing: .02em;
 </section>
 
 <!-- JC-GLOSSARY-START -->
-<section class="glossary-section" aria-label="Glossary and abbreviations"><details class="glossary-acc"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Glossary &amp; abbreviations</span><span class="jc-gl-n">27 terms used in this appraisal</span></summary><div class="jc-gl-body"><h4>Abbreviations</h4><dl><dt>AF</dt><dd>Atrial fibrillation: an irregular, often fast heart rhythm that starts in the upper chambers of the heart.</dd><dt>CI</dt><dd>Confidence interval: the range of values that fit the data reasonably well. A wide 95% CI means the estimate is imprecise.</dd><dt>DHA</dt><dd>Docosahexaenoic acid, one of the two main omega-3 fatty acids in fish oil.</dd><dt>DOI</dt><dd>Digital Object Identifier: a permanent link to a published article.</dd><dt>EPA</dt><dd>Eicosapentaenoic acid, one of the two main omega-3 fatty acids in fish oil.</dd><dt>GRADE</dt><dd>Grading of Recommendations Assessment, Development and Evaluation: a system for rating how certain the evidence is (high, moderate, low or very low).</dd><dt>HD</dt><dd>Hemodialysis.</dd><dt>HR</dt><dd>Hazard ratio: the ratio of the rate of an event over time in one group to the rate in another. A value of 1.0 means no difference.</dd><dt>LDL</dt><dd>Low-density lipoprotein, the main carrier of cholesterol in the blood (&quot;bad&quot; cholesterol).</dd><dt>RoB 2</dt><dd>The Cochrane Risk of Bias 2 tool for randomized trials.</dd></dl><h4>Terms</h4><dl><dt>Adjudication</dt><dd>Review of each reported event by an independent committee, using fixed definitions, to decide whether it counts as a study outcome.</dd><dt>Blinding</dt><dd>Keeping participants, staff or analysts unaware of who received which treatment, to prevent bias. Unblinded staff know the assignments.</dd><dt>Certainty of evidence</dt><dd>How confident we can be that an estimate is close to the true effect: high, moderate, low or very low.</dd><dt>Composite end point</dt><dd>An outcome that counts any one of several events, such as death, dialysis or a large fall in eGFR.</dd><dt>Double-blind</dt><dd>Neither the participants nor the study staff know who receives which treatment.</dd><dt>End point</dt><dd>The outcome a study measures. The primary end point is the main outcome the study was designed to test; secondary and exploratory end points are supporting or hypothesis-generating.</dd><dt>Hazard ratio</dt><dd>The ratio of the rate of an event over time in one group to the rate in another. A value of 1.0 means no difference.</dd><dt>Interim analysis</dt><dd>A planned look at the results before a trial ends, usually by an independent committee, with strict rules for stopping early.</dd><dt>Meta-analysis</dt><dd>A statistical method that combines the results of several studies into one estimate.</dd><dt>Omega-3 fatty acids</dt><dd>A family of polyunsaturated fats (n-3 fatty acids); EPA and DHA come mainly from fish and fish oil.</dd><dt>Open access</dt><dd>Free to read online, under a license that allows sharing.</dd><dt>Placebo</dt><dd>A dummy treatment that looks like the real one, so that expectations and chance are not mistaken for a drug effect.</dd><dt>Pragmatic trial</dt><dd>A trial that tests a treatment under everyday conditions, leaving the rest of care to the usual clinicians.</dd><dt>Randomized</dt><dd>Assigned to a treatment by chance, so the groups are alike apart from the treatment.</dd><dt>Recurrent events</dt><dd>Counting every event a person has during a study, not only the first; people with several events contribute more than once.</dd><dt>Statistical power</dt><dd>The chance that a study will detect an effect of a given size if the effect is real; an underpowered study can miss a real effect.</dd><dt>Sudden cardiac death</dt><dd>Death from an abrupt loss of heart function, usually a rhythm disturbance, within a short time of symptoms.</dd></dl></div></details></section>
+<section class="glossary-section" aria-label="Glossary and abbreviations"><details class="glossary-acc"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Glossary &amp; abbreviations</span><span class="jc-gl-n">29 terms used in this appraisal</span></summary><div class="jc-gl-body"><h4>Abbreviations</h4><dl><dt>AF</dt><dd>Atrial fibrillation: an irregular, often fast heart rhythm that starts in the upper chambers of the heart.</dd><dt>CI</dt><dd>Confidence interval: the range of values that fit the data reasonably well. A wide 95% CI means the estimate is imprecise.</dd><dt>DHA</dt><dd>Docosahexaenoic acid, one of the two main omega-3 fatty acids in fish oil.</dd><dt>DOI</dt><dd>Digital Object Identifier: a permanent link to a published article.</dd><dt>EPA</dt><dd>Eicosapentaenoic acid, one of the two main omega-3 fatty acids in fish oil.</dd><dt>GRADE</dt><dd>Grading of Recommendations Assessment, Development and Evaluation: a system for rating how certain the evidence is (high, moderate, low or very low).</dd><dt>HD</dt><dd>Hemodialysis.</dd><dt>HR</dt><dd>Hazard ratio: the ratio of the rate of an event over time in one group to the rate in another. A value of 1.0 means no difference.</dd><dt>LDL</dt><dd>Low-density lipoprotein, the main carrier of cholesterol in the blood (&quot;bad&quot; cholesterol).</dd><dt>RoB 2</dt><dd>The Cochrane Risk of Bias 2 tool for randomized trials.</dd></dl><h4>Terms</h4><dl><dt>Adjudication</dt><dd>Review of each reported event by an independent committee, using fixed definitions, to decide whether it counts as a study outcome.</dd><dt>Blinding</dt><dd>Keeping participants, staff or analysts unaware of who received which treatment, to prevent bias. Unblinded staff know the assignments.</dd><dt>Certainty of evidence</dt><dd>How confident we can be that an estimate is close to the true effect: high, moderate, low or very low.</dd><dt>Composite end point</dt><dd>An outcome that counts any one of several events, such as death, dialysis or a large fall in eGFR.</dd><dt>Double-blind</dt><dd>Neither the participants nor the study staff know who receives which treatment.</dd><dt>End point</dt><dd>The outcome a study measures. The primary end point is the main outcome the study was designed to test; secondary and exploratory end points are supporting or hypothesis-generating.</dd><dt>Hazard ratio</dt><dd>The ratio of the rate of an event over time in one group to the rate in another. A value of 1.0 means no difference.</dd><dt>Interim analysis</dt><dd>A planned look at the results before a trial ends, usually by an independent committee, with strict rules for stopping early.</dd><dt>Meta-analysis</dt><dd>A statistical method that combines the results of several studies into one estimate.</dd><dt>Omega-3 fatty acids</dt><dd>A family of polyunsaturated fats (n-3 fatty acids); EPA and DHA come mainly from fish and fish oil.</dd><dt>Open access</dt><dd>Free to read online, under a license that allows sharing.</dd><dt>Placebo</dt><dd>A dummy treatment that looks like the real one, so that expectations and chance are not mistaken for a drug effect.</dd><dt>Pragmatic trial</dt><dd>A trial that tests a treatment under everyday conditions, leaving the rest of care to the usual clinicians.</dd><dt>Prespecified analysis</dt><dd>An analysis written into the study plan before the results were known, which makes it more trustworthy than one chosen afterward (post hoc).</dd><dt>Randomized</dt><dd>Assigned to a treatment by chance, so the groups are alike apart from the treatment.</dd><dt>Recurrent events</dt><dd>Counting every event a person has during a study, not only the first; people with several events contribute more than once.</dd><dt>Statistical power</dt><dd>The chance that a study will detect an effect of a given size if the effect is real; an underpowered study can miss a real effect.</dd><dt>Subgroup analysis</dt><dd>Looking at the result separately in groups of patients, such as by age or region; differences between subgroups are often due to chance.</dd><dt>Sudden cardiac death</dt><dd>Death from an abrupt loss of heart function, usually a rhythm disturbance, within a short time of symptoms.</dd></dl></div></details></section>
 <!-- JC-GLOSSARY-END -->
   <div class="ref-section jc-refs" id="source"><h2 class="jc-refs-h">Source</h2><ol><li>Lok, C. E., Farkouh, M., Hemmelgarn, B. R., Moist, L. M., Polkinghorne, K. R., Tomlinson, G., Tam, P., Tonelli, M., Udell, J. A., &amp; PISCES Investigators. (2026). Fish-oil supplementation and cardiovascular events in patients receiving hemodialysis. <em>New England Journal of Medicine</em>, <em>394</em>(2), 128–137. <a href="https://doi.org/10.1056/NEJMoa2513032" rel="noopener">https://doi.org/10.1056/NEJMoa2513032</a> (ISRCTN00691795; supported by the Heart and Stroke Foundation of Canada and others)</li><li>Lok, C. E., Hemmelgarn, B. R., Moist, L. M., Polkinghorne, K., Tomlinson, G., &amp; Tonelli, M. (2024). Protection against incidences of serious cardiovascular events study with daily fish oil supplementation in dialysis patients (PISCES): Protocol for a randomised controlled trial. <em>BMJ Open</em>, <em>14</em>(1), e072239. <a href="https://doi.org/10.1136/bmjopen-2023-072239" rel="noopener">https://doi.org/10.1136/bmjopen-2023-072239</a> (open access; full text read)</li><li>Gencer, B., Djousse, L., Al-Ramady, O. T., Cook, N. R., Manson, J. E., &amp; Albert, C. M. (2021). Effect of long-term marine ω-3 fatty acids supplementation on the risk of atrial fibrillation in randomized controlled trials of cardiovascular outcomes: A systematic review and meta-analysis. <em>Circulation</em>, <em>144</em>(25), 1981–1990. <a href="https://doi.org/10.1161/CIRCULATIONAHA.121.055654" rel="noopener">https://doi.org/10.1161/CIRCULATIONAHA.121.055654</a></li><li>Wanner, C., Krane, V., März, W., Olschewski, M., Mann, J. F. E., Ruf, G., Ritz, E., &amp; German Diabetes and Dialysis Study Investigators. (2005). Atorvastatin in patients with type 2 diabetes mellitus undergoing hemodialysis. <em>New England Journal of Medicine</em>, <em>353</em>(3), 238–248. <a href="https://doi.org/10.1056/NEJMoa043545" rel="noopener">https://doi.org/10.1056/NEJMoa043545</a></li></ol></div>
   <p class="ref jc-about"><b>About this appraisal.</b> Summarized in our own words for education from the published article and the open-access protocol; the trial report is copyrighted by the Massachusetts Medical Society, and we reproduce none of its text, tables or figures. Read the original for full methods, safety data and supplementary material. This is not medical advice, and no medicine, supplement or treatment should be started, stopped or changed without your doctor.</p>
