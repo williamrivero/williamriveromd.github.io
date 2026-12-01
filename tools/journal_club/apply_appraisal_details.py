@@ -20,6 +20,26 @@ CAP = ("<p class=\"cap\">Certainty ratings are this appraisal's editorial judgme
        "evidence profile.</p>")
 
 D = {
+    "icraki-intermittent-vs-continuous-rrt": dict(
+        design="Investigator-initiated, open-label, multicenter randomized noninferiority trial; 535 critically ill adults analyzed; stopped early at 554 of a planned 1,000 after interim mortality analyses.",
+        lens="RoB 2 for parallel-group trials, with attention to early stopping for benefit (interim looks without prespecified stopping rules), deviations from the intended intervention (switching allowed from day 4), the modified intention-to-treat population and selective emphasis on a secondary outcome.",
+        concerns="Early stop likely overestimates the mortality effect; mortality was a secondary outcome without multiplicity adjustment; open label; delivered IHD dose slightly below target; some baseline imbalances; French ICUs only.",
+        cannot="The true size of any mortality difference, the mechanism, how SLED or prolonged intermittent therapy compares, or which method is better after the first 3 days."),
+    "find-ckd-finerenone-without-diabetes": dict(
+        design="Phase 3, international, double-blind, placebo-controlled randomized trial; 1,584 adults with albuminuric CKD without diabetes; median treatment 36.6 months.",
+        lens="RoB 2 for parallel-group trials, with attention to surrogate end points (eGFR slope), the fixed testing hierarchy, sponsor involvement and applicability to patients already on an SGLT2 inhibitor.",
+        concerns="Surrogate primary outcome; the kidney-only composite was not significant; sponsor-designed and sponsor-analyzed (independently confirmed); only 17% on an SGLT2 inhibitor; patients with potassium above 4.8 mmol/L excluded.",
+        cannot="Whether finerenone reduces kidney failure or cardiovascular events in CKD without diabetes, its added effect on top of an SGLT2 inhibitor, or its safety in patients with higher potassium."),
+    "majesty-obinutuzumab-membranous": dict(
+        design="Phase 3, open-label, active-comparator randomized trial; 142 adults with primary membranous nephropathy; 104 weeks.",
+        lens="RoB 2 for parallel-group trials, with attention to comparator choice (a time-limited calcineurin inhibitor), outcome assessment (laboratory values read blind), the fixed testing hierarchy and sponsor involvement.",
+        concerns="Comparator stopped at about week 60, favoring a durable agent at week 104; small and short; surrogate end point; sponsor-designed and sponsor-analyzed; open label.",
+        cannot="Whether obinutuzumab is better than rituximab or cyclophosphamide-based therapy, whether it changes kidney survival, or the safety of repeated courses."),
+    "bicaricu-2-bicarbonate-severe-acidemia": dict(
+        design="Investigator-initiated, open-label, multicenter randomized trial (no placebo), 627 adults analyzed, 90-day follow-up; read with the open-label BICAR-ICU and the double-blind SODa-BIC trials.",
+        lens="RoB 2 for parallel-group trials: randomization, deviations from the intended intervention (15% of controls received bicarbonate), missing outcome data, measurement of outcomes and selective reporting.",
+        concerns="Open label with a KRT protocol that used the pH bicarbonate corrects; bicarbonate given to 15% of controls; sample size based on 80% mortality when 62% was observed; many secondary outcomes without multiplicity correction; French ICUs only.",
+        cannot="Whether bicarbonate truly spares kidneys rather than replacing one job of dialysis, whether deficit-based or bolus dosing behaves the same way, or how the results apply where KRT is scarce."),
     "lorundrostat-explore-ckd": dict(
         design="Randomized, double-blind, placebo-controlled two-period crossover trial (phase 2).",
         lens="RoB 2 for crossover trials: randomization, period and carryover effects, deviations from the intended treatment, missing data, outcome measurement and selective reporting.",

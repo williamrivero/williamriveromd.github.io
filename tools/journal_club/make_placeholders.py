@@ -61,3 +61,7 @@ card("journal-club-lupus-nephritis-triple-therapy-debate", "Does every new lupus
 card("journal-club-genetic-bias-creatinine-cystatin-egfr", "Genes that move creatinine without touching filtration", "Hypothesis-generating", "hyp", "Genetic bias in estimated GFR.")
 card("journal-club-pegcetacoplan-podocyte-vacuolization", "Clear vacuoles on biopsy in patients on pegcetacoplan", "Practice-informing", "inf", "A PEG class effect, and how to avoid misreading it.")
 card("journal-club-gut-nitrate-indole-ckd-progression", "A uremic toxin that feeds the bacteria that make it", "Hypothesis-generating", "hyp", "Host nitrate, E. coli indole and CKD in mice.")
+card("journal-club-bicaricu-2-bicarbonate-severe-acidemia", "Sodium bicarbonate for severe acidemia with AKI: BICARICU-2", "Practice-informing", "inf", "No survival benefit; read the dialysis signal with care.")
+card("journal-club-icraki-intermittent-vs-continuous-rrt", "Intermittent or continuous dialysis for ICU kidney injury: ICRAKI", "Practice-informing", "inf", "A trial stopped early for a mortality signal.")
+card("journal-club-find-ckd-finerenone-without-diabetes", "Finerenone in kidney disease without diabetes: FIND-CKD", "Practice-informing", "inf", "Slower eGFR decline; hard outcomes not yet proven.")
+card("journal-club-majesty-obinutuzumab-membranous", "Obinutuzumab or tacrolimus for membranous nephropathy: MAJESTY", "Practice-informing", "inf", "More complete remissions; not tested against rituximab.")

@@ -18,6 +18,10 @@ TINT = {"inf": (219, 234, 254), "pro": (254, 243, 199), "hyp": (237, 233, 254),
         "ew": (254, 226, 226), "chg": (220, 252, 231)}
 
 PENDING = [
+    ("icraki-intermittent-vs-continuous-rrt", "inf"),
+    ("find-ckd-finerenone-without-diabetes", "inf"),
+    ("majesty-obinutuzumab-membranous", "inf"),
+    ("bicaricu-2-bicarbonate-severe-acidemia", "inf"),
     ("lupus-nephritis-triple-therapy-debate", "inf"),
     ("genetic-bias-creatinine-cystatin-egfr", "hyp"),
     ("pegcetacoplan-podocyte-vacuolization", "inf"),
