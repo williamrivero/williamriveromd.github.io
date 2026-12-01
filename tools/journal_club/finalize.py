@@ -37,6 +37,7 @@ SHARE_TAG = '<script defer src="/assets/share-buttons.js"></script>'
 # guides' MASTER_CSS, which Journal Club pages do not load, so it is copied here (from patch_master_css.py).
 LB_TAG = '<script defer src="/assets/image-lightbox.js"></script>'
 LB_CSS = """.jc-fig img{cursor:zoom-in;}
+.jc-fig .fig-abbrevs{display:none;}
 #img-lb.lb-overlay {
 display: none; position: fixed; inset: 0;
 background: rgba(0,0,0,.93); z-index: 9500;
@@ -93,7 +94,8 @@ pointer-events: none; text-align: center; letter-spacing: .02em;
 .lb-hint { white-space: normal; font-size: 10px; }
 }
 @media print { #img-lb.lb-overlay { display: none !important; } }
-#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}"""
+#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
+#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}"""
 
 # ---- landing hero, same family as the Videos / Calculators / Academy heroes ----
 HERO_CSS = """.w-hero.jc-anim{position:relative;overflow:hidden;background:linear-gradient(135deg,#efe9fb 0%,#eaf0fb 45%,#e6f4f1 75%,#fdf4ea 100%);border-bottom:1px solid var(--border);}

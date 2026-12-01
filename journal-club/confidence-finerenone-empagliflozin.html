@@ -8,7 +8,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','i7wkx9e iowt09a ilykkwb i6f3twn i1ajbgl iivix9g ihu2uxd i5ipoox j6z7rhe joa4zqd js9w7ak jup97ys jaxsqks j9mozki jn30eey j5rwk4h');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','i7wkx9e iowt09a ilykkwb i6f3twn i1ajbgl iivix9g ihu2uxd j6z7rhe joa4zqd js9w7ak jup97ys jaxsqks j9mozki jn30eey j5rwk4h');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -261,6 +261,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 <!-- JC-TOOLS-HEAD-END -->
 <style id="jc-lb-css">
 .jc-fig img{cursor:zoom-in;}
+.jc-fig .fig-abbrevs{display:none;}
 #img-lb.lb-overlay {
 display: none; position: fixed; inset: 0;
 background: rgba(0,0,0,.93); z-index: 9500;
@@ -318,6 +319,7 @@ pointer-events: none; text-align: center; letter-spacing: .02em;
 }
 @media print { #img-lb.lb-overlay { display: none !important; } }
 #img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
+#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
 </style>
 </head>
 <body>
@@ -359,7 +361,7 @@ pointer-events: none; text-align: center; letter-spacing: .02em;
   <figure class="jc-fig jc-va" id="visual-abstract">
     <p class="lbl jc-va-lbl">Visual abstract</p>
     <picture><source type="image/webp" srcset="/images/journal-club/va/confidence-finerenone-empagliflozin-800.webp 800w, /images/journal-club/va/confidence-finerenone-empagliflozin.webp 1600w" sizes="(max-width: 860px) 100vw, 820px"><img src="/images/journal-club/va/confidence-finerenone-empagliflozin.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Visual abstract of the CONFIDENCE trial: in 800 adults with type 2 diabetes and albuminuric CKD, starting finerenone and empagliflozin together lowered UACR by 52% at 180 days, versus 32% and 29% with either alone (29% and 32% extra reduction); in the 360 participants from Asia potassium above 5.5 mmol/L was more common (19% versus 11%). UACR is a surrogate."></picture>
-    <figcaption><p class="fig-desc">The study on one page: the question, who was studied, what was found, how far to trust it, and what it means. Our summary and design, made for this site from the facts of the study; not the publisher's visual abstract. Free to share for teaching with credit to renalcarematters.com.</p> <a class="jc-va-dl" href="/images/journal-club/va/confidence-finerenone-empagliflozin.jpg" download="renalcarematters-visual-abstract-confidence-finerenone-empagliflozin.jpg">Download the visual abstract</a></figcaption>
+    <figcaption><p class="fig-desc">The study on one page: the question, who was studied, what was found, how far to trust it, and what it means. Our summary and design, made for this site from the facts of the study; not the publisher's visual abstract. Free to share for teaching with credit to renalcarematters.com.</p> <dl class="fig-abbrevs"><dt>UACR</dt><dd>Urine albumin-to-creatinine ratio</dd><dt>CKD</dt><dd>Chronic kidney disease</dd></dl> <a class="jc-va-dl" href="/images/journal-club/va/confidence-finerenone-empagliflozin.jpg" download="renalcarematters-visual-abstract-confidence-finerenone-empagliflozin.jpg">Download the visual abstract</a></figcaption>
   </figure>
   <!-- VA-END -->
 

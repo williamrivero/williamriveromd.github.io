@@ -8,7 +8,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','i7wkx9e iowt09a ilykkwb itb4aqh i1ajbgl iivix9g ihu2uxd i5ipoox j6z7rhe joa4zqd js9w7ak jup97ys jaxsqks j9mozki jn30eey j5rwk4h');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','i7wkx9e iowt09a ilykkwb itb4aqh i1ajbgl iivix9g ihu2uxd j6z7rhe joa4zqd js9w7ak jup97ys jaxsqks j9mozki jn30eey j5rwk4h');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
@@ -264,6 +264,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 <!-- JC-TOOLS-HEAD-END -->
 <style id="jc-lb-css">
 .jc-fig img{cursor:zoom-in;}
+.jc-fig .fig-abbrevs{display:none;}
 #img-lb.lb-overlay {
 display: none; position: fixed; inset: 0;
 background: rgba(0,0,0,.93); z-index: 9500;
@@ -321,6 +322,7 @@ pointer-events: none; text-align: center; letter-spacing: .02em;
 }
 @media print { #img-lb.lb-overlay { display: none !important; } }
 #img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
+#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
 </style>
 </head>
 <body>
@@ -362,7 +364,7 @@ pointer-events: none; text-align: center; letter-spacing: .02em;
   <figure class="jc-fig jc-va" id="visual-abstract">
     <p class="lbl jc-va-lbl">Visual abstract</p>
     <picture><source type="image/webp" srcset="/images/journal-club/va/achieve-alchemist-spironolactone-dialysis-800.webp 800w, /images/journal-club/va/achieve-alchemist-spironolactone-dialysis.webp 1600w" sizes="(max-width: 860px) 100vw, 820px"><img src="/images/journal-club/va/achieve-alchemist-spironolactone-dialysis.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Visual abstract of the ACHIEVE and ALCHEMIST trials: spironolactone 25 mg a day versus placebo did not reduce cardiovascular death or heart-failure hospitalization in 2,538 people on dialysis (hazard ratio 0.92) or major cardiovascular events in 644 on hemodialysis (hazard ratio 1.00); potassium above 6 mmol/L occurred in 42% versus 41%. Both trials ended early. Appraised from the abstracts."></picture>
-    <figcaption><p class="fig-desc">The study on one page: the question, who was studied, what was found, how far to trust it, and what it means. Our summary and design, made for this site from the facts of the study; not the publisher's visual abstract. Free to share for teaching with credit to renalcarematters.com.</p> <a class="jc-va-dl" href="/images/journal-club/va/achieve-alchemist-spironolactone-dialysis.jpg" download="renalcarematters-visual-abstract-achieve-alchemist-spironolactone-dialysis.jpg">Download the visual abstract</a></figcaption>
+    <figcaption><p class="fig-desc">The study on one page: the question, who was studied, what was found, how far to trust it, and what it means. Our summary and design, made for this site from the facts of the study; not the publisher's visual abstract. Free to share for teaching with credit to renalcarematters.com.</p> <dl class="fig-abbrevs"><dt>HR</dt><dd>Hazard ratio</dd><dt>ACHIEVE</dt><dd>Trial of spironolactone vs placebo in 2,538 people on maintenance dialysis</dd><dt>ALCHEMIST</dt><dd>Trial of spironolactone vs placebo in 644 people on hemodialysis at high cardiovascular risk</dd></dl> <a class="jc-va-dl" href="/images/journal-club/va/achieve-alchemist-spironolactone-dialysis.jpg" download="renalcarematters-visual-abstract-achieve-alchemist-spironolactone-dialysis.jpg">Download the visual abstract</a></figcaption>
   </figure>
   <!-- VA-END -->
 
