@@ -4,9 +4,12 @@ name: Regenerate sitemap
 # main, then commits it back if it changed. This keeps the sitemap in
 # sync with the guides automatically — no manual maintenance.
 #
-# Loop prevention: pushes that only touch sitemap.xml (i.e. this
-# workflow's own commit) are ignored via paths-ignore, and the commit
-# message carries [skip ci] as a second safeguard.
+# Loop prevention: this workflow pushes with the default GITHUB_TOKEN,
+# and GitHub never starts workflow runs from GITHUB_TOKEN pushes;
+# paths-ignore is a second safeguard. The commit message must NOT carry
+# [skip ci]: Cloudflare Pages skips building any commit marked that way,
+# so the regenerated pages and theme files would stay undeployed until
+# the next unrelated push (Dec 1 2026: the Dim title fix sat undeployed).
 
 on:
   workflow_dispatch:
@@ -123,7 +126,7 @@ jobs:
           git add -A academy/pagefind
           git add -A journal-club/pagefind
           git add -A paratus
-          git commit -m "Regenerate sitemap.xml, search index, Calculo and Schola app files, theme files [skip ci]"
+          git commit -m "Regenerate sitemap.xml, search index, Calculo and Schola app files, theme files"
           # drugdb-pages runs on the same pushes (guides/*.html) and often pushes first; rebase and retry
           for i in 1 2 3 4 5; do
             git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main && exit 0
