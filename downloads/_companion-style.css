@@ -504,3 +504,82 @@ a.chk.chk-fld{text-decoration:none;color:transparent;}
 .fig-155{width:155mm;max-width:100%;height:auto;display:block;margin:2mm auto;}
 .fig-100{width:100mm;max-width:100%;height:auto;display:block;margin:2mm auto;}
 .fig-80{width:80mm;height:auto;display:block;margin:2mm auto;}
+
+/* ============================================================================
+   FLOW COMPONENTS (December 1, 2026): paginated companions built by
+   docs/handouts/engine/build.py from docs/handouts/src/<name>.html.
+   body.k-patient = patient handouts (body text 11 pt); body.k-clin = clinician
+   cards (body text 9.5 pt). Every .fl-page is exactly one A4 page.
+   ========================================================================== */
+.fl-page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;background:#fff;}
+.fl-page:last-child{page-break-after:auto;}
+.fl-body{padding:4mm 14mm 0;}
+.fl-ftr{position:absolute;left:0;right:0;bottom:0;}
+.fl-ftr td{font-size:7.5pt;color:#4b5563;line-height:1.35;}
+.fl-ftr td:last-child{text-align:right;white-space:nowrap;}
+.k-patient .hero-title{font-size:24pt;}
+.k-patient .hero-sub{font-size:11pt;line-height:1.4;}
+.k-patient .hero-tag{font-size:8pt;}
+.k-patient .kn-num{font-size:16pt;}
+.k-patient .kn-label{font-size:9pt;}
+.k-patient .page-hdr-title{font-size:13pt;}
+.k-patient .page-hdr-sub{font-size:9pt;}
+.k-patient .top-strip{font-size:8pt;}
+.k-clin .hero-title{font-size:19pt;}
+.k-clin .hero-sub{font-size:9.5pt;}
+
+/* headings */
+.fl-h{margin:5mm 0 2mm;padding-bottom:1.2mm;border-bottom:1.5px solid #1a6b72;font-weight:800;color:#0f1e2e;line-height:1.2;}
+.fl-h .n{display:inline-block;min-width:7mm;height:7mm;line-height:7mm;border-radius:50%;background:#1a6b72;color:#fff;text-align:center;font-size:.8em;margin-right:2.5mm;vertical-align:1px;}
+.fl-h em,.fl-h3 em{font-style:normal;color:#1a6b72;}
+.fl-h3{margin:3.5mm 0 1.2mm;font-weight:800;color:#13315a;line-height:1.25;}
+.k-patient .fl-h{font-size:15pt;} .k-clin .fl-h{font-size:12.5pt;}
+.k-patient .fl-h3{font-size:12.5pt;} .k-clin .fl-h3{font-size:10.5pt;}
+.fl-first{margin-top:1mm;}
+/* text */
+.fl-p{margin:0 0 2.2mm;color:#1f2937;}
+.k-patient .fl-p,.k-patient .fl-ul,.k-patient .fl-ol,.k-patient .fl-call,.k-patient .fl-t,.k-patient .fl-cards{font-size:11pt;line-height:1.45;}
+.k-clin .fl-p,.k-clin .fl-ul,.k-clin .fl-ol,.k-clin .fl-call,.k-clin .fl-t,.k-clin .fl-cards{font-size:9.5pt;line-height:1.4;}
+.fl-ul,.fl-ol{margin:0 0 2.5mm 6mm;padding:0;color:#1f2937;}
+.fl-ul li,.fl-ol li{margin:0 0 1.2mm;break-inside:avoid;}
+.fl-ul.cols-2,.fl-ol.cols-2{column-count:2;column-gap:7mm;}
+/* callouts */
+.fl-call{border:1px solid #cbd5e1;border-left:4px solid #64748b;border-radius:5px;background:#f8fafc;padding:2.5mm 3.5mm;margin:0 0 3mm;break-inside:avoid;color:#1f2937;}
+.fl-call .ct{font-weight:800;margin-bottom:1mm;color:#0f1e2e;}
+.fl-call p{margin:0 0 1.2mm;} .fl-call ul{margin:0 0 0 5mm;padding:0;} .fl-call li{margin-bottom:.8mm;}
+.fl-call.bad{border-color:#fca5a5;border-left-color:#b91c1c;background:#fef2f2;} .fl-call.bad .ct{color:#991b1b;}
+.fl-call.mid{border-color:#fcd34d;border-left-color:#b45309;background:#fffbeb;} .fl-call.mid .ct{color:#92400e;}
+.fl-call.good{border-color:#86efac;border-left-color:#15803d;background:#f0fdf4;} .fl-call.good .ct{color:#166534;}
+.fl-call.info{border-color:#9fc5c9;border-left-color:#1a6b72;background:#eef6f7;} .fl-call.info .ct{color:#0f4f55;}
+/* card grid (split by row) */
+.fl-cards{width:100%;border-collapse:separate;border-spacing:3mm 0;margin:0 -3mm 0;}
+.fl-cards td{width:50%;vertical-align:top;padding:0 0 3mm;}
+.fl-cards .fl-call{margin:0;height:100%;}
+/* data tables (split by row; thead repeats) */
+.fl-t{width:100%;border-collapse:collapse;margin:0 0 3mm;color:#1f2937;}
+.fl-t th{background:#13315a;color:#fff;text-align:left;font-weight:700;padding:1.6mm 2mm;vertical-align:bottom;}
+.fl-t td{border-bottom:1px solid #e5e7eb;padding:1.5mm 2mm;vertical-align:top;}
+.fl-t tr.t-bad td:first-child{border-left:3px solid #b91c1c;} .fl-t tr.t-bad{background:#fef2f2;}
+.fl-t tr.t-mid td:first-child{border-left:3px solid #b45309;} .fl-t tr.t-mid{background:#fffbeb;}
+.fl-t tr.t-good td:first-child{border-left:3px solid #15803d;} .fl-t tr.t-good{background:#f0fdf4;}
+.fl-t tr.t-group td{background:#e2e8f0;font-weight:800;color:#0f1e2e;}
+.fl-t tr{break-inside:avoid;}
+.fl-t td b,.fl-t td strong{color:#0f1e2e;}
+/* figures and notes */
+.fl-fig{margin:1mm 0 3mm;break-inside:avoid;}
+.fl-fig img{display:block;max-width:100%;max-height:200mm;margin:0 auto;border-radius:4px;}
+.fl-fig figcaption{font-size:9.5pt;color:#374151;line-height:1.4;margin-top:1.5mm;}
+.k-clin .fl-fig figcaption{font-size:8.5pt;}
+.fl-note{font-size:9pt;color:#4b5563;line-height:1.35;margin:0 0 2.5mm;}
+.k-clin .fl-note{font-size:8pt;}
+.fl-toc{margin:2mm 0 1mm;padding:2mm 3mm;background:#f2f8f8;border:1px solid #cfe3e5;border-radius:5px;}
+.fl-toc .ct{font-weight:800;color:#0f3d42;font-size:10pt;margin-bottom:1mm;}
+.fl-toc ol{column-count:2;column-gap:7mm;margin:0 0 0 5mm;padding:0;font-size:10pt;line-height:1.45;}
+.k-clin .fl-toc ol{font-size:9pt;}
+.fl-toc a{color:#0e5a61;text-decoration:none;} .fl-toc .pg{color:#6b7280;}
+.fl-body .rcm-links{margin:2mm 0 3mm;}
+.k-patient .rcm-line{font-size:9.5pt;} .k-patient .rcm-h{font-size:11pt;} .k-patient .rcm-reviewed{font-size:8.5pt;}
+.fl-refs{margin:0 0 0 5mm;padding:0;font-size:8.5pt;line-height:1.35;color:#374151;}
+.fl-refs li{margin:0 0 1.2mm;break-inside:avoid;}
+.fl-refs a{color:#0e5a61;}
+.fl-write{border-bottom:1px solid #9ca3af;height:8mm;}
