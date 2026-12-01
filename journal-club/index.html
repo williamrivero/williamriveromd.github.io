@@ -271,6 +271,22 @@ html[data-theme~="dark"] .jw-c0{color:#c4b5fd;} html[data-theme~="dark"] .jw-c1{
 @media (prefers-reduced-motion:reduce){.jw-w,.jw-i{animation:none!important;opacity:.09;}}
 @media (max-width:600px){.w-hero.jc-anim .in{padding:30px 16px 24px;}}
 </style>
+<style id="jc-order-css">.jc-how{margin:28px 0 8px;border:1px solid var(--border);border-radius:16px;background:var(--card,#fff)}
+.jc-how>summary{cursor:pointer;list-style:none;padding:16px 20px;display:flex;flex-direction:column;gap:4px}
+.jc-how>summary::-webkit-details-marker{display:none}
+.jc-how-t{font:800 18px/1.3 Inter,system-ui,sans-serif;color:var(--purple,#4B3280)}
+.jc-how-t::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .15s}
+.jc-how[open] .jc-how-t::before{transform:rotate(90deg)}
+.jc-how-s{font:500 14.5px/1.5 Manrope,system-ui,sans-serif;color:var(--muted,#5b6475)}
+.jc-how[open]>summary{border-bottom:1px solid var(--border)}
+.jc-how>.jc-sec{padding-left:20px;padding-right:20px}
+html[data-theme~="dark"] .jc-how{background:#161d2b}html[data-theme~="dark"] .jc-how-t{color:#c9b6f2}
+@media print{.jc-how>summary{display:none}}</style>
+<script id="jc-order-js">(function(){function openFor(id){if(!id)return;var el=document.getElementById(id);if(!el)return;var dt=el.closest('details.jc-how');if(dt&&!dt.open){dt.open=true;}}
+function fromHash(){var h=decodeURIComponent(location.hash.slice(1));if(!h)return;openFor(h);var el=document.getElementById(h);if(el)setTimeout(function(){el.scrollIntoView();},0);}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="#"]');if(!a)return;var u=new URL(a.href,location.href);if(u.pathname.replace(/index\.html$/,'')===location.pathname.replace(/index\.html$/,'')&&u.hash)openFor(decodeURIComponent(u.hash.slice(1)));});
+window.addEventListener('hashchange',fromHash);addEventListener('beforeprint',function(){document.querySelectorAll('details.jc-how').forEach(function(d){d.open=true;});});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fromHash);else fromHash();})();</script>
 </head>
 <body>
 <header class="site-header">
@@ -375,113 +391,6 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 </div></section>
 
 <main class="jc-main">
-
-  <section class="jc-sec" id="about">
-    <p class="jc-kicker">What it is</p>
-    <h2>A journal club, open to everyone</h2>
-    <div class="jc-prose">
-      <p>In hospitals and training programs, a journal club is a regular meeting where doctors read one new study closely. They ask what the study set out to answer, whether the way it was run can be trusted, and whether the result should change how they care for patients.</p>
-      <p>The point is critical thinking, the habit good mentors pass on to every resident and fellow: read the paper itself, question how it was done, and only then decide whether it should change what you do for a patient. A study is not true because it is new, published or widely shared.</p>
-      <p>This section brings that habit online. Each month we pick the studies in kidney medicine that matter most, read them in full, and write up what we find. Each write-up shows its reasoning step by step, so you can follow it and disagree where you think we are wrong.</p>
-    </div>
-  </section>
-
-  <section class="jc-sec" id="purpose">
-    <p class="jc-kicker">Why we have one</p>
-    <h2>Four jobs this section does</h2>
-    <div class="jc-grid">
-      <div class="jc-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3>Keep the guides current</h3><p>Critical appraisal is the test a new study must pass before it changes one of our guides. Every appraisal ends with the guides it updates, so you can see exactly why a guide changed.</p></div>
-      <div class="jc-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>Separate signal from hype</h3><p>New drugs and headlines arrive faster than proof. We say plainly whether a study is ready for practice, promising, or only a first look.</p></div>
-      <div class="jc-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11.2v4.6c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.6"/></svg></div><h3>Appraise before you apply</h3><p>Before a new study changes what you do, appraise it yourself. Each entry models the questions to ask of any paper, and the <a href="#appraise">checklist below</a> lets residents, fellows and clinicians appraise any article on their own.</p></div>
-      <div class="jc-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h3>Bring the evidence home</h3><p>Most trials enroll few Filipino patients. We ask whether the drug is registered and affordable here, whether PhilHealth covers it, and whether the results apply to our patients.</p></div>
-    </div>
-  </section>
-
-  <section class="jc-sec" id="vs-guides">
-    <p class="jc-kicker">Journal Club and Guides</p>
-    <h2>How this differs from the Guides</h2>
-    <p class="jc-sub">The two sections work together: Journal Club reads the new studies, and the Guides take in what holds up.</p>
-    <div class="jc-note" id="appraisal-updates" style="margin:0 0 18px"><b>Critical appraisal is how we decide what changes in our guides.</b> Before a new study is allowed to change a guide on renalcarematters.com, we appraise it the way this section shows: its design and risk of bias, how certain each result is, whether it reports outcomes that matter to patients, and whether it applies to patients in the Philippines. A study that holds up is written into the guides it affects. A promising one is added only as emerging evidence, labeled as such. One that does not hold up changes nothing. Each appraisal ends with "What we changed on the site", so you can trace every update back to the evidence behind it.</div>
-    <table class="jc-compare">
-      <thead><tr><th scope="col"></th><th scope="col">Guides</th><th scope="col">Journal Club</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Covers</th><td>A whole topic, built from many sources and current guidelines</td><td>One new study, or a closely linked set</td></tr>
-        <tr><th scope="row">Shelf life</th><td>Kept up to date for as long as it is published</td><td>Dated; it captures the evidence as it stood that month</td></tr>
-        <tr><th scope="row">Main question</th><td>What should I know and do about this condition?</td><td>Should this study change what we know or do?</td></tr>
-        <tr><th scope="row">Written for</th><td>Patients, families and clinicians, in four languages</td><td>Mainly clinicians and trainees, with a plain-language box for patients</td></tr>
-        <tr><th scope="row">Ends with</th><td>Practical steps and tools</td><td>A verdict label and the guides it updates</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="jc-sec" id="method">
-    <p class="jc-kicker">How we appraise</p>
-    <h2>Every appraisal follows the same eight steps</h2>
-    <p class="jc-sub">The same order every time makes entries easy to compare and easy to teach from.</p>
-    <ol class="jc-steps">
-      <li><b>Bottom line</b><span>Three sentences up front for the busy reader.</span></li>
-      <li><b>In plain words</b><span>The same result for patients and families, without jargon.</span></li>
-      <li><b>The question</b><span>Who was studied, what was given, compared with what, and which outcomes were measured.</span></li>
-      <li><b>Physiology first</b><span>Why the treatment should work, from mechanism to bedside.</span></li>
-      <li><b>What they did and found</b><span>Design and key results in tables, with absolute numbers and confidence intervals.</span></li>
-      <li><b>How far to trust it</b><span>Strengths, limitations, risk of bias, funding, a certainty rating for each outcome, and an "Appraisal details" box: the structured lens used and what the study cannot establish.</span></li>
-      <li><b>What it means here</b><span>Registration, cost and coverage in the Philippines, and the decision points it changes for practice.</span></li>
-      <li><b>What we changed</b><span>The guides, calculators and Academy modules updated because of it.</span></li>
-    </ol>
-  </section>
-
-  <section class="jc-sec" id="appraise">
-    <p class="jc-kicker">Appraise it yourself</p>
-    <h2>Before you use a study in practice: a checklist for any article, and for yourself</h2>
-    <p class="jc-sub">The aim of this section is that you can do this without us. Use these questions on any paper before it changes a decision for a patient, then compare your answers with ours.</p>
-    <div class="jc-check">
-      <div class="jc-card"><h3>1 · Can I believe it?</h3><ol>
-        <li>Is the question clear: who, what intervention or test, compared with what, and which outcome (PICO)?</li>
-        <li>Is the design right for the question? Randomized trials for treatment, cohorts for prognosis and harm, a reference standard for diagnosis.</li>
-        <li>If randomized: was allocation concealed, were people and assessors blinded, and were groups similar at the start?</li>
-        <li>Were most patients followed to the end, and analyzed in the groups they were assigned to?</li>
-        <li>If observational: what else could explain the result (confounding), and how was it handled?</li>
-        <li>Was the primary outcome set in advance and reported as planned? Who funded it, and what role did the sponsor have?</li>
-      </ol></div>
-      <div class="jc-card"><h3>2 · What did it actually show?</h3><ol>
-        <li>How large was the effect in absolute terms (risk difference, number needed to treat or to harm), not only relative?</li>
-        <li>How precise is it: how wide is the confidence interval, and does it include no effect?</li>
-        <li>Is the outcome one patients feel (death, dialysis, hospitalization, symptoms) or a surrogate (a laboratory value, blood pressure, albuminuria)?</li>
-        <li>Were harms measured as carefully as benefits, and for long enough?</li>
-        <li>Is a subgroup result a pre-specified, plausible finding or a chance one?</li>
-        <li>When a study finds "no difference", which is it: not measured, no association detected (with an interval still wide enough to hide a real effect), or evidence of no meaningful effect (a narrow interval that excludes a difference that would matter)?</li>
-        <li>Is a mechanism being used in place of outcome evidence? Physiology makes a result plausible; it does not raise our certainty that it is true.</li>
-      </ol></div>
-      <div class="jc-card"><h3>3 · Does it apply to my patient?</h3><ol>
-        <li>Would my patient have qualified for the study? Who was excluded?</li>
-        <li>Does the physiology make the result plausible here?</li>
-        <li>Is the treatment or test available, registered and affordable in the Philippines, and covered by PhilHealth?</li>
-        <li>Do the benefits outweigh the harms, burdens and cost for this person, given what they value?</li>
-        <li>Does it fit, or contradict, the current guideline and the rest of the evidence?</li>
-      </ol></div>
-      <div class="jc-card jc-bias"><h3>4 · Check your own biases</h3><ol>
-        <li>Decide what would convince you before you look at the results, and write it down.</li>
-        <li>Read the methods before the abstract's conclusions. Abstracts and press releases often carry "spin" the data do not support.</li>
-        <li>Notice when you want the result to be true: a drug you already use, a hypothesis you hold, a famous journal or author. Ask what you would think if the result had gone the other way.</li>
-        <li>Judge risk of bias with the structured tool that fits the design, not an impression: RoB 2 for randomized trials (with its own version for crossover trials), ROBINS-I or ROBINS-E for observational studies, QUADAS-3 for diagnostic accuracy, PROBAST+AI for prediction models, and QUIPS for prognostic factors. Then rate certainty by outcome with the GRADE domains.</li>
-        <li>One study is rarely enough. Look for the other trials and the systematic reviews before you change practice.</li>
-        <li>Appraise in pairs when you can: two readers judge independently, then compare and settle the differences. Declare your own ties to a sponsor.</li>
-      </ol></div>
-    </div>
-    <div class="jc-how"><b>How to practice with these pages.</b> Open the paper from the DOI link at the top of an appraisal. Work through the checklist and write your own one-line verdict and certainty before reading ours. Then compare, and use the "Questions for discussion" at the end of each entry for your resident or fellow journal club. <button type="button" class="jc-print" onclick="document.documentElement.classList.add('jc-print-check');window.print();setTimeout(function(){document.documentElement.classList.remove('jc-print-check');},500);">Print the checklist</button></div>
-  </section>
-
-  <section class="jc-sec" id="verdicts">
-    <p class="jc-kicker">Verdict labels</p>
-    <h2>What the labels mean</h2>
-    <div class="jc-verdicts">
-      <div class="jc-card"><span class="vd chg">Practice-changing</span><p>Strong, consistent evidence on outcomes that matter to patients. Our guides change now.</p></div>
-      <div class="jc-card"><span class="vd inf">Practice-informing</span><p>Sound evidence that refines how we use existing care (choosing patients, tests, doses or monitoring) or tells us what not to do. It does not by itself show that patients do better.</p></div>
-      <div class="jc-card"><span class="vd pro">Promising, not ready</span><p>A real signal, but short-term, small or based on surrogate markers. We watch for the larger trials.</p></div>
-      <div class="jc-card"><span class="vd hyp">Hypothesis-generating</span><p>Early or observational work that raises a good question without answering it.</p></div>
-      <div class="jc-card"><span class="vd ew">Evidence watch</span><p>Not a verdict on one study but a change in the evidence itself, such as a retraction, a withdrawn approval or a guideline under review.</p></div>
-    </div>
-  </section>
 
   <section class="jc-sec" id="latest">
     <p class="jc-kicker">Latest appraisals</p>
@@ -725,6 +634,115 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
     </div>
   </section>
 
+  <section class="jc-sec" id="appraise">
+    <p class="jc-kicker">Appraise it yourself</p>
+    <h2>Before you use a study in practice: a checklist for any article, and for yourself</h2>
+    <p class="jc-sub">The aim of this section is that you can do this without us. Use these questions on any paper before it changes a decision for a patient, then compare your answers with ours.</p>
+    <div class="jc-check">
+      <div class="jc-card"><h3>1 · Can I believe it?</h3><ol>
+        <li>Is the question clear: who, what intervention or test, compared with what, and which outcome (PICO)?</li>
+        <li>Is the design right for the question? Randomized trials for treatment, cohorts for prognosis and harm, a reference standard for diagnosis.</li>
+        <li>If randomized: was allocation concealed, were people and assessors blinded, and were groups similar at the start?</li>
+        <li>Were most patients followed to the end, and analyzed in the groups they were assigned to?</li>
+        <li>If observational: what else could explain the result (confounding), and how was it handled?</li>
+        <li>Was the primary outcome set in advance and reported as planned? Who funded it, and what role did the sponsor have?</li>
+      </ol></div>
+      <div class="jc-card"><h3>2 · What did it actually show?</h3><ol>
+        <li>How large was the effect in absolute terms (risk difference, number needed to treat or to harm), not only relative?</li>
+        <li>How precise is it: how wide is the confidence interval, and does it include no effect?</li>
+        <li>Is the outcome one patients feel (death, dialysis, hospitalization, symptoms) or a surrogate (a laboratory value, blood pressure, albuminuria)?</li>
+        <li>Were harms measured as carefully as benefits, and for long enough?</li>
+        <li>Is a subgroup result a pre-specified, plausible finding or a chance one?</li>
+        <li>When a study finds "no difference", which is it: not measured, no association detected (with an interval still wide enough to hide a real effect), or evidence of no meaningful effect (a narrow interval that excludes a difference that would matter)?</li>
+        <li>Is a mechanism being used in place of outcome evidence? Physiology makes a result plausible; it does not raise our certainty that it is true.</li>
+      </ol></div>
+      <div class="jc-card"><h3>3 · Does it apply to my patient?</h3><ol>
+        <li>Would my patient have qualified for the study? Who was excluded?</li>
+        <li>Does the physiology make the result plausible here?</li>
+        <li>Is the treatment or test available, registered and affordable in the Philippines, and covered by PhilHealth?</li>
+        <li>Do the benefits outweigh the harms, burdens and cost for this person, given what they value?</li>
+        <li>Does it fit, or contradict, the current guideline and the rest of the evidence?</li>
+      </ol></div>
+      <div class="jc-card jc-bias"><h3>4 · Check your own biases</h3><ol>
+        <li>Decide what would convince you before you look at the results, and write it down.</li>
+        <li>Read the methods before the abstract's conclusions. Abstracts and press releases often carry "spin" the data do not support.</li>
+        <li>Notice when you want the result to be true: a drug you already use, a hypothesis you hold, a famous journal or author. Ask what you would think if the result had gone the other way.</li>
+        <li>Judge risk of bias with the structured tool that fits the design, not an impression: RoB 2 for randomized trials (with its own version for crossover trials), ROBINS-I or ROBINS-E for observational studies, QUADAS-3 for diagnostic accuracy, PROBAST+AI for prediction models, and QUIPS for prognostic factors. Then rate certainty by outcome with the GRADE domains.</li>
+        <li>One study is rarely enough. Look for the other trials and the systematic reviews before you change practice.</li>
+        <li>Appraise in pairs when you can: two readers judge independently, then compare and settle the differences. Declare your own ties to a sponsor.</li>
+      </ol></div>
+    </div>
+    <div class="jc-how"><b>How to practice with these pages.</b> Open the paper from the DOI link at the top of an appraisal. Work through the checklist and write your own one-line verdict and certainty before reading ours. Then compare, and use the "Questions for discussion" at the end of each entry for your resident or fellow journal club. <button type="button" class="jc-print" onclick="document.documentElement.classList.add('jc-print-check');window.print();setTimeout(function(){document.documentElement.classList.remove('jc-print-check');},500);">Print the checklist</button></div>
+  </section>
+
+  <details class="jc-how" id="how">
+  <summary><span class="jc-how-t">How this Journal Club works</span><span class="jc-how-s">Why it exists, how it differs from the Guides, the eight-step method, what the verdict labels mean, and how we keep it honest</span></summary>
+  <section class="jc-sec" id="about">
+    <p class="jc-kicker">What it is</p>
+    <h2>A journal club, open to everyone</h2>
+    <div class="jc-prose">
+      <p>In hospitals and training programs, a journal club is a regular meeting where doctors read one new study closely. They ask what the study set out to answer, whether the way it was run can be trusted, and whether the result should change how they care for patients.</p>
+      <p>The point is critical thinking, the habit good mentors pass on to every resident and fellow: read the paper itself, question how it was done, and only then decide whether it should change what you do for a patient. A study is not true because it is new, published or widely shared.</p>
+      <p>This section brings that habit online. Each month we pick the studies in kidney medicine that matter most, read them in full, and write up what we find. Each write-up shows its reasoning step by step, so you can follow it and disagree where you think we are wrong.</p>
+    </div>
+  </section>
+
+  <section class="jc-sec" id="purpose">
+    <p class="jc-kicker">Why we have one</p>
+    <h2>Four jobs this section does</h2>
+    <div class="jc-grid">
+      <div class="jc-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3>Keep the guides current</h3><p>Critical appraisal is the test a new study must pass before it changes one of our guides. Every appraisal ends with the guides it updates, so you can see exactly why a guide changed.</p></div>
+      <div class="jc-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>Separate signal from hype</h3><p>New drugs and headlines arrive faster than proof. We say plainly whether a study is ready for practice, promising, or only a first look.</p></div>
+      <div class="jc-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11.2v4.6c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.6"/></svg></div><h3>Appraise before you apply</h3><p>Before a new study changes what you do, appraise it yourself. Each entry models the questions to ask of any paper, and the <a href="#appraise">checklist below</a> lets residents, fellows and clinicians appraise any article on their own.</p></div>
+      <div class="jc-card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h3>Bring the evidence home</h3><p>Most trials enroll few Filipino patients. We ask whether the drug is registered and affordable here, whether PhilHealth covers it, and whether the results apply to our patients.</p></div>
+    </div>
+  </section>
+
+  <section class="jc-sec" id="vs-guides">
+    <p class="jc-kicker">Journal Club and Guides</p>
+    <h2>How this differs from the Guides</h2>
+    <p class="jc-sub">The two sections work together: Journal Club reads the new studies, and the Guides take in what holds up.</p>
+    <div class="jc-note" id="appraisal-updates" style="margin:0 0 18px"><b>Critical appraisal is how we decide what changes in our guides.</b> Before a new study is allowed to change a guide on renalcarematters.com, we appraise it the way this section shows: its design and risk of bias, how certain each result is, whether it reports outcomes that matter to patients, and whether it applies to patients in the Philippines. A study that holds up is written into the guides it affects. A promising one is added only as emerging evidence, labeled as such. One that does not hold up changes nothing. Each appraisal ends with "What we changed on the site", so you can trace every update back to the evidence behind it.</div>
+    <table class="jc-compare">
+      <thead><tr><th scope="col"></th><th scope="col">Guides</th><th scope="col">Journal Club</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Covers</th><td>A whole topic, built from many sources and current guidelines</td><td>One new study, or a closely linked set</td></tr>
+        <tr><th scope="row">Shelf life</th><td>Kept up to date for as long as it is published</td><td>Dated; it captures the evidence as it stood that month</td></tr>
+        <tr><th scope="row">Main question</th><td>What should I know and do about this condition?</td><td>Should this study change what we know or do?</td></tr>
+        <tr><th scope="row">Written for</th><td>Patients, families and clinicians, in four languages</td><td>Mainly clinicians and trainees, with a plain-language box for patients</td></tr>
+        <tr><th scope="row">Ends with</th><td>Practical steps and tools</td><td>A verdict label and the guides it updates</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="jc-sec" id="method">
+    <p class="jc-kicker">How we appraise</p>
+    <h2>Every appraisal follows the same eight steps</h2>
+    <p class="jc-sub">The same order every time makes entries easy to compare and easy to teach from.</p>
+    <ol class="jc-steps">
+      <li><b>Bottom line</b><span>Three sentences up front for the busy reader.</span></li>
+      <li><b>In plain words</b><span>The same result for patients and families, without jargon.</span></li>
+      <li><b>The question</b><span>Who was studied, what was given, compared with what, and which outcomes were measured.</span></li>
+      <li><b>Physiology first</b><span>Why the treatment should work, from mechanism to bedside.</span></li>
+      <li><b>What they did and found</b><span>Design and key results in tables, with absolute numbers and confidence intervals.</span></li>
+      <li><b>How far to trust it</b><span>Strengths, limitations, risk of bias, funding, a certainty rating for each outcome, and an "Appraisal details" box: the structured lens used and what the study cannot establish.</span></li>
+      <li><b>What it means here</b><span>Registration, cost and coverage in the Philippines, and the decision points it changes for practice.</span></li>
+      <li><b>What we changed</b><span>The guides, calculators and Academy modules updated because of it.</span></li>
+    </ol>
+  </section>
+
+  <section class="jc-sec" id="verdicts">
+    <p class="jc-kicker">Verdict labels</p>
+    <h2>What the labels mean</h2>
+    <div class="jc-verdicts">
+      <div class="jc-card"><span class="vd chg">Practice-changing</span><p>Strong, consistent evidence on outcomes that matter to patients. Our guides change now.</p></div>
+      <div class="jc-card"><span class="vd inf">Practice-informing</span><p>Sound evidence that refines how we use existing care (choosing patients, tests, doses or monitoring) or tells us what not to do. It does not by itself show that patients do better.</p></div>
+      <div class="jc-card"><span class="vd pro">Promising, not ready</span><p>A real signal, but short-term, small or based on surrogate markers. We watch for the larger trials.</p></div>
+      <div class="jc-card"><span class="vd hyp">Hypothesis-generating</span><p>Early or observational work that raises a good question without answering it.</p></div>
+      <div class="jc-card"><span class="vd ew">Evidence watch</span><p>Not a verdict on one study but a change in the evidence itself, such as a retraction, a withdrawn approval or a guideline under review.</p></div>
+    </div>
+  </section>
+
   <section class="jc-sec" id="patients">
     <p class="jc-kicker">For patients and families</p>
     <h2>Can I read these too?</h2>
@@ -746,6 +764,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
     </ul>
     <p class="jc-sig">Written and appraised by Dr. William Gregory Rivero · Internal Medicine, Nephrology and Clinical Nutrition · Suggestions: <a href="mailto:admin@renalcarematters.com">admin@renalcarematters.com</a></p>
   </section>
+  </details>
 
 </main>
 <footer class="w-foot">&copy; 2026 renalcarematters.com &middot; <a href="/terms">Terms of use</a></footer>

@@ -1595,6 +1595,8 @@ Philippine practice. Guides stay the evergreen library; each entry ends with the
   on the site (status chips `Planned` / `Checked` / `Done · <date>` = `span.st.done`) → Source and disclaimer. Variants:
   short (fluconazole) and Evidence watch (avacopan, with a timeline). Add each new entry to the landing "Latest" list and
   the stat count.
+- **Landing order (Dec 2 2026, Dr. Rivero: returning readers had to scroll past the intro every visit):** hero, then the appraisal list (`#latest`), then the "Appraise it yourself" checklist (`#appraise`, kept open), then every other intro section folded inside `<details class="jc-how" id="how">` "How this Journal Club works" (`#about`, `#purpose`, `#vs-guides`, `#method`, `#verdicts`, `#patients`, `#rules`). `<script id="jc-order-js">` opens the fold when a link or #hash points inside it, and before printing. Keep new intro material inside the fold.
+- **Image lightbox (Dec 2 2026):** `finalize.py` adds `assets/image-lightbox.js` and its overlay CSS (`<style id="jc-lb-css">`) to every appraisal with a figure; Journal Club pages do not load MASTER_CSS, so never add the script without that CSS. Each figure needs a `.fig-desc` and, when the image has acronyms, a `dl.fig-abbrevs`.
 - **Purpose first: appraise before you apply (Dr. Rivero: "it promotes critical thinking as my mentors taught me"; "do it
   scientifically and prevent our own biases").** The landing page's `#appraise` section is a checklist any resident, fellow or
   clinician can use on any article (1 Can I believe it? · 2 What did it show? · 3 Does it apply to my patient? · 4 Check your
