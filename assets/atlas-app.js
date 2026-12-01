@@ -519,7 +519,11 @@
   /* ── styles ───────────────────────────────────────────────────────────── */
   var css = ''
     + 'html.ax-searching #filter-group{display:none}'
-    + '.atlas-footer .footer-right,.atlas-footer .footer-right a{color:#d6dbe8!important}.atlas-footer>div:first-child{color:#c3c9d8!important}'
+    // the footer sits on the page background (site-nav.js frame), so its text follows the theme (Dec 1 2026 audit)
+    + '.atlas-footer,.atlas-footer .footer-name,.atlas-footer .footer-right,.atlas-footer .footer-right a,.atlas-footer>div:first-child{color:#4a5568!important}'
+    + 'html[data-theme~="dark"] .atlas-footer,html[data-theme~="dark"] .atlas-footer .footer-name,html[data-theme~="dark"] .atlas-footer .footer-right,html[data-theme~="dark"] .atlas-footer .footer-right a,html[data-theme~="dark"] .atlas-footer>div:first-child{color:#c3c9d8!important}'
+    + 'html[data-theme~="dark"] .atlas-sidebar .tab-btn.active .tab-count{color:#e6f6f7}'
+    + 'html[data-theme~="dark"] .rb-2d{color:#9fe0e4}html[data-theme~="dark"] .rb-hybrid{color:#9be8b5}html[data-theme~="dark"] .rb-3d{color:#f5cf86}html[data-theme~="dark"] .rb-mech{color:#d7c6f7}'
     + '.ax-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}'
     + '.ax-btn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border:1px solid var(--border,#d8dee8);border-radius:999px;background:var(--surface,#fff);color:var(--navy,#1f3864);font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}'
     + '.ax-btn:hover{border-color:' + PLUM + ';color:' + PLUM + '}.ax-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'

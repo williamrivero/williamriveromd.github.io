@@ -52,6 +52,9 @@ jobs:
           python3 patch_guide_rail.py
           python3 tools/academy/apply_readiness_rail.py
 
+      - name: Symptom Checker button (fingerprint symptom-checker-widget.js, repoint guides)
+        run: python3 patch_symptom_widget.py
+
       - name: Floating language switch (fingerprint lang-float.js, tag translated guides)
         run: python3 patch_lang_float.py
 

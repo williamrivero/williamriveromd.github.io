@@ -151,15 +151,15 @@ NEW_TAG_CSS = """
   .tag-prevention   { background: #f7fee7; color: #3f6212; }"""
 
 NEW_TAG_DARK_CSS = """
-  body.dark-mode .tag-nutrition    { background: rgba(6,95,70,.25);   color: #6ee7b7; }
-  body.dark-mode .tag-hypertension { background: rgba(185,28,28,.22); color: #fca5a5; }
-  body.dark-mode .tag-diabetes     { background: rgba(180,83,9,.22);  color: #fcd34d; }
-  body.dark-mode .tag-pre-dialysis { background: rgba(22,101,52,.25); color: #86efac; }
-  body.dark-mode .tag-calculus     { background: rgba(120,53,15,.25); color: #fcd34d; }
-  body.dark-mode .tag-transplant   { background: rgba(29,78,216,.25); color: #93c5fd; }
-  body.dark-mode .tag-glomerular   { background: rgba(157,23,77,.25); color: #f9a8d4; }
-  body.dark-mode .tag-system-nav   { background: rgba(51,65,85,.35);  color: #94a3b8; }
-  body.dark-mode .tag-prevention   { background: rgba(63,98,18,.25);  color: #bef264; }"""
+  html[data-theme="dark"] .tag-nutrition    { background: rgba(6,95,70,.25);   color: #6ee7b7; }
+  html[data-theme="dark"] .tag-hypertension { background: rgba(185,28,28,.22); color: #fca5a5; }
+  html[data-theme="dark"] .tag-diabetes     { background: rgba(180,83,9,.22);  color: #fcd34d; }
+  html[data-theme="dark"] .tag-pre-dialysis { background: rgba(22,101,52,.25); color: #86efac; }
+  html[data-theme="dark"] .tag-calculus     { background: rgba(120,53,15,.25); color: #fcd34d; }
+  html[data-theme="dark"] .tag-transplant   { background: rgba(29,78,216,.25); color: #93c5fd; }
+  html[data-theme="dark"] .tag-glomerular   { background: rgba(157,23,77,.25); color: #f9a8d4; }
+  html[data-theme="dark"] .tag-system-nav   { background: rgba(51,65,85,.35);  color: #94a3b8; }
+  html[data-theme="dark"] .tag-prevention   { background: rgba(63,98,18,.25);  color: #bef264; }"""
 
 # ── sidebar "Filter by clinical topic" section HTML ────────────────────────
 SIDEBAR_CATEGORY_SECTION = """    <div class="sidebar-section">
@@ -226,7 +226,7 @@ def main():
         print('WARNING: CSS anchor not found — new tag CSS not inserted', file=sys.stderr)
 
     # ── 3. CSS: dark-mode variants ─────────────────────────────────────
-    DARK_ANCHOR = '  body.dark-mode .tag-decision { background: rgba(109,63,192,.25); color: #c4b5fd; border-color: rgba(109,63,192,.35); }'
+    DARK_ANCHOR = '  html[data-theme="dark"] .tag-decision { background: rgba(109,63,192,.25); color: #c4b5fd; border-color: rgba(109,63,192,.35); }'
     if DARK_ANCHOR in html:
         html = html.replace(DARK_ANCHOR, DARK_ANCHOR + NEW_TAG_DARK_CSS)
     else:

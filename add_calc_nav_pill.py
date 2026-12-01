@@ -98,7 +98,7 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 
 
 SYMPTOM_CHECKER_RE = re.compile(
-    r'\n?[ \t]*<script\s+src="[^"]*symptom-checker-widget\.js"[^>]*>\s*</script>[ \t]*'
+    r'\n?[ \t]*<script\s+src="[^"]*(?:symptom-checker-widget|symptom-widget\.[0-9a-f]{10})\.js"[^>]*>\s*</script>[ \t]*'
 )
 
 

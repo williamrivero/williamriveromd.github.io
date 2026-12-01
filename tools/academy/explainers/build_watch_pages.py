@@ -222,12 +222,7 @@ def theme_block(rel: str) -> str:
     import sys
     sys.path.insert(0, str(REPO))
     import patch_theme_modes as ptm
-    js = ptm.fingerprint(ptm.ASSETS / "theme.js", "theme", "js")
-    css = ptm.fingerprint(ptm.ASSETS / "theme-dim.css", "theme-dim", "css")
-    ep = ptm.fingerprint(ptm.ASSETS / "theme-epaper.css", "theme-epaper", "css")
-    gp = ptm.ASSETS / "theme-dim-groups.json"
-    groups = json.loads(gp.read_text(encoding="utf-8")) if gp.exists() else {}
-    return ptm.BOOT.replace("__DIM__", css).replace("__EPAPER__", ep).replace("__JS__", js).replace("__G__", groups.get(rel, ""))
+    return ptm.current_block(rel=rel)
 
 
 FONTS = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'

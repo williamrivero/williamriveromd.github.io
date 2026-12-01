@@ -107,6 +107,7 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .rx-info{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:16px 18px}
 .rx-info h2{font:800 21px/1.2 Inter,sans-serif;margin-bottom:4px}.rx-mod{font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .rx-info h3{font:700 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);margin:14px 0 6px}
+:where(.rx-info) a:not([class]){color:#0f6a72}html[data-theme~="dark"] :where(.rx-info) a:not([class]){color:#7fd0d6}
 .rx-info ul{padding-left:18px}.rx-info li{margin:0 0 6px;font-size:14.5px}.rx-info p{font-size:14.5px}
 .rx-keys{list-style:none;padding:0!important}.rx-keys li{display:flex;gap:8px;align-items:center}
 .rx-keys i{font:800 11px/1 Inter,sans-serif;font-style:normal;background:var(--mk);color:#111;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;flex:none}

@@ -289,8 +289,8 @@
       // Atlas pull tabs (atlas-tools.js) need a 42 px gutter on tablets: keep whichever is wider
       A + " body>.atl-gut-l{padding-left:max(42px,var(--rc-edge))!important}" + A + " body>.atl-gut-r{padding-right:max(42px,var(--rc-edge))!important}",
       // top bar: brand at the left edge of the frame, menus at the right edge (the home page keeps its centered bar)
-      "@media (min-width:641px){html:not(" + HOME + "):not(" + TOUR + ") .site-header.rcm-nav{justify-content:flex-start!important;padding-left:var(--rc-edge)!important;padding-right:max(8px,calc(var(--rc-edge) - 11px))!important}",
-      "html:not(" + HOME + "):not(" + TOUR + ") .site-header.rcm-nav>.header-nav{margin-left:auto!important}}",
+      "@media (min-width:641px){html .site-header.rcm-nav{justify-content:flex-start!important;padding-left:var(--rc-edge)!important;padding-right:max(8px,calc(var(--rc-edge) - 11px))!important}",
+      "html .site-header.rcm-nav>.header-nav{margin-left:auto!important}}",
       // titles
       ":is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:" + H1L + "!important;line-height:1.06!important}",
       "@media (max-width:760px){:is(" + L + "," + A + "," + I + ") :is(.hero,.w-hero,.ash,.atlas-header) h1{font-size:clamp(28.8px,8.55vw,39.6px)!important}}",
@@ -358,6 +358,17 @@
         ".related-card,.jc-card,.jc-item,.dd-tool,.atl-sec,.atl-rc,.al-cat,.al-rc,.thumb-card,.kp-mc,.calc-card,.xpl,.lc-card)" +
         "{border-radius:14px!important;border-width:1px!important;border-style:solid!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important}",
       "html:not(" + HOME + "):not(" + TOUR + ") :is(.related-card,.dd-tool){border-color:rgba(127,140,160,.25)!important}",
+      // calm outlines (Dec 1 2026, Dr. Rivero: "The outline of the tiles hurts my eyes"): a card with no border color of
+      // its own got the text color (navy / near-white) on every side once the rule above made all four sides solid.
+      // Default every card to a quiet neutral line (a page's own border color still wins: :where has no weight).
+      ":root{--rc-card-bd:rgba(127,140,160,.22);--rc-ring:#1a6b72}html[data-theme~=dark]{--rc-card-bd:rgba(255,255,255,.10);--rc-ring:#7fd0d6}",
+      ":where(.guide-tile,.latest-card,.lib-nc,.pathway-tile,.how-to-card,.acad-track,.tc-branch,.tc-subtrack,.related-card,.jc-card,.jc-item,.dd-tool,.atl-sec,.atl-rc,.al-cat,.al-rc,.thumb-card,.kp-mc,.calc-card,.xpl,.lc-card){border-color:var(--rc-card-bd)}",
+      // guides index rows: neutral 1px outline, a thin category edge at reduced strength, a little air between rows;
+      // the category color shows on hover / keyboard focus, with a focus ring of at least 3:1
+      "html:not(" + HOME + "):not(" + TOUR + ") .guide-tile{border-color:var(--rc-card-bd)!important;border-left:3px solid color-mix(in srgb,var(--cat-color,#64748b) 45%,transparent)!important;margin-bottom:8px!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") .guide-tile:is(:hover,:focus-visible){border-color:color-mix(in srgb,var(--cat-color,#64748b) 55%,transparent)!important;border-left-color:var(--cat-color,#64748b)!important}",
+      "html[data-theme~=dark]:not(" + HOME + "):not(" + TOUR + ") .guide-tile:is(:hover,:focus-visible){border-color:color-mix(in srgb,var(--cat-color,#64748b) 45%,#fff 25%)!important;border-left-color:color-mix(in srgb,var(--cat-color,#64748b) 60%,#fff)!important}",
+      ":is(.guide-tile,.latest-card,.related-card,.calc-card,.lc-card,.jc-item):focus-visible{outline:2px solid var(--rc-ring)!important;outline-offset:2px!important}",
       "@media (hover:hover){html:not(" + HOME + "):not(" + TOUR + ") :is(.guide-tile,.latest-card,.lib-nc,.pathway-tile,.acad-track,.tc-branch,.tc-subtrack," +
         ".related-card,.jc-item,.dd-tool,.atl-sec,.atl-rc,.al-cat,.al-rc,.thumb-card,.kp-mc,.calc-card,.lc-card):hover" +
         "{transform:translateY(-2px)!important;box-shadow:0 10px 24px rgba(0,0,0,.18)!important}}",
@@ -370,7 +381,7 @@
       "html:not(" + HOME + "):not(" + TOUR + ") body>footer.atlas-footer>*{display:block!important;letter-spacing:normal!important}",
       "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer) :is(.footer-inner,p,div){text-align:center!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;justify-content:center!important;font:inherit!important}",
       // one top bar color on every page (some older guides set their own darker navy)
-      "html:not(" + HOME + "):not(" + TOUR + ") .site-header.rcm-nav{background:#1f3864!important;border-bottom:1px solid rgba(255,255,255,.08)!important}",
+      "html .site-header.rcm-nav{background:#1f3864!important;border-bottom:1px solid rgba(255,255,255,.08)!important}",
       // older guides' own section bars (.algo-nav, .toc) look and sit like the standard section bar (.nav-strip)
       "html:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc){background:var(--white,#fff)!important;border-bottom:1px solid var(--border,#d8dee8)!important;border-top:0!important;box-shadow:none!important;top:56px!important}",
       "html[data-theme~=dark]:not(" + HOME + "):not(" + TOUR + ") body>nav:is(.algo-nav,.toc){background:#141c2a!important;border-color:#2a3548!important}",
@@ -411,6 +422,10 @@
       "@media print{html body>.guide-toggle-bar{display:none!important}}",
       // phones: there is no margin wide enough, so the floating buttons slide away while you read (scrolling down)
       // and come back when you scroll up, stop near the end, or reach the top
+      // form fields: an outline of at least 3:1 against the page in every appearance (WCAG 1.4.11; Dec 1 2026 theme audit).
+      // Only the border color: fields drawn without a border keep none.
+      ":root{--rc-field-bd:#7a879b}html[data-theme~=dark]{--rc-field-bd:#8a96a8}",
+      ":is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden],[type=submit],[type=button],[type=reset],[type=image]),select,textarea){border-color:var(--rc-field-bd)!important}",
       ".rcm-fw{transition:opacity .25s,transform .25s}",
       "@media (max-width:640px){html.rcm-fw-hide .rcm-fw{opacity:0!important;pointer-events:none!important}}",
       "html.rcm-fw-hide .calc-nav-pill{opacity:0!important;pointer-events:none!important;transition:opacity .25s}",

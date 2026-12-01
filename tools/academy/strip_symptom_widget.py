@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 ACADEMY = Path(__file__).resolve().parents[2] / "academy"
-TAG_RE = re.compile(r'\n?[ \t]*<script[^>]*src="[^"]*symptom-checker-widget\.js"[^>]*></script>')
+TAG_RE = re.compile(r'\n?[ \t]*<script[^>]*src="[^"]*(?:symptom-checker-widget|symptom-widget\.[0-9a-f]{10})\.js"[^>]*></script>')
 
 
 def main():

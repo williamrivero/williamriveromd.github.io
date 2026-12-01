@@ -31,11 +31,18 @@ html[data-shade="epaper"] *::after {
 /* Frosted glass and blur turn to gray mud on e-ink. */
 html[data-shade="epaper"] * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
-/* Body text in true black; links stay identifiable even where muted color is hard to tell apart. */
-html[data-shade="epaper"] main p,
-html[data-shade="epaper"] main li,
-html[data-shade="epaper"] main td,
-html[data-shade="epaper"] main dd { color: #000; }
+/* Body text near-black through the page's own text tokens (every page family names them the same),
+   so text on colored panels (white on navy, red or orange headers) keeps the panel's own color.
+   html[...] (0,1,1) outranks the :root (0,1,0) token definitions. */
+html[data-shade="epaper"] {
+  --text: #0b0f14;
+  --text-mid: #1c232d;
+  --text-muted: #2a323d;
+  --text-faint: #3a4350;
+  --muted: #2a323d;
+  --ink: #0b0f14;
+}
+/* Links stay identifiable even where muted color is hard to tell apart. */
 html[data-shade="epaper"] main a:not([class]) { text-decoration: underline; text-underline-offset: 2px; }
 
 @media print {

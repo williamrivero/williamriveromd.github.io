@@ -22,6 +22,8 @@
     '.rcm-srch-pill{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;' +
     'color:var(--navy,#1f3864)!important;background:var(--bg,#f4f6f9);border:1px solid var(--border,#d6dde6)!important;}' +
     '.rcm-srch-pill:hover{background:var(--white,#fff);}' +
+    'html[data-theme~="dark"] .rcm-srch-pill{color:#e6ebf2!important;background:#1a2535;border-color:#3a4a63!important;}html[data-theme~="dark"] .rcm-srch-pill:hover{background:#22304a;}' +
+    'html[data-theme~="dark"] .rcm-srch-fab{background:#1a2535;color:#e6ebf2;border-color:#3a4a63;}' +
     '.rcm-srch-fab{position:fixed;right:24px;bottom:80px;z-index:9990;width:44px;height:44px;border-radius:50%;border:1px solid var(--border,#d6dde6);' +
     'background:var(--white,#fff);color:var(--navy,#1f3864);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);}' +
     '.rcm-srch-fab svg{width:20px;height:20px;}' +

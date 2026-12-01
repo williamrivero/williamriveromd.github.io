@@ -1674,16 +1674,8 @@ MASTER_CSS = """
   .fig-abbrevs dt { font-weight: 700; color: var(--text-mid); }
   .fig-abbrevs dd { margin: 0; color: var(--text-muted); }
 
-  /* ═══════════════════════════════════════════════════════════════════════════
-     Keep the floating Symptom-Checker FAB clear of the floating dark/light
-     toggle. Every guide now carries the floating dark widget at bottom:24px
-     right:24px (44px wide), so the FAB (default bottom:22px right:22px)
-     would collide. Shift it ~70px left so they sit side-by-side.
-  ═══════════════════════════════════════════════════════════════════════════ */
-  .sc-fab { right: 88px !important; }
-  @media (max-width: 600px) {
-    .sc-fab { right: 72px !important; bottom: 16px !important; }
-  }
+  /* Symptom-Checker button: placed and styled by assets/symptom-checker-widget.js itself (Dec 1 2026:
+     a 44 px round button stacked above the theme / language buttons), so no master-CSS rule here. */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      PRINT

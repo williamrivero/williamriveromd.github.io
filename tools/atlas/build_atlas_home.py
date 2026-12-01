@@ -103,7 +103,7 @@ html[data-theme~="dark"] .atl-main h2{color:#fff}
 .atl-sec-n{font:700 14px/1 Inter,system-ui,sans-serif;color:var(--muted)}
 .atl-sec-n b{font:800 20px/1 Inter,system-ui,sans-serif;color:var(--c)}
 .atl-sec-go{font:800 14.5px/1 Inter,system-ui,sans-serif;color:var(--c)}
-html[data-theme~="dark"] .atl-sec{--c:var(--cd)}
+html[data-theme~="dark"] .atl-sec>*{--c:var(--cd)}  /* on the children: the card's own inline --c would win over a rule on the card */
 .atl-find{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin:0 0 38px}
 .atl-find p{margin:0 0 12px;color:var(--text-mid);font-size:15px}
 .atl-q{display:flex;align-items:center;gap:10px;border:2px solid var(--border);border-radius:14px;padding:0 14px;background:var(--bg)}

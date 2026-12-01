@@ -5,8 +5,11 @@ patch_theme_modes.py — roll out Auto / Light / Dim / Dark site-wide.
 What it does (idempotent; safe to re-run after adding pages):
   1. Runs build_theme_dim.py to regenerate assets/theme-dim.css.
   2. Writes fingerprinted copies assets/theme.<hash>.js and
-     assets/theme-dim.<hash>.css (immutable-cached via _headers) and removes
-     stale fingerprints.
+     assets/theme-epaper.<hash>.css (immutable-cached via _headers) and removes
+     stale fingerprints. The Dim stylesheet keeps ONE stable name,
+     /assets/theme-dim.css (Cache-Control: no-cache in _headers): its rules are
+     scoped by stable source ids (see build_theme_dim.py), so rebuilding Dim
+     changes no page unless that page's own CSS changed.
   3. In every page that has dark-mode support, replaces the legacy pre-paint
      one-liner
 
@@ -29,6 +32,7 @@ Usage (repo root):
 import argparse
 import hashlib
 import json
+from collections import Counter
 import re
 import subprocess
 import sys
@@ -79,6 +83,33 @@ def fingerprint(src: Path, stem: str, ext: str) -> str:
     return f"/assets/{dst.name}"
 
 
+DIM_URL = "/assets/theme-dim.css"
+
+
+def prune_dim_fingerprints():
+    """Dim used to be fingerprinted (theme-dim.<hash>.css); it is now one stable file."""
+    for old in ASSETS.glob("theme-dim.*.css"):
+        if re.fullmatch(r"theme-dim\.[0-9a-f]{10}\.css", old.name):
+            old.unlink()
+
+
+def current_block(dry=False, rel=None):
+    """The bootstrap block with the current file names. With rel, the page's own Dim ids are filled in
+    (used by generators that write the block themselves, e.g. build_watch_pages.py)."""
+    if dry:
+        js, ep = "/assets/theme.HASH.js", "/assets/theme-epaper.HASH.css"
+    else:
+        js = fingerprint(ASSETS / "theme.js", "theme", "js")
+        ep = fingerprint(ASSETS / "theme-epaper.css", "theme-epaper", "css")
+        prune_dim_fingerprints()
+    block = BOOT.replace("__DIM__", DIM_URL).replace("__EPAPER__", ep).replace("__JS__", js)
+    if rel is not None:
+        gpath = ASSETS / "theme-dim-groups.json"
+        groups = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
+        block = block.replace("__G__", groups.get(rel, ""))
+    return block
+
+
 def iter_pages():
     for p in sorted(REPO.rglob("*.html")):
         rel = p.relative_to(REPO)
@@ -125,7 +156,12 @@ def patch_sw(block: str, dry: bool) -> str:
     js = SW_PATH.read_text(encoding="utf-8")
     if not SW_RE.search(js):
         return "sw.js has no RC_THEME marker (regenerate drug pages)"
-    payload = json.dumps({"boot": block, "legacy": LEGACY}, ensure_ascii=False).replace("</", "<\\/")
+    gpath = ASSETS / "theme-dim-groups.json"
+    groups = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
+    def fam(pre):   # most common Dim ids among the pages directly in that folder
+        c = Counter(v for k, v in groups.items() if k.startswith(pre) and k.count("/") == pre.count("/"))
+        return c.most_common(1)[0][0] if c else ""
+    payload = json.dumps({"boot": block, "legacy": LEGACY, "g": fam("drugs/"), "gs": fam("drugs/supplements/")}, ensure_ascii=False).replace("</", "<\\/")
     new = SW_RE.sub(lambda _: "var RC_THEME=" + payload + ";/*rc-theme*/", js, count=1)
     if new != js and not dry:
         SW_PATH.write_text(new, encoding="utf-8")
@@ -140,10 +176,7 @@ def main():
 
     if not args.dry_run:
         subprocess.run([sys.executable, str(REPO / "build_theme_dim.py")], check=True)
-    js = fingerprint(ASSETS / "theme.js", "theme", "js") if not args.dry_run else "/assets/theme.HASH.js"
-    css = fingerprint(ASSETS / "theme-dim.css", "theme-dim", "css") if not args.dry_run else "/assets/theme-dim.HASH.css"
-    ep = fingerprint(ASSETS / "theme-epaper.css", "theme-epaper", "css") if not args.dry_run else "/assets/theme-epaper.HASH.css"
-    block = BOOT.replace("__DIM__", css).replace("__EPAPER__", ep).replace("__JS__", js)
+    block = current_block(dry=args.dry_run)
 
     gpath = ASSETS / "theme-dim-groups.json"
     groups = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
@@ -157,7 +190,7 @@ def main():
     print(("DRY RUN — " if args.dry_run else "") + ", ".join(f"{k}: {v}" for k, v in sorted(tally.items())))
     if not args.page:
         print("drugs/sw.js: " + patch_sw(block, args.dry_run))
-    print(f"theme.js → {js}\ntheme-dim.css → {css}\ntheme-epaper.css → {ep}")
+    print("bootstrap: " + ", ".join(re.findall(r"/assets/theme[-a-z]*(?:\.[0-9a-f]{10})?\.(?:js|css)", block)))
 
 
 if __name__ == "__main__":

@@ -2901,7 +2901,9 @@ function fresh(hit){
     // Appearance themes: saved copies may predate the theme bootstrap or point at pruned theme files
     // (theme.<hash>.js, theme-dim.<hash>.css). Swap in the current bootstrap, keeping the page's own Dim groups.
     if(RC_THEME){
-      var m=u.match(/data-dimg','([^']*)'/),g=m?m[1]:(/rel="canonical" href="[^"]*\/drugs\/supplements\//.test(u)?'6':'0 1 2 3');
+      // Dim ids are stable per page family since Dec 1 2026 (RC_THEME.g / .gs); older saved copies carry retired group ids.
+      var sup=/rel="canonical" href="[^"]*\/drugs\/supplements\//.test(u),m=u.match(/data-dimg','([^']*)'/);
+      var g=(sup?RC_THEME.gs:RC_THEME.g)||(m?m[1]:'');
       var b=RC_THEME.boot.split('__G__').join(g);
       if(u.indexOf('<!-- rc-theme-boot -->')>=0)u=u.replace(/<!-- rc-theme-boot -->[\s\S]*?<!-- \/rc-theme-boot -->\n?/,function(){return b;});
       else if(u.indexOf(RC_THEME.legacy)>=0)u=u.split(RC_THEME.legacy).join('').replace(/<head[^>]*>\n?/i,function(x){return x+b;});

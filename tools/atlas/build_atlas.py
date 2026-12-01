@@ -362,7 +362,7 @@ def main():
             continue
         add("/" + ref.replace("../", "").lstrip("/"))
     files.pop(f"/assets/{name}", None); files[f"/assets/{name}"] = (h, len(js.encode()))
-    for pat in ("theme-dim.*.css", "theme-epaper.*.css"):
+    for pat in ("theme-dim.css", "theme-epaper.*.css"):
         for f in ASSETS.glob(pat):
             add("/assets/" + f.name)
     for icon in ICONS:
@@ -457,7 +457,7 @@ LANDCSS = (
     ".al-cat-b{display:flex;flex-direction:column;gap:2px;min-width:0}"
     ".al-cat-t{font:700 .92rem 'Inter',system-ui,sans-serif;color:var(--text)}"
     ".al-cat-d{font:500 .74rem/1.35 'Manrope',system-ui,sans-serif;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
-    ".al-cat-n{font:700 .8rem 'Inter',system-ui,sans-serif;color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);"
+    ".al-cat-n{font:700 .8rem 'Inter',system-ui,sans-serif;color:color-mix(in srgb,var(--c) 72%,#000);background:color-mix(in srgb,var(--c) 11%,transparent);"
     "border-radius:999px;padding:3px 9px;font-variant-numeric:tabular-nums}"
     ".al-3d{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:12px;margin:-8px 0 22px;padding:12px 16px;"
     "border-radius:12px;text-decoration:none;color:#fff;background:linear-gradient(110deg,#3e1c4f,#1f3864 60%,#0f5f66)}"
@@ -484,7 +484,7 @@ LANDCSS = (
     "[data-theme~=dark] .detail-steps li{border-bottom-color:#2a3548}"
     "[data-theme~=dark] .al-cat,[data-theme~=dark] .al-rc{border-color:#2f3b50}"
     "[data-theme~=dark] .al-cat-n{color:#fff;background:color-mix(in srgb,var(--c) 60%,#1a2535)}"
-    "[data-theme~=dark] .al-rc-k{color:color-mix(in srgb,var(--c) 45%,#fff)}"
+    "[data-theme~=dark] .al-rc-k{color:color-mix(in srgb,var(--c) 35%,#fff)}"
     "[data-theme~=dark] .al-cat:hover,[data-theme~=dark] .al-rc:hover{box-shadow:0 8px 22px rgba(0,0,0,.45)}"
     "@media(max-width:1100px){.al-cats{grid-template-columns:repeat(2,minmax(0,1fr))}}"
     "@media(max-width:900px){.header-text{padding-bottom:22px}"

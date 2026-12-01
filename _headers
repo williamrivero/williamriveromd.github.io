@@ -14,15 +14,29 @@
 /assets/guide-rail.*
   Cache-Control: public, max-age=31536000, immutable
 
+# Fingerprinted FDA Philippines registration chips in the guides (drug-avail.<hash>.js, written by patch_drug_chips.py)
+/assets/drug-avail.*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fingerprinted Symptom Checker button and its flyout data (symptom-widget.<hash>.js / .json, written by
+# patch_symptom_widget.py from data/symptom-checker.json and the unhashed
+# symptom-checker-widget.js, which keeps the short /assets/* cache below; the patterns never overlap)
+/assets/symptom-widget.*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Fingerprinted floating language switch (lang-float.<hash>.js, written by patch_lang_float.py)
 /assets/lang-float.*
   Cache-Control: public, max-age=31536000, immutable
 
-# Fingerprinted appearance themes (theme.<hash>.js, theme-dim.<hash>.css, written by patch_theme_modes.py)
+# Appearance themes (patch_theme_modes.py): theme.<hash>.js and theme-epaper.<hash>.css are fingerprinted;
+# the Dim stylesheet keeps one stable name (rules scoped by stable source ids), so it is always revalidated.
 /assets/theme.*
   Cache-Control: public, max-age=31536000, immutable
-/assets/theme-dim.*
+/assets/theme-epaper.*
   Cache-Control: public, max-age=31536000, immutable
+/assets/theme-dim.css
+  ! Cache-Control
+  Cache-Control: no-cache
 
 # Fingerprinted Academy highlights & notes (academy-notes.<hash>.js, written by tools/academy/apply_notes.py)
 /assets/academy-notes.*

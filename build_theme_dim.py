@@ -24,10 +24,22 @@ How it works
        - everything else (images, light cards, chips, shadows) is left alone.
   4. Emit the same selector with [data-shade="dim"] added — one attribute
      more specific, so it always wins over the Dark rule it shadows.
-  5. Rules found on every dark-mode page are global. All others are scoped
-     with [data-dimg~="<id>"] so a token defined on one page cannot leak into
-     another. assets/theme-dim-groups.json maps each page to its ids;
+  5. Every rule is scoped to the CSS SOURCE it came from, with
+     [data-dimg~="<id>"], so a token defined on one page cannot leak into
+     another. Source ids are STABLE: an inline <style> block is keyed by a hash
+     of its own text, a linked stylesheet or a shared script by its file name
+     (fingerprints stripped). A page's id list therefore changes only when its
+     own CSS changes, so rebuilding Dim never rewrites thousands of pages; the
+     pages load one stable /assets/theme-dim.css (revalidated, no-cache).
+     assets/theme-dim-groups.json maps each page to its ids;
      patch_theme_modes.py writes them into that page's bootstrap.
+  6. Sources: inline <style> blocks, local stylesheets the page links, and the
+     dark CSS that shared scripts inject at run time (site-nav frame, side rail,
+     share bar, Calculo, Schola, Paratus, Academy tools, language switch, Atlas
+     tools, Symptom Checker, Dosis ...), read from the string literals of every
+     local <script src> the page loads. Dark rules may be written
+     [data-theme="dark"], [data-theme~="dark"] / [data-theme~=dark] or
+     body.dark-mode; all are picked up.
 
 Re-run after adding guides that carry new dark-mode rules (idempotent):
 
@@ -37,6 +49,7 @@ Re-run after adding guides that carry new dark-mode rules (idempotent):
 
 import argparse
 import colorsys
+import hashlib
 import json
 import re
 import sys
@@ -46,10 +59,10 @@ REPO = Path(__file__).resolve().parent
 OUT = REPO / "assets" / "theme-dim.css"
 SKIP_DIRS = {".git", "node_modules", "tests", "scripts-qa", "blueprints", "docs"}
 
-DARK_ATTR = re.compile(r"\[data-theme=(['\"]?)dark\1\]")
-# Some stylesheets (Dosis drugdb.css, guides/index.html) mark dark mode with
-# body.dark-mode instead; their rules are picked up too.
-DARK_MARK = re.compile(r"\[data-theme=(['\"]?)dark\1\]|body\.dark-mode\b")
+DARK_ATTR = re.compile(r"\[data-theme~?=(['\"]?)dark\1\]")
+# Some stylesheets (Dosis drugdb.css) mark dark mode with body.dark-mode
+# instead; their rules are picked up too.
+DARK_MARK = re.compile(r"\[data-theme~?=(['\"]?)dark\1\]|body\.dark-mode\b")
 COLOR_RE = re.compile(
     r"#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3,4}\b"
     r"|rgba?\(\s*[\d.]+%?\s*,?\s*[\d.]+%?\s*,?\s*[\d.]+%?\s*(?:[,/]\s*[\d.]+%?\s*)?\)"
@@ -229,13 +242,26 @@ def split_decls(body):
     return res
 
 
+NOT_RE = re.compile(r":not\((?:[^()]|\([^()]*\))*\)")
+
+
+def is_dark_sel(sel):
+    """A selector for dark mode: the dark marker outside any :not(...) (html:not([data-theme="dark"]) is LIGHT)."""
+    return bool(DARK_MARK.search(NOT_RE.sub("", sel)))
+
+
 def dimify_selector(sel):
     return DARK_ATTR.sub(lambda m: m.group(0) + '[data-shade="dim"]', sel, count=1)
 
 
 # ── main ─────────────────────────────────────────────────────────────────────
+OUT_NAME = "/assets/theme-dim.css"     # stable name; pages revalidate it (no-cache in _headers)
 MAP_OUT = REPO / "assets" / "theme-dim-groups.json"
 LINK_RE = re.compile(r"<link[^>]+href=[\"']([^\"'?#]+\.css)[^\"']*[\"'][^>]*>", re.I)
+STYLE_RE = re.compile(r"<style[^>]*>(.*?)</style>", re.S | re.I)
+SCRIPT_RE = re.compile(r"<script\b[^>]*\bsrc=[\"']([^\"'?#]+\.js)[^\"']*[\"']", re.I)
+FPRINT = re.compile(r"\.[0-9a-f]{8,12}(?=\.(?:js|css)$)")
+SKIP_ASSETS = re.compile(r"/(theme|theme-dim|theme-epaper)(\.[0-9a-f]{10})?\.(js|css)$|/vendor/|pagefind")
 
 
 def page_key(path):
@@ -250,23 +276,186 @@ def iter_pages():
         yield path
 
 
-def page_css(path, css_cache):
-    """Inline <style> blocks plus local stylesheets the page links."""
-    text = path.read_text(encoding="utf-8", errors="ignore")
-    chunks = re.findall(r"<style[^>]*>(.*?)</style>", text, flags=re.S)
-    for href in LINK_RE.findall(text):
-        if href.startswith(("http:", "https:", "//")) or "theme-dim" in href:
+def short_id(prefix, text):
+    n = int(hashlib.sha1(text.encode("utf-8")).hexdigest(), 16)
+    a = "0123456789abcdefghijklmnopqrstuvwxyz"
+    o = ""
+    for _ in range(6):
+        n, r = divmod(n, 36)
+        o += a[r]
+    return prefix + o
+
+
+# ── CSS carried in JavaScript string literals ───────────────────────────────
+_ESC = {"n": "\n", "t": "\t", "r": "", "b": "", "f": "", "v": "", "0": ""}
+
+
+def _js_tokens(src):
+    """Tiny JS tokenizer: strings (value), identifiers, '+', and other punctuation.
+    Comments are skipped and regex literals are recognized well enough not to be
+    mistaken for strings."""
+    toks, i, n = [], 0, len(src)
+    prev_sig = "("
+    while i < n:
+        c = src[i]
+        if c in " \t\r\n":
+            i += 1
             continue
+        if src.startswith("//", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if src.startswith("/*", i):
+            j = src.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            continue
+        if c in "'\"`":
+            q, j, buf = c, i + 1, []
+            while j < n and src[j] != q:
+                ch = src[j]
+                if ch == "\\" and j + 1 < n:
+                    e = src[j + 1]
+                    if e == "u" and src[j + 2:j + 6].isalnum():
+                        try:
+                            buf.append(chr(int(src[j + 2:j + 6], 16)))
+                        except ValueError:
+                            pass
+                        j += 6
+                        continue
+                    if e == "x":
+                        try:
+                            buf.append(chr(int(src[j + 2:j + 4], 16)))
+                        except ValueError:
+                            pass
+                        j += 4
+                        continue
+                    if e == "\n":
+                        j += 2
+                        continue
+                    buf.append(_ESC.get(e, e))
+                    j += 2
+                    continue
+                if q == "`" and ch == "$" and j + 1 < n and src[j + 1] == "{":
+                    depth, j = 1, j + 2
+                    while j < n and depth:
+                        depth += {"{": 1, "}": -1}.get(src[j], 0)
+                        j += 1
+                    buf.append("\x00")          # interpolation: unknown value
+                    continue
+                buf.append(ch)
+                j += 1
+            toks.append(("s", "".join(buf)))
+            i = j + 1
+            prev_sig = "a"
+            continue
+        if c == "/" and prev_sig in "(,=:[!&|?{};+-*%<>~^" :
+            j, cls = i + 1, False
+            while j < n and src[j] != "\n":
+                ch = src[j]
+                if ch == "\\":
+                    j += 2
+                    continue
+                if ch == "[":
+                    cls = True
+                elif ch == "]":
+                    cls = False
+                elif ch == "/" and not cls:
+                    break
+                j += 1
+            i = j + 1
+            toks.append(("o", "re"))
+            prev_sig = "a"
+            continue
+        m = re.match(r"[A-Za-z_$][\w$]*", src[i:i + 80])
+        if m:
+            w = m.group(0)
+            toks.append(("i", w))
+            i += len(w)
+            prev_sig = "(" if w in ("return", "typeof", "case", "in", "of", "else") else "a"
+            continue
+        toks.append(("+" if c == "+" else "o", c))
+        prev_sig = c if c not in ")]}" else "a"
+        if c.isdigit() or c == ".":
+            prev_sig = "a"
+        i += 1
+    return toks
+
+
+def js_css(src):
+    """CSS text found in a script's string literals: '+'-joined chains are
+    joined (a variable holding a string literal is substituted; a chain with an
+    unknown value is split back into its own literals)."""
+    toks = _js_tokens(src)
+    consts = {}
+    for a in range(len(toks) - 3):
+        if toks[a][0] == "i" and toks[a][1] in ("var", "const", "let") and toks[a + 1][0] == "i" \
+                and toks[a + 2] == ("o", "=") and toks[a + 3][0] == "s" \
+                and (a + 4 >= len(toks) or toks[a + 4][0] != "+"):
+            consts[toks[a + 1][1]] = toks[a + 3][1]
+    units, i, n = [], 0, len(toks)
+    while i < n:
+        if toks[i][0] != "s":
+            i += 1
+            continue
+        chain, j = [toks[i]], i + 1
+        while j + 1 < n and toks[j][0] == "+" and toks[j + 1][0] in ("s", "i"):
+            chain.append(toks[j + 1])
+            j += 2
+        if all(t[0] == "s" or t[1] in consts for t in chain):
+            units.append("".join(t[1] if t[0] == "s" else consts[t[1]] for t in chain))
+        else:
+            units.extend(t[1] for t in chain if t[0] == "s")
+        i = j
+    out = []
+    for u in units:
+        if "{" in u and "}" in u and DARK_MARK.search(u) and "\x00" not in u:
+            out.append(u)
+    return "\n".join(out)
+
+
+def page_sources(path, text, file_cache):
+    """(id, css) for every CSS source a page uses: inline blocks, linked
+    stylesheets, and CSS injected by the local scripts it loads."""
+    out = []
+    for block in STYLE_RE.findall(text):
+        if DARK_MARK.search(block) or "color" in block:
+            out.append((short_id("i", block), block))
+
+    def local(href):
+        if href.startswith(("http:", "https:", "//", "data:")):
+            return None
         target = (REPO / href.lstrip("/")) if href.startswith("/") else (path.parent / href)
         try:
             target = target.resolve()
+            target.relative_to(REPO)
         except Exception:
-            continue
-        if target not in css_cache:
-            css_cache[target] = target.read_text(encoding="utf-8", errors="ignore") if target.is_file() else ""
-        chunks.append(css_cache[target])
-    return "".join(chunks)
+            return None
+        return target
 
+    for href in LINK_RE.findall(text):
+        if SKIP_ASSETS.search(href):
+            continue
+        t = local(href)
+        if not t:
+            continue
+        if t not in file_cache:
+            file_cache[t] = t.read_text(encoding="utf-8", errors="ignore") if t.is_file() else ""
+        name = FPRINT.sub("", t.relative_to(REPO).as_posix())
+        out.append((short_id("c", name), file_cache[t]))
+    for src in SCRIPT_RE.findall(text):
+        if SKIP_ASSETS.search(src):
+            continue
+        t = local(src)
+        if not t:
+            continue
+        key = ("js", t)
+        if key not in file_cache:
+            raw = t.read_text(encoding="utf-8", errors="ignore") if t.is_file() else ""
+            file_cache[key] = js_css(raw) if DARK_MARK.search(raw) else ""
+        if file_cache[key]:
+            name = FPRINT.sub("", t.relative_to(REPO).as_posix())
+            out.append((short_id("j", name), file_cache[key]))
+    return out
 
 
 def split_selectors(pre):
@@ -340,7 +529,7 @@ def dim_rules(css, memo):
                 continue
             if pre.startswith("@"):
                 continue
-            sels = [s for s in split_selectors(pre) if DARK_MARK.search(s)]
+            sels = [s for s in split_selectors(pre) if is_dark_sel(s)]
             if not sels:
                 base = base_text_rule(pre, body)
                 if base:
@@ -367,65 +556,49 @@ def dim_rules(css, memo):
     return out
 
 
-def scope(sel, group):
-    tag = '[data-shade="dim"]' + (f'[data-dimg~="{group}"]' if group else "[data-dimg]")
-    m = DARK_ATTR.search(sel)
+def scope(sel, ids):
+    if len(ids) == 1:
+        g = f'[data-dimg~="{ids[0]}"]'
+    else:
+        g = ":is(" + ",".join(f'[data-dimg~="{x}"]' for x in ids) + ")"
+    tag = '[data-shade="dim"]' + g
+    masked = NOT_RE.sub(lambda x: "_" * len(x.group(0)), sel)
+    m = DARK_ATTR.search(masked)
     if m:
         return sel[:m.end()] + tag + sel[m.end():]
     return 'html[data-theme="dark"]' + tag + " " + sel   # body.dark-mode rules
 
 
 def build():
-    """Rules shared by every dark-mode page are emitted globally; all others are
-    scoped to a group tag (data-dimg on <html>) so one page's tokens never leak
-    into another page that does not define them."""
-    css_cache, memo = {}, {}
-    rule_pages, order, dark_pages = {}, [], []
+    """Each Dim rule is scoped to the ids of the CSS sources it came from (see
+    the module docstring), so ids are stable across rebuilds and one page's
+    tokens never leak into another page that does not load that source."""
+    file_cache, memo = {}, {}
+    rule_ids, order = {}, []
+    page_groups = {}
     for path in iter_pages():
-        css = page_css(path, css_cache)
-        if not DARK_MARK.search(css):
-            continue
-        key = page_key(path)
-        dark_pages.append(key)
-        seen = set()
-        for r in dim_rules(css, memo):
-            if r in seen:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        ids = []
+        for sid, css in page_sources(path, text, file_cache):
+            rules = dim_rules(css, memo)
+            if not rules:
                 continue
-            seen.add(r)
-            if r not in rule_pages:
-                rule_pages[r] = []
-                order.append(r)
-            rule_pages[r].append(key)
-
-    n_all = len(dark_pages)
-    sets = {}
-    for r in order:
-        pages = rule_pages[r]
-        if len(pages) == n_all:
-            continue
-        sets.setdefault(frozenset(pages), None)
-    # biggest groups get the shortest ids
-    ranked = sorted(sets, key=lambda s: (-len(s), sorted(s)[0]))
-    def b36(n):
-        a = "0123456789abcdefghijklmnopqrstuvwxyz"
-        o = ""
-        while True:
-            n, r = divmod(n, 36)
-            o = a[r] + o
-            if n == 0:
-                return o
-    gid = {s: b36(i) for i, s in enumerate(ranked)}
-    page_groups = {k: [] for k in dark_pages}
-    for s, g in gid.items():
-        for k in s:
-            page_groups[k].append(g)
+            if sid not in ids:
+                ids.append(sid)
+            for r in rules:
+                if r not in rule_ids:
+                    rule_ids[r] = []
+                    order.append(r)
+                if sid not in rule_ids[r]:
+                    rule_ids[r].append(sid)
+        if ids:
+            page_groups[page_key(path)] = " ".join(ids)
 
     blocks, morder = {}, []
     for r in order:
         media, sels, decls = r
-        pages = rule_pages[r]
-        g = None if len(pages) == n_all else gid[frozenset(pages)]
-        rule = ",".join(scope(s, g) for s in sels) + "{" + decls + "}"
+        ids = sorted(rule_ids[r])
+        rule = ",".join(scope(s, ids) for s in sels) + "{" + decls + "}"
         if media not in blocks:
             blocks[media] = []
             morder.append(media)
@@ -435,8 +608,8 @@ def build():
     lines = [
         "/* theme-dim.css — GENERATED by build_theme_dim.py. Do not edit by hand.",
         "   Dim = html[data-theme=\"dark\"][data-shade=\"dim\"]: soft charcoal surfaces,",
-        "   text re-checked to WCAG AA. Page-specific rules are scoped with",
-        "   [data-dimg~=\"id\"] (set per page by the theme bootstrap). */",
+        "   text re-checked to WCAG AA. Every rule is scoped to the CSS source it came",
+        "   from with [data-dimg~=\"id\"] (stable ids, set per page by the theme bootstrap). */",
         'html[data-theme="dark"][data-shade="dim"]{color-scheme:dark}',
     ]
     count = 0
@@ -447,7 +620,7 @@ def build():
         for m in reversed(media):
             body = f"{m}{{\n{body}\n}}"
         lines.append(body)
-    groups = {k: " ".join(v) for k, v in sorted(page_groups.items()) if v}
+    groups = dict(sorted(page_groups.items()))
     return "\n".join(lines) + "\n", count, groups
 
 

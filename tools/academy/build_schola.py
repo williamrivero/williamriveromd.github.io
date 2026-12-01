@@ -105,7 +105,7 @@ SRC, SRCSET, HREF, REL, TYPE = ATTR("src"), ATTR("srcset"), ATTR("href"), ATTR("
 SCRIPT_RE = re.compile(r'<script\b[^>]*\bsrc\s*=\s*"([^"]+)"', re.I)
 LINK_RE = re.compile(r"<link\b[^>]*>", re.I)
 URL_RE = re.compile(r"url\(\s*['\"]?((?:\.\./|/)[^'\")\s]+)['\"]?\s*\)")
-THEME_RE = re.compile(r"/assets/theme[-a-z]*\.[0-9a-f]{10}\.(?:js|css)")
+THEME_RE = re.compile(r"/assets/theme[-a-z]*(?:\.[0-9a-f]{10})?\.(?:js|css)")
 
 
 def resources(text, page_url, small):

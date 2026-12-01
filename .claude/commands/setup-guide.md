@@ -184,7 +184,7 @@ python3 patch_hero_fetchpriority.py --guide <filename>
 python3 patch_hero_fullwidth.py --guide <filename>
 python3 patch_hero_maxwidth.py --guide <filename>
 python3 patch_image_lightbox.py --guide <filename>
-python3 patch_symptom_widget.py --guide <filename>      # floating Symptom-Checker widget (../assets/symptom-checker-widget.js)
+python3 patch_symptom_widget.py --guide <filename>      # floating Symptom-Checker button (../assets/symptom-widget.<hash>.js, fingerprinted from symptom-checker-widget.js)
 python3 patch_share_buttons.py --guide <filename>       # share bar under the hero byline + "Share this guide" panel (../assets/share-buttons.js)
 python3 patch_guide_rail.py --guide <filename>          # desktop side rail: References / Glossary / Share drawer (../assets/guide-rail.js; after share-buttons)
 python3 patch_mode_cls.py --guide <filename>

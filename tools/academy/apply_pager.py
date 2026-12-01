@@ -22,9 +22,9 @@ from pathlib import Path
 ACADEMY = Path(__file__).resolve().parents[2] / "academy"
 
 CSS = """<style id="academy-pager">
-.nc-nextprev.rca-pager{display:block;--pg-num:var(--teal);--pg-go:#c55a11;--pg-rule:var(--navy,#1f3864);--pg-done:var(--teal);--pg-cur:#c55a11;
+.nc-nextprev.rca-pager{display:block;--pg-num:var(--teal);--pg-go:#a84b0e;--pg-rule:var(--navy,#1f3864);--pg-done:var(--teal);--pg-cur:#a84b0e;
   border:1px solid var(--border);border-radius:16px;background:var(--white);padding:24px 26px 26px;margin:24px 0 12px;}
-html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f0915a;--pg-cur:#f0915a;--pg-rule:var(--text);}
+html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;--pg-rule:var(--text);}
 .rca-pager .rca-rail{display:flex;gap:5px;margin:0 0 9px !important;padding:0 !important;list-style:none;}
 .rca-pager .rca-rail li{flex:1;height:6px;border-radius:3px;background:var(--border);margin:0 !important;padding:0;}
 .rca-pager .rca-rail li.is-done{background:var(--pg-done);opacity:.85;}

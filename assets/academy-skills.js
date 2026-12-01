@@ -705,6 +705,7 @@
     '.rcm-sk-btn{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:7px 14px;border-radius:999px;border:1px solid var(--border,#cfd6de);background:var(--white,#fff);color:var(--text,#1a202c);cursor:pointer;}' +
     '.rcm-sk-btn:focus-visible,.rcm-sk-cell:focus-visible{outline:3px solid var(--gold,#b8962e);outline-offset:2px;}' +
     '.rcm-sk-go{background:var(--teal,#1a6b72);border-color:var(--teal,#1a6b72);color:#fff;}' +
+    'html[data-theme~="dark"] .rcm-sk-go{background:#0e4a50;border-color:#5fb8bf;color:#fff;}' +
     '.rcm-sk-quiet{background:transparent;}' +
     '.rcm-sk-danger{background:var(--red,#b91c1c);border-color:var(--red,#b91c1c);color:#fff;}' +
     '.rcm-sk-note-line{margin:10px 0 0;font-size:13px;color:var(--text-muted,#4a5568);}' +

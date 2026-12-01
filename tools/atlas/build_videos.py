@@ -152,6 +152,7 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .va-info{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:16px 18px}
 .va-info h2{font:800 21px/1.2 Inter,sans-serif;margin-bottom:4px}.va-mod{font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .va-info h3{font:700 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);margin:14px 0 6px}
+:where(.va-info) a:not([class]){color:#0f6a72}html[data-theme~="dark"] :where(.va-info) a:not([class]){color:#7fd0d6}
 .va-info ul{padding-left:18px}.va-info li{margin:0 0 6px;font-size:14.5px}.va-info p{font-size:14.5px}
 .va-vig{background:var(--bg);border-left:3px solid var(--accent);padding:8px 10px;border-radius:0 8px 8px 0;margin-top:8px}
 .va-notes{background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:12px;padding:10px 12px;margin-top:10px}

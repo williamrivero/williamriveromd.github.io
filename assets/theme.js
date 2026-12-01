@@ -53,31 +53,62 @@
     return systemDark() ? 'dark' : byClock();
   }
 
-  function ensureDimCss() {
-    if (document.getElementById('rc-dim-css') || !window.__RC_DIM_CSS) return;
-    var l = document.createElement('link');
-    l.id = 'rc-dim-css';
-    l.rel = 'stylesheet';
-    l.href = window.__RC_DIM_CSS;
-    document.head.appendChild(l);
+  // Insert the Dim / E-paper stylesheet at ONE fixed spot, the same place the
+  // pre-paint bootstrap writes it (right after the rc-theme-boot <script>, just
+  // before the theme.<hash>.js tag), so a tap and a reload give the same cascade.
+  function anchor() {
+    var s = document.querySelector('script[src*="/assets/theme."]');
+    return s && s.parentNode ? s : null;
   }
-
-  function ensureEpaperCss() {
-    if (document.getElementById('rc-epaper-css') || !window.__RC_EPAPER_CSS) return;
-    var l = document.createElement('link');
-    l.id = 'rc-epaper-css';
+  function ensureCss(id, href) {
+    if (!href) return;
+    var l = document.getElementById(id), a = anchor();
+    if (l) {
+      // Moved into place if an older copy of this script appended it elsewhere.
+      if (a && l.nextElementSibling !== a && !(l.nextElementSibling && /^rc-(dim|epaper)-css$/.test(l.nextElementSibling.id))) a.parentNode.insertBefore(l, a);
+      return;
+    }
+    l = document.createElement('link');
+    l.id = id;
     l.rel = 'stylesheet';
-    l.href = window.__RC_EPAPER_CSS;
-    document.head.appendChild(l);
+    l.href = href;
+    if (a) a.parentNode.insertBefore(l, a); else document.head.appendChild(l);
+  }
+  function ensureDimCss() { ensureCss('rc-dim-css', window.__RC_DIM_CSS); }
+  function ensureEpaperCss() { ensureCss('rc-epaper-css', window.__RC_EPAPER_CSS); }
+  // Fetch the Dim / E-paper files in the background so the first tap is instant.
+  function prefetch() {
+    var urls = [window.__RC_DIM_CSS, window.__RC_EPAPER_CSS];
+    for (var i = 0; i < urls.length; i++) {
+      var u = urls[i];
+      if (!u || document.querySelector('link[href="' + u + '"]')) continue;
+      var l = document.createElement('link');
+      l.rel = 'prefetch';
+      l.as = 'style';
+      l.href = u;
+      document.head.appendChild(l);
+    }
   }
   function isDark(t) { return t === 'dim' || t === 'dark'; }
 
   function inSync(t) {
     var dark = d.getAttribute('data-theme') === 'dark';
     var shade = d.getAttribute('data-shade') || '';
+    var b = document.body;
+    if (b && (b.classList.contains('dark-mode') !== isDark(t) || b.classList.contains('dark'))) return false;
     if (t === 'light') return !dark && !shade;
     if (t === 'epaper') return !dark && shade === 'epaper';
     return dark && (shade === 'dim') === (t === 'dim');
+  }
+
+  // Pages whose own CSS keys dark mode on body.dark-mode (Dosis, older pages)
+  // follow the resolved theme too; body.dark is a dead legacy class.
+  function syncBody(t) {
+    var b = document.body;
+    if (!b) return;
+    var on = isDark(t);
+    if (b.classList.contains('dark-mode') !== on) b.classList.toggle('dark-mode', on);
+    if (b.classList.contains('dark')) b.classList.remove('dark');
   }
 
   function setAttrs(t, m) {
@@ -88,7 +119,8 @@
       d.setAttribute('data-theme', 'dark');
       if (t === 'dim') d.setAttribute('data-shade', 'dim'); else d.removeAttribute('data-shade');
     }
-    d.setAttribute('data-theme-mode', m);
+    if (d.getAttribute('data-theme-mode') !== m) d.setAttribute('data-theme-mode', m);
+    syncBody(t);
   }
 
   function updateUi(m, t) {
@@ -185,17 +217,28 @@
     }).observe(d, { attributes: true, attributeFilter: ['data-theme', 'data-shade'] });
   } catch (e) {}
 
-  // Auto mode follows the clock and the system setting live.
-  function refreshIfAuto() { if (getMode() === 'auto' && !inSync(resolve('auto'))) apply(); }
-  setInterval(refreshIfAuto, 60000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshIfAuto(); });
+  // Catch up whenever the page may be out of date: Auto following the clock or
+  // the system setting, a choice made in another tab, or a page restored from
+  // the back/forward cache after the choice changed elsewhere. Every mode.
+  function refresh() {
+    var m = getMode();
+    if (!inSync(resolve(m)) || d.getAttribute('data-theme-mode') !== m) apply();
+  }
+  setInterval(function () { if (getMode() === 'auto') refresh(); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
+  window.addEventListener('focus', refresh);
   try {
     var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(refreshIfAuto);
+    (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(refresh);
   } catch (e) {}
-  window.addEventListener('storage', function (e) { if (e.key === KEY) apply(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) refresh(); });
 
   apply();
   document.addEventListener('DOMContentLoaded', function () { window.toggleDark = cycle; apply(); });
-  window.addEventListener('load', function () { window.toggleDark = cycle; updateUi(getMode(), resolve(getMode())); });
+  window.addEventListener('load', function () {
+    window.toggleDark = cycle;
+    updateUi(getMode(), resolve(getMode()));
+    (window.requestIdleCallback || function (f) { setTimeout(f, 1500); })(prefetch);
+  });
 })();
