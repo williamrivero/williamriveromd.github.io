@@ -3290,7 +3290,8 @@ def render_price_block(slug, g, ctx: Ctx) -> str:
             if src:
                 srcs.setdefault(src, us_date_str(e.get("source_date") or e.get("as_of")))
             trs.append(f'<tr><td>{esc(e.get("dosage_form_strength") or e.get("product") or e.get("description") or "")}</td>'
-                       f'<td>{esc(price)}{"<span class=dd-sub>Reference " + esc(peso(ref)) + "</span>" if ref not in (None, "") and e.get("price_type") == "dpri_range" else ""}</td>'
+                       f'<td>{esc(price)}{"<span class=dd-sub>Reference " + esc(peso(ref)) + "</span>" if ref not in (None, "") and e.get("price_type") == "dpri_range" else ""}'
+                       f'{"<span class=dd-sub>Median " + esc(peso(e["median_price"])) + "</span>" if isinstance(e.get("median_price"), (int, float)) else ""}</td>'
                        f'<td>{esc(e.get("unit") or "")}</td><td>{esc(TYPES.get(ws(e.get("price_type")), ws(e.get("price_type"))))}</td></tr>')
         notes = []
         for e in pe:

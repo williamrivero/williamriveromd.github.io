@@ -5,14 +5,15 @@ Inputs (tools/drugdb/sources/):
   raw/DPRI-<edition>.txt               pdftotext -layout of a DOH Drug Price Reference Index booklet
                                        (currently the 2021, 9th edition, hosted by DOH CHD-CAR)
   gamot_fixed_fee_*.tsv                PhilHealth GAMOT fixed fee schedule (PC2025-0013 Annex A.2 + PC-2026-0018 additions)
-  dpri_<edition>.tsv  (optional)       a newer DPRI edition exported from dpri.doh.gov.ph on a Philippine connection,
-                                       columns: drugname, price_low, price_high[, reference_price] (see SOURCES.md)
+  dpri_<edition>.tsv                   a newer DPRI edition: the 2026 booklet extracted by extract_dpri_booklet.py, or an export
+                                       from dpri.doh.gov.ph; columns: drugname, price_low, price_high[, median_price[, mwp]]
+                                       (see SOURCES.md). For a generic with rows in a newer edition, its 2021 rows are dropped.
 
 Output: data/drugs/prices.json
   {slug: [{dosage_form_strength, price_low, price_high, unit, currency: "PHP", price_type, source, source_date,
            reference_price?, notes?}]}
 price_type: "dpri_range" (DOH procurement price range, lowest-highest), "dpri_reference" (single DOH reference
-price, no range published), or "philhealth_gamot_fixed_fee" (PhilHealth reimbursement per unit dispensed).
+price, no range published; 2021 only), or "philhealth_gamot_fixed_fee" (PhilHealth reimbursement per unit dispensed).
 These are public-procurement and reimbursement benchmarks, not retail drugstore prices.
 
 Usage: python3 tools/drugdb/build_prices.py [--report]
@@ -45,6 +46,7 @@ UNIT_WORDS = ["prefilled syringe", "pre-filled syringe", "pre-filled pen", "supp
               "ampule", "ampul", "vial", "bottle", "bag", "tube", "syringe", "pen", "cartridge", "nebule", "patch",
               "inhaler", "canister", "dispenser", "kit", "pack", "jar", "can", "lozenge", "ovule", "implant", "ring",
               "device", "pouch", "cassette", "piece"]
+DISTINCT = {"dinitrate", "mononitrate"}   # salt-like words the resolver ignores that name a different drug
 NUM = r"\d{1,3}(?:,\d{3})*\.\d{2}"
 
 
@@ -120,12 +122,24 @@ def parse_dpri(path):
     return out
 
 
+# 2026 booklet headings that name a registry generic differently (typos, word order, missing "solution")
+PRICE_NAME_FIXES = [
+    (r"^ANTITHYMOCITE IMMUNOGLOBULIN.*", "Antithymocyte Immunoglobulin"),
+    (r"^BALANCED MULTIPLE (MAINTENANCE|REPLACEMENT) SOLUTON$", r"Balanced Multiple \1 Solution"),
+    (r"^ISOPHANE HUMAN INSULIN/NPH HUMAN INSULIN.*", "Isophane Insulin Human"),
+    (r"^ACETATED RINGER'S$", "Acetated Ringer's Solution"), (r"^HYPERTONIC LACTATE$", "Hypertonic Lactate Solution"),
+    (r"^ISOTONIC ELECTROLYTE$", "Isotonic Electrolyte Solution"), (r"^INTRAOCULAR IRRIGATING$", "Intraocular Irrigating Solution"),
+    (r"^TRACE ELEMENTS$", "Trace Elements Concentrated Solution"), (r"^PERITONEAL DIALYSIS$", "Peritoneal Dialysis Solution"),
+    (r"^PNEUMOCOCCAL POLYVALENT VACCINE$", "Pneumococcal Vaccine Polyvalent"),
+    (r"^RABIES VACCINE - CHICK EMBRYO CELL.*", "Purified Chick Embryo Cell Culture Rabies Vaccine"),
+]
 FORM_TAIL = re.compile(r"\s+(eye drops solution|eye drops|ear drops|eye ointment|ophthalmic ointment|cream|ointment|lotion|"
                        r"gel|tablet|capsule|syrup|suspension|solution|lyophilized powder|powder)\s*$", re.I)
 
 
 def dpri_name(desc):
     """Generic name part of a DPRI drug description, with list-style prefixes and dosage-form words removed."""
+    desc = re.sub(r"\s*\{(Access|Watch|Reserve)\}", "", desc)            # WHO AWaRe tags in the 2026 booklet
     name, _ = split_name(re.sub(r"^I\.V\. Fluids,\s*", "", desc))
     for pat, rep in [(r"^Vaccine, (.*)$", r"\1 Vaccine"),
                      (r"^Serum, (.*?)( \(.*)?$", r"\1 serum"), (r"^Insulin, (.*)$", r"\1 Insulin"),
@@ -135,6 +149,27 @@ def dpri_name(desc):
             name = re.sub(pat, rep, name)
             break
     name = re.sub(r"\s+equiv\.?( to)?$", "", name, flags=re.I)
+    toks = name.split()
+    if toks and re.fullmatch(r"[A-Z0-9%.,'/()+\-]+", toks[0]) and re.search(r"[A-Z]{3}", name):
+        # 2026 booklet style: GENERIC NAME in capitals, then the form in mixed case ("SALBUTAMOL MDI:",
+        # "CALCIUM CARBONATE tablet or chewable tablet", "ZINC SULFATE solution"): keep the capitals only
+        keep = []
+        for t in toks:
+            if re.search(r"[a-z]", t) and t not in ("+",):
+                break
+            keep.append(t)
+            if t.endswith(":"):
+                break
+        name = " ".join(keep)
+        name = re.sub(r"(\s+(DPI|MDI|INJ\.?|INFUSION|INHALATION|SOLUTION|TABLET|CAPSULE|SYRUP|DROPS|CREAM|USP|GRADE|"
+                      r"SOLUTION FOR IV INFUSION|FOR IV INFUSION|FOR|IV)\b:?)+\s*$", "", name.rstrip(": ")).rstrip(": ")
+        name = re.sub(r"\s*:\s*$", "", name)
+        if name.count(")") > name.count("("):
+            name = name.replace(")", "")
+        for pat, rep in PRICE_NAME_FIXES:
+            if re.match(pat, name):
+                name = re.sub(pat, rep, name)
+                break
     prev = None
     while prev != name:
         prev, name = name, FORM_TAIL.sub("", name)
@@ -145,15 +180,22 @@ def main(args):
     res = Resolver()
     prices, unmatched = {}, []
 
-    def add(name, entry):
+    newer = {}                                   # slug -> rows from a newer DPRI edition (dpri_*.tsv)
+    stats = {}                                   # tsv basename -> [rows, matched rows]
+
+    def add(name, entry, bucket=None):
         primary, matches = res.resolve(name)
         if primary == "unknown":
             unmatched.append(name)
-            return
+            return False
         if primary not in res.generics:
             unmatched.append(f"{primary} <- {name}")
+        words = set(re.findall(r"[a-z]+", name.lower()))
         for slug in [primary] + [m for m in matches if m != primary]:
-            prices.setdefault(slug, []).append(dict(entry))
+            if (set(slug.split("-")) & DISTINCT) - words:
+                continue                         # isosorbide dinitrate and mononitrate are different drugs
+            (prices if bucket is None else bucket).setdefault(slug, []).append(dict(entry))
+        return primary in res.generics
 
     n_dpri = 0
     for r in parse_dpri(DPRI_2021["txt"]):
@@ -184,31 +226,53 @@ def main(args):
         add(mol, e)
         n_gamot += 1
 
-    # optional newer DPRI exports (e.g. dpri_2026.tsv fetched on a Philippine connection)
+    # newer DPRI editions (dpri_2026.tsv: the 2026 booklet, extracted by extract_dpri_booklet.py)
+    newer_meta = []
     for path in sorted(glob.glob(os.path.join(SRC, "dpri_*.tsv"))):
-        meta = {}
+        meta, n, ok = {}, 0, 0
         for line in open(path, encoding="utf-8"):
             if line.startswith("#"):
                 k, _, v = line[1:].partition(":")
-                meta[k.strip()] = v.strip()
+                meta.setdefault(k.strip(), v.strip())
                 continue
             cols = line.rstrip("\n").split("\t")
             if len(cols) < 3 or cols[0] == "drugname":
                 continue
             desc, lo, hi = cols[0], float(cols[1].replace(",", "")), float(cols[2].replace(",", ""))
-            name = dpri_name(desc)
-            add(name, {"dosage_form_strength": desc, "price_low": lo, "price_high": hi, "unit": unit_of(desc),
-                       "currency": "PHP", "price_type": "dpri_range", "source": meta.get("source", os.path.basename(path)),
-                       "source_date": meta.get("date", "")})
+            med = float(cols[3].replace(",", "")) if len(cols) > 3 and cols[3].strip() else None
+            mwp = len(cols) > 4 and cols[4].strip().lower() == "yes"
+            e = {"dosage_form_strength": desc, "price_low": lo, "price_high": hi, "unit": unit_of(desc),
+                 "currency": "PHP", "price_type": "dpri_range", "source": meta.get("source", os.path.basename(path)),
+                 "source_date": meta.get("date", "")}
+            if med is not None:
+                e["median_price"] = med
+            notes = ["Range = lowest–highest price in 2025 government procurement (DOH regional offices, specialty and retained hospitals), with the median below it. "
+                     "Under the 2026 interim DPRI, procuring entities may budget up to the highest price plus 6.8% for 2026–2027 inflation (DOH DC 2026-0313)."]
+            if mwp:
+                notes.append("Highest price based on the Maximum Wholesale Price (MWP)")
+            e["notes"] = notes
+            n += 1
+            ok += bool(add(dpri_name(desc), e, newer))
+        stats[os.path.basename(path)] = {"rows": n, "matched_rows": ok, "unmatched_rows": n - ok}
+        newer_meta.append((meta.get("source", os.path.basename(path)), meta.get("date", "")))
+    superseded = 0
+    for slug, rows in newer.items():
+        old = prices.get(slug, [])
+        keep = [e for e in old if not e["price_type"].startswith("dpri")]
+        superseded += len(old) - len(keep)
+        prices[slug] = keep + rows
 
     for v in prices.values():
         v.sort(key=lambda e: (e["source_date"]), reverse=True)
     result = {"_meta": {
         "description": "Philippine government medicine price references keyed by generic slug: DOH Drug Price Reference Index (procurement) and PhilHealth GAMOT fixed fees (reimbursement). Not retail prices.",
-        "sources": [DPRI_2021["source"], GAMOT["source"]],
-        "as_of": {"dpri": DPRI_2021["date"], "philhealth_gamot": GAMOT["date"]},
+        "sources": [m[0] for m in newer_meta] + [DPRI_2021["source"], GAMOT["source"]],
+        "as_of": {"dpri": newer_meta[-1][1] if newer_meta else DPRI_2021["date"], "dpri_2021": DPRI_2021["date"],
+                  "philhealth_gamot": GAMOT["date"]},
+        "note": "For a generic priced in a newer DPRI edition, its 2021 DPRI rows are dropped; generics absent from the newer edition keep their 2021 rows.",
         "built_by": "tools/drugdb/build_prices.py", "see": "data/drugs/SOURCES.md",
-        "counts": {"generics": len(prices), "dpri_rows": n_dpri, "gamot_rows": n_gamot,
+        "counts": {"generics": len(prices), "dpri_2021_rows": n_dpri, "dpri_2021_rows_superseded": superseded,
+                   "dpri_newer": stats, "gamot_rows": n_gamot,
                    "matched_to_generics_json": sum(1 for k in prices if k in res.generics)}}}
     result.update(dict(sorted(prices.items())))
     with open(os.path.join(REPO, "data", "drugs", "prices.json"), "w", encoding="utf-8") as f:

@@ -18,8 +18,8 @@ tools/drugdb/guide_drug_overrides.json and is carried on the entry as
   "v": "reg" | "nr"  (verified registered / verified not registered), "vs": source, "vd": date checked (YYYY-MM-DD),
   "vu": source URL, "vn": note, "vr": registration number(s).
 
-No clinical content: registration counts, dosage forms, dispensing category, PNF listing and the DOH DPRI 2021
-government procurement reference price (not a retail price), all from data/drugs/.
+No clinical content: registration counts, dosage forms, dispensing category, PNF listing and the DOH DPRI
+government procurement reference price (2026 edition; 2021 where a medicine is not in it) (not a retail price), all from data/drugs/.
 
   python3 tools/drugdb/build_drug_availability.py
   python3 tools/drugdb/build_drug_availability.py --check     # exit 1 if drugs/availability.json is stale
@@ -101,18 +101,27 @@ def registry_as_of(reg) -> str:
 
 
 def price_line(rows) -> str:
-    best = None
-    for r in rows or []:
-        v = r.get("reference_price") or r.get("price_low")
-        if r.get("price_type", "").startswith("dpri") and v:
-            if best is None or v < (best.get("reference_price") or best.get("price_low")):
-                best = r
+    """Lowest DPRI reference across a generic's preparations, from the newest DPRI edition it appears in:
+    the 2021 reference (median ceiling), or the 2026 median (the 2026 interim edition publishes lowest/median/highest)."""
+    dpri = [r for r in rows or [] if r.get("price_type", "").startswith("dpri")]
+    if not dpri:
+        return ""
+    newest = max(r.get("source_date") or "" for r in dpri)
+    best, bv = None, None
+    for r in dpri:
+        if (r.get("source_date") or "") != newest:
+            continue
+        v = r.get("reference_price") or r.get("median_price") or r.get("price_low")
+        if v and (bv is None or v < bv):
+            best, bv = r, v
     if not best:
         return ""
-    v = best.get("reference_price") or best.get("price_low")
     unit = (best.get("unit") or "").strip()
     form = re.sub(r"\s+", " ", best.get("dosage_form_strength") or "").strip()
-    return f"₱{v:,.2f} {unit}".strip() + (f" ({form})" if form else "")
+    kind = "reference" if best.get("reference_price") else "median" if best.get("median_price") else "lowest"
+    tag = f"DPRI {newest[:4]} {kind}" if newest else ""
+    inner = "; ".join(x for x in (form, tag) if x)
+    return f"₱{bv:,.2f} {unit}".strip() + (f" ({inner})" if inner else "")
 
 
 def build() -> dict:

@@ -27,6 +27,10 @@ Pages may link out to them only.
 | PhilHealth Circular PC-2026-0018, Annex A.i (GAMOT List), the **current** list | 81 molecules; master copy stamped October 13, 2026 | https://www.philhealth.gov.ph/circulars/2026/PC-2026-0018.pdf | Adds tobramycin + dexamethasone, losartan + hydrochlorothiazide, and first-line anti-TB drugs (ethambutol; isoniazid + rifampicin; isoniazid + rifampicin + pyrazinamide; isoniazid + rifampicin + pyrazinamide + ethambutol). `gamot_source` cites this circular; `gamot_listed_since` gives the date of the circular that first listed the molecule. |
 | GAMOT Fixed Fee Schedule (Annex A.2 of both circulars) | 242 rows (2025) and 249 rows (2026) | both PDFs | Also sets `philhealth_gamot` for molecules priced there. |
 
+On December 1, 2026 Dr. Rivero supplied `PNF-EML_11022022.pdf` from his Downloads folder; it is byte-identical
+(SHA-256 `92d13995…6309`) to `tools/drugdb/sources/raw/PNF-EML_11022022.pdf` already used above, so `pnf.json` was
+not rebuilt.
+
 The hand transcriptions live in `tools/drugdb/sources/pnf_additions.json`, `gamot_list.json` and
 `gamot_fixed_fee_pc2025-0013.tsv` / `gamot_fixed_fee_pc2026-0018_additions.tsv`. Each one names its source document.
 The PhilHealth PDFs are scans with a poor text layer, so prices were read from the page images (fees are always
@@ -46,38 +50,47 @@ for clinical practice guidelines). All are in `tools/drugdb/sources/raw/`.
 
 | Source | Edition / as-of date | URL | `price_type` |
 |---|---|---|---|
+| DOH Drug Price Reference Index (DPRI) 2026, 14th edition (interim), the **current** edition | As of June 26, 2026 (booklet file date; prices from 2025 government procurement) | https://dpri.doh.gov.ph/ (booklet PDF `1063094572-2026-DPRI-Booklet-AsofJune26.pdf`, downloaded by Dr. Rivero from the DOH site and imported on December 1, 2026) | `dpri_range`: `price_low`–`price_high` is the lowest–highest recorded procurement price and `median_price` the median, as the booklet prints them. Under DOH DC 2026-0303 / DC 2026-0313 the range replaces the median benchmark, and procuring entities may budget up to the highest price plus 6.8% (2026–2027 inflation). One row (trastuzumab 150 mg) has its highest price based on the MWP; it carries a note. For a generic with any 2026 row, its 2021 DPRI rows are dropped; generics absent from the 2026 booklet keep their 2021 rows. |
 | DOH Drug Price Reference Index (DPRI), 9th edition | 2021 (as of September 17, 2021); based on 2019–2020 government purchase orders | https://caro.doh.gov.ph/wp-content/uploads/2021/09/2021DPRI-as-of-9-17-2021.pdf (hosted by DOH CHD–Cordillera) | `dpri_range`: `price_low`–`price_high` is the lowest–highest procurement price, and `reference_price` is the 2021 DPRI ceiling (median). The highest price is usable only in GIDA areas. `dpri_reference` is a single published price with no range; `price_low` = `price_high` = reference. Footnote markers become `notes` (COBAC 2020 price, MWP-based, no inflation allowance). |
 | PhilHealth GAMOT Fixed Fee Schedule (PC-2026-0018 Annex A.2, 249 preparations) | 2026 (master copy stamped October 13, 2026) | https://www.philhealth.gov.ph/circulars/2026/PC-2026-0018.pdf | `philhealth_gamot_fixed_fee`: the PhilHealth payment per unit dispensed. `price_low` = `price_high`. 242 rows were transcribed from the scanned PC2025-0013 annex (`gamot_fixed_fee_pc2025-0013.tsv`), and the 7 anti-TB rows from PC-2026-0018 (`gamot_fixed_fee_pc2026-0018_additions.tsv`). Every other fee in PC-2026-0018 was compared, in order, with its text layer and is unchanged. |
 
 All prices are PHP and VAT-inclusive as published. `unit` is taken from the preparation wording ("per tablet",
 "per vial", "per bottle"; "per unit" when none is stated).
 
-### The current DPRI edition is not yet in `prices.json`
+### DPRI 2026 import (December 1, 2026)
 
-The newest edition is the **2026 Interim DPRI, 14th edition**. Its legal basis is DOH Department Circular
-2026-0303 (June 10, 2026), which sets the interim framework: a lowest-to-highest price range instead of a
-median, with up to 6.8% added for 2026–2027 inflation. DC 2026-0313 (June 16, 2026) released the electronic
-edition. Both circulars are in `tools/drugdb/sources/raw/`. The 14th edition is published **only** on
-https://dpri.doh.gov.ph/, which returns HTTP 403 to GitHub's servers and to this sandbox. It needs a
-Philippine connection.
-
-On a Philippine connection, export the table to `tools/drugdb/sources/dpri_2026.tsv` with these header lines:
+The DPRI website returns HTTP 403 outside the Philippines, so Dr. Rivero downloaded the 2026 booklet himself.
+`tools/drugdb/extract_dpri_booklet.py <booklet.pdf> tools/drugdb/sources/dpri_2026.tsv` reads the price table
+(booklet pages 2–27, PDF pages 4–28; pdfplumber, text layer, no OCR) into the TSV, with these header lines:
 
 ```
-# source: DOH Drug Price Reference Index 2026 (Interim, 14th edition), DC 2026-0313; https://dpri.doh.gov.ph/
-# date: 2026-06-16
-drugname	price_low	price_high
-Amlodipine 5 mg Tablet	0.20	2.68
+# source: DOH Drug Price Reference Index (DPRI) 2026, 14th edition (interim; 2025 procurement data); https://dpri.doh.gov.ph/
+# date: 2026-06-26
+drugname	price_low	price_high	median_price	mwp
+AMLODIPINE 5 mg tablet (as besilate / camsylate)	0.18	4.50	0.29
 ```
 
-Then rerun `python3 tools/drugdb/build_prices.py`. It picks up any `dpri_*.tsv` automatically.
+All 798 entries were extracted (the booklet states "Total Entries: 798"); each row passed lowest ≤ median ≤ highest,
+and 24 rows were checked by hand against the page images (among them spironolactone 25 and 50 mg, losartan 50 and
+100 mg, losartan + hydrochlorothiazide, amlodipine 5 and 10 mg, epoetin alfa (3 rows), iron sucrose, sevelamer,
+calcium carbonate (3 rows), atorvastatin, enalapril, enoxaparin, apixaban, aspirin, sacubitril/valsartan and sodium
+bicarbonate). All prices are per unit as printed (per tablet, vial, ampule, bottle, syringe); the booklet has no
+per-box prices. 752 rows match a registry generic; the other 46 (mostly IV fluids and parenteral nutrition, vaccines,
+contrast media, lipids, enteral nutrition, vitamin B1 + B6 + B12) are kept under their own slug and appear on no page;
+`python3 tools/drugdb/build_prices.py --report` lists them. Empagliflozin, dapagliflozin, finerenone and calcitriol are
+not in the 2026 booklet (calcitriol keeps its 2021 row). The booklet also prints a Maximum Wholesale / Retail Price
+(MWP/MRP) list and DOH Central Office procurement contracts (PDF pages 29–37); neither is imported.
+
+Then rerun `python3 tools/drugdb/build_prices.py` (it reads any `dpri_*.tsv`) and
+`python3 tools/drugdb/build_drug_availability.py` (the "PH" chips in the guides now show the 2026 median, else the
+2021 reference). A future edition: export to `dpri_<year>.tsv` with the same columns.
 
 ## Documents that need a Philippine connection
 
 | What | URL | Status from GitHub Actions / sandbox |
 |---|---|---|
 | Live electronic PNF (ePNF), the authoritative current list, including additions after September 19, 2025 | https://pnf.doh.gov.ph/ | DNS does not resolve outside the Philippines |
-| DPRI 2026 (14th edition) price table | https://dpri.doh.gov.ph/ (search: https://dpri.doh.gov.ph/index.php?page=search) | HTTP 403 |
+| DPRI 2026 (14th edition) price table (imported from the booklet Dr. Rivero downloaded, December 1, 2026; the site itself is still blocked from here) | https://dpri.doh.gov.ph/ (search: https://dpri.doh.gov.ph/index.php?page=search) | HTTP 403 |
 | DOH Pharmaceutical Division DPRI pages and issuances | https://pharma.doh.gov.ph/dpri/ and https://pharma.doh.gov.ph/drug-price-reference-index/ | Connection fails |
 | Possible PNF additions since September 2025. The HTA Council issued 2026 recommendations with Secretary of Health decisions (for example ezetimibe, erlotinib/gefitinib/afatinib, and pneumococcal vaccines for adults 60 and older); these decisions have not been checked here | https://hta.dost.gov.ph/issuances/ and the PhilHealth 2026 advisories list https://www.philhealth.gov.ph/advisories/2026/archives.php | No 2026 PhilHealth PNF advisory existed as of the retrieval date. Check the ePNF. |
 
