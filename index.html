@@ -512,6 +512,13 @@ html[data-theme="dark"] .rcm-door-cta-clinician{background:#e8eef7;color:#16294a
 @media (max-width: 900px) { .rcm-hero { background-image: linear-gradient(103deg, rgba(11,20,42,0.94) 0%, rgba(13,25,52,0.84) 42%, rgba(13,25,52,0.72) 100%), url('images/hero-atmos-900.webp'); } }
 
 </style>
+<style id="home-aa">
+/* Dec 2 2026: AA contrast for three texts the theme audit missed (they sat behind the scroll reveal) */
+.rcm-reach-num-label{color:#646E7E}
+html[data-theme~="dark"] .rcm-thanks-sign{color:#eef3fa!important}
+html[data-shade="dim"][data-dimg] .hp-apps a{color:#16294a}
+html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
+</style>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -1458,6 +1465,7 @@ const PATHWAYS = {
     cards.forEach(c => { c.style.opacity = '1'; });
     stackWords.forEach(w => { w.style.opacity = '1'; w.style.transform = 'none'; });
     if (chevronEl) chevronEl.style.clipPath = 'polygon(0% -1%, 100% -1%, 100% 0%, 50% -30%, 50% -30%, 0% 0%)';
+    document.querySelectorAll('.rcm-bar-fill').forEach(b => { b.style.transition = 'none'; b.style.width = b.dataset.tw || '0%'; });
     return;
   }
 
