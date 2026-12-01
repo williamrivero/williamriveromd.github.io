@@ -1,0 +1,128 @@
+{
+ "_meta": {
+  "description": "Retail price lists published by pharmacies, per drug slug. Regular price only: the list's own SC/PWD column is not republished; generate_drug_pages.py shows the SC/PWD amount computed by tools/drugdb/scpwd.py. Separate from prices.json (government references). PREVIEW, Dec 1 2026.",
+  "schema": "{slug: [{source, effective_date, product, price (PHP, VAT-inclusive as listed), unit, vat: exempt|vatable|unknown, calc_vat (calculator prefill: yes|no|unsure), vat_note}]}. Legacy rows without 'source' use {chain, product, price, unit, url, checked_date}.",
+  "sources": [
+   {
+    "source": "Pharmacy price list via SeriousMD",
+    "effective_date": "2026-11-01",
+    "received": "2026-12-01",
+    "from": "Price sheet image shared by Dr. William Gregory Rivero (\"NEW PRICES STARTING NOVEMBER 1, 2026\"); transcription checked against the image."
+   }
+  ]
+ },
+ "semaglutide": [
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Wegovy 0.25 mg/0.37 mL (3 mL) pen",
+   "price": 8188.0,
+   "unit": "per pen",
+   "vat": "vatable",
+   "calc_vat": "unsure",
+   "vat_note": "Wegovy VAT status: treated here as VAT-able (working assumption, per the pharmacy; not confirmed on the FDA list). Wegovy is registered for weight management; the FDA bases VAT exemption on the approved indication, and the semaglutide entries added to the VAT-exempt list are under diabetes. Both amounts are shown until the FDA list is checked."
+  },
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Wegovy 0.5 mg/0.37 mL (1.34 mg/mL) pen",
+   "price": 8188.0,
+   "unit": "per pen",
+   "vat": "vatable",
+   "calc_vat": "unsure",
+   "vat_note": "Wegovy VAT status: treated here as VAT-able (working assumption, per the pharmacy; not confirmed on the FDA list). Wegovy is registered for weight management; the FDA bases VAT exemption on the approved indication, and the semaglutide entries added to the VAT-exempt list are under diabetes. Both amounts are shown until the FDA list is checked."
+  },
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Wegovy 1 mg/0.75 mL (1.34 mg/mL) pen",
+   "price": 9279.0,
+   "unit": "per pen",
+   "vat": "vatable",
+   "calc_vat": "unsure",
+   "vat_note": "Wegovy VAT status: treated here as VAT-able (working assumption, per the pharmacy; not confirmed on the FDA list). Wegovy is registered for weight management; the FDA bases VAT exemption on the approved indication, and the semaglutide entries added to the VAT-exempt list are under diabetes. Both amounts are shown until the FDA list is checked."
+  },
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Wegovy 1.7 mg/0.75 mL (2.27 mg/mL) pen",
+   "price": 11990.0,
+   "unit": "per pen",
+   "vat": "vatable",
+   "calc_vat": "unsure",
+   "vat_note": "Wegovy VAT status: treated here as VAT-able (working assumption, per the pharmacy; not confirmed on the FDA list). Wegovy is registered for weight management; the FDA bases VAT exemption on the approved indication, and the semaglutide entries added to the VAT-exempt list are under diabetes. Both amounts are shown until the FDA list is checked."
+  },
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Wegovy 2.4 mg/0.75 mL (3.2 mg/mL) pen",
+   "price": 13590.0,
+   "unit": "per pen",
+   "vat": "vatable",
+   "calc_vat": "unsure",
+   "vat_note": "Wegovy VAT status: treated here as VAT-able (working assumption, per the pharmacy; not confirmed on the FDA list). Wegovy is registered for weight management; the FDA bases VAT exemption on the approved indication, and the semaglutide entries added to the VAT-exempt list are under diabetes. Both amounts are shown until the FDA list is checked."
+  }
+ ],
+ "tirzepatide": [
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Mounjaro 2.5 mg/0.6 mL (2.4 mL) pen",
+   "price": 11450.0,
+   "unit": "per pen",
+   "vat": "exempt",
+   "calc_vat": "yes",
+   "vat_note": "Mounjaro VAT status: tirzepatide is on the FDA list of VAT-exempt medicines for diabetes (FDA Advisory 2026-0065, February 2026, as reported), so a senior citizen or PWD pays 20% off the regular price. The exemption follows the indication: if a pharmacy charges VAT on it, the VAT comes off first (smaller amount shown)."
+  },
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Mounjaro 5 mg/0.6 mL (2.4 mL) pen",
+   "price": 13350.0,
+   "unit": "per pen",
+   "vat": "exempt",
+   "calc_vat": "yes",
+   "vat_note": "Mounjaro VAT status: tirzepatide is on the FDA list of VAT-exempt medicines for diabetes (FDA Advisory 2026-0065, February 2026, as reported), so a senior citizen or PWD pays 20% off the regular price. The exemption follows the indication: if a pharmacy charges VAT on it, the VAT comes off first (smaller amount shown)."
+  },
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Mounjaro 7.5 mg/0.6 mL (2.4 mL) pen",
+   "price": 20110.0,
+   "unit": "per pen",
+   "vat": "exempt",
+   "calc_vat": "yes",
+   "vat_note": "Mounjaro VAT status: tirzepatide is on the FDA list of VAT-exempt medicines for diabetes (FDA Advisory 2026-0065, February 2026, as reported), so a senior citizen or PWD pays 20% off the regular price. The exemption follows the indication: if a pharmacy charges VAT on it, the VAT comes off first (smaller amount shown)."
+  },
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Mounjaro 10 mg/0.6 mL (2.4 mL) pen",
+   "price": 22310.0,
+   "unit": "per pen",
+   "vat": "exempt",
+   "calc_vat": "yes",
+   "vat_note": "Mounjaro VAT status: tirzepatide is on the FDA list of VAT-exempt medicines for diabetes (FDA Advisory 2026-0065, February 2026, as reported), so a senior citizen or PWD pays 20% off the regular price. The exemption follows the indication: if a pharmacy charges VAT on it, the VAT comes off first (smaller amount shown)."
+  },
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Mounjaro 12.5 mg/0.6 mL (2.4 mL) pen",
+   "price": 29660.0,
+   "unit": "per pen",
+   "vat": "exempt",
+   "calc_vat": "yes",
+   "vat_note": "Mounjaro VAT status: tirzepatide is on the FDA list of VAT-exempt medicines for diabetes (FDA Advisory 2026-0065, February 2026, as reported), so a senior citizen or PWD pays 20% off the regular price. The exemption follows the indication: if a pharmacy charges VAT on it, the VAT comes off first (smaller amount shown)."
+  },
+  {
+   "source": "Pharmacy price list via SeriousMD",
+   "effective_date": "2026-11-01",
+   "product": "Mounjaro 15 mg/0.6 mL (2.4 mL) pen",
+   "price": 29660.0,
+   "unit": "per pen",
+   "vat": "exempt",
+   "calc_vat": "yes",
+   "vat_note": "Mounjaro VAT status: tirzepatide is on the FDA list of VAT-exempt medicines for diabetes (FDA Advisory 2026-0065, February 2026, as reported), so a senior citizen or PWD pays 20% off the regular price. The exemption follows the indication: if a pharmacy charges VAT on it, the VAT comes off first (smaller amount shown)."
+  }
+ ]
+}

@@ -52,6 +52,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools" / "drugdb"))
 import eu_smpc_render as eu_r  # noqa: E402  (EU SmPC text for generics with no US label)
 import synonyms as SYN  # noqa: E402  (INN / USAN / BAN name synonyms: search, "Also known as", component links)
+import scpwd as SCPWD  # noqa: E402  (SC/PWD medicine discount calculator: rules, sources, page body; PREVIEW Dec 1 2026)
 
 REPO = Path(__file__).resolve().parent
 SITE = "https://renalcarematters.com"
@@ -2888,7 +2889,7 @@ var V='__V__';
 var SHELL='rcm-drugs-shell-'+V,PAGES='rcm-drugs-pages',SAVED='rcm-drugs-saved',DATA='rcm-drugs-data',ASSETS='rcm-drugs-assets';
 var SHELL_URLS=__SHELL__;            // must all load, or the install is retried later
 var OPTIONAL_SHELL=__OPTIONAL__;     // nice to have offline
-var CORE_PAGES=['/drugs/','/drugs/offline','/drugs/supplements/','/drugs/interactions','/drugs/med-scheduler'];
+var CORE_PAGES=['/drugs/','/drugs/offline','/drugs/supplements/','/drugs/interactions','/drugs/med-scheduler','/drugs/scpwd-calculator'];
 var DATA_URLS=__DATA__;
 var ASSET_URLS=__ASSETS__;
 var MAX_PAGES=300,MAX_ASSETS=400;
@@ -3274,6 +3275,51 @@ def _linkify_source(src: str) -> str:
     return f'{esc(title)}; <a href="{esc(m.group(1))}" rel="noopener" target="_blank">{esc(m.group(1))}</a>'
 
 
+def retail_list_html(rows: list, ctx: Ctx) -> str:
+    """A pharmacy's published retail price list (data/drugs/prices-retail.json entries with "source"), one table per
+    source + effective date. The list's own SC/PWD column is NOT republished: we show the SC/PWD amount computed under
+    RA 9994 / RA 10754 and BIR RR 5-2017 (tools/drugdb/scpwd.py) for the item's VAT status, the other status in small type,
+    and a link that opens the SC/PWD calculator with the price filled in. PREVIEW (Dec 1 2026)."""
+    out = []
+    groups: dict = {}
+    for e in rows:
+        groups.setdefault((ws(e.get("source")), ws(e.get("effective_date"))), []).append(e)
+    for (src, eff), es in groups.items():
+        trs, notes = [], []
+        for e in es:
+            price = e.get("price")
+            if price in (None, ""):
+                continue
+            vat = ws(e.get("vat")) or "unknown"        # exempt | vatable | unknown
+            g = SCPWD._c(price)
+            vex, vin = SCPWD.scenario(g, False)["pay"], SCPWD.scenario(g, True)["pay"]
+            if vat == "exempt":
+                main_, alt = f'{SCPWD.peso_c(vex)}<span class="dd-sub">VAT-exempt medicine: 20% off</span>', f"If charged with VAT: {SCPWD.peso_c(vin)}"
+            elif vat == "vatable":
+                main_, alt = f'{SCPWD.peso_c(vin)}<span class="dd-sub">VAT removed, then 20% off</span>', f"If VAT-exempt: {SCPWD.peso_c(vex)}"
+            else:
+                main_, alt = f'{SCPWD.peso_c(vin)} or {SCPWD.peso_c(vex)}<span class="dd-sub">VAT-able or VAT-exempt</span>', ""
+            note = ws(e.get("vat_note"))
+            if note and note not in notes:
+                notes.append(note)
+            link = SCPWD.calc_link(price, ws(e.get("product")), ws(e.get("calc_vat")) or {"exempt": "yes", "vatable": "no"}.get(vat, "unsure"))
+            trs.append(f'<tr><td>{esc(e.get("product"))}</td><td>{esc(peso(price))}<span class="dd-sub">{esc(e.get("unit") or "")}</span></td>'
+                       f'<td>{main_}{f"<span class=dd-sub>{esc(alt)}</span>" if alt else ""}'
+                       f'<span class="dd-sub"><a href="{esc(link)}" aria-label="Open the SC/PWD calculator for {esc(e.get("product"))}">Open in calculator</a></span></td></tr>')
+        if not trs:
+            continue
+        title = f"{src}, effective {us_date_str(eff)}" if eff else src
+        out.append(f'<h3>Retail prices: {esc(title)}</h3><div class="table-wrap"><table class="drug-table"><thead><tr>'
+                   '<th>Product</th><th>Regular price</th><th>Senior citizen / PWD price (our computation)</th></tr></thead>'
+                   f'<tbody>{"".join(trs)}</tbody></table></div>'
+                   + "".join(f'<p class="dd-note">{esc(n)}</p>' for n in notes)
+                   + '<p class="dd-note">Regular prices are as listed by the pharmacy (VAT-inclusive as shown). The senior citizen / PWD '
+                     'amounts are our computation under RA 9994, RA 10754 and BIR rules, not the pharmacy\'s figures: the pharmacy\'s own '
+                     'SC/PWD price may differ; ask for the VAT-exempt computation. Prices change; confirm at the counter. '
+                     f'<a href="{SCPWD.CALC_PATH}">How the SC/PWD discount is computed</a>. Not legal or tax advice.</p>')
+    return "".join(out)
+
+
 def render_price_block(slug, g, ctx: Ctx) -> str:
     parts = []
     # Government price references (DOH DPRI, PhilHealth GAMOT fixed fees) — not retail prices
@@ -3332,7 +3378,11 @@ def render_price_block(slug, g, ctx: Ctx) -> str:
                      f'<div class="table-wrap"><table class="drug-table"><tbody>{"".join(rows)}</tbody></table></div>'
                      + (f'<p class="dd-note">Sources:</p><ul class="dd-note dd-srclist">{src_html}</ul>' if src_html else ""))
     # Retail checks + pharmacy deep links
-    re_rows = [e for e in _entries(ctx.retail.get(slug)) if isinstance(e, dict)]
+    re_all = [e for e in _entries(ctx.retail.get(slug)) if isinstance(e, dict)]
+    re_lists = [e for e in re_all if ws(e.get("source"))]     # a pharmacy's published price list (prices-retail.json)
+    re_rows = [e for e in re_all if not ws(e.get("source"))]  # single prices seen at a chain
+    if re_lists:
+        parts.append(retail_list_html(re_lists, ctx))
     if re_rows:
         trs = "".join(
             f'<tr><td>{esc(e.get("chain"))}</td><td>{esc(e.get("product"))}</td><td>{esc(peso(e.get("price")))}</td>'
@@ -3357,7 +3407,7 @@ def render_price_block(slug, g, ctx: Ctx) -> str:
         parts.append(f'<h3>Check availability</h3><div class="dd-pharm">{"".join(btns)}</div>')
     if not parts:
         return ""
-    if re_rows or ctx.pharmacies:
+    if re_all or ctx.pharmacies:
         parts.append('<p class="dd-note">Prices and stock vary by branch; renalcarematters.com does not sell medicines or receive '
                      'payment from pharmacies.</p>')
     return ('<section class="section" id="price">\n<div class="section-tag">Price &amp; availability</div>\n'
@@ -5427,7 +5477,8 @@ def index_page(entries: list[dict], ctx: Ctx, n_cats: int, off: dict | None = No
 Search by brand, generic, class, indication, manufacturer or registration number.</p>
         <nav class="dd-tools no-print" aria-label="Clinical tools">
 <a class="dd-tool dd-tool-ix" href="/drugs/interactions.html"><span class="dd-tool-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="17" height="8" rx="4" transform="rotate(-35 11.5 15)"/><path d="M8.6 18.6 13.4 11.6"/><rect x="12" y="13" width="17" height="8" rx="4" transform="rotate(35 20.5 17)"/><circle cx="16" cy="16" r="2.3" class="dd-tool-dot"/></svg></span><span class="dd-tool-t"><strong>Interaction checker</strong><small>Graded pairs, kidney checks, paste a prescription</small></span><svg class="dd-tool-arr" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
-<a class="dd-tool dd-tool-ms" href="/drugs/med-scheduler.html"><span class="dd-tool-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="15" r="10"/><path d="M14 9v6l4 3"/><rect x="19" y="20" width="11" height="6" rx="3" transform="rotate(-35 24.5 23)"/></svg></span><span class="dd-tool-t"><strong>Med Scheduler</strong><small>Timetable around meals, bedtime and dialysis</small></span><svg class="dd-tool-arr" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
+<a class="dd-tool dd-tool-ms" href="/drugs/med-scheduler.html"><span class="dd-tool-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="15" r="10"/><path d="M14 9v6l4 3"/><rect x="19" y="20" width="11" height="6" rx="3" transform="rotate(-35 24.5 23)"/></svg></span><span class="dd-tool-t"><strong>Med Scheduler</strong><small>Timetable around meals, bedtime and dialysis</small></span><svg class="dd-tool-arr" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a><a class="dd-tool dd-tool-sc" href="/drugs/scpwd-calculator.html" style="background:linear-gradient(135deg,#2E6B3E 0%,#1b4527 100%);--tool-sh:rgba(27,69,39,.55)"><span class="dd-tool-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17 15 7h9v9L14 26z"/><circle cx="20" cy="11.5" r="1.8" class="dd-tool-dot"/><path d="M11 20l6-6"/></svg></span><span class="dd-tool-t"><strong>SC/PWD discount</strong><small>Senior citizen and PWD price: VAT out, then 20% off</small></span><svg class="dd-tool-arr" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
+
         </nav>
         <div class="dd-chips"><span class="dd-chip">{len(entries):,} generics</span><span class="dd-chip">{n_products:,} PH products</span>
 <a class="dd-chip" href="/drugs/category/">Browse {n_cats:,} drug classes</a>{supp_chip}</div>
@@ -5561,7 +5612,7 @@ def interactions_page(n_owners: int, n_rows: int) -> str:
                  "Philippine brands and generics.", canonical, jsonld, "__HASH__")
             + '<body class="physician-mode single-mode dd-index-page dd-ix-page">\n' + header(True) + f"""
 <section class="hero"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
-<div class="dd-crumb"><a href="/drugs/">Drug Index</a></div>
+<div class="dd-crumb"><a href="/drugs/">Drug Index</a> · <a href="/drugs/med-scheduler.html">Med Scheduler</a> · <a href="/drugs/scpwd-calculator.html">SC/PWD discount</a></div>
 <div class="hero-tag">Drug Database · Clinicians</div>
 <h1>Interaction checker</h1>
 <p class="hero-sub">Add the medicines a patient takes, by Philippine brand or generic name. The checker grades each interaction, flags kidney risks, and shows kidney dosing for the patient's kidney function.</p>
@@ -5645,6 +5696,28 @@ def explainer(name: str, label: str = "") -> str:
     return explainer_embed.embed(name)
 
 
+def scpwd_page() -> str:
+    """SC/PWD medicine discount calculator (PREVIEW, Dec 1 2026). English only; body, CSS and JS from tools/drugdb/scpwd.py
+    (inline, so drugdb.css/js and every drug page stay unchanged)."""
+    canonical = f"{SITE}/drugs/scpwd-calculator"
+    jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "@id": canonical, "url": canonical,
+                         "name": "Senior citizen and PWD medicine discount calculator · Drug Index",
+                         "applicationCategory": "HealthApplication", "dateModified": "__ISO__", "inLanguage": "en",
+                         "audience": {"@type": "Audience", "audienceType": "Patients, care partners and pharmacists"}}).replace("</", "<\\/")
+    return (head("SC/PWD medicine discount calculator · Renal Care Matters",
+                 "Compute the senior citizen or PWD price of a medicine in the Philippines: 12% VAT removed first, then 20% off, "
+                 "or 20% off a VAT-exempt medicine. With the rules, what to bring, and sources.", canonical, jsonld, "__HASH__")
+            + '<body class="physician-mode single-mode dd-index-page sc-page">\n' + header(True) + """
+<section class="hero"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
+<div class="dd-crumb"><a href="/drugs/">Drug Index</a> · <a href="/drugs/interactions.html">Interaction checker</a> · <a href="/drugs/med-scheduler.html">Med Scheduler</a></div>
+<div class="hero-tag">Drug Database · Patients and pharmacists</div>
+<h1>SC/PWD medicine discount calculator</h1>
+<p class="hero-sub">Senior citizens and persons with disability pay no VAT and get 20% off on medicines. Enter the shelf price to see what to pay, step by step, with the rule behind each step.</p>
+<div class="hero-meta"><span><strong>Last updated:</strong> <time class="dd-meta-time" datetime="__ISO__">__DATE__</time></span></div>
+</div></div></div></section>
+""" + SCPWD.body() + FOOTER + FLOAT)
+
+
 def scheduler_page() -> str:
     canonical = f"{SITE}/drugs/med-scheduler"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "@id": canonical, "url": canonical,
@@ -5658,7 +5731,7 @@ def scheduler_page() -> str:
                  "rule taken from the US label. For clinicians; prints a simple patient sheet.", canonical, jsonld, "__HASH__")
             + '<body class="physician-mode single-mode dd-index-page dd-ms-page">\n' + header(True) + f"""
 <section class="hero no-print"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
-<div class="dd-crumb"><a href="/drugs/">Drug Index</a> · <a href="/drugs/interactions.html">Interaction checker</a></div>
+<div class="dd-crumb"><a href="/drugs/">Drug Index</a> · <a href="/drugs/interactions.html">Interaction checker</a> · <a href="/drugs/scpwd-calculator.html">SC/PWD discount</a></div>
 <div class="hero-tag">Drug Database · Clinicians</div>
 <h1>Med Scheduler</h1>
 <p class="hero-sub">Set the patient's day (meals, bedtime, dialysis), add the medicines, and get a timetable for dialysis and non-dialysis days that respects food rules and dose spacing. Print a simple sheet for the patient.</p>
@@ -5924,6 +5997,7 @@ def main():
     msjson = json.dumps(scheduler_data(ctx, ixd), ensure_ascii=False, separators=(",", ":"))
     write_if_changed(out_dir / "med-scheduler.json", msjson, a.dry_run)
     stats["ms-" + finalize(out_dir / "med-scheduler.html", scheduler_page(), today, a.dry_run, False)] += 1
+    stats["sc-" + finalize(out_dir / "scpwd-calculator.html", scpwd_page(), today, a.dry_run, False)] += 1
     bcore, bbrands = browse_data(entries, groups, ctx)
     write_if_changed(out_dir / "browse.json", json.dumps(bcore, ensure_ascii=False, separators=(",", ":")), a.dry_run)
     write_if_changed(out_dir / "browse-brands.json", json.dumps(bbrands, ensure_ascii=False, separators=(",", ":")), a.dry_run)
@@ -5947,7 +6021,7 @@ def main():
         stats["cat-" + finalize(cdir / f"{cs}.html", category_page(c, items), today, a.dry_run, False)] += 1
 
     if not a.no_prune and only is None:
-        keep = {e["s"] for e in entries} | {"index", "offline", "interactions", "med-scheduler", "index-preview"}
+        keep = {e["s"] for e in entries} | {"index", "offline", "interactions", "med-scheduler", "index-preview", "scpwd-calculator"}
         for d, kp in ((out_dir, keep), (cdir, cat_keep)):
             for f in d.glob("*.html"):
                 if f.stem in kp or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", f.stem):
