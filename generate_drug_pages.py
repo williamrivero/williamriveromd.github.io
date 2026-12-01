@@ -4062,7 +4062,8 @@ def references_html(slug, label, renal, summ, ctx: Ctx, intl=None, pn_notes_=Non
         ours(summ.get("sources"))
         by, on = ws(summ.get("reviewed_by")), us_date_str(summ.get("reviewed_date"))
         parts = [w for k, w in (("usual_adult_dose", "dosing"), ("key_interactions", "interaction"),
-                                ("adverse_effects", "adverse-effect"), ("monitoring", "monitoring")) if summ.get(k)]
+                                ("adverse_effects", "adverse-effect"), ("monitoring", "monitoring"),
+                                ("cautions", "caution")) if summ.get(k)]
         what = (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else (parts[0] if parts else "clinical"))
         reviewed.append(f'{what[:1].upper() + what[1:]} summary{": reviewed by " + esc(by) if by else ""}'
                         f'{" on " + esc(on) if on else ""}.')
@@ -4735,6 +4736,10 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
                   '<p class="dd-note">Referenced clinical overview (see References); no US or EU label text is displayed for this entry. '
                   'Philippine-approved indications are in the package insert.</p>'))
         use_title = "Use"
+    # Reviewed note on an unlabeled or off-label use, shown under the label's indications (Dec 1 2026; Dr. Rivero's
+    # sign-off, e.g. finerenone in CKD without diabetes). Only pages whose approved summary carries use_note change.
+    if summ_ok and ws(summ.get("use_note")):
+        use += f'<p class="dd-note">{esc(summ["use_note"])}</p>{OURS_CHIP}'
     S.append(sec("use", use_title, use, "Use"))
     # 3. Dosing: Adult
     adult = ""
@@ -4882,7 +4887,12 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
     wp += label_split(label, ("warnings_and_cautions", "warnings_and_precautions", "warnings", "precautions"), "5",
                       "Warnings and precautions (US label)", aid="label-warnings-and-precautions")
     wp += eu_r.section(eu, "4.4")
-    S.append(sec("warnings", "Warnings/Precautions", wp if ("dd-acc" in wp or "dd-labgroup" in wp) else "", "Warnings"))
+    # Reviewed cautions from PubMed-verified literature (Dec 1 2026; Dr. Rivero's sign-off, e.g. fish oil and bleeding);
+    # shown first, before any label text. Only pages whose approved summary carries cautions change.
+    cau = [x for x in ((summ.get("cautions") if summ_ok else None) or []) if ws(x)]
+    if cau:
+        wp = '<ul class="dd-uselist">' + "".join(f"<li>{esc(x)}</li>" for x in cau) + f"</ul>{OURS_CHIP}" + wp
+    S.append(sec("warnings", "Warnings/Precautions", wp if ("dd-acc" in wp or "dd-labgroup" in wp or cau) else "", "Warnings"))
     # 13. Interactions
     di = ""
     ki = [d for d in (summ.get("key_interactions") if summ_ok else []) or [] if isinstance(d, dict)]

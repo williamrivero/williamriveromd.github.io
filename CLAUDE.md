@@ -1833,6 +1833,11 @@ A MIMS/Lexi-style drug reference for clinicians, generated — never hand-edit `
   Med Scheduler reuse those): write "(PH insert)" there. Dose statements come only from the insert; clinical
   interpretation is labeled as such. Changing `DRUG_CSS` renames `drugdb.<hash>.css`: rebuild with `--keep-dates` (or
   repoint the old name) so pages never point at a pruned file, (Dim rules for it are scoped to the stylesheet's stable id, so a rebuild rewrites no page).
+- **Reviewed use notes and cautions** (Dec 1 2026, Dr. Rivero's sign-off of the held Drug Index items): an approved
+  `summary/<slug>.json` may carry `use_note` (one line under the label's indications, e.g. finerenone in CKD without
+  diabetes) and `cautions` [text] (listed first under Warnings/Precautions, e.g. fish oil and bleeding); `dose_note` also
+  renders on labeled pages. All three take `[[ID]]` citations. A new indication, monitoring schedule or warning still
+  needs his sign-off; only pages carrying the fields change.
 - **INN/BAN to US names for label matching** (Nov 23 2026): `INN_TO_USAN` in `tools/drugdb/fetch_fda_labels.py` also maps
   same-molecule names (ursodeoxycholic acid -> ursodiol, calcipotriol -> calcipotriene, desferrioxamine -> deferoxamine,
   valproate semisodium -> divalproex sodium, recombinant human erythropoietin alfa -> epoetin alfa, ...), brand-as-generic
