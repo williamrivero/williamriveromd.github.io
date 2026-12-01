@@ -1,5 +1,6 @@
+@import url("_companion-links.css");
 /* ============================================================================
-   williamriveromd.com — Companion PDF House Style
+   renalcarematters.com — Companion PDF House Style
    Single source of truth for every downloadable patient companion PDF.
    Canonical reference layout: wgmr-diabetic-diet-guide.html
    Render to PDF with WeasyPrint via build_companion_pdfs.py
@@ -486,3 +487,20 @@ a.chk.chk-fld{text-decoration:none;color:transparent;}
 .anemia-companion .hm-table th{font-size:9pt;text-align:left;padding:7px;}
 .anemia-companion .hm-table tbody td{padding:7px;border-bottom:1px solid #d3dee8;vertical-align:top;}
 .anemia-companion .hm-table tbody tr:nth-child(even){background:#f4f7fa;}
+
+/* ---------- one- and two-column sections (December 1, 2026) ----------
+   Two columns for short items (checklists, food lists, do/don't, red flags,
+   glossary, tool links); one column for narrative, wide tables, steps,
+   fillable logs and large figures. Never split a list item or box. */
+.cols-2{column-count:2;column-gap:7mm;}
+.cols-2 > *,.cols-2 li,.cols-2 tr,.cols-2 .tile,.cols-2 .note,.cols-2 .alert{break-inside:avoid;page-break-inside:avoid;}
+.col-span{column-span:all;}
+.cols-1{column-count:1;}
+.read-10{font-size:10.5pt;line-height:1.45;}
+.read-11{font-size:11pt;line-height:1.5;}
+
+/* ---------- print-sized figures (new art, ≥ 250 dpi) ----------
+   1536 px art prints at most 155 mm wide; 1024 px art at most 100 mm. */
+.fig-155{width:155mm;max-width:100%;height:auto;display:block;margin:2mm auto;}
+.fig-100{width:100mm;max-width:100%;height:auto;display:block;margin:2mm auto;}
+.fig-80{width:80mm;height:auto;display:block;margin:2mm auto;}

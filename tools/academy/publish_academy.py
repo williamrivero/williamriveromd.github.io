@@ -137,7 +137,7 @@ def main():
         GT = importlib.util.module_from_spec(spec); spec.loader.exec_module(GT); GT.main([])   # tap-to-define glossary terms
         spec = importlib.util.spec_from_file_location("patch_atlas_links", Path(__file__).resolve().parents[2] / "patch_atlas_links.py")
         AL = importlib.util.module_from_spec(spec); spec.loader.exec_module(AL); sys.argv = sys.argv[:1]; AL.main()  # "See it in the Atlas" plate cards
-        import subprocess, sys   # hero color wash on the compositor (Nov 30 2026), before the offline lists are hashed
+        import subprocess   # hero color wash on the compositor (Nov 30 2026), before the offline lists are hashed
         subprocess.run([sys.executable, str(Path(__file__).resolve().parents[2] / "patch_hero_wash.py")], check=True)
         spec = importlib.util.spec_from_file_location("apply_search", Path(__file__).with_name("apply_search.py"))
         SR = importlib.util.module_from_spec(spec); spec.loader.exec_module(SR); SR.main([])   # Academy-wide search (Pagefind index + dialog)

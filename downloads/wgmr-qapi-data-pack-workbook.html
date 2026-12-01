@@ -1,20 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="UTF-8">
 <title>Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program · renalcarematters.com</title>
+<meta name="author" content="renalcarematters.com">
+<meta name="description" content="Monthly QAPI data pack workbook for hemodialysis units.">
+<meta name="keywords" content="QAPI, data pack, dialysis unit, quality indicators">
+<meta name="generator" content="renalcarematters.com companion pipeline">
+<meta name="dcterms.modified" content="2026-12-01">
+
 <link rel="stylesheet" href="_companion-style.css">
 <style id="text-size-adjust">html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%;}</style>
 </head>
 <body>
 
 <!-- ===================== PAGE 1 — Cover & instructions ===================== -->
-<div class="page">
+<div class="page" id="p1">
 
 <div class="top-strip">
   <table><tr>
     <td>Monthly QAPI Data-Pack Workbook</td>
-    <td>W.G.M. Rivero MD · FPCP · DPSN ·  · renalcarematters.com · 2026</td>
+    <td>W.G.M. Rivero MD · FPCP · DPSN · renalcarematters.com · 2026</td>
   </tr></table>
 </div>
 
@@ -52,7 +58,7 @@
     <td><div class="tile blue"><div class="ic">💻</div><div class="it">2 · Transfer</div><div class="iv">Type the month-end totals into the online QAPI Scorecard before the meeting.</div></div></td>
     <td><div class="tile green"><div class="ic">🗂️</div><div class="it">3 · Bring</div><div class="iv">Bring this workbook and the printed Scorecard to the monthly CQI meeting.</div></div></td>
   </tr></table>
-  <p class="body">Every metric below is worded exactly as it appears in the <strong>Dialysis Unit QAPI Scorecard</strong> (<span style="color:#1a6b9e;">renalcarematters.com/guides/calc-dialysis-qapi-scorecard.html</span>) and the field manual <strong>Dialysis Center QAPI vs. CQI</strong>, Section 6. Leave any field blank if you don't have that number yet — the Scorecard scores it as "no data" and excludes it rather than penalising the unit.</p>
+  <p class="body">Every metric below is worded exactly as it appears in the <strong>Dialysis Unit QAPI Scorecard</strong> (<span style="color:#1a6b9e;"><a href="https://renalcarematters.com/guides/calc-dialysis-qapi-scorecard">renalcarematters.com/guides/calc-dialysis-qapi-scorecard</a></span>) and the field manual <strong>Dialysis Center QAPI vs. CQI</strong>, Section 6. Leave any field blank if you don't have that number yet — the Scorecard scores it as "no data" and excludes it rather than penalising the unit.</p>
 </div>
 
 <div class="alert red" style="margin:8px 14mm 0;">
@@ -61,16 +67,26 @@
 </div>
 
 <table class="wb-cover-fields"><tr>
-  <td style="width:34%;"><span class="lbl">Unit / facility name</span><span class="wb-fill wide" style="min-width:120px;"></span></td>
-  <td style="width:22%;"><span class="lbl">Reporting month</span><span class="wb-fill" style="min-width:80px;"></span></td>
-  <td style="width:22%;"><span class="lbl">Prepared by</span><span class="wb-fill" style="min-width:80px;"></span></td>
-  <td style="width:22%;"><span class="lbl">Date prepared</span><span class="wb-fill" style="min-width:70px;"></span></td>
+  <td style="width:34%;"><span class="lbl">Unit / facility name</span><input class="rcm-in" type="text" name="f1" style="display:inline-block;height:12px;width:120px;"></td>
+  <td style="width:22%;"><span class="lbl">Reporting month</span><input class="rcm-in" type="text" name="f2" style="display:inline-block;height:12px;width:80px;"></td>
+  <td style="width:22%;"><span class="lbl">Prepared by</span><input class="rcm-in" type="text" name="f3" style="display:inline-block;height:12px;width:80px;"></td>
+  <td style="width:22%;"><span class="lbl">Date prepared</span><input class="rcm-in" type="text" name="f4" style="display:inline-block;height:12px;width:70px;"></td>
 </tr></table>
 
+<div class="rcm-links" id="rcm-links"><table><tr>
+<td class="rcm-qr-cell"><img class="rcm-qr" alt="QR code to https://renalcarematters.com/guides/dialysis-qapi-vs-cqi" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzcgMzciIGNsYXNzPSJzZWdubyI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgzN3YzN2gtMzd6Ii8+PHBhdGggY2xhc3M9InFybGluZSIgc3Ryb2tlPSIjMGYxZTJlIiBkPSJNMiAyLjVoN20xIDBoMW0yIDBoOG0yIDBoMW0xIDBoMW0yIDBoN20tMzMgMWgxbTUgMGgxbTYgMGgybTEgMGgxbTIgMGgybTEgMGgxbTEgMGgxbTEgMGgxbTUgMGgxbS0zMyAxaDFtMSAwaDNtMSAwaDFtNSAwaDFtMSAwaDFtMiAwaDJtMSAwaDJtMSAwaDJtMSAwaDFtMSAwaDNtMSAwaDFtLTMzIDFoMW0xIDBoM20xIDBoMW0xIDBoNW0zIDBoMW0xIDBoMW03IDBoMW0xIDBoM20xIDBoMW0tMzMgMWgxbTEgMGgzbTEgMGgxbTEgMGgzbTIgMGgxbTIgMGgxbTEgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbTEgMGgzbTEgMGgxbS0zMyAxaDFtNSAwaDFtMSAwaDFtMiAwaDFtMyAwaDFtMyAwaDFtMSAwaDFtNCAwaDFtNSAwaDFtLTMzIDFoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN20tMjUgMWg1bTEgMGgxbTIgMGgzbTEgMGgxbS0yMiAxaDFtMyAwaDFtMSAwaDVtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDZtMiAwaDFtLTMzIDFoNW0yIDBoMW0xIDBoMW0xIDBoMW0zIDBoMW03IDBoMW0xIDBoMW0zIDBoM20tMzEgMWgzbTEgMGg0bTMgMGg0bTUgMGg0bTQgMGgxbTEgMGgxbS0zMCAxaDRtMiAwaDRtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDJtMSAwaDFtMSAwaDFtLTI2IDFoNG0xIDBoMm0yIDBoMW0xIDBoMW0xIDBoMW0xIDBoM20xIDBoMW0xIDBoMm0zIDBoMW0xIDBoMm0yIDBoMW0tMzIgMWgxbTEgMGgzbTIgMGgxbTIgMGgybTEgMGgxbTggMGgxbTEgMGgxbTEgMGgxbTEgMGgybS0zMSAxaDJtMSAwaDFtMiAwaDJtMSAwaDNtMiAwaDJtNSAwaDZtMSAwaDFtMiAwaDFtLTMwIDFoMm01IDBoMm0zIDBoNG0xIDBoM20xIDBoMW0xIDBoM20tMjcgMWgybTIgMGgybTEgMGgxbTIgMGgxbTUgMGgxbTEgMGgxbTEgMGg0bTEgMGgxbTEgMGgybTEgMGgxbS0zMCAxaDRtMSAwaDFtMSAwaDVtMSAwaDJtNSAwaDJtNSAwaDNtLTI3IDFoM20xIDBoMW0yIDBoMm0xIDBoMW0xIDBoMW0yIDBoNG0xIDBoM20xIDBoMW0xIDBoMW0tMzAgMWgzbTIgMGgybTMgMGgxbTEgMGgxbTIgMGgybTIgMGgxbTIgMGgxbTIgMGgxbTMgMGgxbS0zMSAxaDFtMSAwaDRtMSAwaDFtMSAwaDFtMSAwaDRtMSAwaDFtMSAwaDFtMSAwaDRtMSAwaDFtMSAwaDJtMSAwaDFtLTMyIDFoMW0xIDBoMW00IDBoMW0zIDBoMW0xIDBoMm0xIDBoMW0xIDBoMW0zIDBoMm0zIDBoMW0yIDBoMm0tMjkgMWg0bTEgMGgybTIgMGgxbTMgMGgxbTMgMGgxbTEgMGgzbTIgMGgybTEgMGgybS0zMCAxaDRtMSAwaDJtMiAwaDJtNCAwaDJtMSAwaDNtMyAwaDFtMSAwaDJtLTMwIDFoM20xIDBoMW0xIDBoMm0yIDBoMW0xIDBoMW0xIDBoMm0xIDBoMm0xIDBoM20xIDBoNW0yIDBoMW0tMjQgMWgybTEgMGg4bTUgMGgxbTMgMGgxbTEgMGgybS0zMiAxaDdtMSAwaDFtMyAwaDJtMSAwaDFtMSAwaDFtMiAwaDNtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDFtLTMyIDFoMW01IDBoMW0yIDBoMm0yIDBoMW0yIDBoM20xIDBoM20xIDBoMW0zIDBoMW0yIDBoMW0tMzIgMWgxbTEgMGgzbTEgMGgxbTEgMGgxbTIgMGgybTEgMGgxbTMgMGgxbTEgMGgzbTEgMGg2bTIgMGgxbS0zMyAxaDFtMSAwaDNtMSAwaDFtMyAwaDJtMiAwaDFtMiAwaDJtMSAwaDFtMiAwaDJtMSAwaDRtLTMwIDFoMW0xIDBoM20xIDBoMW0zIDBoMW00IDBoMm0xIDBoMW0xIDBoMm00IDBoM20xIDBoMW0tMzEgMWgxbTUgMGgxbTMgMGgybTEgMGgxbTEgMGgzbTMgMGgxbTIgMGgxbTEgMGgxbS0yNyAxaDdtMSAwaDJtMyAwaDFtMyAwaDFtMiAwaDVtMSAwaDFtNSAwaDEiLz48L3N2Zz4="><div class="rcm-qr-cap">Scan to open the full guide</div></td><td>
+<div class="rcm-h">Keep learning on renalcarematters.com</div>
+<div class="rcm-line"><b>Full guide:</b> <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></div>
+<div class="rcm-line"><b>Tools on the site:</b> <a href="https://renalcarematters.com/guides/calc-dialysis-qapi-scorecard">QAPI scorecard</a> · <a href="https://renalcarematters.com/guides/calc-qapi-run-chart-spc">Run chart and SPC</a> · <a href="https://renalcarematters.com/guides/calc-qapi-meeting-wizard">QAPI meeting wizard</a> · <a href="https://renalcarematters.com/guides/calc-qapi-cqi-toolkit">QAPI/CQI toolkit</a></div>
+<div class="rcm-line"><b>In this handout:</b> <a href="#p1">1. Monthly QAPI Data-Pack Workbook</a> · <a href="#p2">2. Monthly QAPI Data-Pack Workbook — continued</a> · <a href="#p3">3. Monthly QAPI Data-Pack Workbook — continued</a> · <a href="#p4">4. Monthly QAPI Data-Pack Workbook — continued</a> · <a href="#p5">5. Monthly QAPI Data-Pack Workbook — continued</a> · <a href="#p6">6. Monthly QAPI Data-Pack Workbook — continued</a></div>
+<div class="rcm-reviewed">Last reviewed: December 1, 2026 · Free to print for personal and clinic use · <a href="https://renalcarematters.com/terms">Terms of use</a></div>
+</td></tr></table>
+<div class="rcm-refs"><div class="rcm-refs-h">References (APA 7)</div><ol><li>Centers for Medicare &amp; Medicaid Services (CMS). (2008). <em>Conditions for coverage for end-stage renal disease facilities</em> (Final rule, 42 CFR &sect;494). U.S. Department of Health and Human Services. <a href="https://www.cms.gov/medicare/health-safety-standards/conditions-coverage-participation/end-stage-renal-disease-facilities" target="_blank" rel="noopener">https://www.cms.gov/medicare/health-safety-standards/conditions-coverage-participation/end-stage-renal-disease-facilities</a></li><li>Ona, E. T. (2012). <em>New rules and regulations governing the licensure and regulation of dialysis facilities in the Philippines</em> (Department of Health Administrative Order No. 2012-0001). Department of Health. <a href="https://hfsrb.doh.gov.ph/wp-content/uploads/2021/05/AO-2012-0001.pdf" target="_blank" rel="noopener">https://hfsrb.doh.gov.ph/wp-content/uploads/2021/05/AO-2012-0001.pdf</a></li></ol></div>
+</div>
 <div class="doc-ftr">
   <table><tr>
     <td><strong>Educational data-collection aid.</strong> Not a validated accreditation instrument or a substitute for your DOH/PhilHealth/PSN documentation or registry software. Confirm every target against your current governing documents.</td>
-    <td><span class="url">renalcarematters.com</span><br>Page 1 of 6 · renalcarematters.com/guides/dialysis-qapi-vs-cqi.html</td>
+    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 1 of 6 · <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></td>
   </tr></table>
 </div>
 
@@ -78,7 +94,7 @@
 
 
 <!-- ===================== PAGE 2 — Domains 1–3 ===================== -->
-<div class="page">
+<div class="page" id="p2">
 
 <div class="page-hdr">
   <table><tr>
@@ -92,10 +108,10 @@
   <table class="wb-field-tbl">
     <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Note</th></tr></thead>
     <tbody>
-      <tr><td class="wb-metric">Prevalent patients</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">count</td></tr>
-      <tr><td class="wb-metric">Patient-months this month</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">= prevalent patients this month</td></tr>
-      <tr><td class="wb-metric">Modality mix (HD % / PD %)</td><td class="wb-val"><span class="wb-fill"></span> / <span class="wb-fill"></span></td><td class="wb-target">%</td></tr>
-      <tr><td class="wb-metric">Mean Charlson comorbidity score <em>(optional, case-mix)</em></td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">see calc-charlson-comorbidity</td></tr>
+      <tr><td class="wb-metric">Prevalent patients</td><td class="wb-val"><input class="rcm-in" type="text" name="f5" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">count</td></tr>
+      <tr><td class="wb-metric">Patient-months this month</td><td class="wb-val"><input class="rcm-in" type="text" name="f6" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">= prevalent patients this month</td></tr>
+      <tr><td class="wb-metric">Modality mix (HD % / PD %)</td><td class="wb-val"><input class="rcm-in" type="text" name="f7" style="display:inline-block;height:12px;width:46px;"> / <input class="rcm-in" type="text" name="f8" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">%</td></tr>
+      <tr><td class="wb-metric">Mean Charlson comorbidity score <em>(optional, case-mix)</em></td><td class="wb-val"><input class="rcm-in" type="text" name="f9" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">see calc-charlson-comorbidity</td></tr>
     </tbody>
   </table>
 </div>
@@ -105,10 +121,10 @@
   <table class="wb-field-tbl">
     <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Target</th></tr></thead>
     <tbody>
-      <tr><td class="wb-metric">% patients spKt/V ≥ 1.2</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">≥ 90%</td></tr>
-      <tr><td class="wb-metric">Mean spKt/V (single-pool)</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">≥ 1.4, min 1.2</td></tr>
-      <tr><td class="wb-metric">% URR (urea reduction ratio) ≥ 65</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">≥ 90%</td></tr>
-      <tr><td class="wb-metric">Missed / shortened treatments</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">count — track &amp; minimise</td></tr>
+      <tr><td class="wb-metric">% patients spKt/V ≥ 1.2</td><td class="wb-val"><input class="rcm-in" type="text" name="f10" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 90%</td></tr>
+      <tr><td class="wb-metric">Mean spKt/V (single-pool)</td><td class="wb-val"><input class="rcm-in" type="text" name="f11" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">≥ 1.4, min 1.2</td></tr>
+      <tr><td class="wb-metric">% URR (urea reduction ratio) ≥ 65</td><td class="wb-val"><input class="rcm-in" type="text" name="f12" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 90%</td></tr>
+      <tr><td class="wb-metric">Missed / shortened treatments</td><td class="wb-val"><input class="rcm-in" type="text" name="f13" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">count — track &amp; minimize</td></tr>
     </tbody>
   </table>
 </div>
@@ -118,8 +134,8 @@
   <table class="wb-field-tbl">
     <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Target</th></tr></thead>
     <tbody>
-      <tr><td class="wb-metric">% prevalent AVF / AVG (fistula-first)</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">≥ 60–70%</td></tr>
-      <tr><td class="wb-metric">% prevalent CVC &gt; 90 days</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">≤ 10%</td></tr>
+      <tr><td class="wb-metric">% prevalent AVF / AVG (fistula-first)</td><td class="wb-val"><input class="rcm-in" type="text" name="f14" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 60–70%</td></tr>
+      <tr><td class="wb-metric">% prevalent CVC &gt; 90 days</td><td class="wb-val"><input class="rcm-in" type="text" name="f15" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≤ 10%</td></tr>
     </tbody>
   </table>
   <p class="body">Access-related infection rate and thrombosis/intervention rate are logged with the infection-domain line list on page 4 — record each event as it happens, not just the month-end count.</p>
@@ -128,7 +144,7 @@
 <div class="doc-ftr">
   <table><tr>
     <td><strong>Educational data-collection aid.</strong> Not a validated accreditation instrument. Confirm every target against your current governing documents.</td>
-    <td><span class="url">renalcarematters.com</span><br>Page 2 of 6 · renalcarematters.com/guides/dialysis-qapi-vs-cqi.html</td>
+    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 2 of 6 · <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></td>
   </tr></table>
 </div>
 
@@ -136,7 +152,7 @@
 
 
 <!-- ===================== PAGE 3 — Domains 4–5 ===================== -->
-<div class="page">
+<div class="page" id="p3">
 
 <div class="page-hdr">
   <table><tr>
@@ -150,10 +166,10 @@
   <table class="wb-field-tbl">
     <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Target</th></tr></thead>
     <tbody>
-      <tr><td class="wb-metric">% Hb (hemoglobin) 10–11.5 g/dL</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">maximise in-range</td></tr>
-      <tr><td class="wb-metric">% Hb &lt; 9 g/dL</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">minimise</td></tr>
-      <tr><td class="wb-metric">% Hb &gt; 12 g/dL</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">minimise</td></tr>
-      <tr><td class="wb-metric">% TSAT (transferrin saturation) in target</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">TSAT &gt; 20–30%</td></tr>
+      <tr><td class="wb-metric">% Hb (hemoglobin) 10–11.5 g/dL</td><td class="wb-val"><input class="rcm-in" type="text" name="f16" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">maximise in-range</td></tr>
+      <tr><td class="wb-metric">% Hb &lt; 9 g/dL</td><td class="wb-val"><input class="rcm-in" type="text" name="f17" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">minimize</td></tr>
+      <tr><td class="wb-metric">% Hb &gt; 12 g/dL</td><td class="wb-val"><input class="rcm-in" type="text" name="f18" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">minimize</td></tr>
+      <tr><td class="wb-metric">% TSAT (transferrin saturation) in target</td><td class="wb-val"><input class="rcm-in" type="text" name="f19" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">TSAT &gt; 20–30%</td></tr>
     </tbody>
   </table>
 </div>
@@ -163,10 +179,10 @@
   <table class="wb-field-tbl">
     <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Target</th></tr></thead>
     <tbody>
-      <tr><td class="wb-metric">% phosphate in range</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">≥ 60%</td></tr>
-      <tr><td class="wb-metric">% albumin ≥ 3.5 g/dL</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">≥ 80%</td></tr>
-      <tr><td class="wb-metric">Mean IDWG (interdialytic weight gain, % body wt)</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">&lt; 4–4.5%</td></tr>
-      <tr><td class="wb-metric">% sessions with UFR &gt; 13 mL/kg/h</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">≤ 5%</td></tr>
+      <tr><td class="wb-metric">% phosphate in range</td><td class="wb-val"><input class="rcm-in" type="text" name="f20" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 60%</td></tr>
+      <tr><td class="wb-metric">% albumin ≥ 3.5 g/dL</td><td class="wb-val"><input class="rcm-in" type="text" name="f21" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 80%</td></tr>
+      <tr><td class="wb-metric">Mean IDWG (interdialytic weight gain, % body wt)</td><td class="wb-val"><input class="rcm-in" type="text" name="f22" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">&lt; 4–4.5%</td></tr>
+      <tr><td class="wb-metric">% sessions with UFR &gt; 13 mL/kg/h</td><td class="wb-val"><input class="rcm-in" type="text" name="f23" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≤ 5%</td></tr>
     </tbody>
   </table>
   <p class="body">Intradialytic hypotension rate — track alongside these and note the trend, even though it is not separately scored on the Scorecard.</p>
@@ -175,7 +191,7 @@
 <div class="doc-ftr">
   <table><tr>
     <td><strong>Educational data-collection aid.</strong> Not a validated accreditation instrument. Confirm every target against your current governing documents.</td>
-    <td><span class="url">renalcarematters.com</span><br>Page 3 of 6 · renalcarematters.com/guides/dialysis-qapi-vs-cqi.html</td>
+    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 3 of 6 · <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></td>
   </tr></table>
 </div>
 
@@ -183,7 +199,7 @@
 
 
 <!-- ===================== PAGE 4 — Domain 6: Infection ===================== -->
-<div class="page">
+<div class="page" id="p4">
 
 <div class="page-hdr">
   <table><tr>
@@ -197,10 +213,10 @@
   <table class="wb-field-tbl">
     <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Target</th></tr></thead>
     <tbody>
-      <tr><td class="wb-metric">BSI (bloodstream infection) events this month</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">rate computed in Scorecard</td></tr>
-      <tr><td class="wb-metric">Access-related BSI events</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">trend down; CVC-focused</td></tr>
-      <tr><td class="wb-metric">Hand-hygiene / aseptic-connection audit</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">≥ 90%</td></tr>
-      <tr><td class="wb-metric">Vaccination coverage (eligible patients)</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">≥ 90%</td></tr>
+      <tr><td class="wb-metric">BSI (bloodstream infection) events this month</td><td class="wb-val"><input class="rcm-in" type="text" name="f24" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">rate computed in Scorecard</td></tr>
+      <tr><td class="wb-metric">Access-related BSI events</td><td class="wb-val"><input class="rcm-in" type="text" name="f25" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">trend down; CVC-focused</td></tr>
+      <tr><td class="wb-metric">Hand-hygiene / aseptic-connection audit</td><td class="wb-val"><input class="rcm-in" type="text" name="f26" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 90%</td></tr>
+      <tr><td class="wb-metric">Vaccination coverage (eligible patients)</td><td class="wb-val"><input class="rcm-in" type="text" name="f27" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 90%</td></tr>
       <tr><td class="wb-metric">Any HBV/HCV seroconversion this month?<span class="wb-hardred">HARD RED</span></td><td class="wb-val"><span class="fs-chk"><span class="box">☐</span>Yes</span> <span class="fs-chk"><span class="box">☐</span>No</span></td><td class="wb-target">zero tolerance — RCA if Yes</td></tr>
     </tbody>
   </table>
@@ -224,7 +240,7 @@
 <div class="doc-ftr">
   <table><tr>
     <td><strong>Educational data-collection aid.</strong> Not a validated accreditation instrument. No patient-identifying information beyond initials belongs on this sheet.</td>
-    <td><span class="url">renalcarematters.com</span><br>Page 4 of 6 · renalcarematters.com/guides/dialysis-qapi-vs-cqi.html</td>
+    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 4 of 6 · <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></td>
   </tr></table>
 </div>
 
@@ -232,7 +248,7 @@
 
 
 <!-- ===================== PAGE 5 — Domain 7: Water & Technical ===================== -->
-<div class="page">
+<div class="page" id="p5">
 
 <div class="page-hdr">
   <table><tr>
@@ -246,11 +262,11 @@
   <table class="wb-field-tbl">
     <thead><tr><th style="width:50%;">Metric</th><th style="width:24%;">Latest result</th><th style="width:26%;">Target</th></tr></thead>
     <tbody>
-      <tr><td class="wb-metric">Product-water bacteria (CFU/mL)<span class="wb-doh">DOH/PSN</span></td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">&lt; 100 (action 50)</td></tr>
-      <tr><td class="wb-metric">Product-water endotoxin (EU/mL)</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">&lt; 0.25</td></tr>
+      <tr><td class="wb-metric">Product-water bacteria (CFU/mL)<span class="wb-doh">DOH/PSN</span></td><td class="wb-val"><input class="rcm-in" type="text" name="f28" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">&lt; 100 (action 50)</td></tr>
+      <tr><td class="wb-metric">Product-water endotoxin (EU/mL)</td><td class="wb-val"><input class="rcm-in" type="text" name="f29" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">&lt; 0.25</td></tr>
       <tr><td class="wb-metric">Chemical water analysis current?<span class="wb-doh">DOH/PSN — 6-monthly</span></td><td class="wb-val"><span class="fs-chk"><span class="box">☐</span>Yes</span> <span class="fs-chk"><span class="box">☐</span>No</span></td><td class="wb-target">must be current</td></tr>
       <tr><td class="wb-metric">Chloramine within limit at breakthrough?</td><td class="wb-val"><span class="fs-chk"><span class="box">☐</span>Yes</span> <span class="fs-chk"><span class="box">☐</span>No</span></td><td class="wb-target">checked each shift</td></tr>
-      <tr><td class="wb-metric">Preventive maintenance on schedule</td><td class="wb-val"><span class="wb-fill"></span> %</td><td class="wb-target">≥ 95%</td></tr>
+      <tr><td class="wb-metric">Preventive maintenance on schedule</td><td class="wb-val"><input class="rcm-in" type="text" name="f30" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 95%</td></tr>
     </tbody>
   </table>
 </div>
@@ -263,7 +279,7 @@
 <div class="doc-ftr">
   <table><tr>
     <td><strong>Educational data-collection aid.</strong> Verify every result against your DOH-accredited laboratory report and AAMI/ISO 23500.</td>
-    <td><span class="url">renalcarematters.com</span><br>Page 5 of 6 · renalcarematters.com/guides/dialysis-water-treatment-systems.html</td>
+    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 5 of 6 · <a href="https://renalcarematters.com/guides/dialysis-water-treatment-systems">renalcarematters.com/guides/dialysis-water-treatment-systems</a></td>
   </tr></table>
 </div>
 
@@ -271,7 +287,7 @@
 
 
 <!-- ===================== PAGE 6 — Domains 8–9 + Ready for the Meeting ===================== -->
-<div class="page">
+<div class="page" id="p6">
 
 <div class="page-hdr">
   <table><tr>
@@ -285,10 +301,10 @@
   <table class="wb-field-tbl">
     <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Note</th></tr></thead>
     <tbody>
-      <tr><td class="wb-metric">Deaths this month</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">count</td></tr>
-      <tr><td class="wb-metric">Hospital admissions</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">count; trend down</td></tr>
-      <tr><td class="wb-metric">Expected deaths <em>(optional, for SMR)</em></td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">case-mix adjusted</td></tr>
-      <tr><td class="wb-metric">Intradialytic / immediate deaths<span class="wb-hardred">RCA each</span></td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">investigate every one</td></tr>
+      <tr><td class="wb-metric">Deaths this month</td><td class="wb-val"><input class="rcm-in" type="text" name="f31" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">count</td></tr>
+      <tr><td class="wb-metric">Hospital admissions</td><td class="wb-val"><input class="rcm-in" type="text" name="f32" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">count; trend down</td></tr>
+      <tr><td class="wb-metric">Expected deaths <em>(optional, for SMR)</em></td><td class="wb-val"><input class="rcm-in" type="text" name="f33" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">case-mix adjusted</td></tr>
+      <tr><td class="wb-metric">Intradialytic / immediate deaths<span class="wb-hardred">RCA each</span></td><td class="wb-val"><input class="rcm-in" type="text" name="f34" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">investigate every one</td></tr>
       <tr><td class="wb-metric">PRDR/REDCOP annual report submitted?<span class="wb-doh">Annual</span></td><td class="wb-val"><span class="fs-chk"><span class="box">☐</span>Yes</span> <span class="fs-chk"><span class="box">☐</span>N/A this month</span></td><td class="wb-target">required for LTO</td></tr>
     </tbody>
   </table>
@@ -299,10 +315,10 @@
   <table class="wb-field-tbl">
     <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Note</th></tr></thead>
     <tbody>
-      <tr><td class="wb-metric">Grievances this month / resolved</td><td class="wb-val"><span class="wb-fill"></span> / <span class="wb-fill"></span></td><td class="wb-target">count</td></tr>
-      <tr><td class="wb-metric">Falls</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">trend to zero</td></tr>
-      <tr><td class="wb-metric">Needlestick injuries</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">trend to zero</td></tr>
-      <tr><td class="wb-metric">Medication errors</td><td class="wb-val"><span class="wb-fill"></span></td><td class="wb-target">trend to zero</td></tr>
+      <tr><td class="wb-metric">Grievances this month / resolved</td><td class="wb-val"><input class="rcm-in" type="text" name="f35" style="display:inline-block;height:12px;width:46px;"> / <input class="rcm-in" type="text" name="f36" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">count</td></tr>
+      <tr><td class="wb-metric">Falls</td><td class="wb-val"><input class="rcm-in" type="text" name="f37" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">trend to zero</td></tr>
+      <tr><td class="wb-metric">Needlestick injuries</td><td class="wb-val"><input class="rcm-in" type="text" name="f38" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">trend to zero</td></tr>
+      <tr><td class="wb-metric">Medication errors</td><td class="wb-val"><input class="rcm-in" type="text" name="f39" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">trend to zero</td></tr>
       <tr><td class="wb-metric">KDQOL / PROM captured this cycle?</td><td class="wb-val"><span class="fs-chk"><span class="box">☐</span>Yes</span> <span class="fs-chk"><span class="box">☐</span>No</span></td><td class="wb-target">6–12 monthly</td></tr>
     </tbody>
   </table>
@@ -338,13 +354,13 @@
 
 <div class="alert teal" style="margin-top:8px;">
   <h4>Next step — run the meeting</h4>
-  <p>Type these totals into the <strong>Dialysis Unit QAPI Scorecard</strong> (renalcarematters.com/guides/calc-dialysis-qapi-scorecard.html) for the color-coded scorecard, the Unit QAPI Index, and an auto-drafted PDSA charter for every red metric. Then open the <strong>Monthly CQI Meeting Walkthrough</strong> (renalcarematters.com/guides/calc-qapi-meeting-wizard.html) to run the standing agenda and generate the minutes.</p>
+  <p>Type these totals into the <strong>Dialysis Unit QAPI Scorecard</strong> (<a href="https://renalcarematters.com/guides/calc-dialysis-qapi-scorecard">renalcarematters.com/guides/calc-dialysis-qapi-scorecard</a>) for the color-coded scorecard, the Unit QAPI Index, and an auto-drafted PDSA charter for every red metric. Then open the <strong>Monthly CQI Meeting Walkthrough</strong> (<a href="https://renalcarematters.com/guides/calc-qapi-meeting-wizard">renalcarematters.com/guides/calc-qapi-meeting-wizard</a>) to run the standing agenda and generate the minutes.</p>
 </div>
 
 <div class="doc-ftr">
   <table><tr>
-    <td><strong>Educational data-collection aid.</strong> File this workbook alongside your DOH/PSN-required attendance and complications logbooks. Does not replace individualised clinical assessment or your registry software.</td>
-    <td><span class="url">renalcarematters.com</span><br>Page 6 of 6 · renalcarematters.com/guides/dialysis-qapi-vs-cqi.html</td>
+    <td><strong>Educational data-collection aid.</strong> File this workbook alongside your DOH/PSN-required attendance and complications logbooks. Does not replace individualized clinical assessment or your registry software.</td>
+    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 6 of 6 · <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></td>
   </tr></table>
 </div>
 
