@@ -248,3 +248,4 @@ Priority items are the ones where a major source is not yet cited anywhere on th
 - `uremic-pruritus-ckd`: Difelikefalin meta-analysis (PMID 39712488)
 
 Also check that `ckd-children-young-adults`, `difficult-to-control-hypertension` and `aki-biomarkers-routine-care` do not cite the three retracted papers listed above (none currently does, by DOI search).
+
