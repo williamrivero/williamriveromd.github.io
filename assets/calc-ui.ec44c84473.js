@@ -269,7 +269,6 @@
   function v2() {
     if (!H.classList.contains('calc-v2') || H.hasAttribute('data-cv-done')) return;
     H.setAttribute('data-cv-done', '');
-    $$('.site-header').forEach(function (h) { h.style.setProperty('background', '#0f1e2e', 'important'); });
     var panel = H.classList.contains('calc-panel');
     var main = d.querySelector('main') || d.body;
     var file = (location.pathname.split('/').pop() || '').replace(/\.html$/, '') + '.html';

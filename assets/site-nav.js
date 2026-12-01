@@ -327,11 +327,11 @@
       // drug pages are wide (contents list beside the text): the same frame as the landing pages
       C + " :is(.dd-hero-wide,body>.dd-layout){" + OUT + "}",
       // the label above every title: one style everywhere (Dr. Rivero, Nov 30 2026: "make the labels match as well")
-      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar,.dd-crumb,.crumb)" +
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar,.dd-crumb,.crumb,.cv-kicker)" +
         "{display:inline-flex!important;align-items:center;gap:.5em;width:auto!important;max-width:100%;box-sizing:border-box;margin:0 0 18px!important;padding:6px 14px!important;" +
         "border:1px solid color-mix(in srgb,currentColor 38%,transparent)!important;border-radius:999px!important;" +
         "font:700 11.5px/1.35 Inter,system-ui,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase!important;font-style:normal!important}",
-      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar,.dd-crumb,.crumb) :is(a,span){font:inherit!important;letter-spacing:inherit!important}",
+      ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.hero-tag,.hero-eyebrow,.w-tag,.ash-crumb,.header-eyebrow,.nc-bar,.dd-crumb,.crumb,.cv-kicker) :is(a,span){font:inherit!important;letter-spacing:inherit!important}",
       // a breadcrumb label wraps like text, not one crumb per line
       ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.nc-bar,.dd-crumb,.crumb){display:inline-block!important;border-radius:16px!important}",
       ":is(" + L + "," + A + "," + I + "," + C + "," + AB + ") :is(.hero,.w-hero,.ash,.atlas-header,.a-hero) :is(.nc-bar,.dd-crumb,.crumb)>*{display:inline!important;margin:0 .15em!important}",
@@ -353,6 +353,8 @@
       C + " :is(section.hero,div.hero,.a-hero) :is(.hero-sub,h1~p){font-size:calc(" + LEAD + " / var(--rc-zh,1))!important;line-height:1.55!important}",
       // section headings and body text
       ":is(" + L + "," + A + "," + C + ") " + S + ">h2{font-size:calc(" + H2 + " / var(--rc-z))!important;line-height:1.2!important}",
+      // Journal Club entries keep most section headings inside a box (section>.box>h2): same size as every section heading
+      C + " main.a-main :is(section,.box,article,aside)>h2{font-size:calc(" + H2 + " / var(--rc-z))!important;line-height:1.2!important}",
       ":is(" + L + "," + A + "," + C + ") :is(" + S + ">p," + S + ">:is(ul,ol)>li){font-size:calc(" + BODY + " / var(--rc-z))!important;line-height:1.7!important}",
       "}",
       // floating buttons hug the screen edges so they sit in the margin, not over text (Dr. Rivero, Nov 30 2026:
@@ -369,14 +371,16 @@
       // one card style across the sections: same corners, outline and lift on hover (Dr. Rivero, Nov 30 2026: cohesion);
       // each section keeps its own colors
       "html:not(" + HOME + "):not(" + TOUR + ") :is(.guide-tile,.latest-card,.lib-nc,.pathway-tile,.how-to-card,.acad-track,.tc-branch,.tc-subtrack," +
-        ".related-card,.jc-card,.jc-item,.dd-tool,.atl-sec,.atl-rc,.al-cat,.al-rc,.thumb-card,.kp-mc,.calc-card,.xpl,.lc-card)" +
+        ".related-card,.jc-card,.jc-item,.dd-tool,.atl-sec,.atl-rc,.al-cat,.al-rc,.thumb-card,.kp-mc,.calc-card,.xpl,.lc-card,.tc-card)" +
         "{border-radius:14px!important;border-width:1px!important;border-style:solid!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important}",
-      "html:not(" + HOME + "):not(" + TOUR + ") :is(.related-card,.dd-tool){border-color:rgba(127,140,160,.25)!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") :is(.related-card,.dd-tool){border-color:var(--rc-card-bd)!important}",
+      // Academy info cards (.tc-card) lose their 4px teal left edge: the same quiet 1px outline on all four sides as every other card (Dec 1 2026)
+      "html:not(" + HOME + "):not(" + TOUR + ") .tc-card{border-left-color:var(--border,var(--rc-card-bd))!important}",
       // calm outlines (Dec 1 2026, Dr. Rivero: "The outline of the tiles hurts my eyes"): a card with no border color of
       // its own got the text color (navy / near-white) on every side once the rule above made all four sides solid.
       // Default every card to a quiet neutral line (a page's own border color still wins: :where has no weight).
       ":root{--rc-card-bd:rgba(127,140,160,.22);--rc-ring:#1a6b72}html[data-theme~=dark]{--rc-card-bd:rgba(255,255,255,.10);--rc-ring:#7fd0d6}",
-      ":where(.guide-tile,.latest-card,.lib-nc,.pathway-tile,.how-to-card,.acad-track,.tc-branch,.tc-subtrack,.related-card,.jc-card,.jc-item,.dd-tool,.atl-sec,.atl-rc,.al-cat,.al-rc,.thumb-card,.kp-mc,.calc-card,.xpl,.lc-card){border-color:var(--rc-card-bd)}",
+      ":where(.guide-tile,.latest-card,.lib-nc,.pathway-tile,.how-to-card,.acad-track,.tc-branch,.tc-subtrack,.related-card,.jc-card,.jc-item,.dd-tool,.atl-sec,.atl-rc,.al-cat,.al-rc,.thumb-card,.kp-mc,.calc-card,.xpl,.lc-card,.tc-card){border-color:var(--rc-card-bd)}",
       // guides index rows: neutral 1px outline, a thin category edge at reduced strength, a little air between rows;
       // the category color shows on hover / keyboard focus, with a focus ring of at least 3:1
       "html:not(" + HOME + "):not(" + TOUR + ") .guide-tile{border-color:var(--rc-card-bd)!important;border-left:3px solid color-mix(in srgb,var(--cat-color,#64748b) 45%,transparent)!important;margin-bottom:8px!important}",
@@ -388,12 +392,22 @@
         "{transform:translateY(-2px)!important;box-shadow:0 10px 24px rgba(0,0,0,.18)!important}}",
       "@media (prefers-reduced-motion:reduce){:is(.guide-tile,.latest-card,.related-card,.jc-item,.kp-mc,.atl-sec,.al-rc,.calc-card):hover{transform:none!important}}",
       "html[data-shade=epaper] :is(.guide-tile,.latest-card,.related-card,.jc-item,.kp-mc,.atl-sec,.al-rc,.calc-card):hover{transform:none!important;box-shadow:none!important}",
-      // one footer line on every page: centered, same size, same rule above it (guides, Atlas, Videos, Journal Club ...)
-      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer){text-align:center!important;font:500 13.5px/1.6 Manrope,system-ui,sans-serif!important;" +
-        "padding:26px var(--rc-edge)!important;border-top:1px solid rgba(127,140,160,.22)!important;margin-top:40px!important;background:transparent!important;letter-spacing:normal!important;display:block!important}",
-      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer) a{color:inherit!important;text-decoration:underline!important;text-underline-offset:2px;letter-spacing:normal!important}",
+      // one footer line on every page: centered, same size, same rule above it (guides, guides index, Atlas, Videos, Journal Club ...)
+      // and one text color (Dec 1 2026): #4a5568 on light pages, #e8eaf0 in Dark (12.4:1 on #0f1520; Dim lifts it via build_theme_dim.py)
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer){text-align:center!important;font:500 13.5px/1.6 Manrope,system-ui,sans-serif!important;" +
+        "padding:26px var(--rc-edge)!important;border-top:1px solid rgba(127,140,160,.22)!important;margin-top:40px!important;background:transparent!important;letter-spacing:normal!important;display:block!important;color:#4a5568!important}",
+      "html[data-theme~=dark]:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer){color:#e8eaf0!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer) :is(p,div,span){color:inherit!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer) a{color:inherit!important;text-decoration:underline!important;text-underline-offset:2px;letter-spacing:normal!important}",
       "html:not(" + HOME + "):not(" + TOUR + ") body>footer.atlas-footer>*{display:block!important;letter-spacing:normal!important}",
-      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer) :is(.footer-inner,p,div){text-align:center!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;justify-content:center!important;font:inherit!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer) :is(.footer-inner,p,div){text-align:center!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;justify-content:center!important;font:inherit!important}",
+      // the guides index footer has three columns (physician, clinic schedule, online) and a disclaimer: the same line style,
+      // the columns kept (one column on phones), each column's small heading still in capitals
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer.site-footer .footer-inner{display:grid!important;gap:16px 28px!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer.site-footer .footer-heading{font-weight:700!important;letter-spacing:.1em!important;text-transform:uppercase;margin-bottom:4px!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer.site-footer .footer-name{font-weight:700!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer.site-footer .footer-links{align-items:center!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer.site-footer .footer-disclaimer{margin-top:18px!important;padding-top:16px!important;border-top:1px solid rgba(127,140,160,.22)!important}",
       // one top bar color on every page (some older guides set their own darker navy)
       "html .site-header.rcm-nav{background:#1f3864!important;border-bottom:1px solid rgba(255,255,255,.08)!important}",
       // older guides' own section bars (.algo-nav, .toc) look and sit like the standard section bar (.nav-strip)

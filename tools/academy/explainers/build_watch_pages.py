@@ -252,7 +252,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n
          '<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;display=swap"></noscript>')
 
 BASE_CSS = """:root{--navy:#1F3864;--teal:#1A6B72;--dteal:#0e4a50;--gold:#d4af4f;--bg:#f4f6f9;--card:#fff;--text:#1e2a38;--text-mid:#3d4a5c;--muted:#5b6678;--border:#dde3ec;--soft:#eef2f7;}
-html[data-theme~="dark"]{--bg:#0f1724;--card:#172235;--text:#e6ebf2;--text-mid:#c3cbd8;--muted:#9ba6b8;--border:#2c3a52;--soft:#1d2a40;--teal:#4fb3b8;--dteal:#8fd3d8;}
+html[data-theme~="dark"]{--bg:#0f1520;--card:#172235;--text:#e6ebf2;--text-mid:#c3cbd8;--muted:#9ba6b8;--border:#2c3a52;--soft:#1d2a40;--teal:#4fb3b8;--dteal:#8fd3d8;}
 *{box-sizing:border-box;}
 body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 Manrope,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;}
 a{color:var(--teal);}

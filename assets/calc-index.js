@@ -20,7 +20,6 @@
   var res = $('.calc-results'), grid = $('#cv-grid'), search = $('#cf-search');
   if (!res || !grid) return;
   H.classList.add('cv-js');
-    $$('.site-header').forEach(function (h) { h.style.setProperty('background', '#0f1e2e', 'important'); });
 
   /* ── data from the page's own cards ── */
   var SECS = [], CARDS = [], byHref = {};

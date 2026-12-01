@@ -252,7 +252,9 @@ html[data-theme~="dark"].calc-panel .cv-panel-foot a { color: #9fdde2; border-co
 
 /* ── Tool-first calculator page (calc-v2, Dec 1 2026) ── */
 html.cv-tf .hero.cv-hero { padding: 18px 0 14px !important; min-height: 0 !important; }
-html.cv-tf .cv-kicker { font: 700 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--teal, #1a6b72); margin: 0 0 6px; }
+/* the site's title label: one outlined pill (same as .hero-tag in site-nav.js frameCss) */
+html.cv-tf .cv-kicker { display: inline-flex; align-items: center; gap: .5em; max-width: 100%; box-sizing: border-box; font: 700 11.5px/1.35 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--teal, #1a6b72); margin: 0 0 18px; padding: 6px 14px; border: 1px solid color-mix(in srgb, currentColor 38%, transparent); border-radius: 999px; }
 html.cv-tf .hero.cv-hero h1 { margin: 0 0 4px !important; }
 html.cv-tf .cv-purpose1 { margin: 4px 0 0 !important; max-width: 760px; font: 500 15.5px/1.5 Manrope, system-ui, sans-serif !important; color: var(--text-mid) !important; text-align: left !important; }
 html.cv-tf .cv-meta { margin: 6px 0 0 !important; font: 600 12px/1.4 Inter, system-ui, sans-serif !important; color: var(--text-muted) !important; }
@@ -402,12 +404,12 @@ html.cv-tf main > section:first-of-type > h2 + p { font-size: 14.5px !important;
 @media (max-width: 1099px) { html.cv-tf main > section:first-of-type > h2 + p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
 html.cv-tf .cs-bar { margin: 0 0 6px; }
 
-/* ══ Approved palette for calc-v2 pages (Dec 1 2026): navy ink + header, Calculo indigo for navigation and links,
+/* ══ Approved palette for calc-v2 pages (Dec 1 2026): navy ink, the site navy #1f3864 header, dark page #0f1520 like every page, Calculo indigo for navigation and links,
    teal for the Calculate button, the result card and How to use, quiet neutral surfaces. ══ */
 html.calc-v2 { --cv-ink: #0f1e2e; --cv-ind: #4f46e5; --cv-ind-soft: #eef0fe; --cv-teal: #1a6b72; --cv-teal-ink: #fff; --cv-res: #e6f2f2; --cv-res-ink: #0e4a50; --cv-line: #dfe5ec; --cv-page: #f6f8fa; }
 html[data-theme~="dark"].calc-v2 { --cv-ink: var(--text, #e8edf2); --cv-ind: #a5b4fc; --cv-ind-soft: rgba(165, 180, 252, .14); --cv-teal: #5fb3b9; --cv-teal-ink: #0b2427;
-  --cv-res: rgba(95, 179, 185, .12); --cv-res-ink: #cdeff1; --cv-line: var(--border, #2c3a52); --cv-page: var(--bg, #0f1724); }
-html.calc-v2 .site-header { background: #0f1e2e !important; }
+  --cv-res: rgba(95, 179, 185, .12); --cv-res-ink: #cdeff1; --cv-line: var(--border, #2c3a52); --cv-page: #0f1520; }
+html.calc-v2 .site-header { background: #1f3864 !important; }   /* the site navy: one top-bar color on every page */
 html.calc-v2 body { background: var(--cv-page); }
 html.cv-tf .cv-kicker, html.cv-tf .cv-chip, html.cv-tf .cv-tab[aria-selected="true"], html.cv-tf .cv-rb.on, html.cv-tf .cv-rb:hover, html.cv-tf .cv-pane a,
 html.calc-v2 .cv-carry button, html.calc-panel .cv-panel-foot a { color: var(--cv-ind) !important; }

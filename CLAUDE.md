@@ -772,7 +772,10 @@ with the search under the title, chips All / Favorites (`wgmr-calc-favs`) / Rece
 and the no-JS view: edit cards there), ranked search over `guides/calc-search-index.json`
 (`tools/calculators/build_calc_search_index.py`, fetched on first focus, in the Calculo offline list). Phones open a tool in a
 full-height flyout, tablets (641–1099 px or touch ≤ 1366 px) in a right panel; desktop opens the page and Back restores the
-index. Latest strip, Calculo video, install button and intro text sit below the library. Palette: navy ink and header,
+index. Latest strip, Calculo video, install button and intro text sit below the library. Palette: navy ink, the header in the
+site navy `#1f3864` like every other page (it was a darker `#0f1e2e` until Dec 1 2026: the one-top-bar-color rule wins; neither
+calc-ui.js nor calc-index.js paints the header any more), the dark page `#0f1520` like every page, the kicker above the title
+is the site's outlined title pill,
 indigo `#4f46e5` (dark `#a5b4fc`) for navigation and links, teal for Calculate / result card / How to use, neutral
 surfaces, one dot per group (kidney `#1a6b72`, labs `#c2410c`, specialties `#be185d`, ages `#92710a`). Edit
 `assets/calc-ui.*` and `assets/calc-index.*` (never the hashed copies). **Rebuild order:**
@@ -921,7 +924,7 @@ directly in a section) 17–18px / 1.7. Academy text sits in a zoomed box (apply
 `--rc-z` / `--rc-zh` to land on the same rendered size. A new landing page or page family: add its outer and inner containers to
 `outer` / `inner` in `frameCss()`, then run `patch_site_nav.py`. Do not give a new page its own hero title size or margins. Content pages (guides, calculators, modules, physiology modules, Journal Club entries) keep an 800 px reading column
 (`--rc-read`) but it starts at the same edge, not centered; drug pages use the full frame. The label above every title
-(`.hero-tag`, `.hero-eyebrow`, `.w-tag`, `.ash-crumb`, `.header-eyebrow`, the hero breadcrumb `.nc-bar`) is one outlined pill:
+(`.hero-tag`, `.hero-eyebrow`, `.w-tag`, `.ash-crumb`, `.header-eyebrow`, the hero breadcrumb `.nc-bar`, the calculators' `.cv-kicker`) is one outlined pill:
 Inter 700 11.5 px, letter-spacing .14em, 18 px above the title (Dr. Rivero, Nov 30 2026: "make the labels match as well"). On screens wider than 640 px the gutter is clamp(64px,5vw,80px) on EVERY page, wide enough to clear the left drawer
 tabs (Schola, Emergency, Paratus, Calculo, Dosis, Imago, Atlas lists) and the right side rail, so pages with and without
 drawers keep the same scale and edge (Dr. Rivero, Nov 30 2026: "no page content collides with drawers"). Atlas pages keep
@@ -936,8 +939,14 @@ end or at the top; the calculators' bottom pill does the same on every screen. A
 in site-nav.js and to the edge rules in `frameCss()`. The calculators' old "Auto · Dim / Desktop" strip under the menu (`.guide-toggle-bar` with `#desktopToggle`) is turned by
 frameCss() into one round Desktop-view button at the bottom left; its appearance button is hidden where the round theme button
 exists. Bars holding the audience tabs (`#tab-pt`) are left alone. `/images/*` is cached one day with background revalidation
-(`_headers`), so a picture replaced under the same name reaches readers within a day. One card style (frameCss: radius 14px, 1px outline, 2px hover lift; each section keeps its colors), one footer line
-(centered Manrope 13.5px with a rule above; guides, Atlas, Videos, Journal Club), tips (`.rcn-toast`) just below the top bar,
+(`_headers`), so a picture replaced under the same name reaches readers within a day. One card style (frameCss: radius 14px, 1px outline, 2px hover lift; each section keeps its colors; the Academy info cards
+`.tc-card` joined Dec 1 2026 and lost their 4 px teal left edge; `.related-card` / `.dd-tool` use `--rc-card-bd`, so Dark gets the
+dark outline), one footer line (centered Manrope 13.5px with a rule above, text #4a5568 light / #e8eaf0 dark; guides, the guides
+index `.site-footer` with its three columns kept, Atlas, Videos, Journal Club, /404). One dark page background: `#0f1520` on every
+page family (guides, guides index, Academy, About, calculators, Journal Club, Videos/What's new/Atlas home/Handouts via
+`build_watch_pages.py` BASE_CSS; Dec 1 2026). Journal Club entry headings inside boxes (`main.a-main .box>h2`) are on the 26–32 px
+section scale. `/404` (served at any missing path, so every URL in it is absolute) has the standard header, theme bootstrap and an
+h1 styled by the frame; its old extension-adding redirect was removed (Cloudflare Pages already serves `/path` for `path.html`). tips (`.rcn-toast`) just below the top bar,
 and the older-style guides' outermost `.container` blocks on the same reading column. The homepage and the physiology tour
 (`guides/kidney-physiology.html`, course Module 0) are excluded from all of it (Dr. Rivero, Nov 30 2026: "Leave home page and
 physiology module 00 different"; `HOME` / `TOUR` in frameCss()). Also from frameCss(): one top-bar color (#1f3864) on every page; older guides' own section bars (`nav.algo-nav`, `nav.toc`)
