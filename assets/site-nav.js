@@ -546,20 +546,8 @@
   // Calculator categories, grouped (Dr. Rivero, Dec 1 2026: "grouped sub-categories for calculators in the menu").
   // An entry with "h" as its color is a group heading. Anchors are the section ids on guides/calculators.html.
   var CC = "/guides/calculators#", K1 = "#5ec2c6", K2 = "#f2a36b", K3 = "#f08cb5", K4 = "#ecd08a";
-  var CALC_LINKS = [["", "Kidney and dialysis", "h"],
-    [CC + "function", "Kidney function & GFR", K1], [CC + "risk", "CKD risk & progression", K1], [CC + "aki", "Acute kidney injury", K1],
-    [CC + "dialysis", "Dialysis & fluid", K1], [CC + "transplant", "Kidney transplant", K1], [CC + "stones", "Kidney stones", K1],
-    ["", "Labs, medicines and nutrition", "h"],
-    [CC + "electrolytes", "Electrolytes & acid–base", K2], [CC + "minerals", "Minerals, anemia & iron", K2],
-    [CC + "pharmacology", "Drug dosing", K2], [CC + "nutrition", "Nutrition & lifestyle", K2],
-    ["", "Other specialties", "h"],
-    [CC + "cardiometabolic", "Cardiometabolic", K3], [CC + "endocrine", "Endocrine & glucose", K3],
-    [CC + "critical-care", "Critical care & emergency", K3], [CC + "pulmonary", "Pulmonary & infection", K3],
-    [CC + "oncology", "Oncology & urology", K3], [CC + "rheumatology", "Rheumatology", K3],
-    [CC + "neurology", "Neurology & stroke", K3], [CC + "gastroenterology", "Gastroenterology", K3],
-    ["", "Ages, scores and tools", "h"],
-    [CC + "pediatric", "Pediatric", K4], [CC + "geriatric", "Geriatric & comorbidity", K4],
-    [CC + "screening", "Screening & symptoms", K4], [CC + "proms", "Patient-reported outcomes", K4], [CC + "other-tools", "Other tools", K4]];
+  var CALC_LINKS = [[CC + "grp-kidney", "Kidney and dialysis", K1], [CC + "grp-labs", "Labs, medicines and nutrition", K2],
+    [CC + "grp-specialties", "Other specialties", K3], [CC + "grp-ages", "Ages, scores and tools", K4]];
   var DRUG_LINKS = [["/drugs/#dd-browse", "Monographs", "#f2a36b"], ["/drugs/interactions", "Interaction Analyzer", "#f2a36b"],
     ["/drugs/med-scheduler", "Med Scheduler", "#f2a36b"]];
   // Normal Kidney Physiology course (Nov 30 2026)
