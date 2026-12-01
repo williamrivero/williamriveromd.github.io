@@ -3925,12 +3925,15 @@ def resolve_cites(S, slug, srcs):
     num, anchor = {}, {}          # source id -> reference number; reference number -> anchor id
     for r in srcs:
         if isinstance(r, dict) and ws(r.get("id")) and ws(r.get("citation")):
-            key = esc(r["citation"])[:80]
-            for i, li in enumerate(lis, 1):
-                if key in li:
-                    num.setdefault(ws(r["id"]), i)
-                    anchor.setdefault(i, ws(r["id"]))
-                    break
+            # Full citation first: two papers by the same author group share their first 80 characters
+            # (CONFIDENCE and its Asia analysis, Dec 1 2026); the 80-character prefix stays as the fallback.
+            full = esc(r["citation"])
+            hit = next((i for i, li in enumerate(lis, 1) if full in li), None)
+            if hit is None:
+                hit = next((i for i, li in enumerate(lis, 1) if full[:80] in li), None)
+            if hit is not None:
+                num.setdefault(ws(r["id"]), hit)
+                anchor.setdefault(hit, ws(r["id"]))
 
     def sub(mm):
         ids = [x.strip() for x in mm.group(1).split(",")]

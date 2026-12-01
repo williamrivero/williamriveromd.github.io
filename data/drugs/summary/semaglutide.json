@@ -4,7 +4,7 @@
   "name": "Semaglutide",
   "review_status": "approved",
   "reviewed_by": "William Gregory M. Rivero, MD, FPCP, DPSN",
-  "reviewed_date": "2026-11-20",
+  "reviewed_date": "2026-12-01",
   "drafted_by": "AI-assisted draft (Claude) for review by Dr. W. Rivero",
   "drafted_date": "2026-11-20",
   "key_interactions": [
@@ -28,6 +28,22 @@
       "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=42bdd912-2393-44c4-b7e0-47672ca28991",
       "set_id": "42bdd912-2393-44c4-b7e0-47672ca28991",
       "effective_time": "20260730"
+    },
+    {
+      "id": "FLOW",
+      "citation": "Perkovic, V., Tuttle, K. R., Rossing, P., Mahaffey, K. W., Mann, J. F. E., Bakris, G., Baeres, F. M. M., Idorn, T., Bosch-Traberg, H., Lausvig, N. L., Pratley, R., & FLOW Trial Committees and Investigators. (2024). Effects of semaglutide on chronic kidney disease in patients with type 2 diabetes. The New England Journal of Medicine, 391(2), 109–121.",
+      "short": "FLOW trial",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38785209/",
+      "doi": "10.1056/NEJMoa2403347",
+      "pmid": "38785209"
+    },
+    {
+      "id": "REMODEL",
+      "citation": "Tuttle, K. R., Bjornstad, P., Smith, C., Pruijm, M., McCown, P. J., Hodgin, J. B., Cherney, D. Z. I., Belmar, N., Chacko, M. M., Das, V., Gunnarsson, T. P., Idorn, T., Schytz, P. A., Zaratiegui, A., & Kretzler, M. (2026). Effects of semaglutide on kidney disease in type 2 diabetes: A randomized placebo-controlled trial. Nature Medicine, 32(11), 4307–4318.",
+      "short": "REMODEL trial",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42823485/",
+      "doi": "10.1038/s41591-026-04674-2",
+      "pmid": "42823485"
     }
   ],
   "source_map": {
@@ -41,6 +57,36 @@
       "finding": "interactions-from-label",
       "change": "Key interactions (2) summarized from the US label drug interactions section (verified on openFDA, set ID 42bdd912-2393-44c4-b7e0-47672ca28991).",
       "approved_by": "W. G. M. Rivero, MD (delegated to Claude, Nov 20 2026)"
+    },
+    {
+      "date": "2026-12-01",
+      "finding": "evidence-round-2026-12",
+      "change": "Evidence table added: FLOW (component results, including the nonsignificant kidney replacement therapy component and the 1 mg weight change) and REMODEL (neutral coprimary MRI end points); full texts read. Descriptive findings only; no dose, indication or monitoring change.",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-01)"
     }
-  ]
+  ],
+  "evidence": {
+    "title": "Clinical evidence in CKD",
+    "nav": "Evidence",
+    "intro": "Kidney trials of semaglutide 1 mg once weekly in type 2 diabetes and CKD, summarized from the published papers. Doses on this page come from the US label; none of these studies changes them.",
+    "rows": [
+      {
+        "study": "FLOW [[FLOW]]",
+        "design": "Phase 3 randomized trial; 3,533 adults with type 2 diabetes and CKD (eGFR 25–75 with albuminuria). Median follow-up 3.4 years; stopped early on the monitoring committee's advice at a planned interim analysis.",
+        "intervention": "Semaglutide 1 mg subcutaneously once weekly versus placebo.",
+        "findings": "Major kidney disease events (kidney failure, a sustained eGFR fall of 50% or more, or death from kidney or cardiovascular causes) occurred in 18.7% vs 23.2% (HR 0.76; 95% CI 0.66–0.88), about 1 event prevented for every 22 people treated over the trial (our calculation). Starting kidney replacement therapy, taken alone, did not differ significantly (4.9% vs 5.7%; HR 0.84, 0.63–1.12). eGFR declined 1.16 mL/min/1.73 m² per year more slowly, death from any cause was lower (HR 0.80; 0.67–0.95), and weight fell 4.1 kg more than with placebo by week 104.",
+        "limitations": "The kidney-failure component alone had too few events to show a difference. Trials stopped early can overestimate benefit. Weight loss at this dose is smaller than with the higher doses used for obesity."
+      },
+      {
+        "study": "REMODEL [[REMODEL]]",
+        "design": "Mechanistic randomized trial; 106 adults with type 2 diabetes and CKD, with kidney MRI in all and biopsy in 33.",
+        "intervention": "Semaglutide 1 mg once weekly versus placebo; 52 weeks.",
+        "findings": "The coprimary MRI measures (kidney oxygenation, perfusion and T1 inflammation) did not change significantly versus placebo. Secondary measures showed a lower renal artery resistive index, a stable diffusion coefficient (read by the authors as less fibrosis progression) and changes in glomerular endothelial cell gene programs. In an exploratory analysis, UACR fell 40% versus placebo.",
+        "limitations": "Small mechanistic study with neutral primary end points. The secondary findings generate hypotheses about how semaglutide protects the kidney; they do not measure clinical outcomes."
+      }
+    ],
+    "notes": [
+      "FLOW shows fewer major kidney and cardiovascular events as a composite. It did not separately show fewer people starting dialysis."
+    ]
+  }
 }
