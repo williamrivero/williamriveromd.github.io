@@ -1503,7 +1503,7 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   off by Dr. Rivero (no tag shown), and linked to 14 plates in `atlas_crosslinks.json`: originals byte-identical in `data/atlas-pathology/originals/` (SHA-256 in manifest.csv), web copies
   `images/atlas-pathology/<id>.webp` (max 1600 px) and `-thumb.webp`. Landing banner "Kidney biopsy cases" (`npx`, `.al-px`);
   share card `images/og/nephrology-atlas-pathology-og.jpg`. Imago saves it with the radiology cases (one optional part,
-  "Include the radiology and biopsy cases"; worker `PAGEPX`). `path-igan-if` is listed in the sources but not downloaded yet. **Findings and markers are awaiting review by a renal pathologist (Dr. Rivero, November 29, 2026); no tag is shown, but do not treat them as signed off.**
+  "Include the radiology and biopsy cases"; worker `PAGEPX`). `path-igan-if` is listed in the sources but not downloaded yet. **Findings and markers of all 48 cases (the 35 of November 29 and the 13 added November 30, 2026) reviewed and signed off by Dr. Rivero, December 1, 2026; at his request no review tag is shown.** New biopsy cases need his sign-off before they go live.
 - **Video Lessons (Nov 30 2026, Dr. Rivero; name "Video Lessons", not "Video Atlas" and not "Videos", which is /watch/):**
   `guides/nephrology-atlas-videos.html`, built by `python3 tools/atlas/build_videos.py` (`--check`) from
   `tools/atlas/video_cases.py` (cards, `GROUPS` learning path of ten sections, `CORRECTIONS`, `STATUS`) and
