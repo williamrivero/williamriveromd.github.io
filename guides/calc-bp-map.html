@@ -2421,7 +2421,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <tr><td>CKD with proteinuria (UACR ≥30 mg/g)</td><td>Systolic &lt;120 mmHg, if tolerated</td><td>KDIGO 2021 (2B), standardized office BP; the same target applies with or without albuminuria</td></tr>
 <tr><td>CKD with diabetes mellitus</td><td>Systolic &lt;120 mmHg, if tolerated</td><td>KDIGO 2021; individualize in frailty, orthostatic hypotension or limited life expectancy</td></tr>
 <tr><td>CKD without proteinuria (UACR &lt;30 mg/g)</td><td>Systolic &lt;120 mmHg, if tolerated</td><td>KDIGO 2021 no longer sets a separate target by albuminuria</td></tr>
-<tr><td>On dialysis (HD or PD)</td><td>&lt;140/90 mmHg (pre-dialysis, common practice)</td><td>Not covered by the KDIGO 2021 guideline; optimal dry weight via ultrafiltration is the primary BP intervention</td></tr>
+<tr><td>On dialysis (HD or PD)</td><td>Individualized (no numeric target)</td><td>KDIGO sets no numeric dialysis BP target; use pre-, intra- and post-dialysis and home readings. Optimal dry weight via ultrafiltration is the primary BP intervention</td></tr>
 <tr><td>Post kidney transplant</td><td>&lt;130/80 mmHg</td><td>KDIGO 2021 (1C); calcineurin inhibitors cause vasoconstriction; CCBs first-line</td></tr>
 <tr><td>Hypertension without CKD</td><td>&lt;140/90 mmHg</td><td>Standard ACC/AHA / ESH 2023 target</td></tr>
 </tbody>
@@ -2590,8 +2590,8 @@ function calcBP() {
     targetSBP=120; targetLabel='Systolic <120 mmHg (if tolerated)';
     targetNote='KDIGO 2021: the same systolic target applies with or without albuminuria, by standardized office reading, when tolerated. The 2020 Philippine guideline goal is <130/80.';
   } else if (profile==='dialysis') {
-    targetSBP=140; targetLabel='<140/90 mmHg (pre-dialysis)';
-    targetNote='Measured pre-dialysis. Fluid removal at each session is the primary BP intervention — optimize dry weight before adding antihypertensives';
+    targetSBP=140; targetLabel='Individualized (no numeric KDIGO target on dialysis)'; // D12: KDIGO sets no numeric dialysis BP target
+    targetNote='KDIGO sets no numeric BP target on dialysis: individualize from pre-, intra- and post-dialysis and home readings. Fluid removal to dry weight is the primary BP intervention — optimize dry weight before adding antihypertensives';
   } else if (profile==='transplant') {
     targetSBP=130; targetLabel='<130/80 mmHg';
     targetNote='Post-transplant: calcineurin inhibitors cause vasoconstriction and sodium retention — CCBs are first-line. Avoid RAAS blockers in first 3–6 months post-transplant';
@@ -2651,6 +2651,15 @@ function calcBP() {
   }
   document.getElementById('bp-verdict').innerHTML='<strong style="color:'+borderColor+'">'+(crisis?'CRISIS RANGE':atTarget?'At target':'Above target')+'</strong> — '+verdict;
   document.getElementById('bp-action').innerHTML='<strong style="color:'+borderColor+'">Recommended action:</strong> '+action;
+  if (profile==='dialysis' && !crisis) { // D12: no numeric dialysis target, so no at/above-target verdict
+    const ic=isDark?'#5fc4c4':'#1a6b72';
+    res.style.borderColor=ic; res.style.background=isDark?'rgba(26,107,114,.1)':'#eef7f7';
+    document.getElementById('bp-target-val').style.color=ic; document.getElementById('bp-target-badge').style.color=ic;
+    const st=document.getElementById('bp-status-val'); st.textContent='Individualized'; st.style.color=ic;
+    document.getElementById('bp-status-badge').style.color=ic;
+    document.getElementById('bp-verdict').innerHTML='<strong style="color:'+ic+'">Individualized target</strong> — BP of '+sbp+'/'+dbp+' mmHg. KDIGO sets no numeric blood pressure target for people on dialysis, so your nephrologist sets your goal from your pre-, intra- and post-dialysis and home readings, your dry weight, and how you feel during sessions.'+((sbp>=160||dbp>=100)?' This reading is high: tell your dialysis team at your next session.':'')+(ppHigh?' Pulse pressure of '+pp+' mmHg signals arterial stiffness, which is common on dialysis.':'');
+    document.getElementById('bp-action').innerHTML='<strong style="color:'+ic+'">Recommended action:</strong> Bring a week of home readings, or your session records, to your nephrologist. Reaching dry weight through fluid removal at each session is the main blood pressure treatment on dialysis; medicines are adjusted after that.';
+  }
 }
 </script>
 
