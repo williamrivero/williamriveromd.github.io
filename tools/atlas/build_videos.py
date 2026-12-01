@@ -25,7 +25,10 @@ from video_cases import CASES, CORRECTIONS, GROUPS, STATUS  # noqa: E402
 PAGE = ROOT / "guides" / "nephrology-atlas-videos.html"
 SRC3D = ROOT / "guides" / "nephrology-atlas-3d.html"
 LIC = {"CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/", "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/", "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
-       "CC0": "https://creativecommons.org/publicdomain/zero/1.0/", "Public domain": ""}
+       "CC0": "https://creativecommons.org/publicdomain/zero/1.0/", "Public domain": "",
+       # our own explainers, self-hosted under videos/ (Dec 1 2026, Dr. Rivero: "self-host them, do not upload to Commons")
+       "self": "/terms"}
+SELF_CREDIT = "© renalcarematters.com"
 LANG = {"en": "English", "es": "Spanish", "fr": "French", "de": "German", "it": "Italian", "pt": "Portuguese", "vi": "Vietnamese",
         "ar": "Arabic", "mk": "Macedonian", "ru": "Russian", "zh": "Chinese", "sl": "Slovenian", "bg": "Bulgarian", "zh-hant": "Chinese (traditional)", "tl": "Tagalog", "fil": "Filipino", "ceb": "Cebuano", "pam": "Kapampangan"}
 INDEX = STATUS != "draft"
@@ -59,6 +62,28 @@ def media(fname, codes, dur, key):
 
 
 TRDIR = ROOT / "data" / "atlas-videos" / "transcripts"
+
+
+def self_transcript(name):
+    """Our own explainer: the narration is tools/academy/explainers/<name>/script.txt, one paragraph per scene."""
+    f = ROOT / "tools" / "academy" / "explainers" / name / "script.txt"
+    if not f.exists():
+        return None
+    return dict(p=[l.strip() for l in f.read_text(encoding="utf-8").split("\n") if l.strip()],
+                by="Transcript: the narration of this renalcarematters.com explainer.")
+
+
+def self_clip(cid, s):
+    """A self-hosted video (sources item with "host": "self"): one MP4 under videos/, its poster, the watch page."""
+    for k in ("video", "poster", "script", "watch"):
+        if not s.get(k):
+            sys.exit(f"{cid}: self-hosted source needs {k!r}")
+    for k in ("video", "poster"):
+        if not (ROOT / s[k].lstrip("/")).is_file():
+            sys.exit(f"{cid}: {s[k]} not found")
+    return dict(self=True, page=s["watch"], embed="", author=SELF_CREDIT, lic=SELF_CREDIT, licUrl=LIC["self"], licNote="",
+                label="", source="renalcarematters.com", len=mmss(s["duration_s"]), year=s["date"][:4], verified=s["verified"][:10],
+                subs=[], tr=self_transcript(s["script"]), src=[[s["video"], "video/mp4"]], tracks=[], thumbS=s["poster"], thumbL=s["poster"])
 
 
 def transcript(sid, author):
@@ -189,7 +214,8 @@ function drawList(){list.innerHTML=G.map(function(g){var it=C.filter(function(c)
   return '<div class="va-set"><div class="va-set-h">'+esc(g[1])+'</div>'+it.map(function(c){
   return '<button type="button" class="va-pick'+(cur&&cur.id===c.id?' on':'')+'" data-id="'+c.id+'">'+(c.clips.length?'<img src="'+c.clips[0].thumbS+'" alt="" loading="lazy" width="64" height="36">':'<span class="va-noimg" aria-hidden="true">NO VIDEO</span>')+'<span><b>'+esc(c.title)+'</b><span>'+esc(c.len)+' · '+esc(c.short)+'</span></span></button>';}).join('')+'</div>';}).join('');}
 list.addEventListener('click',function(e){var b=e.target.closest('.va-pick');if(b)show(b.dataset.id,true);});
-function credit(k){var lic=k.licUrl?'<a href="'+k.licUrl+'" rel="license noopener" target="_blank">'+esc(k.lic)+'</a>':esc(k.lic)+(k.licNote?' ('+esc(k.licNote)+')':'');
+function credit(k){if(k.self)return 'Video: <a href="'+k.licUrl+'">'+esc(k.lic)+'</a> · <a href="'+k.page+'">Video page</a>. A cartoon explainer made by renalcarematters.com.';
+  var lic=k.licUrl?'<a href="'+k.licUrl+'" rel="license noopener" target="_blank">'+esc(k.lic)+'</a>':esc(k.lic)+(k.licNote?' ('+esc(k.licNote)+')':'');
   return 'Video: '+esc(k.author)+' · <a href="'+k.page+'" target="_blank" rel="noopener">Wikimedia Commons</a> · '+lic+'. Streams unmodified from Wikimedia Commons.';}
 function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
   var n=cur.clips.length;
@@ -203,7 +229,7 @@ function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
   stage.innerHTML='<div class="va-player"></div><button type="button" class="va-fs" aria-label="Full screen" title="Full screen">'+FS_IN+'</button>'
     +(n>1?'<div class="va-tabs" role="group" aria-label="Clips">'+cur.clips.map(function(k,i){return '<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'"><img src="'+k.thumbS+'" alt="" loading="lazy">'+(i+1)+(k.label?' · '+esc(k.label):' · '+esc(k.len))+'</button>';}).join('')+'</div>':'')
     +'<div class="va-meta"><span>'+esc(cur.chip||(cur.real?'Real ultrasound':(cur.clips[0].author==='Osmosis'?'Animated explainer':'Video')))+'</span><span>'+esc(cur.len)+(cur.long?' · long':'')+'</span><span>'+esc(cur.clips[0].lic)+'</span><span>'+esc(cur.clips[0].year)+'</span>'
-    +(cur.clips[0].subs.length?'<span>Subtitles: '+esc(cur.clips[0].subs.join(', '))+'</span>':'')+'</div>'
+    +(cur.clips[0].self?'<span>Captions in the video</span>':'')+(cur.clips[0].subs.length?'<span>Subtitles: '+esc(cur.clips[0].subs.join(', '))+'</span>':'')+'</div>'
     +'<div class="va-credit">'+credit(cur.clips[0])+(cur.creditExtra?' '+esc(cur.creditExtra):'')+'</div>';
   load(0,false);}
   keep.forEach(function(x){stage.appendChild(x);});
@@ -215,12 +241,12 @@ function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
   h+='<h3>Teaching points</h3>'+ul(cur.teach);
   cur.clips.forEach(function(k,i){if(k.tr)h+='<details class="va-tr"><summary>Read the transcript'+(n>1?' (clip '+(i+1)+')':'')+'</summary>'+k.tr.p.map(function(x){return '<p>'+esc(x)+'</p>';}).join('')+'<p class="va-tr-by">'+esc(k.tr.by)+'</p></details>';});
   if(cur.since.length)h+='<h3>What has changed since this video ('+esc(cur.clips[0].year)+')</h3>'+ul(cur.since,'va-since');
-  if(cur.links.length)h+='<h3>Emergency Quick Cards</h3><ul>'+cur.links.map(function(l){return '<li><a href="'+l[1]+'">'+esc(l[0])+'</a></li>';}).join('')+'</ul>';
+  if(cur.links.length)h+='<h3>'+esc(cur.linksH||'Emergency Quick Cards')+'</h3><ul>'+cur.links.map(function(l){return '<li><a href="'+l[1]+'">'+esc(l[0])+'</a></li>';}).join('')+'</ul>';
   if(cur.plates.length)h+='<h3>In the illustrated Atlas</h3><ul>'+cur.plates.map(function(p){return '<li><a href="nephrology-atlas-illustrations.html#'+p[0]+'">Plate '+esc(p[2])+' · '+esc(p[1])+'</a></li>';}).join('')+'</ul>';
   if(cur.phys&&cur.phys.length)h+='<h3>In the physiology course</h3><ul>'+cur.phys.map(function(r){return '<li><a href="'+r[0]+'">'+esc(r[1])+'</a></li>';}).join('')+'</ul>';
   if(cur.rx.length)h+='<h3>On real images</h3><ul>'+cur.rx.map(function(r){return '<li><a href="nephrology-atlas-radiology.html#'+r[0]+'">'+esc(r[1])+'</a></li>';}).join('')+'</ul>';
-  if(n&&!cur.checked&&!cur.real)h+='<p class="va-review">Not yet checked against a transcript: Commons has no English transcript for this video. The "What has changed" box covers guidance known to be newer than the video.</p>';
-  if(D.status==='draft')h+='<p class="va-review">Draft teaching notes: awaiting clinical sign-off.'+(n?' License checked '+esc(cur.clips[0].verified)+'.':'')+'</p>';
+  if(n&&!cur.checked&&!cur.real&&!cur.clips[0].self)h+='<p class="va-review">Not yet checked against a transcript: Commons has no English transcript for this video. The "What has changed" box covers guidance known to be newer than the video.</p>';
+  if(D.status==='draft'||cur.unsigned)h+='<p class="va-review">Draft teaching notes: awaiting clinical sign-off.'+(n?' License checked '+esc(cur.clips[0].verified)+'.':'')+'</p>';
   info.innerHTML=h;
   list.querySelectorAll('.va-pick').forEach(function(b){b.classList.toggle('on',b.dataset.id===cur.id);});
   if(push)try{history.replaceState(null,'','#'+cur.id);}catch(e){}
@@ -244,14 +270,14 @@ function fsToggle(){if(fsEl()){(document.exitFullscreen||document.webkitExitFull
 function load(i,autoplay){var k=cur.clips[i], box=stage.querySelector('.va-player');
   stage.querySelectorAll('.va-tabs button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.i===i);});
   var v=document.createElement('video');
-  v.controls=true;v.preload='none';v.setAttribute('playsinline','');v.crossOrigin='anonymous';v.poster=k.thumbL;
+  v.controls=true;v.preload='none';v.setAttribute('playsinline','');if(!k.self)v.crossOrigin='anonymous';v.poster=k.thumbL;
   v.setAttribute('aria-label',cur.title+(cur.clips.length>1?', clip '+(i+1):''));
   if(cur.real)v.loop=true;
   if(fsOK){v.setAttribute('controlslist','nofullscreen');v.addEventListener('dblclick',function(e){e.preventDefault();fsToggle();});}
   k.src.forEach(function(s){var e=document.createElement('source');e.src=s[0];e.type=s[1];v.appendChild(e);});
   k.tracks.forEach(function(tr){var e=document.createElement('track');e.kind='subtitles';e.src=tr[0];e.srclang=tr[1];e.label=tr[2];if(tr[1]==='en')e['default']=true;v.appendChild(e);});
   var srcs=v.querySelectorAll('source'), last=srcs[srcs.length-1];
-  if(last)last.addEventListener('error',function(){fallback(k,box);});
+  if(last&&!k.self)last.addEventListener('error',function(){fallback(k,box);});
   v.addEventListener('play',function(){stage.classList.add('playing');document.querySelectorAll('.va-player video').forEach(function(o){if(o!==v)o.pause();});});
   v.addEventListener('pause',function(){if(!v.seeking)stage.classList.remove('playing');});
   v.addEventListener('ended',function(){stage.classList.remove('playing');});
@@ -310,6 +336,10 @@ def main():
             seen.add(cid)
             if s["license"] not in LIC:
                 sys.exit(f"{cid}: license {s['license']} not on the allowed list")
+            if (s.get("host") == "self") != (s["license"] == "self"):
+                sys.exit(f"{cid}: license 'self' is only for our own self-hosted videos (host 'self')")
+            if s.get("host") == "self":
+                clips.append(self_clip(cid, s)); continue
             clips.append(dict(page=s["page"], embed=s["page"] + "?embedplayer=yes", author=s["author"], lic=s["license"],
                               licUrl=LIC[s["license"]], licNote=s.get("license_note", ""), label=s.get("clip_label", ""), source=s.get("source", ""), len=mmss(s["duration_s"]), year=s["date"][:4], verified=s["verified"][:10],
                               subs=[LANG.get(x, x) for x in s.get("subtitles", [])], tr=transcript(cid, s["author"]),
@@ -318,7 +348,7 @@ def main():
         total = sum(src[cid]["duration_s"] for cid in c["clips"])
         data.append(dict(id=c["id"], g=c["g"], gname=gname[c["g"]], who=c["who"], title=c["title"], short=c["short"],
                          len=("No video yet" if not clips else mmss(total) if len(clips) == 1 else f"{len(clips)} clips"),
-                         novideo=c.get("novideo", ""), links=c.get("links", []),
+                         novideo=c.get("novideo", ""), links=c.get("links", []), linksH=c.get("links_h", ""), unsigned=c.get("unsigned", False),
                          notes=[[int(m) * 60 + int(s), f"{m}:{s}", txt] for (ts, txt) in CORRECTIONS.get(c["id"], []) for m, s in [ts.split(":")]],
                          checked=c["id"] in CORRECTIONS, creditExtra=c.get("credit_extra", ""), chip=c.get("chip", ""), long=c.get("long", False), real=c.get("real", False),
                          vignette=c.get("vignette", ""), ask=c["ask"], reading=c.get("reading", []), teach=c["teach"], since=c["since"],
@@ -328,6 +358,8 @@ def main():
         sys.exit(f"sources not used by any card: {sorted(unused)}")
     n = len(data)
     nnov = 0
+    nself = sum(1 for i in src.values() if i.get("host") == "self")
+    where = "open-licensed sources" + (" and our own explainers" if nself else "")
     mins = round(sum(i["duration_s"] for i in src.values()) / 60)
     t3 = SRC3D.read_text(encoding="utf-8")
     head = t3[t3.index("<head>") + 6:t3.index("<style>")]
@@ -348,7 +380,7 @@ def main():
 
 {hdr}
 
-{SH.hero("va", "Video <em>Lessons</em>", f"{n} kidney videos from open-licensed sources (about {mins} minutes){f", plus {nnov} topics where no open video exists yet" if nnov else ""}, each with questions to ask while you watch, our teaching points, and what has changed since the video was made.", [(n, "videos"), (mins, "minutes"), ("", "For patients and clinicians")])}
+{SH.hero("va", "Video <em>Lessons</em>", f"{n} kidney videos from {where} (about {mins} minutes){f", plus {nnov} topics where no open video exists yet" if nnov else ""}, each with questions to ask while you watch, our teaching points, and what has changed since the video was made.", [(n, "videos"), (mins, "minutes"), ("", "For patients and clinicians")])}
 
 {pilot}<div class="va-chips" role="group" aria-label="Show videos for"><button type="button" data-w="all" aria-pressed="true">All videos</button><button type="button" data-w="patients" aria-pressed="false">Patients and care partners</button><button type="button" data-w="clinicians" aria-pressed="false">Clinicians and students</button></div>
 
@@ -363,7 +395,7 @@ def main():
     <summary>About these videos</summary>
     <ul>
       <li><b>How to use them:</b> read the questions first, watch, then check yourself against the teaching points. The "What has changed" box flags guidance that is newer than the video.</li>
-      <li><b>Where they come from:</b> every video streams unmodified from Wikimedia Commons and plays right here, beside its teaching points. The credit line under each video names the author, source and license (CC BY-SA 4.0 or public domain). The teaching notes are written by renalcarematters.com.</li>
+      <li><b>Where they come from:</b> {"the open-licensed videos stream unmodified from Wikimedia Commons; the Medicines at home explainers are our own, played from renalcarematters.com. All play" if nself else "every video streams unmodified from Wikimedia Commons and plays"} right here, beside its teaching points. The credit line under each video names the author, source and license (CC BY-SA 4.0 or public domain{"; our own: © renalcarematters.com" if nself else ""}). The teaching notes are written by renalcarematters.com.</li>
       <li><b>Mobile data:</b> nothing loads until you press Play, and the videos stream at 480p (about 7 to 15 MB for a 5 to 15 minute explainer). On a phone the video stays pinned at the top while you scroll through the teaching points.</li>
       <li><b>Subtitles:</b> where Commons has English subtitles they are on by default; switch or turn them off with the CC button in the player.</li>
       <li>These videos are for education only. They are not endorsed by, and do not endorse, renalcarematters.com, and they do not replace your own care team's advice or your unit's protocols.</li>
@@ -372,7 +404,7 @@ def main():
 </section>
 
 <footer class="atlas-footer">
-  <div>Nephrology Visual Atlas · Video lessons<br>Videos remain under their own licenses (credited on each video)</div>
+  <div>Nephrology Visual Atlas · Video lessons<br>Videos remain under their own licenses (credited on each video){"; our explainers © renalcarematters.com" if nself else ""}</div>
   <div style="text-align:right">© 2026 renalcarematters.com<br><a href="/terms">Terms of use</a></div>
 </footer>
 

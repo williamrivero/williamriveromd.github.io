@@ -54,6 +54,20 @@ VIDEOS = [
      "desc": "A tour of the free kidney health guides on renalcarematters.com: search and categories, the Patients and "
              "Clinicians tabs, four languages, tap-to-define words, Focus mode, Listen, bookmarks and the sources.",
      "tool": "/guides/", "tool_label": "Open the Guides", "script": "guides"},
+    {"name": "epo-injection", "video": "/videos/handouts/epo-injection-explainer.mp4",
+     "poster": "videos/handouts/epo-injection-explainer.jpg",
+     "title": "How to inject your EPO at home: a cartoon explainer",
+     "desc": "Step by step home injection of an EPO (epoetin) prefilled syringe: how EPO is given, the blood pressure check before every dose, "
+             "checking the syringe (never warmed), injection sites, the injection itself, sharps, keeping it cold from the pharmacy to "
+             "your refrigerator at 2 to 8 °C, and when to go to the emergency room. Your doctor sets the dose. Free.",
+     "tool": "/guides/anemia-management", "tool_label": "Open the anemia guide", "script": "epo-injection"},
+    {"name": "insulin-injection", "video": "/videos/handouts/insulin-injection-explainer.mp4",
+     "poster": "videos/handouts/insulin-injection-explainer.jpg",
+     "title": "How to inject insulin, pen and syringe: a cartoon explainer",
+     "desc": "Step by step insulin injection with a pen (new 4 mm needle, priming 2 units, 90 degrees, holding the button, never "
+             "sharing a pen) and with a vial and syringe, plus site rotation, storage in Philippine heat and low blood sugar. "
+             "Your doctor sets the dose. Free.",
+     "tool": "/guides/diabetes-kidneys", "tool_label": "Open the diabetes and kidneys guide", "script": "insulin-injection"},
     {"name": "megacode-shared-monitor", "video": "/videos/academy/megacode-shared-monitor-explainer.mp4",
      "poster": "videos/academy/megacode-shared-monitor-explainer.jpg",
      "title": "The shared monitor display: a 1-minute explainer",
@@ -172,6 +186,8 @@ GROUPS = [
     ("Drug Index and Dosis", "Finding a medicine, checking interactions and building a medicine schedule.",
      ["drug-index", "interaction-checker", "med-scheduler"]),
     ("Calculators and Calculo", "Clinical calculators across every specialty, online or offline.", ["calculo"]),
+    ("Medicines at home", "How to inject EPO and insulin at home, step by step, with the handouts to print.",
+     ["epo-injection", "insulin-injection"]),
 ]
 
 

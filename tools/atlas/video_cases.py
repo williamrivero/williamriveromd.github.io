@@ -29,6 +29,7 @@ GROUPS = [
     ("obs", "8 · Stones and obstruction"),
     ("dial", "9 · Dialysis access and treatment"),
     ("comp", "10 · Complications of dialysis"),
+    ("meds", "11 · Medicines at home"),
 ]
 
 CASES = [
@@ -518,7 +519,43 @@ CASES = [
                 "Hepatitis C does not require isolation, but strict infection control does; direct-acting antivirals now cure it in dialysis patients (KDIGO 2022 hepatitis C guideline)."],
          since=["The video predates the routine use of direct-acting antivirals in dialysis patients; hepatitis C is now curable for nearly everyone on dialysis."],
          plates=["kb6"], rx=[]),
+
+    # ----- Medicines at home (Dec 1 2026, Dr. Rivero): our own cartoon explainers, self-hosted (sources "host": "self").
+    # Built only from downloads/wgmr-epo-home-injection.html and downloads/wgmr-insulin-injection-guide.html and the
+    # labels they cite. UNSIGNED: "unsigned" shows the draft line until Dr. Rivero signs them off (STATUS unchanged).
+    dict(id="epo-injection", g="meds", who=["patients", "clinicians"], clips=["epo-injection"],
+         chip="Cartoon explainer", title="How to inject your EPO at home", short="Prefilled syringe, step by step",
+         ask=["What do you check before every dose, and when do you hold the injection and call your team?",
+              "Where can you inject, and how far from the last spot should the next one be?",
+              "How do you store the syringes, and what must never happen to them?"],
+         teach=["EPO (an erythropoiesis-stimulating agent, ESA) helps the body make red blood cells. The doctor sets the dose and schedule; the patient learns the technique.",
+                "In Philippine practice the ESA is usually injected under the skin (subcutaneous), at home or at the clinic, on dialysis or not. On hemodialysis the unit may instead give it into the dialysis line (intravenous); the epoetin alfa U.S. label recommends that route for people on hemodialysis. The team decides.",
+                "Check the blood pressure before every dose and write it down: the labels say to control blood pressure before and during treatment. Hold the dose and call if it is above the patient's own number from the team, or with a severe headache, chest pain or new weakness.",
+                "Check the medicine, strength and expiry; the liquid must be clear and colorless; never use a syringe that was frozen or shaken. Do not warm it, to preserve its potency: use it soon after taking it out of the refrigerator, unless the brand's leaflet says otherwise; never a microwave or hot water.",
+                "Sites: abdomen (not within 5 cm of the navel), front of the middle thighs, outer upper arms, upper outer buttocks; a new spot each time, at least 2.5 cm from the last. Pinch a fold, insert with a quick dart-like motion at 90 degrees (or 45 if the leaflet allows), push the plunger all the way so the needle guard covers the needle, press without rubbing.",
+                "Keep it cold the whole way: from the pharmacy or when travelling, in its carton in a cooler bag with a cold pack, not touching the ice; at home, 2 to 8 °C in the carton, away from the freezer and the back wall; never frozen, never in a parked car. Sharps go straight into a hard plastic bottle with a screw cap; never recap, reuse or share.",
+                "ESAs work only with enough iron, and the labels warn that aiming for a higher hemoglobin raises the risk of death, heart attack, stroke, blood clots and access clotting: the lowest dose that avoids transfusion is used."],
+         since=[], plates=["al9", "a24", "lm8"], rx=[],
+         links_h="Guide",
+         links=[["Guide: Anemia management", "/guides/anemia-management"]]),
+
+    dict(id="insulin-injection", g="meds", who=["patients", "clinicians"], clips=["insulin-injection"],
+         chip="Cartoon explainer", title="How to inject insulin: pen and syringe", short="Pen, vial and syringe, sites and rotation",
+         ask=["Why do you prime the pen before every injection, and what do you do if no drop appears?",
+              "How long do you hold the button down, and why should you never share a pen?",
+              "How do you rotate sites, and what do you feel for each week?"],
+         teach=["The doctor sets the insulin type, dose and time; each type has its own timing on its label. Always eat the meal you injected for.",
+                "Pen: check the name and expiry; mix cloudy insulin (roll 10 times, tip 10 times); a new pen needle every time; the shortest needles (4 mm) are recommended for most adults (FIT 2016). Prime 2 units until a drop appears; insert at 90 degrees; very thin people may need a pinched fold.",
+                "Press the button all the way and hold, counting slowly to 10 (insulin glargine pen leaflet), or as long as the pen's leaflet says. Never store the pen with the needle on. Pens must never be shared, even with a new needle (insulin aspart label).",
+                "Vial and syringe: clean the top, inject air equal to the dose, invert, draw the dose and tap out bubbles. Mixing regular with NPH: clear before cloudy, inject right away. Never mix glargine with any other insulin.",
+                "Rotate within the same area, each injection at least 1 cm (about one finger-width) from the last (FIT 2016). Feel for lumps (lipohypertrophy) each week and never inject into them: insulin is absorbed unevenly there.",
+                "Unopened insulin at 2 to 8 °C, never frozen; in use up to 30 °C, away from heat and light, with the opening date written on it.",
+                "Below 70 mg/dL is low: 15 to 20 g of fast sugar, recheck after 15 minutes, then eat (ADA). Insulin is cleared partly by the kidneys, so needs often fall and lows are more likely as kidney function falls (KDIGO 2022): every low should be reported."],
+         since=[], plates=["al3", "c20", "lm3"], rx=[],
+         links_h="Guide",
+         links=[["Guide: Diabetes & your kidneys", "/guides/diabetes-kidneys"]]),
 ]
+
 
 
 # ----- Viewer notes from the transcript (Nov 30 2026, Dr. Rivero: "If there are current updates and corrections

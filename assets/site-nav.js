@@ -23,7 +23,7 @@
   // Icon tiles in category colors (Dr. Rivero chose this style, Nov 26 2026).
   // Groups (Dr. Rivero, Nov 28 2026): HOME · LEARN (Academy with its tracks, Physiology, Atlas, Emergency Readiness with 4 links) ·
   // BROADEN (Guides, curated topics: New, Updated and one link per audience) · REVIEW (Drug Index: Monographs,
-  // Interaction Analyzer, Med Scheduler; Calculators) · CONNECT (About, Feedback = /review, rate the site, Videos = /watch/, What's new = /updates).
+  // Interaction Analyzer, Med Scheduler; Calculators; Handouts, moved from Broaden Dec 1 2026) · CONNECT (About, Feedback = /review, rate the site, Videos = /watch/, What's new = /updates).
   // Colors: Learn teal, Broaden purple, Review orange; Orient/Connect gold.
   var ITEMS = {
     home:        { label: "Home",        hint: "Renal Care Matters",       icon: '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>' },
@@ -45,8 +45,8 @@
   var GROUPS = [
     { id: "base",    title: "Orient",  items: [["home", 1]] },
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
-    { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1], ["handouts", 1]] },   // Handouts card (Dr. Rivero, Dec 1 2026)   // Journal Club card (Dr. Rivero, Nov 30 2026)
-    { id: "tools",   title: "Review",  items: [["drugs", 1], ["calculators", 1]] },
+    { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
+    { id: "tools",   title: "Review",  items: [["drugs", 1], ["calculators", 1], ["handouts", 1]] },   // Handouts moved from Broaden (Dr. Rivero, Dec 1 2026: clinician and patient tools)
     { id: "connect", title: "Connect", items: [["about", 0], ["review", 0], ["videos", 0], ["updates", 0]] }   // What's new (Dr. Rivero, Nov 30 2026)
   ];
 

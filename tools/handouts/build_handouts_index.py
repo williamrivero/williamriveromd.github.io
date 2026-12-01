@@ -479,7 +479,7 @@ def landing(rows) -> str:
                  else '<span class="w-stat">Free to print and share</span>')
     hero = f"""<section class="w-hero ho-anim">
   <div class="ho-float" aria-hidden="true"></div><div class="in">
-<nav class="w-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><span>Handouts</span></nav>
+<nav class="w-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span>Handouts</span></nav>
 <span class="w-tag">Handouts</span>
 <h1>Printable patient <em>handouts</em></h1>
 <p class="w-lead hero-tagline">Free handouts to print, fill in and bring to every visit: food guides built for Filipino kitchens, logs and trackers, emergency plans and medicine cards. Each one links back to its full guide on this site.</p>
