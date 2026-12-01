@@ -2644,7 +2644,7 @@ function calcSlope() {
     action='Maintain current management. The most common causes of eGFR improvement: optimized BP control, RAAS blockade reducing glomerular hypertension, SGLT2 inhibitor-mediated tubuloglomerular feedback correction, or resolution of a superimposed insult. Do not reduce medications based on improvement — this is treatment working.';
   } else if (annualDecline > 5) {
     verdict='eGFR declined from '+egfr1+' to '+egfr2+' — a rate of '+annualDecline+' mL/min/year. This is RAPID progression (KDIGO defines rapid as >5 mL/min/year). At this rate, ESKD could be reached in approximately '+eskdYears+' years. With optimal treatment (50% reduction in decline), this could extend to '+eskdOptYears+' years.';
-    action='Urgent review with your nephrologist. Ensure: RAAS blockade at maximum tolerated dose, BP <130/80 mmHg, SGLT2 inhibitor if eGFR≥25, protein restriction 0.6–0.8 g/kg/day, uric acid <6.0 mg/dL, HbA1c 7–8% if diabetic. Begin dialysis access planning (fistula creation) at eGFR 20–25 — do not wait for symptoms.';
+    action='Urgent review with your nephrologist. Ensure: RAAS blockade at maximum tolerated dose, BP at target (KDIGO 2021: systolic <120 mmHg if tolerated), SGLT2 inhibitor if eGFR≥25, protein restriction 0.6–0.8 g/kg/day, uric acid <6.0 mg/dL, HbA1c 7–8% if diabetic. Begin dialysis access planning (fistula creation) at eGFR 20–25 — do not wait for symptoms.';
   } else {
     verdict='eGFR declined from '+egfr1+' to '+egfr2+' — a rate of '+annualDecline+' mL/min/year. This is '+(annualDecline<=2?'slow — comparable to normal aging (0.5–1 mL/min/year) and a sign of well-managed CKD.':'moderate and above normal aging rate — risk factors require further optimization.')+
       (eskdYears?' At this rate, ESKD could be estimated at approximately '+eskdYears+' years ('+eskdOptYears+' years with 50% treatment improvement).':'');
@@ -2716,7 +2716,7 @@ function calcKFRE() {
   if (risk5 < 5) {
     band='Low'; vColor='#2d7a4f'; borderColor='#2d7a4f'; bg=isDark?'rgba(45,122,79,.08)':'#edf7f2';
     vText='Your estimated 5-year risk of kidney failure is low (under 5%). Most people with this profile will not progress to dialysis or transplant within 5 years.';
-    aText='Routine nephrology follow-up is appropriate. Keep optimizing the basics — blood pressure under 130/80, RAAS blockade, an SGLT2 inhibitor if eGFR ≥ 20, and good diabetes control — and re-check this estimate as your labs change.';
+    aText='Routine nephrology follow-up is appropriate. Keep optimizing the basics — blood pressure at target (systolic under 120 if tolerated), RAAS blockade, an SGLT2 inhibitor if eGFR ≥ 20, and good diabetes control — and re-check this estimate as your labs change.';
   } else if (risk5 <= 15) {
     band='Intermediate'; vColor='#9a6500'; borderColor='#f5a623'; bg=isDark?'rgba(154,101,0,.08)':'#fef9ec';
     vText='Your estimated 5-year risk of kidney failure is intermediate (5–15%). There is a real but not high chance of needing dialysis or a transplant within 5 years.';

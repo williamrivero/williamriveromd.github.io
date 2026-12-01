@@ -26,7 +26,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <!-- CALC-APP-END -->
 <!-- DESKTOP-PREPAINT --><script>try{if(localStorage.getItem('wgmr-desktop')==='1'){document.documentElement.setAttribute('data-view','desktop');var v=document.querySelector('meta[name=viewport]');if(v)v.setAttribute('content','width=1024');}}catch(e){}</script><!-- /DESKTOP-PREPAINT -->
 <title>Blood Pressure — MAP, Pulse Pressure &amp; CKD Target</title>
-<meta name="description" content="Interactive blood pressure calculator — mean arterial pressure (MAP), pulse pressure, and KDIGO 2024 CKD-specific BP target checker. With indications, formula, evidence, and clinical pearls.">
+<meta name="description" content="Interactive blood pressure calculator — mean arterial pressure (MAP), pulse pressure, and KDIGO 2021 CKD blood pressure target checker. With indications, formula, evidence, and clinical pearls.">
 <meta name="author" content="W Rivero, MD, FPCP, DPSN">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://renalcarematters.com/guides/calc-bp-map">
@@ -42,7 +42,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:modified_time" content="2026-06-01T00:00:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="Blood Pressure — MAP, Pulse Pressure &amp; CKD Target">
-<meta property="og:description" content="Interactive blood pressure calculator — MAP, pulse pressure, and KDIGO 2024 CKD-specific BP target checker. With indications, formula, evidence, and clinical pearls.">
+<meta property="og:description" content="Interactive blood pressure calculator — MAP, pulse pressure, and KDIGO 2021 CKD blood pressure target checker. With indications, formula, evidence, and clinical pearls.">
 <meta property="og:url" content="https://renalcarematters.com/guides/calc-bp-map">
 <meta property="og:image" content="https://renalcarematters.com/images/hero-cat-cardiometabolic.webp">
 <meta property="og:image:width" content="1254">
@@ -51,7 +51,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Blood Pressure — MAP, Pulse Pressure &amp; CKD Target">
-<meta name="twitter:description" content="Interactive blood pressure calculator — MAP, pulse pressure, and KDIGO 2024 CKD-specific BP target checker. With indications, formula, evidence, and clinical pearls.">
+<meta name="twitter:description" content="Interactive blood pressure calculator — MAP, pulse pressure, and KDIGO 2021 CKD blood pressure target checker. With indications, formula, evidence, and clinical pearls.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/hero-cat-cardiometabolic.webp">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <style>
@@ -2221,7 +2221,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="container">
 <div class="hero-tag">Nephrology · Clinical Calculator · Hypertension</div>
 <h1>Blood Pressure Calculator <em>MAP · Pulse Pressure · CKD Target</em></h1>
-<p class="hero-sub">Enter your systolic and diastolic BP plus your CKD profile to compute mean arterial pressure, pulse pressure, and whether your reading meets the KDIGO 2024 evidence-based target for your clinical situation.</p>
+<p class="hero-sub">Enter your systolic and diastolic BP plus your CKD profile to compute mean arterial pressure, pulse pressure, and how your reading compares with the KDIGO 2021 target for your clinical situation.</p>
 <div class="hero-meta">
 <span class="hero-published"><strong>Published:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
 <span class="hero-refcount"><strong>References:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">2</span></span>
@@ -2259,7 +2259,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <details class="mdc-acc" id="when">
 <summary>When to Use</summary>
 <div class="mdc-acc-body">
-<p>Use this tool when reviewing a blood pressure reading in any patient with CKD, diabetes, hypertension, or post-kidney transplant status. It computes mean arterial pressure (MAP) and pulse pressure from a single BP pair, then maps the result to the correct KDIGO 2024 target for the patient's clinical profile.</p>
+<p>Use this tool when reviewing a blood pressure reading in any patient with CKD, diabetes, hypertension, or post-kidney transplant status. It computes mean arterial pressure (MAP) and pulse pressure from a single BP pair, then compares the result with the KDIGO 2021 target for the patient's clinical profile.</p>
 <div class="alert alert-teal">
 <div class="alert-icon">✅</div>
 <div class="alert-body">
@@ -2323,7 +2323,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <section class="section" id="calculator">
 <div class="section-tag">Interactive Tool</div>
 <h2>Blood Pressure Calculator — MAP, Pulse Pressure &amp; CKD Target Checker</h2>
-<p>Enter your blood pressure reading and clinical profile to calculate MAP and pulse pressure, and see whether your BP meets the KDIGO 2024 target for your specific CKD and proteinuria status.</p>
+<p>Enter your blood pressure reading and clinical profile to calculate MAP and pulse pressure, and see how your BP compares with the KDIGO 2021 target for your situation.</p>
 <div class="calc-wrap">
   <div class="calc-grid">
     <div class="calc-field">
@@ -2374,7 +2374,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
       <div class="calc-metric-card">
         <div class="cmv" style="font-size:13px;line-height:1.2;" id="bp-target-val">—</div>
         <div class="cml">BP Target</div>
-        <div class="cmt" id="bp-target-badge">KDIGO 2024</div>
+        <div class="cmt" id="bp-target-badge">KDIGO 2021</div>
       </div>
       <div class="calc-metric-card">
         <div class="cmv" style="font-size:14px;line-height:1.2;" id="bp-status-val">—</div>
@@ -2385,7 +2385,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     <div class="calc-verdict-text" id="bp-verdict"></div>
     <div class="calc-action-text" id="bp-action"></div>
   </div>
-  <p class="calc-disclaimer">⚕ MAP = DBP + (SBP − DBP) ÷ 3. Pulse pressure = SBP − DBP; PP &gt;60 mmHg suggests arterial stiffness, common in CKD and associated with increased cardiovascular risk. BP targets per KDIGO 2024 and 2021 CKD BP Guideline. Home BP monitoring (morning before medications) is more reliable than office readings for CKD patients. This tool is educational — antihypertensive adjustments require physician evaluation.</p>
+  <p class="calc-disclaimer">⚕ MAP = DBP + (SBP − DBP) ÷ 3. Pulse pressure = SBP − DBP; PP &gt;60 mmHg suggests arterial stiffness, common in CKD and associated with increased cardiovascular risk. CKD targets per the KDIGO 2021 blood pressure guideline (systolic below 120 mmHg by standardized office reading, when tolerated; transplant below 130/80). KDIGO sets no numeric target for patients on dialysis. Home BP monitoring (morning before medications) is more reliable than office readings for CKD patients. This tool is educational — antihypertensive adjustments require physician evaluation.</p>
 </div>
 </section>
 
@@ -2413,21 +2413,21 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <tr><td>Pulse Pressure (PP)</td><td>SBP − DBP (mmHg)</td></tr>
 </tbody>
 </table>
-<h3 style="margin-top:24px;">KDIGO 2024 BP Target Reference</h3>
+<h3 style="margin-top:24px;">BP Target Reference (KDIGO 2021)</h3>
 <table class="lab-table">
 <thead><tr><th>Clinical Profile</th><th>Target</th><th>Rationale</th></tr></thead>
 <tbody>
-<tr><td>CKD with proteinuria (UACR ≥30 mg/g)</td><td>&lt;130/80 mmHg</td><td>Tighter control reduces intraglomerular pressure and proteinuria-driven progression</td></tr>
-<tr><td>CKD with diabetes mellitus</td><td>&lt;130/80 mmHg</td><td>Dual benefit: kidney protection and cardiovascular risk reduction</td></tr>
-<tr><td>CKD without proteinuria (UACR &lt;30 mg/g)</td><td>&lt;140/90 mmHg</td><td>Standard target; if UACR rises ≥30, tighten to &lt;130/80</td></tr>
-<tr><td>On dialysis (HD or PD)</td><td>&lt;140/90 mmHg (pre-dialysis)</td><td>Optimal dry weight via ultrafiltration is the primary BP intervention before adding agents</td></tr>
-<tr><td>Post kidney transplant</td><td>&lt;130/80 mmHg</td><td>Calcineurin inhibitors cause vasoconstriction; CCBs first-line</td></tr>
+<tr><td>CKD with proteinuria (UACR ≥30 mg/g)</td><td>Systolic &lt;120 mmHg, if tolerated</td><td>KDIGO 2021 (2B), standardized office BP; the same target applies with or without albuminuria</td></tr>
+<tr><td>CKD with diabetes mellitus</td><td>Systolic &lt;120 mmHg, if tolerated</td><td>KDIGO 2021; individualize in frailty, orthostatic hypotension or limited life expectancy</td></tr>
+<tr><td>CKD without proteinuria (UACR &lt;30 mg/g)</td><td>Systolic &lt;120 mmHg, if tolerated</td><td>KDIGO 2021 no longer sets a separate target by albuminuria</td></tr>
+<tr><td>On dialysis (HD or PD)</td><td>&lt;140/90 mmHg (pre-dialysis, common practice)</td><td>Not covered by the KDIGO 2021 guideline; optimal dry weight via ultrafiltration is the primary BP intervention</td></tr>
+<tr><td>Post kidney transplant</td><td>&lt;130/80 mmHg</td><td>KDIGO 2021 (1C); calcineurin inhibitors cause vasoconstriction; CCBs first-line</td></tr>
 <tr><td>Hypertension without CKD</td><td>&lt;140/90 mmHg</td><td>Standard ACC/AHA / ESH 2023 target</td></tr>
 </tbody>
 </table>
 <p style="font-size:.88rem;color:var(--text-muted);margin-top:10px;">MAP target: generally &lt;100 mmHg; MAP 70–100 mmHg ensures adequate organ perfusion while limiting glomerular hypertension. The MAP formula shown uses the standard clinical approximation; the exact formula integrates the arterial waveform but gives numerically similar results at normal heart rates.</p>
 <h3 class="mdc-sub">Evidence &amp; References</h3>
-<p>The BP targets in this calculator follow two landmark guidelines. The KDIGO 2021 Guideline for the Management of Blood Pressure in CKD, which synthesized over 130 randomized trials, provided the first CKD-specific framework distinguishing proteinuric from non-proteinuric patients and explicitly set a &lt;120 mmHg systolic target for eligible individuals following SPRINT data. The 2017 ACC/AHA Hypertension Guideline established the general framework and the universal &lt;130/80 mmHg goal for patients with CKD, diabetes, or established cardiovascular disease.</p>
+<p>The BP targets in this calculator follow two landmark guidelines. The KDIGO 2021 Guideline for the Management of Blood Pressure in CKD, which synthesized over 130 randomized trials, replaced the earlier albuminuria-based targets with a single systolic target below 120 mmHg (standardized office reading, when tolerated) for most adults with CKD not on dialysis, based largely on SPRINT; kidney transplant recipients keep a target below 130/80. The 2017 ACC/AHA Hypertension Guideline established the general framework and the universal &lt;130/80 mmHg goal for patients with CKD, diabetes, or established cardiovascular disease.</p>
 <ol style="margin:8px 0 0 1.1em;padding:0;line-height:1.85;font-size:.94rem;">
 <li>KDIGO 2021 Clinical Practice Guideline for the Management of Blood Pressure in Chronic Kidney Disease. <em>Kidney International.</em> 2021;99(3S):S1–S87.</li>
 <li>Whelton PK, Carey RM, Aronow WS, et al. 2017 ACC/AHA/AAPA/ABC/ACPM/AGS/APhA/ASH/ASPC/NMA/PCNA Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults. <em>Hypertension.</em> 2018;71(6):e13–e115.</li>
@@ -2580,14 +2580,14 @@ function calcBP() {
   const map = Math.round((dbp+(sbp-dbp)/3)*10)/10;
   const pp = sbp-dbp;
 
-  // BP targets by profile (KDIGO 2024)
+  // BP targets by profile (KDIGO 2021)
   let targetSBP, targetLabel, targetNote;
   if (profile==='ckd-prot'||profile==='ckd-dm') {
-    targetSBP=130; targetLabel='<130/80 mmHg';
-    targetNote='KDIGO 2024: CKD with proteinuria or DM — tighter control reduces glomerular pressure and slows GFR decline';
+    targetSBP=120; targetLabel='Systolic <120 mmHg (if tolerated)';
+    targetNote='KDIGO 2021: systolic <120 mmHg by standardized office reading, when tolerated. Individualize in frailty, orthostatic hypotension or limited life expectancy. The 2020 Philippine guideline goal is <130/80.';
   } else if (profile==='ckd-noprot') {
-    targetSBP=140; targetLabel='<140/90 mmHg';
-    targetNote='KDIGO 2024: CKD without significant proteinuria — standard target. If UACR becomes ≥30, tighten to <130/80';
+    targetSBP=120; targetLabel='Systolic <120 mmHg (if tolerated)';
+    targetNote='KDIGO 2021: the same systolic target applies with or without albuminuria, by standardized office reading, when tolerated. The 2020 Philippine guideline goal is <130/80.';
   } else if (profile==='dialysis') {
     targetSBP=140; targetLabel='<140/90 mmHg (pre-dialysis)';
     targetNote='Measured pre-dialysis. Fluid removal at each session is the primary BP intervention — optimize dry weight before adding antihypertensives';
