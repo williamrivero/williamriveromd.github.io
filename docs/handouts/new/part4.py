@@ -210,6 +210,8 @@ def holiday_diet():
                '<tr><td>“Mag-uwi ka ng handa.”</td><td>“Salamat po! Konti lang po, para sa bukas na tanghalian.”</td></tr></table>')
     page7 = (
         sec(11, 'Saying no politely <em>to Tita</em>', scripts
+            + __import__('part5').fig_block('A kind “no, thank you”', 'Smile, thank the host, and keep a glass of water in your hand.', 'handout-holiday-saying-no-to-tita',
+                                            'At a Filipino Christmas table, a man smiles and raises his hand to politely decline a second serving of fruit salad from his aunt, saying “Salamat po, Tita! Busog na po ako.”')
             + p('Tell one family member your plan before the party, so someone can back you up. Bring a dish you can eat, such as grilled fish or a vegetable dish without bagoong.', 'nh-small'), 'purple', divider=False)
         + sec(12, 'Before and after the holidays', two(
             box('teal', 'Pre-holiday checklist', f.chklist([

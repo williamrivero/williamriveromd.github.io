@@ -226,11 +226,17 @@ def links_block(m, refs, titles):
             % (qr_img(g), vcell, ''.join(rows), refs_html))
 
 
+def _fig_src(f):
+    """The print copy (images/handouts/print/<stem>.jpg, 2055 px) when it exists, else the source PNG."""
+    stem = f.rsplit('.', 1)[0]
+    return ('print/%s.jpg' % stem) if (ROOT / 'images' / 'handouts' / 'print' / (stem + '.jpg')).is_file() else f
+
+
 def figure_page(fig):
     """A full-width figure page: 3:2 art placed at 174 mm wide, height auto (Dr. Rivero, Dec 1 2026: figures full-width)."""
     return ('<div class="fig-head"><div class="fig-title">%s</div><div class="fig-sub">%s</div></div>'
             '<div class="fig-grow"><img class="fig-img fig-page150" src="../images/handouts/%s" alt="%s">'
-            '<div class="fig-cap">%s</div></div>' % (fig['title'], fig['sub'], fig['file'], H.escape(fig['alt']), fig['cap']))
+            '<div class="fig-cap">%s</div></div>' % (fig['title'], fig['sub'], _fig_src(fig['file']), H.escape(fig['alt']), fig['cap']))
 
 
 def assemble(m, pages, refs):
