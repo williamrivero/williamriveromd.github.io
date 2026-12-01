@@ -536,8 +536,9 @@ CASES = [
                 "Keep it cold the whole way: from the pharmacy or when travelling, in its carton in a cooler bag with a cold pack, not touching the ice; at home, 2 to 8 °C in the carton, away from the freezer and the back wall; never frozen, never in a parked car. Sharps go straight into a hard plastic bottle with a screw cap; never recap, reuse or share.",
                 "ESAs work only with enough iron, and the labels warn that aiming for a higher hemoglobin raises the risk of death, heart attack, stroke, blood clots and access clotting: the lowest dose that avoids transfusion is used."],
          since=[], plates=["al9", "a24", "lm8"], rx=[],
-         links_h="Guide",
-         links=[["Guide: Anemia management", "/guides/anemia-management"]]),
+         links_h="Handout and guide",
+         links=[["Handout: How to inject your EPO at home (PDF)", "/downloads/wgmr-epo-home-injection.pdf"],
+                ["Guide: Anemia management", "/guides/anemia-management"]]),
 
     dict(id="insulin-injection", g="meds", who=["patients", "clinicians"], clips=["insulin-injection"],
          chip="Cartoon explainer", title="How to inject insulin: pen and syringe", short="Pen, vial and syringe, sites and rotation",
@@ -552,8 +553,9 @@ CASES = [
                 "Unopened insulin at 2 to 8 °C, never frozen; in use up to 30 °C, away from heat and light, with the opening date written on it.",
                 "Below 70 mg/dL is low: 15 to 20 g of fast sugar, recheck after 15 minutes, then eat (ADA). Insulin is cleared partly by the kidneys, so needs often fall and lows are more likely as kidney function falls (KDIGO 2022): every low should be reported."],
          since=[], plates=["al3", "c20", "lm3"], rx=[],
-         links_h="Guide",
-         links=[["Guide: Diabetes & your kidneys", "/guides/diabetes-kidneys"]]),
+         links_h="Handout and guide",
+         links=[["Handout: How to inject insulin, pen and syringe (PDF)", "/downloads/wgmr-insulin-injection-guide.pdf"],
+                ["Guide: Diabetes & your kidneys", "/guides/diabetes-kidneys"]]),
 ]
 
 

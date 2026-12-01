@@ -567,7 +567,7 @@ a.chk.chk-fld{text-decoration:none;color:transparent;}
 .fl-t td b,.fl-t td strong{color:#0f1e2e;}
 /* figures and notes */
 .fl-fig{margin:1mm 0 3mm;break-inside:avoid;}
-.fl-fig img{display:block;max-width:100%;max-height:200mm;margin:0 auto;border-radius:4px;}
+.fl-fig img{display:block;max-width:100%;max-height:118mm;margin:0 auto;border-radius:4px;}
 .fl-fig figcaption{font-size:9.5pt;color:#374151;line-height:1.4;margin-top:1.5mm;}
 .k-clin .fl-fig figcaption{font-size:8.5pt;}
 .fl-note{font-size:9pt;color:#4b5563;line-height:1.35;margin:0 0 2.5mm;}
@@ -583,3 +583,78 @@ a.chk.chk-fld{text-decoration:none;color:transparent;}
 .fl-refs li{margin:0 0 1.2mm;break-inside:avoid;}
 .fl-refs a{color:#0e5a61;}
 .fl-write{border-bottom:1px solid #9ca3af;height:8mm;}
+
+/* ── Credit rule (Dr. Rivero, Dec 1 2026): handouts credit renalcarematters.com only.
+   No doctor badge, name, degrees, PRC/PTR or credential line anywhere. ── */
+.dr-badge,.dr-name,.dr-cred{display:none !important;}
+.hero-mark{width:40px;height:40px;background:#f0b429;border-radius:50%;margin:0 auto 5px;font-size:18pt;line-height:40px;text-align:center;}
+.hero-markwrap{padding:4px 0;}
+.hero-markwrap .hero-mark{margin:0 auto 2px;}
+
+/* ── Heat maps in flow handouts (restored Dec 1 2026): color-graded cells and chips kept from the originals ── */
+.fl-t.heat td.h-hi{background:#fecaca;color:#7f1d1d;font-weight:700;text-align:center;}
+.fl-t.heat td.h-mid{background:#fde68a;color:#78350f;font-weight:700;text-align:center;}
+.fl-t.heat td.h-lo{background:#bbf7d0;color:#14532d;font-weight:700;text-align:center;}
+.fl-t.heat td.h-neu{background:#e5e7eb;color:#1f2937;text-align:center;}
+.fl-t tr.t-group.g-bad td{background:#b91c1c;color:#fff;}
+.fl-t tr.t-group.g-mid td{background:#b45309;color:#fff;}
+.fl-t tr.t-group.g-good td{background:#166534;color:#fff;}
+.fl-t .hc{font-size:inherit;padding:1px 5px;}
+/* print-scale figure placement (Dec 1 2026): width in mm, height follows the aspect ratio */
+.fl-fig.w174 img{width:174mm;max-width:100%;height:auto;max-height:none;}
+.fl-fig.w84 img{width:84mm;height:auto;max-height:none;}
+.fl-fig.page img{width:150mm;height:auto;max-height:none;}
+/* full-page portrait figure (2:3), placed 150 x 225 mm (Dec 1 2026) */
+.fig-page150{width:150mm;max-width:150mm;max-height:228mm;height:auto;display:block;margin:0 auto;}
+/* ── Full-width figures (Dr. Rivero, Dec 1 2026): every handout figure is placed at the full column width, 174 mm,
+   height auto (aspect ratio kept). Overrides the earlier w84 / page / fig-155 / fig-page150 sizes. ── */
+.fl-fig img,.fl-fig.w84 img,.fl-fig.page img,.fl-fig.w174 img{width:174mm;max-width:100%;height:auto;max-height:none;}
+.fig-155,.fig-100,.fig-80,.fig-page150,.fig-w174{width:174mm;max-width:100%;height:auto;max-height:none;}
+/* portrait figure (e.g. phosphorus overview 2:3): largest size that fits one page without cropping (Dec 1 2026) */
+.fl-fig.w174.tall img{width:auto;max-width:174mm;max-height:222mm;height:auto;}
+/* diabetes test table + glucose log (Dec 1 2026) */
+.fl-t td.dx-n{background:#bbf7d0;color:#14532d;font-weight:700;text-align:center;}
+.fl-t td.dx-p{background:#fde68a;color:#78350f;font-weight:700;text-align:center;}
+.fl-t td.dx-d{background:#fecaca;color:#7f1d1d;font-weight:700;text-align:center;}
+.fl-t.glog td{height:8mm;}
+.fl-t.glog input.rcm-in{width:100%;height:6mm;}
+/* page-gap write-in box (Dec 1 2026 gap pass, docs/handouts/engine/build.py notes_html) */
+.fl-notes{border:1px solid #9fc5c9;border-left:4px solid #1a6b72;border-radius:5px;background:#fff;padding:2.5mm 3.5mm;margin:1mm 0 0;box-sizing:border-box;overflow:hidden;break-inside:avoid;}
+.fl-notes .ct{font-weight:800;color:#0f4f55;font-size:11pt;margin-bottom:.5mm;}
+.k-clin .fl-notes .ct{font-size:9.5pt;}
+.fl-notes-sub{font-size:9pt;color:#4b5563;margin-bottom:1mm;}
+.fl-notes .ln{border-bottom:1px solid #c7cfda;height:8.5mm;}
+
+/* =====================================================================================================
+   HEADER v2 (Dec 1 2026, Dr. Rivero: "a more modern version that matches the current renalcarematters.com design").
+   Light editorial masthead like the site's guide heroes: pastel mint hero, dark navy text, Inter headline with a teal
+   accent word and the short gold-to-teal bar from the section landing titles, outlined category tag, line-ringed icon,
+   a quiet key-number band and a white running header with a teal rule. Credit: renalcarematters.com only.
+   Overrides colors and type only (sizes stay with the rules above), so page heights barely move.
+   ===================================================================================================== */
+.top-strip{background:#fff;color:#1a6b72;border-bottom:1px solid #d7e6e4;font-family:Inter,'Segoe UI',Arial,sans-serif;font-weight:700;letter-spacing:.08em;}
+.top-strip table td:last-child{color:#4b5563;opacity:1;font-weight:600;letter-spacing:.02em;}
+.hero{background:#eef7f4;color:#0f1e2e;border-bottom:1px solid #cfe5e0;}
+.hero-title{font-family:Inter,'Segoe UI',Arial,sans-serif;font-weight:800;color:#0f1e2e;letter-spacing:-.025em;margin-bottom:3px;}
+.hero .hero-tag{margin-bottom:4px;}
+.hero-title em{color:#1a6b72;}
+.hero-title:after{content:"";display:block;width:24mm;height:1.1mm;border-radius:1mm;margin-top:1.1mm;
+  background:linear-gradient(90deg,#c9a227 0%,#1a6b72 100%);}
+.hero-sub{font-family:'Nunito Sans',Inter,'Segoe UI',Arial,sans-serif;color:#334155;opacity:1;}
+.hero-sub em{color:#0f4f55;}
+.hero .hero-tag,.hero .hero-tag.teal,.hero .hero-tag.green,.hero .hero-tag.blue,.hero .hero-tag.amber,.hero .hero-tag.purple,.hero .hero-tag.red{
+  font-family:Inter,'Segoe UI',Arial,sans-serif;background:#fff;border:1px solid currentColor;color:#1a6b72;}
+.hero .hero-tag{color:#b91c1c;}
+.hero .hero-tag.teal{color:#1a6b72;} .hero .hero-tag.green{color:#166534;} .hero .hero-tag.blue{color:#1f3864;}
+.hero .hero-tag.amber{color:#92400e;} .hero .hero-tag.purple{color:#6b21a8;} .hero .hero-tag.red{color:#b91c1c;}
+.hero-mark{background:#fff;border:1.2px solid #1a6b72;box-shadow:none;}
+.hero-url{color:#1a6b72;opacity:1;font-family:Inter,'Segoe UI',Arial,sans-serif;font-weight:700;}
+.kn-band{background:#fff;border-bottom:1px solid #d7e6e4;}
+.kn-band td+td{border-left:1px solid #d7e6e4;}
+.kn-num{font-family:Inter,'Segoe UI',Arial,sans-serif;color:#0f4f55;}
+.kn-label{color:#4b5563;}
+.page-hdr{background:#fff;color:#0f1e2e;border-bottom:1.5px solid #1a6b72;}
+.page-hdr-title{font-family:Inter,'Segoe UI',Arial,sans-serif;font-weight:800;color:#0f1e2e;letter-spacing:-.01em;}
+.page-hdr-sub{color:#4b5563;opacity:1;}
+.page-hdr td:last-child{color:#1a6b72;opacity:1;}
+.page-hdr td:only-child{text-align:left;color:inherit;white-space:normal;font-size:inherit;}

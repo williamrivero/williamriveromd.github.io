@@ -2,369 +2,91 @@
 <html lang="en-US">
 <head>
 <meta charset="UTF-8">
-<title>Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program · renalcarematters.com</title>
+<title>Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</title>
 <meta name="author" content="renalcarematters.com">
 <meta name="description" content="Monthly QAPI data pack workbook for hemodialysis units.">
 <meta name="keywords" content="QAPI, data pack, dialysis unit, quality indicators">
-<meta name="generator" content="renalcarematters.com companion pipeline">
+<meta name="generator" content="renalcarematters.com companion engine (docs/handouts/engine/build.py)">
 <meta name="dcterms.modified" content="2026-12-01">
-
 <link rel="stylesheet" href="_companion-style.css">
-<style id="text-size-adjust">html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%;}</style>
 </head>
-<body>
 
-<!-- ===================== PAGE 1 — Cover & instructions ===================== -->
-<div class="page" id="p1">
-
-<div class="top-strip">
-  <table><tr>
-    <td>Monthly QAPI Data-Pack Workbook</td>
-    <td>renalcarematters.com · 2026</td>
-  </tr></table>
-</div>
-
-<div class="hero">
-  <table><tr>
-    <td>
-      <div class="hero-tag teal">Clinician &amp; Quality-Officer Form · Monthly QAPI</div>
-      <div class="hero-title">Monthly QAPI <em>Data-Pack</em> Workbook</div>
-      <div class="hero-sub">Collect once at the chair-side, type once into the Scorecard — a fill-in form whose fields map <em>1:1</em> to the online QAPI Scorecard, for the Dialysis Unit Quality Program.</div>
-    </td>
-    <td class="hero-right">
-      <div class="dr-badge">
-        <div class="dr-circle">📋</div>
-        <div class="dr-name">Renal Care<br>Matters</div>
-        <div class="dr-cred">Nephrology</div>
-      </div>
-      <div class="hero-url">renalcarematters.com</div>
-    </td>
-  </tr></table>
-</div>
-
-<div class="kn-band">
-  <table><tr>
-    <td><div class="kn-num">9</div><div class="kn-label">QAPI domains covered, matching the field manual</div></td>
-    <td><div class="kn-num">35</div><div class="kn-label">Fields — every one feeds the online Scorecard</div></td>
-    <td><div class="kn-num">~10 min</div><div class="kn-label">To fill once a month's charts are closed</div></td>
-  </tr></table>
-</div>
-
-<!-- SECTION — how to use -->
-<div class="sec">
-  <div class="sec-head"><span class="sec-num teal">1</span><span class="sec-title">How to Use This Workbook</span></div>
-  <table class="tile-tbl"><tr>
-    <td><div class="tile teal"><div class="ic">✍️</div><div class="it">1 · Collect</div><div class="iv">Fill this workbook by hand across the month — at the nursing station, off the water log, off the labs.</div></div></td>
-    <td><div class="tile blue"><div class="ic">💻</div><div class="it">2 · Transfer</div><div class="iv">Type the month-end totals into the online QAPI Scorecard before the meeting.</div></div></td>
-    <td><div class="tile green"><div class="ic">🗂️</div><div class="it">3 · Bring</div><div class="iv">Bring this workbook and the printed Scorecard to the monthly CQI meeting.</div></div></td>
-  </tr></table>
-  <p class="body">Every metric below is worded exactly as it appears in the <strong>Dialysis Unit QAPI Scorecard</strong> (<span style="color:#1a6b9e;"><a href="https://renalcarematters.com/guides/calc-dialysis-qapi-scorecard">renalcarematters.com/guides/calc-dialysis-qapi-scorecard</a></span>) and the field manual <strong>Dialysis Center QAPI vs. CQI</strong>, Section 6. Leave any field blank if you don't have that number yet — the Scorecard scores it as "no data" and excludes it rather than penalising the unit.</p>
-</div>
-
-<div class="alert red" style="margin:8px 14mm 0;">
-  <h4>Hard-red items — flag immediately, don't wait for month-end</h4>
-  <p>Any <strong>hepatitis B/C seroconversion</strong> · water bacteria <strong>≥ 100 CFU/mL</strong> or endotoxin <strong>≥ 0.25 EU/mL</strong> · an <strong>overdue chemical water analysis</strong> · chloramine over limit at breakthrough · any <strong>intradialytic or immediate death</strong>. Each of these forces a Root Cause Analysis (RCA) regardless of any other score — notify the DCH the same day, don't hold it for the monthly form.</p>
-</div>
-
-<table class="wb-cover-fields"><tr>
-  <td style="width:34%;"><span class="lbl">Unit / facility name</span><input class="rcm-in" type="text" name="f1" style="display:inline-block;height:12px;width:120px;"></td>
-  <td style="width:22%;"><span class="lbl">Reporting month</span><input class="rcm-in" type="text" name="f2" style="display:inline-block;height:12px;width:80px;"></td>
-  <td style="width:22%;"><span class="lbl">Prepared by</span><input class="rcm-in" type="text" name="f3" style="display:inline-block;height:12px;width:80px;"></td>
-  <td style="width:22%;"><span class="lbl">Date prepared</span><input class="rcm-in" type="text" name="f4" style="display:inline-block;height:12px;width:70px;"></td>
-</tr></table>
-
-<div class="rcm-links" id="rcm-links"><table><tr>
-<td class="rcm-qr-cell"><img class="rcm-qr" alt="QR code to https://renalcarematters.com/guides/dialysis-qapi-vs-cqi" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzcgMzciIGNsYXNzPSJzZWdubyI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgzN3YzN2gtMzd6Ii8+PHBhdGggY2xhc3M9InFybGluZSIgc3Ryb2tlPSIjMGYxZTJlIiBkPSJNMiAyLjVoN20xIDBoMW0yIDBoOG0yIDBoMW0xIDBoMW0yIDBoN20tMzMgMWgxbTUgMGgxbTYgMGgybTEgMGgxbTIgMGgybTEgMGgxbTEgMGgxbTEgMGgxbTUgMGgxbS0zMyAxaDFtMSAwaDNtMSAwaDFtNSAwaDFtMSAwaDFtMiAwaDJtMSAwaDJtMSAwaDJtMSAwaDFtMSAwaDNtMSAwaDFtLTMzIDFoMW0xIDBoM20xIDBoMW0xIDBoNW0zIDBoMW0xIDBoMW03IDBoMW0xIDBoM20xIDBoMW0tMzMgMWgxbTEgMGgzbTEgMGgxbTEgMGgzbTIgMGgxbTIgMGgxbTEgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbTEgMGgzbTEgMGgxbS0zMyAxaDFtNSAwaDFtMSAwaDFtMiAwaDFtMyAwaDFtMyAwaDFtMSAwaDFtNCAwaDFtNSAwaDFtLTMzIDFoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN20tMjUgMWg1bTEgMGgxbTIgMGgzbTEgMGgxbS0yMiAxaDFtMyAwaDFtMSAwaDVtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDZtMiAwaDFtLTMzIDFoNW0yIDBoMW0xIDBoMW0xIDBoMW0zIDBoMW03IDBoMW0xIDBoMW0zIDBoM20tMzEgMWgzbTEgMGg0bTMgMGg0bTUgMGg0bTQgMGgxbTEgMGgxbS0zMCAxaDRtMiAwaDRtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDJtMSAwaDFtMSAwaDFtLTI2IDFoNG0xIDBoMm0yIDBoMW0xIDBoMW0xIDBoMW0xIDBoM20xIDBoMW0xIDBoMm0zIDBoMW0xIDBoMm0yIDBoMW0tMzIgMWgxbTEgMGgzbTIgMGgxbTIgMGgybTEgMGgxbTggMGgxbTEgMGgxbTEgMGgxbTEgMGgybS0zMSAxaDJtMSAwaDFtMiAwaDJtMSAwaDNtMiAwaDJtNSAwaDZtMSAwaDFtMiAwaDFtLTMwIDFoMm01IDBoMm0zIDBoNG0xIDBoM20xIDBoMW0xIDBoM20tMjcgMWgybTIgMGgybTEgMGgxbTIgMGgxbTUgMGgxbTEgMGgxbTEgMGg0bTEgMGgxbTEgMGgybTEgMGgxbS0zMCAxaDRtMSAwaDFtMSAwaDVtMSAwaDJtNSAwaDJtNSAwaDNtLTI3IDFoM20xIDBoMW0yIDBoMm0xIDBoMW0xIDBoMW0yIDBoNG0xIDBoM20xIDBoMW0xIDBoMW0tMzAgMWgzbTIgMGgybTMgMGgxbTEgMGgxbTIgMGgybTIgMGgxbTIgMGgxbTIgMGgxbTMgMGgxbS0zMSAxaDFtMSAwaDRtMSAwaDFtMSAwaDFtMSAwaDRtMSAwaDFtMSAwaDFtMSAwaDRtMSAwaDFtMSAwaDJtMSAwaDFtLTMyIDFoMW0xIDBoMW00IDBoMW0zIDBoMW0xIDBoMm0xIDBoMW0xIDBoMW0zIDBoMm0zIDBoMW0yIDBoMm0tMjkgMWg0bTEgMGgybTIgMGgxbTMgMGgxbTMgMGgxbTEgMGgzbTIgMGgybTEgMGgybS0zMCAxaDRtMSAwaDJtMiAwaDJtNCAwaDJtMSAwaDNtMyAwaDFtMSAwaDJtLTMwIDFoM20xIDBoMW0xIDBoMm0yIDBoMW0xIDBoMW0xIDBoMm0xIDBoMm0xIDBoM20xIDBoNW0yIDBoMW0tMjQgMWgybTEgMGg4bTUgMGgxbTMgMGgxbTEgMGgybS0zMiAxaDdtMSAwaDFtMyAwaDJtMSAwaDFtMSAwaDFtMiAwaDNtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDFtLTMyIDFoMW01IDBoMW0yIDBoMm0yIDBoMW0yIDBoM20xIDBoM20xIDBoMW0zIDBoMW0yIDBoMW0tMzIgMWgxbTEgMGgzbTEgMGgxbTEgMGgxbTIgMGgybTEgMGgxbTMgMGgxbTEgMGgzbTEgMGg2bTIgMGgxbS0zMyAxaDFtMSAwaDNtMSAwaDFtMyAwaDJtMiAwaDFtMiAwaDJtMSAwaDFtMiAwaDJtMSAwaDRtLTMwIDFoMW0xIDBoM20xIDBoMW0zIDBoMW00IDBoMm0xIDBoMW0xIDBoMm00IDBoM20xIDBoMW0tMzEgMWgxbTUgMGgxbTMgMGgybTEgMGgxbTEgMGgzbTMgMGgxbTIgMGgxbTEgMGgxbS0yNyAxaDdtMSAwaDJtMyAwaDFtMyAwaDFtMiAwaDVtMSAwaDFtNSAwaDEiLz48L3N2Zz4="><div class="rcm-qr-cap">Scan to open the full guide</div></td><td>
-<div class="rcm-h">Keep learning on renalcarematters.com</div>
-<div class="rcm-line"><b>Full guide:</b> <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></div>
-<div class="rcm-line"><b>Tools on the site:</b> <a href="https://renalcarematters.com/guides/calc-dialysis-qapi-scorecard">QAPI scorecard</a> · <a href="https://renalcarematters.com/guides/calc-qapi-run-chart-spc">Run chart and SPC</a> · <a href="https://renalcarematters.com/guides/calc-qapi-meeting-wizard">QAPI meeting wizard</a> · <a href="https://renalcarematters.com/guides/calc-qapi-cqi-toolkit">QAPI/CQI toolkit</a></div>
-<div class="rcm-line"><b>In this handout:</b> <a href="#p1">1. Monthly QAPI Data-Pack Workbook</a> · <a href="#p2">2. Monthly QAPI Data-Pack Workbook — continued</a> · <a href="#p3">3. Monthly QAPI Data-Pack Workbook — continued</a> · <a href="#p4">4. Monthly QAPI Data-Pack Workbook — continued</a> · <a href="#p5">5. Monthly QAPI Data-Pack Workbook — continued</a> · <a href="#p6">6. Monthly QAPI Data-Pack Workbook — continued</a></div>
-<div class="rcm-reviewed">Last reviewed: December 1, 2026 · Free to print for personal and clinic use · <a href="https://renalcarematters.com/terms">Terms of use</a></div>
-</td></tr></table>
-<div class="rcm-refs"><div class="rcm-refs-h">References (APA 7)</div><ol><li>Centers for Medicare &amp; Medicaid Services (CMS). (2008). <em>Conditions for coverage for end-stage renal disease facilities</em> (Final rule, 42 CFR &sect;494). U.S. Department of Health and Human Services. <a href="https://www.cms.gov/medicare/health-safety-standards/conditions-coverage-participation/end-stage-renal-disease-facilities" target="_blank" rel="noopener">https://www.cms.gov/medicare/health-safety-standards/conditions-coverage-participation/end-stage-renal-disease-facilities</a></li><li>Ona, E. T. (2012). <em>New rules and regulations governing the licensure and regulation of dialysis facilities in the Philippines</em> (Department of Health Administrative Order No. 2012-0001). Department of Health. <a href="https://hfsrb.doh.gov.ph/wp-content/uploads/2021/05/AO-2012-0001.pdf" target="_blank" rel="noopener">https://hfsrb.doh.gov.ph/wp-content/uploads/2021/05/AO-2012-0001.pdf</a></li></ol></div>
-</div>
-<div class="doc-ftr">
-  <table><tr>
-    <td><strong>Educational data-collection aid.</strong> Not a validated accreditation instrument or a substitute for your DOH/PhilHealth/PSN documentation or registry software. Confirm every target against your current governing documents.</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 1 of 6 · <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></td>
-  </tr></table>
-</div>
-
-</div><!-- /page 1 -->
-
-
-<!-- ===================== PAGE 2 — Domains 1–3 ===================== -->
-<div class="page" id="p2">
-
-<div class="page-hdr">
-  <table><tr>
-    <td><div class="page-hdr-title">Monthly QAPI Data-Pack Workbook — continued</div><div class="page-hdr-sub">Census &amp; Context · Adequacy &amp; Dose · Vascular Access</div></td>
-    <td>Page 2 of 6 · renalcarematters.com</td>
-  </tr></table>
-</div>
-
-<div class="sec">
-  <div class="sec-head"><span class="sec-num blue">2</span><span class="sec-title">Census &amp; Context</span></div>
-  <table class="wb-field-tbl">
-    <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Note</th></tr></thead>
-    <tbody>
-      <tr><td class="wb-metric">Prevalent patients</td><td class="wb-val"><input class="rcm-in" type="text" name="f5" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">count</td></tr>
-      <tr><td class="wb-metric">Patient-months this month</td><td class="wb-val"><input class="rcm-in" type="text" name="f6" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">= prevalent patients this month</td></tr>
-      <tr><td class="wb-metric">Modality mix (HD % / PD %)</td><td class="wb-val"><input class="rcm-in" type="text" name="f7" style="display:inline-block;height:12px;width:46px;"> / <input class="rcm-in" type="text" name="f8" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">%</td></tr>
-      <tr><td class="wb-metric">Mean Charlson comorbidity score <em>(optional, case-mix)</em></td><td class="wb-val"><input class="rcm-in" type="text" name="f9" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">see calc-charlson-comorbidity</td></tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="sec divider" style="margin-top:6px;">
-  <div class="sec-head"><span class="sec-num teal">3</span><span class="sec-title">Adequacy &amp; Dose</span></div>
-  <table class="wb-field-tbl">
-    <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Target</th></tr></thead>
-    <tbody>
-      <tr><td class="wb-metric">% patients spKt/V ≥ 1.2</td><td class="wb-val"><input class="rcm-in" type="text" name="f10" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 90%</td></tr>
-      <tr><td class="wb-metric">Mean spKt/V (single-pool)</td><td class="wb-val"><input class="rcm-in" type="text" name="f11" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">≥ 1.4, min 1.2</td></tr>
-      <tr><td class="wb-metric">% URR (urea reduction ratio) ≥ 65</td><td class="wb-val"><input class="rcm-in" type="text" name="f12" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 90%</td></tr>
-      <tr><td class="wb-metric">Missed / shortened treatments</td><td class="wb-val"><input class="rcm-in" type="text" name="f13" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">count — track &amp; minimize</td></tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="sec divider" style="margin-top:6px;">
-  <div class="sec-head"><span class="sec-num green">4</span><span class="sec-title">Vascular Access</span></div>
-  <table class="wb-field-tbl">
-    <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Target</th></tr></thead>
-    <tbody>
-      <tr><td class="wb-metric">% prevalent AVF / AVG (fistula-first)</td><td class="wb-val"><input class="rcm-in" type="text" name="f14" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 60–70%</td></tr>
-      <tr><td class="wb-metric">% prevalent CVC &gt; 90 days</td><td class="wb-val"><input class="rcm-in" type="text" name="f15" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≤ 10%</td></tr>
-    </tbody>
-  </table>
-  <p class="body">Access-related infection rate and thrombosis/intervention rate are logged with the infection-domain line list on page 4 — record each event as it happens, not just the month-end count.</p>
-</div>
-
-<div class="doc-ftr">
-  <table><tr>
-    <td><strong>Educational data-collection aid.</strong> Not a validated accreditation instrument. Confirm every target against your current governing documents.</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 2 of 6 · <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></td>
-  </tr></table>
-</div>
-
-</div><!-- /page 2 -->
-
-
-<!-- ===================== PAGE 3 — Domains 4–5 ===================== -->
-<div class="page" id="p3">
-
-<div class="page-hdr">
-  <table><tr>
-    <td><div class="page-hdr-title">Monthly QAPI Data-Pack Workbook — continued</div><div class="page-hdr-sub">Anemia Management · CKD-MBD, Nutrition &amp; Volume</div></td>
-    <td>Page 3 of 6 · renalcarematters.com</td>
-  </tr></table>
-</div>
-
-<div class="sec">
-  <div class="sec-head"><span class="sec-num amber">5</span><span class="sec-title">Anemia Management</span></div>
-  <table class="wb-field-tbl">
-    <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Target</th></tr></thead>
-    <tbody>
-      <tr><td class="wb-metric">% Hb (hemoglobin) 10–11.5 g/dL</td><td class="wb-val"><input class="rcm-in" type="text" name="f16" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">maximise in-range</td></tr>
-      <tr><td class="wb-metric">% Hb &lt; 9 g/dL</td><td class="wb-val"><input class="rcm-in" type="text" name="f17" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">minimize</td></tr>
-      <tr><td class="wb-metric">% Hb &gt; 12 g/dL</td><td class="wb-val"><input class="rcm-in" type="text" name="f18" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">minimize</td></tr>
-      <tr><td class="wb-metric">% TSAT (transferrin saturation) in target</td><td class="wb-val"><input class="rcm-in" type="text" name="f19" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">TSAT &gt; 20–30%</td></tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="sec divider" style="margin-top:6px;">
-  <div class="sec-head"><span class="sec-num purple">6</span><span class="sec-title">CKD-MBD, Nutrition &amp; Volume</span></div>
-  <table class="wb-field-tbl">
-    <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Target</th></tr></thead>
-    <tbody>
-      <tr><td class="wb-metric">% phosphate in range</td><td class="wb-val"><input class="rcm-in" type="text" name="f20" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 60%</td></tr>
-      <tr><td class="wb-metric">% albumin ≥ 3.5 g/dL</td><td class="wb-val"><input class="rcm-in" type="text" name="f21" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 80%</td></tr>
-      <tr><td class="wb-metric">Mean IDWG (interdialytic weight gain, % body wt)</td><td class="wb-val"><input class="rcm-in" type="text" name="f22" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">&lt; 4–4.5%</td></tr>
-      <tr><td class="wb-metric">% sessions with UFR &gt; 13 mL/kg/h</td><td class="wb-val"><input class="rcm-in" type="text" name="f23" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≤ 5%</td></tr>
-    </tbody>
-  </table>
-  <p class="body">Intradialytic hypotension rate — track alongside these and note the trend, even though it is not separately scored on the Scorecard.</p>
-</div>
-
-<div class="doc-ftr">
-  <table><tr>
-    <td><strong>Educational data-collection aid.</strong> Not a validated accreditation instrument. Confirm every target against your current governing documents.</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 3 of 6 · <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></td>
-  </tr></table>
-</div>
-
-</div><!-- /page 3 -->
-
-
-<!-- ===================== PAGE 4 — Domain 6: Infection ===================== -->
-<div class="page" id="p4">
-
-<div class="page-hdr">
-  <table><tr>
-    <td><div class="page-hdr-title">Monthly QAPI Data-Pack Workbook — continued</div><div class="page-hdr-sub">Infection Prevention &amp; Control</div></td>
-    <td>Page 4 of 6 · renalcarematters.com</td>
-  </tr></table>
-</div>
-
-<div class="sec">
-  <div class="sec-head"><span class="sec-num red">7</span><span class="sec-title">Infection Prevention &amp; Control</span></div>
-  <table class="wb-field-tbl">
-    <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Target</th></tr></thead>
-    <tbody>
-      <tr><td class="wb-metric">BSI (bloodstream infection) events this month</td><td class="wb-val"><input class="rcm-in" type="text" name="f24" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">rate computed in Scorecard</td></tr>
-      <tr><td class="wb-metric">Access-related BSI events</td><td class="wb-val"><input class="rcm-in" type="text" name="f25" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">trend down; CVC-focused</td></tr>
-      <tr><td class="wb-metric">Hand-hygiene / aseptic-connection audit</td><td class="wb-val"><input class="rcm-in" type="text" name="f26" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 90%</td></tr>
-      <tr><td class="wb-metric">Vaccination coverage (eligible patients)</td><td class="wb-val"><input class="rcm-in" type="text" name="f27" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 90%</td></tr>
-      <tr><td class="wb-metric">Any HBV/HCV seroconversion this month?<span class="wb-hardred">HARD RED</span></td><td class="wb-val"><span class="fs-chk"><span class="box">☐</span>Yes</span> <span class="fs-chk"><span class="box">☐</span>No</span></td><td class="wb-target">zero tolerance — RCA if Yes</td></tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="sec divider" style="margin-top:6px;">
-  <div class="sec-head"><span class="sec-num red">·</span><span class="sec-title">Infection / Near-Miss Event Log <em>(fill as each event happens)</em></span></div>
-  <table class="wb-field-tbl wb-tall">
-    <thead><tr><th style="width:14%;">Date</th><th style="width:20%;">Event type</th><th style="width:38%;">Patient / access (no PHI beyond initials)</th><th style="width:28%;">Notes / RCA status</th></tr></thead>
-    <tbody>
-      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-      <tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
-    </tbody>
-  </table>
-  <p class="body">Log every BSI, access-site infection, IV antibiotic start, and near miss here as it happens — the month-end counts above are the totals from this log. Near misses are gold: log them too, even though nothing reached the patient.</p>
-</div>
-
-<div class="doc-ftr">
-  <table><tr>
-    <td><strong>Educational data-collection aid.</strong> Not a validated accreditation instrument. No patient-identifying information beyond initials belongs on this sheet.</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 4 of 6 · <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></td>
-  </tr></table>
-</div>
-
-</div><!-- /page 4 -->
-
-
-<!-- ===================== PAGE 5 — Domain 7: Water & Technical ===================== -->
-<div class="page" id="p5">
-
-<div class="page-hdr">
-  <table><tr>
-    <td><div class="page-hdr-title">Monthly QAPI Data-Pack Workbook — continued</div><div class="page-hdr-sub">Water &amp; Dialysate Quality (Technical KPIs)</div></td>
-    <td>Page 5 of 6 · renalcarematters.com</td>
-  </tr></table>
-</div>
-
-<div class="sec">
-  <div class="sec-head"><span class="sec-num blue">8</span><span class="sec-title">Water &amp; Dialysate Quality</span></div>
-  <table class="wb-field-tbl">
-    <thead><tr><th style="width:50%;">Metric</th><th style="width:24%;">Latest result</th><th style="width:26%;">Target</th></tr></thead>
-    <tbody>
-      <tr><td class="wb-metric">Product-water bacteria (CFU/mL)<span class="wb-doh">DOH/PSN</span></td><td class="wb-val"><input class="rcm-in" type="text" name="f28" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">&lt; 100 (action 50)</td></tr>
-      <tr><td class="wb-metric">Product-water endotoxin (EU/mL)</td><td class="wb-val"><input class="rcm-in" type="text" name="f29" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">&lt; 0.25</td></tr>
-      <tr><td class="wb-metric">Chemical water analysis current?<span class="wb-doh">DOH/PSN — 6-monthly</span></td><td class="wb-val"><span class="fs-chk"><span class="box">☐</span>Yes</span> <span class="fs-chk"><span class="box">☐</span>No</span></td><td class="wb-target">must be current</td></tr>
-      <tr><td class="wb-metric">Chloramine within limit at breakthrough?</td><td class="wb-val"><span class="fs-chk"><span class="box">☐</span>Yes</span> <span class="fs-chk"><span class="box">☐</span>No</span></td><td class="wb-target">checked each shift</td></tr>
-      <tr><td class="wb-metric">Preventive maintenance on schedule</td><td class="wb-val"><input class="rcm-in" type="text" name="f30" style="display:inline-block;height:12px;width:46px;"> %</td><td class="wb-target">≥ 95%</td></tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="alert red" style="margin-top:8px;">
-  <h4>Hard-red on water — notify the DCH the same day</h4>
-  <p>Bacteria <strong>≥ 100 CFU/mL</strong>, endotoxin <strong>≥ 0.25 EU/mL</strong>, or an <strong>overdue chemical analysis</strong> each force an immediate Root Cause Analysis (RCA) — do not wait for the monthly meeting to escalate a water result.</p>
-</div>
-
-<div class="doc-ftr">
-  <table><tr>
-    <td><strong>Educational data-collection aid.</strong> Verify every result against your DOH-accredited laboratory report and AAMI/ISO 23500.</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 5 of 6 · <a href="https://renalcarematters.com/guides/dialysis-water-treatment-systems">renalcarematters.com/guides/dialysis-water-treatment-systems</a></td>
-  </tr></table>
-</div>
-
-</div><!-- /page 5 -->
-
-
-<!-- ===================== PAGE 6 — Domains 8–9 + Ready for the Meeting ===================== -->
-<div class="page" id="p6">
-
-<div class="page-hdr">
-  <table><tr>
-    <td><div class="page-hdr-title">Monthly QAPI Data-Pack Workbook — continued</div><div class="page-hdr-sub">Outcomes &amp; Mortality · Experience &amp; Safety · Ready for the Meeting</div></td>
-    <td>Page 6 of 6 · renalcarematters.com</td>
-  </tr></table>
-</div>
-
-<div class="sec">
-  <div class="sec-head"><span class="sec-num teal">9</span><span class="sec-title">Outcomes, Hospitalisation &amp; Mortality</span></div>
-  <table class="wb-field-tbl">
-    <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Note</th></tr></thead>
-    <tbody>
-      <tr><td class="wb-metric">Deaths this month</td><td class="wb-val"><input class="rcm-in" type="text" name="f31" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">count</td></tr>
-      <tr><td class="wb-metric">Hospital admissions</td><td class="wb-val"><input class="rcm-in" type="text" name="f32" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">count; trend down</td></tr>
-      <tr><td class="wb-metric">Expected deaths <em>(optional, for SMR)</em></td><td class="wb-val"><input class="rcm-in" type="text" name="f33" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">case-mix adjusted</td></tr>
-      <tr><td class="wb-metric">Intradialytic / immediate deaths<span class="wb-hardred">RCA each</span></td><td class="wb-val"><input class="rcm-in" type="text" name="f34" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">investigate every one</td></tr>
-      <tr><td class="wb-metric">PRDR/REDCOP annual report submitted?<span class="wb-doh">Annual</span></td><td class="wb-val"><span class="fs-chk"><span class="box">☐</span>Yes</span> <span class="fs-chk"><span class="box">☐</span>N/A this month</span></td><td class="wb-target">required for LTO</td></tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="sec divider" style="margin-top:6px;">
-  <div class="sec-head"><span class="sec-num purple">10</span><span class="sec-title">Patient Experience &amp; Staff Safety</span></div>
-  <table class="wb-field-tbl">
-    <thead><tr><th style="width:52%;">Metric</th><th style="width:24%;">This month</th><th style="width:24%;">Note</th></tr></thead>
-    <tbody>
-      <tr><td class="wb-metric">Grievances this month / resolved</td><td class="wb-val"><input class="rcm-in" type="text" name="f35" style="display:inline-block;height:12px;width:46px;"> / <input class="rcm-in" type="text" name="f36" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">count</td></tr>
-      <tr><td class="wb-metric">Falls</td><td class="wb-val"><input class="rcm-in" type="text" name="f37" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">trend to zero</td></tr>
-      <tr><td class="wb-metric">Needlestick injuries</td><td class="wb-val"><input class="rcm-in" type="text" name="f38" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">trend to zero</td></tr>
-      <tr><td class="wb-metric">Medication errors</td><td class="wb-val"><input class="rcm-in" type="text" name="f39" style="display:inline-block;height:12px;width:46px;"></td><td class="wb-target">trend to zero</td></tr>
-      <tr><td class="wb-metric">KDQOL / PROM captured this cycle?</td><td class="wb-val"><span class="fs-chk"><span class="box">☐</span>Yes</span> <span class="fs-chk"><span class="box">☐</span>No</span></td><td class="wb-target">6–12 monthly</td></tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="sec divider" style="margin-top:6px;">
-  <div class="sec-head"><span class="sec-num teal">✓</span><span class="sec-title">Ready for the Meeting</span></div>
-  <table class="wb-checklist" style="width:100%;"><tr>
-    <td style="width:50%;vertical-align:top;">
-      <span class="fs-chk"><span class="box">☐</span>Census &amp; context collected</span>
-      <span class="fs-chk"><span class="box">☐</span>Adequacy &amp; dose collected</span>
-      <span class="fs-chk"><span class="box">☐</span>Vascular access collected</span>
-      <span class="fs-chk"><span class="box">☐</span>Anemia collected</span>
-      <span class="fs-chk"><span class="box">☐</span>CKD-MBD / nutrition / volume collected</span>
-    </td>
-    <td style="width:50%;vertical-align:top;">
-      <span class="fs-chk"><span class="box">☐</span>Infection prevention &amp; control collected</span>
-      <span class="fs-chk"><span class="box">☐</span>Water &amp; technical collected</span>
-      <span class="fs-chk"><span class="box">☐</span>Outcomes &amp; mortality collected</span>
-      <span class="fs-chk"><span class="box">☐</span>Experience &amp; safety collected</span>
-      <span class="fs-chk"><span class="box">☐</span>All totals transferred to the online Scorecard</span>
-    </td>
-  </tr></table>
-</div>
-
-<div class="fs-concl" style="margin:9px 0 0;">
-  <table class="fs-sign"><tr>
-    <td><span class="nm"></span><span class="role">Prepared by</span></td>
-    <td><span class="nm"></span><span class="role">Reviewed by (DCH)</span></td>
-    <td><span class="nm"></span><span class="role">Date reviewed</span></td>
-  </tr></table>
-</div>
-
-<div class="alert teal" style="margin-top:8px;">
-  <h4>Next step — run the meeting</h4>
-  <p>Type these totals into the <strong>Dialysis Unit QAPI Scorecard</strong> (<a href="https://renalcarematters.com/guides/calc-dialysis-qapi-scorecard">renalcarematters.com/guides/calc-dialysis-qapi-scorecard</a>) for the color-coded scorecard, the Unit QAPI Index, and an auto-drafted PDSA charter for every red metric. Then open the <strong>Monthly CQI Meeting Walkthrough</strong> (<a href="https://renalcarematters.com/guides/calc-qapi-meeting-wizard">renalcarematters.com/guides/calc-qapi-meeting-wizard</a>) to run the standing agenda and generate the minutes.</p>
-</div>
-
-<div class="doc-ftr">
-  <table><tr>
-    <td><strong>Educational data-collection aid.</strong> File this workbook alongside your DOH/PSN-required attendance and complications logbooks. Does not replace individualized clinical assessment or your registry software.</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a><br>Page 6 of 6 · <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></td>
-  </tr></table>
-</div>
-
-</div><!-- /page 6 -->
-
-</body>
-</html>
+<body class="k-patient">
+<div class="fl-page" id="p1"><div class="top-strip"><table><tr><td>Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="hero"><table><tr><td><div class="hero-tag teal">Clinician &amp; Quality-Officer Form · Monthly QAPI</div><div class="hero-title">Monthly QAPI <em>Data-Pack</em> Workbook</div><div class="hero-sub">Collect once at the chair-side, type once into the Scorecard — a fill-in form whose fields map <em>1:1</em> to the online QAPI Scorecard, for the Dialysis Unit Quality Program.</div></td><td class="hero-right"><div class="hero-mark">🩺</div><div class="hero-url">renalcarematters.com</div></td></tr></table></div><div class="kn-band"><table><tr><td><div class="kn-num">9</div><div class="kn-label">QAPI domains covered, matching the field manual</div></td><td><div class="kn-num">35</div><div class="kn-label">Fields — every one feeds the online Scorecard</div></td><td><div class="kn-num">~10 min</div><div class="kn-label">To fill once a month&#x27;s charts are closed</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><div class="fl-toc"><div class="ct">In this handout (tap a title to jump)</div><ol><li><a href="#s1">How to Use This Workbook</a> <span class="pg">p. 2</span></li><li><a href="#s2">Monthly QAPI Data-Pack Workbook — continued</a> <span class="pg">p. 3</span></li><li><a href="#s3">Census &amp; Context</a> <span class="pg">p. 3</span></li><li><a href="#s4">Adequacy &amp; Dose</a> <span class="pg">p. 3</span></li><li><a href="#s5">Vascular Access</a> <span class="pg">p. 3</span></li><li><a href="#s6">Monthly QAPI Data-Pack Workbook — continued</a> <span class="pg">p. 4</span></li><li><a href="#s7">Anemia Management</a> <span class="pg">p. 4</span></li><li><a href="#s8">CKD-MBD, Nutrition &amp; Volume</a> <span class="pg">p. 4</span></li><li><a href="#s9">Monthly QAPI Data-Pack Workbook — continued</a> <span class="pg">p. 4</span></li><li><a href="#s10">Infection Prevention &amp; Control</a> <span class="pg">p. 4</span></li><li><a href="#s11">Infection / Near-Miss Event Log (fill as each event happens)</a> <span class="pg">p. 5</span></li><li><a href="#s12">Monthly QAPI Data-Pack Workbook — continued</a> <span class="pg">p. 5</span></li><li><a href="#s13">Water &amp; Dialysate Quality</a> <span class="pg">p. 5</span></li><li><a href="#s14">Monthly QAPI Data-Pack Workbook — continued</a> <span class="pg">p. 5</span></li><li><a href="#s15">Outcomes, Hospitalisation &amp; Mortality</a> <span class="pg">p. 5</span></li><li><a href="#s16">Patient Experience &amp; Staff Safety</a> <span class="pg">p. 6</span></li><li><a href="#s17">Ready for the Meeting</a> <span class="pg">p. 6</span></li><li><a href="#s18">How to use these data</a> <span class="pg">p. 6</span></li></ol></div></div>
+<div class="mb" style="display:flow-root"><figure class="fl-fig w174" data-if-exists="images/handouts/va-wgmr-qapi-data-pack-workbook.png"><img src="../images/handouts/print/va-wgmr-qapi-data-pack-workbook.jpg" alt="Monthly QAPI Data Pack"><figcaption><b>At a glance.</b> The key messages of this handout in one picture.</figcaption></figure></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a> · Page 1 of 7</td></tr></table></div></div>
+<div class="fl-page" id="p2"><div class="top-strip"><table><tr><td>Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">How to Use This Workbook</div><div class="page-hdr-sub">Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><figure class="fl-fig w174" data-if-exists="images/handouts/howto-wgmr-qapi-data-pack-workbook.png"><img src="../images/handouts/print/howto-wgmr-qapi-data-pack-workbook.jpg" alt="How to Fill In the Monthly Data Pack"><figcaption><b>How to fill this in.</b></figcaption></figure></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s1">How to Use This Workbook</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-cards"><tbody><tr><td><div class="fl-call info"><p>✍️</p><p>1 · Collect</p><p>Fill this workbook by hand across the month — at the nursing station, off the water log, off the labs.</p></div></td><td><div class="fl-call info"><p>💻</p><p>2 · Transfer</p><p>Type the month-end totals into the online QAPI Scorecard before the meeting.</p></div></td></tr><tr><td><div class="fl-call good"><p>🗂️</p><p>3 · Bring</p><p>Bring this workbook and the printed Scorecard to the monthly CQI meeting.</p></div></td><td></td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><p class="fl-p">Every metric below is worded exactly as it appears in the <b>Dialysis Unit QAPI Scorecard</b> (<a href="https://renalcarematters.com/guides/calc-dialysis-qapi-scorecard">renalcarematters.com/guides/calc-dialysis-qapi-scorecard</a>) and the field manual <b>Dialysis Center QAPI vs. CQI</b>, Section 6. Leave any field blank if you don't have that number yet — the Scorecard scores it as "no data" and excludes it rather than penalising the unit.</p></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a> · Page 2 of 7</td></tr></table></div></div>
+<div class="fl-page" id="p3"><div class="top-strip"><table><tr><td>Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">Monthly QAPI Data-Pack Workbook — continued</div><div class="page-hdr-sub">Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><div class="fl-call bad"><div class="ct">Hard-red items — flag immediately, don't wait for month-end</div><p>Any <b>hepatitis B/C seroconversion</b> · water bacteria <b>≥ 100 CFU/mL</b> or endotoxin <b>≥ 0.25 EU/mL</b> · an <b>overdue chemical water analysis</b> · chloramine over limit at breakthrough · any <b>intradialytic or immediate death</b>. Each of these forces a Root Cause Analysis (RCA) regardless of any other score — notify the DCH the same day, don't hold it for the monthly form.</p></div></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><tbody><tr><td>Unit / facility name<input class="rcm-in" type="text" name="f1" style="display:inline-block;height:12px;width:120px;"></td><td>Reporting month<input class="rcm-in" type="text" name="f2" style="display:inline-block;height:12px;width:80px;"></td><td>Prepared by<input class="rcm-in" type="text" name="f3" style="display:inline-block;height:12px;width:80px;"></td><td>Date prepared<input class="rcm-in" type="text" name="f4" style="display:inline-block;height:12px;width:70px;"></td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s2">Monthly QAPI Data-Pack Workbook — continued</h2></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s3">Census &amp; Context</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Metric</th><th>This month</th><th>Note</th></tr></thead><tbody><tr><td>Prevalent patients</td><td><input class="rcm-in" type="text" name="f5" style="display:inline-block;height:12px;width:46px;"></td><td>count</td></tr><tr><td>Patient-months this month</td><td><input class="rcm-in" type="text" name="f6" style="display:inline-block;height:12px;width:46px;"></td><td>= prevalent patients this month</td></tr><tr><td>Modality mix (HD % / PD %)</td><td><input class="rcm-in" type="text" name="f7" style="display:inline-block;height:12px;width:46px;"> / <input class="rcm-in" type="text" name="f8" style="display:inline-block;height:12px;width:46px;"></td><td>%</td></tr><tr><td>Mean Charlson comorbidity score <em>(optional, case-mix)</em></td><td><input class="rcm-in" type="text" name="f9" style="display:inline-block;height:12px;width:46px;"></td><td>see calc-charlson-comorbidity</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s4">Adequacy &amp; Dose</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Metric</th><th>This month</th><th>Target</th></tr></thead><tbody><tr><td>% patients spKt/V ≥ 1.2</td><td><input class="rcm-in" type="text" name="f10" style="display:inline-block;height:12px;width:46px;"> %</td><td>≥ 90%</td></tr><tr><td>Mean spKt/V (single-pool)</td><td><input class="rcm-in" type="text" name="f11" style="display:inline-block;height:12px;width:46px;"></td><td>≥ 1.4, min 1.2</td></tr><tr><td>% URR (urea reduction ratio) ≥ 65</td><td><input class="rcm-in" type="text" name="f12" style="display:inline-block;height:12px;width:46px;"> %</td><td>≥ 90%</td></tr><tr><td>Missed / shortened treatments</td><td><input class="rcm-in" type="text" name="f13" style="display:inline-block;height:12px;width:46px;"></td><td>count — track &amp; minimize</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s5">Vascular Access</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Metric</th><th>This month</th><th>Target</th></tr></thead><tbody><tr><td>% prevalent AVF / AVG (fistula-first)</td><td><input class="rcm-in" type="text" name="f14" style="display:inline-block;height:12px;width:46px;"> %</td><td>≥ 60–70%</td></tr><tr><td>% prevalent CVC &gt; 90 days</td><td><input class="rcm-in" type="text" name="f15" style="display:inline-block;height:12px;width:46px;"> %</td><td>≤ 10%</td></tr></tbody></table></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a> · Page 3 of 7</td></tr></table></div></div>
+<div class="fl-page" id="p4"><div class="top-strip"><table><tr><td>Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">Monthly QAPI Data-Pack Workbook — continued</div><div class="page-hdr-sub">Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><p class="fl-p">Access-related infection rate and thrombosis/intervention rate are logged with the infection-domain line list on page 4 — record each event as it happens, not just the month-end count.</p></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s6">Monthly QAPI Data-Pack Workbook — continued</h2></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s7">Anemia Management</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Metric</th><th>This month</th><th>Target</th></tr></thead><tbody><tr><td>% Hb (hemoglobin) 10–11.5 g/dL</td><td><input class="rcm-in" type="text" name="f16" style="display:inline-block;height:12px;width:46px;"> %</td><td>maximise in-range</td></tr><tr><td>% Hb &lt; 9 g/dL</td><td><input class="rcm-in" type="text" name="f17" style="display:inline-block;height:12px;width:46px;"> %</td><td>minimize</td></tr><tr><td>% Hb &gt; 12 g/dL</td><td><input class="rcm-in" type="text" name="f18" style="display:inline-block;height:12px;width:46px;"> %</td><td>minimize</td></tr><tr><td>% TSAT (transferrin saturation) in target</td><td><input class="rcm-in" type="text" name="f19" style="display:inline-block;height:12px;width:46px;"> %</td><td>TSAT &gt; 20–30%</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s8">CKD-MBD, Nutrition &amp; Volume</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Metric</th><th>This month</th><th>Target</th></tr></thead><tbody><tr><td>% phosphate in range</td><td><input class="rcm-in" type="text" name="f20" style="display:inline-block;height:12px;width:46px;"> %</td><td>≥ 60%</td></tr><tr><td>% albumin ≥ 3.5 g/dL</td><td><input class="rcm-in" type="text" name="f21" style="display:inline-block;height:12px;width:46px;"> %</td><td>≥ 80%</td></tr><tr><td>Mean IDWG (interdialytic weight gain, % body wt)</td><td><input class="rcm-in" type="text" name="f22" style="display:inline-block;height:12px;width:46px;"> %</td><td>&lt; 4–4.5%</td></tr><tr><td>% sessions with UFR &gt; 13 mL/kg/h</td><td><input class="rcm-in" type="text" name="f23" style="display:inline-block;height:12px;width:46px;"> %</td><td>≤ 5%</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><p class="fl-p">Intradialytic hypotension rate — track alongside these and note the trend, even though it is not separately scored on the Scorecard.</p></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s9">Monthly QAPI Data-Pack Workbook — continued</h2></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s10">Infection Prevention &amp; Control</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Metric</th><th>This month</th><th>Target</th></tr></thead><tbody><tr><td>BSI (bloodstream infection) events this month</td><td><input class="rcm-in" type="text" name="f24" style="display:inline-block;height:12px;width:46px;"></td><td>rate computed in Scorecard</td></tr><tr><td>Access-related BSI events</td><td><input class="rcm-in" type="text" name="f25" style="display:inline-block;height:12px;width:46px;"></td><td>trend down; CVC-focused</td></tr><tr><td>Hand-hygiene / aseptic-connection audit</td><td><input class="rcm-in" type="text" name="f26" style="display:inline-block;height:12px;width:46px;"> %</td><td>≥ 90%</td></tr><tr><td>Vaccination coverage (eligible patients)</td><td><input class="rcm-in" type="text" name="f27" style="display:inline-block;height:12px;width:46px;"> %</td><td>≥ 90%</td></tr><tr><td>Any HBV/HCV seroconversion this month?HARD RED</td><td><input class="rcm-chk" type="checkbox" name="cx1" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Yes <input class="rcm-chk" type="checkbox" name="cx2" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">No</td><td>zero tolerance — RCA if Yes</td></tr></tbody></table></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a> · Page 4 of 7</td></tr></table></div></div>
+<div class="fl-page" id="p5"><div class="top-strip"><table><tr><td>Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">Infection / Near-Miss Event Log (fill as each event happens)</div><div class="page-hdr-sub">Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s11">Infection / Near-Miss Event Log <em>(fill as each event happens)</em></h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Date</th><th>Event type</th><th>Patient / access (no PHI beyond initials)</th><th>Notes / RCA status</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><p class="fl-p">Log every BSI, access-site infection, IV antibiotic start, and near miss here as it happens — the month-end counts above are the totals from this log. Near misses are gold: log them too, even though nothing reached the patient.</p></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s12">Monthly QAPI Data-Pack Workbook — continued</h2></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s13">Water &amp; Dialysate Quality</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Metric</th><th>Latest result</th><th>Target</th></tr></thead><tbody><tr><td>Product-water bacteria (CFU/mL)DOH/PSN</td><td><input class="rcm-in" type="text" name="f28" style="display:inline-block;height:12px;width:46px;"></td><td>&lt; 100 (action 50)</td></tr><tr><td>Product-water endotoxin (EU/mL)</td><td><input class="rcm-in" type="text" name="f29" style="display:inline-block;height:12px;width:46px;"></td><td>&lt; 0.25</td></tr><tr><td>Chemical water analysis current?DOH/PSN — 6-monthly</td><td><input class="rcm-chk" type="checkbox" name="cx3" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Yes <input class="rcm-chk" type="checkbox" name="cx4" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">No</td><td>must be current</td></tr><tr><td>Chloramine within limit at breakthrough?</td><td><input class="rcm-chk" type="checkbox" name="cx5" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Yes <input class="rcm-chk" type="checkbox" name="cx6" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">No</td><td>checked each shift</td></tr><tr><td>Preventive maintenance on schedule</td><td><input class="rcm-in" type="text" name="f30" style="display:inline-block;height:12px;width:46px;"> %</td><td>≥ 95%</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><div class="fl-call bad"><div class="ct">Hard-red on water — notify the DCH the same day</div><p>Bacteria <b>≥ 100 CFU/mL</b>, endotoxin <b>≥ 0.25 EU/mL</b>, or an <b>overdue chemical analysis</b> each force an immediate Root Cause Analysis (RCA) — do not wait for the monthly meeting to escalate a water result.</p></div></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s14">Monthly QAPI Data-Pack Workbook — continued</h2></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s15">Outcomes, Hospitalisation &amp; Mortality</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Metric</th><th>This month</th><th>Note</th></tr></thead><tbody><tr><td>Deaths this month</td><td><input class="rcm-in" type="text" name="f31" style="display:inline-block;height:12px;width:46px;"></td><td>count</td></tr><tr><td>Hospital admissions</td><td><input class="rcm-in" type="text" name="f32" style="display:inline-block;height:12px;width:46px;"></td><td>count; trend down</td></tr><tr><td>Expected deaths <em>(optional, for SMR)</em></td><td><input class="rcm-in" type="text" name="f33" style="display:inline-block;height:12px;width:46px;"></td><td>case-mix adjusted</td></tr><tr><td>Intradialytic / immediate deathsRCA each</td><td><input class="rcm-in" type="text" name="f34" style="display:inline-block;height:12px;width:46px;"></td><td>investigate every one</td></tr></tbody></table></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a> · Page 5 of 7</td></tr></table></div></div>
+<div class="fl-page" id="p6"><div class="top-strip"><table><tr><td>Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">Patient Experience &amp; Staff Safety</div><div class="page-hdr-sub">Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Metric</th><th>This month</th><th>Note</th></tr></thead><tbody><tr><td>PRDR/REDCOP annual report submitted?Annual</td><td><input class="rcm-chk" type="checkbox" name="cx7" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Yes <input class="rcm-chk" type="checkbox" name="cx8" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">N/A this month</td><td>required for LTO</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s16">Patient Experience &amp; Staff Safety</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Metric</th><th>This month</th><th>Note</th></tr></thead><tbody><tr><td>Grievances this month / resolved</td><td><input class="rcm-in" type="text" name="f35" style="display:inline-block;height:12px;width:46px;"> / <input class="rcm-in" type="text" name="f36" style="display:inline-block;height:12px;width:46px;"></td><td>count</td></tr><tr><td>Falls</td><td><input class="rcm-in" type="text" name="f37" style="display:inline-block;height:12px;width:46px;"></td><td>trend to zero</td></tr><tr><td>Needlestick injuries</td><td><input class="rcm-in" type="text" name="f38" style="display:inline-block;height:12px;width:46px;"></td><td>trend to zero</td></tr><tr><td>Medication errors</td><td><input class="rcm-in" type="text" name="f39" style="display:inline-block;height:12px;width:46px;"></td><td>trend to zero</td></tr><tr><td>KDQOL / PROM captured this cycle?</td><td><input class="rcm-chk" type="checkbox" name="cx9" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Yes <input class="rcm-chk" type="checkbox" name="cx10" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">No</td><td>6–12 monthly</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s17">Ready for the Meeting</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><tbody><tr><td><input class="rcm-chk" type="checkbox" name="cx11" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Census &amp; context collected <input class="rcm-chk" type="checkbox" name="cx12" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Adequacy &amp; dose collected <input class="rcm-chk" type="checkbox" name="cx13" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Vascular access collected <input class="rcm-chk" type="checkbox" name="cx14" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Anemia collected <input class="rcm-chk" type="checkbox" name="cx15" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">CKD-MBD / nutrition / volume collected</td><td><input class="rcm-chk" type="checkbox" name="cx16" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Infection prevention &amp; control collected <input class="rcm-chk" type="checkbox" name="cx17" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Water &amp; technical collected <input class="rcm-chk" type="checkbox" name="cx18" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Outcomes &amp; mortality collected <input class="rcm-chk" type="checkbox" name="cx19" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">Experience &amp; safety collected <input class="rcm-chk" type="checkbox" name="cx20" style="width:9px;height:9px;display:inline-block;vertical-align:middle;">All totals transferred to the online Scorecard</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><tbody><tr><td>Prepared by</td><td>Reviewed by (DCH)</td><td>Date reviewed</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><div class="fl-call info"><div class="ct">Next step — run the meeting</div><p>Type these totals into the <b>Dialysis Unit QAPI Scorecard</b> (<a href="https://renalcarematters.com/guides/calc-dialysis-qapi-scorecard">renalcarematters.com/guides/calc-dialysis-qapi-scorecard</a>) for the color-coded scorecard, the Unit QAPI Index, and an auto-drafted PDSA charter for every red metric. Then open the <b>Monthly CQI Meeting Walkthrough</b> (<a href="https://renalcarematters.com/guides/calc-qapi-meeting-wizard">renalcarematters.com/guides/calc-qapi-meeting-wizard</a>) to run the standing agenda and generate the minutes.</p></div></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s18">How to use these data</h2></div>
+<div class="mb" style="display:flow-root"><p class="fl-p">A short guide for the staff who fill in and review this form.</p></div>
+<div class="mb" style="display:flow-root"><div class="fl-call clin fl-callx"><div class="ct">How to use it · what the data mean · thresholds as the sources state them</div><div class="rcm-cl-sub"><b>How to use it</b><ul><li>Close the month's charts, fill each domain once, type once into the online Scorecard.</li></ul></div></div></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a> · Page 6 of 7</td></tr></table></div></div>
+<div class="fl-page" id="p7"><div class="top-strip"><table><tr><td>Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">Patient Experience &amp; Staff Safety</div><div class="page-hdr-sub">Monthly QAPI Data-Pack Workbook — Dialysis Unit Quality Program</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><div class="fl-call clin fl-callx"><div class="ct">How to use it · what the data mean · thresholds as the sources state them<span class="fl-cont"> (continued)</span></div><div class="rcm-cl-sub"><b>What the data mean</b><ul><li>Keep the same numerator and denominator definitions every month, so a change reflects care, not counting.</li><li>Use a run chart: look for shifts and trends, not single points.</li></ul></div><div class="rcm-cl-sub"><b>Thresholds as the sources state them</b><ul><li>Peritoneal dialysis: no more than 0.40 peritonitis episodes per year at risk; more than 80% peritonitis-free per year (Li et al., 2022).</li><li>Other targets: those printed in each section of this workbook and in your unit policy. The CMS Conditions for Coverage require a QAPI program but do not set the numeric targets themselves.</li></ul></div></div></div>
+<div class="mb" style="display:flow-root"><div class="rcm-links" id="rcm-links"><table><tr><td class="rcm-qr-cell"><img class="rcm-qr" alt="QR code to https://renalcarematters.com/guides/dialysis-qapi-vs-cqi" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzcgMzciIGNsYXNzPSJzZWdubyI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgzN3YzN2gtMzd6Ii8+PHBhdGggY2xhc3M9InFybGluZSIgc3Ryb2tlPSIjMGYxZTJlIiBkPSJNMiAyLjVoN20xIDBoMW0yIDBoOG0yIDBoMW0xIDBoMW0yIDBoN20tMzMgMWgxbTUgMGgxbTYgMGgybTEgMGgxbTIgMGgybTEgMGgxbTEgMGgxbTEgMGgxbTUgMGgxbS0zMyAxaDFtMSAwaDNtMSAwaDFtNSAwaDFtMSAwaDFtMiAwaDJtMSAwaDJtMSAwaDJtMSAwaDFtMSAwaDNtMSAwaDFtLTMzIDFoMW0xIDBoM20xIDBoMW0xIDBoNW0zIDBoMW0xIDBoMW03IDBoMW0xIDBoM20xIDBoMW0tMzMgMWgxbTEgMGgzbTEgMGgxbTEgMGgzbTIgMGgxbTIgMGgxbTEgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbTEgMGgzbTEgMGgxbS0zMyAxaDFtNSAwaDFtMSAwaDFtMiAwaDFtMyAwaDFtMyAwaDFtMSAwaDFtNCAwaDFtNSAwaDFtLTMzIDFoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN20tMjUgMWg1bTEgMGgxbTIgMGgzbTEgMGgxbS0yMiAxaDFtMyAwaDFtMSAwaDVtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDZtMiAwaDFtLTMzIDFoNW0yIDBoMW0xIDBoMW0xIDBoMW0zIDBoMW03IDBoMW0xIDBoMW0zIDBoM20tMzEgMWgzbTEgMGg0bTMgMGg0bTUgMGg0bTQgMGgxbTEgMGgxbS0zMCAxaDRtMiAwaDRtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDJtMSAwaDFtMSAwaDFtLTI2IDFoNG0xIDBoMm0yIDBoMW0xIDBoMW0xIDBoMW0xIDBoM20xIDBoMW0xIDBoMm0zIDBoMW0xIDBoMm0yIDBoMW0tMzIgMWgxbTEgMGgzbTIgMGgxbTIgMGgybTEgMGgxbTggMGgxbTEgMGgxbTEgMGgxbTEgMGgybS0zMSAxaDJtMSAwaDFtMiAwaDJtMSAwaDNtMiAwaDJtNSAwaDZtMSAwaDFtMiAwaDFtLTMwIDFoMm01IDBoMm0zIDBoNG0xIDBoM20xIDBoMW0xIDBoM20tMjcgMWgybTIgMGgybTEgMGgxbTIgMGgxbTUgMGgxbTEgMGgxbTEgMGg0bTEgMGgxbTEgMGgybTEgMGgxbS0zMCAxaDRtMSAwaDFtMSAwaDVtMSAwaDJtNSAwaDJtNSAwaDNtLTI3IDFoM20xIDBoMW0yIDBoMm0xIDBoMW0xIDBoMW0yIDBoNG0xIDBoM20xIDBoMW0xIDBoMW0tMzAgMWgzbTIgMGgybTMgMGgxbTEgMGgxbTIgMGgybTIgMGgxbTIgMGgxbTIgMGgxbTMgMGgxbS0zMSAxaDFtMSAwaDRtMSAwaDFtMSAwaDFtMSAwaDRtMSAwaDFtMSAwaDFtMSAwaDRtMSAwaDFtMSAwaDJtMSAwaDFtLTMyIDFoMW0xIDBoMW00IDBoMW0zIDBoMW0xIDBoMm0xIDBoMW0xIDBoMW0zIDBoMm0zIDBoMW0yIDBoMm0tMjkgMWg0bTEgMGgybTIgMGgxbTMgMGgxbTMgMGgxbTEgMGgzbTIgMGgybTEgMGgybS0zMCAxaDRtMSAwaDJtMiAwaDJtNCAwaDJtMSAwaDNtMyAwaDFtMSAwaDJtLTMwIDFoM20xIDBoMW0xIDBoMm0yIDBoMW0xIDBoMW0xIDBoMm0xIDBoMm0xIDBoM20xIDBoNW0yIDBoMW0tMjQgMWgybTEgMGg4bTUgMGgxbTMgMGgxbTEgMGgybS0zMiAxaDdtMSAwaDFtMyAwaDJtMSAwaDFtMSAwaDFtMiAwaDNtMSAwaDFtMSAwaDFtMSAwaDJtMSAwaDFtLTMyIDFoMW01IDBoMW0yIDBoMm0yIDBoMW0yIDBoM20xIDBoM20xIDBoMW0zIDBoMW0yIDBoMW0tMzIgMWgxbTEgMGgzbTEgMGgxbTEgMGgxbTIgMGgybTEgMGgxbTMgMGgxbTEgMGgzbTEgMGg2bTIgMGgxbS0zMyAxaDFtMSAwaDNtMSAwaDFtMyAwaDJtMiAwaDFtMiAwaDJtMSAwaDFtMiAwaDJtMSAwaDRtLTMwIDFoMW0xIDBoM20xIDBoMW0zIDBoMW00IDBoMm0xIDBoMW0xIDBoMm00IDBoM20xIDBoMW0tMzEgMWgxbTUgMGgxbTMgMGgybTEgMGgxbTEgMGgzbTMgMGgxbTIgMGgxbTEgMGgxbS0yNyAxaDdtMSAwaDJtMyAwaDFtMyAwaDFtMiAwaDVtMSAwaDFtNSAwaDEiLz48L3N2Zz4="><div class="rcm-qr-cap">Scan to open the full guide</div></td><td><div class="rcm-h">Keep learning on renalcarematters.com</div><div class="rcm-line"><b>Full guide:</b> <a href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com/guides/dialysis-qapi-vs-cqi</a></div><div class="rcm-line"><b>Tools on the site:</b> <a href="https://renalcarematters.com/guides/calc-dialysis-qapi-scorecard">QAPI scorecard</a> · <a href="https://renalcarematters.com/guides/calc-qapi-run-chart-spc">Run chart and SPC</a> · <a href="https://renalcarematters.com/guides/calc-qapi-meeting-wizard">QAPI meeting wizard</a> · <a href="https://renalcarematters.com/guides/calc-qapi-cqi-toolkit">QAPI/CQI toolkit</a></div><div class="rcm-reviewed">Last reviewed: December 1, 2026 · Free to print for personal and clinic use · <a href="https://renalcarematters.com/terms">Terms of use</a></div></td></tr></table></div></div>
+<div class="mb" style="display:flow-root"><h3 class="fl-h3">References (APA 7)</h3></div>
+<div class="mb" style="display:flow-root"><ol class="fl-refs"><li>Centers for Medicare &amp; Medicaid Services (CMS). (2008). <em>Conditions for coverage for end-stage renal disease facilities</em> (Final rule, 42 CFR §494). U.S. Department of Health and Human Services. <a href="https://www.cms.gov/medicare/health-safety-standards/conditions-coverage-participation/end-stage-renal-disease-facilities" target="_blank" rel="noopener">https://www.cms.gov/medicare/health-safety-standards/conditions-coverage-participation/end-stage-renal-disease-facilities</a></li><li>Ona, E. T. (2012). <em>New rules and regulations governing the licensure and regulation of dialysis facilities in the Philippines</em> (Department of Health Administrative Order No. 2012-0001). Department of Health. <a href="https://hfsrb.doh.gov.ph/wp-content/uploads/2021/05/AO-2012-0001.pdf" target="_blank" rel="noopener">https://hfsrb.doh.gov.ph/wp-content/uploads/2021/05/AO-2012-0001.pdf</a></li><li>Li, P. K.-T., Chow, K. M., Cho, Y., Fan, S., Figueiredo, A. E., Harris, T., Kanjanabuch, T., Kim, Y.-L., Madero, M., Malyszko, J., Mehrotra, R., Okpechi, I. G., Perl, J., Piraino, B., Runnegar, N., Teitelbaum, I., Wong, J. K.-W., Yu, X., &amp; Johnson, D. W. (2022). ISPD peritonitis guideline recommendations: 2022 update on prevention and treatment. <em>Peritoneal Dialysis International</em>, <em>42</em>(2), 110–153. <a href="https://doi.org/10.1177/08968608221080586">https://doi.org/10.1177/08968608221080586</a></li></ol></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/dialysis-qapi-vs-cqi">renalcarematters.com</a> · Page 7 of 7</td></tr></table></div></div>
+</body></html>

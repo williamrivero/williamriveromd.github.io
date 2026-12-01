@@ -2,641 +2,103 @@
 <html lang="en-US">
 <head>
 <meta charset="UTF-8">
-<title>Typhoon &amp; Disaster Preparedness for Dialysis Patients · renalcarematters.com</title>
+<title>Typhoon &amp; Disaster Preparedness for Dialysis Patients</title>
 <meta name="author" content="renalcarematters.com">
 <meta name="description" content="Typhoon and disaster readiness for dialysis patients: PAGASA signals, go-bag, missed-dialysis plan, PD tips.">
 <meta name="keywords" content="typhoon, disaster, dialysis, go-bag, PAGASA, missed dialysis, emergency diet">
-<meta name="generator" content="renalcarematters.com companion pipeline">
+<meta name="generator" content="renalcarematters.com companion engine (docs/handouts/engine/build.py)">
 <meta name="dcterms.modified" content="2026-12-01">
-
-<style>
-*{margin:0;padding:0;box-sizing:border-box;}
-html{font-size:9pt;}
-body{font-family:'Segoe UI',Arial,sans-serif;color:#0f1e2e;background:#fff;line-height:1.35;}
-@page{size:A4;margin:0;}
-
-.page{width:210mm;background:#fff;page-break-after:always;position:relative;}
-.page:last-child{page-break-after:auto;}
-
-table{border-collapse:collapse;width:100%;}
-td,th{vertical-align:top;}
-
-/* ── TOP STRIP ── */
-.top-strip{background:#1e3a5f;color:#fff;font-size:7pt;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 14mm;}
-.top-strip table td:last-child{text-align:right;opacity:.7;font-weight:400;text-transform:none;letter-spacing:0;}
-
-/* ── HERO ── */
-.hero{background:linear-gradient(135deg,#1e3a5f 0%,#0f172a 100%);color:#fff;padding:11px 14mm;}
-.hero-tag{display:inline-block;background:#dc2626;color:#fff;font-size:6.5pt;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:20px;margin-bottom:6px;}
-.hero-title{font-size:20pt;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-bottom:5px;}
-.hero-title em{color:#fbbf24;font-style:normal;}
-.hero-sub{font-size:8.5pt;opacity:.9;line-height:1.45;max-width:340px;}
-.hero-sub em{color:#fbbf24;font-style:normal;font-weight:700;}
-.hero-right{width:115px;text-align:center;vertical-align:top;}
-.dr-badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:8px 10px;}
-.dr-circle{width:38px;height:38px;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:50%;margin:0 auto 4px;font-size:17pt;line-height:38px;text-align:center;}
-.dr-name{font-size:6.5pt;font-weight:700;color:#fff;line-height:1.3;}
-.dr-cred{font-size:6pt;opacity:.65;color:#fff;margin-top:2px;}
-.hero-url{margin-top:4px;font-size:5.5pt;opacity:.45;color:#fff;}
-
-/* ── STATS BAND ── */
-.stat-band{background:#eef2f7;border-bottom:2px solid #1e3a5f;padding:7px 14mm;}
-.stat-band table td{text-align:center;width:25%;padding:0 5px;}
-.stat-band table td+td{border-left:1px solid #b0bfcf;}
-.stat-num{font-size:14pt;font-weight:800;color:#1e3a5f;line-height:1;}
-.stat-label{font-size:6.5pt;color:#374151;font-weight:600;margin-top:2px;}
-
-/* ── SECTION HEADER ── */
-.sec{padding:6px 14mm 0;}
-.sec-num{display:inline-block;width:18px;height:18px;background:#1e3a5f;color:#fff;border-radius:50%;font-size:8pt;font-weight:800;text-align:center;line-height:18px;margin-right:5px;vertical-align:middle;}
-.sec-title{display:inline;font-size:10.5pt;font-weight:800;color:#0f1e2e;vertical-align:middle;}
-.sec-title em{color:#1e3a5f;font-style:normal;}
-.divider{border-top:1px solid #dde3ea;margin-top:5px;}
-
-p.body{font-size:7.5pt;color:#374151;line-height:1.45;margin-top:5px;}
-
-/* ── PAGE HEADER (pages 2+) ── */
-.page-hdr{background:#1e3a5f;color:#fff;padding:6px 14mm;}
-.page-hdr-title{font-size:10pt;font-weight:700;}
-.page-hdr-sub{font-size:7pt;opacity:.65;margin-top:1px;}
-.page-hdr table td:last-child{text-align:right;font-size:7pt;opacity:.55;vertical-align:middle;white-space:nowrap;}
-
-/* ── SIGNAL TABLE ── */
-.sig-tbl{margin-top:5px;font-size:7.5pt;}
-.sig-tbl th{background:#1e3a5f;color:#fff;padding:4px 7px;font-size:7pt;text-align:left;}
-.sig-tbl td{padding:3px 7px;border-bottom:1px solid #eef1f5;}
-.sig-tbl tr:nth-child(even) td{background:#f6f8fb;}
-.sig-level{font-weight:800;}
-.sig-1{color:#16a34a;}
-.sig-2{color:#ca8a04;}
-.sig-3{color:#ea580c;}
-.sig-4{color:#dc2626;}
-.sig-5{color:#7c3aed;}
-.sig-wind{color:#374151;font-size:7pt;}
-.sig-action{color:#1e2a38;font-size:7pt;}
-
-/* ── CHECKLIST ── */
-.chk-box{border-radius:6px;padding:8px 10px;height:100%;}
-.chk-medical{background:#eff6ff;border:1.5px solid #93c5fd;}
-.chk-food{background:#fef9c3;border:1.5px solid #fde047;}
-.chk-essentials{background:#f0fdf4;border:1.5px solid #86efac;}
-.chk-head{font-size:9pt;font-weight:800;margin-bottom:4px;}
-.chk-medical .chk-head{color:#1e40af;}
-.chk-food .chk-head{color:#854d0e;}
-.chk-essentials .chk-head{color:#15803d;}
-.chk-item{font-size:7pt;color:#374151;line-height:1.6;}
-.chk-item b{color:#0f1e2e;}
-
-/* ── PROTOCOL TABLE ── */
-.proto-tbl{margin-top:5px;font-size:7.5pt;}
-.proto-tbl th{background:#1e3a5f;color:#fff;padding:4px 7px;font-size:7pt;text-align:left;}
-.proto-tbl td{padding:3px 7px;border-bottom:1px solid #eef1f5;font-size:7pt;}
-.proto-tbl tr:nth-child(even) td{background:#f6f8fb;}
-.risk-low{color:#16a34a;font-weight:700;}
-.risk-mod{color:#ca8a04;font-weight:700;}
-.risk-high{color:#ea580c;font-weight:700;}
-.risk-vhigh{color:#dc2626;font-weight:700;}
-.risk-crit{color:#7c3aed;font-weight:700;}
-
-/* ── DIET BOXES ── */
-.diet-box{border-radius:6px;padding:8px;height:100%;}
-.diet-fluids{background:#eff6ff;border:1.5px solid #93c5fd;}
-.diet-k{background:#fef2f2;border:1.5px solid #fca5a5;}
-.diet-phos{background:#f5f3ff;border:1.5px solid #c4b5fd;}
-.diet-head{font-size:9pt;font-weight:800;margin-bottom:4px;}
-.diet-fluids .diet-head{color:#1e40af;}
-.diet-k .diet-head{color:#b91c1c;}
-.diet-phos .diet-head{color:#6d28d9;}
-.diet-body{font-size:7pt;color:#374151;line-height:1.4;}
-
-/* ── RESOURCE TABLE ── */
-.res-tbl{margin-top:5px;font-size:7.5pt;}
-.res-tbl th{background:#0f172a;color:#fff;padding:4px 7px;font-size:7pt;text-align:left;}
-.res-tbl td{padding:3px 7px;border-bottom:1px solid #eef1f5;}
-.res-tbl tr:nth-child(even) td{background:#f6f8fb;}
-.res-org{font-weight:700;color:#1e3a5f;}
-.res-num{font-weight:800;color:#dc2626;}
-
-/* ── STEP BOXES ── */
-.step-tbl{margin-top:5px;}
-.step-tbl td{width:20%;padding:3px;}
-.step-box{background:#fef2f2;border-radius:6px;padding:7px;border:1px solid #fca5a5;text-align:center;height:100%;}
-.step-num{font-size:14pt;font-weight:800;color:#dc2626;line-height:1;}
-.step-title{font-size:8pt;font-weight:800;color:#0f1e2e;margin:2px 0;}
-.step-body{font-size:6.5pt;color:#374151;line-height:1.35;}
-
-/* ── PD TILES ── */
-.pd-box{background:#f0fdf4;border-radius:6px;padding:8px;border:1px solid #86efac;height:100%;}
-.pd-icon{font-size:12pt;margin-bottom:3px;}
-.pd-head{font-size:8.5pt;font-weight:800;color:#15803d;margin-bottom:3px;}
-.pd-body{font-size:7pt;color:#374151;line-height:1.4;}
-
-/* ── RECOVERY LIST ── */
-.rec-item{font-size:7.5pt;color:#374151;line-height:1.7;padding-left:3px;}
-.rec-item b{color:#0f1e2e;}
-
-/* ── CALLOUT BOXES ── */
-.alert-box{border-radius:5px;padding:6px 9px;margin:5px 0;}
-.alert-box.red{background:#fef2f2;border-left:3px solid #dc2626;}
-.alert-box.amber{background:#fffbeb;border-left:3px solid #f59e0b;}
-.alert-box.green{background:#f0fdf4;border-left:3px solid #16a34a;}
-.alert-box.blue{background:#eff6ff;border-left:3px solid #3b82f6;}
-.alert-box.navy{background:#eef2f7;border-left:3px solid #1e3a5f;}
-.alert-box h4{font-size:8pt;font-weight:800;color:#0f1e2e;margin-bottom:3px;}
-.alert-box p,.alert-box li{font-size:7pt;color:#374151;line-height:1.4;}
-.alert-box ul{padding-left:13px;}
-.alert-box li{margin-bottom:2px;}
-
-/* ── FOOTER ── */
-.doc-ftr{padding:5px 14mm;border-top:1px solid #dde3ea;font-size:6pt;color:#6b7280;line-height:1.4;}
-.doc-ftr table td:last-child{text-align:right;white-space:nowrap;padding-left:14px;}
-.doc-ftr .url{font-weight:700;color:#1e3a5f;font-size:6.5pt;}
-</style>
-<style id="text-size-adjust">html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%;}</style>
-<link rel="stylesheet" href="_companion-links.css">
+<link rel="stylesheet" href="_companion-style.css">
 </head>
-<body>
 
-
-<!-- ===================== PAGE 1 — Cover + Typhoon Signal Action Guide ===================== -->
-<div class="page" id="p1">
-
-<div class="top-strip">
-  <table><tr>
-    <td>Typhoon &amp; Disaster Preparedness for Dialysis Patients · renalcarematters.com</td>
-    <td>2026</td>
-  </tr></table>
-</div>
-
-<div class="hero">
-  <table><tr>
-    <td>
-      <div class="hero-tag">Emergency Preparedness · Dialysis Patients</div>
-      <div class="hero-title">Typhoon &amp; Disaster <em>Preparedness</em><br>for Dialysis</div>
-      <div class="hero-sub">Philippine typhoon season (June–November) poses life-threatening risks for dialysis patients. Covers: <em>missed sessions, emergency protocols, go-bag essentials, fluid management,</em> and safe evacuation.</div>
-    </td>
-    <td class="hero-right">
-      <div class="dr-badge">
-        <div class="dr-circle">⛑️</div>
-        <div class="dr-name">Renal Care<br>Matters</div>
-        <div class="dr-cred">Patient handout</div>
-      </div>
-      <div class="hero-url">renalcarematters.com</div>
-    </td>
-  </tr></table>
-</div>
-
-<div class="stat-band">
-  <table>
-    <tr>
-      <td><div class="stat-num">20+</div><div class="stat-label">Typhoons/Year in PH</div></td>
-      <td><div class="stat-num">48 hrs</div><div class="stat-label">Max Safe Missed HD</div></td>
-      <td><div class="stat-num">Go-Bag</div><div class="stat-label">Always Ready</div></td>
-      <td><div class="stat-num">Call First</div><div class="stat-label">Dial Center</div></td>
-    </tr>
-  </table>
-</div>
-
-<!-- SECTION 1: Signal Action Table -->
-<div class="sec" style="margin-top:5px;">
-  <span class="sec-num">1</span><span class="sec-title">PAGASA Typhoon Signal — Action Guide for Dialysis Patients</span>
-  <table class="sig-tbl" style="margin-top:5px;">
-    <thead><tr>
-      <th style="width:18%;">PAGASA Signal</th>
-      <th style="width:18%;">Wind Speed</th>
-      <th>Action Required</th>
-    </tr></thead>
-    <tbody>
-      <tr>
-        <td><span class="sig-level sig-1">Signal 1</span></td>
-        <td class="sig-wind">30–60 km/h</td>
-        <td class="sig-action">Prepare go-bag; confirm next dialysis schedule; stock 2-day emergency food</td>
-      </tr>
-      <tr>
-        <td><span class="sig-level sig-2">Signal 2</span></td>
-        <td class="sig-wind">61–120 km/h</td>
-        <td class="sig-action">Call dialysis center now — confirm if open; measure out your daily fluid allowance; charge phone</td>
-      </tr>
-      <tr>
-        <td><span class="sig-level sig-3">Signal 3</span></td>
-        <td class="sig-wind">121–170 km/h</td>
-        <td class="sig-action">Go to pre-arranged evacuation point if center is closed; do NOT attempt travel in flood</td>
-      </tr>
-      <tr>
-        <td><span class="sig-level sig-4">Signal 4</span></td>
-        <td class="sig-wind">171–220 km/h</td>
-        <td class="sig-action">Shelter in place; contact Red Cross or DSWD for emergency dialysis; restrict fluids strictly</td>
-      </tr>
-      <tr>
-        <td><span class="sig-level sig-5">Signal 5</span></td>
-        <td class="sig-wind">&gt;220 km/h</td>
-        <td class="sig-action">Catastrophic — follow emergency broadcast; restrict all fluid and potassium intake</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="sec" style="margin-top:5px;">
-  <div class="alert-box red">
-    <h4>⚠ If Your Dialysis Center is Closed</h4>
-    <p>Do NOT skip meals to compensate. Instead: restrict fluids to absolute minimum, avoid ALL high-potassium foods (buko water, banana, kamote tops), and seek emergency dialysis at the nearest open facility.</p>
-  </div>
-</div>
-
-<div class="rcm-links" id="rcm-links"><table><tr>
-<td class="rcm-qr-cell"><img class="rcm-qr" alt="QR code to https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDEgNDEiIGNsYXNzPSJzZWdubyI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg0MXY0MWgtNDF6Ii8+PHBhdGggY2xhc3M9InFybGluZSIgc3Ryb2tlPSIjMGYxZTJlIiBkPSJNMiAyLjVoN20yIDBoMW0xIDBoMW0yIDBoMm0yIDBoMW0xIDBoMW0yIDBoMW0yIDBoMW0xIDBoMW0xIDBoN20tMzcgMWgxbTUgMGgxbTQgMGgxbTQgMGgxbTIgMGgxbTIgMGgxbTEgMGgybTEgMGgybTEgMGgxbTUgMGgxbS0zNyAxaDFtMSAwaDNtMSAwaDFtMSAwaDJtNCAwaDFtMSAwaDFtMiAwaDNtNSAwaDFtMiAwaDFtMSAwaDNtMSAwaDFtLTM3IDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMW00IDBoMW0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoNW0xIDBoMW0xIDBoM20xIDBoMW0tMzcgMWgxbTEgMGgzbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTIgMGgybTIgMGgybTIgMGgybTMgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbS0zNyAxaDFtNSAwaDFtMSAwaDFtMiAwaDFtMiAwaDJtMiAwaDFtMiAwaDFtMyAwaDFtMSAwaDJtMSAwaDFtNSAwaDFtLTM3IDFoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN20tMjkgMWgxbTEgMGgxbTEgMGg1bTMgMGg1bTIgMGgxbS0yOCAxaDFtMSAwaDVtMyAwaDFtMyAwaDJtMiAwaDFtMyAwaDFtMSAwaDRtMiAwaDVtLTMxIDFoMW01IDBoMW0xIDBoMW0yIDBoMm00IDBoMW0xIDBoMW00IDBoMm0xIDBoMW0zIDBoMW0tMzYgMWg0bTIgMGgzbTQgMGgybTIgMGgybTcgMGgybTIgMGgybTEgMGgxbTEgMGgybS0zNyAxaDJtMiAwaDFtMyAwaDFtMSAwaDFtMiAwaDJtMSAwaDFtNCAwaDJtMyAwaDJtMyAwaDFtNCAwaDFtLTM3IDFoM20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0zIDBoMW0yIDBoMm0zIDBoMm0xIDBoM20xIDBoOG0tMzYgMWgxbTIgMGgybTIgMGgxbTEgMGgybTQgMGg2bTEgMGgxbTQgMGgxbTIgMGgxbS0zMiAxaDFtMyAwaDRtMSAwaDFtMSAwaDNtMSAwaDNtMiAwaDJtMiAwaDFtMSAwaDNtMSAwaDRtMSAwaDJtLTM3IDFoMW0yIDBoM201IDBoNG0xIDBoM20yIDBoNG0xIDBoMW00IDBoMm0yIDBoMm0tMzcgMWg0bTIgMGg0bTYgMGgxbTIgMGgxbTIgMGgxbTEgMGg1bTEgMGgxbTEgMGgxbTEgMGgybS0zNiAxaDFtMSAwaDJtMSAwaDFtMSAwaDNtMyAwaDNtMSAwaDJtNCAwaDNtMiAwaDFtMiAwaDFtMSAwaDNtLTM0IDFoMm0xIDBoM20xIDBoNG0yIDBoM20yIDBoMW0xIDBoMW0zIDBoNW00IDBoMm0tMzYgMWgxbTEgMGgybTIgMGgxbTEgMGgybTIgMGgxbTEgMGgxbTMgMGgxbTEgMGg0bTEgMGg2bTQgMGgxbS0zNCAxaDFtMiAwaDJtMiAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtNCAwaDFtMiAwaDNtMSAwaDJtMSAwaDFtMSAwaDFtLTM1IDFoMm0yIDBoMm00IDBoMW0xIDBoM20xIDBoMW0yIDBoMm0yIDBoMW00IDBoMW00IDBoMW0tMzQgMWgxbTEgMGgxbTIgMGgybTEgMGgzbTQgMGgxbTIgMGgxbTEgMGgzbTMgMGgybTEgMGgxbTEgMGgzbTIgMGgxbS0zNyAxaDNtMSAwaDJtMSAwaDRtMSAwaDFtMSAwaDJtNCAwaDJtNSAwaDZtLTMyIDFoMm0xIDBoM20xIDBoM20yIDBoMm0zIDBoMW0xIDBoMW0xIDBoMW0yIDBoMm0yIDBoNG0xIDBoMm0tMzYgMWgzbTIgMGgxbTEgMGgxbTEgMGgybTIgMGg0bTIgMGgybTEgMGgybTQgMGgybTEgMGgxbTEgMGgxbS0zNCAxaDFtMSAwaDJtMiAwaDNtMSAwaDJtMiAwaDFtNSAwaDNtNCAwaDFtMSAwaDFtMSAwaDJtMSAwaDNtLTM3IDFoMW0yIDBoMW0zIDBoMm0xIDBoMW0yIDBoMW0yIDBoMW0xIDBoMW0yIDBoNG0xIDBoMW0tMjcgMWgxbTEgMGgxbTMgMGgzbTEgMGgybTUgMGgxbTEgMGgybTMgMGgxMW0tMjcgMWgybTMgMGgybTEgMGgybTEgMGgybTIgMGgxbTEgMGg0bTMgMGgybS0zNCAxaDdtNCAwaDJtMiAwaDFtMSAwaDFtMiAwaDJtMiAwaDNtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDNtLTM3IDFoMW01IDBoMW0xIDBoMm01IDBoMW0xIDBoNm01IDBoMW0zIDBoMm0xIDBoMW0tMzYgMWgxbTEgMGgzbTEgMGgxbTEgMGg2bTEgMGgybTUgMGgxbTIgMGg4bTEgMGgybS0zNiAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMyAwaDRtMSAwaDRtMSAwaDJtNSAwaDJtMSAwaDJtMiAwaDFtLTM3IDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMm0yIDBoM20xIDBoMW0xIDBoMW0xIDBoMW0zIDBoMm03IDBoMm0tMzcgMWgxbTUgMGgxbTIgMGgybTEgMGg0bTMgMGgxbTEgMGgybTUgMGgxbTEgMGgxbTEgMGgxbTMgMGgxbS0zNyAxaDdtMSAwaDJtMSAwaDFtMiAwaDRtNCAwaDFtMiAwaDJtMyAwaDFtMSAwaDFtMSAwaDMiLz48L3N2Zz4="><div class="rcm-qr-cap">Scan to open the full guide</div></td><td>
-<div class="rcm-h">Keep learning on renalcarematters.com</div>
-<div class="rcm-line"><b>Full guide:</b> <a href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis</a></div>
-<div class="rcm-line"><b>Tools on the site:</b> <a href="https://renalcarematters.com/downloads/three-day-emergency-kidney-diet.pdf">Three-day emergency kidney diet (PDF)</a> · <a href="https://renalcarematters.com/guides/calc-dialysis-continuity-planner">Dialysis continuity planner</a> · <a href="https://renalcarematters.com/academy/emergency-readiness">Emergency Readiness</a> · <a href="https://renalcarematters.com/academy/disaster-preparedness">Disaster Readiness course</a></div>
-<div class="rcm-line"><b>In this handout:</b> <a href="#p1">1. Typhoon &amp; Disaster Preparedness for Dialysis</a> · <a href="#p2">2. Fig. 1 PAGASA typhoon signal levels and…</a> · <a href="#p3">3. Dialysis Go-Bag During the Typhoon</a> · <a href="#p4">4. Fig. 2 Dialysis go-bag contents and…</a> · <a href="#p5">5. Missed Dialysis Protocol Emergency Diet…</a> · <a href="#p6">6. Fig. 3 Missed dialysis decision tree</a> · <a href="#p7">7. Emergency Disconnection PD Patients…</a> · <a href="#p8">8. Fig. 4 Post-typhoon recovery checklist for…</a></div>
-<div class="rcm-reviewed">Last reviewed: December 1, 2026 · Free to print for personal and clinic use · <a href="https://renalcarematters.com/terms">Terms of use</a></div>
-</td></tr></table>
-<div class="rcm-refs"><div class="rcm-refs-h">References (APA 7)</div><ol><li>Anderson, A. H., Cohen, A. J., Kutner, N. G., Kopp, J. B., Kimmel, P. L., & Muntner, P. (2009). Missed dialysis sessions and hospitalization in hemodialysis patients after Hurricane Katrina. <em>Kidney International</em>, <em>75</em>(11), 1202-1208. <a href="https://doi.org/10.1038/ki.2009.5" target="_blank" rel="noopener">https://doi.org/10.1038/ki.2009.5</a></li><li>Lurie, N., Finne, K., Worrall, C., Jauregui, M., Thaweethai, T., Margolis, G., & Kelman, J. (2015). Early dialysis and adverse outcomes after Hurricane Sandy. <em>American Journal of Kidney Diseases</em>, <em>66</em>(3), 507-512. <a href="https://doi.org/10.1053/j.ajkd.2015.04.050" target="_blank" rel="noopener">https://doi.org/10.1053/j.ajkd.2015.04.050</a></li><li>Blum, M. F., Feng, Y., Anderson, G. B., Segev, D. L., McAdams-DeMarco, M., &amp; Grams, M. E. (2022). Hurricanes and mortality among patients receiving dialysis. <em>Journal of the American Society of Nephrology</em>, <em>33</em>(9), 1757–1766. <a href="https://doi.org/10.1681/ASN.2021111520">https://doi.org/10.1681/ASN.2021111520</a></li><li>Sever, M. S., Vanholder, R., & Lameire, N. (2024). Disaster preparedness for people with kidney disease and kidney healthcare providers. <em>Current Opinion in Nephrology and Hypertension</em>, <em>33</em>(6), 613-620. <a href="https://doi.org/10.1097/MNH.0000000000001014" target="_blank" rel="noopener">https://doi.org/10.1097/MNH.0000000000001014</a></li></ol></div>
-</div>
-<div class="doc-ftr">
-  <table><tr>
-    <td><strong>For educational use only.</strong> This guide does not replace your nephrologist's personalized emergency plan. Always carry your dialysis center's emergency contact. Full references (APA 7): see the “Keep learning” box.</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a><br>Page 1 of 8 · Typhoon Preparedness · Dialysis</td>
-  </tr></table>
-</div>
-
-</div><!-- /page 1 -->
-
-
-<!-- ===================== PAGE 1b — Full image: typhoon-signals-prepare ===================== -->
-<div class="page" id="p2">
-<div class="top-strip">
-  <table><tr>
-    <td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td>
-    <td>renalcarematters.com · 2026</td>
-  </tr></table>
-</div>
-<div style="padding:10mm 14mm 0;">
-  <div style="font-size:8pt;font-weight:700;color:#1e3a5f;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4mm;">PAGASA Typhoon Signal Levels and Preparation Actions</div>
-  <img src="../images/typhoon-signals-prepare.webp"
-       alt="PAGASA typhoon signal levels and corresponding actions for dialysis patients"
-       style="width:100%;height:auto;display:block;border-radius:6px;">
-  <div style="font-size:7pt;color:#4b5563;margin-top:3mm;line-height:1.4;">
-    <strong>Fig. 1</strong> — PAGASA typhoon signal levels and corresponding actions for dialysis patients. Begin preparing at Signal 1 — do not wait until Signal 3 to act. Pre-arrange an alternative dialysis center and evacuation route before typhoon season (June–November).
-  </div>
-</div>
-<div class="doc-ftr" style="position:absolute;bottom:0;left:0;right:0;">
-  <table><tr>
-    <td>For educational use only · Not a substitute for individualized medical advice · renalcarematters.com</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a><br>Page 2</td>
-  </tr></table>
-</div>
-</div><!-- /page 1b -->
-
-
-<!-- ===================== PAGE 2 — Go-Bag Checklist + During the Typhoon ===================== -->
-<div class="page" id="p3">
-
-<div class="page-hdr">
-  <table><tr>
-    <td><div class="page-hdr-title">Dialysis Go-Bag · During the Typhoon</div><div class="page-hdr-sub">Be ready before the storm — not during it</div></td>
-    <td>Page 3 of 8 · renalcarematters.com</td>
-  </tr></table>
-</div>
-
-<div class="sec" style="margin-top:5px;">
-  <span class="sec-num">2</span><span class="sec-title">Dialysis Go-Bag — What to Pack</span>
-  <table style="width:100%;border-collapse:collapse;margin-top:5px;"><tr>
-    <td style="width:50%;padding:3px;">
-      <div class="chk-box chk-medical">
-        <div class="chk-head">💊 Medical</div>
-        <div class="chk-item">✓ 3-day supply of all medications (labeled by dose/time)</div>
-        <div class="chk-item">✓ Copy of prescription and lab results (most recent)</div>
-        <div class="chk-item">✓ Emergency contact: dialysis center + nephrologist number</div>
-        <div class="chk-item">✓ Dialysis schedule card (next 3 sessions with dates/times)</div>
-        <div class="chk-item">✓ Medical alert bracelet or card stating "Dialysis Patient"</div>
-        <div class="chk-item">✓ BP monitor (manual preferred — no batteries needed)</div>
-        <div class="chk-item">✓ AV fistula care: sterile gauze, medical tape, gloves (in case of bleeding)</div>
-        <div class="chk-item">✓ PD patients: 2 extra bags of PD solution + transfer set + cap</div>
-      </div>
-    </td>
-    <td style="width:50%;padding:3px;vertical-align:top;">
-      <div class="chk-box chk-food">
-        <div class="chk-head">🍚 Food &amp; Fluid</div>
-        <div class="chk-item">✓ Sealed drinking water (count it in your daily fluid allowance)</div>
-        <div class="chk-item">✓ Low-potassium snacks: 1 cup cassava, plain crackers (low-sodium), hard-boiled egg</div>
-        <div class="chk-item" style="color:#b91c1c;font-weight:600;">✗ AVOID packing: buko water, banana chips, dried fruits, nuts</div>
-      </div>
-      <div class="chk-box chk-essentials" style="margin-top:6px;">
-        <div class="chk-head">🎒 Essentials</div>
-        <div class="chk-item">✓ Fully charged power bank + phone charger</div>
-        <div class="chk-item">✓ Small flashlight + batteries</div>
-        <div class="chk-item">✓ Cash (₱500 minimum — ATMs may be offline)</div>
-        <div class="chk-item">✓ Extra dry clothing in waterproof bag</div>
-        <div class="chk-item">✓ Copy of PhilHealth ID and dialysis center membership card</div>
-      </div>
-    </td>
-  </tr></table>
-</div>
-
-<div class="sec" style="margin-top:4px;">
-  <div class="alert-box amber">
-    <h4>⚠ PD Patients — Power Outage Warning</h4>
-    <p>If power is out for &gt;4 hours, keep your PD solution at room temperature — do NOT use solution that has been exposed to extreme heat or flood water. Use backup manual exchanges if cycler is unavailable.</p>
-  </div>
-</div>
-
-<div class="doc-ftr">
-  <table><tr>
-    <td><strong>For educational use only.</strong> Medications, go-bag contents, and emergency plans should be reviewed with your nephrologist before typhoon season. Keep your go-bag packed June–November at all times.</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a><br>Page 3 of 8</td>
-  </tr></table>
-</div>
-
-</div><!-- /page 2 -->
-
-
-<!-- ===================== PAGE 2b — Full image: typhoon-gobag-during ===================== -->
-<div class="page" id="p4">
-<div class="top-strip">
-  <table><tr>
-    <td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td>
-    <td>renalcarematters.com · 2026</td>
-  </tr></table>
-</div>
-<div style="padding:10mm 14mm 0;">
-  <div style="font-size:8pt;font-weight:700;color:#1e3a5f;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4mm;">Dialysis Go-Bag Contents and During-Typhoon Protocol</div>
-  <img src="../images/typhoon-gobag-during.webp"
-       alt="Dialysis go-bag contents and during-typhoon protocol for kidney patients"
-       style="width:100%;height:auto;display:block;border-radius:6px;">
-  <div style="font-size:7pt;color:#4b5563;margin-top:3mm;line-height:1.4;">
-    <strong>Fig. 2</strong> — Dialysis go-bag contents and during-typhoon protocol. Keep this bag packed and accessible at all times during June–November typhoon season. The medical pouch (medications, records, contacts) is the most critical component — physical items can be replaced, but missed dialysis from a lost prescription or closed center can be life-threatening.
-  </div>
-</div>
-<div class="doc-ftr" style="position:absolute;bottom:0;left:0;right:0;">
-  <table><tr>
-    <td>For educational use only · Not a substitute for individualized medical advice · renalcarematters.com</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a><br>Page 4</td>
-  </tr></table>
-</div>
-</div><!-- /page 2b -->
-
-
-<!-- ===================== PAGE 3 — Missed Dialysis Protocol + Emergency Diet Restrictions ===================== -->
-<div class="page" id="p5">
-
-<div class="page-hdr">
-  <table><tr>
-    <td><div class="page-hdr-title">Missed Dialysis Protocol · Emergency Diet Restrictions</div><div class="page-hdr-sub">What to do when you cannot get to your center</div></td>
-    <td>Page 5 of 8 · renalcarematters.com</td>
-  </tr></table>
-</div>
-
-<div class="sec" style="margin-top:5px;">
-  <span class="sec-num">3</span><span class="sec-title">Missed Hemodialysis Session — Protocol by Hours</span>
-  <table class="proto-tbl" style="margin-top:5px;">
-    <thead><tr>
-      <th style="width:16%;">Hours Missed</th>
-      <th style="width:16%;">Risk Level</th>
-      <th>Actions</th>
-    </tr></thead>
-    <tbody>
-      <tr>
-        <td style="font-weight:700;">0–12 hrs</td>
-        <td><span class="risk-low">Low</span></td>
-        <td>Stay within the fluid allowance your team set (or less); avoid all high-K+ foods; contact center for rescheduling</td>
-      </tr>
-      <tr>
-        <td style="font-weight:700;">12–24 hrs</td>
-        <td><span class="risk-mod">Moderate</span></td>
-        <td>Same as above + check for symptoms: swelling, shortness of breath, palpitations → ER</td>
-      </tr>
-      <tr>
-        <td style="font-weight:700;">24–36 hrs</td>
-        <td><span class="risk-high">High</span></td>
-        <td>Seek emergency dialysis at any open facility; if symptomatic → ER immediately</td>
-      </tr>
-      <tr>
-        <td style="font-weight:700;">36–48 hrs</td>
-        <td><span class="risk-vhigh">Very High</span></td>
-        <td>Medical emergency — any functioning hospital with hemodialysis</td>
-      </tr>
-      <tr>
-        <td style="font-weight:700;">&gt;48 hrs</td>
-        <td><span class="risk-crit">Critical</span></td>
-        <td>Life-threatening — emergency services (911 / Red Cross: 143)</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="sec" style="margin-top:4px;">
-  <div class="alert-box red">
-    <h4>🚨 Signs Requiring IMMEDIATE ER Visit — Regardless of Typhoon</h4>
-    <p>Chest pain or pressure · Severe difficulty breathing · Confusion or extreme weakness · Puffy face/severe leg swelling · Urine output suddenly stopping</p>
-  </div>
-</div>
-
-<div class="sec" style="margin-top:5px;">
-  <span class="sec-num">4</span><span class="sec-title">Emergency Diet Restrictions When Dialysis is Missed</span>
-  <table style="width:100%;border-collapse:collapse;margin-top:5px;"><tr>
-    <td style="width:33.33%;padding:3px;">
-      <div class="diet-box diet-fluids">
-        <div class="diet-head">💧 Fluids</div>
-        <div class="diet-body">
-          <p><b>Stay within your team&#39;s daily fluid allowance</b> (write it here: ______ mL; it includes soup, ice, medicine water). No buko water, no juices, no softdrinks.</p>
-          <p style="margin-top:3px;color:#b91c1c;font-weight:600;">Signs of fluid overload: shortness of breath, inability to lie flat.</p>
-        </div>
-      </div>
-    </td>
-    <td style="width:33.33%;padding:3px;">
-      <div class="diet-box diet-k">
-        <div class="diet-head">⚡ Potassium</div>
-        <div class="diet-body">
-          <p><b>Avoid ALL:</b> banana, saging na saba, kamote tops, avocado, buko water, monggo, kalabasa.</p>
-          <p style="margin-top:3px;"><b>SAFE:</b> rice, cassava, kamote (small amount), boiled sayote/upo.</p>
-        </div>
-      </div>
-    </td>
-    <td style="width:33.33%;padding:3px;">
-      <div class="diet-box diet-phos">
-        <div class="diet-head">🔬 Phosphorus &amp; Protein</div>
-        <div class="diet-body">
-          <p>Minimize protein portions. No processed food. No cola drinks (phosphoric acid).</p>
-          <p style="margin-top:3px;"><b>Small portion of egg or tofu only.</b></p>
-        </div>
-      </div>
-    </td>
-  </tr></table>
-</div>
-
-<div class="sec" style="margin-top:5px;">
-  <span class="sec-num">5</span><span class="sec-title">Emergency Resources — Philippines</span>
-  <table class="res-tbl" style="margin-top:5px;">
-    <thead><tr>
-      <th style="width:35%;">Organization</th>
-      <th style="width:25%;">Contact</th>
-      <th>Service</th>
-    </tr></thead>
-    <tbody>
-      <tr><td class="res-org">Red Cross Philippines</td><td class="res-num">143</td><td>Emergency medical transport</td></tr>
-      <tr><td class="res-org">NDRRMC Hotline</td><td class="res-num">911 / 02-8911-5061</td><td>National disaster coordination</td></tr>
-      <tr><td class="res-org">DOH Emergency</td><td class="res-num">1555</td><td>Health emergencies</td></tr>
-      <tr><td class="res-org">PhilHealth</td><td class="res-num">02-8441-7444</td><td>Coverage during emergencies</td></tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="doc-ftr">
-  <table><tr>
-    <td><strong>For educational use only.</strong> These protocols supplement — but do not replace — your nephrologist's individual guidance. The 48-hour threshold is a general guideline; some patients may decompensate faster depending on residual kidney function and fluid status.</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a><br>Page 5 of 8</td>
-  </tr></table>
-</div>
-
-</div><!-- /page 3 -->
-
-
-<!-- ===================== PAGE 3b — Full image: typhoon-missed-dialysis ===================== -->
-<div class="page" id="p6">
-<div class="top-strip">
-  <table><tr>
-    <td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td>
-    <td>renalcarematters.com · 2026</td>
-  </tr></table>
-</div>
-<div style="padding:10mm 14mm 0;">
-  <div style="font-size:8pt;font-weight:700;color:#1e3a5f;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4mm;">Missed Dialysis Decision Tree</div>
-  <img src="../images/typhoon-missed-dialysis.webp"
-       alt="Missed dialysis decision tree: when to seek emergency care versus restrict diet"
-       style="width:100%;height:auto;display:block;border-radius:6px;">
-  <div style="font-size:7pt;color:#4b5563;margin-top:3mm;line-height:1.4;">
-    <strong>Fig. 3</strong> — Missed dialysis decision tree: the critical threshold is 48 hours without hemodialysis. At 24 hours with symptoms, go directly to the ER. Do not attempt to "save" a missed session by restricting diet alone — uremia and hyperkalemia accumulate rapidly without dialysis.
-  </div>
-</div>
-<div class="doc-ftr" style="position:absolute;bottom:0;left:0;right:0;">
-  <table><tr>
-    <td>For educational use only · Not a substitute for individualized medical advice · renalcarematters.com</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a><br>Page 6</td>
-  </tr></table>
-</div>
-</div><!-- /page 3b -->
-
-
-<!-- ===================== PAGE 4 — Emergency Disconnection + PD Patients + Recovery ===================== -->
-<div class="page" id="p7">
-
-<div class="page-hdr">
-  <table><tr>
-    <td><div class="page-hdr-title">Emergency Disconnection · PD Patients · Post-Typhoon Recovery</div><div class="page-hdr-sub">Fistula emergencies · PD-specific guidance · Returning to normal care</div></td>
-    <td>Page 7 of 8 · renalcarematters.com</td>
-  </tr></table>
-</div>
-
-<div class="sec" style="margin-top:5px;">
-  <span class="sec-num">6</span><span class="sec-title">AV Fistula Emergency Needle Disconnection</span>
-  <table class="step-tbl" style="margin-top:5px;"><tr>
-    <td><div class="step-box">
-      <div class="step-num">①</div>
-      <div class="step-title">Apply Pressure</div>
-      <div class="step-body">APPLY FIRM PRESSURE immediately with thumb or any clean cloth — do not remove</div>
-    </div></td>
-    <td><div class="step-box">
-      <div class="step-num">②</div>
-      <div class="step-title">Hold 10–15 min</div>
-      <div class="step-body">Maintain pressure for at least 10–15 minutes without checking</div>
-    </div></td>
-    <td><div class="step-box">
-      <div class="step-num">③</div>
-      <div class="step-title">No Tourniquet</div>
-      <div class="step-body">Do NOT apply a tourniquet under any circumstances</div>
-    </div></td>
-    <td><div class="step-box">
-      <div class="step-num">④</div>
-      <div class="step-title">Call for Help</div>
-      <div class="step-body">Call someone to help — do not drive yourself to the hospital</div>
-    </div></td>
-    <td><div class="step-box">
-      <div class="step-num">⑤</div>
-      <div class="step-title">ER if Persistent</div>
-      <div class="step-body">Go to ER or call emergency services if bleeding does not stop after 15 minutes</div>
-    </div></td>
-  </tr></table>
-  <div class="alert-box red" style="margin-top:5px;">
-    <h4>🩸 Life-Threatening: Dislodged Fistula Needle</h4>
-    <p>A dislodged fistula needle can cause life-threatening blood loss in minutes. Practice this response with your family BEFORE an emergency occurs.</p>
-  </div>
-</div>
-
-<div class="sec divider" style="margin-top:6px;">
-  <span class="sec-num">7</span><span class="sec-title">PD Patient Specific Guidance</span>
-  <table style="width:100%;border-collapse:collapse;margin-top:5px;"><tr>
-    <td style="width:33.33%;padding:3px;">
-      <div class="pd-box">
-        <div class="pd-icon">🔄</div>
-        <div class="pd-head">Manual Exchanges if Cycler Fails</div>
-        <div class="pd-body">Use your manual exchange training — do the exchanges your PD team prescribed for you; set phone alarms for exchange times. Practice manual exchanges before typhoon season.</div>
-      </div>
-    </td>
-    <td style="width:33.33%;padding:3px;">
-      <div class="pd-box" style="background:#fef2f2;border-color:#fca5a5;">
-        <div class="pd-icon">🌊</div>
-        <div class="pd-head" style="color:#b91c1c;">Flood Water Contamination</div>
-        <div class="pd-body">If your PD exit site or bags were exposed to flood water — do NOT use contaminated solution; contact your PD nurse immediately for guidance.</div>
-      </div>
-    </td>
-    <td style="width:33.33%;padding:3px;">
-      <div class="pd-box" style="background:#fffbeb;border-color:#fde047;">
-        <div class="pd-icon">⚠️</div>
-        <div class="pd-head" style="color:#854d0e;">Cloudy Effluent</div>
-        <div class="pd-body">Cloudy effluent during/after typhoon may indicate peritonitis — culture effluent and start empiric antibiotics per your center's protocol; go to ER.</div>
-      </div>
-    </td>
-  </tr></table>
-</div>
-
-<div class="sec divider" style="margin-top:6px;">
-  <span class="sec-num">8</span><span class="sec-title">Post-Typhoon Recovery Checklist</span>
-  <div style="margin-top:5px;">
-    <div class="rec-item">✓ Resume normal dialysis schedule <b>as soon as center reopens</b></div>
-    <div class="rec-item">✓ Check serum K+, phosphorus, and BUN at your <b>first post-typhoon session</b></div>
-    <div class="rec-item">✓ Report all medications taken during the emergency to your <b>nephrologist</b></div>
-    <div class="rec-item">✓ Check AV fistula or PD catheter exit site for <b>signs of infection</b></div>
-    <div class="rec-item">✓ Gradually return to normal fluid allowance over <b>1–2 days</b></div>
-    <div class="rec-item">✓ Inform your dialysis nurse about <b>any symptoms</b> experienced during the typhoon</div>
-  </div>
-</div>
-
-<div class="doc-ftr">
-  <table><tr>
-    <td>For emergencies: <strong>Red Cross 143 · NDRRMC 911 · DOH 1555</strong> · For educational use only · renalcarematters.com · 2026</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a><br>Page 7 of 8</td>
-  </tr></table>
-</div>
-
-</div><!-- /page 4 -->
-
-
-<!-- ===================== PAGE 4b — Full image: typhoon-recovery ===================== -->
-<div class="page" id="p8">
-<div class="top-strip">
-  <table><tr>
-    <td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td>
-    <td>renalcarematters.com · 2026</td>
-  </tr></table>
-</div>
-<div style="padding:10mm 14mm 0;">
-  <div style="font-size:8pt;font-weight:700;color:#1e3a5f;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4mm;">Post-Typhoon Recovery for Dialysis Patients</div>
-  <img src="../images/typhoon-recovery.webp"
-       alt="Post-typhoon recovery steps for dialysis patients — resuming care, checking labs, monitoring for complications"
-       style="width:100%;height:auto;display:block;border-radius:6px;">
-  <div style="font-size:7pt;color:#4b5563;margin-top:3mm;line-height:1.4;">
-    <strong>Fig. 4</strong> — Post-typhoon recovery checklist for dialysis patients. Resume dialysis as soon as your center reopens; do not wait. Post-disaster labs (K+, BUN, phosphorus) are essential at your first session. Report any symptoms experienced during the typhoon to your dialysis team — fluid overload, hyperkalemia, and infection complications may not be immediately apparent.
-  </div>
-</div>
-<div class="doc-ftr" style="position:absolute;bottom:0;left:0;right:0;">
-  <table><tr>
-    <td>For educational use only · Not a substitute for individualized medical advice · renalcarematters.com</td>
-    <td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a><br>Page 8</td>
-  </tr></table>
-</div>
-</div><!-- /page 4b -->
-
-
-</body>
-</html>
+<body class="k-patient">
+<div class="fl-page" id="p1"><div class="top-strip"><table><tr><td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="hero"><table><tr><td><div class="hero-tag teal">Emergency Preparedness · Dialysis Patients</div><div class="hero-title">Typhoon &amp; Disaster <em>Preparedness</em><br>for Dialysis</div><div class="hero-sub">Philippine typhoon season (June–November) poses life-threatening risks for dialysis patients. Covers: <em>missed sessions, emergency protocols, go-bag essentials, fluid management,</em> and safe evacuation.</div></td><td class="hero-right"><div class="hero-mark">🩺</div><div class="hero-url">renalcarematters.com</div></td></tr></table></div><div class="kn-band four"><table><tr><td><div class="kn-num">20+</div><div class="kn-label">Typhoons/Year in PH</div></td><td><div class="kn-num">Same day</div><div class="kn-label">Call your unit</div></td><td><div class="kn-num">Go-Bag</div><div class="kn-label">Always Ready</div></td><td><div class="kn-num">Call First</div><div class="kn-label">Dial Center</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><div class="fl-toc"><div class="ct">In this handout (tap a title to jump)</div><ol><li><a href="#s1">PAGASA Typhoon Signal — Action Guide for Dialysis Patients</a> <span class="pg">p. 2</span></li><li><a href="#s2">Dialysis Go-Bag · During the Typhoon</a> <span class="pg">p. 2</span></li><li><a href="#s3">Dialysis Go-Bag — What to Pack</a> <span class="pg">p. 2</span></li><li><a href="#s4">Missed Dialysis Protocol · Emergency Diet Restrictions</a> <span class="pg">p. 4</span></li><li><a href="#s5">If a Hemodialysis Session Is Missed</a> <span class="pg">p. 4</span></li><li><a href="#s6">Emergency Diet Restrictions When Dialysis is Missed</a> <span class="pg">p. 4</span></li><li><a href="#s7">Emergency Resources — Philippines</a> <span class="pg">p. 4</span></li><li><a href="#s8">Emergency Disconnection · PD Patients · Post-Typhoon Recovery</a> <span class="pg">p. 5</span></li><li><a href="#s9">AV Fistula Emergency Needle Disconnection</a> <span class="pg">p. 5</span></li><li><a href="#s10">PD Patient Specific Guidance</a> <span class="pg">p. 6</span></li><li><a href="#s11">Post-Typhoon Recovery Checklist</a> <span class="pg">p. 6</span></li><li><a href="#s12">My numbers (write them in)</a> <span class="pg">p. 7</span></li><li><a href="#s13">For your clinician</a> <span class="pg">p. 8</span></li></ol></div></div>
+<div class="mb" style="display:flow-root"><figure class="fl-fig w174" data-if-exists="images/handouts/va-wgmr-typhoon-disaster-preparedness-dialysis.png"><img src="../images/handouts/print/va-wgmr-typhoon-disaster-preparedness-dialysis.jpg" alt="Typhoon Ready on Dialysis"><figcaption><b>At a glance.</b> The key messages of this handout in one picture.</figcaption></figure></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a> · Page 1 of 9</td></tr></table></div></div>
+<div class="fl-page" id="p2"><div class="top-strip"><table><tr><td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">PAGASA Typhoon Signal — Action Guide for Dialysis Patients</div><div class="page-hdr-sub">Typhoon &amp; Disaster Preparedness for Dialysis Patients</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s1">PAGASA Typhoon Signal — Action Guide for Dialysis Patients</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>PAGASA Signal</th><th>Wind Speed</th><th>Action Required</th></tr></thead><tbody><tr><td>Signal 1</td><td>30–60 km/h</td><td>Prepare go-bag; confirm next dialysis schedule; stock 2-day emergency food</td></tr><tr><td>Signal 2</td><td>61–120 km/h</td><td>Call dialysis center now — confirm if open; measure out your daily fluid allowance; charge phone</td></tr><tr><td>Signal 3</td><td>121–170 km/h</td><td>Go to pre-arranged evacuation point if center is closed; do NOT attempt travel in flood</td></tr><tr><td>Signal 4</td><td>171–220 km/h</td><td>Shelter in place; contact Red Cross or DSWD for emergency dialysis; restrict fluids strictly</td></tr><tr><td>Signal 5</td><td>&gt;220 km/h</td><td>Catastrophic — follow emergency broadcast; restrict all fluid and potassium intake</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><div class="fl-call bad"><div class="ct">⚠ If Your Dialysis Center is Closed</div><p>Do NOT skip meals to compensate. Instead: restrict fluids to absolute minimum, avoid ALL high-potassium foods (buko water, banana, kamote tops), and seek emergency dialysis at the nearest open facility.</p></div></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s2">Dialysis Go-Bag · During the Typhoon</h2></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s3">Dialysis Go-Bag — What to Pack</h2></div>
+<div class="mb" style="display:flow-root"><div class="fl-call  fl-callx"><div class="ct">💊 Medical</div><p>✓ 3-day supply of all medications (labeled by dose/time)</p><p>✓ Copy of prescription and lab results (most recent)</p><p>✓ Emergency contact: dialysis center + nephrologist number</p><p>✓ Dialysis schedule card (next 3 sessions with dates/times)</p><p>✓ Medical alert bracelet or card stating "Dialysis Patient"</p><p>✓ BP monitor (manual preferred — no batteries needed)</p><p>✓ AV fistula care: sterile gauze, medical tape, gloves (in case of bleeding)</p><p>✓ PD patients: 2 extra bags of PD solution + transfer set + cap</p></div></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a> · Page 2 of 9</td></tr></table></div></div>
+<div class="fl-page" id="p3"><div class="top-strip"><table><tr><td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">PAGASA Typhoon Signal — Action Guide for Dialysis Patients</div><div class="page-hdr-sub">Typhoon &amp; Disaster Preparedness for Dialysis Patients</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><div class="fl-call  fl-callx"><div class="ct">🍚 Food &amp; Fluid</div><p>✓ Sealed drinking water (count it in your daily fluid allowance)</p><p>✓ Low-potassium snacks: 1 cup cassava, plain crackers (low-sodium), hard-boiled egg</p><p>✗ AVOID packing: buko water, banana chips, dried fruits, nuts</p></div></div>
+<div class="mb" style="display:flow-root"><div class="fl-call  fl-callx"><div class="ct">🎒 Essentials</div><p>✓ Fully charged power bank + phone charger</p><p>✓ Small flashlight + batteries</p><p>✓ Cash (₱500 minimum — ATMs may be offline)</p><p>✓ Extra dry clothing in waterproof bag</p><p>✓ Copy of PhilHealth ID and dialysis center membership card</p></div></div>
+<div class="mb" style="display:flow-root"><div class="fl-call mid"><div class="ct">⚠ PD Patients — Power Outage Warning</div><p>If power is out for &gt;4 hours, keep your PD solution at room temperature — do NOT use solution that has been exposed to extreme heat or flood water. Use backup manual exchanges if cycler is unavailable.</p></div></div>
+<div class="mb" style="display:flow-root"><figure class="fl-fig w174"><div class="fl-h3" style="margin-top:0">My Dialysis Go-Bag</div><img src="../images/handouts/print/handout-typhoon-dialysis-go-bag.jpg" alt="Flat-lay of a dialysis go-bag with medicines, papers, flashlight, power bank, water and kidney-friendly food"><figcaption><b>My dialysis go-bag.</b> Pack it before typhoon season and keep it by the door. Start preparing at Signal 1; do not wait for Signal 3.</figcaption></figure></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a> · Page 3 of 9</td></tr></table></div></div>
+<div class="fl-page" id="p4"><div class="top-strip"><table><tr><td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">Missed Dialysis Protocol · Emergency Diet Restrictions</div><div class="page-hdr-sub">Typhoon &amp; Disaster Preparedness for Dialysis Patients</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s4">Missed Dialysis Protocol · Emergency Diet Restrictions</h2></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s5">If a Hemodialysis Session Is Missed</h2></div>
+<div class="mb" style="display:flow-root"><ol class="fl-ol"><li><b>Never skip a session on your own.</b> Go unless your unit tells you it is closed or the trip is unsafe.</li><li><b>Missed a session, or the unit is closed?</b> Call your unit the same day to reschedule, or ask them to find an alternate unit that can dialyze you.</li><li><b>Until you are dialyzed,</b> follow the three-day emergency kidney diet: very little salt, potassium and fluid.</li><li><b>Go to the nearest ER now</b> for shortness of breath, chest pain, muscle weakness or a pounding or irregular heartbeat, or confusion or unusual sleepiness.</li></ol></div>
+<div class="mb" style="display:flow-root"><div class="fl-call bad"><div class="ct">🚨 Signs Requiring IMMEDIATE ER Visit — Regardless of Typhoon</div><p>Chest pain or pressure · Severe difficulty breathing · Confusion or extreme weakness · Puffy face/severe leg swelling · Urine output suddenly stopping</p></div></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s6">Emergency Diet Restrictions When Dialysis is Missed</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-cards"><tbody><tr><td><div class="fl-call "><div class="ct">💧 Fluids</div><p><b>Stay within your team's daily fluid allowance</b> (write it here: ______ mL; it includes soup, ice, medicine water). No buko water, no juices, no softdrinks. Signs of fluid overload: shortness of breath, inability to lie flat.</p></div></td><td><div class="fl-call "><div class="ct">⚡ Potassium</div><p><b>Avoid ALL:</b> banana, saging na saba, kamote tops, avocado, buko water, monggo, kalabasa. <b>SAFE:</b> rice, cassava, kamote (small amount), boiled sayote/upo.</p></div></td></tr><tr><td><div class="fl-call "><div class="ct">🔬 Phosphorus &amp; Protein</div><p>Minimize protein portions. No processed food. No cola drinks (phosphoric acid). <b>Small portion of egg or tofu only.</b></p></div></td><td></td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s7">Emergency Resources — Philippines</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Organization</th><th>Contact</th><th>Service</th></tr></thead><tbody><tr><td>Red Cross Philippines</td><td>143</td><td>Emergency medical transport</td></tr><tr><td>NDRRMC Hotline</td><td>911 / 02-8911-5061</td><td>National disaster coordination</td></tr><tr><td>DOH Emergency</td><td>1555</td><td>Health emergencies</td></tr></tbody></table></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a> · Page 4 of 9</td></tr></table></div></div>
+<div class="fl-page" id="p5"><div class="top-strip"><table><tr><td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">Emergency Disconnection · PD Patients · Post-Typhoon Recovery</div><div class="page-hdr-sub">Typhoon &amp; Disaster Preparedness for Dialysis Patients</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th>Organization</th><th>Contact</th><th>Service</th></tr></thead><tbody><tr><td>PhilHealth</td><td>02-8441-7444</td><td>Coverage during emergencies</td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><figure class="fl-fig w174"><div class="fl-h3" style="margin-top:0">If You Miss Dialysis</div><img src="../images/handouts/print/handout-missed-dialysis-plan.jpg" alt="Steps to follow when a dialysis session is missed"><figcaption><b>If a session is missed:</b> call your unit the same day, follow the emergency diet, and go to the emergency room for warning signs.</figcaption></figure></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s8">Emergency Disconnection · PD Patients · Post-Typhoon Recovery</h2></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s9">AV Fistula Emergency Needle Disconnection</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-cards"><tbody><tr><td><div class="fl-call "><p>①</p><p>Apply Pressure</p><p>APPLY FIRM PRESSURE immediately with thumb or any clean cloth — do not remove</p></div></td><td><div class="fl-call "><p>②</p><p>Hold 10–15 min</p><p>Maintain pressure for at least 10–15 minutes without checking</p></div></td></tr><tr><td><div class="fl-call "><p>③</p><p>No Tourniquet</p><p>Do NOT apply a tourniquet under any circumstances</p></div></td><td><div class="fl-call "><p>④</p><p>Call for Help</p><p>Call someone to help — do not drive yourself to the hospital</p></div></td></tr></tbody></table></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a> · Page 5 of 9</td></tr></table></div></div>
+<div class="fl-page" id="p6"><div class="top-strip"><table><tr><td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">PD Patient Specific Guidance</div><div class="page-hdr-sub">Typhoon &amp; Disaster Preparedness for Dialysis Patients</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><table class="fl-cards"><tbody><tr><td><div class="fl-call "><p>⑤</p><p>ER if Persistent</p><p>Go to ER or call emergency services if bleeding does not stop after 15 minutes</p></div></td><td></td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><div class="fl-call bad"><div class="ct">🩸 Life-Threatening: Dislodged Fistula Needle</div><p>A dislodged fistula needle can cause life-threatening blood loss in minutes. Practice this response with your family BEFORE an emergency occurs.</p></div></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s10">PD Patient Specific Guidance</h2></div>
+<div class="mb" style="display:flow-root"><table class="fl-cards"><tbody><tr><td><div class="fl-call "><p>🔄</p><p>Manual Exchanges if Cycler Fails</p><p>Use your manual exchange training — do the exchanges your PD team prescribed for you; set phone alarms for exchange times. Practice manual exchanges before typhoon season.</p></div></td><td><div class="fl-call "><p>🌊</p><p>Flood Water Contamination</p><p>If your PD exit site or bags were exposed to flood water — do NOT use contaminated solution; contact your PD nurse immediately for guidance.</p></div></td></tr><tr><td><div class="fl-call "><p>⚠️</p><p>Cloudy Effluent</p><p>Cloudy effluent during/after typhoon may indicate peritonitis — culture effluent and start empiric antibiotics per your center's protocol; go to ER.</p></div></td><td></td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s11">Post-Typhoon Recovery Checklist</h2></div>
+<div class="mb" style="display:flow-root"><div class="fl-call "><div class="ct">as soon as center reopens</div><p>✓ Resume normal dialysis schedule</p></div></div>
+<div class="mb" style="display:flow-root"><div class="fl-call "><div class="ct">first post-typhoon session</div><p>✓ Check serum K+, phosphorus, and BUN at your</p></div></div>
+<div class="mb" style="display:flow-root"><div class="fl-call "><div class="ct">nephrologist</div><p>✓ Report all medications taken during the emergency to your</p></div></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a> · Page 6 of 9</td></tr></table></div></div>
+<div class="fl-page" id="p7"><div class="top-strip"><table><tr><td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">My numbers (write them in)</div><div class="page-hdr-sub">Typhoon &amp; Disaster Preparedness for Dialysis Patients</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><div class="fl-call "><div class="ct">signs of infection</div><p>✓ Check AV fistula or PD catheter exit site for</p></div></div>
+<div class="mb" style="display:flow-root"><div class="fl-call "><div class="ct">1–2 days</div><p>✓ Gradually return to normal fluid allowance over</p></div></div>
+<div class="mb" style="display:flow-root"><div class="fl-call "><div class="ct">any symptoms</div><p>experienced during the typhoon</p><p>✓ Inform your dialysis nurse about</p></div></div>
+<div class="mb" style="display:flow-root"><figure class="fl-fig w174"><div class="fl-h3" style="margin-top:0">Post-Typhoon Recovery for Dialysis Patients</div><img src="../images/handouts/print/handout-after-typhoon-dialysis.jpg" alt="Steps after the typhoon for people on dialysis"><figcaption><b>After the typhoon:</b> call your unit before you travel, avoid floodwater, tell the team about missed sessions, weight gain or symptoms, and restock your medicines and go-bag.</figcaption></figure></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s12">My numbers (write them in)</h2></div>
+<div class="mb" style="display:flow-root"><p class="fl-p">Write your own results and the targets your team gives you.</p></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a> · Page 7 of 9</td></tr></table></div></div>
+<div class="fl-page" id="p8"><div class="top-strip"><table><tr><td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">For your clinician</div><div class="page-hdr-sub">Typhoon &amp; Disaster Preparedness for Dialysis Patients</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><table class="fl-t"><thead><tr><th style="width:62mm">What to write</th><th>My number</th><th>My team's target</th><th style="width:26mm">Date</th></tr></thead><tbody><tr><td><b>My dialysis unit and phone</b></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_my1" style="height:6mm"></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_tg2" style="height:6mm"></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_dt3" style="height:6mm"></td></tr><tr><td><b>Backup unit and phone</b></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_my4" style="height:6mm"></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_tg5" style="height:6mm"></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_dt6" style="height:6mm"></td></tr><tr><td><b>My target (dry) weight</b><br><span style="font-size:9pt;color:#4b5563">kg</span></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_my7" style="height:6mm"></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_tg8" style="height:6mm"></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_dt9" style="height:6mm"></td></tr><tr><td><b>My dialysis days and shift</b></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_my10" style="height:6mm"></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_tg11" style="height:6mm"></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_dt12" style="height:6mm"></td></tr><tr><td><b>PD supplies at home</b><br><span style="font-size:9pt;color:#4b5563">days' worth</span></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_my13" style="height:6mm"></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_tg14" style="height:6mm"></td><td><input type="text" class="rcm-in" name="b_wgmrtypho_dt15" style="height:6mm"></td></tr></tbody></table></div>
+<div class="mb" style="display:flow-root"><p class="fl-p" style="font-size:9.5pt">Your team writes your targets. This handout gives no target of its own.</p></div>
+<div class="mb" style="display:flow-root"><h3 class="fl-h3">Teach-back: say it in your own words</h3></div>
+<div class="mb" style="display:flow-root"><ul class="fl-ul rcm-tb" style="list-style:none;margin-left:0"><li><input type="checkbox" class="rcm-chk" name="b_wgmrtypho_tb0" style="width:3.4mm;height:3.4mm;display:inline-block;vertical-align:middle"> What do I do when PAGASA raises a signal in my area?</li><li><input type="checkbox" class="rcm-chk" name="b_wgmrtypho_tb1" style="width:3.4mm;height:3.4mm;display:inline-block;vertical-align:middle"> What is in my go-bag?</li><li><input type="checkbox" class="rcm-chk" name="b_wgmrtypho_tb2" style="width:3.4mm;height:3.4mm;display:inline-block;vertical-align:middle"> What do I eat and drink if a session is missed?</li><li><input type="checkbox" class="rcm-chk" name="b_wgmrtypho_tb3" style="width:3.4mm;height:3.4mm;display:inline-block;vertical-align:middle"> Where do I go if my unit is closed?</li></ul></div>
+<div class="mb" style="display:flow-root"><h3 class="fl-h3">Questions people ask</h3></div>
+<div class="mb" style="display:flow-root"><div class="fl-call info"><dl class="rcm-faq"><dt>Should I ask for an earlier session before the storm?</dt><dd>Ask your unit; many units move sessions earlier before a typhoon.</dd><dt>The power is out. Can I still do PD?</dt><dd>Manual exchanges do not need power; ask your PD unit to teach you before typhoon season.</dd></dl></div></div>
+<div class="mb" style="display:flow-root"><h2 class="fl-h" id="s13">For your clinician</h2></div>
+<div class="mb" style="display:flow-root"><p class="fl-p">Guideline positions, monitoring, drug points and links for the doctor or nurse who sees this handout. Grades are quoted only as the source states them.</p></div>
+<div class="mb" style="display:flow-root"><div class="fl-call clin fl-callx"><div class="ct">Evidence</div><ul><li>After Hurricane Katrina, missed dialysis sessions were associated with more hospitalization (Anderson et al., 2009; observational).</li><li>Before Hurricane Sandy, dialysis given early was associated with fewer emergency visits and hospitalizations (Lurie et al., 2015; observational).</li><li>Hurricanes were associated with higher mortality among patients receiving dialysis (Blum et al., 2022; observational).</li></ul></div></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a> · Page 8 of 9</td></tr></table></div></div>
+<div class="fl-page" id="p9"><div class="top-strip"><table><tr><td>Typhoon &amp; Disaster Preparedness for Dialysis Patients</td><td>renalcarematters.com · 2026</td></tr></table></div>
+<div class="page-hdr"><table><tr><td><div class="page-hdr-title">For your clinician</div><div class="page-hdr-sub">Typhoon &amp; Disaster Preparedness for Dialysis Patients</div></td></tr></table></div>
+<div class="fl-body">
+<div class="mb" style="display:flow-root"><div class="fl-call clin"><div class="ct">Unit preparedness</div><ul><li>Keep a patient list with contacts, access, prescriptions and serologies; agree on partner units; plan early dialysis before landfall (Sever et al., 2024).</li><li>Teach the 3-day emergency diet and the emergency needle disconnection before the season.</li></ul></div></div>
+<div class="mb" style="display:flow-root"><div class="fl-call clin"><table class="rcm-cl-links"><tr><td class="q"><img class="rcm-qr-s" alt="QR code to https://renalcarematters.com/guides/calc-dialysis-continuity-planner" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDEgNDEiIGNsYXNzPSJzZWdubyI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg0MXY0MWgtNDF6Ii8+PHBhdGggY2xhc3M9InFybGluZSIgc3Ryb2tlPSIjMGYxZTJlIiBkPSJNMiAyLjVoN202IDBoMW00IDBoMW0xIDBoMW0xIDBoMm0yIDBoMW0xIDBoMW0xIDBoN20tMzcgMWgxbTUgMGgxbTMgMGgxbTEgMGgxbTMgMGgxbTIgMGgxbTIgMGgxbTIgMGgxbTEgMGgybTEgMGgxbTUgMGgxbS0zNyAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMiAwaDRtMSAwaDFtMiAwaDNtNSAwaDFtMiAwaDFtMSAwaDNtMSAwaDFtLTM3IDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMm0xIDBoM20xIDBoMW0xIDBoMW0yIDBoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoM20xIDBoMW0tMzcgMWgxbTEgMGgzbTEgMGgxbTEgMGgybTIgMGgxbTYgMGgzbTEgMGgybTMgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbS0zNyAxaDFtNSAwaDFtMSAwaDFtMSAwaDFtMiAwaDFtMSAwaDFtMiAwaDFtNyAwaDNtMSAwaDFtNSAwaDFtLTM3IDFoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN20tMjkgMWgybTEgMGgxbTggMGgybTEgMGgybTIgMGgxbS0yOCAxaDFtMSAwaDVtMiAwaDFtMSAwaDFtMiAwaDJtMiAwaDFtMSAwaDJtMiAwaDRtMiAwaDVtLTM1IDFoNm0xIDBoMW01IDBoMW0xIDBoMm00IDBoMW0xIDBoMW0yIDBoMW0xIDBoMW0yIDBoMW0yIDBoMm0tMzYgMWgybTEgMGg1bTIgMGgzbTEgMGgxbTIgMGgybTEgMGgxbTMgMGgxbTEgMGgzbTEgMGg0bTEgMGgybS0zNCAxaDFtMSAwaDFtMSAwaDFtMiAwaDNtMSAwaDFtMSAwaDFtNCAwaDNtMiAwaDNtNyAwaDFtLTM2IDFoMW0zIDBoNG0xIDBoMW0xIDBoMm0zIDBoMm0zIDBoMm0xIDBoM20xIDBoNG0xIDBoM20tMzYgMWgybTEgMGgybTIgMGgybTEgMGgxbTEgMGgxbTIgMGg2bTEgMGgxbTEgMGgxbTIgMGgxbTIgMGgxbS0zMCAxaDFtMSAwaDVtMyAwaDZtMiAwaDJtMiAwaDFtMiAwaDNtMSAwaDNtMSAwaDJtLTM0IDFoMW0zIDBoMW00IDBoMm0xIDBoNG0yIDBoMW0xIDBoMm0xIDBoMW0yIDBoMW0xIDBoMm0yIDBoMm0tMzYgMWgybTIgMGg1bTEgMGgybTMgMGgxbTIgMGgxbTEgMGgxbTIgMGgybTEgMGg0bTEgMGgxbTEgMGgxbTEgMGgxbS0zNyAxaDFtOCAwaDFtMiAwaDJtMSAwaDFtMSAwaDJtMSAwaDFtMiAwaDFtMSAwaDFtMiAwaDFtMiAwaDFtMSAwaDNtLTM0IDFoMm0xIDBoMm00IDBoMW0yIDBoNG0xIDBoMW0yIDBoMW0xIDBoMW0xIDBoMm0xIDBoM20zIDBoMm0tMzYgMWgybTUgMGgxbTMgMGgxbTEgMGgybTMgMGg1bTIgMGgxbTEgMGg1bTMgMGgxbS0zNyAxaDFtMSAwaDNtMSAwaDJtMSAwaDJtMyAwaDJtMSAwaDFtMSAwaDFtMiAwaDJtMSAwaDJtMiAwaDJtMSAwaDFtMSAwaDFtLTM1IDFoMm0zIDBoMW0xIDBoMW0xIDBoMW0xIDBoMm0xIDBoMW0zIDBoM20yIDBoMW0xIDBoMW0yIDBoMW00IDBoMW0tMzEgMWgxbTEgMGgybTEgMGgxbTEgMGgxbTMgMGgzbTEgMGgxbTEgMGgxbTEgMGgxbTMgMGgybTEgMGgxbTEgMGgzbTEgMGgybS0zNiAxaDFtMiAwaDJtNCAwaDJtMSAwaDJtNSAwaDFtNSAwaDNtMiAwaDJtMiAwaDJtLTM2IDFoMm0xIDBoMW0xIDBoMm0xIDBoNG0yIDBoMW0yIDBoMW0xIDBoM20xIDBoM20yIDBoMm0xIDBoMW0xIDBoMW0tMzUgMWgzbTQgMGgxbTEgMGgzbTIgMGgzbTYgMGgxbTIgMGgxbTEgMGgybTMgMGgxbS0zNCAxaDFtMiAwaDJtMSAwaDJtMSAwaDNtNSAwaDJtMSAwaDNtNCAwaDNtMSAwaDJtMSAwaDNtLTM3IDFoMW0xIDBoMW0xIDBoMm0yIDBoMW0xIDBoMm0xIDBoMW0yIDBoMW00IDBoMm0xIDBoMW0xIDBoMm04IDBoMW0tMzcgMWgxbTEgMGgybTEgMGgybTMgMGgybTEgMGgybTIgMGgxbTIgMGgxbTMgMGgzbTEgMGg5bS0yOSAxaDFtMSAwaDNtMyAwaDZtMSAwaDFtMiAwaDNtMyAwaDJtLTM0IDFoN20yIDBoM20zIDBoMW0xIDBoMW0yIDBoMm0yIDBoMW0zIDBoMW0xIDBoMW0xIDBoMW0xIDBoM20tMzcgMWgxbTUgMGgxbTEgMGgxbTEgMGgxbTEgMGgybTEgMGg4bTUgMGgxbTMgMGgybTIgMGgxbS0zNyAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMiAwaDFtNCAwaDFtNCAwaDFtMiAwaDltMSAwaDNtLTM3IDFoMW0xIDBoM20xIDBoMW0xIDBoMm0yIDBoMm0xIDBoMW0yIDBoMW0xIDBoMW0xIDBoMm01IDBoMm0xIDBoM20xIDBoMW0tMzcgMWgxbTEgMGgzbTEgMGgxbTEgMGgzbTIgMGg0bTEgMGgybTIgMGgxbTEgMGgxbTEgMGgybTcgMGgybS0zNyAxaDFtNSAwaDFtMiAwaDFtNSAwaDFtMyAwaDRtNCAwaDRtMSAwaDFtMyAwaDFtLTM3IDFoN20xIDBoMW0xIDBoNm0xIDBoMW0xIDBoMW0yIDBoMm0xIDBoMm0zIDBoMW0xIDBoMW0xIDBoMyIvPjwvc3ZnPg=="><div class="cap">Dialysis continuity planner</div></td><td><b>On the site:</b> <a href="https://renalcarematters.com/guides/calc-dialysis-continuity-planner">Dialysis continuity planner</a> · <a href="https://renalcarematters.com/academy/emergency-readiness">Emergency Readiness</a> · <a href="https://renalcarematters.com/downloads/three-day-emergency-kidney-diet.pdf">Three-day emergency kidney diet</a></td></tr></table></div></div>
+<div class="mb" style="display:flow-root"><div class="rcm-links" id="rcm-links"><table><tr><td class="rcm-qr-cell"><img class="rcm-qr" alt="QR code to https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDEgNDEiIGNsYXNzPSJzZWdubyI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGg0MXY0MWgtNDF6Ii8+PHBhdGggY2xhc3M9InFybGluZSIgc3Ryb2tlPSIjMGYxZTJlIiBkPSJNMiAyLjVoN20yIDBoMW0xIDBoMW0yIDBoMm0yIDBoMW0xIDBoMW0yIDBoMW0yIDBoMW0xIDBoMW0xIDBoN20tMzcgMWgxbTUgMGgxbTQgMGgxbTQgMGgxbTIgMGgxbTIgMGgxbTEgMGgybTEgMGgybTEgMGgxbTUgMGgxbS0zNyAxaDFtMSAwaDNtMSAwaDFtMSAwaDJtNCAwaDFtMSAwaDFtMiAwaDNtNSAwaDFtMiAwaDFtMSAwaDNtMSAwaDFtLTM3IDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMW00IDBoMW0xIDBoMW0xIDBoMW0yIDBoMW0xIDBoNW0xIDBoMW0xIDBoM20xIDBoMW0tMzcgMWgxbTEgMGgzbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTIgMGgybTIgMGgybTIgMGgybTMgMGgxbTEgMGgxbTEgMGgzbTEgMGgxbS0zNyAxaDFtNSAwaDFtMSAwaDFtMiAwaDFtMiAwaDJtMiAwaDFtMiAwaDFtMyAwaDFtMSAwaDJtMSAwaDFtNSAwaDFtLTM3IDFoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN20tMjkgMWgxbTEgMGgxbTEgMGg1bTMgMGg1bTIgMGgxbS0yOCAxaDFtMSAwaDVtMyAwaDFtMyAwaDJtMiAwaDFtMyAwaDFtMSAwaDRtMiAwaDVtLTMxIDFoMW01IDBoMW0xIDBoMW0yIDBoMm00IDBoMW0xIDBoMW00IDBoMm0xIDBoMW0zIDBoMW0tMzYgMWg0bTIgMGgzbTQgMGgybTIgMGgybTcgMGgybTIgMGgybTEgMGgxbTEgMGgybS0zNyAxaDJtMiAwaDFtMyAwaDFtMSAwaDFtMiAwaDJtMSAwaDFtNCAwaDJtMyAwaDJtMyAwaDFtNCAwaDFtLTM3IDFoM20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0zIDBoMW0yIDBoMm0zIDBoMm0xIDBoM20xIDBoOG0tMzYgMWgxbTIgMGgybTIgMGgxbTEgMGgybTQgMGg2bTEgMGgxbTQgMGgxbTIgMGgxbS0zMiAxaDFtMyAwaDRtMSAwaDFtMSAwaDNtMSAwaDNtMiAwaDJtMiAwaDFtMSAwaDNtMSAwaDRtMSAwaDJtLTM3IDFoMW0yIDBoM201IDBoNG0xIDBoM20yIDBoNG0xIDBoMW00IDBoMm0yIDBoMm0tMzcgMWg0bTIgMGg0bTYgMGgxbTIgMGgxbTIgMGgxbTEgMGg1bTEgMGgxbTEgMGgxbTEgMGgybS0zNiAxaDFtMSAwaDJtMSAwaDFtMSAwaDNtMyAwaDNtMSAwaDJtNCAwaDNtMiAwaDFtMiAwaDFtMSAwaDNtLTM0IDFoMm0xIDBoM20xIDBoNG0yIDBoM20yIDBoMW0xIDBoMW0zIDBoNW00IDBoMm0tMzYgMWgxbTEgMGgybTIgMGgxbTEgMGgybTIgMGgxbTEgMGgxbTMgMGgxbTEgMGg0bTEgMGg2bTQgMGgxbS0zNCAxaDFtMiAwaDJtMiAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtNCAwaDFtMiAwaDNtMSAwaDJtMSAwaDFtMSAwaDFtLTM1IDFoMm0yIDBoMm00IDBoMW0xIDBoM20xIDBoMW0yIDBoMm0yIDBoMW00IDBoMW00IDBoMW0tMzQgMWgxbTEgMGgxbTIgMGgybTEgMGgzbTQgMGgxbTIgMGgxbTEgMGgzbTMgMGgybTEgMGgxbTEgMGgzbTIgMGgxbS0zNyAxaDNtMSAwaDJtMSAwaDRtMSAwaDFtMSAwaDJtNCAwaDJtNSAwaDZtLTMyIDFoMm0xIDBoM20xIDBoM20yIDBoMm0zIDBoMW0xIDBoMW0xIDBoMW0yIDBoMm0yIDBoNG0xIDBoMm0tMzYgMWgzbTIgMGgxbTEgMGgxbTEgMGgybTIgMGg0bTIgMGgybTEgMGgybTQgMGgybTEgMGgxbTEgMGgxbS0zNCAxaDFtMSAwaDJtMiAwaDNtMSAwaDJtMiAwaDFtNSAwaDNtNCAwaDFtMSAwaDFtMSAwaDJtMSAwaDNtLTM3IDFoMW0yIDBoMW0zIDBoMm0xIDBoMW0yIDBoMW0yIDBoMW0xIDBoMW0yIDBoNG0xIDBoMW0tMjcgMWgxbTEgMGgxbTMgMGgzbTEgMGgybTUgMGgxbTEgMGgybTMgMGgxMW0tMjcgMWgybTMgMGgybTEgMGgybTEgMGgybTIgMGgxbTEgMGg0bTMgMGgybS0zNCAxaDdtNCAwaDJtMiAwaDFtMSAwaDFtMiAwaDJtMiAwaDNtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDNtLTM3IDFoMW01IDBoMW0xIDBoMm01IDBoMW0xIDBoNm01IDBoMW0zIDBoMm0xIDBoMW0tMzYgMWgxbTEgMGgzbTEgMGgxbTEgMGg2bTEgMGgybTUgMGgxbTIgMGg4bTEgMGgybS0zNiAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMyAwaDRtMSAwaDRtMSAwaDJtNSAwaDJtMSAwaDJtMiAwaDFtLTM3IDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMm0yIDBoM20xIDBoMW0xIDBoMW0xIDBoMW0zIDBoMm03IDBoMm0tMzcgMWgxbTUgMGgxbTIgMGgybTEgMGg0bTMgMGgxbTEgMGgybTUgMGgxbTEgMGgxbTEgMGgxbTMgMGgxbS0zNyAxaDdtMSAwaDJtMSAwaDFtMiAwaDRtNCAwaDFtMiAwaDJtMyAwaDFtMSAwaDFtMSAwaDMiLz48L3N2Zz4="><div class="rcm-qr-cap">Scan to open the full guide</div></td><td><div class="rcm-h">Keep learning on renalcarematters.com</div><div class="rcm-line"><b>Full guide:</b> <a href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis</a></div><div class="rcm-line"><b>Tools on the site:</b> <a href="https://renalcarematters.com/downloads/three-day-emergency-kidney-diet.pdf">Three-day emergency kidney diet (PDF)</a> · <a href="https://renalcarematters.com/guides/calc-dialysis-continuity-planner">Dialysis continuity planner</a> · <a href="https://renalcarematters.com/academy/emergency-readiness">Emergency Readiness</a> · <a href="https://renalcarematters.com/academy/disaster-preparedness">Disaster Readiness course</a></div><div class="rcm-reviewed">Last reviewed: December 1, 2026 · Free to print for personal and clinic use · <a href="https://renalcarematters.com/terms">Terms of use</a></div></td></tr></table></div></div>
+<div class="mb" style="display:flow-root"><h3 class="fl-h3">References (APA 7)</h3></div>
+<div class="mb" style="display:flow-root"><ol class="fl-refs"><li>Anderson, A. H., Cohen, A. J., Kutner, N. G., Kopp, J. B., Kimmel, P. L., &amp; Muntner, P. (2009). Missed dialysis sessions and hospitalization in hemodialysis patients after Hurricane Katrina. <em>Kidney International</em>, <em>75</em>(11), 1202-1208. <a href="https://doi.org/10.1038/ki.2009.5" target="_blank" rel="noopener">https://doi.org/10.1038/ki.2009.5</a></li><li>Lurie, N., Finne, K., Worrall, C., Jauregui, M., Thaweethai, T., Margolis, G., &amp; Kelman, J. (2015). Early dialysis and adverse outcomes after Hurricane Sandy. <em>American Journal of Kidney Diseases</em>, <em>66</em>(3), 507-512. <a href="https://doi.org/10.1053/j.ajkd.2015.04.050" target="_blank" rel="noopener">https://doi.org/10.1053/j.ajkd.2015.04.050</a></li><li>Blum, M. F., Feng, Y., Anderson, G. B., Segev, D. L., McAdams-DeMarco, M., &amp; Grams, M. E. (2022). Hurricanes and mortality among patients receiving dialysis. <em>Journal of the American Society of Nephrology</em>, <em>33</em>(9), 1757–1766. <a href="https://doi.org/10.1681/ASN.2021111520">https://doi.org/10.1681/ASN.2021111520</a></li><li>Sever, M. S., Vanholder, R., &amp; Lameire, N. (2024). Disaster preparedness for people with kidney disease and kidney healthcare providers. <em>Current Opinion in Nephrology and Hypertension</em>, <em>33</em>(6), 613-620. <a href="https://doi.org/10.1097/MNH.0000000000001014" target="_blank" rel="noopener">https://doi.org/10.1097/MNH.0000000000001014</a></li></ol></div>
+</div><div class="doc-ftr fl-ftr"><table><tr><td><strong>For educational use only.</strong> This handout does not replace individualized advice from your own doctor or care team.</td><td><a class="url" href="https://renalcarematters.com/guides/typhoon-disaster-preparedness-dialysis">renalcarematters.com</a> · Page 9 of 9</td></tr></table></div></div>
+</body></html>

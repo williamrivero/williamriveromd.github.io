@@ -60,14 +60,14 @@ VIDEOS = [
      "desc": "Step by step home injection of an EPO (epoetin) prefilled syringe: how EPO is given, the blood pressure check before every dose, "
              "checking the syringe (never warmed), injection sites, the injection itself, sharps, keeping it cold from the pharmacy to "
              "your refrigerator at 2 to 8 °C, and when to go to the emergency room. Your doctor sets the dose. Free.",
-     "tool": "/guides/anemia-management", "tool_label": "Open the anemia guide", "script": "epo-injection"},
+     "tool": "/downloads/wgmr-epo-home-injection.pdf", "tool_label": "Open the handout (PDF)", "script": "epo-injection"},
     {"name": "insulin-injection", "video": "/videos/handouts/insulin-injection-explainer.mp4",
      "poster": "videos/handouts/insulin-injection-explainer.jpg",
      "title": "How to inject insulin, pen and syringe: a cartoon explainer",
      "desc": "Step by step insulin injection with a pen (new 4 mm needle, priming 2 units, 90 degrees, holding the button, never "
              "sharing a pen) and with a vial and syringe, plus site rotation, storage in Philippine heat and low blood sugar. "
              "Your doctor sets the dose. Free.",
-     "tool": "/guides/diabetes-kidneys", "tool_label": "Open the diabetes and kidneys guide", "script": "insulin-injection"},
+     "tool": "/downloads/wgmr-insulin-injection-guide.pdf", "tool_label": "Open the handout (PDF)", "script": "insulin-injection"},
     {"name": "megacode-shared-monitor", "video": "/videos/academy/megacode-shared-monitor-explainer.mp4",
      "poster": "videos/academy/megacode-shared-monitor-explainer.jpg",
      "title": "The shared monitor display: a 1-minute explainer",

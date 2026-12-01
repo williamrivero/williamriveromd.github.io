@@ -52,3 +52,31 @@ input.rcm-chk{appearance:auto;-webkit-appearance:auto;width:3mm;height:3mm;margi
 .rcm-links.rcm-compact{margin:2mm 0 0;padding:3px 5px;}
 .rcm-links.rcm-compact .rcm-qr{width:16mm;height:16mm;}
 .rcm-links.rcm-compact .rcm-qr-cell{width:18mm;}
+
+/* ---------- clinical additions (agent B, Dec 1 2026): "For your clinician" boxes, numbers, teach-back, FAQ ---------- */
+.fl-call.clin,.nh-box.clin{border:1px solid #a5b4fc;border-left:4px solid #13315a;background:#f5f7ff;}
+.fl-call.clin .ct,.nh-box.clin .nh-bh{color:#13315a;}
+.rcm-cl-tag{display:inline-block;background:#13315a;color:#fff;font-size:8pt;font-weight:800;letter-spacing:.04em;border-radius:2mm;padding:.4mm 2mm;margin-bottom:1mm;text-transform:uppercase;}
+.rcm-cl-grade{display:inline-block;border:0.6pt solid #13315a;color:#13315a;font-size:8.5pt;font-weight:700;border-radius:1.5mm;padding:0 1.2mm;margin-left:.6mm;white-space:nowrap;}
+.rcm-qr-s{width:20mm;height:20mm;display:block;}
+.rcm-cl-links{width:100%;border-collapse:collapse;margin:1mm 0;}
+.rcm-cl-links td{vertical-align:top;padding:0 2mm 0 0;}
+.rcm-cl-links td.q{width:22mm;}
+.rcm-cl-links .cap{font-size:7.5pt;color:#374151;line-height:1.2;}
+.rcm-cl-links a{color:#0e5a61;text-decoration:underline;}
+.rcm-faq dt{font-weight:800;color:#0f1e2e;margin-top:1.2mm;break-after:avoid;}
+.rcm-faq dd{margin:0 0 .8mm 0;}
+.rcm-tb li{margin-bottom:.8mm;}
+
+/* ---------- KDIGO 2024 CKD heat map (agent B, Dec 1 2026; shared: any handout may use it) ----------
+   table.rcm-heat > thead (A1–A3 heads) + tbody rows th (G1–G5) + td.rk-low|rk-mod|rk-high|rk-vhigh;
+   .rcm-heat-legend with i.rk-* swatches; .rcm-heat .rk-cell-txt for an optional cell label. */
+.rcm-heat{width:100%;border-collapse:separate;border-spacing:1.2mm;table-layout:fixed;margin:1.5mm 0;font-size:9.5pt;line-height:1.2;break-inside:avoid;}
+.rcm-heat th{background:#eef2f7;color:#0f1e2e;font-weight:800;padding:1.2mm;border-radius:1.5mm;text-align:center;vertical-align:middle;}
+.rcm-heat th .sub{display:block;font-weight:600;font-size:8.5pt;color:#374151;margin-top:.4mm;}
+.rcm-heat th.gh{text-align:left;width:46mm;}
+.rcm-heat td{border-radius:1.5mm;height:10mm;text-align:center;vertical-align:middle;color:#0f1e2e;font-weight:700;font-size:9pt;border:0.6pt solid rgba(15,30,46,.25);}
+.rk-low{background:#b7e1b0;} .rk-mod{background:#fff0a3;} .rk-high{background:#fcc38c;} .rk-vhigh{background:#f29b9b;}
+.rcm-heat-legend{font-size:9.5pt;color:#1f2937;margin:1mm 0 2mm;}
+.rcm-heat-legend span{display:inline-block;margin-right:4mm;white-space:nowrap;}
+.rcm-heat-legend i{display:inline-block;width:4mm;height:4mm;border-radius:1mm;vertical-align:-0.6mm;margin-right:1.2mm;border:0.6pt solid rgba(15,30,46,.3);}
