@@ -3477,16 +3477,16 @@ try{(function(){var v=localStorage.getItem('wgmr-diabetic-mode');if(v===null){va
 
         <!-- CLINICIAN INFOGRAPHIC C-05 -->
         <!-- PLACEHOLDER: /images/dm-drug-diet-interaction-matrix.png -->
-        <!-- Drug-diet interaction matrix (current image, v1): rows metformin, sulfonylureas, SGLT2 inhibitors, DPP-4 inhibitors, GLP-1 receptor agonists, insulin. Columns: how it works, best diet synergies, food/nutrient cautions, potential risks if not aligned, clinical & diet considerations. Kidney-safe replacement prompt: docs/image-prompts/dm-drug-diet-interaction-matrix-v2.md -->
+        <!-- Drug-diet interaction matrix (v2, kidney-safe, placed Dec 1 2026): rows metformin, sulfonylureas, SGLT2 inhibitors, DPP-4 inhibitors, GLP-1 receptor agonists, insulin. Columns: how it works, best diet synergies, food/nutrient cautions, potential risks if not aligned, clinical & diet considerations. Prompt: docs/image-prompts/dm-drug-diet-interaction-matrix-v2.md -->
         <figure class="infographic-figure">
           <picture>
-            <source srcset="../images/resp/dm-drug-diet-interaction-matrix-800.webp 800w, ../images/dm-drug-diet-interaction-matrix.webp 1024w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp">
-            <img src="../images/dm-drug-diet-interaction-matrix.png"
+            <source srcset="../images/resp/dm-drug-diet-interaction-matrix-800.webp?v=2 800w, ../images/dm-drug-diet-interaction-matrix.webp?v=2 1024w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp">
+            <img src="../images/dm-drug-diet-interaction-matrix.png?v=2"
                  loading="lazy" width="1024" height="1536"
                  alt="Diabetes medication and diet interaction matrix with six rows (metformin, sulfonylureas, SGLT2 inhibitors, DPP-4 inhibitors, GLP-1 receptor agonists and insulin) and five columns: how it works, best diet synergies, food and nutrient cautions, potential risks if not aligned, and clinical and diet considerations, illustrated with Filipino foods; a bottom panel lists Filipino diet patterns that work well with diabetes medications, a color key and important reminders">
           </picture>
           <figcaption>
-            <p class="fig-desc">A one-page matrix for six diabetes medicine classes: metformin, sulfonylureas (gliclazide, glimepiride), SGLT2 inhibitors (empagliflozin, dapagliflozin), DPP-4 inhibitors (sitagliptin, linagliptin), GLP-1 receptor agonists (liraglutide, semaglutide) and insulin. For each it shows how the medicine works, the foods that help it work, foods and habits to use with care (alcohol, skipped meals, very low-calorie or very low-carbohydrate diets, very high-fat meals), the risks when diet and medicine are not aligned (stomach upset, low B12, low blood sugar, genital and urinary infections, dehydration, euglycemic DKA, pancreatitis) and practical tips. A bottom panel shows Filipino eating patterns that fit diabetes medicines, a color key and reminders to individualize care with your doctor and a registered nutritionist-dietitian.</p>
+            <p class="fig-desc">A one-page matrix for six diabetes medicine classes: metformin, sulfonylureas (gliclazide, glimepiride), SGLT2 inhibitors (empagliflozin, dapagliflozin), DPP-4 inhibitors (sitagliptin, linagliptin), GLP-1 receptor agonists (liraglutide, semaglutide) and insulin. For each it shows how the medicine works, the foods that help it work, foods and habits to use with care (alcohol, skipped meals, very low-calorie or very low-carbohydrate diets, very high-fat meals), the risks when diet and medicine are not aligned (stomach upset, low B12, low blood sugar, genital and urinary infections, dehydration, euglycemic DKA, pancreatitis) and practical tips, including the metformin dose by kidney function (eGFR) and a sick-day rule for SGLT2 inhibitors. For SGLT2 inhibitors it advises drinking to thirst, or the amount the doctor or kidney team sets for people with kidney disease, and lists low-potassium Filipino vegetables (sayote, upo, pipino, repolyo, sitaw). A bottom panel shows Filipino eating patterns that fit diabetes medicines, a color key and reminders that, in kidney disease or on dialysis, the kidney team sets fluid, potassium and doses, and to individualize care with your doctor and a registered nutritionist-dietitian.</p>
             <dl class="fig-abbrevs">
               <dt>SGLT2</dt><dd>Sodium–glucose cotransporter-2</dd>
               <dt>DPP-4</dt><dd>Dipeptidyl peptidase-4</dd>
@@ -3494,17 +3494,11 @@ try{(function(){var v=localStorage.getItem('wgmr-diabetic-mode');if(v===null){va
               <dt>GI</dt><dd>Glycemic index (in the synergy column); gastrointestinal (in the risk column)</dd>
               <dt>DKA</dt><dd>Diabetic ketoacidosis</dd>
               <dt>B12</dt><dd>Vitamin B12 (cobalamin)</dd>
-              <dt>RDN</dt><dd>Registered dietitian nutritionist (in the Philippines, a registered nutritionist-dietitian)</dd>
+              <dt>RND</dt><dd>Registered nutritionist-dietitian</dd>
+              <dt>eGFR</dt><dd>Estimated glomerular filtration rate</dd>
             </dl>
           </figcaption>
         </figure>
-
-        <div class="alert alert-amber">
-          <div class="alert-icon">⚠️</div>
-          <div class="alert-body">
-            <p><strong><span data-lang="en">Kidney safety note.</span><span data-lang="tl" class="lang-hidden">Paalala para sa bato.</span><span data-lang="ceb" class="lang-hidden">Pahinumdom para sa kidney.</span><span data-lang="kap" class="lang-hidden">Paalala para king bato.</span></strong> <span data-lang="en">The fluid tip ("6–8 glasses/day") and the potassium-rich food tip (munggo, saging saba, leafy greens) in the SGLT2 row of this image apply only to people with normal kidney function. In chronic kidney disease (CKD) or on dialysis, the right amount of fluid and potassium is individual and is set by the kidney team; do not follow a fixed glass count or add potassium-rich foods without their advice.</span><span data-lang="tl" class="lang-hidden">Ang payo sa likido ("6–8 baso/araw") at sa mga pagkaing mayaman sa potassium (munggo, saging saba, madahong gulay) sa SGLT2 row ng larawang ito ay para lamang sa may normal na paggana ng bato. Sa chronic kidney disease (CKD) o kung nagda-dialysis, ang tamang dami ng likido at potassium ay iba-iba sa bawat tao at itinatakda ng kidney team; huwag sundin ang takdang bilang ng baso o magdagdag ng pagkaing mayaman sa potassium nang walang payo nila.</span><span data-lang="ceb" class="lang-hidden">Ang tambag sa likido ("6–8 ka baso/adlaw") ug sa mga pagkaon nga dato sa potassium (munggo, saging saba, madahon nga utanon) sa SGLT2 row niining hulagway para lamang sa adunay normal nga paglihok sa kidney. Sa chronic kidney disease (CKD) o kung nag-dialysis, ang husto nga gidaghanon sa likido ug potassium lahi-lahi sa matag tawo ug gitakda sa kidney team; ayaw sunda ang piho nga ihap sa baso o idugang ang mga pagkaon nga dato sa potassium nga walay tambag nila.</span><span data-lang="kap" class="lang-hidden">Ing payo king fluid ("6–8 baso/aldo") at king pamangan a mayaman king potassium (munggo, saging saba, leafy greens) king SGLT2 row nining larawan, para la mu reng atin normal a kidney function. King chronic kidney disease (CKD) o nung magda-dialysis ka, ing tamang dami ning fluid at potassium, aliwa-aliwa king balang tau at ing kidney team ing mag-set; e mu sundan ing fixed a bilang ning baso o magdagdag kang pamangan a mayaman king potassium nung alang payo ra.</span></p>
-          </div>
-        </div>
 
         <div class="table-wrap">
           <table>
