@@ -54,7 +54,7 @@ GOOD = "assets/symptom-"   # substring every widget tag carries (kept for import
 BROKEN = '../js/symptom-checker-widget.js'
 
 SKIP_EXACT = {
-    "index.html", "symptom-checker.html", "calculators.html",
+    "index.html", "symptom-checker.html", "calculators.html", "calculators-preview.html",
     "ckd-dri-calculator.html", "dyslipidemia-management-tool.html",
     "nephrology-atlas.html", "nephrology-atlas-illustrations.html", "nephrology-atlas-3d.html", "prostate-panel-interpreter.html",
 }

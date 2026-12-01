@@ -233,7 +233,13 @@ def ui_assets() -> dict:
 def ui_block(ui: dict) -> str:
     return (UI_START + "\n"
             f'<link rel="stylesheet" href="{ui["css"][0]}">\n'
-            f'<script src="{ui["js"][0]}" defer></script>\n' + UI_END)
+            f'<script src="{ui["js"][0]}" defer></script>\n'
+            # Dec 1 2026: calculator redesign PREVIEW flag, set before first paint (no flash); does nothing for normal visitors
+            + V2_FLAG + "\n" + UI_END)
+
+
+V2_FLAG = ("<script>try{var q=location.search,h=document.documentElement;if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';"
+           "else if(/[?&]v2=1(&|$)/.test(q)||localStorage.getItem('rcm-calc-v2')==='1')h.className+=' calc-v2'}catch(e){}</script>")
 
 
 def patch_ui(t: str, ui: dict) -> str:

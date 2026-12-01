@@ -41,7 +41,7 @@ from patch_share_buttons import eligible as _share_eligible
 def eligible(name: str) -> bool:
     # Content guides plus every calculator (Nov 18 2026: Author / References / Share in the rail);
     # the calculators index has no references or author panel, so it stays out.
-    return _share_eligible(name) and name != "calculators.html"
+    return _share_eligible(name) and name not in ("calculators.html", "calculators-preview.html")
 
 SRC_NAME = "guide-rail.js"
 SHARE_TAG = '<script src="../assets/share-buttons.js" defer></script>'
