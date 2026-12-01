@@ -20,6 +20,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
 import atlas_subhero as SH  # noqa: E402
+from build_radiology import SEARCH_CSS, SEARCH_JS, search_html  # noqa: E402  (search field, Dec 1 2026)
 from video_cases import CASES, CORRECTIONS, GROUPS, STATUS  # noqa: E402
 
 PAGE = ROOT / "guides" / "nephrology-atlas-videos.html"
@@ -140,7 +141,9 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .va-chips button{font:700 13.5px Inter,sans-serif;border:1px solid var(--border);background:var(--white);color:var(--text);border-radius:999px;padding:8px 16px;cursor:pointer}
 .va-chips button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 #va{max-width:1280px;margin:0 auto;padding:14px 16px 24px;display:grid;grid-template-columns:260px minmax(0,1fr) 370px;gap:16px;align-items:start}
-.va-list{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:14px}
+.va-list{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:12px}
+.va-sets{display:flex;flex-direction:column;gap:14px}
+.atl-drw .va-sets{display:flex!important;flex-direction:column!important;overflow:visible!important}
 .va-set-h{font:700 11px/1.3 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted);margin:0 0 6px 2px}
 .va-pick{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:1px solid var(--border);background:var(--white);color:var(--text);border-radius:12px;padding:6px 8px;margin-bottom:6px;cursor:pointer;font:inherit}
 .va-pick img{width:64px;height:36px;object-fit:cover;border-radius:6px;background:#000;flex:none}
@@ -195,25 +198,29 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .atlas-footer{max-width:1280px;margin:0 auto;padding:18px 16px 40px;display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--text-muted)}.atlas-footer a{color:inherit}
 #darkToggle{position:fixed;right:20px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--white);color:var(--text);display:grid;place-items:center;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.15)}#darkToggle svg{width:20px;height:20px}
 @media (max-width:1100px){#va{grid-template-columns:230px minmax(0,1fr)}.va-info{grid-column:1/-1}}
-@media (max-width:760px){#va{grid-template-columns:1fr}.va-list{position:static;max-height:none;flex-direction:row;overflow-x:auto;gap:8px}.va-set{display:flex;gap:6px;align-items:flex-start}
+@media (max-width:760px){#va{grid-template-columns:1fr}.va-list{position:static;max-height:none}.va-sets{flex-direction:row;overflow-x:auto;gap:8px}.va-set{display:flex;gap:6px;align-items:flex-start}
  .va-set-h{display:none}.va-pick{width:170px;flex:none;margin:0}.va-stage{position:static;border-radius:12px}
  .va-stage.playing{position:sticky;top:0;z-index:20;border-radius:0;margin:0 -16px;box-shadow:0 6px 18px rgba(0,0,0,.35)}.va-stage.playing .va-meta,.va-stage.playing .va-credit{display:none}}
 @media print{.va-chips,#darkToggle,.site-header,.va-list,.va-stage{display:none}#va{display:block}}
 @media (prefers-reduced-motion:reduce){.va-stage.playing{box-shadow:none}}
 """
+CSS += SEARCH_CSS
 
 JS = r"""
 (function(){
+__SEARCH_JS__
 var D=JSON.parse(document.getElementById('va-data').textContent), C=D.cases, G=D.groups;
 var list=document.querySelector('.va-list'), stage=document.querySelector('.va-stage'), info=document.querySelector('.va-info');
-var who='all', cur=null;
+var who='all', cur=null, sets=list.querySelector('.va-sets');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function ul(a,cls){return '<ul'+(cls?' class="'+cls+'"':'')+'>'+a.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';}
 function visible(c){return who==='all'||c.who.indexOf(who)>=0;}
-function drawList(){list.innerHTML=G.map(function(g){var it=C.filter(function(c){return c.g===g[0]&&visible(c);});if(!it.length)return '';
+function drawList(){sets.innerHTML=G.map(function(g){var it=C.filter(function(c){return c.g===g[0]&&visible(c);});if(!it.length)return '';
   return '<div class="va-set"><div class="va-set-h">'+esc(g[1])+'</div>'+it.map(function(c){
   return '<button type="button" class="va-pick'+(cur&&cur.id===c.id?' on':'')+'" data-id="'+c.id+'">'+(c.clips.length?'<img src="'+c.clips[0].thumbS+'" alt="" loading="lazy" width="64" height="36">':'<span class="va-noimg" aria-hidden="true">NO VIDEO</span>')+'<span><b>'+esc(c.title)+'</b><span>'+esc(c.len)+' · '+esc(c.short)+'</span></span></button>';}).join('')+'</div>';}).join('');}
 list.addEventListener('click',function(e){var b=e.target.closest('.va-pick');if(b)show(b.dataset.id,true);});
+var S=atlSearch({box:list.querySelector('.atl-ls'),root:sets,item:'.va-pick',set:'.va-set',noun:['lesson','lessons'],
+  text:function(id){var c=C.find(function(k){return k.id===id;})||{};return [c.title,c.short,c.gname,c.chip,c.vignette,(c.who||[]).join(' ')].concat(c.ask||[],c.teach||[],c.since||[]).join(' ');}});
 function credit(k){if(k.self)return 'Video: <a href="'+k.licUrl+'">'+esc(k.lic)+'</a> · <a href="'+k.page+'">Video page</a>. A cartoon explainer made by renalcarematters.com.';
   var lic=k.licUrl?'<a href="'+k.licUrl+'" rel="license noopener" target="_blank">'+esc(k.lic)+'</a>':esc(k.lic)+(k.licNote?' ('+esc(k.licNote)+')':'');
   return 'Video: '+esc(k.author)+' · <a href="'+k.page+'" target="_blank" rel="noopener">Wikimedia Commons</a> · '+lic+'. Streams unmodified from Wikimedia Commons.';}
@@ -288,11 +295,11 @@ stage.addEventListener('click',function(e){if(e.target.closest('.va-fs')){fsTogg
 document.addEventListener('keydown',function(e){if(e.key==='k'&&e.target===document.body){var v=stage.querySelector('video');if(v){v.paused?v.play():v.pause();e.preventDefault();}}});
 document.querySelectorAll('.va-chips button').forEach(function(b){b.addEventListener('click',function(){who=b.dataset.w;
   document.querySelectorAll('.va-chips button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
-  drawList();if(!visible(cur)){var f=C.filter(visible)[0];if(f)show(f.id,true);}});});
+  drawList();S.run();if(!visible(cur)){var f=C.filter(visible)[0];if(f)show(f.id,true);}});});
 var h=(location.hash||'').slice(1);cur=C.find(function(c){return c.id===h;})||C[0];drawList();show(cur.id,false);
 window.addEventListener('hashchange',function(){var id=(location.hash||'').slice(1);if(C.some(function(c){return c.id===id;}))show(id,false);});
 })();
-"""
+""".replace("__SEARCH_JS__", SEARCH_JS.strip())
 
 
 def main():
@@ -385,7 +392,7 @@ def main():
 {pilot}<div class="va-chips" role="group" aria-label="Show videos for"><button type="button" data-w="all" aria-pressed="true">All videos</button><button type="button" data-w="patients" aria-pressed="false">Patients and care partners</button><button type="button" data-w="clinicians" aria-pressed="false">Clinicians and students</button></div>
 
 <div id="va">
-  <nav class="va-list" aria-label="Videos"></nav>
+  <nav class="va-list" aria-label="Videos">{search_html("lessons", "Search the lessons", "Search the video lessons")}<div class="va-sets"></div></nav>
   <div class="va-stage"></div>
   <aside class="va-info" aria-live="polite"></aside>
 </div>

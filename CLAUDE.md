@@ -1527,6 +1527,20 @@ Nov 29 lives outside it, in `assets/atlas-app.js` (edit this) and `tools/atlas/a
   (UOTW #10 reading, the "What has changed" claims) in `docs/atlas/video-atlas-pilot.md`. Re-check licenses and transcodes
   against the Commons API quarterly (`prop=videoinfo&viprop=derivatives`). If a CSP is ever added it needs
   `media-src`/`img-src https://upload.wikimedia.org` and `frame-src https://commons.wikimedia.org`.
+- **Search on each section page (Dec 1 2026, Dr. Rivero: "no search bar in the radiology atlas"):** Radiology Cases, Biopsy Cases,
+  Video Lessons and 3D Models each have a search field at the top of their list (inside the left drawer on tablets and phones).
+  It filters the list as you type (accent- and case-insensitive, every word must match; radiology and biopsy search title,
+  short line, findings, why it matters, teaching points and marker labels; lessons search title, short line, group, questions,
+  teaching points and "what has changed"; models search the visible title, short line and group), hides empty groups, shows
+  "N of M", and with no match links to the whole-Atlas search (`/atlas/?q=<words>#atl-search`, which /atlas/ already reads).
+  Esc clears, Enter opens the first match, the clear button keeps the drawer open; it hides (and clears) in Flashcards and Quiz
+  on the radiology and biopsy pages. One design and one script: `SEARCH_CSS`, `SEARCH_JS` (`atlSearch()`) and `search_html()`
+  in `tools/atlas/build_radiology.py`, used by `build_pathology.py` and `build_videos.py`; the case and lesson groups render into
+  `.rx-sets` / `.va-sets` under the static field (no layout shift). The 3D page is hand-written and its list is drawn by the
+  bundled viewer, so `build_radiology.py` also keeps an `<!-- ATLAS-LIST-SEARCH -->` block before `</head>` of
+  `guides/nephrology-atlas-3d.html` in step (CSS + a script that, at DOMContentLoaded, moves the model groups into `.m3-sets`
+  and puts the field above them; it also lays the Models drawer out as a plain column with headings, which was a sideways
+  strip on phones); `build_radiology.py --check` covers that block too. Never edit the block by hand.
 - **Teaching points and figure keys (Nov 29 2026, Dr. Rivero: "Boost the teaching points"):** each plate in `TABS` carries
   `teach: [{k, t}]` — 5 labeled points (Big idea, Structure or Mechanism, Why it matters or Evidence, At the bedside,
   Pitfall) written to the medical-teaching-standard — shown as a "Teaching points" box under the plate and searched.

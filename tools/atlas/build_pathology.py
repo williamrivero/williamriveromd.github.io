@@ -83,7 +83,7 @@ def main():
 <div class="rx-modes" role="group" aria-label="Study mode"><button type="button" data-m="explore" aria-pressed="true">Explore</button><button type="button" data-m="flash" aria-pressed="false">Flashcards</button><button type="button" data-m="quiz" aria-pressed="false">Quiz me</button></div>
 
 <div id="rx" class="rx-mode-explore">
-  <nav class="rx-list" aria-label="Cases"></nav>
+  <nav class="rx-list" aria-label="Cases">{R.search_html("cases", "Search the cases", "Search the biopsy cases")}<div class="rx-sets"></div></nav>
   <div class="rx-stage">
     <div class="rx-fig"><img src="{data[0]['img']}" width="{data[0]['w']}" height="{data[0]['h']}" alt="{html.escape(data[0]['alt'])}"></div>
     <div class="rx-tools"><button type="button" data-t="mk" aria-pressed="true">Markers</button><button type="button" data-t="lab" aria-pressed="true">Names</button></div>

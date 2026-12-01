@@ -57,6 +57,69 @@ def keep_late_tags(out, old):
     return out
 
 
+# ----- Search field above each Atlas section's list (Dec 1 2026, Dr. Rivero: "no search bar in the radiology atlas").
+# One design for Radiology, Biopsy, Video Lessons (build_videos.py imports these) and 3D Models (the same CSS and JS are
+# pasted into guides/nephrology-atlas-3d.html, which is hand-written). It filters the list as you type (accent- and
+# case-insensitive, every word must match), hides empty groups, shows "N of M", and when nothing matches links to the
+# whole-Atlas search on /atlas/ (?q=). Esc clears; Enter opens the first match. Dark rules use [data-theme~="dark"]
+# so the Dim CSS is not regenerated.
+SEARCH_CSS = r"""
+.atl-ls{position:sticky;top:0;z-index:2;background:var(--bg);padding:0 0 2px}
+.atl-ls-q{display:flex;align-items:center;gap:8px;border:2px solid var(--border);border-radius:14px;padding:0 5px 0 12px;background:var(--white);cursor:text}
+.atl-ls-q:focus-within{border-color:#7c3aed}html[data-theme~="dark"] .atl-ls-q:focus-within{border-color:#a78bfa}
+.atl-ls-q svg{width:18px;height:18px;flex:none;color:var(--text-muted)}
+.atl-ls-q input{flex:1;min-width:0;border:0;background:transparent;font:500 16px/1.2 Manrope,system-ui,sans-serif;color:var(--text);padding:11px 0;outline:none;-webkit-appearance:none;appearance:none}
+.atl-ls-q input::placeholder{color:var(--text-muted);opacity:1}
+.atl-ls-q input::-webkit-search-cancel-button,.atl-ls-q input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.atl-ls-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--text-muted);font:400 22px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+.atl-ls-x:hover{background:color-mix(in srgb,var(--text) 9%,transparent)}.atl-ls-x:focus-visible{outline:3px solid #7c3aed;outline-offset:-3px}
+.atl-ls-x[hidden],.atl-ls-e[hidden]{display:none!important}
+.atl-ls-n{margin:6px 2px 0;font:600 12.5px/1.3 Inter,sans-serif;color:var(--text-muted)}.atl-ls-n:empty{display:none}
+.atl-ls-e{margin:8px 2px 0;font-size:14px;line-height:1.45;color:var(--text)}
+.atl-ls-e a{color:#0f6a72;font-weight:700}html[data-theme~="dark"] .atl-ls-e a{color:#7fd0d6}
+.atl-ls-off{display:none!important}
+.atl-drw .atl-ls{position:static;background:transparent;margin-bottom:12px}
+@media print{.atl-ls{display:none}}
+"""
+
+
+def search_html(what, placeholder, label):
+    """The search field markup (static, so the list column never shifts when the script runs)."""
+    return ('<div class="atl-ls" role="search">'
+            '<label class="atl-ls-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg>'
+            f'<input type="search" placeholder="{placeholder}" aria-label="{label}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">'
+            '<button type="button" class="atl-ls-x" aria-label="Clear the search" hidden>&times;</button></label>'
+            '<p class="atl-ls-n" aria-live="polite"></p>'
+            f'<p class="atl-ls-e" hidden>No {what} match. <a href="/atlas/#atl-search">Search the whole Atlas</a></p></div>')
+
+
+# atlSearch({box, root, item, set, text:function(id), noun:[one, many]}) -> {run, clear}. Toggles a class only when its
+# state differs (CLAUDE.md performance rules); no observers.
+SEARCH_JS = r"""
+function atlSearch(o){
+var box=o.box,q=box.querySelector('input'),x=box.querySelector('.atl-ls-x'),n=box.querySelector('.atl-ls-n'),e=box.querySelector('.atl-ls-e'),a=e.querySelector('a'),idx={};
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function txt(id){if(!(id in idx))idx[id]=norm(o.text(id));return idx[id];}
+function flip(el,off){if(el.classList.contains('atl-ls-off')!==off)el.classList.toggle('atl-ls-off',off);}
+function run(){var v=norm(q.value).trim(),w=v?v.split(/\s+/):[],shown=0,total=0;
+  o.root.querySelectorAll(o.item).forEach(function(b){var t=txt(b.dataset.id),ok=w.every(function(k){return t.indexOf(k)>=0;});total++;if(ok)shown++;flip(b,!ok);});
+  o.root.querySelectorAll(o.set).forEach(function(s){flip(s,!s.querySelector(o.item+':not(.atl-ls-off)'));});
+  if(x.hidden!==!q.value)x.hidden=!q.value;
+  n.textContent=w.length?shown+' of '+total+' '+(total===1?o.noun[0]:o.noun[1]):'';
+  if(e.hidden!==!(w.length&&!shown))e.hidden=!(w.length&&!shown);
+  a.href='/atlas/'+(w.length?'?q='+encodeURIComponent(q.value.trim()):'')+'#atl-search';}
+function clear(){if(q.value){q.value='';run();}}
+q.addEventListener('input',run);
+// the Atlas tools close the drawer on any button tap inside it: keep it open for the clear button
+x.addEventListener('click',function(ev){ev.stopPropagation();q.value='';run();q.focus();});
+// Esc clears the field first (capture on window runs before the drawer's own Esc handler)
+window.addEventListener('keydown',function(ev){if(ev.target!==q)return;
+  if(ev.key==='Escape'&&q.value){ev.preventDefault();ev.stopPropagation();clear();}
+  else if(ev.key==='Enter'){ev.preventDefault();var f=o.root.querySelector(o.item+':not(.atl-ls-off)');if(f&&q.value.trim()){q.blur();f.click();}}},true);
+return {run:run,clear:clear};}
+"""
+
+
 def plate_links(kind):
     """case id -> [[plate id, plate title, plate number]] from tools/atlas/atlas_crosslinks.json (kind 'rx' or 'px')."""
     page = (ROOT / "guides/nephrology-atlas-illustrations.html").read_text(encoding="utf-8")
@@ -87,7 +150,10 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 .rx-modes button{font:700 13.5px Inter,sans-serif;border:1px solid var(--border);background:var(--white);color:var(--text);border-radius:999px;padding:8px 16px;cursor:pointer}
 .rx-modes button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 #rx{max-width:1280px;margin:0 auto;padding:14px 16px 24px;display:grid;grid-template-columns:250px minmax(0,1fr) 360px;gap:16px;align-items:start}
-.rx-list{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:14px}
+.rx-list{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:12px}
+.rx-sets{display:flex;flex-direction:column;gap:14px}
+.atl-drw .rx-sets{display:flex!important;flex-direction:column!important;overflow:visible!important}
+.rx-mode-flash .atl-ls,.rx-mode-quiz .atl-ls{display:none}
 .rx-set-h{font:700 11px/1.3 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted);margin:0 0 6px 2px}
 .rx-pick{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:1px solid var(--border);background:var(--white);color:var(--text);border-radius:12px;padding:6px 8px;margin-bottom:6px;cursor:pointer;font:inherit}
 .rx-pick img{width:52px;height:40px;object-fit:cover;border-radius:6px;background:#000;flex:none}
@@ -126,21 +192,25 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--text);background:var
 #rx-lb button{position:absolute;top:10px;right:14px;font-size:30px;color:#fff;background:none;border:0;cursor:pointer}
 #darkToggle{position:fixed;right:20px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--white);color:var(--text);display:grid;place-items:center;cursor:pointer;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.15)}#darkToggle svg{width:20px;height:20px}
 @media (max-width:1100px){#rx{grid-template-columns:220px minmax(0,1fr)}.rx-info{grid-column:1/-1}}
-@media (max-width:760px){.rx-mk{transform:translate(-10px,-50%)}.rx-mk.l{transform:translate(calc(-100% + 10px),-50%)}#rx{grid-template-columns:1fr}.rx-list{position:static;max-height:none;flex-direction:row;overflow-x:auto;gap:8px}.rx-set{display:flex;gap:6px;align-items:flex-start}
+@media (max-width:760px){.rx-mk{transform:translate(-10px,-50%)}.rx-mk.l{transform:translate(calc(-100% + 10px),-50%)}#rx{grid-template-columns:1fr}.rx-list{position:static;max-height:none}.rx-sets{flex-direction:row;overflow-x:auto;gap:8px}.rx-set{display:flex;gap:6px;align-items:flex-start}
  .rx-set-h{display:none}.rx-pick{width:150px;flex:none;margin:0}.rx-stage{position:static}.rx-mk span{font-size:10.5px;padding:3px 5px}.rx-mk i{width:20px;height:20px;font-size:10.5px}}
 @media print{.rx-tools,.rx-modes,#darkToggle,.site-header,.rx-list{display:none}#rx{display:block}}
 """
+CSS += SEARCH_CSS
 
 JS = r"""
 (function(){
+__SEARCH_JS__
 var D=JSON.parse(document.getElementById('rx-data').textContent), C=D.cases, G=D.groups;
 var list=document.querySelector('.rx-list'), fig=document.querySelector('.rx-fig'), img=fig.querySelector('img'),
     info=document.querySelector('.rx-info'), credit=document.querySelector('.rx-credit'), root=document.getElementById('rx');
-var mode='explore', cur=null, quiz=null, revealed=false;
+var mode='explore', cur=null, quiz=null, revealed=false, sets=list.querySelector('.rx-sets');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-list.innerHTML=G.map(function(g){var items=C.filter(function(c){return c.g===g[0];});return '<div class="rx-set"><div class="rx-set-h">'+g[1]+'</div>'+items.map(function(c){
+sets.innerHTML=G.map(function(g){var items=C.filter(function(c){return c.g===g[0];});return '<div class="rx-set"><div class="rx-set-h">'+g[1]+'</div>'+items.map(function(c){
   return '<button type="button" class="rx-pick" data-id="'+c.id+'"><img src="'+c.thumb+'" alt="" loading="lazy" width="52" height="40"><span><b>'+esc(c.title)+'</b><span>'+esc(c.short)+'</span></span></button>';}).join('')+'</div>';}).join('');
 list.addEventListener('click',function(e){var b=e.target.closest('.rx-pick');if(!b)return;if(mode==='quiz')return;show(b.dataset.id,true);});
+var S=atlSearch({box:list.querySelector('.atl-ls'),root:sets,item:'.rx-pick',set:'.rx-set',noun:D.noun||['case','cases'],
+  text:function(id){var c=C.find(function(k){return k.id===id;})||{};return [c.title,c.short,c.gname,c.why].concat(c.findings||[],c.teach||[],(c.markers||[]).map(function(m){return m[2];})).join(' ');}});
 function marks(c){fig.querySelectorAll('.rx-mk,.rx-tap').forEach(function(n){n.remove();});
   c.markers.forEach(function(m,i){var d=document.createElement('div');var sd=m[3]||(m[0]>=70?'l':m[0]<=30?'r':m[0]<50?'l':'r');d.className='rx-mk'+(sd==='l'?' l':'');d.style.left=m[0]+'%';d.style.top=m[1]+'%';d.innerHTML='<i>'+(i+1)+'</i><span>'+esc(m[2])+'</span>';fig.appendChild(d);});fitMarks();}
 // Flip a label to the other side of its dot when it would leave the image (phones; Nov 30 2026).
@@ -191,14 +261,59 @@ fig.addEventListener('click',function(e){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var lb=document.getElementById('rx-lb');if(lb)lb.remove();}});
 document.querySelectorAll('.rx-modes button').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;
   document.querySelectorAll('.rx-modes button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
-  root.className='rx-mode-'+mode;revealed=false;if(mode==='quiz')startQuiz();else show(cur.id,false);});});
+  root.className='rx-mode-'+mode;revealed=false;if(mode!=='explore')S.clear();if(mode==='quiz')startQuiz();else show(cur.id,false);});});
 var tl=document.querySelector('[data-t=lab]'),tm=document.querySelector('[data-t=mk]');
 tl.addEventListener('click',function(){var on=fig.classList.toggle('nolab');tl.setAttribute('aria-pressed',!on);});
 tm.addEventListener('click',function(){var on=fig.classList.toggle('nomk');tm.setAttribute('aria-pressed',!on);});
 var h=(location.hash||'').slice(1);show(C.some(function(c){return c.id===h;})?h:C[0].id,false);
 window.addEventListener('hashchange',function(){var id=(location.hash||'').slice(1);if(mode!=='quiz'&&C.some(function(c){return c.id===id;}))show(id,false);});
 })();
+""".replace("__SEARCH_JS__", SEARCH_JS.strip())
+
+
+# The 3D Models page is hand-written and its model list is drawn by the bundled viewer (assets/atlas-3d.<hash>.js), so the
+# same search field is added there by this marked block, which main() keeps in step with SEARCH_CSS / SEARCH_JS (Dec 1 2026).
+# At DOMContentLoaded (after the deferred viewer has drawn the list) it moves the model groups into .m3-sets and puts the
+# field above them.
+M3_CSS = r"""
+#m3 .m3-list{gap:12px}
+.m3-sets{display:flex;flex-direction:column;gap:14px}
+@media (max-width:820px),(orientation:portrait) and (max-width:1100px){
+  #m3 .m3-list{flex-direction:column;overflow-x:visible;scroll-snap-type:none;padding-bottom:0}
+  .m3-sets{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:4px;scroll-snap-type:x mandatory}}
+/* inside the Models drawer the list is a plain column with its group headings (it was a sideways strip on phones) */
+.atl-drw .m3-sets{flex-direction:column!important;overflow:visible!important;scroll-snap-type:none!important;gap:14px!important}
+.atl-drw .m3-set{display:block!important}
+.atl-drw .m3-set-h{writing-mode:horizontal-tb!important;transform:none!important;margin:0 0 6px 2px!important}
+.atl-drw .m3-pick{width:100%!important;flex:initial!important;margin:0 0 6px!important}
 """
+
+
+def m3_block():
+    js = (SEARCH_JS.strip() + "\nfunction init(){var list=document.querySelector('#m3 .m3-list');"
+          "if(!list||!list.querySelector('.m3-pick')||list.querySelector('.atl-ls'))return;"
+          "var w=document.createElement('div');w.className='m3-sets';while(list.firstChild)w.appendChild(list.firstChild);"
+          "list.appendChild(w);list.insertAdjacentHTML('afterbegin'," + json.dumps(search_html("models", "Search the models", "Search the 3D models")) + ");"
+          "atlSearch({box:list.querySelector('.atl-ls'),root:w,item:'.m3-pick',set:'.m3-set',noun:['model','models'],"
+          "text:function(id){var b=w.querySelector('.m3-pick[data-id=\"'+id+'\"]'),g=b&&b.closest('.m3-set');"
+          "var h=g&&g.querySelector('.m3-set-h');return (b?b.textContent:'')+' '+(h?h.textContent:'');}});}\n"
+          "if(document.readyState==='complete')init();else document.addEventListener('DOMContentLoaded',init);")
+    return ("<!-- ATLAS-LIST-SEARCH (generated by tools/atlas/build_radiology.py) -->\n<style id=\"atl-ls-css\">" + SEARCH_CSS + M3_CSS +
+            "</style>\n<script>(function(){\n" + js + "\n})();</script>\n<!-- /ATLAS-LIST-SEARCH -->\n")
+
+
+def patch_3d(check):
+    t = SRC3D.read_text(encoding="utf-8")
+    b = m3_block()
+    if "<!-- ATLAS-LIST-SEARCH" in t:
+        new = re.sub(r"<!-- ATLAS-LIST-SEARCH.*?<!-- /ATLAS-LIST-SEARCH -->\n", lambda _: b, t, count=1, flags=re.S)
+    else:
+        new = t.replace("</head>", b + "</head>", 1)
+    if check:
+        return new == t
+    if new != t:
+        SRC3D.write_text(new, encoding="utf-8")
+    return True
 
 
 def main():
@@ -247,7 +362,7 @@ def main():
 <div class="rx-modes" role="group" aria-label="Study mode"><button type="button" data-m="explore" aria-pressed="true">Explore</button><button type="button" data-m="flash" aria-pressed="false">Flashcards</button><button type="button" data-m="quiz" aria-pressed="false">Quiz me</button></div>
 
 <div id="rx" class="rx-mode-explore">
-  <nav class="rx-list" aria-label="Cases"></nav>
+  <nav class="rx-list" aria-label="Cases">{search_html("cases", "Search the cases", "Search the radiology cases")}<div class="rx-sets"></div></nav>
   <div class="rx-stage">
     <div class="rx-fig"><img src="{data[0]['img']}" width="{data[0]['w']}" height="{data[0]['h']}" alt="{html.escape(data[0]['alt'])}"></div>
     <div class="rx-tools"><button type="button" data-t="mk" aria-pressed="true">Markers</button><button type="button" data-t="lab" aria-pressed="true">Names</button></div>
@@ -287,9 +402,10 @@ def main():
         out = re.sub(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", lambda _: m.group(0), out, flags=re.S)
     out = keep_late_tags(out, old)
     if check:
-        sys.exit(0 if out == old else 1)
+        sys.exit(0 if out == old and patch_3d(True) else 1)
     if out != old:
         PAGE.write_text(out, encoding="utf-8")
+    patch_3d(False)
     print(f"radiology: {n} cases -> {PAGE.relative_to(ROOT)}")
 
 
