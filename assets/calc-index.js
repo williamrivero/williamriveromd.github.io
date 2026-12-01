@@ -227,7 +227,9 @@
   function openTool(e, href, title) {
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     var m = mode();
-    if (m === 'desktop') { remember(); return; }   // normal navigation to the calculator page
+    // normal navigation to the calculator page; a tool outside /guides/ (the SC/PWD calculator in the Drug Index)
+    // always opens as its own page, since it has no flyout view
+    if (m === 'desktop' || href.charAt(0) === '/') { remember(); return; }
     e.preventDefault();
     P.classList.toggle('cv-side', m === 'tablet');
     if (m === 'tablet') { scrim.hidden = false; void scrim.offsetWidth; scrim.classList.add('on'); }

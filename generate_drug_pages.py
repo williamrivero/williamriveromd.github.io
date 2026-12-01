@@ -48,11 +48,12 @@ import sys
 from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools" / "drugdb"))
 import eu_smpc_render as eu_r  # noqa: E402  (EU SmPC text for generics with no US label)
 import synonyms as SYN  # noqa: E402  (INN / USAN / BAN name synonyms: search, "Also known as", component links)
-import scpwd as SCPWD  # noqa: E402  (SC/PWD medicine discount calculator: rules, sources, page body; PREVIEW Dec 1 2026)
+import scpwd as SCPWD  # noqa: E402  (SC/PWD medicine discount calculator: rules, sources, page body; live Dec 2 2026)
 
 REPO = Path(__file__).resolve().parent
 SITE = "https://renalcarematters.com"
@@ -3147,7 +3148,8 @@ def render_products(slug, g, products, today, also: str = "") -> str:
         pi_html = "<br>".join(
             f'<a href="{esc(x["file_link"])}" rel="noopener nofollow" target="_blank">{esc(x.get("version") or "Package insert")}</a>'
             for x in pis)
-        vat = '<span class="dd-sub">VAT-exempt</span>' if p.get("vat_exempt") else ""
+        vat = ('<span class="dd-sub">VAT-exempt</span>' if p.get("vat_exempt")
+               and brand.lower() not in VAT_CHIP_SUPPRESS.get(slug, ()) else "")
         rows.append(
             f'<tr data-class="{esc(c)}" data-past="{1 if past else 0}">'
             f'<td data-label="Brand"><div><span class="dd-brand">{esc(brand)}</span>'
@@ -3279,7 +3281,7 @@ def retail_list_html(rows: list, ctx: Ctx) -> str:
     """A pharmacy's published retail price list (data/drugs/prices-retail.json entries with "source"), one table per
     source + effective date. The list's own SC/PWD column is NOT republished: we show the SC/PWD amount computed under
     RA 9994 / RA 10754 and BIR RR 5-2017 (tools/drugdb/scpwd.py) for the item's VAT status, the other status in small type,
-    and a link that opens the SC/PWD calculator with the price filled in. PREVIEW (Dec 1 2026)."""
+    and a link that opens the SC/PWD calculator with the price filled in (Dec 1 2026; live Dec 2 2026)."""
     out = []
     groups: dict = {}
     for e in rows:
@@ -3305,7 +3307,7 @@ def retail_list_html(rows: list, ctx: Ctx) -> str:
             link = SCPWD.calc_link(price, ws(e.get("product")), ws(e.get("calc_vat")) or {"exempt": "yes", "vatable": "no"}.get(vat, "unsure"))
             trs.append(f'<tr><td>{esc(e.get("product"))}</td><td>{esc(peso(price))}<span class="dd-sub">{esc(e.get("unit") or "")}</span></td>'
                        f'<td>{main_}{f"<span class=dd-sub>{esc(alt)}</span>" if alt else ""}'
-                       f'<span class="dd-sub"><a href="{esc(link)}" aria-label="Open the SC/PWD calculator for {esc(e.get("product"))}">Open in calculator</a></span></td></tr>')
+                       f'<span class="dd-sub"><a class="dd-scpwd-row" href="{esc(link)}" aria-label="Open the SC/PWD calculator for {esc(e.get("product"))}">Open in calculator</a></span></td></tr>')
         if not trs:
             continue
         title = f"{src}, effective {us_date_str(eff)}" if eff else src
@@ -3320,8 +3322,61 @@ def retail_list_html(rows: list, ctx: Ctx) -> str:
     return "".join(out)
 
 
-def render_price_block(slug, g, ctx: Ctx) -> str:
+# Generics whose registry-wide "VAT-exempt" flag misleads (the flag is per generic, build_registry.py): semaglutide's
+# diabetes products are on the FDA list, Wegovy (weight management) is treated as VAT-able. No header chip, no
+# "VAT-exempt" label on the listed brands' product rows, and the SC/PWD calculator opens on "Not sure"; the retail price
+# table note explains the VAT status (Dec 2 2026, Dr. Rivero).
+VAT_CHIP_SUPPRESS = {"semaglutide": {"wegovy"}}   # slug -> brands (lowercase) whose product rows also drop the label
+
+SCPWD_CSS = ("<style id=\"dd-scpwd-css\">.dd-scpwd{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 18px;"
+             "padding:14px 16px;border:1px solid rgba(46,107,62,.35);border-left:5px solid #2E6B3E;border-radius:12px;"
+             "background:rgba(46,107,62,.07)}.dd-scpwd-ico{flex:none;width:38px;height:38px;border-radius:10px;background:#2E6B3E;"
+             "display:grid;place-items:center}.dd-scpwd-ico svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;"
+             "stroke-linecap:round;stroke-linejoin:round}.dd-scpwd-t{flex:1 1 260px;min-width:0;line-height:1.45;font-size:14.5px}"
+             ".dd-scpwd-t strong{display:block;font:800 15.5px/1.3 'Inter',sans-serif;color:#1b4527}.dd-scpwd-t small{display:block;"
+             "font-size:13px;color:var(--text-mid,#555);margin-top:3px}.dd-scpwd-go{flex:none;display:inline-flex;align-items:center;"
+             "min-height:44px;padding:0 16px;border-radius:10px;background:#2E6B3E;color:#fff!important;font:700 14.5px 'Inter',"
+             "sans-serif;text-decoration:none!important}.dd-scpwd-go:hover{background:#1b4527}.dd-scpwd-go:focus-visible{outline:3px "
+             "solid #b8860b;outline-offset:2px}a.dd-scpwd-row{font-weight:600;color:#2E6B3E}html[data-theme~=\"dark\"] .dd-scpwd{"
+             "background:rgba(127,209,154,.08);border-color:rgba(127,209,154,.3);border-left-color:#7fd19a}html[data-theme~=\"dark\"] "
+             ".dd-scpwd-t strong,html[data-theme~=\"dark\"] a.dd-scpwd-row{color:#9fe0b4}@media print{.dd-scpwd,a.dd-scpwd-row{display:none}}"
+             "</style>")
+SCPWD_ICON = ('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17 15 7h9v9L14 26z"/><circle cx="20" cy="11.5" r="1.8"/>'
+              '<path d="M11 20l6-6"/></svg>')
+
+
+def _dpri_prefill(e: dict):
+    """The one number from a government price row to start the calculator with: the median, else the reference price,
+    else a single price. None when the row only has a low-high range."""
+    for k in ("median_price", "reference_price"):
+        v = e.get(k)
+        if isinstance(v, (int, float)) and v > 0:
+            return v
+    lo, hi = e.get("price_low", e.get("price")), e.get("price_high")
+    if isinstance(lo, (int, float)) and lo > 0 and (hi is None or hi == lo):
+        return lo
+    return None
+
+
+def scpwd_callout(name: str, price, what: str, vat: str, shelf: bool) -> str:
+    """The "SC/PWD price" box at the top of the price section: opens the SC/PWD calculator with this page's first price."""
+    link = SCPWD.calc_link(price, name, vat) if price else SCPWD.CALC_PATH + "?" + urlencode({"item": "rx", "vat": vat, "n": name})
+    if price and shelf:
+        pf = f"Opens with {esc(name)} at {esc(peso(price))} ({esc(what)}). Check the price at your drugstore."
+    elif price:
+        pf = (f"Opens with {esc(name)} at {esc(peso(price))}, the {esc(what)}. That is a government reference, not a shelf "
+              "price: type the price at your drugstore.")
+    else:
+        pf = "Type the shelf price at your drugstore."
+    return (SCPWD_CSS + f'<div class="dd-scpwd no-print"><span class="dd-scpwd-ico">{SCPWD_ICON}</span><div class="dd-scpwd-t">'
+            '<strong>SC/PWD price</strong>Senior citizen or PWD? See what you pay: 12% VAT removed, then 20% off.'
+            f'<small>{pf}</small></div><a class="dd-scpwd-go" href="{esc(link)}">Compute SC/PWD price</a></div>')
+
+
+def render_price_block(slug, g, ctx: Ctx, vat: str = "unsure") -> str:
+    """vat: the SC/PWD calculator's "VAT-exempt for everyone?" prefill (yes | no | unsure) from the FDA VAT-exempt flag."""
     parts = []
+    first = None    # (name, price, what, shelf) for the SC/PWD callout
     # Government price references (DOH DPRI, PhilHealth GAMOT fixed fees) — not retail prices
     pe = [e for e in _entries(ctx.prices.get(slug)) if isinstance(e, dict)]
     if pe:
@@ -3335,9 +3390,20 @@ def render_price_block(slug, g, ctx: Ctx) -> str:
             src = ws(e.get("source"))
             if src:
                 srcs.setdefault(src, us_date_str(e.get("source_date") or e.get("as_of")))
-            trs.append(f'<tr><td>{esc(e.get("dosage_form_strength") or e.get("product") or e.get("description") or "")}</td>'
+            prep = ws(e.get("dosage_form_strength") or e.get("product") or e.get("description") or "")
+            sc = ""
+            if ws(e.get("price_type")).startswith("dpri"):   # GAMOT fees are paid by PhilHealth, not a price to discount
+                pv = _dpri_prefill(e)
+                if pv and first is None:
+                    yr = re.search(r"\(DPRI\) (\d{4})", src)
+                    first = (prep, pv, ("DPRI " + yr.group(1) + " " if yr else "DPRI ")
+                             + ("median" if pv == e.get("median_price") else "reference price"), False)
+                if pv:
+                    sc = (f'<span class="dd-sub"><a class="dd-scpwd-row no-print" href="{esc(SCPWD.calc_link(pv, prep, vat))}" '
+                          f'aria-label="SC/PWD price for {esc(prep)}">SC/PWD price</a></span>')
+            trs.append(f'<tr><td>{esc(prep)}</td>'
                        f'<td>{esc(price)}{"<span class=dd-sub>Reference " + esc(peso(ref)) + "</span>" if ref not in (None, "") and e.get("price_type") == "dpri_range" else ""}'
-                       f'{"<span class=dd-sub>Median " + esc(peso(e["median_price"])) + "</span>" if isinstance(e.get("median_price"), (int, float)) else ""}</td>'
+                       f'{"<span class=dd-sub>Median " + esc(peso(e["median_price"])) + "</span>" if isinstance(e.get("median_price"), (int, float)) else ""}{sc}</td>'
                        f'<td>{esc(e.get("unit") or "")}</td><td>{esc(TYPES.get(ws(e.get("price_type")), ws(e.get("price_type"))))}</td></tr>')
         notes = []
         for e in pe:
@@ -3383,7 +3449,14 @@ def render_price_block(slug, g, ctx: Ctx) -> str:
     re_rows = [e for e in re_all if not ws(e.get("source"))]  # single prices seen at a chain
     if re_lists:
         parts.append(retail_list_html(re_lists, ctx))
+        e = next((x for x in re_lists if isinstance(x.get("price"), (int, float)) and x["price"] > 0), None)
+        if e:   # a pharmacy's shelf price beats a government reference as the calculator's starting point
+            first = (ws(e.get("product")), e["price"], "regular price, " + ws(e.get("source")), True,
+                     ws(e.get("calc_vat")) or {"exempt": "yes", "vatable": "no"}.get(ws(e.get("vat")), "unsure"))
     if re_rows:
+        e = next((x for x in re_rows if isinstance(x.get("price"), (int, float)) and x["price"] > 0), None)
+        if e and (first is None or not first[3]):
+            first = (ws(e.get("product")) or g["name"], e["price"], "seen at " + ws(e.get("chain")), True)
         trs = "".join(
             f'<tr><td>{esc(e.get("chain"))}</td><td>{esc(e.get("product"))}</td><td>{esc(peso(e.get("price")))}</td>'
             f'<td>{esc(e.get("unit") or "")}</td><td>{esc(us_date_str(e.get("checked_date"), True))}</td>'
@@ -3407,6 +3480,11 @@ def render_price_block(slug, g, ctx: Ctx) -> str:
         parts.append(f'<h3>Check availability</h3><div class="dd-pharm">{"".join(btns)}</div>')
     if not parts:
         return ""
+    has_price = bool(re_all) or any(_dpri_prefill(e) is not None or e.get("price_low") is not None for e in pe)
+    if has_price:   # every page that shows a price gets the SC/PWD box first (Dec 2 2026, Dr. Rivero)
+        if first is None:
+            first = (g["name"], None, "", False)
+        parts.insert(0, scpwd_callout(first[0], first[1], first[2], first[4] if len(first) > 4 else vat, first[3]))
     if re_all or ctx.pharmacies:
         parts.append('<p class="dd-note">Prices and stock vary by branch; renalcarematters.com does not sell medicines or receive '
                      'payment from pharmacies.</p>')
@@ -4722,7 +4800,7 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
     if pnf.get("philhealth_gamot") is True:
         chips.append('<span class="dd-chip dd-good">PhilHealth GAMOT</span>')
     vat_n = sum(1 for p in products if p.get("vat_exempt"))
-    if vat_n:
+    if vat_n and slug not in VAT_CHIP_SUPPRESS:
         chips.append(f'<span class="dd-chip dd-good">VAT-exempt{"" if vat_n == len(products) else " (some products)"}</span>')
     if renal_approved(renal):
         chips.append(f'<a class="dd-chip dd-good" href="#kidney-dosing">{KIDNEY_ICON} Kidney dosing reviewed</a>')
@@ -5009,7 +5087,8 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
     pk += eu_r.section(eu, "5.2")
     S.append(sec("pharmacokinetics", "Pharmacokinetics", pk, "Pharmacokinetics"))
     # 17. Formulary & pricing
-    fp = render_price_block(slug, g, ctx)
+    fp = render_price_block(slug, g, ctx, "unsure" if slug in VAT_CHIP_SUPPRESS
+                            else "yes" if products and vat_n == len(products) else "no" if not vat_n else "unsure")
     if fp:
         fp = re.sub(r'^\s*<section class="section" id="price">\s*<div class="section-tag">.*?</div>\s*<h2>.*?</h2>', "", fp, flags=re.S)
         fp = re.sub(r"</section>\s*$", "", fp.strip())
@@ -5697,7 +5776,7 @@ def explainer(name: str, label: str = "") -> str:
 
 
 def scpwd_page() -> str:
-    """SC/PWD medicine discount calculator (PREVIEW, Dec 1 2026). English only; body, CSS and JS from tools/drugdb/scpwd.py
+    """SC/PWD medicine discount calculator (Dec 1 2026; approved by Dr. Rivero and live Dec 2 2026). English only; body, CSS and JS from tools/drugdb/scpwd.py
     (inline, so drugdb.css/js and every drug page stay unchanged)."""
     canonical = f"{SITE}/drugs/scpwd-calculator"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "@id": canonical, "url": canonical,

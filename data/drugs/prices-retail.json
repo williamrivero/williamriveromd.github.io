@@ -1,6 +1,6 @@
 {
  "_meta": {
-  "description": "Retail price lists published by pharmacies, per drug slug. Regular price only: the list's own SC/PWD column is not republished; generate_drug_pages.py shows the SC/PWD amount computed by tools/drugdb/scpwd.py. Separate from prices.json (government references). PREVIEW, Dec 1 2026.",
+  "description": "Retail price lists published by pharmacies, per drug slug. Regular price only: the list's own SC/PWD column is not republished; generate_drug_pages.py shows the SC/PWD amount computed by tools/drugdb/scpwd.py. Separate from prices.json (government references). Live since Dec 2, 2026.",
   "schema": "{slug: [{source, effective_date, product, price (PHP, VAT-inclusive as listed), unit, vat: exempt|vatable|unknown, calc_vat (calculator prefill: yes|no|unsure), vat_note}]}. Legacy rows without 'source' use {chain, product, price, unit, url, checked_date}.",
   "sources": [
    {

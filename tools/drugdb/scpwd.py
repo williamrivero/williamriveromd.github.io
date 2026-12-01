@@ -1,6 +1,6 @@
 """SC/PWD medicine discount calculator (Drug Index tool page) — rules, sources, page body.
 
-PREVIEW (Dec 1 2026, Dr. Rivero asked for it; not yet approved for main). Research notes with every source:
+Approved by Dr. Rivero and published Dec 2 2026 (built Dec 1 2026). Research notes with every source:
 see the "Senior citizen and PWD discount" entry in CLAUDE.md (## Drug database).
 
 Rules (primary sources in SOURCES below):
