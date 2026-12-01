@@ -2285,7 +2285,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="alert-icon">💡</div>
 <div class="alert-body">
 <h4>Home BP is more reliable than office BP in CKD</h4>
-<p>White-coat effect inflates office readings by 10–15 mmHg in up to 30% of CKD patients. KDIGO 2021 prioritizes standardized office BP (average of two readings on two separate visits) and recommends home BP monitoring to guide treatment. A systolic home BP average &gt;135 mmHg is the home-equivalent of office &gt;140 mmHg.</p>
+<p>White-coat effect inflates office readings by 10–15 mmHg in up to 30% of CKD patients. KDIGO 2021 prioritizes standardized office BP (average of two readings on two separate visits) and recommends home BP monitoring to guide treatment. In the 2025 AHA/ACC guideline (Table 7), an office reading of 130/80 mmHg corresponds to a home average of 130/80 mmHg, a daytime ambulatory average of 130/80, a nighttime average of 110/65 and a 24-hour average of 125/75. An office reading of 140/90 corresponds to a home average of 135/85.</p>
 </div>
 </div>
 <div class="alert alert-teal">
@@ -2643,6 +2643,11 @@ function calcBP() {
   } else if (!atTarget) {
     verdict='BP of '+sbp+'/'+dbp+' mmHg is above the '+targetLabel+' target for your profile.'+
       (ppHigh?' Pulse pressure of '+pp+' mmHg signals arterial stiffness — common in CKD due to vascular calcification and calcium-phosphorus deposition. This independently increases cardiovascular risk.':'')+' '+targetNote;
+    if (profile==='no-ckd') { // adults without CKD: advice from managing-hypertension.html (PH CPG 2020), no CKD wording
+      action=meds==='0'?'Confirm the reading on at least two separate days, ideally with a 7-day home log or 24-hour monitoring. The 2020 Philippine guideline starts medicine at 140/90 or higher (150/90 if age 80 or older); below that, start with lifestyle changes. Starter medicines include an ACE inhibitor or ARB, a calcium channel blocker or a thiazide-like diuretic, and a low-dose combination of two may be used when blood pressure is well above goal (over 150/100, or over 160/100 in the elderly). Lifestyle: sodium below 2,000 mg a day, a DASH-style diet, 150 minutes of exercise a week, a healthy weight, less alcohol and no smoking.':
+        (meds==='1'||meds==='2')?'Bring a 7-day home log to your doctor, who may adjust the dose or combine medicines from different classes. An ACE inhibitor and an ARB should never be taken together. Take every dose as prescribed, keep sodium below 2,000 mg a day, and avoid NSAIDs such as ibuprofen and mefenamic acid, which raise blood pressure.':
+        'Blood pressure above goal on three or more medicines needs a full review with your doctor. Bring a 7-day home log, take every dose as prescribed (never stop a medicine because your reading looks normal), keep sodium below 2,000 mg a day, and avoid NSAIDs, which raise blood pressure and blunt these medicines.';
+    } else
     action=meds==='0'?'Start antihypertensive therapy. First-line for CKD with proteinuria: ACE inhibitor or ARB (reduces intraglomerular pressure and proteinuria in addition to BP effect). Lifestyle: sodium <2g/day, weight loss if BMI>25, aerobic exercise 150 min/week.':
       meds==='1'?'Consider combining an ACE inhibitor/ARB with a calcium channel blocker (amlodipine) — well tolerated in CKD and synergistic. Sodium restriction is still the most powerful non-drug intervention (target <2g/day).':
       meds==='2'?'Add a thiazide-like diuretic (chlorthalidone, indapamide) as third agent if eGFR permits. If eGFR <30, switch to loop diuretic (furosemide). Ensure medication adherence before adding a fourth agent.':
