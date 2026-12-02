@@ -108,9 +108,9 @@
   function isPrecise(c) { return !!PRECISE[c.q]; }
 
   // ── PhilHealth Z Benefits facilities ───────────────────────────────────────────────────────────────────────
-  function hasKT(c) { return c.zp.some(function (p) { return p.indexOf("kt") === 0; }); }
-  function hasPD(c) { return c.zp.indexOf("pd") >= 0; }
-  function zPackages(c) { return c.zp.map(function (p) { return ZPKG[p]; }).join("; "); }
+  function hasKT(c) { return (c.zp || []).some(function (p) { return p.indexOf("kt") === 0; }); }
+  function hasPD(c) { return (c.zp || []).indexOf("pd") >= 0; }
+  function zPackages(c) { return (c.zp || []).map(function (p) { return ZPKG[p]; }).join("; "); }
   // the label says what PhilHealth's list says: its category (hospital or freestanding dialysis clinic) and its packages
   function zLabel(c) {
     return "PhilHealth Z Benefits contracted " + (c.h ? "hospital" : "dialysis clinic") + ": " + zPackages(c);
@@ -559,7 +559,7 @@
       type: "FeatureCollection",
       features: state.results.filter(function (c) { return c.id !== state.selected && markerVisible(c); }).map(function (c) {
         return { type: "Feature", geometry: { type: "Point", coordinates: [c.x, c.y] },
-          properties: { id: c.id, g: c.g, z: c.z ? 1 : 0, icon: "z-" + (hasKT(c) ? "kt" : "pd") + (isPrecise(c) ? "" : "-a"), kt: hasKT(c) ? 1 : 0, ex: isPrecise(c) ? 1 : 0 } };
+          properties: { id: c.id, g: c.g, z: c.z ? 1 : 0, icon: c.z ? "z-" + (hasKT(c) ? "kt" : "pd") + (isPrecise(c) ? "" : "-a") : "", kt: c.z && hasKT(c) ? 1 : 0, ex: isPrecise(c) ? 1 : 0 } };
       })
     };
   }
