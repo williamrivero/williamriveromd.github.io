@@ -36,13 +36,13 @@
   function inRoots(t) { return roots().some(function (r) { return r.contains(t); }); }
   var d = document.documentElement;
   var ON_KEY = 'rcf-on', PREF_KEY = 'rcf-prefs';
-  var SIZES = [{ id: 's', name: 'Smaller' }, { id: 'm', name: 'Medium' }, { id: 'l', name: 'Larger' }];
+  var SIZES = [{ id: '90', name: 'Smaller text' }, { id: '100', name: 'Default text size' }, { id: '115', name: 'Larger text' }, { id: '130', name: 'Larger text' }];
   var WPM = 180;
 
   function getPrefs() {
     var p = {};
     try { p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}') || {}; } catch (e) {}
-    return { size: /^[sml]$/.test(p.size) ? p.size : 'm', serif: !!p.serif, ruler: p.ruler !== false };
+    return { size: String(window.rcTextSize ? window.rcTextSize.get() : 100), serif: !!p.serif, ruler: p.ruler !== false };
   }
   var prefs = getPrefs();
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
@@ -80,13 +80,7 @@
     '@media (max-width:640px){html.rcf-on body .hero.hero h1{font-size:27px}}' +
     'html.rcf-on body > main.container,html.rcf-on body > div.container,html.rcf-on [data-rc-main]{max-width:600px;padding-left:22px;padding-right:22px;margin-left:auto;margin-right:auto}' +
     'html.rcf-on .hero .container{max-width:750px;padding-left:22px;padding-right:22px}' +
-    'html.rcf-on.rcf-s body > main,html.rcf-on.rcf-s body > div.container,html.rcf-on.rcf-s [data-rc-main]{zoom:1.125;max-width:640px}' +
-    'html.rcf-on.rcf-m body > main,html.rcf-on.rcf-m body > div.container,html.rcf-on.rcf-m [data-rc-main]{zoom:1.25;max-width:600px}' +
-    'html.rcf-on.rcf-l body > main,html.rcf-on.rcf-l body > div.container,html.rcf-on.rcf-l [data-rc-main]{zoom:1.4;max-width:560px}' +
-    '@media (max-width:640px){html.rcf-on body > main.container,html.rcf-on body > div.container{padding-left:16px;padding-right:16px}' +
-    'html.rcf-on.rcf-s body > main,html.rcf-on.rcf-s body > div.container,html.rcf-on.rcf-s [data-rc-main]{zoom:1.05}' +
-    'html.rcf-on.rcf-m body > main,html.rcf-on.rcf-m body > div.container,html.rcf-on.rcf-m [data-rc-main]{zoom:1.15}' +
-    'html.rcf-on.rcf-l body > main,html.rcf-on.rcf-l body > div.container,html.rcf-on.rcf-l [data-rc-main]{zoom:1.28}}' +
+    '@media (max-width:640px){html.rcf-on body > main.container,html.rcf-on body > div.container{padding-left:16px;padding-right:16px}}' +
     'html.rcf-on main p,html.rcf-on main li{line-height:1.75}' +
     'html.rcf-on.rcf-serif main p,html.rcf-on.rcf-serif main li,html.rcf-on.rcf-serif .hero-sub{font-family:"Iowan Old Style","Source Serif 4",Georgia,"Noto Serif",serif}' +
     /* paragraph focus */
@@ -187,8 +181,8 @@
   var sizeGrp = bar.querySelector('[data-k="size"]');
   SIZES.forEach(function (s, i) {
     var b = el('button', 'rcf-opt', 'A');
-    b.type = 'button'; b.setAttribute('data-v', s.id); b.setAttribute('aria-label', s.name + ' text');
-    b.style.fontSize = (13 + i * 3) + 'px';
+    b.type = 'button'; b.setAttribute('data-v', s.id); b.setAttribute('aria-label', s.name); b.textContent = s.id + '%'; b.style.minWidth = '44px'; b.style.minHeight = '44px';
+    b.style.fontSize = '14px';
     sizeGrp.appendChild(b);
   });
   document.body.appendChild(bar);
@@ -233,7 +227,7 @@
       return;
     }
     var k = b.parentNode.getAttribute('data-k'), v = b.getAttribute('data-v');
-    if (k === 'size') prefs.size = v;
+    if (k === 'size') { prefs.size = v; if (window.rcTextSize) window.rcTextSize.set(Number(v)); }
     else if (k === 'serif') prefs.serif = v === '1';
     else if (k === 'ruler') prefs.ruler = v === '1';
     savePrefs(); applyPrefs(); paintPanel(); onScroll();
@@ -255,9 +249,8 @@
       themeBtn.textContent = 'Theme: ' + (THEME_NAMES[m] || m) + ' (tap to change)';
     }
   }
+  document.addEventListener('rc-textsizechange', function () { prefs.size = String(window.rcTextSize.get()); paintPanel(); onScroll(); });
   function applyPrefs() {
-    d.classList.remove('rcf-s', 'rcf-m', 'rcf-l');
-    d.classList.add('rcf-' + prefs.size);
     d.classList.toggle('rcf-serif', prefs.serif);
     d.classList.toggle('rcf-ruler', prefs.ruler);
     if (!prefs.ruler) clearDim();

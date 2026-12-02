@@ -23,6 +23,61 @@
   var TOGGLES = '#darkToggle,#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle,[onclick*="toggleDark"]';
   var d = document.documentElement;
 
+
+  var TEXT_KEY = 'rcm-text-size', TEXT_STEPS = [90, 100, 115, 130];
+  function textSize() { var n = Number(ls(TEXT_KEY)); return TEXT_STEPS.indexOf(n) >= 0 ? n : 100; }
+  function setTextSize(n) {
+    if (TEXT_STEPS.indexOf(n) < 0) return;
+    ls(TEXT_KEY, String(n));
+    d.style.setProperty('--rc-text-scale', n / 100);
+    d.setAttribute('data-text-size', n);
+    paintTextSize();
+    document.dispatchEvent(new CustomEvent('rc-textsizechange', {detail: n}));
+  }
+  window.rcTextSize = {get: textSize, set: setTextSize};
+  function paintTextSize() {
+    document.querySelectorAll('[data-rc-size]').forEach(function (b) {
+      b.setAttribute('aria-pressed', Number(b.getAttribute('data-rc-size')) === textSize() ? 'true' : 'false');
+    });
+    var current = document.getElementById('rc-text-current');
+    if (current) current.textContent = textSize() + '%';
+  }
+  var appearancePanel, appearanceTrigger;
+  function closeAppearance() {
+    if (!appearancePanel) return;
+    appearancePanel.hidden = true;
+    if (appearanceTrigger) appearanceTrigger.setAttribute('aria-expanded', 'false');
+  }
+  function openAppearance(b) {
+    if (!appearancePanel) {
+      var style = document.createElement('style');
+      style.textContent = '#rc-appearance{position:fixed;z-index:2147483001;box-sizing:border-box;width:282px;max-width:calc(100vw - 24px);padding:16px;border:1px solid #718096;border-radius:16px;background:#fff;color:#182536;box-shadow:0 8px 32px #0003;font:500 14px/1.5 Inter,system-ui,sans-serif}html[data-theme="dark"] #rc-appearance{background:#172333;color:#f1f5f9}#rc-appearance[hidden]{display:none}#rc-appearance button{min-width:44px;min-height:44px;border:1px solid #718096;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}#rc-appearance button[aria-pressed="true"]{background:#145c63;color:#fff;border-color:#145c63}#rc-appearance button:focus-visible{outline:3px solid #d88b19;outline-offset:2px}#rc-appearance .rc-size-row{display:flex;gap:6px}#rc-appearance .rc-size-row button{flex:1}#rc-appearance small{display:block;font-size:10px}#rc-appearance p{margin:12px 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em}#rc-appearance-theme{width:100%}@media print{#rc-appearance{display:none!important}}';
+      document.head.appendChild(style);
+      appearancePanel = document.createElement('div');
+      appearancePanel.id = 'rc-appearance'; appearancePanel.hidden = true;
+      appearancePanel.setAttribute('role', 'dialog'); appearancePanel.setAttribute('aria-label', 'Appearance');
+      appearancePanel.innerHTML = '<button type="button" id="rc-appearance-theme"></button><p>TEXT SIZE · <span id="rc-text-current"></span></p><div class="rc-size-row">' + TEXT_STEPS.map(function(n,i){return '<button type="button" data-rc-size="'+n+'" aria-label="'+['Smaller text','Default text size','Larger text','Larger text'][i]+'" title="'+n+'%">'+['A−','A','A+','A+<small>130%</small>'][i]+'</button>';}).join('') + '</div>';
+      document.body.appendChild(appearancePanel);
+      appearancePanel.addEventListener('click', function(e) {
+        var size = e.target.closest('[data-rc-size]');
+        if (size) setTextSize(Number(size.getAttribute('data-rc-size')));
+        if (e.target.closest('#rc-appearance-theme')) { cycle(); document.getElementById('rc-appearance-theme').textContent = 'Theme: ' + NAMES[getMode()] + ' →'; }
+      });
+    }
+    var wasOpen = !appearancePanel.hidden && appearanceTrigger === b;
+    closeAppearance(); if (wasOpen) return;
+    appearanceTrigger = b; b.setAttribute('aria-expanded','true'); b.setAttribute('aria-controls','rc-appearance'); b.setAttribute('aria-haspopup','dialog');
+    document.getElementById('rc-appearance-theme').textContent = 'Theme: ' + NAMES[getMode()] + ' →';
+    paintTextSize(); appearancePanel.hidden = false;
+    var rect = b.getBoundingClientRect();
+    appearancePanel.style.left = Math.max(12, Math.min(rect.left, innerWidth - 294)) + 'px';
+    appearancePanel.style.top = Math.max(12, Math.min(rect.top - appearancePanel.offsetHeight - 12, innerHeight - appearancePanel.offsetHeight - 12)) + 'px';
+    appearancePanel.querySelector('button').focus();
+  }
+  document.addEventListener('click', function(e) { if (appearancePanel && !appearancePanel.contains(e.target) && !e.target.closest(TOGGLES)) closeAppearance(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && appearancePanel && !appearancePanel.hidden) { closeAppearance(); appearanceTrigger.focus(); } });
+  window.addEventListener('storage', function(e) { if (e.key === TEXT_KEY || e.key === null) setTextSize(textSize()); });
+
   var ICONS = {
     light: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
     dim: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".55"/>',
@@ -125,7 +180,7 @@
 
   function updateUi(m, t) {
     var label = m === 'auto' ? 'Auto · ' + NAMES[t] : NAMES[m];
-    var tip = 'Appearance: ' + label + '. Tap to change (Auto → Light → Dim → Dark → E-paper).';
+    var tip = 'Appearance: ' + label + '. Open appearance and text size settings.';
     var btns = document.querySelectorAll(TOGGLES);
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
@@ -138,6 +193,8 @@
       if (span) span.textContent = label;
       else if (!svg && b.textContent.trim().length < 24) b.textContent = label;
     }
+    var panelTheme = document.getElementById('rc-appearance-theme');
+    if (panelTheme) panelTheme.textContent = 'Theme: ' + NAMES[m] + ' →';
     var lbls = document.querySelectorAll('#darkLabel');
     for (var j = 0; j < lbls.length; j++) lbls[j].textContent = label;
   }
@@ -202,7 +259,7 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     e.stopPropagation();
-    cycle();
+    openAppearance(b);
   }, true);
 
   // Legacy entry points some pages call directly.
@@ -221,6 +278,9 @@
   // the system setting, a choice made in another tab, or a page restored from
   // the back/forward cache after the choice changed elsewhere. Every mode.
   function refresh() {
+    var size = textSize();
+    if (d.getAttribute('data-text-size') !== String(size)) setTextSize(size);
+    else paintTextSize();
     var m = getMode();
     if (!inSync(resolve(m)) || d.getAttribute('data-theme-mode') !== m) apply();
   }
