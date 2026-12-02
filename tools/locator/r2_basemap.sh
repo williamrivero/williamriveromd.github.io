@@ -25,9 +25,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/work/tiles"            # work/ is never published (cf_build.py) and stays out of git
 BUCKET="${BUCKET:-renalcarematters-tiles}"
 BBOX="116.9,4.5,126.7,21.2"        # the Philippines
-MAXZOOM="${MAXZOOM:-15}"           # drop to 14 if the extract is too large; vector tiles overzoom cleanly
+MAXZOOM="${MAXZOOM:-14}"           # drop to 14 if the extract is too large; vector tiles overzoom cleanly
 # A daily planet build from https://maps.protomaps.com/builds/ (pick the latest date shown there)
-SOURCE="${SOURCE:-https://build.protomaps.com/20261201.pmtiles}"
+SOURCE="${SOURCE:-https://build.protomaps.com/20261202.pmtiles}"
 case "${1:-}" in
   measure)
     pmtiles extract "$SOURCE" "$OUT/ph.pmtiles" --bbox="$BBOX" --maxzoom="$MAXZOOM" --dry-run ;;
