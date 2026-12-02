@@ -246,7 +246,8 @@ def main():
         if o:
             if o.get("action") == "move":
                 c["y"], c["x"], c["q"] = num(o["lat"]), num(o["lon"]), o["precision"]
-                c["v"] = o.get("verified", "web search")
+                if o.get("verified", "web search"):  # "" = moved but not independently confirmed
+                    c["v"] = o.get("verified", "web search")
                 c.pop("ps", None)
             c["k"] = o.get("note") or friendly(o.get("tag", ""))
         assert c["q"] in PRECISIONS, (c["id"], c["q"])
