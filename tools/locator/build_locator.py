@@ -50,10 +50,11 @@ TILES_OPENFREEMAP = {
     "about": ('<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, until this site&rsquo;s own '
               '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> basemap goes live'),
 }
+BASEMAP_VERSION = "2026-12-02"  # must match VERSION in tools/locator/r2_basemap.sh
 TILES_R2 = {
     "mode": "r2", "pmtiles": True, "font": "Noto Sans Regular",
-    "light": "https://tiles.renalcarematters.com/styles/light.json",
-    "dark": "https://tiles.renalcarematters.com/styles/dark.json",
+    "light": "https://tiles.renalcarematters.com/styles/" + BASEMAP_VERSION + "/light.json",
+    "dark": "https://tiles.renalcarematters.com/styles/" + BASEMAP_VERSION + "/dark.json",
     "host": ("this site&rsquo;s own map server (tiles.renalcarematters.com), or OpenFreeMap (tiles.openfreemap.org) "
              "when ours cannot be reached"),
     "credit": '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> ' + OSM_CREDIT,

@@ -17,7 +17,7 @@
 #
 # EXTRACT AND UPLOAD (Codex or Dr. Rivero on the Mac; needs the go-pmtiles CLI: brew install pmtiles):
 #   ./tools/locator/r2_basemap.sh measure      # dry run: prints the size of the Philippines extract
-#   ./tools/locator/r2_basemap.sh build        # writes work/tiles/ph.pmtiles, styles, glyphs and sprites
+#   ./tools/locator/r2_basemap.sh build        # writes work/tiles/ph-<VERSION>.pmtiles, styles, glyphs and sprites
 #   ./tools/locator/r2_basemap.sh upload       # uploads work/tiles/* to the bucket with wrangler
 # Then set TILES = TILES_R2 in tools/locator/build_locator.py and rebuild the page (search for TODO(R2)).
 set -euo pipefail
@@ -25,36 +25,39 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/work/tiles"            # work/ is never published (cf_build.py) and stays out of git
 BUCKET="${BUCKET:-renalcarematters-tiles}"
 BBOX="116.9,4.5,126.7,21.2"        # the Philippines
-MAXZOOM="${MAXZOOM:-14}"           # drop to 14 if the extract is too large; vector tiles overzoom cleanly
+MAXZOOM="${MAXZOOM:-14}"           # 14 keeps the extract ~310 MB; vector tiles overzoom cleanly
+VERSION="${VERSION:-2026-12-02}"      # dated basemap: ph-$VERSION.pmtiles and styles/$VERSION/ (never overwrite a live file; bump the date instead)
+PM="ph-$VERSION.pmtiles"
 # A daily planet build from https://maps.protomaps.com/builds/ (pick the latest date shown there)
 SOURCE="${SOURCE:-https://build.protomaps.com/20261202.pmtiles}"
 case "${1:-}" in
   measure)
-    pmtiles extract "$SOURCE" "$OUT/ph.pmtiles" --bbox="$BBOX" --maxzoom="$MAXZOOM" --dry-run ;;
+    pmtiles extract "$SOURCE" "$OUT/$PM" --bbox="$BBOX" --maxzoom="$MAXZOOM" --dry-run ;;
   build)
-    mkdir -p "$OUT/styles"
-    pmtiles extract "$SOURCE" "$OUT/ph.pmtiles" --bbox="$BBOX" --maxzoom="$MAXZOOM"
+    mkdir -p "$OUT/styles/$VERSION"
+    pmtiles extract "$SOURCE" "$OUT/$PM" --bbox="$BBOX" --maxzoom="$MAXZOOM"
     # glyphs and sprites from protomaps/basemaps-assets (BSD-3 / OFL fonts)
     rm -rf "$OUT/assets-src" && git clone --depth 1 https://github.com/protomaps/basemaps-assets "$OUT/assets-src"
     cp -R "$OUT/assets-src/fonts" "$OUT/fonts" && cp -R "$OUT/assets-src/sprites" "$OUT/sprites"
     # light and dark styles that point at this bucket (Protomaps basemaps style package)
-    (cd "$OUT" && npm init -y >/dev/null && npm install --silent @protomaps/basemaps@5 && node -e '
+    (cd "$OUT" && export PM VERSION && npm init -y >/dev/null && npm install --silent @protomaps/basemaps@5 && node -e '
       const b = require("@protomaps/basemaps"); const fs = require("fs");
       const H = "https://tiles.renalcarematters.com";
       for (const f of ["light", "dark"]) {
         const style = { version: 8, glyphs: H + "/fonts/{fontstack}/{range}.pbf", sprite: H + "/sprites/v4/" + f,
-          sources: { protomaps: { type: "vector", url: "pmtiles://" + H + "/ph.pmtiles",
+          sources: { protomaps: { type: "vector", url: "pmtiles://" + H + "/" + process.env.PM,
             attribution: "<a href=\"https://protomaps.com\">Protomaps</a> © <a href=\"https://openstreetmap.org/copyright\">OpenStreetMap</a>" } },
           layers: b.layers("protomaps", b.namedFlavor(f), { lang: "en" }) };
-        fs.writeFileSync("styles/" + f + ".json", JSON.stringify(style));
+        fs.writeFileSync("styles/" + process.env.VERSION + "/" + f + ".json", JSON.stringify(style));
       }') ;;
   upload)
-    npx wrangler r2 object put "$BUCKET/ph.pmtiles" --file "$OUT/ph.pmtiles" --content-type application/octet-stream --remote
+    npx wrangler r2 object put "$BUCKET/$PM" --file "$OUT/$PM" --content-type application/octet-stream --remote
     for f in light dark; do
-      npx wrangler r2 object put "$BUCKET/styles/$f.json" --file "$OUT/styles/$f.json" --content-type application/json --remote
+      npx wrangler r2 object put "$BUCKET/styles/$VERSION/$f.json" --file "$OUT/styles/$VERSION/$f.json" --content-type application/json --remote
     done
-    (cd "$OUT" && find fonts sprites -type f) | while read -r f; do
-      npx wrangler r2 object put "$BUCKET/$f" --file "$OUT/$f" --remote >/dev/null
-    done ;;
+    # fonts and sprites: 12 uploads at a time
+    (cd "$OUT" && find fonts sprites -type f -print0) | xargs -0 -P 12 -I{} sh -c '
+      case "$1" in *.json) ct=application/json;; *.png) ct=image/png;; *.pbf) ct=application/x-protobuf;; *) ct=application/octet-stream;; esac
+      npx wrangler r2 object put "$2/$1" --file "$3/$1" --content-type "$ct" --remote >/dev/null 2>&1 && echo "ok $1" || echo "FAIL $1"' _ {} "$BUCKET" "$OUT" ;;
   *) sed -n '2,25p' "$0" ;;
 esac
