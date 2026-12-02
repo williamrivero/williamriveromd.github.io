@@ -1,7 +1,7 @@
 /* Signed letter: one reading scale, scoped to this page. */
-html:has(.signed-letter){background:#fbfaf7}
-html body:has(.signed-letter){background:#fbfaf7;color:#253143}
-#why-free.signed-letter{--paper:#fbfaf7;--ink:#182338;--body:#2b3442;--quiet:#4e5b6e;--accent:#1a6b72;--rule:#dcdedb;--panel:#fff;--wash:#edf5f5;background:var(--paper);color:var(--body);padding:112px 32px 0;margin:0;max-width:none;font:400 19px/1.7 'Public Sans',system-ui,sans-serif}
+html:has(.signed-letter){background:#f7f4ef}
+html body:has(.signed-letter){background:#f7f4ef;color:#44393c}
+#why-free.signed-letter{--paper:#f7f4ef;--ink:#35272d;--body:#44393c;--quiet:#68585e;--accent:#783e53;--rule:#e0d5ce;--panel:#fffdfa;--wash:#eee5e0;--band:#572b3c;background:var(--paper);color:var(--body);padding:112px 32px 0;margin:0;max-width:none;font:400 19px/1.75 -apple-system,BlinkMacSystemFont,system-ui,'Public Sans',sans-serif}
 #why-free :is(section,article){padding:0;margin:0;scroll-margin-top:112px}
 #why-free :is(p,li,dd){font-size:19px;line-height:1.7}
 #why-free p{margin:0 0 20px}
@@ -22,7 +22,7 @@ html body:has(.signed-letter){background:#fbfaf7;color:#253143}
 #why-free .letter-signature{display:block;width:190px;height:auto;aspect-ratio:1790/1073;object-fit:contain}
 #why-free .letter-ink .signature-white{display:none}
 #why-free .letter-proof{max-width:1180px;margin:0 auto 32px;padding:30px 0;border-block:1px solid var(--rule);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
-#why-free .letter-stat-number{font:500 52px/1.1 'Newsreader',Georgia,serif;color:var(--accent);font-variant-numeric:tabular-nums;display:inline-block;min-width:5ch}
+#why-free .letter-stat-number{font:400 52px/1.1 'Newsreader',Georgia,serif;color:var(--accent);font-variant-numeric:tabular-nums;display:inline-block;min-width:5ch}
 #why-free .letter-stat-label{font-weight:700;font-size:15px;line-height:1.5;margin:8px 0 4px;color:var(--ink)}
 #why-free .letter-stat-sub{font-size:13px;line-height:1.55;color:var(--quiet);margin:0}
 #why-free .why-summary{max-width:780px;margin:0 auto 56px;padding:24px 28px;border:1px solid var(--rule);border-radius:16px;background:var(--wash)}
@@ -41,8 +41,8 @@ html body:has(.signed-letter){background:#fbfaf7;color:#253143}
 #why-free .why-gist{font-size:16px;color:var(--quiet);font-weight:500;margin-bottom:18px}
 #why-free #why>div>p:first-child::first-letter{float:left;font:500 84px/.82 'Newsreader',serif;color:var(--accent);margin:10px 12px 0 0}
 #why-free :is(.letter-pull,.why-quote){display:block;font:italic 500 30px/1.4 'Newsreader',Georgia,serif;color:var(--accent);text-align:center;max-width:33ch;margin:36px auto}
-#why-free .letter-disclosure{border:1px solid #1f3864;border-radius:6px;overflow:hidden;background:var(--panel);margin:0 0 36px}
-#why-free .letter-disclosure h3{font:700 12px/1.5 'Public Sans',sans-serif!important;letter-spacing:.16em;text-transform:uppercase;background:#1f3864;color:#fff;padding:14px 22px;margin:0}
+#why-free .letter-disclosure{border:1px solid var(--rule);border-radius:24px;overflow:hidden;background:var(--panel);margin:0 0 36px}
+#why-free .letter-disclosure h3{font:700 12px/1.5 'Public Sans',sans-serif!important;letter-spacing:.16em;text-transform:uppercase;background:var(--band);color:#fff2dc;padding:14px 22px;margin:0}
 #why-free .letter-disclosure dl{display:grid;grid-template-columns:1fr 1fr}
 #why-free .letter-disclosure dl>div{padding:20px 22px;border-bottom:1px solid var(--rule)}
 #why-free .letter-disclosure dt{font-size:15px;font-weight:700;color:var(--ink)}
@@ -57,21 +57,21 @@ html body:has(.signed-letter){background:#fbfaf7;color:#253143}
 #why-free .letter-advocacies{grid-template-columns:1fr 1fr}
 #why-free .letter-advocacies li{border-top:1px solid var(--rule);padding:16px 0;font-size:16px;line-height:1.7}
 #why-free .letter-advocacies b{color:var(--ink)}
-#why-free .letter-closing{margin:24px -32px 0;padding:64px 32px;background:#1f3864;color:#fff}
+#why-free .letter-closing{margin:24px -32px 0;padding:64px 32px;background:var(--band);color:#fff2dc}
 #why-free .letter-closing-inner{max-width:1100px;margin:auto}
 #why-free .letter-closing h3{font-size:42px!important;color:#fff}
-#why-free .letter-closing :is(.why-gist,p){color:#e1e9f5}
+#why-free .letter-closing :is(.why-gist,p){color:#efded6}
 #why-free .letter-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 #why-free .letter-actions li{display:flex;font-size:16px;line-height:1.6}
-#why-free .letter-actions a{display:block;width:100%;padding:22px;border:1px solid #8699b7;border-radius:14px;text-decoration:none;color:#fff;min-height:44px}
+#why-free .letter-actions a{display:block;width:100%;padding:22px;border:1px solid #bd9d9f;border-radius:14px;text-decoration:none;color:#fff;min-height:44px}
 #why-free .letter-actions b{display:block;margin-bottom:8px;font-size:18px}
 #why-free .letter-actions a:hover{background:#ffffff0d}
 #why-free .letter-actions a:focus-visible{outline-color:#fff}
 #why-free .letter-actions a:active{transform:scale(.98)}
 #why-free .letter-closing .why-quote{color:#fff;margin:48px auto 12px}
 #why-free .letter-closing .letter-signature{margin:auto;width:180px}
-html[data-theme~="dark"] #why-free.signed-letter{--paper:#101824;--ink:#f0f3f8;--body:#e1e7ef;--quiet:#bec9d9;--accent:#8fd3d6;--rule:#465267;--panel:#1b283b;--wash:#17323c;background:var(--paper);color:var(--body)}
-html[data-shade="dim"] #why-free.signed-letter{--paper:#1b222d;--panel:#253141;--wash:#233c42}
+html[data-theme~="dark"] #why-free.signed-letter{--paper:#1b171a;--ink:#f8eee5;--body:#eaded7;--quiet:#c5b3b6;--accent:#e3b8c4;--rule:#514049;--panel:#292127;--wash:#34262d;--band:#482432;background:var(--paper);color:var(--body)}
+html[data-shade="dim"] #why-free.signed-letter{--paper:#282226;--panel:#342b30;--wash:#3b2d33;--band:#502b39}
 html[data-theme~="dark"] #why-free .letter-ink .signature-navy{display:none}
 html[data-theme~="dark"] #why-free .letter-ink .signature-white{display:block}
 html[data-shade="epaper"] #why-free.signed-letter{--paper:#fff;--ink:#111;--body:#111;--quiet:#333;--accent:#111;--rule:#777;--panel:#fff;--wash:#f5f5f5}
@@ -118,3 +118,216 @@ html body>footer.guide-footer{display:none!important}
 #why-free .letter-advocacies{margin:3mm 0}
 #why-free .letter-advocacies li{padding:3mm 0}
 }
+
+/* Optional opening pen sequence. Final artwork is the default, including no-JS. */
+#why-free .letter-opening{position:relative;isolation:isolate}
+#why-free :is(.letter-opening-copy,.letter-portrait){position:relative;z-index:1}
+#why-free .letter-pen-signature{color:#1f3864;overflow:visible}
+#why-free .letter-pen-mask{transform-box:fill-box;transform-origin:left center;transform:scaleX(1)}
+html.letter-pen-play #why-free .letter-pen-mask{animation:letter-signature-write 1930ms linear 1020ms both}
+/* Uneven pen pace, with a small lift between Dr. and Will; original ink stays intact. */
+@keyframes letter-signature-write{0%{transform:scaleX(0)}12%{transform:scaleX(.08)}28%{transform:scaleX(.29)}40%{transform:scaleX(.39)}46%{transform:scaleX(.40)}52%{transform:scaleX(.49)}72%{transform:scaleX(.76)}86%{transform:scaleX(.89)}100%{transform:scaleX(1)}}
+html[data-theme~="dark"] #why-free .letter-pen-signature{color:#fff}
+html[data-shade="epaper"] #why-free :is(.letter-pen-signature){color:#111}
+html[data-shade="epaper"] #why-free .letter-pen-background path,html[data-shade="epaper"] #why-free .letter-pen-mask{animation:none!important}
+@media(prefers-reduced-motion:reduce){#why-free .letter-pen-background path,#why-free .letter-pen-mask{animation:none!important}}
+@media print{#why-free .letter-pen-background path,#why-free .letter-pen-mask{animation:none!important}html body #why-free :is(.letter-pen-signature){color:#111!important}}
+/* An autumn paper surface drawn from the portrait palette, without changing its layout. */
+#why-free .letter-opening::before{content:'';position:absolute;inset:-20px -28px 12px;z-index:-1;border-radius:24px;background:var(--hero-paper);pointer-events:none}
+@media(max-width:700px){#why-free .letter-opening::before{inset:-12px -12px 12px;border-radius:18px}}
+@media print{#why-free .letter-opening::before{display:none!important}}
+
+/* A sparse, once-per-visit breeze: large maple leaves, behind all reading text. */
+#why-free .letter-autumn{position:absolute;inset:-12px -16px 12px;overflow:hidden;border-radius:24px;z-index:0;pointer-events:none}
+#why-free .autumn-shapes{position:absolute;width:0;height:0}
+#why-free .autumn-leaf{position:absolute;height:auto;opacity:.24;transform:translate3d(var(--end-x),var(--end-y),0) rotate(var(--r2));transform-origin:center;pointer-events:none}
+html.letter-pen-play #why-free .autumn-leaf{opacity:0}
+html[data-shade="epaper"] #why-free :is(.autumn-leaf,.letter-pen-mask){animation:none!important}
+@media(prefers-reduced-motion:reduce){#why-free :is(.autumn-leaf,.letter-pen-mask){animation:none!important}}
+@media print{#why-free .letter-autumn{display:none!important}#why-free .letter-pen-mask{animation:none!important}html body #why-free .letter-pen-signature{color:#111!important}}
+
+html[data-shade="epaper"] #why-free .autumn-leaf{color:#555!important;opacity:.1}
+
+/* Independent aperiodic airflow is generated in why-free-letter.js. */
+html[data-shade="epaper"] #why-free .maple-blade{fill:#777}
+@media(max-width:700px){#why-free .autumn-leaf{width:clamp(48px,15vw,72px)!important}}
+/* A local ink halo protects small text without slicing the moving leaves. */
+#why-free .letter-opening :is(.letter-kicker,.letter-page-title,.hero-tagline,.letter-byline,#letter-share){text-shadow:0 0 3px var(--hero-paper),0 0 5px var(--hero-paper)}
+/* Burgundy autumn palette: ivory type and warmer leaves complement the portrait. */
+#why-free .letter-opening{--hero-paper:#572b3c;--ink:#fff2dc;--quiet:#efded6;--accent:#f0d09c;color:#f7e9e0}
+html[data-theme~="dark"] #why-free .letter-opening{--hero-paper:#482432}
+html[data-shade="dim"] #why-free .letter-opening{--hero-paper:#502b39}
+#why-free .letter-opening .letter-pen-signature.letter-signature{color:var(--ink)}
+html[data-shade="epaper"] #why-free .letter-opening{--hero-paper:#fff;--ink:#111;--quiet:#333;--accent:#111;color:#111}
+@media print{#why-free .letter-opening{--hero-paper:#fff!important;--ink:#111!important;--quiet:#333!important;--accent:#111!important;color:#111!important}}
+
+#why-free .letter-opening .rcm-share-lbl{opacity:1}
+html[data-shade="epaper"] #why-free .letter-opening :is(.letter-kicker,.letter-page-title,.hero-tagline,.letter-byline,#letter-share){text-shadow:none}
+@media print{#why-free .letter-opening *{text-shadow:none!important}}
+
+#why-free .leaf-motion-toggle{position:absolute;right:0;bottom:20px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border:1px solid #e5c99788;border-radius:50%;background:var(--hero-paper);color:#fff2dc;cursor:pointer;padding:11px}
+#why-free .leaf-motion-toggle svg{width:20px;height:20px;fill:currentColor}
+#why-free .leaf-motion-toggle:focus-visible{outline:3px solid #f0d09c;outline-offset:3px}
+@media print{#why-free .leaf-motion-toggle{display:none!important}}
+
+/* Full-page refinement: warm materials, consistent scale, quiet native controls. */
+html:has(#why-free.signed-letter){--letter-chrome:#f7f4efed;--letter-chrome-ink:#57313f;--letter-menu:#4b2937;--letter-ui-surface:#fffdfa;--letter-ui-rule:#dfd3cc;--letter-ui-muted:#68585e}
+html[data-theme~="dark"]:has(#why-free.signed-letter){--letter-chrome:#1b171aee;--letter-chrome-ink:#f3e4d9;--letter-menu:#35212c;--letter-ui-surface:#292127;--letter-ui-rule:#59444e;--letter-ui-muted:#c5b3b6}
+html[data-shade="dim"]:has(#why-free.signed-letter){--letter-chrome:#282226ee;--letter-ui-surface:#342b30}
+html[data-shade="epaper"]:has(#why-free.signed-letter){--letter-chrome:#fff;--letter-chrome-ink:#111;--letter-menu:#fff;--letter-ui-surface:#fff;--letter-ui-rule:#777;--letter-ui-muted:#333}
+@media screen{
+html:has(#why-free.signed-letter),html body:has(#why-free.signed-letter){background:var(--letter-chrome)}
+#why-free :is(p,li,dd){line-height:1.75}
+#why-free :is(h1,h2){font-weight:400;letter-spacing:-.025em}
+#why-free h1{line-height:1.07}
+#why-free h2{font-size:clamp(34px,3.2vw,44px)!important;line-height:1.13!important;margin-bottom:32px}
+#why-free h3{font-weight:500;letter-spacing:-.015em}
+#why-free .letter-opening{padding-bottom:56px}
+#why-free .letter-opening::before{border-radius:32px}
+#why-free .letter-portrait{border-radius:26px;box-shadow:0 24px 56px -25px #28111d70}
+#why-free .letter-portrait img{border-radius:inherit}
+#why-free .letter-portrait picture{border-radius:inherit}
+#why-free .letter-byline{gap:16px 28px}
+#why-free .letter-byline b{font-weight:600}
+#why-free #letter-share{min-height:44px;margin:20px 0 24px;gap:6px}
+#why-free #letter-share .rcm-share-btn{width:44px;height:44px;min-width:44px;min-height:44px;color:#fff2dc!important;background:#ffffff12;border-color:#edd8ce55;transition:transform 150ms cubic-bezier(.22,1,.36,1)}
+#why-free #letter-share .rcm-share-btn svg{width:17px;height:17px}
+#why-free #letter-share .rcm-share-btn:focus-visible{outline:2px solid #f0d09c;outline-offset:3px;box-shadow:none}
+#why-free #letter-share .rcm-share-btn:active{transform:scale(.94)}
+#why-free .leaf-motion-toggle{right:2px;bottom:22px;background:#ffffff0a;transition:transform 150ms cubic-bezier(.22,1,.36,1)}
+#why-free .leaf-motion-toggle:active{transform:scale(.94)}
+#why-free .letter-proof{margin:32px auto 64px;padding:32px 36px;border:1px solid var(--rule);border-radius:28px;background:var(--panel);gap:32px;box-shadow:0 12px 36px -32px #35202b30}
+#why-free .letter-stat-number{font-size:52px;font-weight:400;letter-spacing:-.035em;min-width:0}
+#why-free .letter-stat-label{font-size:15px;font-weight:600;line-height:1.45;margin-top:10px}
+#why-free .letter-stat-sub{font-size:13px;line-height:1.6}
+#why-free .why-summary{max-width:800px;margin-bottom:80px;padding:30px 32px;border:0;border-radius:28px;background:var(--wash)}
+#why-free .why-summary p{font-size:18px;line-height:1.75}
+#why-free .why-chips{gap:10px 20px;margin-top:22px}
+#why-free .why-chip{font-size:12px;font-weight:600}
+#why-free .letter-reading{grid-template-columns:200px minmax(0,1fr);gap:72px}
+#why-free .letter-nav{top:88px;padding:16px;border:1px solid var(--rule);border-radius:22px;background:var(--panel);max-height:calc(100svh - 112px);overflow:auto}
+#why-free .letter-nav p{font-size:11px;letter-spacing:.12em;color:var(--quiet);padding:6px 10px;margin-bottom:8px}
+#why-free .letter-nav a{border:0;border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.45;min-height:44px;margin-top:3px}
+#why-free .letter-nav a[aria-current]{background:var(--wash);text-decoration:none;color:var(--accent);font-weight:600}
+#why-free .letter-act{padding:12px 0 64px;margin-bottom:44px}
+#why-free .letter-topic{margin-bottom:44px}
+#why-free .letter-topic>div>p{max-width:65ch}
+#why-free .why-gist{font-size:16px;line-height:1.7;font-weight:400;margin-bottom:20px}
+#why-free .letter-kicker{letter-spacing:.15em;font-weight:600}
+#why-free :is(.letter-pull,.why-quote){font-weight:400;font-size:32px;line-height:1.4;margin-top:44px;margin-bottom:40px}
+#why-free .letter-disclosure{border-radius:24px;box-shadow:0 16px 44px -36px #35202b44;margin-bottom:40px}
+#why-free .letter-disclosure h3{padding:18px 26px;letter-spacing:.13em}
+#why-free .letter-disclosure dl>div{padding:24px 26px}
+#why-free .letter-disclosure dt{font-weight:600}
+#why-free .letter-disclosure dd{font-size:16px;line-height:1.7}
+#why-free .letter-pledges{display:block;margin:28px 0}
+#why-free .letter-pledges li{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:22px;border-top:1px solid var(--rule);padding:24px 0;font-size:18px;line-height:1.65}
+#why-free .letter-pledges>li::before{font-size:44px;line-height:1.05;margin:0;font-weight:400}
+#why-free .letter-checks{gap:18px;margin:30px 0}
+#why-free .letter-checks li{padding:26px;border-radius:24px;font-size:17px;line-height:1.7;border-color:var(--rule);box-shadow:0 8px 26px -26px #35202b44}
+#why-free .letter-checks>li::before{font-weight:600;letter-spacing:.09em;margin-bottom:14px}
+#why-free .letter-advocacies{gap:0 28px}
+#why-free .letter-advocacies li{padding:24px 0;font-size:16px;line-height:1.75}
+#why-free .letter-advocacies b{font-weight:600}
+#why-free .letter-closing{max-width:1236px;margin:40px auto 0;padding:56px 28px;border-radius:32px;background:var(--band)}
+#why-free .letter-closing-inner{max-width:1180px}
+#why-free .letter-closing h3{color:#fff2dc;font-weight:400;letter-spacing:-.02em}
+#why-free .letter-closing :is(.why-gist,p){color:#efded6}
+#why-free .letter-actions{gap:16px;margin:30px 0}
+#why-free .letter-actions a{border-radius:22px;padding:24px;background:#ffffff06;border-color:#bd9d9f;transition:transform 180ms cubic-bezier(.22,1,.36,1);color:#fff2dc}
+#why-free .letter-actions b{font-weight:600;font-size:18px;margin-bottom:12px}
+#why-free .letter-actions a:active{transform:scale(.985)}
+#why-free .letter-closing .why-quote{color:#fff2dc;font-weight:400;margin-top:48px}
+#why-free .letter-closing .letter-signature{width:170px}
+html:has(#why-free.signed-letter) .site-header.rcm-nav{background:var(--letter-chrome)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:none!important;border-bottom:1px solid var(--letter-ui-rule)!important}
+html:has(#why-free.signed-letter) .site-header :is(.brand,.rcm-dt,.rcm-nav-btn){color:var(--letter-chrome-ink)!important}
+html:has(#why-free.signed-letter) .site-header :is(.brand,.rcm-dt){font-weight:600!important;letter-spacing:.045em!important}
+html:has(#why-free.signed-letter) .site-header .rcm-dt{height:44px}
+html:has(#why-free.signed-letter) .rcm-nav-cur{color:var(--letter-chrome-ink);background:color-mix(in srgb,var(--letter-chrome-ink) 6%,transparent);border-color:var(--letter-ui-rule);letter-spacing:.08em}
+html:has(#why-free.signed-letter) .rcm-beacon{--bc:135,77,91!important}
+html:has(#why-free.signed-letter) .rcm-beacon i{animation:none!important;opacity:0!important}
+html:has(#why-free.signed-letter) .site-header :is(.rcm-dp,.rcm-nav-panel){background:var(--letter-menu)!important;border-color:#b48d9970;box-shadow:0 20px 56px -16px #24131f55}
+html:has(#why-free.signed-letter) .rsn-host .rsn-g{--g:#efd3a2}
+html:has(#why-free.signed-letter) .rsn-host :is(.rsn-card,.rsn-more){animation:none!important}
+html:has(#why-free.signed-letter) .rsn-host .rsn-ic{border-radius:12px}
+html:has(#why-free.signed-letter) body>.float-controls .float-btn{background:#572b3c;color:#fff2dc;box-shadow:0 5px 18px #381b3030}
+html:has(#why-free.signed-letter) body>.float-controls .float-btn.active{background:#875d3c;color:#fff5e8}
+html:has(#why-free.signed-letter) #rc-appearance{background:var(--letter-ui-surface);color:var(--letter-chrome-ink);border-color:var(--letter-ui-rule);border-radius:24px;box-shadow:0 18px 48px #26182026}
+html:has(#why-free.signed-letter) #rc-appearance button{border-color:var(--letter-ui-rule);border-radius:12px}
+html:has(#why-free.signed-letter) #rc-appearance button[aria-pressed="true"]{background:#783e53;border-color:#783e53;color:#fff}
+html:has(#why-free.signed-letter) body>footer.guide-footer{color:var(--letter-ui-muted)!important;border-color:var(--letter-ui-rule)!important;margin-top:32px!important;padding-top:28px!important}
+@media(hover:hover) and (pointer:fine){
+#why-free .letter-nav a:hover{background:var(--wash)}
+#why-free .letter-actions a:hover{transform:translateY(-2px);background:#ffffff0d}
+#why-free #letter-share .rcm-share-btn:hover{transform:translateY(-1px);background:#ffffff20;color:#fff2dc!important}
+#why-free .leaf-motion-toggle:hover{background:#ffffff15}
+}
+@media(min-width:641px){
+html:has(#why-free.signed-letter) .rcm-dg.open .rcm-dp{animation:letter-menu-in 180ms cubic-bezier(.22,1,.36,1)}
+@keyframes letter-menu-in{from{opacity:0;transform:translateX(calc(-50% + var(--dx,0px))) translateY(-5px)}to{opacity:1;transform:translateX(calc(-50% + var(--dx,0px))) translateY(0)}}
+}
+@media(max-width:1050px){#why-free .letter-reading{grid-template-columns:170px minmax(0,1fr);gap:36px}#why-free .letter-proof{padding:28px;gap:24px}#why-free .letter-stat-number{font-size:46px}}
+@media(max-width:1023px){
+#why-free .letter-reading{display:block}
+#why-free .letter-nav{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:52px;padding:18px}
+#why-free .letter-nav p{grid-column:1/-1;margin-bottom:2px}
+#why-free .letter-nav a{margin:0}
+#why-free .letter-proof{grid-template-columns:repeat(2,minmax(0,1fr));padding:28px;gap:28px 24px;margin-bottom:44px}
+#why-free .why-summary{margin-bottom:44px;padding:26px;border-radius:24px}
+#why-free .letter-act{padding-bottom:36px;margin-bottom:32px}
+#why-free .letter-topic{margin-bottom:32px}
+#why-free .letter-closing{margin:32px -8px 0;padding:36px 24px;border-radius:26px}
+#why-free .letter-disclosure dl>div{padding:22px}
+}
+@media(max-width:700px){
+#why-free.signed-letter{padding-left:24px;padding-right:24px;padding-bottom:24px}
+#why-free .letter-opening{gap:30px;padding-bottom:46px}
+#why-free .letter-opening::before{inset:-16px -12px 12px;border-radius:26px}
+#why-free .letter-portrait{width:min(100%,320px);border-radius:22px}
+#why-free .letter-opening h1{font-size:clamp(37px,9.7vw,48px);line-height:1.08}
+#why-free .letter-byline{gap:12px}
+#why-free #letter-share{min-height:94px}
+#why-free .letter-stat-number{font-size:42px}
+#why-free .letter-stat-label{font-size:14px}
+#why-free .letter-stat-sub{font-size:12px}
+#why-free .letter-disclosure{border-radius:22px}
+#why-free .letter-disclosure h3{padding:16px 22px}
+#why-free .letter-checks li{padding:24px;border-radius:22px}
+#why-free .letter-pledges li{grid-template-columns:38px minmax(0,1fr);gap:16px;padding:22px 0;font-size:17px}
+#why-free .letter-pledges>li::before{font-size:38px}
+#why-free .letter-actions a{padding:24px;border-radius:20px}
+html[data-text-size="130"] #why-free #letter-share{min-height:144px}
+}
+@media(max-width:380px){#why-free .letter-nav{grid-template-columns:1fr}#why-free .letter-nav p{grid-column:1}#why-free .letter-proof{padding:24px 20px;gap:24px 18px}html[data-text-size="115"] #why-free #letter-share{min-height:144px}}
+html[data-shade="epaper"] #why-free :is(.letter-proof,.letter-disclosure,.letter-checks li){box-shadow:none}
+html[data-shade="epaper"] #why-free .letter-disclosure h3{background:#fff;color:#111;border-bottom:1px solid #777}
+html[data-shade="epaper"] #why-free #letter-share .rcm-share-btn{color:#111!important;background:#fff;border-color:#777}
+html[data-shade="epaper"] #why-free .letter-closing{background:#fff;color:#111;border:1px solid #777}
+html[data-shade="epaper"] #why-free .letter-closing :is(h3,p,a,.why-quote){color:#111}
+html[data-shade="epaper"]:has(#why-free.signed-letter) .site-header :is(.rcm-dp,.rcm-nav-panel){background:#fff!important;color:#111}
+html[data-shade="epaper"]:has(#why-free.signed-letter) .rsn-host :is(.rsn-card,.rsn-nl,.rsn-nh,.rsn-gt,.rsn-trk){color:#111!important;--g:#111}
+html[data-shade="epaper"]:has(#why-free.signed-letter) .site-header{backdrop-filter:none!important}
+@media(prefers-reduced-motion:reduce){#why-free :is(.letter-actions a,.rcm-share-btn,.leaf-motion-toggle){transition:none!important}html:has(#why-free.signed-letter) .rcm-dg.open .rcm-dp{animation:none!important}}
+}
+
+@media screen{
+#why-free.signed-letter{container-type:inline-size;padding-bottom:28px}
+@container(max-width:300px){#why-free .letter-proof{grid-template-columns:1fr}}
+@media(max-width:380px){#why-free .letter-proof{grid-template-columns:1fr}}
+@media(max-width:700px){html[data-text-size="130"] #why-free .letter-proof{grid-template-columns:1fr}}
+}
+@media screen{
+html:has(#why-free.signed-letter) body>footer.guide-footer :is(p,strong,a){color:inherit!important}
+html[data-shade="epaper"]:has(#why-free.signed-letter) .rsn-host .rsn-g{--g:#111}
+html[data-shade="epaper"]:has(#why-free.signed-letter) .rsn-host .rsn-more{color:#111;background:#fff;border-color:#777}
+html[data-shade="epaper"]:has(#why-free.signed-letter) body>.float-controls .float-btn{background:#fff;color:#111;border:1px solid #777;box-shadow:none}
+html[data-shade="epaper"]:has(#why-free.signed-letter) #rc-appearance button[aria-pressed="true"]{background:#111;color:#fff;border-color:#111}
+}
+@media screen{
+html:has(#why-free.signed-letter) .site-header.rcm-open::before{content:'';position:absolute;inset:0;z-index:2;background:var(--letter-ui-surface);pointer-events:none}
+html:has(#why-free.signed-letter) .site-header .rcm-dg.open .rcm-dt{background:color-mix(in srgb,var(--letter-chrome-ink) 6%,transparent)}
+}
+/* Match the local serif's advance width while the display font loads. */
+@font-face{font-family:'Letter Serif Fallback';src:local('Georgia');size-adjust:95.6%}
+#why-free :is(h1,h2,h3,.letter-stat-number,.letter-pull,.why-quote){font-family:'Newsreader','Letter Serif Fallback',Georgia,serif}
+#why-free .letter-pledges>li::before{font-family:'Newsreader','Letter Serif Fallback',Georgia,serif}

@@ -2014,7 +2014,7 @@ A MIMS/Lexi-style drug reference for clinicians, generated — never hand-edit `
 
 ## Why this site is free (`/why-free`, Dec 2 2026)
 
-`why-free.html` is the signed author letter: Newsreader display type, Public Sans body, portrait opening,
+`why-free.html` is the signed author letter: Newsreader display type, native system sans body (Public Sans fallback), portrait opening,
 four acts, disclosure statement, five pledges, four accuracy checks, six advocacy tiles, and a navy help band.
 All original prose is preserved verbatim. Styles and progressive enhancements are scoped in
 `assets/why-free-letter.css` and `assets/why-free-letter.js`. The portrait has 960×1200 WebP/JPEG and a
@@ -2023,6 +2023,18 @@ navy/white handwriting. Share card: `images/og/why-free.jpg` (1200×630). The st
 the reserved hero slot. The first visit defaults to Light through a pre-paint script outside the generated
 theme block; saved appearance choices win. Number reels run once on scroll using only transform/opacity,
 and are off for reduced motion or E-paper. All final values remain readable without JavaScript.
+
+The page's autumn palette is scoped to this page, including its header/menu, controls, cards and footer. The burgundy
+hero uses ivory type; the rest of the letter uses warm neutral surfaces and burgundy accents, with coordinated
+Light/Dim/Dark/E-paper palettes. Navigation becomes a simple two-column top list below 1024 px (one column on small
+phones); share controls have reserved 44/94/144 px slots as needed for text size. Print stays a black-on-white letter.
+
+The opening signature reuses the original filled path through a transform-only mask reveal (2.95 seconds total).
+The six decorative maple leaves receive independently randomized airflow, drag, updrafts and flutter in
+`startLeafWind()` in `assets/why-free-letter.js`; keyframes use only transform/opacity, run once for about 24–31 seconds,
+and pause offscreen or in hidden tabs. An accessible Pause/Resume button is created only when wind is enabled.
+Reduced motion, E-paper, printing and width changes finish motion without replay; no-JS shows complete static artwork.
+The pre-paint opt-in stays outside the generated theme block. CSS/JS query versions refresh browser caches on publish.
 
 `generate_home_stats.py` writes both the homepage HOME-PROOF block and the letter's WHY-LETTER-PROOF
 block from the same `counts()` result, including in the existing sitemap workflow after each push.
