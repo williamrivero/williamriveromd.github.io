@@ -245,12 +245,13 @@
     xbtn.className = 'atl-x atl-' + k; xbtn.setAttribute('aria-label', 'Close ' + s.name.toLowerCase()); xbtn.focus();
   }
   function side(k, conf) {
-    var tab = D.createElement('button'); tab.type = 'button'; tab.className = 'atl-tab atl-tab-' + k;
+    var existingTab = LOCATOR && D.getElementById('lc-tab-' + k);
+    var tab = existingTab || D.createElement('button'); tab.type = 'button'; tab.className = 'atl-tab atl-tab-' + k;
     tab.style.setProperty('--atl-c', CONF.color); tab.style.setProperty('--atl-top', conf[2]);
     tab.setAttribute('aria-expanded', 'false'); tab.setAttribute('aria-label', 'Open ' + conf[1].toLowerCase());
     tab.innerHTML = '<span>' + conf[1] + '</span>' + ARROW[k];
     tab.addEventListener('click', function () { open(k); });
-    D.body.appendChild(tab);
+    if (!existingTab) D.body.appendChild(tab);
     var pb = D.createElement('button'); pb.type = 'button'; pb.setAttribute('aria-expanded', 'false');
     pb.setAttribute('aria-label', 'Open ' + conf[1].toLowerCase()); pb.style.display = 'none';
     pb.innerHTML = (k === 'l' ? PICON.l : '') + '<span>' + (conf[3] || conf[1]) + '</span>' + (k === 'r' ? PICON.r : '');

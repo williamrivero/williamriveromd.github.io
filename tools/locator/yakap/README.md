@@ -8,7 +8,7 @@ python3.13 tools/locator/yakap/build.py --check
 ```
 
 Both generated files contain `{meta,records}`. The full file has named records;
-the compact index has `[id,name,city,"yakap"]` rows. No fingerprinting occurs here.
+the compact index has `[id,name,city,"yakap",province,region,address]` rows. No fingerprinting occurs here.
 `data/locator/yakap/records.json` is the committed source of truth. The builder
 has no network access and does not need the original PDF or geocoding cache.
 
@@ -52,3 +52,12 @@ facility-specific service claims are derived from this list.
 The PDF and extraction intermediates are not retained in this owned directory;
 `source.json` preserves the URL, SHA-256, document date, count, and headings.
 PhilHealth's disclaimer allows educational/informational reproduction.
+
+Search-scope audit (December 3, 2026): the first four index columns remain
+compatible; province, region, and published address are now appended so lazy
+and full searches have the same published geographic fields. Nulls and source
+spelling are preserved. Rebuild with the command above, then run
+`node tools/locator/test_search_scope.cjs`. Cebu Street in Manila/Taguig and
+New Cebu in President Roxas are legitimate address matches, not shifted PDF
+columns; the UI must distinguish these from city/province matches. Source
+headings for independent cities are not silently replaced with Cebu province.

@@ -77,7 +77,7 @@ def build():
   published_note='Multiple documents and undated live pages: no single publication date. Exact document dates are null when not published; URL upload dates are not substituted.',
   location_note='loc_verified describes official office-address evidence. Only records with nonnull x,y may be mapped. Do not infer a city-hall pin, distance, or desk entrance from an LGU name.')
  return {'assist-local.json':{'meta':meta,'records':rows,'lookup':lookup},
-         'assist-local-index.json':[[r['id'],r['n'],r['c'],'assist-local'] for r in rows]}
+         'assist-local-index.json':[[r['id'],r['n'],r['c'],'assist-local',r['p'],r['r'],r['a']] for r in rows]}
 
 def main():
  parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()

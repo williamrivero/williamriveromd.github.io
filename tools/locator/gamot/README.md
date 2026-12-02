@@ -43,7 +43,7 @@ localities retain null coordinates. Review geocodes before building.
 ## Output contract and UI integration
 
 Both outputs have `{meta, records}` envelopes. The full records are objects;
-the compact index rows are `[id, name, city, "gamot"]`. IDs use a truncated
+the compact index rows are `[id, name, city, "gamot", province, region, address]`. IDs use a truncated
 SHA-256 of published name/address/city/province/region, stable across input
 reordering. An identical duplicate row gets an occurrence suffix. Source rows
 3248 and 3249 are identical and both remain present; do not silently drop them.
@@ -78,3 +78,12 @@ Geographic reuse: municipality geometry is from Philippines JSON Maps v1.1.1,
 MIT, copyright James Faeldon (notice in `data/locator/gamot/geo-license.txt`).
 Reviewed locator/Nominatim points are derived from OpenStreetMap, ODbL 1.0,
 © OpenStreetMap contributors. Preserve that attribution when displaying points.
+
+Search-scope audit (December 3, 2026): the first four index columns remain
+compatible; province, region, and published address are now appended so lazy
+and full searches have the same published geographic fields. Nulls and source
+spelling are preserved. Rebuild with the command above, then run
+`node tools/locator/test_search_scope.cjs`. Cebu Street in Manila/Taguig and
+New Cebu in President Roxas are legitimate address matches, not shifted PDF
+columns; the UI must distinguish these from city/province matches. Source
+headings for independent cities are not silently replaced with Cebu province.

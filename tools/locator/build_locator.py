@@ -204,6 +204,10 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
         f'<span class="lc-show-label">{label}</span><span class="lc-show-count"></span></button>'
         f'<button type="button" class="lc-linkbtn" aria-label="Show only {label}">Only</button></div>'
         for key, label in show_types)
+    tab_arrow = icon('<path d="M15 6l-6 6 6 6"/>')
+    pull_tabs = "".join(
+        f'<button type="button" id="lc-tab-{side}" class="atl-tab atl-tab-{side}" aria-controls="lc-{target}" aria-expanded="false" aria-label="Open {label.lower()}"><span>{label}</span>{tab_arrow}</button>'
+        for side, target, label in [("l", "centers", "Centers"), ("r", "details", "Filters")])
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
 <div class="lc-app" id="lc-app">
@@ -228,7 +232,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 
   </section></section>
   <a class="lc-skip" href="#lc-listhead">Skip the map</a>
-  <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">
+  <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">{pull_tabs}
     <div id="lc-map"></div>
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
 

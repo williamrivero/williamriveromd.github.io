@@ -86,7 +86,7 @@ def build():
                              'ukey can collide across branches; do not merge ambiguous keys without address verification.',
                              'No medicine stock, particular medicines, YAKAP status or current accreditation status inferred.'])
     return {'gamot.json':dict(meta=meta,records=records),
-            'gamot-index.json':dict(meta=meta,records=[[r['id'],r['n'],r['c'],'gamot'] for r in records])}
+            'gamot-index.json':dict(meta=meta,records=[[r['id'],r['n'],r['c'],'gamot',r['p'],r['r'],r['a']] for r in records])}
 
 
 def main():

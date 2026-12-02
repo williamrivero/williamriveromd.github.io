@@ -38,7 +38,7 @@ def build():
         license_note='PhilHealth permits reproduction of information for educational or informative purposes: https://www.philhealth.gov.ph/disclaimer/ . Approximate geocoding uses MIT-licensed PSGC boundaries from faeldon/philippines-json-maps.',
         coverage='Nationwide; all 4,138 entries in the September 30, 2026 official list. Geocoding coverage is partial; unlocated records remain searchable.',
         count=len(records),precision_counts={'p':counts['p'],'a':counts['a'],'null':counts[None]})
-    return {'yakap.json':{'meta':meta,'records':records},'yakap-index.json':{'meta':meta,'records':[[r['id'],r['n'],r['c'],'yakap'] for r in records]}}
+    return {'yakap.json':{'meta':meta,'records':records},'yakap-index.json':{'meta':meta,'records':[[r['id'],r['n'],r['c'],'yakap',r['p'],r['r'],r['a']] for r in records]}}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()

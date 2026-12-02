@@ -866,10 +866,7 @@
   function openList() { window.dispatchEvent(new CustomEvent("lc:search")); }
   function phoneDrawers() {
     el.area.checked = true;
-    var wrap = document.querySelector(".lc-mapwrap");
-    function placeTabs() { document.querySelectorAll("body > .atl-tab").forEach(function(tab) { wrap.appendChild(tab); }); }
-    placeTabs();
-    new MutationObserver(placeTabs).observe(document.body, {childList:true});
+
   }
   // ── map (MapLibre GL JS, loaded after first paint) ───────────────────────────────────────────────────────
   function isDark() { return /(^|\s)dark(\s|$)/.test(document.documentElement.getAttribute("data-theme") || ""); }
