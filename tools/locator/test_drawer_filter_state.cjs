@@ -77,7 +77,7 @@ const tick=w=>new Promise(resolve=>w.setTimeout(resolve,15));
  }
  assert.match(css,/#lc-app #lc-show\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
  assert.match(css,/#lc-centers,#lc-details\{position:absolute!important;top:0!important;bottom:0!important;height:100%!important/);
- assert.match(css,/height:calc\(100vh - 137px\);height:calc\(100dvh - 137px\)/);
+ assert.match(css,/height:calc\(100vh - 56px - var\(--lc-hero-height\)\);height:calc\(100dvh - 56px - var\(--lc-hero-height\)\)/);
  assert.match(css,/-webkit-fill-available/);
  console.log('PASS: all six widths; every Only and HD+YAKAP/HD+GAMOT/YAKAP+GAMOT; repeated button, Back, map closes; results/count/URL/source; explicit history; prepaint CSS contracts.');
 })().catch(error=>{console.error(error);process.exitCode=1});

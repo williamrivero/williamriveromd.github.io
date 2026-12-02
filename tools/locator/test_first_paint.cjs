@@ -4,7 +4,38 @@ const fs = require('node:fs');
 const {JSDOM} = require('jsdom');
 const html = fs.readFileSync('kidney-care/index.html', 'utf8');
 const atlas = fs.readFileSync('assets/atlas-tools.js', 'utf8');
-const css = fs.readFileSync('assets/locator.css', 'utf8');
+const page = new JSDOM(html).window.document;
+const cssPath = page.querySelector('link[href^="/assets/locator."]').getAttribute('href');
+const css = fs.readFileSync('.' + cssPath, 'utf8');
+const sheet = new JSDOM('<style>' + css + '</style>').window.document.styleSheets[0];
+const rule = selector => [...sheet.cssRules].filter(r => r.selectorText === selector).at(-1).style;
+assert.equal(rule('main.lc-main').getPropertyValue('overflow-x'), 'clip');
+assert.equal(rule('.w-hero.lc-hero').overflow, 'clip');
+assert.equal(rule('.w-hero.lc-hero').height, 'auto');
+const inner = rule('.w-hero.lc-hero>.in');
+assert.equal(inner.display, 'grid');
+assert.equal(inner.getPropertyValue('grid-template-columns'), 'minmax(0,1fr)');
+assert.equal(inner.getPropertyValue('grid-template-rows'), '36px 44px auto');
+assert.equal(inner.height, 'auto');
+assert.equal(36 + 44 + 20 + 2 * 4 + 2 * 8 + 1, 125);
+assert.equal(rule('body:has(#lc-app)').getPropertyValue('--lc-hero-height'), '125px');
+assert.equal(rule('body:has(.lc-hero-counts[open])').getPropertyValue('--lc-hero-height'), '181px');
+const quick = rule('.w-hero.lc-hero .lc-quick');
+assert.equal(quick.width, '100%');
+assert.equal(quick.getPropertyValue('overflow-x'), 'auto');
+assert.equal(quick.getPropertyValue('scroll-snap-type'), 'x proximity');
+assert.equal(quick.getPropertyValue('pointer-events'), 'auto');
+assert.equal(rule('#lc-app').overflow, 'clip');
+assert.equal(rule('#lc-app>.lc-mapwrap').overflow, 'clip');
+const closed = rule('#lc-centers.atl-drw:not(.atl-open),#lc-details.atl-drw:not(.atl-open)');
+assert.equal(closed.visibility, 'hidden');
+assert.equal(closed.transform, 'none');
+assert.equal(page.querySelector('.lc-quick button').id, 'lc-qs-dialysis');
+for (const id of ['lc-centers','lc-details']) {
+  assert.ok(page.getElementById(id).hasAttribute('inert'));
+  assert.equal(page.getElementById(id).getAttribute('aria-hidden'), 'true');
+}
+
 for (const width of [390, 768, 820, 1024, 1180, 1440]) {
   for (const touch of [false, true]) {
     const dom = new JSDOM(html, {url:'https://preview.pages.dev/kidney-care/', runScripts:'outside-only'});
@@ -29,7 +60,7 @@ for (const width of [390, 768, 820, 1024, 1180, 1440]) {
   }
 }
 assert.match(css, /#lc-centers,#lc-details\{position:absolute!important/);
-assert.match(css, /height:calc\(100vh - 137px\);height:calc\(100dvh - 137px\);min-height:0/);
+assert.match(css, /height:calc\(100vh - 56px - var\(--lc-hero-height\)\);height:calc\(100dvh - 56px - var\(--lc-hero-height\)\);min-height:0/);
 assert.match(css, /#lc-list \.lc-card\{height: min\(560px,70dvh\);overflow:auto/);
 assert.ok(!css.includes('(pointer:coarse) and (max-width:1440px)'));
 console.log('PASS: SSR tabs reused in place; drawer lifecycle at all six widths with fine/touch pointers; CSS geometry contracts.');

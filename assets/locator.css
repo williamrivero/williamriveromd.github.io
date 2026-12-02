@@ -512,7 +512,6 @@ html[data-shade=epaper] .lc-card-expanded .lc-centers{animation:none}
 #lc-centers.atl-drw:not(.atl-open),#lc-details.atl-drw:not(.atl-open){visibility:hidden}
 .lc-card,.lc-expanded-dialog{overflow-wrap:anywhere}
 @media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){
- .w-hero.lc-hero,.w-hero.lc-hero>.in{overflow:visible}
  html .w-hero.lc-hero h1{font-size:24px!important;line-height:30px!important}
  .lc-quick{height:44px;min-height:44px}
  .lc-quick .lc-btn{font-size:11px;padding:0 8px}
@@ -546,11 +545,7 @@ html[data-shade=epaper] .lc-card-expanded .lc-centers{animation:none}
 .lc-about-fold>summary{cursor:pointer;min-height:44px;font-weight:700;color:var(--text)}
 .lc-about-fold:not([open])>.lc-about{display:none}
 @media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){
- /* 56px site header + 81px title/one scrolling shortcut row, reserved prepaint. */
- .w-hero.lc-hero{height:81px}
- .w-hero.lc-hero>.in{height:80px;overflow:hidden;padding:3px 12px!important}
- .lc-hero-counts{display:none}
- #lc-app{height:calc(100vh - 137px);height:calc(100dvh - 137px);min-height:0;isolation:isolate;z-index:0}
+ #lc-app{min-height:0;isolation:isolate;z-index:0}
  #lc-centers,#lc-details{position:absolute!important;top:0!important;bottom:0!important;height:100%!important;z-index:20!important;padding:56px 12px max(12px,env(safe-area-inset-bottom,0px))!important;width:min(86vw,360px)!important}
  #lc-app .atl-scrim{position:absolute;inset:0;z-index:15}
  #lc-app .atl-x{position:absolute;top:8px;z-index:30}
@@ -562,3 +557,24 @@ html[data-shade=epaper] .lc-card-expanded .lc-centers{animation:none}
   body:has(#lc-app){min-height:-webkit-fill-available}
  }
 }
+
+/* One prepaint geometry contract: 36px title + 44px shortcuts + 20px counts,
+   two 4px gaps + 16px padding + 1px border. Expanding counts reserves 56px. */
+body:has(#lc-app){--lc-hero-height:125px}
+body:has(.lc-hero-counts[open]){--lc-hero-height:181px}
+main.lc-main{overflow-x:clip;padding:0 0 24px}
+.w-hero.lc-hero{height:auto;min-height:var(--lc-hero-height);overflow:clip;box-sizing:border-box}
+.w-hero.lc-hero>.in{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:36px 44px auto;gap:4px;width:100%;max-width:none;min-width:0;height:auto;min-height:124px;padding:8px 12px!important;box-sizing:border-box;overflow:clip}
+.w-hero.lc-hero .w-tag,.w-hero.lc-hero .w-lead,.w-hero.lc-hero .w-float{display:none}
+html .w-hero.lc-hero h1{font-size:24px!important;line-height:36px!important;margin:0!important;white-space:normal!important}
+html .w-hero.lc-hero h1:after{display:none!important}
+.w-hero.lc-hero .lc-quick{width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;position:relative;z-index:2;pointer-events:auto}
+.lc-quick>.lc-btn{scroll-snap-align:start}
+.w-hero.lc-hero .lc-hero-counts{display:block;height:20px;min-width:0;margin:0}
+.w-hero.lc-hero .lc-hero-counts>summary{height:20px;line-height:20px}
+.w-hero.lc-hero .lc-hero-counts[open]{height:76px}
+.w-hero.lc-hero .lc-hero-counts .w-stats{display:none!important}
+.w-hero.lc-hero .lc-hero-counts[open] .w-stats{display:flex!important;position:static;width:100%;height:52px;min-height:52px;margin:4px 0 0!important;overflow-x:auto;scroll-snap-type:x proximity}
+#lc-app{height:calc(100vh - 56px - var(--lc-hero-height));height:calc(100dvh - 56px - var(--lc-hero-height));min-height:0;overflow:clip}
+#lc-app>.lc-mapwrap{width:100%;min-width:0;height:100%;overflow:clip}
+#lc-centers.atl-drw:not(.atl-open),#lc-details.atl-drw:not(.atl-open){visibility:hidden;pointer-events:none;transform:none}
