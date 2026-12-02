@@ -264,7 +264,9 @@ def page(data_name, meta, js, css):
     css_tags = f'<link rel="stylesheet" href="/assets/{css}">\n' + tcss
     cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
     tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
-            f'<script src="/assets/{js}" defer></script>')
+            f'<script src="/assets/{js}" defer></script>'
+            # Financial assistance layer: independent opt-in module.
+            '<script src="/assets/locator-financial-assistance.js?v=20261202" defer></script>')
     import patch_hero_wash
     rendered = bw.shell("kidney-centers/index.html", head, css_tags, hero + "\n" + app, tail)
     rendered = patch_hero_wash.title(rendered, "kidney-centers/index.html")

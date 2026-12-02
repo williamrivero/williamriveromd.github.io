@@ -379,6 +379,8 @@
     refreshMarkers();
     state.stack = null;
     if (state.here) c._d = km(state.here, c);
+    // Financial assistance layer: stable hospital identity for its opt-in badge.
+    el.card.dataset.centerId = c.id;
     el.card.innerHTML = cardHtml(c);
     el.card.hidden = false;
     el.panel.classList.add("lc-has-card");
@@ -399,6 +401,7 @@
     if (!state.selected) return;
     state.selected = null;
     refreshMarkers();
+    delete el.card.dataset.centerId; // Financial assistance: clear hospital identity.
     el.card.hidden = true; el.card.innerHTML = "";
     el.panel.classList.remove("lc-has-card");
     highlight(null, true);
@@ -675,7 +678,7 @@
   window.RCMLocator.onLayers(populationLayers);
   function showPopulation(point) {
     if (!popOn || !map || !map.getLayer("pop-fill")) return;
-    var markers = ["clusters", "pts", "zpts", "sel-pt", "selected-dot"].filter(function (id) { return !!map.getLayer(id); });
+    var markers = ["clusters", "pts", "zpts", "sel-pt", "selected-dot", "fa-clusters", "fa-points"].filter(function (id) { return !!map.getLayer(id); });
     if (map.queryRenderedFeatures(point, { layers: markers }).length) return;
     var features = map.queryRenderedFeatures(point, { layers: ["pop-fill", "pop-hatch"] });
     if (!features.length) { announce("No population area at this point. Move the map and try again."); return; }
@@ -690,13 +693,14 @@
   function initPopulation() {
     var slot = $("lc-layers");
     slot.hidden = false;
-    slot.innerHTML = '<button type="button" class="lc-chip" id="lc-pop-toggle" aria-pressed="false" aria-controls="lc-pop-options">Population</button>' +
+    // Financial assistance integration: preserve independently registered layer controls.
+    slot.insertAdjacentHTML("beforeend", '<button type="button" class="lc-chip" id="lc-pop-toggle" aria-pressed="false" aria-controls="lc-pop-options">Population</button>' +
       '<div id="lc-pop-options" hidden><div class="lc-pop-switch" role="group" aria-label="Population view">' +
       '<button type="button" class="lc-chip" id="lc-pop-ratio" aria-pressed="true">People per clinic</button>' +
       '<button type="button" class="lc-chip" id="lc-pop-total" aria-pressed="false">Population</button></div>' +
       '<div id="lc-pop-legend" class="lc-pop-legend" aria-label="Population legend"></div>' +
       '<p class="lc-pop-note">A rough guide to access, not a measure of need. Clinics near borders also serve neighboring areas. Counts clinics, not machines or slots.</p>' +
-      '<button type="button" class="lc-linkbtn" id="lc-pop-center">Area at map center</button></div>';
+      '<button type="button" class="lc-linkbtn" id="lc-pop-center">Area at map center</button></div>');
     function place() { (phoneMq.matches ? el.bar : el.map.parentNode).appendChild(slot); }
     place(); phoneMq.addEventListener("change", place);
     $("lc-pop-toggle").addEventListener("click", function () {
@@ -1031,6 +1035,7 @@
   }
   function closeStack() {
     state.stack = null;
+    delete el.card.dataset.centerId; // Financial assistance: clear hospital identity.
     el.card.hidden = true; el.card.innerHTML = "";
     el.panel.classList.remove("lc-has-card");
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); else el.listhead.focus();
