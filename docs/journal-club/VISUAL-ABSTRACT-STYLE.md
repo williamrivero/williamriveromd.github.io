@@ -49,9 +49,10 @@ space. Flat vector, two or three colors, no text inside the drawings, readable a
 
 ## Typography (clearer, the approved change)
 
-At the 1600 px design width: one font (Inter); title and column headers semibold and clearly larger than body; key numbers
-bold about 30 px; body at least 18 px regular, line-height about 1.35; nothing below 15 px anywhere (trust row, captions,
-footer included). One type scale used identically on every abstract. Labels semibold in the accent color, body in navy.
+At the 1600 px design width (set about 15% stronger than the first approved samples, Dr. Rivero's adjustment): one font
+(Inter); body about 20-21 px Medium (500), line-height about 1.35; nothing below about 17 px anywhere (trust row,
+captions, footer included); key numbers about 34 px ExtraBold; title, column headers and labels scaled the same and
+Semibold to Bold. One type scale used identically on every abstract. Labels semibold in the accent color, body in navy.
 Give text room by trimming empty space, never by shrinking type.
 
 ## Content rules
