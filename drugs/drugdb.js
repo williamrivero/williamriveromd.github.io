@@ -1039,26 +1039,24 @@ var fromIdx=false;try{var r=document.referrer&&new URL(document.referrer);fromId
 var CHEV_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
 var CHEV_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
 var LENS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
-var bar=document.createElement('div');bar.className='dn-bar no-print';bar.id='dn-bar';
+var bar=document.createElement('div');bar.className='nav-strip dn-bar no-print';bar.id='dn-bar';
 bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Drug Index navigation');
 bar.innerHTML='<div class="dn-in">'
- +'<a class="dn-back" href="'+home.u+'" aria-label="'+home.a+'">'+CHEV_L+'<span class="dn-back-t">'+home.t+'</span></a>'
+ +'<a class="nav-pill dn-back" href="'+home.u+'" aria-label="'+home.a+'">'+CHEV_L+'<span class="dn-back-t">'+home.t+'</span></a>'
  +'<span class="dn-div" aria-hidden="true"></span>'
- +'<div class="dn-cur"><span class="dn-sr">Current page: </span><strong class="dn-name">'+esc(name)+'</strong><span class="dn-sep" aria-hidden="true" hidden> · </span><span class="dn-sec"></span></div>'
- +'<div class="dn-search" role="search"><label class="dn-sr" for="dn-q">Search the Drug Index</label>'
- +'<span class="dn-sico">'+LENS+'</span>'
- +'<input id="dn-q" class="dn-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dn-res" aria-describedby="dn-st" placeholder="Search the Drug Index" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">'
- +'<kbd class="dn-kbd" aria-hidden="true">/</kbd>'
- +'<button type="button" class="dn-x" aria-label="Close search">&times;</button>'
- +'<div class="dn-pop" hidden><ul id="dn-res" class="dn-res" role="listbox" aria-label="Search results"></ul><p class="dn-empty" hidden></p></div>'
- +'<span id="dn-st" class="dn-sr" aria-live="polite"></span></div>'
- +'<button type="button" class="dn-sbtn" aria-label="Search the Drug Index" aria-expanded="false">'+LENS+'</button>'
- +(kind==='drug'?'<div class="dn-az" role="group" aria-label="A to Z"><a class="dn-prev" rel="prev" hidden>'+CHEV_L+'<span></span></a><a class="dn-next" rel="next" hidden><span></span>'+CHEV_R+'</a></div>':'')
+ +'<div class="dn-cur"><span class="dd-hidden">Current page: </span><strong class="dn-name">'+esc(name)+'</strong><span class="dn-sep" aria-hidden="true" hidden> · </span><span class="dn-sec"></span></div>'
+ +'<div class="dn-search" role="search"><label class="dd-hidden" for="dn-q">Search the Drug Index</label>'
+ +'<input id="dn-q" class="dn-q" type="search" aria-keyshortcuts="/" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dn-res" aria-describedby="dn-st" placeholder="Search the Drug Index" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">'
+ +'<button type="button" class="nav-pill dn-x" aria-label="Close search">&times;</button>'
+ +'<div class="dn-pop" hidden><ul id="dn-res" class="dd-results dd-list" role="listbox" aria-label="Search results"></ul><p class="dd-note" hidden></p></div>'
+ +'<span id="dn-st" class="dd-hidden" aria-live="polite"></span></div>'
+ +'<button type="button" class="nav-pill dn-sbtn" aria-label="Search the Drug Index" aria-expanded="false">'+LENS+'</button>'
+ +(kind==='drug'?'<div class="dn-az" role="group" aria-label="A to Z"><a class="nav-pill dn-prev" rel="prev" hidden>'+CHEV_L+'<span></span></a><a class="nav-pill dn-next" rel="next" hidden><span></span>'+CHEV_R+'</a></div>':'')
  +'</div>';
 document.body.appendChild(bar);
 if(getComputedStyle(bar).position!=='fixed'){bar.remove();return;}   /* stylesheet missing or stale: never show an unstyled bar */
 function $(c){return bar.querySelector(c);}
-var q=$('.dn-q'),pop=$('.dn-pop'),res=$('.dn-res'),emp=$('.dn-empty'),st=$('#dn-st'),sbtn=$('.dn-sbtn'),secEl=$('.dn-sec'),sepEl=$('.dn-sep');
+var q=$('.dn-q'),pop=$('.dn-pop'),res=$('#dn-res'),emp=$('.dn-pop .dd-note'),st=$('#dn-st'),sbtn=$('.dn-sbtn'),secEl=$('.dn-sec'),sepEl=$('.dn-sep');
 $('.dn-back').addEventListener('click',function(e){if(fromIdx&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();history.back();}});
 
 /* position under the site header: measured once (and on resize), never per scroll */
@@ -1115,7 +1113,7 @@ function match(d,t){if(d.sup)return smatch(d,t);var best=0,lab='',val='';
     (e.r||[]).forEach(function(x){var s=score(norm(x),t)*.9;if(s>best){best=s;lab='reg. no.';val=x;}});
     (e.m||[]).forEach(function(x){var s=score(norm(x),t)*.5;if(s>best){best=s;lab='company';val=x;}});}
   return best?{s:best,lab:lab,val:val}:null;}
-function hl(text,t){var i=text.toLowerCase().indexOf(t);if(!t||i<0)return esc(text);return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+t.length))+'</mark>'+esc(text.slice(i+t.length));}
+function hl(text,t){var i=text.toLowerCase().indexOf(t);if(!t||i<0)return esc(text);return esc(text.slice(0,i))+'<mark class="dd-hl">'+esc(text.slice(i,i+t.length))+'</mark>'+esc(text.slice(i+t.length));}
 function href(d){if(d.sup)return '/drugs/supplements/'+(d.p?encodeURIComponent(d.s)+'.html':'view.html?b='+encodeURIComponent(d.s));
   return '/drugs/'+encodeURIComponent(d.m&&d.mh?d.m:d.s)+'.html';}
 var MAX=8;
@@ -1128,10 +1126,10 @@ function run(){var raw=q.value.trim(),t=norm(raw);
     var main={};out.forEach(function(o){if(!o.d.sup&&!(o.d.m&&o.d.mh))main[o.d.s]=1;});   /* a variant spelling whose main page is already listed adds nothing */
     out=out.filter(function(o){return o.d.sup||!(o.d.m&&o.d.mh&&main[o.d.m]);});hits=out.slice(0,MAX);var tl=raw.toLowerCase();
     res.innerHTML=hits.map(function(o,i){var d=o.d,named=(o.lab==='generic'||o.lab==='supplement');
-      var why=(o.lab&&!named)?'<span class="dn-why">'+esc(o.lab)+': '+hl(o.val,tl)+'</span>':'';
+      var why=(o.lab&&!named)?'<span class="dd-why">'+esc(o.lab)+': '+hl(o.val,tl)+'</span>':'';
       var sub=d.sup?(d.i||[]).slice(0,3).join(' · ')||'Food supplement':(d.m&&d.mh?'Variant spelling of '+d.mn:(d.c||''));
       return '<li role="option" id="dn-o-'+i+'" aria-selected="false" data-i="'+i+'"><a href="'+href(d)+'" tabindex="-1">'+(named?hl(d.n,tl):esc(d.n))+
-        (d.m&&d.mh?' &rarr; '+esc(d.mn):'')+'</a>'+why+(sub?'<span class="dn-sub">'+esc(sub)+'</span>':'')+'</li>';}).join('');
+        (d.m&&d.mh?' &rarr; '+esc(d.mn):'')+'</a>'+why+(sub?'<span class="dd-sub">'+esc(sub)+'</span>':'')+'</li>';}).join('');
     emp.hidden=!!hits.length;
     if(!hits.length)emp.innerHTML='No drug, brand, company or supplement matches. A product missing here may not be registered with the FDA Philippines; check <a href="https://verification.fda.gov.ph" rel="noopener" target="_blank">verification.fda.gov.ph</a>.';
     pop.hidden=false;q.setAttribute('aria-expanded',hits.length?'true':'false');active=-1;q.removeAttribute('aria-activedescendant');
