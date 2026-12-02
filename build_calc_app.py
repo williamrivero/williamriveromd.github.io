@@ -397,17 +397,26 @@ def main():
     # The shared calculator UI is also used by the Dosis tool. Keep its saved shell current.
     drug_dir = REPO / "drugs"
     if (drug_dir / "scpwd-calculator.html").exists():
-        from generate_drug_pages import build_sw as drug_sw, offline_manifest as drug_manifest
-        # This calculator-only refresh must preserve the theme bootstrap already
-        # installed by patch_theme_modes.py after the full drug generator.
-        worker = drug_sw()
-        theme_re = re.compile(r"var RC_THEME=.*?;/\*rc-theme\*/")
+        # Refresh only this tool's shared UI. Rebuilding the whole Dosis worker here
+        # would lose its initialized data map and can name unbuilt Drug Index assets.
         existing_worker = drug_dir / "sw.js"
-        theme = theme_re.search(existing_worker.read_text()) if existing_worker.exists() else None
-        if theme and theme.group(0) != "var RC_THEME=null;/*rc-theme*/":
-            worker = theme_re.sub(lambda _m: theme.group(0), worker, count=1)
-        write(drug_dir / "sw.js", worker)
-        write(drug_dir / "offline-manifest.json", json.dumps(drug_manifest(drug_dir), separators=(",", ":")))
+        worker = existing_worker.read_text()
+        for ext, (url, _content) in ui_assets().items():
+            worker = re.sub(r"/assets/calc-ui\.[0-9a-f]+\." + ext, lambda _m: url, worker)
+        old_worker = existing_worker.read_text()
+        if worker != old_worker:
+            versionless = re.sub(r"var V='[^']+';", "var V='';", worker, count=1)
+            version = hashlib.sha1(versionless.encode()).hexdigest()[:10]
+            worker = re.sub(r"var V='[^']+';", lambda _m: "var V='" + version + "';", worker, count=1)
+        write(existing_worker, worker)
+        manifest_path = drug_dir / "offline-manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        raw = (drug_dir / "scpwd-calculator.html").read_bytes()
+        for row in manifest["pages"]:
+            if row[0] == "/drugs/scpwd-calculator":
+                row[1:] = [hashlib.sha1(raw).hexdigest()[:10], len(raw)]
+        manifest["h"] = hashlib.sha1(json.dumps(manifest["pages"], separators=(",", ":")).encode()).hexdigest()[:12]
+        write(manifest_path, json.dumps(manifest, separators=(",", ":")))
     print(f"Calculo: {len(texts)} pages · {len(changed)} file(s) {'would change' if a.check else 'changed'}")
     if a.check and changed:
         for c in changed[:20]:
