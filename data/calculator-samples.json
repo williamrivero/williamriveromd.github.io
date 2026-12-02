@@ -7099,15 +7099,26 @@
   "guides/calc-icd10-search": [
     {
       "unit": "",
-      "label": "Sample: ICD-10 Search",
+      "label": "Sample: Philippine diagnosis lookup — CKD stage 4, anemia of CKD, hyperkalemia and ESRD",
+      "click": [
+        "[data-mode=\"batch\"]"
+      ],
       "values": [
         {
-          "field": 0,
+          "selector": ".icd10-reference",
+          "value": "philhealth"
+        },
+        {
+          "selector": ".icd10-chapter-filter",
+          "value": "all"
+        },
+        {
+          "selector": ".icd10-input",
           "value": "N18.4"
         },
         {
-          "field": 1,
-          "value": "Anemia in CKD\nHyperkalemia\nESRD on hemodialysis"
+          "selector": ".icd10-batch-input",
+          "value": "Anemia of CKD\nHyperkalemia\nESRD on hemodialysis"
         }
       ],
       "run": [

@@ -321,6 +321,12 @@ def offline_manifest(texts: dict[Path, str]) -> dict:
         files.append(["/guides/" + p.stem, hashlib.sha1(raw).hexdigest()[:10], len(raw)])
         assets |= assets_of(p, t)
     assets.add(f"/assets/calc-app.js")
+    if any("icd10-search-widget" in text for text in texts.values()):
+        # The lazy lookup datasets are dependencies of the saved ICD-10 calculator.
+        manifest = REPO / "assets/icd10-manifest.json"
+        if manifest.exists():
+            assets.update(json.loads(manifest.read_text()).values())
+
     if (G / "calc-search-index.json").exists():   # the calculators index search (tools/calculators/build_calc_search_index.py)
         assets.add("/guides/calc-search-index.json")
     for a in sorted(assets):

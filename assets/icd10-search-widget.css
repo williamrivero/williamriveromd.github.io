@@ -677,3 +677,17 @@ html[data-theme="dark"] .icd10-batch-group .icd10-table thead th,
 body.dark-mode .icd10-batch-group .icd10-table thead th {
   background: transparent;
 }
+
+/* Reference/version controls and source notes share the existing widget shell. */
+.icd10-filters{display:flex;flex-wrap:wrap;gap:12px;padding:16px 18px 4px}
+.icd10-filters label{display:flex;flex:1 1 240px;flex-direction:column;gap:6px;font-size:13px;font-weight:700;min-width:0}
+.icd10-filters select{width:100%;max-width:100%;min-width:0;padding:10px;border:1px solid var(--border,#cbd5e1);border-radius:8px;background:var(--white,#fff);color:var(--text,#1e2a38);font:inherit;font-size:14px}
+.icd10-edition{padding:4px 18px;margin:8px 0;font-size:12.5px;line-height:1.6;color:var(--text-mid,#475569)}
+.icd10-badge{display:block;width:fit-content;margin-top:6px;font-size:11px;font-weight:700;padding:3px 7px;border:1px solid var(--border,#cbd5e1);border-radius:6px;line-height:1.5}
+.icd10-code-details{margin-top:8px;font-size:12.5px;line-height:1.6}
+.icd10-code-details summary{cursor:pointer;color:var(--teal,#1a6b72);font-weight:700;padding:4px 0}
+.icd10-code-notes section{margin:12px 0;border-top:1px solid var(--border,#cbd5e1);padding-top:10px}
+.icd10-code-notes p,.icd10-code-notes ul{margin:8px 0}
+.icd10-status{padding:0 18px 12px;line-height:1.5}
+.icd10-widget [hidden]{display:none!important}
+@media(max-width:600px){.icd10-filters{padding-left:12px;padding-right:12px}.icd10-edition{padding-left:12px;padding-right:12px}.icd10-table .icd10-chapter{font-size:11px}.icd10-table td{overflow-wrap:anywhere}}
