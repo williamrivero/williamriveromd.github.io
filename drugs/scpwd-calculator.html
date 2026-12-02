@@ -22,12 +22,13 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 }catch(e){}})();</script>
 <script src="/assets/theme.00f65dbc3f.js" defer></script>
 <!-- /rc-theme-boot -->
+
 <title>SC/PWD discount calculator: medicines and medical services · Renal Care Matters</title>
 <meta name="description" content="Compute the senior citizen or PWD price of a medicine or a medical service in the Philippines (doctor&#x27;s fee, lab test, dental care, hemodialysis, hospital bill with PhilHealth and HMO): VAT out where it applies, then 20% off. With the rules, what to bring, and sources.">
 
 <meta name="robots" content="index, follow">
 <meta name="generator" content="generate_drug_pages.py">
-<meta name="rcm-content-hash" content="0e0f30db25a2dd3e">
+<meta name="rcm-content-hash" content="110f3c8189b6c037">
 <link rel="canonical" href="https://renalcarematters.com/drugs/scpwd-calculator">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -54,8 +55,13 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <link rel="stylesheet" href="/drugs/drugdb.b2d8532bf6.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "@id": "https://renalcarematters.com/drugs/scpwd-calculator", "url": "https://renalcarematters.com/drugs/scpwd-calculator", "name": "Senior citizen and PWD discount calculator: medicines and medical services \u00b7 Drug Index", "applicationCategory": "HealthApplication", "dateModified": "2026-12-02", "inLanguage": "en", "audience": {"@type": "Audience", "audienceType": "Patients, care partners and pharmacists"}}</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"*.json"}}]},"eagerness":"moderate"}],"prerender":[{"urls":["/guides/","/drugs/","/"],"eagerness":"moderate"}]}</script>
+<!-- CALC-UI-START -->
+<link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
+<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
+<!-- CALC-UI-END -->
 </head>
-<body class="physician-mode single-mode dd-index-page sc-page">
+<body class="physician-mode single-mode dd-index-page sc-page" data-calc-app-link="/guides/calculators.html#calc-app">
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
   <nav class="header-nav" aria-label="Site"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/" class="is-current" aria-current="page">DRUGS</a><a href="/guides/calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.f268793612.js"></script>
@@ -63,14 +69,23 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 
 <section class="hero"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
 <div class="dd-crumb"><a href="/drugs/">Drug Index</a> · <a href="/drugs/interactions.html">Interaction checker</a> · <a href="/drugs/med-scheduler.html">Med Scheduler</a></div>
-<div class="hero-tag">Drug Database · Patients and pharmacists</div>
+<div class="hero-tag">Clinical calculator · Patients and pharmacists</div>
+<p><a class="hero-xlink" href="/guides/calculators.html">All calculators</a> · <a class="hero-xlink" href="/drugs/">Drug Index</a></p>
 <h1>SC/PWD discount calculator</h1>
 <p class="hero-sub">Senior citizens and persons with disability get 20% off, and pay no VAT, on medicines and on medical services: doctors’ fees, lab tests, dental care, dialysis and hospital bills. Enter the price to see what to pay, step by step, with the rule behind each step.</p>
 <div class="hero-meta"><span><strong>Last updated:</strong> <time class="dd-meta-time" datetime="2026-12-02">December 2, 2026</time></span></div>
 </div></div></div></section>
 <style>
 .sc-page .dd-wide{max-width:1180px}
-.sc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.sc-grid{display:block}
+.sc-form-wrap{min-width:0}
+.sc-page .sc-in{font-size:16px}
+.sc-page #sc-out{display:block;padding:0!important;border:0!important;background:transparent!important}
+.sc-page .sc-pay td+td{font-size:21px}
+.sc-page .sc-res{font-variant-numeric:tabular-nums}
+.sc-page .sc-lab,.sc-page .sc-form legend{text-transform:none;letter-spacing:0}
+.sc-page .sc-main .cv-out{max-height:calc(100dvh - 140px);overflow-y:auto}
+@media(max-width:1099px){.sc-page .sc-main .cv-out{max-height:85dvh}}
 @media (max-width:860px){.sc-grid{grid-template-columns:1fr}}
 .sc-form fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
 .sc-form legend,.sc-lab{display:block;font-weight:700;color:var(--text);margin:0 0 6px;font-size:15px}
@@ -118,8 +133,8 @@ html[data-theme="dark"] .sc-tag{color:#8fd3d9}
 @media print{.sc-form,.sc-page .dd-crumb{display:none!important}.sc-grid{grid-template-columns:1fr}}
 </style>
 <main class="container dd-wide sc-main" id="dd-sc">
-<div class="sc-grid">
-<section class="dd-ix-pick sc-form-wrap" aria-labelledby="sc-in-h">
+<div class="sc-grid calc-wrap" id="calculator">
+<section class="sc-form-wrap" aria-labelledby="sc-in-h">
 <h2 id="sc-in-h">Enter the purchase</h2>
 <p class="sc-for" id="sc-forname" hidden></p>
 <form id="sc-form" class="sc-form" novalidate>
@@ -132,12 +147,12 @@ html[data-theme="dark"] .sc-tag{color:#8fd3d9}
 <span class="sc-hint" id="sc-svc-h"></span>
 </div>
 <div class="sc-row" style="margin-top:16px">
-<label><span class="sc-lab" id="sc-p-l">Shelf price (₱)</span><input class="sc-in" id="sc-p" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 1120.00" aria-describedby="sc-p-h"></label>
+<label><span class="sc-lab" id="sc-p-l">Shelf price (₱)</span><input class="sc-in" id="sc-p" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 1120.00" aria-describedby="sc-p-h"></label>
 <label id="sc-q-wrap"><span class="sc-lab" id="sc-q-l">Quantity</span><input class="sc-in" id="sc-q" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
 </div>
 <span class="sc-hint" id="sc-p-h">The price per piece or pack as shown on the shelf, with VAT, the same price any customer pays.</span>
 <div id="sc-hospbox" hidden>
-<label style="display:block;margin-top:14px"><span class="sc-lab">Doctors’ professional fees (₱, optional)</span><input class="sc-in" id="sc-pf" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 10000.00"></label>
+<label style="display:block;margin-top:14px"><span class="sc-lab">Doctors’ professional fees (₱, optional)</span><input class="sc-in" id="sc-pf" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 10000.00"></label>
 <fieldset style="margin-top:14px"><legend>Does the hospital bill list 12% VAT?</legend><div class="sc-opts">
 <label class="sc-opt"><input type="radio" name="hv" value="no" checked><span>No<small>Hospital services are VAT-exempt</small></span></label><label class="sc-opt"><input type="radio" name="hv" value="yes"><span>Yes, a VAT line is shown<small>VAT is removed first</small></span></label>
 </div><span class="sc-hint">Hospital services are VAT-exempt, so most bills have no VAT. The 12% VAT exemption is deducted only when it applies; then it comes off as the price ÷ 1.12.<sup class="sc-cite"><a href="#src-nirc109" aria-label="Source 16">[16]</a></sup><sup class="sc-cite"><a href="#src-ph2013" aria-label="Source 22">[22]</a></sup><sup class="sc-cite"><a href="#src-rr5" aria-label="Source 6">[6]</a></sup></span></fieldset>
@@ -163,19 +178,17 @@ html[data-theme="dark"] .sc-tag{color:#8fd3d9}
 </div><span class="sc-hint">Professionals whose yearly gross sales exceed ₱3 million must register for VAT. The rest pay a 3% percentage tax or chose the 8% income tax instead; neither is VAT, so the 20% comes off the fee as charged.<sup class="sc-cite"><a href="#src-nirc109" aria-label="Source 16">[16]</a></sup><sup class="sc-cite"><a href="#src-rr13" aria-label="Source 18">[18]</a></sup><sup class="sc-cite"><a href="#src-rr7svc" aria-label="Source 15">[15]</a></sup></span></fieldset>
 <div id="sc-paybox" hidden>
 <div class="sc-row">
-<label><span class="sc-lab">PhilHealth benefit (₱, optional)</span><input class="sc-in" id="sc-ph" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 5000.00"></label>
-<label><span class="sc-lab">HMO or insurance (₱, optional)</span><input class="sc-in" id="sc-hmo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 3000.00"></label>
+<label><span class="sc-lab">PhilHealth benefit (₱, optional)</span><input class="sc-in" id="sc-ph" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 5000.00"></label>
+<label><span class="sc-lab">HMO or insurance (₱, optional)</span><input class="sc-in" id="sc-hmo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 3000.00"></label>
 </div>
 <span class="sc-hint">Leave blank if none. PhilHealth is deducted after the SC/PWD discount, never before it.<sup class="sc-cite"><a href="#src-ph2012" aria-label="Source 21">[21]</a></sup><sup class="sc-cite"><a href="#src-ao2017full" aria-label="Source 20">[20]</a></sup><sup class="sc-cite"><a href="#src-ph2023" aria-label="Source 25">[25]</a></sup> The HMO or insurance share comes after PhilHealth.<sup class="sc-cite"><a href="#src-ph2024" aria-label="Source 23">[23]</a></sup><sup class="sc-cite"><a href="#src-uhcirr" aria-label="Source 26">[26]</a></sup></span>
 </div>
 <p><button type="reset" class="dd-btn dd-btn-ghost" id="sc-reset">Clear</button></p>
 </form>
 </section>
-<section class="sc-out" aria-labelledby="sc-out-h">
-<h2 id="sc-out-h">Result</h2>
-<div id="sc-out" aria-live="polite"><noscript><p class="sc-note">Turn on JavaScript to use the calculator. The rule: VAT-able medicine or a VAT-registered doctor's fee, price ÷ 1.12 × 0.80; VAT-exempt medicine, a non-VAT store or doctor, or a hospital, laboratory or dialysis service, price × 0.80. On hospital bills PhilHealth comes off after the discount.</p></noscript></div>
-</section>
-</div>
+<div id="sc-out" class="calc-result-box" aria-live="polite"><noscript><p class="sc-note">Turn on JavaScript to use the calculator. The rule: VAT-able medicine or a VAT-registered doctor's fee, price ÷ 1.12 × 0.80; VAT-exempt medicine, a non-VAT store or doctor, or a hospital, laboratory or dialysis service, price × 0.80. On hospital bills PhilHealth comes off after the discount.</p></noscript></div>
+<details class="cu-fine" id="formula">
+<summary>Formula, sources &amp; limitations</summary>
 <section class="dd-ix-about" aria-labelledby="sc-rules-h">
 <h2 id="sc-rules-h">The rules in brief</h2>
 <ul class="sc-req">
@@ -196,6 +209,8 @@ html[data-theme="dark"] .sc-tag{color:#8fd3d9}
 <h2 id="sc-src-h">Sources</h2>
 <ol class="sc-src"><li id="src-ra9994">Republic Act No. 9994, Expanded Senior Citizens Act of 2010, Sec. 4(a) (February 15, 2010). <a href="https://lawphil.net/statutes/repacts/ra2010/ra_9994_2010.html" rel="noopener" target="_blank">https://lawphil.net/statutes/repacts/ra2010/ra_9994_2010.html</a></li><li id="src-rr7">BIR Revenue Regulations No. 7-2010 (July 20, 2010), as amended by RR No. 8-2010 (September 3, 2010). <a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/55831" rel="noopener" target="_blank">https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/55831</a></li><li id="src-rmc38">BIR Revenue Memorandum Circular No. 38-2012, Q&A on RR 7-2010, Q30 worked example (August 3, 2012); copy published by the Davao City Office of Senior Citizens Affairs. <a href="https://seniorcitizen.davaocity.gov.ph/index.php/republic-act-9994-page-4" rel="noopener" target="_blank">https://seniorcitizen.davaocity.gov.ph/index.php/republic-act-9994-page-4</a></li><li id="src-ao2010">DOH Administrative Order No. 2010-0032, guidelines on the sale of medicines to senior citizens (October 9, 2010). <a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/57534" rel="noopener" target="_blank">https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/57534</a></li><li id="src-ra10754">Republic Act No. 10754, An Act Expanding the Benefits and Privileges of Persons with Disability, amending RA 7277 Sec. 32 (March 23, 2016). <a href="https://lawphil.net/statutes/repacts/ra2016/ra_10754_2016.html" rel="noopener" target="_blank">https://lawphil.net/statutes/repacts/ra2016/ra_10754_2016.html</a></li><li id="src-rr5">BIR Revenue Regulations No. 5-2017, Secs. 4, 5.1 and 6 (April 11, 2017); copy published by the National Council on Disability Affairs. <a href="https://ncda.gov.ph/?p=7758" rel="noopener" target="_blank">https://ncda.gov.ph/?p=7758</a></li><li id="src-ao2012a">DOH Administrative Order No. 2012-0007-A, inclusion of vitamins and mineral supplements (2020). <a href="https://law.upd.edu.ph/wp-content/uploads/2020/05/DOH-AO-No-2012-0007-A.pdf" rel="noopener" target="_blank">https://law.upd.edu.ph/wp-content/uploads/2020/05/DOH-AO-No-2012-0007-A.pdf</a></li><li id="src-fdarx">FDA Philippines, reiteration of the coverage and requirements of the 20% senior citizen discount on medicines. <a href="https://www.fda.gov.ph/?p=83385" rel="noopener" target="_blank">https://www.fda.gov.ph/?p=83385</a></li><li id="src-create">National Internal Revenue Code Sec. 109(1)(AA), as amended by RA 10963 (TRAIN) and RA 11534 (CREATE); BIR RR No. 4-2021: VAT exemption of prescription medicines for diabetes, high cholesterol and hypertension (from January 1, 2020) and cancer, mental illness, tuberculosis and kidney diseases (from January 1, 2021). <a href="https://lawphil.net/statutes/repacts/ra2021/ra_11534_2021.html" rel="noopener" target="_blank">https://lawphil.net/statutes/repacts/ra2021/ra_11534_2021.html</a></li><li id="src-fdafaq">FDA Philippines, Frequently Asked Questions on the List of VAT-Exempt Health Products (inclusion follows the FDA-approved indication). <a href="https://www.fda.gov.ph/?p=44" rel="noopener" target="_blank">https://www.fda.gov.ph/?p=44</a></li><li id="src-fdalist">FDA Philippines Verification Portal, VAT-Exempt Health Products (searchable list). <a href="https://verification.fda.gov.ph/" rel="noopener" target="_blank">https://verification.fda.gov.ph/</a></li><li id="src-ao2024">DOH Administrative Order No. 2024-0017 (December 23, 2024) and FDA Circular No. 2025-005 (September 4, 2025): purchase booklet no longer required for the senior citizen medicine discount (as reported by the Philippine Star and Manila Bulletin). <a href="https://mb.com.ph/2025/09/04/fda-scraps-senior-citizen-purchase-booklet-for-medicine-device-discounts" rel="noopener" target="_blank">https://mb.com.ph/2025/09/04/fda-scraps-senior-citizen-purchase-booklet-for-medicine-device-discounts</a></li><li id="src-ao2017">DOH Administrative Order No. 2017-0008, implementing guidelines for RA 10754 on medicines: PWD purchase booklet (as reported by the Philippine Star, December 30, 2024). <a href="https://philstar.com/headlines/2024/12/30/2410678/remove-medicine-booklet-requirement-pwds-too" rel="noopener" target="_blank">https://philstar.com/headlines/2024/12/30/2410678/remove-medicine-booklet-requirement-pwds-too</a></li><li id="src-irr9994">Implementing Rules and Regulations of RA 9994 (DSWD, 2010), Rule IV Art. 5 Secs. 5.10-5.11 and Art. 7 Sec. 1(c)-(e): medical and dental services, diagnostic and laboratory tests requested by a physician, professional fees of attending physicians and home health care workers. <a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/56201" rel="noopener" target="_blank">https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/56201</a></li><li id="src-rr7svc">BIR Revenue Regulations No. 7-2010, Secs. 4(b)-(d), 6(c) and 10: discount on professional fees and medical services; sellers may not bill VAT to seniors; percentage tax not covered by the exemption. <a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocsfriendly/10/55830" rel="noopener" target="_blank">https://elibrary.judiciary.gov.ph/thebookshelf/showdocsfriendly/10/55830</a></li><li id="src-nirc109">National Internal Revenue Code Sec. 109(1)(G), as amended by RA 9337: "Medical, dental, hospital and veterinary services except those rendered by professionals" are exempt from VAT. <a href="https://lawphil.net/statutes/repacts/ra2005/ra_9337_2005.html" rel="noopener" target="_blank">https://lawphil.net/statutes/repacts/ra2005/ra_9337_2005.html</a></li><li id="src-rr16">BIR Revenue Regulations No. 16-2005 (September 1, 2005), Sec. 4.109-1(B)(1)(g): "Laboratory services are exempted"; drugs sold by a hospital or clinic pharmacy are subject to VAT. <a href="https://bir-cdn.bir.gov.ph/BIR/pdf/26116rr16-2005.pdf" rel="noopener" target="_blank">https://bir-cdn.bir.gov.ph/BIR/pdf/26116rr16-2005.pdf</a></li><li id="src-rr13">BIR Revenue Regulations No. 13-2018 (TRAIN), Secs. 4.109-1(B)(bb) and 4.116: sellers whose gross sales do not exceed ₱3,000,000 are not required to register for VAT and pay 3% percentage tax, unless they chose the 8% income tax (copy published by PwC Philippines). <a href="https://www.pwc.com/ph/en/tax-alerts/assets/2018/RR%20No.%2013-2018.pdf" rel="noopener" target="_blank">https://www.pwc.com/ph/en/tax-alerts/assets/2018/RR%20No.%2013-2018.pdf</a></li><li id="src-ao2012">DOH Administrative Order No. 2012-0007 (May 28, 2012), Secs. V.3-V.4 and VI.2: hemodialysis and radiotherapy rooms and equipment included; no discount for services that are not medically necessary, such as cosmetic surgery, executive check-up packages and physical examinations without clinical evidence of effectiveness (certified copy published by the DSWD). <a href="https://old.dswd.gov.ph/download/senior_citizens/administrative_orders_memorandum_circulars_and_other_issuances/doh-ao-no.-2012-0007.pdf" rel="noopener" target="_blank">https://old.dswd.gov.ph/download/senior_citizens/administrative_orders_memorandum_circulars_and_other_issuances/doh-ao-no.-2012-0007.pdf</a></li><li id="src-ao2017full">DOH Administrative Order No. 2017-0008 (June 1, 2017), Secs. V, VI.3 and Annex A: PWD discount on medical, dental and rehabilitation services and diagnostic tests; deduct the VAT exemption, then 20%, then PhilHealth (copy published by the National Council on Disability Affairs). <a href="https://ncda.gov.ph/?p=7798" rel="noopener" target="_blank">https://ncda.gov.ph/?p=7798</a></li><li id="src-ph2012">PhilHealth Circular No. 56, s. 2012 (November 6, 2012), Updated Guidelines on the Application of the Senior Citizens' Discount Relative to PhilHealth Reimbursements: VAT exemption, then the 20% discount, then the PhilHealth benefit; case rates are paid in full regardless of the discount. <a href="https://www.philhealth.gov.ph/circulars/2012/circ56_2012.pdf" rel="noopener" target="_blank">https://www.philhealth.gov.ph/circulars/2012/circ56_2012.pdf</a></li><li id="src-ph2013">PhilHealth Circular No. 0011, s. 2013 (March 26, 2013), item 9: the VAT exemption and the 20% discount follow BIR RMC 38-2012 and DOH AO 2012-0007; "The VAT exemption of 12% shall only be deducted when applicable". <a href="https://www.philhealth.gov.ph/circulars/2013/circ11_2013.pdf" rel="noopener" target="_blank">https://www.philhealth.gov.ph/circulars/2013/circ11_2013.pdf</a></li><li id="src-ph2024">PhilHealth Circular No. 2024-0037 (December 23, 2024), Sec. V.L.3, and No. 2026-0005, Sec. V.L.3: for the case rates they cover, PhilHealth and the mandatory discounts come first; HMO, private insurance and employee benefits are applied after PhilHealth deductions. <a href="https://www.philhealth.gov.ph/circulars/2024/PC2024-0037.pdf" rel="noopener" target="_blank">https://www.philhealth.gov.ph/circulars/2024/PC2024-0037.pdf</a></li><li id="src-phhd">PhilHealth Circular No. 2024-0023, Institutionalization of 156 Hemodialysis Sessions and Coverage Expansion (Revision 2), Sec. V and Table 2: no co-payment for covered hemodialysis services, with listed exceptions. <a href="https://www.philhealth.gov.ph/circulars/2024/PC2024-0023.pdf" rel="noopener" target="_blank">https://www.philhealth.gov.ph/circulars/2024/PC2024-0023.pdf</a></li><li id="src-ph2023">PhilHealth news release on Advisory No. 2023-0036 (November 2023): "12% VAT exemption, 20% senior citizens or PWD discount, then the PhilHealth benefits," applied before discharge. <a href="https://www.philhealth.gov.ph/news/2023/seniorpwd_discounts.pdf" rel="noopener" target="_blank">https://www.philhealth.gov.ph/news/2023/seniorpwd_discounts.pdf</a></li><li id="src-uhcirr">Implementing Rules and Regulations of the Universal Health Care Act (RA 11223), Secs. 7.3 and 28.23: HMOs and private insurers cover goods and services not covered by PhilHealth. <a href="https://www.philhealth.gov.ph/about_us/UHC-IRR_Signed.pdf" rel="noopener" target="_blank">https://www.philhealth.gov.ph/about_us/UHC-IRR_Signed.pdf</a></li></ol>
 </section>
+</details>
+</div>
 </main>
 <script>/*scpwd-core-start*/
 var SCPWD=(function(){

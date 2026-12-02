@@ -365,9 +365,10 @@ def main():
     for p in pages():
         t = patch_page(p.read_text(encoding="utf-8"))
         texts[p] = patch_ui(t, ui) if p.name.startswith("calc-") else t
-    dri = G / "ckd-dri-calculator.html"   # a calculator outside the Calculo scope: design layer only
-    if dri.exists():
-        write(dri, patch_ui(dri.read_text(encoding="utf-8"), ui))
+    # Design-only pages keep their own app scope (Dosis for the drug tool).
+    for extra in (G / "ckd-dri-calculator.html", REPO / "drugs/scpwd-calculator.html"):
+        if extra.exists():
+            write(extra, patch_ui(extra.read_text(encoding="utf-8"), ui))
     idx = G / "calculators.html"
     # sizes are rounded, so a first pass is enough to fill the panel
     texts[idx] = patch_index(texts[idx], sizes_of(offline_manifest(texts)))

@@ -231,7 +231,15 @@ def cite(*keys) -> str:
 # ── page pieces ──────────────────────────────────────────────────────────────────────────────────────────────────
 CSS = r"""
 .sc-page .dd-wide{max-width:1180px}
-.sc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.sc-grid{display:block}
+.sc-form-wrap{min-width:0}
+.sc-page .sc-in{font-size:16px}
+.sc-page #sc-out{display:block;padding:0!important;border:0!important;background:transparent!important}
+.sc-page .sc-pay td+td{font-size:21px}
+.sc-page .sc-res{font-variant-numeric:tabular-nums}
+.sc-page .sc-lab,.sc-page .sc-form legend{text-transform:none;letter-spacing:0}
+.sc-page .sc-main .cv-out{max-height:calc(100dvh - 140px);overflow-y:auto}
+@media(max-width:1099px){.sc-page .sc-main .cv-out{max-height:85dvh}}
 @media (max-width:860px){.sc-grid{grid-template-columns:1fr}}
 .sc-form fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
 .sc-form legend,.sc-lab{display:block;font-weight:700;color:var(--text);margin:0 0 6px;font-size:15px}
@@ -542,8 +550,8 @@ def body() -> str:
         ("cosmetic", "Cosmetic procedure, executive check-up package, or a check-up not medically needed")))
     return f"""<style>{CSS}</style>
 <main class="container dd-wide sc-main" id="dd-sc">
-<div class="sc-grid">
-<section class="dd-ix-pick sc-form-wrap" aria-labelledby="sc-in-h">
+<div class="sc-grid calc-wrap" id="calculator">
+<section class="sc-form-wrap" aria-labelledby="sc-in-h">
 <h2 id="sc-in-h">Enter the purchase</h2>
 <p class="sc-for" id="sc-forname" hidden></p>
 <form id="sc-form" class="sc-form" novalidate>
@@ -556,12 +564,12 @@ def body() -> str:
 <span class="sc-hint" id="sc-svc-h"></span>
 </div>
 <div class="sc-row" style="margin-top:16px">
-<label><span class="sc-lab" id="sc-p-l">Shelf price (₱)</span><input class="sc-in" id="sc-p" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 1120.00" aria-describedby="sc-p-h"></label>
+<label><span class="sc-lab" id="sc-p-l">Shelf price (₱)</span><input class="sc-in" id="sc-p" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 1120.00" aria-describedby="sc-p-h"></label>
 <label id="sc-q-wrap"><span class="sc-lab" id="sc-q-l">Quantity</span><input class="sc-in" id="sc-q" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
 </div>
 <span class="sc-hint" id="sc-p-h">The price per piece or pack as shown on the shelf, with VAT, the same price any customer pays.</span>
 <div id="sc-hospbox" hidden>
-<label style="display:block;margin-top:14px"><span class="sc-lab">Doctors’ professional fees (₱, optional)</span><input class="sc-in" id="sc-pf" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 10000.00"></label>
+<label style="display:block;margin-top:14px"><span class="sc-lab">Doctors’ professional fees (₱, optional)</span><input class="sc-in" id="sc-pf" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 10000.00"></label>
 <fieldset style="margin-top:14px"><legend>Does the hospital bill list 12% VAT?</legend><div class="sc-opts">
 {_opt("hv", "no", "No", "Hospital services are VAT-exempt", True)}{_opt("hv", "yes", "Yes, a VAT line is shown", "VAT is removed first")}
 </div><span class="sc-hint">Hospital services are VAT-exempt, so most bills have no VAT. The 12% VAT exemption is deducted only when it applies; then it comes off as the price ÷ 1.12.{cite("nirc109", "ph2013", "rr5")}</span></fieldset>
@@ -587,19 +595,17 @@ def body() -> str:
 </div><span class="sc-hint">Professionals whose yearly gross sales exceed ₱3 million must register for VAT. The rest pay a 3% percentage tax or chose the 8% income tax instead; neither is VAT, so the 20% comes off the fee as charged.{cite("nirc109", "rr13", "rr7svc")}</span></fieldset>
 <div id="sc-paybox" hidden>
 <div class="sc-row">
-<label><span class="sc-lab">PhilHealth benefit (₱, optional)</span><input class="sc-in" id="sc-ph" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 5000.00"></label>
-<label><span class="sc-lab">HMO or insurance (₱, optional)</span><input class="sc-in" id="sc-hmo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g., 3000.00"></label>
+<label><span class="sc-lab">PhilHealth benefit (₱, optional)</span><input class="sc-in" id="sc-ph" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 5000.00"></label>
+<label><span class="sc-lab">HMO or insurance (₱, optional)</span><input class="sc-in" id="sc-hmo" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 3000.00"></label>
 </div>
 <span class="sc-hint">Leave blank if none. PhilHealth is deducted after the SC/PWD discount, never before it.{cite("ph2012", "ao2017full", "ph2023")} The HMO or insurance share comes after PhilHealth.{cite("ph2024", "uhcirr")}</span>
 </div>
 <p><button type="reset" class="dd-btn dd-btn-ghost" id="sc-reset">Clear</button></p>
 </form>
 </section>
-<section class="sc-out" aria-labelledby="sc-out-h">
-<h2 id="sc-out-h">Result</h2>
-<div id="sc-out" aria-live="polite"><noscript><p class="sc-note">Turn on JavaScript to use the calculator. The rule: VAT-able medicine or a VAT-registered doctor's fee, price ÷ 1.12 × 0.80; VAT-exempt medicine, a non-VAT store or doctor, or a hospital, laboratory or dialysis service, price × 0.80. On hospital bills PhilHealth comes off after the discount.</p></noscript></div>
-</section>
-</div>
+<div id="sc-out" class="calc-result-box" aria-live="polite"><noscript><p class="sc-note">Turn on JavaScript to use the calculator. The rule: VAT-able medicine or a VAT-registered doctor's fee, price ÷ 1.12 × 0.80; VAT-exempt medicine, a non-VAT store or doctor, or a hospital, laboratory or dialysis service, price × 0.80. On hospital bills PhilHealth comes off after the discount.</p></noscript></div>
+<details class="cu-fine" id="formula">
+<summary>Formula, sources &amp; limitations</summary>
 <section class="dd-ix-about" aria-labelledby="sc-rules-h">
 <h2 id="sc-rules-h">The rules in brief</h2>
 <ul class="sc-req">
@@ -620,6 +626,8 @@ def body() -> str:
 <h2 id="sc-src-h">Sources</h2>
 <ol class="sc-src">{srcs}</ol>
 </section>
+</details>
+</div>
 </main>
 <script>{_js_ui()}</script>
 """

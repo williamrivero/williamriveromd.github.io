@@ -272,6 +272,7 @@
     var panel = H.classList.contains('calc-panel');
     var main = d.querySelector('main') || d.body;
     var file = (location.pathname.split('/').pop() || '').replace(/\.html$/, '') + '.html';
+    if (!/^\/guides\//.test(location.pathname)) file = location.pathname.replace(/\.html$/, '') + '.html';
     var h1 = d.querySelector('.hero h1, h1');
     var title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : d.title;
     var shortTitle = h1 ? (h1.firstChild && h1.firstChild.nodeType === 3 ? h1.firstChild.nodeValue : h1.textContent).replace(/\s+/g, ' ').trim() : d.title;
@@ -618,7 +619,7 @@
       rb.setAttribute('aria-label', T.label); rb.innerHTML = ico(T.k === 'share' ? 'share' : iconFor(T.k, T.label)) + '<span class="cv-tip">' + T.label.replace(/&/g, '&amp;') + '</span>';
       rail.appendChild(rb); T.rb = rb;
     });
-    var tools = '<a class="cv-rb cv-tool" href="#calc-app" aria-label="Calculo app">' + ico('calculo') + '<span class="cv-tip">Calculo: use offline</span></a>' +
+    var tools = '<a class="cv-rb cv-tool" href="' + (d.body.getAttribute('data-calc-app-link') || '#calc-app') + '" aria-label="Calculo app">' + ico('calculo') + '<span class="cv-tip">Calculo: use offline</span></a>' +
       '<button type="button" class="cv-rb cv-tool" data-tool="print" aria-label="Print">' + ico('print') + '<span class="cv-tip">Print</span></button>' +
       (typeof window.toggleDesktop === 'function' ? '<button type="button" class="cv-rb cv-tool" data-tool="view" aria-label="Desktop or mobile view">' + ico('view') + '<span class="cv-tip">Desktop / mobile view</span></button>' : '') +
       '<button type="button" class="cv-rb cv-tool" data-tool="top" aria-label="Back to top">' + ico('top') + '<span class="cv-tip">Back to top</span></button>';
@@ -754,7 +755,8 @@
     };
     hideAll(); setTimeout(hideAll, 400); window.addEventListener('load', function () { setTimeout(hideAll, 50); });
     var foot = d.createElement('div'); foot.className = 'cv-panel-foot cv-keep';
-    foot.innerHTML = '<a href="' + file + '?v2=1" target="_top">Open the full calculator and guide</a>';
+    var full = new URL(location.href); full.searchParams.delete('panel'); full.searchParams.set('v2', '1');
+    foot.innerHTML = '<a href="' + full.pathname + full.search.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + full.hash + '" target="_top">Open the full calculator and guide</a>';
     main.appendChild(foot);
     // links inside the flyout replace the page instead of adding history, so the phone's Back closes the flyout
     d.addEventListener('click', function (e) {

@@ -3276,7 +3276,8 @@ def build_sw() -> str:
               "/favicon-32x32.png", "/images/app/dosis-180.png"]
     va = v2_assets()
     v2 = [va["css_url"], va["js_url"]] if va["css"] and va["js"] else []
-    assets += v2
+    from build_calc_app import ui_assets
+    assets += v2 + [entry[0] for entry in ui_assets().values()]
     js = (SW_JS.replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
           .replace("__DATA__", json.dumps(data)).replace("__ASSETS__", json.dumps(assets)))
     v = hashlib.sha1((js + offline_page()).encode("utf-8")).hexdigest()[:10]   # new offline page -> new worker
@@ -6040,14 +6041,18 @@ def scpwd_page() -> str:
                          "name": "Senior citizen and PWD discount calculator: medicines and medical services · Drug Index",
                          "applicationCategory": "HealthApplication", "dateModified": "__ISO__", "inLanguage": "en",
                          "audience": {"@type": "Audience", "audienceType": "Patients, care partners and pharmacists"}}).replace("</", "<\\/")
-    return (head("SC/PWD discount calculator: medicines and medical services · Renal Care Matters",
+    from build_calc_app import patch_ui, ui_assets
+    from patch_theme_modes import LEGACY, current_block
+
+    return (patch_ui(head("SC/PWD discount calculator: medicines and medical services · Renal Care Matters",
                  "Compute the senior citizen or PWD price of a medicine or a medical service in the Philippines (doctor's fee, "
                  "lab test, dental care, hemodialysis, hospital bill with PhilHealth and HMO): VAT out where it applies, then 20% "
-                 "off. With the rules, what to bring, and sources.", canonical, jsonld, "__HASH__")
-            + '<body class="physician-mode single-mode dd-index-page sc-page">\n' + header(True) + """
+                 "off. With the rules, what to bring, and sources.", canonical, jsonld, "__HASH__").replace(LEGACY, current_block(rel="drugs/scpwd-calculator.html")), ui_assets())
+            + '<body class="physician-mode single-mode dd-index-page sc-page" data-calc-app-link="/guides/calculators.html#calc-app">\n' + header(True) + """
 <section class="hero"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
 <div class="dd-crumb"><a href="/drugs/">Drug Index</a> · <a href="/drugs/interactions.html">Interaction checker</a> · <a href="/drugs/med-scheduler.html">Med Scheduler</a></div>
-<div class="hero-tag">Drug Database · Patients and pharmacists</div>
+<div class="hero-tag">Clinical calculator · Patients and pharmacists</div>
+<p><a class="hero-xlink" href="/guides/calculators.html">All calculators</a> · <a class="hero-xlink" href="/drugs/">Drug Index</a></p>
 <h1>SC/PWD discount calculator</h1>
 <p class="hero-sub">Senior citizens and persons with disability get 20% off, and pay no VAT, on medicines and on medical services: doctors’ fees, lab tests, dental care, dialysis and hospital bills. Enter the price to see what to pay, step by step, with the rule behind each step.</p>
 <div class="hero-meta"><span><strong>Last updated:</strong> <time class="dd-meta-time" datetime="__ISO__">__DATE__</time></span></div>
