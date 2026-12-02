@@ -380,6 +380,9 @@
     state.stack = null;
     if (state.here) c._d = km(state.here, c);
     el.card.innerHTML = cardHtml(c);
+    // Transport layer: card extension; data is requested only after opt-in.
+    el.card.insertAdjacentHTML("beforeend", '<div class="lc-grp lc-transport-card"></div>');
+    window.dispatchEvent(new CustomEvent("rcm:locator-card", { detail: c }));
     el.card.hidden = false;
     el.panel.classList.add("lc-has-card");
     setSheet(phoneMq.matches ? "full" : null);
@@ -809,7 +812,7 @@
     // basemap fallback (Dec 2 2026): our R2 Protomaps tiles first; OpenFreeMap ONCE per page load if the style JSON fails,
     // a basemap request fails, or no basemap tile arrives within CFG.fallbackMs. Never switches back (no loop).
     var canFallBack = !!CFG.fallback, fellBack = false, tileSeen = false, fbTimer = null;
-    var OWN = { clinics: 1, zfac: 1, sel: 1, me: 1, pop: 1 };
+    var OWN = { clinics: 1, zfac: 1, sel: 1, me: 1, pop: 1, transport: 1 }; // Transport is not a basemap source.
     function fallBack() {
       if (!canFallBack || fellBack) return;
       fellBack = true; canFallBack = false; clearTimeout(fbTimer);
@@ -827,6 +830,7 @@
     var failed = false;
     map.on("error", function (e) {
       var msg = String(e && e.error && (e.error.message || e.error) || "");
+      if (e && e.sourceId === "transport") return; // Transport module owns its loading/error state.
       if (e && e.sourceId === "pop") { announce("Population areas could not load. Check your connection, then turn Population off and on to retry."); return; }
       var err = e && e.error, sourceId = e && e.sourceId;
       var transportFailure = !!(err && Number(err.status || err.statusCode) >= 400) ||

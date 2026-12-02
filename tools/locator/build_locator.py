@@ -115,7 +115,7 @@ def fmt_day(iso):
     return f"{d.strftime('%b')} {d.day}, {d.year}"
 
 
-def page(data_name, meta, js, css):
+def page(data_name, meta, js, css, transport_js):
     zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
@@ -264,7 +264,9 @@ def page(data_name, meta, js, css):
     css_tags = f'<link rel="stylesheet" href="/assets/{css}">\n' + tcss
     cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
     tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
-            f'<script src="/assets/{js}" defer></script>')
+            f'<script src="/assets/{js}" defer></script>'
+            # Transport layer module: isolated from the shared locator bundle.
+            f'<script src="/assets/{transport_js}" defer></script>')
     import patch_hero_wash
     rendered = bw.shell("kidney-centers/index.html", head, css_tags, hero + "\n" + app, tail)
     rendered = patch_hero_wash.title(rendered, "kidney-centers/index.html")
@@ -279,9 +281,11 @@ def main():
     meta = json.loads(data[0].read_text(encoding="utf-8"))["meta"]
     js, s1 = fingerprint(ASSETS / "locator.js", check)
     css, s2 = fingerprint(ASSETS / "locator.css", check)
-    text = page(data[0].name, meta, js, css)
+    # Transport layer: fingerprint and check the isolated module.
+    transport_js, transport_stale = fingerprint(ASSETS / "locator-transport.js", check)
+    text = page(data[0].name, meta, js, css, transport_js)
     # keep what later patchers own (theme bootstrap block, site-nav tag) when the page already exists
-    stale = s1 or s2 or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    stale = s1 or s2 or transport_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)
