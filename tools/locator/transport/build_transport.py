@@ -13,7 +13,7 @@ import subprocess
 import osmium
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / 'kidney-centers/data/transport'
+OUT = ROOT / 'kidney-care/data/transport'
 WORK = ROOT / 'work/transport'
 SOURCE = 'https://download.geofabrik.de/asia/philippines-latest.osm.pbf'
 LABELS = {'bus': 'Bus stop', 'terminal': 'Bus terminal/station', 'rail': 'Rail station',
@@ -161,7 +161,7 @@ def main():
         features = list(handler.points.values())
         invalid = handler.invalid
         write_json(cache, {'type': 'FeatureCollection', 'features': features})
-    centers_path = args.centers or next((ROOT / 'kidney-centers/data').glob('fdc.*.json'))
+    centers_path = args.centers or next((ROOT / 'kidney-care/data').glob('fdc.*.json'))
     centers = json.loads(centers_path.read_text())
     nearby = {}
     for c in centers['c'] + centers.get('z', []):

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def main():
-    manifest = json.loads((ROOT / 'kidney-centers/data/transport/manifest.json').read_text())
+    manifest = json.loads((ROOT / 'kidney-care/data/transport/manifest.json').read_text())
     name = manifest['tiles'].rsplit('/', 1)[1]
     archive = ROOT / 'work/transport' / name
     if not archive.is_file():

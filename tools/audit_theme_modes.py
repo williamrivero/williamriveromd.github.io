@@ -36,7 +36,7 @@ FAMILIES = [
     "drugs/index.html", "drugs/metformin.html", "drugs/interactions.html", "drugs/supplements/index.html",
     "journal-club/index.html", "journal-club/avacopan-advocate-retraction.html", "atlas/index.html",
     "guides/nephrology-atlas-illustrations.html", "guides/nephrology-atlas-3d.html", "guides/nephrology-atlas-radiology.html",
-    "guides/nephrology-atlas-videos.html", "watch/index.html", "updates.html", "kidney-centers/index.html", "about.html", "review.html", "terms.html",
+    "guides/nephrology-atlas-videos.html", "watch/index.html", "updates.html", "kidney-care/index.html", "about.html", "review.html", "terms.html",
     "guides/normal-kidney-physiology.html", "paratus/index.html",
 ]
 MODES = ["light", "dim", "dark", "epaper"]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find a Kidney Center: build the clinic data file the locator page reads (Dec 2 2026, Dr. Rivero).
+"""Find Kidney Care: build the clinic data file the locator page reads (Dec 2 2026, Dr. Rivero).
 
 Input (data/locator/, never published: cf_build.py serves only DATA_SERVED folders of data/):
   fdc_geocoded_v2.csv     preferred when present: the city-level points moved to city halls / town centers
@@ -12,7 +12,7 @@ Input (data/locator/, never published: cf_build.py serves only DATA_SERVED folde
   id_map.json             stable ids: "<normalized name>|<PSGC municipality code>|<normalized street>" -> id
 
 Output:
-  kidney-centers/data/fdc.<hash>.json   compact, fingerprinted; meta {as_of, built, count, source, ...}
+  kidney-care/data/fdc.<hash>.json   compact, fingerprinted; meta {as_of, built, count, source, ...}
   (older fdc.*.json copies are removed; tools/locator/build_locator.py writes the new name into the page)
 
     python3 tools/locator/build_locator_data.py                   # build (prefers v2 input)
@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 IN_DIR = ROOT / "data" / "locator"
-OUT_DIR = ROOT / "kidney-centers" / "data"
+OUT_DIR = ROOT / "kidney-care" / "data"
 SOURCE_URL = "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/"
 SOURCE_TITLE = "PhilHealth List of Accredited Freestanding Dialysis Clinics"
 AS_OF = "2026-09-30"            # date of the PhilHealth list the input CSV was parsed from
@@ -381,7 +381,7 @@ def main():
                          "the note is shown on the card. Overrides whose clinic left the list are reported, never applied."}
         doc.update(overrides)
         ov_path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"locator data: {len(clinics)} clinics from {src.name} -> kidney-centers/data/{name} "
+    print(f"locator data: {len(clinics)} clinics from {src.name} -> kidney-care/data/{name} "
           f"({len(text) / 1024:.0f} KB, {len(gzip.compress(text.encode())) / 1024:.0f} KB gzipped); precision {counts}")
     if zmeta:
         print(f"Z Benefits: {zmeta['count']} facilities ({zmeta['transplant']} kidney transplant, {zmeta['pd']} peritoneal dialysis); "

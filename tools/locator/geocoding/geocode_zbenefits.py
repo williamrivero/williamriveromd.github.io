@@ -1,4 +1,4 @@
-"""Find a Kidney Center: geocode the PhilHealth Z Benefits kidney facilities (Dec 2 2026).
+"""Find Kidney Care: geocode the PhilHealth Z Benefits kidney facilities (Dec 2 2026).
 
 Input  data/locator/zben_rows.csv (tools/locator/extract_zbenefits.py), one row per package listing.
 Output data/locator/zben_geocoded.csv, one row per facility, with its packages, PSGC municipality code, point and

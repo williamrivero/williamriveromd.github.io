@@ -33,13 +33,13 @@ BS = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(BS)
 
 PAGE_RE = re.compile(r"^(emergency-readiness|emergency-cards|resuscitation-lab(-.+)?|disaster-preparedness(-.+)?)\.html$")
 TOOLS = ["calc-resuscitation-lab-toolkit.html", "calc-dialysis-continuity-planner.html"]
-# Find a Kidney Center (Dec 2 2026, Dr. Rivero: offline through Paratus, not an app of its own): the page is copied in as
-# paratus/kidney-centers.html with its script, styles and clinic data, so search, the list, call and copy work with no
+# Find Kidney Care (Dec 2 2026, Dr. Rivero: offline through Paratus, not an app of its own): the page is copied in as
+# paratus/kidney-care.html with its script, styles and clinic data, so search, the list, call and copy work with no
 # signal. The map library and basemap are loaded by the script only when online and are not saved.
-LOCATOR = ROOT / "kidney-centers" / "index.html"
-LOCATOR_NAME = "kidney-centers.html"
-LOCATOR_DATA_RE = re.compile(r"/kidney-centers/data/fdc\.[0-9a-f]{10}\.json")
-LOCATOR_HREF_RE = re.compile(r'(<a\b[^>]*?\bhref=")(?:https://renalcarematters\.com)?/kidney-centers/?(\?c=[0-9a-f]+)?(#[^"]*)?(")')
+LOCATOR = ROOT / "kidney-care" / "index.html"
+LOCATOR_NAME = "kidney-care.html"
+LOCATOR_DATA_RE = re.compile(r"/kidney-care/data/fdc\.[0-9a-f]{10}\.json")
+LOCATOR_HREF_RE = re.compile(r'(<a\b[^>]*?\bhref=")(?:https://renalcarematters\.com)?/kidney-care/?(\?c=[0-9a-f]+)?(#[^"]*)?(")')
 ICONS = ["/images/app/paratus-180.png", "/images/app/paratus-192.png", "/images/app/paratus-512.png",
          "/images/app/paratus-maskable-192.png", "/images/app/paratus-maskable-512.png"]
 
@@ -97,7 +97,7 @@ def rewrite(text, included, js):
             return m.group(1) + g.group(1) + frag + m.group(3)
         return m.group(0)
     text = HREF_RE.sub(link, text)
-    if LOCATOR_NAME in included:   # links to Find a Kidney Center stay inside Paratus, so they open offline
+    if LOCATOR_NAME in included:   # links to Find Kidney Care stay inside Paratus, so they open offline
         text = LOCATOR_HREF_RE.sub(lambda m: m.group(1) + LOCATOR_NAME + (m.group(2) or "") + (m.group(3) or "") + m.group(4), text)
     i = text.rfind("</body>")
     return text[:i] + f'<script src="../assets/{js}" defer></script>\n' + text[i:]
@@ -181,7 +181,7 @@ MANIFEST = {
     "id": "/paratus/",
     "name": "Paratus · Emergency Readiness",
     "short_name": "Paratus",
-    "description": "Emergency quick cards, the Dialysis Team Resuscitation Lab, Disaster Preparedness, the practice labs and the Find a Kidney Center clinic list, saved for use without signal.",
+    "description": "Emergency quick cards, the Dialysis Team Resuscitation Lab, Disaster Preparedness, the practice labs and the Find Kidney Care clinic list, saved for use without signal.",
     "start_url": "/paratus/?source=paratus",
     "scope": "/paratus/",
     "display": "standalone",

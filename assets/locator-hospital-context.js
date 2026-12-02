@@ -6,9 +6,9 @@
   if (!api || !api.onCard) return;
   var cfg = document.getElementById("lc-cfg");
   var url = cfg && JSON.parse(cfg.textContent).hospitalContext;
-  if (!url || !/^\/kidney-centers\/data\/hospital-context\/context\.[a-f0-9]{12}\.json$/.test(url)) return;
+  if (!url || !/^\/kidney-care\/data\/hospital-context\/context\.[a-f0-9]{12}\.json$/.test(url)) return;
   var data = null, pending = null, creditActive = false, enabled = false;
-  var controls = document.getElementById("lc-layers");
+  var controls = document.getElementById("lc-kidney-layers");
   if (controls) {
     var wrap = document.createElement("div"); wrap.className = "lc-layer";
     var toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "lc-chip";

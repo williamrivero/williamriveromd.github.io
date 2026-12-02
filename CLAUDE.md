@@ -2065,16 +2065,18 @@ block from the same `counts()` result, including in the existing sitemap workflo
 About retains a short link and redirects legacy `#why-free` and its eight topic fragments to the same
 fragments on `/why-free`; those IDs remain valid. Connect retains its “Why it's free” tile.
 
-Kidney Centers rename (Dec 2 2026): “Find a Dialysis Unit” at `/dialysis-locator/` became “Find a Kidney Center” at `/kidney-centers/`; 301 redirects preserve the old tool, data and Paratus URLs.
+Kidney Care Finder rename (Dec 3 2026): page `/kidney-care/`, H1 “Find Kidney Care,” menu “Kidney Care Finder”; direct 301 redirects preserve legacy routes. History: `/dialysis-locator/` → `/kidney-centers/` (Dec 2) → `/kidney-care/` (Dec 3, 2026).
 
 
-### Kidney Centers locator layers
+### Kidney Care Finder locator layers
 
 Edit locator generator sources, then rebuild `tools/locator/build_locator_data.py` and `tools/locator/build_locator.py`; never edit fingerprinted copies. After locator CSS/JS changes, run `patch_hero_wash.py`, `patch_theme_modes.py`, `build_theme_dim.py`, `tools/academy/build_paratus.py`, and `generate_sitemap.py`. Check generator freshness, JavaScript syntax, `validate_hero_grid.py`, `patch_site_nav.py --check`, `patch_canonical_clean_urls.py --check`, and `git diff --check`.
 - Population: `tools/locator/build_locator.py` configures the prebuilt population PMTiles at `https://tiles.renalcarematters.com/ph-popcen2024-areas-2026-12-02.pmtiles`; its population preprocessing script is not present in this worktree. See `data/locator/SOURCES.md`.
-- Transport: `tools/locator/transport/build_transport.py` builds `kidney-centers/data/transport/`; see `data/locator/SOURCES.md`.
-- Financial assistance: `tools/locator/financial-assistance/build.py` builds `kidney-centers/data/financial-assistance/`; see `data/locator/SOURCES.md`.
-- Hospital level/ownership: `tools/locator/hospital-context/build.py` builds `kidney-centers/data/hospital-context/` for existing hospital cards only; see `data/locator/SOURCES.md`.
+- Transport: `tools/locator/transport/build_transport.py` builds `kidney-care/data/transport/`; see `data/locator/SOURCES.md`.
+- Financial assistance: `tools/locator/financial-assistance/build.py` builds `kidney-care/data/financial-assistance/`; see `data/locator/SOURCES.md`.
+- Hospital level/ownership: `tools/locator/hospital-context/build.py` builds `kidney-care/data/hospital-context/` for existing hospital cards only; see `data/locator/SOURCES.md`.
 - Estimated travel access (item 14) is not built: local openrouteservice requires Docker, which is not installed on this Mac; stopped without installing system software. Later plans: building-coordinate-only 30/60/90-minute driving-car isochrones toward centers, no ferries, population within reach, and areas beyond 60 minutes from listed HD centers, disclosing missing hospital-based units. See `data/locator/SOURCES.md`.
 
 Locator launch: financial assistance defaults OFF (`FINANCIAL_ASSISTANCE_ENABLED` in `build_locator.py`, exposed as `window.RCMLocator.financialAssistance`). Its control, badges, and data requests are disabled. Preserve all extension code. Use “accredited” for the freestanding dialysis clinic list and “contracted” for Z Benefits facilities (including its nonhospital PD facilities). The separate accredited-hospital classification source does not establish Z Benefits contracting.
+
+Phase 3 support layers and the future hero subtitle share `PHASE_3_ENABLED` in `tools/locator/build_locator.py` (OFF at launch). Support order: YAKAP primary care, GAMOT providers, Local medical assistance; financial assistance remains separately OFF.

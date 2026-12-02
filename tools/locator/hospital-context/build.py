@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / 'cache'
-OUT_DIR = ROOT / 'kidney-centers/data/hospital-context'
+OUT_DIR = ROOT / 'kidney-care/data/hospital-context'
 URL = 'https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf'
 AS_OF = '2026-09-30'
 SNAPSHOT = '2026-12-02'
@@ -75,7 +75,7 @@ def main():
         with urllib.request.urlopen(req, timeout=60) as response:
             pdf.write_bytes(response.read())
     rows = extract(pdf)
-    datasets = list((ROOT / 'kidney-centers/data').glob('fdc.*.json'))
+    datasets = list((ROOT / 'kidney-care/data').glob('fdc.*.json'))
     assert len(datasets) == 1
     centers = json.loads(datasets[0].read_text())['z']
     aliases_path = HERE / 'reviewed-matches.json'

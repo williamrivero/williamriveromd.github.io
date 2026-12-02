@@ -2,7 +2,7 @@
 const {JSDOM} = require('../../../work/transport/node_modules/jsdom');
 const fs = require('fs');
 const assert = require('node:assert/strict');
-const dom = new JSDOM('<div id="lc-layers"></div><div class="lc-transport-card"></div>', {runScripts:'outside-only',url:'https://renalcarematters.com/kidney-centers/'});
+const dom = new JSDOM('<div id="lc-layers"><div id="lc-transport-layers"></div></div><div class="lc-transport-card"></div>', {runScripts:'outside-only',url:'https://renalcarematters.com/kidney-care/'});
 const w = dom.window;
 let callback, credit, requests=[], pending=false, aborted=false;
 const layers=new Map([['clusters',{}]]), sources=new Map(), events={};

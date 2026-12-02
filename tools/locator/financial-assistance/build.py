@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-OUT = ROOT / 'kidney-centers/data/financial-assistance'
+OUT = ROOT / 'kidney-care/data/financial-assistance'
 CACHE = HERE / 'cache/nominatim'
 UA = 'RenalCareMatters-DialysisGeocoding/1.0 (admin@renalcarematters.com)'
 SNAPSHOT = '2026-12-02'
@@ -62,7 +62,7 @@ def main():
     parser.add_argument('--geocode', action='store_true')
     args = parser.parse_args()
     records = json.loads((HERE / 'records.json').read_text())
-    clinics = json.loads(next((ROOT / 'kidney-centers/data').glob('fdc.*.json')).read_text())
+    clinics = json.loads(next((ROOT / 'kidney-care/data').glob('fdc.*.json')).read_text())
     byid = {c['id']: c for c in clinics['c'] + clinics['z']}
     shards, badges, excluded = {}, {}, []
     counts = dict(dswd=0, pcso=0, malasakit=0)

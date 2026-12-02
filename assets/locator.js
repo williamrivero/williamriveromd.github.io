@@ -1,4 +1,4 @@
-/* Find a Kidney Center (/kidney-centers/, Dec 2 2026, Dr. Rivero). Source file: edit this, then run
+/* Find Kidney Care (/kidney-care/, Dec 2 2026, Dr. Rivero). Source file: edit this, then run
    python3 tools/locator/build_locator.py (it fingerprints this file as assets/locator.<hash>.js).
    The list is the complete, accessible view; the map (MapLibre GL JS, vendored) is an enhancement loaded after first
    paint. Everything runs in the browser: no search logging, and the visitor's location never leaves the device. */
@@ -9,7 +9,7 @@
   if (!cfgEl || !app) return;
   var CFG = JSON.parse(cfgEl.textContent);
   var BASEMAP = CFG.basemap;        // { mode, light, dark, pmtiles?, font, label } (see build_locator.py, TILES)
-  var SITE = "https://renalcarematters.com/kidney-centers/";
+  var SITE = "https://renalcarematters.com/kidney-care/";
   var COLORS = { P: "#1A6B72", G: "#2E6B3E", cluster: "#1F3864", sel: "#C55A11", kt: "#4B3280", pd: "#1F3864" };   // locked palette
   // PhilHealth Z Benefits kidney facilities (Dec 2 2026): their own layer, a purple diamond (kidney transplant) or a navy
   // square (peritoneal dialysis only); package names exactly as the PhilHealth list heads them
@@ -451,7 +451,7 @@
       var o = { center: [c.x, c.y], zoom: z, padding: mapPadding() };
       if (reduce) map.jumpTo(o); else map.easeTo(o);
     }
-    document.title = displayName(c) + " · Find a Kidney Center";
+    document.title = displayName(c) + " · Find Kidney Care";
     return true;
   }
   function closeCard(fromHistory) {
@@ -502,6 +502,13 @@
     $("lc-detail-pane").hidden = layers; $("lc-layer-pane").hidden = !layers;
   }
   function phoneDrawers() {
+    if (CFG.phase3) {
+      $("lc-support").hidden = false;
+      ["YAKAP primary care", "GAMOT providers", "Local medical assistance"].forEach(function (label) {
+        var row = document.createElement("p"); row.textContent = label + " · Coming soon";
+        $("lc-support-layers").appendChild(row);
+      });
+    }
     ["details", "layers"].forEach(function (name) {
       var button = $("lc-" + name + "-tab");
       button.addEventListener("click", function () { detailTab(name === "layers"); });
@@ -754,8 +761,8 @@
     announce(lines.join(". "));
   }
   function initPopulation() {
-    var slot = $("lc-layers");
-    slot.hidden = false;
+    var slot = $("lc-population-layers");
+    $("lc-layers").hidden = false;
     // Financial assistance integration: preserve independently registered layer controls.
     slot.insertAdjacentHTML("beforeend", '<div class="lc-layer"><button type="button" class="lc-chip" id="lc-pop-toggle" aria-pressed="false" aria-controls="lc-pop-options">Population</button>' +
       '<div id="lc-pop-options" hidden><div class="lc-pop-switch" role="group" aria-label="Population view">' +
@@ -1020,7 +1027,7 @@
     }).join("");
     var zs = res.some(function (c) { return c.z; }) && ZMETA ? " " + zSourceLine() : "";
     el.print.innerHTML = "<h1>Dialysis clinics: " + esc(el.count.textContent) + "</h1>" +
-      "<p>" + esc(sourceLine() + zs) + " Printed " + fmtDate(todayIso()) + " from renalcarematters.com/kidney-centers. " +
+      "<p>" + esc(sourceLine() + zs) + " Printed " + fmtDate(todayIso()) + " from renalcarematters.com/kidney-care. " +
       "Call ahead: many locations are approximate, and accreditation can change.</p>" +
       "<table><thead><tr><th>Clinic</th><th>Address</th><th>Phone and email</th><th>PhilHealth</th>" +
       (state.here ? "<th>Straight-line distance</th>" : "") + "</tr></thead><tbody>" + rows + "</tbody></table>";

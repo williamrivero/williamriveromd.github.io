@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find a Kidney Center (/kidney-centers/, Dec 2 2026, Dr. Rivero): build the page.
+"""Find Kidney Care (/kidney-care/, Dec 2 2026, Dr. Rivero): build the page.
 
 Uses the general site shell (tools/academy/explainers/build_watch_pages.py shell(), like What's new and the Videos
 pages): standard header and menu, theme bootstrap, BASE_CSS tokens, footer and float controls. The landing title comes
@@ -7,7 +7,7 @@ from hero_title.py (patch_hero_wash.py TITLE_ONLY). The tool itself is assets/lo
 fingerprinted here; the clinic data comes from tools/locator/build_locator_data.py.
 
 Writes
-  kidney-centers/index.html        the page
+  kidney-care/index.html        the page
   assets/locator.<hash>.js / .css    fingerprinted copies of assets/locator.js / .css (old copies removed)
 
     python3 tools/locator/build_locator_data.py && python3 tools/locator/build_locator.py
@@ -23,16 +23,20 @@ sys.path.insert(0, str(REPO))
 import build_watch_pages as bw  # noqa: E402  (site shell)
 
 SITE = "https://renalcarematters.com"
-URL = f"{SITE}/kidney-centers/"
-OUT = REPO / "kidney-centers" / "index.html"
+URL = f"{SITE}/kidney-care/"
+OUT = REPO / "kidney-care" / "index.html"
 ASSETS = REPO / "assets"
-DATA_DIR = REPO / "kidney-centers" / "data"
+DATA_DIR = REPO / "kidney-care" / "data"
 REPORT_EMAIL = "admin@renalcarematters.com"
 FINANCIAL_ASSISTANCE_ENABLED = False  # Launch flag: no control, badges, or data requests when off.
-TITLE = "Find a Kidney Center · Renal Care Matters"
-DESC = ("PhilHealth-accredited dialysis clinics, and hospitals PhilHealth contracts for kidney transplant and peritoneal dialysis. "
+PHASE_3_ENABLED = False  # Shared gate for support placeholders and expanded subtitle.
+SUBTITLE_CURRENT = "PhilHealth-accredited dialysis clinics, and hospitals PhilHealth contracts for kidney transplant and peritoneal dialysis."
+SUBTITLE_FUTURE = "Dialysis, peritoneal dialysis and transplant centers, plus primary care, PhilHealth medicines and assistance offices near you."
+SUBTITLE = SUBTITLE_FUTURE if PHASE_3_ENABLED else SUBTITLE_CURRENT
+TITLE = "Find Kidney Care · Renal Care Matters"
+DESC = (SUBTITLE + " "
         "Search the Philippine map and list, find centers near you, and get contacts and directions. Free, with no sign-in.")
-OG_IMAGE = "images/og/kidney-centers.jpg"      # TODO(images): share card from the Codex image job; falls back below
+OG_IMAGE = "images/og/kidney-care.jpg"      # Typeset by build_share_card.py.
 OG_FALLBACK = "images/og/og-home-v2.jpg"
 
 # ── basemap: ONE place to switch tile hosting ──────────────────────────────────────────────────────────────────
@@ -131,15 +135,15 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
                    )   # locator.js adds a basemap credit only when neither the style nor its TileJSON supplies one
     keys = ("mode", "pmtiles", "font", "light", "dark", "credit")
-    cfg = {"data": f"/kidney-centers/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
+    cfg = {"data": f"/kidney-care/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
            "basemap": {k: TILES[k] for k in keys}, "attribution": attribution.rstrip(" ·"),
-           "financialAssistance": FINANCIAL_ASSISTANCE_ENABLED,
+           "financialAssistance": FINANCIAL_ASSISTANCE_ENABLED, "phase3": PHASE_3_ENABLED,
            "population": POPULATION_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
     hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
     if len(hospital_data) != 1:
         raise ValueError("Run tools/locator/hospital-context/build.py: expected one context.<hash>.json")
-    cfg["hospitalContext"] = "/kidney-centers/data/hospital-context/" + hospital_data[0].name
+    cfg["hospitalContext"] = "/kidney-care/data/hospital-context/" + hospital_data[0].name
     if TILES["mode"] == "r2":
         cfg["fallback"] = {k: FALLBACK[k] for k in keys}
         cfg["fallbackMs"] = 8000
@@ -176,9 +180,9 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     pin_art = icon('<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>')
     motif = "".join(f'<span class="kc-pin kc-pin-{i}">{pin_art}<i></i></span>' for i in range(4)) + '<span class="kc-route"></span>'
     hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
-<div class="w-tag">Connect &middot; Kidney centers</div>
-<h1>Find a Kidney <em>Center</em></h1>
-<p class="w-lead">PhilHealth-accredited dialysis clinics, and hospitals PhilHealth contracts for kidney transplant and peritoneal dialysis.</p>
+<div class="w-tag">CONNECT &middot; KIDNEY CARE FINDER</div>
+<h1>Find Kidney <em>Care</em></h1>
+<p class="w-lead">{SUBTITLE}</p>
 
 <div class="w-stats"><span class="w-stat"><b>{n:,}</b> clinics</span>{zstat}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
 </div></section>"""
@@ -192,11 +196,6 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
       <button type="button" class="lc-near" id="lc-near" aria-pressed="false">{pin}Near me</button>
     </form>
     <div id="lc-service-filters">
-    <div class="lc-chips" role="group" aria-label="Services">
-      <button type="button" class="lc-chip hd" id="lc-hd" aria-pressed="true"><i aria-hidden="true"></i>Hemodialysis</button>
-      <button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD</button>
-      <button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Transplant</button>
-    </div>
     <div class="lc-filters" role="group" aria-label="Filters">
       <details class="lc-more" id="lc-more" open><summary>More filters</summary><div class="lc-more-in">
       <label class="lc-vh" for="lc-region">Region</label><select class="lc-sel" id="lc-region"><option value="">All regions</option></select>
@@ -234,7 +233,14 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     </div>
     <div id="lc-detail-pane" role="tabpanel" aria-labelledby="lc-details-tab" hidden><div class="lc-card" id="lc-card" role="region" aria-label="Center details" hidden></div></div>
     <div id="lc-layer-pane" role="tabpanel" aria-labelledby="lc-layers-tab">
-      <div class="lc-layers" id="lc-layers" hidden></div>
+      <h3>Kidney services</h3>    <div class="lc-chips" role="group" aria-label="Services">
+      <button type="button" class="lc-chip hd" id="lc-hd" aria-pressed="true"><i aria-hidden="true"></i>Hemodialysis</button>
+      <button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Transplant</button>
+      <button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD First</button>
+    </div>
+<div id="lc-kidney-layers"></div>
+      <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
+      <div class="lc-layers" id="lc-layers" hidden><div id="lc-transport-layers"></div><div id="lc-population-layers"></div></div>
       <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
     </div>
   </aside>
@@ -263,7 +269,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 <div class="lc-toast" id="lc-toast" role="status" aria-live="polite"></div>
 </main>"""
     og = OG_IMAGE if (REPO / OG_IMAGE).exists() else OG_FALLBACK
-    jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": "Find a Kidney Center",
+    jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": "Find Kidney Care",
                          "url": URL, "description": DESC, "applicationCategory": "HealthApplication", "operatingSystem": "Any",
                          "isAccessibleForFree": True, "inLanguage": "en",
                          "publisher": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE + "/"},
@@ -273,22 +279,22 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 <meta name="description" content="{html.escape(DESC)}">
 <link rel="canonical" href="{URL}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Find a Kidney Center">
+<meta property="og:title" content="Find Kidney Care">
 <meta property="og:description" content="{html.escape(DESC)}">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="{SITE}/{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Find a Kidney Center on renalcarematters.com">
+<meta property="og:image:alt" content="Find Kidney Care on renalcarematters.com">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Find a Kidney Center">
+<meta name="twitter:title" content="Find Kidney Care">
 <meta name="twitter:description" content="{html.escape(DESC)}">
 <meta name="twitter:image" content="{SITE}/{og}">
-<link rel="preload" href="/kidney-centers/data/{data_name}" as="fetch" type="application/json" crossorigin>
+<link rel="preload" href="/kidney-care/data/{data_name}" as="fetch" type="application/json" crossorigin>
 <script type="application/ld+json">{jsonld}</script>"""
     import hero_title
-    tcss = f'<style id="hx-title-css">{hero_title.css("kidney-centers/index.html")}</style>\n'
+    tcss = f'<style id="hx-title-css">{hero_title.css("kidney-care/index.html")}</style>\n'
     # The same Atlas panel foundation is emitted before paint to reserve its geometry.
     atlas_source = (ASSETS / "atlas-tools.js").read_text(encoding="utf-8")
     panel_css = re.search(r"var PANEL_CSS = '([^']+)';", atlas_source).group(1)
@@ -301,16 +307,18 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
             f'<script src="/assets/{financial_js}" defer></script>\n'
             f'<script src="/assets/{hospital_js}" defer></script>')
     import patch_hero_wash
-    rendered = bw.shell("kidney-centers/index.html", head, css_tags, hero + "\n" + app, tail)
-    rendered = patch_hero_wash.title(rendered, "kidney-centers/index.html")
+    rendered = bw.shell("kidney-care/index.html", head, css_tags, hero + "\n" + app, tail)
+    rendered = patch_hero_wash.title(rendered, "kidney-care/index.html")
     return patch_hero_wash.patch(rendered, r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim")
 
 
 def main():
     check = "--check" in sys.argv
+    from build_share_card import build as build_share_card
+    share_stale = build_share_card(SUBTITLE, check)
     data = sorted(DATA_DIR.glob("fdc.*.json"))
     if len(data) != 1:
-        sys.exit(f"expected one kidney-centers/data/fdc.<hash>.json, found {len(data)}: run tools/locator/build_locator_data.py")
+        sys.exit(f"expected one kidney-care/data/fdc.<hash>.json, found {len(data)}: run tools/locator/build_locator_data.py")
     meta = json.loads(data[0].read_text(encoding="utf-8"))["meta"]
     js, s1 = fingerprint(ASSETS / "locator.js", check)
     css, s2 = fingerprint(ASSETS / "locator.css", check)
@@ -319,13 +327,13 @@ def main():
     financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
     atlas_js, atlas_stale = fingerprint(ASSETS / "atlas-tools.js", check, prune=False)
     text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js)
-    stale = atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    stale = share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text, encoding="utf-8")
-    print(f"locator page: kidney-centers/index.html ({js}, {css}, data {data[0].name}, {meta['count']} clinics, basemap {TILES['mode']})")
+    print(f"locator page: kidney-care/index.html ({js}, {css}, data {data[0].name}, {meta['count']} clinics, basemap {TILES['mode']})")
 
 
 if __name__ == "__main__":

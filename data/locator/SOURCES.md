@@ -46,3 +46,12 @@ Launch flag: `FINANCIAL_ASSISTANCE_ENABLED = False` in `tools/locator/build_loca
 openrouteservice must run locally with Docker. Docker is not installed on this Mac, so the item stopped as instructed; no system software was installed without asking.
 
 Planned later, not built: 30/60/90-minute driving-car isochrones toward centers with building-level coordinates only, with ferries excluded. Also planned later and not built: population within reach, and areas beyond 60 minutes from any listed HD center. Any such analysis must disclose the missing hospital-based units. No travel polygons are generated or requested by the locator.
+
+## Kidney Care Finder rename — Dec 3, 2026
+
+The page is `/kidney-care/` (H1: “Find Kidney Care”); data stays under
+`/kidney-care/data/`, and the offline page is `/paratus/kidney-care`.
+History: `/dialysis-locator/` → `/kidney-centers/` (Dec 2) → `/kidney-care/` (Dec 3, 2026).
+Clinics are PhilHealth-accredited; Z Benefits facilities are PhilHealth-contracted.
+Phase 3 support placeholders and the expanded subtitle share `PHASE_3_ENABLED`
+in `build_locator.py` (off at launch); financial assistance stays off.

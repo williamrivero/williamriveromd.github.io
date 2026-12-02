@@ -3,7 +3,7 @@
   "use strict";
   var api = window.RCMLocator;
   if (!api) return;
-  var base = "/kidney-centers/data/transport/", on = false, manifest = null, nearby = null;
+  var base = "/kidney-care/data/transport/", on = false, manifest = null, nearby = null;
   var map = null, controller = null, generation = 0, card = null, popup = null;
   var modes = {bus: ["B", "Bus stop", "#386a96"], terminal: ["T", "Bus terminal/station", "#715737"],
     rail: ["R", "Rail station", "#68528b"], ferry: ["F", "Ferry terminal", "#226d74"],
@@ -99,8 +99,8 @@
     });
   }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme", "data-shade"]});
   function initToggle() {
-    var slot = document.getElementById("lc-layers");
-    if (!slot || slot.hidden || document.getElementById("lc-transport-toggle")) return;
+    var slot = document.getElementById("lc-transport-layers");
+    if (!slot || document.getElementById("lc-layers").hidden || document.getElementById("lc-transport-toggle")) return;
     toggle = el("button", "Transport", "lc-chip"); toggle.id = "lc-transport-toggle"; toggle.type = "button";
     toggle.setAttribute("aria-pressed", "false"); toggle.setAttribute("aria-controls", "lc-transport-options");
     options = el("div"); options.id = "lc-transport-options"; options.hidden = true;

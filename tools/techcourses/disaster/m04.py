@@ -38,7 +38,7 @@ MODULE = {
 <tr><td>Last potassium, with its date</td><td>Backup unit; family contact</td></tr>
 </tbody></table></div>
 <p>The site&rsquo;s <a href="../guides/climate-extremes-kidney-care.html">climate extremes guide</a> has a printable Kidney Emergency Card. The nurse updates the card when the prescription, access or dry weight changes, and checks it at the start of each typhoon season. The card is the patient&rsquo;s own document; the unit keeps no copy outside the patient&rsquo;s record.</p>
-<p>To choose the backup unit, the site&rsquo;s <a href="/kidney-centers/">Find a Kidney Center</a> map lists every PhilHealth-accredited freestanding dialysis clinic with its phone numbers; call the unit to confirm before writing it on the card.</p>
+<p>To choose the backup unit, the site&rsquo;s <a href="/kidney-care/">Find Kidney Care</a> map lists every PhilHealth-accredited freestanding dialysis clinic with its phone numbers; call the unit to confirm before writing it on the card.</p>
 """),
         ("diet", "The emergency diet", "The three-day emergency kidney diet", """
 <p>When sessions are missed, food decides how fast potassium and fluid build up. The Academy&rsquo;s <strong>Three-Day Emergency Kidney Diet</strong> sheet, approved by Dr. Rivero on November 28, 2026, gives adults on hemodialysis the amounts: a no-cook, no-refrigerator menu in measured household portions, swaps for when it is safe to cook, a &ldquo;hold for now&rdquo; list of local foods, food and water safety when the power is out, advice for diabetes, the warning signs that mean go to a hospital now, and a kit list. The patient starts it as soon as the emergency is announced, before a session is missed.</p>

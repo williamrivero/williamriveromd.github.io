@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const repo = path.resolve(__dirname, '../../..');
-const data = path.join(repo, 'kidney-centers/data/financial-assistance');
+const data = path.join(repo, 'kidney-care/data/financial-assistance');
 const requests = [], layers = new Map([['clusters', {}]]), sources = new Map(), images = new Set();
 const nodes = Object.create(null), events = Object.create(null), credits = Object.create(null);
 function node() { return { hidden: false, dataset: {}, attributes: {}, textContent: '',
