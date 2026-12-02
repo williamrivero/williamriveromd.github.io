@@ -1,0 +1,70 @@
+/* Hospital context (item 12): enrich existing Z Benefits hospital cards only.
+   No map source, marker, toggle, or pre-card data request. */
+(function () {
+  "use strict";
+  var api = window.RCMLocator;
+  if (!api || !api.onCard) return;
+  var cfg = document.getElementById("lc-cfg");
+  var url = cfg && JSON.parse(cfg.textContent).hospitalContext;
+  if (!url || !/^\/kidney-centers\/data\/hospital-context\/context\.[a-f0-9]{12}\.json$/.test(url)) return;
+  var data = null, pending = null, creditActive = false;
+  var source = "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf";
+  function load() {
+    if (!pending) {
+      pending = fetch(url, { credentials: "omit", cache: "force-cache" })
+        .then(function (response) { if (!response.ok) throw new Error("Hospital context unavailable"); return response.json(); })
+        .then(function (result) {
+          if (!result.hospitals || result.source !== source || result.as_of !== "2026-09-30") throw new Error("Invalid hospital context");
+          data = result; return result;
+        }).catch(function (error) { pending = null; throw error; });
+    }
+    return pending;
+  }
+  function paint(slot, center, result) {
+    // A detached card never receives a late result after a different selection.
+    if (!slot.isConnected || document.getElementById("lc-hospital-context") !== slot) return;
+    var match = result.hospitals[center.id];
+    slot.replaceChildren();
+    if (!match || !/^Level [123]$/.test(match.level) || !/^(Government|Private)$/.test(match.ownership)) return;
+    var line = document.createElement("p");
+    line.className = "lc-small";
+    line.textContent = "Hospital level: " + match.level + " · Ownership: " + match.ownership;
+    var credit = document.createElement("p");
+    credit.className = "lc-small";
+    var link = document.createElement("a");
+    link.href = source + "#page=" + Number(match.page);
+    link.target = "_blank"; link.rel = "noopener";
+    link.textContent = "PhilHealth accredited hospitals · Sep 30, 2026";
+    credit.append(link, document.createTextNode(" · Checked Dec 2, 2026. Coverage: PhilHealth-accredited hospitals only. Hospital classification does not establish dialysis services."));
+    slot.append(line, credit);
+    if (!creditActive) { creditActive = true; updateCredit(); }
+  }
+  function updateCredit() {
+    api.setOverlayCredit("hospital-context", '<a href="' + source + '" target="_blank" rel="noopener">Hospital context: PhilHealth</a> (Sep 30, 2026; checked Dec 2, 2026; PhilHealth only)');
+  }
+  // Register through the existing layer lifecycle without creating a map layer/toggle.
+  api.onLayers(function () { if (creditActive) updateCredit(); });
+  api.onCard(function (center) {
+    if (!center.z || !center.h) return;
+    var slot = document.getElementById("lc-hospital-context");
+    if (!slot) return;
+    if (data) { paint(slot, center, data); return; }
+    var status = document.createElement("p");
+    status.className = "lc-small"; status.setAttribute("role", "status");
+    status.textContent = "Loading hospital classification…";
+    slot.append(status);
+    // One shared immutable request can serve the next hospital card too. DOM identity
+    // guards discard old card updates; retaining it avoids cancel/restart churn.
+    load().then(function (result) { paint(slot, center, result); }).catch(function () {
+      if (!slot.isConnected) return;
+      status.textContent = "Hospital classification is unavailable. ";
+      var retry = document.createElement("button");
+      retry.type = "button"; retry.className = "lc-btn"; retry.textContent = "Retry";
+      retry.addEventListener("click", function () {
+        retry.disabled = true;
+        load().then(function (result) { paint(slot, center, result); }).catch(function () { retry.disabled = false; });
+      });
+      status.append(retry);
+    });
+  });
+}());

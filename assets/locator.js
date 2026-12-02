@@ -32,6 +32,8 @@
     hd: $("lc-hd"), zkt: $("lc-zkt"), zpd: $("lc-zpd")
   };
 
+  // Hospital context: card callbacks keep optional context out of the core data.
+  var cardCallbacks = [];
   var META = null, ZMETA = null, ALL = [], ZALL = [], EVERY = [], BYID = {}, today = todayIso();
   var state = { q: "", region: "", prov: "", muni: "", sector: "", year: "", prec: "", here: null, nearMode: false,
                 areaOnly: false, results: [], selected: null, stack: null, hd: true, kt: true, pd: true };
@@ -352,6 +354,8 @@
       (c.z ? "" : '<span class="lc-acc">' + esc(accText(c)) + "</span>") + "</p>" +
       (c.z ? '<p class="lc-zlabel"><i class="lc-zk ' + (hasKT(c) ? "kt" : "pd") + '" aria-hidden="true"></i>' + esc(zLabel(c)) + "</p>" +
              '<p class="lc-znote">' + esc(zNote(c)) + "</p>" : "") +
+      // Hospital context: only existing Z Benefits hospital cards get a slot.
+      (c.z && c.h ? '<div class="lc-hospital-context" id="lc-hospital-context"></div>' : '') +
       '<p class="lc-addr">' + esc(address(c)) + "</p>" + dist +
       '<p class="lc-prec ' + (isPrecise(c) ? "ok" : "approx") + '">' + esc(precText(c)) + "</p>" +
       (c.k ? '<p class="lc-knote">' + esc(c.k) + "</p>" : "") + twin +
@@ -380,6 +384,8 @@
     state.stack = null;
     if (state.here) c._d = km(state.here, c);
     el.card.innerHTML = cardHtml(c);
+    // Hospital context: render cached details synchronously; first request is deferred.
+    cardCallbacks.forEach(function (fn) { fn(c); });
     el.card.hidden = false;
     el.panel.classList.add("lc-has-card");
     setSheet(phoneMq.matches ? "full" : null);
@@ -617,6 +623,8 @@
     overlayCallbacks.forEach(function (fn) { fn(map); });
   }
   window.RCMLocator = { map: function () { return map; }, setOverlayCredit: setOverlayCredit,
+    // Hospital context extension; independent of map availability.
+    onCard: function (fn) { cardCallbacks.push(fn); if (state.selected && BYID[state.selected]) fn(BYID[state.selected]); },
     onLayers: function (fn) { overlayCallbacks.push(fn); if (map && mapReady) { fn(map); topLayers(); } } };
 
   // POPCEN overlay: no source, archive header or tiles are requested before opt-in.
