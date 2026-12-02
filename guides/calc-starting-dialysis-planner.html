@@ -2221,7 +2221,7 @@ html[data-theme="dark"] .sdp-link{color:#7fd3da;}
 </script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2644,6 +2644,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { sdpParse
 
   /* ── 2. Recovery-time log ── */
   var log = [], editing = null, seq = 0;
+  // Worked samples must restore both the visible form and this private log.
+  $('recovery').rcmSample = {
+    capture: function () {
+      return { log: log.map(function (e) { return Object.assign({}, e); }), editing: editing, seq: seq,
+        addText: $('sdp-r-add').textContent, cancelHidden: $('sdp-r-cancel').hidden };
+    },
+    fill: function () {
+      var ids = ['sdp-r-date', 'sdp-r-state', 'sdp-r-h', 'sdp-r-m', 'sdp-r-sym', 'sdp-r-act', 'sdp-r-days'];
+      var values = ids.map(function (id) { return $(id).value; });
+      log = []; editing = null; seq = 0;
+      $('sdp-r-add').click();
+      // Adding normally clears the editor; keep the worked inputs visible too.
+      ids.forEach(function (id, i) { $(id).value = values[i]; });
+      stateSync();
+    },
+    restore: function (saved) {
+      if (!saved) return;
+      log = saved.log.map(function (e) { return Object.assign({}, e); }); editing = saved.editing; seq = saved.seq;
+      $('sdp-r-add').textContent = saved.addText; $('sdp-r-cancel').hidden = saved.cancelHidden;
+      drawLog();
+    }
+  };
   function sumText(s) {
     var t = 'HD recovery time, ' + niceDate(s.from) + ' to ' + niceDate(s.to) + ': ';
     if (!s.total) return t + 'no sessions logged in this window.';

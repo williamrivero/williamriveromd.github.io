@@ -2200,7 +2200,7 @@ html[data-theme="dark"] .mw-step-btn.current{background:#0e2f32;}
 </script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2245,9 +2245,10 @@ html[data-theme="dark"] .mw-step-btn.current{background:#0e2f32;}
 <strong>How to use.</strong> Work through the six steps in order — each mirrors a line of the field manual's standing agenda (§8.2). Bring your <a href="calc-dialysis-qapi-scorecard.html">QAPI Scorecard</a> printout and any <a href="calc-qapi-run-chart-spc.html">run charts</a> to the meeting; this wizard is where you record what the committee decided, not where you compute the numbers. When you reach the end, <em>Generate minutes</em> assembles everything into one printable document — attendance line included. <strong>Nothing is saved between sessions; print or save the PDF before you close the tab.</strong>
 </div>
 
-<section class="section" id="wizard">
+<section class="section" id="wizard" data-calc-unit>
 <div class="section-tag">Guided Walkthrough</div>
 <h2>Run This Month's Meeting</h2>
+<button type="button" id="mw-sample-rows" hidden aria-hidden="true">Prepare worked example rows</button>
 
 <div class="mw-meta">
   <div class="mw-field"><label>Unit / facility name</label><input type="text" id="mw-unit" placeholder="e.g. Renal Care Center — Angeles"></div>
@@ -2332,7 +2333,7 @@ html[data-theme="dark"] .mw-step-btn.current{background:#0e2f32;}
   <button class="mw-btn" id="mw-next" onclick="mwNav(1)">Next →</button>
 </div>
 
-<div id="mw-minutes"></div>
+<div id="mw-minutes" aria-live="polite"></div>
 
 <div class="disclaimer" style="background:var(--amber-soft);border:1px solid rgba(184,150,46,.3);border-radius:10px;padding:16px 20px;margin:24px 0;font-size:13.5px;color:var(--text-mid);"><strong style="color:var(--navy);">Important:</strong> This wizard structures and prints your meeting record; it does not replace your DOH/PSN-required attendance logbook and complications/adverse-events logbook, and it does not compute KPI values — use the Scorecard and Run Chart tools for that. Nothing you type is saved between sessions or sent anywhere — print or save the PDF before closing the tab.</div>
 </section>
@@ -2575,6 +2576,17 @@ function mwGenerate(){
 }
 
 mwRenderStepper();
+</script>
+<!-- CURATED-PLANNER-SAMPLE -->
+<script>
+document.getElementById('mw-sample-rows').addEventListener('click',function(){
+ [['mw-huddle-tbl',mwHuddleRow],['mw-dash-tbl',mwDashRow],['mw-pip-tbl',mwPipRow],['mw-red-tbl',mwRedRow],['mw-act-tbl',mwActRow]].forEach(function(x){document.querySelector('#'+x[0]+' tbody').innerHTML=x[1]();});
+});
+document.getElementById('wizard').rcmSample={
+ capture:function(){return {cur:mwCur,max:mwMax,minutes:document.getElementById('mw-minutes').innerHTML,shown:document.getElementById('mw-minutes').classList.contains('show')};},
+ fill:function(){mwGoto(6);mwGenerate();},
+ restore:function(s){mwMax=s.max;mwGoto(s.cur);var o=document.getElementById('mw-minutes');o.innerHTML=s.minutes;o.classList.toggle('show',s.shown);}
+};
 </script>
 <script src="../assets/image-lightbox.js" defer></script>
 <!-- CALC-NAV-PILL-START -->

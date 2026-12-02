@@ -2307,7 +2307,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2688,7 +2688,44 @@ try{if(localStorage.getItem('wgmr-mode-adequacy')==='physician'){document.body.c
 
 <script>
 /* ── DIALYSIS ADEQUACY CALCULATOR ── Daugirdas 2nd generation spKt/V ── */
+/* Input validation only: enforce the page's existing bounds before calculation.
+   No equation, clinical threshold, target, or scoring rule is changed. */
+function validateCalculatorInputs(resultId, required, optional, positive, nonnegative) {
+  var result = document.getElementById(resultId);
+  if (!result) return false;
+  var messageId = resultId + '-validation';
+  var message = document.getElementById(messageId);
+  if (!message) {
+    message = document.createElement('p'); message.id = messageId;
+    message.className = 'calc-validation'; message.setAttribute('role', 'status');
+    message.setAttribute('aria-live', 'polite');
+    var anchor = document.getElementById(required.concat(optional)[0]);
+    var host = anchor && (anchor.closest('.calc-wrap, .calc-card, [data-calc-unit]') || anchor.closest('section'));
+    host = host || result.parentNode; host.insertBefore(message, host.firstChild);
+  }
+  var missing = [], invalid = [];
+  required.concat(optional).forEach(function (id) {
+    var field = document.getElementById(id); if (!field) return;
+    var value = field.value.trim();
+    var label = document.querySelector('label[for="' + id + '"]') || (field.closest('.calc-field') && field.closest('.calc-field').querySelector('label'));
+    var name = label ? label.textContent.trim() : id;
+    if (!value) { if (required.indexOf(id) >= 0) missing.push(name); return; }
+    if (field.type === 'number') {
+      var number = Number(value);
+      if (!Number.isFinite(number) || field.validity.rangeUnderflow || field.validity.rangeOverflow ||
+          (positive.indexOf(id) >= 0 && number <= 0) ||
+          (nonnegative.indexOf(id) >= 0 && number < 0)) invalid.push(name);
+    }
+  });
+  if (missing.length || invalid.length) {
+    message.textContent = missing.length ? 'Enter all required values: ' + missing.join(', ') + '.' :
+      'Enter valid values within the field limits: ' + invalid.join(', ') + '.';
+    message.hidden = false; result.style.display = 'none'; return false;
+  }
+  message.hidden = true; message.textContent = ''; return true;
+}
 function calcAdequacy() {
+  if (!validateCalculatorInputs("calc-result",["c-bun-pre", "c-bun-post", "c-time", "c-uf", "c-wt", "c-sex"],[],[],[])) return;
   const bunPreRaw  = parseFloat(document.getElementById('c-bun-pre').value);
   const bunPostRaw = parseFloat(document.getElementById('c-bun-post').value);
   const time    = parseFloat(document.getElementById('c-time').value);   // minutes
@@ -2710,7 +2747,9 @@ function calcAdequacy() {
 
   if ([preBUN,postBUN,time,uf,wt].some(isNaN) || !sex ||
       preBUN<=0 || postBUN<=0 || time<=0 || uf<0 || wt<=0 || postBUN>=preBUN) {
-    res.style.display='none'; return;
+    var pairMessage = document.getElementById('calc-result-validation');
+    pairMessage.textContent = 'Enter a post-dialysis urea below the pre-dialysis value.';
+    pairMessage.hidden = false; res.style.display='none'; return;
   }
 
   // Volume of distribution — estimated total body water
@@ -2721,6 +2760,13 @@ function calcAdequacy() {
   // where R = post/pre BUN, t = time in HOURS
   const R = postBUN / preBUN;
   const t = time / 60;  // convert to hours
+  // The logarithm is defined only for a strictly positive argument.
+  if (R - 0.008 * t <= 0) {
+    var domainMessage = document.getElementById('calc-result-validation');
+    domainMessage.textContent = 'Enter a pre/post urea ratio and treatment time that leave a positive logarithm argument.';
+    domainMessage.hidden = false; res.style.display = 'none'; return;
+  }
+
   const lnPart = -Math.log(R - 0.008 * t);
   const ufPart = (4 - 3.5 * R) * (uf / wt);   // Daugirdas: UF ÷ post-dialysis weight (W), not V
   const ktv = lnPart + ufPart;

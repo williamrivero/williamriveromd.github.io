@@ -2443,7 +2443,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2562,6 +2562,7 @@ try{if(localStorage.getItem('wgmr-mode')==='physician'){document.body.classList.
 </details>
 
 <section class="section" id="calculator">
+<span id="acidbase-calc" aria-hidden="true"></span>
 <div class="section-tag">Interactive Tool</div>
 <h2><span data-lang="en">Acid-Base &amp; Anion Gap Calculator — Corrected AG, Delta Ratio &amp; Winter's Formula</span></h2>
 <p><span data-lang="en">Enter your sodium, chloride, and bicarbonate to compute the anion gap and screen for the type of metabolic acidosis. Add albumin to correct the gap (low albumin hides a real gap), and add PaCO₂ to check whether your breathing is compensating appropriately using Winter's formula.</span></p>
@@ -2677,71 +2678,6 @@ try{if(localStorage.getItem('wgmr-mode')==='physician'){document.body.classList.
 
 </main>
 
-<!-- ACID-BASE / ANION GAP CALCULATOR -->
-<section class="section" id="acidbase-calc">
-<div class="section-tag">Interactive Tool</div>
-<h2><span data-lang="en">Acid-Base &amp; Anion Gap Calculator — Corrected AG, Delta Ratio &amp; Winter's Formula</span></h2>
-<p><span data-lang="en">Enter your sodium, chloride, and bicarbonate to compute the anion gap and screen for the type of metabolic acidosis. Add albumin to correct the gap (low albumin hides a real gap), and add PaCO₂ to check whether your breathing is compensating appropriately using Winter's formula.</span></p>
-<div class="calc-wrap">
-  <div class="unit-toggle-wrap">
-    <span class="ut-label">Albumin units:</span>
-    <div class="unit-toggle">
-      <button class="unit-btn active" id="ab-btn-gdl" onclick="switchABUnit('gdl')">g/dL</button>
-      <button class="unit-btn" id="ab-btn-gl" onclick="switchABUnit('gl')">g/L</button>
-    </div>
-  </div>
-<div class="calc-grid">
-<div class="calc-field">
-<label>Sodium — Na⁺ (mEq/L)</label>
-<input id="ab-na" max="200" min="100" oninput="calcAcidBase()" placeholder="e.g. 140" step="1" type="number"/>
-<div class="field-hint">Serum sodium. Normal: 135–145 mEq/L (mmol/L)</div>
-</div>
-<div class="calc-field">
-<label>Chloride — Cl⁻ (mEq/L)</label>
-<input id="ab-cl" max="160" min="60" oninput="calcAcidBase()" placeholder="e.g. 100" step="1" type="number"/>
-<div class="field-hint">Serum chloride. Normal: 98–107 mEq/L (mmol/L)</div>
-</div>
-<div class="calc-field">
-<label>Bicarbonate — HCO₃⁻ (mEq/L)</label>
-<input id="ab-hco3" max="50" min="2" oninput="calcAcidBase()" placeholder="e.g. 12" step="0.1" type="number"/>
-<div class="field-hint">Serum HCO₃⁻ (or total CO₂). Normal: 22–28 mEq/L</div>
-</div>
-<div class="calc-field">
-<label id="ab-lbl-alb">Albumin (g/dL) — optional</label>
-<input id="ab-alb" max="6" min="1" oninput="calcAcidBase()" placeholder="e.g. 4.0" step="0.1" type="number"/>
-<div class="field-hint" id="ab-hint-alb">Enables albumin-corrected AG. Normal: 3.5–5.0 g/dL</div>
-</div>
-<div class="calc-field">
-<label>Measured PaCO₂ (mmHg) — optional</label>
-<input id="ab-paco2" max="120" min="5" oninput="calcAcidBase()" placeholder="e.g. 26" step="0.1" type="number"/>
-<div class="field-hint">From ABG. Enables Winter's respiratory compensation check</div>
-</div>
-</div>
-<div class="calc-result-box" id="ab-result">
-<div class="calc-metrics-row">
-<div class="calc-metric-card">
-<div class="cmv" id="ab-ag-val">—</div>
-<div class="cml">Anion Gap</div>
-<div class="cmt" id="ab-ag-badge">Normal 8–12 mEq/L</div>
-</div>
-<div class="calc-metric-card">
-<div class="cmv" id="ab-delta-val" style="font-size:20px;line-height:1.2;">—</div>
-<div class="cml">Delta Ratio</div>
-<div class="cmt" id="ab-delta-badge">—</div>
-</div>
-<div class="calc-metric-card">
-<div class="cmv" id="ab-winter-val" style="font-size:20px;line-height:1.2;">—</div>
-<div class="cml">Winter's Expected PaCO₂</div>
-<div class="cmt" id="ab-winter-badge">—</div>
-</div>
-</div>
-<div class="calc-verdict-text" id="ab-verdict"></div>
-<div class="calc-action-text" id="ab-action"></div>
-</div>
-<p class="calc-disclaimer">⚕ AG = Na − (Cl + HCO₃). Corrected AG = AG + 2.5 × (4.0 − albumin). Delta ratio = (AG − 12) / (24 − HCO₃), interpreted only when AG &gt; 12. Winter's expected PaCO₂ = 1.5 × HCO₃ + 8 (±2). These bedside formulas screen for mixed disorders but never replace a full ABG with clinical correlation by a physician.</p>
-</div>
-</section>
-
 <!-- REFERENCES-ACC-START -->
 <!-- Accordion references — generated by patch_references_accordion.py. Inline styles so patch_master_css.py will not clobber it. -->
 <section class="ref-section" style="max-width:860px;margin:8px auto 0;padding:0 32px;">
@@ -2852,7 +2788,44 @@ function switchABUnit(u){
   calcAcidBase();
 }
 
+/* Input validation only: enforce the page's existing bounds before calculation.
+   No equation, clinical threshold, target, or scoring rule is changed. */
+function validateCalculatorInputs(resultId, required, optional, positive, nonnegative) {
+  var result = document.getElementById(resultId);
+  if (!result) return false;
+  var messageId = resultId + '-validation';
+  var message = document.getElementById(messageId);
+  if (!message) {
+    message = document.createElement('p'); message.id = messageId;
+    message.className = 'calc-validation'; message.setAttribute('role', 'status');
+    message.setAttribute('aria-live', 'polite');
+    var anchor = document.getElementById(required.concat(optional)[0]);
+    var host = anchor && (anchor.closest('.calc-wrap, .calc-card, [data-calc-unit]') || anchor.closest('section'));
+    host = host || result.parentNode; host.insertBefore(message, host.firstChild);
+  }
+  var missing = [], invalid = [];
+  required.concat(optional).forEach(function (id) {
+    var field = document.getElementById(id); if (!field) return;
+    var value = field.value.trim();
+    var label = document.querySelector('label[for="' + id + '"]') || (field.closest('.calc-field') && field.closest('.calc-field').querySelector('label'));
+    var name = label ? label.textContent.trim() : id;
+    if (!value) { if (required.indexOf(id) >= 0) missing.push(name); return; }
+    if (field.type === 'number') {
+      var number = Number(value);
+      if (!Number.isFinite(number) || field.validity.rangeUnderflow || field.validity.rangeOverflow ||
+          (positive.indexOf(id) >= 0 && number <= 0) ||
+          (nonnegative.indexOf(id) >= 0 && number < 0)) invalid.push(name);
+    }
+  });
+  if (missing.length || invalid.length) {
+    message.textContent = missing.length ? 'Enter all required values: ' + missing.join(', ') + '.' :
+      'Enter valid values within the field limits: ' + invalid.join(', ') + '.';
+    message.hidden = false; result.style.display = 'none'; return false;
+  }
+  message.hidden = true; message.textContent = ''; return true;
+}
 function calcAcidBase(){
+  if (!validateCalculatorInputs("ab-result",["ab-na", "ab-cl", "ab-hco3"],["ab-alb", "ab-paco2"],[],[])) return;
   const na   = parseFloat(document.getElementById('ab-na').value);
   const cl   = parseFloat(document.getElementById('ab-cl').value);
   const hco3 = parseFloat(document.getElementById('ab-hco3').value);

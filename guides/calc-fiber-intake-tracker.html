@@ -2209,7 +2209,7 @@ html[data-theme="dark"] .fit-ghost{color:#5ad2be!important;border-color:#5ad2be!
 </script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2628,12 +2628,18 @@ function toggleDark() {
   });
   document.getElementById('fit-example').addEventListener('click',function(){
     body.innerHTML='';n=0;
-    addRow({name:'Example food A (from its label)',srv:2,g:3.5,src:'label'});
-    addRow({name:'Example fiber supplement',srv:1.5,g:2,src:'label'});
+    addRow({name:'Example food A (sample label)',srv:2,g:3.5,src:'label',k:120});
+    addRow({name:'Example fiber supplement (sample label)',srv:1.5,g:2,src:'label',k:0});
+    document.getElementById('fit-date').value=new Date().toLocaleDateString('en-CA');
+    document.getElementById('fit-target').value='25';
+    document.getElementById('fit-bm').value='1';
+    document.getElementById('fit-bristol').value='4';
+    document.getElementById('fit-bloat').value='None';
     calc();
   });
   document.getElementById('fit-print').addEventListener('click',function(){window.print();});
   addRow(); calc();
+  (document.querySelector('#calculator .calc-wrap')||document.getElementById('calculator')).rcmSample={capture:function(){return n;},restore:function(saved){n=saved;}};
 })();
 </script>
 <script src="../assets/image-lightbox.js" defer></script>

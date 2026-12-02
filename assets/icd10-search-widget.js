@@ -427,10 +427,12 @@
       syncClearState();
       clearTimeout(debounce);
       debounce = setTimeout(() => {
-        page = 0;
-        currentQuery = input.value;
-        currentRows = filter(currentQuery);
-        renderSingle();
+        ensureLoaded().then(() => {
+          page = 0;
+          currentQuery = input.value;
+          currentRows = filter(currentQuery);
+          renderSingle();
+        });
       }, 120);
     });
 
@@ -517,7 +519,8 @@
         status.style.display = 'none';
         // Initial render in single mode after load
         if (!paneSingle.hidden) {
-          currentRows = DATA;
+          currentQuery = input.value;
+          currentRows = filter(currentQuery);
           renderSingle();
         }
         return DATA;

@@ -2182,7 +2182,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2593,6 +2593,15 @@ function calcPedAKI() {
   var scrRatio = scr / scrBase;
   var scrAbsRise = scr - scrBase;
 
+  // Preserve mathematical equality at derived cutoffs despite IEEE-754 rounding.
+  // This tolerance is numerical precision only; all clinical cutoffs stay unchanged.
+  function atLeast(value, cutoff) {
+    return value >= cutoff - 8 * Number.EPSILON * Math.max(1, Math.abs(value), Math.abs(cutoff));
+  }
+  function below(value, cutoff) {
+    return value < cutoff && !atLeast(value, cutoff);
+  }
+
   var hasUO    = (uoVal !== '' && !isNaN(uo) && !isNaN(uoHrs) && uoHrs > 0);
   var isAnuria = hasUO && uo === 0;
 
@@ -2601,9 +2610,9 @@ function calcPedAKI() {
   function prifleScrStage() {
     if (isNaN(ecclPct)) return -1; // need height for Schwartz
     // Failure: eCCl ↓ ≥75% OR eCCl <35 mL/min/1.73m²
-    if (ecclPct >= 75 || (!isNaN(eCCl) && eCCl < 35)) return 3;
-    if (ecclPct >= 50) return 2;
-    if (ecclPct >= 25) return 1;
+    if (atLeast(ecclPct, 75) || (!isNaN(eCCl) && below(eCCl, 35))) return 3;
+    if (atLeast(ecclPct, 50)) return 2;
+    if (atLeast(ecclPct, 25)) return 1;
     return 0;
   }
   function prifleUoStage() {
@@ -2618,10 +2627,10 @@ function calcPedAKI() {
   // ── pKDIGO staging ─────────────────────────────────────────────────────────
   function pkdigoScrStage() {
     // Stage 3: ratio ≥3.0 OR absolute SCr ≥4.0 mg/dL OR eGFR <35 mL/min/1.73m² (in <18 yo)
-    var hasEcclLow = (!isNaN(eCCl) && eCCl < 35 && !isNaN(age) && age < 18);
-    if (scrRatio >= 3.0 || scr >= 4.0 || hasEcclLow) return 3;
-    if (scrRatio >= 2.0) return 2;
-    if (scrRatio >= 1.5 || scrAbsRise >= 0.3) return 1;
+    var hasEcclLow = (!isNaN(eCCl) && below(eCCl, 35) && !isNaN(age) && age < 18);
+    if (atLeast(scrRatio, 3.0) || scr >= 4.0 || hasEcclLow) return 3;
+    if (atLeast(scrRatio, 2.0)) return 2;
+    if (atLeast(scrRatio, 1.5) || atLeast(scrAbsRise, 0.3)) return 1;
     return 0;
   }
   function pkdigoUoStage() {

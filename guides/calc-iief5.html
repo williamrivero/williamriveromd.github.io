@@ -2256,7 +2256,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2815,6 +2815,13 @@ ${infoRows ? `<div class="patient-box"><table>${infoRows}</table></div>` : '<div
     lastResult = null;
   };
 
+  /* CALC-SAMPLE-HOOK-START */
+  document.getElementById('iief-calc').rcmSample={
+    capture:function(){var e=document.getElementById('iief-result'),b=document.getElementById('iief-print-btn');return {last:lastResult,html:e.innerHTML,style:e.getAttribute('style'),button:b.getAttribute('style')};},
+    fill:function(){window.calcIIEF();},
+    restore:function(s){lastResult=s.last;queueMicrotask(function(){var e=document.getElementById('iief-result'),b=document.getElementById('iief-print-btn');e.innerHTML=s.html;if(s.style===null)e.removeAttribute('style');else e.setAttribute('style',s.style);if(s.button===null)b.removeAttribute('style');else b.setAttribute('style',s.button);});}
+  };
+  /* CALC-SAMPLE-HOOK-END */
   document.addEventListener('DOMContentLoaded', render);
 })();
 </script>

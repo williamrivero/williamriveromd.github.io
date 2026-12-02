@@ -2231,7 +2231,7 @@ html[data-theme="dark"] .kwp-line-cur{stroke:#3fa4ac;}
 
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2532,8 +2532,8 @@ function run(){ var inp=readInputs(); var r=K.shiftCoverage(inp);
   U.$('kwp-out').innerHTML=h; U.announce('kwp-live','Result updated: peak gap '+r.peakGap+'.'); }
 function example(){ reset(true); U.$('kwp-role').value='Direct-care worker (hypothetical)'; U.$('kwp-service').value='Illustrative unit'; U.$('kwp-juris').value='Hypothetical example'; U.$('kwp-source').value='User planning assumption — not a staffing standard'; U.$('c02-nonover').checked=true;
   document.querySelector('#c02-blocks tbody').innerHTML='';
-  blockRow({label:'Morning shift',hours:8,status:'open',patients:24,ratio:4,charge:1,scheduled:7,unavailable:1});
-  blockRow({label:'Afternoon shift',hours:8,status:'open',patients:25,ratio:4,charge:1,scheduled:8,unavailable:0}); }
+  blockRow({label:'Morning shift',hours:8,status:'open',patients:24,ratio:4,charge:1,scheduled:7,unavailable:1,minimum:0,qualifiedAvailable:6});
+  blockRow({label:'Afternoon shift',hours:8,status:'open',patients:25,ratio:4,charge:1,scheduled:8,unavailable:0,minimum:0,qualifiedAvailable:8}); }
 function reset(){ ['kwp-role','kwp-service','kwp-juris','kwp-source'].forEach(function(id){U.$(id).value='';}); U.$('c02-nonover').checked=false; document.querySelector('#c02-blocks tbody').innerHTML=''; blockRow(); }
 function exportRows(){ var inp=readInputs(), r=LAST, rows=[['Role',inp.role],['Blocks nonoverlapping',inp.nonOverlapping],[],['Block','Hours','Status','Patients','Patients per worker','Charge','Scheduled','Unavailable','Minimum','Qualified available','Required','Available','Gap','Covered (entered assumptions)','Flags']];
   inp.blocks.forEach(function(b,i){ var x=r&&r.blocks[i]||{}; rows.push([b.label,b.hours,b.status,b.patients,b.ratio,b.charge,b.scheduled,b.unavailable,b.minimum,b.qualifiedAvailable,x.required,x.available,x.gap,x.covered,(x.flags||[]).join(' | ')]); });
@@ -2542,6 +2542,12 @@ U.$('c02-add').addEventListener('click',function(){blockRow();});
 U.$('c02-doh').addEventListener('click',function(){ U.$('kwp-juris').value='Philippines'; U.$('kwp-source').value='DOH Administrative Order No. 2012-0001 (Jan 26, 2012): nurse to HD patient stations not more than 1:4; same ratio in DOH-HDC-LTO-AT rev. 03 (confirmed current Nov 2026)'; if(!U.$('kwp-role').value) U.$('kwp-role').value='Registered nurse';
   document.querySelectorAll('#c02-blocks tbody tr').forEach(function(tr){ var c=tr.querySelectorAll('input,select'); c[5].value=4; }); U.announce('kwp-live','Nurse ratio of 4 stations per nurse loaded with its source.'); });
 reset(); wireCommon(run, example, reset, exportRows);
+// Restore the pre-example export model as well as its visible fields.
+document.querySelector('#calculator .calc-wrap').rcmSample={
+ capture:function(){return {last:LAST,base:BASE,exportHidden:U.$('kwp-export').hidden,baselineDisabled:U.$('kwp-base').disabled};},
+ restore:function(s){LAST=s.last;BASE=s.base;U.$('kwp-export').hidden=s.exportHidden;U.$('kwp-base').disabled=s.baselineDisabled;}
+};
+
 
 </script>
 

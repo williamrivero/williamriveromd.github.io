@@ -2311,7 +2311,7 @@ html[data-theme="dark"] .uc-bar{border-color:rgba(255,255,255,.12);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2742,5 +2742,14 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 </div>
 <script src="../assets/share-buttons.js" defer></script>
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
+
+<script>
+// Sample-only lifecycle: preserve the button-based urine-color choice.
+(function(){var root=document.getElementById('uc-val').closest('.calc-wrap');root.rcmSample={
+ capture:function(){return document.getElementById('uc-val').value;},
+ fill:function(){selectUC(5);},
+ restore:function(v){document.getElementById('uc-val').value=v;root.querySelectorAll('.uc-swatch').forEach(function(b){var selected=b.getAttribute('onclick')==='selectUC('+v+')';b.setAttribute('aria-checked',selected?'true':'false');b.classList.toggle('sel',selected);});}
+};})();
+</script>
 </body>
 </html>

@@ -101,8 +101,12 @@ def main():
     copies = {}
     for n in names:
         copies[n] = rewrite((ACADEMY / n).read_text(encoding="utf-8"), included, js)
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from build_calc_app import patch_ui, ui_assets
+    ui = ui_assets()
     for t in tools:
-        copies[t] = rewrite((GUIDES / t).read_text(encoding="utf-8"), included, js)
+        copies[t] = patch_ui(rewrite((GUIDES / t).read_text(encoding="utf-8"), included, js), ui)
     copies["index.html"] = copies["emergency-readiness.html"]
 
     small, files, missing = {}, {}, set()
@@ -145,8 +149,12 @@ def main():
     # the Academy's own emergency pages carry the Paratus drawer too (download there; install in /paratus/)
     for n in names:
         f = ACADEMY / n; t = f.read_text(encoding="utf-8")
-        u = re.sub(r'\n?<script src="/assets/paratus(?:\.[0-9a-f]{10})?\.js" defer></script>', "", t)
-        i = u.rfind("</body>"); u = u[:i] + f'<script src="/assets/{js}" defer></script>\n' + u[i:]
+        pattern = r'<script src="/assets/paratus(?:\.[0-9a-f]{10})?\.js" defer></script>'
+        tag = f'<script src="/assets/{js}" defer></script>'
+        if re.search(pattern, t):
+            u = re.sub(pattern, lambda _m: tag, t)
+        else:
+            i = t.rfind("</body>"); u = t[:i] + tag + "\n" + t[i:]
         if u != t:
             f.write_text(u, encoding="utf-8")
     (OUT / "paratus-offline.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")

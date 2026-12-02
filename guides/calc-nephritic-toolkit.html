@@ -2287,7 +2287,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2638,8 +2638,12 @@ function trClear(){['tr-base','tr-base-t','tr-uo-v','tr-uo-h','tr-uo-w','tr-k','
 function trFixture(k){trClear();document.getElementById('tr-rows').innerHTML='';document.getElementById('tr-unit').value='um';
  if(k===1){document.getElementById('tr-base').value=88.4;document.getElementById('tr-base-t').value='2026-11-08T08:00';trAddRow({t:'2026-11-09T08:00',v:132.6});trAddRow({t:'2026-11-09T20:00',v:176.8});}
  else{document.getElementById('tr-base').value=88.4;document.getElementById('tr-base-t').value='2026-10-28T08:00';trAddRow({t:'2026-11-09T08:00',v:150});}
+ ['tr-uo-v','tr-uo-h','tr-uo-w','tr-k','tr-bp'].forEach(function(id,i){document.getElementById(id).value=[240,12,60,5,'148/90'][i];});
+ document.querySelectorAll('#tr-flags select').forEach(function(e){e.value='n';});
+ document.querySelectorAll('#tr-pend select').forEach(function(e){e.value='res';});
+ prAddRow({t:'2026-11-09T09:00',a:'upcrspot',v:100,u:'mgmmol'});
  calcTr();}
-function prFixture(){prAddRow({t:'2026-11-09T09:00',a:'upcrspot',v:100,u:'mgmmol'});}
+function prFixture(){trFixture(1);}
 function prToMgG(v,u){if(u==='mgg')return v;if(u==='gg')return v*1000;if(u==='mgmmol')return v*8.84;return NaN;}
 
 function trCollect(){
@@ -2767,7 +2771,7 @@ function trCopy(){var sn=document.getElementById('tr-snap');if(sn.hidden)return;
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){});else{var r=document.createRange();r.selectNodeContents(sn);var s=window.getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');done();}catch(e){}s.removeAllRanges();}}
 
 /* ── 2. AKRiS ── */
-function akrFixture(){document.getElementById('akr-cr').value=350;document.getElementById('akr-cru').value='um';document.getElementById('akr-nmode').value='pct';document.getElementById('akr-npct').value=20;document.getElementById('akr-ifta').value=30;document.getElementById('akr-adeq').checked=true;calcAkr();}
+function akrFixture(){document.getElementById('akr-cr').value=350;document.getElementById('akr-cru').value='um';document.getElementById('akr-nmode').value='pct';document.getElementById('akr-npct').value=20;document.getElementById('akr-ifta').value=30;document.getElementById('akr-nn').value=4;document.getElementById('akr-nt').value=20;document.getElementById('akr-adeq').checked=true;calcAkr();}
 function akrPoints(crUm,npct,ifta){var c=crUm<250?0:(crUm<=450?4:11),n=npct>25?0:(npct>=10?4:7),t=ifta<25?0:3;return {c:c,n:n,t:t,s:c+n+t};}
 function akrGroup(s){if(s<=4)return ['Low','96%'];if(s<=11)return ['Moderate','79%'];if(s<=18)return ['High','54%'];return ['Very high','19%'];}
 function calcAkr(){var mode=document.getElementById('akr-nmode').value;document.getElementById('akr-f-pct').style.display=mode==='pct'?'':'none';document.getElementById('akr-f-n').style.display=mode==='cnt'?'':'none';document.getElementById('akr-f-t').style.display=mode==='cnt'?'':'none';

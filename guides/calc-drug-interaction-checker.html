@@ -2355,7 +2355,7 @@ html[data-theme="dark"] .dic-adj-row strong,html[data-theme="dark"] .dic-sickday
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2526,7 +2526,7 @@ html[data-theme="dark"] .dic-adj-row strong,html[data-theme="dark"] .dic-sickday
 <div id="dic-empty" class="dic-empty-state">Add two or more medicines to see interactions.</div>
 <div id="dic-ctx-banner" class="dic-ctx-banner" hidden></div>
 <div id="dic-solo" class="dic-triple" hidden></div>
-<div id="dic-summary" class="dic-summary" hidden></div>
+<div id="dic-summary" aria-live="polite" class="dic-summary" hidden></div>
 <div id="dic-triple" class="dic-triple" hidden></div>
 <div id="dic-sickday-section" class="dic-sickday-section" hidden></div>
 <div id="dic-results" class="dic-results"></div>
@@ -3286,6 +3286,14 @@ document.addEventListener('click', function(e){
   </svg>
 </button>
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.classList.toggle('visible',window.scrollY>300);},{passive:true});})();</script>
+<!-- CURATED-PLANNER-SAMPLE -->
+<script>
+(document.querySelector('#calculator .calc-wrap')||document.getElementById('calculator')).rcmSample={
+ capture:function(){return dicSelected.slice();},
+ fill:function(){dicSelected=['losartan','furosemide','ibuprofen'];dicRender();},
+ restore:function(s){dicSelected=s.slice();dicRender();}
+};
+</script>
 <script src="../assets/image-lightbox.js" defer></script>
 <script src="../assets/calc-handoff.js" defer></script>
 <!-- Floating dark-mode toggle (site-wide convention) -->

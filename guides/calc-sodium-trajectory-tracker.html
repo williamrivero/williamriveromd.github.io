@@ -2306,7 +2306,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2587,9 +2587,14 @@ function tkClear(){document.getElementById('tk-rows').innerHTML='';tkAdd();}
 function tkExample(n){
   document.getElementById('tk-rows').innerHTML='';
   document.getElementById('tk-dir').value='rise';document.getElementById('tk-proto').dataset.dir='';tkPreset();
+  document.getElementById('tk-onset').value='chronic';
+  document.querySelectorAll('#tk-risk input').forEach(function(e){e.checked=false;});
   if(n===1){tkAdd('2026-11-11T08:00',110,'lab-indirect-ISE','Before 3% bolus');tkAdd('2026-11-11T14:00',114,'lab-indirect-ISE','');tkAdd('2026-11-11T20:00',117,'lab-indirect-ISE','Urine output rising');tkAdd('2026-11-12T02:00',115,'lab-indirect-ISE','D5W + DDAVP relowering');}
   if(n===2){tkAdd('2026-11-11T08:00',110,'lab-indirect-ISE','');tkAdd('2026-11-12T08:00',118,'lab-indirect-ISE','');}
   if(n===3){tkAdd('2026-11-11T23:00',110,'lab-indirect-ISE','');tkAdd('2026-11-12T01:00',113,'lab-indirect-ISE','');}
+  var rows=[].slice.call(document.querySelectorAll('#tk-rows tr')),end=rows.length?Date.parse(rows[rows.length-1].querySelector('.tk-t').value):0,now=Date.now();if(n===3){var midnightExample=new Date();midnightExample.setHours(1,0,0,0);now=midnightExample.getTime();}
+  rows.forEach(function(r,i){var e=r.querySelector('.tk-t'),dt=new Date(now-(end-Date.parse(e.value)));var pad=function(x){return String(x).padStart(2,'0');};e.value=dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())+'T'+pad(dt.getHours())+':'+pad(dt.getMinutes());var note=r.querySelector('.tk-note');if(!note.value)note.value=i?'Repeat sodium measurement':'Baseline sodium measurement';});
+  tkRun();
 }
 function tkCollect(){
   var tz=document.getElementById('tk-tz').value, obs=[], notes=[];

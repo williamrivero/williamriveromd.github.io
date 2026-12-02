@@ -226,6 +226,10 @@ def ui_assets() -> dict:
     out = {}
     for ext, src in UI_SRC.items():
         raw = src.read_bytes()
+        if ext == "js":
+            samples = json.loads((REPO / "data/calculator-samples.json").read_text())
+            payload = json.dumps(samples, ensure_ascii=False, separators=(",", ":"))
+            raw = raw.replace(b"/*__CALC_SAMPLES__*/ {}", payload.encode("utf-8"))
         out[ext] = (f"/assets/calc-ui.{hashlib.sha1(raw).hexdigest()[:10]}.{ext}", raw)
     return out
 
@@ -366,7 +370,7 @@ def main():
         t = patch_page(p.read_text(encoding="utf-8"))
         texts[p] = patch_ui(t, ui) if p.name.startswith("calc-") else t
     # Design-only pages keep their own app scope (Dosis for the drug tool).
-    for extra in (G / "ckd-dri-calculator.html", REPO / "drugs/scpwd-calculator.html"):
+    for extra in (G / "ckd-dri-calculator.html", REPO / "drugs/scpwd-calculator.html", *sorted((REPO / "paratus").glob("calc-*.html"))):
         if extra.exists():
             write(extra, patch_ui(extra.read_text(encoding="utf-8"), ui))
     idx = G / "calculators.html"
@@ -377,6 +381,20 @@ def main():
     write(G / "calc-app.webmanifest", json.dumps(MANIFEST, ensure_ascii=False, indent=1) + "\n")
     write(G / "calc-sw.js", build_sw())
     write(G / "calc-offline-manifest.json", json.dumps(offline_manifest(texts), separators=(",", ":")))
+    # The shared calculator UI is also used by the Dosis tool. Keep its saved shell current.
+    drug_dir = REPO / "drugs"
+    if (drug_dir / "scpwd-calculator.html").exists():
+        from generate_drug_pages import build_sw as drug_sw, offline_manifest as drug_manifest
+        # This calculator-only refresh must preserve the theme bootstrap already
+        # installed by patch_theme_modes.py after the full drug generator.
+        worker = drug_sw()
+        theme_re = re.compile(r"var RC_THEME=.*?;/\*rc-theme\*/")
+        existing_worker = drug_dir / "sw.js"
+        theme = theme_re.search(existing_worker.read_text()) if existing_worker.exists() else None
+        if theme and theme.group(0) != "var RC_THEME=null;/*rc-theme*/":
+            worker = theme_re.sub(lambda _m: theme.group(0), worker, count=1)
+        write(drug_dir / "sw.js", worker)
+        write(drug_dir / "offline-manifest.json", json.dumps(drug_manifest(drug_dir), separators=(",", ":")))
     print(f"Calculo: {len(texts)} pages · {len(changed)} file(s) {'would change' if a.check else 'changed'}")
     if a.check and changed:
         for c in changed[:20]:

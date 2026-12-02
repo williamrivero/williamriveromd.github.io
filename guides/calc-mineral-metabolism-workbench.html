@@ -2307,7 +2307,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2935,7 +2935,7 @@ var MM_RULES = {
     var F = { 1: [2, 20, 1, 100], 2: [2, 40, 1, 100], 3: [1.4, 30, 0.7, 70] }[k];
     ['ph-sp', 'ph-up', 'ph-scr', 'ph-ucr'].forEach(function (id, i) { $(id).value = F[i]; });
     ['ph-sp-u', 'ph-up-u', 'ph-scr-u', 'ph-ucr-u'].forEach(function (id) { $(id).value = 'mg/dL'; });
-    if (k === 3) { $('ph-age').value = 45; $('ph-sex').value = 'female'; $('ph-status').value = 'none'; $('ph-paired').value = 'yes'; $('ph-fasting').value = 'yes'; $('ph-repl').value = 'no'; $('ph-lln').value = 2.5; }
+    { $('ph-age').value = 45; $('ph-sex').value = 'female'; $('ph-status').value = 'none'; $('ph-paired').value = 'yes'; $('ph-fasting').value = 'yes'; $('ph-repl').value = 'no'; $('ph-lln').value = 2.5; }
     mmPhos();
   };
   window.mmPhosClear = function () { PH_IDS.concat(['ph-age', 'ph-lln']).forEach(function (id) { var el = $(id); if (el && el.tagName === 'INPUT') el.value = ''; }); mmPhos(); };
@@ -3052,9 +3052,10 @@ var MM_RULES = {
       { t: '2026-06-01T07:00', a: 'iPTH', v: '600', u: 'pg/mL', m: 'Assay A — hospital lab', uln: '65', lln: '15' },
       { t: '2026-09-01T07:00', a: 'iPTH', v: '540', u: 'pg/mL', m: 'Assay B — outside lab', uln: '88', lln: '18' },
       { t: '2026-09-01T07:00', a: 'Total calcium', v: '8.9', u: 'mg/dL', m: 'Hospital lab', uln: '10.2', lln: '8.4' },
-      { t: '2026-09-01T07:00', a: 'Phosphate', v: '5.8', u: 'mg/dL', m: 'Hospital lab', uln: '4.5', lln: '2.5' }];
+      { t: '2026-09-01T07:00', a: 'Phosphate', v: '5.8', u: 'mg/dL', m: 'Hospital lab', uln: '4.5', lln: '2.5' },
+      { t: '2026-09-01T07:00', a: 'ALP', v: '110', u: 'U/L', m: 'Hospital lab', uln: '120', lln: '40' }];
     trEvents = [{ t: Date.parse('2026-06-15'), x: 'Cinacalcet started' }];
-    $('tr-status').value = 'G5D'; mmTrRender();
+    $('tr-status').value = 'G5D'; $('ev-t').value='2026-06-15'; $('ev-x').value='Cinacalcet started'; mmTrRender();
   };
   window.mmTrClear = function () { trRows = []; trEvents = []; mmTrRender(); };
 
@@ -3103,7 +3104,7 @@ var MM_RULES = {
     var e = MM.saltToElemental(mg === null ? NaN : mg, t);
     o.textContent = isNaN(e) ? 'Enter a non-negative salt mass.' : fx(mg, 0) + ' mg calcium ' + t + ' contains about ' + fx(e, 0) + ' mg elemental calcium. Verify against the local product label before entering it.';
   };
-  window.mmLgFixture = function () { lgRows = [{ n: 'Calcium carbonate 500 mg (200 mg elemental)', c: 'binder', mg: '200', u: '2', d: '3', adh: 'as' }]; mmLgRender(); };
+  window.mmLgFixture = function () { lgRows = [{ n: 'Calcium carbonate 500 mg (200 mg elemental)', c: 'binder', mg: '200', u: '2', d: '3', adh: 'as' }]; $('lg-salt').value='500'; $('lg-salt-t').value='carbonate'; $('lg-diet').value='600'; $('lg-diet-src').value='Sample dietitian record'; $('lg-dca').value='1.25'; $('lg-dca-u').value='mmol/L'; mmLgRender(); mmSalt(); };
 
   /* ───────── 4. Unit converter ───────── */
   var CU = { phosphate: 'Phosphate', totalCalcium: 'Total calcium', ionizedCalcium: 'Ionized calcium', creatinine: 'Creatinine', pth: 'PTH', vitaminD: '25-hydroxyvitamin D', magnesium: 'Magnesium' };
@@ -3111,10 +3112,10 @@ var MM_RULES = {
     $('uc-a').innerHTML = Object.keys(CU).map(function (k) { return '<option value="' + k + '">' + CU[k] + '</option>'; }).join('');
     mmUnitsUnits();
   };
-  window.mmUnitsUnits = function () { var c = MM.CONV[$('uc-a').value]; $('uc-u').innerHTML = '<option>' + c[0] + '</option><option>' + c[1] + '</option>'; mmUnits(); };
+  window.mmUnitsUnits = function () { var c = MM.CONV[$('uc-a').value]; if (!c) { $('uc-u').innerHTML = ''; $('uc-out').textContent = 'Choose an analyte to convert.'; return; } $('uc-u').innerHTML = '<option>' + c[0] + '</option><option>' + c[1] + '</option>'; mmUnits(); };
   window.mmUnits = function () {
     var v = num('uc-v'), o = $('uc-out');
-    if (v === null) { o.textContent = ''; return; }
+    if (v === null) { o.textContent = 'Enter a value to convert.'; return; }
     var r = MM.convert($('uc-a').value, v, $('uc-u').value);
     o.innerHTML = r.ok ? '<strong>' + fx(r.value, r.value < 10 ? 3 : 1) + ' ' + esc(r.unit) + '</strong>' : esc(r.errors[0].msg);
   };
@@ -3129,6 +3130,7 @@ var MM_RULES = {
   };
   window.mmIron = function () {
     var f = $('ir-f').value, k = $('ir-k').value, p = num('ir-p'), pu = $('ir-pu').value, d1 = $('ir-d1').value, dp = $('ir-dp').value, n = num('ir-n');
+    if (!Object.prototype.hasOwnProperty.call(IRON, f)) { $('ir-out').textContent = 'Choose an IV iron formulation to review.'; return; }
     var sym = [].slice.call(document.querySelectorAll('.ir-sym:checked')).map(function (x) { return x.value; });
     var comp = [].slice.call(document.querySelectorAll('.ir-comp:checked')).map(function (x) { return x.value; });
     var html = '<div class="mm-evcard"><h4 class="nk-h4">Formulation evidence card</h4><p>' + IRON[f] + '</p><p class="nk-note">Trial rates describe trial populations (reduced kidney function excluded in the head-to-head trials). They are not dialysis estimates and are never converted into a personal risk.</p></div>';
@@ -3151,6 +3153,7 @@ var MM_RULES = {
     var g = $('ar-g').value, ag = $('ar-agent').value, ct = $('ar-ct').value, cv = num('ar-cv'), cu = $('ar-cu').value, alb = num('ar-alb');
     var pth = num('ar-pth'), uln = num('ar-uln'), mbd = $('ar-mbd').value, vd = num('ar-vd'), who = $('ar-who').value.trim(), when = $('ar-when').value.trim();
     var L = [], flags = [];
+    if (!$('ar-g').value || !$('ar-agent').value || !$('ar-ct').value || !$('ar-cu').value || !$('ar-vdu').value || !$('ar-mbd').value) { $('ar-out').textContent = 'Complete the assessment choices to see the documentation summary.'; return; }
     L.push('Kidney status: ' + ({ g3: 'CKD G3a–G3b', g4: 'CKD G4', g5: 'CKD G5 (not on dialysis)', g5d: 'CKD G5D (dialysis)', tx: 'Kidney transplant', unk: 'Not recorded' })[g]);
     L.push('Agent under consideration: ' + ({ dmab: 'Denosumab', bp: 'Bisphosphonate', oth: 'Other', und: 'Undecided' })[ag]);
     if (cv !== null && !isNaN(cv)) L.push((ct === 'ion' ? 'Ionized' : 'Total (measured)') + ' calcium: ' + fx(cv, 2) + ' ' + esc(cu));
@@ -3173,6 +3176,14 @@ var MM_RULES = {
     if ($('uc-a')) mmUnitsInit();
     if ($('tr-rows2')) { mmTrAdd(); }
     if ($('lg-rows')) { mmLgAdd(); }
+    $('tr-status').closest('.calc-wrap').rcmSample={
+      capture:function(){return {rows:JSON.parse(JSON.stringify(trRows)),events:JSON.parse(JSON.stringify(trEvents))};},
+      restore:function(s){trRows=s.rows;trEvents=s.events;mmTrRender();}
+    };
+    $('lg-diet').closest('.calc-wrap').rcmSample={
+      capture:function(){return JSON.parse(JSON.stringify(lgRows));},
+      restore:function(s){lgRows=s;mmLgRender();}
+    };
   });
 })();
 

@@ -2182,7 +2182,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -4129,10 +4129,13 @@ const RMS_DRUGS = [
 ];
 
 let RMS_FILTER = "";
+const RMS_SELECTED = new Set();
+function rmsSyncSelection(){document.querySelectorAll('#rms-drug-list input[data-idx]').forEach(function(e){var i=Number(e.dataset.idx);if(e.checked)RMS_SELECTED.add(i);else RMS_SELECTED.delete(i);});}
 
 function rmsRenderDrugList(){
   const c = document.getElementById('rms-drug-list');
   if(!c) return;
+  rmsSyncSelection();
   const groups = {};
   RMS_DRUGS.forEach(d => {
     const root = d.cls.split('·')[0].trim();
@@ -4147,7 +4150,7 @@ function rmsRenderDrugList(){
     items.forEach((d) => {
       const globalIdx = RMS_DRUGS.indexOf(d);
       const brandStr = d.brands && d.brands.length ? ` <span class="rms-brands">(${escapeHtml(d.brands.join(', '))})</span>` : '';
-      html += `<label class="rms-chk"><input type="checkbox" data-idx="${globalIdx}" onchange="calcRMS()"> <span class="rms-drug-name">${escapeHtml(d.name)}</span>${brandStr}</label>`;
+      html += `<label class="rms-chk"><input type="checkbox" data-idx="${globalIdx}" ${RMS_SELECTED.has(globalIdx)?'checked':''} onchange="calcRMS()"> <span class="rms-drug-name">${escapeHtml(d.name)}</span>${brandStr}</label>`;
     });
     html += `</div></div>`;
   });
@@ -4190,8 +4193,8 @@ function calcRMS(){
   const dialysis = dialysisEl.value;
   const resultEl = document.getElementById('rms-result');
 
-  const checked = Array.from(document.querySelectorAll('#rms-drug-list input[type="checkbox"]:checked'))
-    .map(i => parseInt(i.getAttribute('data-idx'), 10));
+  rmsSyncSelection();
+  const checked = Array.from(RMS_SELECTED);
 
   if(!dialysis || (dialysis === 'none' && isNaN(crcl)) || !checked.length){
     resultEl.innerHTML = '<div class="rms-empty">Enter CrCl and dialysis status, then select one or more medications from the library above to see aggregate warnings and per-drug dosing.</div>';
@@ -4278,6 +4281,14 @@ document.addEventListener('DOMContentLoaded', function(){
   </svg>
 </button>
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.classList.toggle('visible',window.scrollY>300);},{passive:true});})();</script>
+<!-- CURATED-PLANNER-SAMPLE -->
+<script>
+(document.querySelector('#calculator .calc-wrap')||document.getElementById('calculator')).rcmSample={
+ capture:function(){rmsSyncSelection();return Array.from(RMS_SELECTED);},
+ fill:function(){document.querySelectorAll('#rms-drug-list input[data-idx]').forEach(function(e){e.checked=/metformin|gabapentin/i.test(RMS_DRUGS[Number(e.dataset.idx)].name);});calcRMS();},
+ restore:function(s){RMS_SELECTED.clear();s.forEach(function(i){RMS_SELECTED.add(i);});document.querySelectorAll('#rms-drug-list input[data-idx]').forEach(function(e){e.checked=RMS_SELECTED.has(Number(e.dataset.idx));});calcRMS();}
+};
+</script>
 <script src="../assets/image-lightbox.js" defer></script>
 <script src="../assets/calc-handoff.js" defer></script>
 <!-- Floating dark-mode toggle (site-wide convention) -->

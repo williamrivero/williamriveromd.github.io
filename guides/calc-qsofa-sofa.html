@@ -2288,7 +2288,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2912,5 +2912,29 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 </div>
 <script src="../assets/share-buttons.js" defer></script>
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
+
+
+<!-- CALC-SAMPLE-HOOK-START -->
+<script>
+(function(){
+
+  // Preserve both button-only answers and result presentation across Clear sample.
+  function savedUI(selectors) {
+    return Array.prototype.slice.call(document.querySelectorAll(selectors)).map(function(e) {
+      return {e:e, cls:e.className, style:e.getAttribute('style'), html:e.innerHTML};
+    });
+  }
+  function restoreUI(saved) {
+    queueMicrotask(function() { saved.forEach(function(s) {
+      s.e.className=s.cls;
+      if(s.style===null)s.e.removeAttribute('style');else s.e.setAttribute('style',s.style);
+      s.e.innerHTML=s.html;
+    }); });
+  }
+var root=document.querySelector('.calc-wrap');
+  root.rcmSample={capture:function(){return {};},fill:function(){calcScores();},restore:function(){}};
+})();
+</script>
+<!-- CALC-SAMPLE-HOOK-END -->
 </body>
 </html>

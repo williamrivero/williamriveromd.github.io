@@ -2179,7 +2179,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2383,7 +2383,9 @@ function calcIB(){var C=window.HDAccessCalc;var procs=[];
  setT('ib-mat',r.maturation);setT('ib-mnt',r.maintenance);setT('ib-rate',fmt(r.ratePerYear,2));setT('ib-yrs',fmt(r.accessYears,2));
  setT('ib-verdict',r.total+' procedure'+(r.total===1?'':'s')+' over '+fmt(r.accessDays,0)+' access-days ('+fmt(r.accessYears,2)+' access-years): '+fmt(r.ratePerYear,2)+' per access-year overall, '+fmt(r.maintenanceRatePerYear,2)+' per access-year after first use.'+(r.excluded?' '+r.excluded+' entr'+(r.excluded===1?'y was':'ies were')+' excluded (index creation, outside the window, or bundled).':''));
  var f=r.warnings.slice();if(r.shortFollowUp)f.push('Follow-up is under 6 months; annualized rates are unstable.');list('ib-flags',f);}
-document.addEventListener('DOMContentLoaded',function(){ibAdd();});
+document.addEventListener('DOMContentLoaded',function(){ibAdd();
+ g('ib-rows').closest('.calc-wrap').rcmSample={capture:function(){var prior=ibN;ibN=0;return prior;},restore:function(prior){ibN=prior;}};
+});
 
 </script>
 

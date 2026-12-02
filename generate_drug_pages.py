@@ -3288,7 +3288,8 @@ def offline_manifest(out_dir: Path) -> dict:
     def add(path: str, f: Path):
         with open(f, "rb") as fh:
             raw = fh.read()
-        m = _HASH_RE.search(raw[:4096].decode("utf-8", "ignore")) if f.suffix == ".html" else None
+        # This standalone tool must refresh when its shared calculator UI fingerprint changes.
+        m = _HASH_RE.search(raw[:4096].decode("utf-8", "ignore")) if f.suffix == ".html" and f.stem != "scpwd-calculator" else None
         rows.append([path, (m.group(1) if m else hashlib.sha1(raw).hexdigest())[:10], len(raw)])
 
     for f in sorted(out_dir.glob("*.html")):

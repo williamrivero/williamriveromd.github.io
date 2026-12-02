@@ -2287,7 +2287,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2712,7 +2712,7 @@ function albChart(data,base,sw){
   '<figcaption style="font-size:.82rem;color:var(--text-muted);">Hollow dots: pre-switch; filled dots: post-switch. The table above carries the same values.</figcaption></figure>';}
 
 /* ── 2. Budget ── */
-function budFixture(){var s={'bud-n':10000,'bud-adopt':25,'bud-phdx':650,'bud-pcomp':500,'bud-var':20,'bud-fixed':50000,'bud-reimb':0,'bud-plow':'','bud-phigh':''};Object.keys(s).forEach(function(k){document.getElementById(k).value=s[k];});calcBud();}
+function budFixture(){var s={'bud-n':10000,'bud-adopt':25,'bud-phdx':650,'bud-pcomp':500,'bud-var':20,'bud-fixed':50000,'bud-reimb':0,'bud-plow':600,'bud-phigh':700};Object.keys(s).forEach(function(k){document.getElementById(k).value=s[k];});calcBud();}
 function calcBud(){
  var g=function(id){var v=document.getElementById(id).value;return v===''?NaN:parseFloat(v);};
  var n=g('bud-n'),ad=g('bud-adopt'),ph=g('bud-phdx'),pc=g('bud-pcomp'),cv=g('bud-var'),cf=g('bud-fixed'),r=g('bud-reimb'),pl=g('bud-plow'),phi=g('bud-phigh'),el=document.getElementById('bud-result');
@@ -2767,7 +2767,7 @@ function calcHDF(){
 
 
 /* ── 5. Delivered HDF session audit (P0) ── */
-var AUD_REASONS=[['','—'],['early','Early stop'],['access','Access'],['alarms','Alarms / TMP'],['clot','Circuit clotting'],['intol','Intolerance'],['logistics','Logistics'],['other','Other']];
+var AUD_REASONS=[['','—'],['none','Not short'],['early','Early stop'],['access','Access'],['alarms','Alarms / TMP'],['clot','Circuit clotting'],['intol','Intolerance'],['logistics','Logistics'],['other','Other']];
 var AUD_MODES=[['post','Post-dilution HDF'],['pre','Pre-dilution HDF'],['mixed','Mixed / mid-dilution'],['fallback','HD fallback'],['missed','Missed session']];
 function audOpt(list,v){return list.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>';}).join('');}
 function audRowHTML(d){d=d||{};var r=d.route||'parts';
@@ -2784,8 +2784,9 @@ function audRowHTML(d){d=d||{};var r=d.route||'parts';
 function audAddRow(d){document.getElementById('aud-rows').insertAdjacentHTML('beforeend',audRowHTML(d));calcAud();}
 function audClear(){document.getElementById('aud-rows').innerHTML='';document.getElementById('aud-complete').checked=false;calcAud();}
 function audFixture(){document.getElementById('aud-rows').innerHTML='';
- [{mode:'post',route:'parts',sub:19,uf:2,min:240},{mode:'post',route:'total',tot:23,conf:true,min:240},{mode:'post',route:'total',tot:25,conf:true,min:240},
-  {mode:'post',route:'parts',why:'alarms'},{mode:'fallback',why:'logistics'},{mode:'missed',why:'other'}].forEach(function(r){document.getElementById('aud-rows').insertAdjacentHTML('beforeend',audRowHTML(r));});
+ [{date:'2026-11-16',mode:'post',route:'parts',tot:21,sub:19,uf:2,min:240,why:'alarms'},
+  {date:'2026-11-18',mode:'post',route:'total',tot:23,sub:21,uf:2,conf:true,min:240,why:'none'},
+  {date:'2026-11-20',mode:'post',route:'total',tot:25,sub:23,uf:2,conf:true,min:240,why:'none'}].forEach(function(r){document.getElementById('aud-rows').insertAdjacentHTML('beforeend',audRowHTML(r));});
  document.getElementById('aud-complete').checked=true;calcAud();}
 function audFmt(v){var one=fx(v,1);if(v<23&&parseFloat(one.replace(/,/g,''))>=23)return fx(v,2);return one;}
 /* Pure classifier, exposed for testing: rows = [{mode,route,tot,sub,uf,conf}] with numbers or NaN */
@@ -2837,7 +2838,7 @@ function calcAud(){
  el.innerHTML=html;el.style.display='block';}
 
 /* ── 6. HDF cost: patient premium (P1a) and unit budget (P1b) ── */
-function hpcFixture(){document.getElementById('hpc-prem').value=500;document.getElementById('hpc-trav').value=100;document.getElementById('hpc-n').value=12;calcHpc();}
+function hpcFixture(){document.getElementById('hpc-prem').value=500;document.getElementById('hpc-trav').value=100;document.getElementById('hpc-n').value=12;var unit={'huc-n':1000,'huc-up':25,'huc-fix':100000,'huc-var':300,'huc-rec':200,'huc-uplo':10,'huc-uphi':40,'huc-varlo':250,'huc-varhi':350};Object.keys(unit).forEach(function(k){document.getElementById(k).value=unit[k];});calcHpc();calcHuc();}
 function hpcCompute(prem,trav,n){var p=prem*n,t=isNaN(trav)?NaN:trav*n;return {prem:p,trav:t,total:p+(isNaN(t)?0:t)};}
 function calcHpc(){
  var g=function(id){var v=document.getElementById(id).value;return v===''?NaN:parseFloat(v);};
@@ -2851,7 +2852,7 @@ function calcHpc(){
   mcCard(peso(r.total),'Combined total',isNaN(r.trav)?'premium only':'premium + travel','var(--teal)')+'</div>';
  html+='<p style="font-size:.85rem;color:var(--text-muted);margin:8px 0 0;">Ask the unit for a written per-session breakdown; PhilHealth lists HDF as a premium service, and co-payments must be disclosed on the agreement form.</p>';
  el.innerHTML=html;el.style.display='block';}
-function hucFixture(){var s={'huc-n':1000,'huc-up':25,'huc-fix':100000,'huc-var':300,'huc-rec':200,'huc-uplo':'','huc-uphi':'','huc-varlo':'','huc-varhi':''};Object.keys(s).forEach(function(k){document.getElementById(k).value=s[k];});calcHuc();}
+function hucFixture(){var s={'huc-n':1000,'huc-up':25,'huc-fix':100000,'huc-var':300,'huc-rec':200,'huc-uplo':10,'huc-uphi':40,'huc-varlo':250,'huc-varhi':350};Object.keys(s).forEach(function(k){document.getElementById(k).value=s[k];});document.getElementById('hpc-prem').value=500;document.getElementById('hpc-trav').value=100;document.getElementById('hpc-n').value=12;calcHuc();calcHpc();}
 function hucCompute(n,up,fix,vc,rec){var S=n*up/100,gross=fix+S*vc,after=gross-S*rec;return {S:S,gross:gross,after:after,be:S>0?vc+fix/S:NaN};}
 function calcHuc(){
  var g=function(id){var v=document.getElementById(id).value;return v===''?NaN:parseFloat(v);};
@@ -2886,7 +2887,7 @@ function calcFea(){
  html+='<p style="font-size:.85rem;color:var(--text-muted);margin:8px 0 0;">Convention: '+(c==='active'?'active substitution minutes with the mean flow during those minutes':'whole-session minutes with a time-weighted mean flow that includes downtime')+'. A projection is not a delivered value and is never copied into the audit.</p>';
  el.innerHTML=html;el.style.display='block';}
 
-document.addEventListener('DOMContentLoaded',function(){albAddRow();albAddRow();calcHDF();});
+document.addEventListener('DOMContentLoaded',function(){albAddRow();albAddRow();audAddRow();calcHDF();});
 </script>
 <style>
 .alb-btn{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:#fff;background:var(--teal);border:0;border-radius:8px;padding:7px 14px;cursor:pointer;margin-right:6px;}

@@ -2227,7 +2227,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2595,7 +2595,44 @@ function showCalcResult(el, html) {
   el.style.cssText = 'display:block;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:16px 20px;margin-top:16px;';
 }
 
+/* Input validation only: enforce the page's existing bounds before calculation.
+   No equation, clinical threshold, target, or scoring rule is changed. */
+function validateCalculatorInputs(resultId, required, optional, positive, nonnegative) {
+  var result = document.getElementById(resultId);
+  if (!result) return false;
+  var messageId = resultId + '-validation';
+  var message = document.getElementById(messageId);
+  if (!message) {
+    message = document.createElement('p'); message.id = messageId;
+    message.className = 'calc-validation'; message.setAttribute('role', 'status');
+    message.setAttribute('aria-live', 'polite');
+    var anchor = document.getElementById(required.concat(optional)[0]);
+    var host = anchor && (anchor.closest('.calc-wrap, .calc-card, [data-calc-unit]') || anchor.closest('section'));
+    host = host || result.parentNode; host.insertBefore(message, host.firstChild);
+  }
+  var missing = [], invalid = [];
+  required.concat(optional).forEach(function (id) {
+    var field = document.getElementById(id); if (!field) return;
+    var value = field.value.trim();
+    var label = document.querySelector('label[for="' + id + '"]') || (field.closest('.calc-field') && field.closest('.calc-field').querySelector('label'));
+    var name = label ? label.textContent.trim() : id;
+    if (!value) { if (required.indexOf(id) >= 0) missing.push(name); return; }
+    if (field.type === 'number') {
+      var number = Number(value);
+      if (!Number.isFinite(number) || field.validity.rangeUnderflow || field.validity.rangeOverflow ||
+          (positive.indexOf(id) >= 0 && number <= 0) ||
+          (nonnegative.indexOf(id) >= 0 && number < 0)) invalid.push(name);
+    }
+  });
+  if (missing.length || invalid.length) {
+    message.textContent = missing.length ? 'Enter all required values: ' + missing.join(', ') + '.' :
+      'Enter valid values within the field limits: ' + invalid.join(', ') + '.';
+    message.hidden = false; result.style.display = 'none'; return false;
+  }
+  message.hidden = true; message.textContent = ''; return true;
+}
 function calcFeNA() {
+  if (!validateCalculatorInputs("fena-result",["fena-sna", "fena-una", "fena-scr", "fena-ucr"],["fena-sbun", "fena-ubun"],["fena-sna", "fena-scr", "fena-ucr", "fena-sbun"],["fena-una", "fena-ubun"])) return;
   let sna = parseFloat(document.getElementById('fena-sna').value);
   let una = parseFloat(document.getElementById('fena-una').value);
   let scr = parseFloat(document.getElementById('fena-scr').value);

@@ -64,6 +64,8 @@
 
   // ── Save canonical values back whenever a shared field changes ──────────────
   function save() {
+    if (window.__rcmSampleActive) return; // Includes fields created by a curated sample hook.
+
     var st = read(), was = JSON.stringify(st);
     var a = mine(one('input[id$="-age"]')); if (a && val(a)) st.age = val(a);
     var x = mine(one('[id$="-sex"]')); if (x && val(x)) st.sex = val(x);

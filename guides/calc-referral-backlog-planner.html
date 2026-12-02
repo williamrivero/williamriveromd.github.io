@@ -2231,7 +2231,7 @@ html[data-theme="dark"] .kwp-line-cur{stroke:#3fa4ac;}
 
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2528,7 +2528,7 @@ function run(){ var inp=readInputs();
   h+='<details><summary class="kwp-note" style="cursor:pointer;">Show the data behind the chart</summary><div class="kwp-scroll"><table class="kwp-table"><thead><tr><th scope="col">Week</th>'+(BASE?'<th scope="col">Baseline backlog</th>':'')+'<th scope="col">Backlog</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>';
   h+='<p class="kwp-note">'+r.warnings.map(U.esc).join(' ')+' This is a flow scenario, not a promised appointment date.</p></div>';
   U.$('kwp-out').innerHTML=h; U.announce('kwp-live','Result updated: '+(r.clearanceWeeks===null?'backlog will not clear':'clearance '+r.clearanceWeeks+' weeks')+'.'); }
-function example(){ reset(); U.$('kwp-service').value='Illustrative adult routine stream (hypothetical)'; U.$('c03-b0').value=120; U.$('c03-l').value=30; U.$('c03-s').value=40; U.$('c03-p').value=10; U.$('c03-h').value=52; }
+function example(){ reset(); U.$('kwp-service').value='Illustrative adult routine stream (hypothetical)'; U.$('c03-b0').value=120; U.$('c03-l').value=30; U.$('c03-s').value=40; U.$('c03-p').value=10; U.$('c03-h').value=52;U.$('kwp-juris').value='Hypothetical annual plan';U.$('c03-e').value=0;U.$('c03-t').value=0;var extra=document.querySelectorAll('#c03-extra tbody input');extra[0].value='No additional work';extra[1].value=0; }
 function reset(){ ['kwp-service','kwp-juris','c03-b0','c03-l','c03-s','c03-p','c03-e','c03-t'].forEach(function(id){U.$(id).value='';}); U.$('c03-h').value=52; document.querySelector('#c03-extra tbody').innerHTML=''; extraRow(); }
 function exportRows(){ var inp=readInputs(), r=LAST, rows=[['Input','Value','Unit'],['Stream',inp.service,''],['Backlog',inp.backlog,'referrals'],['Referrals/week',inp.arrivalsPerWeek,'per week'],['Slots/week',inp.slotsPerWeek,'per week'],['Non-completion',inp.noncompletionPercent,'%'],['Alternative pathway',inp.alternativePercent===''?'not modeled':inp.alternativePercent,'%'],['Specialist minutes per alternative episode',inp.minutesPerAlternative,'minutes']];
   inp.extraWork.forEach(function(x){ if(x.label||x.hours) rows.push(['Extra work: '+x.label,x.hours,'hours/week']); });
@@ -2536,6 +2536,12 @@ function exportRows(){ var inp=readInputs(), r=LAST, rows=[['Input','Value','Uni
   return rows; }
 U.$('c03-add').addEventListener('click',function(){extraRow();});
 reset(); wireCommon(run, example, reset, exportRows);
+// Restore the pre-example export model as well as its visible fields.
+document.querySelector('#calculator .calc-wrap').rcmSample={
+ capture:function(){return {last:LAST,base:BASE,exportHidden:U.$('kwp-export').hidden,baselineDisabled:U.$('kwp-base').disabled};},
+ restore:function(s){LAST=s.last;BASE=s.base;U.$('kwp-export').hidden=s.exportHidden;U.$('kwp-base').disabled=s.baselineDisabled;}
+};
+
 
 </script>
 

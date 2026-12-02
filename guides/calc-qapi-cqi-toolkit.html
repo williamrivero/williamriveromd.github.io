@@ -2196,7 +2196,7 @@ html[data-theme="dark"] .cqit-rpn-lo{background:#123a20;color:#7ee2a0;}
 </script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2527,7 +2527,7 @@ function fmeaAddRow(){
     '<td><input type="number" min="1" max="10" class="fmea-s" oninput="fmeaScore(this)" placeholder="1–10"></td>'+
     '<td><input type="number" min="1" max="10" class="fmea-o" oninput="fmeaScore(this)" placeholder="1–10"></td>'+
     '<td><input type="number" min="1" max="10" class="fmea-d" oninput="fmeaScore(this)" placeholder="1–10"></td>'+
-    '<td class="cqit-rpn-cell fmea-rpn">—</td>'+
+    '<td class="cqit-rpn-cell fmea-rpn" aria-live="polite">—</td>'+
     '<td><button class="cqit-rmrow" onclick="this.closest(\'tr\').remove()" aria-label="Remove row">×</button></td>';
   tb.appendChild(tr);
 }
@@ -2553,6 +2553,10 @@ function fmeaSort(){
 }
 function fmeaReset(){document.getElementById('fmea-name').value='';document.querySelector('#fmea-tbl tbody').innerHTML='';fmeaAddRow();}
 fmeaAddRow();
+</script>
+<!-- CURATED-PLANNER-SAMPLE -->
+<script>
+document.getElementById('toolkit').rcmSample={capture:function(){return {pdsa:pdsaN,why:rcaWhyN};},restore:function(s){pdsaN=s.pdsa;rcaWhyN=s.why;}};
 </script>
 <script src="../assets/image-lightbox.js" defer></script>
 <!-- CALC-NAV-PILL-START -->

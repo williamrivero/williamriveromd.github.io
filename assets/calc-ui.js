@@ -16,7 +16,9 @@
   function vis(e) { return !!(e && e.getClientRects().length); }
   // Calculator units: the standard cards, plus pages built with their own tool boxes (ketoanalogue plan
   // check, magnesium replacement) and any box marked data-calc-unit (dialysis prescription).
-  var UNIT = '.calc-wrap, .calc-card, .kapc-tool, .mgc-panel, [data-calc-unit]';
+  var UNIT = '.calc-wrap, .calc-card, .kapc-tool, .mgc-panel, [data-calc-unit], section.calc';
+  var SAMPLES = /*__CALC_SAMPLES__*/ {};
+  function pageSamples() { return SAMPLES[location.pathname.replace(/^\//, '').replace(/\.html$/, '')] || []; }
   var CHEV = '<svg class="cx-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var ICON_SAMPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/></svg>';
   var ICON_CLEAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
@@ -54,7 +56,11 @@
 
     // 4. Sample data (before collapsing, so the bar sits inside each card)
     var roots = units.length ? units : $$('#calculator, #toolkit', main).slice(0, 1);
-    roots.forEach(addSample);
+    if (!roots.length) roots = $$('main section, main > div', d).filter(function (s) { return s.querySelector('input, select, textarea'); }).slice(0, 1);
+    roots.forEach(function (root, i) {
+      var samples = pageSamples(), sample = root.id && samples.filter(function (s) { return s.unit === root.id; })[0];
+      addSample(root, sample || (samples[i] && !samples[i].unit ? samples[i] : null));
+    });
 
     // 3. Collapse
     if (units.length > 1) collapse(main, units);
@@ -199,17 +205,19 @@
   }
   function runButton(root) {
     var b = $$('button, input[type=button], input[type=submit]', root).filter(function (x) {
-      return vis(x) && /\b(calculate|compute|run|estimate|assess|score|check|interpret|analy[sz]e|evaluate|predict|classify|plot|generate|get|recommend|recommendation|decide)\b/i.test(x.textContent || x.value || '') &&
+      return vis(x) && (x.hasAttribute('data-run') || /\b(calculate|compute|run|estimate|assess|score|check|interpret|analy[sz]e|evaluate|predict|classify|plot|generate|get|recommend|recommendation|decide|count|sort|project|convert|compare|build|plan|summari[sz]e|balance|schedule|simulate|review|screen)\b/i.test(x.textContent || x.value || '')) &&
         !/\b(reset|clear|print|pdf|copy|share)\b/i.test(x.textContent || x.value || '') && !x.closest('.cs-bar');
     })[0];
     if (b) b.click();
   }
-  function addSample(root) {
-    if (!fields(root).length) return;
+  function addSample(root, defined) {
+    var node = root.querySelector('script.calc-sample[type="application/json"]'), sample = defined || null;
+    if (node) { try { sample = JSON.parse(node.textContent); } catch (e) { console.error('Invalid calculator sample', e); } }
+    if (!sample && !fields(root).length) return;
     // planners built around many dates (catheter timelines, intervention logs) have no meaningful sample
-    if ($$('input[type=date]', root).length > 3) return;
+    if (!sample && $$('input[type=date]', root).length > 3) return;
     // the page already offers its own worked examples
-    if ($$('button', root).some(function (b) { return /^\s*(example|sample|try an example|load example)/i.test(b.textContent || ''); })) return;
+    if (!sample && $$('button', root).some(function (b) { return /^\s*(example|sample|try an example|load example)/i.test(b.textContent || ''); })) return;
     var bar = d.createElement('div'); bar.className = 'cs-bar';
     bar.innerHTML = '<span class="cs-note" hidden>Sample values, not a real patient</span>' +
       '<button type="button" class="cs-btn cs-fill" title="Fill this calculator with example values">' + ICON_SAMPLE + 'Sample data</button>' +
@@ -217,13 +225,74 @@
     // in a card: at the top; in a plain section: just above the first block that holds a field
     var at = root.firstChild;
     if (!root.matches('.calc-wrap, .calc-card')) {
-      at = Array.prototype.slice.call(root.children).filter(function (c) { return c.querySelector('input, select'); })[0] || root.firstChild;
+      at = Array.prototype.slice.call(root.children).filter(function (c) { return c.querySelector('input, select, textarea'); })[0] || root.firstChild;
     }
     root.insertBefore(bar, at);
     var fillBtn = bar.querySelector('.cs-fill'), clr = bar.querySelector('.cs-clear'), note = bar.querySelector('.cs-note');
-    var marked = [];
-    fillBtn.addEventListener('click', function () {
+    var marked = [], added = [], toggles = [], preserved = [], hookState, resultState = [];
+    function remember(e) {
+      if (marked.some(function (m) { return m.el === e; })) return;
+      marked.push({ el: e, prev: e.value, prevChecked: e.checked, sampleAttr: e.hasAttribute('data-rcm-sample') });
+      e.setAttribute('data-rcm-sample', '');
+    }
+    function sampleDate(v) {
+      var m = typeof v === 'string' && v.match(/^today(?:([+-]\d+)d)?(T\d{2}:\d{2})?$/);
+      if (!m) return v;
+      var now = new Date(), dt = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      dt.setUTCDate(dt.getUTCDate() + (m[1] ? Number(m[1]) : 0));
+      return dt.toISOString().slice(0, 10) + (m[2] || '');
+    }
+    function captureSample() {
+      var results = $$('.calc-result-box, [id$="result"], [id$="out"], [id$="output"], .out, .mgc-out, [aria-live]', root).filter(function (e) { return !e.querySelector('input, select, textarea') && !e.closest('.cs-bar, .cv-acts'); });
+      resultState = results.filter(function (e) { return !results.some(function (p) { return p !== e && p.contains(e); }); }).map(function (e) { return { el: e, html: e.innerHTML, cls: e.className, style: e.getAttribute('style'), hidden: e.hidden }; });
+      if (root.rcmSample && root.rcmSample.capture) hookState = root.rcmSample.capture();
+      $$('input, select, textarea', root).forEach(remember);
+      toggles = $$('.unit-btn.active', root);
+      preserved = (sample.preserve || []).map(function (sel) { var host = root.querySelector(sel); return { host: host, children: host ? Array.prototype.slice.call(host.childNodes) : [] }; });
+    }
+    function curated() {
+      captureSample();
+      (sample.click || []).forEach(function (sel) { var e = root.querySelector(sel); if (e) e.click(); });
+      (sample.rows || []).forEach(function (row) {
+        var host = root.querySelector(row.container), button = root.querySelector(row.add);
+        if (!host || !button) throw new Error('Sample row controls missing');
+        if (row.reset) while (host.firstChild) host.removeChild(host.firstChild);
+        var attempts = 0;
+        while (host.children.length < row.count && attempts++ < row.count) {
+          var before = Array.prototype.slice.call(host.children); button.click();
+          Array.prototype.slice.call(host.children).filter(function (e) { return before.indexOf(e) < 0; }).forEach(function (e) { added.push(e); });
+        }
+      });
+      // Mark ALL fields before the first event: handoff handlers scan sibling fields too.
+      $$('input, select, textarea', root).forEach(remember);
+      (sample.values || []).forEach(function (item) {
+        var e = item.id ? d.getElementById(item.id) : (item.selector ? root.querySelector(item.selector) : $$('input, select, textarea', root)[item.field]);
+        if (!e || !root.contains(e)) throw new Error('Sample field missing: ' + (item.id || item.selector));
+        remember(e);
+        if (e.type === 'checkbox' || e.type === 'radio') e.checked = !!item.value;
+        else e.value = sampleDate(item.value);
+        fire(e);
+      });
+      if (root.rcmSample && root.rcmSample.fill) root.rcmSample.fill();
+      $$('input, select, textarea', root).forEach(remember);
+      (sample.actions || []).forEach(function (sel) { var e = root.querySelector(sel); if (e) e.click(); });
+      (sample.run || []).forEach(function (sel) { var e = root.querySelector(sel); if (e) e.click(); });
+      if (!sample.run) runButton(root);
+      note.textContent = sample.label || 'Sample values, not a real patient';
+    }
+    function sampleTransaction(fn) {
+      var active = window.__rcmSampleActive;
+      window.__rcmSampleActive = true;
+      try { fn(); } finally { window.__rcmSampleActive = active; }
+    }
+    fillBtn.addEventListener('click', function () { sampleTransaction(function () {
       var keep = null; try { keep = localStorage.getItem(KEY); } catch (e) {}
+      if (sample) {
+        try { curated(); } finally {
+          try { if (keep == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, keep); } catch (e) {}
+        }
+        clr.hidden = false; note.hidden = false; fillBtn.hidden = true; return;
+      }
       var list = fields(root), round = 0;
       // fill in two passes: a select can reveal more fields
       while (list.length && round < 3) {
@@ -239,19 +308,55 @@
       runButton(root);
       try { if (keep == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, keep); } catch (e) {}
       clr.hidden = false; note.hidden = false; fillBtn.hidden = true;
-    });
-    clr.addEventListener('click', function () {
+    }); });
+    clr.addEventListener('click', function () { sampleTransaction(function () {
       var keep = null; try { keep = localStorage.getItem(KEY); } catch (e) {}
+      if (sample) {
+        (sample.clear || []).forEach(function (sel) { var e = root.querySelector(sel); if (e) e.click(); });
+        preserved.forEach(function (p) { if (p.host) { while (p.host.firstChild) p.host.removeChild(p.host.firstChild); p.children.forEach(function (c) { p.host.appendChild(c); }); } }); preserved = [];
+        toggles.forEach(function (e) { if (!e.classList.contains('active')) e.click(); });
+        added.forEach(function (e) { e.remove(); }); added = [];
+        marked.forEach(function (m) {
+          if (!m.el.isConnected || !m.el.hasAttribute('data-rcm-sample')) return;
+          m.el.value = m.prev; m.el.checked = m.prevChecked; fire(m.el);
+        });
+        // Some handlers derive sibling fields. Restore the original field state after recomputing.
+        marked.forEach(function (m) { if (m.el.isConnected && m.el.hasAttribute('data-rcm-sample')) { m.el.value = m.prev; m.el.checked = m.prevChecked; } });
+        marked.forEach(function (m) { if (!m.sampleAttr) m.el.removeAttribute('data-rcm-sample'); });
+        marked = [];
+      }
       marked.reverse().forEach(function (m) {
         if (!m.el.hasAttribute('data-rcm-sample')) return;
         if ('prevChecked' in m) m.el.checked = m.prevChecked; else m.el.value = m.prev;
         m.el.removeAttribute('data-rcm-sample'); fire(m.el);
       });
       marked = [];
-      runButton(root);
+      if (!sample) runButton(root);
+      else {
+        if (root.rcmSample && root.rcmSample.restore) root.rcmSample.restore(hookState);
+        resultState.forEach(function (s) { s.el.innerHTML = s.html; s.el.className = s.cls; s.el.hidden = s.hidden; if (s.style == null) s.el.removeAttribute('style'); else s.el.setAttribute('style', s.style); });
+        resultState = [];
+      }
       try { if (keep == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, keep); } catch (e) {}
       clr.hidden = true; note.hidden = true; fillBtn.hidden = false;
-    });
+    }); });
+    // Native Example/Fixture controls share the same isolation and restore lifecycle.
+    // Capture before the page's handler; leave its selected scenario and arithmetic intact.
+    root.addEventListener('click', function (event) {
+      var button = event.target.closest && event.target.closest('button');
+      if (!sample || !button || button.closest('.cs-bar') || window.__rcmSampleActive || !/\b(example|fixture|sample)\b/i.test(button.textContent || '')) return;
+      if (!fillBtn.hidden) captureSample();
+      var active = window.__rcmSampleActive, keep = null;
+      try { keep = localStorage.getItem(KEY); } catch (e) {}
+      window.__rcmSampleActive = true;
+      Promise.resolve().then(function () {
+        $$('input, select, textarea', root).forEach(remember);
+        window.__rcmSampleActive = active;
+        try { if (keep == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, keep); } catch (e) {}
+        note.textContent = 'Sample: ' + (button.textContent || 'worked example').trim();
+        clr.hidden = false; note.hidden = false; fillBtn.hidden = true;
+      });
+    }, true);
     // a field the user edits is theirs again
     root.addEventListener('input', function (e) { if (e.isTrusted && e.target.removeAttribute) e.target.removeAttribute('data-rcm-sample'); }, true);
     root.addEventListener('change', function (e) { if (e.isTrusted && e.target.removeAttribute) e.target.removeAttribute('data-rcm-sample'); }, true);
@@ -548,7 +653,7 @@
     $$('.nav-strip').forEach(hideI);
 
     /* 2. How to use: the Instructions box folds into the top of the calculator */
-    var ins = d.getElementById('instructions'); if (!ins || ins.querySelector('input, select')) ins = main.querySelector('.mdc-instructions');
+    var ins = d.getElementById('instructions'); if (!ins || ins.querySelector('input, select, textarea')) ins = main.querySelector('.mdc-instructions');
     if (ins && calcSec && !ins.contains(calcSec)) {
       var det = d.createElement('details'); det.className = 'cv-howto'; det.id = 'instructions';
       if (ins.id === 'instructions') ins.removeAttribute('id');
@@ -565,7 +670,7 @@
     /* 3. learn sections: rail tabs + drawer */
     var tabs = [], taken = [];
     function add(key, label, nodes) {
-      nodes = nodes.filter(function (n) { return n && taken.indexOf(n) < 0 && !n.querySelector('input:not([type=checkbox]), select') && !(calcSec && (n === calcSec || n.contains(calcSec) || calcSec.contains(n))); });
+      nodes = nodes.filter(function (n) { return n && taken.indexOf(n) < 0 && !n.querySelector('input:not([type=checkbox]), select, textarea') && !roots.some(function (r) { return n === r || n.contains(r) || r.contains(n); }) && !(calcSec && (n === calcSec || n.contains(calcSec) || calcSec.contains(n))); });
       if (!nodes.length) return;
       nodes.forEach(function (n) { taken.push(n); });
       tabs.push({ k: key, label: label, nodes: nodes });

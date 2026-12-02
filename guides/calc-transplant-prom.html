@@ -2281,7 +2281,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -3251,5 +3251,38 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 </div>
 <script src="../assets/share-buttons.js" defer></script>
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
+
+
+<!-- CALC-SAMPLE-HOOK-START -->
+<script>
+(function(){
+
+  // Preserve both button-only answers and result presentation across Clear sample.
+  function savedUI(selectors) {
+    return Array.prototype.slice.call(document.querySelectorAll(selectors)).map(function(e) {
+      return {e:e, cls:e.className, style:e.getAttribute('style'), html:e.innerHTML};
+    });
+  }
+  function restoreUI(saved) {
+    queueMicrotask(function() { saved.forEach(function(s) {
+      s.e.className=s.cls;
+      if(s.style===null)s.e.removeAttribute('style');else s.e.setAttribute('style',s.style);
+      s.e.innerHTML=s.html;
+    }); });
+  }
+var root=document.getElementById('calculator');
+  root.rcmSample={
+    capture:function(){return {selected:Array.from(document.querySelectorAll('.tx-pill.sel')).map(function(e){return e.id;}),tab:document.querySelector('.tx-tab.active').id.replace('kt-tab-',''),ui:savedUI('#kt-baasis-result,#kt-ktq-result,#kt-phq9-result,#kt-gad7-result,#kt-phq9-alert')};},
+    fill:function(){
+      [0,1,0,0,0].forEach(function(v,i){ktBaasisPick(kt_BAASIS[i].id,v);});
+      [[5,5,6,6,6,6],[3,3,4,4,4,4],[4,5,5,5],[5,5,6,6],[5,5,6,2,2]].forEach(function(a,d){a.forEach(function(v,i){ktKtqPick('ktqd'+d+'i'+i,v,d,i);});});
+      [1,1,1,2,1,0,1,0,0].forEach(function(v,i){ktPhq9Pick(i,v);});
+      [1,1,1,1,0,1,0].forEach(function(v,i){ktGad7Pick(i,v);});ktTab('baasis');
+    },
+    restore:function(s){document.querySelectorAll('.tx-pill').forEach(function(e){e.classList.toggle('sel',s.selected.indexOf(e.id)>=0);});ktBaasisUpdate();ktKtqUpdate();ktPhq9Update();ktGad7Update();ktTab(s.tab);restoreUI(s.ui);}
+  };
+})();
+</script>
+<!-- CALC-SAMPLE-HOOK-END -->
 </body>
 </html>

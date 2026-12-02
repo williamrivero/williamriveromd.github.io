@@ -2325,7 +2325,7 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--red)!i
 </script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2737,11 +2737,13 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--red)!i
   var cuBtns = [$('kbl-cu-mmol'), $('kbl-cu-mg')], euBtns = [$('kbl-eu-mmol'), $('kbl-eu-mg')];
   function mwFor() {
     var key = $('kbl-sol').value, s = K.SOLUTES[key];
+    if (!s) return null;
     if (s.mw) return s.mw;
     var r = K.parseNum($('kbl-mw').value); return r.ok && r.value > 0 ? r.value : null;
   }
   function syncSolute() {
     var key = $('kbl-sol').value, s = K.SOLUTES[key];
+    if (!s) { $('kbl-sol-note').textContent = 'Choose a solute to continue.'; $('kbl-out').innerHTML = ''; return; }
     $('kbl-sol-note').textContent = s.note;
     var mw = $('kbl-mw');
     if (s.mw) { mw.value = String(s.mw); mw.readOnly = true; mw.setAttribute('aria-readonly', 'true'); }
@@ -2780,6 +2782,7 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--red)!i
     [['gfr', g], ['conc', c], ['exc', e]].forEach(function (p) { if (p[1].bad) { showErr('kbl-', p[0], p[1].bad); bad = true; } });
     if (bad) return;
     var key = $('kbl-sol').value, mw = mwFor();
+    if (!K.SOLUTES[key]) { $('kbl-sol-note').textContent = 'Choose a solute to continue.'; $('kbl-out').innerHTML = ''; return; }
     if (key === 'custom' && $('kbl-mw').value.trim() !== '' && !mw) { showErr('kbl-', 'mw', 'Molecular weight must be a number greater than zero.'); return; }
     var res = K.filteredLoad({ gfr: g.v, conc: c.v, concUnit: concUnit, excretion: e.v, excUnit: excUnit, mw: mw });
     if (!res.ok) { res.errors.forEach(function (x) { showErr('kbl-', x.field === 'excretion' ? 'exc' : x.field, x.message); }); $('kbl-out').innerHTML = ''; return; }
@@ -2923,6 +2926,15 @@ input[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--red)!i
   };
   document.querySelectorAll('[data-ex]').forEach(function (b) { b.addEventListener('click', function () { EX[b.getAttribute('data-ex')](); }); });
   // Enter key runs the unit's calculation
+  // Sample-only state: unit modes and copy caches must restore with the original fields.
+  ['kbl-gfr','kbw-osm','kbc-uosm','kbi-ix'].forEach(function(id,index){
+    var root=$(id).closest('.calc-wrap');
+    root.rcmSample={
+      capture:function(){return {cache:[lastLoad,lastW,lastC,lastI][index],abs:lastAbs,cu:concUnit,eu:excUnit,buttons:[].slice.call(root.querySelectorAll('button')).filter(function(b){return !b.closest('.cs-bar,.cv-out');}).map(function(b){return {el:b,hidden:b.hidden,disabled:b.disabled,cls:b.className,pressed:b.getAttribute('aria-pressed')};})};},
+      fill:function(){if(index===0){concUnit='mmolL';excUnit='mmol';setPressed(cuBtns,cuBtns[0]);setPressed(euBtns,euBtns[0]);}},
+      restore:function(st){if(index===0){lastLoad=st.cache;concUnit=st.cu;excUnit=st.eu;}else if(index===1)lastW=st.cache;else if(index===2)lastC=st.cache;else{lastI=st.cache;lastAbs=st.abs;}st.buttons.forEach(function(x){x.el.hidden=x.hidden;x.el.disabled=x.disabled;x.el.className=x.cls;if(x.pressed===null)x.el.removeAttribute('aria-pressed');else x.el.setAttribute('aria-pressed',x.pressed);});}
+    };
+  });
   [['kbl-', runLoad], ['kbw-', runW], ['kbc-', runC], ['kbi-', runI]].forEach(function (p) {
     document.querySelectorAll('input[id^="' + p[0] + '"]').forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); p[1](false); } }); });
   });

@@ -2231,7 +2231,7 @@ html[data-theme="dark"] .kwp-line-cur{stroke:#3fa4ac;}
 
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.28eeef6d50.js" defer></script>
+<script src="/assets/calc-ui.768abf2678.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2563,10 +2563,11 @@ function run(){
   U.$('kwp-out').innerHTML=h; U.announce('kwp-live','Result updated: '+U.esc(r.status));
 }
 function example(){ reset(true);
+  document.querySelector('#c01-acts tbody').innerHTML='';document.querySelector('#c01-fixed tbody').innerHTML='';
   U.$('kwp-role').value='Nephrologist (hypothetical)'; U.$('kwp-service').value='Illustrative service'; U.$('kwp-juris').value='Hypothetical example'; U.$('kwp-source').value='Specification worked example — not real data';
   actRow({label:'Clinic and ward activities', volume:5000, minutes:30, comp:'Direct care, preparation, documentation, coordination'});
   fixRow({label:'Minimum service coverage', hours:500});
-  U.$('c01-fte').value=2; U.$('c01-w').value=40; U.$('c01-y').value=46; U.$('c01-a').value=75; U.$('c01-aex').value='Teaching and other-site sessions'; }
+  U.$('c01-fte').value=2; U.$('c01-w').value=40; U.$('c01-y').value=46; U.$('c01-a').value=75; U.$('c01-aex').value='Teaching and other-site sessions'; U.$('c01-locum').value=0; }
 function reset(silent){ ['kwp-role','kwp-service','kwp-juris','kwp-source','c01-fte','c01-w','c01-y','c01-a','c01-aex','c01-locum'].forEach(function(id){U.$(id).value='';});
   document.querySelector('#c01-acts tbody').innerHTML=''; document.querySelector('#c01-fixed tbody').innerHTML=''; actRow(); fixRow(); }
 function exportRows(){ var r=LAST, inp=readInputs(), rows=[['Input','Value']];
@@ -2576,6 +2577,12 @@ function exportRows(){ var r=LAST, inp=readInputs(), rows=[['Input','Value']];
   return rows; }
 U.$('c01-add-act').addEventListener('click',function(){actRow();}); U.$('c01-add-fixed').addEventListener('click',function(){fixRow();});
 reset(); wireCommon(run, example, function(){reset();}, exportRows);
+// Restore the pre-example export model as well as its visible fields.
+document.querySelector('#calculator .calc-wrap').rcmSample={
+ capture:function(){return {last:LAST,base:BASE,exportHidden:U.$('kwp-export').hidden,baselineDisabled:U.$('kwp-base').disabled};},
+ restore:function(s){LAST=s.last;BASE=s.base;U.$('kwp-export').hidden=s.exportHidden;U.$('kwp-base').disabled=s.baselineDisabled;}
+};
+
 
 </script>
 
