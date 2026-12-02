@@ -31,6 +31,17 @@ AS_OF = "2026-09-30"            # date of the PhilHealth list the input CSV was 
 CHECKED = "2026-12-02"          # the day the list was last checked against PhilHealth's site
 INPUTS = ("fdc_geocoded_v2.csv", "fdc_geocoded.csv")
 
+# PhilHealth Z Benefits kidney facilities (Dec 2 2026, Dr. Rivero): a second layer in the same data file ("z"), from
+# data/locator/zben_geocoded.csv (tools/locator/extract_zbenefits.py, then tools/locator/geocoding/geocode_zbenefits.py).
+Z_INPUT = "zben_geocoded.csv"
+Z_SOURCE_PDF = "https://www.philhealth.gov.ph/partners/providers/facilities/contracted/20260930_ContractedZBen.pdf"
+Z_SOURCE_PAGE = "https://www.philhealth.gov.ph/partners/providers/facilities/contracted/"
+Z_SOURCE_TITLE = "PhilHealth Contracted Health Facilities for Z Benefit Packages"
+Z_AS_OF = "2026-09-30"          # "as of Septemeber [sic] 30, 2026" on every page of the PDF
+Z_CHECKED = "2026-12-02"
+Z_PACKAGES = ("kt", "kt_post_adult", "kt_post_child", "pd")
+PREC_RANK = {"facility": 5, "building": 4, "street": 3, "barangay": 2, "city_center": 1, "municipality": 0}
+
 REGIONS = {
     "NCR": "NCR (Metro Manila)", "CORDILLERA ADMINISTRATIVE REGION": "CAR (Cordillera)",
     "REGION I": "Region I (Ilocos)", "REGION II": "Region II (Cagayan Valley)", "REGION III": "Region III (Central Luzon)",
@@ -206,6 +217,79 @@ def num(v):
     return round(float(v), 6)
 
 
+def build_z(rows, clinics, id_map, overrides):
+    """Z Benefits kidney facilities -> list of compact records; links same-place clinics both ways (never merged)."""
+    src = IN_DIR / Z_INPUT
+    if not src.exists():
+        return [], None
+    zrows = list(csv.DictReader(open(src, newline="", encoding="utf-8")))
+    by_no = {r["No."]: r for r in rows}
+    by_id = {c["id"]: c for c in clinics}
+    # province / municipality spelled as on the clinic list (NCR cities and independent cities stand alone there)
+    place = {}
+    for r in rows:
+        place.setdefault(r["psgc_municipality_code"], (r["Municipality"], r["Province / City"]))
+    taken = set(id_map.values())
+    out, counts, prec = [], {k: 0 for k in Z_PACKAGES}, {}
+    for z in zrows:
+        if not z["latitude"]:
+            print("Z facility without a point (not shown):", z["name"]); continue
+        key = f"z|{norm(z['name'])}|{z['psgc_municipality_code']}"
+        zid = id_map.get(key)
+        if not zid:
+            zid = short(key)
+            while zid in taken:
+                zid = short(zid + "+")
+            id_map[key] = zid; taken.add(zid)
+        code = z["psgc_municipality_code"]
+        muni, prov = place.get(code) or next(((m, p) for k, (m, p) in place.items() if code == "1380600000" and k.startswith("13806")),
+                                             (z["municipality"], z["province"]))
+        if code == "1380600000":
+            muni = re.sub(r",\s*MANILA$", "", z["municipality"])          # Ermita, Santa Cruz: the district, as PhilHealth wrote it
+        pk = [p for p in z["packages"].split() if p in Z_PACKAGES]
+        cat = z["category"].strip().upper()
+        lv = {"FREE STANDING DIALYSIS CLINIC": "Freestanding dialysis clinic"}.get(cat, cat.capitalize())   # "Level 3 hospital"
+        # the name exactly as PhilHealth prints it (Dr. Rivero, Dec 2 2026: same spelling, punctuation, capitals)
+        c = {"id": zid, "z": 1, "n": z["name"].strip(), "s": tcase(z["street"]), "m": tcase(muni), "p": tcase(prov),
+             "r": REGIONS.get(z["region_standard"], tcase(z["region_standard"])), "g": "G" if z["sector"] == "G" else "P",
+             "lv": lv, "h": 1 if "HOSPITAL" in cat else 0, "zp": pk, "y": num(z["latitude"]), "x": num(z["longitude"]),
+             "q": z["precision"]}
+        if z.get("point_source") and c["q"] == "city_center":
+            c["ps"] = z["point_source"]
+        link = by_no.get(z.get("fdc_no") or "")
+        if link and norm(link["Facility"]) == norm(z["name"]):
+            cl = by_id[link["id"]]
+            c["f"] = cl["id"]; cl["zf"] = zid
+            if PREC_RANK.get(cl["q"], 0) > PREC_RANK.get(c["q"], 0):      # the clinic list already has a finer point
+                c["y"], c["x"], c["q"] = cl["y"], cl["x"], cl["q"]
+                c.pop("ps", None)
+                if cl.get("ps"):
+                    c["ps"] = cl["ps"]
+        elif z.get("fdc_no"):
+            print("Z link dropped (clinic list changed):", z["name"], z["fdc_no"])
+        o = overrides.get(zid)
+        if o and o.get("action") == "move":
+            c["y"], c["x"], c["q"] = num(o["lat"]), num(o["lon"]), o["precision"]
+            c.pop("ps", None)
+            if o.get("verified"):
+                c["v"] = o["verified"]
+        if o:
+            c["k"] = o.get("note") or friendly(o.get("tag", ""))
+        assert c["q"] in PRECISIONS and 4 < c["y"] < 22 and 116 < c["x"] < 127, (zid, c)
+        if not c["s"]:
+            del c["s"]
+        for p in pk:
+            counts[p] += 1
+        prec[c["q"]] = prec.get(c["q"], 0) + 1
+        out.append(c)
+    out.sort(key=lambda c: (REGION_ORDER.index(c["r"]) if c["r"] in REGION_ORDER else 99, c["p"], c["m"], c["n"]))
+    meta = {"as_of": Z_AS_OF, "checked": Z_CHECKED, "count": len(out), "source": Z_SOURCE_PDF, "page": Z_SOURCE_PAGE,
+            "source_title": Z_SOURCE_TITLE, "packages": counts, "precision": prec,
+            "transplant": sum(1 for c in out if any(p.startswith("kt") for p in c["zp"])),
+            "pd": sum(1 for c in out if "pd" in c["zp"])}
+    return out, meta
+
+
 def main():
     args = sys.argv[1:]
     check = "--check" in args
@@ -260,12 +344,16 @@ def main():
         clinics.append(c)
     clinics.sort(key=lambda c: (REGION_ORDER.index(c["r"]) if c["r"] in REGION_ORDER else 99, c["p"], c["m"], c["n"]))
     assert len({c["id"] for c in clinics}) == len(clinics), "duplicate ids"
+    zfac, zmeta = build_z(rows, clinics, id_map, overrides)
+    assert not ({c["id"] for c in zfac} & {c["id"] for c in clinics}), "Z id collides with a clinic id"
 
     meta = {"as_of": AS_OF, "built": dt.date.today().isoformat(), "checked": CHECKED, "count": len(clinics),
             "source": SOURCE_URL, "source_title": SOURCE_TITLE, "input": src.name,
             "precision": counts, "regions": REGION_ORDER}
+    if zmeta:
+        meta["z"] = zmeta
     # the fingerprint ignores the build date, so a rebuild with the same clinics keeps the same file name
-    stable = json.dumps({"meta": {k: v for k, v in meta.items() if k != "built"}, "c": clinics}, ensure_ascii=False,
+    stable = json.dumps({"meta": {k: v for k, v in meta.items() if k != "built"}, "c": clinics, "z": zfac}, ensure_ascii=False,
                         separators=(",", ":"), sort_keys=True)
     h = hashlib.sha1(stable.encode()).hexdigest()[:10]
     name = f"fdc.{h}.json"
@@ -278,7 +366,7 @@ def main():
         old = json.loads((OUT_DIR / name).read_text(encoding="utf-8"))
         meta["built"] = old["meta"].get("built", meta["built"])
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    text = json.dumps({"meta": meta, "c": clinics}, ensure_ascii=False, separators=(",", ":"))
+    text = json.dumps({"meta": meta, "c": clinics, "z": zfac}, ensure_ascii=False, separators=(",", ":"))
     for p in existing:
         if p.name != name:
             p.unlink()
@@ -292,6 +380,10 @@ def main():
         ov_path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"locator data: {len(clinics)} clinics from {src.name} -> dialysis-locator/data/{name} "
           f"({len(text) / 1024:.0f} KB, {len(gzip.compress(text.encode())) / 1024:.0f} KB gzipped); precision {counts}")
+    if zmeta:
+        print(f"Z Benefits: {zmeta['count']} facilities ({zmeta['transplant']} kidney transplant, {zmeta['pd']} peritoneal dialysis); "
+              f"listings {zmeta['packages']}; precision {zmeta['precision']}; linked to a clinic: {sum(1 for c in zfac if c.get('f'))}")
+    dropped = [k for k in dropped if k not in {c["id"] for c in zfac}]
     if dropped:
         print("overrides for clinics no longer on the list (not applied):", ", ".join(dropped))
 
