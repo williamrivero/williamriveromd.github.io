@@ -14,8 +14,8 @@ wave band, wording or any specific abstract.
 1. Header strip: kicker ("Journal Club · Visual abstract", or "Full-text update · date"), the study question as the
    title, and a small verdict badge in the verdict label's color (Practice-changing green, Practice-informing blue,
    Promising, not ready amber, Hypothesis-generating violet, Evidence watch red).
-2. Three columns under header bars with numbered badges: **1 Participants | 2 Intervention | 3 Outcome**; the middle
-   column softly tinted.
+2. Three columns under header bars (no number badges; Dr. Rivero, Dec 2 2026): **Participants | Intervention |
+   Outcome**; the middle column softly tinted.
    - Participants: design pictogram + design in bold; people pictogram + N in bold; age/sex bullets when the page gives them.
    - Intervention: "Participants randomly assigned to:", a fork arrow in the accent color splitting into the two arms,
      each arm with its own pictogram and label; calendar pictogram + follow-up.
@@ -26,7 +26,7 @@ wave band, wording or any specific abstract.
 5. Footer: citation, "Our summary and design. Not the publisher's visual abstract.", © renalcarematters.com bottom-right.
 
 **Observational / modeling / other non-randomized**
-Same header, trust row, conclusion and footer. Columns become **1 Setting & Participants | 2 Analysis / Model | 3 Results**:
+Same header, trust row, conclusion and footer. Columns become **Setting & Participants | Analysis / Model | Results**:
 design, setting, N and dates with pictograms; labeled sub-bars ("Outcome =", "Exposure =" with a small timeline arrow,
 "Adjusted for" or "Model inputs" as a small grid of labeled pictograms); results as a compact table or tiles, with an
 optional call-out tile for one standout result. Never draw randomization for a non-randomized study.
@@ -34,7 +34,7 @@ optional call-out tile for one standout result. Never draw randomization for a n
 ## Color
 
 - Light background (white / off-white). The Journal Club section's own purple-teal palette: purple for the header strip,
-  kicker, numbered badges and section labels; teal for results and numbers.
+  kicker and section labels; teal for results and numbers.
 - Pictograms, arrows and the treatment arm in a complementary warm accent (coral/amber) so they stand out from text and
   tiles. Color has fixed meaning: one color for the treatment arm, another for the comparator, identical in the
   pictograms and the mini bar charts.
