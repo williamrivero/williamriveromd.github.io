@@ -50,6 +50,7 @@ TILES_OPENFREEMAP = {
     "about": ('<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, until this site&rsquo;s own '
               '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> basemap goes live'),
 }
+POPULATION_URL = "https://tiles.renalcarematters.com/ph-popcen2024-areas-2026-12-02.pmtiles"
 BASEMAP_VERSION = "2026-12-02"  # must match VERSION in tools/locator/r2_basemap.sh
 TILES_R2 = {
     "mode": "r2", "pmtiles": True, "font": "Noto Sans Regular",
@@ -70,6 +71,29 @@ PMTILES_JS = "/assets/vendor/pmtiles-4.5.0/pmtiles.js"
 SOURCE_URL = "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/"
 BOUNDARIES = ('Boundaries: <a href="https://github.com/faeldon/philippines-json-maps" target="_blank" rel="noopener">'
               'faeldon/philippines-json-maps</a>, from OCHA COD-AB (NAMRIA/PSA), CC BY-IGO')
+
+
+# Additional source rows: extend here without changing the card template.
+SOURCES_EXTRA = [
+    {"name": "PSA 2024 Census of Population (POPCEN)", "url": "https://psa.gov.ph/content/2024-census-population-popcen-population-counts-declared-official-president", "as_of": "2024-07-01",
+     "note": "Reference date July 1, 2024; official under Proclamation No. 973 (July 11, 2025)."},
+    {"name": "Boundaries: NAMRIA, PSA via OCHA HDX", "url": "https://data.humdata.org/dataset/cod-ab-phl", "note": "CC BY-IGO"},
+]
+
+
+def source_rows(sources):
+    rows = []
+    for source in sources:
+        dates = (f'<span class="lc-source-date">Data as of {fmt_day(source["as_of"])}</span>' if source.get("as_of") else "")
+        checked = (f'<small>Checked {fmt_day(source["checked"])}</small>' if source.get("checked") else "")
+        note = f'<small>{source["note"]}</small>' if source.get("note") else ""
+        rows.append(f'<li><a href="{html.escape(source["url"], quote=True)}" target="_blank" rel="noopener">{source["name"]}</a>{dates}{checked}{note}</li>')
+    return '<ul class="lc-sources">' + "".join(rows) + '</ul>'
+
+
+def icon(paths):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>')
 
 
 def fingerprint(src: Path, check: bool):
@@ -99,7 +123,7 @@ def page(data_name, meta, js, css):
     keys = ("mode", "pmtiles", "font", "light", "dark", "credit")
     cfg = {"data": f"/kidney-centers/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
            "basemap": {k: TILES[k] for k in keys}, "attribution": attribution,
-           "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
+           "population": POPULATION_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
     if TILES["mode"] == "r2":
         cfg["fallback"] = {k: FALLBACK[k] for k in keys}
         cfg["fallbackMs"] = 8000
@@ -109,27 +133,37 @@ def page(data_name, meta, js, css):
     regions = len(meta["regions"])
     z = meta.get("z")
     # PhilHealth Z Benefits layers (Dec 2 2026): chips in the filter row, legend entries, the About-box source
-    zlegend = zlead = zstat = zabout = zuse = ""
+    zlegend = zlead = zstat = zabout = ""
     if z:
         zlegend = ('<span><i class="k-kt"></i>Kidney transplant (PhilHealth Z Benefits)</span>'
                    '<span><i class="k-pd"></i>PD First</span>')
         zlead = (f' Also shown: the {z["transplant"]} hospitals PhilHealth contracts for kidney transplant and the {z["pd"]} hospitals and clinics '
                  f'it contracts for peritoneal dialysis (Z Benefits).')
         zstat = f'<span class="w-stat"><b>{z["transplant"]}</b> transplant</span><span class="w-stat"><b>{z["pd"]}</b> PD</span>'
-        zabout = (f'<p><b>Kidney transplant and peritoneal dialysis:</b> <a href="{z["source"]}" target="_blank" rel="noopener">PhilHealth, '
-                  f'Contracted Health Facilities for Z Benefit Packages</a>, as of {fmt_day(z["as_of"])}; checked {fmt_day(z["checked"])}. '
-                  f'{z["count"]} facilities; some offer both. Shown: the kidney transplant, post-kidney transplant (adults and children) and peritoneal dialysis (PD First) packages. '
-                  f'The list has no addresses beyond street and city and no phone numbers; facilities were mapped by name with '
-                  f'OpenStreetMap Nominatim and checked inside their city. DOH-licensed transplant centers without a PhilHealth Z contract are not shown.</p>')
-        zuse = ('<li><b>Kidney transplant or PD First under PhilHealth?</b> The purple diamonds and navy squares are the hospitals and clinics '
-                'PhilHealth lists as contracted for these Z Benefits packages. Call and ask for the Z Benefits coordinator.</li>')
+        zabout = (f'<p>The Z Benefits list has {z["count"]} facilities and covers kidney transplant, post-kidney transplant (adults and children) and peritoneal dialysis (PD First). Some facilities offer both. It has no phone numbers and only street/city addresses; facilities were mapped by name with OpenStreetMap Nominatim and checked inside their city. DOH-licensed transplant centers without a PhilHealth Z contract are not shown.</p>')
     pin = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">'
            '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>')
-    hero = f"""<section class="w-hero lc-hero"><div class="in">
+    sources = [{"name": "PhilHealth freestanding dialysis clinics", "url": SOURCE_URL, "as_of": meta["as_of"], "checked": meta["checked"]}]
+    if z:
+        sources.append({"name": "PhilHealth Z Benefits contracted facilities", "url": z["source"], "as_of": z["as_of"], "checked": z["checked"]})
+    sources.append({"name": "Protomaps basemap", "url": "https://protomaps.com", "note": '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL) · <a href="https://maplibre.org">MapLibre</a>'})
+    sources.extend(SOURCES_EXTRA)
+    checklist = [
+        ('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3l2 5-2 2a16 16 0 0 0 8 8l2-2z"/>', "Call ahead", f'Most map points mark an area, not the clinic’s door. <span class="lc-source-date">{exact:,} of {n:,} points mark the clinic itself</span>'),
+        ('<path d="M4 17 20 7M4 7v10h10"/>', "Straight-line distance", "Distances are as the crow flies; the drive is longer."),
+        ('<path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7zM8 12l3 3 5-6"/>', "Coverage can change", "Check with the clinic or PhilHealth before you count on a session being covered."),
+        ('<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V3h6v4M9 12h6M12 9v6"/>', "Traveling or evacuating", 'Bring your dialysis papers and medicine list; ask your unit to call ahead. See the <a href="/guides/travel-dialysis-ckd.html">travel guide</a> and <a href="/guides/typhoon-disaster-preparedness-dialysis.html">typhoon and disaster guide</a>.')]
+    if z:
+        checklist.append(('<path d="M12 3v18M3 12h18"/>', "Kidney transplant or PD under PhilHealth?", "Purple diamonds and navy squares mark contracted Z Benefits facilities; ask for the Z Benefits coordinator."))
+    checklist_html = "".join(f'<li>{icon(paths)}<div><b>{lead}</b><p>{line}</p></div></li>' for paths, lead, line in checklist)
+    lock = icon('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>')
+    pin_art = icon('<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>')
+    motif = "".join(f'<span class="kc-pin kc-pin-{i}">{pin_art}<i></i></span>' for i in range(4)) + '<span class="kc-route"></span>'
+    hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
 <div class="w-tag">Connect &middot; Kidney centers</div>
 <h1>Find a Kidney <em>Center</em></h1>
-<p class="w-lead">Dialysis, peritoneal dialysis and transplant centers accredited by PhilHealth.</p>
-<details class="lc-more lc-intro" open><summary>About this list</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
+<p class="w-lead">Dialysis clinics accredited by PhilHealth, plus contracted peritoneal dialysis and transplant centers.</p>
+<details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
 <div class="w-stats"><span class="w-stat"><b>{n:,}</b> clinics</span>{zstat}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
 </div></section>"""
     years = sorted({"2026", "2027", "2028"})
@@ -181,24 +215,20 @@ def page(data_name, meta, js, css):
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
 <div class="lc-about">
   <section class="lc-box" aria-labelledby="lc-h-use"><h2 id="lc-h-use">Before you go</h2>
-    <ul>
-      <li><b>Call ahead.</b> Only {exact} of the {n:,} map points mark the clinic itself. The rest mark the street, the barangay center or the city or town center; each clinic&rsquo;s card says which.</li>
-      <li><b>Distances are straight-line distances</b>, not road distances. The drive is longer, especially across water or mountains.</li>
-      <li><b>Accreditation can change.</b> Each card shows the date in PhilHealth&rsquo;s latest list. Ask the clinic, or PhilHealth, before you count on a session being covered.</li>
-      <li><b>Traveling or evacuating?</b> Bring your dialysis papers and medicine list, and ask your own unit to call the receiving unit. See the <a href="/guides/travel-dialysis-ckd.html">travel guide</a> and <a href="/guides/typhoon-disaster-preparedness-dialysis.html">typhoon and disaster preparedness</a>.</li>
-      {zuse}
-    </ul>
+    <ul class="lc-checklist">{checklist_html}</ul>
   </section>
   <section class="lc-box" aria-labelledby="lc-h-data"><h2 id="lc-h-data">About this data</h2>
-    <p><b>Source:</b> <a href="{SOURCE_URL}" target="_blank" rel="noopener">PhilHealth, List of Accredited Freestanding Dialysis Clinics</a>, updated as of {fmt_day(meta["as_of"])}; checked {fmt_day(meta["checked"])}. Hospital-based dialysis units are not on this list.</p>
+    {source_rows(sources)}
+    <details class="lc-more" id="lc-about-list"><summary>About this list</summary>
+    <p>Hospital-based dialysis units are not listed. Locations were geocoded with OpenStreetMap Nominatim and PSGC 2026-3Q boundaries, then checked inside each city or municipality. {BOUNDARIES}. Each clinic card identifies whether its point marks the building, street, barangay, city or town center.</p>
     {zabout}
-    <p><b>Locations:</b> geocoded with OpenStreetMap Nominatim and PSGC 2026-3Q boundaries, then checked inside each city or municipality. {BOUNDARIES}.</p>
-    <p><b>Map:</b> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL); basemap by {TILES["about"]}; map display by <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a>.</p>
+    <p>Population areas cover provinces and highly urbanized cities (including NCR cities and Pateros). HD clinic counts are the freestanding hemodialysis clinics in this list located inside each area.</p>
     <p><b>Wrong details?</b> Open the clinic and tap &ldquo;Report wrong details&rdquo;, or write to <a href="mailto:{REPORT_EMAIL}">{REPORT_EMAIL}</a>. Corrections are checked before they appear.</p>
+    </details>
   </section>
   <section class="lc-box" aria-labelledby="lc-h-priv"><h2 id="lc-h-priv">Your privacy</h2>
-    <p>&ldquo;Near me&rdquo; asks for your location only when you tap it. It is used on this device to sort clinics by distance and is never sent to us or stored. Searches are not logged.</p>
-    <p>The map background loads from {TILES["host"]}, which sees the map area you view (after &ldquo;Near me&rdquo;, the area around you) but not your exact location.</p>
+    <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged.</p></div>
+    <details class="lc-more"><summary>Map connections</summary><p>The map background loads from {TILES["host"]}, which sees the map area you view (after &ldquo;Near me&rdquo;, the area around you) but not your exact location.</p></details>
   </section>
 </div>
 <div id="lc-print" aria-hidden="true"></div>
@@ -235,7 +265,10 @@ def page(data_name, meta, js, css):
     cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
     tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
             f'<script src="/assets/{js}" defer></script>')
-    return bw.shell("kidney-centers/index.html", head, css_tags, hero + "\n" + app, tail)
+    import patch_hero_wash
+    rendered = bw.shell("kidney-centers/index.html", head, css_tags, hero + "\n" + app, tail)
+    rendered = patch_hero_wash.title(rendered, "kidney-centers/index.html")
+    return patch_hero_wash.patch(rendered, r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim")
 
 
 def main():

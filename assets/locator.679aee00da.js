@@ -610,6 +610,129 @@
   window.RCMLocator = { map: function () { return map; }, setOverlayCredit: setOverlayCredit,
     onLayers: function (fn) { overlayCallbacks.push(fn); if (map && mapReady) { fn(map); topLayers(); } } };
 
+  // POPCEN overlay: no source, archive header or tiles are requested before opt-in.
+  var popOn = false, popMode = "ratio", popPopup = null;
+  var popIds = ["pop-fill", "pop-hatch", "pop-outline"];
+  var popRanges = { ratio: ["<70k", "70–100k", "100–150k", "150–250k", "≥250k"],
+    population: ["<300k", "300–600k", "600k–1M", "1–1.5M", "≥1.5M"] };
+  function popPalette() {
+    var shade = document.documentElement.getAttribute("data-shade");
+    if (shade === "epaper") return ["#f2f2f2", "#cfcfcf", "#a3a3a3", "#757575", "#404040"];
+    if (isDark() && shade !== "dim") return ["#2e2548", "#453b72", "#6a5fa3", "#9e9ac8", "#d9d6ef"];
+    return ["#efedf5", "#cbc9e2", "#9e9ac8", "#756bb1", "#54278f"];
+  }
+  function popColor() {
+    var palette = popPalette(), ratio = popMode === "ratio";
+    var breaks = ratio ? [70000, 100000, 150000, 250000] : [300000, 600000, 1000000, 1500000];
+    var expr = ["step", ["coalesce", ["get", ratio ? "people_per_clinic" : "pop2024"], 0], palette[0]];
+    breaks.forEach(function (value, i) { expr.push(value, palette[i + 1]); });
+    return expr;
+  }
+  function popHatch() {
+    var dark = isDark(), data = new Uint8Array(8 * 8 * 4);
+    for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) {
+      var i = (y * 8 + x) * 4, line = (x + y) % 8 < 2;
+      var gray = dark ? (line ? 185 : 75) : (line ? 110 : 220);
+      data[i] = data[i + 1] = data[i + 2] = gray; data[i + 3] = 255;
+    }
+    return { width: 8, height: 8, data: data };
+  }
+  function paintPopulation() {
+    var legend = $("lc-pop-legend");
+    if (legend) legend.innerHTML = popRanges[popMode].map(function (label, i) {
+      return '<span><i style="background:' + popPalette()[i] + '"></i>' + esc(label) + '</span>';
+    }).join("") + (popMode === "ratio" ? '<span><i class="lc-hatch-key"></i>No clinic listed</span>' : "");
+    if (!map || !map.getLayer("pop-fill")) return;
+    map.setPaintProperty("pop-fill", "fill-color", popColor());
+    map.setFilter("pop-fill", popMode === "ratio" ? ["!=", ["get", "hd_clinics"], 0] : null);
+    map.setLayoutProperty("pop-hatch", "visibility", popMode === "ratio" ? "visible" : "none");
+    map.updateImage("pop-hatch-image", popHatch());
+    map.setPaintProperty("pop-outline", "line-color", isDark() ? "#b8b6c4" : "#666272");
+  }
+  function populationLayers() {
+    if (!popOn || !map.getLayer("clusters")) return;
+    if (!map.getSource("pop")) map.addSource("pop", { type: "vector", url: "pmtiles://" + CFG.population });
+    if (!map.hasImage("pop-hatch-image")) map.addImage("pop-hatch-image", popHatch());
+    if (!map.getLayer("pop-fill")) {
+      map.addLayer({ id: "pop-fill", type: "fill", source: "pop", "source-layer": "areas",
+        paint: { "fill-color": popColor(), "fill-opacity": 0.6 } }, "clusters");
+      map.addLayer({ id: "pop-hatch", type: "fill", source: "pop", "source-layer": "areas",
+        filter: ["==", ["get", "hd_clinics"], 0], paint: { "fill-pattern": "pop-hatch-image", "fill-opacity": 0.6 } }, "clusters");
+      map.addLayer({ id: "pop-outline", type: "line", source: "pop", "source-layer": "areas",
+        paint: { "line-color": "#666272", "line-width": 0.6, "line-opacity": 0.65 } }, "clusters");
+    }
+    paintPopulation();
+  }
+  window.RCMLocator.onLayers(populationLayers);
+  function showPopulation(point) {
+    if (!popOn || !map || !map.getLayer("pop-fill")) return;
+    var markers = ["clusters", "pts", "zpts", "sel-pt", "selected-dot"].filter(function (id) { return !!map.getLayer(id); });
+    if (map.queryRenderedFeatures(point, { layers: markers }).length) return;
+    var features = map.queryRenderedFeatures(point, { layers: ["pop-fill", "pop-hatch"] });
+    if (!features.length) { announce("No population area at this point. Move the map and try again."); return; }
+    var p = features[0].properties;
+    var lines = [p.name, "2024 population: " + num(+p.pop2024), "Dialysis clinics (hemodialysis): " + num(+p.hd_clinics),
+      +p.hd_clinics === 0 ? "No clinic listed" : "People per clinic: " + num(+p.people_per_clinic)];
+    if (popPopup) popPopup.remove();
+    popPopup = new window.maplibregl.Popup({ maxWidth: "270px", focusAfterOpen: false }).setLngLat(map.unproject(point))
+      .setHTML('<div class="lc-pop-popup"><b>' + esc(lines[0]) + '</b><p>' + lines.slice(1).map(esc).join('<br>') + '</p></div>').addTo(map);
+    announce(lines.join(". "));
+  }
+  function initPopulation() {
+    var slot = $("lc-layers");
+    slot.hidden = false;
+    slot.innerHTML = '<button type="button" class="lc-chip" id="lc-pop-toggle" aria-pressed="false" aria-controls="lc-pop-options">Population</button>' +
+      '<div id="lc-pop-options" hidden><div class="lc-pop-switch" role="group" aria-label="Population view">' +
+      '<button type="button" class="lc-chip" id="lc-pop-ratio" aria-pressed="true">People per clinic</button>' +
+      '<button type="button" class="lc-chip" id="lc-pop-total" aria-pressed="false">Population</button></div>' +
+      '<div id="lc-pop-legend" class="lc-pop-legend" aria-label="Population legend"></div>' +
+      '<p class="lc-pop-note">A rough guide to access, not a measure of need. Clinics near borders also serve neighboring areas. Counts clinics, not machines or slots.</p>' +
+      '<button type="button" class="lc-linkbtn" id="lc-pop-center">Area at map center</button></div>';
+    function place() { (phoneMq.matches ? el.bar : el.map.parentNode).appendChild(slot); }
+    place(); phoneMq.addEventListener("change", place);
+    $("lc-pop-toggle").addEventListener("click", function () {
+      popOn = !popOn;
+      this.setAttribute("aria-pressed", String(popOn)); $("lc-pop-options").hidden = !popOn;
+      if (popOn) {
+        populationLayers(); topLayers();
+        setOverlayCredit("pop", 'Boundaries: <a href="https://data.humdata.org/dataset/cod-ab-phl" target="_blank" rel="noopener">NAMRIA, PSA via OCHA HDX (CC BY-IGO)</a> · Population: <a href="https://psa.gov.ph/statistics/population-and-housing" target="_blank" rel="noopener">PSA 2024 POPCEN (July 1, 2024)</a>');
+      } else {
+        if (popPopup) popPopup.remove();
+        popIds.slice().reverse().forEach(function (id) { if (map.getLayer(id)) map.removeLayer(id); });
+        if (map.getSource("pop")) map.removeSource("pop");
+        if (map.hasImage("pop-hatch-image")) map.removeImage("pop-hatch-image");
+        setOverlayCredit("pop", null);
+      }
+      announce("Population layer " + (popOn ? "on" : "off"));
+    });
+    [["lc-pop-ratio", "ratio"], ["lc-pop-total", "population"]].forEach(function (pair) {
+      $(pair[0]).addEventListener("click", function () {
+        popMode = pair[1];
+        $("lc-pop-ratio").setAttribute("aria-pressed", String(popMode === "ratio"));
+        $("lc-pop-total").setAttribute("aria-pressed", String(popMode === "population"));
+        if (popPopup) popPopup.remove(); paintPopulation();
+      });
+    });
+    $("lc-pop-center").addEventListener("click", function () { showPopulation(map.project(map.getCenter())); });
+    map.on("click", function (e) { showPopulation(e.point); });
+    paintPopulation();
+  }
+
+  // House hero motif: defer until load/idle, CSS motion only, pause when out of view or hidden.
+  function initHero() {
+    var hero = document.querySelector(".kc-anim"), visible = false;
+    if (!hero) return;
+    function sync() {
+      var run = visible && !document.hidden;
+      if (hero.classList.contains("kc-running") !== run) hero.classList.toggle("kc-running", run);
+    }
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; sync(); }).observe(hero);
+    document.addEventListener("visibilitychange", sync);
+  }
+  window.addEventListener("load", function () {
+    if (window.requestIdleCallback) window.requestIdleCallback(initHero); else setTimeout(initHero, 500);
+  });
+
   var hoverId = null;
   function highlight(id, fromList) {
     if (fromList !== false && !id) hoverId = null;
@@ -677,7 +800,7 @@
     // basemap fallback (Dec 2 2026): our R2 Protomaps tiles first; OpenFreeMap ONCE per page load if the style JSON fails,
     // the pmtiles source errors, or no basemap tile arrives within CFG.fallbackMs. Never switches back (no loop).
     var canFallBack = !!CFG.fallback, fellBack = false, tileSeen = false, fbTimer = null;
-    var OWN = { clinics: 1, zfac: 1, sel: 1, me: 1 };
+    var OWN = { clinics: 1, zfac: 1, sel: 1, me: 1, pop: 1 };
     function fallBack() {
       if (!canFallBack || fellBack) return;
       fellBack = true; canFallBack = false; clearTimeout(fbTimer);
@@ -695,6 +818,7 @@
     var failed = false;
     map.on("error", function (e) {
       var msg = String(e && e.error && (e.error.message || e.error) || "");
+      if (e && e.sourceId === "pop") { announce("Population areas could not load. Check your connection, then turn Population off and on to retry."); return; }
       // a failed style JSON (no sourceId) or any error from a basemap source while our own tiles are in use
       if (canFallBack && !(e && e.sourceId && OWN[e.sourceId])) { fallBack(); return; }
       if (!mapReady && !failed && /fetch|network|load/i.test(msg)) {
@@ -705,6 +829,7 @@
     map.on("style.load", function () { addLayers(); setAttribution(); });
     map.on("load", function () {
       mapReady = true; mapMessage("");
+      initPopulation();
       addLayers();
       if (state.selected) openCard(state.selected, { fromHistory: true });
       else syncMap();
@@ -753,15 +878,18 @@
       moveT = setTimeout(function () { update({ keepMap: true }); }, 150);
     });
     // follow the site theme (theme.js sets data-theme on <html>); act only when light/dark actually changes
-    var wasDark = isDark();
+    var wasDark = isDark(), wasShade = document.documentElement.getAttribute("data-shade");
     new MutationObserver(function () {
       requestAnimationFrame(function () {
         var d = isDark();
-        if (d === wasDark) return;
+        var shade = document.documentElement.getAttribute("data-shade");
+        if (d === wasDark && shade === wasShade) return;
+        wasShade = shade;
+        if (d === wasDark) { paintPopulation(); return; }
         wasDark = d;
         map.setStyle(styleUrl());
       });
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-shade"] });
   }
 
   // ── near me ──────────────────────────────────────────────────────────────────────────────────────────────

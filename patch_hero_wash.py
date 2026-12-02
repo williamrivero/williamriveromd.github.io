@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent
 
 # file glob -> (opening-tag regex of the hero, CSS selector of the hero)
 TARGETS = [
+    ("kidney-centers/index.html", r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim"),
     ("guides/index.html", r'<div class="hero">', ".hero"),
     ("guides/calculators.html", r'<section class="hero">', "body.calc-page .hero"),
     ("guides/nephrology-atlas-illustrations.html", r'<header class="atlas-header">', ".atlas-header"),
@@ -37,7 +38,7 @@ TARGETS = [
     ("downloads/index.html", r'<section class="w-hero ho-anim">', ".w-hero.ho-anim"),   # Handouts (Dec 1 2026)
 ]
 
-TITLE_ONLY = ["updates.html", "kidney-centers/index.html"]   # What's new, Find a Kidney Center (static heroes; hero_title.py only)
+TITLE_ONLY = ["updates.html"]   # What's new, Find a Kidney Center (static heroes; hero_title.py only)
 
 STYLE_RE = re.compile(r'<style id="hx-wash-css">.*?</style>\n?', re.S)
 TITLE_RE = re.compile(r'<style id="hx-title-css">.*?</style>\n?', re.S)
