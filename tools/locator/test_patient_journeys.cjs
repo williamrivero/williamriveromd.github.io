@@ -16,7 +16,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null) {
  w.navigator.geolocation={getCurrentPosition(){throw Error('Quick start requested geolocation')}};
  if(saved) w.localStorage.setItem('rcm-locator-centers',saved);
  if(storageThrows) Object.defineProperty(w,'localStorage',{get(){throw Error('Storage denied')}});
- const exports='window.testLocator={boot,state,el,setTypes,openCard,closeCard,setExpanded,cardHtml,optionalCard,cardNextSteps,saveCenter,shareCenter,paintSaved,rememberList,restoreList,paintPopulation,initPopulation,setPopulationOn:value=>popOn=value,hiddenMatches,getMemory:()=>listMemory,geographicNames,compute,paintStatus};';
+ const exports='window.testLocator={openHomeLookup,closeHomeLookup,boot,state,el,setTypes,openCard,closeCard,setExpanded,cardHtml,optionalCard,cardNextSteps,saveCenter,shareCenter,paintSaved,rememberList,restoreList,paintPopulation,initPopulation,setPopulationOn:value=>popOn=value,hiddenMatches,getMemory:()=>listMemory,geographicNames,compute,paintStatus};';
  w.eval(source.slice(0,source.indexOf('  phoneDrawers();\n  fetch(CFG.data)'))+'  phoneDrawers();\n'+exports+'})();');
  w.testLocator.boot(structuredClone(core));
  return {dom,w,t:w.testLocator,jobs,frames,fetched,close(){observers.forEach(o=>o.disconnect());w.close()}};
@@ -65,8 +65,12 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null) {
   assert.match(card.textContent,/Before you go/);assert.match(card.textContent,/Report a correction/);assert.match(card.textContent,/Published:/);assert(card.querySelector('[data-act="share"]'));
   if(type==='assist-local') assert.match(card.textContent,/residency/);
  }
- const panel=d.getElementById('lc-centers');panel.classList.add('atl-drw');panel.classList.remove('atl-open');w.lcSyncDrawers();assert.equal(panel.inert,true);assert.equal(panel.getAttribute('aria-hidden'),'true');
+ t.openHomeLookup();assert.equal(t.el.lookup.hidden,false);t.closeHomeLookup();assert.equal(t.el.lookup.hidden,true);assert.equal(t.el.lookup.childElementCount,0);
+ for (const id of ['lc-centers','lc-details']) {
+ const panel=d.getElementById(id);panel.classList.add('atl-drw');panel.classList.remove('atl-open');w.lcSyncDrawers();assert.equal(panel.inert,true);assert.equal(panel.getAttribute('aria-hidden'),'true');
  panel.classList.add('atl-open');w.lcSyncDrawers();assert.equal(panel.inert,false);
+ panel.classList.remove('atl-open');w.lcSyncDrawers();assert.equal(panel.inert,true);assert.equal(panel.getAttribute('aria-hidden'),'true');
+ }
  const css=fs.readFileSync('assets/locator.css','utf8');
  assert.match(css,/\.lc-quick\{[^}]*height:44px[^}]*overflow-x:auto/);
  assert.match(css,/#lc-app \.lc-show-choice\{grid-template-columns:minmax\(0,1fr\) 44px/);

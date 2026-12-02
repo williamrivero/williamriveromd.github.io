@@ -288,8 +288,8 @@ html[data-shade="epaper"] .lc-transport-legend i{background:#222!important;color
 .lc-centers{grid-area:centers;display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}
 .lc-details{grid-area:details;min-height:0}
 .lc-bar{position:static;padding:12px;border:0;pointer-events:auto;background:var(--card)}
-#lc-service-filters{display:block;position:static;visibility:visible}
-.lc-panel{position:static!important;inset:auto!important;grid-area:auto;height:auto!important;flex:1;min-height:0;padding:0!important;border:0;transform:none!important;visibility:visible!important;overflow:hidden;box-shadow:none}
+#lc-service-filters{display:block;position:static;visibility:inherit}
+.lc-panel{position:static!important;inset:auto!important;grid-area:auto;height:auto!important;flex:1;min-height:0;padding:0!important;border:0;transform:none!important;visibility:inherit;overflow:hidden;box-shadow:none}
 .lc-grab,.lc-key{display:none!important}
 .lc-panelhead{padding:8px 12px}.lc-listhead{font-size:14px;white-space:nowrap}
 .lc-ptools{font-size:12px}.lc-ptools label{display:flex;align-items:center;min-height:44px}
@@ -326,7 +326,7 @@ body:has(#lc-app) .atl-x{width:44px;height:44px;top:calc(10px + env(safe-area-in
  .lc-hero .w-lead{font-size:14px!important}.lc-hero .w-stat{font-size:11px}
  .lc-ptools label{display:none}.lc-about{display:block;padding:0 12px}
  .lc-about>.lc-more{margin-bottom:12px}.lc-more>summary{min-height:44px}
- .lc-mapwrap{border-radius:0}.lc-panelhead,.lc-scroll,.lc-msg{visibility:visible!important}
+ .lc-mapwrap{border-radius:0}
 }
 
 .lc-intro>summary{display:list-item}.lc-intro:not([open])>div{display:none}
@@ -577,4 +577,12 @@ html .w-hero.lc-hero h1:after{display:none!important}
 .w-hero.lc-hero .lc-hero-counts[open] .w-stats{display:flex!important;position:static;width:100%;height:52px;min-height:52px;margin:4px 0 0!important;overflow-x:auto;scroll-snap-type:x proximity}
 #lc-app{height:calc(100vh - 56px - var(--lc-hero-height));height:calc(100dvh - 56px - var(--lc-hero-height));min-height:0;overflow:clip}
 #lc-app>.lc-mapwrap{width:100%;min-width:0;height:100%;overflow:clip}
-#lc-centers.atl-drw:not(.atl-open),#lc-details.atl-drw:not(.atl-open){visibility:hidden;pointer-events:none;transform:none}
+#lc-centers.atl-drw:not(.atl-open),#lc-details.atl-drw:not(.atl-open){visibility:hidden;pointer-events:none}
+
+/* The former bottom-sheet visibility resets must inherit the Atlas drawer state.
+   Guard descendants too: explicit child visibility can escape a hidden ancestor. */
+#lc-app .atl-drw:not(.atl-open) *{visibility:hidden!important;pointer-events:none!important}
+@media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){
+ #lc-centers:not(.atl-open),#lc-details:not(.atl-open),
+ #lc-centers:not(.atl-open) *,#lc-details:not(.atl-open) *{visibility:hidden!important;pointer-events:none!important}
+}

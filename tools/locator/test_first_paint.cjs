@@ -29,7 +29,7 @@ assert.equal(rule('#lc-app').overflow, 'clip');
 assert.equal(rule('#lc-app>.lc-mapwrap').overflow, 'clip');
 const closed = rule('#lc-centers.atl-drw:not(.atl-open),#lc-details.atl-drw:not(.atl-open)');
 assert.equal(closed.visibility, 'hidden');
-assert.equal(closed.transform, 'none');
+assert.equal(closed.transform, '', 'closed drawers retain their slide transform');
 assert.equal(page.querySelector('.lc-quick button').id, 'lc-qs-dialysis');
 for (const id of ['lc-centers','lc-details']) {
   assert.ok(page.getElementById(id).hasAttribute('inert'));
