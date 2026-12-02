@@ -311,8 +311,6 @@ html[data-shade=epaper] .lc-chips .lc-chip{--service:#222;color:#222;background:
 html[data-shade=epaper] .lc-chips .lc-chip[aria-pressed=true]{background:#222;color:#fff}
 .lc-about{margin-top:20px}.lc-about>.lc-intro{grid-column:1/-1}.lc-box>div{padding:0 12px 12px}
 body:has(#lc-app) .atl-x{width:44px;height:44px;top:calc(10px + env(safe-area-inset-top,0px))}
-body:has(#lc-app) .atl-pill{max-width:calc(100vw - 110px)}
-body:has(#lc-app) .atl-pill button+button:before{content:"·";margin-right:4px}
 @media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){
  .lc-app{grid-template-areas:"map";min-height:0;height:100dvh}
  .lc-centers.atl-drw{display:flex!important;background:var(--card)!important;padding-left:max(16px,env(safe-area-inset-left,0px))!important}
@@ -335,14 +333,28 @@ body:has(#lc-app) .atl-pill button+button:before{content:"·";margin-right:4px}
 body:has(#lc-app) .atl-tab{min-width:44px}
 body:has(#lc-app) .atl-drw{padding-top:calc(56px + env(safe-area-inset-top,0px))!important}
 
-.lc-detail-tabs{display:flex;gap:8px;margin-bottom:12px}
-.lc-detail-tabs button{min-height:44px;flex:1;cursor:pointer;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:999px}
-.lc-detail-tabs [aria-selected=true]{border-color:var(--teal);box-shadow:inset 0 -3px var(--teal)}
-.lc-details [role=tabpanel][hidden]{display:none}
-
 /* Reserve the Atlas drawer layout before its deferred controller initializes. */
 @media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){
  .lc-centers:not(.atl-drw),.lc-details:not(.atl-drw){position:fixed;visibility:hidden}
 }
 
 .lc-ptools{padding:8px 12px;border-top:1px solid var(--border);margin:0;flex:none}
+
+/* Kidney Care margin drawers and map-area card sheet. */
+.lc-app>.lc-card{position:absolute!important;inset:auto 332px 0!important;width:auto;height:50%;box-sizing:border-box;z-index:8;padding:0 18px calc(20px + env(safe-area-inset-bottom,0px))!important;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px #0002;transform:translateY(0);transition:transform .28s ease;overscroll-behavior:contain}
+.lc-app>.lc-card[hidden]{display:block;visibility:hidden;pointer-events:none;transform:translateY(100%)}
+.lc-card:before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--muted);margin:10px auto}
+.lc-card .lc-cardtop{position:sticky;top:0;background:var(--card);z-index:2}.lc-card button{min-height:44px}
+.lc-details #lc-service-filters{margin-bottom:16px}.lc-details .lc-more-in{display:grid}.lc-details h2{font-size:18px}
+@media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){
+ .lc-app>.lc-card{left:44px!important;right:44px!important}
+ .lc-app.atl-gut-l{padding-left:44px!important}.lc-app.atl-gut-r{padding-right:44px!important}
+}
+@media(prefers-reduced-motion:reduce){.lc-app>.lc-card{transition:none}}
+html[data-shade=epaper] .lc-app>.lc-card{transition:none;box-shadow:none}
+
+body:has(#lc-app) .atl-tab{touch-action:none;padding-left:max(9px,env(safe-area-inset-left,0px));padding-right:max(9px,env(safe-area-inset-right,0px))}
+.lc-app>.lc-card{max-height:50%;touch-action:pan-y}
+@media print{.lc-app>.lc-card{display:none!important}}
+
+.lc-app{overflow:clip}

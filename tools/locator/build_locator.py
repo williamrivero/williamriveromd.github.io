@@ -195,19 +195,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
       <input class="lc-q" id="lc-q" type="search" placeholder="Search a city, province or clinic name" autocomplete="off" enterkeyhint="search">
       <button type="button" class="lc-near" id="lc-near" aria-pressed="false">{pin}Near me</button>
     </form>
-    <div id="lc-service-filters">
-    <div class="lc-filters" role="group" aria-label="Filters">
-      <details class="lc-more" id="lc-more" open><summary>More filters</summary><div class="lc-more-in">
-      <label class="lc-vh" for="lc-region">Region</label><select class="lc-sel" id="lc-region"><option value="">All regions</option></select>
-      <label class="lc-vh" for="lc-prov">Province or city</label><select class="lc-sel" id="lc-prov"><option value="">All provinces and cities</option></select>
-      <label class="lc-vh" for="lc-muni">Municipality</label><select class="lc-sel" id="lc-muni" disabled><option value="">Choose a province first</option></select>
-      <label class="lc-vh" for="lc-sector">Private or government</label><select class="lc-sel" id="lc-sector"><option value="">Private and government</option><option value="P">Private</option><option value="G">Government</option></select>
-        <label class="lc-vh" for="lc-year">Accreditation listed through</label><select class="lc-sel" id="lc-year"><option value="">Any accreditation year</option>{"".join(f'<option value="{y}">Listed through Dec 31, {y}</option>' for y in years)}</select>
-        <label class="lc-vh" for="lc-prec">Location precision</label><select class="lc-sel" id="lc-prec"><option value="">All locations</option><option value="exact">Exact building only</option></select>
-      </div></details>
-      <button type="button" class="lc-clear" id="lc-clear">Clear</button>
-    </div>
-    </div>
+
   </div>
   <section class="lc-panel" id="lc-panel" aria-label="Clinic list and center details">
     <button type="button" class="lc-grab" id="lc-grab" aria-controls="lc-panel" aria-expanded="true" aria-label="Show more of the list"><span id="lc-peek"></span></button>
@@ -226,24 +214,34 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
 
   </div>
-  <aside class="lc-details atl-panel" id="lc-details" aria-label="Details">
-    <div class="lc-detail-tabs" role="tablist" aria-label="Center details and map layers">
-      <button class="nav-pill" id="lc-details-tab" role="tab" aria-selected="false" aria-controls="lc-detail-pane" tabindex="-1">Details</button>
-      <button class="nav-pill" id="lc-layers-tab" role="tab" aria-selected="true" aria-controls="lc-layer-pane">Layers</button>
-    </div>
-    <div id="lc-detail-pane" role="tabpanel" aria-labelledby="lc-details-tab" hidden><div class="lc-card" id="lc-card" role="region" aria-label="Center details" hidden></div></div>
-    <div id="lc-layer-pane" role="tabpanel" aria-labelledby="lc-layers-tab">
+  <aside class="lc-details atl-panel" id="lc-details" aria-label="Filters">
+    <h2>Filters</h2>
       <h3>Kidney services</h3>    <div class="lc-chips" role="group" aria-label="Services">
       <button type="button" class="lc-chip hd" id="lc-hd" aria-pressed="true"><i aria-hidden="true"></i>Hemodialysis</button>
       <button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Transplant</button>
       <button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD First</button>
     </div>
-<div id="lc-kidney-layers"></div>
-      <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
-      <div class="lc-layers" id="lc-layers" hidden><div id="lc-transport-layers"></div><div id="lc-population-layers"></div></div>
-      <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
+    <div id="lc-service-filters">
+    <div class="lc-filters" role="group" aria-label="Filters">
+      <details class="lc-more" id="lc-more" open><summary>More filters</summary><div class="lc-more-in">
+      <label class="lc-vh" for="lc-region">Region</label><select class="lc-sel" id="lc-region"><option value="">All regions</option></select>
+      <label class="lc-vh" for="lc-prov">Province or city</label><select class="lc-sel" id="lc-prov"><option value="">All provinces and cities</option></select>
+      <label class="lc-vh" for="lc-muni">Municipality</label><select class="lc-sel" id="lc-muni" disabled><option value="">Choose a province first</option></select>
+      <label class="lc-vh" for="lc-sector">Private or government</label><select class="lc-sel" id="lc-sector"><option value="">Private and government</option><option value="P">Private</option><option value="G">Government</option></select>
+        <label class="lc-vh" for="lc-year">Accreditation listed through</label><select class="lc-sel" id="lc-year"><option value="">Any accreditation year</option>{"".join(f'<option value="{y}">Listed through Dec 31, {y}</option>' for y in years)}</select>
+        <label class="lc-vh" for="lc-prec">Location precision</label><select class="lc-sel" id="lc-prec"><option value="">All locations</option><option value="exact">Exact building only</option></select>
+      </div></details>
+      <button type="button" class="lc-clear" id="lc-clear">Clear</button>
     </div>
+    </div>
+<h2>Layers</h2>
+<div class="lc-layers" id="lc-layers">
+      <div id="lc-marker-layers"></div><div id="lc-kidney-layers"></div>
+      <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
+      <div id="lc-transport-layers"></div><div id="lc-population-layers"></div></div>
+      <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
   </aside>
+  <div class="lc-card" id="lc-card" role="region" aria-label="Center details" hidden></div>
   <p class="lc-vh" id="lc-live" aria-live="polite" role="status"></p>
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>

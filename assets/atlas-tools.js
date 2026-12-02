@@ -85,6 +85,7 @@
     + '@media (max-width:640px){.section-hdr{flex-wrap:wrap;row-gap:6px}.section-hdr-title{white-space:normal}.section-hdr-line{display:none}.section-badge{white-space:normal}}'
     + '.va-list.atl-drw{display:flex!important;flex-direction:column!important;overflow:auto!important;max-height:none!important;gap:14px!important}.va-list.atl-drw .va-set{display:block!important}.va-list.atl-drw .va-set-h{display:block!important}.va-list.atl-drw .va-pick{width:100%!important;flex:initial!important;margin:0 0 6px!important}';
 
+  CSS += '.atl-edge-tabs .atl-pill{display:none!important}.atl-edge-tabs .atl-tab.atl-show{display:flex;min-width:44px;min-height:88px;box-sizing:border-box;background:color-mix(in srgb,var(--atl-c) 88%,transparent)}';
   function addCss() { var s = D.createElement('style'); s.id = 'atl-tools-css'; s.textContent = D.getElementById('atl-panel-css') ? CSS.slice(PANEL_CSS.length) : CSS; D.head.appendChild(s); }
 
   /* ── 1. appearance button ─────────────────────────────────────────────────────────────── */
@@ -216,7 +217,7 @@
 
   /* ── 3. drawers on smaller screens ────────────────────────────────────────────────────── */
   var CONF = {
-    locator: { bp: 1180, keepOpen: true, color: '#1f3864', l: ['#lc-centers', 'Centers', '52%'], r: ['#lc-details', 'Details', '52%'] },
+    locator: { bp: 1180, keepOpen: true, edgeTabs: true, color: '#1f3864', l: ['#lc-centers', 'Centers', '42%'], r: ['#lc-details', 'Filters', '42%'] },
     atlas: { bp: 1024, color: '#3b1f4a', l: ['.atlas-sidebar', 'Categories', '28%'], gut: '.al-wrap' },
     rx: { bp: 1180, color: '#3b2a6e', l: ['.rx-list', 'Cases', '52%'], r: ['.rx-info', 'Findings', '52%'],
           rOk: function () { var r = D.getElementById('rx'); return !r || r.classList.contains('rx-mode-explore'); } },
@@ -292,10 +293,10 @@
     scrim = D.createElement('div'); scrim.className = 'atl-scrim'; scrim.addEventListener('click', closeAll); D.body.appendChild(scrim);
     xbtn = D.createElement('button'); xbtn.type = 'button'; xbtn.className = 'atl-x'; xbtn.innerHTML = '&times;'; xbtn.addEventListener('click', closeAll); D.body.appendChild(xbtn);
     pill = D.createElement('div'); pill.className = 'atl-pill'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Panels');
-    pill.style.setProperty('--atl-c', CONF.color); D.body.appendChild(pill);
+    pill.style.setProperty('--atl-c', CONF.color); if (!CONF.edgeTabs) D.body.appendChild(pill);
     side('l', CONF.l); if (CONF.r) side('r', CONF.r);
     if (CONF.action) { var action = D.createElement('button'); action.type = 'button'; action.textContent = '· ' + CONF.action[0]; action.addEventListener('click', function () { closeAll(); CONF.action[1](); }); pill.appendChild(action); }
-    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); closeAll(); } }, true);
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); if (LOCATOR) e.preventDefault(); closeAll(); } }, true);
     // picking a category, case or model closes the left drawer, so the image is in view straight away
     // a timestamp in the lesson notes (right drawer) jumps the video: close the drawer so the video is in view
     D.addEventListener('click', function (e) {
@@ -312,7 +313,22 @@
     ['(pointer:coarse)', '(hover:none)'].forEach(function (q) { var m = window.matchMedia(q); if (m.addEventListener) m.addEventListener('change', later); });
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(later).observe(r, { attributes: true, attributeFilter: ['class'] }); });
-    if (LOCATOR) { window.addEventListener('lc:close-drawers', function () { closeAll(true); }); window.addEventListener('lc:search', function () { open('l'); }); window.addEventListener('lc:details', function () { open('r', true); }); window.addEventListener('popstate', function () { closeAll(true); }); }
+    if (LOCATOR) { window.addEventListener('lc:close-drawers', function () { closeAll(true); }); window.addEventListener('lc:search', function () { open('l'); }); window.addEventListener('popstate', function () { closeAll(true); }); }
+    if (CONF.edgeTabs) {
+      H.classList.add('atl-edge-tabs');
+      var edge = null;
+      D.addEventListener('pointerdown', function (e) {
+        if (!mq() || e.pointerType === 'mouse') return;
+        if (e.clientX <= 44 || e.clientX >= innerWidth - 44) edge = {x:e.clientX,y:e.clientY,k:e.clientX <= 44 ? 'l' : 'r'};
+      }, {passive:true});
+      D.addEventListener('pointerup', function (e) {
+        if (!edge) return;
+        var dx = e.clientX - edge.x, dy = Math.abs(e.clientY - edge.y);
+        if (Math.abs(dx) > 36 && Math.abs(dx) > dy && (edge.k === 'l' ? dx > 0 : dx < 0)) open(edge.k);
+        edge = null;
+      }, {passive:true});
+      D.addEventListener('pointercancel', function () { edge = null; });
+    }
     apply();
   }
 
