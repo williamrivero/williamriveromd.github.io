@@ -7,6 +7,7 @@ Input   data/drugs/generics.json   {slug: {name, ingredients[], products, catego
 Output  data/drugs/labels/<slug>.json   one file per matched generic
         data/drugs/labels/_missing.json slugs with no matching US label
         data/drugs/labels/_changes.json slugs added or changed in this run (weekly review list)
+        data/drugs/labels/_formulation_proposals.json unpinned route/form candidates for review only
 
 Two sources:
   --source api   openFDA search API, one paged query per generic (fine for a few hundred)
@@ -40,6 +41,10 @@ normal ranking breaks ties within it. When no criterion matches, the normal rank
 and the record carries selection.override.matched = null so the miss is visible.
 An override with "none": true pins the slug to no US label (every candidate is a different
 medicine, e.g. hyoscine butylbromide vs US scopolamine labels); a stored record is removed.
+Indexed candidates also retain the best label for each known PH route/form as a review
+proposal when the primary and curated alternates do not already cover it. Proposals never
+enter alternate_labels until explicitly pinned in label_overrides.json. This does not
+extend the weak unindexed fallback to additional formulations.
 
 Incremental: a slug whose stored set_id + effective_time is unchanged is not rewritten.
 The section text is copied verbatim from the label; nothing is paraphrased.
@@ -841,6 +846,7 @@ class Collector:
         self.best: dict[str, dict] = {}
         self.best_fb: dict[str, dict] = {}
         self.best_ov: dict[tuple, dict] = {}     # (slug, "primary"|alt index, criterion index) -> label
+        self.best_profile: dict[tuple, dict] = {}  # (slug, "form"|"route", PH profile class) -> indexed label
         self.counts: dict[str, int] = {s: 0 for s in generics}
         self.counts_fb: dict[str, int] = {s: 0 for s in generics}
         self.near: dict[str, set] = {}
@@ -859,6 +865,14 @@ class Collector:
         store, counts = (self.best_fb, self.counts_fb) if fallback else (self.best, self.counts)
         counts[slug] += 1
         self._keep(store, slug, slug, label)
+        if not fallback and not self.pinned_none(slug):
+            for kind, classes, profile in (
+                ("form", label_forms(label), self.ph_forms.get(slug, {})),
+                ("route", label_route_groups(label), self.ph_routes.get(slug, {})),
+            ):
+                for cls in classes:
+                    if profile.get(cls, 0) > 0:
+                        self._keep(self.best_profile, (slug, kind, cls), slug, label)
         ov = self.overrides.get(slug)
         if ov and not fallback:
             for i, c in enumerate(ov.get("primary") or []):
@@ -890,15 +904,76 @@ class Collector:
         return {"reason": ov.get("reason", ""), "matched": None if i is None else (ov.get("primary") or [])[i],
                 "criterion_index": i}
 
-    def alternates(self, slug: str) -> list[tuple[dict, dict, dict]]:
-        """[(alternate config, label, matched criterion)] for the alternates that found a label."""
+    def _alternates(self, slug: str, include_proposals: bool = False) -> list[tuple[dict, dict, dict]]:
+        """Collect curated pins; optionally discover additional indexed review candidates."""
+        if self.pinned_none(slug):
+            return []
         out = []
         primary = self.result(slug)[0]
+        seen = {primary.get("set_id")} if primary else set()
+        covered_forms = label_forms(primary) if primary else set()
+        covered_routes = label_route_groups(primary) if primary else set()
+
+        def append(alt, lab, matched):
+            # set_id is the identity used by stored records and the update manifest.
+            # A missing identity is unsuitable for an automatic or curated alternate.
+            sid = lab.get("set_id")
+            if not sid or sid in seen:
+                return
+            out.append((alt, lab, matched))
+            seen.add(sid)
+            covered_forms.update(label_forms(lab))
+            covered_routes.update(label_route_groups(lab))
+
         for j, alt in enumerate((self.overrides.get(slug) or {}).get("alternates") or []):
             lab, i = self._override_pick(slug, j, alt.get("criteria") or [])
-            if lab is not None and (primary is None or lab.get("set_id") != primary.get("set_id")):
-                out.append((alt, lab, (alt.get("criteria") or [])[i]))
+            if lab is not None:
+                append(alt, lab, (alt.get("criteria") or [])[i])
+        if not include_proposals:
+            return out
+        titles = {
+            "oral_ir": "oral immediate-release", "oral_er": "oral modified-release",
+            "oral_liquid": "oral liquid", "inj_powder": "powder for injection",
+            "inj_solution": "injection solution", "inj_premix": "premixed injection",
+            "oral": "oral", "inj": "injectable", "ophth": "ophthalmic", "otic": "otic",
+            "topical": "topical", "transdermal": "transdermal", "inhal": "inhaled",
+            "nasal": "nasal", "vaginal": "vaginal", "rectal": "rectal",
+        }
+        # Forms precede routes so IR/ER/liquid differences within one route survive.
+        for kind, profile, covered in (
+            ("form", self.ph_forms.get(slug, {}), covered_forms),
+            ("route", self.ph_routes.get(slug, {}), covered_routes),
+        ):
+            for cls in sorted(profile):
+                if profile[cls] <= 0 or cls in covered:
+                    continue
+                lab = self.best_profile.get((slug, kind, cls))
+                if lab is not None:
+                    append({"role": f"ph-{kind}-{cls}",
+                            "title": f"US label: {titles.get(cls, cls)}"}, lab,
+                           {"proposal": True, f"ph_{kind}": cls})
         return out
+
+    def alternates(self, slug: str) -> list[tuple[dict, dict, dict]]:
+        """Render only alternates explicitly pinned by existing override criteria."""
+        return self._alternates(slug)
+
+    def proposed_alternates(self, slug: str) -> list[dict]:
+        """Machine-readable candidates requiring explicit pins before publication.
+
+        No clinical sections are emitted. Each proposed override fragment identifies
+        the exact set ID, while metadata and source URLs support the human review.
+        This method never edits override files or changes review status.
+        """
+        return [
+            {"slug": slug, "requires_pin": True,
+             "reason": "Indexed label for a PH route/form not covered by current selected labels",
+             "ph_profile": matched,
+             "suggested_override": {**alt, "criteria": [{"set_id": label["set_id"]}]},
+             "label": label_meta_block(label), "source": source_block(label["set_id"])}
+            for alt, label, matched in self._alternates(slug, include_proposals=True)
+            if matched.get("proposal") is True
+        ]
 
     def pinned_none(self, slug: str) -> bool:
         return bool((self.overrides.get(slug) or {}).get("none"))
@@ -1086,6 +1161,20 @@ def write_if_changed(path: Path, obj: dict, ignore: tuple[str, ...] = ()) -> boo
     return True
 
 
+def merge_formulation_proposals(previous: dict, proposals: list[dict], ran: set[str],
+                                errors: set[str], partial: bool, generated_at: str) -> dict:
+    """Refresh successful slugs only; partial runs and fetch failures preserve prior proposals."""
+    preserved = [p for p in previous.get("proposals", [])
+                 if p["slug"] in errors or (partial and p["slug"] not in ran)]
+    fresh = [p for p in proposals if p["slug"] in ran and p["slug"] not in errors]
+    merged = sorted(preserved + fresh,
+                    key=lambda p: (p["slug"], p["label"].get("set_id", "")))
+    return {"schema_version": 1, "generated_at": generated_at,
+            "note": "Review proposals only. Candidate labels are not published as alternates until "
+                    "explicitly pinned in tools/drugdb/label_overrides.json. No clinical sections included.",
+            "count": len(merged), "proposals": merged}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--generics-file", default=str(DEFAULT_GENERICS))
@@ -1130,6 +1219,11 @@ def main() -> int:
         print(f"label overrides: {', '.join(sorted(k for k in overrides if k in generics)) or '(none in this run)'}")
     col = Collector(generics, args.prefer, ph_routes, ph_forms, overrides)
     (run_api if source == "api" else run_bulk)(generics, col, args)
+
+    # Collect separately from label writes so an unchanged primary does not discard
+    # newly discovered formulation proposals. Errors preserve the previous review data.
+    proposals = [proposal for slug in sorted(generics) if slug not in col.errors
+                 for proposal in col.proposed_alternates(slug)]
 
     added, changed, removed, unchanged, missing = [], [], [], 0, []
     stats = {"openfda": 0, "unindexed-spl": 0, "innovator": 0, "repackager": 0}
@@ -1240,6 +1334,11 @@ def main() -> int:
                                               key=lambda e: e["slug"])
     write_if_changed(mpath, missing_doc, ignore=("generated_at",))
     write_if_changed(cpath, changes_doc, ignore=("generated_at",))
+    ppath = out_dir / "_formulation_proposals.json"
+    previous_proposals = json.loads(ppath.read_text(encoding="utf-8")) if ppath.exists() else {}
+    proposal_doc = merge_formulation_proposals(previous_proposals, proposals, set(generics),
+                                               col.errors, partial, now)
+    write_if_changed(ppath, proposal_doc, ignore=("generated_at",))
 
     total = len(generics)
     hits = total - len(missing)

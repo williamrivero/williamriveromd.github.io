@@ -28,6 +28,9 @@ on:
       - "tools/drugdb/build_related_guides.py"
       - "tools/drugdb/related_guides_overrides.json"
       - "tools/drugdb/related_calculators.json"
+      - "tools/drugdb/formulations.py"
+      - "tools/drugdb/ph_insert_sources.py"
+      - "tools/drugdb/audit_registry.py"
       - "guides/*.html"
 
 permissions:
@@ -61,6 +64,12 @@ jobs:
         run: python3 generate_supplement_pages.py
       - name: Build drug pages
         run: python3 generate_drug_pages.py
+      - name: Audit imported Philippine registry (no live FDA crawl)
+        run: python3 tools/drugdb/audit_registry.py --out /tmp/registry-audit.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imported-registry-audit
+          path: /tmp/registry-audit.json
       - name: Appearance themes (Auto / Light / Dim / Dark bootstrap + Dim CSS)
         run: python3 patch_theme_modes.py
       - name: Refresh sitemap

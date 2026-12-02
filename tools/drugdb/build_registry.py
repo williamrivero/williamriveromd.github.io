@@ -14,6 +14,8 @@ alphabetically and joined with "-".
 """
 import argparse, json, os, re, unicodedata
 from collections import Counter, defaultdict
+from urllib.parse import urlencode
+from formulations import product_formulation
 
 SALT_WORDS = set("""hydrochloride hcl dihydrochloride sodium potassium calcium magnesium besilate besylate mesilate mesylate
 maleate fumarate succinate tartrate bitartrate citrate acetate sulfate sulphate phosphate bromide hydrobromide chloride
@@ -147,6 +149,11 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out_dir, exist_ok=True)
     drugs = json.load(open(os.path.join(a.crawl_dir, "ph-fda-drugs.json")))
+    provenance_path = os.path.join(a.crawl_dir, 'ph-fda-provenance.json')
+    provenance = json.load(open(provenance_path)) if os.path.exists(provenance_path) else {}
+    if provenance and (provenance.get('mode') != 'enumeration' or
+                       any(q.get('status') == 'failed' for q in provenance.get('queries', []))):
+        raise ValueError('Refusing a bounded or failed crawl as the master registry')
     pipil = json.load(open(os.path.join(a.crawl_dir, "ph-fda-pipil.json"))) if os.path.exists(os.path.join(a.crawl_dir, "ph-fda-pipil.json")) else []
     vat = json.load(open(os.path.join(a.crawl_dir, "ph-fda-vat-exempt.json"))) if os.path.exists(os.path.join(a.crawl_dir, "ph-fda-vat-exempt.json")) else []
     pi_by_rn = defaultdict(list)
@@ -171,6 +178,12 @@ def main():
         p["registration_number"] = rn
         p["generic_slug"] = slug
         p["ingredients"] = ings
+        p['source_url'] = 'https://verification.fda.gov.ph/drug_productsview.php?' + urlencode({'registration_number': rn})
+        observation = provenance.get('products', {}).get(rn, {})
+        if observation.get('retrieved_at'):
+            p['retrieved_at'] = observation['retrieved_at']
+        # Retrieval is source observation, never clinical or registration verification.
+        p['formulation'] = product_formulation(p)
         p["pi_links"] = pi_by_rn.get(rn, [])
         p["vat_exempt"] = slug in vat_slugs
         disp, flag = normalize_dispensing(r.get("classification"))
@@ -200,6 +213,8 @@ def main():
                           "rx": g["rx"], "otc": g["otc"], "hr": g["hr"],
                           "dispensing": [d for d in ("Rx", "OTC", "HR") if d in g["dispensing"]],
                           "vat_exempt": slug in vat_slugs}
+    if not products:
+        raise ValueError('Refusing to replace the registry with zero human drug products')
     # Cloudflare Pages caps files at 25 MB, so the registry is sharded by the slug's first character.
     shard_dir = os.path.join(a.out_dir, "registry"); os.makedirs(shard_dir, exist_ok=True)
     for f in os.listdir(shard_dir):

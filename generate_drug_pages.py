@@ -54,6 +54,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "tools" / "drugdb"))
 import eu_smpc_render as eu_r  # noqa: E402  (EU SmPC text for generics with no US label)
 import synonyms as SYN  # noqa: E402  (INN / USAN / BAN name synonyms: search, "Also known as", component links)
 import scpwd as SCPWD  # noqa: E402  (SC/PWD medicine discount calculator: rules, sources, page body; live Dec 2 2026)
+import formulations as FORM  # FDA product identities and route-specific label coverage
+from ph_insert_sources import apply_insert_sources, load_insert_sources
 
 REPO = Path(__file__).resolve().parent
 SITE = "https://renalcarematters.com"
@@ -2767,7 +2769,9 @@ def load_registry(data_dir: Path) -> list[dict]:
     for reg, rec in sorted(pend.items()):
         if isinstance(rec, dict) and ws(reg).upper() not in have and ws(rec.get("generic_slug")):
             products.append(dict(rec, pending_renewal=True))
-    return [p for p in products if not ws(p.get("registration_number")).upper().startswith("VR-")]
+    products = [p for p in products if not ws(p.get("registration_number")).upper().startswith("VR-")]
+    manifest_path = data_dir / "ph_insert_sources.json"
+    return apply_insert_sources(products, load_insert_sources(manifest_path)) if manifest_path.exists() else products
 
 
 class Ctx:
@@ -2979,7 +2983,7 @@ def head(title, desc, canonical, jsonld, content_hash, keywords="", robots="inde
 <meta property="og:image" content="{OG_IMAGE}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Drug Index · Every Philippine-registered drug, with kidney dosing · renalcarematters.com">
+<meta property="og:image:alt" content="Drug Index · Philippine drug records, with kidney dosing · renalcarematters.com">
 <meta property="og:locale" content="en_PH">
 <meta property="article:modified_time" content="__ISO__">
 <meta name="twitter:card" content="summary_large_image">
@@ -3415,7 +3419,7 @@ def render_products(slug, g, products, today, also: str = "") -> str:
             f'<td data-label="Valid until" data-sort="{exp.isoformat() if exp else ""}"><div>{esc(us_date_str(p.get("expiry_date"), True)) or "—"}'
             + (f'<span class="dd-sub dd-past">{esc(ws(p.get("renewal_note")) or "Pending FDA license renewal")}</span>' if p.get("pending_renewal")
                else '<span class="dd-sub dd-past">Past listed date</span>' if past else "") + "</div></td>"
-            f'<td data-label="Package insert"><div>{pi_html}</div></td></tr>')
+            f'<td data-label="Package insert"><div>{pi_html or "Philippine package insert not yet linked"}</div></td></tr>')
     opts = "".join(f'<option value="{esc(c)}">{esc(CLASS_LABEL.get(c, c))} ({n})</option>'
                    for c, n in sorted(classes.items(), key=lambda kv: -kv[1]) if c)
     n = len(products)
@@ -3454,7 +3458,7 @@ def render_products(slug, g, products, today, also: str = "") -> str:
 </div>
 {'</details>' if n > 2 else ''}
 <p class="dd-note" style="margin-top:10px">Source: FDA Philippines product registration database. "Valid until" is the registration validity date
-listed by the FDA; a past date may mean a renewal is pending. Package insert links point to files published by the FDA.</p>
+listed by the FDA; a past date may mean a renewal is pending. Package insert links point to FDA-published files or reviewed official manufacturer sources.</p>
 </section>
 """
 
@@ -3951,7 +3955,7 @@ def available_forms(products) -> list[tuple[str, list[str], int]]:
                 form = dsf[:ms[0].start()]
         else:
             strength, form = "", dsf
-        form = ws(re.sub(r"^[\s,/+-]+|[\s.,;]+$", "", form))
+        form = ws(re.sub(r"^[\s,/+\-)\]]+|[\s.,;]+$", "", form))
         form = re.sub(r"\(.*?\)", "", form).strip()
         if not form or len(form) > 60 or re.search(r"\d", form):
             continue
@@ -4275,6 +4279,7 @@ def render_kidney_section(label, renal, intl=None, eu=None) -> str:
 
 
 CLINICAL_ORDER = [
+    "formulations",
     "component-info",
     "use", "drug-class", "contraindications",
     "dosing-adult", "kidney-dosing", "kidney-injury", "evidence", "pn-kidney-notes", "dosing-hepatic", "dosing-pediatric", "dosing-older",
@@ -5088,6 +5093,14 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
                    f'{LABEL_CHIP}</div><div class="dd-boxed-body">{bw}</div></div>')
     if lab:
         m = label_meta(lab)
+        scope = FORM.label_scope(label)
+        scope_text = ", ".join(scope["routes"]) or "route not established"
+        if scope["forms"]:
+            scope_text += " · " + ", ".join(scope["forms"])
+        top.append('<div class="dd-placeholder" role="note"><strong>Primary reference label: '
+                   + esc(scope_text) + '.</strong> The primary US label sections below apply to that reference formulation. '
+                   'Check <a href="#formulations">Formulations and prescribing information</a> for other routes and products.</div>'
+                   if products else '')
         top.append(f'<div class="dd-attrib"><strong>Label text on this page:</strong> US FDA-approved label via {esc(m["via"])}'
                    + (f', set ID <a href="{esc(m["url"])}" rel="noopener" target="_blank">{esc(m["set_id"])}</a>' if m["set_id"] and m["url"] else "")
                    + (f", version date {esc(m['date'])}" if m["date"] else "")
@@ -5102,6 +5115,9 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
                    '(linked in the products table where the FDA has published one).</div>')
 
     S = []
+    if products:
+        S.append(sec("formulations", "Formulations and prescribing information",
+                     FORM.render_formulations(products, label), "Formulations"))
     # 1b. Component cross-reference (combination with no label of its own)
     if comp_html:
         S.append(sec("component-info", "Component information", comp_html, "Components"))
@@ -5116,7 +5132,9 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
                + acc("Full indications and usage", label_html(label, "indications_and_usage"), aid="label-indications-and-usage"))
     use = use or eu_r.section(eu, "4.1", open_=True)
     ov = (summ.get("overview") if summ_ok else None) or {}     # reviewed overview for unlabeled drugs (Nov 23 2026)
-    use_title = "Use: Labeled indications"
+    primary_scope = FORM.label_scope(label)
+    scope_suffix = " (" + ", ".join(primary_scope["routes"]) + " reference label)" if lab and primary_scope["routes"] else ""
+    use_title = "Use: Labeled indications" + scope_suffix
     if not use and ov.get("uses"):
         use = ('<ul class="dd-uselist">' + "".join(f"<li>{esc(u)}</li>" for u in ov["uses"] if ws(u)) + f"</ul>{OURS_CHIP}"
                + (f'<p class="dd-note">{esc(ov["uses_note"])}</p>' if ws(ov.get("uses_note")) else
@@ -5136,10 +5154,10 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
             f'<li>{"<strong>" + esc(d.get("indication")) + ":</strong> " if ws(d.get("indication")) else ""}{esc(d.get("dose"))}</li>'
             for d in dose) + f"</ul>{OURS_CHIP}"
                  + (f'<p class="dd-note">{esc(summ["dose_note"])}</p>' if ws(summ.get("dose_note")) else ""))
-    adult += label_split(label, ("dosage_and_administration",), "2", "Dosage and administration (US label)",
+    adult += label_split(label, ("dosage_and_administration",), "2", "Dosage and administration (US label)" + scope_suffix,
                          aid="label-dosage-and-administration")
     adult += eu_r.section(eu, "4.2")
-    S.append(sec("dosing-adult", "Dosing: Adult", adult, "Adult dosing"))
+    S.append(sec("dosing-adult", "Dosing: Adult" + (scope_suffix if not dose else ""), adult, "Adult dosing"))
     # 4. Kidney
     ks = render_kidney_section(label, renal, ctx.intl(slug), eu)
     if comp_html and not renal_approved(renal):
@@ -5800,7 +5818,7 @@ def index_page(entries: list[dict], ctx: Ctx, n_cats: int, off: dict | None = No
     <div class="hero-grid"><div class="hero-copy">
         <div class="hero-tag">Drug Database · Clinicians</div>
         <h1>Drug <em>Index</em></h1>
-        <p class="hero-sub">Every drug product registered with the Food and Drug Administration (FDA) Philippines, grouped by generic name.
+        <p class="hero-sub">Philippine Food and Drug Administration (FDA) drug product records, grouped by generic name.
 Search by brand, generic, class, indication, manufacturer or registration number.</p>
         <nav class="dd-tools no-print" aria-label="Clinical tools">
 <a class="dd-tool dd-tool-ix" href="/drugs/interactions.html"><span class="dd-tool-ico"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="17" height="8" rx="4" transform="rotate(-35 11.5 15)"/><path d="M8.6 18.6 13.4 11.6"/><rect x="12" y="13" width="17" height="8" rx="4" transform="rotate(35 20.5 17)"/><circle cx="16" cy="16" r="2.3" class="dd-tool-dot"/></svg></span><span class="dd-tool-t"><strong>Interaction checker</strong><small>Graded pairs, kidney checks, paste a prescription</small></span><svg class="dd-tool-arr" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
@@ -5812,7 +5830,8 @@ Search by brand, generic, class, indication, manufacturer or registration number
         <a class="dd-app-cta no-print" href="#dd-app" id="dd-app-cta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/><path d="M10.5 18.5h3"/></svg><span class="dd-app-cta-t"><strong>Install Dosis, the Drug Index app</strong><small>Works offline, even with no signal</small></span><svg class="dd-app-cta-arr" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
         <div class="hero-meta"><span><strong>Last updated:</strong> <time class="dd-meta-time" datetime="__ISO__">__DATE__</time></span>
         <p class="dd-sched"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.5 15 2 2 3.5-3.5"/></svg>
-<span><strong>Updated weekly:</strong> every Monday morning, Philippine time. US and EU label text is refreshed and every page is rebuilt.<span class="dd-sched-next" hidden> Next update: <time id="dd-next-upd"></time>.</span></span></p></div>
+<span><strong>Updated weekly:</strong> every Monday morning, Philippine time. US and EU label text is refreshed and every page is rebuilt. This schedule does not establish a fresh Philippine registry check.<span class="dd-sched-next" hidden> Next update: <time id="dd-next-upd"></time>.</span></span></p></div>
+<p class="dd-note">Coverage reflects the imported FDA dataset. Completeness against the current registry has not been certified. If a product is missing, verify it on the FDA portal.</p>
 {explainer("drug-index", "Meet the Drug Index and Dosis (1 min 26 s)")}
     </div></div>
   </div>
