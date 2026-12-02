@@ -1,0 +1,158 @@
+{
+  "pisces-fish-oil-hemodialysis": {
+    "name": "PISCES", "topic": "Dialysis",
+    "headline": ["Fewer cardiovascular events.", "No clear reduction in overall mortality."],
+    "chart": {"type": "bars", "title": "Serious cardiovascular events", "unit": "First and repeat events · Per 1,000 patient-days", "labels": ["Fish oil", "Placebo"], "values": [0.31, 0.61], "display": ["0.31", "0.61"], "note": "HR 0.57 (95% CI 0.47–0.70). Events count, not the number of patients.", "max": 0.7},
+    "limit": "One trial. The benefit belongs to the studied formulation and dose. Overall mortality benefit was not established."
+  },
+  "achieve-alchemist-spironolactone-dialysis": {
+    "name": "ACHIEVE / ALCHEMIST", "topic": "Dialysis",
+    "headline": ["Two trials.", "No proven cardiovascular protection."],
+    "chart": {"type": "forest", "title": "Spironolactone versus placebo", "unit": "Hazard ratio · 95% confidence interval", "indices": [0, 1], "labels": ["ACHIEVE", "ALCHEMIST"], "note": "Different cardiovascular composites. Both intervals include no effect."},
+    "limit": "Both trials ended early. Run-in selected patients who tolerated treatment. Severe hyperkalemia was higher in ACHIEVE."
+  },
+  "bproad-esprit-intensive-blood-pressure": {
+    "name": "BPROAD / ESPRIT", "topic": "Blood pressure",
+    "headline": ["Lower pressure. Fewer heart events.", "The kidney benefit remains unproven."],
+    "chart": {"type": "forest", "title": "Systolic target below 120 versus below 140", "unit": "Hazard ratio · 95% confidence interval · Targets in mm Hg", "indices": [0, 1], "labels": ["BPROAD", "ESPRIT"], "note": "Cardiovascular composites differ. Advanced CKD was excluded."},
+    "limit": "Standardized office readings matter. More syncope in ESPRIT. No kidney benefit established; advanced CKD was not studied."
+  },
+  "dialize-outcomes-szc-hemodialysis": {
+    "name": "DIALIZE-Outcomes", "topic": "Potassium & dialysis",
+    "headline": ["Better potassium control.", "No proven cardiac protection."],
+    "chart": {"type": "dual-bars", "title": "The laboratory result and the clinical result", "unit": "SZC versus placebo · Percent of participants", "groups": [{"title": "Normal potassium at 12 months", "values": [74,47], "display": ["74.0%","47.0%"]}, {"title": "Primary cardiac / stroke / arrhythmia events", "values": [8.8,8.9], "display": ["8.8%","8.9%"]}], "labels": ["SZC","Placebo"], "note": "Primary outcome: HR 0.98 (95% CI 0.76–1.26). Both charts use 0–100%."},
+    "limit": "Stopped early with 238 of 730 planned events. Limited power: a modest benefit or harm remains possible."
+  },
+  "bicaricu-2-bicarbonate-severe-acidemia": {
+    "name": "BICARICU-2", "topic": "Acute kidney injury",
+    "headline": ["Bicarbonate did not improve survival.", "Fewer patients received dialysis."],
+    "chart": {"type": "bars", "title": "Death by day 90", "unit": "Primary outcome · Percent of participants", "labels": ["Bicarbonate", "No bicarbonate"], "values": [62.1,61.7], "display": ["62.1%","61.7%"], "max": 100, "note": "Open-label trial. The decision to start dialysis could be affected by the treatment."},
+    "limit": "The dialysis trigger included pH, which bicarbonate raises. Dialysis use is not a blinded outcome. No survival benefit."
+  },
+  "majesty-obinutuzumab-membranous": {
+    "name": "MAJESTY", "topic": "Membranous nephropathy",
+    "headline": ["More complete remissions.", "Compared with one year of tacrolimus."],
+    "chart": {"type": "bars", "title": "Complete remission at week 104", "unit": "Percent of participants", "labels": ["Obinutuzumab", "Tacrolimus"], "values": [37,6], "display": ["37%","6%"], "max": 100, "note": "Four obinutuzumab infusions versus tacrolimus for 52 weeks, then tapered off."},
+    "limit": "A small, open-label, sponsor-designed trial. Not a comparison with rituximab. Follow-up lasted only two years."
+  },
+  "pre-vs-post-filter-hdf-children": {
+    "name": "PRE- / POST-FILTER HDF", "topic": "Pediatric dialysis",
+    "headline": ["More convection. Better clearance.", "Higher diastolic blood pressure."],
+    "chart": {"type": "bars", "title": "Convection volume per session", "unit": "Randomized crossover · Liters per m²", "labels": ["Pre-filter", "Post-filter"], "values": [36,14], "display": ["36", "14"], "max": 40, "note": "The same children received both methods. More liters do not establish better clinical outcomes."},
+    "limit": "24 children enrolled; 21 completed. Four weeks per arm. Clinical outcomes were not tested."
+  },
+  "confidence-finerenone-empagliflozin": {
+    "name": "CONFIDENCE", "topic": "Diabetes & CKD",
+    "headline": ["Starting both lowered albuminuria more.", "Long-term outcomes were not tested."],
+    "chart": {"type": "bars", "title": "Albuminuria reduction at 180 days", "unit": "Reduction in UACR from baseline · Percent", "labels": ["Both drugs", "Finerenone", "Empagliflozin"], "values": [52,32,29], "display": ["52%","32%","29%"], "max": 60, "note": "Finerenone plus empagliflozin. A six-month surrogate outcome, not proof of added kidney protection."},
+    "limit": "Phase 2, sponsor-funded, no Filipino participants. High potassium was more common in the Asia analysis."
+  },
+  "find-ckd-finerenone-without-diabetes": {
+    "name": "FIND-CKD", "topic": "CKD without diabetes",
+    "headline": ["Slower loss of estimated filtration.", "More hyperkalemia."],
+    "chart": {"type": "hero", "title": "Slower eGFR decline", "unit": "Finerenone versus placebo", "value": "0.7", "label": "mL/min/1.73 m² per year", "note": "Primary outcome: an eGFR slope. The kidney-failure composite did not reach statistical significance."},
+    "limit": "Only 17% were taking an SGLT2 inhibitor. The primary outcome is a surrogate. Potassium monitoring remains essential."
+  },
+  "cakut-whole-genome-sequencing": {
+    "name": "CAKUT / WHOLE GENOME", "topic": "Genetics",
+    "headline": ["A genetic answer in about one in twenty.", "Choose whom to test carefully."],
+    "chart": {"type": "dots", "title": "Monogenic diagnosis", "unit": "1,052 unrelated people with congenital kidney anomalies", "value": "4.9%", "label": "overall diagnostic yield", "note": "The 100-dot display represents the rounded overall yield. Cystic kidney dysplasia: 11.1%."},
+    "limit": "Mostly European ancestry, with some prior screening. A negative sequence result does not rule out a genetic cause."
+  },
+  "dipstick-hemoglobinuria-iga-nephropathy": {
+    "name": "DIPSTICK / IgA NEPHROPATHY", "topic": "Glomerular disease",
+    "headline": ["A cheap signal of active lesions.", "Not a stand-alone treatment decision."],
+    "chart": {"type": "forest", "title": "Association with active biopsy lesions", "unit": "Unadjusted odds ratios · 95% confidence intervals", "indices": [0,1,2], "labels": ["Dipstick blood","Microscopy","Proteinuria"], "note": "Different measurement scales: these odds ratios cannot rank diagnostic discrimination."},
+    "limit": "Retrospective and unadjusted. Associations with biopsy findings do not establish better patient outcomes."
+  },
+  "fluconazole-nephrogenic-diabetes-insipidus": {
+    "name": "FLUCONAZOLE / CONGENITAL NDI", "topic": "Water balance",
+    "headline": ["Therapeutic drug levels.", "No demonstrated improvement."],
+    "chart": {"type": "hero", "title": "Median change in 24-hour urine output", "unit": "Five men · 14–21 days of fluconazole", "value": "+0.8 L", "label": "Range: −3.6 to +5.7 L", "note": "A small uncontrolled study. Adequate drug levels did not translate into demonstrated clinical benefit."},
+    "limit": "Only five men, with no placebo or blinding. This study does not support off-label treatment for congenital NDI."
+  },
+  "genetic-bias-creatinine-cystatin-egfr": {
+    "name": "GENES / FILTRATION MARKERS", "topic": "Kidney function testing",
+    "headline": ["Genes can move the estimate.", "That need not mean filtration changed."],
+    "chart": {"type": "hero", "title": "Mean shift in creatinine-based eGFR", "unit": "Genome-wide cohort analysis", "value": "3.8", "label": "mL/min/1.73 m²", "note": "Marker-specific genetic effects. Filtration was not measured in the main cohort."},
+    "limit": "Mostly European ancestry. Weak validation agreement. Proof of concept, not a clinical genetic test."
+  },
+  "gut-nitrate-indole-ckd-progression": {
+    "name": "GUT / NITRATE / INDOLE", "topic": "Uremic toxins",
+    "headline": ["A toxin feeds the loop", "that helps make more toxin."],
+    "chart": {"type": "mechanism", "title": "A self-reinforcing gut–kidney mechanism", "unit": "Mouse models and laboratory experiments", "nodes": ["Indoxyl sulfate", "Gut nitrate", "Bacterial growth", "More indole"], "note": "The loop was tested in mice and cultures. It does not establish a treatment for patients."},
+    "limit": "Mechanism is not clinical benefit. The nitrate was made in the gut; these data do not support a dietary restriction."
+  },
+  "hyponatremia-correction-rate-debate": {
+    "name": "HYPONATREMIA / CORRECTION RATE", "topic": "Sodium & water",
+    "headline": ["Lower mortality with faster correction?", "Association does not set a safe rate."],
+    "chart": {"type": "forest", "title": "Faster versus slower correction", "unit": "Observational estimates · 95% confidence intervals", "indices": [0,1,2], "labels": ["In-hospital death · OR","30-day death · RR","Demyelination · OR"], "note": "Different outcomes and ratio types. Demyelination estimate comes from one sensitivity analysis."},
+    "limit": "Sicker patients may correct more slowly. Eleven of sixteen cohorts had serious risk of bias. Correction limits stay unchanged."
+  },
+  "icraki-intermittent-vs-continuous-rrt": {
+    "name": "ICRAKI", "topic": "Critical care nephrology",
+    "headline": ["Intermittent therapy was not shown", "noninferior to continuous therapy."],
+    "chart": {"type": "bars", "title": "Major adverse kidney events by day 90", "unit": "Primary outcome · Percent of participants", "labels": ["Intermittent", "Continuous"], "values": [78.1,71.6], "display": ["78.1%","71.6%"], "max": 100, "note": "Noninferiority was not established. Day-90 mortality was a secondary outcome."},
+    "limit": "Stopped early. Open label. The mortality difference may be overstated. Sustained low-efficiency dialysis was not tested."
+  },
+  "lorundrostat-explore-ckd": {
+    "name": "EXPLORE-CKD", "topic": "Hypertension & CKD",
+    "headline": ["Lower blood pressure.", "A potassium trade-off."],
+    "chart": {"type": "hero", "title": "Office systolic blood pressure", "unit": "Lorundrostat versus placebo", "value": "−7.5", "label": "mm Hg over four weeks", "note": "Added to an ACE inhibitor or ARB and an SGLT2 inhibitor. Albuminuria also fell by about 26%."},
+    "limit": "Only 59 patients and four weeks per period. Surrogate markers only. Not ready to change routine practice."
+  },
+  "lupus-nephritis-triple-therapy-debate": {
+    "name": "LUPUS NEPHRITIS / THE DEBATE", "topic": "Glomerular disease",
+    "headline": ["A third drug raises response rates.", "Must everyone start with three?"],
+    "chart": {"type": "debate", "title": "Two approaches to the same decision", "unit": "Point–Counterpoint and editorial · Not a new trial", "nodes": ["Start with three", "Start with two"], "labels": ["Add the third drug up front", "Escalate if response is inadequate"], "note": "Guidelines allow both. The unresolved question is which patients can safely start with two."},
+    "limit": "The cited trials differ in populations, timing and definitions. Their response rates are not a head-to-head drug ranking."
+  },
+  "pegcetacoplan-podocyte-vacuolization": {
+    "name": "PEGCETACOPLAN / BIOPSY", "topic": "Complement therapy",
+    "headline": ["Clear vacuoles on biopsy.", "Recognize the possible drug effect."],
+    "chart": {"type": "hero", "title": "The same biopsy appearance", "unit": "C3 glomerulonephritis on pegcetacoplan", "value": "4 patients", "label": "Seen as early as three months of exposure", "note": "A possible polyethylene glycol class effect. The polymer was inferred, not identified in tissue."},
+    "limit": "No comparison group. The effect on kidney function is unknown. Do not equate the appearance with established drug injury."
+  },
+  "pig-kidney-xenotransplant-bridge": {
+    "name": "XENOTRANSPLANT / A BRIDGE", "topic": "Transplantation",
+    "headline": ["A bridge to a human kidney.", "One patient cannot establish the odds."],
+    "chart": {"type": "timeline", "title": "One patient’s course", "unit": "Case report · Not a probability of success", "events": [["271 days", "Dialysis independence with the pig kidney"],["82 days", "Xenograft removal to human transplant"],["231 days", "Follow-up after the human transplant"]], "note": "Sequential intervals, drawn as milestones rather than a proportional time axis. No evidence of sensitization at follow-up."},
+    "limit": "One selected patient, many interventions, no comparison group. Zero events in one patient cannot establish safety."
+  },
+  "avacopan-advocate-retraction": {
+    "name": "ADVOCATE / RETRACTED", "topic": "Evidence watch",
+    "headline": ["The pivotal trial was retracted.", "Reassess the evidence behind avacopan."],
+    "chart": {"type": "alert", "title": "Evidence and regulatory timeline", "unit": "Status recorded in the December 2026 appraisal", "events": [["Apr 27, 2026", "FDA center proposes withdrawal"],["Mid-2026", "ADVOCATE publication retracted"],["Aug 2026", "European authorization revoked"]], "note": "At appraisal: US hearing pending; KDIGO to re-review. This is a dated evidence alert, not a live regulatory feed."},
+    "limit": "A retraction removes support from the pivotal publication. Patients should not stop avacopan without a treatment plan."
+  },
+  "dialysis-deserts-philippines": {
+    "name": "DIALYSIS DESERTS / PHILIPPINES", "topic": "Access & policy",
+    "headline": ["Millions could come within reach.", "Geographic access is only the start."],
+    "chart": {"type": "hero", "title": "Modeled expansion of peritoneal dialysis access", "unit": "If every hemodialysis facility offered peritoneal dialysis", "value": "11.0 million", "label": "more people within reach · Upper-bound scenario", "note": "Population potentially covered, not additional patients treated. This is a national travel-time model."},
+    "limit": "Best-case travel. No accounting for floods, ferries, staffing, capacity or open slots. Potential access is not delivered care."
+  },
+  "ripc-contrast-aki-meta-analysis": {
+    "name": "CUFF CONDITIONING / CONTRAST AKI", "topic": "Acute kidney injury",
+    "headline": ["Less creatinine-defined kidney injury.", "No proven dialysis or survival benefit."],
+    "chart": {"type": "forest", "title": "Cuff conditioning versus control", "unit": "Risk ratios · 95% confidence intervals", "indices": [0,1], "labels": ["All 30 trials","Low risk of bias"], "note": "The six low-risk trials are a subset, not an independent comparison. Larger trials showed smaller effects."},
+    "limit": "Creatinine-only outcomes, mostly mild AKI. No demonstrated effect on dialysis or death. Never delay primary PCI."
+  },
+  "testosterone-measured-gfr-men": {
+    "name": "TESTOSTERONE / MEASURED GFR", "topic": "Kidney function",
+    "headline": ["Natural testosterone was not linked", "to faster loss of measured filtration."],
+    "chart": {"type": "hero", "title": "Repeated measured GFR", "unit": "Population cohort · Tromsø, Norway", "value": "11 years", "label": "800 men · Iohexol clearance", "note": "No association detected with faster decline. Natural hormone levels were studied, not testosterone treatment."},
+    "limit": "Healthy Northern European men aged 50–62 at baseline. These results do not establish safety in CKD or with hormone therapy."
+  },
+  "trident-diabetic-nephropathy-classification": {
+    "name": "TRIDENT", "topic": "Diabetic kidney disease",
+    "headline": ["A severe biopsy pattern.", "A modest gain in prediction."],
+    "chart": {"type": "hero", "title": "Predictive discrimination", "unit": "C statistic · Proposed versus standard classification", "value": "0.67 vs 0.65", "label": "A small improvement in model performance", "note": "Proposed class 5: visceral epithelial hyperplasia. The worst outcomes do not imply a ready-to-use treatment rule."},
+    "limit": "Small numbers in the proposed class 5. External validation helps, but the gain is modest. Classification and treatment stay unchanged."
+  },
+  "align-applause-origin-visionary-igan": {
+    "name": "ALIGN / APPLAUSE / ORIGIN / VISIONARY", "topic": "IgA nephropathy",
+    "headline": ["Four drugs lowered proteinuria.", "Three slowed eGFR loss."],
+    "chart": {"type": "hero", "title": "Proteinuria reduction versus placebo", "unit": "Four phase 3 trials · At nine months", "value": "36–51%", "label": "greater reduction with the trial drugs", "note": "Atrasentan, iptacopan, atacicept and sibeprenlimab. No head-to-head trials: this is not a drug ranking."},
+    "limit": "Surrogate outcomes over about two years; all manufacturer-funded. ALIGN appraised from the abstract. Philippine registration unconfirmed."
+  }
+}

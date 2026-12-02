@@ -1641,6 +1641,7 @@ Philippine practice. Guides stay the evergreen library; each entry ends with the
   page). All installed by `python3 tools/journal_club/apply_study_tools.py` (idempotent, `--check`; the sitemap workflow runs it
   so the pages follow re-fingerprinted shared scripts). Journal Club copies of the Listen and Notes scripts are generated from
   the Academy sources (`journal-club-listen.<hash>.js`, `journal-club-notes.<hash>.js`); never edit them.
+- **Current visual abstract identity (Dec 3, 2026, Dr. Rivero): RCM Evidence Posters v1.** Read `tools/journal_club/visual_abstracts/STYLE.md` and README.md, and inspect `approved-pisces-preview.png` before any new visual abstract. Use the checked-in editorial renderer and data; this supersedes the old three-column/calm/Landmark style. Both Claude and Codex should reuse it. Keep the finding, its limit, and the current appraisal verdict prominent; export desktop and phone vectors plus rasters, run the documented checks and refresh all content-hash URLs.
 - **Visual abstracts:** one per appraisal, our own design from `docs/journal-club/VISUAL-ABSTRACT-PROMPTS.md` (Codex), every
   number checked against the appraisal before placing. `python3 tools/journal_club/wire_visual_abstracts.py --src <folder>`
   writes `images/journal-club/va/<slug>.webp|-800.webp|.jpg` and a "Visual abstract" figure after the "In plain words" box
