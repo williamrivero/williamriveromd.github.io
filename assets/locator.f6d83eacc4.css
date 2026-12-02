@@ -53,6 +53,22 @@ html[data-theme~="dark"] .lc-legend{background:rgba(23,34,53,.92);color:#e6ebf2}
 .lc-legend .k-g{background:#2E6B3E;box-shadow:0 0 0 2px #fff}
 .lc-legend .k-r{border:3px solid #1A6B72;background:#fff;width:13px;height:13px;box-sizing:border-box}
 .lc-legend .k-c{background:#1F3864;color:#fff;width:20px;height:20px;font:700 10px/20px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px #fff}
+/* PhilHealth Z Benefits (Dec 2 2026): purple diamond = kidney transplant, navy square = peritoneal dialysis (PD First) only */
+.lc-legend .k-kt,.lc-zk.kt,.lc-chip.kt i{background:#4B3280;border-radius:1px;transform:rotate(45deg) scale(.82);box-shadow:0 0 0 2px #fff}
+.lc-legend .k-pd,.lc-zk.pd,.lc-chip.pd i{background:#1F3864;border-radius:1px;box-shadow:0 0 0 2px #fff}
+.lc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.lc-chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;cursor:pointer;
+  font:700 14px/1.15 Inter,system-ui,sans-serif;background:var(--card);color:var(--text);border:1.5px solid var(--rc-field-bd,#7a879b)}
+.lc-chip i{display:inline-block;width:12px;height:12px;flex:none}
+.lc-chip[aria-pressed="true"].kt{background:#4B3280;border-color:#4B3280;color:#fff}
+.lc-chip[aria-pressed="true"].pd{background:#1F3864;border-color:#1F3864;color:#fff}
+.lc-chip[aria-pressed="false"]{color:var(--text-mid);text-decoration:line-through;text-decoration-thickness:1.5px}
+.lc-chip[aria-pressed="false"] i{opacity:.55}
+.lc-chip:focus-visible{outline:3px solid #b8860b;outline-offset:2px}
+.lc-chip:hover{filter:brightness(1.07)}
+html[data-theme~="dark"] .lc-chip[aria-pressed="true"].kt{border-color:#b9a8f0}
+html[data-theme~="dark"] .lc-chip[aria-pressed="true"].pd{border-color:#8fa8d8}
+.lc-chip[hidden]{display:none}
 .lc-panel{grid-area:panel;position:relative;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--border);background:var(--card)}
 .lc-grab{display:none}
 .lc-panelhead{padding:12px 16px 10px;border-bottom:1px solid var(--border)}
@@ -79,6 +95,17 @@ html[data-theme~="dark"] .lc-rn{color:#fff}
 .lc-badge.p{background:#e0f0f1;color:#0e4a50}.lc-badge.g{background:#e3efe6;color:#1f4a2a}
 html[data-theme~="dark"] .lc-badge.p{background:rgba(79,179,184,.18);color:#9fdde0}
 html[data-theme~="dark"] .lc-badge.g{background:rgba(110,190,130,.18);color:#a8dcb4}
+.lc-badge.z{background:#ece8f7;color:#3b2766}
+html[data-theme~="dark"] .lc-badge.z{background:rgba(160,140,230,.2);color:#cfc4f5}
+.lc-zk{display:inline-block;width:10px;height:10px;flex:none;margin:0 8px 0 2px;vertical-align:0}
+.lc-rz{display:block;font:600 13px/1.4 Inter,system-ui,sans-serif;color:#4B3280;margin-top:4px}
+html[data-theme~="dark"] .lc-rz{color:#cfc4f5}
+.lc-zlabel{margin:0 0 6px;font:700 15px/1.45 Inter,system-ui,sans-serif;color:#3b2766}
+html[data-theme~="dark"] .lc-zlabel{color:#d9d0f7}
+.lc-znote{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:var(--text-mid);border-left:3px solid #4B3280;padding:2px 0 2px 10px}
+html[data-theme~="dark"] .lc-znote{border-left-color:#a08ce6}
+.lc-twin{margin:10px 0 0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--soft)}
+.lc-twin p{margin:0 0 8px;font-size:14.5px;line-height:1.5;color:var(--text-mid)}
 .lc-approx:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid currentColor;margin-right:5px;vertical-align:-1px}
 .lc-dist{color:var(--text-mid)}.lc-sl{font-weight:500}
 .lc-card{position:absolute;inset:0;z-index:6;overflow:auto;background:var(--card);padding:12px 18px 24px;overscroll-behavior:contain}
@@ -137,6 +164,9 @@ html[data-theme~="dark"] .lc-box h2{color:#fff}
   #lc-peek{display:none}
   .lc-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}
   .lc-filters::-webkit-scrollbar{display:none}
+  .lc-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}
+  .lc-chips::-webkit-scrollbar{display:none}
+  .lc-chip{flex:none;min-height:40px;font-size:13px;padding:0 12px 0 10px}
   .lc-sel{flex:none;max-width:72vw}
   .lc-mapwrap{flex:1;position:relative}
   .lc-legend{bottom:auto;top:8px;left:8px;max-width:calc(100% - 64px);font-size:11.5px;padding:5px 8px}

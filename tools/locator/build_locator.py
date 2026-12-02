@@ -30,19 +30,23 @@ DATA_DIR = REPO / "dialysis-locator" / "data"
 REPORT_EMAIL = "admin@renalcarematters.com"
 TITLE = "Find a Dialysis Unit · Renal Care Matters"
 DESC = ("Map and list of the 1,012 PhilHealth-accredited freestanding dialysis clinics in the Philippines: search by city, "
-        "find units near you, call or email, and get directions. Free, with no sign-in.")
+        "find units near you, call or email, and get directions. Also shows the hospitals PhilHealth contracts for kidney "
+        "transplant and PD First (Z Benefits). Free, with no sign-in.")
 OG_IMAGE = "images/og/dialysis-locator.jpg"      # TODO(images): share card from the Codex image job; falls back below
 OG_FALLBACK = "images/og/og-home-v2.jpg"
 
 # ── basemap: ONE place to switch tile hosting ──────────────────────────────────────────────────────────────────
-# TODO(R2): when the self-hosted Protomaps basemap is live on Cloudflare R2 (tiles.renalcarematters.com, see
-# the steps in tools/locator/r2_basemap.sh), set TILES = TILES_R2. Until then the page uses OpenFreeMap's public styles.
+# The self-hosted Protomaps basemap on Cloudflare R2 (tiles.renalcarematters.com, steps in tools/locator/r2_basemap.sh) is
+# the primary source. assets/locator.js falls back to OpenFreeMap's public styles ONCE per page load (no loop) when the R2
+# style JSON fails to load, the pmtiles source errors, or no basemap tile has loaded within 8 s; it then logs
+# console.info("basemap fallback: openfreemap") and swaps the map credit. To go back to OpenFreeMap only: TILES = TILES_OPENFREEMAP.
+OSM_CREDIT = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>'
 TILES_OPENFREEMAP = {
     "mode": "openfreemap", "pmtiles": False, "font": "Noto Sans Regular",
     "light": "https://tiles.openfreemap.org/styles/positron",
     "dark": "https://tiles.openfreemap.org/styles/dark",
     "host": "OpenFreeMap (tiles.openfreemap.org)",
-    "credit": '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>',
+    "credit": '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> ' + OSM_CREDIT,
     "about": ('<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, until this site&rsquo;s own '
               '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> basemap goes live'),
 }
@@ -50,11 +54,15 @@ TILES_R2 = {
     "mode": "r2", "pmtiles": True, "font": "Noto Sans Regular",
     "light": "https://tiles.renalcarematters.com/styles/light.json",
     "dark": "https://tiles.renalcarematters.com/styles/dark.json",
-    "host": "this site's own map server (tiles.renalcarematters.com)",
-    "credit": '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>',
-    "about": '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>, served from this site',
+    "host": ("this site&rsquo;s own map server (tiles.renalcarematters.com), or OpenFreeMap (tiles.openfreemap.org) "
+             "when ours cannot be reached"),
+    "credit": '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> ' + OSM_CREDIT,
+    "about": ('<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>, served from this site '
+              '(<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> if this site&rsquo;s map '
+              'server cannot be reached)'),
 }
-TILES = TILES_OPENFREEMAP
+TILES = TILES_R2
+FALLBACK = TILES_OPENFREEMAP          # used by locator.js only when TILES is the R2 basemap
 MAPLIBRE = "/assets/vendor/maplibre-gl-5.24.1/maplibre-gl.js"
 MAPLIBRE_CSS = "/assets/vendor/maplibre-gl-5.24.1/maplibre-gl.css"
 PMTILES_JS = "/assets/vendor/pmtiles-4.5.0/pmtiles.js"
@@ -83,22 +91,47 @@ def fmt_day(iso):
 
 
 def page(data_name, meta, js, css):
+    zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
-                   + TILES["credit"] + ' · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>')
+                   + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
+                   )   # locator.js appends the basemap credit ("Protomaps © OpenStreetMap" or "OpenFreeMap © OpenStreetMap")
+    keys = ("mode", "pmtiles", "font", "light", "dark", "credit")
     cfg = {"data": f"/dialysis-locator/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
-           "basemap": {k: TILES[k] for k in ("mode", "pmtiles", "font", "light", "dark")}, "attribution": attribution,
+           "basemap": {k: TILES[k] for k in keys}, "attribution": attribution,
            "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
+    if TILES["mode"] == "r2":
+        cfg["fallback"] = {k: FALLBACK[k] for k in keys}
+        cfg["fallbackMs"] = 8000
     n = meta["count"]
     pc = meta["precision"]
     exact = pc.get("facility", 0) + pc.get("building", 0)
     regions = len(meta["regions"])
+    z = meta.get("z")
+    # PhilHealth Z Benefits layers (Dec 2 2026): chips in the filter row, legend entries, the About-box source
+    zchips = zlegend = zlead = zstat = zabout = zuse = ""
+    if z:
+        zchips = ('<div class="lc-chips" role="group" aria-label="PhilHealth Z Benefits layers">'
+                  '<button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Kidney transplant (PhilHealth Z Benefits)</button>'
+                  '<button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD First</button></div>')
+        zlegend = ('<span><i class="k-kt"></i>Kidney transplant (PhilHealth Z Benefits)</span>'
+                   '<span><i class="k-pd"></i>PD First</span>')
+        zlead = (f' Also shown: the {z["transplant"]} hospitals PhilHealth contracts for kidney transplant and the {z["pd"]} hospitals and clinics '
+                 f'it contracts for peritoneal dialysis (Z Benefits).')
+        zstat = f'<span class="w-stat"><b>{z["count"]}</b> Z Benefits facilities</span>'
+        zabout = (f'<p><b>Kidney transplant and peritoneal dialysis:</b> <a href="{z["source"]}" target="_blank" rel="noopener">PhilHealth, '
+                  f'Contracted Health Facilities for Z Benefit Packages</a>, as of {fmt_day(z["as_of"])}; checked {fmt_day(z["checked"])}. '
+                  f'Shown: the kidney transplant, post-kidney transplant (adults and children) and peritoneal dialysis (PD First) packages. '
+                  f'The list has no addresses beyond street and city and no phone numbers; facilities were mapped by name with '
+                  f'OpenStreetMap Nominatim and checked inside their city. DOH-licensed transplant centers without a PhilHealth Z contract are not shown.</p>')
+        zuse = ('<li><b>Kidney transplant or PD First under PhilHealth?</b> The purple diamonds and navy squares are the hospitals and clinics '
+                'PhilHealth lists as contracted for these Z Benefits packages. Call and ask for the Z Benefits coordinator.</li>')
     pin = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">'
            '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>')
     hero = f"""<section class="w-hero lc-hero"><div class="in">
 <div class="w-tag">Connect &middot; Dialysis units</div>
 <h1>Find a Dialysis <em>Unit</em></h1>
-<p class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.</p>
-<div class="w-stats"><span class="w-stat"><b>{n:,}</b> clinics</span><span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
+<p class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</p>
+<div class="w-stats"><span class="w-stat"><b>{n:,}</b> clinics</span>{zstat}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
 </div></section>"""
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
@@ -120,12 +153,13 @@ def page(data_name, meta, js, css):
       </div></details>
       <button type="button" class="lc-clear" id="lc-clear">Clear</button>
     </div>
+    {zchips}
   </div>
   <a class="lc-skip" href="#lc-listhead">Skip the map</a>
   <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">
     <div id="lc-map"></div>
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
-    <div class="lc-legend" aria-hidden="true"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span></div>
+    <div class="lc-legend" aria-hidden="true"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
   </div>
   <section class="lc-panel" id="lc-panel" aria-label="Clinic list">
     <button type="button" class="lc-grab" id="lc-grab" aria-controls="lc-panel" aria-expanded="true" aria-label="Show more of the list"><span id="lc-peek"></span></button>
@@ -148,10 +182,12 @@ def page(data_name, meta, js, css):
       <li><b>Distances are straight-line distances</b>, not road distances. The drive is longer, especially across water or mountains.</li>
       <li><b>Accreditation can change.</b> Each card shows the date in PhilHealth&rsquo;s latest list. Ask the clinic, or PhilHealth, before you count on a session being covered.</li>
       <li><b>Traveling or evacuating?</b> Bring your dialysis papers and medicine list, and ask your own unit to call the receiving unit. See the <a href="/guides/travel-dialysis-ckd.html">travel guide</a> and <a href="/guides/typhoon-disaster-preparedness-dialysis.html">typhoon and disaster preparedness</a>.</li>
+      {zuse}
     </ul>
   </section>
   <section class="lc-box" aria-labelledby="lc-h-data"><h2 id="lc-h-data">About this data</h2>
     <p><b>Source:</b> <a href="{SOURCE_URL}" target="_blank" rel="noopener">PhilHealth, List of Accredited Freestanding Dialysis Clinics</a>, updated as of {fmt_day(meta["as_of"])}; checked {fmt_day(meta["checked"])}. Hospital-based dialysis units are not on this list.</p>
+    {zabout}
     <p><b>Locations:</b> geocoded with OpenStreetMap Nominatim and PSGC 2026-3Q boundaries, then checked inside each city or municipality. {BOUNDARIES}.</p>
     <p><b>Map:</b> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL); basemap by {TILES["about"]}; map display by <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a>.</p>
     <p><b>Wrong details?</b> Open the clinic and tap &ldquo;Report wrong details&rdquo;, or write to <a href="mailto:{REPORT_EMAIL}">{REPORT_EMAIL}</a>. Corrections are checked before they appear.</p>
