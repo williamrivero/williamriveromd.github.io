@@ -22,9 +22,9 @@
       ? 'Transport: <a href="https://download.geofabrik.de/asia/philippines.html" target="_blank" rel="noopener">OpenStreetMap via Geofabrik</a> (' + manifest.snapshot.slice(0, 10) + ')' : null);
   }
   function renderCard() {
-    var slot = document.querySelector(".lc-transport-card");
+    var slot = document.querySelector("#lc-expanded-dialog .lc-transport-card") || document.querySelector(".lc-transport-card");
     if (!slot || !card) return;
-    slot.hidden = !on;
+    slot.hidden = false;
     slot.replaceChildren(el("h3", "Nearby transport"));
     if (card.q !== "facility" && card.q !== "building") {
       slot.appendChild(el("p", "Confirm the center's exact location to check nearby transport.", "lc-small")); return;

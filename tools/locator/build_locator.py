@@ -181,13 +181,17 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     lock = icon('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>')
     pin_art = icon('<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>')
     motif = "".join(f'<span class="kc-pin kc-pin-{i}">{pin_art}<i></i></span>' for i in range(4)) + '<span class="kc-route"></span>'
+    counts = {"hd": n, "pd": z.get("pd", 0) if z else 0, "kt": z.get("transplant", 0) if z else 0}
+    counts.update({key: value.get("count", 0) for key, value in (optional or {}).items()})
+    pill_types = [("hd", "Hemodialysis clinics"), ("pd", "PD"), ("kt", "Transplant"), ("yakap", "YAKAP"), ("gamot", "GAMOT"), ("assist-local", "Financial assistance")]
+    hero_pills = "".join(f'<button type="button" class="w-stat lc-count-pill{" lc-fa-preview" if key == "assist-local" else ""}" data-only="{key}" aria-pressed="false" aria-label="Show only {label}"><b>{counts[key]:,}</b> {label}</button>' for key, label in pill_types)
     hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
 <div class="w-tag">CONNECT &middot; KIDNEY CARE FINDER</div>
 <h1>Find Kidney <em>Care</em></h1>
 <p class="w-lead">{SUBTITLE}</p>
-<script>(function(){{var preview = /(?:^|\\.)pages\\.dev$/.test(location.hostname) || /^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname); if(preview) document.currentScript.previousElementSibling.textContent = {json.dumps(SUBTITLE_FUTURE)}; if(preview || new URLSearchParams(location.search).get("fa") === "1") document.documentElement.classList.add("lc-fa-enabled");}})();</script>
+<script>(function(){{if(new URLSearchParams(location.search).get("card") === "1") document.documentElement.classList.add("lc-card-link"); var preview = /(?:^|\\.)pages\\.dev$/.test(location.hostname) || /^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname); if(preview) document.currentScript.previousElementSibling.textContent = {json.dumps(SUBTITLE_FUTURE)}; if(location.hostname !== "renalcarematters.com" && location.hostname !== "www.renalcarematters.com" && (preview || new URLSearchParams(location.search).get("fa") === "1")) document.documentElement.classList.add("lc-fa-enabled");}})();</script>
 
-<div class="w-stats"><span class="w-stat"><b>{n:,}</b> clinics</span>{zstat}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
+<div class="w-stats">{hero_pills}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
 </div></section>"""
     # Match the hydrated grid before the data request finishes (including the preview-only choice).
     show_types = [("hd", "Hemodialysis"), ("pd", "PD"), ("kt", "Transplant"),
@@ -329,7 +333,12 @@ def main():
     data = sorted(DATA_DIR.glob("fdc.*.json"))
     if len(data) != 1:
         sys.exit(f"expected one kidney-care/data/fdc.<hash>.json, found {len(data)}: run tools/locator/build_locator_data.py")
-    meta = json.loads(data[0].read_text(encoding="utf-8"))["meta"]
+    payload = json.loads(data[0].read_text(encoding="utf-8"))
+    meta = payload["meta"]
+    # Match services(): transplant includes all kidney-transplant Z packages.
+    meta = dict(meta, count=len(payload["c"]))
+    if payload.get("z"):
+        meta["z"] = dict(meta["z"], transplant=sum(any(v.startswith("kt") for v in row.get("zp", [])) for row in payload["z"]), pd=sum("pd" in row.get("zp", []) for row in payload["z"]))
     js, s1 = fingerprint(ASSETS / "locator.js", check)
     css, s2 = fingerprint(ASSETS / "locator.css", check)
     transport_js, transport_stale = fingerprint(ASSETS / "locator-transport.js", check)
@@ -345,7 +354,7 @@ def main():
                 continue
             content = source.read_bytes()
             if suffix == kind:
-                optional[kind]["count"] = json.loads(content).get("meta", {}).get("count", 0)
+                optional[kind]["count"] = len(json.loads(content).get("records", []))
             name = suffix + "." + hashlib.sha1(content).hexdigest()[:10] + ".json"
             target = source.with_name(name)
             old = list(source.parent.glob(suffix + ".??????????.json"))
