@@ -16,6 +16,8 @@
 
 ## Financial assistance
 
+Launch flag: `FINANCIAL_ASSISTANCE_ENABLED = False` in `tools/locator/build_locator.py`; `window.RCMLocator.financialAssistance` must be true to initialize the extension. No layer control, badges, or financial-assistance data requests when off.
+
 - Snapshot date: December 2, 2026. Directory editions are 2025; snapshot date is retrieval/review, not a guarantee that offices remain at those addresses.
 - DSWD NCR Citizen’s Charter 2025, second edition, printed pp. 175–177 (PDF pp. 174–176): https://ncr.dswd.gov.ph/wp-content/uploads/2026/01/FO-NCR-CITIZENS-CHARTER-2025-2nd-Edition.pdf . Official regional directory names satellite offices, crisis intervention offices, and the hospitals under its Malasakit Center heading.
 - PCSO 2025 Annual Report, directory, printed p. 143 (PDF p. 148): https://www.pcso.gov.ph/pcsofiles/transparency/02/Annual%20Report%202025%20%2820260901%29.pdf#page=148 . Official alternative office listing; six northern branch records transcribed, only the Benguet office resolved sufficiently for publication.

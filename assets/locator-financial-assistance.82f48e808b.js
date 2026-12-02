@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var api = window.RCMLocator;
-  if (!api) return;
+  if (!api || !api.financialAssistance) return;
   var root = "/kidney-centers/data/financial-assistance/";
   var enabled = false, manifest = null, map = null, popup = null, generation = 0;
   var cache = Object.create(null), pending = [], boundMap = null;

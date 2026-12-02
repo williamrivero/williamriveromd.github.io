@@ -305,3 +305,55 @@ html[data-shade="epaper"] .lc-transport-legend i{background:#222!important;color
 .lc-layer:has(>#lc-pop-toggle){order:1}
 .lc-layer:has(>#lc-transport-toggle){order:2}
 .lc-layer:has(>#lc-fa-toggle){order:3}
+
+/* Windowed results retain the existing row design and native ordered-list semantics. */
+#lc-list{position:relative;padding:0 8px;flex:none}
+#lc-list>.lc-row{position:absolute;left:8px;right:8px;height:208px;box-sizing:border-box}
+#lc-list .lc-open{height:100%;overflow:auto;box-sizing:border-box}
+#lc-list .lc-open[aria-current="true"]{background:var(--soft);box-shadow:inset 3px 0 var(--teal)}
+
+/* Atlas phone panels: the actual shared .atl-drw / .atl-pill implementation is
+   configured in atlas-tools.js. Only map placement and the result sheet differ. */
+#lc-phone-filters{display:contents}
+.lc-key{display:none}
+@media(max-width:640px){
+ .lc-main{padding:0}
+ .lc-app{position:fixed;inset:0;height:100dvh;z-index:1000;border:0;isolation:isolate}
+ .lc-bar{position:absolute;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));border:0;background:transparent;pointer-events:none}
+ .lc-search{pointer-events:auto}.lc-q{background:var(--card)}
+ .lc-mapwrap{position:absolute;inset:0}
+ #lc-phone-filters{display:block;visibility:hidden;position:fixed}
+ #lc-phone-filters.atl-drw{display:block;position:fixed;background:var(--card)!important;color:var(--text);padding-left:max(16px,env(safe-area-inset-left,0px))!important;padding-top:calc(60px + env(safe-area-inset-top,0px))!important}
+ #lc-phone-filters.atl-open{visibility:visible}
+ #lc-phone-filters .lc-chips,#lc-phone-filters .lc-filters{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0}
+ #lc-phone-filters .lc-layers{position:static;max-width:none;padding:12px 0;border:0;background:none}
+ #lc-phone-filters button,#lc-phone-filters summary,.lc-panel button,.lc-ptools label,.lc-linkbtn{min-height:44px}
+ #lc-phone-filters .lc-sel{max-width:100%;width:100%}
+ .lc-key{display:flex;position:absolute;top:calc(var(--lc-bar-h,70px) + 8px);left:max(8px,env(safe-area-inset-left,0px));z-index:5}
+ .lc-legend{display:none;top:calc(var(--lc-bar-h,70px) + 58px);background:var(--card);color:var(--text)}
+ .lc-legend.lc-key-open{display:flex}
+ .lc-panel{height:calc(100% - var(--lc-bar-h,70px));padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow:hidden}
+ .lc-app[data-sheet=closed] .lc-panel{transform:translateY(100%);visibility:hidden}
+ .lc-app[data-sheet=peek] .lc-panel{transform:translateY(calc(100% - 112px))}
+ .lc-app[data-sheet=peek] .lc-panelhead,.lc-app[data-sheet=peek] .lc-scroll,.lc-app[data-sheet=peek] .lc-msg{visibility:hidden}
+ #lc-peek{display:block}
+ .lc-grab{flex:none;padding:8px 12px;line-height:1.3}
+ .lc-app[data-sheet=half] .lc-panel{padding-bottom:calc((100dvh - var(--lc-bar-h,70px)) * .48 + 84px + env(safe-area-inset-bottom,0px))}
+ .lc-app[data-sheet=half] .lc-card{bottom:calc((100dvh - var(--lc-bar-h,70px)) * .48);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ .lc-card{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+ .lc-panel.lc-dragging{transition:none}
+ body:has(#lc-app) .atl-pill{max-width:calc(100vw - 110px);background:#1f3864}
+ body:has(#lc-app) .atl-x{width:44px;height:44px;top:calc(10px + env(safe-area-inset-top,0px));background:var(--card);color:var(--text)}
+ .lc-mapwrap .maplibregl-ctrl-top-right{top:var(--lc-bar-h,70px)}
+ .lc-mapwrap .maplibregl-ctrl button{width:44px;height:44px}
+}
+html[data-shade=epaper] .lc-panel,html[data-shade=epaper] .atl-drw{transition:none;box-shadow:none}
+html[data-shade=epaper] body:has(#lc-app) .atl-pill{background:#222;box-shadow:none}
+
+@media(max-width:640px){
+ .lc-app{--lc-bar-h:calc(62px + env(safe-area-inset-top,0px))}
+ #lc-phone-filters.atl-drw{display:flex;flex-direction:column;gap:12px}
+ #lc-phone-filters .lc-chips{order:1}#lc-phone-filters .lc-layers{order:2}#lc-phone-filters .lc-filters{order:3}
+ .lc-grab{height:56px;min-height:56px}.lc-card{top:56px}
+ .lc-listhead{font-size:14px}.lc-ptools{font-size:12px;gap:4px 8px}
+}

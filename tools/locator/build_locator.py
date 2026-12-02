@@ -28,10 +28,10 @@ OUT = REPO / "kidney-centers" / "index.html"
 ASSETS = REPO / "assets"
 DATA_DIR = REPO / "kidney-centers" / "data"
 REPORT_EMAIL = "admin@renalcarematters.com"
+FINANCIAL_ASSISTANCE_ENABLED = False  # Launch flag: no control, badges, or data requests when off.
 TITLE = "Find a Kidney Center · Renal Care Matters"
-DESC = ("Find kidney centers in the Philippines: freestanding dialysis clinics accredited by PhilHealth, plus the "
-        "hospitals and clinics PhilHealth contracts for kidney transplant and peritoneal dialysis (Z Benefits). "
-        "Search the map and list, find centers near you, and get contacts and directions. Free, with no sign-in.")
+DESC = ("PhilHealth-accredited dialysis clinics, and hospitals PhilHealth contracts for kidney transplant and peritoneal dialysis. "
+        "Search the Philippine map and list, find centers near you, and get contacts and directions. Free, with no sign-in.")
 OG_IMAGE = "images/og/kidney-centers.jpg"      # TODO(images): share card from the Codex image job; falls back below
 OG_FALLBACK = "images/og/og-home-v2.jpg"
 
@@ -51,11 +51,12 @@ TILES_OPENFREEMAP = {
               '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> basemap goes live'),
 }
 POPULATION_URL = "https://tiles.renalcarematters.com/ph-popcen2024-areas-2026-12-02.pmtiles"
+STYLE_VERSION = "2026-12-03"
 BASEMAP_VERSION = "2026-12-02"  # must match VERSION in tools/locator/r2_basemap.sh
 TILES_R2 = {
     "mode": "r2", "pmtiles": True, "font": "Noto Sans Regular",
-    "light": "https://tiles.renalcarematters.com/styles/" + BASEMAP_VERSION + "/light.json",
-    "dark": "https://tiles.renalcarematters.com/styles/" + BASEMAP_VERSION + "/dark.json",
+    "light": "https://tiles.renalcarematters.com/styles/" + STYLE_VERSION + "/light.json",
+    "dark": "https://tiles.renalcarematters.com/styles/" + STYLE_VERSION + "/dark.json",
     "host": ("this site&rsquo;s own map server (tiles.renalcarematters.com), or OpenFreeMap (tiles.openfreemap.org) "
              "when ours cannot be reached"),
     "credit": '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> ' + OSM_CREDIT,
@@ -105,14 +106,14 @@ def icon(paths):
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>')
 
 
-def fingerprint(src: Path, check: bool):
+def fingerprint(src: Path, check: bool, prune=True):
     b = src.read_bytes()
     name = f"{src.stem}.{hashlib.sha1(b).hexdigest()[:10]}{src.suffix}"
-    stale = not (ASSETS / name).exists() or any(
+    stale = not (ASSETS / name).exists() or prune and any(
         p.name != name for p in ASSETS.glob(f"{src.stem}.*{src.suffix}") if re.fullmatch(rf"{src.stem}\.[0-9a-f]{{10}}\{src.suffix}", p.name))
     if not check:
         for p in ASSETS.glob(f"{src.stem}.*{src.suffix}"):
-            if re.fullmatch(rf"{src.stem}\.[0-9a-f]{{10}}\{src.suffix}", p.name) and p.name != name:
+            if prune and re.fullmatch(rf"{src.stem}\.[0-9a-f]{{10}}\{src.suffix}", p.name) and p.name != name:
                 p.unlink()
         (ASSETS / name).write_bytes(b)
     return name, stale
@@ -124,14 +125,15 @@ def fmt_day(iso):
     return f"{d.strftime('%b')} {d.day}, {d.year}"
 
 
-def page(data_name, meta, js, css, transport_js, hospital_js, financial_js):
+def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js):
     zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
                    )   # locator.js adds a basemap credit only when neither the style nor its TileJSON supplies one
     keys = ("mode", "pmtiles", "font", "light", "dark", "credit")
     cfg = {"data": f"/kidney-centers/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
-           "basemap": {k: TILES[k] for k in keys}, "attribution": attribution,
+           "basemap": {k: TILES[k] for k in keys}, "attribution": attribution.rstrip(" ·"),
+           "financialAssistance": FINANCIAL_ASSISTANCE_ENABLED,
            "population": POPULATION_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
     hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
@@ -154,14 +156,14 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js):
         zlead = (f' Also shown: the {z["transplant"]} hospitals PhilHealth contracts for kidney transplant and the {z["pd"]} hospitals and clinics '
                  f'it contracts for peritoneal dialysis (Z Benefits).')
         zstat = f'<span class="w-stat"><b>{z["transplant"]}</b> transplant</span><span class="w-stat"><b>{z["pd"]}</b> PD</span>'
-        zabout = (f'<p>The Z Benefits list has {z["count"]} facilities and covers kidney transplant, post-kidney transplant (adults and children) and peritoneal dialysis (PD First). Some facilities offer both. It has no phone numbers and only street/city addresses; facilities were mapped by name with OpenStreetMap Nominatim and checked inside their city. DOH-licensed transplant centers without a PhilHealth Z contract are not shown.</p>')
+        zabout = (f'<p>The Z Benefits list has {z["count"]} contracted facilities and covers kidney transplant, post-kidney transplant (adults and children) and peritoneal dialysis (PD First). Some facilities offer both. It has no phone numbers and only street/city addresses; facilities were mapped by name with OpenStreetMap Nominatim and checked inside their city. DOH-licensed transplant centers without a PhilHealth Z contract are not shown.</p>')
     pin = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">'
            '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>')
-    sources = [{"name": "PhilHealth freestanding dialysis clinics", "url": SOURCE_URL, "as_of": meta["as_of"], "checked": meta["checked"]}]
+    sources = [{"name": "PhilHealth-accredited freestanding dialysis clinics", "url": SOURCE_URL, "as_of": meta["as_of"], "checked": meta["checked"]}]
     if z:
         sources.append({"name": "PhilHealth Z Benefits contracted facilities", "url": z["source"], "as_of": z["as_of"], "checked": z["checked"]})
     sources.append({"name": "Protomaps basemap", "url": "https://protomaps.com", "note": '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL) · <a href="https://maplibre.org">MapLibre</a>'})
-    sources.extend(SOURCES_EXTRA)
+    sources.extend(row for row in SOURCES_EXTRA if FINANCIAL_ASSISTANCE_ENABLED or not ("DSWD" in row["name"] or "PCSO" in row["name"]))
     checklist = [
         ('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3l2 5-2 2a16 16 0 0 0 8 8l2-2z"/>', "Call ahead", f'Most map points mark an area, not the clinic’s door. <span class="lc-source-date">{exact:,} of {n:,} points mark the clinic itself</span>'),
         ('<path d="M4 17 20 7M4 7v10h10"/>', "Straight-line distance", "Distances are as the crow flies; the drive is longer."),
@@ -176,23 +178,24 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js):
     hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
 <div class="w-tag">Connect &middot; Kidney centers</div>
 <h1>Find a Kidney <em>Center</em></h1>
-<p class="w-lead">Dialysis clinics accredited by PhilHealth, plus contracted peritoneal dialysis and transplant centers.</p>
+<p class="w-lead">PhilHealth-accredited dialysis clinics, and hospitals PhilHealth contracts for kidney transplant and peritoneal dialysis.</p>
 <details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
 <div class="w-stats"><span class="w-stat"><b>{n:,}</b> clinics</span>{zstat}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
 </div></section>"""
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
-<div class="lc-app" id="lc-app">
+<div class="lc-app" id="lc-app" data-sheet="peek">
   <div class="lc-bar" id="lc-bar">
     <form class="lc-search" role="search" onsubmit="return false">
       <label class="lc-vh" for="lc-q">Search clinics by name, city, province or region</label>
       <input class="lc-q" id="lc-q" type="search" placeholder="Search a city, province or clinic name" autocomplete="off" enterkeyhint="search">
       <button type="button" class="lc-near" id="lc-near" aria-pressed="false">{pin}Near me</button>
     </form>
+    <div id="lc-phone-filters">
     <div class="lc-chips" role="group" aria-label="Services">
-      <button type="button" class="lc-chip hd" id="lc-hd" aria-pressed="true"><i aria-hidden="true"></i>Hemodialysis</button>
-      <button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD</button>
-      <button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Transplant</button>
+      <button type="button" class="lc-chip hd" id="lc-hd" aria-pressed="true"><i aria-hidden="true"></i>Accredited HD clinics</button>
+      <button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>Contracted PD</button>
+      <button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Contracted transplant</button>
     </div>
     <div class="lc-filters" role="group" aria-label="Filters">
       <details class="lc-more" id="lc-more"><summary>More filters</summary><div class="lc-more-in">
@@ -205,13 +208,15 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js):
       </div></details>
       <button type="button" class="lc-clear" id="lc-clear">Clear</button>
     </div>
+    </div>
   </div>
   <a class="lc-skip" href="#lc-listhead">Skip the map</a>
   <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">
     <div id="lc-map"></div>
     <div class="lc-layers" id="lc-layers" hidden></div>
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
-    <div class="lc-legend" aria-hidden="true"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
+    <button type="button" class="lc-btn lc-key" aria-expanded="false" aria-controls="lc-key-content">Key</button>
+    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
   </div>
   <section class="lc-panel" id="lc-panel" aria-label="Clinic list">
     <button type="button" class="lc-grab" id="lc-grab" aria-controls="lc-panel" aria-expanded="true" aria-label="Show more of the list"><span id="lc-peek"></span></button>
@@ -278,6 +283,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js):
     css_tags = f'<link rel="stylesheet" href="/assets/{css}">\n' + tcss
     cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
     tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
+            f'<script src="/assets/{atlas_js}" defer></script>\n'
             f'<script src="/assets/{js}" defer></script>\n'
             f'<script src="/assets/{transport_js}" defer></script>\n'
             f'<script src="/assets/{financial_js}" defer></script>\n'
@@ -299,8 +305,9 @@ def main():
     transport_js, transport_stale = fingerprint(ASSETS / "locator-transport.js", check)
     hospital_js, hospital_stale = fingerprint(ASSETS / "locator-hospital-context.js", check)
     financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
-    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js)
-    stale = s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    atlas_js, atlas_stale = fingerprint(ASSETS / "atlas-tools.js", check, prune=False)
+    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js)
+    stale = atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)

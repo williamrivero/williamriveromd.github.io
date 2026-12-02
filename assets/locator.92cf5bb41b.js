@@ -271,7 +271,51 @@
   }
 
   // ── list ──────────────────────────────────────────────────────────────────────────────────────────────────
-  var renderToken = 0;
+  var rowHeight = 208, overscan = 3, listStart = -1, listEnd = -1;
+  var listScroll = el.list.parentElement;
+  function renderWindow(force) {
+    var res = state.results, start = Math.max(0, Math.floor(listScroll.scrollTop / rowHeight) - overscan);
+    var end = Math.min(res.length, Math.ceil((listScroll.scrollTop + listScroll.clientHeight) / rowHeight) + overscan);
+    if (!force && start === listStart && end === listEnd) return;
+    var active = document.activeElement, focused = active && active.closest("#lc-list .lc-open");
+    // Keep a focused row mounted during pointer scrolling, without mounting intervening rows.
+    var focusId = focused && focused.dataset.id;
+    var indices = []; for (var i = start; i < end; i++) indices.push(i);
+    var fi = focusId ? res.findIndex(function (c) { return c.id === focusId; }) : -1;
+    if (fi >= 0 && indices.indexOf(fi) < 0) indices.push(fi);
+    indices.sort(function (a, b) { return a - b; });
+    var nodes = new Map(Array.from(el.list.children).map(function (n) { return [n.dataset.id, n]; }));
+    var fragment = document.createDocumentFragment();
+    indices.forEach(function (i) {
+      var c = res[i], row = nodes.get(c.id);
+      if (!row) { var holder = document.createElement("ol"); holder.innerHTML = rowHtml(c); row = holder.firstChild; }
+      row.style.top = (i * rowHeight) + "px";
+      row.setAttribute("aria-posinset", i + 1); row.setAttribute("aria-setsize", res.length);
+      row.querySelector("button").setAttribute("aria-current", c.id === state.selected ? "true" : "false");
+      fragment.appendChild(row);
+    });
+    el.list.replaceChildren(fragment); el.list.style.height = (res.length * rowHeight) + "px";
+    if (focused && document.contains(focused)) focused.focus({preventScroll: true});
+    listStart = start; listEnd = end;
+  }
+  function revealRow(id, focus) {
+    var i = state.results.findIndex(function (c) { return c.id === id; });
+    if (i < 0) return;
+    listScroll.scrollTop = i * rowHeight; renderWindow(true);
+    if (focus) { var row = el.list.querySelector('[data-id="' + id + '"] button'); if (row) row.focus({preventScroll: true}); }
+  }
+  listScroll.addEventListener("scroll", function () { renderWindow(false); }, {passive: true});
+  if (window.ResizeObserver) new ResizeObserver(function () { renderWindow(true); }).observe(listScroll);
+  el.list.addEventListener("keydown", function (e) {
+    var button = e.target.closest(".lc-open"); if (!button) return;
+    var i = state.results.findIndex(function (c) { return c.id === button.dataset.id; }), next = i;
+    if (e.key === "ArrowDown" || (e.key === "Tab" && !e.shiftKey)) next++;
+    else if (e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) next--;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = state.results.length - 1;
+    else return;
+    if (next >= 0 && next < state.results.length) { e.preventDefault(); revealRow(state.results[next].id, true); }
+  });
   function rowHtml(c) {
     var d = c._d != null ? '<span class="lc-dist">' + fmtKm(c._d) + ' <span class="lc-sl">straight-line</span></span>' : "";
     return '<li class="lc-row" data-id="' + c.id + '"><button type="button" class="lc-open" data-id="' + c.id + '">' +
@@ -283,7 +327,7 @@
       (isPrecise(c) ? "" : '<span class="lc-approx">approximate location</span>') + d + "</span></button></li>";
   }
   function renderList(note) {
-    var res = state.results, token = ++renderToken;
+    var res = state.results;
     el.list.innerHTML = "";
     var parts = [];
     if (state.q) parts.push("matching “" + state.q + "”");
@@ -303,15 +347,7 @@
       el.msg.innerHTML = "<p>" + esc(note) + "</p>";
     }
     announce(head + (note ? ". " + note : ""));
-    var i = 0;
-    function batch() {
-      if (token !== renderToken) return;
-      var html = "";
-      for (var n = 0; n < 150 && i < res.length; n++, i++) html += rowHtml(res[i]);
-      el.list.insertAdjacentHTML("beforeend", html);
-      if (i < res.length) requestAnimationFrame(batch);
-    }
-    batch();
+    listScroll.scrollTop = 0; renderWindow(true);
     updateSheetPeek();
   }
 
@@ -376,10 +412,12 @@
     opts = opts || {};
     if (!opts.fromHistory) {
       var url = location.pathname + "?c=" + id;
-      if (state.selected) history.replaceState({ c: id }, "", url); else history.pushState({ c: id }, "", url);
+      if (phoneMq.matches && (!history.state || !history.state.lcSheet)) history.pushState({ lcSheet: true }, "", location.pathname);
+      if (state.selected) history.replaceState({ c: id, lcSheet: true }, "", url); else history.pushState({ c: id, lcSheet: true }, "", url);
     }
     if (!state.selected) lastFocus = document.activeElement;
     state.selected = id;
+    revealRow(id, false);
     refreshMarkers();
     state.stack = null;
     if (state.here) c._d = km(state.here, c);
@@ -393,13 +431,13 @@
     cardCallbacks.forEach(function (fn) { fn(c); });
     el.card.hidden = false;
     el.panel.classList.add("lc-has-card");
-    setSheet(phoneMq.matches ? "full" : null);
+    setSheet(phoneMq.matches ? "half" : null);
     var h = $("lc-cn");
-    if (h) h.focus({ preventScroll: false });
+    if (h) h.focus({ preventScroll: true });
     el.card.scrollTop = 0;
     highlight(id, true);
-    if (map && mapReady && !opts.noFly) {
-      var z = Math.max(map.getZoom(), isPrecise(c) ? 15 : 13);
+    if (map && mapReady && (!opts.noFly || phoneMq.matches)) {
+      var z = opts.noFly ? map.getZoom() : Math.max(map.getZoom(), isPrecise(c) ? 15 : 13);
       var o = { center: [c.x, c.y], zoom: z, padding: mapPadding() };
       if (reduce) map.jumpTo(o); else map.easeTo(o);
     }
@@ -408,6 +446,7 @@
   }
   function closeCard(fromHistory) {
     if (!state.selected) return;
+    var closedId = state.selected;
     state.selected = null;
     refreshMarkers();
     delete el.card.dataset.centerId; // Financial assistance: clear hospital identity.
@@ -415,9 +454,10 @@
     el.panel.classList.remove("lc-has-card");
     highlight(null, true);
     document.title = CFG.title;
-    if (!fromHistory) history.pushState({}, "", location.pathname);
+    if (!fromHistory) { if (phoneMq.matches && history.state && history.state.lcSheet) history.back(); else history.pushState({}, "", location.pathname); }
     var back = lastFocus && document.contains(lastFocus) ? lastFocus : el.listhead;
     if (back) back.focus();
+    revealRow(closedId, true);
     setSheet(phoneMq.matches ? "half" : null);
   }
 
@@ -438,39 +478,83 @@
   }
 
   // ── phone bottom sheet: peek / half / full ────────────────────────────────────────────────────────────────
-  var sheet = "half";
+  var sheet = "peek", sheetHeight = 0;
+  function sheetOffset(s) {
+    return s === "closed" ? sheetHeight : s === "peek" ? Math.max(0, sheetHeight - 112) : s === "half" ? sheetHeight * .48 : 0;
+  }
   function setSheet(s) {
-    if (!phoneMq.matches) { app.removeAttribute("data-sheet"); return; }
+    if (!phoneMq.matches) { app.removeAttribute("data-sheet"); el.panel.style.transform = ""; return; }
     if (s) sheet = s;
     app.setAttribute("data-sheet", sheet);
+    el.panel.style.transform = "";
+    el.panel.inert = sheet === "closed";
     el.grab.setAttribute("aria-label", sheet === "full" ? "Show more map" : "Show more of the list");
-    el.grab.setAttribute("aria-expanded", sheet === "peek" ? "false" : "true");
+    el.grab.setAttribute("aria-expanded", sheet === "peek" || sheet === "closed" ? "false" : "true");
+  }
+  function openList() {
+    if (!phoneMq.matches) return;
+    if (!history.state || !history.state.lcSheet) history.pushState({ lcSheet: true }, "", location.pathname);
+    setSheet("half");
   }
   function updateSheetPeek() {
     var p = $("lc-peek");
-    if (p) p.textContent = el.count.textContent;
+    var visible = state.results;
+    if (map && mapReady) { var bounds = map.getBounds(); visible = visible.filter(function (c) { return bounds.contains([c.x, c.y]); }); }
+    if (p) p.textContent = visible.length.toLocaleString("en-US") + " centers in this area";
   }
   function sheetDrag() {
-    var startY = null, startState = null, moved = false;
+    var drag = null, frame = 0, pending = 0, skip = false;
+    function paint() { frame = 0; el.panel.style.transform = "translate3d(0," + pending + "px,0)"; }
+    function finish(e) {
+      if (!drag) return;
+      e.stopPropagation();
+      var d = drag; drag = null;
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      el.panel.classList.remove("lc-dragging");
+      if (d.moved && e.type !== "pointercancel") {
+        var projected = pending + d.velocity * 180;
+        var stops = ["full", "half", "peek"];
+        var next = stops.reduce(function (best, v) { return Math.abs(sheetOffset(v) - projected) < Math.abs(sheetOffset(best) - projected) ? v : best; }, "peek");
+        if (!history.state || !history.state.lcSheet) history.pushState({ lcSheet: true }, "", location.pathname);
+        setSheet(next); skip = true;
+      } else { setSheet(sheet); }
+    }
     el.grab.addEventListener("pointerdown", function (e) {
-      if (!phoneMq.matches) return;
-      startY = e.clientY; startState = sheet; moved = false;
-      try { el.grab.setPointerCapture(e.pointerId); } catch (err) {}
+      if (!phoneMq.matches || e.button !== 0) return;
+      e.preventDefault(); e.stopPropagation();
+      // Geometry is read once at gesture start; pointermove only schedules a transform write.
+      sheetHeight = el.panel.offsetHeight;
+      drag = { y: e.clientY, last: e.clientY, time: e.timeStamp, offset: sheetOffset(sheet), velocity: 0, moved: false };
+      pending = drag.offset; skip = false;
+      el.panel.classList.add("lc-dragging");
+      el.grab.setPointerCapture(e.pointerId);
     });
-    el.grab.addEventListener("pointermove", function (e) { if (startY != null && Math.abs(e.clientY - startY) > 8) moved = true; });
-    el.grab.addEventListener("pointerup", function (e) {
-      if (startY == null) return;
-      var dy = e.clientY - startY; startY = null;
-      if (!moved) return;
-      var order = ["peek", "half", "full"], i = order.indexOf(startState);
-      if (dy < -40) i = Math.min(2, i + (dy < -220 ? 2 : 1));
-      else if (dy > 40) i = Math.max(0, i - (dy > 220 ? 2 : 1));
-      setSheet(order[i]);
-      el.grab._skip = true;
+    el.grab.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      e.preventDefault(); e.stopPropagation();
+      var dt = Math.max(1, e.timeStamp - drag.time);
+      drag.velocity = (e.clientY - drag.last) / dt;
+      drag.last = e.clientY; drag.time = e.timeStamp;
+      if (Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
+      pending = Math.max(0, Math.min(sheetOffset("peek"), drag.offset + e.clientY - drag.y));
+      if (!frame) frame = requestAnimationFrame(paint);
     });
+    el.grab.addEventListener("pointerup", finish);
+    el.grab.addEventListener("pointercancel", finish);
     el.grab.addEventListener("click", function () {
-      if (el.grab._skip) { el.grab._skip = false; return; }
+      if (skip) { skip = false; return; }
+      if (!history.state || !history.state.lcSheet) history.pushState({ lcSheet: true }, "", location.pathname);
       setSheet(sheet === "peek" ? "half" : sheet === "half" ? "full" : "peek");
+    });
+    ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "wheel"].forEach(function (type) {
+      el.panel.addEventListener(type, function (e) { e.stopPropagation(); }, { passive: true });
+    });
+    window.addEventListener("atl:list", openList);
+    var key = document.querySelector(".lc-key");
+    key.addEventListener("click", function () {
+      var on = key.getAttribute("aria-expanded") !== "true";
+      key.setAttribute("aria-expanded", String(on));
+      document.querySelector(".lc-legend").classList.toggle("lc-key-open", on);
     });
   }
 
@@ -478,7 +562,11 @@
   function isDark() { return /(^|\s)dark(\s|$)/.test(document.documentElement.getAttribute("data-theme") || ""); }
   function styleUrl() { return isDark() ? BASEMAP.dark : BASEMAP.light; }
   function mapPadding() {
-    if (phoneMq.matches) return { top: 20, bottom: Math.round(el.panel.getBoundingClientRect().height * 0.55), left: 20, right: 20 };
+    if (phoneMq.matches) {
+      var height = el.panel.offsetHeight;
+      var covered = sheet === "half" ? height * .52 : sheet === "full" ? height - 100 : sheet === "peek" ? 112 : 0;
+      return { top: 20, bottom: Math.min(Math.round(covered + 20), Math.max(20, el.map.clientHeight - 100)), left: 20, right: 20 };
+    }
     return { top: 40, bottom: 40, left: 40, right: 40 };
   }
   function loadScript(src) {
@@ -623,7 +711,7 @@
         return credit.replace(/(?:©\s*)?<a\b[^>]*href=["'][^"']*openstreetmap\.org[^"']*["'][^>]*>.*?<\/a>(?:\s*\(ODbL\))?/gi, function (link) {
           if (osmSeen) return "";
           osmSeen = true; return link;
-        });
+        }).replace(/^[\s·|]+|[\s·|]+$/g, "");
       }).filter(function (credit, i, all) { return credit && all.indexOf(credit) === i; });
       var text = JSON.stringify(credits);
       if (attrib && text === attribText) return;
@@ -642,7 +730,7 @@
     // Overlay fill layers must use beforeId "clusters" so markers stay on top.
     overlayCallbacks.forEach(function (fn) { fn(map); });
   }
-  window.RCMLocator = { map: function () { return map; }, setOverlayCredit: setOverlayCredit,
+  window.RCMLocator = { financialAssistance: CFG.financialAssistance === true, map: function () { return map; }, setOverlayCredit: setOverlayCredit,
     // Hospital context extension; independent of map availability.
     onCard: function (fn) { cardCallbacks.push(fn); if (state.selected && BYID[state.selected]) fn(BYID[state.selected]); },
     onLayers: function (fn) { overlayCallbacks.push(fn); if (map && mapReady) { fn(map); topLayers(); } } };
@@ -726,7 +814,7 @@
       '<div id="lc-pop-legend" class="lc-pop-legend" aria-label="Population legend"></div>' +
       '<p class="lc-pop-note">A rough guide to access, not a measure of need. Clinics near borders also serve neighboring areas. Counts clinics, not machines or slots.</p>' +
       '<button type="button" class="lc-linkbtn" id="lc-pop-center">Area at map center</button></div></div>');
-    function place() { (phoneMq.matches ? el.bar : el.map.parentNode).appendChild(slot); }
+    function place() { (phoneMq.matches ? $("lc-phone-filters") : el.map.parentNode).appendChild(slot); }
     place(); phoneMq.addEventListener("change", place);
     $("lc-pop-toggle").addEventListener("click", function () {
       popOn = !popOn;
@@ -832,6 +920,11 @@
     } catch (e) {
       mapMessage("Your browser cannot show the map. The list still works."); return;
     }
+    // Register missing decorative basemap icons synchronously, including townhall.
+    // The public style endpoint rejected retrieval (HTTP 403); retain its dated URL.
+    map.on("styleimagemissing", function (e) {
+      if (!map.hasImage(e.id)) map.addImage(e.id, {width: 1, height: 1, data: new Uint8Array(4)});
+    });
     map.touchZoomRotate.disableRotation();
     map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
     setAttribution();
@@ -922,6 +1015,7 @@
     });
     var moveT = null;
     map.on("moveend", function () {
+      updateSheetPeek();
       if (!state.areaOnly) return;
       clearTimeout(moveT);
       moveT = setTimeout(function () { update({ keepMap: true }); }, 150);
@@ -1045,14 +1139,16 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && (state.selected || state.stack) && !e.defaultPrevented) {
         if (state.selected) closeCard(); else closeStack();
+      } else if (e.key === "Escape" && phoneMq.matches && sheet !== "closed") {
+        if (history.state && history.state.lcSheet) history.back(); else setSheet("closed");
       }
     });
     window.addEventListener("popstate", function () {
       var m = /[?&]c=([0-9a-f]{6,12})/.exec(location.search);
-      if (m && BYID[m[1]]) openCard(m[1], { fromHistory: true }); else closeCard(true);
+      if (m && BYID[m[1]]) openCard(m[1], { fromHistory: true }); else { closeCard(true); if (phoneMq.matches) setSheet(history.state && history.state.lcSheet ? "half" : "closed"); }
     });
     sheetDrag();
-    var onMq = function () { setSheet(state.selected ? "full" : "half"); if (map) map.resize(); };
+    var onMq = function () { el.panel.inert = false; setSheet(state.selected ? "half" : "peek"); if (map) map.resize(); };
     if (phoneMq.addEventListener) phoneMq.addEventListener("change", onMq); else phoneMq.addListener(onMq);
     if (window.ResizeObserver) new ResizeObserver(function () {
       app.style.setProperty("--lc-bar-h", el.bar.offsetHeight + "px");
@@ -1095,13 +1191,16 @@
     options(el.region, META.regions.filter(function (r) { return EVERY.some(function (c) { return c.r === r; }); }), "All regions");
     refreshSelects();
     wire();
-    setSheet("half");
+    setSheet("peek");
     app.style.setProperty("--lc-bar-h", el.bar.offsetHeight + "px");
     app.classList.add("lc-ready");
     var m = /[?&]c=([0-9a-f]{6,12})/.exec(location.search);
     update();
     if (m) {
-      if (BYID[m[1]]) openCard(m[1], { fromHistory: true });
+      if (BYID[m[1]]) {
+        if (phoneMq.matches) { history.replaceState({ lcSheet: true }, "", location.pathname); history.pushState({ lcSheet: true, c: m[1] }, "", location.pathname + "?c=" + m[1]); }
+        openCard(m[1], { fromHistory: true });
+      }
       else {
         el.msg.hidden = false;
         el.msg.innerHTML = "<p><b>That clinic is not on PhilHealth’s latest list</b> (" + esc(fmtDate(META.as_of)) +

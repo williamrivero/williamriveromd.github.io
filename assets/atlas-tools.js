@@ -15,7 +15,8 @@
   if (window.__atlTools) return; window.__atlTools = 1;
   var D = document, H = D.documentElement;
   var path = location.pathname;
-  var PAGE = /nephrology-atlas-3d/.test(path) ? '3d' : /nephrology-atlas-videos/.test(path) ? 'va' : /nephrology-atlas-(radiology|pathology)/.test(path) ? 'rx' : 'atlas';
+  var LOCATOR = !!D.getElementById('lc-cfg');
+  var PAGE = LOCATOR ? 'locator' : /nephrology-atlas-3d/.test(path) ? '3d' : /nephrology-atlas-videos/.test(path) ? 'va' : /nephrology-atlas-(radiology|pathology)/.test(path) ? 'rx' : 'atlas';
 
   var CSS = ''
     + '.atl-theme{position:fixed;right:20px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(15,30,46,.15);background:#fff;color:#1e2a38;display:grid;place-items:center;cursor:pointer;z-index:900;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:0}'
@@ -214,6 +215,7 @@
 
   /* ── 3. drawers on smaller screens ────────────────────────────────────────────────────── */
   var CONF = {
+    locator: { bp: 640, phoneOnly: true, keepOpen: true, color: '#1f3864', l: ['#lc-phone-filters', 'Filters', '28%'], action: ['List', function () { window.dispatchEvent(new CustomEvent('atl:list')); }] },
     atlas: { bp: 1024, color: '#3b1f4a', l: ['.atlas-sidebar', 'Categories', '28%'], gut: '.al-wrap' },
     rx: { bp: 1180, color: '#3b2a6e', l: ['.rx-list', 'Cases', '52%'], r: ['.rx-info', 'Findings', '52%'],
           rOk: function () { var r = D.getElementById('rx'); return !r || r.classList.contains('rx-mode-explore'); } },
@@ -232,7 +234,7 @@
   // Touch tablets get the drawers at any width (Nov 30 2026, Dr. Rivero: on a tablet "the panels are able to scroll vertically
   // without any anchors"): a pinned side panel that scrolls on its own drifts and paints badly in iPad Safari, and an
   // iPad Pro is wider than the 1180 px breakpoint. A drawer is fixed to the screen edge, so it is always anchored.
-  function mq() { return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
+  function mq() { if (CONF.phoneOnly) return window.matchMedia('(max-width:640px)').matches; return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
   function closeAll() { Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) s.el.classList.remove('atl-open'); s.tab.setAttribute('aria-expanded', 'false'); s.pb.setAttribute('aria-expanded', 'false'); }); if (scrim) scrim.classList.remove('atl-open'); if (xbtn) xbtn.className = 'atl-x'; H.classList.remove('atl-lock'); }
   function open(k) {
     var s = sides[k]; if (!s || !s.on) return; closeAll();
@@ -290,6 +292,7 @@
     pill = D.createElement('div'); pill.className = 'atl-pill'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Panels');
     pill.style.setProperty('--atl-c', CONF.color); D.body.appendChild(pill);
     side('l', CONF.l); if (CONF.r) side('r', CONF.r);
+    if (CONF.action) { var action = D.createElement('button'); action.type = 'button'; action.textContent = '· ' + CONF.action[0]; action.addEventListener('click', function () { closeAll(); CONF.action[1](); }); pill.appendChild(action); }
     D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); closeAll(); } }, true);
     // picking a category, case or model closes the left drawer, so the image is in view straight away
     // a timestamp in the lesson notes (right drawer) jumps the video: close the drawer so the video is in view
@@ -298,6 +301,7 @@
       if (e.target.closest && e.target.closest('.va-ts')) setTimeout(closeAll, 140);
     });
     D.addEventListener('click', function (e) {
+      if (CONF.keepOpen) return;
       var l = sides.l; if (!l || !l.on || !l.el || !l.el.classList.contains('atl-open')) return;
       var t = e.target.closest && e.target.closest('button,a'); if (!t || !l.el.contains(t)) return;
       setTimeout(closeAll, 140);
@@ -312,6 +316,7 @@
   function init() {
     addCss();
     if (PAGE === 'atlas') themeBtn();
+    if (LOCATOR) { drawers(); return; }
     scanHosts(); drawers();
     if (window.MutationObserver) new MutationObserver(scanHosts).observe(D.body, { childList: true });
   }
