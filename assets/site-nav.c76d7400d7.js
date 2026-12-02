@@ -35,6 +35,7 @@
     calculators: { label: "Calculators", hint: "Clinical calculators",     icon: '<rect x="5" y="2.8" width="14" height="18.4" rx="2.2"/><path d="M8.5 6.8h7"/><path d="M8.6 11h.01M12 11h.01M15.4 11h.01M8.6 14.4h.01M12 14.4h.01M15.4 14.4h.01M8.6 17.8h.01M12 17.8h.01M15.4 17.8h.01" stroke-width="2.6"/>' },
     drugs:       { label: "Drug Index",  hint: "Philippine drug monographs",               icon: '<path d="M10.4 3.9a5 5 0 0 1 7.1 7.1l-6.9 6.9a5 5 0 0 1-7.1-7.1z"/><path d="m7 7.3 6.9 6.9"/>' },
     academy:     { label: "Academy",     hint: "Training for every role in kidney care", icon: '<path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11.2v4.6c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.6"/><path d="M21.5 9v5.5"/>' },
+    whyfree:     { label: "Why it's free", hint: "A word from the author on funding, ties and accuracy", icon: '<path d="M4 4h16v13H8l-4 4z"/><path d="M8 8h8M8 12h6"/>' },
     about:       { label: "About",       hint: "Clinics, schedules and appointments", icon: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>' },
     emergency:   { label: "Emergency Readiness", hint: "Resuscitation and disaster training, quick cards", icon: '<path d="M2.5 12.5h4l2-5 3.5 10 2.5-7 1.5 2h5.5"/>' },
     videos:      { label: "Videos",      hint: "Short how-to explainers for every tool",     icon: '<rect x="2.8" y="5" width="18.4" height="14" rx="2.4"/><path d="M10 9.2v5.6l4.8-2.8z"/>' },
@@ -47,7 +48,7 @@
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Review",  items: [["drugs", 1], ["calculators", 1], ["handouts", 1]] },   // Handouts moved from Broaden (Dr. Rivero, Dec 1 2026: clinician and patient tools)
-    { id: "connect", title: "Connect", items: [["about", 0], ["review", 0], ["videos", 0], ["updates", 0]] }   // What's new (Dr. Rivero, Nov 30 2026)
+    { id: "connect", title: "Connect", items: [["about", 0], ["review", 0], ["videos", 0], ["updates", 0], ["whyfree", 1]] }   // What's new (Dr. Rivero, Nov 30 2026)
   ];
 
   function keyOf(href) {
@@ -63,6 +64,7 @@
     if (/^\/drugs(\/|$)/.test(p)) return "drugs";
     if (/^\/paratus(\/|$)/.test(p) || /^\/academy\/(emergency-readiness|emergency-cards|resuscitation-lab|disaster-preparedness)/.test(p)) return "emergency";
     if (/^\/academy(\/|$)/.test(p)) return "academy";
+    if (/^\/why-free$/.test(p)) return "whyfree";
     if (/^\/about$/.test(p)) return "about";
     if (/^\/review(-admin)?$/.test(p)) return "review";
     if (/^\/watch(\/|$)/.test(p)) return "videos";
@@ -87,6 +89,7 @@
   hrefs.physiology = "/guides/normal-kidney-physiology";   // course home (Dr. Rivero, Nov 30 2026); the row may still link the Module 0 tour
   hrefs.journal = "/journal-club/";
   hrefs.handouts = "/downloads/";                         // menu only: the Handouts landing page (Dr. Rivero, Dec 1 2026; was /guides/#sec-downloads)                     // menu only (Dr. Rivero, Nov 30 2026)
+  hrefs.whyfree = "/why-free";
   hrefs.updates = "/updates";                           // What's new, menu only (Dr. Rivero, Nov 30 2026)
   hrefs.videos = "/watch/";                             // menu only (Dr. Rivero, Nov 29 2026)
   hrefs.emergency = "/academy/emergency-readiness";     // menu only (Dr. Rivero, Nov 28 2026)
