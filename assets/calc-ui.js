@@ -243,7 +243,7 @@
       return dt.toISOString().slice(0, 10) + (m[2] || '');
     }
     function captureSample() {
-      var results = $$('.calc-result-box, [id$="result"], [id$="out"], [id$="output"], .out, .mgc-out, [aria-live]', root).filter(function (e) { return !e.querySelector('input, select, textarea') && !e.closest('.cs-bar, .cv-acts'); });
+      var results = $$('.calc-result-box, [id$="result"], [id$="results"], [id$="out"], [id$="output"], .out, .mgc-out, [aria-live]', root).filter(function (e) { return !e.querySelector('input, select, textarea') && !e.closest('.cs-bar, .cv-acts'); });
       resultState = results.filter(function (e) { return !results.some(function (p) { return p !== e && p.contains(e); }); }).map(function (e) { return { el: e, html: e.innerHTML, cls: e.className, style: e.getAttribute('style'), hidden: e.hidden }; });
       if (root.rcmSample && root.rcmSample.capture) hookState = root.rcmSample.capture();
       $$('input, select, textarea', root).forEach(remember);
