@@ -91,6 +91,8 @@ def anchors(text):
 
 
 def patch(text):
+    if 'id="why-free"' in text:
+        return text, "excluded-bespoke-page"
     if MARK not in text:
         return text, "no-share"
     base = OLD_SLOT.sub("", OLD_CSS.sub("", text))
@@ -117,7 +119,7 @@ def main():
     for d in DIRS:
         files += sorted((ROOT / d).glob("*.html"))
     if a.guide:
-        files = [f for f in files if f.name == a.guide]
+        files = [ROOT / a.guide] if (ROOT / a.guide).is_file() else [f for f in files if f.name == a.guide]
     counts, odd = {}, []
     for f in files:
         text = f.read_text(encoding="utf-8")

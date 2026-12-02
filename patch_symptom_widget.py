@@ -54,6 +54,7 @@ GOOD = "assets/symptom-"   # substring every widget tag carries (kept for import
 BROKEN = '../js/symptom-checker-widget.js'
 
 SKIP_EXACT = {
+    "why-free.html",  # bespoke signed letter, no floating guide controls
     "index.html", "symptom-checker.html", "calculators.html",
     "ckd-dri-calculator.html", "dyslipidemia-management-tool.html",
     "nephrology-atlas.html", "nephrology-atlas-illustrations.html", "nephrology-atlas-3d.html", "prostate-panel-interpreter.html",
@@ -132,6 +133,8 @@ def fingerprint(assets: Path, dry_run: bool) -> str:
 
 
 def patch_guide(path: Path, dry_run: bool) -> str:
+    if path.name == "why-free.html":
+        return "excluded-bespoke-page"
     text = path.read_text(encoding="utf-8")
     found = TAG_RE.findall(text)
     if found:

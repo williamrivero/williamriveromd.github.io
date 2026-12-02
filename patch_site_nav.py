@@ -104,6 +104,9 @@ def reorder(nav_inner: str) -> str:
 
 
 def patch_text(text: str, tag: str):
+    # Preserve bespoke navigation layout while refreshing its shared runtime.
+    if 'id="why-free"' in text:
+        return TAG_RE.sub(lambda m: tag, text)
     m = HEADER_RE.search(text)
     if not m:
         return text
@@ -142,12 +145,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--page", help="Check or refresh a single repository-relative page")
     args = ap.parse_args()
     dry = args.dry_run or args.check
     tag = script_tag()
     asset_changed = write_asset(dry)
     changed = 0
-    for p in pages():
+    for p in ([ROOT / args.page] if args.page else pages()):
         t = p.read_text(encoding="utf-8")
         n = patch_text(t, tag)
         if n != t:

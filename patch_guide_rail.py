@@ -70,6 +70,8 @@ def fingerprint(assets: Path, dry_run: bool) -> str:
 
 
 def patch_guide(path: Path, dry_run: bool) -> str:
+    if path.name == "why-free.html":
+        return "excluded-bespoke-page"
     text = path.read_text(encoding="utf-8")
     found = TAG_RE.findall(text)
     if found:

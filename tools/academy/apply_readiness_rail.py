@@ -36,6 +36,8 @@ def rail_tag():
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    dry = "--dry-run" in argv or "--check" in argv
     tag = rail_tag()
     changed = 0
     for f in sorted(ACADEMY.glob("*.html")):
@@ -55,8 +57,11 @@ def main(argv=None):
             text = RAIL_RE.sub(tag, text)
         if text != old:
             changed += 1
-            f.write_text(text, encoding="utf-8")
-    print(f"apply_readiness_rail: {changed} page(s) updated")
+            if not dry:
+                f.write_text(text, encoding="utf-8")
+    print(f"apply_readiness_rail: {changed} page(s) {'would change' if dry else 'updated'}")
+    if "--check" in argv and changed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -331,3 +331,6 @@ html:has(#why-free.signed-letter) .site-header .rcm-dg.open .rcm-dt{background:c
 @font-face{font-family:'Letter Serif Fallback';src:local('Georgia');size-adjust:95.6%}
 #why-free :is(h1,h2,h3,.letter-stat-number,.letter-pull,.why-quote){font-family:'Newsreader','Letter Serif Fallback',Georgia,serif}
 #why-free .letter-pledges>li::before{font-family:'Newsreader','Letter Serif Fallback',Georgia,serif}
+
+/* Slightly larger editorial emphasis; balanced at narrow phone widths. */
+@media screen{html:has(#why-free) #why-free .letter-pull{font-size:clamp(20.1875px,calc(.35625vw + 19px),21.375px)!important;text-wrap:balance}}

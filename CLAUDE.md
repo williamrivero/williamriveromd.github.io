@@ -24,6 +24,10 @@ site-wide master-CSS code comments owned by `patch_master_css.py`.)
 
 `renalcarematters.com` is a static patient-education website for Dr. William Gregory M. Rivero, MD (Nephrology, Internal Medicine, Philippines). It consists of ~90 standalone HTML guides on kidney disease topics and a homepage (`index.html`), served by Cloudflare Pages with no server-side component. The repo is named `williamriveromd.github.io` for historical reasons only — that name is unrelated to the live domain.
 
+## Unique /why-free design
+
+`why-free.html` is a unique signed-letter page: its own header colors, burgundy palette, maple-leaf and pen animations, and JavaScript-only thank-you intro. Preserve its layout, typography, custom share reservation, and complete letter text; never reset it to the house template. Shared infrastructure and proof-count updates should still run.
+
 ## Development commands
 
 The site is a pure static bundle served by Cloudflare Pages — there is no
