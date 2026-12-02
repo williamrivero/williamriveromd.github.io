@@ -2777,6 +2777,10 @@ def load_registry(data_dir: Path) -> list[dict]:
         if isinstance(rec, dict) and ws(reg).upper() not in have and ws(rec.get("generic_slug")):
             products.append(dict(rec, pending_renewal=True))
     products = [p for p in products if not ws(p.get("registration_number")).upper().startswith("VR-")]
+    # A registration renumbered by the FDA (build_registry.py, data/drugs/registry_renumbered.json) is shown once,
+    # under its current number; the old number is listed on that row.
+    have = {ws(p.get("registration_number")).upper() for p in products}
+    products = [p for p in products if ws(p.get("renumbered_to")).upper() not in have or not ws(p.get("renumbered_to"))]
     manifest_path = data_dir / "ph_insert_sources.json"
     return apply_insert_sources(products, load_insert_sources(manifest_path)) if manifest_path.exists() else products
 
@@ -3475,7 +3479,11 @@ def render_products(slug, g, products, today, also: str = "") -> str:
             f'<td data-label="Reg. no." class="dd-reg"><div>{esc(ws(p.get("registration_number")))}</div></td>'
             f'<td data-label="Valid until" data-sort="{exp.isoformat() if exp else ""}"><div>{esc(us_date_str(p.get("expiry_date"), True)) or "—"}'
             + (f'<span class="dd-sub dd-past">{esc(ws(p.get("renewal_note")) or "Pending FDA license renewal")}</span>' if p.get("pending_renewal")
-               else '<span class="dd-sub dd-past">Past listed date</span>' if past else "") + "</div></td>"
+               else '<span class="dd-sub dd-past">Past listed date</span>' if past else "")
+            + (f'<span class="dd-sub">Not in the FDA list retrieved {esc(us_date_str(p["missed_in_crawl"], True))}; verify on the portal</span>'
+               if ws(p.get("missed_in_crawl")) else "")
+            + (f'<span class="dd-sub">Previously registered as {esc(", ".join(p["renumbered_from"]))}</span>'
+               if p.get("renumbered_from") else "") + "</div></td>"
             f'<td data-label="Package insert"><div>{pi_html or "Philippine package insert not yet linked"}</div></td></tr>')
     opts = "".join(f'<option value="{esc(c)}">{esc(CLASS_LABEL.get(c, c))} ({n})</option>'
                    for c, n in sorted(classes.items(), key=lambda kv: -kv[1]) if c)
