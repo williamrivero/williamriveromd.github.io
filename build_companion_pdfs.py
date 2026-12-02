@@ -15,6 +15,8 @@ Usage:
 
 Requires: weasyprint  (pip install weasyprint)
 Files beginning with "_" (e.g. _companion-style.css) are partials and skipped.
+A companion may opt into native AcroForm fields with
+<meta name="pdf-forms" content="true"> in its HTML head.
 """
 import sys
 from pathlib import Path
@@ -32,6 +34,11 @@ def companions():
 def build(html_path: Path, pdf_ua: bool = False):
     pdf_path = html_path.with_suffix(".pdf")
     kwargs = {"pdf_variant": "pdf/ua-1"} if pdf_ua else {}
+    # Interactive forms are opt-in per companion; existing handouts retain
+    # their original rendering behavior. Native WeasyPrint widgets preserve
+    # the HTML font and the shared stylesheet's ruled writing areas.
+    if '<meta name="pdf-forms" content="true">' in html_path.read_text():
+        kwargs["pdf_forms"] = True
     HTML(str(html_path)).write_pdf(str(pdf_path), **kwargs)
     tag = "  [PDF/UA]" if pdf_ua else ""
     print(f"  ✓ {html_path.name}  →  {pdf_path.name}  ({pdf_path.stat().st_size // 1024} KB){tag}")

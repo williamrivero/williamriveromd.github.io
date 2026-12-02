@@ -118,7 +118,7 @@ def pdf_info(pdf: Path):
         fields = len(pypdf.PdfReader(str(pdf)).get_fields() or {})
     except Exception:  # noqa: BLE001  (a damaged PDF must not stop the page)
         fields = 0
-    return pages, fields >= 5
+    return pages, fields > 0
 
 
 def companion(name: str):
@@ -751,6 +751,9 @@ def og_card() -> bytes:
         t = i / h
         d.line([(0, i), (w, i)], fill=(int(253 - 22 * t), int(241 + 4 * t), int(207 + 31 * t)))
     F = "/usr/share/fonts/opentype/inter/Inter-{}.otf"
+    if not Path(F.format("ExtraBold")).exists():
+        # Pinned Inter faces also make the catalog build reproducible on macOS.
+        F = str(DL / "_fonts" / "Inter-{}.ttf")
     fb, fm, fs, fx = (ImageFont.truetype(F.format("ExtraBold"), 84), ImageFont.truetype(F.format("SemiBold"), 33),
                       ImageFont.truetype(F.format("ExtraBold"), 25), ImageFont.truetype(F.format("SemiBold"), 24))
     lab = "HANDOUTS"
