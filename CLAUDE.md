@@ -1723,6 +1723,20 @@ A MIMS/Lexi-style drug reference for clinicians, generated — never hand-edit `
   crawl run on Dr. Rivero's Mac), US labels `labels/<slug>.json` (`tools/drugdb/fetch_fda_labels.py`, weekly
   workflow `drugdb-labels`; per-drug label picks pinned in `tools/drugdb/label_overrides.json`), `pnf.json`,
   `prices.json`, `controlled.json` (DDB S2 / precursors), `pharmacies.json` (link-outs only — no scraped prices).
+- **Registry refresh keeps unexpired misses (Dec 2 2026, Dr. Rivero: "keep unexpired misses flagged instead of deleted").**
+  The Dec 2 crawl lacked 179 registrations whose expiry dates were still in the future (they were restored). Now
+  `build_registry.py` reads the previous shards before writing (`--previous-registry`, default the current
+  `data/drugs/registry/`): a registration the crawl lacks is KEPT with `"missed_in_crawl": "<date of the first crawl that
+  missed it>"` while its expiry date is today or later (`--today`, default Manila today), and dropped once it expires or is
+  listed in `data/drugs/registry_removed.json` (portal-confirmed cancelled, or not found by number AND by brand search). A
+  later crawl that lists it again replaces it with the fresh record (flag gone). It prints a summary (kept / first missed
+  today / still missing / dropped as expired / dropped as confirmed) and writes `_missed_in_crawl.json` for the portal check.
+  Product rows show "Not in the FDA list retrieved <date>; verify on the portal". **Renumbered registrations:**
+  `data/drugs/registry_renumbered.json` (`{old: {to: new, ...}}`) sets `renumbered_to` / `renumbered_from`; generics counts
+  skip the old number, and `load_registry()` in `generate_drug_pages.py` hides it, so the page shows one row under the
+  current number with "Previously registered as ...". **2% stop rule:** if more than 2% of the previous registrations are
+  missing from the crawl (`--max-missing-pct`), the build stops before writing anything; `--allow-large-drop` overrides it
+  only when the drop is real. After a build, run `tools/drugdb/build_aliases.py` (needs `labels/`, `renal/`, `summary/`).
 - **Clinical content** (`renal/`, `renal-short/`, `summary/<slug>.json`) renders **only** when
   `review_status == "approved"` (Dr. Rivero's sign-off). Agents draft as `"pending"`; never set "approved"
   without his explicit approval. **Delegated sign-off (Dr. Rivero, Nov 18 2026):** do not route routine drafts back to
