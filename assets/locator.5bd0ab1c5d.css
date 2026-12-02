@@ -399,3 +399,32 @@ html[data-shade="epaper"] .lc-layers button[role="switch"]:after{color:#111}
 #lc-drive-legend[hidden]{display:none}
 #lc-drive-legend span{display:flex;align-items:center;gap:4px}
 #lc-drive-legend i{width:18px;height:14px;border:1px solid currentColor}
+
+/* Stable scrollport and reserved text slots keep asynchronous notes out of its head. */
+.lc-panel,.lc-centers,.lc-details{contain:layout paint}
+#lc-list>.lc-row{contain:layout paint;content-visibility:auto;contain-intrinsic-size:auto 64px}
+#lc-list>.lc-row:has(.lc-card:not([hidden])){content-visibility:visible}
+.lc-panelhead{flex:none;min-height:35px;box-sizing:border-box}
+.lc-listhead{line-height:19px;min-height:19px}
+#lc-filter-note,#lc-filter-note:empty{display:block;min-height:6em}
+.lc-fa-preview{display:none}
+html.lc-fa-enabled .lc-fa-preview{display:grid}
+html.lc-fa-enabled #lc-assistance-options{min-height:264px}
+html.lc-fa-enabled #lc-assistance-options[hidden]{display:block;visibility:hidden;pointer-events:none}
+#lc-show .lc-chip{grid-template-rows:minmax(2.4em,auto) minmax(2.4em,auto);font-weight:700}
+#lc-show .lc-show-label,#lc-show .lc-show-count{line-height:1.2;min-height:2.4em}
+.lc-scroll>#lc-hidden-matches,.lc-scroll>#lc-coverage{padding:0 12px}
+/* The map's grid track is definite before MapLibre or the drawer controller loads. */
+.lc-mapwrap{height:100%}
+/* Layer controls hydrate independently; reserve their expanded notes within Filters. */
+#lc-kidney-layers{min-height:170px}
+#lc-transport-layers{min-height:280px}
+#lc-population-layers{min-height:480px}
+#lc-pop-options{min-height:250px}
+#lc-transport-options{min-height:220px}
+#lc-pop-options[hidden],#lc-transport-options[hidden],#lc-kidney-layers .lc-pop-note[hidden]{display:block;visibility:hidden;pointer-events:none}
+#lc-kidney-layers .lc-pop-note{min-height:8.4em}
+#lc-drive-legend{min-height:36px}
+#lc-drive-legend[hidden]{display:flex;visibility:hidden;pointer-events:none}
+#lc-pop-legend{min-height:44px}
+#lc-transport-options [role="status"]{min-height:3em}

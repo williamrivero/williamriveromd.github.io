@@ -185,9 +185,21 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 <div class="w-tag">CONNECT &middot; KIDNEY CARE FINDER</div>
 <h1>Find Kidney <em>Care</em></h1>
 <p class="w-lead">{SUBTITLE}</p>
+<script>(function(){{var preview = /(?:^|\\.)pages\\.dev$/.test(location.hostname) || /^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname); if(preview) document.currentScript.previousElementSibling.textContent = {json.dumps(SUBTITLE_FUTURE)}; if(preview || new URLSearchParams(location.search).get("fa") === "1") document.documentElement.classList.add("lc-fa-enabled");}})();</script>
 
 <div class="w-stats"><span class="w-stat"><b>{n:,}</b> clinics</span>{zstat}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
 </div></section>"""
+    # Match the hydrated grid before the data request finishes (including the preview-only choice).
+    show_types = [("hd", "Hemodialysis"), ("pd", "PD"), ("kt", "Transplant"),
+                  ("yakap", "YAKAP primary care"), ("gamot", "GAMOT providers"),
+                  ("assist-local", "Financial assistance")]
+    show_html = "".join(
+        f'<div class="lc-show-choice{" lc-fa-preview" if key == "assist-local" else ""}">'
+        f'<button type="button" class="lc-chip" aria-pressed="{str(key in ("hd", "pd", "kt")).lower()}">'
+        '<svg class="lc-marker-icon" aria-hidden="true" viewBox="0 0 52 52"></svg>'
+        f'<span class="lc-show-label">{label}</span><span class="lc-show-count"></span></button>'
+        f'<button type="button" class="lc-linkbtn" aria-label="Show only {label}">Only</button></div>'
+        for key, label in show_types)
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
 <div class="lc-app" id="lc-app">
@@ -203,9 +215,10 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     <div class="lc-panelhead">
       <h2 class="lc-listhead" id="lc-listhead" tabindex="-1"><span id="lc-count">Loading {n:,} clinics&hellip;</span></h2>
     </div>
-    <p id="lc-coverage" class="lc-small" hidden></p><div id="lc-hidden-matches" class="lc-small" hidden></div><div class="lc-msg" id="lc-msg" hidden></div>
   <div class="lc-card" id="lc-card" role="region" aria-label="Center details" hidden></div>
-    <div class="lc-scroll"><ol class="lc-list" id="lc-list" aria-labelledby="lc-listhead"></ol></div>
+    <div class="lc-scroll"><ol class="lc-list" id="lc-list" aria-labelledby="lc-listhead"></ol>
+    <p id="lc-coverage" class="lc-small" hidden></p><div id="lc-hidden-matches" class="lc-small" hidden></div><div class="lc-msg" id="lc-msg" hidden></div>
+    </div>
       <div class="lc-ptools"><label><input type="checkbox" id="lc-area"> Only clinics in the map view</label>
         <button type="button" class="lc-linkbtn" id="lc-printbtn">Print this list</button></div>
 
@@ -218,7 +231,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
   </div>
   <aside class="lc-details atl-panel" id="lc-details" aria-label="Filters">
     <h2>Filters</h2>
-      <h3>Show</h3><div id="lc-show" class="lc-chips" role="group" aria-label="Show facility types"></div>
+      <h3>Show</h3><div id="lc-show" class="lc-chips" role="group" aria-label="Show facility types">{show_html}</div>
       <div id="lc-assistance-options" hidden></div><p id="lc-filter-note" class="lc-small"></p>
     <div id="lc-service-filters">
     <div class="lc-filters" role="group" aria-label="Filters">
@@ -304,6 +317,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
             f'<script src="/assets/{hospital_js}" defer></script>')
     import patch_hero_wash
     rendered = bw.shell("kidney-care/index.html", head, css_tags, hero + "\n" + app, tail)
+    rendered = rendered.replace("display=swap", "display=optional")
     rendered = patch_hero_wash.title(rendered, "kidney-care/index.html")
     return patch_hero_wash.patch(rendered, r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim")
 
