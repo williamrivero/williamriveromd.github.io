@@ -1938,7 +1938,7 @@ A MIMS/Lexi-style drug reference for clinicians, generated — never hand-edit `
   repeated title stem, an all-caps brand, a body-starter verb); titles never break mid-word. Prose is 16 px, line-height
   1.7, max 72ch. **Presentation-only changes: build with `python3 generate_drug_pages.py --keep-dates`** (keeps every page's
   Last updated date; commit the output so CI finds the same hashes), never let a layout change re-date 2,000+ pages.
-- **Sticky Drug Index bar PREVIEW (Dec 2 2026, Dr. Rivero chose "option 1" plus a sticky current-drug label; not the default):**
+- **Sticky Drug Index bar (Dec 2 2026, Dr. Rivero chose "option 1" plus a sticky current-drug label; approved as the default for everyone the same day):**
   on monographs, drug-class pages and supplement brand pages (never the index, checker, scheduler; stands down under
   `html.drug-v2`), a slim bar slides in under the site header once the title scrolls away: "‹ Drug Index" (history.back()
   when the reader came from the index, so it restores its state; supplements go to /drugs/supplements/), the current drug
@@ -1950,9 +1950,11 @@ A MIMS/Lexi-style drug reference for clinicians, generated — never hand-edit `
   icon that expands the field over the row, ‹ ›. Fixed position (nothing reserved in the flow), transform/opacity only;
   every box has a fixed width so nothing moves while scrolling (CLS 0); **built from the site's general components, not its own look** (Dr. Rivero, Dec 2 2026: "I want the designs to be cohesive"; "Do not create individual templates if there is a general one in place"): the bar is a `.nav-strip` (MASTER_CSS white strip, 1px border, no shadow, dark #141c2a), its links are `.nav-pill`, the field shares the Drug Index field rule (`.dd-toolbar input` / `.dd-search input`), results are the index's own `ul.dd-results.dd-list` rows (`mark.dd-hl`, `.dd-why`, `.dd-sub`, `.dd-note`) in a frameCss-style card (radius 14px, 1px outline), hidden text uses `.dd-hidden`; edges are the header's (padding-left `--rc-edge`, right max(8px, edge - 11px)); 61 px tall like the guides' nav-strip (52 px on phones); while it shows, the stuck `.dd-pills` / `.dd-toc`
   sit below it (their sticky `top` changes only while they are still in the flow). Code: the "Sticky Drug Index bar" blocks
-  appended to DRUG_CSS and DRUG_JS (`.dn-*`). Opt-in: `?nav=1` (this tab, sessionStorage) or localStorage `rcm-drug-nav` =
-  "1"; `?nav=0` clears both. **To make it the default: `var DNAV_DEFAULT=1;` in that DRUG_JS block** (`?nav=0` still opts
-  out for the tab). If the drugdb stylesheet is missing the bar removes itself.
+  appended to DRUG_CSS and DRUG_JS (`.dn-*`). On by default (`var DNAV_DEFAULT=1;` in that DRUG_JS block;
+  the generator's DNAV code). `?nav=0` turns it off for the tab (sessionStorage `rcm-drug-nav` = "0"): a quiet debugging opt-out,
+  never linked anywhere. Two deviations from the general components, accepted by Dr. Rivero (Dec 2 2026): the search-results box
+  uses the standard card style, and the bar is 52 px on phones (61 px elsewhere). If the drugdb stylesheet is missing the bar
+  removes itself.
 - **Redesign PREVIEW (Dec 1 2026, Dr. Rivero approved an opt-in preview; not the default):** the calculator redesign's UI on
   the Drug Index home, the interaction checker, the Med Scheduler and the monographs. Opt in with `?v2=1` on any drug page (this
   tab only, sessionStorage) or by opening `/drugs/index-preview` (noindex, canonical /drugs/, not in the sitemap or the offline

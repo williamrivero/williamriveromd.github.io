@@ -2399,14 +2399,14 @@ load().then(function(){
 """
 
 DRUG_JS += r"""
-/* ── Sticky Drug Index bar (PREVIEW, Dec 2 2026, Dr. Rivero): back to the index, the current drug and section, search,
-   A–Z neighbors. Opt-in only: ?nav=1 (this tab, sessionStorage) or localStorage rcm-drug-nav = "1"; ?nav=0 clears both.
-   To make it the default, set DNAV_DEFAULT=1 (?nav=0 still turns it off for the tab). Monographs, drug-class pages and
+/* ── Sticky Drug Index bar (Dec 2 2026, Dr. Rivero; default for everyone): back to the index, the current drug and section, search,
+   A–Z neighbors. On by default (DNAV_DEFAULT=1); ?nav=0 turns it off for the tab (debugging only, never linked).
+   Monographs, drug-class pages and
    supplement brand pages; never the index, the checker or the scheduler; stands down under the v2 redesign preview.
    No layout reads per scroll: IntersectionObserver shows the bar and tracks the section; search data loads on first focus. ── */
 (function(){
 'use strict';
-var DNAV_DEFAULT=0;
+var DNAV_DEFAULT=1;
 var K='rcm-drug-nav',de=document.documentElement,on=false;
 try{var s=location.search,L=localStorage,S=sessionStorage;
   if(/[?&]nav=0(&|$)/.test(s)){L.removeItem(K);S.setItem(K,'0');}
