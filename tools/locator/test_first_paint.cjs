@@ -8,7 +8,17 @@ const page = new JSDOM(html).window.document;
 const cssPath = page.querySelector('link[href^="/assets/locator."]').getAttribute('href');
 const css = fs.readFileSync('.' + cssPath, 'utf8');
 const sheet = new JSDOM('<style>' + css + '</style>').window.document.styleSheets[0];
-const rule = selector => [...sheet.cssRules].filter(r => r.selectorText === selector).at(-1).style;
+// Repeated selectors extend earlier rules; a later padding-only rule does not erase overflow.
+const rule = selector => {
+ const style = page.createElement('div').style;
+ for (const r of [...sheet.cssRules].filter(r => r.selectorText === selector)) {
+  for (let i = 0; i < r.style.length; i++) {
+   const name = r.style[i];
+   style.setProperty(name, r.style.getPropertyValue(name), r.style.getPropertyPriority(name));
+  }
+ }
+ return style;
+};
 assert.equal(rule('main.lc-main').getPropertyValue('overflow-x'), 'clip');
 assert.equal(rule('.w-hero.lc-hero').overflow, 'clip');
 assert.equal(rule('.w-hero.lc-hero').height, 'var(--lc-hero-height)');

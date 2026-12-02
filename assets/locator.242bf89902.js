@@ -1177,13 +1177,22 @@
       }).filter(function (credit, i, all) { return credit && all.indexOf(credit) === i; });
       var text = JSON.stringify(credits);
       if (attrib && text === attribText) return;
-      if (attrib) map.removeControl(attrib);
-      attrib = new window.maplibregl.AttributionControl({ compact: true, customAttribution: credits });
+      var existing = !!attrib;
+      if (!attrib) attrib = new window.maplibregl.AttributionControl({ compact: true, customAttribution: credits });
       // Custom list includes source credits; prevent MapLibre from adding them twice.
       attrib._updateAttributions = function () {
         if (this._innerContainer) this._innerContainer.innerHTML = credits.join(" | ");
       };
-      map.addControl(attrib, "bottom-right");
+      if (existing) attrib._updateAttributions();
+      else {
+        map.addControl(attrib, "bottom-right");
+        // MapLibre 5.24 starts compact controls expanded. Minimize synchronously
+        // before paint so late source metadata cannot replace the hero as LCP.
+        if (window.matchMedia("(max-width:1180px), (pointer:coarse)").matches) {
+          attrib._container.classList.remove("maplibregl-compact-show");
+          attrib._container.removeAttribute("open");
+        }
+      }
       attribText = text;
     });
   }

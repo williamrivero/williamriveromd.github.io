@@ -275,6 +275,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
   <details class="lc-box lc-more"><summary>About these counts</summary><p>Hero totals count national source service records; financial assistance is partial coverage. Show counts are unique loaded places in this view, after search and location filters. Unloaded types show a dash. Service totals overlap and cannot be added: 106 Z Benefits package rows become 72 facilities, including 16 with both PD and transplant and 10 linked to HD clinics. GAMOT retains two identical source entries. Same-place services may share one card; ambiguous branches stay separate. HD covers listed freestanding clinics, not all hospital units. Assistance includes hospital badges and lookup-only offices, not just mapped offices.</p></details>
   <details class="lc-box lc-more"><summary id="lc-h-data">About this data</summary><div>
     {source_rows(sources)}
+    <p>Drive times (when enabled): openrouteservice 9.10 on OpenStreetMap (ODbL). Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries.</p>
     <details class="lc-more" id="lc-about-list"><summary>About this list</summary>
     <p>Hospital-based dialysis units are not listed. Locations were geocoded with OpenStreetMap Nominatim and PSGC 2026-3Q boundaries, then checked inside each city or municipality. {BOUNDARIES}. Each clinic card identifies whether its point marks the building, street, barangay, city or town center.</p>
     {zabout}
