@@ -1,9 +1,41 @@
 {
  "_doc": "FDA Philippines registrations re-registered under a new number. tools/drugdb/build_registry.py sets renumbered_to on the old number and renumbered_from on the new one when both are in the registry; generate_drug_pages.py then shows one row, under the current number, noting the old number. Dec 2 2026 entries: same brand, generic, strength and dosage form, same distributor, the new number's expiry on or after the old one's; the old number was missing from the Dec 2 crawl. Confirm on verification.fda.gov.ph and record the outcome in 'checked'.",
  "items": {
-  "DRP-16184": {"to": "DR-XY46053", "brand": "Mydekla 60", "basis": "same brand/generic/strength/form/distributor; both expire 03 October 2027", "checked": ""},
-  "DRP-2749": {"to": "DRP-5909-15", "brand": "Pantovic", "basis": "same brand/generic/strength/form/distributor; new expiry 12 January 2030", "checked": ""},
-  "DRP-8152": {"to": "DRP-10764", "brand": "Euthyrox 150 mcg", "basis": "same brand/generic/strength/form; new expiry 17 November 2031", "checked": ""},
-  "DR-XY49180": {"to": "DRP-15903", "brand": "Myzomib", "basis": "same brand/generic/strength/form/distributor; both expire 21 August 2029", "checked": ""}
+  "DRP-16184": {
+   "to": "DR-XY46053",
+   "brand": "Mydekla 60",
+   "basis": "portal: number not found; brand search lists the same brand, strength and form under DR-XY46053",
+   "checked": "2026-12-02"
+  },
+  "DRP-2749": {
+   "to": "DRP-5909-15",
+   "brand": "Pantovic",
+   "basis": "portal: number not found; brand search lists the same brand, strength and form under DRP-5909-15",
+   "checked": "2026-12-02"
+  },
+  "DRP-8152": {
+   "to": "DRP-10764",
+   "brand": "Euthyrox",
+   "basis": "portal: number not found; brand search lists the same brand, strength and form under DRP-10764",
+   "checked": "2026-12-02"
+  },
+  "DR-XY49180": {
+   "to": "DRP-15903",
+   "brand": "Myzomib",
+   "basis": "portal: number not found; brand search lists the same brand, strength and form under DRP-15903",
+   "checked": "2026-12-02"
+  },
+  "DRP-2186-02": {
+   "to": "DRP-14020",
+   "brand": "Combizar",
+   "basis": "portal: number not found; brand search lists the same brand, strength and form under DRP-14020",
+   "checked": "2026-12-02"
+  },
+  "DR-XY34825": {
+   "to": "DR-XY47759",
+   "brand": "Stugeron",
+   "basis": "portal: number not found; brand search lists the same brand, strength and form under DR-XY47759",
+   "checked": "2026-12-02"
+  }
  }
 }
