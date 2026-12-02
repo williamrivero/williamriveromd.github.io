@@ -44,7 +44,8 @@
     var old = card.querySelector(".lc-fa-badge");
     var p = enabled && manifest && manifest.badges[card.dataset.centerId];
     if (!p || !card.querySelector(".lc-cn")) { if (old) old.remove(); return; }
-    if (!old) card.querySelector(".lc-cn").insertAdjacentHTML("afterend", badgeHtml(p));
+    var slot = card.querySelector(".lc-fa-slot");
+    if (!old && slot) slot.innerHTML = badgeHtml(p);
   }
   function image(kind) {
     var size = 32, bytes = new Uint8Array(size * size * 4);

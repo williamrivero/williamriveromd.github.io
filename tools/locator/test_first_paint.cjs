@@ -64,3 +64,16 @@ assert.match(css, /height:calc\(100vh - 56px - var\(--lc-hero-height\)\);height:
 assert.match(css, /#lc-list \.lc-card\{height: min\(560px,70dvh\);overflow:auto/);
 assert.ok(!css.includes('(pointer:coarse) and (max-width:1440px)'));
 console.log('PASS: SSR tabs reused in place; drawer lifecycle at all six widths with fine/touch pointers; CSS geometry contracts.');
+
+// All first-viewport labels use a local face, including inherited button fonts.
+assert.equal(rule('.w-hero.lc-hero,.w-hero.lc-hero *,#lc-app,#lc-app *').getPropertyValue('font-family').replace(/\s/g,''), 'Arial,Helvetica,sans-serif');
+for (const [id, width] of Object.entries({dialysis:110,travel:100,primary:180,financial:112,transplant:166})) {
+  assert.equal(rule('#lc-qs-' + id).width, width + 'px');
+}
+for (const [selector, height] of [['.lc-transport-card',280],['.lc-fa-slot',160],['.lc-drive-slot',64]]) {
+  assert.equal(rule(selector).height, height + 'px');
+  assert.equal(rule(selector).getPropertyValue('min-height'), height + 'px');
+}
+assert.equal(rule('.lc-transport-card,.lc-fa-slot,.lc-drive-slot').contain, 'size layout paint');
+assert.equal(rule('.lc-card,.lc-expanded-dialog,#lc-list,.lc-scroll').getPropertyValue('overflow-anchor'), 'none');
+assert.equal(rule('.lc-expanded-context').getPropertyValue('min-height'), '320px');

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const {JSDOM} = require('jsdom');
-const dom = new JSDOM('<div id="lc-population-layers"></div><div id="card"></div>');
+const dom = new JSDOM('<div id="lc-population-layers"></div><div id="card"><div class="lc-drive-slot"></div></div>');
 const document = dom.window.document;
 const sources = new Map(), layers = new Map([['clusters',{}]]), filters = new Map(), paints = new Map();
 let hook, credit, top = 0;

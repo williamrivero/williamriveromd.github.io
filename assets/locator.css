@@ -586,3 +586,21 @@ html .w-hero.lc-hero h1:after{display:none!important}
  #lc-centers:not(.atl-open),#lc-details:not(.atl-open),
  #lc-centers:not(.atl-open) *,#lc-details:not(.atl-open) *{visibility:hidden!important;pointer-events:none!important}
 }
+
+/* Local metrics from first paint: no downloaded face can resize labels or wrap text. */
+.w-hero.lc-hero,.w-hero.lc-hero *,#lc-app,#lc-app *{font-family:Arial,Helvetica,sans-serif!important}
+.lc-quick>span{width:110px}
+#lc-qs-dialysis{width:110px}
+#lc-qs-travel{width:100px}
+#lc-qs-primary{width:180px}
+#lc-qs-financial{width:112px}
+#lc-qs-transplant{width:166px}
+/* Each async extension owns a permanent, internally scrolling viewport. Empty
+   results retain the reservation; late replies cannot anchor-scroll the card. */
+.lc-card,.lc-expanded-dialog,#lc-list,.lc-scroll{overflow-anchor:none}
+.lc-transport-card,.lc-fa-slot,.lc-drive-slot{box-sizing:border-box;overflow:auto;overscroll-behavior:contain;contain:size layout paint;overflow-anchor:none}
+.lc-transport-card{height:280px;min-height:280px}
+.lc-transport-card:empty:before{content:"Nearby transport · Check availability in Filters";color:var(--muted)}
+.lc-fa-slot{height:160px;min-height:160px}
+.lc-drive-slot{height:64px;min-height:64px}
+.lc-expanded-context{box-sizing:border-box;min-height:320px;overflow-anchor:none;contain:size layout paint}

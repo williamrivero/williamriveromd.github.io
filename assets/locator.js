@@ -860,7 +860,7 @@
       }).map(function(record) { return '<section class="lc-grp"><h3>' + (record._type === 'assist-local' ? 'Near this center: ' : (record._publishedAddress && fold(record._publishedAddress) === fold(c.s) ? 'Same facility: ' : 'Possible match: ')) + esc(TYPE_NAMES[record._type]) + '</h3>' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace(/<label for="lc-home-city">[\s\S]*?<div id="lc-home-results"><\/div>/, "") + '</section>'; }).join("") + (faEnabled ? '<section class="lc-grp"><h3>Depends on where you live</h3><p>Assistance eligibility follows your own home city or municipality, which may differ from this center’s location.</p><button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button></section>' : '');
       if (types.some(function(type) { return typeErrors[type]; })) slot.insertAdjacentHTML("beforeend", '<p>Some published listings could not load. Try again later.</p>');
       root.querySelectorAll(".lc-expanded-context .lc-cardtop").forEach(function(node) { node.remove(); });
-      measureExpanded();
+      // The reserved context viewport never changes the tile geometry or scroll position.
     });
   }
 
@@ -882,7 +882,7 @@
     if (state.here) c._d = isPrecise(c) && located(c) ? km(state.here, c) : null;
     // Financial assistance layer: stable hospital identity for its opt-in badge.
     el.card.dataset.centerId = c.id;
-    var base = expandedControls() + '<h2 class="lc-cn">' + esc(displayName(c)) + '</h2><p>' + services(c).map(function(t) { return '<span class="lc-service">' + esc(TYPE_NAMES[t]) + '</span>'; }).join("") + '</p>' + cardHtml(c) + driveTimeNote(c) + (CFG.driveTime ? '<p class="lc-drive-status">Drive-time areas: ' + (driveOn ? 'on' : 'available in Filters') + '. Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries. Source: openrouteservice 9.10 on OpenStreetMap (ODbL).</p>' : '') + '<div class="lc-expanded-context"></div>';
+    var base = expandedControls() + '<h2 class="lc-cn">' + esc(displayName(c)) + '</h2>' + (faEnabled ? '<div class="lc-fa-slot"></div>' : '') + '<p>' + services(c).map(function(t) { return '<span class="lc-service">' + esc(TYPE_NAMES[t]) + '</span>'; }).join("") + '</p>' + cardHtml(c) + (CFG.driveTime ? '<div class="lc-drive-slot">' + driveTimeNote(c) + '</div>' : '') + (CFG.driveTime ? '<p class="lc-drive-status">Drive-time areas: ' + (driveOn ? 'on' : 'available in Filters') + '. Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries. Source: openrouteservice 9.10 on OpenStreetMap (ODbL).</p>' : '') + '<div class="lc-expanded-context"></div>';
     var templateKey = base + JSON.stringify([allowedTypes().map(function(t) { return state[t]; }), c._optional]);
     var cached = cardTemplates.get(templateKey);
     if (cached) el.card.replaceChildren(cached.content.cloneNode(true));
@@ -1228,7 +1228,7 @@
       }
       setOverlayCredit("drive",driveOn ? 'Drive times: openrouteservice 9.10 on OpenStreetMap (ODbL)' : null);
       el.card.querySelectorAll(".lc-drive-note").forEach(function(note) { note.remove(); });
-      if (state.selected) { el.card.insertAdjacentHTML("beforeend",driveTimeNote(BYID[state.selected])); measureExpanded(); }
+      if (state.selected) { var driveSlot = el.card.querySelector('.lc-drive-slot'); if (driveSlot) driveSlot.innerHTML = driveTimeNote(BYID[state.selected]); measureExpanded(); }
     };
     paintDriveTime();
   }
