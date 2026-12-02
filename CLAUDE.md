@@ -2014,4 +2014,19 @@ A MIMS/Lexi-style drug reference for clinicians, generated — never hand-edit `
 
 ## Why this site is free (`/why-free`, Dec 2 2026)
 
-`why-free.html` reuses the About shell, theme bootstrap, footer and section classes. The author’s lead, In short box, topic navigation and eight topics moved verbatim from About. It reuses the About share card and the standard share bar. About retains a short link and redirects legacy `#why-free` and its eight topic fragments to the same fragments on `/why-free`. Connect adds a fifth, full-width “Why it's free” icon tile (menu only, never the no-JS row).
+`why-free.html` is the signed author letter: Newsreader display type, Public Sans body, portrait opening,
+four acts, disclosure statement, five pledges, four accuracy checks, six advocacy tiles, and a navy help band.
+All original prose is preserved verbatim. Styles and progressive enhancements are scoped in
+`assets/why-free-letter.css` and `assets/why-free-letter.js`. The portrait has 960×1200 WebP/JPEG and a
+480×600 phone WebP; the supplied signature SVGs have their outer background paths removed to expose
+navy/white handwriting. Share card: `images/og/why-free.jpg` (1200×630). The standard share script fills
+the reserved hero slot. The first visit defaults to Light through a pre-paint script outside the generated
+theme block; saved appearance choices win. Number reels run once on scroll using only transform/opacity,
+and are off for reduced motion or E-paper. All final values remain readable without JavaScript.
+
+`generate_home_stats.py` writes both the homepage HOME-PROOF block and the letter's WHY-LETTER-PROOF
+block from the same `counts()` result, including in the existing sitemap workflow after each push.
+`--check` validates both. No copied count constants; only the four-language figure is fixed.
+
+About retains a short link and redirects legacy `#why-free` and its eight topic fragments to the same
+fragments on `/why-free`; those IDs remain valid. Connect retains its “Why it's free” tile.

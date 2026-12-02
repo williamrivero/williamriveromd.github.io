@@ -129,22 +129,53 @@ def block(c):
 """ + END)
 
 
+
+def letter_block(c):
+    """Refresh the signed letter from the same counts in every sitemap build.
+
+    Final numbers ship in HTML; the optional digit reels animate transforms only.
+    """
+    def number(n):
+        digits = []
+        for ch in f"{n:,}":
+            if ch.isdigit():
+                reel = "".join(f'<span>{d}</span>' for d in range(10))
+                digits.append(f'<span class="letter-digit"><span class="letter-reel" data-digit="{ch}" style="transform:translateY(-{int(ch)*1.1:g}em)">{reel}</span></span>')
+            else:
+                digits.append(ch)
+        return f'<span class="letter-stat-number" role="img" aria-label="{n:,}"><span aria-hidden="true">' + "".join(digits) + '</span></span>'
+    cells = [(c["refs"], "references cited", "in the guides and calculators"),
+             (c["generics"], "medicines in the Drug Index", f'{c["products"]:,} FDA Philippines product registrations'),
+             (c["modules"], "Renal Care Academy modules", "free training for every role"),
+             (4, "languages", "English, Tagalog, Cebuano, Kapampangan")]
+    return '<!-- WHY-LETTER-PROOF-START -->\n<section class="letter-proof" aria-label="By the numbers">' + "".join(
+        '<div>' + number(n) + f'<p class="letter-stat-label">{label}</p><p class="letter-stat-sub">{sub}</p></div>'
+        for n, label, sub in cells) + '</section>\n<!-- WHY-LETTER-PROOF-END -->'
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     s = INDEX.read_text(encoding="utf-8")
-    new_block = block(counts())
+    c = counts()
+    new_block = block(c)
     if START in s:
         new = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda m: new_block, s, flags=re.S)
     else:  # first run: last item inside the Why you can trust it section's grid
         anchor = re.search(r'(<section class="rcm-evidence">.*?)(\n  </div>\n</section>)', s, re.S)
         new = s[:anchor.end(1)] + "\n    " + new_block + s[anchor.end(1):]
+    letter = ROOT / "why-free.html"
+    letter_old = letter.read_text(encoding="utf-8") if letter.exists() else ""
+    letter_new = re.sub(r"<!-- WHY-LETTER-PROOF-START -->.*?<!-- WHY-LETTER-PROOF-END -->",
+                        lambda m: letter_block(c), letter_old, flags=re.S)
     if a.check:
-        sys.exit(0 if new == s else 1)
+        sys.exit(0 if new == s and letter_new == letter_old else 1)
+    if letter_new != letter_old:
+        letter.write_text(letter_new, encoding="utf-8")
     if new != s:
         INDEX.write_text(new, encoding="utf-8")
-    print("home stats:", counts())
+    print("home stats:", c)
 
 
 if __name__ == "__main__":
