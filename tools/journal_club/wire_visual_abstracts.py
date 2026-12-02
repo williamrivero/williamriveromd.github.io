@@ -5,13 +5,12 @@ Primary workflow:
     python3 tools/journal_club/render_visual_abstracts.py
     python3 tools/journal_club/wire_visual_abstracts.py
 
-The calm house template renders responsive desktop/phone SVGs from unchanged
-content data. This script updates only figure presentation, download URLs and
+Approved Landmark Trials PNG masters take precedence over the retired calm SVGs. This script updates only figure presentation, download URLs and
 associated styles. The page cap remains 640 px; the existing full-screen lightbox
 uses the desktop companion even when a phone displays the stacked variant.
 
---src remains available for historical raster imports. Calm SVGs take precedence
-where present; raster originals are retained, not used as the active template.
+--src remains available for historical raster imports. Landmark PNG masters retain their native size;
+legacy SVGs remain available only as a fallback for entries without an approved PNG.
 """
 import argparse
 import html
@@ -71,7 +70,23 @@ VER = {s: "?v=2" for s in ("lupus-nephritis-triple-therapy-debate", "genetic-bia
 
 
 def graphic(slug: str):
-    """Prefer the calm template, including its readable stacked phone variant."""
+    """Prefer approved Landmark Trials masters; preserve native geometry and stable raster paths."""
+    png = VA / f"{slug}.png"
+    if png.exists():
+        def versioned(file):
+            return f"/images/journal-club/va/{file.name}?v={hashlib.sha256(file.read_bytes()).hexdigest()[:10]}"
+        with Image.open(png) as im:
+            width, height = im.size
+        webp = VA / f"{slug}.webp"
+        small = VA / f"{slug}-800.webp"
+        sources = []
+        for file in (small, webp):
+            if file.exists():
+                with Image.open(file) as im:
+                    sources.append(f"{versioned(file)} {im.width}w")
+        source = (f'<source type="image/webp" srcset="{", ".join(sources)}" '
+                  f'sizes="(max-width: 640px) 100vw, 640px" width="{width}" height="{height}">') if sources else ""
+        return versioned(png), source, str(width), str(height), png.name
     desktop = VA / f"{slug}-calm.svg"
     if not desktop.exists():
         desktop = VA / f"{slug}-fulltext.svg"

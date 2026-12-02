@@ -77,6 +77,12 @@ def build_card(n_new: int, latest: dt.date, out: Path) -> bytes:
         d.line([(0, i), (w, i)], fill=(int(226 + 27 * t), int(241 + 3 * t), int(238 - 4 * t)))
     bold = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
     semi = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+    # Use the locally installed Inter family on macOS; CI keeps its Linux font paths.
+    mac_fonts = Path.home() / "Library" / "Fonts"
+    if not Path(bold).exists() and (mac_fonts / "Inter_24pt-ExtraBold.ttf").exists():
+        bold = str(mac_fonts / "Inter_24pt-ExtraBold.ttf")
+    if not Path(semi).exists() and (mac_fonts / "Inter_24pt-SemiBold.ttf").exists():
+        semi = str(mac_fonts / "Inter_24pt-SemiBold.ttf")
     try:
         fb, fm, fs = ImageFont.truetype(bold, 92), ImageFont.truetype(semi, 34), ImageFont.truetype(bold, 26)
     except OSError:
