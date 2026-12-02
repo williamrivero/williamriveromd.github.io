@@ -1601,6 +1601,9 @@ var EasySpeech = (function () {
   }
   function stop(keep) {
     playing = false; token++;
+    // Auto-scrolling speech may have triggered the site's independent scroll-down hiding.
+    // Restore that state too when the reader pauses or closes on a phone.
+    if (ui && !ui.hidden && matchMedia("(max-width:640px)").matches) document.documentElement.classList.remove("rcm-fw-hide");
     closeFig();
     try { ES.cancel(); } catch (e) {}
     cancelAnimationFrame(raf);
@@ -1664,6 +1667,55 @@ var EasySpeech = (function () {
   }
   function rateLabel() { return (rate === 1 ? "1" : String(rate)) + "×"; }
 
+  // Delegate shortcuts to the page's own controls; no second bookmark, language, or theme state.
+  var moreBtn, moreMenu;
+  function closeMore(refocus) {
+    if (!moreMenu || moreMenu.hidden) return;
+    moreMenu.hidden = true;
+    moreBtn.setAttribute("aria-expanded", "false");
+    if (refocus) moreBtn.focus({ preventScroll: true });
+  }
+  function bookmarkButton() {
+    var it = items[idx], sec = it && it.el && it.el.closest("section[id]");
+    return sec && sec.querySelector(".rcn-rib") || null;
+  }
+  function openMore(last) {
+    moreMenu.textContent = "";
+    function item(label, action) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "menuitem"); b.tabIndex = -1;
+      b.textContent = label;
+      b.addEventListener("click", function () { closeMore(true); action(); });
+      moreMenu.appendChild(b);
+    }
+    var bm = bookmarkButton();
+    if (bm) item(bm.getAttribute("aria-pressed") === "true" ? "Remove bookmark from this section" : "Bookmark this section", function () { bm.click(); });
+    var focus = document.querySelector(document.documentElement.classList.contains("rcf-on") ? ".rcf-x" : ".rcf-fab");
+    if (focus) item(document.documentElement.classList.contains("rcf-on") ? "Exit focus mode" : "Focus mode", function () { focus.click(); });
+    var langs = [["en", "EN"], ["tl", "TL"], ["ceb", "CEB"], ["kap", "KAP"]];
+    if (GUIDE && langs.every(function (l) { return document.getElementById("glb-" + l[0]); })) {
+      langs.forEach(function (l) {
+        var chip = document.getElementById("glb-" + l[0]);
+        item("Language: " + l[1] + (chip.classList.contains("active") ? " (selected)" : ""), function () {
+          // Close before the chip runs so body-class observers settle before the page changes language.
+          if (l[0] !== "en") closePlayer();
+          Promise.resolve().then(function () { chip.click(); });
+        });
+      });
+    }
+    var theme = document.querySelector('#darkToggle,#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle,[onclick*="toggleDark"]');
+    if (theme) item("Appearance", function () {
+      if (window.rcTheme && typeof window.rcTheme.cycle === "function") window.rcTheme.cycle();
+      else theme.click();
+    });
+    var top = document.querySelector(".scroll-top-btn");
+    if (top) item("Back to top", function () { top.click(); });
+    moreMenu.hidden = false;
+    moreBtn.setAttribute("aria-expanded", "true");
+    var buttons = moreMenu.querySelectorAll("button");
+    if (buttons.length) buttons[last ? buttons.length - 1 : 0].focus({ preventScroll: true });
+  }
+
   function openPlayer() {
     if (!ui) {
       ui = document.createElement("div");
@@ -1679,9 +1731,28 @@ var EasySpeech = (function () {
           '<button type="button" class="rcm-tts-b rcm-tts-rate" data-a="rate" data-tip="Reading speed" aria-label="Reading speed">' + rateLabel() + '</button>' +
           '<button type="button" class="rcm-tts-b rcm-tts-fig" data-a="figs"></button>' +
           '<label class="rcm-tts-vl" data-tip="Voice"><span class="rcm-tts-sr">Voice</span><select class="rcm-tts-voice" aria-label="Voice"></select></label>' +
+          '<button type="button" class="rcm-tts-b rcm-tts-more" data-a="more" data-tip="More" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="rcm-tts-more-menu">⋯</button>' +
           '<button type="button" class="rcm-tts-b rcm-tts-x" data-a="close" data-tip="Stop and close" aria-label="Stop and close the player">' + IC.close + '</button>' +
-        '</div>';
+        '</div><div class="rcm-tts-menu" id="rcm-tts-more-menu" role="menu" aria-label="More reading options" hidden></div>';
       document.body.appendChild(ui);
+      moreBtn = ui.querySelector('.rcm-tts-more'); moreMenu = ui.querySelector('.rcm-tts-menu');
+      window.addEventListener('resize', function () { if (!matchMedia('(max-width:640px)').matches) closeMore(false); });
+      document.addEventListener('pointerdown', function (e) { if (!moreMenu.contains(e.target) && !moreBtn.contains(e.target)) closeMore(false); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !moreMenu.hidden) { e.preventDefault(); e.stopImmediatePropagation(); closeMore(true); }
+      }, true);
+      ui.addEventListener('keydown', function (e) {
+        if (e.target === moreBtn && /^(ArrowDown|ArrowUp)$/.test(e.key)) { e.preventDefault(); openMore(e.key === 'ArrowUp'); return; }
+        if (moreMenu.hidden) return;
+        if (e.key === 'Tab') { closeMore(true); return; }
+        var buttons = Array.prototype.slice.call(moreMenu.querySelectorAll('button')), at = buttons.indexOf(document.activeElement);
+        if (at < 0) return;
+        if (/^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)) {
+          e.preventDefault();
+          var next = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : (at + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+          buttons[next].focus({ preventScroll: true });
+        }
+      });
       statusEl = ui.querySelector(".rcm-tts-status"); secEl = ui.querySelector(".rcm-tts-sec");
       playBtn = ui.querySelector(".rcm-tts-play"); rateBtn = ui.querySelector(".rcm-tts-rate"); voiceSel = ui.querySelector(".rcm-tts-voice");
       figBtn = ui.querySelector(".rcm-tts-fig"); setFigBtn();
@@ -1694,7 +1765,8 @@ var EasySpeech = (function () {
       ui.addEventListener("click", function (e) {
         var b = e.target.closest("button[data-a]"); if (!b) return;
         var a = b.getAttribute("data-a");
-        if (a === "play") { if (playing) stop(true); else play(); }
+        if (a === "more") { if (moreMenu.hidden) openMore(false); else closeMore(false); }
+        else if (a === "play") { if (playing) stop(true); else play(); }
         else if (a === "prev") jumpSection(-1);
         else if (a === "next") jumpSection(1);
         else if (a === "figs") {
@@ -1760,6 +1832,7 @@ var EasySpeech = (function () {
     playBtn.focus({ preventScroll: true });
   }
   function closePlayer() {
+    closeMore(false);
     stop(true); audKey = null;
     document.querySelectorAll(".rcm-tts-cur").forEach(function (n) { n.classList.remove("rcm-tts-cur"); });
     hl("rcm-tts-sent", null);
@@ -1822,6 +1895,8 @@ var EasySpeech = (function () {
     }
   }
 
+  // Real floating controls shared by guides, Academy, and the app drawers (site-nav's widget list).
+  var FLOATS = ":is(.float-controls,.float-controls-left,.print-btn,.dl-fab,.scroll-top-btn,.sc-fab,.rcm-lf,.rcf-fab,.rcn-fab,.sch-tab,.pa-tab,.ca-tab,.dd-app-tab,.at-tab,.erd-tab,.rcm-srch-fab,.ckd-widget,.atl-theme,.atl-pill,.calc-nav-pill)";
   var css = document.createElement("style");
   css.id = "rcm-tts-css";
   css.textContent = [
@@ -1841,7 +1916,10 @@ var EasySpeech = (function () {
     ".rcm-tts-b svg{width:20px;height:20px}.rcm-tts-b:hover{background:rgba(255,255,255,.16)}",
     ".rcm-tts-play{width:46px;height:46px;border-radius:50%;background:#f0a81e;border-color:#f0a81e;color:#13233f}.rcm-tts-play:hover{background:#ffc04a}",
     ".rcm-tts-play svg{width:24px;height:24px}",
-    ".rcm-tts-x{margin-left:auto}",
+    ".rcm-tts-x{margin-left:auto}.rcm-tts-more{display:none}",
+    ".rcm-tts-menu{position:absolute;right:6px;bottom:calc(100% + 8px);max-height:calc(100dvh - 120px);overflow-y:auto;width:240px;max-width:calc(100vw - 24px);padding:5px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:#13233f;box-shadow:0 10px 28px rgba(0,0,0,.3);color:#fff}",
+    ".rcm-tts-menu[hidden]{display:none}.rcm-tts-menu button{display:block;width:100%;min-height:40px;padding:9px 12px;text-align:left;border:0;border-radius:8px;background:transparent;color:inherit;font:600 13px/1.3 Inter,system-ui,sans-serif;cursor:pointer}",
+    ".rcm-tts-menu button:hover,.rcm-tts-menu button:focus-visible{background:#29446e;outline:2px solid #f0a81e;outline-offset:-2px}",
     ".rcm-slides .rcm-tts-fig{display:none}",
     "[data-tip]{position:relative}",
     ".rcm-tts-bar [data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#0b1527;color:#fff;font:600 12px/1.2 Inter,sans-serif;padding:6px 9px;border-radius:7px;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .12s;z-index:2}",
@@ -1859,10 +1937,15 @@ var EasySpeech = (function () {
     "body.rcm-tts-on{padding-bottom:96px}",
     "body.rcm-tts-on .rcn-toast,body.rcm-tts-on .rcn-resume{display:none !important}",
     "@media (max-width:640px){.rcm-tts-bar{width:calc(100% - 12px);max-width:none;bottom:6px;padding:5px 6px}",
-    "  .rcm-tts-ctrls{gap:4px}.rcm-tts-b{width:38px;height:38px}.rcm-tts-play{width:44px;height:44px}",
+    "  .rcm-tts-more{display:inline-flex}.rcm-tts-ctrls{gap:4px;flex-wrap:nowrap}.rcm-tts-b{width:38px;height:38px}.rcm-tts-play{width:44px;height:44px}",
     "  .rcm-tts-vl{flex:1 1 0;width:auto}.rcm-tts-voice{height:38px;font-size:12px;padding:0 4px}",
     "  body.rcm-tts-on{padding-bottom:92px}",
     "  body.rcm-tts-on .float-controls,body.rcm-tts-on .float-controls-left,body.rcm-tts-on .scroll-top-btn,body.rcm-tts-on .rcn-fab,body.rcm-tts-on .print-btn{translate:0 -86px !important}}",
+    "@media (max-width:640px){" + FLOATS + "{transition:opacity .2s,visibility .2s!important}body.rcm-tts-on.rcm-tts-playing " + FLOATS + "{opacity:0!important;visibility:hidden!important;pointer-events:none!important}body.rcm-tts-on.rcm-tts-playing " + FLOATS + " *{visibility:inherit!important;pointer-events:inherit!important}",
+    "body.rcm-tts-on:not(.rcm-tts-playing) .rcm-fw:not(.scroll-top-btn){opacity:1!important;pointer-events:auto!important}",
+    "html[data-shade='epaper'] " + FLOATS + "{transition:none!important}}",
+    "@media (max-width:640px) and (prefers-reduced-motion:reduce){" + FLOATS + "{transition:none!important}}",
+    "@media (max-width:360px){.rcm-tts-ctrls{gap:2px}.rcm-tts-b{width:34px;height:38px}.rcm-tts-play{width:40px;height:44px}}",
     "@media print{.rcm-tts-ui{display:none !important}.rcm-tts-cur{background:none !important;box-shadow:none !important}}"
   ].join("\n");
   document.head.appendChild(css);
