@@ -1808,7 +1808,7 @@ A MIMS/Lexi-style drug reference for clinicians, generated — never hand-edit `
   (`tools/drugdb/interaction_classes.json`: detect regex + members; "nephrotoxic" = the kidney injury tags; a CYP3A4 row
   with no stated strength = strong + moderate); food/alcohol/lab-test rows go to "Also check", unmatched rows (mostly
   drugs not registered in PH) to "Other listed interactions", so no row is dropped. `python3 tools/drugdb/interactions.py
-  --report [--rows]` shows coverage. Kidney checks: same ingredient twice, 2+ drugs with a kidney injury tag, NSAID +
+  --report [--rows]` shows coverage. **Crawlers (Dec 2 2026):** query variants of the checker are kept out of search (robots.txt `Disallow: /drugs/interactions?` and `.html?`, a pre-paint script sets `noindex, follow` when the URL has a query, `rel="nofollow"` on the script-built `?d=` links); never add WAF, rate-limit or bot-fight rules for it without Dr. Rivero. Kidney checks: same ingredient twice, 2+ drugs with a kidney injury tag, NSAID +
   ACE inhibitor/ARB + diuretic, and each drug's APPROVED kidney tile at the chosen kidney function. Class membership is
   pharmacology only; never add clinical wording to the classes file. Coverage grows as more summaries are approved. **Label-derived lists (Nov 20 2026):** a `summary/<slug>.json` may hold only
   `key_interactions` (+ sources, review fields); rows are faithful summaries of the US label's Drug Interactions /
