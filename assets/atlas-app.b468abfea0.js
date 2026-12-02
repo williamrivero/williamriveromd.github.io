@@ -717,6 +717,28 @@
   q('install').addEventListener('click', function () { if (!deferred) return; deferred.prompt(); (deferred.userChoice || Promise.resolve()).then(function () { deferred = null; showInstall(); }); });
   var dl = q('dl'), rm = q('rm'), stx = q('status'), pbar = q('bar');
   if (!('caches' in window) || !('serviceWorker' in navigator)) { q('off').hidden = true; return; }
+  /* Gentle downloads (Dec 2 2026): at most 3 files at a time; a file that makes no progress for 30 s is
+     stopped and tried once more, then counted as failed (the button resumes, fetching only what is missing). */
+  var DL_N = 3, DL_STALL = 30000;
+  function dlOnce(u) {
+    var ac = window.AbortController ? new AbortController() : null, t = 0, fail;
+    var stall = new Promise(function (_, rej) { fail = rej; });
+    function arm() { clearTimeout(t); t = setTimeout(function () { if (ac) ac.abort(); fail(new Error('stalled')); }, DL_STALL); }
+    arm();
+    var work = fetch(u, { credentials: 'same-origin', cache: 'no-cache', signal: ac ? ac.signal : undefined }).then(function (res) {
+      if (!res.ok) { var e = new Error(res.status); e.http = res.status; throw e; }
+      arm();
+      var ct = res.headers.get('content-type') || '';
+      if (!res.body || !res.body.getReader) return res.blob().then(function (bl) { return [bl, ct]; });
+      var rd = res.body.getReader(), parts = [];
+      return (function pump() {
+        return rd.read().then(function (x) { if (x.done) return [new Blob(parts, { type: ct }), ct]; parts.push(x.value); arm(); return pump(); });
+      })();
+    });
+    return Promise.race([work, stall]).then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); if (ac) ac.abort(); throw e; });
+  }
+  function dlGet(u) { return dlOnce(u).catch(function (e) { if (e && e.http >= 400 && e.http < 500) throw e; return dlOnce(u); }); }
+  function dlPool(next) { var p = []; for (var k = 0; k < DL_N; k++) p.push(next()); return Promise.all(p); }
   var busy = false, curM = null, LABEL = 'Download Imago';
   (function () {
     var w = box.querySelector('[data-at="wifi"]'), c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -784,19 +806,18 @@
       function next() {
         if (i >= todo.length) return Promise.resolve();
         var u = todo[i++], p = want[u];
-        return fetch(u, { credentials: 'same-origin', cache: 'no-cache' }).then(function (res) {
-          if (!res.ok) throw new Error(res.status);
-          var ct = res.headers.get('content-type') || 'application/octet-stream';
-          return res.blob().then(function (bl) { return c.put(u, new Response(bl, { headers: { 'Content-Type': ct, 'X-RCM-Hash': p[1] } })); });
+        return dlGet(u).then(function (v) {
+          var ct = v[1] || 'application/octet-stream';
+          return c.put(u, new Response(v[0], { headers: { 'Content-Type': ct, 'X-RCM-Hash': p[1] } }));
         }).then(function () { ok++; if (ok % 20 === 0) save(); }, function () { failed++; })
           .then(function () { pbar.value = ok; stx.textContent = 'Saving ' + num(ok) + ' of ' + num(total) + ' files… keep this page open.'; tab.querySelector('span').textContent = 'Saving ' + Math.floor(ok * 100 / total) + '%'; return next(); });
       }
       save();
-      return Promise.all([next(), next(), next(), next(), next(), next()]);
+      return dlPool(next);
     }).then(function () {
       setRec({ v: 1, n: ok, total: total, at: Date.now(), h: failed ? '' : sel.h, m3: m3, mr: mr, done: !failed });
       busy = false; pbar.hidden = true; status(); tab.querySelector('span').textContent = 'Imago';
-      if (failed) stx.textContent = num(failed) + ' files could not be saved. Tap the button again on a better connection to finish.';
+      if (failed) stx.textContent = num(failed) + (failed === 1 ? ' file' : ' files') + ' could not be saved, even after a retry. Tap Resume download to try just those again; files already saved are kept.';
     }).catch(function () {
       busy = false; pbar.hidden = true; status(); tab.querySelector('span').textContent = 'Imago';
       stx.textContent = 'The download stopped. Check your connection and tap the button again; files already saved are kept.';
