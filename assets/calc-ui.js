@@ -570,7 +570,29 @@
       setTimeout(off, 1500);
     });
     var sumB = out.querySelector('.cv-sum');
-    sumB.addEventListener('click', function () { var o = out.classList.toggle('cv-open'); sumB.setAttribute('aria-expanded', o); out.querySelector('.cv-sum-d').textContent = o ? 'Close' : 'Details'; });
+    function toggleResult() {
+      var o = out.classList.toggle('cv-open');
+      sumB.setAttribute('aria-expanded', o);
+      out.querySelector('.cv-sum-d').textContent = o ? 'Close' : 'Details';
+    }
+    // Touch can end without a synthesized click in a fixed, scrolling result bar.
+    // Activate a stationary touch on pointerup and ignore its compatibility click.
+    var resultTouch = null, ignoreTouchClickUntil = 0;
+    sumB.addEventListener('pointerdown', function (e) {
+      ignoreTouchClickUntil = 0;
+      resultTouch = e.pointerType === 'touch' ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+    });
+    sumB.addEventListener('pointercancel', function () { resultTouch = null; });
+    sumB.addEventListener('pointerup', function (e) {
+      var t = resultTouch; resultTouch = null;
+      if (!t || e.pointerId !== t.id || Math.abs(e.clientX - t.x) > 10 || Math.abs(e.clientY - t.y) > 10) return;
+      ignoreTouchClickUntil = Date.now() + 700;
+      toggleResult();
+    });
+    sumB.addEventListener('click', function (e) {
+      if (e.detail && Date.now() < ignoreTouchClickUntil) return;
+      toggleResult();
+    });
     return out;
   }
   function fallback(txt) {
