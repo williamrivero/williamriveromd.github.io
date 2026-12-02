@@ -140,70 +140,6 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
 </style>
 <style id="jc-va-css">.jc-va{margin:18px 0 6px}.jc-va .jc-va-lbl{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--purple,#4B3280)}html[data-theme~="dark"] .jc-va .jc-va-lbl{color:#c9b6f2}.jc-va picture{display:block}.jc-va img{display:block;width:100%;max-width:100%;height:auto}.jc-va-dl{display:inline-block;margin-top:6px;font:700 13.5px Inter,system-ui,sans-serif;color:var(--purple,#4B3280);text-decoration:underline;text-underline-offset:3px}html[data-theme~="dark"] .jc-va-dl{color:#c9b6f2}@media print{.jc-va-dl{display:none}}</style>
 <style id="jc-adt-css">.jc-adt{margin:16px 0 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}.jc-adt>summary{cursor:pointer;list-style:none;padding:12px 16px;font:800 14px/1.3 Inter,system-ui,sans-serif;color:var(--purple,#4B3280)}.jc-adt>summary::-webkit-details-marker{display:none}.jc-adt>summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .15s}.jc-adt[open]>summary::before{transform:rotate(90deg)}.jc-adt dl{margin:0;padding:0 16px 14px}.jc-adt dt{font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5b6475);margin-top:10px}.jc-adt dd{margin:3px 0 0;font-size:15px}html[data-theme~="dark"] .jc-adt>summary{color:#c9b6f2}@media print{.jc-adt{border:0}}</style>
-<style id="jc-lb-css">
-.jc-fig img{cursor:zoom-in;}
-.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
-.jc-fig .fig-abbrevs{display:none;}
-#img-lb.lb-overlay {
-display: none; position: fixed; inset: 0;
-background: rgba(0,0,0,.93); z-index: 9500;
-flex-direction: column; align-items: center; justify-content: center;
-padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
-}
-#img-lb.lb-overlay.open { display: flex; }
-.lb-body {
-display: flex; flex-direction: column; align-items: center;
-max-width: min(95vw, 1280px); cursor: default;
-}
-.lb-img {
-max-width: 100%; max-height: 72vh; border-radius: 8px;
-object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
-cursor: zoom-in; display: block;
-}
-.lb-caption-panel {
-width: 100%; background: rgba(255,255,255,.07);
-border: 1px solid rgba(255,255,255,.13); border-top: none;
-border-radius: 0 0 8px 8px; padding: 14px 18px;
-}
-.lb-desc {
-color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
-margin: 0 0 10px; font-style: italic;
-}
-.lb-desc:last-child { margin-bottom: 0; }
-.lb-abbrevs {
-display: grid; grid-template-columns: auto 1fr;
-column-gap: 12px; row-gap: 3px; margin: 0;
-border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
-}
-.lb-abbrevs dt {
-color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
-font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.lb-abbrevs dd {
-color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
-}
-.lb-close {
-position: fixed; top: 16px; right: 20px;
-color: #fff; font-size: 24px; line-height: 1;
-background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
-border-radius: 50%; width: 40px; height: 40px;
-display: flex; align-items: center; justify-content: center;
-cursor: pointer; transition: background .15s; z-index: 9501;
-}
-.lb-close:hover { background: rgba(255,255,255,.28); }
-.lb-hint {
-margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
-pointer-events: none; text-align: center; letter-spacing: .02em;
-}
-@media (max-width: 600px) {
-.lb-img { max-height: 58vh; }
-.lb-hint { white-space: normal; font-size: 10px; }
-}
-@media print { #img-lb.lb-overlay { display: none !important; } }
-#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
-#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
-#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
-</style>
 <!-- JC-TOOLS-HEAD-START -->
 <script>(function(){try{if(!('speechSynthesis' in window))document.documentElement.classList.add('jc-no-tts')}catch(e){}})()</script>
 <noscript><style>.a-hero .in .hero-meta{padding-bottom:0!important}.jcv,.jcs-pill,.jcs-field{display:none!important}</style></noscript>
@@ -321,6 +257,70 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 .a-main p.ref.jc-about{border-top:0;padding-top:0;margin-top:14px;}
 </style>
 <!-- JC-TOOLS-HEAD-END -->
+<style id="jc-lb-css">
+.jc-fig img{cursor:zoom-in;}
+.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
+.jc-fig .fig-abbrevs{display:none;}
+#img-lb.lb-overlay {
+display: none; position: fixed; inset: 0;
+background: rgba(0,0,0,.93); z-index: 9500;
+flex-direction: column; align-items: center; justify-content: center;
+padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
+}
+#img-lb.lb-overlay.open { display: flex; }
+.lb-body {
+display: flex; flex-direction: column; align-items: center;
+max-width: min(95vw, 1280px); cursor: default;
+}
+.lb-img {
+max-width: 100%; max-height: 72vh; border-radius: 8px;
+object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
+cursor: zoom-in; display: block;
+}
+.lb-caption-panel {
+width: 100%; background: rgba(255,255,255,.07);
+border: 1px solid rgba(255,255,255,.13); border-top: none;
+border-radius: 0 0 8px 8px; padding: 14px 18px;
+}
+.lb-desc {
+color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
+margin: 0 0 10px; font-style: italic;
+}
+.lb-desc:last-child { margin-bottom: 0; }
+.lb-abbrevs {
+display: grid; grid-template-columns: auto 1fr;
+column-gap: 12px; row-gap: 3px; margin: 0;
+border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
+}
+.lb-abbrevs dt {
+color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
+font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.lb-abbrevs dd {
+color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
+}
+.lb-close {
+position: fixed; top: 16px; right: 20px;
+color: #fff; font-size: 24px; line-height: 1;
+background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
+border-radius: 50%; width: 40px; height: 40px;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; transition: background .15s; z-index: 9501;
+}
+.lb-close:hover { background: rgba(255,255,255,.28); }
+.lb-hint {
+margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
+pointer-events: none; text-align: center; letter-spacing: .02em;
+}
+@media (max-width: 600px) {
+.lb-img { max-height: 58vh; }
+.lb-hint { white-space: normal; font-size: 10px; }
+}
+@media print { #img-lb.lb-overlay { display: none !important; } }
+#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
+#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
+#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -360,7 +360,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
   <!-- VA-START -->
   <figure class="jc-fig jc-va" id="visual-abstract">
     <p class="lbl jc-va-lbl">Visual abstract</p>
-    <picture><source type="image/webp" srcset="/images/journal-club/va/bicaricu-2-bicarbonate-severe-acidemia-800.webp 800w, /images/journal-club/va/bicaricu-2-bicarbonate-severe-acidemia.webp 1600w" sizes="(max-width: 860px) 100vw, 820px"><img src="/images/journal-club/va/bicaricu-2-bicarbonate-severe-acidemia.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Visual abstract of the BICARICU-2 trial: in 627 critically ill adults with pH 7.20 or less and stage 2 or 3 acute kidney injury, sodium bicarbonate did not change death by day 90 (62.1% versus 61.7%), with less kidney replacement therapy by day 28 (35% versus 50%) and a 954 mL more positive fluid balance at day 2. Verdict: practice-informing."></picture>
+    <picture><source type="image/webp" srcset="/images/journal-club/va/bicaricu-2-bicarbonate-severe-acidemia-800.webp 800w, /images/journal-club/va/bicaricu-2-bicarbonate-severe-acidemia.webp 1600w" sizes="(max-width: 860px) 100vw, 820px"><img src="/images/journal-club/va/bicaricu-2-bicarbonate-severe-acidemia.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="Visual abstract of the BICARICU-2 trial: in 627 critically ill adults with pH 7.20 or less and stage 2 or 3 acute kidney injury, sodium bicarbonate did not change death by day 90 (62.1% versus 61.7%), with less kidney replacement therapy by day 28 (35% versus 50%) and day-2 fluid-balance medians of 2,805 versus 2,200 mL (a 605 mL difference between medians; the separate reported 954 mL estimate has an unverified estimator). Verdict: practice-informing."></picture>
     <figcaption><p class="fig-desc">The study on one page: the question, who was studied, what was found, how far to trust it, and what it means. Our summary and design, made for this site from the facts of the study; not the publisher's visual abstract. Free to share for teaching with credit to renalcarematters.com.</p> <dl class="fig-abbrevs"><dt>ICU</dt><dd>Intensive care unit</dd><dt>SODa-BIC</dt><dd>Double-blind trial of sodium bicarbonate in patients with metabolic acidosis on vasopressors (Serpa Neto et al., 2026)</dd></dl> <a class="jc-va-dl" href="/images/journal-club/va/bicaricu-2-bicarbonate-severe-acidemia.jpg" download="renalcarematters-visual-abstract-bicaricu-2-bicarbonate-severe-acidemia.jpg">Download the visual abstract</a></figcaption>
   </figure>
   <!-- VA-END -->
@@ -403,7 +403,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
       <tr><td data-label="Outcome">Death by day 28</td><td class="num" data-label="Bicarbonate (n = 314)">54%</td><td class="num" data-label="Control (n = 313)">54%</td><td class="num" data-label="Difference (95% CI)">+0.2 points (−7.7 to 7.9)</td></tr>
       <tr><td data-label="Outcome">Death by day 180</td><td class="num" data-label="Bicarbonate (n = 314)">65%</td><td class="num" data-label="Control (n = 313)">63%</td><td class="num" data-label="Difference (95% CI)">+2.4 points (−5.2 to 9.9)</td></tr>
       <tr><td data-label="Outcome">KRT by day 28</td><td class="num" data-label="Bicarbonate (n = 314)">35%</td><td class="num" data-label="Control (n = 313)">50%</td><td class="num" data-label="Difference (95% CI)">−15.5 points (−23.1 to −7.8)</td></tr>
-      <tr><td data-label="Outcome">Fluid balance, day 2 (median)</td><td class="num" data-label="Bicarbonate (n = 314)">2,805 mL</td><td class="num" data-label="Control (n = 313)">2,200 mL</td><td class="num" data-label="Difference (95% CI)">+954 mL (320 to 1,615)</td></tr>
+      <tr><td data-label="Outcome">Fluid balance, day 2 (median)</td><td class="num" data-label="Bicarbonate (n = 314)">2,805 mL</td><td class="num" data-label="Control (n = 313)">2,200 mL</td><td class="num" data-label="Difference (95% CI)">Reported estimate +954 mL (320 to 1,615); estimator unverified</td></tr>
       <tr><td data-label="Outcome">MAKE90</td><td class="num" data-label="Bicarbonate (n = 314)">83%</td><td class="num" data-label="Control (n = 313)">84%</td><td class="num" data-label="Difference (95% CI)">−1.1 points (−7.8 to 5.6)</td></tr>
       <tr><td data-label="Outcome">ICU-acquired bloodstream infection</td><td class="num" data-label="Bicarbonate (n = 314)">4%</td><td class="num" data-label="Control (n = 313)">9%</td><td class="num" data-label="Difference (95% CI)">−4.5 points (−8.4 to −0.6)</td></tr>
     </tbody>
@@ -413,7 +413,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 
   <div class="box warn">
     <h3>Teaching point: why "less dialysis" may not mean "kidneys spared"</h3>
-    <p style="margin:0">One of the two protocol triggers for KRT at 24 hours was a pH of 7.20 or less. Bicarbonate raises the pH, so it removes a trigger by design, and in an open-label trial clinicians also knew who was receiving it. The kidney outcome that does not depend on that trigger, MAKE90, was the same in both groups (83% vs 84%). A lower rate of KRT with no change in death or persistent kidney dysfunction is consistent with bicarbonate standing in for one job of dialysis (buffer delivery) rather than protecting the kidney. That still has value where dialysis is scarce, but it is a different claim.</p>
+    <p style="margin:0">As described in this page’s methods, KRT was recommended at 24 hours when at least two of three criteria were present; one was persistent pH of 7.20 or less. The full protocol was not available for independent verification. Bicarbonate raises the pH, so it removes a trigger by design, and in an open-label trial clinicians also knew who was receiving it. The kidney outcome that does not depend on that trigger, MAKE90, was the same in both groups (83% vs 84%). A lower rate of KRT with no change in death or persistent kidney dysfunction is consistent with bicarbonate standing in for one job of dialysis (buffer delivery) rather than protecting the kidney. That still has value where dialysis is scarce, but it is a different claim.</p>
   </div>
 
   <h3 id="soda-bic">Read it together with SODa-BIC (2026)</h3>
@@ -474,7 +474,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
   <ol class="dp">
     <li><b>Treat the cause first.</b> Restore perfusion in shock, control sepsis, give insulin and fluids in ketoacidosis (which the trial excluded), and stop offending drugs. Bicarbonate is a bridge, not the treatment. See <a href="/guides/aki-icu-dialysis-decisions.html">AKI in the ICU: dialysis decisions</a>.</li>
     <li><b>Infusion, not push.</b> The trial gave 4.2% solution, half the strength of the usual 8.4% ampules, as measured infusions over 30 minutes, rechecking blood gases after each. Rapid ampule pushes are a different intervention that this trial did not test.</li>
-    <li><b>Count the sodium in oliguric patients.</b> One 50 mL ampule of 8.4% carries about 50 mmol of sodium. Fluid balance was about 1 liter more positive by day 2 in the trial. In a patient who is not passing urine, plan where that sodium and water will go, and watch for pulmonary edema.</li>
+    <li><b>Count the sodium in oliguric patients.</b> One 50 mL ampule of 8.4% carries about 50 mmol of sodium. Day-2 fluid-balance medians were 2,805 versus 2,200 mL, a difference of 605 mL. The separately reported +954 mL estimate is not the subtraction of those medians; its estimator needs full-text verification. In a patient who is not passing urine, plan where that sodium and water will go, and watch for pulmonary edema.</li>
     <li><b>Dialysis is scarce here, so the KRT signal matters more, but read it carefully.</b> Where a dialysis machine, a trained nurse or a CRRT circuit is not available tonight, bicarbonate may help bridge a patient to tomorrow. It should not be used to postpone KRT when hyperkalemia, pulmonary edema or refractory acidemia make it urgent.</li>
     <li><b>Watch potassium, calcium and ventilation.</b> Recheck potassium and ionized calcium as the pH rises, and make sure the patient can blow off the extra carbon dioxide. The <a href="/guides/calc-bicarb-deficit.html">bicarbonate deficit calculator</a> now notes how the trials dosed bicarbonate.</li>
   </ol>
@@ -500,7 +500,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
   <!-- JC-GLOSSARY-START -->
 <section class="glossary-section" aria-label="Glossary and abbreviations"><details class="glossary-acc"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Glossary &amp; abbreviations</span><span class="jc-gl-n">33 terms used in this appraisal</span></summary><div class="jc-gl-body"><h4>Abbreviations</h4><dl><dt>AKI</dt><dd>Acute kidney injury: a fall in kidney function over hours to days, staged 1 to 3 by KDIGO criteria.</dd><dt>CI</dt><dd>Confidence interval: the range of values that fit the data reasonably well. A wide 95% CI means the estimate is imprecise.</dd><dt>CKD</dt><dd>Chronic kidney disease.</dd><dt>CRRT</dt><dd>Continuous renal replacement therapy: slow, round-the-clock dialysis or filtration used in the ICU.</dd><dt>DOI</dt><dd>Digital Object Identifier: a permanent link to a published article.</dd><dt>eGFR</dt><dd>Estimated glomerular filtration rate, calculated from blood creatinine, cystatin C or both.</dd><dt>GRADE</dt><dd>Grading of Recommendations Assessment, Development and Evaluation: a system for rating how certain the evidence is (high, moderate, low or very low).</dd><dt>HR</dt><dd>Hazard ratio: the ratio of the rate of an event over time in one group to the rate in another. A value of 1.0 means no difference.</dd><dt>ICU</dt><dd>Intensive care unit.</dd><dt>IQR</dt><dd>Interquartile range: the middle half of the values, from the 25th to the 75th percentile.</dd><dt>KDIGO</dt><dd>Kidney Disease: Improving Global Outcomes, the international organization that writes kidney guidelines.</dd><dt>KRT</dt><dd>Kidney replacement therapy: dialysis or continuous filtration that takes over the work of failed kidneys.</dd><dt>MAKE90</dt><dd>Major adverse kidney events at day 90: a composite of death, new kidney replacement therapy or persistent loss of kidney function.</dd><dt>PaCO₂</dt><dd>Partial pressure of carbon dioxide in arterial blood, a measure of how well breathing clears carbon dioxide.</dd><dt>RoB 2</dt><dd>The Cochrane Risk of Bias 2 tool for randomized trials.</dd><dt>SOFA</dt><dd>Sequential Organ Failure Assessment: a score from 0 to 24 that adds up dysfunction in six organ systems.</dd></dl><h4>Terms</h4><dl><dt>Blinding</dt><dd>Keeping participants, staff or analysts unaware of who received which treatment, to prevent bias. Unblinded staff know the assignments.</dd><dt>Buffer</dt><dd>A substance, such as bicarbonate, that soaks up acid and limits the fall in pH.</dd><dt>Certainty of evidence</dt><dd>How confident we can be that an estimate is close to the true effect: high, moderate, low or very low.</dd><dt>Composite end point</dt><dd>An outcome that counts any one of several events, such as death, dialysis or a large fall in eGFR.</dd><dt>Double-blind</dt><dd>Neither the participants nor the study staff know who receives which treatment.</dd><dt>Hazard ratio</dt><dd>The ratio of the rate of an event over time in one group to the rate in another. A value of 1.0 means no difference.</dd><dt>Hyperkalemia</dt><dd>A high level of potassium in the blood.</dd><dt>Hypernatremia</dt><dd>A high level of sodium in the blood, often from water loss.</dd><dt>Hypocalcemia</dt><dd>A low level of calcium in the blood; alkalinization lowers the ionized (active) calcium.</dd><dt>Hypokalemia</dt><dd>A low level of potassium in the blood.</dd><dt>Metabolic acidemia</dt><dd>Blood that is too acidic (low pH) because bicarbonate has been used up or lost, not because carbon dioxide is retained.</dd><dt>Open-label</dt><dd>Everyone knows which treatment is given; there is no blinding.</dd><dt>Placebo</dt><dd>A dummy treatment that looks like the real one, so that expectations and chance are not mistaken for a drug effect.</dd><dt>Pragmatic trial</dt><dd>A trial that tests a treatment under everyday conditions, leaving the rest of care to the usual clinicians.</dd><dt>Prespecified analysis</dt><dd>An analysis written into the study plan before the results were known, which makes it more trustworthy than one chosen afterward (post hoc).</dd><dt>Randomized</dt><dd>Assigned to a treatment by chance, so the groups are alike apart from the treatment.</dd><dt>Subgroup analysis</dt><dd>Looking at the result separately in groups of patients, such as by age or region; differences between subgroups are often due to chance.</dd></dl></div></details></section>
 <!-- JC-GLOSSARY-END -->
-  <div class="ref-section jc-refs" id="source"><h2 class="jc-refs-h">Source</h2><ol><li>Jung, B., Jabaudon, M., De Jong, A., Bitker, L., Audard, J., Klouche, K., Sarton, B., Guitton, C., Lasocki, S., Rieu, B., Canet, E., Jeantrelle, C., Roquilly, A., Mayaux, J., Verdonk, F., Pottecher, J., Ferrandiere, M., Riu, B., Garcon, P., ... Jaber, S. (2025). Sodium bicarbonate for severe metabolic acidemia and acute kidney injury: The BICARICU-2 randomized clinical trial. <em>JAMA</em>, <em>334</em>(22), 2000–2010. <a href="https://doi.org/10.1001/jama.2025.20231">https://doi.org/10.1001/jama.2025.20231</a> (ClinicalTrials.gov NCT04010630. Funded by the French Ministry of Health.)</li><li>Jaber, S., Paugam, C., Futier, E., Lefrant, J.-Y., Lasocki, S., Lescot, T., Pottecher, J., Demoule, A., Ferrandière, M., Asehnoune, K., Dellamonica, J., Velly, L., Abback, P.-S., de Jong, A., Brunot, V., Belafia, F., Roquilly, A., Chanques, G., Muller, L., ... Jung, B. (2018). Sodium bicarbonate therapy for patients with severe metabolic acidaemia in the intensive care unit (BICAR-ICU): A multicentre, open-label, randomised controlled, phase 3 trial. <em>The Lancet</em>, <em>392</em>(10141), 31–40. <a href="https://doi.org/10.1016/S0140-6736(18)31080-8">https://doi.org/10.1016/S0140-6736(18)31080-8</a> (Background.)</li><li>Serpa Neto, A., McNamara, M., White, K., Cooper, D. J., Fujii, T., Higgins, A. M., Hodgson, C. L., Navarra, L., Nichol, A., Peake, S., Réa-Neto, A., Secombe, P., Osborne, F., Burrill, H., See, E., Young, M., Zampieri, F. G., Plummer, M., Christie, C., ... Udy, A. (2026). Sodium bicarbonate for critically ill adults with metabolic acidosis and shock. <em>New England Journal of Medicine</em>, <em>395</em>(11), 1062–1074. <a href="https://doi.org/10.1056/NEJMoa2600526">https://doi.org/10.1056/NEJMoa2600526</a> (Background.)</li><li>Caroli, A., Zhou, L., Chaba, A., Eastwood, G., Hikasa, Y., Kitisin, N., Li, T., Li, W., Lin, X., Liu, Y., Lv, C., Maeda, A., McNamara, M., Nübel, J., Pan, C., Raykateeraroj, N., Spano, S., Xu, X., Zhang, H., ... Serpa Neto, A. (2026). Metabolic acidosis and sodium bicarbonate therapy in critically ill patients: A multinational survey of international and Chinese practitioners. <em>Critical Care and Resuscitation</em>, <em>28</em>(1), 100167. <a href="https://doi.org/10.1016/j.ccrj.2026.100167">https://doi.org/10.1016/j.ccrj.2026.100167</a> (Background.)</li></ol></div>
+  <div class="ref-section jc-refs" id="source"><h2 class="jc-refs-h">Source</h2><ol><li>Jung, B., Jabaudon, M., De Jong, A., Bitker, L., Audard, J., Klouche, K., Sarton, B., Guitton, C., Lasocki, S., Rieu, B., Canet, E., Jeantrelle, C., Roquilly, A., Mayaux, J., Verdonk, F., Pottecher, J., Ferrandiere, M., Riu, B., Garcon, P., ... BICARICU-2 Study Group. (2025). Sodium bicarbonate for severe metabolic acidemia and acute kidney injury: The BICARICU-2 randomized clinical trial. <em>JAMA</em>, <em>334</em>(22), 2000–2010. <a href="https://doi.org/10.1001/jama.2025.20231">https://doi.org/10.1001/jama.2025.20231</a> (ClinicalTrials.gov NCT04010630. Funded by the French Ministry of Health.)</li><li>Jaber, S., Paugam, C., Futier, E., Lefrant, J. Y., Lasocki, S., Lescot, T., Pottecher, J., Demoule, A., Ferrandière, M., Asehnoune, K., Dellamonica, J., Velly, L., Abback, P. S., de Jong, A., Brunot, V., Belafia, F., Roquilly, A., Chanques, G., Muller, L., ... BICAR-ICU Study Group. (2018). Sodium bicarbonate therapy for patients with severe metabolic acidaemia in the intensive care unit (BICAR-ICU): A multicentre, open-label, randomised controlled, phase 3 trial. <em>The Lancet</em>, <em>392</em>(10141), 31–40. <a href="https://doi.org/10.1016/S0140-6736(18)31080-8">https://doi.org/10.1016/S0140-6736(18)31080-8</a> (Background.)</li><li>SODa-BIC Investigators and the Australian and New Zealand Intensive Care Society Clinical Trials Group, Serpa Neto, A., McNamara, M., White, K., Cooper, D. J., Fujii, T., Higgins, A. M., Hodgson, C. L., Navarra, L., Nichol, A., Peake, S., Réa-Neto, A., Secombe, P., Osborne, F., Burrill, H., See, E., Young, M., Zampieri, F. G., Plummer, M., ... Udy, A. (2026). Sodium bicarbonate for critically ill adults with metabolic acidosis and shock. <em>New England Journal of Medicine</em>, <em>395</em>(11), 1062–1074. <a href="https://doi.org/10.1056/NEJMoa2600526">https://doi.org/10.1056/NEJMoa2600526</a> (Background.)</li><li>Caroli, A., Zhou, L., Chaba, A., Eastwood, G., Hikasa, Y., Kitisin, N., Li, T., Li, W., Lin, X., Liu, Y., Lv, C., Maeda, A., McNamara, M., Nübel, J., Pan, C., Raykateeraroj, N., Spano, S., Xu, X., Zhang, H., ... Serpa Neto, A. (2026). Metabolic acidosis and sodium bicarbonate therapy in critically ill patients: A multinational survey of international and Chinese practitioners. <em>Critical Care and Resuscitation</em>, <em>28</em>(1), 100167. <a href="https://doi.org/10.1016/j.ccrj.2026.100167">https://doi.org/10.1016/j.ccrj.2026.100167</a> (Background.)</li></ol></div>
   <p class="ref jc-about"><b>About this appraisal.</b> Summarized in our own words for education; the trial report is copyrighted by the American Medical Association, and we reproduce none of its text, tables or figures. Read the original for full methods and supplementary data. This is not medical advice, and no medicine should be started, stopped or changed without your doctor.</p>
   <a class="back" href="./">← All Journal Club appraisals</a>
 </main>

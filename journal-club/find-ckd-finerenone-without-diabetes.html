@@ -140,70 +140,6 @@ html[data-theme~="dark"] .vd.inf{background:rgba(96,165,250,.16);color:#93c5fd;}
 </style>
 <style id="jc-adt-css">.jc-adt{margin:16px 0 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}.jc-adt>summary{cursor:pointer;list-style:none;padding:12px 16px;font:800 14px/1.3 Inter,system-ui,sans-serif;color:var(--purple,#4B3280)}.jc-adt>summary::-webkit-details-marker{display:none}.jc-adt>summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .15s}.jc-adt[open]>summary::before{transform:rotate(90deg)}.jc-adt dl{margin:0;padding:0 16px 14px}.jc-adt dt{font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5b6475);margin-top:10px}.jc-adt dd{margin:3px 0 0;font-size:15px}html[data-theme~="dark"] .jc-adt>summary{color:#c9b6f2}@media print{.jc-adt{border:0}}</style>
 <style id="jc-va-css">.jc-va{margin:18px 0 6px}.jc-va .jc-va-lbl{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--purple,#4B3280)}html[data-theme~="dark"] .jc-va .jc-va-lbl{color:#c9b6f2}.jc-va picture{display:block}.jc-va img{display:block;width:100%;max-width:100%;height:auto}.jc-va-dl{display:inline-block;margin-top:6px;font:700 13.5px Inter,system-ui,sans-serif;color:var(--purple,#4B3280);text-decoration:underline;text-underline-offset:3px}html[data-theme~="dark"] .jc-va-dl{color:#c9b6f2}@media print{.jc-va-dl{display:none}}</style>
-<style id="jc-lb-css">
-.jc-fig img{cursor:zoom-in;}
-.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
-.jc-fig .fig-abbrevs{display:none;}
-#img-lb.lb-overlay {
-display: none; position: fixed; inset: 0;
-background: rgba(0,0,0,.93); z-index: 9500;
-flex-direction: column; align-items: center; justify-content: center;
-padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
-}
-#img-lb.lb-overlay.open { display: flex; }
-.lb-body {
-display: flex; flex-direction: column; align-items: center;
-max-width: min(95vw, 1280px); cursor: default;
-}
-.lb-img {
-max-width: 100%; max-height: 72vh; border-radius: 8px;
-object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
-cursor: zoom-in; display: block;
-}
-.lb-caption-panel {
-width: 100%; background: rgba(255,255,255,.07);
-border: 1px solid rgba(255,255,255,.13); border-top: none;
-border-radius: 0 0 8px 8px; padding: 14px 18px;
-}
-.lb-desc {
-color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
-margin: 0 0 10px; font-style: italic;
-}
-.lb-desc:last-child { margin-bottom: 0; }
-.lb-abbrevs {
-display: grid; grid-template-columns: auto 1fr;
-column-gap: 12px; row-gap: 3px; margin: 0;
-border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
-}
-.lb-abbrevs dt {
-color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
-font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.lb-abbrevs dd {
-color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
-}
-.lb-close {
-position: fixed; top: 16px; right: 20px;
-color: #fff; font-size: 24px; line-height: 1;
-background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
-border-radius: 50%; width: 40px; height: 40px;
-display: flex; align-items: center; justify-content: center;
-cursor: pointer; transition: background .15s; z-index: 9501;
-}
-.lb-close:hover { background: rgba(255,255,255,.28); }
-.lb-hint {
-margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
-pointer-events: none; text-align: center; letter-spacing: .02em;
-}
-@media (max-width: 600px) {
-.lb-img { max-height: 58vh; }
-.lb-hint { white-space: normal; font-size: 10px; }
-}
-@media print { #img-lb.lb-overlay { display: none !important; } }
-#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
-#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
-#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
-</style>
 <!-- JC-TOOLS-HEAD-START -->
 <script>(function(){try{if(!('speechSynthesis' in window))document.documentElement.classList.add('jc-no-tts')}catch(e){}})()</script>
 <noscript><style>.a-hero .in .hero-meta{padding-bottom:0!important}.jcv,.jcs-pill,.jcs-field{display:none!important}</style></noscript>
@@ -321,6 +257,70 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 .a-main p.ref.jc-about{border-top:0;padding-top:0;margin-top:14px;}
 </style>
 <!-- JC-TOOLS-HEAD-END -->
+<style id="jc-lb-css">
+.jc-fig img{cursor:zoom-in;}
+.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
+.jc-fig .fig-abbrevs{display:none;}
+#img-lb.lb-overlay {
+display: none; position: fixed; inset: 0;
+background: rgba(0,0,0,.93); z-index: 9500;
+flex-direction: column; align-items: center; justify-content: center;
+padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
+}
+#img-lb.lb-overlay.open { display: flex; }
+.lb-body {
+display: flex; flex-direction: column; align-items: center;
+max-width: min(95vw, 1280px); cursor: default;
+}
+.lb-img {
+max-width: 100%; max-height: 72vh; border-radius: 8px;
+object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
+cursor: zoom-in; display: block;
+}
+.lb-caption-panel {
+width: 100%; background: rgba(255,255,255,.07);
+border: 1px solid rgba(255,255,255,.13); border-top: none;
+border-radius: 0 0 8px 8px; padding: 14px 18px;
+}
+.lb-desc {
+color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
+margin: 0 0 10px; font-style: italic;
+}
+.lb-desc:last-child { margin-bottom: 0; }
+.lb-abbrevs {
+display: grid; grid-template-columns: auto 1fr;
+column-gap: 12px; row-gap: 3px; margin: 0;
+border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
+}
+.lb-abbrevs dt {
+color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
+font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.lb-abbrevs dd {
+color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
+}
+.lb-close {
+position: fixed; top: 16px; right: 20px;
+color: #fff; font-size: 24px; line-height: 1;
+background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
+border-radius: 50%; width: 40px; height: 40px;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; transition: background .15s; z-index: 9501;
+}
+.lb-close:hover { background: rgba(255,255,255,.28); }
+.lb-hint {
+margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
+pointer-events: none; text-align: center; letter-spacing: .02em;
+}
+@media (max-width: 600px) {
+.lb-img { max-height: 58vh; }
+.lb-hint { white-space: normal; font-size: 10px; }
+}
+@media print { #img-lb.lb-overlay { display: none !important; } }
+#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
+#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
+#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -382,8 +382,8 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
   <p>The mineralocorticoid receptor (MR) does more than make the collecting duct keep sodium. In kidney disease it is overactive in podocytes, fibroblasts, immune cells and blood vessels, where it drives inflammation and scarring. Diabetes is one driver of that overactivity, but salt, hypertension and glomerular injury of any cause can switch it on too. That predicts a benefit in non-diabetic CKD, which is what this trial tested.</p>
   <ul>
     <li><b>The early dip is hemodynamic.</b> eGFR fell more in the first 3 months with finerenone (1.2 ml/min/1.73 m² more than placebo), as it does with ACE inhibitors, ARBs and SGLT2 inhibitors, as filtration pressure eases.</li>
-    <li><b>The later slope is the structural effect.</b> From month 3 to the end of treatment, decline was slower by 1.2 ml/min/1.73 m² per year. The "total slope" of 0.7 mixes the early dip with this later benefit.</li>
-    <li><b>The off-drug check tells the story.</b> Four weeks after stopping the drug, the hemodynamic effect is gone, and eGFR was still 2.4 ml/min/1.73 m² higher in the finerenone group than in the placebo group. Kidney function lost more slowly is kidney function kept.</li>
+    <li><b>The later slope supports a durable effect.</b> From month 3 to the end of treatment, decline was slower by 1.2 ml/min/1.73 m² per year. The "total slope" of 0.7 mixes the early dip with this later benefit.</li>
+    <li><b>The off-drug check tells the story.</b> Four weeks after stopping the drug, eGFR was still 2.4 ml/min/1.73 m² higher in the finerenone group than in the placebo group. Together with the slower later slope, this supports a durable effect beyond the acute eGFR dip; structural protection is inferred, not directly measured, and complete disappearance of hemodynamic effects is not established.</li>
     <li><b>Potassium is the price.</b> Blocking the MR in the collecting duct reduces potassium secretion, so potassium rises; this is why the trial excluded patients with a potassium above 4.8 mmol/L.</li>
   </ul>
 </section>
@@ -423,7 +423,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
       <li>Large, double-blind and placebo-controlled, with central laboratory eGFR and potassium</li>
       <li>Almost no loss to follow-up; eGFR collected after drug discontinuation (treatment-policy analysis)</li>
       <li>Sponsor analysis independently confirmed by university statisticians</li>
-      <li>eGFR measured 4 weeks off treatment supports a structural, not only hemodynamic, effect</li>
+      <li>The persistent eGFR difference 4 weeks off treatment supports durability beyond the acute dip; renal structure was not directly measured</li>
       <li>More than half the participants were Asian, which helps applicability here</li>
     </ul></div>
     <div class="box"><h3>Limitations</h3><ul>
@@ -463,7 +463,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
   <ol class="qs">
     <li>The primary outcome was positive and the first secondary outcome barely so, while the kidney-only composite was not. How confident are you that finerenone prevents kidney failure in this group?</li>
     <li>Only 17% of participants took an SGLT2 inhibitor. How would you estimate the added benefit for a patient already on one?</li>
-    <li>The off-drug eGFR difference was 2.4 ml/min/1.73 m². Why is that a cleaner measure of structural benefit than the on-treatment slope?</li>
+    <li>The off-drug eGFR difference was 2.4 ml/min/1.73 m². How does that support durability beyond the acute dip, and why does it still fall short of directly measuring structural protection?</li>
     <li>For a 45-year-old with IgA nephropathy, UACR 900 mg/g and potassium 4.6 mmol/L on an ARB and an SGLT2 inhibitor, would you add finerenone? What would you need to know first?</li>
     <li>What would it take for the next KDIGO update to recommend finerenone in CKD without diabetes?</li>
   </ol>

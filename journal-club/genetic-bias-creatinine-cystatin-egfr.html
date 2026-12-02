@@ -138,71 +138,7 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
 @media print{.float-controls,.jc-float,.rcm-share,.rcm-share-slot{display:none!important;}}
 </style>
 <style id="jc-va-css">.jc-va{margin:18px 0 6px}.jc-va .jc-va-lbl{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--purple,#4B3280)}html[data-theme~="dark"] .jc-va .jc-va-lbl{color:#c9b6f2}.jc-va picture{display:block}.jc-va img{display:block;width:100%;max-width:100%;height:auto}.jc-va-dl{display:inline-block;margin-top:6px;font:700 13.5px Inter,system-ui,sans-serif;color:var(--purple,#4B3280);text-decoration:underline;text-underline-offset:3px}html[data-theme~="dark"] .jc-va-dl{color:#c9b6f2}@media print{.jc-va-dl{display:none}}</style>
-<style id="jc-adt-css">.jc-adt{margin:16px 0 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}.jc-adt>summary{cursor:pointer;list-style:none;padding:12px 16px;font:800 14px/1.3 Inter,system-ui,sans-serif;color:var(--purple,#4B3280)}.jc-adt>summary::-webkit-details-marker{display:none}.jc-adt>summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .15s}.jc-adt[open]>summary::before{transform:rotate(90deg)}.jc-adt dl{margin:0;padding:0 16px 14px}.jc-adt dt{font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5b6475);margin-top:10px}.jc-adt dd{margin:3px 0 0;font-size:15px}html[data-theme~="dark"] .jc-adt>summary{color:#c9b6f2}@media print{.jc-adt{border:0}}</style><style id="jc-lb-css">
-.jc-fig img{cursor:zoom-in;}
-.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
-.jc-fig .fig-abbrevs{display:none;}
-#img-lb.lb-overlay {
-display: none; position: fixed; inset: 0;
-background: rgba(0,0,0,.93); z-index: 9500;
-flex-direction: column; align-items: center; justify-content: center;
-padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
-}
-#img-lb.lb-overlay.open { display: flex; }
-.lb-body {
-display: flex; flex-direction: column; align-items: center;
-max-width: min(95vw, 1280px); cursor: default;
-}
-.lb-img {
-max-width: 100%; max-height: 72vh; border-radius: 8px;
-object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
-cursor: zoom-in; display: block;
-}
-.lb-caption-panel {
-width: 100%; background: rgba(255,255,255,.07);
-border: 1px solid rgba(255,255,255,.13); border-top: none;
-border-radius: 0 0 8px 8px; padding: 14px 18px;
-}
-.lb-desc {
-color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
-margin: 0 0 10px; font-style: italic;
-}
-.lb-desc:last-child { margin-bottom: 0; }
-.lb-abbrevs {
-display: grid; grid-template-columns: auto 1fr;
-column-gap: 12px; row-gap: 3px; margin: 0;
-border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
-}
-.lb-abbrevs dt {
-color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
-font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.lb-abbrevs dd {
-color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
-}
-.lb-close {
-position: fixed; top: 16px; right: 20px;
-color: #fff; font-size: 24px; line-height: 1;
-background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
-border-radius: 50%; width: 40px; height: 40px;
-display: flex; align-items: center; justify-content: center;
-cursor: pointer; transition: background .15s; z-index: 9501;
-}
-.lb-close:hover { background: rgba(255,255,255,.28); }
-.lb-hint {
-margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
-pointer-events: none; text-align: center; letter-spacing: .02em;
-}
-@media (max-width: 600px) {
-.lb-img { max-height: 58vh; }
-.lb-hint { white-space: normal; font-size: 10px; }
-}
-@media print { #img-lb.lb-overlay { display: none !important; } }
-#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
-#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
-#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
-</style>
-<!-- JC-TOOLS-HEAD-START -->
+<style id="jc-adt-css">.jc-adt{margin:16px 0 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}.jc-adt>summary{cursor:pointer;list-style:none;padding:12px 16px;font:800 14px/1.3 Inter,system-ui,sans-serif;color:var(--purple,#4B3280)}.jc-adt>summary::-webkit-details-marker{display:none}.jc-adt>summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .15s}.jc-adt[open]>summary::before{transform:rotate(90deg)}.jc-adt dl{margin:0;padding:0 16px 14px}.jc-adt dt{font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5b6475);margin-top:10px}.jc-adt dd{margin:3px 0 0;font-size:15px}html[data-theme~="dark"] .jc-adt>summary{color:#c9b6f2}@media print{.jc-adt{border:0}}</style><!-- JC-TOOLS-HEAD-START -->
 <script>(function(){try{if(!('speechSynthesis' in window))document.documentElement.classList.add('jc-no-tts')}catch(e){}})()</script>
 <noscript><style>.a-hero .in .hero-meta{padding-bottom:0!important}.jcv,.jcs-pill,.jcs-field{display:none!important}</style></noscript>
 <style id="jc-tools-css">
@@ -319,6 +255,70 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 .a-main p.ref.jc-about{border-top:0;padding-top:0;margin-top:14px;}
 </style>
 <!-- JC-TOOLS-HEAD-END -->
+<style id="jc-lb-css">
+.jc-fig img{cursor:zoom-in;}
+.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
+.jc-fig .fig-abbrevs{display:none;}
+#img-lb.lb-overlay {
+display: none; position: fixed; inset: 0;
+background: rgba(0,0,0,.93); z-index: 9500;
+flex-direction: column; align-items: center; justify-content: center;
+padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
+}
+#img-lb.lb-overlay.open { display: flex; }
+.lb-body {
+display: flex; flex-direction: column; align-items: center;
+max-width: min(95vw, 1280px); cursor: default;
+}
+.lb-img {
+max-width: 100%; max-height: 72vh; border-radius: 8px;
+object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
+cursor: zoom-in; display: block;
+}
+.lb-caption-panel {
+width: 100%; background: rgba(255,255,255,.07);
+border: 1px solid rgba(255,255,255,.13); border-top: none;
+border-radius: 0 0 8px 8px; padding: 14px 18px;
+}
+.lb-desc {
+color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
+margin: 0 0 10px; font-style: italic;
+}
+.lb-desc:last-child { margin-bottom: 0; }
+.lb-abbrevs {
+display: grid; grid-template-columns: auto 1fr;
+column-gap: 12px; row-gap: 3px; margin: 0;
+border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
+}
+.lb-abbrevs dt {
+color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
+font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.lb-abbrevs dd {
+color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
+}
+.lb-close {
+position: fixed; top: 16px; right: 20px;
+color: #fff; font-size: 24px; line-height: 1;
+background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
+border-radius: 50%; width: 40px; height: 40px;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; transition: background .15s; z-index: 9501;
+}
+.lb-close:hover { background: rgba(255,255,255,.28); }
+.lb-hint {
+margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
+pointer-events: none; text-align: center; letter-spacing: .02em;
+}
+@media (max-width: 600px) {
+.lb-img { max-height: 58vh; }
+.lb-hint { white-space: normal; font-size: 10px; }
+}
+@media print { #img-lb.lb-overlay { display: none !important; } }
+#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
+#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
+#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -342,21 +342,21 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 <div class="box bl">
     <h2>Bottom line</h2>
     <ol>
-      <li>Using genome-wide data from about 470,000 UK Biobank participants, the authors separated <b>52 loci specific to serum creatinine</b> and <b>48 specific to cystatin C</b> from the loci that track true glomerular filtration rate (GFR).</li>
+      <li>Using genome-wide data from about 470,000 UK Biobank participants, the authors separated <b>52 loci specific to serum creatinine</b> and <b>48 specific to cystatin C</b> from loci inferred to reflect glomerular filtration rate (GFR), using association patterns and colocalization rather than measured GFR in the discovery cohort.</li>
       <li>The creatinine loci map to energy and muscle metabolism; the cystatin C loci to inflammation, cancer and cysteine-protease biology — the same non-GFR influences clinicians already know, now with genes attached.</li>
-      <li>Summed into a polygenic score, this genetic bias moved creatinine-based estimated GFR (eGFR) by a mean of <b>3.8 mL/min/1.73 m²</b> and cystatin C–based eGFR by <b>0.6</b>. It explained only <b>0.5%</b> of population variance, and the authors call the work proof-of-concept. Nothing to order, nothing to change.</li>
+      <li>Summed into a polygenic score, this genetic bias moved creatinine-based estimated GFR (eGFR) by a central estimate of <b>3.8 mL/min/1.73 m²</b> and cystatin C–based eGFR by <b>0.6</b>. It explained only <b>0.5%</b> of population variance, and the authors call the work proof-of-concept. Nothing to order, nothing to change.</li>
     </ol>
   </div>
 
   <div class="box plain">
     <p class="lbl">In plain words</p>
-    <p style="margin:0">Kidney function is usually estimated from a blood test — creatinine, cystatin C, or both. Creatinine comes mostly from muscle, so anything that changes muscle changes the number without changing the kidney. This very large study found genes that raise or lower these blood tests on their own, without changing how well the kidneys actually filter. The effect on any one person was small, a few points of estimated kidney function, and the researchers say it is early work, not a test to ask for. The practical lesson is older than the genetics: when a result does not seem to fit the person in front of you, check it another way rather than trusting one number.</p>
+    <p style="margin:0">Kidney function is usually estimated from a blood test — creatinine, cystatin C, or both. Creatinine comes mostly from muscle, so anything that changes muscle changes the number without changing the kidney. This very large study identified genetic signals inferred to affect these blood tests mainly through factors other than filtration. It did not directly establish unchanged filtration for each signal. The effect on any one person was small, a few points of estimated kidney function, and the researchers say it is early work, not a test to ask for. The practical lesson is older than the genetics: when a result does not seem to fit the person in front of you, check it another way rather than trusting one number.</p>
   </div>
 
   <!-- VA-START -->
   <figure class="jc-fig jc-va" id="visual-abstract">
     <p class="lbl jc-va-lbl">Visual abstract</p>
-    <picture><source type="image/webp" srcset="/images/journal-club/va/genetic-bias-creatinine-cystatin-egfr-800.webp?v=2 800w, /images/journal-club/va/genetic-bias-creatinine-cystatin-egfr.webp?v=2 1600w" sizes="(max-width: 860px) 100vw, 820px"><img src="/images/journal-club/va/genetic-bias-creatinine-cystatin-egfr.jpg?v=2" width="1600" height="900" loading="lazy" decoding="async" alt="Visual abstract of the genome-wide study of eGFR markers: in about 470,000 adults, 52 loci specific to creatinine and 48 to cystatin C shifted the estimate by a mean of 3.8 mL/min/1.73 m2 while explaining 0.5% of population variation, with filtration not measured in the main cohort. Verdict: hypothesis-generating."></picture>
+    <picture><source type="image/webp" srcset="/images/journal-club/va/genetic-bias-creatinine-cystatin-egfr-800.webp?v=2 800w, /images/journal-club/va/genetic-bias-creatinine-cystatin-egfr.webp?v=2 1600w" sizes="(max-width: 860px) 100vw, 820px"><img src="/images/journal-club/va/genetic-bias-creatinine-cystatin-egfr.jpg?v=2" width="1600" height="900" loading="lazy" decoding="async" alt="Visual abstract of the genome-wide study of eGFR markers: in about 470,000 adults, 52 loci specific to creatinine and 48 to cystatin C had a central creatinine-based eGFR bias estimate of 3.8 mL/min/1.73 m2 (the paper calls it a mean in the abstract and a median in the results) while explaining 0.5% of population variation, with filtration not measured in the main cohort. Verdict: hypothesis-generating."></picture>
     <figcaption><p class="fig-desc">The study on one page: the question, who was studied, what was found, how far to trust it, and what it means. Our summary and design, made for this site from the facts of the study; not the publisher's visual abstract. Free to share for teaching with credit to renalcarematters.com.</p> <dl class="fig-abbrevs"><dt>eGFR</dt><dd>Estimated glomerular filtration rate</dd><dt>GFR</dt><dd>Glomerular filtration rate</dd></dl> <a class="jc-va-dl" href="/images/journal-club/va/genetic-bias-creatinine-cystatin-egfr.jpg?v=2" download="renalcarematters-visual-abstract-genetic-bias-creatinine-cystatin-egfr.jpg">Download the visual abstract</a></figcaption>
   </figure>
   <!-- VA-END -->
@@ -375,7 +375,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
   <ul>
     <li><b>Creatinine is a muscle product.</b> It is generated from creatine in skeletal muscle and excreted mainly by filtration. Anything that changes production — muscle mass, meat intake, creatine supplements, amputation, paralysis — moves the blood level without moving the glomerulus. Equations correct for age and sex because those are crude proxies for muscle.</li>
     <li><b>Cystatin C has its own confounders.</b> It is produced by nearly all nucleated cells, and its level travels with adiposity, inflammation, thyroid disease, steroids and smoking. That is why the two markers can disagree in the same patient.</li>
-    <li><b>The genetic logic.</b> If a variant changes the biomarker but not true GFR, it should associate with the biomarker and with the eGFR calculated from it, and <i>not</i> with the eGFR calculated from the other marker. That asymmetry is what the authors exploited, then confirmed with colocalization so two nearby but different causal signals were not mistaken for one.</li>
+    <li><b>The genetic logic.</b> If a variant changes the biomarker but not true GFR, it should associate with the biomarker and with the eGFR calculated from it, and <i>not</i> with the eGFR calculated from the other marker. That asymmetry is what the authors exploited, used colocalization to support the classification and distinguish nearby signals. This supports an inference about non-GFR determinants; it does not directly establish unchanged true GFR for every locus.</li>
     <li><b>The pathways found fit the physiology.</b> Creatinine-specific candidate genes clustered in energy and muscle metabolism; cystatin C-specific genes in inflammatory response, wound healing and cysteine endopeptidase activity. The genetics recovered the known non-GFR determinants rather than inventing new ones — reassuring, but also a reminder that the biology was already clinically familiar.</li>
   </ul>
 </section>
@@ -386,11 +386,11 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
     <tbody>
       <tr><td data-label="Finding">Biomarker-specific loci</td><td class="num" data-label="Creatinine">52</td><td class="num" data-label="Cystatin C">48</td></tr>
       <tr><td data-label="Finding">Share of population eGFR variance explained</td><td class="num" data-label="Creatinine">0.5%</td><td class="num" data-label="Cystatin C">0.3%</td></tr>
-      <tr><td data-label="Finding">Individual genetic bias in eGFR, mean (SD; range)</td><td class="num" data-label="Creatinine">3.8 (0.94; −1.5 to 7.9)</td><td class="num" data-label="Cystatin C">0.6 (0.93; −3.5 to 4.7)</td></tr>
+      <tr><td data-label="Finding">Individual genetic bias in eGFR, central estimate (SD; range)</td><td class="num" data-label="Creatinine">3.8 (0.94; −1.5 to 7.9)</td><td class="num" data-label="Cystatin C">0.6 (0.93; −3.5 to 4.7)</td></tr>
       <tr><td data-label="Finding">Enriched pathways of candidate genes</td><td data-label="Creatinine">Energy and muscle metabolism</td><td data-label="Cystatin C">Inflammation, cancer, cysteine-protease activity, wound healing</td></tr>
     </tbody>
   </table></div>
-  <p class="cap">Genetic bias in mL/min/1.73 m². A positive value means the genetic component pushes the estimate upward, so true GFR may be lower than the estimate suggests.</p>
+  <p class="cap">Genetic bias in mL/min/1.73 m². The paper’s abstract calls the central estimates of 3.8 and 0.6 means, while its results call them medians. A positive value means the genetic component pushes the estimate upward, so true GFR may be lower than the estimate suggests.</p>
   <ul>
     <li><b>The two estimates moved closer together.</b> The mean gap between creatinine- and cystatin C–based eGFR was 4.14 mL/min/1.73 m² (95% confidence interval 4.10 to 4.18) and fell to 0.95 (0.91 to 0.99) once both scores were subtracted. That is internal coherence, not proof against measured GFR.</li>
       <li><b>The scores behaved like their pathways.</b> Creatinine genetic bias was inversely associated with skeletal muscle mass and grip strength after adjustment for age, sex and serum creatinine; cystatin C genetic bias was inversely associated with BMI and hsCRP.</li>
@@ -401,7 +401,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 
   <div class="box warn">
     <h3>Teaching point: variance explained and individual effect are different questions</h3>
-    <p style="margin:0">Half a percent of population variance sounds like nothing, and for population comparisons it is. Yet the same score moves one person's estimate by up to about 8 mL/min/1.73 m² in either direction. Both numbers are correct: a small contribution spread across a whole distribution can still sit near a decision threshold for an individual. That is an argument for confirming a borderline eGFR with a second method — not an argument for genotyping, which the authors explicitly do not recommend.</p>
+    <p style="margin:0">Half a percent of population variance sounds like nothing, and for population comparisons it is. Yet the same score moves one person's estimate across a range of −1.5 to +7.9 mL/min/1.73 m² for creatinine-based eGFR and −3.5 to +4.7 for cystatin C–based eGFR. Both numbers are correct: a small contribution spread across a whole distribution can still sit near a decision threshold for an individual. That is an argument for confirming a borderline eGFR with a second method — not an argument for genotyping, which the authors explicitly do not recommend.</p>
   </div>
 </section>
 <section class="section" id="trust">
@@ -442,7 +442,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 <h2>What it means in the Philippines</h2>
   <ol class="dp">
     <li><b>Do not order anything because of this paper.</b> There is no test to request, no correction to apply, and no data in Filipino or other Asian populations.</li>
-    <li><b>Treat a creatinine–cystatin C gap as information, not noise.</b> When the two estimates disagree in the same patient, the difference reflects real non-GFR biology — muscle on one side, inflammation and body composition on the other. Decide which marker the patient's body is distorting less.</li>
+    <li><b>Treat a creatinine–cystatin C gap as information, not noise.</b> When the two estimates disagree in the same patient, a persistent gap can reflect non-GFR biology, including muscle, inflammation and body composition. Interpret it alongside assay reliability, clinical context and whether kidney function is stable before deciding which marker is more informative.</li>
     <li><b>Check the number against the person.</b> A very muscular young man, a frail elderly patient, someone with a limb amputation or long-standing paralysis: these are the settings where a creatinine-based estimate misleads most, with or without genetics. Step up to cystatin C with the <a href="/guides/calc-egfr-cystatin.html">cystatin C eGFR calculator</a>, and see <a href="/guides/how-to-properly-assess-kidney-function.html">How to properly assess kidney function</a>.</li>
     <li><b>Mind the thresholds that carry consequences.</b> Drug dosing, transplant eligibility, trial entry and CKD labeling all turn on cut-offs. A few points of bias matters most when the result sits on a line, which is exactly when a second method is worth the cost.</li>
   </ol>
