@@ -32,8 +32,8 @@ EXCLUDE_EXT = (".py", ".pyc", ".md", ".sh", ".cjs", ".log", ".command")
 
 
 def served(path):
-    if path == ".mcp.json":
-        return False
+    if path in (".mcp.json", ".gitignore", "references-apa-audit.json", "data/drugs/supplements/_report.json"):
+        return False   # repo/config files and build-audit reports are never published
     if path.startswith(DATA_SERVED):
         return True
     if path.startswith("data/"):
