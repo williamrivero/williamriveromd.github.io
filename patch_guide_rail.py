@@ -22,6 +22,10 @@ The tag goes immediately AFTER the share-buttons.js tag (the rail's Share tab
 uses window.rcmShare), or before the last </body> if that tag is missing.
 Eligibility = the Symptom-Checker widget's rules (imported). Idempotent.
 
+Drug Index pages (Dec 2 2026): generate_drug_pages.py / generate_supplement_pages.py put the rail on monographs and
+supplement pages (absolute tag, its "On this page" tab). This patcher never installs it there; it only repoints those
+pages' existing tags to the current fingerprint, so pruning the old copy never leaves a drug page without its rail.
+
 Usage:
     python3 patch_guide_rail.py
     python3 patch_guide_rail.py --dry-run
@@ -46,6 +50,7 @@ def eligible(name: str) -> bool:
 SRC_NAME = "guide-rail.js"
 SHARE_TAG = '<script src="../assets/share-buttons.js" defer></script>'
 TAG_RE = re.compile(r'<script src="\.\./assets/guide-rail(?:\.[0-9a-f]{10})?\.js" defer></script>')
+DRUG_TAG_RE = re.compile(r'<script src="/assets/guide-rail\.[0-9a-f]{10}\.js" defer></script>')
 MARK = "assets/guide-rail"
 TAG = None  # set by fingerprint()
 
@@ -112,6 +117,20 @@ def main() -> None:
         r = patch_guide(p, args.dry_run)
         counts[r] = counts.get(r, 0) + 1
     print(("[dry-run] " if args.dry_run else "") + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
+    if not args.guide:
+        cur = TAG.replace('"../assets/', '"/assets/')
+        n = 0
+        for d in (root / "drugs", root / "drugs" / "supplements"):
+            for p in sorted(d.glob("*.html")) if d.is_dir() else []:
+                text = p.read_text(encoding="utf-8")
+                if "/assets/guide-rail." not in text:
+                    continue
+                new = DRUG_TAG_RE.sub(cur, text)
+                if new != text:
+                    n += 1
+                    if not args.dry_run:
+                        p.write_text(new, encoding="utf-8")
+        print(("[dry-run] " if args.dry_run else "") + f"Drug Index pages repointed to the current rail: {n}")
 
 
 if __name__ == "__main__":

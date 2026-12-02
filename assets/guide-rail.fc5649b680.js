@@ -12,6 +12,9 @@
  *   References  ← cloned from the References accordion (.ref-section .ref-acc)
  *   Glossary    ← cloned from the Glossary accordion (.glossary-section)
  *   Share       ← rendered by share-buttons.js (window.rcmShare.renderGrid)
+ *   On this page ← Drug Index pages only (Dec 2 2026): the page's own section list (nav.dd-toc),
+ *                 rebuilt on open; the current section is highlighted, a tap closes the drawer and jumps.
+ *                 While the rail is on, the left .dd-toc column is hidden (drugdb.css does it pre-paint).
  *
  * While the rail is active (≥ 1024px), the end-of-guide References, Glossary and
  * "Share this guide" blocks are hidden; they stay in the page (search engines,
@@ -38,6 +41,7 @@
     gfx: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
     score: '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/>',
     evid: '<path d="M18 4H6l6 8-6 8h12"/>',
+    toc: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
     close: '<path d="M18 6 6 18M6 6l12 12"/>'
   };
@@ -88,6 +92,14 @@
     '.rcm-pane a{color:var(--teal,#1A6B72);word-break:break-word;}',
     '.rcm-pane > div{padding:0!important;}',
     '.rcm-pane .rcm-share-grid{grid-template-columns:1fr 1fr;}',
+    '.rcm-pane ol.rcm-toc{list-style:none;padding:0!important;}',
+    '.rcm-pane ol.rcm-toc li{margin:0 0 3px;padding:0;}',
+    '.rcm-pane ol.rcm-toc a{display:block;padding:4px 6px;border-radius:6px;color:var(--text-mid,#3d4a5c);text-decoration:none;}',
+    '.rcm-pane ol.rcm-toc a:hover,.rcm-pane ol.rcm-toc a:focus-visible,.rcm-pane ol.rcm-toc a[aria-current]{color:#1A6B72;background:rgba(26,107,114,.09);outline:none;}',
+    '.rcm-pane ol.rcm-toc a:focus-visible{box-shadow:inset 0 0 0 2px #1A6B72;}',
+    'html[data-theme="dark"] .rcm-pane ol.rcm-toc a,body.dark-mode .rcm-pane ol.rcm-toc a{color:#c9d3e1;}',
+    'html[data-theme="dark"] .rcm-pane ol.rcm-toc a:hover,html[data-theme="dark"] .rcm-pane ol.rcm-toc a[aria-current],body.dark-mode .rcm-pane ol.rcm-toc a:hover,body.dark-mode .rcm-pane ol.rcm-toc a[aria-current]{color:#7fd3da;background:rgba(127,211,218,.10);}',
+    'html.rcm-rail-on .dd-layout:has(> .dd-toc){grid-template-columns:minmax(0,1fr);}html.rcm-rail-on .dd-toc{display:none!important;}',
     '.rcm-pane > .rcm-score-card{margin:0;box-shadow:none;max-width:none;padding:16px 18px!important;}',
     '.rcm-pane .rcm-score-card .ov-list{display:block!important;}',
     '.rcm-pane > .rcm-summ{margin:0;max-width:none;padding:14px 16px 6px 18px!important;}',
@@ -153,6 +165,11 @@
 
   function init() {
     if (document.querySelector('.rcm-rail')) return;
+    if (document.documentElement.classList.contains('drug-v2')) return; // Drug Index redesign preview builds its own section rail
+
+    // Drug Index pages: their own "On this page" section list.
+    var tocNav = document.querySelector('nav.dd-toc');
+    if (tocNav && !tocNav.querySelector('a[href^="#"]')) tocNav = null;
 
     var refSec = null;
     Array.prototype.some.call(document.querySelectorAll('.ref-section'), function (s) {
@@ -174,12 +191,13 @@
     var figImgs = Array.prototype.filter.call(document.querySelectorAll('figure img, .illus-wrap img'), function (im) {
       return !im.closest(SKIP) && (im.getAttribute('src') || im.getAttribute('data-src'));
     });
-    if (!refSec && !glossSec && !canShare && !scoreCard && !summ && !figImgs.length) return;
+    if (!refSec && !glossSec && !canShare && !scoreCard && !summ && !figImgs.length && !tocNav) return;
 
     var st = document.createElement('style'); st.id = 'rcm-rail-css'; st.textContent = CSS;
     document.head.appendChild(st);
 
     var tabs = [];
+    if (tocNav) tabs.push({ k: 'toc', en: 'On this page', tl: 'On this page', ceb: 'On this page', kap: 'On this page', icon: I.toc });
     // Calculators (Nov 18 2026): the Formula & evidence block moves to the rail too, so the page is the calculator.
     var isCalc = document.body.classList.contains('calc-page') || /\/(calc-[^\/]+|ckd-dri-calculator)(\.html)?$/.test(location.pathname);
     var evid = isCalc ? document.querySelector('main details#evidence, main section#evidence, main details#methods, main details#formula') : null;
@@ -262,6 +280,26 @@
         sm.appendChild(smc);
       }
     }
+    function tocTargets() { // [link, section] pairs for the visible entries of the page's section list
+      return Array.prototype.map.call(tocNav.querySelectorAll('li > a[href^="#"]'), function (a) {
+        var li = a.parentNode, t = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+        return (!li.hidden && t && !t.closest('[hidden]')) ? [a, t] : null;
+      }).filter(Boolean);
+    }
+    function buildToc() { // rebuilt on open: follows sections a page reveals later, marks the one being read
+      var tp = dr.querySelector('#rcm-pane-toc'); if (!tp) return;
+      var list = tocTargets(), cur = list.length ? list[0][1] : null, line = window.innerHeight * 0.25;
+      list.forEach(function (p) { if (p[1].getBoundingClientRect().top <= line) cur = p[1]; });
+      tp.innerHTML = '<p class="rcm-pane-title">On this page</p><p class="rcm-pane-sub">' + list.length + ' sections · tap to jump</p><ol class="rcm-toc"></ol>';
+      var ol = tp.querySelector('ol');
+      list.forEach(function (p) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = '#' + p[1].id; a.textContent = p[0].textContent.replace(/\s+/g, ' ').trim();
+        if (p[1] === cur) a.setAttribute('aria-current', 'location');
+        li.appendChild(a); ol.appendChild(li);
+      });
+      return ol.querySelector('[aria-current]');
+    }
     function figVisible(im) { return im.getClientRects().length > 0; }
     function buildGfx() { // rebuilt on open so the gallery follows the active audience tab
       var gp2 = dr.querySelector('#rcm-pane-gfx'); if (!gp2) return;
@@ -320,10 +358,12 @@
       if (!isOpen()) lastFocus = document.activeElement;
       dr.classList.add('is-open'); scrim.classList.add('is-open'); dr.setAttribute('aria-hidden', 'false');
       if (k === 'gfx') buildGfx();
+      if (k === 'toc') { var on = buildToc(); if (on && !hit) hit = { toc: on }; }
       select(k);
       var pane = dr.querySelector('#rcm-pane-' + k);
       Array.prototype.forEach.call(pane.querySelectorAll('.rcm-hit'), function (e) { e.classList.remove('rcm-hit'); });
-      if (hit) {
+      if (hit && hit.toc) { pane.scrollTop = 0; setTimeout(function () { hit.toc.scrollIntoView({ block: 'nearest' }); }, 0); }
+      else if (hit) {
         hit.classList.add('rcm-hit');
         setTimeout(function () { hit.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
       } else pane.scrollTop = 0;
@@ -341,7 +381,7 @@
       if (isOpen() && current === k) close(); else open(k);
     });
     dr.addEventListener('click', function (e) {
-      var t = e.target.closest('.rcm-tab'); if (t) { if (t.getAttribute('data-tab') === 'gfx') buildGfx(); select(t.getAttribute('data-tab')); return; }
+      var t = e.target.closest('.rcm-tab'); if (t) { if (t.getAttribute('data-tab') === 'gfx') buildGfx(); if (t.getAttribute('data-tab') === 'toc') buildToc(); select(t.getAttribute('data-tab')); return; }
       var g = e.target.closest('.rcm-gfx-item');
       if (g) { // jump to the figure in the page, then open it in the image lightbox
         var orig = figImgs[+g.getAttribute('data-i')]; close();
@@ -349,6 +389,7 @@
         return;
       }
       if (e.target.closest('.rcm-close')) { close(); return; }
+      if (e.target.closest('#rcm-pane-toc a[href^="#"]')) { close(); return; } // the browser then follows the #link to the section
       var jump = e.target.closest('#rcm-pane-score a[href^="#"]');
       if (jump) close(); // e.g. "View evidence" -> let the page scroll to that section
     });

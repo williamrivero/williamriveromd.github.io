@@ -41,7 +41,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import generate_drug_pages as gdp
-from generate_drug_pages import (SITE, FDA_VERIFY_URL, GENERATOR_TAG, EXT_ICON, KIDNEY_ICON, FOOTER, FLOAT,
+from generate_drug_pages import (SITE, FDA_VERIFY_URL, GENERATOR_TAG, EXT_ICON, KIDNEY_ICON, FOOTER, FLOAT, FLOAT_RAIL,
                                  esc, ws, header, head, finalize, write_if_changed, load_json, us_date_str, parse_date)
 
 REPO = Path(__file__).resolve().parent
@@ -771,7 +771,7 @@ and labeling; a food supplement does not, and its content and quality are not ve
 registration database and may lag behind the official record. {disc} Not a substitute for clinical judgment.</div>
 </main>
 </div>
-""" + FOOTER + FLOAT)
+""" + FOOTER + FLOAT_RAIL)
 
 
 def viewer_page(sctx: "SCtx", static=()) -> str:
@@ -827,7 +827,7 @@ Not a substitute for clinical judgment.</div>
 </main>
 </div>
 <script src="/drugs/supplements/supp.js?v={SUPP_ASSET_VERSION}" defer></script>
-""" + FOOTER + FLOAT)
+""" + FOOTER + FLOAT_RAIL)
 
 
 def search_entry(slug, ps, static: bool = True, sctx=None) -> dict:

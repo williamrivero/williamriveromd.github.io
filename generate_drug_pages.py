@@ -1365,6 +1365,14 @@ html.dn-show .dd-toc { top: calc(72px + var(--dn-h)); max-height: calc(100vh - 9
 }
 @media (prefers-reduced-motion: reduce) { .nav-strip.dn-bar { transition: none; } }
 @media print { .dn-bar { display: none !important; } }
+/* Side rail "On this page" (Dec 2 2026): at >= 1024 px the guide rail (assets/guide-rail.js) carries the section list,
+   so the left .dd-toc column goes, before first paint (no layout shift). Not in the drug-v2 preview (own rail). */
+@media (min-width: 1024px) and (scripting: enabled) {
+  html:not(.drug-v2) .dd-layout:has(> .dd-toc) { grid-template-columns: minmax(0, 1fr); }
+  html:not(.drug-v2) .dd-toc { display: none; }
+  /* a jump to a section (rail list, deep link) lands below the header AND the sticky Drug Index bar, not under it */
+  html:not(.drug-v2) .dd-layout:has(> .dd-toc) .dd-sec { scroll-margin-top: calc(var(--dn-top, 56px) + var(--dn-h)); }
+}
 """
 
 
@@ -3026,6 +3034,19 @@ FLOAT = """
 </html>
 """
 
+# Side rail (Dec 2 2026): monographs and supplement pages (the pages with a section list) load the shared guide rail,
+# whose "On this page" tab carries that list on screens >= 1024 px. The tag is chrome: finalize() leaves it out of the
+# content hash, so adding it (or a new rail fingerprint) never changes a page's "Last updated" date.
+RAIL_PH = '<script src="__GUIDE_RAIL_JS__" defer></script>\n'
+FLOAT_RAIL = FLOAT.replace('<script src="/assets/share-buttons.js" defer></script>\n',
+                           '<script src="/assets/share-buttons.js" defer></script>\n' + RAIL_PH)
+
+
+def rail_url() -> str:
+    """Current fingerprinted rail, named exactly as patch_guide_rail.py names it (sha1 of the source, 10 chars)."""
+    raw = (REPO / "assets" / "guide-rail.js").read_bytes()
+    return f"/assets/guide-rail.{hashlib.sha1(raw).hexdigest()[:10]}.js"
+
 
 # ═════════════════════════════════════════════════════════════════════════════
 # Installable app (PWA): manifest, service worker, offline page
@@ -3118,6 +3139,7 @@ var CORE_PAGES=['/drugs/','/drugs/offline','/drugs/supplements/','/drugs/interac
 var DATA_URLS=__DATA__;
 var ASSET_URLS=__ASSETS__;
 var MAX_PAGES=300,MAX_ASSETS=400;
+var RAIL=__RAIL__;                  // current guide-rail.<hash>.js: saved pages point at it
 var V2=__V2__;                      // preview assets (drug-v2.<hash>.css/js): saved pages point at the current pair
 var RC_THEME=null;/*rc-theme*/   // filled by patch_theme_modes.py: current theme bootstrap for saved pages
 
@@ -3163,6 +3185,7 @@ function fresh(hit){
   return hit.clone().text().then(function(t){
     var u=t.replace(/\/drugs\/drugdb\.[0-9a-f]{6,}\.css/g,SHELL_URLS[0]).replace(/\/drugs\/drugdb\.[0-9a-f]{6,}\.js/g,SHELL_URLS[1])
            .replace(/,\s*viewport-fit=cover/g,'');
+    if(RAIL)u=u.replace(/\/assets\/guide-rail\.[0-9a-f]{10}\.js/g,RAIL);
     if(V2[0])u=u.replace(/\/assets\/drug-v2\.[0-9a-f]{6,}\.css/g,V2[0]).replace(/\/assets\/drug-v2\.[0-9a-f]{6,}\.js/g,V2[1]);
     // Appearance themes: saved copies may predate the theme bootstrap or point at pruned theme files
     // (theme.<hash>.js, theme-dim.<hash>.css). Swap in the current bootstrap, keeping the page's own Dim groups.
@@ -3239,13 +3262,13 @@ def build_sw() -> str:
     optional = ["/assets/drug-hero.js?v=3"] + ([f"/drugs/supplements/supp.css?v={sv}", f"/drugs/supplements/supp.js?v={sv}"] if sv else [])
     data = ["/drugs/search-index.json", "/drugs/search-extra.json", "/drugs/az.json", "/drugs/supplements/search-index.json", "/drugs/interactions.json", "/drugs/med-scheduler.json",
             f"/drugs/browse.json?v={ASSET_VERSION}", f"/drugs/browse-brands.json?v={ASSET_VERSION}"]
-    assets = ["/assets/share-buttons.js", "/drugs/app.webmanifest", "/images/app/dosis-192.png", "/favicon.ico",
+    assets = ["/assets/share-buttons.js", rail_url(), "/drugs/app.webmanifest", "/images/app/dosis-192.png", "/favicon.ico",
               "/favicon-32x32.png", "/images/app/dosis-180.png"]
     va = v2_assets()
     v2 = [va["css_url"], va["js_url"]] if va["css"] and va["js"] else []
     from build_calc_app import ui_assets
     assets += v2 + [entry[0] for entry in ui_assets().values()]
-    js = (SW_JS.replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
+    js = (SW_JS.replace("__RAIL__", json.dumps(rail_url())).replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
           .replace("__DATA__", json.dumps(data)).replace("__ASSETS__", json.dumps(assets)))
     v = hashlib.sha1((js + offline_page()).encode("utf-8")).hexdigest()[:10]   # new offline page -> new worker
     return js.replace("__V__", v)
@@ -5400,7 +5423,7 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
 {chr(10).join(h for _, _, h in S)}
 </main>
 </div>
-""" + FOOTER + FLOAT)
+""" + FOOTER + FLOAT_RAIL)
     return body, entry, extra
 
 
@@ -6154,7 +6177,8 @@ def drugdb_assets() -> dict:
 
 def fill_assets(text: str) -> str:
     a = drugdb_assets()
-    return text.replace("__DRUGDB_CSS__", a["css_url"]).replace("__DRUGDB_JS__", a["js_url"])
+    return (text.replace("__DRUGDB_CSS__", a["css_url"]).replace("__DRUGDB_JS__", a["js_url"])
+            .replace("__GUIDE_RAIL_JS__", rail_url()))
 
 KEEP_DATES = False   # --keep-dates: presentation-only rebuild keeps each page's "Last updated" date
 
@@ -6173,7 +6197,8 @@ def finalize(path: Path, template: str, today: dt.date, dry: bool, force_date: b
     hashed = (hashed.replace(f"?v={ASSET_VERSION}", f"?v={HASH_ASSET_VERSION}")
               .replace(APP_ICON_TAG, LEGACY_ICON_TAG)
               .replace(HASH_NAV_ADDED, "")    # nav links added later are chrome, not content
-              .replace(TERMS_LINK, ""))       # footer Terms link: chrome, not content
+              .replace(TERMS_LINK, "")        # footer Terms link: chrome, not content
+              .replace(RAIL_PH, ""))          # side rail tag: chrome, not content
     template = fill_assets(template)
     css_url = drugdb_assets()["css_url"]
     js_url = drugdb_assets()["js_url"]
@@ -6196,7 +6221,8 @@ def finalize(path: Path, template: str, today: dt.date, dry: bool, force_date: b
                     body_txt = path.read_text(encoding="utf-8")
                 return u in body_txt
             if (APP_HEAD in headtxt and APP_ICON_TAG in headtxt and (not v2h or v2h not in template or v2h in headtxt) and _has(css_url) and _has(js_url)
-                    and (TERMS_LINK not in template or _has(TERMS_LINK))):
+                    and (TERMS_LINK not in template or _has(TERMS_LINK))
+                    and (RAIL_PH not in template or _has(rail_url()))):
                 return "same"
             if d:
                 when = dt.date.fromisoformat(d.group(1))
