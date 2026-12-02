@@ -1642,6 +1642,7 @@ Philippine practice. Guides stay the evergreen library; each entry ends with the
 - **Critical appraisal decides guide updates (Dr. Rivero, Nov 30 2026):** the landing page says so (note `#appraisal-updates`,
   the "Keep the guides current" card and a "How we keep it honest" rule). Keep that true: a new study changes a guide only
   after it has been appraised, and the change is listed under "What we changed on the site".
+- **Visual abstracts:** follow `docs/journal-club/VISUAL-ABSTRACT-STYLE.md` (calm journal-site style within the house graphics rules; one shared generator template; content only from the appraisal page). Read it before making or revising any abstract.
 - **Verdict labels:** Practice-changing (green), Practice-informing (blue), Promising, not ready (amber),
   Hypothesis-generating (violet), Evidence watch (red; a change in the evidence, not a study verdict). Verdicts and
   certainty ratings need Dr. Rivero's sign-off before publishing.
