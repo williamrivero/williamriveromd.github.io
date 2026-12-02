@@ -469,7 +469,9 @@ def home_page(mods, kpjs, all_refs_order):
     for (n, slug, short, title, q, mins, icon, routes) in C.MODULES:
         href = C.file_for(n, slug)
         ready = n == 0 or n in mods
-        tile = f'images/{href[:-5]}-tile.webp'
+        # Dedicated concept artwork stays independent of each page's vignette hero.
+        concept_tile = f'images/{href[:-5]}-concept-tile.webp'
+        tile = concept_tile if (ROOT / concept_tile).exists() else f'images/{href[:-5]}-tile.webp'
         thumb = f'<img class="kp-mc-img" src="../{tile}" alt="" loading="lazy" decoding="async" width="640" height="360">' if (ROOT / tile).exists() else f'<div class="kp-mc-art" aria-hidden="true"><span>{n:02d}</span></div>'
         layers = '<span class="kp-chip u">Guided tour</span>' if n == 0 else '<span class="kp-chip l">Clinician review</span>'
         cards.append(f'<a class="kp-mc{"" if ready else " kp-soon"}" href="{href}" data-kp-n="{n}" data-kp-routes="{routes}">{thumb}'
