@@ -23,6 +23,12 @@ Usage:
     python3 patch_site_nav.py --dry-run   # count changes only
     python3 patch_site_nav.py --check     # exit 1 if any page is out of date (no writes)
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[0]))
+from tools.asset_retention import prune_asset
 import argparse
 import hashlib
 import re
@@ -136,7 +142,7 @@ def write_asset(dry: bool) -> bool:
             dst.write_bytes(SRC.read_bytes())
         for old in (ROOT / "assets").glob("site-nav.*.js"):
             if old.name != name and re.fullmatch(r"site-nav\.[0-9a-f]{10}\.js", old.name):
-                old.unlink()
+                prune_asset(old)
                 changed = True
     return changed
 

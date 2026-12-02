@@ -15,6 +15,7 @@ Never hand-edit guides/nephrology-nursing*.html: edit the content files and re-r
 An existing page's article:published_time is carried over, so re-running never re-dates a page.
 """
 import argparse, html, importlib.util, json, os, re, subprocess, sys
+from tools.link_safety import strip_missing_links
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools" / "academy"))
 from tile_img import tile, TILE_CSS  # noqa: E402  (module-tile thumbnails)
@@ -587,7 +588,7 @@ def shell(fname, title, desc, keywords, hero_tag, h1, sub, audience, nav, pre_ma
     pills = "\n".join(f'<a class="nav-pill" href="#{i}">{t}</a>' for i, t in nav)
     disc = disclaimer or ("Educational self-study for registered nurses. Does not replace physician orders, approved unit "
                           "procedures, manufacturer instructions, DOH licensing requirements, or supervised clinical training.")
-    return f"""<!DOCTYPE html>
+    return strip_missing_links(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -696,7 +697,7 @@ def shell(fname, title, desc, keywords, hero_tag, h1, sub, audience, nav, pre_ma
 <script src="../assets/nursing-course.js" defer></script>
 </body>
 </html>
-"""
+""")
 
 
 def role_chip(m, long=False):

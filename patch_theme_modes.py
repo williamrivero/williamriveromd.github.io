@@ -29,6 +29,12 @@ Usage (repo root):
   python3 patch_theme_modes.py --page guides/igan-guide.html
 """
 
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[0]))
+from tools.asset_retention import prune_asset
+
 import argparse
 import hashlib
 import json
@@ -99,7 +105,7 @@ def fingerprint(src: Path, stem: str, ext: str) -> str:
     dst = ASSETS / f"{stem}.{h}.{ext}"
     for old in ASSETS.glob(f"{stem}.*.{ext}"):
         if old != dst and re.fullmatch(rf"{re.escape(stem)}\.[0-9a-f]{{10}}\.{ext}", old.name):
-            old.unlink()
+            prune_asset(old)
     if not dst.exists():
         dst.write_bytes(data)
     return f"/assets/{dst.name}"
@@ -112,7 +118,7 @@ def prune_dim_fingerprints():
     """Dim used to be fingerprinted (theme-dim.<hash>.css); it is now one stable file."""
     for old in ASSETS.glob("theme-dim.*.css"):
         if re.fullmatch(r"theme-dim\.[0-9a-f]{10}\.css", old.name):
-            old.unlink()
+            prune_asset(old)
 
 
 def current_block(dry=False, rel=None):

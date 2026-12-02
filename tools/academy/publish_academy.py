@@ -19,6 +19,8 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.link_safety import strip_missing_links
 GUIDES, ACADEMY = ROOT / "guides", ROOT / "academy"
 SITE = "https://renalcarematters.com"
 LANDING = "renal-care-academy.html"
@@ -64,7 +66,7 @@ def rewrite(text, name, names):
         text = re.sub(r'(<a href="/drugs/"[^>]*>DRUGS</a>)', r'\1<a href="/academy/" class="is-current" aria-current="page">ACADEMY</a>', text, count=1)
     if name.startswith("nephrology-nursing") and "Renal Care Academy</a>" not in text.split("<main")[0]:
         text = text.replace('<div class="nc-bar">', '<div class="nc-bar"><a href="./">Renal Care Academy</a><span class="nc-sep">›</span>', 1)
-    return text
+    return strip_missing_links(text)
 
 
 def main():

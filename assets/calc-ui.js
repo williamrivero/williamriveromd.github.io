@@ -11,6 +11,11 @@
       (wgmr-rx-patient, assets/calc-handoff.js). Vanilla JS, no dependencies. */
 (function () {
   'use strict';
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
   var d = document, KEY = 'wgmr-rx-patient';
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
   function vis(e) { return !!(e && e.getClientRects().length); }
@@ -660,6 +665,7 @@
       var rc = hero.querySelector('.hero-refcount span'); if (rc && /\d/.test(rc.textContent)) meta.push(rc.textContent.trim().replace(/^(\d+)$/, '$1 references'));
       var rt = hero.querySelector('.hero-readtime time'); if (rt) meta.push(rt.textContent.trim().replace(/^(\d+)\s*min.*$/i, '$1 min read'));
       var chips = $$('a.hero-xlink', hero).map(function (a) {
+        if (!validLink(a.getAttribute('href'))) return '';
         var t = a.textContent.replace(/[←→]/g, '').replace(/\s+/g, ' ').trim();
         return '<a class="cv-chip" href="' + a.getAttribute('href') + '">' + (/all calculators/i.test(t) ? '‹ ' : '') + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</a>';
       }).join('');

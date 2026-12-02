@@ -20,6 +20,11 @@
  */
 (function () {
   "use strict";
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
   var SKEY = "rcm-skills";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -170,7 +175,7 @@
         '<div class="table-wrap"><table class="rcm-sr-tbl"><thead><tr><th>Module</th><th class="t">Time</th><th>Quiz</th><th>Sign-off</th></tr></thead><tbody>' +
         pr.list.map(function (m) {
           var r = m.r, ok = r && r.p;
-          return '<tr><td><a href="' + esc(m.href) + '">' + +m.nn + ". " + esc(m.title) + '</a></td><td class="t">' + dur(m.sec) + '</td>' +
+          return '<tr><td>' + (validLink(m.href) ? '<a href="' + esc(m.href) + '">' + +m.nn + '. ' + esc(m.title) + '</a>' : +m.nn + '. ' + esc(m.title)) + '</td><td class="t">' + dur(m.sec) + '</td>' +
             '<td class="' + (ok ? "ok" : r ? "try" : "") + '">' + (r ? r.s + "/" + r.t + (ok ? " ✓ " + shortDate(r.d) : " · not yet passed") : "not taken") + '</td>' +
             '<td>' + (m.skills ? '<input type="date" data-nn="' + esc(m.nn) + '" max="' + iso(new Date()) + '" min="2020-01-01" value="' + esc(m.sd || "") +
               '" aria-label="Sign-off date, module ' + +m.nn + '">' : '<span style="color:#5a6678">no checklist</span>') + '</td></tr>';

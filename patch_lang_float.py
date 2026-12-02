@@ -10,6 +10,12 @@ assets/lang-float.<sha1[:10]>.js, prunes older copies and puts one deferred tag 
     <script src="../assets/lang-float.<hash>.js" defer></script>
 Idempotent. --check exits 1 if any page needs a change; --dry-run lists them; --guide <file> limits to one page.
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[0]))
+from tools.asset_retention import prune_asset
 import argparse
 import hashlib
 import re
@@ -38,7 +44,7 @@ def fingerprint(write: bool) -> str:
             out.write_bytes(raw)
         for old in ASSETS.glob("lang-float.*.js"):
             if old.name != name:
-                old.unlink()
+                prune_asset(old)
     return name
 
 

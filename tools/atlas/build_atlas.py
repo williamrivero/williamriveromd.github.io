@@ -15,6 +15,12 @@ Writes
 A plate with no date in the JSON gets the date its image was first committed (git), so new plates need no edit.
 The plate data inside the page (TABS) is never touched here.
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset
 import hashlib, json, re, subprocess, sys
 from pathlib import Path
 
@@ -116,7 +122,7 @@ def thumb(webp):
             im.save(out, "WEBP", quality=78, method=6)
             for old in THUMBS.glob(f"{src.stem}.*.webp"):
                 if old != out and re.fullmatch(re.escape(src.stem) + r"\.[0-9a-f]{8}\.webp", old.name):
-                    old.unlink()
+                    prune_asset(old)
     return f"/images/atlas-thumbs/{out.name}"
 
 
@@ -298,7 +304,7 @@ def main():
     if not CHECK:
         for old in ASSETS.glob("atlas-app.*.js"):
             if old.name != name:
-                old.unlink()
+                prune_asset(old)
     # shared Atlas tools (appearance button, on-screen pointer, small-screen drawers): fingerprinted, on all four pages
     tsrc = (ASSETS / "atlas-tools.js").read_text(encoding="utf-8")
     tname = f"atlas-tools.{hashlib.sha1(tsrc.encode()).hexdigest()[:10]}.js"
@@ -306,7 +312,7 @@ def main():
     if not CHECK:
         for old in ASSETS.glob("atlas-tools.*.js"):
             if old.name != tname:
-                old.unlink()
+                prune_asset(old)
     def tag_tools(text):
         text = re.sub(r'\n?<script src="/assets/atlas-tools(?:\.[0-9a-f]{10})?\.js" defer></script>', "", text)
         j = text.rfind("</body>")

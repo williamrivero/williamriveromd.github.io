@@ -4,6 +4,12 @@ Needs node with `three` and `esbuild` installed in a folder given by THREE3D_DIR
     mkdir -p /tmp/three3d && cd /tmp/three3d && npm init -y && npm i three@0.187.0 esbuild
 Run after editing assets/atlas-3d.src.js, then run tools/atlas/build_atlas.py (offline list for Imago).
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset
 import hashlib, os, re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,7 +30,7 @@ def main():
         (mdir / name).write_bytes(b); glb[f.stem] = name; sz[f.stem] = len(b)
         for old in mdir.glob(f"{f.stem}.*.glb"):
             if old.name != name:
-                old.unlink()
+                prune_asset(old)
     import json
     src = src.replace("/*__GLB__*/ {}", json.dumps(glb, sort_keys=True))
     # the viewer shows each model's download size in the list and counts it up while loading
@@ -37,7 +43,7 @@ def main():
     (ROOT / "assets" / name).write_bytes(js)
     for old in (ROOT / "assets").glob("atlas-3d.*.js"):
         if old.name not in (name, "atlas-3d.src.js"):
-            old.unlink()
+            prune_asset(old)
     t = PAGE.read_text(encoding="utf-8")
     t2 = re.sub(r'<script src="/assets/atlas-3d\.[0-9a-f]{10}\.js" defer></script>', f'<script src="/assets/{name}" defer></script>', t)
     if t2 == t and name not in t:

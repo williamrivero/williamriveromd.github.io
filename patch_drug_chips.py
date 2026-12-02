@@ -34,6 +34,12 @@ Rollout: set PILOT = None to patch every content guide.
 """
 from __future__ import annotations
 
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[0]))
+from tools.asset_retention import prune_asset
+
 import argparse
 import hashlib
 import html
@@ -65,7 +71,7 @@ def fingerprint(write: bool) -> str:
             out.write_bytes(raw)
         for old in SRC.parent.glob("drug-avail.*.js"):
             if old.name != name and re.fullmatch(r"drug-avail\.[0-9a-f]{10}\.js", old.name):
-                old.unlink()
+                prune_asset(old)
     return f'<script src="../assets/{name}" defer></script>'
 
 

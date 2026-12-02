@@ -11,6 +11,11 @@
  */
 (function () {
   "use strict";
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
   var scripts = document.getElementsByTagName("script");
   var me = document.currentScript || scripts[scripts.length - 1];
   var header = (me && me.closest && me.closest(".site-header")) || document.querySelector(".site-header");
@@ -80,7 +85,7 @@
   var currentKey = null;
   Array.prototype.forEach.call(nav.querySelectorAll("a[href]"), function (a) {
     var k = keyOf(a.getAttribute("href"));
-    if (!k || k === "home" || hrefs[k]) return;
+    if (!validLink(a.getAttribute("href")) || !k || k === "home" || hrefs[k]) return;
     hrefs[k] = a.getAttribute("href");
     if (a.classList.contains("is-current")) currentKey = k;
   });
@@ -599,7 +604,7 @@
   }
   var n = 0;
   function buildGroup(g, withTitle) {
-    var items = g.items.filter(function (it) { return it[0] === "home" || hrefs[it[0]]; });
+    var items = g.items.filter(function (it) { return it[0] === "home" || validLink(hrefs[it[0]]); });
     if (!items.length) return null;
     var box = document.createElement("div");
     box.className = "rsn-g";

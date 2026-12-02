@@ -15,6 +15,11 @@
    file; tools/academy/apply_review.py fingerprints it as assets/academy-review.<hash>.js. */
 (function () {
   "use strict";
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
   var KEY = "rcm-review", DAY = 864e5, BOXES = [1, 3, 7, 14, 30], MAX_CARDS = 800;
   var DECK_URL = "/academy/review-deck";
 
@@ -204,7 +209,7 @@
       var q = el("div", "rcm-rv-q");
       q.appendChild(el("div", "rcm-rv-prog", (session.i < session.total ? "Question " + (session.i + 1) + " of " + session.total : "Second try") + (session.practice ? " · practice, not scored" : " · Box " + c.b)));
       var meta = el("div", "rcm-rv-meta"); meta.textContent = (c.t ? c.t + " · " : "") + c.m + " · ";
-      var a = el("a", null, "open module"); a.href = c.u + "#quiz"; meta.appendChild(a); q.appendChild(meta);
+      var a = el("a", null, "open module"); if (!validLink(c.u)) { a.removeAttribute("href"); } else a.href = c.u + "#quiz"; meta.appendChild(a); q.appendChild(meta);
       var stem = el("p", "rcm-rv-stem", c.s); stem.setAttribute("tabindex", "-1"); q.appendChild(stem);
       var box = el("div", "rcm-rv-opts"), order = c.o.map(function (o, i) { return i; });
       for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
@@ -438,7 +443,7 @@
         row.appendChild(s);
         var b = el("div", "body"), from = el("p");
         from.textContent = (c.t ? c.t + " · " : "") + c.m + " ";
-        var a = el("a", null, "Open module"); a.href = c.u + "#quiz"; from.appendChild(a);
+        var a = el("a", null, "Open module"); if (!validLink(c.u)) { a.removeAttribute("href"); } else a.href = c.u + "#quiz"; from.appendChild(a);
         var rm = el("button", "rcm-rv-btn warn", "Remove from deck"); rm.type = "button";
         rm.addEventListener("click", function () { var dd = load(); delete dd.cards[k]; save(dd); home("Removed from your deck."); });
         b.appendChild(from); b.appendChild(rm); row.appendChild(b); body.appendChild(row);

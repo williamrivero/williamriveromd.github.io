@@ -29,6 +29,12 @@ Run after every publish (publish_academy.py does, before build_schola.py, so the
     python3 tools/academy/apply_cases.py             # apply
     python3 tools/academy/apply_cases.py --dry-run   # report only
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset
 import hashlib, html, json, re, sys
 from pathlib import Path
 
@@ -51,7 +57,7 @@ def fingerprint(dry):
         (ASSETS / out).write_bytes(data)
         for old in ASSETS.glob(NAME + ".*.js"):
             if old.name != out and re.fullmatch(re.escape(NAME) + r"\.[0-9a-f]{10}\.js", old.name):
-                old.unlink()
+                prune_asset(old)
     return out
 
 

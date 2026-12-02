@@ -28,6 +28,12 @@ Run after every publish (publish_academy.py does, before build_schola.py, so the
     python3 tools/academy/apply_updates.py --add attending-nephrologist-06-electrolyte-emergencies.html \\
         "Added a figure on the potassium shift" --anchor physiology [--date 2026-11-28]   # log an update, then apply
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset
 import argparse, datetime, hashlib, json, re, sys
 from pathlib import Path
 
@@ -89,7 +95,7 @@ def fingerprint(dry):
         (ASSETS / out).write_bytes(data)
         for old in ASSETS.glob(NAME + ".*.js"):
             if old.name != out and re.fullmatch(re.escape(NAME) + r"\.[0-9a-f]{10}\.js", old.name):
-                old.unlink()
+                prune_asset(old)
     return out
 
 

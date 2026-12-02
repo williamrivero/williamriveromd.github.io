@@ -18,6 +18,12 @@ tools/academy/build_schola.py (publish_academy.py does) so the offline file list
     python3 tools/academy/apply_notes.py             # apply
     python3 tools/academy/apply_notes.py --dry-run   # report only
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset
 import hashlib, re, sys
 from pathlib import Path
 
@@ -52,7 +58,7 @@ def fingerprint(name, dry):
         (ASSETS / out).write_bytes(data)
         for old in ASSETS.glob(name + ".*.js"):
             if old.name != out and re.fullmatch(re.escape(name) + r"\.[0-9a-f]{10}\.js", old.name):
-                old.unlink()
+                prune_asset(old)
     return out
 
 

@@ -16,6 +16,12 @@ Writes / maintains:
 Every calculator runs entirely in the browser, so once downloaded all of them work with no signal.
 Idempotent: blocks are replaced, not duplicated.
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[0]))
+from tools.asset_retention import prune_asset
 import argparse
 import hashlib
 import json
@@ -370,7 +376,7 @@ def main():
                 dest.write_bytes(raw)
         for old in (REPO / "assets").glob(f"calc-ui.*.{ext}"):
             if old != dest and not a.check:
-                old.unlink()
+                prune_asset(old)
     # Clinical arithmetic must not be paired with a stale cached engine. Keep the
     # source editable, but give its shared consumers a content-specific URL.
     access_raw = (REPO / "assets/hd-access-lifeline-calcs.js").read_bytes()
@@ -382,7 +388,7 @@ def main():
             access_dest.write_bytes(access_raw)
     for old in (REPO / "assets").glob("hd-access-lifeline-calcs.*.js"):
         if old != access_dest and re.fullmatch(r"hd-access-lifeline-calcs\.[0-9a-f]{10}\.js", old.name) and not a.check:
-            old.unlink()
+            prune_asset(old)
     texts = {}
     for p in pages():
         t = patch_page(p.read_text(encoding="utf-8"))

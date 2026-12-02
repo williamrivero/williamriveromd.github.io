@@ -4,6 +4,12 @@
    in a full-height flyout (?panel=1); larger screens open the full page and Back restores the index. */
 (function () {
   'use strict';
+  // Missing hrefs must not become literal /null links in the rendered library.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
+
   var d = document, H = d.documentElement;
   var FAV = 'wgmr-calc-favs', REC = 'rcm-calc-recent', VIEW = 'rcm-calc-view', STATE = 'rcm-calc-prev-state';
   var phone = window.matchMedia('(max-width: 640px)');
@@ -39,6 +45,7 @@
     SECS.push(S);
     $$('.related-card', sec).forEach(function (a, i) {
       var href = a.getAttribute('href');
+      if (!validLink(href)) return;
       var tag = (($('.related-card-tag', a) || {}).textContent || '').trim();
       var title = (($('.related-card-title', a) || {}).textContent || '').trim();
       var desc = (($('.related-card-desc', a) || {}).textContent || '').trim();
@@ -225,6 +232,7 @@
   var scrim = $('#cv-scrim');
   var P = $('#cv-panel'), frame = $('.cv-p-frame', P), lastFocus = null, closeT = null;
   function openTool(e, href, title) {
+    if (!validLink(href)) { e.preventDefault(); return; }
     if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     var m = mode();
     // normal navigation to the calculator page; a tool outside /guides/ (the SC/PWD calculator in the Drug Index)

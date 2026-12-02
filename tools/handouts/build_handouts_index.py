@@ -24,6 +24,12 @@ in memory, so --check compares the final bytes.
   python3 tools/handouts/build_handouts_index.py           # build
   python3 tools/handouts/build_handouts_index.py --check   # exit 1 if a file is stale (writes nothing)
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset, may_prune
 import datetime as dt
 import hashlib
 import html
@@ -797,7 +803,7 @@ def main() -> int:
     stale = [p for p, b in out.items() if not p.exists() or p.read_bytes() != b]
     old_js = [p for p in (REPO / "assets").glob("handout-prepare.*.js") if p.name != js_name()]
     if check:
-        bad = [str(p.relative_to(REPO)) for p in stale + thumbs + old_js]
+        bad = [str(p.relative_to(REPO)) for p in stale + thumbs + [p for p in old_js if may_prune(p)]]
         if bad:
             print("handouts: stale:", ", ".join(bad))
             return 1
@@ -808,7 +814,7 @@ def main() -> int:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(b)
     for p in old_js:
-        p.unlink()
+        prune_asset(p)
     pub = [r for r in rows if r["published"]]
     hidden = [r["slug"] for r in rows if not r["published"]]
     print(f"handouts: {len(pub)} published, {len(hidden)} hidden; wrote {len(stale)} file(s), {len(thumbs)} thumbnail(s)")

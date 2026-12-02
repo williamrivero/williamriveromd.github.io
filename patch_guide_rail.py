@@ -33,6 +33,12 @@ Usage:
     python3 patch_guide_rail.py --guide igan-guide.html
 """
 
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[0]))
+from tools.asset_retention import prune_asset
+
 import argparse
 import hashlib
 import re
@@ -65,7 +71,7 @@ def fingerprint(assets: Path, dry_run: bool) -> str:
             out.write_bytes(raw)
         for old in assets.glob("guide-rail.*.js"):
             if old.name != name and re.fullmatch(r"guide-rail\.[0-9a-f]{10}\.js", old.name):
-                old.unlink()
+                prune_asset(old)
     return f'<script src="../assets/{name}" defer></script>'
 
 

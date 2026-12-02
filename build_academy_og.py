@@ -13,6 +13,12 @@ are always spelled right and every track card shares one typographic system.
 Art file names: <slug>.png / .jpg / .webp (slug = the track page name, or academy-index).
 Output: images/og/academy/<slug>.jpg
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[0]))
+from tools.asset_retention import prune_asset
 import argparse, glob, io, os, re, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -224,7 +230,7 @@ def save(im, slug):
     fp = f"{OUT}/{slug}.{hashlib.sha1(data).hexdigest()[:10]}.jpg"
     for old in glob.glob(f"{OUT}/{slug}.*.jpg"):
         if old != fp and re.fullmatch(rf"{re.escape(slug)}\.[0-9a-f]{{10}}\.jpg", os.path.basename(old)):
-            os.remove(old)
+            prune_asset(old)
     open(fp, "wb").write(data)
     return fp, buf.tell()
 
