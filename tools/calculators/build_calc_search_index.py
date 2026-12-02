@@ -8,6 +8,8 @@ the same pages give the same bytes.
 
     python3 tools/calculators/build_calc_search_index.py
 """
+from external_calculators import load_external_calculators
+
 import html
 import json
 import re
@@ -30,12 +32,8 @@ def text(s: str) -> str:
 
 # Library cards that link to a tool outside guides/calc-*.html: (card href, page file, extra search terms).
 # The record's "h" is the card's href, so assets/calc-index.js matches it to the card.
-EXTRA = [
-    ("/drugs/scpwd-calculator.html", REPO / "drugs" / "scpwd-calculator.html",
-     "senior citizen · senior · PWD · person with disability · discount · 20% · 20 percent · VAT · VAT-exempt · "
-     "medicine price · drugstore · pharmacy · RA 9994 · RA 10754 · OSCA · BIR · SC/PWD · professional fee · "
-     "doctor's fee · laboratory · diagnostic test · dental · hemodialysis · hospital bill · PhilHealth · HMO"),
-]
+EXTRA = [(row['url'], REPO / row['url'].lstrip('/'), row.get('keywords', ''))
+         for row in load_external_calculators(REPO)]
 
 
 def main():

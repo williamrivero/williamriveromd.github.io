@@ -27,7 +27,9 @@ Usage:
 import re
 import json
 import argparse
-from datetime import datetime
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+from tools.calculators.external_calculators import load_external_calculators
 from pathlib import Path
 
 try:
@@ -42,7 +44,7 @@ def image_dims(project_dir: Path, rel_thumb: str):
     Pillow is unavailable or the file can't be opened."""
     if Image is None or not rel_thumb:
         return None
-    path = project_dir / "images" / rel_thumb.rsplit("/", 1)[-1]
+    path = (project_dir / "guides" / rel_thumb) if not rel_thumb.startswith("/") else project_dir / rel_thumb.lstrip("/")
     if not path.exists():
         return None
     try:
@@ -64,15 +66,16 @@ STYLE = """<style>
 .lc-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px color-mix(in srgb,var(--cc) 18%,rgba(15,30,51,.08));}
 .lc-thumb{position:absolute;top:0;right:0;width:92px;height:100%;object-fit:cover;opacity:.9;-webkit-mask-image:linear-gradient(to right,transparent,#000 60%);mask-image:linear-gradient(to right,transparent,#000 60%);pointer-events:none;}
 .lc-eyebrow{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:color-mix(in srgb,var(--cc) 72%,#1e2a38);margin-bottom:3px;display:flex;align-items:center;gap:5px;}
+.lc-badge{font-size:.6rem;letter-spacing:0;text-transform:none;padding:2px 6px;border-radius:8px;background:color-mix(in srgb,var(--cc) 14%,transparent);color:inherit;}
 .lc-dot{width:6px;height:6px;border-radius:50%;background:var(--cc);box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 22%,transparent);flex:none;}
 .lc-title{font-size:.85rem;font-weight:700;color:#14233f;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .lc-desc{font-size:.7rem;color:#475569;line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .lc-date{font-size:.65rem;color:#5b6577;margin-top:4px;}
-[data-theme~="dark"] .lc-card{background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 22%,#1a2535) 0%,#1a2535 75%);border-color:color-mix(in srgb,var(--cc) 35%,#2a3a52);}
-[data-theme~="dark"] .lc-eyebrow{color:color-mix(in srgb,var(--cc) 45%,#e6edf5);}
-[data-theme~="dark"] .lc-title{color:#eef3f9;}
-[data-theme~="dark"] .lc-desc{color:#b8c3d3;}
-[data-theme~="dark"] .lc-date{color:#9ba6b8;}
+html[data-theme~="dark"] .lc-card{background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 22%,#1a2535) 0%,#1a2535 75%);border-color:color-mix(in srgb,var(--cc) 35%,#2a3a52);}
+html[data-theme~="dark"] .lc-eyebrow{color:color-mix(in srgb,var(--cc) 45%,#e6edf5);}
+html[data-theme~="dark"] .lc-title{color:#eef3f9;}
+html[data-theme~="dark"] .lc-desc{color:#b8c3d3;}
+html[data-theme~="dark"] .lc-date{color:#9ba6b8;}
 </style>"""
 
 # The calculators index lists calc-*.html plus the standalone DRI calculator.
@@ -223,6 +226,7 @@ def collect(project_dir: Path, colors: dict, fallbacks: dict):
             "file": path.name,
             "published": pub,
             "dt": dt,
+            "modified": meta(text, "article:modified_time"),
             "title": clean_title(text, path.stem),
             "desc": desc,
             "thumb": thumb,
@@ -231,12 +235,28 @@ def collect(project_dir: Path, colors: dict, fallbacks: dict):
             "alt": alt,
             "color": colors.get(path.name, "#1f3864"),
         })
-    rows.sort(key=lambda r: (r["dt"], r["file"]), reverse=True)
+    index_text = (project_dir / "guides/calculators.html").read_text(encoding="utf-8")
+    for row in load_external_calculators(project_dir):
+        section = re.search(r'<section class="section" id="' + re.escape(row['category']) + r'"[^>]*--sec-color:(#[0-9a-fA-F]+)', index_text)
+        rows.append(dict(file=row['url'], published=row['published'], dt=datetime.fromisoformat(row['published']),
+                         modified=row.get('modified', ''), title=row['title'], desc=row['description'],
+                         thumb=row['thumbnail'], alt=row['title'], color=section[1] if section else '#1f3864'))
+    for row in rows:
+        row['dt'] = row['dt'].replace(tzinfo=ZoneInfo('Asia/Manila')) if row['dt'].tzinfo is None else row['dt']
+        modified = datetime.fromisoformat(row['modified']) if row.get('modified') else row['dt']
+        if modified.tzinfo is None:
+            modified = modified.replace(tzinfo=ZoneInfo('Asia/Manila'))
+        row['latest'] = max(row['dt'], modified)
+    rows.sort(key=lambda r: (r['latest'], r['file']), reverse=True)
     return rows
 
 
 def card_html(r) -> str:
-    label = r["dt"].strftime("%b %-d, %Y")
+    now = datetime.now(ZoneInfo('Asia/Manila'))
+    fresh = lambda dt: timedelta(0) <= now - dt < timedelta(days=30)
+    badge = 'New' if fresh(r['dt']) else ('Updated' if r.get('modified') and fresh(r['latest']) else '')
+    badge_html = f'<span class="lc-badge">{badge}</span>' if badge else ''
+    label = r['latest'].strftime("%b %-d, %Y")
     alt = (r["alt"] or "").replace('"', "&quot;")
     c = r["color"]
     # Tint the card by its category colour (same hue family as the grid cards).
@@ -255,10 +275,10 @@ def card_html(r) -> str:
     )
     return (
         f'      <a href="{r["file"]}" class="lc-card" style="{bg}">\n'
-        f'        <span class="lc-eyebrow"><span class="lc-dot"></span>New calculator</span>\n'
+        f'        <span class="lc-eyebrow"><span class="lc-dot"></span>Calculator {badge_html}</span>\n'
         f'        <span class="lc-title">{r["title"]}</span>\n'
         f'{desc_html}'
-        f'        <span class="lc-date"><time datetime="{r["published"]}">{label}</time></span>\n'
+        f'        <span class="lc-date"><time datetime="{r["latest"].isoformat()}">{label}</time></span>\n'
         f'{thumb_html}'
         f'      </a>'
     )
@@ -271,7 +291,7 @@ def build_block(rows) -> str:
         "<!-- Generated by generate_latest_calculators.py — do not hand-edit. -->\n"
         f"{STYLE}\n"
         '<section class="lc-section"><div class="container">\n'
-        '  <div class="lc-label">Latest calculators</div>\n'
+        '  <div class="lc-label">New and updated calculators</div>\n'
         '  <div class="lc-strip">\n'
         f"{cards}\n"
         '  </div>\n'
@@ -293,7 +313,7 @@ def main():
     colors = category_colors(index_text)
     fallbacks = category_thumbs(project_dir, index_text)
     rows = collect(project_dir, colors, fallbacks)
-    featured = rows[: args.count]
+    featured = rows[: max(0, min(args.count, 12))]
     print(f"Latest {len(featured)} calculator(s):")
     for r in featured:
         print(f"  {r['dt'].strftime('%Y-%m-%d %H:%M')}  {r['file']}")
@@ -311,7 +331,7 @@ def main():
         print(f"  (markers absent — inserted block before {ANCHOR})")
 
     data = [{"file": r["file"], "title": r["title"], "published": r["published"],
-             "thumb": r["thumb"]} for r in rows]
+             "thumb": r["thumb"], "modified": r.get("modified", "")} for r in rows]
 
     if new_text == text:
         print("\ncalculators.html unchanged.")

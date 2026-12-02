@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
-"""Calculator library layout (Dec 1 2026; the default since Dr. Rivero approved the preview).
+"""Build the search-first calculator library in place.
 
-Transforms guides/calculators.html IN PLACE, once, into the search-first library: compact hero with the search
-under the title, quick chips (All / Favorites / Recently used), the category sidebar (four groups) that selects
-directly, a results toolbar (count, A-Z, cards/list, role chips), the phone/tablet flyout (?panel=1), and the
-Latest strip, Calculo video and intro text moved below the library. The first run leaves <!-- CALC-V2-INDEX -->
-in the head; later runs only refresh the fingerprinted assets/calc-index.css|js tags and the tool count, so
-re-running (and running the other generators that edit this page) changes nothing. Other generators keep
-working on their own markers: LATEST-CALCS (generate_latest_calculators.py, now below the library), and
-CALC-APP-CTA / CALCULO-EXPLAINER (build_calc_app.py, anchored on the "Guides" link, also below the library).
-The card markup in .calc-results stays the source of truth (the script renders from it; it is the no-JS view).
+On every run, synchronize external_calculators.json cards, place Latest directly
+below the hero and above quick views, and refresh asset fingerprints and counts.
+The initial transformation also installs the category sidebar, search toolbar,
+phone/tablet flyout, and About section. Library card markup is the no-JS view.
 
     python3 tools/calculators/build_calc_index.py
 """
+from external_calculators import load_external_calculators
+from html import escape
+
 import hashlib
 import re
 import sys
@@ -61,11 +59,35 @@ def refresh(t: str, urls: dict) -> str:
     return t
 
 
+def synchronize(t):
+    """Refresh registered tools and keep Latest above quick views on every run."""
+    t = re.sub(r'<!-- EXTERNAL-CALCULATOR-START -->.*?<!-- EXTERNAL-CALCULATOR-END -->\s*', '', t, flags=re.S)
+    for row in load_external_calculators(REPO):
+        url = escape(row['url'], quote=True)
+        t = re.sub(r'<a class="related-card[^"\n]*" href="' + re.escape(url) + r'"[^>]*>.*?</a>\s*', '', t, flags=re.S)
+        card = ('<!-- EXTERNAL-CALCULATOR-START -->\n'
+                f'<a class="related-card has-thumb" href="{url}">\n'
+                f'<div class="related-card-tag">{escape(row.get("tag", "Clinical tool"))}</div>\n'
+                f'<div class="related-card-title">{escape(row["title"])}</div>\n'
+                f'<div class="related-card-desc">{escape(row["description"])}</div>\n'
+                '<div class="related-card-arrow">Open →</div>\n'
+                f'<img class="related-card-thumb" src="{escape(row["thumbnail"], quote=True)}" alt="" loading="lazy" decoding="async">\n</a>\n<!-- EXTERNAL-CALCULATOR-END -->\n')
+        pattern = r'(<section class="section" id="' + re.escape(row['category']) + r'".*?<div class="related-cards">\n)'
+        t, n = re.subn(pattern, lambda m: m[1] + card, t, count=1, flags=re.S)
+        if n != 1:
+            raise ValueError(f'Unknown calculator category: {row["category"]}')
+    if '<!-- LATEST-CALCS-START -->' in t:
+        t, latest = cut(t, '<!-- LATEST-CALCS-START -->', '<!-- LATEST-CALCS-END -->')
+        # Normalize only the whitespace at the insertion point for idempotence.
+        t = re.sub(r'\s*(<div class="cv-quick")', lambda m: '\n' + latest + '\n' + m[1], t, count=1)
+    return t
+
+
 def main():
     t = SRC.read_text(encoding="utf-8")
     urls = fingerprint()
     if MARK in t:
-        new = refresh(t, urls)
+        new = refresh(synchronize(t), urls)
         if new != t:
             OUT.write_text(new, encoding="utf-8")
         print(f"calculators.html: {'updated' if new != t else 'unchanged'}")
@@ -133,7 +155,7 @@ def main():
     t = t.replace('<div class="calc-results">', toolbar + '<div class="calc-results">', 1)
     t = re.sub(r'(<div class="calc-no-results" id="calc-no-results">.*?</div>\n</div>\n)(</div>)', r'\1</div>\n\2', t, count=1, flags=re.S)
 
-    # below the library: Latest strip, video, Calculo details, intro text
+    # Latest is placed above quick views by synchronize(); About stays below.
     # same order build_calc_app.py writes (CTA before the Guides link, video right after it), so its re-runs are no-ops
     about = ('\n<div class="cv-below">\n' + latest + '\n<section class="cv-about container">\n<h2>About this library</h2>\n'
              '<div class="cv-about-text">' + sub + "\n" + purpose + "\n" + cta + "\n" + glink + "\n" + xpl + "\n</div>\n</section>\n</div>\n")
@@ -154,7 +176,7 @@ def main():
              '<div class="cv-p-load" aria-hidden="true"></div><iframe class="cv-p-frame" title="Calculator"></iframe></div>\n')
     i = t.rfind("</body>")
     t = t[:i] + panel + f'<script src="{urls["js"]}" id="cv-index-js" defer></script>\n' + t[i:]
-    t = refresh(t, urls)
+    t = refresh(synchronize(t), urls)
     OUT.write_text(t, encoding="utf-8")
     print(f"transformed {OUT.relative_to(REPO)} ({len(t)//1024} KB)")
 
