@@ -1938,6 +1938,21 @@ A MIMS/Lexi-style drug reference for clinicians, generated — never hand-edit `
   repeated title stem, an all-caps brand, a body-starter verb); titles never break mid-word. Prose is 16 px, line-height
   1.7, max 72ch. **Presentation-only changes: build with `python3 generate_drug_pages.py --keep-dates`** (keeps every page's
   Last updated date; commit the output so CI finds the same hashes), never let a layout change re-date 2,000+ pages.
+- **Sticky Drug Index bar PREVIEW (Dec 2 2026, Dr. Rivero chose "option 1" plus a sticky current-drug label; not the default):**
+  on monographs, drug-class pages and supplement brand pages (never the index, checker, scheduler; stands down under
+  `html.drug-v2`), a slim bar slides in under the site header once the title scrolls away: "‹ Drug Index" (history.back()
+  when the reader came from the index, so it restores its state; supplements go to /drugs/supplements/), the current drug
+  plus the section being read (IntersectionObserver on the page's own sections; labels from its table of contents), a search
+  field (the index's own data and matching: search-index.json, search-extra.json for companies, the supplements index,
+  fetched on first focus; listbox, arrow keys, Enter, Esc, "/" focuses) and A–Z previous/next generics from
+  `drugs/az.json` (written by the generator in the index's Generic name A–Z order, variants left out; fetched when the bar
+  first shows; precached by the worker). Phones (≤ 640 px): back arrow, name with the section on a second line, a search
+  icon that expands the field over the row, ‹ ›. Fixed position (nothing reserved in the flow), transform/opacity only;
+  every box has a fixed width so nothing moves while scrolling (CLS 0); while it shows, the stuck `.dd-pills` / `.dd-toc`
+  sit below it (their sticky `top` changes only while they are still in the flow). Code: the "Sticky Drug Index bar" blocks
+  appended to DRUG_CSS and DRUG_JS (`.dn-*`). Opt-in: `?nav=1` (this tab, sessionStorage) or localStorage `rcm-drug-nav` =
+  "1"; `?nav=0` clears both. **To make it the default: `var DNAV_DEFAULT=1;` in that DRUG_JS block** (`?nav=0` still opts
+  out for the tab). If the drugdb stylesheet is missing the bar removes itself.
 - **Redesign PREVIEW (Dec 1 2026, Dr. Rivero approved an opt-in preview; not the default):** the calculator redesign's UI on
   the Drug Index home, the interaction checker, the Med Scheduler and the monographs. Opt in with `?v2=1` on any drug page (this
   tab only, sessionStorage) or by opening `/drugs/index-preview` (noindex, canonical /drugs/, not in the sitemap or the offline
