@@ -261,7 +261,8 @@ LINK_RE = re.compile(r"<link[^>]+href=[\"']([^\"'?#]+\.css)[^\"']*[\"'][^>]*>", 
 STYLE_RE = re.compile(r"<style[^>]*>(.*?)</style>", re.S | re.I)
 SCRIPT_RE = re.compile(r"<script\b[^>]*\bsrc=[\"']([^\"'?#]+\.js)[^\"']*[\"']", re.I)
 FPRINT = re.compile(r"\.[0-9a-f]{8,12}(?=\.(?:js|css)$)")
-SKIP_ASSETS = re.compile(r"/(theme|theme-dim|theme-epaper)(\.[0-9a-f]{10})?\.(js|css)$|/vendor/|pagefind")
+# Theme JS owns the shared Appearance panel; include its injected CSS in Dim.
+SKIP_ASSETS = re.compile(r"/(theme-dim|theme-epaper)(\.[0-9a-f]{10})?\.(js|css)$|/vendor/|pagefind")
 
 
 def page_key(path):
@@ -448,6 +449,10 @@ def page_sources(path, text, file_cache):
         t = local(src)
         if not t:
             continue
+        # The panel CSS must come from the current source even before the
+        # theme patcher has repointed pages to its next fingerprint.
+        if FPRINT.sub("", t.relative_to(REPO).as_posix()) == "assets/theme.js":
+            t = REPO / "assets/theme.js"
         key = ("js", t)
         if key not in file_cache:
             raw = t.read_text(encoding="utf-8", errors="ignore") if t.is_file() else ""

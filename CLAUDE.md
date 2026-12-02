@@ -881,9 +881,9 @@ These are the load-bearing layout conventions every guide must follow. All of th
      site; labeled "Review" until Nov 28 2026; menu only; not in the plain row). The current category is gold.
    - ⚠️ Do NOT wrap `.header-nav` in another `<div>` — that breaks the auto-margin push. Run `patch_relocate_toggles.py` if a guide was built before the convention, or use the same patcher idiom for fresh guides.
 2. **Floating toggle widgets** (every guide).
-   - Bottom-right `.float-controls`: dark/light toggle (44 px circle, white in light theme, charcoal in dark).
-   - Bottom-left `.float-controls-left`: desktop/mobile toggle when present, sitting below the print button.
-   - Left-side stack (top → bottom): `.dl-fab` (download, `bottom:136px`, when present) → `.print-btn` (`bottom:80px`) → `.float-controls-left` (`bottom:24px`).
+   - Bottom-right `.float-controls`: Appearance button (44 px circle), opening the shared Theme / View / Text size panel in `assets/theme.js`.
+   - The separate desktop/mobile floating control is hidden by the shared Appearance source; its legacy node/handler remains for the View row. The `wgmr-desktop` key and `patch_desktop_prepaint.py` restore remain unchanged.
+   - On pages with View support, the left stack closes the old gap: `.dl-fab` (download, `bottom:80px`, when present) → `.print-btn` (`bottom:24px`); notes and Focus automatically follow above them. Other pages keep their existing positions. Installed-app spacing remains owned by each app bar.
    - The Symptom Checker button (44 px circle with a beacon) stacks itself directly above `.float-controls` in the same right-hand column (see "Floating Symptom-Checker widget").
    - Run `patch_relocate_toggles.py` to migrate any guide built with the old in-bar dark/desktop buttons; the script is idempotent.
 3. **Audience tabs** (dual-mode guides only — patient/clinician toggle below the header):
@@ -949,7 +949,7 @@ guides index "CKD Live" button become 44 px round buttons, and site-nav.js stack
 the floating buttons (class `rcm-fw`, tagged by site-nav.js) fade out while scrolling down and return on scrolling up, near the
 end or at the top; the calculators' bottom pill does the same on every screen. A new floating button: add its class to `FW`
 in site-nav.js and to the edge rules in `frameCss()`. The calculators' old "Auto · Dim / Desktop" strip under the menu (`.guide-toggle-bar` with `#desktopToggle`) is turned by
-frameCss() into one round Desktop-view button at the bottom left; its appearance button is hidden where the round theme button
+frameCss() into one round legacy view button at the bottom left; the shared Appearance source now hides that button and exposes Phone layout / Full layout in its View row. The strip’s appearance button is hidden where the round theme button
 exists. Bars holding the audience tabs (`#tab-pt`) are left alone. `/images/*` is cached one day with background revalidation
 (`_headers`), so a picture replaced under the same name reaches readers within a day. One card style (frameCss: radius 14px, 1px outline, 2px hover lift; each section keeps its colors; the Academy info cards
 `.tc-card` joined Dec 1 2026 and lost their 4 px teal left edge; `.related-card` / `.dd-tool` use `--rc-card-bd`, so Dark gets the
@@ -1044,8 +1044,9 @@ Dark mode is `html[data-theme="dark"]` (guides, calculators, Academy, Dosis, the
 
 ### Appearance themes: Auto / Light / Dim / Dark / E-paper (Nov 2026, lock-in)
 
-The dark toggle button on every page cycles **Auto → Light → Dim → Dark**
-(choice stored in `localStorage['wgmr-theme-mode']`; default `auto`).
+The Appearance button opens a shared popover with a five-option **Auto · Light · Dim · Dark · E-paper** theme radiogroup, a **Phone layout · Full layout** View radiogroup only on supported browser pages, and the existing Text size options. Theme choices keep the panel open; View choices close it. Phone layout maps to `wgmr-desktop=0` (default), Full layout to `wgmr-desktop=1`; the key and pre-paint restore are unchanged. Opening the panel immediately hides any prior theme toast; theme changes inside it do not show a toast. Outside pointer, Escape, Close, or leaving the panel dismisses it, with focus returned on explicit dismissal. Arrow keys and Home/End select within each radio row. All options have 44 px targets; the fixed panel clears the Listen player, follows phone widget hiding, and hides View in installed apps. Listen’s ⋯ Appearance item pauses active playback and opens this same panel above the player.
+
+Theme choice is stored in `localStorage['wgmr-theme-mode']`; default `auto`.
 
 | Theme | `<html>` attributes |
 |---|---|
@@ -1053,7 +1054,7 @@ The dark toggle button on every page cycles **Auto → Light → Dim → Dark**
 | Dim | `data-theme="dark" data-shade="dim"` + `/assets/theme-dim.css` (one stable name, revalidated) |
 | Dark | `data-theme="dark"` |
 
-**E-paper** (Nov 25 2026, Dr. Rivero): fifth step of the cycle (Auto → Light → Dim → Dark → E-paper), manual only
+**E-paper** (Nov 25 2026, Dr. Rivero): fifth theme option (Auto · Light · Dim · Dark · E-paper), manual only
 (Auto never picks it). A light theme (no `data-theme="dark"`) with `data-shade="epaper"` plus the hand-written
 `assets/theme-epaper.css` (fingerprinted by `patch_theme_modes.py`, loaded pre-paint by the bootstrap like Dim): COLORED
 e-paper (Dr. Rivero: "make it colored e-paper"), one `saturate(0.6) contrast(1.1)` filter on `<html>` (muted color like a
@@ -1073,7 +1074,7 @@ Auto follows them.
   `body.dark-mode`: all are read (the old advice to use `~=` "so Dim is not
   regenerated" is retired, Dec 1 2026; Dim now follows those rules too). Sources:
   inline `<style>` blocks, local stylesheets, and the dark CSS that shared
-  scripts inject (read from the string literals of every local `<script src>` a
+  scripts inject (including the Appearance panel in theme.js; read from the string literals of every local `<script src>` a
   page loads: site-nav frame, side rail, share bar, Calculo, Schola, Paratus,
   Academy tools, language switch, Atlas tools, Symptom Checker, Dosis ...).
 - **Stable source ids (Dec 1 2026).** Every Dim rule is scoped to the source it
@@ -1106,7 +1107,7 @@ Auto follows them.
   `theme.<hash>.js` tag) so a tap and a reload give the same cascade, and
   prefetches both files when the page is idle. Do not write page-specific theme
   toggles: the round button (`#darkToggle` and the legacy ids) is all a page
-  needs; `toggleDark()` is an alias of the cycle.
+  needs; `toggleDark()` opens the panel; `rcTheme.open(trigger)` is the shared menu entry point. `rcTheme.cycle()` remains available for legacy programmatic consumers.
 - **E-paper text** comes from the page's own text tokens (`--text`, `--text-mid`,
   `--text-muted`, `--text-faint`, `--muted`, `--ink` set near-black on
   `html[data-shade="epaper"]`), so white text on colored panels is left alone.
