@@ -29,12 +29,12 @@
     count: $("lc-count"), live: $("lc-live"), list: $("lc-list"), card: $("lc-card"), panel: $("lc-panel"),
     msg: $("lc-msg"), mapmsg: $("lc-mapmsg"), map: $("lc-map"), print: $("lc-print"), printBtn: $("lc-printbtn"),
     grab: $("lc-grab"), bar: $("lc-bar"), toast: $("lc-toast"), listhead: $("lc-listhead"), more: $("lc-more"),
-    zkt: $("lc-zkt"), zpd: $("lc-zpd")
+    hd: $("lc-hd"), zkt: $("lc-zkt"), zpd: $("lc-zpd")
   };
 
   var META = null, ZMETA = null, ALL = [], ZALL = [], EVERY = [], BYID = {}, today = todayIso();
   var state = { q: "", region: "", prov: "", muni: "", sector: "", year: "", prec: "", here: null, nearMode: false,
-                areaOnly: false, results: [], selected: null, stack: null, kt: true, pd: true };
+                areaOnly: false, results: [], selected: null, stack: null, hd: true, kt: true, pd: true };
   var map = null, mapReady = false, mapLoading = false, lastFocus = null;
 
   // ── helpers ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -57,6 +57,13 @@
   function fold(s) {
     return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
       .replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function displayName(c) {
+    if (c.z) return c.n;
+    // Only a trailing corporate suffix chain (optionally before a branch parenthesis).
+    return c.n.replace(/\b(?:inc|corp|co|ltd|opc)\.?(?=(?:[\s,.&]*(?:inc|corp|co|ltd|opc)\.?)*\s*(?:\([^)]*\))?\s*$)/gi, function (token) {
+      return { inc: "Inc.", corp: "Corp.", co: "Co.", ltd: "Ltd.", opc: "OPC" }[token.toLowerCase().replace(/\.$/, "")];
+    });
   }
   function num(n) { return n.toLocaleString("en-US"); }
   function km(a, b) {
@@ -134,7 +141,7 @@
 
   // directions: search by name and address; only facility, building or verified points also pass coordinates
   function dirLinks(c) {
-    var label = c.n, addr = address(c) + ", Philippines";
+    var label = displayName(c), addr = address(c) + ", Philippines";
     var withCoords = isPrecise(c);
     var ll = c.y + "," + c.x;
     var g = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(withCoords ? ll : label + ", " + addr);
@@ -144,7 +151,7 @@
   }
 
   function contactBlock(c) {
-    var lines = [c.n, address(c)];
+    var lines = [displayName(c), address(c)];
     var ph = (c.t || []).map(function (t) { return t[0]; });
     if (ph.length) lines.push("Phone: " + ph.join(" / "));
     var em = (c.e || []).map(function (e) { return e[0]; });
@@ -163,7 +170,7 @@
 
   function reportHref(c) {
     var body = [
-      (c.z ? "Z Benefits facility: " : "Clinic: ") + c.n, "ID: " + c.id, "Link: " + SITE + "?c=" + c.id, "",
+      (c.z ? "Z Benefits facility: " : "Clinic: ") + displayName(c), "ID: " + c.id, "Link: " + SITE + "?c=" + c.id, "",
       "Details shown now:",
       "Address: " + address(c),
       "Phone: " + ((c.t || []).map(function (t) { return t[0]; }).join(" / ") || "none listed"),
@@ -224,6 +231,7 @@
       if (!((state.kt && hasKT(c)) || (state.pd && hasPD(c)))) return false;
       if (state.year) return false;                     // the accreditation-year filter is about the dialysis-clinic list
     }
+    if (!c.z && !state.hd) return false;
     if (state.region && c.r !== state.region) return false;
     if (state.prov && c.p !== state.prov) return false;
     if (state.muni && c.m !== state.muni) return false;
@@ -265,7 +273,7 @@
   function rowHtml(c) {
     var d = c._d != null ? '<span class="lc-dist">' + fmtKm(c._d) + ' <span class="lc-sl">straight-line</span></span>' : "";
     return '<li class="lc-row" data-id="' + c.id + '"><button type="button" class="lc-open" data-id="' + c.id + '">' +
-      '<span class="lc-rn">' + esc(c.n) + "</span>" +
+      '<span class="lc-rn">' + esc(displayName(c)) + "</span>" +
       '<span class="lc-ra">' + esc(address({ m: c.m, p: c.p })) + "</span>" +
       (c.z ? '<span class="lc-rz"><i class="lc-zk ' + (hasKT(c) ? "kt" : "pd") + '" aria-hidden="true"></i>PhilHealth Z Benefits: ' + esc(zPackages(c)) + "</span>" : "") +
       '<span class="lc-rm">' + (c.z ? '<span class="lc-badge z">' + esc(c.lv) + "</span>" : "") +
@@ -283,7 +291,7 @@
     if (state.areaOnly) parts.push("in the map view");
     var nz = res.filter(function (c) { return c.z; }).length, nc = res.length - nz;
     var head = num(nc) + (nc === 1 ? " clinic" : " clinics") +
-      (nz ? " and " + num(nz) + " Z Benefits " + (nz === 1 ? "facility" : "facilities") : "") + (parts.length ? " " + parts.join(", ") : "");
+      (nz ? " and Z Benefits: " + num(nz) + " facilities; some offer both" : "") + (parts.length ? " " + parts.join(", ") : "");
     el.count.textContent = head;
     el.msg.hidden = !note && res.length > 0;
     if (!res.length) {
@@ -338,7 +346,7 @@
       ? '<p class="lc-none">No phone number or email in PhilHealth’s Z Benefits list. Call the ' + noun(c) + " and ask for its Z Benefits coordinator.</p>"
       : '<p class="lc-none">No phone number or email in PhilHealth’s list.</p>';
     return '<div class="lc-cardtop"><button type="button" class="lc-back" data-act="back">← Back to the list</button></div>' +
-      '<h2 class="lc-cn" tabindex="-1" id="lc-cn">' + esc(c.n) + "</h2>" +
+      '<h2 class="lc-cn" tabindex="-1" id="lc-cn">' + esc(displayName(c)) + "</h2>" +
       '<p class="lc-cmeta">' + (c.z ? '<span class="lc-badge z">' + esc(c.lv) + "</span> " : "") +
       '<span class="lc-badge ' + (c.g === "G" ? "g" : "p") + '">' + (c.g === "G" ? "Government" : "Private") + "</span> " +
       (c.z ? "" : '<span class="lc-acc">' + esc(accText(c)) + "</span>") + "</p>" +
@@ -368,6 +376,7 @@
     }
     if (!state.selected) lastFocus = document.activeElement;
     state.selected = id;
+    refreshMarkers();
     state.stack = null;
     if (state.here) c._d = km(state.here, c);
     el.card.innerHTML = cardHtml(c);
@@ -383,12 +392,13 @@
       var o = { center: [c.x, c.y], zoom: z, padding: mapPadding() };
       if (reduce) map.jumpTo(o); else map.easeTo(o);
     }
-    document.title = c.n + " · Find a Kidney Center";
+    document.title = displayName(c) + " · Find a Kidney Center";
     return true;
   }
   function closeCard(fromHistory) {
     if (!state.selected) return;
     state.selected = null;
+    refreshMarkers();
     el.card.hidden = true; el.card.innerHTML = "";
     el.panel.classList.remove("lc-has-card");
     highlight(null, true);
@@ -403,7 +413,7 @@
     var items = ids.map(function (id) { return BYID[id]; }).filter(Boolean);
     if (state.selected) closeCard();
     el.card.innerHTML = '<div class="lc-cardtop"><button type="button" class="lc-back" data-act="back">← Back to the list</button></div>' +
-      '<h2 class="lc-cn" tabindex="-1" id="lc-cn">' + items.length + (items.some(function (c) { return c.z; }) ? " places" : " clinics") + " in this area</h2>" +
+      '<h2 class="lc-cn" tabindex="-1" id="lc-cn">' + items.length + (items.some(function (c) { return c.z; }) ? " facilities; some offer both" : " clinics") + " in this area</h2>" +
       '<p class="lc-small">These share one map point, usually a barangay or city center, or the same building. Choose one to see its details.</p>' +
       '<ol class="lc-list lc-stack">' + items.map(rowHtml).join("") + "</ol>";
     lastFocus = document.activeElement;
@@ -412,7 +422,7 @@
     state.stack = ids;
     setSheet(phoneMq.matches ? "half" : null);
     $("lc-cn").focus();
-    announce(items.length + " places in this area");
+    announce(items.length + " facilities in this area");
   }
 
   // ── phone bottom sheet: peek / half / full ────────────────────────────────────────────────────────────────
@@ -485,7 +495,7 @@
   function geojson() {
     return {
       type: "FeatureCollection",
-      features: state.results.filter(function (c) { return !c.z; }).map(function (c) {
+      features: state.results.filter(function (c) { return !c.z && c.id !== state.selected; }).map(function (c) {
         return { type: "Feature", geometry: { type: "Point", coordinates: [c.x, c.y] },
           properties: { id: c.id, g: c.g, ex: isPrecise(c) ? 1 : 0 } };
       })
@@ -558,13 +568,47 @@
       layout: { "icon-image": ["get", "icon"], "icon-allow-overlap": true, "icon-ignore-placement": true,
         "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 12, 1, 16, 1.15],
         "symbol-sort-key": ["get", "kt"] } });
+    add({ id: "selected-dot", type: "circle", source: "sel", filter: ["==", ["get", "selected"], true],
+      paint: { "circle-radius": 7, "circle-color": ["get", "color"], "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
     add({ id: "sel-pt", type: "circle", source: "sel", filter: ["==", ["get", "kind"], "pt"],
       paint: { "circle-radius": 13, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": COLORS.sel, "circle-stroke-width": 4 } });
     add({ id: "me", type: "circle", source: "me",
       paint: { "circle-radius": 8, "circle-color": "#2563eb", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
+    addOverlays();
+    topLayers();
     highlight(state.selected || hoverId, false);
     if (state.here) setMe(state.here);
   }
+
+  function topLayers() {
+    ["sel-area", "selected-dot", "sel-pt", "me"].forEach(function (id) { if (map.getLayer(id)) map.moveLayer(id); });
+  }
+  function refreshMarkers() {
+    if (map && mapReady && map.getSource("clinics")) map.getSource("clinics").setData(geojson());
+  }
+  var overlayCredits = [], overlayKeys = [], overlayCallbacks = [], attrib = null;
+  function setOverlayCredit(key, html) {
+    var i = overlayKeys.indexOf(key);
+    if (i >= 0) { overlayKeys.splice(i, 1); overlayCredits.splice(i, 1); }
+    if (html != null) { overlayKeys.push(key); overlayCredits.push(html); }
+    setAttribution();
+  }
+  function setAttribution() {
+    if (!map) return;
+    if (attrib) map.removeControl(attrib);
+    var sources = (map.getStyle() || {}).sources || {};
+    var supplied = Object.keys(sources).some(function (key) { var source = map.getSource(key);
+      return /openstreetmap/i.test((source && source.attribution) || sources[key].attribution || ""); });
+    attrib = new window.maplibregl.AttributionControl({ compact: true,
+      customAttribution: [CFG.attribution].concat(supplied ? [] : [BASEMAP.credit], overlayCredits) });
+    map.addControl(attrib, "bottom-right");
+  }
+  function addOverlays() {
+    // Overlay fill layers must use beforeId "clusters" so markers stay on top.
+    overlayCallbacks.forEach(function (fn) { fn(map); });
+  }
+  window.RCMLocator = { map: function () { return map; }, setOverlayCredit: setOverlayCredit,
+    onLayers: function (fn) { overlayCallbacks.push(fn); if (map && mapReady) { fn(map); topLayers(); } } };
 
   var hoverId = null;
   function highlight(id, fromList) {
@@ -573,13 +617,14 @@
     var c = id && BYID[id];
     var feats = [];
     if (c) {
-      feats.push({ type: "Feature", geometry: { type: "Point", coordinates: [c.x, c.y] }, properties: { kind: "pt" } });
+      feats.push({ type: "Feature", geometry: { type: "Point", coordinates: [c.x, c.y] }, properties: { kind: "pt", selected: id === state.selected, color: c.z ? (hasKT(c) ? COLORS.kt : COLORS.pd) : COLORS[c.g] || COLORS.P } });
       var m = RADIUS_M[c.q];
       if (m && id === state.selected) {
         var px0 = m / (156543.03 * Math.cos(c.y * Math.PI / 180));
         feats.push({ type: "Feature", geometry: { type: "Point", coordinates: [c.x, c.y] }, properties: { kind: "area", r0: px0 } });
       }
     }
+    topLayers();
     map.getSource("sel").setData({ type: "FeatureCollection", features: feats });
     if (map.getLayer("sel-area")) {
       var r = feats[1] ? feats[1].properties.r0 : 0;
@@ -593,11 +638,10 @@
 
   function syncMap() {
     if (!map || !mapReady || !map.getSource("clinics")) return;
-    if (state.areaOnly) return;                       // the list follows the map, not the other way round
     map.getSource("clinics").setData(geojson());
     if (map.getSource("zfac")) map.getSource("zfac").setData(zgeojson());
     var res = state.results;
-    if (!res.length) return;
+    if (state.areaOnly || !res.length) return;
     if (state.here && state.nearMode) {
       var pts = res.slice(0, 40).map(function (c) { return [c.x, c.y]; }).concat([[state.here.x, state.here.y]]);
       fit(pts, 13);
@@ -629,12 +673,6 @@
     }
     map.touchZoomRotate.disableRotation();
     map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
-    var attrib = null;
-    function setAttribution() {
-      if (attrib) map.removeControl(attrib);
-      attrib = new ml.AttributionControl({ compact: true, customAttribution: CFG.attribution + BASEMAP.credit });
-      map.addControl(attrib, "bottom-right");
-    }
     setAttribution();
     // basemap fallback (Dec 2 2026): our R2 Protomaps tiles first; OpenFreeMap ONCE per page load if the style JSON fails,
     // the pmtiles source errors, or no basemap tile arrives within CFG.fallbackMs. Never switches back (no loop).
@@ -663,7 +701,8 @@
         failed = true; mapMessage("Map needs a connection. The list still works.");
       }
     });
-    map.on("style.load", function () { addLayers(); });
+    map.on("sourcedata", function (e) { if (e.sourceDataType === "metadata") setAttribution(); });
+    map.on("style.load", function () { addLayers(); setAttribution(); });
     map.on("load", function () {
       mapReady = true; mapMessage("");
       addLayers();
@@ -754,7 +793,7 @@
   function buildPrint() {
     var res = state.results;
     var rows = res.map(function (c) {
-      return "<tr><td><b>" + esc(c.n) + "</b><br>" + (c.z ? esc(c.lv) + ", " : "") + (c.g === "G" ? "Government" : "Private") + "</td><td>" + esc(address(c)) +
+      return "<tr><td><b>" + esc(displayName(c)) + "</b><br>" + (c.z ? esc(c.lv) + ", " : "") + (c.g === "G" ? "Government" : "Private") + "</td><td>" + esc(address(c)) +
         "</td><td>" + esc((c.t || []).map(function (t) { return t[0]; }).join(" / ")) + "<br>" +
         esc((c.e || []).map(function (e) { return e[0]; }).join(" / ")) + "</td><td>" + esc(accText(c)) + "</td>" +
         (state.here ? "<td>" + (c._d != null ? fmtKm(c._d) : "") + "</td>" : "") + "</tr>";
@@ -769,6 +808,8 @@
 
   // ── wiring ───────────────────────────────────────────────────────────────────────────────────────────────
   function wire() {
+    el.more.open = !matchMedia("(max-width: 600px)").matches;
+    document.querySelector(".lc-intro").open = !matchMedia("(max-width: 600px)").matches;
     var qT = null;
     el.q.addEventListener("input", function () {
       clearTimeout(qT);
@@ -794,12 +835,12 @@
       }
       nearMe();
     });
-    [["kt", el.zkt], ["pd", el.zpd]].forEach(function (z) {
+    [["hd", el.hd], ["kt", el.zkt], ["pd", el.zpd]].forEach(function (z) {
       if (!z[1]) return;
       z[1].addEventListener("click", function () {
         state[z[0]] = !state[z[0]];
         z[1].setAttribute("aria-pressed", state[z[0]] ? "true" : "false");
-        if (state.selected && BYID[state.selected].z) closeCard();
+        if (state.selected) closeCard();
         update();
       });
     });
@@ -849,10 +890,11 @@
   }
   function clearAll() {
     el.q.value = ""; el.region.value = ""; el.sector.value = ""; el.year.value = ""; el.prec.value = "";
-    state.q = state.region = state.sector = state.year = state.prec = "";
+    el.prov.value = ""; el.muni.value = "";
+    state.q = state.region = state.prov = state.muni = state.sector = state.year = state.prec = "";
     state.nearMode = false; state.here = null; el.near.setAttribute("aria-pressed", "false"); setMe(null);
-    state.kt = state.pd = true;
-    [el.zkt, el.zpd].forEach(function (b) { if (b) b.setAttribute("aria-pressed", "true"); });
+    state.hd = state.kt = state.pd = true;
+    [el.hd, el.zkt, el.zpd].forEach(function (b) { if (b) b.setAttribute("aria-pressed", "true"); });
     refreshSelects();
     if (state.selected) closeCard();
     update();

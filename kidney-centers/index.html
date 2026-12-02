@@ -100,7 +100,7 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
 @media (max-width:600px){.w-hero .in{padding:28px 16px 24px;}.w-main{padding:6px 16px 40px;}.float-controls{bottom:16px;right:16px;}}
 @media print{.site-header,.float-controls,.w-float{display:none!important;}.w-hero{background:none;}}
 </style>
-<link rel="stylesheet" href="/assets/locator.cf553926dc.css">
+<link rel="stylesheet" href="/assets/locator.fb6a31f46a.css">
 <style id="hx-title-css">/* hx-title: landing-page title (hero_title.py, Nov 30 2026) */.w-hero.lc-hero h1{font:800 clamp(40px,5.2vw,64px)/1.04 Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;white-space:nowrap;max-width:none!important;color:#1f3864!important}.w-hero.lc-hero h1 br{display:none}.w-hero.lc-hero h1 em{font-style:normal!important;font-weight:800;padding-bottom:.06em;background:linear-gradient(100deg,#0e4a50,#1a6b72 45%,#2e6b3e);-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent}.w-hero.lc-hero h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#2e6b3e)}@media (max-width:760px){.w-hero.lc-hero h1{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}@media print{.w-hero.lc-hero h1 em{-webkit-text-fill-color:currentColor;background:none!important}.w-hero.lc-hero h1::after{display:none}}html[data-theme~="dark"] .w-hero.lc-hero h1 em{background-image:linear-gradient(100deg,#7fd6c4,#8fd3d8 45%,#a8dcb4);-webkit-background-clip:text;background-clip:text}html[data-theme~="dark"] .w-hero.lc-hero h1{color:#fff!important}</style>
 
 </head>
@@ -112,8 +112,9 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
 <section class="w-hero lc-hero"><div class="in">
 <div class="w-tag">Connect &middot; Kidney centers</div>
 <h1>Find a Kidney <em>Center</em></h1>
-<p class="w-lead">Dialysis, peritoneal dialysis and transplant centers accredited by PhilHealth. The 1,012 freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door. Also shown: the 30 hospitals PhilHealth contracts for kidney transplant and the 58 hospitals and clinics it contracts for peritoneal dialysis (Z Benefits).</p>
-<div class="w-stats"><span class="w-stat"><b>1,012</b> clinics</span><span class="w-stat"><b>72</b> Z Benefits facilities</span><span class="w-stat"><b>17</b> regions</span><span class="w-stat">PhilHealth list of <b>Sep 30, 2026</b></span></div>
+<p class="w-lead">Dialysis, peritoneal dialysis and transplant centers accredited by PhilHealth.</p>
+<details class="lc-more lc-intro" open><summary>About this list</summary><div class="w-lead">The 1,012 freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door. Also shown: the 30 hospitals PhilHealth contracts for kidney transplant and the 58 hospitals and clinics it contracts for peritoneal dialysis (Z Benefits).</div></details>
+<div class="w-stats"><span class="w-stat"><b>1,012</b> clinics</span><span class="w-stat"><b>30</b> transplant</span><span class="w-stat"><b>58</b> PD</span><span class="w-stat"><b>17</b> regions</span><span class="w-stat">PhilHealth list of <b>Sep 30, 2026</b></span></div>
 </div></section>
 <main class="lc-main" id="lc">
 <div class="lc-app" id="lc-app">
@@ -123,22 +124,27 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
       <input class="lc-q" id="lc-q" type="search" placeholder="Search a city, province or clinic name" autocomplete="off" enterkeyhint="search">
       <button type="button" class="lc-near" id="lc-near" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>Near me</button>
     </form>
+    <div class="lc-chips" role="group" aria-label="Services">
+      <button type="button" class="lc-chip hd" id="lc-hd" aria-pressed="true"><i aria-hidden="true"></i>Hemodialysis</button>
+      <button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD</button>
+      <button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Transplant</button>
+    </div>
     <div class="lc-filters" role="group" aria-label="Filters">
+      <details class="lc-more" id="lc-more"><summary>More filters</summary><div class="lc-more-in">
       <label class="lc-vh" for="lc-region">Region</label><select class="lc-sel" id="lc-region"><option value="">All regions</option></select>
       <label class="lc-vh" for="lc-prov">Province or city</label><select class="lc-sel" id="lc-prov"><option value="">All provinces and cities</option></select>
       <label class="lc-vh" for="lc-muni">Municipality</label><select class="lc-sel" id="lc-muni" disabled><option value="">Choose a province first</option></select>
       <label class="lc-vh" for="lc-sector">Private or government</label><select class="lc-sel" id="lc-sector"><option value="">Private and government</option><option value="P">Private</option><option value="G">Government</option></select>
-      <details class="lc-more"><summary>More filters</summary><div class="lc-more-in">
         <label class="lc-vh" for="lc-year">Accreditation listed through</label><select class="lc-sel" id="lc-year"><option value="">Any accreditation year</option><option value="2026">Listed through Dec 31, 2026</option><option value="2027">Listed through Dec 31, 2027</option><option value="2028">Listed through Dec 31, 2028</option></select>
         <label class="lc-vh" for="lc-prec">Location precision</label><select class="lc-sel" id="lc-prec"><option value="">All locations</option><option value="exact">Exact building only</option></select>
       </div></details>
       <button type="button" class="lc-clear" id="lc-clear">Clear</button>
     </div>
-    <div class="lc-chips" role="group" aria-label="PhilHealth Z Benefits layers"><button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Kidney transplant (PhilHealth Z Benefits)</button><button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD First</button></div>
   </div>
   <a class="lc-skip" href="#lc-listhead">Skip the map</a>
   <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">
     <div id="lc-map"></div>
+    <div class="lc-layers" id="lc-layers" hidden></div>
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
     <div class="lc-legend" aria-hidden="true"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span><span><i class="k-kt"></i>Kidney transplant (PhilHealth Z Benefits)</span><span><i class="k-pd"></i>PD First</span></div>
   </div>
@@ -168,7 +174,7 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
   </section>
   <section class="lc-box" aria-labelledby="lc-h-data"><h2 id="lc-h-data">About this data</h2>
     <p><b>Source:</b> <a href="https://www.philhealth.gov.ph/partners/providers/facilities/accredited/" target="_blank" rel="noopener">PhilHealth, List of Accredited Freestanding Dialysis Clinics</a>, updated as of Sep 30, 2026; checked Dec 2, 2026. Hospital-based dialysis units are not on this list.</p>
-    <p><b>Kidney transplant and peritoneal dialysis:</b> <a href="https://www.philhealth.gov.ph/partners/providers/facilities/contracted/20260930_ContractedZBen.pdf" target="_blank" rel="noopener">PhilHealth, Contracted Health Facilities for Z Benefit Packages</a>, as of Sep 30, 2026; checked Dec 2, 2026. Shown: the kidney transplant, post-kidney transplant (adults and children) and peritoneal dialysis (PD First) packages. The list has no addresses beyond street and city and no phone numbers; facilities were mapped by name with OpenStreetMap Nominatim and checked inside their city. DOH-licensed transplant centers without a PhilHealth Z contract are not shown.</p>
+    <p><b>Kidney transplant and peritoneal dialysis:</b> <a href="https://www.philhealth.gov.ph/partners/providers/facilities/contracted/20260930_ContractedZBen.pdf" target="_blank" rel="noopener">PhilHealth, Contracted Health Facilities for Z Benefit Packages</a>, as of Sep 30, 2026; checked Dec 2, 2026. 72 facilities; some offer both. Shown: the kidney transplant, post-kidney transplant (adults and children) and peritoneal dialysis (PD First) packages. The list has no addresses beyond street and city and no phone numbers; facilities were mapped by name with OpenStreetMap Nominatim and checked inside their city. DOH-licensed transplant centers without a PhilHealth Z contract are not shown.</p>
     <p><b>Locations:</b> geocoded with OpenStreetMap Nominatim and PSGC 2026-3Q boundaries, then checked inside each city or municipality. Boundaries: <a href="https://github.com/faeldon/philippines-json-maps" target="_blank" rel="noopener">faeldon/philippines-json-maps</a>, from OCHA COD-AB (NAMRIA/PSA), CC BY-IGO.</p>
     <p><b>Map:</b> &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL); basemap by <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>, served from this site (<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> if this site&rsquo;s map server cannot be reached); map display by <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a>.</p>
     <p><b>Wrong details?</b> Open the clinic and tap &ldquo;Report wrong details&rdquo;, or write to <a href="mailto:admin@renalcarematters.com">admin@renalcarematters.com</a>. Corrections are checked before they appear.</p>
@@ -186,6 +192,6 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
   <button class="float-btn" id="darkToggle" onclick="toggleDark()" aria-label="Change the appearance"><span class="float-tooltip">Appearance</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
 </div>
 <script type="application/json" id="lc-cfg">{"data":"/kidney-centers/data/fdc.73081aa60a.json","maplibre":"/assets/vendor/maplibre-gl-5.24.1/maplibre-gl.js","maplibreCss":"/assets/vendor/maplibre-gl-5.24.1/maplibre-gl.css","pmtilesJs":"/assets/vendor/pmtiles-4.5.0/pmtiles.js","basemap":{"mode":"r2","pmtiles":true,"font":"Noto Sans Regular","light":"https://tiles.renalcarematters.com/styles/2026-12-02/light.json","dark":"https://tiles.renalcarematters.com/styles/2026-12-02/dark.json","credit":"<a href=\"https://protomaps.com\" target=\"_blank\" rel=\"noopener\">Protomaps<\/a> <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">\u00a9 OpenStreetMap<\/a>"},"attribution":"Clinics: <a href=\"https://www.philhealth.gov.ph/partners/providers/facilities/accredited/\" target=\"_blank\" rel=\"noopener\">PhilHealth<\/a> (Sep 30, 2026) \u00b7 Z Benefits: <a href=\"https://www.philhealth.gov.ph/partners/providers/facilities/contracted/20260930_ContractedZBen.pdf\" target=\"_blank\" rel=\"noopener\">PhilHealth<\/a> (Sep 30, 2026) \u00b7 ","report":"admin@renalcarematters.com","title":"Find a Kidney Center \u00b7 Renal Care Matters","sourceUrl":"https://www.philhealth.gov.ph/partners/providers/facilities/accredited/","fallback":{"mode":"openfreemap","pmtiles":false,"font":"Noto Sans Regular","light":"https://tiles.openfreemap.org/styles/positron","dark":"https://tiles.openfreemap.org/styles/dark","credit":"<a href=\"https://openfreemap.org\" target=\"_blank\" rel=\"noopener\">OpenFreeMap<\/a> <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">\u00a9 OpenStreetMap<\/a>"},"fallbackMs":8000}</script>
-<script src="/assets/locator.69efade576.js" defer></script>
+<script src="/assets/locator.502854d136.js" defer></script>
 </body>
 </html>

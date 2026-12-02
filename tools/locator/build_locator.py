@@ -95,7 +95,7 @@ def page(data_name, meta, js, css):
     zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
-                   )   # locator.js appends the basemap credit ("Protomaps © OpenStreetMap" or "OpenFreeMap © OpenStreetMap")
+                   )   # locator.js adds a basemap credit only when neither the style nor its TileJSON supplies one
     keys = ("mode", "pmtiles", "font", "light", "dark", "credit")
     cfg = {"data": f"/kidney-centers/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
            "basemap": {k: TILES[k] for k in keys}, "attribution": attribution,
@@ -109,19 +109,16 @@ def page(data_name, meta, js, css):
     regions = len(meta["regions"])
     z = meta.get("z")
     # PhilHealth Z Benefits layers (Dec 2 2026): chips in the filter row, legend entries, the About-box source
-    zchips = zlegend = zlead = zstat = zabout = zuse = ""
+    zlegend = zlead = zstat = zabout = zuse = ""
     if z:
-        zchips = ('<div class="lc-chips" role="group" aria-label="PhilHealth Z Benefits layers">'
-                  '<button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Kidney transplant (PhilHealth Z Benefits)</button>'
-                  '<button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD First</button></div>')
         zlegend = ('<span><i class="k-kt"></i>Kidney transplant (PhilHealth Z Benefits)</span>'
                    '<span><i class="k-pd"></i>PD First</span>')
         zlead = (f' Also shown: the {z["transplant"]} hospitals PhilHealth contracts for kidney transplant and the {z["pd"]} hospitals and clinics '
                  f'it contracts for peritoneal dialysis (Z Benefits).')
-        zstat = f'<span class="w-stat"><b>{z["count"]}</b> Z Benefits facilities</span>'
+        zstat = f'<span class="w-stat"><b>{z["transplant"]}</b> transplant</span><span class="w-stat"><b>{z["pd"]}</b> PD</span>'
         zabout = (f'<p><b>Kidney transplant and peritoneal dialysis:</b> <a href="{z["source"]}" target="_blank" rel="noopener">PhilHealth, '
                   f'Contracted Health Facilities for Z Benefit Packages</a>, as of {fmt_day(z["as_of"])}; checked {fmt_day(z["checked"])}. '
-                  f'Shown: the kidney transplant, post-kidney transplant (adults and children) and peritoneal dialysis (PD First) packages. '
+                  f'{z["count"]} facilities; some offer both. Shown: the kidney transplant, post-kidney transplant (adults and children) and peritoneal dialysis (PD First) packages. '
                   f'The list has no addresses beyond street and city and no phone numbers; facilities were mapped by name with '
                   f'OpenStreetMap Nominatim and checked inside their city. DOH-licensed transplant centers without a PhilHealth Z contract are not shown.</p>')
         zuse = ('<li><b>Kidney transplant or PD First under PhilHealth?</b> The purple diamonds and navy squares are the hospitals and clinics '
@@ -131,7 +128,8 @@ def page(data_name, meta, js, css):
     hero = f"""<section class="w-hero lc-hero"><div class="in">
 <div class="w-tag">Connect &middot; Kidney centers</div>
 <h1>Find a Kidney <em>Center</em></h1>
-<p class="w-lead">Dialysis, peritoneal dialysis and transplant centers accredited by PhilHealth. The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</p>
+<p class="w-lead">Dialysis, peritoneal dialysis and transplant centers accredited by PhilHealth.</p>
+<details class="lc-more lc-intro" open><summary>About this list</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
 <div class="w-stats"><span class="w-stat"><b>{n:,}</b> clinics</span>{zstat}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
 </div></section>"""
     years = sorted({"2026", "2027", "2028"})
@@ -143,22 +141,27 @@ def page(data_name, meta, js, css):
       <input class="lc-q" id="lc-q" type="search" placeholder="Search a city, province or clinic name" autocomplete="off" enterkeyhint="search">
       <button type="button" class="lc-near" id="lc-near" aria-pressed="false">{pin}Near me</button>
     </form>
+    <div class="lc-chips" role="group" aria-label="Services">
+      <button type="button" class="lc-chip hd" id="lc-hd" aria-pressed="true"><i aria-hidden="true"></i>Hemodialysis</button>
+      <button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD</button>
+      <button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Transplant</button>
+    </div>
     <div class="lc-filters" role="group" aria-label="Filters">
+      <details class="lc-more" id="lc-more"><summary>More filters</summary><div class="lc-more-in">
       <label class="lc-vh" for="lc-region">Region</label><select class="lc-sel" id="lc-region"><option value="">All regions</option></select>
       <label class="lc-vh" for="lc-prov">Province or city</label><select class="lc-sel" id="lc-prov"><option value="">All provinces and cities</option></select>
       <label class="lc-vh" for="lc-muni">Municipality</label><select class="lc-sel" id="lc-muni" disabled><option value="">Choose a province first</option></select>
       <label class="lc-vh" for="lc-sector">Private or government</label><select class="lc-sel" id="lc-sector"><option value="">Private and government</option><option value="P">Private</option><option value="G">Government</option></select>
-      <details class="lc-more"><summary>More filters</summary><div class="lc-more-in">
         <label class="lc-vh" for="lc-year">Accreditation listed through</label><select class="lc-sel" id="lc-year"><option value="">Any accreditation year</option>{"".join(f'<option value="{y}">Listed through Dec 31, {y}</option>' for y in years)}</select>
         <label class="lc-vh" for="lc-prec">Location precision</label><select class="lc-sel" id="lc-prec"><option value="">All locations</option><option value="exact">Exact building only</option></select>
       </div></details>
       <button type="button" class="lc-clear" id="lc-clear">Clear</button>
     </div>
-    {zchips}
   </div>
   <a class="lc-skip" href="#lc-listhead">Skip the map</a>
   <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">
     <div id="lc-map"></div>
+    <div class="lc-layers" id="lc-layers" hidden></div>
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
     <div class="lc-legend" aria-hidden="true"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
   </div>
