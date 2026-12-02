@@ -43,6 +43,19 @@ export function json(data, status = 200, extra = {}) {
 export async function db(env) {
   if (!env.REVIEWS_DB) return null;
   await env.REVIEWS_DB.prepare(SCHEMA).run();
+  // Existing databases gain the quote fields without changing legacy consent (default: no).
+  const columns = { quote_ok: 'INTEGER NOT NULL DEFAULT 0', quote_name: 'TEXT', featured: 'INTEGER NOT NULL DEFAULT 0' };
+  const info = await env.REVIEWS_DB.prepare('PRAGMA table_info(reviews)').all();
+  const existing = new Set((info.results || []).map((r) => r.name));
+  for (const [name, type] of Object.entries(columns)) {
+    if (existing.has(name)) continue;
+    try { await env.REVIEWS_DB.prepare(`ALTER TABLE reviews ADD COLUMN ${name} ${type}`).run(); }
+    catch (error) {
+      // A concurrent first request may already have added it. Rethrow any other failure.
+      const current = await env.REVIEWS_DB.prepare('PRAGMA table_info(reviews)').all();
+      if (!(current.results || []).some((r) => r.name === name)) throw error;
+    }
+  }
   return env.REVIEWS_DB;
 }
 

@@ -3,9 +3,13 @@
 import { db, json, hashIp, clean, ROLES, turnstileOk, COUNTED, ASPECTS, FEATURES } from "../../functions-lib/reviews.js";
 import { sendAlert, ADMIN_URL } from "../../functions-lib/notify.js";
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ env, request }) {
   const d = await db(env);
   if (!d) return json({ error: "not_configured" }, 503);
+  if (new URL(request.url).searchParams.get('featured') === '1') {
+    const quotes = await d.prepare("SELECT comment AS text, COALESCE(quote_name,'') AS quote_name, substr(created,1,10) AS date FROM reviews WHERE featured=1 AND quote_ok=1 AND status='approved' AND trim(COALESCE(comment,''))<>'' ORDER BY id DESC LIMIT 12").all();
+    return json({ quotes: quotes.results || [] });
+  }
   const agg = await d.prepare(`SELECT stars, COUNT(*) AS n FROM reviews WHERE ${COUNTED} GROUP BY stars`).all();
   const dist = [0, 0, 0, 0, 0];
   let count = 0, sum = 0;
@@ -42,6 +46,10 @@ export async function onRequestPost(context) {
   if (!Number.isInteger(stars) || stars < 1 || stars > 5) return json({ error: "stars" }, 400);
   const comment = clean(body.comment, 1000);
   const name = clean(body.name, 60).replace(/\n/g, " ");
+  if (body.quote_name != null && (typeof body.quote_name !== 'string' || body.quote_name.length > 60)) return json({ error: 'quote_name' }, 400);
+  const quoteOk = body.quote_ok === true || body.quote_ok === 1 ? 1 : 0;
+  const quoteName = clean(body.quote_name, 60).replace(/\n/g, ' ');
+  if (/https?:\/\/|www\./i.test(quoteName)) return json({ error: 'links' }, 400);
   const role = ROLES.includes(body.role) ? body.role : "";
   const page = clean(body.page, 200);
   const improve = clean(body.improve, 1000);
@@ -59,9 +67,9 @@ export async function onRequestPost(context) {
   const iph = await hashIp(request, env);
   const recent = await d.prepare("SELECT COUNT(*) AS n FROM reviews WHERE iph=? AND created > datetime('now','-1 day')").bind(iph).first();
   if (recent && recent.n >= 3) return json({ error: "limit" }, 429);
-  await d.prepare(`INSERT INTO reviews (created, stars, ${ASPECTS.join(", ")}, features, improve, comment, name, role, status, iph, page)
-      VALUES (datetime('now'), ${["?", ...ASPECTS.map(() => "?"), "?", "?", "?", "?", "?"].join(", ")}, 'pending', ?, ?)`)
-    .bind(stars, ...ASPECTS.map((k) => asp[k]), features || null, improve || null, comment || null, name || null, role || null, iph, page || null).run();
+  await d.prepare(`INSERT INTO reviews (created, stars, ${ASPECTS.join(", ")}, features, improve, comment, name, role, status, iph, page, quote_ok, quote_name)
+      VALUES (datetime('now'), ${["?", ...ASPECTS.map(() => "?"), "?", "?", "?", "?", "?"].join(", ")}, 'pending', ?, ?, ?, ?)`)
+    .bind(stars, ...ASPECTS.map((k) => asp[k]), features || null, improve || null, comment || null, name || null, role || null, iph, page || null, quoteOk, quoteOk ? quoteName || null : null).run();
   sendAlert(context, `New ${stars}-star rating waiting for approval`, [
     `Stars: ${"★".repeat(stars)}${"☆".repeat(5 - stars)} (${stars}/5)`,
     name ? `Name: ${name}` : "", role ? `Role: ${role}` : "", page ? `Page: ${page}` : "",

@@ -173,6 +173,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;border-color:rgba(255,255,255,.22)}
 @media print{.rc-appear{display:none}}
 </style>
+<style id="review-quote-css">.quote-permission{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin:14px 0;font-size:16px;line-height:1.7;cursor:pointer}.quote-permission input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:22px;height:22px;min-width:22px;margin-top:3px;accent-color:var(--teal)}#quote-name{min-height:44px;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--border);border-radius:10px;padding:12px}</style>
 </head>
 <body>
 <header class="site-header">
@@ -255,6 +256,10 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
           <label class="lbl" for="comment">Comment to share publicly <span class="public">Shown after review</span></label>
           <textarea id="comment" maxlength="1000" placeholder="What did you find helpful?"></textarea>
           <p class="hint">Please leave out personal health details, other people's names, phone numbers and links.</p>
+          <label class="quote-permission" for="quote-ok"><input type="checkbox" id="quote-ok"> <span>You may quote my comment about this site on the About page, with the name I give below (or anonymously if I leave it blank).</span></label>
+          <label class="lbl" for="quote-name">Name or role to show <span class="opt">(optional)</span></label>
+          <input type="text" id="quote-name" maxlength="60" autocomplete="off" placeholder="For example: Dialysis nurse, Pampanga">
+          <p class="hint">Up to 60 characters; no links or medical details. Leave blank to be quoted anonymously.</p>
         </fieldset>
 
         <fieldset>
@@ -266,7 +271,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
         <div id="ts"></div>
         <button class="btn" type="submit" id="submit">Submit rating</button>
         <div class="msg" id="msg" role="status"></div>
-        <p class="note">Your ratings, your picks for what you like most, and your comments are stored privately and reviewed before anything appears on this page. To limit spam we keep a scrambled code made from your connection, never your IP address itself. We don't ask for your email.</p>
+        <p class="note">Your ratings, your picks for what you like most, and your comments are stored privately and reviewed before anything appears on this page. To limit spam we keep a scrambled code made from your connection, never your IP address itself. We don't ask for your email. Permission to quote your site comment on the About page is optional and unticked by default. Only comments you permit and I approve and select may appear there, with your optional name or role, or anonymously.</p>
       </form>
     </section>
   </div>
@@ -431,6 +436,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
 
   /* ---------- submit ---------- */
   var ERR = {
+    quote_name: "Keep the quote name or role within 60 characters.",
     stars: "Please choose an overall rating (1 to 5 stars).",
     links: "Please remove links and web addresses from your text.",
     limit: "You've already sent a few reviews today. Thank you! Please try again tomorrow.",
@@ -454,6 +460,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
     try { var u = new URL(document.referrer); if (u.host === location.host) ref = u.pathname; } catch (x) {}
     var payload = {
       stars: values.stars, aspects: aspects,
+      quote_ok: document.getElementById("quote-ok").checked, quote_name: document.getElementById("quote-name").value,
       features: Array.prototype.map.call(feats.querySelectorAll("input:checked"), function (b) { return b.value; }),
       improve: document.getElementById("improve").value, comment: document.getElementById("comment").value,
       name: document.getElementById("name").value, role: role.value,

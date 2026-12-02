@@ -47,6 +47,7 @@
   .msg.err { background:#fde7e5; color:var(--err); }
   .chip.st-valid { background:#e3f2e7; color:var(--ok); }
   .chip.st-revoked { background:#fde7e5; color:var(--err); }
+  button,select,input[type=password]{min-height:44px} select{font:inherit;padding:8px;border:1px solid var(--border);border-radius:10px} .card{overflow-wrap:anywhere}
   [hidden] { display:none !important; }
   .empty { color:var(--muted); padding:20px; text-align:center; }
 </style>
@@ -67,6 +68,7 @@
       <button data-s="rejected">Rejected</button>
       <button data-s="all">All</button>
       <button data-s="certs">Certificates</button>
+<button data-s="feedback">Patient feedback</button>
     </div>
     <div class="bulk" id="cert-bar" hidden>
       <span class="count" id="cert-count"></span>
@@ -81,7 +83,7 @@
       <button class="warn" data-bulk="rating_only">Rating only</button>
       <button class="danger" data-bulk="reject">Reject selected</button>
     </div>
-    <div id="list"></div>
+    <div id="pf-admin-bar" class="bulk" hidden><label for="pf-filter">Patient feedback status</label><select id="pf-filter"><option value="new">New</option><option value="read">Read</option><option value="replied">Replied</option><option value="all">All</option></select><span>Private only · deleted records are permanently removed.</span></div><div id="list"></div>
     <p class="meta" id="cert-note" hidden>Certificates of completion from the Academy final exams, newest first. Revoke: the verify page says the certificate was revoked (Restore undoes it). Delete: removes the record and the learner's name (use when a learner asks to be removed); the verify page then says the code is not on record. Name searches match any part of the name.</p>
     <p class="meta" id="rv-note">Approve: the rating counts and any public comment is shown. Rating only: the rating counts, the comment stays hidden. Reject: nothing counts or shows. Flags: "same connection" means other submissions came from the same scrambled connection code; "burst" means they came within 10 minutes of each other.</p>
   </div>
@@ -150,13 +152,15 @@
     });
   }
   function mode() {
-    var c = status === "certs";
-    document.getElementById("rv-bar").hidden = c; document.getElementById("rv-note").hidden = c;
+    var c = status === "certs", f = status === "feedback";
+    document.getElementById("pf-admin-bar").hidden = !f;
+    document.getElementById("rv-bar").hidden = c || f; document.getElementById("rv-note").hidden = c || f;
     document.getElementById("cert-bar").hidden = !c; document.getElementById("cert-note").hidden = !c;
-    document.querySelector("header h1").textContent = c ? "Certificates" : "Review queue";
+    document.querySelector("header h1").textContent = f ? "Patient feedback" : c ? "Certificates" : "Review queue";
   }
   function load() {
     mode();
+    if (status === "feedback") return loadFeedback();
     if (status === "certs") { document.getElementById("login").hidden = true; document.getElementById("app").hidden = false; return loadCerts(); }
     api("GET", null, "?status=" + status).then(function (res) {
       if (res.status === 401) { try { sessionStorage.removeItem("rcm-rv-key"); } catch (e) {} document.getElementById("app").hidden = true; document.getElementById("login").hidden = false; say("That key didn't work.", true); document.getElementById("msg").style.display = "block"; return; }
@@ -174,6 +178,8 @@
     L.innerHTML = items.map(function (it) {
       var flagged = it.same_conn > 0;
       var chips = '<span class="chip st-' + esc(it.status) + '">' + esc(it.status.replace("_", " ")) + "</span>";
+      if (it.quote_ok) chips += ' <span class="chip">May quote</span>';
+      if (it.featured) chips += ' <span class="chip">Featured on About</span>';
       if (it.same_conn) chips += ' <span class="chip warn">Same connection ×' + it.same_conn + "</span>";
       if (it.burst) chips += ' <span class="chip warn">Burst ×' + it.burst + "</span>";
       var asp = Object.keys(ASP).filter(function (k) { return it[k]; }).map(function (k) { return ASP[k] + " " + it[k]; }).join(" · ");
@@ -181,12 +187,14 @@
       return '<div class="item' + (flagged ? " flag" : "") + '"><input type="checkbox" data-id="' + it.id + '" data-plain="' + (!it.comment && !flagged ? 1 : 0) + '" aria-label="Select review ' + it.id + '"><div>' +
         '<div class="top"><span class="stars" aria-label="' + it.stars + ' stars">' + stars(it.stars) + "</span>" + chips + "</div>" +
         '<div class="meta">#' + it.id + " · " + esc(when(it.created)) + (it.role ? " · " + esc(ROLE[it.role] || it.role) : "") + (it.name ? " · " + esc(it.name) : "") + (it.page ? " · from " + esc(it.page) : "") + "</div>" +
+        (it.quote_ok ? '<div class="asp">Quote name or role: ' + esc(it.quote_name || "Anonymous") + "</div>" : "") +
         (asp ? '<div class="asp">' + esc(asp) + "</div>" : "") + (feats ? '<div class="asp">Likes most: ' + esc(feats) + "</div>" : "") +
         (it.improve ? '<div class="txt priv"><span class="lbl">Private: what to improve</span>' + esc(it.improve) + "</div>" : "") +
         (it.comment ? '<div class="txt pub"><span class="lbl">Public comment (shown only if approved)</span>' + esc(it.comment) + "</div>" : "") +
         '<div class="acts"><button class="ok" data-act="approve" data-id="' + it.id + '">Approve</button>' +
         (it.comment ? '<button class="warn" data-act="rating_only" data-id="' + it.id + '">Rating only</button>' : "") +
         '<button class="danger" data-act="reject" data-id="' + it.id + '">Reject</button>' +
+        (it.quote_ok && it.status === 'approved' && it.comment ? '<button aria-pressed="' + (it.featured ? 'true' : 'false') + '" data-act="' + (it.featured ? 'unfeature' : 'feature') + '" data-id="' + it.id + '">' + (it.featured ? 'Unfeature' : 'Feature on About page') + '</button>' : '') +
         '<button data-act="delete" data-id="' + it.id + '">Delete</button></div></div></div>';
     }).join("");
   }
@@ -211,6 +219,7 @@
   });
   document.getElementById("list").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-act]"); if (b) act(b.dataset.act, [+b.dataset.id]);
+    var fb = e.target.closest("button[data-pfact]"); if (fb) feedbackAct(fb.dataset.pfact, +fb.dataset.id);
     var cb = e.target.closest("button[data-cact]"); if (cb) certAct(cb.dataset.cact, cb.dataset.code);
   });
   document.getElementById("cert-go").addEventListener("click", loadCerts);
@@ -222,6 +231,26 @@
     else if (b.id === "sel-none") Array.prototype.forEach.call(boxes, function (x) { x.checked = false; });
     else if (b.dataset.bulk) act(b.dataset.bulk, Array.prototype.filter.call(boxes, function (x) { return x.checked; }).map(function (x) { return +x.dataset.id; }));
   });
+
+  function feedbackApi(method, body) {
+    return fetch('/api/physician-feedback/admin' + (method === 'GET' ? '?status=' + document.getElementById('pf-filter').value : ''), {method: method, headers: {authorization: 'Bearer ' + token(), 'content-type': 'application/json'}, body: body ? JSON.stringify(body) : undefined}).then(function(r) { if (!r.ok) throw new Error(r.status === 401 ? 'Your key did not work. Sign in again.' : 'Could not load or update private feedback.'); return r.json(); });
+  }
+  function loadFeedback() {
+    document.getElementById('list').textContent = 'Loading private feedback…';
+    return feedbackApi('GET').then(function(j) {
+      document.getElementById('login').hidden = true; document.getElementById('app').hidden = false;
+      document.getElementById('list').innerHTML = (j.items || []).map(function(it) {
+        var lines = [['Where',it.setting],['When',it.month],['Answering',it.respondent],['Explained things clearly',it.explained],['Listened to me',it.listened],['Enough time',it.time],['Treated me with respect',it.respect],['Involved me in decisions',it.decisions],['Overall care',it.overall],['Would recommend',it.recommend],['Reply requested',it.reply ? 'Yes' : 'No'],['Name',it.name],['Email or mobile',it.contact]];
+        return '<div class="card"><div class="top"><b>Private patient feedback #' + it.id + '</b><span class="chip">' + esc(it.status) + '</span></div><p class="meta">' + esc(when(it.created)) + '</p>' + lines.filter(function(x){return x[1] != null && x[1] !== '';}).map(function(x){return '<p><b>' + esc(x[0]) + ':</b> ' + esc(x[1]) + '</p>';}).join('') + [['What went well',it.well],['What could be better',it.better]].filter(function(x){return x[1];}).map(function(x){return '<div class="txt priv"><span class="lbl">' + esc(x[0]) + '</span>' + esc(x[1]) + '</div>';}).join('') + '<div class="acts">' + ['read','replied','deleted'].map(function(a){return '<button data-pfact="' + a + '" data-id="' + it.id + '">' + (a === 'deleted' ? 'Delete permanently' : 'Mark ' + a) + '</button>';}).join('') + '</div></div>';
+      }).join('') || '<div class="empty">No patient feedback in this status.</div>';
+    }).catch(function(e) { document.getElementById('list').textContent = ''; say(e.message,true); });
+  }
+  function feedbackAct(action,id) {
+    if (action === 'deleted' && !confirm('Permanently delete this private feedback and any contact details?')) return;
+    feedbackApi('POST',{action:action,id:id}).then(function(){say(action === 'deleted' ? 'Private feedback permanently deleted.' : 'Private feedback marked ' + action + '.');loadFeedback();}).catch(function(e){say(e.message,true);});
+  }
+  document.getElementById('pf-filter').addEventListener('change',loadFeedback);
+
   if (token()) load();
 })();
 </script>
