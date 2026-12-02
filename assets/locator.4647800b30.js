@@ -279,7 +279,7 @@
   }
 
   // ── list ──────────────────────────────────────────────────────────────────────────────────────────────────
-  var rowHeight = 208, overscan = 3, listStart = -1, listEnd = -1;
+  var rowHeight = 64, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
   var listScroll = el.list.parentElement;
   function renderWindow(force) {
     var res = state.results, start = Math.max(0, Math.floor(listScroll.scrollTop / rowHeight) - overscan);
@@ -325,15 +325,15 @@
     if (next >= 0 && next < state.results.length) { e.preventDefault(); revealRow(state.results[next].id, true); }
   });
   function rowHtml(c) {
-    var d = c._d != null ? '<span class="lc-dist">' + fmtKm(c._d) + ' <span class="lc-sl">straight-line</span></span>' : "";
+    var d = state.nearMode && c._d != null ? '<span class="lc-dist" title="Straight-line distance">' + fmtKm(c._d) + '</span>' : "";
+    var badges = (!c.z ? '<span class="lc-service" title="Hemodialysis" aria-label="Hemodialysis">HD</span>' : "") +
+      (hasPD(c) ? '<span class="lc-service" title="Peritoneal dialysis" aria-label="Peritoneal dialysis">PD</span>' : "") +
+      (hasKT(c) ? '<span class="lc-service" title="Kidney transplant" aria-label="Kidney transplant">Tx</span>' : "");
     return '<li class="lc-row" data-id="' + c.id + '"><button type="button" class="lc-open" data-id="' + c.id + '">' +
       '<span class="lc-rn">' + esc(displayName(c)) + "</span>" +
-      '<span class="lc-ra">' + esc(address({ m: c.m, p: c.p })) + "</span>" +
-      (c.z ? '<span class="lc-rz"><i class="lc-zk ' + (hasKT(c) ? "kt" : "pd") + '" aria-hidden="true"></i>PhilHealth Z Benefits: ' + esc(zPackages(c)) + "</span>" : "") +
-      '<span class="lc-rm">' + (c.z ? '<span class="lc-badge z">' + esc(c.lv) + "</span>" : "") +
-      '<span class="lc-badge ' + (c.g === "G" ? "g" : "p") + '">' + (c.g === "G" ? "Government" : "Private") + "</span>" +
-      (isPrecise(c) ? "" : '<span class="lc-approx">approximate location</span>') + d + "</span></button></li>";
+      '<span class="lc-rm"><span class="lc-city">' + esc(c.m) + '</span>' + badges + d + "</span></button></li>";
   }
+
   function renderList(note) {
     var res = state.results;
     el.list.innerHTML = "";
