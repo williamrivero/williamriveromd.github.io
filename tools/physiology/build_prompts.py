@@ -113,9 +113,11 @@ def build():
         L.append(f'- **File:** `{stem}-og-art.png` · 1200 × 630\n')
         L.append('```text\n' + FG.SERIES + '\n\n' + FG.OG_RULES + '\n\nSUBJECT: ' + txt + '\n\n' + NEG_OG + '\n```\n')
 
-    L.append('## Part D — Tiles (no generation needed)\n')
-    L.append('The module cards on the course home use `images/<page>-tile.webp` (640 × 360). `build_images.py` cuts each tile from the center '
-             'of its hero, so tiles and heroes always match. Module 0 keeps the guided tour\'s own art.\n')
+    L.append('## Part D — Module tiles\n')
+    L.append('The module cards prefer dedicated `images/<page>-concept-tile.webp` artwork (640 × 360), including Module 0. '
+             'These topic-specific illustrations are independent of the vignette heroes. See `MODULE-TILE-PROMPTS.json` '
+             'for their prompts and `build_module_tiles.py --src <folder>` to optimize module-00.png through module-12.png. '
+             'The older `<page>-tile.webp` hero crops remain a fallback.\n')
     return '\n'.join(L) + '\n'
 
 def main():

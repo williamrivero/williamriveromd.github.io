@@ -1127,7 +1127,6 @@ SUBJECT: Wide crop of the same scene as the Module hero, re-composed for 1200 x 
 NEGATIVE: no text, letters, numbers, logos or watermark; no dark background; nothing in the left 46% of the frame except calm negative space.
 ```
 
-## Part D — Tiles (no generation needed)
+## Part D — Module tiles
 
-The module cards on the course home use `images/<page>-tile.webp` (640 × 360). `build_images.py` cuts each tile from the center of its hero, so tiles and heroes always match. Module 0 keeps the guided tour's own art.
-
+The course cards prefer dedicated `images/<page>-concept-tile.webp` artwork (640 × 360), including Module 0. These topic-specific illustrations are independent of the vignette heroes. See `MODULE-TILE-PROMPTS.json` for the exact built-in imagegen prompts. Optimize generated `module-00.png` through `module-12.png` with `python3 tools/physiology/build_module_tiles.py --src <folder>`. Older hero-crop tiles remain a fallback.
