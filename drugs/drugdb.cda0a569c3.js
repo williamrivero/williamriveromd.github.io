@@ -435,13 +435,35 @@ function status(){
   else if(cur)dl.textContent='Up to date · check again';
   st.textContent=msg;
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(x){
-    if(x&&x.usage&&!busy)st.textContent=msg+' Using about '+num(Math.max(1,Math.round(x.usage/1e6)))+' MB on this device.';}).catch(function(){});
+    if(x&&x.usage&&!busy&&st.textContent===msg)st.textContent=msg+' Using about '+num(Math.max(1,Math.round(x.usage/1e6)))+' MB on this device.';}).catch(function(){});
 }
 status();
 function sizes(m){var b=0;m.pages.forEach(function(p){b+=p[2];});var r5=function(x){return Math.max(5,Math.round(x/1e6/5)*5);};
   var e=q('meta');if(e)e.textContent='Every drug, drug class and supplement page · about '+r5(b*0.25)+' MB to download, '+r5(b)+' MB on the device';}
 if(navigator.onLine!==false)manifest().then(function(m){cur=m;sizes(m);if(!busy)status();},function(){});
 
+/* Gentle downloads (Dec 2 2026): at most 3 files at a time; a file that makes no progress for 30 s is
+stopped and tried once more, then counted as failed (the button resumes, fetching only what is missing). */
+var DL_N = 3, DL_STALL = 30000;
+function dlOnce(u) {
+var ac = window.AbortController ? new AbortController() : null, t = 0, fail;
+var stall = new Promise(function (_, rej) { fail = rej; });
+function arm() { clearTimeout(t); t = setTimeout(function () { if (ac) ac.abort(); fail(new Error('stalled')); }, DL_STALL); }
+arm();
+var work = fetch(u, { credentials: 'same-origin', cache: 'no-cache', signal: ac ? ac.signal : undefined }).then(function (res) {
+if (!res.ok) { var e = new Error(res.status); e.http = res.status; throw e; }
+arm();
+var ct = res.headers.get('content-type') || '';
+if (!res.body || !res.body.getReader) return res.blob().then(function (bl) { return [bl, ct]; });
+var rd = res.body.getReader(), parts = [];
+return (function pump() {
+return rd.read().then(function (x) { if (x.done) return [new Blob(parts, { type: ct }), ct]; parts.push(x.value); arm(); return pump(); });
+})();
+});
+return Promise.race([work, stall]).then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); if (ac) ac.abort(); throw e; });
+}
+function dlGet(u) { return dlOnce(u).catch(function (e) { if (e && e.http >= 400 && e.http < 500) throw e; return dlOnce(u); }); }
+function dlPool(next) { var p = []; for (var k = 0; k < DL_N; k++) p.push(next()); return Promise.all(p); }
 function run(){
   if(busy)return;
   if(navigator.onLine===false){st.textContent='You are offline. Connect to the internet to download.';return;}
@@ -472,20 +494,18 @@ function run(){
       function next(){
         if(i>=todo.length)return Promise.resolve();
         var u=todo[i++],p=want[u],json=/\.json$/.test(u);
-        return fetch(u,{credentials:'same-origin',cache:'no-cache'}).then(function(res){
-          if(!res.ok)throw new Error(res.status);
-          return res.blob().then(function(bl){return c.put(u,new Response(bl,{headers:{
-            'Content-Type':json?'application/json':'text/html; charset=utf-8','X-RCM-Hash':p[1]}}));});
+        return dlGet(u).then(function(v){return c.put(u,new Response(v[0],{headers:{
+            'Content-Type':json?'application/json':'text/html; charset=utf-8','X-RCM-Hash':p[1]}}));
         }).then(function(){ok++;if(ok%40===0)save();},function(){failed++;})
           .then(function(){bar.value=ok;st.textContent='Saving '+num(ok)+' of '+num(total)+' pages… keep this page open.';tabLabel('Saving '+Math.floor(ok*100/total)+'%');return next();});
       }
       save();
-      return Promise.all([next(),next(),next(),next(),next(),next()]);
+      return dlPool(next);
     });
   }).then(function(){
     setRec({v:3,n:ok,total:total,at:Date.now(),h:failed?'':m.h,done:!failed});
     busy=false;bar.hidden=true;status();tabLabel('Dosis');
-    if(failed)st.textContent=num(failed)+' pages could not be saved. Tap the button again on a better connection to finish.';
+    if(failed)st.textContent=num(failed)+(failed===1?' page':' pages')+' could not be saved, even after a retry. Tap Resume download to try just those again; pages already saved are kept.';
   }).catch(function(err){
     busy=false;bar.hidden=true;status();tabLabel('Dosis');
     st.textContent=(err&&err.msg)||'The download stopped. Check your connection and tap the button again; pages already saved are kept.';
