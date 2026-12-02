@@ -42,7 +42,7 @@ class CacheRuleTests(unittest.TestCase):
         self.assertIn('http.request.uri.path eq "/assets/atlas-3d.src.js"', expression)
         self.assertIn('http.request.uri.path eq "/drugs/data/plain.json"', expression)
         self.assertNotIn('eq "/assets/atlas-3dXsrc.js"', expression)
-        self.assertIn('and not (starts_with(http.request.uri.path, "/models/")', expression)
+        self.assertNotIn('/models/', expression)
 
     def test_length_warning(self):
         site, target = self.build(['assets/' + str(i) + 'x'*100 + '.0123456789.js' for i in range(40)])
