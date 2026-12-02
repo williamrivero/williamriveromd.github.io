@@ -39,7 +39,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','cupwlur jwvn5j4 j6z7rhe jb67gtt');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','cupwlur j6z7rhe jb67gtt');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.e479ccb534.js" defer></script>
@@ -49,7 +49,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 
 <meta name="robots" content="noindex, nofollow">
 <meta name="generator" content="generate_drug_pages.py">
-<meta name="rcm-content-hash" content="d1a3d4a4cfccdb9f">
+<meta name="rcm-content-hash" content="48a45c297d48af2c">
 <link rel="canonical" href="https://renalcarematters.com/drugs/offline">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -65,7 +65,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Drug Index · Philippine drug records, with kidney dosing · renalcarematters.com">
 <meta property="og:locale" content="en_PH">
-<meta property="article:modified_time" content="2026-11-25">
+<meta property="article:modified_time" content="2026-12-03">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Offline · Drug Index · Renal Care Matters">
 <meta name="twitter:description" content="This page is not saved on this device yet.">
@@ -114,7 +114,7 @@ fetch('/drugs/search-index.json').then(function(r){return r.json();}).then(funct
       ?'On iPhone and iPad, the Home Screen app keeps its own storage: pages downloaded in a Safari tab do not carry over. Connect to the internet, open Dosis from your Home Screen, go to <strong>Dosis: use the Drug Index as an app</strong> and tap <strong>Download the complete Drug Index</strong>.'
       :'Connect to the internet, open the Drug Index and tap <strong>Download the complete Drug Index</strong> under <strong>Dosis: use the Drug Index as an app</strong>.');
     N.parentNode.insertBefore(w,N);}
-  items.forEach(function(it){var li=document.createElement('li'),a=document.createElement('a');a.href=it.p;a.textContent=it.t+(it.s?' (supplement)':'');li.appendChild(a);L.appendChild(li);});
+  items.forEach(function(it){if(!it||typeof it.p!=='string'||!it.p||/(^|\/)(null|undefined|none)([.#?\/]|$)/i.test(it.p))return;var li=document.createElement('li'),a=document.createElement('a');a.href=it.p;a.textContent=it.t+(it.s?' (supplement)':'');li.appendChild(a);L.appendChild(li);});
 }).catch(function(){N.textContent='Could not read saved pages.';});})();
 </script>
 
