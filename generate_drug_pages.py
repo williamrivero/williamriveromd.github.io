@@ -346,7 +346,7 @@ html .hero-meta .dd-sched time, html[data-theme="dark"] .hero-meta .dd-sched tim
 .dd-btn.dd-btn-ghost:hover { background: rgba(31,56,100,.06); }
 .dd-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
 .dd-toolbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 18px 0 12px; }
-.dd-toolbar input[type=search], .dd-toolbar select, .dd-search input {
+.dd-toolbar input[type=search], .dd-toolbar select, .dd-search input, .dn-bar .dn-q {
   font: inherit; font-size: 14px; color: var(--text); background: var(--white);
   border: 1px solid #8a96a8; border-radius: 8px; padding: 8px 12px; min-height: 40px; }
 .dd-sort-sel { display: none; }
@@ -990,7 +990,7 @@ html[data-theme="dark"] .dd-btn { background: #2a4a80; border-color: #4a6aa0; co
 html[data-theme="dark"] .dd-btn:hover { background: #335a98; }
 html[data-theme="dark"] .dd-btn.dd-btn-ghost { background: transparent; color: #dbe6f5; border-color: rgba(219,230,245,.4); }
 html[data-theme="dark"] .dd-toolbar input[type=search], html[data-theme="dark"] .dd-toolbar select,
-html[data-theme="dark"] .dd-search input { background: #1a2535; color: var(--text); border-color: #4a5a72; }
+html[data-theme="dark"] .dd-search input, html[data-theme="dark"] .dn-bar .dn-q { background: #1a2535; color: var(--text); border-color: #4a5a72; }
 html[data-theme="dark"] .dd-table-wrap, html[data-theme="dark"] .dd-acc { background: #1a2535; border-color: #2a3548; }
 html[data-theme="dark"] .dd-table th { background: #22304a; color: #dbe6f5; border-color: #2a3548; }
 html[data-theme="dark"] .dd-table td { border-color: #2a3548; color: var(--text-mid); }
@@ -1301,100 +1301,69 @@ html[data-theme="dark"] .dd-app-card p { color: #c9d2e0; }
 
 
 DRUG_CSS += r"""
-/* ── Sticky Drug Index bar (PREVIEW, Dec 2 2026): opt-in, see the DNAV block in DRUG_JS. Drawn by JS only when the flag is on,
-   fixed under the site header (no space reserved in the flow); slides in with transform/opacity only. ── */
-:root { --dn-h: 48px; }
-.dn-bar { position: fixed; left: 0; right: 0; top: var(--dn-top, 56px); z-index: 190; height: var(--dn-h); box-sizing: border-box;
-  background: #ffffff; color: #1f3864; border-bottom: 1px solid #d5dce7; box-shadow: 0 8px 18px -14px rgba(15,30,51,.45);
-  font-family: 'Inter', system-ui, sans-serif; transform: translateY(-100%); opacity: 0; visibility: hidden;
-  transition: transform .22s ease, opacity .18s ease, visibility 0s linear .22s; }
-html.dn-show .dn-bar { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; }
-.dn-in { display: flex; align-items: center; gap: 10px; height: 100%; padding: 0 var(--rc-edgev, 20px); box-sizing: border-box; }
-.dn-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-.dn-bar a, .dn-bar button { color: #0e5a61; text-decoration: none; }
-.dn-back { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; min-height: 40px; min-width: 40px; padding: 0 10px 0 4px; box-sizing: border-box;
-  border-radius: 8px; font: 600 14px/1 'Inter', system-ui, sans-serif; white-space: nowrap; }
-.dn-back svg, .dn-az svg, .dn-sbtn svg { width: 18px; height: 18px; flex: 0 0 auto; }
-.dn-back:hover, .dn-az a:hover, .dn-sbtn:hover, .dn-x:hover { background: #eaf3f4; }
-.dn-div { width: 1px; height: 22px; background: #d5dce7; flex: 0 0 auto; }
-.dn-cur { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; line-height: 1.25; }
-.dn-name { font-weight: 700; color: #1f3864; }
-.dn-sec { color: #3d4a5e; font-weight: 500; }
-/* every box has a fixed width, so a new section name or the A-Z links arriving never move the search field */
-.dn-search { position: relative; flex: 0 0 clamp(220px, 28vw, 400px); display: flex; align-items: center; }
-.dn-sico { position: absolute; left: 10px; top: 50%; width: 16px; height: 16px; margin-top: -8px; color: #4a5568; pointer-events: none; }
-.dn-q { width: 100%; height: 36px; box-sizing: border-box; margin: 0; padding: 0 34px 0 32px; border: 1px solid #7a879b; border-radius: 9px;
-  background: #f7f9fc; color: #1e2a38; font: 500 14.5px/1 'Manrope', 'Inter', system-ui, sans-serif; -webkit-appearance: none; appearance: none; }
-.dn-q::placeholder { color: #5b677a; opacity: 1; }
-.dn-q::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
-.dn-q:focus { outline: none; border-color: #1a6b72; box-shadow: 0 0 0 3px rgba(26,107,114,.28); background: #fff; }
-.dn-kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); min-width: 18px; padding: 2px 5px; box-sizing: border-box; text-align: center;
-  border: 1px solid #b7c0ce; border-radius: 5px; font: 600 11.5px/1.2 'Inter', system-ui, sans-serif; color: #3d4a5e; background: #fff; pointer-events: none; }
-.dn-q:focus ~ .dn-kbd, .dn-q:not(:placeholder-shown) ~ .dn-kbd { display: none; }
-.dn-x, .dn-sbtn { display: none; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 auto; padding: 0; margin: 0;
-  border: 0; border-radius: 8px; background: transparent; cursor: pointer; font: 400 24px/1 'Inter', system-ui, sans-serif; }
-.dn-az { display: flex; align-items: center; gap: 2px; flex: 0 0 300px; min-width: 0; }
+/* ── Sticky Drug Index bar (PREVIEW, Dec 2 2026): opt-in, see the DNAV block in DRUG_JS. Drawn by JS only when the flag is on.
+   Built from the site's general components, not a bespoke look (Dr. Rivero, Dec 2 2026: "I want the designs to be cohesive"):
+   the bar IS a .nav-strip (MASTER_CSS: white strip, 1px border, no shadow; dark #141c2a), its links are .nav-pill, the search field
+   shares the Drug Index's own field rule (.dd-toolbar input / .dd-search input, above) and the results are the index's own
+   ul.dd-results.dd-list rows (mark.dd-hl, .dd-why, .dd-sub). The rules below only make the strip fixed under the header, place it
+   on the page frame (--rc-edge, the header's own padding) and size its boxes so nothing moves while scrolling. ── */
+:root { --dn-h: 61px; }
+.nav-strip.dn-bar { position: fixed; left: 0; right: 0; top: var(--dn-top, 56px); z-index: 190; height: var(--dn-h); box-sizing: border-box;
+  transform: translateY(-100%); opacity: 0; visibility: hidden; transition: transform .22s ease, opacity .18s ease, visibility 0s linear .22s; }
+html.dn-show .nav-strip.dn-bar { transform: none; opacity: 1; visibility: visible; transition-delay: 0s; }
+/* same left and right edges as the site header (frameCss: padding-left --rc-edge, right max(8px, edge - 11px)) */
+.dn-in { display: flex; align-items: center; gap: 4px; height: 100%; box-sizing: border-box;
+  padding: 0 max(8px, calc(var(--rc-edge, 20px) - 11px)) 0 var(--rc-edge, 20px); }
+.dn-bar .nav-pill { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.dn-bar .nav-pill svg { width: 15px; height: 15px; flex: 0 0 auto; }
+.dn-div { width: 1px; height: 22px; background: var(--border); flex: 0 0 auto; margin: 0 8px 0 4px; }
+.dn-cur { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 13px/1.4 'Manrope', system-ui, sans-serif; color: var(--text-muted); }
+.dn-name { font: 700 13px/1.4 'Inter', system-ui, sans-serif; color: var(--text); }
+/* every box has a fixed width, so a new section name or the A–Z links arriving never move the search field */
+.dn-search { position: relative; flex: 0 0 clamp(220px, 28vw, 400px); display: flex; align-items: center; margin: 0 8px; }
+.dn-bar .dn-q { width: 100%; min-height: 36px; height: 36px; box-sizing: border-box; margin: 0; }
+.dn-bar .dn-x, .dn-bar .dn-sbtn { display: none; }
+.dn-bar button.nav-pill { background: transparent; font-family: inherit; cursor: pointer; margin: 0; }
+.dn-az { display: flex; align-items: center; flex: 0 0 300px; min-width: 0; }
 .dn-az .dn-next { margin-left: auto; }
-.dn-az a { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; min-width: 40px; justify-content: center; padding: 0 8px; box-sizing: border-box;
-  border-radius: 8px; font: 600 13.5px/1 'Inter', system-ui, sans-serif; white-space: nowrap; }
-.dn-az a { max-width: 50%; }
-.dn-az a span { overflow: hidden; text-overflow: ellipsis; }
-.dn-az a[hidden] { display: none; }
-.dn-pop { position: absolute; top: calc(100% + 6px); right: 0; width: max(100%, 380px); max-height: min(62vh, 460px); overflow-y: auto; overscroll-behavior: contain;
-  box-sizing: border-box; padding: 4px; background: #ffffff; border: 1px solid #c9d2df; border-radius: 12px; box-shadow: 0 16px 36px -12px rgba(15,30,51,.35); }
+.dn-az .nav-pill { max-width: 50%; }
+.dn-az .nav-pill span { overflow: hidden; text-overflow: ellipsis; }
+.dn-az .nav-pill[hidden] { display: none; }
+/* results: the index's own result list, in a card (frameCss card: radius 14px, 1px outline) */
+.dn-pop { position: absolute; top: calc(100% + 8px); right: 0; width: max(100%, 380px); max-height: min(62vh, 460px); overflow-y: auto; overscroll-behavior: contain;
+  box-sizing: border-box; padding: 4px; background: var(--white); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
 .dn-pop[hidden] { display: none; }
-.dn-res { list-style: none; margin: 0; padding: 0; }
-.dn-res li { display: block; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
-.dn-res li[aria-selected="true"], .dn-res li:hover { background: #e7f1f2; }
-.dn-res a { display: block; color: #1f3864; font: 600 14.5px/1.3 'Inter', system-ui, sans-serif; }
-.dn-res .dn-why, .dn-res .dn-sub { display: block; margin-top: 2px; font: 500 12.5px/1.35 'Manrope', 'Inter', system-ui, sans-serif; color: #3d4a5e;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dn-res mark { background: #fff1b8; color: inherit; padding: 0; }
-.dn-empty { margin: 0; padding: 10px; font: 500 13px/1.45 'Manrope', 'Inter', system-ui, sans-serif; color: #3d4a5e; }
-.dn-empty a { color: #0e5a61; text-decoration: underline; }
-.dn-bar a:focus-visible, .dn-bar button:focus-visible { outline: 2px solid #1a6b72; outline-offset: 1px; }
+.dn-pop ul.dd-list { columns: auto; margin: 0; }
+.dn-pop ul.dd-list li { cursor: pointer; padding: 7px 10px; }
+.dn-pop ul.dd-list li:last-child { border-bottom: 0; }
+.dn-pop .dd-why, .dn-pop .dd-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dn-pop .dd-note { margin: 10px; }
+html[data-theme="dark"] .dn-pop { background: #1a2535; border-color: #2a3548; box-shadow: 0 10px 24px rgba(0,0,0,.5); }
 /* the stuck section bars sit under the Drug Index bar while it shows (sticky top changes only while they are still in the flow) */
 html.dn-show .nav-strip.dd-pills { top: calc(var(--dn-top, 56px) + var(--dn-h)) !important; }
 html.dn-show .dd-toc { top: calc(72px + var(--dn-h)); max-height: calc(100vh - 90px - var(--dn-h)); }
 @media (max-width: 1099px) { .dn-az { flex-basis: 210px; } }
-@media (max-width: 800px) { .dn-az { flex-basis: 84px; } .dn-az a span { display: none; } .dn-az a { max-width: none; } }
+@media (max-width: 800px) { .dn-az { flex-basis: 84px; } .dn-az .nav-pill span { display: none; } .dn-az .nav-pill { max-width: none; } }
+/* phones: the strip keeps its look; links become 40 px round icon pills, the name and section stack, a search icon opens the field */
 @media (max-width: 640px) {
   :root { --dn-h: 52px; }
   .dn-in { gap: 2px; padding: 0 8px; }
-  .dn-back { padding: 0; justify-content: center; }
-  .dn-back-t, .dn-sep, .dn-div, .dn-kbd { display: none !important; }
+  .dn-bar .nav-pill { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .dn-bar .nav-pill svg { width: 18px; height: 18px; }
+  .dn-back-t, .dn-sep, .dn-div { display: none !important; }
   .dn-cur { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 0 4px; }
   .dn-name, .dn-sec { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dn-name { font-size: 15px; }
-  .dn-sec { font-size: 11.5px; line-height: 1.3; }
-  .dn-sbtn { display: inline-flex; }
-  .dn-search { display: none; position: absolute; inset: 0; z-index: 2; max-width: none; min-width: 0; margin: 0; padding: 0 4px 0 8px; gap: 4px; background: inherit; }
+  .dn-name { font-size: 14px; }
+  .dn-sec { font-size: 12px; line-height: 1.3; }
+  .dn-bar .dn-x, .dn-bar .dn-sbtn { display: inline-flex; }
+  .dn-bar .dn-x { font-size: 22px; line-height: 1; }
+  .dn-search { display: none; position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0 4px 0 8px; gap: 4px; background: inherit; }
   .dn-bar.dn-open .dn-search { display: flex; }
-  .dn-search .dn-sico { left: 18px; }
-  .dn-q { height: 40px; font-size: 16px; }
-  .dn-x { display: inline-flex; }
-  .dn-pop { position: fixed; top: calc(var(--dn-top, 56px) + var(--dn-h)); left: 8px; right: 8px; width: auto; border-radius: 0 0 12px 12px; max-height: min(70vh, 70dvh); }
-  .dn-az a { padding: 0; }
+  .dn-bar .dn-q { height: 40px; min-height: 40px; font-size: 16px; }
+  .dn-bar .dn-q::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }   /* the bar's own close button is the one ×; no second native × */
+  .dn-pop { position: fixed; top: calc(var(--dn-top, 56px) + var(--dn-h)); left: 8px; right: 8px; width: auto; border-radius: 0 0 14px 14px; max-height: min(70vh, 70dvh); }
 }
-html[data-theme~="dark"] .dn-bar { background: #121b2a; color: #eef2fb; border-bottom-color: #2a3548; box-shadow: 0 8px 18px -14px rgba(0,0,0,.8); }
-html[data-theme~="dark"] .dn-bar a, html[data-theme~="dark"] .dn-bar button { color: #8fd8de; }
-html[data-theme~="dark"] .dn-back:hover, html[data-theme~="dark"] .dn-az a:hover, html[data-theme~="dark"] .dn-sbtn:hover, html[data-theme~="dark"] .dn-x:hover { background: #1d2b3f; }
-html[data-theme~="dark"] .dn-div { background: #2a3548; }
-html[data-theme~="dark"] .dn-name { color: #eef2fb; }
-html[data-theme~="dark"] .dn-sec { color: #b8c3d4; }
-html[data-theme~="dark"] .dn-sico { color: #b8c3d4; }
-html[data-theme~="dark"] .dn-q { background: #1a2535; border-color: #8a96a8; color: #eef2fb; }
-html[data-theme~="dark"] .dn-q::placeholder { color: #a7b2c3; }
-html[data-theme~="dark"] .dn-q:focus { border-color: #8fd8de; box-shadow: 0 0 0 3px rgba(143,216,222,.25); background: #1a2535; }
-html[data-theme~="dark"] .dn-kbd { background: #1a2535; border-color: #4a5870; color: #c9d2e0; }
-html[data-theme~="dark"] .dn-pop { background: #162033; border-color: #2f3d55; box-shadow: 0 16px 36px -12px rgba(0,0,0,.7); }
-html[data-theme~="dark"] .dn-res li[aria-selected="true"], html[data-theme~="dark"] .dn-res li:hover { background: #20344a; }
-html[data-theme~="dark"] .dn-res a { color: #eef2fb; }
-html[data-theme~="dark"] .dn-res .dn-why, html[data-theme~="dark"] .dn-res .dn-sub, html[data-theme~="dark"] .dn-empty { color: #b8c3d4; }
-html[data-theme~="dark"] .dn-res mark { background: #5a4a10; color: #fff6d6; }
-html[data-theme~="dark"] .dn-empty a { color: #8fd8de; }
-html[data-theme~="dark"] .dn-bar a:focus-visible, html[data-theme~="dark"] .dn-bar button:focus-visible { outline-color: #8fd8de; }
-@media (prefers-reduced-motion: reduce) { .dn-bar { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .nav-strip.dn-bar { transition: none; } }
 @media print { .dn-bar { display: none !important; } }
 """
 
@@ -2461,26 +2430,24 @@ var fromIdx=false;try{var r=document.referrer&&new URL(document.referrer);fromId
 var CHEV_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
 var CHEV_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
 var LENS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
-var bar=document.createElement('div');bar.className='dn-bar no-print';bar.id='dn-bar';
+var bar=document.createElement('div');bar.className='nav-strip dn-bar no-print';bar.id='dn-bar';
 bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Drug Index navigation');
 bar.innerHTML='<div class="dn-in">'
- +'<a class="dn-back" href="'+home.u+'" aria-label="'+home.a+'">'+CHEV_L+'<span class="dn-back-t">'+home.t+'</span></a>'
+ +'<a class="nav-pill dn-back" href="'+home.u+'" aria-label="'+home.a+'">'+CHEV_L+'<span class="dn-back-t">'+home.t+'</span></a>'
  +'<span class="dn-div" aria-hidden="true"></span>'
- +'<div class="dn-cur"><span class="dn-sr">Current page: </span><strong class="dn-name">'+esc(name)+'</strong><span class="dn-sep" aria-hidden="true" hidden> · </span><span class="dn-sec"></span></div>'
- +'<div class="dn-search" role="search"><label class="dn-sr" for="dn-q">Search the Drug Index</label>'
- +'<span class="dn-sico">'+LENS+'</span>'
- +'<input id="dn-q" class="dn-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dn-res" aria-describedby="dn-st" placeholder="Search the Drug Index" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">'
- +'<kbd class="dn-kbd" aria-hidden="true">/</kbd>'
- +'<button type="button" class="dn-x" aria-label="Close search">&times;</button>'
- +'<div class="dn-pop" hidden><ul id="dn-res" class="dn-res" role="listbox" aria-label="Search results"></ul><p class="dn-empty" hidden></p></div>'
- +'<span id="dn-st" class="dn-sr" aria-live="polite"></span></div>'
- +'<button type="button" class="dn-sbtn" aria-label="Search the Drug Index" aria-expanded="false">'+LENS+'</button>'
- +(kind==='drug'?'<div class="dn-az" role="group" aria-label="A to Z"><a class="dn-prev" rel="prev" hidden>'+CHEV_L+'<span></span></a><a class="dn-next" rel="next" hidden><span></span>'+CHEV_R+'</a></div>':'')
+ +'<div class="dn-cur"><span class="dd-hidden">Current page: </span><strong class="dn-name">'+esc(name)+'</strong><span class="dn-sep" aria-hidden="true" hidden> · </span><span class="dn-sec"></span></div>'
+ +'<div class="dn-search" role="search"><label class="dd-hidden" for="dn-q">Search the Drug Index</label>'
+ +'<input id="dn-q" class="dn-q" type="search" aria-keyshortcuts="/" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dn-res" aria-describedby="dn-st" placeholder="Search the Drug Index" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">'
+ +'<button type="button" class="nav-pill dn-x" aria-label="Close search">&times;</button>'
+ +'<div class="dn-pop" hidden><ul id="dn-res" class="dd-results dd-list" role="listbox" aria-label="Search results"></ul><p class="dd-note" hidden></p></div>'
+ +'<span id="dn-st" class="dd-hidden" aria-live="polite"></span></div>'
+ +'<button type="button" class="nav-pill dn-sbtn" aria-label="Search the Drug Index" aria-expanded="false">'+LENS+'</button>'
+ +(kind==='drug'?'<div class="dn-az" role="group" aria-label="A to Z"><a class="nav-pill dn-prev" rel="prev" hidden>'+CHEV_L+'<span></span></a><a class="nav-pill dn-next" rel="next" hidden><span></span>'+CHEV_R+'</a></div>':'')
  +'</div>';
 document.body.appendChild(bar);
 if(getComputedStyle(bar).position!=='fixed'){bar.remove();return;}   /* stylesheet missing or stale: never show an unstyled bar */
 function $(c){return bar.querySelector(c);}
-var q=$('.dn-q'),pop=$('.dn-pop'),res=$('.dn-res'),emp=$('.dn-empty'),st=$('#dn-st'),sbtn=$('.dn-sbtn'),secEl=$('.dn-sec'),sepEl=$('.dn-sep');
+var q=$('.dn-q'),pop=$('.dn-pop'),res=$('#dn-res'),emp=$('.dn-pop .dd-note'),st=$('#dn-st'),sbtn=$('.dn-sbtn'),secEl=$('.dn-sec'),sepEl=$('.dn-sep');
 $('.dn-back').addEventListener('click',function(e){if(fromIdx&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();history.back();}});
 
 /* position under the site header: measured once (and on resize), never per scroll */
@@ -2537,7 +2504,7 @@ function match(d,t){if(d.sup)return smatch(d,t);var best=0,lab='',val='';
     (e.r||[]).forEach(function(x){var s=score(norm(x),t)*.9;if(s>best){best=s;lab='reg. no.';val=x;}});
     (e.m||[]).forEach(function(x){var s=score(norm(x),t)*.5;if(s>best){best=s;lab='company';val=x;}});}
   return best?{s:best,lab:lab,val:val}:null;}
-function hl(text,t){var i=text.toLowerCase().indexOf(t);if(!t||i<0)return esc(text);return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+t.length))+'</mark>'+esc(text.slice(i+t.length));}
+function hl(text,t){var i=text.toLowerCase().indexOf(t);if(!t||i<0)return esc(text);return esc(text.slice(0,i))+'<mark class="dd-hl">'+esc(text.slice(i,i+t.length))+'</mark>'+esc(text.slice(i+t.length));}
 function href(d){if(d.sup)return '/drugs/supplements/'+(d.p?encodeURIComponent(d.s)+'.html':'view.html?b='+encodeURIComponent(d.s));
   return '/drugs/'+encodeURIComponent(d.m&&d.mh?d.m:d.s)+'.html';}
 var MAX=8;
@@ -2550,10 +2517,10 @@ function run(){var raw=q.value.trim(),t=norm(raw);
     var main={};out.forEach(function(o){if(!o.d.sup&&!(o.d.m&&o.d.mh))main[o.d.s]=1;});   /* a variant spelling whose main page is already listed adds nothing */
     out=out.filter(function(o){return o.d.sup||!(o.d.m&&o.d.mh&&main[o.d.m]);});hits=out.slice(0,MAX);var tl=raw.toLowerCase();
     res.innerHTML=hits.map(function(o,i){var d=o.d,named=(o.lab==='generic'||o.lab==='supplement');
-      var why=(o.lab&&!named)?'<span class="dn-why">'+esc(o.lab)+': '+hl(o.val,tl)+'</span>':'';
+      var why=(o.lab&&!named)?'<span class="dd-why">'+esc(o.lab)+': '+hl(o.val,tl)+'</span>':'';
       var sub=d.sup?(d.i||[]).slice(0,3).join(' · ')||'Food supplement':(d.m&&d.mh?'Variant spelling of '+d.mn:(d.c||''));
       return '<li role="option" id="dn-o-'+i+'" aria-selected="false" data-i="'+i+'"><a href="'+href(d)+'" tabindex="-1">'+(named?hl(d.n,tl):esc(d.n))+
-        (d.m&&d.mh?' &rarr; '+esc(d.mn):'')+'</a>'+why+(sub?'<span class="dn-sub">'+esc(sub)+'</span>':'')+'</li>';}).join('');
+        (d.m&&d.mh?' &rarr; '+esc(d.mn):'')+'</a>'+why+(sub?'<span class="dd-sub">'+esc(sub)+'</span>':'')+'</li>';}).join('');
     emp.hidden=!!hits.length;
     if(!hits.length)emp.innerHTML='No drug, brand, company or supplement matches. A product missing here may not be registered with the FDA Philippines; check <a href="https://verification.fda.gov.ph" rel="noopener" target="_blank">verification.fda.gov.ph</a>.';
     pop.hidden=false;q.setAttribute('aria-expanded',hits.length?'true':'false');active=-1;q.removeAttribute('aria-activedescendant');
