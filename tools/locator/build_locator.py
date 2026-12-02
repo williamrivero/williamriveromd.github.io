@@ -175,7 +175,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
         ('<path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7zM8 12l3 3 5-6"/>', "Coverage can change", "Check with the clinic or PhilHealth before you count on a session being covered."),
         ('<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V3h6v4M9 12h6M12 9v6"/>', "Traveling or evacuating", 'Bring your dialysis papers and medicine list; ask your unit to call ahead. See the <a href="/guides/travel-dialysis-ckd.html">travel guide</a> and <a href="/guides/typhoon-disaster-preparedness-dialysis.html">typhoon and disaster guide</a>.')]
     if z:
-        checklist.append(('<path d="M12 3v18M3 12h18"/>', "Kidney transplant or PD under PhilHealth?", "Purple diamonds and navy squares mark contracted Z Benefits facilities; ask for the Z Benefits coordinator."))
+        checklist.append(('<path d="M12 3v18M3 12h18"/>', "Kidney transplant or PD under PhilHealth?", "Markers identify contracted Z Benefits facilities; ask for the Z Benefits coordinator."))
     checklist_html = "".join(f'<li>{icon(paths)}<div><b>{lead}</b><p>{line}</p></div></li>' for paths, lead, line in checklist)
     lock = icon('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>')
     pin_art = icon('<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>')
@@ -189,7 +189,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 </div></section>"""
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
-<div class="lc-app" id="lc-app" data-sheet="closed">
+<div class="lc-app" id="lc-app">
   <section class="lc-centers atl-panel" id="lc-centers" aria-label="Centers"><div class="lc-bar" id="lc-bar">
     <form class="lc-search" role="search" onsubmit="return false">
       <label class="lc-vh" for="lc-q">Search clinics by name, city, province or region</label>
@@ -199,11 +199,11 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 
   </div>
   <section class="lc-panel" id="lc-panel" aria-label="Clinic list and center details">
-    <button type="button" class="lc-grab" id="lc-grab" aria-controls="lc-panel" aria-expanded="true" aria-label="Show more of the list"><span id="lc-peek"></span></button>
     <div class="lc-panelhead">
       <h2 class="lc-listhead" id="lc-listhead" tabindex="-1"><span id="lc-count">Loading {n:,} clinics&hellip;</span></h2>
     </div>
     <p id="lc-coverage" class="lc-small" hidden></p><div id="lc-hidden-matches" class="lc-small" hidden></div><div class="lc-msg" id="lc-msg" hidden></div>
+  <div class="lc-card" id="lc-card" role="region" aria-label="Center details" hidden></div>
     <div class="lc-scroll"><ol class="lc-list" id="lc-list" aria-labelledby="lc-listhead"></ol></div>
       <div class="lc-ptools"><label><input type="checkbox" id="lc-area"> Only clinics in the map view</label>
         <button type="button" class="lc-linkbtn" id="lc-printbtn">Print this list</button></div>
@@ -239,7 +239,6 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
       <div id="lc-transport-layers"></div><div id="lc-population-layers"></div></div>
       <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
   </aside>
-  <div class="lc-card" id="lc-card" role="region" aria-label="Center details" hidden></div>
   <p class="lc-vh" id="lc-live" aria-live="polite" role="status"></p>
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>

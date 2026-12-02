@@ -296,7 +296,7 @@
     pill.style.setProperty('--atl-c', CONF.color); if (!CONF.edgeTabs) D.body.appendChild(pill);
     side('l', CONF.l); if (CONF.r) side('r', CONF.r);
     if (CONF.action) { var action = D.createElement('button'); action.type = 'button'; action.textContent = '· ' + CONF.action[0]; action.addEventListener('click', function () { closeAll(); CONF.action[1](); }); pill.appendChild(action); }
-    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); if (LOCATOR) e.preventDefault(); closeAll(); } }, true);
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !(LOCATOR && D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); if (LOCATOR) e.preventDefault(); closeAll(); } }, true);
     // picking a category, case or model closes the left drawer, so the image is in view straight away
     // a timestamp in the lesson notes (right drawer) jumps the video: close the drawer so the video is in view
     D.addEventListener('click', function (e) {
@@ -313,7 +313,7 @@
     ['(pointer:coarse)', '(hover:none)'].forEach(function (q) { var m = window.matchMedia(q); if (m.addEventListener) m.addEventListener('change', later); });
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(later).observe(r, { attributes: true, attributeFilter: ['class'] }); });
-    if (LOCATOR) { window.addEventListener('lc:close-drawers', function () { closeAll(true); }); window.addEventListener('lc:search', function () { open('l'); }); window.addEventListener('popstate', function () { closeAll(true); }); }
+    if (LOCATOR) { window.addEventListener('lc:close-drawers', function () { closeAll(true); }); window.addEventListener('lc:search', function () { open('l', true); }); window.addEventListener('popstate', function () { if (!new URLSearchParams(location.search).has('c') && !D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) closeAll(true); }); }
     if (CONF.edgeTabs) {
       H.classList.add('atl-edge-tabs');
       var edge = null;

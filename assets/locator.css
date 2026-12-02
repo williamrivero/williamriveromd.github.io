@@ -108,7 +108,7 @@ html[data-theme~="dark"] .lc-znote{border-left-color:#a08ce6}
 .lc-twin p{margin:0 0 8px;font-size:14.5px;line-height:1.5;color:var(--text-mid)}
 .lc-approx:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid currentColor;margin-right:5px;vertical-align:-1px}
 .lc-dist{color:var(--text-mid)}.lc-sl{font-weight:500}
-.lc-card{position:absolute;inset:0;z-index:6;overflow:auto;background:var(--card);padding:12px 18px 24px;overscroll-behavior:contain}
+.lc-card{background:var(--card);padding:8px 10px 16px}
 .lc-card[hidden]{display:none}
 .lc-cardtop{position:sticky;top:-12px;margin:-12px -18px 8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--border);z-index:2}
 .lc-back{background:none;border:0;color:var(--teal);font:700 14.5px/1 Inter,system-ui,sans-serif;cursor:pointer;min-height:44px;padding:0 6px}
@@ -344,23 +344,14 @@ body:has(#lc-app) .atl-drw{padding-top:calc(56px + env(safe-area-inset-top,0px))
 
 .lc-ptools{padding:8px 12px;border-top:1px solid var(--border);margin:0;flex:none}
 
-/* Kidney Care margin drawers and map-area card sheet. */
-.lc-app>.lc-card{position:absolute!important;inset:auto 332px 0!important;width:auto;height:50%;box-sizing:border-box;z-index:8;padding:0 18px calc(20px + env(safe-area-inset-bottom,0px))!important;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px #0002;transform:translateY(0);transition:transform .28s ease;overscroll-behavior:contain}
-.lc-app>.lc-card[hidden]{display:block;visibility:hidden;pointer-events:none;transform:translateY(100%)}
-.lc-card:before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--muted);margin:10px auto}
-.lc-card .lc-cardtop{position:sticky;top:0;background:var(--card);z-index:2}.lc-card button{min-height:44px}
-.lc-details #lc-service-filters{margin-bottom:16px}.lc-details .lc-more-in{display:grid}.lc-details h2{font-size:18px}
-@media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){
- .lc-app>.lc-card{left:44px!important;right:44px!important}
- .lc-app.atl-gut-l{padding-left:44px!important}.lc-app.atl-gut-r{padding-right:44px!important}
-}
-@media(prefers-reduced-motion:reduce){.lc-app>.lc-card{transition:none}}
-html[data-shade=epaper] .lc-app>.lc-card{transition:none;box-shadow:none}
-
+/* Expanded details belong to one measured Centers tile. */
+#lc-list .lc-card{position:static!important;inset:auto!important;height:auto;max-height:none;padding:8px 10px 16px!important;background:var(--card);overflow:visible;border:1px solid var(--border);border-top:0;border-radius:0 0 10px 10px;box-sizing:border-box}
+#lc-list .lc-card[hidden]{display:none}
+#lc-list .lc-open{height:64px;box-sizing:border-box}
+#lc-list .lc-row:has(.lc-card:not([hidden])){z-index:1}
+.lc-card button{min-height:44px}.lc-card .lc-cn{font-size:17px}.lc-card .lc-grp{margin:8px 0}.lc-card .lc-more{margin:6px 0}
+.lc-home-lookup{padding:10px;font-size:13px}.lc-home-lookup[hidden]{display:none}
 body:has(#lc-app) .atl-tab{touch-action:none;padding-left:max(9px,env(safe-area-inset-left,0px));padding-right:max(9px,env(safe-area-inset-right,0px))}
-.lc-app>.lc-card{max-height:50%;touch-action:pan-y}
-@media print{.lc-app>.lc-card{display:none!important}}
-
 .lc-app{overflow:clip}
 
 /* Equal Show choices; the check and outline retain state in E-paper. */
@@ -384,3 +375,14 @@ html[data-shade="epaper"] #lc-show .lc-chip[aria-pressed="true"]{background:#111
 html[data-shade="epaper"] #lc-show .lc-chip[aria-pressed="false"]{background:#fff;color:#111;border:1px solid #111}
 
 #lc-key-content .lc-fa-key,#lc-key-content .k-yakap,#lc-key-content .k-gamot{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:18px;height:18px;color:#fff;font:700 11px/1 system-ui;border:1px solid currentColor;transform:none}
+
+.lc-marker-icon{width:16px;height:16px;flex:0 0 16px;vertical-align:middle;overflow:visible}
+#lc-show{display:flex;flex-wrap:wrap;gap:4px}
+.lc-show-choice{max-width:100%;flex:1 1 auto;gap:0}
+#lc-show .lc-chip{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;padding:5px;min-width:0}
+#lc-show .lc-chip:before{flex:0 0 10px;width:10px}
+.lc-show-choice .lc-linkbtn{padding:2px;font-size:12px}
+#lc-key-content>span{display:flex;align-items:center;gap:6px}
+html[data-shade=epaper] .lc-marker-icon{filter:grayscale(1)}
+
+.lc-scroll{overflow-anchor:none}
