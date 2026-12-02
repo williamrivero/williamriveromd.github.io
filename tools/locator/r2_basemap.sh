@@ -3,7 +3,7 @@
 # Dr. Rivero approved this on Dec 2 2026. Until it is live, the page uses OpenFreeMap (TILES in build_locator.py).
 #
 # ONE-TIME SETUP IN THE CLOUDFLARE DASHBOARD (Dr. Rivero; nothing here creates accounts or buckets):
-#   1. R2 > Create bucket: name  rcm-tiles  (location: Automatic, or Asia-Pacific).
+#   1. R2 > Create bucket: name  renalcarematters-tiles  (location: Automatic, or Asia-Pacific).
 #   2. Bucket > Settings > Custom Domains > Connect domain:  tiles.renalcarematters.com
 #      (renalcarematters.com is already on Cloudflare, so the DNS record is added for you). Leave r2.dev access off.
 #   3. Bucket > Settings > CORS policy, paste:
@@ -11,7 +11,7 @@
 #          "AllowedMethods":["GET","HEAD"],"AllowedHeaders":["range","if-match"],"ExposeHeaders":["etag","content-length","content-range"],
 #          "MaxAgeSeconds":86400}]
 #   4. (Optional) Caching > Cache Rules: hostname equals tiles.renalcarematters.com -> Eligible for cache, Edge TTL 1 month.
-#   5. R2 > Manage API tokens > Create token with Object Read & Write on rcm-tiles only, for the upload below
+#   5. R2 > Manage API tokens > Create token with Object Read & Write on renalcarematters-tiles only, for the upload below
 #      (or use `npx wrangler login`, which needs no token file).
 #   No Worker is needed: the browser reads the .pmtiles file with HTTP range requests.
 #
@@ -23,7 +23,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/work/tiles"            # work/ is never published (cf_build.py) and stays out of git
-BUCKET="${BUCKET:-rcm-tiles}"
+BUCKET="${BUCKET:-renalcarematters-tiles}"
 BBOX="116.9,4.5,126.7,21.2"        # the Philippines
 MAXZOOM="${MAXZOOM:-15}"           # drop to 14 if the extract is too large; vector tiles overzoom cleanly
 # A daily planet build from https://maps.protomaps.com/builds/ (pick the latest date shown there)
