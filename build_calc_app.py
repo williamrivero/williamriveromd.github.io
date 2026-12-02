@@ -365,9 +365,22 @@ def main():
         for old in (REPO / "assets").glob(f"calc-ui.*.{ext}"):
             if old != dest and not a.check:
                 old.unlink()
+    # Clinical arithmetic must not be paired with a stale cached engine. Keep the
+    # source editable, but give its shared consumers a content-specific URL.
+    access_raw = (REPO / "assets/hd-access-lifeline-calcs.js").read_bytes()
+    access_name = "hd-access-lifeline-calcs." + hashlib.sha1(access_raw).hexdigest()[:10] + ".js"
+    access_dest = REPO / "assets" / access_name
+    if not access_dest.exists():
+        changed.append("assets/" + access_name)
+        if not a.check:
+            access_dest.write_bytes(access_raw)
+    for old in (REPO / "assets").glob("hd-access-lifeline-calcs.*.js"):
+        if old != access_dest and re.fullmatch(r"hd-access-lifeline-calcs\.[0-9a-f]{10}\.js", old.name) and not a.check:
+            old.unlink()
     texts = {}
     for p in pages():
         t = patch_page(p.read_text(encoding="utf-8"))
+        t = re.sub(r"(?<=assets/)hd-access-lifeline-calcs(?:\.[0-9a-f]{10})?\.js", access_name, t)
         texts[p] = patch_ui(t, ui) if p.name.startswith("calc-") else t
     # Design-only pages keep their own app scope (Dosis for the drug tool).
     for extra in (G / "ckd-dri-calculator.html", REPO / "drugs/scpwd-calculator.html", *sorted((REPO / "paratus").glob("calc-*.html"))):

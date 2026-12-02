@@ -99,6 +99,33 @@ const near = (a, b, tol, m) => { assert.ok(Math.abs(a - b) <= tol, `${m}: got ${
   ok(idx.total === 0, 'index creation excluded');
 }
 
+// Approved item 12: maintenance uses only first-successful-use to follow-up end.
+{
+  const opts = { followStart: '2025-01-01', followEnd: '2026-01-01', firstUseDate: '2025-07-01', procedures: [
+    { date: '2025-02-01' }, { date: '2025-07-01' }, { date: '2025-12-31' }, { date: '2026-01-01' }
+  ] };
+  const r = C.interventionBurden(opts);
+  ok(r.maturation === 1 && r.maintenance === 2 && r.excluded === 1, 'first-use day is maintenance; end is exclusive');
+  ok(r.accessDays === 365 && r.maintenanceDays === 184, 'overall and post-first-use exposure are separate');
+  near(r.ratePerYear, 3 * 365.25 / 365, 1e-12, 'overall rate unchanged');
+  near(r.maintenanceRatePerYear, 2 * 365.25 / 184, 1e-12, '2 maintenance procedures over 184 days = 3.9701/year');
+  near(r.maintenanceYears, 184 / 365.25, 1e-12, 'post-first-use years');
+  const atStart = C.interventionBurden({ ...opts, firstUseDate: opts.followStart });
+  near(atStart.maintenanceRatePerYear, atStart.ratePerYear, 1e-12, 'first use at start: same exposure and all procedures maintenance');
+  for (const firstUseDate of ['', 'not-a-date', '2024-12-31', '2026-01-01', '2026-01-02']) {
+    const invalidExposure = C.interventionBurden({ ...opts, firstUseDate });
+    ok(invalidExposure.ok && invalidExposure.maintenanceRatePerYear === null && invalidExposure.maintenanceDays === null,
+      'unavailable full post-first-use exposure returns N/A: ' + firstUseDate);
+    near(invalidExposure.ratePerYear, r.ratePerYear, 1e-12, 'invalid maintenance exposure does not alter overall: ' + firstUseDate);
+    ok(invalidExposure.warnings.length > 0, 'maintenance exposure limitation explained: ' + firstUseDate);
+  }
+  const empty = C.interventionBurden({ ...opts, procedures: [] });
+  near(empty.maintenanceRatePerYear, 0, 0, 'zero maintenance procedures with valid exposure = 0');
+  const leap = C.interventionBurden({ followStart: '2024-02-28', followEnd: '2024-03-01', firstUseDate: '2024-02-29', procedures: [{ date: '2024-02-29' }] });
+  ok(leap.accessDays === 2 && leap.maintenanceDays === 1, 'leap-day exposure');
+  near(leap.maintenanceRatePerYear, 365.25, 1e-12, 'one event in one post-first-use day');
+}
+
 // ---- C04 Qa / CO ----
 {
   near(C.qaCoRatio(2000, 6).percent, 33.333333, 1e-5, 'Qa 2,000 / CO 6 = 33.3%');

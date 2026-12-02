@@ -2,7 +2,7 @@
 Usage: python calc_audit.py --repo REPO --out DIR --phase before --start 0 --count 25
 Serve repo separately: python3 -m http.server 8765 --directory REPO
 """
-import argparse, asyncio, json, re
+import argparse, asyncio, json, re, hashlib, subprocess
 from pathlib import Path
 from playwright.async_api import async_playwright
 
@@ -26,7 +26,7 @@ STATE = """i => {
 }"""
 
 async def main():
- p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--out',required=True);p.add_argument('--phase',default='before');p.add_argument('--start',type=int,default=0);p.add_argument('--count',type=int,default=25);p.add_argument('--only');p.add_argument('--base',default='http://127.0.0.1:8765');a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--repo',required=True);p.add_argument('--out',required=True);p.add_argument('--phase',default='before');p.add_argument('--start',type=int,default=0);p.add_argument('--count',type=int,default=25);p.add_argument('--only');p.add_argument('--base',default='http://127.0.0.1:8765');p.add_argument('--source-ref',help='Immutable git ref for a baseline server; otherwise compare worktree bytes');a=p.parse_args()
  repo=Path(a.repo);out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
  pages=sorted(str(f.relative_to(repo)) for f in repo.rglob('*.html') if '.git' not in f.parts and ('assets/calc-ui.' in f.read_text(errors='ignore') or 'assets/calc-ui.js' in f.read_text(errors='ignore')))
  (out/'pages.json').write_text(json.dumps(pages,indent=2))
@@ -40,7 +40,13 @@ async def main():
     await ctx.route('**/*',lambda route:route.continue_() if route.request.url.startswith(a.base) else route.abort())
     page=await ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     try:
-     await page.goto(a.base+'/'+path,wait_until='load',timeout=20000);await page.wait_for_timeout(120)
+     response=await page.goto(a.base+'/'+path,wait_until='load',timeout=20000)
+     actual_hash=hashlib.sha256(await response.body()).hexdigest()
+     expected_bytes=subprocess.check_output(['git','show',a.source_ref+':'+path],cwd=repo) if a.source_ref else (repo/path).read_bytes()
+     expected_hash=hashlib.sha256(expected_bytes).hexdigest()
+     record.setdefault('source_identity',{})[str(width)]={'actual_sha256':actual_hash,'expected_sha256':expected_hash,'matches':actual_hash==expected_hash,'git_ref':a.source_ref}
+     assert actual_hash==expected_hash, 'Served HTML does not match the intended source: '+path
+     await page.wait_for_timeout(120)
      await page.evaluate("document.querySelectorAll('.cx-unit').forEach(e=>e.classList.add('cx-open'))")
      units=await page.evaluate(ROOTS); data=[]
      for unit in units:

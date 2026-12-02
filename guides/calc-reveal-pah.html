@@ -63,7 +63,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-26T09:00:00+08:00">
-<meta property="article:modified_time" content="2026-06-26T00:00:00+08:00">
+<meta property="article:modified_time" content="2026-12-02T00:00:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="REVEAL 2.0 Risk Score for PAH">
 <meta property="og:description" content="Calculate the REVEAL 2.0 risk score for pulmonary arterial hypertension (PAH). This weighted additive model stratifies 1-year mortality risk (low / intermediate / high) and guides cardiology co-management and therapy escalation.">
@@ -2131,7 +2131,7 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
     "name": "William Gregory M. Rivero, MD, FPCP, DPSN",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-26",
+  "dateModified": "2026-12-02",
   "datePublished": "2026-06-26",
   "inLanguage": "en-PH",
   "audience": {
@@ -2182,7 +2182,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2231,17 +2231,18 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <main class="container">
 
 <div class="mdc-instructions" id="instructions"><span class="mdc-instr-label">Instructions</span>
-<p style="margin-bottom:8px;">REVEAL 2.0 is a weighted, additive multivariable model for pulmonary arterial hypertension (WHO Group 1 PAH). The running total <strong>starts at 6</strong>, then each variable adds or subtracts points (several carry negative points). Enter the most recent clinical, functional, biomarker, echo, and right-heart-catheterization data.</p>
+<p style="margin-bottom:8px;">REVEAL 2.0 is a weighted, additive multivariable model for pulmonary arterial hypertension (WHO Group 1 PAH). The running total <strong>starts at 6</strong>, then each variable adds or subtracts points (several carry negative points). Complete all 13 variables using the most recent clinical, functional, biomarker, echo, and right-heart-catheterization data.</p>
 <p style="margin-bottom:6px;"><strong>Point assignments:</strong></p>
 <ul style="margin:0 0 8px 1.1em;padding:0;line-height:1.8;">
-<li><strong>Etiology:</strong> APAH-CTD +1 · portopulmonary +2 · heritable/familial +1 · other 0</li>
+<li><strong>Etiology:</strong> APAH-CTD +1 · portopulmonary +3 · heritable/familial +2 · other 0</li>
 <li><strong>Renal insufficiency</strong> (eGFR &lt;60): +1</li>
 <li><strong>Male &gt;60 years:</strong> +2</li>
 <li><strong>WHO Functional Class:</strong> I = −1 · II = 0 · III = +1 · IV = +2</li>
 <li><strong>SBP &lt;110 mm Hg:</strong> +1 &nbsp;·&nbsp; <strong>HR &gt;96 bpm:</strong> +1</li>
 <li><strong>6-minute walk:</strong> ≥440 m = −2 · 320–&lt;440 = −1 · 165–&lt;320 = 0 · &lt;165 = +1</li>
-<li><strong>BNP / NT-proBNP:</strong> BNP &lt;50 (NT-proBNP &lt;300) = −2 · 50–199 (300–1100) = 0 · 200–800 (&gt;1100) = +1 · &gt;800 = +2</li>
-<li><strong>Pericardial effusion:</strong> +1 &nbsp;·&nbsp; <strong>DLCO ≤40% predicted:</strong> +1</li>
+<li><strong>BNP / NT-proBNP:</strong> BNP &lt;50 OR NT-proBNP &lt;300 = −2 · BNP 50 to &lt;200 OR NT-proBNP 300 to &lt;1100 = 0 · BNP 200 to &lt;800 = +1 · BNP ≥800 OR NT-proBNP ≥1100 = +2</li>
+<li><strong>All-cause hospitalization within the previous 6 months:</strong> +1</li>
+<li><strong>Pericardial effusion:</strong> +1 &nbsp;·&nbsp; <strong>DLCO &lt;40% predicted:</strong> +1</li>
 <li><strong>Mean RAP &gt;20 mm Hg</strong> (within 1 yr): +1 &nbsp;·&nbsp; <strong>PVR &lt;5 Wood units:</strong> −1</li>
 </ul>
 <p style="margin-bottom:6px;"><strong>Risk groups:</strong></p>
@@ -2310,22 +2311,30 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
       <select id="rv-etio" onchange="calcREVEAL()">
         <option value="0">Idiopathic / other WHO Group 1 (0)</option>
         <option value="1">Connective tissue disease — APAH-CTD (+1)</option>
-        <option value="2">Portopulmonary hypertension (+2)</option>
-        <option value="1">Heritable / familial PAH (+1)</option>
+        <option value="3">Portopulmonary hypertension (+3)</option>
+        <option value="2">Heritable / familial PAH (+2)</option>
       </select>
     </div>
     <div class="calc-field">
-      <label for="rv-renal">Renal insufficiency (eGFR &lt;60)</label>
+      <label for="rv-renal">Renal insufficiency (eGFR &lt;60 mL/min/1.73 m²)</label>
       <select id="rv-renal" onchange="calcREVEAL()">
         <option value="0">No (0)</option>
         <option value="1">Yes (+1)</option>
       </select>
+      <div class="field-hint">If eGFR is unavailable, use clinically assessed renal insufficiency as in the published model.</div>
     </div>
     <div class="calc-field">
       <label for="rv-male60">Male, age &gt;60 years</label>
       <select id="rv-male60" onchange="calcREVEAL()">
         <option value="0">No (0)</option>
         <option value="2">Yes (+2)</option>
+      </select>
+    </div>
+    <div class="calc-field">
+      <label for="rv-hospital">All-cause hospitalization within the previous 6 months</label>
+      <select id="rv-hospital" onchange="calcREVEAL()">
+        <option value="0">No (0)</option>
+        <option value="1">Yes (+1)</option>
       </select>
     </div>
     <div class="calc-field">
@@ -2361,12 +2370,12 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
       </select>
     </div>
     <div class="calc-field">
-      <label for="rv-bnp">BNP / NT-proBNP</label>
+      <label for="rv-bnp">BNP / NT-proBNP (pg/mL)</label>
       <select id="rv-bnp" onchange="calcREVEAL()">
-        <option value="-2">BNP &lt;50 (NT-proBNP &lt;300) (−2)</option>
-        <option value="0" selected>BNP 50–199 (NT-proBNP 300–1100) (0)</option>
-        <option value="1">BNP 200–800 (NT-proBNP &gt;1100) (+1)</option>
-        <option value="2">BNP &gt;800 (+2)</option>
+        <option value="-2">BNP &lt;50 OR NT-proBNP &lt;300 (−2)</option>
+        <option value="0" selected>BNP 50 to &lt;200 OR NT-proBNP 300 to &lt;1100 (0)</option>
+        <option value="1">BNP 200 to &lt;800 (+1)</option>
+        <option value="2">BNP ≥800 OR NT-proBNP ≥1100 (+2)</option>
       </select>
     </div>
     <div class="calc-field">
@@ -2377,21 +2386,21 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
       </select>
     </div>
     <div class="calc-field">
-      <label for="rv-dlco">DLCO ≤40% predicted</label>
+      <label for="rv-dlco">DLCO &lt;40% predicted</label>
       <select id="rv-dlco" onchange="calcREVEAL()">
         <option value="0">No (0)</option>
         <option value="1">Yes (+1)</option>
       </select>
     </div>
     <div class="calc-field">
-      <label for="rv-rap">Mean RAP &gt;20 mm Hg (RHC, &lt;1 yr)</label>
+      <label for="rv-rap">Mean RAP &gt;20 mm Hg (RHC within 1 year)</label>
       <select id="rv-rap" onchange="calcREVEAL()">
         <option value="0">No (0)</option>
         <option value="1">Yes (+1)</option>
       </select>
     </div>
     <div class="calc-field">
-      <label for="rv-pvr">PVR &lt;5 Wood units (RHC)</label>
+      <label for="rv-pvr">PVR &lt;5 Wood units (RHC within 1 year)</label>
       <select id="rv-pvr" onchange="calcREVEAL()">
         <option value="0">No (0)</option>
         <option value="-1">Yes (−1)</option>
@@ -2575,21 +2584,22 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
    Benza RL, et al. Chest. 2019;156(2):323-337.
    Math: start at base 6, then add each item's signed point value.
    Items (id -> contributed points, taken from the selected <option value>):
-     rv-etio     : 0 / +1 (CTD) / +2 (portopulmonary) / +1 (heritable)
+     rv-etio     : 0 / +1 (CTD) / +3 (portopulmonary) / +2 (heritable)
      rv-renal    : 0 / +1   (eGFR <60)
      rv-male60   : 0 / +2   (male >60 y)
+     rv-hospital : 0 / +1   (all-cause hospitalization within previous 6 months)
      rv-fc       : -1 (I) / 0 (II) / +1 (III) / +2 (IV)
      rv-sbp      : 0 / +1   (SBP <110)
      rv-hr       : 0 / +1   (HR >96)
      rv-6mwd     : -2 (>=440) / -1 (320-<440) / 0 (165-<320) / +1 (<165)
      rv-bnp      : -2 / 0 / +1 / +2
      rv-effusion : 0 / +1   (pericardial effusion)
-     rv-dlco     : 0 / +1   (DLCO <=40%)
+     rv-dlco     : 0 / +1   (DLCO <40%)
      rv-rap      : 0 / +1   (mean RAP >20)
      rv-pvr      : 0 / -1   (PVR <5 WU)
    Risk groups: <=6 Low | 7-8 Intermediate | >=9 High. */
 function calcREVEAL() {
-  var ids = ['rv-etio','rv-renal','rv-male60','rv-fc','rv-sbp','rv-hr',
+  var ids = ['rv-etio','rv-renal','rv-male60','rv-hospital','rv-fc','rv-sbp','rv-hr',
              'rv-6mwd','rv-bnp','rv-effusion','rv-dlco','rv-rap','rv-pvr'];
   var BASE = 6;
   var raw = BASE;

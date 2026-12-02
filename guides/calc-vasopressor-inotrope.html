@@ -2212,7 +2212,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2581,8 +2581,15 @@ function vpConc(d){
   return d.units ? (amt/vol) : (amt*1000/vol);
 }
 
+function vpInvalidDrug(){
+  document.getElementById('vp-conc').textContent='';
+  document.getElementById('vp-amp-note').textContent='';document.getElementById('vp-range-hint').textContent='';
+  document.getElementById('vp-result-rate').innerHTML='<p role="status">Choose a drug before calculating.</p>';
+  document.getElementById('vp-result-dose').innerHTML='';
+}
 function vpSetDrug(){
   var d = VP_DRUGS[document.getElementById('vp-drug').value];
+  if(!d){vpInvalidDrug();return;}
   document.getElementById('vp-amt').value = d.defAmt;
   document.getElementById('vp-vol').value = d.defVol;
   document.getElementById('vp-amt-unit').textContent = d.units ? 'units' : 'mg';
@@ -2595,6 +2602,7 @@ function vpSetDrug(){
 
 function vpCalc(){
   var d = VP_DRUGS[document.getElementById('vp-drug').value];
+  if(!d){vpInvalidDrug();return;}
   var conc = vpConc(d); // mcg/mL or units/mL
   var wt = parseFloat(document.getElementById('vp-wt').value);
   var concOut = document.getElementById('vp-conc');

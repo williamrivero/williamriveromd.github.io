@@ -54,7 +54,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <link rel="apple-touch-icon" sizes="180x180" href="/images/app/calculo-180.png">
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
-<meta property="article:modified_time" content="2026-05-01T00:00:00+08:00">
+<meta property="article:modified_time" content="2026-12-02T00:00:00+08:00">
 <meta property="article:published_time" content="2026-11-11T06:57:09+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="Access Intervention Burden Calculator">
@@ -2168,7 +2168,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     "name": "William Gregory M. Rivero, MD, FPCP, DPSN",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-11-11",
+  "dateModified": "2026-12-02",
   "datePublished": "2026-11-11",
   "inLanguage": "en-PH",
   "audience": {
@@ -2179,7 +2179,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2236,9 +2236,9 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <button type="button" style="font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--teal);background:var(--white);color:var(--teal);cursor:pointer;" onclick="ibAdd()">+ Add procedure</button>
 <div class="calc-result-box" id="ib-result"><div class="calc-metrics-row"><div class="calc-metric-card"><div class="cmv" id="ib-mat" style="font-size:22px;line-height:1.2;">—</div><div class="cml">Maturation procedures</div><div class="cmt" id="ib-mat-c">count</div></div><div class="calc-metric-card"><div class="cmv" id="ib-mnt" style="font-size:22px;line-height:1.2;">—</div><div class="cml">Maintenance procedures</div><div class="cmt" id="ib-mnt-c">count</div></div><div class="calc-metric-card"><div class="cmv" id="ib-rate" style="font-size:22px;line-height:1.2;">—</div><div class="cml">All procedures</div><div class="cmt" id="ib-rate-c">per access-year</div></div><div class="calc-metric-card"><div class="cmv" id="ib-yrs" style="font-size:22px;line-height:1.2;">—</div><div class="cml">Follow-up</div><div class="cmt" id="ib-yrs-c">access-years</div></div></div>
 <div class="calc-verdict-text" id="ib-verdict"></div><ul id="ib-flags" style="margin:10px 0 0 1.1em;font-size:13.5px;line-height:1.6;"></ul>
-<p class="calc-disclaimer">⚕ Rate = eligible procedures ÷ observed access-days × 365.25. The index creation is excluded. Phase is assigned by the first-use date unless overridden.</p>
+<p class="calc-disclaimer">⚕ Overall rate = eligible procedures ÷ observed access-days × 365.25. Maintenance rate = maintenance procedures ÷ days from first successful use to follow-up end (exclusive) × 365.25. First successful use must fall within the observed window; otherwise the maintenance rate is not calculated. The overall rate and counts are retained. The index creation is excluded. Phase is assigned by the first-use date unless overridden.</p>
 </div></div></section>
-<details class="mdc-acc" id="evidence"><summary>Formula &amp; Evidence</summary><div class="mdc-acc-body"><p>Acceptance case: 4 procedures over 730.5 access-days = 2.0 procedures per access-year. In the V007 trial the bioengineered vessel improved patency but required more interventions than fistulas, and in IN.PACT AV Access patency gains were reported per target lesion: patency and burden must be read together. Any local review threshold should keep its original population and definition.</p></div></details>
+<details class="mdc-acc" id="evidence"><summary>Formula &amp; Evidence</summary><div class="mdc-acc-body"><p>This worksheet uses an approved operational definition: maintenance procedures are annualized over the observed interval from first successful use to follow-up end. It is not a validated risk prediction or a treatment threshold. Reporting context: <a href="https://doi.org/10.1053/j.ajkd.2019.12.001" target="_blank" rel="noopener">KDOQI vascular access guideline (2019 update)</a>; this citation provides clinical review context, not validation of this particular denominator. Acceptance case: 4 procedures over 730.5 access-days = 2.0 procedures per access-year overall. Maintenance uses its own post-first-use denominator: from July 1, 2025 to January 1, 2026 (exclusive) is 184 days; 2 maintenance procedures × 365.25 ÷ 184 = 3.97 per post-first-use access-year. An earlier follow-up start does not add maturation days to that denominator. A first-use date before follow-up start is not assigned a rate because that full interval was not observed. In the V007 trial the bioengineered vessel improved patency but required more interventions than fistulas, and in <a href="https://doi.org/10.1016/j.jvir.2023.07.007" target="_blank" rel="noopener">IN.PACT AV Access</a> patency gains were reported per target lesion: patency and burden must be read together. Any local review threshold should keep its original population and definition.</p></div></details>
 <div class="disclaimer"><strong>Important:</strong> This tool is an educational aid for licensed clinicians and dialysis quality teams. It performs transparent arithmetic on the values you enter; it does not diagnose, predict an individual patient&rsquo;s risk, or recommend a procedure or drug. All computation runs in your browser; nothing is stored or transmitted. Urgent symptoms (uncontrolled bleeding, a lost thrill, a cold or painful hand, fever with rigors, chest pain or breathlessness) need emergency assessment, not a calculation.</div>
 </main>
 <!-- REFERENCES-ACC-START -->
@@ -2358,7 +2358,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect height="8" width="12" x="6" y="14"></rect>
 </svg>
 </button>
-<script src="../assets/hd-access-lifeline-calcs.js"></script>
+<script src="../assets/hd-access-lifeline-calcs.a2d8520838.js"></script>
 <script>
 
 var g=function(id){return document.getElementById(id);};
@@ -2381,7 +2381,10 @@ function calcIB(){var C=window.HDAccessCalc;var procs=[];
  var r=C.interventionBurden({followStart:g('ib-s').value,followEnd:g('ib-e').value,firstUseDate:g('ib-fu').value,procedures:procs,bundleSameDay:g('ib-b').value==='1'});
  if(!r.ok){setT('ib-verdict',r.errors.join(' '));list('ib-flags',[]);return;}
  setT('ib-mat',r.maturation);setT('ib-mnt',r.maintenance);setT('ib-rate',fmt(r.ratePerYear,2));setT('ib-yrs',fmt(r.accessYears,2));
- setT('ib-verdict',r.total+' procedure'+(r.total===1?'':'s')+' over '+fmt(r.accessDays,0)+' access-days ('+fmt(r.accessYears,2)+' access-years): '+fmt(r.ratePerYear,2)+' per access-year overall, '+fmt(r.maintenanceRatePerYear,2)+' per access-year after first use.'+(r.excluded?' '+r.excluded+' entr'+(r.excluded===1?'y was':'ies were')+' excluded (index creation, outside the window, or bundled).':''));
+ var maintenanceText = r.maintenanceRatePerYear === null
+   ? ' Maintenance rate not calculated: first successful use must be within the observed follow-up window.'
+   : ' Maintenance rate: '+fmt(r.maintenanceRatePerYear,2)+' procedures per post-first-use access-year over '+fmt(r.maintenanceDays,0)+' days, from first successful use ('+g('ib-fu').value+') to follow-up end (exclusive).';
+ setT('ib-verdict',r.total+' procedure'+(r.total===1?'':'s')+' over '+fmt(r.accessDays,0)+' access-days ('+fmt(r.accessYears,2)+' access-years): '+fmt(r.ratePerYear,2)+' per access-year overall.'+maintenanceText+(r.excluded?' '+r.excluded+' entr'+(r.excluded===1?'y was':'ies were')+' excluded (index creation, outside the window, or bundled).':''));
  var f=r.warnings.slice();if(r.shortFollowUp)f.push('Follow-up is under 6 months; annualized rates are unstable.');list('ib-flags',f);}
 document.addEventListener('DOMContentLoaded',function(){ibAdd();
  g('ib-rows').closest('.calc-wrap').rcmSample={capture:function(){var prior=ibN;ibN=0;return prior;},restore:function(prior){ibN=prior;}};

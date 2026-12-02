@@ -491,11 +491,11 @@
     },
     {
       "unit": "",
-      "label": "Sample: Part B — IV NAC Dose Calculator (21-Hour Standard Protocol)",
+      "label": "Sample: 15 kg child, Acetadote three-bag dosing with reduced diluent volumes",
       "values": [
         {
           "id": "nac-wt",
-          "value": "60"
+          "value": "15"
         }
       ]
     }
@@ -1517,11 +1517,11 @@
   "guides/calc-charlson-comorbidity": [
     {
       "unit": "",
-      "label": "Sample: Charlson Comorbidity Index Age-Adjusted Prognosis & Goals-of-Care Tool",
+      "label": "Sample: age 90 with renal disease; CCI 2 + age adjustment 4 = 6",
       "values": [
         {
           "id": "ch-age",
-          "value": "72"
+          "value": "90"
         },
         {
           "id": "ch-renal",
@@ -1617,7 +1617,7 @@
   "guides/calc-ci-aki-mehran": [
     {
       "unit": "",
-      "label": "Sample: CI-AKI Risk Calculator — Mehran Score & Maximum Safe Contrast Volume",
+      "label": "Sample: PCI, 120 kg; 200 mL contrast, Mehran 6 and 300 mL cap",
       "values": [
         {
           "id": "ci-egfr",
@@ -1629,7 +1629,7 @@
         },
         {
           "id": "ci-wt",
-          "value": "62"
+          "value": "120"
         },
         {
           "id": "ci-htn",
@@ -1654,6 +1654,10 @@
         {
           "id": "ci-dm",
           "value": "0"
+        },
+        {
+          "id": "ci-vol",
+          "value": "200"
         }
       ],
       "click": [
@@ -1662,7 +1666,7 @@
     },
     {
       "unit": "",
-      "label": "Sample: Mehran Score Calculator — Contrast-Induced Nephropathy Risk",
+      "label": "Sample: age 78, SCr 1.8 mg/dL and 150 mL contrast; Mehran 9.5",
       "values": [
         {
           "id": "mh-htn",
@@ -1690,7 +1694,7 @@
         },
         {
           "id": "mh-vol",
-          "value": "200"
+          "value": "150"
         },
         {
           "id": "mh-renal-mode",
@@ -5338,7 +5342,7 @@
   "guides/calc-eag-hba1c": [
     {
       "unit": "",
-      "label": "Sample: HbA1c 7.2%, with matching estimated average glucose",
+      "label": "Sample: HbA1c 6.3%; eAG 134 mg/dL (7.5 mmol/L)",
       "values": [
         {
           "id": "eag-dir",
@@ -5346,11 +5350,11 @@
         },
         {
           "id": "eag-a1c",
-          "value": "7.2"
+          "value": "6.3"
         },
         {
           "id": "eag-glu",
-          "value": "159.94"
+          "value": "134.11"
         }
       ],
       "click": [
@@ -6236,7 +6240,7 @@
   "guides/calc-grace-acs": [
     {
       "unit": "",
-      "label": "Sample: GRACE Score In-Hospital and 6-Month Mortality in ACS",
+      "label": "Sample: original GRACE score 137; intermediate in-hospital mortality band",
       "values": [
         {
           "id": "gr-age",
@@ -7755,7 +7759,7 @@
   "guides/calc-ketoanalogue-dose": [
     {
       "unit": "",
-      "label": "Sample: 165 cm man with existing supervised nutrition plan",
+      "label": "Sample: 170 cm man; 13 tablets split 4 + 4 + 5 with meals",
       "values": [
         {
           "id": "ka-plan-ok",
@@ -7771,7 +7775,7 @@
         },
         {
           "id": "ka-height",
-          "value": "165"
+          "value": "170"
         },
         {
           "id": "ka-weight",
@@ -12362,7 +12366,7 @@
   ],
   "guides/calc-qsofa-sofa": [
     {
-      "label": "Sample: acute infection with tachypnea, hypotension, and organ dysfunction; qSOFA and SOFA completed",
+      "label": "Sample: acute infection; qSOFA and SOFA completed with renal SI bands",
       "values": [
         {
           "id": "q-rr",
@@ -12401,7 +12405,10 @@
           "value": "2"
         }
       ],
-      "run": []
+      "run": [],
+      "click": [
+        "#cr-btn-si"
+      ]
     }
   ],
   "guides/calc-qtc": [
@@ -12610,7 +12617,7 @@
   "guides/calc-renal-angina-index": [
     {
       "unit": "",
-      "label": "Sample: PICU admission with 12% fluid overload; injury tier 4 selected",
+      "label": "Sample: PICU admission with 50% eCCl decrease; injury score 8 and RAI 8",
       "values": [
         {
           "id": "rai-risk-1",
@@ -12626,11 +12633,11 @@
         },
         {
           "id": "rai-fo",
-          "value": "12"
+          "value": "0"
         },
         {
           "id": "rai-eccl",
-          "value": "30"
+          "value": "50"
         },
         {
           "id": "rai-injury-1",
@@ -12642,11 +12649,11 @@
         },
         {
           "id": "rai-injury-4",
-          "value": true
+          "value": false
         },
         {
           "id": "rai-injury-8",
-          "value": false
+          "value": true
         }
       ]
     }
@@ -13210,7 +13217,7 @@
   "guides/calc-reveal-pah": [
     {
       "unit": "",
-      "label": "Sample: REVEAL 2.0 PAH Risk Score",
+      "label": "Sample: full REVEAL 2.0; CTD and recent hospitalization, score 8",
       "values": [
         {
           "id": "rv-etio",
@@ -13259,6 +13266,10 @@
         {
           "id": "rv-pvr",
           "value": "0"
+        },
+        {
+          "id": "rv-hospital",
+          "value": "1"
         }
       ]
     }
@@ -14356,7 +14367,7 @@
   "guides/calc-spark-aki": [
     {
       "unit": "",
-      "label": "Sample: SPARK Index Postoperative AKI Risk Before Non-Cardiac Surgery",
+      "label": "Sample: SPARK raw score 29.5; class B",
       "values": [
         {
           "id": "sp-age",

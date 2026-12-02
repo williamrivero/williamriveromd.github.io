@@ -2259,7 +2259,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2610,6 +2610,10 @@ function toggleDesktop(){
 
   function applyUnits(root){
     const u=root.querySelector('.peds-units').value;
+    if(!HEIGHT_LIMITS[u] || !SCR_LIMITS[u]){
+      const box=root.querySelector('.peds-egfr-result');box.className='peds-egfr-result show error';
+      box.innerHTML='<div class="peds-egfr-err" role="status">Choose a valid unit system before calculating.</div>';return;
+    }
     const hL=root.querySelector('.peds-height-label');
     const sL=root.querySelector('.peds-scr-label');
     const hI=root.querySelector('.peds-height');
@@ -2628,6 +2632,9 @@ function toggleDesktop(){
     let scr=parseFloat(root.querySelector('.peds-scr').value);
     const box=root.querySelector('.peds-egfr-result');
     box.className='peds-egfr-result show';
+    if(!HEIGHT_LIMITS[u] || (sex!=='male' && sex!=='female')){
+      box.classList.add('error');box.innerHTML='<div class="peds-egfr-err" role="status">Choose a valid unit system and sex before calculating.</div>';return;
+    }
     if(!(age>0)||!(ht>0)||!(scr>0)){
       box.classList.add('error');
       box.innerHTML='<div class="peds-egfr-err">Enter age, height, and serum creatinine as positive numbers.</div>';
