@@ -410,22 +410,19 @@ html[data-shade="epaper"] .lc-layers button[role="switch"]:after{color:#111}
 .lc-fa-preview{display:none}
 html.lc-fa-enabled .lc-fa-preview{display:grid}
 html.lc-fa-enabled #lc-assistance-options{min-height:264px}
-html.lc-fa-enabled #lc-assistance-options[hidden]{display:block;visibility:hidden;pointer-events:none}
+html.lc-fa-enabled #lc-assistance-options[hidden]{display:none}
 #lc-show .lc-chip{grid-template-rows:minmax(2.4em,auto) minmax(2.4em,auto);font-weight:700}
 #lc-show .lc-show-label,#lc-show .lc-show-count{line-height:1.2;min-height:2.4em}
 .lc-scroll>#lc-hidden-matches,.lc-scroll>#lc-coverage{padding:0 12px}
 /* The map's grid track is definite before MapLibre or the drawer controller loads. */
 .lc-mapwrap{height:100%}
-/* Layer controls hydrate independently; reserve their expanded notes within Filters. */
-#lc-kidney-layers{min-height:170px}
-#lc-transport-layers{min-height:280px}
-#lc-population-layers{min-height:480px}
-#lc-pop-options{min-height:250px}
-#lc-transport-options{min-height:220px}
-#lc-pop-options[hidden],#lc-transport-options[hidden],#lc-kidney-layers .lc-pop-note[hidden]{display:block;visibility:hidden;pointer-events:none}
-#lc-kidney-layers .lc-pop-note{min-height:8.4em}
-#lc-drive-legend{min-height:36px}
-#lc-drive-legend[hidden]{display:flex;visibility:hidden;pointer-events:none}
+/* Reserve only independently inserted switches. User-opened options use natural height. */
+#lc-kidney-layers,#lc-transport-layers{min-height:44px}
+#lc-population-layers{display:grid;gap:8px;align-content:start;min-height:96px}
+#lc-population-layers:has(#lc-drive-toggle[aria-checked="false"]) #lc-drive-note{display:none}
+#lc-pop-options,#lc-transport-options{min-height:0}
+#lc-pop-options[hidden],#lc-transport-options[hidden],#lc-kidney-layers .lc-pop-note[hidden],#lc-drive-legend[hidden]{display:none}
+#lc-drive-legend{min-height:24px}
 #lc-pop-legend{min-height:44px}
 #lc-transport-options [role="status"]{min-height:3em}
 
@@ -599,8 +596,32 @@ html .w-hero.lc-hero h1:after{display:none!important}
    results retain the reservation; late replies cannot anchor-scroll the card. */
 .lc-card,.lc-expanded-dialog,#lc-list,.lc-scroll{overflow-anchor:none}
 .lc-transport-card,.lc-fa-slot,.lc-drive-slot{box-sizing:border-box;overflow:auto;overscroll-behavior:contain;contain:size layout paint;overflow-anchor:none}
-.lc-transport-card{height:280px;min-height:280px}
+.lc-transport-card{height:64px;min-height:64px}
 .lc-transport-card:empty:before{content:"Nearby transport · Check availability in Filters";color:var(--muted)}
-.lc-fa-slot{height:160px;min-height:160px}
+.lc-fa-slot{height:44px;min-height:44px}
 .lc-drive-slot{height:64px;min-height:64px}
-.lc-expanded-context{box-sizing:border-box;min-height:320px;overflow-anchor:none;contain:size layout paint}
+.lc-expanded-context{box-sizing:border-box;height:64px;min-height:64px;overflow:auto;overflow-anchor:none;contain:size layout paint}
+
+/* Outrank the generated hx-title font shorthand, including its line height. */
+html body .w-hero.lc-hero h1{font-size:24px!important;line-height:36px!important;overflow:visible}
+html body .w-hero.lc-hero h1::after{display:none!important}
+@media(min-width:1181px) and (pointer:fine){
+ body:has(#lc-app){--lc-hero-height:157px}
+ body:has(.lc-hero-counts[open]){--lc-hero-height:213px}
+ .w-hero.lc-hero>.in{grid-template-rows:68px 44px auto;min-height:156px}
+ html body .w-hero.lc-hero h1{font-size:40px!important;line-height:48px!important}
+ html body .w-hero.lc-hero h1::after{display:block!important;height:6px;margin-top:8px}
+ main.lc-main{width:min(calc(100% - 32px),1600px)!important;max-width:1600px!important;margin-inline:auto;padding-inline:0}
+ #lc-app{display:grid;grid-template-columns:minmax(0,clamp(340px,25vw,380px)) minmax(480px,1fr) 320px}
+ #lc-app.lc-card-expanded,html.lc-card-link #lc-app{grid-template-columns:minmax(0,min(552px,calc(100% - 824px))) minmax(480px,1fr) 320px}
+ #lc-app.lc-card-expanded .lc-centers{width:100%}
+}
+/* Each choice reserves two label lines and a count row. Both buttons
+   retain 44px targets; Only sits at the lower right. */
+#lc-app #lc-show .lc-show-choice{position:relative;display:block;height:72px}
+#lc-app #lc-show .lc-chip{display:grid;width:100%;height:72px;min-height:72px;box-sizing:border-box;grid-template-columns:10px 16px minmax(0,1fr);grid-template-rows:32px 24px;gap:2px 3px;padding:6px;border-radius:9px;align-items:center}
+#lc-app #lc-show .lc-chip:before,#lc-app #lc-show .lc-marker-icon{grid-row:1}
+#lc-app #lc-show .lc-show-label{grid-column:3;grid-row:1;min-height:2.4em;line-height:1.2;font-size:12px}
+#lc-app #lc-show .lc-show-count{grid-column:1 / 4;grid-row:2;min-height:0;width:auto;padding-right:44px;line-height:24px;text-align:left}
+#lc-app #lc-show .lc-linkbtn{position:absolute;right:0;bottom:0;width:44px;height:44px;min-height:44px;border:0;border-radius:9px;background:transparent;font-size:11px;color:inherit}
+#lc-app #lc-show .lc-show-choice:has([aria-pressed="true"]){color:#fff}

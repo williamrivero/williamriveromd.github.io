@@ -70,10 +70,41 @@ assert.equal(rule('.w-hero.lc-hero,.w-hero.lc-hero *,#lc-app,#lc-app *').getProp
 for (const [id, width] of Object.entries({dialysis:110,travel:100,primary:180,financial:112,transplant:166})) {
   assert.equal(rule('#lc-qs-' + id).width, width + 'px');
 }
-for (const [selector, height] of [['.lc-transport-card',280],['.lc-fa-slot',160],['.lc-drive-slot',64]]) {
+for (const [selector, height] of [['.lc-transport-card',64],['.lc-fa-slot',44],['.lc-drive-slot',64]]) {
   assert.equal(rule(selector).height, height + 'px');
   assert.equal(rule(selector).getPropertyValue('min-height'), height + 'px');
 }
 assert.equal(rule('.lc-transport-card,.lc-fa-slot,.lc-drive-slot').contain, 'size layout paint');
 assert.equal(rule('.lc-card,.lc-expanded-dialog,#lc-list,.lc-scroll').getPropertyValue('overflow-anchor'), 'none');
-assert.equal(rule('.lc-expanded-context').getPropertyValue('min-height'), '320px');
+assert.equal(rule('.lc-expanded-context').getPropertyValue('min-height'), '64px');
+
+// Higher-specificity title metrics beat hx-title's generated !important shorthand.
+const title = rule('html body .w-hero.lc-hero h1');
+assert.equal(title.getPropertyValue('font-size'),'24px');
+assert.equal(title.getPropertyValue('line-height'),'36px');
+assert.equal(title.overflow,'visible');
+assert.equal(rule('html body .w-hero.lc-hero h1::after').display,'none');
+assert.equal(rule('#lc-kidney-layers,#lc-transport-layers').getPropertyValue('min-height'),'44px');
+assert.equal(rule('#lc-pop-options,#lc-transport-options').getPropertyValue('min-height'),'0px');
+assert.equal(rule('#lc-pop-options[hidden],#lc-transport-options[hidden],#lc-kidney-layers .lc-pop-note[hidden],#lc-drive-legend[hidden]').display,'none');
+assert.equal(rule('#lc-app #lc-show .lc-show-choice').height,'72px');
+assert.equal(rule('#lc-app #lc-show .lc-chip').getPropertyValue('grid-template-rows'),'32px 24px');
+assert.equal(rule('#lc-app #lc-show .lc-linkbtn').getPropertyValue('min-height'),'44px');
+const desktop = [...sheet.cssRules].filter(r=>r.conditionText === '(min-width:1181px) and (pointer:fine)').at(-1);
+assert.ok(desktop);
+assert.match(desktop.cssText,/1600px/);
+assert.match(desktop.cssText,/minmax\(480px,1fr\)/);
+
+assert.equal(rule('#lc-population-layers').getPropertyValue('min-height'),'96px');
+assert.equal(rule('#lc-population-layers:has(#lc-drive-toggle[aria-checked="false"]) #lc-drive-note').display,'none');
+const desktopRules = [...desktop.cssRules];
+const desktopRule=s=>desktopRules.find(r=>r.selectorText===s).style;
+assert.equal(desktopRule('body:has(#lc-app)').getPropertyValue('--lc-hero-height'),'157px');
+assert.equal(desktopRule('.w-hero.lc-hero>.in').getPropertyValue('grid-template-rows'),'68px 44px auto');
+assert.equal(68+44+20+8+16+1,157);
+assert.ok(48+8+6<=68,'title plus underline fits its reserved row');
+for(const width of [1181,1440,1600,1920]) {
+ const container=Math.min(width-32,1600), right=320, gaps=24;
+ const left=Math.min(552,container-824);
+ assert.ok(container-left-right-gaps>=480,'expanded map minimum');
+}

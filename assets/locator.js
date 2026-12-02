@@ -338,7 +338,7 @@
   }
   function cardNextSteps(c) {
     var notes = {hd:"Confirm the schedule and shift. Ask about hepatitis results, latest labs, your dialysis prescription, and PhilHealth or HMO requirements.",pd:"Ask about PD training, supplies, follow-up, and the documents needed for enrollment. Confirm the contracted package and coverage.",kt:"Ask about referral and work-up documents and the PhilHealth contract. Confirm the coordinator’s contact and appointment process.",yakap:"Contact the clinic about registration steps and available services. Bring identification and ask which registration documents are required.",gamot:"Confirm dispensing requirements and medicine availability. Ask which ID and prescription to bring.","assist-local":"Confirm requirements and residency rules before traveling. Requirements: " + (c.requirements || c.req || "Not published. Ask the office which documents to bring.")};
-    return '<section class="lc-grp"><h3>Before you go</h3><ul>' + services(c).map(function(t) { return '<li>' + esc(notes[t]) + '</li>'; }).join("") + '</ul></section><div class="lc-tools" data-center="' + esc(c.id) + '"><button type="button" class="lc-btn" data-act="share">Share</button><button type="button" class="lc-btn" data-act="save-primary">Save as Primary</button><button type="button" class="lc-btn" data-act="save-backup">Save as Backup</button><button type="button" class="lc-linkbtn" data-act="connected">Connected help / Near this center</button></div>';
+    return '<section class="lc-grp lc-before"><h3>Before you go</h3><ul>' + services(c).map(function(t) { return '<li>' + esc(notes[t]) + '</li>'; }).join("") + '</ul></section><div class="lc-tools" data-center="' + esc(c.id) + '"><button type="button" class="lc-btn" data-act="share">Share</button><button type="button" class="lc-btn" data-act="save-primary">Save as Primary</button><button type="button" class="lc-btn" data-act="save-backup">Save as Backup</button><button type="button" class="lc-linkbtn" data-act="connected">Connected help / Near this center</button></div>';
   }
   function shareCenter(c) {
     var url = new URL(location.href); url.searchParams.set("c",c.id); url.searchParams.delete("card");
@@ -882,7 +882,7 @@
     if (state.here) c._d = isPrecise(c) && located(c) ? km(state.here, c) : null;
     // Financial assistance layer: stable hospital identity for its opt-in badge.
     el.card.dataset.centerId = c.id;
-    var base = expandedControls() + '<h2 class="lc-cn">' + esc(displayName(c)) + '</h2>' + (faEnabled ? '<div class="lc-fa-slot"></div>' : '') + '<p>' + services(c).map(function(t) { return '<span class="lc-service">' + esc(TYPE_NAMES[t]) + '</span>'; }).join("") + '</p>' + cardHtml(c) + (CFG.driveTime ? '<div class="lc-drive-slot">' + driveTimeNote(c) + '</div>' : '') + (CFG.driveTime ? '<p class="lc-drive-status">Drive-time areas: ' + (driveOn ? 'on' : 'available in Filters') + '. Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries. Source: openrouteservice 9.10 on OpenStreetMap (ODbL).</p>' : '') + '<div class="lc-expanded-context"></div>';
+    var base = '<h2 class="lc-cn">' + esc(displayName(c)) + '</h2>' + '<p>' + services(c).map(function(t) { return '<span class="lc-service">' + esc(TYPE_NAMES[t]) + '</span>'; }).join("") + '</p>' + cardHtml(c) + (CFG.driveTime ? '<div class="lc-drive-slot">' + driveTimeNote(c) + '</div>' : '') + (CFG.driveTime ? '<p class="lc-drive-status">Drive-time areas: ' + (driveOn ? 'on' : 'available in Filters') + '. Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries. Source: openrouteservice 9.10 on OpenStreetMap (ODbL).</p>' : '') + '<div class="lc-expanded-context"></div>';
     var templateKey = base + JSON.stringify([allowedTypes().map(function(t) { return state[t]; }), c._optional]);
     var cached = cardTemplates.get(templateKey);
     if (cached) el.card.replaceChildren(cached.content.cloneNode(true));
@@ -890,7 +890,27 @@
       el.card.innerHTML = base;
       (c._optional || []).filter(function(record) { return state[record._type] && (c._type ? state[c._type] : state.hd || c.z); }).forEach(function(record) { el.card.insertAdjacentHTML("beforeend", '<section class="lc-grp">' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace('id="lc-cn"', '') + '</section>'); });
       // Transport layer: card extension; data is requested only after opt-in.
-      el.card.insertAdjacentHTML("beforeend", '<div class="lc-grp lc-transport-card"></div>');
+      // Put asynchronous viewports after all stable content and before provenance.
+      el.card.insertAdjacentHTML("beforeend", (faEnabled ? '<div class="lc-fa-slot"></div>' : '') + '<div class="lc-grp lc-transport-card"></div>');
+      var actions = document.createElement("div"); actions.className = "lc-card-actions";
+      el.card.querySelectorAll('.lc-acts,.lc-dirs,.lc-tools').forEach(function(node) { actions.appendChild(node); });
+      actions.insertAdjacentHTML("beforeend", expandedControls());
+      var expandTools = actions.querySelector('.lc-expand-tools');
+      var save = actions.querySelector('[data-act="save-primary"]');
+      if (save) save.before(expandTools);
+      var correction = Array.from(actions.querySelectorAll('a')).concat(Array.from(el.card.querySelectorAll('a'))).find(function(link) { return link.textContent === 'Report a correction'; });
+      if (correction) el.card.appendChild(correction);
+      el.card.querySelectorAll('.lc-grp').forEach(function(section) {
+        var heading = (section.querySelector('h3') || {}).textContent || '';
+        if (heading === 'Directions') {
+          var note = section.querySelector('.lc-small');
+          if (note) actions.querySelector('.lc-dirs').after(note);
+        }
+        if (/^(Contact|Directions)$/.test(heading)) section.remove();
+      });
+      var before = el.card.querySelector('.lc-before');
+      el.card.insertBefore(actions, before || el.card.querySelector('.lc-expanded-context'));
+      el.card.querySelectorAll('.lc-src').forEach(function(node) { if (!node.closest('.lc-fa-slot')) el.card.appendChild(node); });
 
       Array.from(el.card.querySelectorAll(".lc-grp")).forEach(function(section) {
         if (section.textContent.length < 300 || section.classList.contains("lc-transport-card")) return;
@@ -898,6 +918,7 @@
         section.replaceWith(fold); fold.append(summary,section);
       });
       if (faEnabled) el.card.insertAdjacentHTML("beforeend", '<button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button>');
+      if (correction) el.card.appendChild(correction);
       var template = document.createElement("template");
       template.innerHTML = el.card.innerHTML;
       if (cardTemplates.size >= 12) cardTemplates.delete(cardTemplates.keys().next().value);

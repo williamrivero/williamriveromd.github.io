@@ -42,6 +42,19 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null) {
  assert.equal(t.getMemory().scrollTop,128); assert.equal(w.history.state.lcList.q,'Cebu');
  for(const root of [t.el.card]) {
   assert(root.querySelector('a.lc-call'));assert(root.querySelector('a.lc-directions'));
+  const precedes=(a,b)=>assert(a.compareDocumentPosition(b)&w.Node.DOCUMENT_POSITION_FOLLOWING);
+  const name=root.querySelector('.lc-cn'), badges=name.nextElementSibling;
+  assert(badges.querySelector('.lc-service'),'service badges immediately follow the name');
+  assert.equal(root.querySelectorAll('.lc-cardtop').length,1);
+  const actions=root.querySelector('.lc-card-actions'), checklist=root.querySelector('.lc-before');
+  precedes(actions,checklist);
+  for(const selector of ['.lc-fa-slot','.lc-transport-card','.lc-expanded-context']) {
+   const slot=root.querySelector(selector); if(slot) precedes(checklist,slot);
+  }
+  assert.equal(root.lastElementChild.textContent,'Report a correction');
+  precedes(root.querySelector('[data-act="share"]'),root.querySelector('[data-act="expand"]'));
+  precedes(root.querySelector('[data-act="expand"]'),root.querySelector('[data-act="save-primary"]'));
+
   assert.match(root.textContent,/Before you go/);assert.match(root.textContent,/hepatitis results/);
   assert(root.querySelector('[data-act="share"]'));assert(root.querySelector('[data-act="save-primary"]'));assert(root.querySelector('a[href^="mailto:"]'));
  }
