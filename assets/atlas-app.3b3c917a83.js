@@ -230,6 +230,35 @@
     savBtn.addEventListener('click', function () { rebuildSaved(); switchTab(SAV, savBtn); });
     cats.appendChild(savBtn);
   }
+  // Use the same thumbnail / title / summary rows as the other Atlas indexes.
+  // Reuse the generated category tiles so counts, images and descriptions stay current.
+  if (cats) cats.querySelectorAll('.tab-btn').forEach(function (btn) {
+    var match = (btn.getAttribute('onclick') || '').match(/switchTab\('([^']+)'/);
+    var tile = match && document.querySelector('.al-cat[data-tab="' + match[1] + '"]');
+    var count = btn.querySelector('.tab-count'), icon = btn.querySelector('svg');
+    var title = Array.from(btn.childNodes).filter(function (node) { return node.nodeType === 3; }).map(function (node) { return node.textContent; }).join('').trim();
+    var copy = document.createElement('span'); copy.className = 'atlas-index-copy';
+    var name = document.createElement('b'); name.textContent = title; copy.appendChild(name);
+    var summary = document.createElement('small');
+    summary.textContent = tile ? tile.querySelector('.al-cat-d').textContent : 'Your bookmarks on this device';
+    copy.appendChild(summary);
+    if (tile) {
+      var thumb = tile.querySelector('img').cloneNode(); thumb.className = 'atlas-index-thumb';
+      thumb.width = 52; thumb.height = 40; thumb.alt = ''; btn.appendChild(thumb);
+      if (icon) icon.remove();
+    } else if (icon) btn.appendChild(icon);
+    Array.from(btn.childNodes).forEach(function (node) { if (node.nodeType === 3) node.remove(); });
+    btn.appendChild(copy); if (count) btn.appendChild(count);
+  });
+  var clearSearch = document.querySelector('.atlas-search-clear');
+  if (input && clearSearch) {
+    function syncClear() { clearSearch.hidden = !input.value; }
+    input.addEventListener('input', syncClear);
+    var panelRender = window.renderCards;
+    window.renderCards = function () { panelRender(); syncClear(); };
+    clearSearch.addEventListener('click', function (e) { e.stopPropagation(); input.value = ''; renderCards(); input.focus(); });
+    syncClear();
+  }
   function favCount() { var c = $('ax-savcount'); if (c) c.textContent = favs().length; }
   favCount();
   function favState(it) {
