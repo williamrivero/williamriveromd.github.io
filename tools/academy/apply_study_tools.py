@@ -95,9 +95,16 @@ def block():
   <h2>Study tools in every module</h2>
   <p>Every module has the same tools for reading, listening and studying. The short video walks through a module from start to finish and shows each tool where you will find it; the cards below describe them one by one.</p>
 {explainer_embed.embed("study-tools", "tools-explainer")}
-<div class="tc-viz" role="group" aria-label="Study tools in every module"><p class="tc-viz-title">The tools at a glance</p><div class="tc-cards tc-two">
+<style id="tc-viz-acc-css">details.tc-viz-acc>summary{{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;}}
+details.tc-viz-acc>summary::-webkit-details-marker{{display:none;}}
+details.tc-viz-acc>summary::after{{content:"";width:9px;height:9px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s;}}
+details.tc-viz-acc[open]>summary::after{{transform:rotate(-135deg) translateY(-2px);}}
+details.tc-viz-acc[open]>summary{{margin-bottom:10px;}}
+details.tc-viz-acc>summary:focus-visible{{outline:2px solid var(--teal);outline-offset:4px;border-radius:4px;}}
+@media (prefers-reduced-motion:reduce){{details.tc-viz-acc>summary::after{{transition:none;}}}}</style>
+<details class="tc-viz tc-viz-acc" aria-label="Study tools in every module"><summary class="tc-viz-title">The tools at a glance</summary><div class="tc-cards tc-two">
 {cards}
-</div></div>
+</div></details>
 <div class="alert alert-amber"><div class="alert-icon">🚗</div><div class="alert-body"><p>{SAFETY}</p></div></div>
 <p>{PRIVACY}</p>
 </section>
