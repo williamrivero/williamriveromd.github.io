@@ -403,6 +403,11 @@ def main():
         worker = existing_worker.read_text()
         for ext, (url, _content) in ui_assets().items():
             worker = re.sub(r"/assets/calc-ui\.[0-9a-f]+\." + ext, lambda _m: url, worker)
+        # Use the published fingerprint map rather than the drug generator's
+        # process-local globals (which are empty in a calculator-only build).
+        data_map = json.loads((drug_dir / "data-v.json").read_text())
+        for name, value in [("DATA_URLS", sorted(data_map.values())), ("DMAP", data_map)]:
+            worker = re.sub(r"var " + name + r"=.*?;", lambda _m: "var " + name + "=" + json.dumps(value, sort_keys=True) + ";", worker, count=1)
         old_worker = existing_worker.read_text()
         if worker != old_worker:
             versionless = re.sub(r"var V='[^']+';", "var V='';", worker, count=1)
@@ -415,6 +420,11 @@ def main():
         for row in manifest["pages"]:
             if row[0] == "/drugs/scpwd-calculator":
                 row[1:] = [hashlib.sha1(raw).hexdigest()[:10], len(raw)]
+        existing_data = {row[0] for row in manifest["pages"]}
+        for url in sorted(data_map.values()):
+            if url not in existing_data:
+                f = REPO / url.lstrip("/")
+                manifest["pages"].append([url, url.rsplit(".", 2)[-2], f.stat().st_size])
         manifest["h"] = hashlib.sha1(json.dumps(manifest["pages"], separators=(",", ":")).encode()).hexdigest()[:12]
         write(manifest_path, json.dumps(manifest, separators=(",", ":")))
     print(f"Calculo: {len(texts)} pages · {len(changed)} file(s) {'would change' if a.check else 'changed'}")
