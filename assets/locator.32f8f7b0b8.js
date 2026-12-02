@@ -586,7 +586,7 @@
   function refreshMarkers() {
     if (map && mapReady && map.getSource("clinics")) map.getSource("clinics").setData(geojson());
   }
-  var overlayCredits = [], overlayKeys = [], overlayCallbacks = [], attrib = null;
+  var overlayCredits = [], overlayKeys = [], overlayCallbacks = [], attrib = null, attribFrame = null, attribText = null;
   function setOverlayCredit(key, html) {
     var i = overlayKeys.indexOf(key);
     if (i >= 0) { overlayKeys.splice(i, 1); overlayCredits.splice(i, 1); }
@@ -594,15 +594,24 @@
     setAttribution();
   }
   function setAttribution() {
-    if (!map) return;
-    if (attrib) map.removeControl(attrib);
-    var sources = (map.getStyle() || {}).sources || {};
-    var supplied = Object.keys(sources).some(function (key) { var source = map.getSource(key);
-      return /openstreetmap/i.test((source && source.attribution) || sources[key].attribution || ""); });
-    attrib = new window.maplibregl.AttributionControl({ compact: true,
-      customAttribution: [CFG.attribution].concat(supplied ? [] : [BASEMAP.credit], overlayCredits) });
-    map.addControl(attrib, "bottom-right");
+    if (!map || attribFrame !== null) return;
+    // MapLibre snapshots event listeners: removing a control during dispatch leaves
+    // its queued data handler with no _map. Rebuild only after dispatch completes.
+    attribFrame = window.requestAnimationFrame(function () {
+      attribFrame = null;
+      var sources = (map.getStyle() || {}).sources || {};
+      var supplied = Object.keys(sources).some(function (key) { var source = map.getSource(key);
+        return /openstreetmap/i.test((source && source.attribution) || sources[key].attribution || ""); });
+      var credits = [CFG.attribution].concat(supplied ? [] : [BASEMAP.credit], overlayCredits);
+      var text = JSON.stringify(credits);
+      if (attrib && text === attribText) return;
+      if (attrib) map.removeControl(attrib);
+      attrib = new window.maplibregl.AttributionControl({ compact: true, customAttribution: credits });
+      map.addControl(attrib, "bottom-right");
+      attribText = text;
+    });
   }
+
   function addOverlays() {
     // Overlay fill layers must use beforeId "clusters" so markers stay on top.
     overlayCallbacks.forEach(function (fn) { fn(map); });
@@ -798,7 +807,7 @@
     map.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
     setAttribution();
     // basemap fallback (Dec 2 2026): our R2 Protomaps tiles first; OpenFreeMap ONCE per page load if the style JSON fails,
-    // the pmtiles source errors, or no basemap tile arrives within CFG.fallbackMs. Never switches back (no loop).
+    // a basemap request fails, or no basemap tile arrives within CFG.fallbackMs. Never switches back (no loop).
     var canFallBack = !!CFG.fallback, fellBack = false, tileSeen = false, fbTimer = null;
     var OWN = { clinics: 1, zfac: 1, sel: 1, me: 1, pop: 1 };
     function fallBack() {
@@ -819,8 +828,18 @@
     map.on("error", function (e) {
       var msg = String(e && e.error && (e.error.message || e.error) || "");
       if (e && e.sourceId === "pop") { announce("Population areas could not load. Check your connection, then turn Population off and on to retry."); return; }
-      // a failed style JSON (no sourceId) or any error from a basemap source while our own tiles are in use
-      if (canFallBack && !(e && e.sourceId && OWN[e.sourceId])) { fallBack(); return; }
+      var err = e && e.error, sourceId = e && e.sourceId;
+      var transportFailure = !!(err && Number(err.status || err.statusCode) >= 400) ||
+        /failed to fetch|fetch failed|fetch error|network|failed to load|load failed|error loading|could not load|HTTP(?: error)?[ :]+[45]\d\d/i.test(msg);
+      // Fetch can itself throw TypeError; JavaScript/property-access errors are not basemap failures.
+      var scriptFailure = /cannot read|cannot set|undefined is|is not a function/i.test(msg) ||
+        (err && err.name === "TypeError" && !/fetch|network|load/i.test(msg));
+      var sources = (map.getStyle() || {}).sources || {};
+      var basemapFailure = sourceId && !OWN[sourceId] && Object.prototype.hasOwnProperty.call(sources, sourceId) && transportFailure;
+      var errorUrl = String(err && err.url || "");
+      var styleFailure = !sourceId && transportFailure &&
+        (errorUrl === styleUrl() || msg.indexOf(styleUrl()) >= 0 || /style(?:[ ._-]*json| JSON)|load(?:ing)? (?:the )?style/i.test(msg));
+      if (canFallBack && !scriptFailure && (styleFailure || basemapFailure)) { fallBack(); return; }
       if (!mapReady && !failed && /fetch|network|load/i.test(msg)) {
         failed = true; mapMessage("Map needs a connection. The list still works.");
       }
