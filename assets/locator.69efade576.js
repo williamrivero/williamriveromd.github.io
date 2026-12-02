@@ -1,4 +1,4 @@
-/* Find a Dialysis Unit (/dialysis-locator/, Dec 2 2026, Dr. Rivero). Source file: edit this, then run
+/* Find a Kidney Center (/kidney-centers/, Dec 2 2026, Dr. Rivero). Source file: edit this, then run
    python3 tools/locator/build_locator.py (it fingerprints this file as assets/locator.<hash>.js).
    The list is the complete, accessible view; the map (MapLibre GL JS, vendored) is an enhancement loaded after first
    paint. Everything runs in the browser: no search logging, and the visitor's location never leaves the device. */
@@ -9,7 +9,7 @@
   if (!cfgEl || !app) return;
   var CFG = JSON.parse(cfgEl.textContent);
   var BASEMAP = CFG.basemap;        // { mode, light, dark, pmtiles?, font, label } (see build_locator.py, TILES)
-  var SITE = "https://renalcarematters.com/dialysis-locator/";
+  var SITE = "https://renalcarematters.com/kidney-centers/";
   var COLORS = { P: "#1A6B72", G: "#2E6B3E", cluster: "#1F3864", sel: "#C55A11", kt: "#4B3280", pd: "#1F3864" };   // locked palette
   // PhilHealth Z Benefits kidney facilities (Dec 2 2026): their own layer, a purple diamond (kidney transplant) or a navy
   // square (peritoneal dialysis only); package names exactly as the PhilHealth list heads them
@@ -383,7 +383,7 @@
       var o = { center: [c.x, c.y], zoom: z, padding: mapPadding() };
       if (reduce) map.jumpTo(o); else map.easeTo(o);
     }
-    document.title = c.n + " · Find a Dialysis Unit";
+    document.title = c.n + " · Find a Kidney Center";
     return true;
   }
   function closeCard(fromHistory) {
@@ -761,7 +761,7 @@
     }).join("");
     var zs = res.some(function (c) { return c.z; }) && ZMETA ? " " + zSourceLine() : "";
     el.print.innerHTML = "<h1>Dialysis clinics: " + esc(el.count.textContent) + "</h1>" +
-      "<p>" + esc(sourceLine() + zs) + " Printed " + fmtDate(todayIso()) + " from renalcarematters.com/dialysis-locator. " +
+      "<p>" + esc(sourceLine() + zs) + " Printed " + fmtDate(todayIso()) + " from renalcarematters.com/kidney-centers. " +
       "Call ahead: many locations are approximate, and accreditation can change.</p>" +
       "<table><thead><tr><th>Clinic</th><th>Address</th><th>Phone and email</th><th>PhilHealth</th>" +
       (state.here ? "<th>Straight-line distance</th>" : "") + "</tr></thead><tbody>" + rows + "</tbody></table>";

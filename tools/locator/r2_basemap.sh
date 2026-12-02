@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Find a Dialysis Unit: self-hosted Protomaps basemap on Cloudflare R2 (tiles.renalcarematters.com).
+# Find a Kidney Center: self-hosted Protomaps basemap on Cloudflare R2 (tiles.renalcarematters.com).
 # Dr. Rivero approved this on Dec 2 2026. Until it is live, the page uses OpenFreeMap (TILES in build_locator.py).
 #
 # ONE-TIME SETUP IN THE CLOUDFLARE DASHBOARD (Dr. Rivero; nothing here creates accounts or buckets):

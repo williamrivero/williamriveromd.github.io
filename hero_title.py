@@ -25,7 +25,7 @@ PAGES = {
     "journal-club/index.html":         (".w-hero.jc-anim h1",      "#3b1d6e,#4B3280 45%,#1A6B72",                  "#d6c8f5,#b9a3e3 45%,#7fd6c4",            "#1f3864", "#fff",      True,  "clamp(40px,5.2vw,64px)"),
     "downloads/index.html":            (".w-hero.ho-anim h1",      "#6b4a00,#92710a 45%,#b45309",                  "#f3d27a,#e0a43a 45%,#fdba74",            "#3a2a06", "#fff",      True,  "clamp(40px,5.2vw,64px)"),   # Handouts (Dec 1 2026)
     "updates.html":                    (".w-hero h1",              "#7a5200,#b8860b 40%,#1a6b72",                  "#f3d27a,#e0a43a 45%,#7fd6c4",            "#1f3864", "#fff",      True,  "clamp(40px,5.2vw,64px)"),
-    "dialysis-locator/index.html":     (".w-hero.lc-hero h1",      "#0e4a50,#1a6b72 45%,#2e6b3e",                  "#7fd6c4,#8fd3d8 45%,#a8dcb4",            "#1f3864", "#fff",      True,  "clamp(40px,5.2vw,64px)"),   # Find a Dialysis Unit (Dec 2 2026)
+    "kidney-centers/index.html":     (".w-hero.lc-hero h1",      "#0e4a50,#1a6b72 45%,#2e6b3e",                  "#7fd6c4,#8fd3d8 45%,#a8dcb4",            "#1f3864", "#fff",      True,  "clamp(40px,5.2vw,64px)"),   # Find a Kidney Center (Dec 2 2026)
 }
 
 DARK = 'html[data-theme~="dark"]'

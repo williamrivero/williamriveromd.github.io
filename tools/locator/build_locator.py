@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find a Dialysis Unit (/dialysis-locator/, Dec 2 2026, Dr. Rivero): build the page.
+"""Find a Kidney Center (/kidney-centers/, Dec 2 2026, Dr. Rivero): build the page.
 
 Uses the general site shell (tools/academy/explainers/build_watch_pages.py shell(), like What's new and the Videos
 pages): standard header and menu, theme bootstrap, BASE_CSS tokens, footer and float controls. The landing title comes
@@ -7,7 +7,7 @@ from hero_title.py (patch_hero_wash.py TITLE_ONLY). The tool itself is assets/lo
 fingerprinted here; the clinic data comes from tools/locator/build_locator_data.py.
 
 Writes
-  dialysis-locator/index.html        the page
+  kidney-centers/index.html        the page
   assets/locator.<hash>.js / .css    fingerprinted copies of assets/locator.js / .css (old copies removed)
 
     python3 tools/locator/build_locator_data.py && python3 tools/locator/build_locator.py
@@ -23,16 +23,16 @@ sys.path.insert(0, str(REPO))
 import build_watch_pages as bw  # noqa: E402  (site shell)
 
 SITE = "https://renalcarematters.com"
-URL = f"{SITE}/dialysis-locator/"
-OUT = REPO / "dialysis-locator" / "index.html"
+URL = f"{SITE}/kidney-centers/"
+OUT = REPO / "kidney-centers" / "index.html"
 ASSETS = REPO / "assets"
-DATA_DIR = REPO / "dialysis-locator" / "data"
+DATA_DIR = REPO / "kidney-centers" / "data"
 REPORT_EMAIL = "admin@renalcarematters.com"
-TITLE = "Find a Dialysis Unit · Renal Care Matters"
-DESC = ("Map and list of the 1,012 PhilHealth-accredited freestanding dialysis clinics in the Philippines: search by city, "
-        "find units near you, call or email, and get directions. Also shows the hospitals PhilHealth contracts for kidney "
-        "transplant and PD First (Z Benefits). Free, with no sign-in.")
-OG_IMAGE = "images/og/dialysis-locator.jpg"      # TODO(images): share card from the Codex image job; falls back below
+TITLE = "Find a Kidney Center · Renal Care Matters"
+DESC = ("Find kidney centers in the Philippines: freestanding dialysis clinics accredited by PhilHealth, plus the "
+        "hospitals and clinics PhilHealth contracts for kidney transplant and peritoneal dialysis (Z Benefits). "
+        "Search the map and list, find centers near you, and get contacts and directions. Free, with no sign-in.")
+OG_IMAGE = "images/og/kidney-centers.jpg"      # TODO(images): share card from the Codex image job; falls back below
 OG_FALLBACK = "images/og/og-home-v2.jpg"
 
 # ── basemap: ONE place to switch tile hosting ──────────────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ def page(data_name, meta, js, css):
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
                    )   # locator.js appends the basemap credit ("Protomaps © OpenStreetMap" or "OpenFreeMap © OpenStreetMap")
     keys = ("mode", "pmtiles", "font", "light", "dark", "credit")
-    cfg = {"data": f"/dialysis-locator/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
+    cfg = {"data": f"/kidney-centers/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
            "basemap": {k: TILES[k] for k in keys}, "attribution": attribution,
            "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
     if TILES["mode"] == "r2":
@@ -129,9 +129,9 @@ def page(data_name, meta, js, css):
     pin = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">'
            '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>')
     hero = f"""<section class="w-hero lc-hero"><div class="in">
-<div class="w-tag">Connect &middot; Dialysis units</div>
-<h1>Find a Dialysis <em>Unit</em></h1>
-<p class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</p>
+<div class="w-tag">Connect &middot; Kidney centers</div>
+<h1>Find a Kidney <em>Center</em></h1>
+<p class="w-lead">Dialysis, peritoneal dialysis and transplant centers accredited by PhilHealth. The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</p>
 <div class="w-stats"><span class="w-stat"><b>{n:,}</b> clinics</span>{zstat}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
 </div></section>"""
     years = sorted({"2026", "2027", "2028"})
@@ -202,7 +202,7 @@ def page(data_name, meta, js, css):
 <div class="lc-toast" id="lc-toast" role="status" aria-live="polite"></div>
 </main>"""
     og = OG_IMAGE if (REPO / OG_IMAGE).exists() else OG_FALLBACK
-    jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": "Find a Dialysis Unit",
+    jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": "Find a Kidney Center",
                          "url": URL, "description": DESC, "applicationCategory": "HealthApplication", "operatingSystem": "Any",
                          "isAccessibleForFree": True, "inLanguage": "en",
                          "publisher": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE + "/"},
@@ -212,34 +212,34 @@ def page(data_name, meta, js, css):
 <meta name="description" content="{html.escape(DESC)}">
 <link rel="canonical" href="{URL}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Find a Dialysis Unit">
+<meta property="og:title" content="Find a Kidney Center">
 <meta property="og:description" content="{html.escape(DESC)}">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="{SITE}/{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Find a Dialysis Unit on renalcarematters.com">
+<meta property="og:image:alt" content="Find a Kidney Center on renalcarematters.com">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Find a Dialysis Unit">
+<meta name="twitter:title" content="Find a Kidney Center">
 <meta name="twitter:description" content="{html.escape(DESC)}">
 <meta name="twitter:image" content="{SITE}/{og}">
-<link rel="preload" href="/dialysis-locator/data/{data_name}" as="fetch" type="application/json" crossorigin>
+<link rel="preload" href="/kidney-centers/data/{data_name}" as="fetch" type="application/json" crossorigin>
 <script type="application/ld+json">{jsonld}</script>"""
     import hero_title
-    tcss = f'<style id="hx-title-css">{hero_title.css("dialysis-locator/index.html")}</style>\n'
+    tcss = f'<style id="hx-title-css">{hero_title.css("kidney-centers/index.html")}</style>\n'
     css_tags = f'<link rel="stylesheet" href="/assets/{css}">\n' + tcss
     cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
     tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
             f'<script src="/assets/{js}" defer></script>')
-    return bw.shell("dialysis-locator/index.html", head, css_tags, hero + "\n" + app, tail)
+    return bw.shell("kidney-centers/index.html", head, css_tags, hero + "\n" + app, tail)
 
 
 def main():
     check = "--check" in sys.argv
     data = sorted(DATA_DIR.glob("fdc.*.json"))
     if len(data) != 1:
-        sys.exit(f"expected one dialysis-locator/data/fdc.<hash>.json, found {len(data)}: run tools/locator/build_locator_data.py")
+        sys.exit(f"expected one kidney-centers/data/fdc.<hash>.json, found {len(data)}: run tools/locator/build_locator_data.py")
     meta = json.loads(data[0].read_text(encoding="utf-8"))["meta"]
     js, s1 = fingerprint(ASSETS / "locator.js", check)
     css, s2 = fingerprint(ASSETS / "locator.css", check)
@@ -251,7 +251,7 @@ def main():
         sys.exit(1 if stale else 0)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text, encoding="utf-8")
-    print(f"locator page: dialysis-locator/index.html ({js}, {css}, data {data[0].name}, {meta['count']} clinics, basemap {TILES['mode']})")
+    print(f"locator page: kidney-centers/index.html ({js}, {css}, data {data[0].name}, {meta['count']} clinics, basemap {TILES['mode']})")
 
 
 if __name__ == "__main__":

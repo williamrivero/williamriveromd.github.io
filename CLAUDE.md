@@ -2064,3 +2064,5 @@ block from the same `counts()` result, including in the existing sitemap workflo
 
 About retains a short link and redirects legacy `#why-free` and its eight topic fragments to the same
 fragments on `/why-free`; those IDs remain valid. Connect retains its “Why it's free” tile.
+
+Kidney Centers rename (Dec 2 2026): “Find a Dialysis Unit” at `/dialysis-locator/` became “Find a Kidney Center” at `/kidney-centers/`; 301 redirects preserve the old tool, data and Paratus URLs.

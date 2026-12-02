@@ -742,7 +742,7 @@ def build_hub():
     <div class="tc-card"><b><a href="{WORKSHEETS}">{len(WS)} printable worksheets</a></b>Goals and care team card, results questions, medicine list, meal plan, urgent help card, disruption plan, visit agenda and more. Print them blank; nothing is saved online.</div>
     <div class="tc-card"><b><a href="{C.TOOLKIT}">Patient and Care Partner Toolkit</a></b>Six small tools: results trend log, food label sodium counter, fluid counter, between-session weight gain, PhilHealth session counter, and a transplant medicine clock. You type your own team&rsquo;s numbers.</div>
     <div class="tc-card"><b><a href="{URGENT}">When to get urgent help</a></b>The warning signs and the 30-second call, on one page you can save for use with no signal.</div>
-    <div class="tc-card"><b><a href="/dialysis-locator/">Find a Dialysis Unit</a></b>A map and list of PhilHealth-accredited dialysis clinics, with phone numbers and directions, for travel, a move or a disaster.</div>
+    <div class="tc-card"><b><a href="/kidney-centers/">Find a Kidney Center</a></b>A map and list of PhilHealth-accredited dialysis clinics, with phone numbers and directions, for travel, a move or a disaster.</div>
     <div class="tc-card"><b><a href="{FACIL}">For nurses and educators</a></b>How to run the course, teach-back records, a referral form for supervised training, and seven practice stations.</div>
   </div>
 </section>

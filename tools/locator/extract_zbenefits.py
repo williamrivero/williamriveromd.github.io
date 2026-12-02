@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find a Dialysis Unit: extract the kidney rows of PhilHealth's Z Benefits contracted-facility list (Dec 2 2026).
+"""Find a Kidney Center: extract the kidney rows of PhilHealth's Z Benefits contracted-facility list (Dec 2 2026).
 
 Source (kept in data/locator/sources/, never published):
   "Contracted Health facilities for Z Benefit Packages as of September 30, 2026"

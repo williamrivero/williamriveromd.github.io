@@ -35,7 +35,7 @@
     calculators: { label: "Calculators", hint: "Clinical calculators",     icon: '<rect x="5" y="2.8" width="14" height="18.4" rx="2.2"/><path d="M8.5 6.8h7"/><path d="M8.6 11h.01M12 11h.01M15.4 11h.01M8.6 14.4h.01M12 14.4h.01M15.4 14.4h.01M8.6 17.8h.01M12 17.8h.01M15.4 17.8h.01" stroke-width="2.6"/>' },
     drugs:       { label: "Drug Index",  hint: "Philippine drug monographs",               icon: '<path d="M10.4 3.9a5 5 0 0 1 7.1 7.1l-6.9 6.9a5 5 0 0 1-7.1-7.1z"/><path d="m7 7.3 6.9 6.9"/>' },
     academy:     { label: "Academy",     hint: "Training for every role in kidney care", icon: '<path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11.2v4.6c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.6"/><path d="M21.5 9v5.5"/>' },
-    locator:     { label: "Find a Dialysis Unit", hint: "PhilHealth-accredited dialysis clinics: map, list, contacts", icon: '<path d="M12 21.5s-6.8-5.9-6.8-11.6a6.8 6.8 0 0 1 13.6 0c0 5.7-6.8 11.6-6.8 11.6z"/><path d="M12 7v5.6M9.2 9.8h5.6"/>' },   // Find a Dialysis Unit (Dr. Rivero, Dec 2 2026)
+    locator:     { label: "Kidney Centers", hint: "PhilHealth-accredited dialysis clinics: map, list, contacts", icon: '<path d="M12 21.5s-6.8-5.9-6.8-11.6a6.8 6.8 0 0 1 13.6 0c0 5.7-6.8 11.6-6.8 11.6z"/><path d="M12 7v5.6M9.2 9.8h5.6"/>' },   // Find a Kidney Center (Dr. Rivero, Dec 2 2026)
     whyfree:     { label: "Why it's free", hint: "A word from the author on funding, ties and accuracy", icon: '<path d="M4 4h16v13H8l-4 4z"/><path d="M8 8h8M8 12h6"/>' },
     about:       { label: "About",       hint: "Clinics, schedules and appointments", icon: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>' },
     emergency:   { label: "Emergency Readiness", hint: "Resuscitation and disaster training, quick cards", icon: '<path d="M2.5 12.5h4l2-5 3.5 10 2.5-7 1.5 2h5.5"/>' },
@@ -49,7 +49,7 @@
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Review",  items: [["drugs", 1], ["calculators", 1], ["handouts", 1]] },   // Handouts moved from Broaden (Dr. Rivero, Dec 1 2026: clinician and patient tools)
-    { id: "connect", title: "Connect", items: [["locator", 1], ["about", 0], ["review", 0], ["videos", 0], ["updates", 0], ["whyfree", 1]] }   // What's new (Dr. Rivero, Nov 30 2026); Find a Dialysis Unit first (Dec 2 2026)
+    { id: "connect", title: "Connect", items: [["locator", 1], ["about", 0], ["review", 0], ["videos", 0], ["updates", 0], ["whyfree", 1]] }   // What's new (Dr. Rivero, Nov 30 2026); Find a Kidney Center first (Dec 2 2026)
   ];
 
   function keyOf(href) {
@@ -66,7 +66,7 @@
     if (/^\/paratus(\/|$)/.test(p) || /^\/academy\/(emergency-readiness|emergency-cards|resuscitation-lab|disaster-preparedness)/.test(p)) return "emergency";
     if (/^\/academy(\/|$)/.test(p)) return "academy";
     if (/^\/why-free$/.test(p)) return "whyfree";
-    if (/^\/dialysis-locator(\/|$)/.test(p)) return "locator";   // Find a Dialysis Unit (Dec 2 2026)
+    if (/^\/kidney-centers(\/|$)/.test(p)) return "locator";   // Find a Kidney Center (Dec 2 2026)
     if (/^\/about$/.test(p)) return "about";
     if (/^\/review(-admin)?$/.test(p)) return "review";
     if (/^\/watch(\/|$)/.test(p)) return "videos";
@@ -92,7 +92,7 @@
   hrefs.journal = "/journal-club/";
   hrefs.handouts = "/downloads/";                         // menu only: the Handouts landing page (Dr. Rivero, Dec 1 2026; was /guides/#sec-downloads)                     // menu only (Dr. Rivero, Nov 30 2026)
   hrefs.whyfree = "/why-free";
-  hrefs.locator = "/dialysis-locator/";                 // Find a Dialysis Unit, menu only (Dr. Rivero, Dec 2 2026)
+  hrefs.locator = "/kidney-centers/";                 // Find a Kidney Center, menu only (Dr. Rivero, Dec 2 2026)
   hrefs.updates = "/updates";                           // What's new, menu only (Dr. Rivero, Nov 30 2026)
   hrefs.videos = "/watch/";                             // menu only (Dr. Rivero, Nov 29 2026)
   hrefs.emergency = "/academy/emergency-readiness";     // menu only (Dr. Rivero, Nov 28 2026)
@@ -306,7 +306,7 @@
       "@media screen{",
       outer.join(",") + "{" + OUT + "}",
       inner.join(",") + "{" + IN + "}",
-      // Find a Dialysis Unit (Dec 2 2026): on phones the map and its bottom sheet run edge to edge (the frame's body>main edge is lifted)
+      // Find a Kidney Center (Dec 2 2026): on phones the map and its bottom sheet run edge to edge (the frame's body>main edge is lifted)
       "@media (max-width:640px){html:has(#lc-app) body>main.lc-main{padding-left:0!important;padding-right:0!important}}",
       // Atlas pull tabs (atlas-tools.js) need a 42 px gutter on tablets: keep whichever is wider
       A + " body>.atl-gut-l{padding-left:max(42px,var(--rc-edge))!important}" + A + " body>.atl-gut-r{padding-right:max(42px,var(--rc-edge))!important}",

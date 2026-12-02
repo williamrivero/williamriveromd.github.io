@@ -153,7 +153,7 @@
     box.setAttribute('aria-label', 'Paratus: install and download'); box.setAttribute('aria-hidden', 'true');
     box.innerHTML =
       '<h2><img src="/images/app/paratus-192.png" alt="">Paratus: ready without signal<button type="button" class="pa-x-close" aria-label="Close">&times;</button></h2>'
-      + '<p class="pa-lead">Paratus (Latin for &ldquo;ready&rdquo;) keeps the Emergency Quick Cards, the Dialysis Team Resuscitation Lab, Disaster Preparedness, the Megacode Practice Lab, the Disaster Drills and <a href="/paratus/dialysis-locator">Find a Dialysis Unit</a> (the clinic list and contacts; its map needs signal) on this device, for a code, a typhoon or a power cut with no signal. It is separate from Schola, the Academy app.</p>'
+      + '<p class="pa-lead">Paratus (Latin for &ldquo;ready&rdquo;) keeps the Emergency Quick Cards, the Dialysis Team Resuscitation Lab, Disaster Preparedness, the Megacode Practice Lab, the Disaster Drills and <a href="/paratus/kidney-centers">Find a Kidney Center</a> (the clinic list and contacts; its map needs signal) on this device, for a code, a typhoon or a power cut with no signal. It is separate from Schola, the Academy app.</p>'
       + '<div class="pa-grid">'
       + '<div class="pa-card"><h3>1. Install</h3><p data-pa="hint">Adds a Paratus icon to your home screen or desktop. It opens full screen.</p>'
       + (inApp ? '' : '<a class="pa-open-app" href="/paratus/">Open Paratus</a>')
