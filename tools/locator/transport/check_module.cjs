@@ -1,5 +1,5 @@
 /* Lifecycle checks with a DOM and a MapLibre interface double; no remote services. */
-const {JSDOM} = require('../../../work/transport/node_modules/jsdom');
+const {JSDOM} = require('jsdom');
 const fs = require('fs');
 const assert = require('node:assert/strict');
 const dom = new JSDOM('<div id="lc-layers"><div id="lc-transport-layers"></div></div><div class="lc-transport-card"></div>', {runScripts:'outside-only',url:'https://renalcarematters.com/kidney-care/'});
@@ -25,9 +25,10 @@ const card=q=>w.dispatchEvent(new w.CustomEvent('rcm:locator-card',{detail:{id:'
  card('barangay');assert.match(w.document.querySelector('.lc-transport-card').textContent,/Confirm the center's exact location/);
  card('facility');assert.equal(requests.length,0);assert.match(w.document.querySelector('.lc-transport-card').textContent,/Check nearby transport/);
  const toggle=w.document.querySelector('#lc-transport-toggle');
+ assert.equal(toggle.getAttribute('role'),'switch'); assert.equal(toggle.getAttribute('aria-checked'),'false');
  pending=true;toggle.click();assert.match(w.document.querySelector('[role=status]').textContent,/Loading/);toggle.click();await tick();assert.ok(aborted);assert.equal(sources.size,0);
  pending=false;toggle.click();await tick();await tick();
- assert.equal(sources.size,1);assert.equal(layers.size,11);assert.match(credit,/2026-12-01/);
+ assert.equal(toggle.getAttribute('aria-checked'),'true'); assert.equal(sources.size,1);assert.equal(layers.size,11);assert.match(credit,/2026-12-01/);
  let content=w.document.querySelector('.lc-transport-card');assert.match(content.textContent,/Station <script>/);assert.equal(content.querySelector('script'),null);assert.match(content.textContent,/130 m/);
  assert.match(content.textContent,/Routes, schedules and accessibility are not confirmed/);
  toggle.click();assert.equal(sources.size,0);assert.equal(layers.size,1);assert.equal(credit,null);

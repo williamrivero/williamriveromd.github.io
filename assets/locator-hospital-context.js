@@ -12,12 +12,12 @@
   if (controls) {
     var wrap = document.createElement("div"); wrap.className = "lc-layer";
     var toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "lc-chip";
-    toggle.textContent = "Hospital info"; toggle.setAttribute("aria-pressed", "false");
+    toggle.textContent = "Hospital info"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", "false");
     var note = document.createElement("p"); note.className = "lc-pop-note"; note.hidden = true;
     note.textContent = "Level 1–3 · Government / Private. PhilHealth · Sep 30, 2026; checked Dec 2, 2026. Coverage: matched accredited hospitals only; classification does not establish dialysis services. Select a hospital to see its information.";
     wrap.append(toggle, note); controls.appendChild(wrap);
     toggle.addEventListener("click", function () {
-      enabled = !enabled; toggle.setAttribute("aria-pressed", String(enabled)); note.hidden = !enabled;
+      enabled = !enabled; toggle.setAttribute("aria-checked", String(enabled)); note.hidden = !enabled;
       var slot = document.getElementById("lc-hospital-context"); if (slot) slot.hidden = !enabled;
       window.dispatchEvent(new CustomEvent("lc:hospital-info"));
     });

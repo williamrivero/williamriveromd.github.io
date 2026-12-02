@@ -102,7 +102,7 @@
     var slot = document.getElementById("lc-transport-layers");
     if (!slot || document.getElementById("lc-layers").hidden || document.getElementById("lc-transport-toggle")) return;
     toggle = el("button", "Transport", "lc-chip"); toggle.id = "lc-transport-toggle"; toggle.type = "button";
-    toggle.setAttribute("aria-pressed", "false"); toggle.setAttribute("aria-controls", "lc-transport-options");
+    toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", "false"); toggle.setAttribute("aria-controls", "lc-transport-options");
     options = el("div"); options.id = "lc-transport-options"; options.hidden = true;
     var legend = el("div", "", "lc-transport-legend"); legend.setAttribute("aria-label", "Transport legend");
     Object.keys(modes).forEach(function (mode) {
@@ -115,7 +115,7 @@
     var wrapper = el("div", "", "lc-layer"); wrapper.append(toggle, options); slot.appendChild(wrapper);
     toggle.addEventListener("click", function () {
       on = !on; renderCard(); generation++; var request = generation;
-      toggle.setAttribute("aria-pressed", String(on)); options.hidden = !on;
+      toggle.setAttribute("aria-checked", String(on)); options.hidden = !on;
       if (controller) controller.abort();
       if (!on) { remove(); credit(); return; }
       say("Loading transport…");

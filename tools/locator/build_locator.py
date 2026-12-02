@@ -54,6 +54,7 @@ TILES_OPENFREEMAP = {
     "about": ('<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, until this site&rsquo;s own '
               '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> basemap goes live'),
 }
+DRIVE_TIME_URL = "https://tiles.renalcarematters.com/ph-drivetime-2026-12-03.pmtiles"
 POPULATION_URL = "https://tiles.renalcarematters.com/ph-popcen2024-areas-2026-12-02.pmtiles"
 STYLE_VERSION = "2026-12-03"
 BASEMAP_VERSION = "2026-12-02"  # must match VERSION in tools/locator/r2_basemap.sh
@@ -139,7 +140,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
            "basemap": {k: TILES[k] for k in keys}, "attribution": attribution.rstrip(" ·"),
            "financialAssistance": False, "phase3": PHASE_3_ENABLED, "optional": optional or {},
            "subtitleFuture": SUBTITLE_FUTURE,
-           "population": POPULATION_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
+           "population": POPULATION_URL, "driveTime": DRIVE_TIME_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
     hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
     if len(hospital_data) != 1:

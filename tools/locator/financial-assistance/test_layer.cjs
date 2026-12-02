@@ -23,7 +23,7 @@ const map = {
 };
 const document = { readyState: 'complete', getElementById: id => nodes[id] || null, createElement() { const element = node(); Object.defineProperty(element, 'innerHTML', { set(html) { for (const match of html.matchAll(/id="([^"]+)"/g)) nodes[match[1]] = node(); } }); return element; } };
 const context = { document, AbortController, MutationObserver: class { observe() {} },
-  window: { RCMLocator: { onLayers(fn) { callback = fn; fn(map); }, setOverlayCredit(k, v) { credits[k] = v; } } },
+  window: { RCMLocator: { financialAssistance: true, onLayers(fn) { callback = fn; fn(map); }, setOverlayCredit(k, v) { credits[k] = v; } } },
   async fetch(url, opts) {
     assert.equal(opts.signal.aborted, false); requests.push(url);
     return { ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(data, path.basename(url)), 'utf8')) };
@@ -47,6 +47,7 @@ async function settle() { await new Promise(resolve => setImmediate(resolve)); }
   assert.equal(credits['financial-assistance'], null);
   context.fetch = normalFetch;
   await nodes['lc-fa-toggle'].click(); await settle();
+  assert.equal(nodes['lc-fa-toggle'].attributes['aria-checked'], 'true');
   assert.equal(requests[0].endsWith('/manifest.json'), true);
   assert.equal(requests.some(url => url.includes('/120-16.')), false, 'NCR view does not load Benguet shard');
   assert.equal(sources.get('financial-assistance').data.features.length, 24);

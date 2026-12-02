@@ -127,7 +127,7 @@
     } finally { if (token === generation) options.setAttribute("aria-busy", "false"); }
   }
   async function toggle() {
-    enabled = !enabled; button.setAttribute("aria-pressed", String(enabled)); options.hidden = !enabled;
+    enabled = !enabled; button.setAttribute("aria-checked", String(enabled)); options.hidden = !enabled;
     cancel();
     if (!enabled) {
       if (popup) popup.remove();
@@ -158,7 +158,7 @@
     slot.hidden = false;
     var wrapper = document.createElement("div");
     wrapper.className = "lc-layer lc-fa";
-    wrapper.innerHTML = '<button type="button" class="lc-chip" id="lc-fa-toggle" aria-pressed="false" aria-controls="lc-fa-options">Financial assistance</button>' +
+    wrapper.innerHTML = '<button type="button" class="lc-chip" id="lc-fa-toggle" role="switch" aria-checked="false" aria-controls="lc-fa-options">Financial assistance</button>' +
       '<div id="lc-fa-options" hidden><div class="lc-pop-legend" aria-label="Financial assistance legend">' +
       '<span><i class="lc-fa-key dswd"></i>DSWD office</span><span><i class="lc-fa-key pcso"></i>PCSO branch</span>' +
       '<span><i class="lc-fa-key malasakit"></i>Malasakit Center / hospital badge</span></div>' +

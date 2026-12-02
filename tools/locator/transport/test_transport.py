@@ -25,7 +25,7 @@ class TransportTests(unittest.TestCase):
         <relation id="5"><member type="node" ref="2" role="stop"/>
         <member type="way" ref="4" role=""/><tag k="type" v="route"/>
         <tag k="route" v="share_taxi"/></relation></osm>'''
-        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[3] / 'work/transport') as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / 'fixture.osm'
             p.write_text(xml)
             routes = Routes(); routes.apply_file(str(p))

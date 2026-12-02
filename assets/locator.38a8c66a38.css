@@ -355,8 +355,6 @@ body:has(#lc-app) .atl-tab{touch-action:none;padding-left:max(9px,env(safe-area-
 .lc-app{overflow:clip}
 
 /* Equal Show choices; the check and outline retain state in E-paper. */
-#lc-show{display:grid;grid-template-columns:1fr;gap:4px}
-.lc-show-choice{display:flex;align-items:center;gap:4px;min-height:44px}
 #lc-show .lc-chip{flex:1;text-align:left;min-height:44px;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit}
 #lc-show .lc-chip[aria-pressed="true"]{background:var(--lc-accent,#1a6b72);color:#fff;border-color:var(--lc-accent,#1a6b72);font-weight:700}
 .lc-show-choice .lc-linkbtn,.lc-fa-choice button{min-width:44px;min-height:44px}
@@ -377,12 +375,27 @@ html[data-shade="epaper"] #lc-show .lc-chip[aria-pressed="false"]{background:#ff
 #lc-key-content .lc-fa-key,#lc-key-content .k-yakap,#lc-key-content .k-gamot{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:18px;height:18px;color:#fff;font:700 11px/1 system-ui;border:1px solid currentColor;transform:none}
 
 .lc-marker-icon{width:16px;height:16px;flex:0 0 16px;vertical-align:middle;overflow:visible}
-#lc-show{display:flex;flex-wrap:wrap;gap:4px}
-.lc-show-choice{max-width:100%;flex:1 1 auto;gap:0}
-#lc-show .lc-chip{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;padding:5px;min-width:0}
-#lc-show .lc-chip:before{flex:0 0 10px;width:10px}
-.lc-show-choice .lc-linkbtn{padding:2px;font-size:12px}
 #lc-key-content>span{display:flex;align-items:center;gap:6px}
 html[data-shade=epaper] .lc-marker-icon{filter:grayscale(1)}
 
 .lc-scroll{overflow-anchor:none}
+
+/* Equal Show cells fit the drawer itself, including the pinned desktop panel. */
+#lc-show{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;align-items:stretch}
+.lc-show-choice{display:grid;grid-template-rows:1fr 44px;min-width:0;max-width:none;gap:0}
+#lc-show .lc-chip{display:grid;grid-template-columns:10px 16px minmax(0,1fr);grid-template-rows:1fr auto;gap:4px;min-height:80px;width:100%;white-space:normal;text-align:left;padding:8px;align-items:center}
+#lc-show .lc-chip:before{grid-column:1;grid-row:1 / 3}
+#lc-show .lc-marker-icon{grid-column:2;grid-row:1 / 3}
+#lc-show .lc-show-label{grid-column:3;grid-row:1;overflow-wrap:anywhere}
+#lc-show .lc-show-count{grid-column:3;grid-row:2;font-variant-numeric:tabular-nums}
+.lc-show-choice .lc-linkbtn{width:100%;min-height:44px;text-decoration:underline;border:1px solid var(--border);border-radius:0 0 9px 9px;background:var(--card);color:var(--text)}
+/* Native buttons supply Space/Enter activation; checked state is always visible. */
+.lc-layers button[role="switch"]{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:none}
+.lc-layers button[role="switch"]:after{content:"";flex:none;width:36px;height:22px;box-sizing:border-box;border:2px solid currentColor;border-radius:20px;background:radial-gradient(circle at 8px 9px,currentColor 0 6px,transparent 6.5px)}
+.lc-layers button[role="switch"][aria-checked="true"]:after{background:radial-gradient(circle at 24px 9px,currentColor 0 6px,transparent 6.5px);color:var(--teal)}
+.lc-layers button[role="switch"]:focus-visible,.lc-show-choice button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+html[data-shade="epaper"] .lc-layers button[role="switch"]:after{color:#111}
+#lc-drive-legend{display:flex;flex-wrap:wrap;gap:8px}
+#lc-drive-legend[hidden]{display:none}
+#lc-drive-legend span{display:flex;align-items:center;gap:4px}
+#lc-drive-legend i{width:18px;height:14px;border:1px solid currentColor}
