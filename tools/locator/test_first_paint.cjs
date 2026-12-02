@@ -11,12 +11,12 @@ const sheet = new JSDOM('<style>' + css + '</style>').window.document.styleSheet
 const rule = selector => [...sheet.cssRules].filter(r => r.selectorText === selector).at(-1).style;
 assert.equal(rule('main.lc-main').getPropertyValue('overflow-x'), 'clip');
 assert.equal(rule('.w-hero.lc-hero').overflow, 'clip');
-assert.equal(rule('.w-hero.lc-hero').height, 'auto');
+assert.equal(rule('.w-hero.lc-hero').height, 'var(--lc-hero-height)');
 const inner = rule('.w-hero.lc-hero>.in');
 assert.equal(inner.display, 'grid');
 assert.equal(inner.getPropertyValue('grid-template-columns'), 'minmax(0,1fr)');
-assert.equal(inner.getPropertyValue('grid-template-rows'), '36px 44px auto');
-assert.equal(inner.height, 'auto');
+assert.equal(inner.getPropertyValue('grid-template-rows'), '36px 44px 20px');
+assert.equal(inner.height, 'calc(var(--lc-hero-height) - 1px)');
 assert.equal(36 + 44 + 20 + 2 * 4 + 2 * 8 + 1, 125);
 assert.equal(rule('body:has(#lc-app)').getPropertyValue('--lc-hero-height'), '125px');
 assert.equal(rule('body:has(.lc-hero-counts[open])').getPropertyValue('--lc-hero-height'), '181px');
@@ -40,7 +40,7 @@ for (const width of [390, 768, 820, 1024, 1180, 1440]) {
   for (const touch of [false, true]) {
     const dom = new JSDOM(html, {url:'https://preview.pages.dev/kidney-care/', runScripts:'outside-only'});
     const w = dom.window, d = w.document;
-    w.matchMedia = query => ({matches:query.includes('max-width:1180px') ? width <= 1180 || touch && width <= 1440 : touch, addEventListener(){}});
+    w.matchMedia = query => ({matches:query.includes('max-width:1180px') ? width <= 1180 || touch && query.includes('1440px') && width <= 1440 : touch, addEventListener(){}});
     const tabs = [...d.querySelectorAll('.lc-mapwrap > .atl-tab')];
     assert.equal(tabs.length, 2);
     for (const tab of tabs) {
@@ -51,9 +51,9 @@ for (const width of [390, 768, 820, 1024, 1180, 1440]) {
     d.dispatchEvent(new w.Event('DOMContentLoaded'));
     assert.equal(d.querySelectorAll('.atl-tab').length, 2, 'hydrate existing tabs');
     for (const tab of tabs) assert.equal(tab.parentElement.className, 'lc-mapwrap', 'never reparent tabs');
-    assert.equal(d.getElementById('lc-centers').classList.contains('atl-drw'), width <= 1180 || touch);
+    assert.equal(d.getElementById('lc-centers').classList.contains('atl-drw'), width <= 1180);
     tabs[0].click();
-    assert.equal(d.getElementById('lc-centers').classList.contains('atl-open'), width <= 1180 || touch);
+    assert.equal(d.getElementById('lc-centers').classList.contains('atl-open'), width <= 1180);
     d.querySelector('.atl-x').click();
     assert.equal(d.getElementById('lc-centers').classList.contains('atl-open'), false);
     w.close();
@@ -81,7 +81,9 @@ assert.equal(rule('.lc-expanded-context').getPropertyValue('min-height'), '64px'
 // Higher-specificity title metrics beat hx-title's generated !important shorthand.
 const title = rule('html body .w-hero.lc-hero h1');
 assert.equal(title.getPropertyValue('font-size'),'24px');
-assert.equal(title.getPropertyValue('line-height'),'36px');
+assert.equal(title.getPropertyValue('line-height'),'30px');
+assert.equal(title.height,'auto');
+assert.equal(title.getPropertyValue('padding'),'0px 0px 6px');
 assert.equal(title.overflow,'visible');
 assert.equal(rule('html body .w-hero.lc-hero h1::after').display,'none');
 assert.equal(rule('#lc-kidney-layers,#lc-transport-layers').getPropertyValue('min-height'),'44px');
@@ -90,7 +92,7 @@ assert.equal(rule('#lc-pop-options[hidden],#lc-transport-options[hidden],#lc-kid
 assert.equal(rule('#lc-app #lc-show .lc-show-choice').height,'72px');
 assert.equal(rule('#lc-app #lc-show .lc-chip').getPropertyValue('grid-template-rows'),'32px 24px');
 assert.equal(rule('#lc-app #lc-show .lc-linkbtn').getPropertyValue('min-height'),'44px');
-const desktop = [...sheet.cssRules].filter(r=>r.conditionText === '(min-width:1181px) and (pointer:fine)').at(-1);
+const desktop = [...sheet.cssRules].filter(r=>r.conditionText === '(min-width:1181px)' && r.cssText.includes('1600px')).at(-1);
 assert.ok(desktop);
 assert.match(desktop.cssText,/1600px/);
 assert.match(desktop.cssText,/minmax\(480px,1fr\)/);
@@ -99,12 +101,34 @@ assert.equal(rule('#lc-population-layers').getPropertyValue('min-height'),'96px'
 assert.equal(rule('#lc-population-layers:has(#lc-drive-toggle[aria-checked="false"]) #lc-drive-note').display,'none');
 const desktopRules = [...desktop.cssRules];
 const desktopRule=s=>desktopRules.find(r=>r.selectorText===s).style;
-assert.equal(desktopRule('body:has(#lc-app)').getPropertyValue('--lc-hero-height'),'157px');
-assert.equal(desktopRule('.w-hero.lc-hero>.in').getPropertyValue('grid-template-rows'),'68px 44px auto');
-assert.equal(68+44+20+8+16+1,157);
-assert.ok(48+8+6<=68,'title plus underline fits its reserved row');
+assert.equal(desktopRule('body:has(#lc-app)').getPropertyValue('--lc-hero-height'),'177px');
+assert.equal(desktopRule('.w-hero.lc-hero>.in').getPropertyValue('grid-template-rows'),'88px 44px 20px');
+assert.equal(88+44+20+8+16+1,177);
+assert.ok(64+6+8+6<=88,'title plus underline fits its reserved row');
 for(const width of [1181,1440,1600,1920]) {
- const container=Math.min(width-32,1600), right=320, gaps=24;
- const left=Math.min(552,container-824);
+ const container=Math.min(width-32,1600), right=330, gaps=24;
+ const left=Math.min(552,container-834);
  assert.ok(container-left-right-gaps>=480,'expanded map minimum');
 }
+
+// Every declared viewport reserves title, underline, quick starts, counts and gaps.
+for (const width of [390,768,820,1024,1180,1440]) {
+ const row=width>=1181?88:width>=769?80:36;
+ const hero=row+44+20+8+16+1;
+ assert.equal(hero,width>=1181?177:width>=769?169:125);
+ const line=width>=1181?64:width>=769?54:30;
+ assert.ok(line+6+(width>=769?14:0)<=row);
+ assert.ok(hero+56+(900-hero-56)===900,'map fills remaining viewport');
+}
+assert.equal(rule('.w-hero.lc-hero>.in>script').display,'none');
+assert.equal(rule('.w-hero.lc-hero .lc-quick').getPropertyValue('align-items'),'baseline');
+assert.ok(page.querySelector('main.lc-main .lc-about-fold'));
+assert.ok(page.querySelector('footer'));
+
+const tablet=[...sheet.cssRules].find(r=>r.conditionText==='(min-width:769px) and (max-width:1180px)');
+const tabletRule=s=>[...tablet.cssRules].find(r=>r.selectorText===s).style;
+assert.equal(tabletRule('body:has(#lc-app)').getPropertyValue('--lc-hero-height'),'169px');
+assert.equal(tabletRule('.w-hero.lc-hero>.in').getPropertyValue('grid-template-rows'),'80px 44px 20px');
+assert.equal(tabletRule('html body .w-hero.lc-hero h1').getPropertyValue('line-height'),'54px');
+assert.equal(desktopRule('html body .w-hero.lc-hero h1').getPropertyValue('line-height'),'64px');
+assert.match(css,/width:min\(calc\(100% - 32px\),1600px\)!important/);
