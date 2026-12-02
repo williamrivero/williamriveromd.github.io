@@ -6288,6 +6288,15 @@ def main():
         for f in list(out_dir.glob("drugdb.*.css")) + list(out_dir.glob("drugdb.*.js")):
             if "/drugs/" + f.name not in (da["css_url"], da["js_url"]):
                 f.unlink()
+        # Dec 2 2026: the static supplement brand pages the file budget no longer rebuilds still load drugdb.<hash>.css|js;
+        # point them at the current pair, or every DRUG_CSS / DRUG_JS change leaves them on pruned files (it happened: 445
+        # pages on a missing stylesheet). Asset names are outside the content hash, so no page is re-dated.
+        _fp = re.compile(r"/drugs/drugdb\.[0-9a-f]{10}\.(css|js)")
+        for f in sorted((out_dir / "supplements").glob("*.html")):
+            s = f.read_text(encoding="utf-8")
+            n = _fp.sub(lambda m: da["css_url"] if m.group(1) == "css" else da["js_url"], s)
+            if n != s:
+                f.write_text(n, encoding="utf-8")
     va = v2_assets()
     if va["css"] and va["js"]:
         for k in ("css", "js"):
