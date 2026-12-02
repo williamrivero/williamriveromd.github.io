@@ -42,14 +42,16 @@
   // ── Overlay elements (lazily created) ──────────────────────────────────────
   var overlay, lbImg, lbDesc, lbAbbrevs, lbCapPanel;
 
-  // Prefer currentSrc — the URL the browser actually loaded (WebP when the
+  // A figure may opt into a dedicated full-screen source (e.g. a desktop SVG
+  // paired with a stacked phone graphic). Otherwise prefer currentSrc — the
+  // URL the browser actually loaded (WebP when the
   // <picture> declared one) — over the src attribute (which is the PNG
   // fallback). Using src would trigger a fresh full-size PNG download even
   // though the WebP is already in the browser's memory cache; that made the
   // lightbox visibly slow and doubled the bandwidth. currentSrc reuses the
   // exact resource the guide already rendered, so the lightbox is instant.
   function bestSrc(img) {
-    return img.currentSrc || img.getAttribute('src') || '';
+    return img.getAttribute('data-lightbox-src') || img.currentSrc || img.getAttribute('src') || '';
   }
 
   // Text extraction that honours the site's [data-lang].lang-hidden rule
@@ -130,9 +132,8 @@
   function openLB(img) {
     buildOverlay();
 
-    // Use the same resource the browser already loaded (bestSrc → currentSrc
-    // when available) so opening the lightbox is a cache hit and adds zero
-    // extra bytes. decoding=async + fetchpriority=high tell the browser this
+    // Use the optional full-screen source, otherwise the already-loaded resource.
+    // decoding=async + fetchpriority=high tell the browser this
     // paint is now the priority, without blocking the click.
     lbImg.decoding = 'async';
     lbImg.fetchPriority = 'high';

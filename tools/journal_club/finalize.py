@@ -35,7 +35,7 @@ SHARE_TAG = '<script defer src="/assets/share-buttons.js"></script>'
 
 # ---- image lightbox (Dec 2 2026): appraisal figures open in assets/image-lightbox.js; its overlay CSS lives in the
 # guides' MASTER_CSS, which Journal Club pages do not load, so it is copied here (from patch_master_css.py).
-LB_TAG = '<script defer src="/assets/image-lightbox.js"></script>'
+LB_TAG = '<script defer src="/assets/image-lightbox.js?v=20261202-calm"></script>'
 LB_CSS = """.jc-fig img{cursor:zoom-in;}
 .jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
 .jc-fig .fig-abbrevs{display:none;}
@@ -187,6 +187,7 @@ def process(p: Path, n_appraisals: int) -> bool:
     if SHARE_TAG not in s:
         s = s.replace('</body>', SHARE_TAG + '\n</body>', 1)
     if p.name != "index.html" and '<figure' in s:
+        s = s.replace('/assets/image-lightbox.js"', '/assets/image-lightbox.js?v=20261202-calm"')
         s = re.sub(r'<style id="jc-lb-css">.*?</style>\n', '', s, flags=re.S)
         s = s.replace('</head>', f'<style id="jc-lb-css">\n{LB_CSS}\n</style>\n</head>', 1)
         if LB_TAG not in s:

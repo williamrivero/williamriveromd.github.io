@@ -108,7 +108,7 @@ D = {
     "achieve-alchemist-spironolactone-dialysis": dict(
         design='Two double-blind, placebo-controlled randomized trials with open-label run-in periods (ACHIEVE: 2,538 patients on maintenance dialysis in 12 countries, median 1.8 years; ALCHEMIST: 644 patients on hemodialysis in France, Belgium and Monaco, median 32.6 months), plus an updated meta-analysis of double-blind MRA trials in hemodialysis.',
         lens='RoB 2 for parallel-group trials, with attention to early termination (futility versus funding), run-in enrichment, the precision of a neutral result, end-point validity on dialysis (heart-failure hospitalization), and, for the meta-analysis, the restriction to double-blind trials.',
-        concerns='Both trials ended early; ALCHEMIST is imprecise; the run-in selected patients who tolerated and adhered to spironolactone, so safety may be less favorable when starting it in unselected patients; short follow-up in ACHIEVE; appraised from the abstracts only.',
+        concerns='Both trials ended early; ALCHEMIST is imprecise; the run-in selected patients who tolerated and adhered to spironolactone, so safety may be less favorable when starting it in unselected patients; short follow-up in ACHIEVE; increased severe hyperkalemia in ACHIEVE despite a run-in.',
         cannot='Whether patients on dialysis with heart failure with reduced ejection fraction, residual urine output or primary aldosteronism benefit; whether finerenone or aldosterone synthase inhibitors would behave differently; or the safety of starting spironolactone in unselected patients.'),
     "align-applause-origin-visionary-igan": dict(
         design='Four international, double-blind, placebo-controlled phase 3 randomized trials, each with an interim proteinuria analysis and a final eGFR analysis (ALIGN final appraised from the abstract only), read against the KDIGO 2025 guideline and a 2026 KDIGO commentary.',
@@ -128,7 +128,7 @@ D = {
     "bproad-esprit-intensive-blood-pressure": dict(
         design='Two open-label randomized trials with blinded outcome adjudication: BPROAD (12,821 adults with type 2 diabetes, median 4.2 years) and ESPRIT (11,255 adults at high cardiovascular risk, median 3.4 years), both comparing SBP targets below 120 and below 140 mm Hg in China.',
         lens='RoB 2 for parallel-group trials, with attention to the open-label design (deviations from intended treatment, adverse event ascertainment), the measurement protocol behind the target, and applicability to CKD and to frail older adults.',
-        concerns='Open label; appraised from abstracts and the BPROAD design report rather than the full papers; CKD with low eGFR or heavy proteinuria excluded (BPROAD; ESPRIT not checked); people with postural hypotension excluded (BPROAD); low reported adverse event rates.',
+        concerns='Open label; full reports and the BPROAD design report checked; BPROAD excluded eGFR below 30 and heavy proteinuria, and ESPRIT excluded eGFR below 45; people with postural hypotension excluded (BPROAD); low reported adverse event rates.',
         cannot='Whether a target below 120 helps or harms people with a low eGFR or heavy proteinuria, whether any eGFR decline with intensive lowering is harmless in the long run, or what target fits a routine (non-standardized) clinic reading.'),
     "confidence-finerenone-empagliflozin": dict(
         design='Phase 2, international, double-blind, active-controlled, three-arm randomized trial; 800 adults with albuminuric CKD and type 2 diabetes; 180 days of treatment and 30 days off; with a prespecified exploratory analysis of 360 participants from Asia.',
@@ -138,7 +138,7 @@ D = {
     "dialize-outcomes-szc-hemodialysis": dict(
         design='Multinational, event-driven, randomized, double-blind, placebo-controlled parallel-group trial, terminated early.',
         lens="RoB 2: randomization, deviations from the intended intervention (high discontinuation), missing outcome data, outcome measurement and selective reporting; plus a power check against the protocol's event target.",
-        concerns='Early termination with about a third of planned events; discontinuation diluting the comparison; sponsor-run; abstract-only appraisal.',
+        concerns='Early termination with about a third of planned events; discontinuation diluting the comparison; sponsor-run; incomplete 12-month potassium observations.',
         cannot='That potassium binders have no effect on cardiac events, effects in patients who stay on the drug, or effects of other potassium strategies such as dialysate changes.'),
     "dialysis-deserts-philippines": dict(
         design='National cross-sectional geospatial modeling study (ecological): registry facility locations, census population grid and terrain, with scenario modeling.',
@@ -148,7 +148,7 @@ D = {
     "pig-kidney-xenotransplant-bridge": dict(
         design='Single-patient, first-in-human case report under FDA expanded access (the first of a planned three-patient study), read with a single-patient multi-omics immune study of a different, earlier recipient.',
         lens='Case report appraisal (patient selection, ascertainment of outcomes, causality, reporting completeness), with conflict-of-interest review.',
-        concerns='One patient; selection; many simultaneous interventions; sponsor and supplier authorship; abstract-only reading of the main paper.',
+        concerns='One patient; selection; many simultaneous interventions; sponsor and supplier authorship; no comparison group.',
         cannot='Rates of graft survival, rejection, zoonosis or sensitization; benefit over dialysis or over waiting for a human kidney.'),
 }
 
