@@ -265,8 +265,9 @@ def page(data_name, meta, js, css, transport_js):
     cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
     tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
             f'<script src="/assets/{js}" defer></script>'
-            # Transport layer module: isolated from the shared locator bundle.
-            f'<script src="/assets/{transport_js}" defer></script>')
+            # Independent opt-in overlay modules share the locator hook.
+            f'<script src="/assets/{transport_js}" defer></script>'
+            '<script src="/assets/locator-financial-assistance.js?v=20261202" defer></script>')
     import patch_hero_wash
     rendered = bw.shell("kidney-centers/index.html", head, css_tags, hero + "\n" + app, tail)
     rendered = patch_hero_wash.title(rendered, "kidney-centers/index.html")
