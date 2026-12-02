@@ -4,10 +4,18 @@ const fs=require('node:fs');
 let fixtureCode=fs.readFileSync('tools/locator/test_patient_journeys.cjs','utf8').split('(async()=>{')[0];
 fixtureCode=fixtureCode.replace('boot,state,el,setTypes,','boot,state,el,geojson,clusterColor,update,setTestMap:value=>{map=value;mapReady=true;},setTypes,');
 const fixture=new Function('require',fixtureCode+'return fixture;')(require);
-const atlas=fs.readFileSync('assets/atlas-tools.js','utf8');
+const atlas=fs.readFileSync('assets/locator-drawers.js','utf8');
 const css=fs.readFileSync('assets/locator.css','utf8');
 const types=['hd','pd','kt','yakap','gamot','assist-local'];
 const tick=w=>new Promise(resolve=>w.setTimeout(resolve,15));
+// History traversal is asynchronous; wait for its observable state, not one timer tick.
+async function drawerClosed(w) {
+ for(let attempt=0;attempt<200;attempt++) {
+  if(!w.document.querySelector('.atl-drw.atl-open') && !(w.history.state && w.history.state.lcDrawer)) return;
+  await tick(w);
+ }
+ assert.fail('drawer/history did not close within 3 seconds');
+}
 (async()=>{
  for(const width of [390,768,820,1024,1180,1440]) {
   const f=fixture(),{w,t}=f,d=w.document;
@@ -30,7 +38,7 @@ const tick=w=>new Promise(resolve=>w.setTimeout(resolve,15));
    if(close==='back') w.history.back();
    else if(close==='map') w.dispatchEvent(new w.CustomEvent('lc:close-drawers'));
    else d.querySelector('.atl-x').click();
-   await tick(w);assert.equal(scroll.scrollTop,128,'drawer close preserves live list position');
+   await drawerClosed(w);assert.equal(scroll.scrollTop,128,'drawer close preserves live list position');
    scroll.scrollTop=0;t.update({keepMap:true});t.paintStatus();
    assert.deepEqual(types.filter(type=>t.state[type]).sort(),choice.slice().sort(),`${width}/${close}/${round}`);
    assert.deepEqual(new URL(w.location).searchParams.get('show').split(',').sort(),choice.slice().sort());
@@ -44,18 +52,21 @@ const tick=w=>new Promise(resolve=>w.setTimeout(resolve,15));
   }
   assert(boundsChecks>0,'viewport recount checks current records against map bounds');
   t.state.q='Cebu';t.el.q.value='Cebu';t.update({keepMap:true});
-  d.querySelector('#lc-tab-r').click();w.history.back();await tick(w);
+  d.querySelector('#lc-tab-r').click();w.history.back();await drawerClosed(w);
   assert.equal(t.state.q,'Cebu');assert.equal(t.el.q.value,'Cebu');
   t.state.q='';t.el.q.value='';
   // Cached optional services remain selected after another close.
   d.querySelector('#lc-tab-r').click();t.setTypes(['yakap','gamot'],true);
-  w.dispatchEvent(new w.CustomEvent('lc:close-drawers'));await tick(w);
+  w.dispatchEvent(new w.CustomEvent('lc:close-drawers'));await drawerClosed(w);
   assert.equal(t.state.yakap,true);assert.equal(t.state.gamot,true);
   // Explicit non-UI history entries still restore filter navigation.
   w.history.replaceState({},'', '?show=yakap,gamot');
-  w.history.pushState({},'', '?show=hd');w.history.back();await tick(w);
+  w.history.pushState({},'', '?show=hd');
+  let traversal=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
+  w.history.back();await traversal;
   assert.equal(t.state.yakap,true);assert.equal(t.state.gamot,true);
-  w.history.forward();await tick(w);assert.equal(t.state.hd,true);assert.equal(t.state.yakap,false);
+  traversal=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
+  w.history.forward();await traversal;assert.equal(t.state.hd,true);assert.equal(t.state.yakap,false);
   assert.equal(d.querySelector('#lc-about-tool').open,false);
   assert(d.querySelector('#lc-about-tool .lc-about'));
   assert.equal(d.querySelector('.atl-x').parentElement.id,'lc-app');

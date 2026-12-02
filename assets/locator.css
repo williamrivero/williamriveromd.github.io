@@ -649,3 +649,8 @@ html body .w-hero.lc-hero h1::after{display:none!important}
 html body .w-hero.lc-hero.kc-anim,html body .w-hero.lc-hero{padding-top:0!important;padding-bottom:0!important}
 html:has(#hx-title-css) body .w-hero.lc-hero.kc-anim.kc-anim,html:has(#hx-title-css) body .w-hero.lc-hero.kc-anim{padding-top:0!important;padding-bottom:0!important}
 html:has(#hx-title-css) body .w-hero.lc-hero.kc-anim>.in{padding-top:6px!important;padding-bottom:0!important}
+
+/* Finder-only width overrides the later shared :root cap by specificity. */
+html[data-rc-wide="1"]{--rc-max:1600px}
+html[data-rc-wide="1"] :is(.atl-tab,.atl-x,.atl-drw button,.atl-drw a,.atl-drw input,.atl-drw select,.atl-drw summary,.atl-drw [tabindex]):focus-visible{outline:3px solid var(--accent,var(--teal,#00796b))!important;outline-offset:3px!important}
+@media(min-width:1181px){html[data-rc-wide="1"]{--rc-gut:16px}}

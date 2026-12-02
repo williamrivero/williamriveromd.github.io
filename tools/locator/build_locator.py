@@ -319,7 +319,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     import hero_title
     tcss = f'<style id="hx-title-css">{hero_title.css("kidney-care/index.html")}</style>\n'
     # The same Atlas panel foundation is emitted before paint to reserve its geometry.
-    atlas_source = (ASSETS / "atlas-tools.js").read_text(encoding="utf-8")
+    atlas_source = (ASSETS / "locator-drawers.js").read_text(encoding="utf-8")
     panel_css = re.search(r"var PANEL_CSS = '([^']+)';", atlas_source).group(1)
     css_tags = f'<style id="atl-panel-css">{panel_css}</style>\n<link rel="stylesheet" href="/assets/{css}">\n' + tcss
     cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
@@ -331,6 +331,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
             f'<script src="/assets/{hospital_js}" defer></script>')
     import patch_hero_wash
     rendered = bw.shell("kidney-care/index.html", head, css_tags, hero + "\n" + app, tail)
+    rendered = rendered.replace("<html ", '<html data-rc-wide="1" ', 1)
     rendered = rendered.replace("display=swap", "display=optional")
     rendered = patch_hero_wash.title(rendered, "kidney-care/index.html")
     return patch_hero_wash.patch(rendered, r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim")
@@ -354,17 +355,17 @@ def main():
     transport_js, transport_stale = fingerprint(ASSETS / "locator-transport.js", check)
     hospital_js, hospital_stale = fingerprint(ASSETS / "locator-hospital-context.js", check)
     financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
-    atlas_js, atlas_stale = fingerprint(ASSETS / "atlas-tools.js", check, prune=False)
+    atlas_js, atlas_stale = fingerprint(ASSETS / "locator-drawers.js", check)
     optional, optional_stale = {}, False
     for kind in ("yakap", "gamot", "assist-local"):
         optional[kind] = {}
-        for suffix in (kind, kind + "-index"):
+        for suffix in ((kind + "-first" if kind in ("yakap", "gamot") else kind), kind + "-index"):
             source = DATA_DIR / kind / (suffix + ".json")
             if not source.exists():
                 continue
             content = source.read_bytes()
-            if suffix == kind:
-                optional[kind]["count"] = len(json.loads(content).get("records", []))
+            if suffix in (kind, kind + "-first"):
+                optional[kind]["count"] = json.loads(content).get("meta", {}).get("count", len(json.loads(content).get("records", [])))
             name = suffix + "." + hashlib.sha1(content).hexdigest()[:10] + ".json"
             target = source.with_name(name)
             old = list(source.parent.glob(suffix + ".??????????.json"))

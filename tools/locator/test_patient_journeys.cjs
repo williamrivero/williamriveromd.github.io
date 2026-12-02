@@ -60,10 +60,14 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null) {
  }
  t.setExpanded(true); assert(d.getElementById('lc-expanded-dialog').querySelector('a.lc-call'));
  const modal=d.getElementById('lc-expanded-dialog'), focusable=modal.querySelectorAll('button,a[href],input,textarea,select,summary,[tabindex="0"]');focusable[0].focus();d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}));assert.equal(d.activeElement,focusable[focusable.length-1]);d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));assert.equal(d.activeElement,focusable[0]);
- d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await new Promise(resolve=>w.setTimeout(resolve,20));assert.equal(d.getElementById('lc-expanded-dialog'),null);assert.equal(t.state.selected,center.id);
- w.history.forward();await new Promise(resolve=>w.setTimeout(resolve,20));assert(d.getElementById('lc-expanded-dialog'));
- w.history.back();await new Promise(resolve=>w.setTimeout(resolve,20));
- w.history.back();await new Promise(resolve=>w.setTimeout(resolve,20));assert.equal(t.state.selected,null);
+ let historyEvent=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
+ d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await historyEvent;assert.equal(d.getElementById('lc-expanded-dialog'),null);assert.equal(t.state.selected,center.id);
+ historyEvent=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
+ w.history.forward();await historyEvent;assert(d.getElementById('lc-expanded-dialog'));
+ historyEvent=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
+ w.history.back();await historyEvent;
+ historyEvent=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
+ w.history.back();await historyEvent;assert.equal(t.state.selected,null);
  assert.equal(list.scrollTop,128);assert.equal(t.el.q.value,'Cebu');assert.equal(t.state.hd,true);
  let shared;w.navigator.share=async value=>{shared=value}; t.shareCenter(center);await Promise.resolve();
  assert.equal(shared.title,center._name);assert.equal(new URL(shared.url).searchParams.get('c'),center.id);

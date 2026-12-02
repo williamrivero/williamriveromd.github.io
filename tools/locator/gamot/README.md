@@ -47,7 +47,7 @@ the compact index rows are `[id, name, city, "gamot", province, region, address]
 SHA-256 of published name/address/city/province/region, stable across input
 reordering. An identical duplicate row gets an occurrence suffix. Source rows
 3248 and 3249 are identical and both remain present; do not silently drop them.
-No fingerprinting is done here.
+Legacy full and index fingerprinting is handled by the page builder.
 
 `ukey` lowercases the name, deletes punctuation (including underscores),
 collapses whitespace, repeatedly removes trailing legal suffix words
@@ -87,3 +87,33 @@ spelling are preserved. Rebuild with the command above, then run
 New Cebu in President Roxas are legitimate address matches, not shifted PDF
 columns; the UI must distinguish these from city/province matches. Source
 headings for independent cities are not silently replaced with Cebu province.
+
+Activation format (December 3, 2026): the full archival JSON and existing search
+index remain unchanged. `<type>-compact.json` v1 uses one sorted `strings`
+dictionary for city/province/region and rows
+`[id,name,cityIndex,provinceIndex,regionIndex,x,y,precision,phone?]`.
+Type is stored once in the envelope; coordinates have five decimal places.
+`<type>-first.json` contains metadata, 64 content-addressed detail filenames,
+and four region filenames (NCR, Luzon, Visayas, Mindanao). It contains no rows.
+The locator fingerprints this manifest, fetches the nearest region on activation,
+paints each type independently, then fetches remaining regions during idle time.
+Both primary-care requests start together; no optional request precedes activation
+(except search indexes requested explicitly by searching). Addresses remain in
+the lazy search index, including the Cebu location-field scope behavior.
+
+Details use unsigned 32-bit FNV-1a over the ASCII record ID, modulo 64. Each
+shard has `{records:[full published records]}` and a content hash in its filename.
+Fetch on first card open, cache successful shard promises in memory, and retry
+failed requests on reopen. Preserve ambiguous branch identities until published
+addresses can be verified; connected help retains the Possible match label.
+The card reserves a 560px scrolling details viewport with Loading details;
+Call uses compact phone and Directions are available immediately from coordinates.
+The source page/entry and accreditation date stay available in loaded details.
+`--check` validates every generated regional file, manifest and detail shard.
+Builder reports include raw and deterministic gzip bytes for every output.
+Run `node tools/locator/test_compact.cjs` for full/regional field parity, stable
+sharding and on-open cache checks, alongside all existing locator tests.
+
+Gzip reports use Python gzip level 9 with mtime=0, not the CDN compression
+configuration. `tools/locator/activation-sizes.json` records the measured build
+snapshot; the prior supplied YAKAP network profile was 174,706 gzip bytes.

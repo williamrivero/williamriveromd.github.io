@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {JSDOM} = require('jsdom');
 const html = fs.readFileSync('kidney-care/index.html', 'utf8');
-const atlas = fs.readFileSync('assets/atlas-tools.js', 'utf8');
+const atlas = fs.readFileSync('assets/locator-drawers.js', 'utf8');
 const page = new JSDOM(html).window.document;
 const cssPath = page.querySelector('link[href^="/assets/locator."]').getAttribute('href');
 const css = fs.readFileSync('.' + cssPath, 'utf8');

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3.13
 """Build the YAKAP full dataset and compact index; --check never writes."""
+import sys
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
+from compact import outputs, report, obsolete
 import argparse
 from collections import Counter
 import json
@@ -38,17 +41,21 @@ def build():
         license_note='PhilHealth permits reproduction of information for educational or informative purposes: https://www.philhealth.gov.ph/disclaimer/ . Approximate geocoding uses MIT-licensed PSGC boundaries from faeldon/philippines-json-maps.',
         coverage='Nationwide; all 4,138 entries in the September 30, 2026 official list. Geocoding coverage is partial; unlocated records remain searchable.',
         count=len(records),precision_counts={'p':counts['p'],'a':counts['a'],'null':counts[None]})
-    return {'yakap.json':{'meta':meta,'records':records},'yakap-index.json':{'meta':meta,'records':[[r['id'],r['n'],r['c'],'yakap',r['p'],r['r'],r['a']] for r in records]}}
+    return {**outputs('yakap', records, meta), 'yakap.json':{'meta':meta,'records':records},'yakap-index.json':{'meta':meta,'records':[[r['id'],r['n'],r['c'],'yakap',r['p'],r['r'],r['a']] for r in records]}}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()
     stale=[]
-    for name,data in build().items():
+    payloads = build()
+    for name,data in payloads.items():
         path=OUTPUT/name;content=encoded(data)
         if args.check:
             if not path.exists() or path.read_bytes()!=content:stale.append(str(path.relative_to(ROOT)))
         else:OUTPUT.mkdir(parents=True,exist_ok=True);path.write_bytes(content)
-        print(f'{name}: {len(data["records"]):,} rows; {len(content):,} bytes')
+        report(name, data)
+    for old in obsolete(OUTPUT, payloads, 'yakap'):
+        if args.check: stale.append(str(old.relative_to(ROOT)))
+        else: old.unlink()
     if stale:raise SystemExit('Stale generated files: '+', '.join(stale))
     print('YAKAP data checks passed.' if args.check else 'YAKAP data built.')
 if __name__=='__main__':main()

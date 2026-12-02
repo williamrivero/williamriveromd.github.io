@@ -1,5 +1,8 @@
 #!/usr/bin/env python3.13
 """Build deterministic GAMOT records and compact index; --check never writes."""
+import sys
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
+from compact import outputs, report, obsolete
 import argparse
 import collections
 import hashlib
@@ -85,7 +88,7 @@ def build():
                              'Approximate points do not establish a facility location and must not receive distance estimates.',
                              'ukey can collide across branches; do not merge ambiguous keys without address verification.',
                              'No medicine stock, particular medicines, YAKAP status or current accreditation status inferred.'])
-    return {'gamot.json':dict(meta=meta,records=records),
+    return {**outputs('gamot', records, meta), 'gamot.json':dict(meta=meta,records=records),
             'gamot-index.json':dict(meta=meta,records=[[r['id'],r['n'],r['c'],'gamot',r['p'],r['r'],r['a']] for r in records])}
 
 
@@ -94,7 +97,8 @@ def main():
     parser.add_argument('--check',action='store_true')
     args = parser.parse_args()
     stale = []
-    for name, payload in build().items():
+    payloads = build()
+    for name, payload in payloads.items():
         path = OUTPUT/name
         text = serialize(payload)
         if args.check:
@@ -103,7 +107,10 @@ def main():
         else:
             OUTPUT.mkdir(parents=True,exist_ok=True)
             path.write_text(text)
-        print(f'{name}: {len(payload["records"]):,} records, {len(text.encode()):,} bytes')
+        report(name, payload)
+    for old in obsolete(OUTPUT, payloads, 'gamot'):
+        if args.check: stale.append(str(old.relative_to(ROOT)))
+        else: old.unlink()
     if stale:
         raise SystemExit('Stale GAMOT output: '+', '.join(stale))
     print('GAMOT check passed' if args.check else 'GAMOT build complete')

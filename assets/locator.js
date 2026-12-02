@@ -58,7 +58,7 @@
   function mergeServices() {
     var identities = {}, merged = [];
     EVERY.forEach(function(c) {
-      var key = c.ukey || serviceKey(c);
+      var key = c._pending ? c.id : c.ukey || serviceKey(c);
       if (c.ukey_ambiguous) key = c.id;
       var old = identities[c.f] || identities[key];
       if (old && !c.f && !c.zf && old.s && c.s && fold(old.s) !== fold(c.s)) { key += "|" + fold(c.s); old = identities[key]; }
@@ -145,6 +145,47 @@
     indexGeography(c); c._name = displayName(c); c._h = hay(c); return c;
   }
   function fetchJSON(url) { return fetch(url).then(function(r) { if (!r.ok) throw new Error("Data unavailable"); return r.json(); }); }
+  var detailLoads = {}, compactMeta = {}, searchAddresses = {};
+  function decodeCompact(data) {
+    if (data.v !== 1) return fullRecords(data);
+    return data.records.map(function(row) {
+      return {id:row[0],n:row[1],c:data.strings[row[2]],p:data.strings[row[3]],r:data.strings[row[4]],x:row[5],y:row[6],pr:row[7],phone:row[8] || null,type:data.type,_pending:true};
+    });
+  }
+  function detailShard(id) {
+    var value = 2166136261;
+    for (var i = 0; i < id.length; i++) value = Math.imul(value ^ id.charCodeAt(i), 16777619) >>> 0;
+    return value % 64;
+  }
+  function loadDetails(c) {
+    if (!c._pending) return Promise.resolve(c);
+    var manifest = compactMeta[c._type], file = manifest && manifest.details[detailShard(c.id)];
+    if (!file) return Promise.resolve(c);
+    var url = "/kidney-care/data/" + c._type + "/" + file;
+    if (!detailLoads[url]) detailLoads[url] = fetchJSON(url).catch(function(error) { delete detailLoads[url]; throw error; });
+    return detailLoads[url].then(function(data) {
+      var raw = data.records.find(function(row) { return row.id === c.id; });
+      if (raw) { Object.assign(c, normalizeOptional(raw,c._type)); c._pending = false; }
+      return c;
+    });
+  }
+  function hydrateDetails(c) {
+    if (!c._pending) return;
+    loadDetails(c).then(function() {
+      document.querySelectorAll('[data-detail-id="' + c.id + '"]').forEach(function(slot) {
+        var template = document.createElement("template"); template.innerHTML = optionalCard(c);
+        var replacement = template.content.querySelector('[data-detail-id]');
+        if (replacement) slot.replaceChildren.apply(slot, Array.from(replacement.childNodes));
+      });
+      cardTemplates.clear();
+    }).catch(function() {
+      document.querySelectorAll('[data-detail-id="' + c.id + '"]').forEach(function(slot) { slot.textContent = "Details unavailable. Close and reopen to retry. Call or use Directions above."; });
+    });
+  }
+  function firstRegion() {
+    var point = state.here ? {lng:state.here.x,lat:state.here.y} : map && map.getCenter ? map.getCenter() : {lng:121,lat:14.6};
+    return point.lat > 14.3 && point.lat < 14.9 && point.lng > 120.8 && point.lng < 121.2 ? "NCR" : point.lat >= 12.5 ? "Luzon" : point.lat >= 9.3 ? "Visayas" : "Mindanao";
+  }
   function loadType(type) {
     if (!/^(yakap|gamot|assist-local)$/.test(type) || typeLoads[type]) return typeLoads[type];
     var conf = (CFG.optional || {})[type] || {};
@@ -152,8 +193,21 @@
     typeLoads[type] = fetchJSON(conf.data || "/kidney-care/data/" + type + "/" + type + ".json").then(function(data) {
       typeMeta[type] = data.meta || {};
       if (type === "assist-local") homeLookup = data.lookup || [];
-      fullRecords(data).forEach(function(record) { var c = normalizeOptional(record,type); EVERY.push(c); BYID[c.id] = c; });
-      mergeServices(); EVERY.forEach(function(c) { BYID[c.id] = c; }); refreshSelects();
+      function ingest(payload) {
+        decodeCompact(payload).forEach(function(record) { var c = normalizeOptional(record,type); EVERY.push(c); BYID[c.id] = c; });
+        mergeServices(); EVERY.forEach(function(c) { BYID[c.id] = c; }); refreshSelects(); update({keepMap:true});
+      }
+      if (!data.regions) { ingest(data); return; }
+      compactMeta[type] = data;
+      var first = firstRegion(), root = "/kidney-care/data/" + type + "/";
+      return fetchJSON(root + data.regions[first]).then(function(payload) {
+        ingest(payload);
+        idleJob("compact-rest-" + type, function() {
+          Object.keys(data.regions).filter(function(region) { return region !== first; }).forEach(function(region) {
+            fetchJSON(root + data.regions[region]).then(ingest).catch(function() { typeErrors[type] = "Some regions unavailable. Reload to retry."; showStatus(); });
+          });
+        });
+      });
     }).catch(function() { typeErrors[type] = "Data unavailable. Try again."; delete typeLoads[type]; }).finally(function() { update({keepMap:true}); });
     if (type === "assist-local") loadNational();
     showStatus(); return typeLoads[type];
@@ -194,6 +248,7 @@
       var conf = (CFG.optional || {})[t] || {};
       return Promise.all([fetchJSON(conf.index || "/kidney-care/data/" + t + "/" + t + "-index.json"), conf.addresses ? fetchJSON(conf.addresses).catch(function() { return []; }) : Promise.resolve([])]).then(function(payload) {
         var data = payload[0], addresses = new Map(payload[1]);
+        fullRecords(data).forEach(function(row) { if (Array.isArray(row)) searchAddresses[row[0]] = row[6] || addresses.get(row[0]) || ""; });
         searchIndexes[t] = (fullRecords(data).length ? fullRecords(data) : data.index || data.rows || []).map(function(row) { return Array.isArray(row) ? row.concat(addresses.get(row[0]) || "") : row; });
         if (t === "assist-local" && conf.nationalIndex) return fetchJSON(conf.nationalIndex).then(function(rows) { searchIndexes[t] = searchIndexes[t].concat(rows); });
       }).catch(function() { searchIndexes[t] = []; });
@@ -378,11 +433,12 @@
       details += '<label for="lc-home-city">Choose your city or municipality</label><select class="lc-sel" id="lc-home-city"><option value="">Choose your city or municipality</option>' + cities.map(function(city) { return '<option>' + esc(city) + '</option>'; }).join("") + '</select><div id="lc-home-results"></div>';
     }
     var actions = '<div class="lc-acts">' + (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<span>Call: Not published.</span>') + (c.email ? '<a class="lc-act" href="mailto:' + esc(c.email) + '">Email</a>' : '<span>Email: Not published.</span>') + '</div>';
-    if (c._publishedAddress) actions += '<div class="lc-dirs">' + dirLinks(c).map(function(d) { return '<a class="lc-dir lc-directions" href="' + esc(d[1]) + '" target="_blank" rel="noopener">Directions · ' + esc(d[0]) + '</a>'; }).join("") + '</div>';
+    if (c._publishedAddress || located(c)) actions += '<div class="lc-dirs">' + dirLinks(c).map(function(d) { return '<a class="lc-dir lc-directions" href="' + esc(d[1]) + '" target="_blank" rel="noopener">Directions · ' + esc(d[0]) + '</a>'; }).join("") + '</div>';
     else actions += '<p>Directions: Not published.</p>';
+    if (c._pending) actions += '<p class="lc-prec">' + (c.pr === 'a' ? 'Approximate city or town location. Call ahead to confirm the address.' : c.pr === 'p' ? 'Precisely located.' : 'Location: Not published.') + '</p>';
     return '<div class="lc-cardtop"><button class="lc-back" type="button" data-act="back">✕ Close details</button></div>' + details + actions + cardNextSteps(c) +
-      '<p>Address: ' + esc(c._publishedAddress || missing) + '</p><p>City or municipality: ' + esc(c.c || missing) + '</p><p>Province: ' + esc(c.p || missing) + '</p><p>Region: ' + esc(c.r || missing) + '</p><p>Phone: ' + esc(c.phone || missing) + '</p><p>Email: ' + esc(c.email || missing) + '</p><p class="lc-prec">' + (located(c) ? isPrecise(c) ? "Precisely located." : "Approximate city or town location. Call ahead to confirm the address." : "Location: Not published.") + '</p>' +
-      '<p>Facility category: ' + esc(c.category || c.facility_type || missing) + '</p><p>Ownership: ' + esc(c.sector === 'P' ? 'Private' : c.sector === 'G' ? 'Government' : c.sector || missing) + '</p><p>Hours: ' + esc(c.hours || missing) + '</p><p class="lc-src">' + safeLink(meta.source_url,meta.source_name || missing) + ' · Published: ' + esc(meta.published || missing) + ' · Extracted: ' + esc(meta.extracted || missing) + ' · Coverage: ' + esc(meta.coverage || missing) + '</p><a class="lc-btn" href="' + esc(reportHref(c)) + '">Report a correction</a>';
+      '<section data-detail-id="' + esc(c.id) + '" style="height:560px;overflow:auto;contain:layout" aria-label="Published details">' + (c._pending ? exactAddressRequest(c) + '<p role="status">Loading details</p>' : '<p>Address: ' + esc(c._publishedAddress || missing) + '</p><p>City or municipality: ' + esc(c.c || missing) + '</p><p>Province: ' + esc(c.p || missing) + '</p><p>Region: ' + esc(c.r || missing) + '</p><p>Phone: ' + esc(c.phone || missing) + '</p><p>Email: ' + esc(c.email || missing) + '</p><p class="lc-prec">' + (located(c) ? isPrecise(c) ? "Precisely located." : "Approximate city or town location. Call ahead to confirm the address." : "Location: Not published.") + '</p>' + (c._pending ? '' : exactAddressRequest(c)) +
+      '<p>Accredited until (as published): ' + esc(c.accredited_until || missing) + '</p><p>Source page / entry: ' + esc(c.source_page || missing) + ' / ' + esc(c.source_number || c.source_row || missing) + '</p><p>Facility category: ' + esc(c.category || c.facility_type || missing) + '</p><p>Ownership: ' + esc(c.sector === 'P' ? 'Private' : c.sector === 'G' ? 'Government' : c.sector || missing) + '</p><p>Hours: ' + esc(c.hours || missing) + '</p><p class="lc-src">' + safeLink(meta.source_url,meta.source_name || missing) + ' · Published: ' + esc(meta.published || missing) + ' · Extracted: ' + esc(meta.extracted || missing) + ' · Coverage: ' + esc(meta.coverage || missing) + '</p><a class="lc-btn" href="' + esc(reportHref(c)) + '">Report a correction</a>') + '</section>';
   }
   app.addEventListener("change",function(e) {
     if (e.target.id !== "lc-home-city" && e.target.id !== "expanded-lc-home-city") return;
@@ -451,6 +507,7 @@
     else fallback();
   }
   function address(c) {
+    if (c.va) return c.va;
     var parts = [c.s, c.m];
     if (fold(c.p) !== fold(c.m) && fold(c.p) !== "city of " + fold(c.m)) parts.push(c.p);   // Marikina City, Marikina City
     return parts.filter(Boolean).join(", ");
@@ -503,7 +560,7 @@
   // directions: search by name and address; only facility, building or verified points also pass coordinates
   function dirLinks(c) {
     var label = displayName(c), addr = address(c) + ", Philippines";
-    var withCoords = isPrecise(c);
+    var withCoords = isPrecise(c) || c._pending && located(c);
     var ll = c.y + "," + c.x;
     var g = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(withCoords ? ll : label + ", " + addr);
     var a = "https://maps.apple.com/?q=" + encodeURIComponent(label) + "&address=" + encodeURIComponent(addr) + (withCoords ? "&ll=" + ll : "");
@@ -529,6 +586,27 @@
     return lines.join("\n");
   }
 
+  function exactAddressHref(c) {
+    var office = c._type === "assist-local", place = office ? "office" : "center";
+    var clean = function(value) { return String(value || "").replace(/[\r\n]+/g, " "); };
+    var body = ["Help us show your exact location, so patients can get directions and travel times.",
+      (office ? "Office: " : "Center: ") + clean(c.n), "ID: " + clean(c.id), "", "Please send:",
+      "Full street address (building, floor or unit, street, barangay, city or municipality, province)",
+      "A Google Maps link or plus code for the entrance", "The PhilHealth accreditation number",
+      "Main phone number and clinic hours (optional)", "Your name and role at the " + place, "",
+      "We confirm every update by calling your published number before it appears on the map."].join("\r\n");
+    return "mailto:" + "admin@renalcarematters.com" + "?subject=" + encodeURIComponent("Exact location: " + clean(c.n) + " (" + clean(c.id) + ")") + "&body=" + encodeURIComponent(body);
+  }
+  function exactAddressRequest(c) {
+    if (typeof c.x !== "number" || typeof c.y !== "number" || isPrecise(c)) return "";
+    return '<div class="lc-exact-request"><p>Is this your ' + (c._type === "assist-local" ? 'office' : 'center') + '? Help us show your exact location, so patients can get directions and travel times.</p><button type="button" class="lc-btn" data-exact-address="' + esc(c.id) + '">Send your exact address</button></div>';
+  }
+  document.addEventListener("click", function(e) {
+    var button = e.target.closest("[data-exact-address]");
+    if (!button) return;
+    var c = EVERY.find(function(record) { return record.id === button.dataset.exactAddress; });
+    if (c) window.location.href = exactAddressHref(c);
+  });
   function reportHref(c) {
     var body = [
       (c.z ? "Z Benefits facility: " : "Clinic: ") + displayName(c), "ID: " + c.id, "Link: " + SITE + "?c=" + c.id, "",
@@ -598,7 +676,7 @@
     if (!el.sector.disabled && state.sector && c.g && c.g !== state.sector) return false;
     if (state.hd && state.year && services(c).indexOf("hd") >= 0 && (c.a || "").slice(0, 4) !== state.year) return false;
     if (state.prec === "exact" && !isPrecise(c)) return false;
-    var text = geographicNames.has(tokens.join(" ")) ? " " + expand([c.m,c.c,c.p,c.r].join(" ")) : c._h;
+    var text = geographicNames.has(tokens.join(" ")) ? " " + expand([c.m,c.c,c.p,c.r].join(" ")) : c._h + " " + expand(typeof searchAddresses === "undefined" ? "" : searchAddresses[c.id] || "");
     for (var i = 0; i < tokens.length; i++) if (text.indexOf(" " + tokens[i]) < 0) return false;
     return true;
   }
@@ -788,7 +866,7 @@
       // Hospital context: only existing Z Benefits hospital cards get a slot.
       (c.z && c.h ? '<div class="lc-hospital-context" id="lc-hospital-context"></div>' : '') +
       '<p class="lc-addr">' + esc(address(c)) + "</p>" + dist +
-      '<p class="lc-prec ' + (isPrecise(c) ? "ok" : "approx") + '">' + esc(precText(c)) + "</p>" +
+      '<p class="lc-prec ' + (isPrecise(c) ? "ok" : "approx") + '">' + esc(precText(c)) + "</p>" + exactAddressRequest(c) +
       (c.k ? '<p class="lc-knote">' + esc(c.k) + "</p>" : "") + twin +
       '<div class="lc-grp"><h3>Contact</h3>' + (ph || em ? '<div class="lc-acts">' + ph + em + "</div>" : none) + "</div>" +
       '<div class="lc-grp"><h3>Directions</h3><div class="lc-dirs">' + dirs + "</div>" +
@@ -858,6 +936,7 @@
         seen.add(record.id);
         return record._type === "assist-local" ? fold(record.m) === fold(c.m) : serviceKey(record) === serviceKey(c);
       }).map(function(record) { return '<section class="lc-grp"><h3>' + (record._type === 'assist-local' ? 'Near this center: ' : (record._publishedAddress && fold(record._publishedAddress) === fold(c.s) ? 'Same facility: ' : 'Possible match: ')) + esc(TYPE_NAMES[record._type]) + '</h3>' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace(/<label for="lc-home-city">[\s\S]*?<div id="lc-home-results"><\/div>/, "") + '</section>'; }).join("") + (faEnabled ? '<section class="lc-grp"><h3>Depends on where you live</h3><p>Assistance eligibility follows your own home city or municipality, which may differ from this center’s location.</p><button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button></section>' : '');
+      records.filter(function(record) { return serviceKey(record) === serviceKey(c); }).forEach(function(record) { hydrateDetails(record); });
       if (types.some(function(type) { return typeErrors[type]; })) slot.insertAdjacentHTML("beforeend", '<p>Some published listings could not load. Try again later.</p>');
       root.querySelectorAll(".lc-expanded-context .lc-cardtop").forEach(function(node) { node.remove(); });
       // The reserved context viewport never changes the tile geometry or scroll position.
@@ -899,7 +978,7 @@
       var save = actions.querySelector('[data-act="save-primary"]');
       if (save) save.before(expandTools);
       var correction = Array.from(actions.querySelectorAll('a')).concat(Array.from(el.card.querySelectorAll('a'))).find(function(link) { return link.textContent === 'Report a correction'; });
-      if (correction) el.card.appendChild(correction);
+      if (correction && !correction.closest('[data-detail-id]')) el.card.appendChild(correction);
       el.card.querySelectorAll('.lc-grp').forEach(function(section) {
         var heading = (section.querySelector('h3') || {}).textContent || '';
         if (heading === 'Directions') {
@@ -910,7 +989,7 @@
       });
       var before = el.card.querySelector('.lc-before');
       el.card.insertBefore(actions, before || el.card.querySelector('.lc-expanded-context'));
-      el.card.querySelectorAll('.lc-src').forEach(function(node) { if (!node.closest('.lc-fa-slot')) el.card.appendChild(node); });
+      el.card.querySelectorAll('.lc-src').forEach(function(node) { if (!node.closest('.lc-fa-slot') && !node.closest('[data-detail-id]')) el.card.appendChild(node); });
 
       Array.from(el.card.querySelectorAll(".lc-grp")).forEach(function(section) {
         if (section.textContent.length < 300 || section.classList.contains("lc-transport-card")) return;
@@ -918,13 +997,14 @@
         section.replaceWith(fold); fold.append(summary,section);
       });
       if (faEnabled) el.card.insertAdjacentHTML("beforeend", '<button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button>');
-      if (correction) el.card.appendChild(correction);
+      if (correction && !correction.closest('[data-detail-id]')) el.card.appendChild(correction);
       var template = document.createElement("template");
       template.innerHTML = el.card.innerHTML;
       if (cardTemplates.size >= 12) cardTemplates.delete(cardTemplates.keys().next().value);
       cardTemplates.set(templateKey, template);
     }
     el.card.hidden = false;
+    [c].concat(c._optional || []).forEach(function(record) { hydrateDetails(record); });
     renderWindow(true); measureExpanded();
     if (!opts.fromHistory) window.dispatchEvent(new CustomEvent("lc:details"));
     var h = el.list.querySelector('.lc-open[data-id="' + id + '"]');

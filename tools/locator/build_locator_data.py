@@ -21,6 +21,7 @@ Output:
 """
 import csv, datetime as dt, gzip, hashlib, json, re, sys, unicodedata
 from pathlib import Path
+from check_address_overrides import load_overrides, apply_address
 
 ROOT = Path(__file__).resolve().parents[2]
 IN_DIR = ROOT / "data" / "locator"
@@ -217,7 +218,7 @@ def num(v):
     return round(float(v), 6)
 
 
-def build_z(rows, clinics, id_map, overrides):
+def build_z(rows, clinics, id_map, overrides, addresses):
     """Z Benefits kidney facilities -> list of compact records; links same-place clinics both ways (never merged)."""
     src = IN_DIR / Z_INPUT
     if not src.exists():
@@ -275,6 +276,7 @@ def build_z(rows, clinics, id_map, overrides):
                 c["v"] = o["verified"]
         if o:
             c["k"] = o.get("note") or friendly(o.get("tag", ""))
+        apply_address(c, addresses)
         assert c["q"] in PRECISIONS and 4 < c["y"] < 22 and 116 < c["x"] < 127, (zid, c)
         if not c["s"]:
             del c["s"]
@@ -311,6 +313,7 @@ def main():
         overrides = json.loads(ov_path.read_text(encoding="utf-8"))
     else:
         overrides = seed_overrides(rows)
+    addresses = load_overrides(set(id_map.values()))
     ids = {r["id"] for r in rows}
     dropped = [k for k in overrides if not k.startswith("_") and k not in ids]
 
@@ -334,6 +337,7 @@ def main():
                     c["v"] = o.get("verified", "web search")
                 c.pop("ps", None)
             c["k"] = o.get("note") or friendly(o.get("tag", ""))
+        apply_address(c, addresses)
         assert c["q"] in PRECISIONS, (c["id"], c["q"])
         assert 4 < c["y"] < 22 and 116 < c["x"] < 127, (c["id"], c["y"], c["x"])
         dt.date.fromisoformat(c["a"])
@@ -344,9 +348,11 @@ def main():
         clinics.append(c)
     clinics.sort(key=lambda c: (REGION_ORDER.index(c["r"]) if c["r"] in REGION_ORDER else 99, c["p"], c["m"], c["n"]))
     assert len({c["id"] for c in clinics}) == len(clinics), "duplicate ids"
-    zfac, zmeta = build_z(rows, clinics, id_map, overrides)
+    zfac, zmeta = build_z(rows, clinics, id_map, overrides, addresses)
     assert not ({c["id"] for c in zfac} & {c["id"] for c in clinics}), "Z id collides with a clinic id"
 
+    if set(addresses) - {c["id"] for c in clinics + zfac}:
+        raise ValueError("Address override ID is not in the current HD/PD/transplant source")
     meta = {"as_of": AS_OF, "built": dt.date.today().isoformat(), "checked": CHECKED, "count": len(clinics),
             "source": SOURCE_URL, "source_title": SOURCE_TITLE, "input": src.name,
             "precision": counts, "regions": REGION_ORDER}

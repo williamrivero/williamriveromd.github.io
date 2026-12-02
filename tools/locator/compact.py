@@ -1,0 +1,58 @@
+"""Shared deterministic activation payload and content-addressed detail shards."""
+import gzip
+import hashlib
+import json
+import re
+
+def encode(value):
+    return (json.dumps(value, ensure_ascii=False, separators=(',', ':'))+'\n').encode()
+
+def shard_id(identity):
+    value = 2166136261
+    for char in identity:
+        value = ((value ^ ord(char)) * 16777619) & 0xffffffff
+    return value % 64
+
+def outputs(kind, records, meta):
+    strings = sorted({r[k] for r in records for k in ('c','p','r') if r[k] is not None})
+    lookup = {v:i for i,v in enumerate(strings)}
+    shards = [[] for _ in range(64)]
+    rows = []
+    for r in records:
+        row = [r['id'],r['n'],lookup.get(r['c']),lookup.get(r['p']),lookup.get(r['r']),
+               round(r['x'],5) if r['x'] is not None else None,
+               round(r['y'],5) if r['y'] is not None else None,r['pr']]
+        if r.get('phone'): row.append(r['phone'])
+        rows.append(row)
+        shards[shard_id(r['id'])].append(r)
+    result = {}
+    files = []
+    for i, shard in enumerate(shards):
+        payload = {'records':shard}
+        name = f'{kind}-detail-{i:02d}.{hashlib.sha256(encode(payload)).hexdigest()[:10]}.json'
+        files.append(name)
+        result[name] = payload
+    regions = {k:[] for k in ('NCR','Luzon','Visayas','Mindanao')}
+    for r, row in zip(records, rows):
+        region = r['r'].upper()
+        group = ('NCR' if 'CAPITAL' in region and r['p'].upper() != 'RIZAL' else 'Mindanao' if re.search(r'CARAGA|IX|XIII|XII|XI|REGION X\b|BARMM|ARMM|BANGSAMORO', region) else 'Visayas' if re.search(r'VI|VII|VIII|NEGROS', region) else 'Luzon')
+        regions[group].append(row)
+    parts = {}
+    for group, entries in regions.items():
+        payload = dict(v=1,type=kind,strings=strings,records=entries)
+        name = f'{kind}-compact-{group}.{hashlib.sha256(encode(payload)).hexdigest()[:10]}.json'
+        result[name] = payload
+        parts[group] = name
+    result[kind+'-compact.json'] = dict(v=1, type=kind, meta=meta, strings=strings, records=rows, details=files, regions=parts)
+    result[kind+"-first.json"] = dict(v=1,type=kind,meta=meta,details=files,regions=parts)
+    return result
+
+def report(name, payload):
+    raw = encode(payload)
+    print(f'{name}: {len(raw):,} raw; {len(gzip.compress(raw,mtime=0)):,} gzip bytes')
+
+
+def obsolete(output, names, kind):
+    """Only this builder's content-addressed region/detail files are prunable."""
+    return [p for pattern in (kind+'-detail-??.??????????.json', kind+'-compact-*.??????????.json')
+            for p in output.glob(pattern) if p.name not in names]

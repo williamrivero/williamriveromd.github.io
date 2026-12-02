@@ -1,0 +1,28 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const base=fs.readFileSync('tools/locator/test_patient_journeys.cjs','utf8');
+const fixture=new Function('require',base.slice(0,base.indexOf('(async()=>{')).replace('compute,paintStatus};','compute,paintStatus,geojson};')+'return fixture;')(require);
+const tick=()=>new Promise(r=>setImmediate(r));
+(async()=>{
+ const f=fixture(),{w,t,fetched,jobs,close}=f,pending=[],requests=[];
+ w.fetch=url=>{requests.push(url);return new Promise(resolve=>pending.push({url,resolve:()=>resolve({ok:true,json:async()=>JSON.parse(fs.readFileSync(url.replace(/^\//,''),'utf8'))})}));};
+ assert.equal(fetched.length,0);assert.equal(requests.length,0);
+ w.document.getElementById('lc-qs-primary').click();
+ assert.equal(requests.length,2,'both manifests start without awaiting either');
+ pending.splice(0).forEach(r=>r.resolve());await tick();
+ assert.equal(pending.length,2,'both first regional requests run in parallel');
+ const first=pending.shift();first.resolve();await tick();
+ assert(t.state.results.length>0,'first file renders rows while the second remains pending');
+ assert(t.geojson().features.length>0,'first file supplies pins while second is pending');
+ assert.equal(requests.filter(u=>u.includes('-detail-')).length,0);
+ const c=t.state.results.find(r=>r.phone)||t.state.results[0];t.openCard(c.id);
+ assert(t.el.card.querySelector('a.lc-directions'),'Directions before details');
+ if(c.phone)assert(t.el.card.querySelector('a.lc-call'),'Call before details');
+ const slot=t.el.card.querySelector('[data-detail-id]');assert.match(slot.textContent,/Loading details/);assert.equal(slot.style.height,'560px');
+ const detail=pending.find(r=>r.url.includes('-detail-'));assert(detail);detail.resolve();await tick();
+ assert.equal(t.el.card.querySelector('[data-detail-id]'),slot);assert.match(slot.textContent,/Address:/);assert(!slot.textContent.includes('Loading details'));
+ const n=requests.length;t.closeCard();t.openCard(c.id);assert.equal(requests.length,n,'reopen uses cached detail');
+ pending.filter(r=>!r.url.includes('-detail-')).forEach(r=>r.resolve());await tick();
+ while(jobs.length)jobs.shift()();await tick();
+ assert(requests.some(u=>u.includes('-compact-')));
+ close();console.log('PASS: zero preactivation bytes, parallel regions, independent first rows, immediate actions, on-open details and stable reserved viewport.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -15,11 +15,9 @@
   if (window.__atlTools) return; window.__atlTools = 1;
   var D = document, H = D.documentElement;
   var path = location.pathname;
-  var LOCATOR = !!D.getElementById('lc-cfg');
-  var PAGE = LOCATOR ? 'locator' : /nephrology-atlas-3d/.test(path) ? '3d' : /nephrology-atlas-videos/.test(path) ? 'va' : /nephrology-atlas-(radiology|pathology)/.test(path) ? 'rx' : 'atlas';
+  var PAGE = /nephrology-atlas-3d/.test(path) ? '3d' : /nephrology-atlas-videos/.test(path) ? 'va' : /nephrology-atlas-(radiology|pathology)/.test(path) ? 'rx' : 'atlas';
 
-  var PANEL_CSS = '.atl-panel{background:var(--white,#fff);border:1px solid var(--border);border-radius:16px;padding:16px 16px 14px}';
-  var CSS = PANEL_CSS
+  var CSS = ''
     + '.atl-theme{position:fixed;right:20px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(15,30,46,.15);background:#fff;color:#1e2a38;display:grid;place-items:center;cursor:pointer;z-index:900;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:0}'
     + '.atl-theme svg{width:20px;height:20px}.atl-theme:focus-visible{outline:3px solid #b8860b;outline-offset:2px}'
     + 'html[data-theme~="dark"] .atl-theme{background:#1f2937;color:#f3f4f6;border-color:#374151}'
@@ -85,8 +83,7 @@
     + '@media (max-width:640px){.section-hdr{flex-wrap:wrap;row-gap:6px}.section-hdr-title{white-space:normal}.section-hdr-line{display:none}.section-badge{white-space:normal}}'
     + '.va-list.atl-drw{display:flex!important;flex-direction:column!important;overflow:auto!important;max-height:none!important;gap:14px!important}.va-list.atl-drw .va-set{display:block!important}.va-list.atl-drw .va-set-h{display:block!important}.va-list.atl-drw .va-pick{width:100%!important;flex:initial!important;margin:0 0 6px!important}';
 
-  CSS += '.atl-edge-tabs .atl-pill{display:none!important}.atl-edge-tabs .atl-tab.atl-show{display:flex;min-width:44px;min-height:88px;box-sizing:border-box;background:color-mix(in srgb,var(--atl-c) 88%,transparent)}';
-  function addCss() { var s = D.createElement('style'); s.id = 'atl-tools-css'; s.textContent = D.getElementById('atl-panel-css') ? CSS.slice(PANEL_CSS.length) : CSS; D.head.appendChild(s); }
+  function addCss() { var s = D.createElement('style'); s.id = 'atl-tools-css'; s.textContent = CSS; D.head.appendChild(s); }
 
   /* ── 1. appearance button ─────────────────────────────────────────────────────────────── */
   function themeBtn() {
@@ -217,7 +214,6 @@
 
   /* ── 3. drawers on smaller screens ────────────────────────────────────────────────────── */
   var CONF = {
-    locator: { bp: 1180, keepOpen: true, edgeTabs: true, color: '#1f3864', l: ['#lc-centers', 'Centers', '42%'], r: ['#lc-details', 'Filters', '42%'] },
     atlas: { bp: 1024, color: '#3b1f4a', l: ['.atlas-sidebar', 'Categories', '28%'], gut: '.al-wrap' },
     rx: { bp: 1180, color: '#3b2a6e', l: ['.rx-list', 'Cases', '52%'], r: ['.rx-info', 'Findings', '52%'],
           rOk: function () { var r = D.getElementById('rx'); return !r || r.classList.contains('rx-mode-explore'); } },
@@ -236,22 +232,20 @@
   // Touch tablets get the drawers at any width (Nov 30 2026, Dr. Rivero: on a tablet "the panels are able to scroll vertically
   // without any anchors"): a pinned side panel that scrolls on its own drifts and paints badly in iPad Safari, and an
   // iPad Pro is wider than the 1180 px breakpoint. A drawer is fixed to the screen edge, so it is always anchored.
-  function mq() { if (CONF.phoneOnly) return window.matchMedia('(max-width:640px)').matches; if (LOCATOR) return window.matchMedia('(max-width:1180px)').matches; return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
-  function closeAll(passive) { if (LOCATOR && passive !== true && history.state && history.state.lcDrawer) { history.back(); } Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) s.el.classList.remove('atl-open'); s.tab.setAttribute('aria-expanded', 'false'); s.pb.setAttribute('aria-expanded', 'false'); }); if (scrim) scrim.classList.remove('atl-open'); if (xbtn) xbtn.className = 'atl-x'; H.classList.remove('atl-lock'); }
-  function open(k, selection) {
-    var s = sides[k]; if (!s || !s.on) return; closeAll(true);
-    if (LOCATOR && !selection && !(history.state && history.state.lcDrawer)) history.pushState(Object.assign({}, history.state, {lcDrawer:true}), '', location.href);
+  function mq() { return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
+  function closeAll() { Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) s.el.classList.remove('atl-open'); s.tab.setAttribute('aria-expanded', 'false'); s.pb.setAttribute('aria-expanded', 'false'); }); if (scrim) scrim.classList.remove('atl-open'); if (xbtn) xbtn.className = 'atl-x'; H.classList.remove('atl-lock'); }
+  function open(k) {
+    var s = sides[k]; if (!s || !s.on) return; closeAll();
     s.el.classList.add('atl-open'); scrim.classList.add('atl-open'); H.classList.add('atl-lock'); s.tab.setAttribute('aria-expanded', 'true'); s.pb.setAttribute('aria-expanded', 'true');
     xbtn.className = 'atl-x atl-' + k; xbtn.setAttribute('aria-label', 'Close ' + s.name.toLowerCase()); xbtn.focus();
   }
   function side(k, conf) {
-    var existingTab = LOCATOR && D.getElementById('lc-tab-' + k);
-    var tab = existingTab || D.createElement('button'); tab.type = 'button'; tab.className = 'atl-tab atl-tab-' + k;
+    var tab = D.createElement('button'); tab.type = 'button'; tab.className = 'atl-tab atl-tab-' + k;
     tab.style.setProperty('--atl-c', CONF.color); tab.style.setProperty('--atl-top', conf[2]);
     tab.setAttribute('aria-expanded', 'false'); tab.setAttribute('aria-label', 'Open ' + conf[1].toLowerCase());
     tab.innerHTML = '<span>' + conf[1] + '</span>' + ARROW[k];
     tab.addEventListener('click', function () { open(k); });
-    if (!existingTab) D.body.appendChild(tab);
+    D.body.appendChild(tab);
     var pb = D.createElement('button'); pb.type = 'button'; pb.setAttribute('aria-expanded', 'false');
     pb.setAttribute('aria-label', 'Open ' + conf[1].toLowerCase()); pb.style.display = 'none';
     pb.innerHTML = (k === 'l' ? PICON.l : '') + '<span>' + (conf[3] || conf[1]) + '</span>' + (k === 'r' ? PICON.r : '');
@@ -291,13 +285,12 @@
   function later() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; apply(); }); }
   function drawers() {
     if (!CONF) return;
-    scrim = D.createElement('div'); scrim.className = 'atl-scrim'; scrim.addEventListener('click', closeAll); (LOCATOR ? D.getElementById('lc-app') : D.body).appendChild(scrim);
-    xbtn = D.createElement('button'); xbtn.type = 'button'; xbtn.className = 'atl-x'; xbtn.innerHTML = '&times;'; xbtn.addEventListener('click', closeAll); (LOCATOR ? D.getElementById('lc-app') : D.body).appendChild(xbtn);
+    scrim = D.createElement('div'); scrim.className = 'atl-scrim'; scrim.addEventListener('click', closeAll); D.body.appendChild(scrim);
+    xbtn = D.createElement('button'); xbtn.type = 'button'; xbtn.className = 'atl-x'; xbtn.innerHTML = '&times;'; xbtn.addEventListener('click', closeAll); D.body.appendChild(xbtn);
     pill = D.createElement('div'); pill.className = 'atl-pill'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Panels');
-    pill.style.setProperty('--atl-c', CONF.color); if (!CONF.edgeTabs) D.body.appendChild(pill);
+    pill.style.setProperty('--atl-c', CONF.color); D.body.appendChild(pill);
     side('l', CONF.l); if (CONF.r) side('r', CONF.r);
-    if (CONF.action) { var action = D.createElement('button'); action.type = 'button'; action.textContent = '· ' + CONF.action[0]; action.addEventListener('click', function () { closeAll(); CONF.action[1](); }); pill.appendChild(action); }
-    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !(LOCATOR && D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); if (LOCATOR) e.preventDefault(); closeAll(); } }, true);
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); closeAll(); } }, true);
     // picking a category, case or model closes the left drawer, so the image is in view straight away
     // a timestamp in the lesson notes (right drawer) jumps the video: close the drawer so the video is in view
     D.addEventListener('click', function (e) {
@@ -305,7 +298,6 @@
       if (e.target.closest && e.target.closest('.va-ts')) setTimeout(closeAll, 140);
     });
     D.addEventListener('click', function (e) {
-      if (CONF.keepOpen) return;
       var l = sides.l; if (!l || !l.on || !l.el || !l.el.classList.contains('atl-open')) return;
       var t = e.target.closest && e.target.closest('button,a'); if (!t || !l.el.contains(t)) return;
       setTimeout(closeAll, 140);
@@ -314,30 +306,12 @@
     ['(pointer:coarse)', '(hover:none)'].forEach(function (q) { var m = window.matchMedia(q); if (m.addEventListener) m.addEventListener('change', later); });
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(later).observe(r, { attributes: true, attributeFilter: ['class'] }); });
-    if (LOCATOR) { window.addEventListener('lc:close-drawers', function () { closeAll(); }); window.addEventListener('lc:search', function () { open('l', true); }); window.addEventListener('popstate', function () { if (!new URLSearchParams(location.search).has('c') && !D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) closeAll(true); }); }
-    if (CONF.edgeTabs) {
-      H.classList.add('atl-edge-tabs');
-      var edge = null;
-      D.addEventListener('pointerdown', function (e) {
-        if (!mq() || e.pointerType === 'mouse') return;
-        if (e.clientX <= 44 || e.clientX >= innerWidth - 44) edge = {x:e.clientX,y:e.clientY,k:e.clientX <= 44 ? 'l' : 'r'};
-      }, {passive:true});
-      D.addEventListener('pointerup', function (e) {
-        if (!edge) return;
-        var dx = e.clientX - edge.x, dy = Math.abs(e.clientY - edge.y);
-        if (Math.abs(dx) > 36 && Math.abs(dx) > dy && (edge.k === 'l' ? dx > 0 : dx < 0)) open(edge.k);
-        edge = null;
-      }, {passive:true});
-      D.addEventListener('pointercancel', function () { edge = null; });
-    }
     apply();
   }
 
   function init() {
     addCss();
-    if (PAGE === '3d') { var panel = D.querySelector('.m3-info'); if (panel) panel.classList.add('atl-panel'); }
     if (PAGE === 'atlas') themeBtn();
-    if (LOCATOR) { drawers(); return; }
     scanHosts(); drawers();
     if (window.MutationObserver) new MutationObserver(scanHosts).observe(D.body, { childList: true });
   }
