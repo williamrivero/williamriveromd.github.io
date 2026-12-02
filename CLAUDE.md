@@ -670,7 +670,15 @@ matching anchor opens reference N. Esc / scrim click / ✕ closes. Scoped `.rcm-
 adding any new guide. **The rail script is fingerprinted (Nov 18 2026):** pages load `assets/guide-rail.<hash>.js`; edit the unhashed
 `assets/guide-rail.js`, then run `patch_guide_rail.py` (writes the hashed copy, prunes old ones, repoints all pages; the
 sitemap workflow also runs it). `_headers` caches `/assets/guide-rail.*` immutable. Never link the unhashed file: a 4-hour
-Cloudflare cache kept the pre-calculator rail live for hours.
+Cloudflare cache kept the pre-calculator rail live for hours. **"On this page" tab (Dec 2 2026, Dr. Rivero approved):** on pages with
+a `nav.dd-toc` (Drug Index monographs and supplement pages) the rail adds an "On this page" tab (first tab) holding the
+page's own section list, rebuilt on open, the current section highlighted like the rail's active tab; a tap closes the
+drawer and follows the #link. At >= 1024 px drugdb.css hides the left `.dd-toc` column before first paint (`@media
+(scripting: enabled)`), so the monograph gets the full width; phones keep the sticky section pills, with no list drawer.
+The generators add the rail tag (`FLOAT_RAIL`, `RAIL_PH`), left out of the content hash so it never re-dates a page;
+`patch_guide_rail.py` only repoints drug pages, never installs. The tab stands down under the drug-v2 preview. Accepted
+deviations: rows are 3 px apart (References use 9 px between multi-line citations), and section jumps land below the sticky
+Drug Index bar (`.dd-sec` scroll-margin = header + bar at >= 1024 px).
 
 ```bash
 python3 add_calc_nav_pill.py               # add floating bottom-center nav pill to all calculator pages
@@ -1955,7 +1963,8 @@ A MIMS/Lexi-style drug reference for clinicians, generated — never hand-edit `
   the generator's DNAV code). `?nav=0` turns it off for the tab (sessionStorage `rcm-drug-nav` = "0"): a quiet debugging opt-out,
   never linked anywhere. Two deviations from the general components, accepted by Dr. Rivero (Dec 2 2026): the search-results box
   uses the standard card style, and the bar is 52 px on phones (61 px elsewhere). If the drugdb stylesheet is missing the bar
-  removes itself.
+  removes itself. At >= 1024 px the section list lives in the side rail's "On this page" tab (see "Side rail"), not the
+  left `.dd-toc` column, and section jumps land below this bar; phones keep the pills.
 - **Redesign PREVIEW (Dec 1 2026, Dr. Rivero approved an opt-in preview; not the default):** the calculator redesign's UI on
   the Drug Index home, the interaction checker, the Med Scheduler and the monographs. Opt in with `?v2=1` on any drug page (this
   tab only, sessionStorage) or by opening `/drugs/index-preview` (noindex, canonical /drugs/, not in the sitemap or the offline
