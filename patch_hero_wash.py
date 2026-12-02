@@ -37,7 +37,7 @@ TARGETS = [
     ("downloads/index.html", r'<section class="w-hero ho-anim">', ".w-hero.ho-anim"),   # Handouts (Dec 1 2026)
 ]
 
-TITLE_ONLY = ["updates.html"]   # What's new (static hero; hero_title.py only)
+TITLE_ONLY = ["updates.html", "dialysis-locator/index.html"]   # What's new, Find a Dialysis Unit (static heroes; hero_title.py only)
 
 STYLE_RE = re.compile(r'<style id="hx-wash-css">.*?</style>\n?', re.S)
 TITLE_RE = re.compile(r'<style id="hx-title-css">.*?</style>\n?', re.S)

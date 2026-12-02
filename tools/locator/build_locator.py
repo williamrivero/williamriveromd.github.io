@@ -125,7 +125,7 @@ def page(data_name, meta, js, css):
   <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">
     <div id="lc-map"></div>
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
-    <div class="lc-legend" aria-hidden="true"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span><i class="k-c">3</i>Several clinics</span></div>
+    <div class="lc-legend" aria-hidden="true"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span></div>
   </div>
   <section class="lc-panel" id="lc-panel" aria-label="Clinic list">
     <button type="button" class="lc-grab" id="lc-grab" aria-controls="lc-panel" aria-expanded="true" aria-label="Show more of the list"><span id="lc-peek"></span></button>
