@@ -149,3 +149,13 @@ Coverage is incomplete for every LGU and every subtype. An empty offices array m
 Published layer: `ph-drivetime-2026-12-03.pmtiles` (25,650 bytes, zoom 0–5), uploaded December 3, 2026. Only the 51 exact-location clinics have published drive-time polygons.
 
 “Beyond 60 minutes” estimates are NOT published. The all-approx layer is NOT published. WorldPop is recorded here for the local analysis but is not credited on the map because no population-within-reach numbers are shown.
+
+### Search and count-scope audit — December 3, 2026
+
+No source refresh or new external requests. Published Cebu Street/New Cebu
+addresses were retained: the false geographic implication comes from runtime
+full-text matching, not shifted extraction columns. Optional indexes now append
+published province, region and address after their original four columns.
+See `search-scope-review.md` for reproduction and the unapplied UI proposal,
+`count-scopes.md` for source/service/unique-card counts. Run
+`node tools/locator/test_search_scope.cjs` after the documented optional builds.

@@ -9,8 +9,8 @@ let resizeCount=0, contextLoads=0;
 const context = {document,window:w,location:w.location,history:w.history,URL:w.URL,CustomEvent:w.CustomEvent,
  app:document.getElementById('lc-app'),el:{card:document.getElementById('card')},$:id=>document.getElementById(id),
  state:{selected:'center'},BYID:{center:{id:'center'}},phoneMq:{matches:true},map:{resize:()=>resizeCount++},mapReady:true,
- reduce:true,setTimeout:fn=>{fn();return 0;},clearTimeout:()=>{},measureExpanded:()=>{},
- loadType:()=>{contextLoads++;return Promise.resolve();},faEnabled:false,EVERY:[],fold:x=>x,serviceKey:x=>x,esc:x=>x,TYPE_NAMES:{}};
+ located:()=>false,listMemory:null,reduce:true,setTimeout:fn=>{fn();return 0;},clearTimeout:()=>{},measureExpanded:()=>{},
+ loadType:()=>{contextLoads++;return Promise.resolve();},faEnabled:false,typeErrors:{},EVERY:[],fold:x=>x,serviceKey:x=>x,esc:x=>x,TYPE_NAMES:{}};
 vm.createContext(context);
 vm.runInContext(source.slice(source.indexOf('  var detailsExpanded'),source.indexOf('  var selectionFrame')), context);
 context.el.card.insertAdjacentHTML('afterbegin',context.expandedControls());
@@ -31,6 +31,8 @@ context.phoneMq.matches=false;context.setExpanded(true,true);
 assert.equal(document.getElementById('lc-expanded-dialog'),null);assert.equal(expand.getAttribute('aria-label'),'Collapse details');
 assert.equal(expand.getAttribute('aria-expanded'),'true');
 context.setExpanded(false,true);assert.equal(expand.getAttribute('aria-expanded'),'false');
+let pan=null;context.located=()=>true;context.BYID.center={id:'center',x:121,y:14};context.mapPadding=()=>({left:568,right:44});context.map.easeTo=options=>pan=options;
+const before=resizeCount;context.setExpanded(true,true);assert.equal(resizeCount,before+1);assert.equal(pan.center[0],121);assert.equal(pan.padding.left,568);context.setExpanded(false,true);
 const html=fs.readFileSync('kidney-care/index.html','utf8');
 const page=new JSDOM(html).window.document;
 assert.equal(page.querySelectorAll('[data-only]').length,6);
@@ -49,6 +51,7 @@ const dataFile=fs.readdirSync('kidney-care/data').find(name=>/^fdc\..*\.json$/.t
 const data=JSON.parse(fs.readFileSync('kidney-care/data/'+dataFile));
 const expected={hd:data.c.length,pd:data.z.filter(c=>c.zp.includes('pd')).length,kt:data.z.filter(c=>c.zp.some(p=>p.startsWith('kt'))).length};
 for(const type of ['yakap','gamot']) expected[type]=JSON.parse(fs.readFileSync('kidney-care/data/'+type+'/'+type+'.json')).records.length;
+expected['assist-local']=JSON.parse(fs.readFileSync('kidney-care/data/assist-local/assist-local.json')).records.length+Object.values(JSON.parse(fs.readFileSync('kidney-care/data/financial-assistance/manifest.json')).counts).reduce((a,b)=>a+b,0);
 for(const [type,count] of Object.entries(expected)) assert.equal(Number(page.querySelector('[data-only="'+type+'"] b').textContent.replaceAll(',','')),count);
 
 console.log('PASS: SSR hero buttons, phone dialog semantics/history/focus, lazy context, desktop toggle, one resize per change.');

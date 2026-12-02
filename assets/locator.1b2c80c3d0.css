@@ -487,3 +487,51 @@ html[data-shade=epaper] .lc-card-expanded .lc-centers{animation:none}
 @media(prefers-reduced-motion:reduce){#lc-centers,#lc-details{transition:none}}
 
 #lc-list .lc-card{height: min(560px,70dvh);overflow:auto;overscroll-behavior:contain}
+
+/* Patient journeys: fixed hero geometry, site field/button tokens in every theme. */
+.lc-quick{display:flex;align-items:center;gap:6px;height:44px;min-height:44px;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none}
+.lc-quick>span{font:600 11px/1.2 Inter,system-ui,sans-serif;color:var(--text);flex:none}
+.lc-quick .lc-btn{flex:none;font-size:12px;padding:0 10px;min-height:40px}
+.lc-quick [aria-pressed="true"]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:var(--soft)}
+.lc-hero-counts>summary{font:600 11px/1.2 Inter,system-ui,sans-serif;cursor:pointer;color:var(--text)}
+.lc-hero-counts{position:relative}
+#lc-my-centers{flex:none;max-height:180px;overflow:auto;padding:0 12px;border-bottom:1px solid var(--border)}
+#lc-saved{font-size:13px;overflow-wrap:anywhere}
+#lc-saved p{margin:4px 0}
+.lc-pop-map-legend{position:absolute;z-index:6;bottom:36px;left:52px;right:52px;max-width:340px;margin:auto;padding:6px 8px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);font:600 11px/1.3 Inter,system-ui,sans-serif;pointer-events:none}
+.lc-pop-map-legend[hidden]{display:none}
+.lc-pop-map-legend .lc-pop-legend{display:flex;flex-wrap:wrap;gap:3px 8px;margin:3px 0 0}
+#lc-app,#lc-centers,#lc-details,.lc-expanded-dialog{min-width:0;max-width:100%;box-sizing:border-box}
+#lc-app .lc-show-choice{grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto;align-items:stretch}
+#lc-app .lc-show-choice .lc-chip{min-width:0;white-space:normal;padding:5px 7px;gap:5px;border-radius:9px 0 0 9px}
+#lc-app .lc-show-choice .lc-linkbtn{border-radius:0 9px 9px 0}
+#lc-app .lc-show-label{min-width:0;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
+#lc-app .lc-show-count{flex:none;font-size:11px}
+#lc-app .lc-fa-choice{display:flex;min-width:0;gap:4px}
+#lc-app .lc-fa-choice label{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#lc-centers.atl-drw:not(.atl-open),#lc-details.atl-drw:not(.atl-open){visibility:hidden}
+.lc-card,.lc-expanded-dialog{overflow-wrap:anywhere}
+@media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){
+ .w-hero.lc-hero,.w-hero.lc-hero>.in{overflow:visible}
+ html .w-hero.lc-hero h1{font-size:24px!important;line-height:30px!important}
+ .lc-quick{height:44px;min-height:44px}
+ .lc-quick .lc-btn{font-size:11px;padding:0 8px}
+ .lc-hero-counts{height:20px}
+ .lc-hero-counts>summary{height:20px;line-height:20px}
+ .lc-hero-counts .w-stats{display:none!important}
+ .lc-hero-counts[open] .w-stats{display:flex!important;position:absolute;top:20px;left:0;right:0;z-index:40;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:9px;margin:0!important}
+ .lc-search{flex-wrap:nowrap}
+ .lc-search .lc-q{flex:1;min-width:0;width:0;padding:10px 8px}
+ .lc-search .lc-near{flex:none;padding:0 10px}
+}
+/* A lookup overlays its reserved list area; a late directory response never moves the list. */
+.lc-panel>.lc-home-lookup{position:absolute;inset:35px 0 0;z-index:12;background:var(--card);color:var(--text);overflow:auto;box-sizing:border-box}
+.lc-quick .lc-fa-preview{display:none}html.lc-fa-enabled .lc-quick .lc-fa-preview{display:inline-flex}
+/* Full-width filter rows keep labels and their adjacent Only action readable. */
+#lc-app #lc-show{grid-template-columns:minmax(0,1fr)}
+#lc-app #lc-show .lc-chip{display:flex;min-height:44px;gap:6px}
+#lc-app #lc-show .lc-show-label{flex:1;min-height:0;line-height:1.3}
+#lc-app #lc-show .lc-show-count{min-height:0;line-height:1.3}
+#lc-app #lc-show .lc-marker-icon{flex:none}
+@media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){.w-hero.lc-hero>.in{padding:3px 12px!important}}
+#lc-app #lc-show .lc-show-count{width:8ch;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}

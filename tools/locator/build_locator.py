@@ -183,20 +183,22 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     motif = "".join(f'<span class="kc-pin kc-pin-{i}">{pin_art}<i></i></span>' for i in range(4)) + '<span class="kc-route"></span>'
     counts = {"hd": n, "pd": z.get("pd", 0) if z else 0, "kt": z.get("transplant", 0) if z else 0}
     counts.update({key: value.get("count", 0) for key, value in (optional or {}).items()})
-    pill_types = [("hd", "Hemodialysis clinics"), ("pd", "PD"), ("kt", "Transplant"), ("yakap", "YAKAP"), ("gamot", "GAMOT"), ("assist-local", "Financial assistance")]
+    pill_types = [("hd", "Hemodialysis clinics"), ("pd", "PD"), ("kt", "Transplant"), ("yakap", "YAKAP"), ("gamot", "GAMOT"), ("assist-local", "Financial assistance · partial coverage")]
     hero_pills = "".join(f'<button type="button" class="w-stat lc-count-pill{" lc-fa-preview" if key == "assist-local" else ""}" data-only="{key}" aria-pressed="false" aria-label="Show only {label}"><b>{counts[key]:,}</b> {label}</button>' for key, label in pill_types)
+    quick_starts = "".join(f'<button type="button" id="lc-qs-{key}" class="lc-btn{ " lc-fa-preview" if key == "financial" else ""}" data-journey="{key}" aria-pressed="false">{label}</button>' for key, label in [("dialysis", "I need dialysis"), ("travel", "I’m traveling"), ("primary", "Primary care or medicines"), ("financial", "Financial help"), ("transplant", "Considering transplant")])
     hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
 <div class="w-tag">CONNECT &middot; KIDNEY CARE FINDER</div>
 <h1>Find Kidney <em>Care</em></h1>
+<div class="lc-quick" role="group" aria-label="What do you need?"><span>What do you need?</span>{quick_starts}</div>
 <p class="w-lead">{SUBTITLE}</p>
 <script>(function(){{if(new URLSearchParams(location.search).get("card") === "1") document.documentElement.classList.add("lc-card-link"); var preview = /(?:^|\\.)pages\\.dev$/.test(location.hostname) || /^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname); if(preview) document.currentScript.previousElementSibling.textContent = {json.dumps(SUBTITLE_FUTURE)}; if(location.hostname !== "renalcarematters.com" && location.hostname !== "www.renalcarematters.com" && (preview || new URLSearchParams(location.search).get("fa") === "1")) document.documentElement.classList.add("lc-fa-enabled");}})();</script>
 
-<div class="w-stats">{hero_pills}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
+<details class="lc-hero-counts"><summary>National source totals · About these counts below</summary><div class="w-stats">{hero_pills}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div></details>
 </div></section>"""
     # Match the hydrated grid before the data request finishes (including the preview-only choice).
     show_types = [("hd", "Hemodialysis"), ("pd", "PD"), ("kt", "Transplant"),
                   ("yakap", "YAKAP primary care"), ("gamot", "GAMOT providers"),
-                  ("assist-local", "Financial assistance")]
+                  ("assist-local", "Financial assistance · partial coverage")]
     show_html = "".join(
         f'<div class="lc-show-choice{" lc-fa-preview" if key == "assist-local" else ""}">'
         f'<button type="button" class="lc-chip" aria-pressed="{str(key in ("hd", "pd", "kt")).lower()}">'
@@ -211,7 +213,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
 <div class="lc-app" id="lc-app">
-  <section class="lc-centers atl-panel" id="lc-centers" aria-label="Centers"><div class="lc-bar" id="lc-bar">
+  <section class="lc-centers atl-panel" id="lc-centers" aria-label="Centers" inert aria-hidden="true"><div class="lc-bar" id="lc-bar">
     <form class="lc-search" role="search" onsubmit="return false">
       <label class="lc-vh" for="lc-q">Search clinics by name, city, province or region</label>
       <input class="lc-q" id="lc-q" type="search" placeholder="Search a city, province or clinic name" autocomplete="off" enterkeyhint="search">
@@ -219,6 +221,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     </form>
 
   </div>
+  <details id="lc-my-centers" class="lc-more"><summary>My centers</summary><div id="lc-saved"><p>No centers saved on this device.</p></div></details>
   <section class="lc-panel" id="lc-panel" aria-label="Clinic list and center details">
     <div class="lc-panelhead">
       <h2 class="lc-listhead" id="lc-listhead" tabindex="-1"><span id="lc-count">Loading {n:,} clinics&hellip;</span></h2>
@@ -234,12 +237,13 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
   <a class="lc-skip" href="#lc-listhead">Skip the map</a>
   <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">{pull_tabs}
     <div id="lc-map"></div>
+    <div id="lc-pop-map-legend" class="lc-pop-map-legend" hidden aria-label="Population legend"><b>People per listed HD clinic</b><div id="lc-pop-map-ranges" class="lc-pop-legend"></div></div>
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
 
   </div>
-  <aside class="lc-details atl-panel" id="lc-details" aria-label="Filters">
+  <aside class="lc-details atl-panel" id="lc-details" aria-label="Filters" inert aria-hidden="true">
     <h2>Filters</h2>
-      <h3>Show</h3><div id="lc-show" class="lc-chips" role="group" aria-label="Show facility types">{show_html}</div>
+      <h3>Show <small>in this view</small></h3><div id="lc-show" class="lc-chips" role="group" aria-label="Show facility types">{show_html}</div>
       <div id="lc-assistance-options" hidden></div><p id="lc-filter-note" class="lc-small"></p>
     <div id="lc-service-filters">
     <div class="lc-filters" role="group" aria-label="Filters">
@@ -268,6 +272,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
   <details class="lc-box lc-more"><summary id="lc-h-use">Before you go</summary><div>
     <ul class="lc-checklist">{checklist_html}</ul>
   </div></details>
+  <details class="lc-box lc-more"><summary>About these counts</summary><p>Hero totals count national source service records; financial assistance is partial coverage. Show counts are unique loaded places in this view, after search and location filters. Unloaded types show a dash. Service totals overlap and cannot be added: 106 Z Benefits package rows become 72 facilities, including 16 with both PD and transplant and 10 linked to HD clinics. GAMOT retains two identical source entries. Same-place services may share one card; ambiguous branches stay separate. HD covers listed freestanding clinics, not all hospital units. Assistance includes hospital badges and lookup-only offices, not just mapped offices.</p></details>
   <details class="lc-box lc-more"><summary id="lc-h-data">About this data</summary><div>
     {source_rows(sources)}
     <details class="lc-more" id="lc-about-list"><summary>About this list</summary>
@@ -406,7 +411,7 @@ def main():
                 if path != target:
                     path.unlink()
         optional["assist-local"]["nationalIndex"] = "/kidney-care/data/financial-assistance/" + name
-        optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + len(index)
+        optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + sum(manifest.get("counts", {}).values())
     text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional)
     stale = optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:

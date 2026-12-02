@@ -1,6 +1,5 @@
 /* Offline audit. Executes the current locator normalization/matcher read-only.
- * Tests the proposed field-aware policy separately; passing is NOT a claim
- * that the production UI has adopted that policy. */
+ * Tests full/lazy field parity and the production location scope. */
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -14,7 +13,7 @@ function fn(name) {
   return source.slice(start,source.indexOf('\n  }',start)+4);
 }
 const ctx = vm.createContext({});
-vm.runInContext(`var state={},faSub={},el={sector:{disabled:true}};
+vm.runInContext(`var state={},geographicNames=new Set(["cebu"]),faSub={},el={sector:{disabled:true}};
 function services(c){return [c._type];} function isPrecise(){return false;}
 function displayName(c){return c.n;} function zPackages(){return '';}
 ${fn('fold')}
@@ -60,18 +59,18 @@ for (const type of ['yakap','gamot','assist-local']) {
     return ctx.matches(c,tokens,true);
   });
   const scoped=select(records,'Cebu');
-  assert.deepEqual(actual.map(r=>r.id).sort(),scoped.map(m=>m.record.id).sort());
+  assert.deepEqual(actual.map(r=>r.id).sort(),scoped.filter(m=>m.rank===0 || m.fields.includes("region")).map(m=>m.record.id).sort());
   console.log(`${type}: ${actual.length} current Cebu matches; ${scoped.filter(m=>m.rank===0).length} city/province matches`);
   for(const m of scoped.filter(m=>m.rank!==0)) {
     console.log(JSON.stringify({id:m.record.id,name:m.record.n,city:m.record.c,province:m.record.p,matched:Object.fromEntries(m.fields.map(f=>[f,({name:'n',address:'a',region:'r'})[f] ? m.record[({name:'n',address:'a',region:'r'})[f]] : null]))}));
     assert(m.fields.includes('address')||m.fields.includes('name')||m.fields.includes('region'));
   }
   if(type==='yakap') for(const id of ['yk-1086','yk-1517','yk-3688']) {
-    assert(actual.some(r=>r.id===id),'Original bug must remain reproducible until UI patch');
+    assert(!actual.some(r=>r.id===id),'A Cebu street address outside Cebu must not match a Cebu location search');
     assert.deepEqual(scoped.find(m=>m.record.id===id).fields,['address']);
   }
   if(type!=='assist-local') assert(scoped.some(m=>m.rank===0));
 }
 assert(checked>0);
-console.log(`PASS: ${checked} location-only queries; full/lazy field parity; Cebu secondary matches explicitly labeled. UI fix remains proposed.`);
+console.log(`PASS: ${checked} location-only queries; full/lazy field parity; Cebu secondary matches explicitly labeled. production location scope excludes address-only Cebu matches.`);
 module.exports={searchScope,select};
