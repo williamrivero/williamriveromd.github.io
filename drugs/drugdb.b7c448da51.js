@@ -1007,3 +1007,159 @@ load().then(function(){
   update();
 }).catch(function(){out.innerHTML='<p class="dd-note">The checker could not load its data. Check the connection, or open the Drug Index app once while online.</p>';});
 })();
+
+/* ── Sticky Drug Index bar (PREVIEW, Dec 2 2026, Dr. Rivero): back to the index, the current drug and section, search,
+   A–Z neighbors. Opt-in only: ?nav=1 (this tab, sessionStorage) or localStorage rcm-drug-nav = "1"; ?nav=0 clears both.
+   To make it the default, set DNAV_DEFAULT=1 (?nav=0 still turns it off for the tab). Monographs, drug-class pages and
+   supplement brand pages; never the index, the checker or the scheduler; stands down under the v2 redesign preview.
+   No layout reads per scroll: IntersectionObserver shows the bar and tracks the section; search data loads on first focus. ── */
+(function(){
+'use strict';
+var DNAV_DEFAULT=0;
+var K='rcm-drug-nav',de=document.documentElement,on=false;
+try{var s=location.search,L=localStorage,S=sessionStorage;
+  if(/[?&]nav=0(&|$)/.test(s)){L.removeItem(K);S.setItem(K,'0');}
+  else if(/[?&]nav=1(&|$)/.test(s))S.setItem(K,'1');
+  on=S.getItem(K)!=='0'&&(DNAV_DEFAULT===1||L.getItem(K)==='1'||S.getItem(K)==='1');}catch(e){on=DNAV_DEFAULT===1;}
+if(!on||de.classList.contains('drug-v2')||!('IntersectionObserver' in window))return;
+var path=location.pathname,mono=document.body.classList.contains('dd-mono'),kind=null;
+if(/^\/drugs\/category\/(?!index(\.html)?$)[a-z0-9-]+(\.html)?$/.test(path))kind='class';
+else if(mono&&/^\/drugs\/supplements\/(?!index(\.html)?$)[^/]+$/.test(path))kind='supp';
+else if(mono&&/^\/drugs\/[a-z0-9-]+(\.html)?$/.test(path)&&!/^\/drugs\/(index|index-preview|interactions|med-scheduler|scpwd-calculator|offline)(\.html)?$/.test(path))kind='drug';
+if(!kind)return;
+var h1=document.querySelector('.hero h1')||document.querySelector('main h1, h1');if(!h1)return;
+var slug=decodeURIComponent(path.split('/').pop().replace(/\.html$/,''));
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+var name='';Array.prototype.forEach.call(h1.childNodes,function(n){if(n.nodeType===3)name+=n.nodeValue;});
+name=name.replace(/\s+/g,' ').trim()||h1.textContent.replace(/\s+/g,' ').trim();
+var home=kind==='supp'?{u:'/drugs/supplements/',t:'Supplements',a:'Back to Supplements'}:{u:'/drugs/',t:'Drug Index',a:'Back to Drug Index'};
+var IDX=kind==='supp'?/^\/drugs\/supplements\/(index(\.html)?)?$/:/^\/drugs\/(index(\.html)?|index-preview(\.html)?)?$/;
+var fromIdx=false;try{var r=document.referrer&&new URL(document.referrer);fromIdx=!!(r&&r.origin===location.origin&&IDX.test(r.pathname)&&history.length>1);}catch(e){}
+var CHEV_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+var CHEV_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+var LENS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+var bar=document.createElement('div');bar.className='dn-bar no-print';bar.id='dn-bar';
+bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Drug Index navigation');
+bar.innerHTML='<div class="dn-in">'
+ +'<a class="dn-back" href="'+home.u+'" aria-label="'+home.a+'">'+CHEV_L+'<span class="dn-back-t">'+home.t+'</span></a>'
+ +'<span class="dn-div" aria-hidden="true"></span>'
+ +'<div class="dn-cur"><span class="dn-sr">Current page: </span><strong class="dn-name">'+esc(name)+'</strong><span class="dn-sep" aria-hidden="true" hidden> · </span><span class="dn-sec"></span></div>'
+ +'<div class="dn-search" role="search"><label class="dn-sr" for="dn-q">Search the Drug Index</label>'
+ +'<span class="dn-sico">'+LENS+'</span>'
+ +'<input id="dn-q" class="dn-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dn-res" aria-describedby="dn-st" placeholder="Search the Drug Index" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">'
+ +'<kbd class="dn-kbd" aria-hidden="true">/</kbd>'
+ +'<button type="button" class="dn-x" aria-label="Close search">&times;</button>'
+ +'<div class="dn-pop" hidden><ul id="dn-res" class="dn-res" role="listbox" aria-label="Search results"></ul><p class="dn-empty" hidden></p></div>'
+ +'<span id="dn-st" class="dn-sr" aria-live="polite"></span></div>'
+ +'<button type="button" class="dn-sbtn" aria-label="Search the Drug Index" aria-expanded="false">'+LENS+'</button>'
+ +(kind==='drug'?'<div class="dn-az" role="group" aria-label="A to Z"><a class="dn-prev" rel="prev" hidden>'+CHEV_L+'<span></span></a><a class="dn-next" rel="next" hidden><span></span>'+CHEV_R+'</a></div>':'')
+ +'</div>';
+document.body.appendChild(bar);
+if(getComputedStyle(bar).position!=='fixed'){bar.remove();return;}   /* stylesheet missing or stale: never show an unstyled bar */
+function $(c){return bar.querySelector(c);}
+var q=$('.dn-q'),pop=$('.dn-pop'),res=$('.dn-res'),emp=$('.dn-empty'),st=$('#dn-st'),sbtn=$('.dn-sbtn'),secEl=$('.dn-sec'),sepEl=$('.dn-sep');
+$('.dn-back').addEventListener('click',function(e){if(fromIdx&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0){e.preventDefault();history.back();}});
+
+/* position under the site header: measured once (and on resize), never per scroll */
+var hdr=document.querySelector('header.site-header');
+function topPx(){var h=hdr&&getComputedStyle(hdr).position!=='static'?Math.round(hdr.getBoundingClientRect().height):0;de.style.setProperty('--dn-top',h+'px');return h;}
+var TOP=topPx();
+
+/* show once the title has scrolled under the header; stay while the search is in use */
+var past=false,pinned=false,shown=false,azDone=false;
+function phone(){return window.matchMedia('(max-width: 640px)').matches;}
+function paint(){var v=past||pinned;if(v===shown)return;shown=v;de.classList.toggle('dn-show',v);if(v)loadAZ();}
+var io=null;
+function watchTitle(){if(io)io.disconnect();io=new IntersectionObserver(function(es){var e=es[es.length-1];
+  past=!e.isIntersecting&&e.boundingClientRect.top<TOP+1;paint();},{rootMargin:'-'+TOP+'px 0px 0px 0px'});io.observe(h1);}
+watchTitle();
+var rz=null;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){var t=topPx();if(t!==TOP){TOP=t;watchTitle();watchSections();}},200);},{passive:true});
+
+/* current section, from the page's own section headings (labels from the page's table of contents when present) */
+var LAB={};Array.prototype.forEach.call(document.querySelectorAll('.dd-toc a[href^="#"], .dd-pills a[href^="#"]'),function(a){var id=a.getAttribute('href').slice(1);if(id&&!LAB[id])LAB[id]=a.textContent.replace(/\s+/g,' ').trim();});
+var secs=Array.prototype.filter.call(document.querySelectorAll('main section[id]'),function(x){return x.querySelector('h2');});
+function label(x){if(LAB[x.id])return LAB[x.id];var t=x.querySelector('h2').textContent.replace(/\s+/g,' ').trim();
+  if(x.id==='products')return 'Products';return t.length>40?t.slice(0,38)+'…':t;}
+var vis={},cur=null,sio=null;
+function setSec(x){if(x===cur)return;cur=x;var t=x?label(x):'';secEl.textContent=t;sepEl.hidden=!t;}
+function watchSections(){if(!secs.length)return;if(sio)sio.disconnect();vis={};
+  var band=TOP+(parseInt(getComputedStyle(de).getPropertyValue('--dn-h'),10)||48)+8;
+  sio=new IntersectionObserver(function(es){es.forEach(function(e){vis[e.target.id]=e.isIntersecting;});
+    for(var i=0;i<secs.length;i++){if(vis[secs[i].id]){setSec(secs[i]);return;}}},{rootMargin:'-'+band+'px 0px -55% 0px'});
+  secs.forEach(function(x){sio.observe(x);});}
+watchSections();
+
+/* A–Z neighbors (the index's Generic name A–Z order), from /drugs/az.json, fetched when the bar first shows */
+function loadAZ(){if(azDone||kind!=='drug')return;azDone=true;
+  fetch('/drugs/az.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(az){
+    for(var i=0;i<az.length;i++){if(az[i][0]===slug){link($('.dn-prev'),az[i-1],'Previous');link($('.dn-next'),az[i+1],'Next');break;}}}).catch(function(){});}
+function link(a,e,w){if(!a||!e)return;a.href='/drugs/'+encodeURIComponent(e[0])+'.html';a.querySelector('span').textContent=e[1];
+  a.setAttribute('aria-label',w+' in A to Z: '+e[1]);a.title=w+': '+e[1];a.hidden=false;}
+
+/* search: the Drug Index's own data and matching (generic, other names, ingredient, brand, US brand, class, company, supplements) */
+var data=null,extra=null,supp=null,loading=null,active=-1,hits=[];
+function getJSON(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+function load(){if(!loading)loading=getJSON('/drugs/search-index.json').then(function(j){data=j.map(function(d){d.nn=norm(d.n);return d;});
+    getJSON('/drugs/search-extra.json').then(function(x){extra={};x.forEach(function(e){extra[e.s]=e;});if(q.value.trim())run();}).catch(function(){});
+    getJSON('/drugs/supplements/search-index.json').then(function(x){supp=x.map(function(d){return {s:d.s,n:d.n,i:d.i,co:d.co,r:d.r,a:d.a,p:d.p,u:d.u,sup:1,nn:norm(d.n)};});if(q.value.trim())run();}).catch(function(){});
+  }).catch(function(){loading=null;});return loading;}
+function score(s,t){if(!s)return 0;if(s===t)return 100;if(s.indexOf(t)===0)return 80;if((' '+s).indexOf(' '+t)>=0)return 60;if(s.indexOf(t)>=0)return 35;return 0;}
+var FIELDS=[['n','generic',1],['y','also known as',.99],['i','ingredient',.95],['yi','ingredient',.9],['z','',.94],['b','brand',.97],['u','US brand',.9],['cl','class',.7],['x','indication',.6]];
+function smatch(d,t){var best=score(d.nn,t)*.97,lab=best?'supplement':'',val=d.n;
+  [['a','registered as',.95],['i','ingredient',.85],['r','FR no.',.9],['co','company',.5]].forEach(function(f){(d[f[0]]||[]).forEach(function(x){var s=score(norm(x),t)*f[2];if(s>best){best=s;lab=f[1];val=x;}});});
+  return best?{s:best,lab:lab,val:val}:null;}
+function match(d,t){if(d.sup)return smatch(d,t);var best=0,lab='',val='';
+  FIELDS.forEach(function(f){var v=d[f[0]];if(!v)return;(Array.isArray(v)?v:[v]).forEach(function(x){var s=score(norm(x),t)*f[2];if(s>best){best=s;lab=f[1];val=x;}});});
+  if(extra&&extra[d.s]&&best<60){var e=extra[d.s];
+    (e.r||[]).forEach(function(x){var s=score(norm(x),t)*.9;if(s>best){best=s;lab='reg. no.';val=x;}});
+    (e.m||[]).forEach(function(x){var s=score(norm(x),t)*.5;if(s>best){best=s;lab='company';val=x;}});}
+  return best?{s:best,lab:lab,val:val}:null;}
+function hl(text,t){var i=text.toLowerCase().indexOf(t);if(!t||i<0)return esc(text);return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+t.length))+'</mark>'+esc(text.slice(i+t.length));}
+function href(d){if(d.sup)return '/drugs/supplements/'+(d.p?encodeURIComponent(d.s)+'.html':'view.html?b='+encodeURIComponent(d.s));
+  return '/drugs/'+encodeURIComponent(d.m&&d.mh?d.m:d.s)+'.html';}
+var MAX=8;
+function close(){pop.hidden=true;q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant');active=-1;}
+function run(){var raw=q.value.trim(),t=norm(raw);
+  if(!t){close();res.innerHTML='';hits=[];st.textContent='';return;}
+  load().then(function(){if(!data||q.value.trim()!==raw)return;var out=[];
+    (supp?data.concat(supp):data).forEach(function(d){var m=match(d,t);if(m)out.push({d:d,s:d.sup?m.s*.95:m.s,lab:m.lab,val:m.val});});
+    out.sort(function(a,b){return b.s-a.s||a.d.n.localeCompare(b.d.n);});
+    var main={};out.forEach(function(o){if(!o.d.sup&&!(o.d.m&&o.d.mh))main[o.d.s]=1;});   /* a variant spelling whose main page is already listed adds nothing */
+    out=out.filter(function(o){return o.d.sup||!(o.d.m&&o.d.mh&&main[o.d.m]);});hits=out.slice(0,MAX);var tl=raw.toLowerCase();
+    res.innerHTML=hits.map(function(o,i){var d=o.d,named=(o.lab==='generic'||o.lab==='supplement');
+      var why=(o.lab&&!named)?'<span class="dn-why">'+esc(o.lab)+': '+hl(o.val,tl)+'</span>':'';
+      var sub=d.sup?(d.i||[]).slice(0,3).join(' · ')||'Food supplement':(d.m&&d.mh?'Variant spelling of '+d.mn:(d.c||''));
+      return '<li role="option" id="dn-o-'+i+'" aria-selected="false" data-i="'+i+'"><a href="'+href(d)+'" tabindex="-1">'+(named?hl(d.n,tl):esc(d.n))+
+        (d.m&&d.mh?' &rarr; '+esc(d.mn):'')+'</a>'+why+(sub?'<span class="dn-sub">'+esc(sub)+'</span>':'')+'</li>';}).join('');
+    emp.hidden=!!hits.length;
+    if(!hits.length)emp.innerHTML='No drug, brand, company or supplement matches. A product missing here may not be registered with the FDA Philippines; check <a href="https://verification.fda.gov.ph" rel="noopener" target="_blank">verification.fda.gov.ph</a>.';
+    pop.hidden=false;q.setAttribute('aria-expanded',hits.length?'true':'false');active=-1;q.removeAttribute('aria-activedescendant');
+    st.textContent=hits.length?(out.length>MAX?'Top '+MAX+' of '+out.length.toLocaleString('en-US')+' matches':out.length+(out.length===1?' match':' matches'))+'. Use the arrow keys to choose.':'No matches.';});}
+function setActive(i){var o=res.querySelectorAll('[role=option]');if(!o.length)return;active=(i+o.length)%o.length;
+  Array.prototype.forEach.call(o,function(x,j){x.setAttribute('aria-selected',j===active?'true':'false');});
+  q.setAttribute('aria-activedescendant',o[active].id);o[active].scrollIntoView({block:'nearest'});}
+function go(i){var h=hits[i];if(h)location.href=href(h.d);}
+var tmr=null;
+q.addEventListener('input',function(){clearTimeout(tmr);tmr=setTimeout(run,90);});
+q.addEventListener('focus',function(){pinned=true;paint();load();if(q.value.trim())run();});
+q.addEventListener('keydown',function(e){
+  if(e.key==='ArrowDown'){e.preventDefault();if(pop.hidden&&q.value.trim()){run();return;}setActive(active+1);}
+  else if(e.key==='ArrowUp'){e.preventDefault();setActive(active-1);}
+  else if(e.key==='Enter'){e.preventDefault();if(active>=0)go(active);else if(hits.length&&!pop.hidden)go(0);else load().then(function(){run();setTimeout(function(){go(0);},0);});}
+  else if(e.key==='Escape'){e.preventDefault();if(!pop.hidden)close();else if(bar.classList.contains('dn-open'))closeSearch(true);else q.blur();}});
+res.addEventListener('mousedown',function(e){e.preventDefault();});
+res.addEventListener('click',function(e){var li=e.target.closest('li[data-i]');if(!li)return;if(e.target.closest('a')&&(e.metaKey||e.ctrlKey||e.shiftKey))return;e.preventDefault();go(+li.getAttribute('data-i'));});
+bar.addEventListener('focusout',function(e){if(e.relatedTarget&&bar.contains(e.relatedTarget))return;
+  setTimeout(function(){if(bar.contains(document.activeElement))return;close();if(!bar.classList.contains('dn-open')){pinned=false;paint();}},0);});
+/* phone: the search icon expands the field over the row */
+function openSearch(){bar.classList.add('dn-open');sbtn.setAttribute('aria-expanded','true');pinned=true;paint();q.focus();}
+function closeSearch(focusBtn){bar.classList.remove('dn-open');sbtn.setAttribute('aria-expanded','false');close();pinned=false;paint();if(focusBtn&&phone())sbtn.focus();}
+sbtn.addEventListener('click',openSearch);
+$('.dn-x').addEventListener('click',function(){q.value='';closeSearch(true);});
+document.addEventListener('pointerdown',function(e){if(bar.classList.contains('dn-open')&&!bar.contains(e.target))closeSearch(false);});
+/* "/" focuses the search (not while typing elsewhere) */
+document.addEventListener('keydown',function(e){if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;
+  if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;e.preventDefault();
+  if(phone())openSearch();else{pinned=true;paint();q.focus();}});
+})();
