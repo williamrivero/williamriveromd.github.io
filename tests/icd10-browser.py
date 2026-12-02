@@ -2,14 +2,18 @@
 import asyncio,json,time,argparse
 from pathlib import Path
 from playwright.async_api import async_playwright
-P=argparse.ArgumentParser();P.add_argument('--base',default='http://127.0.0.1:8765');P.add_argument('--out',type=Path,required=True);A=P.parse_args();BASE=A.base;O=A.out;O.mkdir(parents=True,exist_ok=True)
+P=argparse.ArgumentParser();P.add_argument('--base',default='http://127.0.0.1:8765');P.add_argument('--out',type=Path,required=True);P.add_argument('--legacy-script',action='store_true');A=P.parse_args();BASE=A.base;O=A.out;O.mkdir(parents=True,exist_ok=True)
 async def main():
  rows=[]
  async with async_playwright() as p:
   for engine in [p.chromium,p.webkit]:
    b=await engine.launch()
    for width in [390,882,1280]:
-    c=await b.new_context(viewport={'width':width,'height':1100},service_workers='block');await c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort());q=await c.new_page();q.set_default_timeout(10000);errs=[];requests=[];q.on('pageerror',lambda e:errs.append(str(e)));q.on('request',lambda r:requests.append(r.url));await q.goto(BASE+'/guides/calc-icd10-search.html');assert not any('/icd10-' in u and '.json' in u for u in requests),'data eagerly fetched'
+    c=await b.new_context(viewport={'width':width,'height':1100},service_workers='block');await c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(BASE) else r.abort());q=await c.new_page()
+    if A.legacy_script:
+     async def legacy(route):await route.fulfill(response=await route.fetch(url=BASE+'/assets/icd10-search-widget.js'))
+     await q.route('**/assets/icd10-search-widget.*.js',legacy)
+    q.set_default_timeout(10000);errs=[];requests=[];q.on('pageerror',lambda e:errs.append(str(e)));q.on('request',lambda r:requests.append(r.url));await q.goto(BASE+'/guides/calc-icd10-search.html');assert not any('/icd10-' in u and '.json' in u for u in requests),'data eagerly fetched'
     host=q.locator('.icd10-search-mount');inp=host.locator('.icd10-input');ref=host.locator('.icd10-reference');chapter=host.locator('.icd10-chapter-filter');out=host.locator('.icd10-results');
     async def search(s):
      await inp.fill(s);await q.wait_for_timeout(400)

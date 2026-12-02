@@ -158,6 +158,9 @@
       if (ready) return true;
       status.hidden=false;status.textContent='Loading '+(selected==='who'?'WHO':'PhilHealth')+' reference…';
       try {
+        // Cached older host pages still load the editable, unversioned script.
+        // Resolve its data map lazily; fingerprinted builds already embed it.
+        if(!FILES['icd10-chapters'])Object.assign(FILES,await load('/assets/icd10-manifest.json'));
         const [data,chs]=await Promise.all([load(FILES[selected==='who'?'icd10-who':'icd10-philhealth']),load(FILES['icd10-chapters'])]);
         if (mine!==version) return false;
         chapters=chs;rows=prepare(data,chapters);ready=true;
