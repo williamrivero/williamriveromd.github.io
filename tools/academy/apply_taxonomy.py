@@ -163,6 +163,18 @@ def apply(name, s):
         s = re.sub(re.escape(QSTART) + r".*?" + re.escape(QEND) + r"\n?", "", s, flags=re.S)
         i = s.find('<section class="section"', s.find("<main"))
         i = s.find('<section class="section"', i + 10) if i > 0 else i   # after the opening section
+        # Never land inside the placement pre-test block (apply_placement strips it, taking the box with it):
+        # sit after <!-- PRETEST-END --> and any Emergency Readiness badge, as on a fully built page.
+        if i > 0 and s.rfind("<!-- PRETEST-START -->", 0, i) > s.rfind("<!-- PRETEST-END -->", 0, i):
+            j = s.find("<!-- PRETEST-END -->", i)
+            if j > 0:
+                i = j + len("<!-- PRETEST-END -->")
+                i += 1 if s[i:i + 1] == "\n" else 0
+                if s[i:].lstrip().startswith("<!-- RL-BADGE-START -->"):
+                    k = s.find("<!-- RL-BADGE-END -->", i)
+                    if k > 0:
+                        i = k + len("<!-- RL-BADGE-END -->")
+                        i += 1 if s[i:i + 1] == "\n" else 0
         if i > 0 and slug in Q.QUAL:
             s = s[:i] + qual_box(slug) + s[i:]
     return s
