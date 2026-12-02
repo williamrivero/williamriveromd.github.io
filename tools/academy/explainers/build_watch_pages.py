@@ -44,9 +44,9 @@ VIDEOS = [
     {"name": "journal-club", "video": "/videos/journal-club/journal-club-explainer.mp4",
      "poster": "videos/journal-club/journal-club-explainer.jpg",
      "title": "How to use the Journal Club: a cartoon explainer",
-     "desc": "A walkthrough of the appraisals: the checklist for judging any study, recording your own verdict before you "
-             "read ours and comparing the two, what the five verdict labels mean, the order every appraisal follows, the "
-             "reading tools, and the guides each study changed. Free.",
+     "desc": "A walkthrough of the appraisals: searching and filtering them by topic or verdict label, the checklist for "
+             "judging any study, recording your own verdict before you read ours and comparing the two, the visual "
+             "abstract, the order every appraisal follows, the reading tools, and the guides each study changed. Free.",
      "tool": "/journal-club/", "tool_label": "Open the Journal Club", "script": "journal-club"},
     {"name": "guides", "video": "/videos/guides/guides-explainer.mp4",
      "poster": "videos/guides/guides-explainer.jpg",

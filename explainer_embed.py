@@ -40,7 +40,7 @@ VIDEOS = {
     "disaster-drills": ("/videos/academy/disaster-drills-explainer.mp4", "How to run the Disaster Drills", "1 min 38 s", "1:38", "#0e4a50", "#8fd3d8"),
     "emergency-readiness": ("/videos/academy/emergency-readiness-explainer.mp4", "Welcome to Emergency Readiness", "2 min 19 s", "2:19", "#b91c1c", "#f6a5a5"),
     "study-tools": ("/videos/academy/study-tools-explainer.mp4", "How to use the Academy study tools", "3 min 6 s", "3:06", "#0e4a50", "#8fd3d8"),
-    "journal-club": ("/videos/journal-club/journal-club-explainer.mp4", "How to use the Journal Club", "2 min 14 s", "2:14", "#4B3280", "#c9b6ee"),
+    "journal-club": ("/videos/journal-club/journal-club-explainer.mp4", "How to use the Journal Club", "2 min 13 s", "2:13", "#4B3280", "#c9b6ee"),
     "handouts": ("/videos/handouts/handouts-explainer.mp4", "How to use the Handouts", "2 min 28 s", "2:28", "#92710a", "#f3d27a"),
     "epo-injection": ("/videos/handouts/epo-injection-explainer.mp4", "How to inject your EPO at home", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
     "insulin-injection": ("/videos/handouts/insulin-injection-explainer.mp4", "How to inject insulin: pen and syringe", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
