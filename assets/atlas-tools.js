@@ -291,8 +291,8 @@
   function later() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; apply(); }); }
   function drawers() {
     if (!CONF) return;
-    scrim = D.createElement('div'); scrim.className = 'atl-scrim'; scrim.addEventListener('click', closeAll); D.body.appendChild(scrim);
-    xbtn = D.createElement('button'); xbtn.type = 'button'; xbtn.className = 'atl-x'; xbtn.innerHTML = '&times;'; xbtn.addEventListener('click', closeAll); D.body.appendChild(xbtn);
+    scrim = D.createElement('div'); scrim.className = 'atl-scrim'; scrim.addEventListener('click', closeAll); (LOCATOR ? D.getElementById('lc-app') : D.body).appendChild(scrim);
+    xbtn = D.createElement('button'); xbtn.type = 'button'; xbtn.className = 'atl-x'; xbtn.innerHTML = '&times;'; xbtn.addEventListener('click', closeAll); (LOCATOR ? D.getElementById('lc-app') : D.body).appendChild(xbtn);
     pill = D.createElement('div'); pill.className = 'atl-pill'; pill.setAttribute('role', 'group'); pill.setAttribute('aria-label', 'Panels');
     pill.style.setProperty('--atl-c', CONF.color); if (!CONF.edgeTabs) D.body.appendChild(pill);
     side('l', CONF.l); if (CONF.r) side('r', CONF.r);
@@ -314,7 +314,7 @@
     ['(pointer:coarse)', '(hover:none)'].forEach(function (q) { var m = window.matchMedia(q); if (m.addEventListener) m.addEventListener('change', later); });
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(later).observe(r, { attributes: true, attributeFilter: ['class'] }); });
-    if (LOCATOR) { window.addEventListener('lc:close-drawers', function () { closeAll(true); }); window.addEventListener('lc:search', function () { open('l', true); }); window.addEventListener('popstate', function () { if (!new URLSearchParams(location.search).has('c') && !D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) closeAll(true); }); }
+    if (LOCATOR) { window.addEventListener('lc:close-drawers', function () { closeAll(); }); window.addEventListener('lc:search', function () { open('l', true); }); window.addEventListener('popstate', function () { if (!new URLSearchParams(location.search).has('c') && !D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) closeAll(true); }); }
     if (CONF.edgeTabs) {
       H.classList.add('atl-edge-tabs');
       var edge = null;

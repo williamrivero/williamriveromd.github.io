@@ -28,8 +28,8 @@ for (const width of [390, 768, 820, 1024, 1180, 1440]) {
     w.close();
   }
 }
-assert.match(css, /#lc-centers,#lc-details\{position:fixed!important/);
-assert.match(css, /#lc-app\{display:block;height:calc\(100dvh - 156px\);min-height:320px;padding:0!important/);
+assert.match(css, /#lc-centers,#lc-details\{position:absolute!important/);
+assert.match(css, /height:calc\(100vh - 137px\);height:calc\(100dvh - 137px\);min-height:0/);
 assert.match(css, /#lc-list \.lc-card\{height: min\(560px,70dvh\);overflow:auto/);
 assert.ok(!css.includes('(pointer:coarse) and (max-width:1440px)'));
 console.log('PASS: SSR tabs reused in place; drawer lifecycle at all six widths with fine/touch pointers; CSS geometry contracts.');

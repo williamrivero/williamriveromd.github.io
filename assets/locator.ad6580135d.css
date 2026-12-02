@@ -535,3 +535,30 @@ html[data-shade=epaper] .lc-card-expanded .lc-centers{animation:none}
 #lc-app #lc-show .lc-marker-icon{flex:none}
 @media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){.w-hero.lc-hero>.in{padding:3px 12px!important}}
 #lc-app #lc-show .lc-show-count{width:8ch;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Uniform choices use the same two tracks before and after hydration. */
+#lc-app #lc-show{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lc-app #lc-show .lc-show-choice{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 44px}
+#lc-app #lc-show .lc-chip{display:grid;grid-template-columns:10px 16px minmax(0,1fr);grid-template-rows:1fr auto;min-height:90px;border-radius:9px 9px 0 0;padding:6px;gap:3px}
+#lc-app #lc-show .lc-show-count{width:auto;text-align:left;grid-column:3;grid-row:2}
+#lc-app #lc-show .lc-linkbtn{border-radius:0 0 9px 9px}
+.lc-about-fold{margin:16px 12px}
+.lc-about-fold>summary{cursor:pointer;min-height:44px;font-weight:700;color:var(--text)}
+.lc-about-fold:not([open])>.lc-about{display:none}
+@media(max-width:1180px),(pointer:coarse) and (hover:none) and (max-width:1440px){
+ /* 56px site header + 81px title/one scrolling shortcut row, reserved prepaint. */
+ .w-hero.lc-hero{height:81px}
+ .w-hero.lc-hero>.in{height:80px;overflow:hidden;padding:3px 12px!important}
+ .lc-hero-counts{display:none}
+ #lc-app{height:calc(100vh - 137px);height:calc(100dvh - 137px);min-height:0;isolation:isolate;z-index:0}
+ #lc-centers,#lc-details{position:absolute!important;top:0!important;bottom:0!important;height:100%!important;z-index:20!important;padding:56px 12px max(12px,env(safe-area-inset-bottom,0px))!important;width:min(86vw,360px)!important}
+ #lc-app .atl-scrim{position:absolute;inset:0;z-index:15}
+ #lc-app .atl-x{position:absolute;top:8px;z-index:30}
+ #lc-app .lc-centers .lc-panel,#lc-app .lc-scroll{min-height:0}
+}
+@supports(-webkit-touch-callout:none){
+ @supports not (height:100dvh){
+  html:has(#lc-app){height:-webkit-fill-available}
+  body:has(#lc-app){min-height:-webkit-fill-available}
+ }
+}

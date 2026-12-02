@@ -268,7 +268,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
   <p class="lc-vh" id="lc-live" aria-live="polite" role="status"></p>
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
-<div class="lc-about"><details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
+<details class="lc-about-fold" id="lc-about-tool"><summary>About this tool</summary><div class="lc-about"><details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
   <details class="lc-box lc-more"><summary id="lc-h-use">Before you go</summary><div>
     <ul class="lc-checklist">{checklist_html}</ul>
   </div></details>
@@ -286,7 +286,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged.</p></div>
     <details class="lc-more"><summary>Map connections</summary><p>The map background loads from {TILES["host"]}, which sees the map area you view (after &ldquo;Near me&rdquo;, the area around you) but not your exact location.</p></details>
   </div></details>
-</div>
+</div></details>
 <div id="lc-print" aria-hidden="true"></div>
 <div class="lc-toast" id="lc-toast" role="status" aria-live="polite"></div>
 </main>"""

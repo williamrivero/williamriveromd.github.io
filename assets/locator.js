@@ -84,10 +84,48 @@
     if (idleJobs[key]) { if (window.cancelIdleCallback) cancelIdleCallback(idleJobs[key]); else clearTimeout(idleJobs[key]); }
     idleJobs[key] = (window.requestIdleCallback || function(cb) { return setTimeout(cb, 80); })(function() { delete idleJobs[key]; fn(); }, {timeout:250});
   }
-  function writeShow() { idleJob("show-url", writeShowNow); }
+  function writeShow() { writeShowNow(); }
   function writeShowNow() {
     var url = new URL(location.href); url.searchParams.set("show", allowedTypes().filter(function(t) { return state[t]; }).join(","));
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  }
+  // History entries for drawers/cards describe presentation, never a new search.
+  // Track the leaving entry too: popstate exposes only the arriving state.
+  var currentHistory = history.state, uiHistoryPop = false;
+  function isUIHistory(entry) { return !!(entry && (entry.lcDrawer || entry.lcTile || entry.lcExpanded || entry.lcLookup)); }
+  ["pushState", "replaceState"].forEach(function(method) {
+    var native = history[method];
+    history[method] = function(entry, title, href) {
+      if (method === "pushState" && isUIHistory(entry)) {
+        writeShowNow();
+        var url = new URL(href || location.href, location.href);
+        url.searchParams.set("show", allowedTypes().filter(function(t) { return state[t]; }).join(","));
+        href = url.pathname + url.search + url.hash;
+      }
+      var result = native.call(history, entry, title, href);
+      currentHistory = entry;
+      return result;
+    };
+  });
+  window.addEventListener("popstate", function(event) {
+    uiHistoryPop = isUIHistory(currentHistory) || isUIHistory(event.state);
+    currentHistory = event.state;
+  }, true);
+  function restoreShowHistory(event) {
+    var params = new URLSearchParams(location.search);
+    if (uiHistoryPop || !params.has("show")) {
+      writeShowNow();
+      return;
+    }
+    var chosen = params.get("show").split(",").filter(function(t) { return allowedTypes().indexOf(t) >= 0; }).sort().join(",");
+    var active = allowedTypes().filter(function(t) { return state[t]; }).sort().join(",");
+    if (chosen === active) return;
+    var memory = event.state && event.state.lcList;
+    if (memory) { listMemory = memory; ["q","region","prov","muni","sector","year","prec"].forEach(function(key) { state[key] = memory[key] || ""; if (el[key]) el[key].value = state[key]; }); }
+    readShow();
+    allowedTypes().forEach(function(t) { if (state[t]) loadType(t); });
+    update();
+    if (!state.selected) restoreList();
   }
   function setTypes(types, only) {
     if (only) allowedTypes().forEach(function(t) { state[t] = false; });
@@ -266,10 +304,7 @@
       row.className = "lc-fa-choice"; row.append(label,only); $("lc-assistance-options").appendChild(row);
     });
     allowedTypes().forEach(function(t) { if (state[t]) loadType(t); });
-    window.addEventListener("popstate",function(event) {
-      var memory = event.state && event.state.lcList;
-      if (memory) { listMemory = memory; ["q","region","prov","muni","sector","year","prec"].forEach(function(key) { state[key] = memory[key] || ""; if (el[key]) el[key].value = state[key]; }); }
-      readShow(); allowedTypes().forEach(function(t) { if (state[t]) loadType(t); }); update(); if (!state.selected) restoreList(); });
+    window.addEventListener("popstate", restoreShowHistory);
   }
   var homeFocus = null;
   function openHomeLookup() {
@@ -989,7 +1024,7 @@
   function geojson() {
     return {type:"FeatureCollection",features:state.results.filter(function(c) { return c.id !== state.selected && located(c); }).map(function(c) {
       var type = markerType(c), symbol = type !== "hd";
-      return {type:"Feature",geometry:{type:"Point",coordinates:[c.x,c.y]},properties:{id:c.id,g:c.g || "P",z:symbol ? 1 : 0,
+      return {type:"Feature",geometry:{type:"Point",coordinates:[c.x,c.y]},properties:{id:c.id,markerType:type,g:c.g || "P",z:symbol ? 1 : 0,
         icon:symbol ? "z-" + type + (isPrecise(c) ? "" : "-a") : "",kt:type === "kt" ? 1 : 0,ex:isPrecise(c) ? 1 : 0}};
     })};
   }
@@ -1020,10 +1055,21 @@
     return iconLoad;
   }
 
+  function clusterColor() {
+    var color = ["case"];
+    Object.keys(markerColors).forEach(function(type) {
+      color.push(["==", ["get", type], ["get", "point_count"]], markerColors[type]);
+    });
+    color.push(COLORS.cluster); // Mixed active services share a neutral cluster.
+    return color;
+  }
+
   function addLayers() {
     if (!Object.keys(markerColors).filter(function(t) { return t !== "hd" && t !== "assist-local"; }).every(function(t) { return map.hasImage("z-" + t) && map.hasImage("z-" + t + "-a"); })) { addIcons().then(addLayers).catch(function() { mapMessage("Map symbols could not load. The Centers list still works."); }); return; }
     if (!map.getSource("clinics")) {
-      map.addSource("clinics", { type: "geojson", data: geojson(), cluster: true, clusterMaxZoom: 22, clusterRadius: 44, maxzoom: 23 });
+      var clusterProperties = {};
+      Object.keys(markerColors).forEach(function(type) { clusterProperties[type] = ["+", ["case", ["==", ["get", "markerType"], type], 1, 0]]; });
+      map.addSource("clinics", { type: "geojson", data: geojson(), clusterProperties: clusterProperties, cluster: true, clusterMaxZoom: 22, clusterRadius: 44, maxzoom: 23 });
     }
     if (!map.getSource("zfac")) map.addSource("zfac", { type: "geojson", data: zgeojson() });
     if (!map.getSource("sel")) map.addSource("sel", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
@@ -1034,7 +1080,7 @@
       paint: { "circle-color": COLORS.sel, "circle-opacity": 0.08, "circle-stroke-color": COLORS.sel, "circle-stroke-width": 1,
         "circle-stroke-opacity": 0.45, "circle-radius": ["get", "r0"] } });
     add({ id: "clusters", type: "circle", source: "clinics", filter: ["has", "point_count"],
-      paint: { "circle-color": COLORS.cluster, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
+      paint: { "circle-color": clusterColor(), "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
         "circle-radius": ["step", ["get", "point_count"], 22, 50, 24, 150, 29] } });
     add({ id: "cluster-count", type: "symbol", source: "clinics", filter: ["has", "point_count"],
       layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": font, "text-size": 13, "text-allow-overlap": true },
@@ -1612,7 +1658,7 @@
     window.addEventListener("popstate", function () {
       var m = /[?&]c=([a-zA-Z0-9_-]+)/.exec(location.search);
       if (m && BYID[m[1]] && state.selected === m[1] && detailsExpanded && !new URLSearchParams(location.search).has("card")) setExpanded(false, true);
-      else if (m && BYID[m[1]]) openCard(m[1], { fromHistory: true }); else { closeCard(true); restoreList(); }
+      else if (m && BYID[m[1]]) openCard(m[1], { fromHistory: true }); else closeCard(true);
     });
 
     var onMq = function () { el.panel.inert = false; if (detailsExpanded) { setExpanded(false, true); setExpanded(true, true); } else if (map) map.resize(); };
