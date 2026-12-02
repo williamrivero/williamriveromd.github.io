@@ -45,7 +45,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calculo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/assets/calc-app.js?v=8" defer></script>
+<script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
 <title>Sodium Trajectory &amp; Correction-Limit Tracker — Hyponatremia and Hypernatremia</title>
@@ -2306,7 +2306,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2564,11 +2564,19 @@ var TK_PROTOS={
 };
 function tkEsc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function tkFmt(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);}
+function tkInvalidChoice(message){
+  document.getElementById('tk-err').innerHTML='<div class="alb-warn">'+tkEsc(message)+'</div>';
+  document.getElementById('tk-result').style.display='none';
+  document.getElementById('tk-chart').innerHTML='';document.getElementById('tk-table').innerHTML='';
+  document.getElementById('tk-copy').disabled=true;document.getElementById('tk-snap').hidden=true;TK_LAST=null;
+}
 function tkPreset(){
   var dir=document.getElementById('tk-dir').value, sel=document.getElementById('tk-proto');
   var keep=sel.value, list=TK_PROTOS[dir];
+  if(!list){tkInvalidChoice("Choose a sodium correction direction before selecting a protocol.");return;}
   if(sel.dataset.dir!==dir){sel.innerHTML=list.map(function(p){return '<option value="'+p.id+'">'+tkEsc(p.label)+'</option>';}).join('');sel.dataset.dir=dir;keep=list[0].id;}
   sel.value=keep; var p=list.filter(function(x){return x.id===sel.value;})[0];
+  if(!p){tkInvalidChoice("Choose a protocol before calculating.");return;}
   document.getElementById('tk-c24').value=p.h24===null?'':p.h24;
   document.getElementById('tk-c48').value=p.h48===null?'':p.h48;
   document.getElementById('tk-proto-note').textContent=p.note;
@@ -2620,6 +2628,9 @@ function tkRun(){
   var c; try{c=tkCollect();}catch(e){err.innerHTML='<div class="alb-warn">'+tkEsc(e.message)+'</div>';return;}
   if(c.obs.length<1)return;
   var dir=document.getElementById('tk-dir').value;
+  var selected=document.getElementById('tk-proto').value;
+  if(!TK_PROTOS[dir]){tkInvalidChoice("Choose a sodium correction direction before calculating.");return;}
+  if(!TK_PROTOS[dir].some(function(p){return p.id===selected;})){tkInvalidChoice("Choose a protocol before calculating.");return;}
   var c24=document.getElementById('tk-c24').value, c48=document.getElementById('tk-c48').value, mg=document.getElementById('tk-margin').value;
   var risks=[].slice.call(document.querySelectorAll('#tk-risk input:checked')).map(function(i){return i.value;});
   var r; try{r=DysNa.trajectory(c.obs,{direction:dir,ceilings:{h24:c24===''?null:Number(c24),h48:c48===''?null:Number(c48)},approachMargin:mg===''?2:Number(mg),onset:document.getElementById('tk-onset').value});}

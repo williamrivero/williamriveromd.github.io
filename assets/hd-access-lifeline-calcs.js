@@ -166,13 +166,23 @@
       var phase = p.phase || (firstUse !== null && d >= firstUse ? 'maintenance' : 'maturation');
       if (phase === 'maturation') mat++; else maint++;
     });
-    if (firstUse === null) warnings.push('No first-use date: procedures without a phase are counted as maturation procedures.');
+    if (firstUse === null) warnings.push('No valid first-use date: procedures without a phase are counted as maturation procedures; maintenance rate is not calculated.');
     var years = accessDays / 365.25;
+    // Maintenance exposure begins at first successful use, not access creation.
+    // Do not add unobserved days when first use precedes this follow-up window.
+    var maintenanceDays = null;
+    if (firstUse !== null) {
+      if (firstUse < start) warnings.push('First successful use precedes follow-up start: maintenance rate is not calculated because the full post-first-use interval was not observed.');
+      else if (firstUse >= end) warnings.push('First successful use must be before follow-up end: there is no observed post-first-use exposure for a maintenance rate.');
+      else maintenanceDays = end - firstUse;
+    }
+    var maintenanceYears = maintenanceDays === null ? null : maintenanceDays / 365.25;
     return {
       ok: true, errors: [], warnings: warnings, accessDays: accessDays, accessYears: years,
       maturation: mat, maintenance: maint, total: mat + maint, excluded: excluded,
       ratePerYear: (mat + maint) / years,
-      maintenanceRatePerYear: maint / years,
+      maintenanceDays: maintenanceDays, maintenanceYears: maintenanceYears,
+      maintenanceRatePerYear: maintenanceYears === null ? null : maint / maintenanceYears,
       shortFollowUp: accessDays < 180
     };
   }

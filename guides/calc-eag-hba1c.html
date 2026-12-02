@@ -45,7 +45,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calculo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/assets/calc-app.js?v=8" defer></script>
+<script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
 <title>eAG ↔ HbA1c Converter (with CKD/dialysis caveats)</title>
@@ -63,7 +63,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-26T08:40:06+08:00">
-<meta property="article:modified_time" content="2025-05-01T00:00:00+08:00">
+<meta property="article:modified_time" content="2026-12-02T00:00:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="eAG ↔ HbA1c Converter (with CKD/dialysis caveats)">
 <meta property="og:description" content="Bidirectional HbA1c ↔ estimated average glucose (eAG) converter using the ADAG equation, showing eAG in mg/dL and mmol/L plus glycemic category — with prominent caveats on why HbA1c is unreliable in advanced CKD and dialysis.">
@@ -2193,7 +2193,7 @@ html[data-theme="dark"] body .related-card-title {
     "name": "William Gregory M. Rivero, MD, FPCP, DPSN",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-01",
+  "dateModified": "2026-12-02",
   "datePublished": "2026-06-26",
   "inLanguage": "en-PH",
   "audience": {
@@ -2288,7 +2288,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2460,7 +2460,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <p><strong>Often falsely LOW:</strong> shortened red-cell lifespan, hemolysis, ESA (erythropoietin) and iron therapy (more young red cells), and transfusions all pull A1c down — masking true hyperglycemia. <strong>Sometimes falsely HIGH:</strong> carbamylated hemoglobin (uremia), acidosis, and assay interference. <strong>Net:</strong> the A1c↔eAG conversion is unreliable in dialysis. Prefer CGM / time-in-range, glycated albumin, or fructosamine, interpret A1c with caution, and individualize targets (often 7–8% in frail or dialysis patients). For a patient, the home meter / CGM average is more trustworthy than A1c here.</p>
 </div>
 </div>
-<p class="calc-disclaimer">⚕ ADAG (Nathan 2008): eAG (mg/dL) = 28.7 × A1c − 46.7; eAG (mmol/L) = 1.59 × A1c − 2.59; A1c (%) = (eAG mg/dL + 46.7) / 28.7. eAG and a lab glucose are not identical measurements. Conversion assumes normal red-cell kinetics and is unreliable in advanced CKD/dialysis. Educational aid — not a substitute for clinical judgment or CGM/glycated-albumin assessment. Source: Nathan DM, et al. Diabetes Care. 2008;31(8):1473–1478.</p>
+<p class="calc-disclaimer">⚕ ADAG (Nathan 2008): eAG (mg/dL) = 28.7 × A1c − 46.7; eAG (mmol/L) = (28.7 × A1c − 46.7) / 18.0; A1c (%) = (eAG mg/dL + 46.7) / 28.7. eAG and a lab glucose are not identical measurements. Conversion assumes normal red-cell kinetics and is unreliable in advanced CKD/dialysis. Educational aid — not a substitute for clinical judgment or CGM/glycated-albumin assessment. Source: Nathan DM, et al. Diabetes Care. 2008;31(8):1473–1478.</p>
 </div>
 </section>
 
@@ -2480,14 +2480,15 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <details class="mdc-acc" id="evidence">
 <summary>Evidence &amp; References</summary>
 <div class="mdc-acc-body">
+<p class="formula-source-note">Primary equation: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2742903/">Nathan et al., ADAG, Diabetes Care (2008)</a>, eAG (mg/dL) = 28.7 × A1c − 46.7. This converter calculates that canonical value once and divides by 18.0 for mmol/L; inverse mmol/L inputs are multiplied by the same 18.0 before applying the inverse equation. Round only the displayed results.</p>
 <h3 class="mdc-sub">Formula &amp; Equations</h3>
 <table class="lab-table">
 <thead><tr><th>Quantity</th><th>Equation (ADAG, Nathan 2008)</th></tr></thead>
 <tbody>
 <tr><td>eAG (mg/dL) from A1c</td><td>28.7 × A1c(%) − 46.7</td></tr>
-<tr><td>eAG (mmol/L) from A1c</td><td>1.59 × A1c(%) − 2.59</td></tr>
+<tr><td>eAG (mmol/L) from A1c</td><td>(28.7 × A1c(%) − 46.7) / 18.0</td></tr>
 <tr><td>A1c (%) from eAG</td><td>(eAG mg/dL + 46.7) ÷ 28.7</td></tr>
-<tr><td>Glucose unit conversion</td><td>mg/dL = mmol/L × 18.0156</td></tr>
+<tr><td>Glucose unit conversion</td><td>mg/dL = mmol/L × 18.0</td></tr>
 </tbody>
 </table>
 <h3 style="margin-top:24px;">Reference values</h3>
@@ -2678,7 +2679,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </button>
 <script>
 /* eAG ↔ HbA1c converter (ADAG / Nathan 2008) */
-var EAG_MMOL_PER_MGDL = 18.0156; // mg/dL = mmol/L * 18.0156
+var EAG_MMOL_PER_MGDL = 18.0; // mg/dL = mmol/L * 18.0
 
 function switchEagGlucUnit(u){
   const isMmol = u==='mmol';
@@ -2736,7 +2737,7 @@ function calcEag(){
 
   // Forward ADAG conversions from A1c
   const eagMgdl = 28.7*a1c - 46.7;
-  const eagMmol = 1.59*a1c - 2.59;
+  const eagMmol = eagMgdl / EAG_MMOL_PER_MGDL;
 
   const cat = eagCategory(a1c);
   const isDark = document.documentElement.getAttribute('data-theme')==='dark';

@@ -44,11 +44,11 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calculo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/assets/calc-app.js?v=8" defer></script>
+<script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
 <title>Sodium Correction for Hyperglycemia Calculator</title>
-<meta name="description" content="Interactive sodium correction for hyperglycemia calculator — apply Hillier (2.4) and Katz (1.6) correction factors to distinguish true hyponatremia from pseudohyponatremia in diabetic patients. With formula, evidence, and clinical pearls.">
+<meta name="description" content="Interactive sodium correction for hyperglycemia calculator — apply Hillier (2.4) and Katz (1.6) correction factors to interpret hyperglycemic translocational hyponatremia in diabetic patients. With formula, evidence, and clinical pearls.">
 <meta name="author" content="W Rivero, MD, FPCP, DPSN">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://renalcarematters.com/guides/calc-sodium-glucose-correction">
@@ -61,10 +61,10 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
-<meta property="article:modified_time" content="2026-06-01T00:00:00+08:00">
+<meta property="article:modified_time" content="2026-12-02T00:00:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="Sodium Correction for Hyperglycemia Calculator">
-<meta property="og:description" content="Calculate glucose-corrected sodium using the Hillier 2.4 and Katz 1.6 factors — distinguish pseudohyponatremia from true hyponatremia in hyperglycemic patients.">
+<meta property="og:description" content="Calculate glucose-corrected sodium using the Hillier 2.4 and Katz 1.6 factors — interpret translocational hyponatremia in hyperglycemic patients.">
 <meta property="og:url" content="https://renalcarematters.com/guides/calc-sodium-glucose-correction">
 <meta property="og:image" content="https://renalcarematters.com/images/hero-cat-endocrine.webp">
 <meta property="og:image:width" content="1254">
@@ -73,7 +73,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sodium Correction for Hyperglycemia Calculator">
-<meta name="twitter:description" content="Apply Hillier 2.4 and Katz 1.6 correction factors to measured serum sodium in hyperglycemic patients. Identifies pseudohyponatremia vs. true sodium derangement.">
+<meta name="twitter:description" content="Apply Hillier 2.4 and Katz 1.6 correction factors to measured serum sodium in hyperglycemic patients. Estimates sodium after accounting for hyperglycemic water shifts.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/hero-cat-endocrine.webp">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <style>
@@ -2128,7 +2128,7 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
     "name": "William Gregory M. Rivero, MD, FPCP, DPSN",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-01",
+  "dateModified": "2026-12-02",
   "datePublished": "2026-06-23",
   "inLanguage": "en-PH"
 }
@@ -2219,7 +2219,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2243,7 +2243,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="container">
 <div class="hero-tag">Nephrology · Clinical Calculator · Electrolytes &amp; Diabetes</div>
 <h1>Sodium Correction <em>for Hyperglycemia</em></h1>
-<p class="hero-sub">Enter measured serum sodium and blood glucose to calculate the glucose-corrected sodium using both the Hillier (factor 2.4) and Katz (factor 1.6) methods — distinguishing pseudohyponatremia driven by high glucose from true sodium derangement requiring its own workup.</p>
+<p class="hero-sub">Enter measured serum sodium and blood glucose to calculate the glucose-corrected sodium using both the Hillier (factor 2.4) and Katz (factor 1.6) methods — interpreting hyperglycemic translocational hyponatremia and possible coexisting sodium derangements.</p>
 <div class="hero-meta">
 <span class="hero-published"><strong>Published:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
 <span class="hero-refcount"><strong>References:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">2</span></span>
@@ -2281,7 +2281,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <details class="mdc-acc" id="when">
 <summary>When to Use</summary>
 <div class="mdc-acc-body">
-<p>Use this tool whenever a patient has a simultaneously elevated blood glucose and a low or borderline serum sodium. Hyperglycemia draws intracellular water into the extracellular space, diluting sodium and producing a falsely low lab reading — a phenomenon called translocational or dilutional pseudohyponatremia. Without correcting for glucose, a low sodium may trigger an unnecessary hyponatremia workup or inappropriate sodium supplementation.</p>
+<p>Use this tool whenever a patient has a simultaneously elevated blood glucose and a low or borderline serum sodium. Hyperglycemia draws intracellular water into the extracellular space, diluting extracellular sodium — a real water-shift effect called hyperglycemic translocational hyponatremia, distinct from laboratory-artifact pseudohyponatremia. Without correcting for glucose, a low sodium may trigger an unnecessary hyponatremia workup or inappropriate sodium supplementation.</p>
 <div class="alert alert-teal">
 <div class="alert-icon">✅</div>
 <div class="alert-body">
@@ -2330,7 +2330,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <summary>Why Use It</summary>
 <div class="mdc-acc-body">
 <p>Glucose is an osmotically active solute that does not freely cross cell membranes in most tissues. When plasma glucose rises, osmotic pressure draws water out of cells into the extracellular compartment — diluting the serum sodium by roughly 1.6 to 2.4 mEq/L for every 100 mg/dL (5.6 mmol/L) rise in glucose above normal. The original Katz correction factor of 1.6 (from a 1973 case series) has been widely used, but a prospective study by Hillier et al. (1999) found a mean correction factor of 2.4 — with the higher factor being more accurate especially when glucose exceeds 400 mg/dL. Using only the Katz factor can underestimate the true corrected sodium by several mEq/L at very high glucose levels, potentially masking hypernatremia or over-calling hyponatremia in DKA and HHS.</p>
-<p>In CKD patients — who often have diabetes as the primary cause of kidney disease — hyperglycemia-induced pseudohyponatremia is a clinically important electrolyte mirage. Misinterpreting it as true hyponatremia can delay appropriate treatment (insulin and glucose-lowering) and lead to inappropriate fluid or sodium management that further strains the already-limited fluid tolerance of CKD kidneys.</p>
+<p>In CKD patients — who often have diabetes as the primary cause of kidney disease — hyperglycemic translocational hyponatremia is a clinically important water-shift phenomenon. Misinterpreting it as hypotonic hyponatremia can delay appropriate treatment (insulin and glucose-lowering) and lead to inappropriate fluid or sodium management that further strains the already-limited fluid tolerance of CKD kidneys.</p>
 </div>
 </details>
 
@@ -2379,7 +2379,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     <div class="calc-verdict-text" id="ng-verdict"></div>
     <div class="calc-action-text" id="ng-action"></div>
   </div>
-  <p class="calc-disclaimer">⚕ Corrected Na = measured Na + factor × ((glucose − 100) ÷ 100). Katz factor = 1.6 (classic); Hillier factor = 2.4 (more accurate, especially when glucose &gt;400 mg/dL). This estimate guides interpretation only — it does not replace clinical assessment. Sodium and glucose disturbances need physician evaluation; never correct sodium rapidly on your own.</p>
+  <p class="calc-disclaimer">⚕ Corrected Na = measured Na + factor × (max(glucose − 100, 0) ÷ 100). Katz factor = 1.6 (classic); Hillier factor = 2.4 (more accurate, especially when glucose &gt;400 mg/dL). This estimate guides interpretation only — it does not replace clinical assessment. Sodium and glucose disturbances need physician evaluation; never correct sodium rapidly on your own.</p>
 </div>
 </section>
 
@@ -2399,13 +2399,14 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <details class="mdc-acc" id="evidence">
 <summary>Evidence &amp; References</summary>
 <div class="mdc-acc-body">
+<p class="formula-source-note">Apply the correction only when glucose &gt;100 mg/dL (&gt;100/18 mmol/L); at or below that level the reported corrected sodium equals measured sodium. The unchanged factors are Katz 1.6 and Hillier 2.4 mEq/L per 100 mg/dL above 100: <a href="https://doi.org/10.1016/S0002-9343(99)00055-8">Hillier et al., Am J Med (1999)</a>. Hyperglycemic translocational hyponatremia reflects a real water shift and is not pseudohyponatremia: <a href="https://academic.oup.com/ejendo/article/170/3/G1/6668028">European hyponatremia guideline (2014), section 5.6</a>.</p>
 <h3 class="mdc-sub">Formula &amp; Equations</h3>
 <div class="table-wrap">
 <table>
 <thead><tr><th>Method</th><th>Correction Factor</th><th>Formula</th></tr></thead>
 <tbody>
-<tr><td>Hillier (1999) — preferred</td><td>2.4 mEq/L per 100 mg/dL glucose above normal</td><td>Corrected Na = Measured Na + 2.4 × ((Glucose − 100) ÷ 100)</td></tr>
-<tr><td>Katz (1973) — classic</td><td>1.6 mEq/L per 100 mg/dL glucose above normal</td><td>Corrected Na = Measured Na + 1.6 × ((Glucose − 100) ÷ 100)</td></tr>
+<tr><td>Hillier (1999) — preferred</td><td>2.4 mEq/L per 100 mg/dL glucose above normal</td><td>Corrected Na = Measured Na + 2.4 × (max(Glucose − 100, 0) ÷ 100)</td></tr>
+<tr><td>Katz (1973) — classic</td><td>1.6 mEq/L per 100 mg/dL glucose above normal</td><td>Corrected Na = Measured Na + 1.6 × (max(Glucose − 100, 0) ÷ 100)</td></tr>
 <tr><td>SI conversion</td><td>1 mmol/L glucose = 18 mg/dL</td><td>Multiply mmol/L × 18 before applying formula above</td></tr>
 </tbody>
 </table>
@@ -2417,7 +2418,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <thead><tr><th>Corrected Na (Hillier)</th><th>Status</th><th>Clinical Implication</th></tr></thead>
 <tbody>
 <tr><td>&lt; 135 mEq/L</td><td>True hyponatremia</td><td>Low sodium persists after glucose correction — needs independent hyponatremia workup (volume status, urine Na, urine osmolality, medications)</td></tr>
-<tr><td>135–145 mEq/L, measured &lt; 135</td><td>Pseudohyponatremia</td><td>Low lab reading is driven by glucose; sodium will normalize as glucose falls with insulin treatment — no sodium-specific therapy usually needed</td></tr>
+<tr><td>135–145 mEq/L, measured &lt; 135</td><td>Hyperglycemic translocational hyponatremia</td><td>Measured sodium is lowered by glucose-driven water shifts; assess tonicity, volume status, and the sodium response during glucose treatment</td></tr>
 <tr><td>135–145 mEq/L, measured normal</td><td>Normal</td><td>No sodium derangement is being masked; manage hyperglycemia as indicated</td></tr>
 <tr><td>&gt; 145 mEq/L</td><td>Masked hypernatremia</td><td>True free-water deficit hidden by glucose dilution; measured sodium will rise toward corrected value as glucose falls — treat the water deficit</td></tr>
 </tbody>
@@ -2642,7 +2643,7 @@ function calcNaGlucose(){
 
   const isDark = document.documentElement.getAttribute('data-theme')==='dark';
 
-  const adj = (glu-100)/100;
+  const adj = Math.max(glu - 100, 0) / 100;
   const hillier = na + 2.4*adj;
   const katz    = na + 1.6*adj;
 
@@ -2657,8 +2658,8 @@ function calcNaGlucose(){
     status='Masked hypernatremia'; statusColor='#c0392b';
     verdict='Once corrected for the high glucose, the true sodium is actually high ('+hillier.toFixed(1)+' mEq/L by Hillier). An underlying water deficit / hypernatremia is being hidden by the dilutional effect of hyperglycemia. As glucose is lowered the measured sodium will rise toward this value — watch for and treat the free-water deficit.';
   } else if (lowMeasured) {
-    status='Pseudohyponatremia'; statusColor='#2d7a4f';
-    verdict='The measured sodium of '+na.toFixed(1)+' looks low, but once corrected for the high glucose it is normal ('+hillier.toFixed(1)+' mEq/L by Hillier). This is dilutional / translocational pseudohyponatremia — the low reading is driven by the sugar, not by a true sodium problem, and it will correct on its own as the glucose comes down.';
+    status='Translocational hyponatremia'; statusColor='#2d7a4f';
+    verdict='The measured sodium of '+na.toFixed(1)+' looks low, but once corrected for the high glucose it is normal ('+hillier.toFixed(1)+' mEq/L by Hillier). This pattern is compatible with hyperglycemic translocational hyponatremia caused by water shifting into the extracellular space. It is distinct from laboratory-artifact pseudohyponatremia; assess tonicity, volume status, and the clinical response as glucose is treated.';
   } else {
     status='Normal'; statusColor='#2d7a4f';
     verdict='Both the measured and the glucose-corrected sodium are in the normal range ('+hillier.toFixed(1)+' mEq/L corrected by Hillier). No sodium derangement is being masked by the hyperglycemia.';

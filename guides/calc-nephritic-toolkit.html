@@ -45,7 +45,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calculo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/assets/calc-app.js?v=8" defer></script>
+<script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
 <title>Nephritic Syndrome Toolkit — Lab Trajectory, AKRiS 2024, Lupus Nephritis Response, PSGN Follow-up</title>
@@ -2287,7 +2287,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2821,6 +2821,7 @@ function calcPs(){var el=document.getElementById('ps-result'),v=document.getElem
  var p=v.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));d.setUTCDate(d.getUTCDate()+56);
  var f=function(x){return x.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'});};
  var a=new Date(Date.UTC(p[0],p[1]-1,p[2])),ty=document.getElementById('ps-type');
+ if(!ty.value || !ty.options[ty.selectedIndex]){el.innerHTML='<p role="status">Choose a follow-up anchor category before calculating.</p>';el.style.display='block';return;}
  el.innerHTML='<div class="calc-metrics-row">'+mcCard(f(d),'C3 and kidney-function recheck (anchor + 56 days)','Anchor: '+esc(ty.options[ty.selectedIndex].text.toLowerCase())+', '+f(a))+'</div><p class="nk-note">Interim blood pressure and urine checks stay clinician-scheduled. Deterioration or concerning results override this routine date.</p>';el.style.display='block';}
 
 document.addEventListener('DOMContentLoaded',function(){trBuildStatic();trAddRow();trAddRow();prAddRow();calcTr();});

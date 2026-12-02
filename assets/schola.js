@@ -67,6 +67,28 @@
   }
 
   /* ── downloading ──────────────────────────────────────────────────────── */
+  /* Gentle downloads (Dec 2 2026): at most 3 files at a time; a file that makes no progress for 30 s is
+     stopped and tried once more, then counted as failed (the button resumes, fetching only what is missing). */
+  var DL_N = 3, DL_STALL = 30000;
+  function dlOnce(u) {
+    var ac = window.AbortController ? new AbortController() : null, t = 0, fail;
+    var stall = new Promise(function (_, rej) { fail = rej; });
+    function arm() { clearTimeout(t); t = setTimeout(function () { if (ac) ac.abort(); fail(new Error('stalled')); }, DL_STALL); }
+    arm();
+    var work = fetch(u, { credentials: 'same-origin', cache: 'no-cache', signal: ac ? ac.signal : undefined }).then(function (res) {
+      if (!res.ok) { var e = new Error(res.status); e.http = res.status; throw e; }
+      arm();
+      var ct = res.headers.get('content-type') || '';
+      if (!res.body || !res.body.getReader) return res.blob().then(function (bl) { return [bl, ct]; });
+      var rd = res.body.getReader(), parts = [];
+      return (function pump() {
+        return rd.read().then(function (x) { if (x.done) return [new Blob(parts, { type: ct }), ct]; parts.push(x.value); arm(); return pump(); });
+      })();
+    });
+    return Promise.race([work, stall]).then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); if (ac) ac.abort(); throw e; });
+  }
+  function dlGet(u) { return dlOnce(u).catch(function (e) { if (e && e.http >= 400 && e.http < 500) throw e; return dlOnce(u); }); }
+  function dlPool(next) { var p = []; for (var k = 0; k < DL_N; k++) p.push(next()); return Promise.all(p); }
   var busy = false;
   function download(ids, progress) {
     if (busy) return Promise.reject(new Error('busy'));
@@ -85,25 +107,19 @@
       function worker() {
         if (next >= todo.length) return Promise.resolve();
         var f = todo[next++];
-        return fetch(f[0], { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) {
-          if (!r.ok) throw new Error(r.status);
-          var type = r.headers.get('Content-Type') || '';
-          return r.blob().then(function (b) {
-            return cache.put(f[0], new Response(b, { headers: { 'Content-Type': type, 'X-RCM-Hash': f[1] } }));
-          });
+        return dlGet(f[0]).then(function (v) {
+          return cache.put(f[0], new Response(v[0], { headers: { 'Content-Type': v[1], 'X-RCM-Hash': f[1] } }));
         }).catch(function () { errors++; }).then(function () {
           done += f[2]; n++;
           progress(done, total, n, todo.length);
           return worker();
         });
       }
-      var pool = [];
-      for (var i = 0; i < 6; i++) pool.push(worker());
-      return Promise.all(pool).then(function () {
+      return dlPool(worker).then(function () {
         return fetch(MAN, { cache: 'no-cache' }).then(function (r) { return r.ok ? cache.put(MAN, r) : null; }).catch(function () {});
       }).then(function () {
         if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('schola-refresh');
-        if (errors) throw new Error(errors + ' file' + (errors === 1 ? '' : 's') + ' could not be saved. Tap the button again to finish.');
+        if (errors) throw new Error(errors + ' file' + (errors === 1 ? '' : 's') + ' could not be saved, even after a retry. Tap the button again to try just those; files already saved are kept.');
         var s = state(); s.tracks = s.tracks || {};
         ids.forEach(function (id) { var t = track(id); if (t) s.tracks[id] = { h: t.h, at: new Date().toISOString(), bytes: t.bytes, title: t.title }; });
         setState(s);

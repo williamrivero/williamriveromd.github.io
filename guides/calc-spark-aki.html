@@ -45,7 +45,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calculo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/assets/calc-app.js?v=8" defer></script>
+<script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
 <title>SPARK Index — Postoperative AKI Risk Before Non-Cardiac Surgery</title>
@@ -63,7 +63,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
-<meta property="article:modified_time" content="2026-06-13T00:00:00+08:00">
+<meta property="article:modified_time" content="2026-12-02T00:00:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="SPARK Index — Postoperative AKI Risk Before Non-Cardiac Surgery">
 <meta property="og:description" content="Calculate the SPARK (Simple Postoperative AKI Risk) index to stratify the risk of acute kidney injury after non-cardiac surgery. Preoperative points-based model with SPARK Classes A–D.">
@@ -2148,7 +2148,7 @@ html[data-theme="dark"] .check-item-body .ci-label{color: var(--text);}
     "name": "William Gregory M. Rivero, MD, FPCP, DPSN",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-13",
+  "dateModified": "2026-12-02",
   "datePublished": "2026-06-23",
   "inLanguage": "en-PH",
   "audience": {
@@ -2199,7 +2199,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2602,7 +2602,7 @@ function calcSPARK() {
   else if (age < 80) score += 9;
   else               score += 13;
 
-  // eGFR band (eGFR < 15 is treated as the lowest published band, 22 pts)
+  // Published lowest eGFR band is 15–<30; below15 is outside the derivation cohort.
   if (egfr >= 60)      score += 0;
   else if (egfr >= 45) score += 8;
   else if (egfr >= 30) score += 15;
@@ -2620,7 +2620,7 @@ function calcSPARK() {
     if (el && el.checked) score += parseInt(el.value, 10);
   });
 
-  score = Math.round(score);
+  // Classify the unrounded additive score; rounding must not move a risk boundary.
 
   var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   var cls, range, akiPct, critPct, borderColor, bg, valColor, verdict, action;
@@ -2679,7 +2679,7 @@ function calcSPARK() {
 
   document.getElementById('sp-crit-pct').textContent = critPct;
 
-  document.getElementById('sp-verdict').textContent = verdict;
+  document.getElementById('sp-verdict').textContent = (egfr < 15 ? 'Outside validated population: eGFR <15 mL/min/1.73 m² was excluded from the SPARK derivation cohort. The displayed class is an extrapolation; its risk percentages are not validated for this patient. ' : '') + verdict;
   document.getElementById('sp-action').textContent = action;
 }
 </script>

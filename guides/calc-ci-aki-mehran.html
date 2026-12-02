@@ -45,7 +45,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calculo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/assets/calc-app.js?v=8" defer></script>
+<script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
 <title>Contrast-Associated AKI Risk — Mehran Score &amp; Max Contrast Volume</title>
@@ -63,7 +63,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
-<meta property="article:modified_time" content="2025-05-01T00:00:00+08:00">
+<meta property="article:modified_time" content="2026-12-02T00:00:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="Contrast-Associated AKI Risk — Mehran Score &amp; Max Contrast Volume">
 <meta property="og:description" content="Compute the Mehran risk score for contrast-induced nephropathy after PCI and the maximum safe iodinated contrast volume for a patient's kidney function, with risk bands and references.">
@@ -2130,7 +2130,7 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
     "name": "William Gregory M. Rivero, MD, FPCP, DPSN",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-01",
+  "dateModified": "2026-12-02",
   "datePublished": "2026-06-23",
   "inLanguage": "en-PH",
   "audience": {
@@ -2325,7 +2325,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2439,7 +2439,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <section class="section" id="calculator">
 <div class="section-tag">Interactive Tool</div>
 <h2>CI-AKI Risk Calculator — Mehran Score &amp; Maximum Safe Contrast Volume</h2>
-<p>Calculate the Mehran risk score for contrast-induced acute kidney injury before any procedure involving iodinated contrast dye (CT scan with contrast, coronary angiogram, angioplasty). Also calculates the maximum safe contrast volume for your kidney function.</p>
+<p>Calculate the Mehran risk score for contrast-induced acute kidney injury in the percutaneous coronary intervention (PCI) setting. Applying its absolute group risks to contrast CT or other noncoronary procedures is an extrapolation. Also calculates the maximum safe contrast volume for your kidney function.</p>
 <div class="calc-wrap">
       <div class="unit-toggle-wrap">
         <span class="ut-label">Units:</span>
@@ -2456,11 +2456,16 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="calc-field">
 <label id="ci-lbl-cr">Serum Creatinine (mg/dL)</label>
 <input id="ci-cr" max="15" min="0.3" oninput="calcCI()" placeholder="e.g. 1.8" step="0.01" type="number"/>
-<div class="field-hint" id="ci-hint-cr">Used for max contrast volume formula: 5 mL × body weight ÷ creatinine</div>
+<div class="field-hint" id="ci-hint-cr">Used for max contrast volume formula: min(5 mL × body weight ÷ creatinine, 300 mL)</div>
 </div>
 <div class="calc-field">
 <label>Body Weight (kg)</label>
 <input id="ci-wt" max="200" min="20" oninput="calcCI()" placeholder="e.g. 62" step="0.1" type="number"/>
+</div>
+<div class="calc-field">
+<label for="ci-vol">Planned or administered contrast volume (mL)</label>
+<input id="ci-vol" min="0" step="1" type="number" placeholder="e.g. 200" oninput="calcCI()"/>
+<div class="field-hint">Contrast points = volume ÷ 100; 150 mL adds 1.5 points. Enter 0 if none.</div>
 </div>
 <div class="calc-field">
 <label>Hypotension during/before procedure?</label>
@@ -2526,7 +2531,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="calc-verdict-text" id="ci-verdict"></div>
 <div class="calc-action-text" id="ci-action"></div>
 </div>
-<p class="calc-disclaimer">⚕ Mehran score components: eGFR scoring (2–6pts based on GFR), hypotension (5pts), IABP (5pts), CHF (5pts), age &gt;75 (4pts), anemia (3pts), DM (3pts), contrast volume (1pt per 100mL). CI-AKI risk: ≤5 = 7.5%; 6–10 = 14%; 11–16 = 26.1%; &gt;16 = 57.3% (Mehran et al., JACC 2004). Max safe contrast volume = 5 mL × body weight (kg) ÷ serum creatinine (mg/dL). This tool supports procedural risk counseling — final decisions require cardiologist/radiologist assessment.</p>
+<p class="calc-disclaimer">⚕ Mehran score components: eGFR scoring (2–6pts based on GFR), hypotension (5pts), IABP (5pts), CHF (5pts), age &gt;75 (4pts), anemia (3pts), DM (3pts), contrast volume (1pt per 100mL). CI-AKI risk: ≤5 = 7.5%; 6–10 = 14%; 11–15 = 26.1%; ≥16 = 57.3% (Mehran et al., JACC 2004). Max safe contrast volume = min(5 mL × body weight (kg) ÷ serum creatinine (mg/dL), 300 mL). This tool supports procedural risk counseling — final decisions require cardiologist/radiologist assessment.</p>
 </div>
 
 <h3 style="margin-top:40px;">Mehran Score Calculator — Contrast-Induced Nephropathy Risk</h3>
@@ -2598,7 +2603,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="calc-verdict-text" id="mh-verdict"></div>
 <div class="calc-action-text" id="mh-action"></div>
 </div>
-<p class="calc-disclaimer">⚕ Mehran score (Mehran et al., <em>J Am Coll Cardiol</em> 2004;44:1393–9): hypotension 5, IABP 5, CHF 5, age &gt;75 = 4, anemia 3, diabetes 3, contrast 1 pt/100 mL, and renal impairment (SCr &gt;1.5 mg/dL = 4, or by eGFR 40–60 = 2 / 20–40 = 4 / &lt;20 = 6). Risk bands: ≤5 ≈ 7.5% CIN (0.04% dialysis); 6–10 ≈ 14% (0.12%); 11–16 ≈ 26.1% (1.09%); ≥16 ≈ 57.3% (12.6%). The score was derived for percutaneous coronary intervention; it requires physician interpretation and is not a substitute for individualized cardiology/radiology assessment.</p>
+<p class="calc-disclaimer">⚕ Mehran score (Mehran et al., <em>J Am Coll Cardiol</em> 2004;44:1393–9): hypotension 5, IABP 5, CHF 5, age &gt;75 = 4, anemia 3, diabetes 3, contrast 1 pt/100 mL, and renal impairment (SCr &gt;1.5 mg/dL = 4, or by eGFR 40–60 = 2 / 20–40 = 4 / &lt;20 = 6). Risk bands: ≤5 ≈ 7.5% CIN (0.04% dialysis); 6–10 ≈ 14% (0.12%); 11–15 ≈ 26.1% (1.09%); ≥16 ≈ 57.3% (12.6%). The score was derived for percutaneous coronary intervention; it requires physician interpretation and is not a substitute for individualized cardiology/radiology assessment.</p>
 </div>
 </section>
 
@@ -2640,18 +2645,19 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <tbody>
 <tr><td>≤ 5 (Low)</td><td>7.5%</td><td>0.04%</td></tr>
 <tr><td>6–10 (Moderate)</td><td>14.0%</td><td>0.12%</td></tr>
-<tr><td>11–16 (High)</td><td>26.1%</td><td>1.09%</td></tr>
+<tr><td>11–15 (High)</td><td>26.1%</td><td>1.09%</td></tr>
 <tr><td>≥ 16 (Very high)</td><td>57.3%</td><td>12.6%</td></tr>
 </tbody>
 </table>
+<p class="calc-disclaimer"><strong>Proportional contrast convention approved by Dr. Rivero:</strong> contrast points = volume (mL) ÷ 100, so 150 mL = 1.5 points. Totals are not rounded before classification. For fractional totals, bands are &lt;6 (low), 6 to &lt;11 (moderate), 11 to &lt;16 (high), and ≥16 (very high). This preserves the published integer categories (≤5, 6–10, 11–15, ≥16). Displayed CIN and dialysis rates are original PCI cohort-group rates, not precise individual calibration of fractional scores.</p>
 <h3 style="margin-top:24px;">Maximum safe contrast volume</h3>
 <table class="lab-table">
 <thead><tr><th>Quantity</th><th>Equation</th></tr></thead>
 <tbody>
-<tr><td>Maximum acceptable contrast dose (mL)</td><td>5 mL × body weight (kg) ÷ serum creatinine (mg/dL)</td></tr>
+<tr><td>Maximum acceptable contrast dose (mL)</td><td>min(5 mL × body weight (kg) ÷ serum creatinine (mg/dL), 300 mL)</td></tr>
 </tbody>
 </table>
-<p style="font-size:.88rem;color:var(--text-muted);margin-top:10px;">The Mehran integer-weighting scheme and its four risk strata are taken directly from the 2004 derivation/validation cohort. The maximum-contrast-dose rule (Cigarroa formula) caps the iodinated load relative to body size and renal function; many operators further target a contrast-volume–to–eGFR ratio (CV/eGFR) below ~3 in high-risk cases.</p>
+<p style="font-size:.88rem;color:var(--text-muted);margin-top:10px;">The noncontrast integer weights and published integer risk strata come from the 2004 derivation/validation cohort. Proportional contrast points and the continuous category intervals above follow Dr. Rivero’s explicit convention. The maximum-contrast-dose rule (Cigarroa formula) caps the iodinated load relative to body size and renal function; many operators further target a contrast-volume–to–eGFR ratio (CV/eGFR) below ~3 in high-risk cases.</p>
 <h3 class="mdc-sub">Evidence &amp; References</h3>
 <p>The risk score and its strata are from Mehran and colleagues' 2004 development and validation of a simple integer-weighted model in 8,357 patients undergoing percutaneous coronary intervention. The body-weight/creatinine contrast-dose ceiling is the Cigarroa formula. Preventive measures (volume expansion, contrast minimization) are summarized in the KDIGO AKI guideline and subsequent trials such as PRESERVE.</p>
 <ol style="margin:8px 0 0 1.1em;padding:0;line-height:1.85;font-size:.94rem;">
@@ -2779,7 +2785,7 @@ function switchCIUnit(u){
   } else {
     document.getElementById('ci-lbl-cr').textContent='Serum Creatinine (mg/dL)';
     cr.placeholder='e.g. 1.8'; cr.min='0.3'; cr.max='15'; cr.step='0.01';
-    document.getElementById('ci-hint-cr').textContent='Used for max contrast volume formula: 5 mL × body weight ÷ creatinine';
+    document.getElementById('ci-hint-cr').textContent='Used for max contrast volume formula: min(5 mL × body weight ÷ creatinine, 300 mL)';
   }
   cr.value='';
   const res=document.querySelector('#calculator .calc-result-box');
@@ -2790,8 +2796,9 @@ function calcCI() {
   const egfr  = parseFloat(document.getElementById('ci-egfr').value);
   const crRaw = parseFloat(document.getElementById('ci-cr').value);
   const wt    = parseFloat(document.getElementById('ci-wt').value);
+  const vol   = parseFloat(document.getElementById('ci-vol').value);
   const res   = document.getElementById('ci-result');
-  if ([egfr,crRaw,wt].some(isNaN)) { res.style.display='none'; return; }
+  if ([egfr,crRaw,wt,vol].some(isNaN) || vol < 0) { res.style.display='none'; return; }
   const isSI = document.getElementById('ci-btn-si').classList.contains('active');
   const cr   = isSI ? crRaw/88.4 : crRaw;  // convert µmol/L → mg/dL for formula
 
@@ -2811,17 +2818,19 @@ function calcCI() {
   const anemia= parseInt(document.getElementById('ci-anemia').value)||0;
   const dm    = parseInt(document.getElementById('ci-dm').value)||0;
 
-  const score = egfrScore + htn + iabp + chf + age + anemia + dm;
+  const contrastPts = vol / 100; // Proportional convention explicitly approved by Dr. Rivero.
+  const score = egfrScore + htn + iabp + chf + age + anemia + dm + contrastPts;
+  const scoreText = Number(score.toFixed(4)); // Display only; classify the unrounded score.
 
   // Risk classification
-  let riskPct, riskLabel, riskColor;
-  if (score <= 5)       { riskPct='7.5%'; riskLabel='Low'; riskColor='#2d7a4f'; }
-  else if (score <= 10) { riskPct='14%'; riskLabel='Moderate'; riskColor='#9a6500'; }
-  else if (score <= 16) { riskPct='26%'; riskLabel='High'; riskColor='#c0392b'; }
-  else                  { riskPct='57%'; riskLabel='Very High'; riskColor='#8b0000'; }
+  let riskPct, dialysisPct, riskLabel, riskColor;
+  if (score < 6)        { riskPct='7.5%'; dialysisPct='0.04%'; riskLabel='Low'; riskColor='#2d7a4f'; }
+  else if (score < 11)  { riskPct='14%'; dialysisPct='0.12%'; riskLabel='Moderate'; riskColor='#9a6500'; }
+  else if (score < 16)  { riskPct='26.1%'; dialysisPct='1.09%'; riskLabel='High'; riskColor='#c0392b'; }
+  else                  { riskPct='57.3%'; dialysisPct='12.6%'; riskLabel='Very High'; riskColor='#8b0000'; }
 
   // Max safe contrast volume
-  const maxVol = Math.round(5*wt/cr);
+  const maxVol = Math.round(Math.min(5*wt/cr, 300));
 
   const borderColor = riskColor;
   const bg = riskLabel==='Low'?(isDark?'rgba(45,122,79,.08)':'#edf7f2'):
@@ -2829,20 +2838,20 @@ function calcCI() {
              (isDark?'rgba(192,57,43,.08)':'#fdf0ef');
   res.style.display='block'; res.style.background=bg; res.style.borderColor=borderColor;
 
-  document.getElementById('ci-score-val').textContent=score;
+  document.getElementById('ci-score-val').textContent=scoreText;
   document.getElementById('ci-score-val').style.color=riskColor;
   document.getElementById('ci-score-badge').textContent='CI-AKI score';
   document.getElementById('ci-risk-val').textContent=riskLabel+' ('+riskPct+')';
   document.getElementById('ci-risk-val').style.color=riskColor;
-  document.getElementById('ci-risk-badge').textContent=riskPct+' CI-AKI probability';
+  document.getElementById('ci-risk-badge').textContent=riskPct+' CIN; '+dialysisPct+' dialysis';
   document.getElementById('ci-risk-badge').style.color=riskColor;
   document.getElementById('ci-maxvol-val').textContent=maxVol;
   document.getElementById('ci-maxvol-val').style.color=maxVol<100?'#c0392b':(maxVol<200?'#9a6500':'#2d7a4f');
   const crDisp = isSI ? (cr*88.4).toFixed(0)+' µmol/L' : cr.toFixed(2)+' mg/dL';
-  document.getElementById('ci-maxvol-badge').textContent='5 × '+wt+'kg ÷ '+cr.toFixed(2)+' mg/dL';
+  document.getElementById('ci-maxvol-badge').textContent='min(5 × '+wt+'kg ÷ '+cr.toFixed(2)+' mg/dL, 300 mL)';
 
-  let verdict='Mehran score of '+score+' — '+riskLabel+' risk of contrast-induced AKI (probability: '+riskPct+'). '+
-    'Maximum safe iodinated contrast volume for eGFR '+egfr+' and creatinine '+crDisp+': <strong>'+maxVol+' mL</strong>. '+
+  let verdict='Mehran score of '+scoreText+' — '+riskLabel+' risk of contrast-induced AKI (probability: '+riskPct+'). '+
+    'Estimated dialysis risk in the original PCI cohort: '+dialysisPct+'. Contrast component: '+Number(contrastPts.toFixed(4))+' points for '+vol+' mL. These are cohort-group risks, not individually calibrated probabilities for fractional scores. Maximum safe iodinated contrast volume for eGFR '+egfr+' and creatinine '+crDisp+': <strong>'+maxVol+' mL</strong>. '+
     (maxVol<150?'This is a very restricted volume — low-osmolar or iso-osmolar contrast (iodixanol) should be used, and the minimum necessary volume only. ':'');
 
   let action='';
@@ -2887,7 +2896,7 @@ function calcMehran() {
   const renalRaw = parseFloat(document.getElementById('mh-renal-val').value);
 
   const agePts = (!isNaN(ageRaw) && ageRaw > 75) ? 4 : 0;
-  const volPts = (!isNaN(volRaw) && volRaw > 0) ? Math.ceil(volRaw / 100) : 0;
+  const volPts = (!isNaN(volRaw) && volRaw > 0) ? (volRaw / 100) : 0;
 
   let renalPts = 0, renalEntered = false;
   if (!isNaN(renalRaw)) {
@@ -2907,12 +2916,13 @@ function calcMehran() {
   if (!anyEntered) { res.style.display = 'none'; return; }
 
   const score = htn + iabp + chf + anemia + dm + agePts + volPts + renalPts;
+  const scoreText = Number(score.toFixed(4)); // Do not round before classification.
 
   // Risk band → CIN risk %, dialysis risk %, label, color
   let cinPct, dialPct, riskLabel, riskColor;
-  if (score <= 5)        { cinPct='7.5%';  dialPct='0.04%'; riskLabel='Low';       riskColor='#2d7a4f'; }
-  else if (score <= 10)  { cinPct='14%';   dialPct='0.12%'; riskLabel='Moderate';  riskColor='#9a6500'; }
-  else if (score <= 15)  { cinPct='26.1%'; dialPct='1.09%'; riskLabel='High';      riskColor='#c0392b'; }
+  if (score < 6)         { cinPct='7.5%';  dialPct='0.04%'; riskLabel='Low';       riskColor='#2d7a4f'; }
+  else if (score < 11)   { cinPct='14%';   dialPct='0.12%'; riskLabel='Moderate';  riskColor='#9a6500'; }
+  else if (score < 16)   { cinPct='26.1%'; dialPct='1.09%'; riskLabel='High';      riskColor='#c0392b'; }
   else                   { cinPct='57.3%'; dialPct='12.6%'; riskLabel='Very High'; riskColor='#c0392b'; }
 
   const isDark = document.documentElement.getAttribute('data-theme')==='dark';
@@ -2923,7 +2933,7 @@ function calcMehran() {
 
   res.style.display='block'; res.style.background=bg; res.style.borderColor=riskColor;
 
-  document.getElementById('mh-score-val').textContent = score;
+  document.getElementById('mh-score-val').textContent = scoreText;
   document.getElementById('mh-score-val').style.color = riskColor;
   document.getElementById('mh-score-badge').textContent = riskLabel + ' risk';
   document.getElementById('mh-score-badge').style.color = riskColor;
@@ -2938,18 +2948,18 @@ function calcMehran() {
   document.getElementById('mh-dial-badge').textContent = 'Risk of dialysis';
   document.getElementById('mh-dial-badge').style.color = riskColor;
 
-  let verdict = 'A total Mehran score of <strong>'+score+'</strong> places this patient in the <strong style="color:'+riskColor+'">'+riskLabel+'</strong> risk category for contrast-induced nephropathy — an estimated <strong>'+cinPct+'</strong> risk of CIN and <strong>'+dialPct+'</strong> risk of requiring dialysis after a contrast procedure.';
+  let verdict = 'A total Mehran score of <strong>'+scoreText+'</strong> places this patient in the <strong style="color:'+riskColor+'">'+riskLabel+'</strong> risk category for contrast-induced nephropathy — an estimated <strong>'+cinPct+'</strong> risk of CIN and <strong>'+dialPct+'</strong> risk of requiring dialysis after a contrast procedure.';
 
   let action;
-  if (score <= 5) {
+  if (score < 6) {
     action = 'Standard precautions: ensure adequate IV isotonic hydration (0.9% NaCl), use the lowest necessary contrast volume, and recheck serum creatinine 48–72 hours after the procedure. Hold nephrotoxins and metformin per local protocol.';
-  } else if (score <= 10) {
+  } else if (score < 11) {
     action = 'Maximize IV isotonic (0.9% NaCl) hydration before and after the procedure, minimize contrast volume, hold nephrotoxins and metformin per protocol, and recheck serum creatinine at 48–72 hours. Consider iso-osmolar contrast (iodixanol).';
   } else {
-    action = 'High-risk pathway: maximize IV isotonic (0.9% NaCl) hydration before and after the procedure, minimize total contrast volume, use iso-osmolar contrast (iodixanol), and hold nephrotoxins and metformin per protocol. Monitor serum creatinine closely at 48–72 hours' + (score > 15 ? ', and discuss with the cardiology/nephrology team whether the procedure can be staged, deferred, or replaced with a non-contrast alternative.' : '.');
+    action = 'High-risk pathway: maximize IV isotonic (0.9% NaCl) hydration before and after the procedure, minimize total contrast volume, use iso-osmolar contrast (iodixanol), and hold nephrotoxins and metformin per protocol. Monitor serum creatinine closely at 48–72 hours' + (score >= 16 ? ', and discuss with the cardiology/nephrology team whether the procedure can be staged, deferred, or replaced with a non-contrast alternative.' : '.');
   }
 
-  document.getElementById('mh-verdict').innerHTML = verdict;
+  document.getElementById('mh-verdict').innerHTML = verdict + ' Contrast points are proportional (volume ÷ 100); the displayed risks are original PCI cohort-group rates, not individually calibrated probabilities for fractional scores.';
   document.getElementById('mh-action').innerHTML = '<strong style="color:'+riskColor+'">Recommended action:</strong> ' + action;
 }
 </script>

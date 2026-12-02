@@ -8,11 +8,18 @@ Output:
   data/drugs/generics.json   {slug: {name, ingredients[], products, categories[], rx, otc, hr, dispensing[]}}
   data/drugs/_dispensing_flags.json  products whose classification text is contradictory or unrecognized
 Each product also gets "dispensing": "Rx" | "OTC" | "HR" normalized from the free-text classification.
+Missed-in-crawl carry-forward (Dec 2 2026): a registration the previous build had (--previous-registry, default the
+current shards) that this crawl lacks is KEPT with "missed_in_crawl": "<date of the first crawl that missed it>" while
+its expiry date is today or later, and dropped once it expires or is listed in data/drugs/registry_removed.json
+(portal-confirmed cancelled / not found). data/drugs/_missed_in_crawl.json lists the kept ones for the portal check.
+data/drugs/registry_renumbered.json links an old number to its replacement (renumbered_to / renumbered_from).
+Stop rule: if more than 2% (--max-missing-pct) of the previous registrations are missing from the crawl, the build stops
+before writing anything (a broken or partial crawl); --allow-large-drop overrides it.
 Slug rule (shared contract): lowercase base ingredient names (parenthetical salts / "as ..." removed,
 trailing salt words removed unless the salt IS the drug, e.g. potassium chloride), combinations sorted
 alphabetically and joined with "-".
 """
-import argparse, json, os, re, unicodedata
+import argparse, datetime, json, os, re, unicodedata
 from collections import Counter, defaultdict
 from urllib.parse import urlencode
 from formulations import product_formulation
@@ -142,12 +149,42 @@ def slug_of(ings):
     s = "-".join(re.sub(r"[^a-z0-9]+", "-", i).strip("-") for i in ings)
     return re.sub(r"-{2,}", "-", s)[:120] or "unknown"
 
+def parse_expiry(text):
+    t = re.sub(r"\s+", " ", text or "").strip()
+    for fmt in ("%d %B %Y", "%d %b %Y", "%B %d, %Y", "%Y-%m-%d"):
+        try:
+            return datetime.datetime.strptime(t, fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def load_shards(shard_dir):
+    out = {}
+    if os.path.isdir(shard_dir):
+        for f in sorted(os.listdir(shard_dir)):
+            if f.endswith(".json"):
+                for p in json.load(open(os.path.join(shard_dir, f))):
+                    rn = (p.get("registration_number") or "").strip()
+                    if rn:
+                        out[rn] = p
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--crawl-dir", required=True)
     ap.add_argument("--out-dir", default=os.path.join(os.path.dirname(__file__), "..", "..", "data", "drugs"))
+    ap.add_argument("--previous-registry", help="registry shard folder of the last build (default: <out-dir>/registry); "
+                    "registrations it has that the crawl lacks are kept, flagged missed_in_crawl, until they expire")
+    ap.add_argument("--today", help="YYYY-MM-DD (default: today in Manila); expiry dates before it are lapsed")
+    ap.add_argument("--max-missing-pct", type=float, default=2.0,
+                    help="stop when more than this share of the previous registrations is missing from the crawl")
+    ap.add_argument("--allow-large-drop", action="store_true", help="override the missing-share stop rule")
     a = ap.parse_args()
     os.makedirs(a.out_dir, exist_ok=True)
+    today = (datetime.date.fromisoformat(a.today) if a.today else
+             (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).date())
     drugs = json.load(open(os.path.join(a.crawl_dir, "ph-fda-drugs.json")))
     provenance_path = os.path.join(a.crawl_dir, 'ph-fda-provenance.json')
     provenance = json.load(open(provenance_path)) if os.path.exists(provenance_path) else {}
@@ -163,9 +200,7 @@ def main():
             e = {"version": r.get("version"), "file_link": r.get("file_link")}
             if e not in pi_by_rn[rn]: pi_by_rn[rn].append(e)
     vat_slugs = {slug_of(ingredients_of(v.get("generic_name"))) for v in vat}
-    products, gen = [], defaultdict(lambda: {"name": Counter(), "ingredients": None, "products": 0,
-                                             "categories": Counter(), "rx": 0, "otc": 0, "hr": 0,
-                                             "dispensing": set()})
+    products = []
     flags = []
     vet = 0
     for rn, r in sorted(drugs.items()):
@@ -193,11 +228,63 @@ def main():
             flags.append({"registration_number": rn, "brand_name": p.get("brand_name"), "generic_name": p.get("generic_name"),
                           "classification": r.get("classification"), "dispensing": disp, "flag": flag})
         products.append(p)
-        g = gen[slug]
-        g["name"][re.sub(r"\s+", " ", r.get("generic_name") or "").strip()] += 1
-        g["ingredients"] = ings
+    if not products:
+        raise ValueError('Refusing to replace the registry with zero human drug products')
+
+    # Missed-in-crawl carry-forward (Dec 2 2026, Dr. Rivero): a registration the last build had, that this crawl
+    # lacks, and whose expiry date is still in the future is kept, flagged with the date of the first crawl that
+    # missed it, instead of deleted. It drops out once it expires, or when the FDA portal confirms removal
+    # (data/drugs/registry_removed.json). A later crawl that lists it again replaces it with the fresh record.
+    shard_dir = os.path.join(a.out_dir, "registry")
+    prev = load_shards(a.previous_registry or shard_dir)
+    removed = (json.load(open(os.path.join(a.out_dir, "registry_removed.json"))) or {}).get("items", {}) \
+        if os.path.exists(os.path.join(a.out_dir, "registry_removed.json")) else {}
+    have = {p["registration_number"] for p in products}
+    missing = [rn for rn in sorted(prev) if rn not in have and not is_veterinary(prev[rn])]
+    if prev and len(missing) > len(prev) * a.max_missing_pct / 100 and not a.allow_large_drop:
+        raise SystemExit(f"STOP: {len(missing)} of {len(prev)} previous registrations ({100*len(missing)/len(prev):.1f}%) "
+                         f"are missing from this crawl, over the {a.max_missing_pct}% stop rule. Check the crawl; "
+                         f"rerun with --allow-large-drop only if the drop is real.")
+    carried, lapsed, confirmed = [], [], []
+    for rn in missing:
+        q = dict(prev[rn])
+        if rn in removed:
+            confirmed.append(q); continue
+        exp = parse_expiry(q.get("expiry_date"))
+        if exp is not None and exp < today:
+            lapsed.append(q); continue
+        ings = ingredients_of(q.get("generic_name"))
+        if ings:
+            q["ingredients"] = ings
+            q["generic_slug"] = slug_of(ings)
+        q["vat_exempt"] = q.get("generic_slug") in vat_slugs
+        q["missed_in_crawl"] = q.get("missed_in_crawl") or today.isoformat()
+        carried.append(q)
+    products.extend(carried)
+
+    # Renumbered registrations (data/drugs/registry_renumbered.json, from portal checks): the old number points to
+    # its replacement, which lists the old number back; the drug pages show only the current number.
+    ren_path = os.path.join(a.out_dir, "registry_renumbered.json")
+    ren = (json.load(open(ren_path)) or {}).get("items", {}) if os.path.exists(ren_path) else {}
+    by_rn = {p["registration_number"]: p for p in products}
+    for old_rn, rec in sorted(ren.items()):
+        new_rn = rec.get("to") if isinstance(rec, dict) else rec
+        if old_rn in by_rn and new_rn in by_rn:
+            by_rn[old_rn]["renumbered_to"] = new_rn
+            froms = by_rn[new_rn].setdefault("renumbered_from", [])
+            if old_rn not in froms: froms.append(old_rn)
+
+    gen = defaultdict(lambda: {"name": Counter(), "ingredients": None, "products": 0,
+                               "categories": Counter(), "rx": 0, "otc": 0, "hr": 0, "dispensing": set()})
+    for p in products:
+        if p.get("renumbered_to"):
+            continue                     # the replacement registration is counted instead
+        g = gen[p["generic_slug"]]
+        g["name"][re.sub(r"\s+", " ", p.get("generic_name") or "").strip()] += 1
+        g["ingredients"] = p["ingredients"]
         g["products"] += 1
-        if r.get("pharmacologic_category"): g["categories"][r["pharmacologic_category"].strip()] += 1
+        if p.get("pharmacologic_category"): g["categories"][p["pharmacologic_category"].strip()] += 1
+        disp = p.get("dispensing")
         # rx / otc counts keep their historical meaning (household remedies counted with OTC); hr is separate
         if disp == "Rx": g["rx"] += 1
         elif disp in ("OTC", "HR"): g["otc"] += 1
@@ -213,14 +300,12 @@ def main():
                           "rx": g["rx"], "otc": g["otc"], "hr": g["hr"],
                           "dispensing": [d for d in ("Rx", "OTC", "HR") if d in g["dispensing"]],
                           "vat_exempt": slug in vat_slugs}
-    if not products:
-        raise ValueError('Refusing to replace the registry with zero human drug products')
     # Cloudflare Pages caps files at 25 MB, so the registry is sharded by the slug's first character.
-    shard_dir = os.path.join(a.out_dir, "registry"); os.makedirs(shard_dir, exist_ok=True)
+    os.makedirs(shard_dir, exist_ok=True)
     for f in os.listdir(shard_dir):
         if f.endswith(".json"): os.remove(os.path.join(shard_dir, f))
     shards = defaultdict(list)
-    for p in products:
+    for p in sorted(products, key=lambda p: p["registration_number"]):
         c = p["generic_slug"][0]
         shards[c if c.isalpha() else "0"].append(p)
     for c, lst in shards.items():
@@ -230,8 +315,21 @@ def main():
     json.dump(generics, open(os.path.join(a.out_dir, "generics.json"), "w"), ensure_ascii=False, indent=1)
     # products whose classification text could not be normalized cleanly, for Dr. Rivero's review
     json.dump(flags, open(os.path.join(a.out_dir, "_dispensing_flags.json"), "w"), ensure_ascii=False, indent=1)
+    # registrations kept although this crawl lacked them, for the portal check
+    json.dump([{k: q.get(k) for k in ("registration_number", "brand_name", "generic_name", "generic_slug",
+                                      "dosage_strength_form", "expiry_date", "missed_in_crawl")} for q in carried],
+              open(os.path.join(a.out_dir, "_missed_in_crawl.json"), "w"), ensure_ascii=False, indent=1)
     print("dispensing:", dict(Counter(p["dispensing"] for p in products)), " flagged:", len(flags))
     print(f"veterinary skipped {vet}  products {len(products)}  generics {len(generics)}  with PI {sum(1 for p in products if p['pi_links'])}  VAT-exempt generics {sum(1 for g in generics.values() if g['vat_exempt'])}")
+    new_now = sum(1 for q in carried if q["missed_in_crawl"] == today.isoformat())
+    print(f"missing from this crawl vs previous build: {len(missing)}  -> kept, flagged missed_in_crawl: {len(carried)} "
+          f"({new_now} first missed today, {len(carried) - new_now} still missing from earlier crawls); "
+          f"dropped as expired: {len(lapsed)}; dropped as portal-confirmed removals: {len(confirmed)}")
+    for q in carried[:25]:
+        print(f"  kept  {q['registration_number']:<16} {(q.get('brand_name') or '')[:24]:<24} {q.get('generic_slug','')[:30]:<30} "
+              f"expires {q.get('expiry_date')}  missed since {q['missed_in_crawl']}")
+    if len(carried) > 25:
+        print(f"  ... {len(carried) - 25} more in _missed_in_crawl.json")
 
 if __name__ == "__main__":
     main()

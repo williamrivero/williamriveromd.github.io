@@ -45,7 +45,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calculo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/assets/calc-app.js?v=8" defer></script>
+<script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
 <title>Renal Angina Index (Pediatric AKI Prediction)</title>
@@ -63,7 +63,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-27T21:00:00+08:00">
-<meta property="article:modified_time" content="2026-06-27T21:00:00+08:00">
+<meta property="article:modified_time" content="2026-12-02T00:00:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="Renal Angina Index (Pediatric AKI Prediction)">
 <meta property="og:description" content="Pediatric Renal Angina Index (RAI = Risk × Injury) at 12 h of PICU admission to predict severe Day-3 KDIGO Stage 2+ AKI. Risk tiers, fluid overload / ΔeCCl injury tiers, and verdict.">
@@ -2131,7 +2131,7 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
     "name": "William Gregory M. Rivero, MD, FPCP, DPSN",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-27",
+  "dateModified": "2026-12-02",
   "datePublished": "2026-06-27",
   "inLanguage": "en-PH",
   "audience": {
@@ -2182,7 +2182,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2266,7 +2266,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="alert-icon">💡</div>
 <div class="alert-body">
 <h4>Risk × Injury — take the highest applicable tier</h4>
-<p>Both Risk and Injury are <em>single-select</em> tiers: you assign the patient to the <strong>highest tier they meet</strong>, not the sum. A transplant recipient on mechanical ventilation with vasoactives is Risk 5 (not 3 + 5), and a child with FO 12% (Injury 4) and ΔeCCl 28% (Injury 2) is Injury 4 — the worse of the two. The optional FO% and ΔeCCl% fields below help select the right tier.</p>
+<p>Both Risk and Injury are <em>single-select</em> tiers: you assign the patient to the <strong>highest tier they meet</strong>, not the sum. A transplant recipient on mechanical ventilation with vasoactives is Risk 5 (not 3 + 5), and a child with FO 12% (Injury 4) and ΔeCCl 28% (Injury 4) is Injury 4 — the worse of the two. The optional FO% and ΔeCCl% fields below help select the right tier.</p>
 </div>
 </div>
 <div class="alert alert-teal">
@@ -2336,19 +2336,19 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     <div style="display:flex;flex-direction:column;gap:6px;">
       <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--text-mid);line-height:1.5;cursor:pointer;">
         <input type="radio" name="rai-injury" id="rai-injury-1" value="1" oninput="calcRAI()" style="margin-top:4px;flex-shrink:0;">
-        <span><strong>1 —</strong> FO &lt; 5 % &nbsp;<em>or</em>&nbsp; ΔeCCl 0 to &lt; 25 %</span>
+        <span><strong>1 —</strong> FO &lt; 5 % &nbsp;<em>or</em>&nbsp; no decrease in eCCl</span>
       </label>
       <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--text-mid);line-height:1.5;cursor:pointer;">
         <input type="radio" name="rai-injury" id="rai-injury-2" value="2" oninput="calcRAI()" style="margin-top:4px;flex-shrink:0;">
-        <span><strong>2 —</strong> FO 5 to &lt; 10 % &nbsp;<em>or</em>&nbsp; ΔeCCl 25 to &lt; 50 %</span>
+        <span><strong>2 —</strong> FO 5 to &lt; 10 % &nbsp;<em>or</em>&nbsp; ΔeCCl &gt; 0 to &lt; 25 %</span>
       </label>
       <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--text-mid);line-height:1.5;cursor:pointer;">
         <input type="radio" name="rai-injury" id="rai-injury-4" value="4" oninput="calcRAI()" style="margin-top:4px;flex-shrink:0;">
-        <span><strong>4 —</strong> FO 10 to &lt; 15 % &nbsp;<em>or</em>&nbsp; ΔeCCl 50 to &lt; 75 %</span>
+        <span><strong>4 —</strong> FO 10 to &lt; 15 % &nbsp;<em>or</em>&nbsp; ΔeCCl 25 to &lt; 50 %</span>
       </label>
       <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--text-mid);line-height:1.5;cursor:pointer;">
         <input type="radio" name="rai-injury" id="rai-injury-8" value="8" oninput="calcRAI()" style="margin-top:4px;flex-shrink:0;">
-        <span><strong>8 —</strong> FO ≥ 15 % &nbsp;<em>or</em>&nbsp; ΔeCCl ≥ 75 %</span>
+        <span><strong>8 —</strong> FO ≥ 15 % &nbsp;<em>or</em>&nbsp; ΔeCCl ≥ 50 %</span>
       </label>
     </div>
     <div class="field-hint" id="rai-injury-hint" style="margin-top:8px;">Required. Enter FO% or ΔeCCl% above to see a suggested tier.</div>
@@ -2400,12 +2400,13 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <details class="mdc-acc" id="evidence">
 <summary>Evidence &amp; References</summary>
 <div class="mdc-acc-body">
+<p class="formula-source-note">Primary source: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4659420/">Basu et al., Kidney International (2014), Figure 1b</a>: eCCl injury scores are 1 for no change, 2 for a 0–25% decrease, 4 for a 25–50% decrease, and 8 for a decrease ≥50%. The figure prints overlapping 25% endpoints; this tool assigns exactly 25% to the higher tier (4), using disjoint bands &gt;0–&lt;25%, 25–&lt;50%, and ≥50%. Fluid-overload tiers are unchanged; use the worse of the two injury criteria.</p>
 <h3 class="mdc-sub">Scoring</h3>
 <table class="lab-table">
 <thead><tr><th>Domain</th><th>Tier (single-select, highest applicable)</th></tr></thead>
 <tbody>
 <tr><td><strong>Risk</strong></td><td>1 = PICU admission · 3 = transplant (HSCT or solid-organ) · 5 = mechanical ventilation <em>and</em> ≥ 1 vasoactive</td></tr>
-<tr><td><strong>Injury</strong> (worse of FO% or ΔeCCl%)</td><td>1 = FO &lt; 5% / ΔeCCl 0–&lt;25% · 2 = FO 5–&lt;10% / ΔeCCl 25–&lt;50% · 4 = FO 10–&lt;15% / ΔeCCl 50–&lt;75% · 8 = FO ≥ 15% / ΔeCCl ≥ 75%</td></tr>
+<tr><td><strong>Injury</strong> (worse of FO% or ΔeCCl%)</td><td>1 = FO &lt; 5% / no eCCl decrease · 2 = FO 5–&lt;10% / ΔeCCl &gt;0–&lt;25% · 4 = FO 10–&lt;15% / ΔeCCl 25–&lt;50% · 8 = FO ≥ 15% / ΔeCCl ≥ 50%</td></tr>
 <tr><td><strong>RAI</strong></td><td>Risk × Injury (range 1–40)</td></tr>
 <tr><td><strong>Threshold</strong></td><td>≥ 8 = renal angina present (predicts Day-3 KDIGO Stage 2+ AKI)</td></tr>
 </tbody>
@@ -2559,10 +2560,10 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
      3 = HSCT or solid-organ transplant history
      5 = mechanical ventilation AND >=1 vasoactive infusion
    Injury tiers (single-select, worse of FO% or DeltaeCCl%):
-     1 = FO <5%   or DeltaeCCl 0  to <25%
-     2 = FO 5  to <10% or DeltaeCCl 25 to <50%
-     4 = FO 10 to <15% or DeltaeCCl 50 to <75%
-     8 = FO >=15%  or DeltaeCCl >=75%
+     1 = FO <5%   or no eCCl decrease
+     2 = FO 5  to <10% or DeltaeCCl >0 to <25%
+     4 = FO 10 to <15% or DeltaeCCl 25 to <50%
+     8 = FO >=15%  or DeltaeCCl >=50%
    RAI >=8 = renal angina present (high risk of Day-3 KDIGO Stage 2+ AKI). */
 
 function raiInjuryFromFO(fo){
@@ -2574,9 +2575,9 @@ function raiInjuryFromFO(fo){
 }
 function raiInjuryFromEccl(d){
   if (isNaN(d) || d < 0) return null;
-  if (d >= 75) return 8;
-  if (d >= 50) return 4;
-  if (d >= 25) return 2;
+  if (d >= 50) return 8;
+  if (d >= 25) return 4;
+  if (d > 0) return 2;
   return 1;
 }
 

@@ -68,3 +68,8 @@ python3 build_calc_app.py --check
 
 The first command also refreshes the Dosis shell and saved-tool manifest. The
 second rebuilds Paratus copies and its offline manifest from their source pages.
+
+The app builder also fingerprints `assets/hd-access-lifeline-calcs.js` and repoints
+its shared calculator consumers. This prevents a clinical arithmetic update from
+being paired with the previous engine in browser or service-worker caches. Edit
+the unhashed source and rebuild; never edit the generated hashed copy.

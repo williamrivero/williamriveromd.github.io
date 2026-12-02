@@ -45,7 +45,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calculo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/assets/calc-app.js?v=8" defer></script>
+<script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
 <title>Acetaminophen Overdose &amp; NAC Protocol</title>
@@ -63,7 +63,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
-<meta property="article:modified_time" content="2026-06-13T00:00:00+08:00">
+<meta property="article:modified_time" content="2026-12-02T00:00:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="Acetaminophen Overdose &amp; NAC Protocol">
 <meta property="og:description" content="Rumack-Matthew nomogram risk assessment and IV N-acetylcysteine (NAC) dosing for acetaminophen overdose. Includes renal implications and hepatorenal syndrome considerations.">
@@ -2131,7 +2131,7 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
     "name": "William Gregory M. Rivero, MD, FPCP, DPSN",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-13",
+  "dateModified": "2026-12-02",
   "datePublished": "2026-06-23",
   "inLanguage": "en-PH",
   "audience": {
@@ -2182,7 +2182,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2334,8 +2334,8 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
   <div class="calc-grid" style="grid-template-columns:1fr;">
     <div class="calc-field">
       <label>Patient weight (kg)</label>
-      <input type="number" id="nac-wt" min="10" max="300" step="0.1" placeholder="e.g. 60" oninput="calcNAC()">
-      <div class="field-hint">Used to calculate weight-based loading and maintenance doses. For adults; pediatric dosing differs.</div>
+      <input type="number" id="nac-wt" min="5" max="300" step="0.1" placeholder="e.g. 60" oninput="calcNAC()">
+      <div class="field-hint">Acetadote three-bag regimen for patients at least 5 kg. Dose calculations cap the dosing weight at 100 kg; diluent volumes are reduced at 40 kg or less.</div>
     </div>
   </div>
   <div id="nac-result"></div>
@@ -2376,27 +2376,27 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </table>
 <p style="font-size:.9rem;color:var(--text-muted);">Formula (log-linear interpolation): Threshold µg/mL = 150 × e<sup>−0.173 × (hours − 4)</sup> for hours 4–24 (a 4-hour half-life: 150 at 4 h falling to about 4.7 at 24 h).</p>
 
-<h3 class="mdc-sub">IV NAC — Standard 21-Hour Protocol (FDA-Approved)</h3>
+<h3 class="mdc-sub">IV NAC — Acetadote Three-Bag, 21-Hour Regimen</h3>
+<p>Doses are 150, 50, and 100 mg/kg over 1, 4, and 16 hours, respectively, using a dosing weight capped at 100 kg. At 100 kg or more the three doses are 15,000, 5,000, and 10,000 mg (30,000 mg total).</p>
 <table class="lab-table">
-<thead><tr><th>Dose</th><th>Amount</th><th>Diluent</th><th>Duration</th></tr></thead>
+<thead><tr><th>Patient weight</th><th>Bag 1 diluent</th><th>Bag 2 diluent</th><th>Bag 3 diluent</th></tr></thead>
 <tbody>
-<tr><td>Loading (Dose 1)</td><td>150 mg/kg</td><td>200 mL D5W</td><td>60 minutes</td></tr>
-<tr><td>Second dose</td><td>50 mg/kg</td><td>500 mL D5W</td><td>4 hours</td></tr>
-<tr><td>Third dose</td><td>100 mg/kg</td><td>1000 mL D5W</td><td>16 hours</td></tr>
-</tbody>
-</table>
-<p style="font-size:.9rem;color:var(--text-muted);">Total dose = 300 mg/kg over 21 hours. Acetylcysteine injection 200 mg/mL concentration (Acetadote).</p>
+<tr><td>5–20 kg</td><td>3 mL/kg</td><td>7 mL/kg</td><td>14 mL/kg</td></tr>
+<tr><td>&gt;20–40 kg</td><td>100 mL</td><td>250 mL</td><td>500 mL</td></tr>
+<tr><td>&gt;40 kg</td><td>200 mL</td><td>500 mL</td><td>1,000 mL</td></tr>
+</tbody></table>
+<p style="font-size:.9rem;color:var(--text-muted);">Source: <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/021539s021lbl.pdf" target="_blank" rel="noopener">Cumberland Pharmaceuticals, Acetadote prescribing information (July 2025), §§2.3–2.5, Table 2</a>. The label prints integer bands 5–20, 21–40, 41–99, and ≥100 kg; fractional weights above 20 or 40 kg use the next diluent band without rounding the dose weight. Diluent volumes exclude the acetylcysteine concentrate (200 mg/mL). Pharmacy must confirm the preparation, final volume, and pump rate. The label permits 0.45% sodium chloride, D5W, or sterile water; 0.45% sodium chloride is generally preferred, with the choice individualized. Patients requiring fluid restriction may need further volume adjustment. Dosing below 5 kg has not been studied in this label. This tool displays only the three-bag regimen; reassess treatment continuation using the full label and specialist advice.</p>
 
 <h3 class="mdc-sub">References</h3>
 <ol style="margin:8px 0 0 1.1em;padding:0;line-height:1.85;font-size:.94rem;">
 <li>Rumack BH, Matthew H. Acetaminophen poisoning and toxicity. <em>Pediatrics.</em> 1975;55(6):871–876.</li>
-<li>Acetadote (acetylcysteine) Prescribing Information. Cumberland Pharmaceuticals. 2004.</li>
+<li><a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/021539s021lbl.pdf">Cumberland Pharmaceuticals. (2025). <em>Acetadote (acetylcysteine) injection: Prescribing information</em> (July 2025), Table 2.</a></li>
 <li>Yarema MC, Johnson DW, Berlin RJ, et al. Comparison of the 20-hour intravenous and 72-hour oral acetylcysteine protocols for the treatment of acute acetaminophen poisoning. <em>Ann Emerg Med.</em> 2009;54(4):606–614.</li>
 </ol>
 </div>
 </details>
 
-<div class="disclaimer"><strong>Important:</strong> The Rumack-Matthew nomogram applies only to single acute ingestions with known time. Extended-release formulations, chronic overdose, and unknown timing require different management. Always consult Poison Control (Philippines: 02-8524-1078 / DOH hotline). Dosing shown is for adults. Anaphylactoid reactions occur in ~10% — have antihistamines ready. For educational reference only; does not replace clinical judgment or specialist consultation.</div>
+<div class="disclaimer"><strong>Important:</strong> The Rumack-Matthew nomogram applies only to single acute ingestions with known time. Extended-release formulations, chronic overdose, and unknown timing require different management. Always consult Poison Control (Philippines: 02-8524-1078 / DOH hotline). Part B shows the Acetadote three-bag regimen for patients weighing at least 5 kg. Anaphylactoid reactions occur in ~10% — have antihistamines ready. For educational reference only; does not replace clinical judgment or specialist consultation.</div>
 
 </main>
 <!-- FOOTER -->
@@ -2413,7 +2413,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </summary>
 <ol style="margin:0;padding:4px 26px 18px 44px;font-size:13.5px;line-height:1.75;color:var(--text-mid);">
 <li>Rumack &amp; Matthew, Pediatrics 1975</li>
-<li>Acetadote PI 2004</li>
+<li>Cumberland Pharmaceuticals. (2025). <em>Acetadote (acetylcysteine) injection: Prescribing information</em> (July 2025). <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/021539s021lbl.pdf">FDA label, Table 2</a>.</li>
 </ol>
 </details>
 </section>
@@ -2561,33 +2561,32 @@ function calcAPAP() {
     '</div>';
 }
 
-/* IV NAC 21-hour protocol dose calculator */
+/* Acetadote July 2025 label, Table 2: three bags over 21 hours. */
 function calcNAC() {
-  var wt = parseFloat(document.getElementById('nac-wt').value);
-  if (isNaN(wt) || wt <= 0) { document.getElementById('nac-result').innerHTML=''; return; }
-
-  var d1 = 150 * wt; // mg
-  var d2 = 50 * wt;
-  var d3 = 100 * wt;
-  var total = d1 + d2 + d3;
-
-  document.getElementById('nac-result').innerHTML =
-    '<div class="result-card result-caution" style="margin-top:8px">' +
-    '<div class="result-label">IV NAC — 21-Hour Protocol</div>' +
-    '<div class="result-value">Total: ' + total.toLocaleString() + ' mg (' + (total/1000).toFixed(1) + ' g)</div>' +
-    '</div>' +
-    '<div class="result-card result-normal" style="margin-top:10px">' +
-    '<div class="result-label">Dose 1 — Loading (over 60 min in 200 mL D5W)</div>' +
-    '<div class="result-value">' + d1.toLocaleString() + ' mg</div>' +
-    '</div>' +
-    '<div class="result-card result-normal" style="margin-top:10px">' +
-    '<div class="result-label">Dose 2 — 50 mg/kg (over 4 h in 500 mL D5W)</div>' +
-    '<div class="result-value">' + d2.toLocaleString() + ' mg</div>' +
-    '</div>' +
-    '<div class="result-card result-normal" style="margin-top:10px">' +
-    '<div class="result-label">Dose 3 — 100 mg/kg (over 16 h in 1000 mL D5W)</div>' +
-    '<div class="result-value">' + d3.toLocaleString() + ' mg</div>' +
-    '</div>';
+  var field = document.getElementById('nac-wt');
+  var wt = Number(field.value);
+  var result = document.getElementById('nac-result');
+  if (field.value.trim() === '') { result.innerHTML = ''; return; }
+  if (!Number.isFinite(wt) || wt < 5 || field.validity.rangeOverflow) {
+    result.innerHTML = '<p role="status">Enter a patient weight from 5 to 300 kg. Acetadote label dosing below 5 kg has not been studied.</p>'; return;
+  }
+  var doseWeight = Math.min(wt, 100);
+  var doses = [150, 50, 100].map(function (mgkg) { return mgkg * doseWeight; });
+  var diluents = wt <= 20 ? [3 * wt, 7 * wt, 14 * wt] : wt <= 40 ? [100, 250, 500] : [200, 500, 1000];
+  var times = ['1 hour', '4 hours', '16 hours'];
+  var format = function (v) { return v.toLocaleString('en-US', { maximumFractionDigits: 3 }); };
+  var total = doses.reduce(function (a, b) { return a + b; }, 0);
+  var html = '<div class="result-card result-caution" style="margin-top:8px">' +
+    '<div class="result-label">IV NAC — Acetadote Three-Bag, 21-Hour Regimen</div>' +
+    '<div class="result-value" id="nac-total">Total: ' + format(total) + ' mg (' + format(total / 1000) + ' g)</div>' +
+    '<p>Patient weight ' + format(wt) + ' kg; dosing weight ' + format(doseWeight) + ' kg' + (wt >= 100 ? ' (100 kg cap)' : '') + '.</p></div>';
+  doses.forEach(function (dose, i) {
+    html += '<div class="result-card result-normal" style="margin-top:10px"><div class="result-label">Bag ' + (i + 1) + ' — over ' + times[i] + '</div>' +
+      '<div class="result-value" data-nac-dose="' + (i + 1) + '">' + format(dose) + ' mg</div>' +
+      '<p>Diluent volume: <span data-nac-diluent="' + (i + 1) + '">' + format(diluents[i]) + '</span> mL, before adding the drug solution.</p></div>';
+  });
+  html += '<p>Source: <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/021539s021lbl.pdf" target="_blank" rel="noopener">2025 Acetadote label, Table 2</a>. Confirm diluent choice, final infusion volume, and any fluid restriction with pharmacy.</p>';
+  result.innerHTML = html;
 }
 </script>
 

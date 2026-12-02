@@ -138,6 +138,28 @@
     return { box: box, label: function (t) { tab.querySelector('span').textContent = t; } };
   }
 
+  /* Gentle downloads (Dec 2 2026): at most 3 files at a time; a file that makes no progress for 30 s is
+     stopped and tried once more, then counted as failed (the button resumes, fetching only what is missing). */
+  var DL_N = 3, DL_STALL = 30000;
+  function dlOnce(u) {
+    var ac = window.AbortController ? new AbortController() : null, t = 0, fail;
+    var stall = new Promise(function (_, rej) { fail = rej; });
+    function arm() { clearTimeout(t); t = setTimeout(function () { if (ac) ac.abort(); fail(new Error('stalled')); }, DL_STALL); }
+    arm();
+    var work = fetch(u, { credentials: 'same-origin', cache: 'no-cache', signal: ac ? ac.signal : undefined }).then(function (res) {
+      if (!res.ok) { var e = new Error(res.status); e.http = res.status; throw e; }
+      arm();
+      var ct = res.headers.get('content-type') || '';
+      if (!res.body || !res.body.getReader) return res.blob().then(function (bl) { return [bl, ct]; });
+      var rd = res.body.getReader(), parts = [];
+      return (function pump() {
+        return rd.read().then(function (x) { if (x.done) return [new Blob(parts, { type: ct }), ct]; parts.push(x.value); arm(); return pump(); });
+      })();
+    });
+    return Promise.race([work, stall]).then(function (v) { clearTimeout(t); return v; }, function (e) { clearTimeout(t); if (ac) ac.abort(); throw e; });
+  }
+  function dlGet(u) { return dlOnce(u).catch(function (e) { if (e && e.http >= 400 && e.http < 500) throw e; return dlOnce(u); }); }
+  function dlPool(next) { var p = []; for (var k = 0; k < DL_N; k++) p.push(next()); return Promise.all(p); }
   function init() {
     /* Installed app: one bottom bar instead of the browser toolbar and the page pill */
     if (standalone() && !document.querySelector('.ca-appbar')) {
@@ -209,7 +231,7 @@
       else if (cur) dl.textContent = 'Up to date · check again';
       stx.textContent = msg;
       if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (x) {
-        if (x && x.usage && !busy) stx.textContent = msg + ' This site uses about ' + num(Math.max(1, Math.round(x.usage / 1e6))) + ' MB on this device.';
+        if (x && x.usage && !busy && stx.textContent === msg) stx.textContent = msg + ' This site uses about ' + num(Math.max(1, Math.round(x.usage / 1e6))) + ' MB on this device.';
       }).catch(function () {});
     }
     status();
@@ -255,20 +277,19 @@
           function next() {
             if (i >= todo.length) return Promise.resolve();
             var u = todo[i++], p = want[u];
-            return fetch(u, { credentials: 'same-origin', cache: 'no-cache' }).then(function (res) {
-              if (!res.ok) throw new Error(res.status);
-              var ct = res.headers.get('content-type') || 'application/octet-stream';
-              return res.blob().then(function (bl) { return c.put(u, new Response(bl, { headers: { 'Content-Type': ct, 'X-RCM-Hash': p[1] } })); });
+            return dlGet(u).then(function (v) {
+              var ct = v[1] || 'application/octet-stream';
+              return c.put(u, new Response(v[0], { headers: { 'Content-Type': ct, 'X-RCM-Hash': p[1] } }));
             }).then(function () { ok++; if (ok % 25 === 0) save(); }, function () { failed++; })
               .then(function () { bar2.value = ok; stx.textContent = 'Saving ' + num(ok) + ' of ' + num(total) + ' files… keep this page open.'; dw.label('Saving ' + Math.floor(ok * 100 / total) + '%'); return next(); });
           }
           save();
-          return Promise.all([next(), next(), next(), next(), next(), next()]);
+          return dlPool(next);
         });
       }).then(function () {
         setRec({ v: 1, n: ok, total: total, at: Date.now(), h: failed ? '' : m.h, done: !failed });
         busy = false; bar2.hidden = true; status(); dw.label('Calculo');
-        if (failed) stx.textContent = num(failed) + ' files could not be saved. Tap the button again on a better connection to finish.';
+        if (failed) stx.textContent = num(failed) + (failed === 1 ? ' file' : ' files') + ' could not be saved, even after a retry. Tap Resume download to try just those again; files already saved are kept.';
       }).catch(function (err) {
         busy = false; bar2.hidden = true; status(); dw.label('Calculo');
         stx.textContent = (err && err.msg) || 'The download stopped. Check your connection and tap the button again; files already saved are kept.';

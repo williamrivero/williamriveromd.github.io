@@ -26,7 +26,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
 G = REPO / "guides"
-ASSET_V = "8"   # bump when assets/calc-app.js changes
+ASSET_V = "9"   # bump when assets/calc-app.js changes
 
 HEAD_START, HEAD_END = "<!-- CALC-APP-START -->", "<!-- CALC-APP-END -->"
 CTA_START, CTA_END = "<!-- CALC-APP-CTA-START -->", "<!-- CALC-APP-CTA-END -->"
@@ -365,9 +365,22 @@ def main():
         for old in (REPO / "assets").glob(f"calc-ui.*.{ext}"):
             if old != dest and not a.check:
                 old.unlink()
+    # Clinical arithmetic must not be paired with a stale cached engine. Keep the
+    # source editable, but give its shared consumers a content-specific URL.
+    access_raw = (REPO / "assets/hd-access-lifeline-calcs.js").read_bytes()
+    access_name = "hd-access-lifeline-calcs." + hashlib.sha1(access_raw).hexdigest()[:10] + ".js"
+    access_dest = REPO / "assets" / access_name
+    if not access_dest.exists():
+        changed.append("assets/" + access_name)
+        if not a.check:
+            access_dest.write_bytes(access_raw)
+    for old in (REPO / "assets").glob("hd-access-lifeline-calcs.*.js"):
+        if old != access_dest and re.fullmatch(r"hd-access-lifeline-calcs\.[0-9a-f]{10}\.js", old.name) and not a.check:
+            old.unlink()
     texts = {}
     for p in pages():
         t = patch_page(p.read_text(encoding="utf-8"))
+        t = re.sub(r"(?<=assets/)hd-access-lifeline-calcs(?:\.[0-9a-f]{10})?\.js", access_name, t)
         texts[p] = patch_ui(t, ui) if p.name.startswith("calc-") else t
     # Design-only pages keep their own app scope (Dosis for the drug tool).
     for extra in (G / "ckd-dri-calculator.html", REPO / "drugs/scpwd-calculator.html", *sorted((REPO / "paratus").glob("calc-*.html"))):
@@ -384,17 +397,36 @@ def main():
     # The shared calculator UI is also used by the Dosis tool. Keep its saved shell current.
     drug_dir = REPO / "drugs"
     if (drug_dir / "scpwd-calculator.html").exists():
-        from generate_drug_pages import build_sw as drug_sw, offline_manifest as drug_manifest
-        # This calculator-only refresh must preserve the theme bootstrap already
-        # installed by patch_theme_modes.py after the full drug generator.
-        worker = drug_sw()
-        theme_re = re.compile(r"var RC_THEME=.*?;/\*rc-theme\*/")
+        # Refresh only this tool's shared UI. Rebuilding the whole Dosis worker here
+        # would lose its initialized data map and can name unbuilt Drug Index assets.
         existing_worker = drug_dir / "sw.js"
-        theme = theme_re.search(existing_worker.read_text()) if existing_worker.exists() else None
-        if theme and theme.group(0) != "var RC_THEME=null;/*rc-theme*/":
-            worker = theme_re.sub(lambda _m: theme.group(0), worker, count=1)
-        write(drug_dir / "sw.js", worker)
-        write(drug_dir / "offline-manifest.json", json.dumps(drug_manifest(drug_dir), separators=(",", ":")))
+        worker = existing_worker.read_text()
+        for ext, (url, _content) in ui_assets().items():
+            worker = re.sub(r"/assets/calc-ui\.[0-9a-f]+\." + ext, lambda _m: url, worker)
+        # Use the published fingerprint map rather than the drug generator's
+        # process-local globals (which are empty in a calculator-only build).
+        data_map = json.loads((drug_dir / "data-v.json").read_text())
+        for name, value in [("DATA_URLS", sorted(data_map.values())), ("DMAP", data_map)]:
+            worker = re.sub(r"var " + name + r"=.*?;", lambda _m: "var " + name + "=" + json.dumps(value, sort_keys=True) + ";", worker, count=1)
+        old_worker = existing_worker.read_text()
+        if worker != old_worker:
+            versionless = re.sub(r"var V='[^']+';", "var V='';", worker, count=1)
+            version = hashlib.sha1(versionless.encode()).hexdigest()[:10]
+            worker = re.sub(r"var V='[^']+';", lambda _m: "var V='" + version + "';", worker, count=1)
+        write(existing_worker, worker)
+        manifest_path = drug_dir / "offline-manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        raw = (drug_dir / "scpwd-calculator.html").read_bytes()
+        for row in manifest["pages"]:
+            if row[0] == "/drugs/scpwd-calculator":
+                row[1:] = [hashlib.sha1(raw).hexdigest()[:10], len(raw)]
+        existing_data = {row[0] for row in manifest["pages"]}
+        for url in sorted(data_map.values()):
+            if url not in existing_data:
+                f = REPO / url.lstrip("/")
+                manifest["pages"].append([url, url.rsplit(".", 2)[-2], f.stat().st_size])
+        manifest["h"] = hashlib.sha1(json.dumps(manifest["pages"], separators=(",", ":")).encode()).hexdigest()[:12]
+        write(manifest_path, json.dumps(manifest, separators=(",", ":")))
     print(f"Calculo: {len(texts)} pages · {len(changed)} file(s) {'would change' if a.check else 'changed'}")
     if a.check and changed:
         for c in changed[:20]:

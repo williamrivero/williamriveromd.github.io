@@ -225,8 +225,33 @@
 /assets/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+# Drug Index data (Dec 2 2026): fingerprinted copies (drugs/data/<name>.<hash>.json, written by generate_drug_pages.py)
+# never change, so browsers and Cloudflare keep them a year; data-v.json names the current copies, so it is always
+# revalidated (a 304 when nothing changed). Rules for the same path add up (a "!" detach did not remove the other
+# rule's value live), so the 1-hour rule below lists the plain files by name instead of /drugs/*.json.
+/drugs/data/*
+  Cache-Control: public, max-age=31536000, immutable
+/drugs/data-v.json
+  Cache-Control: no-cache
+
 # Search indexes and drug/supplement data: 1 hour, refreshed in the background
-/drugs/*.json
+/drugs/availability.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/drugs/az.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/drugs/browse-brands.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/drugs/browse.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/drugs/interactions.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/drugs/med-scheduler.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/drugs/offline-manifest.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/drugs/search-extra.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/drugs/search-index.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /drugs/supplements/*.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

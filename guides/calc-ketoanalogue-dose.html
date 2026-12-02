@@ -45,7 +45,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calculo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="/assets/calc-app.js?v=8" defer></script>
+<script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
 <title>Ketoanalogue (KA) Supplement Dose Calculator</title>
@@ -63,7 +63,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-26T08:40:06+08:00">
-<meta property="article:modified_time" content="2025-05-01T00:00:00+08:00">
+<meta property="article:modified_time" content="2026-12-02T00:00:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="Ketoanalogue (KA) Supplement Dose Calculator">
 <meta property="og:description" content="Compute ketoacid/amino-acid analogue (Ketosteril) dosing by ideal body weight for CKD patients on a low- or very-low-protein diet, with the paired dietary protein target. Standard dosing 1 tablet per 5 kg/day.">
@@ -2193,7 +2193,7 @@ html[data-theme="dark"] body .related-card-title {
     "name": "William Gregory M. Rivero, MD, FPCP, DPSN",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-01",
+  "dateModified": "2026-12-02",
   "datePublished": "2026-06-26",
   "inLanguage": "en-PH",
   "audience": {
@@ -2288,7 +2288,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </style>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
-<script src="/assets/calc-ui.7d6519e83b.js" defer></script>
+<script src="/assets/calc-ui.9d59f02950.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
 </head>
@@ -2531,6 +2531,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <tr><td>Adjusted body weight</td><td>IBW + 0.4 × (actual weight − IBW)</td></tr>
 <tr><td>KA tablets/day (standard)</td><td>round(dosing weight in kg ÷ 5) &nbsp;(≈ 0.1 g/kg/day; ~0.63 g/tablet)</td></tr>
 <tr><td>KA tablets/day (custom)</td><td>round(g/kg/day × dosing weight ÷ 0.63 g per tablet)</td></tr>
+<tr><td>Whole-tablet meal split</td><td>Keep an exact equal three- or four-meal split when divisible; otherwise divide the daily integer across three meals and distribute the remainder. Example: 13 = 4 + 4 + 5 tablets, not 5 × 3. Totals below three use only the nonzero meals.</td></tr>
 <tr><td>Dietary protein target (g/day)</td><td>protein g/kg/day × dosing weight in kg</td></tr>
 <tr><td>SI conversion</td><td>weight (kg) = lb ÷ 2.2046; height (in) = cm ÷ 2.54</td></tr>
 </tbody>
@@ -2547,7 +2548,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </table>
 <p style="font-size:.88rem;color:var(--text-muted);margin-top:10px;">Ketosteril dosing is ~1 tablet per 5 kg body weight per day (≈0.1 g/kg/day; each tablet ≈0.63 g), divided across meals. KA salts contain calcium — monitor serum calcium. For non-dialysis CKD only; protein intake liberalizes on dialysis.</p>
 <h3 class="mdc-sub">Evidence &amp; References</h3>
-<p>The KDOQI 2020 Clinical Practice Guideline for Nutrition in CKD supports protein restriction in metabolically stable non-dialysis CKD, with keto-analogue/amino-acid-analogue supplementation as an option to allow a very-low-protein diet while preserving nutritional status. Standard Ketosteril dosing of 1 tablet per 5 kg body weight per day comes from its prescribing information. The strategy demands adequate energy intake and close monitoring for protein-energy wasting.</p>
+<p>The KDOQI 2020 Clinical Practice Guideline for Nutrition in CKD supports protein restriction in metabolically stable non-dialysis CKD, with keto-analogue/amino-acid-analogue supplementation as an option to allow a very-low-protein diet while preserving nutritional status. The <a href="https://www.fresenius-kabi.com/hk/products/oral-amino---keto-acids/ketosteril" target="_blank" rel="noopener">manufacturer’s Ketosteril information</a> states 1 tablet per 5 kg body weight per day and administration whole with meals (its adult example is 4–8 tablets three times daily at 70 kg). The daily standard formula here remains round(dosing weight ÷ 5). The displayed meal split is transparent whole-tablet arithmetic that sums to that daily integer; it is not a separately validated dosing regimen, and the prescriber must confirm the schedule. The strategy demands adequate energy intake and close monitoring for protein-energy wasting.</p>
 <ol style="margin:8px 0 0 1.1em;padding:0;line-height:1.85;font-size:.94rem;">
 <li>Ikizler TA, Burrowes JD, Byham-Gray LD, et al. <em>KDOQI Clinical Practice Guideline for Nutrition in CKD: 2020 Update.</em> Am J Kidney Dis. 2020;76(3 Suppl 1):S1–S107.</li>
 <li>Mitch WE, Remuzzi G. <em>Diets for patients with chronic kidney disease, should we reconsider?</em> BMC Nephrol. 2016;17:80.</li>
@@ -2790,12 +2791,26 @@ function calcKa(){
   const gramsDay = tabs * KA_TAB_G;
   const gPerKg   = gramsDay / dosingKg;
 
-  // Schedule — aim for 3 doses/day (TID); use 4 (QID) if that divides evenly and 3 doesn't
-  let perDose, freqLabel, freqAbbr;
-  if (tabs % 3 === 0)      { perDose = tabs/3; freqLabel = 'three times daily'; freqAbbr='TID'; }
-  else if (tabs % 4 === 0) { perDose = tabs/4; freqLabel = 'four times daily';  freqAbbr='QID'; }
-  else                     { perDose = Math.ceil(tabs/3); freqLabel = 'three times daily (≈)'; freqAbbr='TID'; }
-  const schedText = perDose + ' tab' + (perDose===1?'':'s') + ' ' + freqAbbr;
+  // Allocate whole tablets without changing the calculated daily total.
+  // Keep existing even TID/QID splits; otherwise distribute the TID remainder.
+  let schedText, freqLabel;
+  if (tabs % 3 === 0) {
+    const perDose = tabs / 3;
+    schedText = perDose + ' tab' + (perDose === 1 ? '' : 's') + ' TID';
+    freqLabel = 'three times daily';
+  } else if (tabs % 4 === 0) {
+    const perDose = tabs / 4;
+    schedText = perDose + ' tab' + (perDose === 1 ? '' : 's') + ' QID';
+    freqLabel = 'four times daily';
+  } else {
+    const meals = Math.min(3, tabs), baseTabs = Math.floor(tabs / meals), remainder = tabs % meals;
+    const split = Array.from({length: meals}, function (_, i) {
+      return baseTabs + (i >= meals - remainder ? 1 : 0);
+    });
+    schedText = split.join(' + ') + ' tab' + (tabs === 1 ? '' : 's') + '/day';
+    freqLabel = 'across ' + meals + ' meal' + (meals === 1 ? '' : 's') +
+      ' (' + split.join(' + ') + ' = ' + tabs + ' tablets/day)';
+  }
 
   // Dietary protein target
   let proteinPerKg, dietLabel;
