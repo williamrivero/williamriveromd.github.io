@@ -801,7 +801,7 @@ function build(){var R=routine(),out=$('ms-out');
   h+='<section class="dd-ix-card dd-msw-card no-print"><h3>Why each medicine is where it is</h3><ul class="dd-msw-list">'+why+'</ul>'+
     (hardList?'<div class="dd-msw-blk"><h4>Spacing between medicines</h4><ul class="dd-msw-list">'+hardList+'</ul></div>':'')+
     (softList?'<div class="dd-msw-blk"><h4>Absorption interactions</h4><ul class="dd-msw-list">'+softList+'</ul></div>':'')+
-    (otherList?'<div class="dd-msw-blk"><h4>Interactions timing cannot fix</h4><ul class="dd-msw-list">'+otherList+'</ul><p class="dd-msw-more"><a href="interactions.html?d='+MEDS.map(function(m){return encodeURIComponent(m.s);}).join(',')+'">Open these medicines in the Interaction checker &rarr;</a></p></div>':'')+'</section>';
+    (otherList?'<div class="dd-msw-blk"><h4>Interactions timing cannot fix</h4><ul class="dd-msw-list">'+otherList+'</ul><p class="dd-msw-more"><a rel="nofollow" href="interactions.html?d='+MEDS.map(function(m){return encodeURIComponent(m.s);}).join(',')+'">Open these medicines in the Interaction checker &rarr;</a></p></div>':'')+'</section>';
   /* SeriousMD text */
   function txt(P,title){var rows={};MEDS.forEach(function(m,k){var p=P.pl[k];if(p)p.t.forEach(function(t){(rows[t]=rows[t]||[]).push(nm(m.s)+(m.dose?' '+m.dose:''));});});
     return title+'\n'+Object.keys(rows).map(Number).sort(function(a,b){return a-b;}).map(function(t){var l='';if(P.T.POST===t)l='after dialysis';else for(var kk in P.T)if(P.T[kk]===t&&SLOTNAME[kk]){l=SLOTNAME[kk];break;}
@@ -872,7 +872,7 @@ if(fr){
   function paintIdx(){var f=favs();if(!f.length){fr.hidden=true;return;}
     function go(){fr.hidden=false;document.getElementById('dd-favlist').innerHTML=f.map(function(s){
       return '<a class="dd-ix-q" href="'+encodeURIComponent(s)+'.html">'+esc((names&&names[s])||s.replace(/-/g,' '))+'</a>';}).join('')+
-      '<a class="dd-ix-q dd-ix-qgo" href="interactions.html?d='+f.slice(0,20).map(encodeURIComponent).join(',')+'">Check favorites together &rarr;</a>';}
+      '<a class="dd-ix-q dd-ix-qgo" rel="nofollow" href="interactions.html?d='+f.slice(0,20).map(encodeURIComponent).join(',')+'">Check favorites together &rarr;</a>';}
     go();if(!names)ddFetch('/drugs/search-index.json').then(function(r){return r.json();}).then(function(j){names={};j.forEach(function(d){names[d.s]=d.n;});go();}).catch(function(){});}
   paintIdx();document.addEventListener('rcm-favs',paintIdx);
 }
@@ -1022,7 +1022,7 @@ function update(){if(!IX)return;sync();paintSel();
   if(local.length)notes.push('Not checked (applied to the skin, eye, ear or nose): '+local.map(nm).map(esc).join(', ')+'.');
   notes.push('No result does not mean no interaction. Check the full prescribing information.');
   h+='<p class="dd-note dd-ix-cov">'+notes.join(' ')+'</p>';
-  h+='<p class="no-print"><a class="dd-ix-q dd-ix-qgo" href="med-scheduler.html?d='+sel.map(encodeURIComponent).join(',')+'">Schedule these medicines in the Med Scheduler &rarr;</a></p>';
+  h+='<p class="no-print"><a class="dd-ix-q dd-ix-qgo" rel="nofollow" href="med-scheduler.html?d='+sel.map(encodeURIComponent).join(',')+'">Schedule these medicines in the Med Scheduler &rarr;</a></p>';
   out.innerHTML=h;
 }
 load().then(function(){
