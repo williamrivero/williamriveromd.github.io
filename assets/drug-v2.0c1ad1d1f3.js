@@ -1,0 +1,504 @@
+/* Drug Index redesign PREVIEW (Dec 1 2026). Source file: generate_drug_pages.py fingerprints it as
+   assets/drug-v2.<hash>.js; the pre-paint head script loads it ONLY when <html> carries `drug-v2` (opt-in).
+   It rearranges the page that drugdb.js already wired up: elements are MOVED (never copied or reworded), so every
+   search, filter, view, interaction grade, kidney check and schedule keeps working exactly as on the normal page.
+   Clinical text is never changed; the result summaries only point at what the page itself rendered. */
+(function () {
+  'use strict';
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
+  var H = document.documentElement;
+  if (!H.classList.contains('drug-v2') || window.__dv2) return;
+  window.__dv2 = 1;
+  var KEY = 'rcm-drug-v2';
+  function $(id) { return document.getElementById(id); }
+  function qs(s, r) { return (r || document).querySelector(s); }
+  function qsa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function el(tag, attrs, html) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { if (attrs[k] != null) e.setAttribute(k, attrs[k]); });
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rd(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function wr(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var mqPhone = matchMedia('(max-width: 760px)'), mqWide = matchMedia('(min-width: 1100px)');
+  var ICON = {
+    book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg>',
+    print: '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+    top: '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>',
+    up: '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>',
+    list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>',
+    filter: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+    side: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
+    search: '<svg class="dv-sico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    pill: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8.5" width="13" height="7" rx="3.5" transform="rotate(-35 9 12)"/><path d="M7 15.3 10.8 9.9"/><circle cx="17.5" cy="16.5" r="4"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    tag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c8 0 14-6 14-15C10 4 5 9 5 15z"/><path d="M5 19 13 11"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/></svg>',
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5"/></svg>'
+  };
+
+  /* ── preview banner + exit ── */
+  (function banner() {
+    var hdr = qs('header.site-header');
+    var b = el('div', { 'class': 'dv-banner', role: 'note' },
+      '<span><strong>Preview:</strong> the redesigned Drug Index<span class="dv-bl">. Nothing has changed for other visitors</span>.</span>' +
+      '<button type="button" id="dv-exit">Exit preview</button>');
+    if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(b, hdr.nextSibling); else document.body.insertBefore(b, document.body.firstChild);
+    $('dv-exit').addEventListener('click', function () {
+      try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
+      var u = new URL(location.href);
+      if (/\/drugs\/index-preview(\.html)?$/.test(u.pathname)) { location.href = '/drugs/'; return; }
+      u.searchParams.delete('v2');
+      location.href = u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : '') + u.hash;
+    });
+  })();
+  /* keep the preview when following links inside the Drug Index from a ?v2=1 page in this tab (sessionStorage does it) */
+
+  /* ── shared: sheets with a scrim, Esc and focus return ── */
+  var scrim = el('div', { 'class': 'dv-scrim', hidden: '' });
+  document.body.appendChild(scrim);
+  var openSheet = null;
+  function showSheet(cls, panel, opener, focusEl) {
+    closeSheet(true);
+    openSheet = { cls: cls, panel: panel, opener: opener };
+    scrim.hidden = false; requestAnimationFrame(function () { scrim.classList.add('on'); });
+    H.classList.add(cls); H.classList.add('dv-lock');
+    if (opener) opener.setAttribute('aria-expanded', 'true');
+    setTimeout(function () { var f = focusEl || qs('button, a, input, select', panel); if (f) f.focus({ preventScroll: true }); }, 60);
+  }
+  function closeSheet(quiet) {
+    if (!openSheet) return;
+    var s = openSheet; openSheet = null;
+    H.classList.remove(s.cls); H.classList.remove('dv-lock');
+    scrim.classList.remove('on'); setTimeout(function () { if (!openSheet) scrim.hidden = true; }, 260);
+    if (s.opener) { s.opener.setAttribute('aria-expanded', 'false'); if (!quiet) s.opener.focus({ preventScroll: true }); }
+  }
+  scrim.addEventListener('click', function () { closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openSheet) { e.preventDefault(); closeSheet(); } });
+  document.addEventListener('keydown', function (e) {   // keep Tab inside an open sheet
+    if (e.key !== 'Tab' || !openSheet) return;
+    var f = qsa('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex="0"]', openSheet.panel)
+      .filter(function (x) { return x.offsetParent !== null; });
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+
+  /* ── shared: the hero shows the first sentence of its text on screen; the rest stays in the page and prints ── */
+  function firstSentence(p) {
+    if (!p || p.getAttribute('data-dv-full')) return;
+    var t = p.textContent.replace(/\s+/g, ' ').trim(), m = t.match(/^(.+?[.!?])\s+[A-Z]/);
+    if (m && m[1].length < t.length) { p.setAttribute('data-dv-full', '1'); p.innerHTML = esc(m[1]) + '<span class="dv-rest"> ' + esc(t.slice(m[1].length).trim()) + '</span>'; }
+  }
+
+  var page = $('dd-index') ? 'index' : $('dd-ix') ? 'ix' : $('dd-ms') ? 'ms' : document.body.classList.contains('dd-mono') ? 'mono' : 'other';
+  try {
+    if (page === 'index') initIndex();
+    else if (page === 'ix' || page === 'ms') initTool(page);
+    else if (page === 'mono') initMono();
+  } catch (err) { if (window.console) console.error('drug-v2', err); }
+
+  /* ═════════════ Drug Index home ═════════════ */
+  function initIndex() {
+    var idx = $('dd-index'), hero = qs('section.hero'), copy = hero && qs('.hero-copy', hero);
+    var sq = $('dd-sq'), res = $('dd-results'), info = $('dd-sinfo'), az = $('dd-az'), vbox = $('dd-view');
+    var browse = $('dd-browse'), facets = qs('.dd-facets', idx), alpha = $('dd-alpha');
+    if (!copy || !sq || !browse) return;
+    var h1 = qs('h1', copy), sub = qs('.hero-sub', copy);
+    var fullSub = sub ? sub.cloneNode(true) : null;   // the full text moves to About; the hero keeps its first sentence
+    firstSentence(sub);
+
+    /* hero: search first, then compact chips */
+    var sw = el('div', { 'class': 'dv-search' });
+    var dds = qs('.dd-search', idx);
+    sw.innerHTML = ICON.search;
+    sw.appendChild(dds);
+    var clr = el('button', { type: 'button', 'class': 'dv-clear', 'aria-label': 'Clear the search', hidden: '' }, '&times;');
+    var kbd = el('span', { 'class': 'dv-kbd', 'aria-hidden': 'true' }, '/');
+    sw.appendChild(clr); sw.appendChild(kbd);
+    (sub || h1).insertAdjacentElement('afterend', sw);
+    function syncClr() { clr.hidden = !sq.value; sw.classList.toggle('dv-has', !!sq.value); }
+    sq.addEventListener('input', syncClr); syncClr();
+    clr.addEventListener('click', function () { sq.value = ''; sq.dispatchEvent(new Event('input', { bubbles: true })); syncClr(); sq.focus(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault(); sq.focus(); sq.select();
+    });
+    var chips = el('div', { 'class': 'dv-chips no-print' });
+    var ixA = qs('.dd-tool-ix', hero), msA = qs('.dd-tool-ms', hero), cta = $('dd-app-cta');
+    chips.innerHTML =
+      '<a class="dv-chip dv-teal" href="' + (ixA && validLink(ixA.getAttribute('href')) ? ixA.getAttribute('href') : '/drugs/interactions.html') + '">' + ICON.pill + 'Interaction checker</a>' +
+      '<a class="dv-chip dv-teal" href="' + (msA && validLink(msA.getAttribute('href')) ? msA.getAttribute('href') : '/drugs/med-scheduler.html') + '">' + ICON.clock + 'Med Scheduler</a>' +
+      '<a class="dv-chip" href="/drugs/supplements/">' + ICON.leaf + 'Food supplements</a>' +
+      (cta ? '<a class="dv-chip dv-primary" href="#dd-app" id="dv-app">' + ICON.phone + 'Get Dosis</a>' : '');
+    sw.insertAdjacentElement('afterend', chips);
+    var dvApp = $('dv-app');
+    if (dvApp && cta) {   // same panel as the original install button (the Dosis left drawer)
+      dvApp.addEventListener('click', function (e) { e.preventDefault(); cta.click(); });
+      var syncCta = function () { dvApp.hidden = cta.hidden || getComputedStyle(cta).display === 'none' && cta.hasAttribute('hidden'); };
+      syncCta();
+    }
+
+    /* quick chips + shelf */
+    var quick = el('div', { 'class': 'dv-quick no-print', role: 'group', 'aria-label': 'Quick lists' },
+      '<button type="button" class="dv-q" data-q="all" aria-pressed="true">All drugs</button>' +
+      '<button type="button" class="dv-q" data-q="fav" aria-pressed="false">★ Favorites <span id="dv-nfav">0</span></button>' +
+      '<button type="button" class="dv-q" data-q="rec" aria-pressed="false">Recently viewed <span id="dv-nrec">0</span></button>');
+    var shelf = el('section', { 'class': 'dv-shelf no-print', id: 'dv-shelf', hidden: '', 'aria-live': 'polite' });
+    var favRow = $('dd-favs');
+    idx.insertBefore(quick, idx.firstChild);
+    quick.insertAdjacentElement('afterend', shelf);
+    var NAMES = null, namesP = null, curQ = 'all';
+    function names() {
+      if (!namesP) namesP = fetch(idx.getAttribute('data-src')).then(function (r) { return r.json(); }).then(function (j) { NAMES = {}; j.forEach(function (d) { NAMES[d.s] = d.n; }); }).catch(function () { NAMES = {}; });
+      return namesP;
+    }
+    function list(k) { var v = rd(k, []); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string' && /^[a-z0-9-]+$/.test(x); }) : []; }
+    function counts() { $('dv-nfav').textContent = list('wgmr-drug-favs').length; $('dv-nrec').textContent = list('wgmr-drug-recent').length; }
+    function nm(s) { return (NAMES && NAMES[s]) || s.replace(/-/g, ' '); }
+    function paintShelf() {
+      counts();
+      qsa('.dv-q', quick).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-q') === curQ ? 'true' : 'false'); });
+      if (curQ === 'all') { shelf.hidden = true; return; }
+      var fav = curQ === 'fav', items = list(fav ? 'wgmr-drug-favs' : 'wgmr-drug-recent');
+      shelf.hidden = false;
+      var head = '<h2>' + (fav ? '★ Favorites' : 'Recently viewed') + '</h2>';
+      if (!items.length) {
+        shelf.innerHTML = head + '<p class="dv-empty">' + (fav ? 'No favorites yet. Open a drug and tap ☆ Favorite; favorites are saved only on this device.'
+          : 'Nothing yet. Drugs you open or add to the interaction checker appear here, saved only on this device.') + '</p>';
+        return;
+      }
+      var draw = function () {
+        shelf.innerHTML = head + '<div class="dv-shelf-grid">' + items.map(function (s) { return '<a href="' + encodeURIComponent(s) + '.html">' + esc(nm(s)) + '</a>'; }).join('') + '</div>' +
+          '<p class="dv-shelf-foot">' + (items.length > 1 ? '<a href="interactions.html?d=' + items.slice(0, 20).map(encodeURIComponent).join(',') + '">Check these together &rarr;</a>' : '') +
+          (fav ? '' : '<button type="button" id="dv-rec-clear">Clear this list</button>') + '</p>';
+        var c = $('dv-rec-clear');
+        if (c) c.addEventListener('click', function () { wr('wgmr-drug-recent', []); paintShelf(); });
+      };
+      draw(); if (!NAMES) names().then(function () { if (curQ !== 'all') draw(); });
+    }
+    quick.addEventListener('click', function (e) { var b = e.target.closest('.dv-q'); if (!b) return; curQ = b.getAttribute('data-q'); paintShelf(); });
+    document.addEventListener('rcm-favs', paintShelf);
+    window.addEventListener('storage', paintShelf);
+    counts();
+    if (favRow) favRow.setAttribute('aria-hidden', 'true');
+
+    /* sidebar: Browse by (the page's own tabs, moved), Filters (moved), More */
+    var layout = el('div', { 'class': 'dv-layout' }), side = el('aside', { 'class': 'dv-side no-print', id: 'dv-side', 'aria-label': 'Browse and filter' }), main = el('div', { 'class': 'dv-main' });
+    side.innerHTML = '<div class="dv-sheet-h"><span>Browse &amp; filter</span><button type="button" class="dv-sheet-x" aria-label="Close">&times;</button></div>' +
+      '<div class="dv-sub" id="dv-browse-l">Browse by</div>';
+    browse.setAttribute('aria-labelledby', 'dv-browse-l');
+    browse.setAttribute('aria-orientation', 'vertical');
+    qsa('[role=tab]', browse).forEach(function (b) { b.insertBefore(el('span', { 'class': 'dv-dot', 'aria-hidden': 'true' }), b.firstChild); });
+    side.appendChild(browse);
+    if (facets) { side.appendChild(el('div', { 'class': 'dv-sub' }, 'Filters')); side.appendChild(facets); }
+    side.appendChild(el('div', { 'class': 'dv-sub' }, 'More'));
+    side.appendChild(el('ul', { 'class': 'dv-more' },
+      '<li><a href="/drugs/category/">' + ICON.tag + 'All drug classes</a></li>' +
+      '<li><a href="/drugs/supplements/">' + ICON.leaf + 'Food supplements &amp; medical nutrition</a></li>' +
+      '<li><a href="/drugs/interactions.html">' + ICON.pill + 'Interaction checker</a></li>' +
+      '<li><a href="/drugs/med-scheduler.html">' + ICON.clock + 'Med Scheduler</a></li>'));
+    var tb = el('div', { 'class': 'dv-tb', id: 'dv-tb' },
+      '<div class="dv-tb-l"><h2 id="dv-title"><span class="dv-dot" aria-hidden="true"></span><span id="dv-title-t">Generic name</span></h2><span class="dv-count" id="dv-count" aria-live="polite"></span></div>' +
+      '<div class="dv-tb-r no-print">' +
+      '<button type="button" class="dv-btn dv-side-toggle" id="dv-side-toggle" aria-controls="dv-side" aria-expanded="true">' + ICON.side + '<span>Browse</span></button>' +
+      '<button type="button" class="dv-btn dv-cats-btn" id="dv-cats" aria-controls="dv-side" aria-expanded="false">' + ICON.filter + '<span>Browse &amp; filter</span><span class="dv-badge" id="dv-nf" hidden>0</span></button>' +
+      '<span class="dv-view" role="group" aria-label="Layout"><button type="button" class="dv-btn" data-m="cards" aria-pressed="true">' + ICON.grid + '<span>Cards</span></button>' +
+      '<button type="button" class="dv-btn" data-m="list" aria-pressed="false">' + ICON.list + '<span>List</span></button></span></div>');
+    main.appendChild(tb);
+    [info, res, alpha, az, vbox].forEach(function (x) { if (x) main.appendChild(x); });
+    layout.appendChild(side); layout.appendChild(main);
+    shelf.insertAdjacentElement('afterend', layout);
+    var wrap = qs('.dd-browse-wrap', idx); if (wrap) wrap.remove();
+
+    /* about: the rest of the hero (full intro, counts, update schedule, video) below the library */
+    var about = el('section', { 'class': 'dv-about', 'aria-labelledby': 'dv-about-h' }, '<h2 id="dv-about-h">About the Drug Index</h2>');
+    var ag = el('div', { 'class': 'dv-about-grid' });
+    if (fullSub) { fullSub.removeAttribute('id'); ag.appendChild(fullSub); }
+    ['.dd-chips', '.hero-meta', '.xpl', 'style#xpl-css'].forEach(function (s) { var n = qs(s, copy); if (n) ag.appendChild(n); });
+    about.appendChild(ag);
+    var disc = qs('.disclaimer', idx);
+    if (disc) disc.insertAdjacentElement('afterend', about); else idx.appendChild(about);
+
+    /* toolbar: title, live count, Cards / List */
+    var TITLES = {}; qsa('[role=tab]', browse).forEach(function (b) { TITLES[b.getAttribute('data-v')] = b.textContent.trim(); });
+    var NOUN = { generic: ['generic', 'generics'], brand: ['brand', 'brands'] };
+    function curView() { var b = qs('[role=tab][aria-selected="true"]', browse); return b ? b.getAttribute('data-v') : 'generic'; }
+    function visibleLis(root) {
+      return qsa('li', root).filter(function (li) { return !li.closest('[hidden]') && li.parentNode && li.parentNode.classList.contains('dd-list'); }).length;
+    }
+    var pend = 0;
+    function recount() {
+      if (pend) return; pend = requestAnimationFrame(function () {
+        pend = 0;
+        var v = curView(), t = TITLES[v] || 'Drug Index', n, noun = NOUN[v] || ['entry', 'entries'];
+        idx.setAttribute('data-dv-v', v);
+        $('dv-title').querySelector('.dv-dot').parentNode.setAttribute('data-v', v);
+        if (!res.hidden && v === 'generic') {
+          var m = (info.textContent || '').match(/of ([\d,]+)/), opts = qsa('[role=option]', res).length;
+          n = m ? parseInt(m[1].replace(/,/g, ''), 10) : opts;
+          $('dv-title-t').textContent = sq.value.trim() ? 'Search results' : 'Filtered list';
+          $('dv-count').textContent = n ? n.toLocaleString('en-US') + (n === 1 ? ' match' : ' matches') + (opts < n ? ' (first ' + opts + ' shown)' : '') : 'No matches';
+        } else {
+          $('dv-title-t').textContent = t;
+          n = v === 'generic' ? visibleLis(az) : visibleLis(vbox);
+          $('dv-count').textContent = n ? n.toLocaleString('en-US') + ' ' + (n === 1 ? noun[0] : noun[1]) : '';
+        }
+        var nf = 0; if (facets) qsa('select', facets).forEach(function (s) { if (s.value) nf++; }), qsa('input[type=checkbox]', facets).forEach(function (c) { if (c.checked) nf++; });
+        var bd = $('dv-nf'); bd.textContent = nf; bd.hidden = !nf;
+      });
+    }
+    new MutationObserver(recount).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-selected'] });
+    browse.addEventListener('click', function () { recount(); if (mqPhone.matches && openSheet) closeSheet(); });
+    if (facets) facets.addEventListener('change', recount);
+    recount();
+    var MODE = 'rcm-drug-view-mode';
+    function setMode(m) {
+      idx.classList.toggle('dv-list', m === 'list');
+      qsa('[data-m]', tb).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === m ? 'true' : 'false'); });
+    }
+    setMode((function () { try { return localStorage.getItem(MODE) || 'cards'; } catch (e) { return 'cards'; } })());
+    tb.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-m]'); if (b) { setMode(b.getAttribute('data-m')); try { localStorage.setItem(MODE, b.getAttribute('data-m')); } catch (x) {} }
+    });
+
+    /* phones: bottom sheet; tablets: collapsible sidebar */
+    var cats = $('dv-cats'), stog = $('dv-side-toggle');
+    cats.addEventListener('click', function () { showSheet('dv-side-open', side, cats, qs('[role=tab][aria-selected="true"]', browse)); });
+    qs('.dv-sheet-x', side).addEventListener('click', function () { closeSheet(); });
+    var COL = 'rcm-drug-side';
+    function setCollapsed(c) { H.classList.toggle('dv-nav-collapsed', c); stog.setAttribute('aria-expanded', c ? 'false' : 'true'); }
+    setCollapsed((function () { try { return localStorage.getItem(COL) === '0'; } catch (e) { return false; } })());
+    stog.addEventListener('click', function () { var c = !H.classList.contains('dv-nav-collapsed'); setCollapsed(c); try { localStorage.setItem(COL, c ? '0' : '1'); } catch (e) {} });
+    mqPhone.addEventListener && mqPhone.addEventListener('change', function () { if (!mqPhone.matches && openSheet && openSheet.cls === 'dv-side-open') closeSheet(true); });
+    /* a search typed in the hero shows its results in the library */
+    sq.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !qs('[role=option][aria-selected="true"]', res)) { var t = $('dv-tb'); if (t && sq.value.trim()) setTimeout(function () { t.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); } });
+  }
+
+  /* ═════════════ Tools: interaction checker and Med Scheduler ═════════════ */
+  function initTool(kind) {
+    var root = $(kind === 'ix' ? 'dd-ix' : 'dd-ms'), hero = qs('section.hero'), copy = hero && qs('.hero-copy', hero);
+    if (!root || !copy) return;
+    firstSentence(qs('.hero-sub', copy));
+    var about = qs('.dd-ix-about', root), xpl = qs('.xpl', copy);
+    var out = $(kind === 'ix' ? 'dd-ix-out' : 'ms-out');
+
+    /* hero chips */
+    var other = kind === 'ix' ? ['/drugs/med-scheduler.html', ICON.clock, 'Med Scheduler'] : ['/drugs/interactions.html', ICON.pill, 'Interaction checker'];
+    var chips = el('div', { 'class': 'dv-chips no-print' },
+      '<button type="button" class="dv-chip dv-teal" id="dv-learn-btn" aria-controls="dv-learn" aria-expanded="false">' + ICON.book + 'Learn</button>' +
+      (xpl ? '<button type="button" class="dv-chip" id="dv-video-btn" aria-controls="dv-learn" aria-expanded="false">' + ICON.play + 'Video</button>' : '') +
+      '<a class="dv-chip" href="' + other[0] + '">' + other[1] + other[2] + '</a>' +
+      '<a class="dv-chip dv-hide-phone" href="/drugs/">' + ICON.home + 'Drug Index</a>');
+    var meta = qs('.hero-meta', copy);
+    (meta || qs('h1', copy)).insertAdjacentElement('afterend', chips);
+
+    /* two columns: the tool (inputs and the full output) | the result summary */
+    var cols = el('div', { 'class': 'dv-cols' }), tool = el('div', { 'class': 'dv-tool' });
+    Array.prototype.slice.call(root.childNodes).forEach(function (n) { if (n !== about) tool.appendChild(n); });
+    var resBox = el('aside', { 'class': 'dv-res no-print', id: 'dv-res', 'aria-label': kind === 'ix' ? 'Interaction check result' : 'Schedule summary' },
+      '<button type="button" class="dv-res-bar" id="dv-res-bar" aria-controls="dv-res-body" aria-expanded="false"><span class="dv-res-k">' + (kind === 'ix' ? 'Result' : 'Schedule') + '</span>' +
+      '<span class="dv-res-t" id="dv-res-t"></span>' + ICON.up + '</button>' +
+      '<div class="dv-res-head"><h2>' + (kind === 'ix' ? 'Result' : 'Schedule summary') + '</h2><button type="button" class="dv-sheet-x" aria-label="Close">&times;</button></div>' +
+      '<div class="dv-res-body" id="dv-res-body"></div><div class="dv-res-acts" id="dv-res-acts"></div>');
+    cols.appendChild(tool); cols.appendChild(resBox);
+    root.insertBefore(cols, root.firstChild);
+    H.classList.add('dv-has-bar');
+    var body = $('dv-res-body'), acts = $('dv-res-acts'), line = $('dv-res-t'), bar = $('dv-res-bar');
+    bar.addEventListener('click', function () { showSheet('dv-res-open', resBox, bar, qs('.dv-sheet-x', resBox)); });
+    qs('.dv-sheet-x', resBox).addEventListener('click', function () { closeSheet(); });
+    mqWide.addEventListener && mqWide.addEventListener('change', function () { if (mqWide.matches && openSheet && openSheet.cls === 'dv-res-open') closeSheet(true); });
+    function goTo(target) {
+      if (!target) return;
+      if (openSheet) closeSheet(true);
+      var d = target.closest('details'); if (d && !d.open) d.open = true;
+      target.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      target.classList.remove('dv-flash'); void target.offsetWidth; target.classList.add('dv-flash');
+    }
+    body.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-go]'); if (!b) return;
+      e.preventDefault(); goTo($(b.getAttribute('data-go')));
+    });
+
+    /* Learn drawer: how the tool works (the page's own section, moved) and the explainer video */
+    var learn = el('aside', { 'class': 'dv-learn', id: 'dv-learn', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'dv-learn-t' },
+      '<div class="dv-learn-h"><strong id="dv-learn-t">Learn</strong><button type="button" class="dv-sheet-x" aria-label="Close">&times;</button></div>' +
+      '<div class="dv-tabs" role="tablist" aria-label="Learn"><button type="button" role="tab" id="dv-lt-how" aria-controls="dv-lp-how" aria-selected="true">How it works</button>' +
+      (xpl ? '<button type="button" role="tab" id="dv-lt-vid" aria-controls="dv-lp-vid" aria-selected="false" tabindex="-1">Video</button>' : '') + '</div>' +
+      '<div class="dv-learn-b"><div role="tabpanel" id="dv-lp-how" aria-labelledby="dv-lt-how"></div>' + (xpl ? '<div role="tabpanel" id="dv-lp-vid" aria-labelledby="dv-lt-vid" hidden></div>' : '') + '</div>');
+    document.body.appendChild(learn);
+    if (about) $('dv-lp-how').appendChild(about);
+    if (xpl) { $('dv-lp-vid').appendChild(xpl); var xs = $('xpl-css'); if (xs) $('dv-lp-vid').appendChild(xs); }
+    function tab(which) {
+      qsa('[role=tab]', learn).forEach(function (t) { var on = t.id === 'dv-lt-' + which; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+      qsa('[role=tabpanel]', learn).forEach(function (p) { p.hidden = p.id !== 'dv-lp-' + which; });
+    }
+    qsa('[role=tab]', learn).forEach(function (t) {
+      t.addEventListener('click', function () { tab(t.id.slice(6)); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var all = qsa('[role=tab]', learn), i = all.indexOf(t), j = (i + (e.key === 'ArrowRight' ? 1 : -1) + all.length) % all.length;
+        e.preventDefault(); all[j].click(); all[j].focus();
+      });
+    });
+    function openLearn(which, opener) { tab(which); showSheet('dv-learn-open', learn, opener, $('dv-lt-' + which)); }
+    qs('.dv-sheet-x', learn).addEventListener('click', function () { closeSheet(); });
+    $('dv-learn-btn').addEventListener('click', function () { openLearn('how', this); });
+    if ($('dv-video-btn')) $('dv-video-btn').addEventListener('click', function () { openLearn('vid', this); });
+
+    /* icon rail (desktop with a mouse) */
+    var rail = el('nav', { 'class': 'dv-rail no-print', 'aria-label': 'Tool shortcuts' },
+      '<button type="button" data-tip="How it works" aria-label="How it works" data-r="how" aria-controls="dv-learn" aria-expanded="false">' + ICON.book + '</button>' +
+      (xpl ? '<button type="button" data-tip="Explainer video" aria-label="Explainer video" data-r="vid" aria-controls="dv-learn" aria-expanded="false">' + ICON.play + '</button>' : '') +
+      '<button type="button" data-tip="Print" aria-label="Print" data-r="print">' + ICON.print + '</button>' +
+      '<button type="button" data-tip="Back to top" aria-label="Back to top" data-r="top">' + ICON.top + '</button>');
+    document.body.appendChild(rail);
+    H.classList.add('dv-has-rail');
+    rail.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-r]'); if (!b) return;
+      var r = b.getAttribute('data-r');
+      if (r === 'how' || r === 'vid') openLearn(r, b);
+      else if (r === 'print') window.print();
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* result summary (derived from what the page rendered; nothing reworded) */
+    var stale = false, lastOut = 0;
+    function paint() {
+      var html = '', t = '', a = '';
+      if (kind === 'ix') {
+        var sum = qs('.dd-ix-sum', out), pairs = qsa('.dd-ix-pair', out), kid = qs('.dd-ix-kidney', out), also = qsa('.dd-ix-also', out);
+        if (!sum) {
+          var n0 = qs('.dd-note', out);
+          t = n0 ? n0.textContent.trim() : 'Add medicines to check them.';
+          html = '<p class="dv-res-empty">' + esc(t) + '</p>';
+          t = 'No check yet: add two or more medicines';
+        } else {
+          t = sum.textContent.replace(/\s+/g, ' ').trim();
+          html = '<p class="dv-res-line">' + sum.innerHTML + '</p>';
+          if (pairs.length) {
+            html += '<div class="dv-res-sec"><h3>Interacting pairs</h3><ul class="dv-res-list">' + pairs.map(function (p, i) {
+              if (!p.id) p.id = 'dv-pair-' + i;
+              var h3 = qs('h3', p), g = h3 && qs('.dd-ix-g', h3), names = h3 ? h3.textContent.replace(g ? g.textContent : '', '').trim() : '';
+              return '<li><button type="button" class="dv-res-go" data-go="' + p.id + '">' + (g ? g.outerHTML : '') + '<span>' + esc(names) + '</span></button></li>';
+            }).join('') + '</ul></div>';
+          }
+          if (kid) {
+            if (!kid.id) kid.id = 'dv-kidney';
+            var kn = qsa(':scope > ul > li', kid).length;
+            html += '<div class="dv-res-sec"><h3>Kidney</h3><ul class="dv-res-list"><li><button type="button" class="dv-res-go" data-go="' + kid.id + '"><span>Kidney checks' + (kn ? ' (' + kn + ')' : '') + '</span></button></li></ul></div>';
+          }
+          if (also.length) {
+            html += '<div class="dv-res-sec"><h3>Also on the page</h3><ul class="dv-res-list">' + also.map(function (d, i) {
+              if (!d.id) d.id = 'dv-also-' + i;
+              var s = qs('summary', d);
+              return '<li><button type="button" class="dv-res-go" data-go="' + d.id + '"><span>' + esc(s ? s.textContent.trim() : 'More') + '</span></button></li>';
+            }).join('') + '</ul></div>';
+          }
+          var cov = qs('.dd-ix-cov', out);
+          if (cov) html += '<p class="dv-res-note">' + cov.innerHTML + '</p>';
+        }
+        a = '<button type="button" class="dv-btn" data-act="share">Copy link</button><button type="button" class="dv-btn" data-act="print">' + ICON.print + 'Print</button>';
+      } else {
+        var days = qsa('.dd-ms-day', out), warn = qs('.dd-ms-warn', out), burden = qs('.dd-pc-burden', out);
+        if (!days.length) {
+          var n1 = qs('.dd-note', out);
+          html = '<p class="dv-res-empty">' + (n1 ? esc(n1.textContent.trim()) : 'No schedule yet. Set the patient\'s day, add the medicines, then tap <strong>Build the schedule</strong>.') + '</p>';
+          t = n1 ? n1.textContent.trim() : 'No schedule yet';
+        } else {
+          var parts = [];
+          days.forEach(function (d, i) {
+            if (!d.id) d.id = 'dv-day-' + i;
+            var h = qs('h3', d), rows = qsa('tbody > tr', d);
+            parts.push((h ? h.textContent.split(' (')[0] : 'Day') + ': ' + rows.length + ' dose time' + (rows.length === 1 ? '' : 's'));
+            html += '<div class="dv-res-sec"><h3>' + esc(h ? h.textContent : '') + '</h3><table class="dv-res-tt"><tbody>' + rows.map(function (r) {
+              var tm = qs('.dd-ms-time', r), meds = qsa('td li strong', r).map(function (s) { return esc(s.textContent); });
+              return '<tr><th scope="row">' + esc(tm ? tm.textContent : '') + '</th><td>' + meds.join('<br>') + '</td></tr>';
+            }).join('') + '</tbody></table><ul class="dv-res-list" style="margin-top:6px"><li><button type="button" class="dv-res-go" data-go="' + d.id + '"><span>Open this timetable</span></button></li></ul></div>';
+          });
+          if (warn) {
+            if (!warn.id) warn.id = 'dv-warn';
+            var wn = qsa('li', warn).length;
+            parts.push(wn + ' spacing rule' + (wn === 1 ? '' : 's') + ' not met');
+            html = '<ul class="dv-res-list"><li><button type="button" class="dv-res-go" data-go="' + warn.id + '"><span><strong>' + esc((qs('h3', warn) || { textContent: '' }).textContent) + '</strong> (' + wn + ')</span></button></li></ul>' + html;
+          }
+          if (burden) html += '<p class="dv-res-note">' + burden.innerHTML + '</p>';
+          t = parts.join(' · ');
+        }
+        a = '<button type="button" class="dv-btn dv-go" data-act="build">Build the schedule</button>' + (days.length ? '<button type="button" class="dv-btn" data-act="print">' + ICON.print + 'Print patient sheet</button>' : '');
+      }
+      body.innerHTML = '<p class="dv-res-stale" id="dv-stale"' + (stale ? '' : ' hidden') + '><span>Inputs changed: ' + (kind === 'ms' ? 'build again' : 'updating') + '</span>' +
+        (kind === 'ms' ? '<button type="button" data-act="build">Build again</button>' : '') + '</p>' + html;
+      acts.innerHTML = a;
+      line.textContent = t;
+      bar.setAttribute('aria-label', (kind === 'ix' ? 'Result: ' : 'Schedule: ') + t + '. Open the summary');
+    }
+    function act(e) {
+      var b = e.target.closest('[data-act]'); if (!b) return;
+      var k = b.getAttribute('data-act');
+      if (k === 'print') { closeSheet(true); window.print(); }
+      else if (k === 'share') { var s = $('dd-ix-share'); if (s) { s.click(); b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Copy link'; }, 1800); } }
+      else if (k === 'build') { var bb = $('ms-build'); if (bb) { closeSheet(true); bb.click(); } }
+    }
+    acts.addEventListener('click', act); body.addEventListener('click', act);
+    var pending = 0;
+    new MutationObserver(function () {
+      stale = false; lastOut = Date.now();
+      if (pending) return; pending = requestAnimationFrame(function () { pending = 0; paint(); });
+    }).observe(out, { childList: true, subtree: true });
+    if (kind === 'ms') {   // the scheduler builds on demand: flag edits made after the last build
+      var grid = qs('.dd-ms-grid', tool);
+      var mark = function (e) {
+        if (e && e.target && e.target.closest && e.target.closest('#ms-build')) return;
+        if (!qs('.dd-ms-day', out) || Date.now() - lastOut < 800) return;
+        stale = true; var s = $('dv-stale'); if (s) s.hidden = false;
+        line.textContent = 'Inputs changed: build again';
+      };
+      if (grid) { grid.addEventListener('input', mark); grid.addEventListener('change', mark);
+        new MutationObserver(function () { mark(); }).observe($('ms-list') || grid, { childList: true }); }
+    }
+    paint();
+  }
+
+  /* ═════════════ Monographs ═════════════ */
+  function initMono() {
+    var toc = qs('.dd-toc');
+    /* recently viewed (same device-only list the checker uses) */
+    var can = qs('link[rel=canonical]'), m = can && can.href.match(/\/drugs\/([a-z0-9-]+)$/);
+    if (m && !qs('.dd-alias-banner')) {
+      var r = rd('wgmr-drug-recent', []); if (!Array.isArray(r)) r = [];
+      wr('wgmr-drug-recent', [m[1]].concat(r.filter(function (x) { return x !== m[1]; })).slice(0, 12));
+    }
+    if (!toc) return;
+    var links = qsa('a', toc);
+    if (!links.length) return;
+    var btn = el('button', { type: 'button', 'class': 'dv-secbtn no-print', id: 'dv-secbtn', 'aria-controls': 'dv-secsheet', 'aria-expanded': 'false' },
+      ICON.list + '<span>Sections</span><span class="dv-cur" id="dv-cur" aria-hidden="true"></span>');
+    var sheet = el('div', { 'class': 'dv-secsheet no-print', id: 'dv-secsheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sections on this page' },
+      '<div class="dv-sheet-h"><span>On this page</span><button type="button" class="dv-sheet-x" aria-label="Close">&times;</button></div>' +
+      '<ol>' + links.map(function (a) { if (!validLink(a.getAttribute('href'))) return '<li>' + esc(a.textContent) + '</li>'; return '<li><a href="' + esc(a.getAttribute('href')) + '">' + esc(a.textContent) + '</a></li>'; }).join('') + '</ol>');
+    document.body.appendChild(btn); document.body.appendChild(sheet);
+    btn.addEventListener('click', function () { showSheet('dv-sec-open', sheet, btn, qs('a[aria-current]', sheet)); });
+    qs('.dv-sheet-x', sheet).addEventListener('click', function () { closeSheet(); });
+    sheet.addEventListener('click', function (e) { if (e.target.closest('a')) closeSheet(true); });
+    /* mirror the page's own scroll-spy (aria-current on the table of contents) */
+    var sl = qsa('a', sheet);
+    function sync() {
+      var cur = null;
+      links.forEach(function (a, i) { var on = a.hasAttribute('aria-current'); if (on) { cur = a; sl[i].setAttribute('aria-current', 'true'); } else sl[i].removeAttribute('aria-current'); });
+      $('dv-cur').textContent = cur ? '· ' + cur.textContent : '';
+    }
+    new MutationObserver(sync).observe(toc, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+    sync();
+  }
+})();
