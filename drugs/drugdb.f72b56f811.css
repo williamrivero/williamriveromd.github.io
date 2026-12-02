@@ -3113,3 +3113,10 @@ html.dn-show .dd-toc { top: calc(72px + var(--dn-h)); max-height: calc(100vh - 9
 }
 @media (prefers-reduced-motion: reduce) { .nav-strip.dn-bar { transition: none; } }
 @media print { .dn-bar { display: none !important; } }
+
+@media (min-width: 1024px) and (scripting: enabled) {
+  html:not(.drug-v2) .dd-layout:has(> .dd-toc) { grid-template-columns: minmax(0, 1fr); }
+  html:not(.drug-v2) .dd-toc { display: none; }
+  
+  html:not(.drug-v2) .dd-layout:has(> .dd-toc) .dd-sec { scroll-margin-top: calc(var(--dn-top, 56px) + var(--dn-h)); }
+}
