@@ -179,26 +179,26 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 <div class="w-tag">Connect &middot; Kidney centers</div>
 <h1>Find a Kidney <em>Center</em></h1>
 <p class="w-lead">PhilHealth-accredited dialysis clinics, and hospitals PhilHealth contracts for kidney transplant and peritoneal dialysis.</p>
-<details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
+
 <div class="w-stats"><span class="w-stat"><b>{n:,}</b> clinics</span>{zstat}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div>
 </div></section>"""
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
-<div class="lc-app" id="lc-app" data-sheet="peek">
-  <div class="lc-bar" id="lc-bar">
+<div class="lc-app" id="lc-app" data-sheet="closed">
+  <section class="lc-centers atl-panel" id="lc-centers" aria-label="Centers"><div class="lc-bar" id="lc-bar">
     <form class="lc-search" role="search" onsubmit="return false">
       <label class="lc-vh" for="lc-q">Search clinics by name, city, province or region</label>
       <input class="lc-q" id="lc-q" type="search" placeholder="Search a city, province or clinic name" autocomplete="off" enterkeyhint="search">
       <button type="button" class="lc-near" id="lc-near" aria-pressed="false">{pin}Near me</button>
     </form>
-    <div id="lc-phone-filters">
+    <div id="lc-service-filters">
     <div class="lc-chips" role="group" aria-label="Services">
-      <button type="button" class="lc-chip hd" id="lc-hd" aria-pressed="true"><i aria-hidden="true"></i>Accredited HD clinics</button>
-      <button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>Contracted PD</button>
-      <button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Contracted transplant</button>
+      <button type="button" class="lc-chip hd" id="lc-hd" aria-pressed="true"><i aria-hidden="true"></i>Hemodialysis</button>
+      <button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD</button>
+      <button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Transplant</button>
     </div>
     <div class="lc-filters" role="group" aria-label="Filters">
-      <details class="lc-more" id="lc-more"><summary>More filters</summary><div class="lc-more-in">
+      <details class="lc-more" id="lc-more" open><summary>More filters</summary><div class="lc-more-in">
       <label class="lc-vh" for="lc-region">Region</label><select class="lc-sel" id="lc-region"><option value="">All regions</option></select>
       <label class="lc-vh" for="lc-prov">Province or city</label><select class="lc-sel" id="lc-prov"><option value="">All provinces and cities</option></select>
       <label class="lc-vh" for="lc-muni">Municipality</label><select class="lc-sel" id="lc-muni" disabled><option value="">Choose a province first</option></select>
@@ -210,33 +210,42 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     </div>
     </div>
   </div>
-  <a class="lc-skip" href="#lc-listhead">Skip the map</a>
-  <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">
-    <div id="lc-map"></div>
-    <div class="lc-layers" id="lc-layers" hidden></div>
-    <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
-    <button type="button" class="lc-btn lc-key" aria-expanded="false" aria-controls="lc-key-content">Key</button>
-    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
-  </div>
-  <section class="lc-panel" id="lc-panel" aria-label="Clinic list">
+  <section class="lc-panel" id="lc-panel" aria-label="Clinic list and center details">
     <button type="button" class="lc-grab" id="lc-grab" aria-controls="lc-panel" aria-expanded="true" aria-label="Show more of the list"><span id="lc-peek"></span></button>
     <div class="lc-panelhead">
       <h2 class="lc-listhead" id="lc-listhead" tabindex="-1"><span id="lc-count">Loading {n:,} clinics&hellip;</span></h2>
-      <div class="lc-ptools"><label><input type="checkbox" id="lc-area"> Only clinics in the map view</label>
-        <button type="button" class="lc-linkbtn" id="lc-printbtn">Print this list</button></div>
     </div>
     <div class="lc-msg" id="lc-msg" hidden></div>
     <div class="lc-scroll"><ol class="lc-list" id="lc-list" aria-labelledby="lc-listhead"></ol></div>
-    <div class="lc-card" id="lc-card" role="region" aria-label="Clinic details" hidden></div>
-  </section>
+      <div class="lc-ptools"><label><input type="checkbox" id="lc-area"> Only clinics in the map view</label>
+        <button type="button" class="lc-linkbtn" id="lc-printbtn">Print this list</button></div>
+
+  </section></section>
+  <a class="lc-skip" href="#lc-listhead">Skip the map</a>
+  <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">
+    <div id="lc-map"></div>
+    <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
+
+  </div>
+  <aside class="lc-details atl-panel" id="lc-details" aria-label="Details">
+    <div class="lc-detail-tabs" role="tablist" aria-label="Center details and map layers">
+      <button class="nav-pill" id="lc-details-tab" role="tab" aria-selected="false" aria-controls="lc-detail-pane" tabindex="-1">Details</button>
+      <button class="nav-pill" id="lc-layers-tab" role="tab" aria-selected="true" aria-controls="lc-layer-pane">Layers</button>
+    </div>
+    <div id="lc-detail-pane" role="tabpanel" aria-labelledby="lc-details-tab" hidden><div class="lc-card" id="lc-card" role="region" aria-label="Center details" hidden></div></div>
+    <div id="lc-layer-pane" role="tabpanel" aria-labelledby="lc-layers-tab">
+      <div class="lc-layers" id="lc-layers" hidden></div>
+      <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
+    </div>
+  </aside>
   <p class="lc-vh" id="lc-live" aria-live="polite" role="status"></p>
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
-<div class="lc-about">
-  <section class="lc-box" aria-labelledby="lc-h-use"><h2 id="lc-h-use">Before you go</h2>
+<div class="lc-about"><details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
+  <details class="lc-box lc-more"><summary id="lc-h-use">Before you go</summary><div>
     <ul class="lc-checklist">{checklist_html}</ul>
-  </section>
-  <section class="lc-box" aria-labelledby="lc-h-data"><h2 id="lc-h-data">About this data</h2>
+  </div></details>
+  <details class="lc-box lc-more"><summary id="lc-h-data">About this data</summary><div>
     {source_rows(sources)}
     <details class="lc-more" id="lc-about-list"><summary>About this list</summary>
     <p>Hospital-based dialysis units are not listed. Locations were geocoded with OpenStreetMap Nominatim and PSGC 2026-3Q boundaries, then checked inside each city or municipality. {BOUNDARIES}. Each clinic card identifies whether its point marks the building, street, barangay, city or town center.</p>
@@ -244,11 +253,11 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     <p>Population areas cover provinces and highly urbanized cities (including NCR cities and Pateros). HD clinic counts are the freestanding hemodialysis clinics in this list located inside each area.</p>
     <p><b>Wrong details?</b> Open the clinic and tap &ldquo;Report wrong details&rdquo;, or write to <a href="mailto:{REPORT_EMAIL}">{REPORT_EMAIL}</a>. Corrections are checked before they appear.</p>
     </details>
-  </section>
-  <section class="lc-box" aria-labelledby="lc-h-priv"><h2 id="lc-h-priv">Your privacy</h2>
+  </div></details>
+  <details class="lc-box lc-more"><summary id="lc-h-priv">Your privacy</summary><div>
     <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged.</p></div>
     <details class="lc-more"><summary>Map connections</summary><p>The map background loads from {TILES["host"]}, which sees the map area you view (after &ldquo;Near me&rdquo;, the area around you) but not your exact location.</p></details>
-  </section>
+  </div></details>
 </div>
 <div id="lc-print" aria-hidden="true"></div>
 <div class="lc-toast" id="lc-toast" role="status" aria-live="polite"></div>
@@ -280,7 +289,10 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 <script type="application/ld+json">{jsonld}</script>"""
     import hero_title
     tcss = f'<style id="hx-title-css">{hero_title.css("kidney-centers/index.html")}</style>\n'
-    css_tags = f'<link rel="stylesheet" href="/assets/{css}">\n' + tcss
+    # The same Atlas panel foundation is emitted before paint to reserve its geometry.
+    atlas_source = (ASSETS / "atlas-tools.js").read_text(encoding="utf-8")
+    panel_css = re.search(r"var PANEL_CSS = '([^']+)';", atlas_source).group(1)
+    css_tags = f'<style id="atl-panel-css">{panel_css}</style>\n<link rel="stylesheet" href="/assets/{css}">\n' + tcss
     cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
     tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
             f'<script src="/assets/{atlas_js}" defer></script>\n'

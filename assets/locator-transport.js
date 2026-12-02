@@ -78,10 +78,10 @@
     Object.keys(modes).forEach(function (mode) {
       var spec = modes[mode], color = document.documentElement.getAttribute("data-shade") === "epaper" ? "#222222" : spec[2], point = "transport-" + mode, label = point + "-label";
       if (map.getLayer(point)) return;
-      map.addLayer({id: point, type: "circle", minzoom: 13, source: "transport", "source-layer": mode,
+      map.addLayer({id: point, type: "circle", minzoom: 15, source: "transport", "source-layer": mode,
         paint: {"circle-radius": ["case", ["has", "point_count"], 13, 8], "circle-color": color,
           "circle-stroke-color": "#ffffff", "circle-stroke-width": 2}}, "clusters");
-      map.addLayer({id: label, type: "symbol", minzoom: 13, source: "transport", "source-layer": mode,
+      map.addLayer({id: label, type: "symbol", minzoom: 15, source: "transport", "source-layer": mode,
         layout: {"text-field": ["case", ["has", "point_count"], ["concat", spec[0], " ", ["to-string", ["get", "point_count_abbreviated"]]], spec[0]],
           "text-size": 10, "text-font": ["Noto Sans Regular"], "text-allow-overlap": true},
         paint: {"text-color": "#ffffff", "text-halo-color": color, "text-halo-width": 1}}, "clusters");
@@ -111,7 +111,7 @@
       ids.push("transport-" + mode, "transport-" + mode + "-label");
     });
     status = el("p", "", "lc-small"); status.setAttribute("role", "status");
-    options.append(legend, el("p", "Transport coverage varies by area; missing stops do not mean no service.", "lc-pop-note"), status);
+    options.append(legend, el("p", "OpenStreetMap · Dec 1, 2026. Pins at zoom 15+. Transport coverage varies by area; missing stops do not mean no service.", "lc-pop-note"), status);
     var wrapper = el("div", "", "lc-layer"); wrapper.append(toggle, options); slot.appendChild(wrapper);
     toggle.addEventListener("click", function () {
       on = !on; renderCard(); generation++; var request = generation;

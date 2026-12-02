@@ -7,7 +7,21 @@
   var cfg = document.getElementById("lc-cfg");
   var url = cfg && JSON.parse(cfg.textContent).hospitalContext;
   if (!url || !/^\/kidney-centers\/data\/hospital-context\/context\.[a-f0-9]{12}\.json$/.test(url)) return;
-  var data = null, pending = null, creditActive = false;
+  var data = null, pending = null, creditActive = false, enabled = false;
+  var controls = document.getElementById("lc-layers");
+  if (controls) {
+    var wrap = document.createElement("div"); wrap.className = "lc-layer";
+    var toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "lc-chip";
+    toggle.textContent = "Hospital info"; toggle.setAttribute("aria-pressed", "false");
+    var note = document.createElement("p"); note.className = "lc-pop-note"; note.hidden = true;
+    note.textContent = "Level 1–3 · Government / Private. PhilHealth · Sep 30, 2026; checked Dec 2, 2026. Coverage: matched accredited hospitals only; classification does not establish dialysis services. Select a hospital to see its information.";
+    wrap.append(toggle, note); controls.appendChild(wrap);
+    toggle.addEventListener("click", function () {
+      enabled = !enabled; toggle.setAttribute("aria-pressed", String(enabled)); note.hidden = !enabled;
+      var slot = document.getElementById("lc-hospital-context"); if (slot) slot.hidden = !enabled;
+      window.dispatchEvent(new CustomEvent("lc:hospital-info"));
+    });
+  }
   var source = "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf";
   function load() {
     if (!pending) {
@@ -44,7 +58,11 @@
   }
   // Register through the existing layer lifecycle without creating a map layer/toggle.
   api.onLayers(function () { if (creditActive) updateCredit(); });
-  api.onCard(function (center) {
+  var current = null;
+  window.addEventListener("lc:hospital-info", function () { if (current) render(current); });
+  api.onCard(function (center) { current = center; render(center); });
+  function render(center) {
+    if (!enabled) return;
     if (!center.z || !center.h) return;
     var slot = document.getElementById("lc-hospital-context");
     if (!slot) return;
@@ -66,5 +84,5 @@
       });
       status.append(retry);
     });
-  });
+  }
 }());

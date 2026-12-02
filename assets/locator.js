@@ -36,7 +36,7 @@
   var cardCallbacks = [];
   var META = null, ZMETA = null, ALL = [], ZALL = [], EVERY = [], BYID = {}, today = todayIso();
   var state = { q: "", region: "", prov: "", muni: "", sector: "", year: "", prec: "", here: null, nearMode: false,
-                areaOnly: false, results: [], selected: null, stack: null, hd: true, kt: true, pd: true };
+                areaOnly: true, results: [], selected: null, stack: null, hd: true, kt: true, pd: true };
   var map = null, mapReady = false, mapLoading = false, lastFocus = null;
 
   // ── helpers ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -60,11 +60,19 @@
     return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
       .replace(/[^a-z0-9]+/g, " ").trim();
   }
+  var acronyms = new Set("JRRMMC PGH NKTI DOH LGU RHU PHIC HD PD CKD ESRD II III IV OPC FMC BBR PCI RCI BDC DCI DMC SJDM UST UP CPU SPH".split(" "));
   function displayName(c) {
-    if (c.z) return c.n;
-    // Only a trailing corporate suffix chain (optionally before a branch parenthesis).
-    return c.n.replace(/\b(?:inc|corp|co|ltd|opc)\.?(?=(?:[\s,.&]*(?:inc|corp|co|ltd|opc)\.?)*\s*(?:\([^)]*\))?\s*$)/gi, function (token) {
-      return { inc: "Inc.", corp: "Corp.", co: "Co.", ltd: "Ltd.", opc: "OPC" }[token.toLowerCase().replace(/\.$/, "")];
+    if (c._name) return c._name;
+    if (c.n !== c.n.toUpperCase()) return c.n;
+    var first = true;
+    return c.n.replace(/\p{L}+(?:['’]\p{L}+)?\.?/gu, function (token) {
+      var word = token.replace(/\.$/, ""), upper = word.toUpperCase(), lower = word.toLowerCase();
+      var suffix = {inc:"Inc.",corp:"Corp.",co:"Co.",st:"St.",sto:"Sto.",sta:"Sta.",ma:"Ma.",dr:"Dr.",jr:"Jr.",sr:"Sr."};
+      var out = suffix[lower] || (!first && /^(of|the|and|de|del|ng)$/.test(lower) ? lower :
+        acronyms.has(upper) || (/^[A-Z]{2,6}$/.test(upper) && !/[AEIOU]/.test(upper)) ? upper :
+        lower[0].toUpperCase() + lower.slice(1));
+      if (!suffix[lower] && /\.$/.test(token)) out += ".";
+      first = false; return out;
     });
   }
   function num(n) { return n.toLocaleString("en-US"); }
@@ -197,7 +205,7 @@
     return s.replace(/\s+/g, " ").trim();
   }
   function hay(c) {
-    var h = expand([c.n, c.s, c.m, c.p, c.r].join(" "));
+    var h = expand([c.n, displayName(c), c.s, c.m, c.p, c.r].join(" "));
     if (c.z) h += " " + expand("philhealth z benefits zbenefits " + c.lv + " " + zPackages(c) + (hasKT(c) ? " transplantation kt" : "") + (hasPD(c) ? " pd first capd" : ""));
     if (/baliwag/.test(h)) h += " baliuag";
     if (/ncr/.test(h)) h += " metro manila manila";
@@ -262,7 +270,7 @@
     } else {
       EVERY.forEach(function (c) { c._d = null; });
     }
-    if (state.areaOnly && map && mapReady) {
+    if ((state.areaOnly || phoneMq.matches) && map && mapReady) {
       var b = map.getBounds();
       res = res.filter(function (c) { return b.contains([c.x, c.y]); });
     }
@@ -338,7 +346,7 @@
     var nz = res.filter(function (c) { return c.z; }).length, nc = res.length - nz;
     var head = num(nc) + (nc === 1 ? " clinic" : " clinics") +
       (nz ? " and Z Benefits: " + num(nz) + " facilities; some offer both" : "") + (parts.length ? " " + parts.join(", ") : "");
-    el.count.textContent = head;
+    el.count.textContent = num(res.length) + " centers in this view";
     el.msg.hidden = !note && res.length > 0;
     if (!res.length) {
       el.msg.innerHTML = '<p><b>No clinics match.</b> Clear the filters, or search for a nearby city or province.</p>' +
@@ -354,7 +362,7 @@
   function update(opts) {
     var note = compute();
     renderList(note);
-    if (!(opts && opts.keepMap)) syncMap();
+    if (opts && opts.keepMap) refreshMarkers(); else syncMap();
   }
 
   // ── card ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -410,6 +418,7 @@
     var c = BYID[id];
     if (!c) return false;
     opts = opts || {};
+    window.dispatchEvent(new CustomEvent("lc:close-drawers"));
     if (!opts.fromHistory) {
       var url = location.pathname + "?c=" + id;
       if (phoneMq.matches && (!history.state || !history.state.lcSheet)) history.pushState({ lcSheet: true }, "", location.pathname);
@@ -430,8 +439,9 @@
     // Hospital context: render cached details synchronously; first request is deferred.
     cardCallbacks.forEach(function (fn) { fn(c); });
     el.card.hidden = false;
+    detailTab(false);
     el.panel.classList.add("lc-has-card");
-    setSheet(phoneMq.matches ? "half" : null);
+    if (!opts.fromHistory) window.dispatchEvent(new CustomEvent("lc:details"));
     var h = $("lc-cn");
     if (h) h.focus({ preventScroll: true });
     el.card.scrollTop = 0;
@@ -458,117 +468,57 @@
     var back = lastFocus && document.contains(lastFocus) ? lastFocus : el.listhead;
     if (back) back.focus();
     revealRow(closedId, true);
-    setSheet(phoneMq.matches ? "half" : null);
+    setSheet(phoneMq.matches ? "closed" : null);
   }
 
   function showStack(ids) {
     var items = ids.map(function (id) { return BYID[id]; }).filter(Boolean);
     if (state.selected) closeCard();
+    if (phoneMq.matches) { window.dispatchEvent(new CustomEvent("lc:close-drawers")); history.pushState({ lcSheet: true }, "", location.pathname); }
     el.card.innerHTML = '<div class="lc-cardtop"><button type="button" class="lc-back" data-act="back">← Back to the list</button></div>' +
       '<h2 class="lc-cn" tabindex="-1" id="lc-cn">' + items.length + (items.some(function (c) { return c.z; }) ? " facilities; some offer both" : " clinics") + " in this area</h2>" +
       '<p class="lc-small">These share one map point, usually a barangay or city center, or the same building. Choose one to see its details.</p>' +
       '<ol class="lc-list lc-stack">' + items.map(rowHtml).join("") + "</ol>";
     lastFocus = document.activeElement;
     el.card.hidden = false;
+    detailTab(false);
     el.panel.classList.add("lc-has-card");
     state.stack = ids;
-    setSheet(phoneMq.matches ? "half" : null);
+    window.dispatchEvent(new CustomEvent("lc:details"));
     $("lc-cn").focus();
     announce(items.length + " facilities in this area");
   }
 
-  // ── phone bottom sheet: peek / half / full ────────────────────────────────────────────────────────────────
-  var sheet = "peek", sheetHeight = 0;
-  function sheetOffset(s) {
-    return s === "closed" ? sheetHeight : s === "peek" ? Math.max(0, sheetHeight - 112) : s === "half" ? sheetHeight * .48 : 0;
-  }
-  function setSheet(s) {
-    if (!phoneMq.matches) { app.removeAttribute("data-sheet"); el.panel.style.transform = ""; return; }
-    if (s) sheet = s;
-    app.setAttribute("data-sheet", sheet);
-    el.panel.style.transform = "";
-    el.panel.inert = sheet === "closed";
-    el.grab.setAttribute("aria-label", sheet === "full" ? "Show more map" : "Show more of the list");
-    el.grab.setAttribute("aria-expanded", sheet === "peek" || sheet === "closed" ? "false" : "true");
-  }
-  function openList() {
-    if (!phoneMq.matches) return;
-    if (!history.state || !history.state.lcSheet) history.pushState({ lcSheet: true }, "", location.pathname);
-    setSheet("half");
-  }
-  function updateSheetPeek() {
-    var p = $("lc-peek");
-    var visible = state.results;
-    if (map && mapReady) { var bounds = map.getBounds(); visible = visible.filter(function (c) { return bounds.contains([c.x, c.y]); }); }
-    if (p) p.textContent = visible.length.toLocaleString("en-US") + " centers in this area";
-  }
-  function sheetDrag() {
-    var drag = null, frame = 0, pending = 0, skip = false;
-    function paint() { frame = 0; el.panel.style.transform = "translate3d(0," + pending + "px,0)"; }
-    function finish(e) {
-      if (!drag) return;
-      e.stopPropagation();
-      var d = drag; drag = null;
-      if (frame) { cancelAnimationFrame(frame); frame = 0; }
-      el.panel.classList.remove("lc-dragging");
-      if (d.moved && e.type !== "pointercancel") {
-        var projected = pending + d.velocity * 180;
-        var stops = ["full", "half", "peek"];
-        var next = stops.reduce(function (best, v) { return Math.abs(sheetOffset(v) - projected) < Math.abs(sheetOffset(best) - projected) ? v : best; }, "peek");
-        if (!history.state || !history.state.lcSheet) history.pushState({ lcSheet: true }, "", location.pathname);
-        setSheet(next); skip = true;
-      } else { setSheet(sheet); }
-    }
-    el.grab.addEventListener("pointerdown", function (e) {
-      if (!phoneMq.matches || e.button !== 0) return;
-      e.preventDefault(); e.stopPropagation();
-      // Geometry is read once at gesture start; pointermove only schedules a transform write.
-      sheetHeight = el.panel.offsetHeight;
-      drag = { y: e.clientY, last: e.clientY, time: e.timeStamp, offset: sheetOffset(sheet), velocity: 0, moved: false };
-      pending = drag.offset; skip = false;
-      el.panel.classList.add("lc-dragging");
-      el.grab.setPointerCapture(e.pointerId);
+  // Atlas owns both responsive side drawers; there is no separate sheet.
+  var sheet = "closed";
+  function setSheet() { el.panel.inert = false; }
+  function openList() { window.dispatchEvent(new CustomEvent("lc:search")); }
+  function updateSheetPeek() {}
+  function detailTab(layers) {
+    ["details", "layers"].forEach(function (name) {
+      var active = layers === (name === "layers"), button = $("lc-" + name + "-tab");
+      button.setAttribute("aria-selected", String(active)); button.tabIndex = active ? 0 : -1;
     });
-    el.grab.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      e.preventDefault(); e.stopPropagation();
-      var dt = Math.max(1, e.timeStamp - drag.time);
-      drag.velocity = (e.clientY - drag.last) / dt;
-      drag.last = e.clientY; drag.time = e.timeStamp;
-      if (Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
-      pending = Math.max(0, Math.min(sheetOffset("peek"), drag.offset + e.clientY - drag.y));
-      if (!frame) frame = requestAnimationFrame(paint);
-    });
-    el.grab.addEventListener("pointerup", finish);
-    el.grab.addEventListener("pointercancel", finish);
-    el.grab.addEventListener("click", function () {
-      if (skip) { skip = false; return; }
-      if (!history.state || !history.state.lcSheet) history.pushState({ lcSheet: true }, "", location.pathname);
-      setSheet(sheet === "peek" ? "half" : sheet === "half" ? "full" : "peek");
-    });
-    ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "wheel"].forEach(function (type) {
-      el.panel.addEventListener(type, function (e) { e.stopPropagation(); }, { passive: true });
-    });
-    window.addEventListener("atl:list", openList);
-    var key = document.querySelector(".lc-key");
-    key.addEventListener("click", function () {
-      var on = key.getAttribute("aria-expanded") !== "true";
-      key.setAttribute("aria-expanded", String(on));
-      document.querySelector(".lc-legend").classList.toggle("lc-key-open", on);
-    });
+    $("lc-detail-pane").hidden = layers; $("lc-layer-pane").hidden = !layers;
   }
-
+  function phoneDrawers() {
+    ["details", "layers"].forEach(function (name) {
+      var button = $("lc-" + name + "-tab");
+      button.addEventListener("click", function () { detailTab(name === "layers"); });
+      button.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Home" || e.key === "End") {
+          e.preventDefault(); var layers = e.key === "End" || (e.key !== "Home" && name === "details");
+          detailTab(layers); $(layers ? "lc-layers-tab" : "lc-details-tab").focus();
+        }
+      });
+    });
+    el.area.checked = true;
+    document.querySelector(".lc-ptools").appendChild(document.createTextNode("Some facilities offer both services."));
+  }
   // ── map (MapLibre GL JS, loaded after first paint) ───────────────────────────────────────────────────────
   function isDark() { return /(^|\s)dark(\s|$)/.test(document.documentElement.getAttribute("data-theme") || ""); }
   function styleUrl() { return isDark() ? BASEMAP.dark : BASEMAP.light; }
-  function mapPadding() {
-    if (phoneMq.matches) {
-      var height = el.panel.offsetHeight;
-      var covered = sheet === "half" ? height * .52 : sheet === "full" ? height - 100 : sheet === "peek" ? 112 : 0;
-      return { top: 20, bottom: Math.min(Math.round(covered + 20), Math.max(20, el.map.clientHeight - 100)), left: 20, right: 20 };
-    }
-    return { top: 40, bottom: 40, left: 40, right: 40 };
-  }
+  function mapPadding() { return {top:40,bottom:80,left:44,right:44}; }
   function loadScript(src) {
     return new Promise(function (ok, fail) {
       var s = document.createElement("script"); s.src = src; s.async = true;
@@ -595,9 +545,9 @@
   function geojson() {
     return {
       type: "FeatureCollection",
-      features: state.results.filter(function (c) { return !c.z && c.id !== state.selected; }).map(function (c) {
+      features: state.results.filter(function (c) { return c.id !== state.selected; }).map(function (c) {
         return { type: "Feature", geometry: { type: "Point", coordinates: [c.x, c.y] },
-          properties: { id: c.id, g: c.g, ex: isPrecise(c) ? 1 : 0 } };
+          properties: { id: c.id, g: c.g, z: c.z ? 1 : 0, icon: "z-" + (hasKT(c) ? "kt" : "pd") + (isPrecise(c) ? "" : "-a"), kt: hasKT(c) ? 1 : 0, ex: isPrecise(c) ? 1 : 0 } };
       })
     };
   }
@@ -639,7 +589,7 @@
 
   function addLayers() {
     if (!map.getSource("clinics")) {
-      map.addSource("clinics", { type: "geojson", data: geojson(), cluster: true, clusterMaxZoom: 19, clusterRadius: 44, maxzoom: 20 });
+      map.addSource("clinics", { type: "geojson", data: geojson(), cluster: true, clusterMaxZoom: 22, clusterRadius: 44, maxzoom: 23 });
     }
     if (!map.getSource("zfac")) map.addSource("zfac", { type: "geojson", data: zgeojson() });
     addIcons();
@@ -652,11 +602,11 @@
         "circle-stroke-opacity": 0.45, "circle-radius": ["get", "r0"] } });
     add({ id: "clusters", type: "circle", source: "clinics", filter: ["has", "point_count"],
       paint: { "circle-color": COLORS.cluster, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
-        "circle-radius": ["step", ["get", "point_count"], 15, 10, 19, 50, 24, 150, 29] } });
+        "circle-radius": ["step", ["get", "point_count"], 22, 50, 24, 150, 29] } });
     add({ id: "cluster-count", type: "symbol", source: "clinics", filter: ["has", "point_count"],
       layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": font, "text-size": 13, "text-allow-overlap": true },
       paint: { "text-color": "#ffffff" } });
-    add({ id: "pts", type: "circle", source: "clinics", filter: ["!", ["has", "point_count"]],
+    add({ id: "pts", type: "circle", source: "clinics", filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "z"], 0]],
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 5, 12, 7, 16, 9],
         "circle-color": ["case", ["==", ["get", "ex"], 1], ["match", ["get", "g"], "G", COLORS.G, COLORS.P], ring],
@@ -664,7 +614,7 @@
         "circle-stroke-color": ["case", ["==", ["get", "ex"], 1], "#ffffff", ["match", ["get", "g"], "G", COLORS.G, COLORS.P]],
         "circle-stroke-width": ["case", ["==", ["get", "ex"], 1], 2, 3]
       } });
-    add({ id: "zpts", type: "symbol", source: "zfac",
+    add({ id: "zpts", type: "symbol", source: "clinics", filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "z"], 1]],
       layout: { "icon-image": ["get", "icon"], "icon-allow-overlap": true, "icon-ignore-placement": true,
         "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 12, 1, 16, 1.15],
         "symbol-sort-key": ["get", "kt"] } });
@@ -812,10 +762,9 @@
       '<button type="button" class="lc-chip" id="lc-pop-ratio" aria-pressed="true">People per clinic</button>' +
       '<button type="button" class="lc-chip" id="lc-pop-total" aria-pressed="false">Population</button></div>' +
       '<div id="lc-pop-legend" class="lc-pop-legend" aria-label="Population legend"></div>' +
-      '<p class="lc-pop-note">A rough guide to access, not a measure of need. Clinics near borders also serve neighboring areas. Counts clinics, not machines or slots.</p>' +
+      '<p class="lc-pop-note">PSA 2024 POPCEN · July 1, 2024. Coverage: provinces and highly urbanized cities. A rough guide to access, not a measure of need. Clinics near borders also serve neighboring areas. Counts clinics, not machines or slots.</p>' +
       '<button type="button" class="lc-linkbtn" id="lc-pop-center">Area at map center</button></div></div>');
-    function place() { (phoneMq.matches ? $("lc-phone-filters") : el.map.parentNode).appendChild(slot); }
-    place(); phoneMq.addEventListener("change", place);
+
     $("lc-pop-toggle").addEventListener("click", function () {
       popOn = !popOn;
       this.setAttribute("aria-pressed", String(popOn)); $("lc-pop-options").hidden = !popOn;
@@ -985,7 +934,6 @@
       if (ids.length > 1) showStack(ids); else if (ids.length) openCard(ids[0], { noFly: true });
     });
     map.on("click", "clusters", function (e) {
-      if (onZ(e)) return;                             // a Z Benefits shape drawn over a cluster takes the tap
       var f = e.features[0], src = map.getSource("clinics"), id = f.properties.cluster_id;
       // a stacked spot (clinics sharing one barangay or city point) opens a list instead of zooming forever
       Promise.all([Promise.resolve(src.getClusterLeaves(id, 300, 0)), Promise.resolve(src.getClusterExpansionZoom(id))]).then(function (r) {
@@ -1016,7 +964,7 @@
     var moveT = null;
     map.on("moveend", function () {
       updateSheetPeek();
-      if (!state.areaOnly) return;
+      if (!state.areaOnly && !phoneMq.matches) return;
       clearTimeout(moveT);
       moveT = setTimeout(function () { update({ keepMap: true }); }, 150);
     });
@@ -1046,6 +994,7 @@
       state.nearMode = true;
       el.near.setAttribute("aria-pressed", "true");
       setMe(state.here);
+      if (map && mapReady) map.jumpTo({center:[state.here.x, state.here.y], zoom:11});
       if (state.selected) closeCard();
       update();
     }, function () {
@@ -1080,7 +1029,7 @@
   // ── wiring ───────────────────────────────────────────────────────────────────────────────────────────────
   function wire() {
     el.more.open = !matchMedia("(max-width: 600px)").matches;
-    document.querySelector(".lc-intro").open = !matchMedia("(max-width: 600px)").matches;
+    document.querySelector(".lc-intro").open = false;
     var qT = null;
     el.q.addEventListener("input", function () {
       clearTimeout(qT);
@@ -1145,10 +1094,11 @@
     });
     window.addEventListener("popstate", function () {
       var m = /[?&]c=([0-9a-f]{6,12})/.exec(location.search);
-      if (m && BYID[m[1]]) openCard(m[1], { fromHistory: true }); else { closeCard(true); if (phoneMq.matches) setSheet(history.state && history.state.lcSheet ? "half" : "closed"); }
+      if (m && BYID[m[1]]) openCard(m[1], { fromHistory: true }); else { if (state.stack) closeStack(); closeCard(true); if (phoneMq.matches) setSheet("closed"); }
     });
-    sheetDrag();
-    var onMq = function () { el.panel.inert = false; setSheet(state.selected ? "half" : "peek"); if (map) map.resize(); };
+    phoneDrawers();
+
+    var onMq = function () { el.panel.inert = false; setSheet(state.selected ? "half" : "closed"); if (map) map.resize(); };
     if (phoneMq.addEventListener) phoneMq.addEventListener("change", onMq); else phoneMq.addListener(onMq);
     if (window.ResizeObserver) new ResizeObserver(function () {
       app.style.setProperty("--lc-bar-h", el.bar.offsetHeight + "px");
@@ -1161,6 +1111,7 @@
     el.card.hidden = true; el.card.innerHTML = "";
     el.panel.classList.remove("lc-has-card");
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); else el.listhead.focus();
+    setSheet(phoneMq.matches ? "closed" : null);
   }
   function clearAll() {
     el.q.value = ""; el.region.value = ""; el.sector.value = ""; el.year.value = ""; el.prec.value = "";
@@ -1177,6 +1128,7 @@
 
   function boot(data) {
     META = data.meta;
+    (META.name_acronyms || []).forEach(function (t) { acronyms.add(t); });
     ZMETA = META.z || null;
     ALL = data.c;
     ZALL = ZMETA ? (data.z || []) : [];
@@ -1186,7 +1138,11 @@
       return order(a) - order(b) || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0) || (a.m < b.m ? -1 : a.m > b.m ? 1 : 0) ||
         (a.n < b.n ? -1 : a.n > b.n ? 1 : 0);
     });
-    EVERY.forEach(function (c) { c._h = hay(c); BYID[c.id] = c; });
+    EVERY.forEach(function (c) {
+      // Mixed-case records are evidence of abbreviations; all-uppercase prose is not.
+      if (c.n !== c.n.toUpperCase()) (c.n.match(/\b[A-Z]{2,6}\b/g) || []).forEach(function (t) { acronyms.add(t); });
+    });
+    EVERY.forEach(function (c) { c._name = displayName(c); c._h = hay(c); BYID[c.id] = c; });
     if (!ZALL.length) [el.zkt, el.zpd].forEach(function (b) { if (b) b.hidden = true; });
     options(el.region, META.regions.filter(function (r) { return EVERY.some(function (c) { return c.r === r; }); }), "All regions");
     refreshSelects();
@@ -1200,6 +1156,7 @@
       if (BYID[m[1]]) {
         if (phoneMq.matches) { history.replaceState({ lcSheet: true }, "", location.pathname); history.pushState({ lcSheet: true, c: m[1] }, "", location.pathname + "?c=" + m[1]); }
         openCard(m[1], { fromHistory: true });
+        window.dispatchEvent(new CustomEvent("lc:details"));
       }
       else {
         el.msg.hidden = false;

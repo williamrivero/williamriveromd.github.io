@@ -18,7 +18,8 @@
   var LOCATOR = !!D.getElementById('lc-cfg');
   var PAGE = LOCATOR ? 'locator' : /nephrology-atlas-3d/.test(path) ? '3d' : /nephrology-atlas-videos/.test(path) ? 'va' : /nephrology-atlas-(radiology|pathology)/.test(path) ? 'rx' : 'atlas';
 
-  var CSS = ''
+  var PANEL_CSS = '.atl-panel{background:var(--white,#fff);border:1px solid var(--border);border-radius:16px;padding:16px 16px 14px}';
+  var CSS = PANEL_CSS
     + '.atl-theme{position:fixed;right:20px;bottom:24px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(15,30,46,.15);background:#fff;color:#1e2a38;display:grid;place-items:center;cursor:pointer;z-index:900;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:0}'
     + '.atl-theme svg{width:20px;height:20px}.atl-theme:focus-visible{outline:3px solid #b8860b;outline-offset:2px}'
     + 'html[data-theme~="dark"] .atl-theme{background:#1f2937;color:#f3f4f6;border-color:#374151}'
@@ -84,7 +85,7 @@
     + '@media (max-width:640px){.section-hdr{flex-wrap:wrap;row-gap:6px}.section-hdr-title{white-space:normal}.section-hdr-line{display:none}.section-badge{white-space:normal}}'
     + '.va-list.atl-drw{display:flex!important;flex-direction:column!important;overflow:auto!important;max-height:none!important;gap:14px!important}.va-list.atl-drw .va-set{display:block!important}.va-list.atl-drw .va-set-h{display:block!important}.va-list.atl-drw .va-pick{width:100%!important;flex:initial!important;margin:0 0 6px!important}';
 
-  function addCss() { var s = D.createElement('style'); s.id = 'atl-tools-css'; s.textContent = CSS; D.head.appendChild(s); }
+  function addCss() { var s = D.createElement('style'); s.id = 'atl-tools-css'; s.textContent = D.getElementById('atl-panel-css') ? CSS.slice(PANEL_CSS.length) : CSS; D.head.appendChild(s); }
 
   /* ── 1. appearance button ─────────────────────────────────────────────────────────────── */
   function themeBtn() {
@@ -215,7 +216,7 @@
 
   /* ── 3. drawers on smaller screens ────────────────────────────────────────────────────── */
   var CONF = {
-    locator: { bp: 640, phoneOnly: true, keepOpen: true, color: '#1f3864', l: ['#lc-phone-filters', 'Filters', '28%'], action: ['List', function () { window.dispatchEvent(new CustomEvent('atl:list')); }] },
+    locator: { bp: 1180, keepOpen: true, color: '#1f3864', l: ['#lc-centers', 'Centers', '52%'], r: ['#lc-details', 'Details', '52%'] },
     atlas: { bp: 1024, color: '#3b1f4a', l: ['.atlas-sidebar', 'Categories', '28%'], gut: '.al-wrap' },
     rx: { bp: 1180, color: '#3b2a6e', l: ['.rx-list', 'Cases', '52%'], r: ['.rx-info', 'Findings', '52%'],
           rOk: function () { var r = D.getElementById('rx'); return !r || r.classList.contains('rx-mode-explore'); } },
@@ -235,9 +236,10 @@
   // without any anchors"): a pinned side panel that scrolls on its own drifts and paints badly in iPad Safari, and an
   // iPad Pro is wider than the 1180 px breakpoint. A drawer is fixed to the screen edge, so it is always anchored.
   function mq() { if (CONF.phoneOnly) return window.matchMedia('(max-width:640px)').matches; return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
-  function closeAll() { Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) s.el.classList.remove('atl-open'); s.tab.setAttribute('aria-expanded', 'false'); s.pb.setAttribute('aria-expanded', 'false'); }); if (scrim) scrim.classList.remove('atl-open'); if (xbtn) xbtn.className = 'atl-x'; H.classList.remove('atl-lock'); }
-  function open(k) {
-    var s = sides[k]; if (!s || !s.on) return; closeAll();
+  function closeAll(passive) { if (LOCATOR && passive !== true && history.state && history.state.lcDrawer) { history.back(); } Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) s.el.classList.remove('atl-open'); s.tab.setAttribute('aria-expanded', 'false'); s.pb.setAttribute('aria-expanded', 'false'); }); if (scrim) scrim.classList.remove('atl-open'); if (xbtn) xbtn.className = 'atl-x'; H.classList.remove('atl-lock'); }
+  function open(k, selection) {
+    var s = sides[k]; if (!s || !s.on) return; closeAll(true);
+    if (LOCATOR && !selection && !(history.state && history.state.lcDrawer)) history.pushState(Object.assign({}, history.state, {lcDrawer:true}), '', location.href);
     s.el.classList.add('atl-open'); scrim.classList.add('atl-open'); H.classList.add('atl-lock'); s.tab.setAttribute('aria-expanded', 'true'); s.pb.setAttribute('aria-expanded', 'true');
     xbtn.className = 'atl-x atl-' + k; xbtn.setAttribute('aria-label', 'Close ' + s.name.toLowerCase()); xbtn.focus();
   }
@@ -310,11 +312,13 @@
     ['(pointer:coarse)', '(hover:none)'].forEach(function (q) { var m = window.matchMedia(q); if (m.addEventListener) m.addEventListener('change', later); });
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(later).observe(r, { attributes: true, attributeFilter: ['class'] }); });
+    if (LOCATOR) { window.addEventListener('lc:close-drawers', function () { closeAll(true); }); window.addEventListener('lc:search', function () { open('l'); }); window.addEventListener('lc:details', function () { open('r', true); }); window.addEventListener('popstate', function () { closeAll(true); }); }
     apply();
   }
 
   function init() {
     addCss();
+    if (PAGE === '3d') { var panel = D.querySelector('.m3-info'); if (panel) panel.classList.add('atl-panel'); }
     if (PAGE === 'atlas') themeBtn();
     if (LOCATOR) { drawers(); return; }
     scanHosts(); drawers();

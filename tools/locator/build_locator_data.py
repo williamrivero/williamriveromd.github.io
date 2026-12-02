@@ -318,7 +318,7 @@ def main():
     for r in rows:
         reg = r["Region (standard)"].strip()
         prec = (r.get("precision") or "").strip()
-        c = {"id": r["id"], "n": tcase(r["Facility"]), "s": tcase(r["Street"]), "m": tcase(r["Municipality"]),
+        c = {"id": r["id"], "n": r["Facility"].strip(), "s": tcase(r["Street"]), "m": tcase(r["Municipality"]),
              "p": tcase(r["Province / City"]), "r": REGIONS.get(reg, tcase(reg)),
              "g": "G" if r["Sector"].strip().upper() == "G" else "P", "a": r["Accredited until"].strip(),
              "t": phones(r["Phone"], reg), "e": emails(r["Email"]), "y": num(r["latitude"]), "x": num(r["longitude"]),
@@ -350,6 +350,9 @@ def main():
     meta = {"as_of": AS_OF, "built": dt.date.today().isoformat(), "checked": CHECKED, "count": len(clinics),
             "source": SOURCE_URL, "source_title": SOURCE_TITLE, "input": src.name,
             "precision": counts, "regions": REGION_ORDER}
+    # Presentation hints inferred from the existing data casing rules; names stay verbatim.
+    meta["name_acronyms"] = sorted({token for row in rows for token in re.findall(r"\b[A-Z]{2,6}\b", tcase(row["Facility"]))
+                                     if token not in {"INC", "CORP", "CO", "ST", "STO", "STA", "MA", "DR", "JR", "SR"}})
     if zmeta:
         meta["z"] = zmeta
     # the fingerprint ignores the build date, so a rebuild with the same clinics keeps the same file name
