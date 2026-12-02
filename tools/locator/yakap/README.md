@@ -1,0 +1,54 @@
+# YAKAP provider data
+
+Build with Python 3.13 (standard library only):
+
+```sh
+python3.13 tools/locator/yakap/build.py
+python3.13 tools/locator/yakap/build.py --check
+```
+
+Both generated files contain `{meta,records}`. The full file has named records;
+the compact index has `[id,name,city,"yakap"]` rows. No fingerprinting occurs here.
+`data/locator/yakap/records.json` is the committed source of truth. The builder
+has no network access and does not need the original PDF or geocoding cache.
+
+To refresh, download only the PDF linked from PhilHealth's accredited-facilities
+page, checking for a newer version first. `extract.py PDF_PATH` requires
+`pdfplumber`; `geocode.py --cache PATH` requires `shapely` and reads the existing
+locator `boundaries_hires` cache. Install these preparation dependencies in a
+separate environment; do not commit dependencies. Run both with Python 3.13,
+then reconcile the count/date assertions and metadata before building.
+Extraction preserves existing IDs for unchanged name/address/city/province
+identities and allocates new IDs above the previous maximum. Review identity
+changes manually when a provider moves or changes its published name.
+
+Extraction joins wrapped cell lines with spaces and retains source spelling.
+`source_number` and `source_page` locate each original entry. `sector` is the
+published SEC code (G/P); `category` is null because no separate category is
+published. `accredited_until` retains the PDF's date format. Contact extraction
+retains only clearly identifiable geographic landlines beginning 02–08;
+ambiguous numbers and all mobile numbers/emails are excluded. Missing fields
+are JSON null; the consuming UI must display "Not published."
+
+Geocoding is offline and approximate throughout. It uses exact normalized city
+names, official parenthetical aliases, province/region constraints, expanded
+GEN./PRES. abbreviations, and the Baliuag/Baliwag and Ozamis/Ozamiz aliases.
+It reuses the FDC geocoding pipeline's PSGC province crosswalk and cached
+PSGC boundaries. Source headings are preserved even when erroneous (Batangas
+is printed under REGION IV-B); geography is constrained to Batangas for those
+records. Explicit PSGC province constraints handle NCR cities, Basilan,
+Maguindanao's two provinces, and Sulu's region change. No fuzzy typo repair.
+Municipality polygon centroids are used where inside the boundary; otherwise
+an interior representative point is used. Manila districts share the union of
+Manila's submunicipality boundaries. Rounded points are checked inside the
+boundary. `geocoding.json` records every located ID's PSGC code and method,
+cache/crosswalk checksums, and all unresolved city/province groups.
+
+All located records have `pr:"a"`: label them approximate and do not show
+distance estimates. Unresolved records have x/y/pr null and remain searchable.
+No network geocoding requests are made. No dialysis, specialist, test, or
+facility-specific service claims are derived from this list.
+
+The PDF and extraction intermediates are not retained in this owned directory;
+`source.json` preserves the URL, SHA-256, document date, count, and headings.
+PhilHealth's disclaimer allows educational/informational reproduction.

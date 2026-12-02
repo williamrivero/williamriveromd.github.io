@@ -1,0 +1,54 @@
+#!/usr/bin/env python3.13
+"""Build the YAKAP full dataset and compact index; --check never writes."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+
+ROOT=Path(__file__).resolve().parents[3]
+SOURCE=ROOT/'data/locator/yakap'
+OUTPUT=ROOT/'kidney-care/data/yakap'
+
+def encoded(data):
+    return (json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n').encode()
+
+def build():
+    records=json.loads((SOURCE/'records.json').read_text())
+    source=json.loads((SOURCE/'source.json').read_text())
+    assert len(records)==source['count']==4138, 'Reconcile a changed official list before updating this assertion.'
+    assert len({r['id'] for r in records})==len(records)
+    required={'id','n','a','c','p','r','x','y','pr','type','category','sector','phone','email','accredited_until','source_page'}
+    for r in records:
+        assert required <= r.keys()
+        assert re.fullmatch(r'yk-\d{4,}',r['id']) and r['type']=='yakap'
+        assert r['n'] and r['c'] and r['p'] and r['r']
+        assert r['sector'] in ('G','P') and r['category'] is None and r['email'] is None
+        assert r['pr'] in ('p','a',None)
+        assert (r['x'] is None)==(r['y'] is None)==(r['pr'] is None)
+        if r['x'] is not None:assert 116 <= r['x'] <= 127 and 4 <= r['y'] <= 22
+        if r['phone']:
+            for phone in r['phone'].split(' / '):
+                digits=re.sub(r'\D','',phone)
+                assert re.match(r'^0[2-8]',digits) and 9 <= len(digits) <= 11
+        assert 1 <= r['source_page'] <= source['pages']
+    counts=Counter(r['pr'] for r in records)
+    meta=dict(type='yakap',title='YAKAP primary care providers',source_name='PhilHealth — List of Accredited YAKAP Clinics for CY 2026',
+        source_url=source['url'],published=source['published'],extracted=source['extracted'],
+        license_note='PhilHealth permits reproduction of information for educational or informative purposes: https://www.philhealth.gov.ph/disclaimer/ . Approximate geocoding uses MIT-licensed PSGC boundaries from faeldon/philippines-json-maps.',
+        coverage='Nationwide; all 4,138 entries in the September 30, 2026 official list. Geocoding coverage is partial; unlocated records remain searchable.',
+        count=len(records),precision_counts={'p':counts['p'],'a':counts['a'],'null':counts[None]})
+    return {'yakap.json':{'meta':meta,'records':records},'yakap-index.json':{'meta':meta,'records':[[r['id'],r['n'],r['c'],'yakap'] for r in records]}}
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()
+    stale=[]
+    for name,data in build().items():
+        path=OUTPUT/name;content=encoded(data)
+        if args.check:
+            if not path.exists() or path.read_bytes()!=content:stale.append(str(path.relative_to(ROOT)))
+        else:OUTPUT.mkdir(parents=True,exist_ok=True);path.write_bytes(content)
+        print(f'{name}: {len(data["records"]):,} rows; {len(content):,} bytes')
+    if stale:raise SystemExit('Stale generated files: '+', '.join(stale))
+    print('YAKAP data checks passed.' if args.check else 'YAKAP data built.')
+if __name__=='__main__':main()

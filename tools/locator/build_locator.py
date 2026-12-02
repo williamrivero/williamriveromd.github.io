@@ -129,7 +129,7 @@ def fmt_day(iso):
     return f"{d.strftime('%b')} {d.day}, {d.year}"
 
 
-def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js):
+def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None):
     zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
@@ -137,7 +137,8 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     keys = ("mode", "pmtiles", "font", "light", "dark", "credit")
     cfg = {"data": f"/kidney-care/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
            "basemap": {k: TILES[k] for k in keys}, "attribution": attribution.rstrip(" ·"),
-           "financialAssistance": FINANCIAL_ASSISTANCE_ENABLED, "phase3": PHASE_3_ENABLED,
+           "financialAssistance": False, "phase3": PHASE_3_ENABLED, "optional": optional or {},
+           "subtitleFuture": SUBTITLE_FUTURE,
            "population": POPULATION_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
     hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
@@ -202,7 +203,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     <div class="lc-panelhead">
       <h2 class="lc-listhead" id="lc-listhead" tabindex="-1"><span id="lc-count">Loading {n:,} clinics&hellip;</span></h2>
     </div>
-    <div class="lc-msg" id="lc-msg" hidden></div>
+    <p id="lc-coverage" class="lc-small" hidden></p><div id="lc-hidden-matches" class="lc-small" hidden></div><div class="lc-msg" id="lc-msg" hidden></div>
     <div class="lc-scroll"><ol class="lc-list" id="lc-list" aria-labelledby="lc-listhead"></ol></div>
       <div class="lc-ptools"><label><input type="checkbox" id="lc-area"> Only clinics in the map view</label>
         <button type="button" class="lc-linkbtn" id="lc-printbtn">Print this list</button></div>
@@ -216,11 +217,8 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
   </div>
   <aside class="lc-details atl-panel" id="lc-details" aria-label="Filters">
     <h2>Filters</h2>
-      <h3>Kidney services</h3>    <div class="lc-chips" role="group" aria-label="Services">
-      <button type="button" class="lc-chip hd" id="lc-hd" aria-pressed="true"><i aria-hidden="true"></i>Hemodialysis</button>
-      <button type="button" class="lc-chip kt" id="lc-zkt" aria-pressed="true"><i aria-hidden="true"></i>Transplant</button>
-      <button type="button" class="lc-chip pd" id="lc-zpd" aria-pressed="true"><i aria-hidden="true"></i>PD First</button>
-    </div>
+      <h3>Show</h3><div id="lc-show" class="lc-chips" role="group" aria-label="Show facility types"></div>
+      <div id="lc-assistance-options" hidden></div><p id="lc-filter-note" class="lc-small"></p>
     <div id="lc-service-filters">
     <div class="lc-filters" role="group" aria-label="Filters">
       <details class="lc-more" id="lc-more" open><summary>More filters</summary><div class="lc-more-in">
@@ -324,8 +322,66 @@ def main():
     hospital_js, hospital_stale = fingerprint(ASSETS / "locator-hospital-context.js", check)
     financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
     atlas_js, atlas_stale = fingerprint(ASSETS / "atlas-tools.js", check, prune=False)
-    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js)
-    stale = share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    optional, optional_stale = {}, False
+    for kind in ("yakap", "gamot", "assist-local"):
+        optional[kind] = {}
+        for suffix in (kind, kind + "-index"):
+            source = DATA_DIR / kind / (suffix + ".json")
+            if not source.exists():
+                continue
+            content = source.read_bytes()
+            if suffix == kind:
+                optional[kind]["count"] = json.loads(content).get("meta", {}).get("count", 0)
+            name = suffix + "." + hashlib.sha1(content).hexdigest()[:10] + ".json"
+            target = source.with_name(name)
+            old = list(source.parent.glob(suffix + ".??????????.json"))
+            optional_stale |= not target.exists() or any(v != target for v in old)
+            if not check:
+                target.write_bytes(content)
+                for previous in old:
+                    if previous != target:
+                        previous.unlink()
+            optional[kind]["index" if suffix.endswith("-index") else "data"] = "/kidney-care/data/" + kind + "/" + name
+    # Supplemental address tokens keep hidden-type address search compact and lazy.
+    for kind in ("yakap", "gamot", "assist-local"):
+        source = DATA_DIR / kind / (kind + ".json")
+        if not source.exists():
+            continue
+        records = json.loads(source.read_bytes()).get("records", [])
+        content = json.dumps([[row["id"], row.get("a")] for row in records if row.get("a")], ensure_ascii=False, separators=(",", ":")).encode()
+        name = kind + "-addresses." + hashlib.sha1(content).hexdigest()[:10] + ".json"
+        target = source.with_name(name)
+        previous = list(source.parent.glob(kind + "-addresses.??????????.json"))
+        optional_stale |= not target.exists() or any(path != target for path in previous)
+        if not check:
+            target.write_bytes(content)
+            for path in previous:
+                if path != target:
+                    path.unlink()
+        optional[kind]["addresses"] = "/kidney-care/data/" + kind + "/" + name
+    national_dir = DATA_DIR / "financial-assistance"
+    manifest_path = national_dir / "manifest.json"
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text())
+        index = []
+        for shard in manifest.get("shards", []):
+            for feature in json.loads((national_dir / shard["file"]).read_text())["features"]:
+                record = feature["properties"]
+                index.append([record["id"], record["name"], record.get("address") or "", "assist-local"])
+        content = json.dumps(index, ensure_ascii=False, separators=(",", ":")).encode()
+        name = "assistance-index." + hashlib.sha1(content).hexdigest()[:10] + ".json"
+        target = national_dir / name
+        previous = list(national_dir.glob("assistance-index.??????????.json"))
+        optional_stale |= not target.exists() or any(path != target for path in previous)
+        if not check:
+            target.write_bytes(content)
+            for path in previous:
+                if path != target:
+                    path.unlink()
+        optional["assist-local"]["nationalIndex"] = "/kidney-care/data/financial-assistance/" + name
+        optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + len(index)
+    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional)
+    stale = optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)

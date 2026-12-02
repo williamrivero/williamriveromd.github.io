@@ -1,0 +1,80 @@
+# PhilHealth GAMOT provider data
+
+Run from the repository root with Python 3.13:
+
+```sh
+python3.13 tools/locator/gamot/build.py
+python3.13 tools/locator/gamot/build.py --check
+```
+
+The builder reads only committed JSON under `data/locator/gamot/`. It is offline,
+deterministic and has no third-party dependencies. `--check` checks exact output
+bytes and validates record counts, IDs, coordinates, precision and contacts.
+It never updates source data, caches or outputs.
+
+## Source refresh
+
+The accredited-facilities page links to `GAMOT.pdf`; check both the page date
+and the date printed inside the PDF before refreshing. The September 30, 2026
+edition has 138 pages and 3,483 numbered entries. `source.json` records its URL,
+SHA-256, dates and heading/page audit. The original PDF is not redistributed.
+Download a fresh PDF only when access is allowed; stop on access restrictions.
+
+`extract.py /path/to/GAMOT.pdf` requires `pdfplumber` in the Python 3.13
+environment. It reads ruled table cells, joins visual line wraps with a space,
+and keeps source spelling. It checks contiguous source numbering. It discards
+emails and mobiles before writing `published-records.json`. Only area-coded
+fixed-line TEL_NO fragments are retained as office telephone numbers. Local
+numbers without an area code, mobile-only entries, ambiguous fragments and
+incomplete numbers are omitted rather than interpreted. The PDF has no separate
+facility-subtype column: `facility_type` is null for every record. SEC and
+EXPIRE DATE are preserved as published, without claiming current accreditation.
+
+`geocode.py --cache /path/to/geocoding_cache` refreshes the committed geocode
+audit using existing `tools/locator/geocoding` pipeline outputs and the shared
+Downloads cache. It makes **zero network requests**, so parallel runs do not
+compete for the Nominatim request budget. Shared caches are read-only. It uses
+an exact facility-name, city and street match for reviewed precise points;
+province-constrained cached municipality polygons for approximate centroids;
+and strictly matching cached town/city points when available. Spelling aliases
+apply only to matching, never to published fields. Unresolved or ambiguous
+localities retain null coordinates. Review geocodes before building.
+
+## Output contract and UI integration
+
+Both outputs have `{meta, records}` envelopes. The full records are objects;
+the compact index rows are `[id, name, city, "gamot"]`. IDs use a truncated
+SHA-256 of published name/address/city/province/region, stable across input
+reordering. An identical duplicate row gets an occurrence suffix. Source rows
+3248 and 3249 are identical and both remain present; do not silently drop them.
+No fingerprinting is done here.
+
+`ukey` lowercases the name, deletes punctuation (including underscores),
+collapses whitespace, repeatedly removes trailing legal suffix words
+`inc/incorporated/corp/corporation/co/company/ltd/limited/llc`, and appends
+`|` plus the lowercased published city. Unicode letters are preserved. Use this
+exact normalization for YAKAP/GAMOT cross-type matching. `ukey_ambiguous: true`
+means the name/city key repeats in GAMOT; it is insufficient for automatic pin
+merging because several pharmacy branches can share a name within one city.
+Require address/location verification before merging ambiguous matches.
+
+`pr: "p"` means a reviewed facility/building/street point; `pr: "a"` means an
+approximate locality centroid or town/city point; null means no coordinates.
+Approximate points get no distance estimates. Keep unlocated records searchable.
+Render null published fields as "Not published." Office phone values may also
+be null because the published contact was mobile or ambiguous.
+
+Use the required GAMOT card wording:
+"PhilHealth GAMOT provider. Contact the facility to confirm dispensing
+requirements and medicine availability."
+Do not infer stock, particular medicines or YAKAP membership.
+
+Source region/province headings are intentionally unchanged. The document puts
+Rizal under `NATIONAL CAPITAL REGION & RIZAL`, Batangas under `REGION IV-B`,
+and uses city headings in its province position for some independent cities.
+These are source groupings, not corrected administrative geography.
+
+Geographic reuse: municipality geometry is from Philippines JSON Maps v1.1.1,
+MIT, copyright James Faeldon (notice in `data/locator/gamot/geo-license.txt`).
+Reviewed locator/Nominatim points are derived from OpenStreetMap, ODbL 1.0,
+© OpenStreetMap contributors. Preserve that attribution when displaying points.

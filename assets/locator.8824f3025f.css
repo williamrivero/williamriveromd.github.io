@@ -362,3 +362,25 @@ body:has(#lc-app) .atl-tab{touch-action:none;padding-left:max(9px,env(safe-area-
 @media print{.lc-app>.lc-card{display:none!important}}
 
 .lc-app{overflow:clip}
+
+/* Equal Show choices; the check and outline retain state in E-paper. */
+#lc-show{display:grid;grid-template-columns:1fr;gap:4px}
+.lc-show-choice{display:flex;align-items:center;gap:4px;min-height:44px}
+#lc-show .lc-chip{flex:1;text-align:left;min-height:44px;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit}
+#lc-show .lc-chip[aria-pressed="true"]{background:var(--lc-accent,#1a6b72);color:#fff;border-color:var(--lc-accent,#1a6b72);font-weight:700}
+.lc-show-choice .lc-linkbtn,.lc-fa-choice button{min-width:44px;min-height:44px}
+.lc-fa-choice{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.lc-fa-choice label{display:flex;align-items:center;min-height:44px;gap:8px}
+#lc-hidden-matches button{min-height:44px;text-align:left;white-space:normal}
+#lc-coverage{padding:0 12px;margin:4px 0;font-size:12px}
+#lc-filter-note:empty{display:none}
+.lc-sel:disabled{opacity:.5;cursor:not-allowed}
+.lc-service{white-space:nowrap;max-width:135px;overflow:hidden;text-overflow:ellipsis}
+.lc-card .lc-service{max-width:none;display:inline-block;margin:3px}
+#lc-key-content i.k-yakap{background:#986000;border:2px solid currentColor;border-radius:50%}
+#lc-key-content i.k-gamot{background:#075b9b;border:2px solid currentColor;border-radius:2px}
+.lc-fa-key.cswdo{background:#726047}.lc-fa-key.mayor{background:#3b6a56}.lc-fa-key.congressional{background:#684d85}
+html[data-shade="epaper"] #lc-show .lc-chip[aria-pressed="true"]{background:#111;color:#fff;border:2px solid #111}
+html[data-shade="epaper"] #lc-show .lc-chip[aria-pressed="false"]{background:#fff;color:#111;border:1px solid #111}
+
+#lc-key-content .lc-fa-key,#lc-key-content .k-yakap,#lc-key-content .k-gamot{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:18px;height:18px;color:#fff;font:700 11px/1 system-ui;border:1px solid currentColor;transform:none}
