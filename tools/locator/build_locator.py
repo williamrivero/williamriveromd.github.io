@@ -75,6 +75,15 @@ BOUNDARIES = ('Boundaries: <a href="https://github.com/faeldon/philippines-json-
 
 # Additional source rows: extend here without changing the card template.
 SOURCES_EXTRA = [
+    {"name": "Transport: OpenStreetMap via Geofabrik", "url": "https://download.geofabrik.de/asia/philippines.html", "as_of": "2026-12-01", "note": "ODbL. Explicitly mapped stops only; proximity computed at build time. Coverage varies; no routes or schedules are confirmed."},
+    {"name": "DSWD NCR Citizen’s Charter 2025", "url": "https://ncr.dswd.gov.ph/wp-content/uploads/2026/01/FO-NCR-CITIZENS-CHARTER-2025-2nd-Edition.pdf", "checked": "2026-12-02", "note": "Partial NCR DSWD offices and Malasakit Centers; assistance does not establish dialysis availability."},
+    {"name": "PCSO Annual Report 2025 directory", "url": "https://www.pcso.gov.ph/pcsofiles/transparency/02/Annual%20Report%202025%20%2820260901%29.pdf#page=148", "checked": "2026-12-02", "note": "Published branch coverage: Benguet only. Government directory facts; geocoding uses OpenStreetMap (ODbL)."},
+    {"name": "PCSO Medical Assistance Program", "url": "https://www.pcso.gov.ph/ProgramsAndServices/CAD/MedicalAccessProgram.aspx", "note": "Program link only; call ahead for current requirements."},
+    # Hospital context (item 12): accredited-hospital records are not dialysis evidence.
+    {"name": "PhilHealth accredited hospitals: level and ownership", "url": "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf",
+     "as_of": "2026-09-30", "checked": "2026-12-02",
+     "note": "Coverage: PhilHealth-accredited hospitals only. Matched only to existing Z Benefits hospital cards; NHFR blocked automated access (HTTP 403). Hospital classification does not establish dialysis services."},
+    # End hospital context source.
     {"name": "PSA 2024 Census of Population (POPCEN)", "url": "https://psa.gov.ph/content/2024-census-population-popcen-population-counts-declared-official-president", "as_of": "2024-07-01",
      "note": "Reference date July 1, 2024; official under Proclamation No. 973 (July 11, 2025)."},
     {"name": "Boundaries: NAMRIA, PSA via OCHA HDX", "url": "https://data.humdata.org/dataset/cod-ab-phl", "note": "CC BY-IGO"},
@@ -115,7 +124,7 @@ def fmt_day(iso):
     return f"{d.strftime('%b')} {d.day}, {d.year}"
 
 
-def page(data_name, meta, js, css, transport_js):
+def page(data_name, meta, js, css, transport_js, hospital_js, financial_js):
     zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
@@ -124,6 +133,11 @@ def page(data_name, meta, js, css, transport_js):
     cfg = {"data": f"/kidney-centers/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
            "basemap": {k: TILES[k] for k in keys}, "attribution": attribution,
            "population": POPULATION_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
+    # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
+    hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
+    if len(hospital_data) != 1:
+        raise ValueError("Run tools/locator/hospital-context/build.py: expected one context.<hash>.json")
+    cfg["hospitalContext"] = "/kidney-centers/data/hospital-context/" + hospital_data[0].name
     if TILES["mode"] == "r2":
         cfg["fallback"] = {k: FALLBACK[k] for k in keys}
         cfg["fallbackMs"] = 8000
@@ -264,10 +278,10 @@ def page(data_name, meta, js, css, transport_js):
     css_tags = f'<link rel="stylesheet" href="/assets/{css}">\n' + tcss
     cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
     tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
-            f'<script src="/assets/{js}" defer></script>'
-            # Independent opt-in overlay modules share the locator hook.
-            f'<script src="/assets/{transport_js}" defer></script>'
-            '<script src="/assets/locator-financial-assistance.js?v=20261202" defer></script>')
+            f'<script src="/assets/{js}" defer></script>\n'
+            f'<script src="/assets/{transport_js}" defer></script>\n'
+            f'<script src="/assets/{financial_js}" defer></script>\n'
+            f'<script src="/assets/{hospital_js}" defer></script>')
     import patch_hero_wash
     rendered = bw.shell("kidney-centers/index.html", head, css_tags, hero + "\n" + app, tail)
     rendered = patch_hero_wash.title(rendered, "kidney-centers/index.html")
@@ -282,11 +296,11 @@ def main():
     meta = json.loads(data[0].read_text(encoding="utf-8"))["meta"]
     js, s1 = fingerprint(ASSETS / "locator.js", check)
     css, s2 = fingerprint(ASSETS / "locator.css", check)
-    # Transport layer: fingerprint and check the isolated module.
     transport_js, transport_stale = fingerprint(ASSETS / "locator-transport.js", check)
-    text = page(data[0].name, meta, js, css, transport_js)
-    # keep what later patchers own (theme bootstrap block, site-nav tag) when the page already exists
-    stale = s1 or s2 or transport_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    hospital_js, hospital_stale = fingerprint(ASSETS / "locator-hospital-context.js", check)
+    financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
+    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js)
+    stale = s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)

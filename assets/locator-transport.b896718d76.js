@@ -24,6 +24,7 @@
   function renderCard() {
     var slot = document.querySelector(".lc-transport-card");
     if (!slot || !card) return;
+    slot.hidden = !on;
     slot.replaceChildren(el("h3", "Nearby transport"));
     if (card.q !== "facility" && card.q !== "building") {
       slot.appendChild(el("p", "Confirm the center's exact location to check nearby transport.", "lc-small")); return;
@@ -32,6 +33,7 @@
       var button = el("button", "Check nearby transport", "lc-btn"); button.type = "button";
       button.addEventListener("click", function () {
         button.disabled = true; button.textContent = "Loading nearby transport…";
+        if (!on) { toggle.click(); return; }
         loadNearby().catch(function () { button.disabled = false; button.textContent = "Retry nearby transport"; });
       });
       slot.appendChild(button);
@@ -110,9 +112,9 @@
     });
     status = el("p", "", "lc-small"); status.setAttribute("role", "status");
     options.append(legend, el("p", "Transport coverage varies by area; missing stops do not mean no service.", "lc-pop-note"), status);
-    slot.append(toggle, options);
+    var wrapper = el("div", "", "lc-layer"); wrapper.append(toggle, options); slot.appendChild(wrapper);
     toggle.addEventListener("click", function () {
-      on = !on; generation++; var request = generation;
+      on = !on; renderCard(); generation++; var request = generation;
       toggle.setAttribute("aria-pressed", String(on)); options.hidden = !on;
       if (controller) controller.abort();
       if (!on) { remove(); credit(); return; }

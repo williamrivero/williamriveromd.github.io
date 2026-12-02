@@ -1,3 +1,9 @@
+## Population
+
+- PSA 2024 Census of Population (POPCEN), reference date July 1, 2024: https://psa.gov.ph/content/2024-census-population-popcen-population-counts-declared-official-president . Boundaries: NAMRIA, PSA via OCHA HDX, CC BY-IGO: https://data.humdata.org/dataset/cod-ab-phl .
+- Delivery: prebuilt zoom-appropriate vector tiles at `https://tiles.renalcarematters.com/ph-popcen2024-areas-2026-12-02.pmtiles`, requested only after Population is enabled. Population/clinic summaries are precomputed, not joined in the browser. The preprocessing script is not present in this worktree.
+- Counts describe listed freestanding clinics, not machines, slots, need, or complete hospital-based HD coverage; clinics near borders also serve neighboring areas.
+
 ## Transport
 
 - URL: https://download.geofabrik.de/asia/philippines-latest.osm.pbf (resolved extract: https://download.geofabrik.de/asia/philippines/philippines-261201.osm.pbf).
@@ -22,3 +28,19 @@
 - Known gaps: unresolved NCR field office, CAMANAVA and Pasig DSWD offices; five unresolved PCSO branches (Abra, Apayao, Cagayan, Ifugao, Ilocos Norte); Fabella address conflict (charter Lope de Vega versus OSM Tayuman hospital / old social-facility object), PNP address conflict (charter Camp Panopio versus OSM Camp Crame), and unresolved Philippine Orthopedic Center. All are excluded from pins. Full excluded records are in `tools/locator/financial-assistance/excluded.json`.
 - Directory conflicts: national DSWD directory could not be read, so no national-versus-regional disagreement could be established. Regional NCR charter used directly; no national address substituted. The charter’s “Palatiz” and “Padrigal” spellings are preserved as printed in source records; no location inferred from those apparent typos.
 - DOH national Malasakit directory: blocked automated access as supplied in the task; not bypassed. This layer uses only the reachable DSWD NCR charter for Malasakit evidence.
+## Hospital level / ownership
+
+- Official source: [PhilHealth accredited health facilities](https://www.philhealth.gov.ph/partners/providers/facilities/accredited/), linking to [List of Accredited Hospitals and Infirmaries for CY 2026, updated September 30, 2026](https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf).
+- Snapshot/retrieval date: December 2, 2026. Source reference date: September 30, 2026. Cached PDF and SHA-256 are in `tools/locator/hospital-context/cache/` and `match-audit.json` respectively.
+- License: official Philippine government publication; the PDF states no explicit open-data license. Used as an official source under the task's official-or-openly-licensed rule; no third-party license is asserted.
+- Method: `tools/locator/hospital-context/build.py` reads the PDF's fixed columns using Poppler bounding boxes (1,934 records); takes `CAT` Level 1/2/3 verbatim (sentence case) and `SEC` G/P as Government/Private, consistent with the existing PhilHealth sector convention. Match only existing `z && h` records by unique normalized exact name and municipality. Normalization removes punctuation, corporate suffixes, accents, and AND/&, and normalizes CITY OF/CITY locality wording. No fuzzy automatic matches. Sixty exact normalized matches and three explicitly reviewed Manila district aliases (identical names; district versus district, Manila). Every result records source page, row, name, municipality, method, and confidence in `match-audit.json`; aliases are pinned to source row/name/locality in `reviewed-matches.json`. Unmatched or ambiguous hospitals remain unknown and render no context.
+- Coverage: **PhilHealth-accredited hospitals only**; context for all 63 existing Z Benefits hospitals (transplant and/or peritoneal dialysis); zero added markers. The nine Z Benefits nonhospital records and freestanding clinic records receive no added context. A hospital record is not proof of dialysis; no new service claims are made.
+- Blocked source: [DOH National Health Facility Registry active facilities](https://nhfr.doh.gov.ph/VActivefacilitiesList) returned HTTP 403 (Cloudflare “Attention Required!”) on December 2, 2026. No bypass, mirror, or proxy was used; no NHFR data is included. Response status/headers are cached with session cookies removed.
+- Known gaps: no NHFR cross-check; no inference of current classification beyond the source date, service availability, staffing, or dialysis capacity. Source category and ownership describe the hospital, not a dialysis unit. The pre-existing Z Benefits badges remain attributed to their contracted-facility source; this separately labeled context uses the accredited-hospital list.
+- Delivery/performance: a separate 4.4 KB same-origin static JSON is requested only when a Z Benefits hospital card first opens. Cached cards render synchronously; a shared immutable request is reused across hospital selections, and detached-card checks suppress stale updates. No spatial calculations, geometry, layers, routing, geocoding, or additional map markers. Map credits appear when hospital context is displayed; About this list includes the source/date and PhilHealth-only coverage. Uses existing small text/button components and theme tokens.
+
+## Estimated travel access (item 14) — not built
+
+openrouteservice must run locally with Docker. Docker is not installed on this Mac, so the item stopped as instructed; no system software was installed without asking.
+
+Planned later, not built: 30/60/90-minute driving-car isochrones toward centers with building-level coordinates only, with ferries excluded. Also planned later and not built: population within reach, and areas beyond 60 minutes from any listed HD center. Any such analysis must disclose the missing hospital-based units. No travel polygons are generated or requested by the locator.

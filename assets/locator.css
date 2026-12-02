@@ -291,3 +291,17 @@ html[data-shade="epaper"] .lc-transport-legend i{background:#222!important;color
 .lc-fa-badge{margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--soft);color:var(--text)}
 .lc-fa-badge p{margin:8px 0 0}
 /* End financial assistance layer */
+/* hospital-context layer */
+.lc-hospital-context .lc-small { color: var(--muted); }
+.lc-hospital-context:empty { display: none; }
+/* end hospital-context layer */
+
+/* Shared optional-layer control layout. Each active layer owns its legend. */
+.lc-layers{display:flex;flex-direction:column;gap:8px}
+.lc-layer{margin:0;min-width:0}
+.lc-layer>div{margin-top:6px}
+.lc-layer>.lc-chip{min-height:44px}
+.lc-transport-card[hidden]{display:none}
+.lc-layer:has(>#lc-pop-toggle){order:1}
+.lc-layer:has(>#lc-transport-toggle){order:2}
+.lc-layer:has(>#lc-fa-toggle){order:3}

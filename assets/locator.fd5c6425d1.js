@@ -32,6 +32,8 @@
     hd: $("lc-hd"), zkt: $("lc-zkt"), zpd: $("lc-zpd")
   };
 
+  // Hospital context: card callbacks keep optional context out of the core data.
+  var cardCallbacks = [];
   var META = null, ZMETA = null, ALL = [], ZALL = [], EVERY = [], BYID = {}, today = todayIso();
   var state = { q: "", region: "", prov: "", muni: "", sector: "", year: "", prec: "", here: null, nearMode: false,
                 areaOnly: false, results: [], selected: null, stack: null, hd: true, kt: true, pd: true };
@@ -352,6 +354,8 @@
       (c.z ? "" : '<span class="lc-acc">' + esc(accText(c)) + "</span>") + "</p>" +
       (c.z ? '<p class="lc-zlabel"><i class="lc-zk ' + (hasKT(c) ? "kt" : "pd") + '" aria-hidden="true"></i>' + esc(zLabel(c)) + "</p>" +
              '<p class="lc-znote">' + esc(zNote(c)) + "</p>" : "") +
+      // Hospital context: only existing Z Benefits hospital cards get a slot.
+      (c.z && c.h ? '<div class="lc-hospital-context" id="lc-hospital-context"></div>' : '') +
       '<p class="lc-addr">' + esc(address(c)) + "</p>" + dist +
       '<p class="lc-prec ' + (isPrecise(c) ? "ok" : "approx") + '">' + esc(precText(c)) + "</p>" +
       (c.k ? '<p class="lc-knote">' + esc(c.k) + "</p>" : "") + twin +
@@ -385,6 +389,8 @@
     // Transport layer: card extension; data is requested only after opt-in.
     el.card.insertAdjacentHTML("beforeend", '<div class="lc-grp lc-transport-card"></div>');
     window.dispatchEvent(new CustomEvent("rcm:locator-card", { detail: c }));
+    // Hospital context: render cached details synchronously; first request is deferred.
+    cardCallbacks.forEach(function (fn) { fn(c); });
     el.card.hidden = false;
     el.panel.classList.add("lc-has-card");
     setSheet(phoneMq.matches ? "full" : null);
@@ -608,11 +614,25 @@
       var sources = (map.getStyle() || {}).sources || {};
       var supplied = Object.keys(sources).some(function (key) { var source = map.getSource(key);
         return /openstreetmap/i.test((source && source.attribution) || sources[key].attribution || ""); });
-      var credits = [CFG.attribution].concat(supplied ? [] : [BASEMAP.credit], overlayCredits);
+      var sourceCredits = Object.keys(sources).map(function (key) {
+        var source = map.getSource(key);
+        return (source && source.attribution) || sources[key].attribution || "";
+      }).filter(Boolean);
+      var osmSeen = false;
+      var credits = [CFG.attribution].concat(supplied ? [] : [BASEMAP.credit], sourceCredits, overlayCredits).map(function (credit) {
+        return credit.replace(/(?:©\s*)?<a\b[^>]*href=["'][^"']*openstreetmap\.org[^"']*["'][^>]*>.*?<\/a>(?:\s*\(ODbL\))?/gi, function (link) {
+          if (osmSeen) return "";
+          osmSeen = true; return link;
+        });
+      }).filter(function (credit, i, all) { return credit && all.indexOf(credit) === i; });
       var text = JSON.stringify(credits);
       if (attrib && text === attribText) return;
       if (attrib) map.removeControl(attrib);
       attrib = new window.maplibregl.AttributionControl({ compact: true, customAttribution: credits });
+      // Custom list includes source credits; prevent MapLibre from adding them twice.
+      attrib._updateAttributions = function () {
+        if (this._innerContainer) this._innerContainer.innerHTML = credits.join(" | ");
+      };
       map.addControl(attrib, "bottom-right");
       attribText = text;
     });
@@ -623,6 +643,8 @@
     overlayCallbacks.forEach(function (fn) { fn(map); });
   }
   window.RCMLocator = { map: function () { return map; }, setOverlayCredit: setOverlayCredit,
+    // Hospital context extension; independent of map availability.
+    onCard: function (fn) { cardCallbacks.push(fn); if (state.selected && BYID[state.selected]) fn(BYID[state.selected]); },
     onLayers: function (fn) { overlayCallbacks.push(fn); if (map && mapReady) { fn(map); topLayers(); } } };
 
   // POPCEN overlay: no source, archive header or tiles are requested before opt-in.
@@ -697,13 +719,13 @@
     var slot = $("lc-layers");
     slot.hidden = false;
     // Financial assistance integration: preserve independently registered layer controls.
-    slot.insertAdjacentHTML("beforeend", '<button type="button" class="lc-chip" id="lc-pop-toggle" aria-pressed="false" aria-controls="lc-pop-options">Population</button>' +
+    slot.insertAdjacentHTML("beforeend", '<div class="lc-layer"><button type="button" class="lc-chip" id="lc-pop-toggle" aria-pressed="false" aria-controls="lc-pop-options">Population</button>' +
       '<div id="lc-pop-options" hidden><div class="lc-pop-switch" role="group" aria-label="Population view">' +
       '<button type="button" class="lc-chip" id="lc-pop-ratio" aria-pressed="true">People per clinic</button>' +
       '<button type="button" class="lc-chip" id="lc-pop-total" aria-pressed="false">Population</button></div>' +
       '<div id="lc-pop-legend" class="lc-pop-legend" aria-label="Population legend"></div>' +
       '<p class="lc-pop-note">A rough guide to access, not a measure of need. Clinics near borders also serve neighboring areas. Counts clinics, not machines or slots.</p>' +
-      '<button type="button" class="lc-linkbtn" id="lc-pop-center">Area at map center</button></div>');
+      '<button type="button" class="lc-linkbtn" id="lc-pop-center">Area at map center</button></div></div>');
     function place() { (phoneMq.matches ? el.bar : el.map.parentNode).appendChild(slot); }
     place(); phoneMq.addEventListener("change", place);
     $("lc-pop-toggle").addEventListener("click", function () {

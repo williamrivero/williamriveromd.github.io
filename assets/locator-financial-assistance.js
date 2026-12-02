@@ -157,7 +157,7 @@
     if (!slot || document.getElementById("lc-fa-toggle")) return;
     slot.hidden = false;
     var wrapper = document.createElement("div");
-    wrapper.className = "lc-fa";
+    wrapper.className = "lc-layer lc-fa";
     wrapper.innerHTML = '<button type="button" class="lc-chip" id="lc-fa-toggle" aria-pressed="false" aria-controls="lc-fa-options">Financial assistance</button>' +
       '<div id="lc-fa-options" hidden><div class="lc-pop-legend" aria-label="Financial assistance legend">' +
       '<span><i class="lc-fa-key dswd"></i>DSWD office</span><span><i class="lc-fa-key pcso"></i>PCSO branch</span>' +
