@@ -158,3 +158,20 @@ body.kp-lora main .ref-section{display:block!important}
 @media(min-width:761px) and (max-height:760px){.journey-ready:not(.journey-reading) .journey-story{max-height:calc(100svh - 140px);padding-top:120px}body.kp-lora .journey-act h3{font-size:38px}body.kp-lora .act-week{margin-top:16px}.journey-ready:not(.journey-reading) .act-takeaway{margin-top:20px}}
 
 .journey-overlap a{pointer-events:auto}
+
+/* One animation clock owns scrolling in playback, including Safari/iPadOS. */
+html.journey-playing,html.journey-playing body{scroll-behavior:auto!important;scroll-snap-type:none!important}
+.journey-guide{position:fixed;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;z-index:180;pointer-events:none;background:#fff5d3;box-shadow:0 0 9px 3px #e9d8a8a0,0 0 27px 10px #77cfc344;opacity:0;transition:opacity .6s ease;will-change:transform}
+.journey-guide::after{content:'';position:absolute;inset:-9px;border:1px solid #d3e8cc44;border-radius:50%;animation:guide-breathe 3s ease-in-out infinite}
+html.journey-playing .journey-guide{opacity:1}
+@keyframes guide-breathe{50%{transform:scale(1.3);opacity:.25}}
+.journey-playback-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.journey-ready:not(.journey-reading) .journey-act.is-leaving{animation:none!important;opacity:0;transform:translateY(-5px);transition:opacity .14s ease,transform .14s ease}
+.journey-ready:not(.journey-reading) .journey-act.is-active:not(.is-leaving){animation:act-arrive .38s cubic-bezier(.22,1,.36,1) both}
+html.journey-reading body.kp-lora .journey-tools #cinema-btn{display:block!important}
+@media(prefers-reduced-motion:reduce){body.kp-lora .journey-tools #cinema-btn{display:block!important}.journey-guide{display:none!important}}
+/* vh fallbacks keep the pinned tour usable on older iPadOS versions. */
+.journey-ready:not(.journey-reading) body.kp-lora .origins-arc{height:600vh;height:600svh}
+.journey-ready:not(.journey-reading) body.kp-lora .origins-pin{height:100vh;height:100svh}
+@media(max-width:760px){.journey-ready:not(.journey-reading) body.kp-lora .origins-arc{height:610vh;height:610svh}}
+@media print{.journey-guide{display:none!important}}

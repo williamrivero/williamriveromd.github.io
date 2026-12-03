@@ -1306,6 +1306,9 @@ by the deck page and the dialog.
 
 ## Immersive physiology introduction (Module 0, Dec 3 2026)
 
+Playback: `assets/kidney-journey-playback.js` owns a single absolute, time-based scroll clock. `journey-playing` must override CSS smooth scrolling; relative scrollBy requests can stall on iPadOS. Start expands all lesson details, includes all 15 plates and every following section, and uses reading holds between eased moves. Browser-bar height changes must not pause playback. The guiding light shares the same clock, stays decorative, and is hidden for reduced motion. Run `node tests/kidney-journey-playback.cjs`.
+
+
 Content revision: keep the four nephron processes distinct (filtration, reabsorption, secretion, excretion), show approximate adult volumes as teaching values, and qualify nephron-number variability. The full 20-function library remains linked as optional depth. The calculator in `assets/kidney-physiology-calculator.js` never estimates GFR from age alone or predicts urine volume: it uses creatinine/age/sex or a clearly fictional eGFR 100 example, and all volume arithmetic stays indexed per 1.73 m². Run `node tests/kidney-physiology-calculator.cjs` after changes. Keep visible FAQs and FAQPage JSON-LD synchronized.
 
 

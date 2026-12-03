@@ -28,7 +28,8 @@
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
   const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
   let reading=false,paused=false,active=-1,frame=0,lastTime=0,progress=0;
-  let playing=false,playFrame=0,playTime=0;
+  let playing=false;
+  let player=null,captionTimer=0,shownAct=-1;
   let pref=null;
   try{pref=localStorage.getItem('kidney-physiology-mode');}catch(e){}
   const urlMode=new URLSearchParams(location.search).get('mode');
@@ -47,7 +48,8 @@
   // Start without hidden content; only opt into pinned storytelling once wired.
   root.classList.add('journey-ready');
   setMode(urlMode==='lite'||(urlMode!=='full'&&pref==='lite'));
-  reduced.addEventListener('change',()=>setMode(reading));
+  if(reduced.addEventListener)reduced.addEventListener('change',()=>setMode(reading));
+  else if(reduced.addListener)reduced.addListener(()=>setMode(reading));
   const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
     if(e.isIntersecting){e.target.classList.add('in');observer.unobserve(e.target);}
   }),{threshold:.10});
@@ -72,8 +74,14 @@
   });
   function setActive(i){
     if(i===active)return;
-    active=i;
-    acts.forEach((act,j)=>{act.classList.toggle('is-active',j===i);act.setAttribute('aria-hidden',String(!reading&&j!==i));});
+    active=i;clearTimeout(captionTimer);
+    const reveal=()=>{
+      acts.forEach((act,j)=>{act.classList.remove('is-leaving');act.classList.toggle('is-active',j===i);act.setAttribute('aria-hidden',String(!reading&&j!==i));});
+      shownAct=i;
+    };
+    // Fade out first, then bring the new text in: labels never overlap.
+    if(shownAct>=0&&!reading&&!paused&&!reduced.matches){acts[shownAct].classList.add('is-leaving');captionTimer=setTimeout(reveal,140);}
+    else reveal();
     stageButtons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
     document.getElementById('journey-stage-title').textContent=names[i];
   }
@@ -94,30 +102,86 @@
     if(paused)stopPlayback();
     schedule();
   });
-  function stopPlayback(){
-    playing=false;cancelAnimationFrame(playFrame);playFrame=0;playTime=0;
-    playButton.setAttribute('aria-pressed','false');
-    document.getElementById('cinema-label').textContent='Play journey';
+  const guide=document.createElement('div');
+  guide.className='journey-guide';guide.setAttribute('aria-hidden','true');document.body.appendChild(guide);
+  const announcement=document.createElement('span');announcement.className='journey-playback-status';announcement.setAttribute('role','status');document.querySelector('.journey-tools').appendChild(announcement);
+  let orbX=0,orbY=0,announced='';
+  const viewport=()=>window.innerHeight;
+  const maxScroll=()=>Math.max(0,root.scrollHeight-viewport());
+  const sectionY=el=>Math.max(0,Math.min(maxScroll(),el.getBoundingClientRect().top+window.scrollY-115));
+  function organPoint(stage){
+    const paths=[trunk,branches[3]||trunk,branches[branches.length-4]||trunk,vessels[0],vessels[1]];
+    const path=paths[stage],point=path.getPointAtLength(path.getTotalLength()*.72),svg=path.ownerSVGElement;
+    const p=svg.createSVGPoint();p.x=point.x;p.y=point.y;
+    const matrix=path.getScreenCTM();return matrix?p.matrixTransform(matrix):{x:innerWidth*.3,y:viewport()*.4};
   }
-  function playTick(time){
-    if(!playing)return;
-    if(playTime){const speed=innerHeight*.10;scrollBy(0,Math.min(time-playTime,50)/1000*speed);}
-    playTime=time;
-    const end=document.querySelector('.capabilities').getBoundingClientRect().top;
-    if(end<=110){stopPlayback();return;}
-    playFrame=requestAnimationFrame(playTick);
+  function buildStops(){
+    const stops=[];
+    function addElement(el,label,dwell=6500){
+      stops.push({label,dwell,y:()=>sectionY(el),guidePoint:()=>{const r=el.getBoundingClientRect();return{x:Math.max(18,r.left+14),y:Math.max(133,Math.min(viewport()-135,r.top+35))};}});
+    }
+    const sections=[...document.querySelectorAll('main > section')];
+    sections.forEach(section=>{
+      if(section.classList.contains('origins')){
+        addElement(section.querySelector('.origins-intro')||section,'Development begins',7000);
+        acts.forEach((act,i)=>stops.push({label:names[i],dwell:9000,y:()=>reading?sectionY(act):Math.max(0,arc.getBoundingClientRect().top+window.scrollY+(arc.offsetHeight-viewport())*i/4),guidePoint:()=>reading?{x:24,y:150}:organPoint(i)}));
+        const atlas=section.querySelector('.development-atlas');
+        if(atlas?.open)[...atlas.querySelectorAll('figure')].forEach((figure,i)=>addElement(figure,'Development plate '+(i+1),8000));
+        return;
+      }
+      const title=section.querySelector('h1,h2,h3')?.textContent.trim().replace(/\s+/g,' ')||'Further reading';
+      addElement(section,title,section.matches('.hero')?3500:6000);
+      // Tall sections get additional reading positions; every card and lower paragraph is visited.
+      const height=section.getBoundingClientRect().height,step=Math.max(260,viewport()*.65);
+      for(let offset=step;offset<height-viewport()*.5;offset+=step){
+        const position=offset;
+        stops.push({label:title,dwell:6000,y:()=>Math.min(maxScroll(),sectionY(section)+position),guidePoint:()=>({x:Math.max(20,section.getBoundingClientRect().left+28),y:155})});
+      }
+    });
+    const current=window.scrollY;
+    if(player?.getState()==='finished'||current>=maxScroll()-160)return stops;
+    // Start or resume from the reader's current location, never jumping backwards.
+    return stops.filter((stop,i)=>i===0&&current<160||stop.y()>=current-45);
   }
-  playButton.addEventListener('click',()=>{
-    if(playing){stopPlayback();return;}
-    if(reading||reduced.matches)return;
-    if(paused){paused=false;root.classList.remove('motion-paused');pauseButton.textContent='Pause motion';pauseButton.setAttribute('aria-pressed','false');}
-    const end=document.querySelector('.capabilities').getBoundingClientRect().top;
-    if(end<=110)scrollTo({top:0,behavior:'instant'});
-    playing=true;playButton.setAttribute('aria-pressed','true');document.getElementById('cinema-label').textContent='Stop journey';playFrame=requestAnimationFrame(playTick);
+  function stopPlayback(){if(player)player.pause();}
+  player=window.KidneyJourneyPlayback.createPlayer({
+    getStops:buildStops,reduced:()=>reduced.matches||epaper,
+    onState:({state,stop})=>{
+      playing=state==='playing';root.classList.toggle('journey-playing',playing);
+      playButton.setAttribute('aria-pressed',String(playing));
+      document.getElementById('cinema-label').textContent=playing?'Pause journey':state==='paused'?'Resume journey':state==='finished'?'Replay journey':'Start journey';
+      playButton.setAttribute('aria-label',playing?'Pause automatic journey':state==='paused'?'Resume automatic journey':state==='finished'?'Replay the complete journey':'Start automatic journey through every stage and section');
+      if(stop&&playing&&(announced!==stop.label||announcement.textContent==='Journey paused')){announced=stop.label;announcement.textContent='Journey: '+stop.label;}
+      else if(!playing)announcement.textContent=state==='finished'?'Journey complete':'Journey paused';
+    },
+    onFrame:({stop,dt,time})=>{
+      if(reduced.matches||epaper)return;
+      const point=stop.guidePoint();
+      const blend=1-Math.exp(-dt/300),x=Math.max(16,Math.min(innerWidth-20,point.x)),y=Math.max(120,Math.min(viewport()-100,point.y));
+      orbX+=(x-orbX)*blend;orbY+=(y-orbY)*blend;
+      const drift=Math.sin(time/1800)*3;
+      guide.style.transform='translate3d('+orbX.toFixed(2)+'px,'+(orbY+drift).toFixed(2)+'px,0)';
+    }
   });
-  ['wheel','touchstart','pointerdown','keydown'].forEach(name=>window.addEventListener(name,e=>{
+  playButton.addEventListener('click',()=>{
+    if(playing){player.pause();return;}
+    if(paused){paused=false;root.classList.remove('motion-paused');pauseButton.textContent='Pause motion';pauseButton.setAttribute('aria-pressed','false');}
+    const button=playButton.getBoundingClientRect();orbX=button.left+button.width/2;orbY=button.top;guide.style.transform='translate3d('+orbX+'px,'+orbY+'px,0)';
+    // Expand the complete lesson before measuring it; all plates, answers, and sources join the tour.
+    document.querySelectorAll('main details').forEach(details=>details.open=true);
+    player.start(buildStops());
+  });
+  playButton.setAttribute('aria-label','Start automatic journey through every stage and section');
+  document.getElementById('cinema-label').textContent='Start journey';
+  // Touching Start must not cancel its own click. Real interaction elsewhere pauses playback.
+  ['wheel','touchstart','pointerdown'].forEach(name=>window.addEventListener(name,e=>{
     if(!playButton.contains(e.target))stopPlayback();
   },{passive:true}));
+  window.addEventListener('keydown',e=>{
+    if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End','Escape',' '].includes(e.key)&&!playButton.contains(e.target))stopPlayback();
+  });
+  // iPadOS resizes the visual viewport as its browser bars collapse during scrolling.
+  // Targets are live geometry functions, so playback adapts without pausing itself.
   function render(p,inArc,hero){
     const stage=clamp(p*4,0,4);
     setActive(Math.round(stage));
