@@ -18,8 +18,9 @@
     return typeof value === 'string' && value.trim() !== '' &&
       !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
   }
-  var result = document.getElementById("nc-result");
-  var form = document.getElementById("nc-quiz");
+  var CUSTOM = window.RCM_CUSTOM_CURRICULUM || null;
+  var result = document.getElementById(CUSTOM ? "custom-cert-result" : "nc-result");
+  var form = document.getElementById(CUSTOM ? "custom-cert-form" : "nc-quiz");
   if (!result || !form) return;
 
   var PASS = 0.8;
@@ -57,7 +58,7 @@
   }
   var API = "/api/certs", VERIFY = "https://renalcarematters.com/verify?c=";
   var me = document.currentScript;
-  var STUDY_MIN = me ? +me.getAttribute("data-study-min") || 0 : 0;
+  var STUDY_MIN = CUSTOM ? Object.values(CUSTOM.assignment.readMinutes).reduce(function(n,m){return n+m;},0) : (me ? +me.getAttribute("data-study-min") || 0 : 0);
 
   /* ---------- timed examination (Dr. Rivero, Nov 27 2026): one minute per question ----------
    * The questions stay hidden until "Start the examination". The clock runs from Start; at 0 every unanswered question
@@ -120,7 +121,7 @@
       Array.prototype.forEach.call(form.querySelectorAll(".rcm-x-none"), function (o) { o.remove(); });
     }
   });
-  lock();
+  if (!CUSTOM) lock();
   function hm(min) {
     var h = Math.floor(min / 60), m = min % 60;
     return (h ? h + (h === 1 ? " hour" : " hours") : "") + (h && m ? " " : "") + (m ? m + " minutes" : "");
@@ -132,11 +133,13 @@
 
   // Track name: the last link in the breadcrumb (the track hub), e.g. "Dialysis Technician".
   function trackName() {
+    if (CUSTOM) return CUSTOM.title;
     var links = document.querySelectorAll(".nc-bar a");
     var a = links[links.length - 1];
     return a && a.getAttribute("href") !== "./" ? txt(a) : txt(document.querySelector("h1"));
   }
   function moduleCount() {
+    if (CUSTOM) return CUSTOM.modules.length;
     var given = me ? +me.getAttribute("data-modules") || 0 : 0;   // module pages counted by the patcher
     if (given) return given;
     var n = 0;
@@ -160,9 +163,10 @@
 
   /* ---------- module quiz progress (recorded by academy-progress.js on each module page) ---------- */
   var PKEY = "rcm-cert-progress";
-  var TRACK = location.pathname.split("/").pop().replace(/\.html$/, "").replace(/-final-exam$/, "");
+  var TRACK = CUSTOM ? CUSTOM.track : location.pathname.split("/").pop().replace(/\.html$/, "").replace(/-final-exam$/, "");
   var MODS = [];
   try { MODS = JSON.parse((document.getElementById("rcm-cert-modules") || {}).textContent || "[]"); } catch (e) {}
+  if (CUSTOM) MODS = CUSTOM.modules;
   function pload() { try { return JSON.parse(localStorage.getItem(PKEY) || "{}") || {}; } catch (e) { return {}; } }
   function psave(o) { try { localStorage.setItem(PKEY, JSON.stringify(o)); } catch (e) {} }
   // Module results the course script remembered on this device before the certificate existed.
@@ -186,7 +190,10 @@
   function progress() {
     var t = pload()[TRACK] || {}, tm = times(), done = 0, secs = 0;
     var list = MODS.map(function (m) {
-      var r = t[m[0]], sec = +tm[m[0]] || 0; if (r && r.p) done++; secs += sec;
+      var r = t[m[0]], sec = +tm[m[0]] || 0;
+      if (CUSTOM && r && (!Number.isInteger(r.s) || !Number.isInteger(r.t) || r.t < 1 || r.s < Math.ceil(r.t * 0.8) || r.s < (m[3] || 0))) r = null;
+      if (CUSTOM && sec < CUSTOM.assignment.readMinutes[m[0]] * 60) r = null;
+      if (r && r.p) done++; secs += sec;
       return { nn: m[0], title: m[1], href: m[2], r: r, sec: sec };
     });
     return { list: list, done: done, total: list.length, all: !list.length || done === list.length, exam: t._exam || null, secs: secs };
@@ -418,9 +425,16 @@
     ctx.fillStyle = INK; ctx.font = "400 30px " + SANS;
     var what = "and passed its end-of-course examination with " + d.score + " of " + d.total + " best answers (" +
       Math.round(100 * d.score / d.total) + "%)" + (d.examMin ? " in " + d.examMin + (d.examMin === 1 ? " minute." : " minutes.") : ".");
+    if (CUSTOM) what = "and met the reading requirements and passed its custom final test (" + d.score + "/" + d.total + ", " + Math.round(100*d.score/d.total) + "%).";
     wrap(ctx, what, W / 2, 856, 1420, 42);
-    if (d.score / d.total >= DISTINCTION) {
+    if (!CUSTOM && d.score / d.total >= DISTINCTION) {
       ctx.fillStyle = GOLD; ctx.font = "italic 700 34px " + SERIF; ctx.fillText("— with Distinction —", W / 2, 904);
+    }
+
+    if (CUSTOM) {
+      ctx.font = "500 23px " + SANS;
+      fit(ctx, "Assigned by: " + CUSTOM.assignedBy + (CUSTOM.facility ? " · " + CUSTOM.facility : ""), 1500, 23, "500", SANS);
+      ctx.fillText("Assigned by: " + CUSTOM.assignedBy + (CUSTOM.facility ? " · " + CUSTOM.facility : ""), W / 2, 904);
     }
 
     // bottom left: date and study time
@@ -463,7 +477,7 @@
 
     // fine print
     ctx.fillStyle = MUTED; ctx.font = "400 20px " + SANS;
-    wrap(ctx, "Self-study certificate of completion, issued on passing the online end-of-course examination. Not CPD-accredited. " +
+    wrap(ctx, (CUSTOM ? "Completion of selected modules only; not the full Academy track. Not CPD-accredited. " : "Self-study certificate of completion, issued on passing the online end-of-course examination. Not CPD-accredited. ") +
       "Competence is demonstrated on the learner's own unit and signed off by a preceptor." +
       (qr ? " Verify at renalcarematters.com/verify." : ""), W / 2, 1252, 1480, 30);
   }
@@ -514,12 +528,14 @@
     // who and what
     ctx.fillStyle = INK; ctx.font = "italic 700 40px " + SERIF; ctx.fillText(d.name, W / 2, 334);
     ctx.fillStyle = MUTED; ctx.font = "500 24px " + SANS;
-    ctx.fillText(d.track + " · " + pr.total + "-module self-study course" +
-      (pr.secs ? " · time on module pages: " + dur(pr.secs) : "") + (d.studyMin ? " (estimated " + d.studyMin + " min)" : ""), W / 2, 372);
+    var recordTitle = d.track + " · " + pr.total + "-module self-study course" +
+      (pr.secs ? " · time on module pages: " + dur(pr.secs) : "") + (d.studyMin ? " (estimated " + d.studyMin + " min)" : "");
+    fit(ctx, recordTitle, W - 240, 24, "500", SANS); ctx.fillText(recordTitle, W / 2, 372);
     ctx.fillStyle = INK; ctx.font = "600 25px " + SANS;
     var ex = pr.exam;
     var summary = pr.done + " of " + pr.total + " module quizzes passed · End-of-course examination: " +
       (ex ? ex.s + " of " + ex.t + " (" + Math.round(100 * ex.s / ex.t) + "%), " + shortDate(ex.d) + (ex.m ? ", " + ex.m + " min" : "") : "not yet passed");
+    if (CUSTOM) summary = pr.done + " of " + pr.total + " selected modules completed · Custom final test: " + d.score + "/" + d.total + " · Version " + CUSTOM.id.slice(0, 12);
     fit(ctx, summary, W - 300, 25, "600", SANS); ctx.fillText(summary, W / 2, 414);
 
     // table: one column up to 16 modules, two columns beyond
@@ -530,7 +546,7 @@
       ctx.fillStyle = NAVY; ctx.fillRect(cx, top, cw, 38);
       ctx.fillStyle = "#ffffff"; ctx.font = "700 17px " + SANS; ctx.textAlign = "left";
       ctx.fillText("MODULE", cx + 14, top + 25);
-      ctx.textAlign = "right"; ctx.fillText("TIME", cx + cw - 286, top + 25); ctx.fillText("QUIZ", cx + cw - 196, top + 25);
+      ctx.textAlign = "right"; ctx.fillText(CUSTOM ? "READ / MIN" : "TIME", cx + cw - 286, top + 25); ctx.fillText("QUIZ", cx + cw - 196, top + 25);
       ctx.fillText(done ? "PASSED ON" : "STATUS", cx + cw - 14, top + 25);
       for (var i = 0; i < per; i++) {
         var m = pr.list[c * per + i]; if (!m) break;
@@ -543,7 +559,7 @@
         ctx.textAlign = "left"; ctx.fillStyle = INK; ctx.font = "600 " + fs + "px " + SANS;
         var label = ellipsize(ctx, +m.nn + ". " + m.title, cw - 420); ctx.fillText(label, cx + 44, ty);
         ctx.textAlign = "right"; ctx.font = "500 " + fs + "px " + SANS; ctx.fillStyle = m.sec ? INK : MUTED;
-        ctx.fillText(dur(m.sec), cx + cw - 286, ty);
+        ctx.fillText(CUSTOM ? Math.floor(m.sec/60) + " / " + CUSTOM.assignment.readMinutes[m.nn] + "m" : dur(m.sec), cx + cw - 286, ty);
         ctx.font = "600 " + fs + "px " + SANS; ctx.fillStyle = ok ? INK : MUTED;
         ctx.fillText(r ? r.s + "/" + r.t : "—", cx + cw - 196, ty);
         ctx.fillStyle = ok ? INK : r ? "#b45309" : MUTED; ctx.font = (ok ? "500 " : "italic 500 ") + fs + "px " + SANS;
@@ -559,6 +575,7 @@
         "Competence is demonstrated on the learner's own unit and signed off by a preceptor." + (d.verified ? " Verify at renalcarematters.com/verify." : "")
       : "Progress record printed " + d.date + ". This is not a certificate of completion: the certificate is issued only after every module quiz " +
         "and the end-of-course examination are passed. Results and active time on each module page are recorded on the learner's device.";
+    if (CUSTOM) foot = (CUSTOM.assignment.completeBy ? "Assigned completion date: " + isoText(CUSTOM.assignment.completeBy) + ". " : "") + "Curriculum " + CUSTOM.id.slice(0,12) + ". Minimum time: 238 words/minute plus 15 seconds per instructional image. Selected modules only; not the full track. Results and active time are recorded in the learner’s browser. Not CPD-accredited; practical competence requires separate assessment.";
     var qr = done && d.verified ? qrMatrix(VERIFY + d.code) : null;
     wrap(ctx, foot, qr ? W / 2 - 80 : W / 2, 1250, qr ? 1460 : 1640, 28);
     if (qr) {
@@ -686,7 +703,10 @@
       if (!c || !c.ready) return null;
       return fetch(API, {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: d.name, track: d.track, exam: location.pathname.split("/").pop().replace(/\.html$/, ""),
+        body: JSON.stringify({ name: d.name, track: d.track, exam: CUSTOM ? "custom-curriculum" : location.pathname.split("/").pop().replace(/\.html$/, ""),
+          curriculum: CUSTOM ? CUSTOM.assignment : undefined,
+          final_test: CUSTOM ? CUSTOM.exam() : undefined,
+          results: CUSTOM ? progress().list.map(function(m) { return {id:m.nn, score:m.r.s, total:m.r.t, passed:m.r.p, date:m.r.d,seconds:m.sec}; }) : undefined,
           modules: d.modules, modules_passed: progress().done, active_min: Math.round(progress().secs / 60), score: d.score, total: d.total, exam_min: d.examMin, study_min: d.studyMin,
           turnstile: tsToken(), website: "" })
       }).then(function (r) { return r.json().then(function (j) { return r.ok ? j : { error: j.error || "server" }; }); });
@@ -719,6 +739,10 @@
       '<small>To make the certificate verifiable, your name, the track, the date and your score are saved with its code on ' +
       'renalcarematters.com; anyone who scans its QR code sees them. To have your record removed, use Report a correction ' +
       'on any guide. This is a self-study certificate, not CPD units.</small>';
+    if (CUSTOM) {
+      panel.querySelector("h3").textContent = "You completed your custom curriculum";
+      panel.querySelector(".rcm-cert-hd + p").textContent = "Reading-time requirements, " + CUSTOM.modules.length + " selected module assessment(s), and the custom final test passed. Enter your name to make your certificate of completion and module-results record.";
+    }
     (host || result).appendChild(panel);
     celebrate(panel);
     var input = panel.querySelector("input"), btn = panel.querySelector("button"), msg = panel.querySelector(".rcm-cert-msg");
@@ -739,9 +763,10 @@
           say(""); d.code = j.code; d.verified = true; d.date = isoText(j.issued); openCert(d); return;
         }
         if (j && j.error === "human_check") { say("Please complete the human check above, then tap Make my certificate again."); return; }
+        if (CUSTOM && j && ["reading_time","modules","final_test","not_passed","bad_request","curriculum"].indexOf(j.error) >= 0) { say("The completion requirements could not be verified. Refresh your progress and check the reading, quiz and final-test requirements before trying again."); return; }
         if (j && j.error === "limit") say("Too many certificates from this connection today, so this copy is not registered for verification.");
         else say("Could not reach the site to register the certificate, so this copy has no QR code. Connect to the internet and tap again for a verifiable one.");
-        code(name, track, t.iso, p.score, p.total).then(function (c) { d.code = c; d.verified = false; openCert(d); });
+        code(name, track + (CUSTOM ? "|" + CUSTOM.id : ""), t.iso, p.score, p.total).then(function (c) { d.code = c; d.verified = false; openCert(d); });
       });
     }
     btn.addEventListener("click", go);
@@ -903,6 +928,22 @@
 
   function offer(p, host) {
     if (progress().all) showPanel(p, host); else showLocked(p, host);
+  }
+
+  if (CUSTOM) {
+    function refreshCustom() {
+      var pr = progress();
+      var ex = CUSTOM.exam();
+      if (!pr.total || !pr.all || !ex || !ex.passed) { if (panel) { panel.remove(); panel = null; } return; }
+      if (panel) return;
+      examMin = ex.minutes;
+      showPanel({score:ex.score,total:ex.total}, result);
+    }
+    refreshCustom();
+    window.addEventListener("storage", refreshCustom);
+    window.addEventListener("rcm-curriculum-progress", refreshCustom);
+    document.addEventListener("visibilitychange", function(){if(!document.hidden) refreshCustom();});
+    return;
   }
 
   /* Watch the examination result: offer the certificate after a pass, remove it when a new set is drawn. */

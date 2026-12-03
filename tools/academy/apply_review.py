@@ -108,7 +108,7 @@ def build_page():
 def wanted(name, text):
     # every academy page except the emergency quick cards (a pop-up must not cover an action card) and the
     # placement pre-test pages (a drill would interrupt the test)
-    return name != "emergency-cards.html" and not name.endswith("-pretest.html")
+    return name not in ("emergency-cards.html", "custom-curriculum.html") and not name.endswith("-pretest.html")
 
 
 def main():

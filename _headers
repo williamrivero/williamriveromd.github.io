@@ -256,3 +256,11 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /brand/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+# Custom curriculum catalog changes; old versioned banks remain immutable.
+/data/academy-curricula/catalog.json
+  Cache-Control: no-cache
+/data/academy-curricula/bank.*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/academy-curriculum.*
+  Cache-Control: public, max-age=31536000, immutable

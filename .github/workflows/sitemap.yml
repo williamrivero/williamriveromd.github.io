@@ -92,6 +92,11 @@ jobs:
       - name: Atlas plate cards ("See it in the Atlas") in guides and Academy modules
         run: python3 patch_atlas_links.py
 
+      - name: Academy custom curricula and certificates
+        run: |
+          pip install --quiet beautifulsoup4
+          python3 tools/academy/apply_curriculum.py
+
       - name: Academy search index (Pagefind) + search dialog tag
         run: |
           pip install --quiet 'pagefind[extended]'
@@ -111,7 +116,7 @@ jobs:
 
       - name: Commit if changed
         run: |
-          if git diff --quiet -- sitemap.xml guides/search-index.json && git diff --quiet -- '*.html' && git diff --quiet -- assets/ guides/atlas-offline.json academy/schola-offline.json academy/pagefind journal-club/pagefind paratus images/atlas-thumbs && [ -z "$(git ls-files --others --exclude-standard assets/ academy/pagefind journal-club/pagefind paratus images/atlas-thumbs)" ]; then
+          if git diff --quiet -- sitemap.xml guides/search-index.json && git diff --quiet -- '*.html' && git diff --quiet -- assets/ data/academy-curricula functions-lib/curriculum-catalog.js guides/atlas-offline.json academy/schola-offline.json academy/pagefind journal-club/pagefind paratus images/atlas-thumbs && [ -z "$(git ls-files --others --exclude-standard assets/ data/academy-curricula academy/pagefind journal-club/pagefind paratus images/atlas-thumbs)" ]; then
             echo "sitemap.xml and search-index.json already in sync — nothing to commit."
             exit 0
           fi
@@ -119,6 +124,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add sitemap.xml guides/search-index.json 'guides/*.html' guides/calc-app.webmanifest guides/calc-sw.js guides/calc-offline-manifest.json guides/calc-search-index.json assets/
           git add -A -- '*.html'
+          git add -A data/academy-curricula functions-lib/curriculum-catalog.js
           git add latest_guides.json
           git add academy/schola-offline.json academy/schola-sw.js academy/schola.webmanifest
           git add guides/atlas-offline.json guides/atlas-sw.js guides/atlas.webmanifest

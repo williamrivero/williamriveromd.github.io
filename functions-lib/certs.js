@@ -29,6 +29,7 @@ export async function db(env) {
   for (const col of ["modules_passed", "active_min"]) {
     try { await env.REVIEWS_DB.prepare(`ALTER TABLE certificates ADD COLUMN ${col} INTEGER`).run(); } catch (e) { /* already there */ }
   }
+  try { await env.REVIEWS_DB.prepare("ALTER TABLE certificates ADD COLUMN curriculum TEXT").run(); } catch(e) { /* already there */ }
   return env.REVIEWS_DB;
 }
 
@@ -46,7 +47,11 @@ export function newCode(track, issued) {
 }
 
 export function publicRecord(r) {
+  let curriculum = null;
+  try { curriculum = r.curriculum ? JSON.parse(r.curriculum) : null; } catch(e) {}
+  if (curriculum && curriculum.final_test) { const {answers,...summary} = curriculum.final_test; curriculum = {...curriculum,final_test:summary}; }
   return {
+    curriculum,
     code: r.code, status: r.status, issued: r.issued, name: r.name, track: r.track, exam: r.exam,
     modules: r.modules, modules_passed: r.modules_passed, active_min: r.active_min, score: r.score, total: r.total, exam_min: r.exam_min, study_min: r.study_min,
   };

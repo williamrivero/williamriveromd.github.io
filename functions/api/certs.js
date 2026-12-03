@@ -6,6 +6,8 @@
 import { db, json, hashIp, clean, turnstileOk, PASS, manilaDate, newCode, publicRecord } from "../../functions-lib/certs.js";
 import { sendAlert, ADMIN_URL } from "../../functions-lib/notify.js";
 
+import { validateCurriculum } from "../../functions-lib/curriculum.js";
+
 const CODE_RE = /^RCA-[A-Z]{1,4}-\d{6}-[0-9A-F]{8}$/;
 
 export async function onRequestGet({ request, env }) {
@@ -36,14 +38,20 @@ export async function onRequestPost(context) {
   let b;
   try { b = await request.json(); } catch (e) { return json({ error: "bad_request" }, 400); }
   if (b.website) return json({ error: "bad_request" }, 400);                 // honeypot
+  if (String(b.exam || "").startsWith("custom-") && !b.curriculum) return json({error:"curriculum"},400);
+  let custom = null;
+  if (b.curriculum || b.exam === "custom-curriculum") {
+    try { custom = await validateCurriculum(b); } catch(e) { return json({error:e.message || "curriculum"},400); }
+    b = {...b,track:custom.track,exam:custom.exam,score:custom.score,total:custom.total,modules:custom.modules,modules_passed:custom.modules,active_min:custom.active_min,exam_min:custom.exam_min,study_min:custom.study_min};
+  }
   const name = clean(b.name, 70).replace(/\s+/g, " ");
   const track = clean(b.track, 120).replace(/\s+/g, " ");
   const exam = clean(b.exam, 120);
   if (name.length < 2 || !track || !/^[a-z0-9-]+-final-exam$/.test(exam)) return json({ error: "bad_request" }, 400);
   if (/https?:\/\/|www\.|[<>]/i.test(name + track)) return json({ error: "bad_request" }, 400);
-  const score = int(b.score, 0, 500), total = int(b.total, 1, 500);
+  const score = int(b.score, 0, custom ? 5000 : 500), total = int(b.total, 1, custom ? 5000 : 500);
   if (score == null || total == null || score > total || score / total < PASS) return json({ error: "not_passed" }, 400);
-  const modules = int(b.modules, 0, 200), modulesPassed = int(b.modules_passed, 0, 200), activeMin = int(b.active_min, 0, 100000), examMin = int(b.exam_min, 0, 1440), studyMin = int(b.study_min, 0, 100000);
+  const modules = int(b.modules, 0, 200), modulesPassed = int(b.modules_passed, 0, 200), activeMin = int(b.active_min, 0, 100000), examMin = int(b.exam_min, 0, custom ? 5000 : 1440), studyMin = int(b.study_min, 0, 100000);
   if (modules && (modulesPassed == null || modulesPassed < modules)) return json({ error: "modules" }, 400);
   const ts = await turnstileOk(request, env, b.turnstile);
   if (!ts.ok) return json({ error: "human_check", codes: ts.codes }, 403);
@@ -52,15 +60,16 @@ export async function onRequestPost(context) {
   if (recent && recent.n >= 10) return json({ error: "limit" }, 429);
   // Same person, same track, same day and result: hand back the existing code instead of a new one.
   const issued = manilaDate();
+  if (custom) custom.snapshot.completed_late = !!custom.assignment.completeBy && issued > custom.assignment.completeBy;
   const same = await d.prepare("SELECT code FROM certificates WHERE name=? AND exam=? AND issued=? AND score=? AND total=? AND status='valid'")
     .bind(name, exam, issued, score, total).first();
   if (same) return json({ code: same.code, issued });
   for (let i = 0; i < 4; i++) {
     const code = newCode(track, issued);
     try {
-      await d.prepare(`INSERT INTO certificates (code, created, issued, name, track, exam, modules, modules_passed, active_min, score, total, exam_min, study_min, status, iph)
-          VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'valid', ?)`)
-        .bind(code, issued, name, track, exam, modules, modulesPassed, activeMin, score, total, examMin, studyMin, iph).run();
+      await d.prepare(`INSERT INTO certificates (code, created, issued, name, track, exam, modules, modules_passed, active_min, score, total, exam_min, study_min, status, iph, curriculum)
+          VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'valid', ?, ?)`)
+        .bind(code, issued, name, track, exam, modules, modulesPassed, activeMin, score, total, examMin, studyMin, iph, custom ? JSON.stringify(custom.snapshot) : null).run();
       sendAlert(context, `Certificate issued: ${name}, ${track}`, [
         `${name} earned a certificate of completion.`,
         `Track: ${track}`, `Score: ${score}/${total} (${Math.round(score / total * 100)}%)`,

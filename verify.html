@@ -128,7 +128,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
     </form>
     <div id="vf-result" role="status" aria-live="polite"></div>
     <p class="vf-note">A Renal Care Academy certificate of completion shows that the learner finished a free self-study course and
-    passed its online end-of-course examination. It is not CPD-accredited and is not a license or a competency sign-off:
+    passed its required assessments: the end-of-course examination, or the custom final test for an assigned module selection. Custom curricula also require the automatic minimum active study time for every selected module. It is not CPD-accredited and is not a license or a competency sign-off:
     competence is demonstrated on the learner's own unit and signed off by a preceptor. The examination is taken online
     without supervision, so this page confirms that the certificate was issued by renalcarematters.com, not who sat the
     examination.</p>
@@ -167,12 +167,13 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
         "<dt>Completed</dt><dd>" + esc(date(j.issued)) + "</dd>" +
         (j.modules ? "<dt>Course</dt><dd>" + j.modules + " modules, self-study" +
           (j.modules_passed ? "; " + (j.modules_passed >= j.modules ? "all " + j.modules : j.modules_passed + " of " + j.modules) + " module quizzes passed" : "") + "</dd>" : "") +
-        "<dt>Examination</dt><dd>" + j.score + " of " + j.total + " best answers (" + pct + "%)" + (j.exam_min ? ", " + j.exam_min + (j.exam_min === 1 ? " minute" : " minutes") : "") + "</dd>" +
+        "<dt>" + (j.curriculum ? "Custom final test" : "Examination") + "</dt><dd>" + j.score + " of " + j.total + " best answers (" + pct + "%)" + (j.exam_min ? ", " + j.exam_min + (j.exam_min === 1 ? " minute" : " minutes") : "") + "</dd>" +
         (j.active_min ? "<dt>Time on module pages</dt><dd>" + hm(j.active_min) + " (" + j.active_min + " minutes, recorded on the learner's device)</dd>" : "") +
         (j.study_min ? "<dt>Estimated study time</dt><dd>About " + hm(j.study_min) + " (" + j.study_min + " minutes)</dd>" : "") +
         "<dt>Certificate code</dt><dd>" + esc(j.code) + "</dd>" +
         "</dl>" +
-        (j.exam ? '<p class="vf-note"><a href="/academy/' + esc(j.exam) + '">See the examination</a> · <a href="/academy/">Renal Care Academy</a></p>' : "");
+        (j.curriculum ? '<div><h3>Custom curriculum · selected modules only</h3>'+ (j.curriculum.complete_by ? '<p>Assigned completion date: '+esc(date(j.curriculum.complete_by))+' (11:59 p.m., Philippine time) · '+(j.curriculum.completed_late?'Completed after the deadline':'Completed by the deadline')+'</p>' : '') + '<p>Assigned by: ' + esc(j.curriculum.assigned_by) + (j.curriculum.facility ? ' · ' + esc(j.curriculum.facility) : '') + '</p><p class="vf-note">Assignment details were supplied by the curriculum creator; this is not verification of the supervisor’s identity or signature. This does not certify completion of the full Academy track.</p><p class="vf-note">Curriculum version: ' + esc(j.curriculum.id) + '</p><ol>' + j.curriculum.modules.map(function(m){return '<li>Module '+esc(m.id)+': '+esc(m.title)+' · quiz '+m.score+'/'+m.total+' · minimum '+m.minimum_minutes+' min · recorded '+Math.floor(m.active_seconds/60)+' min</li>';}).join('')+'</ol></div>' : '') +
+        (j.exam && !j.curriculum ? '<p class="vf-note"><a href="/academy/' + esc(j.exam) + '">See the examination</a> · <a href="/academy/">Renal Care Academy</a></p>' : "");
     }).catch(function () { out.innerHTML = status(false, "Could not reach the server. Check your connection and try again."); });
   }
   form.addEventListener("submit", function (e) {

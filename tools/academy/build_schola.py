@@ -32,6 +32,7 @@ ICONS = ["/images/app/schola-180.png", "/images/app/schola-192.png", "/images/ap
 
 # ── file facts: content hash + size, from disk or from git ─────────────────────────────────────────────────
 _git = None
+_prior = None
 
 
 def git_facts():
@@ -66,7 +67,18 @@ def facts(path):
     if f.is_file():
         b = f.read_bytes()
         return hashlib.sha1(b).hexdigest()[:12], len(b)
-    return git_facts().get(path)
+    found = git_facts().get(path)
+    if found: return found
+    # A filtered clone may know a blob hash but not its size. Preserve the prior
+    # committed manifest's actual facts for unchanged assets outside the checkout.
+    global _prior
+    if _prior is None:
+        try:
+            raw = subprocess.check_output(["git", "show", "HEAD:academy/schola-offline.json"], cwd=ROOT, text=True)
+            _prior = {p: (h, size) for p, h, size in json.loads(raw).get("files", [])}
+        except Exception:
+            _prior = {}
+    return _prior.get(path)
 
 
 # ── what each page displays ────────────────────────────────────────────────────────────────────────────────
@@ -167,7 +179,7 @@ def resources(text, page_url, small):
 
 
 # ── tracks ─────────────────────────────────────────────────────────────────────────────────────────────────
-SHARED_PAGES = ("index.html", "review-deck.html", "same-event-every-role.html", "emergency-cards.html", "emergency-readiness.html")
+SHARED_PAGES = ("custom-curriculum.html", "index.html", "review-deck.html", "same-event-every-role.html", "emergency-cards.html", "emergency-readiness.html")
 
 
 def hub_names(names):
@@ -220,6 +232,13 @@ def main():
         shared.add(key)
         for r in page_res[n]:
             (shared.add(r) if add(r) else missing.add(r))
+    # Custom curricula fetch versioned banks and certificate tools dynamically.
+    for f in sorted((ROOT / "data/academy-curricula").glob("*.json")):
+        pth = "/" + f.relative_to(ROOT).as_posix()
+        if add(pth): shared.add(pth)
+    custom = texts.get("custom-curriculum.html", "")
+    for ref in re.findall(r'data-src="([^"]+)"', custom):
+        if add(ref): shared.add(ref)
     for icon in ICONS:
         if add(icon):
             shared.add(icon)
