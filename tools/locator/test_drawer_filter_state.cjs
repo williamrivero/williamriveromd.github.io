@@ -33,7 +33,12 @@ async function drawerClosed(w) {
     for(const type of choice.slice(1)) d.querySelector(`#lc-show [data-type="${type}"]`).click();
    }
    if(f.frames.length>queuedBefore) f.frames.pop()();
-   await tick(w);t.paintStatus();
+   await tick(w);
+   while(f.jobs.length) f.jobs.shift()();
+   await tick(w);
+   while(f.jobs.length) f.jobs.shift()();
+   t.paintStatus();
+   while(f.jobs.length) f.jobs.shift()();
    const before={count:d.getElementById('lc-count').textContent,list:d.getElementById('lc-list').innerHTML,features:JSON.stringify(t.geojson()),ids:t.state.results.map(c=>c.id).join(',')};
    assert(t.state.results.length>0,choice+' has results');
    const scroll=d.querySelector('.lc-scroll');scroll.scrollTop=64;t.rememberList();scroll.scrollTop=128;

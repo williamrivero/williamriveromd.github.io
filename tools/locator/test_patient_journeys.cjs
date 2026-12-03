@@ -48,8 +48,8 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
   await new Promise(resolve=>setImmediate(resolve));
   f.close();
  }
- const {w,t,dom,fetched,close}=fixture(); const d=w.document;
- t.paintStatus();assert.equal(d.querySelector('#lc-show [data-type="yakap"] .lc-show-count').textContent,"Load to count");
+ const {w,t,dom,fetched,close,jobs}=fixture(); const d=w.document;
+ t.paintStatus();while(jobs.length) jobs.shift()();assert.equal(d.querySelector('#lc-show [data-type="yakap"] .lc-show-count').textContent,"Load to count");
  assert.equal(fetched.length,0,'No optional download before activation');
  for(const [journey,types] of Object.entries({dialysis:['hd','pd'],travel:['hd'],primary:['yakap','gamot','tbdots'],financial:['assist-local'],transplant:['kt','laboratories','blood']})) {
    const b=d.getElementById('lc-qs-'+journey);assert.equal(b.tagName,'BUTTON');
@@ -61,6 +61,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
  }
  await new Promise(resolve=>setImmediate(resolve));
  t.paintStatus();
+ while (jobs.length) jobs.shift()();
  for (const type of ["yakap","gamot","assist-local"]) {
   const count=d.querySelector('#lc-show [data-type="'+type+'"] .lc-show-count');
   assert.match(count.textContent,/^[\d,]+$/,type+" has a numeric count after loading");

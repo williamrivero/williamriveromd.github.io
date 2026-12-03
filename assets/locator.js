@@ -230,7 +230,7 @@
       mergeServices(); EVERY.forEach(function(c) { BYID[c.id] = c; });
       var order = function(c) { var i = META.regions.indexOf(c.r); return i < 0 ? 99 : i; };
       EVERY.sort(function(a,b) { return order(a) - order(b) || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0) || (a.m < b.m ? -1 : a.m > b.m ? 1 : 0) || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0); });
-      refreshSelects(); update({keepMap:true});
+      refreshSelects(); update({keepMap:true,chunked:true});
     }).catch(function() { typeErrors[type] = "Data unavailable. Try again."; delete typeLoads[type]; }).finally(function() { showStatus(); });
     return typeLoads[type];
   }
@@ -245,7 +245,7 @@
       function ingest(payload) {
         delete typeErrors[type];
         decodeCompact(payload).forEach(function(record) { var c = normalizeOptional(record,type); EVERY.push(c); BYID[c.id] = c; });
-        mergeServices(); EVERY.forEach(function(c) { BYID[c.id] = c; }); refreshSelects(); update({keepMap:true});
+        mergeServices(); EVERY.forEach(function(c) { BYID[c.id] = c; }); refreshSelects(); update({keepMap:true,chunked:true});
       }
       if (!data.regions) { ingest(data); return; }
       compactMeta[type] = data;
@@ -259,7 +259,7 @@
           });
         });
       });
-    }).catch(function() { typeErrors[type] = "Data unavailable. Try again."; delete typeLoads[type]; }).finally(function() { update({keepMap:true}); });
+    }).catch(function() { typeErrors[type] = "Data unavailable. Try again."; delete typeLoads[type]; }).finally(function() { update({keepMap:true,chunked:true}); });
     if (type === "assist-local") loadNational();
     showStatus(); return typeLoads[type];
   }
@@ -342,7 +342,7 @@
             service_url:p.url || p.source,service_confirmed:true,phone:p.phone || null},"assist-local");
           c._meta = {source_name:"Official assistance directory",source_url:p.source,published:null,extracted:manifest.snapshot,coverage:manifest.coverage};
           EVERY.push(c); BYID[c.id] = c;
-        }); }); refreshSelects(); update({keepMap:true});
+        }); }); refreshSelects(); update({keepMap:true,chunked:true});
       });
     }).catch(function() { toast("National assistance directory unavailable. Local coverage may still be shown."); });
     return nationalPromise;
@@ -358,7 +358,7 @@
         searchIndexes[t] = (fullRecords(data).length ? fullRecords(data) : data.index || data.rows || []).map(function(row) { return Array.isArray(row) ? row.concat(addresses.get(row[0]) || "") : row; });
         if (t === "assist-local" && conf.nationalIndex) return fetchJSON(conf.nationalIndex).then(function(rows) { searchIndexes[t] = searchIndexes[t].concat(rows); });
       }).catch(function() { delete indexLoads[t]; searchIndexes[t] = []; });
-    })).then(function() { if (typeof document === "undefined" || !document) return; refreshRegions(); Object.keys(searchIndexes).forEach(function(type) { searchIndexes[type].forEach(function(row) { indexGeography(Array.isArray(row) ? {c:row[2],p:row[4],r:row[5]} : row); }); }); update({keepMap:true}); });
+    })).then(function() { if (typeof document === "undefined" || !document) return; refreshRegions(); Object.keys(searchIndexes).forEach(function(type) { searchIndexes[type].forEach(function(row) { indexGeography(Array.isArray(row) ? {c:row[2],p:row[4],r:row[5]} : row); }); }); update({keepMap:true,chunked:true}); });
   }
   function hiddenMatches() {
     if (!state.q && !state.nearMode) return {count:0,types:[]};
@@ -410,10 +410,11 @@
     var tokens = queryTokens();
     var bounds = (state.areaOnly || phoneMq.matches) && map && mapReady ? map.getBounds() : null;
     var visibleCounts = {}, resultCounts = {};
-    EVERY.forEach(function(c) {
+    var version = ++statusVersion;
+    chunkRows(EVERY, function(c) {
       if (!matches(c,tokens,true) || c._type === "assist-local" && !located(c) || state.nearMode && state.here && (!located(c) || km(state.here,c) > NEAR_KM) || bounds && located(c) && !bounds.contains([c.x,c.y])) return;
       services(c).forEach(function(t) { visibleCounts[t] = (visibleCounts[t] || 0) + ((c.record_ids || {})[t] || [c.id]).length; });
-    });
+    }, function() {
     state.results.forEach(function(c) { services(c).forEach(function(t) { resultCounts[t] = (resultCounts[t] || 0) + ((c.record_ids || {})[t] || [c.id]).length; }); });
     allowedTypes().forEach(function(t) {
       var button = document.querySelector('#lc-show button[data-type="' + t + '"]');
@@ -455,8 +456,22 @@
       return t === "hd" ? '<span>' + markerSvg("hd") + 'HD private</span><span>' + markerSvg("hd-public") + 'HD government</span>' : t === "assist-local" ? Object.keys(FA_NAMES).filter(function(k) { return faSub[k]; }).map(function(k) { return '<span>' + markerSvg(k) + esc(FA_NAMES[k]) + '</span>'; }).join("") : '<span>' + markerSvg(t) + esc(TYPE_NAMES[t]) + '</span>';
     }).join("") + '<span>Precision labels identify approximate locations</span><span>Numbered circle: several facilities</span>';
 
+    }, function() { return version === statusVersion && !mapMoving; });
   }
-  function afterInput(fn) { requestAnimationFrame(function() { setTimeout(fn, 0); }); }
+  function afterInput(fn, key) { requestAnimationFrame(function() { idleJob(key || "input-" + (++chunkSerial), fn); }); }
+  // Yield between bounded pieces, including when an idle callback has timed out.
+  function chunkRows(rows, visit, done, valid, limit) {
+    var i = 0;
+    function step() {
+      if (valid && !valid()) return;
+      var start = performance.now(), processed = 0;
+      do { if (i >= rows.length) { done(); return; } visit(rows[i++]); }
+      while (++processed < (limit || Infinity) && performance.now() - start < 6);
+      idleJob("chunk-" + (++chunkSerial), step);
+    }
+    step();
+  }
+  var chunkSerial = 0, updateVersion = 0, statusVersion = 0;
   function initShow() {
     // UI glyphs follow shade changes even before the map library activates.
     new MutationObserver(function() {
@@ -475,7 +490,17 @@
       var wrap = document.createElement("div"), chip = document.createElement("button"), only = document.createElement("button");
       chip.type = only.type = "button"; chip.className = "lc-chip"; chip.dataset.type = t;
       chip.innerHTML = markerSvg(t) + '<span class="lc-show-label">' + esc(TYPE_NAMES[t]) + '</span><span class="lc-show-count"></span>';
-      chip.onclick = function() { if (typeErrors[t] && state[t]) { delete typeErrors[t]; loadType(t); loadNeededRegions(t).catch(function() { showStatus(); }); update(); return; } state[t] = !state[t]; chip.setAttribute("aria-pressed", String(state[t])); afterInput(function() { if (state[t]) { loadType(t); if (state.q) loadIndexes(); } writeShow(); update(); }); };
+      chip.onclick = function() {
+        var retry = !!(typeErrors[t] && state[t]);
+        if (!retry) state[t] = !state[t];
+        chip.setAttribute("aria-pressed", String(state[t]));
+        afterInput(function() {
+          if (retry) { delete typeErrors[t]; loadNeededRegions(t).catch(function() { showStatus(); }); }
+          if (state[t]) { loadType(t); if (state.q) loadIndexes(); }
+          idleJob("show-url", writeShow);
+          update({chunked:true});
+        }, "chip-input");
+      };
       only.className = "lc-linkbtn"; only.textContent = "Only"; only.setAttribute("aria-label","Show only " + TYPE_NAMES[t]); only.onclick = function() { setTypes([t],true); };
       wrap.className = "lc-show-choice"; wrap.append(chip,only); return wrap;
     }
@@ -903,11 +928,11 @@
     return normalizedTokens;
   }
   var searchNarrow = null;
-  function compute() {
+  function compute(prefiltered) {
     var tokens = queryTokens(), query = tokens.join(" ");
     var scope = JSON.stringify([state.region,state.prov,state.muni,state.sector,state.year,state.prec,el.sector.disabled,allowedTypes().map(function(t) { return state[t]; }),faSub,geographicNames.has(query),Object.keys(searchAddresses).length]);
     var candidates = searchNarrow && searchNarrow.rows === EVERY && searchNarrow.scope === scope && query.indexOf(searchNarrow.query) === 0 ? searchNarrow.results : EVERY;
-    var res = candidates.filter(function (c) { return matches(c, tokens) && (c._type !== "assist-local" || located(c)); });
+    var res = prefiltered || candidates.filter(function (c) { return matches(c, tokens) && (c._type !== "assist-local" || located(c)); });
     searchNarrow = {rows:EVERY,scope:scope,query:query,results:res};
     var note = "";
     if (state.here) {
@@ -944,6 +969,7 @@
   var stats = window.__lcStats = {list:0, setData:0, setFilter:0, duringMove:0};
   var rowHeight = 72, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
   var listScroll = el.list.parentElement, scrollViewport = listScroll.clientHeight;
+  var windowVersion = 0;
   function renderWindow(force) {
     if (mapMoving && (!force || gestureMoving)) { listDirty = true; return; }
     stats.list++; if (mapMoving) stats.duringMove++;
@@ -960,7 +986,8 @@
     indices.sort(function (a, b) { return a - b; });
     var nodes = rowNodes;
     var retained = new Set(), cursor = el.list.firstChild;
-    indices.forEach(function (i) {
+    var version = ++windowVersion;
+    chunkRows(indices, function (i) {
       var c = res[i], row = nodes.get(c.id);
       var html = rowHtml(c);
       if (!row) { var holder = document.createElement("ol"); holder.innerHTML = html; row = holder.firstChild; row._html = html; rowNodes.set(c.id, row); }
@@ -978,11 +1005,12 @@
 
       if (row !== cursor) el.list.insertBefore(row, cursor);
       cursor = row.nextSibling;
-    });
+    }, function() {
     nodes.forEach(function(row) { if (!retained.has(row)) { if (row.contains(el.card)) el.panel.appendChild(el.card); row.remove(); rowNodes.delete(row.dataset.id); } });
     el.list.style.height = (res.length * rowHeight) + "px";
     if (focused && document.contains(focused) && document.activeElement !== focused) focused.focus({preventScroll: true});
     listStart = start; listEnd = end;
+    }, function() { return version === windowVersion && !gestureMoving; }, 20);
   }
   function revealRow(id, focus) {
     var i = state.results.findIndex(function (c) { return c.id === id; });
@@ -1065,15 +1093,41 @@
 
   function update(opts) {
     if (gestureMoving) { updateDirty = true; return; }
+    if (opts && opts.chunked) {
+      var version = ++updateVersion, rows = [], tokens = queryTokens();
+      var valid = function() { if (gestureMoving) { updateDirty = true; return false; } return version === updateVersion; };
+      if (!opts.keepMap) refreshRegions();
+      var viewportOnly = opts.viewportOnly && state.mapResults;
+      var bounds = (state.areaOnly || phoneMq.matches) && map && mapReady ? panelBounds || map.getBounds() : null;
+      chunkRows(viewportOnly || EVERY, function(c) {
+        if (viewportOnly ? !bounds || !located(c) || bounds.contains([c.x,c.y]) : matches(c,tokens) && (c._type !== "assist-local" || located(c))) rows.push(c);
+      }, function() {
+        var note = "";
+        if (viewportOnly) state.results = rows;
+        else {
+          var all = EVERY; EVERY = rows;
+          try { note = compute(rows); } finally { EVERY = all; searchNarrow = null; }
+        }
+        finishUpdate(opts, note, valid);
+      }, valid);
+      return;
+    }
+    ++updateVersion;
     refreshRegions();
     var note = compute();
+    finishUpdate(opts, note);
+  }
+  function finishUpdate(opts, note, valid) {
     if (state.selected && !state.results.some(function(c) { return c.id === state.selected; })) {
       closeCard(true);
       idleJob("filtered-url", function() { if (!state.selected) { var url = new URL(location.href); url.searchParams.delete("c"); history.replaceState({}, "", url.pathname + url.search); } });
     }
     var sameIds = renderedIds === state.results.map(function(c) { return c.id; }).join("|");
-    renderList(note);
-    if (!(opts && opts.keepMap && sameIds)) scheduleMap(!!(opts && opts.keepMap));
+    if (opts && opts.viewportOnly && sameIds) { showStatus(); return; }
+    function list() { if (!valid || valid()) renderList(note); }
+    if (opts && opts.chunked) idleJob("update-list", list); else list();
+    // Viewport changes never change the source collection or marker types.
+    if (!(opts && opts.viewportOnly)) idleJob("update-map", function() { if (!valid || valid()) scheduleMap(!!(opts && opts.keepMap)); });
   }
 
   var cardModule = window.RCMLocatorCard ? window.RCMLocatorCard(cardContext) : null, cardLoading = null, pendingCard = 0;
@@ -1893,6 +1947,9 @@
     map.on("style.load", function () { addLayers(); setAttribution(); });
     map.on("load", function () {
       mapReady = true; mapMessage("");
+      map.once("idle", function() {
+        idleJob("map-prewarm", function() { if (!mapMoving) map.triggerRepaint(); });
+      });
       initPopulation();
       addLayers();
       if (state.selected) openCard(state.selected, { fromHistory: true });
@@ -1931,14 +1988,14 @@
     map.on("moveend", function () {
       mapMoving = false; syncSelectedOverlay();
       gestureMoving = false;
-      if (updateDirty) { updateDirty = false; idleJob("gesture-update", function() { update({keepMap:true}); }); }
+      if (updateDirty) { updateDirty = false; idleJob("gesture-update", function() { update({keepMap:true,chunked:true}); }); }
       if (statusDirty) { statusDirty = false; idleJob("status", paintStatus); }
       if (mapWrites.size) queueMapWrite("resume", function() {});
-      if (listDirty) { listDirty = false; renderWindow(true); }
+      if (listDirty) { listDirty = false; idleJob("resume-list", function() { renderWindow(true); }); }
       if (detailsExpanded) return;
         if (!state.areaOnly && !phoneMq.matches) return;
       clearTimeout(moveT);
-      moveT = setTimeout(function () { idleJob("viewport", function() { if (!mapMoving) update({keepMap:true}); }); }, 150);
+      moveT = setTimeout(function () { idleJob("viewport", function() { if (!mapMoving) update({keepMap:true,chunked:true,viewportOnly:true}); }); }, 150);
     });
     // follow the site theme (theme.js sets data-theme on <html>); act only when light/dark actually changes
     var wasDark = isDark(), wasShade = document.documentElement.getAttribute("data-shade");

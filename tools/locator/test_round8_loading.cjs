@@ -14,13 +14,20 @@ async function fixture(query=''){
  w.fetch=async url=>{requests.push(url);return {ok:true,json:async()=>read('.'+url)}};
  for(const chunk of ['card','phone'])w.eval(fs.readFileSync('assets/locator-'+chunk+'.js','utf8'));
  w.eval(source.replace('  CFG.data = CFG.counts', '  window.testLocator={state,el,setTypes,loadIndexes,openCard,geojson,idleJobs,getAll:()=>EVERY};\n  CFG.data = CFG.counts'));
- await flush();return {w,d:w.document,t:w.testLocator,requests,idle,frames,messages,close:()=>w.close()};
+ await flush();
+ const work=async()=>{for(let round=0;round<3000;round++){
+  const keys=Object.keys(w.testLocator.idleJobs).filter(k=>k.startsWith('chunk-')||k==='update-list');
+  if(!keys.length)break;
+  for(const key of keys){const job=idle[w.testLocator.idleJobs[key]-1];if(job)job.fn();}
+  await flush();
+ }};
+ await work();return {work,w,d:w.document,t:w.testLocator,requests,idle,frames,messages,close:()=>w.close()};
 }
 (async()=>{
  let f=await fixture('?show=');
  try{
   assert.deepEqual(f.requests,['/kidney-care/data/build-counts.json'],'no enabled types: counts are the only startup data');
-  f.t.setTypes(['pd'],true);await flush();assert(f.t.state.results.length>0);
+  f.t.setTypes(['pd'],true);await flush();await f.work();assert(f.t.state.results.length>0);
   assert(f.requests.includes('/kidney-care/data/'+manifest.layers.pd.file));assert(!f.requests.some(u=>/kidney-hd|kidney-kt/.test(u)));
  }finally{f.close()}
  f=await fixture();

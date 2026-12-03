@@ -11,6 +11,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  pending.splice(0).forEach(r=>r.resolve());await tick();
  assert.equal(pending.length,3,'all three first regional requests run in parallel');
  const first=pending.shift();first.resolve();await tick();
+ while(jobs.length)jobs.shift()();await tick();
  assert(t.state.results.length>0,'first file renders rows while the second remains pending');
  assert(t.geojson().features.length>0,'first file supplies pins while second is pending');
  assert.equal(requests.filter(u=>u.includes('-detail-')).length,0);

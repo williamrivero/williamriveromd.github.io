@@ -15,6 +15,7 @@ const flush=async()=>{for(let i=0;i<20;i++)await new Promise(setImmediate)};
    assert.deepEqual(Array.from(f.t.calls).slice(0,types.length),types,journey+': loaders run in handler before returning');
    assert(f.d.querySelector('script[src]'),'card presentation requested on chip tap');
    await flush();
+   await f.work();
    if(journey==='travel') assert(!f.requests.some(url=>/index|drive|transport/.test(url)), 'travel has no index, drive-time or transport prerequisite');
    if(journey==='financial'){
     const select=f.d.getElementById('lc-home-city');assert(select.options.length>1);

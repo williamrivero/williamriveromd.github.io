@@ -35,3 +35,36 @@ Final checks: build and `--check` pass; all 31 `test_*.cjs` pass with
 `NODE_PATH=/tmp/locator-perf/node_modules`; full Google-data value audit passes
 across 8,521 files. JavaScript syntax checks and `git diff --check` pass.
 No commit, push, merge, or changes outside this worktree were made.
+
+## S2 — chip and moveend scheduling
+
+Before: the normal chip deferred loading, URL writes and one complete update;
+retry performed loading and update directly in onclick. After: onclick only
+changes selection/aria-pressed and schedules a coalesced post-frame idle job
+(the existing aria-pressed CSS supplies the selected appearance). Retry follows
+that same path. URL writes have their own coalesced idle job. Chips remain
+mounted; count text changes in place.
+
+Filtering and type-count scans now yield at a 6 ms deadline, with cancellation of stale generations. Virtual rows retain the
+existing content-visibility/intrinsic sizing and render in similarly bounded
+chunks capped at 20 rows; only the visible window plus focused/selected rows is mounted. List
+rendering and the coalesced MapLibre update are separate tasks. Viewport-only
+moveend uses cached mapResults, does not rebuild/recluster the source, and skips
+list work when IDs are unchanged. Updates interrupted by gestures are retried
+after moveend; __lcStats remains available. One idle triggerRepaint after the
+first map idle warms rendering without moving the camera.
+
+The finder already has prepaint theme selection, inline critical Dark/Dim rules,
+and a media=print/onload swap for theme-dim.css; this remains finder-only.
+Tests now drain scheduled work where they previously assumed synchronous DOM
+completion. Offline scheduling tests cover bounded yields, stale cancellation,
+and the minimal chip handler. No browser timing or physical-device performance
+is inferred from these tests: the 35 ms paint, 8 ms slice, INP/LCP/CLS and pan
+frame targets still require a new Chromium trace (Playwright is absent from the
+specified NODE_PATH).
+
+S2 validation: build, --check, JavaScript syntax and diff whitespace checks pass.
+All 31 test_*.cjs pass with NODE_PATH=/tmp/locator-perf/node_modules (the
+compact-journey scheduling assertion was corrected and rerun after the suite).
+The Google-data value audit passes across 8,521 files. The pre-existing
+regression/reg.js working-tree edit was preserved. No commit or push was made.

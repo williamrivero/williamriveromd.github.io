@@ -12,10 +12,10 @@ w.requestAnimationFrame=fn=>{frames.push(fn);return frames.length};w.cancelAnima
 w.requestIdleCallback=fn=>{idle.push(fn);return idle.length};w.cancelIdleCallback=()=>{};
 w.fetch=async url=>{requests.push(url);try {const data=read('.'+url);return {ok:true,json:async()=>structuredClone(data)}}catch(e){throw Error('Unexpected request '+url)}};
 const cfg=d.getElementById('lc-cfg');const conf=JSON.parse(cfg.textContent);conf.optional={};cfg.textContent=JSON.stringify(conf);
-const expose='window.testLocator={boot,state,el,setTypes,loadType,loadNeededRegions,neededRegions,loadDetails,decodeCompact,detailShard,normalizeOptional,licenseHtml,precText,cardHtml,optionalCard,hay,matches,compute,geojson,paintStatus,loadIndexes,initNHFRAbout,refreshListViewport,markerSvg,spriteTypes,getAll:()=>EVERY,getMeta:()=>compactMeta,setMap:m=>{map=m;mapReady=true;}};';
+const expose='window.testLocator={boot,state,el,idleJobs,setTypes,loadType,loadNeededRegions,neededRegions,loadDetails,decodeCompact,detailShard,normalizeOptional,licenseHtml,precText,cardHtml,optionalCard,hay,matches,compute,geojson,paintStatus,loadIndexes,initNHFRAbout,refreshListViewport,markerSvg,spriteTypes,getAll:()=>EVERY,getMeta:()=>compactMeta,setMap:m=>{map=m;mapReady=true;}};';
 for (const chunk of ['card','population','drive']) w.eval(fs.readFileSync('assets/locator-'+chunk+'.js','utf8'));
  w.eval(source.slice(0,source.indexOf('  phoneDrawers();\n  fetch(CFG.data)'))+'  phoneDrawers();\n'+expose+'})();');
-const t=w.testLocator,flush=async()=>{for(let i=0;i<12;i++)await new Promise(setImmediate)};
+const t=w.testLocator,tJobs=()=>t.idleJobs,flush=async()=>{for(let i=0;i<12;i++)await new Promise(setImmediate)};
 (async()=>{
  t.boot(structuredClone(core));await flush();
  assert.equal(requests.length,0,'zero optional layer/index/manifest bytes before activation');
@@ -27,6 +27,7 @@ const t=w.testLocator,flush=async()=>{for(let i=0;i<12;i++)await new Promise(set
  const names=['hospitals','laboratories','blood','ambulance'];
  for(const type of names){
   const start=requests.length;t.setTypes([type],true);await flush();
+  for(let round=0;round<3000;round++) {const keys=Object.keys(tJobs()).filter(k=>k.startsWith('chunk-')||k==='update-list');if(!keys.length)break;for(const key of keys)idle[tJobs()[key]-1]();await flush();}
   const fetched=requests.slice(start).filter(u=>u.includes('/'+type+'/'));
   assert.equal(fetched.length,2,type+' only manifest plus one regional compact');
   assert(fetched[0].endsWith('-first.json'));assert(!fetched.some(u=>u.endsWith('-compact.json')));
