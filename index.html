@@ -355,7 +355,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .rcm-closing-stack > * { grid-area: 1 / 1; }
   .rcm-closing-layer { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(90px,12vw,150px) 22px; }
   .rcm-closing-layer--light { background: #FBFAF7; color: #16294a; }
-  .rcm-closing-layer--dark { background: #1F3864; color: #fff; pointer-events: none; will-change: clip-path; transition: clip-path 90ms linear; }
+  .rcm-closing-layer--dark { background: #1F3864; color: #fff; pointer-events: none; will-change: clip-path; }
   .rcm-closing-h2 { font-family: 'Newsreader', serif; font-weight: 500; font-size: clamp(42px,10vw,110px); line-height: 0.94; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
   .rcm-closing-layer--light .rcm-closing-h2 { color: #16294a; }
   .rcm-closing-layer--dark .rcm-closing-h2 { color: #fff; }
@@ -629,7 +629,7 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
   <div class="rcm-converge-glow"></div>
   <div class="rcm-converge-sticky" id="converge-sticky">
     <div class="rcm-converge-stage">
-      <div class="rcm-converge-headline reveal is-visible" id="converge-headline">
+      <div class="rcm-converge-headline" id="converge-headline">
         <div class="rcm-eyebrow-row" style="justify-content:center;">
           <span class="rcm-eyebrow-rule" style="background:#1A6B72;"></span>
           <span class="rcm-eyebrow" style="color:#1A6B72;">FOR EVERYONE IN KIDNEY CARE</span>
@@ -1423,7 +1423,7 @@ const PATHWAYS = {
       c.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg)';
       const op = Math.max(0, Math.min(1, (p - 0.04) / 0.62));
       c.style.opacity = (0.1 + 0.9 * op).toFixed(3);
-      c.style.zIndex = String(10 + Math.round(p * 6) * (sr < 0 ? 1 : 0) + (+c.dataset.gy < 0 ? 1 : 2));
+      c.style.zIndex = String(10 + (sr < 0 ? 6 : 0) + (+c.dataset.gy < 0 ? 1 : 2));
     });
     if (headline) {
       headline.style.opacity = (1 - 0.9 * p).toFixed(3);
@@ -1468,11 +1468,13 @@ const PATHWAYS = {
   // section scrolls through the viewport the chevron sweeps top-to-bottom,
   // wiping the dark layer over the light one beneath it.
   const easeInOutCubic = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  const applyChevron = () => {
-    if (!chevronEl || !chevronSection) return;
-    const vh = window.innerHeight;
+  const chevronProgress = () => {
+    if (!chevronSection) return 0;
     const r = chevronSection.getBoundingClientRect();
-    const raw = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height)));
+    return Math.max(0, Math.min(1, (window.innerHeight - r.top) / (window.innerHeight + r.height)));
+  };
+  const applyChevron = (raw) => {
+    if (!chevronEl || !chevronSection) return;
     const t = easeInOutCubic(raw);
     const e = t * 100;
     const depth = CHEVRON_DEPTH * easeInOutCubic(Math.min(1, raw * 1.4)); // the notch opens up (grows) a touch ahead of the sweep, so it reads as "opening" rather than a rigid shape translating
@@ -1491,7 +1493,7 @@ const PATHWAYS = {
     return;
   }
 
-  applyChevron();
+  applyChevron(chevronProgress());
 
   // animated bar grow-in for the global-reach section
   const barCard = document.getElementById('bars-card');
@@ -1557,16 +1559,43 @@ const PATHWAYS = {
     fo.observe(flagPile);
   }
 
-  // scroll-driven update loop
-  let ticking = false;
-  const update = () => {
-    applyHero(heroProgress());
-    applyStack(stackProgress());
-    applyChevron();
-    ticking = false;
+  // Read geometry before writes; damp progress rather than native scrolling.
+  // Time-based damping feels the same on 60 Hz and high-refresh displays.
+  let frame = 0, previousTime = 0;
+  let current = [heroProgress(), stackProgress(), chevronProgress()];
+  const update = (time) => {
+    frame = 0;
+    const target = [heroProgress(), stackProgress(), chevronProgress()];
+    const dt = previousTime ? Math.min(64, time - previousTime) : 1000 / 60;
+    previousTime = time;
+    const blend = 1 - Math.exp(-dt / 85);
+    let moving = false;
+    current = current.map((value, i) => {
+      const next = lerp(value, target[i], blend);
+      if (Math.abs(next - target[i]) < 0.0001) return target[i];
+      moving = true;
+      return next;
+    });
+    applyHero(current[0]);
+    applyStack(current[1]);
+    applyChevron(current[2]);
+    if (moving) frame = requestAnimationFrame(update);
+    else previousTime = 0;
   };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  window.addEventListener('resize', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const schedule = () => {
+    if (!frame && !document.hidden) frame = requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previousTime = 0;
+    } else schedule();
+  });
+  window.addEventListener('pageshow', schedule);
+
 })();
 </script>
 
