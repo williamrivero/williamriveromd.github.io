@@ -1078,7 +1078,9 @@
     function syncDrawers() {
       [$("lc-centers"), $("lc-details")].forEach(function(panel) {
         var closed = panel.classList.contains("atl-drw") && !panel.classList.contains("atl-open");
-        panel.inert = closed || !!$("lc-expanded-dialog");
+        var hide = closed || !!$("lc-expanded-dialog"), ae = document.activeElement;
+        if (hide && ae && ae !== document.body && panel.contains(ae)) { var dlg = $("lc-expanded-dialog"); if (dlg && dlg.contains(ae)) {} else if (typeof ae.blur === "function") ae.blur(); }
+        panel.inert = hide;
         panel.setAttribute("aria-hidden", String(closed || !!$("lc-expanded-dialog")));
       });
     }
