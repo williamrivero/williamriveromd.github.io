@@ -6,7 +6,8 @@ Image allowance is site policy, not a research-derived universal inspection spee
 Keep old catalog/bank versions: existing assignment links must retain their requirements.
 Run after apply_certificate, before Schola and search. No clinical content is authored here.
 """
-import hashlib, html, json, math, re, sys
+import hashlib, html, json, math, re, sys, subprocess
+from urllib.parse import urljoin, urlparse
 from pathlib import Path
 from bs4 import BeautifulSoup
 ROOT=Path(__file__).resolve().parents[2]
@@ -54,8 +55,26 @@ def parse_module(p):
     if minutes>480:raise ValueError(f'Unexpected module size: {p.name}')
     return {'id':re.search(r'-(\d\d)-',p.name).group(1),'title':title,'href':p.name,'pass':pass_mark,'words':words,'images':len(images),'minutes':minutes,'questions':qs}
 
+def module_media(doc, hub, mods, inventory):
+    def known(path):
+        path=urlparse(urljoin('/academy/', path)).path
+        return path if path.lstrip('/') in inventory else ''
+    hero=next((known(x) for x in ('/images/academy/landing/'+hub.stem+'.webp', '/images/'+hub.stem+'-vignette-hero.webp', '/images/'+hub.stem+'-card.webp') if known(x)), '/images/academy/landing/academy-team-teaching.webp')
+    out={}
+    for m in mods:
+        anchors=[a for a in doc.find_all('a', href=True) if a['href'].split('?')[0].split('/')[-1] in (m['href'], m['href'][:-5]) and a.find('img')]
+        card=anchors[0] if anchors else None
+        image=known(card.find('img').get('src','')) if card else ''
+        if not image:
+            image=next((known('/images/'+m['href'][:-5]+suffix) for suffix in ('-card.webp','-rg-thumb.webp','-vignette-hero.webp') if known('/images/'+m['href'][:-5]+suffix)), hero)
+        desc=card.select_one('.nc-mod-desc,.tc-mod-desc,.course-desc') if card else None
+        out[m['id']]={'image':image,'description':desc.get_text(' ',strip=True) if desc else ''}
+    return {'image':hero,'modules':out}
+
 def main():
     D.mkdir(parents=True,exist_ok=True)
+    inventory=set(subprocess.check_output(['git','ls-tree','-r','--name-only','HEAD','images'],cwd=ROOT,text=True).splitlines())
+    media={'tracks':{}}
     history_path=D/'catalog.json'
     old=json.loads(history_path.read_text()) if history_path.exists() else {'tracks':{},'versions':{}}
     for meta in old['versions'].values():
@@ -72,6 +91,7 @@ def main():
         name=name.get_text(' ',strip=True) if name else hub.stem.replace('-',' ').title()
         ms=[parse_module(p) for p in pages]
         if any(m is None for m in ms):raise ValueError(f'{hub.stem}: every module needs a quiz and learning body')
+        media['tracks'][hub.stem]=module_media(doc,hub,ms,inventory)
         payload={'id':hub.stem,'name':name,'policy':'reading-v1-238wpm-15sec-image','modules':ms}
         version=hashlib.sha256(dump(payload).encode()).hexdigest()[:20]
         bank_url='/assets/academy-curricula/bank.'+version+'.json'
@@ -79,6 +99,9 @@ def main():
         catalog['tracks'][hub.stem]=version
         catalog['versions'][version]={'id':hub.stem,'name':name,'policy':payload['policy'],'bank':bank_url,'modules':[{k:v for k,v in m.items() if k!='questions'} for m in ms]}
         hubs.append(hub);modules+=pages
+    media_text=dump(media)+'\n'
+    media_url='/assets/academy-curricula/media.'+hashlib.sha256(media_text.encode()).hexdigest()[:12]+'.json'
+    write(ROOT/media_url.lstrip('/'),media_text)
     write(history_path,dump(catalog)+'\n')
     write(AS/'academy-curricula/catalog.json',dump(catalog)+'\n')
     for ver,t in catalog['versions'].items():banks[ver]=json.loads((ROOT/t['bank'].lstrip('/')).read_text())
@@ -95,14 +118,22 @@ def main():
     appearance=re.search(r'<div class="float-controls no-print">.*?</div>',source,re.S).group(0)
     tail=f'<link rel="stylesheet" href="{css}">\n'
     head=head.replace('</head>',tail+'</head>')
-    page=head+'\n<body>'+header+appearance+'<main id="main" class="cc-wrap"><div id="cc-app"><p>Loading custom curriculum…</p><noscript>Enable JavaScript to create or complete a curriculum.</noscript></div></main><footer class="guide-footer"><p>© 2026 renalcarematters.com · <a href="/academy/">Academy</a> · <a href="/terms">Terms of use</a></p></footer>'+f'<span hidden id="cc-catalog" data-src="/assets/academy-curricula/catalog.json"></span><span hidden id="cc-certificate" data-src="{cert}"></span><script src="{ui}" defer></script></body></html>\n'
+    page=head+'\n<body>'+header+appearance+'<main id="main" class="cc-wrap"><div id="cc-app"><p>Loading custom curriculum…</p><noscript>Enable JavaScript to create or complete a curriculum.</noscript></div></main><footer class="guide-footer"><p>© 2026 renalcarematters.com · <a href="/academy/">Academy</a> · <a href="/terms">Terms of use</a></p></footer>'+f'<span hidden id="cc-catalog" data-src="/assets/academy-curricula/catalog.json"></span><span hidden id="cc-media" data-src="{media_url}"></span><span hidden id="cc-certificate" data-src="{cert}"></span><script src="{ui}" defer></script></body></html>\n'
     write(A/'custom-curriculum.html',page)
     sec_re=re.compile(r'\n*<!-- CUSTOM-CURRICULUM-START -->.*?<!-- CUSTOM-CURRICULUM-END -->\n*',re.S)
     for hub in [A/'index.html']+hubs:
         s=sec_re.sub('',hub.read_text());s=re.sub(r'\n?<a class="nav-pill cc-entry"[^>]*>.*?</a>', '', s);url='/academy/custom-curriculum'+('' if hub.name=='index.html' else '?track='+hub.stem)
-        section='\n<!-- CUSTOM-CURRICULUM-START --><section class="section" id="custom-curriculum"><div class="section-tag">Assigned learning</div><h2>Custom curriculum</h2><p>Clinical heads and educators can select modules, share a curriculum by link or QR code, and require automatic reading time, module quiz passes and a custom final test before a certificate of completion.</p><p><a class="nav-pill" href="'+url+'">Create custom curriculum</a></p></section><!-- CUSTOM-CURRICULUM-END -->\n'
+        section='''
+<!-- CUSTOM-CURRICULUM-START --><section class="section" id="custom-curriculum"><style>
+#custom-curriculum .cc-discover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0;align-items:center;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--white);text-decoration:none;color:var(--text)}#custom-curriculum .cc-discover img{display:block;width:100%;height:100%;min-height:220px;object-fit:cover}#custom-curriculum .cc-discover-body{display:block;padding:24px 28px}#custom-curriculum .cc-discover strong{display:block;font:700 clamp(22px,3vw,30px)/1.2 Inter,system-ui,sans-serif;margin:8px 0 12px;color:var(--text)}#custom-curriculum .cc-discover .cc-discover-note{display:block;font-size:16px;line-height:1.65;color:var(--text-mid)}#custom-curriculum .cc-discover .cc-discover-cta{display:inline-block;margin-top:18px;color:var(--teal);font-size:16px;font-weight:800}#custom-curriculum .cc-discover:hover{border-color:var(--teal)}@media(max-width:620px){#custom-curriculum .cc-discover{grid-template-columns:minmax(0,1fr)}#custom-curriculum .cc-discover img{aspect-ratio:16/8;min-height:0}#custom-curriculum .cc-discover-body{padding:22px}}
+</style><div class="section-tag">For clinical heads and educators</div><h2>Custom curriculum</h2><a class="cc-discover" href="__URL__"><img src="/images/academy/landing/academy-team-teaching.webp" width="640" height="360" loading="lazy" decoding="async" alt=""><span class="cc-discover-body"><span class="section-tag">A learning path for your team</span><strong>Choose the modules. Share the curriculum.</strong><span class="cc-discover-note">Build a focused learning plan from any Academy track. Add an optional completion date, then share one link or QR code with your learners.</span><span class="cc-discover-cta">Create custom curriculum</span></span></a></section><!-- CUSTOM-CURRICULUM-END -->
+'''.replace('__URL__',url)
         s=s.replace('<div class="nav-pills">','<div class="nav-pills">\n<a class="nav-pill cc-entry" href="'+url+'">Custom curriculum</a>',1)
-        write(hub,s.replace('</main>',section+'</main>',1))
+        if hub.name=='index.html' and '<section class="section" id="use">' in s:
+            s=s.replace('<section class="section" id="use">',section+'<section class="section" id="use">',1)
+        else:
+            s=s.replace('</main>',section+'</main>',1)
+        write(hub,s)
     tag_re=re.compile(r'\n?<script src="[^"]*/assets/academy-curriculum\.[0-9a-f]{10}\.js"[^>]*></script>')
     css_re=re.compile(r'\n?<link rel="stylesheet" href="/assets/academy-curriculum\.[0-9a-f]{10}\.css">')
     prog_re=re.compile(r'\n?<script src="[^"]*assets/academy-progress\.[0-9a-f]{10}\.js"[^>]*></script>')
