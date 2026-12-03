@@ -34,7 +34,9 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
   const list=t.el.list.parentElement; list.scrollTop=128;
   const filters=new URL(w.location).searchParams.get('show');
   assert(d.querySelector('[data-testid="locator-tile-details"]'));
+  d.querySelector(".site-header").getBoundingClientRect=()=>({height:72});
   opener.click();
+  assert.equal(d.documentElement.style.getPropertyValue("--lc-header-height"),"72px");
   const panel=d.querySelector('[data-testid="locator-details-panel"]');
   assert(panel);assert.equal(panel.getAttribute('role'),'dialog');assert.equal(panel.getAttribute('aria-modal'),'true');
   const name=d.getElementById(panel.getAttribute('aria-labelledby'));

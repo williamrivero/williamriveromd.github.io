@@ -905,11 +905,16 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function() { app.classList.remove("lc-panel-resizing"); if (map && mapReady) { map.resize(); var c = BYID[state.selected]; if (c && located(c)) map.easeTo({center:[c.x,c.y],padding:mapPadding(),duration:reduce ? 0 : 200}); } }, reduce ? 0 : 230);
   }
+  function measureSiteHeader() {
+    var siteHeader = document.querySelector(".site-header");
+    var height = siteHeader ? siteHeader.getBoundingClientRect().height : 56;
+    document.documentElement.style.setProperty("--lc-header-height", height + "px");
+  }
   function setExpanded(on, fromHistory) {
     if (!state.selected || detailsExpanded === on) return;
     detailsExpanded = on;
     document.documentElement.classList.toggle("lc-card-link", on);
-    if (on) expandFocus = document.activeElement;
+    if (on) { measureSiteHeader(); expandFocus = document.activeElement; }
     app.classList.toggle("lc-card-expanded", on);
     app.classList.add("lc-panel-resizing");
     var modal = $("lc-expanded-dialog");
@@ -1821,10 +1826,6 @@
     });
 
     var siteHeader = document.querySelector(".site-header");
-    function measureSiteHeader() {
-      var height = siteHeader ? siteHeader.getBoundingClientRect().height : 56;
-      document.documentElement.style.setProperty("--lc-header-height", height + "px");
-    }
     measureSiteHeader();
     if (siteHeader && window.ResizeObserver) new ResizeObserver(measureSiteHeader).observe(siteHeader);
     var areaLabel = el.area.closest("label");
