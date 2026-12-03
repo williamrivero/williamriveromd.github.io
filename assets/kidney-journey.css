@@ -208,3 +208,12 @@ html.journey-playing .journey-focus{opacity:var(--focus-strength,1)}
 body.kp-lora .rcm-lf-main{background:#1a2535;color:#e2b95f;border-color:#ffffff2e;box-shadow:0 6px 20px #0005}
 body.kp-lora .rcm-lf-solo{right:24px;bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 @media(max-width:600px){body.kp-lora .rcm-lf-solo{right:12px;bottom:calc(118px + env(safe-area-inset-bottom,0px))}}
+
+/* The shared language switch docks into the journey bar, with choices opening above it. */
+.journey-tools .journey-language-slot{position:static;inset:auto;display:block;flex:none;margin:0;padding:0;gap:0;z-index:auto;transform:none}
+.journey-tools .rcm-lf{width:44px;height:44px}
+body.kp-lora .journey-tools .rcm-lf-main{width:44px;height:44px;padding:0!important;display:flex!important;align-items:center;justify-content:center;font-weight:800!important;font-size:11px!important;letter-spacing:.04em!important}
+.journey-tools .rcm-lf-menu{z-index:220;right:-20px;bottom:calc(100% + 12px);background:#1a2535;border-color:#ffffff2e}
+body.kp-lora .journey-tools .rcm-lf-menu button{display:flex!important;gap:8px;align-items:center;min-width:160px;min-height:44px;padding:10px 12px!important;border-radius:10px;font-size:13px!important;text-align:left}
+body.kp-lora .journey-tools .rcm-lf-menu button b{color:#b6dace}
+@media(max-width:600px){.journey-tools{flex-wrap:wrap;justify-content:center}.journey-tools .rcm-lf-menu{right:-40px}}

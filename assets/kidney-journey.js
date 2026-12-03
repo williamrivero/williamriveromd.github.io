@@ -371,6 +371,8 @@
   }
   // Reuse the exact floating ENG/TAG/CEB/KAP widget used by the patient guides.
   // Hidden adapter chips keep its existing synchronization contract intact.
+  const languageSlot=document.createElement('div');languageSlot.className='float-controls journey-language-slot';
+  document.querySelector('.journey-tools').insertBefore(languageSlot,playButton);
   const languageChips=document.createElement('div');languageChips.hidden=true;
   const languageCodes=[['en','en'],['tl','fil'],['ceb','ceb'],['kap','pam']];
   function syncLanguageChips(){languageCodes.forEach(([code,value])=>document.getElementById('glb-'+code)?.classList.toggle('active',languageControl.value===value));}
