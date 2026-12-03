@@ -131,7 +131,7 @@ for (const width of [390,768,820,1024,1180,1440]) {
  assert.ok(hero+56+(900-hero-56)===900,'map fills remaining viewport');
 }
 assert.equal(rule('.w-hero.lc-hero>.in>script').display,'none');
-assert.equal(rule('.w-hero.lc-hero .lc-quick').getPropertyValue('align-items'),'baseline');
+assert.equal(rule('.w-hero.lc-hero .lc-quick').getPropertyValue('align-items'),'center');
 assert.ok(page.querySelector('main.lc-main .lc-about-fold'));
 assert.ok(page.querySelector('footer'));
 
@@ -152,7 +152,7 @@ const workspaceStyle=selector=>{
  return result;
 };
 assert.equal(workspaceStyle('body:has(#lc-app),body:has(.lc-hero-counts[open])').getPropertyValue('--lc-hero-height'),'57px');
-assert.equal(workspaceStyle('#lc-app').getPropertyValue('min-height'),'480px');
+assert.equal(parseFloat(workspaceStyle('#lc-app').getPropertyValue('min-height')),0);
 assert.equal(workspaceStyle('#lc-app').height,'calc(100dvh - var(--lc-header-height,56px))');
 assert.equal(workspaceStyle('.w-hero.lc-hero>.in').getPropertyValue('grid-template-rows'),'44px');
 assert.match(atlas,/if \(LOCATOR\) return window.matchMedia\('\(max-width:819px\)'\)/);

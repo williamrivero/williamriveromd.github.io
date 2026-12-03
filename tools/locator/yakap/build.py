@@ -3,6 +3,7 @@
 import sys
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
 from coordinate_fixes import apply_coordinate_fix
+from check_address_overrides import load_overrides, apply_address, optional_ids
 from compact import outputs, report, obsolete
 from build_locator_data import tcase
 import argparse
@@ -33,12 +34,14 @@ def build():
         assert (r['x'] is None)==(r['y'] is None)==(r['pr'] is None)
         if r['x'] is not None:assert 116 <= r['x'] <= 127 and 4 <= r['y'] <= 22
         assert 1 <= r['source_page'] <= source['pages']
+    addresses = load_overrides(optional_ids() | set(json.loads((ROOT/'data/locator/id_map.json').read_text()).values()))
     for record in records:
         apply_coordinate_fix(record)
         record['source_spelling'] = {k:record[k] for k in ('n','a','c','p','r','phone','email')}
         for k in ('n','a','c','p','r'):
             record[k] = tcase(record[k]) if record[k] is not None else None
     for record in records:
+        apply_address(record, addresses)
         for k in ('phone','email'):
             if str(record.get(k) or '').strip().lower() in ('none','n/a','na','-'):
                 record[k] = None

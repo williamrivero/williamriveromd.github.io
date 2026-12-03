@@ -188,7 +188,7 @@ Builder reports include raw and deterministic gzip bytes for every output.
 Run `node tools/locator/test_compact.cjs` for full/regional field parity, stable
 sharding and on-open cache checks, alongside all existing locator tests.
 
-Address updates are published only after confirmation against the PhilHealth accreditation number and a call to the center’s published phone number. Record the verification date and the person who confirmed it. Never publish the sender’s own name, phone number, or email. `verified_by` is internal and must never be rendered or emitted. Private updates belong in `data/locator/address-overrides.json`; see its README for supported records and validation.
+Address overrides record a nonempty label, source_kind (nhfr, osm, web, or center-confirmed), checked date (verified_date), and internal verifier. HD/PD/transplant overrides may be published and feed drive-time areas only for nhfr or center-confirmed pins; the builder rejects osm/web candidates. Center-confirmed updates require matching the PhilHealth accreditation number and calling the published center phone number. NHFR pins must be checked against the DOH Health Facility Registry. Publish source label and checked date, never verified_by or sender fields.
 
 ### Round 4 extraction and coordinate audit (2026-12-03)
 Re-extracted all eight columns of the September 30, 2026 PhilHealth YAKAP and
@@ -228,3 +228,42 @@ is a transcription of the 25 already published/audited GeoJSON coordinates and
 OSM provenance from the previous shards (snapshot 2026-12-02). It adds no new
 locations or contact information. It prevents absent local Nominatim response
 cache files from silently removing existing reviewed offices during regeneration.
+
+## Address source matching — December 3, 2026
+
+- DOH National Health Facility Registry: https://nhfr.doh.gov.ph/ ; homepage and robots.txt returned HTTP 403 on 2026-12-03 (NHFR blocked). No bypass, mirrors, or blocked downloads used; 0 accepted fixes.
+- OpenStreetMap via Geofabrik Philippines extract `philippines-261201.osm.pbf`, https://download.geofabrik.de/asia/philippines.html ; supplied local extract read only, replication timestamp 2026-12-01 20:58:13 UTC. Extracted 18,027 named hospital/clinic/doctors/pharmacy/healthcare node, way, and relation records. License: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/ ; credit: "(c) OpenStreetMap contributors", https://www.openstreetmap.org/copyright . Source facts and coordinates were checked 2026-12-03.
+- OSM matched 298 distinct record IDs (298 service listings). Exact normalized facility name plus municipality tag agreement or <=15 km plausibility, <=25 km displacement, rough province-envelope check, source street/locality address required. Ambiguity remains in needs-confirmation.csv. Source OSM identifiers are retained per candidate and in work/match-audit.json. This is a source-matched candidate dataset, not phone-confirmed data.
+- Facility website https://calcuttamed.com.ph/contact/ checked 2026-12-03; robots and page HTTP 200. Verified address lead only; no accepted website-coordinate fixes. The website's map embed and plus code were not used.
+- https://zcmc.doh.gov.ph/about-us/ and https://drpjgmrmc.doh.gov.ph/ : robots HTTP 403; direct page requests skipped. Search leads are unconfirmed, not accepted facts.
+- https://www.axcessdialysis.com.ph/ : access result in work/axcess-access.json; no accepted fixes. Website factual-address research only; no blanket reuse license assumed and no page text redistributed in this snippet.
+- Facility website https://acemctacloban.com/ checked 2026-12-03; robots/page HTTP 200, barangay-only address; no fix. https://simc.doh.gov.ph/ robots request failed TLS handshake; no bypass.
+- Nominatim https://nominatim.openstreetmap.org/search : one query, cached in cache/nominatim-mother-teresa.json, required User-Agent, more than one second apart from other requests; HTTP 200, zero results. OSM ODbL attribution applies. No bulk Overpass/Nominatim queries.
+
+| Type | Approximate | NHFR fixes | OSM fixes | Website fixes | Unresolved | Still approximate | Unlocated |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| hemodialysis | 962 | 0 | 5 | 0 | 957 | 958 | 0 |
+| PD | 15 | 0 | 1 | 0 | 14 | 15 | 0 |
+| transplant | 2 | 0 | 0 | 0 | 2 | 2 | 0 |
+| YAKAP | 4059 | 0 | 182 | 0 | 3877 | 4015 | 79 |
+| GAMOT | 3404 | 0 | 110 | 0 | 3294 | 3387 | 50 |
+| financial assistance | 2 | 0 | 0 | 0 | 2 | 2 | 9 |
+
+YAKAP/GAMOT/financial-assistance source matches have no address-override builder hook yet. Before publishing, resolve the current phone-confirmation policy and validator incompatibility documented in REPORT.md and work/validation.json. No Google Maps-derived data used.
+
+### Build integration correction — December 3, 2026
+
+The source-matching table above is the helper's original research snapshot, not
+published-output counts. Its "Still approximate" column is superseded by the
+built-output audit: YAKAP 4,059 → 3,878; GAMOT 3,404 → 3,294. Of 292 submitted
+YAKAP/GAMOT OSM matches, 291 passed both land and municipality checks (including
+five-decimal compact coordinates). `yk-1601`, Binangonan Municipal Community
+Health Center, was excluded because the OSM point is outside its municipality;
+its approximate pin remains. Accepted matches: 181 YAKAP and 110 GAMOT.
+
+YAKAP/GAMOT now apply sanitized OSM overrides at build time; the source label,
+checked date, precision and OpenStreetMap contributors/ODbL credit are public.
+These are OSM source matches, not phone confirmations. No verifier or sender
+fields are shipped. The six HD/PD candidates remain excluded; HD/PD/transplant
+publication still requires an NHFR or center-confirmed location. Their approximate
+counts remain 962 HD, 15 PD and 2 transplant. Financial assistance remains 2.

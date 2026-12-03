@@ -18,6 +18,7 @@ class DataContract(unittest.TestCase):
     self.assertIn(r,shards[shard_id(r['id'])])
     for k in ('a','phone','email','accredited_until','sector','p','c','r'):self.assertIn(k,r)
     for k in ('n','a','c','p','r'):
+     if k == 'a' and r.get('source_kind'): continue
      self.assertEqual(r[k],tcase(r['source_spelling'][k]) if r['source_spelling'][k] is not None else None)
     self.assertEqual([strings[i] if i is not None else None for i in byid[r['id']][2:5]],[r['c'],r['p'],r['r']])
 if __name__=='__main__':unittest.main()

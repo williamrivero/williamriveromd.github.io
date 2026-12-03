@@ -90,3 +90,12 @@ sharding and on-open cache checks, alongside all existing locator tests.
 Gzip reports use Python gzip level 9 with mtime=0, not the CDN compression
 configuration. `tools/locator/activation-sizes.json` records the measured build
 snapshot; the prior supplied YAKAP network profile was 174,706 gzip bytes.
+
+Reviewed address overrides are applied after approximate coordinate fixes and display casing.
+OSM street/building matches use `pr:"p"` and retain explicit `precision`, source,
+label, checked date, and ODbL attribution. Original PDF address stays in
+`source_spelling.a`. Compact rows may append a null phone slot and a provenance
+object at index 9 so location labels appear before lazy details load.
+No verifier or sender fields are shipped. HD/PD/transplant still require NHFR
+or center-confirmed pins. Validate with `check_address_overrides.py` and the
+final rendered land/municipality check before release.

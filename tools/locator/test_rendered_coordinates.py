@@ -24,10 +24,12 @@ def main():
    if not on_land(detail) or not match or not match[1].covers(detail):errors.append((r['id'],'detail coordinates invalid'))
  fixes=json.loads((ROOT/'data/locator/coordinate-fixes.json').read_text())
  byid={r['id']:r for r in rendered()}
+ overrides={r['center_id'] for r in json.loads((ROOT/'data/locator/address-overrides.json').read_text())}
  for cid,fix in fixes.items():
+  if cid in overrides:continue
   r=byid[cid]
   if [r['x'],r['y']]!=[fix['x'],fix['y']]:errors.append((cid,'fix not delivered'))
   if r['pr'] not in ('a','municipality'):errors.append((cid,'fallback must be approximate'))
  assert not errors,json.dumps(errors,ensure_ascii=False)
- print(f'PASS: {count} final facility locations on supplied land and inside own municipality; compact/region/detail parity; {len(fixes)} approximate fixes delivered.')
+ print(f'PASS: {count} final facility locations on supplied land and inside own municipality; compact/region/detail parity; {len(set(fixes) - overrides)} approximate fixes delivered; {len(set(fixes) & overrides)} superseded by address overrides.')
 if __name__=='__main__':main()

@@ -22,7 +22,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
  return {dom,w,t:w.testLocator,jobs,frames,fetched,close(){observers.forEach(o=>o.disconnect());w.close()}};
 }
 (async()=>{
- for (const width of [390,1024,1440]) {
+ for (const width of [390,820,1024,1180,1366,1440]) {
   const {w,t,close}=fixture('preview.pages.dev',false,null,width); const d=w.document;
   w.innerWidth=width;
   t.el.q.value='Cebu'; t.state.q='Cebu';
@@ -32,6 +32,9 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
   const opener=d.querySelector('.lc-open[data-id="'+center.id+'"]');
   assert(opener); opener.focus();
   const list=t.el.list.parentElement; list.scrollTop=128;
+  const filtersPanel=d.getElementById("lc-details");
+  filtersPanel.scrollTop=93;
+  const filterClass=filtersPanel.className;
   const filters=new URL(w.location).searchParams.get('show');
   assert(d.querySelector('[data-testid="locator-tile-details"]'));
   d.querySelector(".site-header").getBoundingClientRect=()=>({height:72});
@@ -54,6 +57,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
    assert.equal(new URL(w.location).searchParams.get('show'),filters);
    assert.equal(new URL(w.location).searchParams.get('c'),center.id);
    assert.equal(list.scrollTop,128);
+   assert.equal(filtersPanel.scrollTop,93);assert.equal(filtersPanel.className,filterClass);
   }
   closed();
   d.querySelector('[data-testid="locator-tile-details"][data-id="'+center.id+'"]').click();
@@ -74,7 +78,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
  pendingFixture.close();
  const css=fs.readFileSync('assets/locator.css','utf8');
  assert.match(source,/--lc-header-height/);
- assert.match(css,/height:calc\(100dvh - var\(--lc-header-height,56px\)\);min-height:480px/);
+ assert.match(css,/\.lc-workspace\{display:flex;flex-direction:column;height:calc\(100dvh - var\(--lc-header-height,56px\)\);min-height:0/);
  assert.match(css,/\.lc-panel-header\{position:sticky/);
  const page=new JSDOM(html).window.document;
  assert.equal(page.querySelector('link[rel="preload"][href*="/data/fdc."]'),null);

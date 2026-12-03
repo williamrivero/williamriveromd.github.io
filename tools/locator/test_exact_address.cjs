@@ -21,7 +21,7 @@ console.log('PASS: exact-address DOM, all types, precision, subject/body, CRLF, 
 
 // Exercise the shared tile/card renderer and the expanded dialog with real fixture data.
 const fixtureCode=fs.readFileSync('tools/locator/test_patient_journeys.cjs','utf8').split('(async()=>{')[0];
-const fixture=new Function('require',fixtureCode+'return fixture;')(require);
+const fixture=new Function('require',fixtureCode.replace('setExpanded,cardHtml,', 'setExpanded,rowHtml,cardHtml,')+'return fixture;')(require);
 (async()=>{
 const f=fixture(),t=f.t,d=f.w.document;
 const approximate=t.state.results.find(c=>!['facility','building'].includes(c.q));
@@ -41,4 +41,53 @@ for(const type of ['yakap','gamot','assist-local']) {
 }
 await new Promise(resolve=>setImmediate(resolve));
 f.close();
+})().catch(error=>{console.error(error);process.exitCode=1});
+
+// Override provenance uses each pin's own check date in both tile and panel.
+(async()=>{
+ const f=fixture(),t=f.t,d=f.w.document;
+ try {
+  const record=t.state.results.find(c=>!c.z);
+  for(const [kind,label,expected] of [['nhfr','ignored','the DOH Health Facility Registry'],['osm','ignored','OpenStreetMap'],['web','facility website','facility website'],['web','LGU page','LGU page'],['center-confirmed','the center, confirmed by phone','the center, confirmed by phone']]) {
+   Object.assign(record,{source_kind:kind,label,checked:'2026-12-01',q:'building'});
+   const tile=d.createElement('div');tile.innerHTML=t.rowHtml(record);
+   assert(tile.textContent.includes(`Location from ${expected} (checked 2026-12-01)`));
+   assert(tile.textContent.includes('Call ahead to confirm'));
+   assert([...tile.querySelectorAll('a')].some(a=>a.textContent==='Report a correction'));
+   t.openCard(record.id);
+   assert(t.el.card.textContent.includes(`Location from ${expected} (checked 2026-12-01)`));
+   assert(t.el.card.textContent.includes('Call ahead to confirm'));
+   assert([...t.el.card.querySelectorAll('a')].some(a=>a.textContent==='Report a correction'));
+   t.setExpanded(true);
+   assert(d.getElementById('lc-expanded-dialog').textContent.includes(`Location from ${expected} (checked 2026-12-01)`));
+   t.setExpanded(false,true);
+  }
+  console.log('PASS: override provenance and correction in card and details panel');
+ } finally { await new Promise(resolve=>setImmediate(resolve)); f.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1});
+
+// Real published OSM matches keep street precision and provenance before/after hydration.
+(async()=>{
+ const f=fixture(),t=f.t,d=f.w.document;
+ try {
+  for (const type of ['yakap','gamot']) {
+   const full=JSON.parse(fs.readFileSync(`kidney-care/data/${type}/${type}.json`));
+   const compact=JSON.parse(fs.readFileSync(`kidney-care/data/${type}/${type}-compact.json`));
+   const raw=full.records.find(r=>r.source_kind==='osm' && r.precision==='street');
+   assert(raw);
+   const row=compact.records.find(r=>r[0]===raw.id);
+   for (const pending of [true,false]) {
+    const record={...raw,...row[9],_type:type,_pending:pending,_publishedAddress:raw.a,s:raw.a,m:raw.c,q:raw.precision};
+    for (const html of [t.rowHtml(record),t.optionalCard(record)]) {
+     const root=d.createElement('div');root.innerHTML=html;
+     assert(root.textContent.includes(raw.label));
+     assert(root.textContent.includes('Call ahead to confirm'));
+     assert(root.textContent.includes('Report a correction'));
+     assert(!/approximate/i.test(root.textContent));
+     assert.equal(root.querySelectorAll('[data-exact-address]').length,0);
+    }
+   }
+  }
+  console.log('PASS: built YAKAP/GAMOT OSM street labels, correction and precise state in compact tiles and panels');
+ } finally {await new Promise(resolve=>setImmediate(resolve));f.close();}
 })().catch(error=>{console.error(error);process.exitCode=1});

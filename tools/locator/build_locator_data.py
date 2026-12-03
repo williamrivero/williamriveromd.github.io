@@ -22,7 +22,7 @@ Output:
 import csv, datetime as dt, gzip, hashlib, json, re, sys, unicodedata
 from pathlib import Path
 from coordinate_fixes import apply_coordinate_fix
-from check_address_overrides import load_overrides, apply_address
+from check_address_overrides import load_overrides, apply_address, optional_ids
 
 ROOT = Path(__file__).resolve().parents[2]
 IN_DIR = ROOT / "data" / "locator"
@@ -315,7 +315,7 @@ def main():
         overrides = json.loads(ov_path.read_text(encoding="utf-8"))
     else:
         overrides = seed_overrides(rows)
-    addresses = load_overrides(set(id_map.values()))
+    addresses = load_overrides(set(id_map.values()) | optional_ids())
     ids = {r["id"] for r in rows}
     dropped = [k for k in overrides if not k.startswith("_") and k not in ids]
 
@@ -354,7 +354,7 @@ def main():
     zfac, zmeta = build_z(rows, clinics, id_map, overrides, addresses)
     assert not ({c["id"] for c in zfac} & {c["id"] for c in clinics}), "Z id collides with a clinic id"
 
-    if set(addresses) - {c["id"] for c in clinics + zfac}:
+    if set(addresses) - optional_ids() - {c["id"] for c in clinics + zfac}:
         raise ValueError("Address override ID is not in the current HD/PD/transplant source")
     meta = {"as_of": AS_OF, "built": dt.date.today().isoformat(), "checked": CHECKED, "count": len(clinics),
             "source": SOURCE_URL, "source_title": SOURCE_TITLE, "input": src.name,

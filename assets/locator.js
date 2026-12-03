@@ -143,7 +143,7 @@
   function normalizeOptional(record, type) {
     var c = Object.assign({}, record);
     c._raw = record; c.g = record.sector || null;
-    c._type = type; c._publishedAddress = c.a; c.s = c.a; c.a = null; c.m = c.c; c.q = c.pr === "p" ? "facility" : "city_center";
+    c._type = type; c._publishedAddress = c.a; c.s = c.a; c.a = null; c.m = c.c; c.q = c.pr === "p" ? (c.precision || "facility") : "city_center";
     c._sub = c.sub || c.subtype || c.office_type || c.kind || c.type || "cswdo";
     if (/mswdo|social|cswdo/i.test(c._sub)) c._sub = "cswdo";
     if (/mayor/i.test(c._sub)) c._sub = "mayor";
@@ -156,7 +156,7 @@
   function decodeCompact(data) {
     if (data.v !== 1) return fullRecords(data);
     return data.records.map(function(row) {
-      return {id:row[0],n:row[1],c:data.strings[row[2]],p:data.strings[row[3]],r:data.strings[row[4]],x:row[5],y:row[6],pr:row[7],phone:row[8] || null,type:data.type,_pending:true};
+      return Object.assign({id:row[0],n:row[1],c:data.strings[row[2]],p:data.strings[row[3]],r:data.strings[row[4]],x:row[5],y:row[6],pr:row[7],phone:row[8] || null,type:data.type,_pending:true}, row[9] || {});
     });
   }
   function detailShard(id) {
@@ -450,7 +450,7 @@
     if (c._publishedAddress || located(c)) actions += '<div class="lc-dirs">' + dirLinks(c).map(function(d) { return '<a class="lc-dir lc-directions" href="' + esc(d[1]) + '" target="_blank" rel="noopener">Directions · ' + esc(d[0]) + '</a>'; }).join("") + '</div>';
     else actions += '<p>Directions: Not published.</p>';
     if (c._pending) actions += '<p class="lc-prec">' + (c.pr === 'a' ? 'Approximate city or town location. Call ahead to confirm the address.' : c.pr === 'p' ? 'Precisely located.' : 'Location: Not published.') + '</p>';
-    return '<div class="lc-cardtop"><button class="lc-back" type="button" data-act="back">✕ Close details</button></div>' + details + actions + cardNextSteps(c) +
+    return '<div class="lc-cardtop"><button class="lc-back" type="button" data-act="back">✕ Close details</button></div>' + details + actions + overrideLocationHtml(c) + (c._pending && c.source_kind ? '<a class="lc-location-correction" href="' + esc(reportHref(c)) + '">Report a correction</a>' : '') + cardNextSteps(c) +
       '<section data-detail-id="' + esc(c.id) + '" style="height:560px;overflow:auto;contain:layout" aria-label="Published details">' + (c._pending ? exactAddressRequest(c) + '<p role="status">Loading details</p>' : '<p>Address: ' + esc(c._publishedAddress || missing) + '</p><p>City or municipality: ' + esc(displayName({n:c.c || missing})) + '</p><p>Province: ' + esc(displayName({n:c.p || missing})) + '</p><p>Region: ' + esc(displayName({n:c.r || missing})) + '</p><p>Phone: ' + esc(c.phone || missing) + '</p><p>Email: ' + esc(c.email || missing) + '</p><p class="lc-prec">' + (located(c) ? isPrecise(c) ? "Precisely located." : "Approximate city or town location. Call ahead to confirm the address." : "Location: Not published.") + '</p>' + (c._pending ? '' : exactAddressRequest(c)) +
       '<p>Accredited until (as published): ' + esc(c.accredited_until || missing) + '</p><p>Source page / entry: ' + esc(c.source_page || missing) + ' / ' + esc(c.source_number || c.source_row || missing) + '</p><p>Facility category: ' + esc(c.category || c.facility_type || missing) + '</p><p>Ownership: ' + esc(c.sector === 'P' ? 'Private' : c.sector === 'G' ? 'Government' : c.sector || missing) + '</p><p>Hours: ' + esc(c.hours || missing) + '</p><p class="lc-src">' + safeLink(meta.source_url,meta.source_name || missing) + ' · Published: ' + esc(meta.published || missing) + ' · Extracted: ' + esc(meta.extracted || missing) + ' · Coverage: ' + esc(meta.coverage || missing) + '</p><a class="lc-btn" href="' + esc(reportHref(c)) + '">Report a correction</a>') + '</section>';
   }
@@ -526,7 +526,7 @@
     if (fold(c.p) !== fold(c.m) && fold(c.p) !== "city of " + fold(c.m)) parts.push(c.p);   // Marikina City, Marikina City
     return parts.filter(Boolean).join(", ");
   }
-  function isPrecise(c) { return !!PRECISE[c.q]; }
+  function isPrecise(c) { return !!PRECISE[c.q] || ((c._type === "yakap" || c._type === "gamot") && c.source_kind === "osm" && c.q === "street"); }
 
   // ── PhilHealth Z Benefits facilities ───────────────────────────────────────────────────────────────────────
   function hasKT(c) { return (c.zp || []).some(function (p) { return p.indexOf("kt") === 0; }); }
@@ -555,7 +555,20 @@
     }
     return "Accredited until " + fmtDate(c.a);
   }
+  function overrideLocation(c) {
+    if (!c.source_kind || !c.checked) return "";
+    if (c.label && /^Location from /.test(c.label)) return c.label + ". Call ahead to confirm.";
+    var label = c.source_kind === "nhfr" ? "the DOH Health Facility Registry" :
+      c.source_kind === "osm" ? "OpenStreetMap" :
+      c.source_kind === "center-confirmed" ? (c.label || "the center, confirmed by phone") : c.label;
+    return "Location from " + label + " (checked " + c.checked + "). Call ahead to confirm.";
+  }
+  function overrideLocationHtml(c) {
+    var text = overrideLocation(c);
+    return text ? '<p class="lc-location-source">' + esc(text) + '</p>' : "";
+  }
   function precText(c) {
+    if (c.source_kind) return overrideLocation(c);
     var w = noun(c);
     switch (c.q) {
       case "facility": return c.v ? "Location verified (" + c.v + ", " + monthYear(META.checked) + "): mapped at the " + w + " itself." : "Location: mapped at the " + w + " itself.";
@@ -797,7 +810,7 @@
     var badges = badgesHtml(c);
     return '<li class="lc-row" data-id="' + c.id + '"><button type="button" class="lc-open" data-id="' + c.id + '">' +
       '<span class="lc-rn">' + esc(displayName(c)) + "</span>" +
-      '<span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || 'Not published'})) + '</span>' + badges + d + "</span></button>" + '<div class="lc-tile-actions"><button class="lc-btn" type="button" data-testid="locator-tile-details" data-act="tile-details" data-id="' + c.id + '">Details</button>' + (c.phone || (c.t || []).some(function(t) { return t[1]; }) ? '<a class="lc-btn" href="tel:' + esc(String(c.phone || c.t.find(function(t) { return t[1]; })[1]).replace(/[^+0-9]/g,'')) + '">Call</a>' : '') + '<a class="lc-btn" href="' + esc(dirLinks(c)[0][1]) + '" target="_blank" rel="noopener">Directions</a></div></li>';
+      '<span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || 'Not published'})) + '</span>' + badges + d + "</span></button>" + overrideLocationHtml(c) + (c.source_kind ? '<a class="lc-location-correction" href="' + esc(reportHref(c)) + '">Report a correction</a>' : '') + '<div class="lc-tile-actions"><button class="lc-btn" type="button" data-testid="locator-tile-details" data-act="tile-details" data-id="' + c.id + '">Details</button>' + (c.phone || (c.t || []).some(function(t) { return t[1]; }) ? '<a class="lc-btn" href="tel:' + esc(String(c.phone || c.t.find(function(t) { return t[1]; })[1]).replace(/[^+0-9]/g,'')) + '">Call</a>' : '') + '<a class="lc-btn" href="' + esc(dirLinks(c)[0][1]) + '" target="_blank" rel="noopener">Directions</a></div></li>';
   }
 
   function renderList(note) {
@@ -1292,7 +1305,7 @@
       var credits = [CFG.attribution].concat(supplied ? [] : [BASEMAP.credit], sourceCredits, overlayCredits).map(function (credit) {
         return credit.replace(/(?:©\s*)?<a\b[^>]*href=["'][^"']*openstreetmap\.org[^"']*["'][^>]*>.*?<\/a>(?:\s*\(ODbL\))?/gi, function (link) {
           if (osmSeen) return "";
-          osmSeen = true; return link;
+          osmSeen = true; return '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL)';
         }).replace(/^[\s·|]+|[\s·|]+$/g, "");
       }).filter(function (credit, i, all) { return credit && all.indexOf(credit) === i; });
       var text = JSON.stringify(credits);
@@ -1827,7 +1840,16 @@
 
     var siteHeader = document.querySelector(".site-header");
     measureSiteHeader();
+    window.addEventListener("resize", measureSiteHeader);
+    window.addEventListener("orientationchange", measureSiteHeader);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureSiteHeader);
     if (siteHeader && window.ResizeObserver) new ResizeObserver(measureSiteHeader).observe(siteHeader);
+    $("lc-tab-r").addEventListener("click", function(e) {
+      if (!detailsExpanded || window.innerWidth < 820) return;
+      e.stopImmediatePropagation(); setExpanded(false);
+      var target = $("lc-details").querySelector("button,input,summary");
+      if (target) target.focus({preventScroll:true});
+    }, true);
     var areaLabel = el.area.closest("label");
     if (areaLabel) Array.from(areaLabel.childNodes).forEach(function(node) {
       if (node.nodeType === 3) node.textContent = node.textContent.replace("Only clinics in the map view", "Only results in the map view");

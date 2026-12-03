@@ -22,12 +22,16 @@ for (const [width, coarse] of [[390,false],[820,false],[1180,false],[1440,true],
  assert.equal(control.classList.contains('maplibregl-compact-show'),width>1180&&!coarse);
  assert.ok(summary.getAttribute('aria-label'));
  if(width<=1180||coarse){summary.click();assert.ok(control.classList.contains('maplibregl-compact-show'));}
+ assert(d.body.textContent.includes('OpenStreetMap contributors'));
+ assert(d.body.textContent.includes('ODbL'));
  context.setOverlayCredit('drive','Drive times: openrouteservice 9.10 on OpenStreetMap (ODbL)');frame();
  assert.equal(added,1,'metadata and layers update the existing control');
  assert.ok(control.classList.contains('maplibregl-compact-show'),'preserve user expansion');
  let text=control.querySelector('div').textContent;
  assert.equal((text.match(/Protomaps/g)||[]).length,1);assert.match(text,/Sep 30, 2026/);assert.match(text,/Drive times:/);
  assert.doesNotMatch(text,/^[\s·|]|[·|]\s*[·|]|[·|]\s*$/);
+ assert(d.body.textContent.includes('OpenStreetMap contributors'));
+ assert(d.body.textContent.includes('ODbL'));
  context.setOverlayCredit('drive',null);frame();assert.doesNotMatch(control.textContent,/Drive times:/);
  dom.window.close();
 }

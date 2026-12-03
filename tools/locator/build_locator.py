@@ -44,7 +44,7 @@ OG_FALLBACK = "images/og/og-home-v2.jpg"
 # the primary source. assets/locator.js falls back to OpenFreeMap's public styles ONCE per page load (no loop) when the R2
 # style JSON fails to load, the pmtiles source errors, or no basemap tile has loaded within 8 s; it then logs
 # console.info("basemap fallback: openfreemap") and swaps the map credit. To go back to OpenFreeMap only: TILES = TILES_OPENFREEMAP.
-OSM_CREDIT = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>'
+OSM_CREDIT = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL)'
 TILES_OPENFREEMAP = {
     "mode": "openfreemap", "pmtiles": False, "font": "Noto Sans Regular",
     "light": "https://tiles.openfreemap.org/styles/positron",
@@ -187,7 +187,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
         counts["assist-local" if key == "assistance" else key] = value["records"]
     pill_types = [("hd", "Hemodialysis clinics"), ("pd", "PD"), ("kt", "Transplant"), ("yakap", "YAKAP"), ("gamot", "GAMOT"), ("assist-local", "Financial assistance · partial coverage")]
     hero_pills = "".join(f'<button type="button" class="w-stat lc-count-pill{" lc-fa-preview" if key == "assist-local" else ""}" data-only="{key}" aria-pressed="false" aria-label="Show only {label}"><b>{counts[key]:,}</b> {label}</button>' for key, label in pill_types)
-    quick_starts = "".join(f'<button type="button" id="lc-qs-{key}" class="lc-btn{ " lc-fa-preview" if key == "financial" else ""}" data-journey="{key}" aria-pressed="false">{label}</button>' for key, label in [("dialysis", "I need dialysis"), ("travel", "I’m traveling"), ("primary", "Primary care or medicines"), ("financial", "Financial help"), ("transplant", "Considering transplant")])
+    quick_starts = "".join(f'<button type="button" id="lc-qs-{key}" data-testid="locator-qs-{key}" class="lc-btn{ " lc-fa-preview" if key == "financial" else ""}" data-journey="{key}" aria-pressed="false">{label}</button>' for key, label in [("dialysis", "I need dialysis"), ("travel", "I’m traveling"), ("primary", "Primary care or medicines"), ("financial", "Financial help"), ("transplant", "Considering transplant")])
     hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
 <div class="w-tag">CONNECT &middot; KIDNEY CARE FINDER</div>
 <h1>Find Kidney <em>Care</em></h1>
@@ -214,6 +214,8 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
         for side, target, label in [("l", "centers", "Centers"), ("r", "details", "Filters")])
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
+<div class="lc-workspace"><script>(function(){{var h=document.querySelector(".site-header");if(h)document.documentElement.style.setProperty("--lc-header-height",h.getBoundingClientRect().height+"px");}})();</script>
+{hero}
 <div class="lc-app" id="lc-app">
   <section class="lc-centers atl-panel" id="lc-centers" aria-label="Centers" inert aria-hidden="true"><div class="lc-bar" id="lc-bar">
     <form class="lc-search" role="search" onsubmit="return false">
@@ -268,6 +270,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
       <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
   </aside>
   <p class="lc-vh" id="lc-live" aria-live="polite" role="status"></p>
+</div>
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
 <details class="lc-about-fold" id="lc-about-tool"><summary>About this tool</summary><div class="lc-about"><details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
@@ -331,7 +334,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
             f'<script src="/assets/{financial_js}" defer></script>\n'
             f'<script src="/assets/{hospital_js}" defer></script>')
     import patch_hero_wash
-    rendered = bw.shell("kidney-care/index.html", head, css_tags, hero + "\n" + app, tail)
+    rendered = bw.shell("kidney-care/index.html", head, css_tags, app, tail)
     rendered = rendered.replace("<html ", '<html data-rc-wide="1" ', 1)
     rendered = rendered.replace("display=swap", "display=optional")
     rendered = patch_hero_wash.title(rendered, "kidney-care/index.html")

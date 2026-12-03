@@ -31,6 +31,9 @@ def outputs(kind, records, meta):
             if re.fullmatch(r'(?:0[2-8]\d{7,9}|632\d{7,8}|63[3-8]\d{8,9})', digits):
                 quick.append(part)
         if quick: row.append(' / '.join(quick))
+        if r.get('source_kind'):
+            if len(row) == 8: row.append(None)
+            row.append({k:r[k] for k in ('precision','label','source_kind','checked','source','attribution') if k in r})
         rows.append(row)
         shards[shard_id(r['id'])].append(r)
     result = {}
