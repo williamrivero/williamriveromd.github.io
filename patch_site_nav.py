@@ -110,6 +110,9 @@ def reorder(nav_inner: str) -> str:
 
 
 def patch_text(text: str, tag: str):
+    # Finder typography and layout are critical; its navigation loads after parsing.
+    if 'id="lc-critical-type"' in text:
+        tag = tag.replace("></script>", " defer></script>")
     # Preserve bespoke navigation layout while refreshing its shared runtime.
     if 'id="why-free"' in text:
         return TAG_RE.sub(lambda m: tag, text)

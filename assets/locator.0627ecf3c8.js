@@ -500,12 +500,12 @@
         var retry = !!(typeErrors[t] && state[t]);
         if (!retry) state[t] = !state[t];
         chip.setAttribute("aria-pressed", String(state[t]));
-        afterInput(function() {
+        (function() {
           if (retry) { delete typeErrors[t]; loadNeededRegions(t).catch(function() { showStatus(); }); }
           if (state[t]) { loadType(t); if (state.q) loadIndexes(); }
           idleJob("show-url", writeShow);
-          update({chunked:true});
-        }, "chip-input");
+          update({chunked:true,interactive:true});
+        })();
       };
       only.className = "lc-linkbtn"; only.textContent = "Only"; only.setAttribute("aria-label","Show only " + TYPE_NAMES[t]); only.onclick = function() { setTypes([t],true); };
       wrap.className = "lc-show-choice"; wrap.append(chip,only); return wrap;
@@ -1139,7 +1139,7 @@
     var sameIds = renderedIds === state.results.map(function(c) { return c.id; }).join("|");
     if (opts && opts.viewportOnly && sameIds) { showStatus(); return; }
     function list() { if (!valid || valid()) renderList(note); }
-    if (opts && opts.chunked) idleJob("update-list", list); else list();
+    if (opts && opts.chunked && !opts.interactive) idleJob("update-list", list); else list();
     // Viewport changes never change the source collection or marker types.
     if (!(opts && opts.viewportOnly)) idleJob("update-map", function() { if (!valid || valid()) scheduleMap(!!(opts && opts.keepMap)); });
   }

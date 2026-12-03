@@ -149,6 +149,10 @@ def iter_pages():
 def patch(path: Path, block: str, dry: bool, groups: dict) -> str:
     html = path.read_text(encoding="utf-8")
     block = block.replace("__G__", groups.get(path.relative_to(REPO).as_posix(), ""))
+    # The finder supplies its own critical Dim rules before the shared remainder.
+    if 'id="lc-critical-dim"' in html:
+        block = block.replace('id="rc-dim-css" rel="stylesheet"',
+                              'id="rc-dim-css" rel="stylesheet" media="print" onload="this.media=String.fromCharCode(97,108,108)"')
     if BLOCK_RE.search(html):
         new = BLOCK_RE.sub(lambda _: block, html, count=1)
         new = new.replace(LEGACY, "")

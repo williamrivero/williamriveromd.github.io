@@ -418,6 +418,9 @@ def page_sources(path, text, file_cache):
     """(id, css) for every CSS source a page uses: inline blocks, linked
     stylesheets, and CSS injected by the local scripts it loads."""
     out = []
+    # Finder's critical Dim block is generated from this stylesheet. Reading it
+    # back as a source nests the same rules on every site regeneration.
+    text = re.sub(r'<style\b[^>]*\bid=["\']lc-critical-dim["\'][^>]*>.*?</style>', '', text, flags=re.S | re.I)
     for block in STYLE_RE.findall(text):
         if DARK_MARK.search(block) or "color" in block:
             out.append((short_id("i", block), block))

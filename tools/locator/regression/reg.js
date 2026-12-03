@@ -124,6 +124,8 @@ function assertM(tag, m, portrait) {
           fail(`P1/${engine}/${width}/${tag}/${side}: correct drawer half`,ok,'device emulation');
         }
       };
+      const tabOrientation=await p.locator('#lc-tab-l').evaluate(e=>{const t=getComputedStyle(e),label=getComputedStyle(e.querySelector('span')),m=new DOMMatrix(t.transform);return label.writingMode==='vertical-rl' && m.a>0 && m.d>0 && getComputedStyle(e.querySelector('svg')).transform!=='none';});
+      fail(`P1/${engine}/${width}: Centers tab label upright, chevron inward`,tabOrientation,'same label direction as Filters');
       await sides('first-load');
       await p.screenshot({path:path.join(out,`p1-${engine}-${width}-portrait-first-filters.png`)});
       for(let cycle=0;cycle<2;cycle++) {

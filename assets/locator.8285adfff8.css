@@ -475,7 +475,7 @@ html[data-shade=epaper] .lc-card-expanded .lc-centers{animation:none}
  #lc-details{padding-right:max(16px,env(safe-area-inset-right,0px))!important}
  #lc-centers.atl-open,#lc-details.atl-open{visibility:visible}
  #lc-app .lc-mapwrap>.atl-tab{position:absolute;top:50%;display:flex;align-items:center;gap:6px;min-width:44px;min-height:88px;box-sizing:border-box;z-index:10;writing-mode:vertical-rl;border:0;cursor:pointer;color:#fff;background:#1f3864;font:700 12.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;padding:14px 9px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
- #lc-app .atl-tab-l{left:0;border-radius:0 10px 10px 0;transform:translateY(-50%) rotate(180deg)}
+ #lc-app .atl-tab-l{left:0;border-radius:0 10px 10px 0;transform:translateY(-50%)}
  #lc-app .atl-tab-r{right:0;border-radius:10px 0 0 10px;transform:translateY(-50%)}
  #lc-app .atl-tab svg{width:14px;height:14px}
  #lc-app.lc-card-expanded #lc-centers{width:min(552px,100vw)!important}
@@ -1018,3 +1018,9 @@ html[data-shade=dark] .lc-pin-turn{filter:drop-shadow(0 0 2px var(--lc-pin-color
  main.lc-main{padding:0}
  #lc-app .atl-tab{min-width:44px;min-height:44px}
 }
+
+/* Keep tab labels upright; arrows point toward the map on either edge. */
+#lc-app .lc-mapwrap>.atl-tab{writing-mode:horizontal-tb;flex-direction:column}
+#lc-app .atl-tab>span{writing-mode:vertical-rl}
+#lc-app #lc-tab-l svg{transform:rotate(180deg)}
+@media(max-width:1180px){html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero h1{font:800 24px/30px Arial,Helvetica,sans-serif!important;letter-spacing:-.035em!important}html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero *{font-family:Arial,Helvetica,sans-serif!important}}@media(max-width:640px) and (orientation:landscape){html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero h1{font-size:20px!important;line-height:24px!important}}

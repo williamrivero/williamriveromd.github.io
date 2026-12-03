@@ -348,7 +348,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     # Locator-only: system typography avoids font downloads and late text reflow.
     rendered = re.sub(r'<link[^>]+(?:fonts.googleapis.com|fonts.gstatic.com)[^>]*>', '', rendered)
     rendered = re.sub(r'(<script src="/assets/site-nav[^" ]*"(?![^>]*\bdefer\b))', r'\1 defer', rendered)
-    rendered = rendered.replace('</head>', '<style id="lc-critical-type">body,#lc-app,.lc-hero h1,.lc-hero .hx-title{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}</style></head>')
+    rendered = rendered.replace('</head>', '<style id="lc-critical-type">body,#lc-app,.lc-hero h1,.lc-hero .hx-title{font-family:Arial,Helvetica,sans-serif!important}@media(max-width:1180px){html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero h1{font:800 24px/30px Arial,Helvetica,sans-serif!important;letter-spacing:-.035em!important}html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero *{font-family:Arial,Helvetica,sans-serif!important}}@media(max-width:640px) and (orientation:landscape){html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero h1{font-size:20px!important;line-height:24px!important}}</style></head>')
     # Inline only this page's dim rules; the shared remainder never blocks paint.
     dim_ids = set(re.findall(r"data-dimg','([^']+)'", rendered)[0].split())
     dim_rules = []
