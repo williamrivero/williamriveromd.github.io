@@ -200,9 +200,9 @@
     sections.forEach(section=>{
       if(section.classList.contains('origins')){
         addElement(section.querySelector('.origins-intro')||section,'Development begins',7000);
-        acts.forEach((act,i)=>stops.push({label:names[i],dwell:9000,focusText:()=>act.querySelector('.act-copy')||act,y:()=>reading?sectionY(act):Math.max(0,arc.getBoundingClientRect().top+window.scrollY+(arc.offsetHeight-viewport())*i/4),guidePoint:()=>reading?{x:24,y:150}:organPoint(i)}));
+        acts.forEach((act,i)=>stops.push({label:names[i],dwell:22000,focusText:()=>act.querySelector('.act-copy')||act,y:()=>reading?sectionY(act):Math.max(0,arc.getBoundingClientRect().top+window.scrollY+(arc.offsetHeight-viewport())*i/4),guidePoint:()=>reading?{x:24,y:150}:organPoint(i)}));
         const atlas=section.querySelector('.development-atlas');
-        if(atlas?.open)[...atlas.querySelectorAll('figure')].forEach((figure,i)=>addElement(figure,'Development plate '+(i+1),8000));
+        if(atlas?.open)[...atlas.querySelectorAll('figure')].forEach((figure,i)=>addElement(figure,'Development plate '+(i+1),18000));
         return;
       }
       const title=section.querySelector('h1,h2,h3')?.textContent.trim().replace(/\s+/g,' ')||'Further reading';
