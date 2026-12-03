@@ -24,9 +24,14 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 REPO = Path(__file__).resolve().parents[3]
 SITE = "https://renalcarematters.com"
-FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+FONT = next((str(p) for p in [Path("/usr/share/fonts/opentype/inter/Inter-Bold.otf"), Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf")] if p.exists()), "Inter-Bold.otf")
 
 VIDEOS = [
+    {"name": "custom-curriculum", "video": "/videos/academy/custom-curriculum-explainer.mp4",
+     "poster": "videos/academy/custom-curriculum-explainer.jpg",
+     "title": "Custom Curriculum Builder: Create a Learning Path for Your Team",
+     "desc": "Choose selected Academy modules, share one assignment link or QR code, follow browser-local progress, and document completion with a certificate and module-results record. Videos stream and require internet access.",
+     "tool": "/academy/custom-curriculum", "tool_label": "Open Custom Curriculum Builder", "script": "custom-curriculum"},
     {"name": "atlas", "video": "/videos/guides/atlas-explainer.mp4",
      "poster": "videos/guides/atlas-explainer.jpg",
      "title": "How to use the Nephrology Visual Atlas: a cartoon explainer",
@@ -186,7 +191,7 @@ def transcript(v: dict) -> str:
 # Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
     ("Guides, the Journal Club, Physiology and the Atlas", "Finding a guide, appraising a new study with us, moving through the Normal Kidney Physiology course, and finding your way around the Nephrology Visual Atlas.", ["guides", "journal-club", "physiology", "atlas"]),
-    ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools"]),
+    ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools", "custom-curriculum"]),
     ("Emergency Readiness", "A tour of the section, Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
      ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),
     ("Drug Index and Dosis", "Finding a medicine, checking interactions and building a medicine schedule.",

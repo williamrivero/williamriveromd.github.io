@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;}canvas{display:block;}</style></head>
+<body><canvas id="c" width="1280" height="720"></canvas>
+<script>
+var TL = null; // set by the recorder: {scenes, amp, fps}
+var c = document.getElementById('c'), x = c.getContext('2d');
+var W = 1280, H = 720;
+var TEAL = '#1a6b72', DTEAL = '#0e4a50', NAVY = '#1f3864', GOLD = '#b8860b', INK = '#1e2a38';
+var F = 'Inter, system-ui, sans-serif';
+
+function rr(X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+function box(X, Y, w, h, r, fill, stroke, lw) { rr(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 2; x.stroke(); } }
+function txt(s, X, Y, size, color, weight, align) { x.font = (weight || 600) + ' ' + size + 'px ' + F; x.fillStyle = color; x.textAlign = align || 'left'; x.textBaseline = 'middle'; x.fillText(s, X, Y); }
+function ease(u) { u = Math.max(0, Math.min(1, u)); return u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
+function pop(u) { u = Math.max(0, Math.min(1, u)); var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); }
+function fadeIn(lt, at, d) { return Math.max(0, Math.min(1, (lt - at) / (d || .4))); }
+
+/* ---------- waveforms ---------- */
+function sinus(u) {            // u = phase in a beat, 0..1
+  var y = 0;
+  y += 0.12 * Math.exp(-Math.pow((u - 0.12) / 0.03, 2));          // P
+  y -= 0.12 * Math.exp(-Math.pow((u - 0.25) / 0.008, 2));         // Q
+  y += 1.0 * Math.exp(-Math.pow((u - 0.27) / 0.012, 2));          // R
+  y -= 0.25 * Math.exp(-Math.pow((u - 0.295) / 0.012, 2));        // S
+  y += 0.25 * Math.exp(-Math.pow((u - 0.5) / 0.05, 2));           // T
+  return y;
+}
+function vf(t) { return 0.45 * Math.sin(t * 2 * Math.PI * 4.6) * (0.7 + 0.3 * Math.sin(t * 1.3)) + 0.2 * Math.sin(t * 2 * Math.PI * 6.9 + 1) + 0.12 * Math.sin(t * 2 * Math.PI * 2.1); }
+function ecgAt(kind, t, hr) { if (kind === 'vf') return vf(t); var p = 60 / (hr || 72); return sinus((t % p) / p); }
+function capAt(t, rr, v) {     // capnogram, height 0..1 scaled by v (0..1)
+  var p = 60 / rr, u = (t % p) / p, y;
+  if (u < 0.38) y = 0; else if (u < 0.46) y = 0.93 * (1 - Math.pow(1 - (u - 0.38) / 0.08, 3)); else if (u < 0.9) y = 0.93 + 0.07 * (u - 0.46) / 0.44;
+  else if (u < 0.95) { var f = (u - 0.9) / 0.05; y = 1 - f * f * (3 - 2 * f); } else y = 0;
+  return y * v;
+}
+/* draw a sweeping trace: fn(time)->value, in box; the sweep head is at time T */
+function trace(X, Y, w, h, T, fn, color, gain, span) {
+  span = span || w / 110; var head = (T % span) / span * w;
+  x.save(); rr(X, Y, w, h, 8); x.clip();
+  x.strokeStyle = color; x.lineWidth = 2.4; x.lineJoin = 'round';
+  x.beginPath(); var first = true;
+  for (var px = 0; px <= w; px += 1) {
+    if (px > head && px < head + 14) { first = true; continue; }   // eraser gap
+    var tt = px <= head ? T - (head - px) / w * span : T - span + (px - head) / w * span, v = 0, dt = span / w;
+    for (var k = 0; k < 5; k++) { var vv = fn(tt + dt * k / 5); if (Math.abs(vv) > Math.abs(v)) v = vv; }   // keep narrow spikes
+    var y = Y + h * 0.6 - v * gain;
+    if (first) { x.moveTo(X + px, y); first = false; } else x.lineTo(X + px, y);
+  }
+  x.stroke(); x.restore();
+}
+/* a small bedside monitor */
+function monitor(X, Y, w, h, T, st) {
+  box(X, Y, w, h, 18, '#0b0f17', '#2b3444', 3);
+  var pad = 14, top = Y + 12;
+  if (st.alarm) { box(X + pad, top, w - 2 * pad - 4, 30, 8, st.alarmColor || '#c1121f'); txt(st.alarm, X + w / 2, top + 15, 15, st.alarmColor === '#f2c200' ? '#111' : '#fff', 800, 'center'); }
+  var gx = X + pad, gw = w * 0.66 - pad, gy = top + 40, rows = st.capno ? 3 : 2, gh = (h - 66) / rows - 6;
+  box(gx, gy, gw, gh, 8, '#0f1724'); trace(gx, gy, gw, gh, T, function (t) { return ecgAt(st.rhythm, t, st.hr); }, '#5ee08a', gh * 0.55);
+  box(gx, gy + gh + 6, gw, gh, 8, '#0f1724');
+  if (st.rhythm === 'vf') { x.strokeStyle = '#22d3ee'; x.lineWidth = 2; x.beginPath(); x.moveTo(gx + 6, gy + gh + 6 + gh * 0.7); x.lineTo(gx + gw - 6, gy + gh + 6 + gh * 0.7); x.stroke(); }
+  else trace(gx, gy + gh + 6, gw, gh, T, function (t) { var p = 60 / st.hr, u = ((t - 0.2) % p + p) % p / p; return u < 0.2 ? Math.sin(u / 0.2 * Math.PI / 2) : Math.exp(-(u - 0.2) * 4.5) * (1 + 0.15 * Math.exp(-Math.pow((u - 0.42) / 0.05, 2))); }, '#22d3ee', gh * 0.5);
+  if (st.capno) { var cy = gy + 2 * (gh + 6); box(gx, cy, gw, gh, 8, '#0f1724'); trace(gx, cy, gw, gh, T, function (t) { return capAt(t, st.rr || 10, (st.co2fn ? st.co2fn(t) : st.co2) / 50); }, '#fbbf24', gh * 0.8); }
+  // numbers
+  var nx = X + w * 0.66 + 6, nw = w * 0.34 - pad - 6, items = [['HR', st.hrShown, '#4ade80'], ['SpO₂', st.spo2, '#22d3ee']];
+  if (st.capno) items.push(['EtCO₂', st.co2Shown, '#fbbf24']);
+  var ih = (h - 66) / items.length - 6;
+  items.forEach(function (it, i) {
+    var iy = gy + i * (ih + 6); box(nx, iy, nw, ih, 8, '#0f1724');
+    txt(it[0], nx + 10, iy + 16, 13, it[2], 700); txt(it[1], nx + 10, iy + ih * 0.62, Math.min(44, ih * 0.5), it[2], 800);
+  });
+}
+
+
+/* ---------- the narrator: the cartoon guide in teal scrubs (Nov 30 2026, Dr. Rivero: "use the female talking head we used
+   previously"), the same character as the study-tools, emergency-readiness and disaster-drills explainers (Lessac voice).
+   Copied from ../study-tools/head.js; the Ryan-voiced avatar version is in git history. ---------- */
+window.imgsReady = 2;   // render.py waits for imgsReady === 2 (the avatar version loaded two pictures)
+function mouthOpen(frame) { return (TL.amp && TL.amp[frame]) || 0; }
+function guide(T, amp, mode, lt) {
+  var bx = 210, by = 620 + Math.sin(T * 2.2) * 3;     // feet line
+  x.save();
+  // shadow
+  x.fillStyle = 'rgba(15,30,46,.12)'; x.beginPath(); x.ellipse(bx, 640, 120, 16, 0, 0, Math.PI * 2); x.fill();
+  // body (scrubs)
+  x.fillStyle = TEAL; rr(bx - 95, by - 250, 190, 250, 70); x.fill();
+  x.fillStyle = '#15595f'; x.beginPath(); x.moveTo(bx - 34, by - 245); x.lineTo(bx, by - 200); x.lineTo(bx + 34, by - 245); x.closePath(); x.fill();   // V-neck
+  // badge
+  box(bx + 30, by - 185, 42, 26, 5, '#fff'); x.fillStyle = TEAL; x.fillRect(bx + 36, by - 177, 30, 4); x.fillRect(bx + 36, by - 169, 20, 4);
+  // stethoscope
+  x.strokeStyle = '#334155'; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(bx - 50, by - 238); x.quadraticCurveTo(bx - 60, by - 150, bx - 20, by - 140); x.stroke();
+  x.fillStyle = '#94a3b8'; x.beginPath(); x.arc(bx - 16, by - 138, 10, 0, Math.PI * 2); x.fill();
+  // arms
+  var skin = '#c98a5b';
+  x.strokeStyle = TEAL; x.lineWidth = 34;
+  x.beginPath(); x.moveTo(bx - 80, by - 210); x.quadraticCurveTo(bx - 120, by - 120, bx - 95, by - 70); x.stroke();       // left arm down
+  x.fillStyle = skin; x.beginPath(); x.arc(bx - 93, by - 62, 17, 0, Math.PI * 2); x.fill();
+  var ang;   // right arm: wave in the intro, point toward the content otherwise
+  if (mode === 'wave') ang = -0.95 + Math.sin(T * 7) * 0.22; else ang = -0.55 + Math.sin(T * 1.6) * 0.06;
+  var sx = bx + 80, sy = by - 210, ex = sx + Math.cos(ang) * 70, ey = sy + Math.sin(ang) * 70 + 40, hx = ex + Math.cos(ang - 0.2) * 70, hy = ey + Math.sin(ang - 0.2) * 70;
+  x.strokeStyle = TEAL; x.beginPath(); x.moveTo(sx, sy); x.lineTo(ex, ey); x.stroke();
+  x.strokeStyle = skin; x.lineWidth = 26; x.beginPath(); x.moveTo(ex, ey); x.lineTo(hx, hy); x.stroke();
+  x.fillStyle = skin; x.beginPath(); x.arc(hx, hy, 18, 0, Math.PI * 2); x.fill();
+  // neck + head
+  x.fillStyle = skin; x.fillRect(bx - 20, by - 280, 40, 40);
+  var hy0 = by - 350 + Math.sin(T * 2.2 + .6) * 2, tilt = Math.sin(T * 1.3) * 0.04 + amp * 0.03;
+  x.translate(bx, hy0); x.rotate(tilt);
+  // hair back
+  x.fillStyle = '#1f1611'; x.beginPath(); x.arc(0, -8, 86, Math.PI, 0); x.lineTo(86, 30); x.lineTo(-86, 30); x.closePath(); x.fill();
+  x.beginPath(); x.arc(0, -96, 30, 0, Math.PI * 2); x.fill();   // bun
+  // face
+  x.fillStyle = skin; x.beginPath(); x.ellipse(0, 10, 76, 84, 0, 0, Math.PI * 2); x.fill();
+  // ears
+  x.beginPath(); x.ellipse(-76, 16, 12, 18, 0, 0, Math.PI * 2); x.ellipse(76, 16, 12, 18, 0, 0, Math.PI * 2); x.fill();
+  // fringe
+  x.fillStyle = '#1f1611'; x.beginPath(); x.moveTo(-78, -6); x.quadraticCurveTo(-60, -80, 10, -76); x.quadraticCurveTo(70, -72, 80, -6); x.quadraticCurveTo(40, -40, -10, -38); x.quadraticCurveTo(-50, -36, -78, -6); x.fill();
+  // eyes (blink every ~3.7 s)
+  var blink = ((T % 3.7) < 0.13) ? 0.12 : 1;
+  x.fillStyle = '#1e1b18';
+  [-30, 30].forEach(function (ex2) { x.beginPath(); x.ellipse(ex2, 8, 10, 13 * blink, 0, 0, Math.PI * 2); x.fill(); });
+  x.fillStyle = '#fff'; if (blink > .5) [-27, 33].forEach(function (ex2) { x.beginPath(); x.arc(ex2, 3, 3.5, 0, Math.PI * 2); x.fill(); });
+  // brows lift a little when speaking
+  x.strokeStyle = '#1f1611'; x.lineWidth = 5; x.lineCap = 'round';
+  [-1, 1].forEach(function (s) { x.beginPath(); x.moveTo(s * 18, -16 - amp * 4); x.quadraticCurveTo(s * 30, -24 - amp * 5, s * 44, -17 - amp * 4); x.stroke(); });
+  // cheeks
+  x.fillStyle = 'rgba(232,110,110,.35)'; x.beginPath(); x.ellipse(-46, 36, 13, 8, 0, 0, Math.PI * 2); x.ellipse(46, 36, 13, 8, 0, 0, Math.PI * 2); x.fill();
+  // mouth: smile when quiet, opens with the voice
+  var open = Math.min(1, amp * 1.25);
+  if (open < 0.08) { x.strokeStyle = '#6b2b2b'; x.lineWidth = 5; x.beginPath(); x.arc(0, 40, 20, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke(); }
+  else {
+    x.fillStyle = '#5a1f22'; x.beginPath(); x.ellipse(0, 50, 14 + open * 8, 4 + open * 15, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#e57373'; x.beginPath(); x.ellipse(0, 56 + open * 6, 9 + open * 4, 3 + open * 4, 0, 0, Math.PI); x.fill();
+    x.fillStyle = '#fff'; x.fillRect(-10 - open * 4, 50 - (4 + open * 15) + 1, 20 + open * 8, 4);
+  }
+  x.restore();
+}
+
+/* ---------- caption ---------- */
+function caption(sc, lt) {
+  var s = (sc.text.replace(/U\.S\./g, 'U\u2024S\u2024').match(/[^.!?]+[.!?]+/g) || [sc.text]).map(function (q) { return q.replace(/\u2024/g, '.'); }), L = s.reduce(function (a, b) { return a + b.length; }, 0);
+  var u = (lt - sc.lead) / sc.speech, acc = 0, cur = s[s.length - 1];
+  for (var i = 0; i < s.length; i++) { acc += s[i].length / L; if (u < acc) { cur = s[i]; break; } }
+  if (lt < sc.lead * 0.6) return;
+  cur = cur.trim(); x.font = '600 24px ' + F; var lines = [cur];
+  if (x.measureText(cur).width > 1100) {   // two lines, split near the middle at a word
+    var wds = cur.split(' '), best = 0, bd = 1e9;
+    for (var j = 1; j < wds.length; j++) { var d = Math.abs(x.measureText(wds.slice(0, j).join(' ')).width - x.measureText(wds.slice(j).join(' ')).width); if (d < bd) { bd = d; best = j; } }
+    lines = [wds.slice(0, best).join(' '), wds.slice(best).join(' ')];
+  }
+  var wdt = Math.max.apply(null, lines.map(function (l) { return x.measureText(l).width; })) + 48, hh = lines.length * 32 + 14, top = 700 - hh;
+  box(W / 2 - wdt / 2, top, wdt, hh, 12, 'rgba(15,23,42,.82)');
+  lines.forEach(function (l, j) { txt(l, W / 2, top + 23 + j * 32, 24, '#fff', 600, 'center'); });
+}
+
+
+/* ---------- Academy study tools scenes ---------- */
+var R = 400, AMBER = '#b45309', RED = '#b91c1c', GREEN = '#2e6b3e', GRAY = '#64748b', PURPLE = '#6b46c1', SKY = '#0e7490', ORANGE = '#ea580c', ROSE = '#9d174d';
+var SC = null;
+/* when is a phrase spoken in the current scene (seconds from scene start), from its place in the line */
+function tw(p) { var s = SC.text, k = s.indexOf(p); if (k < 0) k = 0; return SC.lead + SC.speech * k / s.length; }
+function chip(X, Y, label, bg, fg, sz, h) { sz = sz || 15; h = h || 30; x.font = '700 ' + sz + 'px ' + F; var w = x.measureText(label).width + 24; box(X, Y, w, h, h / 2, bg); txt(label, X + w / 2, Y + h / 2, sz, fg, 700, 'center'); return w; }
+function wrapTxt(s, X, Y, maxW, size, color, weight, lh) { x.font = (weight || 600) + ' ' + size + 'px ' + F; var words = s.split(' '), line = '', yy = Y;
+  for (var i = 0; i < words.length; i++) { var t = line ? line + ' ' + words[i] : words[i]; if (x.measureText(t).width > maxW && line) { txt(line, X, yy, size, color, weight); line = words[i]; yy += lh; } else line = t; }
+  if (line) txt(line, X, yy, size, color, weight); return yy; }
+function bars(X, Y, w, n, col, gap) { gap = gap || 14; for (var i = 0; i < n; i++) box(X, Y + i * gap, w * (i === n - 1 ? .6 : (i % 3 === 1 ? .9 : 1)), 7, 3.5, col || '#e2e8f0'); }
+function popIn(lt, at, X, Y, fn) { var u = pop(fadeIn(lt, at, .45)); if (u <= 0) return; x.save(); x.globalAlpha = Math.min(1, u); x.translate(X, Y); x.scale(u, u); x.translate(-X, -Y); fn(); x.restore(); }
+function fade(lt, at, fn, d) { var a = fadeIn(lt, at, d || .4); if (a <= 0) return; x.save(); x.globalAlpha = a; fn(a); x.restore(); }
+function check(X, Y, s, col) { x.save(); x.strokeStyle = col; x.lineWidth = 4 * (s || 1); x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(X - 7 * s, Y); x.lineTo(X - 2 * s, Y + 6 * s); x.lineTo(X + 8 * s, Y - 7 * s); x.stroke(); x.restore(); }
+/* a finger tap: ripple + dot */
+function tap(lt, at, X, Y) { var u = (lt - at) / .7; if (u < -.25 || u > 1.1) return; x.save();
+  var a = u < 0 ? 1 + u * 4 : 1 - Math.max(0, u - .6) / .5; x.globalAlpha = Math.max(0, a);
+  x.fillStyle = 'rgba(234,88,12,.85)'; x.beginPath(); x.arc(X, Y, 11, 0, Math.PI * 2); x.fill();
+  if (u > 0) { x.strokeStyle = 'rgba(234,88,12,' + (1 - u) + ')'; x.lineWidth = 3; x.beginPath(); x.arc(X, Y, 11 + u * 26, 0, Math.PI * 2); x.stroke(); }
+  x.restore(); }
+function on(lt, at) { return lt >= at; }
+/* a browser-like screen */
+function screen(X, Y, w, h, title) { box(X, Y, w, h, 16, '#fff', '#d5dde8', 2); x.save(); rr(X, Y, w, h, 16); x.clip(); x.fillStyle = NAVY; x.fillRect(X, Y, w, 34);
+  ['#f87171', '#fbbf24', '#4ade80'].forEach(function (c, i) { x.fillStyle = c; x.beginPath(); x.arc(X + 18 + i * 16, Y + 17, 5, 0, Math.PI * 2); x.fill(); });
+  if (title) txt(title, X + 80, Y + 17, 13, 'rgba(255,255,255,.85)', 700); x.restore(); }
+function phone(X, Y, w, h) { box(X - 8, Y - 8, w + 16, h + 16, 30, '#1e293b'); box(X, Y, w, h, 22, '#fff'); box(X + w / 2 - 30, Y + 6, 60, 8, 4, '#1e293b'); }
+/* small icons */
+function ic(kind, X, Y, s, col) { x.save(); x.translate(X, Y); x.scale(s, s); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round';
+  if (kind === 'headphones') { x.beginPath(); x.arc(0, 4, 20, Math.PI, 0); x.stroke(); box(-25, 2, 12, 20, 5, col); box(13, 2, 12, 20, 5, col); }
+  else if (kind === 'pen') { x.rotate(-0.8); box(-6, -24, 12, 36, 3, col); x.beginPath(); x.moveTo(-6, 12); x.lineTo(0, 24); x.lineTo(6, 12); x.closePath(); x.fill(); }
+  else if (kind === 'ribbon') { x.beginPath(); x.moveTo(-13, -22); x.lineTo(13, -22); x.lineTo(13, 22); x.lineTo(0, 11); x.lineTo(-13, 22); x.closePath(); x.fill(); }
+  else if (kind === 'ribbonO') { x.beginPath(); x.moveTo(-13, -22); x.lineTo(13, -22); x.lineTo(13, 22); x.lineTo(0, 11); x.lineTo(-13, 22); x.closePath(); x.stroke(); }
+  else if (kind === 'book') { x.beginPath(); x.moveTo(0, -12); x.quadraticCurveTo(-14, -20, -26, -16); x.lineTo(-26, 18); x.quadraticCurveTo(-14, 14, 0, 22); x.quadraticCurveTo(14, 14, 26, 18); x.lineTo(26, -16); x.quadraticCurveTo(14, -20, 0, -12); x.lineTo(0, 22); x.stroke(); }
+  else if (kind === 'ecg') { x.beginPath(); x.moveTo(-26, 4); x.lineTo(-12, 4); x.lineTo(-6, -16); x.lineTo(2, 20); x.lineTo(8, -2); x.lineTo(13, 4); x.lineTo(26, 4); x.stroke(); }
+  else if (kind === 'cards') { box(-18, -20, 32, 38, 5, null, col, 4); box(-10, -12, 32, 38, 5, '#fff', col, 4); x.lineWidth = 3.5; x.beginPath(); x.moveTo(-3, 0); x.lineTo(15, 0); x.moveTo(-3, 9); x.lineTo(10, 9); x.stroke(); }
+  else if (kind === 'seal') { x.beginPath(); x.moveTo(-10, 8); x.lineTo(-16, 28); x.lineTo(-6, 22); x.lineTo(0, 30); x.lineTo(2, 12); x.moveTo(10, 8); x.lineTo(16, 28); x.lineTo(6, 22); x.stroke(); x.beginPath(); x.arc(0, -4, 17, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; check(0, -4, .9, '#fff'); }
+  else if (kind === 'offline') { x.beginPath(); x.moveTo(0, -24); x.lineTo(0, 6); x.moveTo(-11, -6); x.lineTo(0, 6); x.lineTo(11, -6); x.stroke(); x.beginPath(); x.moveTo(-22, 8); x.lineTo(-22, 22); x.lineTo(22, 22); x.lineTo(22, 8); x.stroke(); }
+  else if (kind === 'search') { x.beginPath(); x.arc(-4, -4, 14, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(6, 6); x.lineTo(20, 20); x.stroke(); }
+  else if (kind === 'map') { x.beginPath(); x.moveTo(-24, -14); x.lineTo(-8, -20); x.lineTo(8, -14); x.lineTo(24, -20); x.lineTo(24, 16); x.lineTo(8, 22); x.lineTo(-8, 16); x.lineTo(-24, 22); x.closePath(); x.stroke(); x.beginPath(); x.moveTo(-8, -20); x.lineTo(-8, 16); x.moveTo(8, -14); x.lineTo(8, 22); x.stroke(); }
+  else if (kind === 'lock') { box(-16, -4, 32, 26, 5, col); x.beginPath(); x.arc(0, -4, 11, Math.PI, 0); x.stroke(); }
+  else if (kind === 'device') { box(-14, -24, 28, 48, 6, null, col, 5); x.beginPath(); x.arc(0, 16, 2.5, 0, Math.PI * 2); x.fill(); }
+  else if (kind === 'noperson') { x.beginPath(); x.arc(0, -10, 9, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.arc(0, 20, 16, Math.PI * 1.1, Math.PI * 1.9); x.stroke(); x.strokeStyle = RED; x.beginPath(); x.moveTo(-22, -22); x.lineTo(22, 22); x.stroke(); }
+  else if (kind === 'play') { x.beginPath(); x.moveTo(-8, -12); x.lineTo(12, 0); x.lineTo(-8, 12); x.closePath(); x.fill(); }
+  else if (kind === 'pause') { x.fillRect(-9, -12, 6, 24); x.fillRect(3, -12, 6, 24); }
+  else if (kind === 'prev') { x.beginPath(); x.moveTo(10, -11); x.lineTo(-4, 0); x.lineTo(10, 11); x.closePath(); x.fill(); x.fillRect(-10, -11, 4, 22); }
+  else if (kind === 'next') { x.beginPath(); x.moveTo(-10, -11); x.lineTo(4, 0); x.lineTo(-10, 11); x.closePath(); x.fill(); x.fillRect(6, -11, 4, 22); }
+  else if (kind === 'clock') { x.beginPath(); x.arc(0, 0, 20, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -12); x.moveTo(0, 0); x.lineTo(9, 5); x.stroke(); }
+  else if (kind === 'focus') { x.beginPath(); x.moveTo(-18, -6); x.lineTo(-18, -18); x.lineTo(-6, -18); x.moveTo(18, -6); x.lineTo(18, -18); x.lineTo(6, -18); x.moveTo(-18, 6); x.lineTo(-18, 18); x.lineTo(-6, 18); x.moveTo(18, 6); x.lineTo(18, 18); x.lineTo(6, 18); x.stroke(); }
+  else if (kind === 'close') { x.beginPath(); x.moveTo(-12, -12); x.lineTo(12, 12); x.moveTo(12, -12); x.lineTo(-12, 12); x.stroke(); }
+  else if (kind === 'test') { box(-18, -24, 36, 48, 4, null, col, 4.5); x.lineWidth = 3.5; for (var r = 0; r < 3; r++) { x.beginPath(); x.arc(-8, -11 + r * 12, 3, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(-1, -11 + r * 12); x.lineTo(11, -11 + r * 12); x.stroke(); } }
+  x.restore(); }
+/* a dotted underline under text */
+function dotted(X, Y, w, col) { x.save(); x.strokeStyle = col; x.lineWidth = 2.5; x.setLineDash([2.5, 4]); x.beginPath(); x.moveTo(X, Y); x.lineTo(X + w, Y); x.stroke(); x.restore(); }
+
+function card2(X, Y, w, h) { box(X, Y, w, h, 16, '#fff', '#dfe6f0', 2); x.save(); rr(X, Y, w, h, 16); x.clip(); x.fillStyle = TEAL; x.fillRect(X, Y, w, 6); x.restore(); }
+function person(X, Y, col, s) { x.save(); x.translate(X, Y); x.scale(s || 1, s || 1); x.fillStyle = col; x.beginPath(); x.arc(0, -18, 11, 0, Math.PI * 2); x.fill(); rr(-16, -4, 32, 30, 14); x.fill(); x.restore(); }
+function bean(X, Y, d, col) { x.save(); x.translate(X, Y); x.scale(d, 1); x.fillStyle = '#c2410c'; x.strokeStyle = col; x.lineWidth = 4;
+  x.beginPath(); x.moveTo(10, -70); x.bezierCurveTo(-60, -80, -70, 70, 5, 72); x.bezierCurveTo(40, 74, 50, 40, 30, 20); x.bezierCurveTo(18, 8, 18, -8, 30, -20); x.bezierCurveTo(50, -40, 45, -66, 10, -70); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.ellipse(-22, -10, 14, 34, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
+
+/* Real screenshots and module art; deterministic scenes seeked at 30 fps. */
+var shots={},loaded=0,NIMG=0,modules=[
+  {
+    "id": "01",
+    "title": "Kidney Function and Renal Assessment",
+    "minutes": 19,
+    "image": "module-01.webp"
+  },
+  {
+    "id": "03",
+    "title": "CKD Complications, Nutrition, and Medicines",
+    "minutes": 28,
+    "image": "module-03.webp"
+  },
+  {
+    "id": "07",
+    "title": "HD Vascular Access and Infection Prevention",
+    "minutes": 46,
+    "image": "module-07.webp"
+  },
+  {
+    "id": "08",
+    "title": "HD Equipment, Water, and Dialysate Safety",
+    "minutes": 31,
+    "image": "module-08.webp"
+  },
+  {
+    "id": "12",
+    "title": "Philippine Practice, Quality Improvement, and Capstone",
+    "minutes": 56,
+    "image": "module-12.webp"
+  },
+  {
+    "id": "14",
+    "title": "Living Well on Hemodialysis: Mind, Behavior, and Longevity",
+    "minutes": 60,
+    "image": "module-14.webp"
+  },
+  {
+    "id": "15",
+    "title": "Glomerular and Systemic Kidney Diseases",
+    "minutes": 47,
+    "image": "module-15.webp"
+  }
+];
+var names=['landing-entry','menu','track','settings','settings-blank','builder','share','learner','appearance','appearance-large','backup','progress-control','progress','certificate','results','final-ready','final-timer','title-field','assigner-field','facility-field','date-field','date-blank-field','per-field','track-field'];
+names.concat(modules.map(m=>m.image)).forEach(function(n){var im=new Image();NIMG++;im.onload=function(){loaded++};im.onerror=function(){throw Error('Missing production asset '+n)};im.src='img/'+n+(n.includes('.')?'':'.png');shots[n]=im;});
+function imageFit(name,X,Y,w,h){var im=shots[name];if(!im||!im.complete)return;var k=Math.min(w/im.width,h/im.height);x.drawImage(im,X+(w-im.width*k)/2,Y+(h-im.height*k)/2,im.width*k,im.height*k);}
+function imageCrop(name,X,Y,w,h,sx,sy,sw,sh){var im=shots[name];if(im&&im.complete)x.drawImage(im,sx,sy,sw,sh,X,Y,w,h);}
+function heading(k,title){txt(k.toUpperCase(),400,52,14,TEAL,800);wrapTxt(title,400,96,825,32,NAVY,800,38);}
+function panel(){box(385,145,850,465,16,'#fff','#d9e2e7',2);}
+function sub(s){txt(s,810,591,16,TEAL,700,'center');}
+function field(name,y,w){imageFit(name,430,y,w||735,105);}
+function doc(name,lt,at,crop){panel();var im=shots[name],u=ease((lt-at)/.7),k0=Math.min(810/im.width,425/im.height),k1=810/crop[2];var k=k0+(k1-k0)*u;var X0=405+(810-im.width*k0)/2,Y0=160+(425-im.height*k0)/2;var X=X0+(405-crop[0]*k1-X0)*u,Y=Y0+(160-crop[1]*k1-Y0)*u;x.save();x.beginPath();x.rect(405,160,810,425);x.clip();x.drawImage(im,X,Y,im.width*k,im.height*k);x.restore();}
+function badge(s,X,Y,w,color){box(X,Y,w,48,12,color||TEAL);txt(s,X+w/2,Y+24,19,'#fff',800,'center');}
+function modulesGrid(lt,select){var phrases=['one','three','seven','eight','twelve','fourteen','fifteen'];var selected=0,total=0;
+ modules.forEach(function(m,i){var X=400+(i%4)*207,Y=167+Math.floor(i/4)*190,on=select&&lt>=tw(phrases[i]);if(on){selected++;total+=m.minutes;}box(X,Y,195,177,10,on?'#edf7f3':'#fff',on?TEAL:'#dce3e8',on?3:1);imageFit(m.image,X+5,Y+5,185,91);txt('MODULE '+Number(m.id),X+10,Y+111,14,on?TEAL:NAVY,800);x.save();x.beginPath();x.rect(X+9,Y+123,176,31);x.clip();wrapTxt(m.title,X+10,Y+132,175,11,INK,600,13);x.restore();if(on)check(X+172,Y+111,.7,TEAL);txt(m.minutes+' min',X+12,Y+165,12,TEAL,700);if(select)tap(lt,tw(phrases[i]),X+174,Y+18);});
+ if(select)badge(selected+' selected · '+total+' min minimum study',430,558,740);
+}
+var scenes=[
+function(lt){heading('Renal Care Academy','Custom Curriculum Builder: Create a Learning Path for Your Team');
+ ['Physicians','Nurses','Technicians','Ancillary staff','Admin staff','Patients & care partners'].forEach(function(s,i){popIn(lt,.6+i*.25,600+(i%2)*320,280+Math.floor(i/2)*100,function(){box(420+(i%2)*390,210+Math.floor(i/2)*112,365,94,14,'#fff','#dce3e8');ic('book',455+(i%2)*390,256+Math.floor(i/2)*112,.6,TEAL);txt(s,495+(i%2)*390,256+Math.floor(i/2)*112,19,NAVY,700);});});sub('Selected modules from any of 30 Academy tracks');},
+function(lt){heading('01 · Find the builder','Learn → Academy → Custom Curriculum Builder');panel();if(lt<tw('Academy landing')){imageCrop('menu',650,155,310,435,460,0,400,562);tap(lt,tw('Custom Curriculum Builder'),740,380);}else{imageFit('landing-entry',410,195,800,340);sub('Also available on every track page');}},
+function(lt){heading('02 · Choose a track','Hemodialysis Nurse');imageFit('track-field',445,160,720,100);modules.slice(0,3).forEach((m,i)=>{var X=420+i*267;box(X,300,250,245,12,'#fff','#dce3e8');imageFit(m.image,X+8,310,234,132);txt('MODULE '+Number(m.id),X+15,465,16,TEAL,800);wrapTxt(m.title,X+15,493,220,16,INK,600,20);});},
+function(lt){heading('03 · Select modules','Choose at least five modules');modulesGrid(lt,true);},
+function(lt){heading('04 · Name the curriculum','Make the assignment easy to recognize');panel();field('title-field',165);fade(lt,tw('person assigning'),()=>field('assigner-field',290));fade(lt,tw('facility'),()=>field('facility-field',415));txt('Custom Hemodialysis Nurse Curriculum',810,570,23,TEAL,700,'center');},
+function(lt){heading('05 · Optional completion date','Set a date, or leave it blank');panel();imageFit(lt<tw('Dates use')?'date-blank-field':'date-field',455,170,690,150);badge('Optional · Philippine time',480,350,650);wrapTxt('Late completion is allowed. The certificate records the actual completion date.',460,452,700,25,NAVY,600,36);tap(lt,tw('set a completion date'),790,265);},
+function(lt){heading('06 · Assessment requirements','Build one custom final test');panel();imageFit('per-field',450,160,720,110);modules.forEach((m,i)=>{var X=445+i*108;box(X,315,96,64,10,'#edf7f3');txt('M'+Number(m.id),X+48,347,20,TEAL,800);var u=ease((lt-tw('final test')-i*.15)/1);x.save();x.globalAlpha=u;box(X+(810-X)*u,390+u*60,20,26,3,GOLD);x.restore();});badge('Selected modules + required safety-critical items',430,485,760);},
+function(lt){heading('07 · Share the assignment','One assignment · link or QR code');panel();imageCrop('share',410,155,800,425,64,82,972,572);sub('SAMPLE-NOT-VALID · demonstration assignment');tap(lt,tw('Copy the link'),492,454);tap(lt,tw('download the QR'),1040,474);},
+function(lt){heading('08 · Learner view','A clear learning path for your team');panel();var name=lt<tw('Appearance widget')?'learner':lt<tw('text size')?'appearance':lt<SC.lead+SC.speech-.7?'appearance-large':'learner';imageFit(name,400,155,820,425);sub('Dr. Ana Reyes · December 20, 2026');tap(lt,tw('Appearance widget'),1205,555);},
+function(lt){heading('09 · Reading and module quizzes','Two requirements for every module');panel();var rows=[['Automatic minimum study time','Reading · scrolling · Listen'],['Passing module quiz','Quiz status is recorded separately']];rows.forEach(function(r,i){var Y=210+i*140;box(435,Y,750,112,12,'#f2f7f5');ic(i?'cards':'book',480,Y+52,.65,TEAL);txt(r[0],530,Y+36,23,NAVY,800);txt(r[1],530,Y+74,18,INK,500);if(lt>tw(i?'pass the module quiz':'meet that time'))check(1150,Y+50,1.3,TEAL);});sub('Automatic reading estimate · no time setting for the assigner');},
+function(lt){heading('10 · Save progress','Saved in this browser on this device');panel();imageCrop('backup',410,225,800,280,80,390,940,329);sub('Download a backup before moving or clearing browser data');tap(lt,tw('export'),530,360);tap(lt,tw('restore'),550,447);},
+function(lt){heading('11 · Custom final test','Complete every selected module to unlock');panel();if(lt<tw('eighty percent'))imageFit(lt<tw('unlocks')?'final-ready':'final-timer',400,155,820,425);else{badge('At least 80%',460,238,700);badge('Every safety-critical answer correct',460,333,700);txt('One minute per question',810,445,24,NAVY,700,'center');txt('A retake draws a new set',810,495,19,INK,500,'center');}},
+function(lt){heading('12 · Incomplete learning','Progress Record · before completion');if(lt<tw('Progress Record')){panel();imageCrop('progress-control',540,170,550,379,570,335,450,310);}else doc('progress',lt,tw('clearly marked'),[80,180,1840,960]);sub('Actual renderer · no registration · no verification QR');},
+function(lt){heading('13 · Completion and signature','Your completed curriculum packet');var at=tw('signature line');if(lt<at){panel();imageFit(lt<tw('Record of Module Results')?'certificate':'results',400,155,820,425);}else doc('certificate',lt,at,[130,880,900,355]);sub('Dr. Ana Reyes · blank line for a hand signature');},
+function(lt){heading('14 · Online verification','Both registered documents carry a QR');panel();var later=lt>=tw('both completed');var n=later?'results':'certificate';var crop=later?[1570,1110,370,270]:[1280,880,490,340];if(lt<tw('Scanning'))imageCrop(n,445,170,735,405,...crop);else{badge('SAMPLE-NOT-VALID',460,190,700);txt('Demonstration verification record',810,290,26,NAVY,800,'center');txt('Maria Clara Santos',810,355,28,TEAL,700,'center');txt('Custom Hemodialysis Nurse Curriculum',810,410,22,INK,700,'center');wrapTxt('Online registration saves learner identity, curriculum details, and results.',465,480,690,20,INK,500,28);}sub('Internet access is needed to register and verify');},
+function(lt){heading('Renal Care Academy','Choose modules. Share the curriculum. Document completion.');panel();wrapTxt('Completion of the selected self-study curriculum',445,220,730,32,NAVY,800,45);wrapTxt('Not full-track certification. Not CPD-accredited. Practical competency requires separate assessment.',445,360,730,25,INK,600,38);box(420,510,780,68,12,TEAL);txt('renalcarematters.com/academy/custom-curriculum',810,544,23,'#fff',700,'center');}
+];
+
+function bg(i, T) {
+  var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, ['#eef7f6', '#f8f5ee', '#f3f6fb', '#f3f7f2', '#f4f2fa', '#f8f5ee', '#eef7f6', '#eef7f6'][i % 8]); g.addColorStop(1, '#ffffff');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(26,107,114,.06)'; for (var k = 0; k < 6; k++) { x.beginPath(); x.arc(1120 - k * 40 + Math.sin(T * .3 + k) * 10, 80 + k * 22, 60 + k * 18, 0, Math.PI * 2); x.fill(); }
+  x.fillStyle = 'rgba(31,56,100,.05)'; x.fillRect(0, 640, W, 80);
+}
+
+window.render = function (frame) {
+  var fps = TL.fps, T = frame / fps, i = 0, start = 0;
+  while (i < TL.scenes.length - 1 && frame >= start + TL.scenes[i].frames) { start += TL.scenes[i].frames; i++; }
+  var sc = TL.scenes[i], lt = (frame - start) / fps;
+  bg(i, T);
+  SC = sc; scenes[i](lt, T);
+  // the content fades between scenes; the guide stays
+  var d = sc.frames / fps, f = Math.max(0, 1 - lt / .3, 1 - (d - lt) / .3);
+  if (f > 0) { x.save(); x.globalAlpha = f; bg(i, T); x.restore(); }
+  guide(T, mouthOpen(frame), (i === 0 && lt < 3.5) || (i === TL.scenes.length - 1 && lt > SC.lead + SC.speech - 4) ? 'wave' : 'point', lt);
+  caption(sc, lt);
+  txt("© renalcarematters.com",1250,20,12,NAVY,600,"right");
+  if (frame < 12) { x.fillStyle = 'rgba(255,255,255,' + (1 - frame / 12) + ')'; x.fillRect(0, 0, W, H); }
+};
+</script></body></html>

@@ -13,6 +13,7 @@ from bs4 import BeautifulSoup
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from tools.academy.apply_certificate import bundle, fingerprint
+import explainer_embed as xe
 from tools.academy.apply_placement import sub_meta
 A=ROOT/'academy'; AS=ROOT/'assets'; D=ROOT/'data/academy-curricula'
 def write(p,s):
@@ -118,7 +119,7 @@ def main():
     appearance=re.search(r'<div class="float-controls no-print">.*?</div>',source,re.S).group(0)
     tail=f'<link rel="stylesheet" href="{css}">\n'
     head=head.replace('</head>',tail+'</head>')
-    page=head+'\n<body>'+header+appearance+'<main id="main" class="cc-wrap"><div id="cc-app"><p>Loading custom curriculum…</p><noscript>Enable JavaScript to create or complete a curriculum.</noscript></div></main><footer class="guide-footer"><p>© 2026 renalcarematters.com · <a href="/academy/">Academy</a> · <a href="/terms">Terms of use</a></p></footer>'+f'<span hidden id="cc-catalog" data-src="/assets/academy-curricula/catalog.json"></span><span hidden id="cc-media" data-src="{media_url}"></span><span hidden id="cc-certificate" data-src="{cert}"></span><script src="{ui}" defer></script></body></html>\n'
+    page=head+'\n<body>'+header+appearance+xe.ASSETS+'<template id="cc-explainer-template">'+xe.card('custom-curriculum')+'</template>'+'<main id="main" class="cc-wrap"><div id="cc-app"><p>Loading custom curriculum…</p><noscript>Enable JavaScript to create or complete a curriculum.</noscript></div></main><footer class="guide-footer"><p>© 2026 renalcarematters.com · <a href="/academy/">Academy</a> · <a href="/terms">Terms of use</a></p></footer>'+f'<span hidden id="cc-catalog" data-src="/assets/academy-curricula/catalog.json"></span><span hidden id="cc-media" data-src="{media_url}"></span><span hidden id="cc-certificate" data-src="{cert}"></span><script src="{ui}" defer></script></body></html>\n'
     write(A/'custom-curriculum.html',page)
     sec_re=re.compile(r'\n*<!-- CUSTOM-CURRICULUM-START -->.*?<!-- CUSTOM-CURRICULUM-END -->\n*',re.S)
     for hub in [A/'index.html']+hubs:

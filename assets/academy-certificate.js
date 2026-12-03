@@ -191,10 +191,13 @@
     var t = pload()[TRACK] || {}, tm = times(), done = 0, secs = 0;
     var list = MODS.map(function (m) {
       var r = t[m[0]], sec = +tm[m[0]] || 0;
-      if (CUSTOM && r && (!Number.isInteger(r.s) || !Number.isInteger(r.t) || r.t < 1 || r.s < Math.ceil(r.t * 0.8) || r.s < (m[3] || 0))) r = null;
-      if (CUSTOM && sec < CUSTOM.assignment.readMinutes[m[0]] * 60) r = null;
-      if (r && r.p) done++; secs += sec;
-      return { nn: m[0], title: m[1], href: m[2], r: r, sec: sec };
+      if (CUSTOM && r) {
+        if (!Number.isInteger(r.s) || !Number.isInteger(r.t) || r.t < 1 || r.t > 500 || r.s < 0 || r.s > r.t) r = null;
+        else r = {s:r.s,t:r.t,d:r.d,p:r.p === true && r.s >= Math.max(Math.ceil(r.t * 0.8),m[3] || 0)};
+      }
+      var complete = !!(r && r.p) && (!CUSTOM || sec >= CUSTOM.assignment.readMinutes[m[0]] * 60);
+      if (complete) done++; secs += sec;
+      return { nn: m[0], title: m[1], href: m[2], r: r, sec: sec, complete: complete };
     });
     return { list: list, done: done, total: list.length, all: !list.length || done === list.length, exam: t._exam || null, secs: secs };
   }
@@ -474,7 +477,7 @@
       for (var r = 0; r < n; r++) for (var c = 0; c < n; c++)
         if (qr[r][c]) ctx.fillRect(Math.floor(x + c * cell), Math.floor(y + r * cell), Math.ceil(cell), Math.ceil(cell));
       ctx.fillStyle = INK; ctx.font = "700 24px " + SANS; ctx.fillText(d.code, RX, 1118);
-      ctx.fillStyle = MUTED; ctx.font = "600 19px " + SANS; spaced(ctx, "SCAN TO VERIFY", RX, 1148, 2.5);
+      ctx.fillStyle = MUTED; ctx.font = "600 19px " + SANS; spaced(ctx, /^SAMPLE/.test(d.code) ? "SAMPLE-NOT-VALID" : "SCAN TO VERIFY", RX, 1148, 2.5);
     } else {
       field(RX, 990, d.code, "Certificate code");
       ctx.fillStyle = MUTED; ctx.font = "italic 400 20px " + SERIF; ctx.fillText("Not registered for online verification", RX, 1074);
@@ -483,6 +486,7 @@
     // fine print
     ctx.fillStyle = MUTED; ctx.font = "400 20px " + SANS;
     wrap(ctx, (CUSTOM ? "Completion of selected modules only; not the full Academy track. Not CPD-accredited. " : "Self-study certificate of completion, issued on passing the online end-of-course examination. Not CPD-accredited. ") +
+      (CUSTOM && CUSTOM.assignment.completeBy ? "Assigned completion date: " + isoText(CUSTOM.assignment.completeBy) + ". " : "") +
       "Competence is demonstrated on the learner's own unit and signed off by a preceptor." +
       (qr ? " Verify at renalcarematters.com/verify." : ""), W / 2, 1252, 1480, 30);
   }
@@ -540,7 +544,7 @@
     var ex = pr.exam;
     var summary = pr.done + " of " + pr.total + " module quizzes passed · End-of-course examination: " +
       (ex ? ex.s + " of " + ex.t + " (" + Math.round(100 * ex.s / ex.t) + "%), " + shortDate(ex.d) + (ex.m ? ", " + ex.m + " min" : "") : "not yet passed");
-    if (CUSTOM) summary = pr.done + " of " + pr.total + " selected modules completed · Custom final test: " + (Number.isFinite(d.score) && d.total ? d.score + "/" + d.total : "not yet passed") + " · Version " + CUSTOM.id.slice(0, 12);
+    if (CUSTOM) summary = pr.done + " of " + pr.total + " selected modules completed · Custom final test: " + (Number.isFinite(d.score) && d.total ? d.score + "/" + d.total : "not yet passed");
     fit(ctx, summary, W - 300, 25, "600", SANS); ctx.fillText(summary, W / 2, 414);
 
     // table: one column up to 16 modules, two columns beyond
@@ -568,7 +572,7 @@
         ctx.font = "600 " + fs + "px " + SANS; ctx.fillStyle = ok ? INK : MUTED;
         ctx.fillText(r ? r.s + "/" + r.t : "—", cx + cw - 196, ty);
         ctx.fillStyle = ok ? INK : r ? "#b45309" : MUTED; ctx.font = (ok ? "500 " : "italic 500 ") + fs + "px " + SANS;
-        ctx.fillText(ok ? shortDate(r.d) : r ? "Not yet passed" : "Not taken", cx + cw - 14, ty);
+        ctx.fillText(CUSTOM && ok && !m.complete ? "Reading incomplete" : ok ? shortDate(r.d) : r ? "Not yet passed" : "Not taken", cx + cw - 14, ty);
       }
     }
 
@@ -580,7 +584,7 @@
         "Competence is demonstrated on the learner's own unit and signed off by a preceptor." + (d.verified ? " Verify at renalcarematters.com/verify." : "")
       : "Progress record printed " + d.date + ". This is not a certificate of completion: the certificate is issued only after every module quiz " +
         "and the end-of-course examination are passed. Results and active time on each module page are recorded on the learner's device.";
-    if (CUSTOM) foot = (CUSTOM.assignment.completeBy ? "Assigned completion date: " + isoText(CUSTOM.assignment.completeBy) + ". " : "") + "Curriculum " + CUSTOM.id.slice(0,12) + ". Minimum time: 238 words/minute plus 15 seconds per instructional image. Selected modules only; not the full track. Results and active time are recorded in the learner’s browser. Not CPD-accredited; practical competence requires separate assessment.";
+    if (CUSTOM) foot = (CUSTOM.assignment.completeBy ? "Assigned completion date: " + isoText(CUSTOM.assignment.completeBy) + ". " : "") + "Curriculum ID " + CUSTOM.id + ". Minimum time: 238 words/minute plus 15 seconds per instructional image. Selected modules only; not the full track. Results and active time are recorded in the learner’s browser. Not CPD-accredited; practical competence requires separate assessment.";
     var qr = done && d.verified ? qrMatrix(VERIFY + d.code) : null;
     wrap(ctx, foot, qr ? W / 2 - 80 : W / 2, 1250, qr ? 1460 : 1640, 28);
     if (qr) {
@@ -589,6 +593,7 @@
       ctx.fillStyle = "#111827";
       for (var a = 0; a < nq; a++) for (var b = 0; b < nq; b++)
         if (qr[a][b]) ctx.fillRect(Math.floor(qx + b * cell), Math.floor(qy + a * cell), Math.ceil(cell), Math.ceil(cell));
+      ctx.fillStyle = INK; ctx.font = "700 17px " + SANS; ctx.fillText(/^SAMPLE/.test(d.code) ? "SAMPLE-NOT-VALID" : "SCAN TO VERIFY", qx + size / 2, qy + size + 24);
     }
   }
 
@@ -827,7 +832,8 @@
   // Incomplete packet: a progress record only, clearly marked as not a certificate.
   function openProgress(name) {
     var pr = progress(), t = today();
-    var d = { name: name, track: trackName(), studyMin: STUDY_MIN, date: t.text, iso: t.iso };
+    var ex = CUSTOM && CUSTOM.exam();
+    var d = { name: name, track: trackName(), studyMin: STUDY_MIN, date: t.text, iso: t.iso, score: ex && ex.score, total: ex && ex.total };
     openPacket("Your progress record", [
       { canvas: document.createElement("canvas"), label: "Progress record", file: fileName("Progress-record", d),
         alt: "Progress record (not a certificate) for " + name + ", " + d.track + ": " + pr.done + " of " + pr.total + " module quizzes passed",
@@ -939,7 +945,19 @@
     function refreshCustom() {
       var pr = progress();
       var ex = CUSTOM.exam();
-      if (!pr.total || !pr.all || !ex || !ex.passed) { if (panel) { panel.remove(); panel = null; } return; }
+      var incomplete = !pr.total || !pr.all || !ex || !ex.passed;
+      var record = document.getElementById("custom-progress-control");
+      if (!record) {
+        record = document.createElement("div"); record.id = "custom-progress-control";
+        record.innerHTML = '<h3>Your Progress Record</h3><p>Show completed and unfinished learning without registering a certificate. This record is marked IN PROGRESS · NOT A CERTIFICATE.</p><label class="cc-field">Name for the Progress Record<input id="custom-progress-name" type="text" maxlength="70" autocomplete="name"></label><button id="custom-progress-print" type="button">Print or download Progress Record</button>';
+        result.parentNode.insertBefore(record, form);
+        var input = record.querySelector("input");
+        function makeRecord() { var name = input.value.replace(/\s+/g," ").trim(); if (name.length < 2) { input.setAttribute("aria-invalid","true"); input.focus(); return; } input.removeAttribute("aria-invalid"); openProgress(name); }
+        record.querySelector("button").addEventListener("click",makeRecord);
+        input.addEventListener("keydown",function(e){if(e.key === "Enter"){e.preventDefault();makeRecord();}});
+      }
+      record.hidden = !incomplete;
+      if (incomplete) { if (panel) { panel.remove(); panel = null; } return; }
       if (panel) return;
       examMin = ex.minutes;
       showPanel({score:ex.score,total:ex.total}, result);
