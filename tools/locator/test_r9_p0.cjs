@@ -16,7 +16,8 @@ const fn = name => {const start=js.indexOf('  function '+name+'('); return js.sl
   w.eval(drawers);d.dispatchEvent(new w.Event('DOMContentLoaded'));
   for(let cycle=0;cycle<5;cycle++) for(const side of ['l','r']) {
    const tab=d.getElementById('lc-tab-'+side),panel=d.getElementById(side==='l'?'lc-centers':'lc-details');
-   if(width<1180){tab.click();assert(panel.classList.contains('atl-open'));assert(!panel.inert);}
+   panel.classList.add('atl-drw-'+(side==='l'?'r':'l'));panel.style.left='0px';panel.style.right='0px';panel.style.transform='none';
+   if(width<1180){tab.click();assert(panel.classList.contains('atl-open'));assert(!panel.inert);assert.equal(panel.dataset.side,side);assert.equal(panel.style.left,'');assert.equal(panel.style.right,'');assert.equal(panel.style.transform,'');}
    w.dispatchEvent(new w.Event('lc:close-drawers'));
    assert(!d.querySelector('.atl-scrim.atl-open'));assert(!d.documentElement.classList.contains('atl-lock'));
    assert(!d.querySelector('.lc-mapwrap').inert);
@@ -35,7 +36,32 @@ const fn = name => {const start=js.indexOf('  function '+name+'('); return js.sl
  assert.equal(expanded,false);assert.equal(backs,1);assert.equal(syncs,1);
  assert.match(css,/#lc-app button,#lc-app a,#lc-app summary,#lc-app \[role="button"\].*touch-action:manipulation/);
  assert(!/maximum-scale|user-scalable\s*=\s*no/.test(html));
- assert.match(css,/#lc-app #lc-details\{inset:0 0 0 auto!important;transform:translateX\(104%\)!important/);
+ for (const [id,side,shift] of [['centers','l','-104'],['details','r','104']]) {
+  assert(css.includes('#lc-app #lc-'+id+'[data-side="'+side+'"].atl-drw{'+(side==='l'?'left:0!important;right:auto!important':'left:auto!important;right:0!important')+';transform:translateX('+shift+'%)!important}'));
+ }
+ assert(!css.includes('inset:0 auto 0 0!important'));
+ assert(drawers.includes('el.dataset.side = k'));
+ assert(drawers.includes('requestAnimationFrame(function() { requestAnimationFrame(apply); })'));
+ assert(drawers.includes('setTimeout(apply, 300)'));
+ const scope=vm.createContext({located:c=>!!c.x,state:{region:''}});
+ vm.runInContext(fn('chipInScope'),scope);
+ assert(!scope.chipInScope({},[],null)); assert(scope.chipInScope({},['Manila'],null));
+ scope.state.region='NCR'; assert(scope.chipInScope({},[],null));
+ assert(!scope.chipInScope({x:1},[],{contains:()=>false}));
+ assert(scope.chipInScope({x:1},[],{contains:()=>true}));
+ const status=fn('paintStatus');
+ assert(status.includes('var bounds = map && mapReady ? map.getBounds() : null;'));
+ assert(status.includes('visibleCounts[t] = (visibleCounts[t] || 0) + 1'));
+ assert(!status.includes('visibleCounts[t] || 0) + ((c.record_ids'));
+ const fixtures=[{id:'inside',x:1,services:['tbdots','ambulance'],record_ids:{ambulance:['a','b','c']}},{id:'outside',x:2,services:['ambulance']},{id:'unmapped',services:['ambulance']},{id:'excluded',x:1,services:['ambulance']}];
+ fixtures.push(fixtures[0]); // Repeated IDs and multiple source records still represent one card.
+ const scan=vm.createContext({mapMoving:false,$:()=>true,queryTokens:()=>[],map:{getBounds:()=>({contains:xy=>xy[0]===1})},mapReady:true,statusVersion:0,EVERY:fixtures,state:{region:''},located:c=>!!c.x,matches:c=>c.id!=='excluded',services:c=>c.services,chunkRows:(rows,visit)=>rows.forEach(visit)});
+ vm.runInContext(fn('chipInScope')+status.replace('var visibleCounts = {}, resultCounts = {}, countedCards = new Set();','visibleCounts = {}; var resultCounts = {}, countedCards = new Set();')+';paintStatus();',scan);
+ assert.equal(scan.visibleCounts.ambulance,1);assert.equal(scan.visibleCounts.tbdots,1);
+ scan.queryTokens=()=>['match'];vm.runInContext('paintStatus()',scan);assert.equal(scan.visibleCounts.ambulance,2);
+ scan.queryTokens=()=>[];scan.state.region='NCR';vm.runInContext('paintStatus()',scan);assert.equal(scan.visibleCounts.ambulance,2);
+
+ assert(js.includes('idleJob("status", paintStatus);\n      if (detailsExpanded) return;'));
  assert(built.includes('Load to count')); assert(!built.includes(' source records')); assert(!js.includes(' + " source records"'));assert(js.includes('var count = visibleCounts[t] || 0;'));
  assert.match(css,/#lc-app #lc-show\{align-content:start;grid-auto-rows:max-content\}/);
  assert.match(js,/aria-expanded="false" aria-controls=/);assert(js.includes('act === "approx-info"'));

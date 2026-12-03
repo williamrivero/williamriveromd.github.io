@@ -68,3 +68,34 @@ All 31 test_*.cjs pass with NODE_PATH=/tmp/locator-perf/node_modules (the
 compact-journey scheduling assertion was corrected and rerun after the suite).
 The Google-data value audit passes across 8,521 files. The pre-existing
 regression/reg.js working-tree edit was preserved. No commit or push was made.
+
+## P1 — launch blockers
+
+The real-iPad left-opening Filters report exposed an unsafe CSS contract: the
+portrait rule assigned both drawers the left anchor/closed transform, then a
+later portrait rule corrected Filters with an important inset shorthand.
+JavaScript chose drawer mode from inner dimensions while CSS used orientation;
+Safari rotation can settle those signals at different times. Emulation did not
+establish which Safari timing path occurred on the device. Side now comes only
+from the drawer key (Centers l, Filters r), is reapplied on activation/layout,
+and clears inline left/right/transform and stale opposite-side classes.
+Specific data-side longhand rules own anchors, closed/open transforms and the
+inner-edge close button in every active drawer layout. Orientation and visual
+viewport resize reapply after two animation frames and again after 300 ms;
+pageshow also reapplies.
+
+All type chips now count unique matching cards within current map bounds,
+independent of the list's area toggle. Unmapped cards count only for a matching
+search or region filter. Moveend schedules the existing idle/chunked count pass;
+national hero/About totals remain unchanged. Static fixtures cover scope and
+source-record deduplication; reg.js adds mobile/touch iPad first loads, both
+rotation cycles, 820/1024 portrait sizes, phone side checks and local counts.
+Browser execution was attempted locally: WebKit aborted at launch and Chromium
+also could not launch in this restricted environment. The browser checks and
+physical-iPad confirmation remain unverified; no emulated pass is claimed.
+
+P1 validation: build and --check pass; all 31 test_*.cjs pass with
+NODE_PATH=/tmp/locator-perf/node_modules. JavaScript syntax and diff whitespace
+checks pass. The Google-data value audit passes across 8,521 files. Generated
+fingerprinted assets and page references are refreshed. No commit, push, or
+merge was made.

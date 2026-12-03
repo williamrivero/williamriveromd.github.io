@@ -36,7 +36,7 @@ try{
   const mapStyle=styles(selector);assert.equal(mapStyle.position,'absolute');assert.equal(parseFloat(mapStyle.inset),0);assert.equal(mapStyle.width,'100%');
  }
  for(const selector of ['#lc-app #lc-centers','#lc-app #lc-details','#lc-app.lc-card-expanded .lc-expanded-dialog']) {
-  const drawer=styles(selector);assert.equal(drawer.position,'absolute');assert.equal(drawer.inset,'0 auto 0 0');
+  const drawer=styles(selector);assert.equal(drawer.position,'absolute');assert.equal(drawer.inset,'');assert.equal(parseFloat(drawer.top),0);assert.equal(parseFloat(drawer.bottom),0);
   assert.equal(drawer.width,'var(--lc-portrait-column)');assert.equal(drawer.getPropertyValue('box-sizing'),'border-box');
   assert(css.includes('width:var(--lc-portrait-column)!important')); assert.equal(drawer.getPropertyValue('grid-area'),'auto');
  }
@@ -52,7 +52,7 @@ try{
  assert.match(css,/lc-quick-chips>\.lc-btn\{min-height:44px;flex:0 0 auto;white-space:nowrap;overflow:visible;text-overflow:clip/);
  assert(src.includes('Pick a region first'));assert(src.includes('All cities / towns'));
  assert(template.includes('Search city, province or clinic'));
- assert(read('assets/locator-drawers.js').includes("window.visualViewport.addEventListener('resize', later)"));
+ assert(read('assets/locator-drawers.js').includes("window.visualViewport.addEventListener('resize', settledLayout)"));
  assert(!read('assets/locator-drawers.js').includes("!portrait || k === 'r'"),'both portrait drawers must overlay');
  console.log('PASS: compact header/actions and program expiry, supported whole-tool fullscreen, both rotation cycles/panel states, search/title/select contracts, count wording, collapsible legend and stable hooks.');
 }finally{dom.window.close()}

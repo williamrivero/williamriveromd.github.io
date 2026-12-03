@@ -5,7 +5,7 @@ const html = fs.readFileSync('kidney-care/index.html','utf8');
 const code = fs.readFileSync('assets/locator-drawers.js','utf8');
 (async()=>{
 for (const width of [390,768,1180]) {
- const dom = new JSDOM(html,{url:'https://preview.pages.dev/kidney-care/',runScripts:'outside-only'});
+ const dom = new JSDOM(html,{url:'https://preview.pages.dev/kidney-care/',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window,d=w.document;
  w.matchMedia=()=>({matches:true,addEventListener(){}});
  w.eval(code);d.dispatchEvent(new w.Event('DOMContentLoaded'));

@@ -2,7 +2,7 @@ require('./guard.js');
 // usage: node reg.js <url> <round> [prevRound]   WebKit, touch, iPad 1180x820 <-> 820x1180, Light+Dark, rotation cycle, panel open/closed.
 const pw = require('playwright'), fs = require('fs'), path = require('path'), os = require('os');
 const [base, round, prev] = process.argv.slice(2);
-const root = path.join(os.homedir(), 'Downloads/Dialysis Locator/preview/regression'); const out = path.join(root, round); fs.mkdirSync(out, { recursive: true });
+const root = process.env.KC_REGRESSION_OUT || path.join(os.homedir(), 'Downloads/Dialysis Locator/preview/regression'); const out = path.join(root, round); fs.mkdirSync(out, { recursive: true });
 const R = { round, url: base, checks: [], shots: [] }; const fail = (name, ok, detail) => { R.checks.push({ name, ok: !!ok, detail }); };
 const T = (n, ms = 40000) => Promise.race([n, new Promise((_, rj) => setTimeout(() => rj(new Error('step timeout')), ms))]);
 const sel = (testid, id) => `[data-testid="${testid}"], ${id}`;
@@ -93,6 +93,67 @@ function assertM(tag, m, portrait) {
       fail('P0: short approximate note and accessible disclosure',approx,'display-case note, explanation hidden until requested');
       for (const [name, m, portrait] of steps) { R[`${k}-${name}`] = m; assertM(`${k}/${name}`, m, portrait); }
     } catch (e) { fail(`${k}: harness error`, false, e.message.slice(0, 200)); } finally { if (ctx) { for (const pg of ctx.pages()) await pg.close().catch(() => {}); await ctx.close().catch(() => {}); } if (b) await b.close().catch(() => {}); }
+  }
+  // P1: true first-load portrait device contexts, then both rotation cycles.
+  for (const [engine,width,height] of [['webkit',834,1194],['webkit',820,1180],['webkit',1024,1366],['chromium',390,844]]) {
+    let b,ctx;
+    try {
+      b=await pw[engine].launch();
+      ctx=await b.newContext({...pw.devices['iPad Pro 11'],viewport:{width,height},isMobile:true,hasTouch:true});
+      const p=await ctx.newPage();
+      await p.addInitScript(()=>{
+        let library;
+        Object.defineProperty(window,'maplibregl',{configurable:true,get:()=>library,set(value){
+          library=value;
+          const Original=value.Map;
+          value.Map=class extends Original {constructor(...args){super(...args);window.__regMap=this;}};
+        }});
+      });
+      await p.goto(base+'?show=hd,tbdots,hospitals,laboratories,blood,ambulance');
+      await p.waitForFunction(()=>window.__regMap && window.__regMap.loaded());
+      await p.waitForTimeout(7000);
+      const sides=async tag=>{
+        for(const [side,id] of [['l','centers'],['r','details']]) {
+          await p.evaluate(()=>window.dispatchEvent(new Event('lc:close-drawers')));
+          await p.locator('#lc-tab-'+side).tap(); await p.waitForTimeout(400);
+          const ok=await p.locator('#lc-'+id).evaluate((e,side)=>{
+            const r=e.getBoundingClientRect(),a=document.querySelector('#lc-app').getBoundingClientRect();
+            return e.classList.contains('atl-open') && e.dataset.side===side && !e.style.left && !e.style.right && !e.style.transform &&
+              (side==='r' ? r.x+r.width/2>a.x+a.width/2 : r.x+r.width/2<a.x+a.width/2);
+          },side);
+          fail(`P1/${engine}/${width}/${tag}/${side}: correct drawer half`,ok,'device emulation');
+        }
+      };
+      await sides('first-load');
+      await p.screenshot({path:path.join(out,`p1-${engine}-${width}-portrait-first-filters.png`)});
+      for(let cycle=0;cycle<2;cycle++) {
+        await p.setViewportSize({width:height,height:width});
+        await p.evaluate(()=>dispatchEvent(new Event('orientationchange'))); await p.waitForTimeout(500);
+        await p.setViewportSize({width,height});
+        await p.evaluate(()=>dispatchEvent(new Event('orientationchange'))); await p.waitForTimeout(500);
+        await sides('rotation-'+cycle);
+      }
+      await p.evaluate(()=>{window.dispatchEvent(new Event('lc:close-drawers'));window.__regMap.jumpTo({center:[121.03,14.58],zoom:16});});
+      await p.waitForTimeout(5000);
+      const counts=await p.evaluate(()=>{
+        const map=window.__regMap,bounds=map.getBounds();
+        return {duringMove:window.__lcStats.duringMove,counts:[...document.querySelectorAll('#lc-show button[data-type]')].map(b=>({type:b.dataset.type,text:b.querySelector('.lc-show-count')?.textContent})),bounds:bounds.toArray()};
+      });
+      // Independent scope from the rendered unique-card list, with all tested services active.
+      const scope=await p.locator('#lc-count').innerText();
+      await p.locator('#lc-tab-r').tap();
+      await p.locator('#lc-more-services').evaluate(e=>e.open=true);
+      await p.screenshot({path:path.join(out,`p1-${engine}-${width}-local-counts.png`)});
+      const listCount=Number((scope.match(/[\d,]+/)||['0'])[0].replaceAll(',',''));
+      const totals={tbdots:2097,hospitals:1358,laboratories:4427,blood:103,ambulance:160};
+      for(const [type,total] of Object.entries(totals)) {
+        const text=counts.counts.find(c=>c.type===type)?.text;
+        const count=Number((text||'').replaceAll(',',''));
+        fail(`P1/${engine}/${width}/${type}: local unique-card count`,!!text && Number.isFinite(count) && count!==total && count<=listCount,{text,total,listCount,scope});
+      }
+      fail(`P1/${engine}/${width}: no work during move`,counts.duringMove===0,counts.duringMove);
+    } catch(e) {fail(`P1/${engine}/${width}: harness error`,false,e.message);}
+    finally {if(ctx) await ctx.close();if(b) await b.close();}
   }
   // baseline comparison (pixel diff via python PIL, informational flag > 35%)
   if (prev && fs.existsSync(path.join(root, prev))) {

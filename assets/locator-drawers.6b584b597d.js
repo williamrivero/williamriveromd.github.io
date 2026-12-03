@@ -241,7 +241,15 @@
   // iPad Pro is wider than the 1180 px breakpoint. A drawer is fixed to the screen edge, so it is always anchored.
   function mq() { if (CONF.phoneOnly) return window.matchMedia('(max-width:640px)').matches; if (LOCATOR) return window.matchMedia('(max-width:819px)').matches || innerWidth <= 1180 && innerHeight > innerWidth; return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
   function closeAll(passive) { if (LOCATOR && passive !== true && history.state && history.state.lcDrawer) { history.back(); } Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) s.el.classList.remove('atl-open'); s.tab.setAttribute('aria-expanded', 'false'); s.pb.setAttribute('aria-expanded', 'false'); }); if (scrim) scrim.classList.remove('atl-open'); if (xbtn) xbtn.className = 'atl-x'; H.classList.remove('atl-lock'); if (LOCATOR && !D.getElementById('lc-expanded-dialog')) { var mapwrap = D.querySelector('.lc-mapwrap'); if (mapwrap) mapwrap.inert = false; } syncFocusState(); if (opener) { var target = opener; opener = null; if (target.isConnected) target.focus(); } }
+  function drawerSide(el, k) {
+    if (!el) return;
+    el.dataset.side = k;
+    ['left', 'right', 'transform'].forEach(function(p) { el.style.removeProperty(p); });
+    set(el, 'atl-drw-l', k === 'l'); set(el, 'atl-drw-r', k === 'r');
+  }
   function open(k, selection) {
+    apply();
+    if (sides[k]) drawerSide(sides[k].el, k);
     var s = sides[k]; if (!s || !s.on) return; var trigger = D.activeElement; closeAll(true); opener = trigger && trigger !== D.body ? trigger : s.tab;
     if (LOCATOR && !selection && !(history.state && history.state.lcDrawer)) history.pushState(Object.assign({}, history.state, {lcDrawer:true}), '', location.href);
     s.el.classList.add('atl-open'); scrim.classList.add('atl-open'); H.classList.add('atl-lock'); s.tab.setAttribute('aria-expanded', 'true'); s.pb.setAttribute('aria-expanded', 'true');
@@ -273,6 +281,7 @@
     var small = mq() || portrait;
     Object.keys(sides).forEach(function (k) {
       var s = sides[k], el = D.querySelector(s.sel);
+      drawerSide(el, k);
       var want = !!el && small && (k === 'l' || !CONF.rOk || CONF.rOk());
       if (want && !s.on) {
         s.el = el; s.on = true; set(el, 'atl-drw', true); set(el, 'atl-drw-' + k, true);
@@ -295,6 +304,11 @@
   }
   var queued = false;
   function later() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; apply(); }); }
+  var settleTimer;
+  function settledLayout() {
+    requestAnimationFrame(function() { requestAnimationFrame(apply); });
+    clearTimeout(settleTimer); settleTimer = setTimeout(apply, 300);
+  }
   function drawers() {
     if (!CONF) return;
     scrim = D.createElement('div'); scrim.className = 'atl-scrim'; scrim.addEventListener('click', closeAll); (LOCATOR ? D.getElementById('lc-app') : D.body).appendChild(scrim);
@@ -324,8 +338,9 @@
       setTimeout(closeAll, 140);
     });
     window.addEventListener('resize', later);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', later);
-    window.addEventListener('orientationchange', later);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', settledLayout);
+    window.addEventListener('orientationchange', settledLayout);
+    window.addEventListener('pageshow', settledLayout);
     window.addEventListener('lc:layout', function() { closeAll(true); later(); });
     ['(pointer:coarse)', '(hover:none)'].forEach(function (q) { var m = window.matchMedia(q); if (m.addEventListener) m.addEventListener('change', later); });
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);

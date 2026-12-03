@@ -404,16 +404,21 @@
     });
     idleJob("status", paintStatus);
   }
+  function chipInScope(c, tokens, bounds) {
+    return located(c) ? !bounds || bounds.contains([c.x,c.y]) : !!(tokens.length || state.region);
+  }
   function paintStatus() {
     if (mapMoving) { statusDirty = true; return; }
     if (!$("lc-show")) return;
     var tokens = queryTokens();
-    var bounds = (state.areaOnly || phoneMq.matches) && map && mapReady ? map.getBounds() : null;
-    var visibleCounts = {}, resultCounts = {};
+    var bounds = map && mapReady ? map.getBounds() : null;
+    var visibleCounts = {}, resultCounts = {}, countedCards = new Set();
     var version = ++statusVersion;
     chunkRows(EVERY, function(c) {
-      if (!matches(c,tokens,true) || c._type === "assist-local" && !located(c) || state.nearMode && state.here && (!located(c) || km(state.here,c) > NEAR_KM) || bounds && located(c) && !bounds.contains([c.x,c.y])) return;
-      services(c).forEach(function(t) { visibleCounts[t] = (visibleCounts[t] || 0) + ((c.record_ids || {})[t] || [c.id]).length; });
+      if (!matches(c,tokens,true) || state.nearMode && state.here && (!located(c) || km(state.here,c) > NEAR_KM) || !chipInScope(c, tokens, bounds)) return;
+      if (countedCards.has(c.id)) return;
+      countedCards.add(c.id);
+      services(c).forEach(function(t) { visibleCounts[t] = (visibleCounts[t] || 0) + 1; });
     }, function() {
     state.results.forEach(function(c) { services(c).forEach(function(t) { resultCounts[t] = (resultCounts[t] || 0) + ((c.record_ids || {})[t] || [c.id]).length; }); });
     allowedTypes().forEach(function(t) {
@@ -484,7 +489,7 @@
     root.addEventListener("pointerdown", function(e) { var chip = e.target.closest("button"); if (chip) chip.classList.add("lc-pressing"); }, {passive:true});
     ["pointerup","pointercancel","pointerleave"].forEach(function(type) { root.addEventListener(type, function() { root.querySelectorAll(".lc-pressing").forEach(function(chip) { chip.classList.remove("lc-pressing"); }); }, {passive:true}); });
     var more = document.createElement("details"); more.id = "lc-more-services"; more.className = "lc-more";
-    more.innerHTML = '<summary>More services</summary><div class="lc-chips" id="lc-more-services-choices"></div><p class="lc-small">Counts include listings labeled Location not mapped; those listings have no map pin. Regional listings load as you explore or search.</p>';
+    more.innerHTML = '<summary>More services</summary><div class="lc-chips" id="lc-more-services-choices"></div><p class="lc-small">Unmapped listings count only when searching or filtering by region; they have no map pin. Regional listings load as you explore or search.</p>';
     root.appendChild(more);
     function serviceChoice(t) {
       var wrap = document.createElement("div"), chip = document.createElement("button"), only = document.createElement("button");
@@ -1992,8 +1997,9 @@
       if (statusDirty) { statusDirty = false; idleJob("status", paintStatus); }
       if (mapWrites.size) queueMapWrite("resume", function() {});
       if (listDirty) { listDirty = false; idleJob("resume-list", function() { renderWindow(true); }); }
+      idleJob("status", paintStatus);
       if (detailsExpanded) return;
-        if (!state.areaOnly && !phoneMq.matches) return;
+      if (!state.areaOnly && !phoneMq.matches) return;
       clearTimeout(moveT);
       moveT = setTimeout(function () { idleJob("viewport", function() { if (!mapMoving) update({keepMap:true,chunked:true,viewportOnly:true}); }); }, 150);
     });
