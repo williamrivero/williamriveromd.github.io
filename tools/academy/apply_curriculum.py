@@ -91,9 +91,11 @@ def main():
     source=(A/'index.html').read_text();head=source[:source.index('</head>')+7]
     head=sub_meta(head,'Custom Academy Curriculum | Renal Care Academy','Create and share a custom Academy curriculum with automatic reading requirements, module quizzes, a custom final test and a certificate.','https://renalcarematters.com/academy/custom-curriculum')
     header=re.search(r'<header\b.*?</header>',source,re.S).group(0)
+    # Reuse the Academy's house Appearance trigger; theme.js supplies its shared panel.
+    appearance=re.search(r'<div class="float-controls no-print">.*?</div>',source,re.S).group(0)
     tail=f'<link rel="stylesheet" href="{css}">\n'
     head=head.replace('</head>',tail+'</head>')
-    page=head+'\n<body>'+header+'<main id="main" class="cc-wrap"><div id="cc-app"><p>Loading custom curriculum…</p><noscript>Enable JavaScript to create or complete a curriculum.</noscript></div></main><footer class="guide-footer"><p>© 2026 renalcarematters.com · <a href="/academy/">Academy</a> · <a href="/terms">Terms of use</a></p></footer>'+f'<span hidden id="cc-catalog" data-src="/assets/academy-curricula/catalog.json"></span><span hidden id="cc-certificate" data-src="{cert}"></span><script src="{ui}" defer></script></body></html>\n'
+    page=head+'\n<body>'+header+appearance+'<main id="main" class="cc-wrap"><div id="cc-app"><p>Loading custom curriculum…</p><noscript>Enable JavaScript to create or complete a curriculum.</noscript></div></main><footer class="guide-footer"><p>© 2026 renalcarematters.com · <a href="/academy/">Academy</a> · <a href="/terms">Terms of use</a></p></footer>'+f'<span hidden id="cc-catalog" data-src="/assets/academy-curricula/catalog.json"></span><span hidden id="cc-certificate" data-src="{cert}"></span><script src="{ui}" defer></script></body></html>\n'
     write(A/'custom-curriculum.html',page)
     sec_re=re.compile(r'\n*<!-- CUSTOM-CURRICULUM-START -->.*?<!-- CUSTOM-CURRICULUM-END -->\n*',re.S)
     for hub in [A/'index.html']+hubs:
