@@ -17,6 +17,8 @@ def optional_ids():
         key = hashlib.sha256(json.dumps([r[k] for k in ('n','a','c','p','r')], ensure_ascii=False).encode()).hexdigest()
         occurrences[key] += 1
         ids.add('gm-'+key[:16]+('' if occurrences[key] == 1 else '-'+str(occurrences[key])))
+    p = ROOT / "data/locator/tbdots/official-records.json"
+    if p.exists(): ids.update(r["id"] for r in json.loads(p.read_text()))
     return ids
 
 def load_overrides(known_ids, path=None):
@@ -51,7 +53,7 @@ def load_overrides(known_ids, path=None):
 def apply_address(record, overrides):
     row = overrides.get(record['id'])
     if row:
-        optional = record.get('type') in ('yakap', 'gamot')
+        optional = record.get('type') in ('yakap', 'gamot', 'tbdots')
         if not optional and row['source_kind'] not in ('nhfr', 'center-confirmed'):
             raise ValueError(f"Address override {record['id']}: {row['source_kind']} candidate cannot be published for HD/PD/transplant; requires nhfr or center-confirmed pin for drive-time areas")
         if optional:

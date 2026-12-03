@@ -20,6 +20,9 @@ def encoded(data):
     return (json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n').encode()
 
 def build():
+    from philhealth import build as official_build
+    if (ROOT / "data/locator/yakap/official-records.json").exists():
+        return official_build("yakap")
     records=json.loads((SOURCE/'records.json').read_text())
     source=json.loads((SOURCE/'source.json').read_text())
     assert len(records)==source['count']==4138, 'Reconcile a changed official list before updating this assertion.'

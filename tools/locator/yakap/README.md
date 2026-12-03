@@ -99,3 +99,8 @@ object at index 9 so location labels appear before lazy details load.
 No verifier or sender fields are shipped. HD/PD/transplant still require NHFR
 or center-confirmed pins. Validate with `check_address_overrides.py` and the
 final rendered land/municipality check before release.
+
+Round 6: `official-records.json` is the canonical reconciled workbook input. The
+legacy PDF extraction `records.json` also has its official fields synchronized;
+existing IDs and independent geocoding/OSM overrides are retained. The builder
+prefers the shared official service pipeline. See `../ROUND6-DATA.md`.

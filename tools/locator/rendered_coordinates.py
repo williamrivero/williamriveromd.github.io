@@ -59,7 +59,7 @@ def rendered():
  for r in fdc['c']+fdc['z']:
   types=['hd'] if not r.get('z') else (['pd'] if 'pd' in r.get('zp',[]) else [])+(['transplant'] if any(k.startswith('kt') for k in r.get('zp',[])) else [])
   yield dict(r,c=r['m'],pr=r['q'],types=types)
- for kind in ('yakap','gamot'):
+ for kind in ('yakap','gamot','tbdots'):
   compact=load(d/kind/(kind+'-compact.json'));strings=compact['strings']
   first=load(d/kind/(kind+'-first.json'))
   assert first['regions']==compact['regions'] and first['details']==compact['details'], ('First manifest drift',kind)

@@ -229,7 +229,7 @@
           rOk: function () { var r = D.getElementById('m3'); return !r || !(r.classList.contains('m3-mode-quiz') || r.classList.contains('m3-mode-cards')); } }
   }[PAGE];
   var scrim, xbtn, pill, sides = {}, opener = null;
-  function controls(el) { return Array.from(el.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex]')).filter(function (e) { return !e.disabled && e.tabIndex >= 0 && e.type !== 'hidden' && !e.closest('[hidden],[inert]') && !Array.from(el.querySelectorAll('details:not([open])')).some(function (fold) { return fold.contains(e) && e !== fold.querySelector('summary'); }); }); }
+  function controls(el) { return Array.from(el.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex]')).filter(function (e) { return !e.disabled && (e.tabIndex >= 0 || e.matches("summary:not([tabindex])")) && e.type !== 'hidden' && !e.closest('[hidden],[inert]') && !Array.from(el.querySelectorAll('details:not([open])')).some(function (fold) { return fold.contains(e) && e !== fold.querySelector('summary'); }); }); }
   function syncFocusState() { Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) { var closed = s.on && !s.el.classList.contains('atl-open') || !!D.getElementById('lc-expanded-dialog'); s.el.inert = closed; s.el.toggleAttribute('inert', closed); s.el.setAttribute('aria-hidden', String(closed)); } }); }
 
   var PICON = { l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',

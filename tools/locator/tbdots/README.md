@@ -1,0 +1,7 @@
+# PhilHealth TB-DOTS
+
+Extract only official workbook columns with `extract.py /tmp/PhilHealth_Centers_Nationwide.xlsx` in a Python environment with openpyxl, Shapely 2 and pyshp. The importer reads Sources and method first and reconciles all three programs and Centers links together. Keep the workbook outside the repository. Source: September 30, 2026 list, 85 PDF pages, 2,097 numbered records; researched December 3, 2026.
+
+Run `python tools/locator/tbdots/build.py` or `--check`; use `python tools/locator/check_round6.py --build` for the complete data-only build/check. No network is required. Official fields are stored in official-records.json. Approximate coordinates use supplied municipality/land intersections and interior points, with five-decimal containment checks. Unknown municipalities retain null coordinates rather than guessed locations. Reviewed address overrides can upgrade precision and preserve raw official addresses separately. Never give approximate pins distance/travel estimates.
+
+Activation requires `tbdots-first.json`, one content-addressed macro-region compact file, and only on panel open one of 64 content-addressed detail shards. Do not fetch any TB-DOTS resource before activation; name/location search index is fetched only on first search. The full and national compact files are audit/compatibility outputs, not initial browser dependencies. Read ../ROUND6-DATA.md for compact/facility fields, copy, counts and UI ownership.

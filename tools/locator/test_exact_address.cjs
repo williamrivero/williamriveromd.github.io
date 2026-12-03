@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),{JS
 const source=fs.readFileSync('assets/locator.js','utf8'),dom=new JSDOM('<main></main>');
 const c={document:dom.window.document,window:{location:{href:""}},esc:s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;'),isPrecise:c=>['facility','building'].includes(c.q),EVERY:[]};
 vm.createContext(c);vm.runInContext(source.slice(source.indexOf('  function exactAddressHref'),source.indexOf('  function reportHref')),c);
-for(const type of ['hd','pd','kt','yakap','gamot','assist-local']) {
+for(const type of ['hd','pd','kt','yakap','gamot','tbdots','assist-local']) {
  const record={n:'Center & Name',id:type+'-123',_type:type,q:'barangay',x:121,y:14};
  const root=dom.window.document.createElement('div');root.innerHTML=c.exactAddressRequest(record);
  assert.equal(root.querySelector('button').textContent,'Send your exact address');assert.equal(root.querySelector('button').dataset.exactAddress,record.id);
@@ -15,7 +15,8 @@ for(const type of ['hd','pd','kt','yakap','gamot','assist-local']) {
  for(const text of ['Full street address (building, floor or unit, street, barangay, city or municipality, province)','A Google Maps link or plus code for the entrance','The PhilHealth accreditation number','Main phone number and clinic hours (optional)','Your name and role at the '+(type==='assist-local'?'office':'center'),'We confirm every update by calling your published number before it appears on the map.']) assert(body.includes(text));
  assert(!body.replace(/\r\n/g,'').includes('\n'));
  for(const q of ['facility','building']) assert.equal(c.exactAddressRequest({...record,q}),'');
- assert.equal(c.exactAddressRequest({...record,x:null}),'');
+ if (!['yakap','gamot','tbdots'].includes(type)) assert.equal(c.exactAddressRequest({...record,x:null}),'');
+ else assert(c.exactAddressRequest({...record,x:null}).includes('Send your exact address'));
 }
 console.log('PASS: exact-address DOM, all types, precision, subject/body, CRLF, office wording');dom.window.close();
 
@@ -30,7 +31,7 @@ assert.equal(t.el.card.querySelectorAll('[data-exact-address="'+approximate.id+'
 t.setExpanded(true);
 assert.equal(d.getElementById('lc-expanded-dialog').querySelectorAll('[data-exact-address="'+approximate.id+'"]').length,1);
 t.setExpanded(false,true);
-for(const type of ['yakap','gamot','assist-local']) {
+for(const type of ['yakap','gamot','tbdots','assist-local']) {
  const record={id:'optional-test',n:'Test',_type:type,_pending:true,pr:'a',q:'city_center',x:121,y:14};
  const root=d.createElement('div');root.innerHTML=t.optionalCard(record);
  assert.equal(root.querySelectorAll('[data-exact-address]').length,1);
@@ -51,9 +52,7 @@ f.close();
   for(const [kind,label,expected] of [['nhfr','ignored','the DOH Health Facility Registry'],['osm','ignored','OpenStreetMap'],['web','facility website','facility website'],['web','LGU page','LGU page'],['center-confirmed','the center, confirmed by phone','the center, confirmed by phone']]) {
    Object.assign(record,{source_kind:kind,label,checked:'2026-12-01',q:'building'});
    const tile=d.createElement('div');tile.innerHTML=t.rowHtml(record);
-   assert(tile.textContent.includes(`Location from ${expected} (checked 2026-12-01)`));
-   assert(tile.textContent.includes('Call ahead to confirm'));
-   assert([...tile.querySelectorAll('a')].some(a=>a.textContent==='Report a correction'));
+   assert(!tile.textContent.includes('Location from'),'compact tiles reserve provenance for the panel');
    t.openCard(record.id);
    assert(t.el.card.textContent.includes(`Location from ${expected} (checked 2026-12-01)`));
    assert(t.el.card.textContent.includes('Call ahead to confirm'));
@@ -78,7 +77,7 @@ f.close();
    const row=compact.records.find(r=>r[0]===raw.id);
    for (const pending of [true,false]) {
     const record={...raw,...row[9],_type:type,_pending:pending,_publishedAddress:raw.a,s:raw.a,m:raw.c,q:raw.precision};
-    for (const html of [t.rowHtml(record),t.optionalCard(record)]) {
+    for (const html of [t.optionalCard(record)]) {
      const root=d.createElement('div');root.innerHTML=html;
      assert(root.textContent.includes(raw.label));
      assert(root.textContent.includes('Call ahead to confirm'));

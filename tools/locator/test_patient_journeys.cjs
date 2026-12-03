@@ -5,29 +5,54 @@ const {JSDOM} = require('jsdom');
 const source = fs.readFileSync('assets/locator.js','utf8');
 const html = fs.readFileSync('kidney-care/index.html','utf8');
 const core = JSON.parse(fs.readFileSync('kidney-care/data/'+fs.readdirSync('kidney-care/data').find(n=>/^fdc\..*json$/.test(n))));
-const optional = Object.fromEntries(['yakap','gamot','assist-local'].map(t=>[t,JSON.parse(fs.readFileSync(`kidney-care/data/${t}/${t}.json`))]));
-function fixture(host='preview.pages.dev', storageThrows=false, saved=null) {
+const optional = Object.fromEntries(['yakap','gamot','tbdots','assist-local'].map(t=>[t,JSON.parse(fs.readFileSync(`kidney-care/data/${t}/${t}.json`))]));
+function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queued=null) {
  const dom = new JSDOM(html,{url:`https://${host}/kidney-care/`,runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window; const observers=[]; const NativeObserver=w.MutationObserver; w.MutationObserver=class extends NativeObserver {constructor(fn){super(fn);observers.push(this)}}; const jobs=[]; const frames=[]; const fetched=[];
  w.matchMedia=()=>({matches:true,addEventListener(){}});
  w.requestIdleCallback=fn=>{jobs.push(fn);return jobs.length}; w.cancelIdleCallback=()=>{};
  w.requestAnimationFrame=fn=>{frames.push(fn);return frames.length}; w.cancelAnimationFrame=()=>{};
- w.fetch=async url=>{fetched.push(url); const type=['yakap','gamot','assist-local'].find(t=>url.includes('/'+t+'/')); return {ok:true,json:async()=>type?optional[type]:{shards:[]}}};
+ w.fetch=async url=>{fetched.push(url); const type=['yakap','gamot','tbdots','assist-local'].find(t=>url.includes('/'+t+'/')); return {ok:true,json:async()=>type?optional[type]:{shards:[]}}};
  w.navigator.geolocation={getCurrentPosition(){throw Error('Quick start requested geolocation')}};
  if(saved) w.localStorage.setItem('rcm-locator-centers',saved);
  if(storageThrows) Object.defineProperty(w,'localStorage',{get(){throw Error('Storage denied')}});
+ if (queued) {
+  const template=fs.readFileSync('tools/locator/build_locator.py','utf8');
+  const inline=template.match(/<script id="lc-quick-start">([\s\S]*?)<\/script>/)[1].replace(/\{\{/g,'{').replace(/\}\}/g,'}');
+  w.eval(inline);
+  assert.equal(fetched.length,0);
+  const b=w.document.querySelector('[data-testid="locator-qs-'+queued+'"]');
+  b.querySelector('span') || b.insertAdjacentHTML('beforeend','<span></span>');
+  b.querySelector('span').click();
+  assert.equal(w.lcQueuedJourney,queued);
+  assert.equal(b.getAttribute('aria-pressed'),'true');
+  assert.equal(b.getAttribute('aria-busy'),'true');
+  assert.equal(fetched.length,0,'Inline activation queues without fetching optional data');
+ }
  const exports='window.testLocator={openHomeLookup,closeHomeLookup,boot,state,el,setTypes,openCard,closeCard,setExpanded,cardHtml,optionalCard,cardNextSteps,saveCenter,shareCenter,paintSaved,rememberList,restoreList,paintPopulation,initPopulation,setPopulationOn:value=>popOn=value,hiddenMatches,getMemory:()=>listMemory,geographicNames,compute,paintStatus};';
  w.eval(source.slice(0,source.indexOf('  phoneDrawers();\n  fetch(CFG.data)'))+'  phoneDrawers();\n'+exports+'})();');
  w.testLocator.boot(structuredClone(core));
  return {dom,w,t:w.testLocator,jobs,frames,fetched,close(){observers.forEach(o=>o.disconnect());w.close()}};
 }
 (async()=>{
+ for (const journey of ['dialysis','travel','primary','financial','transplant']) {
+  const f=fixture('preview.pages.dev',false,null,journey), d=f.w.document;
+  const b=d.querySelector('[data-testid="locator-qs-'+journey+'"]');
+  assert.equal(f.w.lcQueuedJourney,undefined,'queue consumed');
+  assert.equal(f.w.lcQuickStart,undefined,'inline listener released');
+  assert.equal(b.hasAttribute('aria-busy'),false);
+  assert.equal(b.getAttribute('aria-pressed'),'true');
+  assert.equal(new URL(f.w.location).searchParams.get('show'),{dialysis:'hd,pd',travel:'hd',primary:'yakap,gamot,tbdots',financial:'assist-local',transplant:'kt'}[journey]);
+  let clicks=0;b.addEventListener('click',()=>clicks++);b.click();assert.equal(clicks,1,'one hydrated action');
+  await new Promise(resolve=>setImmediate(resolve));
+  f.close();
+ }
  const {w,t,dom,fetched,close}=fixture(); const d=w.document;
  t.paintStatus();assert.equal(d.querySelector('#lc-show [data-type="yakap"] .lc-show-count').textContent,"4,138 source records");
  assert.equal(fetched.length,0,'No optional download before activation');
- for(const [journey,types] of Object.entries({dialysis:['hd','pd'],travel:['hd'],primary:['yakap','gamot'],financial:['assist-local'],transplant:['kt']})) {
+ for(const [journey,types] of Object.entries({dialysis:['hd','pd'],travel:['hd'],primary:['yakap','gamot','tbdots'],financial:['assist-local'],transplant:['kt']})) {
    const b=d.getElementById('lc-qs-'+journey);assert.equal(b.tagName,'BUTTON');
-   b.click(); assert.deepEqual(Object.keys(t.state).filter(k=>['hd','pd','kt','yakap','gamot','assist-local'].includes(k)&&t.state[k]).sort(),types.sort());
+   b.click(); assert.deepEqual(Object.keys(t.state).filter(k=>['hd','pd','kt','yakap','gamot','tbdots','assist-local'].includes(k)&&t.state[k]).sort(),types.sort());
    assert.equal(b.getAttribute('aria-pressed'),'true');
    assert.deepEqual(new URL(w.location).searchParams.get('show').split(',').sort(),types.sort());
    if(journey==='dialysis') assert.equal(d.activeElement,t.el.near);
@@ -64,7 +89,15 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null) {
   assert(root.querySelector('[data-act="share"]'));assert(root.querySelector('[data-act="save-primary"]'));assert(root.querySelector('a[href^="mailto:"]'));
  }
  t.setExpanded(true); assert(d.getElementById('lc-expanded-dialog').querySelector('a.lc-call'));
- const modal=d.getElementById('lc-expanded-dialog'), focusable=modal.querySelectorAll('button,a[href],input,textarea,select,summary,[tabindex="0"]');focusable[0].focus();d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}));assert.equal(d.activeElement,focusable[focusable.length-1]);d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));assert.equal(d.activeElement,focusable[0]);
+ const modal=d.getElementById('lc-expanded-dialog');
+ modal.insertAdjacentHTML('beforeend','<details id="focus-fold"><summary>Extra details</summary><button>Hidden action</button></details>');
+ const summary=modal.querySelector('#focus-fold summary'), first=modal.querySelector('button');
+ first.focus();d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}));assert.equal(d.activeElement,summary,'reverse Tab reaches summary, skips its hidden action');
+ d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));assert.equal(d.activeElement,first,'forward Tab wraps to a real control instead of BODY');
+ modal.querySelector('#focus-fold').open=true;
+ first.focus();d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}));assert.equal(d.activeElement,modal.querySelector('#focus-fold button'),'open fold action is reachable');
+ modal.querySelector('#focus-fold').remove();
+
  let historyEvent=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await historyEvent;assert.equal(d.getElementById('lc-expanded-dialog'),null);assert.equal(t.state.selected,center.id);
  historyEvent=new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
@@ -81,7 +114,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null) {
  t.shareCenter(center);await Promise.resolve();assert.equal(new URL(copied).searchParams.get('c'),center.id);assert.equal(d.getElementById('lc-toast').textContent,'Link copied');
  t.saveCenter('primary',center);t.saveCenter('backup',center);
  assert.equal(d.querySelectorAll('#lc-saved a.lc-call').length,2);assert.match(w.localStorage.getItem('rcm-locator-centers'),/primary/);
- for(const type of ['yakap','gamot','assist-local']) {
+ for(const type of ['yakap','gamot','tbdots','assist-local']) {
   const record={...optional[type].records[0],_type:type,_publishedAddress:optional[type].records[0].a,q:'city_center',m:optional[type].records[0].c};
   const card=d.createElement('div');card.innerHTML=t.optionalCard(record);
   assert.match(card.textContent,/Before you go/);assert.match(card.textContent,/Report a correction/);assert.match(card.textContent,/Published:/);assert(card.querySelector('[data-act="share"]'));

@@ -41,6 +41,9 @@ def serialize(value):
 
 
 def build():
+    from philhealth import build as official_build
+    if (ROOT / "data/locator/gamot/official-records.json").exists():
+        return official_build("gamot")
     source = json.loads((DATA/'source.json').read_text())
     rows = json.loads((DATA/'published-records.json').read_text())
     geocodes = json.loads((DATA/'geocodes.json').read_text())

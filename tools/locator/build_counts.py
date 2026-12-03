@@ -15,12 +15,14 @@ def read(path):
 
 def build():
     services = {}
-    for kind in ('yakap', 'gamot'):
+    for kind in ('yakap', 'gamot', 'tbdots'):
         manifest = read(DATA / kind / f'{kind}-first.json')
         rows = read(DATA / kind / f'{kind}.json')['records']
         identities = {tuple(r[k] for k in ('n', 'a', 'c', 'p', 'r')) for r in rows}
         services[kind] = dict(**manifest['counts'], distinct_published_identities=len(identities),
-                              scope='Nationwide published service records; not merged map cards')
+                              unique_facilities=len({r['facility_id'] for r in rows}),
+                              scope='Nationwide published service records; unique_facilities counts linked Centers rows')
+    services['tbdots']['copy'] = __import__('philhealth').COPY
     national = read(DATA / 'financial-assistance/manifest.json')
     pins = [f for s in national['shards'] for f in read(DATA / 'financial-assistance' / s['file'])['features']]
     badges = list(national['badges'].values())
@@ -37,7 +39,9 @@ def build():
         lookup_only=len(local)-mapped_local,
         scope='Partial verified office coverage; not a nationwide total or merged map-card count')
     assert services['assistance']['national_records'] == sum(national['counts'].values())
-    return dict(v=1, services=services,
+    facilities = read(ROOT/'data/locator/philhealth-facilities.json')['facilities']
+    return dict(v=1, services=services, copy={'tbdots':__import__('philhealth').COPY},
+                philhealth=dict(records=sum(services[k]['records'] for k in ('yakap','gamot','tbdots')),unique_facilities=len(facilities),multi_badge_facilities=sum(len(f['types'])>1 for f in facilities)),
                 note='Build-time source-record counts. Label filtered runtime counts in this view. Do not add service totals to infer unique facilities.')
 
 
@@ -45,6 +49,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
+    from check_no_google_data import check
+    check()
     content = json.dumps(build(), ensure_ascii=False, indent=2) + '\n'
     for path in (ROOT/'data/locator/build-counts.json', DATA/'build-counts.json'):
         if args.check:

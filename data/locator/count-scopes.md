@@ -44,3 +44,27 @@ only 10 offices; empty LGU rows are not facilities. Assistance coverage is NCR
 Inputs: `kidney-care/data/fdc.*.json`, each optional type's unfingerprinted
 full JSON, national `financial-assistance/manifest.json`, its referenced shards,
 `tools/locator/financial-assistance/{records,excluded}.json`, and the CSVs above.
+
+## Round 6 PhilHealth facility links
+
+The workbook contributes **9,718 program records** (YAKAP 4,138; GAMOT 3,483;
+TB-DOTS 2,097), linked to **8,782 Centers rows**, including **875 multi-badge
+facilities**. These Centers rows are normalized official name/address groups,
+not a certified count of physical facilities. All 2,660 unresolved duplicate
+audit pairs remain separate. Per-type source records are never removed during
+linking, including repeats within a program.
+
+For these three programs, the workbook `facility_id` now takes precedence over
+name/city `ukey`: a compact record carries `facility_id`, `types` and
+`record_ids` at row 10; full/details use the same named fields. Deduplicate
+visible map cards/pins by this ID across activated types; preserve per-type
+record IDs for contacts and accreditation. Other service linking retains its
+existing explicit HD/Z rules. Do not merge possible duplicates by proximity,
+name or a shared third-party listing.
+
+`services.<type>.records`, `.by_region` and `.by_activation_region` count
+program records. `.unique_facilities` counts Centers IDs represented in that
+program. `philhealth.records`, `.unique_facilities` and
+`.multi_badge_facilities` are combined totals for these three programs only.
+The UI About fold must explain this scope; these totals exclude HD, PD,
+transplant and assistance. See `tools/locator/ROUND6-DATA.md`.

@@ -34,6 +34,9 @@ def outputs(kind, records, meta):
         if r.get('source_kind'):
             if len(row) == 8: row.append(None)
             row.append({k:r[k] for k in ('precision','label','source_kind','checked','source','attribution') if k in r})
+        if r.get("facility_id"):
+            while len(row) < 10: row.append(None)
+            row.append({k:r[k] for k in ("facility_id","types","record_ids")})
         rows.append(row)
         shards[shard_id(r['id'])].append(r)
     result = {}
@@ -67,5 +70,13 @@ def report(name, payload):
 
 def obsolete(output, names, kind):
     """Only this builder's content-addressed region/detail files are prunable."""
+    # An existing HTML preview can still reference a fingerprinted first manifest.
+    # Preserve its content-addressed dependencies until the page owner refreshes
+    # that manifest; pruning them here breaks concurrent UI work.
+    reachable = set()
+    for manifest in output.glob(kind+'-first.*.json'):
+        data = json.loads(manifest.read_text())
+        reachable.update(data.get('details', []))
+        reachable.update(data.get('regions', {}).values())
     return [p for pattern in (kind+'-detail-??.??????????.json', kind+'-compact-*.??????????.json')
-            for p in output.glob(pattern) if p.name not in names]
+            for p in output.glob(pattern) if p.name not in names and p.name not in reachable]

@@ -29,7 +29,8 @@
         "Mindanao": 1040
       },
       "distinct_published_identities": 4138,
-      "scope": "Nationwide published service records; not merged map cards"
+      "unique_facilities": 4138,
+      "scope": "Nationwide published service records; unique_facilities counts linked Centers rows"
     },
     "gamot": {
       "records": 3483,
@@ -59,7 +60,40 @@
         "Mindanao": 820
       },
       "distinct_published_identities": 3482,
-      "scope": "Nationwide published service records; not merged map cards"
+      "unique_facilities": 3482,
+      "scope": "Nationwide published service records; unique_facilities counts linked Centers rows"
+    },
+    "tbdots": {
+      "records": 2097,
+      "by_region": {
+        "Bangsamoro Autonomous Region of Muslim Mindanao": 99,
+        "Caraga Region": 80,
+        "Cordillera Administrative Region": 97,
+        "National Capital Region & Rizal": 403,
+        "Region I": 165,
+        "Region II": 107,
+        "Region III": 229,
+        "Region IV-A": 96,
+        "Region IV-B": 86,
+        "Region IX": 72,
+        "Region V": 74,
+        "Region VI": 133,
+        "Region VII": 158,
+        "Region VIII": 113,
+        "Region X": 59,
+        "Region XI": 68,
+        "Region XII": 58
+      },
+      "by_activation_region": {
+        "NCR": 403,
+        "Luzon": 854,
+        "Visayas": 404,
+        "Mindanao": 436
+      },
+      "distinct_published_identities": 2097,
+      "unique_facilities": 2097,
+      "scope": "Nationwide published service records; unique_facilities counts linked Centers rows",
+      "copy": "TB screening and treatment through PhilHealth TB-DOTS. TB checks are part of transplant evaluation, and people on dialysis are at higher risk of TB."
     },
     "assistance": {
       "records": 42,
@@ -78,6 +112,14 @@
       "lookup_only": 9,
       "scope": "Partial verified office coverage; not a nationwide total or merged map-card count"
     }
+  },
+  "copy": {
+    "tbdots": "TB screening and treatment through PhilHealth TB-DOTS. TB checks are part of transplant evaluation, and people on dialysis are at higher risk of TB."
+  },
+  "philhealth": {
+    "records": 9718,
+    "unique_facilities": 8782,
+    "multi_badge_facilities": 875
   },
   "note": "Build-time source-record counts. Label filtered runtime counts in this view. Do not add service totals to infer unique facilities."
 }

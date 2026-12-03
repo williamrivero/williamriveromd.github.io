@@ -46,6 +46,15 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
   assert(name.textContent);assert.equal(name.parentElement.className,'lc-panel-header');
   const x=panel.querySelector('[data-testid="locator-details-close"]');
   assert.equal(x.parentElement,name.parentElement);assert.equal(d.activeElement,x);
+  // Tablet regression: a closed fold's action must not become the wrap target.
+  panel.insertAdjacentHTML('beforeend','<details id="focus-regression"><summary>Sources</summary><button>Hidden source action</button></details><button disabled>Unavailable</button>');
+  const fold=panel.querySelector('#focus-regression');
+  x.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}));
+  assert.equal(d.activeElement,fold.querySelector('summary'),'reverse Tab reaches a real summary at '+width);
+  d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));
+  assert.equal(d.activeElement,x,'Tab after final summary wraps to close, never BODY at '+width);
+  fold.remove();panel.lastElementChild.remove();
+
   for(const action of ['call','directions','share']) assert(panel.querySelector('[data-testid="locator-details-'+action+'"]'));
   assert.equal(d.getElementById('lc-centers').inert,true);
   const waitBack=()=>new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));

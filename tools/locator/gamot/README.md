@@ -121,3 +121,8 @@ object at index 9 so location labels appear before lazy details load.
 No verifier or sender fields are shipped. HD/PD/transplant still require NHFR
 or center-confirmed pins. Validate with `check_address_overrides.py` and the
 final rendered land/municipality check before release.
+
+Round 6: `official-records.json` is the canonical reconciled workbook input. The
+legacy `published-records.json` official fields are synchronized. Stable record
+IDs are preserved despite source corrections; the builder prefers the shared
+service pipeline. See `../ROUND6-DATA.md` for facility links and lazy payloads.

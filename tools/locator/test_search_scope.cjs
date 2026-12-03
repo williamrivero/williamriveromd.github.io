@@ -34,7 +34,7 @@ function select(records,query) {
     .filter(m=>m.fields.length).sort((a,b)=>a.rank-b.rank);
 }
 let checked=0;
-for (const type of ['yakap','gamot','assist-local']) {
+for (const type of ['yakap','gamot','tbdots','assist-local']) {
   const records=read(`kidney-care/data/${type}/${type}.json`).records;
   const payload=read(`kidney-care/data/${type}/${type}-index.json`);
   const index=Array.isArray(payload)?payload:payload.records;

@@ -40,7 +40,9 @@
   var map = null, mapReady = false, mapLoading = false, lastFocus = null, panelBounds = null;
 
   // One service selection drives the list, map, counts, and marker key.
-  var TYPE_NAMES = {hd:"Hemodialysis",pd:"PD",kt:"Transplant",yakap:"YAKAP primary care",gamot:"GAMOT providers","assist-local":"Financial assistance"};
+  var about = document.querySelector("#lc-about-tool .lc-about");
+  if (about && !$("lc-record-counts")) about.insertAdjacentHTML("beforeend", '<p>PhilHealth counts are accreditation records per program. One facility may offer YAKAP, GAMOT and TB-DOTS: it has one map pin with all its program badges and appears when any of its programs is shown. Record totals can exceed the number of unique facilities. Possible duplicates remain separate.</p>');
+  var TYPE_NAMES = {hd:"Hemodialysis",pd:"PD",kt:"Transplant",yakap:"YAKAP primary care",gamot:"GAMOT providers",tbdots:"TB-DOTS","assist-local":"Financial assistance"};
   var FA_NAMES = {dswd:"DSWD office",pcso:"PCSO branch",malasakit:"Malasakit Center",cswdo:"CSWDO/MSWDO",mayor:"Mayor’s office assistance desk",congressional:"Congressional district office"};
   var faSub = {dswd:true,pcso:true,malasakit:true,cswdo:true,mayor:true,congressional:true};
   var preview = /(?:^|\.)pages\.dev$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -54,28 +56,29 @@
       if (base) geographicNames.add(base);
     });
   }
-  var typeLoads = {}, typeErrors = {}, typeMeta = {}, searchIndexes = {}, indexPromise = null, homeLookup = [];
+  var typeLoads = {}, typeErrors = {}, typeMeta = {}, searchIndexes = {}, indexLoads = {}, homeLookup = [];
   function allowedTypes() { return Object.keys(TYPE_NAMES).filter(function(t) { return t !== "assist-local" || faEnabled; }); }
-  function services(c) { return c._services || (c._type ? [c._type] : c.z ? (hasKT(c) ? ["kt"] : []).concat(hasPD(c) ? ["pd"] : []) : ["hd"]); }
+  function services(c) { return c._services || c.types || (c._type ? [c._type] : c.z ? (hasKT(c) ? ["kt"] : []).concat(hasPD(c) ? ["pd"] : []) : ["hd"]); }
   function located(c) { return typeof c.x === "number" && typeof c.y === "number" && (c._type !== "assist-local" || c.pr === "p"); }
-  function badgesHtml(c) { return services(c).filter(function(t) { return state[t]; }).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : TYPE_NAMES[t]) + '</span>'; }).join(""); }
+  function badgesHtml(c) { return services(c).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : t === "yakap" ? "YAKAP" : t === "gamot" ? "GAMOT" : TYPE_NAMES[t]) + '</span>'; }).join(""); }
   function serviceKey(c) {
     return c.n.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim().replace(/\s+/g," ").replace(/(?:\s+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc))+$/, "") + "|" + (c.c || c.m || "").toLowerCase();
   }
   function mergeServices() {
     var identities = {}, merged = [];
     EVERY.forEach(function(c) {
-      var key = c._pending ? c.id : c.ukey || serviceKey(c);
-      if (c.ukey_ambiguous) key = c.id;
+      var key = c.facility_id || (c._pending ? c.id : c.ukey || serviceKey(c));
+      if (c.ukey_ambiguous && !c.facility_id) key = c.id;
       var old = identities[c.f] || identities[key];
-      if (old && !c.f && !c.zf && old.s && c.s && fold(old.s) !== fold(c.s)) { key += "|" + fold(c.s); old = identities[key]; }
+      if (old && !c.facility_id && !c.f && !c.zf && old.s && c.s && fold(old.s) !== fold(c.s)) { key += "|" + fold(c.s); old = identities[key]; }
       if (!old && c.zf) old = identities[c.zf];
       if (old) {
         if (c.z) old._zRecord = c;
-        old._optional = (old._optional || []).concat(c._type ? [c] : c._optional || []);
+        old._optional = (old._optional || []).concat(c._type ? [c] : c._optional || []).filter(function(record,i,rows) { return record.id !== old.id && rows.findIndex(function(v) { return v.id === record.id; }) === i; });
         old._services = Array.from(new Set(services(old).concat(services(c))));
         old._h = (old._h || hay(old)) + " " + (c._h || hay(c));
-        if (!isPrecise(old) && isPrecise(c)) { old.x = c.x; old.y = c.y; old.q = c.q; }
+        if (located(c) && (!located(old) || isPrecise(c) && !isPrecise(old) || isPrecise(c) === isPrecise(old) && c.id < (old._coordinateId || old.id))) { old.x = c.x; old.y = c.y; old.q = c.q; old.pr = c.pr; old._coordinateId = c.id; }
+        old.record_ids = Object.assign({}, old.record_ids || {}, c.record_ids || {});
         old.zp = Array.from(new Set((old.zp || []).concat(c.zp || [])));
         BYID[c.id] = old;
       } else { c._services = services(c); identities[key] = c; identities[c.id] = c; merged.push(c); }
@@ -137,6 +140,7 @@
   function setTypes(types, only) {
     if (only) allowedTypes().forEach(function(t) { state[t] = false; });
     types.forEach(function(t) { if (allowedTypes().indexOf(t) >= 0) { state[t] = true; loadType(t); } });
+    if (state.q) loadIndexes();
     writeShow(); refreshSelects(); update();
   }
   function fullRecords(data) { return Array.isArray(data) ? data : data.records || data.c || data.providers || data.offices || data.index || data.rows || []; }
@@ -156,7 +160,7 @@
   function decodeCompact(data) {
     if (data.v !== 1) return fullRecords(data);
     return data.records.map(function(row) {
-      return Object.assign({id:row[0],n:row[1],c:data.strings[row[2]],p:data.strings[row[3]],r:data.strings[row[4]],x:row[5],y:row[6],pr:row[7],phone:row[8] || null,type:data.type,_pending:true}, row[9] || {});
+      return Object.assign({id:row[0],n:row[1],c:data.strings[row[2]],p:data.strings[row[3]],r:data.strings[row[4]],x:row[5],y:row[6],pr:row[7],phone:row[8] || null,type:data.type,_pending:true}, row[9] || {}, row[10] || {});
     });
   }
   function detailShard(id) {
@@ -167,17 +171,21 @@
   function loadDetails(c) {
     if (!c._pending) return Promise.resolve(c);
     var manifest = compactMeta[c._type], file = manifest && manifest.details[detailShard(c.id)];
-    if (!file) return Promise.resolve(c);
+    if (!file) return Promise.reject(new Error("Detail manifest unavailable"));
     var url = "/kidney-care/data/" + c._type + "/" + file;
     if (!detailLoads[url]) detailLoads[url] = fetchJSON(url).catch(function(error) { delete detailLoads[url]; throw error; });
     return detailLoads[url].then(function(data) {
       var raw = data.records.find(function(row) { return row.id === c.id; });
-      if (raw) { Object.assign(c, normalizeOptional(raw,c._type)); c._pending = false; }
+      if (!raw) throw new Error("Record missing from detail shard: " + c.id);
+      var linked = { _services:c._services, _optional:c._optional };
+      if (c._coordinateId) ["x","y","q","pr","_coordinateId"].forEach(function(key) { linked[key] = c[key]; });
+      Object.assign(c, normalizeOptional(raw,c._type), linked); c._pending = false;
       return c;
     });
   }
   function hydrateDetails(c) {
     if (!c._pending) return;
+    c._detailError = false;
     loadDetails(c).then(function() {
       document.querySelectorAll('[data-detail-id="' + c.id + '"]').forEach(function(slot) {
         var template = document.createElement("template"); template.innerHTML = optionalCard(c);
@@ -187,7 +195,9 @@
       document.querySelectorAll('[data-panel-actions="' + c.id + '"]').forEach(function(slot) { slot.outerHTML = panelActions(c); });
       cardTemplates.clear();
     }).catch(function() {
-      document.querySelectorAll('[data-detail-id="' + c.id + '"]').forEach(function(slot) { slot.textContent = "Details unavailable. Close and reopen to retry. Call or use Directions above."; });
+      c._detailError = true; cardTemplates.clear();
+      document.querySelectorAll('[data-panel-actions="' + c.id + '"]').forEach(function(slot) { slot.outerHTML = panelActions(c); });
+      document.querySelectorAll('[data-detail-id="' + c.id + '"]').forEach(function(slot) { slot.innerHTML = '<p role="status">Details couldn&#39;t load. Try again</p><button type="button" class="lc-btn" data-act="retry-details" data-id="' + esc(c.id) + '">Retry</button>'; });
     });
   }
   function firstRegion() {
@@ -195,10 +205,10 @@
     return point.lat > 14.3 && point.lat < 14.9 && point.lng > 120.8 && point.lng < 121.2 ? "NCR" : point.lat >= 12.5 ? "Luzon" : point.lat >= 9.3 ? "Visayas" : "Mindanao";
   }
   function loadType(type) {
-    if (!/^(yakap|gamot|assist-local)$/.test(type) || typeLoads[type]) return typeLoads[type];
+    if (!/^(yakap|gamot|tbdots|assist-local)$/.test(type) || typeLoads[type]) return typeLoads[type];
     var conf = (CFG.optional || {})[type] || {};
     delete typeErrors[type];
-    typeLoads[type] = fetchJSON(conf.data || "/kidney-care/data/" + type + "/" + type + ".json").then(function(data) {
+    typeLoads[type] = fetchJSON(conf.data || "/kidney-care/data/" + type + "/" + type + (type === "tbdots" ? "-first" : "") + ".json").then(function(data) {
       typeMeta[type] = data.meta || {};
       if (type === "assist-local") homeLookup = data.lookup || [];
       function ingest(payload) {
@@ -251,16 +261,16 @@
     return nationalPromise;
   }
   function loadIndexes() {
-    if (indexPromise) return indexPromise;
-    indexPromise = Promise.all(allowedTypes().filter(function(t) { return /^(yakap|gamot|assist-local)$/.test(t); }).map(function(t) {
+    return Promise.all(allowedTypes().filter(function(t) { return /^(yakap|gamot|tbdots|assist-local)$/.test(t) && (t !== "tbdots" || state.tbdots); }).map(function(t) {
+      if (indexLoads[t]) return indexLoads[t];
       var conf = (CFG.optional || {})[t] || {};
-      return Promise.all([fetchJSON(conf.index || "/kidney-care/data/" + t + "/" + t + "-index.json"), conf.addresses ? fetchJSON(conf.addresses).catch(function() { return []; }) : Promise.resolve([])]).then(function(payload) {
+      return indexLoads[t] = Promise.all([fetchJSON(conf.index || "/kidney-care/data/" + t + "/" + t + "-index.json"), conf.addresses ? fetchJSON(conf.addresses).catch(function() { return []; }) : Promise.resolve([])]).then(function(payload) {
         var data = payload[0], addresses = new Map(payload[1]);
         fullRecords(data).forEach(function(row) { if (Array.isArray(row)) searchAddresses[row[0]] = row[6] || addresses.get(row[0]) || ""; });
         searchIndexes[t] = (fullRecords(data).length ? fullRecords(data) : data.index || data.rows || []).map(function(row) { return Array.isArray(row) ? row.concat(addresses.get(row[0]) || "") : row; });
         if (t === "assist-local" && conf.nationalIndex) return fetchJSON(conf.nationalIndex).then(function(rows) { searchIndexes[t] = searchIndexes[t].concat(rows); });
-      }).catch(function() { searchIndexes[t] = []; });
-    })).then(function() { Object.keys(searchIndexes).forEach(function(type) { searchIndexes[type].forEach(function(row) { indexGeography(Array.isArray(row) ? {c:row[2],p:row[4],r:row[5]} : row); }); }); update({keepMap:true}); }); return indexPromise;
+      }).catch(function() { delete indexLoads[t]; searchIndexes[t] = []; });
+    })).then(function() { if (typeof document === "undefined" || !document) return; Object.keys(searchIndexes).forEach(function(type) { searchIndexes[type].forEach(function(row) { indexGeography(Array.isArray(row) ? {c:row[2],p:row[4],r:row[5]} : row); }); }); update({keepMap:true}); });
   }
   function hiddenMatches() {
     if (!state.q && !state.nearMode) return {count:0,types:[]};
@@ -313,10 +323,10 @@
     allowedTypes().forEach(function(t) {
       var button = document.querySelector('#lc-show button[data-type="' + t + '"]');
       if (!button) return;
-      var count = EVERY.filter(function(c) { return services(c).indexOf(t) >= 0 && matches(c,tokens,true) && (c._type !== "assist-local" || located(c)) && (!state.nearMode || !state.here || located(c) && km(state.here,c) <= NEAR_KM) && (!bounds || !located(c) || bounds.contains([c.x,c.y])); }).length;
-      var unloaded = /yakap|gamot|assist-local/.test(t) && !typeMeta[t];
+      var count = EVERY.filter(function(c) { return services(c).indexOf(t) >= 0 && matches(c,tokens,true) && (c._type !== "assist-local" || located(c)) && (!state.nearMode || !state.here || located(c) && km(state.here,c) <= NEAR_KM) && (!bounds || !located(c) || bounds.contains([c.x,c.y])); }).reduce(function(n,c) { return n + ((c.record_ids || {})[t] || [c.id]).length; },0);
+      var unloaded = /yakap|gamot|tbdots|assist-local/.test(t) && !typeMeta[t];
 
-      if (state[t]) count = state.results.filter(function(c) { return services(c).indexOf(t) >= 0; }).length;
+      if (state[t]) count = state.results.filter(function(c) { return services(c).indexOf(t) >= 0; }).reduce(function(n,c) { return n + ((c.record_ids || {})[t] || [c.id]).length; },0);
       var meta = typeMeta[t];
       var published = (CFG.buildCounts || {})[t === "assist-local" ? "assistance" : t];
       button.setAttribute("aria-pressed",String(!!state[t]));
@@ -361,7 +371,7 @@
       var wrap = document.createElement("div"), chip = document.createElement("button"), only = document.createElement("button");
       chip.type = only.type = "button"; chip.className = "lc-chip"; chip.dataset.type = t;
       chip.innerHTML = markerSvg(t) + '<span class="lc-show-label">' + esc(TYPE_NAMES[t]) + '</span><span class="lc-show-count"></span>';
-      chip.onclick = function() { if (typeErrors[t] && state[t]) { loadType(t); update(); return; } state[t] = !state[t]; if (state[t]) loadType(t); writeShow(); update(); };
+      chip.onclick = function() { if (typeErrors[t] && state[t]) { loadType(t); update(); return; } state[t] = !state[t]; if (state[t]) { loadType(t); if (state.q) loadIndexes(); } writeShow(); update(); };
       only.className = "lc-linkbtn"; only.textContent = "Only"; only.setAttribute("aria-label","Show only " + TYPE_NAMES[t]); only.onclick = function() { setTypes([t],true); };
       wrap.className = "lc-show-choice"; wrap.append(chip,only); root.appendChild(wrap);
     });
@@ -390,7 +400,7 @@
   window.addEventListener("popstate",closeHomeLookup);
   document.addEventListener("keydown",function(e) { if (e.key === "Escape" && !state.selected && el.lookup && el.lookup.dataset.lookup) { closeHomeLookup(); if (history.state && history.state.lcLookup) history.back(); } });
   function safeLink(url,label) { if (Array.isArray(url)) return url.map(function(value) { return safeLink(value,label); }).join(' · '); return /^https?:\/\//i.test(url || "") ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>' : esc(label); }
-  var JOURNEYS = {dialysis:["hd","pd"],travel:["hd"],primary:["yakap","gamot"],financial:["assist-local"],transplant:["kt"]};
+  var JOURNEYS = {dialysis:["hd","pd"],travel:["hd"],primary:["yakap","gamot","tbdots"],financial:["assist-local"],transplant:["kt"]};
   function initJourneys() {
     var financial = $("lc-qs-financial"); if (!faEnabled && financial) financial.remove();
     document.querySelectorAll("[data-journey]").forEach(function(button) {
@@ -404,9 +414,15 @@
         else (journey === "dialysis" ? el.near : el.q).focus();
       };
     });
+    var group = document.querySelector(".lc-quick"), queued = window.lcQueuedJourney;
+    if (window.lcQuickStart) group.removeEventListener("click", window.lcQuickStart, true);
+    delete window.lcQuickStart; delete window.lcQueuedJourney;
+    group.querySelectorAll("[aria-busy]").forEach(function(button) { button.removeAttribute("aria-busy"); });
+    var pending = queued && group.querySelector('[data-journey="' + queued + '"]');
+    if (pending) pending.click();
   }
   function cardNextSteps(c) {
-    var notes = {hd:"Confirm the schedule and shift. Ask about hepatitis results, latest labs, your dialysis prescription, and PhilHealth or HMO requirements.",pd:"Ask about PD training, supplies, follow-up, and the documents needed for enrollment. Confirm the contracted package and coverage.",kt:"Ask about referral and work-up documents and the PhilHealth contract. Confirm the coordinator’s contact and appointment process.",yakap:"Contact the clinic about registration steps and available services. Bring identification and ask which registration documents are required.",gamot:"Confirm dispensing requirements and medicine availability. Ask which ID and prescription to bring.","assist-local":"Confirm requirements and residency rules before traveling. Requirements: " + (c.requirements || c.req || "Not published. Ask the office which documents to bring.")};
+    var notes = {tbdots:"Contact the center about TB screening, treatment and PhilHealth requirements before traveling.",hd:"Confirm the schedule and shift. Ask about hepatitis results, latest labs, your dialysis prescription, and PhilHealth or HMO requirements.",pd:"Ask about PD training, supplies, follow-up, and the documents needed for enrollment. Confirm the contracted package and coverage.",kt:"TB checks are part of transplant evaluation. Ask about nearby TB-DOTS screening and treatment. Ask about referral and work-up documents and the PhilHealth contract. Confirm the coordinator’s contact and appointment process.",yakap:"Contact the clinic about registration steps and available services. Bring identification and ask which registration documents are required.",gamot:"Confirm dispensing requirements and medicine availability. Ask which ID and prescription to bring.","assist-local":"Confirm requirements and residency rules before traveling. Requirements: " + (c.requirements || c.req || "Not published. Ask the office which documents to bring.")};
     return '<section class="lc-grp lc-before"><h3>Before you go</h3><ul>' + services(c).map(function(t) { return '<li>' + esc(notes[t]) + '</li>'; }).join("") + '</ul></section><div class="lc-tools" data-center="' + esc(c.id) + '"><button type="button" class="lc-btn" data-act="share">Share</button><button type="button" class="lc-btn" data-act="save-primary">Save as Primary</button><button type="button" class="lc-btn" data-act="save-backup">Save as Backup</button><button type="button" class="lc-linkbtn" data-act="connected">Connected help / Near this center</button></div>';
   }
   function shareCenter(c) {
@@ -436,23 +452,28 @@
   function restoreList() {
     if (listMemory) { listScroll.scrollTop = listMemory.scrollTop; renderWindow(true); }
   }
+  var PROGRAM_URLS = {yakap:"https://www.philhealth.gov.ph/yakap/",gamot:"https://www.philhealth.gov.ph/circulars/2025/PC2025-0013.pdf",tbdots:"https://www.philhealth.gov.ph/benefits/","assist-local":"https://aics.dswd.gov.ph/services/",hd:"https://www.philhealth.gov.ph/benefits/",pd:"https://www.philhealth.gov.ph/benefits/",kt:"https://www.philhealth.gov.ph/benefits/"};
+  function publicContacts(c) {
+    if (!c.public_contact_source_url || !c.public_contact_source_name || /google|maps\.app|goo\.gl/i.test(c.public_contact_source_url + c.public_contact_source_name)) return "";
+    return '<div class="lc-public-contacts">' + (c.public_website ? safeLink(c.public_website,"Website or social page") : "") + (c.public_phone ? '<p>Additional phone: ' + esc(c.public_phone) + '</p>' : '') + (c.public_email ? '<p>Additional email: ' + esc(c.public_email) + '</p>' : '') + '<p>Contact source: ' + safeLink(c.public_contact_source_url,c.public_contact_source_name) + '</p></div>';
+  }
   function optionalCard(c) {
-    var type = c._type, meta = Object.assign({}, typeMeta[type] || {}, c._meta || {}, c.source_url ? {source_url:c.source_url,published:c.published} : {}), missing = "Not published.";
-    var text = type === "yakap" ? "Primary care consultations, assessment, covered tests and referrals through PhilHealth YAKAP. Contact the clinic about registration and available services." : type === "gamot" ? "PhilHealth GAMOT provider. Contact the facility to confirm dispensing requirements and medicine availability." : "";
-    var details = '<p>' + esc(text) + '</p>' + (type === "yakap" || type === "gamot" ? '<p>' + safeLink("https://www.philhealth.gov.ph/yakap","PhilHealth YAKAP") + '</p>' : "");
+    var type = c._type, meta = Object.assign({}, typeMeta[type] || {}, c._meta || {}, c.source_url ? {source_url:c.source_url} : {}), missing = "Not published.";
+    var text = type === "yakap" ? "Primary care consultations, assessment, covered tests and referrals through PhilHealth YAKAP. Contact the clinic about registration and available services." : type === "gamot" ? "PhilHealth GAMOT provider. Contact the facility to confirm dispensing requirements and medicine availability." : type === "tbdots" ? ((CFG.buildCounts || {}).tbdots || {}).copy || "TB screening and treatment through PhilHealth TB-DOTS. TB checks are part of transplant evaluation, and people on dialysis are at higher risk of TB." : "";
+    var details = '<p>' + esc(text) + '</p>' + (PROGRAM_URLS[type] ? '<p>' + safeLink(PROGRAM_URLS[type],"Program information · " + TYPE_NAMES[type]) + '</p>' : "");
     if (type === "assist-local") {
       var source = c.svc_url || c.service_url || c.charter_url || c.source_url || c.url, confirmed = c.service_confirmed === true || c.assistance_confirmed === true || c.status === "published" || c.service_status === "published" || c.svc === "published";
       details += '<p>' + (confirmed ? safeLink(source,"Published medical-assistance service") : "Office contact — assistance unconfirmed.") + '</p><p>Residency rules: ' + (c.elig || c.eligibility || c.residents || c.jurisdiction ? "For residents of " + esc(c.elig || c.eligibility || c.residents || c.jurisdiction) : "Not published. Confirm eligibility with the office.") + '</p><p>Assistance programs may pause during election periods. Call ahead.</p>';
       var cities = homeLookup.length ? homeLookup.map(function(row) { return row.lgu; }) : uniq(EVERY.filter(function(v) { return v._type === "assist-local"; }),"m");
       details += '<label for="lc-home-city">Choose your city or municipality</label><select class="lc-sel" id="lc-home-city"><option value="">Choose your city or municipality</option>' + cities.map(function(city) { return '<option>' + esc(city) + '</option>'; }).join("") + '</select><div id="lc-home-results"></div>';
     }
-    var actions = '<div class="lc-acts">' + (c._pending ? (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '') + '<span role="status">Loading details…</span>' : (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<span>Call: Not published.</span>') + (c.email ? '<a class="lc-act" href="mailto:' + esc(c.email) + '">Email</a>' : '<span>Email: Not published.</span>')) + '</div>';
+    var actions = '<div class="lc-acts">' + (c._pending ? (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '') + '' : (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<span>Call: Not published.</span>') + (c.email ? '<a class="lc-act" href="mailto:' + esc(c.email) + '">Email</a>' : '<span>Email: Not published.</span>')) + '</div>';
     if (c._publishedAddress || located(c)) actions += '<div class="lc-dirs">' + dirLinks(c).map(function(d) { return '<a class="lc-dir lc-directions" href="' + esc(d[1]) + '" target="_blank" rel="noopener">Directions · ' + esc(d[0]) + '</a>'; }).join("") + '</div>';
     else actions += '<p>Directions: Not published.</p>';
     if (c._pending) actions += '<p class="lc-prec">' + (c.pr === 'a' ? 'Approximate city or town location. Call ahead to confirm the address.' : c.pr === 'p' ? 'Precisely located.' : 'Location: Not published.') + '</p>';
     return '<div class="lc-cardtop"><button class="lc-back" type="button" data-act="back">✕ Close details</button></div>' + details + actions + overrideLocationHtml(c) + (c._pending && c.source_kind ? '<a class="lc-location-correction" href="' + esc(reportHref(c)) + '">Report a correction</a>' : '') + cardNextSteps(c) +
       '<section data-detail-id="' + esc(c.id) + '" style="height:560px;overflow:auto;contain:layout" aria-label="Published details">' + (c._pending ? exactAddressRequest(c) + '<p role="status">Loading details</p>' : '<p>Address: ' + esc(c._publishedAddress || missing) + '</p><p>City or municipality: ' + esc(displayName({n:c.c || missing})) + '</p><p>Province: ' + esc(displayName({n:c.p || missing})) + '</p><p>Region: ' + esc(displayName({n:c.r || missing})) + '</p><p>Phone: ' + esc(c.phone || missing) + '</p><p>Email: ' + esc(c.email || missing) + '</p><p class="lc-prec">' + (located(c) ? isPrecise(c) ? "Precisely located." : "Approximate city or town location. Call ahead to confirm the address." : "Location: Not published.") + '</p>' + (c._pending ? '' : exactAddressRequest(c)) +
-      '<p>Accredited until (as published): ' + esc(c.accredited_until || missing) + '</p><p>Source page / entry: ' + esc(c.source_page || missing) + ' / ' + esc(c.source_number || c.source_row || missing) + '</p><p>Facility category: ' + esc(c.category || c.facility_type || missing) + '</p><p>Ownership: ' + esc(c.sector === 'P' ? 'Private' : c.sector === 'G' ? 'Government' : c.sector || missing) + '</p><p>Hours: ' + esc(c.hours || missing) + '</p><p class="lc-src">' + safeLink(meta.source_url,meta.source_name || missing) + ' · Published: ' + esc(meta.published || missing) + ' · Extracted: ' + esc(meta.extracted || missing) + ' · Coverage: ' + esc(meta.coverage || missing) + '</p><a class="lc-btn" href="' + esc(reportHref(c)) + '">Report a correction</a>') + '</section>';
+      publicContacts(c) + '<p>Accredited until (as published): ' + esc(c.accredited_until || missing) + '</p><p>Source page / entry: ' + esc(c.source_page || missing) + ' / ' + esc(c.source_record || c.source_number || c.source_row || missing) + '</p><p>Facility category: ' + esc(c.category || c.facility_type || missing) + '</p><p>Ownership: ' + esc(c.sector === 'P' ? 'Private' : c.sector === 'G' ? 'Government' : c.sector || missing) + '</p><p>Hours: ' + esc(c.hours || missing) + '</p><p class="lc-src">' + safeLink(meta.source_url,meta.source_name || missing) + ' · Published: ' + esc(meta.published || missing) + ' · Extracted: ' + esc(meta.extracted || missing) + ' · Coverage: ' + esc(meta.coverage || missing) + '</p><a class="lc-btn" href="' + esc(reportHref(c)) + '">Report a correction</a>') + '</section>';
   }
   app.addEventListener("change",function(e) {
     if (e.target.id !== "lc-home-city" && e.target.id !== "expanded-lc-home-city") return;
@@ -526,7 +547,7 @@
     if (fold(c.p) !== fold(c.m) && fold(c.p) !== "city of " + fold(c.m)) parts.push(c.p);   // Marikina City, Marikina City
     return parts.filter(Boolean).join(", ");
   }
-  function isPrecise(c) { return !!PRECISE[c.q] || ((c._type === "yakap" || c._type === "gamot") && c.source_kind === "osm" && c.q === "street"); }
+  function isPrecise(c) { return !!PRECISE[c.q] || ((/^(yakap|gamot|tbdots)$/.test(c._type)) && c.source_kind === "osm" && c.q === "street"); }
 
   // ── PhilHealth Z Benefits facilities ───────────────────────────────────────────────────────────────────────
   function hasKT(c) { return (c.zp || []).some(function (p) { return p.indexOf("kt") === 0; }); }
@@ -587,7 +608,7 @@
   // directions: search by name and address; only facility, building or verified points also pass coordinates
   function dirLinks(c) {
     var label = displayName(c), addr = address(c) + ", Philippines";
-    var withCoords = isPrecise(c) || c._pending && located(c);
+    var withCoords = isPrecise(c) && located(c);
     var ll = c.y + "," + c.x;
     var g = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(withCoords ? ll : label + ", " + addr);
     var a = "https://maps.apple.com/?q=" + encodeURIComponent(label) + "&address=" + encodeURIComponent(addr) + (withCoords ? "&ll=" + ll : "");
@@ -624,14 +645,22 @@
       "We confirm every update by calling your published number before it appears on the map."].join("\r\n");
     return "mailto:" + "admin@renalcarematters.com" + "?subject=" + encodeURIComponent("Exact location: " + clean(c.n) + " (" + clean(c.id) + ")") + "&body=" + encodeURIComponent(body);
   }
+  function findDetailRecord(id) {
+    for (var i = 0; i < EVERY.length; i++) {
+      if (EVERY[i].id === id) return EVERY[i];
+      var member = (EVERY[i]._optional || []).find(function(record) { return record.id === id; });
+      if (member) return member;
+    }
+    return BYID[id];
+  }
   function exactAddressRequest(c) {
-    if (typeof c.x !== "number" || typeof c.y !== "number" || isPrecise(c)) return "";
+    if (isPrecise(c) || (!/^(yakap|gamot|tbdots)$/.test(c._type) && (typeof c.x !== "number" || typeof c.y !== "number"))) return "";
     return '<div class="lc-exact-request"><p>Is this your ' + (c._type === "assist-local" ? 'office' : 'center') + '? Help us show your exact location, so patients can get directions and travel times.</p><button type="button" class="lc-btn" data-exact-address="' + esc(c.id) + '">Send your exact address</button></div>';
   }
   document.addEventListener("click", function(e) {
     var button = e.target.closest("[data-exact-address]");
     if (!button) return;
-    var c = EVERY.find(function(record) { return record.id === button.dataset.exactAddress; });
+    var c = findDetailRecord(button.dataset.exactAddress);
     if (c) window.location.href = exactAddressHref(c);
   });
   function reportHref(c) {
@@ -746,7 +775,7 @@
   function rowTop(i) { return i * rowHeight; }
   function rowAt(y) { return Math.floor(y / rowHeight); }
   function measureExpanded() {} // Details never change index geometry.
-  var rowHeight = 140, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
+  var rowHeight = 72, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
   var listScroll = el.list.parentElement, scrollViewport = listScroll.clientHeight;
   function renderWindow(force) {
     var res = state.results, start = Math.max(0, rowAt(listScroll.scrollTop) - overscan);
@@ -806,11 +835,8 @@
     if (next >= 0 && next < state.results.length) { e.preventDefault(); revealRow(state.results[next].id, true); }
   });
   function rowHtml(c) {
-    var d = state.nearMode && c._d != null ? '<span class="lc-dist" title="Straight-line distance">' + fmtKm(c._d) + '</span>' : "";
-    var badges = badgesHtml(c);
-    return '<li class="lc-row" data-id="' + c.id + '"><button type="button" class="lc-open" data-id="' + c.id + '">' +
-      '<span class="lc-rn">' + esc(displayName(c)) + "</span>" +
-      '<span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || 'Not published'})) + '</span>' + badges + d + "</span></button>" + overrideLocationHtml(c) + (c.source_kind ? '<a class="lc-location-correction" href="' + esc(reportHref(c)) + '">Report a correction</a>' : '') + '<div class="lc-tile-actions"><button class="lc-btn" type="button" data-testid="locator-tile-details" data-act="tile-details" data-id="' + c.id + '">Details</button>' + (c.phone || (c.t || []).some(function(t) { return t[1]; }) ? '<a class="lc-btn" href="tel:' + esc(String(c.phone || c.t.find(function(t) { return t[1]; })[1]).replace(/[^+0-9]/g,'')) + '">Call</a>' : '') + '<a class="lc-btn" href="' + esc(dirLinks(c)[0][1]) + '" target="_blank" rel="noopener">Directions</a></div></li>';
+    var name = displayName(c), phone = c.phone || ((c.t || []).find(function(t) { return t[1]; }) || [])[1];
+    return '<li class="lc-row" data-id="' + esc(c.id) + '"><button type="button" class="lc-open" data-testid="locator-tile-details" data-id="' + esc(c.id) + '"><span class="lc-rn">' + esc(name) + '</span><span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || 'Not published'})) + '</span>' + badgesHtml(c) + '</span></button><div class="lc-tile-actions">' + (phone ? '<a class="lc-btn" aria-label="Call ' + esc(name) + '" href="tel:' + esc(String(phone).replace(/[^+0-9]/g,'')) + '">☎</a>' : '') + '<a class="lc-btn" aria-label="Directions to ' + esc(name) + '" href="' + esc(dirLinks(c)[0][1]) + '" target="_blank" rel="noopener">↗</a></div></li>';
   }
 
   function renderList(note) {
@@ -907,7 +933,7 @@
   function panelActions(c) {
     var phone = c.phone || ((c.t || []).find(function(t) { return t[1]; }) || [])[1];
     return '<nav class="lc-panel-actions" aria-label="Center actions" data-panel-actions="' + esc(c.id) + '">' +
-      (phone ? '<a class="lc-btn lc-call" data-testid="locator-details-call" href="tel:' + esc(String(phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<button class="lc-btn" data-testid="locator-details-call" disabled title="' + (c._pending ? 'Loading details' : 'Phone: Not published') + '">' + (c._pending ? 'Loading details…' : 'Call · Not published') + '</button>') +
+      (phone ? '<a class="lc-btn lc-call" data-testid="locator-details-call" href="tel:' + esc(String(phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<button class="lc-btn" data-testid="locator-details-call" disabled title="' + (c._detailError ? 'Details unavailable' : c._pending ? 'Loading details' : 'Phone: Not published') + '">' + (c._detailError ? 'Details unavailable' : c._pending ? 'Loading details…' : 'Call · Not published') + '</button>') +
       '<a class="lc-btn lc-directions" data-testid="locator-details-directions" href="' + esc(dirLinks(c)[0][1]) + '" target="_blank" rel="noopener">Directions</a><button class="lc-btn" data-act="share" data-testid="locator-details-share">Share</button></nav>';
   }
   var detailsExpanded = false, expandFocus = null, resizeTimer = 0;
@@ -926,6 +952,7 @@
   function setExpanded(on, fromHistory) {
     if (!state.selected || detailsExpanded === on) return;
     detailsExpanded = on;
+    syncSelectedOverlay();
     document.documentElement.classList.toggle("lc-card-link", on);
     if (on) { measureSiteHeader(); expandFocus = document.activeElement; }
     app.classList.toggle("lc-card-expanded", on);
@@ -967,7 +994,7 @@
   }
   function collapseExpanded() { if (history.state && (history.state.lcExpanded || history.state.lcTile)) history.back(); else setExpanded(false); }
   function loadExpandedContext(c) {
-    var types = ["yakap","gamot"].concat(faEnabled ? ["assist-local"] : []);
+    var types = ["yakap","gamot"].concat(state.tbdots || (c.zp || []).some(function(p) { return p.indexOf("kt") === 0; }) ? ["tbdots"] : []).concat(faEnabled ? ["assist-local"] : []);
     Promise.all(types.map(function(type) { return loadType(type); })).then(function() {
       if (state.selected !== c.id) return;
       var root = $("lc-expanded-dialog") || el.card, slot = root.querySelector('.lc-expanded-context');
@@ -977,10 +1004,12 @@
       EVERY.forEach(function(record) { records.push(record); records.push.apply(records, record._optional || []); });
       var seen = new Set();
       slot.innerHTML = '<h3>Connected help / Near this center</h3><p>Transport stops appear after turning on Transport in Filters. Distances are shown only for precisely located centers.</p>' + records.filter(function(record) {
-        if (seen.has(record.id) || types.indexOf(record._type) < 0) return false;
+        if (record.id === c.id || seen.has(record.id) || types.indexOf(record._type) < 0) return false;
         seen.add(record.id);
+        var existing = root.querySelector('[data-detail-id="' + record.id + '"]');
+        if (existing && !slot.contains(existing)) return false;
         return record._type === "assist-local" ? fold(record.m) === fold(c.m) : serviceKey(record) === serviceKey(c);
-      }).map(function(record) { return '<section class="lc-grp"><h3>' + (record._type === 'assist-local' ? 'Near this center: ' : (record._publishedAddress && fold(record._publishedAddress) === fold(c.s) ? 'Same facility: ' : 'Possible match: ')) + esc(TYPE_NAMES[record._type]) + '</h3>' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace(/<label for="lc-home-city">[\s\S]*?<div id="lc-home-results"><\/div>/, "") + '</section>'; }).join("") + (faEnabled ? '<section class="lc-grp"><h3>Depends on where you live</h3><p>Assistance eligibility follows your own home city or municipality, which may differ from this center’s location.</p><button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button></section>' : '');
+      }).map(function(record) { return '<section class="lc-grp"><h3>' + (record._type === 'assist-local' ? 'Near this center: ' : ((record.facility_id && record.facility_id === c.facility_id) || record._publishedAddress && fold(record._publishedAddress) === fold(c.s) ? 'Same facility: ' : 'Possible match: ')) + esc(TYPE_NAMES[record._type]) + '</h3>' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace(/<label for="lc-home-city">[\s\S]*?<div id="lc-home-results"><\/div>/, "") + '</section>'; }).join("") + (faEnabled ? '<section class="lc-grp"><h3>Depends on where you live</h3><p>Assistance eligibility follows your own home city or municipality, which may differ from this center’s location.</p><button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button></section>' : '');
       records.filter(function(record) { return serviceKey(record) === serviceKey(c); }).forEach(function(record) { hydrateDetails(record); });
       if (types.some(function(type) { return typeErrors[type]; })) slot.insertAdjacentHTML("beforeend", '<p>Some published listings could not load. Try again later.</p>');
       root.querySelectorAll(".lc-expanded-context .lc-cardtop").forEach(function(node) { node.remove(); });
@@ -1094,6 +1123,7 @@
     if (detailsExpanded) setExpanded(false, true);
     var closedId = state.selected;
     state.selected = null;
+    syncSelectedOverlay();
     cancelAnimationFrame(selectionFrame);
     delete el.card.dataset.centerId; // Financial assistance: clear hospital identity.
     el.card.hidden = true; el.card.innerHTML = "";
@@ -1177,32 +1207,45 @@
   }
   function geojson() {
     return {type:"FeatureCollection",features:state.results.filter(function(c) { return c.id !== state.selected && located(c); }).map(function(c) {
-      var type = markerType(c), symbol = type !== "hd";
+      var type = markerType(c), symbol = true;
       return {type:"Feature",geometry:{type:"Point",coordinates:[c.x,c.y]},properties:{id:c.id,markerType:type,g:c.g || "P",z:symbol ? 1 : 0,
-        icon:symbol ? "z-" + type + (isPrecise(c) ? "" : "-a") : "",kt:type === "kt" ? 1 : 0,ex:isPrecise(c) ? 1 : 0}};
+        icon:symbol ? "z-" + spriteType(c) + (isPrecise(c) ? "" : "-a") : "",kt:type === "kt" ? 1 : 0,ex:isPrecise(c) ? 1 : 0}};
     })};
   }
   function zgeojson() { return {type:"FeatureCollection",features:[]}; }
   // diamond (kidney transplant, purple) and square (peritoneal dialysis only, navy); approximate points are hollow
-  var markerColors = {hd:"#1A6B72",pd:"#1F3864",kt:"#4B3280",yakap:"#986000",gamot:"#075b9b",dswd:"#0072b2",pcso:"#d55e00",malasakit:"#a33c80",cswdo:"#726047",mayor:"#3b6a56",congressional:"#684d85","assist-local":"#726047"};
-  var markerLetters = {yakap:"Y",gamot:"G",dswd:"D",pcso:"P",malasakit:"M",cswdo:"S",mayor:"A",congressional:"C","assist-local":"S"};
+  var markerColors = {"hd-public":"#2E6B3E",tbdots:"#B72832",hd:"#1A6B72",pd:"#1F3864",kt:"#4B3280",yakap:"#986000",gamot:"#075b9b",dswd:"#0072b2",pcso:"#d55e00",malasakit:"#a33c80",cswdo:"#726047",mayor:"#3b6a56",congressional:"#684d85","assist-local":"#726047"};
+  var markerLetters = {"hd-public":"+",hd:"+",tbdots:"TB",yakap:"Y",gamot:"G",dswd:"D",pcso:"P",malasakit:"M",cswdo:"S",mayor:"A",congressional:"C","assist-local":"S"};
   function markerSvg(type, hollow) {
-    var color = document.documentElement.getAttribute("data-shade") === "epaper" ? "#111111" : markerColors[type];
-    var shape = type === "kt" ? '<path d="M26 3L49 26 26 49 3 26Z"' : type === "pd" ? '<rect x="10" y="10" width="32" height="32"' : '<circle cx="26" cy="26" r="21"';
-    return '<svg class="lc-marker-icon" role="img" aria-label="' + esc(TYPE_NAMES[type] || FA_NAMES[type]) + '" xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52">' + shape + ' fill="' + (hollow ? '#fff' : color) + '" stroke="' + (hollow ? color : '#fff') + '" stroke-width="4"/>' + (markerLetters[type] ? '<text x="26" y="28" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="26" fill="' + (hollow ? color : '#fff') + '">' + markerLetters[type] + '</text>' : '') + '</svg>';
+    var epaper = document.documentElement.getAttribute("data-shade") === "epaper";
+    var color = epaper ? "#111111" : markerColors[type];
+    var shape = type === "kt" ? '<path d="M26 4L47 25 26 46 5 25Z"' : type === "pd" ? '<rect x="9" y="8" width="34" height="34" rx="3"' : type === "tbdots" ? '<path d="M15 5H37L48 24 37 43H15L4 24Z"' : '<circle cx="26" cy="24" r="20"';
+    return '<svg class="lc-marker-icon" role="img" aria-label="' + esc(TYPE_NAMES[type] || FA_NAMES[type] || TYPE_NAMES.hd) + '" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 52 52"><defs><linearGradient id="depth" x2="0" y2="1"><stop stop-color="white" stop-opacity=".20"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".12"/></linearGradient></defs><ellipse cx="26" cy="47" rx="17" ry="3" fill="' + color + '" opacity=".18"/>' + shape + ' fill="' + (hollow ? '#fff' : color) + '" stroke="' + (hollow ? color : '#fff') + '" stroke-width="3"/>' + (epaper ? '' : shape + ' fill="url(#depth)" stroke="none"/>') + '<path d="M17 9Q26 5 35 9" stroke="white" stroke-opacity=".55" stroke-width="1.5" fill="none"/>' + (markerLetters[type] ? '<text x="26" y="26" dominant-baseline="middle" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="' + (type === "tbdots" ? 15 : 24) + '" fill="' + (hollow ? color : '#fff') + '">' + markerLetters[type] + '</text>' : '') + '</svg>';
   }
+  function spriteType(c) {
+    var types = services(c).filter(function(t) { return /^(yakap|gamot|tbdots)$/.test(t); }).sort();
+    return types.length > 1 ? "multi-" + types.join("-") : markerType(c) === "hd" && c.g === "G" ? "hd-public" : markerType(c);
+  }
+  function spriteSvg(type, hollow) {
+    if (type.indexOf("multi-") !== 0) return markerSvg(type,hollow);
+    var types = type.slice(6).split("-"), epaper = document.documentElement.getAttribute("data-shade") === "epaper";
+    return '<svg class="lc-marker-icon" role="img" aria-label="' + esc(types.map(function(t) { return TYPE_NAMES[t]; }).join(" + ")) + '" xmlns="http://www.w3.org/2000/svg" width="88" height="80" viewBox="0 0 66 60">' + markerSvg(types[0],hollow).replace('width="64" height="64"','x="7" width="52" height="52"') + types.map(function(t,i) { var x = 5 + i * 20; return '<rect x="' + x + '" y="42" width="19" height="16" rx="4" fill="' + (epaper ? '#111111' : markerColors[t]) + '" stroke="white"/><text x="' + (x+9.5) + '" y="53" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="white">' + markerLetters[t] + '</text>'; }).join("") + '</svg>';
+  }
+  function spriteTypes() { return Object.keys(markerColors).concat(["multi-gamot-yakap","multi-tbdots-yakap","multi-gamot-tbdots","multi-gamot-tbdots-yakap"]); }
   var iconLoad = null;
   function addIcons() {
     if (iconLoad) return iconLoad;
-    iconLoad = Promise.all(Object.keys(markerColors).filter(function(type) { return type !== "hd" && type !== "assist-local"; }).flatMap(function(type) {
+    var iconShade = document.documentElement.getAttribute("data-shade");
+    iconLoad = Promise.all(spriteTypes().flatMap(function(type) {
       return [false,true].map(function(hollow) {
         var name = "z-" + type + (hollow ? "-a" : "");
         if (map.hasImage(name)) return Promise.resolve();
         return new Promise(function(resolve,reject) {
           var image = new Image(); image.onload = function() {
+            if (iconShade !== document.documentElement.getAttribute("data-shade")) { resolve(); return; }
             if (!map.hasImage(name)) map.addImage(name, image, {pixelRatio:2}); resolve();
           }; image.onerror = reject;
-          image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markerSvg(type,hollow));
+          image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(spriteSvg(type,hollow));
         });
       });
     })).finally(function() { iconLoad = null; });
@@ -1210,16 +1253,17 @@
   }
 
   function clusterColor() {
+    if (document.documentElement.getAttribute("data-shade") === "epaper") return "#111111";
     var color = ["case"];
     Object.keys(markerColors).forEach(function(type) {
-      color.push(["==", ["get", type], ["get", "point_count"]], markerColors[type]);
+      color.push(["==", ["coalesce", ["get", type], 0], ["get", "point_count"]], markerColors[type]);
     });
     color.push(COLORS.cluster); // Mixed active services share a neutral cluster.
     return color;
   }
 
   function addLayers() {
-    if (!Object.keys(markerColors).filter(function(t) { return t !== "hd" && t !== "assist-local"; }).every(function(t) { return map.hasImage("z-" + t) && map.hasImage("z-" + t + "-a"); })) { addIcons().then(addLayers).catch(function() { mapMessage("Map symbols could not load. The Centers list still works."); }); return; }
+    if (!spriteTypes().every(function(t) { return map.hasImage("z-" + t) && map.hasImage("z-" + t + "-a"); })) { addIcons().then(addLayers).catch(function() { mapMessage("Map symbols could not load. The Centers list still works."); }); return; }
     if (!map.getSource("clinics")) {
       var clusterProperties = {};
       Object.keys(markerColors).forEach(function(type) { clusterProperties[type] = ["+", ["case", ["==", ["get", "markerType"], type], 1, 0]]; });
@@ -1227,18 +1271,23 @@
     }
     if (!map.getSource("zfac")) map.addSource("zfac", { type: "geojson", data: zgeojson() });
     if (!map.getSource("sel")) map.addSource("sel", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    if (!map.getSource("sel-outline")) map.addSource("sel-outline", {type:"geojson",data:{type:"FeatureCollection",features:[]}});
     if (!map.getSource("me")) map.addSource("me", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     var dark = isDark(), ring = dark ? "#0f1520" : "#ffffff", font = [BASEMAP.font];
     var add = function (l) { if (!map.getLayer(l.id)) map.addLayer(l); };
     add({ id: "sel-area", type: "circle", source: "sel", filter: ["==", ["get", "kind"], "area"],
       paint: { "circle-color": COLORS.sel, "circle-opacity": 0.08, "circle-stroke-color": COLORS.sel, "circle-stroke-width": 1,
-        "circle-stroke-opacity": 0.45, "circle-radius": ["get", "r0"] } });
+        "circle-stroke-opacity": 0, "circle-radius": ["coalesce", ["get", "r0"], 0] } });
+    add({id:"sel-area-outline",type:"line",source:"sel-outline",paint:{"line-color":COLORS.sel,"line-opacity":0.5,"line-width":1,"line-dasharray":[3,3]}});
+    add({ id: "cluster-shadow", type: "circle", source: "clinics", filter: ["has", "point_count"],
+      paint: {"circle-color":COLORS.cluster,"circle-opacity":0.18,"circle-radius":["step",["get","point_count"],24,50,26,150,31],"circle-translate":[0,3],"circle-blur":0.3} });
     add({ id: "clusters", type: "circle", source: "clinics", filter: ["has", "point_count"],
-      paint: { "circle-color": clusterColor(), "circle-stroke-color": "#ffffff", "circle-stroke-width": 2,
+      paint: { "circle-color": clusterColor(), "circle-opacity": 0.65, "circle-stroke-opacity": 1, "circle-stroke-color": clusterColor(), "circle-stroke-width": 2,
         "circle-radius": ["step", ["get", "point_count"], 22, 50, 24, 150, 29] } });
+    add({id:"cluster-highlight",type:"circle",source:"clinics",filter:["has","point_count"],paint:{"circle-color":"#ffffff","circle-opacity":0.10,"circle-radius":["step",["get","point_count"],15,50,17,150,21],"circle-translate":[0,-4],"circle-blur":0.5}});
     add({ id: "cluster-count", type: "symbol", source: "clinics", filter: ["has", "point_count"],
       layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": font, "text-size": 13, "text-allow-overlap": true },
-      paint: { "text-color": "#ffffff" } });
+      paint: { "text-color": "#ffffff", "text-halo-color": "#1F3864", "text-halo-width": 2 } });
     add({ id: "pts", type: "circle", source: "clinics", filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "z"], 0]],
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 5, 12, 7, 16, 9],
@@ -1249,12 +1298,12 @@
       } });
     add({ id: "zpts", type: "symbol", source: "clinics", filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "z"], 1]],
       layout: { "icon-image": ["get", "icon"], "icon-allow-overlap": true, "icon-ignore-placement": true,
-        "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 0.8, 12, 1, 16, 1.15],
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 1.375, 12, 1.375, 16, 1.5],
         "symbol-sort-key": ["get", "kt"] } });
     add({ id: "selected-dot", type: "circle", source: "sel", filter: ["==", ["get", "selected"], true],
       paint: { "circle-radius": 7, "circle-color": ["get", "color"], "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
     add({ id: "sel-pt", type: "circle", source: "sel", filter: ["==", ["get", "kind"], "pt"],
-      paint: { "circle-radius": 13, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": COLORS.sel, "circle-stroke-width": 4 } });
+      paint: { "circle-radius": 22, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": COLORS.sel, "circle-stroke-width": 4 } });
     add({ id: "me", type: "circle", source: "me",
       paint: { "circle-radius": 8, "circle-color": "#2563eb", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
     addOverlays();
@@ -1264,7 +1313,7 @@
   }
 
   function topLayers() {
-    ["sel-area", "selected-dot", "sel-pt", "me"].forEach(function (id) { if (map.getLayer(id)) map.moveLayer(id); });
+    ["sel-area", "sel-area-outline", "selected-dot", "sel-pt", "me"].forEach(function (id) { if (map.getLayer(id)) map.moveLayer(id); });
   }
   var mapTimer = 0, mapFrame = 0, sourceCache = {};
   function scheduleMap(keepMap) {
@@ -1532,8 +1581,33 @@
     if (window.requestIdleCallback) window.requestIdleCallback(initHero); else setTimeout(initHero, 500);
   });
 
+  var selectedMarker = null, selectedElement = null, selectedOverlayId = null;
+  function syncSelectedOverlay() {
+    var c = state.selected && BYID[state.selected];
+    if (!c || !detailsExpanded || !located(c) || !map || !mapReady) {
+      if (selectedMarker) selectedMarker.remove();
+      selectedMarker = selectedElement = selectedOverlayId = null; return;
+    }
+    if (!window.maplibregl || !map.project) return;
+    if (!selectedMarker) {
+      selectedElement = document.createElement("div"); selectedElement.className = "lc-selected-marker"; selectedElement.setAttribute("aria-hidden","true");
+      selectedMarker = new maplibregl.Marker({element:selectedElement}).setLngLat([c.x,c.y]).addTo(map);
+    }
+    var type = markerType(c), key = c.id + spriteType(c) + document.documentElement.getAttribute("data-shade");
+    if (selectedOverlayId !== key) {
+      selectedOverlayId = key; selectedElement.style.setProperty("--lc-pin-color",document.documentElement.getAttribute("data-shade") === "epaper" ? "#111111" : markerColors[type]);
+      selectedElement.innerHTML = '<i class="lc-beacon"></i><i class="lc-beacon"></i><span class="lc-pin-turn">' + spriteSvg(spriteType(c),!isPrecise(c)) + '</span>';
+      selectedMarker.setLngLat([c.x,c.y]);
+    }
+    var p = map.project([c.x,c.y]), padding = mapPadding();
+    var visible = p.x >= (padding.left || 0) && p.y >= (padding.top || 0) && p.x <= el.map.clientWidth - (padding.right || 0) && p.y <= el.map.clientHeight - (padding.bottom || 0) && !document.hidden;
+    selectedElement.hidden = !visible;
+    selectedElement.classList.toggle("lc-marker-paused", !visible);
+  }
+  document.addEventListener("visibilitychange", syncSelectedOverlay);
   var hoverId = null;
   function highlight(id, fromList) {
+    syncSelectedOverlay();
     if (fromList !== false && !id) hoverId = null;
     if (!map || !mapReady || !map.getSource("sel")) return;
     var c = id && BYID[id];
@@ -1546,6 +1620,13 @@
         feats.push({ type: "Feature", geometry: { type: "Point", coordinates: [c.x, c.y] }, properties: { kind: "area", r0: px0 } });
       }
     }
+    var outline = [];
+    if (c && located(c) && id === state.selected && RADIUS_M[c.q]) {
+      var radius = RADIUS_M[c.q] / 111320, coords = [];
+      for (var step = 0; step <= 64; step++) { var angle = step * Math.PI / 32; coords.push([c.x + Math.cos(angle) * radius / Math.cos(c.y * Math.PI / 180),c.y + Math.sin(angle) * radius]); }
+      outline.push({type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}});
+    }
+    if (map.getSource("sel-outline")) map.getSource("sel-outline").setData({type:"FeatureCollection",features:outline});
     topLayers();
     map.getSource("sel").setData({ type: "FeatureCollection", features: feats });
     if (map.getLayer("sel-area")) {
@@ -1603,6 +1684,7 @@
     // Register missing decorative basemap icons synchronously, including townhall.
     // The public style endpoint rejected retrieval (HTTP 403); retain its dated URL.
     map.on("styleimagemissing", function (e) {
+      if (/^z-/.test(e.id)) { addIcons().catch(function() {}); return; }
       if (!map.hasImage(e.id)) map.addImage(e.id, {width: 1, height: 1, data: new Uint8Array(4)});
     });
     map.touchZoomRotate.disableRotation();
@@ -1611,7 +1693,7 @@
     // basemap fallback (Dec 2 2026): our R2 Protomaps tiles first; OpenFreeMap ONCE per page load if the style JSON fails,
     // a basemap request fails, or no basemap tile arrives within CFG.fallbackMs. Never switches back (no loop).
     var canFallBack = !!CFG.fallback, fellBack = false, tileSeen = false, fbTimer = null;
-    var OWN = { clinics: 1, zfac: 1, sel: 1, me: 1, pop: 1, transport: 1 }; // Transport is not a basemap source.
+    var OWN = { clinics: 1, zfac: 1, sel: 1, "sel-outline":1, me: 1, pop: 1, transport: 1 }; // Transport is not a basemap source.
     function fallBack() {
       if (!canFallBack || fellBack) return;
       fellBack = true; canFallBack = false; clearTimeout(fbTimer);
@@ -1657,7 +1739,7 @@
       else syncMap();
     });
     var onZ = function (e) { return map.getLayer("zpts") && map.queryRenderedFeatures(e.point, { layers: ["zpts"] }).length > 0; };
-    map.on("click", "selected-dot", function () { if (state.selected) openCard(state.selected, {noFly:true}); });
+    map.on("click", "sel-pt", function () { if (state.selected) openCard(state.selected, {noFly:true}); });
     map.on("click", "zpts", function (e) {
       var ids = [];
       map.queryRenderedFeatures(e.point, { layers: ["zpts", "pts"] }).forEach(function (f) {
@@ -1665,6 +1747,7 @@
       });
       if (ids.length > 1) showStack(ids); else if (ids.length) openCard(ids[0], { noFly: true });
     });
+    map.on("move", syncSelectedOverlay);
     map.on("click", "clusters", function (e) {
       var f = e.features[0], src = map.getSource("clinics"), id = f.properties.cluster_id;
       // a stacked spot (clinics sharing one barangay or city point) opens a list instead of zooming forever
@@ -1709,7 +1792,9 @@
         var shade = document.documentElement.getAttribute("data-shade");
         if (d === wasDark && shade === wasShade) return;
         wasShade = shade;
-        if (d === wasDark) { paintPopulation(); paintDriveTime(); return; }
+        syncSelectedOverlay();
+        spriteTypes().forEach(function(t) { ["z-" + t,"z-" + t + "-a"].forEach(function(id) { if (map.hasImage(id)) map.removeImage(id); }); });
+        if (d === wasDark) { addIcons().then(addLayers).catch(function() { mapMessage("Map symbols could not load. The Centers list still works."); }); if (map.getLayer("clusters")) { map.setPaintProperty("clusters","circle-color",clusterColor()); map.setPaintProperty("clusters","circle-stroke-color",clusterColor()); } paintPopulation(); paintDriveTime(); return; }
         wasDark = d;
         map.setStyle(styleUrl());
       });
@@ -1798,7 +1883,8 @@
       if (!t) return;
       if (t.classList.contains("lc-open")) { if (state.selected === t.dataset.id && detailsExpanded) collapseExpanded(); else openCard(t.dataset.id); return; }
       var owner = t.closest("[data-center]"), act = t.getAttribute("data-act"), c = BYID[owner ? owner.dataset.center : state.selected];
-      if (act === "tile-details") openCard(t.dataset.id);
+      if (act === "retry-details") { var retry = findDetailRecord(t.dataset.id); if (retry) hydrateDetails(retry); }
+      else if (act === "tile-details") openCard(t.dataset.id);
       else if (act === "home-lookup") openHomeLookup();
       else if (act === "expand") { if (detailsExpanded) collapseExpanded(); else setExpanded(true); }
       else if (act === "collapse") collapseExpanded();
@@ -1823,7 +1909,12 @@
         if (detailsExpanded) collapseExpanded(); else closeCard();
       }
       if (e.key === "Tab" && $("lc-expanded-dialog")) {
-        var nodes = $("lc-expanded-dialog").querySelectorAll("button,a[href],input,textarea,select,summary,[tabindex=\"0\"]"), first = nodes[0], last = nodes[nodes.length-1];
+        var dialog = $("lc-expanded-dialog");
+        var nodes = Array.from(dialog.querySelectorAll("button,a[href],input,textarea,select,summary,[tabindex]")).filter(function(node) {
+          return !node.disabled && node.type !== "hidden" && !node.closest('[hidden],[inert]') &&
+            (node.tabIndex >= 0 || node.matches("summary:not([tabindex])")) &&
+            !Array.from(dialog.querySelectorAll("details:not([open])")).some(function(fold) { return fold.contains(node) && node !== fold.querySelector("summary"); });
+        }), first = nodes[0], last = nodes[nodes.length-1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
@@ -1937,7 +2028,7 @@
       }
     }
     if (m && !BYID[m[1]]) {
-      var directType = /^yk-/.test(m[1]) ? "yakap" : /^gm-/.test(m[1]) ? "gamot" : faEnabled ? "assist-local" : null;
+      var directType = /^yk-/.test(m[1]) ? "yakap" : /^gm-/.test(m[1]) ? "gamot" : /^tb-/.test(m[1]) ? "tbdots" : faEnabled ? "assist-local" : null;
       if (directType) Promise.all([loadType(directType), directType === "assist-local" ? loadNational() : Promise.resolve()]).then(revealDirect);
       else revealDirect();
     } else revealDirect();

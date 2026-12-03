@@ -267,3 +267,25 @@ These are OSM source matches, not phone confirmations. No verifier or sender
 fields are shipped. The six HD/PD candidates remain excluded; HD/PD/transplant
 publication still requires an NHFR or center-confirmed location. Their approximate
 counts remain 962 HD, 15 PD and 2 transplant. Financial assistance remains 2.
+
+## Round 6 PhilHealth workbook reconciliation (December 3, 2026)
+
+Source: private `PhilHealth_Centers_Nationwide.xlsx`; never publish the workbook or its Google lead columns. Read the “Sources and method” sheet first. Official lists are dated **September 30, 2026**; workbook research date **December 3, 2026**.
+
+- Provider index: https://www.philhealth.gov.ph/partners/providers/facilities/accredited/
+- YAKAP PDF: https://www.philhealth.gov.ph/partners/providers/facilities/accredited/YAKAP.pdf (158 pages; numbered records 1–4,138)
+- GAMOT PDF: https://www.philhealth.gov.ph/partners/providers/facilities/accredited/GAMOT.pdf (138 pages; numbered records 1–3,483)
+- TB-DOTS PDF: https://www.philhealth.gov.ph/partners/providers/facilities/accredited/DOTS_093026.pdf (85 pages; numbered records 1–2,097)
+- Summary: https://www.philhealth.gov.ph/partners/providers/facilities/status.php
+
+The official YAKAP summary says **4,658**, while the downloadable PDF has **4,138** (520 fewer). No provider identities are inferred to fill that discrepancy. Each numbered PDF row is preserved once per program. Workbook extraction joins PDF email line wraps, retains apparent source errors without guessing corrections, and preserves PhilHealth registered names, address groupings, phone/email, sector, expiry, page and source record. Blank contacts mean not published; nobody was called, emailed or texted to test availability. Expiry does not establish renewal or current availability; reconciliation retains newer existing expiry dates.
+
+Centers groups registered names and addresses after punctuation, common street abbreviation and city-label normalization. The Duplicate audit Treatment controls grouping: known same-name/address records share a facility ID, while possible branches/relocations/duplicates remain separate. This is not a certified count of unique physical facilities. See `tools/locator/ROUND6-DATA.md` for records versus facility counts. Other-program contacts remain tied to their own record IDs.
+
+`tools/locator/import_philhealth.py` uses a strict official-column allowlist. Google listing names, addresses, coordinates, phones, opening hours, links and lookup timestamps are not ingested. Workbook comparisons are private review leads only, never proof of a location. Optional website or additional public contacts require a facility-owned, LGU or DOH source, shown alongside the contact; unproven entries are omitted. NHFR access restrictions are not bypassed. Geocoding uses supplied PSA/HDX municipality/land boundaries and existing reviewed OSM overrides. Uncertain anchors use an interior land point and remain approximate; unresolved municipalities are searchable without pins.
+
+The existing exact-address verification rule applies to TB-DOTS as to YAKAP: confirm the PhilHealth accreditation number and call the center’s published number before publishing a center-submitted update; retain confirmation date and verifier privately, never emit verifier or sender data.
+
+PhilHealth reuse follows its educational/informative reproduction notice: https://www.philhealth.gov.ph/disclaimer/ . TB-DOTS coverage is nationwide source-list coverage, not confirmation of current service availability. Boundary-derived locations retain the PSA/NAMRIA/HDX terms above; reviewed OSM location overrides retain ODbL attribution separately from the official PhilHealth records.
+
+Independent additional contacts in this workbook are explicitly sourced to the facilities’ own pages: https://www.wellcare.com.ph/ , https://healthserv.com.ph/contact/ , and http://www.olcmc.com.ph/ . These contribute 7 program-record email/website enrichments (5 YAKAP, 2 GAMOT), including 4 phone enrichments (2 per program); no TB-DOTS enrichment has a qualifying source. The source label and URL accompany each contact. Website links present only as Maps results are omitted. Research date is December 3, 2026; no live contact verification is implied.

@@ -769,3 +769,34 @@ html:has(#lc-app){scroll-padding-top:var(--lc-header-height,56px)}
 /* Override provenance remains readable in short tiles across themes. */
 .lc-location-source,.lc-location-correction{font-size:.8rem;line-height:1.45;margin:.4rem .75rem;overflow-wrap:anywhere}
 .lc-location-correction{display:inline-block}
+
+/* An inset indicator preserves chip geometry while the core script is loading. */
+.lc-quick button[aria-busy="true"]{position:relative;box-shadow:inset 0 -3px 0 currentColor}
+.lc-quick button[aria-busy="true"]::after{content:"";position:absolute;right:3px;top:3px;width:8px;height:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:lc-qs-spin .8s linear infinite}
+@keyframes lc-qs-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.lc-quick button[aria-busy="true"]::after{animation:none}}
+
+/* Round 6: compact index, cached sprites, and one selected-center overlay. */
+#lc-app #lc-list>.lc-row{height:72px!important;display:flex;align-items:center;padding:0 4px;box-sizing:border-box}
+#lc-app #lc-list .lc-open{height:70px;flex:1;min-width:0;padding:8px;text-align:left;border-radius:8px}
+#lc-app .lc-rn{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:22px}
+#lc-app .lc-rm{display:flex;gap:4px;align-items:center;overflow:hidden;white-space:nowrap;line-height:20px}
+#lc-app .lc-city{overflow:hidden;text-overflow:ellipsis;min-width:24px}
+#lc-app .lc-service{flex-shrink:0;font-size:10px;padding:0 3px}
+#lc-app .lc-tile-actions{display:flex;flex:none;height:44px;gap:0;padding:0}
+#lc-app .lc-tile-actions .lc-btn{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;font-size:22px;border:0;background:transparent}
+@media(min-width:820px){#lc-app:not(.lc-card-expanded){grid-template-columns:clamp(360px,32vw,400px) minmax(0,1fr) clamp(220px,21vw,280px)}}
+.lc-selected-marker{width:44px;height:44px;perspective:240px;pointer-events:none;border:3px solid #C55A11;border-radius:50%;box-sizing:border-box;box-shadow:0 0 0 2px var(--card,#fff)}
+.lc-selected-marker .lc-pin-turn{display:block;width:38px;height:38px;animation:lc-pin-turn 4s linear infinite;transform-style:preserve-3d}
+.lc-selected-marker .lc-pin-turn>.lc-marker-icon{width:38px;height:38px}
+.lc-selected-marker .lc-beacon{position:absolute;inset:2px;border:2px solid var(--lc-pin-color);border-radius:50%;opacity:0;animation:rcmBeacon 2.8s cubic-bezier(.15,.55,.35,1) infinite}
+.lc-selected-marker .lc-beacon+.lc-beacon{animation-delay:1.4s}
+@keyframes lc-pin-turn{to{transform:rotateY(360deg)}}
+@keyframes rcmBeacon{0%{transform:scale(1);opacity:.8}75%{opacity:.08}100%{transform:scale(2.7);opacity:0}}
+.lc-selected-marker[hidden]{display:none!important}
+.lc-marker-paused *{animation-play-state:paused!important}
+html[data-shade=epaper] .lc-selected-marker *{animation:none!important}
+html[data-shade=epaper] .lc-selected-marker .lc-beacon{opacity:.5}
+html[data-shade=epaper] .lc-selected-marker .lc-beacon+.lc-beacon{display:none}
+@media(prefers-reduced-motion:reduce){.lc-selected-marker *{animation:none!important}.lc-selected-marker .lc-beacon{opacity:.5}.lc-selected-marker .lc-beacon+.lc-beacon{display:none}}
+#lc-app .lc-rm .lc-city{flex:1 1 70px}
