@@ -8,7 +8,7 @@
   function normalize(a,catalog){
     if(!a || a.v!==1 || typeof a.catalog!=="string" || !catalog.versions[a.catalog]) throw Error("This curriculum version is unavailable. Ask the assigning clinician for a new link.");
     var t=catalog.versions[a.catalog];
-    if(a.track!==t.id || !Array.isArray(a.modules) || !a.modules.length || a.modules.length>100 || new Set(a.modules).size!==a.modules.length) throw Error("Select at least one valid module.");
+    if(a.track!==t.id || !Array.isArray(a.modules) || a.modules.length<5 || a.modules.length>100 || new Set(a.modules).size!==a.modules.length) throw Error("Select at least 5 valid modules.");
     var ids=a.modules.slice().sort();
     ids.forEach(function(id){if(!t.modules.some(function(m){return m.id===id;})) throw Error("This curriculum contains an unknown module.");});
     if(!Number.isInteger(a.perModule)||a.perModule<1||a.perModule>5) throw Error("Invalid assessment or reading-time requirements.");

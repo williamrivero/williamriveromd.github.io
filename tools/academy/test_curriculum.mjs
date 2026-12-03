@@ -15,6 +15,12 @@ assert.throws(()=>core.normalize({...a,modules:['01','01']},catalog));
 assert.throws(()=>core.normalize({...a,modules:['99']},catalog));
 assert.throws(()=>core.normalize({...a,assignedBy:'<script>'},catalog));
 assert.throws(()=>core.decode('not valid'));
+for(let n=0;n<5;n++) {
+ const tooShort={...a,modules:a.modules.slice(0,n)};
+ assert.throws(()=>core.normalize(tooShort,catalog),/at least 5/);
+ await assert.rejects(validateCurriculum({curriculum:tooShort}),/at least 5/);
+}
+assert.equal(core.normalize({...a,modules:a.modules.slice(0,5)},catalog).modules.length,5);
 const mods=core.selected(a,catalog),bank=banks[ver].modules.filter(m=>a.modules.includes(m.id));
 const results=mods.map(m=>({id:m.id,score:5,total:5,passed:true,date:'2026-12-03',seconds:m.minutes*60}));
 const answers=bank.flatMap(m=>{const critical=m.questions.filter(q=>q.critical),rest=m.questions.filter(q=>!q.critical);return critical.concat(rest.slice(0,Math.max(0,Math.min(a.perModule,m.questions.length)-critical.length))).map(q=>({module:m.id,question:q.id,answer:q.correct}));});
