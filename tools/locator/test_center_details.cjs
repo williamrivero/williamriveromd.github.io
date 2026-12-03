@@ -33,7 +33,8 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
   assert(opener); opener.focus();
   const list=t.el.list.parentElement; list.scrollTop=128;
   const filters=new URL(w.location).searchParams.get('show');
-  t.openCard(center.id);
+  assert(d.querySelector('[data-testid="locator-tile-details"]'));
+  opener.click();
   const panel=d.querySelector('[data-testid="locator-details-panel"]');
   assert(panel);assert.equal(panel.getAttribute('role'),'dialog');assert.equal(panel.getAttribute('aria-modal'),'true');
   const name=d.getElementById(panel.getAttribute('aria-labelledby'));
@@ -53,11 +54,25 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
    assert.equal(list.scrollTop,128);
   }
   closed();
+  d.querySelector('[data-testid="locator-tile-details"][data-id="'+center.id+'"]').click();
+  assert(d.querySelector('[data-testid="locator-details-panel"]'));
+  t.setExpanded(false, true);
+  t.paintStatus();
+  for (const count of d.querySelectorAll(".lc-show-count")) assert.notEqual(count.textContent, "—");
+  assert.match(d.getElementById("lc-area").closest("label").textContent, /Only results/);
   t.setExpanded(true);popped=waitBack();w.history.back();await popped;closed();
   t.setExpanded(true);popped=waitBack();d.querySelector('[data-testid="locator-details-close"]').click();await popped;closed();
   close();
  }
+ const pendingFixture=fixture();
+ const pending=pendingFixture.t.optionalCard({_type:'yakap',id:'pending',n:'Test RHU',_pending:true,c:'Alcantara',p:'Cebu',r:'Region VII',pr:'a',x:123,y:10});
+ assert.match(pending,/Loading details/);
+ assert(!pending.includes('Email: Not published.'));
+ assert(!pending.includes('Call: Not published.'));
+ pendingFixture.close();
  const css=fs.readFileSync('assets/locator.css','utf8');
+ assert.match(source,/--lc-header-height/);
+ assert.match(css,/height:calc\(100dvh - var\(--lc-header-height,56px\)\);min-height:480px/);
  assert.match(css,/\.lc-panel-header\{position:sticky/);
  const page=new JSDOM(html).window.document;
  assert.equal(page.querySelector('link[rel="preload"][href*="/data/fdc."]'),null);

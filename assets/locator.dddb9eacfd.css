@@ -690,3 +690,45 @@ html[data-rc-wide="1"] :is(.atl-tab,.atl-x,.atl-drw button,.atl-drw a,.atl-drw i
 @media(max-width:640px){
  #lc-app .lc-panel-header{top:calc(-1 * max(12px,env(safe-area-inset-top,0px)));margin:calc(-1 * max(12px,env(safe-area-inset-top,0px))) -16px 0;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
 }
+
+/* Real-device layout: a bounded workspace below the measured site header. */
+#lc-app{isolation:isolate}
+#lc-app .lc-expanded-dialog{z-index:40;overflow-y:auto;pointer-events:auto}
+#lc-app .lc-row{height:140px!important}
+#lc-app .lc-tile-actions{height:50px}
+#lc-app .lc-tile-actions .lc-btn{min-height:44px}
+#lc-app #lc-list .lc-open{touch-action:manipulation;pointer-events:auto}
+@media(min-width:820px){
+ body:has(#lc-app),body:has(.lc-hero-counts[open]){--lc-hero-height:57px}
+ .w-hero.lc-hero>.in{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:44px;align-items:center;gap:12px;height:56px!important;padding:6px 12px!important}
+ html body .w-hero.lc-hero h1{padding:0!important;align-self:center;white-space:nowrap!important}
+ .w-hero.lc-hero .lc-quick{width:100%;align-items:center;padding:0}
+ .w-hero.lc-hero .lc-hero-counts[open]{height:20px}
+ .w-hero.lc-hero .lc-hero-counts[open] .w-stats{display:none!important}
+ #lc-app{height:calc(100dvh - var(--lc-header-height,56px));min-height:480px}
+ #lc-centers,#lc-details{min-height:0;max-height:100%!important;overflow-y:auto!important;overscroll-behavior:contain}
+ #lc-app .lc-expanded-dialog{position:absolute;top:0;bottom:0;height:100%;max-height:100%}
+}
+@media(max-width:640px){
+ #lc-app .lc-expanded-dialog{position:fixed;inset:0;z-index:40;height:100dvh;max-height:100dvh}
+}
+@media(max-width:640px){
+ #lc-app{isolation:auto}
+ #lc-app .lc-expanded-dialog{z-index:100010}
+}
+@media(min-width:820px){
+ #lc-app,#lc-app.lc-card-expanded,html.lc-card-link #lc-app{display:grid;grid-template-areas:"centers map details";grid-template-columns:clamp(220px,23vw,320px) minmax(0,1fr) clamp(220px,23vw,320px);gap:8px}
+ #lc-centers,#lc-details{position:static!important;visibility:visible!important;height:100%!important;transform:none!important;width:auto!important;margin:0!important;padding:12px!important}
+ #lc-app .lc-expanded-dialog{left:0;width:min(600px,calc(100% - 120px))}
+}
+@media(min-width:820px){
+ #lc-centers:not(.atl-drw),#lc-details:not(.atl-drw),#lc-centers:not(.atl-drw) *,#lc-details:not(.atl-drw) *{visibility:inherit!important;pointer-events:auto!important}
+}
+
+/* The complete tile owns its border, including all 44px actions. */
+#lc-app #lc-list>.lc-row{border:1px solid var(--border);border-radius:10px;background:var(--card);overflow:hidden}
+#lc-app #lc-list .lc-open{border:0;border-radius:9px 9px 0 0;height:86px}
+#lc-app .lc-tile-actions{box-sizing:border-box;height:50px;align-items:center;padding:0 8px 6px}
+#lc-app .lc-tile-actions .lc-btn{flex:1 1 0;min-height:44px;white-space:nowrap}
+/* Global form label decoration must not paint the screen-reader-only label. */
+#lc-app .lc-search>.lc-vh{border:0!important;padding:0!important;margin:0!important;clip-path:inset(50%)}

@@ -46,7 +46,14 @@
   var preview = /(?:^|\.)pages\.dev$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var faEnabled = location.hostname !== "renalcarematters.com" && location.hostname !== "www.renalcarematters.com" && (preview || new URLSearchParams(location.search).get("fa") === "1");
   var geographicNames = new Set();
-  function indexGeography(c) { [c.c,c.m,c.p,c.r].filter(Boolean).forEach(function(value) { geographicNames.add(expand(value)); }); }
+  function indexGeography(c) {
+    [c.c,c.m,c.p,c.r].filter(Boolean).forEach(function(value) {
+      var full = expand(value);
+      geographicNames.add(full);
+      var base = full.replace(/\b(?:province|city)\b/g, " ").replace(/\s+/g, " ").trim();
+      if (base) geographicNames.add(base);
+    });
+  }
   var typeLoads = {}, typeErrors = {}, typeMeta = {}, searchIndexes = {}, indexPromise = null, homeLookup = [];
   function allowedTypes() { return Object.keys(TYPE_NAMES).filter(function(t) { return t !== "assist-local" || faEnabled; }); }
   function services(c) { return c._services || (c._type ? [c._type] : c.z ? (hasKT(c) ? ["kt"] : []).concat(hasPD(c) ? ["pd"] : []) : ["hd"]); }
@@ -257,6 +264,10 @@
   }
   function hiddenMatches() {
     if (!state.q && !state.nearMode) return {count:0,types:[]};
+    // Register every lazy row before deciding whether this query names a place.
+    Object.keys(searchIndexes).forEach(function(type) {
+      searchIndexes[type].forEach(function(row) { indexGeography(Array.isArray(row) ? {c:row[2],p:row[4],r:row[5]} : row); });
+    });
     var tokens = expand(state.q).split(" ").filter(Boolean), ids = new Set(), types = new Set();
     EVERY.forEach(function(c) {
       var hidden = services(c).filter(function(t) { return !state[t] && allowedTypes().indexOf(t) >= 0; });
@@ -307,12 +318,14 @@
 
       if (state[t]) count = state.results.filter(function(c) { return services(c).indexOf(t) >= 0; }).length;
       var meta = typeMeta[t];
+      var published = (CFG.buildCounts || {})[t === "assist-local" ? "assistance" : t];
       button.setAttribute("aria-pressed",String(!!state[t]));
       if (!button.querySelector(".lc-show-count")) button.innerHTML = markerSvg(t) + '<span class="lc-show-label">' + esc(TYPE_NAMES[t]) + '</span><span class="lc-show-count"></span>';
       var countNode = button.querySelector(".lc-show-count");
       var busy = !!(typeLoads[t] && !meta && !typeErrors[t]);
-      var text = typeErrors[t] ? "Retry" : busy ? "Loading…" : unloaded ? "—" : num(count);
-      button.setAttribute("aria-busy",String(busy)); button.title = typeErrors[t] || (busy ? "Loading service listings" : "");
+      var text = typeErrors[t] ? "Retry" : busy ? "Loading…" : unloaded ? (published ? num(published.records) + " source records" : "Not loaded") : num(count);
+      countNode.dataset.testid = "locator-type-count-" + t;
+      button.setAttribute("aria-busy",String(busy)); button.title = typeErrors[t] || (busy ? "Loading service listings" : unloaded && published ? published.scope + (published.by_region ? "; By region: " + JSON.stringify(published.by_region) + "; Activation regions: " + JSON.stringify(published.by_activation_region) : "; By subtype: " + JSON.stringify(published.by_subtype)) : "Counts in this view");
       if (countNode.textContent !== text) countNode.textContent = text;
     });
     var hint = hiddenMatches(), slot = $("lc-hidden-matches"); slot.hidden = !hint.count;
@@ -433,7 +446,7 @@
       var cities = homeLookup.length ? homeLookup.map(function(row) { return row.lgu; }) : uniq(EVERY.filter(function(v) { return v._type === "assist-local"; }),"m");
       details += '<label for="lc-home-city">Choose your city or municipality</label><select class="lc-sel" id="lc-home-city"><option value="">Choose your city or municipality</option>' + cities.map(function(city) { return '<option>' + esc(city) + '</option>'; }).join("") + '</select><div id="lc-home-results"></div>';
     }
-    var actions = '<div class="lc-acts">' + (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<span>Call: Not published.</span>') + (c.email ? '<a class="lc-act" href="mailto:' + esc(c.email) + '">Email</a>' : '<span>Email: Not published.</span>') + '</div>';
+    var actions = '<div class="lc-acts">' + (c._pending ? (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '') + '<span role="status">Loading details…</span>' : (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<span>Call: Not published.</span>') + (c.email ? '<a class="lc-act" href="mailto:' + esc(c.email) + '">Email</a>' : '<span>Email: Not published.</span>')) + '</div>';
     if (c._publishedAddress || located(c)) actions += '<div class="lc-dirs">' + dirLinks(c).map(function(d) { return '<a class="lc-dir lc-directions" href="' + esc(d[1]) + '" target="_blank" rel="noopener">Directions · ' + esc(d[0]) + '</a>'; }).join("") + '</div>';
     else actions += '<p>Directions: Not published.</p>';
     if (c._pending) actions += '<p class="lc-prec">' + (c.pr === 'a' ? 'Approximate city or town location. Call ahead to confirm the address.' : c.pr === 'p' ? 'Precisely located.' : 'Location: Not published.') + '</p>';
@@ -715,12 +728,12 @@
   }
 
   // ── list ──────────────────────────────────────────────────────────────────────────────────────────────────
-  var expandedHeight = 128;
+  var expandedHeight = 140;
   function selectedIndex() { return state.results.findIndex(function(c) { return c.id === state.selected; }); }
   function rowTop(i) { return i * rowHeight; }
   function rowAt(y) { return Math.floor(y / rowHeight); }
   function measureExpanded() {} // Details never change index geometry.
-  var rowHeight = 128, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
+  var rowHeight = 140, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
   var listScroll = el.list.parentElement, scrollViewport = listScroll.clientHeight;
   function renderWindow(force) {
     var res = state.results, start = Math.max(0, rowAt(listScroll.scrollTop) - overscan);
@@ -784,7 +797,7 @@
     var badges = badgesHtml(c);
     return '<li class="lc-row" data-id="' + c.id + '"><button type="button" class="lc-open" data-id="' + c.id + '">' +
       '<span class="lc-rn">' + esc(displayName(c)) + "</span>" +
-      '<span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || 'Not published'})) + '</span>' + badges + d + "</span></button>" + '<div class="lc-tile-actions">' + (c.phone || (c.t || []).some(function(t) { return t[1]; }) ? '<a class="lc-btn" href="tel:' + esc(String(c.phone || c.t.find(function(t) { return t[1]; })[1]).replace(/[^+0-9]/g,'')) + '">Call</a>' : '<button class="lc-btn" type="button" data-act="tile-details" data-id="' + c.id + '">Details</button>') + '<a class="lc-btn" href="' + esc(dirLinks(c)[0][1]) + '" target="_blank" rel="noopener">Directions</a></div></li>';
+      '<span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || 'Not published'})) + '</span>' + badges + d + "</span></button>" + '<div class="lc-tile-actions"><button class="lc-btn" type="button" data-testid="locator-tile-details" data-act="tile-details" data-id="' + c.id + '">Details</button>' + (c.phone || (c.t || []).some(function(t) { return t[1]; }) ? '<a class="lc-btn" href="tel:' + esc(String(c.phone || c.t.find(function(t) { return t[1]; })[1]).replace(/[^+0-9]/g,'')) + '">Call</a>' : '') + '<a class="lc-btn" href="' + esc(dirLinks(c)[0][1]) + '" target="_blank" rel="noopener">Directions</a></div></li>';
   }
 
   function renderList(note) {
@@ -881,7 +894,7 @@
   function panelActions(c) {
     var phone = c.phone || ((c.t || []).find(function(t) { return t[1]; }) || [])[1];
     return '<nav class="lc-panel-actions" aria-label="Center actions" data-panel-actions="' + esc(c.id) + '">' +
-      (phone ? '<a class="lc-btn lc-call" data-testid="locator-details-call" href="tel:' + esc(String(phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<button class="lc-btn" data-testid="locator-details-call" disabled title="Phone: Not published">Call · Not published</button>') +
+      (phone ? '<a class="lc-btn lc-call" data-testid="locator-details-call" href="tel:' + esc(String(phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<button class="lc-btn" data-testid="locator-details-call" disabled title="' + (c._pending ? 'Loading details' : 'Phone: Not published') + '">' + (c._pending ? 'Loading details…' : 'Call · Not published') + '</button>') +
       '<a class="lc-btn lc-directions" data-testid="locator-details-directions" href="' + esc(dirLinks(c)[0][1]) + '" target="_blank" rel="noopener">Directions</a><button class="lc-btn" data-act="share" data-testid="locator-details-share">Share</button></nav>';
   }
   var detailsExpanded = false, expandFocus = null, resizeTimer = 0;
@@ -1807,6 +1820,17 @@
       else if (m && BYID[m[1]]) openCard(m[1], { fromHistory: true }); else closeCard(true);
     });
 
+    var siteHeader = document.querySelector(".site-header");
+    function measureSiteHeader() {
+      var height = siteHeader ? siteHeader.getBoundingClientRect().height : 56;
+      document.documentElement.style.setProperty("--lc-header-height", height + "px");
+    }
+    measureSiteHeader();
+    if (siteHeader && window.ResizeObserver) new ResizeObserver(measureSiteHeader).observe(siteHeader);
+    var areaLabel = el.area.closest("label");
+    if (areaLabel) Array.from(areaLabel.childNodes).forEach(function(node) {
+      if (node.nodeType === 3) node.textContent = node.textContent.replace("Only clinics in the map view", "Only results in the map view");
+    });
     var onMq = function () { el.panel.inert = false; if (detailsExpanded) { setExpanded(false, true); setExpanded(true, true); } else if (map) map.resize(); };
     if (phoneMq.addEventListener) phoneMq.addEventListener("change", onMq); else phoneMq.addListener(onMq);
     if (window.ResizeObserver) new ResizeObserver(function () {
@@ -1814,7 +1838,11 @@
     }).observe(el.bar);
     if (window.ResizeObserver) new ResizeObserver(function () {
       if (map) map.resize();
+      finishPanelResize();
     }).observe(document.querySelector(".lc-mapwrap"));
+    app.addEventListener("animationend", function(e) {
+      if (e.target.matches(".lc-expanded-dialog")) finishPanelResize();
+    });
     app.addEventListener("transitionend", function(e) {
       if (e.target.matches('.atl-drw,.lc-expanded-dialog,.lc-mapwrap')) finishPanelResize();
     });

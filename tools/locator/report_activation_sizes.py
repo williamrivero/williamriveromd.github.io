@@ -10,6 +10,7 @@ def main():
  for kind in ('yakap','gamot'):
   d=data/kind;manifest=json.loads((d/f'{kind}-first.json').read_text());shards=[size(d/n) for n in manifest['details']]
   result[kind]=dict(old_full=size(d/f'{kind}.json'),compact_national=size(d/f'{kind}-compact.json'),manifest=size(d/f'{kind}-first.json'),regions={g:size(d/n) for g,n in manifest['regions'].items()},detail_shards=dict(count=len(shards),total={k:sum(s[k] for s in shards) for k in ('raw','gzip')},min={k:min(s[k] for s in shards) for k in ('raw','gzip')},max={k:max(s[k] for s in shards) for k in ('raw','gzip')}))
+ result['build-counts']=size(data/'build-counts.json')
  fdc=next(data.glob('fdc.*.json'))
  result['hd-pd-transplant']=dict(file=fdc.name,shared_payload=size(fdc))
  result['assist-local']=dict(full=size(data/'assist-local/assist-local.json'))

@@ -23,7 +23,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null) {
 }
 (async()=>{
  const {w,t,dom,fetched,close}=fixture(); const d=w.document;
- t.paintStatus();assert.equal(d.querySelector('#lc-show [data-type="yakap"] .lc-show-count').textContent,"—");
+ t.paintStatus();assert.equal(d.querySelector('#lc-show [data-type="yakap"] .lc-show-count').textContent,"4,138 source records");
  assert.equal(fetched.length,0,'No optional download before activation');
  for(const [journey,types] of Object.entries({dialysis:['hd','pd'],travel:['hd'],primary:['yakap','gamot'],financial:['assist-local'],transplant:['kt']})) {
    const b=d.getElementById('lc-qs-'+journey);assert.equal(b.tagName,'BUTTON');
@@ -34,6 +34,11 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null) {
    if(journey==='travel') {assert.equal(t.el.q.placeholder,'Destination city'); assert.equal(d.activeElement,t.el.q);}
  }
  await new Promise(resolve=>setImmediate(resolve));
+ t.paintStatus();
+ for (const type of ["yakap","gamot","assist-local"]) {
+  const count=d.querySelector('#lc-show [data-type="'+type+'"] .lc-show-count');
+  assert.match(count.textContent,/^[\d,]+$/,type+" has a numeric count after loading");
+ }
  t.setTypes(['hd'],true);
  t.el.q.value='Cebu'; t.state.q='Cebu'; t.compute();
  assert(t.state.results.length>0);

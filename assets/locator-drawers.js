@@ -217,7 +217,7 @@
 
   /* ── 3. drawers on smaller screens ────────────────────────────────────────────────────── */
   var CONF = {
-    locator: { bp: 1180, keepOpen: true, edgeTabs: true, color: '#1f3864', l: ['#lc-centers', 'Centers', '42%'], r: ['#lc-details', 'Filters', '42%'] },
+    locator: { bp: 819, keepOpen: true, edgeTabs: true, color: '#1f3864', l: ['#lc-centers', 'Centers', '42%'], r: ['#lc-details', 'Filters', '42%'] },
     atlas: { bp: 1024, color: '#3b1f4a', l: ['.atlas-sidebar', 'Categories', '28%'], gut: '.al-wrap' },
     rx: { bp: 1180, color: '#3b2a6e', l: ['.rx-list', 'Cases', '52%'], r: ['.rx-info', 'Findings', '52%'],
           rOk: function () { var r = D.getElementById('rx'); return !r || r.classList.contains('rx-mode-explore'); } },
@@ -239,7 +239,7 @@
   // Touch tablets get the drawers at any width (Nov 30 2026, Dr. Rivero: on a tablet "the panels are able to scroll vertically
   // without any anchors"): a pinned side panel that scrolls on its own drifts and paints badly in iPad Safari, and an
   // iPad Pro is wider than the 1180 px breakpoint. A drawer is fixed to the screen edge, so it is always anchored.
-  function mq() { if (CONF.phoneOnly) return window.matchMedia('(max-width:640px)').matches; if (LOCATOR) return window.matchMedia('(max-width:1180px)').matches; return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
+  function mq() { if (CONF.phoneOnly) return window.matchMedia('(max-width:640px)').matches; if (LOCATOR) return window.matchMedia('(max-width:819px)').matches; return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
   function closeAll(passive) { if (LOCATOR && passive !== true && history.state && history.state.lcDrawer) { history.back(); } Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) s.el.classList.remove('atl-open'); s.tab.setAttribute('aria-expanded', 'false'); s.pb.setAttribute('aria-expanded', 'false'); }); if (scrim) scrim.classList.remove('atl-open'); if (xbtn) xbtn.className = 'atl-x'; H.classList.remove('atl-lock'); syncFocusState(); if (opener) { var target = opener; opener = null; if (target.isConnected) target.focus(); } }
   function open(k, selection) {
     var s = sides[k]; if (!s || !s.on) return; var trigger = D.activeElement; closeAll(true); opener = trigger && trigger !== D.body ? trigger : s.tab;

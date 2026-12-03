@@ -138,7 +138,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     keys = ("mode", "pmtiles", "font", "light", "dark", "credit")
     cfg = {"data": f"/kidney-care/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
            "basemap": {k: TILES[k] for k in keys}, "attribution": attribution.rstrip(" ·"),
-           "financialAssistance": False, "phase3": PHASE_3_ENABLED, "optional": optional or {},
+           "financialAssistance": False, "phase3": PHASE_3_ENABLED, "optional": optional or {}, "buildCounts": json.loads((DATA_DIR / "build-counts.json").read_text())["services"],
            "subtitleFuture": SUBTITLE_FUTURE,
            "population": POPULATION_URL, "driveTime": DRIVE_TIME_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
@@ -183,6 +183,8 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     motif = "".join(f'<span class="kc-pin kc-pin-{i}">{pin_art}<i></i></span>' for i in range(4)) + '<span class="kc-route"></span>'
     counts = {"hd": n, "pd": z.get("pd", 0) if z else 0, "kt": z.get("transplant", 0) if z else 0}
     counts.update({key: value.get("count", 0) for key, value in (optional or {}).items()})
+    for key, value in cfg["buildCounts"].items():
+        counts["assist-local" if key == "assistance" else key] = value["records"]
     pill_types = [("hd", "Hemodialysis clinics"), ("pd", "PD"), ("kt", "Transplant"), ("yakap", "YAKAP"), ("gamot", "GAMOT"), ("assist-local", "Financial assistance · partial coverage")]
     hero_pills = "".join(f'<button type="button" class="w-stat lc-count-pill{" lc-fa-preview" if key == "assist-local" else ""}" data-only="{key}" aria-pressed="false" aria-label="Show only {label}"><b>{counts[key]:,}</b> {label}</button>' for key, label in pill_types)
     quick_starts = "".join(f'<button type="button" id="lc-qs-{key}" class="lc-btn{ " lc-fa-preview" if key == "financial" else ""}" data-journey="{key}" aria-pressed="false">{label}</button>' for key, label in [("dialysis", "I need dialysis"), ("travel", "I’m traveling"), ("primary", "Primary care or medicines"), ("financial", "Financial help"), ("transplant", "Considering transplant")])
@@ -230,7 +232,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     <div class="lc-scroll"><ol class="lc-list" id="lc-list" aria-labelledby="lc-listhead"></ol>
     <p id="lc-coverage" class="lc-small" hidden></p><div id="lc-hidden-matches" class="lc-small" hidden></div><div class="lc-msg" id="lc-msg" hidden></div>
     </div>
-      <div class="lc-ptools"><label><input type="checkbox" id="lc-area"> Only clinics in the map view</label>
+      <div class="lc-ptools"><label><input type="checkbox" id="lc-area"> Only results in the map view</label>
         <button type="button" class="lc-linkbtn" id="lc-printbtn">Print this list</button></div>
 
   </section></section>
@@ -272,7 +274,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
   <details class="lc-box lc-more"><summary id="lc-h-use">Before you go</summary><div>
     <ul class="lc-checklist">{checklist_html}</ul>
   </div></details>
-  <details class="lc-box lc-more"><summary>About these counts</summary><p>Hero totals count national source service records; financial assistance is partial coverage. Show counts are unique loaded places in this view, after search and location filters. Unloaded types show a dash. Service totals overlap and cannot be added: 106 Z Benefits package rows become 72 facilities, including 16 with both PD and transplant and 10 linked to HD clinics. GAMOT retains two identical source entries. Same-place services may share one card; ambiguous branches stay separate. HD covers listed freestanding clinics, not all hospital units. Assistance includes hospital badges and lookup-only offices, not just mapped offices.</p></details>
+  <details class="lc-box lc-more"><summary>About these counts</summary><p>Hero totals count national source service records; financial assistance is partial coverage. Show counts are unique loaded places in this view, after search and location filters. Unloaded types show labeled source-record totals; activation shows “Loading…” until filtered counts are ready. Service totals overlap and cannot be added: 106 Z Benefits package rows become 72 facilities, including 16 with both PD and transplant and 10 linked to HD clinics. GAMOT retains two identical source entries. Same-place services may share one card; ambiguous branches stay separate. HD covers listed freestanding clinics, not all hospital units. Assistance includes hospital badges and lookup-only offices, not just mapped offices.</p></details>
   <details class="lc-box lc-more"><summary id="lc-h-data">About this data</summary><div>
     {source_rows(sources)}
     <p>Drive times (when enabled): openrouteservice 9.10 on OpenStreetMap (ODbL). Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries.</p>

@@ -50,7 +50,7 @@ for (const width of [390, 768, 820, 1024, 1180, 1440]) {
   for (const touch of [false, true]) {
     const dom = new JSDOM(html, {url:'https://preview.pages.dev/kidney-care/', runScripts:'outside-only'});
     const w = dom.window, d = w.document;
-    w.matchMedia = query => ({matches:query.includes('max-width:1180px') ? width <= 1180 || touch && query.includes('1440px') && width <= 1440 : touch, addEventListener(){}});
+    w.matchMedia = query => ({matches:query.includes('max-width:819px') ? width <= 819 || touch && query.includes('1440px') && width <= 1440 : touch, addEventListener(){}});
     const tabs = [...d.querySelectorAll('.lc-mapwrap > .atl-tab')];
     assert.equal(tabs.length, 2);
     for (const tab of tabs) {
@@ -61,9 +61,9 @@ for (const width of [390, 768, 820, 1024, 1180, 1440]) {
     d.dispatchEvent(new w.Event('DOMContentLoaded'));
     assert.equal(d.querySelectorAll('.atl-tab').length, 2, 'hydrate existing tabs');
     for (const tab of tabs) assert.equal(tab.parentElement.className, 'lc-mapwrap', 'never reparent tabs');
-    assert.equal(d.getElementById('lc-centers').classList.contains('atl-drw'), width <= 1180);
+    assert.equal(d.getElementById('lc-centers').classList.contains('atl-drw'), width <= 819);
     tabs[0].click();
-    assert.equal(d.getElementById('lc-centers').classList.contains('atl-open'), width <= 1180);
+    assert.equal(d.getElementById('lc-centers').classList.contains('atl-open'), width <= 819);
     d.querySelector('.atl-x').click();
     assert.equal(d.getElementById('lc-centers').classList.contains('atl-open'), false);
     w.close();
@@ -142,3 +142,17 @@ assert.equal(tabletRule('.w-hero.lc-hero>.in').getPropertyValue('grid-template-r
 assert.equal(tabletRule('html body .w-hero.lc-hero h1').getPropertyValue('line-height'),'54px');
 assert.equal(desktopRule('html body .w-hero.lc-hero h1').getPropertyValue('line-height'),'64px');
 assert.match(css,/width:min\(calc\(100% - 32px\),1600px\)!important/);
+// Real-device workspace overrides must win after the legacy layout rules.
+const workspaceRules=[...sheet.cssRules].filter(r=>r.conditionText==='(min-width:820px)');
+const workspaceStyle=selector=>{
+ const result=page.createElement('div').style;
+ for(const group of workspaceRules) for(const r of group.cssRules) if(r.selectorText===selector) {
+  for(const name of r.style) result.setProperty(name,r.style.getPropertyValue(name),r.style.getPropertyPriority(name));
+ }
+ return result;
+};
+assert.equal(workspaceStyle('body:has(#lc-app),body:has(.lc-hero-counts[open])').getPropertyValue('--lc-hero-height'),'57px');
+assert.equal(workspaceStyle('#lc-app').getPropertyValue('min-height'),'480px');
+assert.equal(workspaceStyle('#lc-app').height,'calc(100dvh - var(--lc-header-height,56px))');
+assert.equal(workspaceStyle('.w-hero.lc-hero>.in').getPropertyValue('grid-template-rows'),'44px');
+assert.match(atlas,/if \(LOCATOR\) return window.matchMedia\('\(max-width:819px\)'\)/);

@@ -1,4 +1,5 @@
 """Shared deterministic activation payload and content-addressed detail shards."""
+from collections import Counter
 import gzip
 import hashlib
 import json
@@ -50,8 +51,10 @@ def outputs(kind, records, meta):
         name = f'{kind}-compact-{group}.{hashlib.sha256(encode(payload)).hexdigest()[:10]}.json'
         result[name] = payload
         parts[group] = name
-    result[kind+'-compact.json'] = dict(v=1, type=kind, meta=meta, strings=strings, records=rows, details=files, regions=parts)
-    result[kind+"-first.json"] = dict(v=1,type=kind,meta=meta,details=files,regions=parts)
+    counts = dict(records=len(records), by_region=dict(sorted(Counter(r['r'] for r in records).items())),
+                  by_activation_region={group:len(entries) for group,entries in regions.items()})
+    result[kind+'-compact.json'] = dict(v=1, type=kind, meta=meta, counts=counts, strings=strings, records=rows, details=files, regions=parts)
+    result[kind+"-first.json"] = dict(v=1,type=kind,meta=meta,counts=counts,details=files,regions=parts)
     return result
 
 def report(name, payload):

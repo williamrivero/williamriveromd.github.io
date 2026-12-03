@@ -28,7 +28,7 @@ for (const width of [390, 768, 1180, 1440]) {
         for (const rule of rules.filter(r => r.style?.visibility === 'visible' && r.style.getPropertyPriority('visibility') === 'important')) {
           assert(!child.matches(rule.selectorText), `${width}px: ${rule.selectorText} exposes ${child.id || child.className}`);
         }
-        if (hydrated || width <= 1180) {
+        if (hydrated || width <= 819) {
           assert(rules.some(r => r.style?.visibility === 'hidden' && r.style.getPropertyPriority('visibility') === 'important' && child.matches(r.selectorText)), `closed descendant ${child.id || child.className} at ${width}px (hydrated=${hydrated}) has a CSS-only visibility guard`);
           assert(rules.some(r => r.style?.getPropertyValue('pointer-events') === 'none' && r.style.getPropertyPriority('pointer-events') === 'important' && child.matches(r.selectorText)), 'closed descendants reject pointers');
         }
