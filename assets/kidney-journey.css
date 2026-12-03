@@ -268,3 +268,15 @@ body.kp-lora .act-takeaway{font-size:16px!important}
 @media(max-width:760px){body.kp-lora .act-copy{font-size:18px!important;line-height:1.65!important}.journey-ready:not(.journey-reading) .journey-story{max-height:calc(100svh - 250px);overflow-y:auto;scrollbar-width:thin}}
 html[data-theme=epaper] body.kp-lora main :is(.act-copy,.act-takeaway,.hero-sub,.origins-lede,.origins-handoff p,.atlas-intro,.development-plates figcaption p,.cap-body,.more-body,.kp-lede,.kp-deeper p,.dec-body,.fails-intro,.resp-intro,.faq-body p,.kp-numbers p,.egfr-lede){color:#183340!important}
 @media print{body.kp-lora main p{color:#142b39!important}}
+
+/* The restored twenty-role library joins the automatic journey one role at a time. */
+.kidney-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;list-style:none;margin:40px 0 0;padding:1px;background:#29434f}
+.kidney-role{position:relative;margin:0;padding:28px 30px;background:#0b1e2b;scroll-margin-top:125px}
+.kidney-role-number{display:block;color:#ddc99b;font:500 12px/1.5 Manrope,sans-serif;letter-spacing:.12em;margin-bottom:14px}
+body.kp-lora .kidney-role h3{font:400 25px/1.3 Lora,serif;color:#e8eee4;margin:0 0 14px}
+body.kp-lora .kidney-role-description,body.kp-lora .kidney-role-more{font:400 19px/1.7 'Atkinson Hyperlegible',Arial,sans-serif;color:#d4dfe0!important;margin:0}
+.kidney-role-description .kp-cite{font-size:12px;white-space:nowrap}
+body.kp-lora .kidney-role-more{margin:26px 0}.kidney-role-more a{color:#a7d8cf;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.kidney-role-grid{grid-template-columns:1fr}.kidney-role{padding:24px}.kidney-role-description{font-size:18px!important}}
+html[data-theme=epaper] body.kp-lora .kidney-role{background:white}html[data-theme=epaper] body.kp-lora :is(.kidney-role h3,.kidney-role-description,.kidney-role-more){color:#183340!important}
+@media print{.kidney-role-grid{display:block;background:white}.kidney-role{background:white;break-inside:avoid}.kidney-role h3,.kidney-role-description,.kidney-role-more{color:#142b39!important}}

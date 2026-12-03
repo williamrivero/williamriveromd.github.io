@@ -329,6 +329,11 @@
           stops.push({label:card.querySelector('.cap-num').textContent.trim(),panelIndex,dwell:()=>readingTime(card,6500,true),focusText:()=>card.querySelector('.cap-body'),y:()=>sectionY(card),guidePoint:()=>{const r=button.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}});
         });return;
       }
+      if(section.id==='kidney-superpowers'){
+        addElement(section.querySelector('.kp-section-head'),'Twenty kidney roles',4000);
+        section.querySelectorAll('.kidney-role').forEach(card=>stops.push({label:card.querySelector('h3').textContent,dwell:()=>readingTime(card,3000,true),focusText:()=>card.querySelector('.kidney-role-description'),y:()=>sectionY(card),guidePoint:()=>{const r=card.querySelector('.kidney-role-number').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}}));
+        return;
+      }
       const title=section.querySelector('h1,h2,h3')?.textContent.trim().replace(/\s+/g,' ')||'Further reading';
       addElement(section,title,4000);
       // Tall sections get additional reading positions; every card and lower paragraph is visited.
