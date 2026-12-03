@@ -18,17 +18,6 @@ def clean(value):
     return ' '.join((value or '').split()) or None
 
 
-def office_phone(value):
-    # TEL_NO does not distinguish staff mobiles from office mobiles. Keep only
-    # explicitly area-coded Philippine fixed lines; discard ambiguous numbers.
-    found = []
-    for part in re.split(r'\s*[/;,]\s*', clean(value) or ''):
-        digits = re.sub(r'\D', '', part)
-        if re.match(r'^(?:0[2-8]\d{7,9}|632\d{7,8}|63[3-8]\d{8,9})$', digits):
-            found.append(part)
-    return ' / '.join(found) or None
-
-
 def main():
     import pdfplumber
     path = Path(sys.argv[1])
@@ -45,7 +34,7 @@ def main():
                         rows.append(dict(source_row=int(number), source_page=page_number,
                                          n=clean(name), a=clean(address), c=clean(city),
                                          p=province, r=region, facility_type=None,
-                                         phone=office_phone(phone), sector=clean(sector),
+                                         phone=clean(phone), email=clean(_email), sector=clean(sector),
                                          accredited_until=clean(expiry)))
                     elif cells[0] and not any(cells[1:]):
                         heading = clean(cells[0])
@@ -64,7 +53,7 @@ def main():
         published='2026-09-30', extracted='2026-12-03',
         sha256=hashlib.sha256(path.read_bytes()).hexdigest(), pages=138,
         count=len(rows), headings=headings,
-        license_note='Official Philippine government directory; no explicit open-data license stated. Factual facility fields transcribed; PDF, emails and mobile numbers are not redistributed.',
+        license_note='Official Philippine government directory; no explicit open-data license stated. Factual facility fields transcribed; PDF is not redistributed; published facility contacts are transcribed.',
     ), ensure_ascii=False, indent=2)+'\n')
 
 

@@ -13,7 +13,7 @@ function fn(name) {
   return source.slice(start,source.indexOf('\n  }',start)+4);
 }
 const ctx = vm.createContext({});
-vm.runInContext(`var state={},geographicNames=new Set(["cebu"]),faSub={},el={sector:{disabled:true}};
+vm.runInContext(`var state={},geographicNames=new Set(["cebu"]),faSub={cswdo:true},el={sector:{disabled:true}};
 function services(c){return [c._type];} function isPrecise(){return false;}
 function displayName(c){return c.n;} function zPackages(){return '';}
 ${fn('fold')}
@@ -74,3 +74,20 @@ for (const type of ['yakap','gamot','assist-local']) {
 assert(checked>0);
 console.log(`PASS: ${checked} location-only queries; full/lazy field parity; Cebu secondary matches explicitly labeled. production location scope excludes address-only Cebu matches.`);
 module.exports={searchScope,select};
+
+// Round 4: explicitly cover all four type contracts, including HD and the
+// assistance pilot (which intentionally contains no Cebu offices).
+const hd=read('kidney-care/data/'+fs.readdirSync(path.join(root,'kidney-care/data')).find(n=>/^fdc\..*\.json$/.test(n))).c;
+const hdMatches=select(hd,'Cebu');
+assert(hdMatches.some(m=>m.rank===0),'HD has Cebu city/province matches');
+assert(hdMatches.every((m,i)=>!i || hdMatches[i-1].rank<=m.rank),'HD location matches rank first');
+for(const type of ['HD','yakap','gamot','assist-local']) {
+  const fixture=[{id:'street',n:'Health Office',c:'Taguig',p:'Metro Manila',a:'Cebu Street'},
+    {id:'city',n:'Clinic',c:'Cebu City',p:'Cebu'},
+    {id:'name',n:'Cebu Clinic',c:'Manila',p:'Metro Manila'}];
+  assert.deepEqual(select(fixture,'Cebu').map(m=>m.record.id),['city','street','name'],type+' location fields rank before name/address');
+  const normalized=fixture.map(r=>({...r,m:r.c,s:r.a,_type:type==='HD'?'hd':type,_sub:'cswdo'}));
+  normalized.forEach(c=>c._h=ctx.hay(c));
+  assert.deepEqual(normalized.filter(c=>ctx.matches(c,['cebu'],true)).map(c=>c.id),['city'],type+' production geographic scope');
+}
+console.log('PASS: Round 4 HD/YAKAP/GAMOT/assistance location-first ranking and production Cebu scope.');

@@ -25,9 +25,8 @@ changes manually when a provider moves or changes its published name.
 Extraction joins wrapped cell lines with spaces and retains source spelling.
 `source_number` and `source_page` locate each original entry. `sector` is the
 published SEC code (G/P); `category` is null because no separate category is
-published. `accredited_until` retains the PDF's date format. Contact extraction
-retains only clearly identifiable geographic landlines beginning 02–08;
-ambiguous numbers and all mobile numbers/emails are excluded. Missing fields
+published. `accredited_until` retains the PDF's date format. Round 4 contact extraction
+retains the published facility telephone and email columns verbatim. Missing fields
 are JSON null; the consuming UI must display "Not published."
 
 Geocoding is offline and approximate throughout. It uses exact normalized city

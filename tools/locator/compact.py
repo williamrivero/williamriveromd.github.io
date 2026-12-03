@@ -22,7 +22,14 @@ def outputs(kind, records, meta):
         row = [r['id'],r['n'],lookup.get(r['c']),lookup.get(r['p']),lookup.get(r['r']),
                round(r['x'],5) if r['x'] is not None else None,
                round(r['y'],5) if r['y'] is not None else None,r['pr']]
-        if r.get('phone'): row.append(r['phone'])
+        # Full published contacts live in lazy detail shards. Keep the original
+        # landline-only quick-call payload budget in the activation index.
+        quick = []
+        for part in re.split(r'\s*[/;,]\s*', r.get('phone') or ''):
+            digits = re.sub(r'\D', '', part)
+            if re.fullmatch(r'(?:0[2-8]\d{7,9}|632\d{7,8}|63[3-8]\d{8,9})', digits):
+                quick.append(part)
+        if quick: row.append(' / '.join(quick))
         rows.append(row)
         shards[shard_id(r['id'])].append(r)
     result = {}

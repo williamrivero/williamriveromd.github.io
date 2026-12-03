@@ -14,7 +14,8 @@ for(const type of ['yakap','gamot']){
  const regional=Object.values(manifest.regions).flatMap(f=>ctx.decodeCompact(read(dir+f)));
  assert.equal(new Set(regional.map(r=>r.id)).size,rows.length);
  const expected=new Map(full.records.map(r=>[r.id,r]));
- for(const row of regional){const raw=expected.get(row.id);assert(raw);for(const k of ['id','n','c','p','r','pr','type'])assert.equal(row[k],raw[k]);assert.equal(row.phone,raw.phone||null);for(const k of ['x','y'])raw[k]===null?assert.equal(row[k],null):assert(Math.abs(row[k]-raw[k])<=0.00000501);assert(!('a' in row));const file=dir+manifest.details[ctx.detailShard(row.id)];if(!shardCache.has(file))shardCache.set(file,read(file));const shard=shardCache.get(file);assert.deepEqual(shard.records.find(r=>r.id===row.id),raw);}
+ for(const row of regional){const raw=expected.get(row.id);assert(raw);for(const k of ['id','n','c','p','r','pr','type'])assert.equal(row[k],raw[k]);// Compact quick-call contacts may be a landline subset; full PDF contacts must hydrate from details.
+ if(row.phone)for(const phone of row.phone.split(' / '))assert(raw.phone.includes(phone));for(const k of ['x','y'])raw[k]===null?assert.equal(row[k],null):assert(Math.abs(row[k]-raw[k])<=0.00000501);assert(!('a' in row));const file=dir+manifest.details[ctx.detailShard(row.id)];if(!shardCache.has(file))shardCache.set(file,read(file));const shard=shardCache.get(file);assert.deepEqual(shard.records.find(r=>r.id===row.id),raw);}
  let requests=0;
  ctx.compactMeta={[type]:manifest};ctx.detailLoads={};ctx.fetchJSON=async url=>{requests++;return read(url.slice(1));};ctx.normalizeOptional=r=>({...r});
  vm.runInContext(fn('loadDetails'),ctx);

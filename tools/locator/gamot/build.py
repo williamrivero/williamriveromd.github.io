@@ -3,6 +3,7 @@
 import sys
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
 from compact import outputs, report, obsolete
+from build_locator_data import tcase
 import argparse
 import collections
 import hashlib
@@ -56,18 +57,24 @@ def build():
                       x=point['x'], y=point['y'], pr=point['pr'],
                       type='gamot', ukey=ukey(row['n'],row['c']),
                       facility_type=row['facility_type'], phone=row['phone'],
-                      sector=row['sector'], accredited_until=row['accredited_until'],
+                      email=row.get('email'), sector=row['sector'], accredited_until=row['accredited_until'],
                       source_page=row['source_page'], source_row=row['source_row'])
         assert record['pr'] in ('p','a',None)
         if record['pr'] is None:
             assert record['x'] is None and record['y'] is None
         else:
             assert 116 <= record['x'] <= 127 and 4 <= record['y'] <= 22
-        if record['phone']:
-            assert all(not re.sub(r'\D', '', part).startswith(('09', '639')) for part in record['phone'].split(' / '))
         assert all(not isinstance(v,str) or not any(ord(c)<32 for c in v) for v in record.values())
         records.append(record)
     assert len({r['id'] for r in records}) == len(records)
+    for record in records:
+        record['source_spelling'] = {k:record[k] for k in ('n','a','c','p','r','phone','email')}
+        for k in ('n','a','c','p','r'):
+            record[k] = tcase(record[k]) if record[k] is not None else None
+    for record in records:
+        for k in ('phone','email'):
+            if str(record.get(k) or '').strip().lower() in ('none','n/a','na','-'):
+                record[k] = None
     groups = collections.defaultdict(list)
     for record in records:
         groups[record['ukey']].append(record['id'])
@@ -84,7 +91,7 @@ def build():
                 geocoding_attribution='Municipality centroids derived from Philippines JSON Maps v1.1.1 (MIT); reviewed locator and cached Nominatim points © OpenStreetMap contributors (ODbL 1.0).',
                 limitations=['Source headings and spelling retained verbatim, including NCR & Rizal and Batangas under Region IV-B.',
                              'Facility subtype is not separately published; facility_type is null.',
-                             'Only identifiable office landlines retained; mobiles and emails excluded.',
+                             'Published facility telephone and email columns retained verbatim.',
                              'Approximate points do not establish a facility location and must not receive distance estimates.',
                              'ukey can collide across branches; do not merge ambiguous keys without address verification.',
                              'No medicine stock, particular medicines, YAKAP status or current accreditation status inferred.'])

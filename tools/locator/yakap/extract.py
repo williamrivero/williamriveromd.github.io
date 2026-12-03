@@ -1,5 +1,5 @@
 #!/usr/bin/env python3.13
-"""Extract the official ruled PDF tables; requires pdfplumber. Never retain emails/mobile numbers."""
+"""Extract the official ruled PDF tables; requires pdfplumber. Retain the published facility contact columns."""
 import argparse, collections, hashlib, json, re
 from pathlib import Path
 
@@ -8,16 +8,6 @@ URL = 'https://www.philhealth.gov.ph/partners/providers/facilities/accredited/YA
 
 def clean(value):
     return ' '.join((value or '').split()) or None
-
-def office_phone(value):
-    # The source does not identify mobile subscribers. Retain only clearly formatted
-    # Philippine geographic landlines (02 / 03x–08x); never ambiguous bare numbers.
-    kept = []
-    for part in re.split(r'\s*[/;]\s*', value or ''):
-        digits = re.sub(r'\D', '', part)
-        if re.match(r'^0[2-8]', digits) and 9 <= len(digits) <= 11:
-            kept.append(clean(part))
-    return ' / '.join(kept) or None
 
 def main():
     import pdfplumber
@@ -43,7 +33,7 @@ def main():
                     else:stable_id=f'yk-{next_id:04d}';next_id+=1
                     records.append(dict(id=stable_id,source_number=int(no), n=name,a=address,c=city,p=province,r=region,
                         x=None,y=None,pr=None,type='yakap',category=None,sector=sector,
-                        phone=office_phone(phone),email=None,accredited_until=expires,source_page=page_no))
+                        phone=clean(phone),email=clean(_email),accredited_until=expires,source_page=page_no))
                 else:
                     assert all(not clean(x) for x in row[1:]), (page_no,row)
                     headers.append(first)

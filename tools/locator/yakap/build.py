@@ -3,6 +3,7 @@
 import sys
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
 from compact import outputs, report, obsolete
+from build_locator_data import tcase
 import argparse
 from collections import Counter
 import json
@@ -26,15 +27,19 @@ def build():
         assert required <= r.keys()
         assert re.fullmatch(r'yk-\d{4,}',r['id']) and r['type']=='yakap'
         assert r['n'] and r['c'] and r['p'] and r['r']
-        assert r['sector'] in ('G','P') and r['category'] is None and r['email'] is None
+        assert r['sector'] in ('G','P') and r['category'] is None
         assert r['pr'] in ('p','a',None)
         assert (r['x'] is None)==(r['y'] is None)==(r['pr'] is None)
         if r['x'] is not None:assert 116 <= r['x'] <= 127 and 4 <= r['y'] <= 22
-        if r['phone']:
-            for phone in r['phone'].split(' / '):
-                digits=re.sub(r'\D','',phone)
-                assert re.match(r'^0[2-8]',digits) and 9 <= len(digits) <= 11
         assert 1 <= r['source_page'] <= source['pages']
+    for record in records:
+        record['source_spelling'] = {k:record[k] for k in ('n','a','c','p','r','phone','email')}
+        for k in ('n','a','c','p','r'):
+            record[k] = tcase(record[k]) if record[k] is not None else None
+    for record in records:
+        for k in ('phone','email'):
+            if str(record.get(k) or '').strip().lower() in ('none','n/a','na','-'):
+                record[k] = None
     counts=Counter(r['pr'] for r in records)
     meta=dict(type='yakap',title='YAKAP primary care providers',source_name='PhilHealth — List of Accredited YAKAP Clinics for CY 2026',
         source_url=source['url'],published=source['published'],extracted=source['extracted'],

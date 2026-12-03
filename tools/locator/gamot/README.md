@@ -22,11 +22,7 @@ Download a fresh PDF only when access is allowed; stop on access restrictions.
 
 `extract.py /path/to/GAMOT.pdf` requires `pdfplumber` in the Python 3.13
 environment. It reads ruled table cells, joins visual line wraps with a space,
-and keeps source spelling. It checks contiguous source numbering. It discards
-emails and mobiles before writing `published-records.json`. Only area-coded
-fixed-line TEL_NO fragments are retained as office telephone numbers. Local
-numbers without an area code, mobile-only entries, ambiguous fragments and
-incomplete numbers are omitted rather than interpreted. The PDF has no separate
+and keeps source spelling. It checks contiguous source numbering. Round 4 retains published facility telephone and email columns verbatim. The PDF has no separate
 facility-subtype column: `facility_type` is null for every record. SEC and
 EXPIRE DATE are preserved as published, without claiming current accreditation.
 
@@ -61,8 +57,7 @@ Require address/location verification before merging ambiguous matches.
 `pr: "p"` means a reviewed facility/building/street point; `pr: "a"` means an
 approximate locality centroid or town/city point; null means no coordinates.
 Approximate points get no distance estimates. Keep unlocated records searchable.
-Render null published fields as "Not published." Office phone values may also
-be null because the published contact was mobile or ambiguous.
+Render null published fields as "Not published." Contact values are null only where the source cell is empty.
 
 Use the required GAMOT card wording:
 "PhilHealth GAMOT provider. Contact the facility to confirm dispensing
