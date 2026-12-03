@@ -56,37 +56,27 @@
   document.querySelectorAll('[data-reveal]').forEach(el=>observer.observe(el));
   const audioButton=document.getElementById('sound-toggle');
   let audio=null,master=null,sounding=false;
-  audioButton.setAttribute('aria-label','Enable soft flowing water sound');
-  audioButton.title='Soft flowing water · tap to turn on or off';
+  audioButton.setAttribute('aria-label','Enable meditative sound');
+  audioButton.title='Continuous meditative tones · tap to turn on or off';
   audioButton.addEventListener('click',async()=>{
     try{
       if(!audio){
         const AudioContext=window.AudioContext||window.webkitAudioContext;
         if(!AudioContext)throw new Error('Audio unavailable');
         audio=new AudioContext();master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
-        // A seamless bed of softly filtered water; no sustained pitched drone.
-        const buffer=audio.createBuffer(2,audio.sampleRate*12,audio.sampleRate);
-        for(let channel=0;channel<2;channel++){
-          const samples=buffer.getChannelData(channel);let brown=0;
-          for(let i=0;i<samples.length;i++){
-            brown=(brown+Math.random()*.04-.02)/1.02;
-            samples[i]=brown*3;
-          }
-          // Blend the seam so the loop never clicks.
-          const seam=Math.floor(audio.sampleRate*.3);
-          for(let i=0;i<seam;i++){const mix=i/(seam-1);samples[samples.length-seam+i]=samples[samples.length-seam+i]*(1-mix)+samples[0]*mix;}
-        }
-        const water=audio.createBufferSource(),filter=audio.createBiquadFilter();
-        water.buffer=buffer;water.loop=true;filter.type='lowpass';filter.frequency.value=1100;
-        water.connect(filter);filter.connect(master);water.start();
-        const tide=audio.createOscillator(),depth=audio.createGain();
-        tide.frequency.value=.065;depth.gain.value=180;
-        tide.connect(depth);depth.connect(filter.frequency);tide.start();
+        // Continuous oscillators sustain the original quiet, meditative chord.
+        // They run until the page closes: no audio file or loop boundary can leave gaps.
+        [110,164.81,220].forEach((hz,i)=>{
+          const oscillator=audio.createOscillator(),gain=audio.createGain();
+          oscillator.type='sine';oscillator.frequency.value=hz;
+          gain.gain.value=[.07,.025,.012][i];
+          oscillator.connect(gain);gain.connect(master);oscillator.start();
+        });
       }
       await audio.resume();sounding=!sounding;
-      master.gain.setTargetAtTime(sounding?.32:0,audio.currentTime,.4);
+      master.gain.setTargetAtTime(sounding?.45:0,audio.currentTime,.4);
       audioButton.setAttribute('aria-pressed',String(sounding));
-      audioButton.setAttribute('aria-label',sounding?'Disable flowing water sound':'Enable soft flowing water sound');
+      audioButton.setAttribute('aria-label',sounding?'Disable meditative sound':'Enable meditative sound');
       audioButton.querySelector('.sound-label').textContent=sounding?'Sound on':'Sound off';
     }catch(e){audioButton.querySelector('.sound-label').textContent='Sound unavailable';audioButton.disabled=true;}
   });
