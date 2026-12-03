@@ -1306,6 +1306,9 @@ by the deck page and the dialog.
 
 ## Immersive physiology introduction (Module 0, Dec 3 2026)
 
+Content revision: keep the four nephron processes distinct (filtration, reabsorption, secretion, excretion), show approximate adult volumes as teaching values, and qualify nephron-number variability. The full 20-function library remains linked as optional depth. The calculator in `assets/kidney-physiology-calculator.js` never estimates GFR from age alone or predicts urine volume: it uses creatinine/age/sex or a clearly fictional eGFR 100 example, and all volume arithmetic stays indexed per 1.73 m². Run `node tests/kidney-physiology-calculator.cjs` after changes. Keep visible FAQs and FAQPage JSON-LD synchronized.
+
+
 `guides/kidney-physiology.html` has a dedicated five-act developmental journey.
 Edit its scoped `assets/kidney-journey.css` and `assets/kidney-journey.js`; refresh
 both query versions when publishing changes. The inline SVG is an illustrative,

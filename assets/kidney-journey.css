@@ -115,3 +115,46 @@ html[data-theme=epaper] body.kp-lora :is(h1,h2,h3,p,.hero h1,.hero h1 em,.hero-s
 @media(max-width:760px){.journey-stage-nav button{min-height:44px!important}.journey-story{bottom:145px}.journey-tools button{padding-inline:10px!important}}
 
 @media(max-width:760px){html.journey-hero .dev-kidney{top:355px!important;height:290px!important;left:21%!important;width:76%!important}body.kp-lora .hero-sub{margin-top:300px!important}body.kp-lora .hero-meta{flex-direction:row!important;gap:20px!important}}
+
+/* Content revision: clear reading hierarchy, optional detail, and honest rate labels. */
+body.kp-lora .kp-section-head{margin:0 auto 38px;max-width:850px;text-align:center}
+body.kp-lora .kp-section-head .eyebrow{justify-content:center}
+body.kp-lora .kp-section-head h2{font:400 clamp(34px,4.4vw,62px)/1.15 Lora,serif;letter-spacing:-.035em;color:#e9f0e8;margin-top:20px}
+body.kp-lora .kp-section-head h2 em{color:var(--cyan);font-weight:400}
+body.kp-lora .kp-lede{max-width:70ch;margin:0 auto 32px;font:400 17px/1.8 Lora,serif;text-align:left;color:var(--ink-mid)}
+body.kp-lora .kp-cite{font:500 11px/1.4 Manrope,sans-serif;color:#aad7d0;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+body.kp-lora .kp-formula{margin:36px auto 0;max-width:70ch;text-align:center;padding:25px;border-block:1px solid var(--line);font:500 16px/1.8 Manrope,sans-serif}
+.kp-formula span{display:block;font-size:13px;margin-top:10px;color:var(--ink-mid)}
+body.kp-lora .kp-deeper{max-width:800px;margin:20px auto;border:1px solid var(--line);padding:0 24px;background:#0a1b2a}
+body.kp-lora .kp-deeper summary{padding:20px 0;cursor:pointer;font:500 16px/1.5 Manrope,sans-serif;color:#d7e6de}
+body.kp-lora .kp-deeper p{font:400 16px/1.8 Lora,serif;padding-bottom:24px}
+.kp-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:50px}
+.kp-numbers article{padding:20px 0;border-top:1px solid var(--line)}
+.kp-numbers strong{font:400 clamp(32px,4vw,54px)/1.2 Lora,serif;color:#d9cfb0}
+body.kp-lora .kp-numbers p{font:400 15px/1.8 Lora,serif;margin-top:20px}
+body.kp-lora .faq .container{max-width:920px}
+body.kp-lora .faq-item summary{font-size:19px;line-height:1.5;min-height:48px}
+body.kp-lora .faq-body p{font:400 16px/1.8 Lora,serif}
+body.kp-lora .kp-demo{grid-column:1/-1;font:400 14px/1.6 Manrope,sans-serif;text-transform:none;letter-spacing:0;color:#bcd3d4;display:flex;align-items:flex-start;gap:10px;margin:12px 0}
+body.kp-lora .kp-demo input{min-height:20px!important;width:20px;height:20px;flex:none;margin:2px 0}
+body.kp-lora .egfr-result-kind{font:600 14px/1.6 Manrope,sans-serif;color:#d8cca9;text-align:center;margin-top:28px}
+body.kp-lora .egfr-meaning,body.kp-lora .egfr-daily{font:400 15px/1.8 Manrope,sans-serif;color:#bbd0d0;text-align:center}
+body.kp-lora .egfr-live-panel p{font-size:14px;line-height:1.8}
+body.kp-lora .egfr-metric-unit{font-size:13px;display:block}
+body.kp-lora .egfr-elapsed{font-variant-numeric:tabular-nums}
+body.kp-lora .ref-section{max-width:930px;margin:40px auto 80px;padding:0 26px}
+body.kp-lora .ref-acc{border:1px solid var(--line);background:#0a1b2a;padding:0 24px}
+.ref-acc summary{font:500 16px/1.6 Manrope,sans-serif;padding:22px 0;cursor:pointer;color:#e2e8dd}
+.ref-acc summary span{font-size:12px;float:right;color:#b3c7c9}
+.ref-acc ol{padding:0 0 25px 20px;font:400 14px/1.8 Manrope,sans-serif;color:#b8cbce}
+.ref-acc li{padding:10px 0;scroll-margin-top:130px}.ref-acc a{color:#a3d6cc;text-decoration:underline}
+.kp-followup{padding-top:25px}.kp-followup a{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:760px){.kp-numbers{grid-template-columns:1fr;gap:10px}body.kp-lora .kp-lede{font-size:16px}body.kp-lora .kp-section-head h2{font-size:35px}body.kp-lora .kp-deeper{padding-inline:18px}.ref-acc summary span{float:none;margin-left:12px}}
+@media print{.kp-deeper,.ref-acc{background:white!important}.kp-section-head h2,.kp-numbers strong,.ref-acc summary{color:#142b39!important}.kp-cite,.ref-acc a{color:#142b39!important}.kp-numbers{grid-template-columns:repeat(3,1fr)}}
+
+/* Inline source links must reach the original references even with the shared rail. */
+body.kp-lora main .ref-section{display:block!important}
+@media(min-width:761px){.journey-ready:not(.journey-reading) .journey-story{padding-top:145px;padding-bottom:0;max-height:calc(100svh - 145px);overflow-y:auto;scrollbar-width:thin}.journey-ready:not(.journey-reading) .journey-overlap{padding-bottom:100px}}
+@media(min-width:761px) and (max-height:760px){.journey-ready:not(.journey-reading) .journey-story{max-height:calc(100svh - 140px);padding-top:120px}body.kp-lora .journey-act h3{font-size:38px}body.kp-lora .act-week{margin-top:16px}.journey-ready:not(.journey-reading) .act-takeaway{margin-top:20px}}
+
+.journey-overlap a{pointer-events:auto}
