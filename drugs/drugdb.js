@@ -873,8 +873,8 @@ function build(){var R=routine(),out=$('ms-out');
     '<section class="mss-pcs" id="mss-pc">'+(function(){var p=pillTable(PCN,true);return '<h2>Pill count <span>for '+PCN+' days</span></h2>'+p.html+'<p class="mss-pcb">'+p.burden+'</p>';})()+'</section>'+
     '<section id="mss-interactions" hidden><h2>Interaction and spacing review</h2>'+ (hardList+softList+otherList?'<ul>'+hardList+softList+otherList+'</ul>':'<p>No interactions identified in the reviewed lists. This does not exclude all possible interactions.</p>')+'</section><footer class="mss-foot"><p>Take each medicine at the time shown and tick the box when taken. Do not stop or change a medicine without asking your doctor. <span class="mss-src">Med Scheduler · renalcarematters.com</span></p></footer></div>';
   out.innerHTML=h+sheet;
-  function syncSheet(){if(!$('ms-patient'))return;var fields=[['Patient','patient'],['Date of birth','dob'],['Patient ID','patient-id'],['Clinician','clinician'],['Clinic / hospital','clinic'],['Clinic contact','contact'],['Instructions','instructions']];
-    $('mss-details').innerHTML=fields.map(function(f){var v=$('ms-'+f[1]).value.trim();return v?'<p><b>'+f[0]+':</b> '+esc(v).replace(/\n/g,'<br>')+'</p>':'';}).join('');
+  function syncSheet(){if(!$('ms-patient'))return;var fields=[['Patient','patient'],['Date of birth','dob'],['Sex','sex'],['Patient ID','patient-id'],['Clinician','clinician'],['Clinic / hospital','clinic'],['Clinic contact','contact'],['Instructions','instructions']];
+    $('mss-details').innerHTML=fields.map(function(f){var field=$('ms-'+f[1]),v=field?field.value.trim():'';return v?'<p><b>'+f[0]+':</b> '+esc(v).replace(/\n/g,'<br>')+'</p>':'';}).join('');
     $('mss-interactions').hidden=!($('ms-print-interactions')&&$('ms-print-interactions').checked);
   }syncSheet();window.onbeforeprint=syncSheet;
   root.querySelectorAll('[id^="ms-"]').forEach(function(el){if(el.closest('[aria-labelledby="ms-details-h"]'))el.oninput=syncSheet;});

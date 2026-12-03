@@ -11,6 +11,8 @@
     names.forEach(function (name) { profile[name] = field(name).value.slice(0, 160); });
     try {
       localStorage.setItem(key, JSON.stringify(profile));
+      localStorage.removeItem('rcm-hp-remember');
+      localStorage.removeItem('rcm-hp-clinician');
       status.textContent = 'Clinician details saved on this browser.';
     } catch (error) {
       remember.checked = false;
@@ -20,6 +22,8 @@
   function forget(clearFields) {
     try {
       localStorage.removeItem(key);
+      localStorage.removeItem('rcm-hp-remember');
+      localStorage.removeItem('rcm-hp-clinician');
       remember.checked = false;
       if (clearFields) names.forEach(function (name) {
         field(name).value = '';

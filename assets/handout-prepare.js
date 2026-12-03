@@ -7,7 +7,7 @@
    - Coordinates are PDF points with the origin at the top left of the page's media box (y down).
    - The "renalcarematters.com" credit lines on each page (found in the page text) are protected: notes and stamps are
      moved off them, and pen or highlighter strokes are cut where they cross them.
-   - Storage (localStorage, opt-in only): rcm-hp-clinician {name, clinic} when "Remember my name and clinic" is ticked;
+   - Storage (localStorage, opt-in only): wgmr-ms-clinician {version, clinician, clinic, contact}, shared with Med Scheduler;
      rcm-hp-draft:<slug> (fields, marks, notes, pages) when "Keep this draft on this device" is ticked. */
 (function () {
   "use strict";
@@ -116,7 +116,7 @@
     $("#hp-side").innerHTML =
       '<div class="hp-card"><h3>Clinician notes page</h3>' +
       '<label class="chk"><input type="checkbox" id="hp-notes-on"> <span>Add a Clinician notes page at the end</span></label>' +
-      '<p class="small">Every box starts blank. Write only what you have agreed with this patient.</p>' +
+      '<p class="small">Patient boxes start blank unless you chose to keep a handout draft. Saved clinician details can fill from Med Scheduler. Write only what you have agreed with this patient.</p>' +
       '<label for="hp-n-patient">Patient&rsquo;s name</label><input type="text" id="hp-n-patient" data-n="patient" autocomplete="off">' +
       '<div class="row2"><div><label for="hp-n-date">Date</label><input type="date" id="hp-n-date" data-n="date"></div>' +
       '<div><label for="hp-n-next">Next visit</label><input type="text" id="hp-n-next" data-n="next" autocomplete="off"></div></div>' +
@@ -126,7 +126,8 @@
       '<h3 style="margin-top:12px">Your targets</h3><div class="row2">' + t + "</div>" +
       '<label for="hp-n-meds">Medicines to note</label><textarea id="hp-n-meds" data-n="meds"></textarea>' +
       '<label for="hp-n-other">Other notes</label><textarea id="hp-n-other" data-n="other"></textarea>' +
-      '<label class="chk"><input type="checkbox" id="hp-remember"> <span>Remember my name and clinic on this device</span></label></div>' +
+      '<label class="chk"><input type="checkbox" id="hp-remember"> <span>Remember clinician details across handouts and Med Scheduler on this browser</span></label>' +
+      '<p class="small" id="hp-clinician-status" role="status"></p></div>' +
       '<div class="hp-card"><h3>Privacy</h3><p class="small" style="margin-top:0">This page works only in your browser. The handout and everything you add stay on this device; nothing is uploaded.</p>' +
       '<label class="chk"><input type="checkbox" id="hp-keep"> <span>Keep this draft on this device (patient details included). Leave it off on a shared computer.</span></label>' +
       '<button type="button" class="hp-b" id="hp-clear" style="margin-top:8px">Clear everything</button></div>' +
@@ -473,10 +474,36 @@
   });
   $("#hp-notes-on").addEventListener("change", function (e) { S.notesOn = e.target.checked; S.notesTouched = true; changed(); });
   $("#hp-today").addEventListener("click", function () { $("#hp-n-date").value = todayIso(); S.notes = readNotes(); showDate(); changed(); });
-  function saveClinician() { ls("rcm-hp-clinician", JSON.stringify({ clin: $("#hp-n-clin").value, clinic: $("#hp-n-clinic").value })); }
+  var clinicianKey = "wgmr-ms-clinician";
+  function clinicianProfile() {
+    try {
+      var c = JSON.parse(localStorage.getItem(clinicianKey) || "null");
+      return c && c.version === 1 && ["clinician", "clinic", "contact"].every(function (k) { return typeof c[k] === "string"; }) ? c : null;
+    } catch (e) { return null; }
+  }
+  function removeLegacyClinician() {
+    localStorage.removeItem("rcm-hp-remember"); localStorage.removeItem("rcm-hp-clinician");
+  }
+  function saveClinician() {
+    var previous = clinicianProfile();
+    try {
+      localStorage.setItem(clinicianKey, JSON.stringify({ version: 1, clinician: $("#hp-n-clin").value.slice(0, 160),
+        clinic: $("#hp-n-clinic").value.slice(0, 160), contact: previous ? previous.contact.slice(0, 160) : "" }));
+      removeLegacyClinician();
+      $("#hp-clinician-status").textContent = "Clinician details saved for handouts and Med Scheduler on this browser. Patient details are not part of this profile.";
+    } catch (e) {
+      $("#hp-remember").checked = false;
+      $("#hp-clinician-status").textContent = "This browser could not save clinician details. Your entries are still available for this visit.";
+    }
+  }
   $("#hp-remember").addEventListener("change", function (e) {
-    if (e.target.checked) { ls("rcm-hp-remember", "1"); saveClinician(); }
-    else { ls("rcm-hp-remember", null); ls("rcm-hp-clinician", null); }
+    if (e.target.checked) saveClinician();
+    else {
+      try {
+        localStorage.removeItem(clinicianKey); removeLegacyClinician();
+        $("#hp-clinician-status").textContent = "Saved clinician profile removed for handouts and Med Scheduler. Current form entries are kept.";
+      } catch (error) { $("#hp-clinician-status").textContent = "This browser could not remove saved details. Clear this site’s data in browser settings to remove them."; }
+    }
   });
   $("#hp-keep").addEventListener("change", function (e) { if (e.target.checked) saveDraft(); else ls(draftKey, null); });
   $("#hp-clear").addEventListener("click", function () {
@@ -501,9 +528,20 @@
   function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   var pdfjsLib;
   setTool("select");
-  if (ls("rcm-hp-remember") === "1") {
+  var savedClinician = clinicianProfile();
+  if (!savedClinician && ls("rcm-hp-remember") === "1") {
+    try {
+      var legacy = JSON.parse(ls("rcm-hp-clinician") || "null");
+      if (legacy && typeof legacy.clin === "string" && typeof legacy.clinic === "string") {
+        savedClinician = { version: 1, clinician: legacy.clin.slice(0, 160), clinic: legacy.clinic.slice(0, 160), contact: "" };
+        localStorage.setItem(clinicianKey, JSON.stringify(savedClinician)); removeLegacyClinician();
+      }
+    } catch (error) { /* Keep legacy entries available for this visit if storage is unavailable. */ }
+  }
+  if (savedClinician) {
     $("#hp-remember").checked = true;
-    try { var c = JSON.parse(ls("rcm-hp-clinician") || "{}"); $("#hp-n-clin").value = c.clin || ""; $("#hp-n-clinic").value = c.clinic || ""; } catch (e) { /* ignore */ }
+    $("#hp-n-clin").value = savedClinician.clinician.slice(0, 160); $("#hp-n-clinic").value = savedClinician.clinic.slice(0, 160);
+    $("#hp-clinician-status").textContent = "Saved clinician name and clinic restored from the shared browser profile.";
   }
   var draft = null;
   try { draft = JSON.parse(ls(draftKey) || "null"); } catch (e) { draft = null; }

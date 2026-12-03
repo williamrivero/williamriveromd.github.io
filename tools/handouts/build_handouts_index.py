@@ -650,7 +650,7 @@ def prepare_page(rows) -> str:
 <span class="w-tag">Prepare &amp; print</span>
 <h1 id="hp-title">Prepare a handout</h1>
 <p class="w-lead">Fill in the handout, highlight what matters, add notes, stamps and a clinician notes page, choose the pages, then print, save or share it.</p>
-<p class="hp-privacy"><b>Private by design.</b> The handout is opened and changed in this browser only: nothing is uploaded and nothing leaves your device. Once the page and the handout have loaded, the tool keeps working without a signal. Nothing is kept after you close the page unless you tick &ldquo;Keep this draft on this device&rdquo;.</p>
+<p class="hp-privacy"><b>Private by design.</b> The handout is opened and changed in this browser only: nothing is uploaded and nothing leaves your device. Once the page and the handout have loaded, the tool keeps working without a signal. Patient and clinician profiles are saved only when you choose their remember options. Full handout drafts are saved only when you tick &ldquo;Keep this draft on this device&rdquo;.</p>
 </div></section>
 <main class="w-main hp-main" id="hp">
 <noscript><p class="hp-msg">This tool needs JavaScript. You can still <a href="/downloads/">download the handouts</a> and fill them in a PDF app.</p></noscript>
@@ -658,7 +658,8 @@ def prepare_page(rows) -> str:
 <div id="hp-app" hidden></div>
 </main>"""
     tail = (f'<script type="application/json" id="hp-config">{cfg}</script>\n'
-            f'<script defer src="/assets/{js_name()}"></script>')
+            f'<script defer src="/assets/{js_name()}"></script>'
+            '<script defer src="/assets/patient-profile.js?v=1"></script>')
     return finish(bw.shell("downloads/prepare.html", meta, css, body, tail), "downloads/prepare.html", hero=False)
 
 

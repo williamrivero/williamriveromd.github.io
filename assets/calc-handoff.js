@@ -8,7 +8,8 @@
    How it works
    - Fields are found by the library's id-suffix convention:
        <prefix>-age, -sex, -egfr, -height|-ht, -weight, -scr|-creat
-   - Values are stored canonically in localStorage ('wgmr-rx-patient').
+   - Clinical measurements use localStorage ('wgmr-rx-patient'). Age and sex
+     use the separately opted-in demographic profile ('rcm-patient-profile').
    - On load, ONLY EMPTY fields are prefilled — a user's own entry is
      never overwritten — and the calculator is recomputed by firing
      input/change events.
@@ -50,6 +51,26 @@
 
   // ── Prefill empty fields from the stored patient (before binding save) ──────
   var s = read();
+  // Age and sex now use the separate, explicitly opted-in demographic profile.
+  delete s.age; delete s.sex;
+  // Explicitly remembered demographics take precedence over older calculator demographics.
+  // Clinical measurements remain in the calculator store and are not part of this profile.
+  try {
+    var profile = JSON.parse(localStorage.getItem('rcm-patient-profile') || 'null');
+    if (profile && profile.version === 1) {
+      var age = profile.age;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(profile.dob || '')) {
+        var birth = new Date(profile.dob + 'T12:00:00'), today = new Date();
+        if (Number.isFinite(birth.getTime()) && birth <= today) age = String(today.getFullYear()-birth.getFullYear()-((today.getMonth()<birth.getMonth() || (today.getMonth()===birth.getMonth() && today.getDate()<birth.getDate()))?1:0));
+      }
+      if (typeof age === 'string' && /^\d{1,3}$/.test(age)) s.age = age;
+      var sexField = one('select[id$="-sex"]'), sexValue = String(profile.sex || '').toLowerCase();
+      if (sexField && /^(male|female)$/.test(sexValue)) {
+        var sexOption = Array.prototype.find.call(sexField.options,function(o){return String(o.value).toLowerCase()===sexValue || String(o.value).toLowerCase()===(sexValue==='male'?'m':'f');});
+        if(sexOption)s.sex=sexOption.value;
+      }
+    }
+  } catch (error) { /* Invalid or blocked storage must not stop a calculator. */ }
   var filled = 0;
   all('input[id$="-age"]').forEach(function (e) { if (fill(e, s.age)) filled++; });
   all('[id$="-sex"]').forEach(function (e) { if (fill(e, s.sex)) filled++; });
@@ -67,8 +88,7 @@
     if (window.__rcmSampleActive) return; // Includes fields created by a curated sample hook.
 
     var st = read(), was = JSON.stringify(st);
-    var a = mine(one('input[id$="-age"]')); if (a && val(a)) st.age = val(a);
-    var x = mine(one('[id$="-sex"]')); if (x && val(x)) st.sex = val(x);
+    delete st.age; delete st.sex;
     var g = mine(one('input[id$="-egfr"]')); if (g && val(g)) st.egfr = val(g);
     var h = mine(one('input[id$="-height"], input[id$="-ht"]')); if (h && val(h)) st.heightCm = val(h);
     var w = mine(one('input[id$="-weight"]'));
@@ -96,5 +116,10 @@
       d.textContent = '↺ Patient details carried over from a previous calculator — edit any field to update.';
       wrap.insertBefore(d, wrap.firstChild);
     }
+  }
+  // Shared opt-in demographics controls; loaded only on calculators with matching fields.
+  if (one('input[id$="-age"], select[id$="-sex"]') && !document.getElementById('rcm-patient-profile-script')) {
+    var profileScript=document.createElement('script');profileScript.id='rcm-patient-profile-script';
+    profileScript.src='/assets/patient-profile.js?v=1';document.head.appendChild(profileScript);
   }
 })();
