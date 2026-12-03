@@ -10,13 +10,14 @@ function createPlayer(options){
  const request=options.requestFrame||requestAnimationFrame,cancel=options.cancelFrame||cancelAnimationFrame;
  const readY=options.readY||(()=>window.scrollY),writeY=options.writeY||(y=>window.scrollTo({top:y,left:0,behavior:'auto'}));
  const reduced=options.reduced||(()=>false),onState=options.onState||(()=>{}),onFrame=options.onFrame||(()=>{});
- let stops=[],index=0,phase='idle',state='idle',frame=0,origin=0,from=0,duration=0,lastTime=0,hold=0,holdLimit=7000;
+ let stops=[],index=0,phase='idle',state='idle',frame=0,origin=0,from=0,duration=0,lastTime=0,hold=0,holdLimit=7000,currentSpeed=1;
  const ease=t=>t*t*t*(t*(t*6-15)+10); // zero velocity and acceleration at both ends
  const target=()=>Math.max(0,Number(stops[index].y())||0);
  function emit(){onState({state,index,stop:stops[index]||null,phase});}
  function beginTravel(time){
   from=readY();origin=time;lastTime=time;phase='travel';
-  duration=reduced()?0:Math.max(1400,Math.min(5200,Math.abs(target()-from)*2.2));
+  currentSpeed=Math.max(.5,Math.min(3,Number(options.getSpeed?.())||1));
+  duration=reduced()?0:Math.max(1400,Math.min(5200,Math.abs(target()-from)*2.2))/currentSpeed;
   emit();
  }
  function tick(time){
@@ -38,6 +39,17 @@ function createPlayer(options){
   }
   frame=request(tick);
  }
+ function refreshTiming(){
+  const nextSpeed=Math.max(.5,Math.min(3,Number(options.getSpeed?.())||1));
+  if(state==='playing'&&phase==='travel'){
+   const now=options.now?options.now():performance.now(),ratio=currentSpeed/nextSpeed;
+   origin=now-(now-origin)*ratio;duration*=ratio;
+  }else if(state==='playing'&&phase==='hold'){
+   const limit=Number(typeof stops[index].dwell==='function'?stops[index].dwell():stops[index].dwell)||7000;
+   hold*=limit/holdLimit;holdLimit=limit;
+  }
+  currentSpeed=nextSpeed;
+ }
  function pause(){if(state!=='playing')return;state='paused';cancel(frame);frame=0;emit();}
  function start(nextStops){
   cancel(frame);stops=nextStops||options.getStops();index=0;
@@ -45,7 +57,7 @@ function createPlayer(options){
   state='playing';beginTravel(options.now?options.now():performance.now());frame=request(tick);
  }
  function stop(){cancel(frame);frame=0;state='idle';phase='idle';emit();}
- return {start,pause,stop,getState:()=>state};
+ return {start,pause,stop,refreshTiming,getState:()=>state};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={createPlayer,readingDuration};else scope.KidneyJourneyPlayback={createPlayer,readingDuration};
 })(typeof window!=='undefined'?window:this);

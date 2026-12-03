@@ -192,8 +192,9 @@
     },null)?.element||null;
   }
   const paceControl=document.getElementById('journey-reading-pace');
+  const journeySpeed=()=>Number(paceControl.value)||1.5;
   function readingTime(el,study=4000,whole=false){
-    if(whole)return window.KidneyJourneyPlayback.readingDuration(el.textContent,paceControl.value,study);
+    if(whole)return window.KidneyJourneyPlayback.readingDuration(el.textContent,200,study)/journeySpeed();
     // Count the text visible at this stop, rather than charging every screen for the whole section.
     const paragraphs=[...el.querySelectorAll('h1,h2,h3,p,summary,li')].filter(node=>!node.parentElement.closest('p,li,summary'));
     let words=0;
@@ -203,7 +204,7 @@
       const visible=Math.max(0,Math.min(r.bottom,innerHeight-120)-Math.max(r.top,115));
       words+=node.textContent.trim().split(/\s+/).filter(Boolean).length*Math.min(1,visible/r.height);
     });
-    return Math.max(8000,Math.ceil(words/(Number(paceControl.value)||200)*60000)+study);
+    return Math.max(8000,Math.ceil(words/200*60000)+study)/journeySpeed();
   }
   function buildStops(){
     const stops=[];
@@ -235,7 +236,7 @@
   }
   function stopPlayback(){if(player)player.pause();}
   player=window.KidneyJourneyPlayback.createPlayer({
-    getStops:buildStops,reduced:()=>reduced.matches||epaper,
+    getSpeed:journeySpeed,getStops:buildStops,reduced:()=>reduced.matches||epaper,
     onState:({state,stop})=>{
       playing=state==='playing';root.classList.toggle('journey-playing',playing);
       playButton.setAttribute('aria-pressed',String(playing));
@@ -370,6 +371,6 @@
     schedule();
   }
   languageControl.addEventListener('change',setDescriptionLanguage);
-  paceControl.addEventListener('change',()=>{stopPlayback();document.getElementById('development-language-status').textContent='Reading pace updated. Resume the journey when ready.';});
+  paceControl.addEventListener('change',()=>{player.refreshTiming();document.getElementById('development-language-status').textContent='Journey speed: '+paceControl.value+' times. '+(playing?'Journey continues.':'');});
   window.addEventListener('pageshow',schedule);schedule();
 })();

@@ -2669,7 +2669,7 @@ html.lite-mode .scroll-cue::after{animation:none;background:linear-gradient(to b
   }
   body.kp-lora .responsibilities h2 a:hover { color: var(--gold); }
 </style>
-<link rel="stylesheet" href="../assets/kidney-journey.css?v=20261203-native-language">
+<link rel="stylesheet" href="../assets/kidney-journey.css?v=20261203-speed">
 </head>
 <body class="kp-lora">
 
@@ -3125,6 +3125,7 @@ html.lite-mode .scroll-cue::after{animation:none;background:linear-gradient(to b
 <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false"><span class="sound-label">Sound off</span></button>
 <button id="journey-fullscreen" type="button" aria-pressed="false" aria-label="Enter fullscreen" title="Enter fullscreen"><span aria-hidden="true">⛶</span></button>
 <label class="journey-language-native" title="Choose the language for development descriptions"><span class="journey-playback-status">Development description language</span><select id="development-language" aria-label="Development description language"><option value="en">ENG</option><option value="fil">TAG</option><option value="ceb">CEB</option><option value="pam">KAP</option></select></label>
+<label class="journey-speed-native" title="Journey speed"><span>Speed</span><select id="journey-reading-pace" aria-label="Journey speed"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.5" selected>1.5×</option><option value="2">2×</option><option value="3">3×</option></select></label>
 <button class="cinema-toggle" id="cinema-btn" type="button" aria-pressed="false"><span id="cinema-label">Start journey</span></button>
 </div>
 <main>
@@ -3167,7 +3168,7 @@ html.lite-mode .scroll-cue::after{animation:none;background:linear-gradient(to b
 
     <div class="journey-preferences container" aria-label="Journey reading preferences">
 
-<label>Reading pace <select id="journey-reading-pace"><option value="160">Take your time</option><option value="200" selected>Comfortable</option><option value="240">Brisk</option></select></label>
+
 <p>Use the language button in the bottom bar for development descriptions. Medical names stay in English. The journey gives you time to read and look at each image. Pause whenever you like.</p>
 <span id="development-language-status" class="journey-playback-status" role="status"></span>
 </div>
@@ -3539,9 +3540,9 @@ html.lite-mode .scroll-cue::after{animation:none;background:linear-gradient(to b
   <div>An immersive feature page · renalcarematters.com</div>
 </footer>
 
-<script src="../assets/kidney-journey-playback.js?v=20261203-native-language" defer></script>
-<script src="../assets/kidney-development-languages.js?v=20261203-native-language" defer></script>
-<script src="../assets/kidney-journey.js?v=20261203-native-language" defer></script>
+<script src="../assets/kidney-journey-playback.js?v=20261203-speed" defer></script>
+<script src="../assets/kidney-development-languages.js?v=20261203-speed" defer></script>
+<script src="../assets/kidney-journey.js?v=20261203-speed" defer></script>
 
 
 <button class="print-btn" onclick="window.print()" aria-label="Print this guide">
