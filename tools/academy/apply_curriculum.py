@@ -114,6 +114,14 @@ def main():
     css=hashed('academy-curriculum.css')
     source=(A/'index.html').read_text();head=source[:source.index('</head>')+7]
     head=sub_meta(head,'Custom Academy Curriculum | Renal Care Academy','Create and share a custom Academy curriculum with automatic reading requirements, module quizzes, a custom final test and a certificate.','https://renalcarematters.com/academy/custom-curriculum')
+    og_path=ROOT/'images/og/academy/custom-curriculum.jpg'
+    og_hash=hashlib.sha256(og_path.read_bytes()).hexdigest()[:10]
+    og_url='https://renalcarematters.com/images/og/academy/custom-curriculum.'+og_hash+'.jpg'
+    og_copy=og_path.with_name('custom-curriculum.'+og_hash+'.jpg')
+    if not og_copy.exists():og_copy.write_bytes(og_path.read_bytes())
+    head=re.sub(r'(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(">)',lambda m:m[1]+og_url+m[2],head)
+    head=re.sub(r'(<meta property="og:image:alt" content=")[^"]*(">)',r'\g<1>Custom Curriculum Builder — Renal Care Academy\g<2>',head)
+    head=head.replace('</head>','<meta name="twitter:image:alt" content="Custom Curriculum Builder — Renal Care Academy">\n</head>')
     header=re.search(r'<header\b.*?</header>',source,re.S).group(0)
     # Reuse the Academy's house Appearance trigger; theme.js supplies its shared panel.
     appearance=re.search(r'<div class="float-controls no-print">.*?</div>',source,re.S).group(0)
