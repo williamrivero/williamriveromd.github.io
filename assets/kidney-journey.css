@@ -1,3 +1,6 @@
+/* Self-hosted description font; display headings retain Lora. */
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/atkinson-hyperlegible/regular.ttf') format('truetype')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/atkinson-hyperlegible/bold.ttf') format('truetype')}
 /* Module 0: a lightweight, scroll-directed living architecture. */
 html{scroll-padding-top:110px;scroll-behavior:smooth}
 body.kp-lora{--bg-0:#06111e;--bg-1:#0a1b2b;--ink:#eff4ed;--ink-mid:#b3c5c8;--ink-low:#91a8af;--gold:#decaa0;--gold-soft:rgba(222,202,160,.10);--cyan:#8bd1c8;--teal-light:#8bd1c8;--line:rgba(170,203,209,.18);background:#06111e!important;color:var(--ink)!important;cursor:auto;isolation:isolate}
@@ -256,3 +259,12 @@ html.journey-finger .journey-mote{opacity:0}
 html.motion-paused .process-particle{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.process-particle{animation:none;opacity:.5;transform:translate(var(--mx),var(--my))}.cap-title,.cap-body{transition:none}.is-invited .cap-title,.is-invited .cap-body{transform:none}.is-guided-panel .cap-sound,.journey-finger-shape{animation:none}}
 @media print{.cap-sound,.process-flow{display:none!important}}
+
+/* Approved option B: readable description text, with the original serif titles. */
+body.kp-lora main :is(.act-copy,.act-takeaway,.hero-sub,.origins-lede,.origins-handoff p,.atlas-intro,.development-plates figcaption p,.cap-body,.more-body,.kp-lede,.kp-deeper p,.dec-body,.fails-intro,.resp-intro,.faq-body p,.kp-numbers p,.egfr-lede){font-family:'Atkinson Hyperlegible',Arial,sans-serif!important;font-weight:400;letter-spacing:0;line-height:1.7!important;color:#d4dfe0!important;text-align:left}
+body.kp-lora .act-copy{font-size:clamp(18px,1.65vw,21px)!important;max-width:62ch}
+body.kp-lora main :is(.origins-lede,.origins-handoff p,.atlas-intro,.development-plates figcaption p,.cap-body,.more-body,.kp-lede,.kp-deeper p,.dec-body,.fails-intro,.resp-intro,.faq-body p,.kp-numbers p,.egfr-lede){font-size:clamp(17px,1.5vw,20px)!important}
+body.kp-lora .act-takeaway{font-size:16px!important}
+@media(max-width:760px){body.kp-lora .act-copy{font-size:18px!important;line-height:1.65!important}.journey-ready:not(.journey-reading) .journey-story{max-height:calc(100svh - 250px);overflow-y:auto;scrollbar-width:thin}}
+html[data-theme=epaper] body.kp-lora main :is(.act-copy,.act-takeaway,.hero-sub,.origins-lede,.origins-handoff p,.atlas-intro,.development-plates figcaption p,.cap-body,.more-body,.kp-lede,.kp-deeper p,.dec-body,.fails-intro,.resp-intro,.faq-body p,.kp-numbers p,.egfr-lede){color:#183340!important}
+@media print{body.kp-lora main p{color:#142b39!important}}
