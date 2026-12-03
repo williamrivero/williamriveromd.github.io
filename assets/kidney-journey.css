@@ -202,3 +202,9 @@ html.journey-playing .journey-focus{opacity:var(--focus-strength,1)}
 .journey-focus{border-radius:14px;border:0;border-left:2px solid #ead9a978;background:linear-gradient(90deg,#e9d7a811,#c8e7ce05 75%,transparent);box-shadow:0 0 24px #dccd9a09}
 
 .journey-preferences{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:end;padding-block:20px 40px}.journey-preferences label{display:grid;gap:8px;font:500 13px/1.5 Manrope,sans-serif;color:#c8d8d7}.journey-preferences select{min-height:44px;padding:9px 30px 9px 12px;color:#e4e6d6;background:#102735;border:1px solid #35515e;border-radius:8px;font:inherit}.journey-preferences p{flex-basis:100%;font:400 13px/1.7 Manrope,sans-serif!important;max-width:65ch;margin:0!important}.journey-preferences select:focus-visible{outline:2px solid #acd6ca;outline-offset:3px}
+
+.journey-preferences label[hidden]{display:none!important}
+/* Match the patient-guide language circle while keeping it clear of journey controls. */
+body.kp-lora .rcm-lf-main{background:#1a2535;color:#e2b95f;border-color:#ffffff2e;box-shadow:0 6px 20px #0005}
+body.kp-lora .rcm-lf-solo{right:24px;bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+@media(max-width:600px){body.kp-lora .rcm-lf-solo{right:12px;bottom:calc(118px + env(safe-area-inset-bottom,0px))}}

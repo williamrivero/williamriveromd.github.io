@@ -369,7 +369,18 @@
     document.getElementById('development-language-status').textContent='Development descriptions: '+languageControl.selectedOptions[0].textContent+'. Journey paused; press Resume journey when ready.';
     schedule();
   }
-  languageControl.addEventListener('change',setDescriptionLanguage);
+  // Reuse the exact floating ENG/TAG/CEB/KAP widget used by the patient guides.
+  // Hidden adapter chips keep its existing synchronization contract intact.
+  const languageChips=document.createElement('div');languageChips.hidden=true;
+  const languageCodes=[['en','en'],['tl','fil'],['ceb','ceb'],['kap','pam']];
+  function syncLanguageChips(){languageCodes.forEach(([code,value])=>document.getElementById('glb-'+code)?.classList.toggle('active',languageControl.value===value));}
+  languageCodes.forEach(([code,value])=>{
+    const chip=document.createElement('button');chip.id='glb-'+code;chip.type='button';chip.textContent=value;
+    chip.classList.toggle('active',value===languageControl.value);
+    chip.addEventListener('click',()=>{languageControl.value=value;setDescriptionLanguage();syncLanguageChips();});languageChips.appendChild(chip);
+  });
+  document.body.appendChild(languageChips);
+  languageControl.addEventListener('change',()=>{setDescriptionLanguage();syncLanguageChips();});
   paceControl.addEventListener('change',()=>{stopPlayback();document.getElementById('development-language-status').textContent='Reading pace updated. Resume the journey when ready.';});
   window.addEventListener('pageshow',schedule);schedule();
 })();
