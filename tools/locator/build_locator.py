@@ -314,7 +314,6 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 <meta name="twitter:title" content="Find Kidney Care">
 <meta name="twitter:description" content="{html.escape(DESC)}">
 <meta name="twitter:image" content="{SITE}/{og}">
-<link rel="preload" href="/kidney-care/data/{data_name}" as="fetch" type="application/json" crossorigin>
 <script type="application/ld+json">{jsonld}</script>"""
     import hero_title
     tcss = f'<style id="hx-title-css">{hero_title.css("kidney-care/index.html")}</style>\n'

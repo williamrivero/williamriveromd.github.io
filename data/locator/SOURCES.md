@@ -203,3 +203,28 @@ source and terms; boundaries can lag new PSGC names. Exact normalized municipali
 and province matches only; ambiguous matches are reported. Invalid points fall
 back to a municipality land centroid/interior point with approximate precision,
 never an inferred building location. See `tools/locator/audit_coordinates.py`.
+
+### Round 4 follow-up — final rendered coordinate review (2026-12-03)
+
+Offline inputs: the supplied `population/areas_full.geojson` and
+`population/cod_ab/phl_admin3.shp` (OCHA HDX COD-AB Philippines, NAMRIA/PSA,
+CC BY-IGO; see the population source audit). No new network data or coastline
+was obtained. These are polygon containment checks, not entrance verification;
+small islands/reefs may differ from the basemap. All national regions and all
+facility types are checked using the coordinates actually emitted in the compact
+regional payloads, lazy details, HD/Z file, and assistance shards.
+
+`coordinate-fixes.json` stores approximate polygon-reviewed anchors keyed by
+stable ID, applied by every data builder. An invalid point uses a pole of
+inaccessibility on the principal land component intersected with its stated
+municipality; coordinates are tested again after five-decimal rounding. For
+municipality-level fallbacks, a detached-islet anchor is also replaced with a
+principal-land point. Barangay, street, and precisely located points on valid
+land retain their existing positions. No source address or source spelling is
+changed, and no fallback is represented as an exact facility location.
+
+The national-assistance builder's offline `financial-assistance/approved-points.json`
+is a transcription of the 25 already published/audited GeoJSON coordinates and
+OSM provenance from the previous shards (snapshot 2026-12-02). It adds no new
+locations or contact information. It prevents absent local Nominatim response
+cache files from silently removing existing reviewed offices during regeneration.

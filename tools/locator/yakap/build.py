@@ -2,6 +2,7 @@
 """Build the YAKAP full dataset and compact index; --check never writes."""
 import sys
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
+from coordinate_fixes import apply_coordinate_fix
 from compact import outputs, report, obsolete
 from build_locator_data import tcase
 import argparse
@@ -33,6 +34,7 @@ def build():
         if r['x'] is not None:assert 116 <= r['x'] <= 127 and 4 <= r['y'] <= 22
         assert 1 <= r['source_page'] <= source['pages']
     for record in records:
+        apply_coordinate_fix(record)
         record['source_spelling'] = {k:record[k] for k in ('n','a','c','p','r','phone','email')}
         for k in ('n','a','c','p','r'):
             record[k] = tcase(record[k]) if record[k] is not None else None

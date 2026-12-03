@@ -21,6 +21,7 @@ Output:
 """
 import csv, datetime as dt, gzip, hashlib, json, re, sys, unicodedata
 from pathlib import Path
+from coordinate_fixes import apply_coordinate_fix
 from check_address_overrides import load_overrides, apply_address
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -276,6 +277,7 @@ def build_z(rows, clinics, id_map, overrides, addresses):
                 c["v"] = o["verified"]
         if o:
             c["k"] = o.get("note") or friendly(o.get("tag", ""))
+        apply_coordinate_fix(c, clinic=True)
         apply_address(c, addresses)
         assert c["q"] in PRECISIONS and 4 < c["y"] < 22 and 116 < c["x"] < 127, (zid, c)
         if not c["s"]:
@@ -337,6 +339,7 @@ def main():
                     c["v"] = o.get("verified", "web search")
                 c.pop("ps", None)
             c["k"] = o.get("note") or friendly(o.get("tag", ""))
+        apply_coordinate_fix(c, clinic=True)
         apply_address(c, addresses)
         assert c["q"] in PRECISIONS, (c["id"], c["q"])
         assert 4 < c["y"] < 22 and 116 < c["x"] < 127, (c["id"], c["y"], c["x"])

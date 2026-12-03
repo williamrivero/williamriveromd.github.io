@@ -5,6 +5,9 @@ Nominatim requests are serial, spaced >=1.1 s, with the required User-Agent.
 Every HTTP response (including errors) is cached; failures are never retried
 automatically. No locality centroid is published as an office/hospital point.
 """
+import sys
+sys.path.insert(0,str(__import__("pathlib").Path(__file__).resolve().parents[1]))
+from coordinate_fixes import reviewed_fixes
 import argparse
 import hashlib
 import json
@@ -64,6 +67,8 @@ def main():
     records = json.loads((HERE / 'records.json').read_text())
     clinics = json.loads(next((ROOT / 'kidney-care/data').glob('fdc.*.json')).read_text())
     byid = {c['id']: c for c in clinics['c'] + clinics['z']}
+    approved_path=ROOT/'data/locator/financial-assistance/approved-points.json'
+    approved={p['id']:p for p in json.loads(approved_path.read_text())} if approved_path.exists() else {}
     shards, badges, excluded = {}, {}, []
     counts = dict(dswd=0, pcso=0, malasakit=0)
     for row in records:
@@ -94,6 +99,9 @@ def main():
                 break
             if found:
                 break
+        if not found and row['id'] in approved:
+            point=approved[row['id']]
+            found=dict(lon=point['x'],lat=point['y'],category='highway' if 'street' in point['precision'].lower() else 'office',**point['geocode'])
         if not found:
             excluded.append({'id': row['id'], 'name': row['name'], 'reason': 'No acceptable cached geocode'})
             continue
@@ -102,6 +110,10 @@ def main():
         row['geocode'] = {'osm_type': found.get('osm_type'), 'osm_id': found.get('osm_id'), 'display_name': found.get('display_name')}
         del row['queries']
         del row['approved_osm']
+        fallback=reviewed_fixes().get(row['id'])
+        if fallback:
+            x,y=fallback['x'],fallback['y']
+            row['precision']='Approximate municipality land interior point; office entrance not verified'
         key = f'{math.floor(x)}-{math.floor(y)}'
         feature = {'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [x, y]}, 'properties': row}
         shards.setdefault(key, []).append(feature)
@@ -125,7 +137,7 @@ def main():
     write(HERE / 'excluded.json', excluded)
     keep = {s['file'] for s in index} | {'manifest.json'}
     for path in OUT.glob('*.json'):
-        if path.name not in keep:
+        if path.name not in keep and not path.name.startswith('assistance-index.'):
             path.unlink()
     print(json.dumps({'counts': counts, 'shards': len(shards), 'excluded': len(excluded)}))
 

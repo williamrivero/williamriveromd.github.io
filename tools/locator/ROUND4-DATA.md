@@ -28,3 +28,29 @@ The current matcher is exercised read-only by `test_search_scope.cjs`. For a
 recognized geographic query, restrict matches to municipality/province/region;
 rank city/province first using `locationRank`. The source spelling is also in
 `source_spelling` on details, and original builder inputs remain unchanged in case.
+
+## Round 4 follow-up: final rendered pins
+
+Use `audit_rendered_coordinates.py --population <population-folder> --reports
+/tmp/locator-r4-reports --fix`, then run the HD, YAKAP, GAMOT, local-assistance,
+and national-assistance data builders. Never run the page builder as part of this
+workflow; notify the page owner when the fingerprinted HD filename changes.
+`data/locator/coordinate-fixes.json` retains offline reviewed anchors by stable
+ID. All five builders apply it. Verified phone-confirmed address updates take
+precedence in the HD/PD/transplant builder. Fallbacks are approximate, never
+building locations. No personal confirmation fields are emitted.
+
+The audit reads the actual compact national/region coordinates and cross-checks
+lazy details after five-decimal rounding, plus the final HD/PD/transplant and
+assistance shards. It fails unresolved municipality matches in
+`test_rendered_coordinates.py --population <population-folder>`.
+It uses the supplied full-resolution PSA/HDX land mask and admin3 polygons.
+For an invalid fallback, use the pole of inaccessibility on the largest land
+component intersected with its municipality, and validate again after rounding.
+A MultiPolygon representative point can sit on a tiny detached islet: uncertain
+anchors on those components move to the principal land component too. This is
+a conservative navigation anchor, not evidence of the facility's street address.
+No independent coastline is supplied in the population directory; reefs and
+small islands present in HDX may be absent on the basemap. Cluster bubbles are
+computed averages and are not facility coordinates; their positions are outside
+this data-only regression contract.

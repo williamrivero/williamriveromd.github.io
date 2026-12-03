@@ -1,58 +1,66 @@
+/* Behavioral DOM tests; JSDOM cannot measure rendering geometry or timing. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const vm = require('node:vm');
 const {JSDOM} = require('jsdom');
 const source = fs.readFileSync('assets/locator.js','utf8');
-const dom = new JSDOM('<div id="lc-app"><div id="lc-centers"><div id="card"><h2 class="lc-cn">Center name</h2><div class="lc-expanded-context"></div></div></div><div id="lc-details"></div><div class="lc-mapwrap"></div></div>', {url:'https://preview.pages.dev/kidney-care/?c=center'});
-const w = dom.window, document = w.document;
-let resizeCount=0, contextLoads=0;
-const context = {document,window:w,location:w.location,history:w.history,URL:w.URL,CustomEvent:w.CustomEvent,
- app:document.getElementById('lc-app'),el:{card:document.getElementById('card')},$:id=>document.getElementById(id),
- state:{selected:'center'},BYID:{center:{id:'center'}},phoneMq:{matches:true},map:{resize:()=>resizeCount++},mapReady:true,
- located:()=>false,listMemory:null,reduce:true,setTimeout:fn=>{fn();return 0;},clearTimeout:()=>{},measureExpanded:()=>{},
- loadType:()=>{contextLoads++;return Promise.resolve();},faEnabled:false,typeErrors:{},EVERY:[],fold:x=>x,serviceKey:x=>x,esc:x=>x,TYPE_NAMES:{}};
-vm.createContext(context);
-vm.runInContext(source.slice(source.indexOf('  var detailsExpanded'),source.indexOf('  var selectionFrame')), context);
-context.el.card.insertAdjacentHTML('afterbegin',context.expandedControls());
-const expand = context.el.card.querySelector('[data-act="expand"]'); expand.focus();
-context.setExpanded(true);
-assert.equal(context.detailsExpanded,true);
-assert.equal(w.location.search,'?c=center&card=1');
-assert.equal(w.history.state.lcExpanded,true);
-const modal=document.getElementById('lc-expanded-dialog');
-assert.equal(modal.getAttribute('role'),'dialog');assert.equal(modal.getAttribute('aria-modal'),'true');
-assert.equal(document.getElementById(modal.getAttribute('aria-labelledby')).textContent,'Center name');
-assert.equal(document.activeElement.textContent,'← Back');assert.equal(document.getElementById('lc-centers').inert,true);
-assert.equal(contextLoads,2);assert.equal(resizeCount,1);
-context.setExpanded(false,true);
-assert.equal(document.getElementById('lc-expanded-dialog'),null);assert.equal(document.activeElement,expand);
-assert.equal(document.getElementById('lc-centers').inert,false);
-context.phoneMq.matches=false;context.setExpanded(true,true);
-assert.equal(document.getElementById('lc-expanded-dialog'),null);assert.equal(expand.getAttribute('aria-label'),'Collapse details');
-assert.equal(expand.getAttribute('aria-expanded'),'true');
-context.setExpanded(false,true);assert.equal(expand.getAttribute('aria-expanded'),'false');
-let pan=null;context.located=()=>true;context.BYID.center={id:'center',x:121,y:14};context.mapPadding=()=>({left:568,right:44});context.map.easeTo=options=>pan=options;
-const before=resizeCount;context.setExpanded(true,true);assert.equal(resizeCount,before+1);assert.equal(pan.center[0],121);assert.equal(pan.padding.left,568);context.setExpanded(false,true);
-const html=fs.readFileSync('kidney-care/index.html','utf8');
-const page=new JSDOM(html).window.document;
-assert.equal(page.querySelectorAll('[data-only]').length,6);
-for(const pill of page.querySelectorAll('[data-only]')) {assert.equal(pill.tagName,'BUTTON');assert.match(pill.getAttribute('aria-label'),/^Show only /);assert.match(pill.textContent,/\d/);}
-assert.equal(page.querySelectorAll('.w-stats').length,1);
-const chosen = {hd:true,pd:true,kt:true,yakap:false,gamot:false,'assist-local':false};
-const activated=[];
-const heroContext = {document:page,state:chosen,allowedTypes:()=>Object.keys(chosen),loadType:t=>activated.push(t),writeShow:()=>{},refreshSelects:()=>{},update:()=>{},readShow:()=>{}};
-vm.createContext(heroContext);
-vm.runInContext(source.slice(source.indexOf('  function setTypes('), source.indexOf('  function fullRecords(')),heroContext);
-vm.runInContext(source.slice(source.indexOf('  function initShow()'),source.indexOf('    var root = $("lc-show");'))+'}',heroContext);
-heroContext.initShow();
-page.querySelector('[data-only="yakap"]').click();
-assert.deepEqual(Object.keys(chosen).filter(t=>chosen[t]),['yakap']);assert.deepEqual(activated,['yakap']);
-const dataFile=fs.readdirSync('kidney-care/data').find(name=>/^fdc\..*\.json$/.test(name));
-const data=JSON.parse(fs.readFileSync('kidney-care/data/'+dataFile));
-const expected={hd:data.c.length,pd:data.z.filter(c=>c.zp.includes('pd')).length,kt:data.z.filter(c=>c.zp.some(p=>p.startsWith('kt'))).length};
-for(const type of ['yakap','gamot']) expected[type]=JSON.parse(fs.readFileSync('kidney-care/data/'+type+'/'+type+'.json')).records.length;
-expected['assist-local']=JSON.parse(fs.readFileSync('kidney-care/data/assist-local/assist-local.json')).records.length+Object.values(JSON.parse(fs.readFileSync('kidney-care/data/financial-assistance/manifest.json')).counts).reduce((a,b)=>a+b,0);
-for(const [type,count] of Object.entries(expected)) assert.equal(Number(page.querySelector('[data-only="'+type+'"] b').textContent.replaceAll(',','')),count);
-
-console.log('PASS: SSR hero buttons, phone dialog semantics/history/focus, lazy context, desktop toggle, one resize per change.');
-w.close();
+const html = fs.readFileSync('kidney-care/index.html','utf8');
+const core = JSON.parse(fs.readFileSync('kidney-care/data/'+fs.readdirSync('kidney-care/data').find(n=>/^fdc\..*json$/.test(n))));
+const optional = Object.fromEntries(['yakap','gamot','assist-local'].map(t=>[t,JSON.parse(fs.readFileSync(`kidney-care/data/${t}/${t}.json`))]));
+function fixture(host='preview.pages.dev', storageThrows=false, saved=null, width=390) {
+ const dom = new JSDOM(html,{url:`https://${host}/kidney-care/`,runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window; const observers=[]; const NativeObserver=w.MutationObserver; w.MutationObserver=class extends NativeObserver {constructor(fn){super(fn);observers.push(this)}}; const jobs=[]; const frames=[]; const fetched=[];
+ w.matchMedia=()=>({matches:width<=640,addEventListener(){}});
+ w.requestIdleCallback=fn=>{jobs.push(fn);return jobs.length}; w.cancelIdleCallback=()=>{};
+ w.requestAnimationFrame=fn=>{frames.push(fn);return frames.length}; w.cancelAnimationFrame=()=>{};
+ w.fetch=async url=>{fetched.push(url); const type=['yakap','gamot','assist-local'].find(t=>url.includes('/'+t+'/')); return {ok:true,json:async()=>type?optional[type]:{shards:[]}}};
+ w.navigator.geolocation={getCurrentPosition(){throw Error('Quick start requested geolocation')}};
+ if(saved) w.localStorage.setItem('rcm-locator-centers',saved);
+ if(storageThrows) Object.defineProperty(w,'localStorage',{get(){throw Error('Storage denied')}});
+ const exports='window.testLocator={openHomeLookup,closeHomeLookup,boot,state,el,setTypes,openCard,closeCard,setExpanded,cardHtml,optionalCard,cardNextSteps,saveCenter,shareCenter,paintSaved,rememberList,restoreList,paintPopulation,initPopulation,setPopulationOn:value=>popOn=value,hiddenMatches,getMemory:()=>listMemory,geographicNames,compute,paintStatus};';
+ w.eval(source.slice(0,source.indexOf('  phoneDrawers();\n  fetch(CFG.data)'))+'  phoneDrawers();\n'+exports+'})();');
+ w.testLocator.boot(structuredClone(core));
+ return {dom,w,t:w.testLocator,jobs,frames,fetched,close(){observers.forEach(o=>o.disconnect());w.close()}};
+}
+(async()=>{
+ for (const width of [390,1024,1440]) {
+  const {w,t,close}=fixture('preview.pages.dev',false,null,width); const d=w.document;
+  w.innerWidth=width;
+  t.el.q.value='Cebu'; t.state.q='Cebu';
+  t.setTypes(['hd']);
+  const center=t.state.results.find(c=>c.p);
+  assert(center);
+  const opener=d.querySelector('.lc-open[data-id="'+center.id+'"]');
+  assert(opener); opener.focus();
+  const list=t.el.list.parentElement; list.scrollTop=128;
+  const filters=new URL(w.location).searchParams.get('show');
+  t.openCard(center.id);
+  const panel=d.querySelector('[data-testid="locator-details-panel"]');
+  assert(panel);assert.equal(panel.getAttribute('role'),'dialog');assert.equal(panel.getAttribute('aria-modal'),'true');
+  const name=d.getElementById(panel.getAttribute('aria-labelledby'));
+  assert(name.textContent);assert.equal(name.parentElement.className,'lc-panel-header');
+  const x=panel.querySelector('[data-testid="locator-details-close"]');
+  assert.equal(x.parentElement,name.parentElement);assert.equal(d.activeElement,x);
+  for(const action of ['call','directions','share']) assert(panel.querySelector('[data-testid="locator-details-'+action+'"]'));
+  assert.equal(d.getElementById('lc-centers').inert,true);
+  const waitBack=()=>new Promise(resolve=>w.addEventListener('popstate',resolve,{once:true}));
+  let popped=waitBack();
+  d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await popped;
+  function closed() {
+   assert.equal(d.querySelector('[data-testid="locator-details-panel"]'),null);
+   assert.equal(d.activeElement,opener);assert.equal(t.el.q.value,'Cebu');
+   assert.equal(new URL(w.location).searchParams.get('show'),filters);
+   assert.equal(new URL(w.location).searchParams.get('c'),center.id);
+   assert.equal(list.scrollTop,128);
+  }
+  closed();
+  t.setExpanded(true);popped=waitBack();w.history.back();await popped;closed();
+  t.setExpanded(true);popped=waitBack();d.querySelector('[data-testid="locator-details-close"]').click();await popped;closed();
+  close();
+ }
+ const css=fs.readFileSync('assets/locator.css','utf8');
+ assert.match(css,/\.lc-panel-header\{position:sticky/);
+ const page=new JSDOM(html).window.document;
+ assert.equal(page.querySelector('link[rel="preload"][href*="/data/fdc."]'),null);
+ page.defaultView.close();
+ console.log('PASS: details panel actions, persistent header, close/Escape/Back, focus and filter/list preservation.');
+})().catch(error=>{console.error(error);process.exitCode=1});

@@ -913,9 +913,12 @@
       modal.querySelectorAll('[id]').forEach(function(node) { node.id = "expanded-" + node.id; });
       modal.querySelector('.lc-cn').id = "lc-expanded-name";
       modal.querySelectorAll('.lc-cardtop,.lc-expand-tools').forEach(function(node) { node.remove(); });
+      var header = document.createElement("header"); header.className = "lc-panel-header";
+      header.append(modal.querySelector('.lc-cn'), modal.querySelector('.lc-panel-close'));
+      modal.prepend(header);
       app.appendChild(modal); $("lc-centers").inert = true; $("lc-details").inert = true; document.querySelector(".lc-mapwrap").inert = phoneMq.matches;
       modal.querySelectorAll('.lc-call,.lc-directions,[data-act="share"]').forEach(function(node) { node.remove(); });
-      modal.querySelector('.lc-cn').insertAdjacentHTML('afterend', panelActions(BYID[state.selected]));
+      header.insertAdjacentHTML('afterend', panelActions(BYID[state.selected]));
       el.card.hidden = true;
       modal.querySelector("button").focus();
     } else { $("lc-centers").inert = false; $("lc-details").inert = false; document.querySelector(".lc-mapwrap").inert = false; }

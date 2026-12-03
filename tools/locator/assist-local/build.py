@@ -5,6 +5,9 @@ Run with python3.13; --check validates sources and byte-compares generated files
 Full payload: {meta, records, lookup}; index payload: compact [id,name,city,type] rows.
 Null published fields must be rendered as “Not published.” by the consuming UI.
 """
+import sys
+sys.path.insert(0,str(__import__("pathlib").Path(__file__).resolve().parents[1]))
+from coordinate_fixes import apply_coordinate_fix
 import argparse
 from collections import Counter
 import json
@@ -62,7 +65,8 @@ def build():
    published_service_count=sum(r['svc']=='published' for r in offices),
    mapped_count=sum(r['x'] is not None for r in offices),
    note='Partial office listing; eligibility remains subject to office assessment.' if offices else 'No office verified in this extract. This does not mean assistance is unavailable.'))
- precision={'p':sum(r['pr']=='p' for r in rows),'a':0,'null':sum(r['pr'] is None for r in rows)}
+ for row in rows:apply_coordinate_fix(row)
+ precision={'p':sum(r['pr']=='p' for r in rows),'a':sum(r['pr']=='a' for r in rows),'null':sum(r['pr'] is None for r in rows)}
  covered=sum(bool(l['offices']) for l in lookup)
  meta=dict(type='assist-local',title='Local financial-assistance offices',
   source_name="Official LGU service pages and Citizen's Charters; cached PSGC-derived pilot list; OpenStreetMap",

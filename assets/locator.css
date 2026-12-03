@@ -682,3 +682,11 @@ html[data-rc-wide="1"] :is(.atl-tab,.atl-x,.atl-drw button,.atl-drw a,.atl-drw i
 @media(max-width:640px){#lc-app .lc-expanded-dialog{position:fixed;inset:0;width:100%;height:100dvh;max-height:100dvh;padding:max(12px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}}
 #lc-app .lc-panel-actions{display:flex;flex-wrap:wrap;gap:8px;clear:both;margin:12px 0}
 #lc-app .lc-panel-actions .lc-btn{flex:1;min-height:44px;text-align:center;padding:10px;box-sizing:border-box}
+
+/* Keep the name and dismissal target together throughout panel scrolling. */
+#lc-app .lc-panel-header{position:sticky;top:-16px;z-index:3;display:flex;align-items:flex-start;gap:12px;margin:-16px -20px 0;padding:16px 20px 12px;background:var(--card);border-bottom:1px solid var(--border,#ddd)}
+#lc-app .lc-panel-header .lc-cn{flex:1;min-width:0;margin:0}
+#lc-app .lc-panel-header .lc-panel-close{position:static;float:none;flex:0 0 44px;width:44px;height:44px;padding:0;line-height:1}
+@media(max-width:640px){
+ #lc-app .lc-panel-header{top:calc(-1 * max(12px,env(safe-area-inset-top,0px)));margin:calc(-1 * max(12px,env(safe-area-inset-top,0px))) -16px 0;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+}
