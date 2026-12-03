@@ -17,6 +17,7 @@ const context = {driveModule:null,document,map,state,CFG:{driveTime:'https://til
  isDark:()=>document.documentElement.dataset.theme==='dark',topLayers:()=>top++,setOverlayCredit:(key,value)=>{assert.equal(key,'drive');credit=value;},measureExpanded:()=>{},
  fetch:()=>{throw Error('Unexpected network request');}};
 const source = fs.readFileSync('assets/locator.js','utf8');
+context.queueMapWrite=(key,fn)=>fn(); context.stats={setFilter:0};
 vm.createContext(context);
 vm.runInContext(source.slice(source.indexOf('  // Drive-time archive'),source.indexOf('  // POPCEN overlay:')),context);
 context.window.RCMLocatorDrive=vm.runInNewContext(fs.readFileSync('assets/locator-drive.js','utf8')+';window.RCMLocatorDrive',{window:{},document});

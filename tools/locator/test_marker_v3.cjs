@@ -10,13 +10,13 @@ for(const m of palette.markers){const t=aliases[m.type]||m.type;assert.equal(ctx
 for(const theme of ['light','dim','dark','epaper']){
  shade=theme;
  for(const t of ctx.spriteTypes()){
-  const svg=ctx.spriteSvg(t,false);assert(svg.includes('width="144" height="144" viewBox="0 0 48 48"'));assert(!/https?:\/\/(?!www.w3.org)/.test(svg));
+  const svg=ctx.spriteSvg(t,false);assert(svg.includes('width="96" height="96" viewBox="0 0 48 48"'));assert(!/https?:\/\/(?!www.w3.org)/.test(svg));
   if(theme==='epaper'){assert(!svg.includes('linearGradient'));assert(!svg.includes('#299FE5'));assert(svg.includes('stroke="black"'));}
  }
 }
 shade='light';const payload=ctx.spriteTypes().flatMap(t=>[ctx.spriteSvg(t,false),ctx.spriteSvg(t,true)]).join('');
 const bytes=zlib.gzipSync(payload).length;assert(bytes<30*1024);
-assert(source.includes('"icon-anchor": "bottom", "icon-size": 1'));assert(source.includes('{pixelRatio:3}'));assert(source.includes('element:selectedElement,anchor:"bottom"'));
+assert(source.includes('"icon-anchor": "bottom", "icon-size": 1'));assert(source.includes('{pixelRatio:2}'));assert(source.includes('element:selectedElement,anchor:"bottom"'));
 assert(source.includes('Promise.all(spriteTypes(true).flatMap'));assert(source.includes('encodeURIComponent(spriteSvg(type,hollow))'));
 assert(css.includes('transform-origin:50% 100%'));assert(css.includes('html[data-shade=epaper] .lc-selected-marker *{animation:none!important}'));assert(css.includes('@media(prefers-reduced-motion:reduce){.lc-selected-marker *{animation:none!important}'));
 cp.execFileSync('python3',['tools/locator/marker-review/check_marker_palette.py'],{stdio:'pipe'});

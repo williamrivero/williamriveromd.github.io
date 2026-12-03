@@ -13,7 +13,9 @@ try {
  assert(root.textContent.includes('+63 2 8807 3891'));assert.equal(root.querySelector('.lc-call').getAttribute('href'),'tel:+63288073891');
  root.innerHTML=t.cardHtml(c);
  assert(root.textContent.includes('Shown at the center of Barangay San Perfecto.'));
- assert(root.querySelector('.lc-approx-explanation [aria-hidden]'));
+ assert(root.querySelector('.lc-approx-explanation').hidden);
+ assert.equal(root.querySelector('[data-act="approx-info"]').getAttribute('aria-expanded'),'false');
+ assert.equal(root.querySelector('[data-act="approx-info"]').getAttribute('aria-controls'),root.querySelector('.lc-approx-explanation').id);
  assert(root.textContent.includes('+63 2 8807 3891'));assert(root.textContent.includes('Published: 8807-3891'));
  assert.equal(root.querySelector('.lc-call').getAttribute('href'),'tel:+63288073891');
  assert(t.rowHtml(c).includes('tel:+63288073891'));

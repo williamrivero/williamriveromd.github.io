@@ -1,0 +1,28 @@
+/* Offline scheduling contracts; device paint/INP still require the browser harness. */
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('assets/locator.js','utf8');
+const frames=[],writes=[];
+const ctx=vm.createContext({Map,Array,JSON,mapMoving:false,mapReady:true,sourceCache:{},stats:{setData:0},requestAnimationFrame:fn=>(frames.push(fn),frames.length),map:{getSource:()=>src}});
+const src={setData:value=>writes.push(value)};
+vm.runInContext(source.slice(source.indexOf('  var mapWrites ='),source.indexOf('  function refreshMarkers()')),ctx);
+ctx.setSource('clinics',{n:1});ctx.setSource('clinics',{n:2});
+assert.equal(frames.length,1);assert.equal(writes.length,0);
+frames.shift()();assert.equal(writes.length,1);assert.equal(writes[0].n,2);
+ctx.mapMoving=true;ctx.setSource('clinics',{n:3});assert.equal(frames.length,0);assert.equal(writes.length,1);
+ctx.mapMoving=false;ctx.queueMapWrite('resume',()=>{});frames.shift()();assert.equal(writes.length,2);
+ctx.setSource('clinics',{n:3});frames.shift()();assert.equal(writes.length,2,'unchanged data never reclusters');
+assert(source.includes('state.mapResults = res;'),'cluster data precedes viewport filtering');
+assert(source.includes('features:(state.mapResults || state.results).filter'));
+assert(!source.includes('id: "zpts", type: "symbol"'),'one data-driven facility symbol layer');
+assert(!source.includes('symbol-sort-key'));
+assert(source.includes('if (c._rowKey === key) return c._rowHtml'));
+assert(source.includes('if (c._rankQuery === key) return c._rank'));
+assert(source.includes('query.indexOf(searchNarrow.query) === 0'));
+assert(!source.includes('if (on) { measureSiteHeader()'));
+assert(source.includes('modal.isConnected) modal.querySelector("button").focus({preventScroll:true})'));
+assert(source.includes('mapMoving = true; if (selectedElement) selectedElement.classList.add("lc-marker-paused")'));
+assert(source.includes('!visible || mapMoving || reduce'));
+const html=fs.readFileSync('kidney-care/index.html','utf8');
+assert(html.includes('id="lc-critical-dim"'));
+assert(html.includes('id="rc-dim-css" rel="stylesheet" media="print"'));
+console.log('PASS: latest-write frame batching, movement suspension/resume, unchanged-source deduplication, viewport-independent clusters, single symbols, cached search/rows, deferred focus and prepaint dim CSS.');

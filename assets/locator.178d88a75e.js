@@ -64,9 +64,10 @@
   function located(c) { return typeof c.x === "number" && typeof c.y === "number" && (c._type !== "assist-local" || c.pr === "p"); }
   function badgesHtml(c) { return services(c).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : t === "yakap" ? "YAKAP" : t === "gamot" ? "GAMOT" : TYPE_NAMES[t]) + '</span>'; }).join(""); }
   function serviceKey(c) {
-    return c.n.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim().replace(/\s+/g," ").replace(/(?:\s+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc))+$/, "") + "|" + (c.c || c.m || "").toLowerCase();
+    return c._serviceKey || (c._serviceKey = c.n.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim().replace(/\s+/g," ").replace(/(?:\s+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc))+$/, "") + "|" + (c.c || c.m || "").toLowerCase());
   }
   function mergeServices() {
+    searchNarrow = null;
     var identities = {}, merged = [];
     EVERY.forEach(function(c) {
       var key = c.facility_id || (/^(hospitals|laboratories|blood|ambulance)$/.test(c._type) ? c.id : c._pending ? c.id : c.ukey || serviceKey(c));
@@ -365,7 +366,7 @@
     Object.keys(searchIndexes).forEach(function(type) {
       searchIndexes[type].forEach(function(row) { indexGeography(Array.isArray(row) ? {c:row[2],p:row[4],r:row[5]} : row); });
     });
-    var tokens = expand(state.q).split(" ").filter(Boolean), ids = new Set(), types = new Set();
+    var tokens = queryTokens(), ids = new Set(), types = new Set();
     EVERY.forEach(function(c) {
       var hidden = services(c).filter(function(t) { return !state[t] && allowedTypes().indexOf(t) >= 0; });
       if (hidden.length && matches(c,tokens,true) && (!state.nearMode || located(c) && km(state.here,c) <= NEAR_KM)) {
@@ -404,8 +405,9 @@
     idleJob("status", paintStatus);
   }
   function paintStatus() {
+    if (mapMoving) { statusDirty = true; return; }
     if (!$("lc-show")) return;
-    var tokens = expand(state.q).split(" ").filter(Boolean);
+    var tokens = queryTokens();
     var bounds = (state.areaOnly || phoneMq.matches) && map && mapReady ? map.getBounds() : null;
     var visibleCounts = {}, resultCounts = {};
     EVERY.forEach(function(c) {
@@ -416,7 +418,7 @@
     allowedTypes().forEach(function(t) {
       var button = document.querySelector('#lc-show button[data-type="' + t + '"]');
       if (!button) return;
-      var count = state[t] ? resultCounts[t] || 0 : visibleCounts[t] || 0;
+      var count = visibleCounts[t] || 0;
       var unloaded = !typeMeta[t];
       var meta = typeMeta[t];
       var published = nhfrCounts[t] || (CFG.buildCounts || {})[t === "assist-local" ? "assistance" : t];
@@ -424,9 +426,9 @@
       if (!button.querySelector(".lc-show-count")) button.innerHTML = markerSvg(t) + '<span class="lc-show-label">' + esc(TYPE_NAMES[t]) + '</span><span class="lc-show-count"></span>';
       var countNode = button.querySelector(".lc-show-count");
       var busy = !!(typeLoads[t] && !meta && !typeErrors[t]);
-      var text = typeErrors[t] ? "Retry" : busy ? "Loading…" : unloaded ? (published ? num(published.records) + " source records" : "Not loaded") : num(count);
+      var text = typeErrors[t] ? "Retry" : busy ? "Loading…" : unloaded ? "Load to count" : num(count);
       countNode.dataset.testid = "locator-type-count-" + t;
-      button.setAttribute("aria-busy",String(busy)); button.title = typeErrors[t] || (busy ? "Loading service listings" : unloaded && published ? published.scope + (published.by_region ? "; By region: " + JSON.stringify(published.by_region) + "; Activation regions: " + JSON.stringify(published.by_activation_region) : "; By subtype: " + JSON.stringify(published.by_subtype)) : "Counts in this view");
+      button.setAttribute("aria-busy",String(busy)); button.title = typeErrors[t] || (busy ? "Loading service listings" : unloaded ? "Activate this type to count listings in this view" : "Counts in this view");
       if (countNode.textContent !== text) countNode.textContent = text;
     });
     var hint = hiddenMatches(), slot = $("lc-hidden-matches"); slot.hidden = !hint.count;
@@ -459,11 +461,13 @@
     // UI glyphs follow shade changes even before the map library activates.
     new MutationObserver(function() {
       document.querySelectorAll('#lc-app .lc-marker-icon[data-marker-type]').forEach(function(icon) { icon.outerHTML = markerSvg(icon.getAttribute('data-marker-type')); });
-      cardTemplates.clear();
+      cardTemplates.clear(); EVERY.forEach(function(c) { delete c._rowKey; });
     }).observe(document.documentElement, {attributes:true,attributeFilter:["data-shade"]});
     readShow();
     document.querySelectorAll("[data-only]").forEach(function(button) { button.onclick = function() { setTypes([button.dataset.only], true); }; });
     var root = $("lc-show"); root.replaceChildren();
+    root.addEventListener("pointerdown", function(e) { var chip = e.target.closest("button"); if (chip) chip.classList.add("lc-pressing"); }, {passive:true});
+    ["pointerup","pointercancel","pointerleave"].forEach(function(type) { root.addEventListener(type, function() { root.querySelectorAll(".lc-pressing").forEach(function(chip) { chip.classList.remove("lc-pressing"); }); }, {passive:true}); });
     var more = document.createElement("details"); more.id = "lc-more-services"; more.className = "lc-more";
     more.innerHTML = '<summary>More services</summary><div class="lc-chips" id="lc-more-services-choices"></div><p class="lc-small">Counts include listings labeled Location not mapped; those listings have no map pin. Regional listings load as you explore or search.</p>';
     root.appendChild(more);
@@ -627,7 +631,7 @@
     return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
       .replace(/[^a-z0-9]+/g, " ").trim();
   }
-  var acronyms = new Set("JRRMMC PGH NKTI DOH LGU RHU PHIC HD PD CKD ESRD II III IV OPC FMC BBR PCI RCI BDC DCI DMC SJDM UST UP CPU SPH YAKAP GAMOT NCR BARMM ARMM CHO MHO BHS BHC TB PHO PNP DSWD PCSO MSWDO CSWDO".split(" "));
+  var acronyms = new Set("JRRMMC PGH NKTI DOH LGU RHU PHIC HD PD CKD ESRD BF I II III IV V VI VII VIII IX X OPC FMC BBR PCI RCI BDC DCI DMC SJDM UST UP CPU SPH YAKAP GAMOT NCR BARMM ARMM CHO MHO BHS BHC TB PHO PNP DSWD PCSO MSWDO CSWDO".split(" "));
   function displayName(c) {
     if (c._name) return c._name;
     var name = String(c.display_name || c.n || "").replace(/\s*\/\s*/g, " / ");
@@ -719,14 +723,14 @@
   }
   function precText(c) {
     if (!located(c)) return "Location not mapped";
-    if (c.q === "barangay") return "Approximate: barangay center. Call ahead to confirm the address.";
+    if (c.q === "barangay") return "Approximate: barangay center" + (c.barangay || c.m || c.c ? " (" + displayName({n:c.barangay || c.m || c.c}) + ")" : "") + ". Call ahead to confirm the address.";
     if (c.source_kind) return overrideLocation(c);
     var w = noun(c);
     switch (c.q) {
       case "facility": return c.v ? "Location verified (" + c.v + ", " + monthYear(META.checked) + "): mapped at the " + w + " itself." : "Location: mapped at the " + w + " itself.";
       case "building": return c.v ? "Location verified (" + c.v + ", " + monthYear(META.checked) + "): mapped at the " + w + "’s building." : "Location: mapped at the " + w + "’s building.";
       case "street": return "Approximate location: on the " + w + "’s street. Call ahead to confirm the address.";
-      case "barangay": return "Approximate: barangay center. Call ahead to confirm the address.";
+      case "barangay": return "Approximate: barangay center" + (c.barangay || c.m || c.c ? " (" + displayName({n:c.barangay || c.m || c.c}) + ")" : "") + ". Call ahead to confirm the address.";
       case "city_center": return "Approximate location: city or town center" + (c.ps === "city hall" ? " (city or municipal hall)" : "") + ". Call ahead to confirm the address.";
       default: return "Approximate location: somewhere in the city or municipality, not the " + w + ". Call ahead to confirm the address.";
     }
@@ -740,15 +744,17 @@
   function dirLinks() { return cardModule.dirLinks.apply(null, arguments); }
   function buildingPin(c) { return located(c) && !!PRECISE[c.q]; }
   function directionsAddress(c) {
-    var base = String(c.va || c._publishedAddress || [c.s, c.barangay].filter(Boolean).join(", ")).replace(/[\s,;]+$/, "");
+    var base = String(c.va || c._publishedAddress || [c.s, displayName({n:c.barangay})].filter(Boolean).join(", ")).replace(/[\s,;]+$/, "");
+    if (c.barangay) base = base.replace(new RegExp(String(c.barangay).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), displayName({n:c.barangay}));
     return [c.m || c.c, c.p].reduce(function(acc, v) { return v && acc.toLowerCase().indexOf(String(v).toLowerCase()) < 0 ? acc + (acc ? ", " : "") + v : acc; }, base);
   }
   function phoneValue() { return cardModule.phoneValue.apply(null, arguments); }
   function phoneHtml() { return cardModule.phoneHtml.apply(null, arguments); }
   function approximateExplanation(c) {
     if (!located(c) || buildingPin(c)) return "";
-    var text = c.q === 'barangay' ? "Shown at the center of Barangay " + (c.barangay || c.m || c.c) + ". Many places in the provinces don't have numbered street addresses, so the map can only show the barangay. Ask for a nearby landmark when you call, or use Directions to search for the facility by name." : c.q === 'street' ? "On " + (c.s || c._publishedAddress || directionsAddress(c)) + "; the exact building isn't marked." : "Shown at the center of " + (c.m || c.c || c.p) + "; the exact location isn't published yet. Call ahead or use Directions to search for the facility by name.";
-    return '<p class="lc-approx-explanation"><span aria-hidden="true">ⓘ</span> ' + esc(text) + '</p>';
+    var text = c.q === 'barangay' ? "Shown at the center of Barangay " + displayName({n:c.barangay || c.m || c.c}) + ". Many places in the provinces don't have numbered street addresses, so the map can only show the barangay. Ask for a nearby landmark when you call, or use Directions to search for the facility by name." : c.q === 'street' ? "On " + (c.s || c._publishedAddress || directionsAddress(c)) + "; the exact building isn't marked." : "Shown at the center of " + (c.m || c.c || c.p) + "; the exact location isn't published yet. Call ahead or use Directions to search for the facility by name.";
+    var id = "lc-approx-" + c.id;
+    return '<button type="button" class="lc-linkbtn" data-act="approx-info" aria-label="About this approximate location" aria-expanded="false" aria-controls="' + esc(id) + '">ⓘ</button><p class="lc-approx-explanation" id="' + esc(id) + '" hidden>' + esc(text) + '</p>';
   }
   function contacts() { return cardModule.contacts.apply(null, arguments); }
   function actionIcon(kind) {
@@ -875,19 +881,34 @@
     if (!el.sector.disabled && state.sector && c.g && c.g !== state.sector) return false;
     if (state.hd && state.year && services(c).indexOf("hd") >= 0 && (c.a || "").slice(0, 4) !== state.year) return false;
     if (state.prec === "exact" && !isPrecise(c)) return false;
-    var text = geographicNames.has(tokens.join(" ")) ? " " + expand([c.m,c.c,c.p,c.r,expand(c.barangay) === tokens.join(" ") ? c.barangay : "",c.zip].join(" ")) : c._h + " " + expand(typeof searchAddresses === "undefined" ? "" : searchAddresses[c.id] || "");
+    if (!tokens.length) return true;
+    var query = tokens.join(" "), extra = typeof searchAddresses === "undefined" ? "" : searchAddresses[c.id] || "";
+    if (c._searchExtra !== extra) { c._searchExtra = extra; c._searchAddress = expand(extra); }
+    if (!c._geoSearch) c._geoSearch = " " + expand([c.m,c.c,c.p,c.r,c.zip].join(" "));
+    if (c._barangaySearch == null) c._barangaySearch = expand(c.barangay);
+    var text = geographicNames.has(query) ? c._geoSearch + (c._barangaySearch === query ? " " + c._barangaySearch : "") : c._h + " " + (c._searchAddress || "");
     for (var i = 0; i < tokens.length; i++) if (text.indexOf(" " + tokens[i]) < 0) return false;
     return true;
   }
 
   function locationRank(c, tokens) {
+    var key = tokens.join(" "); if (c._rankQuery === key) return c._rank;
     if (!tokens.length) return 2;
     function contains(values) { var text = " " + expand(values.filter(Boolean).join(" ")); return tokens.every(function(t) { return text.indexOf(" " + t) >= 0; }); }
-    return contains([c.m,c.c,c.p]) ? 0 : contains([c.r]) ? 1 : 2;
+    c._rankQuery = key; return c._rank = contains([c.m,c.c,c.p]) ? 0 : contains([c.r]) ? 1 : 2;
   }
+  var normalizedQuery = null, normalizedTokens = [];
+  function queryTokens() {
+    if (normalizedQuery !== state.q) { normalizedQuery = state.q; normalizedTokens = expand(state.q).split(" ").filter(Boolean); }
+    return normalizedTokens;
+  }
+  var searchNarrow = null;
   function compute() {
-    var tokens = expand(state.q).split(" ").filter(Boolean);
-    var res = EVERY.filter(function (c) { return matches(c, tokens) && (c._type !== "assist-local" || located(c)); });
+    var tokens = queryTokens(), query = tokens.join(" ");
+    var scope = JSON.stringify([state.region,state.prov,state.muni,state.sector,state.year,state.prec,el.sector.disabled,allowedTypes().map(function(t) { return state[t]; }),faSub,geographicNames.has(query),Object.keys(searchAddresses).length]);
+    var candidates = searchNarrow && searchNarrow.rows === EVERY && searchNarrow.scope === scope && query.indexOf(searchNarrow.query) === 0 ? searchNarrow.results : EVERY;
+    var res = candidates.filter(function (c) { return matches(c, tokens) && (c._type !== "assist-local" || located(c)); });
+    searchNarrow = {rows:EVERY,scope:scope,query:query,results:res};
     var note = "";
     if (state.here) {
       res.forEach(function (c) { c._nearD = located(c) ? km(state.here,c) : Infinity; c._d = isPrecise(c) && located(c) ? c._nearD : null; });
@@ -904,6 +925,7 @@
       EVERY.forEach(function (c) { c._d = null; });
       if (tokens.length) res.sort(function(a,b) { return locationRank(a,tokens) - locationRank(b,tokens); });
     }
+    state.mapResults = res;
     if ((state.areaOnly || phoneMq.matches) && map && mapReady) {
       var b = panelBounds || map.getBounds();
       res = res.filter(function (c) { return !located(c) || b.contains([c.x, c.y]); });
@@ -918,11 +940,13 @@
   function rowTop(i) { return i * rowHeight; }
   function rowAt(y) { return Math.floor(y / rowHeight); }
   function measureExpanded() {} // Details never change index geometry.
-  var listDirty = false;
+  var listDirty = false, rowNodes = new Map();
+  var stats = window.__lcStats = {list:0, setData:0, setFilter:0, duringMove:0};
   var rowHeight = 72, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
   var listScroll = el.list.parentElement, scrollViewport = listScroll.clientHeight;
   function renderWindow(force) {
-    if (mapMoving && !force) { listDirty = true; return; }
+    if (mapMoving && (!force || gestureMoving)) { listDirty = true; return; }
+    stats.list++; if (mapMoving) stats.duringMove++;
     var res = state.results, start = Math.max(0, rowAt(listScroll.scrollTop) - overscan);
     var end = Math.min(res.length, rowAt(listScroll.scrollTop + scrollViewport) + 1 + overscan);
     if (!force && start === listStart && end === listEnd) return;
@@ -934,12 +958,12 @@
     if (fi >= 0 && indices.indexOf(fi) < 0) indices.push(fi);
     var si = selectedIndex(); if (si >= 0 && indices.indexOf(si) < 0) indices.push(si);
     indices.sort(function (a, b) { return a - b; });
-    var nodes = new Map(Array.from(el.list.children).map(function (n) { return [n.dataset.id, n]; }));
+    var nodes = rowNodes;
     var retained = new Set(), cursor = el.list.firstChild;
     indices.forEach(function (i) {
       var c = res[i], row = nodes.get(c.id);
       var html = rowHtml(c);
-      if (!row) { var holder = document.createElement("ol"); holder.innerHTML = html; row = holder.firstChild; row._html = html; }
+      if (!row) { var holder = document.createElement("ol"); holder.innerHTML = html; row = holder.firstChild; row._html = html; rowNodes.set(c.id, row); }
       else if (row._html !== html) { var holder = document.createElement("ol"); holder.innerHTML = html; row.replaceChildren.apply(row, Array.from(holder.firstChild.childNodes)); row._html = html; }
       retained.add(row);
       var top = (i * rowHeight) + "px";
@@ -955,7 +979,7 @@
       if (row !== cursor) el.list.insertBefore(row, cursor);
       cursor = row.nextSibling;
     });
-    nodes.forEach(function(row) { if (!retained.has(row)) { if (row.contains(el.card)) el.panel.appendChild(el.card); row.remove(); } });
+    nodes.forEach(function(row) { if (!retained.has(row)) { if (row.contains(el.card)) el.panel.appendChild(el.card); row.remove(); rowNodes.delete(row.dataset.id); } });
     el.list.style.height = (res.length * rowHeight) + "px";
     if (focused && document.contains(focused) && document.activeElement !== focused) focused.focus({preventScroll: true});
     listStart = start; listEnd = end;
@@ -964,7 +988,7 @@
     var i = state.results.findIndex(function (c) { return c.id === id; });
     if (i < 0) return;
     listScroll.scrollTop = rowTop(i); renderWindow(true);
-    if (focus) { var row = el.list.querySelector('[data-id="' + id + '"] button'); if (row) row.focus({preventScroll: true}); }
+    if (focus) { var row = rowNodes.get(id); if (row) row.querySelector("button").focus({preventScroll: true}); }
   }
   listScroll.addEventListener("scroll", function () { renderWindow(false); }, {passive: true});
   if (window.ResizeObserver) { new ResizeObserver(function (entries) { scrollViewport = entries[0].contentRect.height; renderWindow(true); }).observe(listScroll); new ResizeObserver(measureExpanded).observe(el.card); }
@@ -1000,6 +1024,12 @@
     ensureCard().then(function() { if (!node.isConnected) return; var holder = document.createElement('div'); holder.innerHTML = directionsChooser(BYID[id], true); var options = holder.querySelector('.lc-map-options'); if (options) { node.querySelector('.lc-map-options').replaceWith(options); node.dataset.ready = 'true'; } }).catch(function() { node.querySelector('.lc-map-options').insertAdjacentHTML('beforeend', '<p>More map options could not load. Close and reopen to retry.</p>'); });
   }, true);
   function rowHtml(c) {
+    var key = [!!cardModule, services(c).join(","), markerType(c), c._name, c.t, c.phone, c.m, c.c, c.p, c.g].join("|");
+    if (c._rowKey === key) return c._rowHtml;
+    c._rowKey = key;
+    return c._rowHtml = buildRowHtml(c);
+  }
+  function buildRowHtml(c) {
     var name = c._name || displayName(c), raw = (c.t || [])[0], dial = raw ? raw[1] || raw[0] : c.phone;
     var phone = cardModule ? contacts(c).phones[0] : dial ? [raw ? raw[0] : c.phone, String(dial).split(/[;\n]/)[0].split(/(?:loc(?:al)?\.?|ext\.?)/i)[0].replace(/[^+0-9]/g, "")] : null;
     return '<li class="lc-row" data-testid="locator-result-row" data-id="' + esc(c.id) + '"><button type="button" class="lc-open" data-testid="locator-tile-details" data-id="' + esc(c.id) + '">' + markerSvg(markerType(c) === "hd" && c.g === "G" ? "hd-public" : markerType(c)) + '<span class="lc-tile-copy"><span class="lc-rn">' + esc(name) + '</span><span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || ''})) + '</span>' + badgesHtml(c) + '</span></span></button><div class="lc-tile-actions">' + (phone ? '<a class="lc-btn" data-testid="locator-tile-call" aria-label="Call ' + esc(name) + '" href="tel:' + esc(phone[1]) + '" title="' + esc(phone[0] + (phone[2] && phone[2] !== phone[0] ? ' · Published: ' + phone[2] : '')) + '">' + actionIcon('call') + '</a>' : '') + tileDirections(c) + '</div></li>';
@@ -1034,6 +1064,7 @@
   }
 
   function update(opts) {
+    if (gestureMoving) { updateDirty = true; return; }
     refreshRegions();
     var note = compute();
     if (state.selected && !state.results.some(function(c) { return c.id === state.selected; })) {
@@ -1099,6 +1130,7 @@
   function cardHtml(c) { return !cardModule ? immediateCard(c) : c._type ? optionalCard(c) : editorialCard(c); }
 
   function panelActions() { return cardModule.panelActions.apply(null, arguments); }
+  var pendingExpandClose = false;
   var detailsExpanded = false, expandFocus = null, resizeTimer = 0;
   function expandedControls() {
     return '<div class="lc-expand-tools"><button type="button" class="lc-btn" data-act="expand" aria-label="Expand details" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H3v5M3 3l7 7M16 21h5v-5m0 5-7-7M16 3h5v5m0-5-7 7M8 21H3v-5m0 5 7-7"/></svg> Expand</button><button type="button" class="lc-linkbtn" data-act="expand">More details</button></div>';
@@ -1118,7 +1150,7 @@
     detailsExpanded = on;
     syncSelectedOverlay();
     document.documentElement.classList.toggle("lc-card-link", on);
-    if (on) { measureSiteHeader(); expandFocus = document.activeElement; }
+    if (on) { expandFocus = document.activeElement; }
     app.classList.toggle("lc-card-expanded", on);
     app.classList.add("lc-panel-resizing");
     var modal = $("lc-expanded-dialog");
@@ -1132,6 +1164,7 @@
       modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "lc-expanded-name");
       modal.dataset.testid = 'locator-details-panel';
       modal.innerHTML = '<button type="button" class="lc-btn lc-panel-close" data-testid="locator-details-close" data-act="collapse" aria-label="Close details">✕</button>' + el.card.innerHTML;
+      modal.querySelectorAll('[aria-controls]').forEach(function(node) { node.setAttribute('aria-controls', 'expanded-' + node.getAttribute('aria-controls')); });
       modal.querySelectorAll('[id]').forEach(function(node) { node.id = "expanded-" + node.id; });
       modal.querySelector('.lc-cn').id = "lc-expanded-name";
       modal.querySelectorAll('.lc-cardtop,.lc-expand-tools').forEach(function(node) { node.remove(); });
@@ -1140,7 +1173,7 @@
       modal.prepend(header);
       app.appendChild(modal); $("lc-centers").inert = true; $("lc-details").inert = true; document.querySelector(".lc-mapwrap").inert = phoneMq.matches;
       el.card.hidden = true;
-      modal.querySelector("button").focus();
+      afterInput(function() { idleJob("dialog-focus", function() { if (modal.isConnected) modal.querySelector("button").focus({preventScroll:true}); }); });
     } else { $("lc-centers").inert = false; $("lc-details").inert = false; document.querySelector(".lc-mapwrap").inert = false; }
     if (!on && expandFocus && document.contains(expandFocus)) expandFocus.focus({preventScroll:true});
     if (!fromHistory) {
@@ -1151,10 +1184,10 @@
     if (typeof renderWindow === "function") renderWindow(true);
     measureExpanded(); finishPanelResize();
     window.dispatchEvent(new CustomEvent("rcm:locator-card", {detail:BYID[state.selected]}));
-    if (on && cardModule) loadExpandedContext(BYID[state.selected]);
+    if (on && cardModule) idleJob("expanded-context", function() { if (detailsExpanded && state.selected) loadExpandedContext(BYID[state.selected]); });
     if (window.lcSyncDrawers) window.lcSyncDrawers();
   }
-  function collapseExpanded() { if (history.state && (history.state.lcExpanded || history.state.lcTile)) history.back(); else setExpanded(false); }
+  function collapseExpanded() { var back = history.state && (history.state.lcExpanded || history.state.lcTile); pendingExpandClose = !!back; setExpanded(false, true); if (window.lcSyncDrawers) window.lcSyncDrawers(); if (back) history.back(); }
   function loadExpandedContext(c) {
     var types = ["yakap","gamot"].concat(state.tbdots || (c.zp || []).some(function(p) { return p.indexOf("kt") === 0; }) ? ["tbdots"] : []).concat(faEnabled ? ["assist-local"] : []);
     var related = services(c).indexOf("kt") >= 0 ? ["laboratories","blood"] : services(c).some(function(t) { return t === "hd" || t === "pd"; }) ? ["laboratories","hospitals"] : [];
@@ -1166,15 +1199,17 @@
       slot.hidden = false; slot.style.display = "block";
       var records = [];
       EVERY.forEach(function(record) { records.push(record); records.push.apply(records, record._optional || []); });
-      var seen = new Set();
+      var seen = new Set(), existingDetails = new Map();
+      root.querySelectorAll("[data-detail-id]").forEach(function(node) { existingDetails.set(node.dataset.detailId, node); });
       slot.innerHTML = '<h3><span aria-hidden="true">⌖</span> Near this center</h3><p>Transport stops appear after turning on Transport in Filters. Distances are shown only for precisely located centers.</p>' + records.filter(function(record) {
         if (record.id === c.id || seen.has(record.id) || types.indexOf(record._type) < 0) return false;
         seen.add(record.id);
-        var existing = root.querySelector('[data-detail-id="' + record.id + '"]');
+        var existing = existingDetails.get(record.id);
         if (existing && !slot.contains(existing)) return false;
         return NHFR_TYPES.indexOf(record._type) >= 0 ? located(c) && located(record) && km(c,record) <= NEAR_KM : record._type === "assist-local" ? fold(record.m) === fold(c.m) : serviceKey(record) === serviceKey(c);
       }).sort(function(a,b) { return located(c) && located(a) && located(b) ? km(c,a)-km(c,b) : 0; }).filter(function(record,i,rows) { return NHFR_TYPES.indexOf(record._type) < 0 || rows.slice(0,i).filter(function(r) { return r._type === record._type; }).length < 3; }).map(function(record) { return '<section class="lc-grp"><h3>' + (record._type === 'assist-local' || NHFR_TYPES.indexOf(record._type) >= 0 ? 'Near this center: ' : ((record.facility_id && record.facility_id === c.facility_id) || record._publishedAddress && fold(record._publishedAddress) === fold(c.s) ? 'Same facility: ' : 'Possible match: ')) + esc(TYPE_NAMES[record._type]) + '</h3>' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace(/<label for="lc-home-city">[\s\S]*?<div id="lc-home-results"><\/div>/, "") + '</section>'; }).join("") + (faEnabled ? '<section class="lc-grp"><h3>Depends on where you live</h3><p>Assistance eligibility follows your own home city or municipality, which may differ from this center’s location.</p><button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button></section>' : '');
-      records.filter(function(record) { return slot.querySelector('[data-detail-id="' + record.id + '"]') || serviceKey(record) === serviceKey(c); }).forEach(function(record) { hydrateDetails(record); });
+      var detailIds = new Set(Array.from(slot.querySelectorAll("[data-detail-id]")).map(function(node) { return node.dataset.detailId; }));
+      records.filter(function(record) { return detailIds.has(record.id) || serviceKey(record) === serviceKey(c); }).forEach(function(record) { hydrateDetails(record); });
       if (types.some(function(type) { return typeErrors[type]; })) slot.insertAdjacentHTML("beforeend", '<p>Some published listings could not load. Try again later.</p>');
       root.querySelectorAll(".lc-expanded-context .lc-cardtop").forEach(function(node) { node.remove(); });
       // The reserved context viewport never changes the tile geometry or scroll position.
@@ -1192,6 +1227,7 @@
     var started = performance.now(), c = BYID[id], opener = document.activeElement;
     if (!c) return false;
     opts = opts || {};
+    var retainedExpandFocus = opts.fillOnly ? expandFocus : null;
     if (!opts.fromHistory) writeShowNow();
     closeHomeLookup();
     delete el.card.dataset.lookup;
@@ -1206,13 +1242,13 @@
     if (state.here) c._d = isPrecise(c) && located(c) ? km(state.here, c) : null;
     // Financial assistance layer: stable hospital identity for its opt-in badge.
     el.card.dataset.centerId = c.id;
-    var base = cardHtml(c) + (CFG.driveTime ? '<div class="lc-drive-slot">' + driveTimeNote(c) + '</div>' : '') + (CFG.driveTime ? '<p class="lc-drive-status">Drive-time areas: ' + (driveOn ? 'on' : 'available in Filters') + '. Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries. Source: openrouteservice 9.10 on OpenStreetMap (ODbL).</p>' : '');
-    var templateKey = base.replace(/lc-confirm-\d+/g,"lc-confirm-slot") + JSON.stringify([allowedTypes().map(function(t) { return state[t]; }), c._optional]);
+    var templateKey = JSON.stringify([c.id,c._h,c._d,c._pending,c.source_kind,c.label,c.checked,c.q,c.pr,c.x,c.y,!!cardModule,!!opts.paintFirst,driveOn,allowedTypes().map(function(t) { return state[t]; }),(c._optional || []).map(function(r) { return [r.id,r._pending]; })]);
     var cached = cardTemplates.get(templateKey);
     if (cached) el.card.replaceChildren(cached.content.cloneNode(true));
     else {
+    var base = (opts.paintFirst ? immediateCard(c) : cardHtml(c)) + (CFG.driveTime ? '<div class="lc-drive-slot">' + driveTimeNote(c) + '</div>' : '') + (CFG.driveTime ? '<p class="lc-drive-status">Drive-time areas: ' + (driveOn ? 'on' : 'available in Filters') + '. Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries. Source: openrouteservice 9.10 on OpenStreetMap (ODbL).</p>' : '');
       el.card.innerHTML = base;
-      (c._optional || []).filter(function(record) { return state[record._type] && (c._type ? state[c._type] : state.hd || c.z); }).forEach(function(record) { el.card.insertAdjacentHTML("beforeend", '<section class="lc-grp">' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace('id="lc-cn"', '') + '</section>'); });
+      (opts.paintFirst ? [] : c._optional || []).filter(function(record) { return state[record._type] && (c._type ? state[c._type] : state.hd || c.z); }).forEach(function(record) { el.card.insertAdjacentHTML("beforeend", '<section class="lc-grp">' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace('id="lc-cn"', '') + '</section>'); });
       // Transport layer: card extension; data is requested only after opt-in.
       // Put asynchronous viewports after all stable content and before provenance.
       el.card.insertAdjacentHTML("beforeend", (faEnabled ? '<div class="lc-fa-slot"></div>' : '') + '<div class="lc-grp lc-transport-card"></div>');
@@ -1223,11 +1259,11 @@
       cardTemplates.set(templateKey, template);
     }
     el.card.hidden = false;
-    if (cardModule) [c].concat(c._optional || []).forEach(function(record) { hydrateDetails(record); });
-    renderWindow(true); measureExpanded();
+    if (cardModule && !opts.paintFirst) [c].concat(c._optional || []).forEach(function(record) { hydrateDetails(record); });
+    measureExpanded();
     if (!opts.fromHistory) window.dispatchEvent(new CustomEvent("lc:details"));
-    var h = el.list.querySelector('.lc-open[data-id="' + id + '"]');
-    if (h && document.activeElement !== h && !(opener && opener.closest("#lc-list"))) h.focus({ preventScroll: true });
+    var selectedRow = rowNodes.get(id), h = selectedRow && selectedRow.querySelector(".lc-open");
+    if (h && document.activeElement !== h && !(opener && opener.closest("#lc-list"))) afterInput(function() { idleJob("row-focus", function() { if (h.isConnected && state.selected === id) h.focus({preventScroll:true}); }); });
     el.card.scrollTop = 0;
     function cardHistory() {
       if (state.selected !== id || opts.fromHistory) return;
@@ -1236,7 +1272,7 @@
       else history.pushState({c:id,lcTile:true,lcList:listMemory}, "", url);
     }
     if (!opts.fromHistory && !replaceTileHistory && !(history.state && history.state.lcTile)) cardHistory();
-    else idleJob("card-url", cardHistory);
+    else if (!opts.fromHistory) idleJob("card-url", cardHistory);
     idleJob("card-extensions", function() {
       if (state.selected !== id) return;
       window.dispatchEvent(new CustomEvent("rcm:locator-card", { detail: c }));
@@ -1248,6 +1284,7 @@
     selectionFrame = requestAnimationFrame(function() {
       if (state.selected !== id) return;
       var padding = map && mapReady && located(c) ? mapPadding() : null;
+      if (opts.fillOnly) return;
       refreshMarkers(); paintDriveTime(); highlight(id, true);
       if (map && mapReady && located(c)) {
         var z = Math.min(16, opts.noFly ? map.getZoom() : Math.max(map.getZoom(), isPrecise(c) ? 15 : 13));
@@ -1257,14 +1294,16 @@
       }
     });
     setExpanded(true, true);
-    if (opener && opener.closest("#lc-list")) expandFocus = opener;
+    if (retainedExpandFocus) expandFocus = retainedExpandFocus;
+    else if (opener && opener.closest("#lc-list")) expandFocus = opener;
+    if (opts.paintFirst) afterInput(function() { if (state.selected === id && cardModule) openCard(id, {fromHistory:true, fillOnly:true}); });
     document.title = displayName(c) + " · Find Kidney Care";
     return true;
   }
   function closeCard(fromHistory) {
     ++pendingCard;
     if (!state.selected) return;
-    if (!fromHistory && history.state && history.state.lcTile) { history.back(); return; }
+    if (!fromHistory && history.state && history.state.lcTile) { if (detailsExpanded) setExpanded(false, true); if (window.lcSyncDrawers) window.lcSyncDrawers(); history.back(); return; }
     if (detailsExpanded) setExpanded(false, true);
     var closedId = state.selected;
     state.selected = null;
@@ -1354,7 +1393,7 @@
     return active.indexOf("hd") >= 0 ? "hd" : active[0] || (c.z ? hasKT(c) ? "kt" : "pd" : "hd");
   }
   function geojson() {
-    return {type:"FeatureCollection",features:state.results.filter(function(c) { return c.id !== state.selected && located(c); }).map(function(c) {
+    return {type:"FeatureCollection",features:(state.mapResults || state.results).filter(function(c) { return c.id !== state.selected && located(c); }).map(function(c) {
       var type = markerType(c), symbol = true;
       return {type:"Feature",geometry:{type:"Point",coordinates:[c.x,c.y]},properties:{id:c.id,markerType:type,g:c.g || "P",z:symbol ? 1 : 0,
         icon:symbol ? "z-" + spriteType(c) + (isPrecise(c) ? "" : "-a") : "",kt:type === "kt" ? 1 : 0,ex:isPrecise(c) ? 1 : 0}};
@@ -1381,7 +1420,7 @@
     // 48px transparent hit box, 32px pin, rasterized at DPR 3. The tip is (24,48).
     var pin = epaper ? '<svg x="8" y="16" width="32" height="32" viewBox="0 0 24 24"><path d="M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z" fill="white" stroke="black" stroke-width=".7"/>' + art.glyph.replace(/<svg[^>]*>/,'<svg x="4.3" y="2.1" width="15.36" height="15.36" viewBox="0 0 24 24">') + '</svg>' : art.pin.replace('<svg ', '<svg x="8" y="16" ').replace('width="24" height="24"','width="32" height="32"');
     var badges = types.length < 2 ? '' : types.slice(1).map(function(t,i) { return markerSvg(t).replace('<svg ', '<svg x="' + (27+i*10) + '" y="12" ').replace('width="24" height="24"','width="12" height="12"'); }).join('');
-    return '<svg class="lc-marker-icon" xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 48 48">' + pin + badges + '</svg>';
+    return '<svg class="lc-marker-icon" xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48">' + pin + badges + '</svg>';
   }
   function spriteTypes(activeOnly) {
     var types = Object.keys(markerColors).concat(["multi-gamot-yakap","multi-tbdots-yakap","multi-gamot-tbdots","multi-gamot-tbdots-yakap"]);
@@ -1401,7 +1440,7 @@
         return new Promise(function(resolve,reject) {
           var image = new Image(); image.onload = function() {
             if (iconShade !== document.documentElement.getAttribute("data-shade")) { resolve(); return; }
-            if (!map.hasImage(name)) map.addImage(name, image, {pixelRatio:3}); resolve();
+            if (!map.hasImage(name)) map.addImage(name, image, {pixelRatio:2}); resolve();
           }; image.onerror = reject;
           image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(spriteSvg(type,hollow));
         });
@@ -1446,13 +1485,9 @@
     add({ id: "cluster-count", type: "symbol", source: "clinics", filter: ["has", "point_count"],
       layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": font, "text-size": 13, "text-allow-overlap": true },
       paint: { "text-color": "#ffffff", "text-halo-color": "#1F3864", "text-halo-width": 2 } });
-    add({ id: "pts", type: "symbol", source: "clinics", filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "z"], 0]],
+    add({ id: "pts", type: "symbol", source: "clinics", filter: ["!", ["has", "point_count"]],
       layout: { "icon-image": ["get", "icon"], "icon-allow-overlap": true, "icon-ignore-placement": true,
         "icon-anchor": "bottom", "icon-size": 1 } });
-    add({ id: "zpts", type: "symbol", source: "clinics", filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "z"], 1]],
-      layout: { "icon-image": ["get", "icon"], "icon-allow-overlap": true, "icon-ignore-placement": true,
-        "icon-anchor": "bottom", "icon-size": 1,
-        "symbol-sort-key": ["get", "kt"] } });
     add({ id: "selected-dot", type: "circle", source: "sel", filter: ["==", ["get", "selected"], true],
       paint: { "circle-radius": 7, "circle-color": ["get", "color"], "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
     add({ id: "sel-pt", type: "circle", source: "sel", filter: ["==", ["get", "kind"], "pt"],
@@ -1472,14 +1507,29 @@
   function scheduleMap(keepMap) {
     clearTimeout(mapTimer); cancelAnimationFrame(mapFrame);
     mapTimer = setTimeout(function() { mapFrame = requestAnimationFrame(function() {
+      if (mapMoving) { queueMapWrite("refresh", function() { if (keepMap) refreshMarkers(); else syncMap(); }); return; }
       if (keepMap) refreshMarkers(); else syncMap();
     }); }, 50);
   }
+  var mapWrites = new Map(), mapWriteFrame = 0;
+  function queueMapWrite(key, fn) {
+    mapWrites.set(key, fn);
+    if (mapMoving || mapWriteFrame) return;
+    mapWriteFrame = requestAnimationFrame(function() {
+      mapWriteFrame = 0;
+      if (mapMoving) return;
+      var batch = Array.from(mapWrites.values()); mapWrites.clear();
+      batch.forEach(function(write) { write(); });
+    });
+  }
   function setSource(id, data) {
+    queueMapWrite("source:" + id, function() { applySource(id, data); });
+  }
+  function applySource(id, data) {
     var source = map && mapReady && map.getSource(id); if (!source) return;
     var signature = JSON.stringify(data);
     if (sourceCache[id] && sourceCache[id].source === source && sourceCache[id].signature === signature) return;
-    sourceCache[id] = {source:source,signature:signature}; source.setData(data);
+    sourceCache[id] = {source:source,signature:signature}; stats.setData++; source.setData(data);
   }
   function refreshMarkers() { if (map && mapReady) addIcons().catch(function() { mapMessage("Map symbols could not load. The Centers list still works."); }); setSource("clinics", geojson()); }
 
@@ -1561,9 +1611,12 @@
   var driveOn = false;
   var filterCache = {};
   function setLayerFilter(id, filter) {
+    queueMapWrite("filter:" + id, function() { applyLayerFilter(id, filter); });
+  }
+  function applyLayerFilter(id, filter) {
     var signature = JSON.stringify(filter), layer = map.getLayer(id);
     if (!layer || filterCache[id] && filterCache[id].layer === layer && filterCache[id].signature === signature) return;
-    filterCache[id] = {layer:layer,signature:signature}; map.setFilter(id, filter);
+    filterCache[id] = {layer:layer,signature:signature}; stats.setFilter++; map.setFilter(id, filter);
   }
   function drivePalette() { if (driveModule) return driveModule.drivePalette.apply(null, arguments); }
 
@@ -1688,7 +1741,7 @@
   });
 
   var selectedMarker = null, selectedElement = null, selectedOverlayId = null;
-  var mapMoving = false;
+  var mapMoving = false, gestureMoving = false, statusDirty = false, updateDirty = false;
   function syncSelectedOverlay() {
     var c = state.selected && BYID[state.selected];
     if (!c || !detailsExpanded || !located(c) || !map || !mapReady) {
@@ -1733,9 +1786,9 @@
       for (var step = 0; step <= 64; step++) { var angle = step * Math.PI / 32; coords.push([c.x + Math.cos(angle) * radius / Math.cos(c.y * Math.PI / 180),c.y + Math.sin(angle) * radius]); }
       outline.push({type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}});
     }
-    if (map.getSource("sel-outline")) map.getSource("sel-outline").setData({type:"FeatureCollection",features:outline});
+    if (map.getSource("sel-outline")) setSource("sel-outline", {type:"FeatureCollection",features:outline});
     topLayers();
-    map.getSource("sel").setData({ type: "FeatureCollection", features: feats });
+    setSource("sel", { type: "FeatureCollection", features: feats });
     if (map.getLayer("sel-area")) {
       var r = feats[1] ? feats[1].properties.r0 : 0;
       map.setPaintProperty("sel-area", "circle-radius", ["interpolate", ["exponential", 2], ["zoom"], 0, r, 22, r * Math.pow(2, 22)]);
@@ -1743,7 +1796,7 @@
   }
   function setMe(p) {
     if (!map || !mapReady || !map.getSource("me")) return;
-    map.getSource("me").setData({ type: "FeatureCollection", features: p ? [{ type: "Feature", geometry: { type: "Point", coordinates: [p.x, p.y] }, properties: {} }] : [] });
+    setSource("me", { type: "FeatureCollection", features: p ? [{ type: "Feature", geometry: { type: "Point", coordinates: [p.x, p.y] }, properties: {} }] : [] });
   }
 
   function syncMap() {
@@ -1845,16 +1898,7 @@
       if (state.selected) openCard(state.selected, { fromHistory: true });
       else syncMap();
     });
-    var onZ = function (e) { return map.getLayer("zpts") && map.queryRenderedFeatures(e.point, { layers: ["zpts"] }).length > 0; };
-    map.on("click", "sel-pt", function () { if (state.selected) openCard(state.selected, {noFly:true}); });
-    map.on("click", "zpts", function (e) {
-      var ids = [];
-      map.queryRenderedFeatures(e.point, { layers: ["zpts", "pts"] }).forEach(function (f) {
-        if (ids.indexOf(f.properties.id) < 0) ids.push(f.properties.id);
-      });
-      if (ids.length > 1) showStack(ids); else if (ids.length) openCard(ids[0], { noFly: true });
-    });
-
+    map.on("click", "sel-pt", function () { if (state.selected) openCard(state.selected, {noFly:true,paintFirst:true}); });
     map.on("click", "clusters", function (e) {
       var f = e.features[0], src = map.getSource("clinics"), id = f.properties.cluster_id;
       // a stacked spot (clinics sharing one barangay or city point) opens a list instead of zooming forever
@@ -1872,26 +1916,29 @@
       });
     });
     map.on("click", "pts", function (e) {
-      if (onZ(e)) return;
       var ids = [];
       map.queryRenderedFeatures(e.point, { layers: ["pts"] }).forEach(function (f) {
         if (ids.indexOf(f.properties.id) < 0) ids.push(f.properties.id);
       });
-      if (ids.length > 1) showStack(ids); else if (ids.length) openCard(ids[0], { noFly: true });
+      if (ids.length > 1) showStack(ids); else if (ids.length) openCard(ids[0], { noFly: true, paintFirst:true });
     });
-    ["clusters", "pts", "zpts"].forEach(function (l) {
+    ["clusters", "pts"].forEach(function (l) {
       map.on("mouseenter", l, function () { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", l, function () { map.getCanvas().style.cursor = ""; });
     });
-    map.on("movestart", function(e) { mapMoving = true; if (selectedElement) selectedElement.classList.add("lc-marker-paused"); if (e.originalEvent) panelBounds = null; });
+    map.on("movestart", function(e) { mapMoving = true; if (selectedElement) selectedElement.classList.add("lc-marker-paused"); if (e.originalEvent) { gestureMoving = true; panelBounds = null; } });
     var moveT = null;
     map.on("moveend", function () {
       mapMoving = false; syncSelectedOverlay();
+      gestureMoving = false;
+      if (updateDirty) { updateDirty = false; idleJob("gesture-update", function() { update({keepMap:true}); }); }
+      if (statusDirty) { statusDirty = false; idleJob("status", paintStatus); }
+      if (mapWrites.size) queueMapWrite("resume", function() {});
       if (listDirty) { listDirty = false; renderWindow(true); }
       if (detailsExpanded) return;
         if (!state.areaOnly && !phoneMq.matches) return;
       clearTimeout(moveT);
-      moveT = setTimeout(function () { refreshRegions(); update({ keepMap: true }); }, 150);
+      moveT = setTimeout(function () { idleJob("viewport", function() { if (!mapMoving) update({keepMap:true}); }); }, 150);
     });
     // follow the site theme (theme.js sets data-theme on <html>); act only when light/dark actually changes
     var wasDark = isDark(), wasShade = document.documentElement.getAttribute("data-shade");
@@ -1972,7 +2019,7 @@
     el.prec.addEventListener("change", function () { state.prec = el.prec.value; update(); });
     el.area.addEventListener("change", function () {
       state.areaOnly = el.area.checked;
-      if (!state.areaOnly && map && mapReady) { map.getSource("clinics").setData(geojson()); map.getSource("zfac").setData(zgeojson()); }
+      if (!state.areaOnly && map && mapReady) { setSource("clinics", geojson()); setSource("zfac", zgeojson()); }
       update({ keepMap: true });
       if (!state.areaOnly) syncMap();
     });
@@ -1991,12 +2038,13 @@
       // Native tel links use the published number even while formatters load.
       var t = e.target.closest("[data-act],.lc-open");
       if (!t) return;
-      if (t.classList.contains("lc-open")) { t.setAttribute("aria-pressed", "true"); if (state.selected === t.dataset.id && detailsExpanded) collapseExpanded(); else openCard(t.dataset.id); return; }
+      if (t.classList.contains("lc-open")) { t.setAttribute("aria-pressed", "true"); if (state.selected === t.dataset.id && detailsExpanded) collapseExpanded(); else openCard(t.dataset.id, {paintFirst:true}); return; }
       var owner = t.closest("[data-center]"), act = t.getAttribute("data-act"), c = findDetailRecord(owner ? owner.dataset.center : state.selected);
       if (act === "retry-details") { var retry = findDetailRecord(t.dataset.id); if (retry) hydrateDetails(retry); }
-      else if (act === "tile-details") openCard(t.dataset.id);
+      else if (act === "tile-details") openCard(t.dataset.id, {paintFirst:true});
       else if (act === "home-lookup") openHomeLookup();
       else if (act === "expand") { if (detailsExpanded) collapseExpanded(); else setExpanded(true); }
+      else if (act === "approx-info") { var info = document.getElementById(t.getAttribute("aria-controls")); if (info) { info.hidden = !info.hidden; t.setAttribute("aria-expanded", String(!info.hidden)); } }
       else if (act === "collapse") collapseExpanded();
       else if (act === "back") closeCard();
       else if (act === "clear") clearAll();
@@ -2031,7 +2079,8 @@
     });
     window.addEventListener("popstate", function () {
       var m = /[?&]c=([a-zA-Z0-9_-]+)/.exec(location.search);
-      if (detailsExpanded && uiHistoryPop) {
+      if ((detailsExpanded || pendingExpandClose) && uiHistoryPop) {
+        pendingExpandClose = false;
         var kept = state.selected; setExpanded(false, true);
         var keptUrl = new URL(location.href); keptUrl.searchParams.set("c", kept); keptUrl.searchParams.delete("card");
         history.replaceState(history.state, "", keptUrl.pathname + keptUrl.search); return;

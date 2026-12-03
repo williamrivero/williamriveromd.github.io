@@ -49,7 +49,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
   f.close();
  }
  const {w,t,dom,fetched,close}=fixture(); const d=w.document;
- t.paintStatus();assert.equal(d.querySelector('#lc-show [data-type="yakap"] .lc-show-count').textContent,"4,138 source records");
+ t.paintStatus();assert.equal(d.querySelector('#lc-show [data-type="yakap"] .lc-show-count').textContent,"Load to count");
  assert.equal(fetched.length,0,'No optional download before activation');
  for(const [journey,types] of Object.entries({dialysis:['hd','pd'],travel:['hd'],primary:['yakap','gamot','tbdots'],financial:['assist-local'],transplant:['kt','laboratories','blood']})) {
    const b=d.getElementById('lc-qs-'+journey);assert.equal(b.tagName,'BUTTON');

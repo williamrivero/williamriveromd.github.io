@@ -347,6 +347,16 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     rendered = re.sub(r'<link[^>]+(?:fonts.googleapis.com|fonts.gstatic.com)[^>]*>', '', rendered)
     rendered = re.sub(r'(<script src="/assets/site-nav[^" ]*"(?![^>]*\bdefer\b))', r'\1 defer', rendered)
     rendered = rendered.replace('</head>', '<style id="lc-critical-type">body,#lc-app,.lc-hero h1,.lc-hero .hx-title{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}</style></head>')
+    # Inline only this page's dim rules; the shared remainder never blocks paint.
+    dim_ids = set(re.findall(r"data-dimg','([^']+)'", rendered)[0].split())
+    dim_rules = []
+    for rule in (ASSETS / "theme-dim.css").read_text(encoding="utf-8").splitlines():
+        if rule.startswith("html["):
+            ids = set(re.findall(r'data-dimg~="([^\"]+)"', rule))
+            if not ids or ids & dim_ids:
+                dim_rules.append(rule)
+    rendered = rendered.replace("</head>", '<style id="lc-critical-dim">' + "\n".join(dim_rules) + '</style></head>')
+    rendered = rendered.replace('id="rc-dim-css" rel="stylesheet"', 'id="rc-dim-css" rel="stylesheet" media="print" onload="this.media=String.fromCharCode(97,108,108)"')
     rendered = patch_hero_wash.title(rendered, "kidney-care/index.html")
     return patch_hero_wash.patch(rendered, r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim")
 

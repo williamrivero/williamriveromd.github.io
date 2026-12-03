@@ -351,7 +351,7 @@ body:has(#lc-app) .atl-drw{padding-top:calc(56px + env(safe-area-inset-top,0px))
 #lc-list .lc-row:has(.lc-card:not([hidden])){z-index:1}
 .lc-card button{min-height:44px}.lc-card .lc-cn{font-size:17px}.lc-card .lc-grp{margin:8px 0}.lc-card .lc-more{margin:6px 0}
 .lc-home-lookup{padding:10px;font-size:13px}.lc-home-lookup[hidden]{display:none}
-body:has(#lc-app) .atl-tab{touch-action:none;padding-left:max(9px,env(safe-area-inset-left,0px));padding-right:max(9px,env(safe-area-inset-right,0px))}
+body:has(#lc-app) .atl-tab{touch-action:manipulation;padding-left:max(9px,env(safe-area-inset-left,0px));padding-right:max(9px,env(safe-area-inset-right,0px))}
 .lc-app{overflow:clip}
 
 /* Equal Show choices; the check and outline retain state in E-paper. */
@@ -969,4 +969,20 @@ html[data-shade=dark] .lc-pin-turn{filter:drop-shadow(0 0 2px var(--lc-pin-color
 @media(max-width:640px){
  #lc-app.lc-card-expanded .lc-expanded-dialog{--lc-portrait-column:100%;padding-top:12px!important}
  #lc-app .lc-panel-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Bound compact-row invalidation; keep native contact disclosures visible. */
+.lc-row{contain:layout style}
+.lc-chip.lc-pressing{filter:brightness(.85)}
+
+/* Round 9 P0: controls suppress double-tap zoom while page pinch zoom remains available. */
+#lc-app button,#lc-app a,#lc-app summary,#lc-app [role="button"],.lc-quick button,.lc-quick a{touch-action:manipulation}
+#lc-app .atl-scrim:not(.atl-open){visibility:hidden;pointer-events:none}
+#lc-app #lc-show{align-content:start;grid-auto-rows:max-content}
+#lc-app #lc-more-services{align-self:start;height:auto;min-height:0;margin-bottom:0}
+#lc-app .lc-approx-explanation[hidden]{display:none}
+@media(max-width:1180px) and (orientation:portrait){
+ #lc-app #lc-details{inset:0 0 0 auto!important;transform:translateX(104%)!important}
+ #lc-app:not(.lc-card-expanded) #lc-details.atl-open{transform:none!important}
+ #lc-app .atl-x.atl-r{left:auto;right:calc(var(--lc-portrait-column) - 52px)}
 }

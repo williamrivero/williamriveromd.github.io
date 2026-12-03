@@ -1,0 +1,37 @@
+# Round 9
+
+## P0 — iPad interaction fixes
+
+The close-details path delegated cleanup to `history.back()` and returned with the
+expanded dialog and its inert map/panels still active. Cleanup therefore depended
+on an asynchronous `popstate` arriving and taking the expected branch. The map
+wrapper also contains the drawer tabs, so retained inertness disables both map
+input and the controls that could reopen the drawers. Closing now removes the
+dialog and releases inertness synchronously before navigating history, preserving
+the selected center on the subsequent history event. Drawer close also releases
+stale map inertness when no dialog remains. Closed scrims explicitly reject hits.
+No transition event is required for cleanup. This identifies a code-level failure
+path; physical iPad confirmation remains necessary.
+
+All tool controls use `touch-action: manipulation`; map gestures and accessible
+page pinch zoom remain available. Portrait Filters anchors to the right (Centers
+stays left), independent of rotation. All numeric type counts use the same view,
+search, and filter scope; unloaded types say “Load to count” instead of presenting
+national source totals as local counts. The Show grid uses content-sized rows to
+avoid stretching the closed More services disclosure. Cards have one short
+barangay note and a button-controlled longer explanation; display casing preserves
+Filipino particles, BF and Roman numerals. Expanded copies remap disclosure IDs.
+
+Validation: `test_r9_p0.cjs` covers five repeated drawer cycles and a history
+traversal that never delivers popstate, plus static built/source contracts. The
+visual regression harness includes touch, hit-testing, drawer side, count, gap,
+and disclosure checks. JSDOM checks do not establish Safari rendering behavior.
+
+The browser regression run could not start: the requested NODE_PATH has JSDOM
+but no `playwright` module. No WebKit/Chromium screenshots or physical-device
+results are claimed for this patch.
+
+Final checks: build and `--check` pass; all 31 `test_*.cjs` pass with
+`NODE_PATH=/tmp/locator-perf/node_modules`; full Google-data value audit passes
+across 8,521 files. JavaScript syntax checks and `git diff --check` pass.
+No commit, push, merge, or changes outside this worktree were made.

@@ -64,7 +64,7 @@ vm.runInContext(['decodeCompact','detailShard','loadDetails','hydrateDetails','s
  // Sprites register as map images at 2x; only a selected center creates one DOM marker.
  const images=new Map();ctx.iconLoad=null;ctx.map={hasImage:id=>images.has(id),addImage:(id,image,opts)=>images.set(id,{image,opts}),project:()=>({x:100,y:100})};
  ctx.Image=class {set src(value){this.url=value;queueMicrotask(()=>this.onload());}};
- await ctx.addIcons();assert.equal(images.size,ctx.spriteTypes(true).length*2);for(const i of images.values())assert.equal(i.opts.pixelRatio,3);
+ await ctx.addIcons();assert.equal(images.size,ctx.spriteTypes(true).length*2);for(const i of images.values())assert.equal(i.opts.pixelRatio,2);
  let created=0,removed=0;ctx.selectedMarker=null;ctx.selectedElement=null;ctx.selectedOverlayId=null;ctx.mapReady=true;ctx.mapMoving=false;ctx.reduce=false;ctx.detailsExpanded=true;
  ctx.el={map:{clientWidth:400,clientHeight:300}};ctx.mapPadding=()=>({left:24,right:24,top:24,bottom:24});
  ctx.window={maplibregl:{Marker:class {constructor(){created++;}setLngLat(){return this;}addTo(){return this;}remove(){removed++;}}}};ctx.maplibregl=ctx.window.maplibregl;

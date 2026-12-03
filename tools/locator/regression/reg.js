@@ -37,10 +37,10 @@ function assertM(tag, m, portrait) {
   if (portrait) fail(`${tag}: not both drawers open (portrait)`, !(m.centersOpen && m.filtersOpen), `centers ${m.centersOpen} filters ${m.filtersOpen}`);
 }
 (async () => {
-  for (const theme of ['dark', 'light']) {
-    let b, ctx; const k = theme;
+  for (const [engine,theme] of [['webkit','dark'],['webkit','light'],['chromium','dark']]) {
+    let b, ctx; const k = engine+'-'+theme;
     try {
-      b = await pw.webkit.launch(); ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, deviceScaleFactor: 2, colorScheme: theme });
+      b = await pw[engine].launch(); ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, deviceScaleFactor: 2, colorScheme: theme });
       const p = await ctx.newPage(); await p.addInitScript(t => { try { localStorage.setItem('wgmr-theme-mode', t); } catch (e) {} }, theme);
       const shot = async name => { const f = `${k}-${name}.png`; await p.screenshot({ path: path.join(out, f) }); R.shots.push(f); };
       const rotate = async (w, h) => { await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => { window.dispatchEvent(new Event('orientationchange')); }); await p.waitForTimeout(1800); };
@@ -59,6 +59,38 @@ function assertM(tag, m, portrait) {
       await p.keyboard.press('Escape'); await p.waitForTimeout(800); await shot('6-landscape-panel-closed'); steps.push(['6-landscape-panel-closed', await metrics(p), false]);
       // 5 portrait load fresh
       await p.goto(base + '?show=hd,yakap', { waitUntil: 'load' }); await rotate(820, 1180); await p.waitForTimeout(5000); await shot('7-portrait-fresh'); steps.push(['7-portrait-fresh', await metrics(p), true]);
+      // R9 P0: emulated touch lifecycle, hit testing, drawer side and disclosure.
+      for (const [width,height] of (engine==='chromium' ? [[390,844]] : [[1180,820],[820,1180]])) {
+        await rotate(width,height);
+        for (let cycle=0;cycle<5;cycle++) {
+          for (const side of ['l','r']) {
+            const tab=p.locator('#lc-tab-'+side);
+            if (await tab.isVisible()) { await tab.tap(); await p.waitForTimeout(100); await p.evaluate(()=>window.dispatchEvent(new Event('lc:close-drawers'))); }
+          }
+          const tile=p.locator('#lc-list .lc-open').first();
+          if (await tile.isVisible()) { await tile.tap(); await p.waitForTimeout(150); const x=p.locator('[data-testid="locator-details-close"]'); if(await x.isVisible()) await x.tap(); }
+        }
+        fail(`P0/${width}: no stale overlay or map inertness`, await p.evaluate(()=>!document.querySelector('.lc-mapwrap').inert && !document.querySelector('.atl-scrim.atl-open') && !document.documentElement.classList.contains('atl-lock')), 'five close cycles');
+        await open('#lc-tab-r');
+        if(width===820) fail('P0: Filters opens from right',await p.locator('#lc-details').evaluate(e=>e.getBoundingClientRect().right>innerWidth*.9),'portrait right edge');
+        fail(`P0/${width}: uniform scoped counts`,await p.locator('#lc-show').evaluate(e=>!e.textContent.includes('source records')),'unloaded types explicitly request activation');
+        fail(`P0/${width}: More services has no reserved row gap`,await p.locator('#lc-more-services').evaluate(e=>e.open || e.getBoundingClientRect().height<=e.querySelector('summary').getBoundingClientRect().height+2),'closed disclosure height');
+        await shot(`p0-${width}-filters`);
+        for(const selector of ['#lc-show .lc-chip','[data-testid="locator-details-call"]','[data-testid="locator-details-directions"]','.atl-x']) {
+          const target=p.locator(selector).first();
+          if(await target.isVisible()) {
+            fail(`P0/${width}: manipulation ${selector}`,await target.evaluate(e=>getComputedStyle(e).touchAction==='manipulation'),'native double-tap suppression');
+            // Prevent navigation while retaining real touch input and viewport behavior.
+            await target.evaluate(e=>e.addEventListener('click',ev=>{ev.preventDefault();ev.stopImmediatePropagation();},{capture:true}));
+            for(let tap=0;tap<4;tap++) await target.tap();
+          }
+        }
+        fail(`P0/${width}: repeated taps keep scale 1`,await p.evaluate(()=>!visualViewport || visualViewport.scale===1),'touch emulation, not a physical device');
+        await p.evaluate(()=>window.dispatchEvent(new Event('lc:close-drawers')));
+        fail(`P0/${width}: uncovered map receives hits`,await p.locator('#lc-map').evaluate(e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width*.65,r.y+r.height*.5);return !!hit && e.contains(hit);}), 'elementFromPoint');
+      }
+      const approx=await p.evaluate(()=>{const notes=[...document.querySelectorAll('.lc-prec')].filter(e=>e.textContent.includes('barangay center'));return notes.every(e=>/Approximate: barangay center \(.*\)\. Call ahead/.test(e.textContent)) && [...document.querySelectorAll('[data-act="approx-info"]')].every(b=>document.getElementById(b.getAttribute('aria-controls')) && b.hasAttribute('aria-expanded'));});
+      fail('P0: short approximate note and accessible disclosure',approx,'display-case note, explanation hidden until requested');
       for (const [name, m, portrait] of steps) { R[`${k}-${name}`] = m; assertM(`${k}/${name}`, m, portrait); }
     } catch (e) { fail(`${k}: harness error`, false, e.message.slice(0, 200)); } finally { if (ctx) { for (const pg of ctx.pages()) await pg.close().catch(() => {}); await ctx.close().catch(() => {}); } if (b) await b.close().catch(() => {}); }
   }

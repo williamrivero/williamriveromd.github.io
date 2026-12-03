@@ -24,7 +24,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
 }
 (async()=>{
  for (const width of [390,820,1024,1180,1366,1440]) {
-  const {w,t,close}=fixture('preview.pages.dev',false,null,width); const d=w.document;
+  const {w,t,close,frames,jobs}=fixture('preview.pages.dev',false,null,width); const d=w.document;
   w.innerWidth=width;
   t.el.q.value='Cebu'; t.state.q='Cebu';
   t.setTypes(['hd']);
@@ -38,9 +38,15 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
   const filterClass=filtersPanel.className;
   const filters=new URL(w.location).searchParams.get('show');
   assert(d.querySelector('[data-testid="locator-tile-details"]'));
-  d.querySelector(".site-header").getBoundingClientRect=()=>({height:72});
+  frames.splice(0).forEach(fn=>fn());
+  d.querySelector(".site-header").getBoundingClientRect=()=>{throw Error("tap forced header layout")};
   opener.click();
-  assert.equal(d.documentElement.style.getPropertyValue("--lc-header-height"),"72px");
+  // Focus is scheduled after the panel has a paint opportunity.
+  for(let phase=0;phase<3;phase++){
+   frames.splice(0).forEach(fn=>fn());
+   await new Promise(r=>w.setTimeout(r,5));
+   jobs.splice(0).forEach(fn=>fn());
+  }
   const panel=d.querySelector('[data-testid="locator-details-panel"]');
   assert(panel);assert.equal(panel.getAttribute('role'),'dialog');assert.equal(panel.getAttribute('aria-modal'),'true');
   const name=d.getElementById(panel.getAttribute('aria-labelledby'));
