@@ -5,8 +5,9 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var running = [];
   var stopWind = function () {};
+  var signatureObserver;
   function still() { return reduce.matches || root.getAttribute('data-shade') === 'epaper'; }
-  function finish() { stopWind(); root.classList.remove('letter-pen-play'); running.forEach(function (a) { a.finish(); }); }
+  function finish() { stopWind(); root.classList.remove('letter-pen-play', 'letter-pen-wait'); if (signatureObserver) signatureObserver.disconnect(); running.forEach(function (a) { a.finish(); }); }
   reduce.addEventListener('change', finish);
   // The signature defaults to its complete state; never replay on theme,
   // motion-setting, print, scroll or back/forward changes within this document.
@@ -15,6 +16,20 @@
     if (event.animationName === 'letter-signature-write') root.classList.remove('letter-pen-play');
   });
   new MutationObserver(function () { if (still()) finish(); }).observe(root, { attributes: true, attributeFilter: ['data-shade'] });
+  // Draw the closing signature once, when the reader reaches the sign-off.
+  var signature = document.querySelector('.letter-signoff .letter-pen-signature');
+  if (signature && !still() && 'IntersectionObserver' in window) {
+    root.classList.add('letter-pen-wait');
+    signatureObserver = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      signatureObserver.disconnect();
+      root.classList.remove('letter-pen-wait');
+      if (!still()) root.classList.add('letter-pen-play');
+    }, { threshold: .3 });
+    signatureObserver.observe(signature);
+  } else {
+    root.classList.remove('letter-pen-wait');
+  }
   // One nonrepeating flight per visit. Smooth airflow + drag/inertia, sampled into
   // compositor-only keyframes; no layout reads or random jitter during animation.
   function startLeafWind() {
