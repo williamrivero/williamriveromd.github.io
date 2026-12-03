@@ -80,6 +80,35 @@
       audioButton.querySelector('.sound-label').textContent=sounding?'Sound on':'Sound off';
     }catch(e){audioButton.querySelector('.sound-label').textContent='Sound unavailable';audioButton.disabled=true;}
   });
+  const panelPitches=[440,523.25,587.33,698.46];
+  let lastPanelTime=-Infinity,lastPanel=-1;
+  async function playPanelChime(index){
+    if(!sounding||!audio||document.hidden)return;
+    const time=performance.now();
+    if(lastPanel===index&&time-lastPanelTime<350)return;
+    lastPanel=index;lastPanelTime=time;
+    try{await audio.resume();}catch(e){return;}
+    if(!sounding||document.hidden)return;
+    const now=audio.currentTime,frequency=panelPitches[index];
+    [[1,.16,2.6,'sine'],[2,.05,1.2,'sine'],[3.01,.025,.7,'triangle']].forEach(([multiple,peak,duration,type])=>{
+      const tone=audio.createOscillator(),gain=audio.createGain();
+      tone.type=type;tone.frequency.value=frequency*multiple;
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.exponentialRampToValueAtTime(peak,now+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+      tone.connect(gain);gain.connect(master);
+      tone.onended=()=>{tone.disconnect();gain.disconnect();};
+      tone.start(now);tone.stop(now+duration+.05);
+    });
+  }
+  document.querySelectorAll('.cap-card').forEach((card,index)=>{
+    card.setAttribute('role','button');card.tabIndex=0;
+    card.setAttribute('aria-label',card.querySelector('.cap-num').textContent.trim()+'. Play chime when sound is on.');
+    card.title='Tap for a chime when Sound is on';
+    card.addEventListener('click',()=>playPanelChime(index));
+    card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')playPanelChime(index);});
+    card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!event.repeat)playPanelChime(index);}});
+  });
   let lastPianoStop=null,lastPianoBeat=-1,pianoStep=0;
   function cueBeaconPiano(stop,progress){
     // Three spacious single-key cues follow departure, flight, and arrival.
