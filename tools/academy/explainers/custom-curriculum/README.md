@@ -10,9 +10,26 @@ The screenshots are the actual current builder/learner UI, module illustrations,
 academy-certificate.js output. All samples use Maria Clara Santos, Dr. Ana Reyes, and
 Sample Dialysis Center. The recording-only curriculum label is SAMPLE-CURRICULUM.
 All QR codes are labeled SAMPLE-NOT-VALID. The verification screen is explicitly a
-demonstration. capture.py stubs all /api/certs requests and blocks nonlocal traffic;
+demonstration. capture.py uses the canonical HTTPS origin, fulfills site requests from the local worktree,
+and stubs all /api/certs requests;
 no fictional registration reaches production. The passing final test is exercised with
 synthetic browser-local results and the local question bank.
+
+## Approved revision checks
+
+The sharing link and QR both encode `https://renalcarematters.com/academy/custom-curriculum#…`.
+The certificate prints SAMPLE-NOT-VALID once beneath its QR. The recording-only title
+field is widened to fit the entire title without changing the production layout.
+Only scenes 5, 8, 14, and 15 (zero-based 4, 7, 13, 14) were rendered again; decoded
+frame hashes confirm the other twelve scenes are identical to the approved MP4.
+Narration, captions, timeline, poster, and overall duration are unchanged.
+
+`audit_images.swift qr <image>` decodes a QR using macOS Vision; `ocr <images…>`
+checks screenshot text. `audit_frames.swift <video>` scans all encoded frames for
+127.0.0.1 and localhost and emits JSON. Compile with swiftc and keep module caches
+and the binary in the external render directory. The old share frame is a positive
+control: the scanner detects its loopback address. The final encoded share frame's
+QR was decoded and compared exactly with the displayed canonical URL.
 
 ## Rebuild on the external drive
 

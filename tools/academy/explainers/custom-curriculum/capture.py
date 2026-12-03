@@ -1,7 +1,7 @@
 """Capture the real UI and certificate renderer; all certificate traffic is stubbed.
 Also exercises incomplete/complete gates at desktop and phone sizes. No production registration.
 """
-import asyncio, base64, json, threading, functools, os
+import asyncio, base64, json, threading, functools, os, mimetypes
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, unquote
@@ -18,14 +18,25 @@ class Handler(SimpleHTTPRequestHandler):
   except (BrokenPipeError,ConnectionResetError):pass
  def log_message(self,*a): pass
 async def main():
- server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(REPO)))
- threading.Thread(target=server.serve_forever,daemon=True).start(); base=f'http://127.0.0.1:{server.server_port}'
+ base='https://renalcarematters.com'
  async with async_playwright() as p:
   browser=context=None
   try:
    browser=await p.chromium.launch(); context=await browser.new_context(viewport={'width':1100,'height':850},reduced_motion='reduce',timezone_id='Asia/Manila',accept_downloads=True)
    await context.add_init_script("localStorage.setItem('wgmr-theme-mode','light')")
-   await context.route('**/*',lambda r:r.continue_() if urlsplit(r.request.url).hostname=='127.0.0.1' else r.abort())
+   # Render at the canonical origin, but fulfill every site request directly from the local worktree.
+   # Neither the assignment QR nor the displayed link can inherit a loopback origin.
+   async def local_site(route):
+    u=urlsplit(route.request.url)
+    if u.hostname!='renalcarematters.com':
+     await route.abort();return
+    path=(REPO/unquote(u.path).lstrip('/')).resolve()
+    if not path.is_relative_to(REPO):await route.abort();return
+    if path.is_dir():path=path/'index.html'
+    elif not path.exists() and not path.suffix:path=path.with_suffix('.html')
+    if path.is_file():await route.fulfill(body=path.read_bytes(),content_type=mimetypes.guess_type(str(path))[0] or 'application/octet-stream')
+    else:await route.fulfill(status=404,body='Not found')
+   await context.route('**/*',local_site)
    requests=[]
    async def cert_stub(route):
     requests.append(route.request.method)
@@ -41,7 +52,13 @@ async def main():
    await page.fill('#cc-title','Custom Hemodialysis Nurse Curriculum');await page.fill('#cc-assigner','Dr. Ana Reyes');await page.fill('#cc-facility','Sample Dialysis Center')
    await shot('settings-blank','.cc-settings');await page.fill('#cc-complete-by','2026-12-20');await shot('settings','.cc-settings')
    for key,id in [('title-field','cc-title'),('assigner-field','cc-assigner'),('facility-field','cc-facility'),('date-field','cc-complete-by'),('per-field','cc-per'),('track-field','cc-track')]:
+    # Recording-only field expansion; leave the production layout and hero untouched.
+    style=None
+    if id=='cc-title':
+     style=await page.add_style_tag(content='#cc-title{width:100%;box-sizing:border-box}label:has(>#cc-title){width:720px;max-width:none;position:relative;z-index:100;background:#fff}')
+     assert await page.locator('#cc-title').evaluate("e=>{const c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(e).font;return c.measureText(e.value).width+40<e.clientWidth}")
     await page.locator('#'+id).evaluate("e=>e.scrollIntoView({block:'center'})");await page.locator('#'+id).locator('..').screenshot(path=str(IMG/(key+'.png')))
+    if style:await style.evaluate('e=>e.remove()')
    await page.fill('#cc-complete-by','');await page.locator('#cc-complete-by').evaluate("e=>e.scrollIntoView({block:'center'})");await page.locator('#cc-complete-by').locator('..').screenshot(path=str(IMG/'date-blank-field.png'));await page.fill('#cc-complete-by','2026-12-20')
    ids=['01','03','07','08','12','14','15']
    for i,id in enumerate(ids):
@@ -51,7 +68,10 @@ async def main():
    await page.click('#cc-generate');await page.wait_for_selector('#cc-share:not([hidden])')
    # Assignment QR is visibly a sample too; registration QR labels come from renderer.
    await page.locator('.cc-qr-panel').evaluate("e=>e.insertAdjacentHTML('beforeend','<strong>SAMPLE-NOT-VALID</strong>')")
-   await shot('share','#cc-share');link=await page.input_value('#cc-link')
+   link=await page.input_value('#cc-link');assert link.startswith(base+'/academy/custom-curriculum#');assert '127.0.0.1' not in link and 'localhost' not in link
+   (TMP/'share-url.txt').write_text(link)
+   data=await page.locator('#cc-qr').get_attribute('src');(TMP/'share-qr.png').write_bytes(base64.b64decode(data.split(',')[1]))
+   await shot('share','#cc-share')
    await page.goto(link);await page.wait_for_selector('#custom-progress-print')
    await shot('learner','.cc-assignment-meta')
    await page.evaluate('window.rcTheme.open(document.getElementById("darkToggle"))');await page.wait_for_timeout(300)
@@ -85,7 +105,7 @@ async def main():
    await page.fill('.rcm-cert-row input','Maria Clara Santos');await page.click('.rcm-cert-row button');await page.wait_for_selector('.rcm-certm-pg img');assert await page.locator('.rcm-certm-pg').count()==2
    await save_packet('certificate');await save_packet('results',1)
    assert requests.count('POST')==1
-   texts=await page.evaluate('drawnText');assert sum(t=='SAMPLE-NOT-VALID' for t in texts)>=2
+   texts=await page.evaluate('drawnText');assert sum(t=='SAMPLE-NOT-VALID' for t in texts)==2
    # Verify both QR regions exist, and progress has none (canvas calls captured separately below by test).
    await page.click('[data-a=close]')
    checks=[]
@@ -96,11 +116,13 @@ async def main():
     await page.goto(link);await page.wait_for_selector('#cc-list li');assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),f'learner overflow {width}'
     await page.screenshot(path=str(TMP/f'learner-{width}.png'),full_page=True);checks.append(f'{width}px builder and learner: no horizontal overflow')
    assert not errors,errors
-   (TMP/'capture-checks.json').write_text(json.dumps({'checks':checks,'page_errors':errors,'stubbed_certificate_requests':requests,'progress_control':'implemented; save and print exercised','duration_limit_seconds':240},indent=2))
+   (TMP/'capture-checks.json').write_text(json.dumps({'checks':checks,'page_errors':errors,'stubbed_certificate_requests':requests,'progress_control':'implemented; save and print exercised','duration_limit_seconds':240,'canonical_assignment_url':link,'title_field_full_value_fits':True,'sample_label_count_per_completed_document':1},indent=2))
    print('Real UI capture and completion/progress control checks passed.',flush=True)
   finally:
-   if context:await context.close()
-   if browser:await browser.close()
-   server.shutdown();server.server_close()
+   try:
+    if context:await context.close()
+   finally:
+    if browser:await browser.close()
+
 if __name__ == "__main__":
  asyncio.run(asyncio.wait_for(main(),240))

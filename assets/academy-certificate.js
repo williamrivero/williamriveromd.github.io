@@ -477,7 +477,7 @@
       for (var r = 0; r < n; r++) for (var c = 0; c < n; c++)
         if (qr[r][c]) ctx.fillRect(Math.floor(x + c * cell), Math.floor(y + r * cell), Math.ceil(cell), Math.ceil(cell));
       ctx.fillStyle = INK; ctx.font = "700 24px " + SANS; ctx.fillText(d.code, RX, 1118);
-      ctx.fillStyle = MUTED; ctx.font = "600 19px " + SANS; spaced(ctx, /^SAMPLE/.test(d.code) ? "SAMPLE-NOT-VALID" : "SCAN TO VERIFY", RX, 1148, 2.5);
+      if (!/^SAMPLE/.test(d.code)) { ctx.fillStyle = MUTED; ctx.font = "600 19px " + SANS; spaced(ctx, "SCAN TO VERIFY", RX, 1148, 2.5); }
     } else {
       field(RX, 990, d.code, "Certificate code");
       ctx.fillStyle = MUTED; ctx.font = "italic 400 20px " + SERIF; ctx.fillText("Not registered for online verification", RX, 1074);
