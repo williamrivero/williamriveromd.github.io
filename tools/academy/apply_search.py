@@ -45,7 +45,7 @@ OUT = ACADEMY / "pagefind"
 NAME = "academy-search"
 TAG_RE = re.compile(r'\n?<script src="[^"]*assets/' + NAME + r'\.[0-9a-f]{10}\.js" defer></script>')
 
-SKIP = re.compile(r"(-final-exam|-pretest|-practice|-draft| \d+)\.html$|^review-deck\.html$|^verify\.html$")
+SKIP = re.compile(r"(-final-exam|-pretest|-practice|-draft| \d+)\.html$|^review-deck\.html$|^verify\.html$|^custom-curriculum\.html$")
 EMERGENCY = ("emergency-cards", "emergency-readiness", "resuscitation-lab", "disaster-preparedness")
 EXCLUDE = ["#quiz", "#sim", "form", "button", "script", "style", "noscript", "template", "sup.nc-cite", ".nc-cite",
            ".nc-nextprev", ".rcm-tts-ui", ".rcm-sk-ui", ".rcn-ui", ".rcm-share", ".rcm-share-slot", "[aria-hidden='true']",
@@ -70,7 +70,7 @@ def hero_names():
 
 def hubs(names):
     return [n[:-5] for n in names if not re.search(r"-\d{2}-|final-exam|trainer|educator|-pretest\.html$|-practice\.html$", n)
-            and n not in ("index.html", "review-deck.html", "same-event-every-role.html", "emergency-cards.html")]
+            and n not in ("index.html", "review-deck.html", "same-event-every-role.html", "emergency-cards.html", "custom-curriculum.html")]
 
 
 def track_of(stem, hub_list):

@@ -60,3 +60,14 @@ assert.equal((await validateCurriculum({...body,curriculum:withDue})).snapshot.c
 assert.throws(()=>core.normalize({...a,completeBy:'2026-02-30'},catalog));
 assert.throws(()=>core.normalize({...a,completeBy:'<script>'},catalog));
 console.log('Passed completion-date validation and assignment-version checks.');
+
+const {spawnSync}=await import('node:child_process');
+const searchCheck=spawnSync('python3',['-c',`from pathlib import Path
+from tools.academy import apply_search as s
+names=sorted(p.name for p in Path('academy').glob('*.html'))
+assert s.SKIP.search('custom-curriculum.html')
+assert 'custom-curriculum' not in s.hubs(names)
+for name in names:
+ if not s.SKIP.search(name):s.record(Path('academy')/name,s.hero_names(),s.hubs(names))`],{encoding:'utf8'});
+assert.equal(searchCheck.status,0,searchCheck.stderr);
+console.log('Passed Academy search-index compatibility check.');
