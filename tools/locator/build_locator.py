@@ -142,6 +142,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
            "financialAssistance": False, "phase3": PHASE_3_ENABLED, "optional": optional or {}, "buildCounts": json.loads((DATA_DIR / "build-counts.json").read_text())["services"],
            "subtitleFuture": SUBTITLE_FUTURE,
            "population": POPULATION_URL, "driveTime": DRIVE_TIME_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
+    cfg["phoneAreaCodes"] = sorted({code for codes in json.loads((REPO / "data/locator/ph-area-codes.json").read_text())["provinces"].values() for code in codes})
     cfg["cardScript"] = "/assets/" + fingerprint(ASSETS / "locator-card.js", True)[0]
     cfg["phoneScript"] = "/assets/" + fingerprint(ASSETS / "locator-phone.js", True)[0]
     cfg["populationScript"] = "/assets/" + fingerprint(ASSETS / "locator-population.js", True)[0]

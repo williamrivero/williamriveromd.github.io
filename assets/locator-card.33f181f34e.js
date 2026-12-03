@@ -17,7 +17,7 @@ window.RCMLocatorCard = function(context) {
   function publicContacts(c) {
     var {esc, safeLink} = context();
     if (!c.public_contact_source_url || !c.public_contact_source_name || /google|maps\.app|goo\.gl/i.test(c.public_contact_source_url + c.public_contact_source_name)) return "";
-    return '<div class="lc-public-contacts">' + (c.public_website ? safeLink(c.public_website,"Website or social page") : "") + (c.public_phone ? '<p>Additional phone: ' + phoneHtml(phoneValue(c.public_phone,c)) + '</p>' : '') + (c.public_email ? '<p>Additional email: ' + esc(c.public_email) + '</p>' : '') + '<p>Contact source: ' + safeLink(c.public_contact_source_url,c.public_contact_source_name) + '</p></div>';
+    return '<div class="lc-public-contacts">' + (c.public_website ? safeLink(c.public_website,"Website or social page") : "") + (c.public_phone ? '<p>Additional phone: ' + (window.LocatorPhone ? window.LocatorPhone.splitPhoneNumbers(c.public_phone) : [c.public_phone]).map(function(raw) { return phoneHtml(phoneValue(raw,c)); }).join('<br>') + '</p>' : '') + (c.public_email ? '<p>Additional email: ' + esc(c.public_email) + '</p>' : '') + '<p>Contact source: ' + safeLink(c.public_contact_source_url,c.public_contact_source_name) + '</p></div>';
   }
   function listedDate(value) {
     var text = String(value || "").trim(), m, y, month, day;
@@ -68,17 +68,17 @@ window.RCMLocatorCard = function(context) {
   function facilityType(c) {
     var {NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon} = context(); return c._type === "assist-local" ? c._sub || "assist-local" : services(c)[0] || "hd"; }
   function editorialHeader(c) {
-    var {esc, displayName, markerColors, markerSvg, badgesHtml} = context();
+    var {esc, displayName, formatAddress, markerColors, markerSvg, badgesHtml} = context();
     var type = facilityType(c); if (type === "hd" && c.g === "G") type = "hd-public"; var color = "var(--lc-marker-" + (markerColors[type] ? type : "hd") + ")";
-    return '<header class="lc-facility-header" style="--lc-type-color:' + color + '">' + markerSvg(type) + '<div><h2 class="lc-cn">' + esc(displayName(c)) + '</h2><p class="lc-locality">' + esc([c.m || c.c,c.r].filter(Boolean).join(' · ')) + '</p><div class="lc-badges">' + badgesHtml(c) + '</div>' + '</div></header>';
+    return '<header class="lc-facility-header" style="--lc-type-color:' + color + '">' + markerSvg(type) + '<div><h2 class="lc-cn">' + esc(displayName(c)) + '</h2><p class="lc-locality">' + esc(formatAddress([c.m || c.c,c.r].filter(Boolean).join(' · '))) + '</p><div class="lc-badges">' + badgesHtml(c) + '</div>' + '</div></header>';
   }
   function editorialCard(c) {
     var {META, ZMETA, typeMeta, services, esc, safeLink, displayName, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref} = context();
     var data = contacts(c), meta = Object.assign({},typeMeta[c._type] || {},c._meta || {});
     var descriptions = {hd:'In-center hemodialysis treatment.',pd:'Peritoneal dialysis training, supplies and follow-up.',kt:'Kidney transplant evaluation and care.',yakap:'YAKAP: primary care consultations, covered tests and referrals.',gamot:'GAMOT: covered outpatient medicines; confirm stock and dispensing requirements.',tbdots:'TB-DOTS: tuberculosis screening and treatment.',hospitals:'Hospital care; confirm the department and available services.',laboratories:'Clinical laboratory testing; confirm the requested tests and preparation.',blood:'Blood services; confirm availability and referral requirements.',ambulance:'Ambulance services; contact the provider to arrange transport.', 'assist-local':'Medical assistance; confirm eligibility, residency rules and required documents.'};
     var precision = !located(c) ? 'Location not mapped' : buildingPin(c) ? 'Exact' : c.q === 'street' ? 'Street' : c.q === 'barangay' ? 'Barangay center' : 'Town center';
-    var contact = data.phones.map(function(t) { return '<p>' + phoneHtml(t) + '</p>'; }).join('') + data.emails.map(function(value) { return '<p>' + esc(value) + '</p>'; }).join('');
-    if (!data.phones.length && !(c.t || []).length && !c.phone && !c._pending) contact = '<p>Phone not published - use email or visit</p>' + contact;
+    var contact = data.phones.concat(data.unresolvedPhones).map(function(t) { return '<p>' + phoneHtml(t) + '</p>'; }).join('') + data.emails.map(function(value) { return '<p>' + esc(value) + '</p>'; }).join('');
+    if (!data.phones.length && !data.unresolvedPhones.length && !c._pending) contact = '<p>Phone not published - use email or visit</p>' + contact;
     var facts = [['Ownership',c.ownership || (c.sector === 'P' || c.g === 'P' ? 'Private' : c.sector === 'G' || c.g === 'G' ? 'Government' : c.sector)],['Bed capacity (as published)',c.bed_capacity],['Hours',c.hours],['Facility category',c.category || c.facility_type]];
     var programs = services(c).map(function(t) { return '<p>' + esc(descriptions[t] || TYPE_NAMES[t]) + '</p>'; }).join('') + facts.filter(function(f) { return f[1]; }).map(function(f) { return '<p>' + f[0] + ': ' + esc(f[1]) + '</p>'; }).join('');
     programs += services(c).filter(function(t) { return PROGRAM_URLS[t]; }).map(function(t) { return '<p>' + safeLink(PROGRAM_URLS[t], 'Program information · ' + TYPE_NAMES[t]) + '</p>'; }).join('');
@@ -101,15 +101,19 @@ window.RCMLocatorCard = function(context) {
       '<div class="lc-expanded-context"></div>' + sectionHtml('Source & date','◷',provenance ? 'Published: ' + provenance : '', 'lc-src') + sectionHtml('Report a correction','✎','<a class="lc-btn" aria-label="Report a correction for ' + esc(displayName(c)) + '" href="' + esc(reportHref(c)) + '">Report a correction</a>') + '</section>';
   }
   function phoneValue(raw, c, dial) {
-    var original = String(raw || ""), local = original.match(/\s*(?:loc(?:al)?\.?|ext\.?|x)\s*[:.]?\s*(\d+(?:\s*[/,]\s*\d+)*)\s*$/i);
-    var main = local ? original.slice(0,local.index).trim() : original;
-    var normalized = window.normalizePhone ? window.normalizePhone(main, c.m || c.c, c.p) : {display:main, original:main};
-    var suffix = local ? ' · ' + (/[/,]/.test(local[1]) ? 'locals ' : 'local ') + local[1].replace(/\s*[/,]\s*/g, ', ') : '';
-    return [normalized.display + suffix, normalized.tel || String(local ? main : dial || main).replace(/[^+0-9]/g, ""), original];
+    var original = String(raw || ""), normalized = window.normalizePhone ? window.normalizePhone(original, c.m || c.c, c.p) : null;
+    if (normalized) return [normalized.displayText, normalized.tel, original];
+    var stored = (c.phone_overrides || []).find(function(value) { return value.original === original && /^\+63\d{9,10}$/.test(value.phone_tel || ""); });
+    if (stored) return [stored.phone_display_text || stored.phone_display, stored.phone_tel, original];
+    // Offline fallback uses only an already-published international dial value.
+    var published = String(dial || original).replace(/[ ()-]/g, "");
+    return [original, /^\+63\d{9,10}$/.test(published) ? published : null, original];
   }
   function phoneHtml(t) {
     var {esc} = context();
-    return '<span title="' + esc(t[2] || t[0]) + '">' + esc(t[0]) + '</span>' + (t[2] && t[2] !== t[0] ? '<small class="lc-phone-published">Published: ' + esc(t[2]) + '</small>' : '');
+    var numeric = !String(t[0]).replace(/\b(?:loc(?:al)?s?|ext(?:ension)?s?|x|to|or)\b/gi, "").replace(/[\d\s+().,;:/&|–—-]/g, "");
+    if (!t[1] && !numeric) return '<span>Phone details need confirmation.</span>';
+    return '<span title="' + esc(t[2] || t[0]) + '">' + esc(t[0]) + '</span>' + (!t[1] ? '<small class="lc-phone-published">Confirm dialing details with the facility.</small>' : '') + (t[2] && t[2] !== t[0] ? '<small class="lc-phone-published">Published: ' + esc(t[2]) + '</small>' : '');
   }
   function dirLinks(c) {
     var {displayName, buildingPin, directionsAddress, address} = context();
@@ -138,7 +142,7 @@ window.RCMLocatorCard = function(context) {
   function contactBlock(c) {
     var {META, ZMETA, displayName, address, zLabel, fmtDate, SITE, today} = context();
     var lines = [displayName(c), address(c)];
-    var ph = contacts(c).phones.map(function (t) { return t[0]; });
+    var data = contacts(c), ph = data.phones.concat(data.unresolvedPhones).map(function (t) { return t[0]; });
     if (ph.length) lines.push("Phone: " + ph.join(" / "));
     var em = (c.e || []).map(function (e) { return e[0]; });
     if (em.length) lines.push("Email: " + em.join(" / "));
@@ -156,13 +160,20 @@ window.RCMLocatorCard = function(context) {
     return lines.join("\n");
   }
   function contacts(c) {
-    var phones = (c.t || []).map(function(t) { return [t[0],t[1]]; });
-    if (c.phone) String(c.phone).split(/\s*(?:;|\n|\/(?!\s*\d{1,4}(?:\s*[,/]|\s*$)))\s*/).forEach(function(v) { phones.push([v,v]); });
-    var seen = new Set();
-    phones = phones.map(function(t) { return phoneValue(t[0],c,t[1]); }).filter(function(t) { var n = String(t[1] || "").replace(/[^+0-9]/g, ""); if (!n || seen.has(n)) return false; seen.add(n); t[1] = n; return true; });
+    var phones = [], unresolvedPhones = [], seen = new Set();
+    var split = window.LocatorPhone ? window.LocatorPhone.splitPhoneNumbers : function(raw) { return String(raw || "").split(/\s*[;\n]\s*/); };
+    var entries = (c.t || []).map(function(t) { return [t[0],t[1]]; });
+    if (c.phone) entries.push([c.phone,null]);
+    entries.forEach(function(entry) {
+      split(entry[0]).forEach(function(raw) {
+        var value = phoneValue(raw,c,entry[1]), key = (value[1] || "") + "|" + value[0];
+        if (!key || !/\d/.test(value[0]) || seen.has(key)) return;
+        seen.add(key); (value[1] ? phones : unresolvedPhones).push(value);
+      });
+    });
     var emails = (c.e || []).filter(function(e) { return e[1]; }).map(function(e) { return e[0]; });
     if (c.email) emails.push(c.email);
-    return {phones:phones, emails:Array.from(new Set(emails)).filter(function(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); })};
+    return {phones:phones, unresolvedPhones:unresolvedPhones, emails:Array.from(new Set(emails)).filter(function(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); })};
   }
   return {cardNextSteps, shareCenter, publicContacts, listedDate, listedStatus, confirmationChip, licenseHtml, optionalCard, sectionHtml, facilityType, editorialHeader, editorialCard, phoneValue, phoneHtml, dirLinks, directionsChooser, panelActions, contactBlock, contacts};
 };

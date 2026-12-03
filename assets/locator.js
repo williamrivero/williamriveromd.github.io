@@ -711,11 +711,28 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { toast(done); }, fallback);
     else fallback();
   }
+  // Presentation only: source spelling, unit identifiers and coordinates stay intact.
+  function formatAddress(value) {
+    var text = String(value || "").replace(/\s+/g, " ").trim();
+    var keep = new Set("NCR BARMM ARMM MIMAROPA CALABARZON SOCCSKSARGEN CAR PH HD PD CKD ESRD PHIC FDA HMO UST FEU CPU SPH FMC PNP DSWD PCSO MSWDO CSWDO PHO TB DOTS YAKAP GAMOT QC SJDM GMA CDO PO UP PGH NKTI DOH LGU RHU CHO MHO BGC CBD SM BF BPI PNB LRT MRT NLEX SLEX EDSA GF LGF UGF MC BDO DBP I II III IV V VI VII VIII IX X XI XII".split(" "));
+    var abbreviations = {mcarthur:"McArthur",macarthur:"MacArthur",mckinley:"McKinley",brgy:"Brgy",bgy:"Bgy",bldg:"Bldg",ctr:"Ctr",cpd:"Cpd",pkwy:"Pkwy",mt:"Mt",blk:"Blk",lot:"Lot",rm:"Rm",flr:"Flr",rd:"Rd",st:"St",ave:"Ave",dr:"Dr",hwy:"Hwy",blvd:"Blvd",no:"No",jr:"Jr",sr:"Sr",sto:"Sto",sta:"Sta"};
+    return text.replace(/[\p{L}\d]+(?:['’][\p{L}]+)?/gu, function(word, offset) {
+      var upper = word.toUpperCase(), lower = word.toLowerCase();
+      if (/^\d+(st|nd|rd|th)$/i.test(word)) return lower;
+      if (/\d/.test(word) || word.length === 1 || keep.has(upper)) return upper;
+      if (abbreviations[lower]) return abbreviations[lower];
+      if (/^(de|del|dela|la|las|los|of|the|and|ng|sa|ni|y|cor)$/.test(lower) && text.slice(0,offset).trim() && !/[,;]\s*$/.test(text.slice(0,offset))) return lower;
+      if (/^[A-Z]{2,5}$/.test(upper) && !/[AEIOUY]/.test(upper)) return upper;
+      // Retain intentional internal capitals, e.g. McArthur and McKinley.
+      if (/[a-zà-ÿ]/.test(word) && /[A-ZÀ-ß]/.test(word.slice(1))) return word;
+      return lower.replace(/(^|['’])\p{L}/gu, function(letter) { return letter.toUpperCase(); });
+    });
+  }
   function address(c) {
-    if (c.va) return c.va;
+    if (c.va) return formatAddress(c.va);
     var parts = [c.s, c.m];
     if (fold(c.p) !== fold(c.m) && fold(c.p) !== "city of " + fold(c.m)) parts.push(c.p);   // Marikina City, Marikina City
-    return parts.filter(Boolean).join(", ");
+    return formatAddress(parts.filter(Boolean).join(", "));
   }
   function isPrecise(c) { return !!PRECISE[c.q] || ((/^(yakap|gamot|tbdots)$/.test(c._type)) && c.source_kind === "osm" && c.q === "street"); }
 
@@ -785,7 +802,7 @@
   function directionsAddress(c) {
     var base = String(c.va || c._publishedAddress || [c.s, displayName({n:c.barangay})].filter(Boolean).join(", ")).replace(/[\s,;]+$/, "");
     if (c.barangay) base = base.replace(new RegExp(String(c.barangay).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), displayName({n:c.barangay}));
-    return [c.m || c.c, c.p].reduce(function(acc, v) { return v && acc.toLowerCase().indexOf(String(v).toLowerCase()) < 0 ? acc + (acc ? ", " : "") + v : acc; }, base);
+    return formatAddress([c.m || c.c, c.p].reduce(function(acc, v) { return v && acc.toLowerCase().indexOf(String(v).toLowerCase()) < 0 ? acc + (acc ? ", " : "") + v : acc; }, base));
   }
   function phoneValue() { return cardModule.phoneValue.apply(null, arguments); }
   function phoneHtml() { return cardModule.phoneHtml.apply(null, arguments); }
@@ -1048,14 +1065,26 @@
   // Published compact contacts must work before any presentation chunk arrives.
   function immediatePhone(c) {
     var raw = (c.t || [])[0], value = raw ? raw[1] || raw[0] : c.phone;
-    return value ? String(value).split(/[;\n]/)[0].split(/(?:loc(?:al)?\.?|ext\.?)/i)[0].replace(/[^+0-9]/g, "") : "";
+    if (window.normalizePhone && value) {
+      var normalized = window.normalizePhone(value,c.m || c.c,c.p);
+      return normalized.tel || normalized.numbers && (normalized.numbers.find(function(n) { return n.tel; }) || {}).tel || "";
+    }
+    var published = ((c.phone_overrides || [])[0] || {}).phone_tel;
+    if (published) return published;
+    var first = String(value || "").split(/[;\n/,|&]|\s+or\s+/i)[0].split(/(?:loc(?:al)?\.?|ext\.?)/i)[0].replace(/[ ()-]/g, "");
+    if (/^0(?:9\d{9}|89\d{8})$/.test(first)) return "+63" + first.slice(1);
+    var national = first.replace(/^\+63|^0/, "");
+    if (/^\+63(?:9\d{9}|89\d{8})$/.test(first)) return first;
+    var coded = /^\+63/.test(first) || /^0\d+$/.test(first);
+    var code = coded && (CFG.phoneAreaCodes || []).find(function(area) { return national.indexOf(area.slice(1)) === 0 && national.length === area.length - 1 + (area === "02" ? 8 : 7); });
+    return code ? "+63" + national : "";
   }
   function immediateActions(c) {
     var phone = immediatePhone(c), destination = buildingPin(c) ? c.y + ',' + c.x : [c.n,c.s || c._publishedAddress,c.m || c.c,c.p,'Philippines'].filter(Boolean).join(', ');
     return '<div class="lc-panel-actions" data-panel-actions="' + esc(c.id) + '">' + (phone ? '<a class="lc-btn lc-call" data-testid="locator-details-call" href="tel:' + esc(phone) + '">' + actionIcon('call') + ' Call</a>' : '') + '<a class="lc-btn lc-directions" data-testid="locator-details-directions" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + encodeURIComponent(destination) + '">' + actionIcon('directions') + ' Directions</a></div>';
   }
   function immediateCard(c) {
-    return '<header class="lc-facility-header"><div><h2 class="lc-cn">' + esc(c._name || displayName(c)) + '</h2><p>' + esc([c.m || c.c,c.r].filter(Boolean).join(' · ')) + '</p>' + badgesHtml(c) + '</div></header>' + immediateActions(c) + '<p role="status">Loading facility details…</p>';
+    return '<header class="lc-facility-header"><div><h2 class="lc-cn">' + esc(c._name || displayName(c)) + '</h2><p>' + esc(formatAddress([c.m || c.c,c.r].filter(Boolean).join(' · '))) + '</p>' + badgesHtml(c) + '</div></header>' + immediateActions(c) + '<p role="status">Loading facility details…</p>';
   }
   function tileDirections(c) {
     return '<details class="lc-map-choice lc-map-compact" data-tile-center="' + esc(c.id) + '"><summary class="lc-btn lc-directions" data-testid="locator-tile-directions" aria-label="Directions to ' + esc(c._name || displayName(c)) + '">' + actionIcon('directions') + '</summary><div class="lc-map-options">' + immediateActions(c) + '</div></details>';
@@ -1072,8 +1101,8 @@
     return c._rowHtml = buildRowHtml(c);
   }
   function buildRowHtml(c) {
-    var name = c._name || displayName(c), raw = (c.t || [])[0], dial = raw ? raw[1] || raw[0] : c.phone;
-    var phone = cardModule ? contacts(c).phones[0] : dial ? [raw ? raw[0] : c.phone, String(dial).split(/[;\n]/)[0].split(/(?:loc(?:al)?\.?|ext\.?)/i)[0].replace(/[^+0-9]/g, "")] : null;
+    var name = c._name || displayName(c), raw = (c.t || [])[0], dial = cardModule ? null : immediatePhone(c);
+    var phone = cardModule ? contacts(c).phones[0] : dial ? [dial.replace(/^\+63(9\d{2}|89\d)(\d{3})(\d{4})$/, "+63 $1 $2 $3").replace(/^\+63(2)(\d{4})(\d{4})$/, "+63 $1 $2 $3").replace(/^\+63([3-8]\d)(\d{3})(\d{4})$/, "+63 $1 $2 $3"), dial] : null;
     return '<li class="lc-row" data-testid="locator-result-row" data-id="' + esc(c.id) + '"><button type="button" class="lc-open" data-testid="locator-tile-details" data-id="' + esc(c.id) + '">' + markerSvg(markerType(c) === "hd" && c.g === "G" ? "hd-public" : markerType(c)) + '<span class="lc-tile-copy"><span class="lc-rn">' + esc(name) + '</span><span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || ''})) + '</span>' + badgesHtml(c) + '</span></span></button><div class="lc-tile-actions">' + (phone ? '<a class="lc-btn" data-testid="locator-tile-call" aria-label="Call ' + esc(name) + '" href="tel:' + esc(phone[1]) + '" title="' + esc(phone[0] + (phone[2] && phone[2] !== phone[0] ? ' · Published: ' + phone[2] : '')) + '">' + actionIcon('call') + '</a>' : '') + tileDirections(c) + '</div></li>';
   }
 
@@ -1186,7 +1215,7 @@
     [[".lc-search","locator-search-row"],[".lc-quick","locator-title-row"],["#lc-count","locator-count-note"],["#lc-pop-map-legend","locator-pop-legend"],["#lc-map","locator-map"],["#lc-details","locator-filters"],["#lc-centers","locator-index"]].forEach(function(pair) { var node = document.querySelector(pair[0]); if (node) node.dataset.testid = pair[1]; });
     layout(true);
   }
-  function cardContext() { return {NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon}; }
+  function cardContext() { return {NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, formatAddress, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon}; }
   function ensureCard() {
     if (cardModule) return Promise.resolve(cardModule);
     if (!cardLoading) cardLoading = Promise.all([
@@ -2227,7 +2256,7 @@
       Promise.all([fetchJSON("/kidney-care/data/nhfr-water-labs-about.json"), ensureCard()]).then(function(payload) {
         var data = payload[0];
         var rows = Array.isArray(data) ? data : data.records || data.labs || data.entries || [];
-        slot.innerHTML = '<p>Source: DOH NHFR · Exported December 3, 2026. Call ahead to confirm testing services and sample requirements.</p><ul>' + rows.map(function(c) { return '<li><b>' + esc(c.display_name || c.n || c.name) + '</b><p>' + esc(c.a || c.address || [c.barangay,c.c,c.p].filter(Boolean).join(", ")) + '</p><p>DOH-licensed (NHFR) · License validity (as published): ' + esc(fmtDate(c.license_validity || "Not published")) + '</p><p>Phone: ' + (c.phone ? phoneHtml(phoneValue(c.phone,c)) : "Not published") + ' · Email: ' + esc(c.email || "Not published") + '</p></li>'; }).join("") + '</ul>';
+        slot.innerHTML = '<p>Source: DOH NHFR · Exported December 3, 2026. Call ahead to confirm testing services and sample requirements.</p><ul>' + rows.map(function(c) { return '<li><b>' + esc(c.display_name || c.n || c.name) + '</b><p>' + esc(formatAddress(c.a || c.address || [c.barangay,c.c,c.p].filter(Boolean).join(", "))) + '</p><p>DOH-licensed (NHFR) · License validity (as published): ' + esc(fmtDate(c.license_validity || "Not published")) + '</p><p>Phone: ' + (c.phone ? phoneHtml(phoneValue(c.phone,c)) : "Not published") + ' · Email: ' + esc(c.email || "Not published") + '</p></li>'; }).join("") + '</ul>';
       }).catch(function() { loading = false; slot.textContent = "The list could not load. Close and reopen to retry."; });
     });
 

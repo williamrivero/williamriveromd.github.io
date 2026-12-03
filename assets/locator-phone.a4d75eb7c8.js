@@ -9,7 +9,7 @@ function key(value) {
 }
 const LOCAL = /(?:(?:loc(?:al)?s?|ext(?:ension)?s?)\.?|x)\s*:?\s*(?=\d)/i;
 function splitPhoneNumbers(raw) {
- const parts = String(raw == null ? '' : raw).split(/(\s*[/;,]\s*)/), result = [];
+ const parts = String(raw == null ? '' : raw).split(/(\s*[/;,\n|&]\s*|\s+or\s+)/i), result = [];
  for (let i = 0; i < parts.length; i += 2) {
   const part = parts[i];
   // A short numeric token following an explicit local belongs to that trunkline.
@@ -42,6 +42,7 @@ function resolveAreaCode(city, province) {
 }
 function singlePhone(original, city, province) {
  let main = original.trim().replace(/\btrunk\s*line\b\s*:?\s*/gi, '').replace(/\(\s*\)/g, '').trim();
+ main = main.replace(/^(?:(?:tel(?:ephone)?|phone|mobile|cell(?:phone)?|cp|fax)\b\.?\s*(?:no(?:s)?\.?|numbers?)?\s*[:#.-]?\s*)+/i, '');
  let local = '';
  const marker = LOCAL.exec(main);
  if (marker) {
@@ -58,10 +59,10 @@ function singlePhone(original, city, province) {
  }
  const result = {display: main, tel: null, original, added: false, local, displayText: main + (local ? ' · ' + local : '')};
  if (!/^\+?[\s()\d.-]+$/.test(main) || (main.startsWith('+') && !main.startsWith('+63'))) return {...result, display: original, displayText: original};
- const digits = main.replace(/\D/g, '');
+ const digits = main.replace(/\D/g, '').replace(/^0063/, '63');
  let national = '', added = false;
- if (/^(?:0?9\d{9}|639\d{9})$/.test(digits)) {
-  national = digits.replace(/^63|^0/, '');
+ if (/^(?:0?(?:9\d{9}|89\d{8})|630?(?:9\d{9}|89\d{8}))$/.test(digits)) {
+  national = digits.replace(/^63/, '').replace(/^0/, '');
  } else {
   let candidate = digits;
   if (candidate.startsWith('63')) candidate = candidate.slice(2).replace(/^0/, '');
@@ -79,7 +80,7 @@ function singlePhone(original, city, province) {
  }
  if (!national) return {...result, display: local ? main : original, displayText: local ? main + ' · ' + local : original};
  let display;
- if (/^9\d{9}$/.test(national)) display = '+63 ' + national.slice(0,3) + ' ' + national.slice(3,6) + ' ' + national.slice(6);
+ if (/^(?:9\d{9}|89\d{8})$/.test(national)) display = '+63 ' + national.slice(0,3) + ' ' + national.slice(3,6) + ' ' + national.slice(6);
  else {
   const codeLength = national[0] === '2' ? 1 : 2;
   const subscriber = national.slice(codeLength);

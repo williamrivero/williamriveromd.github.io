@@ -17,7 +17,7 @@ def key(value):
 
 def split_phone_numbers(raw):
     result = []
-    parts = re.split(r'(\s*[/;,]\s*)', str(raw or ''))
+    parts = re.split(r'(\s*[/;,\n|&]\s*|\s+or\s+)', str(raw or ''), flags=re.I)
     for i in range(0,len(parts),2):
         part = parts[i]
         if result and ';' not in parts[i-1] and LOCAL.search(result[-1]) and re.fullmatch(r'(?:(?:loc(?:al)?s?|ext(?:ension)?s?|x)\.?\s*:?\s*)?\d{1,6}', part.strip(), re.I):
@@ -43,6 +43,7 @@ def resolve_area_code(city, province):
 def _single(original, city, province):
     main = re.sub(r'\btrunk\s*line\b\s*:?\s*', '', original.strip(), flags=re.I)
     main = re.sub(r'\(\s*\)', '', main).strip()
+    main = re.sub(r'^(?:(?:tel(?:ephone)?|phone|mobile|cell(?:phone)?|cp|fax)\b\.?\s*(?:no(?:s)?\.?|numbers?)?\s*[:#.-]?\s*)+', '', main, flags=re.I)
     local = ''
     marker = LOCAL.search(main)
     if marker:
@@ -59,9 +60,9 @@ def _single(original, city, province):
         main = re.sub(r'[,;:/-]\s*$', '', main).strip()
     result = dict(display=main, tel=None, original=original, added=False, local=local, displayText=main+(' · '+local if local else ''))
     if not re.fullmatch(r'\+?[\s()\d.-]+', main) or (main.startswith('+') and not main.startswith('+63')): return dict(result, display=original, displayText=original)
-    digits = re.sub(r'\D', '', main); national = ''; added = False
-    if re.fullmatch(r'(?:0?9\d{9}|639\d{9})', digits):
-        national = re.sub(r'^63|^0', '', digits)
+    digits = re.sub(r'^0063', '63', re.sub(r'\D', '', main)); national = ''; added = False
+    if re.fullmatch(r'(?:0?(?:9\d{9}|89\d{8})|630?(?:9\d{9}|89\d{8}))', digits):
+        national = re.sub(r'^0', '', re.sub(r'^63', '', digits))
     else:
         candidate = digits[2:].removeprefix('0') if digits.startswith('63') else digits[1:] if digits.startswith('0') else digits
         codes = {x[1:] for v in TABLE['provinces'].values() for x in v if re.fullmatch(r'0\d+', x)}
@@ -71,7 +72,7 @@ def _single(original, city, province):
             inferred = resolve_area_code(city, province)
             if inferred and len(digits) == (8 if inferred == '02' else 7): national = inferred[1:]+digits; added = True
     if not national: return dict(result, display=main if local else original, displayText=main+' · '+local if local else original)
-    if re.fullmatch(r'9\d{9}', national): display = f'+63 {national[:3]} {national[3:6]} {national[6:]}'
+    if re.fullmatch(r'(?:9\d{9}|89\d{8})', national): display = f'+63 {national[:3]} {national[3:6]} {national[6:]}'
     else:
         n = 1 if national.startswith('2') else 2
         subscriber = national[n:]

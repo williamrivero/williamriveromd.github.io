@@ -58,6 +58,13 @@ check('7911234','Mendez-Nunez','Cavite',{tel:'+63467911234'});
 assert.equal(area('1381400000',''),'02');
 assert.equal(area('Baguio City','Baguio City'),'074');
 assert.deepEqual(split('81234567 loc 210/211/09171234567'),['81234567 loc 210/211','09171234567']);
+for (const raw of ['08951234567','8951234567','+638951234567','+63 (0)895 123 4567','00638951234567']) check(raw,'','',{display:'+63 895 123 4567',tel:'+638951234567'});
+for (const separator of [' & ',' or ','\n',' | ']) {
+ const value=check('09171234567'+separator+'09201234567','','',{tel:null});
+ assert.equal(value.numbers.length,2);assert.equal(value.numbers[1].tel,'+639201234567');
+}
+check('Tel. No.: (02) 8123-4567','','',{display:'+63 2 8123 4567',tel:'+63281234567'});
+check('Mobile: 09171234567','','',{display:'+63 917 123 4567',tel:'+639171234567'});
 const table=JSON.parse(fs.readFileSync(__dirname+'/../../data/locator/ph-area-codes.json'));
 assert.equal(Object.values(table.records).filter(r=>r.municipality===null && r.province!=='Special Geographic Area').length,82);
 for(const r of Object.values(table.records)) {
