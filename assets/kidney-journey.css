@@ -175,3 +175,16 @@ html.journey-reading body.kp-lora .journey-tools #cinema-btn{display:block!impor
 .journey-ready:not(.journey-reading) body.kp-lora .origins-pin{height:100vh;height:100svh}
 @media(max-width:760px){.journey-ready:not(.journey-reading) body.kp-lora .origins-arc{height:610vh;height:610svh}}
 @media print{.journey-guide{display:none!important}}
+
+/* Keep the complete journey and its controls together in native or expanded view. */
+html.journey-expanded .site-header,html.journey-expanded #sec-nav{visibility:hidden;pointer-events:none}
+html.journey-expanded{background:#07131f}
+.journey-tools #journey-fullscreen{min-width:44px;font-size:22px!important;padding:5px 10px!important}
+@media(max-width:600px){
+ .journey-tools{flex-wrap:wrap;justify-content:center;border-radius:24px;width:max-content}
+ body.kp-lora .journey-tools button{padding:7px 8px!important;min-height:44px}
+ .journey-tools #journey-fullscreen{min-width:40px;padding-inline:5px!important}
+}
+@supports(padding:env(safe-area-inset-bottom)){
+ .journey-tools{bottom:calc(12px + env(safe-area-inset-bottom))}
+}
