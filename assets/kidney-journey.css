@@ -280,3 +280,18 @@ body.kp-lora .kidney-role-more{margin:26px 0}.kidney-role-more a{color:#a7d8cf;t
 @media(max-width:760px){.kidney-role-grid{grid-template-columns:1fr}.kidney-role{padding:24px}.kidney-role-description{font-size:18px!important}}
 html[data-theme=epaper] body.kp-lora .kidney-role{background:white}html[data-theme=epaper] body.kp-lora :is(.kidney-role h3,.kidney-role-description,.kidney-role-more){color:#183340!important}
 @media print{.kidney-role-grid{display:block;background:white}.kidney-role{background:white;break-inside:avoid}.kidney-role h3,.kidney-role-description,.kidney-role-more{color:#142b39!important}}
+
+/* Soft caption crossfades; outgoing words blur away before the incoming passage settles. */
+.journey-ready:not(.journey-reading) .journey-caption-stack{display:grid;isolation:isolate}
+.journey-ready:not(.journey-reading) .journey-caption-stack .journey-act{grid-area:1/1;min-width:0}
+.journey-ready:not(.journey-reading) .journey-caption-stack .journey-act.is-leaving{display:block;pointer-events:none;animation:caption-fade-away .4s ease-out both!important;transition:none;z-index:0}
+.journey-ready:not(.journey-reading) .journey-caption-stack .journey-act.is-active:not(.is-leaving){animation:caption-fade-in .65s cubic-bezier(.22,1,.36,1) both;z-index:1}
+@keyframes caption-fade-away{0%{opacity:1;filter:blur(0);transform:translateY(0)}65%{opacity:.12;filter:blur(3px)}100%{opacity:0;filter:blur(4px);transform:translateY(-6px)}}
+@keyframes caption-fade-in{0%,20%{opacity:0;filter:blur(2px);transform:translateY(8px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}}
+.dev-world{transition:opacity 1.2s cubic-bezier(.22,1,.36,1)}
+.dev-world-caption{transition:opacity .85s ease}
+.journey-focus{transition:opacity .8s ease,width .85s cubic-bezier(.22,1,.36,1),height .85s cubic-bezier(.22,1,.36,1)}
+html.journey-reading .journey-caption-stack{display:block}
+@media(prefers-reduced-motion:reduce){.journey-caption-stack .journey-act{animation:none!important;filter:none!important}.journey-caption-stack .journey-act.is-leaving{display:none!important}.dev-world,.dev-world-caption,.journey-focus{transition:none!important}}
+html.motion-paused .journey-caption-stack .journey-act{animation:none!important;filter:none!important}
+@media print{.journey-caption-stack{display:block!important}.journey-caption-stack .journey-act{display:block!important;animation:none!important;filter:none!important}}

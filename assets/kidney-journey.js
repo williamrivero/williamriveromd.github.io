@@ -21,6 +21,8 @@
   const flow=document.querySelector('.dev-flow');
   const arc=document.querySelector('.origins-arc');
   const acts=[...document.querySelectorAll('.journey-act')];
+  const captionStack=document.createElement('div');captionStack.className='journey-caption-stack';
+  acts[0].before(captionStack);acts.forEach(act=>captionStack.appendChild(act));
   const stageButtons=[...document.querySelectorAll('[data-stage]')];
   const chapterButtons=[...document.querySelectorAll('.sec-dot')];
   const chapters=chapterButtons.map(b=>document.querySelector(b.dataset.target));
@@ -64,12 +66,14 @@
     // Original bandpass flow sweep, scheduled on the audio clock with overlapping tails.
     const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
     source.buffer=flowBuffer;source.playbackRate.value=.85+Math.random()*.3;
-    filter.type='bandpass';filter.Q.value=2.2;
+    filter.type='bandpass';filter.Q.value=.75;
     const start=time+.18;
-    filter.frequency.setValueAtTime(200,start);filter.frequency.exponentialRampToValueAtTime(420,start+.5);filter.frequency.exponentialRampToValueAtTime(220,start+1);
-    gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.055,start+.18);gain.gain.exponentialRampToValueAtTime(.0001,start+1.2);
+    filter.frequency.setValueAtTime(140,start);filter.frequency.exponentialRampToValueAtTime(650,start+.48);filter.frequency.exponentialRampToValueAtTime(180,start+1.55);
+    const swoosh=new Float32Array(96);
+    for(let i=0;i<swoosh.length;i++)swoosh[i]=.0001+.065*Math.pow(Math.sin(Math.PI*i/(swoosh.length-1)),2);
+    gain.gain.setValueCurveAtTime(swoosh,start,1.55);
     source.connect(filter);filter.connect(gain);gain.connect(ambientLayer);
-    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};source.start(start,Math.random()*.6);source.stop(start+1.3);
+    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};source.start(start,Math.random()*.4);source.stop(start+1.6);
     // The low heartbeat comes gently into the distance, then recedes over several breaths.
     const heart=audio.createOscillator(),heartGain=audio.createGain();
     const distance=.2+.8*Math.pow((1+Math.sin(time/7))/2,2);
@@ -110,7 +114,7 @@
       osc.connect(g); g.connect(filter);
       osc.start(); lfo.start();
     });
-        const length=Math.floor(audio.sampleRate*2);flowBuffer=audio.createBuffer(1,length,audio.sampleRate);
+        const length=Math.floor(audio.sampleRate*3);flowBuffer=audio.createBuffer(1,length,audio.sampleRate);
         const samples=flowBuffer.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
         for(let i=0;i<length;i++){
           const w=Math.random()*2-1;
@@ -234,14 +238,16 @@
   window.addEventListener('keydown',event=>{if(event.key==='Escape'&&expanded){expanded=false;syncFullscreen();}});
   function setActive(i){
     if(i===active)return;
+    const previous=shownAct;
     active=i;clearTimeout(captionTimer);
-    const reveal=()=>{
-      acts.forEach((act,j)=>{act.classList.remove('is-leaving');act.classList.toggle('is-active',j===i);act.setAttribute('aria-hidden',String(!reading&&j!==i));});
-      shownAct=i;
-    };
-    // Fade out first, then bring the new text in: labels never overlap.
-    if(shownAct>=0&&!reading&&!paused&&!reduced.matches){acts[shownAct].classList.add('is-leaving');captionTimer=setTimeout(reveal,140);}
-    else reveal();
+    const animate=previous>=0&&previous!==i&&!reading&&!paused&&!reduced.matches;
+    acts.forEach((act,j)=>{
+      act.classList.toggle('is-active',j===i);
+      act.classList.toggle('is-leaving',animate&&j===previous);
+      act.setAttribute('aria-hidden',String(!reading&&j!==i));
+    });
+    shownAct=i;
+    if(animate)captionTimer=setTimeout(()=>acts.forEach(act=>act.classList.remove('is-leaving')),650);
     stageButtons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
     document.getElementById('journey-stage-title').textContent=names[i];
   }
