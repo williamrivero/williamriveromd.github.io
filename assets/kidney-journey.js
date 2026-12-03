@@ -57,7 +57,36 @@
   const audioButton=document.getElementById('sound-toggle');
   let audio=null,master=null,ambientLayer=null,pianoLayer=null,sounding=false,fingerActive=false;
   audioButton.setAttribute('aria-label','Enable meditative sound');
-  audioButton.title='Meditative tones and soft beacon piano · tap to turn on or off';
+  audioButton.title='Circulation: flowing fluid, distant heartbeat, and beacon piano';
+  let flowBuffer=null,circulationTimer=0,nextCirculationTime=0;
+  function stopCirculation(){clearTimeout(circulationTimer);circulationTimer=0;nextCirculationTime=0;}
+  function circulationBeat(time){
+    // Original bandpass flow sweep, scheduled on the audio clock with overlapping tails.
+    const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+    source.buffer=flowBuffer;source.playbackRate.value=.85+Math.random()*.3;
+    filter.type='bandpass';filter.Q.value=2.2;
+    const start=time+.18;
+    filter.frequency.setValueAtTime(200,start);filter.frequency.exponentialRampToValueAtTime(420,start+.5);filter.frequency.exponentialRampToValueAtTime(220,start+1);
+    gain.gain.setValueAtTime(.0001,start);gain.gain.linearRampToValueAtTime(.055,start+.18);gain.gain.exponentialRampToValueAtTime(.0001,start+1.2);
+    source.connect(filter);filter.connect(gain);gain.connect(ambientLayer);
+    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};source.start(start,Math.random()*.6);source.stop(start+1.3);
+    // The low heartbeat comes gently into the distance, then recedes over several breaths.
+    const heart=audio.createOscillator(),heartGain=audio.createGain();
+    const distance=.2+.8*Math.pow((1+Math.sin(time/7))/2,2);
+    heart.type='sine';heart.frequency.setValueAtTime(85,time);heart.frequency.exponentialRampToValueAtTime(32,time+.18);
+    heartGain.gain.setValueAtTime(.0001,time);heartGain.gain.exponentialRampToValueAtTime(.12*distance,time+.005);heartGain.gain.exponentialRampToValueAtTime(.0001,time+.3);
+    heart.connect(heartGain);heartGain.connect(ambientLayer);heart.onended=()=>{heart.disconnect();heartGain.disconnect();};heart.start(time);heart.stop(time+.32);
+  }
+  function scheduleCirculation(){
+    clearTimeout(circulationTimer);circulationTimer=0;
+    if(!sounding||!audio||document.hidden||audio.state!=='running'){nextCirculationTime=0;return;}
+    if(!nextCirculationTime||nextCirculationTime<audio.currentTime)nextCirculationTime=audio.currentTime+.08;
+    while(nextCirculationTime<audio.currentTime+.25){
+      if(!fingerActive)circulationBeat(nextCirculationTime);
+      nextCirculationTime+=1;
+    }
+    circulationTimer=setTimeout(scheduleCirculation,100);
+  }
   audioButton.addEventListener('click',async()=>{
     try{
       if(!audio){
@@ -67,17 +96,31 @@
         ambientLayer=audio.createGain();pianoLayer=audio.createGain();
         ambientLayer.gain.value=fingerActive?0:1;pianoLayer.gain.value=fingerActive?0:1;
         ambientLayer.connect(master);pianoLayer.connect(master);
-        // Continuous oscillators sustain the original quiet, meditative chord.
-        // They run until the page closes: no audio file or loop boundary can leave gaps.
-        [110,164.81,220].forEach((hz,i)=>{
-          const oscillator=audio.createOscillator(),gain=audio.createGain();
-          oscillator.type='sine';oscillator.frequency.value=hz;
-          gain.gain.value=[.07,.025,.012][i];
-          oscillator.connect(gain);gain.connect(ambientLayer);oscillator.start();
-        });
+        const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=720;filter.Q.value=.55;filter.connect(ambientLayer);
+        const voices=[{freq:55,type:'sine',gain:.085,lfoRate:.07,lfoDepth:.25},{freq:82.41,type:'sine',gain:.060,lfoRate:.09,lfoDepth:.30},{freq:110,type:'sine',gain:.045,lfoRate:.11,lfoDepth:.35},{freq:164.81,type:'triangle',gain:.025,lfoRate:.13,lfoDepth:.40}];
+    voices.forEach(v => {
+      const osc = audio.createOscillator();
+      osc.type = v.type; osc.frequency.value = v.freq;
+      osc.detune.value = (Math.random() - 0.5) * 8;
+      const lfo = audio.createOscillator();
+      const lfoGain = audio.createGain();
+      lfo.frequency.value = v.lfoRate; lfoGain.gain.value = v.lfoDepth;
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+      const g = audio.createGain(); g.gain.value = v.gain;
+      osc.connect(g); g.connect(filter);
+      osc.start(); lfo.start();
+    });
+        const length=Math.floor(audio.sampleRate*2);flowBuffer=audio.createBuffer(1,length,audio.sampleRate);
+        const samples=flowBuffer.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+        for(let i=0;i<length;i++){
+          const w=Math.random()*2-1;
+          b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;
+          samples[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926;
+        }
       }
       await audio.resume();sounding=!sounding;
-      master.gain.setTargetAtTime(sounding?.45:0,audio.currentTime,.4);
+      master.gain.setTargetAtTime(sounding?.45:0,audio.currentTime,.6);
+      if(sounding)scheduleCirculation();else stopCirculation();
       audioButton.setAttribute('aria-pressed',String(sounding));
       audioButton.setAttribute('aria-label',sounding?'Disable meditative sound':'Enable meditative sound');
       audioButton.querySelector('.sound-label').textContent=sounding?'Sound on':'Sound off';
@@ -420,8 +463,8 @@
   function schedule(){if(!frame&&!document.hidden)frame=requestAnimationFrame(update);}
   window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){cancelAnimationFrame(frame);frame=0;lastTime=0;stopPlayback();if(audio)audio.suspend();}
-    else{if(audio&&sounding)audio.resume();schedule();}
+    if(document.hidden){cancelAnimationFrame(frame);frame=0;lastTime=0;stopPlayback();stopCirculation();if(audio)audio.suspend();}
+    else{if(audio&&sounding)audio.resume().then(scheduleCirculation).catch(()=>{});schedule();}
   });
   const languageControl=document.getElementById('development-language');
   const translatedDescriptions=[...acts.map(act=>act.querySelector('.act-copy')),...document.querySelectorAll('.development-plates figcaption p')];
