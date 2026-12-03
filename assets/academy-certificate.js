@@ -445,13 +445,18 @@
       ctx.fillStyle = MUTED; ctx.font = "600 19px " + SANS; spaced(ctx, label.toUpperCase(), x, y + 50, 2.5);
     }
     var LX = 470, RX = W - 470;
-    if (d.signoff) {
+    if (d.signoff || CUSTOM) {
       field(LX, 960, d.date, "Date completed");
       // Blank line for a hand signature on the printed copy (about 13 mm of writing space above it).
       ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(LX - 250, 1150); ctx.lineTo(LX + 250, 1150); ctx.stroke();
-      ctx.fillStyle = MUTED; ctx.font = "600 18px " + SANS; spaced(ctx, "PRECEPTOR SIGNATURE OVER PRINTED NAME", LX, 1178, 1.6);
-      ctx.font = "500 18px " + SANS; ctx.fillText("Unit and date signed: ______________________", LX, 1208);
+      if (CUSTOM) {
+        ctx.fillStyle = INK; fit(ctx, CUSTOM.assignedBy, 500, 23, "600", SANS); ctx.fillText(CUSTOM.assignedBy, LX, 1178);
+        ctx.fillStyle = MUTED; ctx.font = "600 16px " + SANS; spaced(ctx, "CURRICULUM CREATOR · SIGNATURE ABOVE", LX, 1204, 1);
+      } else {
+        ctx.fillStyle = MUTED; ctx.font = "600 18px " + SANS; spaced(ctx, "PRECEPTOR SIGNATURE OVER PRINTED NAME", LX, 1178, 1.6);
+        ctx.font = "500 18px " + SANS; ctx.fillText("Unit and date signed: ______________________", LX, 1208);
+      }
     } else {
       field(LX, 1010, d.date, "Date completed");
     }
@@ -535,7 +540,7 @@
     var ex = pr.exam;
     var summary = pr.done + " of " + pr.total + " module quizzes passed · End-of-course examination: " +
       (ex ? ex.s + " of " + ex.t + " (" + Math.round(100 * ex.s / ex.t) + "%), " + shortDate(ex.d) + (ex.m ? ", " + ex.m + " min" : "") : "not yet passed");
-    if (CUSTOM) summary = pr.done + " of " + pr.total + " selected modules completed · Custom final test: " + d.score + "/" + d.total + " · Version " + CUSTOM.id.slice(0, 12);
+    if (CUSTOM) summary = pr.done + " of " + pr.total + " selected modules completed · Custom final test: " + (Number.isFinite(d.score) && d.total ? d.score + "/" + d.total : "not yet passed") + " · Version " + CUSTOM.id.slice(0, 12);
     fit(ctx, summary, W - 300, 25, "600", SANS); ctx.fillText(summary, W / 2, 414);
 
     // table: one column up to 16 modules, two columns beyond
