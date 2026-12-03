@@ -57,7 +57,7 @@
   const audioButton=document.getElementById('sound-toggle');
   let audio=null,master=null,sounding=false;
   audioButton.setAttribute('aria-label','Enable meditative sound');
-  audioButton.title='Continuous meditative tones · tap to turn on or off';
+  audioButton.title='Meditative tones and soft beacon piano · tap to turn on or off';
   audioButton.addEventListener('click',async()=>{
     try{
       if(!audio){
@@ -80,6 +80,27 @@
       audioButton.querySelector('.sound-label').textContent=sounding?'Sound on':'Sound off';
     }catch(e){audioButton.querySelector('.sound-label').textContent='Sound unavailable';audioButton.disabled=true;}
   });
+  let lastPianoStop=null,pianoStep=0;
+  function cueBeaconPiano(stop){
+    // One key per destination, never one key per animation frame.
+    if(stop===lastPianoStop)return;
+    lastPianoStop=stop;
+    if(!stop||!sounding||!audio||audio.state!=='running'||document.hidden)return;
+    const notes=[220,261.626,329.628,391.995,440,329.628,261.626,293.665];
+    const frequency=notes[pianoStep++%notes.length],now=audio.currentTime;
+    // A rounded hammer attack and faster-decaying upper partials suggest a felt piano.
+    // All voices end and disconnect; there is no timer or looping sample to drift from the beacon.
+    [1,.32,.12,.045].forEach((level,partial)=>{
+      const key=audio.createOscillator(),envelope=audio.createGain();
+      key.type='sine';key.frequency.value=frequency*(partial+1);
+      envelope.gain.setValueAtTime(0,now);
+      envelope.gain.linearRampToValueAtTime(.12*level,now+.025);
+      envelope.gain.exponentialRampToValueAtTime(.0001,now+3.8/(1+partial*.45));
+      key.connect(envelope);envelope.connect(master);
+      key.onended=()=>{key.disconnect();envelope.disconnect();};
+      key.start(now);key.stop(now+4);
+    });
+  }
   const fullscreenButton=document.getElementById('journey-fullscreen');
   let expanded=false;
   const fullscreenElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -191,6 +212,7 @@
     },
     onFrame:({stop,dt,time})=>{
       if(reduced.matches||epaper)return;
+      cueBeaconPiano(stop);
       const point=stop.guidePoint();
       const blend=1-Math.exp(-dt/300),x=Math.max(16,Math.min(innerWidth-20,point.x)),y=Math.max(120,Math.min(viewport()-100,point.y));
       orbX+=(x-orbX)*blend;orbY+=(y-orbY)*blend;
