@@ -12,3 +12,5 @@ The existing certificate canvas, two-page results packet, optional handwritten p
 Build: `python3 tools/academy/apply_certificate.py`, then `python3 tools/academy/apply_curriculum.py`, then `python3 tools/academy/build_schola.py`. Requires Beautiful Soup (already used by the pipeline). The custom builder runs in Academy publication and sitemap CI. Checks: `node tools/academy/test_curriculum.mjs`. `catalog.json` is revalidated; hashed banks and bundles are immutable. Module pages get the existing quiz/time recorder even when their track has no full-course final exam. Test/reading backups are learner-controlled and do not certify identity.
 
 The assigning clinical head may set an optional Complete by date (11:59 p.m., Philippine time). This is part of the fixed assignment identity. An overdue learner may continue; the record shows the assigned deadline, actual issue date and whether completion was late. It never backdates a certificate.
+
+Public catalog and question banks are served from `/assets/academy-curricula/`; `/data/academy-curricula/catalog.json` retains the build history. This avoids depending on host delivery of source-data directories.

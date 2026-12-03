@@ -233,7 +233,7 @@ def main():
         for r in page_res[n]:
             (shared.add(r) if add(r) else missing.add(r))
     # Custom curricula fetch versioned banks and certificate tools dynamically.
-    for f in sorted((ROOT / "data/academy-curricula").glob("*.json")):
+    for f in sorted((ROOT / "assets/academy-curricula").glob("*.json")):
         pth = "/" + f.relative_to(ROOT).as_posix()
         if add(pth): shared.add(pth)
     custom = texts.get("custom-curriculum.html", "")
