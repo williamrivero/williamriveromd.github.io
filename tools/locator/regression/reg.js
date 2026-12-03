@@ -155,6 +155,38 @@ function assertM(tag, m, portrait) {
     } catch(e) {fail(`P1/${engine}/${width}: harness error`,false,e.message);}
     finally {if(ctx) await ctx.close();if(b) await b.close();}
   }
+  // P2: real iPhone profile emulation, never a physical-device claim.
+  { let b,ctx;
+    try {
+      b=await pw.webkit.launch();
+      ctx=await b.newContext({...pw.devices['iPhone 13'],viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+      const p=await ctx.newPage();
+      await p.goto(base+'?show=hd');
+      await p.waitForFunction(()=>document.querySelector('#lc-list .lc-rn'));
+      await p.waitForTimeout(1200);
+      await p.locator('#lc-tab-r').tap();
+      await p.locator('#lc-more-services').evaluate(e=>e.open=true);
+      await p.waitForFunction(()=>document.querySelector('#lc-show button[data-type="ambulance"] .lc-show-count')?.textContent);
+      fail('P2: real counts before optional loads',await p.locator('#lc-show').evaluate(e=>!e.textContent.includes('Load to count') && [...e.querySelectorAll('button[data-type]')].filter(b=>['yakap','gamot','tbdots','assist-local','hospitals','laboratories','blood','ambulance'].includes(b.dataset.type)).every(b=>/^[\d,]+ national$/.test(b.querySelector('.lc-show-count').textContent))),'national scope explicitly labeled');
+      await p.locator('#lc-tab-l').tap();
+      fail('P2: phone Centers >= 80vw with readable names',await p.locator('#lc-centers').evaluate(e=>e.getBoundingClientRect().width>=innerWidth*.8 && [...e.querySelectorAll('.lc-rn')].some(n=>n.getBoundingClientRect().width>=60)),'390x844 WebKit iPhone emulation');
+      await p.screenshot({path:path.join(out,'p2-iphone-centers.png')});
+      await p.locator('#lc-list .lc-open').first().tap();
+      await p.waitForTimeout(1200);
+      fail('P2: no visible ISO date in opened card',! /\d{4}-\d{2}-\d{2}/.test(await p.locator('#lc-card').innerText()),'long American English dates');
+      await p.goto(base+'?show=hd');
+      await p.setViewportSize({width:844,height:390});
+      await p.evaluate(()=>dispatchEvent(new Event('orientationchange')));
+      await p.waitForTimeout(2500);
+      const landscape=await p.evaluate(()=>({hero:document.querySelector('.lc-hero').getBoundingClientRect().height,map:document.querySelector('#lc-map').getBoundingClientRect().height,about:document.querySelector('#lc-about-tool').getBoundingClientRect().top,closed:!document.querySelector('#lc-app .atl-open'),overflow:document.documentElement.scrollWidth>innerWidth,tabs:[...document.querySelectorAll('#lc-tab-l,#lc-tab-r')].every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.bottom<=innerHeight&&r.top>=0;})}));
+      fail('P2: landscape slim hero',landscape.hero<=56,landscape);
+      fail('P2: landscape map >= 70vh',landscape.map>=390*.7,landscape);
+      fail('P2: landscape closed drawers and reachable tabs',landscape.closed&&landscape.tabs,landscape);
+      fail('P2: landscape About below first viewport, no overflow',landscape.about>=390&&!landscape.overflow,landscape);
+      await p.screenshot({path:path.join(out,'p2-iphone-landscape.png')});
+    }catch(e){fail('P2: harness error',false,e.message);}
+    finally{if(ctx)await ctx.close();if(b)await b.close();}
+  }
   // baseline comparison (pixel diff via python PIL, informational flag > 35%)
   if (prev && fs.existsSync(path.join(root, prev))) {
     R.prev = prev; R.pixelDiff = {};

@@ -99,3 +99,27 @@ NODE_PATH=/tmp/locator-perf/node_modules. JavaScript syntax and diff whitespace
 checks pass. The Google-data value audit passes across 8,521 files. Generated
 fingerprinted assets and page references are refreshed. No commit, push, or
 merge was made.
+
+## P2 — real-iPhone launch blockers
+
+Phone drawers now use min(88vw, 420px), with two-line names, city and badge
+above 44px icon actions; search and Near me each fill a row. The virtual list
+uses matching 148px phone rows and resets its geometry across the phone
+breakpoint. The 641–1180px portrait column remains min(340px, 42vw).
+Short landscape (height <=500px only) gets a 48px title/menu line and a map
+filling the remaining workspace below the measured site header. The menu
+invokes the five existing journey buttons; About remains below the workspace.
+Existing drawer identity, close-on-layout behavior and tap scheduling remain.
+Unloaded types show light-file totals explicitly suffixed “national”; loaded
+types switch to the existing unique-card view scope. Loading/Retry remain.
+The shared UTC-safe English long-date formatter covers cards, source and
+confirmation labels, assistance/transport snapshots and hospital context;
+static templates use the same English month names.
+
+Added date/phone contracts and iPhone WebKit mobile/touch checks in reg.js.
+Build and freshness checks, all 33 test_*.cjs (with the requested NODE_PATH),
+syntax/whitespace checks and the Google-data audit (8,521 files) pass. Browser regression execution was attempted, but macOS restrictions
+abort WebKit and Chromium at launch (Chromium MachPort permission denied).
+No geometry, screenshots, physical-device pass or performance measurement is
+claimed. The browser checks are emulation and remain unverified here; the
+existing duringMove=0 scheduling contracts pass. No commit, push or merge.

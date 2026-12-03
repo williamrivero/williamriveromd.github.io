@@ -5,6 +5,7 @@ const dom=new JSDOM('<div id="lc-app"><div class="lc-mapwrap"><div id="lc-pop-ma
 try{
  const w=dom.window,d=w.document;let resized=0,requested=0,exited=0;
  w.visualViewport=new w.EventTarget();
+ w.rowHeight=72;w.listStart=w.listEnd=-1;w.renderList=()=>{};
  w.app=d.getElementById('lc-app');w.$=id=>d.getElementById(id);w.map={resize(){resized++}};w.finishPanelResize=()=>{};w.toast=()=>{};w.requestAnimationFrame=fn=>fn();
  Object.defineProperty(d,'fullscreenEnabled',{value:true,configurable:true});w.app.requestFullscreen=()=>{requested++;return Promise.resolve()};d.exitFullscreen=()=>{exited++;return Promise.resolve()};
  w.eval(src.slice(src.indexOf('  function refreshToolLayout()'),src.indexOf('  function cardContext()')));
@@ -101,7 +102,8 @@ console.log('PASS: portrait overlays reserve full map geometry before hydration;
  const frame=new JSDOM('<div id="lc-app" class="lc-portrait-tablet"><div class="lc-mapwrap"></div><aside class="atl-drw atl-open"></aside></div>',{runScripts:'outside-only'});
  const w=frame.window,d=w.document;
  try {
-  w.app=d.getElementById('lc-app');w.$=id=>d.getElementById(id);w.phoneMq={matches:false};
+  w.rowHeight=72;w.listStart=w.listEnd=-1;w.renderList=()=>{};
+ w.app=d.getElementById('lc-app');w.$=id=>d.getElementById(id);w.phoneMq={matches:false};
   d.querySelector('.lc-mapwrap').getBoundingClientRect=()=>({left:0,width:820});
   d.querySelector('aside').getBoundingClientRect=()=>({right:340});
   w.eval(src.slice(src.indexOf('  function mapPadding()'),src.indexOf('  function loadScript(')));
@@ -123,8 +125,8 @@ console.log('PASS: portrait overlays reserve full map geometry before hydration;
  assert.equal(last(rules,'#lc-app .lc-panel-header>.lc-facility-header').getPropertyValue('padding-right'),'48px');
  assert.equal(last(rules,'#lc-app .lc-panel-header>.lc-facility-header').getPropertyValue('grid-row'),'','identity must not reserve a close row');
  assert.equal(last(rules,'#lc-app .lc-panel-actions').getPropertyValue('grid-template-columns'),'repeat(4,minmax(0,1fr))');
- const phone=rules.filter(r=>r.conditionText==='(max-width:640px)').at(-1);
- assert.equal(last([...phone.cssRules],'#lc-app .lc-panel-actions').getPropertyValue('grid-template-columns'),'repeat(2,minmax(0,1fr))');
+ const phone=rules.filter(r=>r.conditionText==='(max-width:640px)').flatMap(r=>[...r.cssRules]);
+ assert.equal(last(phone,'#lc-app .lc-panel-actions').getPropertyValue('grid-template-columns'),'repeat(2,minmax(0,1fr))');
  assert.equal(last(rules,'#lc-app .lc-panel-actions .lc-btn').getPropertyValue('white-space'),'nowrap');
  assert(!css.includes('repeat(auto-fit,minmax(min(100%,64px),1fr))'));
  const f=fixture();try {
@@ -138,7 +140,7 @@ console.log('PASS: portrait overlays reserve full map geometry before hydration;
    assert.equal(call.querySelectorAll('a[href^="tel:"]').length,2);
    call.open=true;call.querySelector('summary').dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert(!call.open);
    const label=root.querySelector('.lc-confirm-chip>span').textContent;
-   assert.equal(label,'DOH-licensed (NHFR) · valid Dec 31, 2027');
+   assert.equal(label,'DOH-licensed (NHFR) · valid December 31, 2027');
    assert(root.querySelector('.lc-confirm-popover').textContent.includes('DOH license, validity as published'));
    root.remove();
   }

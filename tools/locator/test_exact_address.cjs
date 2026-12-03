@@ -54,11 +54,11 @@ f.close();
    const tile=d.createElement('div');tile.innerHTML=t.rowHtml(record);
    assert(!tile.textContent.includes('Location from'),'compact tiles reserve provenance for the panel');
    t.openCard(record.id);
-   assert(t.el.card.textContent.includes(`Location from ${expected} (checked 2026-12-01)`));
+   assert(t.el.card.textContent.includes(`Location from ${expected} (checked December 1, 2026)`));
    assert(t.el.card.textContent.includes('Call ahead to confirm'));
    assert([...t.el.card.querySelectorAll('a')].some(a=>a.textContent==='Report a correction'));
    t.setExpanded(true);
-   assert(d.getElementById('lc-expanded-dialog').textContent.includes(`Location from ${expected} (checked 2026-12-01)`));
+   assert(d.getElementById('lc-expanded-dialog').textContent.includes(`Location from ${expected} (checked December 1, 2026)`));
    t.setExpanded(false,true);
   }
   console.log('PASS: override provenance and correction in card and details panel');

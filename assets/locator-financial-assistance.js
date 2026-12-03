@@ -37,7 +37,7 @@
     return '<div class="lc-fa-badge"><span class="lc-badge">⬢ Malasakit Center</span>' +
       '<p class="lc-small">Call ahead: office hours and requirements change.</p>' +
       '<p class="lc-src">' + link(p.source, "DSWD NCR Citizen’s Charter 2025, 2nd edition") +
-      ' · Snapshot ' + escape(p.snapshot) + ' · Coverage: NCR only.</p></div>';
+      ' · Snapshot ' + escape(window.lcFormatDate(p.snapshot)) + ' · Coverage: NCR only.</p></div>';
   }
   function updateBadge() {
     if (!card) return;
@@ -83,7 +83,7 @@
             (p.phone ? '<p>' + escape(p.phone) + '</p>' : '') +
             '<p>Call ahead: office hours and requirements change.</p><p>' +
             link(p.url, p.type === "pcso" ? "PCSO Medical Assistance Program" : "Official source") +
-            '</p><p class="lc-src">Snapshot ' + escape(p.snapshot) + '</p></div>').addTo(map);
+            '</p><p class="lc-src">Snapshot ' + escape(window.lcFormatDate(p.snapshot)) + '</p></div>').addTo(map);
       });
       ["fa-clusters", "fa-points"].forEach(function (id) {
         map.on("mouseenter", id, function () { map.getCanvas().style.cursor = "pointer"; });
@@ -144,7 +144,7 @@
       manifest = manifest || await get("manifest.json");
       if (!enabled || token !== generation) return;
       api.setOverlayCredit("financial-assistance", manifest.sources.map(function (s) { return link(s.url, s.name); }).join(" · ") +
-        ' · Snapshot ' + escape(manifest.snapshot) + ' · ' + escape(manifest.coverage) +
+        ' · Snapshot ' + escape(window.lcFormatDate(manifest.snapshot)) + ' · ' + escape(manifest.coverage) +
         ' · Geocoding: ' + link("https://www.openstreetmap.org/copyright", "© OpenStreetMap contributors (ODbL)"));
       updateBadge(); if (map) install(map);
     } catch (error) {

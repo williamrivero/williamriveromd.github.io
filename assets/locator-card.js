@@ -31,7 +31,7 @@ window.RCMLocatorCard = function(context) {
     var end = listedDate(expiry), now = today || new Date();
     var current = typeof now === "string" ? listedDate(now) : new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
     var days = end && current ? (end-current)/86400000 : null;
-    return {date:end ? end.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}) : String(expiry || ""), expired:days !== null && days < 0, due:days !== null && days >= 0 && days <= 60};
+    return {date:end ? context().fmtDate(end.toISOString().slice(0,10)) : context().fmtDate(expiry || ""), expired:days !== null && days < 0, due:days !== null && days >= 0 && days <= 60};
   }
   function confirmationChip(c, label, expiry, doh, today) {
     var {META, ZMETA, typeMeta, esc, safeLink, displayName, copy} = context();
@@ -90,7 +90,7 @@ window.RCMLocatorCard = function(context) {
       programs += '<label for="lc-home-city">Choose your city or municipality</label><select class="lc-sel" id="lc-home-city"><option value="">Choose your city or municipality</option>' + cities.map(function(city) { return '<option>' + esc(city) + '</option>'; }).join('') + '</select><div id="lc-home-results"></div>';
     }
     var source = c.source_url || meta.source_url || (c.z && ZMETA ? ZMETA.source : !c._type ? META.source : '');
-    var dates = [meta.published || meta.export_date,meta.extracted || meta.export_date,c.checked].filter(Boolean).join(' · ');
+    var dates = [meta.published || meta.export_date,meta.extracted || meta.export_date,c.checked].filter(Boolean).map(context().fmtDate).join(' · ');
     var provenance = (source ? safeLink(source,meta.source_name || meta.source || (c._type ? 'Published facility list' : 'PhilHealth list')) : '') + (dates ? ' · ' + esc(dates) : !c._type ? esc(c.z ? zSourceLine() : sourceLine()) : '');
     provenance += [c.source_page ? 'Page: ' + c.source_page : '',c.source_record || c.source_number || c.source_row ? 'Entry: ' + (c.source_record || c.source_number || c.source_row) : ''].filter(Boolean).map(function(v) { return '<p>' + esc(v) + '</p>'; }).join('');
     return '<div class="lc-cardtop"><button type="button" class="lc-back" data-act="back">✕ Close details</button></div>' + editorialHeader(c) + panelActions(c) + licenseHtml(c) +

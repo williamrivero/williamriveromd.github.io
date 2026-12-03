@@ -991,3 +991,30 @@ html[data-shade=dark] .lc-pin-turn{filter:drop-shadow(0 0 2px var(--lc-pin-color
 #lc-app:has(#lc-centers[data-side="l"].atl-drw) .atl-x.atl-l{left:calc(var(--lc-portrait-column,min(86vw,360px)) - 52px)!important;right:auto!important}
 #lc-app:has(#lc-details[data-side="r"].atl-drw) .atl-x.atl-r{left:auto!important;right:calc(var(--lc-portrait-column,min(86vw,360px)) - 52px)!important}
 #lc-app.lc-card-expanded .lc-expanded-dialog{left:0;right:auto}
+
+/* Round 9 P2: full phone list column; tablet portrait retains its 42vw column. */
+#lc-journey-menu{display:none}
+@media(max-width:640px){
+ #lc-app,#lc-app.atl-grid1{--lc-portrait-column:min(88vw,420px)}
+ #lc-app .lc-search .lc-near{width:100%;flex:1 0 100%;min-height:44px}
+ #lc-app #lc-list>.lc-row{height:148px!important;display:flex;flex-direction:column;align-items:stretch;padding:4px}
+ #lc-app #lc-list .lc-open{height:96px;flex:none;width:100%}
+ #lc-app .lc-rn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;line-height:20px;max-height:40px}
+ #lc-app .lc-rm{display:flex;flex-wrap:wrap;white-space:normal;line-height:18px}
+ #lc-app .lc-rm .lc-city{flex-basis:100%}
+ #lc-app .lc-tile-actions{justify-content:flex-end}
+}
+/* Short landscape only: one line of choices above an uninterrupted map. */
+@media(max-height:500px) and (orientation:landscape){
+ body:has(#lc-app){--lc-hero-height:48px}
+ .lc-workspace{display:flex;flex-direction:column;height:calc(100dvh - var(--lc-header-height,56px));min-height:0}
+ .w-hero.lc-hero{height:48px!important;min-height:0!important;flex:0 0 48px;margin:0!important;padding:0!important}
+ .w-hero.lc-hero>.in{display:flex!important;align-items:center;justify-content:space-between;gap:8px;height:48px!important;padding:2px 12px!important;box-sizing:border-box}
+ html body .w-hero.lc-hero h1{font-size:20px!important;line-height:24px!important;margin:0!important;white-space:nowrap}
+ .w-hero.lc-hero h1::after,.w-hero.lc-hero .lc-quick,.w-hero.lc-hero .lc-hero-counts,.w-hero.lc-hero .w-tag,.w-hero.lc-hero .w-lead,.w-hero.lc-hero .w-float{display:none!important}
+ #lc-journey-menu{display:block;min-height:44px;max-width:50%;min-width:0;font-size:16px;touch-action:manipulation}
+ .lc-workspace>#lc-app{display:block!important;position:relative;flex:1;min-height:0;height:auto!important;padding:0!important;--lc-portrait-column:min(88vw,420px)}
+ #lc-app>.lc-mapwrap,#lc-app #lc-map{position:absolute;inset:0;width:100%;height:100%;margin:0}
+ main.lc-main{padding:0}
+ #lc-app .atl-tab{min-width:44px;min-height:44px}
+}

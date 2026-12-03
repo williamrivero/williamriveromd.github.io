@@ -19,7 +19,7 @@
   }
   function credit() {
     api.setOverlayCredit("transport", on && manifest
-      ? 'Transport: <a href="https://download.geofabrik.de/asia/philippines.html" target="_blank" rel="noopener">OpenStreetMap via Geofabrik</a> (' + manifest.snapshot.slice(0, 10) + ')' : null);
+      ? 'Transport: <a href="https://download.geofabrik.de/asia/philippines.html" target="_blank" rel="noopener">OpenStreetMap via Geofabrik</a> (' + window.lcFormatDate(manifest.snapshot.slice(0, 10)) + ')' : null);
   }
   function renderCard() {
     var slot = document.querySelector("#lc-expanded-dialog .lc-transport-card") || document.querySelector(".lc-transport-card");
@@ -53,7 +53,7 @@
       slot.appendChild(list);
     }
     slot.appendChild(el("p", note, "lc-small"));
-    slot.appendChild(el("p", "Transport: OpenStreetMap via Geofabrik (" + nearby.snapshot.slice(0, 10) + "). ODbL.", "lc-small"));
+    slot.appendChild(el("p", "Transport: OpenStreetMap via Geofabrik (" + window.lcFormatDate(nearby.snapshot.slice(0, 10)) + "). ODbL.", "lc-small"));
   }
   // Separate card opt-in keeps all transport requests at zero before a reader asks.
   var nearbyPromise = null;
@@ -131,7 +131,7 @@
     map = m; initToggle(); layers();
     if (map._rcmTransportWired) return;
     map._rcmTransportWired = true;
-    map.on("sourcedata", function (e) { if (on && e.sourceId === "transport" && e.isSourceLoaded) say("Transport ready · " + manifest.snapshot.slice(0, 10)); });
+    map.on("sourcedata", function (e) { if (on && e.sourceId === "transport" && e.isSourceLoaded) say("Transport ready · " + window.lcFormatDate(manifest.snapshot.slice(0, 10))); });
     map.on("error", function (e) { if (on && e.sourceId === "transport") say("Transport tiles could not load. Turn Transport off and on to retry."); });
     Object.keys(modes).forEach(function (mode) {
       map.on("click", "transport-" + mode, function (e) {

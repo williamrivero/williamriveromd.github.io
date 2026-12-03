@@ -6,7 +6,7 @@ try {
  style.textContent=fs.readFileSync('assets/locator.css','utf8');d.head.append(style);
  function rules(list,width){return [...list].flatMap(r=>{
   if(!r.media)return r.selectorText?[r]:[];
-  if(/print|prefers-reduced-motion/.test(r.media.mediaText))return [];
+  if(/print|prefers-reduced-motion|max-height/.test(r.media.mediaText))return [];
   // These existing workspace assertions describe landscape; portrait has overlays.
   if(/orientation:portrait/.test(r.media.mediaText))return [];
   return [...r.media.mediaText.matchAll(/(min|max)-width:\s*(\d+)px/g)].every(([,k,n])=>k==='min'?width>=+n:width<=+n)?rules(r.cssRules,width):[];

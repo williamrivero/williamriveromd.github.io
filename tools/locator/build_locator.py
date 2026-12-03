@@ -127,7 +127,8 @@ def fingerprint(src: Path, check: bool, prune=True):
 def fmt_day(iso):
     import datetime as dt
     d = dt.date.fromisoformat(iso)
-    return f"{d.strftime('%b')} {d.day}, {d.year}"
+    months = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+    return f"{months[d.month - 1]} {d.day}, {d.year}"
 
 
 def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None):
@@ -193,10 +194,11 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     pill_types = [("hd", "Hemodialysis clinics"), ("pd", "PD"), ("kt", "Transplant"), ("yakap", "YAKAP"), ("gamot", "GAMOT"), ("tbdots", "TB-DOTS"), ("assist-local", "Financial assistance · partial coverage")]
     hero_pills = "".join(f'<button type="button" class="w-stat lc-count-pill{" lc-fa-preview" if key == "assist-local" else ""}" data-only="{key}" aria-pressed="false" aria-label="Show only {label}"><b>{counts[key]:,}</b> {label}</button>' for key, label in pill_types)
     quick_starts = "".join(f'<button type="button" id="lc-qs-{key}" data-testid="locator-qs-{key}" class="lc-btn{ " lc-fa-preview" if key == "financial" else ""}" data-journey="{key}" aria-pressed="false">{label}</button>' for key, label in [("dialysis", "I need dialysis"), ("travel", "I’m traveling"), ("primary", "Primary care or medicines"), ("financial", "Financial help"), ("transplant", "Considering transplant")])
+    journey_menu = '<select id="lc-journey-menu" onchange="var b=document.getElementById(&quot;lc-qs-&quot;+this.value);if(b)b.click()" aria-label="What do you need?"><option value="">What do you need?</option>' + ''.join(f'<option value="{key}">{label}</option>' for key,label in [("dialysis","I need dialysis"),("travel","I’m traveling"),("primary","Primary care or medicines"),("financial","Financial help"),("transplant","Considering transplant")]) + '</select>'
     hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
 <div class="w-tag">CONNECT &middot; KIDNEY CARE FINDER</div>
 <h1>Find Kidney <em>Care</em></h1>
-<div class="lc-quick" data-testid="locator-title-row" role="group" aria-label="What do you need?"><span>What do you need?</span><div class="lc-quick-chips">{quick_starts}</div></div>
+{journey_menu}<div class="lc-quick" data-testid="locator-title-row" role="group" aria-label="What do you need?"><span>What do you need?</span><div class="lc-quick-chips">{quick_starts}</div></div>
 <script id="lc-quick-start">(function(){{var g=document.querySelector(".lc-quick");window.lcQuickStart=function(e){{var b=e.target.closest("[data-journey]");if(!b||!g.contains(b))return;e.preventDefault();e.stopImmediatePropagation();window.lcQueuedJourney=b.dataset.journey;g.querySelectorAll("button").forEach(function(x){{x.setAttribute("aria-pressed",String(x===b));x.setAttribute("aria-busy",String(x===b));}});var u=new URL(location.href);u.searchParams.set("show",{{dialysis:"hd,pd",travel:"hd",primary:"yakap,gamot,tbdots",financial:"assist-local",transplant:"kt"}}[b.dataset.journey]);history.replaceState(history.state,"",u.pathname+u.search+u.hash);}};g.addEventListener("click",window.lcQuickStart,true);}})();</script>
 <p class="w-lead">{SUBTITLE}</p>
 <script>(function(){{if(new URLSearchParams(location.search).get("card") === "1") document.documentElement.classList.add("lc-card-link"); var preview = /(?:^|\\.)pages\\.dev$/.test(location.hostname) || /^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname); if(preview) document.currentScript.previousElementSibling.textContent = {json.dumps(SUBTITLE_FUTURE)}; if(location.hostname !== "renalcarematters.com" && location.hostname !== "www.renalcarematters.com" && (preview || new URLSearchParams(location.search).get("fa") === "1")) document.documentElement.classList.add("lc-fa-enabled");}})();</script>

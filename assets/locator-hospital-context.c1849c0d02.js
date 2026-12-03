@@ -7,6 +7,7 @@
   var cfg = document.getElementById("lc-cfg");
   var url = cfg && JSON.parse(cfg.textContent).hospitalContext;
   if (!url || !/^\/kidney-care\/data\/hospital-context\/context\.[a-f0-9]{12}\.json$/.test(url)) return;
+  var listDate = window.lcFormatDate("2026-09-30"), checkedDate = window.lcFormatDate("2026-12-02");
   var data = null, pending = null, creditActive = false, enabled = false;
   var controls = document.getElementById("lc-kidney-layers");
   if (controls) {
@@ -14,7 +15,7 @@
     var toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "lc-chip";
     toggle.textContent = "Hospital info"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", "false");
     var note = document.createElement("p"); note.className = "lc-pop-note"; note.hidden = true;
-    note.textContent = "Level 1–3 · Government / Private. PhilHealth · Sep 30, 2026; checked Dec 2, 2026. Coverage: matched accredited hospitals only; classification does not establish dialysis services. Select a hospital to see its information.";
+    note.textContent = "Level 1–3 · Government / Private. PhilHealth · " + listDate + "; checked " + checkedDate + ". Coverage: matched accredited hospitals only; classification does not establish dialysis services. Select a hospital to see its information.";
     wrap.append(toggle, note); controls.appendChild(wrap);
     toggle.addEventListener("click", function () {
       enabled = !enabled; toggle.setAttribute("aria-checked", String(enabled)); note.hidden = !enabled;
@@ -48,13 +49,13 @@
     var link = document.createElement("a");
     link.href = source + "#page=" + Number(match.page);
     link.target = "_blank"; link.rel = "noopener";
-    link.textContent = "PhilHealth accredited hospitals · Sep 30, 2026";
-    credit.append(link, document.createTextNode(" · Checked Dec 2, 2026. Coverage: PhilHealth-accredited hospitals only. Hospital classification does not establish dialysis services."));
+    link.textContent = "PhilHealth accredited hospitals · " + listDate + "";
+    credit.append(link, document.createTextNode(" · Checked " + checkedDate + ". Coverage: PhilHealth-accredited hospitals only. Hospital classification does not establish dialysis services."));
     slot.append(line, credit);
     if (!creditActive) { creditActive = true; updateCredit(); }
   }
   function updateCredit() {
-    api.setOverlayCredit("hospital-context", '<a href="' + source + '" target="_blank" rel="noopener">Hospital context: PhilHealth</a> (Sep 30, 2026; checked Dec 2, 2026; PhilHealth only)');
+    api.setOverlayCredit("hospital-context", '<a href="' + source + '" target="_blank" rel="noopener">Hospital context: PhilHealth</a> (' + listDate + '; checked ' + checkedDate + '; PhilHealth only)');
   }
   // Register through the existing layer lifecycle without creating a map layer/toggle.
   api.onLayers(function () { if (creditActive) updateCredit(); });

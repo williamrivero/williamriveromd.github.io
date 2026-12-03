@@ -18,7 +18,7 @@
   var NEAR_KM = 25;
   var PRECISE = { facility: 1, building: 1 };
   var RADIUS_M = { street: 300, barangay: 1200, city_center: 3000, municipality: 6000 };
-  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var phoneMq = window.matchMedia("(max-width: 640px)");
 
@@ -432,9 +432,10 @@
       if (!button.querySelector(".lc-show-count")) button.innerHTML = markerSvg(t) + '<span class="lc-show-label">' + esc(TYPE_NAMES[t]) + '</span><span class="lc-show-count"></span>';
       var countNode = button.querySelector(".lc-show-count");
       var busy = !!(typeLoads[t] && !meta && !typeErrors[t]);
-      var text = typeErrors[t] ? "Retry" : busy ? "Loading…" : unloaded ? "Load to count" : num(count);
+      var text = typeErrors[t] ? "Retry" : busy ? "Loading…" : unloaded ? num(typeof published === "object" ? published.records : published || 0) + " national" : num(count);
+      countNode.dataset.scope = unloaded ? "national" : "view";
       countNode.dataset.testid = "locator-type-count-" + t;
-      button.setAttribute("aria-busy",String(busy)); button.title = typeErrors[t] || (busy ? "Loading service listings" : unloaded ? "Activate this type to count listings in this view" : "Counts in this view");
+      button.setAttribute("aria-busy",String(busy)); button.title = typeErrors[t] || (busy ? "Loading service listings" : unloaded ? "National source total; activate this type for counts in this view" : "Counts in this view");
       if (countNode.textContent !== text) countNode.textContent = text;
     });
     var hint = hiddenMatches(), slot = $("lc-hidden-matches"); slot.hidden = !hint.count;
@@ -571,6 +572,9 @@
         else (journey === "dialysis" ? el.near : el.q).focus();
       };
     });
+    var menu = $("lc-journey-menu");
+    if (!faEnabled && menu) menu.querySelector('option[value="financial"]').remove();
+    if (menu) menu.onchange = function() { var button = $("lc-qs-" + menu.value); if (button) button.click(); menu.value = ""; };
     var group = document.querySelector(".lc-quick"), queued = window.lcQueuedJourney;
     if (window.lcQuickStart) group.removeEventListener("click", window.lcQuickStart, true);
     delete window.lcQuickStart; delete window.lcQueuedJourney;
@@ -648,10 +652,15 @@
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function fmtDate(iso) {
-    var p = iso.split("-");
-    return MONTHS[+p[1] - 1] + " " + (+p[2]) + ", " + p[0];
+  // Parse calendar components in UTC; never shift a published date to local time.
+  function formatDate(value) {
+    return String(value == null ? "" : value).replace(/\b(\d{4})-(\d{2})-(\d{2})(?:T[0-9:.+Z-]+)?\b/g, function(raw,y,m,d) {
+      var date = new Date(Date.UTC(+y,+m-1,+d));
+      return date.getUTCFullYear() === +y && date.getUTCMonth() === +m-1 && date.getUTCDate() === +d ? MONTHS[+m-1] + " " + (+d) + ", " + y : "Date unavailable";
+    });
   }
+  var fmtDate = formatDate;
+  window.lcFormatDate = formatDate;
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -745,7 +754,7 @@
     var label = c.source_kind === "nhfr" ? "the DOH Health Facility Registry" :
       c.source_kind === "osm" ? "OpenStreetMap" :
       c.source_kind === "center-confirmed" ? (c.label || "the center, confirmed by phone") : c.label;
-    return "Location from " + label + " (checked " + c.checked + "). Call ahead to confirm.";
+    return "Location from " + label + " (checked " + fmtDate(c.checked) + "). Call ahead to confirm.";
   }
   function overrideLocationHtml(c) {
     var text = overrideLocation(c);
@@ -972,7 +981,7 @@
   function measureExpanded() {} // Details never change index geometry.
   var listDirty = false, rowNodes = new Map();
   var stats = window.__lcStats = {list:0, setData:0, setFilter:0, duringMove:0};
-  var rowHeight = 72, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
+  var rowHeight = innerWidth <= 640 ? 148 : 72, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
   var listScroll = el.list.parentElement, scrollViewport = listScroll.clientHeight;
   var windowVersion = 0;
   function renderWindow(force) {
@@ -1137,6 +1146,8 @@
 
   var cardModule = window.RCMLocatorCard ? window.RCMLocatorCard(cardContext) : null, cardLoading = null, pendingCard = 0;
   function refreshToolLayout() {
+    var nextRowHeight = innerWidth <= 640 ? 148 : 72;
+    if (rowHeight !== nextRowHeight) { rowHeight = nextRowHeight; listStart = listEnd = -1; renderList(); }
     var portrait = innerWidth <= 1180 && innerHeight > innerWidth;
     app.classList.toggle("lc-portrait-tablet", portrait);
     var legend = $("lc-pop-map-legend");
@@ -2208,7 +2219,7 @@
       if (p.textContent.indexOf("DOH-licensed transplant centers without a PhilHealth Z contract are not shown.") >= 0) p.textContent = p.textContent.replace("DOH-licensed transplant centers without a PhilHealth Z contract are not shown.", "Additional DOH-licensed NHFR transplant facilities are included, with PhilHealth accreditation or contract status listed separately.");
       if (p.textContent.indexOf("HD covers listed freestanding clinics, not all hospital units.") >= 0) p.textContent = p.textContent.replace("HD covers listed freestanding clinics, not all hospital units.", "Hemodialysis includes the PhilHealth clinic list and additional licensed NHFR dialysis facilities; coverage is not exhaustive.");
     });
-    body.insertAdjacentHTML("beforeend", '<section id="lc-nhfr-source"><h3>DOH National Health Facility Registry (NHFR)</h3><p>' + safeLink("https://nhfr.doh.gov.ph/VActivefacilitiesList","Active facilities · Exported Dec 3, 2026") + '. DOH licensing and PhilHealth accreditation are separate. License validity dates are supplied values, not a separate audit of current validity. Counts include unmapped listings; these are searchable in Centers and have no map pin.</p><details class="lc-more" id="lc-water-labs"><summary>Dialysis-water testing laboratories · About list only</summary><div id="lc-water-labs-list" aria-live="polite"></div></details></section>');
+    body.insertAdjacentHTML("beforeend", '<section id="lc-nhfr-source"><h3>DOH National Health Facility Registry (NHFR)</h3><p>' + safeLink("https://nhfr.doh.gov.ph/VActivefacilitiesList","Active facilities · Exported December 3, 2026") + '. DOH licensing and PhilHealth accreditation are separate. License validity dates are supplied values, not a separate audit of current validity. Counts include unmapped listings; these are searchable in Centers and have no map pin.</p><details class="lc-more" id="lc-water-labs"><summary>Dialysis-water testing laboratories · About list only</summary><div id="lc-water-labs-list" aria-live="polite"></div></details></section>');
     var fold = $("lc-water-labs"), loading = false;
     fold.addEventListener("toggle",function() {
       if (!fold.open || loading) return; loading = true;
@@ -2216,7 +2227,7 @@
       Promise.all([fetchJSON("/kidney-care/data/nhfr-water-labs-about.json"), ensureCard()]).then(function(payload) {
         var data = payload[0];
         var rows = Array.isArray(data) ? data : data.records || data.labs || data.entries || [];
-        slot.innerHTML = '<p>Source: DOH NHFR · Exported Dec 3, 2026. Call ahead to confirm testing services and sample requirements.</p><ul>' + rows.map(function(c) { return '<li><b>' + esc(c.display_name || c.n || c.name) + '</b><p>' + esc(c.a || c.address || [c.barangay,c.c,c.p].filter(Boolean).join(", ")) + '</p><p>DOH-licensed (NHFR) · License validity (as published): ' + esc(c.license_validity || "Not published") + '</p><p>Phone: ' + (c.phone ? phoneHtml(phoneValue(c.phone,c)) : "Not published") + ' · Email: ' + esc(c.email || "Not published") + '</p></li>'; }).join("") + '</ul>';
+        slot.innerHTML = '<p>Source: DOH NHFR · Exported December 3, 2026. Call ahead to confirm testing services and sample requirements.</p><ul>' + rows.map(function(c) { return '<li><b>' + esc(c.display_name || c.n || c.name) + '</b><p>' + esc(c.a || c.address || [c.barangay,c.c,c.p].filter(Boolean).join(", ")) + '</p><p>DOH-licensed (NHFR) · License validity (as published): ' + esc(fmtDate(c.license_validity || "Not published")) + '</p><p>Phone: ' + (c.phone ? phoneHtml(phoneValue(c.phone,c)) : "Not published") + ' · Email: ' + esc(c.email || "Not published") + '</p></li>'; }).join("") + '</ul>';
       }).catch(function() { loading = false; slot.textContent = "The list could not load. Close and reopen to retry."; });
     });
 

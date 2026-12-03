@@ -35,7 +35,7 @@ for(const storageThrows of [false,true]) {
   const root=d.createElement('div');root.innerHTML=t.cardHtml({...record,_type:'yakap',_services:['yakap','gamot','tbdots'],q:'barangay',_publishedAddress:'Published address',source_url:'https://facility.example/list',checked:'2026-12-03',doh_licensed:true,license_validity:'2026-12-31',accredited_until:'2027-12-31'});
   assert.equal(root.querySelectorAll('.lc-facility-header .lc-service').length,3);
   assert(!root.querySelector('.lc-facility-header').textContent.includes('DOH-licensed (NHFR)'), 'program-only records do not imply NHFR coverage');
-  assert(root.querySelector('.lc-license').textContent.includes('Dec 31, 2027'));
+  assert(root.querySelector('.lc-license').textContent.includes('December 31, 2027'));
   assert.equal(root.querySelector('.lc-precision-chip').textContent,'Barangay center');
   assert(root.querySelector('.lc-facility-header').nextElementSibling.matches('.lc-panel-actions'));
   for(const heading of ['Address','Contact','Services/programs','Before you go','Source & date','Report a correction']) assert([...root.querySelectorAll('h3')].some(h=>h.textContent.includes(heading)));

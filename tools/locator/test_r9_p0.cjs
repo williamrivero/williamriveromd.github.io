@@ -62,7 +62,7 @@ const fn = name => {const start=js.indexOf('  function '+name+'('); return js.sl
  scan.queryTokens=()=>[];scan.state.region='NCR';vm.runInContext('paintStatus()',scan);assert.equal(scan.visibleCounts.ambulance,2);
 
  assert(js.includes('idleJob("status", paintStatus);\n      if (detailsExpanded) return;'));
- assert(built.includes('Load to count')); assert(!built.includes(' source records')); assert(!js.includes(' + " source records"'));assert(js.includes('var count = visibleCounts[t] || 0;'));
+ assert(!built.includes('Load to count')); assert(built.includes(' national')); assert(!built.includes(' source records')); assert(!js.includes(' + " source records"'));assert(js.includes('var count = visibleCounts[t] || 0;'));
  assert.match(css,/#lc-app #lc-show\{align-content:start;grid-auto-rows:max-content\}/);
  assert.match(js,/aria-expanded="false" aria-controls=/);assert(js.includes('act === "approx-info"'));
  const names=js.slice(js.indexOf('  var acronyms ='),js.indexOf('  var numberFormat'));

@@ -17,9 +17,9 @@ try {
  const c={id:'tb-0895',n:'SAN PERFECTO HEALTH CENTER',_type:'tbdots',phone:'09171234567',email:'center@example.org',_meta:{published:'2026-09-30'}};
  const root=w.document.createElement('div');w.document.getElementById('lc-app').append(root);
  root.innerHTML=t.confirmationChip(c,'PhilHealth-accredited · TB-DOTS','12/31/2026',false,'2027-01-01');
- assert(root.textContent.includes('Listed accreditation ended Dec 31, 2026'));
+ assert(root.textContent.includes('Listed accreditation ended December 31, 2026'));
  assert(root.textContent.includes('Ask the facility if renewed'));assert(root.querySelector('.lc-confirm-caution'));
- assert(!root.textContent.includes('lapsed'));assert(root.textContent.includes('Sep 30, 2026'));
+ assert(!root.textContent.includes('lapsed'));assert(root.textContent.includes('September 30, 2026'));
  const button=root.querySelector('.lc-confirm-toggle'),pop=root.querySelector('.lc-confirm-popover');
  assert.equal(button.getAttribute('aria-controls'),pop.id);assert(pop.hidden);
  button.focus();button.click();assert(!pop.hidden);assert.equal(button.getAttribute('aria-expanded'),'true');assert.equal(w.document.activeElement,button);
@@ -32,9 +32,9 @@ try {
  root.innerHTML=t.confirmationChip(c,'PhilHealth-accredited','12/31/2026',false,'2026-12-03');assert(root.textContent.includes('Renewal due'));assert(!root.querySelector('.lc-confirm-caution'));
  root.innerHTML=t.confirmationChip(c,'PhilHealth-accredited','12/31/2026',false,'2026-01-01');assert(root.textContent.includes("Confirm it's current"));assert(!root.textContent.includes('Renewal due'));
  root.innerHTML=t.confirmationChip({...c,_meta:{export_date:'2026-12-03'}},'DOH-licensed (NHFR) · DOH license','12/31/2025',true,'2026-12-03');
- assert(root.textContent.includes('Listed DOH license ended Dec 31, 2025'));assert(root.textContent.includes('DOH license list date: Dec 3, 2026'));assert(!root.textContent.includes('Listed accreditation ended'));
+ assert(root.textContent.includes('Listed DOH license ended December 31, 2025'));assert(root.textContent.includes('DOH license list date: December 3, 2026'));assert(!root.textContent.includes('Listed accreditation ended'));
  for(const type of ['yakap','gamot','tbdots']) {root.innerHTML=t.licenseHtml({...c,_type:type});assert(root.querySelector('.lc-confirm-toggle'));}
- root.innerHTML=t.confirmationChip({...c,z:true},'PhilHealth Z Benefits contracted hospital','12/31/2025',false,'2026-12-03');assert(root.textContent.includes('Listed accreditation ended Dec 31, 2025'));
+ root.innerHTML=t.confirmationChip({...c,z:true},'PhilHealth Z Benefits contracted hospital','12/31/2025',false,'2026-12-03');assert(root.textContent.includes('Listed accreditation ended December 31, 2025'));
  root.innerHTML=t.licenseHtml({id:'nhfr',n:'Hospital',_type:'hospitals',doh_licensed:true,license_validity:'12/31/2026',_meta:{export_date:'2026-12-03'}});assert(root.querySelector('.lc-confirm-toggle'));assert(root.textContent.includes('DOH license'));
  // Caution foreground/background pairs exceed AA for small text in each theme.
  const luminance=hex=>{const rgb=hex.match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
