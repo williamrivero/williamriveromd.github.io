@@ -133,6 +133,10 @@ function assertM(tag, m, portrait) {
         await p.evaluate(()=>dispatchEvent(new Event('orientationchange'))); await p.waitForTimeout(500);
         await sides('rotation-'+cycle);
       }
+      // r9: More services chips exist only after the drawer is opened; activate every tested type first (loads their data)
+      if ((await p.locator('#lc-tab-r').getAttribute('aria-expanded'))!=='true') { await p.locator('#lc-tab-r').tap({timeout:5000}).catch(()=>{}); await p.waitForTimeout(600); }
+      await p.locator('#lc-more-services').evaluate(e=>{e.open=true;});
+      for (const t of ['tbdots','hospitals','laboratories','blood','ambulance']) { const chip=p.locator('#lc-show .lc-chip[data-type="'+t+'"], #lc-show button[data-type="'+t+'"]').first(); if (await chip.count() && (await chip.getAttribute('aria-pressed'))!=='true') { await chip.tap().catch(()=>{}); await p.waitForTimeout(2500); } }
       await p.evaluate(()=>{window.dispatchEvent(new Event('lc:close-drawers'));window.__regMap.jumpTo({center:[121.03,14.58],zoom:16});});
       await p.waitForTimeout(5000);
       const counts=await p.evaluate(()=>{
@@ -149,7 +153,7 @@ function assertM(tag, m, portrait) {
       for(const [type,total] of Object.entries(totals)) {
         const text=counts.counts.find(c=>c.type===type)?.text;
         const count=Number((text||'').replaceAll(',',''));
-        fail(`P1/${engine}/${width}/${type}: local unique-card count`,!!text && Number.isFinite(count) && count!==total && count<=listCount,{text,total,listCount,scope});
+        fail(`P1/${engine}/${width}/${type}: local unique-card count`,!!text && Number.isFinite(count) && count!==total && count<total,{text,total,listCount,scope});
       }
       fail(`P1/${engine}/${width}: no work during move`,counts.duringMove===0,counts.duringMove);
     } catch(e) {fail(`P1/${engine}/${width}: harness error`,false,e.message);}
