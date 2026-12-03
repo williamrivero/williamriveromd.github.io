@@ -15,6 +15,8 @@ def shard_id(identity):
     return value % 64
 
 def outputs(kind, records, meta):
+    from phone_normalize import enrich, normalize_phone
+    for record in records: enrich(record)
     strings = sorted({r[k] for r in records for k in ('c','p','r') if r[k] is not None})
     lookup = {v:i for i,v in enumerate(strings)}
     shards = [[] for _ in range(64)]
@@ -28,7 +30,7 @@ def outputs(kind, records, meta):
         quick = []
         for part in re.split(r'\s*[/;,]\s*', r.get('phone') or ''):
             digits = re.sub(r'\D', '', part)
-            if re.fullmatch(r'(?:0[2-8]\d{7,9}|632\d{7,8}|63[3-8]\d{8,9})', digits):
+            if re.fullmatch(r'(?:0[2-8]\d{7,9}|632\d{7,8}|63[3-8]\d{8,9})', digits) or normalize_phone(part, r.get('c'), r.get('p'))['added']:
                 quick.append(part)
         if quick: row.append(' / '.join(quick))
         if r.get('source_kind'):

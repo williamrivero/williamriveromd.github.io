@@ -8,7 +8,7 @@ def load(name):
  p=DATA/(name+'.json')
  return json.loads(p.read_text()) if p.exists() else {}
 def better(r):
- return r.get('q') in ('facility','building','street') or r.get('pr')=='p' or r.get('precision') in ('facility','building','street') or r.get('source_kind') in ('osm','center-confirmed')
+ return r.get('q') in ('facility','building','street','osm','center-confirmed') or r.get('pr')=='p' or r.get('precision') in ('facility','building','street','osm','center-confirmed') or r.get('source_kind') in ('osm','center-confirmed')
 def apply_pin(r, clinic=False):
  p=load('pins').get(r['id'])
  if not p or better(r):return False

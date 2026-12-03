@@ -10,6 +10,16 @@ ROOT=Path(__file__).resolve().parents[2]
 KEYS=re.compile(r'(?i)(?:google maps (?:listing name|candidate address|search|comparison)|maps candidate (?:address|pin|telephone\(s\))|maps latitude(?:/longitude)?|maps longitude|published opening hours|location comparison|address comparison details|maps results returned|maps lookup status|telephone comparison|maps checked at|checked at \(utc\))')
 LINKS=re.compile(r'(?i)(?:https?://(?:www\.)?(?:maps\.google\.|google\.[^/\s]+/maps/(?!dir(?:/|\?)|search(?:/|\?))|maps\.app\.goo\.gl|goo\.gl/maps))')
 
+def phone_key(value):
+ if not re.fullmatch(r'[+0-9 ()\-]+',value):return None
+ digits=re.sub(r'\D','',value)
+ if digits.startswith('63'):digits='0'+digits[2:]
+ return digits if re.fullmatch(r'09\d{9}',digits) else None
+
+def phone_keys(value):
+ """Whole published numbers, including entries in an official phone list."""
+ return {phone_key(part.strip()) for part in re.split(r'[/;,\n]',value)}-{None}
+
 def source_values(workbook):
  import openpyxl
  def table(w,name):
@@ -71,6 +81,10 @@ def source_values(workbook):
  if points.exists():
   for row in json.loads(points.read_text()):
    for k in ('adm4_name','adm3_name','adm2_name','adm1_name'):official.add(row[k].strip().casefold())
+ # Formatting a published phone number does not change its provenance. Compare
+ # only whole Philippine phone values (never arbitrary numeric strings).
+ official_phones={key for v in official for key in phone_keys(v)}
+ official.update(v for v in forbidden if phone_key(v) in official_phones)
  return forbidden-official
 
 def violations(text,forbidden=(),value_pattern=None):

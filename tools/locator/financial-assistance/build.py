@@ -114,6 +114,13 @@ def main():
         if fallback:
             x,y=fallback['x'],fallback['y']
             row['precision']='Approximate municipality land interior point; office entrance not verified'
+        from nhfr.overlay import apply_pin
+        location=dict(row,x=x,y=y)
+        if apply_pin(location):
+            x,y=location.pop('x'),location.pop('y')
+            row.update(location)
+        from phone_normalize import enrich
+        enrich(row)
         key = f'{math.floor(x)}-{math.floor(y)}'
         feature = {'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [x, y]}, 'properties': row}
         shards.setdefault(key, []).append(feature)

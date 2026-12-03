@@ -71,7 +71,7 @@ async function drawerClosed(w) {
   assert(d.querySelector('#lc-about-tool .lc-about'));
   assert.equal(d.querySelector('.atl-x').parentElement.id,'lc-app');
   assert.equal(d.querySelector('.atl-scrim').parentElement.id,'lc-app');
-  assert.match(JSON.stringify(t.clusterColor()),/#986000/);
+  assert.match(JSON.stringify(t.clusterColor()),/#E0AC00/);
   f.close();
   // Close while both optional fetches are pending, then finish them out of order.
   const delayed=fixture(),dw=delayed.w,dt=delayed.t;

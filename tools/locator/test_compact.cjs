@@ -26,5 +26,5 @@ for(const type of ['yakap','gamot']){
 assert(source.includes('types.forEach(function(t)')&&source.includes('state[t] = true; loadType(t);'));
 assert(source.includes('height:560px;overflow:auto;contain:layout'));
 assert(source.includes('Loading details'));
-assert(source.includes('c._publishedAddress || located(c)'));
+assert(source.includes('c._publishedAddress || [c.s, c.barangay]') && source.includes('[c.m || c.c, c.p].reduce'));
 })().catch(e=>{console.error(e);process.exitCode=1;});

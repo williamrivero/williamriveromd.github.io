@@ -1,0 +1,102 @@
+"""Build-time twin of phone-normalize.cjs; published contact fields stay intact."""
+import json
+import re
+import unicodedata
+from pathlib import Path
+TABLE = json.loads((Path(__file__).resolve().parents[2] / 'data/locator/ph-area-codes.json').read_text())
+LOCAL = re.compile(r'(?:(?:loc(?:al)?s?|ext(?:ension)?s?)\.?|x)\s*:?\s*(?=\d)', re.I)
+
+def key(value):
+    s = ''.join(c for c in unicodedata.normalize('NFD', str(value or '')) if not unicodedata.combining(c)).lower()
+    s = re.sub(r'\([^)]*\)', '', s)
+    s = re.sub(r'\b(?:city|of|municipality|province)\b', '', s)
+    s = re.sub(r'\bgen\.?(?=\s)', 'general', s)
+    s = re.sub(r'\bsta\.?\s', 'santa ', s)
+    s = re.sub(r'\bsto\.?\s', 'santo ', s)
+    return re.sub(r'\s+', ' ', s).strip()
+
+def split_phone_numbers(raw):
+    result = []
+    parts = re.split(r'(\s*[/;,]\s*)', str(raw or ''))
+    for i in range(0,len(parts),2):
+        part = parts[i]
+        if result and ';' not in parts[i-1] and LOCAL.search(result[-1]) and re.fullmatch(r'(?:(?:loc(?:al)?s?|ext(?:ension)?s?|x)\.?\s*:?\s*)?\d{1,6}', part.strip(), re.I):
+            result[-1] += parts[i-1] + part.strip()
+        elif part.strip(): result.append(part.strip())
+    return result
+
+def resolve_area_code(city, province):
+    p, c = key(province), key(city)
+    if p == 'cavite': c = {'general e. aguinaldo':'general emilio aguinaldo','general m. alvarez':'general mariano alvarez','mendez-nunez':'mendez'}.get(c,c)
+    p = TABLE['aliases'].get(p, p)
+    if p in ('ncr', 'national capital region', 'national capital region & rizal'): p = 'metro manila'
+    if str(city) in TABLE['psgc']: return TABLE['psgc'][str(city)]
+    code = TABLE['independent'].get(p) if re.search(r'\bcity\b',str(province),re.I) else None
+    if not code: code = TABLE['cities'].get(p+'|'+c)
+    if not code and (p not in TABLE['provinces'] or re.search(r'\bcity\b',str(province),re.I)): code = TABLE['independent'].get(p)
+    if not code and not p and re.search(r'\bcity\b',str(city),re.I): code = TABLE['independent'].get(c)
+    if not code and p == c == 'san juan': code = '02'
+    codes = TABLE['provinces'].get(p, [])
+    if not code and len(codes) == 1: code = codes[0]
+    return code or TABLE['psgc'].get(str(province))
+
+def _single(original, city, province):
+    main = re.sub(r'\btrunk\s*line\b\s*:?\s*', '', original.strip(), flags=re.I)
+    main = re.sub(r'\(\s*\)', '', main).strip()
+    local = ''
+    marker = LOCAL.search(main)
+    if marker:
+        wrapped = bool(re.search(r'\(\s*$', main[:marker.start()]) and re.search(r'\)\s*$',main))
+        tail = main[marker.start():]
+        if wrapped: tail = re.sub(r'\)\s*$', '', tail)
+        tail = re.sub(r'\b(?:loc(?:al)?s?|ext(?:ension)?s?|x)\.?\s*:?\s*', '', tail, flags=re.I).strip()
+        if re.fullmatch(r'\d{1,6}(?:\s*[,/&]\s*\d{1,6})*', tail):
+            locals_ = re.split(r'\s*[,/&]\s*', tail)
+            local = ('locals ' if len(locals_) > 1 else 'local ') + ', '.join(locals_)
+        else: local = main[marker.start():].strip()
+        main = main[:marker.start()].strip()
+        if wrapped: main = re.sub(r'\(\s*$', '', main).strip()
+        main = re.sub(r'[,;:/-]\s*$', '', main).strip()
+    result = dict(display=main, tel=None, original=original, added=False, local=local, displayText=main+(' · '+local if local else ''))
+    if not re.fullmatch(r'\+?[\s()\d.-]+', main) or (main.startswith('+') and not main.startswith('+63')): return dict(result, display=original, displayText=original)
+    digits = re.sub(r'\D', '', main); national = ''; added = False
+    if re.fullmatch(r'(?:0?9\d{9}|639\d{9})', digits):
+        national = re.sub(r'^63|^0', '', digits)
+    else:
+        candidate = digits[2:].removeprefix('0') if digits.startswith('63') else digits[1:] if digits.startswith('0') else digits
+        codes = {x[1:] for v in TABLE['provinces'].values() for x in v if re.fullmatch(r'0\d+', x)}
+        code = next((x for x in codes if candidate.startswith(x) and len(candidate) == len(x)+(8 if x == '2' else 7)), None)
+        if code and (digits.startswith(('0','63')) or len(digits) > 8): national = candidate
+        elif '+' not in main and re.fullmatch(r'[2-9]\d{6,7}', digits):
+            inferred = resolve_area_code(city, province)
+            if inferred and len(digits) == (8 if inferred == '02' else 7): national = inferred[1:]+digits; added = True
+    if not national: return dict(result, display=main if local else original, displayText=main+' · '+local if local else original)
+    if re.fullmatch(r'9\d{9}', national): display = f'+63 {national[:3]} {national[3:6]} {national[6:]}'
+    else:
+        n = 1 if national.startswith('2') else 2
+        subscriber = national[n:]
+        display = f'+63 {national[:n]} {subscriber[:-4]} {subscriber[-4:]}'
+    return dict(display=display, tel='+63'+national, original=original, added=added, local=local, displayText=display+(' · '+local if local else ''))
+
+def normalize_phone(raw, city, province):
+    original = '' if raw is None else str(raw)
+    parts = split_phone_numbers(original)
+    if len(parts) <= 1: return _single(original, city, province)
+    numbers = [_single(p, city, province) for p in parts]
+    return dict(original=original, display='; '.join(n['display'] for n in numbers), tel=None, added=any(n['added'] for n in numbers), local='; '.join(n['local'] for n in numbers if n['local']), displayText='; '.join(n['displayText'] for n in numbers), numbers=numbers)
+
+def enrich(record):
+    city = record.get('c') or record.get('m') or record.get('city')
+    province = record.get('p') or record.get('province')
+    numbers = []
+    for field in ('phone', 'public_phone', 'telephone'):
+        if record.get(field): numbers.extend(split_phone_numbers(record[field]))
+    if not numbers: numbers = [v[0] for v in record.get('t', [])]
+    overrides = []
+    for number in numbers:
+        value = normalize_phone(number, city, province)
+        if value['tel']:
+            overrides.append(dict(original=number, phone_display=value['display'], phone_tel=value['tel'], phone_local=value['local'], phone_display_text=value['displayText']))
+    if overrides: record['phone_overrides'] = overrides
+    else: record.pop('phone_overrides', None)
+    return record

@@ -43,9 +43,9 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
   const panel=d.querySelector('[data-testid="locator-details-panel"]');
   assert(panel);assert.equal(panel.getAttribute('role'),'dialog');assert.equal(panel.getAttribute('aria-modal'),'true');
   const name=d.getElementById(panel.getAttribute('aria-labelledby'));
-  assert(name.textContent);assert.equal(name.parentElement.className,'lc-panel-header');
+  assert(name.textContent);assert.equal(name.closest('.lc-panel-header').className,'lc-panel-header');
   const x=panel.querySelector('[data-testid="locator-details-close"]');
-  assert.equal(x.parentElement,name.parentElement);assert.equal(d.activeElement,x);
+  assert.equal(x.parentElement,name.closest('.lc-panel-header'));assert.equal(d.activeElement,x);
   // Tablet regression: a closed fold's action must not become the wrap target.
   panel.insertAdjacentHTML('beforeend','<details id="focus-regression"><summary>Sources</summary><button>Hidden source action</button></details><button disabled>Unavailable</button>');
   const fold=panel.querySelector('#focus-regression');

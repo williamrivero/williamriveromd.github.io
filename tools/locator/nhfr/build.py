@@ -6,6 +6,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from compact import outputs,encode,shard_id
+from phone_normalize import enrich
 from build_locator_data import norm,phones,emails
 from nhfr.overlay import better
 ROOT=Path(__file__).resolve().parents[3];DATA=ROOT/'kidney-care/data';IN=ROOT/'data/locator/nhfr'
@@ -110,8 +111,33 @@ def main():
    if kind=='transplant':r.update(z=1,zp=['kt'],h=1)
    else:r['type']='hd'
    added.append(r);existing.append(dict(r,city=r['c']))
+  for record in added:enrich(record)
   new[kind]=added;summary[kind].update(new_source=len(read(scratch/'data'/(kind+'_new_licensed.json'))),new_published=len(added),new_unmapped=sum(r['x'] is None for r in added))
  put(DATA/'nhfr-kidney-index.json',dict(records=[[r['center_id'],r['our_name'],r['city'],'hd' if r['type']=='dialysis' else 'transplant',r['old_names'],r['barangay'],r['zip']] for r in updates.values()]+[[r['id'],r['n'],r['c'],'hd' if kind=='dialysis' else 'transplant',r['old_names'],r['barangay'],r['zip']] for kind in new for r in new[kind]]))
+ # Revisit address-only records omitted by the scratch municipality crosswalk.
+ from rendered_coordinates import boundaries,rendered
+ from nhfr.barangay import AddressCenters
+ _,find,_,_=boundaries(scratch.parent/'population')
+ resolver=AddressCenters(points,find,municipal_geometries)
+ previous=read(IN/'pins.json') if (IN/'pins.json').exists() else {}
+ candidates=[dict(r,c=r['m'],a=r.get('s','')) for r in fdc['c']+fdc['z']]
+ for kind in ('yakap','gamot','tbdots','assist-local'):
+  candidates.extend(read(DATA/kind/(kind+'.json'))['records'])
+ # Financial assistance uses GeoJSON rather than the shared record schema.
+ manifest=read(DATA/'financial-assistance/manifest.json')
+ assistance={r['id']:r for r in rendered() if r['types']==['financial-assistance']}
+ for shard in manifest['shards']:
+  for feature in read(DATA/'financial-assistance'/shard['file'])['features']:
+   p=feature['properties'];candidates.append(dict(assistance[p['id']],address=p['address'],precision=p['precision']))
+ fallback={}
+ for raw in candidates:
+  r=dict(raw);old=previous.get(r['id'],{})
+  if old.get('method')=='Unique published address phrase within boundary-checked municipality' and r.get('precision',r.get('q'))=='barangay':
+   r.update(x=old['old_x'],y=old['old_y'],precision=old['old_precision'],q=old['old_precision'])
+  if r['id'] in pins or r['id'] in heldids:continue
+  move=resolver.resolve(r)
+  if move:pins[r['id']]=move;fallback[r['id']]=move
+ put(IN/'address-pin-moves.json',fallback)
  put(IN/'pins.json',pins);put(IN/'integration.json',dict(updates=updates,new_hd=new['dialysis'],new_transplant=new['transplant']))
  moved={}
  current={r['id']:r for r in fdc['c']+fdc['z']}

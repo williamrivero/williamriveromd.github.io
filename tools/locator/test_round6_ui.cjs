@@ -6,7 +6,7 @@ function fn(name){const a=source.indexOf('  function '+name+'(');assert(a>=0,nam
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const dom=new JSDOM('<html><body></body></html>');
 const colors=vm.runInNewContext("("+source.match(/var markerColors = (\{[^;]+\});/)[1]+")");
-const ctx=vm.createContext({Math,Promise,Set,Array,Object,document:dom.window.document,esc:String,safeLink:(url,label)=>url+label,TYPE_NAMES:{},FA_NAMES:{},markerColors:colors,markerLetters:{hd:'+',yakap:'Y',gamot:'G',tbdots:'TB'},state:{hd:true},fullRecords:d=>d.records,compactMeta:{},detailLoads:{},normalizeOptional:r=>({...r}),EVERY:[],BYID:{},isPrecise:c=>c.pr==='p',located:c=>typeof c.x==='number',serviceKey:c=>c.n,hay:c=>c.n,fold:String});
+const ctx=vm.createContext({Math,Promise,Set,Array,Object,document:dom.window.document,esc:String,safeLink:(url,label)=>url+label,TYPE_NAMES:{},FA_NAMES:{},markerArtwork:vm.runInNewContext("("+source.match(/var markerArtwork = (\{[^\n]+\});/)[1]+")"),markerColors:colors,markerLetters:{hd:'+',yakap:'Y',gamot:'G',tbdots:'TB'},state:{hd:true},fullRecords:d=>d.records,compactMeta:{},detailLoads:{},normalizeOptional:r=>({...r}),EVERY:[],BYID:{},isPrecise:c=>c.pr==='p',located:c=>typeof c.x==='number',serviceKey:c=>c.n,hay:c=>c.n,fold:String});
 vm.runInContext(['decodeCompact','detailShard','loadDetails','hydrateDetails','services','mergeServices','markerSvg','spriteSvg','spriteType','spriteTypes','markerType','findDetailRecord','publicContacts','addIcons','syncSelectedOverlay'].map(fn).join('\n'),ctx);
 (async()=>{
  let requests=0;
@@ -32,8 +32,8 @@ vm.runInContext(['decodeCompact','detailShard','loadDetails','hydrateDetails','s
  const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
  for(const theme of ['light','dim','dark','epaper']){
   dom.window.document.documentElement.setAttribute('data-shade',theme);
-  for(const type of ctx.spriteTypes())for(const hollow of [false,true]){const svg=ctx.spriteSvg(type,hollow);sprites.push(svg);assert(svg.includes('linearGradient'));if(theme==='epaper')assert(!svg.includes('fill="url(#depth)"'));}
-  const tb=theme==='epaper'?'#111111':colors.tbdots;assert(contrast(tb,'#ffffff')>=4.5,theme+' TB label AA');assert(contrast('#1F3864','#ffffff')>=4.5,theme+' cluster count halo AA');
+  for(const type of ctx.spriteTypes())for(const hollow of [false,true]){const svg=ctx.spriteSvg(type,hollow);sprites.push(svg);assert(svg.includes('viewBox="0 0 48 48"'));if(theme==='epaper')assert(!svg.includes('fill="url(#depth)"'));}
+  const tb=theme==='epaper'?'#000000':ctx.markerArtwork.tbdots.outline;assert(contrast(tb,'#ffffff')>=4.5,theme+' TB label AA');assert(contrast('#1F3864','#ffffff')>=4.5,theme+' cluster count halo AA');
  }
  const bytes=zlib.gzipSync(sprites.slice(0,sprites.length/4).join('')).length;assert(bytes<30*1024);console.log('All sprite variants gzip:',bytes,'bytes');
  assert.equal(new Set(Object.values(colors)).has(colors.tbdots),true);assert.equal(Object.values(colors).filter(c=>c===colors.tbdots).length,1);
@@ -64,7 +64,7 @@ vm.runInContext(['decodeCompact','detailShard','loadDetails','hydrateDetails','s
  // Sprites register as map images at 2x; only a selected center creates one DOM marker.
  const images=new Map();ctx.iconLoad=null;ctx.map={hasImage:id=>images.has(id),addImage:(id,image,opts)=>images.set(id,{image,opts}),project:()=>({x:100,y:100})};
  ctx.Image=class {set src(value){this.url=value;queueMicrotask(()=>this.onload());}};
- await ctx.addIcons();assert.equal(images.size,ctx.spriteTypes().length*2);for(const i of images.values())assert.equal(i.opts.pixelRatio,2);
+ await ctx.addIcons();assert.equal(images.size,ctx.spriteTypes(true).length*2);for(const i of images.values())assert.equal(i.opts.pixelRatio,3);
  let created=0,removed=0;ctx.selectedMarker=null;ctx.selectedElement=null;ctx.selectedOverlayId=null;ctx.mapReady=true;ctx.detailsExpanded=true;
  ctx.el={map:{clientWidth:400,clientHeight:300}};ctx.mapPadding=()=>({left:24,right:24,top:24,bottom:24});
  ctx.window={maplibregl:{Marker:class {constructor(){created++;}setLngLat(){return this;}addTo(){return this;}remove(){removed++;}}}};ctx.maplibregl=ctx.window.maplibregl;

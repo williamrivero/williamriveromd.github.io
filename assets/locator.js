@@ -10,7 +10,7 @@
   var CFG = JSON.parse(cfgEl.textContent);
   var BASEMAP = CFG.basemap;        // { mode, light, dark, pmtiles?, font, label } (see build_locator.py, TILES)
   var SITE = "https://renalcarematters.com/kidney-care/";
-  var COLORS = { P: "#1A6B72", G: "#2E6B3E", cluster: "#1F3864", sel: "#C55A11", kt: "#4B3280", pd: "#1F3864" };   // locked palette
+  var COLORS = { P: "#009C9A", G: "#398B39", cluster: "#1F3864", sel: "#C55A11", kt: "#9E32A8", pd: "#299FE5" };   // locked palette
   // PhilHealth Z Benefits kidney facilities (Dec 2 2026): their own layer, a purple diamond (kidney transplant) or a navy
   // square (peritoneal dialysis only); package names exactly as the PhilHealth list heads them
   var ZPKG = { kt: "kidney transplant", kt_post_adult: "post-kidney transplant in adults",
@@ -195,6 +195,8 @@
         if (replacement) slot.replaceChildren.apply(slot, Array.from(replacement.childNodes));
       });
       document.querySelectorAll('[data-panel-actions="' + c.id + '"]').forEach(function(slot) { slot.outerHTML = panelActions(c); });
+      document.querySelectorAll('[data-panel-actions="' + c.id + '"]').forEach(function(slot) { var header = slot.previousElementSibling; if (header && header.matches('.lc-panel-header')) header = header.querySelector('.lc-facility-header'); if (header && header.matches('.lc-facility-header')) { var expanded = header.closest('.lc-expanded-dialog'); header.outerHTML = editorialHeader(c); if (expanded) expanded.querySelector('.lc-cn').id = 'lc-expanded-name'; } });
+      if (typeof renderWindow === "function") renderWindow(true);
       cardTemplates.clear();
     }).catch(function() {
       c._detailError = true; cardTemplates.clear();
@@ -388,7 +390,7 @@
       var meta = typeMeta[t];
       var published = nhfrCounts[t] || (CFG.buildCounts || {})[t === "assist-local" ? "assistance" : t];
       button.setAttribute("aria-pressed",String(!!state[t]));
-      if (!button.querySelector(".lc-show-count")) button.innerHTML = markerSvg(t) + '<span class="lc-show-label">' + esc(TYPE_NAMES[t]) + '</span><span class="lc-show-count"></span>';
+      button.innerHTML = markerSvg(t) + '<span class="lc-show-label">' + esc(TYPE_NAMES[t]) + '</span><span class="lc-show-count"></span>';
       var countNode = button.querySelector(".lc-show-count");
       var busy = !!(typeLoads[t] && !meta && !typeErrors[t]);
       var text = typeErrors[t] ? "Retry" : busy ? "Loading…" : unloaded ? (published ? num(published.records) + " source records" : "Not loaded") : num(count);
@@ -417,11 +419,16 @@
     el.sector.disabled = !hasOwnership;
     $("lc-filter-note").textContent = (!hasHD ? "Accreditation year applies to hemodialysis clinics only. " : "") + (!hasOwnership ? "Ownership is not published for the selected types." : "");
     $("lc-key-content").innerHTML = allowedTypes().filter(function(t) { return state[t]; }).map(function(t) {
-      return t === "assist-local" ? Object.keys(FA_NAMES).filter(function(k) { return faSub[k]; }).map(function(k) { return '<span>' + markerSvg(k) + esc(FA_NAMES[k]) + '</span>'; }).join("") : '<span>' + markerSvg(t) + esc(TYPE_NAMES[t]) + '</span>';
-    }).join("") + '<span>Outline marker: approximate location</span><span>Numbered marker: several facilities</span>';
+      return t === "hd" ? '<span>' + markerSvg("hd") + 'HD private</span><span>' + markerSvg("hd-public") + 'HD government</span>' : t === "assist-local" ? Object.keys(FA_NAMES).filter(function(k) { return faSub[k]; }).map(function(k) { return '<span>' + markerSvg(k) + esc(FA_NAMES[k]) + '</span>'; }).join("") : '<span>' + markerSvg(t) + esc(TYPE_NAMES[t]) + '</span>';
+    }).join("") + '<span>Precision labels identify approximate locations</span><span>Numbered circle: several facilities</span>';
 
   }
   function initShow() {
+    // UI glyphs follow shade changes even before the map library activates.
+    new MutationObserver(function() {
+      document.querySelectorAll('#lc-app .lc-marker-icon[data-marker-type]').forEach(function(icon) { icon.outerHTML = markerSvg(icon.getAttribute('data-marker-type')); });
+      cardTemplates.clear();
+    }).observe(document.documentElement, {attributes:true,attributeFilter:["data-shade"]});
     readShow();
     document.querySelectorAll("[data-only]").forEach(function(button) { button.onclick = function() { setTypes([button.dataset.only], true); }; });
     var root = $("lc-show"); root.replaceChildren();
@@ -485,7 +492,7 @@
   }
   function cardNextSteps(c) {
     var notes = {hospitals:"Call ahead to confirm the department, referral requirements, appointment and available services.",laboratories:"Call ahead to confirm the requested tests, preparation, sample requirements and fees.",blood:"Call ahead to confirm the requested blood service, referral and requirements.",ambulance:"Call the provider to confirm coverage, availability and arrangements. This directory does not dispatch an ambulance.",tbdots:"Contact the center about TB screening, treatment and PhilHealth requirements before traveling.",hd:"Confirm the schedule and shift. Ask about hepatitis results, latest labs, your dialysis prescription, and PhilHealth or HMO requirements.",pd:"Ask about PD training, supplies, follow-up, and the documents needed for enrollment. Confirm the contracted package and coverage.",kt:"TB checks are part of transplant evaluation. Ask about nearby TB-DOTS screening and treatment. Ask about referral and work-up documents and the PhilHealth contract. Confirm the coordinator’s contact and appointment process.",yakap:"Contact the clinic about registration steps and available services. Bring identification and ask which registration documents are required.",gamot:"Confirm dispensing requirements and medicine availability. Ask which ID and prescription to bring.","assist-local":"Confirm requirements and residency rules before traveling. Requirements: " + (c.requirements || c.req || "Not published. Ask the office which documents to bring.")};
-    return '<section class="lc-grp lc-before"><h3>Before you go</h3><ul>' + services(c).map(function(t) { return '<li>' + esc(notes[t]) + '</li>'; }).join("") + '</ul></section><div class="lc-tools" data-center="' + esc(c.id) + '"><button type="button" class="lc-btn" data-act="share">Share</button><button type="button" class="lc-btn" data-act="save-primary">Save as Primary</button><button type="button" class="lc-btn" data-act="save-backup">Save as Backup</button><button type="button" class="lc-linkbtn" data-act="connected">Connected help / Near this center</button></div>';
+    return '<section class="lc-grp lc-before"><h3><span aria-hidden="true">✓</span> Before you go</h3><ul>' + services(c).map(function(t) { return '<li>' + esc(notes[t]) + '</li>'; }).join("") + '</ul></section><div class="lc-tools" data-center="' + esc(c.id) + '"><button type="button" class="lc-btn" data-act="save-primary">Save as Primary</button><button type="button" class="lc-btn" data-act="save-backup">Save as Backup</button><button type="button" class="lc-linkbtn" data-act="connected">Connected help / Near this center</button></div>';
   }
   function shareCenter(c) {
     var url = new URL(location.href); url.searchParams.set("c",c.id); url.searchParams.delete("card");
@@ -496,7 +503,7 @@
   }
   var savedCenters = (function() { try { var value = JSON.parse(localStorage.getItem("rcm-locator-centers")); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch (e) { return {}; } })();
   function saveCenter(role,c) {
-    savedCenters[role] = {id:c.id,n:displayName(c),precision:located(c) ? isPrecise(c) ? "Precisely located." : "Approximate location. Confirm the address before traveling." : "Location: Not published.",phone:c.phone || ((c.t || []).find(function(t) { return t[1]; }) || [])[1] || null,directions:dirLinks(c)[0][1]};
+    savedCenters[role] = {id:c.id,n:displayName(c),precision:located(c) ? isPrecise(c) ? "Precisely located." : "Approximate location. Confirm the address before traveling." : "Location: Not published.",phone:(contacts(c).phones[0] || [])[1] || null,directions:dirLinks(c)[0][1]};
     try { localStorage.setItem("rcm-locator-centers",JSON.stringify(savedCenters)); toast("Saved as " + role); } catch (e) { toast("Saved for this visit. Device storage is unavailable."); }
     paintSaved();
   }
@@ -504,7 +511,7 @@
     var slot = $("lc-saved"); if (!slot) return;
     slot.innerHTML = ["primary","backup"].filter(function(role) { return savedCenters[role] && typeof savedCenters[role].n === "string"; }).map(function(role) {
       var c = savedCenters[role];
-      return '<p><b>' + (role === "primary" ? "Primary" : "Backup") + ': ' + esc(c.n) + '</b></p><p>' + esc(c.precision || 'Location precision: Not published.') + '</p><div class="lc-acts">' + (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<span>Call: Not published.</span>') + (/^https:\/\//.test(c.directions || "") ? '<a class="lc-dir lc-directions" href="' + esc(c.directions) + '" target="_blank" rel="noopener">Directions</a>' : '') + '</div>';
+      return '<p><b>' + (role === "primary" ? "Primary" : "Backup") + ': ' + esc(c.n) + '</b></p><p>' + esc(c.precision || 'Location precision: Not published.') + '</p><div class="lc-acts">' + (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(phoneValue(c.phone,c)[1]) + '">Call</a>' : '<span>Call: Not published.</span>') + (/^https:\/\//.test(c.directions || "") ? '<a class="lc-dir lc-directions" href="' + esc(c.directions) + '" target="_blank" rel="noopener">Directions</a>' : '') + '</div>';
     }).join("") || '<p>No centers saved on this device.</p>';
   }
   var listMemory = null;
@@ -518,33 +525,98 @@
   var PROGRAM_URLS = {yakap:"https://www.philhealth.gov.ph/yakap/",gamot:"https://www.philhealth.gov.ph/circulars/2025/PC2025-0013.pdf",tbdots:"https://www.philhealth.gov.ph/benefits/","assist-local":"https://aics.dswd.gov.ph/services/",hd:"https://www.philhealth.gov.ph/benefits/",pd:"https://www.philhealth.gov.ph/benefits/",kt:"https://www.philhealth.gov.ph/benefits/"};
   function publicContacts(c) {
     if (!c.public_contact_source_url || !c.public_contact_source_name || /google|maps\.app|goo\.gl/i.test(c.public_contact_source_url + c.public_contact_source_name)) return "";
-    return '<div class="lc-public-contacts">' + (c.public_website ? safeLink(c.public_website,"Website or social page") : "") + (c.public_phone ? '<p>Additional phone: ' + esc(c.public_phone) + '</p>' : '') + (c.public_email ? '<p>Additional email: ' + esc(c.public_email) + '</p>' : '') + '<p>Contact source: ' + safeLink(c.public_contact_source_url,c.public_contact_source_name) + '</p></div>';
+    return '<div class="lc-public-contacts">' + (c.public_website ? safeLink(c.public_website,"Website or social page") : "") + (c.public_phone ? '<p>Additional phone: ' + phoneHtml(phoneValue(c.public_phone,c)) + '</p>' : '') + (c.public_email ? '<p>Additional email: ' + esc(c.public_email) + '</p>' : '') + '<p>Contact source: ' + safeLink(c.public_contact_source_url,c.public_contact_source_name) + '</p></div>';
   }
+  // Calendar-only parsing avoids locale ambiguity and daylight-saving boundary errors.
+  function listedDate(value) {
+    var text = String(value || "").trim(), m, y, month, day;
+    if ((m = /^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/.exec(text))) { y=+m[1]; month=+m[2]; day=+m[3]; }
+    else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text))) { y=+m[3]; month=+m[1]; day=+m[2]; }
+    else return null;
+    var date = new Date(Date.UTC(y,month-1,day));
+    return date.getUTCFullYear() === y && date.getUTCMonth() === month-1 && date.getUTCDate() === day ? date : null;
+  }
+  function listedStatus(expiry, today) {
+    var end = listedDate(expiry), now = today || new Date();
+    var current = typeof now === "string" ? listedDate(now) : new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
+    var days = end && current ? (end-current)/86400000 : null;
+    return {date:end ? end.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}) : String(expiry || ""), expired:days !== null && days < 0, due:days !== null && days >= 0 && days <= 60};
+  }
+  var confirmationSerial = 0;
+  function confirmationChip(c, label, expiry, doh, today) {
+    var status = listedStatus(expiry,today), meta = Object.assign({},typeMeta[c._type] || {},c._meta || {});
+    var sourceDate = doh ? c.license_source_date || c.nhfr_source_date || meta.export_date || (META.nhfr || {}).export_date : c.source_date || c.list_date || meta.published || meta.as_of || (c.z ? ZMETA : META).as_of;
+    var date = listedStatus(sourceDate).date || "date not published", id = "lc-confirm-" + (++confirmationSerial);
+    var title = status.expired ? "Listed " + (doh ? "DOH license" : "accreditation") + " ended " + status.date : label + (status.date ? " · " + status.date : "");
+    var data = contacts(c), name = esc(displayName(c));
+    var actions = data.phones.map(function(t) { return '<a class="lc-btn" href="tel:' + esc(t[1]) + '" aria-label="Call ' + name + '">Call ' + esc(t[0]) + '</a>'; }).join("") + data.emails.map(function(email) { return '<a class="lc-btn" href="mailto:' + esc(email) + '" aria-label="Email ' + name + '">Email</a>'; }).join("");
+    var copy = doh ? "DOH license list date: " + date + ". For DOH licensing, check with the DOH regional office. Call or email the facility to confirm its DOH license is current." : "PhilHealth publishes its compiled list about once a year (this one: " + date + "), so newer renewals may not show yet. Call or email the facility to confirm its accreditation is current. For DOH licensing, check with the DOH regional office.";
+    return '<div class="lc-confirm-chip' + (status.expired ? ' lc-confirm-caution' : '') + '"><span>' + esc(title) + '</span><button type="button" class="lc-confirm-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="' + esc((status.expired ? 'Ask the facility if renewed' : "Confirm it's current") + ': ' + label + ' at ' + displayName(c)) + '">' + (status.expired ? 'Ask the facility if renewed' : "Confirm it's current") + '</button><small class="lc-renewal">' + (status.due ? esc('Renewal due ' + status.date) : '') + '</small><div class="lc-confirm-popover" id="' + id + '" role="region" aria-label="Confirm current listing" hidden><button type="button" class="lc-btn lc-confirm-close">Close<span class="lc-sr-only"> current listing information</span></button><p>' + esc(copy) + '</p><div class="lc-confirm-actions">' + actions + '</div>' + safeLink("https://www.philhealth.gov.ph/partners/providers/facilities/accredited/","PhilHealth accreditation page") + safeLink("https://nhfr.doh.gov.ph/VActivefacilitiesList","DOH NHFR page") + '</div></div>';
+  }
+  function closeConfirmation(chip, restore) {
+    chip.querySelector('.lc-confirm-popover').hidden = true;
+    var toggle = chip.querySelector('.lc-confirm-toggle'); toggle.setAttribute('aria-expanded','false');
+    if (restore) toggle.focus();
+  }
+  document.addEventListener('click',function(e) {
+    var toggle = e.target.closest('.lc-confirm-toggle'), close = e.target.closest('.lc-confirm-close');
+    document.querySelectorAll('.lc-confirm-toggle[aria-expanded="true"]').forEach(function(button) {
+      if (button !== toggle && !button.closest('.lc-confirm-chip').contains(e.target)) closeConfirmation(button.closest('.lc-confirm-chip'),false);
+    });
+    if (close) closeConfirmation(close.closest('.lc-confirm-chip'),true);
+    if (toggle) { var pop = toggle.closest('.lc-confirm-chip').querySelector('.lc-confirm-popover'); pop.hidden = !pop.hidden; toggle.setAttribute('aria-expanded',String(!pop.hidden)); }
+  });
+  document.addEventListener('keydown',function(e) {
+    if (e.key !== 'Escape') return;
+    var toggle = document.querySelector('.lc-confirm-toggle[aria-expanded="true"]');
+    if (toggle) { closeConfirmation(toggle.closest('.lc-confirm-chip'),true); e.preventDefault(); e.stopImmediatePropagation(); }
+  },true);
+  document.addEventListener('focusin',function(e) {
+    document.querySelectorAll('.lc-confirm-toggle[aria-expanded="true"]').forEach(function(button) { if (!button.closest('.lc-confirm-chip').contains(e.target)) closeConfirmation(button.closest('.lc-confirm-chip'),false); });
+  });
   function licenseHtml(c) {
     if (c._type === "assist-local") return "";
     var licensed = c.doh_licensed === true || c.license_label === "DOH-licensed (NHFR)";
-    var doh = licensed ? "DOH-licensed (NHFR) · License validity (as published): " + (c.license_validity || "Not published") : "DOH license: Not listed in this extract";
-    var ph = c.philhealth_accredited === false ? "PhilHealth accreditation not listed" : c.z ? zLabel(c) : c._type && NHFR_TYPES.indexOf(c._type) >= 0 ? "PhilHealth accreditation not listed in this extract" : c._type ? "PhilHealth-accredited · " + TYPE_NAMES[c._type] + (c.accredited_until ? " · " + c.accredited_until : "") : accText(c);
-    return '<div class="lc-license"><p>' + esc(doh) + '</p><p>' + esc(ph) + '</p>' + (licensed ? '<p class="lc-src">' + safeLink("https://nhfr.doh.gov.ph/VActivefacilitiesList","DOH NHFR · Exported Dec 3, 2026") + ' · Supplied validity dates are not a separate audit of current validity.</p>' : '') + '</div>';
+    var covered = services(c).some(function(t) { return /^(hd|pd|kt|hospitals|laboratories|blood|ambulance)$/.test(t); });
+    var doh = !covered ? "" : licensed ? confirmationChip(c,"DOH-licensed (NHFR) · DOH license · License validity (as published)",c.license_validity,true) : '<p>DOH license: Not listed in this extract</p>';
+    var ph = c.philhealth_accredited === false || NHFR_TYPES.indexOf(c._type) >= 0 ? '<p>PhilHealth accreditation not listed</p>' : confirmationChip(c,c.z ? zLabel(c) : "PhilHealth-accredited" + (c._type ? ' · ' + TYPE_NAMES[c._type] : ''),c.accredited_until || (!c._type ? c.a : ''),false);
+    return '<div class="lc-license">' + doh + ph + '</div>';
   }
-  function optionalCard(c) {
-    var type = c._type, meta = Object.assign({}, typeMeta[type] || {}, c._meta || {}, c.source_url ? {source_url:c.source_url} : {}), missing = "Not published.";
-    meta.source_name = meta.source_name || meta.source; meta.published = meta.published || meta.export_date; meta.extracted = meta.extracted || meta.export_date;
-    var text = type === "yakap" ? "Primary care consultations, assessment, covered tests and referrals through PhilHealth YAKAP. Contact the clinic about registration and available services." : type === "gamot" ? "PhilHealth GAMOT provider. Contact the facility to confirm dispensing requirements and medicine availability." : type === "tbdots" ? ((CFG.buildCounts || {}).tbdots || {}).copy || "TB screening and treatment through PhilHealth TB-DOTS. TB checks are part of transplant evaluation, and people on dialysis are at higher risk of TB." : "";
-    var details = '<p>' + esc(text) + '</p>' + (PROGRAM_URLS[type] ? '<p>' + safeLink(PROGRAM_URLS[type],"Program information · " + TYPE_NAMES[type]) + '</p>' : "");
-    if (type === "assist-local") {
-      var source = c.svc_url || c.service_url || c.charter_url || c.source_url || c.url, confirmed = c.service_confirmed === true || c.assistance_confirmed === true || c.status === "published" || c.service_status === "published" || c.svc === "published";
-      details += '<p>' + (confirmed ? safeLink(source,"Published medical-assistance service") : "Office contact — assistance unconfirmed.") + '</p><p>Residency rules: ' + (c.elig || c.eligibility || c.residents || c.jurisdiction ? "For residents of " + esc(c.elig || c.eligibility || c.residents || c.jurisdiction) : "Not published. Confirm eligibility with the office.") + '</p><p>Assistance programs may pause during election periods. Call ahead.</p>';
-      var cities = homeLookup.length ? homeLookup.map(function(row) { return row.lgu; }) : uniq(EVERY.filter(function(v) { return v._type === "assist-local"; }),"m");
-      details += '<label for="lc-home-city">Choose your city or municipality</label><select class="lc-sel" id="lc-home-city"><option value="">Choose your city or municipality</option>' + cities.map(function(city) { return '<option>' + esc(city) + '</option>'; }).join("") + '</select><div id="lc-home-results"></div>';
+  function optionalCard(c) { return editorialCard(c); }
+  function sectionHtml(title, icon, body, cls) {
+    return body ? '<section class="lc-grp ' + (cls || '') + '"><h3><span aria-hidden="true">' + icon + '</span> ' + title + '</h3>' + body + '</section>' : '';
+  }
+  function facilityType(c) { return c._type === "assist-local" ? c._sub || "assist-local" : services(c)[0] || "hd"; }
+  function editorialHeader(c) {
+    var type = facilityType(c); if (type === "hd" && c.g === "G") type = "hd-public"; var color = "var(--lc-marker-" + (markerColors[type] ? type : "hd") + ")";
+    return '<header class="lc-facility-header" style="--lc-type-color:' + color + '">' + markerSvg(type) + '<div><h2 class="lc-cn">' + esc(displayName(c)) + '</h2><p class="lc-locality">' + esc([c.m || c.c,c.r].filter(Boolean).join(' · ')) + '</p><div class="lc-badges">' + badgesHtml(c) + '</div>' + licenseHtml(c) + '</div></header>';
+  }
+  function editorialCard(c) {
+    var data = contacts(c), meta = Object.assign({},typeMeta[c._type] || {},c._meta || {});
+    var descriptions = {hd:'In-center hemodialysis treatment.',pd:'Peritoneal dialysis training, supplies and follow-up.',kt:'Kidney transplant evaluation and care.',yakap:'YAKAP: primary care consultations, covered tests and referrals.',gamot:'GAMOT: covered outpatient medicines; confirm stock and dispensing requirements.',tbdots:'TB-DOTS: tuberculosis screening and treatment.',hospitals:'Hospital care; confirm the department and available services.',laboratories:'Clinical laboratory testing; confirm the requested tests and preparation.',blood:'Blood services; confirm availability and referral requirements.',ambulance:'Ambulance services; contact the provider to arrange transport.', 'assist-local':'Medical assistance; confirm eligibility, residency rules and required documents.'};
+    var precision = !located(c) ? 'Location not mapped' : buildingPin(c) ? 'Exact' : c.q === 'street' ? 'Street' : c.q === 'barangay' ? 'Barangay center' : 'Town center';
+    var contact = data.phones.map(function(t) { return '<p>' + phoneHtml(t) + '</p>'; }).join('') + data.emails.map(function(value) { return '<p>' + esc(value) + '</p>'; }).join('');
+    if (!data.phones.length && !(c.t || []).length && !c.phone && !c._pending) contact = '<p>Phone not published - use email or visit</p>' + contact;
+    var facts = [['Ownership',c.ownership || (c.sector === 'P' || c.g === 'P' ? 'Private' : c.sector === 'G' || c.g === 'G' ? 'Government' : c.sector)],['Bed capacity (as published)',c.bed_capacity],['Hours',c.hours],['Facility category',c.category || c.facility_type]];
+    var programs = services(c).map(function(t) { return '<p>' + esc(descriptions[t] || TYPE_NAMES[t]) + '</p>'; }).join('') + facts.filter(function(f) { return f[1]; }).map(function(f) { return '<p>' + f[0] + ': ' + esc(f[1]) + '</p>'; }).join('');
+    programs += services(c).filter(function(t) { return PROGRAM_URLS[t]; }).map(function(t) { return '<p>' + safeLink(PROGRAM_URLS[t], 'Program information · ' + TYPE_NAMES[t]) + '</p>'; }).join('');
+    if (c.z) programs += '<p>' + esc(zNote(c)) + '</p>';
+    if (c._type === 'assist-local') programs += '<p>' + esc(c.service_confirmed ? 'Published medical-assistance service.' : 'Office contact — assistance unconfirmed.') + '</p><p>Residency rules: ' + esc(c.eligibility || c.elig || 'Confirm eligibility with the office.') + '</p>';
+    if (c._type === 'assist-local') {
+      programs += '<p>Assistance programs may pause during election periods. Call ahead.</p>' + (c.service_url || c.svc_url || c.charter_url ? safeLink(c.service_url || c.svc_url || c.charter_url,'Service information') : '');
+      var cities = homeLookup.length ? homeLookup.map(function(row) { return row.lgu; }) : uniq(EVERY.filter(function(v) { return v._type === 'assist-local'; }),'m');
+      programs += '<label for="lc-home-city">Choose your city or municipality</label><select class="lc-sel" id="lc-home-city"><option value="">Choose your city or municipality</option>' + cities.map(function(city) { return '<option>' + esc(city) + '</option>'; }).join('') + '</select><div id="lc-home-results"></div>';
     }
-    var actions = '<div class="lc-acts">' + (c._pending ? (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '') + '' : (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(String(c.phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<span>Call: Not published.</span>') + (c.email ? '<a class="lc-act" href="mailto:' + esc(c.email) + '">Email</a>' : '<span>Email: Not published.</span>')) + '</div>';
-    if (c._publishedAddress || located(c)) actions += '<div class="lc-dirs">' + dirLinks(c).map(function(d) { return '<a class="lc-dir lc-directions" href="' + esc(d[1]) + '" target="_blank" rel="noopener">Directions · ' + esc(d[0]) + '</a>'; }).join("") + '</div>';
-    else actions += '<p>Directions: Not published.</p>';
-    if (c._pending) actions += '<p class="lc-prec">' + esc(precText(c)) + '</p>';
-    return '<div class="lc-cardtop"><button class="lc-back" type="button" data-act="back">✕ Close details</button></div>' + details + actions + overrideLocationHtml(c) + (c._pending && c.source_kind ? '<a class="lc-location-correction" href="' + esc(reportHref(c)) + '">Report a correction</a>' : '') + cardNextSteps(c) +
-      '<section data-detail-id="' + esc(c.id) + '" style="height:560px;overflow:auto;contain:layout" aria-label="Published details">' + (c._pending ? '' : licenseHtml(c)) + (c._pending ? exactAddressRequest(c) + '<p role="status">Loading details</p>' : '<p>Address: ' + esc(c._publishedAddress || missing) + '</p><p>City or municipality: ' + esc(displayName({n:c.c || missing})) + '</p><p>Province: ' + esc(displayName({n:c.p || missing})) + '</p><p>Region: ' + esc(displayName({n:c.r || missing})) + '</p><p>Phone: ' + esc(c.phone || missing) + '</p><p>Email: ' + esc(c.email || missing) + '</p><p class="lc-prec">' + esc(precText(c)) + '</p>' + (c._pending ? '' : exactAddressRequest(c)) +
-      publicContacts(c) + (NHFR_TYPES.indexOf(type) >= 0 ? '<p>Ownership: ' + esc(c.ownership || missing) + '</p>' + (type === 'hospitals' ? '<p>Bed capacity (as published): ' + esc(c.bed_capacity || missing) + '</p>' : '') : '') + '<p>PhilHealth accreditation validity (as published): ' + esc(c.accredited_until || missing) + '</p><p>Source page / entry: ' + esc(c.source_page || missing) + ' / ' + esc(c.source_record || c.source_number || c.source_row || missing) + '</p><p>Facility category: ' + esc(c.category || c.facility_type || missing) + '</p><p>Ownership: ' + esc(c.sector === 'P' ? 'Private' : c.sector === 'G' ? 'Government' : c.sector || missing) + '</p><p>Hours: ' + esc(c.hours || missing) + '</p><p class="lc-src">' + safeLink(meta.source_url,meta.source_name || missing) + ' · Published: ' + esc(meta.published || missing) + ' · Extracted: ' + esc(meta.extracted || missing) + ' · Coverage: ' + esc(meta.coverage || missing) + '</p><a class="lc-btn" href="' + esc(reportHref(c)) + '">Report a correction</a>') + '</section>';
+    var source = c.source_url || meta.source_url || (c.z && ZMETA ? ZMETA.source : !c._type ? META.source : '');
+    var dates = [meta.published || meta.export_date,meta.extracted || meta.export_date,c.checked].filter(Boolean).join(' · ');
+    var provenance = (source ? safeLink(source,meta.source_name || meta.source || (c._type ? 'Published facility list' : 'PhilHealth list')) : '') + (dates ? ' · ' + esc(dates) : !c._type ? esc(c.z ? zSourceLine() : sourceLine()) : '');
+    provenance += [c.source_page ? 'Page: ' + c.source_page : '',c.source_record || c.source_number || c.source_row ? 'Entry: ' + (c.source_record || c.source_number || c.source_row) : ''].filter(Boolean).map(function(v) { return '<p>' + esc(v) + '</p>'; }).join('');
+    return '<div class="lc-cardtop"><button type="button" class="lc-back" data-act="back">✕ Close details</button></div>' + editorialHeader(c) + panelActions(c) +
+      '<section data-detail-id="' + esc(c.id) + '" class="lc-published-details"' + (c._type ? ' style="height:560px;overflow:auto;contain:layout"' : '') + '>' +
+      sectionHtml('Address','⌖','<p class="lc-addr">' + esc(directionsAddress(c)) + '</p><span class="lc-precision-chip">' + precision + '</span>' + approximateExplanation(c) + '<p class="lc-prec">' + esc(precText(c)) + '</p>' + exactAddressRequest(c)) +
+      (c._pending ? '<p role="status">Loading details</p>' : '') + sectionHtml('Contact','☎',contact + publicContacts(c)) + sectionHtml('Services/programs','✚',programs) +
+      cardNextSteps(c) + (c.k ? '<p>' + esc(c.k) + '</p>' : '') + (c.z && c.h ? '<div class="lc-hospital-context" id="lc-hospital-context"></div>' : '') +
+      '<div class="lc-expanded-context"></div>' + sectionHtml('Source & date','◷',provenance ? 'Published: ' + provenance : '', 'lc-src') + sectionHtml('Report a correction','✎','<a class="lc-btn" aria-label="Report a correction for ' + esc(displayName(c)) + '" href="' + esc(reportHref(c)) + '">Report a correction</a>') + '</section>';
   }
   app.addEventListener("change",function(e) {
     if (e.target.id !== "lc-home-city" && e.target.id !== "expanded-lc-home-city") return;
@@ -572,16 +644,15 @@
     return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
       .replace(/[^a-z0-9]+/g, " ").trim();
   }
-  var acronyms = new Set("JRRMMC PGH NKTI DOH LGU RHU PHIC HD PD CKD ESRD II III IV OPC FMC BBR PCI RCI BDC DCI DMC SJDM UST UP CPU SPH YAKAP GAMOT NCR BARMM ARMM CHO MHO BHS BHC".split(" "));
+  var acronyms = new Set("JRRMMC PGH NKTI DOH LGU RHU PHIC HD PD CKD ESRD II III IV OPC FMC BBR PCI RCI BDC DCI DMC SJDM UST UP CPU SPH YAKAP GAMOT NCR BARMM ARMM CHO MHO BHS BHC TB PHO PNP DSWD PCSO MSWDO CSWDO".split(" "));
   function displayName(c) {
     if (c._name) return c._name;
-    if (c.display_name && c.display_name !== c.display_name.toUpperCase()) return c.display_name;
-    if (c.n !== c.n.toUpperCase()) return c.n;
+    var name = String(c.display_name || c.n || "").replace(/\s*\/\s*/g, " / ");
     var first = true;
-    return c.n.replace(/\p{L}+(?:['’]\p{L}+)?\.?/gu, function (token) {
+    return name.replace(/\p{L}+(?:['’]\p{L}+)?\.?/gu, function (token) {
       var word = token.replace(/\.$/, ""), upper = word.toUpperCase(), lower = word.toLowerCase();
       var suffix = {inc:"Inc.",corp:"Corp.",co:"Co.",st:"St.",sto:"Sto.",sta:"Sta.",ma:"Ma.",dr:"Dr.",jr:"Jr.",sr:"Sr."};
-      var out = suffix[lower] || (!first && /^(of|the|and|de|del|ng)$/.test(lower) ? lower :
+      var out = suffix[lower] || (!first && /^(of|the|and|de|del|ng|sa|at)$/.test(lower) ? lower :
         acronyms.has(upper) || (/^[A-Z]{2,6}$/.test(upper) && !/[AEIOU]/.test(upper)) ? upper :
         lower[0].toUpperCase() + lower.slice(1));
       if (!suffix[lower] && /\.$/.test(token)) out += ".";
@@ -683,18 +754,71 @@
 
   // directions: search by name and address; only facility, building or verified points also pass coordinates
   function dirLinks(c) {
-    var label = displayName(c), addr = address(c) + ", Philippines";
-    var withCoords = isPrecise(c) && located(c);
-    var ll = c.y + "," + c.x;
-    var g = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(withCoords ? ll : label + ", " + addr);
-    var a = "https://maps.apple.com/?q=" + encodeURIComponent(label) + "&address=" + encodeURIComponent(addr) + (withCoords ? "&ll=" + ll : "");
-    var w = "https://www.waze.com/ul?" + (withCoords ? "ll=" + encodeURIComponent(ll) + "&" : "") + "q=" + encodeURIComponent(label + " " + addr) + "&navigate=yes";
-    return [["Google Maps", g], ["Apple Maps", a], ["Waze", w]];
+    var label = displayName(c), addr = directionsAddress(c);
+    var withCoords = buildingPin(c), ll = c.y + "," + c.x;
+    return [["Google Maps", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(withCoords ? ll : label + ", " + addr)],
+      ["Apple Maps", "https://maps.apple.com/?q=" + encodeURIComponent(label) + "&address=" + encodeURIComponent(addr) + (withCoords ? "&ll=" + encodeURIComponent(ll) : "")],
+      ["Waze", "https://waze.com/ul?" + (withCoords ? "ll=" + encodeURIComponent(ll) : "q=" + encodeURIComponent(label + ", " + addr)) + "&navigate=yes"]];
   }
+  function buildingPin(c) { return located(c) && !!PRECISE[c.q]; }
+  function directionsAddress(c) {
+    var base = String(c.va || c._publishedAddress || [c.s, c.barangay].filter(Boolean).join(", ")).replace(/[\s,;]+$/, "");
+    return [c.m || c.c, c.p].reduce(function(acc, v) { return v && acc.toLowerCase().indexOf(String(v).toLowerCase()) < 0 ? acc + (acc ? ", " : "") + v : acc; }, base);
+  }
+  function phoneValue(raw, c, dial) {
+    var original = String(raw || ""), local = original.match(/\s*(?:loc(?:al)?\.?|ext\.?|x)\s*[:.]?\s*(\d+(?:\s*[/,]\s*\d+)*)\s*$/i);
+    var main = local ? original.slice(0,local.index).trim() : original;
+    var normalized = window.normalizePhone ? window.normalizePhone(main, c.m || c.c, c.p) : {display:main, original:main};
+    var suffix = local ? ' · ' + (/[/,]/.test(local[1]) ? 'locals ' : 'local ') + local[1].replace(/\s*[/,]\s*/g, ', ') : '';
+    return [normalized.display + suffix, normalized.tel || String(local ? main : dial || main).replace(/[^+0-9]/g, ""), original];
+  }
+  function phoneHtml(t) {
+    return '<span title="' + esc(t[2] || t[0]) + '">' + esc(t[0]) + '</span>' + (t[2] && t[2] !== t[0] ? '<small class="lc-phone-published">Published: ' + esc(t[2]) + '</small>' : '');
+  }
+  function approximateExplanation(c) {
+    if (!located(c) || buildingPin(c)) return "";
+    var text = c.q === 'barangay' ? "Shown at the center of Barangay " + (c.barangay || c.m || c.c) + ". Many places in the provinces don't have numbered street addresses, so the map can only show the barangay. Ask for a nearby landmark when you call, or use Directions to search for the facility by name." : c.q === 'street' ? "On " + (c.s || c._publishedAddress || directionsAddress(c)) + "; the exact building isn't marked." : "Shown at the center of " + (c.m || c.c || c.p) + "; the exact location isn't published yet. Call ahead or use Directions to search for the facility by name.";
+    return '<p class="lc-approx-explanation"><span aria-hidden="true">ⓘ</span> ' + esc(text) + '</p>';
+  }
+  function contacts(c) {
+    var phones = (c.t || []).map(function(t) { return [t[0],t[1]]; });
+    if (c.phone) String(c.phone).split(/\s*(?:;|\n|\/(?!\s*\d{1,4}(?:\s*[,/]|\s*$)))\s*/).forEach(function(v) { phones.push([v,v]); });
+    var seen = new Set();
+    phones = phones.map(function(t) { return phoneValue(t[0],c,t[1]); }).filter(function(t) { var n = String(t[1] || "").replace(/[^+0-9]/g, ""); if (!n || seen.has(n)) return false; seen.add(n); t[1] = n; return true; });
+    var emails = (c.e || []).filter(function(e) { return e[1]; }).map(function(e) { return e[0]; });
+    if (c.email) emails.push(c.email);
+    return {phones:phones, emails:Array.from(new Set(emails)).filter(function(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); })};
+  }
+  function actionIcon(kind) {
+    var paths = {call:'M5 3h4l2 5-3 2c2 3 3 4 6 6l2-3 5 2v4c0 2-3 3-5 2C9 19 5 15 3 8 2 6 3 3 5 3Z',directions:'m12 2 10 10-10 10L2 12Zm-5 10h9m-3-3 3 3-3 3',email:'M3 5h18v14H3Zm0 0 9 8 9-8',share:'M12 16V2m-5 5 5-5 5 5M5 12H3v10h18V12h-2'};
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="' + paths[kind] + '"/></svg>';
+  }
+  document.addEventListener("keydown", function(e) {
+    if (e.key !== "Escape") return;
+    var chooser = document.querySelector(".lc-map-choice[open],.lc-more-numbers[open]");
+    if (chooser) { chooser.open = false; chooser.querySelector("summary").focus(); e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  var mapChoiceKey = "rcm-locator-maps";
+  function directionsChooser(c, compact) {
+    if (!directionsAddress(c) && !buildingPin(c)) return "";
+    return '<details class="lc-map-choice' + (compact ? ' lc-map-compact' : '') + '"><summary class="lc-btn lc-directions" data-testid="locator-details-directions" aria-label="Directions to ' + esc(displayName(c)) + '">' + actionIcon("directions") + (compact ? '' : ' Directions') + '</summary><div class="lc-map-options">' + dirLinks(c).map(function(d) {
+      return '<a class="lc-btn" data-map-choice="' + d[0] + '" href="' + esc(d[1]) + '" target="_blank" rel="noopener" aria-label="Open ' + d[0] + ' for ' + esc(displayName(c)) + '">' + d[0] + '</a>';
+    }).join("") + (buildingPin(c) ? '' : '<p class="lc-small">Opens a search in your maps app for this facility; check the result before you go.</p>') + '</div></details>';
+  }
+  document.addEventListener("toggle", function(e) {
+    if (!e.target.matches || !e.target.matches(".lc-map-choice") || !e.target.open) return;
+    var last; try { last = localStorage.getItem(mapChoiceKey); } catch (error) {}
+    e.target.querySelectorAll("[data-map-choice]").forEach(function(a) { a.classList.toggle("lc-map-preferred", a.dataset.mapChoice === last); a.setAttribute("aria-label", a.getAttribute("aria-label").replace(/ \(last used\)$/, "") + (a.dataset.mapChoice === last ? " (last used)" : "")); });
+  }, true);
+  document.addEventListener("click", function(e) {
+    var a = e.target.closest("[data-map-choice]"); if (!a) return;
+    try { localStorage.setItem(mapChoiceKey, a.dataset.mapChoice); } catch (error) {}
+    a.closest("details").open = false;
+  });
 
   function contactBlock(c) {
     var lines = [displayName(c), address(c)];
-    var ph = (c.t || []).map(function (t) { return t[0]; });
+    var ph = contacts(c).phones.map(function (t) { return t[0]; });
     if (ph.length) lines.push("Phone: " + ph.join(" / "));
     var em = (c.e || []).map(function (e) { return e[0]; });
     if (em.length) lines.push("Email: " + em.join(" / "));
@@ -875,7 +999,7 @@
       var c = res[i], row = nodes.get(c.id);
       var html = rowHtml(c);
       if (!row) { var holder = document.createElement("ol"); holder.innerHTML = html; row = holder.firstChild; row._html = html; }
-      else if (row._html !== html) { var holder = document.createElement("ol"); holder.innerHTML = html; row.replaceChild(holder.firstChild.firstChild, row.firstChild); row._html = html; }
+      else if (row._html !== html) { var holder = document.createElement("ol"); holder.innerHTML = html; row.replaceChildren.apply(row, Array.from(holder.firstChild.childNodes)); row._html = html; }
       retained.add(row);
       var top = (i * rowHeight) + "px";
       if (row.style.top !== top) row.style.top = top;
@@ -915,8 +1039,8 @@
     if (next >= 0 && next < state.results.length) { e.preventDefault(); revealRow(state.results[next].id, true); }
   });
   function rowHtml(c) {
-    var name = displayName(c), phone = c.phone || ((c.t || []).find(function(t) { return t[1]; }) || [])[1];
-    return '<li class="lc-row" data-id="' + esc(c.id) + '"><button type="button" class="lc-open" data-testid="locator-tile-details" data-id="' + esc(c.id) + '"><span class="lc-rn">' + esc(name) + '</span><span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || 'Not published'})) + '</span>' + badgesHtml(c) + '</span></button><div class="lc-tile-actions">' + (phone ? '<a class="lc-btn" aria-label="Call ' + esc(name) + '" href="tel:' + esc(String(phone).replace(/[^+0-9]/g,'')) + '">☎</a>' : '') + '<a class="lc-btn" aria-label="Directions to ' + esc(name) + '" href="' + esc(dirLinks(c)[0][1]) + '" target="_blank" rel="noopener">↗</a></div></li>';
+    var name = displayName(c), phone = contacts(c).phones[0];
+    return '<li class="lc-row" data-id="' + esc(c.id) + '"><button type="button" class="lc-open" data-testid="locator-tile-details" data-id="' + esc(c.id) + '">' + markerSvg(markerType(c) === "hd" && c.g === "G" ? "hd-public" : markerType(c)) + '<span class="lc-tile-copy"><span class="lc-rn">' + esc(name) + '</span><span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || ''})) + '</span>' + badgesHtml(c) + '</span></span></button><div class="lc-tile-actions">' + (phone ? '<a class="lc-btn" aria-label="Call ' + esc(name) + '" href="tel:' + esc(phone[1]) + '" title="' + esc(phone[0] + (phone[2] !== phone[0] ? ' · Published: ' + phone[2] : '')) + '">' + actionIcon('call') + '</a>' : '') + directionsChooser(c,true) + '</div></li>';
   }
 
   function renderList(note) {
@@ -957,66 +1081,15 @@
   }
 
   // ── card ──────────────────────────────────────────────────────────────────────────────────────────────────
-  function cardHtml(c) {
-    var ownOn = c._type ? state[c._type] : c.z ? (state.kt && hasKT(c)) || (state.pd && hasPD(c)) : state.hd;
-    if (!ownOn) {
-      var active = (c._optional || []).find(function(record) { return state[record._type]; });
-      if (active) return optionalCard(active);
-      if (c._zRecord && (state.kt || state.pd)) return cardHtml(c._zRecord);
-    }
-    if (c._type) return optionalCard(c);
-    var ph = (c.t || []).map(function (t) {
-      return t[1] ? '<a class="lc-act lc-call" href="tel:' + t[1] + '">Call ' + esc(t[0]) + "</a>"
-        : '<span class="lc-plain" title="This number has no area code in PhilHealth’s list">' + esc(t[0]) + " <small>(no area code listed)</small></span>";
-    }).join("");
-    var em = (c.e || []).map(function (e) {
-      return e[1] ? '<a class="lc-act" href="mailto:' + esc(e[0]) + '">Email ' + esc(e[0]) + "</a>"
-        : '<span class="lc-plain">' + esc(e[0]) + " <small>(as printed by PhilHealth; may be incomplete)</small></span>";
-    }).join("");
-    if (!ph) ph = '<span>Call: Not published.</span>';
-    if (!em) em = '<span>Email: Not published.</span>';
-    var dirs = dirLinks(c).map(function (d) {
-      return '<a class="lc-dir lc-directions" href="' + esc(d[1]) + '" target="_blank" rel="noopener">' + d[0] + "</a>";
-    }).join("");
-    var dist = c._d != null ? '<p class="lc-dline">' + fmtKm(c._d) + " away, straight-line distance (the road is longer).</p>" : "";
-    // same place on the other list: the two cards link to each other, never merged (Dr. Rivero, Dec 2 2026)
-    var other = null, twin = "";
-    if (other) {
-      twin = '<div class="lc-twin"><p>' + (c.z
-        ? "The same place is also on PhilHealth’s freestanding dialysis clinic list, which has its own card with phone numbers."
-        : "The same place is also on PhilHealth’s Z Benefits list: " + esc(zPackages(other)) + ".") + "</p>" +
-        '<button type="button" class="lc-btn" data-act="twin" data-id="' + other.id + '">' +
-        (c.z ? "Open the dialysis clinic card" : "Open the Z Benefits card") + "</button></div>";
-    }
-    var none = c.z
-      ? '<p class="lc-none">Call: Not published. Email: Not published. No phone number or email in PhilHealth’s Z Benefits list. Call the ' + noun(c) + " and ask for its Z Benefits coordinator.</p>"
-      : '<p class="lc-none">Call: Not published. Email: Not published. No phone number or email in PhilHealth’s list.</p>';
-    return '<div class="lc-cardtop"><button type="button" class="lc-back" data-act="back">✕ Close details</button></div>' +
-      licenseHtml(c) + '<p class="lc-cmeta">' + (c.z ? '<span class="lc-badge z">' + esc(c.lv) + "</span> " : "") +
-      '<span class="lc-badge ' + (c.g === "G" ? "g" : "p") + '">' + (c.g === "G" ? "Government" : "Private") + "</span> " +
-      (c.z ? "" : '<span class="lc-acc">' + esc(accText(c)) + "</span>") + "</p>" +
-      (c.z ? '<p class="lc-zlabel"><i class="lc-zk ' + (hasKT(c) ? "kt" : "pd") + '" aria-hidden="true"></i>' + esc(zLabel(c)) + "</p>" +
-             '<p class="lc-znote">' + esc(zNote(c)) + "</p>" : "") +
-      // Hospital context: only existing Z Benefits hospital cards get a slot.
-      (c.z && c.h ? '<div class="lc-hospital-context" id="lc-hospital-context"></div>' : '') +
-      '<p class="lc-addr">' + esc(address(c)) + "</p>" + dist +
-      '<p class="lc-prec ' + (isPrecise(c) ? "ok" : "approx") + '">' + esc(precText(c)) + "</p>" + exactAddressRequest(c) +
-      (c.k ? '<p class="lc-knote">' + esc(c.k) + "</p>" : "") + twin +
-      '<div class="lc-grp"><h3>Contact</h3>' + (ph || em ? '<div class="lc-acts">' + ph + em + "</div>" : none) + "</div>" +
-      '<div class="lc-grp"><h3>Directions</h3><div class="lc-dirs">' + dirs + "</div>" +
-      '<p class="lc-small">' + (isPrecise(c) ? "Opens at the mapped point." : "Searches the " + noun(c) + "’s name and address, because the map point is approximate.") + "</p></div>" +
-      cardNextSteps(c) + '<div class="lc-grp lc-tools"><button type="button" class="lc-btn" data-act="copy">Copy contact details</button>' +
-      '<a class="lc-btn" href="' + esc(reportHref(c)) + '">Report a correction</a></div>' +
-      (c.philhealth_accredited === false ? "" : c.z
-        ? '<p class="lc-src">' + esc(zSourceLine()) + ' <a href="' + esc(ZMETA.source) + '" target="_blank" rel="noopener">PhilHealth’s Z Benefits list (PDF)</a></p>'
-        : '<p class="lc-src">' + esc(sourceLine()) + ' <a href="' + esc(META.source) + '" target="_blank" rel="noopener">PhilHealth’s list</a></p>');
-  }
+  function cardHtml(c) { return c._type ? optionalCard(c) : editorialCard(c); }
 
   function panelActions(c) {
-    var phone = c.phone || ((c.t || []).find(function(t) { return t[1]; }) || [])[1];
-    return '<nav class="lc-panel-actions" aria-label="Center actions" data-panel-actions="' + esc(c.id) + '">' +
-      (phone ? '<a class="lc-btn lc-call" data-testid="locator-details-call" href="tel:' + esc(String(phone).replace(/[^+0-9]/g,"")) + '">Call</a>' : '<button class="lc-btn" data-testid="locator-details-call" disabled title="' + (c._detailError ? 'Details unavailable' : c._pending ? 'Loading details' : 'Phone: Not published') + '">' + (c._detailError ? 'Details unavailable' : c._pending ? 'Loading details…' : 'Call · Not published') + '</button>') +
-      '<a class="lc-btn lc-directions" data-testid="locator-details-directions" href="' + esc(dirLinks(c)[0][1]) + '" target="_blank" rel="noopener">Directions</a><button class="lc-btn" data-act="share" data-testid="locator-details-share">Share</button></nav>';
+    var data = contacts(c), name = esc(displayName(c));
+    return '<nav class="lc-panel-actions" aria-label="Center actions" data-center="' + esc(c.id) + '" data-panel-actions="' + esc(c.id) + '">' +
+      (data.phones.length ? '<a class="lc-btn lc-call" data-testid="locator-details-call" aria-label="Call ' + name + '" href="tel:' + esc(data.phones[0][1]) + '" title="' + esc(data.phones[0][0] + ' · Published: ' + data.phones[0][2]) + '">' + actionIcon("call") + ' Call</a>' : '') +
+      (data.phones.length > 1 ? '<details class="lc-more-numbers"><summary class="lc-btn" aria-label="More phone numbers for ' + name + '">' + actionIcon('call') + ' More numbers</summary>' + data.phones.slice(1).map(function(t) { return '<a class="lc-btn" aria-label="Call ' + name + ' at ' + esc(t[0]) + '" href="tel:' + esc(t[1]) + '">' + phoneHtml(t) + '</a>'; }).join('') + '</details>' : '') +
+      directionsChooser(c,false) + data.emails.map(function(email) { return '<a class="lc-btn" aria-label="Email ' + name + ' at ' + esc(email) + '" href="' + esc('mailto:' + email) + '">' + actionIcon("email") + ' Email</a>'; }).join('') +
+      '<button type="button" class="lc-btn" data-act="share" data-testid="locator-details-share" aria-label="Share ' + name + '">' + actionIcon("share") + ' Share</button></nav>';
   }
   var detailsExpanded = false, expandFocus = null, resizeTimer = 0;
   function expandedControls() {
@@ -1054,11 +1127,9 @@
       modal.querySelector('.lc-cn').id = "lc-expanded-name";
       modal.querySelectorAll('.lc-cardtop,.lc-expand-tools').forEach(function(node) { node.remove(); });
       var header = document.createElement("header"); header.className = "lc-panel-header";
-      header.append(modal.querySelector('.lc-cn'), modal.querySelector('.lc-panel-close'));
+      header.append(modal.querySelector('.lc-panel-close'), modal.querySelector('.lc-facility-header'));
       modal.prepend(header);
       app.appendChild(modal); $("lc-centers").inert = true; $("lc-details").inert = true; document.querySelector(".lc-mapwrap").inert = phoneMq.matches;
-      modal.querySelectorAll('.lc-call,.lc-directions,[data-act="share"]').forEach(function(node) { node.remove(); });
-      header.insertAdjacentHTML('afterend', panelActions(BYID[state.selected]));
       el.card.hidden = true;
       modal.querySelector("button").focus();
     } else { $("lc-centers").inert = false; $("lc-details").inert = false; document.querySelector(".lc-mapwrap").inert = false; }
@@ -1087,7 +1158,7 @@
       var records = [];
       EVERY.forEach(function(record) { records.push(record); records.push.apply(records, record._optional || []); });
       var seen = new Set();
-      slot.innerHTML = '<h3>Connected help / Near this center</h3><p>Transport stops appear after turning on Transport in Filters. Distances are shown only for precisely located centers.</p>' + records.filter(function(record) {
+      slot.innerHTML = '<h3><span aria-hidden="true">⌖</span> Near this center</h3><p>Transport stops appear after turning on Transport in Filters. Distances are shown only for precisely located centers.</p>' + records.filter(function(record) {
         if (record.id === c.id || seen.has(record.id) || types.indexOf(record._type) < 0) return false;
         seen.add(record.id);
         var existing = root.querySelector('[data-detail-id="' + record.id + '"]');
@@ -1120,8 +1191,8 @@
     if (state.here) c._d = isPrecise(c) && located(c) ? km(state.here, c) : null;
     // Financial assistance layer: stable hospital identity for its opt-in badge.
     el.card.dataset.centerId = c.id;
-    var base = '<h2 class="lc-cn">' + esc(displayName(c)) + '</h2>' + '<p>' + services(c).map(function(t) { return '<span class="lc-service">' + esc(TYPE_NAMES[t]) + '</span>'; }).join("") + '</p>' + cardHtml(c) + (CFG.driveTime ? '<div class="lc-drive-slot">' + driveTimeNote(c) + '</div>' : '') + (CFG.driveTime ? '<p class="lc-drive-status">Drive-time areas: ' + (driveOn ? 'on' : 'available in Filters') + '. Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries. Source: openrouteservice 9.10 on OpenStreetMap (ODbL).</p>' : '') + '<div class="lc-expanded-context"></div>';
-    var templateKey = base + JSON.stringify([allowedTypes().map(function(t) { return state[t]; }), c._optional]);
+    var base = cardHtml(c) + (CFG.driveTime ? '<div class="lc-drive-slot">' + driveTimeNote(c) + '</div>' : '') + (CFG.driveTime ? '<p class="lc-drive-status">Drive-time areas: ' + (driveOn ? 'on' : 'available in Filters') + '. Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries. Source: openrouteservice 9.10 on OpenStreetMap (ODbL).</p>' : '');
+    var templateKey = base.replace(/lc-confirm-\d+/g,"lc-confirm-slot") + JSON.stringify([allowedTypes().map(function(t) { return state[t]; }), c._optional]);
     var cached = cardTemplates.get(templateKey);
     if (cached) el.card.replaceChildren(cached.content.cloneNode(true));
     else {
@@ -1130,33 +1201,7 @@
       // Transport layer: card extension; data is requested only after opt-in.
       // Put asynchronous viewports after all stable content and before provenance.
       el.card.insertAdjacentHTML("beforeend", (faEnabled ? '<div class="lc-fa-slot"></div>' : '') + '<div class="lc-grp lc-transport-card"></div>');
-      var actions = document.createElement("div"); actions.className = "lc-card-actions";
-      el.card.querySelectorAll('.lc-acts,.lc-dirs,.lc-tools').forEach(function(node) { actions.appendChild(node); });
-      actions.insertAdjacentHTML("beforeend", expandedControls());
-      var expandTools = actions.querySelector('.lc-expand-tools');
-      var save = actions.querySelector('[data-act="save-primary"]');
-      if (save) save.before(expandTools);
-      var correction = Array.from(actions.querySelectorAll('a')).concat(Array.from(el.card.querySelectorAll('a'))).find(function(link) { return link.textContent === 'Report a correction'; });
-      if (correction && !correction.closest('[data-detail-id]')) el.card.appendChild(correction);
-      el.card.querySelectorAll('.lc-grp').forEach(function(section) {
-        var heading = (section.querySelector('h3') || {}).textContent || '';
-        if (heading === 'Directions') {
-          var note = section.querySelector('.lc-small');
-          if (note) actions.querySelector('.lc-dirs').after(note);
-        }
-        if (/^(Contact|Directions)$/.test(heading)) section.remove();
-      });
-      var before = el.card.querySelector('.lc-before');
-      el.card.insertBefore(actions, before || el.card.querySelector('.lc-expanded-context'));
-      el.card.querySelectorAll('.lc-src').forEach(function(node) { if (!node.closest('.lc-fa-slot') && !node.closest('[data-detail-id]')) el.card.appendChild(node); });
-
-      Array.from(el.card.querySelectorAll(".lc-grp")).forEach(function(section) {
-        if (section.textContent.length < 300 || section.classList.contains("lc-transport-card")) return;
-        var fold = document.createElement("details"); fold.className = "lc-more"; var summary = document.createElement("summary"); summary.textContent = section.querySelector("h3") ? section.querySelector("h3").textContent : "More details";
-        section.replaceWith(fold); fold.append(summary,section);
-      });
-      if (faEnabled) el.card.insertAdjacentHTML("beforeend", '<button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button>');
-      if (correction && !correction.closest('[data-detail-id]')) el.card.appendChild(correction);
+      el.card.insertAdjacentHTML("beforeend", expandedControls());
       var template = document.createElement("template");
       template.innerHTML = el.card.innerHTML;
       if (cardTemplates.size >= 12) cardTemplates.delete(cardTemplates.keys().next().value);
@@ -1299,37 +1344,47 @@
     })};
   }
   function zgeojson() { return {type:"FeatureCollection",features:[]}; }
-  // diamond (kidney transplant, purple) and square (peritoneal dialysis only, navy); approximate points are hollow
-  var markerColors = {"hd-public":"#2E6B3E",hospitals:"#0e4a50",laboratories:"#3d4a5c",blood:"#a33c80",ambulance:"#d4af4f",tbdots:"#B72832",hd:"#1A6B72",pd:"#1F3864",kt:"#4B3280",yakap:"#986000",gamot:"#075b9b",dswd:"#0072b2",pcso:"#d55e00",malasakit:"#a33c80",cswdo:"#726047",mayor:"#3b6a56",congressional:"#684d85","assist-local":"#726047"};
-  var markerLetters = {"hd-public":"+",hd:"+",hospitals:"H",laboratories:"L",blood:"B",ambulance:"A",tbdots:"TB",yakap:"Y",gamot:"G",dswd:"D",pcso:"P",malasakit:"M",cswdo:"S",mayor:"A",congressional:"C","assist-local":"S"};
+  // Approved v3: original teardrops and monochrome glyphs; no external artwork requests.
+  var markerColors = {"hd":"#009C9A","hd-public":"#398B39","pd":"#299FE5","kt":"#9E32A8","yakap":"#E0AC00","gamot":"#23CED1","tbdots":"#E13243","hospitals":"#0864B8","laboratories":"#59616B","blood":"#AE1551","ambulance":"#E38A00","dswd":"#4434BA","pcso":"#ED5B16","malasakit":"#ED3994","cswdo":"#774722","mayor":"#79AB79","congressional":"#7660E4","assist-local":"#774722"};
+  var markerArtwork = {"hd":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"machine-p\" style=\"color:white\"><defs><linearGradient id=\"hd-private\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#009C9A\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#hd-private)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#003837\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"12\" height=\"16\" rx=\"2\" stroke=\"#003837\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M6 6h6v5H6zM6 19v2m6-2v2\" stroke=\"#003837\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"7\" cy=\"15\" r=\".7\" stroke=\"#003837\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"11\" cy=\"15\" r=\".7\" stroke=\"#003837\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M17 17V9h3a2 2 0 0 1 0 4h-3\" stroke=\"#003837\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"12\" height=\"16\" rx=\"2\"/><path d=\"M6 6h6v5H6zM6 19v2m6-2v2\"/><circle cx=\"7\" cy=\"15\" r=\".7\"/><circle cx=\"11\" cy=\"15\" r=\".7\"/><path d=\"M17 17V9h3a2 2 0 0 1 0 4h-3\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"machine-p\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"12\" height=\"16\" rx=\"2\"/><path d=\"M6 6h6v5H6zM6 19v2m6-2v2\"/><circle cx=\"7\" cy=\"15\" r=\".7\"/><circle cx=\"11\" cy=\"15\" r=\".7\"/><path d=\"M17 17V9h3a2 2 0 0 1 0 4h-3\"/></g></svg>\n","outline":"#003837"},"hd-public":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"machine-g\" style=\"color:white\"><defs><linearGradient id=\"hd-government\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#398B39\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#hd-government)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#153215\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"12\" height=\"16\" rx=\"2\" stroke=\"#153215\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M6 6h6v5H6zM6 19v2m6-2v2\" stroke=\"#153215\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"7\" cy=\"15\" r=\".7\" stroke=\"#153215\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"11\" cy=\"15\" r=\".7\" stroke=\"#153215\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M22 10a3 3 0 0 0-5 2v2a3 3 0 0 0 5 2v-3h-2\" stroke=\"#153215\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"12\" height=\"16\" rx=\"2\"/><path d=\"M6 6h6v5H6zM6 19v2m6-2v2\"/><circle cx=\"7\" cy=\"15\" r=\".7\"/><circle cx=\"11\" cy=\"15\" r=\".7\"/><path d=\"M22 10a3 3 0 0 0-5 2v2a3 3 0 0 0 5 2v-3h-2\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"machine-g\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"12\" height=\"16\" rx=\"2\"/><path d=\"M6 6h6v5H6zM6 19v2m6-2v2\"/><circle cx=\"7\" cy=\"15\" r=\".7\"/><circle cx=\"11\" cy=\"15\" r=\".7\"/><path d=\"M22 10a3 3 0 0 0-5 2v2a3 3 0 0 0 5 2v-3h-2\"/></g></svg>\n","outline":"#153215"},"pd":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"bag\" style=\"color:white\"><defs><linearGradient id=\"pd\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#299FE5\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#pd)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#0F3952\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 4V2h4v2M12 19v2a2 2 0 0 0 4 0\" stroke=\"#0F3952\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><rect x=\"6\" y=\"4\" width=\"12\" height=\"15\" rx=\"2\" stroke=\"#0F3952\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M8 12q2-2 4 0t4 0v5H8z\" fill=\"currentColor\" stroke=\"#0F3952\" stroke-width=\"2.6\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 4V2h4v2M12 19v2a2 2 0 0 0 4 0\"/><rect x=\"6\" y=\"4\" width=\"12\" height=\"15\" rx=\"2\"/><path d=\"M8 12q2-2 4 0t4 0v5H8z\" fill=\"currentColor\" stroke=\"none\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"bag\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 4V2h4v2M12 19v2a2 2 0 0 0 4 0\"/><rect x=\"6\" y=\"4\" width=\"12\" height=\"15\" rx=\"2\"/><path d=\"M8 12q2-2 4 0t4 0v5H8z\" fill=\"currentColor\" stroke=\"none\"/></g></svg>\n","outline":"#0F3952"},"kt":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"kidney\" style=\"color:white\"><defs><linearGradient id=\"transplant\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#9E32A8\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#transplant)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#39123C\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 3C5 0 1 14 7 19c4 3 9-1 8-5-1-3-5-2-3-5 2-1 4-4 1-6Z\" fill=\"currentColor\" stroke=\"#39123C\" stroke-width=\"2.6\" paint-order=\"stroke fill\" /><path d=\"M14 12q6 1 4 9\" stroke=\"#39123C\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 3C5 0 1 14 7 19c4 3 9-1 8-5-1-3-5-2-3-5 2-1 4-4 1-6Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M14 12q6 1 4 9\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"kidney\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 3C5 0 1 14 7 19c4 3 9-1 8-5-1-3-5-2-3-5 2-1 4-4 1-6Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M14 12q6 1 4 9\"/></g></svg>\n","outline":"#39123C"},"yakap":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"house-cross\" style=\"color:white\"><defs><linearGradient id=\"yakap\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#E0AC00\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#yakap)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#513E00\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 10 10-8 10 8M5 9v12h14V9\" stroke=\"#513E00\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M12 11v7m-3.5-3.5h7\" stroke-width=\"5.6\" stroke=\"#513E00\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 10 10-8 10 8M5 9v12h14V9\"/><path d=\"M12 11v7m-3.5-3.5h7\" stroke-width=\"3\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"house-cross\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 10 10-8 10 8M5 9v12h14V9\"/><path d=\"M12 11v7m-3.5-3.5h7\" stroke-width=\"3\"/></g></svg>\n","outline":"#513E00"},"gamot":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"capsule\" style=\"color:white\"><defs><linearGradient id=\"gamot\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#23CED1\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#gamot)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#0D4A4B\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"rotate(42 12 12)\"><rect x=\"7\" y=\"2\" width=\"10\" height=\"20\" rx=\"5\" stroke=\"#0D4A4B\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M7 12h10M8 13h8v4a4 4 0 0 1-8 0z\" fill=\"currentColor\" stroke=\"#0D4A4B\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"rotate(42 12 12)\"><rect x=\"7\" y=\"2\" width=\"10\" height=\"20\" rx=\"5\"/><path d=\"M7 12h10M8 13h8v4a4 4 0 0 1-8 0z\" fill=\"currentColor\"/></g></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"capsule\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g transform=\"rotate(42 12 12)\"><rect x=\"7\" y=\"2\" width=\"10\" height=\"20\" rx=\"5\"/><path d=\"M7 12h10M8 13h8v4a4 4 0 0 1-8 0z\" fill=\"currentColor\"/></g></g></svg>\n","outline":"#0D4A4B"},"tbdots":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"lungs\" style=\"color:white\"><defs><linearGradient id=\"tbdots\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#E13243\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#tbdots)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#511218\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2v8m0-3-4 4m4-4 4 4\" stroke=\"#511218\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M9 7C5 4 1 15 3 19c1 3 7 1 7-2V9m5-2c4-3 8 8 6 12-1 3-7 1-7-2V9\" fill=\"currentColor\" stroke=\"#511218\" stroke-width=\"2.6\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2v8m0-3-4 4m4-4 4 4\"/><path d=\"M9 7C5 4 1 15 3 19c1 3 7 1 7-2V9m5-2c4-3 8 8 6 12-1 3-7 1-7-2V9\" fill=\"currentColor\" stroke=\"none\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"lungs\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2v8m0-3-4 4m4-4 4 4\"/><path d=\"M9 7C5 4 1 15 3 19c1 3 7 1 7-2V9m5-2c4-3 8 8 6 12-1 3-7 1-7-2V9\" fill=\"currentColor\" stroke=\"none\"/></g></svg>\n","outline":"#511218"},"hospitals":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"cross\" style=\"color:white\"><defs><linearGradient id=\"hospital\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#0864B8\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#hospital)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#032442\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 3h6v6h6v6h-6v6H9v-6H3V9h6z\" fill=\"currentColor\" stroke=\"#032442\" stroke-width=\"2.6\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 3h6v6h6v6h-6v6H9v-6H3V9h6z\" fill=\"currentColor\" stroke=\"none\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"cross\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 3h6v6h6v6h-6v6H9v-6H3V9h6z\" fill=\"currentColor\" stroke=\"none\"/></g></svg>\n","outline":"#032442"},"laboratories":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"flask\" style=\"color:white\"><defs><linearGradient id=\"laboratory\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#59616B\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#laboratory)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#202327\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2h8m-6 1v7L4 20q-1 2 2 2h12q3 0 2-2l-6-10V3M7 16h10\" stroke=\"#202327\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"m8 17-2 3h12l-2-3z\" fill=\"currentColor\" stroke=\"#202327\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2h8m-6 1v7L4 20q-1 2 2 2h12q3 0 2-2l-6-10V3M7 16h10\"/><path d=\"m8 17-2 3h12l-2-3z\" fill=\"currentColor\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"flask\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2h8m-6 1v7L4 20q-1 2 2 2h12q3 0 2-2l-6-10V3M7 16h10\"/><path d=\"m8 17-2 3h12l-2-3z\" fill=\"currentColor\"/></g></svg>\n","outline":"#202327"},"blood":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"drop\" style=\"color:white\"><defs><linearGradient id=\"blood\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#AE1551\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#blood)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#3F081D\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2C10 6 4 12 4 16a8 8 0 0 0 16 0c0-4-6-10-8-14Z\" fill=\"currentColor\" stroke=\"#3F081D\" stroke-width=\"2.6\" paint-order=\"stroke fill\" /><path d=\"M8 16q0 3 3 3\" stroke=\"#3F081D\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2C10 6 4 12 4 16a8 8 0 0 0 16 0c0-4-6-10-8-14Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M8 16q0 3 3 3\" stroke=\"#AE1551\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"drop\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2C10 6 4 12 4 16a8 8 0 0 0 16 0c0-4-6-10-8-14Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M8 16q0 3 3 3\" stroke=\"#ffffff\"/></g></svg>\n","outline":"#3F081D"},"ambulance":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"ambulance\" style=\"color:white\"><defs><linearGradient id=\"ambulance\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#E38A00\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#ambulance)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#523200\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 18V9h12l5 3 3 4v2M3 18h2m4 0h6m4 0h3M14 10v5h6M8 2v3M3 4l2 2m8-2-2 2M8 11v5m-2.5-2.5h5\" stroke=\"#523200\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"7\" cy=\"18\" r=\"2.5\" stroke=\"#523200\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"17\" cy=\"18\" r=\"2.5\" stroke=\"#523200\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 18V9h12l5 3 3 4v2M3 18h2m4 0h6m4 0h3M14 10v5h6M8 2v3M3 4l2 2m8-2-2 2M8 11v5m-2.5-2.5h5\"/><circle cx=\"7\" cy=\"18\" r=\"2.5\"/><circle cx=\"17\" cy=\"18\" r=\"2.5\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"ambulance\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 18V9h12l5 3 3 4v2M3 18h2m4 0h6m4 0h3M14 10v5h6M8 2v3M3 4l2 2m8-2-2 2M8 11v5m-2.5-2.5h5\"/><circle cx=\"7\" cy=\"18\" r=\"2.5\"/><circle cx=\"17\" cy=\"18\" r=\"2.5\"/></g></svg>\n","outline":"#523200"},"dswd":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"people\" style=\"color:white\"><defs><linearGradient id=\"dswd\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#4434BA\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#dswd)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#181343\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"6\" r=\"3\" fill=\"currentColor\" stroke=\"#181343\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"4\" cy=\"9\" r=\"2.3\" fill=\"currentColor\" stroke=\"#181343\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"20\" cy=\"9\" r=\"2.3\" fill=\"currentColor\" stroke=\"#181343\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M7 21v-5a5 5 0 0 1 10 0v5ZM1 20v-4a3 3 0 0 1 4-3m18 7v-4a3 3 0 0 0-4-3\" stroke=\"#181343\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"6\" r=\"3\" fill=\"currentColor\"/><circle cx=\"4\" cy=\"9\" r=\"2.3\" fill=\"currentColor\"/><circle cx=\"20\" cy=\"9\" r=\"2.3\" fill=\"currentColor\"/><path d=\"M7 21v-5a5 5 0 0 1 10 0v5ZM1 20v-4a3 3 0 0 1 4-3m18 7v-4a3 3 0 0 0-4-3\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"people\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"6\" r=\"3\" fill=\"currentColor\"/><circle cx=\"4\" cy=\"9\" r=\"2.3\" fill=\"currentColor\"/><circle cx=\"20\" cy=\"9\" r=\"2.3\" fill=\"currentColor\"/><path d=\"M7 21v-5a5 5 0 0 1 10 0v5ZM1 20v-4a3 3 0 0 1 4-3m18 7v-4a3 3 0 0 0-4-3\"/></g></svg>\n","outline":"#181343"},"pcso":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"hand-rays\" style=\"color:white\"><defs><linearGradient id=\"pcso\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#ED5B16\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#pcso)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#552108\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 18 5-5h7q3 0 2 3h-5m4 0 5-4q3-1 2 2l-7 7H7l-3 1M12 2v4M5 4l2 3m12-3-2 3\" stroke=\"#552108\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 18 5-5h7q3 0 2 3h-5m4 0 5-4q3-1 2 2l-7 7H7l-3 1M12 2v4M5 4l2 3m12-3-2 3\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"hand-rays\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 18 5-5h7q3 0 2 3h-5m4 0 5-4q3-1 2 2l-7 7H7l-3 1M12 2v4M5 4l2 3m12-3-2 3\"/></g></svg>\n","outline":"#552108"},"malasakit":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"hands-heart\" style=\"color:white\"><defs><linearGradient id=\"malasakit\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#ED3994\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#malasakit)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#551535\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12C2 7 7 0 12 5c5-5 10 2 0 7Z\" fill=\"currentColor\" stroke=\"#551535\" stroke-width=\"2.6\" paint-order=\"stroke fill\" /><path d=\"M10 22v-5l-5-5q-2-1-1 2l3 3M10 22H6l-4-8V9m12 13v-5l5-5q2-1 1 2l-3 3m-3 5h4l4-8V9\" stroke=\"#551535\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12C2 7 7 0 12 5c5-5 10 2 0 7Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10 22v-5l-5-5q-2-1-1 2l3 3M10 22H6l-4-8V9m12 13v-5l5-5q2-1 1 2l-3 3m-3 5h4l4-8V9\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"hands-heart\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 12C2 7 7 0 12 5c5-5 10 2 0 7Z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10 22v-5l-5-5q-2-1-1 2l3 3M10 22H6l-4-8V9m12 13v-5l5-5q2-1 1 2l-3 3m-3 5h4l4-8V9\"/></g></svg>\n","outline":"#551535"},"cswdo":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"person-arc\" style=\"color:white\"><defs><linearGradient id=\"cswdo\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#774722\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#cswdo)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#2B1A0C\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12a10 10 0 0 1 20 0\" stroke=\"#2B1A0C\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"12\" cy=\"11\" r=\"3\" fill=\"currentColor\" stroke=\"#2B1A0C\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M7 22v-3a5 5 0 0 1 10 0v3Z\" fill=\"currentColor\" stroke=\"#2B1A0C\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12a10 10 0 0 1 20 0\"/><circle cx=\"12\" cy=\"11\" r=\"3\" fill=\"currentColor\"/><path d=\"M7 22v-3a5 5 0 0 1 10 0v3Z\" fill=\"currentColor\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"person-arc\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12a10 10 0 0 1 20 0\"/><circle cx=\"12\" cy=\"11\" r=\"3\" fill=\"currentColor\"/><path d=\"M7 22v-3a5 5 0 0 1 10 0v3Z\" fill=\"currentColor\"/></g></svg>\n","outline":"#2B1A0C"},"mayor":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"city-hall\" style=\"color:white\"><defs><linearGradient id=\"mayor\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#79AB79\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#mayor)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#2C3E2C\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2v5m0-5h5v3h-5M2 11l10-5 10 5ZM3 22h18M5 13v7m7-7v7m7-7v7\" stroke=\"#2C3E2C\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2v5m0-5h5v3h-5M2 11l10-5 10 5ZM3 22h18M5 13v7m7-7v7m7-7v7\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"city-hall\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2v5m0-5h5v3h-5M2 11l10-5 10 5ZM3 22h18M5 13v7m7-7v7m7-7v7\"/></g></svg>\n","outline":"#2C3E2C"},"congressional":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"document-pin\" style=\"color:white\"><defs><linearGradient id=\"district\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#7660E4\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#district)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#2A2352\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H5v20h14V7ZM14 2v6h5\" stroke=\"#2A2352\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M12 19s-4-4-4-6a4 4 0 0 1 8 0c0 2-4 6-4 6Z\" stroke=\"#2A2352\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"12\" cy=\"13\" r=\".8\" fill=\"currentColor\" stroke=\"#2A2352\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H5v20h14V7ZM14 2v6h5\"/><path d=\"M12 19s-4-4-4-6a4 4 0 0 1 8 0c0 2-4 6-4 6Z\"/><circle cx=\"12\" cy=\"13\" r=\".8\" fill=\"currentColor\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"document-pin\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H5v20h14V7ZM14 2v6h5\"/><path d=\"M12 19s-4-4-4-6a4 4 0 0 1 8 0c0 2-4 6-4 6Z\"/><circle cx=\"12\" cy=\"13\" r=\".8\" fill=\"currentColor\"/></g></svg>\n","outline":"#2A2352"},"assist-local":{"pin":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"person-arc\" style=\"color:white\"><defs><linearGradient id=\"cswdo\" x2=\".2\" y2=\"1\"><stop stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\".35\" stop-color=\"white\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"black\" stop-opacity=\".24\"/></linearGradient></defs><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"none\" stroke=\"white\" stroke-width=\"1.4\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"#774722\" stroke=\"#101820\" stroke-width=\".6\"/><path d=\"M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z\" fill=\"url(#cswdo)\"/><path d=\"M4 9a8 8 0 0 1 15-3\" fill=\"none\" stroke=\"white\" stroke-opacity=\".55\" stroke-width=\".65\"/><g transform=\"translate(4.3 2.1) scale(.64)\"><g style=\"color:#2B1A0C\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12a10 10 0 0 1 20 0\" stroke=\"#2B1A0C\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><circle cx=\"12\" cy=\"11\" r=\"3\" fill=\"currentColor\" stroke=\"#2B1A0C\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /><path d=\"M7 22v-3a5 5 0 0 1 10 0v3Z\" fill=\"currentColor\" stroke=\"#2B1A0C\" stroke-width=\"4.3\" paint-order=\"stroke fill\" /></g></g><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12a10 10 0 0 1 20 0\"/><circle cx=\"12\" cy=\"11\" r=\"3\" fill=\"currentColor\"/><path d=\"M7 22v-3a5 5 0 0 1 10 0v3Z\" fill=\"currentColor\"/></g></g></svg>\n","glyph":"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" role=\"img\" aria-label=\"person-arc\" style=\"color:#000\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12a10 10 0 0 1 20 0\"/><circle cx=\"12\" cy=\"11\" r=\"3\" fill=\"currentColor\"/><path d=\"M7 22v-3a5 5 0 0 1 10 0v3Z\" fill=\"currentColor\"/></g></svg>\n","outline":"#2B1A0C"}};
   function markerSvg(type, hollow) {
     var epaper = document.documentElement.getAttribute("data-shade") === "epaper";
-    var color = epaper ? "#111111" : markerColors[type];
-    var shape = type === "hospitals" ? '<rect x="7" y="5" width="38" height="38" rx="8"' : type === "laboratories" ? '<path d="M19 5H33V18L45 37Q47 43 39 43H13Q5 43 7 37L19 18Z"' : type === "blood" ? '<path d="M26 4Q6 24 9 33C12 49 40 49 43 33Q46 24 26 4Z"' : type === "ambulance" ? '<path d="M26 3L48 43H4Z"' : type === "kt" ? '<path d="M26 4L47 25 26 46 5 25Z"' : type === "pd" ? '<rect x="9" y="8" width="34" height="34" rx="3"' : type === "tbdots" ? '<path d="M15 5H37L48 24 37 43H15L4 24Z"' : '<circle cx="26" cy="24" r="20"';
-    return '<svg class="lc-marker-icon" role="img" aria-label="' + esc(TYPE_NAMES[type] || FA_NAMES[type] || TYPE_NAMES.hd) + '" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 52 52"><defs><linearGradient id="depth" x2="0" y2="1"><stop stop-color="white" stop-opacity=".20"/><stop offset=".45" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".12"/></linearGradient></defs><ellipse cx="26" cy="47" rx="17" ry="3" fill="' + color + '" opacity=".18"/>' + shape + ' fill="' + (hollow ? '#fff' : color) + '" stroke="' + (hollow ? color : '#fff') + '" stroke-width="3"/>' + (epaper ? '' : shape + ' fill="url(#depth)" stroke="none"/>') + '<path d="M17 9Q26 5 35 9" stroke="white" stroke-opacity=".55" stroke-width="1.5" fill="none"/>' + (markerLetters[type] ? '<text x="26" y="26" dominant-baseline="middle" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="' + (type === "tbdots" ? 15 : 24) + '" fill="' + (hollow ? color : type === 'ambulance' && !epaper ? '#1e2a38' : '#fff') + '">' + markerLetters[type] + '</text>' : '') + '</svg>';
+    var art = markerArtwork[type] || markerArtwork.hd;
+    var svg = epaper ? art.glyph : art.pin;
+    return svg.replace('<svg ', '<svg class="lc-marker-icon" data-marker-type="' + type + '" ').replace(/aria-label="[^"]*"/, 'aria-label="' + esc(TYPE_NAMES[type] || FA_NAMES[type] || TYPE_NAMES.hd) + '"');
   }
   function spriteType(c) {
-    var types = services(c).filter(function(t) { return /^(yakap|gamot|tbdots)$/.test(t); }).sort();
+    var types = services(c).filter(function(t) { return state[t] && /^(yakap|gamot|tbdots)$/.test(t); }).sort();
     return types.length > 1 ? "multi-" + types.join("-") : markerType(c) === "hd" && c.g === "G" ? "hd-public" : markerType(c);
   }
   function spriteSvg(type, hollow) {
-    if (type.indexOf("multi-") !== 0) return markerSvg(type,hollow);
-    var types = type.slice(6).split("-"), epaper = document.documentElement.getAttribute("data-shade") === "epaper";
-    return '<svg class="lc-marker-icon" role="img" aria-label="' + esc(types.map(function(t) { return TYPE_NAMES[t]; }).join(" + ")) + '" xmlns="http://www.w3.org/2000/svg" width="88" height="80" viewBox="0 0 66 60">' + markerSvg(types[0],hollow).replace('width="64" height="64"','x="7" width="52" height="52"') + types.map(function(t,i) { var x = 5 + i * 20; return '<rect x="' + x + '" y="42" width="19" height="16" rx="4" fill="' + (epaper ? '#111111' : markerColors[t]) + '" stroke="white"/><text x="' + (x+9.5) + '" y="53" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="white">' + markerLetters[t] + '</text>'; }).join("") + '</svg>';
+    var types = type.indexOf("multi-") === 0 ? type.slice(6).split("-") : [type];
+    var epaper = document.documentElement.getAttribute("data-shade") === "epaper";
+    var art = markerArtwork[types[0]] || markerArtwork.hd;
+    // 48px transparent hit box, 32px pin, rasterized at DPR 3. The tip is (24,48).
+    var pin = epaper ? '<svg x="8" y="16" width="32" height="32" viewBox="0 0 24 24"><path d="M12 24C10 21 2 15 2 10a10 10 0 0 1 20 0c0 5-8 11-10 14Z" fill="white" stroke="black" stroke-width=".7"/>' + art.glyph.replace(/<svg[^>]*>/,'<svg x="4.3" y="2.1" width="15.36" height="15.36" viewBox="0 0 24 24">') + '</svg>' : art.pin.replace('<svg ', '<svg x="8" y="16" ').replace('width="24" height="24"','width="32" height="32"');
+    var badges = types.length < 2 ? '' : types.slice(1).map(function(t,i) { return markerSvg(t).replace('<svg ', '<svg x="' + (27+i*10) + '" y="12" ').replace('width="24" height="24"','width="12" height="12"'); }).join('');
+    return '<svg class="lc-marker-icon" xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 48 48">' + pin + badges + '</svg>';
   }
-  function spriteTypes() { return Object.keys(markerColors).concat(["multi-gamot-yakap","multi-tbdots-yakap","multi-gamot-tbdots","multi-gamot-tbdots-yakap"]); }
+  function spriteTypes(activeOnly) {
+    var types = Object.keys(markerColors).concat(["multi-gamot-yakap","multi-tbdots-yakap","multi-gamot-tbdots","multi-gamot-tbdots-yakap"]);
+    return !activeOnly ? types : types.filter(function(t) {
+      if (t.indexOf("multi-") === 0) return t.slice(6).split("-").every(function(k) { return state[k]; });
+      return !!state[t === "hd-public" ? "hd" : /^(dswd|pcso|malasakit|cswdo|mayor|congressional)$/.test(t) ? "assist-local" : t];
+    });
+  }
   var iconLoad = null;
   function addIcons() {
     if (iconLoad) return iconLoad;
     var iconShade = document.documentElement.getAttribute("data-shade");
-    iconLoad = Promise.all(spriteTypes().flatMap(function(type) {
+    iconLoad = Promise.all(spriteTypes(true).flatMap(function(type) {
       return [false,true].map(function(hollow) {
         var name = "z-" + type + (hollow ? "-a" : "");
         if (map.hasImage(name)) return Promise.resolve();
         return new Promise(function(resolve,reject) {
           var image = new Image(); image.onload = function() {
             if (iconShade !== document.documentElement.getAttribute("data-shade")) { resolve(); return; }
-            if (!map.hasImage(name)) map.addImage(name, image, {pixelRatio:2}); resolve();
+            if (!map.hasImage(name)) map.addImage(name, image, {pixelRatio:3}); resolve();
           }; image.onerror = reject;
           image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(spriteSvg(type,hollow));
         });
@@ -1349,7 +1404,7 @@
   }
 
   function addLayers() {
-    if (!spriteTypes().every(function(t) { return map.hasImage("z-" + t) && map.hasImage("z-" + t + "-a"); })) { addIcons().then(addLayers).catch(function() { mapMessage("Map symbols could not load. The Centers list still works."); }); return; }
+    if (!spriteTypes(true).every(function(t) { return map.hasImage("z-" + t) && map.hasImage("z-" + t + "-a"); })) { addIcons().then(addLayers).catch(function() { mapMessage("Map symbols could not load. The Centers list still works."); }); return; }
     if (!map.getSource("clinics")) {
       var clusterProperties = {};
       Object.keys(markerColors).forEach(function(type) { clusterProperties[type] = ["+", ["case", ["==", ["get", "markerType"], type], 1, 0]]; });
@@ -1384,7 +1439,7 @@
       } });
     add({ id: "zpts", type: "symbol", source: "clinics", filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "z"], 1]],
       layout: { "icon-image": ["get", "icon"], "icon-allow-overlap": true, "icon-ignore-placement": true,
-        "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 1.375, 12, 1.375, 16, 1.5],
+        "icon-anchor": "bottom", "icon-size": 1,
         "symbol-sort-key": ["get", "kt"] } });
     add({ id: "selected-dot", type: "circle", source: "sel", filter: ["==", ["get", "selected"], true],
       paint: { "circle-radius": 7, "circle-color": ["get", "color"], "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
@@ -1414,7 +1469,7 @@
     if (sourceCache[id] && sourceCache[id].source === source && sourceCache[id].signature === signature) return;
     sourceCache[id] = {source:source,signature:signature}; source.setData(data);
   }
-  function refreshMarkers() { setSource("clinics", geojson()); }
+  function refreshMarkers() { if (map && mapReady) addIcons().catch(function() { mapMessage("Map symbols could not load. The Centers list still works."); }); setSource("clinics", geojson()); }
 
   var overlayCredits = [], overlayKeys = [], overlayCallbacks = [], attrib = null, attribFrame = null, attribText = null;
   function setOverlayCredit(key, html) {
@@ -1677,7 +1732,7 @@
     if (!window.maplibregl || !map.project) return;
     if (!selectedMarker) {
       selectedElement = document.createElement("div"); selectedElement.className = "lc-selected-marker"; selectedElement.setAttribute("aria-hidden","true");
-      selectedMarker = new maplibregl.Marker({element:selectedElement}).setLngLat([c.x,c.y]).addTo(map);
+      selectedMarker = new maplibregl.Marker({element:selectedElement,anchor:"bottom"}).setLngLat([c.x,c.y]).addTo(map);
     }
     var type = markerType(c), key = c.id + spriteType(c) + document.documentElement.getAttribute("data-shade");
     if (selectedOverlayId !== key) {
@@ -1968,7 +2023,7 @@
       var t = e.target.closest("[data-act],.lc-open");
       if (!t) return;
       if (t.classList.contains("lc-open")) { if (state.selected === t.dataset.id && detailsExpanded) collapseExpanded(); else openCard(t.dataset.id); return; }
-      var owner = t.closest("[data-center]"), act = t.getAttribute("data-act"), c = BYID[owner ? owner.dataset.center : state.selected];
+      var owner = t.closest("[data-center]"), act = t.getAttribute("data-act"), c = findDetailRecord(owner ? owner.dataset.center : state.selected);
       if (act === "retry-details") { var retry = findDetailRecord(t.dataset.id); if (retry) hydrateDetails(retry); }
       else if (act === "tile-details") openCard(t.dataset.id);
       else if (act === "home-lookup") openHomeLookup();
@@ -2064,6 +2119,7 @@
   function initNHFRAbout() {
     var aboutFold = $("lc-about-tool"), body = aboutFold && aboutFold.querySelector(".lc-about");
     if (!body || $("lc-nhfr-source")) return;
+    if (!$("lc-approx-about")) body.insertAdjacentHTML("beforeend", '<section id="lc-approx-about"><h3>Why some pins are approximate</h3><p>Many places do not have numbered street addresses. When an exact building location is unavailable, we show the published street, barangay center or town center. Ask for a nearby landmark when you call, or use Directions to search for the facility by name.</p></section>');
     var intro = body.querySelector(".lc-intro .w-lead");
     if (intro) intro.textContent = "Find hemodialysis, peritoneal dialysis and transplant facilities from the PhilHealth lists and the DOH National Health Facility Registry. More services adds licensed hospitals, clinical laboratories, blood service facilities and ambulance providers. Call ahead to confirm the service, coverage and address before traveling.";
     body.querySelectorAll("p").forEach(function(p) {
@@ -2077,7 +2133,7 @@
       var slot = $("lc-water-labs-list"); slot.textContent = "Loading laboratories…";
       fetchJSON("/kidney-care/data/nhfr-water-labs-about.json").then(function(data) {
         var rows = Array.isArray(data) ? data : data.records || data.labs || data.entries || [];
-        slot.innerHTML = '<p>Source: DOH NHFR · Exported Dec 3, 2026. Call ahead to confirm testing services and sample requirements.</p><ul>' + rows.map(function(c) { return '<li><b>' + esc(c.display_name || c.n || c.name) + '</b><p>' + esc(c.a || c.address || [c.barangay,c.c,c.p].filter(Boolean).join(", ")) + '</p><p>DOH-licensed (NHFR) · License validity (as published): ' + esc(c.license_validity || "Not published") + '</p><p>Phone: ' + esc(c.phone || "Not published") + ' · Email: ' + esc(c.email || "Not published") + '</p></li>'; }).join("") + '</ul>';
+        slot.innerHTML = '<p>Source: DOH NHFR · Exported Dec 3, 2026. Call ahead to confirm testing services and sample requirements.</p><ul>' + rows.map(function(c) { return '<li><b>' + esc(c.display_name || c.n || c.name) + '</b><p>' + esc(c.a || c.address || [c.barangay,c.c,c.p].filter(Boolean).join(", ")) + '</p><p>DOH-licensed (NHFR) · License validity (as published): ' + esc(c.license_validity || "Not published") + '</p><p>Phone: ' + (c.phone ? phoneHtml(phoneValue(c.phone,c)) : "Not published") + ' · Email: ' + esc(c.email || "Not published") + '</p></li>'; }).join("") + '</ul>';
       }).catch(function() { loading = false; slot.textContent = "The list could not load. Close and reopen to retry."; });
     });
     idleJob("nhfr-counts", function() {
@@ -2160,11 +2216,12 @@
     if (document.readyState === "complete") later(); else window.addEventListener("load", later);
   }
 
+  var phoneReady = window.normalizePhone ? Promise.resolve() : loadScript("/assets/locator-phone.js").catch(function() { /* Published-number fallback remains available offline. */ });
   phoneDrawers();
   fetch(CFG.data).then(function (r) {
     if (!r.ok) throw new Error(r.status);
     return r.json();
-  }).then(boot).catch(function () {
+  }).then(function(data) { return phoneReady.then(function() { boot(data); }); }).catch(function () {
     el.count.textContent = "The clinic list could not load.";
     el.msg.hidden = false;
     el.msg.innerHTML = "<p>The clinic list could not load. Check your connection and reload the page, or open " +

@@ -27,7 +27,7 @@ const source = fs.readFileSync('assets/locator.js', 'utf8');
    pending.forEach(resolve=>resolve());
    await new Promise(resolve=>setImmediate(resolve));
    assert.equal(root.querySelector('.lc-expanded-context'),slot,'retain reserved viewport');
-   assert.match(slot.textContent,/Connected help/);
+   assert.match(slot.textContent,/Near this center/);
    assert.equal(root.lastChild,tail,'no insertion outside the reserved slot');
    assert.equal(root.scrollTop,85,`${width}: preserve card scroll`);
    assert.equal(d.getElementById('list').scrollTop,192,`${width}: preserve list scroll`);

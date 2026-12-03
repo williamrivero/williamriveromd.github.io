@@ -326,7 +326,7 @@ def main():
         c = {"id": r["id"], "n": r["Facility"].strip(), "s": tcase(r["Street"]), "m": tcase(r["Municipality"]),
              "p": tcase(r["Province / City"]), "r": REGIONS.get(reg, tcase(reg)),
              "g": "G" if r["Sector"].strip().upper() == "G" else "P", "a": r["Accredited until"].strip(),
-             "t": phones(r["Phone"], reg), "e": emails(r["Email"]), "y": num(r["latitude"]), "x": num(r["longitude"]),
+             "phone": r["Phone"], "t": phones(r["Phone"], reg), "e": emails(r["Email"]), "y": num(r["latitude"]), "x": num(r["longitude"]),
              "q": prec}
         ps = (r.get("point_source") or "").strip()
         if ps and prec == "city_center":
@@ -366,6 +366,8 @@ def main():
         meta["z"] = zmeta
     from nhfr.overlay import integrate
     integrate(clinics, zfac)
+    from phone_normalize import enrich
+    for record in clinics + zfac: enrich(record)
     meta["count"] = len(clinics)
     meta["precision"] = dict(__import__("collections").Counter(c["q"] for c in clinics))
     meta["nhfr"] = {"source":"https://nhfr.doh.gov.ph/VActivefacilitiesList", "export_date":"2026-12-03", "license_note":"License dates reproduced as supplied; NHFR does not establish PhilHealth accreditation.", "unmapped":sum(c["x"] is None for c in clinics+zfac)}

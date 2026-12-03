@@ -296,6 +296,43 @@ Official DOH NHFR exports dated December 3, 2026, from the [Active Facilities Li
 
 Barangay approximation points use the Philippines COD-AB administrative level 4 polygons distributed by [OCHA HDX](https://data.humdata.org/dataset/cod-ab-phl), downloaded December 3, 2026. Dataset license: [Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)](https://creativecommons.org/licenses/by/3.0/igo/legalcode). Attribution: OCHA Philippines COD-AB; original boundary sources and contributors are identified in the HDX metadata. Each point is Shapely `representative_point()` (point on surface), not a centroid or a facility entrance. PSGC/P-code and unambiguous normalized locality matching link records to barangays. Precision is `barangay`; the location label is “Approximate: barangay center.” Existing more precise street, building, or facility locations are retained. Administrative level 3 containment and barangay-land containment are checked before publishing approximate coordinates. Unmatched or failed locations have null coordinates.
 
+## Round 7 phone and area-code reference (checked December 3, 2026)
+
+`ph-area-codes.json` contains PSGC-keyed records for all 82 provinces and all
+1,642 cities/municipalities (including HUCs/ICCs), plus the Special Geographic
+Area. Each record carries its sources, check date, area code, and subscriber
+length. The readable CSV is staged at `tools/locator/reference/ph-area-codes.csv`.
+
+Allocation evidence, in priority order:
+
+- [NTC MC 11-5-94A, Annex A](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/39837), the final numbering plan. Province defaults are transcribed from this official archive. Later province divisions inherit the parent allocation; these inferences are labeled in the JSON basis fields.
+- [NTC MC 4-6-98](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/42486), explicitly covering Metro Manila, San Pedro, and Rizal under code 2.
+- [NTC MC 04-07-2018](https://www.ntc.gov.ph/wp-content/uploads/2018/MC/MC-04-07-2018.pdf) and [NTC regional circular index](https://region7.ntc.gov.ph/information/laws-rules-and-regulations/memorandum-circulars/telecom-services/), listing MO 10-10-2017. The 02 area uses eight subscriber digits; other included areas use seven. Old seven-digit 02 numbers are not automatically repaired with a guessed carrier prefix.
+- [Globe Business September 4, 2019 migration brief](https://www.royalcargo.com/wp-content/uploads/2019/09/GLOBE.pdf), a carrier-authored primary document hosted by a customer. Pages 2–3 reproduce the NTC public advisories specifying Metro Manila, Rizal, San Pedro, and Bacoor and the October 6, 2019 migration date. This later advisory resolves the historical Bacoor allocation conflict for compatible eight-digit numbers. Published 046 numbers remain 046.
+- [PLDT historical dialing manual](https://pldthome.com/docs/default-source/default-document-library/dualsuser-manual.pdf), cross-check only: its Obando 02 entry is historical and conflicts with NTC's province allocation. PLDT, Globe, and Converge official pages were searched; no complete newer nationwide Converge allocation table was located.
+- [BSP Directory 2018, pages iii–iv](https://www.bsp.gov.ph/Lists/Download%20Section/Attachments/105/exporters.pdf), cross-check only. Its Meycauayan 02 and Bacoor 046 entries are superseded here by NTC and later primary evidence. The [Bulacan provincial government Meycauayan page](https://bulacan.gov.ph/cities-and-municipalities/meycauayan-city/) publishes +63(44); the [Davao de Oro provincial judiciary page](https://davaodeoro.gov.ph/judiciary/) corroborates 084 for Nabunturan.
+
+Geographic identities originate with [PSA PSGC](https://psa.gov.ph/classification/psgc).
+The direct PSA workbook/API could not be accessed in this session; names and
+10-digit keys use the pinned [PSA 2026-Q2 transcription](https://github.com/Tenasia/ph-psgc/tree/2026-Q2/psgc).
+This mirror supplies geography only, never telephone allocations or coordinates.
+It is not represented as a fresh direct PSA verification. The regeneration script
+`tools/locator/extend_area_codes.py` documents the temporary input it requires.
+
+Municipality lookup precedes province fallback. Cavite/Laguna province rows have
+null codes because a known municipality is required. Administrative default
+coverage does not establish every carrier's exchange footprint. Explicit published
+area codes always win; incompatible lengths, malformed contacts, and missing
+locations remain unresolved. Conflicts and all unresolved reasons are documented
+in `tools/locator/r7-area-code-report.md` and the review JSON.
+
+International display applies to mobiles and landlines; locals remain plain text
+beside the number, while tel values contain only the main number. Original contact
+strings are retained. No Google Maps data was fetched or used. No site build or
+fingerprint refresh was run for this phone-only extension.
+
+UI marker identity and offline contrast/color-vision checks: [DESIGN-PALETTE.md](../../tools/locator/DESIGN-PALETTE.md). Source names remain unchanged; display casing is applied only in the UI.
+
 ## Web and OpenStreetMap address checks (December 3, 2026)
 
 Exact or street-level pins for TB-DOTS, YAKAP, and GAMOT facilities were found by searching official pages: the facility's own website, LGU and government pages, the PhilHealth accreditation PDFs (street-level gain only), and OpenStreetMap contributors (ODbL; attribution kept on those rows). No Google data was fetched, stored, or used. A facility is accepted only when its name and municipality match the page and the pin falls inside that municipality.

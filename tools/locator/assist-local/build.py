@@ -65,7 +65,12 @@ def build():
    published_service_count=sum(r['svc']=='published' for r in offices),
    mapped_count=sum(r['x'] is not None for r in offices),
    note='Partial office listing; eligibility remains subject to office assessment.' if offices else 'No office verified in this extract. This does not mean assistance is unavailable.'))
- for row in rows:apply_coordinate_fix(row)
+ from phone_normalize import enrich
+ for row in rows:
+  apply_coordinate_fix(row)
+  from nhfr.overlay import apply_pin
+  apply_pin(row)
+  enrich(row)
  precision={'p':sum(r['pr']=='p' for r in rows),'a':sum(r['pr']=='a' for r in rows),'null':sum(r['pr'] is None for r in rows)}
  covered=sum(bool(l['offices']) for l in lookup)
  meta=dict(type='assist-local',title='Local financial-assistance offices',

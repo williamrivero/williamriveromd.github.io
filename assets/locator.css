@@ -49,19 +49,19 @@ html[data-theme~="dark"] .lc-mapwrap{background:#1a2333}
 html[data-theme~="dark"] .lc-legend{background:rgba(23,34,53,.92);color:#e6ebf2}
 .lc-legend span{display:inline-flex;align-items:center;gap:6px}
 .lc-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
-.lc-legend .k-p{background:#1A6B72;box-shadow:0 0 0 2px #fff}
-.lc-legend .k-g{background:#2E6B3E;box-shadow:0 0 0 2px #fff}
-.lc-legend .k-r{border:3px solid #1A6B72;background:#fff;width:13px;height:13px;box-sizing:border-box}
+.lc-legend .k-p{background:#009C9A;box-shadow:0 0 0 2px #fff}
+.lc-legend .k-g{background:#398B39;box-shadow:0 0 0 2px #fff}
+.lc-legend .k-r{border:3px solid #009C9A;background:#fff;width:13px;height:13px;box-sizing:border-box}
 .lc-legend .k-c{background:#1F3864;color:#fff;width:20px;height:20px;font:700 10px/20px Inter,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px #fff}
 /* PhilHealth Z Benefits (Dec 2 2026): purple diamond = kidney transplant, navy square = peritoneal dialysis (PD First) only */
-.lc-legend .k-kt,.lc-zk.kt,.lc-chip.kt i{background:#4B3280;border-radius:1px;transform:rotate(45deg) scale(.82);box-shadow:0 0 0 2px #fff}
-.lc-legend .k-pd,.lc-zk.pd,.lc-chip.pd i{background:#1F3864;border-radius:1px;box-shadow:0 0 0 2px #fff}
+.lc-legend .k-kt,.lc-zk.kt,.lc-chip.kt i{background:#9E32A8;border-radius:1px;transform:rotate(45deg) scale(.82);box-shadow:0 0 0 2px #fff}
+.lc-legend .k-pd,.lc-zk.pd,.lc-chip.pd i{background:var(--lc-marker-pd);border-radius:1px;box-shadow:0 0 0 2px #fff}
 .lc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .lc-chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;cursor:pointer;
   font:700 14px/1.15 Inter,system-ui,sans-serif;background:var(--card);color:var(--text);border:1.5px solid var(--rc-field-bd,#7a879b)}
 .lc-chip i{display:inline-block;width:12px;height:12px;flex:none}
-.lc-chip[aria-pressed="true"].kt{background:#4B3280;border-color:#4B3280;color:#fff}
-.lc-chip[aria-pressed="true"].pd{background:#1F3864;border-color:#1F3864;color:#fff}
+.lc-chip[aria-pressed="true"].kt{background:#9E32A8;border-color:#9E32A8;color:#fff}
+.lc-chip[aria-pressed="true"].pd{background:var(--lc-marker-pd);border-color:var(--lc-marker-pd);color:#fff}
 .lc-chip[aria-pressed="false"]{color:var(--text-mid)}
 .lc-chip[aria-pressed="false"] i{opacity:.55}
 .lc-chip:focus-visible{outline:3px solid #b8860b;outline-offset:2px}
@@ -92,17 +92,17 @@ html[data-theme~="dark"] .lc-rn{color:#fff}
 .lc-ra{display:block;font-size:14px;color:var(--text-mid);margin-top:2px}
 .lc-rm{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;margin-top:3px;min-width:0;font:600 12.5px/1.2 Inter,system-ui,sans-serif;color:var(--muted)}
 .lc-badge{display:inline-block;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:5px 8px}
-.lc-badge.p{background:#e0f0f1;color:#0e4a50}.lc-badge.g{background:#e3efe6;color:#1f4a2a}
+.lc-badge.p{background:#e0f0f1;color:#0864B8}.lc-badge.g{background:#e3efe6;color:#1f4a2a}
 html[data-theme~="dark"] .lc-badge.p{background:rgba(79,179,184,.18);color:#9fdde0}
 html[data-theme~="dark"] .lc-badge.g{background:rgba(110,190,130,.18);color:#a8dcb4}
 .lc-badge.z{background:#ece8f7;color:#3b2766}
 html[data-theme~="dark"] .lc-badge.z{background:rgba(160,140,230,.2);color:#cfc4f5}
 .lc-zk{display:inline-block;width:10px;height:10px;flex:none;margin:0 8px 0 2px;vertical-align:0}
-.lc-rz{display:block;font:600 13px/1.4 Inter,system-ui,sans-serif;color:#4B3280;margin-top:4px}
+.lc-rz{display:block;font:600 13px/1.4 Inter,system-ui,sans-serif;color:#9E32A8;margin-top:4px}
 html[data-theme~="dark"] .lc-rz{color:#cfc4f5}
 .lc-zlabel{margin:0 0 6px;font:700 15px/1.45 Inter,system-ui,sans-serif;color:#3b2766}
 html[data-theme~="dark"] .lc-zlabel{color:#d9d0f7}
-.lc-znote{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:var(--text-mid);border-left:3px solid #4B3280;padding:2px 0 2px 10px}
+.lc-znote{margin:0 0 10px;font-size:14.5px;line-height:1.5;color:var(--text-mid);border-left:3px solid #9E32A8;padding:2px 0 2px 10px}
 html[data-theme~="dark"] .lc-znote{border-left-color:#a08ce6}
 .lc-twin{margin:10px 0 0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--soft)}
 .lc-twin p{margin:0 0 8px;font-size:14.5px;line-height:1.5;color:var(--text-mid)}
@@ -163,8 +163,8 @@ html[data-theme~="dark"] .lc-box h2{color:#fff}
 
 /* Shared details treatment; one intro text serves both layouts. */
 .lc-intro .w-lead{margin-top:0}
-.lc-chip.hd i{background:#1A6B72;border-radius:50%}
-.lc-chip[aria-pressed="true"].hd{background:#1A6B72;border-color:#1A6B72;color:#fff}
+.lc-chip.hd i{background:#009C9A;border-radius:50%}
+.lc-chip[aria-pressed="true"].hd{background:#009C9A;border-color:#009C9A;color:#fff}
 .lc-layers{position:absolute;left:10px;top:88px;z-index:4;max-width:calc(100% - 80px);padding:8px 10px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:12px;font:600 12.5px/1.3 Inter,system-ui,sans-serif}
 .lc-layers[hidden]{display:none}
 @media (max-width:640px){
@@ -200,7 +200,7 @@ html[data-theme~="dark"] .w-hero.kc-anim{background:linear-gradient(135deg,#1029
 .kc-anim .w-float{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;opacity:.16}
 .kc-pin{position:absolute;color:var(--teal);width:32px;height:32px;animation:kc-drift 12s ease-in-out infinite alternate}
 .kc-pin svg{width:100%;height:100%}.kc-pin i{position:absolute;inset:-8px;border:1px solid currentColor;border-radius:50%;animation:kc-pulse 6s ease-out infinite}
-.kc-pin-0{left:65%;top:18%}.kc-pin-1{left:85%;top:65%;color:#2E6B3E;animation-delay:-4s}
+.kc-pin-0{left:65%;top:18%}.kc-pin-1{left:85%;top:65%;color:#398B39;animation-delay:-4s}
 .kc-pin-2{left:45%;top:75%;color:#1F3864;animation-delay:-8s}.kc-pin-3{left:92%;top:22%;color:#C55A11;animation-delay:-2s}
 html[data-theme~="dark"] .kc-pin-1{color:#8ac59b}html[data-theme~="dark"] .kc-pin-2{color:#a5bcdf}
 .kc-route{position:absolute;left:67%;top:35%;width:20%;border-top:2px dashed var(--teal);transform:rotate(22deg);transform-origin:left;animation:kc-route 10s ease-in-out infinite alternate}
@@ -247,8 +247,8 @@ html[data-shade="epaper"] .lc-transport-legend i{background:#222!important;color
 /* End Transport layer */
 /* Financial assistance layer */
 .lc-fa{margin-top:6px}
-.lc-fa-key{border:1px solid var(--text);background:#0072b2!important;border-radius:0!important;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
-.lc-fa-key.pcso{background:#d55e00!important;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.lc-fa-key{border:1px solid var(--text);background:var(--lc-marker-dswd)!important;border-radius:0!important;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+.lc-fa-key.pcso{background:var(--lc-marker-pcso)!important;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .lc-fa-key.malasakit{background:#cc79a7!important;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border-radius:0!important}
 .lc-fa-badge{margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--soft);color:var(--text)}
 .lc-fa-badge p{margin:8px 0 0}
@@ -304,7 +304,7 @@ html[data-shade="epaper"] .lc-transport-legend i{background:#222!important;color
 .lc-layers button,.lc-details button,.lc-centers button,.lc-centers summary{min-height:44px}
 .lc-mapwrap .maplibregl-ctrl-top-right{top:0}.lc-mapwrap .maplibregl-ctrl button{width:44px;height:44px}
 .lc-chips .lc-chip{--service:#1a5960;background:transparent;color:var(--service);border:2px solid var(--service);border-radius:999px;opacity:1;box-shadow:none;font-size:13px;padding:6px 10px;min-height:44px}
-.lc-chips .pd{--service:#1f3864}.lc-chips .kt{--service:#4b3280}
+.lc-chips .pd{--service:#1f3864}.lc-chips .kt{--service:#9E32A8}
 .lc-chips .lc-chip i{display:none}.lc-chips .lc-chip:before{content:"";width:1em;display:inline-block}
 .lc-chips .lc-chip[aria-pressed=true]{background:var(--service);color:#fff;box-shadow:none}
 .lc-chips .lc-chip[aria-pressed=true]:before{content:"✓"}
@@ -356,7 +356,7 @@ body:has(#lc-app) .atl-tab{touch-action:none;padding-left:max(9px,env(safe-area-
 
 /* Equal Show choices; the check and outline retain state in E-paper. */
 #lc-show .lc-chip{flex:1;text-align:left;min-height:44px;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit}
-#lc-show .lc-chip[aria-pressed="true"]{background:var(--lc-accent,#1a6b72);color:#fff;border-color:var(--lc-accent,#1a6b72);font-weight:700}
+#lc-show .lc-chip[aria-pressed="true"]{background:var(--lc-accent,#009C9A);color:#fff;border-color:var(--lc-accent,#009C9A);font-weight:700}
 .lc-show-choice .lc-linkbtn,.lc-fa-choice button{min-width:44px;min-height:44px}
 .lc-fa-choice{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .lc-fa-choice label{display:flex;align-items:center;min-height:44px;gap:8px}
@@ -366,9 +366,9 @@ body:has(#lc-app) .atl-tab{touch-action:none;padding-left:max(9px,env(safe-area-
 .lc-sel:disabled{opacity:.5;cursor:not-allowed}
 .lc-service{white-space:nowrap;max-width:135px;overflow:hidden;text-overflow:ellipsis}
 .lc-card .lc-service{max-width:none;display:inline-block;margin:3px}
-#lc-key-content i.k-yakap{background:#986000;border:2px solid currentColor;border-radius:50%}
-#lc-key-content i.k-gamot{background:#075b9b;border:2px solid currentColor;border-radius:2px}
-.lc-fa-key.cswdo{background:#726047}.lc-fa-key.mayor{background:#3b6a56}.lc-fa-key.congressional{background:#684d85}
+#lc-key-content i.k-yakap{background:#E0AC00;border:2px solid currentColor;border-radius:50%}
+#lc-key-content i.k-gamot{background:#23CED1;border:2px solid currentColor;border-radius:2px}
+.lc-fa-key.cswdo{background:var(--lc-marker-cswdo)}.lc-fa-key.mayor{background:var(--lc-marker-mayor)}.lc-fa-key.congressional{background:var(--lc-marker-congressional)}
 html[data-shade="epaper"] #lc-show .lc-chip[aria-pressed="true"]{background:#111;color:#fff;border:2px solid #111}
 html[data-shade="epaper"] #lc-show .lc-chip[aria-pressed="false"]{background:#fff;color:#111;border:1px solid #111}
 
@@ -808,3 +808,78 @@ html[data-shade=epaper] .lc-selected-marker .lc-beacon+.lc-beacon{display:none}
 .lc-license{border-left:3px solid var(--teal);padding-left:10px;margin:12px 0;color:var(--text)}
 .lc-license p{margin:6px 0}
 #lc-water-labs-list li{margin:12px 0;overflow-wrap:anywhere}
+
+/* Round 7 addition: stable index geometry, shared facility cards and actions. */
+#lc-app{--lc-header-wash:12%;--lc-header-base:var(--card);--lc-detail-muted:var(--text-mid,var(--muted))}
+html[data-shade=dim] #lc-app{--lc-header-wash:18%}
+html[data-shade=dark] #lc-app{--lc-header-wash:22%}
+#lc-app .lc-facility-header{display:flex;gap:12px;padding:16px;border-radius:12px;background:color-mix(in srgb,var(--lc-type-color) var(--lc-header-wash),var(--lc-header-base));border:1px solid var(--border);margin-bottom:12px}
+#lc-app .lc-facility-header>div{min-width:0;flex:1}
+#lc-app .lc-facility-header>.lc-marker-icon{width:48px;height:48px;flex:none}
+#lc-app .lc-facility-header .lc-cn{margin:0;font-size:1.25rem;line-height:1.3}
+#lc-app .lc-locality{color:var(--lc-detail-muted);font-size:.85rem;margin:6px 0}
+#lc-app .lc-badges,#lc-app .lc-license{display:flex;flex-wrap:wrap;gap:5px}
+#lc-app .lc-license>p:not(.lc-src),#lc-app .lc-precision-chip{font-size:.75rem;line-height:1.5;border:1px solid var(--border);border-radius:12px;padding:3px 8px;margin:3px 0;background:var(--card)}
+#lc-app .lc-license .lc-src{flex-basis:100%;font-size:.7rem}
+#lc-app .lc-panel-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;position:relative}
+#lc-app .lc-panel-actions .lc-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;box-sizing:border-box;width:100%;font-size:.9rem}
+#lc-app .lc-map-choice{position:relative;min-width:0}
+#lc-app .lc-map-choice>summary{list-style:none;cursor:pointer}
+#lc-app .lc-map-choice>summary::-webkit-details-marker{display:none}
+#lc-app .lc-map-options{padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 4px 12px #0002;position:absolute;top:100%;right:0;width:240px;max-width:75vw;z-index:25}
+#lc-app .lc-map-options .lc-btn{min-height:44px;display:flex;align-items:center;width:100%;font-size:.85rem;padding:8px;box-sizing:border-box}
+#lc-app .lc-map-options p{margin:8px 0 0;white-space:normal;font-size:.8rem}
+#lc-app .lc-map-preferred{font-weight:800;text-decoration:underline}
+#lc-app .lc-map-preferred::after{content:' · Last used';font-size:.7rem}
+#lc-app .lc-grp h3{display:flex;gap:7px;align-items:center;font-size:.95rem}
+#lc-app .lc-published-details{scrollbar-gutter:stable}
+#lc-app .lc-published-details p:empty{display:none}
+#lc-app #lc-list .lc-open{display:flex;align-items:center;gap:6px}
+#lc-app #lc-list .lc-open>.lc-marker-icon{width:30px;height:30px;flex:none}
+#lc-app .lc-tile-copy{min-width:0;flex:1}
+#lc-app .lc-tile-actions .lc-map-choice>summary{width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0}
+#lc-app #lc-list>.lc-row:has(.lc-map-choice[open]){z-index:30;overflow:visible}
+#lc-app .lc-panel-header{justify-content:flex-end;background:var(--card)}
+html[data-shade=epaper] #lc-app .lc-facility-header{background:var(--card);border:2px solid currentColor}
+html[data-shade=epaper] #lc-app .lc-map-options{box-shadow:none;border:2px solid currentColor}
+html[data-shade=epaper] #lc-app .lc-marker-icon{filter:grayscale(1)}
+@media(prefers-reduced-motion:reduce){#lc-app .lc-facility-header,#lc-app .lc-map-options{animation:none;transition:none}}
+#lc-app .lc-panel-header>.lc-facility-header{flex:1;margin:0}
+#lc-app .lc-panel-header{align-items:flex-start}
+#lc-app .lc-panel-header .lc-panel-close{order:2}
+
+/* Approximate-address context is rendered with the card, before it is revealed. */
+#lc-app .lc-approx-explanation{color:var(--muted);font-size:.8rem;line-height:1.55;margin:8px 0}
+#lc-app .lc-phone-published{display:block;color:var(--muted);font-size:.75rem;line-height:1.5}
+
+/* Current-list disclosure: reserved note space; the disclosure overlays the card. */
+#lc-app .lc-confirm-chip{position:relative;display:grid;flex:1 1 240px;min-width:0;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:.75rem;line-height:1.5}
+#lc-app .lc-confirm-toggle{min-height:44px;min-width:44px;padding:8px;text-align:left;border:0;border-radius:6px;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
+#lc-app .lc-confirm-toggle:focus-visible,#lc-app .lc-confirm-popover a:focus-visible,#lc-app .lc-confirm-close:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#lc-app .lc-renewal{display:block;min-height:1.5em;font:inherit}
+#lc-app .lc-confirm-caution{background:#fff4d6;color:#634300;border-color:#8a6200}
+#lc-app .lc-confirm-popover{position:absolute;z-index:30;top:52px;left:0;width: min(340px,100%);box-sizing:border-box;max-height: min(440px,60vh);overflow:auto;overscroll-behavior:contain;padding:12px;border:2px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);box-shadow:0 6px 20px #0003;font-size:.875rem}
+#lc-app .lc-confirm-popover[hidden]{display:none}
+#lc-app .lc-confirm-popover>a{display:flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline}
+#lc-app .lc-confirm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#lc-app .lc-confirm-popover .lc-btn{min-height:44px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;color:inherit;background:var(--card)}
+#lc-app .lc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+html[data-theme~="dark"] #lc-app .lc-confirm-caution,html[data-shade="dim"] #lc-app .lc-confirm-caution{background:#372d16;color:#ffe1a0;border-color:#b89950}
+html[data-shade="epaper"] #lc-app .lc-confirm-chip{background:#fff;color:#111;border-color:#111}
+html[data-shade="epaper"] #lc-app .lc-confirm-caution{border:2px dashed #111}
+html[data-shade="epaper"] #lc-app .lc-confirm-popover{background:#fff;color:#111;border-color:#111;box-shadow:none}
+html[data-shade="dark"] #lc-app .lc-confirm-caution{background:#372d16;color:#ffe1a0;border-color:#b89950}
+
+/* Round 7: close control owns a full row; service artwork never competes with it. */
+#lc-app .lc-panel-header{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#lc-app .lc-panel-header .lc-panel-close{grid-row:1;justify-self:end;order:0;min-width:44px;min-height:44px}
+#lc-app .lc-panel-header>.lc-facility-header{grid-row:2;width:100%;box-sizing:border-box}
+
+/* Approved marker v3 palette; shared card tint and icon identity. */
+#lc-app{--lc-marker-hd:#009C9A;--lc-marker-hd-public:#398B39;--lc-marker-pd:#299FE5;--lc-marker-kt:#9E32A8;--lc-marker-yakap:#E0AC00;--lc-marker-gamot:#23CED1;--lc-marker-tbdots:#E13243;--lc-marker-hospitals:#0864B8;--lc-marker-laboratories:#59616B;--lc-marker-blood:#AE1551;--lc-marker-ambulance:#E38A00;--lc-marker-dswd:#4434BA;--lc-marker-pcso:#ED5B16;--lc-marker-malasakit:#ED3994;--lc-marker-cswdo:#774722;--lc-marker-mayor:#79AB79;--lc-marker-congressional:#7660E4;--lc-marker-assist-local:#774722;}
+html[data-shade=epaper] #lc-app{--lc-marker-hd:#000;--lc-marker-hd-public:#000;--lc-marker-pd:#000;--lc-marker-kt:#000;--lc-marker-yakap:#000;--lc-marker-gamot:#000;--lc-marker-tbdots:#000;--lc-marker-hospitals:#000;--lc-marker-laboratories:#000;--lc-marker-blood:#000;--lc-marker-ambulance:#000;--lc-marker-dswd:#000;--lc-marker-pcso:#000;--lc-marker-malasakit:#000;--lc-marker-cswdo:#000;--lc-marker-mayor:#000;--lc-marker-congressional:#000;--lc-marker-assist-local:#000;}
+.lc-selected-marker{width:48px;height:48px;border:0;border-radius:0;box-shadow:none}
+.lc-selected-marker .lc-pin-turn,.lc-selected-marker .lc-pin-turn>.lc-marker-icon{width:48px;height:48px;transform-origin:50% 100%}
+.lc-selected-marker .lc-beacon{inset:auto;left:12px;bottom:-12px;width:24px;height:24px;box-sizing:border-box}
+html[data-shade=dark] .lc-pin-turn{filter:drop-shadow(0 0 2px var(--lc-pin-color))}
+#lc-app .lc-filter-row>.lc-marker-icon{width:24px;height:24px;flex:none}
