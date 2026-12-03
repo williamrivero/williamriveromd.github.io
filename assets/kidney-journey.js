@@ -55,7 +55,7 @@
   }),{threshold:.10});
   document.querySelectorAll('[data-reveal]').forEach(el=>observer.observe(el));
   const audioButton=document.getElementById('sound-toggle');
-  let audio=null,master=null,sounding=false;
+  let audio=null,master=null,ambientLayer=null,pianoLayer=null,sounding=false,fingerActive=false;
   audioButton.setAttribute('aria-label','Enable meditative sound');
   audioButton.title='Meditative tones and soft beacon piano · tap to turn on or off';
   audioButton.addEventListener('click',async()=>{
@@ -64,13 +64,16 @@
         const AudioContext=window.AudioContext||window.webkitAudioContext;
         if(!AudioContext)throw new Error('Audio unavailable');
         audio=new AudioContext();master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
+        ambientLayer=audio.createGain();pianoLayer=audio.createGain();
+        ambientLayer.gain.value=fingerActive?0:1;pianoLayer.gain.value=fingerActive?0:1;
+        ambientLayer.connect(master);pianoLayer.connect(master);
         // Continuous oscillators sustain the original quiet, meditative chord.
         // They run until the page closes: no audio file or loop boundary can leave gaps.
         [110,164.81,220].forEach((hz,i)=>{
           const oscillator=audio.createOscillator(),gain=audio.createGain();
           oscillator.type='sine';oscillator.frequency.value=hz;
           gain.gain.value=[.07,.025,.012][i];
-          oscillator.connect(gain);gain.connect(master);oscillator.start();
+          oscillator.connect(gain);gain.connect(ambientLayer);oscillator.start();
         });
       }
       await audio.resume();sounding=!sounding;
@@ -102,13 +105,40 @@
     });
   }
   document.querySelectorAll('.cap-card').forEach((card,index)=>{
-    card.setAttribute('role','button');card.tabIndex=0;
-    card.setAttribute('aria-label',card.querySelector('.cap-num').textContent.trim()+'. Play chime when sound is on.');
+    const speaker=card.querySelector('.cap-sound');
     card.title='Tap for a chime when Sound is on';
     card.addEventListener('click',()=>playPanelChime(index));
     card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')playPanelChime(index);});
-    card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!event.repeat)playPanelChime(index);}});
+
   });
+  function setFinger(active){
+    if(active===fingerActive)return;
+    fingerActive=active;root.classList.toggle('journey-finger',active);
+    if(audio){
+      [ambientLayer,pianoLayer].forEach(layer=>{if(layer)layer.gain.setTargetAtTime(active?0:1,audio.currentTime,active?.045:.35);});
+    }
+  }
+  // A small schematic sits behind each panel's meaning; particles never cover its text.
+  const processPanels=[...document.querySelectorAll('.cap-card')];
+  processPanels.forEach((card,index)=>{
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 320 80');svg.setAttribute('aria-hidden','true');svg.classList.add('process-flow');
+    const ns=svg.namespaceURI;
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('d',index===0?'M15 40H305 M150 15V65':index===3?'M15 40H305':'M15 18H305 M15 62H305 M95 62Q160 62 195 18');svg.appendChild(path);
+    const label=document.createElementNS(ns,'text');label.setAttribute('x','16');label.setAttribute('y','12');
+    label.textContent=['Small solutes cross the filter','Tubule → blood','Blood → tubule','Urine → collecting system'][index];svg.appendChild(label);
+    for(let particle=0;particle<12;particle++){
+      const dot=document.createElementNS(ns,'circle'),large=index===0&&particle%4===0;
+      dot.setAttribute('r',large?'4':'2');
+      const sy=index===1?62:index===2?18:40,ey=index===1?18:index===2?62:40;
+      dot.style.cssText='--sx:20px;--sy:'+sy+'px;--mx:'+(large?110:160)+'px;--my:'+sy+'px;--ex:'+(large?125:300)+'px;--ey:'+ey+'px;animation-delay:'+(-particle*.55)+'s';
+      dot.classList.add('process-particle');if(large)dot.classList.add('retained-particle');svg.appendChild(dot);
+    }
+    card.insertBefore(svg,card.querySelector('.cap-tag'));
+  });
+  const processObserver=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('is-process-visible',entry.isIntersecting)),{threshold:.15});
+  processPanels.forEach(card=>processObserver.observe(card));
   let lastPianoStop=null,lastPianoBeat=-1,pianoStep=0;
   function cueBeaconPiano(stop,progress){
     // Three spacious single-key cues follow departure, flight, and arrival.
@@ -127,7 +157,7 @@
       envelope.gain.setValueAtTime(0,now);
       envelope.gain.linearRampToValueAtTime(.09*level,now+.035);
       envelope.gain.exponentialRampToValueAtTime(.0001,now+4.8/(1+partial*.45));
-      key.connect(envelope);envelope.connect(master);
+      key.connect(envelope);envelope.connect(pianoLayer);
       key.onended=()=>{key.disconnect();envelope.disconnect();};
       key.start(now);key.stop(now+5.1);
     });
@@ -190,7 +220,7 @@
     schedule();
   });
   const guide=document.createElement('div');
-  guide.className='journey-guide';guide.setAttribute('aria-hidden','true');document.body.appendChild(guide);
+  guide.className='journey-guide';guide.setAttribute('aria-hidden','true');guide.innerHTML='<span class=journey-finger-shape>☝</span>';document.body.appendChild(guide);
   const focus=document.createElement('div');focus.className='journey-focus';focus.setAttribute('aria-hidden','true');document.body.appendChild(focus);
   const fairyTrail=Array.from({length:9},(_,i)=>{
     const mote=document.createElement('i');mote.className='journey-mote';mote.setAttribute('aria-hidden','true');
@@ -249,6 +279,13 @@
         if(atlas?.open)[...atlas.querySelectorAll('figure')].forEach((figure,i)=>addElement(figure,'Development plate '+(i+1),6500));
         return;
       }
+      if(section.classList.contains('capabilities')){
+        addElement(section.querySelector('.kp-section-head')||section,'Follow the filtered fluid',4000);
+        processPanels.forEach((card,panelIndex)=>{
+          const button=card.querySelector('.cap-sound');
+          stops.push({label:card.querySelector('.cap-num').textContent.trim(),panelIndex,dwell:()=>readingTime(card,6500,true),focusText:()=>card.querySelector('.cap-body'),y:()=>sectionY(card),guidePoint:()=>{const r=button.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}});
+        });return;
+      }
       const title=section.querySelector('h1,h2,h3')?.textContent.trim().replace(/\s+/g,' ')||'Further reading';
       addElement(section,title,4000);
       // Tall sections get additional reading positions; every card and lower paragraph is visited.
@@ -266,7 +303,11 @@
   function stopPlayback(){if(player)player.pause();}
   player=window.KidneyJourneyPlayback.createPlayer({
     getSpeed:journeySpeed,getStops:buildStops,reduced:()=>reduced.matches||epaper,
-    onState:({state,stop})=>{
+    onState:({state,stop,phase})=>{
+      const tapping=state==='playing'&&phase==='hold'&&Number.isInteger(stop?.panelIndex)&&!reduced.matches&&!epaper;
+      setFinger(tapping);
+      processPanels.forEach((card,index)=>{card.classList.toggle('is-guided-panel',tapping&&index===stop.panelIndex);card.classList.toggle('is-invited',tapping&&index===stop.panelIndex&&index%2===1);});
+      if(tapping)playPanelChime(stop.panelIndex);
       playing=state==='playing';root.classList.toggle('journey-playing',playing);
       playButton.setAttribute('aria-pressed',String(playing));
       document.getElementById('cinema-label').textContent=playing?'Pause journey':state==='paused'?'Resume journey':state==='finished'?'Replay journey':'Start journey';
@@ -276,7 +317,7 @@
     },
     onFrame:({stop,dt,time,progress:travel})=>{
       if(reduced.matches||epaper)return;
-      cueBeaconPiano(stop,travel);
+      if(!fingerActive)cueBeaconPiano(stop,travel);
       const point=stop.guidePoint();
       const x=clamp(point.x,22,innerWidth-22),y=clamp(point.y,125,viewport()-130);
       if(flightStop!==stop){flightStop=stop;flightX=orbX;flightY=orbY;}
@@ -288,8 +329,8 @@
       const ty=flightY+dy*ease+dx/length*bow*arcSize;
       const blend=1-Math.exp(-dt/130);
       orbX+=(tx-orbX)*blend;orbY+=(ty-orbY)*blend;
-      const hoverX=Math.sin(time/1350)*7+Math.sin(time/620)*1.5;
-      const hoverY=Math.cos(time/1700)*6;
+      const hoverX=fingerActive?0:Math.sin(time/1350)*7+Math.sin(time/620)*1.5;
+      const hoverY=fingerActive?0:Math.cos(time/1700)*6;
       const px=clamp(orbX+hoverX,16,innerWidth-16),py=clamp(orbY+hoverY,115,viewport()-100);
       guide.style.transform='translate3d('+px.toFixed(2)+'px,'+py.toFixed(2)+'px,0)';
       let previous={x:px,y:py};

@@ -230,3 +230,29 @@ body.kp-lora .journey-tools #journey-reading-pace{appearance:auto;-webkit-appear
 @media(max-width:760px){.journey-tools{border-radius:24px;row-gap:2px}.journey-tools .journey-speed-native{margin-inline:3px}}
 
 .cap-card[role=button]{cursor:pointer;touch-action:manipulation}.cap-card[role=button]:focus-visible{outline:2px solid #e9d9ac;outline-offset:-4px}.cap-card[role=button]:active{background:#14313c}
+
+/* Each process becomes a small, touchable lesson in light and flow. */
+.cap-card{position:relative}
+body.kp-lora .cap-sound{position:absolute;right:12px;top:12px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #9bbaad55;border-radius:50%;background:#102b36;color:#e8d8a8;cursor:pointer;z-index:2}
+.cap-sound svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cap-sound:focus-visible{outline:2px solid #f6df9d;outline-offset:3px}
+.is-guided-panel .cap-sound{animation:panel-magic-tap 1.1s ease-out;box-shadow:0 0 28px #e8d5a355}
+@keyframes panel-magic-tap{0%,100%{transform:scale(1)}35%{transform:scale(.88)}65%{transform:scale(1.08)}}
+.journey-finger-shape{display:block;position:absolute;left:-15px;top:-3px;font:38px/1 system-ui,sans-serif;color:#fff0c6;opacity:0;transform:translateY(8px) scale(.85);transition:opacity .3s ease,transform .4s cubic-bezier(.22,1,.36,1);text-shadow:0 0 14px #e8d5a355}
+html.journey-finger .journey-guide{background:transparent;box-shadow:none}
+html.journey-finger .journey-guide::after{opacity:0;animation:none}
+html.journey-finger .journey-finger-shape{opacity:1;transform:translateY(0) scale(1);animation:finger-gentle-tap .8s ease-out both}
+html.journey-finger .journey-mote{opacity:0}
+@keyframes finger-gentle-tap{0%{translate:0 8px}45%{translate:0 -3px}100%{translate:0 0}}
+.cap-title,.cap-body{transition:transform 1.3s cubic-bezier(.22,1,.36,1)}
+.is-invited .cap-title,.is-invited .cap-body{transform:translateX(12px)}
+.process-flow{display:block;width:100%;height:74px;margin:14px 0 18px;overflow:hidden;opacity:.65}
+.process-flow path{fill:none;stroke:#75bdb654;stroke-width:1.5}
+.process-flow text{fill:#aec7c4;font:9px system-ui,sans-serif;letter-spacing:.5px}
+.process-particle{fill:#a7e8dd;animation:process-particle-flow 6.6s linear infinite;animation-play-state:paused;opacity:0}
+.retained-particle{fill:#e3c58b}
+.is-process-visible .process-particle{animation-play-state:running}
+@keyframes process-particle-flow{0%{transform:translate(var(--sx),var(--sy));opacity:0}12%{opacity:.7}48%{transform:translate(var(--mx),var(--my));opacity:.7}88%{opacity:.6}100%{transform:translate(var(--ex),var(--ey));opacity:0}}
+html.motion-paused .process-particle{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.process-particle{animation:none;opacity:.5;transform:translate(var(--mx),var(--my))}.cap-title,.cap-body{transition:none}.is-invited .cap-title,.is-invited .cap-body{transform:none}.is-guided-panel .cap-sound,.journey-finger-shape{animation:none}}
+@media print{.cap-sound,.process-flow{display:none!important}}
