@@ -191,27 +191,41 @@
       return !best||distance<best.distance?{element:el,distance}:best;
     },null)?.element||null;
   }
+  const paceControl=document.getElementById('journey-reading-pace');
+  function readingTime(el,study=4000,whole=false){
+    if(whole)return window.KidneyJourneyPlayback.readingDuration(el.textContent,paceControl.value,study);
+    // Count the text visible at this stop, rather than charging every screen for the whole section.
+    const paragraphs=[...el.querySelectorAll('h1,h2,h3,p,summary,li')].filter(node=>!node.parentElement.closest('p,li,summary'));
+    let words=0;
+    paragraphs.forEach(node=>{
+      const r=node.getBoundingClientRect();
+      if(!r.width||!r.height||node.closest('[aria-hidden="true"]'))return;
+      const visible=Math.max(0,Math.min(r.bottom,innerHeight-120)-Math.max(r.top,115));
+      words+=node.textContent.trim().split(/\s+/).filter(Boolean).length*Math.min(1,visible/r.height);
+    });
+    return Math.max(8000,Math.ceil(words/(Number(paceControl.value)||200)*60000)+study);
+  }
   function buildStops(){
     const stops=[];
-    function addElement(el,label,dwell=6500){
-      stops.push({label,dwell,focusText:()=>featuredText(el),y:()=>sectionY(el),guidePoint:()=>{const r=el.getBoundingClientRect();return{x:Math.max(18,r.left+14),y:Math.max(133,Math.min(viewport()-135,r.top+35))};}});
+    function addElement(el,label,study=4000){
+      stops.push({label,dwell:()=>readingTime(el,el.matches('figure')?6500:study,el.matches('figure')),focusText:()=>featuredText(el),y:()=>sectionY(el),guidePoint:()=>{const r=el.getBoundingClientRect();return{x:Math.max(18,r.left+14),y:Math.max(133,Math.min(viewport()-135,r.top+35))};}});
     }
     const sections=[...document.querySelectorAll('main > section')];
     sections.forEach(section=>{
       if(section.classList.contains('origins')){
-        addElement(section.querySelector('.origins-intro')||section,'Development begins',7000);
-        acts.forEach((act,i)=>stops.push({label:names[i],dwell:22000,focusText:()=>act.querySelector('.act-copy')||act,y:()=>reading?sectionY(act):Math.max(0,arc.getBoundingClientRect().top+window.scrollY+(arc.offsetHeight-viewport())*i/4),guidePoint:()=>reading?{x:24,y:150}:organPoint(i)}));
+        addElement(section.querySelector('.origins-intro')||section,'Development begins',4000);
+        acts.forEach((act,i)=>stops.push({label:names[i],dwell:()=>readingTime(act,6500,true),focusText:()=>act.querySelector('.act-copy')||act,y:()=>reading?sectionY(act):Math.max(0,arc.getBoundingClientRect().top+window.scrollY+(arc.offsetHeight-viewport())*i/4),guidePoint:()=>reading?{x:24,y:150}:organPoint(i)}));
         const atlas=section.querySelector('.development-atlas');
-        if(atlas?.open)[...atlas.querySelectorAll('figure')].forEach((figure,i)=>addElement(figure,'Development plate '+(i+1),18000));
+        if(atlas?.open)[...atlas.querySelectorAll('figure')].forEach((figure,i)=>addElement(figure,'Development plate '+(i+1),6500));
         return;
       }
       const title=section.querySelector('h1,h2,h3')?.textContent.trim().replace(/\s+/g,' ')||'Further reading';
-      addElement(section,title,section.matches('.hero')?3500:6000);
+      addElement(section,title,4000);
       // Tall sections get additional reading positions; every card and lower paragraph is visited.
       const height=section.getBoundingClientRect().height,step=Math.max(260,viewport()*.65);
       for(let offset=step;offset<height-viewport()*.5;offset+=step){
         const position=offset;
-        stops.push({label:title,dwell:6000,focusText:()=>featuredText(section,position),y:()=>Math.min(maxScroll(),sectionY(section)+position),guidePoint:()=>({x:Math.max(20,section.getBoundingClientRect().left+28),y:155})});
+        stops.push({label:title,dwell:()=>readingTime(section),focusText:()=>featuredText(section,position),y:()=>Math.min(maxScroll(),sectionY(section)+position),guidePoint:()=>({x:Math.max(20,section.getBoundingClientRect().left+28),y:155})});
       }
     });
     const current=window.scrollY;
@@ -338,5 +352,24 @@
     if(document.hidden){cancelAnimationFrame(frame);frame=0;lastTime=0;stopPlayback();if(audio)audio.suspend();}
     else{if(audio&&sounding)audio.resume();schedule();}
   });
+  const languageControl=document.getElementById('development-language');
+  const translatedDescriptions=[...acts.map(act=>act.querySelector('.act-copy')),...document.querySelectorAll('.development-plates figcaption p')];
+  const originalDescriptions=translatedDescriptions.map(el=>[...el.childNodes].map(node=>node.cloneNode(true)));
+  function setDescriptionLanguage(){
+    stopPlayback();
+    const language=languageControl.value,copy=window.KidneyDevelopmentLanguages?.[language];
+    translatedDescriptions.forEach((el,index)=>{
+      el.replaceChildren();
+      if(copy){
+        el.appendChild(document.createTextNode(copy[index]+' '));
+        originalDescriptions[index].filter(node=>node.nodeType===1&&node.matches('a')).forEach(node=>el.appendChild(node.cloneNode(true)));
+        el.lang=language;
+      }else{originalDescriptions[index].forEach(node=>el.appendChild(node.cloneNode(true)));el.lang='en';}
+    });
+    document.getElementById('development-language-status').textContent='Development descriptions: '+languageControl.selectedOptions[0].textContent+'. Journey paused; press Resume journey when ready.';
+    schedule();
+  }
+  languageControl.addEventListener('change',setDescriptionLanguage);
+  paceControl.addEventListener('change',()=>{stopPlayback();document.getElementById('development-language-status').textContent='Reading pace updated. Resume the journey when ready.';});
   window.addEventListener('pageshow',schedule);schedule();
 })();
