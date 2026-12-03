@@ -179,16 +179,28 @@
     const p=svg.createSVGPoint();p.x=point.x;p.y=point.y;
     const matrix=path.getScreenCTM();return matrix?p.matrixTransform(matrix):{x:innerWidth*.3,y:viewport()*.4};
   }
+  function featuredText(section,offset=0){
+    const caption=section.matches('figure')?section.querySelector('figcaption'):null;
+    if(caption)return caption;
+    const target=sectionY(section)+offset+155;
+    const passages=[...section.querySelectorAll('h1,h2,h3,p,figcaption,summary,li')].filter(el=>{
+      const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&!el.closest('[aria-hidden="true"]');
+    });
+    return passages.reduce((best,el)=>{
+      const distance=Math.abs(el.getBoundingClientRect().top+scrollY-target);
+      return !best||distance<best.distance?{element:el,distance}:best;
+    },null)?.element||null;
+  }
   function buildStops(){
     const stops=[];
     function addElement(el,label,dwell=6500){
-      stops.push({label,dwell,focusElement:el,y:()=>sectionY(el),guidePoint:()=>{const r=el.getBoundingClientRect();return{x:Math.max(18,r.left+14),y:Math.max(133,Math.min(viewport()-135,r.top+35))};}});
+      stops.push({label,dwell,focusText:()=>featuredText(el),y:()=>sectionY(el),guidePoint:()=>{const r=el.getBoundingClientRect();return{x:Math.max(18,r.left+14),y:Math.max(133,Math.min(viewport()-135,r.top+35))};}});
     }
     const sections=[...document.querySelectorAll('main > section')];
     sections.forEach(section=>{
       if(section.classList.contains('origins')){
         addElement(section.querySelector('.origins-intro')||section,'Development begins',7000);
-        acts.forEach((act,i)=>stops.push({label:names[i],dwell:9000,y:()=>reading?sectionY(act):Math.max(0,arc.getBoundingClientRect().top+window.scrollY+(arc.offsetHeight-viewport())*i/4),guidePoint:()=>reading?{x:24,y:150}:organPoint(i)}));
+        acts.forEach((act,i)=>stops.push({label:names[i],dwell:9000,focusText:()=>act.querySelector('.act-copy')||act,y:()=>reading?sectionY(act):Math.max(0,arc.getBoundingClientRect().top+window.scrollY+(arc.offsetHeight-viewport())*i/4),guidePoint:()=>reading?{x:24,y:150}:organPoint(i)}));
         const atlas=section.querySelector('.development-atlas');
         if(atlas?.open)[...atlas.querySelectorAll('figure')].forEach((figure,i)=>addElement(figure,'Development plate '+(i+1),8000));
         return;
@@ -199,7 +211,7 @@
       const height=section.getBoundingClientRect().height,step=Math.max(260,viewport()*.65);
       for(let offset=step;offset<height-viewport()*.5;offset+=step){
         const position=offset;
-        stops.push({label:title,dwell:6000,y:()=>Math.min(maxScroll(),sectionY(section)+position),guidePoint:()=>({x:Math.max(20,section.getBoundingClientRect().left+28),y:155})});
+        stops.push({label:title,dwell:6000,focusText:()=>featuredText(section,position),y:()=>Math.min(maxScroll(),sectionY(section)+position),guidePoint:()=>({x:Math.max(20,section.getBoundingClientRect().left+28),y:155})});
       }
     });
     const current=window.scrollY;
@@ -243,17 +255,16 @@
         mote.element.style.transform='translate3d('+(mote.x+Math.sin(time/650+i)*i*.55).toFixed(2)+'px,'+(mote.y+Math.cos(time/800+i)*i*.55).toFixed(2)+'px,0)';
         previous=mote;
       });
-      // Highlight the indicated passage or anatomy without obscuring surrounding text.
-      let fx=x,fy=y,fw=Math.min(230,innerWidth-40),fh=165;
-      if(stop.focusElement){
-        const r=stop.focusElement.getBoundingClientRect();
-        const top=clamp(r.top,125,viewport()-210),bottom=clamp(r.bottom,top+80,viewport()-120);
-        fw=Math.min(innerWidth-36,r.width+24);fh=Math.min(viewport()-245,bottom-top+24);
-        fx=clamp(r.left+r.width/2,fw/2+18,innerWidth-fw/2-18);fy=top+(bottom-top)/2;
+      // The reading focus belongs to the featured text, independently of the orb's anatomy target.
+      const text=stop.focusText?.(),r=text?.getBoundingClientRect();
+      const visible=r&&r.width>0&&r.height>0&&r.bottom>115&&r.top<viewport()-120;
+      if(visible){
+        const left=Math.max(12,r.left-12),right=Math.min(innerWidth-12,r.right+12);
+        const top=Math.max(115,r.top-10),bottom=Math.min(viewport()-120,r.bottom+10);
+        focus.style.width=Math.max(0,right-left)+'px';focus.style.height=Math.max(0,bottom-top)+'px';
+        focus.style.transform='translate3d('+left.toFixed(2)+'px,'+top.toFixed(2)+'px,0)';
       }
-      focus.style.width=fw+'px';focus.style.height=fh+'px';
-      focus.style.transform='translate3d('+(fx-fw/2).toFixed(2)+'px,'+(fy-fh/2).toFixed(2)+'px,0)';
-      focus.style.setProperty('--focus-strength',String(.2+.8*ease));
+      focus.style.setProperty('--focus-strength',visible?String(.2+.8*ease):'0');
     }
   });
   playButton.addEventListener('click',()=>{
