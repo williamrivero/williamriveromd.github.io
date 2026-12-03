@@ -141,6 +141,11 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
            "financialAssistance": False, "phase3": PHASE_3_ENABLED, "optional": optional or {}, "buildCounts": json.loads((DATA_DIR / "build-counts.json").read_text())["services"],
            "subtitleFuture": SUBTITLE_FUTURE,
            "population": POPULATION_URL, "driveTime": DRIVE_TIME_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
+    cfg["cardScript"] = "/assets/" + fingerprint(ASSETS / "locator-card.js", True)[0]
+    cfg["phoneScript"] = "/assets/" + fingerprint(ASSETS / "locator-phone.js", True)[0]
+    cfg["populationScript"] = "/assets/" + fingerprint(ASSETS / "locator-population.js", True)[0]
+    cfg["driveScript"] = "/assets/" + fingerprint(ASSETS / "locator-drive.js", True)[0]
+    cfg["moreScript"] = "/assets/" + fingerprint(ASSETS / "locator-more.js", True)[0]
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
     hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
     if len(hospital_data) != 1:
@@ -338,6 +343,10 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     rendered = bw.shell("kidney-care/index.html", head, css_tags, app, tail)
     rendered = rendered.replace("<html ", '<html data-rc-wide="1" ', 1)
     rendered = rendered.replace("display=swap", "display=optional")
+    # Locator-only: system typography avoids font downloads and late text reflow.
+    rendered = re.sub(r'<link[^>]+(?:fonts.googleapis.com|fonts.gstatic.com)[^>]*>', '', rendered)
+    rendered = re.sub(r'(<script src="/assets/site-nav[^" ]*"(?![^>]*\bdefer\b))', r'\1 defer', rendered)
+    rendered = rendered.replace('</head>', '<style id="lc-critical-type">body,#lc-app,.lc-hero h1,.lc-hero .hx-title{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}</style></head>')
     rendered = patch_hero_wash.title(rendered, "kidney-care/index.html")
     return patch_hero_wash.patch(rendered, r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim")
 
@@ -355,6 +364,11 @@ def main():
     meta = dict(meta, count=len(payload["c"]))
     if payload.get("z"):
         meta["z"] = dict(meta["z"], transplant=sum(any(v.startswith("kt") for v in row.get("zp", [])) for row in payload["z"]), pd=sum("pd" in row.get("zp", []) for row in payload["z"]))
+    _, more_stale = fingerprint(ASSETS / "locator-more.js", check)
+    _, population_stale = fingerprint(ASSETS / "locator-population.js", check)
+    _, drive_stale = fingerprint(ASSETS / "locator-drive.js", check)
+    _, card_stale = fingerprint(ASSETS / "locator-card.js", check)
+    _, phone_stale = fingerprint(ASSETS / "locator-phone.js", check)
     js, s1 = fingerprint(ASSETS / "locator.js", check)
     css, s2 = fingerprint(ASSETS / "locator.css", check)
     transport_js, transport_stale = fingerprint(ASSETS / "locator-transport.js", check)
@@ -420,7 +434,7 @@ def main():
         optional["assist-local"]["nationalIndex"] = "/kidney-care/data/financial-assistance/" + name
         optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + sum(manifest.get("counts", {}).values())
     text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional)
-    stale = optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    stale = more_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)

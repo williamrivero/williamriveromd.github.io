@@ -17,6 +17,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, widt
  if(saved) w.localStorage.setItem('rcm-locator-centers',saved);
  if(storageThrows) Object.defineProperty(w,'localStorage',{get(){throw Error('Storage denied')}});
  const exports='window.testLocator={openHomeLookup,closeHomeLookup,boot,state,el,setTypes,openCard,closeCard,setExpanded,cardHtml,optionalCard,cardNextSteps,saveCenter,shareCenter,paintSaved,rememberList,restoreList,paintPopulation,initPopulation,setPopulationOn:value=>popOn=value,hiddenMatches,getMemory:()=>listMemory,geographicNames,compute,paintStatus};';
+ for (const chunk of ['card','population','drive']) w.eval(fs.readFileSync('assets/locator-'+chunk+'.js','utf8'));
  w.eval(source.slice(0,source.indexOf('  phoneDrawers();\n  fetch(CFG.data)'))+'  phoneDrawers();\n'+exports+'})();');
  w.testLocator.boot(structuredClone(core));
  return {dom,w,t:w.testLocator,jobs,frames,fetched,close(){observers.forEach(o=>o.disconnect());w.close()}};

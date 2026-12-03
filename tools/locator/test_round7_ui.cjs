@@ -6,18 +6,23 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const core=read('kidney-care/data/'+fs.readdirSync('kidney-care/data').find(n=>/^fdc\..*json$/.test(n)));
 const dom=new JSDOM(fs.readFileSync('kidney-care/index.html','utf8'),{url:'https://renalcarematters.com/kidney-care/?show=hd',runScripts:'outside-only',pretendToBeVisual:true});
 const w=dom.window,d=w.document,requests=[],idle=[],frames=[];
+const observers=[];const NativeObserver=w.MutationObserver;w.MutationObserver=class extends NativeObserver {constructor(fn){super(fn);observers.push(this)}};
 w.matchMedia=q=>({matches:q.includes('max-width'),addEventListener(){},addListener(){}});
 w.requestAnimationFrame=fn=>{frames.push(fn);return frames.length};w.cancelAnimationFrame=()=>{};
 w.requestIdleCallback=fn=>{idle.push(fn);return idle.length};w.cancelIdleCallback=()=>{};
 w.fetch=async url=>{requests.push(url);try {const data=read('.'+url);return {ok:true,json:async()=>structuredClone(data)}}catch(e){throw Error('Unexpected request '+url)}};
 const cfg=d.getElementById('lc-cfg');const conf=JSON.parse(cfg.textContent);conf.optional={};cfg.textContent=JSON.stringify(conf);
 const expose='window.testLocator={boot,state,el,setTypes,loadType,loadNeededRegions,neededRegions,loadDetails,decodeCompact,detailShard,normalizeOptional,licenseHtml,precText,cardHtml,optionalCard,hay,matches,compute,geojson,paintStatus,loadIndexes,initNHFRAbout,refreshListViewport,markerSvg,spriteTypes,getAll:()=>EVERY,getMeta:()=>compactMeta,setMap:m=>{map=m;mapReady=true;}};';
-w.eval(source.slice(0,source.indexOf('  phoneDrawers();\n  fetch(CFG.data)'))+'  phoneDrawers();\n'+expose+'})();');
+for (const chunk of ['card','population','drive']) w.eval(fs.readFileSync('assets/locator-'+chunk+'.js','utf8'));
+ w.eval(source.slice(0,source.indexOf('  phoneDrawers();\n  fetch(CFG.data)'))+'  phoneDrawers();\n'+expose+'})();');
 const t=w.testLocator,flush=async()=>{for(let i=0;i<12;i++)await new Promise(setImmediate)};
 (async()=>{
  t.boot(structuredClone(core));await flush();
  assert.equal(requests.length,0,'zero optional layer/index/manifest bytes before activation');
  assert(!d.getElementById('lc-more-services').open,'More services starts folded');
+ assert(!d.querySelector('#lc-more-services [data-type=hospitals]'),'extra controls are lazy');
+ w.eval(fs.readFileSync('assets/locator-more.js','utf8'));
+ const more=d.getElementById('lc-more-services');more.open=true;more.dispatchEvent(new w.Event('toggle'));await flush();
  assert(d.querySelector('#lc-more-services [data-type=hospitals]'));
  const names=['hospitals','laboratories','blood','ambulance'];
  for(const type of names){
@@ -83,5 +88,5 @@ const t=w.testLocator,flush=async()=>{for(let i=0;i<12;i++)await new Promise(set
   assert.equal(shapes.size,4,'shapes and letters distinguish services in '+theme);
  }
  console.log('PASS: Round 7 deferred bytes, regional budgets/cache/search, every nonempty detail shard, independent licensing, unmapped counts/map, drawer repaint, water list and four-theme glyph contrast.');
- w.close();
-})().catch(e=>{console.error(e);w.close();process.exitCode=1});
+ observers.forEach(o=>o.disconnect());w.close();
+})().catch(e=>{console.error(e);observers.forEach(o=>o.disconnect());w.close();process.exitCode=1});

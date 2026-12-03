@@ -30,12 +30,6 @@
 /assets/vendor/pdf-lib-1.17.1/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Find Kidney Care (Dec 2 2026): fingerprinted page script and styles (tools/locator/build_locator.py), the
-# fingerprinted clinic data (tools/locator/build_locator_data.py) and the vendored, version-named map libraries
-/assets/locator.*
-  Cache-Control: public, max-age=31536000, immutable
-/kidney-care/data/*
-  Cache-Control: public, max-age=31536000, immutable
 /assets/vendor/maplibre-gl-5.24.1/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/vendor/pmtiles-4.5.0/*
@@ -268,9 +262,175 @@
 /brand/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
+# Find Kidney Care: content-addressed data and assets are immutable.
+/assets/locator.*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/assets/locator-drawers.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/assets/locator-financial-assistance.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/assets/locator-hospital-context.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/kidney-care/data/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Mutable locator aliases: remove inherited cache values before revalidation.
+/assets/locator-card.js
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/locator-drawers.js
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/locator-financial-assistance.js
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/locator-hospital-context.js
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/locator-phone.js
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/locator-transport.js
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/locator.css
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/locator.js
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/ambulance/ambulance-compact.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/ambulance/ambulance-first.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/ambulance/ambulance-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/assist-local/assist-local-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/assist-local/assist-local.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/blood/blood-compact.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/blood/blood-first.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/blood/blood-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/build-counts.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/financial-assistance/manifest.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/gamot/gamot-compact.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/gamot/gamot-first.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/gamot/gamot-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/gamot/gamot.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/hospitals/hospitals-compact.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/hospitals/hospitals-first.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/hospitals/hospitals-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/kidney-lazy-manifest.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/laboratories/laboratories-compact.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/laboratories/laboratories-first.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/laboratories/laboratories-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/nhfr-counts.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/nhfr-kidney-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/nhfr-water-labs-about.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/tbdots/tbdots-compact.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/tbdots/tbdots-first.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/tbdots/tbdots-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/tbdots/tbdots.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/yakap/yakap-compact.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/yakap/yakap-first.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/yakap/yakap-index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/kidney-care/data/yakap/yakap.json
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+
 # Transport layer: fingerprinted module and a revalidated data manifest.
 /assets/locator-transport.*.js
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 /kidney-care/data/transport/manifest.json
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
+
+/assets/locator-card.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Locator opt-in UI chunks (Round 8).
+/assets/locator-drive.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/assets/locator-population.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/assets/locator-more.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/assets/locator-phone.*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/assets/locator-drive.js
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/locator-population.js
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate
+/assets/locator-more.js
+  ! Cache-Control
+  Cache-Control: public, max-age=300, must-revalidate

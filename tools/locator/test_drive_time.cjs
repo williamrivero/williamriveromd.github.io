@@ -11,7 +11,7 @@ const state = {selected:null};
 const map = {getLayer:id=>layers.get(id),getSource:id=>sources.get(id),addSource:(id,v)=>sources.set(id,v),
  addLayer:(v,before)=>{assert.equal(before,'clusters');layers.set(v.id,v);},removeLayer:id=>layers.delete(id),removeSource:id=>sources.delete(id),
  setFilter:(id,f)=>filters.set(id,f),setPaintProperty:(id,key,value)=>paints.set(id+key,value)};
-const context = {document,map,state,CFG:{driveTime:'https://tiles.renalcarematters.com/ph-drivetime-2026-12-03.pmtiles'},
+const context = {driveModule:null,document,map,state,CFG:{driveTime:'https://tiles.renalcarematters.com/ph-drivetime-2026-12-03.pmtiles'},
  window:{RCMLocator:{onLayers:fn=>{hook=fn;fn();}}}, $:id=>document.getElementById(id),
  el:{card:document.getElementById('card')},BYID:{approx:{q:'barangay'},exact:{_drivePrecision:'building'}},
  isDark:()=>document.documentElement.dataset.theme==='dark',topLayers:()=>top++,setOverlayCredit:(key,value)=>{assert.equal(key,'drive');credit=value;},measureExpanded:()=>{},
@@ -19,6 +19,8 @@ const context = {document,map,state,CFG:{driveTime:'https://tiles.renalcarematte
 const source = fs.readFileSync('assets/locator.js','utf8');
 vm.createContext(context);
 vm.runInContext(source.slice(source.indexOf('  // Drive-time archive'),source.indexOf('  // POPCEN overlay:')),context);
+context.window.RCMLocatorDrive=vm.runInNewContext(fs.readFileSync('assets/locator-drive.js','utf8')+';window.RCMLocatorDrive',{window:{},document});
+context.driveModule=context.window.RCMLocatorDrive(()=>context);
 context.initDriveTime();
 assert.equal(sources.size,0);assert.equal(layers.size,1);
 const toggle = document.getElementById('lc-drive-toggle');

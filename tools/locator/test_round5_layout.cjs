@@ -33,7 +33,7 @@ try {
  for(const p of ['hyphens','overflow-wrap','word-break'])assert.equal(value(chip,p,390),p==='hyphens'?'none':'normal');
  assert.equal(value(d.querySelector('.lc-quick'),'align-items',390),'center');
  const src=fs.readFileSync('assets/locator.js','utf8');
- for(const event of ['resize','orientationchange'])assert(src.includes(`addEventListener("${event}", measureSiteHeader)`));
- assert(src.includes('document.fonts.ready.then(measureSiteHeader)'));
+ assert(src.includes('new ResizeObserver(measureSiteHeader).observe(siteHeader)'));
+ assert(src.includes('if (!window.ResizeObserver) requestAnimationFrame(measureSiteHeader)'));
  console.log('PASS: Round 5 workspace bounds contracts, tablet replacement/restoration, measured header lifecycle, five stable chips and 44px targets.');
 }finally{dom.window.close()}

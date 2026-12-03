@@ -24,6 +24,17 @@ def build():
                               scope='Nationwide published service records; unique_facilities counts linked Centers rows')
     nhfr = DATA / 'nhfr-counts.json'
     if nhfr.exists(): services.update(read(nhfr)['services'])
+    # Counts-only startup must not fetch the combined kidney record payload.
+    fdc_files = list(DATA.glob('fdc.*.json'))
+    assert len(fdc_files) == 1, 'Expected one current FDC input'
+    kidney = read(fdc_files[0])
+    for kind in ('hd', 'pd', 'kt'):
+        rows = kidney['c'] if kind == 'hd' else [r for r in kidney['z']
+            if any(p == 'pd' if kind == 'pd' else p.startswith('kt') for p in r['zp'])]
+        services[kind] = dict(records=len(rows),
+            by_region=dict(sorted(Counter(r['r'] for r in rows).items())),
+            unmapped=sum(r.get('x') is None or r.get('y') is None for r in rows),
+            scope='Source service records; kidney types overlap and cannot be summed as unique facilities')
     services['tbdots']['copy'] = __import__('philhealth').COPY
     national = read(DATA / 'financial-assistance/manifest.json')
     pins = [f for s in national['shards'] for f in read(DATA / 'financial-assistance' / s['file'])['features']]

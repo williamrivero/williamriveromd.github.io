@@ -22,15 +22,17 @@ async function drawerClosed(w) {
   w.innerWidth=width;w.matchMedia=()=>({matches:true,addEventListener(){}});
   w.eval(atlas);d.dispatchEvent(new w.Event('DOMContentLoaded'));
   let boundsChecks=0;
-  t.setTestMap({getBounds:()=>({contains:()=>{boundsChecks++;return true;}})});
+  t.setTestMap({getSource:()=>null,getBounds:()=>({contains:()=>{boundsChecks++;return true;}})});
   const choices=types.map(type=>[type]).concat([['hd','yakap'],['hd','gamot'],['yakap','gamot']]);
   for(const choice of choices) for(const close of ['button','back','map']) for(let round=0;round<2;round++) {
    d.querySelector('#lc-tab-r').click();assert.equal(w.history.state.lcDrawer,true);
+   const queuedBefore=f.frames.length;
    if(choice.length===1) d.querySelector(`#lc-show [data-type="${choice[0]}"]`).parentElement.querySelector('.lc-linkbtn').click();
    else {
     t.setTypes([choice[0]],true);
     for(const type of choice.slice(1)) d.querySelector(`#lc-show [data-type="${type}"]`).click();
    }
+   if(f.frames.length>queuedBefore) f.frames.pop()();
    await tick(w);t.paintStatus();
    const before={count:d.getElementById('lc-count').textContent,list:d.getElementById('lc-list').innerHTML,features:JSON.stringify(t.geojson()),ids:t.state.results.map(c=>c.id).join(',')};
    assert(t.state.results.length>0,choice+' has results');

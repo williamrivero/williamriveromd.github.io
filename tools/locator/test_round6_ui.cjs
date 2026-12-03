@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),zlib=require('node:zlib');
 const {JSDOM}=require('jsdom');
 const source=fs.readFileSync('assets/locator.js','utf8'),css=fs.readFileSync('assets/locator.css','utf8');
-function fn(name){const a=source.indexOf('  function '+name+'(');assert(a>=0,name);return source.slice(a,source.indexOf('\n  }',a)+4);}
+function fn(name){const source= name==='publicContacts' ? fs.readFileSync('assets/locator-card.js','utf8').replace(/^    var \{[^\n]+\} = context\(\);$/gm,'') : fs.readFileSync('assets/locator.js','utf8');const a=source.indexOf('  function '+name+'(');assert(a>=0,name);return source.slice(a,source.indexOf('\n  }',a)+4);}
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const dom=new JSDOM('<html><body></body></html>');
 const colors=vm.runInNewContext("("+source.match(/var markerColors = (\{[^;]+\});/)[1]+")");
@@ -58,18 +58,19 @@ vm.runInContext(['decodeCompact','detailShard','loadDetails','hydrateDetails','s
  ctx.mergeServices();assert.equal(ctx.EVERY.length,8782);
  for(const [type,count] of [['yakap',4138],['gamot',3483],['tbdots',2097]])assert.equal(ctx.EVERY.reduce((n,c)=>n+((c.record_ids||{})[type]||[]).length,0),count);
  assert.equal(ctx.EVERY.filter(c=>ctx.services(c).length>1).length,875);
- assert(source.includes('t !== "tbdots" || state.tbdots'),'TB index stays deferred until TB activation');
+ assert(source.includes('return state[t] && !/^(hd|pd|kt)$/.test(t)'),'TB index stays deferred until TB activation');
  assert(source.includes('if (indexLoads[t]) return indexLoads[t]'),'newly activated indexes can load without repeating cached types');
  assert(!source.includes('c._pending && located(c)'),'approximate quick directions never use a town anchor');
  // Sprites register as map images at 2x; only a selected center creates one DOM marker.
  const images=new Map();ctx.iconLoad=null;ctx.map={hasImage:id=>images.has(id),addImage:(id,image,opts)=>images.set(id,{image,opts}),project:()=>({x:100,y:100})};
  ctx.Image=class {set src(value){this.url=value;queueMicrotask(()=>this.onload());}};
  await ctx.addIcons();assert.equal(images.size,ctx.spriteTypes(true).length*2);for(const i of images.values())assert.equal(i.opts.pixelRatio,3);
- let created=0,removed=0;ctx.selectedMarker=null;ctx.selectedElement=null;ctx.selectedOverlayId=null;ctx.mapReady=true;ctx.detailsExpanded=true;
+ let created=0,removed=0;ctx.selectedMarker=null;ctx.selectedElement=null;ctx.selectedOverlayId=null;ctx.mapReady=true;ctx.mapMoving=false;ctx.reduce=false;ctx.detailsExpanded=true;
  ctx.el={map:{clientWidth:400,clientHeight:300}};ctx.mapPadding=()=>({left:24,right:24,top:24,bottom:24});
  ctx.window={maplibregl:{Marker:class {constructor(){created++;}setLngLat(){return this;}addTo(){return this;}remove(){removed++;}}}};ctx.maplibregl=ctx.window.maplibregl;
  Object.defineProperty(dom.window.document,'hidden',{configurable:true,value:false});
  const selected=ctx.EVERY[0];ctx.BYID[selected.id]=selected;ctx.state.selected=selected.id;ctx.syncSelectedOverlay();ctx.syncSelectedOverlay();assert.equal(created,1);assert.equal(ctx.selectedElement.querySelectorAll('.lc-beacon').length,2);
+ dom.window.document.documentElement.setAttribute("data-shade","light");ctx.mapMoving=true;ctx.syncSelectedOverlay();assert(ctx.selectedElement.classList.contains('lc-marker-paused'),'moving pin pauses');ctx.mapMoving=false;ctx.syncSelectedOverlay();assert(!ctx.selectedElement.classList.contains('lc-marker-paused'),'stationary visible pin resumes');
  ctx.map.project=()=>({x:-10,y:100});ctx.syncSelectedOverlay();assert(ctx.selectedElement.hidden);assert(ctx.selectedElement.classList.contains('lc-marker-paused'));
  ctx.detailsExpanded=false;ctx.syncSelectedOverlay();assert.equal(removed,1);assert.equal(ctx.selectedMarker,null);
  console.log('PASS: all 192 detail shards, Generika, retry, facility identity, TB-only visibility, four themes, sprite budget, motion, opacity and every program URL.');dom.window.close();

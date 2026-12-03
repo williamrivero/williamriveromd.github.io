@@ -1,0 +1,161 @@
+/* Lazy facility details. No data or network requests at module evaluation. */
+window.RCMLocatorCard = function(context) {
+  var confirmationSerial = 0;
+  function cardNextSteps(c) {
+    var {services, esc} = context();
+    var notes = {hospitals:"Call ahead to confirm the department, referral requirements, appointment and available services.",laboratories:"Call ahead to confirm the requested tests, preparation, sample requirements and fees.",blood:"Call ahead to confirm the requested blood service, referral and requirements.",ambulance:"Call the provider to confirm coverage, availability and arrangements. This directory does not dispatch an ambulance.",tbdots:"Contact the center about TB screening, treatment and PhilHealth requirements before traveling.",hd:"Confirm the schedule and shift. Ask about hepatitis results, latest labs, your dialysis prescription, and PhilHealth or HMO requirements.",pd:"Ask about PD training, supplies, follow-up, and the documents needed for enrollment. Confirm the contracted package and coverage.",kt:"TB checks are part of transplant evaluation. Ask about nearby TB-DOTS screening and treatment. Ask about referral and work-up documents and the PhilHealth contract. Confirm the coordinator’s contact and appointment process.",yakap:"Contact the clinic about registration steps and available services. Bring identification and ask which registration documents are required.",gamot:"Confirm dispensing requirements and medicine availability. Ask which ID and prescription to bring.","assist-local":"Confirm requirements and residency rules before traveling. Requirements: " + (c.requirements || c.req || "Not published. Ask the office which documents to bring.")};
+    return '<section class="lc-grp lc-before"><h3><span aria-hidden="true">✓</span> Before you go</h3><ul>' + services(c).map(function(t) { return '<li>' + esc(notes[t]) + '</li>'; }).join("") + '</ul></section><div class="lc-tools" data-center="' + esc(c.id) + '"><button type="button" class="lc-btn" data-act="save-primary">Save as Primary</button><button type="button" class="lc-btn" data-act="save-backup">Save as Backup</button><button type="button" class="lc-linkbtn" data-act="connected">Connected help / Near this center</button></div>';
+  }
+  function shareCenter(c) {
+    var {services, displayName, allowedTypes, state, copy} = context();
+    var url = new URL(location.href); url.searchParams.set("c",c.id); url.searchParams.delete("card");
+    url.searchParams.set("show",Array.from(new Set(allowedTypes().filter(function(t) { return state[t]; }).concat(services(c)))).join(","));
+    var payload = {title:displayName(c),url:url.href};
+    if (navigator.share) { try { Promise.resolve(navigator.share(payload)).catch(function(error) { if (error.name !== "AbortError") copy(payload.url,"Link copied"); }); } catch (e) { copy(payload.url,"Link copied"); } }
+    else copy(payload.url,"Link copied");
+  }
+  function publicContacts(c) {
+    var {esc, safeLink} = context();
+    if (!c.public_contact_source_url || !c.public_contact_source_name || /google|maps\.app|goo\.gl/i.test(c.public_contact_source_url + c.public_contact_source_name)) return "";
+    return '<div class="lc-public-contacts">' + (c.public_website ? safeLink(c.public_website,"Website or social page") : "") + (c.public_phone ? '<p>Additional phone: ' + phoneHtml(phoneValue(c.public_phone,c)) + '</p>' : '') + (c.public_email ? '<p>Additional email: ' + esc(c.public_email) + '</p>' : '') + '<p>Contact source: ' + safeLink(c.public_contact_source_url,c.public_contact_source_name) + '</p></div>';
+  }
+  function listedDate(value) {
+    var text = String(value || "").trim(), m, y, month, day;
+    if ((m = /^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/.exec(text))) { y=+m[1]; month=+m[2]; day=+m[3]; }
+    else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text))) { y=+m[3]; month=+m[1]; day=+m[2]; }
+    else return null;
+    var date = new Date(Date.UTC(y,month-1,day));
+    return date.getUTCFullYear() === y && date.getUTCMonth() === month-1 && date.getUTCDate() === day ? date : null;
+  }
+  function listedStatus(expiry, today) {
+    var end = listedDate(expiry), now = today || new Date();
+    var current = typeof now === "string" ? listedDate(now) : new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
+    var days = end && current ? (end-current)/86400000 : null;
+    return {date:end ? end.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}) : String(expiry || ""), expired:days !== null && days < 0, due:days !== null && days >= 0 && days <= 60};
+  }
+  function confirmationChip(c, label, expiry, doh, today) {
+    var {META, ZMETA, typeMeta, esc, safeLink, displayName, copy} = context();
+    var status = listedStatus(expiry,today), meta = Object.assign({},typeMeta[c._type] || {},c._meta || {});
+    var sourceDate = doh ? c.license_source_date || c.nhfr_source_date || meta.export_date || (META.nhfr || {}).export_date : c.source_date || c.list_date || meta.published || meta.as_of || (c.z ? ZMETA : META).as_of;
+    var date = listedStatus(sourceDate).date || "date not published", id = "lc-confirm-" + (++confirmationSerial);
+    var title = status.expired ? "Listed " + (doh ? "DOH license" : "accreditation") + " ended " + status.date : label + (status.date ? " · " + status.date : "");
+    var data = contacts(c), name = esc(displayName(c));
+    var actions = data.phones.map(function(t) { return '<a class="lc-btn" href="tel:' + esc(t[1]) + '" aria-label="Call ' + name + '">Call ' + esc(t[0]) + '</a>'; }).join("") + data.emails.map(function(email) { return '<a class="lc-btn" href="mailto:' + esc(email) + '" aria-label="Email ' + name + '">Email</a>'; }).join("");
+    var copy = doh ? "DOH license list date: " + date + ". For DOH licensing, check with the DOH regional office. Call or email the facility to confirm its DOH license is current." : "PhilHealth publishes its compiled list about once a year (this one: " + date + "), so newer renewals may not show yet. Call or email the facility to confirm its accreditation is current. For DOH licensing, check with the DOH regional office.";
+    return '<div class="lc-confirm-chip' + (status.expired ? ' lc-confirm-caution' : '') + '"><span>' + esc(title) + '</span><button type="button" class="lc-confirm-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="' + esc((status.expired ? 'Ask the facility if renewed' : "Confirm it's current") + ': ' + label + ' at ' + displayName(c)) + '">' + (status.expired ? 'Ask the facility if renewed' : "Confirm it's current") + '</button><small class="lc-renewal">' + (status.due ? esc('Renewal due ' + status.date) : '') + '</small><div class="lc-confirm-popover" id="' + id + '" role="region" aria-label="Confirm current listing" hidden><button type="button" class="lc-btn lc-confirm-close">Close<span class="lc-sr-only"> current listing information</span></button><p>' + esc(copy) + '</p><div class="lc-confirm-actions">' + actions + '</div>' + safeLink("https://www.philhealth.gov.ph/partners/providers/facilities/accredited/","PhilHealth accreditation page") + safeLink("https://nhfr.doh.gov.ph/VActivefacilitiesList","DOH NHFR page") + '</div></div>';
+  }
+  function licenseHtml(c) {
+    var {NHFR_TYPES, services, TYPE_NAMES, zLabel} = context();
+    if (c._type === "assist-local") return "";
+    var licensed = c.doh_licensed === true || c.license_label === "DOH-licensed (NHFR)";
+    var covered = services(c).some(function(t) { return /^(hd|pd|kt|hospitals|laboratories|blood|ambulance)$/.test(t); });
+    var doh = !covered ? "" : licensed ? confirmationChip(c,"DOH-licensed (NHFR) · DOH license · License validity (as published)",c.license_validity,true) : '<p>DOH license: Not listed in this extract</p>';
+    var ph = c.philhealth_accredited === false || NHFR_TYPES.indexOf(c._type) >= 0 ? '<p>PhilHealth accreditation not listed</p>' : confirmationChip(c,c.z ? zLabel(c) : "PhilHealth-accredited" + (c._type ? ' · ' + TYPE_NAMES[c._type] : ''),c.accredited_until || (!c._type ? c.a : ''),false);
+    return '<div class="lc-license">' + doh + ph + '</div>';
+  }
+  function optionalCard(c) {
+    var {NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon} = context(); return editorialCard(c); }
+  function sectionHtml(title, icon, body, cls) {
+    return body ? '<section class="lc-grp ' + (cls || '') + '"><h3><span aria-hidden="true">' + icon + '</span> ' + title + '</h3>' + body + '</section>' : '';
+  }
+  function facilityType(c) {
+    var {NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon} = context(); return c._type === "assist-local" ? c._sub || "assist-local" : services(c)[0] || "hd"; }
+  function editorialHeader(c) {
+    var {esc, displayName, markerColors, markerSvg, badgesHtml} = context();
+    var type = facilityType(c); if (type === "hd" && c.g === "G") type = "hd-public"; var color = "var(--lc-marker-" + (markerColors[type] ? type : "hd") + ")";
+    return '<header class="lc-facility-header" style="--lc-type-color:' + color + '">' + markerSvg(type) + '<div><h2 class="lc-cn">' + esc(displayName(c)) + '</h2><p class="lc-locality">' + esc([c.m || c.c,c.r].filter(Boolean).join(' · ')) + '</p><div class="lc-badges">' + badgesHtml(c) + '</div>' + licenseHtml(c) + '</div></header>';
+  }
+  function editorialCard(c) {
+    var {META, ZMETA, typeMeta, services, esc, safeLink, displayName, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref} = context();
+    var data = contacts(c), meta = Object.assign({},typeMeta[c._type] || {},c._meta || {});
+    var descriptions = {hd:'In-center hemodialysis treatment.',pd:'Peritoneal dialysis training, supplies and follow-up.',kt:'Kidney transplant evaluation and care.',yakap:'YAKAP: primary care consultations, covered tests and referrals.',gamot:'GAMOT: covered outpatient medicines; confirm stock and dispensing requirements.',tbdots:'TB-DOTS: tuberculosis screening and treatment.',hospitals:'Hospital care; confirm the department and available services.',laboratories:'Clinical laboratory testing; confirm the requested tests and preparation.',blood:'Blood services; confirm availability and referral requirements.',ambulance:'Ambulance services; contact the provider to arrange transport.', 'assist-local':'Medical assistance; confirm eligibility, residency rules and required documents.'};
+    var precision = !located(c) ? 'Location not mapped' : buildingPin(c) ? 'Exact' : c.q === 'street' ? 'Street' : c.q === 'barangay' ? 'Barangay center' : 'Town center';
+    var contact = data.phones.map(function(t) { return '<p>' + phoneHtml(t) + '</p>'; }).join('') + data.emails.map(function(value) { return '<p>' + esc(value) + '</p>'; }).join('');
+    if (!data.phones.length && !(c.t || []).length && !c.phone && !c._pending) contact = '<p>Phone not published - use email or visit</p>' + contact;
+    var facts = [['Ownership',c.ownership || (c.sector === 'P' || c.g === 'P' ? 'Private' : c.sector === 'G' || c.g === 'G' ? 'Government' : c.sector)],['Bed capacity (as published)',c.bed_capacity],['Hours',c.hours],['Facility category',c.category || c.facility_type]];
+    var programs = services(c).map(function(t) { return '<p>' + esc(descriptions[t] || TYPE_NAMES[t]) + '</p>'; }).join('') + facts.filter(function(f) { return f[1]; }).map(function(f) { return '<p>' + f[0] + ': ' + esc(f[1]) + '</p>'; }).join('');
+    programs += services(c).filter(function(t) { return PROGRAM_URLS[t]; }).map(function(t) { return '<p>' + safeLink(PROGRAM_URLS[t], 'Program information · ' + TYPE_NAMES[t]) + '</p>'; }).join('');
+    if (c.z) programs += '<p>' + esc(zNote(c)) + '</p>';
+    if (c._type === 'assist-local') programs += '<p>' + esc(c.service_confirmed ? 'Published medical-assistance service.' : 'Office contact — assistance unconfirmed.') + '</p><p>Residency rules: ' + esc(c.eligibility || c.elig || 'Confirm eligibility with the office.') + '</p>';
+    if (c._type === 'assist-local') {
+      programs += '<p>Assistance programs may pause during election periods. Call ahead.</p>' + (c.service_url || c.svc_url || c.charter_url ? safeLink(c.service_url || c.svc_url || c.charter_url,'Service information') : '');
+      var cities = homeLookup.length ? homeLookup.map(function(row) { return row.lgu; }) : uniq(EVERY.filter(function(v) { return v._type === 'assist-local'; }),'m');
+      programs += '<label for="lc-home-city">Choose your city or municipality</label><select class="lc-sel" id="lc-home-city"><option value="">Choose your city or municipality</option>' + cities.map(function(city) { return '<option>' + esc(city) + '</option>'; }).join('') + '</select><div id="lc-home-results"></div>';
+    }
+    var source = c.source_url || meta.source_url || (c.z && ZMETA ? ZMETA.source : !c._type ? META.source : '');
+    var dates = [meta.published || meta.export_date,meta.extracted || meta.export_date,c.checked].filter(Boolean).join(' · ');
+    var provenance = (source ? safeLink(source,meta.source_name || meta.source || (c._type ? 'Published facility list' : 'PhilHealth list')) : '') + (dates ? ' · ' + esc(dates) : !c._type ? esc(c.z ? zSourceLine() : sourceLine()) : '');
+    provenance += [c.source_page ? 'Page: ' + c.source_page : '',c.source_record || c.source_number || c.source_row ? 'Entry: ' + (c.source_record || c.source_number || c.source_row) : ''].filter(Boolean).map(function(v) { return '<p>' + esc(v) + '</p>'; }).join('');
+    return '<div class="lc-cardtop"><button type="button" class="lc-back" data-act="back">✕ Close details</button></div>' + editorialHeader(c) + panelActions(c) +
+      '<section data-detail-id="' + esc(c.id) + '" class="lc-published-details"' + (c._type ? ' style="height:560px;overflow:auto;contain:layout"' : '') + '>' +
+      sectionHtml('Address','⌖','<p class="lc-addr">' + esc(directionsAddress(c)) + '</p><span class="lc-precision-chip">' + precision + '</span>' + approximateExplanation(c) + '<p class="lc-prec">' + esc(precText(c)) + '</p>' + exactAddressRequest(c)) +
+      (c._pending ? '<p role="status">Loading details</p>' : '') + sectionHtml('Contact','☎',contact + publicContacts(c)) + sectionHtml('Services/programs','✚',programs) +
+      cardNextSteps(c) + (c.k ? '<p>' + esc(c.k) + '</p>' : '') + (c.z && c.h ? '<div class="lc-hospital-context" id="lc-hospital-context"></div>' : '') +
+      '<div class="lc-expanded-context"></div>' + sectionHtml('Source & date','◷',provenance ? 'Published: ' + provenance : '', 'lc-src') + sectionHtml('Report a correction','✎','<a class="lc-btn" aria-label="Report a correction for ' + esc(displayName(c)) + '" href="' + esc(reportHref(c)) + '">Report a correction</a>') + '</section>';
+  }
+  function phoneValue(raw, c, dial) {
+    var original = String(raw || ""), local = original.match(/\s*(?:loc(?:al)?\.?|ext\.?|x)\s*[:.]?\s*(\d+(?:\s*[/,]\s*\d+)*)\s*$/i);
+    var main = local ? original.slice(0,local.index).trim() : original;
+    var normalized = window.normalizePhone ? window.normalizePhone(main, c.m || c.c, c.p) : {display:main, original:main};
+    var suffix = local ? ' · ' + (/[/,]/.test(local[1]) ? 'locals ' : 'local ') + local[1].replace(/\s*[/,]\s*/g, ', ') : '';
+    return [normalized.display + suffix, normalized.tel || String(local ? main : dial || main).replace(/[^+0-9]/g, ""), original];
+  }
+  function phoneHtml(t) {
+    var {esc} = context();
+    return '<span title="' + esc(t[2] || t[0]) + '">' + esc(t[0]) + '</span>' + (t[2] && t[2] !== t[0] ? '<small class="lc-phone-published">Published: ' + esc(t[2]) + '</small>' : '');
+  }
+  function dirLinks(c) {
+    var {displayName, buildingPin, directionsAddress, address} = context();
+    var label = displayName(c), addr = directionsAddress(c);
+    var withCoords = buildingPin(c), ll = c.y + "," + c.x;
+    return [["Google Maps", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(withCoords ? ll : label + ", " + addr)],
+      ["Apple Maps", "https://maps.apple.com/?q=" + encodeURIComponent(label) + "&address=" + encodeURIComponent(addr) + (withCoords ? "&ll=" + encodeURIComponent(ll) : "")],
+      ["Waze", "https://waze.com/ul?" + (withCoords ? "ll=" + encodeURIComponent(ll) : "q=" + encodeURIComponent(label + ", " + addr)) + "&navigate=yes"]];
+  }
+  function directionsChooser(c, compact) {
+    var {esc, displayName, buildingPin, directionsAddress, actionIcon} = context();
+    if (!directionsAddress(c) && !buildingPin(c)) return "";
+    return '<details class="lc-map-choice' + (compact ? ' lc-map-compact' : '') + '"><summary class="lc-btn lc-directions" data-testid="locator-details-directions" aria-label="Directions to ' + esc(displayName(c)) + '">' + actionIcon("directions") + (compact ? '' : ' Directions') + '</summary><div class="lc-map-options">' + dirLinks(c).map(function(d) {
+      return '<a class="lc-btn" data-map-choice="' + d[0] + '" href="' + esc(d[1]) + '" target="_blank" rel="noopener" aria-label="Open ' + d[0] + ' for ' + esc(displayName(c)) + '">' + d[0] + '</a>';
+    }).join("") + (buildingPin(c) ? '' : '<p class="lc-small">Opens a search in your maps app for this facility; check the result before you go.</p>') + '</div></details>';
+  }
+  function panelActions(c) {
+    var {esc, displayName, actionIcon} = context();
+    var data = contacts(c), name = esc(displayName(c));
+    return '<nav class="lc-panel-actions" aria-label="Center actions" data-center="' + esc(c.id) + '" data-panel-actions="' + esc(c.id) + '">' +
+      (data.phones.length ? '<a class="lc-btn lc-call" data-testid="locator-details-call" aria-label="Call ' + name + '" href="tel:' + esc(data.phones[0][1]) + '" title="' + esc(data.phones[0][0] + ' · Published: ' + data.phones[0][2]) + '">' + actionIcon("call") + ' Call</a>' : '') +
+      (data.phones.length > 1 ? '<details class="lc-more-numbers"><summary class="lc-btn" aria-label="More phone numbers for ' + name + '">' + actionIcon('call') + ' More numbers</summary>' + data.phones.slice(1).map(function(t) { return '<a class="lc-btn" aria-label="Call ' + name + ' at ' + esc(t[0]) + '" href="tel:' + esc(t[1]) + '">' + phoneHtml(t) + '</a>'; }).join('') + '</details>' : '') +
+      directionsChooser(c,false) + data.emails.map(function(email) { return '<a class="lc-btn" aria-label="Email ' + name + ' at ' + esc(email) + '" href="' + esc('mailto:' + email) + '">' + actionIcon("email") + ' Email</a>'; }).join('') +
+      '<button type="button" class="lc-btn" data-act="share" data-testid="locator-details-share" aria-label="Share ' + name + '">' + actionIcon("share") + ' Share</button></nav>';
+  }
+  function contactBlock(c) {
+    var {META, ZMETA, displayName, address, zLabel, fmtDate, SITE, today} = context();
+    var lines = [displayName(c), address(c)];
+    var ph = contacts(c).phones.map(function (t) { return t[0]; });
+    if (ph.length) lines.push("Phone: " + ph.join(" / "));
+    var em = (c.e || []).map(function (e) { return e[0]; });
+    if (em.length) lines.push("Email: " + em.join(" / "));
+    if (c.philhealth_accredited === false) { lines.push("DOH-licensed; PhilHealth accreditation not listed", SITE + "?c=" + c.id); return lines.join("\n"); }
+    if (c.z) {
+      lines.push(zLabel(c) + " (PhilHealth list as of " + fmtDate(ZMETA.as_of) + "). Ask for the Z Benefits coordinator.");
+      lines.push(SITE + "?c=" + c.id);
+      return lines.join("\n");
+    }
+    if (c.philhealth_accredited === false) { lines.push("DOH-licensed; PhilHealth accreditation not listed", SITE + "?c=" + c.id); return lines.join("\n"); }
+    lines.push(c.a < today
+      ? "PhilHealth-accredited freestanding dialysis clinic, listed through " + fmtDate(c.a) + "; renewal not yet shown (PhilHealth list as of " + fmtDate(META.as_of) + ")"
+      : "PhilHealth-accredited freestanding dialysis clinic until " + fmtDate(c.a) + " (PhilHealth list as of " + fmtDate(META.as_of) + ")");
+    lines.push(SITE + "?c=" + c.id);
+    return lines.join("\n");
+  }
+  function contacts(c) {
+    var phones = (c.t || []).map(function(t) { return [t[0],t[1]]; });
+    if (c.phone) String(c.phone).split(/\s*(?:;|\n|\/(?!\s*\d{1,4}(?:\s*[,/]|\s*$)))\s*/).forEach(function(v) { phones.push([v,v]); });
+    var seen = new Set();
+    phones = phones.map(function(t) { return phoneValue(t[0],c,t[1]); }).filter(function(t) { var n = String(t[1] || "").replace(/[^+0-9]/g, ""); if (!n || seen.has(n)) return false; seen.add(n); t[1] = n; return true; });
+    var emails = (c.e || []).filter(function(e) { return e[1]; }).map(function(e) { return e[0]; });
+    if (c.email) emails.push(c.email);
+    return {phones:phones, emails:Array.from(new Set(emails)).filter(function(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); })};
+  }
+  return {cardNextSteps, shareCenter, publicContacts, listedDate, listedStatus, confirmationChip, licenseHtml, optionalCard, sectionHtml, facilityType, editorialHeader, editorialCard, phoneValue, phoneHtml, dirLinks, directionsChooser, panelActions, contactBlock, contacts};
+};
