@@ -217,3 +217,9 @@ body.kp-lora .journey-tools .rcm-lf-main{width:44px;height:44px;padding:0!import
 body.kp-lora .journey-tools .rcm-lf-menu button{display:flex!important;gap:8px;align-items:center;min-width:160px;min-height:44px;padding:10px 12px!important;border-radius:10px;font-size:13px!important;text-align:left}
 body.kp-lora .journey-tools .rcm-lf-menu button b{color:#b6dace}
 @media(max-width:600px){.journey-tools{flex-wrap:wrap;justify-content:center}.journey-tools .rcm-lf-menu{right:-40px}}
+
+/* Native, server-rendered language control: visible without a widget loader. */
+.journey-tools .journey-language-native{display:block!important;position:relative;flex:none;margin:0 4px}
+body.kp-lora .journey-tools #development-language{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;appearance:auto;-webkit-appearance:menulist;width:72px;min-width:72px;min-height:44px;padding:8px 6px;border:1px solid #a58d56;border-radius:18px;background:#193746;color:#fff0bd;font:800 11px/1.4 Manrope,system-ui,sans-serif;cursor:pointer}
+.journey-tools #development-language:focus-visible{outline:2px solid #f3dfa2;outline-offset:2px}
+@media(max-width:760px){.journey-tools{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px)}}
