@@ -72,7 +72,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
  list.scrollTop=128;t.openCard(center.id);
  assert.equal(t.getMemory().scrollTop,128); assert.equal(w.history.state.lcList.q,'Cebu');
  for(const root of [t.el.card]) {
-  assert(root.querySelector('a.lc-call'));assert(root.querySelector('summary.lc-directions'));
+  assert(root.querySelector('.lc-call'));assert(root.querySelector('summary.lc-directions'));
   const precedes=(a,b)=>assert(a.compareDocumentPosition(b)&w.Node.DOCUMENT_POSITION_FOLLOWING);
   const name=root.querySelector('.lc-cn'), badges=root.querySelector('.lc-badges');
   assert(badges.querySelector('.lc-service'),'header includes all service badges');
@@ -89,7 +89,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
   assert.match(root.textContent,/Before you go/);assert.match(root.textContent,/hepatitis results/);
   assert(root.querySelector('[data-act="share"]'));assert(root.querySelector('[data-act="save-primary"]'));assert(root.querySelector('a[href^="mailto:"]'));
  }
- t.setExpanded(true); assert(d.getElementById('lc-expanded-dialog').querySelector('a.lc-call'));
+ t.setExpanded(true); assert(d.getElementById('lc-expanded-dialog').querySelector('.lc-call'));
  const modal=d.getElementById('lc-expanded-dialog');
  modal.insertAdjacentHTML('beforeend','<details id="focus-fold"><summary>Extra details</summary><button>Hidden action</button></details>');
  const summary=modal.querySelector('#focus-fold summary'), first=modal.querySelector('button');

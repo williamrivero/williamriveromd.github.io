@@ -19,7 +19,7 @@ try {
  assert(t.rowHtml(c).includes('tel:+63288073891'));
  root.innerHTML=t.cardHtml({...c,phone:'8807-3891; 8123-4567'});
  assert(root.querySelector('.lc-more-numbers').textContent.includes('+63 2 8123 4567'));
- assert.equal(root.querySelector('.lc-more-numbers a').getAttribute('href'),'tel:+63281234567');
+ assert.equal(root.querySelectorAll('.lc-more-numbers a')[1].getAttribute('href'),'tel:+63281234567');
  for(const [q,phrase] of [['street',"On F. Blumentritt Street; the exact building isn't marked."],['city_center',"Shown at the center of San Juan City; the exact location isn't published yet."]]) {
   root.innerHTML=t.cardHtml({...c,q});assert(root.textContent.includes(phrase));
  }

@@ -38,19 +38,26 @@ window.RCMLocatorCard = function(context) {
     var status = listedStatus(expiry,today), meta = Object.assign({},typeMeta[c._type] || {},c._meta || {});
     var sourceDate = doh ? c.license_source_date || c.nhfr_source_date || meta.export_date || (META.nhfr || {}).export_date : c.source_date || c.list_date || meta.published || meta.as_of || (c.z ? ZMETA : META).as_of;
     var date = listedStatus(sourceDate).date || "date not published", id = "lc-confirm-" + (++confirmationSerial);
-    var title = status.expired ? "Listed " + (doh ? "DOH license" : "accreditation") + " ended " + status.date : label + (status.date ? " · " + status.date : "");
+    var title = status.expired ? label + " · Listed " + (doh ? "DOH license" : "accreditation") + " ended " + status.date : label + (status.date ? " · " + (doh ? "valid " : "") + status.date : "");
     var data = contacts(c), name = esc(displayName(c));
     var actions = data.phones.map(function(t) { return '<a class="lc-btn" href="tel:' + esc(t[1]) + '" aria-label="Call ' + name + '">Call ' + esc(t[0]) + '</a>'; }).join("") + data.emails.map(function(email) { return '<a class="lc-btn" href="mailto:' + esc(email) + '" aria-label="Email ' + name + '">Email</a>'; }).join("");
-    var copy = doh ? "DOH license list date: " + date + ". For DOH licensing, check with the DOH regional office. Call or email the facility to confirm its DOH license is current." : "PhilHealth publishes its compiled list about once a year (this one: " + date + "), so newer renewals may not show yet. Call or email the facility to confirm its accreditation is current. For DOH licensing, check with the DOH regional office.";
-    return '<div class="lc-confirm-chip' + (status.expired ? ' lc-confirm-caution' : '') + '"><span>' + esc(title) + '</span><button type="button" class="lc-confirm-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="' + esc((status.expired ? 'Ask the facility if renewed' : "Confirm it's current") + ': ' + label + ' at ' + displayName(c)) + '">' + (status.expired ? 'Ask the facility if renewed' : "Confirm it's current") + '</button><small class="lc-renewal">' + (status.due ? esc('Renewal due ' + status.date) : '') + '</small><div class="lc-confirm-popover" id="' + id + '" role="region" aria-label="Confirm current listing" hidden><button type="button" class="lc-btn lc-confirm-close">Close<span class="lc-sr-only"> current listing information</span></button><p>' + esc(copy) + '</p><div class="lc-confirm-actions">' + actions + '</div>' + safeLink("https://www.philhealth.gov.ph/partners/providers/facilities/accredited/","PhilHealth accreditation page") + safeLink("https://nhfr.doh.gov.ph/VActivefacilitiesList","DOH NHFR page") + '</div></div>';
+    var copy = doh ? "DOH license, validity as published. DOH license list date: " + date + ". For DOH licensing, check with the DOH regional office. Call or email the facility to confirm its DOH license is current." : "PhilHealth publishes its compiled list about once a year (this one: " + date + "), so newer renewals may not show yet. Call or email the facility to confirm its accreditation is current. For DOH licensing, check with the DOH regional office.";
+    return '<div class="lc-confirm-chip' + (status.expired ? ' lc-confirm-caution' : '') + '"><span>' + esc(title) + (status.due ? ' <small class="lc-renewal">· Renewal due</small>' : '') + '</span><button type="button" class="lc-confirm-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="' + esc((status.expired ? 'Ask the facility if renewed' : "Confirm it's current") + ': ' + label + ' at ' + displayName(c)) + '">' + (status.expired ? 'Ask the facility if renewed' : "Confirm it's current") + '</button><div class="lc-confirm-popover" id="' + id + '" role="region" aria-label="Confirm current listing" hidden><button type="button" class="lc-btn lc-confirm-close">Close<span class="lc-sr-only"> current listing information</span></button><p>' + esc(copy) + '</p><div class="lc-confirm-actions">' + actions + '</div>' + safeLink("https://www.philhealth.gov.ph/partners/providers/facilities/accredited/","PhilHealth accreditation page") + safeLink("https://nhfr.doh.gov.ph/VActivefacilitiesList","DOH NHFR page") + '</div></div>';
   }
   function licenseHtml(c) {
     var {NHFR_TYPES, services, TYPE_NAMES, zLabel} = context();
     if (c._type === "assist-local") return "";
     var licensed = c.doh_licensed === true || c.license_label === "DOH-licensed (NHFR)";
     var covered = services(c).some(function(t) { return /^(hd|pd|kt|hospitals|laboratories|blood|ambulance)$/.test(t); });
-    var doh = !covered ? "" : licensed ? confirmationChip(c,"DOH-licensed (NHFR) · DOH license · License validity (as published)",c.license_validity,true) : '<p>DOH license: Not listed in this extract</p>';
-    var ph = c.philhealth_accredited === false || NHFR_TYPES.indexOf(c._type) >= 0 ? '<p>PhilHealth accreditation not listed</p>' : confirmationChip(c,c.z ? zLabel(c) : "PhilHealth-accredited" + (c._type ? ' · ' + TYPE_NAMES[c._type] : ''),c.accredited_until || (!c._type ? c.a : ''),false);
+    var doh = !covered ? "" : licensed ? confirmationChip(c,"DOH-licensed (NHFR)",c.license_validity,true) : '<p>DOH license: Not listed in this extract</p>';
+    var records = [c].concat(c._optional || [], c._zRecord ? [c._zRecord] : []);
+    var ph = services(c).filter(function(t) { return /^(hd|pd|kt|yakap|gamot|tbdots)$/.test(t); }).map(function(t) {
+      var record = records.find(function(r) { return r._type === t || !r._type && (t === 'hd' && !r.z || r.z && (t === 'pd' || t === 'kt')); });
+      if (!record) return confirmationChip(Object.assign({},c,{source_date:'',accredited_until:''}), 'PhilHealth · ' + TYPE_NAMES[t] + ' · Expiry not published', '', false);
+      if (record.philhealth_accredited === false) return '<p>PhilHealth accreditation not listed · ' + TYPE_NAMES[t] + '</p>';
+      return confirmationChip(record, 'PhilHealth-accredited · ' + TYPE_NAMES[t], record.accredited_until || (!record._type ? record.a : '') || '', false);
+    }).join('');
+    if (!ph && (c.philhealth_accredited === false || NHFR_TYPES.indexOf(c._type) >= 0)) ph = '<p>PhilHealth accreditation not listed</p>';
     return '<div class="lc-license">' + doh + ph + '</div>';
   }
   function optionalCard(c) {
@@ -63,7 +70,7 @@ window.RCMLocatorCard = function(context) {
   function editorialHeader(c) {
     var {esc, displayName, markerColors, markerSvg, badgesHtml} = context();
     var type = facilityType(c); if (type === "hd" && c.g === "G") type = "hd-public"; var color = "var(--lc-marker-" + (markerColors[type] ? type : "hd") + ")";
-    return '<header class="lc-facility-header" style="--lc-type-color:' + color + '">' + markerSvg(type) + '<div><h2 class="lc-cn">' + esc(displayName(c)) + '</h2><p class="lc-locality">' + esc([c.m || c.c,c.r].filter(Boolean).join(' · ')) + '</p><div class="lc-badges">' + badgesHtml(c) + '</div>' + licenseHtml(c) + '</div></header>';
+    return '<header class="lc-facility-header" style="--lc-type-color:' + color + '">' + markerSvg(type) + '<div><h2 class="lc-cn">' + esc(displayName(c)) + '</h2><p class="lc-locality">' + esc([c.m || c.c,c.r].filter(Boolean).join(' · ')) + '</p><div class="lc-badges">' + badgesHtml(c) + '</div>' + '</div></header>';
   }
   function editorialCard(c) {
     var {META, ZMETA, typeMeta, services, esc, safeLink, displayName, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref} = context();
@@ -86,7 +93,7 @@ window.RCMLocatorCard = function(context) {
     var dates = [meta.published || meta.export_date,meta.extracted || meta.export_date,c.checked].filter(Boolean).join(' · ');
     var provenance = (source ? safeLink(source,meta.source_name || meta.source || (c._type ? 'Published facility list' : 'PhilHealth list')) : '') + (dates ? ' · ' + esc(dates) : !c._type ? esc(c.z ? zSourceLine() : sourceLine()) : '');
     provenance += [c.source_page ? 'Page: ' + c.source_page : '',c.source_record || c.source_number || c.source_row ? 'Entry: ' + (c.source_record || c.source_number || c.source_row) : ''].filter(Boolean).map(function(v) { return '<p>' + esc(v) + '</p>'; }).join('');
-    return '<div class="lc-cardtop"><button type="button" class="lc-back" data-act="back">✕ Close details</button></div>' + editorialHeader(c) + panelActions(c) +
+    return '<div class="lc-cardtop"><button type="button" class="lc-back" data-act="back">✕ Close details</button></div>' + editorialHeader(c) + panelActions(c) + licenseHtml(c) +
       '<section data-detail-id="' + esc(c.id) + '" class="lc-published-details"' + (c._type ? ' style="height:560px;overflow:auto;contain:layout"' : '') + '>' +
       sectionHtml('Address','⌖','<p class="lc-addr">' + esc(directionsAddress(c)) + '</p><span class="lc-precision-chip">' + precision + '</span>' + approximateExplanation(c) + '<p class="lc-prec">' + esc(precText(c)) + '</p>' + exactAddressRequest(c)) +
       (c._pending ? '<p role="status">Loading details</p>' : '') + sectionHtml('Contact','☎',contact + publicContacts(c)) + sectionHtml('Services/programs','✚',programs) +
@@ -123,9 +130,9 @@ window.RCMLocatorCard = function(context) {
     var {esc, displayName, actionIcon} = context();
     var data = contacts(c), name = esc(displayName(c));
     return '<nav class="lc-panel-actions" aria-label="Center actions" data-center="' + esc(c.id) + '" data-panel-actions="' + esc(c.id) + '">' +
-      (data.phones.length ? '<a class="lc-btn lc-call" data-testid="locator-details-call" aria-label="Call ' + name + '" href="tel:' + esc(data.phones[0][1]) + '" title="' + esc(data.phones[0][0] + ' · Published: ' + data.phones[0][2]) + '">' + actionIcon("call") + ' Call</a>' : '') +
-      (data.phones.length > 1 ? '<details class="lc-more-numbers"><summary class="lc-btn" aria-label="More phone numbers for ' + name + '">' + actionIcon('call') + ' More numbers</summary>' + data.phones.slice(1).map(function(t) { return '<a class="lc-btn" aria-label="Call ' + name + ' at ' + esc(t[0]) + '" href="tel:' + esc(t[1]) + '">' + phoneHtml(t) + '</a>'; }).join('') + '</details>' : '') +
-      directionsChooser(c,false) + data.emails.map(function(email) { return '<a class="lc-btn" aria-label="Email ' + name + ' at ' + esc(email) + '" href="' + esc('mailto:' + email) + '">' + actionIcon("email") + ' Email</a>'; }).join('') +
+      (data.phones.length === 1 ? '<a class="lc-btn lc-call" data-testid="locator-details-call" aria-label="Call ' + name + '" href="tel:' + esc(data.phones[0][1]) + '" title="' + esc(data.phones[0][0] + ' · Published: ' + data.phones[0][2]) + '">' + actionIcon("call") + ' Call</a>' : '') +
+      (data.phones.length > 1 ? '<details class="lc-more-numbers"><summary class="lc-btn lc-call" data-testid="locator-details-call" aria-label="Choose a phone number to call ' + name + '">' + actionIcon('call') + ' Call <span aria-hidden="true">⌄</span></summary><div class="lc-map-options">' + data.phones.map(function(t) { return '<a class="lc-btn" aria-label="Call ' + name + ' at ' + esc(t[0]) + '" href="tel:' + esc(t[1]) + '">' + phoneHtml(t) + '</a>'; }).join('') + '</div></details>' : '') +
+      directionsChooser(c,false) + data.emails.slice(0,1).map(function(email) { return '<a class="lc-btn" aria-label="Email ' + name + ' at ' + esc(email) + '" href="' + esc('mailto:' + email) + '">' + actionIcon("email") + ' Email</a>'; }).join('') +
       '<button type="button" class="lc-btn" data-act="share" data-testid="locator-details-share" aria-label="Share ' + name + '">' + actionIcon("share") + ' Share</button></nav>';
   }
   function contactBlock(c) {

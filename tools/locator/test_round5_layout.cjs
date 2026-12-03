@@ -7,6 +7,8 @@ try {
  function rules(list,width){return [...list].flatMap(r=>{
   if(!r.media)return r.selectorText?[r]:[];
   if(/print|prefers-reduced-motion/.test(r.media.mediaText))return [];
+  // These existing workspace assertions describe landscape; portrait has overlays.
+  if(/orientation:portrait/.test(r.media.mediaText))return [];
   return [...r.media.mediaText.matchAll(/(min|max)-width:\s*(\d+)px/g)].every(([,k,n])=>k==='min'?width>=+n:width<=+n)?rules(r.cssRules,width):[];
  });}
  function value(node,prop,width){let result='';for(const r of rules(style.sheet.cssRules,width))if(node.matches(r.selectorText)&&r.style.getPropertyValue(prop))result=r.style.getPropertyValue(prop);return result;}

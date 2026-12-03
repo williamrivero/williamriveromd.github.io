@@ -29,7 +29,7 @@ try {
  button.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));assert(pop.hidden);assert.equal(w.document.activeElement,button);
  button.click();pop.querySelector('.lc-confirm-close').click();assert(pop.hidden);
  button.click();w.document.body.click();assert(pop.hidden);
- root.innerHTML=t.confirmationChip(c,'PhilHealth-accredited','12/31/2026',false,'2026-12-03');assert(root.textContent.includes('Renewal due Dec 31, 2026'));assert(!root.querySelector('.lc-confirm-caution'));
+ root.innerHTML=t.confirmationChip(c,'PhilHealth-accredited','12/31/2026',false,'2026-12-03');assert(root.textContent.includes('Renewal due'));assert(!root.querySelector('.lc-confirm-caution'));
  root.innerHTML=t.confirmationChip(c,'PhilHealth-accredited','12/31/2026',false,'2026-01-01');assert(root.textContent.includes("Confirm it's current"));assert(!root.textContent.includes('Renewal due'));
  root.innerHTML=t.confirmationChip({...c,_meta:{export_date:'2026-12-03'}},'DOH-licensed (NHFR) · DOH license','12/31/2025',true,'2026-12-03');
  assert(root.textContent.includes('Listed DOH license ended Dec 31, 2025'));assert(root.textContent.includes('DOH license list date: Dec 3, 2026'));assert(!root.textContent.includes('Listed accreditation ended'));

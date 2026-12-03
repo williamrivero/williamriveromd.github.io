@@ -109,3 +109,104 @@ No builders/data files, emitted HTML/fingerprinted bundles, cache rules,
 sitemap/patch scripts, other worktrees, commits or pushes were changed by this
 follow-up. Generated-page adoption remains pending the authorized build stage;
 existing Round 8 source chunk changes likewise require that stage.
+
+## Real iPad follow-up: UI source
+
+Items 1–6 of the December 3 addendum are implemented in the locator sources and
+page template. Center identity is compact, actions precede program disclosures,
+and merged program records supply their own accreditation expiry/confirmation.
+Supported full screen targets `#lc-app`; rotation and breakpoint changes refresh
+drawers and map size. Portrait tablets keep the list beside the map, with Filters
+behind its tab. Narrow search occupies its own row; the journey strip scrolls
+with an edge fade. Counts say “not on map,” More filters uses full-width short
+choices, and the population key is collapsed by default. In portrait the key
+lives in Filters outside the map. No new motion or asynchronous geometry restore
+was added; existing theme tokens and reduced-motion rules remain in use.
+
+Stable `data-testid` values: `locator-search-row`, `locator-title-row`,
+`locator-count-note`, `locator-pop-legend`, `locator-map`, `locator-filters`,
+`locator-index`. Primary selectors: `.lc-facility-header`, `.lc-panel-actions`,
+`.lc-license`, `#lc-fullscreen`, `.lc-portrait-tablet`, `#lc-pop-map-legend`.
+New tests: `test_round8_ipad.cjs` exercises full-screen entry/exit support,
+rotation cycles with panel state, per-program dates, and source layout contracts.
+The Round 7 count assertion now expects the required shorter wording.
+
+The separate visual regression harness (item 7), physical device geometry,
+performance numbers, and CLS measurement are not part of this source-only run.
+No browser, builder, data edit, generated-page/bundle refresh, sitemap/patch
+script, commit, or push was performed. Publication requires the later authorized
+build stage to adopt the template and fingerprinted sources.
+
+## iPad harness follow-up: portrait width and title wrapping
+
+Portrait tablets now share a `min(340px,40vw)` column between Centers and the
+replacing center details panel. Filters hides Centers while open; layout events
+still close drawers on rotation. Both layout and drawer handlers listen for
+visualViewport resize. Landscape drawer widths remain unchanged.
+At 1180 px and below the heading and prompt occupy the first header row;
+five complete journey chips occupy a separate horizontal scrolling row without
+a fade masking their text. Header height reserves the second row before paint.
+Search now says “Search city, province or clinic”; municipality choices say
+“Pick a region first” and “All cities / towns.” Full-width select styling uses
+compact text and reserves arrow space in all themes.
+Source/JSDOM tests cover the width formulas, shared details width, header grid,
+nonshrinking chips, exclusive Centers/Filters visibility and visualViewport
+rotation. Physical text fit and map geometry await the external WebKit harness.
+No browser, builder, data edit, generated bundle refresh, commit or push ran.
+Validation: all 28 `tools/locator/test_*.cjs` passed with
+`NODE_PATH=/tmp/locator-perf/node_modules`; the targeted iPad test also passed
+again after the final header adjustment. `git diff --check` passed.
+
+
+## iPad harness follow-up: full-width portrait map
+
+Supersedes the portrait column layout described above. At portrait widths up to
+1180 px (including every portrait width at or below 900 px), CSS reserves the
+entire workspace for the map before hydration. Centers and Filters are exclusive
+left overlays, with the existing pull tabs; expanded details replaces Centers
+with the same `min(340px,42vw)` border-box width, including padding. No drawer or
+details state allocates a grid track. Rotation retains the existing landscape
+layout and reapplies drawer state on returning to portrait.
+
+The portrait scrim no longer intercepts map gestures. Navigation and full screen
+stay on the uncovered right side, with 44 px controls; selection padding accounts
+for either drawer or expanded details. Existing theme tokens supply overlay
+colors. The portrait geometry does not depend on deferred classes or animation.
+
+Source/CSSOM tests cover full-width map positioning, shared border-box drawer
+bounds, controls, map padding, and exclusive drawer lifecycle through rotation
+with details open/closed. Physical WebKit rectangles and CLS require the user's
+external harness; no browser or builder is run here. Generated HTML/bundles are
+not refreshed by this follow-up.
+
+Validation: all 29 `tools/locator/test_*.cjs` pass with
+`NODE_PATH=/tmp/locator-perf/node_modules` (the Round 5 test now excludes portrait
+media from its landscape assertions). The Round 5 and iPad tests passed again
+after the final 44 px quick-start and wrapping action-grid adjustments.
+`git diff --check` passes. No data, builder, generated asset, browser, sitemap,
+patch script, commit, push, branch switch, or other worktree changes were made.
+
+## Details-panel screenshot follow-up
+
+The close control is absolutely positioned in the compact sticky header with a
+44 px target and reserved text padding; it no longer owns a row. The expanded
+portrait panel drops its former 56 px top padding. Actions use four equal tracks
+on iPad and two equal tracks on iPhone, with unbroken labels and compact icons.
+Phone details use the full available panel width. Multiple phone numbers share
+one Call chooser with a chevron and an absolutely positioned menu, including the
+primary number; additional email addresses remain in Contact. Opening contact
+and confirmation menus does not allocate layout space.
+
+License rows retain each program's dates and confirmation control. The DOH row
+says “DOH-licensed (NHFR) · valid <date>”; validity-as-published context lives in
+the disclosure. Renewal due appears inline without repeating the expiry date.
+Confirmation tags share the row when space permits and wrap below otherwise.
+All interactive targets retain a 44 px minimum and existing theme tokens.
+
+Validation: all 28 top-level `tools/locator/test_*.cjs` pass with
+`NODE_PATH=/tmp/locator-perf/node_modules`, including updated Call chooser and
+license-copy assertions and new CSSOM/DOM regression coverage in the iPad test.
+The nested financial-assistance layer test also passes. JavaScript syntax and
+`git diff --check` pass. No browser/device geometry or CLS measurement was run.
+No builder, generated-file refresh, data edit, sitemap/patch script, commit,
+push, branch switch, or other worktree access was performed for this follow-up.

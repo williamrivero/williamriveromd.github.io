@@ -239,7 +239,7 @@
   // Touch tablets get the drawers at any width (Nov 30 2026, Dr. Rivero: on a tablet "the panels are able to scroll vertically
   // without any anchors"): a pinned side panel that scrolls on its own drifts and paints badly in iPad Safari, and an
   // iPad Pro is wider than the 1180 px breakpoint. A drawer is fixed to the screen edge, so it is always anchored.
-  function mq() { if (CONF.phoneOnly) return window.matchMedia('(max-width:640px)').matches; if (LOCATOR) return window.matchMedia('(max-width:819px)').matches; return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
+  function mq() { if (CONF.phoneOnly) return window.matchMedia('(max-width:640px)').matches; if (LOCATOR) return window.matchMedia('(max-width:819px)').matches || innerWidth <= 1180 && innerHeight > innerWidth; return window.matchMedia('(max-width:' + CONF.bp + 'px), (pointer:coarse) and (hover:none) and (max-width:1440px)').matches; }
   function closeAll(passive) { if (LOCATOR && passive !== true && history.state && history.state.lcDrawer) { history.back(); } Object.keys(sides).forEach(function (k) { var s = sides[k]; if (s.el) s.el.classList.remove('atl-open'); s.tab.setAttribute('aria-expanded', 'false'); s.pb.setAttribute('aria-expanded', 'false'); }); if (scrim) scrim.classList.remove('atl-open'); if (xbtn) xbtn.className = 'atl-x'; H.classList.remove('atl-lock'); syncFocusState(); if (opener) { var target = opener; opener = null; if (target.isConnected) target.focus(); } }
   function open(k, selection) {
     var s = sides[k]; if (!s || !s.on) return; var trigger = D.activeElement; closeAll(true); opener = trigger && trigger !== D.body ? trigger : s.tab;
@@ -269,7 +269,8 @@
   // observer re-checks at most once per frame.
   function set(el, c, on) { if (el && el.classList.contains(c) !== on) el.classList.toggle(c, on); }
   function apply() {
-    var small = mq();
+    var portrait = LOCATOR && innerWidth <= 1180 && innerHeight > innerWidth;
+    var small = mq() || portrait;
     Object.keys(sides).forEach(function (k) {
       var s = sides[k], el = D.querySelector(s.sel);
       var want = !!el && small && (k === 'l' || !CONF.rOk || CONF.rOk());
@@ -323,6 +324,9 @@
       setTimeout(closeAll, 140);
     });
     window.addEventListener('resize', later);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', later);
+    window.addEventListener('orientationchange', later);
+    window.addEventListener('lc:layout', function() { closeAll(true); later(); });
     ['(pointer:coarse)', '(hover:none)'].forEach(function (q) { var m = window.matchMedia(q); if (m.addEventListener) m.addEventListener('change', later); });
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(later).observe(r, { attributes: true, attributeFilter: ['class'] }); });

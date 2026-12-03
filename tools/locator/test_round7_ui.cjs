@@ -41,7 +41,7 @@ const t=w.testLocator,flush=async()=>{for(let i=0;i<12;i++)await new Promise(set
    const shard=t.detailShard(c.id);if(sampled.has(shard))continue;sampled.add(shard);
    const normalized=t.normalizeOptional(c,type);await t.loadDetails(normalized);
    assert(!normalized._pending);assert(t.licenseHtml(normalized).includes('DOH-licensed (NHFR)'));
-   assert(t.licenseHtml(normalized).includes('License validity (as published)'));
+   assert(t.licenseHtml(normalized).includes('DOH license, validity as published'));
    assert(t.licenseHtml(normalized).includes('PhilHealth accreditation not listed'));
    if(type==='hospitals'){const html=t.optionalCard(normalized);assert(html.includes('Bed capacity'));assert(html.includes('Ownership'));}
   }
@@ -69,7 +69,7 @@ const t=w.testLocator,flush=async()=>{for(let i=0;i<12;i++)await new Promise(set
  assert(unmapped);t.state.q=unmapped.n;await t.loadIndexes();await flush();t.compute();
  const listed=t.state.results.find(c=>c.id===unmapped.id);assert(listed,'unmapped row searchable');
  assert.equal(t.precText(listed),'Location not mapped');assert(!t.geojson().features.some(f=>f.properties.id===unmapped.id));
- assert(d.getElementById('lc-count').textContent.includes('location not mapped'));
+ assert(d.getElementById('lc-count').textContent.includes('not on map'));
  const nhfrHD=core.c.find(c=>c.philhealth_accredited===false);assert(nhfrHD);
  const hd=t.cardHtml(nhfrHD);assert(hd.includes('DOH-licensed (NHFR)'));assert(hd.includes('PhilHealth accreditation not listed'));assert(!hd.includes('PhilHealth-accredited until'));
  assert.equal(t.precText({q:'barangay',x:121,y:14,source_kind:'nhfr'}),'Approximate: barangay center. Call ahead to confirm the address.');

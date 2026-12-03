@@ -196,7 +196,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
 <div class="w-tag">CONNECT &middot; KIDNEY CARE FINDER</div>
 <h1>Find Kidney <em>Care</em></h1>
-<div class="lc-quick" role="group" aria-label="What do you need?"><span>What do you need?</span>{quick_starts}</div>
+<div class="lc-quick" data-testid="locator-title-row" role="group" aria-label="What do you need?"><span>What do you need?</span><div class="lc-quick-chips">{quick_starts}</div></div>
 <script id="lc-quick-start">(function(){{var g=document.querySelector(".lc-quick");window.lcQuickStart=function(e){{var b=e.target.closest("[data-journey]");if(!b||!g.contains(b))return;e.preventDefault();e.stopImmediatePropagation();window.lcQueuedJourney=b.dataset.journey;g.querySelectorAll("button").forEach(function(x){{x.setAttribute("aria-pressed",String(x===b));x.setAttribute("aria-busy",String(x===b));}});var u=new URL(location.href);u.searchParams.set("show",{{dialysis:"hd,pd",travel:"hd",primary:"yakap,gamot,tbdots",financial:"assist-local",transplant:"kt"}}[b.dataset.journey]);history.replaceState(history.state,"",u.pathname+u.search+u.hash);}};g.addEventListener("click",window.lcQuickStart,true);}})();</script>
 <p class="w-lead">{SUBTITLE}</p>
 <script>(function(){{if(new URLSearchParams(location.search).get("card") === "1") document.documentElement.classList.add("lc-card-link"); var preview = /(?:^|\\.)pages\\.dev$/.test(location.hostname) || /^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname); if(preview) document.currentScript.previousElementSibling.textContent = {json.dumps(SUBTITLE_FUTURE)}; if(location.hostname !== "renalcarematters.com" && location.hostname !== "www.renalcarematters.com" && (preview || new URLSearchParams(location.search).get("fa") === "1")) document.documentElement.classList.add("lc-fa-enabled");}})();</script>
@@ -223,10 +223,10 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 <div class="lc-workspace"><script>(function(){{var h=document.querySelector(".site-header");if(h)document.documentElement.style.setProperty("--lc-header-height",h.getBoundingClientRect().height+"px");}})();</script>
 {hero}
 <div class="lc-app" id="lc-app">
-  <section class="lc-centers atl-panel" id="lc-centers" aria-label="Centers" inert aria-hidden="true"><div class="lc-bar" id="lc-bar">
-    <form class="lc-search" role="search" onsubmit="return false">
+  <section class="lc-centers atl-panel" id="lc-centers" data-testid="locator-index" aria-label="Centers" inert aria-hidden="true"><div class="lc-bar" id="lc-bar">
+    <form class="lc-search" data-testid="locator-search-row" role="search" onsubmit="return false">
       <label class="lc-vh" for="lc-q">Search clinics by name, city, province or region</label>
-      <input class="lc-q" id="lc-q" type="search" placeholder="Search a city, province or clinic name" autocomplete="off" enterkeyhint="search">
+      <input class="lc-q" id="lc-q" type="search" placeholder="Search city, province or clinic" autocomplete="off" enterkeyhint="search">
       <button type="button" class="lc-near" id="lc-near" aria-pressed="false">{pin}Near me</button>
     </form>
 
@@ -234,7 +234,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
   <details id="lc-my-centers" class="lc-more"><summary>My centers</summary><div id="lc-saved"><p>No centers saved on this device.</p></div></details>
   <section class="lc-panel" id="lc-panel" aria-label="Clinic list and center details">
     <div class="lc-panelhead">
-      <h2 class="lc-listhead" id="lc-listhead" tabindex="-1"><span id="lc-count">Loading {n:,} clinics&hellip;</span></h2>
+      <h2 class="lc-listhead" id="lc-listhead" tabindex="-1"><span id="lc-count" data-testid="locator-count-note">Loading {n:,} clinics&hellip;</span></h2>
     </div>
   <div class="lc-card" id="lc-card" role="region" aria-label="Center details" hidden></div>
     <div class="lc-scroll"><ol class="lc-list" id="lc-list" aria-labelledby="lc-listhead"></ol>
@@ -246,12 +246,12 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
   </section></section>
   <a class="lc-skip" href="#lc-listhead">Skip the map</a>
   <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">{pull_tabs}
-    <div id="lc-map"></div>
-    <div id="lc-pop-map-legend" class="lc-pop-map-legend" hidden aria-label="Population legend"><b>People per listed HD clinic</b><div id="lc-pop-map-ranges" class="lc-pop-legend"></div></div>
+    <div id="lc-map" data-testid="locator-map"></div>
+    <details id="lc-pop-map-legend" data-testid="locator-pop-legend" class="lc-pop-map-legend" hidden aria-label="Population legend"><summary>Population key</summary><b>People per listed HD clinic</b><div id="lc-pop-map-ranges" class="lc-pop-legend"></div></details>
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
 
   </div>
-  <aside class="lc-details atl-panel" id="lc-details" aria-label="Filters" inert aria-hidden="true">
+  <aside class="lc-details atl-panel" id="lc-details" data-testid="locator-filters" aria-label="Filters" inert aria-hidden="true">
     <h2>Filters</h2>
       <h3>Show <small>in this view</small></h3><div id="lc-show" class="lc-chips" role="group" aria-label="Show facility types">{show_html}</div>
       <div id="lc-assistance-options" hidden></div><p id="lc-filter-note" class="lc-small"></p>
@@ -259,10 +259,10 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     <div class="lc-filters" role="group" aria-label="Filters">
       <details class="lc-more" id="lc-more" open><summary>More filters</summary><div class="lc-more-in">
       <label class="lc-vh" for="lc-region">Region</label><select class="lc-sel" id="lc-region"><option value="">All regions</option></select>
-      <label class="lc-vh" for="lc-prov">Province or city</label><select class="lc-sel" id="lc-prov"><option value="">All provinces and cities</option></select>
+      <label class="lc-vh" for="lc-prov">Province or city</label><select class="lc-sel" id="lc-prov"><option value="">All provinces</option></select>
       <label class="lc-vh" for="lc-muni">Municipality</label><select class="lc-sel" id="lc-muni" disabled><option value="">Choose a province first</option></select>
-      <label class="lc-vh" for="lc-sector">Private or government</label><select class="lc-sel" id="lc-sector"><option value="">Private and government</option><option value="P">Private</option><option value="G">Government</option></select>
-        <label class="lc-vh" for="lc-year">Accreditation listed through</label><select class="lc-sel" id="lc-year"><option value="">Any accreditation year</option>{"".join(f'<option value="{y}">Listed through Dec 31, {y}</option>' for y in years)}</select>
+      <label class="lc-vh" for="lc-sector">Private or government</label><select class="lc-sel" id="lc-sector"><option value="">All ownership</option><option value="P">Private</option><option value="G">Government</option></select>
+        <label class="lc-vh" for="lc-year">Accreditation listed through</label><select class="lc-sel" id="lc-year"><option value="">Any year</option>{"".join(f'<option value="{y}">Through {y}</option>' for y in years)}</select>
         <label class="lc-vh" for="lc-prec">Location precision</label><select class="lc-sel" id="lc-prec"><option value="">All locations</option><option value="exact">Exact building only</option></select>
       </div></details>
       <button type="button" class="lc-clear" id="lc-clear">Clear</button>
@@ -279,7 +279,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 </div>
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
-<details class="lc-about-fold" id="lc-about-tool"><summary>About this tool</summary><div class="lc-about"><p id="lc-record-counts">PhilHealth totals count accreditation records per program. One facility may offer YAKAP, GAMOT and TB-DOTS: it has one pin with all program badges and appears when any of its programs is shown. Record totals can exceed unique facilities. Possible duplicates remain separate.</p><details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
+<details class="lc-about-fold" id="lc-about-tool"><summary>About this tool</summary><p>On iPhone, use Safari’s Share menu and choose Add to Home Screen for quick access.</p><div class="lc-about"><p id="lc-record-counts">PhilHealth totals count accreditation records per program. One facility may offer YAKAP, GAMOT and TB-DOTS: it has one pin with all program badges and appears when any of its programs is shown. Record totals can exceed unique facilities. Possible duplicates remain separate.</p><details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
   <details class="lc-box lc-more"><summary id="lc-h-use">Before you go</summary><div>
     <ul class="lc-checklist">{checklist_html}</ul>
   </div></details>

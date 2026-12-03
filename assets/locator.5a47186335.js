@@ -856,10 +856,10 @@
     (META.regions || []).concat(uniq(EVERY,"r")).forEach(function(r) { var key = regionKey(r); if (!labels[key]) labels[key] = r; });
     options(el.region, Object.values(labels).sort(), "All regions"); state.region = el.region.value;
     var inReg = EVERY.filter(function (c) { return !state.region || regionKey(c.r) === regionKey(state.region); });
-    options(el.prov, uniq(inReg, "p").sort(), "All provinces and cities");
+    options(el.prov, uniq(inReg, "p").sort(), "All provinces");
     state.prov = el.prov.value;
     var inProv = inReg.filter(function (c) { return !state.prov || fold(c.p) === fold(state.prov); });
-    options(el.muni, state.prov || state.region ? uniq(inProv, "m").sort() : [], state.prov || state.region ? "All cities and municipalities" : "Choose a region or province first");
+    options(el.muni, state.prov || state.region ? uniq(inProv, "m").sort() : [], state.prov || state.region ? "All cities / towns" : "Pick a region first");
     state.muni = el.muni.value;
   }
 
@@ -1004,7 +1004,7 @@
     var head = num(nc) + (nc === 1 ? " clinic" : " clinics") +
       (nz ? " and Z Benefits: " + num(nz) + " facilities; some offer both" : "") + (parts.length ? " " + parts.join(", ") : "");
     var unmapped = res.filter(function(c) { return !located(c); }).length;
-    var countText = num(res.length) + " centers in this view" + (unmapped ? " · " + num(unmapped) + " location not mapped" : "");
+    var countText = num(res.length) + " centers in this view" + (unmapped ? " · " + num(unmapped) + " not on map" : "");
     if (el.count.textContent !== countText) el.count.textContent = countText;
     el.msg.hidden = !note && res.length > 0;
     if (!res.length) {
@@ -1032,6 +1032,45 @@
   }
 
   var cardModule = window.RCMLocatorCard ? window.RCMLocatorCard(cardContext) : null, cardLoading = null, pendingCard = 0;
+  function refreshToolLayout() {
+    var portrait = innerWidth <= 1180 && innerHeight > innerWidth;
+    app.classList.toggle("lc-portrait-tablet", portrait);
+    var legend = $("lc-pop-map-legend");
+    if (legend) (portrait || innerWidth <= 640 ? $("lc-details") : document.querySelector(".lc-mapwrap")).appendChild(legend);
+    window.dispatchEvent(new CustomEvent("lc:layout"));
+    requestAnimationFrame(function() { if (map) map.resize(); finishPanelResize(); });
+  }
+  function setupToolLayout() {
+    var legend = $("lc-pop-map-legend");
+    if (legend && legend.tagName !== "DETAILS") {
+      var fold = document.createElement("details"); fold.id = legend.id; fold.className = legend.className; fold.hidden = legend.hidden;
+      fold.innerHTML = '<summary>Population key</summary>' + legend.innerHTML; legend.replaceWith(fold);
+    }
+    var last = "";
+    function layout(force) {
+      var mode = (innerWidth <= 640 ? "phone" : innerWidth < 820 ? "narrow" : innerWidth <= 1180 ? "tablet" : "desktop") + (innerHeight > innerWidth ? "-portrait" : "-landscape");
+      if (force === true || mode !== last) { last = mode; refreshToolLayout(); }
+    }
+    window.addEventListener("orientationchange", function() { layout(true); });
+    window.addEventListener("resize", function() { layout(); });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", function() { layout(true); });
+    document.addEventListener("fullscreenchange", function() {
+      var button = $("lc-fullscreen"), on = document.fullscreenElement === app;
+      if (button) { button.setAttribute("aria-pressed", String(on)); button.setAttribute("aria-label", on ? "Exit full screen" : "Enter full screen"); }
+      layout(true);
+    });
+    if (document.fullscreenEnabled && innerWidth > 640) {
+      var button = document.createElement("button"); button.id = "lc-fullscreen"; button.className = "lc-btn lc-fullscreen";
+      button.type = "button"; button.textContent = "⛶"; button.setAttribute("aria-label", "Enter full screen"); button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", function() {
+        var result = document.fullscreenElement === app ? document.exitFullscreen() : app.requestFullscreen();
+        if (result && result.catch) result.catch(function() { toast("Full screen is unavailable."); });
+      });
+      document.querySelector(".lc-mapwrap").appendChild(button);
+    }
+    [[".lc-search","locator-search-row"],[".lc-quick","locator-title-row"],["#lc-count","locator-count-note"],["#lc-pop-map-legend","locator-pop-legend"],["#lc-map","locator-map"],["#lc-details","locator-filters"],["#lc-centers","locator-index"]].forEach(function(pair) { var node = document.querySelector(pair[0]); if (node) node.dataset.testid = pair[1]; });
+    layout(true);
+  }
   function cardContext() { return {NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon}; }
   function ensureCard() {
     if (cardModule) return Promise.resolve(cardModule);
@@ -1265,7 +1304,8 @@
   function styleUrl() { return isDark() ? BASEMAP.dark : BASEMAP.light; }
   function mapPadding() {
     var wrap = document.querySelector(".lc-mapwrap").getBoundingClientRect(), panel = $("lc-expanded-dialog");
-    var covered = panel && !phoneMq.matches ? Math.max(0, panel.getBoundingClientRect().right - wrap.left) : 0;
+    if (app.classList.contains("lc-portrait-tablet")) panel = panel || app.querySelector(".atl-drw.atl-open");
+    var covered = panel && (app.classList.contains("lc-portrait-tablet") || !phoneMq.matches) ? Math.max(0, panel.getBoundingClientRect().right - wrap.left) : 0;
     return {top:24,bottom:40,left:Math.min(covered + 24, Math.max(24, wrap.width - 120)),right:24};
   }
   function loadScript(src) {
@@ -1994,6 +2034,7 @@
       else if (m && BYID[m[1]]) openCard(m[1], { fromHistory: true }); else closeCard(true);
     });
 
+    setupToolLayout();
     var siteHeader = document.querySelector(".site-header");
     if (!window.ResizeObserver) requestAnimationFrame(measureSiteHeader);
     window.addEventListener("resize", function() { if (!window.ResizeObserver) requestAnimationFrame(measureSiteHeader); });

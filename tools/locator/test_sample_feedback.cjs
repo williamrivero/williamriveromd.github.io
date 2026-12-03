@@ -32,12 +32,12 @@ for(const width of [390,820]) {
  } finally {f.close();}
 }
 const css=fs.readFileSync('assets/locator.css','utf8');
-assert(css.includes('.lc-panel-header{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}'));
-assert(css.includes('grid-row:1;justify-self:end;order:0;min-width:44px;min-height:44px'));
-assert(css.includes('.lc-panel-header>.lc-facility-header{grid-row:2;width:100%;box-sizing:border-box}'));
+assert(css.includes('.lc-panel-header{display:block;min-height:44px}'));
+assert(css.includes('.lc-panel-close{position:absolute;top:4px;right:12px;min-width:44px;min-height:44px'));
+assert(css.includes('.lc-panel-header>.lc-facility-header{width:100%;box-sizing:border-box;padding-right:48px}'));
 // Approved v3 is now the production identity.
 const js=fs.readFileSync('assets/locator.js','utf8');
 assert(js.includes('var markerArtwork = '));
 assert(js.includes('"icon-anchor": "bottom"'));
 assert(js.includes('element:selectedElement,anchor:"bottom"'));
-console.log('PASS: display names, NHFR coverage, close row, approved v3 marker anchors.');
+console.log('PASS: display names, NHFR coverage, compact close control, approved v3 marker anchors.');
