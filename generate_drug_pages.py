@@ -3362,7 +3362,7 @@ def build_sw() -> str:
     sv = supp_asset_version()
     da = drugdb_assets()
     shell = [da["css_url"], da["js_url"]]
-    optional = ["/assets/drug-hero.js?v=3", "/assets/med-scheduler.css?v=1", "/assets/med-scheduler-import.js?v=1"] + ([f"/drugs/supplements/supp.css?v={sv}", f"/drugs/supplements/supp.js?v={sv}"] if sv else [])
+    optional = ["/assets/drug-hero.js?v=3", "/assets/med-scheduler.css?v=1", "/assets/med-scheduler-import.js?v=1", "/assets/med-scheduler-clinician.js?v=1"] + ([f"/drugs/supplements/supp.css?v={sv}", f"/drugs/supplements/supp.js?v={sv}"] if sv else [])
     data = sorted(_DATA_MAP.values())   # fingerprinted copies (fingerprint_data() runs first)
     assets = ["/assets/share-buttons.js", rail_url(), "/drugs/app.webmanifest", "/images/app/dosis-192.png", "/favicon.ico",
               "/favicon-32x32.png", "/images/app/dosis-180.png"]
@@ -6240,7 +6240,7 @@ def scheduler_page() -> str:
 <main class="container dd-wide" id="dd-ms" data-src="/drugs/search-index.json" data-ix="/drugs/interactions.json" data-ms="/drugs/med-scheduler.json">
 <section class="dd-ix-pick no-print" aria-labelledby="ms-details-h">
 <h2 id="ms-details-h">Patient and clinician details</h2>
-<p class="dd-sub">Optional. Included on the patient sheet; these details are not saved on this device.</p>
+<p class="dd-sub">Optional. Included on the patient sheet. Patient details are not saved. You can choose to remember clinician details on this browser.</p>
 <div class="dd-ms-times">
 <label>Patient name <input id="ms-patient" type="text" maxlength="160" autocomplete="off"></label>
 <label>Date of birth <input id="ms-dob" type="date"></label>
@@ -6249,6 +6249,10 @@ def scheduler_page() -> str:
 <label>Clinic / hospital <input id="ms-clinic" type="text" maxlength="160" autocomplete="off"></label>
 <label>Clinic contact <input id="ms-contact" type="text" maxlength="160" autocomplete="off"></label>
 </div>
+<label class="dd-check"><input type="checkbox" id="ms-remember-clinician"> Remember clinician details on this browser</label>
+<p class="dd-sub">Saves clinician name, clinic / hospital and clinic contact only. Anyone using this browser profile can see saved details.</p>
+<button type="button" class="dd-btn dd-btn-ghost" id="ms-forget-clinician">Forget saved clinician details</button>
+<p class="dd-note" id="ms-clinician-storage-status" role="status"></p>
 <label>Patient instructions <textarea id="ms-instructions" rows="3" maxlength="2000"></textarea></label>
 <label class="dd-check"><input type="checkbox" id="ms-print-interactions"> Include interaction and spacing review on the printed sheet</label>
 </section>
@@ -6307,6 +6311,7 @@ def scheduler_page() -> str:
 </div>
 <div id="ms-out" class="dd-ms-out" aria-live="polite"></div>
 <script src="/assets/med-scheduler-import.js?v=1" defer></script>
+<script src="/assets/med-scheduler-clinician.js?v=1" defer></script>
 <section class="dd-ix-about no-print" aria-labelledby="ms-about-h">
 <h2 id="ms-about-h">How the schedule is built</h2>
 <p>Meal and time-of-day rules come from each medicine's US label (shown with each placement). Dose spacing, such as levothyroxine 4 hours from phosphate binders, comes from the reviewed interaction lists. Medicines dosed after dialysis follow the reviewed kidney dosing. The scheduler meets every rule it can with the fewest dose times and lists any rule it cannot meet. Medicines with no label timing rule are placed at standard times and can be moved with the timing menu. A few placements follow local practice and are tagged <strong>Practice default</strong>: statins at bedtime, and blood-pressure medicines at one fixed time every day when the hold toggle is on. Placements tagged <strong>Evidence</strong> cite the study behind them: oral iron in the morning on an empty stomach, and calcium with meals as a phosphate binder or between meals as a calcium supplement. The sample prescriptions are fictional. Review the schedule before giving it to the patient.</p>
