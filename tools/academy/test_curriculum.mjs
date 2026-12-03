@@ -14,6 +14,12 @@ assert.notEqual(await core.id(a),await core.id(core.normalize({...a,perModule:2}
 assert.throws(()=>core.normalize({...a,modules:['01','01']},catalog));
 assert.throws(()=>core.normalize({...a,modules:['99']},catalog));
 assert.throws(()=>core.normalize({...a,assignedBy:'<script>'},catalog));
+for (const value of [undefined, '', '   ']) {
+ const unsigned=core.normalize({...a,assignedBy:value},catalog);
+ assert.equal(unsigned.assignedBy,'');
+ assert.deepEqual(core.normalize(core.decode(core.encode(unsigned)),catalog),unsigned);
+}
+
 assert.throws(()=>core.decode('not valid'));
 for(let n=0;n<5;n++) {
  const tooShort={...a,modules:a.modules.slice(0,n)};

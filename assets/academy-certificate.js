@@ -431,10 +431,10 @@
       ctx.fillStyle = GOLD; ctx.font = "italic 700 34px " + SERIF; ctx.fillText("— with Distinction —", W / 2, 904);
     }
 
-    if (CUSTOM) {
+    if (CUSTOM && (CUSTOM.assignedBy || CUSTOM.facility)) {
       ctx.font = "500 23px " + SANS;
-      fit(ctx, "Assigned by: " + CUSTOM.assignedBy + (CUSTOM.facility ? " · " + CUSTOM.facility : ""), 1500, 23, "500", SANS);
-      ctx.fillText("Assigned by: " + CUSTOM.assignedBy + (CUSTOM.facility ? " · " + CUSTOM.facility : ""), W / 2, 904);
+      fit(ctx, (CUSTOM.assignedBy ? "Assigned by: " + CUSTOM.assignedBy : "") + (CUSTOM.facility ? (CUSTOM.assignedBy ? " · " : "") + CUSTOM.facility : ""), 1500, 23, "500", SANS);
+      ctx.fillText((CUSTOM.assignedBy ? "Assigned by: " + CUSTOM.assignedBy : "") + (CUSTOM.facility ? (CUSTOM.assignedBy ? " · " : "") + CUSTOM.facility : ""), W / 2, 904);
     }
 
     // bottom left: date and study time
@@ -445,7 +445,7 @@
       ctx.fillStyle = MUTED; ctx.font = "600 19px " + SANS; spaced(ctx, label.toUpperCase(), x, y + 50, 2.5);
     }
     var LX = 470, RX = W - 470;
-    if (d.signoff || CUSTOM) {
+    if (CUSTOM ? !!CUSTOM.assignedBy : d.signoff) {
       field(LX, 960, d.date, "Date completed");
       // Blank line for a hand signature on the printed copy (about 13 mm of writing space above it).
       ctx.strokeStyle = INK; ctx.lineWidth = 1.6;

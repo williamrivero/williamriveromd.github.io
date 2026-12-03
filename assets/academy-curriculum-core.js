@@ -15,7 +15,7 @@
     var minutes={};ids.forEach(function(id){var n=t.modules.find(function(m){return m.id===id;}).minutes;if(!Number.isInteger(n)||n<1||n>480)throw Error("Invalid automatic reading-time estimate.");minutes[id]=n;});
     var due=a.completeBy||"";
     if(typeof due!=="string" || (due && (!/^\d{4}-\d{2}-\d{2}$/.test(due) || !Number.isFinite(Date.parse(due+"T00:00:00Z")) || new Date(due+"T00:00:00Z").toISOString().slice(0,10)!==due))) throw Error("Choose a valid completion date.");
-    return {v:1,catalog:a.catalog,track:t.id,modules:ids,perModule:a.perModule,readMinutes:minutes,completeBy:due,title:text(a.title,120,true),assignedBy:text(a.assignedBy,80,true),facility:text(a.facility,100,false)};
+    return {v:1,catalog:a.catalog,track:t.id,modules:ids,perModule:a.perModule,readMinutes:minutes,completeBy:due,title:text(a.title,120,true),assignedBy:text(a.assignedBy == null ? "" : a.assignedBy,80,false),facility:text(a.facility,100,false)};
   }
   function canonical(a){return JSON.stringify({v:a.v,catalog:a.catalog,track:a.track,modules:a.modules,perModule:a.perModule,completeBy:a.completeBy||"",title:a.title,assignedBy:a.assignedBy,facility:a.facility});}
   function encode(a){var bytes=new TextEncoder().encode(canonical(a)),bin="";bytes.forEach(function(b){bin+=String.fromCharCode(b);});return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
