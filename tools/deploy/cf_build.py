@@ -13,6 +13,10 @@ Local check (no copying):  python3 tools/deploy/cf_build.py --dry-run
 """
 import os, shutil, subprocess, sys
 from collections import Counter
+if __package__:
+    from .cache_rule import generate as generate_cache_rule
+else:
+    from cache_rule import generate as generate_cache_rule
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "_site")
@@ -21,13 +25,15 @@ LIMIT = 100000
 # Folders the site never serves (build sources, prompts, notes, tests).
 EXCLUDE_DIRS = ("tools/", "image-prompts/", "blueprints/", "wgmr-image-prompts/", "work/", "tmp/",
                 "scripts-qa/", "scripts_i18n/", "tests/", "olmocr/", "docs/", ".github/", ".claude/",
-                "functions/", "functions-lib/")   # Pages Functions source (compiled by Cloudflare, never served as files)
+                "functions/", "functions-lib/", ".claude-plugin/")   # Pages Functions source (compiled by Cloudflare, never served as files)
 # data/ holds generator inputs; only these subfolders are read by pages in the browser.
 DATA_SERVED = ("data/drugs/supplements/", "data/allocation-calculators/")
 EXCLUDE_EXT = (".py", ".pyc", ".md", ".sh", ".cjs", ".log", ".command")
 
 
 def served(path):
+    if path in (".mcp.json", ".gitignore", "references-apa-audit.json", "data/drugs/supplements/_report.json"):
+        return False   # repo/config files and build-audit reports are never published
     if path.startswith(DATA_SERVED):
         return True
     if path.startswith("data/"):
@@ -62,6 +68,7 @@ def main():
         except OSError:
             shutil.copy2(src, dst)
     print(f"wrote {OUT}")
+    generate_cache_rule(OUT, os.path.join(ROOT, "tools/deploy/cache-rule-fingerprinted.txt"))
 
 
 if __name__ == "__main__":

@@ -2,19 +2,21 @@
 """Wire Journal Club graphics while preserving page alt text and captions.
 
 Primary workflow:
-    python3 tools/journal_club/render_visual_abstracts.py
+    python3 tools/journal_club/render_editorial_abstracts.py
     python3 tools/journal_club/wire_visual_abstracts.py
 
-Approved Landmark Trials PNG masters take precedence over the retired calm SVGs. This script updates only figure presentation, download URLs and
+Approved editorial vectors take precedence over legacy PNG and calm SVG masters.
+This script updates only figure presentation, download URLs and
 associated styles. The page cap remains 640 px; the existing full-screen lightbox
 uses the desktop companion even when a phone displays the stacked variant.
 
---src remains available for historical raster imports. Landmark PNG masters retain their native size;
-legacy SVGs remain available only as a fallback for entries without an approved PNG.
+--src remains available for historical raster imports. Masters retain native
+geometry; legacy assets remain fallbacks for entries without an editorial master.
 """
 import argparse
 import html
 import hashlib
+import json
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -70,7 +72,23 @@ VER = {s: "?v=2" for s in ("lupus-nephritis-triple-therapy-debate", "genetic-bia
 
 
 def graphic(slug: str):
-    """Prefer approved Landmark Trials masters; preserve native geometry and stable raster paths."""
+    """Prefer the approved editorial vectors and native raster fallbacks."""
+    editorial = VA / f"{slug}-editorial.svg"
+    if editorial.exists():
+        def url(file):
+            return f"/images/journal-club/va/{file.name}?v={hashlib.sha256(file.read_bytes()).hexdigest()[:10]}"
+        root = ET.parse(editorial).getroot()
+        phone = VA / f"{slug}-editorial-phone.svg"
+        mobile = ET.parse(phone).getroot()
+        source = (f'<source media="(max-width: 640px)" type="image/svg+xml" '
+                  f'srcset="{url(phone)}" width="{mobile.get("width")}" height="{mobile.get("height")}">')
+        phone_webp = VA / f"{slug}-phone.webp"
+        source += (f'<source media="(max-width: 640px)" type="image/webp" '
+                   f'srcset="{url(phone_webp)}" width="{mobile.get("width")}" height="{mobile.get("height")}">')
+        source += f'<source type="image/svg+xml" srcset="{url(editorial)}">'
+        source += (f'<source type="image/webp" srcset="{url(VA / (slug + "-800.webp"))} 800w, '
+                   f'{url(VA / (slug + ".webp"))} {root.get("width")}w" sizes="(max-width: 640px) 100vw, 640px">')
+        return url(editorial), source, root.get("width"), root.get("height"), editorial.name
     png = VA / f"{slug}.png"
     if png.exists():
         def versioned(file):
@@ -207,7 +225,9 @@ def main():
                 make_images(p, slug)
                 print("images:", slug)
     n = 0
-    for slug in ALT:
+    content = Path(__file__).parent / 'visual_abstracts/content.json'
+    slugs = json.loads(content.read_text()) if content.exists() else ALT
+    for slug in slugs:
         page = JC / f"{slug}.html"
         if not page.exists():
             continue

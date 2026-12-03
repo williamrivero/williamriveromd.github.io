@@ -13,6 +13,11 @@
  */
 (function () {
   "use strict";
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
   var result = document.getElementById("nc-result");
   var form = document.getElementById("nc-quiz");
   if (!result || !form) return;
@@ -849,7 +854,7 @@
       '</span></span></summary><ol>' + pr.list.map(function (m) {
         var r = m.r, ok = r && r.p;
         return '<li class="' + (ok ? "ok" : r ? "try" : "") + '"><span class="rcm-cc-mk" aria-hidden="true">' + (ok ? "✓" : r ? "!" : "") + '</span>' +
-          '<a href="' + esc(m.href) + '#quiz">Module ' + +m.nn + ': ' + esc(m.title) + '</a>' +
+          (validLink(m.href) ? '<a href="' + esc(m.href) + '#quiz">Module ' + +m.nn + ': ' + esc(m.title) + '</a>' : 'Module ' + +m.nn + ': ' + esc(m.title)) +
           '<span class="rcm-cc-sc">' + (r ? r.s + "/" + r.t + (ok ? "" : ", not yet passed") : "not taken") + '</span></li>';
       }).join("") + '</ol>' + (pr.all ? '' :
         '<div class="rcm-cc-prog"><input type="text" maxlength="70" autocomplete="name" placeholder="Full name" aria-label="Name for the progress record">' +
@@ -879,7 +884,7 @@
       '<p>' + p.score + ' of ' + p.total + ' best answers (' + Math.round(100 * p.score / p.total) + '%). ' +
       'One step left: your certificate unlocks when every module quiz is passed. Still to pass (' + left.length + '):</p>' +
       '<ul class="rcm-cert-left">' + left.map(function (m) {
-        return '<li><a href="' + esc(m.href) + '#quiz">Module ' + +m.nn + ': ' + esc(m.title) + '</a></li>';
+        return '<li>' + (validLink(m.href) ? '<a href="' + esc(m.href) + '#quiz">Module ' + +m.nn + ': ' + esc(m.title) + '</a>' : 'Module ' + +m.nn + ': ' + esc(m.title)) + '</li>';
       }).join("") + '</ul>' +
       '<p>Need to show your progress to a preceptor? Print a progress record (it is not a certificate).</p>' +
       '<div class="rcm-cert-row"><input type="text" maxlength="70" autocomplete="name" placeholder="Full name, e.g. Juan Dela Cruz" aria-label="Name for the progress record">' +

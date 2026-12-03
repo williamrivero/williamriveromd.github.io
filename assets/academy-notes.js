@@ -13,6 +13,11 @@
    Never link the unhashed file. */
 (function () {
   'use strict';
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
   if (window.__rcmNotes) return;
   window.__rcmNotes = true;
 
@@ -443,6 +448,7 @@
     var pages = otherPages();
     other.innerHTML = pages.length
       ? '<div class="rcn-sec">' + (GUIDE ? 'Your bookmarks on other pages' : 'Your notes &amp; bookmarks in other modules') + '</div>' + pages.map(function (p) {
+          if (!validLink(p.url)) return esc(p.title);
           return '<a href="' + esc(p.url) + '">' + esc(p.title) + ' <span>' + p.count + '</span></a>';
         }).join('')
       : '';
@@ -804,7 +810,7 @@
       return;
     }
     var last = readJSON(LAST_KEY);
-    if (isHub && last && !last.dismissed && last.url && last.url !== location.pathname && last.pct < 97 &&
+    if (isHub && last && !last.dismissed && validLink(last.url) && last.url !== location.pathname && last.pct < 97 &&
         Date.now() - new Date(last.at).getTime() < 60 * 864e5) {
       showResume('<b>Continue: ' + esc(last.title) + '</b><span>' + (last.sec ? esc(last.sec) + ' · ' : '') + last.pct + '% through</span>',
         function () { location.href = last.url + '#rcm-resume'; }, 'Continue', function () {

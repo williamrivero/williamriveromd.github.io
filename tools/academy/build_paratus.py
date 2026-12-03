@@ -20,6 +20,12 @@ Writes
     python3 tools/academy/build_paratus.py          # after every academy publish (publish_academy.py and CI run it)
     python3 tools/academy/build_paratus.py --report  # sizes only
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset
 import hashlib, importlib.util, json, re, sys
 from pathlib import Path
 
@@ -72,7 +78,7 @@ def fingerprint():
     name = f"paratus.{h}.js"
     for old in ASSETS.glob("paratus.*.js"):
         if old.name != name:
-            old.unlink()
+            prune_asset(old)
     (ASSETS / name).write_bytes(b)
     return name
 

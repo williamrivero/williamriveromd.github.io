@@ -41,6 +41,12 @@ Usage:
     python3 patch_symptom_widget.py --guide hmo-ckd-coverage.html
 """
 
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[0]))
+from tools.asset_retention import prune_asset
+
 import argparse
 import hashlib
 import re
@@ -127,7 +133,7 @@ def fingerprint(assets: Path, dry_run: bool) -> str:
                 out.write_bytes(blob)
         for old in assets.glob("symptom-widget.*"):
             if old.name not in (name, data_name) and re.fullmatch(r"symptom-widget\.[0-9a-f]{10}\.(js|json)", old.name):
-                old.unlink()
+                prune_asset(old)
     stale_data_warning(root)
     return f'<script src="../assets/{name}" defer></script>'
 

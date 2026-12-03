@@ -24,6 +24,12 @@ in memory, so --check compares the final bytes.
   python3 tools/handouts/build_handouts_index.py           # build
   python3 tools/handouts/build_handouts_index.py --check   # exit 1 if a file is stale (writes nothing)
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset, may_prune
 import datetime as dt
 import hashlib
 import html
@@ -118,7 +124,7 @@ def pdf_info(pdf: Path):
         fields = len(pypdf.PdfReader(str(pdf)).get_fields() or {})
     except Exception:  # noqa: BLE001  (a damaged PDF must not stop the page)
         fields = 0
-    return pages, fields >= 5
+    return pages, fields > 0
 
 
 def companion(name: str):
@@ -751,6 +757,9 @@ def og_card() -> bytes:
         t = i / h
         d.line([(0, i), (w, i)], fill=(int(253 - 22 * t), int(241 + 4 * t), int(207 + 31 * t)))
     F = "/usr/share/fonts/opentype/inter/Inter-{}.otf"
+    if not Path(F.format("ExtraBold")).exists():
+        # Pinned Inter faces also make the catalog build reproducible on macOS.
+        F = str(DL / "_fonts" / "Inter-{}.ttf")
     fb, fm, fs, fx = (ImageFont.truetype(F.format("ExtraBold"), 84), ImageFont.truetype(F.format("SemiBold"), 33),
                       ImageFont.truetype(F.format("ExtraBold"), 25), ImageFont.truetype(F.format("SemiBold"), 24))
     lab = "HANDOUTS"
@@ -794,7 +803,7 @@ def main() -> int:
     stale = [p for p, b in out.items() if not p.exists() or p.read_bytes() != b]
     old_js = [p for p in (REPO / "assets").glob("handout-prepare.*.js") if p.name != js_name()]
     if check:
-        bad = [str(p.relative_to(REPO)) for p in stale + thumbs + old_js]
+        bad = [str(p.relative_to(REPO)) for p in stale + thumbs + [p for p in old_js if may_prune(p)]]
         if bad:
             print("handouts: stale:", ", ".join(bad))
             return 1
@@ -805,7 +814,7 @@ def main() -> int:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(b)
     for p in old_js:
-        p.unlink()
+        prune_asset(p)
     pub = [r for r in rows if r["published"]]
     hidden = [r["slug"] for r in rows if not r["published"]]
     print(f"handouts: {len(pub)} published, {len(hidden)} hidden; wrote {len(stale)} file(s), {len(thumbs)} thumbnail(s)")

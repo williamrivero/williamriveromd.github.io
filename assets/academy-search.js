@@ -4,6 +4,11 @@
    offline once Schola has saved it. Nothing typed here is sent anywhere. */
 (function () {
   "use strict";
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
   if (window.__rcmSearch) return;
   window.__rcmSearch = true;
 
@@ -210,9 +215,10 @@
     Promise.all(slice.map(function (r) { return r.data(); })).then(function (rows) {
       if (my !== seq) return;
       rows.forEach(function (d) {
+        if (!d || !validLink(d.url)) return;
         var meta = d.meta || {};
         var where = [meta.kind === "Module" && meta.mod ? "Module " + meta.mod : meta.kind, meta.track].filter(Boolean).join(" · ");
-        var subs = (d.sub_results || []).filter(function (s) { return s.url !== d.url && s.title && s.title !== meta.title; }).slice(0, 3);
+        var subs = (d.sub_results || []).filter(function (s) { return validLink(s.url) && s.url !== d.url && s.title && s.title !== meta.title; }).slice(0, 3);
         var li = document.createElement("li");
         li.className = "rcm-srch-r";
         li.innerHTML = '<div class="rcm-srch-k">' + esc(where) + "</div>" +

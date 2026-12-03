@@ -658,3 +658,70 @@ a.chk.chk-fld{text-decoration:none;color:transparent;}
 .page-hdr-sub{color:#4b5563;opacity:1;}
 .page-hdr td:last-child{color:#1a6b72;opacity:1;}
 .page-hdr td:only-child{text-align:left;color:inherit;white-space:normal;font-size:inherit;}
+
+/* Site flyer variants — scoped additions; existing companion rules are unchanged.
+   Tile colors: Guides = nephrology; Downloads = download section (guides/index.html),
+   Dosis / Calculo / Schola / Imago / Paratus = their checked-in app manifest theme_color;
+   Symptom checker = its guides/index.html lib-tool --tc. */
+@font-face{font-family:FlyerInter;src:url('_fonts/Inter-Regular.ttf');font-weight:400;}
+@font-face{font-family:FlyerInter;src:url('_fonts/Inter-SemiBold.ttf');font-weight:600;}
+@font-face{font-family:FlyerInter;src:url('_fonts/Inter-ExtraBold.ttf');font-weight:800;}
+.flyer{font-feature-settings:"calt" 0;font-variant-ligatures:none;font-family:FlyerInter,Inter,sans-serif;font-size:11pt;line-height:1.24;color:#0f1e2e;}
+.flyer-page{padding:9mm 12mm 8mm;min-height:297mm;}
+.flyer-brand{font-size:11pt;font-weight:800;color:#1a6b72;letter-spacing:.01em;margin-bottom:3mm;}
+.flyer-hero{position:relative;break-inside:avoid;}
+.flyer-hero-a{height:79mm;background:#eef6f7;border-radius:3mm;overflow:hidden;}
+.flyer-hero-a>img{position:absolute;right:0;top:0;width:118.5mm;height:79mm;display:block;}
+.flyer-hero-a:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#eef6f7 0%,#eef6f7 36%,transparent 58%);pointer-events:none;}
+.flyer-title{font-size:29pt;font-weight:800;letter-spacing:-.045em;line-height:1.06;}
+.flyer-title em{font-style:normal;color:#c9a227;}
+.flyer-hero-a .flyer-title{position:absolute;left:5mm;top:8mm;width:70mm;font-size:28pt;z-index:1;}
+.flyer-sub{font-size:11pt;line-height:1.3;margin:3mm 0 4mm;color:#334155;}
+.flyer-hero-c{height:30mm;padding-top:2mm;}
+.flyer-hero-c>img{position:absolute;right:0;top:-1mm;width:33mm;height:33mm;}
+.flyer-hero-c .flyer-title{width:143mm;font-size:28pt;}
+.flyer-columns{display:table;width:100%;table-layout:fixed;margin:3mm 0 3mm;}
+.flyer-column{display:table-cell;vertical-align:top;width:50%;}
+.flyer-column:first-child{padding-right:4mm;}
+.flyer-column:last-child{padding-left:4mm;border-left:1px solid #d7e6e4;}
+.flyer h2{font-size:12pt;font-weight:800;line-height:1.2;color:#1a6b72;margin-bottom:2mm;}
+.flyer-list{margin:0;padding-left:4mm;font-size:11pt;line-height:1.23;}
+.flyer-list li{margin-bottom:1.3mm;break-inside:avoid;}
+.flyer-trust{border-top:1px solid #d7e6e4;border-bottom:1px solid #d7e6e4;padding:2.5mm 0;margin:2mm 0;font-size:11pt;line-height:1.3;color:#334155;}
+.flyer-cta{display:table;width:100%;margin:2mm 0;}
+.flyer-qr-wrap{display:table-cell;width:36mm;vertical-align:middle;}
+.flyer-qr{width:32mm;height:32mm;display:block;background:#fff;}
+.flyer-cta-copy{display:table-cell;vertical-align:middle;padding-left:4mm;}
+.flyer-url{font-size:20pt;font-weight:800;color:#1a6b72;letter-spacing:-.03em;text-decoration:none;}
+.flyer-cta-copy p{font-size:11pt;margin-top:2mm;line-height:1.35;}
+.flyer-recommend{border:1px solid #9fc5c9;border-radius:2mm;padding:3mm;margin:3mm 0;break-inside:avoid;}
+.flyer-form-grid{display:table;width:100%;table-layout:fixed;}
+.flyer-form-main{display:table-cell;width:143mm;padding-right:4mm;vertical-align:top;}
+.flyer-form-stamp{display:table-cell;width:31mm;border:1px dashed #9aa7b6;text-align:center;vertical-align:middle;font-size:11pt;line-height:1.4;color:#64748b;padding:2mm;}
+.flyer-field-row{display:table;width:100%;table-layout:fixed;}
+.flyer-field-half{display:table-cell;width:50%;padding-right:3mm;}
+.flyer-field{display:block;font-size:11pt;line-height:1.15;margin-bottom:1mm;}
+.flyer-input,.flyer-notes{appearance:auto;display:block;font-family:FlyerInter,Inter,sans-serif;font-size:11pt;font-weight:400;line-height:1.25;color:#0f1e2e;background:transparent;border:0;border-bottom:.6pt solid #9aa7b6;border-radius:0;padding:.2mm 0;width:100%;height:5.5mm;}
+.flyer-notes{height:11mm;line-height:5.5mm;background:repeating-linear-gradient(to bottom,transparent 0,transparent 5.25mm,#c7cfda 5.25mm,#c7cfda 5.5mm);}
+.flyer-footer{font-size:11pt;line-height:1.25;color:#4b5563;border-top:1px solid #d7e6e4;padding-top:2.5mm;margin-top:3mm;}
+.flyer-footer p+p{margin-top:1.5mm;}
+.flyer-map{display:grid;grid-template-columns:1fr;gap:1mm;margin:2mm 0 3mm;}
+.flyer-map-tile{font-size:11pt;line-height:1.2;font-weight:600;border:1px solid currentColor;border-left-width:1.2mm;border-radius:1.5mm;padding:1mm 2mm;display:flex;align-items:center;gap:2mm;text-decoration:none;}
+.flyer-map-tile svg{width:5mm;height:5mm;flex-shrink:0;}
+.flyer-guides{color:#1a6b72;background:#eef6f7;}
+.flyer-symptoms{color:#c2410c;background:#fff;}
+.flyer-dosis{color:#0f1e33;background:#fff;}
+.flyer-calculo{color:#312e81;background:#fff;}
+.flyer-schola{color:#1f3864;background:#fff;}
+.flyer-imago{color:#3b1f4a;background:#fff;}
+.flyer-paratus{color:#7f1d1d;background:#fff;}
+.flyer-handouts{color:#92710a;background:#fff;}
+
+/* Selected C: each resource appears once, with one descriptive line. */
+.flyer-map-copy{display:block;min-width:0;}
+.flyer-map-copy strong{display:block;font-size:11pt;font-weight:800;line-height:1.2;}
+.flyer-map-desc{display:block;font-size:11pt;font-weight:400;line-height:1.2;color:#334155;white-space:nowrap;}
+.flyer-c .flyer-hero-c{height:21mm;}
+.flyer-c .flyer-hero-c>img{top:0;width:23mm;height:23mm;}
+.flyer-c .flyer-sub{margin:2mm 0;}
+.flyer-c .flyer-trust{padding:1.5mm 0;}

@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const {calculateEgfr,teachingVolume}=require('../assets/kidney-physiology-calculator.js');
+const base={creatinine:.9,unit:'mgdl',age:40,sex:'m'};
+assert.equal(Math.round(calculateEgfr(base)*10)/10,110.7);
+assert.equal(Math.round(calculateEgfr({...base,creatinine:.7,sex:'f'})*10)/10,112.1);
+assert.ok(Math.abs(calculateEgfr(base)-calculateEgfr({...base,creatinine:.9*88.4,unit:'umol'}))<1e-10);
+assert.ok(calculateEgfr({...base,creatinine:1.8})<calculateEgfr(base));
+for(const patch of [{age:17},{age:111},{age:40.5},{age:NaN},{creatinine:0},{creatinine:-1},{creatinine:Infinity},{sex:''},{unit:'unknown'}])assert.throws(()=>calculateEgfr({...base,...patch}));
+assert.equal(teachingVolume(100,60000),100);
+assert.equal(teachingVolume(100,86400000),144000);
+assert.equal(teachingVolume(100,-1),0);
+console.log('CKD-EPI examples, units, validation, and indexed teaching arithmetic passed.');

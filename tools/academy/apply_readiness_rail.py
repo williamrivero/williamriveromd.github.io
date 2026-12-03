@@ -45,8 +45,8 @@ def main(argv=None):
         text = old
         if f.name in PAGES:
             text = text.replace("\n" + SHARE, "").replace(SHARE, "")
-            text = RAIL_RE.sub("", text)
-            text = text.replace(DISPLAY_CSS, "")
+            text = re.sub(r"\n?" + RAIL_RE.pattern, "", text)
+            text = text.replace("\n" + DISPLAY_CSS, "").replace(DISPLAY_CSS, "")
             i = text.rfind("</body>")
             text = text[:i] + SHARE + "\n" + tag + "\n" + text[i:]
             if f.name.endswith("-practice.html"):

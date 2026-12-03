@@ -1,5 +1,60 @@
 # Journal Club visual abstracts
 
+## Current identity: editorial evidence posters (December 3, 2026)
+
+The approved PISCES preview establishes the current direction: warm ivory, deep
+navy, saturated teal, a vermilion limitation label, a heavy condensed headline,
+one dominant result graphic and a full-width navy verdict band. Each appraisal
+has a study-specific composition, rather than three equally weighted columns.
+
+All 26 appraisals have self-contained `-editorial.svg` desktop masters and
+separately composed `-editorial-phone.svg` phone masters. They embed the bundled
+SIL OFL Anton and Inter subsets, renamed RCM Display / RCM Sans. Font measurement
+uses those same TTFs; rendering needs no network, system font or browser.
+
+```sh
+python3 tools/journal_club/render_editorial_abstracts.py
+npm install --prefix tools/journal_club
+node tools/journal_club/render_editorial_rasters.cjs --scratch /tmp/rcm-editorial
+python3 tools/journal_club/wire_visual_abstracts.py
+python3 tools/journal_club/render_editorial_abstracts.py --check
+node tools/journal_club/render_editorial_rasters.cjs --check
+```
+
+Python requires Pillow; npm dependencies are pinned in package-lock.json.
+Raster exports preserve native geometry: desktop PNG, JPEG, WebP, an 800-pixel
+WebP, and a phone WebP. The SVG masters take precedence in picture sources,
+lightboxes and downloads. Existing filenames and the 640-pixel page cap remain.
+Old calm SVGs are retained for historical compatibility, but are no longer
+selected by the page wiring. Do not use the historical renderer below to export
+the current PNG/WebP paths.
+
+`content.json` retains the source study facts and appraisal conclusions.
+`editorial.json` supplies concise finding headlines, selected graphics and the
+principal limitation; verdicts are read from each current appraisal page.
+`layout.json` retains the page-sourced confidence intervals. Percentage bars use
+a common zero origin and a labeled scale; each DIALIZE panel uses 0–100%.
+Forests use one logarithmic scale per abstract with an explicit reference at 1.
+The dipstick abstract explicitly warns that differently scaled odds ratios do not
+rank diagnostic performance. Timelines are labeled non-proportional milestones,
+not survival curves. The CAKUT dots display the rounded yield. The gut mechanism
+is a clockwise conceptual cycle, not a quantified patient effect.
+
+All numerical source items appear in a primary graphic or supporting result.
+For BICARICU-2, +954 mL is labeled as the Hodges–Lehmann estimate, not the
+difference between group medians (as explained in the existing page alt text).
+Regulatory status in the avacopan alert is explicitly dated to the appraisal.
+No new appraisal verdict, certainty rating, medical recommendation or study date
+is introduced by the redesign. Figure alt text, captions, abbreviation glossaries
+and the rest of the HTML are preserved.
+
+`editorial-manifest.json` records geometry and vector source hashes;
+`editorial-raster-manifest.json` records raster hashes. The vector check also
+checks all measured text against canvas bounds. A targeted raster refresh can
+use `--slug slug-one,slug-two` after regenerating the full vector manifest.
+
+## Historical renderer
+
 All 26 abstracts share the approved three-column structure, with a separate stacked phone composition. Trial, crossover, cohort, case-report, mechanism, modeling and evidence-review layouts retain the actual study design. Purple header bars, a softly tinted analysis/intervention column, informative original vector pictograms, scaled data graphics, a slim trust row and outlined conclusion form the house template. No publisher artwork or reference image is included.
 
 Regenerate from the repository root:

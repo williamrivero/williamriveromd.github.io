@@ -11,6 +11,11 @@
  */
 (function () {
   "use strict";
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
   var scripts = document.getElementsByTagName("script");
   var me = document.currentScript || scripts[scripts.length - 1];
   var header = (me && me.closest && me.closest(".site-header")) || document.querySelector(".site-header");
@@ -82,7 +87,7 @@
   var currentKey = null;
   Array.prototype.forEach.call(nav.querySelectorAll("a[href]"), function (a) {
     var k = keyOf(a.getAttribute("href"));
-    if (!k || k === "home" || hrefs[k]) return;
+    if (!validLink(a.getAttribute("href")) || !k || k === "home" || hrefs[k]) return;
     hrefs[k] = a.getAttribute("href");
     if (a.classList.contains("is-current")) currentKey = k;
   });
@@ -569,11 +574,14 @@
     ["/downloads/?cat=medicines", "Medicines & safety", "#f08cb5"], ["/downloads/?cat=logs", "Logs & trackers", "#7fd39a"],
     ["/downloads/?cat=emergencies", "Emergencies", "#f0938a"]];
   // Drug Index tools
-  // Calculator categories, grouped (Dr. Rivero, Dec 1 2026: "grouped sub-categories for calculators in the menu").
-  // An entry with "h" as its color is a group heading. Anchors are the section ids on guides/calculators.html.
-  var CC = "/guides/calculators#", K1 = "#5ec2c6", K2 = "#f2a36b", K3 = "#f08cb5", K4 = "#ecd08a";
-  var CALC_LINKS = [[CC + "grp-kidney", "Kidney and dialysis", K1], [CC + "grp-labs", "Labs, medicines and nutrition", K2],
-    [CC + "grp-specialties", "Other specialties", K3], [CC + "grp-ages", "Ages, scores and tools", K4]];
+  // Most-used calculators (Dr. Rivero, Dec 3 2026); the Calculators card opens the full index.
+  var K1 = "#5ec2c6", K2 = "#f2a36b";
+  var CALC_LINKS = [["/guides/calc-egfr-ckd-epi", "eGFR (CKD-EPI 2021)", K1],
+    ["/guides/calc-egfr-cystatin", "eGFR (cystatin C)", K1],
+    ["/guides/calc-cockcroft-gault", "CrCl (Cockcroft–Gault)", K1],
+    ["/guides/calc-proteinuria-uacr", "UACR", K1],
+    ["/guides/calc-icd10-search", "ICD-10 search", K2],
+    ["/drugs/scpwd-calculator", "SC/PWD discount", K2]];
   var DRUG_LINKS = [["/drugs/#dd-browse", "Monographs", "#f2a36b"], ["/drugs/interactions", "Interaction Analyzer", "#f2a36b"],
     ["/drugs/med-scheduler", "Med Scheduler", "#f2a36b"]];
   // Normal Kidney Physiology course (Nov 30 2026)
@@ -604,7 +612,7 @@
   }
   var n = 0;
   function buildGroup(g, withTitle) {
-    var items = g.items.filter(function (it) { return it[0] === "home" || hrefs[it[0]]; });
+    var items = g.items.filter(function (it) { return it[0] === "home" || validLink(hrefs[it[0]]); });
     if (!items.length) return null;
     var box = document.createElement("div");
     box.className = "rsn-g";

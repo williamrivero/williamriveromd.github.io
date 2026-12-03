@@ -4,6 +4,11 @@
    Results: localStorage "rcm-placement" {track:{mods:{NN:{s,t,at,q:[i..],a:[i..]}}}}. Nothing leaves the device. */
 (function () {
   "use strict";
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
   var KEY = "rcm-placement";
   var me = document.currentScript;
 
@@ -229,7 +234,7 @@
         "For the certificate you still pass every module quiz; for a module marked <b>Optional</b>, open it and go straight to its self-assessment.</p>";
       var row = el("div", "rcm-pt-row");
       var first = need[0];
-      if (first) { var a = el("a", "nc-btn", "Start with Module " + modNum(first.n)); a.href = first.f; row.appendChild(a); }
+      if (first && validLink(first.f)) { var a = el("a", "nc-btn", "Start with Module " + modNum(first.n)); a.href = first.f; row.appendChild(a); }
       var more = testable(true);
       if (more.length) {
         var b = el("button", "nc-btn nc-btn-ghost"); b.type = "button";

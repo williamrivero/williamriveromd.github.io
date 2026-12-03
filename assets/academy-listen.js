@@ -628,7 +628,10 @@
     }
     var theme = document.querySelector('#darkToggle,#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle,[onclick*="toggleDark"]');
     if (theme) item("Appearance", function () {
-      if (window.rcTheme && typeof window.rcTheme.cycle === "function") window.rcTheme.cycle();
+      if (window.rcTheme && typeof window.rcTheme.open === "function") {
+        if (playing) stop(true);
+        setTimeout(function () { window.rcTheme.open(moreBtn); }, 0);
+      }
       else theme.click();
     });
     var top = document.querySelector(".scroll-top-btn");

@@ -17,6 +17,7 @@ generate_nursing_course.py, and add figure components (site illustrations, flow 
 Never hand-edit the generated pages: edit tools/techcourses/** and re-run.
 """
 import argparse, html, importlib.util, json, re, subprocess, sys
+from tools.link_safety import strip_missing_links
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -605,7 +606,7 @@ def shell(course, fname, title, desc, keywords, hero_tag, h1, sub, audience, nav
         </div>
       </figure>"""
     pills = "\n".join(f'<a class="nav-pill" href="#{i}">{t}</a>' for i, t in nav)
-    return f"""<!DOCTYPE html>
+    return strip_missing_links(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -715,7 +716,7 @@ def shell(course, fname, title, desc, keywords, hero_tag, h1, sub, audience, nav
 <script src="../assets/tech-course.js" defer></script>
 </body>
 </html>
-"""
+""")
 
 
 def hours_chips(d):

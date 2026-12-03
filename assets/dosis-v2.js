@@ -5,6 +5,11 @@
    Clinical text is never changed; the result summaries only point at what the page itself rendered. */
 (function () {
   'use strict';
+  // Reject missing values before URL construction; String(null) becomes a real /null request.
+  function validLink(value) {
+    return typeof value === 'string' && value.trim() !== '' &&
+      !/(^|[/?#=&])(?:null|undefined|none)(?=$|[/?#=&.]|%23)/i.test(value);
+  }
   var H = document.documentElement;
   if (!H.classList.contains('drug-v2') || window.__dv2) return;
   window.__dv2 = 1;
@@ -132,8 +137,8 @@
     var chips = el('div', { 'class': 'dv-chips no-print' });
     var ixA = qs('.dd-tool-ix', hero), msA = qs('.dd-tool-ms', hero), cta = $('dd-app-cta');
     chips.innerHTML =
-      '<a class="dv-chip dv-teal" href="' + (ixA ? ixA.getAttribute('href') : '/drugs/interactions.html') + '">' + ICON.pill + 'Interaction checker</a>' +
-      '<a class="dv-chip dv-teal" href="' + (msA ? msA.getAttribute('href') : '/drugs/med-scheduler.html') + '">' + ICON.clock + 'Med Scheduler</a>' +
+      '<a class="dv-chip dv-teal" href="' + (ixA && validLink(ixA.getAttribute('href')) ? ixA.getAttribute('href') : '/drugs/interactions.html') + '">' + ICON.pill + 'Interaction checker</a>' +
+      '<a class="dv-chip dv-teal" href="' + (msA && validLink(msA.getAttribute('href')) ? msA.getAttribute('href') : '/drugs/med-scheduler.html') + '">' + ICON.clock + 'Med Scheduler</a>' +
       '<a class="dv-chip" href="/drugs/supplements/">' + ICON.leaf + 'Food supplements</a>' +
       (cta ? '<a class="dv-chip dv-primary" href="#dd-app" id="dv-app">' + ICON.phone + 'Get Dosis</a>' : '');
     sw.insertAdjacentElement('afterend', chips);
@@ -481,7 +486,7 @@
       ICON.list + '<span>Sections</span><span class="dv-cur" id="dv-cur" aria-hidden="true"></span>');
     var sheet = el('div', { 'class': 'dv-secsheet no-print', id: 'dv-secsheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Sections on this page' },
       '<div class="dv-sheet-h"><span>On this page</span><button type="button" class="dv-sheet-x" aria-label="Close">&times;</button></div>' +
-      '<ol>' + links.map(function (a) { return '<li><a href="' + esc(a.getAttribute('href')) + '">' + esc(a.textContent) + '</a></li>'; }).join('') + '</ol>');
+      '<ol>' + links.map(function (a) { if (!validLink(a.getAttribute('href'))) return '<li>' + esc(a.textContent) + '</li>'; return '<li><a href="' + esc(a.getAttribute('href')) + '">' + esc(a.textContent) + '</a></li>'; }).join('') + '</ol>');
     document.body.appendChild(btn); document.body.appendChild(sheet);
     btn.addEventListener('click', function () { showSheet('dv-sec-open', sheet, btn, qs('a[aria-current]', sheet)); });
     qs('.dv-sheet-x', sheet).addEventListener('click', function () { closeSheet(); });

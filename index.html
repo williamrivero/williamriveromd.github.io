@@ -30,10 +30,10 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','ibfz22c iquh9pd ihk931k j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','itz5wxs iquh9pd ihk931k jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
-<script src="/assets/theme.2e05939d9a.js" defer></script>
+<script src="/assets/theme.e479ccb534.js" defer></script>
 <!-- /rc-theme-boot -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -355,7 +355,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .rcm-closing-stack > * { grid-area: 1 / 1; }
   .rcm-closing-layer { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(90px,12vw,150px) 22px; }
   .rcm-closing-layer--light { background: #FBFAF7; color: #16294a; }
-  .rcm-closing-layer--dark { background: #1F3864; color: #fff; pointer-events: none; will-change: clip-path; transition: clip-path 90ms linear; }
+  .rcm-closing-layer--dark { background: #1F3864; color: #fff; pointer-events: none; will-change: clip-path; }
   .rcm-closing-h2 { font-family: 'Newsreader', serif; font-weight: 500; font-size: clamp(42px,10vw,110px); line-height: 0.94; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
   .rcm-closing-layer--light .rcm-closing-h2 { color: #16294a; }
   .rcm-closing-layer--dark .rcm-closing-h2 { color: #fff; }
@@ -547,7 +547,7 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
 <!-- NAV (same as /guides/) -->
 <header class="site-header">
   <a href="/" class="brand" aria-current="page">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.f8860e6c42.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.f4186b878f.js"></script>
 </header>
 
 <main id="main">
@@ -629,7 +629,7 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
   <div class="rcm-converge-glow"></div>
   <div class="rcm-converge-sticky" id="converge-sticky">
     <div class="rcm-converge-stage">
-      <div class="rcm-converge-headline reveal is-visible" id="converge-headline">
+      <div class="rcm-converge-headline" id="converge-headline">
         <div class="rcm-eyebrow-row" style="justify-content:center;">
           <span class="rcm-eyebrow-rule" style="background:#1A6B72;"></span>
           <span class="rcm-eyebrow" style="color:#1A6B72;">FOR EVERYONE IN KIDNEY CARE</span>
@@ -856,12 +856,6 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
         <p class="rcm-tool-desc">Check whether a drug and its dose are appropriate at your level of kidney function.</p>
         <span class="rcm-tool-open">Open tool <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="#8FD3D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
-      <a href="/kidney-care/" class="rcm-tool-card">
-        <span class="rcm-tool-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 21.5s-6.8-5.9-6.8-11.6a6.8 6.8 0 0 1 13.6 0c0 5.7-6.8 11.6-6.8 11.6Z" stroke="#8FD3D6" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 7v5.6M9.2 9.8h5.6" stroke="#8FD3D6" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-        <div class="rcm-tool-name">Kidney Care Finder</div>
-        <p class="rcm-tool-desc">Search the PhilHealth-accredited dialysis clinics by city or near you, with phone numbers and directions.</p>
-        <span class="rcm-tool-open">Open tool <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="#8FD3D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      </a>
     </div>
     <a href="/guides/calculators.html" class="rcm-tools-all reveal">Browse all <span id="stat-calculators-inline2">276</span> tools <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="#EAF0FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
@@ -912,10 +906,10 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
 <div class="hp reveal" aria-label="By the numbers">
   <p class="hp-head">BY THE NUMBERS</p>
   <div class="hp-grid">
-    <div class="hp-cell"><div class="hp-num">3,850</div><div class="hp-label">references cited</div><div class="hp-sub">in the guides and calculators</div></div>
-    <div class="hp-cell"><div class="hp-num">2,359</div><div class="hp-label">medicines in the Drug Index</div><div class="hp-sub">37,476 FDA Philippines product registrations</div></div>
+    <div class="hp-cell"><div class="hp-num">3,861</div><div class="hp-label">references cited</div><div class="hp-sub">in the guides and calculators</div></div>
+    <div class="hp-cell"><div class="hp-num">2,344</div><div class="hp-label">medicines in the Drug Index</div><div class="hp-sub">37,381 FDA Philippines product registrations</div></div>
     <div class="hp-cell"><div class="hp-num">497</div><div class="hp-label">Renal Care Academy modules</div><div class="hp-sub">6 tracks · 28 subtracks · 10,738 quiz and exam questions</div></div>
-    <div class="hp-cell"><div class="hp-num">15</div><div class="hp-label">guides added or updated in December</div><div class="hp-sub">kept current as guidelines change</div></div>
+    <div class="hp-cell"><div class="hp-num">17</div><div class="hp-label">guides added or updated in December</div><div class="hp-sub">kept current as guidelines change</div></div>
     <div class="hp-cell" id="hp-certs" hidden><div class="hp-num"></div><div class="hp-label">certificates of completion earned</div><div class="hp-sub">in the Renal Care Academy</div></div>
     <div class="hp-cell" id="hp-rating" hidden><div class="hp-num"></div><div class="hp-label">average reader rating</div></div>
   </div>
@@ -1429,7 +1423,7 @@ const PATHWAYS = {
       c.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg)';
       const op = Math.max(0, Math.min(1, (p - 0.04) / 0.62));
       c.style.opacity = (0.1 + 0.9 * op).toFixed(3);
-      c.style.zIndex = String(10 + Math.round(p * 6) * (sr < 0 ? 1 : 0) + (+c.dataset.gy < 0 ? 1 : 2));
+      c.style.zIndex = String(10 + (sr < 0 ? 6 : 0) + (+c.dataset.gy < 0 ? 1 : 2));
     });
     if (headline) {
       headline.style.opacity = (1 - 0.9 * p).toFixed(3);
@@ -1474,11 +1468,13 @@ const PATHWAYS = {
   // section scrolls through the viewport the chevron sweeps top-to-bottom,
   // wiping the dark layer over the light one beneath it.
   const easeInOutCubic = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  const applyChevron = () => {
-    if (!chevronEl || !chevronSection) return;
-    const vh = window.innerHeight;
+  const chevronProgress = () => {
+    if (!chevronSection) return 0;
     const r = chevronSection.getBoundingClientRect();
-    const raw = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height)));
+    return Math.max(0, Math.min(1, (window.innerHeight - r.top) / (window.innerHeight + r.height)));
+  };
+  const applyChevron = (raw) => {
+    if (!chevronEl || !chevronSection) return;
     const t = easeInOutCubic(raw);
     const e = t * 100;
     const depth = CHEVRON_DEPTH * easeInOutCubic(Math.min(1, raw * 1.4)); // the notch opens up (grows) a touch ahead of the sweep, so it reads as "opening" rather than a rigid shape translating
@@ -1497,7 +1493,7 @@ const PATHWAYS = {
     return;
   }
 
-  applyChevron();
+  applyChevron(chevronProgress());
 
   // animated bar grow-in for the global-reach section
   const barCard = document.getElementById('bars-card');
@@ -1563,16 +1559,43 @@ const PATHWAYS = {
     fo.observe(flagPile);
   }
 
-  // scroll-driven update loop
-  let ticking = false;
-  const update = () => {
-    applyHero(heroProgress());
-    applyStack(stackProgress());
-    applyChevron();
-    ticking = false;
+  // Read geometry before writes; damp progress rather than native scrolling.
+  // Time-based damping feels the same on 60 Hz and high-refresh displays.
+  let frame = 0, previousTime = 0;
+  let current = [heroProgress(), stackProgress(), chevronProgress()];
+  const update = (time) => {
+    frame = 0;
+    const target = [heroProgress(), stackProgress(), chevronProgress()];
+    const dt = previousTime ? Math.min(64, time - previousTime) : 1000 / 60;
+    previousTime = time;
+    const blend = 1 - Math.exp(-dt / 85);
+    let moving = false;
+    current = current.map((value, i) => {
+      const next = lerp(value, target[i], blend);
+      if (Math.abs(next - target[i]) < 0.0001) return target[i];
+      moving = true;
+      return next;
+    });
+    applyHero(current[0]);
+    applyStack(current[1]);
+    applyChevron(current[2]);
+    if (moving) frame = requestAnimationFrame(update);
+    else previousTime = 0;
   };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  window.addEventListener('resize', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  const schedule = () => {
+    if (!frame && !document.hidden) frame = requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previousTime = 0;
+    } else schedule();
+  });
+  window.addEventListener('pageshow', schedule);
+
 })();
 </script>
 

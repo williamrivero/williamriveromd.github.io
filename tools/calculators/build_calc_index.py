@@ -8,6 +8,12 @@ phone/tablet flyout, and About section. Library card markup is the no-JS view.
 
     python3 tools/calculators/build_calc_index.py
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset
 from external_calculators import load_external_calculators
 from html import escape
 
@@ -44,7 +50,7 @@ def fingerprint() -> dict:
             dest.write_bytes(raw)
         for old in (REPO / "assets").glob(f"calc-index.*.{ext}"):
             if old != dest and len(old.name.split(".")) == 3:
-                old.unlink()
+                prune_asset(old)
         out[ext] = url
     return out
 

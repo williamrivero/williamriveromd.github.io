@@ -2,7 +2,7 @@
 """audit_theme_modes.py — check the appearance themes (Light / Dim / Dark / E-paper) on one page per family.
 
 Two checks, at 1280 px and 390 px (Dec 1 2026 theme audit, Dr. Rivero):
-  1. Tap vs reload: cycling the round Appearance button on a page must give the same colors as opening the page
+  1. Tap vs reload: selecting a theme in the Appearance panel on a page must give the same colors as opening the page
      fresh in that mode (html attributes, body.dark-mode mirror, and every element's color / background / border).
   2. Contrast (WCAG AA): every visible text >= 4.5:1 (large text >= 3:1), small icons and form-field outlines >= 3:1,
      walking the real background chain; text over pictures or gradients is checked against the rendered pixels.
@@ -170,7 +170,7 @@ async def contrast(pg):
 
 
 async def toggle_diffs(browser, base, path, width, modes):
-    """Tap through the cycle from Light and compare each step with a fresh load in that mode."""
+    """Select themes in the Appearance panel and compare with fresh loads."""
     refs = {}
     for m in modes:
         ctx, pg = await open_page(browser, base, path, m, width)
@@ -180,7 +180,15 @@ async def toggle_diffs(browser, base, path, width, modes):
     out = {}
     order = ["dim", "dark", "epaper", "auto", "light"]
     for m in order:
-        how = await pg.evaluate(f"()=>{{const b=[...document.querySelectorAll('{TOGGLES}')].find(x=>x.getBoundingClientRect().width>0);if(b){{b.click();return 'button'}}if(window.rcTheme){{rcTheme.cycle();return 'api'}}return 'none'}}")
+        how = await pg.evaluate(f"""()=>{{
+          const b=[...document.querySelectorAll('{TOGGLES}')].find(x=>x.getBoundingClientRect().width>0);
+          if(b){{
+            if(!document.querySelector('#rc-appearance:not([hidden])')) b.click();
+            const option=document.querySelector('[data-rc-theme="{m}"]');
+            if(option){{option.click();document.querySelector('[data-rc-close]').click();return 'panel'}}
+          }}
+          if(window.rcTheme){{rcTheme.set('{m}');return 'api'}}return 'none';
+        }}""")
         await pg.evaluate("()=>{for(const a of document.getAnimations())try{a.finish()}catch(e){}}")
         await pg.wait_for_timeout(700)
         if m not in modes:

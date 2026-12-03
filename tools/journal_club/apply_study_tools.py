@@ -32,6 +32,12 @@ tools/academy/apply_{listen,notes,focus,glossary_terms}.py re-fingerprint the sh
     python3 tools/journal_club/apply_study_tools.py --no-index  # skip the Pagefind build
     python3 tools/journal_club/apply_study_tools.py --check     # exit 1 if anything would change
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset
 import asyncio, hashlib, html, re, shutil, sys
 from pathlib import Path
 
@@ -62,7 +68,7 @@ def fingerprint(name, data, write):
         (ASSETS / out).write_bytes(data)
         for old in ASSETS.glob(name + ".*.js"):
             if old.name != out and re.fullmatch(re.escape(name) + r"\." + HEX10 + r"\.js", old.name):
-                old.unlink()
+                prune_asset(old)
     return out
 
 

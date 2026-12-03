@@ -16,6 +16,12 @@ Writes / maintains:
 Every calculator runs entirely in the browser, so once downloaded all of them work with no signal.
 Idempotent: blocks are replaced, not duplicated.
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[0]))
+from tools.asset_retention import prune_asset
 import argparse
 import hashlib
 import json
@@ -321,6 +327,12 @@ def offline_manifest(texts: dict[Path, str]) -> dict:
         files.append(["/guides/" + p.stem, hashlib.sha1(raw).hexdigest()[:10], len(raw)])
         assets |= assets_of(p, t)
     assets.add(f"/assets/calc-app.js")
+    if any("icd10-search-widget" in text for text in texts.values()):
+        # The lazy lookup datasets are dependencies of the saved ICD-10 calculator.
+        manifest = REPO / "assets/icd10-manifest.json"
+        if manifest.exists():
+            assets.update(json.loads(manifest.read_text()).values())
+
     if (G / "calc-search-index.json").exists():   # the calculators index search (tools/calculators/build_calc_search_index.py)
         assets.add("/guides/calc-search-index.json")
     for a in sorted(assets):
@@ -364,7 +376,7 @@ def main():
                 dest.write_bytes(raw)
         for old in (REPO / "assets").glob(f"calc-ui.*.{ext}"):
             if old != dest and not a.check:
-                old.unlink()
+                prune_asset(old)
     # Clinical arithmetic must not be paired with a stale cached engine. Keep the
     # source editable, but give its shared consumers a content-specific URL.
     access_raw = (REPO / "assets/hd-access-lifeline-calcs.js").read_bytes()
@@ -376,7 +388,7 @@ def main():
             access_dest.write_bytes(access_raw)
     for old in (REPO / "assets").glob("hd-access-lifeline-calcs.*.js"):
         if old != access_dest and re.fullmatch(r"hd-access-lifeline-calcs\.[0-9a-f]{10}\.js", old.name) and not a.check:
-            old.unlink()
+            prune_asset(old)
     texts = {}
     for p in pages():
         t = patch_page(p.read_text(encoding="utf-8"))

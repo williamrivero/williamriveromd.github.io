@@ -8,6 +8,12 @@ Content lives in tools/physiology/content/*.py (dicts M01..M12). References: too
 Pages are regenerated from scratch each run; article:published_time is carried over from the old file.
 Figures from Codex images appear only once the image file exists in images/ (no broken images).
 """
+
+# Shared fingerprint retention (also supports direct script execution).
+import sys as _retention_sys
+from pathlib import Path as _RetentionPath
+_retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
+from tools.asset_retention import prune_asset
 import importlib.util, json, re, sys, hashlib, html, pathlib, subprocess
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HERE = ROOT / 'tools' / 'physiology'
@@ -27,7 +33,7 @@ def hashed_js():
     h = hashlib.sha1(src.encode()).hexdigest()[:10]
     for old in (ROOT / 'assets').glob('kp-course.*.js'):
         if old.name != f'kp-course.{h}.js':
-            old.unlink()
+            prune_asset(old)
     (ROOT / 'assets' / f'kp-course.{h}.js').write_text(src)
     return f'kp-course.{h}.js'
 
@@ -463,7 +469,9 @@ def home_page(mods, kpjs, all_refs_order):
     for (n, slug, short, title, q, mins, icon, routes) in C.MODULES:
         href = C.file_for(n, slug)
         ready = n == 0 or n in mods
-        tile = f'images/{href[:-5]}-tile.webp'
+        # Dedicated concept artwork stays independent of each page's vignette hero.
+        concept_tile = f'images/{href[:-5]}-concept-tile.webp'
+        tile = concept_tile if (ROOT / concept_tile).exists() else f'images/{href[:-5]}-tile.webp'
         thumb = f'<img class="kp-mc-img" src="../{tile}" alt="" loading="lazy" decoding="async" width="640" height="360">' if (ROOT / tile).exists() else f'<div class="kp-mc-art" aria-hidden="true"><span>{n:02d}</span></div>'
         layers = '<span class="kp-chip u">Guided tour</span>' if n == 0 else '<span class="kp-chip l">Clinician review</span>'
         cards.append(f'<a class="kp-mc{"" if ready else " kp-soon"}" href="{href}" data-kp-n="{n}" data-kp-routes="{routes}">{thumb}'
