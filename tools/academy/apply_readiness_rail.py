@@ -52,7 +52,7 @@ def main(argv=None):
             if f.name.endswith("-practice.html"):
                 j = text.find("</head>")
                 text = text[:j] + DISPLAY_CSS + "\n" + text[j:]
-            text = re.sub(r"\n{3,}(?=<script src=\"\.\./assets/share-buttons)", "\n", text)
+            text = re.sub(r"\n{2,}(?=<script src=\"\.\./assets/share-buttons)", "\n", text)
         elif RAIL_RE.search(text):
             text = RAIL_RE.sub(tag, text)
         if text != old:
