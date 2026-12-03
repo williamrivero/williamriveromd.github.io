@@ -17,7 +17,7 @@ class PhilHealthData(unittest.TestCase):
     f=byid[r['facility_id']];self.assertEqual(row[10],{k:r[k] for k in ('facility_id','types','record_ids')});self.assertEqual(r['types'],f['types']);self.assertIn(r['id'],f['record_ids'][kind])
     self.assertEqual([compact['strings'][i] if i is not None else None for i in row[2:5]],[r['c'],r['p'],r['r']])
     self.assertTrue(r['source_url'].endswith('#page='+str(r['source_page'])))
-    self.assertEqual(row[5:7],[round(r[k],5) if r[k] is not None else None for k in ('x','y')])
+    self.assertEqual(row[5:7],[(r[k] if r.get('precision')=='barangay' else round(r[k],5)) if r[k] is not None else None for k in ('x','y')])
   self.assertEqual(len(seen),9718);self.assertEqual(len(fac),8782);self.assertEqual(sum(len(f['types'])>1 for f in fac),875)
  def test_public_contacts_have_independent_sources(self):
   for kind in ('yakap','gamot','tbdots'):

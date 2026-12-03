@@ -10,7 +10,7 @@ const ctx=vm.createContext({Math,Promise,state:{},faSub:{cswdo:true},el:{sector:
 vm.runInContext(`var geographicNames=new Set(),searchAddresses={},compactMeta={},detailLoads={};
 ${fn('fold')}
 ${source.slice(source.indexOf('  var ALIASES ='),source.indexOf('  function expand('))}
-${['expand','indexGeography','hay','matches','normalizeOptional','decodeCompact','detailShard','loadDetails'].map(fn).join('\n')}`,ctx);
+${['regionKey','expand','indexGeography','hay','matches','normalizeOptional','decodeCompact','detailShard','loadDetails'].map(fn).join('\n')}`,ctx);
 const dir='kidney-care/data/yakap/', manifest=read(dir+'yakap-first.json');
 ctx.compactMeta={yakap:manifest};ctx.fetchJSON=async url=>read(url.slice(1));
 const rows=ctx.decodeCompact(read(dir+'yakap-compact.json')).map(r=>ctx.normalizeOptional(r,'yakap'));

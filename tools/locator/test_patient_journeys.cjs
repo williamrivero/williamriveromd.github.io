@@ -42,7 +42,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
   assert.equal(f.w.lcQuickStart,undefined,'inline listener released');
   assert.equal(b.hasAttribute('aria-busy'),false);
   assert.equal(b.getAttribute('aria-pressed'),'true');
-  assert.equal(new URL(f.w.location).searchParams.get('show'),{dialysis:'hd,pd',travel:'hd',primary:'yakap,gamot,tbdots',financial:'assist-local',transplant:'kt'}[journey]);
+  assert.equal(new URL(f.w.location).searchParams.get('show'),{dialysis:'hd,pd',travel:'hd',primary:'yakap,gamot,tbdots',financial:'assist-local',transplant:'kt,laboratories,blood'}[journey]);
   let clicks=0;b.addEventListener('click',()=>clicks++);b.click();assert.equal(clicks,1,'one hydrated action');
   await new Promise(resolve=>setImmediate(resolve));
   f.close();
@@ -50,9 +50,9 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
  const {w,t,dom,fetched,close}=fixture(); const d=w.document;
  t.paintStatus();assert.equal(d.querySelector('#lc-show [data-type="yakap"] .lc-show-count').textContent,"4,138 source records");
  assert.equal(fetched.length,0,'No optional download before activation');
- for(const [journey,types] of Object.entries({dialysis:['hd','pd'],travel:['hd'],primary:['yakap','gamot','tbdots'],financial:['assist-local'],transplant:['kt']})) {
+ for(const [journey,types] of Object.entries({dialysis:['hd','pd'],travel:['hd'],primary:['yakap','gamot','tbdots'],financial:['assist-local'],transplant:['kt','laboratories','blood']})) {
    const b=d.getElementById('lc-qs-'+journey);assert.equal(b.tagName,'BUTTON');
-   b.click(); assert.deepEqual(Object.keys(t.state).filter(k=>['hd','pd','kt','yakap','gamot','tbdots','assist-local'].includes(k)&&t.state[k]).sort(),types.sort());
+   b.click(); assert.deepEqual(Object.keys(t.state).filter(k=>['hd','pd','kt','yakap','gamot','tbdots','assist-local','laboratories','blood'].includes(k)&&t.state[k]).sort(),types.sort());
    assert.equal(b.getAttribute('aria-pressed'),'true');
    assert.deepEqual(new URL(w.location).searchParams.get('show').split(',').sort(),types.sort());
    if(journey==='dialysis') assert.equal(d.activeElement,t.el.near);

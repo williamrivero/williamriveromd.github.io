@@ -16,7 +16,7 @@ const source = fs.readFileSync('assets/locator.js', 'utf8');
    root.scrollTop = 85; d.getElementById('list').scrollTop = 192;
    const pending = [];
    const context = {document:d, $:id=>d.getElementById(id), el:{card}, state:{selected:'center'},
-    faEnabled:true, loadType:()=>new Promise(resolve=>pending.push(resolve)),
+    faEnabled:true, NHFR_TYPES:[], services:()=>[], loadType:()=>new Promise(resolve=>pending.push(resolve)),
     EVERY:[], typeErrors:{}, fold:x=>x, serviceKey:x=>x, esc:x=>x, TYPE_NAMES:{},
     measureExpanded:()=>assert.fail('late context must not remeasure/reveal the tile')};
    vm.createContext(context);

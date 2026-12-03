@@ -28,6 +28,7 @@ def main():
  for cid,fix in fixes.items():
   if cid in overrides:continue
   r=byid[cid]
+  if r.get('precision')=='barangay':continue
   if [r['x'],r['y']]!=[fix['x'],fix['y']]:errors.append((cid,'fix not delivered'))
   if r['pr'] not in ('a','municipality'):errors.append((cid,'fallback must be approximate'))
  assert not errors,json.dumps(errors,ensure_ascii=False)

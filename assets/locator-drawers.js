@@ -246,6 +246,7 @@
     if (LOCATOR && !selection && !(history.state && history.state.lcDrawer)) history.pushState(Object.assign({}, history.state, {lcDrawer:true}), '', location.href);
     s.el.classList.add('atl-open'); scrim.classList.add('atl-open'); H.classList.add('atl-lock'); s.tab.setAttribute('aria-expanded', 'true'); s.pb.setAttribute('aria-expanded', 'true');
     xbtn.className = 'atl-x atl-' + k; xbtn.setAttribute('aria-label', 'Close ' + s.name.toLowerCase()); syncFocusState(); (controls(s.el)[0] || xbtn).focus();
+    if (LOCATOR && k === 'l') window.dispatchEvent(new CustomEvent('lc:centers-open'));
   }
   function side(k, conf) {
     var existingTab = LOCATOR && D.getElementById('lc-tab-' + k);
@@ -342,6 +343,7 @@
       D.addEventListener('pointercancel', function () { edge = null; });
     }
     apply();
+    if (LOCATOR && new URLSearchParams(location.search).has('show') && !new URLSearchParams(location.search).has('c')) open('l', true);
   }
 
   var initialized = false;

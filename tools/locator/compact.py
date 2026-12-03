@@ -21,8 +21,8 @@ def outputs(kind, records, meta):
     rows = []
     for r in records:
         row = [r['id'],r['n'],lookup.get(r['c']),lookup.get(r['p']),lookup.get(r['r']),
-               round(r['x'],5) if r['x'] is not None else None,
-               round(r['y'],5) if r['y'] is not None else None,r['pr']]
+               (r['x'] if r.get('precision') == 'barangay' else round(r['x'],5)) if r['x'] is not None else None,
+               (r['y'] if r.get('precision') == 'barangay' else round(r['y'],5)) if r['y'] is not None else None,r['pr']]
         # Full published contacts live in lazy detail shards. Keep the original
         # landline-only quick-call payload budget in the activation index.
         quick = []
@@ -37,6 +37,9 @@ def outputs(kind, records, meta):
         if r.get("facility_id"):
             while len(row) < 10: row.append(None)
             row.append({k:r[k] for k in ("facility_id","types","record_ids")})
+        if r.get("barangay") or r.get("nhfr_code"):
+            while len(row) < 12: row.append(None)
+            row[11] = {k:r.get(k) for k in ("display_name","barangay","zip","old_names","type","precision","label")}
         rows.append(row)
         shards[shard_id(r['id'])].append(r)
     result = {}

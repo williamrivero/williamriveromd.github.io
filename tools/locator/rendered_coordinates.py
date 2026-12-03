@@ -59,18 +59,19 @@ def rendered():
  for r in fdc['c']+fdc['z']:
   types=['hd'] if not r.get('z') else (['pd'] if 'pd' in r.get('zp',[]) else [])+(['transplant'] if any(k.startswith('kt') for k in r.get('zp',[])) else [])
   yield dict(r,c=r['m'],pr=r['q'],types=types)
- for kind in ('yakap','gamot','tbdots'):
+ for kind in ('yakap','gamot','tbdots','hospitals','laboratories','blood','ambulance'):
   compact=load(d/kind/(kind+'-compact.json'));strings=compact['strings']
   first=load(d/kind/(kind+'-first.json'))
   assert first['regions']==compact['regions'] and first['details']==compact['details'], ('First manifest drift',kind)
   regions=[load(d/kind/name) for name in first['regions'].values()]
-  region_rows={r[0]:r for part in regions for r in part['records']}
+  region_rows={r[0]:(r,part['strings']) for part in regions for r in part['records']}
   details={r['id']:r for name in compact['details'] for r in load(d/kind/name)['records']}
   for r in compact['records']:
-   assert r==region_rows[r[0]], ('Region/national coordinate drift',r[0])
+   regional,rs=region_rows[r[0]]
+   assert r[:2]+r[5:]==regional[:2]+regional[5:] and [strings[i] if i is not None else None for i in r[2:5]]==[rs[i] if i is not None else None for i in regional[2:5]], ('Region/national coordinate drift',r[0])
    detail=details[r[0]]
-   assert r[5:7]==[round(detail[k],5) if detail[k] is not None else None for k in ('x','y')], ('Detail/compact drift',r[0])
-   yield dict(id=r[0],n=r[1],c=strings[r[2]],p=strings[r[3]],r=strings[r[4]],x=r[5],y=r[6],pr=r[7],types=[kind],detail_coordinates=[detail['x'],detail['y']])
+   assert r[5:7]==[(detail[k] if detail.get('precision')=='barangay' else round(detail[k],5)) if detail[k] is not None else None for k in ('x','y')], ('Detail/compact drift',r[0])
+   yield dict(id=r[0],n=r[1],c=strings[r[2]],p=strings[r[3]],r=strings[r[4]],x=r[5],y=r[6],pr=r[7],precision=detail.get('precision'),barangay_pcode=detail.get('barangay_pcode'),types=[kind],detail_coordinates=[detail['x'],detail['y']])
  for r in load(d/'assist-local/assist-local.json')['records']:
   yield dict(r,types=['assist-local'])
  manifest=load(d/'financial-assistance/manifest.json')

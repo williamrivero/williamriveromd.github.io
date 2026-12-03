@@ -18,7 +18,7 @@ function services(c){return [c._type];} function isPrecise(){return false;}
 function displayName(c){return c.n;} function zPackages(){return '';}
 ${fn('fold')}
 ${source.slice(source.indexOf('  var ALIASES ='),source.indexOf('  function expand('))}
-${fn('expand')} ${fn('hay')} ${fn('matches')}`,ctx);
+${fn('regionKey')} ${fn('expand')} ${fn('hay')} ${fn('matches')}`,ctx);
 const normalized = new Map();
 const expand = s => { if(!normalized.has(s)) normalized.set(s,ctx.expand(s)); return normalized.get(s); };
 const contains = (value,tokens) => tokens.every(t => (' '+expand(value)).includes(' '+t));
@@ -39,7 +39,7 @@ for (const type of ['yakap','gamot','tbdots','assist-local']) {
   const payload=read(`kidney-care/data/${type}/${type}-index.json`);
   const index=Array.isArray(payload)?payload:payload.records;
   assert.equal(index.length,records.length);
-  records.forEach((r,i)=>assert.deepEqual(index[i],[r.id,r.n,r.c,type,r.p,r.r,r.a]));
+  records.forEach((r,i)=>assert.deepEqual(index[i].slice(0,7),[r.id,r.n,r.c,type,r.p,r.r,r.a]));
   const lazy=index.map(r=>({id:r[0],n:r[1],c:r[2],p:r[4],r:r[5],a:r[6]}));
   const queries=new Set(['Cebu',...records.flatMap(r=>[r.c,r.p]).filter(Boolean)]);
   for (const q of queries) {

@@ -1,0 +1,30 @@
+"""Official NHFR metadata and reviewed approximate points; precise pins always win."""
+import json
+from functools import lru_cache
+from pathlib import Path
+DATA=Path(__file__).resolve().parents[3]/'data/locator/nhfr'
+@lru_cache(None)
+def load(name):
+ p=DATA/(name+'.json')
+ return json.loads(p.read_text()) if p.exists() else {}
+def better(r):
+ return r.get('q') in ('facility','building','street') or r.get('pr')=='p' or r.get('precision') in ('facility','building','street') or r.get('source_kind') in ('osm','center-confirmed')
+def apply_pin(r, clinic=False):
+ p=load('pins').get(r['id'])
+ if not p or better(r):return False
+ r.update(x=p['x'],y=p['y'],precision='barangay',location_label='Approximate: barangay center',barangay=p['barangay'],barangay_pcode=p['barangay_pcode'])
+ if clinic:
+  r.update(q='barangay',ps='Approximate: barangay center');r.pop('v',None)
+ else:r.update(pr='a',label='Approximate: barangay center')
+ return True
+def apply_license(r):
+ u=load('integration').get('updates',{}).get(r['id'])
+ r['philhealth_accredited']=True
+ r['philhealth_label']='PhilHealth-contracted' if r.get('z') else 'PhilHealth-accredited'
+ if not u:return
+ r.update({k:u[k] for k in ('licensing_status','license_validity','nhfr_code','old_names','barangay','zip','display_name')})
+ r.update(doh_licensed=True,license_label='DOH-licensed (NHFR)')
+def integrate(clinics,zfac):
+ for r in clinics+zfac:apply_license(r);apply_pin(r,True)
+ data=load('integration')
+ clinics.extend(data.get('new_hd',[]));zfac.extend(data.get('new_transplant',[]))

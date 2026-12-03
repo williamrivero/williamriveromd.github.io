@@ -800,3 +800,11 @@ html[data-shade=epaper] .lc-selected-marker .lc-beacon{opacity:.5}
 html[data-shade=epaper] .lc-selected-marker .lc-beacon+.lc-beacon{display:none}
 @media(prefers-reduced-motion:reduce){.lc-selected-marker *{animation:none!important}.lc-selected-marker .lc-beacon{opacity:.5}.lc-selected-marker .lc-beacon+.lc-beacon{display:none}}
 #lc-app .lc-rm .lc-city{flex:1 1 70px}
+
+/* Round 7: disclosure stays within the existing Show grid and touch geometry. */
+#lc-more-services{grid-column:1/-1;min-width:0;width:100%}
+#lc-more-services>summary{min-height:44px;line-height:20px;padding:12px 6px}
+#lc-more-services-choices{width:100%;min-width:0}
+.lc-license{border-left:3px solid var(--teal);padding-left:10px;margin:12px 0;color:var(--text)}
+.lc-license p{margin:6px 0}
+#lc-water-labs-list li{margin:12px 0;overflow-wrap:anywhere}

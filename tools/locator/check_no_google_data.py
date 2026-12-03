@@ -42,7 +42,9 @@ def source_values(workbook):
    value=str(v).strip().casefold()
    if value in forbidden:official.add(value)
  # Stream one archive instead of launching git once per source file.
- process=subprocess.Popen(['git','archive','HEAD','data','kidney-care/data'],cwd=ROOT,stdout=subprocess.PIPE)
+ baseline=subprocess.check_output(['git','ls-tree','-r','--name-only','HEAD','data','kidney-care/data'],cwd=ROOT,text=True).splitlines()
+ baseline=[n for n in baseline if n.endswith(('.json','.csv'))]
+ process=subprocess.Popen(['git','archive','HEAD','--',*baseline],cwd=ROOT,stdout=subprocess.PIPE)
  with tarfile.open(fileobj=process.stdout,mode='r|') as archive:
   for member in archive:
    if not member.isfile() or not member.name.endswith(('.json','.csv')):continue
@@ -53,6 +55,22 @@ def source_values(workbook):
    else:
     for row in csv.reader(io.StringIO(raw)):collect(row)
  assert process.wait()==0,'Cannot read independent source baseline'
+ # Independently official NHFR and HDX values may overlap workbook leads.
+ # Read the fixed source columns in scratch, never the payload under audit.
+ scratch=Path.home()/'Downloads/Dialysis Locator/nhfr-work'
+ from build_locator_data import phones
+ for name in ('dialysis','transplant','hospitals','laboratories','blood','ambulance'):
+  source=scratch/(name+'_new_licensed.csv' if name in ('dialysis','transplant') else name+'_licensed.csv')
+  if source.exists():
+   for row in csv.DictReader(source.open()):
+    for key in ('n','a','c','p','r','barangay','display_name','phone','email','website','zip','building'):
+     if row.get(key):official.add(row[key].strip().casefold())
+    for value,_ in phones(row.get('phone',''),''):official.add(value.strip().casefold())
+    for value in json.loads(row.get('old_names') or '[]'):official.add(value.strip().casefold())
+ points=scratch/'barangay_points.json'
+ if points.exists():
+  for row in json.loads(points.read_text()):
+   for k in ('adm4_name','adm3_name','adm2_name','adm1_name'):official.add(row[k].strip().casefold())
  return forbidden-official
 
 def violations(text,forbidden=(),value_pattern=None):
@@ -63,7 +81,7 @@ def violations(text,forbidden=(),value_pattern=None):
  def walk(v):
   if isinstance(v,dict):
    for k,x in v.items():
-    if KEYS.search(k):errors.append('forbidden column: '+k)
+    if KEYS.search(k) or re.search(r'(?i)^(google[_ -]|maps[_ -](?:url|place|lat|lon|address|phone))', k):errors.append('forbidden column: '+k)
     walk(x)
   elif isinstance(v,list):
    for x in v:walk(x)

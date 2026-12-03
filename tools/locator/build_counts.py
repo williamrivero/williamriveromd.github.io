@@ -22,6 +22,8 @@ def build():
         services[kind] = dict(**manifest['counts'], distinct_published_identities=len(identities),
                               unique_facilities=len({r['facility_id'] for r in rows}),
                               scope='Nationwide published service records; unique_facilities counts linked Centers rows')
+    nhfr = DATA / 'nhfr-counts.json'
+    if nhfr.exists(): services.update(read(nhfr)['services'])
     services['tbdots']['copy'] = __import__('philhealth').COPY
     national = read(DATA / 'financial-assistance/manifest.json')
     pins = [f for s in national['shards'] for f in read(DATA / 'financial-assistance' / s['file'])['features']]

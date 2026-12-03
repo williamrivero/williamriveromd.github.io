@@ -19,9 +19,11 @@ def build(kind):
   r['source_spelling']={k:r.get(k) for k in ('n','a','c','p','r','phone','email')}
   for k in ('n','a','c','p','r'):r[k]=tcase(r[k]) if r.get(k) else None
   apply_address(r,addresses)
+  from nhfr.overlay import apply_pin
+  apply_pin(r)
   for k in ('phone','email'):
    if str(r.get(k) or '').strip().lower() in ('none','n/a','na','-'):r[k]=None
  counts=Counter(r['pr'] for r in records)
  meta=dict(type=kind,title='PhilHealth '+{'yakap':'YAKAP','gamot':'GAMOT','tbdots':'TB-DOTS'}[kind]+' providers',source_name='PhilHealth accredited provider list',source_url='https://www.philhealth.gov.ph/partners/providers/facilities/accredited/'+{'yakap':'YAKAP.pdf','gamot':'GAMOT.pdf','tbdots':'DOTS_093026.pdf'}[kind],published='2026-09-30',extracted='2026-12-03',count=len(records),precision_counts={str(k) if k is not None else 'null':v for k,v in counts.items()},coverage='Nationwide official source records; approximate pins are municipality land interior points, not facility entrances.',license_note='PhilHealth educational reproduction; boundary attribution and address provenance retained per record.')
  if kind=='tbdots':meta['copy']=COPY
- return {**outputs(kind,records,meta),kind+'.json':dict(meta=meta,records=records),kind+'-index.json':dict(meta=meta,records=[[r['id'],r['n'],r['c'],kind,r['p'],r['r'],r['a']] for r in records])}
+ return {**outputs(kind,records,meta),kind+'.json':dict(meta=meta,records=records),kind+'-index.json':dict(meta=meta,records=[[r['id'],r['n'],r['c'],kind,r['p'],r['r'],r['a'],r.get('old_names',[]),r.get('barangay',''),r.get('zip','')] for r in records])}
