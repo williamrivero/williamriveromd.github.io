@@ -210,3 +210,36 @@ The nested financial-assistance layer test also passes. JavaScript syntax and
 `git diff --check` pass. No browser/device geometry or CLS measurement was run.
 No builder, generated-file refresh, data edit, sitemap/patch script, commit,
 push, branch switch, or other worktree access was performed for this follow-up.
+
+## Journey regression follow-up
+
+All five quick-start handlers request their selected type loaders before
+returning; HD is first for dialysis/travel, KT for transplant, and YAKAP/GAMOT
+for primary care. Active manifests and first payloads now request high network
+priority. Indexes and background companions retain normal priority. Chip taps
+also start the shared card/phone loader immediately; first-paint HTTP prefetch
+has a 250 ms idle timeout.
+
+The financial city handler previously called the lazy card module even when it
+was absent, throwing before it could insert office actions. It now has a compact
+header/action renderer that works without either script. First card opening uses
+the same synchronous renderer, completes the normal dialog/history lifecycle,
+and fills the full presentation when the shared loader resolves. Published Call
+links and a usable maps link survive script failure. No phone is invented for
+records without a published number; those offer Directions.
+
+Map movement previously suppressed forced list renders as payloads arrived.
+Those first rows now render even if moveend has not arrived. Travel has no
+index, drive-time, or transport prerequisite. These remove source-level blocking
+paths; the reported 38.3-second trace and new device journey times cannot be
+verified without the prohibited browser run.
+
+`test_round8_journeys.cjs` exercises each chip with no idle jobs or card/phone
+code, checks synchronous loader order, first tile actions, immediate expanded
+header/actions, financial city Call, and data arrival during map movement.
+Generated pages/bundles remain pending a separately authorized build.
+
+Validation: all 29 top-level `test_*.cjs` and the nested financial-assistance
+layer test pass with `NODE_PATH=/tmp/locator-perf/node_modules`. JavaScript
+syntax and `git diff --check` pass. No browser, builder, data edit, generated
+bundle refresh, sitemap/patch script, commit, push, or branch switch was run.

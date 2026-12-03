@@ -157,7 +157,7 @@
     if (!c.ukey && type !== "assist-local") c.ukey = serviceKey(c);
     indexGeography(c); c._name = displayName(c); c._h = hay(c); return c;
   }
-  function fetchJSON(url) { return fetch(url).then(function(r) { if (!r.ok) throw new Error("Data unavailable"); return r.json(); }); }
+  function fetchJSON(url, priority) { return fetch(url, {priority:priority || "auto"}).then(function(r) { if (!r.ok) throw new Error("Data unavailable"); return r.json(); }); }
   var detailLoads = {}, compactMeta = {}, searchAddresses = {};
   function decodeCompact(data) {
     if (data.v !== 1) return fullRecords(data);
@@ -212,9 +212,9 @@
   function loadKidney(type) {
     if (typeLoads[type]) return typeLoads[type];
     delete typeErrors[type];
-    if (!kidneyManifestLoad) kidneyManifestLoad = fetchJSON(CFG.kidneyManifest || "/kidney-care/data/kidney-lazy-manifest.json").catch(function(error) { kidneyManifestLoad = null; throw error; });
+    if (!kidneyManifestLoad) kidneyManifestLoad = fetchJSON(CFG.kidneyManifest || "/kidney-care/data/kidney-lazy-manifest.json", "high").catch(function(error) { kidneyManifestLoad = null; throw error; });
     typeLoads[type] = kidneyManifestLoad.then(function(manifest) {
-      return fetchJSON("/kidney-care/data/" + manifest.layers[type].file);
+      return fetchJSON("/kidney-care/data/" + manifest.layers[type].file, "high");
     }).then(function(data) {
       META = data.meta; ZMETA = META.z || ZMETA;
       (META.name_acronyms || []).forEach(function(t) { acronyms.add(t); });
@@ -238,7 +238,7 @@
     if (!/^(yakap|gamot|tbdots|assist-local|hospitals|laboratories|blood|ambulance)$/.test(type) || typeLoads[type]) return typeLoads[type];
     var conf = (CFG.optional || {})[type] || {};
     delete typeErrors[type];
-    typeLoads[type] = fetchJSON(conf.data || "/kidney-care/data/" + type + "/" + type + (type === "tbdots" || NHFR_TYPES.indexOf(type) >= 0 ? "-first" : "") + ".json").then(function(data) {
+    typeLoads[type] = fetchJSON(conf.data || "/kidney-care/data/" + type + "/" + type + (type === "tbdots" || NHFR_TYPES.indexOf(type) >= 0 ? "-first" : "") + ".json", "high").then(function(data) {
       typeMeta[type] = data.meta || {};
       if (type === "assist-local") homeLookup = data.lookup || [];
       function ingest(payload) {
@@ -250,7 +250,7 @@
       compactMeta[type] = data;
       if (NHFR_TYPES.indexOf(type) >= 0) { regionIngest[type] = ingest; return loadNeededRegions(type, point); }
       var first = firstRegion(), root = "/kidney-care/data/" + type + "/";
-      return fetchJSON(root + data.regions[first]).then(function(payload) {
+      return fetchJSON(root + data.regions[first], "high").then(function(payload) {
         ingest(payload);
         idleJob("compact-rest-" + type, function() {
           Object.keys(data.regions).filter(function(region) { return region !== first; }).forEach(function(region) {
@@ -300,7 +300,7 @@
     if (!regionIngest[type]) return Promise.resolve();
     return (regions || neededRegions(type,point)).reduce(function(chain,region) { return chain.then(function() {
       var key = type + "/" + region;
-      if (!regionLoads[key]) regionLoads[key] = fetchJSON("/kidney-care/data/" + type + "/" + compactMeta[type].regions[region]).then(regionIngest[type]).catch(function(error) { delete regionLoads[key]; typeErrors[type] = "Some regions unavailable. Try again."; throw error; });
+      if (!regionLoads[key]) regionLoads[key] = fetchJSON("/kidney-care/data/" + type + "/" + compactMeta[type].regions[region], "high").then(regionIngest[type]).catch(function(error) { delete regionLoads[key]; typeErrors[type] = "Some regions unavailable. Try again."; throw error; });
       return regionLoads[key];
     }); },Promise.resolve()).then(function() { queueVisibleRegions(type); });
   }
@@ -528,7 +528,9 @@
       button.onclick = function() {
         var journey = button.dataset.journey;
         if (journey !== "financial") closeHomeLookup();
-        setTypes(JOURNEYS[journey], true); writeShowNow(); openList();
+        setTypes(JOURNEYS[journey], true);
+        ensureCard().catch(function() { /* Immediate actions remain available. */ });
+        writeShowNow(); openList();
         el.q.placeholder = journey === "travel" ? "Destination city" : "Search a city, province or clinic name";
         el.q.setAttribute("aria-label", el.q.placeholder);
         if (journey === "financial") { openHomeLookup(); Promise.resolve(loadType("assist-local")).then(function() { if (el.lookup && el.lookup.dataset.lookup) { var select = $("lc-home-city"); if (select && !select.value) select.innerHTML = '<option value="">Choose your city or municipality</option>' + homeLookup.map(function(row) { return '<option>' + esc(row.lgu) + '</option>'; }).join(""); } }); }
@@ -594,7 +596,7 @@
     document.querySelectorAll('.lc-confirm-toggle[aria-expanded="true"]').forEach(function(button) { if (!button.closest('.lc-confirm-chip').contains(e.target)) closeConfirmation(button.closest('.lc-confirm-chip'),false); });
   });
   function licenseHtml() { return cardModule.licenseHtml.apply(null, arguments); }
-  function optionalCard() { return cardModule.optionalCard.apply(null, arguments); }
+  function optionalCard(c) { return cardModule ? cardModule.optionalCard(c) : immediateCard(c); }
   function sectionHtml() { return cardModule.sectionHtml.apply(null, arguments); }
   function facilityType() { return cardModule.facilityType.apply(null, arguments); }
   function editorialHeader() { return cardModule.editorialHeader.apply(null, arguments); }
@@ -920,7 +922,7 @@
   var rowHeight = 72, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
   var listScroll = el.list.parentElement, scrollViewport = listScroll.clientHeight;
   function renderWindow(force) {
-    if (mapMoving) { listDirty = true; return; }
+    if (mapMoving && !force) { listDirty = true; return; }
     var res = state.results, start = Math.max(0, rowAt(listScroll.scrollTop) - overscan);
     var end = Math.min(res.length, rowAt(listScroll.scrollTop + scrollViewport) + 1 + overscan);
     if (!force && start === listStart && end === listEnd) return;
@@ -977,13 +979,25 @@
     else return;
     if (next >= 0 && next < state.results.length) { e.preventDefault(); revealRow(state.results[next].id, true); }
   });
+  // Published compact contacts must work before any presentation chunk arrives.
+  function immediatePhone(c) {
+    var raw = (c.t || [])[0], value = raw ? raw[1] || raw[0] : c.phone;
+    return value ? String(value).split(/[;\n]/)[0].split(/(?:loc(?:al)?\.?|ext\.?)/i)[0].replace(/[^+0-9]/g, "") : "";
+  }
+  function immediateActions(c) {
+    var phone = immediatePhone(c), destination = buildingPin(c) ? c.y + ',' + c.x : [c.n,c.s || c._publishedAddress,c.m || c.c,c.p,'Philippines'].filter(Boolean).join(', ');
+    return '<div class="lc-panel-actions" data-panel-actions="' + esc(c.id) + '">' + (phone ? '<a class="lc-btn lc-call" data-testid="locator-details-call" href="tel:' + esc(phone) + '">' + actionIcon('call') + ' Call</a>' : '') + '<a class="lc-btn lc-directions" data-testid="locator-details-directions" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + encodeURIComponent(destination) + '">' + actionIcon('directions') + ' Directions</a></div>';
+  }
+  function immediateCard(c) {
+    return '<header class="lc-facility-header"><div><h2 class="lc-cn">' + esc(c._name || displayName(c)) + '</h2><p>' + esc([c.m || c.c,c.r].filter(Boolean).join(' · ')) + '</p>' + badgesHtml(c) + '</div></header>' + immediateActions(c) + '<p role="status">Loading facility details…</p>';
+  }
   function tileDirections(c) {
-    return '<details class="lc-map-choice lc-map-compact" data-tile-center="' + esc(c.id) + '"><summary class="lc-btn lc-directions" data-testid="locator-tile-directions" aria-label="Directions to ' + esc(c._name || displayName(c)) + '">' + actionIcon('directions') + '</summary><div class="lc-map-options"><p role="status">Loading directions…</p></div></details>';
+    return '<details class="lc-map-choice lc-map-compact" data-tile-center="' + esc(c.id) + '"><summary class="lc-btn lc-directions" data-testid="locator-tile-directions" aria-label="Directions to ' + esc(c._name || displayName(c)) + '">' + actionIcon('directions') + '</summary><div class="lc-map-options">' + immediateActions(c) + '</div></details>';
   }
   document.addEventListener('toggle', function(e) {
     var node = e.target, id = node.dataset && node.dataset.tileCenter;
     if (!id || !node.open || node.dataset.ready) return;
-    ensureCard().then(function() { if (!node.isConnected) return; var holder = document.createElement('div'); holder.innerHTML = directionsChooser(BYID[id], true); var options = holder.querySelector('.lc-map-options'); if (options) { node.querySelector('.lc-map-options').replaceWith(options); node.dataset.ready = 'true'; } }).catch(function() { node.querySelector('.lc-map-options').textContent = 'Directions could not load. Close and reopen to retry.'; });
+    ensureCard().then(function() { if (!node.isConnected) return; var holder = document.createElement('div'); holder.innerHTML = directionsChooser(BYID[id], true); var options = holder.querySelector('.lc-map-options'); if (options) { node.querySelector('.lc-map-options').replaceWith(options); node.dataset.ready = 'true'; } }).catch(function() { node.querySelector('.lc-map-options').insertAdjacentHTML('beforeend', '<p>More map options could not load. Close and reopen to retry.</p>'); });
   }, true);
   function rowHtml(c) {
     var name = c._name || displayName(c), raw = (c.t || [])[0], dial = raw ? raw[1] || raw[0] : c.phone;
@@ -1082,7 +1096,7 @@
   }
 
   // ── card ──────────────────────────────────────────────────────────────────────────────────────────────────
-  function cardHtml(c) { return c._type ? optionalCard(c) : editorialCard(c); }
+  function cardHtml(c) { return !cardModule ? immediateCard(c) : c._type ? optionalCard(c) : editorialCard(c); }
 
   function panelActions() { return cardModule.panelActions.apply(null, arguments); }
   var detailsExpanded = false, expandFocus = null, resizeTimer = 0;
@@ -1137,7 +1151,7 @@
     if (typeof renderWindow === "function") renderWindow(true);
     measureExpanded(); finishPanelResize();
     window.dispatchEvent(new CustomEvent("rcm:locator-card", {detail:BYID[state.selected]}));
-    if (on) loadExpandedContext(BYID[state.selected]);
+    if (on && cardModule) loadExpandedContext(BYID[state.selected]);
     if (window.lcSyncDrawers) window.lcSyncDrawers();
   }
   function collapseExpanded() { if (history.state && (history.state.lcExpanded || history.state.lcTile)) history.back(); else setExpanded(false); }
@@ -1171,9 +1185,9 @@
   function openCard(id, opts) {
     if (!cardModule) {
       var request = ++pendingCard;
-      el.card.hidden = false; el.card.innerHTML = '<p role="status">Loading facility details…</p>';
-      ensureCard().then(function() { if (request === pendingCard) openCard(id, opts); }).catch(function() { if (request === pendingCard) el.card.innerHTML = '<p>Details could not load. Tap the facility to retry.</p>'; });
-      return;
+      ensureCard().then(function() {
+        if (request === pendingCard && state.selected === id) openCard(id, {fromHistory:true});
+      }).catch(function() { /* Keep the published actions usable on failure. */ });
     }
     var started = performance.now(), c = BYID[id], opener = document.activeElement;
     if (!c) return false;
@@ -1209,7 +1223,7 @@
       cardTemplates.set(templateKey, template);
     }
     el.card.hidden = false;
-    [c].concat(c._optional || []).forEach(function(record) { hydrateDetails(record); });
+    if (cardModule) [c].concat(c._optional || []).forEach(function(record) { hydrateDetails(record); });
     renderWindow(true); measureExpanded();
     if (!opts.fromHistory) window.dispatchEvent(new CustomEvent("lc:details"));
     var h = el.list.querySelector('.lc-open[data-id="' + id + '"]');
@@ -1974,16 +1988,7 @@
     window.addEventListener("beforeprint", buildPrint);
 
     app.addEventListener("click", function (e) {
-      var call = e.target.closest('[data-testid="locator-tile-call"]');
-      if (call && !cardModule) {
-        var record = BYID[call.closest('.lc-row').dataset.id];
-        // Published E.164 numbers can dial immediately; local numbers need the lazy reference.
-        if (!/^tel:\+63/.test(call.getAttribute('href'))) {
-          e.preventDefault(); call.setAttribute('aria-busy','true');
-          ensureCard().then(function() { var phone = contacts(record).phones[0]; call.removeAttribute('aria-busy'); if (phone) { call.href = 'tel:' + phone[1]; call.click(); } }).catch(function() { call.removeAttribute('aria-busy'); toast('Phone details could not load. Tap to retry.'); });
-          return;
-        }
-      }
+      // Native tel links use the published number even while formatters load.
       var t = e.target.closest("[data-act],.lc-open");
       if (!t) return;
       if (t.classList.contains("lc-open")) { t.setAttribute("aria-pressed", "true"); if (state.selected === t.dataset.id && detailsExpanded) collapseExpanded(); else openCard(t.dataset.id); return; }
@@ -2185,7 +2190,7 @@
 
   if (window.requestIdleCallback) requestAnimationFrame(function() { window.requestIdleCallback(function() {
     [CFG.cardScript, CFG.phoneScript].filter(Boolean).forEach(function(url) { var link = document.createElement("link"); link.rel = "prefetch"; link.as = "script"; link.href = url; document.head.appendChild(link); });
-  }); });
+  }, {timeout:250}); });
   CFG.data = CFG.counts || "/kidney-care/data/build-counts.json";
   phoneDrawers();
   fetch(CFG.data).then(function (r) {
