@@ -80,13 +80,15 @@
       audioButton.querySelector('.sound-label').textContent=sounding?'Sound on':'Sound off';
     }catch(e){audioButton.querySelector('.sound-label').textContent='Sound unavailable';audioButton.disabled=true;}
   });
-  let lastPianoStop=null,pianoStep=0;
-  function cueBeaconPiano(stop){
-    // One key per destination, never one key per animation frame.
-    if(stop===lastPianoStop)return;
-    lastPianoStop=stop;
+  let lastPianoStop=null,lastPianoBeat=-1,pianoStep=0;
+  function cueBeaconPiano(stop,progress){
+    // Three spacious single-key cues follow departure, flight, and arrival.
+    const beat=Math.min(2,Math.floor(progress*3));
+    if(stop!==lastPianoStop){lastPianoStop=stop;lastPianoBeat=-1;}
+    if(beat===lastPianoBeat)return;
+    lastPianoBeat=beat;
     if(!stop||!sounding||!audio||audio.state!=='running'||document.hidden)return;
-    const notes=[220,261.626,329.628,391.995,440,329.628,261.626,293.665];
+    const notes=[329.628,440,493.883,554.365,659.255,554.365,493.883,440,369.994,493.883,659.255,880];
     const frequency=notes[pianoStep++%notes.length],now=audio.currentTime;
     // A rounded hammer attack and faster-decaying upper partials suggest a felt piano.
     // All voices end and disconnect; there is no timer or looping sample to drift from the beacon.
@@ -94,11 +96,11 @@
       const key=audio.createOscillator(),envelope=audio.createGain();
       key.type='sine';key.frequency.value=frequency*(partial+1);
       envelope.gain.setValueAtTime(0,now);
-      envelope.gain.linearRampToValueAtTime(.12*level,now+.025);
-      envelope.gain.exponentialRampToValueAtTime(.0001,now+3.8/(1+partial*.45));
+      envelope.gain.linearRampToValueAtTime(.09*level,now+.035);
+      envelope.gain.exponentialRampToValueAtTime(.0001,now+4.8/(1+partial*.45));
       key.connect(envelope);envelope.connect(master);
       key.onended=()=>{key.disconnect();envelope.disconnect();};
-      key.start(now);key.stop(now+4);
+      key.start(now);key.stop(now+5.1);
     });
   }
   const fullscreenButton=document.getElementById('journey-fullscreen');
@@ -160,6 +162,12 @@
   });
   const guide=document.createElement('div');
   guide.className='journey-guide';guide.setAttribute('aria-hidden','true');document.body.appendChild(guide);
+  const focus=document.createElement('div');focus.className='journey-focus';focus.setAttribute('aria-hidden','true');document.body.appendChild(focus);
+  const fairyTrail=Array.from({length:9},(_,i)=>{
+    const mote=document.createElement('i');mote.className='journey-mote';mote.setAttribute('aria-hidden','true');
+    mote.style.setProperty('--mote',i);document.body.appendChild(mote);return{element:mote,x:0,y:0};
+  });
+  let flightStop=null,flightX=0,flightY=0;
   const announcement=document.createElement('span');announcement.className='journey-playback-status';announcement.setAttribute('role','status');document.querySelector('.journey-tools').appendChild(announcement);
   let orbX=0,orbY=0,announced='';
   const viewport=()=>window.innerHeight;
@@ -174,7 +182,7 @@
   function buildStops(){
     const stops=[];
     function addElement(el,label,dwell=6500){
-      stops.push({label,dwell,y:()=>sectionY(el),guidePoint:()=>{const r=el.getBoundingClientRect();return{x:Math.max(18,r.left+14),y:Math.max(133,Math.min(viewport()-135,r.top+35))};}});
+      stops.push({label,dwell,focusElement:el,y:()=>sectionY(el),guidePoint:()=>{const r=el.getBoundingClientRect();return{x:Math.max(18,r.left+14),y:Math.max(133,Math.min(viewport()-135,r.top+35))};}});
     }
     const sections=[...document.querySelectorAll('main > section')];
     sections.forEach(section=>{
@@ -210,20 +218,48 @@
       if(stop&&playing&&(announced!==stop.label||announcement.textContent==='Journey paused')){announced=stop.label;announcement.textContent='Journey: '+stop.label;}
       else if(!playing)announcement.textContent=state==='finished'?'Journey complete':'Journey paused';
     },
-    onFrame:({stop,dt,time})=>{
+    onFrame:({stop,dt,time,progress:travel})=>{
       if(reduced.matches||epaper)return;
-      cueBeaconPiano(stop);
+      cueBeaconPiano(stop,travel);
       const point=stop.guidePoint();
-      const blend=1-Math.exp(-dt/300),x=Math.max(16,Math.min(innerWidth-20,point.x)),y=Math.max(120,Math.min(viewport()-100,point.y));
-      orbX+=(x-orbX)*blend;orbY+=(y-orbY)*blend;
-      const drift=Math.sin(time/1800)*3;
-      guide.style.transform='translate3d('+orbX.toFixed(2)+'px,'+(orbY+drift).toFixed(2)+'px,0)';
+      const x=clamp(point.x,22,innerWidth-22),y=clamp(point.y,125,viewport()-130);
+      if(flightStop!==stop){flightStop=stop;flightX=orbX;flightY=orbY;}
+      // A bowed flight path eases into a small, living hover at the destination.
+      const t=clamp(travel),ease=t*t*(3-2*t),bow=Math.sin(Math.PI*t);
+      const dx=x-flightX,dy=y-flightY,length=Math.max(1,Math.hypot(dx,dy));
+      const arcSize=Math.min(65,length*.2);
+      const tx=flightX+dx*ease-dy/length*bow*arcSize;
+      const ty=flightY+dy*ease+dx/length*bow*arcSize;
+      const blend=1-Math.exp(-dt/130);
+      orbX+=(tx-orbX)*blend;orbY+=(ty-orbY)*blend;
+      const hoverX=Math.sin(time/1350)*7+Math.sin(time/620)*1.5;
+      const hoverY=Math.cos(time/1700)*6;
+      const px=clamp(orbX+hoverX,16,innerWidth-16),py=clamp(orbY+hoverY,115,viewport()-100);
+      guide.style.transform='translate3d('+px.toFixed(2)+'px,'+py.toFixed(2)+'px,0)';
+      let previous={x:px,y:py};
+      fairyTrail.forEach((mote,i)=>{
+        const follow=1-Math.exp(-dt/(65+i*13));
+        mote.x+=(previous.x-mote.x)*follow;mote.y+=(previous.y-mote.y)*follow;
+        mote.element.style.transform='translate3d('+(mote.x+Math.sin(time/650+i)*i*.55).toFixed(2)+'px,'+(mote.y+Math.cos(time/800+i)*i*.55).toFixed(2)+'px,0)';
+        previous=mote;
+      });
+      // Highlight the indicated passage or anatomy without obscuring surrounding text.
+      let fx=x,fy=y,fw=Math.min(230,innerWidth-40),fh=165;
+      if(stop.focusElement){
+        const r=stop.focusElement.getBoundingClientRect();
+        const top=clamp(r.top,125,viewport()-210),bottom=clamp(r.bottom,top+80,viewport()-120);
+        fw=Math.min(innerWidth-36,r.width+24);fh=Math.min(viewport()-245,bottom-top+24);
+        fx=clamp(r.left+r.width/2,fw/2+18,innerWidth-fw/2-18);fy=top+(bottom-top)/2;
+      }
+      focus.style.width=fw+'px';focus.style.height=fh+'px';
+      focus.style.transform='translate3d('+(fx-fw/2).toFixed(2)+'px,'+(fy-fh/2).toFixed(2)+'px,0)';
+      focus.style.setProperty('--focus-strength',String(.2+.8*ease));
     }
   });
   playButton.addEventListener('click',()=>{
     if(playing){player.pause();return;}
     if(paused){paused=false;root.classList.remove('motion-paused');pauseButton.textContent='Pause motion';pauseButton.setAttribute('aria-pressed','false');}
-    const button=playButton.getBoundingClientRect();orbX=button.left+button.width/2;orbY=button.top;guide.style.transform='translate3d('+orbX+'px,'+orbY+'px,0)';
+    const button=playButton.getBoundingClientRect();orbX=button.left+button.width/2;orbY=button.top;flightStop=null;fairyTrail.forEach(mote=>{mote.x=orbX;mote.y=orbY;});guide.style.transform='translate3d('+orbX+'px,'+orbY+'px,0)';
     // Expand the complete lesson before measuring it; all plates, answers, and sources join the tour.
     document.querySelectorAll('main details').forEach(details=>details.open=true);
     player.start(buildStops());

@@ -188,3 +188,13 @@ html.journey-expanded{background:#07131f}
 @supports(padding:env(safe-area-inset-bottom)){
  .journey-tools{bottom:calc(12px + env(safe-area-inset-bottom))}
 }
+
+/* A small fairy light leads; a quiet pool of light identifies its subject. */
+.journey-guide{width:8px;height:8px;left:-4px;top:-4px;background:#fff9e7;box-shadow:0 0 6px 3px #fff1cbbb,0 0 22px 8px #f0dba34d,0 0 44px 15px #83d9ca26}
+.journey-guide::after{inset:-13px;border-color:#f6e8bc38;animation:guide-breathe 4.5s ease-in-out infinite}
+.journey-mote{position:fixed;left:-2px;top:-2px;width:3px;height:3px;border-radius:50%;background:#ffefc4;pointer-events:none;z-index:179;box-shadow:0 0 7px 2px #e8d6a544;opacity:0;transition:opacity .7s ease;will-change:transform}
+html.journey-playing .journey-mote{opacity:calc(.48 - var(--mote)*.045)}
+.journey-focus{position:fixed;left:0;top:0;pointer-events:none;z-index:175;border-radius:38px;border:1px solid #d6ebc824;background:radial-gradient(ellipse at center,#d7ebbf0a,transparent 72%);box-shadow:0 0 45px 10px #a8dbc00b,inset 0 0 35px #d6e8bb08;opacity:0;transition:opacity .8s ease,width .65s ease,height .65s ease;will-change:transform}
+html.journey-playing .journey-focus{opacity:var(--focus-strength,1)}
+@media(prefers-reduced-motion:reduce){.journey-mote,.journey-focus{display:none!important}}
+@media print{.journey-mote,.journey-focus{display:none!important}}
