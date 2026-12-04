@@ -111,7 +111,7 @@
         ambientLayer.gain.value=fingerActive?0:1;pianoLayer.gain.value=fingerActive?0:1;
         ambientLayer.connect(master);pianoLayer.connect(master);
         waterSource=audio.createBufferSource();waterSource.buffer=createWaterBuffer(audio);
-        waterSource.loop=true;waterSource.connect(ambientLayer);waterSource.start();
+        waterSource.loop=true;const waterGain=audio.createGain();waterGain.gain.value=.75;waterSource.connect(waterGain);waterGain.connect(ambientLayer);waterSource.start();
 
       }
       await audio.resume();sounding=!sounding;
