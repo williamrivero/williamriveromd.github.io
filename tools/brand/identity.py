@@ -12,6 +12,24 @@ MANIFESTS = {'dosis': 'drugs/app.webmanifest', 'calculo': 'guides/calc-app.webma
              'schola': 'academy/schola.webmanifest', 'paratus': 'paratus/paratus.webmanifest'}
 CACHES = {'dosis': 'rcm-drugs-assets', 'calculo': 'rcm-calc-assets', 'schola': 'schola-saved', 'paratus': 'paratus-saved'}
 
+def identity_url(url):
+    """New filenames avoid previously cached legacy artwork at browser/CDN edges."""
+    aliases = {'/brand/favicon.svg': '/brand/care-loop-v2/favicon.svg',
+               '/favicon.ico': '/brand/care-loop-v2/master/favicon.ico',
+               '/favicon-16x16.png': '/brand/care-loop-v2/favicon-16.png',
+               '/favicon-32x32.png': '/brand/care-loop-v2/favicon-32.png',
+               '/apple-touch-icon.png': '/brand/care-loop-v2/master/rcm-icon-180.png',
+               '/apple-touch-icon-precomposed.png': '/brand/care-loop-v2/master/rcm-icon-180.png',
+               '/brand/icon.svg': '/brand/care-loop-v2/master/rcm-symbol-color.svg',
+               '/brand/icon-dark.svg': '/brand/care-loop-v2/master/rcm-symbol-reverse.svg'}
+    if url.startswith('/images/app/'):
+        name=url.rsplit('/',1)[-1].replace('drug-index-', 'dosis-').replace('-maskable-', '-')
+        if any(name.startswith(app+'-') for app in COLORS): return '/brand/care-loop-v2/apps/'+name
+    return aliases.get(url,url)
+
+def version_identity_links(text):
+    return re.sub(r'(?<![A-Za-z0-9_/-])/(?:brand/(?:favicon|icon(?:-dark)?)\.svg|favicon(?:-(?:16x16|32x32)\.png|\.ico)|apple-touch-icon(?:-precomposed)?\.png|images/app/(?:dosis|drug-index|calculo|schola|paratus)-(?:maskable-)?(?:180|192|512)\.png)',lambda m:identity_url(m.group()),text)
+
 def install_icons(app):
     target = ROOT / 'images/app'
     target.mkdir(parents=True, exist_ok=True)
@@ -42,9 +60,9 @@ def refresh_worker(js, app):
 // Identity __SEED__: retain saved pages, progress and downloaded clinical data.
 // Base worker __BASE__
 self.addEventListener('activate', function (event) {
-  var urls = __URLS__, target = __CACHE__;
+  var urls = __URLS__, target = __CACHE__, sources = __SOURCES__;
   event.waitUntil(Promise.all(urls.map(function (url) {
-    return fetch(url, {cache:'reload', credentials:'same-origin'}).then(function (response) {
+    return fetch(sources[url] || url, {cache:'reload', credentials:'same-origin'}).then(function (response) {
       if (!response.ok) return;
       return caches.keys().then(function (names) {
         if (names.indexOf(target) < 0) names.push(target);
@@ -60,7 +78,7 @@ self.addEventListener('activate', function (event) {
   })));
 });
 /* /CARE-LOOP-REFRESH */
-'''.replace('__URLS__', json.dumps(urls)).replace('__CACHE__', json.dumps(CACHES[app])).replace('__SEED__', seed).replace('__BASE__', base)
+'''.replace('__URLS__', json.dumps(list(dict.fromkeys(urls+[identity_url(u) for u in urls])))).replace('__SOURCES__', json.dumps({u:identity_url(u) for u in urls if identity_url(u)!=u})).replace('__CACHE__', json.dumps(CACHES[app])).replace('__SEED__', seed).replace('__BASE__', base)
     js = js.rstrip() + '\n' + block
     js = re.sub(r"var V\s*=\s*'[^']*'", "var V=''", js, count=1)
     version = hashlib.sha1(js.encode()).hexdigest()[:10]
@@ -73,6 +91,16 @@ def refresh_offline(path):
     doc = json.loads(p.read_text())
     key = 'pages' if 'pages' in doc else 'files'
     changed = False
+    existing={row[0]:i for i,row in enumerate(doc[key])}
+    additions=[]
+    for i,row in enumerate(doc[key]):
+        url=identity_url(row[0]); f=ROOT/url.lstrip('/')
+        if url!=row[0] and url not in existing and f.is_file():
+            raw=f.read_bytes(); index=len(doc[key])+len(additions)
+            additions.append([url,hashlib.sha1(raw).hexdigest()[:len(row[1])],len(raw)])
+            existing[url]=index
+            if i in doc.get('shared',[]): doc['shared'].append(index)
+    if additions: doc[key].extend(additions); changed=True
     for row in doc[key]:
         f = ROOT / row[0].lstrip('/')
         if not f.is_file() and not f.suffix: f = f.with_suffix('.html')
@@ -100,9 +128,14 @@ def finalize():
         p = ROOT / MANIFESTS[app]
         if p.exists():
             doc = json.loads(p.read_text()); doc['theme_color'] = COLORS[app]; doc['background_color'] = COLORS[app]
+            doc = json.loads(version_identity_links(json.dumps(doc)))
             p.write_text(json.dumps(doc, ensure_ascii=False, indent=1)+'\n')
         p = ROOT / workers[app]
         if p.exists(): p.write_text(refresh_worker(p.read_text(), app))
+    for p in ROOT.rglob('*.html'):
+        if any(part.startswith('.') or part in ('node_modules','_site') for part in p.relative_to(ROOT).parts): continue
+        text=p.read_text(); new=version_identity_links(text)
+        if new!=text: p.write_text(new)
     for path in ('drugs/offline-manifest.json', 'guides/calc-offline-manifest.json',
                  'academy/schola-offline.json', 'paratus/paratus-offline.json'):
         refresh_offline(path)

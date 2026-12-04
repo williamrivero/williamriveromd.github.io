@@ -23,6 +23,12 @@
   var nav = header.querySelector(".header-nav");
   if (!nav) return;
   header.setAttribute("data-rcm-nav", "1");
+  // Unique identity URLs bypass old bookmark/launcher artwork cached under legacy names.
+  var careBase = "/brand/care-loop-v2/";
+  Array.prototype.forEach.call(document.querySelectorAll('link[rel="icon"]'), function (link) {
+    link.href = link.type === "image/svg+xml" ? careBase + "favicon.svg" :
+      (link.type === "image/png" ? careBase + "favicon-" + (link.sizes.value === "16x16" ? "16" : "32") + ".png" : careBase + "master/favicon.ico");
+  });
 
   var PHONE = "(max-width: 640px)";
   // Icon tiles in category colors (Dr. Rivero chose this style, Nov 26 2026).
@@ -119,6 +125,10 @@
     (document.head || header).appendChild(fl);
   }
   var css = [
+    'img[src*="/images/app/dosis-"],img[src*="/images/app/drug-index-"]{content:url("/brand/care-loop-v2/apps/dosis-192.png")}',
+    'img[src*="/images/app/calculo-"]{content:url("/brand/care-loop-v2/apps/calculo-192.png")}',
+    'img[src*="/images/app/schola-"]{content:url("/brand/care-loop-v2/apps/schola-192.png")}',
+    'img[src*="/images/app/paratus-"]{content:url("/brand/care-loop-v2/apps/paratus-192.png")}',
     ".site-header .rcm-care-brand{display:inline-flex!important;align-items:center;flex-shrink:0;height:44px;line-height:1!important}",
     ".rcm-care-brand img{display:block;object-fit:contain;filter:none!important}.rcm-care-brand .rcm-care-wordmark{width:185px;height:34px}.rcm-care-brand .rcm-care-symbol{display:none;width:32px;height:32px}",
     "@media(min-width:641px) and (max-width:1000px){.rcm-care-brand .rcm-care-wordmark{display:none}.rcm-care-brand .rcm-care-symbol{display:block}}",
