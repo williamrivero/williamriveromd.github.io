@@ -1,11 +1,10 @@
-/* JS-only, once-per-session greeting. No focus or scroll changes. */
+/* JS-only greeting on every page visit. No focus or scroll changes. */
 (function(){
   'use strict';
   var root=document.documentElement;
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   function quiet(){return reduced.matches || /^(epaper|e-paper)$/.test(root.getAttribute('data-shade')||'');}
   if(quiet())return;
-  try{if(sessionStorage.getItem('rcm-why-free-thanks-v1'))return;sessionStorage.setItem('rcm-why-free-thanks-v1','1');}catch(e){return;}
   var layer=document.createElement('div');
   layer.className='letter-thanks';layer.setAttribute('aria-hidden','true');
   layer.innerHTML='<div class="letter-thanks-inner"><p class="letter-thanks-title"><em class="rcm-type"><span class="rcm-type-ghost">Thank you.</span><span class="rcm-type-live" aria-hidden="true"></span></em></p><p class="letter-thanks-sub">For reading, for sharing, for trusting this work.</p></div>';
