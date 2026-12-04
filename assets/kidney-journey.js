@@ -410,8 +410,8 @@
     if(playing){player.pause();return;}
     if(paused){paused=false;root.classList.remove('motion-paused');pauseButton.textContent='Pause motion';pauseButton.setAttribute('aria-pressed','false');}
     const button=playButton.getBoundingClientRect();orbX=button.left+button.width/2;orbY=button.top;flightStop=null;fairyTrail.forEach(mote=>{mote.x=orbX;mote.y=orbY;});guide.style.transform='translate3d('+orbX+'px,'+orbY+'px,0)';
-    // Expand the complete lesson before measuring it; all plates, answers, and sources join the tour.
-    document.querySelectorAll('main details').forEach(details=>details.open=true);
+    // Expand lesson details; the full embryology atlas remains an explicit reader choice.
+    document.querySelectorAll('main details:not(.development-atlas)').forEach(details=>details.open=true);
     player.start(buildStops());
   });
   playButton.setAttribute('aria-label','Start automatic journey through every stage and section');

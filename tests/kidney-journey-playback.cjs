@@ -28,7 +28,7 @@ for(const hz of [30,60,120]){
  const fs=require('node:fs'),js=fs.readFileSync(require.resolve('../assets/kidney-journey.js'),'utf8'),css=fs.readFileSync(require.resolve('../assets/kidney-journey.css'),'utf8');
  assert.ok(!js.includes('scrollBy('),'do not reintroduce fractional relative scrolling');
  assert.match(css,/html\.journey-playing[^}]*scroll-behavior:auto!important/,'playback must override CSS smooth scrolling on Safari');
- assert.match(js,/querySelectorAll\('main details'\)\.forEach\(details=>details.open=true\)/,'the complete lesson must expand before playback');
+ assert.match(js,/querySelectorAll\('main details:not\(\.development-atlas\)'\)\.forEach\(details=>details.open=true\)/,'lesson details expand while the atlas remains optional');
  assert.ok(!js.includes("resize',()=>{if(playing)player.pause()"),'Safari browser-bar resize must not cancel playback');
  assert.ok(js.includes('reduced.addListener'),'older iPadOS needs MediaQueryList listener fallback');
 }

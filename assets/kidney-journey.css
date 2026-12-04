@@ -295,3 +295,25 @@ html.journey-reading .journey-caption-stack{display:block}
 @media(prefers-reduced-motion:reduce){.journey-caption-stack .journey-act{animation:none!important;filter:none!important}.journey-caption-stack .journey-act.is-leaving{display:none!important}.dev-world,.dev-world-caption,.journey-focus{transition:none!important}}
 html.motion-paused .journey-caption-stack .journey-act{animation:none!important;filter:none!important}
 @media print{.journey-caption-stack{display:block!important}.journey-caption-stack .journey-act{display:block!important;animation:none!important;filter:none!important}}
+
+/* Selected plates accompany their story; the complete atlas stays optional. */
+.journey-act .stage-plate{margin:0 0 18px;max-width:100%;border:1px solid #29434f;background:#050e17;border-radius:8px;overflow:hidden}
+.journey-act .stage-plate picture{display:block}
+.journey-act .stage-plate-image{display:block;width:100%;height:clamp(150px,23svh,230px);object-fit:contain}
+.journey-act .stage-plate figcaption{padding:8px 12px;font:400 .875rem/1.4 'Atkinson Hyperlegible',sans-serif;color:#b7cece}
+html.journey-reading .stage-plate-image{height:auto;max-height:380px}
+@media(max-width:760px){.journey-act .stage-plate{margin-bottom:12px}.journey-act .stage-plate-image{height:clamp(100px,18svh,170px)}.journey-act .stage-plate figcaption{padding:6px 10px}}
+@media print{.journey-act .stage-plate-image{height:auto;max-height:250px}}
+@media(min-width:761px){
+ .journey-ready:not(.journey-reading) .journey-story{margin-left:6%;width:88%;padding:135px 0 100px;max-height:calc(100svh - 80px)}
+ .journey-ready:not(.journey-reading) .journey-caption-stack .journey-act.is-active,.journey-ready:not(.journey-reading) .journey-caption-stack .journey-act.is-leaving{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:5%;align-content:start}
+ .journey-ready:not(.journey-reading) .journey-act>*{grid-column:2}
+ .journey-ready:not(.journey-reading) .journey-act .stage-plate{grid-column:1;grid-row:1/span 5;align-self:center;margin:0}
+ .journey-ready:not(.journey-reading) .stage-plate-image{height:clamp(220px,46svh,420px)}
+ .journey-ready:not(.journey-reading) .act-kicker{grid-row:1}
+ .journey-ready:not(.journey-reading) .act-week{grid-row:2;margin-top:12px}
+ .journey-ready:not(.journey-reading) .journey-act h3{grid-row:3;font-size:clamp(30px,3.2vw,44px);margin-bottom:14px}
+ .journey-ready:not(.journey-reading) .act-copy{grid-row:4}
+ .journey-ready:not(.journey-reading) .act-takeaway{grid-row:5;margin-top:16px}
+ .journey-ready:not(.journey-reading) .journey-overlap{margin-left:57%;padding-bottom:0}
+}
