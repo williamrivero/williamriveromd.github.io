@@ -515,6 +515,8 @@
       "html.rcm-fw-hide body:not(.rcm-tts-on) :is(#rcm-dock-control,.rcm-dock,.rcm-dock-item),html body.rcm-tts-playing :is(#rcm-dock-control,.rcm-dock,.rcm-dock-item){transform:translateY(calc(var(--rc-dock-h) + var(--rc-dock-offset) + env(safe-area-inset-bottom,0px)))!important;opacity:0!important;pointer-events:none!important}",
       "}",
       ".rcm-dock{display:none}.rcm-dock[hidden]{display:none!important}.rcm-fw-duplicate{display:none!important}",
+      "@media screen and (min-width:641px) and (max-width:1099px){html.cv-tf .cv-out.cv-barred{left:var(--rc-edge)!important;right:var(--rc-edge)!important}}",
+      "@media screen and (max-width:640px){html.cv-tf .cv-bbar{right:var(--rc-edge)!important;padding-right:0!important}}",
       "@media(prefers-reduced-motion:reduce){html body :is(.rcm-dock,.rcm-dock-item){transition:none!important}}",
       "@media print{html body .rcm-dock{display:none!important}}",
       ".rcm-fw{transition:opacity .25s,transform .25s}",
@@ -590,12 +592,16 @@
             x+=e.offsetWidth+8;owned.push(e);
           });
         });
-        var pill=document.querySelector('.calc-nav-pill');
-        if(pill && getComputedStyle(pill).display!=='none') {
-          var h=pill.offsetHeight+16;
-          H.style.setProperty('--rc-dock-pill-h',h+'px');
-          pill.style.setProperty('bottom','calc(8px + env(safe-area-inset-bottom,0px) + '+(document.body.classList.contains('rcm-tts-on')?'var(--rcm-tts-h,86px)':'0px')+')','important');
-        } else H.style.removeProperty('--rc-dock-pill-h');
+        var bottomChrome=document.querySelectorAll('.calc-nav-pill,.cv-out.cv-barred,.cv-bbar'), lift=0;
+        bottomChrome.forEach(function(e){
+          var c=getComputedStyle(e);
+          if(c.display==='none' || c.position!=='fixed')return;
+          var r=e.getBoundingClientRect();
+          lift=Math.max(lift,innerHeight-r.top);
+          if(window.ResizeObserver && !e._rcmDockObserver){e._rcmDockObserver=new ResizeObserver(stack);e._rcmDockObserver.observe(e);}
+        });
+        if(lift)H.style.setProperty('--rc-dock-pill-h',lift+'px');
+        else H.style.removeProperty('--rc-dock-pill-h');
       } else {
         if(dockBar)dockBar.hidden=true;
         H.style.removeProperty('--rc-dock-pill-h');
