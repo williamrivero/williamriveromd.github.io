@@ -502,6 +502,7 @@
       "html:has(.rcm-dock-item) body{padding-bottom:calc(var(--rc-dock-h) + var(--rc-dock-offset) + 16px + env(safe-area-inset-bottom,0px))!important}",
       "html body .rcm-dock{display:block;position:fixed;z-index:9989;left:0;right:0;bottom:var(--rc-dock-offset);height:calc(var(--rc-dock-h) + env(safe-area-inset-bottom,0px));background:var(--white,#fff);border-top:1px solid var(--border,#d8dee8);transition:transform .25s,opacity .25s;pointer-events:none}",
       "html[data-theme~=dark] body .rcm-dock{background:#141c2a;border-color:#2a3548}",
+      "html[data-shade=dim] body .rcm-dock{background:#141c2a!important;border-color:#2a3548!important}",
       "html[data-shade=epaper] body .rcm-dock{background:#fff;border-color:#000;box-shadow:none}",
       "html body :is(#rcm-dock-control,.rcm-fw).rcm-dock-item{position:fixed!important;top:auto!important;bottom:calc(var(--rc-dock-offset) + 8px + env(safe-area-inset-bottom,0px))!important;margin:0!important;translate:none!important;transform:none!important;z-index:9990!important}",
       "html body .rcm-dock-item:not(.float-controls):not(.float-controls-left):not(.ckd-widget),html body :is(.float-controls,.float-controls-left).rcm-dock-item .float-btn,html body .rcm-dock-item .ckd-widget-toggle{width:var(--rc-dock-size)!important;height:var(--rc-dock-size)!important;min-width:0!important;padding:0!important;box-sizing:border-box!important}",
