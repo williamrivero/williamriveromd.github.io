@@ -459,6 +459,10 @@
       // responsive content: pictures and videos never wider than their column, long words wrap, card headers wrap
       "html:not(" + HOME + "):not(" + TOUR + ") :is(main,.section,article) :is(img,video){max-width:100%;height:auto}",
       "html:not(" + HOME + "):not(" + TOUR + ") :is(main,.section,article) :is(p,li,dd,td,dt,figcaption){overflow-wrap:anywhere}",
+      // A compact explainer may live in a narrow grid column on a tablet. Reserve its caption's
+      // min-content width and let the thumbnail shrink, so Share never spills into the gutter.
+      ".xpl{grid-template-columns:minmax(0,176px) minmax(min(120px,100%),1fr)!important}.xpl .xpl-thumb{width:100%!important;max-width:176px}.xpl .xpl-cap{overflow-wrap:anywhere}",
+      "@media(max-width:520px){.xpl{grid-template-columns:minmax(0,132px) minmax(min(120px,100%),1fr)!important}}",
       ".myth-header{flex-wrap:wrap!important}",
       // grid and two-column cards may shrink below their content width; unit toggles wrap
       "html:not(" + HOME + "):not(" + TOUR + ") :is(.two-col,.three-col,[class*='-grid'],[class$='grid'])>*{min-width:0}",
