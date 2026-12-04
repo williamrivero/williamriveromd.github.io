@@ -141,6 +141,12 @@ ABBR = [
     ("SZC", "Sodium zirconium cyclosilicate, an oral potassium binder that traps potassium in the gut.", r"\bSZC\b"),
     ("TACI", "Transmembrane activator and calcium-modulator and cyclophilin ligand interactor: a receptor on B cells for both APRIL and BAFF.", r"\bTACI\b"),
     ("TMA", "Thrombotic microangiopathy: injury to small blood vessels with clots, which can damage the kidney.", r"\bTMA\b"),
+    # Dec 5 2026: urate target and CKD progression in gout (Wang 2025).
+    ("ULT", "Urate-lowering therapy: medicines that lower blood urate, such as allopurinol or febuxostat.", r"\bULT\b"),
+    ("MDRD", "Modification of Diet in Renal Disease: an older equation for estimating GFR from serum creatinine.", r"\bMDRD\b"),
+    ("URAT1", "Urate transporter 1: a protein in the kidney tubule that takes filtered urate back into the body.", r"\bURAT1\b"),
+    ("GLUT9", "Glucose transporter 9: a tubular protein that carries reabsorbed urate out of the tubule cell into the blood.", r"\bGLUT9\b"),
+    ("ABCG2", "A transporter protein (breast cancer resistance protein) that moves urate out of cells into the urine and the gut.", r"\bABCG2\b"),
 ]
 
 TERMS = [
@@ -330,4 +336,14 @@ TERMS = [
     ("Therapeutic misconception", "When a research participant believes that a study's main purpose is to treat them personally, rather than to produce knowledge.", r"therapeutic misconception"),
     ("Traditional approval", "Full regulatory approval based on evidence of clinical benefit, or on a surrogate end point accepted as established.", r"traditional approval"),
     ("Xenotransplantation", "Transplanting an organ or tissue from one species into another, such as a pig kidney into a person.", r"xenotranspl|xenograft"),
+    # Dec 5 2026: urate target and CKD progression in gout (Wang 2025).
+    ("Target-trial emulation", "Designing an analysis of routine records to imitate a randomized trial that was not done: the same eligibility, start time, strategies and follow-up.", r"target[- ]trial"),
+    ("Cloning, censoring and weighting", "A target-trial method: each person is copied into every strategy, each copy stops counting when it departs from its strategy, and weights correct for who was stopped.", r"cloning|cloned"),
+    ("Grace period", "A set time after the start in which a strategy may still be met, such as reaching a urate target within a year.", r"grace period"),
+    ("Healthy-adherer effect", "People who take one treatment faithfully tend to have better outcomes for many reasons, which can make the treatment look better than it is.", r"healthy[- ](?:adherer|user)"),
+    ("Immortal-time bias", "A bias in which one group is credited with time during which, by definition, the outcome could not have occurred.", r"immortal[- ]time"),
+    ("Inverse probability weights", "Weights that give more influence to people who resemble those lost or censored, so the analyzed group again resembles the whole starting group.", r"inverse probability"),
+    ("Reverse causation", "When the outcome, or the disease leading to it, causes the exposure rather than the other way round.", r"reverse causation"),
+    ("Oxypurinol", "The active product of allopurinol in the body; it is cleared by the kidneys, so it builds up when kidney function is low.", r"oxypurinol|oxipurinol"),
+    ("Asymptomatic hyperuricemia", "A high blood urate level without gout flares, tophi or urate kidney stones.", r"asymptomatic hyperuric"),
 ]
