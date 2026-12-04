@@ -62,14 +62,14 @@ def render(cfg, phone=False):
  width=720 if phone else 1600
  c=PhysiologyCanvas(width)
  margin=30 if phone else 48
- size=29 if phone else 29
- body_size=28 if phone else 26
+ size=32 if phone else 29
+ body_size=32 if phone else 26
  usable=width-2*margin
  y=c.text(cfg['title'],margin,32,usable,44 if phone else 56,700,INK)+8
  y=c.text(cfg['subtitle'],margin,y,usable,28 if phone else 30,400,INK)+20
  # One-line legend with both border style and text cues, sized for a phone.
- legend='Solid teal: trial outcomes · Solid amber: surrogates · Dashed gray: proposed'
- c.text(legend,margin,y,usable,16 if phone else 23,400,INK)
+ legend=('Teal: trial · Amber: surrogate · Gray dashed: proposed' if phone else 'Solid teal: trial outcomes · Solid amber: surrogates · Dashed gray: proposed')
+ c.text(legend,margin,y,usable,24 if phone else 23,400,INK)
  y+=48 if phone else 56
  nodes={n['id']:n for n in cfg['nodes']}
  for row_idx, ids in enumerate(cfg['rows']):
@@ -80,20 +80,21 @@ def render(cfg, phone=False):
   y=c.text(cfg['row_labels'][row_idx],margin,y,usable,23 if phone else 25,700,INK)+12
   # Phone follows a single reading column; desktop shares row height.
   groups=[[i] for i in ids] if phone else [ids]
+  subtitle_size=26 if phone else 20
   for group in groups:
    gap=20
    boxw=(usable-gap*(len(group)-1))/len(group)
    heights=[]
    for i in group:
     n=nodes[i]
-    heights.append(24+len(wrap(n['title'],boxw-40,size,700))*size*1.3+12+len(wrap(n['subtitle'],boxw-40,20,700))*20*1.3+16+len(wrap(n['body'],boxw-40,body_size))*body_size*1.3+24)
+    heights.append(24+len(wrap(n['title'],boxw-40,size,700))*size*1.3+12+len(wrap(n['subtitle'],boxw-40,subtitle_size,700))*subtitle_size*1.3+16+len(wrap(n['body'],boxw-40,body_size))*body_size*1.3+24)
    height=max(heights)
    for col,i in enumerate(group):
     n=nodes[i];color,fill,label,dashed=TIERS[n['tier']]
     x=margin+col*(boxw+gap)
     c.parts.append(f'<rect x="{x}" y="{y}" width="{boxw}" height="{height}" fill="{fill}" stroke="{color}" stroke-width="3"'+(' stroke-dasharray="9 7"' if dashed else '')+'/>')
     yy=c.text(n['title'],x+20,y+24,boxw-40,size,700,INK)+12
-    yy=c.text(n['subtitle'],x+20,yy,boxw-40,20,700,'#805e08' if n['tier']=='surrogate' else color)+16
+    yy=c.text(n['subtitle'],x+20,yy,boxw-40,subtitle_size,700,'#805e08' if n['tier']=='surrogate' else color)+16
     c.text(n['body'],x+20,yy,boxw-40,body_size,400,INK)
    y+=height+16
   y+=44
