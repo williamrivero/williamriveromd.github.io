@@ -1194,6 +1194,8 @@ strings if/when doing a scoped branding pass.
 
 ### Approved Care Loop identity (December 4, 2026)
 
+The former Connect top-navigation group is now labeled Explore (Dr. Rivero, December 4, 2026), a discovery-oriented home for the future Kidney Care Finder. Keep its existing links until the Finder is ready. Its internal `connect` ID remains stable for styling and state.
+
 The selected logo is the refined Care Loop, with navy `#071B42`, teal `#008C82`, ivory `#FAF7F0` and outlined Galvji lettering. Canonical SVG/PNG assets live in `brand/care-loop-v2/`; existing `brand/` and root favicon filenames remain compatible. Header branding lives in `assets/site-nav.js`, fingerprinted by `patch_site_nav.py`. Keep the mobile Menu behavior and the unique `/why-free` page palette.
 
 Dosis uses a teal capsule, Calculo a blue rounded calculator, Schola a purple open book, and Paratus a terracotta shield/bolt. `tools/brand/identity.py` restores their approved icon exports, aligns manifest colors, refreshes offline manifest asset hashes and adds a targeted worker activation refresh. Run it after app builds; both regeneration workflows do so. Never clear downloaded clinical pages or learner progress for a logo update. `node tools/brand/test_worker_refresh.cjs` checks online and offline activation preservation. `brand/README.md` documents use and maintenance. Historical icon drawing scripts now restore canonical assets rather than redrawing the retired designs.

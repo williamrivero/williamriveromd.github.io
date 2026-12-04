@@ -59,7 +59,7 @@
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Review",  items: [["drugs", 1], ["calculators", 1], ["handouts", 1]] },   // Handouts moved from Broaden (Dr. Rivero, Dec 1 2026: clinician and patient tools)
-    { id: "connect", title: "Connect", items: [["about", 0], ["review", 0], ["videos", 0], ["updates", 0], ["whyfree", 1]] }   // What's new (Dr. Rivero, Nov 30 2026)
+    { id: "connect", title: "Explore", items: [["about", 0], ["review", 0], ["videos", 0], ["updates", 0], ["whyfree", 1]] }   // Explore will also house Kidney Care Finder when it is ready (Dr. Rivero, Dec 4 2026).
   ];
 
   function keyOf(href) {
