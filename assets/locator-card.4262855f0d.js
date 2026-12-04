@@ -128,7 +128,7 @@ window.RCMLocatorCard = function(context) {
     if (!directionsAddress(c) && !buildingPin(c)) return "";
     return '<details class="lc-map-choice' + (compact ? ' lc-map-compact' : '') + '"><summary class="lc-btn lc-directions" data-testid="locator-details-directions" aria-label="Directions to ' + esc(displayName(c)) + '">' + actionIcon("directions") + (compact ? '' : ' Directions') + '</summary><div class="lc-map-options">' + dirLinks(c).map(function(d) {
       return '<a class="lc-btn" data-map-choice="' + d[0] + '" href="' + esc(d[1]) + '" target="_blank" rel="noopener" aria-label="Open ' + d[0] + ' for ' + esc(displayName(c)) + '">' + d[0] + '</a>';
-    }).join("") + (buildingPin(c) ? '' : '<p class="lc-small">Opens a search in your maps app for this facility; check the result before you go.</p>') + '</div></details>';
+    }).join("") + (buildingPin(c) ? '<a class="lc-btn" data-map-choice="Street View" href="' + esc('https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + encodeURIComponent(c.y + ',' + c.x)) + '" target="_blank" rel="noopener" aria-label="Open nearby Street View imagery for ' + esc(displayName(c)) + '">Street View</a><p class="lc-small">Opens Google Maps. Nearby street imagery may be unavailable or show a different entrance.</p>' : '<p class="lc-small">Opens a search in your maps app for this facility; check the result before you go.</p>') + '</div></details>';
   }
   function panelActions(c) {
     var {esc, displayName, actionIcon} = context();

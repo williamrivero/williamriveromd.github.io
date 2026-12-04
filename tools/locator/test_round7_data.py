@@ -44,8 +44,16 @@ class NHFR(unittest.TestCase):
     self.assertNotIn(u['center_id'],d['updates']);self.assertNotIn('nhfr_code',byid[u['center_id']])
   for cid,u in d['updates'].items():
    self.assertEqual(byid[cid]['nhfr_code'],u['nhfr_code']);self.assertTrue(byid[cid]['philhealth_accredited'])
+  from phone_normalize import enrich
+  merges=read(ROOT/'data/locator/nhfr/reviewed-merges.json')
   for r in d['new_hd']+d['new_transplant']:
-   self.assertEqual(byid[r['id']],r);self.assertFalse(r['philhealth_accredited']);self.assertEqual(r['label'],'DOH-licensed; PhilHealth accreditation not listed')
+   if r['id'] in merges:
+    self.assertNotIn(r['id'],byid)
+    target=byid[merges[r['id']]['target']]
+    self.assertEqual(target['nhfr_code'],r['nhfr_code']);self.assertTrue(target['philhealth_accredited'])
+    continue
+   expected=dict(r);enrich(expected)
+   self.assertEqual(byid[r['id']],expected);self.assertFalse(r['philhealth_accredited']);self.assertEqual(r['label'],'DOH-licensed; PhilHealth accreditation not listed')
   self.assertEqual(len(read(DATA/'nhfr-water-labs-about.json')['records']),6)
  def test_precise_pins_survive(self):
   from nhfr.overlay import apply_pin,load

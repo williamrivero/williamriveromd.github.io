@@ -7,6 +7,24 @@ w.eval(fs.readFileSync('assets/locator-phone.js','utf8'));
 try {
  const c={id:'tb-0895',facility_id:'ph-07790',n:'SAN PERFECTO HEALTH CENTER',_type:'tbdots',m:'San Juan City',p:'Metro Manila',r:'NCR',barangay:'San Perfecto',s:'F. Blumentritt Street',q:'barangay',x:121.02,y:14.60,phone:'8807-3891'};
  const root=w.document.createElement('div');
+ for (const q of ['building','facility','street','barangay','city_center']) {
+  root.innerHTML=t.cardHtml({...c,q});
+  const link=root.querySelector('[data-map-choice="Street View"]');
+  assert.equal(!!link,['building','facility'].includes(q),'Street View precision gate: '+q);
+  assert.deepEqual(Array.from(root.querySelectorAll('[data-map-choice]')).slice(0,3).map(a=>a.dataset.mapChoice),['Google Maps','Apple Maps','Waze']);
+  if(link) {
+   const url=new URL(link.href);
+   assert.equal(url.origin,'https://www.google.com');
+   assert.equal(url.searchParams.get('api'),'1');assert.equal(url.searchParams.get('map_action'),'pano');
+   assert.equal(url.searchParams.get('viewpoint'),'14.6,121.02');
+   assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener');
+   assert(link.getAttribute('aria-label').includes('nearby Street View'));
+   assert(root.textContent.includes('different entrance'));
+  }
+  assert(!root.querySelector('iframe'));
+ }
+ root.innerHTML=t.cardHtml({...c,q:'building',x:null,y:null});
+ assert(!root.querySelector('[data-map-choice="Street View"]'));
  const published=JSON.parse(fs.readFileSync('kidney-care/data/tbdots/tbdots.json')).records.find(v=>v.id==='tb-0895');
  assert.equal(published.facility_id,'ph-07790');
  root.innerHTML=t.cardHtml(t.normalizeOptional({...published},'tbdots'));

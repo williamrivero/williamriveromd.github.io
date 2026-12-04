@@ -339,3 +339,15 @@ Exact or street-level pins for TB-DOTS, YAKAP, and GAMOT facilities were found b
 Pilot scope: NCR, Pampanga, and Bulacan (400 facilities processed, 205 accepted). Published: 169 pins (TB-DOTS 47, YAKAP 72, GAMOT 50; web 131, OpenStreetMap 38), each with its label and checked date (2026-12-03). The verifier field stays private and is never published.
 Spot check: 24 of 25 sampled rows passed. The one failure was a Healthway Medical (Alabang) row whose source page could not be verified; the healthwaymedicalnetwork.com.ph rows were excluded. One further row (Electron College, gm-6f6414742829d2ed) was held back because its source is only a college homepage for a GAMOT outlet; it awaits review.
 Approximate-pin counts (not exact) before and after this commit: YAKAP 3,910 to 3,838, GAMOT 3,316 to 3,266, TB-DOTS 2,064 to 2,017.
+
+## DSWD address reconciliation (December 4, 2026)
+
+For the pending DSWD Field Office CAR import, use **40 North Drive, Baguio City**, as directed by Dr. Rivero, from the official [2025 (2nd Edition) Citizen’s Charter](https://fo12.dswd.gov.ph/wp-content/uploads/2026/01/DSWD-XII-2025-2nd-Edition-Unified-Citizens-Charter.pdf#page=198), printed page 184 (PDF page 198). The supplied satellite-office directory lists 50 North Drive; retain that only as a conflicting source value. This decision resolves the address, not building coordinates or entrance verification. The CAR office is not yet published in Finder.
+
+## External Street View links (December 4, 2026)
+
+The Directions chooser offers Street View only for existing building/facility-precision pins. It generates a Google Maps URL from the existing independently sourced latitude/longitude; no imagery, Google place data, panorama IDs, or API requests are stored or loaded by Finder. The external service selects nearby imagery, which may be unavailable or show a different entrance. Approximate street, barangay, and city pins do not receive this link.
+
+## Reviewed transplant identity merge (December 4, 2026)
+
+`nhfr/reviewed-merges.json` joins NHFR `DOH000000000054604` (St. Luke’s Medical Center–Quezon City) to PhilHealth transplant record `4011b86d` (St. Luke’s Medical Center): both identify 279 E. Rodriguez Sr. Avenue in Quezon City. The published card keeps the PhilHealth identity, contracted status, transplant package and finer facility pin, adds NHFR licensing/contact metadata, and uses the explicit Quezon City display name. Source names remain searchable. Global City/Taguig stays separate. This reviewed identity decision does not alter coordinates or infer a new PhilHealth contract.
