@@ -27,7 +27,7 @@
   function step(){
     node.data=text.slice(0,++i);
     if(i<text.length){var c=text.charAt(i-1);later(step,(c===' '?140:60)+Math.random()*50);}
-    else later(function(){em.classList.add('is-done');layer.classList.add('has-sub');later(function(){layer.classList.add('is-leaving');later(finish,1500);},750);},450);
+    else later(function(){em.classList.add('is-done');layer.classList.add('has-sub');later(function(){layer.classList.add('is-leaving');later(finish,1500);},2250);},450);
   }
   later(step,650);
 })();
