@@ -120,9 +120,6 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .rcm-desknav { display: none; align-items: center; gap: 30px; }
   .rcm-desknav a { text-decoration: none; color: #C6D2E8; font-weight: 500; font-size: 15px; }
   .rcm-desknav a:hover { color: #fff; }
-  .rcm-langbar { display: flex; align-items: center; gap: 4px; padding: 4px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; }
-  .rcm-langbar button { border: none; cursor: pointer; font-family: inherit; padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: transparent; color: #B7C4DD; transition: background .2s, color .2s; }
-  .rcm-langbar button.active { background: #F4F8FC; color: #16294a; }
   .rcm-hamburger { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 40px; height: 40px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; cursor: pointer; }
   .rcm-hamburger span { width: 18px; height: 2px; margin: 0 auto; background: #EAF0FA; border-radius: 2px; }
   @media (min-width: 760px) {
@@ -447,7 +444,6 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   @media (max-width: 420px) { .header-nav { gap: 8px; } .header-nav a { font-size: 10px; letter-spacing: .02em; } }
   /* homepage only: no HOME link, links centered */
   @media (max-width: 420px) { .site-header { padding: 0 10px; } .site-header .header-nav { gap: 7px; } .site-header .header-nav a { font-size: 9.6px; letter-spacing: .01em; } }
-  .rcm-header--lang { justify-content: flex-end; padding: 16px 0 0; }
 
   /* ── Hero: subtle ambient motion (soft drifting light + slow flow lines) ── */
   .rcm-hero-anim { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
@@ -524,13 +520,11 @@ html[data-theme="dark"] [style*="color:#35404F"]{color:#d2dae5!important}
 html[data-theme="dark"] .rcm-closing-layer--light .rcm-btn-outline,html[data-theme="dark"] .rcm-library .rcm-btn-outline{background:transparent;color:#8fd3d6;border-color:#4f8f96}
 html[data-theme="dark"] .rcm-closing-layer--light .rcm-btn-navy{background:#2a4a82;color:#fff}
 html[data-theme="dark"] .rcm-door-cta-clinician{background:#e8eef7;color:#16294a}
-/* AA on the hero photo in every mode: a firmer backing behind the language chips, and a deeper overlay on phones. */
-.rcm-langbar{background:rgba(9,18,38,.62)}
+/* AA on the hero photo: a deeper overlay on phones. */
 .rcm-hero-foot{background:linear-gradient(180deg,rgba(9,18,38,0),rgba(9,18,38,.62) 45%);border-radius:0 0 14px 14px}
 .rcm-trust span.t{color:#dfe7f4}
 .rcm-scroll-cue{color:#c6d2e8}
 [style*="background:#FBEEDD"] svg [stroke="#C77A16"]{stroke:#a3600f}
-.rcm-langbar button{color:#dbe4f3}
 @media (max-width: 900px) { .rcm-hero { background-image: linear-gradient(103deg, rgba(11,20,42,0.94) 0%, rgba(13,25,52,0.84) 42%, rgba(13,25,52,0.72) 100%), url('images/hero-atmos-900.webp'); } }
 
 </style>
@@ -563,14 +557,6 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
       <path d="M0 260 C 200 215, 400 305, 600 260 S 1000 215, 1200 260 S 1400 305, 1600 260 S 2000 215, 2200 260 S 2600 305, 2880 260"/>
       <path d="M0 300 C 160 270, 320 330, 480 300 S 800 270, 960 300 S 1120 330, 1280 300 S 1600 270, 1760 300 S 2080 330, 2240 300 S 2560 270, 2880 300"/>
     </svg>
-  </div>
-  <div class="rcm-header rcm-header--lang">
-    <div class="rcm-langbar" id="rcm-langbar">
-      <button data-lang-btn="en" class="active">ENG</button>
-      <button data-lang-btn="tl">TAG</button>
-      <button data-lang-btn="ceb">CEB</button>
-      <button data-lang-btn="kap">KAP</button>
-    </div>
   </div>
 
   <div class="rcm-hero-mid">
@@ -1028,12 +1014,6 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
           <img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" alt="Renal Care Matters" width="240" height="44" style="width:240px;height:44px;max-width:100%;object-fit:contain;object-position:left">
         </div>
         <p class="rcm-footer-blurb">A free kidney-health library — physician-written, guideline-anchored, and available in four languages.</p>
-        <div class="rcm-langbar">
-          <button data-lang-btn="en" class="active">ENG</button>
-          <button data-lang-btn="tl">TAG</button>
-          <button data-lang-btn="ceb">CEB</button>
-          <button data-lang-btn="kap">KAP</button>
-        </div>
       </div>
       <div class="rcm-footer-cols">
         <div>
@@ -1107,27 +1087,6 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
 </div>
 
 <script>
-// ── LANGUAGE PREFERENCE (sets the site-wide wgmr-lang key; homepage copy
-//    itself stays English — actual translated copy lives on guide pages) ──
-(function(){
-  var KEY = 'wgmr-lang';
-  var saved = null;
-  try { saved = localStorage.getItem(KEY); } catch(e) {}
-  function applyActive(lang){
-    document.querySelectorAll('[data-lang-btn]').forEach(function(b){
-      b.classList.toggle('active', b.dataset.langBtn === lang);
-    });
-  }
-  document.querySelectorAll('[data-lang-btn]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var lang = btn.dataset.langBtn;
-      try { localStorage.setItem(KEY, lang); } catch(e) {}
-      applyActive(lang);
-    });
-  });
-  if (saved) applyActive(saved);
-})();
-
 // ── DESKTOP VIEW TOGGLE ──────────────────────────────────────────────────
 const DESK_KEY = 'wgmr-desktop';
 function applyDesktop(on) {
