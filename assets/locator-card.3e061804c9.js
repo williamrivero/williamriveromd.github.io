@@ -104,6 +104,9 @@ window.RCMLocatorCard = function(context) {
   }
   function phoneValue(raw, c, dial) {
     var original = String(raw || ""), normalized = window.normalizePhone ? window.normalizePhone(original, c.m || c.c, c.p) : null;
+    var main = original.split(/\s+(?:to|loc\.?|local|ext\.?)\s*/i)[0].replace(/\D/g, ""), legacy = main.match(/^(?:630?2|02|2)?([2-9]\d{6})$/);
+    var migrated = (c.phone_migrations || []).find(function(value) { return legacy && value.legacy === legacy[1] || main === value.tel.replace(/\D/g, ""); });
+    if (migrated) { var display = "+63 2 " + migrated.tel.slice(4,8) + " " + migrated.tel.slice(8); return [display + (normalized && normalized.local ? " · " + normalized.local : ""),migrated.tel,original,"Historical migration; active line unverified."]; }
     if (normalized) return [normalized.displayText, normalized.tel, original];
     var stored = (c.phone_overrides || []).find(function(value) { return value.original === original && /^\+63\d{9,10}$/.test(value.phone_tel || ""); });
     if (stored) return [stored.phone_display_text || stored.phone_display, stored.phone_tel, original];
@@ -115,7 +118,7 @@ window.RCMLocatorCard = function(context) {
     var {esc} = context();
     var numeric = !String(t[0]).replace(/\b(?:loc(?:al)?s?|ext(?:ension)?s?|x|to|or)\b/gi, "").replace(/[\d\s+().,;:/&|–—-]/g, "");
     if (!t[1] && !numeric) return '<span>Phone details need confirmation.</span>';
-    return '<span title="' + esc(t[2] || t[0]) + '">' + esc(t[0]) + '</span>' + (!t[1] ? '<small class="lc-phone-published">Confirm dialing details with the facility.</small>' : '') + (t[2] && t[2] !== t[0] ? '<small class="lc-phone-published">Published: ' + esc(t[2]) + '</small>' : '');
+    return (t[3] ? '<small class="lc-phone-published">' + esc(t[3]) + '</small>' : '') + '<span title="' + esc(t[2] || t[0]) + '">' + esc(t[0]) + '</span>' + (!t[1] ? '<small class="lc-phone-published">Confirm dialing details with the facility.</small>' : '') + (t[2] && t[2] !== t[0] ? '<small class="lc-phone-published">Published: ' + esc(t[2]) + '</small>' : '');
   }
   function dirLinks(c) {
     var {displayName, buildingPin, directionsAddress, address} = context();
@@ -144,7 +147,7 @@ window.RCMLocatorCard = function(context) {
   function contactBlock(c) {
     var {META, ZMETA, displayName, address, zLabel, fmtDate, SITE, today} = context();
     var lines = [displayName(c), address(c)];
-    var data = contacts(c), ph = data.phones.concat(data.unresolvedPhones).map(function (t) { return t[0]; });
+    var data = contacts(c), ph = data.phones.concat(data.unresolvedPhones).map(function (t) { return t[0] + (t[3] ? " (" + t[3] + ")" : ""); });
     if (ph.length) lines.push("Phone: " + ph.join(" / "));
     var em = (c.e || []).map(function (e) { return e[0]; });
     if (em.length) lines.push("Email: " + em.join(" / "));

@@ -1,5 +1,5 @@
-/* Hospital context (item 12): enrich existing Z Benefits hospital cards only.
-   No map source, marker, toggle, or pre-card data request. */
+/* Hospital classification follows the Hospitals service filter.
+   No map source, marker, manual layer toggle, or pre-card data request. */
 (function () {
   "use strict";
   var api = window.RCMLocator;
@@ -9,20 +9,13 @@
   if (!url || !/^\/kidney-care\/data\/hospital-context\/context\.[a-f0-9]{12}\.json$/.test(url)) return;
   var listDate = window.lcFormatDate("2026-09-30"), checkedDate = window.lcFormatDate("2026-12-02");
   var data = null, pending = null, creditActive = false, enabled = false;
-  var controls = document.getElementById("lc-kidney-layers");
-  if (controls) {
-    var wrap = document.createElement("div"); wrap.className = "lc-layer";
-    var toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "lc-chip";
-    toggle.textContent = "Hospital info"; toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", "false");
-    var note = document.createElement("p"); note.className = "lc-pop-note"; note.hidden = true;
-    note.textContent = "Level 1–3 · Government / Private. PhilHealth · " + listDate + "; checked " + checkedDate + ". Coverage: matched accredited hospitals only; classification does not establish dialysis services. Select a hospital to see its information.";
-    wrap.append(toggle, note); controls.appendChild(wrap);
-    toggle.addEventListener("click", function () {
-      enabled = !enabled; toggle.setAttribute("aria-checked", String(enabled)); note.hidden = !enabled;
-      var slot = document.getElementById("lc-hospital-context"); if (slot) slot.hidden = !enabled;
-      window.dispatchEvent(new CustomEvent("lc:hospital-info"));
-    });
-  }
+  enabled = !!(api.isServiceSelected && api.isServiceSelected("hospitals"));
+  window.addEventListener("lc:hospital-selection", function (event) {
+    enabled = !!event.detail.selected;
+    if (!enabled) { creditActive = false; api.setOverlayCredit("hospital-context", null); }
+    var slot = document.getElementById("lc-hospital-context"); if (slot) slot.hidden = !enabled;
+    window.dispatchEvent(new CustomEvent("lc:hospital-info"));
+  });
   var source = "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf";
   function load() {
     if (!pending) {
@@ -37,7 +30,7 @@
   }
   function paint(slot, center, result) {
     // A detached card never receives a late result after a different selection.
-    if (!slot.isConnected || document.getElementById("lc-hospital-context") !== slot) return;
+    if (!enabled || !slot.isConnected || document.getElementById("lc-hospital-context") !== slot) return;
     var match = result.hospitals[center.id];
     slot.replaceChildren();
     if (!match || !/^Level [123]$/.test(match.level) || !/^(Government|Private)$/.test(match.ownership)) return;

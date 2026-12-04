@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools" / "academy" / "explainers"))
 sys.path.insert(0, str(REPO))
 import build_watch_pages as bw  # noqa: E402  (site shell)
+import explainer_embed as xe
 
 SITE = "https://renalcarematters.com"
 URL = f"{SITE}/kidney-care/"
@@ -287,10 +288,9 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 </div>
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
-<section class="lc-video-placeholder" id="lc-how-to" aria-labelledby="lc-how-to-title">
-  <span class="lc-video-symbol" aria-hidden="true">▶</span>
-  <div><h2 id="lc-how-to-title">How to use Kidney Care Finder</h2><p>A short animated walkthrough will show you how to find services, use filters, and contact a center.</p></div>
-  <span class="lc-video-status">Video coming soon</span>
+<section id="lc-how-to" aria-labelledby="lc-how-to-title" style="margin:16px 12px">
+  <h2 class="lc-vh" id="lc-how-to-title">How to use Kidney Care Finder</h2>
+  {xe.card("kidney-care", "kidney-care-explainer")}
 </section>
 <details class="lc-about-fold" id="lc-about-tool"><summary>About this tool</summary><p>On iPhone, use Safari’s Share menu and choose Add to Home Screen for quick access.</p><div class="lc-about"><p id="lc-record-counts">PhilHealth totals count accreditation records per program. One facility may offer YAKAP, GAMOT and TB-DOTS: it has one pin with all program badges and appears when any of its programs is shown. Record totals can exceed unique facilities. Possible duplicates remain separate.</p><details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
   <details class="lc-box lc-more"><summary id="lc-h-use">Before you go</summary><div>
@@ -344,14 +344,14 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     # The same Atlas panel foundation is emitted before paint to reserve its geometry.
     atlas_source = (ASSETS / "locator-drawers.js").read_text(encoding="utf-8")
     panel_css = re.search(r"var PANEL_CSS = '([^']+)';", atlas_source).group(1)
-    css_tags = f'<style id="atl-panel-css">{panel_css}</style>\n<link rel="stylesheet" href="/assets/{css}">\n' + tcss
+    css_tags = f'<style id="atl-panel-css">{panel_css}</style>\n<link rel="stylesheet" href="/assets/{css}">\n' + tcss + xe.CSS
     cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
     tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
             f'<script src="/assets/{atlas_js}" defer></script>\n'
             f'<script src="/assets/{js}" defer></script>\n'
             f'<script src="/assets/{transport_js}" defer></script>\n'
             f'<script src="/assets/{financial_js}" defer></script>\n'
-            f'<script src="/assets/{hospital_js}" defer></script>')
+            f'<script src="/assets/{hospital_js}" defer></script>' + xe.JS)
     import patch_hero_wash
     rendered = bw.shell("kidney-care/index.html", head, css_tags, app, tail)
     rendered = rendered.replace("<html ", '<html data-rc-wide="1" ', 1)

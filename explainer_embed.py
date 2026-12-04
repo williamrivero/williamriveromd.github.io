@@ -29,6 +29,7 @@ REPO = Path(__file__).resolve().parent
 
 # name -> (video path, title, length label, length m:ss, accent, accent in dark mode)
 VIDEOS = {
+    "kidney-care": ("/videos/kidney-care/kidney-care-finder-explainer.mp4", "How to use Kidney Care Finder", "2 min 55 s", "2:55", "#0e4a50", "#8fd3d8"),
     "atlas": ("/videos/guides/atlas-explainer.mp4", "How to use the Nephrology Visual Atlas", "2 min 26 s", "2:26", "#3b1f4a", "#d9c2e8"),
     "physiology": ("/videos/physiology/physiology-explainer.mp4", "How to use the Normal Kidney Physiology course", "2 min 28 s", "2:28", "#0e4a50", "#8fd3d8"),
     "guides": ("/videos/guides/guides-explainer.mp4", "How to use the Guides", "1 min 51 s", "1:51", "#0e4a50", "#8fd3d8"),
@@ -109,6 +110,8 @@ function build(){lb=document.createElement('div');lb.id='vid-lb';lb.setAttribute
 function open(a){if(!lb)build();from=a;
  ttl.textContent=a.getAttribute('data-xpl-title')||'';shareBtn.setAttribute('data-path',a.getAttribute('href'));
  vid.setAttribute('poster',(a.querySelector('img')||{}).currentSrc||a.querySelector('img').getAttribute('src'));vid.src=a.getAttribute('data-xpl-src');
+ while(vid.firstChild)vid.removeChild(vid.firstChild);
+ var captions=a.getAttribute('data-xpl-captions');if(captions){var track=document.createElement('track');track.kind='captions';track.srclang='en';track.label='English';track.src=captions;vid.appendChild(track);}
  document.documentElement.classList.add('vlb-lock');lb.classList.add('open');
  var p=vid.play();if(p&&p.catch)p.catch(function(){});
  var body=lb.querySelector('.vlb-body');
@@ -143,8 +146,9 @@ def card(name: str, el_id: str = "explainer") -> str:
     src, title, dur_label, dur, ac, ac_d = VIDEOS[name]
     poster = src[:-4] + ".jpg"
     tr = transcript(name)
+    captions = ' data-xpl-captions="/videos/kidney-care/kidney-care-finder-explainer.en.vtt"' if name == "kidney-care" else ""
     return (f'<div class="xpl" id="{el_id}" role="group" aria-label="Video: {html.escape(title)}" style="--xpl-ac:{ac};--xpl-ac-d:{ac_d}">'
-            f'<a class="xpl-thumb" href="/watch/{name}" data-xpl-src="{src}" data-xpl-title="{html.escape(title)}" '
+            f'<a class="xpl-thumb" href="/watch/{name}" data-xpl-src="{src}"{captions} data-xpl-title="{html.escape(title)}" '
             f'aria-label="Play the video: {html.escape(title)}, {dur_label}">'
             f'<img src="{poster}" alt="" width="1280" height="720" decoding="async" fetchpriority="low">'
             f'<span class="xpl-play" aria-hidden="true">{PLAY_SVG}</span><span class="xpl-dur" aria-hidden="true">{dur}</span></a>'

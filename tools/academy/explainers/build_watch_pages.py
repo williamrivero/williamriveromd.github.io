@@ -24,9 +24,18 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 REPO = Path(__file__).resolve().parents[3]
 SITE = "https://renalcarematters.com"
-FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+FONT = next((str(p) for p in (
+    Path("/usr/share/fonts/opentype/inter/Inter-Bold.otf"),
+    Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+) if p.exists()), "/usr/share/fonts/opentype/inter/Inter-Bold.otf")
 
 VIDEOS = [
+    {"name": "kidney-care", "video": "/videos/kidney-care/kidney-care-finder-explainer.mp4",
+     "poster": "videos/kidney-care/kidney-care-finder-explainer.jpg",
+     "title": "How to use Kidney Care Finder: a cartoon explainer",
+     "desc": "Find listed kidney-care facilities and assistance offices. Learn service filters, map layers, contact details, directions and favorites, with St. Josef Marilao as the example.",
+     "tool": "/kidney-care/", "tool_label": "Open Kidney Care Finder", "script": "kidney-care",
+     "captions": "/videos/kidney-care/kidney-care-finder-explainer.en.vtt"},
     {"name": "atlas", "video": "/videos/guides/atlas-explainer.mp4",
      "poster": "videos/guides/atlas-explainer.jpg",
      "title": "How to use the Nephrology Visual Atlas: a cartoon explainer",
@@ -185,6 +194,7 @@ def transcript(v: dict) -> str:
 
 # Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
+    ("Finding kidney care", "Using service filters, map layers, facility details and favorites.", ["kidney-care"]),
     ("Guides, the Journal Club, Physiology and the Atlas", "Finding a guide, appraising a new study with us, moving through the Normal Kidney Physiology course, and finding your way around the Nephrology Visual Atlas.", ["guides", "journal-club", "physiology", "atlas"]),
     ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools"]),
     ("Emergency Readiness", "A tour of the section, Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
@@ -530,6 +540,7 @@ def watch_page(v: dict, dur: str) -> str:
     fname = f"renalcarematters-{n}-explainer.mp4"
     tr = transcript(v)
     tr_block = f'<details class="w-tr"><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else ""
+    captions = f'<track kind="captions" src="{html.escape(v["captions"])}" srclang="en" label="English">' if v.get("captions") else ""
     body = f"""<section class="w-hero"><div class="in">
 <div class="w-crumb"><a href="/watch/">Videos</a><span aria-hidden="true">›</span><span>Cartoon explainer</span></div>
 <span class="w-tag">Video · {dur}</span>
@@ -540,7 +551,7 @@ def watch_page(v: dict, dur: str) -> str:
 <div class="player" id="wp" data-src="{v["video"]}" data-file="{fname}" data-title="{title}" data-url="{url}">
 <button type="button" class="wp-sound" hidden aria-label="Turn on sound">{SOUND_OFF}<span>Tap for sound</span></button>
 <button type="button" class="wp-play" hidden aria-label="Play the video with sound"><span class="wp-play-c">{PLAY_BIG}</span><span class="wp-play-l">Play video</span></button>
-<video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="/{v["poster"]}" width="1280" height="720" aria-label="Video: {title}"><source src="{v["video"]}" type="video/mp4"></video>
+<video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="/{v["poster"]}" width="1280" height="720" aria-label="Video: {title}"><source src="{v["video"]}" type="video/mp4">{captions}</video>
 </div>
 <div class="row">
 <a class="btn btn-main" href="{v["tool"]}">{html.escape(v["tool_label"])} &rarr;</a>
@@ -647,8 +658,9 @@ def build_index(durs: dict) -> None:
         v = by[n]
         short = xe.VIDEOS[n][1] if n in xe.VIDEOS else v["title"]
         ac, ac_d = (xe.VIDEOS[n][4], xe.VIDEOS[n][5]) if n in xe.VIDEOS else ("#0e4a50", "#8fd3d8")
+        captions = f' data-xpl-captions="{html.escape(v["captions"])}"' if v.get("captions") else ""
         return (f'<div class="xpl vi-card" style="--xpl-ac:{ac};--xpl-ac-d:{ac_d}">'
-                f'<a class="xpl-thumb" href="/watch/{n}" data-xpl-src="{v["video"]}" data-xpl-title="{html.escape(short)}" '
+                f'<a class="xpl-thumb" href="/watch/{n}" data-xpl-src="{v["video"]}"{captions} data-xpl-title="{html.escape(short)}" '
                 f'aria-label="Play the video: {html.escape(short)}, {durs[n]}">'
                 f'<img src="/{v["poster"]}" alt="" width="1280" height="720" loading="lazy" decoding="async">'
                 f'<span class="xpl-play" aria-hidden="true">{xe.PLAY_SVG}</span><span class="xpl-dur" aria-hidden="true">{durs[n]}</span></a>'

@@ -4,6 +4,18 @@ import re
 import unicodedata
 from pathlib import Path
 TABLE = json.loads((Path(__file__).resolve().parents[2] / 'data/locator/ph-area-codes.json').read_text())
+MIGRATION_FILE = Path(__file__).resolve().parents[2] / 'data/locator/reviewed-phone-migrations.json'
+MIGRATIONS = {}
+if MIGRATION_FILE.exists():
+    for item in json.loads(MIGRATION_FILE.read_text())['approved']:
+        MIGRATIONS.setdefault(item['id'], []).append(item)
+
+def migration_legacy(raw):
+    main = re.split(r'(?i)\s+(?:to|loc\.?|local|ext\.?)\s*', str(raw or ''))[0]
+    digits = re.sub(r'\D', '', main)
+    match = re.fullmatch(r'(?:630?2|02|2)?([2-9]\d{6})', digits)
+    return match[1] if match else None
+
 LOCAL = re.compile(r'(?:(?:loc(?:al)?s?|ext(?:ension)?s?)\.?|x)\s*:?\s*(?=\d)', re.I)
 
 def key(value):
@@ -99,6 +111,11 @@ def enrich(record):
     for field in ('phone', 'public_phone', 'telephone'):
         if record.get(field): numbers.extend(split_phone_numbers(record[field]))
     if not numbers: numbers = [v[0] for v in record.get('t', [])]
+    approved = MIGRATIONS.get(record.get('id'), [])
+    matched = [dict(legacy=item['legacy'], tel=item['tel'], provider=item['provider']) for item in approved
+               if any(migration_legacy(number) == item['legacy'] for number in numbers)]
+    if matched: record['phone_migrations'] = matched
+    else: record.pop('phone_migrations', None)
     overrides = []
     for number in numbers:
         value = normalize_phone(number, city, province)

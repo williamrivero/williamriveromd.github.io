@@ -1090,6 +1090,8 @@
   });
   // Published compact contacts must work before any presentation chunk arrives.
   function immediatePhone(c) {
+    var migrated = (c.phone_migrations || []).find(function(value) { return /^\+632\d{8}$/.test(value.tel || ""); });
+    if (migrated) return migrated.tel;
     var raw = (c.t || [])[0], value = raw ? raw[1] || raw[0] : c.phone;
     if (window.normalizePhone && value) {
       var normalized = window.normalizePhone(value,c.m || c.c,c.p);
@@ -1160,7 +1162,11 @@
     showStatus();
   }
 
+  var hospitalSelection = false;
   function update(opts) {
+    var hospitalSelected = !!state.hospitals;
+    if (hospitalSelected !== hospitalSelection) window.dispatchEvent(new CustomEvent("lc:hospital-selection", {detail:{selected:hospitalSelected}}));
+    hospitalSelection = hospitalSelected;
     if (gestureMoving) { updateDirty = true; return; }
     if (opts && opts.chunked) {
       var version = ++updateVersion, rows = [], tokens = queryTokens();
@@ -1711,7 +1717,7 @@
     // Overlay fill layers must use beforeId "clusters" so markers stay on top.
     overlayCallbacks.forEach(function (fn) { fn(map); });
   }
-  window.RCMLocator = { financialAssistance: CFG.financialAssistance === true, map: function () { return map; }, setOverlayCredit: setOverlayCredit,
+  window.RCMLocator = { isServiceSelected: function(type) { return allowedTypes().indexOf(type) >= 0 && !!state[type]; }, financialAssistance: CFG.financialAssistance === true, map: function () { return map; }, setOverlayCredit: setOverlayCredit,
     // Hospital context extension; independent of map availability.
     onCard: function (fn) { cardCallbacks.push(fn); if (state.selected && BYID[state.selected]) fn(BYID[state.selected]); },
     onLayers: function (fn) { overlayCallbacks.push(fn); if (map && mapReady) { fn(map); topLayers(); } } };

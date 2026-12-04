@@ -32,16 +32,19 @@ def outputs(kind, records, meta):
             digits = re.sub(r'\D', '', part)
             if re.fullmatch(r'(?:0[2-8]\d{7,9}|632\d{7,8}|63[3-8]\d{8,9})', digits) or normalize_phone(part, r.get('c'), r.get('p'))['added']:
                 quick.append(part)
-        if quick: row.append(' / '.join(quick))
+        # Reviewed migrations are callable before lazy details load.
+        quick = [m['tel'] for m in r.get('phone_migrations', [])] + quick
+        if quick: row.append(' / '.join(dict.fromkeys(quick)))
         if r.get('source_kind'):
             if len(row) == 8: row.append(None)
             row.append({k:r[k] for k in ('precision','label','source_kind','checked','source','attribution') if k in r})
         if r.get("facility_id"):
             while len(row) < 10: row.append(None)
             row.append({k:r[k] for k in ("facility_id","types","record_ids")})
-        if r.get("barangay") or r.get("nhfr_code") or r.get("source_kind") == "prc":
+        if r.get("barangay") or r.get("nhfr_code") or r.get("source_kind") == "prc" or r.get("phone_migrations"):
             while len(row) < 12: row.append(None)
             row[11] = {k:r.get(k) for k in ("display_name","barangay","zip","old_names","type","precision","label")}
+            if r.get("phone_migrations"): row[11]["phone_migrations"] = r["phone_migrations"]
         rows.append(row)
         shards[shard_id(r['id'])].append(r)
     result = {}

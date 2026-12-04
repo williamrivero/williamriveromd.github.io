@@ -16,9 +16,12 @@ def fingerprint_pattern(path):
 
 
 def matches(pattern, path):
+    return compile_pattern(pattern).fullmatch(path) is not None
+
+
+def compile_pattern(pattern):
     # Cloudflare wildcard is case-insensitive; only '*' is special here.
-    return re.fullmatch(re.escape(pattern).replace(r"\*", ".*"), path,
-                        re.IGNORECASE) is not None
+    return re.compile(re.escape(pattern).replace(r"\*", ".*"), re.IGNORECASE)
 
 
 def generate(site, destination):
@@ -35,8 +38,10 @@ def generate(site, destination):
         print("".join(difflib.unified_diff([p + "\n" for p in old], [p + "\n" for p in stems], fromfile="previous stems",
                                           tofile="built stems", lineterm="\n")), end="")
     patterns = sorted(set(stems) | set(EXTRA_PATTERNS))
+    # Keep compiled expressions alive: the stem count can exceed re's cache.
+    compiled_patterns = [compile_pattern(pattern) for pattern in patterns]
     exclusions = [p for p in paths if not fingerprint_pattern(p)
-                  and any(matches(pattern, p) for pattern in patterns)]
+                  and any(pattern.fullmatch(p) for pattern in compiled_patterns)]
     clauses = ['http.request.uri.path wildcard ' + json.dumps(p) for p in patterns]
     excluded = ['http.request.uri.path eq ' + json.dumps(p) for p in exclusions]
     expression = '(http.host eq "renalcarematters.com") and (' + ' or '.join(clauses) + ')'
