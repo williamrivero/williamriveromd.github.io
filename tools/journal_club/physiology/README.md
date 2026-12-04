@@ -18,7 +18,7 @@ reuses bundled Inter measurements from `render_editorial_abstracts.py`, embeds
 Inter in both SVGs, and rasterizes with the same pinned resvg dependency. It
 never calls an image-generation service or reads journal figures.
 
-`flow.json` contains content, evidence type, source sentences, stage membership,
+Each study JSON contains content, evidence type, source sentences, stage membership,
 and abbreviations. No entry-specific styling is allowed. Text is measured and
 wrapped using the bundled font. Desktop: 1600 px; phone: 720 px, one reading
 column. Native PNG, WebP and JPEG companions plus an 800 px desktop WebP are
@@ -50,7 +50,9 @@ For each batch, extend the content data and shared renderer, about eight entries
 per batch. Preserve each source ledger. Keep the existing lorundrostat aldosterone-pathway figure alongside the new one.
 
 Use `--slugs slug-one,slug-two --wire --save-batch /absolute/path` for a batch.
-The default renders all authored configs; `--check` validates all of them.
+The default renders all authored configs; `--check` validates all of them, including
+ledger freshness and figure placement. `--wire` keeps FLOW preview-only while its
+appraisal page is absent from main.
 Neutral and unmeasured clinical benefits stay gray and dashed. Diagnostic and
 preclinical observations are amber and explicitly labeled; they never become
 trial-proven patient benefit.

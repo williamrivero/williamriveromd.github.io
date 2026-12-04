@@ -197,18 +197,28 @@ def main():
    else: p.write_text(svg)
   if args.check:
    for p in OUT.glob(cfg['slug']+'*'): assert manifest[p.name]==sha(p), 'Stale asset: '+p.name
+   ledger_path=DATA/('flow-ledger.md' if cfg['slug']=='flow-semaglutide-kidney-incretins' else cfg['slug']+'-ledger.md')
+   assert ledger_path.read_text()==ledger(cfg), 'Stale ledger: '+cfg['slug']
+   if cfg['slug']!='flow-semaglutide-kidney-incretins':
+    page=BeautifulSoup((ROOT/cfg['source_path']).read_text(),'html.parser')
+    figs=page.select('#physiology > figure.jc-physio')
+    assert len(figs)==1, 'Missing or duplicate figure: '+cfg['slug']
+    assert figs[0].find_previous_sibling('p')==page.select_one('#physiology > p'), 'Wrong placement: '+cfg['slug']
+    assert figs[0].img['alt']==cfg['alt'], 'Stale alt: '+cfg['slug']
+    assert '?v='+sha(OUT/(cfg['slug']+'.svg'))[:12] in figs[0].img['data-lightbox-src']
    continue
   subprocess.run(['node',str(DATA/'rasterize.cjs'),cfg['slug']],cwd=ROOT,check=True)
   preview(cfg,source)
   ledger_path=DATA/('flow-ledger.md' if cfg['slug']=='flow-semaglutide-kidney-incretins' else cfg['slug']+'-ledger.md')
   ledger_path.write_text(ledger(cfg))
-  if args.wire: wire(cfg)
+  if args.wire and (ROOT/cfg['source_path']).exists(): wire(cfg)
   assets=list(OUT.glob(cfg['slug']+'*'))
   manifest.update({p.name:sha(p) for p in assets})
   if args.save_batch:
    args.save_batch.mkdir(parents=True,exist_ok=True)
    for p in assets+[ledger_path]:shutil.copy2(p,args.save_batch/p.name)
   print(('Verified ' if args.check else 'Rendered ')+cfg['slug'])
+ if args.check: print(f'Verified {len(configs)} figures: sources, ledgers, geometry, hashes and placement.')
  if not args.check:(DATA/'manifest.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
 
 if __name__=='__main__': main()

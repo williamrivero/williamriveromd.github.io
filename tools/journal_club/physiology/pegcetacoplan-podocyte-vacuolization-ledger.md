@@ -4,7 +4,7 @@ Source: `df5732feaa01f64df2bfff9b43f99f026d175e23:journal-club/pegcetacoplan-pod
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
-## PEGylated drug exposure — Intervention or exposure
+## Polyethylene glycol exposure — Intervention or exposure
 
 The drug packaging was considered as an explanation for kidney-cell vacuoles.
 
