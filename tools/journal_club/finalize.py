@@ -28,7 +28,7 @@ FLOAT_CSS = """.float-controls{position:fixed;bottom:24px;right:24px;display:fle
 .float-tooltip{position:absolute;right:54px;top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(20,28,42,.92);color:#fff;font:600 12px/1 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;}
 .float-btn:hover .float-tooltip{opacity:1;}
 html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-color:rgba(255,255,255,.18);box-shadow:0 6px 20px rgba(0,0,0,.5);}
-@media (max-width:600px){.float-controls{bottom:16px;right:16px;}}
+
 @media print{.float-controls,.jc-float,.rcm-share,.rcm-share-slot{display:none!important;}}"""
 
 SHARE_TAG = '<script defer src="/assets/share-buttons.js"></script>'
@@ -180,6 +180,7 @@ def process(p: Path, n_appraisals: int) -> bool:
         s = s.replace('<p class="a-dek">', '<p class="a-dek hero-tagline">', 1)
         if 'rcm-share-slot' not in s:
             s = re.sub(r'(<p class="a-dek hero-tagline">.*?</p>)', r'\1\n<div class="rcm-share-slot" aria-hidden="true"></div>', s, count=1, flags=re.S)
+    s = re.sub(r'<style id="jc-chrome-css">.*?</style>\n?', '', s, flags=re.S)
     if '<style id="jc-chrome-css">' not in s:
         s = s.replace('</head>', f'<style id="jc-chrome-css">\n{FLOAT_CSS}\n</style>\n</head>', 1)
     if 'id="darkToggle"' not in s:

@@ -30,10 +30,10 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj i67ceol id7ospe ihjwqn2 iz3bdw3 c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jup97ys jx0cflf j15110s jvm5hlc j9mozki jkr1tqe jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj i67ceol id7ospe ihjwqn2 iz3bdw3 c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jup97ys jvm5hlc jish0vu j9mozki jx0cflf j15110s jkr1tqe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
-<script src="/assets/theme.e479ccb534.js" defer></script>
+<script src="/assets/theme.735639000a.js" defer></script>
 <!-- /rc-theme-boot -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -2032,14 +2032,6 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 :where(main, .hero, .related-guides, .glossary-section, .ref-section) :where(a:not([class])) { color: var(--teal); text-underline-offset: 2px; }
 :where(.xpl-thumb) { color: inherit; }
 </style>
-<!-- SCHOLA-HEAD -->
-<link rel="manifest" href="/academy/schola.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="/brand/care-loop-v2/apps/schola-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Schola">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<!-- /SCHOLA-HEAD -->
 <style id="academy-pager">
 .nc-nextprev.rca-pager{display:block;--pg-num:var(--teal);--pg-go:#a84b0e;--pg-rule:var(--navy,#1f3864);--pg-done:var(--teal);--pg-cur:#a84b0e;
   border:1px solid var(--border);border-radius:16px;background:var(--white);padding:24px 26px 26px;margin:24px 0 12px;}
@@ -2079,6 +2071,14 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 </style>
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
 <link rel="stylesheet" href="/assets/academy-curriculum.d4b4cb7a6a.css">
+<!-- SCHOLA-HEAD -->
+<link rel="manifest" href="/academy/schola.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/app/schola-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schola">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- /SCHOLA-HEAD -->
 </head>
 
 <body class="physician-mode single-mode">
@@ -2086,7 +2086,7 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 <!-- ═══ SITE HEADER ═════════════════════════════ -->
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="../guides/kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="../guides/calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.9f4be86891.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="../guides/kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="../guides/calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.ecd84759a7.js"></script>
 </header>
 
 <!-- ═══ HERO ════════════════════════════════════ -->
@@ -2894,13 +2894,13 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/academy-review.14cd00cfe9.js" defer></script>
 <script src="../assets/academy-placement.d537b20335.js" data-track="transplant-nurse" data-mod="01" defer></script>
 <script src="../assets/academy-glossary.fc683efffe.js" defer></script>
-<script src="../assets/academy-notes.bdf7f17f82.js" defer></script>
-<script src="../assets/schola.f20e38559a.js" defer></script>
 <script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
-<script src="../assets/academy-focus.5eb206bfae.js" defer></script>
-<script src="../assets/academy-listen.7ec027e051.js" defer></script>
 <script src="/assets/academy-progress.8e188dcd8f.js" defer></script>
 <script src="/assets/academy-curriculum.63e3b5b60d.js" defer></script>
 <script src="../assets/academy-search.5356720758.js" defer></script>
+<script src="../assets/academy-listen.23faf081f0.js" defer></script>
+<script src="../assets/academy-focus.4f50dc9bd3.js" defer></script>
+<script src="../assets/academy-notes.69bdca0e69.js" defer></script>
+<script src="../assets/schola.f20e38559a.js" defer></script>
 </body>
 </html>

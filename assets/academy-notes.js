@@ -619,6 +619,7 @@
   fab.addEventListener('click', function () { drawer.classList.contains('rcn-show') ? closeDrawer() : openDrawer(); });
   document.body.appendChild(fab);
   function placeFab() {
+    if (fab.dataset.rcmPositioned || matchMedia("(max-width:640px)").matches) return;
     var top = window.innerHeight - 24;
     Array.prototype.forEach.call(document.querySelectorAll('.print-btn, .dl-fab, .float-controls-left'), function (b) {
       var r = b.getBoundingClientRect();
