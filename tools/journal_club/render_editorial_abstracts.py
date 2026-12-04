@@ -32,11 +32,11 @@ def font(size, weight=400, display=False):
 def measure(text, size, weight=400, display=False):
     return font(size,weight,display).getlength(text)
 
-def wrap(text, width, size, weight=400, display=False):
+def wrap(text, width, size, weight=400, display=False, keep_nbsp=False):
     lines=[]
     for para in str(text).split('\n'):
         line=''
-        for word in para.split():
+        for word in (re.split(r"[ \t]+", para) if keep_nbsp else para.split()):
             candidate=(line+' '+word).strip()
             if measure(candidate,size,weight,display)>width and line:
                 lines.append(line);line=word
@@ -49,14 +49,15 @@ def wrap(text, width, size, weight=400, display=False):
 def escaped(s): return html.escape(str(s),quote=True)
 
 class Canvas:
-    def __init__(self,width): self.width=width;self.parts=[];self.boxes=[]
+    def __init__(self,width,sans_only=False,keep_nbsp=False): self.width=width;self.parts=[];self.boxes=[];self.sans_only=sans_only;self.keep_nbsp=keep_nbsp
     def rect(self,x,y,w,h,fill,stroke=None):
         self.parts.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="{fill}"'+(f' stroke="{stroke}"' if stroke else '')+'/>')
     def line(self,x,y,x2,y2,color=INK,width=1,dash=None):
         self.parts.append(f'<line x1="{x:.2f}" y1="{y:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" stroke="{color}" stroke-width="{width}"'+(f' stroke-dasharray="{dash}"' if dash else '')+'/>')
     def circle(self,x,y,r,color):self.parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{color}"/>')
     def text(self,text,x,y,width,size=27,weight=400,color=INK,display=False,leading=1.3):
-        lines=wrap(text,width,size,weight,display)
+        if self.sans_only and display: display=False;weight=900
+        lines=wrap(text,width,size,weight,display,self.keep_nbsp)
         f=font(size,weight,display)
         # SVG uses a baseline. The actual glyph bounds keep all fonts aligned at top.
         baseline=y-f.getbbox('H',anchor='ls')[1]
@@ -67,12 +68,13 @@ class Canvas:
         return y+len(lines)*size*leading
     def label(self,t,x,y,width,color=INK,size=23):return self.text(t.upper(),x,y,width,size,700,color,leading=1.2)
     def fitted(self,t,x,y,width,size=80,minsize=35,color=TEAL,display=True):
+        if self.sans_only: display=False
         while measure(t,size,900,display)>width and size>minsize:size-=1
         if measure(t,size,900,display)>width:raise ValueError(t)
         return self.text(t,x,y,width,size,900,color,display,1.15)
     def finish(self,height,title,description):
         styles=[]
-        for name,weight,family in [('display.ttf',400,'RCM Display')]+[(f'sans-{w}.ttf',w,'RCM Sans') for w in (400,500,700,900)]:
+        for name,weight,family in ([] if self.sans_only else [('display.ttf',400,'RCM Display')])+[(f'sans-{w}.ttf',w,'RCM Sans') for w in (400,500,700,900)]:
             encoded=base64.b64encode((FONTS/name).read_bytes()).decode()
             styles.append(f"@font-face{{font-family:'{family}';font-style:normal;font-weight:{weight};src:url(data:font/ttf;base64,{encoded}) format('truetype')}}")
         for x,y,w,h,t in self.boxes:
@@ -194,7 +196,7 @@ def support(c,e,covered,x,y,w,phone,slug):
 
 def render(slug,phone=False):
     e=CONTENT[slug];d=EDITORIAL[slug]
-    width=720 if phone else 1600;margin=30 if phone else 42;usable=width-2*margin;c=Canvas(width)
+    width=720 if phone else 1600;margin=30 if phone else 42;usable=width-2*margin;c=Canvas(width,d.get("sans_only",False),d.get("keep_nbsp",False))
     y=c.label('RENAL CARE MATTERS / JOURNAL CLUB',margin,24,usable,size=18 if phone else 26)+15
     c.line(margin,y,width-margin,y,INK,2);y+=22
     y=c.label(d['topic'],margin,y,usable,TEAL,size=18 if phone else 22)+14
@@ -250,8 +252,8 @@ def render(slug,phone=False):
     c.parts.insert(bandparts,f'<rect x="0" y="{bandy}" width="{width}" height="{y-bandy}" fill="{INK}"/>')
     y+=21
     y=c.text(e['citation'],margin,y,usable,18 if phone else 21,color=MUTED)+14
-    y=c.text('Independent appraisal · Our design, not the publisher’s visual abstract.',margin,y,usable,17 if phone else 20,color=MUTED)+12
-    y=c.label('renalcarematters.com',margin,y,usable,TEAL,18 if phone else 22)+24
+    y=c.text(e.get('independence','Independent appraisal · Our design, not the publisher’s visual abstract.'),margin,y,usable,17 if phone else 20,color=MUTED)+12
+    y=(c.text(e['credit'],margin,y,usable,18 if phone else 22,700,TEAL) if 'credit' in e else c.label('renalcarematters.com',margin,y,usable,TEAL,18 if phone else 22))+24
     height=math.ceil(y)
     desc=e['title']+' '+d['limit']+' Verdict: '+verdict+'. '+e['meaning']
     return c.finish(height,e['title'],desc),width,height,len(c.boxes)
