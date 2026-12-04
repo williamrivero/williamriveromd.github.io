@@ -1676,6 +1676,14 @@ Philippine practice. Guides stay the evergreen library; each entry ends with the
   count. `finalize.py` excludes it from the appraisal count; search labels it as a reference. Rebuild Numbers before
   study tools, then rerun the usual chrome/theme/share/sitemap patchers and rail/glossary fingerprinting. Keep
   statistics definitions neutral and free of study numbers; draft examples wait until their appraisals reach main.
+  **Audit corrections (Dec 5):** one card per concept; `aliases` preserve retired labels and reference anchors.
+  Descriptive summaries (Mean, Median, IQR, Quartile, Variance) live in Outcomes. Match clinical/statistical senses
+  explicitly; never mark hero design chips. Normalize glossary labels with/without abbreviations so ITT and Sham
+  have only Numbers definitions. Pagefind records use base-relative clean URLs (`/`, `/{stem}`), with the landing
+  labeled About the Journal Club and this reference labeled Journal Club reference. Tap sheets reserve the existing
+  phone dock height/offset when the dock is installed; do not change the dock. Merge this feature after the phone
+  dock and three appraisal branches, then rerun patchers. `python3 tools/journal_club/test_numbers.py` checks the
+  editorial regression examples, exact requested wording, duplicate definitions and search records.
 - **Study tools (Nov 30 2026, Dr. Rivero picked them from a checklist):** Listen, Focus mode, highlights and notes, bookmarks and
   resume (full Academy mode; `rcm-last` is never written), a Glossary & abbreviations accordion with tap-to-define terms
   (master list `tools/journal_club/glossary_data.py`), Journal Club search (Pagefind index in `journal-club/pagefind/`, dialog

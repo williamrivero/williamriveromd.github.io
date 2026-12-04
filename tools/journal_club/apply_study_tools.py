@@ -232,15 +232,18 @@ def glossary_html(page_text):
         out = [(l, d) for (l, d, rx) in entries if re.search(rx, page_text, flags)]
         return sorted(out, key=lambda x: x[0].lower())
     # Statistical entries live in Numbers; retain abbreviations in Glossary.
-    stats_labels = {t["label"].lower() for t in STATS}
+    def normalized_label(label):
+        return re.sub(r'\s*\([^)]*\)', '', label).strip().lower()
+    stats_labels = {normalized_label(label) for t in STATS for label in [t['label']] + t.get('aliases', [])}
     migrated = {"absolute risk increase", "blinding", "c statistic", "carryover effect", "certainty of evidence",
                 "cohort study", "composite end point", "confounding", "crossover trial", "decision-curve analysis",
                 "diagnostic yield", "double-blind", "end point", "external validation", "hazard ratio",
                 "multivariable-adjusted", "number needed to harm", "open-label", "phase 2 trial", "placebo",
                 "randomized", "re-adjudication", "run-in", "surrogate marker", "unadjusted analysis",
                 "unsupervised clustering", "washout", "stopping early for benefit", "geospatial modeling",
-                "heritability", "polygenic risk score"}
-    ab, te = pick(ABBR, 0), pick([t for t in TERMS if t[0].lower() not in stats_labels | migrated], re.I)
+                "heritability", "polygenic risk score", "intention-to-treat", "intention-to-treat (itt)",
+                "sham", "sham control"}
+    ab, te = pick(ABBR, 0), pick([t for t in TERMS if normalized_label(t[0]) not in stats_labels | migrated], re.I)
     if not ab and not te:
         return ""
     dl = lambda rows: "<dl>" + "".join(f"<dt>{html.escape(l)}</dt><dd>{html.escape(d)}</dd>" for l, d in rows) + "</dl>"
@@ -507,10 +510,14 @@ def record(page):
     body = re.sub(r'<(?:section|div)\b[^>]*\bid="([^"]+)"[^>]*>.*?(?=<section\b|<div class="ref-section|$)', sec, body, flags=re.S)
     h1 = re.search(r"<h1\b[^>]*>(.*?)</h1>", s, re.S)
     title = text_of(h1.group(1)) if h1 else page.stem
-    if page.name in {"index.html", "reading-the-numbers.html"}:
+    if page.name == "index.html":
         sub = re.search(r'<p class="w-lead hero-tagline">(.*?)</p>', s, re.S)
+        meta = '<span data-pagefind-meta="kind">About the Journal Club</span>'
+        url = "/"  # Pagefind resolves URLs under its /journal-club/ base.
+    elif page.name == "reading-the-numbers.html":
+        sub = re.search(r'<p class="a-dek hero-tagline">(.*?)</p>', s, re.S)
         meta = '<span data-pagefind-meta="kind">Journal Club reference</span>'
-        url = "/journal-club/" if page.name == "index.html" else "/journal-club/reading-the-numbers"
+        url = f"/{page.stem}"
     else:
         sub = re.search(r'<p class="a-dek hero-tagline">(.*?)</p>', s, re.S)
         vd = re.search(r'<span class="vd \w+">(.*?)</span>', s)
@@ -519,7 +526,7 @@ def record(page):
         meta = (f'<span data-pagefind-meta="kind">Appraisal</span><span data-pagefind-meta="verdict">{html.escape(verdict)}</span>'
                 f'<span data-pagefind-filter="verdict">{html.escape(verdict)}</span>'
                 + (f'<span data-pagefind-meta="design">{html.escape(text_of(tag.group(1)))}</span>' if tag else ""))
-        url = f"/journal-club/{page.stem}.html"
+        url = f"/{page.stem}"  # Avoid duplicating the runtime /journal-club/ base.
     doc = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(title)}</title></head><body>'
            f'<main data-pagefind-body><div data-pagefind-ignore="index">{meta}</div><h1>{html.escape(title)}</h1>'
            + (f"<p>{sub.group(1)}</p>" if sub else "") + body + "</main></body></html>")

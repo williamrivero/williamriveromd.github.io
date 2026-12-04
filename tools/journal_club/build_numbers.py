@@ -42,6 +42,8 @@ CSS='''
 .a-main .jc-number-card h3{margin:0 0 12px;}
 .a-main .jc-number-card p{font-size:16px;margin:0 0 10px;}
 .jc-number-card p:last-child{margin-bottom:0;}
+.jc-number-alias{display:block;scroll-margin-top:80px;}
+.a-main .jc-number-also{font-size:14px;color:var(--muted);}
 .jc-number-index{display:flex;flex-wrap:wrap;gap:8px 16px;margin:16px 0 24px;}
 .jc-number-index a{font-size:14px;}
 @media print{html.rcm-rail-on .jc-numbers{display:block!important;}.jc-numbers details>div{display:block!important;}.jc-number-card{background:#fff;color:#000;box-shadow:none;}.jc-number-card p,.jc-number-card h3{color:#000!important;}.jc-number-index{display:none;}}
@@ -65,13 +67,19 @@ def content():
         gid=re.sub(r'[^a-z]+','-',group.lower())
         terms=sorted([t for t in STATS if t['group']==group],key=lambda t:t['label'].lower())
         out+=f'<section class="section" id="{gid}"><h2>{group}</h2><div class="jc-number-index">'+''.join(f'<a href="#{slug(t)}">{html.escape(t["label"])}</a>' for t in terms)+'</div>'
-        for t in terms:out+=f'<article class="jc-number-card" id="{slug(t)}"><h3>{html.escape(t["label"])}</h3>{lines(t)}</article>'
+        for t in terms:
+            aliases=t.get('aliases', [])
+            anchors=''.join(f'<span id="{slug({"label": a})}" class="jc-number-alias" aria-hidden="true"></span>' for a in aliases if slug({"label": a}) != slug(t))
+            note=('<p class="jc-number-also">Also covers: '+html.escape('; '.join(aliases))+'.</p>') if aliases else ''
+            out+=f'<article class="jc-number-card" id="{slug(t)}">{anchors}<h3>{html.escape(t["label"])}</h3>{note}{lines(t)}</article>'
         out+='</section>'
     out+='<p class="ref">Definitions support critical reading; each linked appraisal supplies its own evidence and limitations. This reference does not assign new clinical verdicts or certainty ratings.</p><a class="back" href="/journal-club/">← All Journal Club appraisals</a>'
     return out
 
 def build_page():
-    if PAGE.exists():s=PAGE.read_text()
+    if PAGE.exists():
+        s=PAGE.read_text().replace('Statistical reference · Prepared for Dr. William Gregory Rivero’s review',
+                                   'Statistical reference · Dr. William Gregory Rivero · December 5, 2026')
     else:
         s=(ROOT/'journal-club/pre-vs-post-filter-hdf-children.html').read_text()
         for a,b in [('JC-TOOLS-HEAD',''),('JC-TOOLS','')]:
@@ -85,7 +93,7 @@ def build_page():
         s=re.sub(r'(<meta property="og:title" content=")[^"]*',r'\g<1>'+title,s)
         s=s.replace('pre-vs-post-filter-hdf-children','reading-the-numbers')
         s=re.sub(r'<meta property="article:published_time"[^>]*>\n?','',s)
-        hero='<section class="a-hero hero"><div class="in"><p class="crumb"><a href="/journal-club/">Journal Club</a> › Reference</p><div class="a-tags"><span class="tag">Statistical terms</span></div><h1>Reading the Numbers</h1><p class="a-dek hero-tagline">What the terms mean. Why they matter. How to read them. What to watch for.</p><p class="a-meta hero-meta">Statistical reference · Prepared for Dr. William Gregory Rivero’s review</p><div class="rcm-share-slot" aria-hidden="true"></div></div></section>'
+        hero='<section class="a-hero hero"><div class="in"><p class="crumb"><a href="/journal-club/">Journal Club</a> › Reference</p><div class="a-tags"><span class="tag">Statistical terms</span></div><h1>Reading the Numbers</h1><p class="a-dek hero-tagline">What the terms mean. Why they matter. How to read them. What to watch for.</p><p class="a-meta hero-meta">Statistical reference · Dr. William Gregory Rivero · December 5, 2026</p><div class="rcm-share-slot" aria-hidden="true"></div></div></section>'
         s=re.sub(r'<section class="a-hero hero">.*?</section>',hero,s,count=1,flags=re.S)
         s=re.sub(r'<nav class="toc".*?</nav>','<nav class="toc" aria-label="On this page">'+''.join(f'<a href="#{g.lower().replace(" ","-")}">{g}</a>' for g in GROUPS)+'</nav>',s,count=1,flags=re.S)
     if '<nav class="toc"' not in s:
