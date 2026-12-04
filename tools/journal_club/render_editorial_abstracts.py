@@ -49,21 +49,21 @@ def wrap(text, width, size, weight=400, display=False, keep_nbsp=False):
 def escaped(s): return html.escape(str(s),quote=True)
 
 class Canvas:
-    def __init__(self,width,sans_only=False,keep_nbsp=False,italic_species=False): self.italic_species=italic_species;self.width=width;self.parts=[];self.boxes=[];self.sans_only=sans_only;self.keep_nbsp=keep_nbsp
+    def __init__(self,width,keep_nbsp=False): self.scientific_italics=False;self.width=width;self.parts=[];self.boxes=[];self.keep_nbsp=keep_nbsp
     def rect(self,x,y,w,h,fill,stroke=None):
         self.parts.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="{fill}"'+(f' stroke="{stroke}"' if stroke else '')+'/>')
     def line(self,x,y,x2,y2,color=INK,width=1,dash=None):
         self.parts.append(f'<line x1="{x:.2f}" y1="{y:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" stroke="{color}" stroke-width="{width}"'+(f' stroke-dasharray="{dash}"' if dash else '')+'/>')
     def circle(self,x,y,r,color):self.parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{color}"/>')
     def text(self,text,x,y,width,size=27,weight=400,color=INK,display=False,leading=1.3):
-        if self.sans_only and display: display=False;weight=900
         lines=wrap(text,width,size,weight,display,self.keep_nbsp)
         f=font(size,weight,display)
         # SVG uses a baseline. The actual glyph bounds keep all fonts aligned at top.
         baseline=y-f.getbbox('H',anchor='ls')[1]
         for i,line in enumerate(lines):
             rich=escaped(line)
-            if self.italic_species:
+            if re.search(r"\b(Staphylococcus|aureus)\b",line):
+                self.scientific_italics=True
                 rich=re.sub(r'\b(Staphylococcus|aureus)\b', r'<tspan font-style="italic">\1</tspan>', rich)
             yy=baseline+i*size*leading
             self.parts.append(f'<text x="{x:.2f}" y="{yy:.2f}" font-family="{"RCM Display" if display else "RCM Sans"}" font-size="{size}" font-weight="{400 if display else weight}" fill="{color}">{rich}</text>')
@@ -71,16 +71,15 @@ class Canvas:
         return y+len(lines)*size*leading
     def label(self,t,x,y,width,color=INK,size=23):return self.text(t.upper(),x,y,width,size,700,color,leading=1.2)
     def fitted(self,t,x,y,width,size=80,minsize=35,color=TEAL,display=True):
-        if self.sans_only: display=False
         while measure(t,size,900,display)>width and size>minsize:size-=1
         if measure(t,size,900,display)>width:raise ValueError(t)
         return self.text(t,x,y,width,size,900,color,display,1.15)
     def finish(self,height,title,description):
         styles=[]
-        for name,weight,family in ([] if self.sans_only else [('display.ttf',400,'RCM Display')])+[(f'sans-{w}.ttf',w,'RCM Sans') for w in (400,500,700,900)]:
+        for name,weight,family in [('display.ttf',400,'RCM Display')]+[(f'sans-{w}.ttf',w,'RCM Sans') for w in (400,500,700,900)]:
             encoded=base64.b64encode((FONTS/name).read_bytes()).decode()
             styles.append(f"@font-face{{font-family:'{family}';font-style:normal;font-weight:{weight};src:url(data:font/ttf;base64,{encoded}) format('truetype')}}")
-        if self.italic_species:
+        if self.scientific_italics:
             encoded=base64.b64encode((FONTS/'sans-500-italic.ttf').read_bytes()).decode()
             styles.append(f"@font-face{{font-family:'RCM Sans';font-style:italic;font-weight:500;src:url(data:font/ttf;base64,{encoded}) format('truetype')}}")
         for x,y,w,h,t in self.boxes:
@@ -202,7 +201,7 @@ def support(c,e,covered,x,y,w,phone,slug):
 
 def render(slug,phone=False):
     e=CONTENT[slug];d=EDITORIAL[slug]
-    width=720 if phone else 1600;margin=30 if phone else 42;usable=width-2*margin;c=Canvas(width,d.get("sans_only",False),d.get("keep_nbsp",False),d.get("italic_species",False))
+    width=720 if phone else 1600;margin=30 if phone else 42;usable=width-2*margin;c=Canvas(width,d.get("keep_nbsp",False))
     y=c.label('RENAL CARE MATTERS / JOURNAL CLUB',margin,24,usable,size=18 if phone else 26)+15
     c.line(margin,y,width-margin,y,INK,2);y+=22
     y=c.label(d['topic'],margin,y,usable,TEAL,size=18 if phone else 22)+14
@@ -211,11 +210,7 @@ def render(slug,phone=False):
     headtop=y
     headsize=49 if phone else 81
     for line in d['headline']:
-        if d.get('fit_headline',False):
-            yy=c.fitted(line,margin+24,y,usable-24,headsize,minsize=24,color=INK)
-        else:
-            yy=c.text(line,margin+24,y,usable-24,headsize,400,INK,True,1.18)
-        y=yy+5
+        yy=c.text(line,margin+24,y,usable-24,headsize,400,INK,True,1.18);y=yy+5
     c.rect(margin,headtop-65,9,y-headtop+65,RED if d['chart']['type']=='alert' else TEAL)
     y+=33
     mainstart=y
