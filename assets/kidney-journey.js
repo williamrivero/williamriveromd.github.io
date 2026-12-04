@@ -59,37 +59,28 @@
   const audioButton=document.getElementById('sound-toggle');
   let audio=null,master=null,ambientLayer=null,pianoLayer=null,sounding=false,fingerActive=false;
   audioButton.setAttribute('aria-label','Enable meditative sound');
-  audioButton.title='Circulation: flowing fluid, distant heartbeat, and beacon piano';
-  let flowBuffer=null,circulationTimer=0,nextCirculationTime=0;
-  function stopCirculation(){clearTimeout(circulationTimer);circulationTimer=0;nextCirculationTime=0;}
-  function circulationBeat(time){
-    // Original bandpass flow sweep, scheduled on the audio clock with overlapping tails.
-    const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
-    source.buffer=flowBuffer;source.playbackRate.value=.85+Math.random()*.3;
-    filter.type='bandpass';filter.Q.value=.75;
-    const start=time+.18;
-    filter.frequency.setValueAtTime(140,start);filter.frequency.exponentialRampToValueAtTime(650,start+.48);filter.frequency.exponentialRampToValueAtTime(180,start+1.55);
-    const swoosh=new Float32Array(96);
-    for(let i=0;i<swoosh.length;i++)swoosh[i]=.0001+.065*Math.pow(Math.sin(Math.PI*i/(swoosh.length-1)),2);
-    gain.gain.setValueCurveAtTime(swoosh,start,1.55);
-    source.connect(filter);filter.connect(gain);gain.connect(ambientLayer);
-    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};source.start(start,Math.random()*.4);source.stop(start+1.6);
-    // The low heartbeat comes gently into the distance, then recedes over several breaths.
-    const heart=audio.createOscillator(),heartGain=audio.createGain();
-    const distance=.2+.8*Math.pow((1+Math.sin(time/7))/2,2);
-    heart.type='sine';heart.frequency.setValueAtTime(85,time);heart.frequency.exponentialRampToValueAtTime(32,time+.18);
-    heartGain.gain.setValueAtTime(.0001,time);heartGain.gain.exponentialRampToValueAtTime(.12*distance,time+.005);heartGain.gain.exponentialRampToValueAtTime(.0001,time+.3);
-    heart.connect(heartGain);heartGain.connect(ambientLayer);heart.onended=()=>{heart.disconnect();heartGain.disconnect();};heart.start(time);heart.stop(time+.32);
-  }
-  function scheduleCirculation(){
-    clearTimeout(circulationTimer);circulationTimer=0;
-    if(!sounding||!audio||document.hidden||audio.state!=='running'){nextCirculationTime=0;return;}
-    if(!nextCirculationTime||nextCirculationTime<audio.currentTime)nextCirculationTime=audio.currentTime+.08;
-    while(nextCirculationTime<audio.currentTime+.25){
-      if(!fingerActive)circulationBeat(nextCirculationTime);
-      nextCirculationTime+=1;
+  audioButton.title='Soft flowing water with sparse beacon piano';
+  let waterSource=null;
+  // The loop runs on the audio clock; no timers, pulses, heartbeat, or low drone.
+  function stopCirculation(){}
+  function scheduleCirculation(){}
+  function createWaterBuffer(context){
+    const rate=context.sampleRate,fade=Math.floor(rate*2),length=Math.floor(rate*32);
+    const raw=new Float32Array(length);let low=0,slow=0;
+    const lowAlpha=1-Math.exp(-2*Math.PI*274/rate),slowAlpha=1-Math.exp(-2*Math.PI*21/rate);
+    for(let i=0;i<length;i++){
+      const w=Math.random()*2-1,t=i/rate;
+      low+=lowAlpha*(w-low);slow+=slowAlpha*(w-slow);
+      raw[i]=(low*.38+slow*.55)*(.7+.13*Math.sin(2*Math.PI*.37*t)+.1*Math.sin(2*Math.PI*.83*t));
     }
-    circulationTimer=setTimeout(scheduleCirculation,100);
+    const buffer=context.createBuffer(1,length-fade,rate),samples=buffer.getChannelData(0);
+    samples.set(raw.subarray(fade));
+    // Overlap the tail with the pre-roll; the loop seam follows adjacent samples.
+    for(let i=0;i<fade;i++){
+      const mix=.5-.5*Math.cos(Math.PI*i/(fade-1)),at=samples.length-fade+i;
+      samples[at]=raw[length-fade+i]*(1-mix)+raw[i]*mix;
+    }
+    return buffer;
   }
   audioButton.addEventListener('click',async()=>{
     try{
@@ -100,30 +91,12 @@
         ambientLayer=audio.createGain();pianoLayer=audio.createGain();
         ambientLayer.gain.value=fingerActive?0:1;pianoLayer.gain.value=fingerActive?0:1;
         ambientLayer.connect(master);pianoLayer.connect(master);
-        const filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=720;filter.Q.value=.55;filter.connect(ambientLayer);
-        const voices=[{freq:55,type:'sine',gain:.085,lfoRate:.07,lfoDepth:.25},{freq:82.41,type:'sine',gain:.060,lfoRate:.09,lfoDepth:.30},{freq:110,type:'sine',gain:.045,lfoRate:.11,lfoDepth:.35},{freq:164.81,type:'triangle',gain:.025,lfoRate:.13,lfoDepth:.40}];
-    voices.forEach(v => {
-      const osc = audio.createOscillator();
-      osc.type = v.type; osc.frequency.value = v.freq;
-      osc.detune.value = (Math.random() - 0.5) * 8;
-      const lfo = audio.createOscillator();
-      const lfoGain = audio.createGain();
-      lfo.frequency.value = v.lfoRate; lfoGain.gain.value = v.lfoDepth;
-      lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
-      const g = audio.createGain(); g.gain.value = v.gain;
-      osc.connect(g); g.connect(filter);
-      osc.start(); lfo.start();
-    });
-        const length=Math.floor(audio.sampleRate*3);flowBuffer=audio.createBuffer(1,length,audio.sampleRate);
-        const samples=flowBuffer.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
-        for(let i=0;i<length;i++){
-          const w=Math.random()*2-1;
-          b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;
-          samples[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926;
-        }
+        waterSource=audio.createBufferSource();waterSource.buffer=createWaterBuffer(audio);
+        waterSource.loop=true;waterSource.connect(ambientLayer);waterSource.start();
+
       }
       await audio.resume();sounding=!sounding;
-      master.gain.setTargetAtTime(sounding?.45:0,audio.currentTime,.6);
+      master.gain.setTargetAtTime(sounding?.7:0,audio.currentTime,.6);
       if(sounding)scheduleCirculation();else stopCirculation();
       audioButton.setAttribute('aria-pressed',String(sounding));
       audioButton.setAttribute('aria-label',sounding?'Disable meditative sound':'Enable meditative sound');
