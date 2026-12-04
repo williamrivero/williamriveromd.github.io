@@ -339,3 +339,41 @@ html.journey-reading .stage-plate-image{height:auto;max-height:380px}
 .kidney-role .learning-diagram{margin-top:20px}
 @media(max-width:600px){.cap-card .learning-diagram{margin-inline:-10px}.learning-diagram figcaption{font-size:14px!important}.learning-diagram svg text{font-size:17px}.learning-diagram .node-label{font-size:15px}}
 @media print{.learning-diagram{break-inside:avoid}.learning-diagram svg text{fill:#172c3a}.learning-diagram figcaption{color:#172c3a!important}}
+
+/* Immersive teaching scenes: readable text, overlapping dissolves, gentle depth. */
+.nephron-journey{position:relative;padding:100px 0;background:#071a25;isolation:isolate}
+.nephron-journey .container{max-width:1160px}
+body.kp-lora .nephron-journey h2{font:400 clamp(36px,5vw,60px)/1.15 Lora,serif;color:#edf2e8;margin:12px 0 24px}
+.immersion-kicker{font:400 14px/1.5 'Atkinson Hyperlegible',sans-serif!important;letter-spacing:.12em;color:#dfca98!important;text-transform:uppercase}
+.immersion-lede,.nephron-caption>p:last-child{font:400 20px/1.7 'Atkinson Hyperlegible',sans-serif!important;color:#c4d9db!important;max-width:64ch}
+.nephron-scene{display:grid;grid-template-columns:1.4fr 1fr;gap:35px;align-items:center;margin:45px 0 25px}
+.nephron-scene>svg{width:100%;height:auto;overflow:visible}
+.nephron-blood,.nephron-capillary,.nephron-tubule,.nephron-drain,.nephron-capsule{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nephron-blood{stroke:#cf8b96;stroke-width:10}.nephron-capillary{stroke:#ae7586;stroke-width:4;opacity:.65}.nephron-tubule{stroke:#78bdb3;stroke-width:13}.nephron-drain{stroke:#bba878;stroke-width:10}.nephron-capsule{stroke:#b3d9c9;stroke-width:4}
+.nephron-labels{font:18px 'Atkinson Hyperlegible',sans-serif;fill:#c5dada}
+.phase-route{fill:none;stroke:#e9d4a1;stroke-width:6;stroke-linecap:round;opacity:.08;transition:opacity 1.1s ease,stroke-width 1.1s ease}
+[data-fluid-phase="0"] .phase-0,[data-fluid-phase="1"] .phase-1,[data-fluid-phase="2"] .phase-2,[data-fluid-phase="3"] .phase-3{opacity:1;stroke-width:8}
+.tracer-drop{fill:#ffe3a3;filter:drop-shadow(0 0 5px #ffe1a5)}.recovery-drop{fill:#a5ebe0;opacity:0;transition:opacity 1s}.secretion-drop{fill:#d6b5ec;opacity:0;transition:opacity 1s}
+[data-fluid-phase="1"] .recovery-drop,[data-fluid-phase="2"] .secretion-drop{opacity:1}
+.tissue-depth path{fill:none;stroke:#6caaa0;stroke-width:1;opacity:.1}
+.nephron-captions,.connection-captions{display:grid;isolation:isolate}
+.nephron-caption,.connection-caption{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.22,1,.36,1),visibility 1s;pointer-events:none}
+.nephron-caption.is-current,.connection-caption.is-current{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto;transition-delay:.15s}
+body.kp-lora .nephron-caption h3{font:400 34px/1.2 Lora,serif;color:#edf2e8;margin:14px 0 20px}
+.nephron-tabs{display:flex;flex-wrap:wrap;gap:10px}.nephron-tabs button{font:400 16px 'Atkinson Hyperlegible',sans-serif;color:#bed3d4;background:#122d3a;border:1px solid #547078;border-radius:24px;padding:12px 20px;min-height:44px;cursor:pointer;transition:background .4s,color .4s}
+.nephron-tabs button[aria-pressed="true"]{color:#fff0cb;background:#37524f;border-color:#d2bf88}.nephron-tabs button:focus-visible{outline:2px solid #eed99f;outline-offset:4px}
+.diagram-note{font:400 14px/1.6 'Atkinson Hyperlegible',sans-serif!important;color:#a9c2c6!important;margin-top:20px!important;max-width:80ch}
+.organ-connections{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:25px;margin:30px 0 40px;padding:20px;border:1px solid #365660;background:radial-gradient(ellipse at 25% 50%,#1a424a80,transparent 70%);border-radius:16px}
+.organ-connections svg{width:100%;height:auto;overflow:visible}.connection-kidney{fill:#658c8a33;stroke:#acd5c7;stroke-width:2}.connection-route{fill:none;stroke:#b5d5c466;stroke-width:2}.connection-spark{fill:#eedca5;filter:drop-shadow(0 0 5px #eedca5)}.connection-target{fill:#8abcb91a;stroke:#91bdb5;stroke-width:2}.connection-emblem{fill:none;stroke:#b9dad0;stroke-width:3}.connection-target-label{fill:#c5dada;font:20px 'Atkinson Hyperlegible',sans-serif}
+.connection-caption strong{display:block;font:400 28px/1.3 Lora,serif;color:#e6ede2}.connection-caption span{display:block;margin-top:12px;font:400 18px/1.6 'Atkinson Hyperlegible',sans-serif;color:#b9d4d0}
+.kidney-role{transition:background 1s ease,box-shadow 1s ease}.kidney-role.role-featured{background:#133440!important;box-shadow:inset 3px 0 #a7d4c1}
+.journey-atmosphere{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;opacity:.4}.journey-atmosphere i{position:absolute;inset:0;opacity:0;transition:opacity 2s ease;background:radial-gradient(ellipse at 20% 65%,#20657322,transparent 65%)}.journey-atmosphere i:nth-child(2){background:radial-gradient(ellipse at 75% 35%,#b2995920,transparent 65%)}.journey-atmosphere i:nth-child(3){background:radial-gradient(ellipse at 40% 50%,#568a7626,transparent 65%)}
+html[data-immersive-scene="fluid"] .journey-atmosphere i:first-child{opacity:1}html[data-immersive-scene="development"] .journey-atmosphere i:nth-child(2){opacity:1}html[data-immersive-scene="connections"] .journey-atmosphere i:nth-child(3){opacity:1}
+.scene-arrived .learning-diagram{animation:learning-scene-arrival 1.1s ease both}
+@keyframes learning-scene-arrival{from{opacity:.15;transform:translateY(12px)}to{opacity:1;transform:none}}
+.journey-ready:not(.journey-reading) .journey-caption-stack .journey-act.is-active:not(.is-leaving){animation:caption-fade-in 1.1s cubic-bezier(.22,1,.36,1) both!important}
+.journey-ready:not(.journey-reading) .journey-caption-stack .journey-act.is-leaving{animation:caption-fade-away .9s ease-out both!important}
+@media(max-width:760px){.nephron-journey{padding:65px 24px}.nephron-scene{grid-template-columns:1fr;gap:25px;margin-top:25px}.nephron-scene>svg{max-height:340px}.nephron-caption>p:last-child{font-size:18px!important}.nephron-tabs button{padding:10px 14px}.organ-connections{grid-template-columns:1fr;gap:10px;padding:14px}.connection-caption strong{font-size:24px}.connection-caption span{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.nephron-caption,.connection-caption,.phase-route,.journey-atmosphere i,.kidney-role{transition:none!important;transform:none!important}.scene-arrived .learning-diagram{animation:none!important}.journey-ready:not(.journey-reading) .journey-caption-stack .journey-act{animation:none!important}.journey-atmosphere{display:none}}
+html.motion-paused .scene-arrived .learning-diagram{animation-play-state:paused}
+@media print{.journey-atmosphere,.nephron-tabs{display:none}.nephron-scene,.nephron-captions{display:block}.nephron-caption{opacity:1;visibility:visible;transform:none}.nephron-journey{padding:20px}.organ-connections{break-inside:avoid}}

@@ -227,7 +227,7 @@
       act.setAttribute('aria-hidden',String(!reading&&j!==i));
     });
     shownAct=i;
-    if(animate)captionTimer=setTimeout(()=>acts.forEach(act=>act.classList.remove('is-leaving')),650);
+    if(animate)captionTimer=setTimeout(()=>acts.forEach(act=>act.classList.remove('is-leaving')),1100);
     stageButtons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
     document.getElementById('journey-stage-title').textContent=names[i];
   }
@@ -308,6 +308,9 @@
         if(atlas?.open)[...atlas.querySelectorAll('figure')].forEach((figure,i)=>addElement(figure,'Development plate '+(i+1),6500));
         return;
       }
+      if(section.classList.contains('nephron-journey')){
+        [...section.querySelectorAll('.nephron-caption')].forEach((caption,nephronPhase)=>stops.push({label:caption.querySelector('h3').textContent,nephronPhase,dwell:()=>readingTime(caption,6500,true),focusText:()=>caption.querySelector('p:last-child'),y:()=>sectionY(section.querySelector('.nephron-scene')),guidePoint:()=>{const r=section.querySelector('.tracer-drop').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}}));return;
+      }
       if(section.classList.contains('capabilities')){
         addElement(section.querySelector('.kp-section-head')||section,'Follow the filtered fluid',4000);
         processPanels.forEach((card,panelIndex)=>{
@@ -338,6 +341,8 @@
   player=window.KidneyJourneyPlayback.createPlayer({
     getSpeed:journeySpeed,getStops:buildStops,reduced:()=>reduced.matches||epaper,
     onState:({state,stop,phase})=>{
+      if(stop?.nephronPhase!==undefined)window.dispatchEvent(new CustomEvent('kidney-nephron-phase',{detail:stop.nephronPhase}));
+      if(stop){const role=[...document.querySelectorAll('.kidney-role')].findIndex(card=>card.querySelector('h3').textContent===stop.label);if(role>=0)window.dispatchEvent(new CustomEvent('kidney-feature-role',{detail:role}));}
       const tapping=state==='playing'&&phase==='hold'&&Number.isInteger(stop?.panelIndex)&&!reduced.matches&&!epaper;
       setFinger(tapping);
       processPanels.forEach((card,index)=>{card.classList.toggle('is-guided-panel',tapping&&index===stop.panelIndex);card.classList.toggle('is-invited',tapping&&index===stop.panelIndex&&index%2===1);});
