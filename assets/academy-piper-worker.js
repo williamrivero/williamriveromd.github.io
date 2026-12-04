@@ -6,7 +6,11 @@
  * phonemizer module is created once, so each sentence costs only one inference.
  *
  * Messages in:  {type:"init", cfg:{ortUrl, ortWasmBase, phonemizeBase, model, config}}  -> progress..., ready | error
- *               {type:"synth", id, text}                                               -> audio {id, pcm, rate} | error
+ *               {type:"synth", id, text, segs?}                                        -> audio {id, pcm, rate} | error
+ *               segs (Dec 4 2026, pronunciation dictionary, assets/tts-lexicon.js): [{t:"text"} | {p:"IPA", t:"fallback"}];
+ *               a {p} part is turned into phoneme ids directly through the voice's own phoneme_id_map (the same
+ *               "[[ raw phonemes ]]" splice Piper itself uses), so a dictionary word is said exactly as written;
+ *               a part the voice cannot map falls back to its text.
  *               {type:"drop"} (forget a voice: delete it from Cache Storage)            -> dropped
  * Source file: edit this, then run tools/academy/apply_listen.py (writes academy-piper-worker.<hash>.js).
  */
@@ -61,8 +65,79 @@ function phonemize(text) {
   return out;
 }
 
-async function synth(text) {
-  var idsList = phonemize(text), inf = cfgJson.inference, chunks = [], total = 0;
+/* ---------- pronunciation dictionary: splice IPA into the phoneme ids ---------- */
+var RAW_FIX = { "ʤ": "dʒ", "ʧ": "tʃ", "ʦ": "ts", "g": "ɡ", "'": "ˈ", "ɝ": "ɜː" };
+var multiKeys = null;
+function ipaIds(ipa) {                               // ids for an IPA string (each phoneme followed by the pad), or null
+  var map = cfgJson.phoneme_id_map, pad = map["_"], out = [];
+  if (!multiKeys) multiKeys = Object.keys(map).filter(function (k) { return k.length > 1; }).sort(function (a, b) { return b.length - a.length; });
+  var s = ipa.normalize("NFD").replace(/[ʤʧʦg'ɝ]/g, function (c) { return RAW_FIX[c]; }).replace(/\./g, "").replace(/\s+/g, " ").trim();   // a space inside ("ˌaɪdʒˌiːdʒˈiː fˈɔːɹ") is the word gap
+  for (var i = 0; i < s.length;) {
+    var k = null;
+    for (var j = 0; j < multiKeys.length; j++) if (s.startsWith(multiKeys[j], i)) { k = multiKeys[j]; break; }
+    k = k || s[i];
+    if (!map[k]) return null;                        // a symbol this voice never learned: use the fallback text
+    out.push.apply(out, map[k]); out.push.apply(out, pad);
+    i += k.length;
+  }
+  return out.length ? out : null;
+}
+function textIds(text) {                             // [[ids without the outer ^ and $]] for plain text, one per line
+  var map = cfgJson.phoneme_id_map, bos = map["^"][0], pad = map["_"][0], eos = map["$"][0];
+  var lead = /^\s*([,.;:!?]+)(\s*)/.exec(text), pre = [];
+  if (lead) {                                        // espeak drops leading punctuation (", or fainting"): keep the pause
+    lead[1].split("").forEach(function (c) { if (map[c]) { pre.push.apply(pre, map[c]); pre.push(pad); } });
+    if (lead[2] && map[" "]) { pre.push.apply(pre, map[" "]); pre.push(pad); }
+  }
+  var rest = lead ? text.slice(lead[0].length) : text;
+  var lines = rest.trim() ? phonemize(rest) : [];
+  lines = lines.map(function (ids) {
+    ids = ids.slice();
+    if (ids[0] === bos) ids.splice(0, ids[1] === pad ? 2 : 1);
+    if (ids[ids.length - 1] === eos) ids.pop();
+    return ids;
+  }).filter(function (ids) { return ids.length; });
+  if (pre.length) { if (lines.length) lines[0] = pre.concat(lines[0]); else lines = [pre]; }
+  return lines;
+}
+function splice(segs) {                              // -> list of complete id sequences (one per espeak line)
+  var map = cfgJson.phoneme_id_map, bos = map["^"], pad = map["_"], eos = map["$"], sp = map[" "].concat(pad);
+  var lines = [], cur = null, prevRaw = false;
+  function open() { if (!cur) { cur = []; lines.push(cur); } return cur; }
+  function endsWithSpace(a) { return a.length >= sp.length && a[a.length - 2] === sp[0] && a[a.length - 1] === sp[1]; }
+  segs = segs.map(function (g) { var ids = g.p ? ipaIds(g.p) : null; return ids ? { ids: ids } : { t: g.t || "" }; })
+    .reduce(function (a, g) {                        // a word that fell back to text joins the text around it
+      var last = a[a.length - 1];
+      if (g.t !== undefined && last && last.t !== undefined) last.t += g.t; else a.push(g);
+      return a;
+    }, []);
+  for (var i = 0; i < segs.length; i++) {
+    var g = segs[i];
+    if (g.ids) {
+      var prev = segs[i - 1], next = segs[i + 1];
+      if (prev && prev.t !== undefined && /[.!?]["')\]]*\s*$/.test(prev.t)) cur = null;   // a new sentence starts here
+      var c = open();
+      if (prev && prev.t !== undefined && /\s$/.test(prev.t) && !endsWithSpace(c) && c.length) c.push.apply(c, sp);
+      c.push.apply(c, g.ids);
+      if (next && next.t !== undefined && /^\s/.test(next.t)) c.push.apply(c, sp);
+      prevRaw = true;
+      continue;
+    }
+    var tl = textIds(g.t);
+    tl.forEach(function (ids, k) {
+      if (k === 0 && prevRaw && cur) cur.push.apply(cur, ids);   // the text after a dictionary word continues its sentence
+      else { cur = ids.slice(); lines.push(cur); }
+    });
+    prevRaw = false;
+  }
+  return lines.filter(function (l) { return l.length; }).map(function (l) { return bos.concat(pad, l, eos); });
+}
+
+async function synth(text, segs) {
+  var idsList = null;
+  if (segs && segs.length) { try { idsList = splice(segs); } catch (e) { idsList = null; } }
+  if (!idsList || !idsList.length) idsList = phonemize(text);
+  var inf = cfgJson.inference, chunks = [], total = 0;
   var gap = Math.round(cfgJson.audio.sample_rate * 0.12);           // short pause between sentences espeak split
   for (var k = 0; k < idsList.length; k++) {
     var ids = idsList[k];
@@ -92,7 +167,7 @@ self.onmessage = function (e) {
     // one inference at a time on the single session; a failed sentence does not block the ones queued after it
     var job = (queue || Promise.resolve()).catch(function () {})
       .then(function () { return ready || Promise.reject(new Error("not ready")); })
-      .then(function () { return synth(m.text); });
+      .then(function () { return synth(m.text, m.segs); });
     queue = job;
     job.then(function (pcm) { post({ type: "audio", id: m.id, pcm: pcm, rate: cfgJson.audio.sample_rate }, [pcm.buffer]); },
              function (err) { post({ type: "error", stage: "synth", id: m.id, message: String(err && err.message || err) }); });

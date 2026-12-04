@@ -9,9 +9,12 @@ driving. Free: no server, no audio files, works offline in Schola.
   assets/academy-piper-worker.js      optional "Natural voice": Piper TTS (MIT) on the device, in a Web Worker; the
                                       voice model downloads once from Hugging Face, ONNX Runtime Web and the espeak-ng
                                       phonemizer from jsDelivr (exact npm copies), so the site itself gains one file
+  assets/tts-lexicon.js               medical pronunciation dictionary (Dec 4 2026): data/pronunciation-lexicon.json is
+                                      written into it by tools/tts/lexicon.py, so the dictionary is inside the hashed
+                                      bundle (cached immutable, saved offline with the player)
 
 This patcher:
-  1. concatenates the two into a fingerprinted assets/academy-listen.<hash>.js (older copies pruned; _headers caches
+  1. concatenates easy-speech, the pronunciation dictionary and the player into a fingerprinted assets/academy-listen.<hash>.js (older copies pruned; _headers caches
      /assets/academy-listen.* immutable), so pages never link the unhashed source;
   2. puts <script src="../assets/academy-listen.<hash>.js" defer></script> before </body> on module pages (file names
      with -NN-), or only on the pages in PILOT when it is a set.
@@ -34,7 +37,15 @@ ROOT = Path(__file__).resolve().parents[2]
 ACADEMY = ROOT / "academy"
 ASSETS = ROOT / "assets"
 NAME = "academy-listen"
-SOURCES = [ASSETS / "vendor" / "easy-speech.iife.js", ASSETS / "academy-listen.js"]
+SOURCES = [ASSETS / "vendor" / "easy-speech.iife.js", ASSETS / "tts-lexicon.js", ASSETS / "academy-listen.js"]
+
+
+def source_bytes(p):
+    if p.name == "tts-lexicon.js":                 # the dictionary data goes in here (tools/tts/lexicon.py)
+        sys.path.insert(0, str(ROOT))
+        from tools.tts.lexicon import bundle_source
+        return bundle_source()
+    return p.read_bytes()
 
 # Pilot first (Dr. Rivero previews before rollout). Set to None to cover every module page.
 PILOT = None   # rolled out to every module (Dr. Rivero, Nov 26 2026)
@@ -59,7 +70,7 @@ def fingerprint_worker(dry):
 
 def bundle(dry):
     worker = fingerprint_worker(dry)
-    data = b"\n;\n".join(p.read_bytes() for p in SOURCES).replace(b"__PIPER_WORKER__", ("/assets/" + worker).encode())
+    data = b"\n;\n".join(source_bytes(p) for p in SOURCES).replace(b"__PIPER_WORKER__", ("/assets/" + worker).encode())
     out = f"{NAME}.{hashlib.sha256(data).hexdigest()[:10]}.js"
     if not dry:
         (ASSETS / out).write_bytes(data)

@@ -57,6 +57,21 @@ LABEL = {"chg": "Practice-changing", "inf": "Practice-informing", "pro": "Promis
 def current(name):
     """The one fingerprinted copy of a shared Academy/site script (assets/<name>.<hash>.js)."""
     hits = sorted(p.name for p in ASSETS.glob(name + ".*.js") if re.fullmatch(re.escape(name) + r"\." + HEX10 + r"\.js", p.name))
+    if len(hits) > 1:
+        # tools/asset_retention.py keeps recent older copies (Dec 2026), so several can exist: the current one is the
+        # copy whose name is the hash of the unhashed source, else the one the Academy pages and Listen bundle name most
+        src = ASSETS / (name + ".js")
+        want = f"{name}.{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}.js" if src.exists() else None
+        if want in hits:
+            hits = [want]
+        else:
+            refs = {h: 0 for h in hits}
+            for f in list((ROOT / "academy").glob("*.html")) + list(ASSETS.glob("academy-listen.*.js")):
+                t = f.read_text(encoding="utf-8", errors="ignore")
+                for h in hits:
+                    refs[h] += t.count(h)
+            best = max(refs.values())
+            hits = [h for h in hits if refs[h] == best]
     if len(hits) != 1:
         raise SystemExit(f"expected exactly one assets/{name}.<hash>.js, found {hits}")
     return hits[0]
@@ -106,7 +121,9 @@ LISTEN_REPS = [
 
 def build_assets(write):
     worker = current("academy-piper-worker")
-    listen_src = (ASSETS / "vendor" / "easy-speech.iife.js").read_bytes() + b"\n;\n" + \
+    sys.path.insert(0, str(ROOT))
+    from tools.tts.lexicon import bundle_source     # medical pronunciation dictionary (Dec 4 2026)
+    listen_src = (ASSETS / "vendor" / "easy-speech.iife.js").read_bytes() + b"\n;\n" + bundle_source() + b"\n;\n" + \
         patched((ASSETS / "academy-listen.js").read_text(encoding="utf-8"), LISTEN_REPS, "academy-listen.js").encode()
     listen_src = listen_src.replace(b"__PIPER_WORKER__", ("/assets/" + worker).encode())
     notes_src = patched((ASSETS / "academy-notes.js").read_text(encoding="utf-8"), NOTES_REPS, "academy-notes.js").encode()

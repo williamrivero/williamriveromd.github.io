@@ -48,7 +48,9 @@ CARDS = [
     ("Choose a voice",
      "Two natural voices are offered, Lessac (female) and Ryan (male). The first time, the site asks to download one "
      "(about 90 MB, once; use Wi-Fi). After that it works without a signal. Tap Cancel to use your device's built-in "
-     "voice instead."),
+     "voice instead. Medical words are said with the site's pronunciation dictionary, which includes data from the "
+     "<a href=\"https://github.com/team-telnyx/medical-pronunciation-dictionary\" rel=\"noopener\">Telnyx Medical "
+     "Pronunciation Dictionary</a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\" rel=\"noopener\">CC BY 4.0</a>)."),
     ("Figures while listening",
      "When the reader reaches a figure, it opens the image full screen and reads its description while you look, then "
      "closes it and reads on. To skip the pictures, tap the picture button in the player to turn this off."),

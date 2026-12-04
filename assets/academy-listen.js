@@ -32,6 +32,7 @@
   /* ---------- text: what to read ---------- */
   var BLOCK = "h1,h2,h3,h4,p,li,figcaption,tr,dt,dd,blockquote", LEAF = "p,li,figcaption,tr,dt,dd,blockquote";
   var UNIT = [
+    [/(\d)\s?mL\/min\/1\.73\s?m(?:²|2)(?![\w²])/g, "$1 milliliters per minute per 1.73 square meters"],
     [/(\d)\s?mL\/min\b/g, "$1 milliliters per minute"], [/(\d)\s?mL\/h\b/g, "$1 milliliters per hour"],
     [/(\d)\s?mL\b/g, "$1 milliliters"], [/(\d)\s?mg\/dL\b/g, "$1 milligrams per deciliter"],
     [/(\d)\s?mmol\/L\b/g, "$1 millimoles per liter"], [/(\d)\s?mEq\/L\b/g, "$1 milliequivalents per liter"],
@@ -50,6 +51,12 @@
     UNIT.forEach(function (u) { s = s.replace(u[0], u[1]); });
     return s.replace(/\s+([,.;:!?])/g, "$1").replace(/\s+/g, " ").trim();
   }
+  /* Medical pronunciation dictionary (Dec 4 2026, Dr. Rivero: "syncope" was read wrong). assets/tts-lexicon.js, bundled
+     in front of this file with the data written in, changes only what is SPOKEN, at the moment a sentence is spoken:
+     items[].parts, the sentence spans and the highlights stay as they are, so the highlight still lines up. */
+  var LEX = window.RCMLex || null;
+  function sayDevice(t) { try { return LEX ? LEX.device(t) : t; } catch (e) { return t; } }
+  function sayPiper(t) { try { return LEX ? LEX.piper(t) : { text: t, segs: null }; } catch (e) { return { text: t, segs: null }; } }
   function firstVisible(sel) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) if (visible(l[i])) return l[i]; return l[0] || null; }
   function visible(el) { return el.getClientRects().length > 0 && !el.closest(".lang-hidden,[hidden],[aria-hidden='true']"); }
   var EXCL = "button,svg,sup,script,style,.nc-cite,.rcn-bm,.rcm-tts-ui,.rcm-sk-ui,[aria-hidden='true'],.lang-hidden,input,select,textarea";
@@ -343,7 +350,8 @@
     var id = ++wid;
     cache[k] = new Promise(function (ok, fail) {
       waits[id] = { ok: function (m) { ok(URL.createObjectURL(wav(m.pcm, m.rate))); }, fail: fail };
-      worker.postMessage({ type: "synth", id: id, text: it.parts[p] });
+      var said = sayPiper(it.parts[p]);                 // dictionary words go to the voice as phonemes (segs)
+      worker.postMessage({ type: "synth", id: id, text: said.text, segs: said.segs });
     });
     return cache[k];
   }
@@ -381,7 +389,7 @@
     var txt = items[idx] && items[idx].parts[part];
     if (!txt) { part++; speakNext(); return; }
     var t0 = Date.now();
-    ES.speak({ text: txt, voice: voice || undefined, rate: rate, pitch: 1, volume: 1, force: true,
+    ES.speak({ text: sayDevice(txt), voice: voice || undefined, rate: rate, pitch: 1, volume: 1, force: true,
       end: function () { if (my !== token) return; if (txt.length > 30 && Date.now() - t0 < 150) { if (failed()) return; } else fails = 0; part++; speakNext(); },
       error: function (e) { if (my !== token) return; if (e && /interrupted|canceled/.test(e.error || "")) return; if (failed()) return; part++; speakNext(); }
     }).catch(function () { if (my !== token) return; if (failed()) return; part++; speakNext(); });
@@ -483,7 +491,7 @@
     hlSentence();
     if (natural) { speakNatural(my); return; }
     var t0 = Date.now(), txt = it.parts[part];
-    ES.speak({ text: txt, voice: voice || undefined, rate: rate, pitch: 1, volume: 1, force: true,
+    ES.speak({ text: sayDevice(txt), voice: voice || undefined, rate: rate, pitch: 1, volume: 1, force: true,
       end: function () {
         if (my !== token) return;
         if (txt.length > 30 && Date.now() - t0 < 150) { if (failed()) return; }   // "ended" at once: nothing was spoken
