@@ -231,7 +231,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     <form class="lc-search" data-testid="locator-search-row" role="search" onsubmit="return false">
       <label class="lc-vh" for="lc-q">Search clinics by name, city, province or region</label>
       <input class="lc-q" id="lc-q" type="search" placeholder="Search city, province or clinic" autocomplete="off" enterkeyhint="search">
-      <button type="button" class="lc-near" id="lc-near" aria-pressed="false">{pin}Near me</button>
+      <button type="button" class="lc-near" id="lc-near" aria-label="Near me" title="Near me" aria-pressed="false">{pin}</button>
     </form>
 
   </div>

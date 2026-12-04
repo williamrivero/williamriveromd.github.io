@@ -27,6 +27,9 @@ for(const raw of ['(044) 791 1234','+63447911234','0447911234','63 44 791-1234']
  check(raw,'','',{display:'+63 44 791 1234',tel:'+63447911234',added:false});
 for(const raw of ['02 8807 3891','+63288073891','+63 (02) 8807-3891'])
  check(raw,'','',{display:'+63 2 8807 3891',tel:'+63288073891',added:false});
+for(const raw of ['+63 02 709 3703','+63 (02) 709-3703','+63027093703','0063027093703','02 709 3703'])
+ check(raw,'Quezon City','Metro Manila',{display:'+63 2 709 3703',tel:null,added:false});
+check('+63 02 709 3792 local 12','Quezon City','Metro Manila',{display:'+63 2 709 3792',displayText:'+63 2 709 3792 · local 12',tel:null});
 for(const separator of ['/', ';', ',']) {
  const value=check(`8123-4567 local 210/211${separator}09171234567`,'San Juan','Metro Manila',{tel:null});
  assert.equal(value.numbers.length,2);assert.equal(value.numbers[0].local,'locals 210, 211');assert.equal(value.numbers[1].tel,'+639171234567');

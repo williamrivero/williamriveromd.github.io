@@ -1069,3 +1069,37 @@ html[data-shade=dark] .lc-pin-turn{filter:drop-shadow(0 0 2px var(--lc-pin-color
 #lc-app #lc-show .lc-chip[aria-pressed="true"] .lc-show-label,#lc-app #lc-show .lc-chip[aria-pressed="true"] .lc-show-count{color:inherit}
 html[data-shade="epaper"] #lc-app #lc-show .lc-chip[aria-pressed="true"]{background:#111;border-color:#111;color:#fff}
 html[data-shade="epaper"] #lc-app #lc-show .lc-chip[aria-pressed="false"]{background:#fff;border-color:#111;color:#111}
+
+/* Filters keep their readable portrait width when the device rotates. */
+#lc-app{--lc-filter-width:min(340px,calc(100vw - 24px))}
+@media(min-width:820px){
+ #lc-app:not(.lc-card-expanded){grid-template-columns:clamp(360px,32vw,400px) minmax(0,1fr) var(--lc-filter-width)}
+}
+@media(max-width:1180px) and (orientation:portrait){
+ #lc-app{--lc-filter-width:var(--lc-portrait-column)}
+}
+@media(max-width:640px){
+ #lc-app{--lc-filter-width:min(88vw,420px)}
+}
+#lc-app #lc-details[data-side="r"].atl-drw{width:var(--lc-filter-width)!important;max-width:var(--lc-filter-width)!important}
+#lc-app:has(#lc-details[data-side="r"].atl-drw) .atl-x.atl-r{right:calc(var(--lc-filter-width) - 52px)!important}
+@media(orientation:landscape){
+ #lc-app{--lc-filter-width:min(340px,42vmin)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #lc-app{--lc-filter-width:min(88vmin,420px)}
+}
+
+/* Location is a compact trailing search action in every orientation. */
+#lc-app .lc-search{flex-wrap:nowrap}
+#lc-app .lc-search .lc-q{flex:1 1 0;min-width:0;width:0;box-sizing:border-box}
+#lc-app .lc-search .lc-near{flex:0 0 44px;width:44px;min-width:44px;min-height:44px;padding:0}
+
+/* Safari owns the fullscreen exit control; reserve its upper-left clearance.
+   The map remains edge-to-edge, while scrolling headers keep this safe space. */
+#lc-app:fullscreen{--lc-fullscreen-clearance:calc(64px + env(safe-area-inset-top,0px))}
+#lc-app:fullscreen #lc-centers{padding-top:var(--lc-fullscreen-clearance)!important}
+#lc-app:fullscreen .lc-expanded-dialog{padding-top:0!important}
+#lc-app:fullscreen .lc-expanded-dialog .lc-panel-header{top:0;margin-top:0;padding-top:var(--lc-fullscreen-clearance)}
+#lc-app:fullscreen .lc-expanded-dialog .lc-panel-close{top:var(--lc-fullscreen-clearance)}
+#lc-app:fullscreen:has(#lc-centers.atl-drw) .atl-x.atl-l{top:var(--lc-fullscreen-clearance)!important}

@@ -71,7 +71,13 @@ def _single(original, city, province):
         elif '+' not in main and re.fullmatch(r'[2-9]\d{6,7}', digits):
             inferred = resolve_area_code(city, province)
             if inferred and len(digits) == (8 if inferred == '02' else 7): national = inferred[1:]+digits; added = True
-    if not national: return dict(result, display=main if local else original, displayText=main+' · '+local if local else original)
+    if not national:
+        # Format an explicit legacy Manila code without guessing its missing digit.
+        legacy = re.fullmatch(r'(?:630?2|02)([2-9]\d{6})', digits)
+        display = f'+63 2 {legacy[1][:3]} {legacy[1][3:]}' if legacy else (main if local else original)
+        display = re.sub(r'^(\+63|0063)([\s.-]*)\(0\)', r'+63\2', display)
+        display = re.sub(r'^(\+63|0063)([\s.-]*)(\(?)0(?=\d)', r'+63\2\3', display)
+        return dict(result, display=display, displayText=display+(' · '+local if local else ''))
     if re.fullmatch(r'(?:9\d{9}|89\d{8})', national): display = f'+63 {national[:3]} {national[3:6]} {national[6:]}'
     else:
         n = 1 if national.startswith('2') else 2

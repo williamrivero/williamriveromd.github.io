@@ -78,7 +78,15 @@ function singlePhone(original, city, province) {
    }
   }
  }
- if (!national) return {...result, display: local ? main : original, displayText: local ? main + ' · ' + local : original};
+ if (!national) {
+  // Legacy seven-digit Manila numbers can be displayed internationally, but
+  // must remain undialable: the missing eighth subscriber digit is unknown.
+  const legacy = /^(?:630?2|02)([2-9]\d{6})$/.exec(digits);
+  let display = legacy ? '+63 2 ' + legacy[1].slice(0,3) + ' ' + legacy[1].slice(3) : (local ? main : original);
+  display = display.replace(/^(\+63|0063)([\s.-]*)\(0\)/, '+63$2')
+   .replace(/^(\+63|0063)([\s.-]*)(\(?)0(?=\d)/, '+63$2$3');
+  return {...result, display, displayText: display + (local ? ' · ' + local : '')};
+ }
  let display;
  if (/^(?:9\d{9}|89\d{8})$/.test(national)) display = '+63 ' + national.slice(0,3) + ' ' + national.slice(3,6) + ' ' + national.slice(6);
  else {
