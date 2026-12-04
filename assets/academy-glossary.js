@@ -49,9 +49,11 @@
         if (m) { forms.push((m[1] + (m[3] ? " " + m[3] : "")).trim()); forms.push(m[2].trim()); }
         else forms = label.split(/\s*,\s*/);                            // "C3, C4"
         forms = forms.filter(function (f) { return f.length >= 2 && !/^(the|a|an|and|or)$/i.test(f); });
-        if (dt.dataset.statsPattern) {
+        if (dt.dataset.statsPattern || dt.dataset.glPattern) {
           out.unshift({ label: label, forms: [], def: dd.innerHTML, dt: dt,
-            pattern: new RegExp(dt.dataset.statsPattern, "gi"), aliases: JSON.parse(dt.dataset.statsForms || "[]") });
+            numbers: !!dt.dataset.statsPattern,
+            pattern: new RegExp(dt.dataset.statsPattern || dt.dataset.glPattern, "gi"),
+            aliases: JSON.parse(dt.dataset.statsForms || dt.dataset.glForms || "[]") });
         } else if (forms.length) out.push({ label: label, forms: forms, def: dd.innerHTML, dt: dt });
       });
     });
@@ -110,8 +112,8 @@
         hits.sort(function (a, b) { return a.i - b.i || b.len - a.len; });
         var keep = [], end = -1;
         hits.forEach(function (h) {
-          if (!h.t || h.i < end || (h.t.pattern ? statsSeen[h.t.label] : seen[h.t.label])) return;
-          if (h.t.pattern) statsSeen[h.t.label] = 1;
+          if (!h.t || h.i < end || (h.t.numbers ? statsSeen[h.t.label] : seen[h.t.label])) return;
+          if (h.t.numbers) statsSeen[h.t.label] = 1;
           else seen[h.t.label] = 1; keep.push(h); end = h.i + h.len;
         });
         for (var k = keep.length - 1; k >= 0; k--) {                    // wrap from the end so earlier offsets stay valid
@@ -151,7 +153,7 @@
     pop.setAttribute("role", "dialog");
     pop.setAttribute("aria-label", "Definition: " + t.label);
     pop.innerHTML = '<button type="button" class="rcm-glp-x" aria-label="Close">×</button><b></b><div class="rcm-glp-def"></div>' +
-      '<div class="rcm-glp-f"><a href="#' + t.dt.id + '">' + (t.pattern ? 'See in Numbers →' : 'See in glossary →') + '</a></div>';
+      '<div class="rcm-glp-f"><a href="#' + t.dt.id + '">' + (t.numbers ? 'See in Numbers →' : 'See in glossary →') + '</a></div>';
     pop.querySelector("b").textContent = t.label;
     pop.querySelector(".rcm-glp-def").innerHTML = t.def;
     pop.querySelectorAll(".rcm-glp-def [style]").forEach(function (e) { e.removeAttribute("style"); });
@@ -172,7 +174,7 @@
     setTimeout(function () { el.classList.remove("rcm-gl-flash"); }, 2400);
   }
   function goGlossary(t) {
-    var key = t.pattern ? 'numbers' : 'gloss';
+    var key = t.numbers ? 'numbers' : 'gloss';
     var railBtn = document.querySelector('.rcm-rail-btn[data-tab="' + key + '"]');
     if (document.documentElement.classList.contains("rcm-rail-on") && railBtn) {   // wide screens: the side rail drawer
       var drawer = document.querySelector(".rcm-drawer");

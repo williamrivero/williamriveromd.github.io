@@ -82,7 +82,6 @@ ABBR = [
     ("AKI", "Acute kidney injury: a fall in kidney function over hours to days, staged 1 to 3 by KDIGO criteria.", r"\bAKI\b"),
     ("AKIN", "Acute Kidney Injury Network, an earlier staging system for acute kidney injury (stages 1 to 3).", r"\bAKIN\b"),
     ("ICU", "Intensive care unit.", r"\bICUs?\b"),
-    ("IQR", "Interquartile range: the middle half of the values, from the 25th to the 75th percentile.", r"\bIQR\b"),
     ("KRT", "Kidney replacement therapy: dialysis or continuous filtration that takes over the work of failed kidneys.", r"\bKRT\b"),
     ("MAKE90", "Major adverse kidney events at day 90: a composite of death, new kidney replacement therapy or persistent loss of kidney function.", r"\bMAKE90\b"),
     ("PaCO₂", "Partial pressure of carbon dioxide in arterial blood, a measure of how well breathing clears carbon dioxide.", r"PaCO₂|PaCO2"),
@@ -331,6 +330,34 @@ TERMS = [
     ("Traditional approval", "Full regulatory approval based on evidence of clinical benefit, or on a surrogate end point accepted as established.", r"traditional approval"),
     ("Xenotransplantation", "Transplanting an organ or tissue from one species into another, such as a pig kidney into a person.", r"xenotranspl|xenograft"),
 ]
+
+# Basic descriptive statistics belong only to the Glossary (Dr. Rivero, Dec 5 2026).
+# Explicit patterns preserve the statistical sense of words such as "mean".
+BASIC = [{'label': 'Mean',
+  'definition': 'The sum of observed values divided by the number of observations.',
+  'pattern': '\\bmean\\b(?=\\s*(?:[=:]|\\d|age\\b|sodium\\b|rose\\b|of\\b|change\\b|difference\\b|eGFR\\b|reduction\\b|UACR\\b))',
+  'forms': []},
+ {'label': 'Median',
+  'definition': 'The middle value when observations are ordered.',
+  'pattern': '\\bmedian\\b',
+  'forms': []},
+ {'label': 'Quartile',
+  'definition': 'One of three cut points that divide ordered observations into four equal-sized groups; also used '
+                'loosely for the groups themselves.',
+  'pattern': '\\bquartiles?\\b',
+  'forms': []},
+ {'label': 'Interquartile range (IQR)',
+  'definition': 'The range spanning the middle half of ordered observations.',
+  'pattern': 'interquartile range|(?-i:\\bIQR\\b)',
+  'forms': ['IQR']},
+ {'label': 'Variance',
+  'definition': 'A measure of how widely values vary around their mean.',
+  'pattern': '\\bvariance\\b',
+  'forms': []},
+ {'label': 'Denominator',
+  'definition': 'The quantity by which an event count or other numerator is divided.',
+  'pattern': '\\bdenominator\\b',
+  'forms': []}]
 
 # Reading the Numbers: separate statistical reference, same page-driven glossary system.
 from stats_data import STATS  # noqa: E402,F401

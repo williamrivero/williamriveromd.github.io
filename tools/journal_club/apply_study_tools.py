@@ -38,7 +38,7 @@ import sys as _retention_sys
 from pathlib import Path as _RetentionPath
 _retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
 from tools.asset_retention import prune_asset
-import asyncio, hashlib, html, re, shutil, sys
+import asyncio, hashlib, html, json, re, shutil, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,7 +46,7 @@ JC = ROOT / "journal-club"
 ASSETS = ROOT / "assets"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT))
-from glossary_data import ABBR, TERMS, STATS  # noqa: E402
+from glossary_data import ABBR, TERMS, STATS, BASIC  # noqa: E402
 
 HEX10 = r"[0-9a-f]{10}"
 ASIDE = {"discuss", "changed"}
@@ -231,10 +231,12 @@ def glossary_html(page_text):
     def pick(entries, flags):
         out = [(l, d) for (l, d, rx) in entries if re.search(rx, page_text, flags)]
         return sorted(out, key=lambda x: x[0].lower())
-    # Statistical entries live in Numbers; retain abbreviations in Glossary.
+    # Advanced statistics live in Numbers; clinical abbreviations and descriptive basics live in Glossary.
     def normalized_label(label):
         return re.sub(r'\s*\([^)]*\)', '', label).strip().lower()
-    stats_labels = {normalized_label(label) for t in STATS for label in [t['label']] + t.get('aliases', [])}
+    labels = [label for t in STATS for label in [t['label']] + t.get('aliases', [])]
+    stats_labels = {normalized_label(label) for label in labels}
+    stats_labels.update(form.lower() for label in labels for form in re.findall(r'\(([^)]+)\)', label))
     migrated = {"absolute risk increase", "blinding", "c statistic", "carryover effect", "certainty of evidence",
                 "cohort study", "composite end point", "confounding", "crossover trial", "decision-curve analysis",
                 "diagnostic yield", "double-blind", "end point", "external validation", "hazard ratio",
@@ -243,18 +245,32 @@ def glossary_html(page_text):
                 "unsupervised clustering", "washout", "stopping early for benefit", "geospatial modeling",
                 "heritability", "polygenic risk score", "intention-to-treat", "intention-to-treat (itt)",
                 "sham", "sham control"}
-    ab, te = pick(ABBR, 0), pick([t for t in TERMS if normalized_label(t[0]) not in stats_labels | migrated], re.I)
-    if not ab and not te:
+    # Each statistical concept has one rendered home, including abbreviation forms.
+    def numbers_owns(label):
+        return normalized_label(label) in stats_labels or any(
+            re.fullmatch(t['pattern'], label, re.I) or label in t['forms'] for t in STATS)
+    ab = pick([t for t in ABBR if not numbers_owns(t[0])], 0)
+    te = pick([t for t in TERMS if normalized_label(t[0]) not in stats_labels | migrated], re.I)
+    basics = [t for t in BASIC if re.search(t['pattern'], page_text, re.I)]
+    if not ab and not te and not basics:
         return ""
     dl = lambda rows: "<dl>" + "".join(f"<dt>{html.escape(l)}</dt><dd>{html.escape(d)}</dd>" for l, d in rows) + "</dl>"
     body = (("<h4>Abbreviations</h4>" + dl(ab)) if ab else "") + (("<h4>Terms</h4>" + dl(te)) if te else "")
+    if basics:
+        from build_numbers import js_pattern
+        rows = ''
+        for t in sorted(basics, key=lambda t: t['label'].lower()):
+            attrs = (f'data-gl-pattern="{html.escape(js_pattern(t), quote=True)}" '
+                     f'data-gl-forms="{html.escape(json.dumps(t["forms"]), quote=True)}"')
+            rows += f'<dt {attrs}>{html.escape(t["label"])}</dt><dd>{html.escape(t["definition"])}</dd>'
+        body += '<h4>Basic terms</h4><dl>' + rows + '</dl>'
     icon = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
             'stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>'
             '<path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>')
     return ("<!-- JC-GLOSSARY-START -->\n"
             '<section class="glossary-section" aria-label="Glossary and abbreviations">'
             f'<details class="glossary-acc"><summary>{icon}<span>Glossary &amp; abbreviations</span>'
-            f'<span class="jc-gl-n">{len(ab) + len(te)} terms used in this appraisal</span></summary>'
+            f'<span class="jc-gl-n">{len(ab) + len(te) + len(basics)} terms used in this appraisal</span></summary>'
             f'<div class="jc-gl-body">{body}</div></details></section>\n'
             "<!-- JC-GLOSSARY-END -->\n")
 

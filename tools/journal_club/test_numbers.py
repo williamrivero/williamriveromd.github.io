@@ -3,12 +3,16 @@ import re
 import unittest
 from pathlib import Path
 from stats_data import STATS
+from glossary_data import BASIC
 import apply_study_tools as tools
 from build_numbers import build_page, js_pattern
 
 
 def entry(label):
-    return next(t for t in STATS if label == t['label'] or label in t.get('aliases', []))
+    for t in STATS:
+        if label == t['label'] or label in t.get('aliases', []):
+            return t
+    return next(dict(t, meaning=t['definition']) for t in BASIC if label == t['label'])
 
 
 class NumbersAudit(unittest.TestCase):
@@ -69,6 +73,20 @@ class NumbersAudit(unittest.TestCase):
         self.assertNotIn('<dt>Intention-to-treat', glossary)
         self.assertNotIn('<dt>Sham', glossary)
 
+    def test_single_definition_home(self):
+        from bs4 import BeautifulSoup
+        from build_numbers import numbers_html
+        text = 'mean 10; median; IQR; quartile; variance; denominator; CI HR NNT OR RR AUC GRADE RCT PICO PROSPERO ROBINS-I RoB 2 STROBE'
+        gloss = BeautifulSoup(tools.glossary_html(text), 'html.parser')
+        nums = BeautifulSoup(numbers_html(text), 'html.parser')
+        labels = [d.get_text() for d in gloss.select('dt')]
+        for t in BASIC:
+            self.assertEqual(labels.count(t['label']), 1)
+            self.assertNotIn(t['label'], [d.get_text() for d in nums.select('dt')])
+        for abbr in ('CI', 'HR', 'NNT', 'OR', 'RR', 'AUC', 'GRADE', 'RCT', 'PICO', 'PROSPERO', 'ROBINS-I', 'RoB 2', 'STROBE'):
+            self.assertNotIn(abbr, labels)
+        self.assertIn('data-gl-pattern=', str(gloss))
+
     def test_search_records(self):
         for filename in ('index.html', 'reading-the-numbers.html', 'pisces-fish-oil-hemodialysis.html'):
             url, doc = tools.record(tools.JC / filename)
@@ -89,8 +107,9 @@ class NumbersAudit(unittest.TestCase):
                 self.assertEqual(entry(alias)['label'], canonical)
                 self.assertIn(alias, entry(canonical)['aliases'])
                 self.assertNotIn(alias, [t['label'] for t in STATS])
-        for label in ('Mean', 'Median', 'Interquartile range (IQR)', 'Quartile', 'Variance'):
-            self.assertEqual(entry(label)['group'], 'Outcomes')
+        for label in ('Mean', 'Median', 'Interquartile range (IQR)', 'Quartile', 'Variance', 'Denominator'):
+            self.assertNotIn(label, [t['label'] for t in STATS])
+            self.assertIn(label, [t['label'] for t in BASIC])
 
     def test_data_and_shell(self):
         labels = [t['label'] for t in STATS]
