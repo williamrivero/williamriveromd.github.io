@@ -28,6 +28,8 @@ Family history, consanguinity and extra-renal features were associated with high
 
 Page sentence: Predictor: family history OR 2.2 (1.1–4.4)
 
+Additional page evidence: A diagnosis was more likely with a family history (OR 2.2), parental consanguinity (OR 3.0) or extra-renal features (OR 3.1). In a cohort selected this way the estimates are imprecise, so treat them as where the yield was highest here rather than as a validated rule for whom to test.
+
 ## Treatment benefit — Benefit not established
 
 The reported outcomes concern diagnostic yield and genetics; a treatment benefit is not established.

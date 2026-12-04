@@ -22,6 +22,8 @@ Iptacopan blocks factor B; atacicept and sibeprenlimab target antibody-producing
 
 Page sentence: Blocking injury from the deposits (hit 4). Iptacopan blocks complement factor B, which the alternative pathway needs to amplify C3 cleavage. Less C3 activation means less downstream injury. The cost is the one every complement inhibitor carries: a higher risk from encapsulated bacteria such as pneumococcus and meningococcus, so vaccination is required before starting.
 
+Additional page evidence: Stopping the production of pathogenic IgA (hits 1 to 3). APRIL (a proliferation-inducing ligand) and BAFF (B-cell activating factor) keep IgA-producing B cells and plasma cells alive. Sibeprenlimab is an antibody against APRIL alone; atacicept is a fusion protein built on their shared receptor, TACI (transmembrane activator and calcium-modulator and cyclophilin ligand interactor), that mops up both. Both cut Gd-IgA1 by roughly two-thirds and total IgA by about two-thirds to three-quarters, and both also lower IgG and IgM, which is the main long-term safety question.
+
 ## Proteinuria — Measured surrogate
 
 All four drugs lowered proteinuria compared with placebo.

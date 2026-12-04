@@ -18,7 +18,7 @@ Page sentence: Severe acidemia depresses myocardial contractility, blunts the re
 
 ## Dialysis trigger — Proposed mechanism
 
-Raising pH can remove a protocol trigger for kidney replacement therapy.
+Correcting acidemia can remove a protocol trigger for kidney replacement therapy.
 
 Page sentence: The full report specifies that KRT was recommended 24 hours after enrollment when at least two of three criteria were present; one was persistent pH of 7.20 or less despite resuscitation. Bicarbonate raises the pH, so it removes a trigger by design, and in an open-label trial clinicians also knew who was receiving it. The kidney outcome that does not depend on that trigger, MAKE90, was the same in both groups (83% vs 84%). A lower rate of KRT with no change in death or persistent kidney dysfunction is consistent with bicarbonate standing in for one job of dialysis (buffer delivery) rather than protecting the kidney. That still has value where dialysis is scarce, but it is a different claim.
 

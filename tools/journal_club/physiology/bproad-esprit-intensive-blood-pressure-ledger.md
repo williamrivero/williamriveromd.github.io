@@ -28,6 +28,8 @@ Both trials achieved lower systolic pressure with the intensive strategy.
 
 Page sentence: BPROAD: mean SBP at 1 year, mm Hg 121.6 133.2 —
 
+Additional page evidence: ESPRIT: mean SBP during follow-up, mm Hg 119.1 134.8 —
+
 ## Vascular events — Shown in trials
 
 The intensive strategy reduced cardiovascular or vascular events in both trials.
