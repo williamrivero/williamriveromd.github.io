@@ -495,6 +495,7 @@
       "html body :is(.maplibregl-ctrl-attrib.maplibregl-compact,.maplibregl-ctrl-attrib-button){border-radius:6px!important}",
       "html body #why-free .leaf-motion-toggle{border-radius:12px!important}",
       "@media(max-width:640px){html body :is(.sch-tab,.pa-tab,.ca-tab,.at-tab,.dd-app-tab,.erd-tab){border-radius:12px!important}}",
+      ".rcm-fw-theme{right:max(8px,env(safe-area-inset-right,0px))!important;bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 8px))!important}",
       ".rcm-fw{transition:opacity .25s,transform .25s}",
       "@media (max-width:640px){html.rcm-fw-hide .rcm-fw{opacity:0!important;pointer-events:none!important}}",
       "html.rcm-fw-hide .calc-nav-pill{opacity:0!important;pointer-events:none!important;transition:opacity .25s}",
@@ -507,7 +508,19 @@
       ".atl-theme,.atl-pill,.guide-toggle-bar,.sch-tab,.pa-tab,.ca-tab,.dd-app-tab,.at-tab,.erd-tab,.calc-nav-pill";
     var lastY = window.pageYOffset || 0, ticking = false, H = document.documentElement, SH = 0;
     function measure() { SH = H.scrollHeight || 0; }
-    function tag() { var l = document.querySelectorAll(FW); for (var i = 0; i < l.length; i++) if (!l[i].classList.contains("rcm-fw") && !l[i].querySelector("#tab-pt,#tab-md")) l[i].classList.add("rcm-fw"); }
+    function tag() {
+      var l = document.querySelectorAll(FW);
+      for (var i = 0; i < l.length; i++) if (!l[i].classList.contains("rcm-fw") && !l[i].querySelector("#tab-pt,#tab-md")) l[i].classList.add("rcm-fw");
+      // Older Atlas pages have a fixed Appearance button without a floating-control class.
+      // Only adopt fixed buttons: inline Appearance controls keep their page layout.
+      var themes = document.querySelectorAll('#darkToggle,#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle');
+      for (var j = 0; j < themes.length; j++) {
+        var e = themes[j];
+        if (!e.closest('.float-controls') && !e.matches('.float-btn,.atl-theme') && getComputedStyle(e).position === 'fixed') {
+          e.classList.add('rcm-fw', 'rcm-fw-theme');
+        }
+      }
+    }
     function onScroll() {
       if (ticking) return; ticking = true;
       requestAnimationFrame(function () {
