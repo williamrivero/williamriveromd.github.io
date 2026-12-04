@@ -4,7 +4,7 @@ import argparse, hashlib, re
 from pathlib import Path
 from PIL import Image, ImageOps
 ROOT=Path(__file__).resolve().parents[2]
-BOXES={'cefazolin-mssa-bacteremia-snap':(900,250,1460,810),'sglt2-inhibitors-hyperkalemia-raas':(830,90,1490,750)}
+BOXES={'cefazolin-mssa-bacteremia-snap':(900,210,1460,770),'sglt2-inhibitors-hyperkalemia-raas':(830,90,1490,750)}
 def main():
  p=argparse.ArgumentParser();p.add_argument('--src',type=Path,required=True);p.add_argument('--only',choices=BOXES,required=True);a=p.parse_args();slug=a.only
  im=Image.open(a.src/f'journal-club-{slug}.png').convert('RGB');assert im.size==(1536,1024)
