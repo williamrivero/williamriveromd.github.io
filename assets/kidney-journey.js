@@ -57,32 +57,10 @@
   }),{threshold:.10});
   document.querySelectorAll('[data-reveal]').forEach(el=>observer.observe(el));
   const audioButton=document.getElementById('sound-toggle');
-  let audio=null,master=null,ambientLayer=null,pianoLayer=null,sounding=false,fingerActive=false;
-  let lightboxOpen=false,wasLightboxOpen=false,lightboxFadeTimer=0;
-  function syncLightboxAudio(){
-    const overlay=document.getElementById('img-lb'),open=!!overlay?.classList.contains('open');
-    if(open){clearTimeout(lightboxFadeTimer);if(overlay.classList.contains('journey-lb-fading'))overlay.classList.remove('journey-lb-fading');}
-    else if(wasLightboxOpen&&overlay){
-      overlay.classList.add('journey-lb-fading');clearTimeout(lightboxFadeTimer);
-      lightboxFadeTimer=setTimeout(()=>overlay.classList.remove('journey-lb-fading'),600);
-    }
-    wasLightboxOpen=open;lightboxOpen=open||!!overlay?.classList.contains('journey-lb-fading');
-    if(master&&audio){
-      master.gain.cancelScheduledValues(audio.currentTime);
-      master.gain.setTargetAtTime(sounding&&!lightboxOpen?.7:0,audio.currentTime,lightboxOpen?.045:.35);
-    }
+  let audio=null,master=null,ambientLayer=null,pianoLayer=null,sounding=false,fingerActive=false,fingerDucked=false;
+  function syncSoundVolume(){
+    if(master&&audio)master.gain.setTargetAtTime(sounding?.7:0,audio.currentTime,.35);
   }
-  let observedLightbox=null;
-  const lightboxAudioObserver=new MutationObserver(syncLightboxAudio);
-  function watchLightboxAudio(){
-    const overlay=document.getElementById('img-lb');
-    if(!overlay||overlay===observedLightbox)return;
-    lightboxAudioObserver.disconnect();observedLightbox=overlay;
-    lightboxAudioObserver.observe(overlay,{attributes:true,attributeFilter:['class']});
-    syncLightboxAudio();
-  }
-  new MutationObserver(watchLightboxAudio).observe(document.body,{childList:true});
-  watchLightboxAudio();
   audioButton.setAttribute('aria-label','Enable meditative sound');
   audioButton.title='Soft flowing water with sparse beacon piano';
   let waterSource=null;
@@ -114,14 +92,14 @@
         if(!AudioContext)throw new Error('Audio unavailable');
         audio=new AudioContext();master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
         ambientLayer=audio.createGain();pianoLayer=audio.createGain();
-        ambientLayer.gain.value=fingerActive?0:1;pianoLayer.gain.value=fingerActive?0:1;
+        ambientLayer.gain.value=fingerDucked?0:1;pianoLayer.gain.value=fingerDucked?0:1;
         ambientLayer.connect(master);pianoLayer.connect(master);
         waterSource=audio.createBufferSource();waterSource.buffer=createWaterBuffer(audio);
         waterSource.loop=true;const waterGain=audio.createGain();waterGain.gain.value=.75;waterSource.connect(waterGain);waterGain.connect(ambientLayer);waterSource.start();
 
       }
       await audio.resume();sounding=!sounding;
-      syncLightboxAudio();
+      syncSoundVolume();
       if(sounding)scheduleCirculation();else stopCirculation();
       audioButton.setAttribute('aria-pressed',String(sounding));
       audioButton.setAttribute('aria-label',sounding?'Disable meditative sound':'Enable meditative sound');
@@ -156,11 +134,11 @@
     card.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')playPanelChime(index);});
 
   });
-  function setFinger(active){
-    if(active===fingerActive)return;
-    fingerActive=active;root.classList.toggle('journey-finger',active);
+  function setFinger(active,duck=active){
+    if(active===fingerActive&&duck===fingerDucked)return;
+    fingerActive=active;fingerDucked=duck;root.classList.toggle('journey-finger',active);
     if(audio){
-      [ambientLayer,pianoLayer].forEach(layer=>{if(layer)layer.gain.setTargetAtTime(active?0:1,audio.currentTime,active?.045:.35);});
+      [ambientLayer,pianoLayer].forEach(layer=>{if(layer)layer.gain.setTargetAtTime(duck?0:1,audio.currentTime,duck?.045:.35);});
     }
   }
   const processPanels=[...document.querySelectorAll('.cap-card')];
@@ -389,7 +367,7 @@
       if(!imageTapping)closeGuidedImage();
       if(imageTapping)showGuidedImage(stop.autoImage);
       const tapping=state==='playing'&&phase==='hold'&&(Number.isInteger(stop?.panelIndex)||imageTapping)&&!reduced.matches&&!epaper;
-      setFinger(tapping);
+      setFinger(tapping,tapping&&Number.isInteger(stop?.panelIndex));
       processPanels.forEach((card,index)=>{card.classList.toggle('is-guided-panel',tapping&&index===stop.panelIndex);card.classList.toggle('is-invited',tapping&&index===stop.panelIndex&&index%2===1);});
       if(tapping&&Number.isInteger(stop?.panelIndex))playPanelChime(stop.panelIndex);
       playing=state==='playing';root.classList.toggle('journey-playing',playing);
@@ -402,7 +380,7 @@
     onFrame:({stop,dt,time,progress:travel})=>{
       centerStageCopy();
       if(reduced.matches||epaper)return;
-      if(!fingerActive)cueBeaconPiano(stop,travel);
+      if(!fingerDucked)cueBeaconPiano(stop,travel);
       const point=stop.guidePoint();
       const x=clamp(point.x,22,innerWidth-22),y=clamp(point.y,125,viewport()-130);
       if(flightStop!==stop){flightStop=stop;flightX=orbX;flightY=orbY;}
