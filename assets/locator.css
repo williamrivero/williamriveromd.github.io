@@ -1380,7 +1380,7 @@ body:has(#lc-app){--lc-hero-height:0px}
 #lc-app{height:calc(100dvh - var(--lc-header-height,56px))!important}
 body:has(#lc-app) .w-hero.lc-hero{position:absolute!important;left:10px;top:10px;right:auto;bottom:auto;z-index:8;width:auto!important;max-width:calc(100% - 90px)!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;flex-basis:auto!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;pointer-events:none}
 body:has(#lc-app) .w-hero.lc-hero>.in{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;width:auto!important;height:auto!important;min-height:0!important;padding:0!important;overflow:visible!important}
-html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero.lc-hero h1{font-size:calc(14px * var(--rc-text-scale,1))!important;line-height:1.25!important;font-weight:800!important;white-space:nowrap!important;color:var(--lc-ink);opacity:.85;text-shadow:0 1px 2px var(--lc-surface),0 0 7px var(--lc-surface);pointer-events:none}
+html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero.lc-hero h1{font-size:calc(28px * var(--rc-text-scale,1))!important;line-height:1.25!important;font-weight:800!important;white-space:normal!important;height:auto!important;min-height:0!important;flex:none!important;color:var(--lc-ink);opacity:.85;text-shadow:0 1px 2px var(--lc-surface),0 0 7px var(--lc-surface);pointer-events:none}
 .w-hero.lc-hero h1::after{display:none!important}
 #lc-needs-open,#lc-needs{pointer-events:auto}
 .lc-needs-wide{display:none}.lc-needs-short{display:inline}
@@ -1403,3 +1403,10 @@ html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero.lc-hero h1{background:
 #lc-app .lc-native-fullscreen{top:216px}
 #lc-app :is(#lc-needs-open,#lc-fullscreen,#lc-tilt,#lc-native-fullscreen){box-sizing:border-box;min-height:44px}
 html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero.lc-hero .lc-map-brand em{font:inherit!important;color:inherit!important;background:none!important;-webkit-text-fill-color:inherit!important}
+
+/* View toggles use distinct enter/exit symbols and preserve 44px touch targets. */
+#lc-app :is(#lc-fullscreen,#lc-native-fullscreen){width:44px;height:44px;padding:0;display:inline-grid!important;place-items:center}
+#lc-app #lc-native-fullscreen[hidden]{display:none!important}
+#lc-app :is(#lc-fullscreen,#lc-native-fullscreen) svg{display:block;width:24px;height:24px;pointer-events:none}
+#lc-app :is(#lc-fullscreen,#lc-native-fullscreen)[aria-pressed=true]{background:color-mix(in srgb,var(--teal) 18%,var(--lc-surface));border-color:var(--teal)}
+html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero.lc-hero .lc-map-brand{max-width:100%!important}
