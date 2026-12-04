@@ -393,3 +393,13 @@ html.motion-paused .scene-arrived .learning-diagram{animation-play-state:paused}
 .journey-guide.image-tapping{z-index:10050}
 @media(max-width:600px){.journey-ready:not(.journey-reading) body.kp-lora .journey-story{width:calc(100% - 40px)}.journey-ready:not(.journey-reading) .journey-act .stage-plate-image{height:clamp(85px,16svh,135px)}.journey-ready:not(.journey-reading) .journey-act .act-week{font-size:12px}}
 @media(max-height:650px){.journey-ready:not(.journey-reading) body.kp-lora .journey-act h3{font-size:26px;margin:8px 0 10px}.journey-ready:not(.journey-reading) .journey-act .stage-plate-image{height:90px}.journey-ready:not(.journey-reading) .journey-act .act-kicker,.journey-ready:not(.journey-reading) .journey-act .act-week{display:none}}
+
+/* Keep focus inside its own passage instead of floating over adjacent panels. */
+.journey-focus{display:none!important}
+html.journey-playing .journey-featured-passage{background:linear-gradient(90deg,#e9d7a812,transparent);box-shadow:inset 2px 0 #ead9a978;border-radius:6px;outline:0;transition:background-color .4s ease}
+body.kp-lora #img-lb.lb-overlay{display:flex!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease,visibility 0s linear .6s}
+body.kp-lora #img-lb.lb-overlay.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s ease,visibility 0s}
+body.kp-lora #img-lb .lb-body{transition:transform .6s cubic-bezier(.22,1,.36,1);transform:translateY(6px)}
+body.kp-lora #img-lb.open .lb-body{transform:translateY(0)}
+@media(orientation:landscape){.journey-ready:not(.journey-reading) .origins-pin{height:100dvh!important}.journey-ready:not(.journey-reading) .journey-stage-label{top:100px}.journey-ready:not(.journey-reading) .stage-plate-image{max-height:22dvh}.cap-card,.kidney-role,.nephron-scene{scroll-margin-block:120px}}
+@media(prefers-reduced-motion:reduce){body.kp-lora #img-lb.lb-overlay,body.kp-lora #img-lb .lb-body{transition:none;transform:none}html.journey-playing .journey-featured-passage{transition:none}}

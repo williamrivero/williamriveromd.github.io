@@ -58,9 +58,15 @@
   document.querySelectorAll('[data-reveal]').forEach(el=>observer.observe(el));
   const audioButton=document.getElementById('sound-toggle');
   let audio=null,master=null,ambientLayer=null,pianoLayer=null,sounding=false,fingerActive=false;
-  let lightboxOpen=false;
+  let lightboxOpen=false,wasLightboxOpen=false,lightboxFadeTimer=0;
   function syncLightboxAudio(){
-    lightboxOpen=!!document.querySelector('#img-lb.open');
+    const overlay=document.getElementById('img-lb'),open=!!overlay?.classList.contains('open');
+    if(open){clearTimeout(lightboxFadeTimer);if(overlay.classList.contains('journey-lb-fading'))overlay.classList.remove('journey-lb-fading');}
+    else if(wasLightboxOpen&&overlay){
+      overlay.classList.add('journey-lb-fading');clearTimeout(lightboxFadeTimer);
+      lightboxFadeTimer=setTimeout(()=>overlay.classList.remove('journey-lb-fading'),600);
+    }
+    wasLightboxOpen=open;lightboxOpen=open||!!overlay?.classList.contains('journey-lb-fading');
     if(master&&audio){
       master.gain.cancelScheduledValues(audio.currentTime);
       master.gain.setTargetAtTime(sounding&&!lightboxOpen?.7:0,audio.currentTime,lightboxOpen?.045:.35);
@@ -264,7 +270,7 @@
   });
   let flightStop=null,flightX=0,flightY=0;
   const announcement=document.createElement('span');announcement.className='journey-playback-status';announcement.setAttribute('role','status');document.querySelector('.journey-tools').appendChild(announcement);
-  let orbX=0,orbY=0,announced='';
+  let orbX=0,orbY=0,announced='',featuredPassage=null;
   const viewport=()=>window.visualViewport?.height||window.innerHeight;
   const viewTop=()=>window.visualViewport?.offsetTop||0;
   const viewCenter=()=>viewTop()+viewport()/2;
@@ -277,6 +283,13 @@
     const story=act.closest('.journey-story');
     story.style.setProperty('--caption-anchor',(text.top-stack.top+text.height/2)+'px');
     story.style.setProperty('--reading-center',(viewCenter()-pin.top)+'px');
+  }
+  function centeredSubjectY(el){
+    if(innerWidth<=viewport())return centeredY(el);
+    const container=el.closest('.cap-card,.kidney-role,.nephron-scene')||el;
+    const room=viewport()-(root.classList.contains('journey-expanded')?135:220);
+    const target=container.getBoundingClientRect().height<=room?container:el;
+    return centeredY(target);
   }
   function centeredY(el){
     return Math.max(0,Math.min(maxScroll(),scrollY+el.getBoundingClientRect().top+el.getBoundingClientRect().height/2-viewCenter()));
@@ -320,7 +333,7 @@
   function buildStops(){
     const stops=[];
     function addElement(el,label,study=4000){
-      stops.push({label,dwell:()=>readingTime(el,el.matches('figure')?6500:study,el.matches('figure')),focusText:()=>featuredText(el),y:()=>sectionY(el),guidePoint:()=>{const r=el.getBoundingClientRect();return{x:Math.max(18,r.left+14),y:Math.max(133,Math.min(viewport()-135,r.top+35))};}});
+      stops.push({label,dwell:()=>readingTime(el,el.matches('figure')?6500:study,el.matches('figure')),focusText:()=>featuredText(el),y:()=>innerWidth>viewport()?centeredSubjectY(featuredText(el)||el):sectionY(el),guidePoint:()=>{const r=el.getBoundingClientRect();return{x:Math.max(18,r.left+14),y:Math.max(133,Math.min(viewport()-135,r.top+35))};}});
     }
     const sections=[...document.querySelectorAll('main > section')];
     sections.forEach(section=>{
@@ -338,18 +351,18 @@
         return;
       }
       if(section.classList.contains('nephron-journey')){
-        [...section.querySelectorAll('.nephron-caption')].forEach((caption,nephronPhase)=>stops.push({label:caption.querySelector('h3').textContent,nephronPhase,dwell:()=>readingTime(caption,6500,true),focusText:()=>caption.querySelector('p:last-child'),y:()=>sectionY(section.querySelector('.nephron-scene')),guidePoint:()=>{const r=section.querySelector('.tracer-drop').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}}));return;
+        [...section.querySelectorAll('.nephron-caption')].forEach((caption,nephronPhase)=>stops.push({label:caption.querySelector('h3').textContent,nephronPhase,dwell:()=>readingTime(caption,6500,true),focusText:()=>caption.querySelector('p:last-child'),y:()=>innerWidth>viewport()?centeredSubjectY(caption):sectionY(section.querySelector('.nephron-scene')),guidePoint:()=>{const r=section.querySelector('.tracer-drop').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}}));return;
       }
       if(section.classList.contains('capabilities')){
         addElement(section.querySelector('.kp-section-head')||section,'Follow the filtered fluid',4000);
         processPanels.forEach((card,panelIndex)=>{
           const button=card.querySelector('.cap-sound');
-          stops.push({label:card.querySelector('.cap-num').textContent.trim(),panelIndex,dwell:()=>readingTime(card,6500,true),focusText:()=>card.querySelector('.cap-body'),y:()=>centeredY(card.querySelector('.cap-body')),guidePoint:()=>{const r=button.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}});
+          stops.push({label:card.querySelector('.cap-num').textContent.trim(),panelIndex,dwell:()=>readingTime(card,6500,true),focusText:()=>card.querySelector('.cap-body'),y:()=>centeredSubjectY(card.querySelector('.cap-body')),guidePoint:()=>{const r=button.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}});
         });return;
       }
       if(section.id==='kidney-superpowers'){
         addElement(section.querySelector('.kp-section-head'),'Twenty kidney roles',4000);
-        section.querySelectorAll('.kidney-role').forEach(card=>stops.push({label:card.querySelector('h3').textContent,dwell:()=>readingTime(card,3000,true),focusText:()=>card.querySelector('.kidney-role-description'),y:()=>centeredY(card.querySelector('.kidney-role-description')),guidePoint:()=>{const r=card.querySelector('.kidney-role-number').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}}));
+        section.querySelectorAll('.kidney-role').forEach(card=>stops.push({label:card.querySelector('h3').textContent,dwell:()=>readingTime(card,3000,true),focusText:()=>card.querySelector('.kidney-role-description'),y:()=>centeredSubjectY(card.querySelector('.kidney-role-description')),guidePoint:()=>{const r=card.querySelector('.kidney-role-number').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}}));
         return;
       }
       const title=section.querySelector('h1,h2,h3')?.textContent.trim().replace(/\s+/g,' ')||'Further reading';
@@ -412,17 +425,13 @@
         mote.element.style.transform='translate3d('+(mote.x+Math.sin(time/650+i)*i*.55).toFixed(2)+'px,'+(mote.y+Math.cos(time/800+i)*i*.55).toFixed(2)+'px,0)';
         previous=mote;
       });
-      // The reading focus belongs to the featured text, independently of the orb's anatomy target.
-      const text=stop.focusText?.(),r=text?.getBoundingClientRect();
-      const visible=r&&r.width>0&&r.height>0&&r.bottom>viewTop()&&r.top<viewTop()+viewport()-100;
-      if(visible){
-        const left=Math.max(12,r.left-12),right=Math.min(innerWidth-12,r.right+12);
-        const safeTop=viewTop()+(root.classList.contains('journey-expanded')?16:100),safeBottom=viewTop()+viewport()-100;
-        const top=Math.max(safeTop,r.top-10),bottom=Math.min(safeBottom,r.bottom+10);
-        focus.style.width=Math.max(0,right-left)+'px';focus.style.height=Math.max(0,bottom-top)+'px';
-        focus.style.transform='translate3d('+left.toFixed(2)+'px,'+top.toFixed(2)+'px,0)';
+      // The highlight belongs to the passage itself, so it cannot drift across a neighboring panel.
+      const text=stop.focusText?.();
+      if(text!==featuredPassage){
+        featuredPassage?.classList.remove('journey-featured-passage');
+        featuredPassage=text;featuredPassage?.classList.add('journey-featured-passage');
       }
-      focus.style.setProperty('--focus-strength',visible?String(.2+.8*ease):'0');
+
     }
   });
   playButton.addEventListener('click',()=>{
