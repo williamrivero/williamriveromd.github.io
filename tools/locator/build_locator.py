@@ -286,6 +286,11 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 </div>
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
+<section class="lc-video-placeholder" id="lc-how-to" aria-labelledby="lc-how-to-title">
+  <span class="lc-video-symbol" aria-hidden="true">▶</span>
+  <div><h2 id="lc-how-to-title">How to use Kidney Care Finder</h2><p>A short animated walkthrough will show you how to find services, use filters, and contact a center.</p></div>
+  <span class="lc-video-status">Video coming soon</span>
+</section>
 <details class="lc-about-fold" id="lc-about-tool"><summary>About this tool</summary><p>On iPhone, use Safari’s Share menu and choose Add to Home Screen for quick access.</p><div class="lc-about"><p id="lc-record-counts">PhilHealth totals count accreditation records per program. One facility may offer YAKAP, GAMOT and TB-DOTS: it has one pin with all program badges and appears when any of its programs is shown. Record totals can exceed unique facilities. Possible duplicates remain separate.</p><details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
   <details class="lc-box lc-more"><summary id="lc-h-use">Before you go</summary><div>
     <ul class="lc-checklist">{checklist_html}</ul>
