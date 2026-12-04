@@ -172,7 +172,7 @@
     fullscreenButton.setAttribute('aria-label',enabled?(native?'Exit fullscreen':'Exit expanded view'):'Enter fullscreen');
     fullscreenButton.title=fullscreenButton.getAttribute('aria-label');
     fullscreenButton.querySelector('span').textContent=enabled?'↙':'⛶';
-    schedule();
+    schedule();requestAnimationFrame(centerStageCopy);
   }
   fullscreenButton.addEventListener('click',async()=>{
     if(fullscreenElement()){
@@ -199,10 +199,25 @@
       act.classList.toggle('is-leaving',animate&&j===previous);
       act.setAttribute('aria-hidden',String(!reading&&j!==i));
     });
-    shownAct=i;
+    shownAct=i;requestAnimationFrame(centerStageCopy);
     if(animate)captionTimer=setTimeout(()=>acts.forEach(act=>act.classList.remove('is-leaving')),1100);
     stageButtons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
     document.getElementById('journey-stage-title').textContent=names[i];
+  }
+  let imageOpenTimer=0,imageCloseTimer=0,ownedLightbox=false;
+  function closeGuidedImage(){
+    clearTimeout(imageOpenTimer);clearTimeout(imageCloseTimer);
+    if(ownedLightbox)document.querySelector('#img-lb.open .lb-close')?.click();
+    ownedLightbox=false;guide.classList.remove('image-tapping');
+  }
+  function showGuidedImage(img){
+    if(document.querySelector('#img-lb.open')||!img)return;
+    guide.classList.add('image-tapping');
+    imageOpenTimer=setTimeout(()=>{
+      if(!playing)return;
+      img.click();ownedLightbox=true;
+      imageCloseTimer=setTimeout(()=>{closeGuidedImage();setFinger(false);},5600);
+    },450);
   }
   function jumpStage(i){
     stopPlayback();
@@ -231,8 +246,24 @@
   let flightStop=null,flightX=0,flightY=0;
   const announcement=document.createElement('span');announcement.className='journey-playback-status';announcement.setAttribute('role','status');document.querySelector('.journey-tools').appendChild(announcement);
   let orbX=0,orbY=0,announced='';
-  const viewport=()=>window.innerHeight;
+  const viewport=()=>window.visualViewport?.height||window.innerHeight;
+  const viewTop=()=>window.visualViewport?.offsetTop||0;
+  const viewCenter=()=>viewTop()+viewport()/2;
+  function centerStageCopy(){
+    if(reading)return;
+    const act=acts[active],copy=act?.querySelector('.act-copy');
+    if(!copy)return;
+    const stack=captionStack.getBoundingClientRect(),text=copy.getBoundingClientRect(),pin=act.closest('.origins-pin').getBoundingClientRect();
+    if(pin.bottom<viewTop()||pin.top>viewTop()+viewport())return;
+    const story=act.closest('.journey-story');
+    story.style.setProperty('--caption-anchor',(text.top-stack.top+text.height/2)+'px');
+    story.style.setProperty('--reading-center',(viewCenter()-pin.top)+'px');
+  }
+  function centeredY(el){
+    return Math.max(0,Math.min(maxScroll(),scrollY+el.getBoundingClientRect().top+el.getBoundingClientRect().height/2-viewCenter()));
+  }
   const maxScroll=()=>Math.max(0,root.scrollHeight-viewport());
+  window.visualViewport?.addEventListener('resize',()=>{centerStageCopy();schedule();});
   const sectionY=el=>Math.max(0,Math.min(maxScroll(),el.getBoundingClientRect().top+window.scrollY-115));
   function organPoint(stage){
     const paths=[trunk,branches[3]||trunk,branches[branches.length-4]||trunk,vessels[0],vessels[1]];
@@ -276,7 +307,13 @@
     sections.forEach(section=>{
       if(section.classList.contains('origins')){
         addElement(section.querySelector('.origins-intro')||section,'Development begins',4000);
-        acts.forEach((act,i)=>stops.push({label:names[i],dwell:()=>readingTime(act,6500,true),focusText:()=>act.querySelector('.act-copy')||act,y:()=>reading?sectionY(act):Math.max(0,arc.getBoundingClientRect().top+window.scrollY+(arc.offsetHeight-viewport())*i/4),guidePoint:()=>reading?{x:24,y:150}:organPoint(i)}));
+        acts.forEach((act,i)=>{
+          const stageStop={label:names[i],dwell:()=>readingTime(act,6500,true),focusText:()=>act.querySelector('.act-copy')||act,y:()=>reading?sectionY(act):Math.max(0,arc.getBoundingClientRect().top+window.scrollY+(arc.offsetHeight-viewport())*i/4),guidePoint:()=>reading?{x:24,y:150}:organPoint(i)};
+          stageStop.y=()=>reading?centeredY(act.querySelector('.act-copy')):Math.max(0,arc.getBoundingClientRect().top+window.scrollY+(arc.offsetHeight-viewport())*i/4);
+          stops.push(stageStop);
+          const img=act.querySelector('.stage-plate img');
+          if(img)stops.push({label:names[i]+' — closer look',autoImage:img,dwell:()=>Math.max(7500,8500/journeySpeed()),focusText:()=>act.querySelector('.act-copy'),y:stageStop.y,guidePoint:()=>{const r=img.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}});
+        });
         const atlas=section.querySelector('.development-atlas');
         if(atlas?.open)[...atlas.querySelectorAll('figure')].forEach((figure,i)=>addElement(figure,'Development plate '+(i+1),6500));
         return;
@@ -288,12 +325,12 @@
         addElement(section.querySelector('.kp-section-head')||section,'Follow the filtered fluid',4000);
         processPanels.forEach((card,panelIndex)=>{
           const button=card.querySelector('.cap-sound');
-          stops.push({label:card.querySelector('.cap-num').textContent.trim(),panelIndex,dwell:()=>readingTime(card,6500,true),focusText:()=>card.querySelector('.cap-body'),y:()=>sectionY(card),guidePoint:()=>{const r=button.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}});
+          stops.push({label:card.querySelector('.cap-num').textContent.trim(),panelIndex,dwell:()=>readingTime(card,6500,true),focusText:()=>card.querySelector('.cap-body'),y:()=>centeredY(card.querySelector('.cap-body')),guidePoint:()=>{const r=button.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}});
         });return;
       }
       if(section.id==='kidney-superpowers'){
         addElement(section.querySelector('.kp-section-head'),'Twenty kidney roles',4000);
-        section.querySelectorAll('.kidney-role').forEach(card=>stops.push({label:card.querySelector('h3').textContent,dwell:()=>readingTime(card,3000,true),focusText:()=>card.querySelector('.kidney-role-description'),y:()=>sectionY(card),guidePoint:()=>{const r=card.querySelector('.kidney-role-number').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}}));
+        section.querySelectorAll('.kidney-role').forEach(card=>stops.push({label:card.querySelector('h3').textContent,dwell:()=>readingTime(card,3000,true),focusText:()=>card.querySelector('.kidney-role-description'),y:()=>centeredY(card.querySelector('.kidney-role-description')),guidePoint:()=>{const r=card.querySelector('.kidney-role-number').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}}));
         return;
       }
       const title=section.querySelector('h1,h2,h3')?.textContent.trim().replace(/\s+/g,' ')||'Further reading';
@@ -316,10 +353,13 @@
     onState:({state,stop,phase})=>{
       if(stop?.nephronPhase!==undefined)window.dispatchEvent(new CustomEvent('kidney-nephron-phase',{detail:stop.nephronPhase}));
       if(stop){const role=[...document.querySelectorAll('.kidney-role')].findIndex(card=>card.querySelector('h3').textContent===stop.label);if(role>=0)window.dispatchEvent(new CustomEvent('kidney-feature-role',{detail:role}));}
-      const tapping=state==='playing'&&phase==='hold'&&Number.isInteger(stop?.panelIndex)&&!reduced.matches&&!epaper;
+      const imageTapping=state==='playing'&&phase==='hold'&&!!stop?.autoImage;
+      if(!imageTapping)closeGuidedImage();
+      if(imageTapping)showGuidedImage(stop.autoImage);
+      const tapping=state==='playing'&&phase==='hold'&&(Number.isInteger(stop?.panelIndex)||imageTapping)&&!reduced.matches&&!epaper;
       setFinger(tapping);
       processPanels.forEach((card,index)=>{card.classList.toggle('is-guided-panel',tapping&&index===stop.panelIndex);card.classList.toggle('is-invited',tapping&&index===stop.panelIndex&&index%2===1);});
-      if(tapping)playPanelChime(stop.panelIndex);
+      if(tapping&&Number.isInteger(stop?.panelIndex))playPanelChime(stop.panelIndex);
       playing=state==='playing';root.classList.toggle('journey-playing',playing);
       playButton.setAttribute('aria-pressed',String(playing));
       document.getElementById('cinema-label').textContent=playing?'Pause journey':state==='paused'?'Resume journey':state==='finished'?'Replay journey':'Start journey';
@@ -328,6 +368,7 @@
       else if(!playing)announcement.textContent=state==='finished'?'Journey complete':'Journey paused';
     },
     onFrame:({stop,dt,time,progress:travel})=>{
+      centerStageCopy();
       if(reduced.matches||epaper)return;
       if(!fingerActive)cueBeaconPiano(stop,travel);
       const point=stop.guidePoint();
@@ -354,10 +395,11 @@
       });
       // The reading focus belongs to the featured text, independently of the orb's anatomy target.
       const text=stop.focusText?.(),r=text?.getBoundingClientRect();
-      const visible=r&&r.width>0&&r.height>0&&r.bottom>115&&r.top<viewport()-120;
+      const visible=r&&r.width>0&&r.height>0&&r.bottom>viewTop()&&r.top<viewTop()+viewport()-100;
       if(visible){
         const left=Math.max(12,r.left-12),right=Math.min(innerWidth-12,r.right+12);
-        const top=Math.max(115,r.top-10),bottom=Math.min(viewport()-120,r.bottom+10);
+        const safeTop=viewTop()+(root.classList.contains('journey-expanded')?16:100),safeBottom=viewTop()+viewport()-100;
+        const top=Math.max(safeTop,r.top-10),bottom=Math.min(safeBottom,r.bottom+10);
         focus.style.width=Math.max(0,right-left)+'px';focus.style.height=Math.max(0,bottom-top)+'px';
         focus.style.transform='translate3d('+left.toFixed(2)+'px,'+top.toFixed(2)+'px,0)';
       }

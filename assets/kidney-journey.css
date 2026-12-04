@@ -377,3 +377,19 @@ html[data-immersive-scene="fluid"] .journey-atmosphere i:first-child{opacity:1}h
 @media(prefers-reduced-motion:reduce){.nephron-caption,.connection-caption,.phase-route,.journey-atmosphere i,.kidney-role{transition:none!important;transform:none!important}.scene-arrived .learning-diagram{animation:none!important}.journey-ready:not(.journey-reading) .journey-caption-stack .journey-act{animation:none!important}.journey-atmosphere{display:none}}
 html.motion-paused .scene-arrived .learning-diagram{animation-play-state:paused}
 @media print{.journey-atmosphere,.nephron-tabs{display:none}.nephron-scene,.nephron-captions{display:block}.nephron-caption{opacity:1;visibility:visible;transform:none}.nephron-journey{padding:20px}.organ-connections{break-inside:avoid}}
+
+/* Keep the featured description centered, with its plate beneath it. */
+.journey-ready:not(.journey-reading) body.kp-lora .journey-story{position:absolute;inset:0;margin:0 auto;width:min(820px,calc(100% - 64px));height:100%;padding:0;max-height:none;overflow:visible;pointer-events:none}
+.journey-ready:not(.journey-reading) .journey-caption-stack{position:absolute;left:0;right:0;top:var(--reading-center,50%);transform:translateY(calc(-1 * var(--caption-anchor,220px)))}
+.journey-ready:not(.journey-reading) .journey-caption-stack .journey-act.is-active,.journey-ready:not(.journey-reading) .journey-caption-stack .journey-act.is-leaving{display:block}
+.journey-ready:not(.journey-reading) .journey-act>*{grid-column:auto;grid-row:auto}
+.journey-ready:not(.journey-reading) body.kp-lora .journey-act h3{font-size:clamp(28px,3.5vw,44px);max-width:none;margin:12px 0 16px}
+.journey-ready:not(.journey-reading) body.kp-lora .act-copy{max-width:none;margin:0 0 18px;font-size:clamp(18px,1.7vw,21px)!important;line-height:1.6!important}
+.journey-ready:not(.journey-reading) .journey-act .stage-plate{width:100%;margin:0;pointer-events:auto}
+.journey-ready:not(.journey-reading) .journey-act .stage-plate-image{height:clamp(105px,21svh,200px)}
+.journey-ready:not(.journey-reading) .act-takeaway,.journey-ready:not(.journey-reading) .journey-overlap{display:none}
+.journey-ready:not(.journey-reading) .journey-act .act-week{margin:8px 0;font-size:14px}
+.journey-ready:not(.journey-reading) .journey-act .act-kicker{font-size:12px}
+.journey-guide.image-tapping{z-index:10050}
+@media(max-width:600px){.journey-ready:not(.journey-reading) body.kp-lora .journey-story{width:calc(100% - 40px)}.journey-ready:not(.journey-reading) .journey-act .stage-plate-image{height:clamp(85px,16svh,135px)}.journey-ready:not(.journey-reading) .journey-act .act-week{font-size:12px}}
+@media(max-height:650px){.journey-ready:not(.journey-reading) body.kp-lora .journey-act h3{font-size:26px;margin:8px 0 10px}.journey-ready:not(.journey-reading) .journey-act .stage-plate-image{height:90px}.journey-ready:not(.journey-reading) .journey-act .act-kicker,.journey-ready:not(.journey-reading) .journey-act .act-week{display:none}}
