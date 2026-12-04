@@ -135,6 +135,9 @@ def current_block(dry=False, rel=None):
         gpath = ASSETS / "theme-dim-groups.json"
         groups = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
         block = block.replace("__G__", groups.get(rel, ""))
+    if rel in ("kidney-care/index.html", "paratus/kidney-care.html"):
+        from tools.locator.finder_appearance import scoped_block
+        block = scoped_block(block, dry)
     return block
 
 
@@ -149,6 +152,9 @@ def iter_pages():
 def patch(path: Path, block: str, dry: bool, groups: dict) -> str:
     html = path.read_text(encoding="utf-8")
     block = block.replace("__G__", groups.get(path.relative_to(REPO).as_posix(), ""))
+    if path.relative_to(REPO).as_posix() in ("kidney-care/index.html", "paratus/kidney-care.html"):
+        from tools.locator.finder_appearance import scoped_block
+        block = scoped_block(block, dry)
     # The finder supplies its own critical Dim rules before the shared remainder.
     if 'id="lc-critical-dim"' in html:
         block = block.replace('id="rc-dim-css" rel="stylesheet"',

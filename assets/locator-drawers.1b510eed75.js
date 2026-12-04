@@ -323,6 +323,8 @@
     requestAnimationFrame(function() { requestAnimationFrame(apply); });
     clearTimeout(settleTimer); settleTimer = setTimeout(apply, 300);
   }
+  // Front dialogs own keyboard focus and Escape; never dismiss the panel behind them.
+  function frontDialogOpen() { return !!D.querySelector('#vid-lb.open,#rc-appearance:not([hidden])'); }
   function drawers() {
     if (!CONF) return;
     scrim = D.createElement('div'); scrim.className = 'atl-scrim'; scrim.addEventListener('click', closeAll); (LOCATOR ? D.getElementById('lc-app') : D.body).appendChild(scrim);
@@ -333,12 +335,12 @@
     if (CONF.action) { var action = D.createElement('button'); action.type = 'button'; action.textContent = '· ' + CONF.action[0]; action.addEventListener('click', function () { closeAll(); CONF.action[1](); }); pill.appendChild(action); }
     D.addEventListener('keydown', function (e) {
       var panel = D.querySelector('.atl-drw.atl-open');
-      if (e.key !== 'Tab' || !panel || !mq() || D.getElementById('lc-expanded-dialog')) return;
+      if (e.key !== 'Tab' || frontDialogOpen() || !panel || !mq() || D.getElementById('lc-expanded-dialog')) return;
       var items = controls(panel).concat([xbtn]), index = items.indexOf(D.activeElement);
       e.preventDefault();
       items[index < 0 ? (e.shiftKey ? items.length - 1 : 0) : (index + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
     }, true);
-    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !(LOCATOR && D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); if (LOCATOR) e.preventDefault(); closeAll(); } }, true);
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !frontDialogOpen() && !(LOCATOR && D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); if (LOCATOR) e.preventDefault(); closeAll(); } }, true);
     // picking a category, case or model closes the left drawer, so the image is in view straight away
     // a timestamp in the lesson notes (right drawer) jumps the video: close the drawer so the video is in view
     D.addEventListener('click', function (e) {
@@ -361,7 +363,7 @@
     ['(pointer:coarse)', '(hover:none)'].forEach(function (q) { var m = window.matchMedia(q); if (m.addEventListener) m.addEventListener('change', later); });
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(later).observe(r, { attributes: true, attributeFilter: ['class'] }); });
-    if (LOCATOR) { window.addEventListener('lc:close-drawers', function () { closeAll(); }); window.addEventListener('lc:search', function () { open('l', true); }); window.addEventListener('popstate', function () { if (!new URLSearchParams(location.search).has('c') && !D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) closeAll(true); }); }
+    if (LOCATOR) { window.addEventListener('lc:close-drawers', function () { closeAll(); }); window.addEventListener('lc:search', function () { open('l', true); }); window.addEventListener('popstate', function (event) { if (event.rcmVideoPop || frontDialogOpen() || (history.state && history.state.lcDrawer)) return; if (!new URLSearchParams(location.search).has('c') && !D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) closeAll(true); }); }
     if (CONF.edgeTabs) {
       H.classList.add('atl-edge-tabs');
       var edge = null;

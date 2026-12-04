@@ -232,6 +232,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     <form class="lc-search" data-testid="locator-search-row" role="search" onsubmit="return false">
       <label class="lc-vh" for="lc-q">Search clinics by name, city, province or region</label>
       <input class="lc-q" id="lc-q" type="search" placeholder="Search city, province or clinic" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="lc-btn lc-search-clear" id="lc-search-clear" aria-label="Clear search" title="Clear search" hidden>&times;</button>
       <button type="button" class="lc-near" id="lc-near" aria-label="Near me" title="Near me" aria-pressed="false">{pin}</button>
     </form>
 
@@ -289,7 +290,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
 <section class="lc-information" id="lc-about-tool" aria-label="Using the finder and understanding its data"><div class="lc-about">
-<details class="lc-info-panel" id="lc-how-to"><summary id="lc-how-to-title">How to use Kidney Care Finder</summary><div class="lc-info-body">
+<details class="lc-info-panel" id="lc-how-to" open><summary id="lc-how-to-title">How to use Kidney Care Finder</summary><div class="lc-info-body">
   {xe.card("kidney-care", "kidney-care-explainer")}
   <p>On iPhone, use Safari’s Share menu and choose Add to Home Screen for quick access.</p>
 </div></details>
@@ -355,7 +356,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
             f'<script src="/assets/{hospital_js}" defer></script>' + xe.JS)
     import patch_hero_wash
     rendered = bw.shell("kidney-care/index.html", head, css_tags, app, tail)
-    rendered = rendered.replace("<html ", '<html data-rc-wide="1" ', 1)
+    rendered = rendered.replace("<html ", '<html data-rc-wide="1" data-rc-theme-scope="finder" ', 1)
     rendered = rendered.replace("display=swap", "display=optional")
     # Locator-only: system typography avoids font downloads and late text reflow.
     rendered = re.sub(r'<link[^>]+(?:fonts.googleapis.com|fonts.gstatic.com)[^>]*>', '', rendered)

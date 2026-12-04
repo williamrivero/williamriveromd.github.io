@@ -29,7 +29,7 @@ REPO = Path(__file__).resolve().parent
 
 # name -> (video path, title, length label, length m:ss, accent, accent in dark mode)
 VIDEOS = {
-    "kidney-care": ("/videos/kidney-care/kidney-care-finder-explainer.mp4", "How to use Kidney Care Finder", "2 min 55 s", "2:55", "#0e4a50", "#8fd3d8"),
+    "kidney-care": ("/videos/kidney-care/kidney-care-finder-explainer.mp4", "How to use Kidney Care Finder", "2 min 59 s", "2:59", "#0e4a50", "#8fd3d8"),
     "atlas": ("/videos/guides/atlas-explainer.mp4", "How to use the Nephrology Visual Atlas", "2 min 26 s", "2:26", "#3b1f4a", "#d9c2e8"),
     "physiology": ("/videos/physiology/physiology-explainer.mp4", "How to use the Normal Kidney Physiology course", "2 min 28 s", "2:28", "#0e4a50", "#8fd3d8"),
     "guides": ("/videos/guides/guides-explainer.mp4", "How to use the Guides", "1 min 51 s", "1:51", "#0e4a50", "#8fd3d8"),
@@ -100,7 +100,7 @@ function share(path,btn,title){var u=SITE+path,l=btn.querySelector('span');
  if(navigator.share){navigator.share({title:title||document.title,url:u}).catch(function(){});return;}
  if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){done('Link copied');},function(){prompt('Copy this link',u);});else prompt('Copy this link',u);}
 function build(){lb=document.createElement('div');lb.id='vid-lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Video player');
- lb.innerHTML='<button type="button" class="vlb-close" aria-label="Close the video">×</button><div class="vlb-body"><video controls playsinline preload="auto" controlslist="nodownload noplaybackrate" disablepictureinpicture></video>'+
+ lb.innerHTML='<button type="button" class="vlb-close" aria-label="Close the video">×</button><div class="vlb-body"><video controls tabindex="0" playsinline preload="auto" controlslist="nodownload noplaybackrate" disablepictureinpicture></video>'+
  '<div class="vlb-cap"><span class="vlb-t"></span><button type="button" class="vlb-share">__SHARE__<span>Share</span></button></div></div><p class="vlb-hint">Tap outside the video, press Esc or go back to close</p>';
  document.body.appendChild(lb);vid=lb.querySelector('video');ttl=lb.querySelector('.vlb-t');shareBtn=lb.querySelector('.vlb-share');
  vid.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -130,7 +130,12 @@ function close(fromPop){if(!lb||!lb.classList.contains('open'))return;
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.xpl-thumb');
  if(a){if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();open(a);return;}
  var s=e.target.closest&&e.target.closest('.xpl-share');if(s){var f=s.closest('.xpl'),t=f&&f.querySelector('.xpl-thumb');if(t)share(t.getAttribute('href'),s,t.getAttribute('data-xpl-title'));}});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb&&lb.classList.contains('open'))close();});
+document.addEventListener('keydown',function(e){if(!lb||!lb.classList.contains('open'))return;
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}
+ if(e.key==='Tab'){var items=Array.from(lb.querySelectorAll('button,video[controls],[href],[tabindex]')).filter(function(n){return !n.disabled&&n.tabIndex>=0&&n.getClientRects().length;});
+  var first=items[0],last=items[items.length-1],active=document.activeElement;
+  if(active===vid){e.preventDefault();(e.shiftKey?first:last).focus();}
+  else if(!lb.contains(active)||(!e.shiftKey&&active===last)||(e.shiftKey&&active===first)){e.preventDefault();(e.shiftKey?last:first).focus();}}});
 window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open'))close(true);});
 })();</script>""".replace("__SHARE__", SHARE_SVG)
 
@@ -142,11 +147,17 @@ def transcript(name: str) -> str:
     return html.escape(" ".join(sp.read_text(encoding="utf-8").split())) if sp.exists() else ""
 
 
+def media_url(name: str, url: str) -> str:
+    # Refresh cached Finder video, poster and captions together after the revision.
+    return url + ("&" if "?" in url else "?") + "v=c0711c5366" if name == "kidney-care" else url
+
+
 def card(name: str, el_id: str = "explainer") -> str:
     src, title, dur_label, dur, ac, ac_d = VIDEOS[name]
-    poster = src[:-4] + ".jpg"
+    poster = media_url(name, src[:-4] + ".jpg")
+    src = media_url(name, src)
     tr = transcript(name)
-    captions = ' data-xpl-captions="/videos/kidney-care/kidney-care-finder-explainer.en.vtt"' if name == "kidney-care" else ""
+    captions = f' data-xpl-captions="{media_url(name, "/videos/kidney-care/kidney-care-finder-explainer.en.vtt")}"' if name == "kidney-care" else ""
     return (f'<div class="xpl" id="{el_id}" role="group" aria-label="Video: {html.escape(title)}" style="--xpl-ac:{ac};--xpl-ac-d:{ac_d}">'
             f'<a class="xpl-thumb" href="/watch/{name}" data-xpl-src="{src}"{captions} data-xpl-title="{html.escape(title)}" '
             f'aria-label="Play the video: {html.escape(title)}, {dur_label}">'

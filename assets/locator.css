@@ -1242,3 +1242,91 @@ html.lc-touch-fullscreen-lock,html.lc-touch-fullscreen-lock body{overflow:hidden
 #lc-app #lc-filter-note{min-height:0;margin:8px 0;font-size:.8rem;line-height:1.5}
 #lc-app #lc-filter-note:empty{display:none;min-height:0;margin:0}
 #lc-app #lc-assistance-options:empty{min-height:0}
+
+/* A separate 44px clear action never covers text or the location control. */
+#lc-app .lc-search .lc-search-clear{flex:0 0 44px;width:44px;min-width:44px;min-height:44px;padding:0;font-size:24px;line-height:1}
+#lc-app .lc-search .lc-search-clear[hidden]{display:none}
+#lc-app .lc-search .lc-q::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+
+/* Finder appearance surfaces must share one palette, including Atlas' outer
+   drawer wrappers. The shared theme may resolve Auto into any of these modes. */
+#lc-app,.lc-information,.w-hero.lc-hero{--lc-surface:#fff;--lc-ink:#182536;--lc-secondary:#4b5d72;--lc-edge:#728094;--lc-map-base:#e9eef3;--card:var(--lc-surface);--surface:var(--lc-surface);--white:var(--lc-surface);--text:var(--lc-ink);--text-mid:var(--lc-secondary);--muted:var(--lc-secondary);--border:var(--lc-edge)}
+html[data-theme~=dark] :is(#lc-app,.lc-information,.w-hero.lc-hero){--lc-surface:#172333;--lc-ink:#eef3fa;--lc-secondary:#c4d0df;--lc-edge:#8999ad;--lc-map-base:#111b2a}
+html[data-theme~=dark][data-shade=dim] :is(#lc-app,.lc-information,.w-hero.lc-hero){--lc-surface:#303b4b;--lc-ink:#f2f5fa;--lc-secondary:#d1dae6;--lc-edge:#a1aec0;--lc-map-base:#252f3b}
+html[data-shade=epaper] :is(#lc-app,.lc-information,.w-hero.lc-hero){--lc-surface:#fff;--lc-ink:#111;--lc-secondary:#333;--lc-edge:#555;--lc-map-base:#eee}
+#lc-app,#lc-app #lc-centers,#lc-app #lc-details,#lc-app .lc-panel,#lc-app .lc-filter-body,#lc-app .lc-filter-actions,#lc-app .lc-panelhead,#lc-app .lc-expanded-dialog,#lc-app .lc-panel-header,#lc-app .lc-home-lookup{background:var(--lc-surface)!important;color:var(--lc-ink)}
+#lc-app .lc-mapwrap{background:var(--lc-map-base)}
+#lc-app :is(h2,h3,.lc-listhead,.lc-rn,.lc-cn,.lc-show-label,.lc-show-count){color:var(--lc-ink)}
+#lc-app :is(.lc-small,.lc-locality,.lc-rm,.lc-ra,.lc-ptools,.lc-src,.lc-prec){color:var(--lc-secondary)}
+#lc-app :is(.lc-q,.lc-sel,.lc-favorites,.lc-filter-actions .lc-btn,.lc-favorite,.lc-panel-actions .lc-btn,.lc-map-options,.lc-map-options .lc-btn,.lc-fullscreen){background:var(--lc-surface);color:var(--lc-ink);border-color:var(--lc-edge)}
+#lc-app .lc-q::placeholder{color:var(--lc-secondary);opacity:1}
+#lc-app #lc-show .lc-chip[aria-pressed=false]{background:var(--lc-surface);color:var(--lc-ink);border-color:var(--lc-edge)}
+#lc-app #lc-show .lc-chip[aria-pressed=true]{background:color-mix(in srgb,var(--lc-service-fill) 18%,var(--lc-surface));color:var(--lc-ink)}
+html[data-theme~=dark] #lc-app #lc-show .lc-chip[aria-pressed=true]{background:color-mix(in srgb,var(--lc-service-fill) 23%,var(--lc-surface));color:var(--lc-ink)}
+#lc-app #lc-show .lc-chip[aria-pressed=true]::before{color:var(--lc-ink)!important}
+#lc-app :is(.lc-layer-heading,.lc-filter-actions,.lc-panelhead,.lc-panel-header){border-color:var(--lc-edge)}
+#lc-app .atl-x{background:var(--lc-surface);color:var(--lc-ink);border-color:var(--lc-edge)}
+.lc-information .lc-info-panel{background:var(--lc-surface);color:var(--lc-ink);border-color:var(--lc-edge)}
+.lc-information .lc-info-panel>summary,.lc-information .lc-info-panel .w-lead{color:var(--lc-ink)}
+html[data-shade=epaper] #lc-app #lc-show .lc-chip[aria-pressed=true]{background:#eee;color:#111;border-color:#111}
+html[data-shade=epaper] #lc-app #lc-show .lc-chip[aria-pressed=false]{background:#fff;color:#111;border-color:#555}
+/* The existing Appearance widget remains reachable above full-screen drawers. */
+#lc-app:is(:fullscreen,.lc-touch-fullscreen)>.float-controls{position:fixed!important;right:max(12px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:100100!important;visibility:visible!important;pointer-events:auto!important}
+#lc-app:is(:fullscreen,.lc-touch-fullscreen)>.float-controls #darkToggle{display:flex!important;visibility:visible!important;pointer-events:auto!important;min-width:44px;min-height:44px}
+
+/* Finder text sizing follows the existing Appearance control without scaling
+   the map canvas or shrinking touch targets. Virtual row metrics match core JS. */
+#lc-app{--lc-type-scale:var(--rc-text-scale,1);--lc-row-scale:max(1,var(--rc-text-scale,1));font-size:calc(14px * var(--lc-type-scale))}
+#lc-app :is(.lc-q,.lc-sel){font-size:calc(16px * var(--lc-type-scale));line-height:1.35;min-height:44px}
+#lc-app .lc-more-in .lc-sel{font-size:calc(12px * var(--lc-type-scale))}
+#lc-app :is(.lc-btn,.lc-back,.lc-linkbtn,.lc-act,.lc-dir,.lc-plain){font-size:calc(14px * var(--lc-type-scale));min-height:44px}
+#lc-app :is(.lc-favorites-toggle,.lc-favorite-remove){font-size:calc(12px * var(--lc-type-scale));white-space:normal}
+#lc-app .lc-filter-body>h2{font-size:calc(21.6px * var(--lc-type-scale))}
+#lc-app :is(.lc-filter-body>h3,.lc-grp h3,#lc-more>summary){font-size:calc(15.2px * var(--lc-type-scale));line-height:1.4}
+#lc-app #lc-show .lc-chip{height:auto;min-height:72px;grid-template-rows:auto auto}
+#lc-app #lc-show .lc-show-label{font-size:calc(12px * var(--lc-type-scale));line-height:1.3;overflow-wrap:anywhere}
+#lc-app #lc-show .lc-show-count{font-size:calc(11px * var(--lc-type-scale));line-height:1.4}
+#lc-app :is(.lc-small,.lc-src,.lc-prec,.lc-approx-explanation,.lc-layer-heading p,.lc-pop-note,#lc-show+.lc-small,#lc-filter-note){font-size:calc(13px * var(--lc-type-scale));line-height:1.5}
+#lc-app .lc-layer-heading h2{font-size:calc(19.2px * var(--lc-type-scale))}
+#lc-app .lc-layers{font-size:calc(12.5px * var(--lc-type-scale))}
+#lc-app .lc-layers button[role=switch]{font-size:inherit;line-height:1.4;min-height:44px}
+#lc-app .lc-listhead{font-size:calc(17px * var(--lc-type-scale));line-height:1.3}
+#lc-app #lc-list>.lc-row{height:calc(72px * var(--lc-row-scale))!important}
+#lc-app #lc-list .lc-open{height:calc(70px * var(--lc-row-scale));min-height:44px}
+#lc-app .lc-rn{font-size:calc(15.5px * var(--lc-type-scale));line-height:1.3}
+#lc-app .lc-rm{font-size:calc(12.5px * var(--lc-type-scale));line-height:1.3}
+#lc-app .lc-service{font-size:calc(10px * var(--lc-type-scale))}
+#lc-app .lc-ptools{font-size:calc(13.5px * var(--lc-type-scale));line-height:1.4}
+#lc-app .lc-facility-header .lc-cn{font-size:calc(24px * var(--lc-type-scale));line-height:1.2;max-height:none;overflow:visible;-webkit-line-clamp:unset}
+#lc-app .lc-locality{font-size:calc(13.6px * var(--lc-type-scale))}
+#lc-app .lc-expanded-dialog{font-size:calc(18px * var(--lc-type-scale));line-height:1.5}
+#lc-app .lc-addr{font-size:calc(16px * var(--lc-type-scale));line-height:1.5}
+#lc-app :is(.lc-license>p,.lc-phone-published,.lc-confirm-chip,.lc-precision-chip){font-size:calc(12px * var(--lc-type-scale));line-height:1.5}
+#lc-app .lc-panel-actions .lc-btn{font-size:calc(12px * var(--lc-type-scale));white-space:normal;line-height:1.3}
+#lc-app .lc-map-options .lc-btn{font-size:calc(13.6px * var(--lc-type-scale));white-space:normal;line-height:1.3}
+#lc-app .lc-map-options p{font-size:calc(12.8px * var(--lc-type-scale));line-height:1.5}
+#lc-app :is(.lc-near,.lc-search-clear,.lc-favorite,.lc-panel-close,.lc-fullscreen){min-width:44px;min-height:44px}
+.lc-information .lc-info-panel>summary{font-size:calc(16px * var(--rc-text-scale,1))}
+.lc-information .lc-info-panel :is(p,li,.w-lead){font-size:calc(15.2px * var(--rc-text-scale,1))}
+@media(max-width:640px){
+ #lc-app #lc-list>.lc-row{height:calc(148px * var(--lc-row-scale))!important}
+ #lc-app #lc-list .lc-open{height:calc(96px * var(--lc-row-scale))}
+ #lc-app .lc-rn{max-height:calc(40.3px * var(--lc-type-scale));line-height:1.3}
+}
+/* The shortcut header reserves real text-height rows at larger reading sizes. */
+body:has(#lc-app){--lc-shortcut-row:max(44px,calc(44px * var(--rc-text-scale,1)));--lc-title-row:max(36px,calc(36px * var(--rc-text-scale,1)));--lc-hero-height:calc(var(--lc-title-row) + var(--lc-shortcut-row) + 21px)}
+.w-hero.lc-hero>.in{grid-template-rows:var(--lc-title-row) var(--lc-shortcut-row)}
+html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero.lc-hero h1{font-size:calc(24px * var(--rc-text-scale,1))!important;line-height:calc(30px * var(--rc-text-scale,1))!important}
+.lc-quick>span,.lc-quick-chips>.lc-btn{font-size:calc(12px * var(--rc-text-scale,1));line-height:1.25}
+.lc-quick-chips{grid-auto-rows:var(--lc-shortcut-row)}
+@media(min-width:641px) and (max-width:1180px){body:has(#lc-app){--lc-hero-height:calc(var(--lc-title-row) + 2 * var(--lc-shortcut-row) + 27px)}.w-hero.lc-hero>.in{grid-template-rows:var(--lc-title-row) calc(2 * var(--lc-shortcut-row) + 6px)}}
+@media(max-width:640px){body:has(#lc-app){--lc-hero-height:calc(var(--lc-title-row) + 3 * var(--lc-shortcut-row) + 33px)}.w-hero.lc-hero>.in{grid-template-rows:var(--lc-title-row) calc(3 * var(--lc-shortcut-row) + 12px)}}
+@media(max-height:500px) and (orientation:landscape){body:has(#lc-app){--lc-hero-height:max(48px,calc(44px * var(--rc-text-scale,1) + 4px))}.w-hero.lc-hero,.w-hero.lc-hero>.in{height:var(--lc-hero-height)!important;flex-basis:var(--lc-hero-height)!important}html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero.lc-hero h1{font-size:calc(20px * var(--rc-text-scale,1))!important;line-height:1.2!important}#lc-journey-menu{font-size:calc(16px * var(--rc-text-scale,1));min-height:44px}}
+/* Icon-only actions keep deliberate glyph sizes inside unchanged44px targets. */
+#lc-app #lc-search-clear,#lc-app .lc-panel-close{font-size:calc(24px * var(--lc-type-scale));line-height:1;padding:0;min-width:44px;min-height:44px}
+#lc-app .lc-favorite{font-size:calc(25px * var(--lc-type-scale));line-height:1;min-width:44px;min-height:44px}
+#lc-app #lc-fullscreen{font-size:calc(18px * var(--lc-type-scale));line-height:1;min-width:44px;min-height:44px}
+#lc-app #lc-near svg{width:calc(18px * var(--lc-type-scale));height:calc(18px * var(--lc-type-scale))}
+/* Larger reading text gets a full row in narrow drawers instead of splitting
+   service names into isolated letters. All choices remain available by scroll. */
+@container(max-width:360px){html[data-text-size="130"] #lc-app #lc-show{grid-template-columns:minmax(0,1fr)}}

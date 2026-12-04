@@ -24,7 +24,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var el = {
-    q: $("lc-q"), near: $("lc-near"), region: $("lc-region"), prov: $("lc-prov"), muni: $("lc-muni"),
+    q: $("lc-q"), clearSearch: $("lc-search-clear"), near: $("lc-near"), region: $("lc-region"), prov: $("lc-prov"), muni: $("lc-muni"),
     sector: $("lc-sector"), year: $("lc-year"), prec: $("lc-prec"), clear: $("lc-clear"), area: $("lc-area"),
     count: $("lc-count"), live: $("lc-live"), list: $("lc-list"), card: $("lc-card"), panel: $("lc-panel"),
     msg: $("lc-msg"), mapmsg: $("lc-mapmsg"), map: $("lc-map"), print: $("lc-print"), printBtn: $("lc-printbtn"),
@@ -104,7 +104,8 @@
   }
   // History entries for drawers/cards describe presentation, never a new search.
   // Track the leaving entry too: popstate exposes only the arriving state.
-  var currentHistory = history.state, uiHistoryPop = false;
+  var currentHistory = history.state, uiHistoryPop = false, videoHistoryPop = false;
+  document.addEventListener("keydown", function(event) { if (document.querySelector("#vid-lb.open,#rc-appearance:not([hidden])")) event.rcmFrontDialog = true; }, true);
   function isUIHistory(entry) { return !!(entry && (entry.lcDrawer || entry.lcTile || entry.lcExpanded || entry.lcLookup)); }
   ["pushState", "replaceState"].forEach(function(method) {
     var native = history[method];
@@ -121,6 +122,8 @@
     };
   });
   window.addEventListener("popstate", function(event) {
+    videoHistoryPop = !!(currentHistory && currentHistory.vlb);
+    event.rcmVideoPop = videoHistoryPop;
     uiHistoryPop = isUIHistory(currentHistory) || isUIHistory(event.state);
     currentHistory = event.state;
   }, true);
@@ -659,7 +662,7 @@
     if (toggle) { var pop = toggle.closest('.lc-confirm-chip').querySelector('.lc-confirm-popover'); pop.hidden = !pop.hidden; toggle.setAttribute('aria-expanded',String(!pop.hidden)); }
   });
   document.addEventListener('keydown',function(e) {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || document.querySelector("#vid-lb.open,#rc-appearance:not([hidden])")) return;
     var toggle = document.querySelector('.lc-confirm-toggle[aria-expanded="true"]');
     if (toggle) { closeConfirmation(toggle.closest('.lc-confirm-chip'),true); e.preventDefault(); e.stopImmediatePropagation(); }
   },true);
@@ -851,7 +854,7 @@
     return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="' + paths[kind] + '"/></svg>';
   }
   document.addEventListener("keydown", function(e) {
-    if (e.key !== "Escape") return;
+    if (e.key !== "Escape" || document.querySelector("#vid-lb.open,#rc-appearance:not([hidden])")) return;
     var chooser = document.querySelector(".lc-map-choice[open],.lc-more-numbers[open]");
     if (chooser) { chooser.open = false; chooser.querySelector("summary").focus(); e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
@@ -1033,7 +1036,8 @@
   function measureExpanded() {} // Details never change index geometry.
   var listDirty = false, rowNodes = new Map();
   var stats = window.__lcStats = {list:0, setData:0, setFilter:0, duringMove:0};
-  var rowHeight = innerWidth <= 640 ? 148 : 72, overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
+  function listRowHeight() { return (innerWidth <= 640 ? 148 : 72) * Math.max(1, Number(document.documentElement.getAttribute("data-text-size") || 100) / 100); }
+  var rowHeight = listRowHeight(), overscan = Math.ceil(192 / rowHeight), listStart = -1, listEnd = -1;
   var listScroll = el.list.parentElement, scrollViewport = listScroll.clientHeight;
   var windowVersion = 0;
   function renderWindow(force) {
@@ -1159,7 +1163,9 @@
   }
 
   var renderedIds = "";
+  function syncSearchClear() { if (el.clearSearch) el.clearSearch.hidden = !el.q.value.length; }
   function renderList(note) {
+    syncSearchClear();
     var res = state.results;
     var parts = [];
     if (state.q) parts.push("matching “" + state.q + "”");
@@ -1243,8 +1249,8 @@
 
   var cardModule = window.RCMLocatorCard ? window.RCMLocatorCard(cardContext) : null, cardLoading = null, pendingCard = 0;
   function refreshToolLayout() {
-    var nextRowHeight = innerWidth <= 640 ? 148 : 72;
-    if (rowHeight !== nextRowHeight) { rowHeight = nextRowHeight; listStart = listEnd = -1; renderList(); }
+    var nextRowHeight = listRowHeight();
+    if (rowHeight !== nextRowHeight) { rowHeight = nextRowHeight; overscan = Math.ceil(192 / rowHeight); listStart = listEnd = -1; renderList(); refreshListViewport(); }
     var portrait = innerWidth <= 1180 && innerHeight > innerWidth;
     app.classList.toggle("lc-portrait-tablet", portrait);
     var legend = $("lc-pop-map-legend");
@@ -1263,14 +1269,51 @@
       var mode = (innerWidth <= 640 ? "phone" : innerWidth < 820 ? "narrow" : innerWidth <= 1180 ? "tablet" : "desktop") + (innerHeight > innerWidth ? "-portrait" : "-landscape");
       if (force === true || mode !== last) { last = mode; refreshToolLayout(); }
     }
+    document.addEventListener("rc-textsizechange", function() { layout(true); });
     window.addEventListener("orientationchange", function() { layout(true); });
     window.addEventListener("resize", function() { layout(); });
     if (window.visualViewport) window.visualViewport.addEventListener("resize", function() { layout(true); });
     var touchFullscreen = navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches;
     function fullscreenOn() { return document.fullscreenElement === app || app.classList.contains("lc-touch-fullscreen"); }
+    var appearanceMoves = [];
+    function adoptAppearance(node) {
+      if (!node || app.contains(node) || !node.parentNode) return;
+      var anchor = document.createComment("Finder fullscreen appearance position"), parent = node.parentNode, focused = document.activeElement;
+      parent.insertBefore(anchor, node); appearanceMoves.push({node:node, anchor:anchor, parent:parent}); app.appendChild(node);
+      var target = node.contains(focused) ? focused : node.id === "rc-appearance" && !node.hidden ? node.querySelector('[data-rc-theme][aria-checked="true"]') : null;
+      if (target) target.focus({preventScroll:true});
+    }
+    function syncFullscreenAppearance() {
+      if (fullscreenOn()) {
+        var trigger = $("darkToggle"), wrapper = trigger && trigger.closest(".float-controls");
+        adoptAppearance(wrapper || trigger); adoptAppearance($("rc-appearance"));
+      } else {
+        var focused = document.activeElement;
+        appearanceMoves.splice(0).reverse().forEach(function(entry) {
+          if (entry.anchor.parentNode) entry.anchor.replaceWith(entry.node);
+          else if (entry.parent.isConnected) entry.parent.appendChild(entry.node);
+        });
+        if (focused && focused.isConnected && focused !== document.activeElement) focused.focus({preventScroll:true});
+      }
+    }
+    // The shared appearance engine creates its popover on first use.
+    new MutationObserver(function() { if (fullscreenOn()) syncFullscreenAppearance(); }).observe(document.body, {childList:true});
+    document.addEventListener("keydown", function(e) {
+      var panel = $("rc-appearance");
+      if (!fullscreenOn() || !panel || panel.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); var close = panel.querySelector("[data-rc-close]"); if (close) close.click(); }
+      else if (e.key === "Tab" && panel.contains(document.activeElement)) {
+        var nodes = Array.from(panel.querySelectorAll("button,[href],[tabindex]")).filter(function(node) { return !node.disabled && node.tabIndex >= 0 && !node.closest("[hidden]"); });
+        var first = nodes[0], last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        e.stopImmediatePropagation();
+      }
+    }, true);
     function syncFullscreen() {
       var button = $("lc-fullscreen"), on = fullscreenOn();
       if (button) { button.setAttribute("aria-pressed", String(on)); button.setAttribute("aria-label", on ? "Exit full screen" : "Enter full screen"); }
+      syncFullscreenAppearance();
       layout(true);
     }
     function setTouchFullscreen(on) {
@@ -2193,9 +2236,17 @@
     var intro = document.querySelector(".lc-intro"); if (intro) intro.open = false;
     var qT = null;
     el.q.addEventListener("input", function () {
+      syncSearchClear();
       clearTimeout(qT);
       qT = setTimeout(function () { state.q = el.q.value.trim(); loadIndexes(); if (state.selected) closeCard(); update(); }, 150);
     });
+    if (el.clearSearch) el.clearSearch.addEventListener("click", function() {
+      clearTimeout(qT); qT = null;
+      if (state.selected) closeCard();
+      state.q = ""; el.q.value = ""; syncSearchClear();
+      update(); el.q.focus({preventScroll:true});
+    });
+    syncSearchClear();
     el.q.form && el.q.form.addEventListener("submit", function (e) { e.preventDefault(); state.q = el.q.value.trim(); loadIndexes(); update(); el.listhead.focus(); });
     el.region.addEventListener("change", function () { state.region = el.region.value; refreshSelects(); update(); });
     el.prov.addEventListener("change", function () { state.prov = el.prov.value; refreshSelects(); update(); });
@@ -2252,6 +2303,7 @@
     });
     el.list.addEventListener("mouseleave", function () { if (!state.selected) { hoverId = null; highlight(null, false); } });
     document.addEventListener("keydown", function (e) {
+      if (e.rcmFrontDialog || document.querySelector("#vid-lb.open,#rc-appearance:not([hidden])")) return;
       if (e.key === "Escape" && state.selected) {
         if (detailsExpanded) collapseExpanded(); else closeCard();
       }
@@ -2267,6 +2319,7 @@
       }
     });
     window.addEventListener("popstate", function () {
+      if (videoHistoryPop) return;
       var m = /[?&]c=([a-zA-Z0-9_-]+)/.exec(location.search);
       if ((detailsExpanded || pendingExpandClose) && uiHistoryPop) {
         pendingExpandClose = false;
