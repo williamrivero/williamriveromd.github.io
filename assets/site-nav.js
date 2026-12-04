@@ -604,7 +604,7 @@
     ["/guides/?for=technicians", "Renal Technicians", "#f2a36b"], ["/guides/?for=physicians", "Physicians", "#8fb0e8"],
     ["/guides/?for=dietitians", "Dietitians", "#7fd39a"]];
   // Journal Club (Dr. Rivero, Nov 30 2026): anchors on the Journal Club landing page
-  var JOURNAL_LINKS = [["/journal-club/#latest", "Latest appraisals", "#c9a3e8"], ["/journal-club/#appraise", "Appraise it yourself", "#b9a3e3"],
+  var JOURNAL_LINKS = [["/journal-club/reading-the-numbers", "Reading the Numbers", "#7fd3da"], ["/journal-club/#latest", "Latest appraisals", "#c9a3e8"], ["/journal-club/#appraise", "Appraise it yourself", "#b9a3e3"],
     ["/journal-club/#method", "How we appraise", "#b9a3e3"], ["/journal-club/#verdicts", "Verdict labels", "#ecd08a"]];
   // Handouts (Dr. Rivero, Dec 1 2026): categories of the Handouts landing page (/downloads/?cat=<key>)
   var HANDOUT_LINKS = [["/downloads/?cat=diet", "Diet & nutrition", "#ecd08a"], ["/downloads/?cat=dialysis", "Dialysis", "#5ec2c6"],

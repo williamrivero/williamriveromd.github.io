@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','ipoh4gk iw6c9ut ic6e6tr ilykkwb i88ves3 i1ajbgl i54h0fo ihu2uxd jwvn5j4 j6z7rhe joa4zqd js9w7ak jup97ys jaxsqks j9mozki jn30eey j5rwk4h');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','ipoh4gk iw6c9ut ic6e6tr ilykkwb i88ves3 i1ajbgl ihu2uxd i54h0fo jwvn5j4 j6z7rhe joa4zqd js9w7ak jup97ys jaxsqks j9mozki jn30eey j5rwk4h');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.e479ccb534.js" defer></script>
@@ -161,70 +161,6 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
 </style>
 <style id="jc-va-css">.jc-va{margin:18px 0 6px}.jc-va .jc-va-lbl{margin:0 0 8px;font:600 11.5px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#1a6b72}html[data-theme~="dark"] .jc-va .jc-va-lbl{color:#c9b6f2}.jc-va picture{display:block}.jc-va img{display:block;width:100%;max-width:100%;height:auto}.jc-va-dl{display:inline-block;margin-top:6px;font:600 13.5px Inter,system-ui,sans-serif;color:#1a6b72;text-decoration:underline;text-underline-offset:3px}html[data-theme~="dark"] .jc-va-dl{color:#8fd3d6}@media print{.jc-va-dl{display:none}}</style>
 <style id="jc-adt-css">.jc-adt{margin:16px 0 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}.jc-adt>summary{cursor:pointer;list-style:none;padding:12px 16px;font:800 14px/1.3 Inter,system-ui,sans-serif;color:var(--purple,#4B3280)}.jc-adt>summary::-webkit-details-marker{display:none}.jc-adt>summary::before{content:"\25B8";display:inline-block;margin-right:8px;transition:transform .15s}.jc-adt[open]>summary::before{transform:rotate(90deg)}.jc-adt dl{margin:0;padding:0 16px 14px}.jc-adt dt{font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5b6475);margin-top:10px}.jc-adt dd{margin:3px 0 0;font-size:15px}html[data-theme~="dark"] .jc-adt>summary{color:#c9b6f2}@media print{.jc-adt{border:0}}</style>
-<style id="jc-lb-css">
-.jc-fig img{cursor:zoom-in;}
-.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
-.jc-fig .fig-abbrevs{display:none;}
-#img-lb.lb-overlay {
-display: none; position: fixed; inset: 0;
-background: rgba(0,0,0,.93); z-index: 9500;
-flex-direction: column; align-items: center; justify-content: center;
-padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
-}
-#img-lb.lb-overlay.open { display: flex; }
-.lb-body {
-display: flex; flex-direction: column; align-items: center;
-max-width: min(95vw, 1280px); cursor: default;
-}
-.lb-img {
-max-width: 100%; max-height: 72vh; border-radius: 8px;
-object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
-cursor: zoom-in; display: block;
-}
-.lb-caption-panel {
-width: 100%; background: rgba(255,255,255,.07);
-border: 1px solid rgba(255,255,255,.13); border-top: none;
-border-radius: 0 0 8px 8px; padding: 14px 18px;
-}
-.lb-desc {
-color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
-margin: 0 0 10px; font-style: italic;
-}
-.lb-desc:last-child { margin-bottom: 0; }
-.lb-abbrevs {
-display: grid; grid-template-columns: auto 1fr;
-column-gap: 12px; row-gap: 3px; margin: 0;
-border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
-}
-.lb-abbrevs dt {
-color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
-font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.lb-abbrevs dd {
-color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
-}
-.lb-close {
-position: fixed; top: 16px; right: 20px;
-color: #fff; font-size: 24px; line-height: 1;
-background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
-border-radius: 50%; width: 40px; height: 40px;
-display: flex; align-items: center; justify-content: center;
-cursor: pointer; transition: background .15s; z-index: 9501;
-}
-.lb-close:hover { background: rgba(255,255,255,.28); }
-.lb-hint {
-margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
-pointer-events: none; text-align: center; letter-spacing: .02em;
-}
-@media (max-width: 600px) {
-.lb-img { max-height: 58vh; }
-.lb-hint { white-space: normal; font-size: 10px; }
-}
-@media print { #img-lb.lb-overlay { display: none !important; } }
-#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
-#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
-#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
-</style>
 <!-- JC-TOOLS-HEAD-START -->
 <script>(function(){try{if(!('speechSynthesis' in window))document.documentElement.classList.add('jc-no-tts')}catch(e){}})()</script>
 <noscript><style>.a-hero .in .hero-meta{padding-bottom:0!important}.jcv,.jcs-pill,.jcs-field{display:none!important}</style></noscript>
@@ -342,11 +278,75 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 .a-main p.ref.jc-about{border-top:0;padding-top:0;margin-top:14px;}
 </style>
 <!-- JC-TOOLS-HEAD-END -->
+<style id="jc-lb-css">
+.jc-fig img{cursor:zoom-in;}
+.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
+.jc-fig .fig-abbrevs{display:none;}
+#img-lb.lb-overlay {
+display: none; position: fixed; inset: 0;
+background: rgba(0,0,0,.93); z-index: 9500;
+flex-direction: column; align-items: center; justify-content: center;
+padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
+}
+#img-lb.lb-overlay.open { display: flex; }
+.lb-body {
+display: flex; flex-direction: column; align-items: center;
+max-width: min(95vw, 1280px); cursor: default;
+}
+.lb-img {
+max-width: 100%; max-height: 72vh; border-radius: 8px;
+object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
+cursor: zoom-in; display: block;
+}
+.lb-caption-panel {
+width: 100%; background: rgba(255,255,255,.07);
+border: 1px solid rgba(255,255,255,.13); border-top: none;
+border-radius: 0 0 8px 8px; padding: 14px 18px;
+}
+.lb-desc {
+color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
+margin: 0 0 10px; font-style: italic;
+}
+.lb-desc:last-child { margin-bottom: 0; }
+.lb-abbrevs {
+display: grid; grid-template-columns: auto 1fr;
+column-gap: 12px; row-gap: 3px; margin: 0;
+border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
+}
+.lb-abbrevs dt {
+color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
+font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.lb-abbrevs dd {
+color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
+}
+.lb-close {
+position: fixed; top: 16px; right: 20px;
+color: #fff; font-size: 24px; line-height: 1;
+background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
+border-radius: 50%; width: 40px; height: 40px;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; transition: background .15s; z-index: 9501;
+}
+.lb-close:hover { background: rgba(255,255,255,.28); }
+.lb-hint {
+margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
+pointer-events: none; text-align: center; letter-spacing: .02em;
+}
+@media (max-width: 600px) {
+.lb-img { max-height: 58vh; }
+.lb-hint { white-space: normal; font-size: 10px; }
+}
+@media print { #img-lb.lb-overlay { display: none !important; } }
+#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
+#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
+#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
+</style>
 </head>
 <body>
 <header class="site-header">
   <a href="/" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/normal-kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators.html">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.9f4be86891.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/normal-kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators.html">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.7f261ec18d.js"></script>
 </header>
 
 <section class="a-hero hero"><div class="in">
@@ -473,8 +473,27 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 </section>
 
 <!-- JC-GLOSSARY-START -->
-<section class="glossary-section" aria-label="Glossary and abbreviations"><details class="glossary-acc"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Glossary &amp; abbreviations</span><span class="jc-gl-n">30 terms used in this appraisal</span></summary><div class="jc-gl-body"><h4>Abbreviations</h4><dl><dt>C1, C2</dt><dd>Oxford MEST-C crescent scores: crescents in fewer than 25% of glomeruli (C1) or in 25% or more (C2).</dd><dt>CC BY-NC-ND</dt><dd>Creative Commons Attribution-NonCommercial-NoDerivatives license: the article may be shared with credit, but not for commercial use and not in an altered form.</dd><dt>CI</dt><dd>Confidence interval: the range of values that fit the data reasonably well. A wide 95% CI means the estimate is imprecise.</dd><dt>DOI</dt><dd>Digital Object Identifier: a permanent link to a published article.</dd><dt>E1</dt><dd>Oxford MEST-C score for endocapillary hypercellularity: present.</dd><dt>eGFR</dt><dd>Estimated glomerular filtration rate, calculated from blood creatinine, cystatin C or both.</dd><dt>GRADE</dt><dd>Grading of Recommendations Assessment, Development and Evaluation: a system for rating how certain the evidence is (high, moderate, low or very low).</dd><dt>IgA</dt><dd>Immunoglobulin A, a type of antibody. In IgA nephropathy it deposits in the glomeruli.</dd><dt>M1</dt><dd>Oxford MEST-C score for mesangial hypercellularity: present.</dd><dt>MEST-C</dt><dd>The Oxford classification of IgA nephropathy biopsies: mesangial (M) and endocapillary (E) hypercellularity, segmental sclerosis (S), tubular atrophy/interstitial fibrosis (T) and crescents (C).</dd><dt>OR</dt><dd>Odds ratio: how much the odds of an outcome change with an exposure. A value of 1.0 means no difference.</dd></dl><h4>Terms</h4><dl><dt>Certainty of evidence</dt><dd>How confident we can be that an estimate is close to the true effect: high, moderate, low or very low.</dd><dt>Cohort study</dt><dd>A study that follows a defined group of people over time and compares those with and without an exposure. A retrospective cohort looks back at existing records; a prospective cohort follows people forward.</dd><dt>Confounding</dt><dd>When a third factor linked to both the exposure and the outcome creates or hides an association. Residual confounding is what remains after adjustment.</dd><dt>Creatinine</dt><dd>A waste product of muscle, filtered by the kidneys; its blood level is used to estimate GFR.</dd><dt>Crescents</dt><dd>Crescent-shaped piles of cells in the space around a glomerulus, a sign of severe active injury.</dd><dt>Endocapillary hypercellularity</dt><dd>Too many cells inside the glomerular capillaries, usually inflammatory cells.</dd><dt>Glomerular basement membrane</dt><dd>The filter layer of the glomerular capillary wall.</dd><dt>Hemoglobinuria</dt><dd>Hemoglobin in the urine, from intact red cells or from cells that have burst.</dd><dt>Immunosuppression</dt><dd>Treatment that dampens the immune system.</dd><dt>Mesangial hypercellularity</dt><dd>Too many cells in the mesangium, the supporting tissue at the center of the glomerulus.</dd><dt>Microscopic hematuria</dt><dd>Red blood cells seen in urine under the microscope but not visible to the eye.</dd><dt>Myoglobinuria</dt><dd>Myoglobin, a muscle protein, in the urine; it also turns the dipstick blood pad positive.</dd><dt>Open access</dt><dd>Free to read online, under a license that allows sharing.</dd><dt>Peroxidase reaction</dt><dd>The chemical reaction on the dipstick pad that changes color in the presence of heme.</dd><dt>Protein-to-creatinine ratio</dt><dd>A spot urine test that estimates daily protein loss.</dd><dt>Segmental sclerosis</dt><dd>Scarring of part of a glomerulus.</dd><dt>Tubular atrophy and interstitial fibrosis</dt><dd>Shrunken tubules and scar tissue between them: chronic, mostly irreversible damage.</dd><dt>Unadjusted analysis</dt><dd>An analysis that does not account for other factors that could explain the association.</dd><dt>Urine dipstick</dt><dd>A paper strip with chemical pads that change color with blood, protein and other substances in urine.</dd></dl></div></details></section>
+<section class="glossary-section" aria-label="Glossary and abbreviations"><details class="glossary-acc"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Glossary &amp; abbreviations</span><span class="jc-gl-n">26 terms used in this appraisal</span></summary><div class="jc-gl-body"><h4>Abbreviations</h4><dl><dt>C1, C2</dt><dd>Oxford MEST-C crescent scores: crescents in fewer than 25% of glomeruli (C1) or in 25% or more (C2).</dd><dt>CC BY-NC-ND</dt><dd>Creative Commons Attribution-NonCommercial-NoDerivatives license: the article may be shared with credit, but not for commercial use and not in an altered form.</dd><dt>CI</dt><dd>Confidence interval: the range of values that fit the data reasonably well. A wide 95% CI means the estimate is imprecise.</dd><dt>DOI</dt><dd>Digital Object Identifier: a permanent link to a published article.</dd><dt>E1</dt><dd>Oxford MEST-C score for endocapillary hypercellularity: present.</dd><dt>eGFR</dt><dd>Estimated glomerular filtration rate, calculated from blood creatinine, cystatin C or both.</dd><dt>GRADE</dt><dd>Grading of Recommendations Assessment, Development and Evaluation: a system for rating how certain the evidence is (high, moderate, low or very low).</dd><dt>IgA</dt><dd>Immunoglobulin A, a type of antibody. In IgA nephropathy it deposits in the glomeruli.</dd><dt>M1</dt><dd>Oxford MEST-C score for mesangial hypercellularity: present.</dd><dt>MEST-C</dt><dd>The Oxford classification of IgA nephropathy biopsies: mesangial (M) and endocapillary (E) hypercellularity, segmental sclerosis (S), tubular atrophy/interstitial fibrosis (T) and crescents (C).</dd><dt>OR</dt><dd>Odds ratio: how much the odds of an outcome change with an exposure. A value of 1.0 means no difference.</dd></dl><h4>Terms</h4><dl><dt>Creatinine</dt><dd>A waste product of muscle, filtered by the kidneys; its blood level is used to estimate GFR.</dd><dt>Crescents</dt><dd>Crescent-shaped piles of cells in the space around a glomerulus, a sign of severe active injury.</dd><dt>Endocapillary hypercellularity</dt><dd>Too many cells inside the glomerular capillaries, usually inflammatory cells.</dd><dt>Glomerular basement membrane</dt><dd>The filter layer of the glomerular capillary wall.</dd><dt>Hemoglobinuria</dt><dd>Hemoglobin in the urine, from intact red cells or from cells that have burst.</dd><dt>Immunosuppression</dt><dd>Treatment that dampens the immune system.</dd><dt>Mesangial hypercellularity</dt><dd>Too many cells in the mesangium, the supporting tissue at the center of the glomerulus.</dd><dt>Microscopic hematuria</dt><dd>Red blood cells seen in urine under the microscope but not visible to the eye.</dd><dt>Myoglobinuria</dt><dd>Myoglobin, a muscle protein, in the urine; it also turns the dipstick blood pad positive.</dd><dt>Open access</dt><dd>Free to read online, under a license that allows sharing.</dd><dt>Peroxidase reaction</dt><dd>The chemical reaction on the dipstick pad that changes color in the presence of heme.</dd><dt>Protein-to-creatinine ratio</dt><dd>A spot urine test that estimates daily protein loss.</dd><dt>Segmental sclerosis</dt><dd>Scarring of part of a glomerulus.</dd><dt>Tubular atrophy and interstitial fibrosis</dt><dd>Shrunken tubules and scar tissue between them: chronic, mostly irreversible damage.</dd><dt>Urine dipstick</dt><dd>A paper strip with chemical pads that change color with blood, protein and other substances in urine.</dd></dl></div></details></section>
 <!-- JC-GLOSSARY-END -->
+<!-- JC-NUMBERS-START -->
+<style>
+.jc-numbers{margin:28px 0;scroll-margin-top:72px;}
+.jc-numbers details{border:1px solid var(--border);border-radius:12px;background:var(--card);}
+.jc-numbers summary{padding:15px 20px;cursor:pointer;font-weight:700;}
+.jc-numbers-body{padding:4px 20px 18px;}
+.jc-numbers-body dl{margin:0;}
+.jc-numbers-body dt{font-weight:800;color:var(--text);margin:20px 0 6px;scroll-margin-top:80px;}
+.jc-numbers-body dd{margin:0 0 20px;}
+.jc-numbers-body p,.rcm-pane .jc-numbers-body p{font-size:14px;line-height:1.6;margin:0 0 8px;}
+.jc-number-card{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:18px 20px;margin:16px 0;break-inside:avoid;scroll-margin-top:80px;}
+.a-main .jc-number-card h3{margin:0 0 12px;}
+.a-main .jc-number-card p{font-size:16px;margin:0 0 10px;}
+.jc-number-card p:last-child{margin-bottom:0;}
+.jc-number-index{display:flex;flex-wrap:wrap;gap:8px 16px;margin:16px 0 24px;}
+.jc-number-index a{font-size:14px;}
+@media print{html.rcm-rail-on .jc-numbers{display:block!important;}.jc-numbers details>div{display:block!important;}.jc-number-card{background:#fff;color:#000;box-shadow:none;}.jc-number-card p,.jc-number-card h3{color:#000!important;}.jc-number-index{display:none;}}
+</style><section class="jc-numbers" aria-label="Reading the Numbers"><details><summary>Reading the Numbers · 15 terms used in this appraisal</summary><div class="jc-numbers-body"><p>Statistical terms in this appraisal. <a href="/journal-club/reading-the-numbers">Show all →</a></p><dl><dt id="numbers-certainty-of-evidence" data-stats-pattern="certainty of evidence" data-stats-forms="[]">Certainty of evidence</dt><dd><p><strong>What it means.</strong> The degree of confidence in an estimate or conclusion for a specified outcome.</p><p><strong>Why it matters.</strong> It reflects limitations beyond sampling uncertainty.</p><p><strong>How to read it.</strong> Read the reasons and distinguish formal assessment from editorial judgment.</p><p><strong>Watch out.</strong> A certainty label should not be transferred to every claim about an intervention.</p><a href="/journal-club/reading-the-numbers#certainty-of-evidence">Full reference →</a></dd><dt id="numbers-cohort-study" data-stats-pattern="(?:\bcohorts?\b)|(?:\bcohort\b)" data-stats-forms="[]">Cohort study</dt><dd><p><strong>What it means.</strong> A study following a defined group to relate characteristics or exposures to later outcomes.</p><p><strong>Why it matters.</strong> Exposure groups may differ for reasons other than the exposure.</p><p><strong>How to read it.</strong> Read selection, follow-up and confounding control.</p><p><strong>Watch out.</strong> A large cohort does not establish causation by size alone.</p><a href="/journal-club/reading-the-numbers#cohort-study">Full reference →</a></dd><dt id="numbers-confidence-interval-ci" data-stats-pattern="confidence intervals?" data-stats-forms="[&quot;CI&quot;, &quot;CIs&quot;]">Confidence interval (CI)</dt><dd><p><strong>What it means.</strong> A range produced by a method designed to cover the true parameter at a stated frequency over repeated samples under its assumptions.</p><p><strong>Why it matters.</strong> It describes statistical uncertainty around an estimate.</p><p><strong>How to read it.</strong> Consider the effects inside the interval and whether they would change your decision.</p><p><strong>Watch out.</strong> It does not assign a probability to the fixed true value or account for all bias.</p><a href="/journal-club/reading-the-numbers#confidence-interval-ci">Full reference →</a></dd><dt id="numbers-confounding" data-stats-pattern="\bconfound(?:ing|ed|ers?)\b" data-stats-forms="[]">Confounding</dt><dd><p><strong>What it means.</strong> Distortion of an exposure-outcome relationship by other factors associated with both.</p><p><strong>Why it matters.</strong> It can create, conceal or change an apparent effect.</p><p><strong>How to read it.</strong> Ask which common causes were measured and controlled.</p><p><strong>Watch out.</strong> Statistical adjustment cannot remove every source of confounding.</p><a href="/journal-club/reading-the-numbers#confounding">Full reference →</a></dd><dt id="numbers-grade-certainty" data-stats-pattern="\bGRADE\b" data-stats-forms="[]">GRADE certainty</dt><dd><p><strong>What it means.</strong> Grading of Recommendations Assessment, Development and Evaluation is a framework for judging certainty in a body of evidence for each outcome.</p><p><strong>Why it matters.</strong> It makes concerns about bias, consistency, directness, precision and publication explicit.</p><p><strong>How to read it.</strong> Distinguish a formal assessment from an editorial judgment informed by the domains.</p><p><strong>Watch out.</strong> Certainty of evidence is not the same as recommendation strength.</p><a href="/journal-club/reading-the-numbers#grade-certainty">Full reference →</a></dd><dt id="numbers-imprecision" data-stats-pattern="\bimprecis\w*" data-stats-forms="[]">Imprecision</dt><dd><p><strong>What it means.</strong> Uncertainty large enough to leave meaningfully different effects compatible with the data.</p><p><strong>Why it matters.</strong> It can prevent a useful conclusion even when the point estimate looks favorable.</p><p><strong>How to read it.</strong> Ask whether the interval includes effects that would change your decision.</p><p><strong>Watch out.</strong> A nonsignificant result can still include important benefit and harm.</p><a href="/journal-club/reading-the-numbers#imprecision">Full reference →</a></dd><dt id="numbers-inconsistency" data-stats-pattern="\binconsisten\w*" data-stats-forms="[]">Inconsistency</dt><dd><p><strong>What it means.</strong> Unexplained differences in results across studies addressing a similar question.</p><p><strong>Why it matters.</strong> It can reduce confidence in a single summary conclusion.</p><p><strong>How to read it.</strong> Compare directions, magnitudes and reasons for differing findings.</p><p><strong>Watch out.</strong> Different significance labels alone do not establish inconsistency.</p><a href="/journal-club/reading-the-numbers#inconsistency">Full reference →</a></dd><dt id="numbers-indirectness" data-stats-pattern="\bindirect(?:ness)?\b" data-stats-forms="[]">Indirectness</dt><dd><p><strong>What it means.</strong> A mismatch between the evidence and the population, intervention, comparison or outcome of interest.</p><p><strong>Why it matters.</strong> It limits how directly a finding answers the clinical question.</p><p><strong>How to read it.</strong> Name exactly what must be extrapolated.</p><p><strong>Watch out.</strong> A plausible mechanism does not remove the mismatch.</p><a href="/journal-club/reading-the-numbers#indirectness">Full reference →</a></dd><dt id="numbers-multicenter-study" data-stats-pattern="multi[- ]center" data-stats-forms="[]">Multicenter study</dt><dd><p><strong>What it means.</strong> A study conducted at more than one center.</p><p><strong>Why it matters.</strong> Multiple settings can broaden experience but introduce differences in care.</p><p><strong>How to read it.</strong> Check center selection and representation.</p><p><strong>Watch out.</strong> More centers do not ensure local applicability.</p><a href="/journal-club/reading-the-numbers#multicenter-study">Full reference →</a></dd><dt id="numbers-observational-study" data-stats-pattern="\bobservational\b" data-stats-forms="[]">Observational study</dt><dd><p><strong>What it means.</strong> A study in which investigators observe exposures rather than assign them by randomization.</p><p><strong>Why it matters.</strong> Treatment choice and patient differences can shape associations.</p><p><strong>How to read it.</strong> Look for alternative explanations and the limits of adjustment.</p><p><strong>Watch out.</strong> An adjusted association is not automatically a causal effect.</p><a href="/journal-club/reading-the-numbers#observational-study">Full reference →</a></dd><dt id="numbers-odds-ratio-or" data-stats-pattern="odds ratio" data-stats-forms="[&quot;OR&quot;]">Odds ratio (OR)</dt><dd><p><strong>What it means.</strong> The odds of an outcome in one group divided by the odds in another.</p><p><strong>Why it matters.</strong> It is a relative effect measure on the odds scale.</p><p><strong>How to read it.</strong> Check whether the outcome is common before interpreting its size.</p><p><strong>Watch out.</strong> For common outcomes it can appear farther from no association than the risk ratio.</p><a href="/journal-club/reading-the-numbers#odds-ratio-or">Full reference →</a></dd><dt id="numbers-publication-bias" data-stats-pattern="publication bias" data-stats-forms="[]">Publication bias</dt><dd><p><strong>What it means.</strong> Distortion because publication or availability depends on study findings.</p><p><strong>Why it matters.</strong> The visible evidence can overstate benefits or miss harms.</p><p><strong>How to read it.</strong> Look for registries, unpublished results and selective availability.</p><p><strong>Watch out.</strong> A symmetric funnel plot cannot rule it out.</p><a href="/journal-club/reading-the-numbers#publication-bias">Full reference →</a></dd><dt id="numbers-retrospective-study" data-stats-pattern="\bretrospective\b" data-stats-forms="[]">Retrospective study</dt><dd><p><strong>What it means.</strong> A study using existing records to reconstruct exposures and outcomes.</p><p><strong>Why it matters.</strong> Available records may incompletely measure key factors.</p><p><strong>How to read it.</strong> Check when variables were recorded and how missing information was handled.</p><p><strong>Watch out.</strong> Recorded data are not necessarily accurate or complete.</p><a href="/journal-club/reading-the-numbers#retrospective-study">Full reference →</a></dd><dt id="numbers-risk-of-bias" data-stats-pattern="risk of bias" data-stats-forms="[]">Risk of bias</dt><dd><p><strong>What it means.</strong> The potential for systematic errors in study design, conduct or analysis to distort a result.</p><p><strong>Why it matters.</strong> It affects whether the estimate can be trusted.</p><p><strong>How to read it.</strong> Assess the specific outcome and relevant bias domains.</p><p><strong>Watch out.</strong> Precision and sample size do not compensate for systematic error.</p><a href="/journal-club/reading-the-numbers#risk-of-bias">Full reference →</a></dd><dt id="numbers-robins-e" data-stats-pattern="\bROBINS-(?:E|I/E)\b" data-stats-forms="[]">ROBINS-E</dt><dd><p><strong>What it means.</strong> Risk Of Bias In Non-randomized Studies of Exposures is a tool for assessing bias in exposure-effect studies.</p><p><strong>Why it matters.</strong> It aligns appraisal with an exposure question.</p><p><strong>How to read it.</strong> Check the exposure, causal contrast and confounding assumptions.</p><p><strong>Watch out.</strong> An exposure tool should not be treated as a generic quality score.</p><a href="/journal-club/reading-the-numbers#robins-e">Full reference →</a></dd></dl></div></details></section>
+<!-- JC-NUMBERS-END -->
   <div class="ref-section jc-refs" id="source"><h2 class="jc-refs-h">Source</h2><ol><li>Vargas-Brochero, M. J., Cara, A., Angioi, A., Lepori, N., Fenoglio, R., Bertinetto, F., Juanet, C., Aguayo, P. A., Cassi, H. V., Laxamana, T., Zand, L., Hernandez, L. H., Sethi, S., Crowson, C. S., Sciascia, S., Gutiérrez, E., Sevillano, Á., Andrade, L., Coppo, R., ... Fervenza, F. C. (2026). A multi-center cohort study evaluated hemoglobinuria as a marker of inflammation in IgA nephropathy. <em>Kidney International</em>, <em>110</em>(6), 1493–1503. <a href="https://doi.org/10.1016/j.kint.2026.07.021">https://doi.org/10.1016/j.kint.2026.07.021</a> (The authors declared no competing interests.)</li></ol></div>
   <p class="ref jc-about"><b>About this appraisal.</b> Summarized in our own words for education; read the original for full methods and supplementary data. This is not medical advice, and no medicine or treatment should be started, stopped or changed without your doctor. <b>About the pictures.</b> The illustrations here are our own. We do not copy the journal's figures, tables or visual abstract; to see them, open the article from the DOI above.</p>
   <a class="back" href="./">← All Journal Club appraisals</a>
@@ -486,8 +505,8 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 <script defer src="/assets/share-buttons.js"></script>
 <script defer src="/assets/image-lightbox.js?v=20261202-calm"></script>
 <!-- JC-TOOLS-START -->
-<script defer src="/assets/guide-rail.fc5649b680.js"></script>
-<script defer src="/assets/academy-glossary.fc683efffe.js"></script>
+<script defer src="/assets/guide-rail.1e44d13269.js"></script>
+<script defer src="/assets/academy-glossary.df61def9bf.js"></script>
 <script defer src="/assets/journal-club-notes.5b94a4c1f8.js"></script>
 <script defer src="/assets/academy-focus.5eb206bfae.js"></script>
 <script defer src="/assets/journal-club-listen.bbfb5e4d01.js"></script>

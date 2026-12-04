@@ -36,6 +36,7 @@
 
   var I = {
     refs: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/>',
+    numbers: '<path d="M5 4v16M19 4v16M2 9h20M2 15h20"/>',
     gloss: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
     summ: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M8 11h8M8 15h6"/>',
     gfx: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
@@ -84,6 +85,7 @@
     '.rcm-close:hover,.rcm-close:focus-visible{background:rgba(15,23,42,.07);outline:none;}',
     '.rcm-pane{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 22px 28px;font-size:13.5px;line-height:1.7;color:var(--text-mid,#3d4a5c);}',
     '.rcm-pane[hidden]{display:none;}',
+    '@media screen and (min-width:1024px){body:has(.jc-numbers):has(.rcm-drawer.is-open) .rcm-fw{visibility:hidden!important;}}',
     '.rcm-pane-title{font:700 15px/1.3 Inter,system-ui,sans-serif;color:var(--text,#1e2a38);margin:0 0 4px;}',
     '.rcm-pane-sub{font-size:12px;color:var(--text-muted,#5b6678);margin:0 0 12px;}',
     '.rcm-pane ol{margin:0!important;padding:0 0 0 22px!important;font-size:13px!important;line-height:1.65!important;}',
@@ -125,7 +127,7 @@
     'html[data-theme="dark"] .rcm-close,body.dark-mode .rcm-close{background:#141d2b!important;box-shadow:-8px 0 8px #141d2b;}',
     'html[data-theme="dark"] .rcm-pane > .rcm-summ,body.dark-mode .rcm-pane > .rcm-summ{background:#1a2535!important;border-color:#2c3a52!important;color:#c9d3e1!important;}',
     'html[data-theme="dark"] .rcm-pane > .rcm-summ strong,body.dark-mode .rcm-pane > .rcm-summ strong{color:#e6ecf5!important;}',
-    'html.rcm-rail-on .ref-section,html.rcm-rail-on .glossary-section,html.rcm-rail-on .rcm-share-panel{display:none!important;}',
+    'html.rcm-rail-on .ref-section,html.rcm-rail-on .glossary-section,html.rcm-rail-on .jc-numbers,html.rcm-rail-on .rcm-share-panel{display:none!important;}',
     'html.rcm-rail-on .rcm-moved{display:none!important;}',
     '.rcm-evid h3,.rcm-evid h4{font:700 12px/1.3 Inter,system-ui,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;color:#14575d!important;margin:18px 0 8px!important;}',
     '.rcm-evid > :first-child{margin-top:0!important;}',
@@ -160,7 +162,7 @@
     'html[data-theme="dark"] .rcm-pane .rcm-score-card .ov-src,body.dark-mode .rcm-pane .rcm-score-card .ov-src{color:#9ba6b8!important;border-color:#2c3a52!important;}',
     'html[data-theme="dark"] .rcm-pane .rcm-score-card .ov-foot,body.dark-mode .rcm-pane .rcm-score-card .ov-foot{color:#7fd3da!important;}',
     '@media (max-width:1023.98px){.rcm-rail,.rcm-drawer,.rcm-scrim{display:none!important;}}',
-    '@media print{.rcm-rail,.rcm-drawer,.rcm-scrim{display:none!important;}html.rcm-rail-on .ref-section,html.rcm-rail-on .glossary-section,html.rcm-rail-on .rcm-moved{display:block!important;}}'
+    '@media print{.rcm-rail,.rcm-drawer,.rcm-scrim{display:none!important;}html.rcm-rail-on .ref-section,html.rcm-rail-on .glossary-section,html.rcm-rail-on .jc-numbers,html.rcm-rail-on .rcm-moved{display:block!important;}}'
   ].join('\n');
 
   function init() {
@@ -177,6 +179,7 @@
     });
     var glossSec = document.querySelector('.glossary-section');
     if (glossSec && !glossSec.querySelector('.glossary-acc')) glossSec = null;
+    var numbersSec = document.querySelector('.jc-numbers');
     var canShare = !!window.rcmShare;
     // Clinician Evidence Scorecard (the stat card in the clinician hero), if any.
     var scoreCard = null;
@@ -191,7 +194,7 @@
     var figImgs = Array.prototype.filter.call(document.querySelectorAll('figure img, .illus-wrap img'), function (im) {
       return !im.closest(SKIP) && (im.getAttribute('src') || im.getAttribute('data-src'));
     });
-    if (!refSec && !glossSec && !canShare && !scoreCard && !summ && !figImgs.length && !tocNav) return;
+    if (!refSec && !glossSec && !numbersSec && !canShare && !scoreCard && !summ && !figImgs.length && !tocNav) return;
 
     var st = document.createElement('style'); st.id = 'rcm-rail-css'; st.textContent = CSS;
     document.head.appendChild(st);
@@ -213,6 +216,7 @@
     if (refSec) tabs.push({ k: 'refs', en: 'References', tl: 'Mga Sanggunian', ceb: 'Mga Tinubdan', kap: 'Deng Pikuanan', icon: I.refs,
       n: refSec.querySelectorAll('ol > li').length });
     if (glossSec) tabs.push({ k: 'gloss', en: 'Glossary', tl: 'Glosaryo', ceb: 'Glosaryo', kap: 'Glosaryo', icon: I.gloss });
+    if (numbersSec) tabs.push({ k: 'numbers', en: 'Numbers', tl: 'Numbers', ceb: 'Numbers', kap: 'Numbers', icon: I.numbers });
     if (canShare) tabs.push({ k: 'share', en: 'Share', tl: 'Ibahagi', ceb: 'Ipaambit', kap: 'Ibahagi', icon: I.share });
 
     // Rail
@@ -338,6 +342,16 @@
       var body = glossSec.querySelector('.glossary-acc > div') || glossSec.querySelector('.glossary-acc');
       Array.prototype.forEach.call(body.children, function (c) { if (c.tagName !== 'SUMMARY') gp.appendChild(strip(c.cloneNode(true))); });
     }
+    if (numbersSec) {
+      var np = dr.querySelector('#rcm-pane-numbers');
+      np.innerHTML = '<p class="rcm-pane-title">Reading the Numbers</p><p class="rcm-pane-sub">Statistical terms used on this page · <a href="/journal-club/reading-the-numbers">Show all →</a></p>';
+      var nb = numbersSec.querySelector('.jc-numbers-body');
+      if (nb) {
+        var nc = strip(nb.cloneNode(true));
+        var intro = nc.querySelector(':scope > p'); if (intro) intro.remove();
+        np.appendChild(nc);
+      }
+    }
     if (canShare) {
       var sp = dr.querySelector('#rcm-pane-share');
       sp.innerHTML = '<p class="rcm-pane-title">' + langSpans({ en: 'Share this guide', tl: 'Ibahagi ang gabay na ito', ceb: 'Ipaambit kini nga giya', kap: 'Ibahagi me ing gabay a iti' }) + '</p>';
@@ -416,7 +430,7 @@
       }
       if (!target) return;
       if (evid && (target === evid || evid.contains(target))) { e.preventDefault(); open('evid'); return; }
-      var sec = target.closest('.ref-section, .glossary-section');
+      var sec = target.closest('.ref-section, .glossary-section, .jc-numbers');
       if (!sec) return;
       e.preventDefault();
       if (sec === refSec) {
@@ -426,6 +440,8 @@
           hit = dr.querySelectorAll('#rcm-pane-refs ol > li')[idx] || null;
         }
         open('refs', hit);
+      } else if (numbersSec && sec === numbersSec) {
+        open('numbers');
       } else if (glossSec && sec === glossSec) {
         open('gloss');
       }

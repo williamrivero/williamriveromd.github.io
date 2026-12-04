@@ -263,7 +263,7 @@ TERMS = [
     ("Vacuolization", "The appearance of clear bubble-like spaces inside cells under the microscope.", r"vacuoliz|vacuoles"),
     ("Zebra bodies", "Striped structures seen inside cells in Fabry disease, which help tell it apart from other causes of cell vacuoles.", r"zebra bodies"),
     ("Intention-to-treat", "Analyzing every participant in the group they were randomized to, whatever treatment they actually received.", r"intention-to-treat"),
-    ("Per-protocol analysis", "Analyzing participants by the treatment they actually received; it can reintroduce the bias that randomization removed.", r"per-protocol"),
+    ("Per-protocol analysis", "Analyzing the effect of following the specified treatment protocol; restricting by adherence can introduce selection bias.", r"per-protocol"),
     ("Noninferiority trial", "A trial designed to show that a new approach is not worse than the standard by more than a prespecified margin.", r"noninferior"),
     ("Stopping early for benefit", "Ending a trial before its planned size because interim results look favorable; it tends to overestimate the size of the effect.", r"stop(?:ped|ping) early for benefit|early stop(?:ping)?\b(?! for (?:futility|lack|funding))|stopped early(?![^.]{0,40}(?:futility|funding|lack of))"),
     ("Kaplan–Meier estimate", "A method that estimates the proportion of people who have had an event by each time point, allowing for those followed for different lengths of time.", r"Kaplan"),
@@ -331,3 +331,6 @@ TERMS = [
     ("Traditional approval", "Full regulatory approval based on evidence of clinical benefit, or on a surrogate end point accepted as established.", r"traditional approval"),
     ("Xenotransplantation", "Transplanting an organ or tissue from one species into another, such as a pig kidney into a person.", r"xenotranspl|xenograft"),
 ]
+
+# Reading the Numbers: separate statistical reference, same page-driven glossary system.
+from stats_data import STATS  # noqa: E402,F401

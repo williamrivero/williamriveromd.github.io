@@ -46,7 +46,7 @@ JC = ROOT / "journal-club"
 ASSETS = ROOT / "assets"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT))
-from glossary_data import ABBR, TERMS  # noqa: E402
+from glossary_data import ABBR, TERMS, STATS  # noqa: E402
 
 HEX10 = r"[0-9a-f]{10}"
 ASIDE = {"discuss", "changed"}
@@ -61,7 +61,8 @@ def current(name):
         # tools/asset_retention.py keeps recent older copies (Dec 2026), so several can exist: the current one is the
         # copy whose name is the hash of the unhashed source, else the one the Academy pages and Listen bundle name most
         src = ASSETS / (name + ".js")
-        want = f"{name}.{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}.js" if src.exists() else None
+        digest = hashlib.sha1 if name == "guide-rail" else hashlib.sha256
+        want = f"{name}.{digest(src.read_bytes()).hexdigest()[:10]}.js" if src.exists() else None
         if want in hits:
             hits = [want]
         else:
@@ -230,7 +231,16 @@ def glossary_html(page_text):
     def pick(entries, flags):
         out = [(l, d) for (l, d, rx) in entries if re.search(rx, page_text, flags)]
         return sorted(out, key=lambda x: x[0].lower())
-    ab, te = pick(ABBR, 0), pick(TERMS, re.I)
+    # Statistical entries live in Numbers; retain abbreviations in Glossary.
+    stats_labels = {t["label"].lower() for t in STATS}
+    migrated = {"absolute risk increase", "blinding", "c statistic", "carryover effect", "certainty of evidence",
+                "cohort study", "composite end point", "confounding", "crossover trial", "decision-curve analysis",
+                "diagnostic yield", "double-blind", "end point", "external validation", "hazard ratio",
+                "multivariable-adjusted", "number needed to harm", "open-label", "phase 2 trial", "placebo",
+                "randomized", "re-adjudication", "run-in", "surrogate marker", "unadjusted analysis",
+                "unsupervised clustering", "washout", "stopping early for benefit", "geospatial modeling",
+                "heritability", "polygenic risk score"}
+    ab, te = pick(ABBR, 0), pick([t for t in TERMS if t[0].lower() not in stats_labels | migrated], re.I)
     if not ab and not te:
         return ""
     dl = lambda rows: "<dl>" + "".join(f"<dt>{html.escape(l)}</dt><dd>{html.escape(d)}</dd>" for l, d in rows) + "</dl>"
@@ -445,16 +455,19 @@ def process_appraisal(s, a):
         j = inner.find("</div>", i)
         inner = inner[:j] + form + inner[j:]
     # glossary: from the page's own text (hero + main, without the glossary and the recorder)
+    inner = re.sub(r"<!-- JC-NUMBERS-START -->.*?<!-- JC-NUMBERS-END -->\n?", "", inner, flags=re.S)
     inner = re.sub(r"<!-- JC-GLOSSARY-START -->.*?<!-- JC-GLOSSARY-END -->\n(?:  )?", "", inner, flags=re.S)
     hero = re.search(r'<section class="a-hero hero">.*?</section>', s, re.S).group(0)
     page_text = text_of(hero + re.sub(r"<!-- JCV-START -->.*?<!-- JCV-END -->", "", inner, flags=re.S))
-    gl = glossary_html(page_text)
+    from build_numbers import numbers_html
+    gl = glossary_html(page_text) + numbers_html(page_text)
     k = inner.find('<div class="ref-section')
     if k < 0:
         k = inner.find('<p class="ref')
     inner = inner[:k] + gl + "  " + inner[k:] if k >= 0 else inner + gl
     s = s[:m.start(2)] + inner + s[m.end(2):]
-    s = s.replace("</head>", HEAD + "</head>", 1)
+    anchor = '<style id="jc-lb-css">' if '<style id="jc-lb-css">' in s else "</head>"
+    s = s.replace(anchor, HEAD + anchor, 1)
     i = s.rfind("</body>")
     s = s[:i] + tail_tags(a, True) + s[i:]
     return s
@@ -479,7 +492,7 @@ def share_slot(s):
     return new
 
 # ─────────────────────────────── search index ──────────────────────────
-EXCLUDE = ["form", "button", "script", "style", "noscript", "template", ".jcv", ".toc", ".back", ".glossary-section",
+EXCLUDE = [".jc-numbers", "form", "button", "script", "style", "noscript", "template", ".jcv", ".toc", ".back", ".glossary-section",
            ".rcm-share", ".rcm-share-slot", ".rcm-tts-ui", ".rcn-ui", "[aria-hidden='true']", ".jcs-field", ".jcs-pill"]
 
 
@@ -494,10 +507,10 @@ def record(page):
     body = re.sub(r'<(?:section|div)\b[^>]*\bid="([^"]+)"[^>]*>.*?(?=<section\b|<div class="ref-section|$)', sec, body, flags=re.S)
     h1 = re.search(r"<h1\b[^>]*>(.*?)</h1>", s, re.S)
     title = text_of(h1.group(1)) if h1 else page.stem
-    if page.name == "index.html":
+    if page.name in {"index.html", "reading-the-numbers.html"}:
         sub = re.search(r'<p class="w-lead hero-tagline">(.*?)</p>', s, re.S)
-        meta = '<span data-pagefind-meta="kind">About the Journal Club</span>'
-        url = "/journal-club/"
+        meta = '<span data-pagefind-meta="kind">Journal Club reference</span>'
+        url = "/journal-club/" if page.name == "index.html" else "/journal-club/reading-the-numbers"
     else:
         sub = re.search(r'<p class="a-dek hero-tagline">(.*?)</p>', s, re.S)
         vd = re.search(r'<span class="vd \w+">(.*?)</span>', s)
@@ -541,7 +554,12 @@ def main(argv=None):
     pages = sorted(JC.glob("*.html"))
     for p in pages:
         old = p.read_text(encoding="utf-8")
-        new = process_landing(old, a) if p.name == "index.html" else process_appraisal(old, a)
+        if p.name == "reading-the-numbers.html":
+            from build_numbers import build_page
+            new = build_page()
+            new = process_landing(new, a)
+        else:
+            new = process_landing(old, a) if p.name == "index.html" else process_appraisal(old, a)
         new = share_slot(new)
         if new != old:
             changed.append(p.name)

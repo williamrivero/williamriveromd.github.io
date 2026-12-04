@@ -200,7 +200,7 @@ def process(p: Path, n_appraisals: int) -> bool:
 
 def main():
     pages = sorted(JC.glob("*.html"))
-    n = len([q for q in pages if q.name != "index.html"])
+    n = len([q for q in pages if q.name not in {"index.html", "reading-the-numbers.html"}])
     for p in pages:
         print(("updated " if process(p, n) else "same    ") + p.name)
 
