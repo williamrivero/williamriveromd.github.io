@@ -30,6 +30,10 @@ def font(size, weight=400, display=False):
     return ImageFont.truetype(str(FONTS/('display.ttf' if display else f'sans-{weight}.ttf')), size)
 
 def measure(text, size, weight=400, display=False):
+    # Anton's en dash is visually hyphen-like. Use Inter Bold for that glyph only,
+    # with the same advance widths used by the SVG fallback below.
+    if display and '–' in text:
+        return sum(font(size,weight,True).getlength(run) for run in text.split('–')) + text.count('–')*font(size,700,False).getlength('–')
     return font(size,weight,display).getlength(text)
 
 def wrap(text, width, size, weight=400, display=False):
@@ -48,6 +52,11 @@ def wrap(text, width, size, weight=400, display=False):
 
 def escaped(s): return html.escape(str(s),quote=True)
 
+def glyph_text(text, display=False):
+    """Shared glyph fallback; keep every other character in the display face."""
+    value = escaped(text)
+    return value.replace('–', '<tspan font-family="RCM Sans" font-weight="700">–</tspan>') if display else value
+
 class Canvas:
     def __init__(self,width): self.width=width;self.parts=[];self.boxes=[]
     def rect(self,x,y,w,h,fill,stroke=None):
@@ -62,7 +71,7 @@ class Canvas:
         baseline=y-f.getbbox('H',anchor='ls')[1]
         for i,line in enumerate(lines):
             yy=baseline+i*size*leading
-            self.parts.append(f'<text x="{x:.2f}" y="{yy:.2f}" font-family="{"RCM Display" if display else "RCM Sans"}" font-size="{size}" font-weight="{400 if display else weight}" fill="{color}">{escaped(line)}</text>')
+            self.parts.append(f'<text x="{x:.2f}" y="{yy:.2f}" font-family="{"RCM Display" if display else "RCM Sans"}" font-size="{size}" font-weight="{400 if display else weight}" fill="{color}">{glyph_text(line,display)}</text>')
             self.boxes.append([x,y+i*size*leading,measure(line,size,weight,display),size*leading,line])
         return y+len(lines)*size*leading
     def label(self,t,x,y,width,color=INK,size=23):return self.text(t.upper(),x,y,width,size,700,color,leading=1.2)
@@ -186,7 +195,7 @@ def support(c,e,covered,x,y,w,phone,slug):
         if slug=='bicaricu-2-bicarbonate-severe-acidemia' and i==2:
             label='Hodges–Lehmann estimate for the day-2 fluid-balance difference'
         if r['value']:
-            yy=c.fitted(r['value'],xx,yy,cardwidth,45 if phone else 51,minsize=24,display=r.get('display',True))+8
+            yy=c.fitted(r['value'],xx,yy,cardwidth,45 if phone else 51,minsize=24)+8
         yy=c.text(label,xx,yy,cardwidth,21 if phone else 24)+22
         bottom=max(bottom,yy)
         if phone:y=yy
