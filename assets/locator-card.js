@@ -133,7 +133,18 @@ window.RCMLocatorCard = function(context) {
     if (!directionsAddress(c) && !buildingPin(c)) return "";
     return '<details class="lc-map-choice' + (compact ? ' lc-map-compact' : '') + '"><summary class="lc-btn lc-directions" data-testid="locator-details-directions" aria-label="Directions to ' + esc(displayName(c)) + '">' + actionIcon("directions") + (compact ? '' : ' Directions') + '</summary><div class="lc-map-options">' + dirLinks(c).map(function(d) {
       return '<a class="lc-btn" data-map-choice="' + d[0] + '" href="' + esc(d[1]) + '" target="_blank" rel="noopener" aria-label="Open ' + d[0] + ' for ' + esc(displayName(c)) + '">' + d[0] + '</a>';
-    }).join("") + (buildingPin(c) ? '<a class="lc-btn" data-map-choice="Street View" href="' + esc('https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + encodeURIComponent(c.y + ',' + c.x)) + '" target="_blank" rel="noopener" aria-label="Open nearby Street View imagery for ' + esc(displayName(c)) + '">Street View</a><p class="lc-small">Opens Google Maps’ nearest panorama, which may be indoors. Outdoor imagery and the entrance view are not guaranteed.</p>' : '<p class="lc-small">Opens a search in your maps app for this facility; check the result before you go.</p>') + '</div></details>';
+    }).join("") + streetViewOption(c) + '</div></details>';
+  }
+  function streetViewOption(c) {
+    var {esc, displayName, buildingPin, directionsAddress} = context();
+    var coordinate = Number.isFinite(c.y) && Number.isFinite(c.x) && Math.abs(c.y) <= 90 && Math.abs(c.x) <= 180;
+    var nearby = coordinate && (buildingPin(c) || c.q === 'street');
+    var label = nearby ? 'Nearby Street View' : 'Find Street View';
+    var url = nearby ? 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + encodeURIComponent(c.y + ',' + c.x)
+      : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(displayName(c) + ', ' + directionsAddress(c));
+    var note = nearby ? (buildingPin(c) ? '' : 'This pin marks a street, not a verified entrance. ') + 'Opens the nearest available panorama; it may be indoors or away from the entrance.'
+      : 'Find this facility in Google Maps, then open Street View if available. An approximate pin does not identify the entrance.';
+    return '<a class="lc-btn" data-map-choice="Street View" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + esc(label + ' for ' + displayName(c)) + '">' + label + '</a><p class="lc-small">' + note + '</p>';
   }
   function panelActions(c) {
     var {esc, displayName, actionIcon} = context();

@@ -280,18 +280,28 @@
   // forever and froze the 3D and radiology pages. Now a class is touched only when its state differs, and the
   // observer re-checks at most once per frame.
   function set(el, c, on) { if (el && el.classList.contains(c) !== on) el.classList.toggle(c, on); }
+  var locatorLandscape = null;
   function apply() {
+    var landscape = LOCATOR && innerWidth > innerHeight;
+    if (LOCATOR) {
+      set(D.getElementById('lc-app'), 'lc-landscape-filters', landscape);
+      if (landscape && locatorLandscape !== true) {
+        Object.keys(sides).forEach(function(k) { var side = sides[k], panel = D.querySelector(side.sel); if (panel) set(panel, 'atl-open', false); side.tab.setAttribute('aria-expanded', 'false'); side.pb.setAttribute('aria-expanded', 'false'); });
+        if (xbtn) xbtn.className = 'atl-x';
+      }
+      locatorLandscape = landscape;
+    }
     var portrait = LOCATOR && innerWidth <= 1180 && innerHeight > innerWidth;
     var small = mq() || portrait;
     Object.keys(sides).forEach(function (k) {
       var s = sides[k], el = D.querySelector(s.sel);
       drawerSide(el, k);
-      var want = !!el && small && (k === 'l' || !CONF.rOk || CONF.rOk());
+      var want = !!el && (small || LOCATOR && landscape) && (k === 'l' || !CONF.rOk || CONF.rOk());
       if (want && !s.on) {
         s.el = el; s.on = true; set(el, 'atl-drw', true); set(el, 'atl-drw-' + k, true);
         if (el.parentElement) set(el.parentElement, 'atl-grid1', true);
       } else if (!want && s.on) {
-        if (s.el.classList.contains('atl-open')) closeAll();
+        if (s.el.classList.contains('atl-open')) { if (LOCATOR) set(s.el, 'atl-open', false); else closeAll(); }
         ['atl-drw', 'atl-drw-l', 'atl-drw-r', 'atl-open'].forEach(function (c) { set(s.el, c, false); });
         s.on = false; if (s.tab.getAttribute('aria-expanded') !== 'false') s.tab.setAttribute('aria-expanded', 'false');
       } else if (want && el !== s.el) { s.el = el; }
@@ -356,7 +366,8 @@
       H.classList.add('atl-edge-tabs');
       var edge = null;
       D.addEventListener('pointerdown', function (e) {
-        if (!mq() || e.pointerType === 'mouse') return;
+        if (LOCATOR && locatorLandscape && e.target.closest('#lc-map') && D.querySelector('.atl-drw.atl-open')) closeAll();
+        if (!mq() || e.pointerType === 'mouse' || LOCATOR && e.target.closest('#lc-map')) return;
         if (e.clientX <= 44 || e.clientX >= innerWidth - 44) edge = {x:e.clientX,y:e.clientY,k:e.clientX <= 44 ? 'l' : 'r'};
       }, {passive:true});
       D.addEventListener('pointerup', function (e) {
@@ -368,7 +379,7 @@
       D.addEventListener('pointercancel', function () { edge = null; });
     }
     apply();
-    if (LOCATOR && new URLSearchParams(location.search).has('show') && !new URLSearchParams(location.search).has('c')) open('l', true);
+    if (LOCATOR && innerHeight >= innerWidth && new URLSearchParams(location.search).has('show') && !new URLSearchParams(location.search).has('c')) open('l', true);
   }
 
   var initialized = false;

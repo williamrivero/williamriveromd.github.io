@@ -1230,15 +1230,29 @@
     window.addEventListener("orientationchange", function() { layout(true); });
     window.addEventListener("resize", function() { layout(); });
     if (window.visualViewport) window.visualViewport.addEventListener("resize", function() { layout(true); });
-    document.addEventListener("fullscreenchange", function() {
-      var button = $("lc-fullscreen"), on = document.fullscreenElement === app;
+    var touchFullscreen = navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches;
+    function fullscreenOn() { return document.fullscreenElement === app || app.classList.contains("lc-touch-fullscreen"); }
+    function syncFullscreen() {
+      var button = $("lc-fullscreen"), on = fullscreenOn();
       if (button) { button.setAttribute("aria-pressed", String(on)); button.setAttribute("aria-label", on ? "Exit full screen" : "Enter full screen"); }
       layout(true);
-    });
-    if (document.fullscreenEnabled && innerWidth > 640) {
+    }
+    function setTouchFullscreen(on) {
+      app.classList.toggle("lc-touch-fullscreen", on);
+      document.documentElement.classList.toggle("lc-touch-fullscreen-lock", on);
+      syncFullscreen();
+      window.dispatchEvent(new Event("resize"));
+    }
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    document.addEventListener("keydown", function(e) { if (e.key === "Escape" && app.classList.contains("lc-touch-fullscreen") && !document.querySelector("#vid-lb.open,#lc-expanded-dialog,.atl-drw.atl-open")) setTouchFullscreen(false); }, true);
+    // Map pans must not chain into page overscroll. Browser/OS escape gestures
+    // remain browser-owned; touch devices use a viewport overlay instead.
+    el.map.addEventListener("touchmove", function(e) { if (fullscreenOn() && e.cancelable) e.preventDefault(); }, {passive:false});
+    if ((document.fullscreenEnabled || touchFullscreen) && innerWidth > 640) {
       var button = document.createElement("button"); button.id = "lc-fullscreen"; button.className = "lc-btn lc-fullscreen";
       button.type = "button"; button.textContent = "⛶"; button.setAttribute("aria-label", "Enter full screen"); button.setAttribute("aria-pressed", "false");
       button.addEventListener("click", function() {
+        if (touchFullscreen) { setTouchFullscreen(!app.classList.contains("lc-touch-fullscreen")); return; }
         var result = document.fullscreenElement === app ? document.exitFullscreen() : app.requestFullscreen();
         if (result && result.catch) result.catch(function() { toast("Full screen is unavailable."); });
       });
@@ -2139,7 +2153,7 @@
   // ── wiring ───────────────────────────────────────────────────────────────────────────────────────────────
   function wire() {
     el.more.open = !matchMedia("(max-width: 600px)").matches;
-    document.querySelector(".lc-intro").open = false;
+    var intro = document.querySelector(".lc-intro"); if (intro) intro.open = false;
     var qT = null;
     el.q.addEventListener("input", function () {
       clearTimeout(qT);
@@ -2279,14 +2293,16 @@
   function initNHFRAbout() {
     var aboutFold = $("lc-about-tool"), body = aboutFold && aboutFold.querySelector(".lc-about");
     if (!body || $("lc-nhfr-source")) return;
-    if (!$("lc-approx-about")) body.insertAdjacentHTML("beforeend", '<section id="lc-approx-about"><h3>Why some pins are approximate</h3><p>Many places do not have numbered street addresses. When an exact building location is unavailable, we show the published street, barangay center or town center. Ask for a nearby landmark when you call, or use Directions to search for the facility by name.</p></section>');
-    var intro = body.querySelector(".lc-intro .w-lead");
+    var sourceHeading = $("lc-h-data"), sourcePanel = sourceHeading && sourceHeading.closest(".lc-info-panel");
+    var sourceBody = sourcePanel && sourcePanel.querySelector("div") || body;
+    if (!$("lc-approx-about")) sourceBody.insertAdjacentHTML("beforeend", '<section id="lc-approx-about"><h3>Why some pins are approximate</h3><p>Many places do not have numbered street addresses. When an exact building location is unavailable, we show the published street, barangay center or town center. Ask for a nearby landmark when you call, or use Directions to search for the facility by name.</p></section>');
+    var intro = $("lc-list-overview") || body.querySelector(".lc-intro .w-lead");
     if (intro) intro.textContent = "Find hemodialysis, peritoneal dialysis and transplant facilities from the PhilHealth lists and the DOH National Health Facility Registry. Filters also include licensed hospitals, clinical laboratories, blood service facilities and ambulance providers. Call ahead to confirm the service, coverage and address before traveling.";
     body.querySelectorAll("p").forEach(function(p) {
       if (p.textContent.indexOf("DOH-licensed transplant centers without a PhilHealth Z contract are not shown.") >= 0) p.textContent = p.textContent.replace("DOH-licensed transplant centers without a PhilHealth Z contract are not shown.", "Additional DOH-licensed NHFR transplant facilities are included, with PhilHealth accreditation or contract status listed separately.");
       if (p.textContent.indexOf("HD covers listed freestanding clinics, not all hospital units.") >= 0) p.textContent = p.textContent.replace("HD covers listed freestanding clinics, not all hospital units.", "Hemodialysis includes the PhilHealth clinic list and additional licensed NHFR dialysis facilities; coverage is not exhaustive.");
     });
-    body.insertAdjacentHTML("beforeend", '<section id="lc-nhfr-source"><h3>DOH National Health Facility Registry (NHFR)</h3><p>' + safeLink("https://nhfr.doh.gov.ph/VActivefacilitiesList","Active facilities · Exported December 3, 2026") + '. DOH licensing and PhilHealth accreditation are separate. License validity dates are supplied values, not a separate audit of current validity. Counts include unmapped listings; these are searchable in Centers and have no map pin.</p><details class="lc-more" id="lc-water-labs"><summary>Dialysis-water testing laboratories · About list only</summary><div id="lc-water-labs-list" aria-live="polite"></div></details></section>');
+    sourceBody.insertAdjacentHTML("beforeend", '<section id="lc-nhfr-source"><h3>DOH National Health Facility Registry (NHFR)</h3><p>' + safeLink("https://nhfr.doh.gov.ph/VActivefacilitiesList","Active facilities · Exported December 3, 2026") + '. DOH licensing and PhilHealth accreditation are separate. License validity dates are supplied values, not a separate audit of current validity. Counts include unmapped listings; these are searchable in Centers and have no map pin.</p><details class="lc-more" id="lc-water-labs"><summary>Dialysis-water testing laboratories · About list only</summary><div id="lc-water-labs-list" aria-live="polite"></div></details></section>');
     var fold = $("lc-water-labs"), loading = false;
     fold.addEventListener("toggle",function() {
       if (!fold.open || loading) return; loading = true;
@@ -2371,7 +2387,7 @@
       else revealDirect();
       }
     } else revealDirect();
-    if (!m && new URLSearchParams(location.search).has("show")) openList();
+    if (!m && innerHeight >= innerWidth && new URLSearchParams(location.search).has("show")) openList();
     var go = function () { startMap(); };
     var later = function () {
       if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 200);

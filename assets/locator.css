@@ -1105,3 +1105,140 @@ html[data-shade="epaper"] #lc-app #lc-show .lc-chip[aria-pressed="false"]{backgr
 #lc-app:fullscreen:has(#lc-centers.atl-drw) .atl-x.atl-l{top:var(--lc-fullscreen-clearance)!important}
 /* Call choices stack provenance, number and published entry as readable lines. */
 #lc-app .lc-panel-actions .lc-more-numbers .lc-map-options .lc-btn{flex-direction:column;align-items:flex-start}
+
+/* Patient-first hierarchy: all need shortcuts use the space formerly occupied
+   by the national-count disclosure. Counts remain in the information panels. */
+body:has(#lc-app){--lc-hero-height:101px}
+.w-hero.lc-hero>.in{grid-template-columns:auto minmax(0,1fr);grid-template-rows:36px 44px;gap:4px 12px;padding:8px 12px!important}
+.w-hero.lc-hero h1{grid-column:1;grid-row:1}
+html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero h1{font:800 24px/30px Arial,Helvetica,sans-serif!important}
+.w-hero.lc-hero .lc-quick{display:contents;mask-image:none}
+.lc-quick::after{content:none}
+.lc-quick>span{grid-column:2;grid-row:1;align-self:center;min-width:0;white-space:normal;font-size:12px}
+.lc-quick-chips{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;height:auto;overflow:visible;white-space:normal;align-items:stretch}
+.lc-quick-chips>.lc-btn{width:auto!important;min-width:0;min-height:44px;padding:6px 8px;font-size:12px;white-space:normal;line-height:1.2;text-align:center;box-sizing:border-box}
+@media(min-width:641px) and (max-width:1180px){
+ body:has(#lc-app){--lc-hero-height:151px}
+ .w-hero.lc-hero>.in{grid-template-rows:36px 94px}
+ .lc-quick-chips{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:44px}
+}
+@media(max-width:640px){
+ body:has(#lc-app){--lc-hero-height:201px}
+ .w-hero.lc-hero>.in{grid-template-rows:36px 144px;column-gap:8px}
+ .lc-quick>span{max-width:90px}
+ .lc-quick-chips{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:44px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body:has(#lc-app){--lc-hero-height:48px}
+ .w-hero.lc-hero>.in{display:flex!important;height:48px!important}
+ .w-hero.lc-hero .lc-quick{display:none!important}
+ html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero h1{font-size:20px!important;line-height:24px!important}
+}
+
+/* Clear service/location/context rhythm inside the independently scrolling drawer. */
+#lc-app .lc-filter-body{padding:0 4px 20px;scroll-padding-block:12px}
+#lc-app .lc-filter-body>h2{font-size:1.35rem;margin:0 0 20px}
+#lc-app .lc-filter-body>h3{font-size:.95rem;margin:20px 0 10px}
+#lc-app #lc-show{margin-top:0;gap:9px}
+#lc-app #lc-show+.lc-small{font-size:.8rem;line-height:1.5;margin:12px 0 20px}
+#lc-app #lc-service-filters{padding-block:16px;border-top:1px solid var(--border)}
+#lc-app #lc-service-filters .lc-filters{margin-top:0}
+#lc-app #lc-more{width:100%;min-width:0}
+#lc-app #lc-more>summary{padding:8px 0 12px;line-height:1.4;font-size:.95rem}
+#lc-app .lc-layer-heading{margin:28px 0 16px;padding-top:22px;border-top:1px solid var(--border)}
+#lc-app .lc-layer-heading h2{font-size:1.2rem;margin:0 0 8px}
+#lc-app .lc-layer-heading p{font-size:.8rem;line-height:1.5;margin:0}
+#lc-app .lc-layers .lc-layer{margin:0 0 16px}
+#lc-app .lc-layers button[role=switch]{min-height:44px}
+#lc-app .lc-layer-heading+#lc-layers{margin:0}
+
+/* Pastel choices retain the map hue; selection also has a high-contrast check
+   and border, so color is never its only signal. Pin colors are unchanged. */
+#lc-app #lc-show .lc-chip[aria-pressed=true]{background:color-mix(in srgb,var(--lc-service-fill) 18%,var(--card));color:var(--text);border:2px solid color-mix(in srgb,var(--lc-service-fill) 55%,#243746);box-shadow:none}
+#lc-app #lc-show .lc-chip[aria-pressed=true]::before{color:var(--text);font-weight:900}
+html[data-theme~=dark] #lc-app #lc-show .lc-chip[aria-pressed=true]{background:color-mix(in srgb,var(--lc-service-fill) 23%,var(--card));border-color:color-mix(in srgb,var(--lc-service-fill) 65%,#fff)}
+html[data-shade=epaper] #lc-app #lc-show .lc-chip[aria-pressed=true]{background:#eee;color:#111;border:2px solid #111}
+html[data-shade=epaper] #lc-app #lc-show .lc-chip[aria-pressed=false]{background:#fff;color:#111;border:1px solid #111}
+
+/* The existing SVG carries each row's canonical service identity. */
+#lc-app #lc-list>.lc-row{--lc-result-hue:var(--lc-marker-hd);background:linear-gradient(105deg,color-mix(in srgb,var(--lc-result-hue) 11%,var(--card)),color-mix(in srgb,var(--lc-result-hue) 2%,var(--card)));border-color:color-mix(in srgb,var(--lc-result-hue) 22%,var(--border))}
+#lc-app #lc-list>.lc-row:has([data-marker-type=hd-public]){--lc-result-hue:var(--lc-marker-hd-public)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="pd"]){--lc-result-hue:var(--lc-marker-pd)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="kt"]){--lc-result-hue:var(--lc-marker-kt)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="yakap"]){--lc-result-hue:var(--lc-marker-yakap)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="gamot"]){--lc-result-hue:var(--lc-marker-gamot)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="tbdots"]){--lc-result-hue:var(--lc-marker-tbdots)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="hospitals"]){--lc-result-hue:var(--lc-marker-hospitals)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="laboratories"]){--lc-result-hue:var(--lc-marker-laboratories)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="blood"]){--lc-result-hue:var(--lc-marker-blood)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="ambulance"]){--lc-result-hue:var(--lc-marker-ambulance)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="assist-local"]){--lc-result-hue:var(--lc-marker-assist-local)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="dswd"]){--lc-result-hue:var(--lc-marker-dswd)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="pcso"]){--lc-result-hue:var(--lc-marker-pcso)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="malasakit"]){--lc-result-hue:var(--lc-marker-malasakit)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="cswdo"]){--lc-result-hue:var(--lc-marker-cswdo)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="mayor"]){--lc-result-hue:var(--lc-marker-mayor)}
+#lc-app #lc-list>.lc-row:has([data-marker-type="congressional"]){--lc-result-hue:var(--lc-marker-congressional)}
+html[data-shade=epaper] #lc-app #lc-list>.lc-row{background:#fff;border-color:#333}
+#lc-app .lc-facility-header .lc-cn{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:clamp(22px,2vw,26px);font-weight:850;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
+#lc-app .lc-facility-header .lc-locality{font-size:.85rem;line-height:1.45;margin-top:8px}
+
+/* One accessible panel style and reading order below the map. */
+.lc-information{margin:20px 12px 28px;min-width:0}
+.lc-information>.lc-about{display:grid;gap:12px;padding:0!important;margin:0!important;max-width:none;min-width:0}
+.lc-info-panel{margin:0!important;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);overflow:hidden;min-width:0;box-shadow:0 1px 3px #152d4610}
+.lc-info-panel>summary{display:list-item;cursor:pointer;min-height:52px;box-sizing:border-box;padding:16px 18px;font-size:1rem;font-weight:750;line-height:1.35;color:var(--text);list-style-position:inside}
+.lc-info-panel>summary:focus-visible{outline:3px solid var(--teal);outline-offset:-4px;border-radius:10px}
+.lc-info-panel[open]>summary{border-bottom:1px solid var(--border)}
+.lc-info-panel>:not(summary){margin:16px 18px}
+.lc-info-panel p,.lc-info-panel li{font-size:.95rem;line-height:1.65;overflow-wrap:anywhere}
+.lc-info-panel .w-lead{font-size:.95rem;line-height:1.65;color:var(--text)}
+.lc-info-panel .lc-more{border-top:1px solid var(--border);margin-top:16px;padding-top:8px}
+.lc-info-panel .xpl{margin:0;max-width:none}
+.lc-source-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px}
+.lc-source-totals .w-stat{min-height:44px;white-space:normal;overflow-wrap:anywhere;margin:0;padding:10px;box-sizing:border-box}
+.lc-source-totals>.lc-small{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){.lc-info-panel{scroll-behavior:auto}}
+
+/* Landscape right drawer and touch fullscreen hooks owned by drawer behavior. */
+@media(orientation:landscape){
+ #lc-app.lc-landscape-filters:not(.lc-card-expanded){grid-template-columns:clamp(360px,32vw,400px) minmax(0,1fr);grid-template-areas:"centers map"}
+ #lc-app.lc-landscape-filters:has(#lc-centers.atl-drw):not(.lc-card-expanded){display:block!important;grid-template-columns:none!important;grid-template-areas:none!important}
+}
+html.lc-touch-fullscreen-lock,html.lc-touch-fullscreen-lock body{overflow:hidden!important;overscroll-behavior:none!important}
+#lc-app.lc-touch-fullscreen{position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;z-index:100040!important;background:var(--card);box-sizing:border-box}
+#lc-app:is(:fullscreen,.lc-touch-fullscreen) :is(#lc-map,.maplibregl-canvas-container,.maplibregl-canvas){touch-action:none;overscroll-behavior:none}
+#lc-app.lc-touch-fullscreen{--lc-fullscreen-clearance:calc(64px + env(safe-area-inset-top,0px))}
+#lc-app.lc-touch-fullscreen .lc-expanded-dialog .lc-panel-header{padding-top:var(--lc-fullscreen-clearance)}
+#lc-app.lc-touch-fullscreen .lc-expanded-dialog .lc-panel-close{top:var(--lc-fullscreen-clearance)}
+
+/* A landscape Filters drawer always retains its visible reopening tab. */
+@media(orientation:landscape){
+ #lc-app.lc-landscape-filters .lc-mapwrap>#lc-tab-r.atl-show{display:flex!important;visibility:visible!important;pointer-events:auto!important;position:absolute;right:0;left:auto;top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;gap:6px;min-width:44px;min-height:88px;z-index:10;border:0;border-radius:10px 0 0 10px;background:#b42332;color:#fff;padding:12px 8px;font:700 12px/1 Arial,Helvetica,sans-serif;writing-mode:horizontal-tb}
+ #lc-app.lc-landscape-filters #lc-tab-r svg{width:14px;height:14px}
+}
+#lc-app #lc-show .lc-chip[aria-pressed=true]::before{color:var(--text)!important}
+@media(orientation:landscape){
+ #lc-app.lc-landscape-filters .atl-scrim{position:absolute;inset:0;z-index:15}
+ #lc-app.lc-landscape-filters .atl-x{position:absolute;z-index:30}
+}
+
+/* In landscape, both Atlas side drawers float over an uninterrupted map. */
+@media(orientation:landscape){
+ #lc-app.lc-landscape-filters,#lc-app.lc-landscape-filters.lc-card-expanded,html.lc-card-link #lc-app.lc-landscape-filters{display:block!important;grid-template-columns:none!important;grid-template-areas:none!important;position:relative;isolation:isolate}
+ #lc-app.lc-landscape-filters>.lc-mapwrap{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0}
+ #lc-app.lc-landscape-filters .lc-mapwrap>.atl-tab.atl-show{display:flex!important;visibility:visible!important;pointer-events:auto!important;position:absolute;top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;gap:6px;min-width:44px;min-height:88px;z-index:10;border:0;background:#b42332;color:#fff;padding:12px 8px;font:700 12px/1 Arial,Helvetica,sans-serif;writing-mode:horizontal-tb}
+ #lc-app.lc-landscape-filters .lc-mapwrap>#lc-tab-l.atl-show{left:0;right:auto;border-radius:0 10px 10px 0}
+ #lc-app.lc-landscape-filters .lc-mapwrap>#lc-tab-r.atl-show{right:0;left:auto;border-radius:10px 0 0 10px}
+ #lc-app.lc-landscape-filters .atl-tab svg{width:14px;height:14px}
+ #lc-app.lc-landscape-filters:has(#lc-centers.atl-drw) .atl-x.atl-l{left:calc(var(--lc-portrait-column,min(86vw,360px)) - 52px)!important;right:auto!important}
+}
+
+/* The two-row shortcut header owns its full height at wide landscape sizes;
+   retire the older single-row 56px inner-height reservation. */
+.w-hero.lc-hero>.in{height:calc(var(--lc-hero-height) - 1px)!important;min-height:0!important}
+@media(max-height:500px) and (orientation:landscape){.w-hero.lc-hero>.in{height:48px!important}}
+/* Empty status text does not reserve a six-line gap between filter sections. */
+#lc-app #lc-filter-note{min-height:0;margin:8px 0;font-size:.8rem;line-height:1.5}
+#lc-app #lc-filter-note:empty{display:none;min-height:0;margin:0}
+#lc-app #lc-assistance-options:empty{min-height:0}

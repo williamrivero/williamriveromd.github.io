@@ -204,7 +204,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 <p class="w-lead">{SUBTITLE}</p>
 <script>(function(){{if(new URLSearchParams(location.search).get("card") === "1") document.documentElement.classList.add("lc-card-link"); var preview = /(?:^|\\.)pages\\.dev$/.test(location.hostname) || /^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname); if(preview) document.currentScript.previousElementSibling.textContent = {json.dumps(SUBTITLE_FUTURE)}; if(location.hostname !== "renalcarematters.com" && location.hostname !== "www.renalcarematters.com" && (preview || new URLSearchParams(location.search).get("fa") === "1")) document.documentElement.classList.add("lc-fa-enabled");}})();</script>
 
-<details class="lc-hero-counts"><summary>National source totals · About these counts below</summary><div class="w-stats">{hero_pills}<span class="w-stat"><b>{regions}</b> regions</span><span class="w-stat">PhilHealth list of <b>{fmt_day(meta["as_of"])}</b></span></div></details>
+
 </div></section>"""
     # Match the hydrated grid before the data request finishes (including the preview-only choice).
     show_types = [("hd", "Hemodialysis"), ("pd", "PD"), ("kt", "Transplant"),
@@ -275,7 +275,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
       </div></details>
     </div>
     </div>
-<h2>Layers</h2>
+<div class="lc-layer-heading"><h2>Layers</h2><p class="lc-small">Add transport, travel-time or population context to the map. Turn layers on or off independently of your service filters.</p></div>
 <div class="lc-layers" id="lc-layers">
       <div id="lc-marker-layers"></div><div id="lc-kidney-layers"></div>
       <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
@@ -288,16 +288,17 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 </div>
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
-<section id="lc-how-to" aria-labelledby="lc-how-to-title" style="margin:16px 12px">
-  <h2 class="lc-vh" id="lc-how-to-title">How to use Kidney Care Finder</h2>
+<section class="lc-information" id="lc-about-tool" aria-label="Using the finder and understanding its data"><div class="lc-about">
+<details class="lc-info-panel" id="lc-how-to"><summary id="lc-how-to-title">How to use Kidney Care Finder</summary><div class="lc-info-body">
   {xe.card("kidney-care", "kidney-care-explainer")}
-</section>
-<details class="lc-about-fold" id="lc-about-tool"><summary>About this tool</summary><p>On iPhone, use Safari’s Share menu and choose Add to Home Screen for quick access.</p><div class="lc-about"><p id="lc-record-counts">PhilHealth totals count accreditation records per program. One facility may offer YAKAP, GAMOT and TB-DOTS: it has one pin with all program badges and appears when any of its programs is shown. Record totals can exceed unique facilities. Possible duplicates remain separate.</p><details class="lc-more lc-intro"><summary>What is shown</summary><div class="w-lead">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
-  <details class="lc-box lc-more"><summary id="lc-h-use">Before you go</summary><div>
+  <p>On iPhone, use Safari’s Share menu and choose Add to Home Screen for quick access.</p>
+</div></details>
+  <details class="lc-info-panel"><summary id="lc-h-use">Before you go</summary><div>
     <ul class="lc-checklist">{checklist_html}</ul>
   </div></details>
-  <details class="lc-box lc-more"><summary>About these counts</summary><p>Hero totals count national source service records; financial assistance is partial coverage. Show counts are unique loaded places in this view, after search and location filters. Unloaded types show labeled source-record totals; activation shows “Loading…” until filtered counts are ready. Service totals overlap and cannot be added: 106 Z Benefits package rows become 72 facilities, including 16 with both PD and transplant and 10 linked to HD clinics. GAMOT retains two identical source entries. Same-place services may share one card; ambiguous branches stay separate. HD covers listed freestanding clinics, not all hospital units. Assistance includes hospital badges and lookup-only offices, not just mapped offices.</p></details>
-  <details class="lc-box lc-more"><summary id="lc-h-data">About this data</summary><div>
+  <details class="lc-info-panel"><summary>What is shown</summary><div class="w-lead" id="lc-list-overview">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
+<details class="lc-info-panel"><summary>Counts and coverage</summary><div class="lc-source-totals">{hero_pills}<span class="lc-small">{regions} regions · PhilHealth list of {fmt_day(meta["as_of"])}</span></div><p id="lc-record-counts">PhilHealth totals count accreditation records per program. One facility may offer YAKAP, GAMOT and TB-DOTS: it has one pin with all program badges and appears when any of its programs is shown. Record totals can exceed unique facilities. Possible duplicates remain separate.</p><p>National totals count source service records; financial assistance is partial coverage. Show counts are unique loaded places in this view, after search and location filters. Unloaded types show labeled source-record totals; activation shows “Loading…” until filtered counts are ready. Service totals overlap and cannot be added: 106 Z Benefits package rows become 72 facilities, including 16 with both PD and transplant and 10 linked to HD clinics. GAMOT retains two identical source entries. Same-place services may share one card; ambiguous branches stay separate. HD covers listed freestanding clinics, not all hospital units. Assistance includes hospital badges and lookup-only offices, not just mapped offices.</p></details>
+  <details class="lc-info-panel"><summary id="lc-h-data">Sources and location accuracy</summary><div>
     {source_rows(sources)}
     <p>Drive times (when enabled): openrouteservice 9.10 on OpenStreetMap (ODbL). Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries.</p>
     <details class="lc-more" id="lc-about-list"><summary>About this list</summary>
@@ -307,11 +308,11 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     <p><b>Wrong details?</b> Open the clinic and tap &ldquo;Report wrong details&rdquo;, or write to <a href="mailto:{REPORT_EMAIL}">{REPORT_EMAIL}</a>. Corrections are checked before they appear.</p>
     </details>
   </div></details>
-  <details class="lc-box lc-more"><summary id="lc-h-priv">Your privacy</summary><div>
+  <details class="lc-info-panel"><summary id="lc-h-priv">Your privacy</summary><div>
     <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged.</p></div>
     <details class="lc-more"><summary>Map connections</summary><p>The map background loads from {TILES["host"]}, which sees the map area you view (after &ldquo;Near me&rdquo;, the area around you) but not your exact location.</p></details>
   </div></details>
-</div></details>
+</div></section>
 <div id="lc-print" aria-hidden="true"></div>
 <div class="lc-toast" id="lc-toast" role="status" aria-live="polite"></div>
 </main>"""
@@ -371,6 +372,8 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     rendered = rendered.replace("</head>", '<style id="lc-critical-dim">' + "\n".join(dim_rules) + '</style></head>')
     rendered = rendered.replace('id="rc-dim-css" rel="stylesheet"', 'id="rc-dim-css" rel="stylesheet" media="print" onload="this.media=String.fromCharCode(97,108,108)"')
     rendered = patch_hero_wash.title(rendered, "kidney-care/index.html")
+    import patch_site_nav
+    rendered = patch_site_nav.patch_text(rendered, patch_site_nav.script_tag())
     return patch_hero_wash.patch(rendered, r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim")
 
 
