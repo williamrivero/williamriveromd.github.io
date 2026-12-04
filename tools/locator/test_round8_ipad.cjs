@@ -37,7 +37,7 @@ try{
   const mapStyle=styles(selector);assert.equal(mapStyle.position,'absolute');assert.equal(parseFloat(mapStyle.inset),0);assert.equal(mapStyle.width,'100%');
  }
  for(const selector of ['#lc-app #lc-centers','#lc-app #lc-details','#lc-app.lc-card-expanded .lc-expanded-dialog']) {
-  const drawer=styles(selector);assert.equal(drawer.position,'absolute');assert.equal(drawer.inset,'');assert.equal(parseFloat(drawer.top),0);assert.equal(parseFloat(drawer.bottom),0);
+  const drawer=styles(selector);assert.equal(drawer.position,'absolute');assert.equal(drawer.getPropertyValue('inset'),'');assert.equal(parseFloat(drawer.top),0);assert.equal(parseFloat(drawer.bottom),0);
   assert.equal(drawer.width,'var(--lc-portrait-column)');assert.equal(drawer.getPropertyValue('box-sizing'),'border-box');
   assert(css.includes('width:var(--lc-portrait-column)!important')); assert.equal(drawer.getPropertyValue('grid-area'),'auto');
  }
@@ -133,7 +133,7 @@ console.log('PASS: portrait overlays reserve full map geometry before hydration;
   for(const shade of ['light','dim','dark','epaper']) {
    f.w.document.documentElement.dataset.shade=shade;
    const root=f.w.document.createElement('div');
-   root.innerHTML=f.t.cardHtml({id:'compact',a:'2027-12-31',n:'Compact clinic',m:'Manila',t:[['First','+6321234567'],['Second','09171234567']],e:[['one@example.org',true],['two@example.org',true]],doh_licensed:true,license_validity:'2027-12-31'});
+   root.innerHTML=f.t.cardHtml({id:'compact',a:'2027-12-31',n:'Compact clinic',m:'Manila',t:[['+63 2 8123 4567','+63281234567'],['+63 917 1234567','+639171234567']],e:[['one@example.org',true],['two@example.org',true]],doh_licensed:true,license_validity:'2027-12-31'});
    f.w.document.body.append(root);
    const nav=root.querySelector('.lc-panel-actions');assert.equal(nav.children.length,4);
    const call=nav.querySelector('.lc-more-numbers');assert(call);assert(!call.querySelector('summary').textContent.includes('More numbers'));

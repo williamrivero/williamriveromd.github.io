@@ -253,7 +253,11 @@
     var s = sides[k]; if (!s || !s.on) return; var trigger = D.activeElement; closeAll(true); opener = trigger && trigger !== D.body ? trigger : s.tab;
     if (LOCATOR && !selection && !(history.state && history.state.lcDrawer)) history.pushState(Object.assign({}, history.state, {lcDrawer:true}), '', location.href);
     s.el.classList.add('atl-open'); scrim.classList.add('atl-open'); H.classList.add('atl-lock'); s.tab.setAttribute('aria-expanded', 'true'); s.pb.setAttribute('aria-expanded', 'true');
-    xbtn.className = 'atl-x atl-' + k; xbtn.setAttribute('aria-label', 'Close ' + s.name.toLowerCase()); syncFocusState(); (controls(s.el)[0] || xbtn).focus();
+    xbtn.className = 'atl-x atl-' + k; xbtn.setAttribute('aria-label', 'Close ' + s.name.toLowerCase()); syncFocusState();
+    // Opening Centers should reveal results without summoning the mobile keyboard.
+    // Journey actions can explicitly focus search afterward when it is useful.
+    var focusTarget = LOCATOR && k === 'l' ? D.getElementById('lc-listhead') : controls(s.el)[0];
+    (focusTarget || xbtn).focus({preventScroll:true});
     if (LOCATOR && k === 'l') window.dispatchEvent(new CustomEvent('lc:centers-open'));
   }
   function side(k, conf) {
@@ -341,7 +345,9 @@
     if (window.visualViewport) window.visualViewport.addEventListener('resize', settledLayout);
     window.addEventListener('orientationchange', settledLayout);
     window.addEventListener('pageshow', settledLayout);
-    window.addEventListener('lc:layout', function() { closeAll(true); later(); });
+    // Safari's keyboard and browser chrome resize the visual viewport. Preserve
+    // the locator drawer and its history entry while reconciling its layout.
+    window.addEventListener('lc:layout', function() { if (!LOCATOR) closeAll(true); later(); });
     ['(pointer:coarse)', '(hover:none)'].forEach(function (q) { var m = window.matchMedia(q); if (m.addEventListener) m.addEventListener('change', later); });
     var roots = ['rx', 'm3'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
     if (window.MutationObserver) roots.forEach(function (r) { new MutationObserver(later).observe(r, { attributes: true, attributeFilter: ['class'] }); });
