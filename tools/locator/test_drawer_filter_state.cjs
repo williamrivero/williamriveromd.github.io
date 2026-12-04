@@ -22,9 +22,9 @@ async function drawerClosed(w) {
   w.innerWidth=width;w.matchMedia=()=>({matches:true,addEventListener(){}});
   w.eval(atlas);d.dispatchEvent(new w.Event('DOMContentLoaded'));
   let boundsChecks=0;
-  t.setTestMap({getSource:()=>null,getBounds:()=>({contains:()=>{boundsChecks++;return true;}})});
+  t.setTestMap({fitBounds(){},getSource:()=>null,getBounds:()=>({contains:()=>{boundsChecks++;return true;}})});
   const choices=types.map(type=>[type]).concat([['hd','yakap'],['hd','gamot'],['yakap','gamot']]);
-  for(const choice of choices) for(const close of ['button','back','map']) for(let round=0;round<2;round++) {
+  for(const choice of choices) for(const close of ['button','back','map','results']) for(let round=0;round<2;round++) {
    d.querySelector('#lc-tab-r').click();assert.equal(w.history.state.lcDrawer,true);
    const queuedBefore=f.frames.length;
    if(choice.length===1) d.querySelector(`#lc-show [data-type="${choice[0]}"]`).parentElement.querySelector('.lc-linkbtn').click();
@@ -42,7 +42,8 @@ async function drawerClosed(w) {
    const before={count:d.getElementById('lc-count').textContent,list:d.getElementById('lc-list').innerHTML,features:JSON.stringify(t.geojson()),ids:t.state.results.map(c=>c.id).join(',')};
    assert(t.state.results.length>0,choice+' has results');
    const scroll=d.querySelector('.lc-scroll');scroll.scrollTop=64;t.rememberList();scroll.scrollTop=128;
-   if(close==='back') w.history.back();
+   if(close==='results') d.getElementById('lc-apply').click();
+   else if(close==='back') w.history.back();
    else if(close==='map') w.dispatchEvent(new w.CustomEvent('lc:close-drawers'));
    else d.querySelector('.atl-x').click();
    await drawerClosed(w);assert.equal(scroll.scrollTop,128,'drawer close preserves live list position');
@@ -79,6 +80,10 @@ async function drawerClosed(w) {
   assert.equal(d.querySelector('.atl-x').parentElement.id,'lc-app');
   assert.equal(d.querySelector('.atl-scrim').parentElement.id,'lc-app');
   assert.match(JSON.stringify(t.clusterColor()),/#E0AC00/);
+  t.setTypes(['yakap','gamot'],true);
+  d.getElementById('lc-clear').click();
+  assert.deepEqual(types.filter(type=>t.state[type]),['hd','pd','kt'],'Reset restores default services');
+  assert.equal(t.state.q,'','Reset clears search');
   f.close();
   // Close while both optional fetches are pending, then finish them out of order.
   const delayed=fixture(),dw=delayed.w,dt=delayed.t;

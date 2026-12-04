@@ -74,7 +74,7 @@ function assertM(tag, m, portrait) {
         await open('#lc-tab-r');
         if(width===820) fail('P0: Filters opens from right',await p.locator('#lc-details').evaluate(e=>e.getBoundingClientRect().right>innerWidth*.9),'portrait right edge');
         fail(`P0/${width}: uniform scoped counts`,await p.locator('#lc-show').evaluate(e=>!e.textContent.includes('source records')),'unloaded types explicitly request activation');
-        fail(`P0/${width}: More services has no reserved row gap`,await p.locator('#lc-more-services').evaluate(e=>e.open || e.getBoundingClientRect().height<=e.querySelector('summary').getBoundingClientRect().height+2),'closed disclosure height');
+        fail(`P0/${width}: all services exposed`,await p.locator('#lc-show').evaluate(e=>['hospitals','laboratories','blood','ambulance'].every(t=>e.querySelector('[data-type="'+t+'"]')&&!e.querySelector('[data-type="'+t+'"]').closest('details'))),'no service disclosure');
         await shot(`p0-${width}-filters`);
         for(const selector of ['#lc-show .lc-chip','[data-testid="locator-details-call"]','[data-testid="locator-details-directions"]','.atl-x']) {
           const target=p.locator(selector).first();
@@ -135,9 +135,9 @@ function assertM(tag, m, portrait) {
         await p.evaluate(()=>dispatchEvent(new Event('orientationchange'))); await p.waitForTimeout(500);
         await sides('rotation-'+cycle);
       }
-      // r9: More services chips exist only after the drawer is opened; activate every tested type first (loads their data)
+      // All services are visible; activate every tested type before checking scoped counts.
       if ((await p.locator('#lc-tab-r').getAttribute('aria-expanded'))!=='true') { await p.locator('#lc-tab-r').tap({timeout:5000}).catch(()=>{}); await p.waitForTimeout(600); }
-      await p.locator('#lc-more-services').evaluate(e=>{e.open=true;});
+
       for (const t of ['tbdots','hospitals','laboratories','blood','ambulance']) { const chip=p.locator('#lc-show .lc-chip[data-type="'+t+'"], #lc-show button[data-type="'+t+'"]').first(); if (await chip.count() && (await chip.getAttribute('aria-pressed'))!=='true') { await chip.tap().catch(()=>{}); await p.waitForTimeout(2500); } }
       await p.evaluate(()=>{window.dispatchEvent(new Event('lc:close-drawers'));window.__regMap.jumpTo({center:[121.03,14.58],zoom:16});});
       await p.waitForTimeout(5000);
@@ -148,7 +148,7 @@ function assertM(tag, m, portrait) {
       // Independent scope from the rendered unique-card list, with all tested services active.
       const scope=await p.locator('#lc-count').innerText();
       await p.locator('#lc-tab-r').tap();
-      await p.locator('#lc-more-services').evaluate(e=>e.open=true);
+
       await p.screenshot({path:path.join(out,`p1-${engine}-${width}-local-counts.png`)});
       const listCount=Number((scope.match(/[\d,]+/)||['0'])[0].replaceAll(',',''));
       const totals={tbdots:2097,hospitals:1358,laboratories:4427,blood:103,ambulance:160};
@@ -171,7 +171,7 @@ function assertM(tag, m, portrait) {
       await p.waitForFunction(()=>document.querySelector('#lc-list .lc-rn'));
       await p.waitForTimeout(1200);
       await p.locator('#lc-tab-r').tap();
-      await p.locator('#lc-more-services').evaluate(e=>e.open=true);
+
       await p.waitForFunction(()=>document.querySelector('#lc-show button[data-type="ambulance"] .lc-show-count')?.textContent);
       fail('P2: real counts before optional loads',await p.locator('#lc-show').evaluate(e=>!e.textContent.includes('Load to count') && [...e.querySelectorAll('button[data-type]')].filter(b=>['yakap','gamot','tbdots','assist-local','hospitals','laboratories','blood','ambulance'].includes(b.dataset.type)).every(b=>/^[\d,]+ national$/.test(b.querySelector('.lc-show-count').textContent))),'national scope explicitly labeled');
       await p.locator('#lc-tab-l').tap();

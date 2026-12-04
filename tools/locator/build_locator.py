@@ -147,7 +147,6 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     cfg["phoneScript"] = "/assets/" + fingerprint(ASSETS / "locator-phone.js", True)[0]
     cfg["populationScript"] = "/assets/" + fingerprint(ASSETS / "locator-population.js", True)[0]
     cfg["driveScript"] = "/assets/" + fingerprint(ASSETS / "locator-drive.js", True)[0]
-    cfg["moreScript"] = "/assets/" + fingerprint(ASSETS / "locator-more.js", True)[0]
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
     hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
     if len(hospital_data) != 1:
@@ -209,7 +208,9 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     # Match the hydrated grid before the data request finishes (including the preview-only choice).
     show_types = [("hd", "Hemodialysis"), ("pd", "PD"), ("kt", "Transplant"),
                   ("yakap", "YAKAP primary care"), ("gamot", "GAMOT providers"), ("tbdots", "TB-DOTS"),
-                  ("assist-local", "Financial assistance · partial coverage")]
+                  ("assist-local", "Financial assistance"), ("hospitals", "Hospitals"),
+                  ("laboratories", "Clinical laboratories"), ("blood", "Blood service facilities"),
+                  ("ambulance", "Ambulance providers")]
     show_html = "".join(
         f'<div class="lc-show-choice{" lc-fa-preview" if key == "assist-local" else ""}">'
         f'<button type="button" class="lc-chip" aria-pressed="{str(key in ("hd", "pd", "kt")).lower()}">'
@@ -255,8 +256,10 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 
   </div>
   <aside class="lc-details atl-panel" id="lc-details" data-testid="locator-filters" aria-label="Filters" inert aria-hidden="true">
+    <div class="lc-filter-body">
     <h2>Filters</h2>
       <h3>Show <small>in this view</small></h3><div id="lc-show" class="lc-chips" role="group" aria-label="Show facility types">{show_html}</div>
+      <p class="lc-small">Select services to update results. Unmapped listings appear when searching or filtering by region; they have no map pin.</p>
       <div id="lc-assistance-options" hidden></div><p id="lc-filter-note" class="lc-small"></p>
     <div id="lc-service-filters">
     <div class="lc-filters" role="group" aria-label="Filters">
@@ -268,7 +271,6 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
         <label class="lc-vh" for="lc-year">Accreditation listed through</label><select class="lc-sel" id="lc-year"><option value="">Any year</option>{"".join(f'<option value="{y}">Through {y}</option>' for y in years)}</select>
         <label class="lc-vh" for="lc-prec">Location precision</label><select class="lc-sel" id="lc-prec"><option value="">All locations</option><option value="exact">Exact building only</option></select>
       </div></details>
-      <button type="button" class="lc-clear" id="lc-clear">Clear</button>
     </div>
     </div>
 <h2>Layers</h2>
@@ -277,6 +279,8 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
       <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
       <div id="lc-transport-layers"></div><div id="lc-population-layers"></div></div>
       <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
+    </div>
+    <div class="lc-filter-actions"><button type="button" class="lc-btn" id="lc-clear">Reset</button><button type="button" class="lc-btn lc-primary" id="lc-apply">Show results</button></div>
   </aside>
   <p class="lc-vh" id="lc-live" aria-live="polite" role="status"></p>
 </div>
@@ -377,7 +381,6 @@ def main():
     meta = dict(meta, count=len(payload["c"]))
     if payload.get("z"):
         meta["z"] = dict(meta["z"], transplant=sum(any(v.startswith("kt") for v in row.get("zp", [])) for row in payload["z"]), pd=sum("pd" in row.get("zp", []) for row in payload["z"]))
-    _, more_stale = fingerprint(ASSETS / "locator-more.js", check)
     _, population_stale = fingerprint(ASSETS / "locator-population.js", check)
     _, drive_stale = fingerprint(ASSETS / "locator-drive.js", check)
     _, card_stale = fingerprint(ASSETS / "locator-card.js", check)
@@ -447,7 +450,7 @@ def main():
         optional["assist-local"]["nationalIndex"] = "/kidney-care/data/financial-assistance/" + name
         optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + sum(manifest.get("counts", {}).values())
     text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional)
-    stale = more_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    stale = population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)

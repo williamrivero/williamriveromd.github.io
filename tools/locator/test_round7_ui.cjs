@@ -19,11 +19,13 @@ const t=w.testLocator,tJobs=()=>t.idleJobs,flush=async()=>{for(let i=0;i<12;i++)
 (async()=>{
  t.boot(structuredClone(core));await flush();
  assert.equal(requests.length,0,'zero optional layer/index/manifest bytes before activation');
- assert(!d.getElementById('lc-more-services').open,'More services starts folded');
- assert(!d.querySelector('#lc-more-services [data-type=hospitals]'),'extra controls are lazy');
- w.eval(fs.readFileSync('assets/locator-more.js','utf8'));
- const more=d.getElementById('lc-more-services');more.open=true;more.dispatchEvent(new w.Event('toggle'));await flush();
- assert(d.querySelector('#lc-more-services [data-type=hospitals]'));
+ assert(!d.getElementById('lc-more-services'),'no service disclosure');
+ for(const type of ['hospitals','laboratories','blood','ambulance']) {
+  const chip=d.querySelector('#lc-show [data-type='+type+']');
+  assert(chip,'every service has a visible choice before activation');
+  assert(!chip.closest('details'),'service choices are never folded');
+ }
+ assert.equal(requests.filter(u=>/\/(hospitals|laboratories|blood|ambulance)\//.test(u)).length,0,'visible controls do not fetch optional datasets');
  const names=['hospitals','laboratories','blood','ambulance'];
  for(const type of names){
   const start=requests.length;t.setTypes([type],true);await flush();

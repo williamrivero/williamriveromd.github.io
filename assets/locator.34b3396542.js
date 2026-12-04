@@ -489,9 +489,6 @@
     var root = $("lc-show"); root.replaceChildren();
     root.addEventListener("pointerdown", function(e) { var chip = e.target.closest("button"); if (chip) chip.classList.add("lc-pressing"); }, {passive:true});
     ["pointerup","pointercancel","pointerleave"].forEach(function(type) { root.addEventListener(type, function() { root.querySelectorAll(".lc-pressing").forEach(function(chip) { chip.classList.remove("lc-pressing"); }); }, {passive:true}); });
-    var more = document.createElement("details"); more.id = "lc-more-services"; more.className = "lc-more";
-    more.innerHTML = '<summary>More services</summary><div class="lc-chips" id="lc-more-services-choices"></div><p class="lc-small">Unmapped listings count only when searching or filtering by region; they have no map pin. Regional listings load as you explore or search.</p>';
-    root.appendChild(more);
     function serviceChoice(t) {
       var wrap = document.createElement("div"), chip = document.createElement("button"), only = document.createElement("button");
       chip.type = only.type = "button"; chip.className = "lc-chip"; chip.dataset.type = t;
@@ -510,16 +507,8 @@
       only.className = "lc-linkbtn"; only.textContent = "Only"; only.setAttribute("aria-label","Show only " + TYPE_NAMES[t]); only.onclick = function() { setTypes([t],true); };
       wrap.className = "lc-show-choice"; wrap.append(chip,only); return wrap;
     }
-    allowedTypes().filter(function(t) { return NHFR_TYPES.indexOf(t) < 0; }).forEach(function(t) { root.appendChild(serviceChoice(t)); });
-    var moreLoading = null;
-    more.addEventListener("toggle", function() {
-      if (!more.open || more.dataset.ready) return;
-      if (!moreLoading) moreLoading = (window.RCMLocatorMore ? Promise.resolve() : loadScript(CFG.moreScript)).then(function() {
-        window.RCMLocatorMore(more.querySelector(".lc-chips"), allowedTypes().filter(function(t) { return NHFR_TYPES.indexOf(t) >= 0; }), serviceChoice);
-        more.dataset.ready = "true"; paintStatus();
-      }).catch(function() { moreLoading = null; toast("More services could not load. Close and reopen to retry."); });
-    });
-    root.appendChild(more);
+    allowedTypes().forEach(function(t) { root.appendChild(serviceChoice(t)); });
+    $("lc-apply").onclick = function() { window.dispatchEvent(new CustomEvent("lc:close-drawers")); };
     Object.keys(FA_NAMES).forEach(function(k) {
       var row = document.createElement("div"), label = document.createElement("label"), check = document.createElement("input"), only = document.createElement("button");
       check.type = "checkbox"; check.checked = true; check.dataset.subtype = k; check.onchange = function() { faSub[k] = check.checked; update(); };
@@ -2226,6 +2215,9 @@
     window.addEventListener("online", function () { if (!mapReady) { mapLoading = false; mapMessage(""); startMap(); } });
   }
   function clearAll() {
+    allowedTypes().forEach(function(t) { state[t] = /^(hd|pd|kt)$/.test(t); if (state[t]) loadType(t); });
+    Object.keys(faSub).forEach(function(k) { faSub[k] = true; });
+    document.querySelectorAll("[data-subtype]").forEach(function(input) { input.checked = true; });
     el.q.value = ""; el.region.value = ""; el.sector.value = ""; el.year.value = ""; el.prec.value = "";
     el.prov.value = ""; el.muni.value = "";
     state.q = state.region = state.prov = state.muni = state.sector = state.year = state.prec = "";
@@ -2243,7 +2235,7 @@
     if (!body || $("lc-nhfr-source")) return;
     if (!$("lc-approx-about")) body.insertAdjacentHTML("beforeend", '<section id="lc-approx-about"><h3>Why some pins are approximate</h3><p>Many places do not have numbered street addresses. When an exact building location is unavailable, we show the published street, barangay center or town center. Ask for a nearby landmark when you call, or use Directions to search for the facility by name.</p></section>');
     var intro = body.querySelector(".lc-intro .w-lead");
-    if (intro) intro.textContent = "Find hemodialysis, peritoneal dialysis and transplant facilities from the PhilHealth lists and the DOH National Health Facility Registry. More services adds licensed hospitals, clinical laboratories, blood service facilities and ambulance providers. Call ahead to confirm the service, coverage and address before traveling.";
+    if (intro) intro.textContent = "Find hemodialysis, peritoneal dialysis and transplant facilities from the PhilHealth lists and the DOH National Health Facility Registry. Filters also include licensed hospitals, clinical laboratories, blood service facilities and ambulance providers. Call ahead to confirm the service, coverage and address before traveling.";
     body.querySelectorAll("p").forEach(function(p) {
       if (p.textContent.indexOf("DOH-licensed transplant centers without a PhilHealth Z contract are not shown.") >= 0) p.textContent = p.textContent.replace("DOH-licensed transplant centers without a PhilHealth Z contract are not shown.", "Additional DOH-licensed NHFR transplant facilities are included, with PhilHealth accreditation or contract status listed separately.");
       if (p.textContent.indexOf("HD covers listed freestanding clinics, not all hospital units.") >= 0) p.textContent = p.textContent.replace("HD covers listed freestanding clinics, not all hospital units.", "Hemodialysis includes the PhilHealth clinic list and additional licensed NHFR dialysis facilities; coverage is not exhaustive.");
