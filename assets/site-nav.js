@@ -573,9 +573,11 @@
         });
       }
       add(left,'.rcf-fab'); add(left,'.rcn-fab'); add(left,'.print-btn'); add(left,'.dl-fab'); add(left,'.float-controls-left'); add(left,'.ckd-widget');
-      document.querySelectorAll('.float-controls').forEach(function(e){
+      var floatGroups=[].slice.call(document.querySelectorAll('.float-controls'));
+      if(matchMedia('(max-width:640px)').matches)floatGroups.sort(function(a,b){return Number(!!a.querySelector('.rcm-lf'))-Number(!!b.querySelector('.rcm-lf'));});
+      floatGroups.forEach(function(e){
         var c=getComputedStyle(e); if(c.display==='none'||c.position!=='fixed'||!Array.prototype.some.call(e.children,function(k){return getComputedStyle(k).display!=='none';})) return;
-        (matchMedia('(max-width:640px)').matches ? (e.querySelector('.rcm-lf') ? left : right) : (c.left!=='auto' && e.getBoundingClientRect().left < innerWidth/2 ? left : right)).push(e);
+        (matchMedia('(max-width:640px)').matches ? right : (c.left!=='auto' && e.getBoundingClientRect().left < innerWidth/2 ? left : right)).push(e);
       });
       add(right,'.rcm-fw-theme,.atl-theme,.rcm-lf-solo'); add(right,'.rcm-srch-fab'); add(right,'.scroll-top-btn'); add(right,'.sc-fab');
       if (matchMedia('(max-width:640px)').matches) {
