@@ -177,7 +177,8 @@ def page(entries: list) -> str:
     sys.path.insert(0, str(REPO))
     import hero_title   # the landing-page title treatment (also written by patch_hero_wash.py)
     tcss = f'<style id="hx-title-css">{hero_title.css("updates.html")}</style>\n'
-    return bw.shell("updates.html", meta, CSS + "\n" + tcss, hero + "\n" + main, JS)
+    from tools.brand.identity import version_identity_links
+    return version_identity_links(bw.shell("updates.html", meta, CSS + "\n" + tcss, hero + "\n" + main, JS))
 
 
 def main() -> int:
