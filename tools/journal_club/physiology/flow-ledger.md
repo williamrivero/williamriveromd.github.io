@@ -1,8 +1,8 @@
 # FLOW node-to-sentence ledger
 
-Source: `66fa60193bddfa0ae745ab23ea26911314256fb0:journal-club/flow-semaglutide-kidney-incretins.html`. Read with git show; source branch unchanged.
+Source: `66fa60193bddfa0ae745ab23ea26911314256fb0:journal-club/flow-semaglutide-kidney-incretins.html`.
 
-Tier = evidence type, not an editorial GRADE rating. All arrows are proposed links.
+Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
 ## Semaglutide — Weekly injection
 

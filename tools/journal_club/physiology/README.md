@@ -1,6 +1,7 @@
 # Physiology-first figures
 
-Template review, December 5, 2026. **FLOW only until Dr. Rivero approves.**
+Template approved by Dr. Rivero, December 5, 2026, at 6:56 am Manila.
+Rollout authorized for the 26 main entries in batches of about eight.
 This figure system is separate from the result-focused visual abstracts. The
 user's physiology brief governs its Inter-only typography and certainty tiers.
 
@@ -45,7 +46,11 @@ hash-versioned image URLs. It does not add FLOW to the Journal Club listing or
 import changes from that active branch. The actual appraisal will receive the
 same figure markup only after it reaches main and the template is approved.
 
-After approval, extend the content data and shared renderer, about eight entries
-per batch. Preserve each source ledger. Keep the lorundrostat aldosterone figure
-unless a reviewed replacement fully covers it. No other study was rendered in
-this template pass.
+For each batch, extend the content data and shared renderer, about eight entries
+per batch. Preserve each source ledger. Keep the existing lorundrostat aldosterone-pathway figure alongside the new one.
+
+Use `--slugs slug-one,slug-two --wire --save-batch /absolute/path` for a batch.
+The default renders all authored configs; `--check` validates all of them.
+Neutral and unmeasured clinical benefits stay gray and dashed. Diagnostic and
+preclinical observations are amber and explicitly labeled; they never become
+trial-proven patient benefit.

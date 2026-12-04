@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared, page-sourced physiology figures. Template gate: FLOW only.
+"""Shared, page-sourced physiology figures. Approved shared template; page-sourced batch rollout.
 
 No result plots or paper artwork. Reuses the editorial renderer's bundled Inter
 metrics; all layouts and certainty encodings are shared, never per-entry styles.
@@ -9,6 +9,8 @@ import base64
 import hashlib
 import html
 import json
+import re
+import shutil
 from pathlib import Path
 import subprocess
 from bs4 import BeautifulSoup
@@ -24,6 +26,8 @@ TIERS = {
  'surrogate': ('#b8860b', '#fff8e6', 'Measured surrogate', False),
  'trial': ('#1a6b72', '#e8f3f2', 'Shown in trials', False),
  'association': ('#97700b', '#fff8e6', 'Association', False),
+ 'unresolved': ('#626971', '#f3f4f5', 'Not established', True),
+ 'observation': ('#97700b', '#fff8e6', 'Measured observation', False),
 }
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -44,7 +48,7 @@ def validate(cfg, source):
   assert len(node['title'].split())<=4 and len(node['subtitle'].split())<=5
   assert node['source'] in text, node['id']
   for sentence in node.get('additional_sources',[]): assert sentence in text
-  if cfg['design']=='observational':
+  if cfg['design'] in ('observational','case','review','modeling','evidence-watch','preclinical'):
    assert node['tier']!='trial', 'Observational outcomes cannot say shown in trials'
    if node['tier']=='association': assert 'associat' in node['subtitle'].lower()
 
@@ -110,7 +114,7 @@ def figure(cfg):
   p=OUT/(slug+suffix)
   return base+suffix+'?v='+sha(p)[:12]
  desktop=BeautifulSoup((OUT/(slug+'.svg')).read_text(),'html.parser').svg
- abbrevs=''.join(f'<dt>{esc(k)}</dt><dd>{esc(v)}</dd>' for k,v in cfg['abbreviations'].items())
+ abbrevs=''.join(f'<dt>{esc(k)}</dt><dd>{esc(v)}</dd>' for k,v in cfg.get('abbreviations',{}).items())
  return f'''<!-- PHYSIOLOGY-START -->
 <figure class="jc-fig jc-physio" style="max-width:800px;margin:24px auto">
 <picture>
@@ -129,38 +133,82 @@ def preview(cfg, source):
  # Source section, after first paragraph; no unmerged appraisal/listing imported.
  from finalize import LB_CSS
  s=BeautifulSoup(source,'html.parser')
- section=s.select_one('#physiology')
+ section=physiology_section(s,cfg)
  section.select_one('p').insert_after(BeautifulSoup(figure(cfg),'html.parser'))
- out=ROOT/'previews/jc-physiology-flow.html'
- out.parent.mkdir(exist_ok=True)
+ out=ROOT/'previews'/('jc-physiology-flow.html' if cfg['slug']=='flow-semaglutide-kidney-incretins' else 'jc-physiology/'+cfg['slug']+'.html')
+ out.parent.mkdir(exist_ok=True,parents=True)
  css='body{font-family:Inter,"RCM Sans",sans-serif;color:#0f1e2e;background:#fcfbf7;margin:0;padding:24px}main{max-width:900px;margin:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd4d9;padding:12px;text-align:left}p{line-height:1.6}img{max-width:100%}@media(max-width:640px){body{padding:16px}table,tbody,tr,td{display:block}thead{display:none}td:before{content:attr(data-label) ": ";font-weight:700}}'
- out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>FLOW physiology template preview</title><style>{css}</style><style id="jc-lb-css">{LB_CSS}</style></head><body><main><p>Template preview · Awaiting Dr. Rivero’s approval</p>{section}</main><script src="/assets/image-lightbox.js?v={sha(ROOT/"assets/image-lightbox.js")[:12]}"></script></body></html>')
+ out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{esc(cfg["study"])} physiology preview</title><style>{css}</style><style id="jc-lb-css">{LB_CSS}</style></head><body><main><p>Approved template · Branch review</p>{section}</main><script src="/assets/image-lightbox.js?v={sha(ROOT/"assets/image-lightbox.js")[:12]}"></script></body></html>')
+
+def physiology_section(s,cfg):
+ section=s.select_one('#physiology')
+ if section is None:
+  section=BeautifulSoup('<section class="section" id="physiology"><h2>Physiology first: target and evidence</h2><p>'+esc(cfg['intro'])+'</p></section>','html.parser').section
+ if section.find('p',recursive=False) is None:
+  section.h2.insert_after(BeautifulSoup('<p>The figure separates the proposed pathways from the measured findings and clinical outcomes described below.</p>','html.parser'))
+ return section
+
+def wire(cfg):
+ p=ROOT/cfg['source_path']; text=p.read_text()
+ text=re.sub(r'<!-- PHYSIOLOGY-START -->.*?<!-- PHYSIOLOGY-END -->\s*','',text,flags=re.S)
+ match=re.search(r'<section\b[^>]*id=["\']physiology["\'][^>]*>.*?</section>',text,re.S)
+ if match:
+  section=match.group()
+  if not re.search(r'<p(?:\s[^>]*)?>',section):
+   section=re.sub(r'(</h2>)',r'\1<p>The figure separates the proposed pathways from the measured findings and clinical outcomes described below.</p>',section,count=1)
+  section=re.sub(r'(</p>)',lambda m:m.group()+"\n"+figure(cfg),section,count=1)
+  text=text[:match.start()]+section+text[match.end():]
+ else:
+  section=str(physiology_section(BeautifulSoup(text,'html.parser'),cfg))
+  section=section.replace('</p>','</p>\n'+figure(cfg),1)
+  anchor=re.search(r'<section\b[^>]*id=["\']timeline["\']',text)
+  assert anchor, 'No safe insertion point: '+cfg['slug']
+  text=text[:anchor.start()]+section+'\n'+text[anchor.start():]
+ p.write_text(text)
+
+def ledger(cfg):
+ lines=['# '+cfg['study']+' node-to-sentence ledger','',f"Source: `{cfg['source_ref']}:{cfg['source_path']}`.",'','Evidence type is separate from editorial certainty. Dashed links do not establish mediation.','']
+ for n in cfg['nodes']:
+  lines += [f"## {n['title']} — {n['subtitle']}",'',n['body'],'','Page sentence: '+n['source'],'']
+  for sentence in n.get('additional_sources',[]): lines += ['Additional page evidence: '+sentence,'']
+ lines += ['## Figure limitation','',cfg['limitation'],'']
+ for sentence in cfg.get('limitation_sources',[]): lines += ['Page evidence: '+sentence,'']
+ return '\n'.join(lines)
 
 def main():
  ap=argparse.ArgumentParser(description=__doc__)
  ap.add_argument('--check',action='store_true')
+ ap.add_argument('--slugs',help='Comma-separated slugs; default all approved data')
+ ap.add_argument('--wire',action='store_true')
+ ap.add_argument('--save-batch',type=Path)
  args=ap.parse_args()
- cfg=json.loads((DATA/'flow.json').read_text()); source=source_text(cfg); validate(cfg,source)
+ configs=[json.loads(p.read_text()) for p in sorted(DATA.glob('*.json')) if p.name not in ('manifest.json',)]
+ configs=[c for c in configs if 'nodes' in c]
+ if args.slugs:
+  selected=args.slugs.split(',');configs=[c for c in configs if c['slug'] in selected]
+  assert set(selected)=={c['slug'] for c in configs}
  OUT.mkdir(parents=True,exist_ok=True)
- for phone in (False,True):
-  p=OUT/(cfg['slug']+('-phone' if phone else '')+'.svg')
-  svg=render(cfg,phone)
-  if args.check: assert p.read_text()==svg, 'Stale SVG: '+str(p)
-  else: p.write_text(svg)
- if args.check:
-  manifest=json.loads((DATA/'manifest.json').read_text())
-  for name,digest in manifest.items(): assert sha(OUT/name)==digest, 'Stale asset: '+name
-  print('Verified page ledger, typography, SVG geometry and all asset hashes.'); return
- subprocess.run(['node',str(DATA/'rasterize.cjs'),cfg['slug']],cwd=ROOT,check=True)
- preview(cfg,source)
- (DATA/'manifest.json').write_text(json.dumps({p.name:sha(p) for p in sorted(OUT.glob(cfg['slug']+'*'))},indent=2)+'\n')
- ledger=['# FLOW node-to-sentence ledger','',f"Source: `{cfg['source_ref']}:{cfg['source_path']}`. Read with git show; source branch unchanged.",'','Tier = evidence type, not an editorial GRADE rating. All arrows are proposed links.','']
- for n in cfg['nodes']:
-  ledger += [f"## {n['title']} — {n['subtitle']}",'',n['body'],'','Page sentence: '+n['source'],'']
-  for sentence in n.get('additional_sources',[]): ledger += ['Additional page evidence: '+sentence,'']
- ledger += ['## Figure limitation','',cfg['limitation'],'']
- for sentence in cfg.get('limitation_sources',[]): ledger += ['Page evidence: '+sentence,'']
- (DATA/'flow-ledger.md').write_text('\n'.join(ledger))
- print('Rendered FLOW only; approval required before rollout.')
+ manifest=json.loads((DATA/'manifest.json').read_text())
+ for cfg in configs:
+  source=source_text(cfg); validate(cfg,source)
+  for phone in (False,True):
+   p=OUT/(cfg['slug']+('-phone' if phone else '')+'.svg'); svg=render(cfg,phone)
+   if args.check: assert p.read_text()==svg, 'Stale SVG: '+str(p)
+   else: p.write_text(svg)
+  if args.check:
+   for p in OUT.glob(cfg['slug']+'*'): assert manifest[p.name]==sha(p), 'Stale asset: '+p.name
+   continue
+  subprocess.run(['node',str(DATA/'rasterize.cjs'),cfg['slug']],cwd=ROOT,check=True)
+  preview(cfg,source)
+  ledger_path=DATA/('flow-ledger.md' if cfg['slug']=='flow-semaglutide-kidney-incretins' else cfg['slug']+'-ledger.md')
+  ledger_path.write_text(ledger(cfg))
+  if args.wire: wire(cfg)
+  assets=list(OUT.glob(cfg['slug']+'*'))
+  manifest.update({p.name:sha(p) for p in assets})
+  if args.save_batch:
+   args.save_batch.mkdir(parents=True,exist_ok=True)
+   for p in assets+[ledger_path]:shutil.copy2(p,args.save_batch/p.name)
+  print(('Verified ' if args.check else 'Rendered ')+cfg['slug'])
+ if not args.check:(DATA/'manifest.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
 
 if __name__=='__main__': main()
