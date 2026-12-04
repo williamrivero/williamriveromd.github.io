@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Shared, page-sourced physiology figures. Template gate: FLOW only.
+
+No result plots or paper artwork. Reuses the editorial renderer's bundled Inter
+metrics; all layouts and certainty encodings are shared, never per-entry styles.
+"""
+import argparse
+import base64
+import hashlib
+import html
+import json
+from pathlib import Path
+import subprocess
+from bs4 import BeautifulSoup
+from render_editorial_abstracts import Canvas, FONTS, wrap
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = Path(__file__).parent / 'physiology'
+OUT = ROOT / 'images/journal-club/physiology'
+INK = '#0f1e2e'
+TIERS = {
+ 'intervention': (INK, '#edf1f4', 'Intervention', False),
+ 'proposed': ('#626971', '#f3f4f5', 'Proposed mechanism', True),
+ 'surrogate': ('#b8860b', '#fff8e6', 'Measured surrogate', False),
+ 'trial': ('#1a6b72', '#e8f3f2', 'Shown in trials', False),
+ 'association': ('#97700b', '#fff8e6', 'Association', False),
+}
+
+def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+def esc(t): return html.escape(str(t), quote=True)
+
+def source_text(cfg):
+ return subprocess.check_output(['git','show',f"{cfg['source_ref']}:{cfg['source_path']}"],cwd=ROOT,text=True)
+
+def validate(cfg, source):
+ text=BeautifulSoup(source,'html.parser').get_text(' ',strip=True)
+ assert len(cfg['title'].split())<=4 and len(cfg['subtitle'].split())<=5
+ ids=[n['id'] for n in cfg['nodes']]
+ assert len(ids)==len(set(ids))
+ assert sorted(ids)==sorted(i for row in cfg['rows'] for i in row)
+ for sentence in cfg.get('limitation_sources',[]): assert sentence in text
+ for node in cfg['nodes']:
+  assert node['tier'] in TIERS
+  assert len(node['title'].split())<=4 and len(node['subtitle'].split())<=5
+  assert node['source'] in text, node['id']
+  for sentence in node.get('additional_sources',[]): assert sentence in text
+  if cfg['design']=='observational':
+   assert node['tier']!='trial', 'Observational outcomes cannot say shown in trials'
+   if node['tier']=='association': assert 'associat' in node['subtitle'].lower()
+
+class PhysiologyCanvas(Canvas):
+ def finish(self,height,title,description):
+  styles=[]
+  for weight in (400,700):
+   font=base64.b64encode((FONTS/f'sans-{weight}.ttf').read_bytes()).decode()
+   styles.append(f"@font-face{{font-family:'RCM Sans';font-weight:{weight};src:url(data:font/ttf;base64,{font}) format('truetype')}}")
+  for x,y,w,h,t in self.boxes:
+   if x<0 or x+w>self.width+1 or y<0 or y+h>height+1: raise ValueError(f'Outside canvas: {t}')
+  return '\n'.join([f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" height="{height}" viewBox="0 0 {self.width} {height}" role="img" aria-labelledby="title desc">',f'<title id="title">{esc(title)}</title><desc id="desc">{esc(description)}</desc>','<style>'+''.join(styles)+'</style>',f'<rect width="{self.width}" height="{height}" fill="#fcfbf7"/>']+self.parts+['</svg>',''])
+
+def render(cfg, phone=False):
+ width=720 if phone else 1600
+ c=PhysiologyCanvas(width)
+ margin=30 if phone else 48
+ size=29 if phone else 29
+ body_size=28 if phone else 26
+ usable=width-2*margin
+ y=c.text(cfg['title'],margin,32,usable,44 if phone else 56,700,INK)+8
+ y=c.text(cfg['subtitle'],margin,y,usable,28 if phone else 30,400,INK)+20
+ # One-line legend with both border style and text cues, sized for a phone.
+ legend='Solid teal: trial outcomes · Solid amber: surrogates · Dashed gray: proposed'
+ c.text(legend,margin,y,usable,16 if phone else 23,400,INK)
+ y+=48 if phone else 56
+ nodes={n['id']:n for n in cfg['nodes']}
+ for row_idx, ids in enumerate(cfg['rows']):
+  if row_idx:
+   # Links summarize hypotheses, never imply that mediation was demonstrated.
+   c.line(width/2,y-32,width/2,y-8,'#626971',3,'7 6')
+   c.parts.append(f'<path d="M {width/2-6} {y-16} L {width/2} {y-8} L {width/2+6} {y-16}" fill="none" stroke="#626971" stroke-width="3"/>')
+  y=c.text(cfg['row_labels'][row_idx],margin,y,usable,23 if phone else 25,700,INK)+12
+  # Phone follows a single reading column; desktop shares row height.
+  groups=[[i] for i in ids] if phone else [ids]
+  for group in groups:
+   gap=20
+   boxw=(usable-gap*(len(group)-1))/len(group)
+   heights=[]
+   for i in group:
+    n=nodes[i]
+    heights.append(24+len(wrap(n['title'],boxw-40,size,700))*size*1.3+12+len(wrap(n['subtitle'],boxw-40,20,700))*20*1.3+16+len(wrap(n['body'],boxw-40,body_size))*body_size*1.3+24)
+   height=max(heights)
+   for col,i in enumerate(group):
+    n=nodes[i];color,fill,label,dashed=TIERS[n['tier']]
+    x=margin+col*(boxw+gap)
+    c.parts.append(f'<rect x="{x}" y="{y}" width="{boxw}" height="{height}" fill="{fill}" stroke="{color}" stroke-width="3"'+(' stroke-dasharray="9 7"' if dashed else '')+'/>')
+    yy=c.text(n['title'],x+20,y+24,boxw-40,size,700,INK)+12
+    yy=c.text(n['subtitle'],x+20,yy,boxw-40,20,700,'#805e08' if n['tier']=='surrogate' else color)+16
+    c.text(n['body'],x+20,yy,boxw-40,body_size,400,INK)
+   y+=height+16
+  y+=44
+ # The boundary is prominent and close to the clinical outcomes.
+ c.line(margin,y-20,width-margin,y-20,INK,2)
+ y=c.text(cfg['limitation'],margin,y,usable,27 if phone else 28,700,INK)+24
+ y=c.text('© renalcarematters.com',margin,y,usable,20 if phone else 23,400,INK)+24
+ return c.finish(round(y),cfg['title']+' — '+cfg['study'],cfg['alt'])
+
+def figure(cfg):
+ slug=cfg['slug']; base='/images/journal-club/physiology/'+slug
+ def url(suffix):
+  p=OUT/(slug+suffix)
+  return base+suffix+'?v='+sha(p)[:12]
+ desktop=BeautifulSoup((OUT/(slug+'.svg')).read_text(),'html.parser').svg
+ abbrevs=''.join(f'<dt>{esc(k)}</dt><dd>{esc(v)}</dd>' for k,v in cfg['abbreviations'].items())
+ return f'''<!-- PHYSIOLOGY-START -->
+<figure class="jc-fig jc-physio" style="max-width:800px;margin:24px auto">
+<picture>
+<source media="(max-width:640px)" type="image/svg+xml" srcset="{url('-phone.svg')}">
+<source type="image/svg+xml" srcset="{url('.svg')}">
+<source media="(max-width:640px)" type="image/webp" srcset="{url('-phone.webp')}">
+<source type="image/webp" srcset="{url('.webp')}">
+<img src="{url('.jpg')}" alt="{esc(cfg['alt'])}" width="{desktop['width']}" height="{desktop['height']}" loading="lazy" style="width:100%;height:auto;display:block" data-lightbox-src="{url('.svg')}">
+</picture>
+<figcaption><p class="fig-desc">{esc(cfg['alt'])}</p>
+<dl class="fig-abbrevs">{abbrevs}</dl>
+<a href="{url('.svg')}" download>Download SVG</a> · <a href="{url('.jpg')}" download>Download JPEG</a></figcaption></figure>
+<!-- PHYSIOLOGY-END -->'''
+
+def preview(cfg, source):
+ # Source section, after first paragraph; no unmerged appraisal/listing imported.
+ from finalize import LB_CSS
+ s=BeautifulSoup(source,'html.parser')
+ section=s.select_one('#physiology')
+ section.select_one('p').insert_after(BeautifulSoup(figure(cfg),'html.parser'))
+ out=ROOT/'previews/jc-physiology-flow.html'
+ out.parent.mkdir(exist_ok=True)
+ css='body{font-family:Inter,"RCM Sans",sans-serif;color:#0f1e2e;background:#fcfbf7;margin:0;padding:24px}main{max-width:900px;margin:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd4d9;padding:12px;text-align:left}p{line-height:1.6}img{max-width:100%}@media(max-width:640px){body{padding:16px}table,tbody,tr,td{display:block}thead{display:none}td:before{content:attr(data-label) ": ";font-weight:700}}'
+ out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>FLOW physiology template preview</title><style>{css}</style><style id="jc-lb-css">{LB_CSS}</style></head><body><main><p>Template preview · Awaiting Dr. Rivero’s approval</p>{section}</main><script src="/assets/image-lightbox.js?v={sha(ROOT/"assets/image-lightbox.js")[:12]}"></script></body></html>')
+
+def main():
+ ap=argparse.ArgumentParser(description=__doc__)
+ ap.add_argument('--check',action='store_true')
+ args=ap.parse_args()
+ cfg=json.loads((DATA/'flow.json').read_text()); source=source_text(cfg); validate(cfg,source)
+ OUT.mkdir(parents=True,exist_ok=True)
+ for phone in (False,True):
+  p=OUT/(cfg['slug']+('-phone' if phone else '')+'.svg')
+  svg=render(cfg,phone)
+  if args.check: assert p.read_text()==svg, 'Stale SVG: '+str(p)
+  else: p.write_text(svg)
+ if args.check:
+  manifest=json.loads((DATA/'manifest.json').read_text())
+  for name,digest in manifest.items(): assert sha(OUT/name)==digest, 'Stale asset: '+name
+  print('Verified page ledger, typography, SVG geometry and all asset hashes.'); return
+ subprocess.run(['node',str(DATA/'rasterize.cjs'),cfg['slug']],cwd=ROOT,check=True)
+ preview(cfg,source)
+ (DATA/'manifest.json').write_text(json.dumps({p.name:sha(p) for p in sorted(OUT.glob(cfg['slug']+'*'))},indent=2)+'\n')
+ ledger=['# FLOW node-to-sentence ledger','',f"Source: `{cfg['source_ref']}:{cfg['source_path']}`. Read with git show; source branch unchanged.",'','Tier = evidence type, not an editorial GRADE rating. All arrows are proposed links.','']
+ for n in cfg['nodes']:
+  ledger += [f"## {n['title']} — {n['subtitle']}",'',n['body'],'','Page sentence: '+n['source'],'']
+  for sentence in n.get('additional_sources',[]): ledger += ['Additional page evidence: '+sentence,'']
+ ledger += ['## Figure limitation','',cfg['limitation'],'']
+ for sentence in cfg.get('limitation_sources',[]): ledger += ['Page evidence: '+sentence,'']
+ (DATA/'flow-ledger.md').write_text('\n'.join(ledger))
+ print('Rendered FLOW only; approval required before rollout.')
+
+if __name__=='__main__': main()
