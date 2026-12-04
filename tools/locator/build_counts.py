@@ -24,6 +24,8 @@ def build():
                               scope='Nationwide published service records; unique_facilities counts linked Centers rows')
     nhfr = DATA / 'nhfr-counts.json'
     if nhfr.exists(): services.update(read(nhfr)['services'])
+    blood = DATA / 'blood/blood-first.json'
+    if blood.exists(): services['blood'] = read(blood)['counts']
     # Counts-only startup must not fetch the combined kidney record payload.
     fdc_files = list(DATA.glob('fdc.*.json'))
     assert len(fdc_files) == 1, 'Expected one current FDC input'

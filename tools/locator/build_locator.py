@@ -235,11 +235,12 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     </form>
 
   </div>
-  <details id="lc-my-centers" class="lc-more"><summary>My centers</summary><div id="lc-saved"><p>No centers saved on this device.</p></div></details>
   <section class="lc-panel" id="lc-panel" aria-label="Clinic list and center details">
     <div class="lc-panelhead">
       <h2 class="lc-listhead" id="lc-listhead" tabindex="-1"><span id="lc-count" data-testid="locator-count-note">Loading {n:,} clinics&hellip;</span></h2>
+      <button type="button" id="lc-favorites-toggle" class="lc-btn lc-favorites-toggle" data-act="favorites-toggle" aria-expanded="false" aria-controls="lc-favorites" aria-label="Favorites, 0 saved centers">★ <span>Favorites (0)</span></button>
     </div>
+    <section id="lc-favorites" class="lc-favorites" aria-label="Favorites" hidden><p class="lc-small">Saved in this browser on this device. Saving does not book treatment.</p><ul id="lc-saved"><li>No favorites yet. Tap a center’s star to save it.</li></ul></section>
   <div class="lc-card" id="lc-card" role="region" aria-label="Center details" hidden></div>
     <div class="lc-scroll"><ol class="lc-list" id="lc-list" aria-labelledby="lc-listhead"></ol>
     <p id="lc-coverage" class="lc-small" hidden></p><div id="lc-hidden-matches" class="lc-small" hidden></div><div class="lc-msg" id="lc-msg" hidden></div>
@@ -377,6 +378,8 @@ def main():
     check = "--check" in sys.argv
     # The live UI loads these companions, not the combined FDC payload. Keep
     # source edits (including reviewed merges) synchronized on every page build.
+    from blood.build import sync as sync_blood
+    sync_blood(check)
     from build_kidney_lazy import build as kidney_payloads
     from build_counts import build as service_counts
     from compact import encode

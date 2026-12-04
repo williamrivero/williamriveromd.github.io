@@ -8,7 +8,7 @@ import argparse,json,re,csv,io,subprocess,tarfile,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 KEYS=re.compile(r'(?i)(?:google maps (?:listing name|candidate address|search|comparison)|maps candidate (?:address|pin|telephone\(s\))|maps latitude(?:/longitude)?|maps longitude|published opening hours|location comparison|address comparison details|maps results returned|maps lookup status|telephone comparison|maps checked at|checked at \(utc\))')
-LINKS=re.compile(r'(?i)(?:https?://(?:www\.)?(?:maps\.google\.|google\.[^/\s]+/maps/(?!dir(?:/|\?)|search(?:/|\?))|maps\.app\.goo\.gl|goo\.gl/maps))')
+LINKS=re.compile(r'(?i)(?:https?://(?:www\.)?(?:maps\.google\.|google\.[^/\s]+/maps/(?!dir(?:/|\?)|search(?:/|\?)|@\?api=1&map_action=pano&viewpoint=)|maps\.app\.goo\.gl|goo\.gl/maps))')
 
 def phone_key(value):
  if not re.fullmatch(r'[+0-9 ()\-]+',value):return None

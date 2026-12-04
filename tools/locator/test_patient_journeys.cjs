@@ -85,10 +85,10 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
   }
   assert(root.querySelector('.lc-published-details').lastElementChild.textContent.includes('Report a correction'));
   precedes(root.querySelector('[data-act="share"]'),root.querySelector('[data-act="expand"]'));
-  precedes(root.querySelector('[data-act="share"]'),root.querySelector('[data-act="save-primary"]'));
+  assert(root.querySelector('[data-act="favorite"]'));
 
   assert.match(root.textContent,/Before you go/);assert.match(root.textContent,/hepatitis results/);
-  assert(root.querySelector('[data-act="share"]'));assert(root.querySelector('[data-act="save-primary"]'));assert(root.querySelector('a[href^="mailto:"]'));
+  assert(root.querySelector('[data-act="share"]'));assert(root.querySelector('[data-act="favorite"]'));assert(root.querySelector('a[href^="mailto:"]'));
  }
  t.setExpanded(true); assert(d.getElementById('lc-expanded-dialog').querySelector('.lc-call'));
  const modal=d.getElementById('lc-expanded-dialog');
@@ -115,7 +115,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
  Object.defineProperty(w,'isSecureContext',{value:true});w.navigator.clipboard={writeText:async value=>{copied=value}};
  t.shareCenter(center);await Promise.resolve();assert.equal(new URL(copied).searchParams.get('c'),center.id);assert.equal(d.getElementById('lc-toast').textContent,'Link copied');
  t.saveCenter('primary',center);t.saveCenter('backup',center);
- assert.equal(d.querySelectorAll('#lc-saved a.lc-call').length,2);assert.match(w.localStorage.getItem('rcm-locator-centers'),/primary/);
+ assert.equal(d.querySelectorAll('#lc-saved a.lc-call').length,1);assert(JSON.parse(w.localStorage.getItem('rcm-locator-centers'))[center.id]);
  for(const type of ['yakap','gamot','tbdots','assist-local']) {
   const record={...optional[type].records[0],_type:type,_publishedAddress:optional[type].records[0].a,q:'city_center',m:optional[type].records[0].c};
   const card=d.createElement('div');card.innerHTML=t.optionalCard(record);
@@ -139,8 +139,8 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
  t.setPopulationOn(false);t.paintPopulation();assert.equal(d.getElementById('lc-pop-map-legend').hidden,true);
  assert(d.getElementById('lc-pop-map-legend'));assert.match(d.getElementById('lc-pop-map-legend').textContent,/People per listed HD clinic/);
  const saved=w.localStorage.getItem('rcm-locator-centers');close();
- const restored=fixture('localhost',false,saved);assert.equal(restored.w.document.querySelectorAll('#lc-saved a.lc-call').length,2);restored.close();
- const blocked=fixture('localhost',true);const c=blocked.t.state.results[0];blocked.t.saveCenter('primary',c);assert.match(blocked.w.document.getElementById('lc-saved').textContent,/Primary/);assert.match(blocked.w.document.getElementById('lc-toast').textContent,/storage is unavailable/);blocked.close();
+ const restored=fixture('localhost',false,saved);assert.equal(restored.w.document.querySelectorAll('#lc-saved a.lc-call').length,1);restored.close();
+ const blocked=fixture('localhost',true);const c=blocked.t.state.results[0];blocked.t.saveCenter('primary',c);assert(blocked.w.document.getElementById('lc-saved').textContent.includes(c._name || c.n));assert.match(blocked.w.document.getElementById('lc-toast').textContent,/storage is unavailable/);blocked.close();
  const publicPage=fixture('renalcarematters.com');assert.equal(publicPage.w.document.getElementById('lc-qs-financial'),null);publicPage.close();
  console.log('PASS: five journeys/URL/focus, no automatic geolocation, lazy data, card actions/checklists, history/scroll, native share/copy, saved centers with blocked storage, drawer inertness, public gating.');
 })().catch(e=>{console.error(e);process.exitCode=1});

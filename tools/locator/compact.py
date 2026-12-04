@@ -39,7 +39,7 @@ def outputs(kind, records, meta):
         if r.get("facility_id"):
             while len(row) < 10: row.append(None)
             row.append({k:r[k] for k in ("facility_id","types","record_ids")})
-        if r.get("barangay") or r.get("nhfr_code"):
+        if r.get("barangay") or r.get("nhfr_code") or r.get("source_kind") == "prc":
             while len(row) < 12: row.append(None)
             row[11] = {k:r.get(k) for k in ("display_name","barangay","zip","old_names","type","precision","label")}
         rows.append(row)

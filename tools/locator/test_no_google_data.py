@@ -24,6 +24,9 @@ class NoGoogleData(unittest.TestCase):
  def test_embedded_values(self):
   self.assertTrue(violations('const address = "private candidate";',{'private candidate'}))
   self.assertTrue(violations('<p>private candidate</p>',{'private candidate'}))
+ def test_external_street_view_link(self):
+  self.assertFalse(violations('https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=14.6%2C121.0'))
+  self.assertTrue(violations('https://www.google.com/maps/@14.6,121.0/data=!1sprivatePanorama'))
  def test_values_and_links(self):
   self.assertTrue(violations('{"a":"private candidate"}',{'private candidate'}))
   self.assertTrue(violations('{"url":"https://maps.app.goo.gl/abc"}'))

@@ -196,7 +196,7 @@
         if (replacement) slot.replaceChildren.apply(slot, Array.from(replacement.childNodes));
       });
       document.querySelectorAll('[data-panel-actions="' + c.id + '"]').forEach(function(slot) { slot.outerHTML = panelActions(c); });
-      document.querySelectorAll('[data-panel-actions="' + c.id + '"]').forEach(function(slot) { var header = slot.previousElementSibling; if (header && header.matches('.lc-panel-header')) header = header.querySelector('.lc-facility-header'); if (header && header.matches('.lc-facility-header')) { var expanded = header.closest('.lc-expanded-dialog'); header.outerHTML = editorialHeader(c); if (expanded) expanded.querySelector('.lc-cn').id = 'lc-expanded-name'; } });
+      document.querySelectorAll('[data-panel-actions="' + c.id + '"]').forEach(function(slot) { var header = slot.previousElementSibling; if (header && header.matches('.lc-panel-header')) header = header.querySelector('.lc-facility-header'); if (header && header.matches('.lc-facility-header')) { var expanded = header.closest('.lc-expanded-dialog'), favoriteFocus = header.contains(document.activeElement) && document.activeElement.matches("[data-favorite-id]"); header.outerHTML = editorialHeader(c); if (favoriteFocus) { var restoredHeader = slot.previousElementSibling; if (restoredHeader && restoredHeader.matches(".lc-panel-header")) restoredHeader = restoredHeader.querySelector(".lc-facility-header"); var star = restoredHeader && restoredHeader.querySelector("[data-favorite-id]"); if (star) star.focus({preventScroll:true}); } if (expanded) expanded.querySelector('.lc-cn').id = 'lc-expanded-name'; } });
       if (typeof renderWindow === "function") renderWindow(true);
       cardTemplates.clear();
     }).catch(function() {
@@ -278,7 +278,7 @@
   }
   function neededRegions(type, point) {
     var manifest = compactMeta[type], keys = Object.keys(manifest.regions);
-    if (state.region) { var exact = keys.filter(function(k) { return regionKey(k) === regionKey(state.region); }); if (exact.length) return exact; }
+    if (state.region) { var exact = keys.filter(function(k) { return regionKey(k) === regionKey(state.region) || ((manifest.activation_groups || {})[k] || []).some(function(value) { return regionKey(value) === regionKey(state.region); }); }); if (exact.length) return exact; }
     if (state.q && searchIndexes[type]) {
       var tokens = expand(state.q).split(" ").filter(Boolean), regions = new Set();
       searchIndexes[type].forEach(function(row) {
@@ -573,18 +573,56 @@
   }
   function cardNextSteps() { return cardModule.cardNextSteps.apply(null, arguments); }
   function shareCenter() { return cardModule.shareCenter.apply(null, arguments); }
-  var savedCenters = (function() { try { var value = JSON.parse(localStorage.getItem("rcm-locator-centers")); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch (e) { return {}; } })();
-  function saveCenter(role,c) {
-    savedCenters[role] = {id:c.id,n:displayName(c),precision:located(c) ? isPrecise(c) ? "Precisely located." : "Approximate location. Confirm the address before traveling." : "Location: Not published.",phone:(contacts(c).phones[0] || [])[1] || null,directions:dirLinks(c)[0][1]};
-    try { localStorage.setItem("rcm-locator-centers",JSON.stringify(savedCenters)); toast("Saved as " + role); } catch (e) { toast("Saved for this visit. Device storage is unavailable."); }
+  // Reuse the existing storage key and migrate Primary/Backup selections by ID.
+  var savedCenters = (function() {
+    var out = Object.create(null);
+    try {
+      var value = JSON.parse(localStorage.getItem("rcm-locator-centers"));
+      if (value && typeof value === "object" && !Array.isArray(value)) Object.keys(value).forEach(function(key) {
+        var c = value[key];
+        if (c && typeof c.id === "string" && /^[a-zA-Z0-9_-]+$/.test(c.id) && typeof c.n === "string") {
+          var kept = out[c.id] || {};
+          ["id","n","types","precision","phone","directions"].forEach(function(field) { var v = c[field]; if (v !== null && v !== undefined && v !== "" && (!Array.isArray(v) || v.length)) kept[field] = v; });
+          out[c.id] = kept;
+        }
+      });
+      if (Object.keys(out).length) localStorage.setItem("rcm-locator-centers",JSON.stringify(out));
+    } catch (e) {}
+    return out;
+  })();
+  function favoriteButton(c) {
+    var saved = !!savedCenters[c.id], label = (saved ? "Remove " : "Add ") + displayName(c) + (saved ? " from favorites" : " to favorites");
+    return '<button type="button" class="lc-btn lc-favorite" data-act="favorite" data-favorite-id="' + esc(c.id) + '" data-center="' + esc(c.id) + '" aria-pressed="' + saved + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"><span aria-hidden="true">' + (saved ? '★' : '☆') + '</span></button>';
+  }
+  function persistFavorites(message) {
+    try { localStorage.setItem("rcm-locator-centers",JSON.stringify(savedCenters)); toast(message); }
+    catch (e) { toast("Saved for this visit. Device storage is unavailable."); }
+    if (cardTemplates) cardTemplates.clear();
     paintSaved();
   }
+  function saveCenter(role,c) {
+    savedCenters[c.id] = {id:c.id,n:displayName(c),types:services(c),precision:located(c) ? isPrecise(c) ? "Precisely located." : "Approximate location. Confirm the address before traveling." : "Location: Not published.",phone:cardModule ? (contacts(c).phones[0] || [])[1] || null : immediatePhone(c) || null,directions:cardModule ? dirLinks(c)[0][1] : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(buildingPin(c) ? c.y + "," + c.x : displayName(c) + ", " + directionsAddress(c))};
+    persistFavorites("Added to favorites");
+  }
+  function removeFavorite(id) {
+    var fromSaved = document.activeElement && document.activeElement.dataset.act === "remove-favorite";
+    delete savedCenters[id]; persistFavorites("Removed from favorites");
+    if (fromSaved) { var next = $("lc-saved").querySelector('[data-act="remove-favorite"]') || $("lc-favorites-toggle"); if (next) next.focus({preventScroll:true}); }
+  }
+  function toggleFavorite(c) { if (savedCenters[c.id]) removeFavorite(c.id); else saveCenter(null,c); }
   function paintSaved() {
-    var slot = $("lc-saved"); if (!slot) return;
-    slot.innerHTML = ["primary","backup"].filter(function(role) { return savedCenters[role] && typeof savedCenters[role].n === "string"; }).map(function(role) {
-      var c = savedCenters[role];
-      return '<p><b>' + (role === "primary" ? "Primary" : "Backup") + ': ' + esc(c.n) + '</b></p><p>' + esc(c.precision || 'Location precision: Not published.') + '</p><div class="lc-acts">' + (c.phone ? '<a class="lc-act lc-call" href="tel:' + esc(phoneValue(c.phone,c)[1]) + '">Call</a>' : '<span>Call: Not published.</span>') + (/^https:\/\//.test(c.directions || "") ? '<a class="lc-dir lc-directions" href="' + esc(c.directions) + '" target="_blank" rel="noopener">Directions</a>' : '') + '</div>';
-    }).join("") || '<p>No centers saved on this device.</p>';
+    var slot = $("lc-saved"), toggle = $("lc-favorites-toggle"); if (!slot) return;
+    var ids = Object.keys(savedCenters);
+    if (toggle) { toggle.querySelector("span").textContent = "Favorites (" + ids.length + ")"; toggle.setAttribute("aria-label","Favorites, " + ids.length + " saved centers"); }
+    slot.innerHTML = ids.map(function(id) {
+      var c = savedCenters[id], url = location.origin + location.pathname + "?c=" + encodeURIComponent(id) + (Array.isArray(c.types) ? "&show=" + encodeURIComponent(c.types.filter(function(t) { return allowedTypes().indexOf(t) >= 0; }).join(",")) : "");
+      return '<li><a class="lc-favorite-name" href="' + esc(url) + '">' + esc(c.n) + '</a><button type="button" class="lc-btn lc-favorite-remove" data-act="remove-favorite" data-id="' + esc(id) + '" aria-label="Remove ' + esc(c.n) + ' from favorites">Remove</button><p class="lc-small">' + esc(c.precision || 'Location precision: Not published.') + '</p><div class="lc-acts">' + (/^\+63\d{9,10}$/.test(c.phone || '') ? '<a class="lc-act lc-call" href="tel:' + esc(c.phone) + '">Call</a>' : '') + (/^https:\/\//.test(c.directions || "") ? '<a class="lc-dir lc-directions" href="' + esc(c.directions) + '" target="_blank" rel="noopener">Directions</a>' : '') + '</div></li>';
+    }).join("") || '<li>No favorites yet. Tap a center’s star to save it.</li>';
+    document.querySelectorAll("[data-favorite-id]").forEach(function(button) {
+      var id = button.dataset.favoriteId, saved = !!savedCenters[id], name = saved ? savedCenters[id].n : button.getAttribute("aria-label").replace(/^Remove /, "").replace(/ from favorites$/, "").replace(/^Add /, "").replace(/ to favorites$/, "");
+      var label = (saved ? "Remove " : "Add ") + name + (saved ? " from favorites" : " to favorites");
+      button.setAttribute("aria-pressed",String(saved)); button.setAttribute("aria-label",label); button.title = label; button.querySelector("span").textContent = saved ? "★" : "☆";
+    });
   }
   var listMemory = null;
   function rememberList() {
@@ -998,7 +1036,7 @@
     if (!force && start === listStart && end === listEnd) return;
     var active = document.activeElement, focused = active && active.closest("#lc-list") ? active : null;
     // Keep a focused row mounted during pointer scrolling, without mounting intervening rows.
-    var focusId = focused && focused.closest(".lc-row").dataset.id;
+    var focusId = focused && focused.closest(".lc-row").dataset.id, favoriteFocus = focused && focused.dataset.favoriteId;
     var indices = []; for (var i = start; i < end; i++) indices.push(i);
     var fi = focusId ? res.findIndex(function (c) { return c.id === focusId; }) : -1;
     if (fi >= 0 && indices.indexOf(fi) < 0) indices.push(fi);
@@ -1029,6 +1067,7 @@
     nodes.forEach(function(row) { if (!retained.has(row)) { if (row.contains(el.card)) el.panel.appendChild(el.card); row.remove(); rowNodes.delete(row.dataset.id); } });
     el.list.style.height = (res.length * rowHeight) + "px";
     if (focused && document.contains(focused) && document.activeElement !== focused) focused.focus({preventScroll: true});
+    else if (favoriteFocus && document.activeElement === document.body) { var focusedRow = nodes.get(favoriteFocus), star = focusedRow && focusedRow.querySelector("[data-favorite-id]"); if (star) star.focus({preventScroll:true}); }
     listStart = start; listEnd = end;
     }, function() { return version === windowVersion && !gestureMoving; }, 20);
   }
@@ -1084,7 +1123,7 @@
     ensureCard().then(function() { if (!node.isConnected) return; var holder = document.createElement('div'); holder.innerHTML = directionsChooser(BYID[id], true); var options = holder.querySelector('.lc-map-options'); if (options) { node.querySelector('.lc-map-options').replaceWith(options); node.dataset.ready = 'true'; } }).catch(function() { node.querySelector('.lc-map-options').insertAdjacentHTML('beforeend', '<p>More map options could not load. Close and reopen to retry.</p>'); });
   }, true);
   function rowHtml(c) {
-    var key = [!!cardModule, services(c).join(","), markerType(c), c._name, c.t, c.phone, c.m, c.c, c.p, c.g].join("|");
+    var key = [!!cardModule, !!savedCenters[c.id], services(c).join(","), markerType(c), c._name, c.t, c.phone, c.m, c.c, c.p, c.g].join("|");
     if (c._rowKey === key) return c._rowHtml;
     c._rowKey = key;
     return c._rowHtml = buildRowHtml(c);
@@ -1092,7 +1131,7 @@
   function buildRowHtml(c) {
     var name = c._name || displayName(c), raw = (c.t || [])[0], dial = cardModule ? null : immediatePhone(c);
     var phone = cardModule ? contacts(c).phones[0] : dial ? [dial.replace(/^\+63(9\d{2}|89\d)(\d{3})(\d{4})$/, "+63 $1 $2 $3").replace(/^\+63(2)(\d{4})(\d{4})$/, "+63 $1 $2 $3").replace(/^\+63([3-8]\d)(\d{3})(\d{4})$/, "+63 $1 $2 $3"), dial] : null;
-    return '<li class="lc-row" data-testid="locator-result-row" data-id="' + esc(c.id) + '"><button type="button" class="lc-open" data-testid="locator-tile-details" data-id="' + esc(c.id) + '">' + markerSvg(markerType(c) === "hd" && c.g === "G" ? "hd-public" : markerType(c)) + '<span class="lc-tile-copy"><span class="lc-rn">' + esc(name) + '</span><span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || ''})) + '</span>' + badgesHtml(c) + '</span></span></button><div class="lc-tile-actions">' + (phone ? '<a class="lc-btn" data-testid="locator-tile-call" aria-label="Call ' + esc(name) + '" href="tel:' + esc(phone[1]) + '" title="' + esc(phone[0] + (phone[2] && phone[2] !== phone[0] ? ' · Published: ' + phone[2] : '')) + '">' + actionIcon('call') + '</a>' : '') + tileDirections(c) + '</div></li>';
+    return '<li class="lc-row" data-testid="locator-result-row" data-id="' + esc(c.id) + '"><button type="button" class="lc-open" data-testid="locator-tile-details" data-id="' + esc(c.id) + '">' + markerSvg(markerType(c) === "hd" && c.g === "G" ? "hd-public" : markerType(c)) + '<span class="lc-tile-copy"><span class="lc-rn">' + esc(name) + '</span><span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || ''})) + '</span>' + badgesHtml(c) + '</span></span></button><div class="lc-tile-actions">' + (phone ? '<a class="lc-btn" data-testid="locator-tile-call" aria-label="Call ' + esc(name) + '" href="tel:' + esc(phone[1]) + '" title="' + esc(phone[0] + (phone[2] && phone[2] !== phone[0] ? ' · Published: ' + phone[2] : '')) + '">' + actionIcon('call') + '</a>' : '') + tileDirections(c) + favoriteButton(c) + '</div></li>';
   }
 
   var renderedIds = "";
@@ -1204,7 +1243,7 @@
     [[".lc-search","locator-search-row"],[".lc-quick","locator-title-row"],["#lc-count","locator-count-note"],["#lc-pop-map-legend","locator-pop-legend"],["#lc-map","locator-map"],["#lc-details","locator-filters"],["#lc-centers","locator-index"]].forEach(function(pair) { var node = document.querySelector(pair[0]); if (node) node.dataset.testid = pair[1]; });
     layout(true);
   }
-  function cardContext() { return {NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, formatAddress, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon}; }
+  function cardContext() { return {favoriteButton, NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, formatAddress, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon}; }
   function ensureCard() {
     if (cardModule) return Promise.resolve(cardModule);
     if (!cardLoading) cardLoading = Promise.all([
@@ -2142,6 +2181,9 @@
       else if (act === "clear") clearAll();
       else if (act === "twin") openCard(t.getAttribute("data-id"));
       else if (act === "copy" && c) copy(contactBlock(c), "Contact details copied");
+      else if (act === "favorite" && c) toggleFavorite(c);
+      else if (act === "remove-favorite") removeFavorite(t.dataset.id);
+      else if (act === "favorites-toggle") { var favorites = $("lc-favorites"); favorites.hidden = !favorites.hidden; t.setAttribute("aria-expanded",String(!favorites.hidden)); }
       else if (act === "save-primary" && c) saveCenter("primary", c);
       else if (act === "save-backup" && c) saveCenter("backup", c);
       else if (act === "share" && c) shareCenter(c);
@@ -2310,7 +2352,8 @@
       Promise.all(["hd","pd","kt"].map(function(t) { return loadType(t); })).then(revealDirect);
     } else if (m && !BYID[m[1]]) {
       var nhfrActive = NHFR_TYPES.filter(function(type) { return state[type]; });
-      if (/^nhfr-/.test(m[1]) && nhfrActive.length) {
+      if (/^prc-/.test(m[1])) { state.blood = true; nhfrActive = ["blood"]; }
+      if (/^(nhfr-|prc-)/.test(m[1]) && nhfrActive.length) {
         Promise.all(nhfrActive.map(function(type) { return Promise.resolve(loadType(type)).then(function() { return fetchJSON(((CFG.optional || {})[type] || {}).index || "/kidney-care/data/" + type + "/" + type + "-index.json"); }).then(function(data) {
           var row = fullRecords(data).find(function(row) { return row[0] === m[1]; });
           if (!row) return;

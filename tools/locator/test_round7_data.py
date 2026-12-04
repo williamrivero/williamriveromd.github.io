@@ -8,14 +8,18 @@ def read(p):return json.loads(p.read_text())
 class NHFR(unittest.TestCase):
  def test_regions_details_search_and_budget(self):
   counts=read(DATA/'nhfr-counts.json')['services']
-  for kind,total in [('hospitals',1358),('laboratories',4427),('blood',103),('ambulance',160)]:
+  for kind,total in [('hospitals',1358),('laboratories',4427),('blood',133),('ambulance',160)]:
    d=DATA/kind;first=read(d/(kind+'-first.json'));self.assertNotIn('records',first);self.assertEqual(first['counts']['records'],total)
    details={}
    for i,fn in enumerate(first['details']):
     self.assertIn(hashlib.sha256((d/fn).read_bytes()).hexdigest()[:10],fn)
     for r in read(d/fn)['records']:
      self.assertEqual(shard_id(r['id']),i);self.assertNotIn(r['id'],details);details[r['id']]=r
-     self.assertTrue(r['doh_licensed']);self.assertEqual(r['licensing_status'],'Licensing Status:With License');self.assertFalse(r['philhealth_accredited'])
+     self.assertFalse(r['philhealth_accredited'])
+     if r.get('source_kind')=='prc':
+      self.assertFalse(r['doh_licensed']);self.assertNotIn('licensing_status',r)
+     else:
+      self.assertTrue(r['doh_licensed']);self.assertEqual(r['licensing_status'],'Licensing Status:With License')
      self.assertEqual(r['location_label'],'Location not mapped' if r['x'] is None else 'Approximate: barangay center')
    self.assertEqual(len(details),total);seen=set()
    for region,fn in first['regions'].items():
@@ -26,7 +30,7 @@ class NHFR(unittest.TestCase):
      r=details[row[0]];self.assertNotIn(row[0],seen);seen.add(row[0])
      self.assertEqual([ss[i] if i is not None else None for i in row[2:5]],[r['c'],r['p'],r['r']]);self.assertEqual(row[5:7],[r['x'],r['y']])
      self.assertEqual(row[11],{k:r.get(k) for k in ('display_name','barangay','zip','old_names','type','precision','label')})
-   self.assertEqual(len(seen),total);self.assertEqual(counts[kind]['unmapped'],sum(r['x'] is None for r in details.values()))
+   self.assertEqual(len(seen),total);self.assertEqual(first['counts']['unmapped'],sum(r['x'] is None for r in details.values()))
    for row in read(d/(kind+'-index.json'))['records']:
     r=details[row[0]];self.assertEqual(row[7:],[r['old_names'],r['barangay'],r['zip']])
  def test_reconciliation(self):

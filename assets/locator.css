@@ -1041,3 +1041,21 @@ html[data-shade=dark] .lc-pin-turn{filter:drop-shadow(0 0 2px var(--lc-pin-color
 #lc-app .lc-filter-actions button{min-height:44px;white-space:normal}
 @container(min-width:440px){#lc-app #lc-show{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1180px){html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero h1{font:800 24px/30px Arial,Helvetica,sans-serif!important;letter-spacing:-.035em!important}html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero *{font-family:Arial,Helvetica,sans-serif!important}}@media(max-width:640px) and (orientation:landscape){html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero h1{font-size:20px!important;line-height:24px!important}}
+
+/* Favorites stay compact until requested; stars do not move focus or open details. */
+#lc-app .lc-panelhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#lc-app .lc-panelhead .lc-listhead{min-width:0;white-space:normal}
+#lc-app .lc-favorites-toggle{flex:none;min-height:44px;padding:6px 8px;font-size:.75rem;white-space:nowrap}
+#lc-app .lc-favorite{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:4px;font-size:25px;line-height:1;color:var(--text);background:var(--card)}
+#lc-app .lc-favorite[aria-pressed="true"]{color:#a56800;background:color-mix(in srgb,var(--gold) 18%,var(--card));border:2px solid currentColor}
+#lc-app .lc-facility-header>.lc-favorite{margin-left:auto;align-self:flex-start}
+#lc-app .lc-favorites{flex:none;max-height:260px;overflow:auto;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--card)}
+#lc-app .lc-favorites[hidden]{display:none}
+#lc-app .lc-favorites>p{margin:0 0 8px}
+#lc-app #lc-saved{list-style:none;margin:0;padding:0}
+#lc-app #lc-saved>li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--border)}
+#lc-app .lc-favorite-name{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+#lc-app .lc-favorite-remove{min-height:44px;padding:6px;font-size:.75rem}
+#lc-app #lc-saved .lc-small{flex-basis:100%;margin:0}
+#lc-app #lc-saved .lc-acts{margin:0}
+#lc-app #lc-saved .lc-acts>a{display:inline-flex;align-items:center;min-height:44px;padding:4px 8px}
