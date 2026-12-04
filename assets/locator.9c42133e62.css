@@ -357,7 +357,6 @@ body:has(#lc-app) .atl-tab{touch-action:manipulation;padding-left:max(9px,env(sa
 /* Equal Show choices; the check and outline retain state in E-paper. */
 #lc-show .lc-chip{flex:1;text-align:left;min-height:44px;border:1px solid currentColor;border-radius:9px;background:transparent;color:inherit}
 #lc-show .lc-chip[aria-pressed="true"]{background:var(--lc-accent,#009C9A);color:#fff;border-color:var(--lc-accent,#009C9A);font-weight:700}
-.lc-show-choice .lc-linkbtn,.lc-fa-choice button{min-width:44px;min-height:44px}
 .lc-fa-choice{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .lc-fa-choice label{display:flex;align-items:center;min-height:44px;gap:8px}
 #lc-hidden-matches button{min-height:44px;text-align:left;white-space:normal}
@@ -382,13 +381,12 @@ html[data-shade=epaper] .lc-marker-icon{filter:grayscale(1)}
 
 /* Equal Show cells fit the drawer itself, including the pinned desktop panel. */
 #lc-show{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;align-items:stretch}
-.lc-show-choice{display:grid;grid-template-rows:1fr 44px;min-width:0;max-width:none;gap:0}
+.lc-show-choice{display:grid;grid-template-rows:auto;min-width:0;max-width:none;gap:0}
 #lc-show .lc-chip{display:grid;grid-template-columns:10px 16px minmax(0,1fr);grid-template-rows:1fr auto;gap:4px;min-height:80px;width:100%;white-space:normal;text-align:left;padding:8px;align-items:center}
 #lc-show .lc-chip:before{grid-column:1;grid-row:1 / 3}
 #lc-show .lc-marker-icon{grid-column:2;grid-row:1 / 3}
 #lc-show .lc-show-label{grid-column:3;grid-row:1;overflow-wrap:anywhere}
 #lc-show .lc-show-count{grid-column:3;grid-row:2;font-variant-numeric:tabular-nums}
-.lc-show-choice .lc-linkbtn{width:100%;min-height:44px;text-decoration:underline;border:1px solid var(--border);border-radius:0 0 9px 9px;background:var(--card);color:var(--text)}
 /* Native buttons supply Space/Enter activation; checked state is always visible. */
 .lc-layers button[role="switch"]{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:none}
 .lc-layers button[role="switch"]:after{content:"";flex:none;width:36px;height:22px;box-sizing:border-box;border:2px solid currentColor;border-radius:20px;background:radial-gradient(circle at 8px 9px,currentColor 0 6px,transparent 6.5px)}
@@ -499,9 +497,8 @@ html[data-shade=epaper] .lc-card-expanded .lc-centers{animation:none}
 .lc-pop-map-legend[hidden]{display:none}
 .lc-pop-map-legend .lc-pop-legend{display:flex;flex-wrap:wrap;gap:3px 8px;margin:3px 0 0}
 #lc-app,#lc-centers,#lc-details,.lc-expanded-dialog{min-width:0;max-width:100%;box-sizing:border-box}
-#lc-app .lc-show-choice{grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto;align-items:stretch}
-#lc-app .lc-show-choice .lc-chip{min-width:0;white-space:normal;padding:5px 7px;gap:5px;border-radius:9px 0 0 9px}
-#lc-app .lc-show-choice .lc-linkbtn{border-radius:0 9px 9px 0}
+#lc-app .lc-show-choice{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;align-items:stretch}
+#lc-app .lc-show-choice .lc-chip{min-width:0;white-space:normal;padding:5px 7px;gap:5px;border-radius:9px}
 #lc-app .lc-show-label{min-width:0;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
 #lc-app .lc-show-count{flex:none;font-size:11px}
 #lc-app .lc-fa-choice{display:flex;min-width:0;gap:4px}
@@ -523,7 +520,7 @@ html[data-shade=epaper] .lc-card-expanded .lc-centers{animation:none}
 /* A lookup overlays its reserved list area; a late directory response never moves the list. */
 .lc-panel>.lc-home-lookup{position:absolute;inset:35px 0 0;z-index:12;background:var(--card);color:var(--text);overflow:auto;box-sizing:border-box}
 .lc-quick .lc-fa-preview{display:none}html.lc-fa-enabled .lc-quick .lc-fa-preview{display:inline-flex}
-/* Full-width filter rows keep labels and their adjacent Only action readable. */
+/* Full-width filter rows keep service labels readable. */
 #lc-app #lc-show{grid-template-columns:minmax(0,1fr)}
 #lc-app #lc-show .lc-chip{display:flex;min-height:44px;gap:6px}
 #lc-app #lc-show .lc-show-label{flex:1;min-height:0;line-height:1.3}
@@ -534,10 +531,9 @@ html[data-shade=epaper] .lc-card-expanded .lc-centers{animation:none}
 
 /* Uniform choices use the same two tracks before and after hydration. */
 #lc-app #lc-show{grid-template-columns:repeat(2,minmax(0,1fr))}
-#lc-app #lc-show .lc-show-choice{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 44px}
-#lc-app #lc-show .lc-chip{display:grid;grid-template-columns:10px 16px minmax(0,1fr);grid-template-rows:1fr auto;min-height:90px;border-radius:9px 9px 0 0;padding:6px;gap:3px}
+#lc-app #lc-show .lc-show-choice{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+#lc-app #lc-show .lc-chip{display:grid;grid-template-columns:10px 16px minmax(0,1fr);grid-template-rows:1fr auto;min-height:90px;border-radius:9px;padding:6px;gap:3px}
 #lc-app #lc-show .lc-show-count{width:auto;text-align:left;grid-column:3;grid-row:2}
-#lc-app #lc-show .lc-linkbtn{border-radius:0 0 9px 9px}
 .lc-video-placeholder{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 12px;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text)}
 .lc-video-placeholder>div{flex:1 1 240px;min-width:0}
 .lc-video-placeholder h2{font-size:1rem;line-height:1.4;margin:0 0 4px}
@@ -622,15 +618,12 @@ html body .w-hero.lc-hero h1::after{display:none!important}
  #lc-app.lc-card-expanded,html.lc-card-link #lc-app{grid-template-columns:minmax(0,min(552px,calc(100% - 834px))) minmax(480px,1fr) 330px}
  #lc-app.lc-card-expanded .lc-centers{width:100%}
 }
-/* Each choice reserves two label lines and a count row. Both buttons
-   retain 44px targets; Only sits at the lower right. */
+/* Each service choice reserves two label lines and a count row. */
 #lc-app #lc-show .lc-show-choice{position:relative;display:block;height:72px}
 #lc-app #lc-show .lc-chip{display:grid;width:100%;height:72px;min-height:72px;box-sizing:border-box;grid-template-columns:10px 16px minmax(0,1fr);grid-template-rows:32px 24px;gap:2px 3px;padding:6px;border-radius:9px;align-items:center}
 #lc-app #lc-show .lc-chip:before,#lc-app #lc-show .lc-marker-icon{grid-row:1}
 #lc-app #lc-show .lc-show-label{grid-column:3;grid-row:1;min-height:2.4em;line-height:1.2;font-size:12px}
-#lc-app #lc-show .lc-show-count{grid-column:1 / 4;grid-row:2;min-height:0;width:auto;padding-right:44px;line-height:24px;text-align:left}
-#lc-app #lc-show .lc-linkbtn{position:absolute;right:0;bottom:0;width:44px;height:44px;min-height:44px;border:0;border-radius:9px;background:transparent;font-size:11px;color:inherit}
-#lc-app #lc-show .lc-show-choice:has([aria-pressed="true"]){color:#fff}
+#lc-app #lc-show .lc-show-count{grid-column:1 / 4;grid-row:2;min-height:0;width:auto;padding-right:0;line-height:24px;text-align:left}
 
 /* Explicit rows exclude hidden legacy hero content and inline bootstrap scripts. */
 .w-hero.lc-hero>.in>script{display:none!important}
@@ -733,7 +726,7 @@ html[data-rc-wide="1"] :is(.atl-tab,.atl-x,.atl-drw button,.atl-drw a,.atl-drw i
 
 /* The complete tile owns its border, including all 44px actions. */
 #lc-app #lc-list>.lc-row{border:1px solid var(--border);border-radius:10px;background:var(--card);overflow:hidden}
-#lc-app #lc-list .lc-open{border:0;border-radius:9px 9px 0 0;height:86px}
+#lc-app #lc-list .lc-open{border:0;border-radius:9px;height:86px}
 #lc-app .lc-tile-actions{box-sizing:border-box;height:50px;align-items:center;padding:0 8px 6px}
 #lc-app .lc-tile-actions .lc-btn{flex:1 1 0;min-height:44px;white-space:nowrap}
 /* Global form label decoration must not paint the screen-reader-only label. */
@@ -1032,11 +1025,10 @@ html[data-shade=dark] .lc-pin-turn{filter:drop-shadow(0 0 2px var(--lc-pin-color
 #lc-app .lc-filter-body>h2{margin:0 0 16px}
 #lc-app .lc-filter-body>h3{margin:12px 0}
 #lc-app #lc-show{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#lc-app #lc-show .lc-show-choice{display:grid;height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 44px;color:var(--text)}
-#lc-app #lc-show .lc-chip{height:auto;min-height:72px;grid-template-columns:10px 16px minmax(0,1fr);grid-template-rows:1fr auto;padding:8px 6px;gap:4px;border-radius:9px 9px 0 0}
+#lc-app #lc-show .lc-show-choice{display:grid;height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;color:var(--text)}
+#lc-app #lc-show .lc-chip{height:auto;min-height:72px;grid-template-columns:10px 16px minmax(0,1fr);grid-template-rows:1fr auto;padding:8px 6px;gap:4px;border-radius:9px}
 #lc-app #lc-show .lc-show-label{font-size:12px;line-height:1.3;min-height:0}
 #lc-app #lc-show .lc-show-count{grid-column:1 / 4;grid-row:2;padding:0;width:auto;line-height:1.3;white-space:normal}
-#lc-app #lc-show .lc-linkbtn{position:static;width:100%;height:44px;min-height:44px;border:1px solid var(--border);border-radius:0 0 9px 9px;background:var(--card);color:var(--text);font-size:12px}
 #lc-app .lc-filter-actions{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 52px 0 3px;border-top:1px solid var(--border);background:var(--card)}
 #lc-app .lc-filter-actions button{min-height:44px;white-space:normal}
 @container(min-width:440px){#lc-app #lc-show{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -1059,3 +1051,21 @@ html[data-shade=dark] .lc-pin-turn{filter:drop-shadow(0 0 2px var(--lc-pin-color
 #lc-app #lc-saved .lc-small{flex-basis:100%;margin:0}
 #lc-app #lc-saved .lc-acts{margin:0}
 #lc-app #lc-saved .lc-acts>a{display:inline-flex;align-items:center;min-height:44px;padding:4px 8px}
+
+/* Selected services share the approved map-pin fills. Dark or white text is
+   chosen for at least 4.5:1 contrast on each unchanged fill. */
+#lc-app #lc-show [data-type="hd"]{--lc-service-fill:var(--lc-marker-hd);--lc-service-ink:#000}
+#lc-app #lc-show [data-type="pd"]{--lc-service-fill:var(--lc-marker-pd);--lc-service-ink:#000}
+#lc-app #lc-show [data-type="kt"]{--lc-service-fill:var(--lc-marker-kt);--lc-service-ink:#fff}
+#lc-app #lc-show [data-type="yakap"]{--lc-service-fill:var(--lc-marker-yakap);--lc-service-ink:#000}
+#lc-app #lc-show [data-type="gamot"]{--lc-service-fill:var(--lc-marker-gamot);--lc-service-ink:#000}
+#lc-app #lc-show [data-type="tbdots"]{--lc-service-fill:var(--lc-marker-tbdots);--lc-service-ink:#000}
+#lc-app #lc-show [data-type="assist-local"]{--lc-service-fill:var(--lc-marker-assist-local);--lc-service-ink:#fff}
+#lc-app #lc-show [data-type="hospitals"]{--lc-service-fill:var(--lc-marker-hospitals);--lc-service-ink:#fff}
+#lc-app #lc-show [data-type="laboratories"]{--lc-service-fill:var(--lc-marker-laboratories);--lc-service-ink:#fff}
+#lc-app #lc-show [data-type="blood"]{--lc-service-fill:var(--lc-marker-blood);--lc-service-ink:#fff}
+#lc-app #lc-show [data-type="ambulance"]{--lc-service-fill:var(--lc-marker-ambulance);--lc-service-ink:#000}
+#lc-app #lc-show .lc-chip[aria-pressed="true"]{background:var(--lc-service-fill);border-color:var(--lc-service-fill);color:var(--lc-service-ink);box-shadow:none}
+#lc-app #lc-show .lc-chip[aria-pressed="true"] .lc-show-label,#lc-app #lc-show .lc-chip[aria-pressed="true"] .lc-show-count{color:inherit}
+html[data-shade="epaper"] #lc-app #lc-show .lc-chip[aria-pressed="true"]{background:#111;border-color:#111;color:#fff}
+html[data-shade="epaper"] #lc-app #lc-show .lc-chip[aria-pressed="false"]{background:#fff;border-color:#111;color:#111}

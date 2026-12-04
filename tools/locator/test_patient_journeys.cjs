@@ -130,7 +130,7 @@ function fixture(host='preview.pages.dev', storageThrows=false, saved=null, queu
  }
  const css=fs.readFileSync('assets/locator.css','utf8');
  assert.match(css,/\.lc-quick\{[^}]*height:44px[^}]*overflow-x:auto/);
- assert.match(css,/#lc-app \.lc-show-choice\{grid-template-columns:minmax\(0,1fr\) 44px/);
+ assert.match(css,/#lc-app \.lc-show-choice\{grid-template-columns:minmax\(0,1fr\);/);
  // No geometry assertions against JSDOM's zero rectangles. Browser check:
  // at 390px assert page AND each open drawer scrollWidth <= clientWidth.
  t.setPopulationOn(true);t.paintPopulation();assert.equal(d.getElementById('lc-pop-map-legend').hidden,false);

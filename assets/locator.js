@@ -490,8 +490,8 @@
     root.addEventListener("pointerdown", function(e) { var chip = e.target.closest("button"); if (chip) chip.classList.add("lc-pressing"); }, {passive:true});
     ["pointerup","pointercancel","pointerleave"].forEach(function(type) { root.addEventListener(type, function() { root.querySelectorAll(".lc-pressing").forEach(function(chip) { chip.classList.remove("lc-pressing"); }); }, {passive:true}); });
     function serviceChoice(t) {
-      var wrap = document.createElement("div"), chip = document.createElement("button"), only = document.createElement("button");
-      chip.type = only.type = "button"; chip.className = "lc-chip"; chip.dataset.type = t;
+      var wrap = document.createElement("div"), chip = document.createElement("button");
+      chip.type = "button"; chip.className = "lc-chip"; chip.dataset.type = t;
       chip.innerHTML = markerSvg(t) + '<span class="lc-show-label">' + esc(TYPE_NAMES[t]) + '</span><span class="lc-show-count"></span>';
       chip.onclick = function() {
         var retry = !!(typeErrors[t] && state[t]);
@@ -504,17 +504,15 @@
           update({chunked:true,interactive:true});
         })();
       };
-      only.className = "lc-linkbtn"; only.textContent = "Only"; only.setAttribute("aria-label","Show only " + TYPE_NAMES[t]); only.onclick = function() { setTypes([t],true); };
-      wrap.className = "lc-show-choice"; wrap.append(chip,only); return wrap;
+      wrap.className = "lc-show-choice"; wrap.append(chip); return wrap;
     }
     allowedTypes().forEach(function(t) { root.appendChild(serviceChoice(t)); });
     $("lc-apply").onclick = function() { window.dispatchEvent(new CustomEvent("lc:close-drawers")); };
     Object.keys(FA_NAMES).forEach(function(k) {
-      var row = document.createElement("div"), label = document.createElement("label"), check = document.createElement("input"), only = document.createElement("button");
+      var row = document.createElement("div"), label = document.createElement("label"), check = document.createElement("input");
       check.type = "checkbox"; check.checked = true; check.dataset.subtype = k; check.onchange = function() { faSub[k] = check.checked; update(); };
-      label.appendChild(check); label.insertAdjacentHTML("beforeend", markerSvg(k)); label.appendChild(document.createTextNode(FA_NAMES[k])); only.type = "button"; only.className = "lc-linkbtn"; only.textContent = "Only";
-      only.onclick = function() { Object.keys(faSub).forEach(function(v) { faSub[v] = v === k; }); document.querySelectorAll("[data-subtype]").forEach(function(input) { input.checked = faSub[input.dataset.subtype]; }); setTypes(["assist-local"],true); };
-      row.className = "lc-fa-choice"; row.append(label,only); $("lc-assistance-options").appendChild(row);
+      label.appendChild(check); label.insertAdjacentHTML("beforeend", markerSvg(k)); label.appendChild(document.createTextNode(FA_NAMES[k]));
+      row.className = "lc-fa-choice"; row.append(label); $("lc-assistance-options").appendChild(row);
     });
     var active = allowedTypes().filter(function(t) { return state[t]; });
     if (countsBoot) {

@@ -213,10 +213,10 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
                   ("ambulance", "Ambulance providers")]
     show_html = "".join(
         f'<div class="lc-show-choice{" lc-fa-preview" if key == "assist-local" else ""}">'
-        f'<button type="button" class="lc-chip" aria-pressed="{str(key in ("hd", "pd", "kt")).lower()}">'
+        f'<button type="button" class="lc-chip" data-type="{key}" aria-pressed="{str(key in ("hd", "pd", "kt")).lower()}">'
         '<svg class="lc-marker-icon" aria-hidden="true" viewBox="0 0 52 52"></svg>'
         f'<span class="lc-show-label">{label}</span><span class="lc-show-count"></span></button>'
-        f'<button type="button" class="lc-linkbtn" aria-label="Show only {label}">Only</button></div>'
+        '</div>'
         for key, label in show_types)
     tab_arrow = icon('<path d="M15 6l-6 6 6 6"/>')
     pull_tabs = "".join(

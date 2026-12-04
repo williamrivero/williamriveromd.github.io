@@ -27,11 +27,8 @@ async function drawerClosed(w) {
   for(const choice of choices) for(const close of ['button','back','map','results']) for(let round=0;round<2;round++) {
    d.querySelector('#lc-tab-r').click();assert.equal(w.history.state.lcDrawer,true);
    const queuedBefore=f.frames.length;
-   if(choice.length===1) d.querySelector(`#lc-show [data-type="${choice[0]}"]`).parentElement.querySelector('.lc-linkbtn').click();
-   else {
-    t.setTypes([choice[0]],true);
-    for(const type of choice.slice(1)) d.querySelector(`#lc-show [data-type="${type}"]`).click();
-   }
+   t.setTypes([],true);
+   for(const type of choice) d.querySelector(`#lc-show [data-type="${type}"]`).click();
    if(f.frames.length>queuedBefore) f.frames.pop()();
    await tick(w);
    while(f.jobs.length) f.jobs.shift()();
@@ -102,5 +99,5 @@ async function drawerClosed(w) {
  assert.match(css,/#lc-centers,#lc-details\{position:absolute!important;top:0!important;bottom:0!important;height:100%!important/);
  assert.match(css,/height:calc\(100vh - 56px - var\(--lc-hero-height\)\);height:calc\(100dvh - 56px - var\(--lc-hero-height\)\)/);
  assert.match(css,/-webkit-fill-available/);
- console.log('PASS: all six widths; every Only and HD+YAKAP/HD+GAMOT/YAKAP+GAMOT; repeated button, Back, map closes; results/count/URL/source; explicit history; prepaint CSS contracts.');
+ console.log('PASS: all six widths; every service chip and HD+YAKAP/HD+GAMOT/YAKAP+GAMOT; repeated button, Back, map closes; results/count/URL/source; explicit history; prepaint CSS contracts.');
 })().catch(error=>{console.error(error);process.exitCode=1});
