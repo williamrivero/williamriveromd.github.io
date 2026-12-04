@@ -19,7 +19,7 @@ try {
    assert.equal(url.searchParams.get('viewpoint'),'14.6,121.02');
    assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener');
    assert(link.getAttribute('aria-label').includes('nearby Street View'));
-   assert(root.textContent.includes('different entrance'));
+   assert(root.textContent.includes('may be indoors'));
   }
   assert(!root.querySelector('iframe'));
  }

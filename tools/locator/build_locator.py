@@ -375,6 +375,19 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 
 def main():
     check = "--check" in sys.argv
+    # The live UI loads these companions, not the combined FDC payload. Keep
+    # source edits (including reviewed merges) synchronized on every page build.
+    from build_kidney_lazy import build as kidney_payloads
+    from build_counts import build as service_counts
+    from compact import encode
+    companions = {DATA_DIR / name: encode(payload) for name, payload in kidney_payloads().items()}
+    counts = (json.dumps(service_counts(), ensure_ascii=False, indent=2) + "\n").encode()
+    companions.update({DATA_DIR / "build-counts.json": counts, REPO / "data/locator/build-counts.json": counts})
+    for path, content in companions.items():
+        if check:
+            assert path.exists() and path.read_bytes() == content, f"Stale live Finder data: {path}"
+        else:
+            path.write_bytes(content)
     from build_share_card import build as build_share_card
     share_stale = build_share_card(SUBTITLE, check)
     data = sorted(DATA_DIR.glob("fdc.*.json"))

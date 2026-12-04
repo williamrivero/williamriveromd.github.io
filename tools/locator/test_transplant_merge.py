@@ -22,4 +22,9 @@ assert any(r['id'] == 'nhfr-DOH000000000051928' and r['m'] == 'CITY OF TAGUIG' f
 assert not any(r['id'] == 'nhfr-DOH000000000054604' for r in records)
 assert payload['meta']['z']['count'] == len(records)
 assert payload['meta']['z']['transplant'] == sum(any(p.startswith('kt') for p in r['zp']) for r in records)
+manifest = json.loads((root / 'kidney-care/data/kidney-lazy-manifest.json').read_text())
+live = json.loads((root / 'kidney-care/data' / manifest['layers']['kt']['file']).read_text())
+assert next(r for r in live['z'] if r['id'] == record['id']) == record
+assert not any(r['id'] == 'nhfr-DOH000000000054604' for r in live['z'])
+assert manifest['source'] == next((root / 'kidney-care/data').glob('fdc.*.json')).name
 print('PASS: St. Luke’s Quezon City merged; services, contacts, provenance, pin and Global City preserved.')

@@ -346,7 +346,7 @@ For the pending DSWD Field Office CAR import, use **40 North Drive, Baguio City*
 
 ## External Street View links (December 4, 2026)
 
-The Directions chooser offers Street View only for existing building/facility-precision pins. It generates a Google Maps URL from the existing independently sourced latitude/longitude; no imagery, Google place data, panorama IDs, or API requests are stored or loaded by Finder. The external service selects nearby imagery, which may be unavailable or show a different entrance. Approximate street, barangay, and city pins do not receive this link.
+The Directions chooser offers Street View only for existing building/facility-precision pins. It generates a Google Maps URL from the existing independently sourced latitude/longitude; no imagery, Google place data, panorama IDs, or API requests are stored or loaded by Finder. The external service selects the nearest panorama, which may be indoors or show a different entrance. The documented Maps URLs panorama action has no outdoor-only parameter; the UI does not promise an outdoor or entrance view. Approximate street, barangay, and city pins do not receive this link.
 
 ## Reviewed transplant identity merge (December 4, 2026)
 
