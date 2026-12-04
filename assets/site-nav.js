@@ -398,10 +398,10 @@
       "@media screen and (min-width:641px){",
       ":is(.float-controls,.scroll-top-btn,.rcm-srch-fab,.atl-theme){right:8px!important}",
       ":is(.float-controls-left,.print-btn,.dl-fab,.rcn-fab,.rcf-fab){left:8px!important}",
-      ".ckd-widget{left:8px!important}.ckd-widget-toggle{width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;font-size:0!important;gap:0!important}",
+      ".ckd-widget{left:8px!important}.ckd-widget-toggle{width:44px!important;height:44px!important;border-radius:12px!important;padding:0!important;justify-content:center!important;font-size:0!important;gap:0!important}",
       ".ckd-widget-toggle>:not(:first-child){display:none!important}",
-      // Symptom Check becomes a round button above the right-hand stack
-      ".sc-fab{right:8px!important;width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;border-radius:50%!important}",
+      // Symptom Check becomes an icon button above the right-hand stack
+      ".sc-fab{right:8px!important;width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;border-radius:12px!important}",
       ".sc-fab .sc-fab-text{display:none!important}",
       "}",
       // one card style across the sections: same corners, outline and lift on hover (Dr. Rivero, Nov 30 2026: cohesion);
@@ -479,7 +479,7 @@
       "html:has(.float-controls #darkToggle) .guide-toggle-bar #darkToggle{display:none!important}",
       "html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)){position:fixed!important;left:8px!important;bottom:24px!important;top:auto!important;right:auto!important;z-index:9990!important;" +
         "display:flex!important;flex-direction:column-reverse!important;gap:12px!important;background:none!important;border:0!important;padding:0!important;margin:0!important;width:auto!important;height:auto!important;box-shadow:none!important;backdrop-filter:none!important}",
-      "html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)) .toggle-btn{width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;justify-content:center!important;gap:0!important;" +
+      "html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)) .toggle-btn{width:44px!important;height:44px!important;padding:0!important;border-radius:12px!important;justify-content:center!important;gap:0!important;" +
         "background:#1e293b!important;color:#e3c26a!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 4px 14px rgba(0,0,0,.28)!important}",
       "html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)) .toggle-btn span{display:none!important}",
       "html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)) .toggle-btn svg{width:20px!important;height:20px!important}",
@@ -490,6 +490,12 @@
       // Only the border color: fields drawn without a border keep none.
       ":root{--rc-field-bd:#7a879b}html[data-theme~=dark]{--rc-field-bd:#8a96a8}",
       ":is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden],[type=submit],[type=button],[type=reset],[type=image]),select,textarea){border-color:var(--rc-field-bd)!important}",
+      // One shape for floating icon containers. Keep grouped controls, map pins, pulses and icon artwork intact.
+      "html body :is(#darkToggle:not(.toggle-btn),#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle,.float-controls .float-btn,.float-controls-left .float-btn,.rcm-lf-main,.print-btn,.dl-fab,.scroll-top-btn,.rcm-srch-fab,.rcn-fab,.rcf-fab,.sc-fab,.atl-theme,.atl-x){border-radius:12px!important}",
+      "html body :is(.maplibregl-ctrl-attrib.maplibregl-compact,.maplibregl-ctrl-attrib-button){border-radius:6px!important}",
+      "html body #why-free .leaf-motion-toggle{border-radius:12px!important}",
+      "@media(max-width:640px){html body :is(.sch-tab,.pa-tab,.ca-tab,.at-tab,.dd-app-tab,.erd-tab){border-radius:12px!important}}",
+      ".rcm-fw-theme{right:max(8px,env(safe-area-inset-right,0px))!important;bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 8px))!important}",
       ".rcm-fw{transition:opacity .25s,transform .25s}",
       "@media (max-width:640px){html.rcm-fw-hide .rcm-fw{opacity:0!important;pointer-events:none!important}}",
       "html.rcm-fw-hide .calc-nav-pill{opacity:0!important;pointer-events:none!important;transition:opacity .25s}",
@@ -502,7 +508,19 @@
       ".atl-theme,.atl-pill,.guide-toggle-bar,.sch-tab,.pa-tab,.ca-tab,.dd-app-tab,.at-tab,.erd-tab,.calc-nav-pill";
     var lastY = window.pageYOffset || 0, ticking = false, H = document.documentElement, SH = 0;
     function measure() { SH = H.scrollHeight || 0; }
-    function tag() { var l = document.querySelectorAll(FW); for (var i = 0; i < l.length; i++) if (!l[i].classList.contains("rcm-fw") && !l[i].querySelector("#tab-pt,#tab-md")) l[i].classList.add("rcm-fw"); }
+    function tag() {
+      var l = document.querySelectorAll(FW);
+      for (var i = 0; i < l.length; i++) if (!l[i].classList.contains("rcm-fw") && !l[i].querySelector("#tab-pt,#tab-md")) l[i].classList.add("rcm-fw");
+      // Older Atlas pages have a fixed Appearance button without a floating-control class.
+      // Only adopt fixed buttons: inline Appearance controls keep their page layout.
+      var themes = document.querySelectorAll('#darkToggle,#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle');
+      for (var j = 0; j < themes.length; j++) {
+        var e = themes[j];
+        if (!e.closest('.float-controls') && !e.matches('.float-btn,.atl-theme') && getComputedStyle(e).position === 'fixed') {
+          e.classList.add('rcm-fw', 'rcm-fw-theme');
+        }
+      }
+    }
     function onScroll() {
       if (ticking) return; ticking = true;
       requestAnimationFrame(function () {
