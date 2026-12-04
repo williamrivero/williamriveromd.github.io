@@ -44,6 +44,6 @@ Page sentence: This was a small, short, sponsor-funded trial measuring surrogate
 
 ## Figure limitation
 
-Four-week surrogate changes do not establish durable kidney or cardiovascular protection. The original pathway illustration is retained alongside this figure.
+Four-week surrogate changes do not establish durable kidney or cardiovascular protection.
 
 Page evidence: This was a small, short, sponsor-funded trial measuring surrogate markers. It does not show protection of the kidneys or heart. Treat it as a strong reason for larger trials, not as a reason to change practice.

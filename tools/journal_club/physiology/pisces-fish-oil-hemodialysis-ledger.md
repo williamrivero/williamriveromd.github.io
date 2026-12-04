@@ -24,7 +24,7 @@ Page sentence: EPA and DHA enter cell membranes. They are built into the membran
 
 ## Plasma phospholipids — Measured surrogate
 
-The adherence sample showed increased fatty-acid levels with fish oil.
+Eicosapentaenoic acid in plasma phospholipids increased with fish oil.
 
 Page sentence: Numbers from the full published article (Table 2 and the Results text), arranged in our own table. Each cell gives the number of events, then the rate per 1,000 patient-days in brackets; for the first-event-or-death outcome the count is participants, since only a first event counts. HR = hazard ratio (the rate on fish oil relative to placebo; below 1 favors fish oil); CI = confidence interval (the range of values compatible with the data at the 95% level). The authors state that the intervals for the secondary outcomes were not adjusted for multiple comparisons and should not be used to test hypotheses; the death-from-any-cause interval reaches 1.01, so it does not exclude no effect. Counting people rather than events, 20.8% of the fish-oil group (127 of 610) and 33.7% of the placebo group (208 of 618) had at least one serious cardiovascular event. Adherence: in a random sample of 232 participants, EPA in plasma phospholipids rose by a mean of 1.2 percentage points on fish oil and did not change on placebo at 3 months; the protocol planned pill counts, but the main results paper does not report them. Safety: serious bleeding occurred in 4.8% on fish oil (29 of 610) and 7.6% on placebo (47 of 618), bleeding was not adjudicated, and other serious adverse events were similar between groups; atrial fibrillation is not reported as a separate safety outcome.
 
