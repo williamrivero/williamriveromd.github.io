@@ -36,7 +36,7 @@ def wrap(text, width, size, weight=400, display=False):
     lines=[]
     for para in str(text).split('\n'):
         line=''
-        for word in para.split():
+        for word in re.findall(r'[^\s\u00a0]+(?:\u00a0[^\s\u00a0]+)*', para):
             candidate=(line+' '+word).strip()
             if measure(candidate,size,weight,display)>width and line:
                 lines.append(line);line=word
@@ -186,7 +186,7 @@ def support(c,e,covered,x,y,w,phone,slug):
         if slug=='bicaricu-2-bicarbonate-severe-acidemia' and i==2:
             label='Hodges–Lehmann estimate for the day-2 fluid-balance difference'
         if r['value']:
-            yy=c.fitted(r['value'],xx,yy,cardwidth,45 if phone else 51,minsize=24)+8
+            yy=c.fitted(r['value'],xx,yy,cardwidth,45 if phone else 51,minsize=24,display=r.get('display',True))+8
         yy=c.text(label,xx,yy,cardwidth,21 if phone else 24)+22
         bottom=max(bottom,yy)
         if phone:y=yy
