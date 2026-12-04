@@ -941,15 +941,17 @@ Inter 700 11.5 px, letter-spacing .14em, 18 px above the title (Dr. Rivero, Nov 
 tabs (Schola, Emergency, Paratus, Calculo, Dosis, Imago, Atlas lists) and the right side rail, so pages with and without
 drawers keep the same scale and edge (Dr. Rivero, Nov 30 2026: "no page content collides with drawers"). Atlas pages keep
 max(42px, edge) beside their pull tabs. The calculators' sticky toggle bar, the "Share this ..." panel and the Atlas / Videos
-footers sit on the same frame. **Floating buttons (Nov 30 2026, Dr. Rivero: "Move out all floating widgets closer to the edge so it won't obscure any body
+footers sit on the same frame. **Floating icon shape (Dec 4 2026):** every formerly circular floating icon button uses a rounded square with a 12px corner radius, enforced in site-nav.js frameCss (including mobile app launchers and floating drawer closes). Keep circular map pins, pulses, avatars, color swatches, and the Finder circle/oval view symbols intact. Standalone tools without shared navigation get the same shape from patch_site_nav.py.
+
+**Floating buttons (Nov 30 2026, Dr. Rivero: "Move out all floating widgets closer to the edge so it won't obscure any body
 text"):** on screens wider than 640 px every floating button sits 8 px from the screen edge (left stack: notes pen, Focus, print,
 download, view toggle; right stack: theme, language, search, back-to-top), inside the 64 px page gutter; Symptom Check and the
-guides index "CKD Live" button become 44 px round buttons, and site-nav.js stacks the right-hand buttons in one column
+guides index "CKD Live" button become 44 px rounded-square buttons, and site-nav.js stacks the right-hand buttons in one column
 (`stack()`: float-controls, search, back-to-top, Symptom Check) so none overlaps another. On phones the margin is too narrow, so
 the floating buttons (class `rcm-fw`, tagged by site-nav.js) fade out while scrolling down and return on scrolling up, near the
 end or at the top; the calculators' bottom pill does the same on every screen. A new floating button: add its class to `FW`
 in site-nav.js and to the edge rules in `frameCss()`. The calculators' old "Auto · Dim / Desktop" strip under the menu (`.guide-toggle-bar` with `#desktopToggle`) is turned by
-frameCss() into one round legacy view button at the bottom left; the shared Appearance source now hides that button and exposes Phone layout / Full layout in its View row. The strip’s appearance button is hidden where the round theme button
+frameCss() into one rounded-square legacy view button at the bottom left; the shared Appearance source now hides that button and exposes Phone layout / Full layout in its View row. The strip’s appearance button is hidden where the rounded-square theme button
 exists. Bars holding the audience tabs (`#tab-pt`) are left alone. `/images/*` is cached one day with background revalidation
 (`_headers`), so a picture replaced under the same name reaches readers within a day. One card style (frameCss: radius 14px, 1px outline, 2px hover lift; each section keeps its colors; the Academy info cards
 `.tc-card` joined Dec 1 2026 and lost their 4 px teal left edge; `.related-card` / `.dd-tool` use `--rc-card-bd`, so Dark gets the

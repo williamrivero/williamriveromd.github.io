@@ -117,6 +117,20 @@ def reorder(nav_inner: str) -> str:
 
 
 def patch_text(text: str, tag: str):
+    # Standalone printable tools without shared navigation still use the same floating shape.
+    floating = '#darkToggle:not(.toggle-btn),#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle,.float-controls .float-btn,.float-controls-left .float-btn,.rcm-lf-main,.print-btn,.dl-fab,.scroll-top-btn,.rcm-srch-fab,.rcn-fab,.rcf-fab,.sc-fab,.atl-theme,.atl-x'
+    fallback = '<style id="rcm-floating-shape">html body :is(' + floating + '){border-radius:12px!important}@media(max-width:640px){html body :is(.sch-tab,.pa-tab,.ca-tab,.at-tab,.dd-app-tab,.erd-tab){border-radius:12px!important}}</style>'
+    header = HEADER_RE.search(text)
+    nav = NAV_RE.search(header.group(2)) if header else None
+    shape_re = r'<style id="rcm-floating-shape">.*?</style>'
+    if (not nav or 'href=' not in nav.group(2)) and re.search(r'<(?:button|a)\b[^>]*class="[^"]*\b(?:float-btn|print-btn|scroll-top-btn)\b', text):
+        # Keep its position: calculator UI generation also inserts a block before </head>.
+        if re.search(shape_re, text, flags=re.S):
+            text = re.sub(shape_re, lambda m: fallback, text, flags=re.S)
+        else:
+            text = text.replace('</head>', fallback + '\n</head>', 1)
+    else:
+        text = re.sub(shape_re + r'\n?', '', text, flags=re.S)
     # Finder typography and layout are critical; its navigation loads after parsing.
     if 'id="lc-critical-type"' in text:
         tag = finder_script_tag()
