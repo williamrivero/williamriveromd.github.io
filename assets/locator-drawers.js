@@ -324,7 +324,7 @@
     clearTimeout(settleTimer); settleTimer = setTimeout(apply, 300);
   }
   // Front dialogs own keyboard focus and Escape; never dismiss the panel behind them.
-  function frontDialogOpen() { return !!D.querySelector('#vid-lb.open,#rc-appearance:not([hidden])'); }
+  function frontDialogOpen() { return !!D.querySelector('#vid-lb.open,#rc-appearance:not([hidden]),#lc-needs[open]'); }
   function drawers() {
     if (!CONF) return;
     scrim = D.createElement('div'); scrim.className = 'atl-scrim'; scrim.addEventListener('click', closeAll); (LOCATOR ? D.getElementById('lc-app') : D.body).appendChild(scrim);

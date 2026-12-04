@@ -195,12 +195,29 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     pill_types = [("hd", "Hemodialysis clinics"), ("pd", "PD"), ("kt", "Transplant"), ("yakap", "YAKAP"), ("gamot", "GAMOT"), ("tbdots", "TB-DOTS"), ("assist-local", "Financial assistance · partial coverage")]
     hero_pills = "".join(f'<button type="button" class="w-stat lc-count-pill{" lc-fa-preview" if key == "assist-local" else ""}" data-only="{key}" aria-pressed="false" aria-label="Show only {label}"><b>{counts[key]:,}</b> {label}</button>' for key, label in pill_types)
     quick_starts = "".join(f'<button type="button" id="lc-qs-{key}" data-testid="locator-qs-{key}" class="lc-btn{ " lc-fa-preview" if key == "financial" else ""}" data-journey="{key}" aria-pressed="false">{label}</button>' for key, label in [("dialysis", "I need dialysis"), ("travel", "I’m traveling"), ("primary", "Primary care or medicines"), ("financial", "Financial help"), ("transplant", "Considering transplant")])
-    journey_menu = '<select id="lc-journey-menu" onchange="var b=document.getElementById(&quot;lc-qs-&quot;+this.value);if(b)b.click()" aria-label="What do you need?"><option value="">What do you need?</option>' + ''.join(f'<option value="{key}">{label}</option>' for key,label in [("dialysis","I need dialysis"),("travel","I’m traveling"),("primary","Primary care or medicines"),("financial","Financial help"),("transplant","Considering transplant")]) + '</select>'
     hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
 <div class="w-tag">CONNECT &middot; KIDNEY CARE FINDER</div>
-<h1>Find Kidney <em>Care</em></h1>
-{journey_menu}<div class="lc-quick" data-testid="locator-title-row" role="group" aria-label="What do you need?"><span>What do you need?</span><div class="lc-quick-chips">{quick_starts}</div></div>
-<script id="lc-quick-start">(function(){{var g=document.querySelector(".lc-quick");window.lcQuickStart=function(e){{var b=e.target.closest("[data-journey]");if(!b||!g.contains(b))return;e.preventDefault();e.stopImmediatePropagation();window.lcQueuedJourney=b.dataset.journey;g.querySelectorAll("button").forEach(function(x){{x.setAttribute("aria-pressed",String(x===b));x.setAttribute("aria-busy",String(x===b));}});var u=new URL(location.href);u.searchParams.set("show",{{dialysis:"hd,pd",travel:"hd",primary:"yakap,gamot,tbdots",financial:"assist-local",transplant:"kt"}}[b.dataset.journey]);history.replaceState(history.state,"",u.pathname+u.search+u.hash);}};g.addEventListener("click",window.lcQuickStart,true);}})();</script>
+<h1 class="lc-map-brand">Kidney Care Finder</h1>
+<button type="button" id="lc-needs-open" class="lc-btn lc-needs-open" aria-haspopup="dialog" aria-controls="lc-needs" aria-label="Choose what you need"><span class="lc-needs-wide">Choose what you need</span><span class="lc-needs-short" aria-hidden="true">Choose care</span></button>
+<dialog id="lc-needs" class="lc-needs" aria-labelledby="lc-needs-title" aria-describedby="lc-needs-description">
+<button type="button" class="lc-needs-close" aria-label="Close care choices">×</button>
+<h2 id="lc-needs-title">What do you need?</h2><p id="lc-needs-description">Choose a starting point, or go straight to the map. You can choose one service, a combination or all in Filters.</p>
+<div class="lc-quick" data-testid="locator-title-row" role="group" aria-label="What do you need?"><div class="lc-quick-chips">{quick_starts}</div></div>
+<details class="lc-tilt-help"><summary>How to tilt the map</summary><div class="lc-tilt-demo" role="img" aria-label="Two fingertips slide upward together, tilting the map from a top view."><svg viewBox="0 0 260 120" aria-hidden="true"><g class="lc-tilt-plane" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"><rect x="50" y="12" width="160" height="96" rx="8"/><path d="M90 12v96m40-96v96m40-96v96M50 44h160M50 76h160"/></g><path d="M130 49V17m-9 10 9-10 9 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="lc-tilt-fingers" fill="var(--lc-surface)" stroke="currentColor" stroke-width="3"><rect x="104" y="65" width="18" height="38" rx="9"/><rect x="138" y="65" width="18" height="38" rx="9"/></g></svg><p>Place two fingers on the map and slide them upward together for a tilted view. Slide downward to return toward the top view.</p></div></details>
+<button type="button" class="lc-btn lc-needs-skip">Skip to map</button>
+</dialog>
+<script id="lc-quick-start">(function(){{
+var d=document.getElementById('lc-needs'),o=document.getElementById('lc-needs-open'),g=d.querySelector('.lc-quick'),key='rcm-locator-welcome-v1';
+function seen(){{try{{localStorage.setItem(key,'1');}}catch(e){{}}}}
+function close(restore){{seen();if(d.open)d.close();if(restore!==false)o.focus({{preventScroll:true}});}}
+function open(){{if(!d.open)d.showModal();}}
+window.lcNeeds={{close:close,open:open}};o.addEventListener('click',open);
+d.querySelector('.lc-needs-close').addEventListener('click',function(){{close();}});d.querySelector('.lc-needs-skip').addEventListener('click',function(){{close();}});
+d.addEventListener('keydown',function(e){{if(e.key!=='Tab')return;var nodes=Array.from(d.querySelectorAll('button,summary')).filter(function(n){{return !n.disabled&&n.getClientRects().length;}}),i=nodes.indexOf(document.activeElement);e.preventDefault();nodes[(i+(e.shiftKey?-1:1)+nodes.length)%nodes.length].focus();}});d.addEventListener('cancel',seen);d.addEventListener('click',function(e){{var r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))close();}});
+g.addEventListener('click',function(e){{if(e.target.closest('[data-journey]'))close(false);}},true);
+window.lcQuickStart=function(e){{var b=e.target.closest('[data-journey]');if(!b||!g.contains(b))return;e.preventDefault();e.stopImmediatePropagation();window.lcQueuedJourney=b.dataset.journey;g.querySelectorAll('button').forEach(function(x){{x.setAttribute('aria-pressed',String(x===b));x.setAttribute('aria-busy',String(x===b));}});var u=new URL(location.href);u.searchParams.set('show',{{dialysis:'hd,pd',travel:'hd',primary:'yakap,gamot,tbdots',financial:'assist-local',transplant:'kt,laboratories,blood'}}[b.dataset.journey]);history.replaceState(history.state,'',u.pathname+u.search+u.hash);}};g.addEventListener('click',window.lcQuickStart,true);
+var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage.getItem(key);}}catch(e){{welcome=false;}}if(welcome)requestAnimationFrame(open);
+}})();</script>
 <p class="w-lead">{SUBTITLE}</p>
 <script>(function(){{if(new URLSearchParams(location.search).get("card") === "1") document.documentElement.classList.add("lc-card-link"); document.currentScript.previousElementSibling.textContent = {json.dumps(SUBTITLE_FUTURE)}; document.documentElement.classList.add("lc-fa-enabled");}})();</script>
 
@@ -226,7 +243,6 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
 <div class="lc-workspace"><script>(function(){{var h=document.querySelector(".site-header");if(h)document.documentElement.style.setProperty("--lc-header-height",h.getBoundingClientRect().height+"px");}})();</script>
-{hero}
 <div class="lc-app" id="lc-app">
   <section class="lc-centers atl-panel" id="lc-centers" data-testid="locator-index" aria-label="Centers" inert aria-hidden="true"><div class="lc-bar" id="lc-bar">
     <form class="lc-search" data-testid="locator-search-row" role="search" onsubmit="return false">
@@ -252,7 +268,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 
   </section></section>
   <a class="lc-skip" href="#lc-listhead">Skip the map</a>
-  <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">{pull_tabs}
+  <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">{hero}{pull_tabs}
     <div id="lc-map" data-testid="locator-map"></div>
     <details id="lc-pop-map-legend" data-testid="locator-pop-legend" class="lc-pop-map-legend" hidden aria-label="Population legend"><summary>Population key</summary><b>People per listed HD clinic</b><div id="lc-pop-map-ranges" class="lc-pop-legend"></div></details>
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
