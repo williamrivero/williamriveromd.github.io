@@ -151,7 +151,11 @@ def iter_pages():
 
 def patch(path: Path, block: str, dry: bool, groups: dict) -> str:
     html = path.read_text(encoding="utf-8")
-    block = block.replace("__G__", groups.get(path.relative_to(REPO).as_posix(), ""))
+    group_value = groups.get(path.relative_to(REPO).as_posix(), "")
+    prior_groups = re.search(r"d\.setAttribute\('data-dimg','([^']*)'\)", html)
+    if prior_groups and set(prior_groups.group(1).split()) == set(group_value.split()):
+        group_value = prior_groups.group(1)  # Token order has no meaning; keep an unchanged block stable.
+    block = block.replace("__G__", group_value)
     if path.relative_to(REPO).as_posix() in ("kidney-care/index.html", "paratus/kidney-care.html"):
         from tools.locator.finder_appearance import scoped_block
         block = scoped_block(block, dry)
