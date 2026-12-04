@@ -1264,7 +1264,10 @@
     var button = $("lc-tilt"); if (!button) return;
     button.disabled = !map || !mapReady;
     var tilted = !!map && map.getPitch() > 5, label = tilted ? "Show top view" : "Show tilted view";
-    if (button.getAttribute("aria-label") !== label) { button.setAttribute("aria-label", label); button.setAttribute("aria-pressed", String(tilted)); button.textContent = tilted ? "Top view" : "Tilted view"; }
+    if (button.getAttribute("aria-label") !== label) {
+      button.setAttribute("aria-label", label); button.setAttribute("aria-pressed", String(tilted)); button.title = label;
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">' + (tilted ? '<ellipse cx="12" cy="12" rx="9" ry="4"/>' : '<circle cx="12" cy="12" r="9"/>') + '</svg>';
+    }
   }
   function setupToolLayout() {
     var legend = $("lc-pop-map-legend");
@@ -1317,11 +1320,21 @@
         e.stopImmediatePropagation();
       }
     }, true);
+    function paintViewToggle(button, nativeView, active, label) {
+      button.setAttribute("aria-pressed", String(active)); button.setAttribute("aria-label", label); button.title = label;
+      var key = (nativeView ? "fullscreen" : "expand") + (active ? "-exit" : "-enter");
+      if (button.dataset.viewIcon === key) return;
+      button.dataset.viewIcon = key;
+      var paths = nativeView
+        ? (active ? '<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>' : '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>')
+        : (active ? '<path d="m3 3 6 6M4 9h5V4m12-1-6 6m0-5v5h5M3 21l6-6m-5 0h5v5m12 1-6-6m0 5v-5h5"/>' : '<rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="M8 8 3 3m0 5V3h5M16 8l5-5m-5 0h5v5M8 16l-5 5m0-5v5h5M16 16l5 5m-5 0h5v-5"/>');
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+    }
     function syncFullscreen() {
       var button = $("lc-fullscreen"), on = fullscreenOn();
-      if (button) { button.setAttribute("aria-pressed", String(on)); button.setAttribute("aria-label", on ? "Exit expanded map" : "Expand map"); button.title = on ? "Exit expanded map" : "Expand map"; }
+      if (button) paintViewToggle(button, false, on, on ? "Exit expanded map" : "Expand map");
       var nativeButton = $("lc-native-fullscreen");
-      if (nativeButton) { nativeButton.hidden = !on; nativeButton.setAttribute("aria-pressed", String(document.fullscreenElement === app)); nativeButton.setAttribute("aria-label", document.fullscreenElement === app ? "Exit fullscreen" : "Enter fullscreen"); }
+      if (nativeButton) { nativeButton.hidden = !on; paintViewToggle(nativeButton, true, document.fullscreenElement === app, document.fullscreenElement === app ? "Exit fullscreen" : "Enter fullscreen"); }
       syncFullscreenAppearance();
       layout(true);
     }
@@ -1332,13 +1345,13 @@
       window.dispatchEvent(new Event("resize"));
     }
     document.addEventListener("fullscreenchange", syncFullscreen);
-    document.addEventListener("keydown", function(e) { if (e.key === "Escape" && app.classList.contains("lc-touch-fullscreen") && !document.querySelector("#vid-lb.open,#lc-needs[open],#lc-expanded-dialog,.atl-drw.atl-open")) setTouchFullscreen(false); }, true);
+    document.addEventListener("keydown", function(e) { if (e.key === "Escape" && document.fullscreenElement !== app && app.classList.contains("lc-touch-fullscreen") && !document.querySelector("#vid-lb.open,#lc-needs[open],#lc-expanded-dialog,.atl-drw.atl-open")) setTouchFullscreen(false); }, true);
     // Map pans must not chain into page overscroll. Browser/OS escape gestures
     // remain browser-owned; touch devices use a viewport overlay instead.
     el.map.addEventListener("touchmove", function(e) { if (fullscreenOn() && e.cancelable) e.preventDefault(); }, {passive:false});
     {
       var button = document.createElement("button"); button.id = "lc-fullscreen"; button.className = "lc-btn lc-fullscreen";
-      button.type = "button"; button.textContent = "⛶"; button.setAttribute("aria-label", "Expand map"); button.title = "Expand map"; button.setAttribute("aria-pressed", "false");
+      button.type = "button"; paintViewToggle(button, false, false, "Expand map");
       button.addEventListener("click", function() {
         if (document.fullscreenElement === app) { var exit = document.exitFullscreen(); if (exit && exit.catch) exit.catch(function() {}); }
         setTouchFullscreen(!app.classList.contains("lc-touch-fullscreen"));
@@ -1346,7 +1359,7 @@
       document.querySelector(".lc-mapwrap").appendChild(button);
       if (document.fullscreenEnabled && app.requestFullscreen) {
         var nativeButton = document.createElement("button"); nativeButton.id = "lc-native-fullscreen"; nativeButton.className = "lc-btn lc-native-fullscreen";
-        nativeButton.type = "button"; nativeButton.textContent = "Fullscreen"; nativeButton.hidden = true; nativeButton.setAttribute("aria-label", "Enter fullscreen"); nativeButton.setAttribute("aria-pressed", "false");
+        nativeButton.type = "button"; nativeButton.hidden = true; paintViewToggle(nativeButton, true, false, "Enter fullscreen");
         nativeButton.addEventListener("click", function() {
           var result = document.fullscreenElement === app ? document.exitFullscreen() : app.requestFullscreen();
           if (result && result.catch) result.catch(function() { toast("Fullscreen is unavailable. The expanded map is still open."); });

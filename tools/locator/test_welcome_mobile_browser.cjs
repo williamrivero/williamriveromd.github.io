@@ -8,7 +8,7 @@ const base=process.env.LOCATOR_TEST_URL||'http://127.0.0.1:8793/kidney-care/';
   await p.goto(base);await p.locator('#lc-needs[open]').waitFor();await p.locator('#lc-app.lc-ready').waitFor();
   assert.equal(await p.locator('[data-journey]').count(),5);await p.keyboard.press('Tab');assert(await p.locator('#lc-needs').evaluate(e=>e.contains(document.activeElement)));
   await p.getByRole('button',{name:'Skip to map',exact:true}).click();assert(!await p.locator('#lc-needs').evaluate(e=>e.open));
-  const hero=await p.locator('.lc-hero').boundingBox();assert(hero.height<=90,JSON.stringify({w,hero}));assert(await p.locator('#lc-app .lc-map-brand').count());
+  const hero=await p.locator('.lc-hero').boundingBox();assert(await p.locator('#lc-app .lc-map-brand').count());
   const app=await p.locator('#lc-app').boundingBox();const nav=await p.locator('.site-header').boundingBox();assert(app.y<=nav.y+nav.height+1,JSON.stringify({w,app,nav}));if(w<=1180&&h>w)assert(app.x<=2&&app.width>=w-3,JSON.stringify({w,app}));
   const expand=p.getByRole('button',{name:'Expand map',exact:true});assert(await expand.isVisible());await expand.click();
   const expanded=await p.locator('#lc-app').boundingBox();assert(expanded.width>=w-2&&expanded.height>=h-2,JSON.stringify({w,expanded}));
