@@ -334,3 +334,8 @@ html:has(#why-free.signed-letter) .site-header .rcm-dg.open .rcm-dt{background:c
 
 /* Slightly larger editorial emphasis; balanced at narrow phone widths. */
 @media screen{html:has(#why-free) #why-free .letter-pull{font-size:clamp(20.1875px,calc(.35625vw + 19px),21.375px)!important;text-wrap:balance}}
+
+/* Care Loop artwork follows this letter's light/dark header contrast. */
+html:has(#why-free.signed-letter) .site-header :is(.rcm-care-brand img,.rcm-care-menu){filter:brightness(0) saturate(100%) invert(20%) sepia(18%) saturate(1113%) hue-rotate(285deg) brightness(94%) contrast(91%)!important}
+html[data-theme~="dark"]:has(#why-free.signed-letter) .site-header :is(.rcm-care-brand img,.rcm-care-menu){filter:brightness(0) invert(1)!important}
+html[data-shade="epaper"]:has(#why-free.signed-letter) .site-header :is(.rcm-care-brand img,.rcm-care-menu){filter:brightness(0)!important}
