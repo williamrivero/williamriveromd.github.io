@@ -234,12 +234,17 @@ def render(slug,phone=False):
     else:
         c.rect(margin,y,174,36,RED);c.label('THE LIMIT',margin+12,y+7,150,PAPER,size=23)
         y=max(y+36,c.text(d['limit'],margin+202,y,usable-202,27,500))+25
-    page=(ROOT/'journal-club'/f'{slug}.html').read_text()
-    match=re.search(r'<span class="vd (?:chg|inf|pro|hyp|ew)">([^<]+)</span>',page)
-    if not match:raise ValueError('Missing verdict '+slug)
-    verdict=html.unescape(match.group(1))
+    hide_verdict=d.get('hide_verdict',False)
+    verdict=None
+    if not hide_verdict:
+        page=(ROOT/'journal-club'/f'{slug}.html').read_text()
+        match=re.search(r'<span class="vd (?:chg|inf|pro|hyp|ew)">([^<]+)</span>',page)
+        if not match:raise ValueError('Missing verdict '+slug)
+        verdict=html.unescape(match.group(1))
     bandy=y;bandparts=len(c.parts)
-    if phone:
+    if hide_verdict:
+        y=c.text(e['meaning'],margin,bandy+25,usable,29 if phone else 34,700,PAPER)+30
+    elif phone:
         y=c.label(verdict,margin,bandy+25,usable,'#61D4D0',23)+21
         y=c.text(e['meaning'],margin,y,usable,29,700,PAPER)+30
     else:
@@ -253,7 +258,7 @@ def render(slug,phone=False):
     y=c.text('Independent appraisal · Our design, not the publisher’s visual abstract.',margin,y,usable,17 if phone else 20,color=MUTED)+12
     y=c.label('renalcarematters.com',margin,y,usable,TEAL,18 if phone else 22)+24
     height=math.ceil(y)
-    desc=e['title']+' '+d['limit']+' Verdict: '+verdict+'. '+e['meaning']
+    desc=e['title']+' '+d['limit']+('' if hide_verdict else ' Verdict: '+verdict+'.')+' '+e['meaning']
     return c.finish(height,e['title'],desc),width,height,len(c.boxes)
 
 def main():
