@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kidney Care Finder - facility outreach</title>
+<style>$house_css
+@page {size:A4;margin:0;}
+.page{height:297mm;position:relative;overflow:visible;}
+.hero{padding:8mm 14mm;}.hero-title{font-size:23pt;line-height:1.12;}
+.letter{padding:8mm 14mm;font-size:11pt;line-height:1.48;}
+.letter p{margin-bottom:4mm;}.recipient{padding-bottom:4mm;border-bottom:1px solid #dde3ea;}
+.letter h2{font-size:12pt;color:#13315a;margin:5mm 0 2mm;}
+.letter ul{padding-left:6mm;margin-bottom:4mm;}.letter li{margin-bottom:2mm;}
+.pin{background:#f0f4f8;padding:3mm 4mm;margin:4mm 0;font-size:10pt;}
+.rcm-links{margin:3mm 0;padding:3mm;}.rcm-links .rcm-qr-cell{width:38mm;padding-right:4mm;}
+.rcm-links .rcm-qr{width:34mm;height:34mm;}.rcm-links .rcm-h{font-size:12pt;}
+.rcm-links .rcm-line{font-size:10pt;}.link-text{font-size:8pt;overflow-wrap:anywhere;}
+.doc-ftr{position:absolute;bottom:9mm;left:0;right:0;font-size:9pt;}.doc-ftr .url{font-size:9pt;}
+</style></head><body><div class="page">
+<div class="top-strip">renalcarematters.com &nbsp; / &nbsp; Center information</div>
+<div class="hero"><div class="hero-tag teal">Kidney Care Finder</div><h1 class="hero-title">$heading</h1><div class="hero-sub">Help patients find the right place and plan their visit.</div></div>
+<main class="letter"><div class="recipient"><b>To the team at $name</b><br>$place<br><small>Center ID: $id</small></div>
+<div class="pin"><b>Current map pin:</b> $precision</div>
+<p>Dear center team,</p>
+<p>The Kidney Care Finder is a free map and list of PhilHealth-accredited dialysis clinics, peritoneal dialysis (PD) and transplant centers, plus YAKAP primary care, GAMOT providers and assistance offices.</p>
+$variant
+<p><b>We confirm every update by calling your published number before it appears on the map.</b></p>
+<p>We also check the PhilHealth accreditation number. Your name and role are used for verification and are not shown on the map.</p>
+<div class="rcm-links"><table><tr><td class="rcm-qr-cell"><img class="rcm-qr" src="$qr" alt="QR code to this center's listing"></td><td><h2 class="rcm-h">View your center's listing</h2><p class="rcm-line">Scan the QR code, then email updates to<br><b>admin@renalcarematters.com</b><br>Include your center name and ID: <b>$id</b>.</p><div class="link-text">$url</div></td></tr></table></div>
+<p>Thank you for helping patients reach your center.<br><b>The Kidney Care Finder team</b></p></main>
+<footer class="doc-ftr"><table><tr><td><span class="url">renalcarematters.com</span></td><td>Free, no sign-in</td></tr></table></footer>
+</div></body></html>

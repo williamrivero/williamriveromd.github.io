@@ -53,7 +53,7 @@ RANK = {k: i for i, (k, _, _) in enumerate(NAV_ORDER)}
 HEADER_RE = re.compile(r'(<header class="site-header"[^>]*>)(.*?)(</header>)', re.S)
 NAV_RE = re.compile(r'(<nav class="header-nav"[^>]*>)(.*?)(</nav>)', re.S)
 A_RE = re.compile(r'<a\b[^>]*>.*?</a>', re.S)
-TAG_RE = re.compile(r'\s*<script src="/assets/site-nav\.[0-9a-f]+\.js"( defer)?></script>')
+TAG_RE = re.compile(r'\s*<script src="/assets/(?:finder-)?site-nav\.[0-9a-f]+\.js"( defer)?></script>')
 
 
 def asset_hash() -> str:
@@ -66,6 +66,13 @@ def asset_name() -> str:
 
 def script_tag() -> str:
     return f'<script src="/assets/{asset_name()}"></script>'
+
+
+def finder_script_tag() -> str:
+    # Finder preview follows the approved live navigation independently of older branch pages.
+    source = ROOT / "assets" / "finder-site-nav.js"
+    name = "finder-site-nav." + hashlib.sha1(source.read_bytes()).hexdigest()[:10] + ".js"
+    return f'<script src="/assets/{name}" defer></script>'
 
 
 def key_of(href: str):
@@ -110,6 +117,9 @@ def reorder(nav_inner: str) -> str:
 
 
 def patch_text(text: str, tag: str):
+    # Finder typography and layout are critical; its navigation loads after parsing.
+    if 'id="lc-critical-type"' in text:
+        tag = finder_script_tag()
     # Preserve bespoke navigation layout while refreshing its shared runtime.
     if 'id="why-free"' in text:
         return TAG_RE.sub(lambda m: tag, text)
@@ -129,14 +139,20 @@ def patch_text(text: str, tag: str):
 
 def pages():
     for pat in ("*.html", "guides/*.html", "academy/*.html", "drugs/*.html",
-                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html", "atlas/*.html", "downloads/index.html", "downloads/prepare.html"):   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
+                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html", "atlas/*.html", "downloads/index.html", "downloads/prepare.html", "kidney-care/*.html"):   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
         yield from sorted(ROOT.glob(pat))
 
 
 def write_asset(dry: bool) -> bool:
+    finder_tag = finder_script_tag()
+    finder_name = re.search(r'/assets/([^" ]+)', finder_tag).group(1)
+    finder_dst = ROOT / "assets" / finder_name
+    finder_changed = not finder_dst.exists()
+    if not dry and finder_changed:
+        finder_dst.write_bytes((ROOT / "assets" / "finder-site-nav.js").read_bytes())
     name = asset_name()
     dst = ROOT / "assets" / name
-    changed = not dst.exists()
+    changed = not dst.exists() or finder_changed
     if not dry:
         if changed:
             dst.write_bytes(SRC.read_bytes())

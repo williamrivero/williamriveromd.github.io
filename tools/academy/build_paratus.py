@@ -39,6 +39,13 @@ BS = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(BS)
 
 PAGE_RE = re.compile(r"^(emergency-readiness|emergency-cards|resuscitation-lab(-.+)?|disaster-preparedness(-.+)?)\.html$")
 TOOLS = ["calc-resuscitation-lab-toolkit.html", "calc-dialysis-continuity-planner.html"]
+# Find Kidney Care (Dec 2 2026, Dr. Rivero: offline through Paratus, not an app of its own): the page is copied in as
+# paratus/kidney-care.html with its script, styles and clinic data, so search, the list, call and copy work with no
+# signal. The map library and basemap are loaded by the script only when online and are not saved.
+LOCATOR = ROOT / "kidney-care" / "index.html"
+LOCATOR_NAME = "kidney-care.html"
+LOCATOR_DATA_RE = re.compile(r"/kidney-care/data/fdc\.[0-9a-f]{10}\.json")
+LOCATOR_HREF_RE = re.compile(r'(<a\b[^>]*?\bhref=")(?:https://renalcarematters\.com)?/kidney-care/?(\?c=[0-9a-f]+)?(#[^"]*)?(")')
 ICONS = ["/images/app/paratus-180.png", "/images/app/paratus-192.png", "/images/app/paratus-512.png",
          "/images/app/paratus-maskable-192.png", "/images/app/paratus-maskable-512.png"]
 
@@ -96,17 +103,21 @@ def rewrite(text, included, js):
             return m.group(1) + g.group(1) + frag + m.group(3)
         return m.group(0)
     text = HREF_RE.sub(link, text)
+    if LOCATOR_NAME in included:   # links to Find Kidney Care stay inside Paratus, so they open offline
+        text = LOCATOR_HREF_RE.sub(lambda m: m.group(1) + LOCATOR_NAME + (m.group(2) or "") + (m.group(3) or "") + m.group(4), text)
     i = text.rfind("</body>")
     return text[:i] + f'<script src="../assets/{js}" defer></script>\n' + text[i:]
 
 
 def main():
     names, tools = pages()
-    included = set(names) | set(tools) | {"index.html"}
+    included = set(names) | set(tools) | {"index.html"} | ({LOCATOR_NAME} if LOCATOR.is_file() else set())
     js = fingerprint() if not REPORT else "paratus.js"
     copies = {}
     for n in names:
         copies[n] = rewrite((ACADEMY / n).read_text(encoding="utf-8"), included, js)
+    if LOCATOR.is_file():
+        copies[LOCATOR_NAME] = rewrite(LOCATOR.read_text(encoding="utf-8"), included, js)
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from build_calc_app import patch_ui, ui_assets
@@ -133,6 +144,8 @@ def main():
                 add(r)
         for pdf in re.findall(r'href="(\.\./downloads/[^"#]+\.pdf)"', text):
             add(BS.site_path(pdf, BASE + n))
+        for data in LOCATOR_DATA_RE.findall(text):   # the locator's clinic data (fetched by its script)
+            add(data)
     for icon in ICONS:
         add(icon)
     small = {k: v for k, v in small.items() if v in files and k != v}
@@ -175,7 +188,7 @@ MANIFEST = {
     "id": "/paratus/",
     "name": "Paratus · Emergency Readiness",
     "short_name": "Paratus",
-    "description": "Emergency quick cards, the Dialysis Team Resuscitation Lab, Disaster Preparedness and the practice labs, saved for use without signal.",
+    "description": "Emergency quick cards, the Dialysis Team Resuscitation Lab, Disaster Preparedness, the practice labs and the Find Kidney Care clinic list, saved for use without signal.",
     "start_url": "/paratus/?source=paratus",
     "scope": "/paratus/",
     "display": "standalone",

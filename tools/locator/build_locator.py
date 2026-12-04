@@ -1,0 +1,489 @@
+#!/usr/bin/env python3
+"""Find Kidney Care (/kidney-care/, Dec 2 2026, Dr. Rivero): build the page.
+
+Uses the general site shell (tools/academy/explainers/build_watch_pages.py shell(), like What's new and the Videos
+pages): standard header and menu, theme bootstrap, BASE_CSS tokens, footer and float controls. The landing title comes
+from hero_title.py (patch_hero_wash.py TITLE_ONLY). The tool itself is assets/locator.js + assets/locator.css,
+fingerprinted here; the clinic data comes from tools/locator/build_locator_data.py.
+
+Writes
+  kidney-care/index.html        the page
+  assets/locator.<hash>.js / .css    fingerprinted copies of assets/locator.js / .css (old copies removed)
+
+    python3 tools/locator/build_locator_data.py && python3 tools/locator/build_locator.py
+    python3 tools/locator/build_locator.py --check     # exit 1 when a file is stale
+Then: python3 patch_theme_modes.py, python3 tools/academy/build_paratus.py, python3 generate_sitemap.py.
+"""
+import hashlib, html, json, re, sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "tools" / "academy" / "explainers"))
+sys.path.insert(0, str(REPO))
+import build_watch_pages as bw  # noqa: E402  (site shell)
+import explainer_embed as xe
+
+SITE = "https://renalcarematters.com"
+URL = f"{SITE}/kidney-care/"
+OUT = REPO / "kidney-care" / "index.html"
+ASSETS = REPO / "assets"
+DATA_DIR = REPO / "kidney-care" / "data"
+REPORT_EMAIL = "admin@renalcarematters.com"
+FINANCIAL_ASSISTANCE_ENABLED = False  # Launch flag: no control, badges, or data requests when off.
+PHASE_3_ENABLED = False  # Shared gate for support placeholders and expanded subtitle.
+SUBTITLE_CURRENT = "PhilHealth-accredited dialysis clinics, and hospitals PhilHealth contracts for kidney transplant and peritoneal dialysis."
+SUBTITLE_FUTURE = "Dialysis, peritoneal dialysis and transplant centers, plus primary care, PhilHealth medicines and assistance offices near you."
+SUBTITLE = SUBTITLE_FUTURE if PHASE_3_ENABLED else SUBTITLE_CURRENT
+TITLE = "Find Kidney Care · Renal Care Matters"
+DESC = (SUBTITLE + " "
+        "Search the Philippine map and list, find centers near you, and get contacts and directions. Free, with no sign-in.")
+OG_IMAGE = "images/og/kidney-care.jpg"      # Typeset by build_share_card.py.
+OG_FALLBACK = "images/og/og-home-v2.jpg"
+
+# ── basemap: ONE place to switch tile hosting ──────────────────────────────────────────────────────────────────
+# The self-hosted Protomaps basemap on Cloudflare R2 (tiles.renalcarematters.com, steps in tools/locator/r2_basemap.sh) is
+# the primary source. assets/locator.js falls back to OpenFreeMap's public styles ONCE per page load (no loop) when the R2
+# style JSON fails to load, the pmtiles source errors, or no basemap tile has loaded within 8 s; it then logs
+# console.info("basemap fallback: openfreemap") and swaps the map credit. To go back to OpenFreeMap only: TILES = TILES_OPENFREEMAP.
+OSM_CREDIT = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> (ODbL)'
+TILES_OPENFREEMAP = {
+    "mode": "openfreemap", "pmtiles": False, "font": "Noto Sans Regular",
+    "light": "https://tiles.openfreemap.org/styles/positron",
+    "dark": "https://tiles.openfreemap.org/styles/dark",
+    "host": "OpenFreeMap (tiles.openfreemap.org)",
+    "credit": '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> ' + OSM_CREDIT,
+    "about": ('<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, until this site&rsquo;s own '
+              '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> basemap goes live'),
+}
+DRIVE_TIME_URL = "https://tiles.renalcarematters.com/ph-drivetime-2026-12-03.pmtiles"
+POPULATION_URL = "https://tiles.renalcarematters.com/ph-popcen2024-areas-2026-12-02.pmtiles"
+STYLE_VERSION = "2026-12-03"
+BASEMAP_VERSION = "2026-12-02"  # must match VERSION in tools/locator/r2_basemap.sh
+TILES_R2 = {
+    "mode": "r2", "pmtiles": True, "font": "Noto Sans Regular",
+    "light": "https://tiles.renalcarematters.com/styles/" + STYLE_VERSION + "/light.json",
+    "dark": "https://tiles.renalcarematters.com/styles/" + STYLE_VERSION + "/dark.json",
+    "host": ("this site&rsquo;s own map server (tiles.renalcarematters.com), or OpenFreeMap (tiles.openfreemap.org) "
+             "when ours cannot be reached"),
+    "credit": '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> ' + OSM_CREDIT,
+    "about": ('<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>, served from this site '
+              '(<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> if this site&rsquo;s map '
+              'server cannot be reached)'),
+}
+TILES = TILES_R2
+FALLBACK = TILES_OPENFREEMAP          # used by locator.js only when TILES is the R2 basemap
+MAPLIBRE = "/assets/vendor/maplibre-gl-5.24.1/maplibre-gl.js"
+MAPLIBRE_CSS = "/assets/vendor/maplibre-gl-5.24.1/maplibre-gl.css"
+PMTILES_JS = "/assets/vendor/pmtiles-4.5.0/pmtiles.js"
+SOURCE_URL = "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/"
+BOUNDARIES = ('Boundaries: <a href="https://github.com/faeldon/philippines-json-maps" target="_blank" rel="noopener">'
+              'faeldon/philippines-json-maps</a>, from OCHA COD-AB (NAMRIA/PSA), CC BY-IGO')
+
+
+# Additional source rows: extend here without changing the card template.
+SOURCES_EXTRA = [
+    {"name": "Transport: OpenStreetMap via Geofabrik", "url": "https://download.geofabrik.de/asia/philippines.html", "as_of": "2026-12-01", "note": "ODbL. Explicitly mapped stops only; proximity computed at build time. Coverage varies; no routes or schedules are confirmed."},
+    {"name": "DSWD NCR Citizen’s Charter 2025", "url": "https://ncr.dswd.gov.ph/wp-content/uploads/2026/01/FO-NCR-CITIZENS-CHARTER-2025-2nd-Edition.pdf", "checked": "2026-12-02", "note": "Partial NCR DSWD offices and Malasakit Centers; assistance does not establish dialysis availability."},
+    {"name": "PCSO Annual Report 2025 directory", "url": "https://www.pcso.gov.ph/pcsofiles/transparency/02/Annual%20Report%202025%20%2820260901%29.pdf#page=148", "checked": "2026-12-02", "note": "Published branch coverage: Benguet only. Government directory facts; geocoding uses OpenStreetMap (ODbL)."},
+    {"name": "PCSO Medical Assistance Program", "url": "https://www.pcso.gov.ph/ProgramsAndServices/CAD/MedicalAccessProgram.aspx", "note": "Program link only; call ahead for current requirements."},
+    # Hospital context (item 12): accredited-hospital records are not dialysis evidence.
+    {"name": "PhilHealth accredited hospitals: level and ownership", "url": "https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf",
+     "as_of": "2026-09-30", "checked": "2026-12-02",
+     "note": "Coverage: PhilHealth-accredited hospitals only. Matched only to existing Z Benefits hospital cards; NHFR blocked automated access (HTTP 403). Hospital classification does not establish dialysis services."},
+    # End hospital context source.
+    {"name": "PSA 2024 Census of Population (POPCEN)", "url": "https://psa.gov.ph/content/2024-census-population-popcen-population-counts-declared-official-president", "as_of": "2024-07-01",
+     "note": "Reference date July 1, 2024; official under Proclamation No. 973 (July 11, 2025)."},
+    {"name": "Boundaries: NAMRIA, PSA via OCHA HDX", "url": "https://data.humdata.org/dataset/cod-ab-phl", "note": "CC BY-IGO"},
+]
+
+
+def source_rows(sources):
+    rows = []
+    for source in sources:
+        dates = (f'<span class="lc-source-date">Data as of {fmt_day(source["as_of"])}</span>' if source.get("as_of") else "")
+        checked = (f'<small>Checked {fmt_day(source["checked"])}</small>' if source.get("checked") else "")
+        note = f'<small>{source["note"]}</small>' if source.get("note") else ""
+        rows.append(f'<li><a href="{html.escape(source["url"], quote=True)}" target="_blank" rel="noopener">{source["name"]}</a>{dates}{checked}{note}</li>')
+    return '<ul class="lc-sources">' + "".join(rows) + '</ul>'
+
+
+def icon(paths):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>')
+
+
+def fingerprint(src: Path, check: bool, prune=True):
+    b = src.read_bytes()
+    name = f"{src.stem}.{hashlib.sha1(b).hexdigest()[:10]}{src.suffix}"
+    stale = not (ASSETS / name).exists() or prune and any(
+        p.name != name for p in ASSETS.glob(f"{src.stem}.*{src.suffix}") if re.fullmatch(rf"{src.stem}\.[0-9a-f]{{10}}\{src.suffix}", p.name))
+    if not check:
+        for p in ASSETS.glob(f"{src.stem}.*{src.suffix}"):
+            if prune and re.fullmatch(rf"{src.stem}\.[0-9a-f]{{10}}\{src.suffix}", p.name) and p.name != name:
+                p.unlink()
+        (ASSETS / name).write_bytes(b)
+    return name, stale
+
+
+def fmt_day(iso):
+    import datetime as dt
+    d = dt.date.fromisoformat(iso)
+    months = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+    return f"{months[d.month - 1]} {d.day}, {d.year}"
+
+
+def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None):
+    zm = meta.get("z")
+    attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
+                   + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
+                   )   # locator.js adds a basemap credit only when neither the style nor its TileJSON supplies one
+    keys = ("mode", "pmtiles", "font", "light", "dark", "credit")
+    cfg = {"data": f"/kidney-care/data/{data_name}", "maplibre": MAPLIBRE, "maplibreCss": MAPLIBRE_CSS, "pmtilesJs": PMTILES_JS,
+           "basemap": {k: TILES[k] for k in keys}, "attribution": attribution.rstrip(" ·"),
+           "financialAssistance": False, "phase3": PHASE_3_ENABLED, "optional": optional or {}, "buildCounts": json.loads((DATA_DIR / "build-counts.json").read_text())["services"],
+           "subtitleFuture": SUBTITLE_FUTURE,
+           "population": POPULATION_URL, "driveTime": DRIVE_TIME_URL, "report": REPORT_EMAIL, "title": TITLE, "sourceUrl": SOURCE_URL}
+    cfg["phoneAreaCodes"] = sorted({code for codes in json.loads((REPO / "data/locator/ph-area-codes.json").read_text())["provinces"].values() for code in codes})
+    cfg["cardScript"] = "/assets/" + fingerprint(ASSETS / "locator-card.js", True)[0]
+    cfg["phoneScript"] = "/assets/" + fingerprint(ASSETS / "locator-phone.js", True)[0]
+    cfg["populationScript"] = "/assets/" + fingerprint(ASSETS / "locator-population.js", True)[0]
+    cfg["driveScript"] = "/assets/" + fingerprint(ASSETS / "locator-drive.js", True)[0]
+    # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
+    hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
+    if len(hospital_data) != 1:
+        raise ValueError("Run tools/locator/hospital-context/build.py: expected one context.<hash>.json")
+    cfg["hospitalContext"] = "/kidney-care/data/hospital-context/" + hospital_data[0].name
+    if TILES["mode"] == "r2":
+        cfg["fallback"] = {k: FALLBACK[k] for k in keys}
+        cfg["fallbackMs"] = 8000
+    n = meta["count"]
+    pc = meta["precision"]
+    exact = pc.get("facility", 0) + pc.get("building", 0)
+    regions = len(meta["regions"])
+    z = meta.get("z")
+    # PhilHealth Z Benefits layers (Dec 2 2026): chips in the filter row, legend entries, the About-box source
+    zlegend = zlead = zstat = zabout = ""
+    if z:
+        zlegend = ('<span><i class="k-kt"></i>Kidney transplant (PhilHealth Z Benefits)</span>'
+                   '<span><i class="k-pd"></i>PD First</span>')
+        zlead = (f' Also shown: the {z["transplant"]} hospitals PhilHealth contracts for kidney transplant and the {z["pd"]} hospitals and clinics '
+                 f'it contracts for peritoneal dialysis (Z Benefits).')
+        zstat = f'<span class="w-stat"><b>{z["transplant"]}</b> transplant</span><span class="w-stat"><b>{z["pd"]}</b> PD</span>'
+        zabout = (f'<p>The Z Benefits list has {z["count"]} contracted facilities and covers kidney transplant, post-kidney transplant (adults and children) and peritoneal dialysis (PD First). Some facilities offer both. It has no phone numbers and only street/city addresses; facilities were mapped by name with OpenStreetMap Nominatim and checked inside their city. DOH-licensed transplant centers without a PhilHealth Z contract are not shown.</p>')
+    pin = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">'
+           '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>')
+    sources = [{"name": "PhilHealth-accredited freestanding dialysis clinics", "url": SOURCE_URL, "as_of": meta["as_of"], "checked": meta["checked"]}]
+    if z:
+        sources.append({"name": "PhilHealth Z Benefits contracted facilities", "url": z["source"], "as_of": z["as_of"], "checked": z["checked"]})
+    sources.append({"name": "Protomaps basemap", "url": "https://protomaps.com", "note": '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL) · <a href="https://maplibre.org">MapLibre</a>'})
+    sources.extend(row for row in SOURCES_EXTRA if FINANCIAL_ASSISTANCE_ENABLED or not ("DSWD" in row["name"] or "PCSO" in row["name"]))
+    checklist = [
+        ('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3l2 5-2 2a16 16 0 0 0 8 8l2-2z"/>', "Call ahead", f'Most map points mark an area, not the clinic’s door. <span class="lc-source-date">{exact:,} of {n:,} points mark the clinic itself</span>'),
+        ('<path d="M4 17 20 7M4 7v10h10"/>', "Straight-line distance", "Distances are as the crow flies; the drive is longer."),
+        ('<path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7zM8 12l3 3 5-6"/>', "Coverage can change", "Check with the clinic or PhilHealth before you count on a session being covered."),
+        ('<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V3h6v4M9 12h6M12 9v6"/>', "Traveling or evacuating", 'Bring your dialysis papers and medicine list; ask your unit to call ahead. See the <a href="/guides/travel-dialysis-ckd.html">travel guide</a> and <a href="/guides/typhoon-disaster-preparedness-dialysis.html">typhoon and disaster guide</a>.')]
+    if z:
+        checklist.append(('<path d="M12 3v18M3 12h18"/>', "Kidney transplant or PD under PhilHealth?", "Markers identify contracted Z Benefits facilities; ask for the Z Benefits coordinator."))
+    checklist_html = "".join(f'<li>{icon(paths)}<div><b>{lead}</b><p>{line}</p></div></li>' for paths, lead, line in checklist)
+    lock = icon('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>')
+    pin_art = icon('<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>')
+    motif = "".join(f'<span class="kc-pin kc-pin-{i}">{pin_art}<i></i></span>' for i in range(4)) + '<span class="kc-route"></span>'
+    counts = {"hd": n, "pd": z.get("pd", 0) if z else 0, "kt": z.get("transplant", 0) if z else 0}
+    counts.update({key: value.get("count", 0) for key, value in (optional or {}).items()})
+    for key, value in cfg["buildCounts"].items():
+        counts["assist-local" if key == "assistance" else key] = value["records"]
+    pill_types = [("hd", "Hemodialysis clinics"), ("pd", "PD"), ("kt", "Transplant"), ("yakap", "YAKAP"), ("gamot", "GAMOT"), ("tbdots", "TB-DOTS"), ("assist-local", "Financial assistance · partial coverage")]
+    hero_pills = "".join(f'<button type="button" class="w-stat lc-count-pill{" lc-fa-preview" if key == "assist-local" else ""}" data-only="{key}" aria-pressed="false" aria-label="Show only {label}"><b>{counts[key]:,}</b> {label}</button>' for key, label in pill_types)
+    quick_starts = "".join(f'<button type="button" id="lc-qs-{key}" data-testid="locator-qs-{key}" class="lc-btn{ " lc-fa-preview" if key == "financial" else ""}" data-journey="{key}" aria-pressed="false">{label}</button>' for key, label in [("dialysis", "I need dialysis"), ("travel", "I’m traveling"), ("primary", "Primary care or medicines"), ("financial", "Financial help"), ("transplant", "Considering transplant")])
+    journey_menu = '<select id="lc-journey-menu" onchange="var b=document.getElementById(&quot;lc-qs-&quot;+this.value);if(b)b.click()" aria-label="What do you need?"><option value="">What do you need?</option>' + ''.join(f'<option value="{key}">{label}</option>' for key,label in [("dialysis","I need dialysis"),("travel","I’m traveling"),("primary","Primary care or medicines"),("financial","Financial help"),("transplant","Considering transplant")]) + '</select>'
+    hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
+<div class="w-tag">CONNECT &middot; KIDNEY CARE FINDER</div>
+<h1>Find Kidney <em>Care</em></h1>
+{journey_menu}<div class="lc-quick" data-testid="locator-title-row" role="group" aria-label="What do you need?"><span>What do you need?</span><div class="lc-quick-chips">{quick_starts}</div></div>
+<script id="lc-quick-start">(function(){{var g=document.querySelector(".lc-quick");window.lcQuickStart=function(e){{var b=e.target.closest("[data-journey]");if(!b||!g.contains(b))return;e.preventDefault();e.stopImmediatePropagation();window.lcQueuedJourney=b.dataset.journey;g.querySelectorAll("button").forEach(function(x){{x.setAttribute("aria-pressed",String(x===b));x.setAttribute("aria-busy",String(x===b));}});var u=new URL(location.href);u.searchParams.set("show",{{dialysis:"hd,pd",travel:"hd",primary:"yakap,gamot,tbdots",financial:"assist-local",transplant:"kt"}}[b.dataset.journey]);history.replaceState(history.state,"",u.pathname+u.search+u.hash);}};g.addEventListener("click",window.lcQuickStart,true);}})();</script>
+<p class="w-lead">{SUBTITLE}</p>
+<script>(function(){{if(new URLSearchParams(location.search).get("card") === "1") document.documentElement.classList.add("lc-card-link"); document.currentScript.previousElementSibling.textContent = {json.dumps(SUBTITLE_FUTURE)}; document.documentElement.classList.add("lc-fa-enabled");}})();</script>
+
+
+</div></section>"""
+    # Match the hydrated grid before the data request finishes (including assistance).
+    show_types = [("hd", "Hemodialysis"), ("pd", "PD"), ("kt", "Transplant"),
+                  ("yakap", "YAKAP primary care"), ("gamot", "GAMOT providers"), ("tbdots", "TB-DOTS"),
+                  ("assist-local", "Financial assistance"), ("hospitals", "Hospitals"),
+                  ("laboratories", "Clinical laboratories"), ("blood", "Blood service facilities"),
+                  ("ambulance", "Ambulance providers")]
+    show_html = "".join(
+        f'<div class="lc-show-choice{" lc-fa-preview" if key == "assist-local" else ""}">'
+        f'<button type="button" class="lc-chip" data-type="{key}" aria-pressed="{str(key in ("hd", "pd", "kt")).lower()}">'
+        '<svg class="lc-marker-icon" aria-hidden="true" viewBox="0 0 52 52"></svg>'
+        f'<span class="lc-show-label">{label}</span><span class="lc-show-count"></span></button>'
+        '</div>'
+        for key, label in show_types)
+    tab_arrow = icon('<path d="M15 6l-6 6 6 6"/>')
+    pull_tabs = "".join(
+        f'<button type="button" id="lc-tab-{side}" class="atl-tab atl-tab-{side}" aria-controls="lc-{target}" aria-expanded="false" aria-label="Open {label.lower()}"><span>{label}</span>{tab_arrow}</button>'
+        for side, target, label in [("l", "centers", "Centers"), ("r", "details", "Filters")])
+    years = sorted({"2026", "2027", "2028"})
+    app = f"""<main class="lc-main" id="lc">
+<div class="lc-workspace"><script>(function(){{var h=document.querySelector(".site-header");if(h)document.documentElement.style.setProperty("--lc-header-height",h.getBoundingClientRect().height+"px");}})();</script>
+{hero}
+<div class="lc-app" id="lc-app">
+  <section class="lc-centers atl-panel" id="lc-centers" data-testid="locator-index" aria-label="Centers" inert aria-hidden="true"><div class="lc-bar" id="lc-bar">
+    <form class="lc-search" data-testid="locator-search-row" role="search" onsubmit="return false">
+      <label class="lc-vh" for="lc-q">Search clinics by name, city, province or region</label>
+      <input class="lc-q" id="lc-q" type="search" placeholder="Search city, province or clinic" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="lc-btn lc-search-clear" id="lc-search-clear" aria-label="Clear search" title="Clear search" hidden>&times;</button>
+      <button type="button" class="lc-near" id="lc-near" aria-label="Near me" title="Near me" aria-pressed="false">{pin}</button>
+    </form>
+
+  </div>
+  <section class="lc-panel" id="lc-panel" aria-label="Clinic list and center details">
+    <div class="lc-panelhead">
+      <h2 class="lc-listhead" id="lc-listhead" tabindex="-1"><span id="lc-count" data-testid="locator-count-note">Loading {n:,} clinics&hellip;</span></h2>
+      <button type="button" id="lc-favorites-toggle" class="lc-btn lc-favorites-toggle" data-act="favorites-toggle" aria-expanded="false" aria-controls="lc-favorites" aria-label="Favorites, 0 saved centers">★ <span>Favorites (0)</span></button>
+    </div>
+    <section id="lc-favorites" class="lc-favorites" aria-label="Favorites" hidden><p class="lc-small">Saved in this browser on this device. Saving does not book treatment.</p><ul id="lc-saved"><li>No favorites yet. Tap a center’s star to save it.</li></ul></section>
+  <div class="lc-card" id="lc-card" role="region" aria-label="Center details" hidden></div>
+    <div class="lc-scroll"><ol class="lc-list" id="lc-list" aria-labelledby="lc-listhead"></ol>
+    <p id="lc-coverage" class="lc-small" hidden></p><div id="lc-hidden-matches" class="lc-small" hidden></div><div class="lc-msg" id="lc-msg" hidden></div>
+    </div>
+      <div class="lc-ptools"><label><input type="checkbox" id="lc-area"> Only results in the map view</label>
+        <button type="button" class="lc-linkbtn" id="lc-printbtn">Print this list</button></div>
+
+  </section></section>
+  <a class="lc-skip" href="#lc-listhead">Skip the map</a>
+  <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">{pull_tabs}
+    <div id="lc-map" data-testid="locator-map"></div>
+    <details id="lc-pop-map-legend" data-testid="locator-pop-legend" class="lc-pop-map-legend" hidden aria-label="Population legend"><summary>Population key</summary><b>People per listed HD clinic</b><div id="lc-pop-map-ranges" class="lc-pop-legend"></div></details>
+    <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
+
+  </div>
+  <aside class="lc-details atl-panel" id="lc-details" data-testid="locator-filters" aria-label="Filters" inert aria-hidden="true">
+    <div class="lc-filter-body">
+    <h2>Filters</h2>
+      <h3>Show <small>in this view</small></h3><div id="lc-show" class="lc-chips" role="group" aria-label="Show facility types">{show_html}</div>
+      <p class="lc-small">Select services to update results. Unmapped listings appear when searching or filtering by region; they have no map pin.</p>
+      <div id="lc-assistance-options" hidden></div><p id="lc-filter-note" class="lc-small"></p>
+    <div id="lc-service-filters">
+    <div class="lc-filters" role="group" aria-label="Filters">
+      <details class="lc-more" id="lc-more" open><summary>More filters</summary><div class="lc-more-in">
+      <label class="lc-vh" for="lc-region">Region</label><select class="lc-sel" id="lc-region"><option value="">All regions</option></select>
+      <label class="lc-vh" for="lc-prov">Province or city</label><select class="lc-sel" id="lc-prov"><option value="">All provinces</option></select>
+      <label class="lc-vh" for="lc-muni">Municipality</label><select class="lc-sel" id="lc-muni" disabled><option value="">Choose a province first</option></select>
+      <label class="lc-vh" for="lc-sector">Private or government</label><select class="lc-sel" id="lc-sector"><option value="">All ownership</option><option value="P">Private</option><option value="G">Government</option></select>
+        <label class="lc-vh" for="lc-year">Accreditation listed through</label><select class="lc-sel" id="lc-year"><option value="">Any year</option>{"".join(f'<option value="{y}">Through {y}</option>' for y in years)}</select>
+        <label class="lc-vh" for="lc-prec">Location precision</label><select class="lc-sel" id="lc-prec"><option value="">All locations</option><option value="exact">Exact building only</option></select>
+      </div></details>
+    </div>
+    </div>
+<div class="lc-layer-heading"><h2>Layers</h2><p class="lc-small">Add transport, travel-time or population context to the map. Turn layers on or off independently of your service filters.</p></div>
+<div class="lc-layers" id="lc-layers">
+      <div id="lc-marker-layers"></div><div id="lc-kidney-layers"></div>
+      <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
+      <div id="lc-transport-layers"></div><div id="lc-population-layers"></div></div>
+      <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
+    </div>
+    <div class="lc-filter-actions"><button type="button" class="lc-btn" id="lc-clear">Reset</button><button type="button" class="lc-btn lc-primary" id="lc-apply">Show results</button></div>
+  </aside>
+  <p class="lc-vh" id="lc-live" aria-live="polite" role="status"></p>
+</div>
+</div>
+<noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
+<section class="lc-information" id="lc-about-tool" aria-label="Using the finder and understanding its data"><div class="lc-about">
+<details class="lc-info-panel" id="lc-how-to" open><summary id="lc-how-to-title">How to use Kidney Care Finder</summary><div class="lc-info-body">
+  {xe.card("kidney-care", "kidney-care-explainer")}
+  <p>On iPhone, use Safari’s Share menu and choose Add to Home Screen for quick access.</p>
+</div></details>
+  <details class="lc-info-panel"><summary id="lc-h-use">Before you go</summary><div>
+    <ul class="lc-checklist">{checklist_html}</ul>
+  </div></details>
+  <details class="lc-info-panel"><summary>What is shown</summary><div class="w-lead" id="lc-list-overview">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></details>
+<details class="lc-info-panel"><summary>Counts and coverage</summary><div class="lc-source-totals">{hero_pills}<span class="lc-small">{regions} regions · PhilHealth list of {fmt_day(meta["as_of"])}</span></div><p id="lc-record-counts">PhilHealth totals count accreditation records per program. One facility may offer YAKAP, GAMOT and TB-DOTS: it has one pin with all program badges and appears when any of its programs is shown. Record totals can exceed unique facilities. Possible duplicates remain separate.</p><p>National totals count source service records; financial assistance is partial coverage. Show counts are unique loaded places in this view, after search and location filters. Unloaded types show labeled source-record totals; activation shows “Loading…” until filtered counts are ready. Service totals overlap and cannot be added: 106 Z Benefits package rows become 72 facilities, including 16 with both PD and transplant and 10 linked to HD clinics. GAMOT retains two identical source entries. Same-place services may share one card; ambiguous branches stay separate. HD covers listed freestanding clinics, not all hospital units. Assistance includes hospital badges and lookup-only offices, not just mapped offices.</p></details>
+  <details class="lc-info-panel"><summary id="lc-h-data">Sources and location accuracy</summary><div>
+    {source_rows(sources)}
+    <p>Drive times (when enabled): openrouteservice 9.10 on OpenStreetMap (ODbL). Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries.</p>
+    <details class="lc-more" id="lc-about-list"><summary>About this list</summary>
+    <p>Hospital-based dialysis units are not listed. Locations were geocoded with OpenStreetMap Nominatim and PSGC 2026-3Q boundaries, then checked inside each city or municipality. {BOUNDARIES}. Each clinic card identifies whether its point marks the building, street, barangay, city or town center.</p>
+    {zabout}
+    <p>Population areas cover provinces and highly urbanized cities (including NCR cities and Pateros). HD clinic counts are the freestanding hemodialysis clinics in this list located inside each area.</p>
+    <p><b>Wrong details?</b> Open the clinic and tap &ldquo;Report wrong details&rdquo;, or write to <a href="mailto:{REPORT_EMAIL}">{REPORT_EMAIL}</a>. Corrections are checked before they appear.</p>
+    </details>
+  </div></details>
+  <details class="lc-info-panel"><summary id="lc-h-priv">Your privacy</summary><div>
+    <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged.</p></div>
+    <details class="lc-more"><summary>Map connections</summary><p>The map background loads from {TILES["host"]}, which sees the map area you view (after &ldquo;Near me&rdquo;, the area around you) but not your exact location.</p></details>
+  </div></details>
+</div></section>
+<div id="lc-print" aria-hidden="true"></div>
+<div class="lc-toast" id="lc-toast" role="status" aria-live="polite"></div>
+</main>"""
+    og = OG_IMAGE if (REPO / OG_IMAGE).exists() else OG_FALLBACK
+    jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "name": "Find Kidney Care",
+                         "url": URL, "description": DESC, "applicationCategory": "HealthApplication", "operatingSystem": "Any",
+                         "isAccessibleForFree": True, "inLanguage": "en",
+                         "publisher": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE + "/"},
+                         "isBasedOn": {"@type": "Dataset", "name": "PhilHealth List of Accredited Freestanding Dialysis Clinics",
+                                       "url": SOURCE_URL, "dateModified": meta["as_of"]}}).replace("</", "<\\/")
+    head = f"""<title>{TITLE}</title>
+<meta name="description" content="{html.escape(DESC)}">
+<link rel="canonical" href="{URL}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Find Kidney Care">
+<meta property="og:description" content="{html.escape(DESC)}">
+<meta property="og:url" content="{URL}">
+<meta property="og:image" content="{SITE}/{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Find Kidney Care on renalcarematters.com">
+<meta property="og:locale" content="en_PH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Find Kidney Care">
+<meta name="twitter:description" content="{html.escape(DESC)}">
+<meta name="twitter:image" content="{SITE}/{og}">
+<script type="application/ld+json">{jsonld}</script>"""
+    import hero_title
+    tcss = f'<style id="hx-title-css">{hero_title.css("kidney-care/index.html")}</style>\n'
+    # The same Atlas panel foundation is emitted before paint to reserve its geometry.
+    atlas_source = (ASSETS / "locator-drawers.js").read_text(encoding="utf-8")
+    panel_css = re.search(r"var PANEL_CSS = '([^']+)';", atlas_source).group(1)
+    css_tags = f'<style id="atl-panel-css">{panel_css}</style>\n<link rel="stylesheet" href="/assets/{css}">\n' + tcss + xe.CSS
+    cfg_json = json.dumps(cfg, separators=(",", ":")).replace("</", "<\\/")
+    tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
+            f'<script src="/assets/{atlas_js}" defer></script>\n'
+            f'<script src="/assets/{js}" defer></script>\n'
+            f'<script src="/assets/{transport_js}" defer></script>\n'
+            f'<script src="/assets/{financial_js}" defer></script>\n'
+            f'<script src="/assets/{hospital_js}" defer></script>' + xe.JS)
+    import patch_hero_wash
+    rendered = bw.shell("kidney-care/index.html", head, css_tags, app, tail)
+    rendered = rendered.replace("<html ", '<html data-rc-wide="1" data-rc-theme-scope="finder" ', 1)
+    rendered = rendered.replace("display=swap", "display=optional")
+    # Locator-only: system typography avoids font downloads and late text reflow.
+    rendered = re.sub(r'<link[^>]+(?:fonts.googleapis.com|fonts.gstatic.com)[^>]*>', '', rendered)
+    rendered = re.sub(r'(<script src="/assets/site-nav[^" ]*"(?![^>]*\bdefer\b))', r'\1 defer', rendered)
+    rendered = rendered.replace('</head>', '<style id="lc-critical-type">body,#lc-app,.lc-hero h1,.lc-hero .hx-title{font-family:Arial,Helvetica,sans-serif!important}@media(max-width:1180px){html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero h1{font:800 24px/30px Arial,Helvetica,sans-serif!important;letter-spacing:-.035em!important}html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero *{font-family:Arial,Helvetica,sans-serif!important}}@media(max-width:640px) and (orientation:landscape){html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero h1{font-size:20px!important;line-height:24px!important}}</style></head>')
+    # Inline only this page's dim rules; the shared remainder never blocks paint.
+    dim_ids = set((re.findall(r"data-dimg','([^']*)'", rendered) or [""])[0].split())
+    dim_rules = []
+    for rule in (ASSETS / "theme-dim.css").read_text(encoding="utf-8").splitlines():
+        if rule.startswith("html["):
+            ids = set(re.findall(r'data-dimg~="([^\"]+)"', rule))
+            if not ids or ids & dim_ids:
+                dim_rules.append(rule)
+    rendered = rendered.replace("</head>", '<style id="lc-critical-dim">' + "\n".join(dim_rules) + '</style></head>')
+    rendered = rendered.replace('id="rc-dim-css" rel="stylesheet"', 'id="rc-dim-css" rel="stylesheet" media="print" onload="this.media=String.fromCharCode(97,108,108)"')
+    rendered = patch_hero_wash.title(rendered, "kidney-care/index.html")
+    import patch_site_nav
+    rendered = patch_site_nav.patch_text(rendered, patch_site_nav.script_tag())
+    from tools.brand.identity import version_identity_links
+    return version_identity_links(patch_hero_wash.patch(rendered, r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim"))
+
+
+def main():
+    check = "--check" in sys.argv
+    # The live UI loads these companions, not the combined FDC payload. Keep
+    # source edits (including reviewed merges) synchronized on every page build.
+    from blood.build import sync as sync_blood
+    sync_blood(check)
+    from build_kidney_lazy import build as kidney_payloads
+    from build_counts import build as service_counts
+    from compact import encode
+    companions = {DATA_DIR / name: encode(payload) for name, payload in kidney_payloads().items()}
+    counts = (json.dumps(service_counts(), ensure_ascii=False, indent=2) + "\n").encode()
+    companions.update({DATA_DIR / "build-counts.json": counts, REPO / "data/locator/build-counts.json": counts})
+    for path, content in companions.items():
+        if check:
+            assert path.exists() and path.read_bytes() == content, f"Stale live Finder data: {path}"
+        else:
+            path.write_bytes(content)
+    from build_share_card import build as build_share_card
+    share_stale = build_share_card(SUBTITLE, check)
+    data = sorted(DATA_DIR.glob("fdc.*.json"))
+    if len(data) != 1:
+        sys.exit(f"expected one kidney-care/data/fdc.<hash>.json, found {len(data)}: run tools/locator/build_locator_data.py")
+    payload = json.loads(data[0].read_text(encoding="utf-8"))
+    meta = payload["meta"]
+    # Match services(): transplant includes all kidney-transplant Z packages.
+    meta = dict(meta, count=len(payload["c"]))
+    if payload.get("z"):
+        meta["z"] = dict(meta["z"], transplant=sum(any(v.startswith("kt") for v in row.get("zp", [])) for row in payload["z"]), pd=sum("pd" in row.get("zp", []) for row in payload["z"]))
+    _, population_stale = fingerprint(ASSETS / "locator-population.js", check)
+    _, drive_stale = fingerprint(ASSETS / "locator-drive.js", check)
+    _, card_stale = fingerprint(ASSETS / "locator-card.js", check)
+    _, phone_stale = fingerprint(ASSETS / "locator-phone.js", check)
+    js, s1 = fingerprint(ASSETS / "locator.js", check)
+    css, s2 = fingerprint(ASSETS / "locator.css", check)
+    transport_js, transport_stale = fingerprint(ASSETS / "locator-transport.js", check)
+    hospital_js, hospital_stale = fingerprint(ASSETS / "locator-hospital-context.js", check)
+    financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
+    atlas_js, atlas_stale = fingerprint(ASSETS / "locator-drawers.js", check)
+    optional, optional_stale = {}, False
+    for kind in ("yakap", "gamot", "assist-local"):
+        optional[kind] = {}
+        for suffix in ((kind + "-first" if kind in ("yakap", "gamot") else kind), kind + "-index"):
+            source = DATA_DIR / kind / (suffix + ".json")
+            if not source.exists():
+                continue
+            content = source.read_bytes()
+            if suffix in (kind, kind + "-first"):
+                optional[kind]["count"] = json.loads(content).get("meta", {}).get("count", len(json.loads(content).get("records", [])))
+            name = suffix + "." + hashlib.sha1(content).hexdigest()[:10] + ".json"
+            target = source.with_name(name)
+            old = list(source.parent.glob(suffix + ".??????????.json"))
+            optional_stale |= not target.exists() or any(v != target for v in old)
+            if not check:
+                target.write_bytes(content)
+                for previous in old:
+                    if previous != target:
+                        previous.unlink()
+            optional[kind]["index" if suffix.endswith("-index") else "data"] = "/kidney-care/data/" + kind + "/" + name
+    # Supplemental address tokens keep hidden-type address search compact and lazy.
+    for kind in ("yakap", "gamot", "assist-local"):
+        source = DATA_DIR / kind / (kind + ".json")
+        if not source.exists():
+            continue
+        records = json.loads(source.read_bytes()).get("records", [])
+        content = json.dumps([[row["id"], row.get("a")] for row in records if row.get("a")], ensure_ascii=False, separators=(",", ":")).encode()
+        name = kind + "-addresses." + hashlib.sha1(content).hexdigest()[:10] + ".json"
+        target = source.with_name(name)
+        previous = list(source.parent.glob(kind + "-addresses.??????????.json"))
+        optional_stale |= not target.exists() or any(path != target for path in previous)
+        if not check:
+            target.write_bytes(content)
+            for path in previous:
+                if path != target:
+                    path.unlink()
+        optional[kind]["addresses"] = "/kidney-care/data/" + kind + "/" + name
+    national_dir = DATA_DIR / "financial-assistance"
+    manifest_path = national_dir / "manifest.json"
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text())
+        index = []
+        for shard in manifest.get("shards", []):
+            for feature in json.loads((national_dir / shard["file"]).read_text())["features"]:
+                record = feature["properties"]
+                index.append([record["id"], record["name"], record.get("address") or "", "assist-local"])
+        content = json.dumps(index, ensure_ascii=False, separators=(",", ":")).encode()
+        name = "assistance-index." + hashlib.sha1(content).hexdigest()[:10] + ".json"
+        target = national_dir / name
+        previous = list(national_dir.glob("assistance-index.??????????.json"))
+        optional_stale |= not target.exists() or any(path != target for path in previous)
+        if not check:
+            target.write_bytes(content)
+            for path in previous:
+                if path != target:
+                    path.unlink()
+        optional["assist-local"]["nationalIndex"] = "/kidney-care/data/financial-assistance/" + name
+        optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + sum(manifest.get("counts", {}).values())
+    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional)
+    stale = population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    if check:
+        print("locator page:", "stale" if stale else "current")
+        sys.exit(1 if stale else 0)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(text, encoding="utf-8")
+    print(f"locator page: kidney-care/index.html ({js}, {css}, data {data[0].name}, {meta['count']} clinics, basemap {TILES['mode']})")
+
+
+if __name__ == "__main__":
+    main()

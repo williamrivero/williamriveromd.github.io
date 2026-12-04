@@ -2096,3 +2096,23 @@ block from the same `counts()` result, including in the existing sitemap workflo
 
 About retains a short link and redirects legacy `#why-free` and its eight topic fragments to the same
 fragments on `/why-free`; those IDs remain valid. Connect retains its “Why it's free” tile.
+
+Kidney Care Finder rename (Dec 3 2026): page `/kidney-care/`, H1 “Find Kidney Care,” menu “Kidney Care Finder”; direct 301 redirects preserve legacy routes. History: `/dialysis-locator/` → `/kidney-centers/` (Dec 2) → `/kidney-care/` (Dec 3, 2026).
+
+
+### Kidney Care Finder locator layers
+
+Edit locator generator sources, then rebuild `tools/locator/build_locator_data.py` and `tools/locator/build_locator.py`; never edit fingerprinted copies. After locator CSS/JS changes, run `patch_hero_wash.py`, `patch_theme_modes.py`, `build_theme_dim.py`, `tools/academy/build_paratus.py`, and `generate_sitemap.py`. Check generator freshness, JavaScript syntax, `validate_hero_grid.py`, `patch_site_nav.py --check`, `patch_canonical_clean_urls.py --check`, and `git diff --check`.
+- Population: `tools/locator/build_locator.py` configures the prebuilt population PMTiles at `https://tiles.renalcarematters.com/ph-popcen2024-areas-2026-12-02.pmtiles`; its population preprocessing script is not present in this worktree. See `data/locator/SOURCES.md`.
+- Transport: `tools/locator/transport/build_transport.py` builds `kidney-care/data/transport/`; see `data/locator/SOURCES.md`.
+- Financial assistance: `tools/locator/financial-assistance/build.py` builds `kidney-care/data/financial-assistance/`; see `data/locator/SOURCES.md`.
+- Hospital level/ownership: `tools/locator/hospital-context/build.py` builds `kidney-care/data/hospital-context/` for existing hospital cards only; see `data/locator/SOURCES.md`.
+- Estimated travel access (item 14) is not built: local openrouteservice requires Docker, which is not installed on this Mac; stopped without installing system software. Later plans: building-coordinate-only 30/60/90-minute driving-car isochrones toward centers, no ferries, population within reach, and areas beyond 60 minutes from listed HD centers, disclosing missing hospital-based units. See `data/locator/SOURCES.md`.
+
+Locator Show filter (consolidated spec, Dec 3, 2026): six equal choices drive the map, virtualized list, count, and marker Key. HD, PD, and transplant default on; `?show=` preserves the selection, including an empty selection. Optional YAKAP, GAMOT, and local-assistance full data load only on activation; compact indexes load on first search. The page builder fingerprints `<type>.json` and `<type>-index.json` from the parallel data builders when present. Match services by `ukey` into one card and pin. Keep the source spelling searchable and use display case in the UI.
+
+Financial assistance is preview-only: enabled on `*.pages.dev`, localhost/127.0.0.1, or `?fa=1`; hidden on the public host otherwise. Its six subtypes belong in Filters, never Layers. The legacy standalone assistance overlay remains disabled because assistance now shares the core results. The expanded subtitle appears on previews; the public subtitle remains current until YAKAP/GAMOT are enabled for public launch. Population and Transport are the only overlays. Dialysis clinics are “PhilHealth-accredited”; Z Benefits facilities are “contracted.”
+
+Inline Centers tiles (Dec 3, 2026): details expand inside one virtualized list row; no bottom card sheet. Collapsed rows are 64 px; ResizeObserver measures the expanded row and anchors scrolling. Keep #lc-card in the selected row and .lc-open buttons inside #lc-list for accessibility and performance checks. Tile/pin selection keeps Centers open, reveals the row, highlights the pin, and moves the map with drawer-aware padding; repeat tap, Back, and Esc collapse. Empty-map taps close mobile/tablet drawers. Long details use .lc-more folds. Show chips, assistance checkboxes, and the Key share the map's SVG symbols with accessible type labels; preserve check/outline state in all four themes. Optional data types remain lazy and the assistance preview flag remains unchanged.
+
+Address overrides record a nonempty label, source_kind (nhfr, osm, web, or center-confirmed), checked date (verified_date), and internal verifier. HD/PD/transplant overrides may be published and feed drive-time areas only for nhfr or center-confirmed pins; the builder rejects osm/web candidates. Center-confirmed updates require matching the PhilHealth accreditation number and calling the published center phone number. NHFR pins must be checked against the DOH Health Facility Registry. Publish source label and checked date, never verified_by or sender fields.

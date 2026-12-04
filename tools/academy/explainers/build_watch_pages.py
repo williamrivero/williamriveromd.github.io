@@ -32,6 +32,12 @@ VIDEOS = [
      "title": "Custom Curriculum Builder: Create a Learning Path for Your Team",
      "desc": "Choose selected Academy modules, share one assignment link or QR code, follow browser-local progress, and document completion with a certificate and module-results record. Videos stream and require internet access.",
      "tool": "/academy/custom-curriculum", "tool_label": "Open Custom Curriculum Builder", "script": "custom-curriculum"},
+    {"name": "kidney-care", "video": "/videos/kidney-care/kidney-care-finder-explainer.mp4",
+     "poster": "videos/kidney-care/kidney-care-finder-explainer.jpg",
+     "title": "How to use Kidney Care Finder: a cartoon explainer",
+     "desc": "Find listed kidney-care facilities and assistance offices. Learn service filters, map layers, contact details, directions and favorites, with St. Josef Marilao as the example.",
+     "tool": "/kidney-care/", "tool_label": "Open Kidney Care Finder", "script": "kidney-care",
+     "captions": "/videos/kidney-care/kidney-care-finder-explainer.en.vtt"},
     {"name": "atlas", "video": "/videos/guides/atlas-explainer.mp4",
      "poster": "videos/guides/atlas-explainer.jpg",
      "title": "How to use the Nephrology Visual Atlas: a cartoon explainer",
@@ -190,6 +196,7 @@ def transcript(v: dict) -> str:
 
 # Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
+    ("Finding kidney care", "Using service filters, map layers, facility details and favorites.", ["kidney-care"]),
     ("Guides, the Journal Club, Physiology and the Atlas", "Finding a guide, appraising a new study with us, moving through the Normal Kidney Physiology course, and finding your way around the Nephrology Visual Atlas.", ["guides", "journal-club", "physiology", "atlas"]),
     ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools", "custom-curriculum"]),
     ("Emergency Readiness", "A tour of the section, Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
@@ -498,7 +505,11 @@ def upload_date(v: dict) -> str:
 
 def watch_page(v: dict, dur: str) -> str:
     n = v["name"]
-    url, img, vurl = f"{SITE}/watch/{n}", f"{SITE}/images/og/watch/{n}.jpg", SITE + v["video"]
+    import explainer_embed as xe
+    video_src = xe.media_url(n, v["video"])
+    poster_src = xe.media_url(n, "/" + v["poster"])
+    caption_src = xe.media_url(n, v.get("captions", ""))
+    url, img, vurl = f"{SITE}/watch/{n}", f"{SITE}/images/og/watch/{n}.jpg", SITE + video_src
     title, desc = html.escape(v["title"]), html.escape(v["desc"])
     m, s = (int(x) for x in dur.split(":"))
     ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": v["desc"],
@@ -535,6 +546,7 @@ def watch_page(v: dict, dur: str) -> str:
     fname = f"renalcarematters-{n}-explainer.mp4"
     tr = transcript(v)
     tr_block = f'<details class="w-tr"><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else ""
+    captions = f'<track kind="captions" src="{html.escape(caption_src)}" srclang="en" label="English">' if v.get("captions") else ""
     body = f"""<section class="w-hero"><div class="in">
 <div class="w-crumb"><a href="/watch/">Videos</a><span aria-hidden="true">›</span><span>Cartoon explainer</span></div>
 <span class="w-tag">Video · {dur}</span>
@@ -542,16 +554,16 @@ def watch_page(v: dict, dur: str) -> str:
 <p class="w-lead">{desc}</p>
 </div></section>
 <main class="w-main">
-<div class="player" id="wp" data-src="{v["video"]}" data-file="{fname}" data-title="{title}" data-url="{url}">
+<div class="player" id="wp" data-src="{video_src}" data-file="{fname}" data-title="{title}" data-url="{url}">
 <button type="button" class="wp-sound" hidden aria-label="Turn on sound">{SOUND_OFF}<span>Tap for sound</span></button>
 <button type="button" class="wp-play" hidden aria-label="Play the video with sound"><span class="wp-play-c">{PLAY_BIG}</span><span class="wp-play-l">Play video</span></button>
-<video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="/{v["poster"]}" width="1280" height="720" aria-label="Video: {title}"><source src="{v["video"]}" type="video/mp4"></video>
+<video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="{poster_src}" width="1280" height="720" aria-label="Video: {title}"><source src="{video_src}" type="video/mp4">{captions}</video>
 </div>
 <div class="row">
 <a class="btn btn-main" href="{v["tool"]}">{html.escape(v["tool_label"])} &rarr;</a>
 <button type="button" class="btn btn-ghost" id="w-share-link">{LINK_ICON}<span>Share link</span></button>
 <button type="button" class="btn btn-ghost" id="w-share-file" hidden>{FILM_ICON}<span>Share video</span></button>
-<a class="btn btn-ghost" id="w-dl" href="{v["video"]}" download="{fname}" type="video/mp4">{DL_ICON}<span>Download video</span></a>
+<a class="btn btn-ghost" id="w-dl" href="{video_src}" download="{fname}" type="video/mp4">{DL_ICON}<span>Download video</span></a>
 </div>
 <div class="w-status" id="w-status" role="status" aria-live="polite"></div>
 <p class="w-guide"><b>Sharing.</b> Share link sends this page, and people who open it can watch the video here. In Facebook, Messenger and Viber a link appears as a preview card that opens this page. Share video sends the video file itself, where your phone allows it. To have the video play in a Facebook feed, upload the file to Facebook as a video or Reel and add the link to this page in the post.</p>
@@ -652,10 +664,11 @@ def build_index(durs: dict) -> None:
         v = by[n]
         short = xe.VIDEOS[n][1] if n in xe.VIDEOS else v["title"]
         ac, ac_d = (xe.VIDEOS[n][4], xe.VIDEOS[n][5]) if n in xe.VIDEOS else ("#0e4a50", "#8fd3d8")
+        captions = f' data-xpl-captions="{html.escape(xe.media_url(n, v["captions"]))}"' if v.get("captions") else ""
         return (f'<div class="xpl vi-card" style="--xpl-ac:{ac};--xpl-ac-d:{ac_d}">'
-                f'<a class="xpl-thumb" href="/watch/{n}" data-xpl-src="{v["video"]}" data-xpl-title="{html.escape(short)}" '
+                f'<a class="xpl-thumb" href="/watch/{n}" data-xpl-src="{xe.media_url(n, v["video"])}"{captions} data-xpl-title="{html.escape(short)}" '
                 f'aria-label="Play the video: {html.escape(short)}, {durs[n]}">'
-                f'<img src="/{v["poster"]}" alt="" width="1280" height="720" loading="lazy" decoding="async">'
+                f'<img src="{xe.media_url(n, "/" + v["poster"])}" alt="" width="1280" height="720" loading="lazy" decoding="async">'
                 f'<span class="xpl-play" aria-hidden="true">{xe.PLAY_SVG}</span><span class="xpl-dur" aria-hidden="true">{durs[n]}</span></a>'
                 f'<div class="vi-body"><h3>{html.escape(short)}</h3><p class="vi-d">{html.escape(v["desc"])}</p>'
                 f'<div class="vi-acts"><a href="{v["tool"]}">{html.escape(v["tool_label"])} &rarr;</a>'
