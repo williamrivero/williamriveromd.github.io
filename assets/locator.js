@@ -1264,7 +1264,10 @@
     var button = $("lc-tilt"); if (!button) return;
     button.disabled = !map || !mapReady;
     var tilted = !!map && map.getPitch() > 5, label = tilted ? "Show top view" : "Show tilted view";
-    if (button.getAttribute("aria-label") !== label) { button.setAttribute("aria-label", label); button.setAttribute("aria-pressed", String(tilted)); button.textContent = tilted ? "Top view" : "Tilted view"; }
+    if (button.getAttribute("aria-label") !== label) {
+      button.setAttribute("aria-label", label); button.setAttribute("aria-pressed", String(tilted)); button.title = label;
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">' + (tilted ? '<ellipse cx="12" cy="12" rx="9" ry="4"/>' : '<circle cx="12" cy="12" r="9"/>') + '</svg>';
+    }
   }
   function setupToolLayout() {
     var legend = $("lc-pop-map-legend");

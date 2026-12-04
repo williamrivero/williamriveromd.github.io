@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os');
+const {webkit,chromium}=require(path.join(os.homedir(),'.cache/kc-shots/node_modules/playwright'));
+const base=process.env.LOCATOR_TEST_URL||'http://127.0.0.1:8793/kidney-care/';
+function contrast(a,b){function l(s){const rgb=s.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722}const x=l(a),y=l(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+(async()=>{for(const [engine,width] of [[webkit,390],[chromium,820]]){const b=await engine.launch();try{const p=await b.newPage({viewport:{width,height:1180},hasTouch:true});await p.addInitScript(()=>{Date.prototype.getHours=function(){return 23}});
+ await p.route('**/*',r=>new URL(r.request().url()).hostname===new URL(base).hostname?r.continue():r.abort());
+ await p.route('https://tiles.renalcarematters.com/styles/**',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#dce8e5'}}]})}));
+ await p.goto(base+'?show=hd',{waitUntil:'domcontentloaded'});await p.locator('#lc-app.lc-ready').waitFor();if(await p.locator('#lc-centers.atl-open').count())await p.getByRole('button',{name:'Close centers',exact:true}).click();
+ for(const mode of ['light','dim','dark','epaper','auto']){
+  await p.locator('#darkToggle').click();await p.locator('[data-rc-theme="'+mode+'"]').click();await p.locator('[data-rc-close]').click();
+  const style=await p.locator('.maplibregl-ctrl-zoom-in').evaluate(e=>{const group=e.closest('.maplibregl-ctrl-group'),icon=e.querySelector('.maplibregl-ctrl-icon'),app=document.getElementById('lc-app'),out=group.querySelector('.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon');return{bg:getComputedStyle(group).backgroundColor,ink:getComputedStyle(e).color,appBg:getComputedStyle(app).backgroundColor,appInk:getComputedStyle(app).color,glyph:getComputedStyle(icon,'::before').content,minus:getComputedStyle(out,'::before').content,image:getComputedStyle(icon).backgroundImage,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height}});
+  assert.equal(style.bg,style.appBg);assert.equal(style.ink,style.appInk);assert.equal(style.image,'none');assert.equal(style.glyph,'"+"');assert.equal(style.minus,'"−"');assert(style.w>=44&&style.h>=44);assert(contrast(style.ink,style.bg)>=4.5,JSON.stringify(style));
+  if(mode==='dark'||mode==='epaper')await p.screenshot({path:`/tmp/kcf-zoom-${width}-${mode}.png`});console.log('PASS zoom appearance',width,mode,style.bg,style.ink);
+ }
+ await p.waitForFunction(()=>window.RCMLocator.map()&&!window.RCMLocator.map().isMoving());const before=await p.evaluate(()=>window.RCMLocator.map().getZoom());await p.locator('.maplibregl-ctrl-zoom-in').click();await p.waitForFunction(z=>window.RCMLocator.map().getZoom()>z+.8,before);const zoomed=await p.evaluate(()=>window.RCMLocator.map().getZoom());await p.locator('.maplibregl-ctrl-zoom-out').click();await p.waitForFunction(z=>window.RCMLocator.map().getZoom()<z-.7,zoomed);console.log('PASS zoom actions',width);
+}finally{await b.close()}}})().catch(e=>{console.error(e);process.exitCode=1});

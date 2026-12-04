@@ -8,7 +8,7 @@ const base=process.env.LOCATOR_TEST_URL||'http://127.0.0.1:8793/kidney-care/';
  await p.goto(base+'?show=hd',{waitUntil:'domcontentloaded'});await p.locator('#lc-app.lc-ready').waitFor();
  if(await p.locator('#lc-centers.atl-open').count())await p.getByRole('button',{name:'Close centers',exact:true}).click();
  const tilt=p.getByRole('button',{name:'Show tilted view',exact:true});await tilt.waitFor();await p.waitForFunction(()=>!document.querySelector('#lc-tilt').disabled);
- await tilt.click();await p.waitForFunction(()=>Math.abs(window.RCMLocator.map().getPitch()-45)<1);assert.equal(await p.locator('#lc-tilt').getAttribute('aria-pressed'),'true');
+ assert.equal(await tilt.locator('svg circle').count(),1);await tilt.click();await p.waitForFunction(()=>Math.abs(window.RCMLocator.map().getPitch()-45)<1);assert.equal(await p.locator('#lc-tilt').getAttribute('aria-pressed'),'true');assert.equal(await p.locator('#lc-tilt svg ellipse').count(),1);
  await p.getByRole('button',{name:'Show top view',exact:true}).click();await p.waitForFunction(()=>window.RCMLocator.map().getPitch()<1);
  await p.getByRole('button',{name:'Expand map',exact:true}).click();
  const session=await c.newCDPSession(p);const points=y=>[{id:1,x:150,y,radiusX:6,radiusY:6,force:1},{id:2,x:210,y,radiusX:6,radiusY:6,force:1}];
@@ -16,7 +16,7 @@ const base=process.env.LOCATOR_TEST_URL||'http://127.0.0.1:8793/kidney-care/';
  for(const y of [490,475,460,445]){await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:points(y)});await p.waitForTimeout(40)}
  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await p.waitForFunction(()=>window.RCMLocator.map().getPitch()>5);assert(await p.locator('#lc-app').evaluate(e=>e.classList.contains('lc-touch-fullscreen')));
- assert.equal(await p.locator('#lc-tilt').getAttribute('aria-label'),'Show top view');
+ assert.equal(await p.locator('#lc-tilt').getAttribute('aria-label'),'Show top view');assert.equal(await p.locator('#lc-tilt svg ellipse').count(),1);
  await p.getByRole('button',{name:'Show top view',exact:true}).click();await p.waitForFunction(()=>window.RCMLocator.map().getPitch()<1);
  await p.locator('#lc-needs-open').click();await p.locator('.lc-tilt-help>summary').click();assert.equal(await p.locator('.lc-tilt-fingers').evaluate(e=>getComputedStyle(e).animationName),'lc-two-finger-tilt');
  await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await p.locator('.lc-tilt-fingers').evaluate(e=>getComputedStyle(e).animationName),'none');

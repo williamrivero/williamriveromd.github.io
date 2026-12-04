@@ -1410,3 +1410,17 @@ html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero.lc-hero .lc-map-brand 
 #lc-app :is(#lc-fullscreen,#lc-native-fullscreen) svg{display:block;width:24px;height:24px;pointer-events:none}
 #lc-app :is(#lc-fullscreen,#lc-native-fullscreen)[aria-pressed=true]{background:color-mix(in srgb,var(--teal) 18%,var(--lc-surface));border-color:var(--teal)}
 html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero.lc-hero .lc-map-brand{max-width:100%!important}
+
+/* All map view and zoom controls follow the Finder's resolved appearance. */
+#lc-app .lc-tilt-button{width:44px;height:44px;padding:0;display:grid;place-items:center}
+#lc-app .lc-tilt-button svg{display:block;width:24px;height:24px;pointer-events:none}
+#lc-app .lc-tilt-button[aria-pressed=true]{background:color-mix(in srgb,var(--teal) 18%,var(--lc-surface));border-color:var(--teal)}
+#lc-app .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in){background:var(--lc-surface);color:var(--lc-ink);border:1px solid var(--lc-edge);border-radius:12px;box-shadow:0 2px 8px #0002;overflow:hidden}
+#lc-app :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out){width:44px;height:44px;min-width:44px;min-height:44px;background:transparent;color:var(--lc-ink)}
+#lc-app .maplibregl-ctrl-group button+button{border-top:1px solid var(--lc-edge)}
+#lc-app :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out):hover{background:color-mix(in srgb,var(--lc-ink) 8%,var(--lc-surface))}
+#lc-app :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out):active{background:color-mix(in srgb,var(--lc-ink) 14%,var(--lc-surface))}
+#lc-app :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out) .maplibregl-ctrl-icon{background-image:none!important;display:grid;place-items:center;color:inherit}
+#lc-app .maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon::before{content:'+';font:500 26px/1 Arial,sans-serif}
+#lc-app .maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon::before{content:'−';font:500 26px/1 Arial,sans-serif}
+html[data-shade=epaper] #lc-app .maplibregl-ctrl-group{box-shadow:none}
