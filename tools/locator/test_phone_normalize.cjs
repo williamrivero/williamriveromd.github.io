@@ -74,6 +74,23 @@ for(const r of Object.values(table.records)) {
  assert.match(r.psgc,/^\d{10}$/);assert.ok(r.sources.length);assert.equal(r.checked_date,'2026-12-03');
  if(r.municipality) { assert.equal(area(r.municipality,r.province),r.area_code,`${r.province} / ${r.municipality}`); assert.match(r.area_code,/^0\d{1,2}$/); assert.equal(r.landline_digits,r.area_code==='02'?8:7); }
 }
+// Provincial seven-digit subscribers keep their digits nationwide; only 02 uses eight.
+for(const areaCode of [...new Set(Object.values(table.provinces).flat())].filter(code=>code!=='02')) {
+ for(const raw of [areaCode+' 234 5678','+63 '+areaCode.slice(1)+' 234 5678','+63 ('+areaCode+') 234 5678','63'+areaCode.slice(1)+'2345678'])
+  check(raw,'','',{tel:'+63'+areaCode.slice(1)+'2345678'});
+}
+check('(032) 253-1234 loc. 210/211','Cebu City','Cebu',{tel:'+63322531234',local:'locals 210, 211'});
+check('+ 63 (046) 4310245','Tanza','Cavite',{tel:'+63464310245'});
+check('HF 0868091636','Dapa','Surigao del Norte',{tel:'+63868091636'});
+check('(042) 585-8327/','Candelaria','Quezon',{tel:'+63425858327'});
+check('88447577.0','Taguig City','City of Taguig',{tel:'+63288447577'});
+check('82754299.0 loc 123','Quezon City','Quezon City',{tel:'+63282754299',local:'local 123'});
+check('3350674.0','Roseller Lim','Zamboanga Sibugay',{tel:'+63623350674'});
+check('3557362.0','Malabon City','City of Malabon',{tel:null});
+check('88447577.5','Taguig City','City of Taguig',{tel:null});
+check('3557362.5','Malabon City','City of Malabon',{tel:null});
+check('639171234567.0','','',{tel:'+639171234567'});
+check('639171234567.5','','',{tel:null});
 // Verify the build-time twin against every API case, including combined fields.
 const py=spawnSync('python3',['-c',`import json,sys;sys.path.insert(0,'tools/locator');from phone_normalize import normalize_phone;print(json.dumps([normalize_phone(*v) for v in json.load(sys.stdin)]))`],{cwd:__dirname+'/../..',input:JSON.stringify(cases),encoding:'utf8'});
 assert.equal(py.status,0,py.stderr);assert.deepEqual(JSON.parse(py.stdout),cases.map(args=>n(...args)));

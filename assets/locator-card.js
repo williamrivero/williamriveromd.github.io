@@ -14,9 +14,12 @@ window.RCMLocatorCard = function(context) {
     if (navigator.share) { try { Promise.resolve(navigator.share(payload)).catch(function(error) { if (error.name !== "AbortError") copy(payload.url,"Link copied"); }); } catch (e) { copy(payload.url,"Link copied"); } }
     else copy(payload.url,"Link copied");
   }
+  function publicContactAllowed(c) {
+    return !!(c.public_contact_source_url && c.public_contact_source_name && !/google|maps\.app|goo\.gl/i.test(c.public_contact_source_url + c.public_contact_source_name));
+  }
   function publicContacts(c) {
     var {esc, safeLink} = context();
-    if (!c.public_contact_source_url || !c.public_contact_source_name || /google|maps\.app|goo\.gl/i.test(c.public_contact_source_url + c.public_contact_source_name)) return "";
+    if (!publicContactAllowed(c)) return "";
     return '<div class="lc-public-contacts">' + (c.public_website ? safeLink(c.public_website,"Website or social page") : "") + (c.public_phone ? '<p>Additional phone: ' + (window.LocatorPhone ? window.LocatorPhone.splitPhoneNumbers(c.public_phone) : [c.public_phone]).map(function(raw) { return phoneHtml(phoneValue(raw,c)); }).join('<br>') + '</p>' : '') + (c.public_email ? '<p>Additional email: ' + esc(c.public_email) + '</p>' : '') + '<p>Contact source: ' + safeLink(c.public_contact_source_url,c.public_contact_source_name) + '</p></div>';
   }
   function listedDate(value) {
@@ -177,9 +180,16 @@ window.RCMLocatorCard = function(context) {
   }
   function contacts(c) {
     var phones = [], unresolvedPhones = [], seen = new Set();
-    var split = window.LocatorPhone ? window.LocatorPhone.splitPhoneNumbers : function(raw) { return String(raw || "").split(/\s*[;\n]\s*/); };
+    var split = window.LocatorPhone ? window.LocatorPhone.splitPhoneNumbers : function(raw) { return String(raw || "").split(/\s*[;\n/,|&]\s*|\s+or\s+/i); };
     var entries = (c.t || []).map(function(t) { return [t[0],t[1]]; });
     if (c.phone) entries.push([c.phone,null]);
+    if (publicContactAllowed(c) && c.public_phone) entries.push([c.public_phone,null]);
+    if (!window.LocatorPhone) {
+      var originals = entries.map(function(entry) { return String(entry[0] || ""); });
+      (c.phone_overrides || []).forEach(function(value) {
+        if (value.original && originals.some(function(raw) { return raw.indexOf(value.original) >= 0; })) entries.push([value.original,value.phone_tel]);
+      });
+    }
     entries.forEach(function(entry) {
       split(entry[0]).forEach(function(raw) {
         var value = phoneValue(raw,c,entry[1]), key = (value[1] || "") + "|" + value[0];

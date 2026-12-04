@@ -42,7 +42,9 @@ function resolveAreaCode(city, province) {
 }
 function singlePhone(original, city, province) {
  let main = original.trim().replace(/\btrunk\s*line\b\s*:?\s*/gi, '').replace(/\(\s*\)/g, '').trim();
- main = main.replace(/^(?:(?:tel(?:ephone)?|phone|mobile|cell(?:phone)?|cp|fax)\b\.?\s*(?:no(?:s)?\.?|numbers?)?\s*[:#.-]?\s*)+/i, '');
+ main = main.replace(/^(?:(?:tel(?:ephone)?|phone|mobile|cell(?:phone)?|cp|fax|HF)\b\.?\s*(?:no(?:s)?\.?|numbers?)?\s*[:#.-]?\s*)+/i, '');
+ // Plain spreadsheet integer formatting is not an extra subscriber digit.
+ main = main.replace(/^\+\s+/, '+');
  let local = '';
  const marker = LOCAL.exec(main);
  if (marker) {
@@ -57,8 +59,10 @@ function singlePhone(original, city, province) {
   }
   main = main.slice(0, marker.index).trim().replace(wrapped ? /\(\s*$/ : /$^/, '').replace(/[,;:/-]\s*$/, '').trim();
  }
+ const ambiguousDecimal = /^\d{7,12}\.\d+$/.test(main) && !/^\d{7,12}\.0$/.test(main);
+ main = main.replace(/^(\d{7,12})\.0$/, '$1');
  const result = {display: main, tel: null, original, added: false, local, displayText: main + (local ? ' · ' + local : '')};
- if (!/^\+?[\s()\d.-]+$/.test(main) || (main.startsWith('+') && !main.startsWith('+63'))) return {...result, display: original, displayText: original};
+ if (ambiguousDecimal || !/^\+?[\s()\d.-]+$/.test(main) || (main.startsWith('+') && !main.startsWith('+63'))) return {...result, display: original, displayText: original};
  const digits = main.replace(/\D/g, '').replace(/^0063/, '63');
  let national = '', added = false;
  if (/^(?:0?(?:9\d{9}|89\d{8})|630?(?:9\d{9}|89\d{8}))$/.test(digits)) {
@@ -99,7 +103,7 @@ function singlePhone(original, city, province) {
 function normalizePhone(rawPhone, city, province) {
  const original = rawPhone == null ? '' : String(rawPhone);
  const parts = splitPhoneNumbers(original);
- if (parts.length <= 1) return singlePhone(original, city, province);
+ if (parts.length <= 1) return {...singlePhone(parts[0] || original, city, province), original};
  const numbers = parts.map(part => singlePhone(part, city, province));
  return {original, display: numbers.map(n => n.display).join('; '), tel: null,
   added: numbers.some(n => n.added), local: numbers.map(n => n.local).filter(Boolean).join('; '),

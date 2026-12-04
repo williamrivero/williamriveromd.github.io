@@ -55,7 +55,9 @@ def resolve_area_code(city, province):
 def _single(original, city, province):
     main = re.sub(r'\btrunk\s*line\b\s*:?\s*', '', original.strip(), flags=re.I)
     main = re.sub(r'\(\s*\)', '', main).strip()
-    main = re.sub(r'^(?:(?:tel(?:ephone)?|phone|mobile|cell(?:phone)?|cp|fax)\b\.?\s*(?:no(?:s)?\.?|numbers?)?\s*[:#.-]?\s*)+', '', main, flags=re.I)
+    main = re.sub(r'^(?:(?:tel(?:ephone)?|phone|mobile|cell(?:phone)?|cp|fax|HF)\b\.?\s*(?:no(?:s)?\.?|numbers?)?\s*[:#.-]?\s*)+', '', main, flags=re.I)
+    # Plain spreadsheet integer formatting is not an extra subscriber digit.
+    main = re.sub(r'^\+\s+', '+', main)
     local = ''
     marker = LOCAL.search(main)
     if marker:
@@ -70,8 +72,10 @@ def _single(original, city, province):
         main = main[:marker.start()].strip()
         if wrapped: main = re.sub(r'\(\s*$', '', main).strip()
         main = re.sub(r'[,;:/-]\s*$', '', main).strip()
+    ambiguous_decimal = bool(re.fullmatch(r'\d{7,12}\.\d+', main) and not re.fullmatch(r'\d{7,12}\.0', main))
+    main = re.sub(r'^(\d{7,12})\.0$', r'\1', main)
     result = dict(display=main, tel=None, original=original, added=False, local=local, displayText=main+(' · '+local if local else ''))
-    if not re.fullmatch(r'\+?[\s()\d.-]+', main) or (main.startswith('+') and not main.startswith('+63')): return dict(result, display=original, displayText=original)
+    if ambiguous_decimal or not re.fullmatch(r'\+?[\s()\d.-]+', main) or (main.startswith('+') and not main.startswith('+63')): return dict(result, display=original, displayText=original)
     digits = re.sub(r'^0063', '63', re.sub(r'\D', '', main)); national = ''; added = False
     if re.fullmatch(r'(?:0?(?:9\d{9}|89\d{8})|630?(?:9\d{9}|89\d{8}))', digits):
         national = re.sub(r'^0', '', re.sub(r'^63', '', digits))
@@ -100,7 +104,7 @@ def _single(original, city, province):
 def normalize_phone(raw, city, province):
     original = '' if raw is None else str(raw)
     parts = split_phone_numbers(original)
-    if len(parts) <= 1: return _single(original, city, province)
+    if len(parts) <= 1: return dict(_single(parts[0] if parts else original, city, province), original=original)
     numbers = [_single(p, city, province) for p in parts]
     return dict(original=original, display='; '.join(n['display'] for n in numbers), tel=None, added=any(n['added'] for n in numbers), local='; '.join(n['local'] for n in numbers if n['local']), displayText='; '.join(n['displayText'] for n in numbers), numbers=numbers)
 

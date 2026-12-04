@@ -15,7 +15,7 @@ def shard_id(identity):
     return value % 64
 
 def outputs(kind, records, meta):
-    from phone_normalize import enrich, normalize_phone
+    from phone_normalize import enrich
     for record in records: enrich(record)
     strings = sorted({r[k] for r in records for k in ('c','p','r') if r[k] is not None})
     lookup = {v:i for i,v in enumerate(strings)}
@@ -25,15 +25,16 @@ def outputs(kind, records, meta):
         row = [r['id'],r['n'],lookup.get(r['c']),lookup.get(r['p']),lookup.get(r['r']),
                (r['x'] if r.get('precision') == 'barangay' else round(r['x'],5)) if r['x'] is not None else None,
                (r['y'] if r.get('precision') == 'barangay' else round(r['y'],5)) if r['y'] is not None else None,r['pr']]
-        # Full published contacts live in lazy detail shards. Keep the original
-        # landline-only quick-call payload budget in the activation index.
-        quick = []
-        for part in re.split(r'\s*[/;,]\s*', r.get('phone') or ''):
-            digits = re.sub(r'\D', '', part)
-            if re.fullmatch(r'(?:0[2-8]\d{7,9}|632\d{7,8}|63[3-8]\d{8,9})', digits) or normalize_phone(part, r.get('c'), r.get('p'))['added']:
-                quick.append(part)
-        # Reviewed migrations are callable before lazy details load.
-        quick = [m['tel'] for m in r.get('phone_migrations', [])] + quick
+        # Activation rows carry validated dial targets, including mobiles, so Call
+        # works before the formatter/detail chunks. Full records retain originals.
+        sources = [r.get('phone') or ''] + [t[0] for t in r.get('t', []) if t]
+        if (r.get('public_contact_source_url') and r.get('public_contact_source_name')
+                and not re.search(r'google|maps\.app|goo\.gl', r['public_contact_source_url'] + r['public_contact_source_name'], re.I)):
+            sources.append(r.get('public_phone') or '')
+        quick = [m['tel'] for m in r.get('phone_migrations', [])] + [
+            v['phone_tel'] for v in r.get('phone_overrides', [])
+            if re.fullmatch(r'\+63\d{9,10}', v.get('phone_tel') or '')
+            and v.get('original') and any(v['original'] in raw for raw in sources)]
         if quick: row.append(' / '.join(dict.fromkeys(quick)))
         if r.get('source_kind'):
             if len(row) == 8: row.append(None)
