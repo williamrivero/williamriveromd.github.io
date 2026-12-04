@@ -58,6 +58,25 @@
   document.querySelectorAll('[data-reveal]').forEach(el=>observer.observe(el));
   const audioButton=document.getElementById('sound-toggle');
   let audio=null,master=null,ambientLayer=null,pianoLayer=null,sounding=false,fingerActive=false;
+  let lightboxOpen=false;
+  function syncLightboxAudio(){
+    lightboxOpen=!!document.querySelector('#img-lb.open');
+    if(master&&audio){
+      master.gain.cancelScheduledValues(audio.currentTime);
+      master.gain.setTargetAtTime(sounding&&!lightboxOpen?.7:0,audio.currentTime,lightboxOpen?.045:.35);
+    }
+  }
+  let observedLightbox=null;
+  const lightboxAudioObserver=new MutationObserver(syncLightboxAudio);
+  function watchLightboxAudio(){
+    const overlay=document.getElementById('img-lb');
+    if(!overlay||overlay===observedLightbox)return;
+    lightboxAudioObserver.disconnect();observedLightbox=overlay;
+    lightboxAudioObserver.observe(overlay,{attributes:true,attributeFilter:['class']});
+    syncLightboxAudio();
+  }
+  new MutationObserver(watchLightboxAudio).observe(document.body,{childList:true});
+  watchLightboxAudio();
   audioButton.setAttribute('aria-label','Enable meditative sound');
   audioButton.title='Soft flowing water with sparse beacon piano';
   let waterSource=null;
@@ -96,7 +115,7 @@
 
       }
       await audio.resume();sounding=!sounding;
-      master.gain.setTargetAtTime(sounding?.7:0,audio.currentTime,.6);
+      syncLightboxAudio();
       if(sounding)scheduleCirculation();else stopCirculation();
       audioButton.setAttribute('aria-pressed',String(sounding));
       audioButton.setAttribute('aria-label',sounding?'Disable meditative sound':'Enable meditative sound');
