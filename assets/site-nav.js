@@ -82,6 +82,13 @@
   var hrefs = {};
   var brand = header.querySelector(".brand");
   hrefs.home = brand ? brand.getAttribute("href") : "/";
+  // Approved Care Loop identity. This synchronous script runs before header paint.
+  if (brand) {
+    brand.classList.add("rcm-care-brand");
+    brand.setAttribute("aria-label", "Renal Care Matters home");
+    brand.innerHTML = '<img class="rcm-care-wordmark" src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" width="185" height="34" alt="Renal Care Matters">' +
+      '<img class="rcm-care-symbol" src="/brand/care-loop-v2/master/rcm-symbol-reverse.svg" width="32" height="32" alt="">';
+  }
   var currentKey = null;
   Array.prototype.forEach.call(nav.querySelectorAll("a[href]"), function (a) {
     var k = keyOf(a.getAttribute("href"));
@@ -112,6 +119,10 @@
     (document.head || header).appendChild(fl);
   }
   var css = [
+    ".site-header .rcm-care-brand{display:inline-flex!important;align-items:center;flex-shrink:0;height:44px;line-height:1!important}",
+    ".rcm-care-brand img{display:block;object-fit:contain;filter:none!important}.rcm-care-brand .rcm-care-wordmark{width:185px;height:34px}.rcm-care-brand .rcm-care-symbol{display:none;width:32px;height:32px}",
+    "@media(min-width:641px) and (max-width:1000px){.rcm-care-brand .rcm-care-wordmark{display:none}.rcm-care-brand .rcm-care-symbol{display:block}}",
+    ".rcm-nav .rcm-nav-btn .rcm-care-menu{display:block;width:26px;height:26px;object-fit:contain;filter:none!important}",
     ".rcm-nav-btn,.rcm-nav-cur,.rcm-nav-panel,.rcm-nav-scrim{display:none}",
     // One header type on every page (Dr. Rivero, Nov 30 2026: "the top bar, nav bar, menus have different font weights
     // across all pages"). Pages set the brand and language chips in their own CSS (Manrope 400/500/700, 13-16 px);
@@ -122,7 +133,7 @@
     ".rsn-host .rsn-nh,.rsn-host a.rsn-trk,.rsn-host .rsn-more{letter-spacing:normal!important}",
     "@media " + PHONE + "{",
     ".site-header.rcm-nav{justify-content:flex-start!important;gap:10px!important;padding:0 8px 0 6px!important}",
-    ".site-header.rcm-nav>.brand,.site-header.rcm-nav>.header-nav{display:none!important}",
+    ".site-header.rcm-nav>.brand.rcm-care-brand,.site-header.rcm-nav>.brand,.site-header.rcm-nav>.header-nav{display:none!important}",
     ".site-header.rcm-nav>.header-lang{margin-left:auto}",
     // Menu button: icon + small word, no box
     ".rcm-nav .rcm-nav-btn{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 10px;margin:0;border:0;border-radius:12px;",
@@ -537,9 +548,8 @@
   btn.className = "rcm-nav-btn";
   btn.setAttribute("aria-expanded", "false");
   btn.setAttribute("aria-controls", "rcm-nav-panel");
-  // Beacon (Dr. Rivero, Nov 26 2026): a gold dot with two slow rings pulsing out, in place of the bars;
-  // while the menu is open it stays, recolored red-orange, beside the word Close (no X)
-  btn.innerHTML = '<span class="rcm-bars rcm-beacon" aria-hidden="true"><i></i><i></i><b></b></span>' +
+  // The approved Care Loop replaces the beacon; the same button still opens/closes the menu.
+  btn.innerHTML = '<img class="rcm-care-menu" src="/brand/care-loop-v2/master/rcm-symbol-reverse.svg" width="26" height="26" alt="">' +
     '<span>Menu</span>';
 
   // a div, not <nav>: some pages style every nav element (e.g. the About page's legacy fixed bar)

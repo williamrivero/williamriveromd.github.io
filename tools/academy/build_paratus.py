@@ -165,7 +165,8 @@ def main():
             f.write_text(u, encoding="utf-8")
     (OUT / "paratus-offline.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     (OUT / "paratus.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
-    (OUT / "paratus-sw.js").write_text(SW_JS.replace("__V__", hashlib.sha1(SW_JS.encode()).hexdigest()[:10]), encoding="utf-8")
+    from tools.brand.identity import refresh_worker
+    (OUT / "paratus-sw.js").write_text(refresh_worker(SW_JS.replace("__V__", hashlib.sha1(SW_JS.encode()).hexdigest()[:10]), 'paratus'), encoding="utf-8")
     print(f"paratus ({js}): {len(copies)} pages, {len(files)} files, {doc['all_bytes'] / 1e6:.1f} MB"
           + (f"; {len(missing)} referenced files not found: {sorted(missing)[:5]}" if missing else ""))
 
@@ -178,8 +179,8 @@ MANIFEST = {
     "start_url": "/paratus/?source=paratus",
     "scope": "/paratus/",
     "display": "standalone",
-    "background_color": "#7f1d1d",
-    "theme_color": "#7f1d1d",
+    "background_color": "#B44C37",
+    "theme_color": "#B44C37",
     "icons": [
         {"src": "/images/app/paratus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
         {"src": "/images/app/paratus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

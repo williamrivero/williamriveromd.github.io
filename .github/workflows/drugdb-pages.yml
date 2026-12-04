@@ -74,11 +74,14 @@ jobs:
         run: python3 patch_theme_modes.py
       - name: Refresh sitemap
         run: python3 generate_sitemap.py
+      - name: Preserve approved Care Loop identity and offline icon hashes
+        run: python3 tools/brand/identity.py
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add drugs data/drugs/renal data/drugs/supplements/_pages.json data/drugs/related_guides.json sitemap.xml
+          git add brand/ images/app/ guides/calc-sw.js guides/calc-app.webmanifest guides/calc-offline-manifest.json academy/schola-sw.js academy/schola.webmanifest academy/schola-offline.json paratus/paratus-sw.js paratus/paratus.webmanifest paratus/paratus-offline.json
           git add -A -- '*.html' 'assets/theme*' 'assets/drug-v2*'
           if git diff --cached --quiet; then
             echo "No page changes."; exit 0

@@ -1,40 +1,17 @@
-# Renal Care Matters — Brand Assets
+# Renal Care Matters — Care Loop
 
-Vectorized from the approved Canva logo. Colors: Navy `#1F3864`, Gold `#B4894C`
-(soft gold `#C9A66B` on dark), Cream `#FBF8F2`. Type: Lora (wordmark),
-Poppins (tagline).
+Approved December 4, 2026. The mark is a navy and teal care loop with a transparent kidney-shaped opening. Wordmarks use outlined Galvji Bold lettering; no installed font is required.
 
-## Files
-Lockups (SVG = scalable master, PNG = ready-to-use @2x):
-- logo-horizontal-light — icon + divider + wordmark, for light/cream backgrounds
-- logo-horizontal-dark — same, on navy background
-- logo-stacked-light / -dark — icon centered above wordmark
-- *-transparent.png — light lockups with no background fill
+Canonical assets: brand/care-loop-v2/. Existing public filenames remain compatible:
+- icon.svg: navy/teal; icon-dark.svg: white; icon-mono-navy.svg: navy.
+- logo-horizontal-light.svg: primary two-line name beside the symbol, with dark and stacked companions.
+- favicon.svg: navy, changing to ivory in dark browser chrome; PNG and ICO fallbacks use navy.
+- care-loop-v2/master/rcm-horizontal-reverse.svg: compact header/footer wordmark.
 
-Icon:
-- icon.svg — full-color mark (navy kidney + gold nephron/leaf), transparent
-- icon-dark.svg — cream kidney + gold, for dark backgrounds
-- icon-mono-navy.svg — single-color navy
-- icon-512.png / icon-1024.png — raster exports, transparent
+Palette: navy #071B42, teal #008C82, ivory #FAF7F0. App accents: Dosis teal, Calculo #365CB0, Schola #705393, Paratus #B44C37.
+Keep clear space of at least one fifth of the symbol width. Prefer the unframed single-color mark at 16px. App icons are opaque square sources; their symbols fit inside the maskable safe circle. Operating systems apply their own masks.
 
-Favicons / app icons:
-- favicon.ico (16–256), favicon-16/32/48.png, favicon.svg
-- apple-touch-icon-180.png, icon-512-tile.png (navy rounded tile)
+assets/site-nav.js supplies the desktop lockup and mobile menu symbol. Run python3 patch_site_nav.py after edits; never modify fingerprinted copies directly.
+python3 tools/brand/identity.py restores canonical app icons, aligns manifest colors, refreshes offline identity hashes and updates workers. Generator hooks preserve identity refresh on later builds. Worker activation refreshes branded assets while preserving saved pages, progress and downloaded data. Offline activation tolerates failed refreshes.
 
-## Web usage
-Place this `brand/` folder at the site root. The landing page already links:
-  <link rel="icon" href="brand/favicon.ico" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="brand/icon.svg">
-  <link rel="apple-touch-icon" sizes="180x180" href="brand/apple-touch-icon-180.png">
-
-The header/footer logo is an inline SVG sprite (`#rcm-icon`) recolored per context
-via CSS custom properties `--k` (kidney) and `--l` (leaf).
-
-## Clear space & minimum size
-Keep clear space ≥ the width of the kidney around the lockup.
-Minimum icon size on screen: 24px. Below ~20px use the navy tile favicon.
-
-## Social / OG share image
-- og-image.png (1200×630) — light, for og:image / twitter:image
-- og-image-dark.png (1200×630) — navy alternative
-- The landing page <head> now references brand/og-image.png.
+Browsers and operating systems may retain old bookmark/launcher icons until their next refresh. The server requires revalidation for identity assets.

@@ -3,7 +3,7 @@
    Paratus), else a recently opened copy, else a short "not saved" page. Query strings (the ?display=1 second display)
    use the same saved page. Figures, scripts and styles: the saved copy first, else the network; with no signal a large
    figure falls back to the small copy that was saved. */
-var V = '90fb57581a', SAVED = 'paratus-saved', RECENT = 'paratus-recent', MAN = '/paratus/paratus-offline.json';
+var V='47c35f3e2d', SAVED = 'paratus-saved', RECENT = 'paratus-recent', MAN = '/paratus/paratus-offline.json';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 function key(u) {
@@ -84,3 +84,26 @@ self.addEventListener('fetch', function (e) {
     });
   }));
 });
+
+/* CARE-LOOP-REFRESH */
+// Identity 8266a9a629a5: retain saved pages, progress and downloaded clinical data.
+// Base worker 90fb57581a
+self.addEventListener('activate', function (event) {
+  var urls = ["/favicon.ico", "/favicon-32x32.png", "/brand/favicon.svg", "/brand/icon.svg", "/brand/icon-dark.svg", "/brand/care-loop-v2/master/rcm-horizontal-reverse.svg", "/brand/care-loop-v2/master/rcm-symbol-reverse.svg", "/paratus/paratus.webmanifest", "/images/app/paratus-180.png", "/images/app/paratus-192.png", "/images/app/paratus-512.png", "/images/app/paratus-maskable-192.png", "/images/app/paratus-maskable-512.png"], target = "paratus-saved";
+  event.waitUntil(Promise.all(urls.map(function (url) {
+    return fetch(url, {cache:'reload', credentials:'same-origin'}).then(function (response) {
+      if (!response.ok) return;
+      return caches.keys().then(function (names) {
+        if (names.indexOf(target) < 0) names.push(target);
+        return Promise.all(names.map(function (name) {
+          return caches.open(name).then(function (cache) {
+            return cache.match(url).then(function (hit) {
+              if (hit || name === target) return cache.put(url, response.clone());
+            });
+          });
+        }));
+      });
+    }).catch(function () {}); // Offline activation keeps the existing artwork usable.
+  })));
+});
+/* /CARE-LOOP-REFRESH */

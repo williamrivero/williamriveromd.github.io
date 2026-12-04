@@ -58,8 +58,8 @@ MANIFEST = {
     "scope": "/guides/calc",
     "display": "standalone",
     "orientation": "any",
-    "background_color": "#ffffff",
-    "theme_color": "#312e81",
+    "background_color": "#365CB0",
+    "theme_color": "#365CB0",
     "lang": "en",
     "dir": "ltr",
     "categories": ["medical", "health", "utilities"],
@@ -351,7 +351,8 @@ def sizes_of(man: dict) -> dict:
 
 def build_sw() -> str:
     js = SW.replace("__AV__", ASSET_V)
-    return js.replace("__V__", hashlib.sha1(js.encode()).hexdigest()[:10])
+    from tools.brand.identity import refresh_worker
+    return refresh_worker(js.replace("__V__", hashlib.sha1(js.encode()).hexdigest()[:10]), 'calculo')
 
 
 def main():

@@ -23,6 +23,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 ACADEMY = ROOT / "academy"
 BASE = "https://renalcarematters.com/academy/"
 REPORT = "--report" in sys.argv
@@ -299,6 +300,8 @@ def main():
     (ACADEMY / "schola-offline.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     (ACADEMY / "schola.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
     sw = SW_JS.replace("__V__", hashlib.sha1(SW_JS.encode()).hexdigest()[:10])
+    from tools.brand.identity import refresh_worker
+    sw = refresh_worker(sw, 'schola')
     (ACADEMY / "schola-sw.js").write_text(sw, encoding="utf-8")
     print(f"schola: {len(out_tracks)} tracks, {len(files)} files, everything {all_bytes / 1e6:.0f} MB"
           + (f"; {len(missing)} referenced files not found: {sorted(missing)[:5]}" if missing else ""))
@@ -312,8 +315,8 @@ MANIFEST = {
     "start_url": "/academy/?source=schola",
     "scope": "/academy/",
     "display": "standalone",
-    "background_color": "#1F3864",
-    "theme_color": "#1F3864",
+    "background_color": "#705393",
+    "theme_color": "#705393",
     "icons": [
         {"src": "/images/app/schola-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
         {"src": "/images/app/schola-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

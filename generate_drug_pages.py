@@ -3196,8 +3196,8 @@ APP_MANIFEST = {
     "scope": "/drugs/",
     "display": "standalone",
     "orientation": "any",
-    "background_color": "#ffffff",
-    "theme_color": "#0f1e33",
+    "background_color": "#008C82",
+    "theme_color": "#008C82",
     "lang": "en",
     "dir": "ltr",
     "categories": ["medical", "health", "reference"],
@@ -3373,7 +3373,8 @@ def build_sw() -> str:
     js = (SW_JS.replace("__RAIL__", json.dumps(rail_url())).replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
           .replace("__DATA__", json.dumps(data)).replace("__DMAP__", json.dumps(_DATA_MAP, sort_keys=True)).replace("__ASSETS__", json.dumps(assets)))
     v = hashlib.sha1((js + offline_page()).encode("utf-8")).hexdigest()[:10]   # new offline page -> new worker
-    return js.replace("__V__", v)
+    from tools.brand.identity import refresh_worker
+    return refresh_worker(js.replace("__V__", v), 'dosis')
 
 
 

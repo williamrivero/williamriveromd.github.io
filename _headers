@@ -255,7 +255,25 @@
 /images/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /brand/*
-  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Identity files can change in place; revalidate bookmark and launcher artwork.
+/images/app/*
+  Cache-Control: public, max-age=0, must-revalidate
+/favicon.ico
+  Cache-Control: public, max-age=0, must-revalidate
+/favicon-16x16.png
+  Cache-Control: public, max-age=0, must-revalidate
+/favicon-32x32.png
+  Cache-Control: public, max-age=0, must-revalidate
+/apple-touch-icon.png
+  Cache-Control: public, max-age=0, must-revalidate
+/apple-touch-icon-precomposed.png
+  Cache-Control: public, max-age=0, must-revalidate
+/android-chrome-192x192.png
+  Cache-Control: public, max-age=0, must-revalidate
+/android-chrome-512x512.png
+  Cache-Control: public, max-age=0, must-revalidate
 
 # Custom curriculum catalog changes; old versioned banks remain immutable.
 /data/academy-curricula/catalog.json
