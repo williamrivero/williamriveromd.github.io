@@ -184,7 +184,7 @@ def process(p: Path, n_appraisals: int) -> bool:
         s = s.replace('</head>', f'<style id="jc-chrome-css">\n{FLOAT_CSS}\n</style>\n</head>', 1)
     if 'id="darkToggle"' not in s:
         s = s.replace('</footer>', '</footer>\n' + FLOAT, 1)
-    if SHARE_TAG not in s:
+    if not re.search(r'<script[^>]*src="[^"<>]*assets/share-buttons(?:\.[0-9a-f]{10})?\.js"', s):
         s = s.replace('</body>', SHARE_TAG + '\n</body>', 1)
     if p.name != "index.html" and '<figure' in s:
         s = s.replace('/assets/image-lightbox.js"', '/assets/image-lightbox.js?v=20261202-calm"')

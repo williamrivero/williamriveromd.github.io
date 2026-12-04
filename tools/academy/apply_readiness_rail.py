@@ -44,7 +44,7 @@ def main(argv=None):
         old = f.read_text(encoding="utf-8")
         text = old
         if f.name in PAGES:
-            text = text.replace("\n" + SHARE, "").replace(SHARE, "")
+            text = re.sub(r'\n?<script[^>]*src="[^"<>]*assets/share-buttons(?:\.[0-9a-f]{10})?\.js"[^>]*></script>', "", text)
             text = re.sub(r"\n?" + RAIL_RE.pattern, "", text)
             text = text.replace("\n" + DISPLAY_CSS, "").replace(DISPLAY_CSS, "")
             i = text.rfind("</body>")

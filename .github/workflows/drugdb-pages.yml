@@ -70,6 +70,8 @@ jobs:
         with:
           name: imported-registry-audit
           path: /tmp/registry-audit.json
+      - name: Fingerprint shared share controls after page generation
+        run: python3 patch_share_buttons.py
       - name: Appearance themes (Auto / Light / Dim / Dark bootstrap + Dim CSS)
         run: python3 patch_theme_modes.py
       - name: Refresh sitemap
@@ -82,7 +84,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add drugs data/drugs/renal data/drugs/supplements/_pages.json data/drugs/related_guides.json sitemap.xml
           git add brand/ images/app/ guides/calc-sw.js guides/calc-app.webmanifest guides/calc-offline-manifest.json academy/schola-sw.js academy/schola.webmanifest academy/schola-offline.json paratus/paratus-sw.js paratus/paratus.webmanifest paratus/paratus-offline.json
-          git add -A -- '*.html' 'assets/theme*' 'assets/drug-v2*'
+          git add -A -- '*.html' 'assets/theme*' 'assets/drug-v2*' 'assets/share-buttons*'
           if git diff --cached --quiet; then
             echo "No page changes."; exit 0
           fi

@@ -133,6 +133,8 @@ def main():
         W = importlib.util.module_from_spec(spec); spec.loader.exec_module(W); W.main()   # no Symptom Checker in the Academy
         spec = importlib.util.spec_from_file_location("patch_site_nav", Path(__file__).resolve().parents[2] / "patch_site_nav.py")
         NV = importlib.util.module_from_spec(spec); spec.loader.exec_module(NV); sys.argv = sys.argv[:1]; NV.main()  # nav order + phone menu
+        spec = importlib.util.spec_from_file_location("patch_share_buttons", Path(__file__).resolve().parents[2] / "patch_share_buttons.py")
+        SB = importlib.util.module_from_spec(spec); spec.loader.exec_module(SB); sys.argv = sys.argv[:1]; SB.main()  # fingerprint shared share controls after generators
         spec = importlib.util.spec_from_file_location("patch_share_slot", Path(__file__).resolve().parents[2] / "patch_share_slot.py")
         SS = importlib.util.module_from_spec(spec); spec.loader.exec_module(SS); sys.argv = sys.argv[:1]; SS.main()  # pre-sized hero share row (no layout shift)
         spec = importlib.util.spec_from_file_location("patch_vignette_trim", Path(__file__).resolve().parents[2] / "patch_vignette_trim.py")

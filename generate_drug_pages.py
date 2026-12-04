@@ -3129,6 +3129,11 @@ FLOAT_RAIL = FLOAT.replace('<script src="/assets/share-buttons.js" defer></scrip
                            '<script src="/assets/share-buttons.js" defer></script>\n' + RAIL_PH)
 
 
+def share_url() -> str:
+    from patch_share_buttons import asset_name
+    return "/assets/" + asset_name()
+
+
 def rail_url() -> str:
     """Current fingerprinted rail, named exactly as patch_guide_rail.py names it (sha1 of the source, 10 chars)."""
     raw = (REPO / "assets" / "guide-rail.js").read_bytes()
@@ -3228,6 +3233,7 @@ var DATA_URLS=__DATA__;
 var DMAP=__DMAP__;                  // data file name -> its current fingerprinted copy (/drugs/data/<name>.<hash>.json)
 var ASSET_URLS=__ASSETS__;
 var MAX_PAGES=300,MAX_ASSETS=400;
+var SHARE=__SHARE__;                  // current share controls for saved pages
 var RAIL=__RAIL__;                  // current guide-rail.<hash>.js: saved pages point at it
 var V2=__V2__;                      // preview assets (drug-v2.<hash>.css/js): saved pages point at the current pair
 var RC_THEME=null;/*rc-theme*/   // filled by patch_theme_modes.py: current theme bootstrap for saved pages
@@ -3280,6 +3286,7 @@ function fresh(hit){
     var u=t.replace(/\/drugs\/drugdb\.[0-9a-f]{6,}\.css/g,SHELL_URLS[0]).replace(/\/drugs\/drugdb\.[0-9a-f]{6,}\.js/g,SHELL_URLS[1])
            .replace(/,\s*viewport-fit=cover/g,'')
            .replace(/"(\/drugs\/[a-z\/-]+\.json)(\?v=[0-9]+)?"/g,function(x,p){return DMAP[p]?'"'+DMAP[p]+'"':x;});
+    if(SHARE)u=u.replace(/\/assets\/share-buttons(?:\.[0-9a-f]{10})?\.js/g,SHARE);
     if(RAIL)u=u.replace(/\/assets\/guide-rail\.[0-9a-f]{10}\.js/g,RAIL);
     if(V2[0])u=u.replace(/\/assets\/drug-v2\.[0-9a-f]{6,}\.css/g,V2[0]).replace(/\/assets\/drug-v2\.[0-9a-f]{6,}\.js/g,V2[1]);
     // Appearance themes: saved copies may predate the theme bootstrap or point at pruned theme files
@@ -3364,13 +3371,13 @@ def build_sw() -> str:
     shell = [da["css_url"], da["js_url"]]
     optional = ["/assets/drug-hero.js?v=3", "/assets/med-scheduler.css?v=2", "/assets/med-scheduler-import.js?v=1", "/assets/med-scheduler-clinician.js?v=2", "/assets/patient-profile.js?v=1"] + ([f"/drugs/supplements/supp.css?v={sv}", f"/drugs/supplements/supp.js?v={sv}"] if sv else [])
     data = sorted(_DATA_MAP.values())   # fingerprinted copies (fingerprint_data() runs first)
-    assets = ["/assets/share-buttons.js", rail_url(), "/drugs/app.webmanifest", "/images/app/dosis-192.png", "/favicon.ico",
+    assets = ["/assets/share-buttons.js", share_url(), rail_url(), "/drugs/app.webmanifest", "/images/app/dosis-192.png", "/favicon.ico",
               "/favicon-32x32.png", "/images/app/dosis-180.png"]
     va = v2_assets()
     v2 = [va["css_url"], va["js_url"]] if va["css"] and va["js"] else []
     from build_calc_app import ui_assets
     assets += v2 + [entry[0] for entry in ui_assets().values()]
-    js = (SW_JS.replace("__RAIL__", json.dumps(rail_url())).replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
+    js = (SW_JS.replace("__SHARE__", json.dumps(share_url())).replace("__RAIL__", json.dumps(rail_url())).replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
           .replace("__DATA__", json.dumps(data)).replace("__DMAP__", json.dumps(_DATA_MAP, sort_keys=True)).replace("__ASSETS__", json.dumps(assets)))
     v = hashlib.sha1((js + offline_page()).encode("utf-8")).hexdigest()[:10]   # new offline page -> new worker
     from tools.brand.identity import refresh_worker
@@ -6375,7 +6382,8 @@ def drugdb_assets() -> dict:
 def fill_assets(text: str) -> str:
     a = drugdb_assets()
     return (text.replace("__DRUGDB_CSS__", a["css_url"]).replace("__DRUGDB_JS__", a["js_url"])
-            .replace("__GUIDE_RAIL_JS__", rail_url()))
+            .replace("__GUIDE_RAIL_JS__", rail_url())
+            .replace("/assets/share-buttons.js", share_url()))
 
 KEEP_DATES = False   # --keep-dates: presentation-only rebuild keeps each page's "Last updated" date
 
@@ -6420,7 +6428,8 @@ def finalize(path: Path, template: str, today: dt.date, dry: bool, force_date: b
                 return u in body_txt
             if (APP_HEAD in headtxt and APP_ICON_TAG in headtxt and (not v2h or v2h not in template or v2h in headtxt) and _has(css_url) and _has(js_url)
                     and (TERMS_LINK not in template or _has(TERMS_LINK))
-                    and (RAIL_PH not in template or _has(rail_url()))):
+                    and (RAIL_PH not in template or _has(rail_url()))
+                    and (share_url() not in template or _has(share_url()))):
                 return "same"
             if d:
                 when = dt.date.fromisoformat(d.group(1))

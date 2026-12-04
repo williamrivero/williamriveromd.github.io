@@ -7,8 +7,7 @@
  *  - Labeled "Share this guide" panel where the guide content ends (before the
  *    glossary, else the references accordion, else the signature card).
  *
- * Networks: Facebook, X, LinkedIn, Bluesky, WhatsApp, Viber (touch devices
- * only; it needs the app), Email, Copy link, plus the system share sheet where
+ * Networks: Facebook, X, LinkedIn, Bluesky, WhatsApp, Viber (all devices; desktop also copies the link), Email, Copy link, plus the system share sheet where
  * the browser supports it (most phones).
  * Shares the page's canonical URL. Styles are injected here (scoped .rcm-share
  * classes) so patch_master_css.py never touches them. Hidden in print.
@@ -53,31 +52,34 @@
     { k: 'bluesky', n: 'Bluesky', c: '#0066CC', h: 'https://bsky.app/intent/compose?text=' + encodeURIComponent(title + ' ' + url) },
     { k: 'whatsapp', n: 'WhatsApp', c: '#157A3E', h: 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url) },
     { k: 'viber', n: 'Viber', c: '#5E4BD8', h: 'viber://forward?text=' + encodeURIComponent(title + ' ' + url), app: true },
-    { k: 'email', n: 'Email', c: '#1F3864', h: 'mailto:?subject=' + et + '&body=' + encodeURIComponent(title + '\n\n' + url), app: true, icon: MAIL },
-    { k: 'copy', n: 'Copy link', c: '#1A6B72', icon: LINK }
+    { k: 'email', n: 'Email', c: '#1F3864', h: 'mailto:?subject=' + et + '&body=' + encodeURIComponent(title + '\n\n' + url), app: true, icon: MAIL }
   ];
 
   var CSS = [
-    '.rcm-share{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0 0;}',
-    '.rcm-share-lbl{font:700 0.68rem/1 Inter,Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:inherit;opacity:.8;margin-right:4px;}',
-    '.rcm-share-btn,.rcm-share-btn:visited{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(31,56,100,.22);background:rgba(255,255,255,.6);color:#1F3864!important;cursor:pointer;padding:0;text-decoration:none;transition:background .15s,color .15s,border-color .15s;position:relative;}',
-    '.rcm-share-btn svg{width:16px;height:16px;}',
-    '.rcm-share-btn:hover,.rcm-share-btn:focus-visible{background:var(--rcm-c);border-color:var(--rcm-c);color:#fff!important;outline:none;}',
-    '.rcm-share-btn:focus-visible{box-shadow:0 0 0 3px rgba(26,107,114,.35);}',
-    '.rcm-share-tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1e2a38;color:#fff;font:600 .7rem/1 Manrope,system-ui,sans-serif;padding:5px 8px;border-radius:5px;white-space:nowrap;pointer-events:none;}',
-    '.rcm-share-panel{max-width:860px;margin:28px auto 8px;padding:0 20px;}',
-    '.rcm-share-panel h2{font:700 .8rem/1.2 Inter,Manrope,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text,#1e2a38);margin:0 0 12px;padding-bottom:10px;border-bottom:2px solid var(--border,#d8dee8);}',
-    '.rcm-share-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}',
-    '.rcm-share-big{display:flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 14px;border:0;border-radius:6px;background:var(--rcm-c);color:#fff!important;font:700 .78rem/1 Manrope,Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none!important;cursor:pointer;transition:filter .15s,transform .15s;}',
-    '.rcm-share-big svg{width:17px;height:17px;flex:none;}',
-    '.rcm-share-big:hover,.rcm-share-big:focus-visible{filter:brightness(1.12);transform:translateY(-1px);outline:none;}',
-    '.rcm-share-big:focus-visible{box-shadow:0 0 0 3px rgba(26,107,114,.4);}',
-    '.rcm-share-big.is-copied{background:#2E6B3E;}',
-    'html[data-theme="dark"] .rcm-share-btn,body.dark-mode .rcm-share-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#e6ecf5!important;}',
-    'html[data-theme="dark"] .rcm-share-btn:hover,body.dark-mode .rcm-share-btn:hover{color:#fff!important;}',
-    'html[data-theme="dark"] .rcm-share-panel h2,body.dark-mode .rcm-share-panel h2{color:#e6ecf5;border-bottom-color:#2c3a52;}',
-    'html[data-theme="dark"] .rcm-share-big[data-net="x"],body.dark-mode .rcm-share-big[data-net="x"]{background:#000;box-shadow:inset 0 0 0 1px #3a4458;}',
-    '@media (max-width:520px){.rcm-share-grid{grid-template-columns:1fr 1fr;}.rcm-share-big{font-size:.72rem;padding:0 10px;}}',
+    '.rcm-share{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 0;}',
+    '.rcm-share-lbl{font:700 .68rem/1 Inter,Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted,var(--muted,#5b6678));margin-right:4px;}',
+    '.rcm-share-btn,.rcm-share-btn:visited{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--border,#d8dee8);background:var(--card,var(--soft,var(--white,#f4f6f9)));color:var(--text-muted,var(--muted,#5b6678))!important;cursor:pointer;padding:12px;text-decoration:none!important;position:relative;transition:color .15s,border-color .15s;}',
+    '.rcm-share-btn svg{width:18px;height:18px;flex:none;}',
+    '.rcm-share-btn:hover,.rcm-share-btn:focus-visible{border-color:var(--rcm-c);color:var(--rcm-c)!important;}',
+    '.rcm-share-btn:focus-visible,.rcm-share-copy:focus-visible,.rcm-share-url:focus-visible{outline:2px solid var(--teal,#1a6b72);outline-offset:3px;}',
+    '.rcm-share-btn[data-tip]::after,.rcm-share-tip{position:absolute;z-index:5;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--text,#1e2a38);color:var(--bg,#fff);font:600 .75rem/1.3 Manrope,system-ui,sans-serif;padding:5px 8px;border-radius:5px;white-space:nowrap;pointer-events:none;}',
+    '.rcm-share-btn[data-tip]::after{content:attr(data-tip);visibility:hidden;}',
+    '.rcm-share-tip{position:fixed;top:auto;bottom:24px;max-width:calc(100vw - 32px);white-space:normal;}',
+    '.rcm-share-btn[data-tip]:hover::after,.rcm-share-btn[data-tip]:focus-visible::after{visibility:visible;}',
+    '.rcm-share-panel{box-sizing:border-box;max-width:860px;margin:28px auto 8px;padding:0 20px;}',
+    '.rcm-share-panel h2{font:700 .68rem/1.2 Inter,Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted,var(--muted,#5b6678));margin:0 0 12px;}',
+    '.rcm-share-grid{display:block;min-width:0;}',
+    '.rcm-share-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}',
+    '.rcm-share-link{display:flex;align-items:center;gap:8px;margin-top:12px;min-width:0;}',
+    '.rcm-share-url{box-sizing:border-box;display:block;flex:1 1 0;width:0;min-width:0;height:44px;padding:10px 12px;border:1px solid var(--border,#d8dee8);border-radius:6px;background:var(--card,var(--soft,var(--white,#f4f6f9)));color:var(--text-mid,var(--text,#3c4a5e));font:400 16px/1.4 Manrope,Inter,system-ui,sans-serif;text-overflow:ellipsis;}',
+    '.rcm-share-copy{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;min-width:100px;min-height:44px;padding:10px 12px;border:1px solid var(--teal,#1a6b72);border-radius:6px;background:var(--teal,#1a6b72);color:var(--bg,#fff);font:700 .85rem/1.3 Manrope,Inter,system-ui,sans-serif;cursor:pointer;}',
+    '.rcm-share-copy svg{width:16px;height:16px;flex:none;}',
+    '.rcm-share-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}',
+    'html[data-theme="dark"] .rcm-share-btn,body.dark-mode .rcm-share-btn{background:var(--card,var(--soft,#1b2636));border-color:var(--border,#3b485c);color:var(--text-muted,var(--muted,#c2cbd8))!important;}',
+    'html[data-theme="dark"] .rcm-share-btn[data-net="x"],body.dark-mode .rcm-share-btn[data-net="x"]{--rcm-c:#f2f5fa!important;}',
+    'html[data-theme="dark"] .rcm-share-btn:hover,html[data-theme="dark"] .rcm-share-btn:focus-visible,body.dark-mode .rcm-share-btn:hover,body.dark-mode .rcm-share-btn:focus-visible{border-color:var(--rcm-c);color:var(--rcm-c)!important;}',
+    '@media(prefers-reduced-motion:reduce){.rcm-share-btn{transition:none;}}',
+    'html[data-shade="epaper"] .rcm-share-btn{transition:none;}',
     '.rcm-report{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:12px 0 0;font:500 .9rem/1.45 Manrope,Inter,system-ui,sans-serif;color:var(--text-mid,#3c4a5e);}',
     '.rcm-report svg{width:16px;height:16px;flex:none;color:#b45309;}',
     '.rcm-report a{color:#1a5a8a;font-weight:700;text-decoration:underline;text-underline-offset:2px;}',
@@ -109,25 +111,36 @@
 
   function copy(btn, msg) {
     msg = msg || 'Link copied';
+    var root = btn.closest('.rcm-share-grid') || btn.closest('.rcm-share');
+    var live = root && root.querySelector('[aria-live]');
     var done = function () {
-      if (btn.classList.contains('rcm-share-big')) {
-        var old = btn.innerHTML;
-        btn.classList.add('is-copied'); btn.innerHTML = CHECK + msg;
-        setTimeout(function () { btn.classList.remove('is-copied'); btn.innerHTML = old; }, 1800);
+      if (live) live.textContent = msg;
+      if (btn.classList.contains('rcm-share-copy')) {
+        clearTimeout(btn._copyTimer);
+        btn.classList.add('is-copied'); btn.innerHTML = CHECK + 'Copied';
+        btn._copyTimer = setTimeout(function () {
+          btn.classList.remove('is-copied'); btn.innerHTML = LINK + 'Copy';
+          if (live) live.textContent = '';
+        }, 2000);
       } else {
+        var old = btn.querySelector('.rcm-share-tip'); if (old) old.remove();
         var tip = document.createElement('span'); tip.className = 'rcm-share-tip'; tip.textContent = msg;
-        btn.appendChild(tip); setTimeout(function () { tip.remove(); }, msg === 'Link copied' ? 1600 : 3200);
+        btn.appendChild(tip); setTimeout(function () { tip.remove(); if (live) live.textContent = ''; }, 3200);
       }
     };
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(url).then(done, function () { fallback(); });
+      navigator.clipboard.writeText(url).then(done, fallback);
     } else fallback();
     function fallback() {
+      var focused = document.activeElement;
       var ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', '');
       ta.style.cssText = 'position:fixed;top:-1000px;opacity:0;';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { window.prompt('Copy this link:', url); }
-      ta.remove();
+      var copied = false;
+      try { copied = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); if (focused) focused.focus({ preventScroll: true });
+      if (copied) done();
+      else { if (live) live.textContent = 'Copy the link from the field below.'; window.prompt('Copy this link:', url); }
     }
   }
 
@@ -149,13 +162,23 @@
     });
   }
 
-  function item(n, big) {
+  function item(n) {
     var icon = n.icon || svg(ICON[n.k]);
     var tag = n.h ? 'a' : 'button';
     var attrs = n.h ? ' href="' + n.h.replace(/"/g, '&quot;') + '"' + (n.app ? '' : ' target="_blank" rel="noopener noreferrer"') : ' type="button"';
-    var label = n.k === 'copy' ? 'Copy link' : (n.k === 'native' ? 'More sharing options' : 'Share on ' + n.n);
+    var label = n.k === 'native' ? 'More sharing options' : 'Share on ' + n.n;
     if (n.k === 'email') label = 'Share by email';
-    return '<' + tag + attrs + ' class="' + (big ? 'rcm-share-big' : 'rcm-share-btn') + '" data-net="' + n.k + '" style="--rcm-c:' + n.c + '" aria-label="' + label + '"' + (big ? '' : ' title="' + label + '"') + '>' + icon + (big ? n.n : '') + '</' + tag + '>';
+    return '<' + tag + attrs + ' class="rcm-share-btn" data-net="' + n.k + '" style="--rcm-c:' + n.c + '" aria-label="' + label + '" data-tip="' + n.n + '">' + icon + '</' + tag + '>';
+  }
+
+  function grid(list) {
+    var g = document.createElement('div'); g.className = 'rcm-share-grid';
+    g.innerHTML = '<div class="rcm-share-row">' + list.map(item).join('') + '</div>' +
+      '<div class="rcm-share-link"><input class="rcm-share-url" type="text" readonly aria-label="Page link">' +
+      '<button type="button" class="rcm-share-copy" data-net="copy">' + LINK + 'Copy</button></div>' +
+      '<span class="rcm-share-sr" role="status" aria-live="polite" aria-atomic="true"></span>';
+    g.querySelector('input').value = url;
+    wire(g); return g;
   }
 
   // "Report a correction": an email to the site with the page prefilled.
@@ -178,7 +201,7 @@
     document.head.appendChild(st);
 
     var list = NETS.slice();
-    if (touch && navigator.share) list.push({ k: 'native', n: 'More', c: '#475569', icon: MORE });
+    if (typeof navigator.share === 'function') list.push({ k: 'native', n: 'More', c: '#475569', icon: MORE });
 
     // 1) Compact icon row under each hero byline (dual heroes get one each).
     var anchors = document.querySelectorAll('.hero-meta');
@@ -190,7 +213,7 @@
       var bar = slot ? nx : document.createElement('div');
       bar.className = 'rcm-share'; bar.removeAttribute('aria-hidden'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Share this guide');
       bar.innerHTML = '<span class="rcm-share-lbl">' + langSpans({ en: 'Share', tl: 'Ibahagi', ceb: 'Ipaambit', kap: 'Ibahagi' }) + '</span>' +
-        list.map(function (n) { return item(n, false); }).join('');
+        list.map(item).join('') + '<span class="rcm-share-sr" role="status" aria-live="polite" aria-atomic="true"></span>';
       if (!slot) a.parentNode.insertBefore(bar, a.nextSibling);
       wire(bar);
     });
@@ -199,9 +222,8 @@
     // buttons inside its Share drawer.
     window.rcmShare = {
       renderGrid: function (container) {
-        var g = document.createElement('div'); g.className = 'rcm-share-grid';
-        g.innerHTML = list.map(function (n) { return item(n, true); }).join('');
-        container.appendChild(g); wire(g); container.appendChild(report()); return g;
+        var g = grid(list);
+        container.appendChild(g); container.appendChild(report()); return g;
       }
     };
 
@@ -213,11 +235,11 @@
       p.className = 'rcm-share-panel'; p.setAttribute('aria-label', 'Share this guide');
       var isCalc = document.body.classList.contains('calc-page') || /\/calc-|calculator/.test(location.pathname);
       p.innerHTML = '<h2>' + (isCalc ? 'Share this calculator'
-        : langSpans({ en: 'Share this guide', tl: 'Ibahagi ang gabay na ito', ceb: 'Ipaambit kini nga giya', kap: 'Ibahagi me ing gabay a iti' })) + '</h2>' +
-        '<div class="rcm-share-grid">' + list.map(function (n) { return item(n, true); }).join('') + '</div>';
+        : langSpans({ en: 'Share this guide', tl: 'Ibahagi ang gabay na ito', ceb: 'Ipaambit kini nga giya', kap: 'Ibahagi me ing gabay a iti' })) + '</h2>';
+      p.appendChild(grid(list));
       p.appendChild(report());
       sig.parentNode.insertBefore(p, sig);
-      wire(p);
+
     }
   }
 

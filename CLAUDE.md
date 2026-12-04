@@ -628,23 +628,36 @@ The parity test (Playwright) compares the flyout engine (`SC-ENGINE` block) with
 100%. `tests/symptom_flyout_ui.py` checks open/close, bands, four languages, Light/Dim/Dark/E-paper, 1280/390, AA contrast,
 overflow, the remember toggle and that non-pilot guides keep the modal.
 
-**Share bar (journal-style, like NEJM / KDIGO / ASN).** Every content guide loads
-`assets/share-buttons.js` via a single deferred `<script>` before the final `</body>`. At load
-it renders a compact icon row under the hero byline (`.hero-meta`; under the first `<h1>` if a
-guide has none) and a labeled **"Share this guide"** panel where the content ends (before the
-glossary, else the references accordion). Networks: Facebook, X, LinkedIn, Bluesky, WhatsApp,
-Viber (opens the app / Viber Desktop; on computers it also copies the link), Email, Copy link, plus the phone's native share sheet. Under the end panel and the side rail's Share drawer it adds a **"Report a correction"** line (Nov 21 2026): an email to admin@renalcarematters.com (address assembled in JS) with the page title and URL prefilled, EN/TL/CEB/KAP labels. It shares
-the page's canonical URL, carries EN/TL/CEB/KAP labels, injects its own scoped `.rcm-share`
-styles (white-on-brand buttons all ≥ 4.5:1), and hides in print. `patch_share_buttons.py`
-installs the tag idempotently using the **same eligibility rules as the Symptom-Checker
-widget** (imported from `patch_symptom_widget.py`) **plus every calculator** (`calc-*`, `calculators.html`,
-`ckd-dri-calculator.html`; Nov 17 2026), where the end panel reads "Share this calculator". The drug
-database pages load it from `generate_drug_pages.py`. Run it (or rely on `/setup-guide`) after
-adding any new guide; `--report` audits coverage. Never hand-author share markup in a guide.
+**Share bar (option B, Dr. Rivero approved Dec 5, 2026).** Shared source
+`assets/share-buttons.js` injects scoped CSS and markup: a compact neutral icon row under the
+hero byline, and a muted uppercase section label plus the same round icon row at the end of
+the content. End panels and `window.rcmShare.renderGrid(container)` (the rail Share drawer)
+include a read-only, selectable, ellipsized canonical URL field and teal **Copy** button.
+Copy shows a check and **Copied** for 2 seconds and announces success through `aria-live`;
+a failed clipboard API falls back to browser copy, then a manual prompt without false success.
+Seven targets and their URLs remain unchanged: Facebook, X, LinkedIn, Bluesky, WhatsApp,
+Viber (desktop also copies the link), and Email. A **More** icon appears whenever
+`navigator.share` is supported. The row uses 44 px circular touch targets, 8 px gaps, theme
+surface/border/muted-text tokens, brand color on hover/focus, `data-tip` tooltips, and a
+visible keyboard focus ring. Light, Dim, Dark, E-paper, reduced motion and print are supported.
+Hero rows stay compact; the link field lives in the end panel/drawer. The four-language
+section labels and **Report a correction** line (prefilled title and URL to the site admin)
+are retained. The block stays in normal page flow, separate from the phone reading dock.
+
+Edit the unhashed source, then run **`python3 patch_share_buttons.py`**: it writes
+`assets/share-buttons.<sha1-10>.js`, prunes old fingerprints, installs missing eligible guide/
+calculator tags and repoints existing share tags throughout the site (including Academy,
+Journal Club, Drug Index and the bespoke letter). `_headers` caches the hashed asset immutable;
+the unhashed source stays available for older/offline pages and generator templates. Run the
+patcher after page generators; the sitemap workflow does this before the slot/theme patches.
+`--report` audits current fingerprints, `--dry-run` previews, and `--guide` targets one guide.
+Never hand-author share markup in individual pages. Run `patch_share_slot.py`,
+`patch_guide_rail.py`, and `patch_theme_modes.py` after changes to keep slots, rail and Dim current.
+The letter's custom palette and share reservation remain owned by its existing stylesheet.
 **Layout-shift guards (Nov 27 2026, after Cloudflare showed CLS 0.44 on the calculators index).** The deferred share script
 used to insert its hero row after first paint and push the hero text down. `patch_share_slot.py` writes an empty
 `<div class="rcm-share-slot" aria-hidden="true">` at the row's anchor (after each `.hero-meta`, else after the first `<h1>` /
-its `.hero-tagline`), sized by a `<style id="rcm-share-slot-css">` right after the first slot (34 px; 74 px on phones, where
+its `.hero-tagline`), sized by a `<style id="rcm-share-slot-css">` right after the first slot (44 px; 96 px on phones, where
 the row wraps); the script fills the slot instead of inserting. The slot must NOT carry the `rcm-share` class (the script
 stops if a `.rcm-share` exists). The sitemap workflow and `publish_academy.py` run it, so new and regenerated pages keep it.
 `patch_desktop_prepaint.py` puts a `<!-- DESKTOP-PREPAINT -->` restore of `wgmr-desktop` right after the viewport meta.

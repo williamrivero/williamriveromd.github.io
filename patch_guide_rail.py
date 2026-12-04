@@ -88,9 +88,9 @@ def patch_guide(path: Path, dry_run: bool) -> str:
         if not dry_run:
             path.write_text(new, encoding="utf-8")
         return "✓ updated to current fingerprint"
-    i = text.rfind(SHARE_TAG)
-    if i != -1:
-        j = i + len(SHARE_TAG)
+    share = list(re.finditer(r'<script[^>]*src="[^"<>]*assets/share-buttons(?:\.[0-9a-f]{10})?\.js"[^>]*></script>', text))
+    if share:
+        j = share[-1].end()
         text = text[:j] + "\n" + TAG + text[j:]
     else:
         k = text.rfind("</body>")

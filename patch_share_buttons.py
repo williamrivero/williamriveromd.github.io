@@ -10,9 +10,9 @@ before the final </body>:
 
 The script renders, at load time:
   - a compact icon row (Facebook, X, LinkedIn, Bluesky, WhatsApp, Viber on
-    phones, Email, Copy link, plus the phone's own share sheet) under the hero
+    all devices, Email, plus the phone's own share sheet) under the hero
     byline (.hero-meta), and
-  - a labeled "Share this guide" panel where the guide content ends (before the
+  - a labeled icon row and URL / Copy field where the guide content ends (before the
     glossary, else the references accordion, else the signature card).
 
 All markup and styles come from the JS (scoped .rcm-share classes), so nothing
@@ -23,7 +23,8 @@ guides only — no index, calculators, interpreter/atlas tools, or printable
 logs); the rule set is imported from patch_symptom_widget.py so the two stay
 in lockstep.
 
-Idempotent: a guide that already loads the script is skipped. Inserts before
+Fingerprints the source and repoints existing tags throughout the site.
+Idempotent: a page with the current fingerprint is skipped. Inserts before
 the **last** </body> so JS print-popup strings ('</body></html>') are never
 touched.
 
@@ -35,6 +36,8 @@ Usage:
 """
 
 import argparse
+import hashlib
+import re
 from pathlib import Path
 
 from patch_symptom_widget import eligible as _guide_eligible, find_project_dir
@@ -48,13 +51,47 @@ def eligible(name: str) -> bool:
     return _guide_eligible(name) or name.startswith("calc-") or name in CALC_EXTRA
 
 TAG = '<script src="../assets/share-buttons.js" defer></script>'
-MARK = "assets/share-buttons.js"
+MARK = "assets/share-buttons"
+SRC_RE = re.compile(r'(?P<prefix>(?:\.\./|/)?assets/)share-buttons(?:\.[0-9a-f]{10})?\.js(?:\?[^"\s<>]*)?')
+
+
+def asset_name() -> str:
+    raw = (Path(__file__).resolve().parent / "assets/share-buttons.js").read_bytes()
+    return f"share-buttons.{hashlib.sha1(raw).hexdigest()[:10]}.js"
+
+
+def fingerprint(root: Path, dry_run: bool) -> str:
+    name = asset_name()
+    if not dry_run:
+        (root / "assets" / name).write_bytes((root / "assets/share-buttons.js").read_bytes())
+        for old in (root / "assets").glob("share-buttons.*.js"):
+            if old.name != name and re.fullmatch(r"share-buttons\.[0-9a-f]{10}\.js", old.name):
+                old.unlink()
+    worker = root / "drugs/sw.js"
+    if worker.exists():
+        old = worker.read_text(encoding="utf-8")
+        new = re.sub(r'/assets/share-buttons\.[0-9a-f]{10}\.js', '/assets/' + name, old)
+        if new != old:
+            versionless = re.sub(r"var V='[^']+';", "var V='';", new, count=1)
+            version = hashlib.sha1(versionless.encode()).hexdigest()[:10]
+            new = re.sub(r"var V='[^']+';", "var V='" + version + "';", new, count=1)
+            if not dry_run:
+                worker.write_text(new, encoding="utf-8")
+    return name
 
 
 def patch_guide(path: Path, dry_run: bool) -> str:
     text = path.read_text(encoding="utf-8")
-    if MARK in text:
-        return "unchanged (already installed)"
+    if SRC_RE.search(text):
+        new = SRC_RE.sub(lambda m: m['prefix'] + asset_name(), text)
+        seen = []
+        tag_re = re.compile(r'<script\b[^>]*\bsrc="[^"<>]*assets/share-buttons\.[0-9a-f]{10}\.js"[^>]*></script>')
+        new = tag_re.sub(lambda m: "" if seen else (seen.append(1) or m[0]), new)
+        if new == text:
+            return "unchanged (already installed)"
+        if not dry_run:
+            path.write_text(new, encoding="utf-8")
+        return "✓ updated fingerprint"
     idx = text.rfind("</body>")
     if idx == -1:
         return "⚠ no </body> — skipped"
@@ -71,14 +108,20 @@ def main() -> None:
     ap.add_argument("--guide", help="patch a single guide (filename in guides/)")
     args = ap.parse_args()
 
-    guides_dir = find_project_dir(Path(__file__).resolve()) / "guides"
+    root = find_project_dir(Path(__file__).resolve())
+    name = fingerprint(root, args.dry_run or args.report)
+    global TAG
+    TAG = f'<script src="../assets/{name}" defer></script>'
+    guides_dir = root / "guides"
     if args.guide:
         files = [guides_dir / args.guide]
     else:
-        files = sorted(p for p in guides_dir.glob("*.html") if eligible(p.name))
+        files = sorted(set(p for p in guides_dir.glob("*.html") if eligible(p.name)) |
+                       set(p for p in root.rglob("*.html")
+                           if ".git" not in p.parts and SRC_RE.search(p.read_text(encoding="utf-8"))))
 
     if args.report:
-        missing = [p.name for p in files if MARK not in p.read_text(encoding="utf-8")]
+        missing = [p.name for p in files if f"assets/{name}" not in p.read_text(encoding="utf-8")]
         print(f"{len(files) - len(missing)}/{len(files)} eligible guides have the share bar.")
         for name in missing:
             print(f"  missing: {name}")

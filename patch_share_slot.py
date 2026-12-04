@@ -10,7 +10,7 @@ placeholder exactly where the script puts the row:
 
 after every .hero-meta (or, with none, after the first <h1> / its .hero-tagline:
 the same anchors the script uses). A small <style> right after the first slot sizes it
-to the row's height: one line (34 px) on wider screens, two lines (74 px) on phones,
+to the row's height: one line (44 px) on wider screens, two lines (96 px) on phones,
 where the row wraps. The script fills the slot instead of inserting a new element,
 so nothing moves.
 
@@ -32,9 +32,9 @@ MARK = "share-buttons"
 SLOT = '<div class="rcm-share-slot" aria-hidden="true"></div>'
 CSS = (
     '<style id="rcm-share-slot-css">'
-    ".rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}"
-    "@media (max-width:420px){.rcm-share-slot:empty{height:74px}}"
-    "@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}"
+    ".rcm-share-slot:empty{display:block;margin:12px 0 0;height:44px}"
+    "@media (max-width:540px){.rcm-share-slot:empty{height:96px}}"
+    "@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:96px}}"
     ".rcm-share+.rcm-share-slot:empty{display:none}"
     "@media print{.rcm-share-slot:empty{display:none}}"
     "</style>"
