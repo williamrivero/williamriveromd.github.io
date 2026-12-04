@@ -165,27 +165,7 @@
       [ambientLayer,pianoLayer].forEach(layer=>{if(layer)layer.gain.setTargetAtTime(active?0:1,audio.currentTime,active?.045:.35);});
     }
   }
-  // A small schematic sits behind each panel's meaning; particles never cover its text.
   const processPanels=[...document.querySelectorAll('.cap-card')];
-  processPanels.forEach((card,index)=>{
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 320 80');svg.setAttribute('aria-hidden','true');svg.classList.add('process-flow');
-    const ns=svg.namespaceURI;
-    const path=document.createElementNS(ns,'path');
-    path.setAttribute('d',index===0?'M15 40H305 M150 15V65':index===3?'M15 40H305':'M15 18H305 M15 62H305 M95 62Q160 62 195 18');svg.appendChild(path);
-    const label=document.createElementNS(ns,'text');label.setAttribute('x','16');label.setAttribute('y','12');
-    label.textContent=['Small solutes cross the filter','Tubule → blood','Blood → tubule','Urine → collecting system'][index];svg.appendChild(label);
-    for(let particle=0;particle<12;particle++){
-      const dot=document.createElementNS(ns,'circle'),large=index===0&&particle%4===0;
-      dot.setAttribute('r',large?'4':'2');
-      const sy=index===1?62:index===2?18:40,ey=index===1?18:index===2?62:40;
-      dot.style.cssText='--sx:20px;--sy:'+sy+'px;--mx:'+(large?110:160)+'px;--my:'+sy+'px;--ex:'+(large?125:300)+'px;--ey:'+ey+'px;animation-delay:'+(-particle*.55)+'s';
-      dot.classList.add('process-particle');if(large)dot.classList.add('retained-particle');svg.appendChild(dot);
-    }
-    card.insertBefore(svg,card.querySelector('.cap-tag'));
-  });
-  const processObserver=new IntersectionObserver(entries=>entries.forEach(entry=>entry.target.classList.toggle('is-process-visible',entry.isIntersecting)),{threshold:.15});
-  processPanels.forEach(card=>processObserver.observe(card));
   let lastPianoStop=null,lastPianoBeat=-1,pianoStep=0;
   function cueBeaconPiano(stop,progress){
     // Three spacious single-key cues follow departure, flight, and arrival.

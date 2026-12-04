@@ -317,3 +317,25 @@ html.journey-reading .stage-plate-image{height:auto;max-height:380px}
  .journey-ready:not(.journey-reading) .act-takeaway{grid-row:5;margin-top:16px}
  .journey-ready:not(.journey-reading) .journey-overlap{margin-left:57%;padding-bottom:0}
 }
+/* Labeled teaching diagrams; typography remains readable independently of motion. */
+.learning-diagram{margin:24px 0 18px;padding:12px 0 0;border-top:1px solid #47636c66;clear:both}
+.learning-diagram svg{display:block;width:100%;height:auto;overflow:visible;max-width:650px;margin:auto}
+.learning-diagram svg text{font:16px 'Atkinson Hyperlegible',system-ui,sans-serif;fill:#c7dcd9;letter-spacing:0}
+.learning-diagram figcaption{font:14px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif!important;color:#9bb4bb!important;margin-top:8px!important;text-align:left}
+.learning-diagram .blood-lane{fill:#a9566030;stroke:#bf7b8680}
+.learning-diagram .tubule-lane{fill:#49aeaa24;stroke:#72c6be80}
+.learning-diagram .route,.learning-diagram .duct{fill:none;stroke:#83c8c0;stroke-width:5;stroke-linecap:round;opacity:.6}
+.learning-diagram .barrier{stroke:#d7c38c;stroke-width:9;stroke-dasharray:4 5;fill:none}
+.learning-diagram .epithelium{fill:#50797555;stroke:#8eb7b2}
+.learning-diagram .direction{fill:none;stroke:#d9e9e1;stroke-width:2}
+.learning-diagram .motion-route{fill:none;stroke:#a2cec74d;stroke-width:1.5}
+.learning-diagram .molecule{fill:#90e0d4}.learning-diagram .cell{fill:#db8691}.learning-diagram .protein{fill:#e5c992}.learning-diagram .solute{fill:#e2c78b}.learning-diagram .signal{fill:#c2b5ed}.learning-diagram .urine{fill:#eacb7a}
+.learning-diagram .bladder{fill:#d5bb6625;stroke:#d5bb66;stroke-width:2}
+.learning-diagram .retained-label{fill:#e5bdc1}.learning-diagram .water-label{fill:#a0e2d7}
+.learning-diagram .role-node{fill:#152f3e;stroke:#52717a;stroke-width:1}
+.learning-diagram .node-label{text-anchor:middle;font-size:15px}
+.learning-diagram .role-route{fill:none;stroke:#80b8b1;stroke-width:2}
+.learning-diagram .role-meaning{text-anchor:middle;font-size:16px;fill:#d4dfcc}
+.kidney-role .learning-diagram{margin-top:20px}
+@media(max-width:600px){.cap-card .learning-diagram{margin-inline:-10px}.learning-diagram figcaption{font-size:14px!important}.learning-diagram svg text{font-size:17px}.learning-diagram .node-label{font-size:15px}}
+@media print{.learning-diagram{break-inside:avoid}.learning-diagram svg text{fill:#172c3a}.learning-diagram figcaption{color:#172c3a!important}}
