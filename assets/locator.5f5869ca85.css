@@ -1424,3 +1424,7 @@ html:has(#lc-app):has(#hx-title-css) body .w-hero.lc-hero.lc-hero .lc-map-brand{
 #lc-app .maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon::before{content:'+';font:500 26px/1 Arial,sans-serif}
 #lc-app .maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon::before{content:'−';font:500 26px/1 Arial,sans-serif}
 html[data-shade=epaper] #lc-app .maplibregl-ctrl-group{box-shadow:none}
+
+/* Safari draws its own exit control over the upper-left of native fullscreen.
+   The map stays edge-to-edge; identity and care choices begin below that zone. */
+#lc-app:fullscreen .w-hero.lc-hero{top:calc(var(--lc-fullscreen-clearance) + 12px)!important}
