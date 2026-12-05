@@ -4,31 +4,27 @@ Source: `df5732feaa01f64df2bfff9b43f99f026d175e23:journal-club/fluconazole-nephr
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
-## Fluconazole treatment — Intervention or exposure
+## Fluconazole — Five uncontrolled patients
 
 Five men received fluconazole in an uncontrolled before-and-after study.
 
 Page sentence: In this inherited condition, the kidneys ignore the hormone that tells them to save water, so people pass huge amounts of urine and get thirsty and dehydrated easily. In mice, an antifungal medicine called fluconazole seemed to help the kidneys save water. In this study of five men, it did not help. Keep following the plan your doctor gave you, especially drinking enough water.
 
-## Water-channel insertion — Proposed mechanism
+## Water-channel insertion — Proposed vasopressin receptor bypass
 
 Laboratory and mouse work suggested bypassing the vasopressin receptor to move aquaporin-2 into place.
 
 Page sentence: Vasopressin binds the V2 receptor (encoded by AVPR2 , on the X chromosome) on collecting duct cells. This raises cAMP and inserts aquaporin-2 water channels into the cell membrane facing the urine. When the receptor is broken, the cells cannot respond, and urine stays dilute no matter how much vasopressin is present. The condition is now called arginine vasopressin resistance (AVP-R) rather than nephrogenic diabetes insipidus. Treatments under study try to bypass the receptor and move aquaporin-2 into place some other way. In laboratory and mouse studies, fluconazole appeared to do that.
 
-## Urine measurements — Measured surrogate
+## Urine measurements — No consistent improvement
 
-Urine output and concentration did not show consistent improvement.
+Urine output and concentration did not show consistent improvement. Drug exposure: Therapeutic blood and urine levels did not establish kidney target engagement.
 
 Page sentence: Fluconazole 400 mg daily for 14–21 days did not change 24-hour urine output (median +0.8 L , range −3.6 to +5.7) or urine osmolality (median −3 mOsm/kg ), and did not improve the water deprivation test.
 
-## Drug exposure — Measured surrogate
+Additional page evidence: The drug reached therapeutic levels in blood and urine, so low exposure does not explain the result, though drug levels alone cannot show that it reached its proposed target in the kidney.
 
-Therapeutic blood and urine levels did not establish kidney target engagement.
-
-Page sentence: The drug reached therapeutic levels in blood and urine, so low exposure does not explain the result, though drug levels alone cannot show that it reached its proposed target in the kidney.
-
-## Urination association — Outcome association
+## Urination frequency — No improvement associated
 
 Treatment was not associated with improved urination frequency in this small study.
 

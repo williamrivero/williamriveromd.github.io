@@ -63,13 +63,17 @@ PALETTE = {
  'unresolved': ('#f3f4f6','#6b7280','#0f1e2e','#4b5563',True),
  'surrogate': ('#fdf6e3','#b8860b','#5c4306','#7a5a0a',False),
  'trial': ('#eef6f7','#1a6b72','#0f4a50','#1a6b72',False),
- 'association': ('#eef6f7','#1a6b72','#0f4a50','#1a6b72',False),
+ 'association': ('#fdf6e3','#b8860b','#5c4306','#7a5a0a',False),
+ 'observation': ('#fdf6e3','#b8860b','#5c4306','#7a5a0a',False),
 }
 
 def render(cfg, phone=False):
  from PIL import ImageFont
  assert cfg.get('layout_version')==2, 'Only approved v2 configurations may render'
  width,height=(390,610) if phone else (680,470)
+ outcome_legend='Observed association' if any(n['tier']=='association' for n in cfg['nodes']) else 'Shown in trials'
+ measurement_legend='Measured observation' if any(n['tier']=='observation' for n in cfg['nodes']) else 'Measured surrogate'
+ outcome_tier='association' if outcome_legend=='Observed association' else 'trial'
  fonts={weight:DATA/f'inter-{weight}.ttf' for weight in (400,600)}
  styles=[]
  for weight,p in fonts.items():
@@ -113,7 +117,7 @@ def render(cfg, phone=False):
    if len(outcomes)==2:path='M300 286 L240 328' if i==0 else 'M380 286 L440 328'
    else:path=f'M{340+(i-(len(outcomes)-1)/2)*80:g} 286 L{x+w/2:g} 328'
    arrow(path,n['tier'] in ('proposed','unresolved'));node(n,x,330,w)
-  legend_y=420;legend=[(90,'trial','Shown in trials'),(280,'surrogate','Measured surrogate'),(480,'proposed','Proposed mechanism')]
+  legend_y=420;legend=[(90 if outcome_legend=='Shown in trials' else 65,outcome_tier,outcome_legend),(280,'surrogate',measurement_legend),(480,'proposed','Proposed mechanism')]
   for x,tier,label in legend:
    fill,stroke,*_,dashed=PALETTE[tier]
    parts.append(f'<rect x="{x}" y="{legend_y}" width="14" height="14" rx="3" fill="{fill}" stroke="{stroke}"'+(' stroke-dasharray="3 2"' if dashed else '')+'/>')
@@ -143,8 +147,8 @@ def render(cfg, phone=False):
    else:path=f'M{start} 402 L{x+w/2:g} {y-2}'
    arrow(path,n['tier'] in ('proposed','unresolved'));node(n,x,y,w)
   ly=height-54
-  for x,tier,label in [(12,'trial','Shown in trials'),(124,'surrogate','Measured surrogate'),(258,'proposed','Proposed mechanism')]:
-   fill,stroke,*_,dashed=PALETTE[tier];parts.append(f'<rect x="{x}" y="{ly}" width="10" height="10" rx="2" fill="{fill}" stroke="{stroke}"'+(' stroke-dasharray="3 2"' if dashed else '')+'/>');text(label,x+15,ly+8,8.5,anchor='start')
+  for x,tier,label in [(12,outcome_tier,outcome_legend),(124 if outcome_legend=='Shown in trials' else 146,'surrogate',measurement_legend),(258 if outcome_legend=='Shown in trials' else 280,'proposed','Proposed mechanism')]:
+   fill,stroke,*_,dashed=PALETTE[tier];parts.append(f'<rect x="{x}" y="{ly}" width="10" height="10" rx="2" fill="{fill}" stroke="{stroke}"'+(' stroke-dasharray="3 2"' if dashed else '')+'/>');text(label,x+15,ly+8,8.5 if outcome_legend=='Shown in trials' else 7.5,anchor='start')
   text('© renalcarematters.com',370,height-14,10,color='#0f1e2e',anchor='end')
  parts.append('</svg>')
  if phone and height!=610:
@@ -181,7 +185,7 @@ def preview(cfg, source):
  out=ROOT/'previews'/('jc-physiology-flow.html' if cfg['slug']=='flow-semaglutide-kidney-incretins' else 'jc-physiology/'+cfg['slug']+'.html')
  out.parent.mkdir(exist_ok=True,parents=True)
  css='body{font-family:Inter,"RCM Sans",sans-serif;color:#0f1e2e;background:#fcfbf7;margin:0;padding:24px}main{max-width:900px;margin:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd4d9;padding:12px;text-align:left}p{line-height:1.6}img{max-width:100%}@media(max-width:640px){body{padding:16px}table,tbody,tr,td{display:block}thead{display:none}td:before{content:attr(data-label) ": ";font-weight:700}}'
- out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{esc(cfg["study"])} physiology preview</title><style>{css}</style><style id="jc-lb-css">{LB_CSS}</style></head><body><main><p>FLOW v2 · Awaiting approval</p>{section}</main><script src="/assets/image-lightbox.js?v={sha(ROOT/"assets/image-lightbox.js")[:12]}"></script></body></html>')
+ out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{esc(cfg["study"])} physiology preview</title><style>{css}</style><style id="jc-lb-css">{LB_CSS}</style></head><body><main><p>Approved FLOW v2 format · Physiology first</p>{section}</main><script src="/assets/image-lightbox.js?v={sha(ROOT/"assets/image-lightbox.js")[:12]}"></script></body></html>')
 
 def physiology_section(s,cfg):
  section=s.select_one('#physiology')
@@ -221,7 +225,7 @@ def ledger(cfg):
 def main():
  ap=argparse.ArgumentParser(description=__doc__)
  ap.add_argument('--check',action='store_true')
- ap.add_argument('--slugs',required=True,help='Explicit slugs required during v2 approval; render FLOW only')
+ ap.add_argument('--slugs',required=True,help='Comma-separated appraisals to render in the approved v2 format')
  ap.add_argument('--wire',action='store_true')
  ap.add_argument('--save-batch',type=Path)
  args=ap.parse_args()
@@ -242,7 +246,7 @@ def main():
    for p in OUT.glob(cfg['slug']+'*'): assert manifest[p.name]==sha(p), 'Stale asset: '+p.name
    ledger_path=DATA/('flow-ledger.md' if cfg['slug']=='flow-semaglutide-kidney-incretins' else cfg['slug']+'-ledger.md')
    assert ledger_path.read_text()==ledger(cfg), 'Stale ledger: '+cfg['slug']
-   if cfg['slug']!='flow-semaglutide-kidney-incretins':
+   if (ROOT/cfg['source_path']).exists():
     page=BeautifulSoup((ROOT/cfg['source_path']).read_text(),'html.parser')
     figs=page.select('#physiology > figure.jc-physio')
     assert len(figs)==1, 'Missing or duplicate figure: '+cfg['slug']

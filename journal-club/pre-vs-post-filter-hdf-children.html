@@ -161,70 +161,6 @@ html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-colo
 
 @media print{.float-controls,.jc-float,.rcm-share,.rcm-share-slot{display:none!important;}}
 </style>
-<style id="jc-lb-css">
-.jc-fig img{cursor:zoom-in;}
-.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
-.jc-fig .fig-abbrevs{display:none;}
-#img-lb.lb-overlay {
-display: none; position: fixed; inset: 0;
-background: rgba(0,0,0,.93); z-index: 9500;
-flex-direction: column; align-items: center; justify-content: center;
-padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
-}
-#img-lb.lb-overlay.open { display: flex; }
-.lb-body {
-display: flex; flex-direction: column; align-items: center;
-max-width: min(95vw, 1280px); cursor: default;
-}
-.lb-img {
-max-width: 100%; max-height: 72vh; border-radius: 8px;
-object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
-cursor: zoom-in; display: block;
-}
-.lb-caption-panel {
-width: 100%; background: rgba(255,255,255,.07);
-border: 1px solid rgba(255,255,255,.13); border-top: none;
-border-radius: 0 0 8px 8px; padding: 14px 18px;
-}
-.lb-desc {
-color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
-margin: 0 0 10px; font-style: italic;
-}
-.lb-desc:last-child { margin-bottom: 0; }
-.lb-abbrevs {
-display: grid; grid-template-columns: auto 1fr;
-column-gap: 12px; row-gap: 3px; margin: 0;
-border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
-}
-.lb-abbrevs dt {
-color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
-font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.lb-abbrevs dd {
-color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
-}
-.lb-close {
-position: fixed; top: 16px; right: 20px;
-color: #fff; font-size: 24px; line-height: 1;
-background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
-border-radius: 50%; width: 40px; height: 40px;
-display: flex; align-items: center; justify-content: center;
-cursor: pointer; transition: background .15s; z-index: 9501;
-}
-.lb-close:hover { background: rgba(255,255,255,.28); }
-.lb-hint {
-margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
-pointer-events: none; text-align: center; letter-spacing: .02em;
-}
-@media (max-width: 600px) {
-.lb-img { max-height: 58vh; }
-.lb-hint { white-space: normal; font-size: 10px; }
-}
-@media print { #img-lb.lb-overlay { display: none !important; } }
-#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
-#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
-#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
-</style>
 <!-- JC-TOOLS-HEAD-START -->
 <script>(function(){try{if(!('speechSynthesis' in window))document.documentElement.classList.add('jc-no-tts')}catch(e){}})()</script>
 <noscript><style>.a-hero .in .hero-meta{padding-bottom:0!important}.jcv,.jcs-pill,.jcs-field{display:none!important}</style></noscript>
@@ -342,6 +278,70 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 .a-main p.ref.jc-about{border-top:0;padding-top:0;margin-top:14px;}
 </style>
 <!-- JC-TOOLS-HEAD-END -->
+<style id="jc-lb-css">
+.jc-fig img{cursor:zoom-in;}
+.jc-fig.jc-va{max-width:640px;margin-left:auto;margin-right:auto;}
+.jc-fig .fig-abbrevs{display:none;}
+#img-lb.lb-overlay {
+display: none; position: fixed; inset: 0;
+background: rgba(0,0,0,.93); z-index: 9500;
+flex-direction: column; align-items: center; justify-content: center;
+padding: 20px 16px 16px; cursor: pointer; overflow-y: auto;
+}
+#img-lb.lb-overlay.open { display: flex; }
+.lb-body {
+display: flex; flex-direction: column; align-items: center;
+max-width: min(95vw, 1280px); cursor: default;
+}
+.lb-img {
+max-width: 100%; max-height: 72vh; border-radius: 8px;
+object-fit: contain; box-shadow: 0 8px 48px rgba(0,0,0,.7);
+cursor: zoom-in; display: block;
+}
+.lb-caption-panel {
+width: 100%; background: rgba(255,255,255,.07);
+border: 1px solid rgba(255,255,255,.13); border-top: none;
+border-radius: 0 0 8px 8px; padding: 14px 18px;
+}
+.lb-desc {
+color: rgba(255,255,255,.88); font-size: 13px; line-height: 1.6;
+margin: 0 0 10px; font-style: italic;
+}
+.lb-desc:last-child { margin-bottom: 0; }
+.lb-abbrevs {
+display: grid; grid-template-columns: auto 1fr;
+column-gap: 12px; row-gap: 3px; margin: 0;
+border-top: 1px solid rgba(255,255,255,.1); padding-top: 10px;
+}
+.lb-abbrevs dt {
+color: rgba(255,255,255,.5); font-size: 11px; font-weight: 700;
+font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.lb-abbrevs dd {
+color: rgba(255,255,255,.72); font-size: 11px; margin: 0;
+}
+.lb-close {
+position: fixed; top: 16px; right: 20px;
+color: #fff; font-size: 24px; line-height: 1;
+background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
+border-radius: 50%; width: 40px; height: 40px;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer; transition: background .15s; z-index: 9501;
+}
+.lb-close:hover { background: rgba(255,255,255,.28); }
+.lb-hint {
+margin-top: 14px; color: rgba(255,255,255,.3); font-size: 11px;
+pointer-events: none; text-align: center; letter-spacing: .02em;
+}
+@media (max-width: 600px) {
+.lb-img { max-height: 58vh; }
+.lb-hint { white-space: normal; font-size: 10px; }
+}
+@media print { #img-lb.lb-overlay { display: none !important; } }
+#img-lb.lb-overlay{z-index:100050;} .lb-close{z-index:100051;}
+#img-lb.lb-overlay{padding:56px 12px 12px;justify-content:flex-start;} #img-lb .lb-body{max-width:min(98vw,1800px);width:100%;} #img-lb .lb-img{max-height:calc(100vh - 80px);max-width:100%;width:auto;}
+#img-lb.lb-overlay{background:rgba(8,12,20,.97);} #img-lb .lb-caption-panel{background:#161d29;} #img-lb .lb-hint{color:rgba(255,255,255,.5);}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -399,15 +399,15 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
 <!-- PHYSIOLOGY-START -->
 <figure class="jc-fig jc-physio" style="max-width:800px;margin:24px auto">
 <picture>
-<source media="(max-width:640px)" type="image/svg+xml" srcset="/images/journal-club/physiology/pre-vs-post-filter-hdf-children-phone.svg?v=11c105592182">
-<source type="image/svg+xml" srcset="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.svg?v=1b5166a2610c">
-<source media="(max-width:640px)" type="image/webp" srcset="/images/journal-club/physiology/pre-vs-post-filter-hdf-children-phone.webp?v=df3b61f7ea19">
-<source type="image/webp" srcset="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.webp?v=8932df58f23b">
-<img src="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.jpg?v=3a8493d0707c" alt="Pre-filter versus post-filter: The study compared where replacement fluid enters the dialysis circuit.; Hemoconcentration: Pre-filter dilution reduces inlet concentration and permits larger convection volumes.; Sodium handling: Replacement-fluid sodium and a weaker diffusion gradient might raise pressure.; Middle molecules: Pre-filter treatment lowered several middle-molecule concentrations.; Diastolic pressure: Diastolic blood pressure was higher with pre-filter treatment.; Growth and survival: Growth, cardiac outcomes and survival were not measured.. More convection and better toxin measurements are surrogate findings. They do not establish better growth or survival." width="1600" height="1558" loading="lazy" style="width:100%;height:auto;display:block" data-lightbox-src="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.svg?v=1b5166a2610c">
+<source media="(max-width:640px)" type="image/svg+xml" srcset="/images/journal-club/physiology/pre-vs-post-filter-hdf-children-phone.svg?v=629083c6471f">
+<source type="image/svg+xml" srcset="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.svg?v=e52d7f3f168f">
+<source media="(max-width:640px)" type="image/webp" srcset="/images/journal-club/physiology/pre-vs-post-filter-hdf-children-phone.webp?v=f1655cae3b04">
+<source type="image/webp" srcset="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.webp?v=f58d780dddeb">
+<img src="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.jpg?v=84b92f22abd7" alt="Replacement-fluid position: The study compared where replacement fluid enters the dialysis circuit. Hemoconcentration: Pre-filter dilution reduces inlet concentration and permits larger convection volumes. Sodium handling: Replacement-fluid sodium and a weaker diffusion gradient might raise pressure. Dialysis surrogates: Pre-filter treatment lowered several middle-molecule concentrations. Diastolic pressure: Diastolic blood pressure was higher with pre-filter treatment. Growth and survival: Growth, cardiac outcomes and survival were not measured. More convection and better toxin measurements are surrogate findings. They do not establish better growth or survival. Arrows organize proposed pathways and do not establish mediation; dashed gray nodes indicate proposed or unresolved claims." width="680" height="470" loading="lazy" style="width:100%;height:auto;display:block" data-lightbox-src="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.svg?v=e52d7f3f168f">
 </picture>
-<figcaption><p class="fig-desc">Pre-filter versus post-filter: The study compared where replacement fluid enters the dialysis circuit.; Hemoconcentration: Pre-filter dilution reduces inlet concentration and permits larger convection volumes.; Sodium handling: Replacement-fluid sodium and a weaker diffusion gradient might raise pressure.; Middle molecules: Pre-filter treatment lowered several middle-molecule concentrations.; Diastolic pressure: Diastolic blood pressure was higher with pre-filter treatment.; Growth and survival: Growth, cardiac outcomes and survival were not measured.. More convection and better toxin measurements are surrogate findings. They do not establish better growth or survival.</p>
-<dl class="fig-abbrevs"><dt>Hemoconcentration</dt><dd>Thickening of the blood as water is removed, which raises the hematocrit and protein level.</dd><dt>Middle molecules</dt><dd>Larger waste molecules, such as β2-microglobulin, that diffusion removes poorly.</dd></dl>
-<a href="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.svg?v=1b5166a2610c" download>Download SVG</a> · <a href="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.jpg?v=3a8493d0707c" download>Download JPEG</a></figcaption></figure>
+<figcaption><p class="fig-desc">Replacement-fluid position: The study compared where replacement fluid enters the dialysis circuit. Hemoconcentration: Pre-filter dilution reduces inlet concentration and permits larger convection volumes. Sodium handling: Replacement-fluid sodium and a weaker diffusion gradient might raise pressure. Dialysis surrogates: Pre-filter treatment lowered several middle-molecule concentrations. Diastolic pressure: Diastolic blood pressure was higher with pre-filter treatment. Growth and survival: Growth, cardiac outcomes and survival were not measured. More convection and better toxin measurements are surrogate findings. They do not establish better growth or survival. Arrows organize proposed pathways and do not establish mediation; dashed gray nodes indicate proposed or unresolved claims.</p>
+<dl class="fig-abbrevs"><dt>Hemoconcentration</dt><dd>Thickening of the blood as water is removed, which raises the hematocrit and protein level.</dd><dt>Middle molecules</dt><dd>Larger waste molecules, such as β2-microglobulin, that diffusion removes poorly.</dd><dt>BP</dt><dd>Blood pressure.</dd></dl>
+<a href="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.svg?v=e52d7f3f168f" download>Download SVG</a> · <a href="/images/journal-club/physiology/pre-vs-post-filter-hdf-children.jpg?v=84b92f22abd7" download>Download JPEG</a></figcaption></figure>
 <!-- PHYSIOLOGY-END -->
 <ul>
     <li><b>Post-filter HDF</b> replaces fluid after the dialyzer. Blood reaches the membrane undiluted, so every liter filtered carries the most solute. But the filtration fraction must stay low, which caps the volume. That cap bites hardest in children, whose blood flow is lower.</li>

@@ -4,25 +4,25 @@ Source: `df5732feaa01f64df2bfff9b43f99f026d175e23:journal-club/lupus-nephritis-t
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
-## A third drug — Intervention or exposure
+## A third drug — Calcineurin or B-cell targeting
 
 The debate considers adding a calcineurin inhibitor or B-cell-directed therapy.
 
 Page sentence: Two different mechanisms, two different claims. CNIs lower proteinuria quickly, partly by stabilizing the podocyte and partly by constricting the afferent arteriole — a hemodynamic effect that lowers filtered protein without necessarily calming the glomerulus. B-cell–directed agents act on the immune driver: belimumab removes the B-lymphocyte stimulator (BLyS) that naive B cells need to survive; obinutuzumab depletes CD20-positive B cells.
 
-## Pressure and podocytes — Proposed mechanism
+## Pressure and podocytes — Rapid proteinuria reduction
 
 Calcineurin inhibitors can lower proteinuria through podocyte and hemodynamic effects.
 
 Page sentence: Two different mechanisms, two different claims. CNIs lower proteinuria quickly, partly by stabilizing the podocyte and partly by constricting the afferent arteriole — a hemodynamic effect that lowers filtered protein without necessarily calming the glomerulus. B-cell–directed agents act on the immune driver: belimumab removes the B-lymphocyte stimulator (BLyS) that naive B cells need to survive; obinutuzumab depletes CD20-positive B cells.
 
-## Immune driver — Proposed mechanism
+## Immune driver — B-cell survival or depletion
 
 Belimumab targets B-cell survival signaling; obinutuzumab depletes CD20-positive B cells.
 
 Page sentence: Two different mechanisms, two different claims. CNIs lower proteinuria quickly, partly by stabilizing the podocyte and partly by constricting the afferent arteriole — a hemodynamic effect that lowers filtered protein without necessarily calming the glomerulus. B-cell–directed agents act on the immune driver: belimumab removes the B-lymphocyte stimulator (BLyS) that naive B cells need to survive; obinutuzumab depletes CD20-positive B cells.
 
-## Complete renal response — Measured surrogate
+## Complete renal response — Higher proteinuria-based response rates
 
 Modern trials reported higher response rates, but proteinuria-based response is an imperfect surrogate.
 
@@ -30,7 +30,7 @@ Page sentence: Why the endpoint matters. Response in LN trials is defined mostly
 
 Additional page evidence: Response rates are higher with a third drug in every modern trial
 
-## Renal flares — Shown in trials
+## Renal flares — Fewer with belimumab
 
 The belimumab trial reported fewer flares; this debate is not a new randomized comparison.
 

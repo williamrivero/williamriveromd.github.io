@@ -4,31 +4,31 @@ Source: `df5732feaa01f64df2bfff9b43f99f026d175e23:journal-club/gut-nitrate-indol
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
-## Indoxyl sulfate — Intervention or exposure
+## Indoxyl sulfate — Experimental gut–kidney loop
 
 A proposed gut-kidney feedback loop was investigated in cells and animal models.
 
 Page sentence: Indoxyl sulfate alone reproduced step one. Injecting indoxyl sulfate into mice with normal kidneys raised colonic Nos2 , lowered PGC-1α and increased mucus nitrate within three hours.
 
-## Gut nitrate — Proposed mechanism
+## Gut nitrate — Inflammatory signaling raises nitrate
 
 Indoxyl sulfate can raise gut nitrate through the inflammatory signaling pathway studied.
 
 Page sentence: Step one — the toxin acts on the gut. Indoxyl sulfate reduced expression of PGC-1α, a coactivator of the nuclear receptor peroxisome proliferator-activated receptor gamma (PPAR-γ). PPAR-γ normally represses Nos2 , so losing it raises iNOS. Nitric oxide from iNOS decomposes to nitrate in the gut lumen. In cultured human colonic epithelial cells the PPAR-γ agonist rosiglitazone reversed these changes.
 
-## Bacterial indole — Proposed mechanism
+## Bacterial indole — Nitrate favors indole production
 
 Nitrate favors bacterial respiration and indole production; the liver converts indole to indoxyl sulfate.
 
 Page sentence: Step three — nitrate also switches on indole production. Moving tryptophan into the bacterium depends on proton motive force, which nitrate respiration generates. So nitrate does not merely grow more E. coli ; it makes each one a better indole producer. The liver then sulfates indole to indoxyl sulfate, and the failing kidney cannot clear it — back to step one.
 
-## Experimental kidney injury — Measured observation
+## Experimental kidney injury — Less injury in mice
 
 Disabling indole production or nitrate respiration reduced mouse kidney injury measurements.
 
 Page sentence: Breaking the loop reduced injury. With indole production or nitrate respiration genetically disabled, mice had lower creatinine, less kidney mineralization and fewer cysts; in the folic-acid model, less fibrosis by tissue hydroxyproline.
 
-## Human benefit — Benefit not established
+## Human benefit — Not tested
 
 Targeting this loop has not been tested for kidney outcomes in people.
 

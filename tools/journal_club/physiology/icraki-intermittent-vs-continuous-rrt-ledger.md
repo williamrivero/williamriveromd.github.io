@@ -4,37 +4,37 @@ Source: `df5732feaa01f64df2bfff9b43f99f026d175e23:journal-club/icraki-intermitte
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
-## Intermittent versus continuous — Intervention or exposure
+## Dialysis modality — Intermittent versus continuous
 
 Both methods clear solutes and water; the main difference is the hourly rate.
 
 Page sentence: Both methods clear solutes and water across a membrane. What differs is the rate. IHD removes in 3 to 6 hours what CRRT removes over 24, so the hourly rates of fluid removal and solute clearance are several times higher.
 
-## Plasma refilling — Proposed mechanism
+## Plasma refilling — Rapid removal may exceed refilling
 
 Fast ultrafiltration can outpace refilling and lower blood pressure.
 
 Page sentence: Fluid removal outpaces refilling. Ultrafiltration takes water from the plasma, and the plasma is refilled from the interstitium at a limited rate. In sepsis, capillary leak, low albumin and vasopressor-dependent vascular tone all slow that refilling, so a fast hourly removal lowers blood volume and blood pressure.
 
-## Kidney perfusion — Proposed mechanism
+## Kidney perfusion — Hypotension may delay recovery
 
 Repeated hypotension is a plausible route to slower kidney recovery, but was not proven here.
 
 Page sentence: Hypotension may injure the kidney that is trying to recover. The injured kidney loses autoregulation, so each fall in perfusion pressure is passed on to the tubules. Repeated hypotensive episodes are a plausible route from the dialysis method to slower recovery or death, but this trial did not prove that route.
 
-## Recorded hypotension — Measured surrogate
+## Recorded hypotension — Similar recorded frequencies
 
 Hypotension was recorded at similar frequencies with the two methods.
 
 Page sentence: Hypotension (complication) 68.8% 66.5% —
 
-## Mortality signal — Shown in trials
+## Mortality signal — Secondary mortality signal
 
 A secondary mortality outcome favored continuous therapy; the trial stopped early.
 
 Page sentence: Death by day 90 (Kaplan–Meier) 63.3% 53.6% HR 1.30 (1.04 to 1.63)
 
-## Primary outcome — Benefit not established
+## Primary outcome — Noninferiority not shown
 
 Intermittent therapy was not shown noninferior; continuous-therapy superiority was also not established.
 

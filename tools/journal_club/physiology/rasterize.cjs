@@ -10,7 +10,7 @@ for(const phone of [false,true]){
  const svg=fs.readFileSync(path.join(out,stem+'.svg'));
  const png=new Resvg(svg,{font:{fontFiles:[400,600].map(w=>path.join(__dirname,`inter-${w}.ttf`)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
  fs.writeFileSync(path.join(out,stem+'.png'),png);
- cp.execFileSync('python3',['-c',`from PIL import Image
+ cp.execFileSync('/usr/bin/python3',['-c',`from PIL import Image
 from pathlib import Path
 import sys
 p=Path(sys.argv[1]); im=Image.open(p).convert('RGB')

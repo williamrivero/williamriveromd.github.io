@@ -5,12 +5,12 @@
   "source_ref": "df5732feaa01f64df2bfff9b43f99f026d175e23",
   "source_path": "journal-club/genetic-bias-creatinine-cystatin-egfr.html",
   "title": "Physiology first",
-  "subtitle": "Filtration marker genetics: pathways",
+  "subtitle": "Pathways and evidence",
   "nodes": [
     {
       "id": "n1",
       "title": "Biomarker genetic variation",
-      "subtitle": "Intervention or exposure",
+      "subtitle": "Association-classified variants",
       "body": "Variants were classified using association patterns rather than measured filtration in the discovery cohort.",
       "tier": "intervention",
       "source": "Using genome-wide data from about 470,000 UK Biobank participants, the authors separated 52 loci specific to serum creatinine and 48 specific to cystatin C from loci inferred to reflect glomerular filtration rate (GFR), using association patterns and colocalization rather than measured GFR in the discovery cohort."
@@ -18,15 +18,15 @@
     {
       "id": "n2",
       "title": "Muscle and metabolism",
-      "subtitle": "Proposed mechanism",
+      "subtitle": "Creatinine production may change",
       "body": "Creatinine can change with production rather than filtration.",
       "tier": "proposed",
-      "source": "Creatinine is a muscle product. It is generated from creatine in skeletal muscle and excreted mainly by filtration. Anything that changes production \u2014 muscle mass, meat intake, creatine supplements, amputation, paralysis \u2014 moves the blood level without moving the glomerulus. Equations correct for age and sex because those are crude proxies for muscle."
+      "source": "Creatinine is a muscle product. It is generated from creatine in skeletal muscle and excreted mainly by filtration. Anything that changes production — muscle mass, meat intake, creatine supplements, amputation, paralysis — moves the blood level without moving the glomerulus. Equations correct for age and sex because those are crude proxies for muscle."
     },
     {
       "id": "n3",
       "title": "Inflammatory influences",
-      "subtitle": "Proposed mechanism",
+      "subtitle": "Cystatin C non-filtration effects",
       "body": "Cystatin C also varies with non-filtration influences.",
       "tier": "proposed",
       "source": "Cystatin C has its own confounders. It is produced by nearly all nucleated cells, and its level travels with adiposity, inflammation, thyroid disease, steroids and smoking. That is why the two markers can disagree in the same patient."
@@ -34,18 +34,18 @@
     {
       "id": "n4",
       "title": "Estimated filtration",
-      "subtitle": "Measured surrogate",
+      "subtitle": "Estimates closer; validation weak",
       "body": "Score adjustment brought the two eGFR estimates closer; measured-filtration validation was weak.",
       "tier": "surrogate",
-      "source": "External validation was real but weak. In two Mayo Clinic cohorts with measured GFR, the standardized difference between polygenic scores correlated with the gap between measured and estimated GFR: Spearman \u03c1 0.07 (p = 0.02) in 1,304 participants and \u03c1 0.08 (p = 0.02) in 939. Statistically present, clinically trivial."
+      "source": "External validation was real but weak. In two Mayo Clinic cohorts with measured GFR, the standardized difference between polygenic scores correlated with the gap between measured and estimated GFR: Spearman ρ 0.07 (p = 0.02) in 1,304 participants and ρ 0.08 (p = 0.02) in 939. Statistically present, clinically trivial."
     },
     {
       "id": "n5",
       "title": "Clinical usefulness",
-      "subtitle": "Benefit not established",
+      "subtitle": "Not established",
       "body": "The scores remain proof-of-concept, with clinical usefulness unestablished.",
       "tier": "unresolved",
-      "source": "Clinical usefulness of a polygenic score to correct eGFR Very low 0.5% of variance, \u03c1 0.07\u20130.08 against measured GFR; the authors call it proof-of-concept"
+      "source": "Clinical usefulness of a polygenic score to correct eGFR Very low 0.5% of variance, ρ 0.07–0.08 against measured GFR; the authors call it proof-of-concept"
     }
   ],
   "rows": [
@@ -63,20 +63,15 @@
       "n5"
     ]
   ],
-  "row_labels": [
-    "Intervention or exposure",
-    "Proposed pathways",
-    "Measurements and evidence",
-    "Patient-important outcomes"
-  ],
   "limitation": "Association patterns support non-filtration inferences; they do not directly demonstrate unchanged true filtration at every locus.",
   "limitation_sources": [
     "The genetic logic. If a variant changes the biomarker but not true GFR, it should associate with the biomarker and with the eGFR calculated from it, and not with the eGFR calculated from the other marker. That asymmetry is what the authors exploited, used colocalization to support the classification and distinguish nearby signals. This supports an inference about non-GFR determinants; it does not directly establish unchanged true GFR for every locus."
   ],
   "abbreviations": {
     "eGFR": "Estimated glomerular filtration rate, calculated from blood creatinine, cystatin C or both.",
-    "Creatinine": "A waste product of muscle, filtered by the kidneys; its blood level is used to estimate glomerular filtration rate.",
-    "Cystatin C": "A small protein made by all cells; its blood level is used to estimate glomerular filtration rate and is less affected by muscle mass than creatinine."
+    "Creatinine": "A waste product of muscle, filtered by the kidneys; its blood level is used to estimate GFR.",
+    "Cystatin C": "A small protein made by all cells; its blood level is used to estimate GFR and is less affected by muscle mass than creatinine."
   },
-  "alt": "Biomarker genetic variation: Variants were classified using association patterns rather than measured filtration in the discovery cohort.; Muscle and metabolism: Creatinine can change with production rather than filtration.; Inflammatory influences: Cystatin C also varies with non-filtration influences.; Estimated filtration: Score adjustment brought the two eGFR estimates closer; measured-filtration validation was weak.; Clinical usefulness: The scores remain proof-of-concept, with clinical usefulness unestablished.. Association patterns support non-filtration inferences; they do not directly demonstrate unchanged true filtration at every locus."
+  "alt": "Biomarker genetic variation: Variants were classified using association patterns rather than measured filtration in the discovery cohort. Muscle and metabolism: Creatinine can change with production rather than filtration. Inflammatory influences: Cystatin C also varies with non-filtration influences. Estimated filtration: Score adjustment brought the two eGFR estimates closer; measured-filtration validation was weak. Clinical usefulness: The scores remain proof-of-concept, with clinical usefulness unestablished. Association patterns support non-filtration inferences; they do not directly demonstrate unchanged true filtration at every locus. Arrows organize proposed pathways and do not establish mediation; dashed gray nodes indicate proposed or unresolved claims.",
+  "layout_version": 2
 }

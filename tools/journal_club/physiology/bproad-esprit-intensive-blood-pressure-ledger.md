@@ -4,25 +4,25 @@ Source: `df5732feaa01f64df2bfff9b43f99f026d175e23:journal-club/bproad-esprit-int
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
-## Lower pressure target — Intervention or exposure
+## Lower pressure target — Systolic below 120 mmHg
 
 A systolic target below 120 was compared with below 140.
 
 Page sentence: Outcome Target below 120 Target below 140 Effect (95% CI)
 
-## Mechanical load — Proposed mechanism
+## Mechanical load — Less heart and vascular load
 
 Lower pressure reduces the load on arteries, heart and cerebral vessels.
 
 Page sentence: High systolic pressure injures the body through mechanical stress. Each heartbeat sends a pressure wave into stiff arteries; the higher and sharper that wave, the more it strains the left ventricle, tears small cerebral vessels and drives atherosclerotic plaque. Lowering the pressure lowers that load, which is why stroke and heart failure respond to blood pressure lowering more consistently than any other outcome. The question in these trials is not whether to lower pressure but where to stop.
 
-## Glomerular pressure — Proposed mechanism
+## Glomerular pressure — Filtration pressure may fall
 
 Lower systemic pressure can lower glomerular pressure and eGFR.
 
 Page sentence: The kidney's response is mostly hemodynamic. The afferent arteriole normally shields the glomerulus from systemic pressure. When systemic pressure falls, glomerular pressure falls, and eGFR drops a little. That early drop usually reflects less hyperfiltration, not new scarring, which is why intensive arms in blood pressure trials show more eGFR-defined "kidney events" without more kidney failure. The drop is harder to interpret in an older patient who is also dehydrated, on a diuretic or taking a nonsteroidal anti-inflammatory drug (NSAID).
 
-## Achieved blood pressure — Measured surrogate
+## Achieved blood pressure — Lower with intensive treatment
 
 Both trials achieved lower systolic pressure with the intensive strategy.
 
@@ -30,13 +30,13 @@ Page sentence: BPROAD: mean SBP at 1 year, mm Hg 121.6 133.2 —
 
 Additional page evidence: ESPRIT: mean SBP during follow-up, mm Hg 119.1 134.8 —
 
-## Vascular events — Shown in trials
+## Vascular events — Fewer in both trials
 
 The intensive strategy reduced cardiovascular or vascular events in both trials.
 
 Page sentence: ESPRIT: major vascular events (primary) 9.7% 11.1% HR 0.88 (0.78 to 0.99)
 
-## Syncope — Shown in trials
+## Serious syncope — More in ESPRIT
 
 ESPRIT found more serious syncope with intensive treatment.
 

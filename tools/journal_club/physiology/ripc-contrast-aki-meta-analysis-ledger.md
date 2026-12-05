@@ -4,25 +4,25 @@ Source: `df5732feaa01f64df2bfff9b43f99f026d175e23:journal-club/ripc-contrast-aki
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
-## Limb cuff cycles — Intervention or exposure
+## Limb cuff cycles — Before coronary contrast
 
 Brief limb ischemia and reperfusion preceded intra-arterial coronary contrast procedures.
 
 Page sentence: What preconditioning is meant to do. Short bouts of limb ischemia and reperfusion release signals into the blood and through nerves (adenosine, bradykinin, nitrite, opioid peptides and others have been proposed) that switch distant organs into a protected state for some hours. In theory the tubule then tolerates hypoxia and oxidative stress better.
 
-## Remote protective signals — Proposed mechanism
+## Remote protective signals — Neural and blood-borne pathways
 
 Blood-borne and neural signals might improve tubular tolerance of hypoxia and oxidative stress.
 
 Page sentence: What preconditioning is meant to do. Short bouts of limb ischemia and reperfusion release signals into the blood and through nerves (adenosine, bradykinin, nitrite, opioid peptides and others have been proposed) that switch distant organs into a protected state for some hours. In theory the tubule then tolerates hypoxia and oxidative stress better.
 
-## Creatinine-defined injury — Measured surrogate
+## Creatinine-defined injury — Fewer pooled AKI events
 
 Pooled trials reported fewer contrast-associated acute kidney injury events.
 
 Page sentence: CA-AKI 30 (5,074 analyzed; 5,078 enrolled) 0.54 (0.45–0.65) High
 
-## Dialysis and mortality — Benefit not established
+## Dialysis and mortality — Benefits not established
 
 These outcomes were rare or imprecise; separate benefits were not established.
 
