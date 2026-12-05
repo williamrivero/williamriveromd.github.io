@@ -4,75 +4,53 @@ Source: `66fa60193bddfa0ae745ab23ea26911314256fb0:journal-club/flow-semaglutide-
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
-## Semaglutide — Weekly injection
+## Semaglutide — Weekly GLP-1 agonist
 
-FLOW: type 2 diabetes with chronic kidney disease.
+Weekly injectable semaglutide in type 2 diabetes with chronic kidney disease.
 
 Page sentence: Glucagon-like peptide 1 (GLP-1) receptor agonists amplify glucose-dependent insulin release, restrain glucagon when glucose is high and reduce appetite.
 
 Additional page evidence: Subcutaneous semaglutide, titrated to 1.0 mg once weekly, added to usual care.
 
-Additional page evidence: FLOW was an international, double-blind, placebo-controlled randomized trial at 387 sites in 28 countries. It assigned 1,767 participants to semaglutide and 1,766 to placebo. Treatment began at 0.25 mg weekly for 4 weeks, then 0.5 mg for 4 weeks, then 1.0 mg, with slower escalation, pauses or lower maintenance doses for intolerance. Outcomes were analyzed by intention to treat; clinical events were adjudicated blinded to treatment.
+## Systemic effects — Lower glucose, weight, BP
 
-Additional page evidence: The question Population, intervention, comparison, outcome (PICO) element FLOW Patients 3,533 adults with type 2 diabetes and high-risk CKD: eGFR 50–75 with urine albumin-to-creatinine ratio (UACR) >300 to <5,000 mg/g, or eGFR 25 to <50 with UACR >100 to <5,000 mg/g. Intervention Subcutaneous semaglutide, titrated to 1.0 mg once weekly, added to usual care. Comparison Matching placebo plus usual care; renin–angiotensin–aldosterone system (RAAS) blockade at the maximum tolerated dose unless not tolerated. Outcomes First kidney failure event (long-term dialysis, transplantation or sustained eGFR <15), sustained ≥50% eGFR decline, or kidney-related or cardiovascular death. Laboratory declines had to persist for at least 28 days. Match the patient and the formulation before applying the result. FLOW did not test oral semaglutide, dialysis patients or CKD without diabetes.
-
-## Metabolic stress — Proposed kidney pathway
-
-Less glycemic exposure and weight may reduce metabolic stress.
-
-Page sentence: Less glycemic exposure and weight may reduce metabolic stress.
-
-## Sodium handling — Proposed kidney pathway
-
-Natriuresis is plausible; mediation was not established.
-
-Page sentence: FLOW demonstrated modest blood-pressure lowering. Natriuresis is a plausible contributing pathway.
-
-## Vascular and tissue — Proposed kidney pathway
-
-Vascular resistance, inflammation and fibrosis remain hypotheses. REMODEL coprimary imaging outcomes were neutral.
-
-Page sentence: Neutral coprimary imaging outcomes and small biopsy samples prevent a claim that reduced inflammation or fibrosis explains FLOW.
-
-Additional page evidence: Its coprimary magnetic resonance imaging (MRI) measures of oxygenation, global perfusion and tissue inflammation did not differ significantly.
-
-## Glucose and weight — Measured surrogate
-
-Human changes demonstrated in FLOW; neither pathway was randomized separately.
+Glucose, weight and blood-pressure changes were demonstrated in FLOW; the individual pathways were not randomized separately.
 
 Page sentence: Established physiology; human changes demonstrated in FLOW. Less glycemic exposure and weight may reduce metabolic stress.
 
+Additional page evidence: FLOW demonstrated modest blood-pressure lowering.
+
 Additional page evidence: FLOW did not randomize glucose or weight separately. It cannot assign the kidney benefit to either pathway.
 
-## Blood pressure — Measured surrogate
+## Kidney actions — Natriuresis, less inflammation
 
-Modest lowering demonstrated in FLOW.
+Natriuresis and tissue effects are proposed mediators. REMODEL coprimary imaging outcomes were neutral; small biopsy samples cannot establish mediation.
 
-Page sentence: FLOW demonstrated modest blood-pressure lowering.
+Page sentence: FLOW demonstrated modest blood-pressure lowering. Natriuresis is a plausible contributing pathway.
 
-## eGFR decline — Measured surrogate
+Additional page evidence: Neutral coprimary imaging outcomes and small biopsy samples prevent a claim that reduced inflammation or fibrosis explains FLOW.
 
-Slower annual decline; not a count of dialysis avoided.
+Additional page evidence: Its coprimary magnetic resonance imaging (MRI) measures of oxygenation, global perfusion and tissue inflammation did not differ significantly.
+
+## Kidney surrogates — Slower eGFR decline
+
+Slower eGFR decline is a measured surrogate, not a count of dialysis avoided. The approved mockup’s albuminuria phrase was omitted because this signed page does not report a treatment effect on albuminuria.
 
 Page sentence: This is a surrogate , not a count of dialysis avoided.
 
 Additional page evidence: The mean annual eGFR change was −2.19 with semaglutide versus −3.36 mL/min/1.73 m² with placebo; modeled difference 1.16 (95% CI 0.86–1.47). This is a surrogate , not a count of dialysis avoided. Major cardiovascular events and all-cause death passed the prespecified testing hierarchy.
 
-## Cardiovascular events — Shown in trials
+## Fewer kidney events — Shown in FLOW
 
-Fewer major cardiovascular events with semaglutide versus placebo.
+The kidney-specific composite fell; this does not establish dialysis or transplantation benefit separately.
 
-Page sentence: Major cardiovascular events and all-cause death passed the prespecified testing hierarchy.
+Page sentence: The kidney-specific composite also favored semaglutide, so the result is not solely a cardiovascular-death finding.
 
-Additional page evidence: Major cardiovascular events 212 (12.0%) 254 (14.4%) 0.82 (0.68–0.98) 2.4 points; crude NNT ≈42
+## Fewer CV deaths — Shown in FLOW
 
-## All-cause death — Shown in trials
+Cardiovascular deaths were fewer in FLOW; no mediation pathway was established.
 
-Fewer deaths with semaglutide versus placebo.
-
-Page sentence: Major cardiovascular events and all-cause death passed the prespecified testing hierarchy.
-
-Additional page evidence: All-cause death 227 (12.8%) 279 (15.8%) 0.80 (0.67–0.95) 3.0 points; crude NNT ≈34
+Page sentence: Cardiovascular death 123 (7.0%) 169 (9.6%) 0.71 (0.56–0.89) 2.6 points; crude NNT ≈39
 
 ## Figure limitation
 

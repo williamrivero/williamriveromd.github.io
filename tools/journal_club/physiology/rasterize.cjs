@@ -8,7 +8,7 @@ if(!/^[a-z0-9-]+$/.test(slug)) throw Error('Invalid slug');
 for(const phone of [false,true]){
  const stem=slug+(phone?'-phone':'');
  const svg=fs.readFileSync(path.join(out,stem+'.svg'));
- const png=new Resvg(svg,{font:{fontFiles:[400,700].map(w=>path.join(fonts,`sans-${w}.ttf`)),loadSystemFonts:false,defaultFontFamily:'RCM Sans'}}).render().asPng();
+ const png=new Resvg(svg,{font:{fontFiles:[400,600].map(w=>path.join(__dirname,`inter-${w}.ttf`)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
  fs.writeFileSync(path.join(out,stem+'.png'),png);
  cp.execFileSync('python3',['-c',`from PIL import Image
 from pathlib import Path

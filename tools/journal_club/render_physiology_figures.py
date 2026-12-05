@@ -42,6 +42,9 @@ def validate(cfg, source):
  ids=[n['id'] for n in cfg['nodes']]
  assert len(ids)==len(set(ids))
  assert sorted(ids)==sorted(i for row in cfg['rows'] for i in row)
+ assert cfg.get('layout_version')==2, 'Not approved for v2: '+cfg['slug']
+ assert [len(r) for r in cfg['rows'][:3]] in ([1,2,1],[1,1,1])
+ assert 1<=len(cfg['rows'][3])<=3
  for sentence in cfg.get('limitation_sources',[]): assert sentence in text
  for node in cfg['nodes']:
   assert node['tier'] in TIERS
@@ -52,61 +55,101 @@ def validate(cfg, source):
    assert node['tier']!='trial', 'Observational outcomes cannot say shown in trials'
    if node['tier']=='association': assert 'associat' in node['subtitle'].lower()
 
-class PhysiologyCanvas(Canvas):
- def finish(self,height,title,description):
-  styles=[]
-  for weight in (400,700):
-   font=base64.b64encode((FONTS/f'sans-{weight}.ttf').read_bytes()).decode()
-   styles.append(f"@font-face{{font-family:'RCM Sans';font-weight:{weight};src:url(data:font/ttf;base64,{font}) format('truetype')}}")
-  for x,y,w,h,t in self.boxes:
-   if x<0 or x+w>self.width+1 or y<0 or y+h>height+1: raise ValueError(f'Outside canvas: {t}')
-  return '\n'.join([f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" height="{height}" viewBox="0 0 {self.width} {height}" role="img" aria-labelledby="title desc">',f'<title id="title">{esc(title)}</title><desc id="desc">{esc(description)}</desc>','<style>'+''.join(styles)+'</style>',f'<rect width="{self.width}" height="{height}" fill="#fcfbf7"/>']+self.parts+['</svg>',''])
+# Geometry follows physio-figs-approved-mockup.svg (680 × 470).
+# All entry variation is content and node count; style never varies by entry.
+PALETTE = {
+ 'intervention': ('#f3f4f6','#6b7280','#0f1e2e','#4b5563',False),
+ 'proposed': ('#f3f4f6','#6b7280','#0f1e2e','#4b5563',True),
+ 'unresolved': ('#f3f4f6','#6b7280','#0f1e2e','#4b5563',True),
+ 'surrogate': ('#fdf6e3','#b8860b','#5c4306','#7a5a0a',False),
+ 'trial': ('#eef6f7','#1a6b72','#0f4a50','#1a6b72',False),
+ 'association': ('#eef6f7','#1a6b72','#0f4a50','#1a6b72',False),
+}
 
 def render(cfg, phone=False):
- width=720 if phone else 1600
- c=PhysiologyCanvas(width)
- margin=30 if phone else 48
- size=32 if phone else 29
- body_size=32 if phone else 26
- usable=width-2*margin
- y=c.text(cfg['title'],margin,32,usable,44 if phone else 56,700,INK)+8
- y=c.text(cfg['subtitle'],margin,y,usable,28 if phone else 30,400,INK)+20
- # One-line legend with both border style and text cues, sized for a phone.
- legend=('Teal: trial · Amber: surrogate · Gray dashed: proposed' if phone else 'Solid teal: trial outcomes · Solid amber: surrogates · Dashed gray: proposed')
- c.text(legend,margin,y,usable,24 if phone else 23,400,INK)
- y+=48 if phone else 56
- nodes={n['id']:n for n in cfg['nodes']}
- for row_idx, ids in enumerate(cfg['rows']):
-  if row_idx:
-   # Links summarize hypotheses, never imply that mediation was demonstrated.
-   c.line(width/2,y-32,width/2,y-8,'#626971',3,'7 6')
-   c.parts.append(f'<path d="M {width/2-6} {y-16} L {width/2} {y-8} L {width/2+6} {y-16}" fill="none" stroke="#626971" stroke-width="3"/>')
-  y=c.text(cfg['row_labels'][row_idx],margin,y,usable,23 if phone else 25,700,INK)+12
-  # Phone follows a single reading column; desktop shares row height.
-  groups=[[i] for i in ids] if phone else [ids]
-  subtitle_size=26 if phone else 20
-  for group in groups:
-   gap=20
-   boxw=(usable-gap*(len(group)-1))/len(group)
-   heights=[]
-   for i in group:
-    n=nodes[i]
-    heights.append(24+len(wrap(n['title'],boxw-40,size,700))*size*1.3+12+len(wrap(n['subtitle'],boxw-40,subtitle_size,700))*subtitle_size*1.3+16+len(wrap(n['body'],boxw-40,body_size))*body_size*1.3+24)
-   height=max(heights)
-   for col,i in enumerate(group):
-    n=nodes[i];color,fill,label,dashed=TIERS[n['tier']]
-    x=margin+col*(boxw+gap)
-    c.parts.append(f'<rect x="{x}" y="{y}" width="{boxw}" height="{height}" fill="{fill}" stroke="{color}" stroke-width="3"'+(' stroke-dasharray="9 7"' if dashed else '')+'/>')
-    yy=c.text(n['title'],x+20,y+24,boxw-40,size,700,INK)+12
-    yy=c.text(n['subtitle'],x+20,yy,boxw-40,subtitle_size,700,'#805e08' if n['tier']=='surrogate' else color)+16
-    c.text(n['body'],x+20,yy,boxw-40,body_size,400,INK)
-   y+=height+16
-  y+=44
- # The boundary is prominent and close to the clinical outcomes.
- c.line(margin,y-20,width-margin,y-20,INK,2)
- y=c.text(cfg['limitation'],margin,y,usable,27 if phone else 28,700,INK)+24
- y=c.text('© renalcarematters.com',margin,y,usable,20 if phone else 23,400,INK)+24
- return c.finish(round(y),cfg['title']+' — '+cfg['study'],cfg['alt'])
+ from PIL import ImageFont
+ assert cfg.get('layout_version')==2, 'Only approved v2 configurations may render'
+ width,height=(390,610) if phone else (680,470)
+ fonts={weight:DATA/f'inter-{weight}.ttf' for weight in (400,600)}
+ styles=[]
+ for weight,p in fonts.items():
+  encoded=base64.b64encode(p.read_bytes()).decode()
+  styles.append(f"@font-face{{font-family:Inter;font-style:normal;font-weight:{weight};src:url(data:font/ttf;base64,{encoded}) format('truetype')}}")
+ parts=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="Inter, sans-serif" role="img" aria-labelledby="title desc">',
+  f'<title id="title">{esc(cfg["study"])} physiology-first flowchart</title><desc id="desc">{esc(cfg["alt"])}</desc>',
+  '<style>'+''.join(styles)+'</style>',
+  '<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>',
+  f'<rect width="{width}" height="{height}" fill="#ffffff"/>']
+ def text(value,x,y,size=12,weight=400,color='#4b5563',anchor='middle'):
+  parts.append(f'<text x="{x:g}" y="{y:g}" text-anchor="{anchor}" font-size="{size:g}" font-weight="{weight}" fill="{color}">{esc(value)}</text>')
+ def arrow(path,dashed=False):
+  parts.append(f'<path d="{path}" fill="none" stroke="#6b7280" stroke-width="1.5"'+(' stroke-dasharray="4 3"' if dashed else '')+' marker-end="url(#a)"/>')
+ def node(n,x,y,w,h=56):
+  fill,stroke,titlecolor,bodycolor,dashed=PALETTE[n['tier']]
+  for value,size,weight in [(n['title'],14,600),(n['subtitle'],12,400)]:
+   measured=ImageFont.truetype(str(fonts[weight]),size).getlength(value)
+   assert measured<=w-14, f'Node text exceeds box: {value} ({measured} > {w-14})'
+  parts.append(f'<g data-node="{esc(n["id"])}"><rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="8" fill="{fill}" stroke="{stroke}" stroke-width="0.75"'+(' stroke-dasharray="4 3"' if dashed else '')+'/>')
+  text(n['title'],x+w/2,y+22,14,600,titlecolor)
+  text(n['subtitle'],x+w/2,y+40,12,400,bodycolor)
+  if n.get('harm'):
+   assert n['id'] in cfg['rows'][3], 'Harm tag belongs on an outcome only'
+   text(n['harm'],x+w-8,y+51,9,600,'#b91c1c','end')
+  parts.append('</g>')
+ nodes={n['id']:n for n in cfg['nodes']};rows=cfg['rows'];branches=[nodes[i] for i in rows[1]];outcomes=[nodes[i] for i in rows[3]]
+ if not phone:
+  node(nodes[rows[0][0]],240,30,200)
+  if len(branches)==2:
+   for i,n in enumerate(branches):
+    cx=200+280*i;start=300+80*i
+    arrow(f'M{start} 86 L{start} 108 L{cx} 108 L{cx} 128',n['tier'] in ('proposed','unresolved'))
+    node(n,80+280*i,130,240)
+    arrow('M230 186 L280 228' if i==0 else 'M450 186 L400 228',n['tier'] in ('proposed','unresolved'))
+  else:
+   arrow('M340 86 L340 128',branches[0]['tier'] in ('proposed','unresolved'));node(branches[0],220,130,240);arrow('M340 186 L340 228',branches[0]['tier'] in ('proposed','unresolved'))
+  node(nodes[rows[2][0]],160,230,360)
+  positions={1:[(240,200)],2:[(120,200),(360,200)],3:[(20,200),(240,200),(460,200)]}[len(outcomes)]
+  for i,(n,(x,w)) in enumerate(zip(outcomes,positions)):
+   if len(outcomes)==2:path='M300 286 L240 328' if i==0 else 'M380 286 L440 328'
+   else:path=f'M{340+(i-(len(outcomes)-1)/2)*80:g} 286 L{x+w/2:g} 328'
+   arrow(path,n['tier'] in ('proposed','unresolved'));node(n,x,330,w)
+  legend_y=420;legend=[(90,'trial','Shown in trials'),(280,'surrogate','Measured surrogate'),(480,'proposed','Proposed mechanism')]
+  for x,tier,label in legend:
+   fill,stroke,*_,dashed=PALETTE[tier]
+   parts.append(f'<rect x="{x}" y="{legend_y}" width="14" height="14" rx="3" fill="{fill}" stroke="{stroke}"'+(' stroke-dasharray="3 2"' if dashed else '')+'/>')
+   text(label,x+22,431,12,anchor='start')
+  text('© renalcarematters.com',640,458,10,color='#0f1e2e',anchor='end')
+  # Match the reference footer opacity, too.
+  parts[-1]=parts[-1].replace(' fill="#0f1e2e"',' fill="#0f1e2e" fill-opacity="0.7"')
+ else:
+  # Stagger branches vertically; separate side rails preserve topology.
+  node(nodes[rows[0][0]],95,24,200)
+  if len(branches)==2:
+   arrow('M160 80 L160 102 L24 102 L24 158 L43 158',branches[0]['tier'] in ('proposed','unresolved'))
+   arrow('M230 80 L230 102 L366 102 L366 254 L347 254',branches[1]['tier'] in ('proposed','unresolved'))
+   node(branches[0],45,130,300);node(branches[1],45,226,300)
+   arrow('M120 186 L120 206 L24 206 L24 320 L150 320 L150 344',branches[0]['tier'] in ('proposed','unresolved'))
+   arrow('M240 282 L240 344',branches[1]['tier'] in ('proposed','unresolved'))
+  else:
+   arrow('M195 80 L195 128',branches[0]['tier'] in ('proposed','unresolved'));node(branches[0],45,130,300);arrow('M195 186 L195 344',branches[0]['tier'] in ('proposed','unresolved'))
+  node(nodes[rows[2][0]],35,346,320)
+  if len(outcomes)<=2:
+   positions=[(95,430,200)] if len(outcomes)==1 else [(15,446,170),(205,446,170)]
+  else:positions=[(95,430+80*i,200) for i in range(3)];height=780
+  for i,(n,(x,y,w)) in enumerate(zip(outcomes,positions)):
+   start=195 if len(outcomes)==1 else (155+80*i if len(outcomes)==2 else 195)
+   if len(outcomes)==3:
+    path=f'M{start} 402 L8 418 L8 {y+28} L{x-2} {y+28}'
+   else:path=f'M{start} 402 L{x+w/2:g} {y-2}'
+   arrow(path,n['tier'] in ('proposed','unresolved'));node(n,x,y,w)
+  ly=height-54
+  for x,tier,label in [(12,'trial','Shown in trials'),(124,'surrogate','Measured surrogate'),(258,'proposed','Proposed mechanism')]:
+   fill,stroke,*_,dashed=PALETTE[tier];parts.append(f'<rect x="{x}" y="{ly}" width="10" height="10" rx="2" fill="{fill}" stroke="{stroke}"'+(' stroke-dasharray="3 2"' if dashed else '')+'/>');text(label,x+15,ly+8,8.5,anchor='start')
+  text('© renalcarematters.com',370,height-14,10,color='#0f1e2e',anchor='end')
+ parts.append('</svg>')
+ if phone and height!=610:
+  parts[0]=parts[0].replace('height="610"','height="780"').replace('390 610','390 780');parts[4]=parts[4].replace('height="610"','height="780"')
+ return '\n'.join(parts)+'\n'
 
 def figure(cfg):
  slug=cfg['slug']; base='/images/journal-club/physiology/'+slug
@@ -138,7 +181,7 @@ def preview(cfg, source):
  out=ROOT/'previews'/('jc-physiology-flow.html' if cfg['slug']=='flow-semaglutide-kidney-incretins' else 'jc-physiology/'+cfg['slug']+'.html')
  out.parent.mkdir(exist_ok=True,parents=True)
  css='body{font-family:Inter,"RCM Sans",sans-serif;color:#0f1e2e;background:#fcfbf7;margin:0;padding:24px}main{max-width:900px;margin:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd4d9;padding:12px;text-align:left}p{line-height:1.6}img{max-width:100%}@media(max-width:640px){body{padding:16px}table,tbody,tr,td{display:block}thead{display:none}td:before{content:attr(data-label) ": ";font-weight:700}}'
- out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{esc(cfg["study"])} physiology preview</title><style>{css}</style><style id="jc-lb-css">{LB_CSS}</style></head><body><main><p>Approved template · Branch review</p>{section}</main><script src="/assets/image-lightbox.js?v={sha(ROOT/"assets/image-lightbox.js")[:12]}"></script></body></html>')
+ out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>{esc(cfg["study"])} physiology preview</title><style>{css}</style><style id="jc-lb-css">{LB_CSS}</style></head><body><main><p>FLOW v2 · Awaiting approval</p>{section}</main><script src="/assets/image-lightbox.js?v={sha(ROOT/"assets/image-lightbox.js")[:12]}"></script></body></html>')
 
 def physiology_section(s,cfg):
  section=s.select_one('#physiology')
@@ -178,7 +221,7 @@ def ledger(cfg):
 def main():
  ap=argparse.ArgumentParser(description=__doc__)
  ap.add_argument('--check',action='store_true')
- ap.add_argument('--slugs',help='Comma-separated slugs; default all approved data')
+ ap.add_argument('--slugs',required=True,help='Explicit slugs required during v2 approval; render FLOW only')
  ap.add_argument('--wire',action='store_true')
  ap.add_argument('--save-batch',type=Path)
  args=ap.parse_args()
