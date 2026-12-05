@@ -1,25 +1,13 @@
 #!/usr/bin/env python3
-"""Reserve the hero share row's space before first paint (CLS fix, Nov 27 2026).
+"""Reserve option C's capability-dependent share block before first paint.
 
-assets/share-buttons.js is deferred, so its hero icon row arrived after the page
-had painted and pushed the hero text down (Cloudflare: CLS 0.44 on the calculators
-index, where the row sits under the title). This script writes an empty
-placeholder exactly where the script puts the row:
+An aria-hidden skeleton matches the actual label, native Share (when supported),
+Copy link, small app label and wrapping 44 px touch targets. A pre-paint capability
+class chooses the correct skeleton. The letter retains its custom anchor and
+palette. Finder uses contextual facility sharing instead of a hero block beneath
+its fixed map canvas. Covers public pages that load the shared share component.
 
-    <div class="rcm-share-slot" aria-hidden="true"></div>
-
-after every .hero-meta (or, with none, after the first <h1> / its .hero-tagline:
-the same anchors the script uses). A small <style> right after the first slot sizes it
-to the row's height: one line (44 px) on wider screens, two lines (96 px) on phones,
-where the row wraps. The script fills the slot instead of inserting a new element,
-so nothing moves.
-
-Covers guides/ and academy/ (pages that load share-buttons.js). Idempotent.
-
-  python3 patch_share_slot.py              # guides/ + academy/
-  python3 patch_share_slot.py --dry-run
-  python3 patch_share_slot.py --check      # exit 1 if any page needs a change
-  python3 patch_share_slot.py --guide calculators.html
+  python3 patch_share_slot.py [--dry-run | --check] [--guide filename.html]
 """
 import argparse
 import pathlib
@@ -27,19 +15,25 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-DIRS = ["guides", "academy", "journal-club", "downloads"]   # downloads/: the Handouts landing page (Dec 1 2026)
 MARK = "share-buttons"
-SLOT = '<div class="rcm-share-slot" aria-hidden="true"></div>'
-CSS = (
-    '<style id="rcm-share-slot-css">'
-    ".rcm-share-slot:empty{display:block;margin:12px 0 0;height:44px}"
-    "@media (max-width:540px){.rcm-share-slot:empty{height:96px}}"
-    "@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:96px}}"
-    ".rcm-share+.rcm-share-slot:empty{display:none}"
-    "@media print{.rcm-share-slot:empty{display:none}}"
-    "</style>"
-)
-OLD_SLOT = re.compile(r'\n?<div class="(?:rcm-share )?rcm-share-slot" aria-hidden="true"></div>')
+# The skeleton has the same flow dimensions as option C, including capability-dependent rows.
+DOT = '<i class="rcm-r-dot"></i>'
+RESERVE = ('<div class="rcm-r"><i class="rcm-r-label"></i><i class="rcm-r-primary"></i>'
+           '<i class="rcm-r-copy"></i><i class="rcm-r-or"></i><div class="rcm-r-row">' + DOT*4 +
+           '<i class="rcm-r-dot rcm-r-more"></i><span class="rcm-r-extra">' + DOT*3 +
+           '</span></div></div><!-- /RCM-SHARE-RESERVE -->')
+SLOT = '<div class="rcm-share-slot" aria-hidden="true">' + RESERVE + '</div>'
+CSS = ('<style id="rcm-share-slot-css">'
+       '.rcm-share-slot:not(.rcm-share){display:block;margin:12px 0 0}'
+       '.rcm-r{display:grid;gap:8px;width:100%}.rcm-r-label{height:14px;margin-bottom:4px}'
+       '.rcm-r-primary,.rcm-r-copy{height:44px}.rcm-r-primary,.rcm-r-more{display:none}'
+       '.rcm-r-or{height:16px;margin-top:4px}.rcm-r-row{display:flex;flex-wrap:wrap;gap:8px}'
+       '.rcm-r-dot{width:44px;height:44px;flex:none}.rcm-r-extra{display:contents}'
+       'html.rcm-can-share .rcm-r-primary,html.rcm-can-share .rcm-r-more{display:block}'
+       'html.rcm-can-share .rcm-r-extra{display:none}'
+       '@media print{.rcm-share-slot,.rcm-r{display:none!important}}</style>')
+BOOT = '<script id="rcm-share-capability">document.documentElement.classList.toggle("rcm-can-share",typeof navigator.share==="function");</script>'
+OLD_SLOT = re.compile(r'\n?<div class="(?:rcm-share )?rcm-share-slot" aria-hidden="true">(?:.*?<!-- /RCM-SHARE-RESERVE -->)?</div>',re.S)
 OLD_CSS = re.compile(r'<style id="rcm-share-slot-css">.*?</style>', re.S)
 HERO_META = re.compile(r'<(\w+)\b[^>]*\bclass="[^"]*(?<![\w-])hero-meta(?![\w-])[^"]*"[^>]*>')
 H1 = re.compile(r"<h1\b[^>]*>", re.I)
@@ -91,11 +85,24 @@ def anchors(text):
 
 
 def patch(text):
-    if 'id="why-free"' in text:
-        return text, "excluded-bespoke-page"
     if MARK not in text:
         return text, "no-share"
+    if 'id="lc-app"' in text:
+        new = OLD_SLOT.sub("", OLD_CSS.sub("", text))
+        new = re.sub(r'<script id="rcm-share-capability">.*?</script>\n?', "", new, flags=re.S)
+        return new, ("unchanged" if new == text else "patched")
+    if 'id="why-free"' in text:
+        original = text
+        # Preserve the letter's ID, anchor, typography and palette; reserve only the shared controls.
+        text = re.sub(r'(<div[^>]*id="letter-share"[^>]*>)(?:.*?<!-- /RCM-SHARE-RESERVE -->)?(</div>)(?:<style id="rcm-share-slot-css">.*?</style>)?', lambda m:m[1]+RESERVE+m[2]+CSS,text,count=1,flags=re.S)
+        text = re.sub(r'<script id="rcm-share-capability">.*?</script>\n?',"",text,flags=re.S)
+        new = text.replace('</head>',BOOT+'\n</head>',1)
+        return new, ("unchanged" if new == original else "patched")
     base = OLD_SLOT.sub("", OLD_CSS.sub("", text))
+    seen = []
+    base = re.sub(r'<script id="rcm-share-capability">.*?</script>\n?', lambda m: "" if seen else (seen.append(1) or BOOT+'\n'),base,flags=re.S)
+    if not seen:
+        base = base.replace('</head>',BOOT+'\n</head>',1)
     pts = anchors(base)
     if not pts:
         return text, "no-anchor"
@@ -115,9 +122,7 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--guide")
     a = ap.parse_args()
-    files = []
-    for d in DIRS:
-        files += sorted((ROOT / d).glob("*.html"))
+    files = sorted(p for p in ROOT.rglob("*.html") if p.relative_to(ROOT).parts[0] not in {".git","tools","docs","images","assets","data","brand","videos"})
     if a.guide:
         files = [ROOT / a.guide] if (ROOT / a.guide).is_file() else [f for f in files if f.name == a.guide]
     counts, odd = {}, []

@@ -2,6 +2,7 @@
 
 <html lang="en">
 <head>
+<script src="/assets/share-buttons.7b1a7381d9.js" defer></script>
 <!-- rc-theme-boot -->
 <style id="rc-text-size-css">
 html { --rc-text-scale: 1; }
@@ -31,7 +32,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj ikhqops iyzg0bx i8m9khe is3l4zz iab9jlx iv5cxiw cb3snsy jwvn5j4 jk902h8 j6z7rhe joa4zqd');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ikhqops iyzg0bx i8m9khe is3l4zz iab9jlx iv5cxiw cb3snsy joa4zqd jwvn5j4 jk902h8 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.e479ccb534.js" defer></script>
@@ -2032,6 +2033,7 @@ html[data-theme="dark"] .cap-card-tag{color:#5fc8d1;}
    themselves are never dimmed, so every section is fully legible whatever
    persona is active (Nov 24 2026). */
 </style>
+<script id="rcm-share-capability">document.documentElement.classList.toggle("rcm-can-share",typeof navigator.share==="function");</script>
 </head>
 <body class="calc-page">
 <header class="site-header">
@@ -2062,7 +2064,7 @@ html[data-theme="dark"] .cap-card-tag{color:#5fc8d1;}
 <div class="container">
 <div class="hero-tag">All specialties · Evidence-based · Free</div>
 <h1>Clinical Calculators <em>&amp; Tools</em></h1>
-<div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:44px}@media (max-width:540px){.rcm-share-slot:empty{height:96px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:96px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
+<div class="rcm-share-slot" aria-hidden="true"><div class="rcm-r"><i class="rcm-r-label"></i><i class="rcm-r-primary"></i><i class="rcm-r-copy"></i><i class="rcm-r-or"></i><div class="rcm-r-row"><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot rcm-r-more"></i><span class="rcm-r-extra"><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i></span></div></div><!-- /RCM-SHARE-RESERVE --></div><style id="rcm-share-slot-css">.rcm-share-slot:not(.rcm-share){display:block;margin:12px 0 0}.rcm-r{display:grid;gap:8px;width:100%}.rcm-r-label{height:14px;margin-bottom:4px}.rcm-r-primary,.rcm-r-copy{height:44px}.rcm-r-primary,.rcm-r-more{display:none}.rcm-r-or{height:16px;margin-top:4px}.rcm-r-row{display:flex;flex-wrap:wrap;gap:8px}.rcm-r-dot{width:44px;height:44px;flex:none}.rcm-r-extra{display:contents}html.rcm-can-share .rcm-r-primary,html.rcm-can-share .rcm-r-more{display:block}html.rcm-can-share .rcm-r-extra{display:none}@media print{.rcm-share-slot,.rcm-r{display:none!important}}</style>
 <p class="cv-purpose">Every clinical calculator in one place: <span id="cv-total">276</span> tools, each with its formula, evidence and references. Nothing you enter leaves your device.</p>
 <div class="cf-search-wrap cf-search-top cv-search" role="search"><svg class="cf-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="cf-search" class="cf-search" placeholder="Search calculators, e.g. eGFR, Kt/V, phosphate, ACR" autocomplete="off" aria-label="Search calculators"><kbd class="cv-kbd" aria-hidden="true">/</kbd><button type="button" class="cv-clear" aria-label="Clear search" hidden>×</button></div>
 <div class="cv-hero-row"><a class="cv-calculo" href="#calc-app"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/></svg>Get Calculo offline</a></div>
@@ -4547,7 +4549,6 @@ function calcMBD() {
 })();
 </script>
 <script src="../assets/clinician-lang-lock.js" defer></script>
-<script src="../assets/share-buttons.06a8246160.js" defer></script>
 <div class="cv-scrim" id="cv-scrim" hidden></div><div class="cv-sheet-scrim" id="cv-sheet-scrim" hidden></div><div class="cv-panel" id="cv-panel" role="dialog" aria-modal="true" aria-labelledby="cv-p-title" hidden><div class="cv-p-bar"><button type="button" class="cv-p-x" aria-label="Close">×</button><span class="cv-p-title" id="cv-p-title"></span><a class="cv-p-open" href="#" target="_top">Full page</a></div><div class="cv-p-load" aria-hidden="true"></div><iframe class="cv-p-frame" title="Calculator"></iframe></div>
 <script src="/assets/calc-index.78a9a84888.js" id="cv-index-js" defer></script>
 </body>

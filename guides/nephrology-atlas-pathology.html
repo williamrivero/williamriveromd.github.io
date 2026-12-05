@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/assets/share-buttons.7b1a7381d9.js" defer></script>
 <!-- rc-theme-boot -->
 <style id="rc-text-size-css">
 html { --rc-text-scale: 1; }
@@ -30,7 +31,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','il1g6qj i77p9bj jwvn5j4 j6z7rhe js9w7ak jds9a3y joa4zqd');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','il1g6qj i77p9bj joa4zqd jwvn5j4 j6z7rhe js9w7ak jds9a3y');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.e479ccb534.js" defer></script>
@@ -182,6 +183,7 @@ html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 
 @media (max-width:760px){.ash{padding:22px 16px 0}.ash-art{width:300px;right:-90px;opacity:.18}.ash-sub{font-size:15px}}
 @media print{.ash{background:none;color:#111;padding:0 0 8px}.ash h1,.ash-sub,.ash-crumb a{color:#111}.ash h1::after,.ash-art,.ash-sibs,.ash-note,.ash-chips{display:none}}
 </style>
+<script id="rcm-share-capability">document.documentElement.classList.toggle("rcm-can-share",typeof navigator.share==="function");</script>
 </head>
 <body>
 
@@ -195,7 +197,7 @@ html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 
   <div class="ash-in">
     <div class="ash-crumb"><a href="/atlas/">Nephrology Visual Atlas</a> › Biopsy Cases</div>
     <h1>Kidney biopsy <em>cases</em></h1>
-<div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:44px}@media (max-width:540px){.rcm-share-slot:empty{height:96px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:96px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
+<div class="rcm-share-slot" aria-hidden="true"><div class="rcm-r"><i class="rcm-r-label"></i><i class="rcm-r-primary"></i><i class="rcm-r-copy"></i><i class="rcm-r-or"></i><div class="rcm-r-row"><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot rcm-r-more"></i><span class="rcm-r-extra"><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i></span></div></div><!-- /RCM-SHARE-RESERVE --></div><style id="rcm-share-slot-css">.rcm-share-slot:not(.rcm-share){display:block;margin:12px 0 0}.rcm-r{display:grid;gap:8px;width:100%}.rcm-r-label{height:14px;margin-bottom:4px}.rcm-r-primary,.rcm-r-copy{height:44px}.rcm-r-primary,.rcm-r-more{display:none}.rcm-r-or{height:16px;margin-top:4px}.rcm-r-row{display:flex;flex-wrap:wrap;gap:8px}.rcm-r-dot{width:44px;height:44px;flex:none}.rcm-r-extra{display:contents}html.rcm-can-share .rcm-r-primary,html.rcm-can-share .rcm-r-more{display:block}html.rcm-can-share .rcm-r-extra{display:none}@media print{.rcm-share-slot,.rcm-r{display:none!important}}</style>
     <p class="ash-sub">48 real biopsy images from open-licensed sources: light microscopy, immunostains, immunofluorescence and electron microscopy. Read each slide yourself, then turn on the markers and the findings.</p>
     <ul class="ash-chips"><li><b>48</b>slides</li><li>Light, immunofluorescence, electron</li><li>Explore, flashcards, quiz</li></ul>
     <nav class="ash-sibs" aria-label="Atlas sections"><a href="/atlas/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</a><a href="/guides/nephrology-atlas-illustrations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m4 15 5-5 4 4 3-3 4 4"/></svg>Illustrations</a><a href="/guides/nephrology-atlas-3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>3D Models</a><a href="/guides/nephrology-atlas-pathology" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="8" r="2.6"/><circle cx="14" cy="16" r="3.4"/><circle cx="8" cy="9" r=".9"/><circle cx="14" cy="16" r="1"/></svg>Biopsy Cases</a><a href="/guides/nephrology-atlas-radiology"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.5 8.5a10 10 0 0 1 15 0z"/><path d="M12 20 9 9.5M12 20l3-10.5"/></svg>Radiology Cases</a><a href="/guides/nephrology-atlas-videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Video Lessons</a></nav>
@@ -325,8 +327,7 @@ var h=(location.hash||'').slice(1);show(C.some(function(c){return c.id===h;})?h:
 window.addEventListener('hashchange',function(){var id=(location.hash||'').slice(1);if(mode!=='quiz'&&C.some(function(c){return c.id===id;}))show(id,false);});
 })();
 </script>
-<script src="../assets/guide-rail.fc5649b680.js" defer></script>
+<script src="../assets/guide-rail.2bf8f56dad.js" defer></script>
 <script src="/assets/atlas-tools.730e3964db.js" defer></script>
-<script src="../assets/share-buttons.06a8246160.js" defer></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/assets/share-buttons.7b1a7381d9.js" defer></script>
 <!-- rc-theme-boot -->
 <style id="rc-text-size-css">
 html { --rc-text-scale: 1; }
@@ -30,7 +31,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj id7ospe idofx5w jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jx0cflf j15110s jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj id7ospe idofx5w joa4zqd jwvn5j4 j6z7rhe js9w7ak j2mnnv0 jx0cflf j15110s jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.e479ccb534.js" defer></script>
@@ -2199,6 +2200,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- /SCHOLA-HEAD -->
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
+<script id="rcm-share-capability">document.documentElement.classList.toggle("rcm-can-share",typeof navigator.share==="function");</script>
 </head>
 
 <body class="physician-mode single-mode" data-course="an">
@@ -2223,7 +2225,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 <span><strong>Audience:</strong> Practicing nephrologists &middot; senior nephrology fellows &middot; internists who share longitudinal kidney care in the clinic, ward, ICU, dialysis unit, and home</span>
 <span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT14M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~14 min</time></span>
 </div>
-<div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:44px}@media (max-width:540px){.rcm-share-slot:empty{height:96px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:96px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
+<div class="rcm-share-slot" aria-hidden="true"><div class="rcm-r"><i class="rcm-r-label"></i><i class="rcm-r-primary"></i><i class="rcm-r-copy"></i><i class="rcm-r-or"></i><div class="rcm-r-row"><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot rcm-r-more"></i><span class="rcm-r-extra"><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i></span></div></div><!-- /RCM-SHARE-RESERVE --></div><style id="rcm-share-slot-css">.rcm-share-slot:not(.rcm-share){display:block;margin:12px 0 0}.rcm-r{display:grid;gap:8px;width:100%}.rcm-r-label{height:14px;margin-bottom:4px}.rcm-r-primary,.rcm-r-copy{height:44px}.rcm-r-primary,.rcm-r-more{display:none}.rcm-r-or{height:16px;margin-top:4px}.rcm-r-row{display:flex;flex-wrap:wrap;gap:8px}.rcm-r-dot{width:44px;height:44px;flex:none}.rcm-r-extra{display:contents}html.rcm-can-share .rcm-r-primary,html.rcm-can-share .rcm-r-more{display:block}html.rcm-can-share .rcm-r-extra{display:none}@media print{.rcm-share-slot,.rcm-r{display:none!important}}</style>
       </div><!-- /.hero-copy -->
       <figure class="hero-figure">
         <div class="hero-vignette vtrim" style="--vt:1.146">
@@ -2862,8 +2864,7 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 </script>
 <script src="../assets/tech-course.js" defer></script>
 <script src="../assets/image-lightbox.js" defer></script>
-<script src="../assets/share-buttons.06a8246160.js" defer></script>
-<script src="../assets/guide-rail.fc5649b680.js" defer></script>
+<script src="../assets/guide-rail.2bf8f56dad.js" defer></script>
 <script type="application/json" id="rcm-updates">{"hub":true,"modules":{"attending-nephrologist-06-electrolyte-emergencies.html":["2026-11-27"]}}</script>
 <script src="../assets/academy-updates.d2542e69b3.js" defer></script>
 <script type="application/json" id="rcm-study-modules">{"track": "attending-nephrologist", "name": "Attending Nephrologist", "store": "rcm-course-an-progress", "exam": true, "modules": [["01", "Taking attending responsibility", "attending-nephrologist-01-taking-responsibility.html", 1, 0], ["02", "The renal consultation and diagnostic dataset", "attending-nephrologist-02-consultation-dataset.html", 1, 0], ["03", "Consultant communication and coverage", "attending-nephrologist-03-communication-and-coverage.html", 1, 0], ["04", "Consent, prescribing and medication reconciliation", "attending-nephrologist-04-consent-and-reconciliation.html", 1, 0], ["05", "Acute kidney injury and post-AKI care", "attending-nephrologist-05-aki-and-post-aki-care.html", 1, 0], ["06", "Potassium, sodium and acid-base emergencies", "attending-nephrologist-06-electrolyte-emergencies.html", 1, 0], ["07", "Acute kidney replacement and ICU consultation", "attending-nephrologist-07-acute-krt-icu.html", 1, 0], ["08", "CRRT delivery, special indications and stopping", "attending-nephrologist-08-crrt-delivery.html", 1, 0], ["09", "CKD staging, progression and risk reduction", "attending-nephrologist-09-ckd-progression.html", 1, 0], ["10", "CKD complications and multidisciplinary review", "attending-nephrologist-10-ckd-complications.html", 1, 0], ["11", "Glomerular disease and kidney biopsy decisions", "attending-nephrologist-11-glomerular-disease-biopsy.html", 1, 0], ["12", "Tubulointerstitial, vascular and inherited disease", "attending-nephrologist-12-tubulointerstitial-vascular-inherited.html", 1, 0], ["13", "Kidney failure planning and dialysis initiation", "attending-nephrologist-13-kidney-failure-planning.html", 1, 0], ["14", "Maintenance HD prescription and delivered adequacy", "attending-nephrologist-14-hd-prescription-adequacy.html", 1, 0], ["15", "HD emergencies and consultant escalation", "attending-nephrologist-15-hd-emergencies.html", 1, 0], ["16", "HD access and infection prevention", "attending-nephrologist-16-vascular-access-infection.html", 1, 0], ["17", "Peritoneal dialysis prescription and home follow-up", "attending-nephrologist-17-pd-prescription.html", 1, 0], ["18", "PD peritonitis and mechanical complications", "attending-nephrologist-18-pd-peritonitis.html", 1, 0], ["19", "Kidney transplantation referral and shared care", "attending-nephrologist-19-transplant-referral.html", 1, 0], ["20", "Conservative kidney management and serious illness", "attending-nephrologist-20-conservative-care.html", 1, 0], ["21", "PhilHealth documentation and ethical claims", "attending-nephrologist-21-philhealth-claims.html", 1, 0], ["22", "Disasters, outbreaks and service continuity", "attending-nephrologist-22-disasters-continuity.html", 1, 0], ["23", "Supervision, evidence appraisal and quality improvement", "attending-nephrologist-23-supervision-qi.html", 1, 0], ["24", "Integrated attending capstone", "attending-nephrologist-24-capstone.html", 1, 0]]}</script>

@@ -43,6 +43,9 @@ changed = []
 
 
 def write(p, data):
+    if p.suffix == ".html" and isinstance(data, str):
+        from patch_share_buttons import prepare_document
+        data = prepare_document(data)
     data = data.encode("utf-8") if isinstance(data, str) else data
     if p.exists() and p.read_bytes() == data:
         return
@@ -357,6 +360,8 @@ def main():
         f = ROOT / p.lstrip("/")
         if f.is_file():
             b = f.read_bytes(); files[p] = (hashlib.sha1(b).hexdigest()[:12], len(b))
+    from patch_share_buttons import prepare_document
+    t = prepare_document(t)
     b = t.encode("utf-8"); files["/guides/nephrology-atlas-illustrations"] = (hashlib.sha1(b).hexdigest()[:12], len(b))
     for w in sorted(set(items.values())):
         add("/" + w.replace("../", "").split("?")[0])  # ?v= cache-busting query: the file is the same path

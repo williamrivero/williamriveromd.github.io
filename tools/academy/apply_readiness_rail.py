@@ -14,6 +14,7 @@ the sitemap workflow runs it after patch_guide_rail.py.
     python3 tools/academy/apply_readiness_rail.py
 """
 import re
+import hashlib
 import sys
 from pathlib import Path
 
@@ -28,11 +29,11 @@ DISPLAY_CSS = ('<style id="rl-rail-display">body.rl-display-mode .rcm-rail,body.
 
 
 def rail_tag():
-    files = sorted(ROOT.glob("assets/guide-rail.*.js"))
-    files = [f for f in files if re.fullmatch(r"guide-rail\.[0-9a-f]{10}\.js", f.name)]
-    if len(files) != 1:
-        sys.exit(f"apply_readiness_rail: expected one assets/guide-rail.<hash>.js, found {len(files)}; run patch_guide_rail.py")
-    return f'<script src="../assets/{files[0].name}" defer></script>'
+    # Recent older fingerprints may be retained for saved pages; select by the source hash.
+    name = "guide-rail." + hashlib.sha1((ROOT / "assets/guide-rail.js").read_bytes()).hexdigest()[:10] + ".js"
+    if not (ROOT / "assets" / name).exists():
+        sys.exit("apply_readiness_rail: current rail fingerprint is missing; run patch_guide_rail.py")
+    return f'<script src="../assets/{name}" defer></script>'
 
 
 def main(argv=None):

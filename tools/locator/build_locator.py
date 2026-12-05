@@ -22,6 +22,7 @@ sys.path.insert(0, str(REPO / "tools" / "academy" / "explainers"))
 sys.path.insert(0, str(REPO))
 import build_watch_pages as bw  # noqa: E402  (site shell)
 import explainer_embed as xe
+from tools.asset_retention import prune_asset, may_prune
 
 SITE = "https://renalcarematters.com"
 URL = f"{SITE}/kidney-care/"
@@ -116,11 +117,11 @@ def fingerprint(src: Path, check: bool, prune=True):
     b = src.read_bytes()
     name = f"{src.stem}.{hashlib.sha1(b).hexdigest()[:10]}{src.suffix}"
     stale = not (ASSETS / name).exists() or prune and any(
-        p.name != name for p in ASSETS.glob(f"{src.stem}.*{src.suffix}") if re.fullmatch(rf"{src.stem}\.[0-9a-f]{{10}}\{src.suffix}", p.name))
+        p.name != name and may_prune(p) for p in ASSETS.glob(f"{src.stem}.*{src.suffix}") if re.fullmatch(rf"{src.stem}\.[0-9a-f]{{10}}\{src.suffix}", p.name))
     if not check:
         for p in ASSETS.glob(f"{src.stem}.*{src.suffix}"):
             if prune and re.fullmatch(rf"{src.stem}\.[0-9a-f]{{10}}\{src.suffix}", p.name) and p.name != name:
-                p.unlink()
+                prune_asset(p)
         (ASSETS / name).write_bytes(b)
     return name, stale
 

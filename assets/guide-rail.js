@@ -91,7 +91,6 @@
     '.rcm-pane li.rcm-hit,.rcm-pane dt.rcm-hit,.rcm-pane dt.rcm-hit+dd{background:rgba(197,90,17,.14);}',
     '.rcm-pane a{color:var(--teal,#1A6B72);word-break:break-word;}',
     '.rcm-pane > div{padding:0!important;}',
-    '.rcm-pane .rcm-share-grid{grid-template-columns:1fr 1fr;}',
     '.rcm-pane ol.rcm-toc{list-style:none;padding:0!important;}',
     '.rcm-pane ol.rcm-toc li{margin:0 0 3px;padding:0;}',
     '.rcm-pane ol.rcm-toc a{display:block;padding:4px 6px;border-radius:6px;color:var(--text-mid,#3d4a5c);text-decoration:none;}',

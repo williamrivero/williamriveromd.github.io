@@ -309,7 +309,7 @@ FOOT = '<footer class="w-foot">&copy; 2026 renalcarematters.com &middot; <a href
 
 
 def shell(rel: str, meta: str, css: str, body: str, tail: str = "") -> str:
-    return f"""<!DOCTYPE html>
+    page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 {theme_block(rel)}<meta charset="utf-8">
@@ -333,6 +333,9 @@ def shell(rel: str, meta: str, css: str, body: str, tail: str = "") -> str:
 </body>
 </html>
 """
+
+    from patch_share_buttons import prepare_document
+    return prepare_document(page)
 
 
 SHARE_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/>'

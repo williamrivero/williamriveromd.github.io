@@ -62,6 +62,8 @@ def current(name):
         # copy whose name is the hash of the unhashed source, else the one the Academy pages and Listen bundle name most
         src = ASSETS / (name + ".js")
         want = f"{name}.{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}.js" if src.exists() else None
+        if name == "guide-rail" and src.exists():
+            want = f"{name}.{hashlib.sha1(src.read_bytes()).hexdigest()[:10]}.js"
         if want in hits:
             hits = [want]
         else:

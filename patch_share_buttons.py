@@ -1,42 +1,19 @@
 #!/usr/bin/env python3
-"""
-patch_share_buttons.py — renalcarematters.com
+"""Install the universal option C Share first component and its current fingerprint.
 
-Installs the journal-style share bar (`assets/share-buttons.js`) on every
-content guide. Guides load it with a single deferred <script> tag placed just
-before the final </body>:
-
-    <script src="../assets/share-buttons.js" defer></script>
-
-The script renders, at load time:
-  - a compact icon row (Facebook, X, LinkedIn, Bluesky, WhatsApp, Viber on
-    all devices, Email, plus the phone's own share sheet) under the hero
-    byline (.hero-meta), and
-  - a labeled icon row and URL / Copy field where the guide content ends (before the
-    glossary, else the references accordion, else the signature card).
-
-All markup and styles come from the JS (scoped .rcm-share classes), so nothing
-is written into the guide body and patch_master_css.py never clobbers it.
-
-Eligibility is the same as the floating Symptom-Checker widget (narrative
-guides only — no index, calculators, interpreter/atlas tools, or printable
-logs); the rule set is imported from patch_symptom_widget.py so the two stay
-in lockstep.
-
-Fingerprints the source and repoints existing tags throughout the site.
-Idempotent: a page with the current fingerprint is skipped. Inserts before
-the **last** </body> so JS print-popup strings ('</body></html>') are never
-touched.
-
-Usage:
-    python3 patch_share_buttons.py
-    python3 patch_share_buttons.py --dry-run
-    python3 patch_share_buttons.py --report          # list coverage, no writes
-    python3 patch_share_buttons.py --guide igan-guide.html
+Native-capable browsers: one teal Share primary, neutral Copy link, four app
+shortcuts and expandable More. Without native sharing: Copy link and all seven
+apps. The same renderer serves page blocks, contextual links and rail drawers.
+prepare_document() lets generators retain the tag and flow reservation before
+calculating offline content hashes. --report audits all covered public families;
+--dry-run previews changes, and --guide targets a guide. No page-specific share
+markup or network logic should be authored outside assets/share-buttons.js.
 """
 
 import argparse
 import hashlib
+from functools import lru_cache
+from tools.asset_retention import prune_asset
 import re
 from pathlib import Path
 
@@ -55,6 +32,7 @@ MARK = "assets/share-buttons"
 SRC_RE = re.compile(r'(?P<prefix>(?:\.\./|/)?assets/)share-buttons(?:\.[0-9a-f]{10})?\.js(?:\?[^"\s<>]*)?')
 
 
+@lru_cache(maxsize=1)
 def asset_name() -> str:
     raw = (Path(__file__).resolve().parent / "assets/share-buttons.js").read_bytes()
     return f"share-buttons.{hashlib.sha1(raw).hexdigest()[:10]}.js"
@@ -66,7 +44,7 @@ def fingerprint(root: Path, dry_run: bool) -> str:
         (root / "assets" / name).write_bytes((root / "assets/share-buttons.js").read_bytes())
         for old in (root / "assets").glob("share-buttons.*.js"):
             if old.name != name and re.fullmatch(r"share-buttons\.[0-9a-f]{10}\.js", old.name):
-                old.unlink()
+                prune_asset(old)
     worker = root / "drugs/sw.js"
     if worker.exists():
         old = worker.read_text(encoding="utf-8")
@@ -80,25 +58,53 @@ def fingerprint(root: Path, dry_run: bool) -> str:
     return name
 
 
+def prepare_document(text: str, reserve: bool = True) -> str:
+    """Shared generator hook: current tag first in head, plus capability-sized flow reservation."""
+    head = re.search(r'<head\b[^>]*>', text, re.I)
+    if not head:
+        return text
+    text = re.sub(r'<script\b[^>]*\bsrc="[^"<>]*assets/share-buttons(?:\.[0-9a-f]{10})?\.js(?:\?[^"<>]*)?"[^>]*></script>\n?', "", text)
+    head = re.search(r'<head\b[^>]*>', text, re.I)
+    tag = '<script src="/assets/' + asset_name() + '" defer></script>'
+    text = text[:head.end()] + "\n" + tag + text[head.end():]
+    if "assets/why-free-letter." in text:
+        for ext in ("css", "js"):
+            source = Path(__file__).resolve().parent / "assets" / ("why-free-letter." + ext)
+            version = hashlib.sha1(source.read_bytes()).hexdigest()[:10]
+            text = re.sub(r"(assets/why-free-letter\." + ext + r")(?:\?v=[^\"<>\s]+)?", lambda m: m[1] + "?v=" + version, text)
+    if reserve:
+        from patch_share_slot import patch
+        text, _ = patch(text)
+    return text
+
+
 def patch_guide(path: Path, dry_run: bool) -> str:
-    text = path.read_text(encoding="utf-8")
-    if SRC_RE.search(text):
-        new = SRC_RE.sub(lambda m: m['prefix'] + asset_name(), text)
-        seen = []
-        tag_re = re.compile(r'<script\b[^>]*\bsrc="[^"<>]*assets/share-buttons\.[0-9a-f]{10}\.js"[^>]*></script>')
-        new = tag_re.sub(lambda m: "" if seen else (seen.append(1) or m[0]), new)
-        if new == text:
-            return "unchanged (already installed)"
-        if not dry_run:
-            path.write_text(new, encoding="utf-8")
-        return "✓ updated fingerprint"
-    idx = text.rfind("</body>")
-    if idx == -1:
-        return "⚠ no </body> — skipped"
-    text = text[:idx] + TAG + "\n" + text[idx:]
+    old = path.read_text(encoding="utf-8")
+    new = prepare_document(old)
+    if new == old:
+        return "unchanged (already installed)"
     if not dry_run:
-        path.write_text(text, encoding="utf-8")
-    return "✓ installed"
+        path.write_text(new, encoding="utf-8")
+    return "✓ shared component installed/refreshed"
+
+
+PUBLIC_DIRS = {"guides", "academy", "journal-club", "paratus", "drugs", "atlas", "watch", "downloads", "kidney-care"}
+LEGACY_RE = re.compile(r'xpl-share|vi-share|vlb-share|w-share-link|data-letter-share|data-act="share"|navigator\.share|sharer\.php|share-offsite')
+
+
+def page_covered(path: Path, root: Path, text: str) -> bool:
+    rel = path.relative_to(root)
+    if rel.parts[0] in {".git", "tools", "docs", "images", "assets", "data", "brand", "videos"}:
+        return False
+    if not re.search(r'<head\b', text, re.I) or 'http-equiv="refresh"' in text.lower():
+        return False
+    if SRC_RE.search(text) or LEGACY_RE.search(text):
+        return True
+    if rel.as_posix() == "index.html":
+        return True
+    if rel.parts[0] in PUBLIC_DIRS and (path.name == "index.html" or rel.parts[0] in {"academy", "paratus", "atlas", "watch"}):
+        return not re.search(r'(?:-draft|offline| 2)\.html$',path.name)
+    return rel.parts[0] == "guides" and eligible(path.name)
 
 
 def main() -> None:
@@ -116,13 +122,11 @@ def main() -> None:
     if args.guide:
         files = [guides_dir / args.guide]
     else:
-        files = sorted(set(p for p in guides_dir.glob("*.html") if eligible(p.name)) |
-                       set(p for p in root.rglob("*.html")
-                           if ".git" not in p.parts and SRC_RE.search(p.read_text(encoding="utf-8"))))
+        files = sorted(p for p in root.rglob("*.html") if page_covered(p, root, p.read_text(encoding="utf-8")))
 
     if args.report:
         missing = [p.name for p in files if f"assets/{name}" not in p.read_text(encoding="utf-8")]
-        print(f"{len(files) - len(missing)}/{len(files)} eligible guides have the share bar.")
+        print(f"{len(files) - len(missing)}/{len(files)} covered pages have the current shared component.")
         for name in missing:
             print(f"  missing: {name}")
         return

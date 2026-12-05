@@ -1,19 +1,10 @@
 /*!
- * share-buttons.js — renalcarematters.com
- * Share bar for every content guide (journal-style, like NEJM / KDIGO / ASN).
- *
- *  - Compact icon row placed under the hero byline (.hero-meta), or under the
- *    first <h1> when a guide has no byline.
- *  - Labeled "Share this guide" panel where the guide content ends (before the
- *    glossary, else the references accordion, else the signature card).
- *
- * Networks: Facebook, X, LinkedIn, Bluesky, WhatsApp, Viber (all devices; desktop also copies the link), Email, Copy link, plus the system share sheet where
- * the browser supports it (most phones).
- * Shares the page's canonical URL. Styles are injected here (scoped .rcm-share
- * classes) so patch_master_css.py never touches them. Hidden in print.
- * Under both labeled grids: a "Report a correction" email link (subject and
- * body prefilled with the page title and URL) to admin@renalcarematters.com.
- * Installed on guides by patch_share_buttons.py. Icon paths: Simple Icons (CC0).
+ * Universal Share first component — option C, approved Dec 5, 2026.
+ * One native Share primary, Copy link, four app shortcuts and expandable More;
+ * without native sharing: Copy link and all seven apps. Shared across pages,
+ * contextual links, generated app copies, and rail drawers. Never fixed-position.
+ * Source only: patch_share_buttons.py fingerprints and installs this file.
+ * Network icon paths: Simple Icons (CC0).
  */
 (function () {
   'use strict';
@@ -34,62 +25,82 @@
       : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="' + d + '"/></svg>';
   };
   var MAIL = svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', true);
-  var LINK = svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>', true);
+  var LINK = svg('<path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/>', true);
   var MORE = svg('<path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>', true);
   var FLAG = svg('<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>', true);
   var CHECK = svg('<path d="m5 12 5 5 9-10"/>', true);
 
+
+  var DOTS = svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', true);
   function meta(sel) { var m = document.querySelector(sel); return m ? (m.getAttribute('content') || m.getAttribute('href') || '') : ''; }
-  var url = meta('link[rel="canonical"]') || (location.origin + location.pathname);
+  var url = meta('link[rel="canonical"]') || new URL(location.pathname, 'https://renalcarematters.com/').href;
   var title = (meta('meta[property="og:title"]') || document.title || '').replace(/\s+/g, ' ').trim();
-  var eu = encodeURIComponent(url), et = encodeURIComponent(title);
+  var text = meta('meta[name="description"]') || title;
+  var nativeShare = typeof navigator.share === 'function';
   var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-
-  var NETS = [
-    { k: 'facebook', n: 'Facebook', c: '#1565D8', h: 'https://www.facebook.com/sharer/sharer.php?u=' + eu },
-    { k: 'x', n: 'X', c: '#000000', h: 'https://x.com/intent/post?url=' + eu + '&text=' + et },
-    { k: 'linkedin', n: 'LinkedIn', c: '#0A66C2', h: 'https://www.linkedin.com/sharing/share-offsite/?url=' + eu },
-    { k: 'bluesky', n: 'Bluesky', c: '#0066CC', h: 'https://bsky.app/intent/compose?text=' + encodeURIComponent(title + ' ' + url) },
-    { k: 'whatsapp', n: 'WhatsApp', c: '#157A3E', h: 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url) },
-    { k: 'viber', n: 'Viber', c: '#5E4BD8', h: 'viber://forward?text=' + encodeURIComponent(title + ' ' + url), app: true },
-    { k: 'email', n: 'Email', c: '#1F3864', h: 'mailto:?subject=' + et + '&body=' + encodeURIComponent(title + '\n\n' + url), app: true, icon: MAIL }
-  ];
-
+  var serial = 0;
+  function escapeHTML(value) { return String(value || '').replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function payload(options) {
+    var value = typeof options === 'function' ? options() : options;
+    if (!value && /\/custom-curriculum(?:\.html)?$/.test(location.pathname) && location.hash) {
+      var heading = document.querySelector('#cc-app h1');
+      value = {url:location.href,title:heading ? heading.textContent : title};
+    }
+    if (!value && /\/drugs\/interactions(?:\.html)?$/.test(location.pathname) && /[?&](?:d|k)=/.test(location.search)) value = {url:location.href};
+    value = value || {};
+    return { title: value.title || title, text: value.text || value.title || text, url: value.url ? new URL(value.url, url).href : url };
+  }
+  function networks(data) {
+    var eu = encodeURIComponent(data.url), et = encodeURIComponent(data.title), both = encodeURIComponent(data.title + ' ' + data.url);
+    return [
+      {k:'facebook',n:'Facebook',c:'#1565D8',h:'https://www.facebook.com/sharer/sharer.php?u='+eu},
+      {k:'whatsapp',n:'WhatsApp',c:'#157A3E',h:'https://wa.me/?text='+both},
+      {k:'viber',n:'Viber',c:'#5E4BD8',h:'viber://forward?text='+both,app:true},
+      {k:'email',n:'Email',c:'#1F3864',h:'mailto:?subject='+et+'&body='+encodeURIComponent(data.title+'\n\n'+data.url),app:true,icon:MAIL},
+      {k:'x',n:'X',c:'#000000',h:'https://x.com/intent/post?url='+eu+'&text='+et},
+      {k:'linkedin',n:'LinkedIn',c:'#0A66C2',h:'https://www.linkedin.com/sharing/share-offsite/?url='+eu},
+      {k:'bluesky',n:'Bluesky',c:'#0066CC',h:'https://bsky.app/intent/compose?text='+both}
+    ];
+  }
   var CSS = [
-    '.rcm-share{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 0;}',
-    '.rcm-share-lbl{font:700 .68rem/1 Inter,Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted,var(--muted,#5b6678));margin-right:4px;}',
-    '.rcm-share-btn,.rcm-share-btn:visited{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--border,#d8dee8);background:var(--card,var(--soft,var(--white,#f4f6f9)));color:var(--text-muted,var(--muted,#5b6678))!important;cursor:pointer;padding:12px;text-decoration:none!important;position:relative;transition:color .15s,border-color .15s;}',
-    '.rcm-share-btn svg{width:18px;height:18px;flex:none;}',
-    '.rcm-share-btn:hover,.rcm-share-btn:focus-visible{border-color:var(--rcm-c);color:var(--rcm-c)!important;}',
-    '.rcm-share-btn:focus-visible,.rcm-share-copy:focus-visible,.rcm-share-url:focus-visible{outline:2px solid var(--teal,#1a6b72);outline-offset:3px;}',
-    '.rcm-share-btn[data-tip]::after,.rcm-share-tip{position:absolute;z-index:5;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--text,#1e2a38);color:var(--bg,#fff);font:600 .75rem/1.3 Manrope,system-ui,sans-serif;padding:5px 8px;border-radius:5px;white-space:nowrap;pointer-events:none;}',
-    '.rcm-share-btn[data-tip]::after{content:attr(data-tip);visibility:hidden;}',
-    '.rcm-share-tip{position:fixed;top:auto;bottom:24px;max-width:calc(100vw - 32px);white-space:normal;}',
-    '.rcm-share-btn[data-tip]:hover::after,.rcm-share-btn[data-tip]:focus-visible::after{visibility:visible;}',
-    '.rcm-share-panel{box-sizing:border-box;max-width:860px;margin:28px auto 8px;padding:0 20px;}',
-    '.rcm-share-panel h2{font:700 .68rem/1.2 Inter,Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted,var(--muted,#5b6678));margin:0 0 12px;}',
-    '.rcm-share-grid{display:block;min-width:0;}',
-    '.rcm-share-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}',
-    '.rcm-share-link{display:flex;align-items:center;gap:8px;margin-top:12px;min-width:0;}',
-    '.rcm-share-url{box-sizing:border-box;display:block;flex:1 1 0;width:0;min-width:0;height:44px;padding:10px 12px;border:1px solid var(--border,#d8dee8);border-radius:6px;background:var(--card,var(--soft,var(--white,#f4f6f9)));color:var(--text-mid,var(--text,#3c4a5e));font:400 16px/1.4 Manrope,Inter,system-ui,sans-serif;text-overflow:ellipsis;}',
-    '.rcm-share-copy{box-sizing:border-box;display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;min-width:100px;min-height:44px;padding:10px 12px;border:1px solid var(--teal,#1a6b72);border-radius:6px;background:var(--teal,#1a6b72);color:var(--bg,#fff);font:700 .85rem/1.3 Manrope,Inter,system-ui,sans-serif;cursor:pointer;}',
-    '.rcm-share-copy svg{width:16px;height:16px;flex:none;}',
+    '.rcm-share,.rcm-share-panel,.rcm-share-grid,.rcm-share-mount{box-sizing:border-box;min-width:0;}',
+    '.rcm-share{display:block;margin:12px 0 0;}',
+    '.rcm-share-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:8px;width:100%;font-family:Manrope,Inter,system-ui,sans-serif;}',
+    '.rcm-share-grid [hidden]{display:none!important;}',
+    '.rcm-share-grid .rcm-share-lbl{display:block;font:700 11px/14px Inter,Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:inherit;opacity:.75;margin:0 0 4px;}',
+    '.rcm-share-grid .rcm-share-primary,.rcm-share-grid .rcm-share-copy{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0;padding:10px 14px;border:1px solid var(--border,#d8dee8);border-radius:6px;background:var(--card,var(--soft,var(--white,#f4f6f9)));color:var(--text,#1e2a38);font:700 14px/22px Manrope,Inter,system-ui,sans-serif;letter-spacing:normal;text-transform:none;cursor:pointer;}',
+    '.rcm-share-grid .rcm-share-primary{background:var(--teal,#1a6b72);border-color:var(--teal,#1a6b72);color:var(--rcm-share-on-teal,#fff);}',
+    '.rcm-share-grid .rcm-share-copy svg{color:var(--teal,#1a6b72);}',
+    '.rcm-share-grid .rcm-share-primary svg,.rcm-share-grid .rcm-share-copy svg{width:18px;height:18px;flex:none;}',
+    '.rcm-share-grid .rcm-share-or{font:500 12px/16px Manrope,Inter,system-ui,sans-serif;color:inherit;opacity:.75;margin:4px 0 0;}',
+    '.rcm-share-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;}',
+    '.rcm-share-row .rcm-share-btn,.rcm-share-row .rcm-share-btn:visited{box-sizing:border-box;position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:4px;border:0;border-radius:50%;background:transparent;color:var(--text-muted,var(--muted,#5b6678))!important;text-decoration:none!important;cursor:pointer;box-shadow:none;}',
+    '.rcm-share-btn::before{content:"";position:absolute;inset:4px;border:1px solid var(--border,#d8dee8);border-radius:50%;background:var(--card,var(--soft,var(--white,#f4f6f9)));transition:border-color .15s;}',
+    '.rcm-share-btn svg{position:relative;width:16px;height:16px;flex:none;}',
+    '.rcm-share-row .rcm-share-btn:hover,.rcm-share-row .rcm-share-btn:focus-visible{color:var(--rcm-c,var(--teal,#1a6b72))!important;}',
+    '.rcm-share-btn:hover::before,.rcm-share-btn:focus-visible::before{border-color:var(--rcm-c,var(--teal,#1a6b72));}',
+    '.rcm-share-grid :is(button,a):focus-visible{outline:2px solid var(--teal,#1a6b72);outline-offset:2px;}',
+    '.rcm-share-btn[data-tip]::after{content:attr(data-tip);position:absolute;z-index:5;top:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:5px 7px;border-radius:5px;background:var(--text,#1e2a38);color:var(--bg,#fff);font:600 12px/16px Manrope,system-ui,sans-serif;white-space:nowrap;pointer-events:none;visibility:hidden;}',
+    '.rcm-share-btn:hover::after,.rcm-share-btn:focus-visible::after{visibility:visible;}',
+    '.rcm-share-row .rcm-share-extra{display:contents;}',
     '.rcm-share-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}',
-    'html[data-theme="dark"] .rcm-share-btn,body.dark-mode .rcm-share-btn{background:var(--card,var(--soft,#1b2636));border-color:var(--border,#3b485c);color:var(--text-muted,var(--muted,#c2cbd8))!important;}',
+    '.rcm-share-panel{max-width:860px;margin:28px auto 8px;padding:0 20px;}',
+    '.rcm-share-mount{display:block;flex:1 0 100%;width:100%;margin:8px 0;}',
+    'html[data-theme="dark"] .rcm-share-grid,body.dark-mode .rcm-share-grid{--rcm-share-surface:var(--card,var(--soft,#1b2636));}',
+    'html[data-theme="dark"] .rcm-share-btn::before,body.dark-mode .rcm-share-btn::before{background:var(--rcm-share-surface);border-color:var(--border,#3b485c);}',
     'html[data-theme="dark"] .rcm-share-btn[data-net="x"],body.dark-mode .rcm-share-btn[data-net="x"]{--rcm-c:#f2f5fa!important;}',
-    'html[data-theme="dark"] .rcm-share-btn:hover,html[data-theme="dark"] .rcm-share-btn:focus-visible,body.dark-mode .rcm-share-btn:hover,body.dark-mode .rcm-share-btn:focus-visible{border-color:var(--rcm-c);color:var(--rcm-c)!important;}',
-    '@media(prefers-reduced-motion:reduce){.rcm-share-btn{transition:none;}}',
-    'html[data-shade="epaper"] .rcm-share-btn{transition:none;}',
+    'html[data-theme="dark"] .rcm-share-primary,body.dark-mode .rcm-share-primary{color:#0b1220;}',
+    'html[data-theme="dark"] .rcm-share-copy,body.dark-mode .rcm-share-copy{background:var(--rcm-share-surface);color:var(--text,#e6ecf5);}',
+    '#vid-lb .rcm-share-grid{color:var(--text,#e6ecf5);--card:#1b2636;--text:#e6ecf5;--text-muted:#bbc6d6;--border:#3b485c;--teal:#8fd3d8;--bg:#111827;--rcm-share-on-teal:#0b1220;}',
+    '@media(prefers-reduced-motion:reduce){.rcm-share-btn::before{transition:none;}}',
+    'html[data-shade="epaper"] .rcm-share-btn::before{transition:none;}',
     '.rcm-report{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:12px 0 0;font:500 .9rem/1.45 Manrope,Inter,system-ui,sans-serif;color:var(--text-mid,#3c4a5e);}',
     '.rcm-report svg{width:16px;height:16px;flex:none;color:#b45309;}',
     '.rcm-report a{color:#1a5a8a;font-weight:700;text-decoration:underline;text-underline-offset:2px;}',
-    '.rcm-report a:hover,.rcm-report a:focus-visible{color:#0e4a50;}',
     'html[data-theme="dark"] .rcm-report,body.dark-mode .rcm-report{color:#c9d3e1;}',
-    'html[data-theme="dark"] .rcm-report svg,body.dark-mode .rcm-report svg{color:#f5b971;}',
     'html[data-theme="dark"] .rcm-report a,body.dark-mode .rcm-report a{color:#9cc8f0;}',
-    '@media print{.rcm-report,.rcm-share,.rcm-share-panel{display:none!important;}}'
+    '@media print{.rcm-report,.rcm-share,.rcm-share-panel,.rcm-share-mount,.rcm-share-grid{display:none!important;}}'
   ].join('\n');
-
   function langSpans(map) {
     // Mirror the guide's 4-language pattern; show whichever language is active now.
     var active = 'en';
@@ -109,78 +120,57 @@
     if (!win) window.open(href, '_blank', 'noopener');
   }
 
-  function copy(btn, msg) {
-    msg = msg || 'Link copied';
-    var root = btn.closest('.rcm-share-grid') || btn.closest('.rcm-share');
-    var live = root && root.querySelector('[aria-live]');
-    var done = function () {
-      if (live) live.textContent = msg;
-      if (btn.classList.contains('rcm-share-copy')) {
-        clearTimeout(btn._copyTimer);
-        btn.classList.add('is-copied'); btn.innerHTML = CHECK + 'Copied';
-        btn._copyTimer = setTimeout(function () {
-          btn.classList.remove('is-copied'); btn.innerHTML = LINK + 'Copy';
-          if (live) live.textContent = '';
-        }, 2000);
-      } else {
-        var old = btn.querySelector('.rcm-share-tip'); if (old) old.remove();
-        var tip = document.createElement('span'); tip.className = 'rcm-share-tip'; tip.textContent = msg;
-        btn.appendChild(tip); setTimeout(function () { tip.remove(); if (live) live.textContent = ''; }, 3200);
-      }
+
+  function announce(root, message) { var live = root.querySelector('[aria-live]'); if (live) live.textContent = message; }
+  function copy(btn, data, message) {
+    var root = btn.closest('.rcm-share-grid');
+    var done = function() {
+      announce(root, message || 'Link copied');
+      if (!btn.classList.contains('rcm-share-copy')) return;
+      clearTimeout(btn._copyTimer); btn.innerHTML = CHECK + langSpans({en:'Copied',tl:'Nakopya',ceb:'Nakopya',kap:'Mekopya'});
+      btn._copyTimer = setTimeout(function() { btn.innerHTML = LINK + langSpans({en:'Copy link',tl:'Kopyahin ang link',ceb:'Kopyaha ang link',kap:'Kopyan ing link'}); announce(root, ''); }, 2000);
     };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(url).then(done, fallback);
-    } else fallback();
     function fallback() {
-      var focused = document.activeElement;
-      var ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;top:-1000px;opacity:0;';
-      document.body.appendChild(ta); ta.select();
-      var copied = false;
-      try { copied = document.execCommand('copy'); } catch (e) {}
-      ta.remove(); if (focused) focused.focus({ preventScroll: true });
-      if (copied) done();
-      else { if (live) live.textContent = 'Copy the link from the field below.'; window.prompt('Copy this link:', url); }
+      var focused = document.activeElement, ta = document.createElement('textarea'); ta.value = data.url; ta.readOnly = true;
+      ta.style.cssText = 'position:fixed;top:-1000px;opacity:0;'; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch(e) {}
+      ta.remove(); if (focused) focused.focus({preventScroll:true});
+      if (ok) done(); else { announce(root, 'Copy the link in the dialog.'); window.prompt('Copy this link:', data.url); }
     }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(data.url).then(done, fallback); else fallback();
   }
-
-  function wire(root) {
-    root.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-net]'); if (!b) return;
-      var net = b.getAttribute('data-net');
-      if (net === 'copy') { e.preventDefault(); copy(b); return; }
-      // Viber opens the app (phone or Viber Desktop); on computers also copy the
-      // link so it can be pasted if Viber Desktop is not installed.
-      if (net === 'viber' && !touch) copy(b, 'Link copied \u00b7 paste in Viber');
-      if (net === 'native') {
-        e.preventDefault();
-        navigator.share({ title: title, url: url }).catch(function () {});
-        return;
-      }
-      var n = NETS.filter(function (x) { return x.k === net; })[0];
-      if (n && !n.app) { e.preventDefault(); popup(n.h); }
-    });
+  function share(data, root) {
+    try { Promise.resolve(navigator.share(data)).catch(function(error) { if (!error || error.name !== 'AbortError') announce(root, 'Sharing is unavailable. Use Copy link or an app below.'); }); }
+    catch(e) { announce(root, 'Sharing is unavailable. Use Copy link or an app below.'); }
   }
-
   function item(n) {
-    var icon = n.icon || svg(ICON[n.k]);
-    var tag = n.h ? 'a' : 'button';
-    var attrs = n.h ? ' href="' + n.h.replace(/"/g, '&quot;') + '"' + (n.app ? '' : ' target="_blank" rel="noopener noreferrer"') : ' type="button"';
-    var label = n.k === 'native' ? 'More sharing options' : 'Share on ' + n.n;
-    if (n.k === 'email') label = 'Share by email';
-    return '<' + tag + attrs + ' class="rcm-share-btn" data-net="' + n.k + '" style="--rcm-c:' + n.c + '" aria-label="' + label + '" data-tip="' + n.n + '">' + icon + '</' + tag + '>';
+    return '<a class="rcm-share-btn" data-net="'+n.k+'" href="'+escapeHTML(n.h)+'"'+(n.app?'':' target="_blank" rel="noopener noreferrer"')+' style="--rcm-c:'+n.c+'" aria-label="'+(n.k==='email'?'Share by email':'Share on '+n.n)+'" data-tip="'+n.n+'">'+(n.icon||svg(ICON[n.k]))+'</a>';
   }
-
-  function grid(list) {
-    var g = document.createElement('div'); g.className = 'rcm-share-grid';
-    g.innerHTML = '<div class="rcm-share-row">' + list.map(item).join('') + '</div>' +
-      '<div class="rcm-share-link"><input class="rcm-share-url" type="text" readonly aria-label="Page link">' +
-      '<button type="button" class="rcm-share-copy" data-net="copy">' + LINK + 'Copy</button></div>' +
-      '<span class="rcm-share-sr" role="status" aria-live="polite" aria-atomic="true"></span>';
-    g.querySelector('input').value = url;
-    wire(g); return g;
+  function grid(options, label) {
+    var g = document.createElement('div'); g.className = 'rcm-share-grid'; g._rcmShareBound = true;
+    g.dataset.shareMode = options ? 'custom' : 'page'; g.dataset.shareLabel = label === false ? '0' : '1';
+    var initial = payload(options); g.dataset.shareUrl = initial.url; g.dataset.shareTitle = initial.title; g.dataset.shareText = initial.text;
+    var nets = networks(initial), extraId = 'rcm-share-extra-'+(++serial);
+    g.innerHTML = (label === false ? '' : '<p class="rcm-share-lbl">'+langSpans({en:'Share this page',tl:'Ibahagi ang pahinang ito',ceb:'Ipaambit kini nga panid',kap:'Ibahagi me ing pahinang iti'})+'</p>')+
+      (nativeShare?'<button type="button" class="rcm-share-primary" data-net="native">'+MORE+langSpans({en:'Share',tl:'Ibahagi',ceb:'Ipaambit',kap:'Ibahagi'})+'</button>':'')+
+      '<button type="button" class="rcm-share-copy" data-net="copy">'+LINK+langSpans({en:'Copy link',tl:'Kopyahin ang link',ceb:'Kopyaha ang link',kap:'Kopyan ing link'})+'</button>'+
+      '<p class="rcm-share-or">'+langSpans({en:'Or share to',tl:'O ibahagi sa',ceb:'O ipaambit sa',kap:'O ibahagi king'})+'</p><div class="rcm-share-row">'+nets.slice(0,4).map(item).join('')+
+      (nativeShare?'<button type="button" class="rcm-share-btn" data-net="more" data-tip="More" aria-label="More sharing apps" aria-expanded="false" aria-controls="'+extraId+'">'+DOTS+'</button>':'')+
+      '<span class="rcm-share-extra" id="'+extraId+'"'+(nativeShare?' hidden':'')+'>'+nets.slice(4).map(item).join('')+'</span></div><span class="rcm-share-sr" role="status" aria-live="polite" aria-atomic="true"></span>';
+    function sync() { var current = payload(options); g.dataset.shareUrl = current.url; g.dataset.shareTitle = current.title; g.dataset.shareText = current.text; var n = networks(current); g.querySelectorAll('a[data-net]').forEach(function(a) { var match=n.filter(function(x){return x.k===a.dataset.net;})[0]; if(match)a.href=match.h; }); }
+    g.addEventListener('focusin', sync); g.addEventListener('pointerover', sync);
+    g.addEventListener('click', function(e) {
+      var b = e.target.closest('[data-net]'); if (!b || !g.contains(b)) return;
+      sync(); var k=b.dataset.net, data=payload(options);
+      g.dispatchEvent(new CustomEvent('rcm:share',{bubbles:true,detail:{target:k,url:data.url}}));
+      if (k==='copy') { e.preventDefault(); copy(b,data); }
+      else if(k==='native') { e.preventDefault(); share(data,g); }
+      else if(k==='more') { e.preventDefault(); var expanded=b.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',String(!expanded)); g.querySelector('.rcm-share-extra').hidden=expanded; b.dataset.tip=expanded?'More':'Fewer apps'; }
+      else if(k==='viber'&&!touch) copy(b,data,'Link copied · paste in Viber');
+      else { var n=networks(data).filter(function(x){return x.k===k;})[0]; if(n&&!n.app){e.preventDefault();popup(n.h);} }
+    });
+    return g;
   }
-
   // "Report a correction": an email to the site with the page prefilled.
   // The address is assembled here (not written out) to keep it from scrapers.
   function report() {
@@ -195,54 +185,67 @@
     return p;
   }
 
-  function init() {
-    if (document.querySelector('.rcm-share, .rcm-share-panel')) return;
-    var st = document.createElement('style'); st.id = 'rcm-share-css'; st.textContent = CSS;
-    document.head.appendChild(st);
 
-    var list = NETS.slice();
-    if (typeof navigator.share === 'function') list.push({ k: 'native', n: 'More', c: '#475569', icon: MORE });
-
-    // 1) Compact icon row under each hero byline (dual heroes get one each).
-    var anchors = document.querySelectorAll('.hero-meta');
-    if (!anchors.length) { var h1 = document.querySelector('h1'); if (h1) { var tl = h1.nextElementSibling; anchors = [tl && tl.classList.contains('hero-tagline') ? tl : h1]; } }
-    Array.prototype.forEach.call(anchors, function (a) {
-      // patch_share_slot.py writes an empty, pre-sized placeholder where the row goes,
-      // so filling it moves nothing (CLS fix, Nov 27 2026).
-      var nx = a.nextElementSibling, slot = nx && nx.classList.contains('rcm-share-slot') && !nx.children.length;
-      var bar = slot ? nx : document.createElement('div');
-      bar.className = 'rcm-share'; bar.removeAttribute('aria-hidden'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Share this guide');
-      bar.innerHTML = '<span class="rcm-share-lbl">' + langSpans({ en: 'Share', tl: 'Ibahagi', ceb: 'Ipaambit', kap: 'Ibahagi' }) + '</span>' +
-        list.map(item).join('') + '<span class="rcm-share-sr" role="status" aria-live="polite" aria-atomic="true"></span>';
-      if (!slot) a.parentNode.insertBefore(bar, a.nextSibling);
-      wire(bar);
-    });
-
-    // Public hook: the side rail (guide-rail.js) renders the same labeled
-    // buttons inside its Share drawer.
-    window.rcmShare = {
-      renderGrid: function (container) {
-        var g = grid(list);
-        container.appendChild(g); container.appendChild(report()); return g;
-      }
-    };
-
-    // 2) Labeled panel where the guide content ends: before the glossary,
-    //    else the references accordion, else the signature card.
-    var sig = document.querySelector('.glossary-acc') || document.querySelector('.ref-acc') || document.querySelector('.dr-card-wrap');
-    if (sig) {
-      var p = document.createElement('section');
-      p.className = 'rcm-share-panel'; p.setAttribute('aria-label', 'Share this guide');
-      var isCalc = document.body.classList.contains('calc-page') || /\/calc-|calculator/.test(location.pathname);
-      p.innerHTML = '<h2>' + (isCalc ? 'Share this calculator'
-        : langSpans({ en: 'Share this guide', tl: 'Ibahagi ang gabay na ito', ceb: 'Ipaambit kini nga giya', kap: 'Ibahagi me ing gabay a iti' })) + '</h2>';
-      p.appendChild(grid(list));
-      p.appendChild(report());
-      sig.parentNode.insertBefore(p, sig);
-
-    }
+  function mount(container, options) {
+    var g=grid(options, !container.querySelector('.rcm-pane-title'));
+    container.appendChild(g); return g;
   }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function legacyPayload(button) {
+    var card = button.closest('.xpl'), thumb = card && card.querySelector('.xpl-thumb');
+    var player = document.getElementById('wp');
+    return {
+      url: button.id==='dd-ix-share'||button.matches('.dv-btn[data-act=share]')?location.href:button.getAttribute('data-share-url') || button.getAttribute('data-url') || button.getAttribute('data-path') || (thumb && thumb.getAttribute('href')) || (button.id==='w-share-link'&&player&&player.dataset.url) || url,
+      title: button.getAttribute('data-share-title') || button.getAttribute('data-title') || (thumb&&thumb.getAttribute('data-xpl-title')) || (button.id==='w-share-link'&&player&&player.dataset.title) || title
+    };
+  }
+  var LEGACY = '.xpl-share,.vi-share,.vlb-share,#w-share-link,#dd-ix-share,[data-rcm-share],.dv-btn[data-act="share"]';
+  function migrateLegacy() {
+    // cloneNode/innerHTML do not retain listeners. Restore cloned blocks with fresh unique IDs.
+    document.querySelectorAll('.rcm-share-grid').forEach(function(old) {
+      if(old._rcmShareBound)return;
+      var data = old.dataset.shareMode === 'page' ? undefined : {url:old.dataset.shareUrl||url,title:old.dataset.shareTitle||title,text:old.dataset.shareText||text};
+      old.replaceWith(grid(data,old.dataset.shareLabel !== '0'));
+    });
+    document.querySelectorAll(LEGACY).forEach(function(b) {
+      if (b.closest('.rcm-share-grid') || b.dataset.rcmMigrated) return;
+      b.dataset.rcmMigrated='true';
+      var host=document.createElement('div'); host.className='rcm-share-mount'; host.dataset.shareOrigin=b.id||b.className||'declarative';
+      // Retain the detached legacy element for dynamic video-lightbox data-path updates.
+      var initial=legacyPayload(b); b.replaceWith(host); mount(host,function(){return {url:b.id==='dd-ix-share'||b.matches('.dv-btn[data-act=share]')?location.href:b.getAttribute('data-path')||b.getAttribute('data-url')||b.getAttribute('data-share-url')||initial.url,title:b.classList.contains('vlb-share')?(document.querySelector('#vid-lb .vlb-t')||{}).textContent||initial.title:b.getAttribute('data-title')||initial.title,text:initial.text};});
+    });
+  }
+  function init() {
+    var st=document.createElement('style');st.id='rcm-share-css';st.textContent=CSS;document.head.appendChild(st);
+    window.rcmShare={renderGrid:function(container,options){var g=mount(container,options);container.appendChild(report());return g;},mount:mount,share:share};
+    function ensureHero() {
+      if(document.getElementById("lc-app"))return; // Finder shares within its facility panel, outside the fixed map canvas.
+      var slots=document.querySelectorAll('.rcm-share-slot:not(.rcm-share)');
+      if(!document.querySelector('.rcm-share-slot')) {
+        var anchor=document.querySelector('.hero-meta')||document.querySelector('h1');
+        if(anchor){var next=anchor.nextElementSibling;if(next&&next.classList.contains('hero-tagline'))anchor=next;var slot=document.createElement('div');slot.className='rcm-share-slot';anchor.after(slot);slots=[slot];}
+      }
+      Array.prototype.forEach.call(slots,function(slot){slot.classList.add('rcm-share');slot.removeAttribute('aria-hidden');slot.innerHTML='';mount(slot);});
+    }
+    ensureHero();
+    var sig=document.querySelector('.glossary-acc,.ref-acc,.dr-card-wrap');
+    if(sig){var panel=document.createElement('section');panel.className='rcm-share-panel';panel.setAttribute('aria-label','Share this page');mount(panel);panel.appendChild(report());sig.before(panel);}
+    function startMigration() {
+    ensureHero();migrateLegacy();
+    var queued=false;
+    function needsMigration(n) {
+      if(n.nodeType!==1)return false;
+      if(n.matches('.rcm-share-grid'))return !n._rcmShareBound;
+      if(n.closest('.rcm-share-grid'))return false;
+      return n.matches(LEGACY+',h1') || !!n.querySelector(LEGACY+',h1') ||
+        Array.prototype.some.call(n.querySelectorAll('.rcm-share-grid'),function(g){return !g._rcmShareBound;});
+    }
+    new MutationObserver(function(records){
+      if(queued||!records.some(function(r){return Array.prototype.some.call(r.addedNodes,needsMigration);}))return;
+      queued=true;queueMicrotask(function(){queued=false;ensureHero();migrateLegacy();});
+    }).observe(document.body,{childList:true,subtree:true});
+    }
+    if(document.readyState==='complete')startMigration();
+    else document.addEventListener('DOMContentLoaded',function(){setTimeout(startMigration,0);},{once:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

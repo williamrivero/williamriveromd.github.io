@@ -175,12 +175,4 @@
     }, { rootMargin: '-90px 0px -60% 0px', threshold: [0, 1] });
     sections.forEach(function (s) { spy.observe(s); });
   }
-  var share = document.querySelector('[data-letter-share]');
-  if (share) share.addEventListener('click', function (e) {
-    if (!navigator.share) return; // Real anchor scrolls to the reserved hero share row.
-    e.preventDefault();
-    navigator.share({ title: document.title, url: 'https://renalcarematters.com/why-free' }).catch(function (error) {
-      if (error.name !== 'AbortError') location.hash = 'letter-share';
-    });
-  });
 })();

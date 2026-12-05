@@ -105,8 +105,6 @@
   if (zone) zone.setAttribute('title', 'Tap to view full screen and zoom');
   var bar = document.createElement('div'); bar.className = 'ax-actions';
   bar.innerHTML = '<button type="button" class="ax-btn" data-ax="zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>'
-    + '<button type="button" class="ax-btn" data-ax="share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>'
-    + '<button type="button" class="ax-btn" data-ax="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/></svg>Copy link</button>'
     + '<button type="button" class="ax-btn" data-ax="fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Save</span></button>'
     + '<button type="button" class="ax-btn" data-ax="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>Test yourself</button>'
     + '<button type="button" class="ax-btn" data-ax="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Print</button>'
@@ -116,6 +114,8 @@
   var extra = document.createElement('div'); extra.className = 'ax-extra';
   var tagsEl = $('detail-tags'); if (tagsEl) tagsEl.parentNode.insertBefore(extra, tagsEl.nextSibling);
   function plateUrl(it) { return 'https://renalcarematters.com/guides/nephrology-atlas-illustrations#' + it.id; }
+  var plateShare=document.createElement('div');plateShare.className='rcm-share-mount';bar.appendChild(plateShare);
+  if(window.rcmShare)window.rcmShare.mount(plateShare,function(){var it=cur();return {title:it?'Plate '+it.num+': '+it.title:document.title,url:it?plateUrl(it):location.href};});
   function toast(t) { var s = bar.querySelector('.ax-toast'); s.textContent = t; clearTimeout(toast.t); toast.t = setTimeout(function () { s.textContent = ''; }, 2400); }
   function copy(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
@@ -128,8 +128,7 @@
     if (a === 'fav') return toggleFav(it);
     if (a === 'quiz') return quizPlate(it);
     if (a === 'print') return printPlate(it);
-    if (a === 'share' && navigator.share) { navigator.share({ title: 'Plate ' + it.num + ': ' + it.title, url: plateUrl(it) }).catch(function () {}); return; }
-    copy(plateUrl(it)).then(function () { toast('Link copied'); }, function () { toast(plateUrl(it)); });
+
   });
   function fmtMonth(d) { try { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); } catch (e) { return d; } }
   window.populateDetail = function () {

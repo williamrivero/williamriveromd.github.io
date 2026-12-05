@@ -6,13 +6,16 @@ window.RCMLocatorCard = function(context) {
     var notes = {hospitals:"Call ahead to confirm the department, referral requirements, appointment and available services.",laboratories:"Call ahead to confirm the requested tests, preparation, sample requirements and fees.",blood:"Call ahead to confirm the requested blood service, referral and requirements.",ambulance:"Call the provider to confirm coverage, availability and arrangements. This directory does not dispatch an ambulance.",tbdots:"Contact the center about TB screening, treatment and PhilHealth requirements before traveling.",hd:"Confirm the schedule and shift. Ask about hepatitis results, latest labs, your dialysis prescription, and PhilHealth or HMO requirements.",pd:"Ask about PD training, supplies, follow-up, and the documents needed for enrollment. Confirm the contracted package and coverage.",kt:"TB checks are part of transplant evaluation. Ask about nearby TB-DOTS screening and treatment. Ask about referral and work-up documents and the PhilHealth contract. Confirm the coordinator’s contact and appointment process.",yakap:"Contact the clinic about registration steps and available services. Bring identification and ask which registration documents are required.",gamot:"Confirm dispensing requirements and medicine availability. Ask which ID and prescription to bring.","assist-local":"Confirm requirements and residency rules before traveling. Requirements: " + (c.requirements || c.req || "Not published. Ask the office which documents to bring.")};
     return '<section class="lc-grp lc-before"><h3><span aria-hidden="true">✓</span> Before you go</h3><ul>' + services(c).map(function(t) { return '<li>' + esc(notes[t]) + '</li>'; }).join("") + '</ul></section><div class="lc-tools" data-center="' + esc(c.id) + '"><button type="button" class="lc-linkbtn" data-act="connected">Connected help / Near this center</button></div>';
   }
-  function shareCenter(c) {
+  function sharePayload(c) {
     var {services, displayName, allowedTypes, state, copy} = context();
     var url = new URL(location.href); url.searchParams.set("c",c.id); url.searchParams.delete("card");
     url.searchParams.set("show",Array.from(new Set(allowedTypes().filter(function(t) { return state[t]; }).concat(services(c)))).join(","));
     var payload = {title:displayName(c),url:url.href};
-    if (navigator.share) { try { Promise.resolve(navigator.share(payload)).catch(function(error) { if (error.name !== "AbortError") copy(payload.url,"Link copied"); }); } catch (e) { copy(payload.url,"Link copied"); } }
-    else copy(payload.url,"Link copied");
+    return payload;
+  }
+  function shareCenter(c) {
+    var data=sharePayload(c), container=document.querySelector('[data-panel-actions="'+c.id+'"]');
+    if(container&&window.rcmShare){var target=container.nextElementSibling;var button=target&&target.querySelector('.rcm-share-primary,.rcm-share-copy');if(button)button.click();}
   }
   function publicContactAllowed(c) {
     return !!(c.public_contact_source_url && c.public_contact_source_name && !/google|maps\.app|goo\.gl/i.test(c.public_contact_source_url + c.public_contact_source_name));
@@ -156,7 +159,7 @@ window.RCMLocatorCard = function(context) {
       (data.phones.length === 1 ? '<a class="lc-btn lc-call" data-testid="locator-details-call" aria-label="Call ' + name + '" href="tel:' + esc(data.phones[0][1]) + '" title="' + esc(data.phones[0][0] + ' · Published: ' + data.phones[0][2]) + '">' + actionIcon("call") + ' Call</a>' : '') +
       (data.phones.length > 1 ? '<details class="lc-more-numbers"><summary class="lc-btn lc-call" data-testid="locator-details-call" aria-label="Choose a phone number to call ' + name + '">' + actionIcon('call') + ' Call <span aria-hidden="true">⌄</span></summary><div class="lc-map-options">' + data.phones.map(function(t) { return '<a class="lc-btn" aria-label="Call ' + name + ' at ' + esc(t[0]) + '" href="tel:' + esc(t[1]) + '">' + phoneHtml(t) + '</a>'; }).join('') + '</div></details>' : '') +
       directionsChooser(c,false) + data.emails.slice(0,1).map(function(email) { return '<a class="lc-btn" aria-label="Email ' + name + ' at ' + esc(email) + '" href="' + esc('mailto:' + email) + '">' + actionIcon("email") + ' Email</a>'; }).join('') +
-      '<button type="button" class="lc-btn" data-act="share" data-testid="locator-details-share" aria-label="Share ' + name + '">' + actionIcon("share") + ' Share</button></nav>';
+      '</nav><div data-rcm-share data-share-url="' + esc(sharePayload(c).url) + '" data-share-title="' + name + '"></div>';
   }
   function contactBlock(c) {
     var {META, ZMETA, displayName, address, zLabel, fmtDate, SITE, today} = context();

@@ -106,7 +106,8 @@ def rewrite(text, included, js):
     if LOCATOR_NAME in included:   # links to Find Kidney Care stay inside Paratus, so they open offline
         text = LOCATOR_HREF_RE.sub(lambda m: m.group(1) + LOCATOR_NAME + (m.group(2) or "") + (m.group(3) or "") + m.group(4), text)
     i = text.rfind("</body>")
-    return text[:i] + f'<script src="../assets/{js}" defer></script>\n' + text[i:]
+    from patch_share_buttons import prepare_document
+    return prepare_document(text[:i] + f'<script src="../assets/{js}" defer></script>\n' + text[i:])
 
 
 def main():
@@ -121,9 +122,10 @@ def main():
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from build_calc_app import patch_ui, ui_assets
+    from patch_share_buttons import prepare_document
     ui = ui_assets()
     for t in tools:
-        copies[t] = patch_ui(rewrite((GUIDES / t).read_text(encoding="utf-8"), included, js), ui)
+        copies[t] = prepare_document(patch_ui(rewrite((GUIDES / t).read_text(encoding="utf-8"), included, js), ui))
     copies["index.html"] = copies["emergency-readiness.html"]
 
     small, files, missing = {}, {}, set()

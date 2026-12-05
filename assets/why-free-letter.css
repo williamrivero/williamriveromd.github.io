@@ -190,7 +190,7 @@ html:has(#why-free.signed-letter),html body:has(#why-free.signed-letter){backgro
 #why-free .letter-byline{gap:16px 28px}
 #why-free .letter-byline b{font-weight:600}
 #why-free #letter-share{min-height:44px;margin:20px 0 24px;gap:6px}
-#why-free #letter-share .rcm-share-btn{width:44px;height:44px;min-width:44px;min-height:44px;color:#fff2dc!important;background:#ffffff12;border-color:#edd8ce55;transition:transform 150ms cubic-bezier(.22,1,.36,1)}
+#why-free #letter-share .rcm-share-btn{width:44px;height:44px;min-width:44px;min-height:44px;color:var(--quiet)!important;background:transparent;border:0;padding:4px;transition:none}
 #why-free #letter-share .rcm-share-btn svg{width:17px;height:17px}
 #why-free #letter-share .rcm-share-btn:focus-visible{outline:2px solid #f0d09c;outline-offset:3px;box-shadow:none}
 #why-free #letter-share .rcm-share-btn:active{transform:scale(.94)}
@@ -339,3 +339,14 @@ html:has(#why-free.signed-letter) .site-header .rcm-dg.open .rcm-dt{background:c
 html:has(#why-free.signed-letter) .site-header :is(.rcm-care-brand img,.rcm-care-menu){filter:brightness(0) saturate(100%) invert(20%) sepia(18%) saturate(1113%) hue-rotate(285deg) brightness(94%) contrast(91%)!important}
 html[data-theme~="dark"]:has(#why-free.signed-letter) .site-header :is(.rcm-care-brand img,.rcm-care-menu){filter:brightness(0) invert(1)!important}
 html[data-shade="epaper"]:has(#why-free.signed-letter) .site-header :is(.rcm-care-brand img,.rcm-care-menu){filter:brightness(0)!important}
+
+#why-free #letter-share .rcm-share-btn::before{background:#ffffff12;border-color:#edd8ce55}
+#why-free #letter-share .rcm-share-grid{--text-muted:var(--quiet);--card:var(--hero-paper);--text:var(--ink);--bg:var(--hero-paper)}
+
+#why-free #letter-share .rcm-share-btn:hover,#why-free #letter-share .rcm-share-btn:focus-visible{color:var(--rcm-c,var(--teal))!important}
+#why-free #letter-share .rcm-share-btn:hover::before,#why-free #letter-share .rcm-share-btn:focus-visible::before{border-color:var(--rcm-c,var(--teal))}
+#why-free #letter-share .rcm-share-btn[data-net="x"]{--rcm-c:var(--ink)!important}
+
+#why-free #letter-share .rcm-share-lbl{font:700 11px/14px Inter,Manrope,system-ui,sans-serif!important;margin:0 0 4px!important}
+#why-free #letter-share .rcm-share-or{font:500 12px/16px Manrope,Inter,system-ui,sans-serif!important;margin:4px 0 0!important}
+#why-free #letter-share .rcm-share-copy{background:var(--panel);color:var(--body)}

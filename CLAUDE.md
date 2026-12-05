@@ -628,42 +628,50 @@ The parity test (Playwright) compares the flyout engine (`SC-ENGINE` block) with
 100%. `tests/symptom_flyout_ui.py` checks open/close, bands, four languages, Light/Dim/Dark/E-paper, 1280/390, AA contrast,
 overflow, the remember toggle and that non-pilot guides keep the modal.
 
-**Share bar (option B, Dr. Rivero approved Dec 5, 2026).** Shared source
-`assets/share-buttons.js` injects scoped CSS and markup: a compact neutral icon row under the
-hero byline, and a muted uppercase section label plus the same round icon row at the end of
-the content. End panels and `window.rcmShare.renderGrid(container)` (the rail Share drawer)
-include a read-only, selectable, ellipsized canonical URL field and teal **Copy** button.
-Copy shows a check and **Copied** for 2 seconds and announces success through `aria-live`;
-a failed clipboard API falls back to browser copy, then a manual prompt without false success.
-Seven targets and their URLs remain unchanged: Facebook, X, LinkedIn, Bluesky, WhatsApp,
-Viber (desktop also copies the link), and Email. A **More** icon appears whenever
-`navigator.share` is supported. The row uses 44 px circular touch targets, 8 px gaps, theme
-surface/border/muted-text tokens, brand color on hover/focus, `data-tip` tooltips, and a
-visible keyboard focus ring. Light, Dim, Dark, E-paper, reduced motion and print are supported.
-Hero rows stay compact; the link field lives in the end panel/drawer. The four-language
-section labels and **Report a correction** line (prefilled title and URL to the site admin)
-are retained. The block stays in normal page flow, separate from the phone reading dock.
+**Universal Share first component (option C; Dr. Rivero replaced option B on Dec 5, 2026).**
+`assets/share-buttons.js` owns all page/link share UI. Every block has a muted section label,
+one full-width teal **Share** button when `navigator.share` is available (title, text, URL),
+a full-width neutral **Copy link** button, and “Or share to.” Native-capable browsers show
+Facebook, WhatsApp, Viber, Email and a three-dot **More** button that expands X, LinkedIn and
+Bluesky in place (`aria-expanded` / unique `aria-controls`). Without native sharing, the primary
+Share and More buttons are absent and all seven app icons are visible. Icons have 36 px visual
+circles within 44 px touch targets, 8 px gaps, `data-tip` tooltips and focus-visible rings. Copy
+shows a check and **Copied** for 2 seconds with a polite live announcement. Clipboard failure
+uses browser copy, then a manual prompt without false success. Viber still copies on desktop.
+Existing network URLs are preserved. English/Tagalog/Cebuano/Kapampangan labels follow the
+page's language switch. Theme tokens cover Light/Dim/Dark/E-paper; reduced motion and print
+are respected. All blocks remain in normal flow, independent of the phone reading dock.
 
-Edit the unhashed source, then run **`python3 patch_share_buttons.py`**: it writes
-`assets/share-buttons.<sha1-10>.js`, prunes old fingerprints, installs missing eligible guide/
-calculator tags and repoints existing share tags throughout the site (including Academy,
-Journal Club, Drug Index and the bespoke letter). `_headers` caches the hashed asset immutable;
-the unhashed source stays available for older/offline pages and generator templates. Run the
-patcher after page generators; the sitemap workflow does this before the slot/theme patches.
-`--report` audits current fingerprints, `--dry-run` previews, and `--guide` targets one guide.
-Never hand-author share markup in individual pages. Run `patch_share_slot.py`,
-`patch_guide_rail.py`, and `patch_theme_modes.py` after changes to keep slots, rail and Dim current.
-The letter's custom palette and share reservation remain owned by its existing stylesheet.
-**Layout-shift guards (Nov 27 2026, after Cloudflare showed CLS 0.44 on the calculators index).** The deferred share script
-used to insert its hero row after first paint and push the hero text down. `patch_share_slot.py` writes an empty
-`<div class="rcm-share-slot" aria-hidden="true">` at the row's anchor (after each `.hero-meta`, else after the first `<h1>` /
-its `.hero-tagline`), sized by a `<style id="rcm-share-slot-css">` right after the first slot (44 px; 96 px on phones, where
-the row wraps); the script fills the slot instead of inserting. The slot must NOT carry the `rcm-share` class (the script
-stops if a `.rcm-share` exists). The sitemap workflow and `publish_academy.py` run it, so new and regenerated pages keep it.
-`patch_desktop_prepaint.py` puts a `<!-- DESKTOP-PREPAINT -->` restore of `wgmr-desktop` right after the viewport meta.
-Same lesson elsewhere: anything in the first screen whose size depends on a deferred script needs its size in the HTML
-(the Calculo hero button now ships its core CSS inline, `CTA_CSS` in `build_calc_app.py`; kidney-physiology's origins pin is
-CSS `position:sticky`, no JS absolute/fixed switching).
+`window.rcmShare.renderGrid(container, options)` serves the side rail and Calculo drawers;
+`mount(container, options)` serves contextual blocks. Options may be a payload or a resolver
+function, so video/lightbox URLs, selected Atlas plate anchors, generated curriculum links,
+interaction selections and facility/service query parameters stay current. Shared adapters
+replace old `.xpl-share`, `.vi-share`, `.vlb-share`, `#w-share-link`, `#dd-ix-share` and Dosis
+preview link controls after existing deferred listeners have initialized; dynamic controls are
+migrated by a bounded MutationObserver. Cloned shared blocks are rehydrated with their
+page/context payload, fresh event handlers and unique disclosure IDs. New contextual blocks use `data-rcm-share` with
+`data-share-url` / `data-share-title` or `mount`. Specialized file exports (MP4/PDF/certificate/
+study-record files) retain their existing file permissions, download, and export behavior.
+The Report a correction line remains in end panels and rail drawers.
+
+Edit the shared source, then run `python3 patch_share_buttons.py`: it writes the SHA-1-10
+fingerprinted asset, retains recent copies through `tools/asset_retention.py`, normalizes/deduplicates tags at the beginning of the
+head (before dependent deferred scripts), and installs it throughout public page families.
+The audit covers Guides, all guide languages, Journal Club entries/landing, Academy/Schola,
+Paratus, Drug Index/Dosis and supplements, calculators/Calculo, Atlas/Imago, Watch/video pages,
+Handouts, Finder, homepage and existing shared/custom link controls. `--report` audits current
+fingerprints; `--dry-run` previews; `--guide` targets a guide. `_headers` caches only hashed names
+immutable. Older/offline pages retain the unhashed source alias; Dosis's worker updates saved
+share references to its current precached fingerprint.
+
+Generators use `patch_share_buttons.prepare_document()` to retain the same tag and reservation
+before computing offline hashes (common Watch/Finder/Handouts shell, Atlas, Paratus, Dosis).
+Run `patch_share_slot.py`, `patch_guide_rail.py`, and `patch_theme_modes.py` after UI changes,
+then rebuild affected app/offline manifests and run `tools/brand/identity.py`. Never author a
+second share design in a page. `patch_share_slot.py` emits a dimension-matched, aria-hidden
+skeleton and a pre-paint native-capability class, reserving both native/desktop layouts and
+wrapped icon rows without fixed placement. The letter retains its ID, anchor, typography,
+burgundy/ivory palette and custom reservation ownership; only shared control space changes.
 
 **Floating language switch (Nov 30 2026, Dr. Rivero: "for uniformity of placement and easy access").** Every guide with the four header language chips (`#glb-en` … `#glb-kap`, 208 guides) loads `assets/lang-float.<hash>.js`: a 44 px circle showing the current language (ENG, TAG, CEB or KAP; Dr. Rivero: "I don't want an upright pill") that opens the four choices above itself on tap and shrinks back once one is picked (also on Esc or a tap elsewhere), inserted as the first item of the bottom-right `.float-controls` stack, directly above the Auto/Light/Dim/Dark/E-paper button (fixed at bottom 80 px when a page has no stack). It keeps no state of its own: a choice clicks the page's header chip, and a MutationObserver mirrors the chips' `active` class, so the saved language and the header stay the single source of truth. Edit `assets/lang-float.js`, then run `patch_lang_float.py` (fingerprints, prunes, tags pages; `--check`, `--guide`); the sitemap workflow and the ANCA/CAKUT pipelines run it; `_headers` caches it immutable. **The header chips are hidden (Nov 30 2026, Dr. Rivero: "We already have a circular widget for language. Remove all lang toggles in the top navbar."):** the same patcher writes `<style id="lang-hdr-hide">` in the head of every page it tags (`.site-header .header-lang, div:has(> #glb-en){display:none}`), pre-paint, so the float is the only visible language switch. The chips stay in the DOM because the float clicks them and mirrors their active class: never delete them from a guide. `div:has(> #glb-en)` also covers the older guides whose chips sit beside the audience toggle in `.guide-toggle-bar`; it hides only the chip wrapper. On phones `site-nav.js` then shows the section pill in the header (it sets `rcm-has-lang` only when the chips are visible).
 

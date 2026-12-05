@@ -6381,7 +6381,8 @@ def drugdb_assets() -> dict:
 
 def fill_assets(text: str) -> str:
     a = drugdb_assets()
-    return (text.replace("__DRUGDB_CSS__", a["css_url"]).replace("__DRUGDB_JS__", a["js_url"])
+    from patch_share_buttons import prepare_document
+    return prepare_document(text.replace("__DRUGDB_CSS__", a["css_url"]).replace("__DRUGDB_JS__", a["js_url"])
             .replace("__GUIDE_RAIL_JS__", rail_url())
             .replace("/assets/share-buttons.js", share_url()))
 

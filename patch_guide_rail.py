@@ -126,19 +126,20 @@ def main() -> None:
         counts[r] = counts.get(r, 0) + 1
     print(("[dry-run] " if args.dry_run else "") + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
     if not args.guide:
-        cur = TAG.replace('"../assets/', '"/assets/')
+        name = re.search(r'guide-rail\.[0-9a-f]{10}\.js', TAG)[0]
+        current_ref = re.compile(r'(?<=assets/)guide-rail\.[0-9a-f]{10}\.js')
         n = 0
-        for d in (root / "drugs", root / "drugs" / "supplements"):
-            for p in sorted(d.glob("*.html")) if d.is_dir() else []:
-                text = p.read_text(encoding="utf-8")
-                if "/assets/guide-rail." not in text:
-                    continue
-                new = DRUG_TAG_RE.sub(cur, text)
-                if new != text:
-                    n += 1
-                    if not args.dry_run:
-                        p.write_text(new, encoding="utf-8")
-        print(("[dry-run] " if args.dry_run else "") + f"Drug Index pages repointed to the current rail: {n}")
+        for p in root.rglob("*.html"):
+            text = p.read_text(encoding="utf-8")
+            if "assets/guide-rail." not in text:
+                continue
+            new = current_ref.sub(name, text)
+            if new != text:
+                n += 1
+                if not args.dry_run:
+                    p.write_text(new, encoding="utf-8")
+        print(("[dry-run] " if args.dry_run else "") + f"Existing rail consumers refreshed: {n}")
+
 
 
 if __name__ == "__main__":

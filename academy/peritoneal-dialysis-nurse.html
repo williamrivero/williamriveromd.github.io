@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/assets/share-buttons.7b1a7381d9.js" defer></script>
 <!-- rc-theme-boot -->
 <style id="rc-text-size-css">
 html { --rc-text-scale: 1; }
@@ -30,7 +31,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj irep30q idofx5w jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jx0cflf j15110s jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj irep30q idofx5w joa4zqd jwvn5j4 j6z7rhe js9w7ak j2mnnv0 jx0cflf j15110s jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.e479ccb534.js" defer></script>
@@ -2135,6 +2136,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- /SCHOLA-HEAD -->
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
+<script id="rcm-share-capability">document.documentElement.classList.toggle("rcm-can-share",typeof navigator.share==="function");</script>
 </head>
 
 <body class="physician-mode single-mode" data-course="pd_nurse">
@@ -2159,7 +2161,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 <span><strong>Audience:</strong> Philippine-licensed registered nurses entering adult peritoneal dialysis practice &middot; PD nurse educators and preceptors</span>
 <span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT26M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~26 min</time></span>
 </div>
-<div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:44px}@media (max-width:540px){.rcm-share-slot:empty{height:96px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:96px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
+<div class="rcm-share-slot" aria-hidden="true"><div class="rcm-r"><i class="rcm-r-label"></i><i class="rcm-r-primary"></i><i class="rcm-r-copy"></i><i class="rcm-r-or"></i><div class="rcm-r-row"><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot rcm-r-more"></i><span class="rcm-r-extra"><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i><i class="rcm-r-dot"></i></span></div></div><!-- /RCM-SHARE-RESERVE --></div><style id="rcm-share-slot-css">.rcm-share-slot:not(.rcm-share){display:block;margin:12px 0 0}.rcm-r{display:grid;gap:8px;width:100%}.rcm-r-label{height:14px;margin-bottom:4px}.rcm-r-primary,.rcm-r-copy{height:44px}.rcm-r-primary,.rcm-r-more{display:none}.rcm-r-or{height:16px;margin-top:4px}.rcm-r-row{display:flex;flex-wrap:wrap;gap:8px}.rcm-r-dot{width:44px;height:44px;flex:none}.rcm-r-extra{display:contents}html.rcm-can-share .rcm-r-primary,html.rcm-can-share .rcm-r-more{display:block}html.rcm-can-share .rcm-r-extra{display:none}@media print{.rcm-share-slot,.rcm-r{display:none!important}}</style>
       </div><!-- /.hero-copy -->
       <figure class="hero-figure">
         <div class="hero-vignette vtrim" style="--vt:1.165">
@@ -3003,8 +3005,7 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 </script>
 <script src="../assets/tech-course.js" defer></script>
 <script src="../assets/image-lightbox.js" defer></script>
-<script src="../assets/share-buttons.06a8246160.js" defer></script>
-<script src="../assets/guide-rail.fc5649b680.js" defer></script>
+<script src="../assets/guide-rail.2bf8f56dad.js" defer></script>
 <script type="application/json" id="rcm-updates">{"hub":true,"modules":{"peritoneal-dialysis-nurse-07-infection-and-peritonitis.html":["2026-11-27"]}}</script>
 <script src="../assets/academy-updates.d2542e69b3.js" defer></script>
 <script type="application/json" id="rcm-study-modules">{"track": "peritoneal-dialysis-nurse", "name": "Peritoneal Dialysis Nurse", "store": "rcm-course-pd_nurse-progress", "exam": true, "modules": [["01", "How PD Works, and What the PD Nurse Does", "peritoneal-dialysis-nurse-01-fundamentals-and-role.html", 1, 0], ["02", "Modality Counseling, Shared Decisions and Home Readiness", "peritoneal-dialysis-nurse-02-selection-and-home-readiness.html", 1, 0], ["03", "The Catheter, the Tunnel and the Exit Site", "peritoneal-dialysis-nurse-03-access-and-exit-site-care.html", 1, 0], ["04", "The Manual Exchange: Measurement and Contamination", "peritoneal-dialysis-nurse-04-capd.html", 1, 0], ["05", "The Cycler: Setup, Treatment Record and Alarms", "peritoneal-dialysis-nurse-05-apd.html", 1, 0], ["06", "Monitoring, Membrane Testing and Goal-Directed PD", "peritoneal-dialysis-nurse-06-goal-directed-monitoring.html", 1, 0], ["07", "Peritonitis: Recognition, Sampling and Prevention", "peritoneal-dialysis-nurse-07-infection-and-peritonitis.html", 1, 0], ["08", "Mechanical, Volume and Urgent Problems", "peritoneal-dialysis-nurse-08-mechanical-and-urgent-problems.html", 1, 0], ["09", "Teach, Validate and Retrain", "peritoneal-dialysis-nurse-09-patient-and-caregiver-teaching.html", 1, 0], ["10", "Longitudinal Care, Nutrition and Safe Transitions", "peritoneal-dialysis-nurse-10-longitudinal-and-transitional-care.html", 1, 0], ["11", "Pediatric, Acute and Assisted PD", "peritoneal-dialysis-nurse-11-special-populations.html", 1, 0], ["12", "Philippine Practice, Records and Quality", "peritoneal-dialysis-nurse-12-philippine-practice-and-quality.html", 1, 0]]}</script>
