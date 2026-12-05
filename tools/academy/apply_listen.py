@@ -1,6 +1,6 @@
 """Academy "Listen to this module" player (Dr. Rivero, Nov 26 2026). Idempotent.
 
-Reads modules aloud with the device's own voice (Web Speech API), for learners with low vision and learners who are
+Reads modules aloud using only the Lessac and Ryan synthetic Piper voices, for learners with low vision and learners who are
 driving. Free: no server, no audio files, works offline in Schola.
 
   assets/vendor/easy-speech.iife.js   easy-speech 2.4.0 (MIT, Jan Küster), cross-browser speechSynthesis wrapper,
@@ -14,7 +14,7 @@ driving. Free: no server, no audio files, works offline in Schola.
                                       bundle (cached immutable, saved offline with the player)
 
 This patcher:
-  1. concatenates easy-speech, the pronunciation dictionary and the player into a fingerprinted assets/academy-listen.<hash>.js (older copies pruned; _headers caches
+  1. concatenates the pronunciation dictionary and the player into a fingerprinted assets/academy-listen.<hash>.js (older copies pruned; _headers caches
      /assets/academy-listen.* immutable), so pages never link the unhashed source;
   2. puts <script src="../assets/academy-listen.<hash>.js" defer></script> before </body> on module pages (file names
      with -NN-), or only on the pages in PILOT when it is a set.
@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ACADEMY = ROOT / "academy"
 ASSETS = ROOT / "assets"
 NAME = "academy-listen"
-SOURCES = [ASSETS / "vendor" / "easy-speech.iife.js", ASSETS / "tts-lexicon.js", ASSETS / "academy-listen.js"]
+SOURCES = [ASSETS / "tts-lexicon.js", ASSETS / "academy-listen.js"]
 
 
 def source_bytes(p):

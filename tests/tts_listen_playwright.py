@@ -2,10 +2,10 @@
 
     python3 tests/tts_listen_playwright.py
 
-Opens real pages (an Academy module and a Journal Club appraisal) from a local static server, replaces the device voice
+Opens real pages (an Academy module and a Journal Club appraisal) from a local static server, replaces the Piper worker
 with a recorder (headless browsers have no voices, and the voices cannot be heard here), presses Listen, and checks for
 every sentence that mentions "syncope":
-  - the voice was given the respelling ("sing-kuh-pee"), never the page text;
+  - the voice was given syncope IPA segments;
   - the sentence highlight (CSS Custom Highlight "rcm-tts-sent") covers the ORIGINAL sentence on the page;
   - the page text is unchanged after reading.
 Chromium only; browser, context and page are closed in a finally block; the run stops itself after 150 s.
@@ -25,27 +25,28 @@ LIMIT = 150
 STUB = """
 (() => {
   window.__spoken = [];
-  const realNow = Date.now.bind(Date); let skew = 0;
-  Date.now = () => realNow() + skew;            // each fake sentence "takes" 200 ms, so the player sees speech
-  let es;
-  Object.defineProperty(window, 'EasySpeech', { configurable: true, get() { return es; }, set(v) {
-    es = v;
-    const voice = { name: 'Test', voiceURI: 'test', lang: 'en-US', localService: true };
-    v.init = () => Promise.resolve(true);
-    v.voices = () => [voice];
-    v.cancel = () => {};
-    v.speak = (o) => {
-      let hl = null;
-      const h = window.CSS && CSS.highlights && CSS.highlights.get('rcm-tts-sent');
+  const records = new Map(), createURL = URL.createObjectURL.bind(URL); let current;
+  URL.createObjectURL = (blob) => { const url = createURL(blob); records.set(url, current); return url; };
+  HTMLMediaElement.prototype.play = function () {
+    if (!this.src.startsWith('data:')) {
+      const h = window.CSS && CSS.highlights && CSS.highlights.get('rcm-tts-sent'); let hl = null;
       if (h) for (const r of h) hl = r.toString();
       const cur = document.querySelector('.rcm-tts-cur');
-      window.__spoken.push({ text: o.text, hl, cur: cur ? cur.textContent.replace(/\\s+/g, ' ').trim() : null });
-      skew += 200;
-      setTimeout(() => o.end && o.end(), 1);
-      return Promise.resolve();
-    };
-  }});
-  try { localStorage.setItem('rcm-tts-no-download', '1'); localStorage.setItem('rcm-tts-figs', '0'); } catch (e) {}
+      window.__spoken.push({text:(records.get(this.src)||{}).text || '', segs:(records.get(this.src)||{}).segs, hl, cur:cur ? cur.textContent : null});
+      setTimeout(() => this.dispatchEvent(new Event('ended')), 5);
+    }
+    return Promise.resolve();
+  };
+  HTMLMediaElement.prototype.pause = function () {};
+  window.Worker = class {
+    terminate() {}
+    postMessage(m) {
+      if (m.type === 'init') { setTimeout(() => this.onmessage({data:{type:'ready'}}), 0); return; }
+      setTimeout(() => { current = {text:m.text,segs:m.segs}; this.onmessage({data:{type:'audio',id:m.id,pcm:new Float32Array(100),rate:22050}}); }, 0);
+    }
+  };
+  localStorage.setItem('rcm-tts-natural-ok', '1');
+  localStorage.setItem('rcm-tts-figs', '0');
 })();
 """
 
@@ -87,13 +88,13 @@ def main():
                 page.wait_for_timeout(250)
             spoken = page.evaluate("window.__spoken")
             after = page.evaluate("document.querySelector('main').textContent")
-            hits = [s for s in spoken if "sing-kuh-pee" in s["text"].lower()]
+            hits = [s for s in spoken if any("sˈɪŋkəpi" in seg.get("p", "") for seg in (s.get("segs") or []))]
             if not hits:
-                failures.append(f"{path}: no sentence with the respelling was spoken ({len(spoken)} sentences)")
+                failures.append(f"{path}: no sentence with the syncope IPA was synthesized ({len(spoken)} sentences)")
             for s in hits:
                 checked += 1
-                if "syncope" in s["text"].lower():
-                    failures.append(f"{path}: page word reached the voice: {s['text'][:120]}")
+                if not s.get("segs"):
+                    failures.append(f"{path}: IPA segments missing: {s['text'][:120]}")
                 if s["hl"] is not None and ("syncope" not in s["hl"].lower() or "sing-kuh" in s["hl"]):
                     failures.append(f"{path}: highlight does not cover the page sentence: {s['hl'][:120]}")
                 if s["cur"] and "sing-kuh" in s["cur"]:
@@ -101,7 +102,7 @@ def main():
             with_hl = sum(1 for s in hits if s["hl"])
             if before != after:
                 failures.append(f"{path}: page text changed while reading")
-            print(f"{path}: {len(spoken)} sentences spoken, {len(hits)} with syncope respelled ({with_hl} with a sentence highlight)")
+            print(f"{path}: {len(spoken)} sentences spoken, {len(hits)} with syncope IPA ({with_hl} with a sentence highlight)")
             for s in hits[:2]:
                 print("   voice:", s["text"][:110])
                 print("   shown:", (s["hl"] or s["cur"] or "")[:110])

@@ -69,7 +69,7 @@ t("text without dictionary words is returned unchanged (same object path)", () =
 // chunk BEFORE speakable() and before the dictionary; the dictionary is applied only inside speakNext()/synthAt().
 const src = fs.readFileSync(path.join(ROOT, "assets/academy-listen.js"), "utf8");
 t("player applies the dictionary only at speak time", () => {
-  assert.ok(/text: sayDevice\(txt\)/.test(src), "device speak uses sayDevice");
+  assert.ok(!/ES\.speak|speechSynthesis|speakDeviceOnce|useDevice/.test(src), "no device speech or fallback");
   assert.ok(/sayPiper\(it\.parts\[p\]\)/.test(src), "Piper synth uses sayPiper");
   const build = src.slice(src.indexOf("function build()"), src.indexOf("/* ---------- player state"));
   assert.ok(!/sayDevice|sayPiper|RCMLex/.test(build), "build() (parts, spans, highlight map) never sees the dictionary");

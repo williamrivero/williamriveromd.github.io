@@ -127,7 +127,7 @@ def build_assets(write):
     worker = current("academy-piper-worker")
     sys.path.insert(0, str(ROOT))
     from tools.tts.lexicon import bundle_source     # medical pronunciation dictionary (Dec 4 2026)
-    listen_src = (ASSETS / "vendor" / "easy-speech.iife.js").read_bytes() + b"\n;\n" + bundle_source() + b"\n;\n" + \
+    listen_src = bundle_source() + b"\n;\n" + \
         patched((ASSETS / "academy-listen.js").read_text(encoding="utf-8"), LISTEN_REPS, "academy-listen.js").encode()
     listen_src = listen_src.replace(b"__PIPER_WORKER__", ("/assets/" + worker).encode())
     notes_src = patched((ASSETS / "academy-notes.js").read_text(encoding="utf-8"), NOTES_REPS, "academy-notes.js").encode()

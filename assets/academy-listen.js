@@ -1,7 +1,7 @@
 /* academy-listen.js — "Listen to this module" for Renal Care Academy pages (Nov 26 2026, Dr. Rivero).
  *
- * Reads a module aloud with the device's own voice (Web Speech API, through the vendored easy-speech wrapper,
- * which the build concatenates in front of this file). Free, no server, no audio files, works offline in Schola.
+ * Reads aloud using only the Lessac and Ryan synthetic voices (Piper).
+ * Models download once and work offline in Schola. Never fall back to device voices.
  * Built for learners who cannot or should not look at the screen: people with low vision and people driving.
  *   - one tap plays the whole module straight through (title, every section, figure descriptions, tables);
  *     the quiz and the "read next" links are not read
@@ -14,8 +14,7 @@
  */
 (function () {
   "use strict";
-  var ES = window.EasySpeech;
-  if (!ES || !("speechSynthesis" in window) || !document.querySelector("main")) return;
+  if (!document.querySelector("main")) return;
 
   var PATH = location.pathname.replace(/\.html$/, "");
   var K_FIGS = "rcm-tts-figs", figBtn = null;   // "0" = do not pause for figures (default: pause)
@@ -59,7 +58,6 @@
      in front of this file with the data written in, changes only what is SPOKEN, at the moment a sentence is spoken:
      items[].parts, the sentence spans and the highlights stay as they are, so the highlight still lines up. */
   var LEX = window.RCMLex || null;
-  function sayDevice(t) { try { return LEX ? LEX.device(t) : t; } catch (e) { return t; } }
   function sayPiper(t) { try { return LEX ? LEX.piper(t) : { text: t, segs: null }; } catch (e) { return { text: t, segs: null }; } }
   function firstVisible(sel) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) if (visible(l[i])) return l[i]; return l[0] || null; }
   function visible(el) { return el.getClientRects().length > 0 && !el.closest(".lang-hidden,[hidden],[aria-hidden='true']"); }
@@ -215,39 +213,18 @@
   }
 
   /* ---------- player state ---------- */
-  var idx = 0, part = 0, playing = false, token = 0, voice = null, rate = parseFloat(ls(K_RATE)) || 1, ready = null, wake = null;
+  var idx = 0, part = 0, playing = false, token = 0, rate = parseFloat(ls(K_RATE)) || 1, ready = null, wake = null;
   var lastUserScroll = 0, ui = null, statusEl, secEl, playBtn, rateBtn, voiceSel;
   ["wheel", "touchmove", "keydown"].forEach(function (ev) { window.addEventListener(ev, function (e) { if (ev !== "keydown" || /Arrow|Page|Home|End|Space/.test(e.code || "")) lastUserScroll = Date.now(); }, { passive: true }); });
 
-  // Apple puts the voice quality in the voiceURI (com.apple.voice.premium.en-US.Ava); names are often just "Ava".
-  function tier(v) {
-    var k = (v.voiceURI || "") + " " + v.name;
-    return /premium/i.test(k) ? "Premium" : /enhanced/i.test(k) ? "Enhanced" : "";
-  }
-  var REGION = { US: "US", GB: "UK", AU: "Australia", IN: "India", IE: "Ireland", ZA: "South Africa", PH: "Philippines",
-    NZ: "New Zealand", SG: "Singapore", CA: "Canada", "GB-SCT": "Scotland" };
-  function voiceLabel(v) {
-    var name = v.name.replace(/\s*\((?:premium|enhanced|compact)\)\s*/ig, " ").replace(/\s+/g, " ").trim();
-    var m = /^en[-_]([A-Za-z-]+)/.exec(v.lang || ""), reg = m ? (REGION[m[1].toUpperCase()] || m[1].toUpperCase()) : "";
-    var t = tier(v);
-    return name + (t ? " \u00b7 " + t : "") + (reg && name.indexOf(reg) < 0 ? " (" + reg + ")" : "");
-  }
   function init() {
-    if (!ready) ready = ES.init({ maxTimeout: 5000, interval: 250, quiet: true }).catch(function () { return false; }).then(function () {
-      var all = []; try { all = ES.voices() || []; } catch (e) {}
-      var vs = all.filter(function (v) { return /^en([-_]|$)/i.test(v.lang); });
-      var score = function (v) { var t = tier(v); return (t === "Premium" ? 8 : t === "Enhanced" ? 6 : /natural|neural|siri|google/i.test(v.name) ? 4 : 0) + (/en[-_](US|PH)/i.test(v.lang) ? 2 : 0) + (v.localService ? 1 : 0); };
-      vs.sort(function (a, b) { return score(b) - score(a) || a.name.localeCompare(b.name); });
-      // Dr. Rivero (Nov 26 2026): the menu offers only the two natural voices. The device's single best English
-      // voice is kept as a hidden fallback: used when the learner declines the download, the download fails, or
-      // the browser cannot run the natural voice.
-      vs = vs.slice(0, 1);
+    if (!ready) {
       var saved = ls(K_VOICE);
-      if (saved && saved.indexOf("piper:") === 0 && naturalVoice(saved.slice(6))) natural = saved.slice(6);
-      else if (canNatural() && !ls(K_NO_DL)) natural = NATURAL[0].key;            // default: Lessac
-      voice = vs.filter(function (v) { return v.voiceURI === saved || v.name === saved; })[0] || vs[0] || null;
-      return vs;
-    });
+      natural = saved && saved.indexOf("piper:") === 0 && naturalVoice(saved.slice(6)) ? saved.slice(6) : "lessac";
+      ls(K_VOICE, "piper:" + natural);
+      ls("rcm-tts-no-download", null); // discard legacy device-voice preference
+      ready = Promise.resolve();
+    }
     return ready;
   }
 
@@ -290,7 +267,6 @@
     phonemizeBase: JSD + "@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize"
   };
   var WORKER_URL = "__PIPER_WORKER__";
-  var K_NO_DL = "rcm-tts-no-download";            // the learner declined the download: device voice until they pick one
   function canNatural() { return !!(window.Worker && window.WebAssembly && window.caches && WORKER_URL.indexOf("__") !== 0); }
   var K_NATURAL_OK = "rcm-tts-natural-ok";        // set once a natural voice has finished downloading
   var natural = null, worker = null, workerKey = null, workerReady = null, wid = 0, waits = {}, cache = {};
@@ -302,7 +278,7 @@
     if (!aud) {
       aud = new Audio(); aud.preload = "auto"; aud.setAttribute("playsinline", "");
       try { aud.preservesPitch = true; aud.webkitPreservesPitch = true; } catch (e) {}
-      aud.addEventListener("ended", function () { if (!natural || !playing || aud.src === SILENT) return; cancelAnimationFrame(raf); fails = 0; part++; speakNext(); });
+      aud.addEventListener("ended", function () { if (!natural || !playing || aud.src === SILENT) return; cancelAnimationFrame(raf); part++; speakNext(); });
     }
     return aud;
   }
@@ -317,7 +293,7 @@
     if (worker) { worker.terminate(); worker = null; }
     cache = {}; waits = {};
     workerKey = key;
-    worker = new Worker(WORKER_URL);
+    try { worker = new Worker(WORKER_URL); } catch (e) { return Promise.reject(e); }
     workerReady = new Promise(function (resolve, reject) {
       worker.onmessage = function (e) {
         var m = e.data || {};
@@ -370,17 +346,12 @@
       if (a[0] < idx - 1) { cache[k].then(function (u) { URL.revokeObjectURL(u); }, function () {}); delete cache[k]; }
     });
   }
-  // Dr. Rivero (Nov 27 2026, Android): when the voice fails silently, skipping sentence after sentence races through the
-  // text and only the figure pauses take time (a silent "slideshow"). Three failed sentences in a row stop the player.
-  var fails = 0;
-  function failed() {
-    if (++fails < 3) return false;
-    fails = 0; stop(true); status("The voice stopped. Tap play to try again.");
-    return true;
+  // Retry a stalled sentence once with the same approved voice; otherwise pause at this sentence.
+  function voiceUnavailable(msg) {
+    stop(true);
+    audKey = null;
+    status(msg || "The voice stopped. Tap play to retry Lessac or Ryan.");
   }
-  // Dr. Rivero (Nov 27 2026, iPad): the reader stopped mid-module. A failed or stalled sentence now gets one retry on a
-  // fresh voice engine (the model is cached, so a restart takes seconds), then is read once with the device voice, and
-  // the natural voice carries on. Only repeated failures after all that stop the player.
   var retried = {};
   function timed(p, ms) { return new Promise(function (ok, fail) { var t = setTimeout(function () { fail(new Error("timeout")); }, ms); p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); fail(e); }); }); }
   function reviveEngine() {
@@ -388,15 +359,6 @@
     if (worker) { try { worker.terminate(); } catch (e) {} }
     worker = null; workerReady = null; workerKey = null;
     return startEngine(key);
-  }
-  function speakDeviceOnce(my) {                   // one sentence with the built-in voice, then back to the natural voice
-    var txt = items[idx] && items[idx].parts[part];
-    if (!txt) { part++; speakNext(); return; }
-    var t0 = Date.now();
-    ES.speak({ text: sayDevice(txt), voice: voice || undefined, rate: rate, pitch: 1, volume: 1, force: true,
-      end: function () { if (my !== token) return; if (txt.length > 30 && Date.now() - t0 < 150) { if (failed()) return; } else fails = 0; part++; speakNext(); },
-      error: function (e) { if (my !== token) return; if (e && /interrupted|canceled/.test(e.error || "")) return; if (failed()) return; part++; speakNext(); }
-    }).catch(function () { if (my !== token) return; if (failed()) return; part++; speakNext(); });
   }
   function speakNatural(my) {
     var it = items[idx];
@@ -416,22 +378,13 @@
         retried[key] = 1;
         status("Reconnecting the natural voice…");
         reviveEngine().then(function () { if (my === token && playing) speakNatural(my); },
-                            function () { if (my === token && playing) speakDeviceOnce(my); });
+                            function () { if (my === token && playing) voiceUnavailable(); });
         return;
       }
       delete retried[key];
-      speakDeviceOnce(my);                          // still failing: read this sentence with the device voice
+      voiceUnavailable();                          // retain the place for retry
     });
     if (!cache[nextPos(idx, part, 1) ? nextPos(idx, part, 1).join(":") : ""]) prefetch();
-  }
-  function useDevice(msg) {
-    natural = null; ls(K_VOICE, voice ? voice.voiceURI : null);
-    if (voiceSel && voice && !voiceSel.querySelector('option[value="' + CSS.escape(voice.voiceURI) + '"]')) {
-      var o = document.createElement("option"); o.value = voice.voiceURI; o.textContent = "Built-in voice";
-      voiceSel.appendChild(o);
-    }
-    if (voiceSel) voiceSel.value = voice ? voice.voiceURI : "";
-    if (msg) status(msg);
   }
   function mediaState() {
     if (!("mediaSession" in navigator)) return;
@@ -471,7 +424,6 @@
   }
   function cancelAll() {
     closeFig();
-    try { ES.cancel(); } catch (e) {}
     cancelAnimationFrame(raf);
     if (aud && aud.src !== SILENT) { try { aud.pause(); } catch (e) {} }
   }
@@ -493,25 +445,17 @@
     if (wantFig(it) && !figOpen) { if (part === 0) mark(); openFigure(it.fig, my); return; }
     if (part === 0) mark();
     hlSentence();
-    if (natural) { speakNatural(my); return; }
-    var t0 = Date.now(), txt = it.parts[part];
-    ES.speak({ text: sayDevice(txt), voice: voice || undefined, rate: rate, pitch: 1, volume: 1, force: true,
-      end: function () {
-        if (my !== token) return;
-        if (txt.length > 30 && Date.now() - t0 < 150) { if (failed()) return; }   // "ended" at once: nothing was spoken
-        else fails = 0;
-        part++; speakNext();
-      },
-      error: function (e) { if (my !== token) return; if (e && /interrupted|canceled/.test(e.error || "")) return; if (failed()) return; part++; speakNext(); }
-    }).catch(function () {});
+    if (!naturalVoice(natural)) { voiceUnavailable(); return; }
+    speakNatural(my);
   }
+
   var askedDl = false;
-  var DL_MSG = "The natural voice is a free, one-time download of about 90 MB. After that it also works without a signal. Use Wi-Fi if you can.\n\nDownload it now?\n(Cancel uses your device's built-in voice for now.)";
+  var DL_MSG = "The natural voice is a free, one-time download of about 90 MB. After that it also works without a signal. Use Wi-Fi if you can.\n\nDownload it now?\n(Cancel keeps playback paused.)";
   function play() {
-    fails = 0;
     if (natural) unlockAudio();
     if (items.length && items[idx]) { lastUserScroll = 0; mark(true); hlSentence(); }   // show the place at once, before the voice is ready
     init().then(function () {
+      if (!canNatural()) { voiceUnavailable("Lessac and Ryan are unavailable in this browser. Try a browser with WebAssembly support."); return; }
       if (!items.length) build();
       if (natural && aud && audKey === idx + ":" + part && aud.src !== SILENT && aud.currentTime > 0 && !aud.ended) {
         playing = true; setUI(); keepAwake(true);                  // natural voice resumes mid-sentence
@@ -520,16 +464,14 @@
         return;
       }
       if (natural && !ls(K_NATURAL_OK) && !askedDl) {
+        if (!window.confirm(DL_MSG)) { voiceUnavailable("Playback paused. Download Lessac or Ryan to listen."); return; }
         askedDl = true;
-        if (!window.confirm(DL_MSG)) { ls(K_NO_DL, "1"); useDevice("Using your device's built-in voice. Pick Lessac or Ryan in the voice menu any time to download it."); }
-        else ls(K_NO_DL, null);
       }
       playing = true; setUI(); keepAwake(true);
       if (natural) {
         status(ls(K_NATURAL_OK) ? "Loading the natural voice…" : "Downloading natural voice…");
         startEngine(natural).then(function () { if (playing) speakNext(); }, function () {
-          useDevice("The natural voice could not load here, so your device's voice is reading.");
-          if (playing) speakNext();
+          if (playing) voiceUnavailable("The voice could not load. Check the connection and tap play to retry.");
         });
       } else speakNext();
     });
@@ -540,7 +482,6 @@
     // Restore that state too when the reader pauses or closes on a phone.
     if (ui && !ui.hidden && matchMedia("(max-width:640px)").matches) document.documentElement.classList.remove("rcm-fw-hide");
     closeFig();
-    try { ES.cancel(); } catch (e) {}
     cancelAnimationFrame(raf);
     if (aud && aud.src !== SILENT) { try { aud.pause(); } catch (e) {} }        // natural voice keeps its place
     keepAwake(false); setUI(); mediaState(); if (keep) save();
@@ -720,46 +661,27 @@
         } else if (a === "close") closePlayer();
       });
       voiceSel.addEventListener("change", function () {
-        var val = voiceSel.value, was = playing;
-        if (val.indexOf("piper:") === 0) {
-          var key = val.slice(6);
-          if (!ls(K_NATURAL_OK) && !window.confirm(DL_MSG.replace(/\n\(Cancel.*$/, ""))) {
-            voiceSel.value = natural ? "piper:" + natural : (voice ? voice.voiceURI : ""); return;
-          }
-          if (was) stop(true);
-          natural = key; askedDl = true; ls(K_NO_DL, null); ls(K_VOICE, val); unlockAudio();
-          status("Downloading natural voice…");
-          startEngine(key).then(function () { status(was ? "Reading aloud" : "Natural voice ready. Tap play."); if (was) play(); },
-            function () { useDevice("The natural voice could not download. Check the connection and try again."); });
-          return;
-        }
-        var vs = []; try { vs = ES.voices() || []; } catch (x) {}
-        voice = vs.filter(function (v) { return v.voiceURI === val; })[0] || voice;
-        var fromNatural = !!natural; natural = null;
-        if (voice) ls(K_VOICE, voice.voiceURI);
-        if (fromNatural && aud) { try { aud.pause(); } catch (x) {} audKey = null; }
-        if (playing) restart();
+        var val = voiceSel.value, was = playing, key = val.slice(6);
+        if (val.indexOf("piper:") !== 0 || !naturalVoice(key)) { voiceSel.value = "piper:" + natural; return; }
+        if (!canNatural()) { voiceUnavailable("Lessac and Ryan are unavailable in this browser."); return; }
+        if (!ls(K_NATURAL_OK) && !window.confirm(DL_MSG)) { voiceSel.value = "piper:" + natural; return; }
+        stop(true);
+        natural = key; askedDl = true; ls(K_VOICE, val); unlockAudio();
+        audKey = null;
+        status("Loading natural voice…");
+        startEngine(key).then(function () { status("Natural voice ready. Tap play."); if (was) play(); },
+          function () { voiceUnavailable("The voice could not download. Check the connection and try again."); });
       });
-      init().then(function (vs) {
-        var g1 = document.createElement("optgroup"), g2 = document.createElement("optgroup");
-        g1.label = ls(K_NATURAL_OK) ? "Natural voices (downloaded)" : "Natural voices (free, one-time download)";
-        g2.label = "This device's voice";
-        if (canNatural()) {
-          NATURAL.forEach(function (n) {
-            var o = document.createElement("option"); o.value = "piper:" + n.key; o.textContent = n.label;
-            if (natural === n.key) o.selected = true;
-            g1.appendChild(o);
-          });
-          voiceSel.appendChild(g1);
-        }
-        if (!g1.children.length || !natural) (vs || []).forEach(function (v) {
-          var o = document.createElement("option"); o.value = v.voiceURI;
-          o.textContent = g1.children.length ? "Built-in voice" : voiceLabel(v);
-          if (!natural && voice && v.voiceURI === voice.voiceURI) o.selected = true;
-          g2.appendChild(o);
+      init().then(function () {
+        var group = document.createElement("optgroup");
+        group.label = "Synthetic voices";
+        NATURAL.forEach(function (n) {
+          var o = document.createElement("option"); o.value = "piper:" + n.key; o.textContent = n.label;
+          o.selected = natural === n.key;
+          group.appendChild(o);
         });
-        if (g2.children.length) voiceSel.appendChild(g2);
-        if ((!vs || !vs.length) && !g1.children.length) { status("This device has no English voice installed."); voiceSel.disabled = true; }
+        voiceSel.appendChild(group);
+        if (!canNatural()) status("Lessac and Ryan are unavailable in this browser.");
       });
     }
     ui.hidden = false;

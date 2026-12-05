@@ -35,3 +35,10 @@ the documented checks, and refresh hash-versioned URLs with the wiring script.
 
 The repository's `CLAUDE.md` records the broader site conventions and direct-to-
 main publication workflow. Apply relevant site rules when working here.
+
+# Read-aloud voices
+
+Dr. Rivero’s standing instruction (December 5, 2026): sitewide read-aloud uses
+only the Lessac and Ryan synthetic Piper voices. Never offer or use browser or
+device voices, including hidden fallback speech. Cancelled downloads, unsupported
+browsers and synthesis failures must pause playback and preserve the place.
