@@ -173,5 +173,59 @@ FIGURES += [
       "An older woman climbs three steps: walk 5 to 10 minutes; add sit-to-stand twice a week, if your team agrees; add a few minutes each week. A talk-test bubble: you can talk, but not sing. Stop and get help for chest pressure, fainting, a racing heartbeat or severe breathlessness."),
     F("D08", "body-check", "picture", "Kidney care is whole-body care",
       "A standing man with six callouts: heart (blood pressure, no smoking), eyes (yearly exam with diabetes), mouth (dentist; tell them about dialysis), bones (binders and bone tests), feet (check every day), and mood and sleep (tell your team). A side card lists vaccines: hepatitis B, flu and pneumonia."),
+    # --- expansion Dec 2026 figures
+    F("K04", "home-bp-steps", "picture", "Measuring blood pressure at home",
+      "A person sits upright in a chair with feet flat, back supported and an upper-arm cuff at heart level on a table, with a simple log notebook beside the device."),
+    F("K04", "white-coat-masked", "lesson-1", "Clinic reading versus home readings",
+      "Two simple panels: a nervous person in a clinic with a higher reading, and the same person relaxed at home with a lower reading, with a notebook of daily readings."),
+    F("K05", "dry-pump", "picture", "When fluids drop, the kidney pump runs dry",
+      "A water pump labeled as the kidney with a thin water supply from a sick person, a hot day and some tablets that add pressure, shown beside a card labeled sick-day plan."),
+    F("K05", "sick-day-card", "lesson-2", "Your sick-day card",
+      "A wallet card on a table beside a phone and a medicine organizer, with blank lines for medicines to pause, who to call and when to restart."),
+    F("K06", "three-quiet-jobs", "picture", "The kidney's three quiet jobs",
+      "A small factory building with three conveyor belts: a red blood cell signal, a bone with calcium and phosphate, and an acid and bicarbonate balance."),
+    F("K06", "mineral-bone-loop", "lesson-2", "Phosphate, vitamin D and PTH",
+      "A simple loop diagram showing weak kidneys, rising phosphate, lower active vitamin D and the parathyroid gland pulling calcium out of bone."),
+    F("K07", "protect-the-arm", "picture", "Protect the arm for a future access",
+      "A person at a lab desk offering one arm for a blood draw while the other arm wears a small reminder wristband and is kept free of needles."),
+    F("K07", "fistula-maturation", "lesson-3", "A fistula grows stronger over months",
+      "Three simple arm drawings in sequence showing an artery joined to a vein, the vein enlarging over weeks, and a mature vein ready for use."),
+    F("K08", "insulin-stays-longer", "picture", "Slower kidneys, longer-acting insulin",
+      "Two side-by-side clocks showing insulin leaving the body quickly with healthy kidneys and slowly with weak kidneys, with a low blood sugar symptom shown as shakiness."),
+    F("K08", "rule-of-15", "lesson-2", "Treat a low: the rule of 15",
+      "A step-by-step card with a glucose meter, glucose tablets, a clock showing a short wait and a small snack, with a note to call help if the person cannot swallow."),
+    F("H05", "symptom-diary", "lesson-4", "A one-page symptom diary",
+      "A patient at a kitchen table fills in a simple weekly diary with columns for the symptom, the time, how bad it was and what helped, while a care partner looks on. A nurse's clipboard in the corner shows the same page being used at a review."),
+    F("H05", "between-sessions-swing", "picture", "The swing between sessions",
+      "A kitchen sink drawn as a gauge that is emptied at each dialysis session and slowly fills again over the next days, with small icons for skin, legs, sleep and muscles that react as it fills."),
+    F("H06", "epo-cold-chain", "lesson-2", "Carry your EPO cold",
+      "An insulated bag with a cloth-wrapped ice pack and a boxed injection travels in a tricycle from a pharmacy to a dialysis unit. A refrigerator beside it shows the product on a middle shelf, with the freezer crossed out."),
+    F("H06", "red-cell-factory", "picture", "The red blood cell factory",
+      "A bone marrow factory makes red blood cells. A missing order slip from the kidney, a low iron supply and small blood losses to the dialyzer are drawn as three problems, with injection and iron as the fixes."),
+    F("H07", "three-layer-safety-net", "picture", "Three layers of protection in a shared room",
+      "A dialysis room is drawn with three layers of protection: a vaccine shield, a regular blood-test checkpoint, and separate machines and cleaning routines for patients with hepatitis."),
+    F("H07", "vaccine-card", "lesson-2", "Your vaccine and antibody record",
+      "A hand holds a vaccination card with a timeline of vaccine doses, an antibody check after the last dose, and a booster box, beside a nurse explaining the dates."),
+    F("H08", "say-it-first", "lesson-1", "Say it first",
+      "A patient at a clinic desk points to a wallet card that shows the dialysis days, the access arm and a no-cuff, no-needle symbol, while a nurse reaches for the other arm."),
+    F("H08", "hospital-handoff", "lesson-4", "The handoff back to your unit",
+      "A patient and daughter hand a folder of discharge papers and medicine boxes to a dialysis nurse, who compares the lists side by side at a desk."),
+    F("H09", "weekend-gap", "picture", "Why the long gap matters",
+      "A week calendar shows three dialysis days with a boat-and-water level drawn beneath it, rising in the long weekend gap. A skipped session shows the water rising still higher."),
+    F("H09", "travel-folder", "lesson-4", "A transient dialysis folder",
+      "An open folder on a suitcase holds a clinical abstract, recent hepatitis results, a medicine list, a vaccine card and a PhilHealth session count, beside an airplane ticket and a phone showing the destination unit."),
+    # --- end expansion figures
 ]
 # --- end self-care hero alts
+# --- expansion hero alts (K04-K08, H05-H09; images pending, Dec 5 2026)
+HERO_ALT["K04"] = "Mang Dindo, a retired jeepney driver, sits at his kitchen table with an upper-arm blood pressure cuff on, feet flat and back supported, writing in a small logbook."
+HERO_ALT["K05"] = "Ate Lorna, a market vendor, rests on a bench in the shade while her daughter shows a pharmacist her medicine list and a box of pain relievers."
+HERO_ALT["K06"] = "Tita Baby pauses on a flight of stairs at home, one hand on the railing, while her nephrologist later reviews her laboratory results with her."
+HERO_ALT["K07"] = "Kuya Ramon, in a hospital bed, gently raises his hand to stop a ward nurse from placing an IV in his protected left arm."
+HERO_ALT["K08"] = "Aling Cora sits on the edge of her bed before dawn checking her blood sugar with a meter while her husband brings a glass of juice."
+HERO_ALT["H05"] = "Aling Nena talks with a dialysis nurse during her session, pointing to the dry skin on her forearm, a small symptom diary on her lap."
+HERO_ALT["H06"] = "Mang Dodong opens an insulated cooler bag at the dialysis unit counter to hand his boxed injection to a nurse."
+HERO_ALT["H07"] = "Kuya Ben hands a folder with his hepatitis B vaccine record to a nurse at a new dialysis unit's reception desk."
+HERO_ALT["H08"] = "Lolo Pido, at a dental clinic, points to his fistula arm and offers his other arm as the dental assistant prepares a blood pressure cuff."
+HERO_ALT["H09"] = "Ate Rhea calls her dialysis unit from her living room, a wedding invitation and a calendar on the table beside her."
+# --- end expansion hero alts

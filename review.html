@@ -306,6 +306,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
 
 <footer class="rv-foot guide-footer">© 2026 renalcarematters.com · <a href="/terms">Terms of use</a></footer>
 
+<script src="/assets/human-check.d44d5f37ce.js" ></script>
 <script>
 (function () {
   "use strict";
@@ -317,7 +318,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
   var ROLE_NAMES = { patient: "Patient", family: "Family member or caregiver", clinician: "Clinician", staff: "Dialysis staff or trainee", student: "Student", other: "" };
   var values = {};
   var started = Date.now();
-  var tsToken = null, tsWidget = null, configured = true;
+  var configured = true;
 
   function usDate(d) {   // "2026-11-26" -> "Nov 26, 2026" (American style)
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ""); if (!m) return d || "";
@@ -432,16 +433,9 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
   }
 
   var STARC = getComputedStyle(document.documentElement).getPropertyValue("--star").trim() || "#fbbf24";
+  var human;
   function loadTurnstile(key) {
-    window.rcmTsReady = function () {
-      tsWidget = window.turnstile.render("#ts", {
-        sitekey: key, size: "flexible", theme: document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light",
-        callback: function (t) { tsToken = t; }, "expired-callback": function () { tsToken = null; }, "error-callback": function () { tsToken = null; }, "refresh-expired": "auto"
-      });
-    };
-    var s = document.createElement("script");
-    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=rcmTsReady";
-    s.async = true; s.defer = true; document.head.appendChild(s);
+    human = window.rcmHumanCheck(document.getElementById('ts'), key, document.getElementById('msg'));
   }
 
   fetch(API, { headers: { accept: "application/json" } }).then(function (r) {
@@ -466,11 +460,6 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
     human_check: "Please complete the quick human check above the button.",
     not_configured: "The review form opens soon. Thank you for your patience."
   };
-  function currentToken() {
-    // Read the widget's live token at submit time (it refreshes itself before it expires).
-    try { if (tsWidget != null && window.turnstile) { var t = window.turnstile.getResponse(tsWidget); if (t) return t; } } catch (x) {}
-    return tsToken;
-  }
   var form = document.getElementById("rv-form"), msg = document.getElementById("msg"), btn = document.getElementById("submit");
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -486,7 +475,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
       features: Array.prototype.map.call(feats.querySelectorAll("input:checked"), function (b) { return b.value; }),
       improve: document.getElementById("improve").value, comment: document.getElementById("comment").value,
       name: document.getElementById("name").value, role: role.value,
-      website: document.getElementById("website").value, elapsed: Date.now() - started, turnstile: currentToken(), page: ref
+      website: document.getElementById("website").value, elapsed: Date.now() - started, turnstile: human ? human.payload().turnstile : null, ts_err: human ? human.payload().ts_err : null, page: ref
     };
     btn.disabled = true; btn.textContent = "Sending…";
     fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) })
@@ -502,7 +491,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
         msg.className = "msg err"; msg.textContent = ERR[res.j.error] || "Something went wrong. Please try again in a moment.";
         if (res.j.error === "human_check" && res.j.codes && res.j.codes.length) msg.textContent += " (code: " + res.j.codes.join(", ") + ")";
         btn.disabled = false; btn.textContent = "Submit rating";
-        if (tsWidget != null && window.turnstile) { window.turnstile.reset(tsWidget); tsToken = null; }
+        if (human) human.reset();
       })
       .catch(function () { msg.className = "msg err"; msg.textContent = "No connection. Please try again when you're back online."; btn.disabled = false; btn.textContent = "Submit rating"; });
   });

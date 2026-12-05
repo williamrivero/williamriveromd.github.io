@@ -1,4 +1,4 @@
-import { json, hashIp, clean, turnstileOk } from '../../functions-lib/reviews.js';
+import { json, hashIp, clean, humanCheck, reserveSubmission } from '../../functions-lib/reviews.js';
 import { feedbackDb, RATINGS, SETTINGS, RESPONDENTS } from '../../functions-lib/physician-feedback.js';
 import { sendAlert } from '../../functions-lib/notify.js';
 export async function onRequestGet({ env }) {
@@ -33,14 +33,15 @@ export async function onRequestPost(context) {
   }
   if (/https?:\/\/|www\./i.test(Object.values(text).join(' '))) return json({ error: 'links' }, 400);
   if (text.contact && !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text.contact) || /^[+\d][\d ()-]{6,24}$/.test(text.contact))) return json({ error: 'contact' }, 400);
-  const ts = await turnstileOk(request, env, b.turnstile);
-  if (!ts.ok) return json({ error: 'human_check', codes: ts.codes }, 403);
+  const ts = await humanCheck(request, env, b.turnstile, b.ts_err);
+  if (ts.status === 'rejected') return json({ error: 'human_check', codes: ts.codes }, 403);
   const iph = await hashIp(request, env);
+  if (!await reserveSubmission(d, iph, ts.status, 'physician-feedback')) return json({ error: 'limit', message: 'Today’s submission limit has been reached. Please try again tomorrow.' }, 429);
   // One atomic statement prevents concurrent requests bypassing the daily limit.
-  const columns = ['setting','month','respondent',...RATINGS,'recommend','well','better','reply','name','contact','iph'];
-  const values = [b.setting,b.month || null,b.respondent,...ratings,b.recommend || null,text.well || null,text.better || null,reply ? 1 : 0,text.name || null,text.contact || null,iph];
+  const columns = ['setting','month','respondent',...RATINGS,'recommend','well','better','reply','name','contact','iph','ts_status','ts_err'];
+  const values = [b.setting,b.month || null,b.respondent,...ratings,b.recommend || null,text.well || null,text.better || null,reply ? 1 : 0,text.name || null,text.contact || null,iph,ts.status,ts.err || null];
   const result = await d.prepare(`INSERT INTO physician_feedback (${columns.join(',')}) SELECT ${columns.map(() => '?').join(',')} WHERE (SELECT COUNT(*) FROM physician_feedback WHERE iph=? AND created > datetime('now','-1 day')) < 3`).bind(...values, iph).run();
   if (!result.meta.changes) return json({ error: 'limit' }, 429);
-  sendAlert(context, 'New private feedback', ['New private feedback']);
+  sendAlert(context, 'New private feedback', ['New private feedback', `Human check: ${ts.status}${ts.err ? ' (' + ts.err + ')' : ''}`]);
   return json({ ok: true });
 }

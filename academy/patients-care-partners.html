@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj iwojps7 id7ospe jwvn5j4 j6z7rhe joa4zqd js9w7ak jx0cflf j15110s jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','igk93de iwojps7 id7ospe jwvn5j4 j6z7rhe joa4zqd js9w7ak jx0cflf j15110s jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -38,7 +38,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Renal Patients and Care Partners · Renal Care Academy</title>
-<meta name="description" content="A free course for people living with kidney disease and their care partners in the Philippines: 40 short modules in ten pathways on results, choices, medicines, records, appointments, food, fluid, exercise, infection, emergencies, PhilHealth, dialysis, transplant and conservative care.">
+<meta name="description" content="A free course for people living with kidney disease and their care partners in the Philippines: 50 short modules in ten pathways on results, choices, medicines, records, appointments, food, fluid, exercise, infection, emergencies, PhilHealth, dialysis, transplant and conservative care.">
 <meta name="keywords" content="kidney patient education Philippines, dialysis patient course, CKD patient learning, care partner kidney course, caregiver dialysis training, PhilHealth hemodialysis patient guide, renal care academy patients">
 <meta name="author" content="W Rivero, MD, FPCP, DPSN">
 <meta name="robots" content="index, follow">
@@ -53,7 +53,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:published_time" content="2026-11-28T20:56:32+08:00">
 <meta property="og:site_name" content="Renal Care Matters">
 <meta property="og:title" content="Renal Patients and Care Partners · Renal Care Academy">
-<meta property="og:description" content="A free course for people living with kidney disease and their care partners in the Philippines: 40 short modules in ten pathways on results, choices, medicines, records, appointments, food, fluid, exercise, infection, emergencies, PhilHealth, dialysis, transplant and conservative care.">
+<meta property="og:description" content="A free course for people living with kidney disease and their care partners in the Philippines: 50 short modules in ten pathways on results, choices, medicines, records, appointments, food, fluid, exercise, infection, emergencies, PhilHealth, dialysis, transplant and conservative care.">
 <meta property="og:url" content="https://renalcarematters.com/academy/patients-care-partners">
 <meta property="og:locale" content="en_PH">
 <meta property="og:image" content="https://renalcarematters.com/images/og/patients-care-partners-og.jpg">
@@ -64,7 +64,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:image:type" content="image/jpeg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Renal Patients and Care Partners · Renal Care Academy">
-<meta name="twitter:description" content="A free course for people living with kidney disease and their care partners in the Philippines: 40 short modules in ten pathways on results, choices, medicines, records, appointments, food, fluid, exercise, infection, emergencies, PhilHealth, dialysis, transplant and conservative care.">
+<meta name="twitter:description" content="A free course for people living with kidney disease and their care partners in the Philippines: 50 short modules in ten pathways on results, choices, medicines, records, appointments, food, fluid, exercise, infection, emergencies, PhilHealth, dialysis, transplant and conservative care.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
@@ -1702,16 +1702,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .fig-abbrevs dt { font-weight: 700; color: var(--text-mid); }
   .fig-abbrevs dd { margin: 0; color: var(--text-muted); }
 
-  /* ═══════════════════════════════════════════════════════════════════════════
-     Keep the floating Symptom-Checker FAB clear of the floating dark/light
-     toggle. Every guide now carries the floating dark widget at bottom:24px
-     right:24px (44px wide), so the FAB (default bottom:22px right:22px)
-     would collide. Shift it ~70px left so they sit side-by-side.
-  ═══════════════════════════════════════════════════════════════════════════ */
-  .sc-fab { right: 88px !important; }
-  @media (max-width: 600px) {
-    .sc-fab { right: 72px !important; bottom: 16px !important; }
-  }
+  /* Symptom-Checker button: placed and styled by assets/symptom-checker-widget.js itself (Dec 1 2026:
+     a 44 px round button stacked above the theme / language buttons), so no master-CSS rule here. */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      PRINT
@@ -2204,6 +2196,56 @@ html[data-theme="dark"] .nc-lv-I{background:#cfe0ff;color:#0f1e2e;border-color:#
       "@type": "LearningResource",
       "name": "Care for the rest of your body",
       "url": "https://renalcarematters.com/academy/patients-care-partners-40-care-for-the-rest-of-your-body"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Check your blood pressure at home the right way",
+      "url": "https://renalcarematters.com/academy/patients-care-partners-41-check-your-blood-pressure-at-home-the-right-way"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Sick days, dehydration and protecting your kidneys from sudden injury",
+      "url": "https://renalcarematters.com/academy/patients-care-partners-42-sick-days-dehydration-and-protecting-your-kidneys-from-sudden-injury"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Anemia, bones and acid: the quiet complications of CKD",
+      "url": "https://renalcarematters.com/academy/patients-care-partners-43-anemia-bones-and-acid-the-quiet-complications-of-ckd"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Save your veins: planning a dialysis access early",
+      "url": "https://renalcarematters.com/academy/patients-care-partners-44-save-your-veins-planning-a-dialysis-access-early"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Manage diabetes as your kidney function changes",
+      "url": "https://renalcarematters.com/academy/patients-care-partners-45-manage-diabetes-as-your-kidney-function-changes"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Itching, restless legs, sleep and other symptoms between sessions",
+      "url": "https://renalcarematters.com/academy/patients-care-partners-46-itching-restless-legs-sleep-and-symptoms-between-sessions"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Anemia on dialysis: iron, injections and blood transfusions",
+      "url": "https://renalcarematters.com/academy/patients-care-partners-47-anemia-on-dialysis-iron-injections-and-blood-transfusions"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Hepatitis B vaccination and blood tests that keep the unit safe",
+      "url": "https://renalcarematters.com/academy/patients-care-partners-48-hepatitis-b-vaccination-and-blood-tests-that-keep-the-unit-safe"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "When you are admitted, have surgery or see another doctor while on hemodialysis",
+      "url": "https://renalcarematters.com/academy/patients-care-partners-49-admitted-surgery-or-seeing-another-doctor-while-on-hemodialysis"
+    },
+    {
+      "@type": "LearningResource",
+      "name": "Missed sessions, schedule changes, work and travel on hemodialysis",
+      "url": "https://renalcarematters.com/academy/patients-care-partners-50-missed-sessions-schedule-changes-work-and-travel-on-hemodialysis"
     }
   ],
   "lastReviewed": "2026-11-28"
@@ -2279,7 +2321,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 <span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-11-28T20:56:32+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Nov 28, 2026</time></span>
 <span class="hero-refcount"><strong><span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">14</span></span>
 <span><strong>Audience:</strong> People living with kidney disease, their families and care partners, and the nurses and educators who teach them</span>
-<span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT12M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~12 min</time></span>
+<span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT14M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~14 min</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
       </div><!-- /.hero-copy -->
@@ -2347,8 +2389,8 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
   <div class="pcp-paths">
 <a class="pcp-path" href="#path-core"><b>🧭 Shared foundations</b>Twelve modules everyone takes: your team, your results, choices, medicines, food, fluid, infection, emergencies, wellbeing, costs, disasters and speaking up.<small>Everyone starts here &middot; about 3 h 15 min</small></a>
 <a class="pcp-path" href="#path-selfcare"><b>📋 Everyday self-care</b>The daily habits that keep you well: your records, medicine reminders on your phone, products to avoid, appointments and clinic visits, safety in the dialysis unit, food and fluid, exercise, and the rest of your body. In English and Tagalog.<small>Shared foundations + D01, D02, D03, D04, D05, D06, D07, D08 &middot; about 5 h 55 min</small></a>
-<a class="pcp-path" href="#path-ckd"><b>🍃 Kidney disease before dialysis</b>Protect the kidneys you have, plan ahead, and understand the heart, kidney and sugar connection.<small>Shared foundations + K01, K02, K03 &middot; about 4 h 00 min</small></a>
-<a class="pcp-path" href="#path-hd"><b>💧 In-center hemodialysis</b>Treatment days, protecting your access, using reviews, and why potassium, phosphorus and fluid rules exist.<small>Shared foundations + H01, H02, H03, H04 &middot; about 4 h 20 min</small></a>
+<a class="pcp-path" href="#path-ckd"><b>🍃 Kidney disease before dialysis</b>Protect the kidneys you have and plan ahead: the heart, kidney and sugar connection, home blood pressure checks, sick-day plans, anemia, bones and acid, saving your veins for a future access, and diabetes as kidney function changes.<small>Shared foundations + K01, K02, K03, K04, K05, K06, K07, K08 &middot; about 5 h 40 min</small></a>
+<a class="pcp-path" href="#path-hd"><b>💧 In-center hemodialysis</b>Treatment days, protecting your access, using reviews, potassium, phosphorus and fluid, symptoms such as itching and restless legs, anemia and iron, hepatitis B vaccination and unit safety tests, hospital stays and other doctors, and missed sessions, work and travel.<small>Shared foundations + H01, H02, H03, H04, H05, H06, H07, H08, H09 &middot; about 6 h 00 min</small></a>
 <a class="pcp-path" href="#path-pd"><b>🌊 Peritoneal dialysis at home</b>Get ready for supervised training, spot infection early, and run a safe home routine.<small>Shared foundations + P01, P02, P03 &middot; about 4 h 00 min</small></a>
 <a class="pcp-path" href="#path-home-hd"><b>🏠 Exploring home hemodialysis</b>Orientation only: the hemodialysis modules plus home organization. Device training happens with an authorized program.<small>Shared foundations + H01, H02, H03, H04, P03 &middot; about 4 h 35 min</small></a>
 <a class="pcp-path" href="#path-transplant"><b>🌱 Kidney transplant</b>Evaluation, a safe routine with anti-rejection medicines, and coverage across policy dates.<small>Shared foundations + T01, T02, T03 &middot; about 4 h 00 min</small></a>
@@ -2360,7 +2402,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 
 <section class="section" id="modules">
   <div class="section-tag">Modules</div>
-  <h2>40 modules in ten pathways</h2>
+  <h2>50 modules in ten pathways</h2>
   <div class="nc-progress" id="nc-progress" hidden><span class="nc-progress-text"></span><button type="button" class="nc-btn nc-btn-ghost">Clear saved progress</button></div>
   <h3 class="tc-part" id="path-core">🧭 Shared foundations</h3>
   <p>Twelve modules everyone takes: your team, your results, choices, medicines, food, fluid, infection, emergencies, wellbeing, costs, disasters and speaking up.</p>
@@ -2491,7 +2533,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
     </a>
   </div>
   <h3 class="tc-part" id="path-ckd">🍃 Kidney disease before dialysis</h3>
-  <p>Protect the kidneys you have, plan ahead, and understand the heart, kidney and sugar connection.</p>
+  <p>Protect the kidneys you have and plan ahead: the heart, kidney and sugar connection, home blood pressure checks, sick-day plans, anemia, bones and acid, saving your veins for a future access, and diabetes as kidney function changes.</p>
   <div class="nc-modgrid">
     <a class="nc-mod tc-mod" href="patients-care-partners-13-protect-kidney-health-before-dialysis.html" data-module="pcp13"><img class="tc-mod-img nc-fig-img" src="../images/patients-care-partners-13-card.webp" alt="" loading="lazy" decoding="async" width="640" height="360">
       <span class="tc-mod-body"><span class="nc-mod-top"><span>K01</span><span class="nc-chip">15 min</span></span>
@@ -2511,9 +2553,39 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
       <span class="nc-mod-desc">Explain why kidney, heart and blood sugar problems travel together.</span>
       <span class="nc-mod-status" aria-live="off"></span></span>
     </a>
+    <a class="nc-mod" href="patients-care-partners-41-check-your-blood-pressure-at-home-the-right-way.html" data-module="pcp41">
+      <span class="nc-mod-top"><span>K04</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
+      <span class="nc-mod-title">Check your blood pressure at home the right way</span>
+      <span class="nc-mod-desc">Choose a validated upper-arm cuff and measure with the correct technique.</span>
+      <span class="nc-mod-status" aria-live="off"></span>
+    </a>
+    <a class="nc-mod" href="patients-care-partners-42-sick-days-dehydration-and-protecting-your-kidneys-from-sudden-injury.html" data-module="pcp42">
+      <span class="nc-mod-top"><span>K05</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
+      <span class="nc-mod-title">Sick days, dehydration and protecting your kidneys from sudden injury</span>
+      <span class="nc-mod-desc">Explain how a short illness can cause sudden kidney injury on top of chronic kidney disease (CKD).</span>
+      <span class="nc-mod-status" aria-live="off"></span>
+    </a>
+    <a class="nc-mod" href="patients-care-partners-43-anemia-bones-and-acid-the-quiet-complications-of-ckd.html" data-module="pcp43">
+      <span class="nc-mod-top"><span>K06</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
+      <span class="nc-mod-title">Anemia, bones and acid: the quiet complications of CKD</span>
+      <span class="nc-mod-desc">Describe in plain words why CKD causes anemia, bone and mineral problems and acid build-up.</span>
+      <span class="nc-mod-status" aria-live="off"></span>
+    </a>
+    <a class="nc-mod" href="patients-care-partners-44-save-your-veins-planning-a-dialysis-access-early.html" data-module="pcp44">
+      <span class="nc-mod-top"><span>K07</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
+      <span class="nc-mod-title">Save your veins: planning a dialysis access early</span>
+      <span class="nc-mod-desc">Explain why the veins in your arm are valuable for a future access and how to protect them.</span>
+      <span class="nc-mod-status" aria-live="off"></span>
+    </a>
+    <a class="nc-mod" href="patients-care-partners-45-manage-diabetes-as-your-kidney-function-changes.html" data-module="pcp45">
+      <span class="nc-mod-top"><span>K08</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
+      <span class="nc-mod-title">Manage diabetes as your kidney function changes</span>
+      <span class="nc-mod-desc">Explain why low blood sugar becomes more likely as kidney function falls.</span>
+      <span class="nc-mod-status" aria-live="off"></span>
+    </a>
   </div>
   <h3 class="tc-part" id="path-hd">💧 In-center hemodialysis</h3>
-  <p>Treatment days, protecting your access, using reviews, and why potassium, phosphorus and fluid rules exist.</p>
+  <p>Treatment days, protecting your access, using reviews, potassium, phosphorus and fluid, symptoms such as itching and restless legs, anemia and iron, hepatitis B vaccination and unit safety tests, hospital stays and other doctors, and missed sessions, work and travel.</p>
   <div class="nc-modgrid">
     <a class="nc-mod tc-mod" href="patients-care-partners-16-navigate-a-hemodialysis-treatment-day.html" data-module="pcp16"><img class="tc-mod-img nc-fig-img" src="../images/patients-care-partners-16-card.webp" alt="" loading="lazy" decoding="async" width="640" height="360">
       <span class="tc-mod-body"><span class="nc-mod-top"><span>H01</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
@@ -2538,6 +2610,36 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
       <span class="nc-mod-title">Potassium, phosphorus and fluid between sessions: why the rules exist</span>
       <span class="nc-mod-desc">Explain why potassium matters for the heart.</span>
       <span class="nc-mod-status" aria-live="off"></span></span>
+    </a>
+    <a class="nc-mod" href="patients-care-partners-46-itching-restless-legs-sleep-and-symptoms-between-sessions.html" data-module="pcp46">
+      <span class="nc-mod-top"><span>H05</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
+      <span class="nc-mod-title">Itching, restless legs, sleep and other symptoms between sessions</span>
+      <span class="nc-mod-desc">Name the common symptoms that can follow you home from dialysis and describe each one clearly.</span>
+      <span class="nc-mod-status" aria-live="off"></span>
+    </a>
+    <a class="nc-mod" href="patients-care-partners-47-anemia-on-dialysis-iron-injections-and-blood-transfusions.html" data-module="pcp47">
+      <span class="nc-mod-top"><span>H06</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
+      <span class="nc-mod-title">Anemia on dialysis: iron, injections and blood transfusions</span>
+      <span class="nc-mod-desc">Explain why kidney failure causes anemia and what treatments exist.</span>
+      <span class="nc-mod-status" aria-live="off"></span>
+    </a>
+    <a class="nc-mod" href="patients-care-partners-48-hepatitis-b-vaccination-and-blood-tests-that-keep-the-unit-safe.html" data-module="pcp48">
+      <span class="nc-mod-top"><span>H07</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
+      <span class="nc-mod-title">Hepatitis B vaccination and blood tests that keep the unit safe</span>
+      <span class="nc-mod-desc">Explain why hepatitis B, hepatitis C and human immunodeficiency virus (HIV) tests are repeated on dialysis.</span>
+      <span class="nc-mod-status" aria-live="off"></span>
+    </a>
+    <a class="nc-mod" href="patients-care-partners-49-admitted-surgery-or-seeing-another-doctor-while-on-hemodialysis.html" data-module="pcp49">
+      <span class="nc-mod-top"><span>H08</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
+      <span class="nc-mod-title">When you are admitted, have surgery or see another doctor while on hemodialysis</span>
+      <span class="nc-mod-desc">Tell every doctor you are on hemodialysis, with your days and your access arm.</span>
+      <span class="nc-mod-status" aria-live="off"></span>
+    </a>
+    <a class="nc-mod" href="patients-care-partners-50-missed-sessions-schedule-changes-work-and-travel-on-hemodialysis.html" data-module="pcp50">
+      <span class="nc-mod-top"><span>H09</span><span class="nc-chip">20 min</span><span class="nc-chip">Safety questions</span></span>
+      <span class="nc-mod-title">Missed sessions, schedule changes, work and travel on hemodialysis</span>
+      <span class="nc-mod-desc">Explain why a missed or shortened session is dangerous and what to do when you must miss one.</span>
+      <span class="nc-mod-status" aria-live="off"></span>
     </a>
   </div>
   <h3 class="tc-part" id="path-pd">🌊 Peritoneal dialysis at home</h3>
@@ -2564,7 +2666,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
   </div>
   <h3 class="tc-part" id="path-home-hd">🏠 Exploring home hemodialysis</h3>
   <p>Orientation only: the hemodialysis modules plus home organization. Device training happens with an authorized program.</p>
-<p>The home hemodialysis orientation uses the hemodialysis modules (H01, H02, H03, H04) and <a href="patients-care-partners-22-organize-home-dialysis-routines-and-reassessment.html">P03</a> for organizing a home routine. P03 is not a home hemodialysis technical module: device-specific training and readiness are decided by an authorized program.</p>
+<p>The home hemodialysis orientation uses the hemodialysis modules (H01, H02, H03, H04, H05, H06, H07, H08, H09) and <a href="patients-care-partners-22-organize-home-dialysis-routines-and-reassessment.html">P03</a> for organizing a home routine. P03 is not a home hemodialysis technical module: device-specific training and readiness are decided by an authorized program.</p>
   <h3 class="tc-part" id="path-transplant">🌱 Kidney transplant</h3>
   <p>Evaluation, a safe routine with anti-rejection medicines, and coverage across policy dates.</p>
   <div class="nc-modgrid">
@@ -2669,7 +2771,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
   <div class="section-tag">Take-home toolkit</div>
   <h2>Worksheets and tools</h2>
   <div class="tc-cards">
-    <div class="tc-card"><b><a href="patients-care-partners-worksheets.html">31 printable worksheets</a></b>Goals and care team card, results questions, medicine list, meal plan, urgent help card, disruption plan, visit agenda and more. Print them blank; nothing is saved online.</div>
+    <div class="tc-card"><b><a href="patients-care-partners-worksheets.html">41 printable worksheets</a></b>Goals and care team card, results questions, medicine list, meal plan, urgent help card, disruption plan, visit agenda and more. Print them blank; nothing is saved online.</div>
     <div class="tc-card"><b><a href="../guides/calc-patient-care-partner-toolkit.html">Patient and Care Partner Toolkit</a></b>Six small tools: results trend log, food label sodium counter, fluid counter, between-session weight gain, PhilHealth session counter, and a transplant medicine clock. You type your own team&rsquo;s numbers.</div>
     <div class="tc-card"><b><a href="patients-care-partners-urgent-help.html">When to get urgent help</a></b>The warning signs and the 30-second call, on one page you can save for use with no signal.</div>
     <div class="tc-card"><b><a href="/kidney-care/">Find Kidney Care</a></b>A map and list of PhilHealth-accredited dialysis clinics, with phone numbers and directions, for travel, a move or a disaster.</div>
@@ -2687,7 +2789,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
   <div class="section-tag">What the course is built on</div>
   <h2>Sources and review</h2>
   <p>The modules draw on international guidelines (KDIGO 2024, KDOQI vascular access 2019 and nutrition 2020, ISPD peritonitis 2022), large studies and systematic reviews (Global Burden of Disease 2023, DOPPS, Cochrane reviews of decision aids and of conservative care), surveillance data from the Centers for Disease Control and Prevention (CDC), Philippine policy (PhilHealth circulars, the DOH dialysis licensing order), and patient resources from National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK) and National Institute for Health and Care Excellence (NICE).<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a>,<a href="#ref-2" data-ref="2" aria-label="Reference 2">2</a>,<a href="#ref-3" data-ref="3" aria-label="Reference 3">3</a>,<a href="#ref-4" data-ref="4" aria-label="Reference 4">4</a>,<a href="#ref-5" data-ref="5" aria-label="Reference 5">5</a>,<a href="#ref-6" data-ref="6" aria-label="Reference 6">6</a>,<a href="#ref-7" data-ref="7" aria-label="Reference 7">7</a>,<a href="#ref-8" data-ref="8" aria-label="Reference 8">8</a>,<a href="#ref-9" data-ref="9" aria-label="Reference 9">9</a>,<a href="#ref-10" data-ref="10" aria-label="Reference 10">10</a>,<a href="#ref-11" data-ref="11" aria-label="Reference 11">11</a>,<a href="#ref-12" data-ref="12" aria-label="Reference 12">12</a>,<a href="#ref-13" data-ref="13" aria-label="Reference 13">13</a>,<a href="#ref-14" data-ref="14" aria-label="Reference 14">14</a></sup> Each module lists its own sources. Evidence was checked on November 28, 2026. PhilHealth amounts and dates change: confirm them with your facility. PhilHealth Circular 2026-0019 on transplants was published on November 21, 2026, with an expected effective date of December 6, 2026 calculated from its 15-day clause.</p>
-  <p><strong>Figures and languages.</strong> Philippine chronic kidney disease (CKD) and dialysis counts quoted in the modules are press-reported and will be replaced with Philippine Renal Disease Registry figures when available. The eight Everyday self-care modules are in English and Tagalog (switch at the top of each module). Translations of the other modules into Filipino, Cebuano and Kapampangan are planned and will appear only after independent review.</p>
+  <p><strong>Figures and languages.</strong> Philippine CKD and dialysis counts quoted in the modules are press-reported and will be replaced with Philippine Renal Disease Registry figures when available. The eight Everyday self-care modules are in English and Tagalog (switch at the top of each module). Translations of the other modules into Filipino, Cebuano and Kapampangan are planned and will appear only after independent review.</p>
 </section>
 <!-- CUSTOM-CURRICULUM-START --><section class="section" id="custom-curriculum"><style>
 #custom-curriculum .cc-discover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0;align-items:center;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--white);text-decoration:none;color:var(--text)}#custom-curriculum .cc-discover img{display:block;width:100%;height:100%;min-height:220px;object-fit:cover}#custom-curriculum .cc-discover-body{display:block;padding:24px 28px}#custom-curriculum .cc-discover strong{display:block;font:700 clamp(22px,3vw,30px)/1.2 Inter,system-ui,sans-serif;margin:8px 0 12px;color:var(--text)}#custom-curriculum .cc-discover .cc-discover-note{display:block;font-size:16px;line-height:1.65;color:var(--text-mid)}#custom-curriculum .cc-discover .cc-discover-cta{display:inline-block;margin-top:18px;color:var(--teal);font-size:16px;font-weight:800}#custom-curriculum .cc-discover:hover{border-color:var(--teal)}@media(max-width:620px){#custom-curriculum .cc-discover{grid-template-columns:minmax(0,1fr)}#custom-curriculum .cc-discover img{aspect-ratio:16/8;min-height:0}#custom-curriculum .cc-discover-body{padding:22px}}
@@ -2710,6 +2812,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
     <dt style="font-weight:700;color:var(--text);">CPD</dt><dd style="margin:0;">Continuing professional development.</dd>
     <dt style="font-weight:700;color:var(--text);">DOH</dt><dd style="margin:0;">Department of Health.</dd>
     <dt style="font-weight:700;color:var(--text);">DOPPS</dt><dd style="margin:0;">Dialysis Outcomes and Practice Patterns Study.</dd>
+    <dt style="font-weight:700;color:var(--text);">HIV</dt><dd style="margin:0;">Human immunodeficiency virus.</dd>
     <dt style="font-weight:700;color:var(--text);">ISPD</dt><dd style="margin:0;">International Society for Peritoneal Dialysis.</dd>
     <dt style="font-weight:700;color:var(--text);">KDIGO</dt><dd style="margin:0;">Kidney Disease: Improving Global Outcomes.</dd>
     <dt style="font-weight:700;color:var(--text);">KDOQI</dt><dd style="margin:0;">Kidney Disease Outcomes Quality Initiative.</dd>
@@ -2793,7 +2896,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
     <a class="related-card has-thumb" href="patients-care-partners-worksheets.html">
       <div class="related-card-tag">Worksheets</div>
       <div class="related-card-title">Printable Patient Worksheets</div>
-      <div class="related-card-desc">31 blank A4 forms for your visits.</div>
+      <div class="related-card-desc">41 blank A4 forms for your visits.</div>
       <div class="related-card-arrow">Read →</div>
       <img class="related-card-thumb" src="../images/patients-care-partners-worksheets-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
     <a class="related-card has-thumb" href="patients-care-partners-final-check.html">
@@ -2870,7 +2973,7 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
 <script src="../assets/academy-notes.69bdca0e69.js" defer></script>
 <script src="../assets/schola.f20e38559a.js" defer></script>
-<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
+<script src="../assets/academy-review.dc3dbc4ef5.js" defer></script>
 <script src="../assets/academy-search.5356720758.js" defer></script>
 </body>
 </html>
