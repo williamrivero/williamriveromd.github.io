@@ -102,7 +102,7 @@ def chart(c,slug,x,y,w,phone):
     covered=[]
     if kind in ('bars','dual-bars'):
         groups=cfg.get('groups',[cfg]);labels=cfg['labels'];maxv=cfg.get('max',100)
-        labelwidth=190 if phone else 205
+        labelwidth=cfg.get("labelwidth",190 if phone else 205)
         barwidth=w-labelwidth-(115 if phone else 160)
         for group in groups:
             if kind=='dual-bars':y=c.text(group['title'],x,y,w,22,700)+12
