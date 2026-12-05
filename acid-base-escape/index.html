@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10142c"><title>Acid–Base Escape Room · Renal Arcade</title><meta name="description" content="Six locked rooms. One trail of blood-gas clues. Solve linked acid–base puzzles at your own pace."><link rel="stylesheet" href="assets/escape.css"><link rel="canonical" href="https://renalcarematters.com/acid-base-escape/"><meta property="og:title" content="Acid–Base Escape Room · Renal Arcade"><meta property="og:description" content="Six locked rooms. One trail of blood-gas clues. Play at your own pace."><meta property="og:url" content="https://renalcarematters.com/acid-base-escape/"><meta property="og:image" content="https://renalcarematters.com/images/og/renal-arcade.jpg?v=3"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Acid–Base Escape Room"><meta name="twitter:description" content="Solve linked blood-gas puzzles to unlock the next room."><meta name="twitter:image" content="https://renalcarematters.com/images/og/renal-arcade.jpg?v=3"><link rel="icon" type="image/svg+xml" href="/brand/care-loop-v2/favicon.svg"></head>
+<body><a class="skip" href="#puzzle">Skip to puzzle</a>
+<header><a href="https://renalcarematters.com/renal-arcade" aria-label="Back to Renal Arcade"><img src="assets/rcm-logo.svg" width="185" height="34" alt="Renal Care Matters"></a><span class="arcade-label">RENAL ARCADE</span><div class="header-actions"><button id="sound" aria-pressed="true">Sound on</button><button id="manual">Field manual</button></div></header>
+<main>
+<section class="heading"><div><p class="eyebrow">A CLINICAL PUZZLE ADVENTURE</p><h1>Acid–Base <span>Escape Room</span></h1><p class="subtitle">The lab is sealed. Your reasoning is the key.</p></div><div class="session"><span>TRAINING SIMULATION</span><strong id="case-name">The night shift</strong><small>Untimed · Hints available</small></div></section>
+<div class="journey"><div class="journey-label"><span id="progress-text">0 of 6 doors unlocked</span><span id="score">0 points</span></div><div class="progress-track"><i id="progress"></i></div></div>
+<div class="workspace">
+<section class="lab" aria-label="Laboratory evidence and escape route">
+<div class="section-label"><span>THE SEALED LABORATORY</span><span class="live-label" id="sample-tag">SAMPLE A</span></div>
+<div class="map" id="map" aria-label="Six-room escape route"></div>
+<div class="sample"><div class="sample-top"><div><p class="eyebrow">EVIDENCE TERMINAL</p><h2 id="sample-title">Arterial blood gas</h2></div><span class="sample-symbol" aria-hidden="true">⌁</span></div><div class="blood-gas" id="blood-gas"></div><div class="chemistry" id="chemistry"></div><p class="sample-note" id="sample-note"></p></div>
+<div class="lab-bottom"><span>Reference pH 7.35–7.45</span><button id="notebook">Open case notebook <span id="note-count">0</span></button></div>
+</section>
+<section class="puzzle" id="puzzle" tabindex="-1" aria-labelledby="room-title"><div class="room-meta"><p class="eyebrow" id="room-label">ROOM 01 / 06</p><span class="lock-state" id="lock-state">LOCKED</span></div><h2 id="room-title">The pH vestibule</h2><p class="room-story" id="room-story"></p><div id="question"></div><div class="feedback" id="feedback" role="status" aria-live="polite"></div><div class="puzzle-actions"><button id="hint" class="hint">Reveal a hint</button><span>No timer. No lives to lose.</span></div><div class="hint-box" id="hint-box" hidden></div><div class="unlock" id="unlock" hidden></div></section>
+</div>
+<footer><p>Fictional teaching samples for students and clinicians. Interpretation practice, not a clinical decision tool.</p><button id="new-case">Start a new case</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-top"><p class="eyebrow" id="dialog-kicker">RENAL ARCADE</p><button id="close-dialog" aria-label="Close dialog">Close</button></div><div id="dialog-content"></div></dialog>
+<noscript><p class="noscript">Enable JavaScript to play the escape room.</p></noscript>
+<script src="assets/model.js"></script><script src="assets/escape.js" defer></script></body></html>
