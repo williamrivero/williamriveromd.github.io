@@ -225,6 +225,42 @@ and the footer. The script is idempotent. **When building a new guide, always pl
 dr-card-wrap and related-guides immediately before `<footer class="guide-footer">`, outside
 `<main>`, as the very last HTML before the footer.**
 
+### Site-wide generator order and idempotency (Dec 5 2026)
+
+The documented order is the `sitemap` workflow (`.github/workflows/sitemap.yml`), step by step:
+`generate_sitemap` → `generate_latest_guides` → `generate_search_index` → `patch_site_nav` →
+`patch_guide_rail` + `tools/academy/apply_readiness_rail` → `patch_symptom_widget` → `patch_lang_float` →
+`patch_share_slot` + `patch_desktop_prepaint` → `patch_vignette_trim` → `patch_hero_wash` → `generate_home_stats` →
+`tools/calculators/build_calc_search_index` + `build_calc_index` → `build_calc_app` → `patch_theme_modes` →
+`patch_atlas_links` → `tools/academy/apply_curriculum` → `tools/academy/apply_search` → `tools/academy/build_schola` →
+`tools/academy/build_paratus` → `tools/atlas/build_atlas` → `tools/journal_club/apply_study_tools` → `tools/brand/identity`.
+On a clean tree **every step must be a no-op**: a full second run changes nothing, and no step rewrites another
+step's output (the Dec 5 2026 audit found ~2,100 file rewrites per run that cancelled out, plus Mac-vs-CI flips).
+Rules for any generator or patcher you write or edit:
+- **Keep an already-current block where it is.** If the page already carries your exact tag/style/block once,
+  return the page unchanged; strip and re-insert only when it is missing, duplicated or stale. Re-appending
+  "before `</body>`" or "before `</head>`" on every run makes two such tools move each other's blocks forever
+  (apply_search / apply_curriculum / apply_readiness_rail / patch_lang_float / patch_vignette_trim / the Journal Club
+  tools all follow this now).
+- **Anchor next to, not between, other generators' blocks.** `patch_share_slot.py` puts the Academy landing slot
+  after the `ACADEMY-SEARCH-HERO` block (it used to land between the tagline and the search field, and
+  `apply_search.py` swapped them back on every run; the search field was never lost, only moved).
+- **Write what the later steps would leave.** App manifests go through `tools.brand.identity.manifest_text()`,
+  icon links in generated HTML through `version_identity_links()`, derived pages through
+  `build_theme_dim.refresh_dimg()`; `apply_curriculum.py` writes `custom-curriculum.html` with apply_search's tag.
+- **Nothing may depend on the machine.** CI checks out full history without blobs (`fetch-depth: 0`,
+  `filter: blob:none`) because `build_atlas.py` (plate dates) and `tools/asset_retention.py` read `git log`; Pillow is
+  installed before the first step; Pagefind is pinned (`pagefind[extended]==1.6.0`, the version in
+  `academy/pagefind/pagefind-entry.json`). Pagefind's `wasm.*.pagefind` runtime differs in bytes between the Mac and
+  Linux builds of the same version, so `tools/pagefind_wasm.py` keeps the committed files while the version is
+  unchanged (bump the pin and the files update once). Use a current Python (`/opt/homebrew/bin/python3.13` on the
+  Mac; `/usr/bin/python3` is 3.9 and cannot run `patch_atlas_links.py`).
+- **Verify:** run the steps in order twice; the second run must leave `git status` unchanged. These exit 1 only
+  on real work: `patch_theme_modes.py --check`, `build_theme_dim.py --check`,
+  `tools/journal_club/apply_study_tools.py --check`, `patch_share_slot.py --check`, `patch_lang_float.py --check`,
+  `patch_vignette_trim.py --check`, `patch_desktop_prepaint.py --check`, `tools/academy/apply_readiness_rail.py --check`,
+  `patch_hero_wash.py --check`, `generate_home_stats.py --check`.
+
 ### Guide-wide content policies (every guide, from here on)
 
 Invariants every guide must satisfy. The `/setup-guide` command runs the scripts in order.
@@ -1095,7 +1131,17 @@ Auto follows them.
   **Run it after adding or regenerating any page, and after changing any
   dark-mode CSS** (idempotent; only pages whose block changed are written):
   `python3 patch_theme_modes.py`.
+  `python3 patch_theme_modes.py --check` writes nothing and exits 1 only when a run
+  would change something (pages, `theme-dim.css`, `theme-dim-groups.json`, `drugs/sw.js`,
+  fingerprint files); it uses the real fingerprints and an in-memory Dim build.
+  `--dry-run` prints the same report and always exits 0 (Dec 5 2026; before, it used
+  `/assets/theme.HASH.js` placeholders and reported every page as refreshed).
   `python3 build_theme_dim.py --check` exits 1 when Dim is stale.
+  **Pages derived from another page** (the Paratus copies, `academy/custom-curriculum.html`
+  built from the landing's `<head>`) must carry their OWN Dim ids: their generator calls
+  `build_theme_dim.refresh_dimg(path, text)` before writing. A copied bootstrap keeps the
+  source page's ids, and `patch_theme_modes.py` then rewrote those pages on every run
+  (the sitemap and drugdb-pages workflows flipped 41 Paratus pages back and forth).
   CI runs it too: the `sitemap` workflow (every push to `main`) and `drugdb-pages`
   (after the drug generator, which still emits the legacy one-liner) both run it
   and commit the result, so generated pages never lose the themes.

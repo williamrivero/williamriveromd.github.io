@@ -182,8 +182,8 @@ def main():
         if u != t:
             f.write_text(u, encoding="utf-8")
     (OUT / "paratus-offline.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
-    (OUT / "paratus.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
-    from tools.brand.identity import refresh_worker
+    from tools.brand.identity import manifest_text, refresh_worker   # as identity.py leaves them (Dec 5 2026 drift fix)
+    (OUT / "paratus.webmanifest").write_text(manifest_text(MANIFEST, "paratus"), encoding="utf-8")
     (OUT / "paratus-sw.js").write_text(refresh_worker(SW_JS.replace("__V__", hashlib.sha1(SW_JS.encode()).hexdigest()[:10]), 'paratus'), encoding="utf-8")
     print(f"paratus ({js}): {len(copies)} pages, {len(files)} files, {doc['all_bytes'] / 1e6:.1f} MB"
           + (f"; {len(missing)} referenced files not found: {sorted(missing)[:5]}" if missing else ""))
