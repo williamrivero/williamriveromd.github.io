@@ -21,6 +21,10 @@
   var K_FIGS = "rcm-tts-figs", figBtn = null;   // "0" = do not pause for figures (default: pause)
   // Content guides use this player too (Dr. Rivero, Nov 29 2026): English only, the place kept per audience view.
   var GUIDE = /\/guides\//.test(location.pathname), WORD = GUIDE ? "guide" : "module";
+  function syncBarHeight() {
+    if (ui && !ui.hidden) document.documentElement.style.setProperty('--rcm-tts-h', ui.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', syncBarHeight);
   function posKey() { return "rcm-tts:" + PATH + (GUIDE && document.body.classList.contains("physician-mode") ? "#clinicians" : ""); }
   var K_RATE = "rcm-tts-rate", K_VOICE = "rcm-tts-voice";
   var RATES = [0.8, 1, 1.15, 1.3, 1.5, 1.75, 2];
@@ -654,6 +658,7 @@
     if (!ui) {
       ui = document.createElement("div");
       ui.className = "rcm-tts-ui rcm-tts-bar no-print";
+      if (window.ResizeObserver) new ResizeObserver(syncBarHeight).observe(ui);
       ui.setAttribute("role", "region");
       ui.setAttribute("aria-label", "Listen to this " + WORD);
       ui.innerHTML =
@@ -758,6 +763,7 @@
       });
     }
     ui.hidden = false;
+    syncBarHeight();
     ui.classList.toggle("rcm-slides", slides);
     ui.querySelector('[data-a="prev"]').setAttribute("data-tip", slides ? "Previous figure" : "Previous section");
     ui.querySelector('[data-a="next"]').setAttribute("data-tip", slides ? "Next figure" : "Next section");
@@ -874,7 +880,7 @@
     "  .rcm-tts-more{display:inline-flex}.rcm-tts-ctrls{gap:4px;flex-wrap:nowrap}.rcm-tts-b{width:38px;height:38px}.rcm-tts-play{width:44px;height:44px}",
     "  .rcm-tts-vl{flex:1 1 0;width:auto}.rcm-tts-voice{height:38px;font-size:12px;padding:0 4px}",
     "  body.rcm-tts-on{padding-bottom:92px}",
-    "  body.rcm-tts-on .float-controls,body.rcm-tts-on .float-controls-left,body.rcm-tts-on .scroll-top-btn,body.rcm-tts-on .rcn-fab,body.rcm-tts-on .print-btn{translate:0 -86px !important}}",
+    "}",
     "@media (max-width:640px){" + FLOATS + "{transition:opacity .2s,visibility .2s!important}body.rcm-tts-on.rcm-tts-playing " + FLOATS + "{opacity:0!important;visibility:hidden!important;pointer-events:none!important}body.rcm-tts-on.rcm-tts-playing " + FLOATS + " *{visibility:inherit!important;pointer-events:inherit!important}",
     "body.rcm-tts-on:not(.rcm-tts-playing) .rcm-fw:not(.scroll-top-btn){opacity:1!important;pointer-events:auto!important}",
     "html[data-shade='epaper'] " + FLOATS + "{transition:none!important}}",

@@ -120,6 +120,14 @@ def refresh_offline(path):
         doc['h'] = hashlib.sha1(json.dumps(doc, sort_keys=True).encode()).hexdigest()[:12]
     p.write_text(json.dumps(doc, separators=(',', ':')))
 
+def manifest_text(doc, app):
+    """The app manifest exactly as finalize() leaves it. App generators (build_calc_app.py, build_schola.py) write this
+    so finalize() has nothing left to change: before, each run wrote the old icon paths and finalize() rewrote them,
+    which also changed the worker's identity seed (Dec 5 2026 drift fix)."""
+    doc = dict(doc); doc['theme_color'] = COLORS[app]; doc['background_color'] = COLORS[app]
+    doc = json.loads(version_identity_links(json.dumps(doc)))
+    return json.dumps(doc, ensure_ascii=False, indent=1)+'\n'
+
 def finalize():
     workers = {'dosis': 'drugs/sw.js', 'calculo': 'guides/calc-sw.js',
                'schola': 'academy/schola-sw.js', 'paratus': 'paratus/paratus-sw.js'}
@@ -127,9 +135,7 @@ def finalize():
         install_icons(app)
         p = ROOT / MANIFESTS[app]
         if p.exists():
-            doc = json.loads(p.read_text()); doc['theme_color'] = COLORS[app]; doc['background_color'] = COLORS[app]
-            doc = json.loads(version_identity_links(json.dumps(doc)))
-            p.write_text(json.dumps(doc, ensure_ascii=False, indent=1)+'\n')
+            p.write_text(manifest_text(json.loads(p.read_text()), app))
         p = ROOT / workers[app]
         if p.exists(): p.write_text(refresh_worker(p.read_text(), app))
     for p in ROOT.rglob('*.html'):

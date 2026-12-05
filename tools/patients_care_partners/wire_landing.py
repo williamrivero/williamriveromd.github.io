@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LANDING = ROOT / "academy" / "index.html"
 HUB = "patients-care-partners.html"
-N = 40
+N = 50
 ICON = ('<circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3 20v-2a5 5 0 0 1 5-5h1"/>'
         '<path d="M21 20v-2a5 5 0 0 0-5-5h-1"/><path d="M12 20s-3-1.8-3-4a1.6 1.6 0 0 1 3-.9 1.6 1.6 0 0 1 3 .9c0 2.2-3 4-3 4z"/>')
 

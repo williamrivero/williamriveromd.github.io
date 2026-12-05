@@ -281,7 +281,7 @@
       el.id = 'rc-theme-toast';
       el.setAttribute('role', 'status');
       el.setAttribute('aria-live', 'polite');
-      el.style.cssText = 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483000;' +
+      el.style.cssText = 'position:fixed;left:50%;bottom:calc(var(--rc-dock-h,76px) + var(--rc-dock-offset,0px) + 8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;' +
         'padding:10px 18px;border-radius:999px;font:600 14px/1.3 Inter,system-ui,sans-serif;' +
         'background:rgba(20,28,42,.94);color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.25);' +
         'pointer-events:none;opacity:0;transition:opacity .2s;max-width:90vw;text-align:center';

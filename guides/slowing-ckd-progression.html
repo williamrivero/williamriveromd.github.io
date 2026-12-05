@@ -30,10 +30,10 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj iuz1cxb iz3bdw3 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jx0cflf j9mozki jkr1tqe jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj iuz1cxb iz3bdw3 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jqol95t jkr1tqe j9mozki jx0cflf');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
-<script src="/assets/theme.e479ccb534.js" defer></script>
+<script src="/assets/theme.735639000a.js" defer></script>
 <!-- /rc-theme-boot -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1810,7 +1810,7 @@ html[data-theme="dark"] .calc-card{background:rgba(26,107,114,.16);border-color:
 <body>
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.9f4be86891.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.b2e35ab1a7.js"></script>
 </header>
 <section class="hero">
 <div class="container">
@@ -2157,7 +2157,11 @@ html[data-theme="dark"] .calc-card{background:rgba(26,107,114,.16);border-color:
       <span data-lang="kap" class="lang-hidden">Serum uric acid — target &lt;6.0 mg/dL</span></td></tr>
       </tbody>
     </table>
-  </section>
+
+<div class="box" id="flow-evidence-update" data-lang="en">
+<p>In the randomized FLOW trial, 3,533 adults with type 2 diabetes and albuminuric chronic kidney disease received weekly injectable semaglutide or placebo on usual care. The combined kidney and cardiovascular-death outcome occurred in 18.7% versus 23.2% over a median 3.4 years: hazard ratio 0.76 (95% confidence interval 0.66–0.88), an observed 4.5-percentage-point difference. The authors’ time-to-event number needed to treat was 20 over 3 years (95% confidence interval 14–40). Dialysis or transplantation alone remained imprecise. The trial stopped early for efficacy. <a href="https://doi.org/10.1056/NEJMoa2403347">Perkovic et al., 2024</a>.</p><p><strong>Match the patient, formulation and background therapy to the evidence.</strong> FLOW tested subcutaneous semaglutide titrated to 1.0 mg weekly, not oral semaglutide, dialysis patients or chronic kidney disease without diabetes. Only 15.6% used a sodium–glucose cotransporter 2 (SGLT2) inhibitor at baseline. These drugs supplement established kidney care; FLOW did not establish the incremental benefit or optimal sequence of a complete four-pillar regimen.</p><p>The <a href="/journal-club/flow-semaglutide-kidney-incretins">FLOW and incretin kidney evidence appraisal</a> explains why a positive combined outcome does not establish a dialysis-only benefit.</p>
+</div>
+</section>
 
   <section class="section" id="lifestyle">
     <div class="section-tag"><span data-lang="en">Non-Pharmacologic</span><span data-lang="tl" class="lang-hidden">Hindi Gamot</span><span data-lang="ceb" class="lang-hidden">Dili Tambal</span>
@@ -2608,7 +2612,7 @@ html[data-theme="dark"] .calc-card{background:rgba(26,107,114,.16);border-color:
 <li>EMPA-KIDNEY Collaborative Group, Herrington, W. G., Staplin, N., Agrawal, N., Wanner, C., Green, J. B., Hauske, S. J., Emberson, J. R., Preiss, D., Judge, P., Zhu, D., Dayanandan, R., Arimoto, R., Mayne, K. J., Ng, S. Y. A., Sammons, E., Hill, M., Stevens, W., Wallendszus, K., ... Haynes, R. (2025). Long-term effects of empagliflozin in patients with chronic kidney disease. <em>The New England Journal of Medicine</em>, <em>392</em>(8), 777–787. <a href="https://doi.org/10.1056/NEJMoa2409183" target="_blank" rel="noopener">https://doi.org/10.1056/NEJMoa2409183</a></li>
 <li>Agarwal, R., Green, J. B., Heerspink, H. J. L., Mann, J. F. E., McGill, J. B., Mottl, A. K., Rosenstock, J., Rossing, P., Vaduganathan, M., Brinker, M., Edfors, R., Li, N., Scheerer, M. F., Scott, C., Nangaku, M., &amp; CONFIDENCE Investigators. (2025). Finerenone with empagliflozin in chronic kidney disease and type 2 diabetes. <em>The New England Journal of Medicine</em>, <em>393</em>(6), 533–543. <a href="https://doi.org/10.1056/NEJMoa2410659" target="_blank" rel="noopener">https://doi.org/10.1056/NEJMoa2410659</a></li>
 <li>American Diabetes Association Professional Practice Committee for Diabetes. (2026). 11. Chronic kidney disease and risk management: Standards of Care in Diabetes—2026. <em>Diabetes Care</em>, <em>49</em>(Suppl 1), S246–S260. <a href="https://doi.org/10.2337/dc26-S011" target="_blank" rel="noopener">https://doi.org/10.2337/dc26-S011</a></li>
-</ol>
+<li>Perkovic, V., Tuttle, K. R., Rossing, P., Mahaffey, K. W., Mann, J. F. E., Bakris, G., Baeres, F. M. M., Idorn, T., Bosch-Traberg, H., Lausvig, N. L., Pratley, R., &amp; FLOW Trial Committees and Investigators. (2024). Effects of semaglutide on chronic kidney disease in patients with type 2 diabetes. <em>New England Journal of Medicine</em>, <em>391</em>(2), 109-121. <a href="https://doi.org/10.1056/NEJMoa2403347">https://doi.org/10.1056/NEJMoa2403347</a></li></ol>
 </details>
 </section>
 <!-- REFERENCES-ACC-END -->
@@ -2915,7 +2919,7 @@ function calcKFRE() {
   </svg>
 </button>
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.classList.toggle('visible',window.scrollY>300);},{passive:true});})();</script>
-<script src="../assets/symptom-widget.faaf007f3e.js" defer></script>
+<script src="../assets/symptom-widget.62e7577fca.js" defer></script>
 <script src="../assets/image-lightbox.js" defer></script>
 <!-- Floating dark + desktop toggles (relocated from the lang-bar strip) -->
 <!-- Floating desktop/mobile toggle (bottom-left, under print) -->
@@ -2934,9 +2938,9 @@ function calcKFRE() {
 <script src="../assets/clinician-lang-lock.js" defer></script>
 <script src="../assets/share-buttons.js" defer></script>
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
-<script src="../assets/academy-notes.bdf7f17f82.js" defer></script>
-<script src="../assets/academy-focus.5eb206bfae.js" defer></script>
-<script src="../assets/academy-listen.7ec027e051.js" defer></script>
+<script src="../assets/academy-listen.23faf081f0.js" defer></script>
+<script src="../assets/academy-focus.4f50dc9bd3.js" defer></script>
+<script src="../assets/academy-notes.69bdca0e69.js" defer></script>
 <script src="../assets/lang-float.3c91f7b3ec.js" defer></script>
 </body>
 </html>

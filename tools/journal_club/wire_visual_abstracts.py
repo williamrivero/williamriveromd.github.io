@@ -201,7 +201,10 @@ def wire(page: Path, slug: str) -> bool:
     if existing:
         s = s[:existing.start()] + update_figure(existing.group(), slug) + s[existing.end():]
     else:
-        i = s.index('<div class="box plain">')
+        plain = re.search(r'<div class="box plain"(?:\s[^>]*)?>', s)
+        if not plain:
+            raise ValueError(f'Missing In plain words box: {slug}')
+        i = plain.start()
         j = s.index("</div>", i) + len("</div>")
         s = s[:j] + "\n\n  <!-- VA-START -->\n" + figure(slug) + "\n<!-- VA-END -->" + s[j:]
     if '<style id="jc-va-css">' in s:

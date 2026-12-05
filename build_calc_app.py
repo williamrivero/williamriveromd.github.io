@@ -404,7 +404,8 @@ def main():
     texts[idx] = patch_index(texts[idx], sizes_of(offline_manifest(texts)))
     for p, t in texts.items():
         write(p, t)
-    write(G / "calc-app.webmanifest", json.dumps(MANIFEST, ensure_ascii=False, indent=1) + "\n")
+    from tools.brand.identity import manifest_text   # as tools/brand/identity.py leaves it (Dec 5 2026 drift fix)
+    write(G / "calc-app.webmanifest", manifest_text(MANIFEST, "calculo"))
     write(G / "calc-sw.js", build_sw())
     write(G / "calc-offline-manifest.json", json.dumps(offline_manifest(texts), separators=(",", ":")))
     # The shared calculator UI is also used by the Dosis tool. Keep its saved shell current.
