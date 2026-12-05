@@ -166,6 +166,10 @@ html[data-theme~="dark"] .vd.inf{background:rgba(96,165,250,.16);color:#93c5fd;}
 <script>(function(){try{if(!('speechSynthesis' in window))document.documentElement.classList.add('jc-no-tts')}catch(e){}})()</script>
 <noscript><style>.a-hero .in .hero-meta{padding-bottom:0!important}.jcv,.jcs-pill,.jcs-field{display:none!important}</style></noscript>
 <style id="jc-tools-css">
+/* Keep the approved practice verdict together; its parent row may wrap. */
+html body .vd.chg{white-space:nowrap;overflow-wrap:normal;word-break:normal;flex-shrink:0;}
+
+
 :root{--white:#fff;--text-muted:#5b6678;--text-faint:#5b6678;}
 html[data-theme~="dark"]{--white:#172235;--text-muted:#9ba6b8;--text-faint:#9ba6b8;}
 .a-main section[id],.a-main .ref-section{scroll-margin-top:72px;}
