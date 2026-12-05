@@ -37,6 +37,7 @@ ABBR = [
     ("FDA", "US Food and Drug Administration.", r"\bFDA\b(?!\)? Philippines)"),
     # Dec 2 2026: "FDA Philippines" / "(FDA) Philippines" is the Philippine agency, not the US FDA (DIALIZE-Outcomes page).
     ("FDA Philippines", "Food and Drug Administration of the Philippines, the agency that registers medicines sold in the country.", r"\bFDA\)? Philippines\b"),
+    ("FigHTN", "The name of the phase 2 baxdrostat trial in people with CKD and uncontrolled hypertension.", r"\bFigHTN\b"),
     ("FSGS", "Focal segmental glomerulosclerosis: scarring in parts of some glomeruli.", r"\bFSGS\b"),
     ("GFR", "Glomerular filtration rate: how much blood plasma the kidneys filter each minute.", r"\bGFR\b"),
     ("GLP-1", "Glucagon-like peptide-1. GLP-1 receptor agonists are a class of medicines for diabetes and weight.", r"\bGLP-1\b"),
@@ -66,6 +67,7 @@ ABBR = [
     ("SALL1", "Spalt-like transcription factor 1, a gene involved in kidney development.", r"\bSALL1\b"),
     ("SGLT2", "Sodium-glucose cotransporter 2. SGLT2 inhibitors are a class of medicines that block it.", r"\bSGLT2\b"),
     ("SHBG", "Sex hormone-binding globulin, a blood protein that carries testosterone.", r"\bSHBG\b"),
+    ("STARRT-AKI", "Standard versus Accelerated Initiation of Renal Replacement Therapy in Acute Kidney Injury: a randomized trial of when to start dialysis in the intensive care unit.", r"\bSTARRT-AKI\b"),
     ("TNF-α", "Tumor necrosis factor alpha, an inflammatory signaling protein.", r"\bTNF-α"),
     ("TRIDENT", "Transformative Research in Diabetic Nephropathy, a US multicenter kidney biopsy study.", r"\bTRIDENT\b"),
     ("UACR", "Urine albumin-to-creatinine ratio.", r"\bUACR\b"),
