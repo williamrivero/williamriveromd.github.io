@@ -43,7 +43,15 @@ def main(argv=None):
     for f in sorted(ACADEMY.glob("*.html")):
         old = f.read_text(encoding="utf-8")
         text = old
-        if f.name in PAGES:
+        practice = f.name.endswith("-practice.html")
+        current = (f.name in PAGES and text.count(SHARE) == 1 and len(RAIL_RE.findall(text)) == 1
+                   and (SHARE + "\n" + tag) in text
+                   and text.count(DISPLAY_CSS) == (1 if practice else 0)
+                   and (not practice or text.find(DISPLAY_CSS) < text.find("</head>")))
+        if current:
+            pass   # already current: keep the tags where they are (re-appending them churned with apply_search.py and
+                   # build_paratus.py, which also append before </body>; Dec 5 2026 drift fix)
+        elif f.name in PAGES:
             text = text.replace("\n" + SHARE, "").replace(SHARE, "")
             text = re.sub(r"\n?" + RAIL_RE.pattern, "", text)
             text = text.replace("\n" + DISPLAY_CSS, "").replace(DISPLAY_CSS, "")

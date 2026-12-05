@@ -125,6 +125,11 @@ def main():
     for t in tools:
         copies[t] = patch_ui(rewrite((GUIDES / t).read_text(encoding="utf-8"), included, js), ui)
     copies["index.html"] = copies["emergency-readiness.html"]
+    # The copies drop the Schola and search scripts, so the Dim ids copied from the Academy page's theme bootstrap no
+    # longer match; give each copy its own ids, as patch_theme_modes.py would (Dec 5 2026 drift fix: before, this
+    # script and patch_theme_modes.py rewrote all 41 Paratus pages back and forth on every run).
+    from build_theme_dim import refresh_dimg
+    copies = {n: refresh_dimg(OUT / n, text) for n, text in copies.items()}
 
     small, files, missing = {}, {}, set()
 

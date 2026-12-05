@@ -61,15 +61,19 @@ def current(name):
         # tools/asset_retention.py keeps recent older copies (Dec 2026), so several can exist: the current one is the
         # copy whose name is the hash of the unhashed source, else the one the Academy pages and Listen bundle name most
         src = ASSETS / (name + ".js")
-        want = f"{name}.{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}.js" if src.exists() else None
-        if want in hits:
-            hits = [want]
+        # the fingerprinters use sha256 (Academy taggers) or sha1 (patch_guide_rail.py and others)
+        wants = ({f"{name}.{hashlib.sha256(src.read_bytes()).hexdigest()[:10]}.js",
+                  f"{name}.{hashlib.sha1(src.read_bytes()).hexdigest()[:10]}.js"} if src.exists() else set())
+        if len(wants & set(hits)) == 1:
+            hits = sorted(wants & set(hits))
         else:
-            refs = {h: 0 for h in hits}
-            for f in list((ROOT / "academy").glob("*.html")) + list(ASSETS.glob("academy-listen.*.js")):
-                t = f.read_text(encoding="utf-8", errors="ignore")
-                for h in hits:
-                    refs[h] += t.count(h)
+            # Dec 5 2026 drift fix: count references in the Academy pages and in the Listen bundles those pages use
+            # NOW. Counting every retained academy-listen.*.js copy let old bundles outvote the current one, so the
+            # pick (and the 26 appraisals' tags) could differ from run to run with nothing else changed.
+            pages = [f.read_text(encoding="utf-8", errors="ignore") for f in (ROOT / "academy").glob("*.html")]
+            used = sorted({b for t in pages for b in re.findall(r"academy-listen\." + HEX10 + r"\.js", t)})
+            texts = pages + [(ASSETS / b).read_text(encoding="utf-8", errors="ignore") for b in used if (ASSETS / b).exists()]
+            refs = {h: sum(t.count(h) for t in texts) for h in hits}
             best = max(refs.values())
             hits = [h for h in hits if refs[h] == best]
     if len(hits) != 1:
@@ -422,9 +426,20 @@ def tail_tags(a, appraisal):
             + "<!-- JC-TOOLS-END -->\n")
 
 
+def settled(s, rx, block):
+    """The current block is already on the page, exactly once: keep it where it is (Dec 5 2026 drift fix). Moving it
+    back to the end of <head>/<body> on every run churned with any other tool that appends there, and made --check
+    report every appraisal as "would change" after such a tool ran."""
+    found = rx.findall(s)
+    return len(found) == 1 and found[0].rstrip("\n") == block.rstrip("\n")
+
+
 def process_appraisal(s, a):
-    s = HEAD_RE.sub("", s)
-    s = TAIL_RE.sub("", s)
+    keep_head, keep_tail = settled(s, HEAD_RE, HEAD), settled(s, TAIL_RE, tail_tags(a, True))
+    if not keep_head:
+        s = HEAD_RE.sub("", s)
+    if not keep_tail:
+        s = TAIL_RE.sub("", s)
     # hero anchors for the shared scripts
     s = s.replace('<section class="a-hero"><div class="in">', '<section class="a-hero hero"><div class="in">', 1)
     s = s.replace('<p class="a-meta">', '<p class="a-meta hero-meta">', 1)
@@ -454,22 +469,30 @@ def process_appraisal(s, a):
         k = inner.find('<p class="ref')
     inner = inner[:k] + gl + "  " + inner[k:] if k >= 0 else inner + gl
     s = s[:m.start(2)] + inner + s[m.end(2):]
-    s = s.replace("</head>", HEAD + "</head>", 1)
-    i = s.rfind("</body>")
-    s = s[:i] + tail_tags(a, True) + s[i:]
+    if not keep_head:
+        s = s.replace("</head>", HEAD + "</head>", 1)
+    if not keep_tail:
+        i = s.rfind("</body>")
+        s = s[:i] + tail_tags(a, True) + s[i:]
     return s
 
 
 def process_landing(s, a):
-    s = HEAD_RE.sub("", s)
-    s = TAIL_RE.sub("", s)
+    keep_head, keep_tail = settled(s, HEAD_RE, HEAD), settled(s, TAIL_RE, tail_tags(a, False))
+    if not keep_head:
+        s = HEAD_RE.sub("", s)
+    if not keep_tail:
+        s = TAIL_RE.sub("", s)
     s = re.sub(r"<!-- JC-SEARCH-HERO-START -->.*?<!-- JC-SEARCH-HERO-END -->\n?", "", s, flags=re.S)
     s = s.replace('<div class="w-stats">', HERO_FIELD + "\n" + '<div class="w-stats">', 1)
-    # before finalize.py's hero style (it re-appends that block at the end of <head>), so neither tool churns the other
-    anchor = '<style id="jc-hero-css">' if '<style id="jc-hero-css">' in s else "</head>"
-    s = s.replace(anchor, HEAD + anchor, 1)
-    i = s.rfind("</body>")
-    return s[:i] + tail_tags(a, False) + s[i:]
+    if not keep_head:
+        # before finalize.py's hero style (it re-appends that block at the end of <head>), so neither tool churns the other
+        anchor = '<style id="jc-hero-css">' if '<style id="jc-hero-css">' in s else "</head>"
+        s = s.replace(anchor, HEAD + anchor, 1)
+    if not keep_tail:
+        i = s.rfind("</body>")
+        s = s[:i] + tail_tags(a, False) + s[i:]
+    return s
 
 
 def share_slot(s):
@@ -524,8 +547,11 @@ async def build_index(pages):
             url, doc = record(p)
             await index.add_html_file(content=doc, url=url)
         await index.write_files(output_path=str(tmp))
+    from tools import pagefind_wasm          # same Pagefind version: keep the committed runtime (Mac vs CI bytes)
+    snap = pagefind_wasm.snapshot(out)
     shutil.rmtree(out, ignore_errors=True)
     tmp.rename(out)
+    pagefind_wasm.restore(out, snap)
     for junk in list(out.glob("pagefind-ui*")) + [out / n for n in ("pagefind-highlight.js", "pagefind-modular-ui.js",
             "pagefind-modular-ui.css", "pagefind-component-ui.js", "pagefind-component-ui.css")]:
         if junk.exists():

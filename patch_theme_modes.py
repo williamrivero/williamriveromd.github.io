@@ -25,15 +25,20 @@ post-paint restore — see CLAUDE.md (theme modes).
 
 Usage (repo root):
   python3 patch_theme_modes.py             # build + patch all pages
-  python3 patch_theme_modes.py --dry-run   # report only
+  python3 patch_theme_modes.py --check     # exit 1 if a run would change anything (writes nothing)
+  python3 patch_theme_modes.py --dry-run   # same report, always exit 0
   python3 patch_theme_modes.py --page guides/igan-guide.html
+
+--check and --dry-run use the REAL fingerprints and an in-memory Dim build, so a
+clean tree reports "would change: 0". (Before Dec 5 2026 --dry-run used
+placeholder names, /assets/theme.HASH.js, and reported every page as refreshed.)
 """
 
 # Shared fingerprint retention (also supports direct script execution).
 import sys as _retention_sys
 from pathlib import Path as _RetentionPath
 _retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[0]))
-from tools.asset_retention import prune_asset
+from tools.asset_retention import prune_asset, may_prune
 
 import argparse
 import hashlib
@@ -99,37 +104,51 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 """
 
 
-def fingerprint(src: Path, stem: str, ext: str) -> str:
+PENDING = []   # with write=False: the file writes/deletions a real run would make (for --check / --dry-run)
+
+
+def fingerprint(src: Path, stem: str, ext: str, write: bool = True) -> str:
     data = src.read_bytes()
     h = hashlib.sha256(data).hexdigest()[:10]
     dst = ASSETS / f"{stem}.{h}.{ext}"
     for old in ASSETS.glob(f"{stem}.*.{ext}"):
         if old != dst and re.fullmatch(rf"{re.escape(stem)}\.[0-9a-f]{{10}}\.{ext}", old.name):
-            prune_asset(old)
+            if write:
+                prune_asset(old)
+            elif may_prune(old):
+                PENDING.append(f"delete assets/{old.name}")
     if not dst.exists():
-        dst.write_bytes(data)
+        if write:
+            dst.write_bytes(data)
+        else:
+            PENDING.append(f"write assets/{dst.name}")
     return f"/assets/{dst.name}"
 
 
 DIM_URL = "/assets/theme-dim.css"
 
 
-def prune_dim_fingerprints():
+def prune_dim_fingerprints(write: bool = True):
     """Dim used to be fingerprinted (theme-dim.<hash>.css); it is now one stable file."""
     for old in ASSETS.glob("theme-dim.*.css"):
         if re.fullmatch(r"theme-dim\.[0-9a-f]{10}\.css", old.name):
-            prune_asset(old)
+            if write:
+                prune_asset(old)
+            elif may_prune(old):
+                PENDING.append(f"delete assets/{old.name}")
 
 
-def current_block(dry=False, rel=None):
+def current_block(dry=False, rel=None, write=True):
     """The bootstrap block with the current file names. With rel, the page's own Dim ids are filled in
-    (used by generators that write the block themselves, e.g. build_watch_pages.py)."""
+    (used by generators that write the block themselves, e.g. build_watch_pages.py).
+    write=False: the real fingerprinted names, nothing written (--check / --dry-run).
+    dry=True: placeholder names (/assets/theme.HASH.js), kept for tests that only need the block's shape."""
     if dry:
         js, ep = "/assets/theme.HASH.js", "/assets/theme-epaper.HASH.css"
     else:
-        js = fingerprint(ASSETS / "theme.js", "theme", "js")
-        ep = fingerprint(ASSETS / "theme-epaper.css", "theme-epaper", "css")
-        prune_dim_fingerprints()
+        js = fingerprint(ASSETS / "theme.js", "theme", "js", write)
+        ep = fingerprint(ASSETS / "theme-epaper.css", "theme-epaper", "css", write)
+        prune_dim_fingerprints(write)
     block = BOOT.replace("__DIM__", DIM_URL).replace("__EPAPER__", ep).replace("__JS__", js)
     if rel is not None:
         gpath = ASSETS / "theme-dim-groups.json"
@@ -137,7 +156,7 @@ def current_block(dry=False, rel=None):
         block = block.replace("__G__", groups.get(rel, ""))
     if rel in ("kidney-care/index.html", "paratus/kidney-care.html"):
         from tools.locator.finder_appearance import scoped_block
-        block = scoped_block(block, dry)
+        block = scoped_block(block, dry or not write)
     return block
 
 
@@ -190,7 +209,7 @@ SW_PATH = REPO / "drugs" / "sw.js"
 SW_RE = re.compile(r"var RC_THEME=.*?;/\*rc-theme\*/")
 
 
-def patch_sw(block: str, dry: bool) -> str:
+def patch_sw(block: str, dry: bool, groups=None) -> str:
     """Give the Dosis worker the current bootstrap (Dim groups left as __G__) so it can refresh pages saved
     for offline use before the themes existed or before a theme file was renamed (Nov 25 2026)."""
     if not SW_PATH.exists():
@@ -198,8 +217,9 @@ def patch_sw(block: str, dry: bool) -> str:
     js = SW_PATH.read_text(encoding="utf-8")
     if not SW_RE.search(js):
         return "sw.js has no RC_THEME marker (regenerate drug pages)"
-    gpath = ASSETS / "theme-dim-groups.json"
-    groups = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
+    if groups is None:
+        gpath = ASSETS / "theme-dim-groups.json"
+        groups = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
     def fam(pre):   # most common Dim ids among the pages directly in that folder
         c = Counter(v for k, v in groups.items() if k.startswith(pre) and k.count("/") == pre.count("/"))
         return c.most_common(1)[0][0] if c else ""
@@ -210,29 +230,65 @@ def patch_sw(block: str, dry: bool) -> str:
     return "updated" if new != js else "unchanged"
 
 
+def dim_in_memory():
+    """build_theme_dim.build() without writing: (groups, list of Dim files that would change)."""
+    import build_theme_dim as btd
+    css, _count, groups = btd.build()
+    gjson = json.dumps(groups, indent=0, sort_keys=True) + "\n"
+    stale = []
+    for path, want in ((btd.OUT, css), (btd.MAP_OUT, gjson)):
+        if not path.exists() or path.read_text(encoding="utf-8") != want:
+            stale.append(f"write {path.relative_to(REPO)}")
+    return groups, stale
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--dry-run", action="store_true", help="report what a run would change; write nothing")
+    ap.add_argument("--check", action="store_true", help="like --dry-run, and exit 1 if anything would change")
     ap.add_argument("--page")
     args = ap.parse_args()
+    report = args.dry_run or args.check
 
-    if not args.dry_run:
+    if report:
+        groups, stale = dim_in_memory()
+        PENDING.extend(stale)
+        block = current_block(write=False)
+    else:
         subprocess.run([sys.executable, str(REPO / "build_theme_dim.py")], check=True)
-    block = current_block(dry=args.dry_run)
-
-    gpath = ASSETS / "theme-dim-groups.json"
-    groups = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
+        block = current_block()
+        gpath = ASSETS / "theme-dim-groups.json"
+        groups = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
     pages = [REPO / args.page] if args.page else list(iter_pages())
-    tally = {}
+    tally, would = {}, []
     for p in pages:
-        st = patch(p, block, args.dry_run, groups)
+        st = patch(p, block, report, groups)
         tally[st] = tally.get(st, 0) + 1
         if st == "no-head":
             print(f"  ! no <head>: {p.relative_to(REPO)}")
-    print(("DRY RUN — " if args.dry_run else "") + ", ".join(f"{k}: {v}" for k, v in sorted(tally.items())))
+        elif st in ("refreshed", "replaced", "inserted"):
+            would.append(f"{st} {p.relative_to(REPO)}")
+    if report:
+        from tools.locator.finder_appearance import runtime
+        name = "finder-theme." + hashlib.sha1(runtime()).hexdigest()[:10] + ".js"
+        if (REPO / "kidney-care/index.html").exists() and not (ASSETS / name).exists():
+            PENDING.append(f"write assets/{name}")
+    print(("DRY RUN — " if report else "") + ", ".join(f"{k}: {v}" for k, v in sorted(tally.items())))
     if not args.page:
-        print("drugs/sw.js: " + patch_sw(block, args.dry_run))
+        sw = patch_sw(block, report, groups)
+        print("drugs/sw.js: " + sw)
+        if sw == "updated" and report:
+            would.append("update drugs/sw.js")
     print("bootstrap: " + ", ".join(re.findall(r"/assets/theme[-a-z]*(?:\.[0-9a-f]{10})?\.(?:js|css)", block)))
+    if report:
+        todo = PENDING + would
+        print(f"would change: {len(todo)}")
+        for t in todo[:40]:
+            print("  " + t)
+        if len(todo) > 40:
+            print(f"  … and {len(todo) - 40} more")
+        if args.check and todo:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

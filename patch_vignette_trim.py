@@ -111,6 +111,12 @@ def patch(text, page):
         return open_tag + whole[whole.index(">") + 1:]
     new = BLOCK.sub(sub, text)
     has = 'class="hero-vignette' in new   # every vignette page: no white outline either (Nov 28 2026)
+    # The current style already in <head> once: leave it where it is. Moving it back to the end of <head> on every run
+    # made this script and the other <head> appenders (patch_lang_float.py, apply_curriculum.py) rewrite ~700 pages
+    # back and forth within each run (Dec 5 2026 drift fix).
+    blocks = re.findall(r'<style id="vtrim-css">.*?</style>', new, flags=re.S)
+    if has and blocks == [CSS] and new.find(CSS) < new.find("</head>"):
+        return new
     new = re.sub(r'<style id="vtrim-css">.*?</style>\n?', "", new, flags=re.S)
     if has:
         new = new.replace("</head>", CSS + "\n</head>", 1)

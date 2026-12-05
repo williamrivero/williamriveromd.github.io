@@ -53,6 +53,13 @@ def eligible(text: str) -> bool:
 
 
 def patch(text: str, tag: str) -> str:
+    # Already current (one tag, one hide style, both exact): leave them where they are. Re-inserting them at the end of
+    # <head>/<body> on every run made this script and patch_vignette_trim.py (which also appends to <head>) rewrite
+    # ~200 guides back and forth within each run (Dec 5 2026 drift fix).
+    if (eligible(text) and [m.group(0).strip() for m in TAG_RE.finditer(text)] == [tag]
+            and [m.group(0).strip() for m in HIDE_RE.finditer(text)] == [HIDE]
+            and text.find(HIDE) < text.find("</head>")):
+        return text
     stripped = HIDE_RE.sub("", TAG_RE.sub("", text))
     if not eligible(stripped):
         return stripped
