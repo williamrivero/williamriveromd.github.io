@@ -141,6 +141,13 @@ ABBR = [
     ("SZC", "Sodium zirconium cyclosilicate, an oral potassium binder that traps potassium in the gut.", r"\bSZC\b"),
     ("TACI", "Transmembrane activator and calcium-modulator and cyclophilin ligand interactor: a receptor on B cells for both APRIL and BAFF.", r"\bTACI\b"),
     ("TMA", "Thrombotic microangiopathy: injury to small blood vessels with clots, which can damage the kidney.", r"\bTMA\b"),
+    # APPEAR-C3G (Dec 5 2026)
+    ("C3G", "C3 glomerulopathy: a rare kidney disease in which uncontrolled alternative-pathway complement activity deposits C3 in the glomeruli.", r"\bC3G\b"),
+    ("FACIT", "Functional Assessment of Chronic Illness Therapy: a family of questionnaires; FACIT-Fatigue scores tiredness and its effect on daily life.", r"\bFACIT\b"),
+    ("MGUS", "Monoclonal gammopathy of undetermined significance: a small amount of an abnormal antibody made by one clone of plasma cells, without myeloma.", r"\bMGUS\b"),
+    ("MMRM", "Mixed model for repeated measures: a statistical model that uses every visit's measurement and handles missing visits under stated assumptions.", r"\bMMRM\b"),
+    ("RAAS", "Renin-angiotensin-aldosterone system: the hormone chain that raises blood pressure and keeps salt; ACE inhibitors and ARBs block it.", r"\bRAAS\b"),
+    ("sC5b-9", "Soluble C5b-9: the free form of the membrane attack complex, measured in blood or urine as a marker of terminal complement activation.", r"\bsC5b-9\b"),
 ]
 
 TERMS = [
@@ -330,4 +337,12 @@ TERMS = [
     ("Therapeutic misconception", "When a research participant believes that a study's main purpose is to treat them personally, rather than to produce knowledge.", r"therapeutic misconception"),
     ("Traditional approval", "Full regulatory approval based on evidence of clinical benefit, or on a surrogate end point accepted as established.", r"traditional approval"),
     ("Xenotransplantation", "Transplanting an organ or tissue from one species into another, such as a pig kidney into a person.", r"xenotranspl|xenograft"),
+    # APPEAR-C3G (Dec 5 2026)
+    ("C3 convertase", "The enzyme complex that cuts complement C3; in the alternative pathway it is C3bBb, built from C3b and factor B.", r"C3 convertase"),
+    ("C3 nephritic factor", "An autoantibody that stabilizes the alternative-pathway C3 convertase so that it keeps consuming C3.", r"C3 nephritic factor"),
+    ("Dense deposit disease", "A form of C3 glomerulopathy in which electron microscopy shows very dense deposits within the glomerular basement membrane.", r"dense deposit disease"),
+    ("Factor B", "A complement protein that joins C3b to form the alternative-pathway C3 convertase; iptacopan blocks it.", r"\bfactor B\b"),
+    ("Historical control", "A comparison with data collected before the study or outside it, rather than with a group followed at the same time.", r"historical (?:control|creatinine|data|comparison|pre-?trial)|pre-trial (?:records|data|creatinine)"),
+    ("Membrane attack complex", "C5b-9: the end product of the complement cascade, which punches holes in bacterial and cell membranes.", r"membrane attack complex"),
+    ("Regression to the mean", "The tendency of an unusually high or low measurement to be closer to average when measured again, without any treatment.", r"regression to the mean"),
 ]
