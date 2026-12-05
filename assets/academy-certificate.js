@@ -4,7 +4,7 @@
  * a "Get your certificate" panel appears under the result. The learner types the name to print; the certificate is
  * drawn in the browser (canvas) and can be saved as an image or printed / saved as PDF.
  * No account or login. The certificate is registered at /api/certs (name, track, date, score), so its QR code opens
- * /verify?c=<code>; offline or when registration fails, the learner still gets an unregistered copy without a QR code.
+ * /verify?c=<code>; a pending human check requires admin approval before any certificate can be made.
  * It is a self-study certificate of completion, NOT CPD-accredited, and says so on its face.
  *
  * Edit this file; tools/academy/apply_certificate.py bundles it after assets/vendor/qrcode-generator.js (MIT) and
@@ -689,21 +689,14 @@
     cfg = fetch(API, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     return cfg;
   }
-  var tsWidget = null;
-  function turnstile(holder, key) {
-    if (!key || tsWidget !== null) return;
-    tsWidget = -1;
-    window.rcmCertTs = function () {
-      try { tsWidget = window.turnstile.render(holder, { sitekey: key, size: "flexible", theme: "auto" }); } catch (e) { tsWidget = null; }
-    };
-    var sc = document.createElement("script");
-    sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=rcmCertTs";
-    sc.async = true; document.head.appendChild(sc);
-  }
-  function tsToken() {
-    try { if (tsWidget !== null && tsWidget !== -1 && window.turnstile) return window.turnstile.getResponse(tsWidget) || ""; } catch (e) {}
-    return "";
-  }
+  var human, humanHolder = document.createElement('div');
+  humanHolder.className = 'rcm-cert-ts'; result.after(humanHolder);
+  config().then(function (c) {
+    if (c && c.ready) {
+      human = window.rcmHumanCheck(humanHolder, c.turnstile, null, 'certificate request');
+      if (panel && panel.querySelector('.rcm-cert-ts')) human.move(panel.querySelector('.rcm-cert-ts'), panel.querySelector('.rcm-cert-msg'));
+    }
+  });
   var issued = {};   // name|score|total -> {code, issued}, so tapping twice reuses the same certificate
 
   function register(d) {
@@ -718,10 +711,10 @@
           final_test: CUSTOM ? CUSTOM.exam() : undefined,
           results: CUSTOM ? progress().list.map(function(m) { return {id:m.nn, score:m.r.s, total:m.r.t, passed:m.r.p, date:m.r.d,seconds:m.sec}; }) : undefined,
           modules: d.modules, modules_passed: progress().done, active_min: Math.round(progress().secs / 60), score: d.score, total: d.total, exam_min: d.examMin, study_min: d.studyMin,
-          turnstile: tsToken(), website: "" })
+          turnstile: human ? human.payload().turnstile : null, ts_err: human ? human.payload().ts_err : null, website: "" })
       }).then(function (r) { return r.json().then(function (j) { return r.ok ? j : { error: j.error || "server" }; }); });
     }).then(function (j) {
-      if (j && j.code) issued[k] = j;
+      if (j && j.code && j.status !== "pending") issued[k] = j;
       return j;
     }, function () { return null; });
   }
@@ -756,7 +749,7 @@
     (host || result).appendChild(panel);
     celebrate(panel);
     var input = panel.querySelector("input"), btn = panel.querySelector("button"), msg = panel.querySelector(".rcm-cert-msg");
-    config().then(function (c) { if (c && c.turnstile) turnstile(panel.querySelector(".rcm-cert-ts"), c.turnstile); });
+    if (human) human.move(panel.querySelector(".rcm-cert-ts"), msg);
     function say(t) { msg.textContent = t; msg.hidden = !t; }
     function go() {
       var name = input.value.replace(/\s+/g, " ").trim();
@@ -769,14 +762,14 @@
                 signoff: panel.querySelector(".rcm-cert-opt input").checked };
       register(d).then(function (j) {
         btn.disabled = false;
+        if (j && j.status === "pending") { say("Your certificate request is pending verification. Please return after admin approval. Code: " + j.code); return; }
         if (j && j.code) {
           say(""); d.code = j.code; d.verified = true; d.date = isoText(j.issued); openCert(d); return;
         }
-        if (j && j.error === "human_check") { say("Please complete the human check above, then tap Make my certificate again."); return; }
+        if (j && j.error === "human_check") { if (human) human.reset(); say("Please complete the human check above, then tap Make my certificate again."); return; }
         if (CUSTOM && j && ["reading_time","modules","final_test","not_passed","bad_request","curriculum"].indexOf(j.error) >= 0) { say("The completion requirements could not be verified. Refresh your progress and check the reading, quiz and final-test requirements before trying again."); return; }
-        if (j && j.error === "limit") say("Too many certificates from this connection today, so this copy is not registered for verification.");
-        else say("Could not reach the site to register the certificate, so this copy has no QR code. Connect to the internet and tap again for a verifiable one.");
-        code(name, track + (CUSTOM ? "|" + CUSTOM.id : ""), t.iso, p.score, p.total).then(function (c) { d.code = c; d.verified = false; openCert(d); });
+        if (j && j.error === "limit") say("Today's certificate limit has been reached. Please try again tomorrow. No certificate has been issued.");
+        else say("Could not register your certificate. Please check your connection and try again. No certificate has been issued.");
       });
     }
     btn.addEventListener("click", go);
