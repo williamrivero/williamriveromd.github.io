@@ -299,6 +299,9 @@ HERO_FIELD = ("<!-- JC-SEARCH-HERO-START -->"
               "<!-- JC-SEARCH-HERO-END -->")
 
 CSS = r"""
+/* Keep the approved practice verdict together; its parent row may wrap. */
+html body .vd.chg{white-space:nowrap;overflow-wrap:normal;word-break:normal;flex-shrink:0;}
+
 :root{--white:#fff;--text-muted:#5b6678;--text-faint:#5b6678;}
 html[data-theme~="dark"]{--white:#172235;--text-muted:#9ba6b8;--text-faint:#9ba6b8;}
 .a-main section[id],.a-main .ref-section{scroll-margin-top:72px;}
