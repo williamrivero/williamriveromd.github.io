@@ -132,6 +132,8 @@ def main():
         old = f.read_text(encoding="utf-8")
         if "</body>" not in old:
             continue
+        if wanted(f.name) and tag in old and len(TAG_RE.findall(old)) == 1:
+            continue  # Keep a current tag in place when another shared patcher runs later.
         text = TAG_RE.sub("", old)
         if wanted(f.name):
             i = text.rfind("</body>")

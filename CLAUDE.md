@@ -225,6 +225,44 @@ and the footer. The script is idempotent. **When building a new guide, always pl
 dr-card-wrap and related-guides immediately before `<footer class="guide-footer">`, outside
 `<main>`, as the very last HTML before the footer.**
 
+### Site-wide generator order and idempotency (Dec 5 2026)
+
+The documented order is the `sitemap` workflow (`.github/workflows/sitemap.yml`), step by step:
+`generate_sitemap` → `generate_latest_guides` → `generate_search_index` → `patch_site_nav` →
+`patch_guide_rail` + `tools/academy/apply_readiness_rail` → `patch_symptom_widget` → `patch_lang_float` →
+`patch_share_slot` + `patch_desktop_prepaint` → `patch_vignette_trim` → `patch_hero_wash` → `generate_home_stats` →
+`tools/calculators/build_calc_search_index` + `build_calc_index` → `build_calc_app` → `patch_theme_modes` →
+`patch_atlas_links` → `tools/academy/apply_curriculum` → `tools/academy/apply_search` → `tools/academy/build_schola` →
+`tools/academy/build_paratus` → `tools/atlas/build_atlas` → `tools/journal_club/apply_study_tools` → `tools/brand/identity`.
+On a clean tree **every step must be a no-op**: a full second run changes nothing, and no step rewrites another
+step's output (the Dec 5 2026 audit found ~2,100 file rewrites per run that cancelled out, plus Mac-vs-CI flips).
+Rules for any generator or patcher you write or edit:
+- **Keep an already-current block where it is.** If the page already carries your exact tag/style/block once,
+  return the page unchanged; strip and re-insert only when it is missing, duplicated or stale. Re-appending
+  "before `</body>`" or "before `</head>`" on every run makes two such tools move each other's blocks forever
+  (apply_search / apply_curriculum / apply_readiness_rail / patch_lang_float / patch_vignette_trim / the Journal Club
+  tools all follow this now).
+- **Anchor next to, not between, other generators' blocks.** On the Academy landing the order is tagline →
+  share-row slot (`patch_share_slot.py`) → search field (`apply_search.py`, `ACADEMY-SEARCH-HERO`, written after the
+  slot). Before Dec 5 2026 the two scripts swapped these blocks on every run (the search field was never lost, only
+  moved), and with the field first `share-buttons.js` (which fills the slot only when it is the tagline's next
+  element) inserted a second row above the field (layout shift) and left the slot as an empty gap.
+- **Write what the later steps would leave.** App manifests go through `tools.brand.identity.manifest_text()`,
+  icon links in generated HTML through `version_identity_links()`, derived pages through
+  `build_theme_dim.refresh_dimg()`; `apply_curriculum.py` writes `custom-curriculum.html` with apply_search's tag.
+- **Nothing may depend on the machine.** CI checks out full history without blobs (`fetch-depth: 0`,
+  `filter: blob:none`) because `build_atlas.py` (plate dates) and `tools/asset_retention.py` read `git log`; Pillow is
+  installed before the first step; Pagefind is pinned (`pagefind[extended]==1.6.0`, the version in
+  `academy/pagefind/pagefind-entry.json`). Pagefind's `wasm.*.pagefind` runtime differs in bytes between the Mac and
+  Linux builds of the same version, so `tools/pagefind_wasm.py` keeps the committed files while the version is
+  unchanged (bump the pin and the files update once). Use a current Python (`/opt/homebrew/bin/python3.13` on the
+  Mac; `/usr/bin/python3` is 3.9 and cannot run `patch_atlas_links.py`).
+- **Verify:** run the steps in order twice; the second run must leave `git status` unchanged. These exit 1 only
+  on real work: `patch_theme_modes.py --check`, `build_theme_dim.py --check`,
+  `tools/journal_club/apply_study_tools.py --check`, `patch_share_slot.py --check`, `patch_lang_float.py --check`,
+  `patch_vignette_trim.py --check`, `patch_desktop_prepaint.py --check`, `tools/academy/apply_readiness_rail.py --check`,
+  `patch_hero_wash.py --check`, `generate_home_stats.py --check`.
+
 ### Guide-wide content policies (every guide, from here on)
 
 Invariants every guide must satisfy. The `/setup-guide` command runs the scripts in order.
@@ -947,9 +985,7 @@ footers sit on the same frame. **Floating icon shape (Dec 4 2026):** every forme
 text"):** on screens wider than 640 px every floating button sits 8 px from the screen edge (left stack: notes pen, Focus, print,
 download, view toggle; right stack: theme, language, search, back-to-top), inside the 64 px page gutter; Symptom Check and the
 guides index "CKD Live" button become 44 px rounded-square buttons, and site-nav.js stacks the right-hand buttons in one column
-(`stack()`: float-controls, search, back-to-top, Symptom Check) so none overlaps another. On phones the margin is too narrow, so
-the floating buttons (class `rcm-fw`, tagged by site-nav.js) fade out while scrolling down and return on scrolling up, near the
-end or at the top; the calculators' bottom pill does the same on every screen. A new floating button: add its class to `FW`
+(`stack()`: float-controls, search, back-to-top, Symptom Check) so none overlaps another. On phones (≤ 640 px) every floating button sits in one bottom reading dock aligned to the text column edges, above `env(safe-area-inset-bottom)`, with the page padded so nothing is ever covered; it slides away while scrolling down and returns on scrolling up, near the end or at the top (Dec 5 2026, Dr. Rivero: "Mind the placement of the floating widgets in portrait, they should not obstruct content. They should not overflow into the margin as well."). The shared `site-nav.js` owns both margin stacks and the phone row. With Listen paused/stopped, the dock sits directly above the measured player and reserves both heights; while playing, only Listen shows. Tablets retain the Nov 30 margin rule, without a Focus-only Listen lift. Light, Dim, Dark and E-paper use the matching dock surface. The Calculo, Paratus, Schola and Dosis app launchers (`.ca-tab`, `.pa-tab`, `.sch-tab`, `.dd-app-tab`) join the phone dock as app buttons, retaining their edge tabs on tablets; other drawer tabs stay at the edge. The calculator pill or measured result bar sits below the phone row; tablet result bars stay within the column to clear the margin buttons. A new floating button: add its class to `FW`
 in site-nav.js and to the edge rules in `frameCss()`. The calculators' old "Auto · Dim / Desktop" strip under the menu (`.guide-toggle-bar` with `#desktopToggle`) is turned by
 frameCss() into one rounded-square legacy view button at the bottom left; the shared Appearance source now hides that button and exposes Phone layout / Full layout in its View row. The strip’s appearance button is hidden where the rounded-square theme button
 exists. Bars holding the audience tabs (`#tab-pt`) are left alone. `/images/*` is cached one day with background revalidation
@@ -1097,7 +1133,23 @@ Auto follows them.
   **Run it after adding or regenerating any page, and after changing any
   dark-mode CSS** (idempotent; only pages whose block changed are written):
   `python3 patch_theme_modes.py`.
+  `python3 patch_theme_modes.py --check` writes nothing and exits 1 only when a run
+  would change something (pages, `theme-dim.css`, `theme-dim-groups.json`, `drugs/sw.js`,
+  fingerprint files); it uses the real fingerprints and an in-memory Dim build.
+  `--dry-run` prints the same report and always exits 0 (Dec 5 2026; before, it used
+  `/assets/theme.HASH.js` placeholders and reported every page as refreshed).
   `python3 build_theme_dim.py --check` exits 1 when Dim is stale.
+  **Pages derived from another page** (the Paratus copies, `academy/custom-curriculum.html`
+  built from the landing's `<head>`) must carry their OWN Dim ids: their generator calls
+  `build_theme_dim.refresh_dimg(path, text)` before writing. A copied bootstrap keeps the
+  source page's ids, and `patch_theme_modes.py` then rewrote those pages on every run
+  (the sitemap and drugdb-pages workflows flipped 41 Paratus pages back and forth).
+  A page that gets the bootstrap for the first time (legacy one-liner replaced, or block
+  inserted) takes its ids from the patched page, so they include theme.js, and the groups map
+  is updated in the same run: one pass is enough (before, drugdb-pages wrote ~3,500 drug pages
+  with short ids and the next sitemap run rewrote them all, after every drug rebuild).
+  drugdb-pages also runs `patch_hero_wash.py` and `build_calc_app.py` before the theme step,
+  for `drugs/index.html` and the Dosis saved shell.
   CI runs it too: the `sitemap` workflow (every push to `main`) and `drugdb-pages`
   (after the drug generator, which still emits the legacy one-liner) both run it
   and commit the result, so generated pages never lose the themes.

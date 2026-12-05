@@ -128,6 +128,13 @@ def main():
     tail=f'<link rel="stylesheet" href="{css}">\n'
     head=head.replace('</head>',tail+'</head>')
     page=head+'\n<body>'+header+appearance+xe.ASSETS+'<template id="cc-explainer-template">'+xe.card('custom-curriculum')+'</template>'+'<main id="main" class="cc-wrap"><div id="cc-app"><p>Loading custom curriculum…</p><noscript>Enable JavaScript to create or complete a curriculum.</noscript></div></main><footer class="guide-footer"><p>© 2026 renalcarematters.com · <a href="/academy/">Academy</a> · <a href="/terms">Terms of use</a></p></footer>'+f'<span hidden id="cc-catalog" data-src="/assets/academy-curricula/catalog.json"></span><span hidden id="cc-media" data-src="{media_url}"></span><span hidden id="cc-certificate" data-src="{cert}"></span><script src="{ui}" defer></script></body></html>\n'
+    # Write the page as the later steps leave it, so no step rewrites another's output on every run (Dec 5 2026 drift
+    # fix): apply_search.py's script tag (it tags every Academy page), then the page's own Dim ids (the <head> and its
+    # theme bootstrap come from the landing page, whose ids differ).
+    from tools.academy import apply_search
+    page=apply_search.tag_page(page,f'<script src="../assets/{apply_search.bundle(True)}" defer></script>')
+    from build_theme_dim import refresh_dimg
+    page=refresh_dimg(A/'custom-curriculum.html',page)
     write(A/'custom-curriculum.html',page)
     sec_re=re.compile(r'\n*<!-- CUSTOM-CURRICULUM-START -->.*?<!-- CUSTOM-CURRICULUM-END -->\n*',re.S)
     for hub in [A/'index.html']+hubs:
@@ -146,8 +153,13 @@ def main():
     tag_re=re.compile(r'\n?<script src="[^"]*/assets/academy-curriculum\.[0-9a-f]{10}\.js"[^>]*></script>')
     css_re=re.compile(r'\n?<link rel="stylesheet" href="/assets/academy-curriculum\.[0-9a-f]{10}\.css">')
     prog_re=re.compile(r'\n?<script src="[^"]*assets/academy-progress\.[0-9a-f]{10}\.js"[^>]*></script>')
+    css_tag=f'<link rel="stylesheet" href="{css}">';tail_tags=f'<script src="{prog}" defer></script>\n<script src="{ui}" defer></script>\n'
     for p in modules:
-        s=prog_re.sub('',css_re.sub('',tag_re.sub('',p.read_text())))
+        s=p.read_text()
+        # Current tags already present once each: leave them where they are. Re-appending them on every run made this
+        # script, apply_search.py and patch_vignette_trim.py move each other's tags on ~550 pages (Dec 5 2026 drift fix).
+        if s.count(css_tag)==1 and len(css_re.findall(s))==1 and s.count(tail_tags)==1 and len(tag_re.findall(s))==1 and len(prog_re.findall(s))==1:continue
+        s=prog_re.sub('',css_re.sub('',tag_re.sub('',s)))
         s=s.replace('</head>',f'<link rel="stylesheet" href="{css}">\n</head>')
         write(p,s.replace('</body>',f'<script src="{prog}" defer></script>\n<script src="{ui}" defer></script>\n</body>'))
     print(f'Custom curricula: {len(hubs)} tracks, {len(modules)} modules; {len(catalog["versions"])} retained versions.')

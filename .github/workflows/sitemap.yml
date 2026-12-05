@@ -33,11 +33,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history without file contents (Dec 5 2026 drift fix): build_atlas.py dates new plates and
+          # tools/asset_retention.py ages fingerprints from `git log`. A depth-1 clone made every file look added
+          # today, so CI wrote "84 new in December" where a Mac run wrote "171 new in November", and back.
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+
+      - name: Generator dependencies (same versions as a Mac run; pagefind pinned so its files match)
+        # Installed before the first generator: generate_latest_guides.py sizes the thumbnails with Pillow, and
+        # without it CI dropped the width/height a Mac run writes. Keep the pagefind pin equal to the version in
+        # academy/pagefind/pagefind-entry.json; tools/pagefind_wasm.py keeps the committed wasm runtime per version.
+        run: pip install --quiet pillow beautifulsoup4 'pagefind[extended]==1.6.0'
 
       - name: Regenerate sitemap.xml
         run: python3 generate_sitemap.py
@@ -99,7 +111,7 @@ jobs:
 
       - name: Academy search index (Pagefind) + search dialog tag
         run: |
-          pip install --quiet 'pagefind[extended]'
+          pip install --quiet 'pagefind[extended]==1.6.0'
           python3 tools/academy/apply_search.py
 
       - name: Schola (Academy app) offline file list

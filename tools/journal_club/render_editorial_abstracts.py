@@ -30,13 +30,17 @@ def font(size, weight=400, display=False):
     return ImageFont.truetype(str(FONTS/('display.ttf' if display else f'sans-{weight}.ttf')), size)
 
 def measure(text, size, weight=400, display=False):
+    # Anton's en dash is visually hyphen-like. Use Inter Bold for that glyph only,
+    # with the same advance widths used by the SVG fallback below.
+    if display and '–' in text:
+        return sum(font(size,weight,True).getlength(run) for run in text.split('–')) + text.count('–')*font(size,700,False).getlength('–')
     return font(size,weight,display).getlength(text)
 
-def wrap(text, width, size, weight=400, display=False, keep_nbsp=False):
+def wrap(text, width, size, weight=400, display=False):
     lines=[]
     for para in str(text).split('\n'):
         line=''
-        for word in (re.split(r"[ \t]+", para) if keep_nbsp else para.split()):
+        for word in re.findall(r'[^\s\u00a0]+(?:\u00a0[^\s\u00a0]+)*', para):
             candidate=(line+' '+word).strip()
             if measure(candidate,size,weight,display)>width and line:
                 lines.append(line);line=word
@@ -48,23 +52,28 @@ def wrap(text, width, size, weight=400, display=False, keep_nbsp=False):
 
 def escaped(s): return html.escape(str(s),quote=True)
 
+def glyph_text(text, display=False):
+    """Shared glyph fallback; keep every other character in the display face."""
+    value = escaped(text)
+    return value.replace('–', '<tspan font-family="RCM Sans" font-weight="700">–</tspan>') if display else value
+
 class Canvas:
-    def __init__(self,width,keep_nbsp=False): self.scientific_italics=False;self.width=width;self.parts=[];self.boxes=[];self.keep_nbsp=keep_nbsp
+    def __init__(self,width): self.width=width;self.parts=[];self.boxes=[];self.scientific_italics=False
     def rect(self,x,y,w,h,fill,stroke=None):
         self.parts.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="{fill}"'+(f' stroke="{stroke}"' if stroke else '')+'/>')
     def line(self,x,y,x2,y2,color=INK,width=1,dash=None):
         self.parts.append(f'<line x1="{x:.2f}" y1="{y:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" stroke="{color}" stroke-width="{width}"'+(f' stroke-dasharray="{dash}"' if dash else '')+'/>')
     def circle(self,x,y,r,color):self.parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{color}"/>')
     def text(self,text,x,y,width,size=27,weight=400,color=INK,display=False,leading=1.3):
-        lines=wrap(text,width,size,weight,display,self.keep_nbsp)
+        lines=wrap(text,width,size,weight,display)
         f=font(size,weight,display)
         # SVG uses a baseline. The actual glyph bounds keep all fonts aligned at top.
         baseline=y-f.getbbox('H',anchor='ls')[1]
         for i,line in enumerate(lines):
-            rich=escaped(line)
-            if re.search(r"\b(Staphylococcus|aureus)\b",line):
+            rich=glyph_text(line,display)
+            if not display and re.search(r'\b(Staphylococcus|aureus)\b',line):
                 self.scientific_italics=True
-                rich=re.sub(r'\b(Staphylococcus|aureus)\b', r'<tspan font-style="italic">\1</tspan>', rich)
+                rich=re.sub(r'\b(Staphylococcus|aureus)\b',r'<tspan font-style="italic">\1</tspan>',rich)
             yy=baseline+i*size*leading
             self.parts.append(f'<text x="{x:.2f}" y="{yy:.2f}" font-family="{"RCM Display" if display else "RCM Sans"}" font-size="{size}" font-weight="{400 if display else weight}" fill="{color}">{rich}</text>')
             self.boxes.append([x,y+i*size*leading,measure(line,size,weight,display),size*leading,line])
@@ -201,7 +210,7 @@ def support(c,e,covered,x,y,w,phone,slug):
 
 def render(slug,phone=False):
     e=CONTENT[slug];d=EDITORIAL[slug]
-    width=720 if phone else 1600;margin=30 if phone else 42;usable=width-2*margin;c=Canvas(width,d.get("keep_nbsp",False))
+    width=720 if phone else 1600;margin=30 if phone else 42;usable=width-2*margin;c=Canvas(width)
     y=c.label('RENAL CARE MATTERS / JOURNAL CLUB',margin,24,usable,size=18 if phone else 26)+15
     c.line(margin,y,width-margin,y,INK,2);y+=22
     y=c.label(d['topic'],margin,y,usable,TEAL,size=18 if phone else 22)+14
@@ -241,12 +250,17 @@ def render(slug,phone=False):
     else:
         c.rect(margin,y,174,36,RED);c.label('THE LIMIT',margin+12,y+7,150,PAPER,size=23)
         y=max(y+36,c.text(d['limit'],margin+202,y,usable-202,27,500))+25
-    page=(ROOT/'journal-club'/f'{slug}.html').read_text()
-    match=re.search(r'<span class="vd (?:chg|inf|pro|hyp|ew)">([^<]+)</span>',page)
-    if not match:raise ValueError('Missing verdict '+slug)
-    verdict=html.unescape(match.group(1))
+    hide_verdict=d.get('hide_verdict',False)
+    verdict=None
+    if not hide_verdict:
+        page=(ROOT/'journal-club'/f'{slug}.html').read_text()
+        match=re.search(r'<span class="vd (?:chg|inf|pro|hyp|ew)">([^<]+)</span>',page)
+        if not match:raise ValueError('Missing verdict '+slug)
+        verdict=html.unescape(match.group(1))
     bandy=y;bandparts=len(c.parts)
-    if phone:
+    if hide_verdict:
+        y=c.text(e['meaning'],margin,bandy+25,usable,29 if phone else 34,700,PAPER)+30
+    elif phone:
         y=c.label(verdict,margin,bandy+25,usable,'#61D4D0',23)+21
         y=c.text(e['meaning'],margin,y,usable,29,700,PAPER)+30
     else:
@@ -257,10 +271,10 @@ def render(slug,phone=False):
     c.parts.insert(bandparts,f'<rect x="0" y="{bandy}" width="{width}" height="{y-bandy}" fill="{INK}"/>')
     y+=21
     y=c.text(e['citation'],margin,y,usable,18 if phone else 21,color=MUTED)+14
-    y=c.text(e.get('independence','Independent appraisal · Our design, not the publisher’s visual abstract.'),margin,y,usable,17 if phone else 20,color=MUTED)+12
-    y=(c.text(e['credit'],margin,y,usable,18 if phone else 22,700,TEAL) if 'credit' in e else c.label('renalcarematters.com',margin,y,usable,TEAL,18 if phone else 22))+24
+    y=c.text('Independent appraisal · Our design, not the publisher’s visual abstract.',margin,y,usable,17 if phone else 20,color=MUTED)+12
+    y=c.label('renalcarematters.com',margin,y,usable,TEAL,18 if phone else 22)+24
     height=math.ceil(y)
-    desc=e['title']+' '+d['limit']+' Verdict: '+verdict+'. '+e['meaning']
+    desc=e['title']+' '+d['limit']+('' if hide_verdict else ' Verdict: '+verdict+'.')+' '+e['meaning']
     return c.finish(height,e['title'],desc),width,height,len(c.boxes)
 
 def main():

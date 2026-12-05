@@ -140,7 +140,7 @@
   }
   function place() {
     var fab = document.querySelector('.sc-fab');
-    if (!fab || getComputedStyle(fab).display === 'none') return;
+    if (!fab || fab.dataset.rcmPositioned || getComputedStyle(fab).display === 'none') return;
     var base = document.querySelector('.float-controls') ? '.float-controls' : '.rcm-lf-solo';
     var order = [base, '.rcm-srch-fab', '.scroll-top-btn'], y = null, right = null;
     for (var i = 0; i < order.length; i++) {
