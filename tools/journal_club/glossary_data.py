@@ -141,6 +141,24 @@ ABBR = [
     ("SZC", "Sodium zirconium cyclosilicate, an oral potassium binder that traps potassium in the gut.", r"\bSZC\b"),
     ("TACI", "Transmembrane activator and calcium-modulator and cyclophilin ligand interactor: a receptor on B cells for both APRIL and BAFF.", r"\bTACI\b"),
     ("TMA", "Thrombotic microangiopathy: injury to small blood vessels with clots, which can damage the kidney.", r"\bTMA\b"),
+    ("ACC", "American College of Cardiology.", r"\\bACC\\b"),
+    ("ACEi", "Angiotensin-converting enzyme inhibitor, such as lisinopril or enalapril.", r"\\bACEi\\b"),
+    ("AGREE II", "Appraisal of Guidelines for Research and Evaluation II: a tool that judges how a guideline was developed, across six domains.", r"\\bAGREE II\\b"),
+    ("AHA", "American Heart Association.", r"\\bAHA\\b"),
+    ("ARNI", "Angiotensin receptor-neprilysin inhibitor, such as sacubitril-valsartan, used in heart failure.", r"\\bARNI\\b"),
+    ("ASN", "American Society of Nephrology.", r"\\bASN\\b"),
+    ("COR", "Class of recommendation in ACC/AHA guidelines: 1 is strong, 2a moderate, 2b weak, 3 not recommended. It rates the strength of a recommendation, not the size of the benefit.", r"\\bCOR\\b"),
+    ("CKM", "Cardiovascular-kidney-metabolic: the overlap of metabolic risk factors (including obesity and type 2 diabetes), chronic kidney disease and cardiovascular disease.", r"\\bCKM\\b"),
+    ("CVD", "Cardiovascular disease.", r"\\bCVD\\b"),
+    ("HFmrEF", "Heart failure with mildly reduced ejection fraction.", r"\\bHFmrEF\\b"),
+    ("HFpEF", "Heart failure with preserved ejection fraction.", r"\\bHFpEF\\b"),
+    ("HFrEF", "Heart failure with reduced ejection fraction.", r"\\bHFrEF\\b"),
+    ("LOE", "Level of evidence in ACC/AHA guidelines: A is high-quality evidence from more than one randomized trial; B-R is moderate-quality evidence from randomized trials; B-NR is moderate-quality nonrandomized evidence; C is limited data or expert opinion.", r"\\bLOE\\b"),
+    ("nsMRA", "Nonsteroidal mineralocorticoid receptor antagonist, such as finerenone.", r"\\bnsMRA\\b"),
+    ("PNF", "Philippine National Formulary, the Department of Health's list of essential medicines.", r"\\bPNF\\b"),
+    ("RASi", "Renin-angiotensin system inhibitor: an ACE inhibitor or an ARB.", r"\\bRASi\\b"),
+    ("T2D", "Type 2 diabetes.", r"\\bT2D\\b"),
+    ("PREVENT", "Predicting Risk of Cardiovascular Disease EVENTs: American Heart Association equations that estimate 10- and 30-year risk of cardiovascular disease, atherosclerotic disease and heart failure, using kidney function as an input.", r"\\bPREVENT\\b"),
 ]
 
 TERMS = [
@@ -330,4 +348,7 @@ TERMS = [
     ("Therapeutic misconception", "When a research participant believes that a study's main purpose is to treat them personally, rather than to produce knowledge.", r"therapeutic misconception"),
     ("Traditional approval", "Full regulatory approval based on evidence of clinical benefit, or on a surrogate end point accepted as established.", r"traditional approval"),
     ("Xenotransplantation", "Transplanting an organ or tissue from one species into another, such as a pig kidney into a person.", r"xenotranspl|xenograft"),
+    ("CKM syndrome", "A health disorder from the interplay of excess or dysfunctional fat tissue, other metabolic risk factors, chronic kidney disease and cardiovascular disease, staged from 0 to 4.", r"CKM syndrome"),
+    ("Economic value statement", "A statement in an ACC/AHA guideline on whether a therapy is cost-effective at stated prices, from cost-effectiveness studies. It is population-level and not meant to guide an individual patient's decision.", r"economic value statements?"),
+    ("Living guideline", "A guideline designed to be updated as new evidence appears, rather than replaced every few years.", r"living (?:guideline|document)"),
 ]

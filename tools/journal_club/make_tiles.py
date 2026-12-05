@@ -26,6 +26,7 @@ PENDING = [
     ("genetic-bias-creatinine-cystatin-egfr", "hyp"),
     ("pegcetacoplan-podocyte-vacuolization", "inf"),
     ("gut-nitrate-indole-ckd-progression", "hyp"),
+    ("ckm-guideline-2026-kidney", "ew"),
 ]
 
 
