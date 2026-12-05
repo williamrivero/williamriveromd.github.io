@@ -1144,6 +1144,12 @@ Auto follows them.
   `build_theme_dim.refresh_dimg(path, text)` before writing. A copied bootstrap keeps the
   source page's ids, and `patch_theme_modes.py` then rewrote those pages on every run
   (the sitemap and drugdb-pages workflows flipped 41 Paratus pages back and forth).
+  A page that gets the bootstrap for the first time (legacy one-liner replaced, or block
+  inserted) takes its ids from the patched page, so they include theme.js, and the groups map
+  is updated in the same run: one pass is enough (before, drugdb-pages wrote ~3,500 drug pages
+  with short ids and the next sitemap run rewrote them all, after every drug rebuild).
+  drugdb-pages also runs `patch_hero_wash.py` and `build_calc_app.py` before the theme step,
+  for `drugs/index.html` and the Dosis saved shell.
   CI runs it too: the `sitemap` workflow (every push to `main`) and `drugdb-pages`
   (after the drug generator, which still emits the legacy one-liner) both run it
   and commit the result, so generated pages never lose the themes.
