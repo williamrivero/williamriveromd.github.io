@@ -3,7 +3,7 @@
 // GET  /api/certs?stats=1    -> { issued: <count of valid certificates> } for the homepage (a number only, no names)
 // POST /api/certs            -> register a certificate: {name, track, exam, modules, score, total, exam_min, study_min,
 //                               turnstile, website (honeypot)} -> { code, issued }
-import { db, json, hashIp, clean, turnstileOk, PASS, manilaDate, newCode, publicRecord } from "../../functions-lib/certs.js";
+import { db, json, hashIp, clean, humanCheck, PASS, manilaDate, newCode, publicRecord } from "../../functions-lib/certs.js";
 import { sendAlert, ADMIN_URL } from "../../functions-lib/notify.js";
 
 import { validateCurriculum } from "../../functions-lib/curriculum.js";
@@ -53,25 +53,27 @@ export async function onRequestPost(context) {
   if (score == null || total == null || score > total || score / total < PASS) return json({ error: "not_passed" }, 400);
   const modules = int(b.modules, 0, 200), modulesPassed = int(b.modules_passed, 0, 200), activeMin = int(b.active_min, 0, 100000), examMin = int(b.exam_min, 0, custom ? 5000 : 1440), studyMin = int(b.study_min, 0, 100000);
   if (modules && (modulesPassed == null || modulesPassed < modules)) return json({ error: "modules" }, 400);
-  const ts = await turnstileOk(request, env, b.turnstile);
-  if (!ts.ok) return json({ error: "human_check", codes: ts.codes }, 403);
+  const ts = await humanCheck(request, env, b.turnstile, b.ts_err);
+  if (ts.status === 'rejected') return json({ error: "human_check", codes: ts.codes }, 403);
   const iph = await hashIp(request, env);
   const recent = await d.prepare("SELECT COUNT(*) AS n FROM certificates WHERE iph=? AND created > datetime('now','-1 day')").bind(iph).first();
   if (recent && recent.n >= 10) return json({ error: "limit" }, 429);
   // Same person, same track, same day and result: hand back the existing code instead of a new one.
   const issued = manilaDate();
+  const status = ts.status === 'unverified' ? 'pending' : 'valid';
   if (custom) custom.snapshot.completed_late = !!custom.assignment.completeBy && issued > custom.assignment.completeBy;
-  const same = await d.prepare("SELECT code FROM certificates WHERE name=? AND exam=? AND issued=? AND score=? AND total=? AND status='valid'")
+  const same = await d.prepare("SELECT code, status FROM certificates WHERE name=? AND exam=? AND issued=? AND score=? AND total=? AND status IN ('valid','pending') ORDER BY status DESC LIMIT 1")
     .bind(name, exam, issued, score, total).first();
-  if (same) return json({ code: same.code, issued });
+  if (same) return json({ code: same.code, issued, status: same.status });
   for (let i = 0; i < 4; i++) {
     const code = newCode(track, issued);
     try {
-      await d.prepare(`INSERT INTO certificates (code, created, issued, name, track, exam, modules, modules_passed, active_min, score, total, exam_min, study_min, status, iph, curriculum)
-          VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'valid', ?, ?)`)
-        .bind(code, issued, name, track, exam, modules, modulesPassed, activeMin, score, total, examMin, studyMin, iph, custom ? JSON.stringify(custom.snapshot) : null).run();
-      sendAlert(context, `Certificate issued: ${name}, ${track}`, [
-        `${name} earned a certificate of completion.`,
+      await d.prepare(`INSERT INTO certificates (code, created, issued, name, track, exam, modules, modules_passed, active_min, score, total, exam_min, study_min, status, iph, curriculum, ts_status, ts_err)
+          VALUES (?, datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(code, issued, name, track, exam, modules, modulesPassed, activeMin, score, total, examMin, studyMin, status, iph, custom ? JSON.stringify(custom.snapshot) : null, ts.status, ts.err || null).run();
+      sendAlert(context, `Certificate ${status === "pending" ? "pending verification" : "issued"}: ${name}, ${track}`, [
+        `Human check: ${ts.status}${ts.err ? " (" + ts.err + ")" : ""}`,
+        status === "pending" ? `${name} requested a certificate; manual verification is required before issuance.` : `${name} earned a certificate of completion.`,
         `Track: ${track}`, `Score: ${score}/${total} (${Math.round(score / total * 100)}%)`,
         modules ? `Module quizzes passed: ${modulesPassed}/${modules}` : "",
         examMin != null ? `Exam time: ${examMin} min` : "", activeMin ? `Time on module pages: ${activeMin} min` : "",
@@ -79,7 +81,7 @@ export async function onRequestPost(context) {
         `\nVerify page: https://renalcarematters.com/verify?c=${code}`,
         `Revoke if needed (Certificates tab): ${ADMIN_URL}`,
       ]);
-      return json({ code, issued });
+      return json({ code, issued, status });
     } catch (e) { /* code collision: try another */ }
   }
   return json({ error: "server" }, 500);

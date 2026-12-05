@@ -158,8 +158,11 @@ async def build_index(pages, names, hub_list):
                 await index.add_html_file(content=doc, url=url)
                 n += 1
         await index.write_files(output_path=str(tmp))
+    from tools import pagefind_wasm          # same Pagefind version: keep the committed runtime (Mac vs CI bytes)
+    snap = pagefind_wasm.snapshot(OUT)
     shutil.rmtree(OUT, ignore_errors=True)
     tmp.rename(OUT)
+    pagefind_wasm.restore(OUT, snap)
     for junk in OUT.glob("pagefind-ui*"):          # we ship our own dialog, not the default UI
         junk.unlink()
     for junk in ("pagefind-highlight.js", "pagefind-modular-ui.js", "pagefind-modular-ui.css", "pagefind-component-ui.js",
@@ -188,11 +191,43 @@ HERO = (HERO_START + '<style id="rcm-srch-hero-css">' + HERO_CSS + '</style>'
         '<span>Search every track and module</span><kbd>/</kbd></button>' + HERO_END)
 
 
+SHARE_SLOT = re.compile(r'\n?<div class="rcm-share-slot" aria-hidden="true"></div>(?:<style id="rcm-share-slot-css">.*?</style>)?', re.S)
+
+
+def field_at(text):
+    """Where the field goes: right under the tagline, after patch_share_slot.py's share-row slot when one is there.
+    share-buttons.js fills the slot only when it is the tagline's next element; with the field written between them
+    it inserted a second row above the field (layout shift) and left the slot as an empty gap, and the two scripts
+    swapped the blocks on every run (Dec 5 2026 drift fix)."""
+    m = re.search(r'<p class="hero-tagline"[^>]*>.*?</p>', text, re.S)
+    if not m:
+        return -1
+    s = SHARE_SLOT.match(text, m.end())
+    return s.end() if s else m.end()
+
+
 def landing_field(text):
     """A search field under the landing hero subtitle, in the HTML itself (no layout shift when the script loads)."""
+    i = field_at(text)
+    if i >= 0 and text.count(HERO_START) == 1 and text.startswith(HERO, i):
+        return text                                   # already current, in place
     text = re.sub(re.escape(HERO_START) + r".*?" + re.escape(HERO_END), "", text, flags=re.S)
-    m = re.search(r'<p class="hero-tagline"[^>]*>.*?</p>', text, re.S)
-    return text[:m.end()] + HERO + text[m.end():] if m else text
+    i = field_at(text)
+    return text[:i] + HERO + text[i:] if i >= 0 else text
+
+
+def tag_page(text, tag, landing=False):
+    """Add the search script tag before </body>. A page that already carries exactly the current tag keeps it where it
+    is: re-appending it on every run made this script and the other "append before </body>" taggers (apply_curriculum,
+    build_paratus, apply_readiness_rail) rewrite ~550 pages back and forth within each run (Dec 5 2026 drift fix)."""
+    if landing:
+        text = landing_field(text)
+    found = [m.group(0).lstrip("\n") for m in TAG_RE.finditer(text)]
+    if found == [tag]:
+        return text
+    text = TAG_RE.sub("", text)
+    i = text.rfind("</body>")
+    return text[:i] + tag + "\n" + text[i:]
 
 
 def main(argv=None):
@@ -216,11 +251,7 @@ def main(argv=None):
         old = f.read_text(encoding="utf-8")
         if "</body>" not in old:
             continue
-        text = TAG_RE.sub("", old)
-        if f.name == "index.html":
-            text = landing_field(text)
-        i = text.rfind("</body>")
-        text = text[:i] + tag + "\n" + text[i:]
+        text = tag_page(old, tag, landing=f.name == "index.html")
         if text != old:
             changed += 1
             if not dry:

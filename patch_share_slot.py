@@ -86,6 +86,9 @@ def anchors(text):
             e2 = element_end(text, p0, "p")
             if e2 > 0:
                 e = e2
+        # The slot stays directly after the tagline even on the Academy landing, where apply_search.py writes its
+        # search field (ACADEMY-SEARCH-HERO) after the slot: share-buttons.js only fills a slot that is the tagline's
+        # next element, and otherwise inserts a new row there (layout shift + an empty reserved gap). Dec 5 2026.
         return [e]
     return []
 

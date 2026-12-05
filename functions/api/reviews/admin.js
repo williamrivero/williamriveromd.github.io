@@ -19,13 +19,14 @@ export async function onRequestGet({ request, env }) {
   const d = await db(env);
   if (!d) return json({ error: "not_configured" }, 503);
   const status = new URL(request.url).searchParams.get("status") || "pending";
+  const unverified = new URL(request.url).searchParams.get('human') === 'unverified';
   const where = status === "all" ? "" : "WHERE r.status=?";
   const sql = `SELECT r.id, r.created, r.stars, r.a_ease, r.a_design, r.a_read, r.a_nav, r.a_content, r.a_useful, r.a_learn, r.features, r.improve,
-      r.comment, r.name, r.role, r.status, r.page, r.quote_ok, r.quote_name, r.featured,
+      r.ts_status, r.ts_err, r.comment, r.name, r.role, r.status, r.page, r.quote_ok, r.quote_name, r.featured,
       (SELECT COUNT(*) FROM reviews o WHERE o.iph=r.iph AND o.id<>r.id) AS same_conn,
       (SELECT COUNT(*) FROM reviews o WHERE o.iph=r.iph AND o.id<>r.id
          AND abs(strftime('%s',o.created)-strftime('%s',r.created))<=600) AS burst
-    FROM reviews r ${where} ORDER BY r.id DESC LIMIT 300`;
+    FROM reviews r ${where}${unverified ? (where ? ' AND' : ' WHERE') + " r.ts_status='unverified'" : ''} ORDER BY r.id DESC LIMIT 300`;
   const q = status === "all" ? d.prepare(sql) : d.prepare(sql).bind(status);
   const rows = await q.all();
   const counts = await d.prepare("SELECT status, COUNT(*) AS n FROM reviews GROUP BY status").all();
@@ -38,6 +39,11 @@ export async function onRequestPost({ request, env }) {
   if (!d) return json({ error: "not_configured" }, 503);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: "bad_request" }, 400); }
+  if (body?.action === 'delete_unverified') {
+    if (body.confirm !== true) return json({ error: 'confirmation_required' }, 400);
+    const result = await d.prepare("DELETE FROM reviews WHERE ts_status='unverified' AND status='pending'").run();
+    return json({ ok: true, deleted: result.meta?.changes || 0 });
+  }
   const sql = ACTIONS[body.action];
   const ids = (Array.isArray(body.ids) ? body.ids : [body.id]).map(Number).filter(Number.isInteger).slice(0, 300);
   if (!sql || !ids.length) return json({ error: "bad_request" }, 400);

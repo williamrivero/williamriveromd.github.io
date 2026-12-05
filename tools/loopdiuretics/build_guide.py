@@ -282,7 +282,7 @@ def jsonld():
          "image": f"https://renalcarematters.com/images/og/{SLUG}-og.jpg",
          "author": {"@type": "Physician", "name": "William Gregory M. Rivero, MD, FPCP, DPSN", "url": "https://renalcarematters.com/"},
          "publisher": {"@type": "Organization", "name": "RenalCareMatters",
-                       "logo": {"@type": "ImageObject", "url": "https://renalcarematters.com/images/avatar.png"}},
+                       "logo": {"@type": "ImageObject", "url": "https://renalcarematters.com/android-chrome-512x512.png"}},
          "inLanguage": "en-PH",
          "about": [{"@type": "Drug", "name": "Furosemide", "drugClass": {"@type": "DrugClass", "name": "Loop diuretic"}},
                    {"@type": "MedicalCondition", "name": "Diuretic resistance"},

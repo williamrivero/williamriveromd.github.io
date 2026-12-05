@@ -103,6 +103,10 @@ def build_card(n_new: int, latest: dt.date, out: Path) -> bytes:
         d.polygon(pts, fill=(212, 175, 79, a) if s > 100 else (26, 107, 114, a))
         cx, cy = 1120, 470
     d.text((w - 330, h - 52), "renalcarematters.com", font=ImageFont.truetype(semi, 24), fill=(71, 85, 105))
+    # Approved Care Loop lockup (canonical PNG export, never redrawn), top left with clear space
+    mark = Image.open(REPO / "brand" / "logo-horizontal-light-transparent.png").convert("RGBA")
+    mark = mark.resize((round(mark.width * 62 / mark.height), 62), Image.LANCZOS)
+    im.paste(mark, (66, 18), mark)
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=86, optimize=True, progressive=True)
     return buf.getvalue()

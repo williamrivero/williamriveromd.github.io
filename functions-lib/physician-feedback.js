@@ -1,3 +1,4 @@
+import { humanColumns } from './reviews.js';
 // Private patient feedback. Never queried by any public review summary.
 export const RATINGS = ['explained', 'listened', 'time', 'respect', 'decisions', 'overall'];
 export const SETTINGS = ['Clinic', 'Dialysis unit', 'Hospital (inpatient)', 'Teleconsult', 'Other'];
@@ -13,6 +14,7 @@ export async function feedbackDb(env) {
     overall INTEGER NOT NULL CHECK(overall BETWEEN 1 AND 5), recommend TEXT,
     well TEXT, better TEXT, reply INTEGER NOT NULL DEFAULT 0, name TEXT, contact TEXT, iph TEXT
   )`).run();
+  await humanColumns(d, 'physician_feedback');
   await d.prepare('CREATE INDEX IF NOT EXISTS physician_feedback_connection ON physician_feedback(iph, created)').run();
   // Enforce the notice on every API request, including configuration and admin reads.
   await d.prepare("DELETE FROM physician_feedback WHERE created <= datetime('now','-2 years')").run();
