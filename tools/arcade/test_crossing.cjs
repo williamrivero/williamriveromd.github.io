@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 let now=1000,frame;const elements={},events={},storage={};
-function el(){return{innerHTML:'',textContent:'',hidden:false,value:'standard',dataset:{},focus(){},matches(){return false},addEventListener(){},setAttribute(){},append(e){this.next=e},querySelector(){return el()},getContext(){return new Proxy({},{get:()=>()=>{}})}}}
+function el(){return{innerHTML:'',textContent:'',hidden:false,value:'standard',dataset:{},focus(){},matches(){return false},addEventListener(){},setAttribute(){},append(e){this.next=e},querySelector(){return el()},getContext(){return new Proxy({},{get:(_,k)=>k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{}})}}}
 const choices=[0,1,2].map(n=>Object.assign(el(),{dataset:{a:String(n)}}));
 const document={hidden:false,getElementById:id=>elements[id]??=el(),querySelectorAll:s=>s==='[data-a]'?choices:[],addEventListener:(k,f)=>events[k]=f,createElement:el};
 const tones=[];let audioInstances=0;
