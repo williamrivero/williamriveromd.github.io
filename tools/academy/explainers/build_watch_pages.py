@@ -540,8 +540,8 @@ SHARE = {
     "physiology": ("Learn how the healthy kidney keeps the body in balance, in 13 free modules where you predict, then check.", "clinicians and students"),
     "journal-club": ("Judge a new kidney study for yourself: record your verdict before you read ours, then see how far to trust it.", "clinicians"),
     "guides": ("Find a plain-language kidney guide in English, Tagalog, Cebuano or Kapampangan, with definitions you can tap.", "patients and families"),
-    "handouts": ("Find a printable handout to fill in and bring to every visit, from Filipino-kitchen food guides to emergency plans.", "patients and care partners"),
-    "epo-injection": ("Learn how to inject EPO safely at home, from the blood pressure check to cold storage and when to call your team.", "patients and care partners"),
+    "handouts": ("Find a printable handout to fill in and bring to every visit, from Filipino-kitchen food guides to emergency plans.", None),
+    "epo-injection": ("Learn how to inject EPO safely at home, from the blood pressure check to cold storage and when to call your team.", None),
     "insulin-injection": ("Learn how to inject insulin with a pen or a vial and syringe, and how to store it and handle low blood sugar.", "patients and care partners"),
     "megacode-shared-monitor": ("Run a megacode with a live bedside monitor on a second screen, and change rhythms with one tap.", "dialysis teams"),
     "med-scheduler": ("Turn a long prescription into one clear daily timetable around meals and dialysis days, with the reason for each time.", "clinicians"),
@@ -560,7 +560,7 @@ def share_desc(v: dict, dur: str) -> str:
     m, sec = (int(x) for x in dur.split(":"))
     mins = max(1, round((m * 60 + sec) / 60))
     d = benefit if audience is None else f"{benefit} A {mins}-minute video for {audience}."   # None: the sentence already names its audience
-    assert len(d) <= 165, (v["name"], len(d))
+    assert len(d) <= 160, (v["name"], len(d))
     return d
 
 
