@@ -579,6 +579,43 @@ def scope(sel, ids):
     return 'html[data-theme="dark"]' + tag + " " + sel   # body.dark-mode rules
 
 
+def _page_rules(path, text, file_cache, memo):
+    """(id, Dim rules) for each CSS source of a page that yields Dim rules."""
+    for sid, css in page_sources(path, text, file_cache):
+        rules = dim_rules(css, memo)
+        if rules:
+            yield sid, rules
+
+
+_SHARED = ({}, {})   # file_cache, memo for page_ids() calls from other generators
+DIMG_RE = re.compile(r"(d\.setAttribute\('data-dimg',')([^']*)('\))")
+
+
+def page_ids(path, text):
+    """The data-dimg ids build() gives this page (same ids, same order), computed from the page text itself."""
+    ids = []
+    for sid, _ in _page_rules(path, text, *_SHARED):
+        if sid not in ids:
+            ids.append(sid)
+    return " ".join(ids)
+
+
+def refresh_dimg(path, text):
+    """Point the theme bootstrap's data-dimg at the page's own CSS sources.
+
+    For generators that write a page derived from another page (build_paratus.py copies Academy pages,
+    apply_curriculum.py reuses the Academy landing's <head>): the copied bootstrap carries the SOURCE page's ids,
+    so patch_theme_modes.py and the generator rewrote each other's output on every run (Dec 5 2026 drift fix).
+    Token order is kept when the set is unchanged, as patch_theme_modes.patch() does."""
+    m = DIMG_RE.search(text)
+    if not m:
+        return text
+    want = page_ids(path, text)
+    if set(want.split()) == set(m.group(2).split()):
+        return text
+    return text[:m.start(2)] + want + text[m.end(2):]
+
+
 def build():
     """Each Dim rule is scoped to the ids of the CSS sources it came from (see
     the module docstring), so ids are stable across rebuilds and one page's
@@ -589,10 +626,7 @@ def build():
     for path in iter_pages():
         text = path.read_text(encoding="utf-8", errors="ignore")
         ids = []
-        for sid, css in page_sources(path, text, file_cache):
-            rules = dim_rules(css, memo)
-            if not rules:
-                continue
+        for sid, rules in _page_rules(path, text, file_cache, memo):
             if sid not in ids:
                 ids.append(sid)
             for r in rules:

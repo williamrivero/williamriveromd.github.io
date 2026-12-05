@@ -37,7 +37,7 @@ PILOT = None
 
 HEAD = """<!-- SCHOLA-HEAD -->
 <link rel="manifest" href="/academy/schola.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="/images/app/schola-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/brand/care-loop-v2/apps/schola-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Schola">
@@ -102,21 +102,29 @@ def tag_guides(hashed_notes, dry):
 def main():
     dry = "--dry-run" in sys.argv
     hashed = [fingerprint(n, dry) for n in SCRIPTS]
-    tags = "\n".join(f'<script src="../assets/{h}" defer></script>' for h in hashed)
     changed = 0
     for f in sorted(ACADEMY.glob("*.html")):
         old = f.read_text(encoding="utf-8")
         if "</body>" not in old or "</head>" not in old:
             continue
         text = old
-        for n in SCRIPTS:
-            text = tag_re(n).sub("", text)
-        text = HEAD_RE.sub("", text)
         if PILOT is None or f.name in PILOT:
             text = OLD_HEAD_RE.sub("", text)
-            text = text.replace("</head>", HEAD + "\n</head>", 1)
-            i = text.rfind("</body>")
-            text = text[:i] + tags + "\n" + text[i:]
+            if HEAD_RE.search(text):
+                text = HEAD_RE.sub(lambda _: "\n" + HEAD, text, count=1)
+            else:
+                text = text.replace("</head>", HEAD + "\n</head>", 1)
+            # Refresh current tags in place: other shared patchers must not reorder the head or scripts.
+            for name, asset in zip(SCRIPTS, hashed):
+                tag = f'<script src="../assets/{asset}" defer></script>'
+                if tag_re(name).search(text):
+                    text = tag_re(name).sub(lambda _: "\n" + tag, text, count=1)
+                else:
+                    text = text.replace("</body>", tag + "\n</body>", 1)
+        else:
+            text = HEAD_RE.sub("", text)
+            for name in SCRIPTS:
+                text = tag_re(name).sub("", text)
         if text != old:
             changed += 1
             if not dry:

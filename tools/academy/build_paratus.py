@@ -46,12 +46,12 @@ LOCATOR = ROOT / "kidney-care" / "index.html"
 LOCATOR_NAME = "kidney-care.html"
 LOCATOR_DATA_RE = re.compile(r"/kidney-care/data/fdc\.[0-9a-f]{10}\.json")
 LOCATOR_HREF_RE = re.compile(r'(<a\b[^>]*?\bhref=")(?:https://renalcarematters\.com)?/kidney-care/?(\?c=[0-9a-f]+)?(#[^"]*)?(")')
-ICONS = ["/images/app/paratus-180.png", "/images/app/paratus-192.png", "/images/app/paratus-512.png",
-         "/images/app/paratus-maskable-192.png", "/images/app/paratus-maskable-512.png"]
+# Canonical opaque icons already fit the maskable safe circle.
+ICONS = [f"/brand/care-loop-v2/apps/paratus-{size}.png" for size in (180, 192, 512)]
 
 HEAD = """<!-- PARATUS-HEAD -->
 <link rel="manifest" href="/paratus/paratus.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="/images/app/paratus-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/brand/care-loop-v2/apps/paratus-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Paratus">
@@ -125,6 +125,11 @@ def main():
     for t in tools:
         copies[t] = patch_ui(rewrite((GUIDES / t).read_text(encoding="utf-8"), included, js), ui)
     copies["index.html"] = copies["emergency-readiness.html"]
+    # The copies drop the Schola and search scripts, so the Dim ids copied from the Academy page's theme bootstrap no
+    # longer match; give each copy its own ids, as patch_theme_modes.py would (Dec 5 2026 drift fix: before, this
+    # script and patch_theme_modes.py rewrote all 41 Paratus pages back and forth on every run).
+    from build_theme_dim import refresh_dimg
+    copies = {n: refresh_dimg(OUT / n, text) for n, text in copies.items()}
 
     small, files, missing = {}, {}, set()
 
@@ -177,8 +182,8 @@ def main():
         if u != t:
             f.write_text(u, encoding="utf-8")
     (OUT / "paratus-offline.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
-    (OUT / "paratus.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
-    from tools.brand.identity import refresh_worker
+    from tools.brand.identity import manifest_text, refresh_worker   # as identity.py leaves them (Dec 5 2026 drift fix)
+    (OUT / "paratus.webmanifest").write_text(manifest_text(MANIFEST, "paratus"), encoding="utf-8")
     (OUT / "paratus-sw.js").write_text(refresh_worker(SW_JS.replace("__V__", hashlib.sha1(SW_JS.encode()).hexdigest()[:10]), 'paratus'), encoding="utf-8")
     print(f"paratus ({js}): {len(copies)} pages, {len(files)} files, {doc['all_bytes'] / 1e6:.1f} MB"
           + (f"; {len(missing)} referenced files not found: {sorted(missing)[:5]}" if missing else ""))
@@ -195,10 +200,10 @@ MANIFEST = {
     "background_color": "#B44C37",
     "theme_color": "#B44C37",
     "icons": [
-        {"src": "/images/app/paratus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-        {"src": "/images/app/paratus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-        {"src": "/images/app/paratus-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-        {"src": "/images/app/paratus-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        {"src": "/brand/care-loop-v2/apps/paratus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "/brand/care-loop-v2/apps/paratus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "/brand/care-loop-v2/apps/paratus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+        {"src": "/brand/care-loop-v2/apps/paratus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
     ],
 }
 

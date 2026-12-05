@@ -1,7 +1,7 @@
 """Schola: the Renal Care Academy as an installable, offline web app (Dr. Rivero, Nov 25 2026). Idempotent.
 
 Writes
-  academy/schola.webmanifest     app name "Schola", scope /academy/, icons images/app/schola-*.png
+  academy/schola.webmanifest     app name "Schola", scope /academy/, icons brand/care-loop-v2/apps/schola-*.png
   academy/schola-sw.js           service worker: saved copy when there is no signal, small figure copies offline
   academy/schola-offline.json    what to save, per track: [path, content hash, bytes] for every page and every
                                  figure/asset those pages actually display, plus the shared shell (landing page,
@@ -28,8 +28,8 @@ ACADEMY = ROOT / "academy"
 BASE = "https://renalcarematters.com/academy/"
 REPORT = "--report" in sys.argv
 
-ICONS = ["/images/app/schola-180.png", "/images/app/schola-192.png", "/images/app/schola-512.png",
-         "/images/app/schola-maskable-192.png", "/images/app/schola-maskable-512.png"]
+# Canonical opaque icons already fit the maskable safe circle.
+ICONS = [f"/brand/care-loop-v2/apps/schola-{size}.png" for size in (180, 192, 512)]
 
 # ── file facts: content hash + size, from disk or from git ─────────────────────────────────────────────────
 _git = None
@@ -298,7 +298,8 @@ def main():
         return
 
     (ACADEMY / "schola-offline.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
-    (ACADEMY / "schola.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
+    from tools.brand.identity import manifest_text   # as tools/brand/identity.py leaves it (Dec 5 2026 drift fix)
+    (ACADEMY / "schola.webmanifest").write_text(manifest_text(MANIFEST, "schola"), encoding="utf-8")
     sw = SW_JS.replace("__V__", hashlib.sha1(SW_JS.encode()).hexdigest()[:10])
     from tools.brand.identity import refresh_worker
     sw = refresh_worker(sw, 'schola')
@@ -318,10 +319,10 @@ MANIFEST = {
     "background_color": "#705393",
     "theme_color": "#705393",
     "icons": [
-        {"src": "/images/app/schola-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-        {"src": "/images/app/schola-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-        {"src": "/images/app/schola-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-        {"src": "/images/app/schola-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        {"src": "/brand/care-loop-v2/apps/schola-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "/brand/care-loop-v2/apps/schola-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "/brand/care-loop-v2/apps/schola-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+        {"src": "/brand/care-loop-v2/apps/schola-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
     ],
 }
 

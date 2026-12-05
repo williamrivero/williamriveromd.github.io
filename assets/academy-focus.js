@@ -116,7 +116,6 @@
     '.rcf-fab:hover .rcf-tip,.rcf-fab:focus-visible .rcf-tip{opacity:1}' +
     'html[data-theme="dark"] .rcf-fab{background:#0E4A50;box-shadow:0 4px 16px rgba(0,0,0,.5)}' +
     'html.rcf-on .rcf-fab{display:none!important}' +
-    'body.rcm-tts-on .rcf-fab{translate:0 -86px}' +
     'html.sch-app .rcf-fab{margin-bottom:calc(60px + env(safe-area-inset-bottom,0px))}' +
     'html.pa-standalone .rcf-fab{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}' +
     '.rcf-fab:focus-visible{outline:2px solid #C55A11;outline-offset:2px}' +
@@ -137,6 +136,7 @@
   /* Sit 12 px above the notes pen (Academy). The pen places itself above Print / Download / the view toggle, so
      follow its own position; on pages without it, stack above those buttons the same way. */
   function placeFab() {
+    if (fab.dataset.rcmPositioned || matchMedia("(max-width:640px)").matches) return;
     var pen = document.querySelector('.rcn-fab');
     if (pen && pen.style.bottom) { fab.style.bottom = (parseFloat(pen.style.bottom) + 56) + 'px'; return; }
     var top = window.innerHeight - 24;

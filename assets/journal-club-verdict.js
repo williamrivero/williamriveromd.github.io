@@ -34,6 +34,11 @@
     var badge = document.querySelector('.a-hero .vd');
     var key = '';
     if (badge) Object.keys(LABEL).forEach(function (k) { if (badge.classList.contains(k)) key = k; });
+    var scope = badge && badge.parentElement.getAttribute('data-primary-verdict-scope') || '';
+    var additional = [];
+    document.querySelectorAll('.a-hero .vd[data-verdict-scope]').forEach(function (b) {
+      if (b !== badge) additional.push({ label: txt(b), cls: b.className, scope: b.getAttribute('data-verdict-scope') });
+    });
     var certs = [];
     document.querySelectorAll('main .cert').forEach(function (c) {
       if (c.closest('#appraise-first')) return;
@@ -49,7 +54,7 @@
       }
     });
     var trust = document.getElementById('trust') || document.getElementById('lessons') || document.getElementById('bottom-line');
-    return { key: key, label: badge ? txt(badge) : '', badge: badge, certs: certs, trust: trust };
+    return { key: key, label: badge ? txt(badge) : '', badge: badge, scope: scope, additional: additional, certs: certs, trust: trust };
   }
 
   function summaryText(v) {
@@ -75,6 +80,8 @@
         '</div>' +
         '<div class="jcv-col"><p class="jcv-who">This appraisal</p>' +
           '<p>' + (o.label ? '<span class="vd ' + esc(o.key) + '">' + esc(o.label) + '</span>' : '<span class="jcv-none">No verdict label</span>') + '</p>' +
+          (o.scope ? '<p>' + esc(o.scope) + '</p>' : '') +
+          o.additional.map(function (b) { return '<p><span class="' + esc(b.cls) + '">' + esc(b.label) + '</span></p><p>' + esc(b.scope) + '</p>'; }).join('') +
           '<p class="jcv-lab">Certainty, as rated on this page</p>' + ourCerts +
         '</div>' +
       '</div>' +

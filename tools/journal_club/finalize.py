@@ -21,14 +21,15 @@ JC = ROOT / "journal-club"
 FLOAT = ('<div class="float-controls">\n  <button class="float-btn" id="darkToggle" onclick="toggleDark()" aria-label="Change the appearance">'
          '<span class="float-tooltip">Appearance</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
          'stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>\n</div>')
-FLOAT_CSS = """.float-controls{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:9999;}
+REVIEW_CSS = '.box.first{background:var(--lpurple);border-color:rgba(75,50,128,.22);color:var(--text-mid);font-size:15.5px;line-height:1.6;}\n.box.first b{color:var(--text);}\n.chg .st.done{background:#dcfce7;color:#14532d;} html[data-theme~="dark"] .chg .st.done{background:#14532d;color:#dcfce7;}\n'
+FLOAT_CSS = REVIEW_CSS + """.float-controls{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:9999;}
 .float-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(31,56,100,.18);background:#fff;color:#1f3864;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(15,30,46,.18);transition:transform .2s,box-shadow .2s;position:relative;}
 .float-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,30,46,.24);}
 .float-btn svg{width:20px;height:20px;}
 .float-tooltip{position:absolute;right:54px;top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(20,28,42,.92);color:#fff;font:600 12px/1 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;}
 .float-btn:hover .float-tooltip{opacity:1;}
 html[data-theme~="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-color:rgba(255,255,255,.18);box-shadow:0 6px 20px rgba(0,0,0,.5);}
-@media (max-width:600px){.float-controls{bottom:16px;right:16px;}}
+
 @media print{.float-controls,.jc-float,.rcm-share,.rcm-share-slot{display:none!important;}}"""
 
 SHARE_TAG = '<script defer src="/assets/share-buttons.js"></script>'
@@ -180,7 +181,13 @@ def process(p: Path, n_appraisals: int) -> bool:
         s = s.replace('<p class="a-dek">', '<p class="a-dek hero-tagline">', 1)
         if 'rcm-share-slot' not in s:
             s = re.sub(r'(<p class="a-dek hero-tagline">.*?</p>)', r'\1\n<div class="rcm-share-slot" aria-hidden="true"></div>', s, count=1, flags=re.S)
-    if '<style id="jc-chrome-css">' not in s:
+    # Preserve page-specific chrome rules and their position. Only retire the old phone offset.
+    def refresh_chrome(match):
+        css = match.group(1).replace('@media (max-width:600px){.float-controls{bottom:16px;right:16px;}}', '')
+        return '<style id="jc-chrome-css">' + css + '</style>'
+    if '<style id="jc-chrome-css">' in s:
+        s = re.sub(r'<style id="jc-chrome-css">(.*?)</style>', refresh_chrome, s, flags=re.S)
+    else:
         s = s.replace('</head>', f'<style id="jc-chrome-css">\n{FLOAT_CSS}\n</style>\n</head>', 1)
     if 'id="darkToggle"' not in s:
         s = s.replace('</footer>', '</footer>\n' + FLOAT, 1)

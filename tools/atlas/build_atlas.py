@@ -43,6 +43,11 @@ changed = []
 
 
 def write(p, data):
+    if p.suffix == ".html":
+        # Icon links as tools/brand/identity.py leaves them, so it has nothing to rewrite after this script (before,
+        # atlas/index.html went back to the legacy /favicon.ico links on every run; Dec 5 2026 drift fix).
+        from tools.brand.identity import version_identity_links
+        data = version_identity_links(data.decode("utf-8") if isinstance(data, bytes) else data)
     data = data.encode("utf-8") if isinstance(data, str) else data
     if p.exists() and p.read_bytes() == data:
         return

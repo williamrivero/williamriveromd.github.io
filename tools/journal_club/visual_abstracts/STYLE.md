@@ -41,6 +41,11 @@ claims. The verdict label and certainty rating are separate concepts.
 | Desktop composition | 1600 px wide, content-driven height, 42 px margins |
 | Phone composition | 720 px wide, content-driven height, 30 px margins |
 
+The shared renderer uses bundled Inter Bold for the en dash glyph only inside
+Anton display text, measuring that glyph with the same font used in its SVG
+`tspan`. All other characters retain Anton; entries must not override fonts.
+This fixes the hyphen-like display dash without changing PISCES typography.
+
 The approved raster is the visual target; the deterministic SVG masters are the
 production implementation. Embedded font subsets and the same font files for
 measurement/rasterization make the artwork portable. Font licenses are included.
