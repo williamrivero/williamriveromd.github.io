@@ -46,12 +46,12 @@ LOCATOR = ROOT / "kidney-care" / "index.html"
 LOCATOR_NAME = "kidney-care.html"
 LOCATOR_DATA_RE = re.compile(r"/kidney-care/data/fdc\.[0-9a-f]{10}\.json")
 LOCATOR_HREF_RE = re.compile(r'(<a\b[^>]*?\bhref=")(?:https://renalcarematters\.com)?/kidney-care/?(\?c=[0-9a-f]+)?(#[^"]*)?(")')
-ICONS = ["/images/app/paratus-180.png", "/images/app/paratus-192.png", "/images/app/paratus-512.png",
-         "/images/app/paratus-maskable-192.png", "/images/app/paratus-maskable-512.png"]
+# Canonical opaque icons already fit the maskable safe circle.
+ICONS = [f"/brand/care-loop-v2/apps/paratus-{size}.png" for size in (180, 192, 512)]
 
 HEAD = """<!-- PARATUS-HEAD -->
 <link rel="manifest" href="/paratus/paratus.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="/images/app/paratus-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/brand/care-loop-v2/apps/paratus-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Paratus">
@@ -195,10 +195,10 @@ MANIFEST = {
     "background_color": "#B44C37",
     "theme_color": "#B44C37",
     "icons": [
-        {"src": "/images/app/paratus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-        {"src": "/images/app/paratus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-        {"src": "/images/app/paratus-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-        {"src": "/images/app/paratus-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        {"src": "/brand/care-loop-v2/apps/paratus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "/brand/care-loop-v2/apps/paratus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "/brand/care-loop-v2/apps/paratus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+        {"src": "/brand/care-loop-v2/apps/paratus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
     ],
 }
 
