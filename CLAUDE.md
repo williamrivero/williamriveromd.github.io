@@ -1687,6 +1687,12 @@ Eight Atlas plates list it under "Read more in the guides" (`tools/atlas/atlas_e
 Dated, physician-written appraisals of new kidney research: what a study found, how far to trust it, what it changes in
 Philippine practice. Guides stay the evergreen library; each entry ends with the guides it updates. Handoff and history:
 `docs/journal-club/HANDOFF.md`. **Hand-written HTML** (the generator in `docs/journal-club/source/` is reference only).
+- **Required appraisal visuals (Dr. Rivero, December 5, 2026):** every future appraised entry includes both the approved
+  RCM Evidence Posters v1 visual abstract and the FLOW v2 physiology-first flowchart. These are standard production
+  deliverables. Follow `docs/journal-club/VISUAL-WORKFLOW.md`: page-sourced node ledger, short labels, detailed caption,
+  evidence encodings, desktop/phone exports and browser checks. Place the flowchart inside `#physiology`, directly after
+  its first paragraph. Keep the existing visual-abstract placement. Declare an entry complete only after both visuals
+  pass; declare it live only after the authorized production deployment and public-page verification.
 - **URLs:** landing `journal-club/index.html` (`/journal-club/`), entries `journal-club/<slug>.html` (`/journal-club/<slug>`).
   Canonical, og:url and JSON-LD extensionless. Share card `images/og/journal-club-<slug>.jpg` (landing: `journal-club.jpg`).
 - **Section design:** the landing hero is the section family's animated hero (`section.w-hero.jc-anim`: purple-teal wash via

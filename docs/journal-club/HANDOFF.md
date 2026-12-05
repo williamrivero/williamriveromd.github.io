@@ -1,5 +1,10 @@
 # Journal Club: handoff for Claude Code (repo session)
 
+**Current standing workflow (Dr. Rivero, December 5, 2026):** every future
+appraisal includes both the approved visual abstract and FLOW v2 physiology
+flowchart. Follow [VISUAL-WORKFLOW.md](VISUAL-WORKFLOW.md). The dated status and
+queue below are the original November 30 handoff, retained as history.
+
 Prepared November 30, 2026, from a Claude chat session with Dr. William Gregory Rivero.
 **Status (November 30, 2026, Claude Code repo session): section 3 done locally; NOT committed, NOT pushed. Section 5 items await Dr. Rivero's sign-off; do not deploy without his explicit authorization.**
 

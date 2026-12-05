@@ -13,6 +13,17 @@ Preserve clinical content and the approved design of each production.
 
 # Journal Club visual abstracts
 
+Dr. Rivero's standing instruction (December 5, 2026): every future Journal Club
+appraisal includes both an RCM Evidence Posters v1 visual abstract and the
+approved FLOW v2 physiology-first flowchart as part of its production workflow.
+Follow `docs/journal-club/VISUAL-WORKFLOW.md`. The physiology figure belongs
+inside `#physiology`, immediately after its first paragraph. Use the shared
+renderer, page-sourced node ledger, short labels and evidence encodings; retain
+desktop/phone companions, detailed captions, abbreviations and lightbox/download
+support. Both visuals and their checks are required before declaring a new
+appraisal production-complete. Label branch previews explicitly; confirm the
+production deployment and public page before reporting that an article is live.
+
 When creating, editing or exporting a Journal Club visual abstract, use the
 approved **RCM Evidence Posters v1** identity. Read
 `tools/journal_club/visual_abstracts/STYLE.md` and its README, and inspect
