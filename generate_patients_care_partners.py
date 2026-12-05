@@ -3,8 +3,8 @@
 
 Pages (written to guides/, patched, then moved to academy/ by tools/academy/publish_academy.py):
   patients-care-partners.html                 course home with pathways and the module grid
-  patients-care-partners-NN-<slug>.html       32 modules (NN 01-32; stable curriculum IDs C01-C12, K01-K03, H01-H04,
-                                              P01-P03, T01-T03, S01-S02, A01-A03, F01-F02 are shown on each page)
+  patients-care-partners-NN-<slug>.html       50 modules (NN 01-50; stable curriculum IDs C01-C12, K01-K03, H01-H04,
+                                              P01-P03, T01-T03, S01-S02, A01-A03, F01-F02, D01-D08, then K04-K08 and H05-H09 as 41-50; shown on each page)
   patients-care-partners-final-check.html     pathway-based final knowledge check (no certificate: deliberately not
                                               named *-final-exam.html, so apply_certificate.py leaves it alone)
   patients-care-partners-urgent-help.html     when to get urgent help (readable without onboarding)
@@ -1046,8 +1046,8 @@ def build_facilitators():
 
 # ───────────────────────── checks, pipeline ─────────────────────────
 def check():
-    if len(ORDER) != 40:
-        err(f"expected 40 modules, found {len(ORDER)}")
+    if len(ORDER) != 50:   # 40 + K04-K08 and H05-H09 (modules 41-50, Dec 5 2026)
+        err(f"expected 50 modules, found {len(ORDER)}")
     for code, t in TL.items():   # Tagalog must mirror the English module field for field
         if code == "_ui":
             continue

@@ -298,7 +298,8 @@ def main():
         return
 
     (ACADEMY / "schola-offline.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
-    (ACADEMY / "schola.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
+    from tools.brand.identity import manifest_text   # as tools/brand/identity.py leaves it (Dec 5 2026 drift fix)
+    (ACADEMY / "schola.webmanifest").write_text(manifest_text(MANIFEST, "schola"), encoding="utf-8")
     sw = SW_JS.replace("__V__", hashlib.sha1(SW_JS.encode()).hexdigest()[:10])
     from tools.brand.identity import refresh_worker
     sw = refresh_worker(sw, 'schola')

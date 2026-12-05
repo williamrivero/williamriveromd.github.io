@@ -125,6 +125,11 @@ def main():
     for t in tools:
         copies[t] = patch_ui(rewrite((GUIDES / t).read_text(encoding="utf-8"), included, js), ui)
     copies["index.html"] = copies["emergency-readiness.html"]
+    # The copies drop the Schola and search scripts, so the Dim ids copied from the Academy page's theme bootstrap no
+    # longer match; give each copy its own ids, as patch_theme_modes.py would (Dec 5 2026 drift fix: before, this
+    # script and patch_theme_modes.py rewrote all 41 Paratus pages back and forth on every run).
+    from build_theme_dim import refresh_dimg
+    copies = {n: refresh_dimg(OUT / n, text) for n, text in copies.items()}
 
     small, files, missing = {}, {}, set()
 
@@ -177,8 +182,8 @@ def main():
         if u != t:
             f.write_text(u, encoding="utf-8")
     (OUT / "paratus-offline.json").write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
-    (OUT / "paratus.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n", encoding="utf-8")
-    from tools.brand.identity import refresh_worker
+    from tools.brand.identity import manifest_text, refresh_worker   # as identity.py leaves them (Dec 5 2026 drift fix)
+    (OUT / "paratus.webmanifest").write_text(manifest_text(MANIFEST, "paratus"), encoding="utf-8")
     (OUT / "paratus-sw.js").write_text(refresh_worker(SW_JS.replace("__V__", hashlib.sha1(SW_JS.encode()).hexdigest()[:10]), 'paratus'), encoding="utf-8")
     print(f"paratus ({js}): {len(copies)} pages, {len(files)} files, {doc['all_bytes'] / 1e6:.1f} MB"
           + (f"; {len(missing)} referenced files not found: {sorted(missing)[:5]}" if missing else ""))

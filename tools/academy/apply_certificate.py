@@ -131,7 +131,7 @@ def study_minutes(exam_name):
     return int(round((words / WPM + EXAM_MIN) / 30.0)) * 30   # nearest half hour
 
 
-SOURCES = [ASSETS / "vendor" / "qrcode-generator.js", ASSETS / (NAME + ".js")]   # qrcode-generator 1.4.4 (MIT, Kazuhiko Arase)
+SOURCES = [ASSETS / "human-check.js", ASSETS / "vendor" / "qrcode-generator.js", ASSETS / (NAME + ".js")]   # qrcode-generator 1.4.4 (MIT, Kazuhiko Arase)
 
 
 def fingerprint(name, dry):
@@ -170,6 +170,20 @@ def main():
     for f in sorted(ACADEMY.glob("*.html")):
         old = f.read_text(encoding="utf-8")
         if "</body>" not in old:
+            continue
+        # Refresh existing assets in place; never move another generator's blocks.
+        cert_tag = TAG_RE.search(old)
+        prog_tag = PROG_RE.search(old)
+        if cert_tag or prog_tag:
+            text = old
+            if cert_tag:
+                text = re.sub(r'assets/academy-certificate\.[0-9a-f]{10}\.js', 'assets/' + hashed, text)
+            if prog_tag:
+                text = re.sub(r'assets/academy-progress\.[0-9a-f]{10}\.js', 'assets/' + prog, text)
+            if text != old:
+                changed += 1
+                if not dry:
+                    f.write_text(text, encoding="utf-8")
             continue
         text = HOWTO_RE.sub("\n", PROG_RE.sub("", LIST_RE.sub("", TAG_RE.sub("", old))))
         if f.name in module_files:

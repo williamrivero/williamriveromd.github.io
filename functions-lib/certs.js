@@ -4,7 +4,9 @@
 // its QR code and see it at /verify?c=<code>. Turnstile (TURNSTILE_SITE_KEY / TURNSTILE_SECRET) guards issuing.
 // Limit: the examination is scored in the browser, so a record shows that the site issued the certificate after a
 // passing result was reported, not that the learner sat the exam unaided. /verify says so.
-export { json, hashIp, clean, authorized, turnstileOk } from "./reviews.js";
+export { json, hashIp, clean, authorized, humanCheck } from "./reviews.js";
+
+import { humanColumns } from './reviews.js';
 
 export const SCHEMA = `CREATE TABLE IF NOT EXISTS certificates (
   code TEXT PRIMARY KEY,
@@ -30,6 +32,7 @@ export async function db(env) {
     try { await env.REVIEWS_DB.prepare(`ALTER TABLE certificates ADD COLUMN ${col} INTEGER`).run(); } catch (e) { /* already there */ }
   }
   try { await env.REVIEWS_DB.prepare("ALTER TABLE certificates ADD COLUMN curriculum TEXT").run(); } catch(e) { /* already there */ }
+  await humanColumns(env.REVIEWS_DB, 'certificates');
   return env.REVIEWS_DB;
 }
 

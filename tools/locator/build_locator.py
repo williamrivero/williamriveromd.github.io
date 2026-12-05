@@ -35,8 +35,10 @@ SUBTITLE_CURRENT = "PhilHealth-accredited dialysis clinics, and hospitals PhilHe
 SUBTITLE_FUTURE = "Dialysis, peritoneal dialysis and transplant centers, plus primary care, PhilHealth medicines and assistance offices near you."
 SUBTITLE = SUBTITLE_FUTURE if PHASE_3_ENABLED else SUBTITLE_CURRENT
 TITLE = "Find Kidney Care · Renal Care Matters"
-DESC = (SUBTITLE + " "
-        "Search the Philippine map and list, find centers near you, and get contacts and directions. Free, with no sign-in.")
+DESC = ("A free referral platform for the Philippines: find and refer to dialysis, transplant, labs, hospitals, ambulance, "
+        "primary care and financial help, with contacts, calls and directions.")
+SOCIAL_DESC = ("Refer patients faster or find care yourself: dialysis, transplant, labs, hospitals, ambulance and financial help "
+               "nationwide, with contacts and directions.")
 OG_IMAGE = "images/og/kidney-care.jpg"      # Typeset by build_share_card.py.
 OG_FALLBACK = "images/og/og-home-v2.jpg"
 
@@ -201,7 +203,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
 <button type="button" id="lc-needs-open" class="lc-btn lc-needs-open" aria-haspopup="dialog" aria-controls="lc-needs" aria-label="Choose what you need"><span class="lc-needs-wide">Choose what you need</span><span class="lc-needs-short" aria-hidden="true">Choose care</span></button>
 <dialog id="lc-needs" class="lc-needs" aria-labelledby="lc-needs-title" aria-describedby="lc-needs-description">
 <button type="button" class="lc-needs-close" aria-label="Close care choices">×</button>
-<h2 id="lc-needs-title">What do you need?</h2><p id="lc-needs-description">Choose a starting point, or go straight to the map. You can choose one service, a combination or all in Filters.</p>
+<h2 id="lc-needs-title">What do you need?</h2><p id="lc-needs-description">A free referral platform for clinicians, patients and care partners. Choose a starting point, or go straight to the map. You can choose one service, a combination or all in Filters.</p>
 <div class="lc-quick" data-testid="locator-title-row" role="group" aria-label="What do you need?"><div class="lc-quick-chips">{quick_starts}</div></div>
 <details class="lc-tilt-help"><summary>How to tilt the map</summary><div class="lc-tilt-demo" role="img" aria-label="Two fingertips slide upward together, tilting the map from a top view."><svg viewBox="0 0 260 120" aria-hidden="true"><g class="lc-tilt-plane" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"><rect x="50" y="12" width="160" height="96" rx="8"/><path d="M90 12v96m40-96v96m40-96v96M50 44h160M50 76h160"/></g><path d="M130 49V17m-9 10 9-10 9 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g class="lc-tilt-fingers" fill="var(--lc-surface)" stroke="currentColor" stroke-width="3"><rect x="104" y="65" width="18" height="38" rx="9"/><rect x="138" y="65" width="18" height="38" rx="9"/></g></svg><p>Place two fingers on the map and slide them upward together for a tilted view. Slide downward to return toward the top view.</p></div></details>
 <button type="button" class="lc-btn lc-needs-skip">Skip to map</button>
@@ -345,7 +347,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
 <link rel="canonical" href="{URL}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Find Kidney Care">
-<meta property="og:description" content="{html.escape(DESC)}">
+<meta property="og:description" content="{html.escape(SOCIAL_DESC)}">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="{SITE}/{og}">
 <meta property="og:image:width" content="1200">
@@ -354,7 +356,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Find Kidney Care">
-<meta name="twitter:description" content="{html.escape(DESC)}">
+<meta name="twitter:description" content="{html.escape(SOCIAL_DESC)}">
 <meta name="twitter:image" content="{SITE}/{og}">
 <script type="application/ld+json">{jsonld}</script>"""
     import hero_title

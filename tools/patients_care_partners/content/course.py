@@ -22,8 +22,8 @@ PATH_LABEL = {
 PATH_BLURB = {
     "core": "Twelve modules everyone takes: your team, your results, choices, medicines, food, fluid, infection, emergencies, wellbeing, costs, disasters and speaking up.",
     "selfcare": "The daily habits that keep you well: your records, medicine reminders on your phone, products to avoid, appointments and clinic visits, safety in the dialysis unit, food and fluid, exercise, and the rest of your body. In English and Tagalog.",
-    "ckd": "Protect the kidneys you have, plan ahead, and understand the heart, kidney and sugar connection.",
-    "hd": "Treatment days, protecting your access, using reviews, and why potassium, phosphorus and fluid rules exist.",
+    "ckd": "Protect the kidneys you have and plan ahead: the heart, kidney and sugar connection, home blood pressure checks, sick-day plans, anemia, bones and acid, saving your veins for a future access, and diabetes as kidney function changes.",
+    "hd": "Treatment days, protecting your access, using reviews, potassium, phosphorus and fluid, symptoms such as itching and restless legs, anemia and iron, hepatitis B vaccination and unit safety tests, hospital stays and other doctors, and missed sessions, work and travel.",
     "pd": "Get ready for supervised training, spot infection early, and run a safe home routine.",
     "home-hd": "Orientation only: the hemodialysis modules plus home organization. Device training happens with an authorized program.",
     "transplant": "Evaluation, a safe routine with anti-rejection medicines, and coverage across policy dates.",
@@ -61,7 +61,8 @@ ABBR = {
     "ISPD": ("International Society for Peritoneal Dialysis", ""), "CDC": ("Centers for Disease Control and Prevention", ""),
     "WHO": ("World Health Organization", ""), "DOH": ("Department of Health", ""), "PSN": ("Philippine Society of Nephrology", ""),
     "NICE": ("National Institute for Health and Care Excellence", ""), "ESKD": ("end-stage kidney disease", ""),
-    "CPD": ("continuing professional development", ""), "NIDDK": ("National Institute of Diabetes and Digestive and Kidney Diseases", ""),
+    "CPD": ("continuing professional development", ""), "HbA1c": ("hemoglobin A1c", ""), "ADA": ("American Diabetes Association", ""),
+    "EPO": ("erythropoietin", ""), "COVID-19": ("coronavirus disease 2019", ""), "NIDDK": ("National Institute of Diabetes and Digestive and Kidney Diseases", ""),
 }
 
 READINGS = {
@@ -105,6 +106,17 @@ READINGS = {
     "D07": [("exercise-guide-ckd.html", "Starting exercise safely.")],
     "D08": [("viral-infections-vaccinations-ckd.html", "Vaccines and infections in kidney disease."), ("heart-kidney-connection.html", "The heart and the kidneys."), ("ckd-mbd.html", "Bone and mineral health."), ("ckd-mental-health-sleep.html", "Mood and sleep.")],
     "F02": [("medicines-and-your-kidneys.html", "Medicine changes after a hospital stay."), ("personal-medical-journal-health-history.html", "Bringing records to every visit.")],
+    # Dec 5 2026 expansion: K04-K08 (before dialysis) and H05-H09 (in-center hemodialysis), modules 41-50
+    "K04": [("bp-monitoring-log.html", "How to keep and read a blood pressure log."), ("managing-hypertension.html", "Blood pressure care in kidney disease.")],
+    "K05": [("acute-kidney-injury-on-ckd.html", "What AKI on top of CKD is and how to recover."), ("nsaid-kidney-injury.html", "Why common pain relievers can injure the kidneys."), ("contrast-nephropathy.html", "Scans with contrast dye and your kidneys.")],
+    "K06": [("anemia-management.html", "Anemia in CKD in more detail."), ("ckd-mbd.html", "Bone and mineral problems in CKD."), ("metabolic-acidosis-ckd.html", "Acid build-up and its treatment.")],
+    "K07": [("hemodialysis-access-lifeline.html", "What a dialysis access is and why it matters."), ("peritoneal-dialysis-ckd.html", "Peritoneal dialysis as another path.")],
+    "K08": [("diabetes-kidneys.html", "Diabetes and kidney disease together."), ("filipino-diabetic-diet.html", "Filipino meals and portions with diabetes."), ("diabetes-tests.html", "HbA1c and other diabetes tests.")],
+    "H05": [("uremic-pruritus-ckd.html", "Itching on dialysis in more depth."), ("post-dialysis-fatigue.html", "Why you may feel washed out after a session."), ("dialysis-cramps-stasis-pigmentation.html", "Cramps and skin changes on dialysis.")],
+    "H06": [("anemia-management.html", "How anemia is treated in kidney disease."), ("understanding-iron.html", "Iron stores and iron treatment explained.")],
+    "H07": [("viral-infections-vaccinations-ckd.html", "Viral infections and vaccines in kidney disease.")],
+    "H08": [("contrast-nephropathy.html", "Contrast dye and the kidney."), ("hemodialysis-access-lifeline.html", "Why your access arm needs protection.")],
+    "H09": [("travel-dialysis-ckd.html", "Planning dialysis away from home."), ("hemodialysis-transfer-guide.html", "Moving between units.")],
 }
 
 TOOLKIT = "calc-patient-care-partner-toolkit.html"
