@@ -38,7 +38,9 @@ for(const row of manifest){
   const src=row[kind];const svg=path.join(va,src.file);
   const png=new Resvg(fs.readFileSync(svg),{font:{fontFiles,loadSystemFonts:false,defaultFontFamily:'RCM Sans'}}).render().asPng();
   const output=kind==='desktop'?path.join(va,row.slug+'.png'):path.join(scratch,row.slug+'-phone.png');
-  fs.writeFileSync(output,png);
+  if(kind==='phone' && /<tspan[^>]*font-style="italic"/.test(fs.readFileSync(svg,'utf8'))){
+   cp.execFileSync(process.execPath,[path.join(__dirname,'rasterize_italic_svg.cjs'),svg,output],{stdio:'pipe',timeout:35000});
+  }else fs.writeFileSync(output,png);
   const outputs=kind==='desktop'?[row.slug+'.png',row.slug+'.webp',row.slug+'-800.webp',row.slug+'.jpg']:[row.slug+'-phone.webp'];
   // Pillow preserves native geometry and writes predictable responsive companions.
   cp.execFileSync(process.env.PYTHON||'python3',['-c',[
