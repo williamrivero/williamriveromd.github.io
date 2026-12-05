@@ -97,6 +97,11 @@ D = {
         lens="Appraised as preclinical mechanism. The strength is that each step was tested by removing it (bacterial gene deletion, host gene deletion, enzyme inhibition); the limit is species and model, so we rate human relevance separately from the mechanism.",
         concerns="Mouse models of adenine and folic-acid injury may not represent human CKD; the human component is a small ex vivo culture at a fixed nitrate concentration; only Enterobacteriaceae were studied; diet, which supplies the tryptophan, was not varied; Enterobacteriaceae enrichment is inconsistent across human CKD cohorts.",
         cannot="That the loop drives progression in people, that inhibiting iNOS or modulating PPAR-γ helps patients, or anything about nitrate in food."),
+    "ckm-guideline-2026-kidney": dict(
+        design="Guideline watch: a new multisociety clinical practice guideline (AHA/ACC/ADA/ASN, June 2026), read for its kidney recommendations; not an appraisal of one study.",
+        lens="AGREE II domains (scope, stakeholders, rigor of development, clarity, applicability, editorial independence) used as a reading lens, not scored. Each class of recommendation (COR) and level of evidence (LOE) is printed as the guideline gives it and never converted to KDIGO or GRADE terms; KDIGO grades are shown in KDIGO's own vocabulary.",
+        concerns="A U.S. panel and U.S.-approved drugs; economic value statements use 2025 U.S. prices; the search ended in April 2025 (selected studies to November 2025); the writing committee's relationships with industry are managed by recusal and listed in Appendix 1, which we did not tally; PREVENT validation in Filipino adults was not examined; several recommendations rest on a single trial.",
+        cannot="That any recommendation applies unchanged in the Philippines, what the add-on drugs cost or achieve here, or how the guideline's drug sequence performs in practice; the guideline does not claim to settle those."),
     "avacopan-advocate-retraction": dict(
         design="Evidence watch: a change in the evidence (a retraction and regulatory actions), not an appraisal of one study.",
         lens="We report the formal notices (journal, regulators, KDIGO) separately from our own interpretation, and date the status.",
@@ -176,7 +181,7 @@ def box(slug):
     d = D[slug]
     rows = [("Study design", d["design"]), ("Structured lens", d["lens"]),
             ("Main concerns", d["concerns"]), ("What it cannot establish", d["cannot"])]
-    if slug != "avacopan-advocate-retraction":
+    if slug not in ("avacopan-advocate-retraction", "ckm-guideline-2026-kidney"):
         rows.append(("Certainty ratings", "An editorial judgment for each outcome, informed by the GRADE domains; not a formal GRADE evidence profile."))
     body = "".join(f"<dt>{t}</dt><dd>{html.escape(v, quote=False)}</dd>" for t, v in rows)
     return f'<!-- ADT-START --><details class="jc-adt"><summary>Appraisal details</summary><dl>{body}</dl></details><!-- ADT-END -->'
