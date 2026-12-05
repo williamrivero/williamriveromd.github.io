@@ -191,14 +191,29 @@ HERO = (HERO_START + '<style id="rcm-srch-hero-css">' + HERO_CSS + '</style>'
         '<span>Search every track and module</span><kbd>/</kbd></button>' + HERO_END)
 
 
+SHARE_SLOT = re.compile(r'\n?<div class="rcm-share-slot" aria-hidden="true"></div>(?:<style id="rcm-share-slot-css">.*?</style>)?', re.S)
+
+
+def field_at(text):
+    """Where the field goes: right under the tagline, after patch_share_slot.py's share-row slot when one is there.
+    share-buttons.js fills the slot only when it is the tagline's next element; with the field written between them
+    it inserted a second row above the field (layout shift) and left the slot as an empty gap, and the two scripts
+    swapped the blocks on every run (Dec 5 2026 drift fix)."""
+    m = re.search(r'<p class="hero-tagline"[^>]*>.*?</p>', text, re.S)
+    if not m:
+        return -1
+    s = SHARE_SLOT.match(text, m.end())
+    return s.end() if s else m.end()
+
+
 def landing_field(text):
     """A search field under the landing hero subtitle, in the HTML itself (no layout shift when the script loads)."""
-    m = re.search(r'<p class="hero-tagline"[^>]*>.*?</p>', text, re.S)
-    if m and text.count(HERO_START) == 1 and text.startswith(HERO, m.end()):
-        return text                                   # already current, right under the tagline
+    i = field_at(text)
+    if i >= 0 and text.count(HERO_START) == 1 and text.startswith(HERO, i):
+        return text                                   # already current, in place
     text = re.sub(re.escape(HERO_START) + r".*?" + re.escape(HERO_END), "", text, flags=re.S)
-    m = re.search(r'<p class="hero-tagline"[^>]*>.*?</p>', text, re.S)
-    return text[:m.end()] + HERO + text[m.end():] if m else text
+    i = field_at(text)
+    return text[:i] + HERO + text[i:] if i >= 0 else text
 
 
 def tag_page(text, tag, landing=False):

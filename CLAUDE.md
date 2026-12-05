@@ -242,9 +242,11 @@ Rules for any generator or patcher you write or edit:
   "before `</body>`" or "before `</head>`" on every run makes two such tools move each other's blocks forever
   (apply_search / apply_curriculum / apply_readiness_rail / patch_lang_float / patch_vignette_trim / the Journal Club
   tools all follow this now).
-- **Anchor next to, not between, other generators' blocks.** `patch_share_slot.py` puts the Academy landing slot
-  after the `ACADEMY-SEARCH-HERO` block (it used to land between the tagline and the search field, and
-  `apply_search.py` swapped them back on every run; the search field was never lost, only moved).
+- **Anchor next to, not between, other generators' blocks.** On the Academy landing the order is tagline →
+  share-row slot (`patch_share_slot.py`) → search field (`apply_search.py`, `ACADEMY-SEARCH-HERO`, written after the
+  slot). Before Dec 5 2026 the two scripts swapped these blocks on every run (the search field was never lost, only
+  moved), and with the field first `share-buttons.js` (which fills the slot only when it is the tagline's next
+  element) inserted a second row above the field (layout shift) and left the slot as an empty gap.
 - **Write what the later steps would leave.** App manifests go through `tools.brand.identity.manifest_text()`,
   icon links in generated HTML through `version_identity_links()`, derived pages through
   `build_theme_dim.refresh_dimg()`; `apply_curriculum.py` writes `custom-curriculum.html` with apply_search's tag.

@@ -44,7 +44,6 @@ OLD_CSS = re.compile(r'<style id="rcm-share-slot-css">.*?</style>', re.S)
 HERO_META = re.compile(r'<(\w+)\b[^>]*\bclass="[^"]*(?<![\w-])hero-meta(?![\w-])[^"]*"[^>]*>')
 H1 = re.compile(r"<h1\b[^>]*>", re.I)
 TAGLINE = re.compile(r'\s*(?:<!--.*?-->\s*)*<p\b[^>]*\bclass="[^"]*(?<![\w-])hero-tagline(?![\w-])', re.S)
-SEARCH_HERO = re.compile(r"<!-- ACADEMY-SEARCH-HERO-START -->.*?<!-- ACADEMY-SEARCH-HERO-END -->", re.S)
 # Regions the browser does not turn into live elements
 DEAD = re.compile(r"<(script|style|template|textarea)\b.*?</\1>|<!--.*?-->", re.S | re.I)
 
@@ -87,12 +86,9 @@ def anchors(text):
             e2 = element_end(text, p0, "p")
             if e2 > 0:
                 e = e2
-        # The Academy landing's search field (tools/academy/apply_search.py, ACADEMY-SEARCH-HERO markers) sits right
-        # under the tagline; the slot goes after it. Anchoring before it made this script and apply_search.py swap the
-        # two blocks on every run (Dec 5 2026 generator-drift fix).
-        h = SEARCH_HERO.match(text, e)
-        if h:
-            e = h.end()
+        # The slot stays directly after the tagline even on the Academy landing, where apply_search.py writes its
+        # search field (ACADEMY-SEARCH-HERO) after the slot: share-buttons.js only fills a slot that is the tagline's
+        # next element, and otherwise inserts a new row there (layout shift + an empty reserved gap). Dec 5 2026.
         return [e]
     return []
 
