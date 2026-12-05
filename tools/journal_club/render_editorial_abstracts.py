@@ -30,13 +30,17 @@ def font(size, weight=400, display=False):
     return ImageFont.truetype(str(FONTS/('display.ttf' if display else f'sans-{weight}.ttf')), size)
 
 def measure(text, size, weight=400, display=False):
+    # Anton's en dash is visually hyphen-like. Use Inter Bold for that glyph only,
+    # with the same advance widths used by the SVG fallback below.
+    if display and '–' in text:
+        return sum(font(size,weight,True).getlength(run) for run in text.split('–')) + text.count('–')*font(size,700,False).getlength('–')
     return font(size,weight,display).getlength(text)
 
 def wrap(text, width, size, weight=400, display=False):
     lines=[]
     for para in str(text).split('\n'):
         line=''
-        for word in para.split():
+        for word in re.findall(r'[^\s\u00a0]+(?:\u00a0[^\s\u00a0]+)*', para):
             candidate=(line+' '+word).strip()
             if measure(candidate,size,weight,display)>width and line:
                 lines.append(line);line=word
@@ -47,6 +51,11 @@ def wrap(text, width, size, weight=400, display=False):
     return lines
 
 def escaped(s): return html.escape(str(s),quote=True)
+
+def glyph_text(text, display=False):
+    """Shared glyph fallback; keep every other character in the display face."""
+    value = escaped(text)
+    return value.replace('–', '<tspan font-family="RCM Sans" font-weight="700">–</tspan>') if display else value
 
 class Canvas:
     def __init__(self,width): self.width=width;self.parts=[];self.boxes=[]
@@ -62,7 +71,7 @@ class Canvas:
         baseline=y-f.getbbox('H',anchor='ls')[1]
         for i,line in enumerate(lines):
             yy=baseline+i*size*leading
-            self.parts.append(f'<text x="{x:.2f}" y="{yy:.2f}" font-family="{"RCM Display" if display else "RCM Sans"}" font-size="{size}" font-weight="{400 if display else weight}" fill="{color}">{escaped(line)}</text>')
+            self.parts.append(f'<text x="{x:.2f}" y="{yy:.2f}" font-family="{"RCM Display" if display else "RCM Sans"}" font-size="{size}" font-weight="{400 if display else weight}" fill="{color}">{glyph_text(line,display)}</text>')
             self.boxes.append([x,y+i*size*leading,measure(line,size,weight,display),size*leading,line])
         return y+len(lines)*size*leading
     def label(self,t,x,y,width,color=INK,size=23):return self.text(t.upper(),x,y,width,size,700,color,leading=1.2)
@@ -234,12 +243,17 @@ def render(slug,phone=False):
     else:
         c.rect(margin,y,174,36,RED);c.label('THE LIMIT',margin+12,y+7,150,PAPER,size=23)
         y=max(y+36,c.text(d['limit'],margin+202,y,usable-202,27,500))+25
-    page=(ROOT/'journal-club'/f'{slug}.html').read_text()
-    match=re.search(r'<span class="vd (?:chg|inf|pro|hyp|ew)">([^<]+)</span>',page)
-    if not match:raise ValueError('Missing verdict '+slug)
-    verdict=html.unescape(match.group(1))
+    hide_verdict=d.get('hide_verdict',False)
+    verdict=None
+    if not hide_verdict:
+        page=(ROOT/'journal-club'/f'{slug}.html').read_text()
+        match=re.search(r'<span class="vd (?:chg|inf|pro|hyp|ew)">([^<]+)</span>',page)
+        if not match:raise ValueError('Missing verdict '+slug)
+        verdict=html.unescape(match.group(1))
     bandy=y;bandparts=len(c.parts)
-    if phone:
+    if hide_verdict:
+        y=c.text(e['meaning'],margin,bandy+25,usable,29 if phone else 34,700,PAPER)+30
+    elif phone:
         y=c.label(verdict,margin,bandy+25,usable,'#61D4D0',23)+21
         y=c.text(e['meaning'],margin,y,usable,29,700,PAPER)+30
     else:
@@ -253,7 +267,7 @@ def render(slug,phone=False):
     y=c.text('Independent appraisal · Our design, not the publisher’s visual abstract.',margin,y,usable,17 if phone else 20,color=MUTED)+12
     y=c.label('renalcarematters.com',margin,y,usable,TEAL,18 if phone else 22)+24
     height=math.ceil(y)
-    desc=e['title']+' '+d['limit']+' Verdict: '+verdict+'. '+e['meaning']
+    desc=e['title']+' '+d['limit']+('' if hide_verdict else ' Verdict: '+verdict+'.')+' '+e['meaning']
     return c.finish(height,e['title'],desc),width,height,len(c.boxes)
 
 def main():

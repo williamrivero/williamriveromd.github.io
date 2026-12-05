@@ -520,7 +520,7 @@ def record(page):
     if page.name == "index.html":
         sub = re.search(r'<p class="w-lead hero-tagline">(.*?)</p>', s, re.S)
         meta = '<span data-pagefind-meta="kind">About the Journal Club</span>'
-        url = "/journal-club/"
+        url = "/"  # Pagefind resolves URLs under its /journal-club/ base.
     else:
         sub = re.search(r'<p class="a-dek hero-tagline">(.*?)</p>', s, re.S)
         vd = re.search(r'<span class="vd \w+">(.*?)</span>', s)
@@ -529,7 +529,7 @@ def record(page):
         meta = (f'<span data-pagefind-meta="kind">Appraisal</span><span data-pagefind-meta="verdict">{html.escape(verdict)}</span>'
                 f'<span data-pagefind-filter="verdict">{html.escape(verdict)}</span>'
                 + (f'<span data-pagefind-meta="design">{html.escape(text_of(tag.group(1)))}</span>' if tag else ""))
-        url = f"/journal-club/{page.stem}.html"
+        url = f"/{page.stem}"  # Avoid duplicating the runtime /journal-club/ base.
     doc = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(title)}</title></head><body>'
            f'<main data-pagefind-body><div data-pagefind-ignore="index">{meta}</div><h1>{html.escape(title)}</h1>'
            + (f"<p>{sub.group(1)}</p>" if sub else "") + body + "</main></body></html>")
