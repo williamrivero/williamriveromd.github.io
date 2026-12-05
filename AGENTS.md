@@ -1,3 +1,16 @@
+# Renal Care Matters production identity
+
+Dr. Rivero's standing instruction (December 5, 2026): use the approved new
+Care Loop logo for all current and future Renal Care Matters productions.
+This includes website pages, guides, figures, visual abstracts, share cards,
+handouts, PDFs, slides, videos, and app assets, including existing materials
+being edited or regenerated. Use the exact canonical artwork in
+`brand/care-loop-v2/`; see `brand/README.md` for variants and clear space.
+Do not redraw, generate an approximation, or reintroduce a retired logo.
+Embed the appropriate canonical logo in exported artwork so the identity is
+present in the delivered file, not only in the surrounding website header.
+Preserve clinical content and the approved design of each production.
+
 # Journal Club visual abstracts
 
 When creating, editing or exporting a Journal Club visual abstract, use the

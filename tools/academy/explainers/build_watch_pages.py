@@ -10,13 +10,14 @@ Writes:
   watch/index.html                     the Videos page, /watch/ (every explainer in groups, played in the video lightbox)
   images/og/watch/index.jpg            its share card
   watch/<name>.html                    the watch page (canonical https://renalcarematters.com/watch/<name>)
-  images/og/watch/<name>.jpg           1200 x 630 share card (play button + length), under 300 KB
+  images/og/watch/<name>.<hash>.jpg    1200 x 630 share card (play button + length), under 300 KB, plus a .webp companion
 
 Run after adding or re-rendering an explainer:
     python3 tools/academy/explainers/build_watch_pages.py
 """
 import html
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -172,10 +173,12 @@ def card(v: dict, dur: str, out: Path) -> None:
     t = r * 0.62
     d.polygon([(cx - t * 0.45, cy - t * 0.75), (cx - t * 0.45, cy + t * 0.75), (cx + t * 0.85, cy)], fill=(14, 74, 80, 255))
     f = ImageFont.truetype(FONT, 30)
-    label = f"▶ {dur}"
-    tw = d.textlength(label, font=f)
-    d.rounded_rectangle((w - tw - 56, h - 74, w - 24, h - 24), radius=14, fill=(15, 23, 42, 220))
-    d.text((w - tw - 40, h - 68), label, font=f, fill=(255, 255, 255))
+    # the play mark is drawn: the embedded fonts have no U+25B6 glyph (it rendered as a missing-glyph box)
+    tw = d.textlength(dur, font=f)
+    x0 = w - tw - 84
+    d.rounded_rectangle((x0, h - 74, w - 24, h - 24), radius=14, fill=(15, 23, 42, 220))
+    d.polygon([(x0 + 20, h - 62), (x0 + 20, h - 36), (x0 + 42, h - 49)], fill=(255, 255, 255))
+    d.text((x0 + 54, h - 68), dur, font=f, fill=(255, 255, 255))
     f2 = ImageFont.truetype(FONT, 26)
     d.rounded_rectangle((24, h - 74, 24 + d.textlength("Watch on renalcarematters.com", font=f2) + 32, h - 24), radius=14,
                         fill=(14, 74, 80, 235))
@@ -361,6 +364,20 @@ WATCH_CSS = """<style id="w-watch">
 html[data-theme~="dark"] .btn-ghost{border-color:rgba(143,211,216,.45);}
 .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
 .btn-sm{min-height:40px;font-size:14.5px;padding:8px 16px;}
+.w-msg{margin:8px 0 0;}
+.w-msg-toggle{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 4px;border:0;background:none;cursor:pointer;font:700 15px Inter,system-ui,sans-serif;color:var(--dteal);text-decoration:underline;text-underline-offset:3px;}
+.w-msg-toggle::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s;}
+.w-msg-toggle[aria-expanded="true"]::after{transform:rotate(225deg) translate(-2px,-2px);}
+.w-msg-toggle:focus-visible,.w-msg-reset:focus-visible,.w-msg textarea:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
+html[data-theme~="dark"] .w-msg-toggle,html[data-theme~="dark"] .w-msg-reset{color:#8fd3d8;}
+.w-msg-box{margin-top:6px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:12px;}
+.w-msg-box[hidden]{display:none!important;}
+.w-msg label{display:block;margin:0 0 6px;font:700 15px Inter,system-ui,sans-serif;color:var(--text);}
+.w-msg textarea{display:block;width:100%;box-sizing:border-box;min-height:112px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:500 16px/1.5 Manrope,system-ui,sans-serif;resize:vertical;}
+.w-msg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font:600 14px Manrope,system-ui,sans-serif;color:var(--muted);}
+.w-msg-reset{min-height:40px;padding:6px 4px;border:0;background:none;cursor:pointer;font:700 14.5px Inter,system-ui,sans-serif;color:var(--dteal);text-decoration:underline;text-underline-offset:3px;}
+@media (prefers-reduced-motion:reduce){.w-msg-toggle::after{transition:none;}}
+@media print{.w-msg{display:none!important;}}
 .w-status{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 0;font:600 15px/1.45 Manrope,system-ui,sans-serif;color:var(--text-mid);}
 .w-status:empty{display:none;}
 .w-status progress{width:160px;height:8px;accent-color:#1A6B72;}
@@ -395,16 +412,17 @@ DL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 
 #   (a user gesture); if fewer than 15 s have played, the video restarts from the beginning so the narration is not
 #   missed. A rejected play() (autoplay blocked, Low Power Mode, data saver) or a reader who prefers reduced motion,
 #   has Data Saver on or uses the E-paper theme gets a large Play button instead; that tap plays with sound.
-# - Share link: navigator.share({title, url}) with the canonical page URL, else copy to the clipboard.
+# - Share link: navigator.share({title, text, url}) with the canonical page URL and a short message (title + share
+#   description), else copy the message with its link (editable under Edit message).
 # - Share video: shown only where navigator.canShare({files}) accepts an MP4. The file is fetched only on that tap
-#   (with progress and Cancel), kept in memory for a second share, and shared as files only (no text, so iOS keeps
-#   "Save Video"). Browsers allow share() only shortly after a tap (transient activation): if the download outlives
+#   (with progress and Cancel), kept in memory for a second share, and shared with the same message plus the page
+#   link as its text, so the caption and link travel with the file. Browsers allow share() only shortly after a tap (transient activation): if the download outlives
 #   it, a "Share now" button calls share() directly from its own tap.
 # - Download video: a same-origin link with a download file name; nothing is fetched on page load.
 WATCH_JS = r"""<script id="w-player">(function(){
 var wp=document.getElementById('wp');if(!wp)return;
 var v=wp.querySelector('video'),snd=wp.querySelector('.wp-sound'),pb=wp.querySelector('.wp-play');
-var SRC=wp.getAttribute('data-src'),FILE=wp.getAttribute('data-file'),TITLE=wp.getAttribute('data-title'),URL_=wp.getAttribute('data-url');
+var SRC=wp.getAttribute('data-src'),FILE=wp.getAttribute('data-file'),TITLE=wp.getAttribute('data-title'),URL_=wp.getAttribute('data-url'),SHARE_TEXT=wp.getAttribute('data-text')||TITLE;
 var H=document.documentElement,mm=window.matchMedia;
 var reduce=mm&&mm('(prefers-reduced-motion: reduce)').matches;
 var saveData=navigator.connection&&navigator.connection.saveData;
@@ -432,10 +450,19 @@ else{v.muted=true;v.setAttribute('muted','');
 var bl=document.getElementById('w-share-link'),bf=document.getElementById('w-share-file'),st=document.getElementById('w-status');
 function say(html){st.innerHTML=html||'';}
 function flash(btn,msg){var l=btn.querySelector('span'),o=l.textContent;l.textContent=msg;setTimeout(function(){l.textContent=o;},2400);}
-function copyLink(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(URL_).then(function(){flash(bl,'Link copied');},function(){prompt('Copy this link',URL_);});}
- else prompt('Copy this link',URL_);}
+/* editable message: the viewer's edit is used only for this tap and is stored nowhere */
+var ta=document.getElementById('w-msg-text'),tg=document.getElementById('w-msg-toggle'),box=document.getElementById('w-msg-box'),
+ cnt=document.getElementById('w-msg-count'),rs=document.getElementById('w-msg-reset'),SUG=SHARE_TEXT+' '+URL_;
+function count(){if(ta&&cnt)cnt.textContent=ta.value.length+' characters';}
+function msgWithUrl(){var t=(ta?ta.value:SUG).trim();return t.indexOf(URL_)<0?(t?t+' ':'')+URL_:t;}
+function msgNoUrl(){return (ta?ta.value:SUG).split(URL_).join('').replace(/\s+/g,' ').trim();}
+if(ta){count();ta.addEventListener('input',count);
+ tg.addEventListener('click',function(){var o=tg.getAttribute('aria-expanded')==='true';tg.setAttribute('aria-expanded',o?'false':'true');box.hidden=o;if(!o){try{ta.focus();}catch(e){}}});
+ rs.addEventListener('click',function(){ta.value=SUG;count();try{ta.focus();}catch(e){}});}
+function copyLink(){var m=msgWithUrl();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(m).then(function(){flash(bl,'Message copied');},function(){prompt('Copy this message',m);});}
+ else prompt('Copy this message',m);}
 bl.addEventListener('click',function(){
- if(navigator.share){navigator.share({title:TITLE,url:URL_}).catch(function(e){if(e&&e.name==='AbortError')return;copyLink();});return;}
+ if(navigator.share){var d={title:TITLE,url:URL_},t=msgNoUrl();if(t)d.text=t;navigator.share(d).catch(function(e){if(e&&e.name==='AbortError')return;copyLink();});return;}
  copyLink();});
 var canFiles=false;
 try{canFiles=!!(navigator.share&&navigator.canShare&&window.File&&navigator.canShare({files:[new File([new Uint8Array(1)],FILE,{type:'video/mp4'})]}));}catch(e){canFiles=false;}
@@ -448,7 +475,7 @@ function shareNowPrompt(){say('<span>The video is ready.</span> <button type="bu
  '<span>Share now</span></button>');var n=document.getElementById('w-share-now');
  n.addEventListener('click',function(){doShare(true);});try{n.focus();}catch(e){}}
 function doShare(fromNow){
- navigator.share({files:[file],title:TITLE}).then(function(){say('');reset();},function(e){
+ navigator.share({files:[file],title:TITLE,text:msgWithUrl()}).then(function(){say('');reset();},function(e){
   reset();var n=e&&e.name;
   if(n==='AbortError'){say('');return;}
   if(n==='NotAllowedError'&&!fromNow){shareNowPrompt();return;}
@@ -503,14 +530,79 @@ def upload_date(v: dict) -> str:
     return d.astimezone(datetime.timezone(datetime.timedelta(hours=8))).isoformat()
 
 
+# Share description per video ("share_description"): benefit first, then the length and the audience, drawn only from
+# what the video and its tool page already say. Used for og:description, twitter:description and the message that
+# travels with a shared link or video. The longer "desc" stays on the page and in <meta name="description">.
+SHARE = {
+    "custom-curriculum": ("Build a learning plan for your team: pick Academy modules, send one link or QR code, and track completion.", "clinical heads and educators"),
+    "kidney-care": ("Refer patients faster or find care yourself: dialysis, transplant, labs, hospitals, ambulance and financial help nationwide, with contacts and directions.", None),
+    "atlas": ("Look up any kidney topic in 212 illustrated plates, with plain-words explanations and teaching points.", "patients, students and clinicians"),
+    "physiology": ("Learn how the healthy kidney keeps the body in balance, in 13 free modules where you predict, then check.", "clinicians and students"),
+    "journal-club": ("Judge a new kidney study for yourself: record your verdict before you read ours, then see how far to trust it.", "clinicians"),
+    "guides": ("Find a plain-language kidney guide in English, Tagalog, Cebuano or Kapampangan, with definitions you can tap.", "patients and families"),
+    "handouts": ("Find a printable handout to fill in and bring to every visit, from Filipino-kitchen food guides to emergency plans.", None),
+    "epo-injection": ("Learn how to inject EPO safely at home, from the blood pressure check to cold storage and when to call your team.", None),
+    "insulin-injection": ("Learn how to inject insulin with a pen or a vial and syringe, and how to store it and handle low blood sugar.", "patients and care partners"),
+    "megacode-shared-monitor": ("Run a megacode with a live bedside monitor on a second screen, and change rhythms with one tap.", "dialysis teams"),
+    "med-scheduler": ("Turn a long prescription into one clear daily timetable around meals and dialysis days, with the reason for each time.", "clinicians"),
+    "calculo": ("Find the right clinical calculator, see its formula and sources, and keep them working with no signal.", "clinicians"),
+    "study-tools": ("Get more from every Academy module: search, Focus mode, Listen, notes, the review deck and the certificate.", "Academy learners"),
+    "emergency-readiness": ("Know where to find the right emergency card, course or drill when a code, a power failure or a typhoon strikes.", "dialysis teams"),
+    "disaster-drills": ("Rehearse for a typhoon, earthquake or fire with your team: a tabletop simulator, call-down timer and evacuation sheet.", "dialysis teams"),
+    "paratus": ("Keep emergency quick cards, courses and drills in your pocket, working with no signal.", "dialysis teams"),
+    "interaction-checker": ("Check a patient's medicines for interactions and kidney dosing, from normal function to dialysis.", "clinicians"),
+    "drug-index": ("Look up any FDA Philippines-registered drug, with kidney dosing and interaction checks, even with no signal.", "clinicians"),
+}
+
+
+def share_desc(v: dict, dur: str) -> str:
+    benefit, audience = SHARE[v["name"]]
+    m, sec = (int(x) for x in dur.split(":"))
+    mins = max(1, round((m * 60 + sec) / 60))
+    d = benefit if audience is None else f"{benefit} A {mins}-minute video for {audience}."   # None: the sentence already names its audience
+    assert len(d) <= 160, (v["name"], len(d))
+    return d
+
+
+def share_text(v: dict, dur: str) -> str:
+    """Plain-sentence message that travels with a shared video or link (no emoji, under 280 characters)."""
+    t = f"{v['title']} \u2014 {share_desc(v, dur)} Watch on Renal Care Matters:"
+    assert len(t) <= 280, (v["name"], len(t))
+    return t
+
+
+OG_HASH: dict = {}   # name -> 10-character content hash of the rendered share card (set in main())
+
+
+def og_name(n: str) -> str:
+    return f"{n}.{OG_HASH[n]}.jpg" if n in OG_HASH else f"{n}.jpg"
+
+
+def finish_card(n: str) -> None:
+    """Fresh cache name: images/og/watch/<n>.<hash>.jpg plus a WebP companion; older hashes and the plain name go."""
+    import hashlib
+    d = REPO / "images" / "og" / "watch"
+    src = d / f"{n}.jpg"
+    h = hashlib.sha1(src.read_bytes()).hexdigest()[:10]
+    OG_HASH[n] = h
+    new = d / f"{n}.{h}.jpg"
+    new.write_bytes(src.read_bytes())
+    src.unlink()
+    Image.open(new).convert("RGB").save(d / f"{n}.{h}.webp", "WEBP", quality=82, method=6)
+    for old in d.glob(f"{n}.*"):
+        if re.fullmatch(re.escape(n) + r"\.[0-9a-f]{10}\.(jpg|webp)", old.name) and h not in old.name:
+            old.unlink()
+
+
 def watch_page(v: dict, dur: str) -> str:
     n = v["name"]
     import explainer_embed as xe
     video_src = xe.media_url(n, v["video"])
     poster_src = xe.media_url(n, "/" + v["poster"])
     caption_src = xe.media_url(n, v.get("captions", ""))
-    url, img, vurl = f"{SITE}/watch/{n}", f"{SITE}/images/og/watch/{n}.jpg", SITE + video_src
+    url, img, vurl = f"{SITE}/watch/{n}", f"{SITE}/images/og/watch/{og_name(n)}", SITE + video_src
     title, desc = html.escape(v["title"]), html.escape(v["desc"])
+    sdesc, stext = html.escape(share_desc(v, dur)), html.escape(share_text(v, dur))
     m, s = (int(x) for x in dur.split(":"))
     ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": v["desc"],
           "thumbnailUrl": [img, f"{SITE}/{v['poster']}"], "contentUrl": vurl, "duration": f"PT{m}M{s}S",
@@ -526,10 +618,12 @@ def watch_page(v: dict, dur: str) -> str:
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="video.other">
 <meta property="og:site_name" content="Renal Care Matters">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="{title}">
-<meta property="og:description" content="{desc}">
+<meta property="og:description" content="{sdesc}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{img}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{title}: a frame from the video with a play button">
@@ -540,8 +634,9 @@ def watch_page(v: dict, dur: str) -> str:
 <meta property="og:video:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
-<meta name="twitter:description" content="{desc}">
+<meta name="twitter:description" content="{sdesc}">
 <meta name="twitter:image" content="{img}">
+<meta name="twitter:image:alt" content="{title}: a frame from the video with a play button">
 <script type="application/ld+json">{jsonld}</script>"""
     fname = f"renalcarematters-{n}-explainer.mp4"
     tr = transcript(v)
@@ -554,7 +649,7 @@ def watch_page(v: dict, dur: str) -> str:
 <p class="w-lead">{desc}</p>
 </div></section>
 <main class="w-main">
-<div class="player" id="wp" data-src="{video_src}" data-file="{fname}" data-title="{title}" data-url="{url}">
+<div class="player" id="wp" data-src="{video_src}" data-file="{fname}" data-title="{title}" data-url="{url}" data-text="{stext}">
 <button type="button" class="wp-sound" hidden aria-label="Turn on sound">{SOUND_OFF}<span>Tap for sound</span></button>
 <button type="button" class="wp-play" hidden aria-label="Play the video with sound"><span class="wp-play-c">{PLAY_BIG}</span><span class="wp-play-l">Play video</span></button>
 <video controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false" poster="{poster_src}" width="1280" height="720" aria-label="Video: {title}"><source src="{video_src}" type="video/mp4">{captions}</video>
@@ -565,6 +660,13 @@ def watch_page(v: dict, dur: str) -> str:
 <button type="button" class="btn btn-ghost" id="w-share-file" hidden>{FILM_ICON}<span>Share video</span></button>
 <a class="btn btn-ghost" id="w-dl" href="{video_src}" download="{fname}" type="video/mp4">{DL_ICON}<span>Download video</span></a>
 </div>
+<div class="w-msg">
+<button type="button" class="w-msg-toggle" id="w-msg-toggle" aria-expanded="false" aria-controls="w-msg-box">Edit message</button>
+<div class="w-msg-box" id="w-msg-box" hidden>
+<label for="w-msg-text">Your message</label>
+<textarea id="w-msg-text" rows="4" maxlength="600" autocomplete="off">{stext} {url}</textarea>
+<div class="w-msg-foot"><span id="w-msg-count">0 characters</span><button type="button" class="w-msg-reset" id="w-msg-reset">Reset</button></div>
+</div></div>
 <div class="w-status" id="w-status" role="status" aria-live="polite"></div>
 <p class="w-guide"><b>Sharing.</b> Share link sends this page, and people who open it can watch the video here. In Facebook, Messenger and Viber a link appears as a preview card that opens this page. Share video sends the video file itself, where your phone allows it. To have the video play in a Facebook feed, upload the file to Facebook as a video or Reel and add the link to this page in the post.</p>
 {tr_block}
@@ -615,10 +717,10 @@ html[data-theme~="dark"] .vi-share{background:var(--xpl-ac-d);color:#0b1220;}
 </style>"""
 
 SHARE_LINK_JS = r"""<script>(function(){document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.vi-share');if(!b)return;
-var u=b.getAttribute('data-url'),t=b.getAttribute('data-title'),l=b.querySelector('span');
+var u=b.getAttribute('data-url'),t=b.getAttribute('data-title'),x=b.getAttribute('data-text')||t,l=b.querySelector('span');
 function done(m){l.textContent=m;setTimeout(function(){l.textContent='Share link';},2400);}
 function copy(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){done('Link copied');},function(){prompt('Copy this link',u);});else prompt('Copy this link',u);}
-if(navigator.share){navigator.share({title:t,url:u}).catch(function(x){if(x&&x.name==='AbortError')return;copy();});return;}copy();});})();</script>"""
+if(navigator.share){navigator.share({title:t,text:x,url:u}).catch(function(e){if(e&&e.name==='AbortError')return;copy();});return;}copy();});})();</script>"""
 
 INDEX_JS = r"""<script>(function(){var wrap=document.querySelector('.w-float');if(!wrap)return;
 var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -673,15 +775,16 @@ def build_index(durs: dict) -> None:
                 f'<div class="vi-body"><h3>{html.escape(short)}</h3><p class="vi-d">{html.escape(v["desc"])}</p>'
                 f'<div class="vi-acts"><a href="{v["tool"]}">{html.escape(v["tool_label"])} &rarr;</a>'
                 f'<a href="/watch/{n}">Video page</a>'
-                f'<button type="button" class="vi-share" data-url="{SITE}/watch/{n}" data-title="{html.escape(v["title"])}" '
+                f'<button type="button" class="vi-share" data-url="{SITE}/watch/{n}" data-title="{html.escape(v["title"])}" data-text="{html.escape(share_text(v, durs[n]))}" '
                 f'aria-label="Share the link to this video page">{xe.SHARE_SVG}<span>Share link</span></button></div></div></div>')
     body = "\n".join(
         f'<section class="vi-group" aria-labelledby="g{i}"><h2 id="g{i}">{html.escape(t)}</h2>'
         + (f'<p class="vi-gd">{html.escape(gd)}</p>' if gd else "")
         + '<div class="vi-grid">' + "".join(vcard(n) for n in ns) + "</div></section>"
         for i, (t, gd, ns) in enumerate(groups))
-    url, img = f"{SITE}/watch/", f"{SITE}/images/og/watch/index.jpg"
     index_card(REPO / "images" / "og" / "watch" / "index.jpg")
+    finish_card("index")
+    url, img = f"{SITE}/watch/", f"{SITE}/images/og/watch/{og_name('index')}"
     title = "How-to videos"
     desc = (f"{len(by)} short cartoon explainers for the free tools on renalcarematters.com: the Renal Care Academy, "
             "Emergency Readiness, the Drug Index and the calculators.")
@@ -694,10 +797,12 @@ def build_index(durs: dict) -> None:
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Renal Care Matters">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{img}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="How-to videos: frames from the cartoon explainers">
@@ -705,6 +810,7 @@ def build_index(durs: dict) -> None:
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{html.escape(desc)}">
 <meta name="twitter:image" content="{img}">
+<meta name="twitter:image:alt" content="How-to videos: frames from the cartoon explainers">
 <script type="application/ld+json">{jsonld}</script>"""
     page_body = f"""<section class="w-hero vi-anim"><div class="w-float" aria-hidden="true"></div><div class="in">
 <span class="w-tag">Videos</span>
@@ -731,6 +837,8 @@ def main() -> None:
         durs[v["name"]] = dur
         img = REPO / "images" / "og" / "watch" / f"{v['name']}.jpg"
         card(v, dur, img)
+        finish_card(v["name"])
+        img = REPO / "images" / "og" / "watch" / og_name(v["name"])
         out = REPO / "watch" / f"{v['name']}.html"
         out.parent.mkdir(exist_ok=True)
         out.write_text(watch_page(v, dur), encoding="utf-8")

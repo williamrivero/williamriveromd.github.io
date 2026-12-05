@@ -44,7 +44,7 @@ export async function db(env) {
   if (!env.REVIEWS_DB) return null;
   await env.REVIEWS_DB.prepare(SCHEMA).run();
   // Existing databases gain the quote fields without changing legacy consent (default: no).
-  const columns = { quote_ok: 'INTEGER NOT NULL DEFAULT 0', quote_name: 'TEXT', featured: 'INTEGER NOT NULL DEFAULT 0' };
+  const columns = { ts_status: 'TEXT', ts_err: 'TEXT', quote_ok: 'INTEGER NOT NULL DEFAULT 0', quote_name: 'TEXT', featured: 'INTEGER NOT NULL DEFAULT 0' };
   const info = await env.REVIEWS_DB.prepare('PRAGMA table_info(reviews)').all();
   const existing = new Set((info.results || []).map((r) => r.name));
   for (const [name, type] of Object.entries(columns)) {
@@ -90,8 +90,50 @@ export async function turnstileOk(request, env, token) {
   form.append("secret", String(env.TURNSTILE_SECRET).trim());
   form.append("response", token);
   try {
-    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form, signal: AbortSignal.timeout(8000) });
     const j = await r.json();
     return { ok: !!j.success, codes: Array.isArray(j["error-codes"]) ? j["error-codes"].slice(0, 4) : [] };
   } catch (e) { return { ok: false, codes: ["verify-unreachable"] }; }
+}
+
+// Additive migrations tolerate concurrent first requests without hiding other failures.
+export async function humanColumns(d, table, columns = ['ts_status', 'ts_err']) {
+  for (const col of columns) {
+    const info = await d.prepare(`PRAGMA table_info(${table})`).all();
+    if ((info.results || []).some(r => r.name === col)) continue;
+    try { await d.prepare(`ALTER TABLE ${table} ADD COLUMN ${col} TEXT`).run(); }
+    catch (e) {
+      const current = await d.prepare(`PRAGMA table_info(${table})`).all();
+      if (!(current.results || []).some(r => r.name === col)) throw e;
+    }
+  }
+}
+
+export async function humanCheck(request, env, token, clientErr) {
+  const err = clean(clientErr, 100).replace(/\s+/g, ' ');
+  if (!env.TURNSTILE_SECRET) return { status: 'verified', codes: [], err };
+  // A supplied token is always checked: a client error cannot override a rejected token.
+  if (!token || typeof token !== 'string') return { status: 'unverified', codes: ['missing-token'], err: err || 'missing-token' };
+  const ts = await turnstileOk(request, env, token);
+  const ownFailure = ts.codes.some(c => ['invalid-input-secret', 'missing-input-secret', 'verify-unreachable'].includes(c));
+  return { status: ts.ok ? (err ? 'unverified' : 'verified') : ownFailure ? 'unverified' : 'rejected',
+    codes: ts.codes, err: err || ts.codes.join(',') };
+}
+
+// A shared ledger makes both daily limits atomic across reviews and private feedback.
+// Retain reservations even after moderation/deletion, so deleting spam cannot reopen the cap.
+export async function reserveSubmission(d, iph, status, scope = 'reviews') {
+  await d.prepare(`CREATE TABLE IF NOT EXISTS human_submissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, created TEXT NOT NULL DEFAULT (datetime('now')),
+    iph TEXT NOT NULL, ts_status TEXT NOT NULL, scope TEXT)`).run();
+  await humanColumns(d, 'human_submissions', ['scope']);
+  await d.prepare("DELETE FROM human_submissions WHERE created <= datetime('now','-1 day')").run();
+  const unverified = status === 'unverified';
+  const result = await d.prepare(`INSERT INTO human_submissions (iph, ts_status, scope)
+    SELECT ?, ?, ? WHERE
+      (SELECT COUNT(*) FROM human_submissions WHERE iph=? AND scope=? AND created > datetime('now','-1 day')) < 3
+      AND (?=0 OR ((SELECT COUNT(*) FROM human_submissions WHERE iph=? AND ts_status='unverified' AND created > datetime('now','-1 day')) < 1
+      AND (SELECT COUNT(*) FROM human_submissions WHERE ts_status='unverified' AND created > datetime('now','-1 day')) < 20))`)
+    .bind(iph, status, scope, iph, scope, unverified ? 1 : 0, iph).run();
+  return !!result.meta?.changes;
 }

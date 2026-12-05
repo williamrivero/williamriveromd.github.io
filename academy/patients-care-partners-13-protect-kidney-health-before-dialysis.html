@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj iwojps7 id7ospe ihjwqn2 iz3bdw3 c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak jx0cflf j15110s jup97ys j9mozki jkr1tqe jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','igk93de iwojps7 id7ospe ihjwqn2 iz3bdw3 c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak jx0cflf j15110s jkr1tqe j9mozki jup97ys jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -1702,16 +1702,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .fig-abbrevs dt { font-weight: 700; color: var(--text-mid); }
   .fig-abbrevs dd { margin: 0; color: var(--text-muted); }
 
-  /* ═══════════════════════════════════════════════════════════════════════════
-     Keep the floating Symptom-Checker FAB clear of the floating dark/light
-     toggle. Every guide now carries the floating dark widget at bottom:24px
-     right:24px (44px wide), so the FAB (default bottom:22px right:22px)
-     would collide. Shift it ~70px left so they sit side-by-side.
-  ═══════════════════════════════════════════════════════════════════════════ */
-  .sc-fab { right: 88px !important; }
-  @media (max-width: 600px) {
-    .sc-fab { right: 72px !important; bottom: 16px !important; }
-  }
+  /* Symptom-Checker button: placed and styled by assets/symptom-checker-widget.js itself (Dec 1 2026:
+     a 44 px round button stacked above the theme / language buttons), so no master-CSS rule here. */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      PRINT
@@ -2051,6 +2043,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 <meta name="apple-mobile-web-app-title" content="Schola">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- /SCHOLA-HEAD -->
+<link rel="stylesheet" href="/assets/academy-curriculum.d4b4cb7a6a.css">
 <style id="academy-pager">
 .nc-nextprev.rca-pager{display:block;--pg-num:var(--teal);--pg-go:#a84b0e;--pg-rule:var(--navy,#1f3864);--pg-done:var(--teal);--pg-cur:#a84b0e;
   border:1px solid var(--border);border-radius:16px;background:var(--white);padding:24px 26px 26px;margin:24px 0 12px;}
@@ -2089,7 +2082,6 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 @media (prefers-reduced-motion:reduce){.rca-pager *{transition:none !important;}}
 </style>
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
-<link rel="stylesheet" href="/assets/academy-curriculum.d4b4cb7a6a.css">
 </head>
 
 <body class="physician-mode single-mode">
@@ -2326,8 +2318,8 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
   </ul>
   <p>Choose your own path on the <a href="patients-care-partners.html#pathways">course home</a>. Last checked November 29, 2026.</p>
   <div class="nc-nextprev rca-pager">
-    <ol class="rca-rail is-dense" aria-hidden="true"><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-current"></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
-    <p class="rca-status"><span>Module 13 of 40</span><span>27 modules to go</span></p>
+    <ol class="rca-rail is-dense" aria-hidden="true"><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-current"></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+    <p class="rca-status"><span>Module 13 of 50</span><span>37 modules to go</span></p>
     <div class="rca-row" role="navigation" aria-label="Module navigation">
       <a class="nc-np rca-prev" href="patients-care-partners-12-speak-up-protect-privacy-and-review-your-plan.html"><small>← Previous &middot; C12</small><span class="rca-t">Speak up, protect privacy and review your plan</span></a>
       <span class="rca-sep" aria-hidden="true"></span>
@@ -2499,12 +2491,12 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
 <script src="../assets/academy-notes.69bdca0e69.js" defer></script>
 <script src="../assets/schola.f20e38559a.js" defer></script>
-<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
-<script src="../assets/academy-glossary.fc683efffe.js" defer></script>
-<script src="../assets/academy-focus.4f50dc9bd3.js" defer></script>
 <script src="../assets/academy-listen.23faf081f0.js" defer></script>
+<script src="../assets/academy-focus.4f50dc9bd3.js" defer></script>
 <script src="/assets/academy-progress.8e188dcd8f.js" defer></script>
 <script src="/assets/academy-curriculum.63e3b5b60d.js" defer></script>
+<script src="../assets/academy-review.dc3dbc4ef5.js" defer></script>
+<script src="../assets/academy-glossary.fc683efffe.js" defer></script>
 <script src="../assets/academy-search.5356720758.js" defer></script>
 </body>
 </html>

@@ -83,8 +83,9 @@
       <button class="warn" data-bulk="rating_only">Rating only</button>
       <button class="danger" data-bulk="reject">Reject selected</button>
     </div>
+    <div class="bulk"><label><input id="human-filter" type="checkbox"> Unverified only</label><button class="danger" id="delete-unverified">Delete all unverified (pending)</button></div>
     <div id="pf-admin-bar" class="bulk" hidden><label for="pf-filter">Patient feedback status</label><select id="pf-filter"><option value="new">New</option><option value="read">Read</option><option value="replied">Replied</option><option value="all">All</option></select><span>Private only · deleted records are permanently removed.</span></div><div id="list"></div>
-    <p class="meta" id="cert-note" hidden>Certificates of completion from the Academy final exams, newest first. Revoke: the verify page says the certificate was revoked (Restore undoes it). Delete: removes the record and the learner's name (use when a learner asks to be removed); the verify page then says the code is not on record. Name searches match any part of the name.</p>
+    <p class="meta" id="cert-note" hidden>Certificates of completion from the Academy final exams, newest first. Pending verification: use Approve issuance after checking the request. Revoke: the verify page says the certificate was revoked (Restore undoes it). Delete: removes the record and the learner's name (use when a learner asks to be removed); the verify page then says the code is not on record. Name searches match any part of the name.</p>
     <p class="meta" id="rv-note">Approve: the rating counts and any public comment is shown. Rating only: the rating counts, the comment stays hidden. Reject: nothing counts or shows. Flags: "same connection" means other submissions came from the same scrambled connection code; "burst" means they came within 10 minutes of each other.</p>
   </div>
 </main>
@@ -114,14 +115,23 @@
   }
   function md(iso) { var p = String(iso || "").split("-"); var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return p.length === 3 ? M[+p[1] - 1] + " " + +p[2] + ", " + p[0] : iso; }
   function mins(n) { if (!n) return ""; var h = Math.floor(n / 60), m = n % 60; return (h ? h + " h " : "") + m + " min"; }
+  function humanQuery() { return document.getElementById('human-filter').checked ? '&human=unverified' : ''; }
+  function humanBadge(it) { return it.ts_status === 'unverified' ? '<span class="chip st-pending">Unverified</span><span class="meta">' + esc(it.ts_err || '') + '</span>' : ''; }
+  document.getElementById('human-filter').addEventListener('change', load);
+  document.getElementById('delete-unverified').addEventListener('click', function () {
+    if (!confirm('Permanently delete all unverified pending items in this tab? Approved items will be kept.')) return;
+    var body = {action: 'delete_unverified', confirm: true};
+    var action = status === 'certs' ? capi('POST', body) : status === 'feedback' ? feedbackApi('POST', body) : api('POST', body);
+    action.then(function (r) { if (r.ok || (r.j && r.j.ok)) { say('Unverified pending items deleted.'); load(); } else say('Could not delete items.', true); }).catch(function () { say('Could not delete items. Please try again.', true); });
+  });
   function loadCerts() {
     var q = document.getElementById("cert-q").value.trim();
-    capi("GET", null, q ? "?q=" + encodeURIComponent(q) : "").then(function (res) {
+    capi("GET", null, "?q=" + encodeURIComponent(q) + humanQuery()).then(function (res) {
       if (res.status === 401) { status = "pending"; return load(); }
       if (res.status === 503) { say("The database isn't connected yet.", true); return; }
       certs = res.j.items || [];
       var valid = certs.filter(function (c) { return c.status === "valid"; }).length;
-      document.getElementById("cert-count").textContent = certs.length + (certs.length === 300 ? "+" : "") + " shown · " + valid + " valid · " + (certs.length - valid) + " revoked";
+      document.getElementById("cert-count").textContent = certs.length + (certs.length === 300 ? "+" : "") + " shown · " + valid + " valid · " + certs.filter(function(c){return c.status === "pending";}).length + " pending · " + certs.filter(function(c){return c.status === "revoked";}).length + " revoked";
       var L = document.getElementById("list");
       if (!certs.length) { L.innerHTML = '<div class="empty">No certificates yet.</div>'; return; }
       L.innerHTML = certs.map(function (c) {
@@ -130,20 +140,21 @@
           esc(c.track) + (c.modules ? " · " + c.modules + " modules" + (c.modules_passed != null ? " (" + c.modules_passed + " quizzes passed)" : "") : ""),
           "Exam " + c.score + "/" + c.total + " (" + pct + "%)" + (c.exam_min ? " in " + c.exam_min + " min" : "") +
             (c.active_min ? " · time on modules " + mins(c.active_min) : "") + (c.study_min ? " · estimated " + c.study_min + " min" : ""),
-          "Issued " + esc(md(c.issued)) + " · registered " + esc(when(c.created))
+          (c.status === "pending" ? "Requested " : "Issued ") + esc(md(c.issued)) + " · registered " + esc(when(c.created))
         ];
         return '<div class="item"><span></span><div>' +
-          '<div class="top"><b style="font:800 16px Inter,sans-serif">' + esc(c.name) + '</b><span class="chip st-' + esc(c.status) + '">' + esc(c.status) + '</span>' +
+          '<div class="top"><b style="font:800 16px Inter,sans-serif">' + esc(c.name) + '</b><span class="chip st-' + esc(c.status) + '">' + esc(c.status) + '</span>' + humanBadge(c) +
           '<span class="meta" style="font-family:ui-monospace,Menlo,monospace">' + esc(c.code) + "</span></div>" +
           lines.map(function (l) { return '<div class="meta" style="font-size:13.5px;margin-top:3px">' + l + "</div>"; }).join("") +
           '<div class="acts"><a href="/verify?c=' + encodeURIComponent(c.code) + '" target="_blank" rel="noopener"><button type="button">Open verify page</button></a>' +
           (c.status === "valid" ? '<button class="warn" data-cact="revoke" data-code="' + esc(c.code) + '">Revoke</button>'
-                                : '<button class="ok" data-cact="restore" data-code="' + esc(c.code) + '">Restore</button>') +
+                                : c.status === "pending" ? '<button class="ok" data-cact="approve" data-code="' + esc(c.code) + '">Approve issuance</button>' : '<button class="ok" data-cact="restore" data-code="' + esc(c.code) + '">Restore</button>') +
           '<button class="danger" data-cact="delete" data-code="' + esc(c.code) + '">Delete</button></div></div></div>';
       }).join("");
     });
   }
   function certAct(action, code) {
+    if (action === "approve" && !confirm("Approve issuance of certificate " + code + "?")) return;
     if (action === "delete" && !confirm("Delete certificate " + code + " and the learner's name permanently?")) return;
     if (action === "revoke" && !confirm("Revoke certificate " + code + "? The verify page will say it was revoked.")) return;
     capi("POST", { action: action, codes: [code] }).then(function (res) {
@@ -162,7 +173,7 @@
     mode();
     if (status === "feedback") return loadFeedback();
     if (status === "certs") { document.getElementById("login").hidden = true; document.getElementById("app").hidden = false; return loadCerts(); }
-    api("GET", null, "?status=" + status).then(function (res) {
+    api("GET", null, "?status=" + status + humanQuery()).then(function (res) {
       if (res.status === 401) { try { sessionStorage.removeItem("rcm-rv-key"); } catch (e) {} document.getElementById("app").hidden = true; document.getElementById("login").hidden = false; say("That key didn't work.", true); document.getElementById("msg").style.display = "block"; return; }
       if (res.status === 503) { document.getElementById("login").hidden = true; document.getElementById("app").hidden = false; say("The review database isn't connected yet. Finish the Cloudflare setup steps.", true); return; }
       document.getElementById("login").hidden = true; document.getElementById("app").hidden = false;
@@ -177,7 +188,7 @@
     if (!items.length) { L.innerHTML = '<div class="empty">Nothing here.</div>'; return; }
     L.innerHTML = items.map(function (it) {
       var flagged = it.same_conn > 0;
-      var chips = '<span class="chip st-' + esc(it.status) + '">' + esc(it.status.replace("_", " ")) + "</span>";
+      var chips = humanBadge(it) + '<span class="chip st-' + esc(it.status) + '">' + esc(it.status.replace("_", " ")) + "</span>";
       if (it.quote_ok) chips += ' <span class="chip">May quote</span>';
       if (it.featured) chips += ' <span class="chip">Featured on About</span>';
       if (it.same_conn) chips += ' <span class="chip warn">Same connection ×' + it.same_conn + "</span>";
@@ -233,7 +244,7 @@
   });
 
   function feedbackApi(method, body) {
-    return fetch('/api/physician-feedback/admin' + (method === 'GET' ? '?status=' + document.getElementById('pf-filter').value : ''), {method: method, headers: {authorization: 'Bearer ' + token(), 'content-type': 'application/json'}, body: body ? JSON.stringify(body) : undefined}).then(function(r) { if (!r.ok) throw new Error(r.status === 401 ? 'Your key did not work. Sign in again.' : 'Could not load or update private feedback.'); return r.json(); });
+    return fetch('/api/physician-feedback/admin' + (method === 'GET' ? '?status=' + document.getElementById('pf-filter').value + humanQuery() : ''), {method: method, headers: {authorization: 'Bearer ' + token(), 'content-type': 'application/json'}, body: body ? JSON.stringify(body) : undefined}).then(function(r) { if (!r.ok) throw new Error(r.status === 401 ? 'Your key did not work. Sign in again.' : 'Could not load or update private feedback.'); return r.json(); });
   }
   function loadFeedback() {
     document.getElementById('list').textContent = 'Loading private feedback…';
@@ -241,7 +252,7 @@
       document.getElementById('login').hidden = true; document.getElementById('app').hidden = false;
       document.getElementById('list').innerHTML = (j.items || []).map(function(it) {
         var lines = [['Where',it.setting],['When',it.month],['Answering',it.respondent],['Explained things clearly',it.explained],['Listened to me',it.listened],['Enough time',it.time],['Treated me with respect',it.respect],['Involved me in decisions',it.decisions],['Overall care',it.overall],['Would recommend',it.recommend],['Reply requested',it.reply ? 'Yes' : 'No'],['Name',it.name],['Email or mobile',it.contact]];
-        return '<div class="card"><div class="top"><b>Private patient feedback #' + it.id + '</b><span class="chip">' + esc(it.status) + '</span></div><p class="meta">' + esc(when(it.created)) + '</p>' + lines.filter(function(x){return x[1] != null && x[1] !== '';}).map(function(x){return '<p><b>' + esc(x[0]) + ':</b> ' + esc(x[1]) + '</p>';}).join('') + [['What went well',it.well],['What could be better',it.better]].filter(function(x){return x[1];}).map(function(x){return '<div class="txt priv"><span class="lbl">' + esc(x[0]) + '</span>' + esc(x[1]) + '</div>';}).join('') + '<div class="acts">' + ['read','replied','deleted'].map(function(a){return '<button data-pfact="' + a + '" data-id="' + it.id + '">' + (a === 'deleted' ? 'Delete permanently' : 'Mark ' + a) + '</button>';}).join('') + '</div></div>';
+        return '<div class="card"><div class="top"><b>Private patient feedback #' + it.id + '</b><span class="chip">' + esc(it.status) + '</span>' + humanBadge(it) + '</div><p class="meta">' + esc(when(it.created)) + '</p>' + lines.filter(function(x){return x[1] != null && x[1] !== '';}).map(function(x){return '<p><b>' + esc(x[0]) + ':</b> ' + esc(x[1]) + '</p>';}).join('') + [['What went well',it.well],['What could be better',it.better]].filter(function(x){return x[1];}).map(function(x){return '<div class="txt priv"><span class="lbl">' + esc(x[0]) + '</span>' + esc(x[1]) + '</div>';}).join('') + '<div class="acts">' + ['read','replied','deleted'].map(function(a){return '<button data-pfact="' + a + '" data-id="' + it.id + '">' + (a === 'deleted' ? 'Delete permanently' : 'Mark ' + a) + '</button>';}).join('') + '</div></div>';
       }).join('') || '<div class="empty">No patient feedback in this status.</div>';
     }).catch(function(e) { document.getElementById('list').textContent = ''; say(e.message,true); });
   }
