@@ -1248,6 +1248,16 @@ strings if/when doing a scoped branding pass.
 
 ### Approved Care Loop identity (December 4, 2026)
 
+**Standing production instruction (Dr. Rivero, December 5, 2026): use the new
+approved Care Loop logo for all current and future Renal Care Matters
+productions**, including pages, guides, figures, visual abstracts, share cards,
+handouts, PDFs, slides, videos, and apps. Existing materials being edited or
+regenerated use this identity too. Use the exact canonical SVG/PNG assets in
+`brand/care-loop-v2/`, with an appropriate color/reverse variant and clear space
+as documented in `brand/README.md`. Exported artwork must include the logo in
+the file itself. Do not redraw it, generate an approximation, or return to a
+retired logo. Preserve clinical information and approved production layouts.
+
 The former Connect top-navigation group is now labeled Explore (Dr. Rivero, December 4, 2026), a discovery-oriented home for the future Kidney Care Finder. Keep its existing links until the Finder is ready. Its internal `connect` ID remains stable for styling and state.
 
 The selected logo is the refined Care Loop, with navy `#071B42`, teal `#008C82`, ivory `#FAF7F0` and outlined Galvji lettering. Canonical SVG/PNG assets live in `brand/care-loop-v2/`; existing `brand/` and root favicon filenames remain compatible. Header branding lives in `assets/site-nav.js`, fingerprinted by `patch_site_nav.py`. Keep the mobile Menu behavior and the unique `/why-free` page palette.
