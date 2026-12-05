@@ -122,9 +122,9 @@ def render(cfg, phone=False):
    fill,stroke,*_,dashed=PALETTE[tier]
    parts.append(f'<rect x="{x}" y="{legend_y}" width="14" height="14" rx="3" fill="{fill}" stroke="{stroke}"'+(' stroke-dasharray="3 2"' if dashed else '')+'/>')
    text(label,x+22,431,12,anchor='start')
-  text('© renalcarematters.com',640,458,10,color='#0f1e2e',anchor='end')
+  if not cfg.get('brand_logo'): text('© renalcarematters.com',640,458,10,color='#0f1e2e',anchor='end')
   # Match the reference footer opacity, too.
-  parts[-1]=parts[-1].replace(' fill="#0f1e2e"',' fill="#0f1e2e" fill-opacity="0.7"')
+  if not cfg.get('brand_logo'): parts[-1]=parts[-1].replace(' fill="#0f1e2e"',' fill="#0f1e2e" fill-opacity="0.7"')
  else:
   # Stagger branches vertically; separate side rails preserve topology.
   node(nodes[rows[0][0]],95,24,200)
@@ -149,7 +149,13 @@ def render(cfg, phone=False):
   ly=height-54
   for x,tier,label in [(12,outcome_tier,outcome_legend),(124 if outcome_legend=='Shown in trials' else 146,'surrogate',measurement_legend),(258 if outcome_legend=='Shown in trials' else 280,'proposed','Proposed mechanism')]:
    fill,stroke,*_,dashed=PALETTE[tier];parts.append(f'<rect x="{x}" y="{ly}" width="10" height="10" rx="2" fill="{fill}" stroke="{stroke}"'+(' stroke-dasharray="3 2"' if dashed else '')+'/>');text(label,x+15,ly+8,8.5 if outcome_legend=='Shown in trials' else 7.5,anchor='start')
-  text('© renalcarematters.com',370,height-14,10,color='#0f1e2e',anchor='end')
+  if not cfg.get('brand_logo'): text('© renalcarematters.com',370,height-14,10,color='#0f1e2e',anchor='end')
+ if cfg.get('brand_logo'):
+  logo=(ROOT/'brand/care-loop-v2/master/rcm-symbol-color.svg').read_text()
+  inner=re.sub(r'^.*?<svg[^>]*>|</svg>\s*$', '', logo, flags=re.S)
+  view=re.search(r'viewBox="([^"]+)"',logo).group(1)
+  parts.append(f'<svg x="16" y="{height-30}" width="20" height="20" viewBox="{view}">{inner}</svg>')
+  text('© renalcarematters.com',44,height-16,10,color='#0f1e2e',anchor='start')
  parts.append('</svg>')
  if phone and height!=610:
   parts[0]=parts[0].replace('height="610"','height="780"').replace('390 610','390 780');parts[4]=parts[4].replace('height="610"','height="780"')

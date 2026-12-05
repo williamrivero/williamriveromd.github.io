@@ -227,7 +227,7 @@ def render(slug,phone=False):
         end,covered=chart(c,slug,margin,y,usable,True)
         y=end+23
         c.line(margin,y,width-margin,y,INK,2);y+=24
-        y=c.label('The study',margin,y,usable,TEAL,size=22)+19
+        y=c.label(d.get('context_label','The study'),margin,y,usable,TEAL,size=22)+19
         for fact in e['who']:
             if fact=='iohexol':continue
             y=c.text(fact,margin,y,usable,23,500)+17
@@ -235,7 +235,7 @@ def render(slug,phone=False):
     else:
         left=952;rightx=1050;rightw=width-margin-rightx
         end,covered=chart(c,slug,margin,y,left,False)
-        ry=c.label('The study',rightx,y,rightw,TEAL,size=24)+23
+        ry=c.label(d.get('context_label','The study'),rightx,y,rightw,TEAL,size=24)+23
         for fact in e['who']:
             if fact=='iohexol':continue
             ry=c.text(fact,rightx,ry,rightw,25,500)+20
@@ -274,7 +274,14 @@ def render(slug,phone=False):
     y+=21
     y=c.text(e['citation'],margin,y,usable,18 if phone else 21,color=MUTED)+14
     y=c.text('Independent appraisal · Our design, not the publisher’s visual abstract.',margin,y,usable,17 if phone else 20,color=MUTED)+12
-    y=c.label('renalcarematters.com',margin,y,usable,TEAL,18 if phone else 22)+24
+    if d.get('brand_logo'):
+        logo=(ROOT/'brand/care-loop-v2/master/rcm-symbol-color.svg').read_text()
+        inner=re.sub(r'^.*?<svg[^>]*>|</svg>\s*$', '', logo, flags=re.S)
+        view=re.search(r'viewBox="([^"]+)"',logo).group(1)
+        c.parts.append(f'<svg x="{margin}" y="{y}" width="36" height="36" viewBox="{view}">{inner}</svg>')
+        y=c.text('© renalcarematters.com',margin+48,y+7,usable-48,18 if phone else 22,500,MUTED)+24
+    else:
+        y=c.label('renalcarematters.com',margin,y,usable,TEAL,18 if phone else 22)+24
     height=math.ceil(y)
     desc=e['title']+' '+d['limit']+('' if hide_verdict else ' Verdict: '+verdict+'.')+' '+e['meaning']
     return c.finish(height,e['title'],desc),width,height,len(c.boxes)

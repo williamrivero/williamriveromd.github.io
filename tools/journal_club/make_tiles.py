@@ -40,6 +40,10 @@ def tile(slug, vk):
     im = Image.blend(im, wash, 0.22)
     im = ImageEnhance.Color(im).enhance(1.05)
     os.makedirs(TILES, exist_ok=True)
+    if slug == "ckm-guideline-2026-kidney":
+        logo = Image.open(os.path.join(ROOT, "brand", "care-loop-v2", "master", "rcm-icon-512.png")).convert("RGBA")
+        logo.thumbnail((44, 44), Image.Resampling.LANCZOS)
+        im.paste(logo, (18, 258), logo)
     im.save(out, "WEBP", quality=88, method=6)
     print("wrote", out, os.path.getsize(out))
 

@@ -43,8 +43,14 @@ def card(name, title, verdict, vk, sub):
         d.rounded_rectangle([70, y, 70 + w + 36, y + 42], radius=21, fill=bg); d.text((88, y + 9), verdict, font=f, fill=fg); y += 62
     for ln in wrap(d, sub, font("Medium", 24), 660)[:2]:
         d.text((70, y), ln, font=font("Medium", 24), fill=MUTED); y += 34
-    d.text((70, 566), "renalcarematters.com", font=font("SemiBold", 22), fill=NAVY)
-    d.text((1000, 592), "© renalcarematters.com", font=font("Medium", 15), fill=NAVY)
+    if name == "journal-club-ckm-guideline-2026-kidney":
+        logo = Image.open(os.path.join(ROOT, "brand", "care-loop-v2", "master", "rcm-icon-512.png")).convert("RGBA")
+        logo.thumbnail((36, 36), Image.Resampling.LANCZOS)
+        im.paste(logo, (70, 558), logo)
+        d.text((118, 566), "© renalcarematters.com", font=font("Medium", 22), fill=NAVY)
+    else:
+        d.text((70, 566), "renalcarematters.com", font=font("SemiBold", 22), fill=NAVY)
+        d.text((1000, 592), "© renalcarematters.com", font=font("Medium", 15), fill=NAVY)
     im.save(out, "JPEG", quality=86, optimize=True)
     print("wrote", out, os.path.getsize(out))
 card("journal-club", "Journal Club: new kidney research, carefully appraised", "", "none",
