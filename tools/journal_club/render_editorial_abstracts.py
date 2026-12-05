@@ -235,17 +235,19 @@ def render(slug,phone=False):
         c.rect(margin,y,174,36,RED);c.label('THE LIMIT',margin+12,y+7,150,PAPER,size=23)
         y=max(y+36,c.text(d['limit'],margin+202,y,usable-202,27,500))+25
     page=(ROOT/'journal-club'/f'{slug}.html').read_text()
-    match=re.search(r'<span class="vd (?:chg|inf|pro|hyp|ew)">([^<]+)</span>',page)
+    match=re.search(r'<span class="vd (?:chg|inf|pro|hyp|ew)"[^>]*>([^<]+)</span>',page)
     if not match:raise ValueError('Missing verdict '+slug)
     verdict=html.unescape(match.group(1))
+    if d.get('split_verdicts'):
+        verdict=' / '.join(dict.fromkeys(html.unescape(v) for v in re.findall(r'<span class="vd (?:chg|inf|pro|hyp|ew)"[^>]*>([^<]+)</span>',page)))
     bandy=y;bandparts=len(c.parts)
     if phone:
         y=c.label(verdict,margin,bandy+25,usable,'#61D4D0',23)+21
         y=c.text(e['meaning'],margin,y,usable,29,700,PAPER)+30
     else:
         labelw=350
-        c.label(verdict,margin,bandy+29,labelw,'#61D4D0',25)
-        y=c.text(e['meaning'],margin+labelw+25,bandy+25,usable-labelw-25,34,700,PAPER)+30
+        labelend=c.label(verdict,margin,bandy+29,labelw,'#61D4D0',25)
+        y=max(labelend,c.text(e['meaning'],margin+labelw+25,bandy+25,usable-labelw-25,34,700,PAPER))+30
     # Insert the band behind its text.
     c.parts.insert(bandparts,f'<rect x="0" y="{bandy}" width="{width}" height="{y-bandy}" fill="{INK}"/>')
     y+=21
