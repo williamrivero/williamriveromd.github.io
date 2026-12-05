@@ -148,6 +148,11 @@ ABBR = [
     ("MMRM", "Mixed model for repeated measures: a statistical model that uses every visit's measurement and handles missing visits under stated assumptions.", r"\bMMRM\b"),
     ("RAAS", "Renin-angiotensin-aldosterone system: the hormone chain that raises blood pressure and keeps salt; ACE inhibitors and ARBs block it.", r"\bRAAS\b"),
     ("sC5b-9", "Soluble C5b-9: the free form of the membrane attack complex, measured in blood or urine as a marker of terminal complement activation.", r"\bsC5b-9\b"),
+    ("ULT", "Urate-lowering therapy: medicines that lower blood urate, such as allopurinol or febuxostat.", r"\bULT\b"),
+    ("MDRD", "Modification of Diet in Renal Disease: an older equation for estimating GFR from serum creatinine.", r"\bMDRD\b"),
+    ("URAT1", "Urate transporter 1: a protein in the kidney tubule that takes filtered urate back into the body.", r"\bURAT1\b"),
+    ("GLUT9", "Glucose transporter 9: a tubular protein that carries reabsorbed urate out of the tubule cell into the blood.", r"\bGLUT9\b"),
+    ("ABCG2", "A transporter protein (breast cancer resistance protein) that moves urate out of cells into the urine and the gut.", r"\bABCG2\b"),
 ]
 
 TERMS = [
@@ -345,4 +350,13 @@ TERMS = [
     ("Historical control", "A comparison with data collected before the study or outside it, rather than with a group followed at the same time.", r"historical (?:control|creatinine|data|comparison|pre-?trial)|pre-trial (?:records|data|creatinine)"),
     ("Membrane attack complex", "C5b-9: the end product of the complement cascade, which punches holes in bacterial and cell membranes.", r"membrane attack complex"),
     ("Regression to the mean", "The tendency of an unusually high or low measurement to be closer to average when measured again, without any treatment.", r"regression to the mean"),
+    ("Target-trial emulation", "Designing an analysis of routine records to imitate a randomized trial that was not done: the same eligibility, start time, strategies and follow-up.", r"target[- ]trial"),
+    ("Cloning, censoring and weighting", "A target-trial method: each person is copied into every strategy, each copy stops counting when it departs from its strategy, and weights correct for who was stopped.", r"cloning|cloned"),
+    ("Grace period", "A set time after the start in which a strategy may still be met, such as reaching a urate target within a year.", r"grace period"),
+    ("Healthy-adherer effect", "People who take one treatment faithfully tend to have better outcomes for many reasons, which can make the treatment look better than it is.", r"healthy[- ](?:adherer|user)"),
+    ("Immortal-time bias", "A bias in which one group is credited with time during which, by definition, the outcome could not have occurred.", r"immortal[- ]time"),
+    ("Inverse probability weights", "Weights that give more influence to people who resemble those lost or censored, so the analyzed group again resembles the whole starting group.", r"inverse probability"),
+    ("Reverse causation", "When the outcome, or the disease leading to it, causes the exposure rather than the other way round.", r"reverse causation"),
+    ("Oxypurinol", "The active product of allopurinol in the body; it is cleared by the kidneys, so it builds up when kidney function is low.", r"oxypurinol|oxipurinol"),
+    ("Asymptomatic hyperuricemia", "A high blood urate level without gout flares, tophi or urate kidney stones.", r"asymptomatic hyperuric"),
 ]

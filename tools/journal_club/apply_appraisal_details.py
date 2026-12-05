@@ -157,6 +157,11 @@ D = {
         lens='Case report appraisal (patient selection, ascertainment of outcomes, causality, reporting completeness), with conflict-of-interest review.',
         concerns='One patient; selection; many simultaneous interventions; sponsor and supplier authorship; no comparison group.',
         cannot='Rates of graft survival, rejection, zoonosis or sensitization; benefit over dialysis or over waiting for a human kidney.'),
+    'urate-target-gout-ckd-progression': dict(
+        design='Observational cohort study emulating a target trial (cloning, censoring and inverse probability weighting with a 1-year grace period) in UK general-practice records, 2000 to 2023; 14,792 adults aged 40 to 89 with gout and CKD stage 3 who started urate-lowering therapy (98.8% allopurinol); up to 5 years of follow-up.',
+        lens='ROBINS-I, with attention to confounding by the kidney\'s own course (falling eGFR raises urate and prompts dose cuts), healthy-adherer and quality-of-care effects, whether eGFR trajectory, dose and adherence entered the weights (not listed in the main text), missing-data exclusions, a laboratory- and code-based outcome without adjudication, and a noninferiority margin applied to observational data. Target-trial emulation with new users and cloning reduces immortal-time and prevalent-user bias, but not unmeasured confounding.',
+        concerns='Exposure is reaching a urate level, which depends on dose, adherence, care and kidney trajectory; residual confounding acknowledged by the authors; benefit estimate close to no difference (HR upper bound 0.98); doses not reported; febuxostat users too few; 10,381 starters excluded for missing urate or eGFR; older UK population with ethnicity not reported in Table 1; online supplement not read for this appraisal.',
+        cannot='That reaching the urate target protects the kidney; the effect of any specific drug or dose; anything about high urate without gout; or how the result applies to Filipino patients, whose allopurinol hypersensitivity risk and care differ.'),
 }
 
 CSS = ('<style id="jc-adt-css">.jc-adt{margin:16px 0 4px;border:1px solid var(--border);border-radius:14px;background:var(--card,#fff)}'
