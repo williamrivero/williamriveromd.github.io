@@ -70,6 +70,13 @@ jobs:
         with:
           name: imported-registry-audit
           path: /tmp/registry-audit.json
+      - name: Steps the sitemap workflow would otherwise redo on the drug pages
+        # Dec 5 2026 drift fix: without these, every drug rebuild committed drugs/index.html without its hero title
+        # style and a stale Dosis saved shell, and the next sitemap run rewrote them (and ~3,500 drug pages; see
+        # patch_theme_modes.py) back, after every rebuild.
+        run: |
+          python3 patch_hero_wash.py
+          python3 build_calc_app.py
       - name: Appearance themes (Auto / Light / Dim / Dark bootstrap + Dim CSS)
         run: python3 patch_theme_modes.py
       - name: Refresh sitemap

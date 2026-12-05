@@ -105,6 +105,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 
 
 PENDING = []   # with write=False: the file writes/deletions a real run would make (for --check / --dry-run)
+GROUPS_TOUCHED = []   # pages whose Dim ids patch() took from the patched page (written back to theme-dim-groups.json)
 
 
 def fingerprint(src: Path, stem: str, ext: str, write: bool = True) -> str:
@@ -198,6 +199,21 @@ def patch(path: Path, block: str, dry: bool, groups: dict) -> str:
     else:
         return "no-dark"
     new = LEGACY_RESTORE.sub("", new)
+    if status in ("replaced", "inserted"):
+        # The Dim build ran on the page BEFORE it had the bootstrap, so its ids lack the theme.js source that the
+        # block itself adds: take the ids from the patched page, and keep the groups map in step (Dec 5 2026 drift
+        # fix: drugdb-pages converted ~3,500 freshly generated drug pages with the short ids, and the next sitemap
+        # run rewrote them all with the full ids, after every drug rebuild).
+        import build_theme_dim as btd
+        rel = path.relative_to(REPO).as_posix()
+        m = btd.DIMG_RE.search(new)
+        if m:
+            ids = btd.page_ids(path, new)
+            if set(ids.split()) != set(m.group(2).split()):
+                new = new[:m.start(2)] + ids + new[m.end(2):]
+            if ids and groups.get(rel) != ids:
+                groups[rel] = ids
+                GROUPS_TOUCHED.append(rel)
     if new == html:
         return "unchanged"
     if not dry:
@@ -268,6 +284,12 @@ def main():
             print(f"  ! no <head>: {p.relative_to(REPO)}")
         elif st in ("refreshed", "replaced", "inserted"):
             would.append(f"{st} {p.relative_to(REPO)}")
+    if GROUPS_TOUCHED:
+        if report:
+            PENDING.append("write assets/theme-dim-groups.json")
+        else:   # same format as build_theme_dim.py writes
+            (ASSETS / "theme-dim-groups.json").write_text(json.dumps(dict(sorted(groups.items())), indent=0, sort_keys=True) + "\n",
+                                                          encoding="utf-8")
     if report:
         from tools.locator.finder_appearance import runtime
         name = "finder-theme." + hashlib.sha1(runtime()).hexdigest()[:10] + ".js"
