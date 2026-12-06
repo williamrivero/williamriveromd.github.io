@@ -13,7 +13,7 @@ Who it is for: care partners and families first; Renal Care Academy learners (nu
 - The player finishes understanding, by feel, four things: (1) thirst on a fluid limit is physical, not weak will; (2) kidney failure and dialysis can cloud thinking and memory; (3) the hours after hemodialysis can be spent, not free; (4) a care partner carries a second, mostly invisible workload.
 - Each felt experience is then named and explained in plain language, with its physiology and one practical thing that helps, and a link to the matching guide.
 - End hopeful: small adjustments, teamwork with the dialysis unit, and the relationship holding.
-- 10 to 15 minutes, one finger, no reading speed required.
+- Ten short chapters of two to three minutes each (about 25 minutes in all), playable one chapter at a time, one finger, no reading speed required.
 
 ## Non-goals
 
@@ -25,7 +25,7 @@ Who it is for: care partners and families first; Renal Care Academy learners (nu
 
 - A reader comes away afraid to start dialysis, or seeing dialysis as the end of a life.
 - The patient reads as helpless, childish, "noncompliant" or to blame; or the care partner reads as a nag or a saint.
-- Anything recognizable from *and Roger*: its plot turn (a stranger in the house who is the husband), its characters or names, its panel art style, its specific mini-games (name entry, telephone, carrot, stove), or its text.
+- Anything recognizable from *and Roger*: its plot turn (a stranger in the house who is the husband), its characters or names, its drawings, its specific mini-games (name entry, telephone, carrot, stove), or its text.
 - The player gets stuck. A "broken" task that cannot be completed by someone with a tremor, a screen reader or a slow phone is a bug.
 - Any personal or health data asked for, stored or sent.
 - Specific clinical numbers a patient could apply to themselves (fluid volumes, weights, doses).
@@ -36,7 +36,7 @@ Who it is for: care partners and families first; Renal Care Academy learners (nu
 - Auto, Light, Dim, Dark and E-paper themes; reduced motion honored (motion-based frustration is replaced by a still equivalent); keyboard and switch playable; no overflow at 320 px; fast on a midrange Android phone.
 - Care Loop mark only. American English. Fictional people, labeled so. Footer line and a "Learning notes & sources" dialog as in the other arcade games.
 - Clinical statements in the learning notes go live only after Dr. Rivero signs off; no sign-off badge is shown.
-- Content note on the title screen: "A story about living with dialysis. About 12 minutes. Some moments are meant to feel frustrating."
+- Content note on the title screen: "A story about living with dialysis. Ten short chapters, about 25 minutes. Some moments are meant to feel frustrating."
 
 ## Approaches considered
 
@@ -50,7 +50,24 @@ Dr. Rivero picked Kasama on December 6, 2026.
 
 People: **Lola Ising**, 68, a retired public-school teacher, on hemodialysis three times a week for about a year. **Liza**, her daughter, who works and has a child of her own. In Chapters 1 and 2 Liza is shown only as hands, a voice and things left on the table; the player experiences her as "the one who says no." She is never a stranger. The turn in Chapter 3 is a change of viewpoint, not of identity.
 
-**Chapter 1 — Umaga (Morning).** Player is Lola Ising.
+Dr. Rivero asked for ten chapters (December 6, 2026). The scenes below are grouped in three parts; the ten chapters are:
+
+| # | Chapter | Player | Scene |
+|---|---|---|---|
+| 1 | Umaga (Morning) | Lola Ising | The glass. Thirst |
+| 2 | Gamot (Pills) | Lola Ising | The pill box. Fog, pill burden |
+| 3 | Timbangan (The scale) | Lola Ising | The scale. Being measured |
+| 4 | Noon (Before) | Lola Ising | Flashback: cooking for the family. Everything works |
+| 5 | Biyahe (The ride) | Lola Ising | To the unit. Staff greet her by name |
+| 6 | Makina (The machine) | Lola Ising | The session. The clock, the crossword |
+| 7 | Pulikat (The cramp) | Lola Ising | The call button. The nurse arrives |
+| 8 | Hagdan (The stairs) | Lola Ising | Home. The stairs, the classroom flashback, the sharp word |
+| 9 | Kasama (Companion) | Liza | The same day from 4:30 a.m.: the bottle, the pile, the waiting |
+| 10 | Bukas (Tomorrow) | Liza | The stairs behind her mother, hand over hand, two small changes |
+
+Each chapter has a title card, one main task, and a closing line. "What you just felt" follows Chapter 10; after any earlier chapter the player can open the cards for the chapters already played.
+
+**Part one (Chapters 1 to 4) — Umaga (Morning).** Player is Lola Ising.
 
 | Task | What goes wrong | What it stands for |
 |---|---|---|
@@ -59,7 +76,7 @@ People: **Lola Ising**, 68, a retired public-school teacher, on hemodialysis thr
 | Step on the scale | The player does not know which number is "good"; a voice sighs | Weight gain between sessions, and being measured |
 | Flashback: cooking for the family years ago | Every tap works the first time. Pouring water is free | Before |
 
-**Chapter 2 — Makina (The machine).** Player is Lola Ising.
+**Part two (Chapters 5 to 8) — Makina (The machine).** Player is Lola Ising.
 
 | Task | What goes wrong | What it stands for |
 |---|---|---|
@@ -70,7 +87,7 @@ People: **Lola Ising**, 68, a retired public-school teacher, on hemodialysis thr
 | Flashback: walking her class up the same kind of stairs | One tap a step | Before |
 | Evening | She snaps at the voice. The screen stays quiet | Irritability, guilt |
 
-**Chapter 3 — Kasama.** Player is Liza. The same day again.
+**Part three (Chapters 9 and 10) — Kasama.** Player is Liza. The same day again.
 
 | Task | What it shows |
 |---|---|
@@ -88,16 +105,26 @@ People: **Lola Ising**, 68, a retired public-school teacher, on hemodialysis thr
 - A quiet "Continue" control is always reachable by keyboard and screen reader. Screen-reader text describes what the character experiences ("You drink. Your mouth is still dry.") instead of the visual trick.
 - With reduced motion or E-paper, drifting and sliding are replaced by still equivalents (the label is simply a different one each time the player looks).
 - Flashback tasks reuse the same control and succeed on the first try. The contrast is the lesson.
-- Nothing in Chapters 1 and 2 is explained while it happens. Explanation is held for the end.
+- Nothing in Chapters 1 to 8 is explained while it happens. Explanation is held for the end.
 - Progress is saved per chapter on the browser only. A chapter can be replayed from the title screen.
 
 ## Sound
 
 On by default after the first tap, with a visible mute control (Dr. Rivero asked for sound in Palengke Plate; a narrative game needs it more). Generated in the browser with Web Audio, no audio files: soft room tone, the dialysis machine's hum and a gentle alarm chime, footsteps, a glass, a short musical motif that is thin in the present and full in the flashbacks. Muted for reduced-motion users only if they choose; never required to follow the story.
 
-## Pictures
+## Pictures: simple moving illustrations
 
-The game is built with one image slot per scene (about 16 scenes) and ships its first version with simple drawn placeholder panels, as Palengke Plate did. Final panels are illustrated by Codex in the site's illustrated house style, each with a WebP companion, crediting renalcarematters.com, and wired in when ready. The look must be the site's own (warm, Filipino home and dialysis-unit settings), not the flat two-color comic panels of the model.
+Dr. Rivero shared a recording of the model's animated artwork (December 6, 2026) and asked for "simple moving illustrations in game." What that recording shows, and what Kasama takes from it as technique:
+
+- A thin ink line draws itself onto a paper-colored page, then soft flat color washes in behind it.
+- One small thing moves per picture: petals open, dots drift, a line travels from one person to another.
+- Pale, warm backgrounds; two or three colors per picture; a lot of empty space.
+
+Kasama's pictures are original drawings made this way, as SVG drawn and animated in code (no image files, no Codex step, nothing to wait for): about 20 scenes of Filipino home and dialysis-unit life (the glass and the marked bottle, the pill box, the scale, the kitchen, the jeepney, the dialysis chair, the stairs, two hands). Colors come from the site palette (navy line, teal, orange, green, gold on ivory), so the look is the site's own. The line and color states carry meaning: the present-day scenes stay as unfinished line with little color; the flashbacks fill with color; Liza's chapters regain color as the day goes on.
+
+This is a deliberate exception to the site rule against flat vector figures in guides: here the drawing style is the game's design, chosen by Dr. Rivero.
+
+Motion rules: line drawing and color fades only (stroke reveal, opacity, transform), each finishing within about two seconds and never looping forever; paused off screen; with reduced motion or E-paper every picture appears finished and still.
 
 ## Clinical content for sign-off (my draft)
 
@@ -129,6 +156,7 @@ kasama/index.html
 kasama/assets/app.js        scene engine: sequencing, saving, accessibility
 kasama/assets/story.js      all text and scene order (translation-ready)
 kasama/assets/tasks.js      the interactive tasks, each with its "then" and "now" behavior
+kasama/assets/art.js        the SVG scene drawings and their draw-in animation
 kasama/assets/audio.js      Web Audio effects and motif
 kasama/assets/style.css
 kasama/assets/rcm-logo.svg  Care Loop mark
@@ -141,7 +169,7 @@ Also touched: a new card in `renal-arcade.html`; `kasama` added to the `quiet` g
 
 ## Testing
 
-- Data checks: every scene reachable in order; every task has an auto-resolve; every experience in Chapters 1 and 2 has a learning-note card; no clinical number appears in the text.
+- Data checks: every scene reachable in order; every task has an auto-resolve; every experience in Chapters 1 to 8 has a learning-note card; no clinical number appears in the text.
 - Playwright (Chromium) at 320, 390, 768 and 1440 px: the whole story by tap, by keyboard only, and doing nothing but waiting; all themes; reduced motion; saved progress; mute. Browser closed in a `finally` block with a time limit.
 
 ## My calls (correct any)
@@ -151,8 +179,9 @@ Also touched: a new card in `renal-arcade.html`; `kasama` added to the `quiet` g
 - No score of any kind.
 - Joins the existing "Quiet focus" category on the landing page (no new category).
 - Sound on by default after the first tap.
-- Placeholder panels first, illustrated panels after, as with Palengke Plate.
+- Ten chapters, about 25 minutes, saved chapter by chapter.
+- Pictures are animated line drawings made in code, final from the first version (no placeholder stage, no Codex image job).
 
 ## Left to the builder
 
-Exact wording of narration and dialogue (to the site's voice, spare and unsentimental), layout, timing and animation, the Web Audio design, the number of attempts before each task resolves, and the placeholder drawings.
+Exact wording of narration and dialogue (to the site's voice, spare and unsentimental), layout, timing and animation, the Web Audio design, the number of attempts before each task resolves, and the drawings themselves within the rules above.
