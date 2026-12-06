@@ -41,7 +41,7 @@ def build():
 <text x="60" y="479" font-size="19" fill="#a8bdcb">For patients, care partners, and clinicians.</text>
 </g>
 <circle cx="955" cy="282" r="170" fill="none" stroke="#8ad6ca" stroke-opacity=".13"/>
-<circle cx="955" cy="282" r="140" fill="url(#medallion)" stroke="#ffffff" stroke-opacity=".6" filter="url(#depth)"/>
+<circle cx="955" cy="282" r="128" fill="url(#medallion)" stroke="#ffffff" stroke-opacity=".6" filter="url(#depth)"/>
 {logo('care-loop-share-refined.svg', 839, 166, 232, 232)}
 <g font-family="Manrope" text-anchor="middle"><text x="955" y="467" font-size="14" font-weight="650" letter-spacing="3" fill="#a4d8cf">LEARN · UNDERSTAND · CONNECT</text></g>
 <path d="M60 518H1140" stroke="#8ad6ca" stroke-opacity=".2"/>
