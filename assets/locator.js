@@ -61,8 +61,25 @@
   var typeLoads = {}, typeErrors = {}, typeMeta = {}, searchIndexes = {}, indexLoads = {}, homeLookup = [];
   function allowedTypes() { return Object.keys(TYPE_NAMES).filter(function(t) { return t !== "assist-local" || faEnabled; }); }
   function services(c) { return c._services || c.types || (c._type ? [c._type] : c.z ? (hasKT(c) ? ["kt"] : []).concat(hasPD(c) ? ["pd"] : []) : ["hd"]); }
+  var hospitalLevels = {}, hospitalKidneyLinks = {}, hospitalInquiryLoad = null;
+  function isHdInquiry(c) {
+    return c.hospital_level === "Level 3" && services(c).indexOf("hd") < 0;
+  }
+  function loadHospitalInquiries() {
+    if (hospitalInquiryLoad) return hospitalInquiryLoad;
+    hospitalInquiryLoad = fetchJSON(CFG.hospitalInquiries).then(function(data) {
+      hospitalLevels = data.levels; hospitalKidneyLinks = data.kidney_links || {};
+      EVERY.forEach(function(c) { if (hospitalLevels[c.id]) c.hospital_level = hospitalLevels[c.id]; });
+      data.records.forEach(function(record) {
+        if (BYID[record.id]) return;
+        var c = normalizeOptional(record, "hospitals"); c.facility_id = c.id; EVERY.push(c); BYID[c.id] = c;
+      });
+      mergeServices(); refreshSelects(); update({keepMap:true,chunked:true});
+    }).catch(function(error) { hospitalInquiryLoad = null; throw error; });
+    return hospitalInquiryLoad;
+  }
   function located(c) { return typeof c.x === "number" && typeof c.y === "number" && (c._type !== "assist-local" || c.pr === "p"); }
-  function badgesHtml(c) { return services(c).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : t === "yakap" ? "YAKAP" : t === "gamot" ? "GAMOT" : TYPE_NAMES[t]) + '</span>'; }).join(""); }
+  function badgesHtml(c) { return services(c).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : t === "yakap" ? "YAKAP" : t === "gamot" ? "GAMOT" : TYPE_NAMES[t]) + '</span>'; }).join("") + (c.hospital_level ? '<span class="lc-service">' + esc(c.hospital_level) + '</span>' : '') + (isHdInquiry(c) ? '<span class="lc-service">HD: call to confirm</span>' : ''); }
   function serviceKey(c) {
     return c._serviceKey || (c._serviceKey = c.n.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim().replace(/\s+/g," ").replace(/(?:\s+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc))+$/, "") + "|" + (c.c || c.m || "").toLowerCase());
   }
@@ -76,14 +93,15 @@
       if (old && !c.facility_id && !c.f && !c.zf && old.s && c.s && fold(old.s) !== fold(c.s)) { key += "|" + fold(c.s); old = identities[key]; }
       if (!old && c.zf) old = identities[c.zf];
       if (old) {
+        if (c.hospital_level) old.hospital_level = c.hospital_level;
         if (c.z) old._zRecord = c;
-        old._optional = (old._optional || []).concat(c._type ? [c] : c._optional || []).filter(function(record,i,rows) { return record.id !== old.id && rows.findIndex(function(v) { return v.id === record.id; }) === i; });
+        old._optional = (old._optional || []).concat([c].concat(c._optional || [])).filter(function(record,i,rows) { return record.id !== old.id && rows.findIndex(function(v) { return v.id === record.id; }) === i; });
         old._services = Array.from(new Set(services(old).concat(services(c))));
         old._h = (old._h || hay(old)) + " " + (c._h || hay(c));
-        if (located(c) && (!located(old) || isPrecise(c) && !isPrecise(old) || isPrecise(c) === isPrecise(old) && c.id < (old._coordinateId || old.id))) { old.x = c.x; old.y = c.y; old.q = c.q; old.pr = c.pr; old._coordinateId = c.id; }
+        if (!(old._type === "hospitals" && c.facility_id === old.id) && located(c) && (!located(old) || isPrecise(c) && !isPrecise(old) || isPrecise(c) === isPrecise(old) && c.id < (old._coordinateId || old.id))) { old.x = c.x; old.y = c.y; old.q = c.q; old.pr = c.pr; old._coordinateId = c.id; }
         old.record_ids = Object.assign({}, old.record_ids || {}, c.record_ids || {});
         old.zp = Array.from(new Set((old.zp || []).concat(c.zp || [])));
-        BYID[c.id] = old;
+        identities[c.id] = old; BYID[c.id] = old;
       } else { c._services = services(c); identities[key] = c; identities[c.id] = c; merged.push(c); }
     });
     EVERY = merged;
@@ -152,6 +170,7 @@
   function fullRecords(data) { return Array.isArray(data) ? data : data.records || data.c || data.providers || data.offices || data.index || data.rows || []; }
   function normalizeOptional(record, type) {
     var c = Object.assign({}, record);
+    if (hospitalLevels[c.id]) c.hospital_level = hospitalLevels[c.id];
     c._raw = record; c.g = record.sector || (/government|public/i.test(record.ownership || "") ? "G" : /private/i.test(record.ownership || "") ? "P" : null);
     c._type = type; c._publishedAddress = c.a; c.s = c.a; c.a = null; c.m = c.c; c.q = c.precision || (c.pr === "p" ? "facility" : "city_center");
     c._sub = c.sub || c.subtype || c.office_type || c.kind || c.type || "cswdo";
@@ -218,7 +237,7 @@
     delete typeErrors[type];
     if (!kidneyManifestLoad) kidneyManifestLoad = fetchJSON(CFG.kidneyManifest || "/kidney-care/data/kidney-lazy-manifest.json", "high").catch(function(error) { kidneyManifestLoad = null; throw error; });
     typeLoads[type] = kidneyManifestLoad.then(function(manifest) {
-      return fetchJSON("/kidney-care/data/" + manifest.layers[type].file, "high");
+      return Promise.all([fetchJSON("/kidney-care/data/" + manifest.layers[type].file, "high"), type === "hd" ? loadHospitalInquiries() : Promise.resolve()]).then(function(values) { return values[0]; });
     }).then(function(data) {
       META = data.meta; ZMETA = META.z || ZMETA;
       (META.name_acronyms || []).forEach(function(t) { acronyms.add(t); });
@@ -226,6 +245,7 @@
       var records = (data.c || []).concat(data.z || []);
       records.forEach(function(c) {
         if (BYID[c.id]) return;
+        if (hospitalKidneyLinks[c.id]) c.facility_id = hospitalKidneyLinks[c.id];
         c._drivePrecision = c.q; indexGeography(c);
         if (c.n !== c.n.toUpperCase()) (c.n.match(/\b[A-Z]{2,6}\b/g) || []).forEach(function(t) { acronyms.add(t); });
         c._name = displayName(c); c._h = hay(c); EVERY.push(c); BYID[c.id] = c;
@@ -242,12 +262,12 @@
     if (!/^(yakap|gamot|tbdots|assist-local|hospitals|laboratories|blood|ambulance)$/.test(type) || typeLoads[type]) return typeLoads[type];
     var conf = (CFG.optional || {})[type] || {};
     delete typeErrors[type];
-    typeLoads[type] = fetchJSON(conf.data || "/kidney-care/data/" + type + "/" + type + (type === "tbdots" || NHFR_TYPES.indexOf(type) >= 0 ? "-first" : "") + ".json", "high").then(function(data) {
+    typeLoads[type] = (type === "hospitals" ? loadHospitalInquiries() : Promise.resolve()).then(function() { return fetchJSON(conf.data || "/kidney-care/data/" + type + "/" + type + (type === "tbdots" || NHFR_TYPES.indexOf(type) >= 0 ? "-first" : "") + ".json", "high"); }).then(function(data) {
       typeMeta[type] = data.meta || {};
       if (type === "assist-local") homeLookup = data.lookup || [];
       function ingest(payload) {
         delete typeErrors[type];
-        decodeCompact(payload).forEach(function(record) { var c = normalizeOptional(record,type); EVERY.push(c); BYID[c.id] = c; });
+        decodeCompact(payload).forEach(function(record) { if (BYID[record.id]) return; var c = normalizeOptional(record,type); EVERY.push(c); BYID[c.id] = c; });
         mergeServices(); EVERY.forEach(function(c) { BYID[c.id] = c; }); refreshSelects(); update({keepMap:true,chunked:true});
       }
       if (!data.regions) { ingest(data); return; }
@@ -380,7 +400,7 @@
     var tokens = queryTokens(), ids = new Set(), types = new Set();
     EVERY.forEach(function(c) {
       var hidden = services(c).filter(function(t) { return !state[t] && allowedTypes().indexOf(t) >= 0; });
-      if (hidden.length && matches(c,tokens,true) && (!state.nearMode || located(c) && km(state.here,c) <= NEAR_KM)) {
+      if (!(state.hd && isHdInquiry(c)) && hidden.length && matches(c,tokens,true) && (!state.nearMode || located(c) && km(state.here,c) <= NEAR_KM)) {
         ids.add(c.ukey || c.id); hidden.forEach(function(t) { types.add(t); });
       }
     });
@@ -471,7 +491,7 @@
     $("lc-filter-note").textContent = (!hasHD ? "Accreditation year applies to hemodialysis clinics only. " : "") + (!hasOwnership ? "Ownership is not published for the selected types." : "");
     $("lc-key-content").innerHTML = allowedTypes().filter(function(t) { return state[t]; }).map(function(t) {
       return t === "hd" ? '<span>' + markerSvg("hd") + 'HD private</span><span>' + markerSvg("hd-public") + 'HD government</span>' : t === "assist-local" ? Object.keys(FA_NAMES).filter(function(k) { return faSub[k]; }).map(function(k) { return '<span>' + markerSvg(k) + esc(FA_NAMES[k]) + '</span>'; }).join("") : '<span>' + markerSvg(t) + esc(TYPE_NAMES[t]) + '</span>';
-    }).join("") + '<span>Precision labels identify approximate locations</span><span>Numbered circle: several facilities</span>';
+    }).join("") + (state.hd ? '<span>' + markerSvg("hospitals") + 'Level 3 hospital: call to confirm HD</span>' : "") + '<span>Precision labels identify approximate locations</span><span>Numbered circle: several facilities</span>';
 
     }, function() { return version === statusVersion && !mapMoving; });
   }
@@ -919,7 +939,23 @@
   }
 
   // ── search ─────────────────────────────────────────────────────────────────────────────────────────────────
+  // Shared by query tokens, loaded cards and unloaded regional indexes.
+  // Keep branch words in the query so e.g. SLMC Quezon does not hide location.
   var ALIASES = [
+    [/\bust\b/g, "university santo tomas"],
+    [/\bslmc\b/g, "luke medical center"],
+    [/\bmmc\b/g, "makati medical center"],
+    [/\bnkti\b/g, "national kidney transplant institute"],
+    [/\bpgh\b/g, "philippine general hospital"],
+    [/\bpcmc\b/g, "philippine children medical center"],
+    [/\bphc\b/g, "philippine heart center"],
+    [/\beamc\b/g, "east avenue medical center"],
+    [/\bvmmc\b/g, "veterans memorial medical center"],
+    [/\bspmc\b/g, "southern philippines medical center"],
+    [/\bbghmc\b/g, "baguio general hospital medical center"],
+    [/\bjrrmmc\b/g, "jose reyes memorial medical center"],
+    [/\bcghmc\b/g, "chinese general hospital medical center"],
+    [/\bcsmc\b/g, "cardinal santos medical center"],
     [/\bqc\b/g, "quezon city"], [/\bmetro manila\b/g, "ncr"], [/\bbaliuag\b/g, "baliwag"], [/\bsta\b/g, "santa"],
     [/\bsto\b/g, "santo"], [/\bgensan\b/g, "general santos"], [/\bcdo\b/g, "cagayan de oro"], [/\bpob\b/g, "poblacion"],
     [/\bbrgy\b/g, "barangay"], [/\bstreet\b/g, "st"], [/\bavenue\b/g, "ave"]
@@ -965,14 +1001,17 @@
   }
 
   function matches(c, tokens, hidden) {
-    if (!hidden && !services(c).some(function(t) { return state[t]; })) return false;
+    if (!hidden && !(state.hd && isHdInquiry(c)) && !services(c).some(function(t) { return state[t]; })) return false;
     if (c._malasakit && !faSub.malasakit && services(c).filter(function(t) { return t !== "assist-local" && state[t]; }).length === 0) return false;
     if (c._type === "assist-local" && !faSub[c._sub]) return false;
     if (state.region && regionKey(c.r) !== regionKey(state.region)) return false;
     if (state.prov && fold(c.p) !== fold(state.prov)) return false;
     if (state.muni && fold(c.m) !== fold(state.muni)) return false;
     if (!el.sector.disabled && state.sector && c.g && c.g !== state.sector) return false;
-    if (state.hd && state.year && services(c).indexOf("hd") >= 0 && (c.a || "").slice(0, 4) !== state.year) return false;
+    if (state.hd && state.year && services(c).indexOf("hd") >= 0) {
+      var hdRecord = c._type === "hospitals" ? (c._optional || []).find(function(r) { return r._type === "hd" || !r._type && !r.z; }) || c : c;
+      if ((hdRecord.accredited_until || hdRecord.a || "").slice(0, 4) !== state.year) return false;
+    }
     if (state.prec === "exact" && !isPrecise(c)) return false;
     if (!tokens.length) return true;
     var query = tokens.join(" "), extra = typeof searchAddresses === "undefined" ? "" : searchAddresses[c.id] || "";
@@ -1152,7 +1191,7 @@
     ensureCard().then(function() { if (!node.isConnected) return; var holder = document.createElement('div'); holder.innerHTML = directionsChooser(BYID[id], true); var options = holder.querySelector('.lc-map-options'); if (options) { node.querySelector('.lc-map-options').replaceWith(options); node.dataset.ready = 'true'; } }).catch(function() { node.querySelector('.lc-map-options').insertAdjacentHTML('beforeend', '<p>More map options could not load. Close and reopen to retry.</p>'); });
   }, true);
   function rowHtml(c) {
-    var key = [!!cardModule, !!savedCenters[c.id], services(c).join(","), markerType(c), c._name, c.t, c.phone, c.m, c.c, c.p, c.g].join("|");
+    var key = [!!cardModule, !!savedCenters[c.id], services(c).join(","), c.hospital_level, markerType(c), c._name, c.t, c.phone, c.m, c.c, c.p, c.g].join("|");
     if (c._rowKey === key) return c._rowHtml;
     c._rowKey = key;
     return c._rowHtml = buildRowHtml(c);
@@ -1178,7 +1217,11 @@
     var head = num(nc) + (nc === 1 ? " clinic" : " clinics") +
       (nz ? " and Z Benefits: " + num(nz) + " facilities; some offer both" : "") + (parts.length ? " " + parts.join(", ") : "");
     var unmapped = res.filter(function(c) { return !located(c); }).length;
-    var countText = num(res.length) + (queryTokens().length ? " matching centers" : hasNamedSearch() ? " centers in the selected area" : " centers in this view") + (unmapped ? " · " + num(unmapped) + " not on map" : "");
+    var countText = num(res.length) + (res.length === 1 ? " center" : " centers") + (queryTokens().length ? " matching your search" : hasNamedSearch() ? " in the selected area" : " in this view") + (unmapped ? " · " + num(unmapped) + " not on map" : "");
+    if (state.hd) {
+      var inquiryCount = res.filter(isHdInquiry).length;
+      if (inquiryCount) countText += " · " + num(res.filter(function(c) { return services(c).indexOf("hd") >= 0; }).length) + " listed HD · " + num(inquiryCount) + (inquiryCount === 1 ? " Level 3 hospital inquiry (HD unconfirmed)" : " Level 3 hospital inquiries (HD unconfirmed)");
+    }
     var searching = hasNamedSearch(), searchScopeNote = $("lc-search-scope-note");
     el.area.disabled = searching;
     if (!searchScopeNote) {
@@ -1646,6 +1689,7 @@
   function markerType(c) {
     if (state["assist-local"] && c._malasakit && faSub.malasakit) return "malasakit";
     if (c._type === "assist-local") return c._sub;
+    if (state.hd && isHdInquiry(c)) return "hospitals";
     var active = services(c).filter(function(t) { return state[t]; });
     return active.indexOf("hd") >= 0 ? "hd" : active[0] || (c.z ? hasKT(c) ? "kt" : "pd" : "hd");
   }
@@ -1682,6 +1726,7 @@
   function spriteTypes(activeOnly) {
     var types = Object.keys(markerColors).concat(["multi-gamot-yakap","multi-tbdots-yakap","multi-gamot-tbdots","multi-gamot-tbdots-yakap"]);
     return !activeOnly ? types : types.filter(function(t) {
+      if (t === "hospitals" && state.hd) return true;
       if (t.indexOf("multi-") === 0) return t.slice(6).split("-").every(function(k) { return state[k]; });
       return !!state[t === "hd-public" ? "hd" : /^(dswd|pcso|malasakit|cswdo|mayor|congressional)$/.test(t) ? "assist-local" : t];
     });

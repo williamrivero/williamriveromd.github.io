@@ -18,7 +18,7 @@ function services(c){return [c._type];} function isPrecise(){return false;}
 function displayName(c){return c.n;} function zPackages(){return '';}
 ${fn('fold')}
 ${source.slice(source.indexOf('  var ALIASES ='),source.indexOf('  function expand('))}
-${fn('regionKey')} ${fn('expand')} ${fn('hay')} ${fn('matches')}`,ctx);
+${fn('isHdInquiry')} ${fn('regionKey')} ${fn('expand')} ${fn('hay')} ${fn('matches')}`,ctx);
 const normalized = new Map();
 const expand = s => { if(!normalized.has(s)) normalized.set(s,ctx.expand(s)); return normalized.get(s); };
 const contains = (value,tokens) => tokens.every(t => (' '+expand(value)).includes(' '+t));

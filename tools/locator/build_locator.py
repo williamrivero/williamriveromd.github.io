@@ -154,6 +154,10 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
     if len(hospital_data) != 1:
         raise ValueError("Run tools/locator/hospital-context/build.py: expected one context.<hash>.json")
+    inquiry_data = sorted(DATA_DIR.glob("hospital-inquiries.*.json"))
+    if len(inquiry_data) != 1:
+        raise ValueError("Run tools/locator/build_hospital_inquiries.py")
+    cfg["hospitalInquiries"] = "/kidney-care/data/" + inquiry_data[0].name
     cfg["hospitalContext"] = "/kidney-care/data/hospital-context/" + hospital_data[0].name
     if TILES["mode"] == "r2":
         cfg["fallback"] = {k: FALLBACK[k] for k in keys}
@@ -329,7 +333,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
   <div class="lc-info-body">
     <p><strong>This directory is not a complete list of hospital-based kidney services.</strong> The initial hemodialysis list comes from PhilHealth&rsquo;s freestanding dialysis clinics. Hospital-based units may be missing. Peritoneal dialysis and transplant listings use kidney-related PhilHealth Z Benefits contracts, supplemented by Department of Health (DOH) National Health Facility Registry records.</p>
     <p>A missing listing does not mean a hospital lacks the service or PhilHealth accreditation. General hospital accreditation, DOH licensing, and a contract for a specific Z Benefits package are separate. A hospital listing or level alone does not confirm the dialysis modality, current operation, available slots, or benefit coverage.</p>
-    <p><strong>What hospital levels mean:</strong> DOH&rsquo;s licensing assessment tools require a dialysis clinic for Level 3 general hospitals; Level 1 and Level 2 hospitals may opt to provide one. The Level 3 tool specifies hemodialysis, peritoneal dialysis, or both. We therefore do not assign an HD or PD service badge from hospital level alone. Confirm the service and coverage directly with the hospital.</p>
+    <p><strong>What hospital levels mean:</strong> DOH&rsquo;s licensing assessment tools require a dialysis clinic for Level 3 general hospitals; Level 1 and Level 2 hospitals may opt to provide one. The Level 3 tool specifies hemodialysis, peritoneal dialysis, or both. Level 3 hospitals from the DOH NHFR are included in hemodialysis searches as hospital inquiries, with a separate count and a call-to-confirm label when no HD listing is linked. Level 1 and Level 2 hospitals are not automatically included. Hospital level alone does not establish an HD or PD service, current availability, or PhilHealth dialysis accreditation. Confirm the service and coverage directly with the hospital.</p>
     <ul>
       <li><a href="https://www.philhealth.gov.ph/partners/providers/facilities/accredited/FDC_093026.pdf" target="_blank" rel="noopener">PhilHealth freestanding dialysis clinics</a>, <a href="https://www.philhealth.gov.ph/partners/providers/facilities/accredited/HOSP_093026.pdf" target="_blank" rel="noopener">accredited hospitals</a>, and <a href="https://www.philhealth.gov.ph/partners/providers/facilities/contracted/20260930_ContractedZBen.pdf" target="_blank" rel="noopener">Z Benefits contracted facilities</a> &mdash; September 30, 2026 lists.</li>
       <li><a href="https://nhfr.doh.gov.ph/VActivefacilitiesList" target="_blank" rel="noopener">DOH National Health Facility Registry</a> &mdash; additional facility and service records; see source dates below.</li>
@@ -428,7 +432,14 @@ def main():
     from build_kidney_lazy import build as kidney_payloads
     from build_counts import build as service_counts
     from compact import encode
+    from build_hospital_inquiries import build as hospital_inquiries
+    inquiry_path, inquiry_content = hospital_inquiries()
+    if not check:
+        for old in DATA_DIR.glob("hospital-inquiries.*.json"):
+            if old != inquiry_path:
+                old.unlink()
     companions = {DATA_DIR / name: encode(payload) for name, payload in kidney_payloads().items()}
+    companions[inquiry_path] = inquiry_content
     counts = (json.dumps(service_counts(), ensure_ascii=False, indent=2) + "\n").encode()
     companions.update({DATA_DIR / "build-counts.json": counts, REPO / "data/locator/build-counts.json": counts})
     for path, content in companions.items():
