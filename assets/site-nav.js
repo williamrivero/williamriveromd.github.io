@@ -209,7 +209,6 @@
     "@keyframes rcmCardIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
     ".rsn-host .rsn-hub{grid-column:1/-1;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border-radius:14px;color:#fff;",
     "background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);animation:rcmCardIn .28s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 28ms)}",
-    ".rsn-host .rsn-hub .rsn-nl:after{content:'New';margin-left:7px;padding:2px 7px;border-radius:999px;background:#e3c26a;color:#1f2a44;font:800 10px/1.3 " + F + ";letter-spacing:.04em;vertical-align:1px}",
     ".rsn-host .rsn-hub .rsn-hh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex:1 1 100%;min-width:0;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent}",
     ".rsn-host .rsn-hub .rsn-hh:focus-visible{outline:2px solid var(--g);outline-offset:4px;border-radius:10px}",
     ".rsn-host .rsn-hub .rsn-hh .rsn-tx{flex:1 1 auto}",
