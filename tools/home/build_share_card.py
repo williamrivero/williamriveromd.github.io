@@ -1,13 +1,11 @@
 """Build the primary RCM social card SVG. Rasterize with resvg and export JPEG.
-Manrope is bundled under its SIL Open Font License. The header uses the canonical logo. The hero uses the user-requested smooth silhouette variant (December 6, 2026).
+Manrope is bundled under its SIL Open Font License. Uses the canonical Care Loop silhouette refined and approved December 6, 2026.
 """
 from pathlib import Path
 import math, re
 ROOT = Path(__file__).resolve().parents[2]
 def logo(name, x, y, w, h):
     source = ROOT / 'brand/care-loop-v2/master' / name
-    if name == 'care-loop-share-refined.svg':
-        source = ROOT / 'tools/home' / name
     s = source.read_text()
     s = re.sub(r'<\?xml[^>]*>', '', s)
     return s.replace('<svg ', f'<svg x="{x}" y="{y}" width="{w}" height="{h}" ', 1)
@@ -42,7 +40,7 @@ def build():
 </g>
 <circle cx="955" cy="282" r="170" fill="none" stroke="#8ad6ca" stroke-opacity=".13"/>
 <circle cx="955" cy="282" r="128" fill="url(#medallion)" stroke="#ffffff" stroke-opacity=".6" filter="url(#depth)"/>
-{logo('care-loop-share-refined.svg', 839, 166, 232, 232)}
+{logo('rcm-symbol-color.svg', 839, 166, 232, 232)}
 <g font-family="Manrope" text-anchor="middle"><text x="955" y="467" font-size="14" font-weight="650" letter-spacing="3" fill="#a4d8cf">LEARN · UNDERSTAND · CONNECT</text></g>
 <path d="M60 518H1140" stroke="#8ad6ca" stroke-opacity=".2"/>
 <g font-family="Manrope" font-size="17" font-weight="600" fill="#e2eaf0"><text x="60" y="560">Guides</text><text x="151" y="560" fill="#638d96">/</text><text x="177" y="560">Calculators</text><text x="309" y="560" fill="#638d96">/</text><text x="335" y="560">Drug Index</text><text x="467" y="560" fill="#638d96">/</text><text x="493" y="560">Care Finder</text></g>

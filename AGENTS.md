@@ -5,7 +5,9 @@ Care Loop logo for all current and future Renal Care Matters productions.
 This includes website pages, guides, figures, visual abstracts, share cards,
 handouts, PDFs, slides, videos, and app assets, including existing materials
 being edited or regenerated. Use the exact canonical artwork in
-`brand/care-loop-v2/`; see `brand/README.md` for variants and clear space.
+`brand/care-loop-v2/` (including the smooth silhouette refinement approved
+December 6, 2026); see `brand/README.md` for variants, clear space, and the
+approved narrow ivory medallion treatment for share cards.
 Do not redraw, generate an approximation, or reintroduce a retired logo.
 Embed the appropriate canonical logo in exported artwork so the identity is
 present in the delivered file, not only in the surrounding website header.
