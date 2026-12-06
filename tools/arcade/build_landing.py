@@ -21,6 +21,8 @@ def build():
   card=cards[ids[0]]; name=card.h3.get_text(); url=card.select_one('.game-body > a.button')['href']
   art=BeautifulSoup(str(card.select_one('.game-art')), 'html.parser').div
   art['aria-hidden']='true'
+  for img in art.select('img'):
+   img['loading']='eager' if n==0 else 'lazy'
   for e in art.select('[id], .favorite-game'):
    if 'favorite-game' in e.get('class',[]): e.decompose()
    elif e.has_attr('id'): del e['id']
