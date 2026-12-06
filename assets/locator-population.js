@@ -4,8 +4,8 @@ window.RCMLocatorPopulation = function(context) {
     var {$, popRanges, popMode, popOn, map, esc, isDark, setLayerFilter, CFG} = context();
     var shade = document.documentElement.getAttribute("data-shade");
     if (shade === "epaper") return ["#f2f2f2", "#cfcfcf", "#a3a3a3", "#757575", "#404040"];
-    if (isDark() && shade !== "dim") return ["#2e2548", "#453b72", "#6a5fa3", "#9e9ac8", "#d9d6ef"];
-    return ["#efedf5", "#cbc9e2", "#9e9ac8", "#756bb1", "#54278f"];
+    if (isDark() && shade !== "dim") return ["#2b323a", "#414b56", "#5f6b78", "#8794a1", "#b8c2cc"];
+    return ["#eef1f4", "#d0d6dc", "#a7b0ba", "#78848f", "#4a5560"];
   }
   function popColor() {
     var {$, popRanges, popMode, popOn, map, esc, isDark, setLayerFilter, CFG} = context();
@@ -40,7 +40,7 @@ window.RCMLocatorPopulation = function(context) {
     setLayerFilter("pop-fill", popMode === "ratio" ? ["!=", ["get", "hd_clinics"], 0] : null);
     map.setLayoutProperty("pop-hatch", "visibility", popMode === "ratio" ? "visible" : "none");
     map.updateImage("pop-hatch-image", popHatch());
-    map.setPaintProperty("pop-outline", "line-color", isDark() ? "#b8b6c4" : "#666272");
+    map.setPaintProperty("pop-outline", "line-color", isDark() ? "#9aa5b0" : "#5f6a75");
   }
   function populationLayers() {
     var {$, popRanges, popMode, popOn, map, esc, isDark, setLayerFilter, CFG} = context();
@@ -49,11 +49,11 @@ window.RCMLocatorPopulation = function(context) {
     if (!map.hasImage("pop-hatch-image")) map.addImage("pop-hatch-image", popHatch());
     if (!map.getLayer("pop-fill")) {
       map.addLayer({ id: "pop-fill", type: "fill", source: "pop", "source-layer": "areas",
-        paint: { "fill-color": popColor(), "fill-opacity": 0.6 } }, "clusters");
+        paint: { "fill-color": popColor(), "fill-opacity": 0.5 } }, "clusters");
       map.addLayer({ id: "pop-hatch", type: "fill", source: "pop", "source-layer": "areas",
         filter: ["==", ["get", "hd_clinics"], 0], paint: { "fill-pattern": "pop-hatch-image", "fill-opacity": 0.6 } }, "clusters");
       map.addLayer({ id: "pop-outline", type: "line", source: "pop", "source-layer": "areas",
-        paint: { "line-color": "#666272", "line-width": 0.6, "line-opacity": 0.65 } }, "clusters");
+        paint: { "line-color": "#5f6a75", "line-width": 0.6, "line-opacity": 0.65 } }, "clusters");
     }
     paintPopulation();
   }

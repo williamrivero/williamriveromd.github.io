@@ -23,6 +23,8 @@ def build(check=False):
     geometry=geo.get('geometry',geo)
     config={'totals':[counts['assistance' if k=='assist-local' else k]['records'] for k in KEYS],'points':points,'geometry':geometry}
     body=(ROOT/'tools/locator/landing.html').read_text()
+    import explainer_embed as XE
+    body=body.replace('<!--KC-XPL-->','<aside class="dm-xpl" aria-label="How Kidney Care Finder works"><p class="dm-xpl-k">Watch how it works</p>'+XE.embed('kidney-care','kc-explainer')+'</aside>')
     body+='<script id="kc-landing-data" type="application/json">'+json.dumps(config,separators=(',',':')).replace('</','<\\/')+'</script>'
     names=[]
     stale=False
