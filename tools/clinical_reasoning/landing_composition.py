@@ -1,6 +1,7 @@
 from tools.clinical_reasoning.evidence import QUESTION_TOTAL
 """RCM landing composition adapted to case settings, never geographic coverage."""
 import html,json
+import explainer_embed
 from .content import CASES
 from .visual_data import VISUALS
 E=html.escape
@@ -10,6 +11,11 @@ CATEGORIES=[
  ('transplant-pd','Transplant & PD','Interpret graft dysfunction and the changing course of PD peritonitis.',[7,8],7),
  ('transition','Transitional care','Turn counseling into a pathway with ownership, dates and a fallback.',[9],9),
 ]
+# "How to use Renal Rounds" cartoon explainer (Dec 6 2026, Dr. Rivero): thumbnail card in the hero under the meta line,
+# opening the shared video lightbox (explainer_embed.py). The hero is dark in every theme, so the card gets a dark-glass look here.
+EXPLAINER=('<style id="rl-xpl-css">.rl-xpl{margin:18px 0 0}.rl-xpl .xpl{margin:0;--xpl-bg:#ffffff0a;--xpl-bd:#a7d8d335;--xpl-tx:#bed0dc;box-shadow:none}'
+ '.rl-xpl .xpl-t,html[data-theme~="dark"] .rl-xpl .xpl-t{color:#aedfd1}</style><div class="rl-xpl">'
+ + explainer_embed.embed("renal-rounds","renal-rounds-explainer") + '</div>')
 CATEGORY_BY_SLUG={CASES[i]['slug']:key for key,_,_,indices,_ in CATEGORIES for i in indices}
 def hero():
  key,label,desc,indices,featured=CATEGORIES[0];c=CASES[featured];v=VISUALS[featured]
@@ -17,7 +23,7 @@ def hero():
  return f'''<div class="rl-copy"><span class="rl-eyebrow">BROADEN · PHILIPPINE NEPHROLOGY PRACTICE</span><h1 style="font-size:var(--rr-title-size)!important;line-height:1.04!important"><span class="rl-title-word">Renal</span> <em class="rl-title-word">Rounds</em></h1>
 <div class="rl-explorer" aria-label="Explore case settings"><div class="rl-reel"><span class="rl-eyebrow">ON ROUNDS</span><strong id="rl-category">{E(label)}</strong><span id="rl-description">{E(desc)}</span></div><div class="rl-controls rr-js-only"><button id="rl-prev" aria-label="Previous case setting">↑</button><button id="rl-next" aria-label="Next case setting">↓</button><button id="rl-pause" aria-pressed="false">Pause</button><span class="rl-progress" aria-hidden="true"><i></i></span></div></div>
 <a id="rl-selected-link" class="rl-selected-link" href="/clinical-reasoning/{c['slug']}">Open the featured case →</a>
-<p class="rl-intro">A patient. New information. Your next decision.<br>Practice the uncertainty of everyday nephrology rounds.</p><div class="rl-actions"><a class="rl-primary" href="#cases">Choose a case</a><a href="#how">How it works</a></div><p class="rl-free hero-meta">12 fictional cases · {QUESTION_TOTAL} questions · Free, no account</p></div>
+<p class="rl-intro">A patient. New information. Your next decision.<br>Practice the uncertainty of everyday nephrology rounds.</p><div class="rl-actions"><a class="rl-primary" href="#cases">Choose a case</a><a href="#how">How it works</a></div><p class="rl-free hero-meta">12 fictional cases · {QUESTION_TOTAL} questions · Free, no account</p>{EXPLAINER}</div>
 <div class="rl-board" aria-label="Featured fictional case snapshot"><div class="rl-board-top"><span>THE ROUNDS BOARD</span><span id="rl-board-setting">{E(label)}</span></div><h2 id="rl-board-title">{E(c['title'])}</h2><div class="rl-facts">{''.join('<div><span>'+E(a)+'</span><strong>'+E(b)+'</strong></div>' for a,b in v['facts'])}</div><div class="rl-path" aria-label="Case learning sequence"><span>Read the update</span><b aria-hidden="true">→</b><span>1–2 questions</span><b aria-hidden="true">→</b><span>Reassess</span></div><p class="rl-board-note">Fictional observations for discussion. Open the case for the full clinical context, images, algorithm and sources.</p></div><p class="rl-announcement" aria-live="polite" id="rl-status"></p><script id="rl-data" type="application/json">{json.dumps(data,ensure_ascii=False)}</script>'''
 
 def counts_and_roles():
