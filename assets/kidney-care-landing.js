@@ -46,4 +46,4 @@ function layout(){W=scene.clientWidth;H=scene.clientHeight;if(!W||!H)return;cons
 root.addEventListener('rcm-service-change',e=>{active=e.detail.index;root.querySelector('.dm-map-service').textContent=e.detail.name.toUpperCase();update()});new ResizeObserver(layout).observe(scene);layout();})();
 
 /* Shared RCM hero light and particle enhancement. */
-(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=1";s.dataset.rcmHeroEffects="";document.head.append(s);})();
+(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=2";s.dataset.rcmHeroEffects="";document.head.append(s);})();

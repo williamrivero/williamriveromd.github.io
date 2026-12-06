@@ -4,7 +4,7 @@
   if (window.rcmHeroEffects) return;
   window.rcmHeroEffects = true;
   const style = document.createElement('link');
-  style.rel = 'stylesheet'; style.href = '/assets/rcm-hero-effects.css?v=1';
+  style.rel = 'stylesheet'; style.href = '/assets/rcm-hero-effects.css?v=2';
   document.head.append(style);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -32,16 +32,31 @@
     const canvas = document.createElement('canvas');
     canvas.className = 'rcm-fx-particles'; canvas.setAttribute('aria-hidden', 'true');
     const ctx = canvas.getContext('2d');
+    const sprites = new Map();
+    function softParticle(color) {
+      if (sprites.has(color)) return sprites.get(color);
+      const sprite = document.createElement('canvas');
+      sprite.width = sprite.height = 32;
+      const paint = sprite.getContext('2d');
+      const core = paint.createRadialGradient(16, 16, 0, 16, 16, 16);
+      core.addColorStop(0, color);
+      core.addColorStop(.18, color);
+      core.addColorStop(1, 'transparent');
+      paint.fillStyle = core;
+      paint.fillRect(0, 0, 32, 32);
+      sprites.set(color, sprite);
+      return sprite;
+    }
     if (visual && ctx) { visual.classList.add('rcm-fx-visual'); visual.append(canvas); }
     const low = () => reduced.matches || ['dim', 'epaper'].includes(document.documentElement.dataset.shade) || document.documentElement.dataset.motion === 'off' || navigator.connection?.saveData;
     const enabled = () => !paused && !low() && visible && !document.hidden;
     function resize() {
       if (!visual || !ctx) return;
       const rect = visual.getBoundingClientRect(); width = rect.width; height = rect.height;
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, width * dpr); canvas.height = Math.max(1, height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      particles = []; sampled = false;
+      particles = []; sampled = false; sprites.clear();
       source?.style.removeProperty('opacity'); source = null;
       // Only dissolve editorial imagery, never logos, geographic evidence, or text.
       const img = visual.querySelector('#gl-image, .rca-visual img:not([src*="brand"]):not([src*="logo"]), .hl-paper img');
@@ -55,14 +70,14 @@
             const i = (y * 72 + x) * 4;
             if (data[i + 3] < 80) continue;
             particles.push({x:box.left-rect.left+x/72*box.width,y:box.top-rect.top+y/48*box.height,
-              color:`rgb(${data[i]},${data[i+1]},${data[i+2]})`,seed:Math.random()*Math.PI*2,size:Math.max(1.2,box.width/100)});
+              color:`rgb(${data[i]},${data[i+1]},${data[i+2]})`,seed:Math.random()*Math.PI*2,size:Math.min(2,Math.max(.75,box.width/220))});
           }
           source = img; sampled = true;
         } catch (_) { /* Cross-origin images keep their native presentation. */ }
       }
       if (!sampled) for (let i = 0; i < 100; i++) {
         const angle = i / 100 * Math.PI * 2;
-        particles.push({x:width/2+Math.cos(angle)*width*.45,y:height/2+Math.sin(angle)*height*.42,color:i%4?'#8edbd0':'#f0ca85',seed:angle,size:1.3});
+        particles.push({x:width/2+Math.cos(angle)*width*.45,y:height/2+Math.sin(angle)*height*.42,color:i%4?'#8edbd0':'#f0ca85',seed:angle,size:.8});
       }
     }
     function draw(time) {
@@ -78,7 +93,9 @@
         const x = p.x + Math.cos(p.seed+time*.0004)*drift;
         const y = p.y + Math.sin(p.seed+time*.0003)*drift;
         ctx.globalAlpha = sampled ? blend*.9 : .15+blend*.65;
-        ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(x,y,p.size,0,Math.PI*2); ctx.fill();
+        // Cached radial sprites give a small luminous core a smooth, feathered edge.
+        const radius = p.size * 1.65;
+        ctx.drawImage(softParticle(p.color),x-radius,y-radius,radius*2,radius*2);
       });
       if (target || blend > .005) frame=requestAnimationFrame(draw);
       else { source?.style.removeProperty('opacity'); ctx.clearRect(0,0,width,height); }

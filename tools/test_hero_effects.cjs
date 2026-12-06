@@ -5,7 +5,7 @@ function run({reduced=false,shade='',sample=true}={}) {
   constructor(){this.children=[];this.events={};this.attrs={};this.style={removeProperty(k){delete this[k]}};this.dataset={};this.classList={values:new Set(),add(x){this.values.add(x)},toggle(x,b){b?this.values.add(x):this.values.delete(x)}};elements.push(this)}
   append(e){this.children.push(e)} prepend(e){this.children.unshift(e)} setAttribute(k,v){this.attrs[k]=v}
   addEventListener(k,f){this.events[k]=f} getBoundingClientRect(){return {width:400,height:300,left:0,top:0}}
-  getContext(){return {setTransform(){},clearRect(){},drawImage(){},getImageData(){return {data:new Uint8Array(72*48*4).fill(255)}},beginPath(){},arc(){},fill(){}}}
+  getContext(){return {setTransform(){},clearRect(){},drawImage:(...args)=>{(this.draws ||= []).push(args)},createRadialGradient:()=>({addColorStop:(...args)=>{(this.stops ||= []).push(args)}}),fillRect(){},getImageData(){return {data:new Uint8Array(72*48*4).fill(255)}},beginPath(){},arc(){},fill(){}}}
  }
  const hero=new El(),visual=new El(),img=new El(); img.complete=true;img.naturalWidth=1200;img.currentSrc='/images/editorial.webp';
  hero.querySelector=()=>visual;visual.querySelector=()=>sample?img:null;
@@ -19,6 +19,9 @@ function run({reduced=false,shade='',sample=true}={}) {
 }
 let a=run();assert.equal(a.button.textContent,'Pause hero effects');
 a.visual.events.pointerenter();a.tick();assert.ok(+a.img.style.opacity<1,'hover converts artwork');assert.ok(a.raf.size>0);
+const particleCanvas=a.visual.children.find(e=>e.className==='rcm-fx-particles');
+assert.ok(particleCanvas.draws.every(args=>args[3]<=6.6),'smaller particle footprint');
+assert.deepEqual(particleCanvas.draws[0][0].stops.map(s=>s[0]),[0,.18,1],'smooth radial core and edge');
 a.button.events.click();assert.equal(a.raf.size,0);assert.equal(a.img.style.opacity,undefined);assert.equal(a.button.attrs['aria-pressed'],'true');
 a.button.events.click();a.tick();assert.ok(a.raf.size>0);
 a.visual.events.pointerleave();for(let i=0;i<100;i++)a.tick(32+i*16);assert.equal(a.raf.size,0);assert.equal(a.img.style.opacity,undefined);
