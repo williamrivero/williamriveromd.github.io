@@ -1632,3 +1632,28 @@ html[data-shade=epaper] #lc-app{--lc-panel:#fff;--lc-hair:#555;--lc-head:#000}
 html[data-theme~=dark] .lc-plan .dm-role-eyebrow{color:#7fd6c9}
 html[data-theme~=dark] .lc-plan .dm-scenario-tag{color:#f2c36b}
 html[data-shade=epaper] .lc-plan .dm-role-eyebrow,html[data-shade=epaper] .lc-plan .dm-scenario-tag{color:#000}
+
+/* Explainer card in the map page hero (Dec 6 2026) */
+.lc-page-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px 40px}
+.lc-ph-xpl{width:min(440px,42vw)}
+.lc-ph-k{margin:0 0 8px!important;font:700 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9fd8d4!important}
+.lc-page-hero .lc-ph-xpl .xpl{--xpl-bg:#0b1a28cc;--xpl-bd:#ffffff26;--xpl-tx:#c3d0dc;--xpl-ac:#0e6a70!important;margin:0;max-width:none;box-shadow:0 12px 32px #0005}
+.lc-page-hero .lc-ph-xpl .xpl-t{color:#e9f4f3}
+.lc-page-hero .lc-ph-xpl .xpl-tr{display:none}
+.lc-page-hero .lc-ph-xpl .xpl-share{background:#ffffff1a;border:1px solid #ffffff33;color:#fff!important}
+.lc-page-hero .lc-ph-xpl a.xpl-thumb{font-size:inherit}
+@media(max-width:760px){.lc-page-hero{grid-template-columns:1fr}.lc-ph-xpl{width:auto;max-width:440px}}
+@media print{.lc-ph-xpl{display:none}}
+/* Facility card header band in the map hero colors (Dec 6 2026) */
+#lc-app .lc-panel-header{background:linear-gradient(115deg,#10283d,#102f35)!important;border-bottom:3px solid var(--lc-type-color,#1a6b72);color:#edf9f7}
+html[data-theme~=dark] #lc-app .lc-panel-header{background:linear-gradient(115deg,#0b1c2b,#0b2428)!important;border-bottom-color:#2c4a55}
+#lc-app .lc-panel-header .lc-cn{color:#fff!important}
+#lc-app .lc-panel-header .lc-locality{color:#c1d4dd!important}
+#lc-app .lc-panel-header .lc-badges>span{background:#ffffff14!important;border-color:#ffffff59!important;color:#e9f4f3!important}
+#lc-app .lc-panel-header .lc-btn{background:#ffffff12!important;border-color:#ffffff55!important;color:#fff!important}
+#lc-app .lc-panel-header .lc-btn:hover{background:#ffffff26!important}
+#lc-app .lc-panel-header .lc-btn:focus-visible{outline:3px solid #e8c15a;outline-offset:2px}
+#lc-app .lc-panel-header .lc-favorite[aria-pressed=true]{color:#f2c94c!important;border-color:#f2c94c!important}
+#lc-app .lc-panel-header .lc-marker-icon{filter:drop-shadow(0 0 1.5px #ffffffb3)}
+html[data-shade=epaper] #lc-app .lc-panel-header{background:#fff!important;color:#000;border-bottom:2px solid #000}
+html[data-shade=epaper] #lc-app .lc-panel-header :is(.lc-cn,.lc-locality,.lc-btn,.lc-badges>span){color:#000!important;background:#fff!important;border-color:#000!important}
