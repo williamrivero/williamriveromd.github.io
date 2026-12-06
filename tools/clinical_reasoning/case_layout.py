@@ -41,7 +41,8 @@ def render(c,i,shell,reference,decision_resources,access_discussion):
         if initial:
             q.append(question('Interpret the presentation',primer,primer_options,primer_best,number,'primer',opened=True));number+=1
         q.append(question(heading,prompt,options,best,number,'decision-'+str(j),decision_resources(i,j),opened=initial));number+=1
-        groups.append(f'<section class="section rr-development" id="development-{j+1}" data-question-count="{len(q)}"><span class="rr-kicker">{label} · {j+1}</span><h2>{E(title)}</h2><p class="rr-case-update">{E(update)}</p>'+''.join(q)+'</section>')
+        visual=f'<details class="rr-inline-visual"><summary>Reveal this development’s case image</summary><figure><img src="/images/clinical-reasoning/{c["slug"]}-development-{j+1}.svg" alt="Clinical snapshot of development {j+1}; the same observations are given above." loading="lazy"><figcaption><p class="fig-desc">Fictional case observations available at this development. Later results are not included.</p></figcaption></figure></details>'
+        groups.append(f'<section class="section rr-development" id="development-{j+1}" data-question-count="{len(q)}"><span class="rr-kicker">{label} · {j+1}</span><h2>{E(title)}</h2><p class="rr-case-update">{E(update)}</p>'+visual+''.join(q)+'</section>')
     citations=' '.join(f'<a class="rr-cite" href="#ref-{n+1}">[{n+1}]</a>' for n in range(len(c['sources'])))
     refs=''.join(reference(key).replace('<li>',f'<li id="ref-{n+1}">',1) for n,key in enumerate(c['sources']))
     resource_links=''.join(f'<li><a href="{RES[k][1]}">{E(RES[k][2])}</a></li>' for k in c['links'])

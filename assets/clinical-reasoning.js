@@ -43,7 +43,7 @@
   if (restart) restart.addEventListener('click', function () { steps.forEach(function (step, i) { step.open = i < 2; step.querySelectorAll('input').forEach(function (input) { input.checked = false; }); step.querySelector('.rr-answer').hidden = true; step.querySelector('.rr-feedback').hidden = true; }); document.getElementById('rr-reading-status').textContent = 'Case restarted. Your choices have been cleared.'; steps[0].querySelector('summary').focus(); });
   var print = document.getElementById('rr-print');
   var printState;
-  var printDetails = Array.from(document.querySelectorAll('.rr-step,.ref-acc,.rr-resources,.glossary-acc,.hero-abstract'));
+  var printDetails = Array.from(document.querySelectorAll('.rr-step,.ref-acc,.rr-resources,.glossary-acc,.hero-abstract,.rr-inline-visual'));
   window.addEventListener('beforeprint', function () { printState = printDetails.map(function (step) { var state = step.open; step.open = true; return state; }); });
   window.addEventListener('afterprint', function () { if (printState) printDetails.forEach(function (step, i) { step.open = printState[i]; }); });
   if (print) print.addEventListener('click', function () { window.print(); });
