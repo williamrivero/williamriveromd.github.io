@@ -1,6 +1,6 @@
 # Kasama — design
 
-Date: December 6, 2026 · Status: awaiting Dr. Rivero's approval · Home: Renal Arcade (`/kasama/`)
+Date: December 6, 2026 · Status: story text and learning notes signed off by Dr. Rivero and published December 6, 2026 · Home: Renal Arcade (`/kasama/`)
 
 ## Intent
 
