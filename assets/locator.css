@@ -1459,3 +1459,26 @@ html:has(#lc-app) #rc-appearance:not([hidden]){visibility:visible!important;poin
 .lc-info-preview.has-overflow:not(.is-expanded) .lc-preview-body{mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
 
 .lc-preview-heading h2{margin:0;font:inherit;color:inherit}
+/* Place search (streets and landmarks) and the Hotels & landmarks layer: assets/locator-places.js */
+.lc-place-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;margin:0;padding:4px 0;list-style:none;max-height:min(60vh,360px);overflow:auto;background:var(--white,#fff);color:var(--text);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 28px rgba(15,21,32,.18)}
+.lc-place-head{padding:6px 12px 4px;font:700 11.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted,#5a6577)}
+.lc-place-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;cursor:pointer}
+.lc-place-opt[aria-selected=true],.lc-place-opt:hover{background:color-mix(in srgb,var(--teal,#1a6b72) 12%,transparent)}
+.lc-place-opt i{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font:700 11px/1 Inter,system-ui,sans-serif;font-style:normal}
+.lc-place-opt span{display:flex;flex-direction:column;min-width:0}
+.lc-place-opt b{font-weight:600;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.lc-place-opt small{font-size:13px;line-height:1.35;color:var(--text-muted,#4a5568);overflow-wrap:anywhere}
+.lc-place-pop b{display:block;font-size:14px;line-height:1.3;margin-bottom:2px}
+.lc-place-pop p{margin:4px 0 0;font-size:13px;line-height:1.4}
+.lc-place-pop .lc-small{color:#4a5568}
+html[data-theme~="dark"] .lc-place-list{background:#1a2535;border-color:#2c3a4f;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+html[data-theme~="dark"] .lc-place-head,html[data-theme~="dark"] .lc-place-opt small{color:#b8c2d1}
+html[data-theme~="dark"] .lc-place-opt[aria-selected=true],html[data-theme~="dark"] .lc-place-opt:hover{background:rgba(143,211,216,.14)}
+html[data-shade="epaper"] .lc-place-opt i{background:#222!important}
+@media print{.lc-place-list{display:none}}
+.lc-lodging-card{color:var(--text);background:var(--card);min-height:64px;box-sizing:border-box;overflow-anchor:none}
+.lc-lodging-card:empty{display:none}
+.lc-lodging-card li{overflow-wrap:anywhere}
+.lc-lodging-card ul{padding-left:20px;font-size:14px;line-height:1.6;margin:0 0 6px}
+.lc-lodging-card .lc-small{color:var(--muted)}
+html[data-theme~="dark"] .lc-place-pop .lc-small{color:#b8c2d1}

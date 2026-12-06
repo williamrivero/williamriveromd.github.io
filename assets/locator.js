@@ -35,7 +35,7 @@
   // Hospital context: card callbacks keep optional context out of the core data.
   var cardCallbacks = [];
   var META = null, ZMETA = null, ALL = [], ZALL = [], EVERY = [], BYID = {}, today = todayIso();
-  var state = { q: "", region: "", prov: "", muni: "", sector: "", year: "", prec: "", here: null, nearMode: false,
+  var state = { q: "", region: "", prov: "", muni: "", sector: "", year: "", prec: "", here: null, hereLabel: null, nearMode: false,
                 areaOnly: true, results: [], selected: null, hd: true, kt: true, pd: true };
   var map = null, mapReady = false, mapLoading = false, lastFocus = null, panelBounds = null;
 
@@ -585,7 +585,7 @@
         setTypes(JOURNEYS[journey], true);
         ensureCard().catch(function() { /* Immediate actions remain available. */ });
         writeShowNow(); openList();
-        el.q.placeholder = journey === "travel" ? "Destination city" : "Search a city, province or clinic name";
+        el.q.placeholder = journey === "travel" ? "Destination city, street or landmark" : "Search a street, landmark, city or clinic";
         el.q.setAttribute("aria-label", el.q.placeholder);
         if (journey === "financial") { openHomeLookup(); Promise.resolve(loadType("assist-local")).then(function() { if (el.lookup && el.lookup.dataset.lookup) { var select = $("lc-home-city"); if (select && !select.value) select.innerHTML = '<option value="">Choose your city or municipality</option>' + homeLookup.map(function(row) { return '<option>' + esc(row.lgu) + '</option>'; }).join(""); } }); }
         else (journey === "dialysis" ? el.near : el.q).focus();
@@ -1034,7 +1034,7 @@
     if (normalizedQuery !== state.q) { normalizedQuery = state.q; normalizedTokens = expand(state.q).split(" ").filter(Boolean); }
     return normalizedTokens;
   }
-  function hasNamedSearch() { return !!(queryTokens().length || state.region || state.prov || state.muni); }
+  function hasNamedSearch() { return !!(queryTokens().length || state.hereLabel || state.region || state.prov || state.muni); }
   function mapViewLimited() { return !hasNamedSearch() && (state.areaOnly || phoneMq.matches); }
   var searchNarrow = null;
   function compute(prefiltered) {
@@ -1211,13 +1211,13 @@
     if (state.q) parts.push("matching “" + state.q + "”");
     if (state.muni) parts.push("in " + state.muni); else if (state.prov) parts.push("in " + state.prov); else if (state.region) parts.push("in " + state.region);
     if (state.sector) parts.push(state.sector === "G" ? "government" : "private");
-    if (state.nearMode && state.here && !note) parts.push("within " + NEAR_KM + " km of you");
+    if (state.nearMode && state.here && !note) parts.push("within " + NEAR_KM + " km of " + (state.hereLabel || "you"));
     if (mapViewLimited()) parts.push("in the map view");
     var nz = res.filter(function (c) { return c.z; }).length, nc = res.length - nz;
     var head = num(nc) + (nc === 1 ? " clinic" : " clinics") +
       (nz ? " and Z Benefits: " + num(nz) + " facilities; some offer both" : "") + (parts.length ? " " + parts.join(", ") : "");
     var unmapped = res.filter(function(c) { return !located(c); }).length;
-    var countText = num(res.length) + (res.length === 1 ? " center" : " centers") + (queryTokens().length ? " matching your search" : hasNamedSearch() ? " in the selected area" : " in this view") + (unmapped ? " · " + num(unmapped) + " not on map" : "");
+    var countText = num(res.length) + (res.length === 1 ? " center" : " centers") + (queryTokens().length ? " matching your search" : state.hereLabel ? " within " + NEAR_KM + " km of " + state.hereLabel : hasNamedSearch() ? " in the selected area" : " in this view") + (unmapped ? " · " + num(unmapped) + " not on map" : "");
     if (state.hd) {
       var inquiryCount = res.filter(isHdInquiry).length;
       if (inquiryCount) countText += " · " + num(res.filter(function(c) { return services(c).indexOf("hd") >= 0; }).length) + " listed HD · " + num(inquiryCount) + (inquiryCount === 1 ? " Level 3 hospital inquiry (HD unconfirmed)" : " Level 3 hospital inquiries (HD unconfirmed)");
@@ -1551,7 +1551,7 @@
       (opts.paintFirst ? [] : c._optional || []).filter(function(record) { return state[record._type] && (c._type ? state[c._type] : state.hd || c.z); }).forEach(function(record) { el.card.insertAdjacentHTML("beforeend", '<section class="lc-grp">' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace('id="lc-cn"', '') + '</section>'); });
       // Transport layer: card extension; data is requested only after opt-in.
       // Put asynchronous viewports after all stable content and before provenance.
-      el.card.insertAdjacentHTML("beforeend", (faEnabled ? '<div class="lc-fa-slot"></div>' : '') + '<div class="lc-grp lc-transport-card"></div>');
+      el.card.insertAdjacentHTML("beforeend", (faEnabled ? '<div class="lc-fa-slot"></div>' : '') + '<div class="lc-grp lc-transport-card"></div>' + (CFG.places ? '<div class="lc-grp lc-lodging-card"></div>' : ''));
       el.card.insertAdjacentHTML("beforeend", expandedControls());
       var template = document.createElement("template");
       template.innerHTML = el.card.innerHTML;
@@ -1891,7 +1891,13 @@
   window.RCMLocator = { isServiceSelected: function(type) { return allowedTypes().indexOf(type) >= 0 && !!state[type]; }, financialAssistance: CFG.financialAssistance === true, map: function () { return map; }, setOverlayCredit: setOverlayCredit,
     // Hospital context extension; independent of map availability.
     onCard: function (fn) { cardCallbacks.push(fn); if (state.selected && BYID[state.selected]) fn(BYID[state.selected]); },
-    onLayers: function (fn) { overlayCallbacks.push(fn); if (map && mapReady) { fn(map); topLayers(); } } };
+    onLayers: function (fn) { overlayCallbacks.push(fn); if (map && mapReady) { fn(map); topLayers(); } },
+    // Place search (locator-places.js): list centers by distance from a chosen street or landmark, like Near me.
+    nearPlace: function (p) {
+      if (state.selected) closeCard();
+      state.q = ""; normalizedQuery = null; state.here = {x:p.x, y:p.y}; state.hereLabel = p.label; state.nearMode = true;
+      el.q.value = p.label; syncSearchClear(); el.near.setAttribute("aria-pressed", "false"); setMe(null); update();
+    } };
 
   var populationModule = window.RCMLocatorPopulation ? window.RCMLocatorPopulation(populationContext) : null, populationLoading = null;
   function populationContext() { return {$, popRanges, popMode, popOn, map, esc, isDark, setLayerFilter, CFG}; }
@@ -2317,12 +2323,14 @@
     el.q.addEventListener("input", function () {
       syncSearchClear();
       clearTimeout(qT);
+      if (state.hereLabel) { state.hereLabel = null; state.here = null; state.nearMode = false; }
       qT = setTimeout(function () { state.q = el.q.value.trim(); loadIndexes(); if (state.selected) closeCard(); update(); }, 150);
     });
     if (el.clearSearch) el.clearSearch.addEventListener("click", function() {
       clearTimeout(qT); qT = null;
       if (state.selected) closeCard();
       state.q = ""; el.q.value = ""; syncSearchClear();
+      if (state.hereLabel) { state.hereLabel = null; state.here = null; state.nearMode = false; }
       update(); el.q.focus({preventScroll:true});
     });
     syncSearchClear();
@@ -2340,10 +2348,11 @@
       if (!state.areaOnly) syncMap();
     });
     el.near.addEventListener("click", function () {
-      if (state.nearMode) {
+      if (state.nearMode && !state.hereLabel) {
         state.nearMode = false; state.here = null; el.near.setAttribute("aria-pressed", "false");
         setMe(null); update(); return;
       }
+      if (state.hereLabel) { state.hereLabel = null; window.dispatchEvent(new CustomEvent("rcm:locator-place-cleared")); }
       nearMe();
     });
     el.clear.addEventListener("click", clearAll);
@@ -2450,7 +2459,7 @@
     el.q.value = ""; el.region.value = ""; el.sector.value = ""; el.year.value = ""; el.prec.value = "";
     el.prov.value = ""; el.muni.value = "";
     state.q = state.region = state.prov = state.muni = state.sector = state.year = state.prec = "";
-    state.nearMode = false; state.here = null; el.near.setAttribute("aria-pressed", "false"); setMe(null);
+    state.nearMode = false; state.here = null; state.hereLabel = null; el.near.setAttribute("aria-pressed", "false"); setMe(null); window.dispatchEvent(new CustomEvent("rcm:locator-place-cleared"));
     writeShow();
     [el.hd, el.zkt, el.zpd].forEach(function (b) { if (b) b.setAttribute("aria-pressed", "true"); });
     refreshSelects();
