@@ -350,12 +350,12 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
       </div></details>
     </div>
     </div>
-<div class="lc-layer-heading"><h2>Layers</h2><p class="lc-small">Switch to satellite or 3D buildings, or add transport, places to stay, landmarks and everyday services, travel-time or population context to the map. Turn layers on or off independently of your service filters.</p></div>
+<div class="lc-layer-heading"><h2>Layers</h2><p class="lc-small">Add context to the map. Layers never change your results.</p></div>
 <div class="lc-layers" id="lc-layers">
       <div id="lc-marker-layers"></div><div id="lc-kidney-layers"></div>
       <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
       <div id="lc-view-layers"></div><div id="lc-transport-layers"></div><div id="lc-places-layers"></div><div id="lc-hazard-layers"></div><div id="lc-population-layers"></div></div>
-      <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
+      <details class="lc-key-fold" id="lc-key-fold"><summary>Marker key</summary><div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div></details>
     </div>
     <div class="lc-filter-actions"><button type="button" class="lc-btn" id="lc-clear">Reset</button><button type="button" class="lc-btn lc-primary" id="lc-apply">Show results</button></div>
   </aside>
