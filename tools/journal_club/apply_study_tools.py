@@ -486,8 +486,11 @@ def process_landing(s, a):
         s = HEAD_RE.sub("", s)
     if not keep_tail:
         s = TAIL_RE.sub("", s)
-    s = re.sub(r"<!-- JC-SEARCH-HERO-START -->.*?<!-- JC-SEARCH-HERO-END -->\n?", "", s, flags=re.S)
-    s = s.replace('<div class="w-stats">', HERO_FIELD + "\n" + '<div class="w-stats">', 1)
+    if '<!-- JC-COMPOSITION-START -->' in s:
+        s = re.sub(r"<!-- JC-SEARCH-HERO-START -->.*?<!-- JC-SEARCH-HERO-END -->", lambda _: HERO_FIELD, s, count=1, flags=re.S)
+    else:
+        s = re.sub(r"<!-- JC-SEARCH-HERO-START -->.*?<!-- JC-SEARCH-HERO-END -->\n?", "", s, flags=re.S)
+        s = s.replace('<div class="w-stats">', HERO_FIELD + "\n" + '<div class="w-stats">', 1)
     if not keep_head:
         # before finalize.py's hero style (it re-appends that block at the end of <head>), so neither tool churns the other
         anchor = '<style id="jc-hero-css">' if '<style id="jc-hero-css">' in s else "</head>"

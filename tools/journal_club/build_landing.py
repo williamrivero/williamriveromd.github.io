@@ -18,6 +18,7 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
+from landing_composition import render as render_composition
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "journal-club" / "index.html"
@@ -365,6 +366,7 @@ def main() -> int:
         s = s.replace('<style id="jc-order-css">', CSS + '\n<style id="jc-order-css">', 1)
     else:
         s = s.replace("</head>", CSS + "\n</head>", 1)
+    s = render_composition(s, tiles, TOPICS)
     others = [t for t in tiles if t["topic"] == OTHER[0]]
     if others:
         print("build_landing: categories filed under Other:", sorted({text(t["cat"]) for t in others}))

@@ -405,6 +405,11 @@ html[data-theme~="dark"] .jw-c0{color:#c4b5fd;} html[data-theme~="dark"] .jw-c1{
 @media (prefers-reduced-motion:reduce){.jw-w,.jw-i{animation:none!important;opacity:.09;}}
 @media (max-width:600px){.w-hero.jc-anim .in{padding:30px 16px 24px;}}
 </style>
+<!-- JC-COMPOSITION-ASSETS -->
+<link rel="stylesheet" href="/assets/journal-landing.css?v=56ebc5ed71">
+<script defer src="/assets/journal-landing.js?v=7820dc924f"></script>
+<script defer src="/assets/rcm-hero-effects.js?v=2bfd84e57b"></script>
+<!-- /JC-COMPOSITION-ASSETS -->
 </head>
 <body>
 <header class="site-header">
@@ -412,17 +417,53 @@ html[data-theme~="dark"] .jw-c0{color:#c4b5fd;} html[data-theme~="dark"] .jw-c1{
   <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/normal-kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators.html">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.fb6d50ff01.js"></script>
 </header>
 
-<section class="w-hero jc-anim">
-  <div class="hx-wash" aria-hidden="true"></div>
-  <div class="jc-float" aria-hidden="true"></div><div class="in">
-<span class="w-tag">Broaden · Journal Club</span>
-<h1>Journal <em>Club</em></h1>
-<p class="w-lead hero-tagline">Careful readings of new kidney research: what each study found, how far to trust it, and what it changes for patients and clinicians in the Philippines. Learn to appraise any study yourself before you use it in practice.</p>
+<!-- JC-COMPOSITION-START -->
+<section class="jl-hero" aria-labelledby="jl-title">
+ <div class="jl-grid">
+  <div class="jl-copy">
+   <p class="jl-eyebrow">Broaden · Journal Club</p>
+   <h1 id="jl-title">Read the evidence.<br><em>Make your own judgment.</em></h1>
+   <div class="jl-reel">
+    <div class="jl-reel-top"><span>Explore <span id="jl-position">01 / 09</span></span>
+     <div class="jl-controls" hidden><button id="jl-prev" aria-label="Previous topic">‹</button><button id="jl-pause" aria-label="Pause topic rotation" aria-pressed="false">Ⅱ</button><button id="jl-next" aria-label="Next topic">›</button></div>
+    </div>
+    <h2 id="jl-topic">Dialysis</h2>
+    <a class="jl-topic-link" id="jl-topic-link" href="#latest" data-jl-topic="dialysis">Browse Dialysis →</a>
+   </div>
+   <p class="jl-desc hero-tagline">What did the study find? How far can we trust it? Read kidney research closely, then consider what it means for care in the Philippines.</p>
+   <div class="jl-actions"><a class="jl-button jl-primary" href="#latest" data-jl-topic="">Browse all appraisals</a><a class="jl-button" href="#appraise">Appraise it yourself</a></div>
+   <p class="jl-free hero-meta">Free · Physician-written · Read, question, discuss</p>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
-<!-- JC-SEARCH-HERO-START --><button type="button" class="jcs-field" data-jc-search aria-label="Search the Journal Club"><svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Search every appraisal</span><kbd>/</kbd></button><!-- JC-SEARCH-HERO-END -->
-<div class="w-stats"><span class="w-stat"><b>32</b> appraisals</span><span class="w-stat">New entries every month</span><span class="w-stat">Free · physician-written</span></div>
-
-<!-- JC-EXPLAINER-START -->
+   <span id="jl-status" class="jcl-vh" role="status"></span>
+  </div>
+  <aside class="jl-visual" aria-label="A starting point for your reading">
+   <div class="jl-paper-top"><span>On the reading desk</span><span id="jl-paper-topic">Dialysis</span></div>
+   <h2 id="jl-paper-title">Cefazolin for MSSA bacteremia: SNAP</h2>
+   <p class="jl-preview-meta" id="jl-paper-meta">December 4, 2026 · Randomized trial</p>
+   <div class="jl-reading"><span>01</span><span><b>Read the paper</b>Start with the question and study design.</span></div>
+   <div class="jl-reading"><span>02</span><span><b>Make your own call</b>Consider the results, limitations, and certainty.</span></div>
+   <div class="jl-reading"><span>03</span><span><b>Compare and discuss</b>Then read our appraisal and its Philippine context.</span></div>
+   <a class="jl-button" id="jl-paper-link" href="/journal-club/cefazolin-mssa-bacteremia-snap">Open this appraisal →</a>
+  </aside>
+ </div>
+</section>
+<section class="jl-section" aria-label="Explore the appraisal collection">
+ <div class="jl-counts">
+  <a class="jl-count" href="#latest" data-jl-topic="" aria-label="32 appraisals in the library"><strong aria-hidden="true">32</strong><span>Appraisals</span><small>Browse the full library →</small></a>
+  <a class="jl-count is-active" id="jl-topic-count" href="#latest" data-jl-topic="dialysis" aria-label="6 appraisals: Dialysis"><strong aria-hidden="true">6</strong><span>Dialysis</span><small>Explore this topic →</small></a>
+  <a class="jl-count" href="#verdicts" aria-label="5 verdict labels explained"><strong aria-hidden="true">5</strong><span>Verdict labels</span><small>Understand our judgments →</small></a>
+ </div>
+ <p class="jl-source">Appraisal totals are counted from the library below. The selected topic is part of the total; verdict labels describe our judgments, not the number of studies.</p>
+</section>
+<section class="jl-section" aria-labelledby="jl-scenarios-title">
+ <p class="jl-eyebrow">Start with a question</p><h2 id="jl-scenarios-title">A closer reading. A better discussion.</h2>
+ <div class="jl-scenarios">
+  <article class="jl-scenario"><h3>Preparing to present?</h3><p>Choose a paper, work through the appraisal checklist, and form a verdict before comparing it with ours.</p><a href="#appraise">Use the appraisal checklist →</a></article>
+  <article class="jl-scenario"><h3>Considering a change in practice?</h3><p>Find the topic, examine the outcomes and limitations, then read what the appraisal means for Philippine care.</p><a href="#latest" data-jl-topic="">Find a relevant appraisal →</a></article>
+  <article class="jl-scenario"><h3>Reading as a patient or care partner?</h3><p>Start with “In plain words.” Bring questions about the findings and your own care to your clinical team.</p><a href="#patients">Read the patient introduction →</a></article>
+ </div>
+</section>
+<div class="jl-section jl-support"><div><h2>Find a paper or a phrase</h2><!-- JC-SEARCH-HERO-START --><button type="button" class="jcs-field" data-jc-search aria-label="Search the Journal Club"><svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Search every appraisal</span><kbd>/</kbd></button><!-- JC-SEARCH-HERO-END --></div><div><!-- JC-EXPLAINER-START -->
 <style id="jx-css">.jx-wrap{margin:18px 0 0}.jx-wrap .xpl{margin:0}</style>
 <div class="jx-wrap">
 <style id="xpl-css">
@@ -505,8 +546,9 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 })();</script>
 <div class="xpl" id="jc-explainer" role="group" aria-label="Video: How to use the Journal Club" style="--xpl-ac:#4B3280;--xpl-ac-d:#c9b6ee"><a class="xpl-thumb" href="/watch/journal-club" data-xpl-src="/videos/journal-club/journal-club-explainer.mp4" data-xpl-title="How to use the Journal Club" aria-label="Play the video: How to use the Journal Club, 2 min 13 s"><img src="/videos/journal-club/journal-club-explainer.jpg" alt="" width="1280" height="720" decoding="async" fetchpriority="low"><span class="xpl-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="xpl-dur" aria-hidden="true">2:13</span></a><div class="xpl-cap"><span class="xpl-t">How to use the Journal Club</span><span class="xpl-s">Cartoon explainer &middot; 2 min 13 s</span><span class="xpl-acts"><button type="button" class="xpl-share" aria-label="Share this explainer video"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button></span></div><details class="xpl-tr"><summary>Read the transcript</summary><p>Welcome to the Journal Club at Renal Care Matters. Each month, we read new kidney research closely: what a study found, how far to trust it, and what it changes for care in the Philippines. It sits in the menu under Broaden, next to the Guides. The guides are the library; each appraisal is a dated reading of one study. The appraisals come first, newest at the top. Type a word in the search box, or pick a topic in the sidebar, and the list narrows to match. The sidebar also explains the five verdict labels, from Practice-changing to Evidence watch, with how many appraisals carry each. Tap a label to see only those. After the list comes the checklist, Appraise it yourself. Can I believe it? What did it show? Does it apply to my patient? And check your own biases before you read the results. For the background, open How this Journal Club works: why it exists, how it differs from the Guides, and how we keep it honest. Every appraisal opens with a box called Appraise it first. Open the paper from its link, and record your own verdict before you read ours. Pick a label, add your certainty and a reason if you like, and tap Save my verdict; it stays on this device. Then compare yours with ours. Disagreeing is fine; the reasons matter more than the label. Near the top, a visual abstract shows the study on one page. Tap it to see it full screen, with its abbreviations. Every appraisal follows the same order: bottom line, plain words, the question, the physiology, the results, how far to trust it, and what it means here at home. The buttons under the title jump to any part. Tap an underlined term for its meaning, select text to highlight it or add a note, or bookmark a section. Listen reads aloud, Focus mode hides everything but the text, and Search looks across every appraisal. At the end come questions for discussion, and What we changed on the site: the guides this study updated, marked planned or done, with the date. The Journal Club is for learning and discussion, never a replacement for your own doctor&#x27;s advice. Find it under Broaden, at Renal Care Matters dot com.</p></details></div>
 </div>
-<!-- JC-EXPLAINER-END -->
-</div></section>
+<!-- JC-EXPLAINER-END --></div></div>
+<script type="application/json" id="jl-data">[{"key": "dialysis", "label": "Dialysis", "count": 6, "title": "Cefazolin for MSSA bacteremia: SNAP", "meta": "December 4, 2026 · Randomized trial", "href": "/journal-club/cefazolin-mssa-bacteremia-snap"}, {"key": "glomerular", "label": "Glomerular disease", "count": 7, "title": "Iptacopan for C3 glomerulopathy: a real fall in proteinuria, and what APPEAR-C3G cannot yet promise", "meta": "Dec 5, 2026 · Randomized clinical trial", "href": "appear-c3g-iptacopan-c3-glomerulopathy.html"}, {"key": "ckd", "label": "CKD & diabetes", "count": 8, "title": "Guideline watch: the 2026 CKM guideline, read from the kidney side", "meta": "December 5, 2026 · Clinical practice guideline", "href": "ckm-guideline-2026-kidney.html"}, {"key": "bp", "label": "Blood pressure", "count": 2, "title": "Systolic below 120 in high-risk Chinese adults: the BPROAD and ESPRIT trials", "meta": "Dec 1, 2026 · Two randomized clinical trials", "href": "bproad-esprit-intensive-blood-pressure.html"}, {"key": "aki", "label": "AKI & critical care", "count": 3, "title": "Can a blood pressure cuff prevent contrast-associated AKI?", "meta": "Dec 1, 2026 · Systematic review and meta-analysis", "href": "ripc-contrast-aki-meta-analysis.html"}, {"key": "sodium", "label": "Sodium & water", "count": 2, "title": "Does correcting severe hyponatremia faster save lives?", "meta": "Dec 1, 2026 · Meta-analysis and rebuttal", "href": "hyponatremia-correction-rate-debate.html"}, {"key": "tests", "label": "Kidney function tests", "count": 2, "title": "Does a man's testosterone speed up kidney aging?", "meta": "Nov 30, 2026 · Population cohort", "href": "testosterone-measured-gfr-men.html"}, {"key": "transplant", "label": "Transplantation", "count": 1, "title": "A pig kidney as a bridge to a human kidney: what one patient can and cannot tell us", "meta": "Dec 1, 2026 · Case report · 1 patient", "href": "pig-kidney-xenotransplant-bridge.html"}, {"key": "genetics", "label": "Genetics", "count": 1, "title": "Whole-genome sequencing in congenital kidney anomalies: who is worth testing?", "meta": "Nov 30, 2026 · Genomic cohort", "href": "cakut-whole-genome-sequencing.html"}]</script>
+<!-- JC-COMPOSITION-END -->
 
 <main class="jc-main">
 
