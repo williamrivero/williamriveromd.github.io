@@ -210,6 +210,12 @@
     ".rsn-host .rsn-hub{grid-column:1/-1;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border-radius:14px;color:#fff;",
     "background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);animation:rcmCardIn .28s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 28ms)}",
     ".rsn-host .rsn-hub .rsn-nl:after{content:'New';margin-left:7px;padding:2px 7px;border-radius:999px;background:#e3c26a;color:#1f2a44;font:800 10px/1.3 " + F + ";letter-spacing:.04em;vertical-align:1px}",
+    ".rsn-host .rsn-hub .rsn-hh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex:1 1 100%;min-width:0;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent}",
+    ".rsn-host .rsn-hub .rsn-hh:focus-visible{outline:2px solid var(--g);outline-offset:4px;border-radius:10px}",
+    ".rsn-host .rsn-hub .rsn-hh .rsn-tx{flex:1 1 auto}",
+    ".rsn-host .rsn-hc2{flex:0 0 auto;width:18px;height:18px;opacity:.75;transition:transform .2s}",
+    ".rsn-host .rsn-hh[aria-expanded=true] .rsn-hc2{transform:rotate(180deg)}",
+    ".rsn-host .rsn-apps[hidden]{display:none}",
     ".rsn-host .rsn-apps{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}",
     ".rsn-host .rsn-apps a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0;border-radius:12px;color:#fff;text-decoration:none;font:600 12px/1.2 " + F + ";-webkit-tap-highlight-color:transparent;transition:background .15s,transform .15s}",
     ".rsn-host .rsn-apps a:hover{background:rgba(255,255,255,.09)}.rsn-host .rsn-apps a:active{transform:scale(.97)}.rsn-host .rsn-apps a:focus-visible{outline:2px solid var(--g);outline-offset:2px}",
@@ -762,8 +768,9 @@
         var hub = document.createElement("div");
         hub.className = "rsn-hub";
         hub.style.setProperty("--i", n++);
-        hub.innerHTML = '<span class="rsn-ic"><svg ' + SVG + '>' + d.icon + '</svg></span>' +
-          '<span class="rsn-tx"><span class="rsn-nl"></span><span class="rsn-nh"></span></span><div class="rsn-apps"></div>';
+        hub.innerHTML = '<button type="button" class="rsn-hh" aria-expanded="false"><span class="rsn-ic"><svg ' + SVG + '>' + d.icon + '</svg></span>' +
+          '<span class="rsn-tx"><span class="rsn-nl"></span><span class="rsn-nh"></span></span>' +
+          '<svg class="rsn-hc2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button><div class="rsn-apps" hidden></div>';
         hub.querySelector(".rsn-nl").textContent = d.label;
         hub.querySelector(".rsn-nh").textContent = d.hint;
         APPS.forEach(function (ap) {
@@ -773,6 +780,12 @@
           l.innerHTML = '<img width="48" height="48" loading="lazy" decoding="async" alt="" src="/brand/care-loop-v2/apps/' + ap[2] + '-64.png"><span></span>';
           l.querySelector("span").textContent = ap[0];
           hub.querySelector(".rsn-apps").appendChild(l);
+        });
+        var hh = hub.querySelector(".rsn-hh"), apd = hub.querySelector(".rsn-apps");   // folded until tapped (Dr. Rivero, Dec 6 2026)
+        hh.addEventListener("click", function () {
+          var on = apd.hidden;
+          apd.hidden = !on;
+          hh.setAttribute("aria-expanded", on ? "true" : "false");
         });
         grid.appendChild(hub);
         return;
