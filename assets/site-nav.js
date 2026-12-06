@@ -554,6 +554,57 @@
       "@media (prefers-reduced-motion:reduce){.rcm-fw{transition:none}}"
     ].join("");
   }
+  // Back-to-top on every lengthy page (Dr. Rivero, Dec 6 2026: "For all lengthy pages ... apply the floating widget to go
+  // back to the top of the page", reference /academy/). Pages that already ship the Academy-style .scroll-top-btn keep their
+  // own; any other page gets the same button here when it is at least 2.5 screens tall. It shows after 300 px of scrolling,
+  // like the Academy, and the stacking code below places it in the right-hand column (or the phone dock).
+  (function () {
+    var b = null, H = document.documentElement;
+    function longPage() { return (H.scrollHeight || 0) >= innerHeight * 2.5; }
+    function vis() { if (b) b.classList.toggle("visible", (window.pageYOffset || 0) > 300); }
+    function check() { if (b) { b.classList.toggle("rcm-btt-short", !longPage()); vis(); } }
+    function make() {
+      if (b || document.querySelector(".scroll-top-btn") || !document.body) return;
+      var s = document.createElement("style");
+      s.id = "rcm-btt-css";
+      s.textContent = ".scroll-top-btn.rcm-btt{position:fixed;bottom:80px;right:24px;width:44px;height:44px;border-radius:50%;" +
+        "background:#1f3864;color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;" +
+        "box-shadow:0 4px 16px rgba(0,0,0,.25);transition:transform .2s,box-shadow .2s,opacity .2s;z-index:9996;opacity:0;pointer-events:none}" +
+        ".scroll-top-btn.rcm-btt.visible{opacity:1;pointer-events:auto}" +
+        ".scroll-top-btn.rcm-btt.rcm-btt-short{display:none}" +
+        ".scroll-top-btn.rcm-btt:hover{background:#162848;transform:scale(1.1);box-shadow:0 6px 20px rgba(0,0,0,.35)}" +
+        ".scroll-top-btn.rcm-btt:focus-visible{outline:3px solid #e2c06a;outline-offset:2px}" +
+        ".scroll-top-btn.rcm-btt svg{width:18px;height:18px}" +
+        ".scroll-top-btn.rcm-btt .p-tip{position:absolute;right:54px;background:rgba(31,56,100,.92);color:#fff;font:500 12px/1.3 Manrope,system-ui,sans-serif;" +
+        "white-space:nowrap;padding:5px 10px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s}" +
+        ".scroll-top-btn.rcm-btt:hover .p-tip{opacity:1}" +
+        "html[data-theme~=dark] .scroll-top-btn.rcm-btt{background:#22375a;box-shadow:0 0 0 1px rgba(226,232,240,.45),0 4px 16px rgba(0,0,0,.4)}" +
+        "html[data-theme~=dark] .scroll-top-btn.rcm-btt:hover{background:#2b4570}" +
+        "@media (prefers-reduced-motion:reduce){.scroll-top-btn.rcm-btt{transition:none}.scroll-top-btn.rcm-btt:hover{transform:none}}" +
+        "@media print{.scroll-top-btn.rcm-btt{display:none!important}}";
+      document.head.appendChild(s);
+      b = document.createElement("button");
+      b.type = "button";
+      b.className = "scroll-top-btn rcm-btt no-print";
+      b.setAttribute("aria-label", "Back to top");
+      b.innerHTML = '<span class="p-tip">Back to top</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="18 15 12 9 6 15"/></svg>';
+      b.addEventListener("click", function () {
+        var smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+        var t = document.querySelector("h1") || document.body;   // keyboard users land at the page title
+        if (t && t !== document.body) { if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1"); try { t.focus({ preventScroll: true }); } catch (e) {} }
+      });
+      document.body.appendChild(b);
+      check();
+      var tk = false;
+      window.addEventListener("scroll", function () { if (tk) return; tk = true; requestAnimationFrame(function () { tk = false; vis(); }); }, { passive: true });
+      window.addEventListener("resize", check, { passive: true });
+    }
+    // registered before the stacking code's listeners, so the button exists (and has its size) when it is placed
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", make); else make();
+    window.addEventListener("load", function () { make(); check(); setTimeout(check, 1500); });
+  })();
   // tag the floating buttons and hide them while scrolling down (phones; the calculators' bottom pill everywhere)
   (function () {
     var FW = ".rcm-lf-solo,.float-controls,.float-controls-left,.print-btn,.dl-fab,.scroll-top-btn,.rcm-srch-fab,.rcn-fab,.rcf-fab,.sc-fab,.ckd-widget," +
