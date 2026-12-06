@@ -2538,3 +2538,34 @@
       '<a href="' + esc(CFG.sourceUrl) + '">PhilHealth’s list</a>.</p>';
   });
 })();
+
+/* Information previews stay readable before expanding, including without JavaScript. */
+(function(){
+  var reference=document.getElementById('lc-how-to'),cards=Array.from(document.querySelectorAll('.lc-info-preview'));
+  if(!reference||!cards.length)return;
+  var frame=0;
+  function measure(){
+    frame=0;
+    cards.forEach(function(card){
+      var body=card.querySelector('.lc-preview-body'),button=card.querySelector('.lc-preview-toggle');
+      var sameRow=Math.abs(reference.getBoundingClientRect().top-card.getBoundingClientRect().top)<8;
+      var cap=sameRow?Math.max(240,reference.getBoundingClientRect().height):360;
+      card.style.setProperty('--lc-preview-height',cap+'px');
+      card.classList.add('lc-preview-ready');
+      var natural=body.scrollHeight,heading=card.querySelector('.lc-preview-heading').getBoundingClientRect().height;
+      var overflow=natural>cap-heading-34;
+      card.classList.toggle('has-overflow',overflow);button.hidden=!overflow;
+      if(!overflow){card.classList.remove('is-expanded');button.setAttribute('aria-expanded','false');}
+      button.setAttribute('aria-label',(card.classList.contains('is-expanded')?'Show less ':'Show all ')+card.querySelector('h2').textContent+' information');
+    });
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(measure);}
+  cards.forEach(function(card){
+    var button=card.querySelector('.lc-preview-toggle'),body=card.querySelector('.lc-preview-body'),label=card.querySelector('h2').textContent;
+    function expand(on){card.classList.toggle('is-expanded',on);button.setAttribute('aria-expanded',String(on));button.setAttribute('aria-label',(on?'Show less ':'Show all ')+label+' information');}
+    button.addEventListener('click',function(){expand(!card.classList.contains('is-expanded'));});
+    body.addEventListener('focusin',function(){if(card.classList.contains('has-overflow'))expand(true);});
+    new MutationObserver(schedule).observe(body,{subtree:true,childList:true,characterData:true});
+  });
+  new ResizeObserver(schedule).observe(reference);window.addEventListener('resize',schedule);document.addEventListener('rc-textsizechange',schedule);reference.addEventListener('toggle',schedule);schedule();
+})();

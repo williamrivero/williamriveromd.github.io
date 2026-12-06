@@ -1442,3 +1442,20 @@ html[data-shade=epaper] .lc-page-hero{background:#fff;color:#111}html[data-shade
 body>.float-controls{position:fixed!important;z-index:100100!important;pointer-events:auto!important;visibility:visible!important}
 html:has(#lc-app) body>.float-controls.rcm-fw{opacity:1!important;pointer-events:auto!important;transform:none!important}
 html:has(#lc-app) #rc-appearance:not([hidden]){visibility:visible!important;pointer-events:auto!important}
+
+/* Show introductory text up to the explainer card's height; expand only overflow. */
+#lc-how-to{align-self:start}
+.lc-information .lc-info-preview{display:flex;flex-direction:column;align-self:start;min-width:0}
+.lc-information .lc-info-preview>.lc-preview-heading{flex:none;margin:0;padding:16px 18px;min-height:54px;border-bottom:1px solid var(--lc-edge);font-size:calc(16px * var(--rc-text-scale,1))!important;font-weight:750;line-height:1.35!important;letter-spacing:normal!important;color:var(--lc-ink)}
+.lc-information .lc-info-preview.lc-preview-ready:not(.is-expanded){height:var(--lc-preview-height,360px)}
+.lc-information .lc-info-preview>.lc-preview-body{margin:16px 18px;min-height:0}
+.lc-info-preview.lc-preview-ready:not(.is-expanded)>.lc-preview-body{overflow:hidden}
+.lc-info-preview .lc-checklist{margin-top:0;margin-bottom:0}
+.lc-information .lc-info-preview>.lc-preview-toggle{flex:none;align-self:center;display:grid;place-items:center;width:44px;height:44px;margin:0 auto 6px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--teal);cursor:pointer}
+.lc-information .lc-preview-toggle[hidden]{display:none}
+.lc-information .lc-preview-toggle:hover{background:var(--soft)}
+.lc-information .lc-preview-toggle:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.lc-preview-toggle svg{width:22px;height:22px}.lc-info-preview.is-expanded .lc-preview-toggle svg{transform:rotate(180deg)}
+.lc-info-preview.has-overflow:not(.is-expanded) .lc-preview-body{mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}
+
+.lc-preview-heading h2{margin:0;font:inherit;color:inherit}
