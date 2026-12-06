@@ -59,6 +59,11 @@ TILES_OPENFREEMAP = {
 }
 DRIVE_TIME_URL = "https://tiles.renalcarematters.com/ph-drivetime-2026-12-03.pmtiles"
 POPULATION_URL = "https://tiles.renalcarematters.com/ph-popcen2024-areas-2026-12-02.pmtiles"
+# Project NOAH hazard maps (ODbL), uploaded by tools/locator/r2_hazards.sh. HAZARDS_PREVIEW keeps the layer to
+# *.pages.dev, localhost and ?hz=1 until the file is confirmed live on the tile server; then set it to False.
+HAZARDS_URL = "https://tiles.renalcarematters.com/ph-noah-hazards-2026-12-06.pmtiles"
+HAZARDS_PREVIEW = True
+HAZARDS_SOURCE = {"name": "Flood & hazard zones: Project NOAH (UP NOAH Center)", "url": "https://noah.up.edu.ph/", "checked": "2026-12-06", "note": "ODbL. Flood (PAGASA), storm surge (PAGASA with UP NIGS) and landslide (UP NIGS) hazard maps, from the bettergovph/project-noah-hazard-maps PMTiles conversion, served from this site’s tile server. Modeled hazard, not live conditions."}
 STYLE_VERSION = "2026-12-03"
 BASEMAP_VERSION = "2026-12-02"  # must match VERSION in tools/locator/r2_basemap.sh
 TILES_R2 = {
@@ -148,7 +153,7 @@ def places_config():
             "names": f"/kidney-care/data/places/{pl}/manifest.json", "namesDir": f"/kidney-care/data/places/{pl}/"}
 
 
-def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None):
+def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None, hazards_js=None):
     zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
@@ -167,6 +172,8 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     places = places_config()
     if places and places_js:
         cfg["places"] = places
+    if hazards_js:
+        cfg["hazards"] = {"url": HAZARDS_URL, "preview": HAZARDS_PREVIEW}
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
     hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
     if len(hospital_data) != 1:
@@ -200,6 +207,8 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
         sources.append({"name": "PhilHealth Z Benefits contracted facilities", "url": z["source"], "as_of": z["as_of"], "checked": z["checked"]})
     sources.append({"name": "Protomaps basemap", "url": "https://protomaps.com", "note": '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL) · <a href="https://maplibre.org">MapLibre</a>'})
     sources.extend(SOURCES_EXTRA)  # assistance offices are public (faEnabled in locator.js), so their DSWD/PCSO sources show too
+    if not HAZARDS_PREVIEW:
+        sources.append(HAZARDS_SOURCE)
     checklist = [
         ('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3l2 5-2 2a16 16 0 0 0 8 8l2-2z"/>', "Call ahead", f'Most map points mark an area, not the clinic’s door. <span class="lc-source-date">{exact:,} of {n:,} points mark the clinic itself</span>'),
         ('<path d="M4 17 20 7M4 7v10h10"/>', "Straight-line distance", "Distances are as the crow flies; the drive is longer."),
@@ -327,7 +336,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
 <div class="lc-layers" id="lc-layers">
       <div id="lc-marker-layers"></div><div id="lc-kidney-layers"></div>
       <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
-      <div id="lc-transport-layers"></div><div id="lc-places-layers"></div><div id="lc-population-layers"></div></div>
+      <div id="lc-transport-layers"></div><div id="lc-places-layers"></div><div id="lc-hazard-layers"></div><div id="lc-population-layers"></div></div>
       <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
     </div>
     <div class="lc-filter-actions"><button type="button" class="lc-btn" id="lc-clear">Reset</button><button type="button" class="lc-btn lc-primary" id="lc-apply">Show results</button></div>
@@ -413,7 +422,8 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
             f'<script src="/assets/{atlas_js}" defer></script>\n'
             f'<script src="/assets/{js}" defer></script>\n'
             f'<script src="/assets/{transport_js}" defer></script>\n'
-            + (f'<script src="/assets/{places_js}" defer></script>\n' if places_js and "places" in cfg else '') +
+            + (f'<script src="/assets/{places_js}" defer></script>\n' if places_js and "places" in cfg else '')
+            + (f'<script src="/assets/{hazards_js}" defer></script>\n' if hazards_js else '') +
             f'<script src="/assets/{financial_js}" defer></script>\n'
             f'<script src="/assets/{hospital_js}" defer></script>' + xe.JS)
     import patch_hero_wash
@@ -484,6 +494,7 @@ def main():
     css, s2 = fingerprint(ASSETS / "locator.css", check)
     transport_js, transport_stale = fingerprint(ASSETS / "locator-transport.js", check)
     places_js, places_stale = fingerprint(ASSETS / "locator-places.js", check)
+    hazards_js, hazards_stale = fingerprint(ASSETS / "locator-hazards.js", check)
     hospital_js, hospital_stale = fingerprint(ASSETS / "locator-hospital-context.js", check)
     financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
     atlas_js, atlas_stale = fingerprint(ASSETS / "locator-drawers.js", check)
@@ -545,10 +556,10 @@ def main():
                     path.unlink()
         optional["assist-local"]["nationalIndex"] = "/kidney-care/data/financial-assistance/" + name
         optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + sum(manifest.get("counts", {}).values())
-    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional, places_js)
+    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional, places_js, hazards_js)
     from build_landing import build as build_landing
     landing_stale = build_landing(check)
-    stale = landing_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or places_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    stale = landing_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or places_stale or hazards_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)

@@ -1969,16 +1969,19 @@
   function populationLayers() { if (populationModule) return populationModule.populationLayers.apply(null, arguments); }
 
   window.RCMLocator.onLayers(populationLayers);
-  function showPopulation(point) {
+  window.addEventListener("rcm:popup-open", function (e) { if (e.detail !== "pop" && popPopup) popPopup.remove(); });
+  function showPopulation(point, fromTap) {
     if (!popOn || !map || !map.getLayer("pop-fill")) return;
-    var markers = ["clusters", "pts", "zpts", "sel-pt", "selected-dot", "fa-clusters", "fa-points"].filter(function (id) { return !!map.getLayer(id); });
-    if (map.queryRenderedFeatures(point, { layers: markers }).length) return;
+    // One popup per tap: pins and landmarks, then hazard areas, win over the population area underneath.
+    var markers = ["clusters", "pts", "zpts", "sel-pt", "selected-dot", "fa-clusters", "fa-points", "lm-points", "lm-clusters", "place-pin", "hz-fill", "hz-fill-2"].filter(function (id) { return !!map.getLayer(id); });
+    if (fromTap && markers.length && map.queryRenderedFeatures(point, { layers: markers }).length) { if (popPopup) popPopup.remove(); return; }
     var features = map.queryRenderedFeatures(point, { layers: ["pop-fill", "pop-hatch"] });
     if (!features.length) { announce("No population area at this point. Move the map and try again."); return; }
     var p = features[0].properties;
     var lines = [p.name, "2024 population: " + num(+p.pop2024), "Dialysis clinics (hemodialysis): " + num(+p.hd_clinics),
       +p.hd_clinics === 0 ? "No clinic listed" : "People per clinic: " + num(+p.people_per_clinic)];
     if (popPopup) popPopup.remove();
+    window.dispatchEvent(new CustomEvent("rcm:popup-open", {detail: "pop"}));
     popPopup = new window.maplibregl.Popup({ maxWidth: "270px", focusAfterOpen: false }).setLngLat(map.unproject(point))
       .setHTML('<div class="lc-pop-popup"><b>' + esc(lines[0]) + '</b><p>' + lines.slice(1).map(esc).join('<br>') + '</p></div>').addTo(map);
     announce(lines.join(". "));
@@ -2028,7 +2031,7 @@
         if (detailsExpanded) collapseExpanded();
         else window.dispatchEvent(new CustomEvent("lc:close-drawers"));
       }
-      showPopulation(e.point);
+      showPopulation(e.point, true);
     });
     paintPopulation();
   }

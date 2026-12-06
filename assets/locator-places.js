@@ -246,6 +246,7 @@
     if (map.getLayer("lm-points")) map.setPaintProperty("lm-points", "circle-color", colorExpr());
     if (map.getLayer("place-pin")) map.setPaintProperty("place-pin", "circle-color", epaper() ? "#000000" : "#c2410c");
   }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-shade"]});
+  window.addEventListener("rcm:popup-open", function (e) { if (e.detail !== "places" && popup) { popup.remove(); popup = null; } });
   api.onLayers(function (m) {
     map = m; initToggle(); layers(); if (chosen) pin(chosen);
     if (map._rcmPlacesWired) return;
@@ -261,6 +262,7 @@
       if (centers.length && map.queryRenderedFeatures(e.point, {layers: centers}).length) return;
       var f = e.features[0];
       if (popup) popup.remove();
+      window.dispatchEvent(new CustomEvent("rcm:popup-open", {detail: "places"}));
       popup = new window.maplibregl.Popup({maxWidth: "280px"}).setLngLat(f.geometry.coordinates).setDOMContent(popupContent(f.properties)).addTo(map);
     });
     ["lm-points", "lm-clusters"].forEach(function (id) {
