@@ -14,4 +14,4 @@ EXTRA_REFS = {
 
 EXTRA_REFS["heart-failure-current"] = ("European Society of Cardiology. (2026). <em>2026 pocket guidelines on heart failure</em> (current guideline reference).", "https://www.escardio.org/guidelines/clinical-practice-guidelines/pocket-guidelines/heart-failure/")
 
-EXTRA_REFS["vascular-access"] = ("National Kidney Foundation. (2019). <em>KDOQI clinical practice guideline for vascular access: 2019 update</em> (individualized ESKD Life-Plan and access choice).", "https://www.kidney.org/sites/default/files/2026-07/2019-kdoqi-guideline-vascular-access.pdf")
+EXTRA_REFS["vascular-access"] = ("National Kidney Foundation. (2020). <em>KDOQI clinical practice guideline for vascular access: 2019 update</em> (individualized ESKD Life-Plan and access choice).", "https://www.kidney.org/sites/default/files/2026-07/2019-kdoqi-guideline-vascular-access.pdf")
