@@ -12,6 +12,7 @@ light / dark, whether the title stays on one line, and the size range.
 """
 
 PAGES = {
+    "clinical-reasoning/index.html": (".w-hero.rr-hero h1", "#071b42,#24647a 45%,#006e66", "#d6c8f5,#81d8c8 45%,#b5e4d8", "#1f3864", "#fff", True, "clamp(40px,5.2vw,64px)"),
     #  file                              h1 selector                 light blend                                    dark blend                              text light / dark       one line  size
     "guides/index.html":               (".hero h1",               "#f3d27a,#e8b44c 45%,#8fd3d8",                  None,                                     None, None,             False, "clamp(32px,4.2vw,52px)"),
     "guides/calculators.html":         ("body.calc-page .hero h1", "#3b1d8f,#6d3bd4 50%,#2563eb",                  "#c4b5fd,#a78bfa 50%,#93c5fd",            "#2a2358", "#fff",      True,  "clamp(40px,5vw,62px)"),

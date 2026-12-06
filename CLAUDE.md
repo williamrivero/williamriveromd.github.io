@@ -2187,3 +2187,14 @@ Financial assistance is preview-only: enabled on `*.pages.dev`, localhost/127.0.
 Inline Centers tiles (Dec 3, 2026): details expand inside one virtualized list row; no bottom card sheet. Collapsed rows are 64 px; ResizeObserver measures the expanded row and anchors scrolling. Keep #lc-card in the selected row and .lc-open buttons inside #lc-list for accessibility and performance checks. Tile/pin selection keeps Centers open, reveals the row, highlights the pin, and moves the map with drawer-aware padding; repeat tap, Back, and Esc collapse. Empty-map taps close mobile/tablet drawers. Long details use .lc-more folds. Show chips, assistance checkboxes, and the Key share the map's SVG symbols with accessible type labels; preserve check/outline state in all four themes. Optional data types remain lazy and the assistance preview flag remains unchanged.
 
 Address overrides record a nonempty label, source_kind (nhfr, osm, web, or center-confirmed), checked date (verified_date), and internal verifier. HD/PD/transplant overrides may be published and feed drive-time areas only for nhfr or center-confirmed pins; the builder rejects osm/web candidates. Center-confirmed updates require matching the PhilHealth accreditation number and calling the published center phone number. NHFR pins must be checked against the DOH Health Facility Registry. Publish source label and checked date, never verified_by or sender fields.
+
+## Clinical Reasoning / Renal Rounds (December 6, 2026)
+
+Third BROADEN card after Guides and Journal Club; `/clinical-reasoning/`.
+Six fictional, unfolding clinician cases with two decisions each, explanation
+of every option, guideline support distinct from judgment, reassessment
+triggers, references and links into the existing site. Source and maintenance:
+`tools/clinical_reasoning/README.md`. Build from `content.py` using `build.py`;
+do not edit generated pages. Choices stay in page memory, with no score or
+submission. Preserve native details reading without JavaScript, printable
+explanations, the shared Appearance controls and canonical Care Loop identity.

@@ -37,6 +37,7 @@
   // Interaction Analyzer, Med Scheduler; Calculators; Handouts, moved from Broaden Dec 1 2026) · CONNECT (About, Feedback = /review, rate the site, Videos = /watch/, What's new = /updates).
   // Colors: Learn teal, Broaden purple, Review orange; Orient/Connect gold.
   var ITEMS = {
+    reasoning: { label: "Clinical Reasoning", hint: "Work through a case, one decision at a time", icon: '<path d="M4 4h10v16H4zM14 8h6v12h-6M7 8h4M7 12h4M7 16h4M17 12h1M17 16h1"/>' },
     home:        { label: "Home",        hint: "Renal Care Matters",       icon: '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>' },
     handouts:    { label: "Handouts",    hint: "Printable, fillable patient handouts (PDF)", icon: '<path d="M6 3h8.5L19 7.5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="m9.5 14.5 2.5 2.5 2.5-2.5"/>' },   // Handouts (Dr. Rivero, Dec 1 2026)
     journal:     { label: "Journal Club", hint: "Appraise new kidney research before you use it", icon: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H15l5 5v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M15 4v5h5"/><circle cx="10.5" cy="13.5" r="2.6"/><path d="m12.4 15.4 2.4 2.4"/>' },   // Journal Club (Dr. Rivero, Nov 30 2026)
@@ -61,7 +62,7 @@
   var GROUPS = [
     { id: "base",    title: "Orient",  items: [["home", 1]] },
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
-    { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
+    { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1], ["reasoning", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Review",  items: [["drugs", 1], ["calculators", 1], ["handouts", 1]] },   // Handouts moved from Broaden (Dr. Rivero, Dec 1 2026: clinician and patient tools)
     { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["videos", 0], ["updates", 0], ["whyfree", 1], ["about", 0], ["review", 0]] }   // Kidney Care Finder is available from every Explore menu.
   ];
@@ -73,6 +74,7 @@
     if (/\/guides\/calc/.test(p)) return "calculators";
     if (/\/guides\/(normal-)?kidney-physiology(-\d\d-[a-z0-9-]+)?$/.test(p)) return "physiology";   // course home, Module 0 tour, Modules 1-12
     if (/\/guides\/nephrology-atlas(-illustrations|-3d|-radiology|-pathology|-videos)?$/.test(p) || /^\/atlas(\/|$)/.test(p)) return "atlas";   // landing /atlas/ (Nov 30 2026)
+    if (/^\/clinical-reasoning(\/|$)/.test(p)) return "reasoning";
     if (/^\/journal-club(\/|$)/.test(p)) return "journal";
     if (/^\/downloads(\/|$)/.test(p)) return "handouts";   // handout PDFs and companions (Dec 1 2026)   // Journal Club (Nov 30 2026)
     if (/^\/guides(\/|$)/.test(p)) return "guides";
@@ -112,6 +114,7 @@
   hrefs.atlas = "/atlas/";                              // Atlas landing page (Dr. Rivero, Nov 30 2026)
   hrefs.physiology = "/guides/normal-kidney-physiology";   // course home (Dr. Rivero, Nov 30 2026); the row may still link the Module 0 tour
   hrefs.journal = "/journal-club/";
+  hrefs.reasoning = "/clinical-reasoning/";
   hrefs.handouts = "/downloads/";                         // menu only: the Handouts landing page (Dr. Rivero, Dec 1 2026; was /guides/#sec-downloads)                     // menu only (Dr. Rivero, Nov 30 2026)
   hrefs.whyfree = "/why-free";
   hrefs.arcade = "/renal-arcade";
@@ -317,6 +320,7 @@
     var IN = "max-width:none!important;margin-left:0!important;margin-right:0!important;width:auto!important;padding-left:0!important;padding-right:0!important";
     var outer = [
       L + " body>section.hero", L + " body>.hero", L + " body>main", L + " body>nav.nav-strip", L + " body>.related-guides",
+      "html body.rr-page>section.rr-hero", "html body.rr-page>main.rr-main",
       L + " body>.w-hero", L + " body>.edu-disclaimer", L + " body>.library-intro", L + " body>.pathways-section",
       L + " body>.main-layout", L + " body>section.lc-section", L + " body>.cab-wrap", L + " body>footer.site-footer",
       A + " body>section.ash", A + " body>main", A + " body>:is(.va-chips,#va,.va-how,#m3,.m3-flash,.rx-modes,#rx,.rx-how)",
@@ -324,6 +328,7 @@
       AB + " body>section", "html:not(" + HOME + "):not(" + TOUR + ") body>:is(footer.atlas-footer,footer.w-foot,.guide-toggle-bar,section.rcm-share-panel)"
     ];
     var inner = [
+      "html body.rr-page>section.rr-hero>.in",
       L + " body>section.hero>.container", L + " body>.hero>.hero-inner", L + " body>nav.nav-strip>.nav-pills", L + " body>.w-hero>.in",
       L + " .edu-disclaimer-inner", L + " .library-intro-inner", L + " .pathways-inner", L + " footer.site-footer>:is(.footer-inner,.footer-disclaimer)", L + " body>section.lc-section>.container",
       A + " .ash-in", I + " .header-inner", I + " .al-wrap", AB + " .hero-content", AB + " .section-inner"
@@ -720,7 +725,7 @@
     ["/guides/nephrology-atlas-videos", "Video Lessons", "#7fd3c8"]];
   // a real mouse or trackpad only: on a touch tablet, sub-links that open on hover could not be reached by a tap
   var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, handouts: HANDOUT_LINKS, drugs: DRUG_LINKS, calculators: CALC_LINKS };
+  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, reasoning: [["/clinical-reasoning/#cases", "Choose a case", "#81d8c8"], ["/clinical-reasoning/#how", "How to use it", "#b9a3e3"], ["/clinical-reasoning/#method", "How cases are built", "#ecd08a"]], handouts: HANDOUT_LINKS, drugs: DRUG_LINKS, calculators: CALC_LINKS };
   function subRow(list) {
     var tl = document.createElement("div");
     tl.className = "rsn-tracks";
