@@ -3369,6 +3369,8 @@ def build_sw() -> str:
     va = v2_assets()
     v2 = [va["css_url"], va["js_url"]] if va["css"] and va["js"] else []
     from build_calc_app import ui_assets
+    from tools.drugdb.landing import asset_urls
+    assets += asset_urls() + ["/brand/care-loop-v2/master/rcm-horizontal-reverse.svg"]
     assets += v2 + [entry[0] for entry in ui_assets().values()]
     js = (SW_JS.replace("__RAIL__", json.dumps(rail_url())).replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
           .replace("__DATA__", json.dumps(data)).replace("__DMAP__", json.dumps(_DATA_MAP, sort_keys=True)).replace("__ASSETS__", json.dumps(assets)))
@@ -5919,7 +5921,7 @@ def browse_data(entries: list[dict], groups: dict, ctx: Ctx) -> tuple[dict, dict
     return core, {"v": 1, "g": G, "b": brands}
 
 
-def index_page(entries: list[dict], ctx: Ctx, n_cats: int, off: dict | None = None) -> str:
+def index_page(entries: list[dict], ctx: Ctx, n_cats: int, off: dict | None = None, landing: bool = True) -> str:
     groups = defaultdict(list)
     for e in sorted(entries, key=lambda e: e["n"].lower()):
         groups[letter_of(e["n"])].append(e)
@@ -5952,7 +5954,7 @@ def index_page(entries: list[dict], ctx: Ctx, n_cats: int, off: dict | None = No
                          "publisher": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE}}).replace("</", "<\\/")
     desc = (f"Search {len(entries):,} generics and {n_products:,} FDA Philippines-registered drug products by brand, generic, class, "
             "indication, manufacturer or registration number, with kidney dosing and US FDA prescribing information.")
-    return (head("Drug Index · Renal Care Matters", desc, canonical, jsonld, "__HASH__")
+    page = (head("Drug Index · Renal Care Matters", desc, canonical, jsonld, "__HASH__")
             + '<body class="physician-mode single-mode dd-index-page">\n' + header(True) + f"""
 <section class="hero">
   <div class="container dd-hero-wide">
@@ -6012,6 +6014,14 @@ database and may lag behind the official record; verify on <a href="{FDA_VERIFY_
 and the current Philippine package insert. Not a substitute for clinical judgment.</div>
 </main>
 """ + FOOTER + FLOAT)
+
+    if landing:
+        from tools.drugdb.landing import compose
+        page = compose(page, len(entries), n_products, n_cats, sum(bool(e.get("k")) for e in entries),
+                       supp_n - fsmp_n, fsmp_only, fsdu_n)
+        # Keep the opt-in legacy preview separate from the new landing composition.
+        page = page.replace(v2_head(), "") if v2_head() else page
+    return page
 
 
 def category_page(cat: str, items: list[dict]) -> str:
@@ -6556,7 +6566,8 @@ def main():
     stats["index-" + finalize(out_dir / "index.html", _idx,
                               today, a.dry_run, False)] += 1
     if v2_head():   # opt-in preview of the redesigned index: noindex, canonical stays /drugs/, never in the offline list
-        _prev = (_idx.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">', 1)
+        _legacy_idx = index_page(entries, ctx, len(groups), offline_sizes(offline_manifest(out_dir)), landing=False)
+        _prev = (_legacy_idx.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">', 1)
                  .replace(v2_head(), V2_PREVIEW_OPTIN + v2_head(), 1))
         stats["preview-" + finalize(out_dir / "index-preview.html", _prev, today, a.dry_run, False)] += 1
     cdir = out_dir / "category"
