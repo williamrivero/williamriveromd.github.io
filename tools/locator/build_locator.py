@@ -86,6 +86,7 @@ BOUNDARIES = ('Boundaries: <a href="https://github.com/faeldon/philippines-json-
 SOURCES_EXTRA = [
     {"name": "Transport: OpenStreetMap via Geofabrik", "url": "https://download.geofabrik.de/asia/philippines.html", "as_of": "2026-12-01", "note": "ODbL. Explicitly mapped stops only; proximity computed at build time. Coverage varies; no routes or schedules are confirmed."},
     {"name": "Hotels, landmarks & more, and street search: OpenStreetMap via Geofabrik", "url": "https://www.openstreetmap.org/copyright", "as_of": "2026-12-01", "note": "ODbL. Places to stay, landmarks, pharmacies, banks and ATMs, supermarkets and markets, parking and named streets as mapped in OpenStreetMap; coverage varies. Street search runs in your browser."},
+    {"name": "Weather forecast: Open-Meteo", "url": "https://open-meteo.com/", "checked": "2026-12-06", "note": "CC BY 4.0. Loaded only when you tap Show the 5-day forecast on a center card; sends the center’s position, not yours. Not an official warning: follow PAGASA bulletins."},
     {"name": "DSWD NCR Citizen’s Charter 2025", "url": "https://ncr.dswd.gov.ph/wp-content/uploads/2026/01/FO-NCR-CITIZENS-CHARTER-2025-2nd-Edition.pdf", "checked": "2026-12-02", "note": "Partial NCR DSWD offices and Malasakit Centers; assistance does not establish dialysis availability."},
     {"name": "PCSO Annual Report 2025 directory", "url": "https://www.pcso.gov.ph/pcsofiles/transparency/02/Annual%20Report%202025%20%2820260901%29.pdf#page=148", "checked": "2026-12-02", "note": "Published branch coverage: Benguet only. Government directory facts; geocoding uses OpenStreetMap (ODbL)."},
     {"name": "PCSO Medical Assistance Program", "url": "https://www.pcso.gov.ph/ProgramsAndServices/CAD/MedicalAccessProgram.aspx", "note": "Program link only; call ahead for current requirements."},
@@ -370,7 +371,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
     </details>
   </div></details>
   <details class="lc-info-panel"><summary id="lc-h-priv">Your privacy</summary><div>
-    <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged. Street and landmark suggestions are looked up in this browser from files on this site, so what you type is never sent anywhere.</p></div>
+    <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged. Street and landmark suggestions are looked up in this browser from files on this site, so what you type is never sent anywhere.<br>The 5-day forecast on a center card loads only when you tap it: it sends that center's map position (not yours) to Open-Meteo, a free weather service.</p></div>
     <details class="lc-more"><summary>Map connections</summary><p>The map background loads from {TILES["host"]}, which sees the map area you view (after &ldquo;Near me&rdquo;, the area around you) but not your exact location.</p></details>
   </div></details>
 </div></section>

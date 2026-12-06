@@ -315,5 +315,43 @@
   }
   // The card exists in the side panel and, when expanded, in a dialog copy: keep both in step.
   function renderCard() { if (card) document.querySelectorAll(".lc-lodging-card").forEach(fillCard); }
-  window.addEventListener("rcm:locator-card", function (e) { card = e.detail; renderCard(); });
+
+  // ── center card: 5-day weather (Open-Meteo, only after the reader taps; sends the center's location, never the reader's) ──
+  var WMO = {0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
+    61: "Light rain", 63: "Rain", 65: "Heavy rain", 80: "Rain showers", 81: "Heavy showers", 82: "Violent showers", 95: "Thunderstorms", 96: "Thunderstorms with hail", 99: "Thunderstorms with hail"};
+  var weather = {}, PAGASA = "https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin";
+  function day(iso) { var d = new Date(iso + "T12:00:00+08:00"); return d.toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "Asia/Manila"}); }
+  function loadWeather(c) {
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + c.y.toFixed(3) + "&longitude=" + c.x.toFixed(3) +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max&timezone=Asia%2FManila&forecast_days=5";
+    return fetch(url, {referrerPolicy: "no-referrer", credentials: "omit"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function fillWeather(slot) {
+    slot.hidden = false; slot.replaceChildren(el("h3", "Weather at this center"));
+    if (card.x == null || card.y == null) { slot.appendChild(el("p", "No map location for this center yet.", "lc-small")); return; }
+    var w = weather[card.id];
+    if (!w || w.error) {
+      var b = el("button", w && w.error ? "Retry the 5-day forecast" : "Show the 5-day forecast", "lc-btn"); b.type = "button";
+      b.addEventListener("click", function () {
+        b.disabled = true; b.textContent = "Loading forecast…"; var c = card;
+        loadWeather(c).then(function (data) { weather[c.id] = data; renderWeather(); }).catch(function () { weather[c.id] = {error: true}; renderWeather(); });
+      });
+      slot.append(b, el("p", "Loads a forecast for the center's area from Open-Meteo, which receives that map location, not yours.", "lc-small")); return;
+    }
+    var d = w.daily || {}, ul = el("ul"), warn = [];
+    (d.time || []).forEach(function (t, i) {
+      var rain = d.precipitation_sum[i], gust = d.wind_gusts_10m_max[i], code = d.weather_code[i];
+      ul.appendChild(el("li", day(t) + " · " + (WMO[code] || "Mixed") + " · " + Math.round(d.temperature_2m_min[i]) + "–" + Math.round(d.temperature_2m_max[i]) + " °C · rain " +
+        (rain >= 1 ? Math.round(rain) + " mm" : "little or none") + (d.precipitation_probability_max[i] != null ? " (" + d.precipitation_probability_max[i] + "% chance)" : "")));
+      if (rain >= 50) warn.push(day(t) + ": heavy rain (" + Math.round(rain) + " mm) may flood roads");
+      if (gust >= 60) warn.push(day(t) + ": strong wind gusts up to " + Math.round(gust) + " km/h");
+    });
+    if (warn.length) { var box = el("p", "", "lc-weather-warn"); box.appendChild(el("strong", "Plan ahead: ")); box.appendChild(document.createTextNode(warn.join("; ") + ". Ask the center about its plan if you cannot reach your session.")); slot.appendChild(box); }
+    slot.appendChild(ul);
+    var p = el("p", "", "lc-small"), a = el("a", "PAGASA severe weather bulletins"); a.href = PAGASA; a.target = "_blank"; a.rel = "noopener";
+    p.append(document.createTextNode("Forecast: Open-Meteo (CC BY 4.0), for the center's area. For typhoon signals and official warnings, check "), a, document.createTextNode("."));
+    slot.appendChild(p);
+  }
+  function renderWeather() { if (card) document.querySelectorAll(".lc-weather-card").forEach(fillWeather); }
+  window.addEventListener("rcm:locator-card", function (e) { card = e.detail; renderCard(); renderWeather(); });
 }());

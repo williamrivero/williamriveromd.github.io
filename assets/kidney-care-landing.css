@@ -130,3 +130,13 @@ html[data-shade=epaper] #rcm-dark-motion h1 span{background:none}
 html[data-shade=epaper] #rcm-dark-motion :is(.dm-canvas,.dm-atmosphere,.dm-guides){display:none}
 html[data-shade=epaper] #rcm-dark-motion *{animation:none!important;transition:none!important}
 .float-controls{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+
+/* New map features section (Dec 6 2026). */
+#rcm-dark-motion .dm-plan-section{background:linear-gradient(125deg,#0f2233,#0c1a2a)}
+#rcm-dark-motion .dm-plan-grid{row-gap:34px}
+#rcm-dark-motion .dm-plan-section{padding-left:max(24px,calc((100vw - 1120px)/2));padding-right:max(24px,calc((100vw - 1120px)/2))}
+@media(min-width:701px) and (max-width:960px){#rcm-dark-motion .dm-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html:not([data-theme~=dark]) #rcm-dark-motion .dm-plan-section{background:var(--card,#fff);border-top:1px solid var(--border,#e2e8f0)}
+html:not([data-theme~=dark]) #rcm-dark-motion .dm-plan-section .dm-role-eyebrow{color:#0e5f58}
+html:not([data-theme~=dark]) #rcm-dark-motion .dm-plan-section .dm-scenario-tag{color:#8a5a00}
+html:not([data-theme~=dark]) #rcm-dark-motion .dm-role-section .dm-scenario a{border-bottom-color:currentColor}
