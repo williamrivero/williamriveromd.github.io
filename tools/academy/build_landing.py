@@ -15,20 +15,36 @@ GROUPS = [
  ('administrative','Administrative staff','track-administrative','Study unit operations, claims, and responsible ownership.','Build the knowledge to lead a unit.'),
  ('patients','Patients & care partners','track-patients','Learn about kidney care and prepare questions for your team.','Understand your care, one step at a time.')]
 
+def course_groups(directory):
+    """Read the course homes by role from the retained landing directory."""
+    cards = re.findall(r'<a\b([^>]*\bclass="acad-track[^>]+)>(.*?)</a>', directory, re.S)
+    groups = []
+    for key, label, anchor, desc, title in GROUPS:
+        links = []
+        for attrs, body in cards:
+            if f'data-family="{key}"' not in attrs:
+                continue
+            name = html.unescape(re.sub('<[^>]+>', '', re.search(r'<strong>(.*?)</strong>', body, re.S).group(1)))
+            href = re.search(r'href="([^"]+)"', attrs).group(1)
+            links.append({'name': name, 'href': href})
+        if not links:
+            raise ValueError(f"Academy course directory has no course homes for {key}")
+        groups.append(dict(key=key, label=label, anchor=anchor, desc=desc, title=title, links=links, count=len(links)))
+    return groups
+
+
+def course_directory(landing):
+    match = re.search(r'<nav class="acad-tracks acad-cols".*?</nav>', landing, re.S)
+    if not match:
+        raise ValueError("Academy course directory missing from the landing page")
+    return match.group()
+
+
 def build():
  s=PAGE.read_text()
- directory=re.search(r'<nav class="acad-tracks acad-cols".*?</nav>',s,re.S).group()
+ directory=course_directory(s)
  search=re.search(r'<!-- ACADEMY-SEARCH-HERO-START -->.*?<!-- ACADEMY-SEARCH-HERO-END -->',s,re.S).group()
- data=[]
- for key,label,anchor,desc,title in GROUPS:
-  links=[]
-  for attrs,body in re.findall(r'<a\b([^>]*\bclass="acad-track[^>]+)>(.*?)</a>',directory,re.S):
-   if f'data-family="{key}"' not in attrs: continue
-   name=html.unescape(re.sub('<[^>]+>','',re.search(r'<strong>(.*?)</strong>',body,re.S).group(1)))
-   href=re.search(r'href="([^"]+)"',attrs).group(1)
-   links.append({'name':name,'href':href})
-  assert links,key
-  data.append(dict(key=key,label=label,anchor=anchor,desc=desc,title=title,links=links,count=len(links)))
+ data=course_groups(directory)
  e=html.escape
  first=data[0]
  def course_links(d):return ''.join(f'<a href="{e(x["href"])}">{e(x["name"])}</a>' for x in d['links'][:3])

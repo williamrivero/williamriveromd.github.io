@@ -6,7 +6,7 @@ Writes the block between <!-- HOME-PROOF-START --> and <!-- HOME-PROOF-END --> a
 
   references   <li> items in every guide/calculator References accordion (guides/*.html)
   drug index   generic medicine pages and PH FDA product registrations (the Drug Index source count tiles)
-  academy      tracks, subtracks and modules (the Academy landing chips) + quiz/exam questions
+  academy      tracks and subtracks (Academy course directory), published course modules, and quiz/exam questions
                (.nc-q items in academy module pages and final-exam banks)
   freshness    guides first published, or modified (JSON-LD dateModified), in the current Manila month
 
@@ -24,6 +24,8 @@ import glob
 import re
 import sys
 from pathlib import Path
+
+from tools.academy.build_landing import course_directory, course_groups
 
 ROOT = Path(__file__).resolve().parent
 INDEX = ROOT / "index.html"
@@ -46,6 +48,17 @@ def drug_count(html, key, legacy_label):
     raise ValueError(f"Drug Index source total missing: {key}")
 
 
+def academy_counts(academy):
+    landing = (academy / "index.html").read_text(encoding="utf-8")
+    groups = course_groups(course_directory(landing))
+    hubs = {Path(link["href"]).stem for group in groups for link in group["links"]}
+    modules = sum(
+        1 for hub in hubs for page in academy.glob(f"{hub}-[0-9][0-9]-*.html")
+        if page.is_file() and not re.search(r"(?: \d+|-draft)\.html$", page.name)
+    )
+    return len(groups), len(hubs), modules
+
+
 def counts():
     manila = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
     month = manila.strftime("%Y-%m")
@@ -62,15 +75,14 @@ def counts():
     d = (ROOT / "drugs" / "index.html").read_text(encoding="utf-8")
     generics = drug_count(d, "generics", "generics")
     products = drug_count(d, "products", "PH products")
-    a = (ROOT / "academy" / "index.html").read_text(encoding="utf-8")
-    chip = lambda label: num(re.search(r'<span class="acad-stat"><b>([\d,]+)</b> ' + label + "</span>", a).group(1))
+    tracks, subtracks, modules = academy_counts(ROOT / "academy")
     questions = 0
     for f in glob.glob(str(ROOT / "academy" / "*.html")):
         name = Path(f).name
         if re.search(r"-\d\d-", name) or name.endswith("final-exam.html"):
             questions += len(re.findall(r'class="nc-q[ "]', open(f, encoding="utf-8").read()))
     return dict(refs=refs, fresh=fresh, month=manila.strftime("%B"), generics=generics, products=products,
-                tracks=chip("tracks"), subtracks=chip("subtracks"), modules=chip("modules"), questions=questions)
+                tracks=tracks, subtracks=subtracks, modules=modules, questions=questions)
 
 
 def block(c):
