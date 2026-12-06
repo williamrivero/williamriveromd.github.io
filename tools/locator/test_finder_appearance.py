@@ -24,7 +24,7 @@ class FinderAppearanceTests(unittest.TestCase):
         self.assertIn("return MODES.indexOf(m) >= 0 ? m : 'auto';", original)
 
     def test_main_and_offline_finder_bootstrap(self):
-        for page in ['kidney-care/index.html', 'paratus/kidney-care.html']:
+        for page in ['kidney-care/index.html', 'kidney-care/map/index.html', 'paratus/kidney-care.html']:
             block = patch_theme_modes.current_block(dry=True, rel=page)
             self.assertIn('/assets/finder-theme.', block)
             self.assertIn("m='light';", block)

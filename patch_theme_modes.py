@@ -155,7 +155,7 @@ def current_block(dry=False, rel=None, write=True):
         gpath = ASSETS / "theme-dim-groups.json"
         groups = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
         block = block.replace("__G__", groups.get(rel, ""))
-    if rel in ("kidney-care/index.html", "paratus/kidney-care.html"):
+    if rel in ("kidney-care/index.html", "kidney-care/map/index.html", "paratus/kidney-care.html"):
         from tools.locator.finder_appearance import scoped_block
         block = scoped_block(block, dry or not write)
     return block
@@ -176,7 +176,7 @@ def patch(path: Path, block: str, dry: bool, groups: dict) -> str:
     if prior_groups and set(prior_groups.group(1).split()) == set(group_value.split()):
         group_value = prior_groups.group(1)  # Token order has no meaning; keep an unchanged block stable.
     block = block.replace("__G__", group_value)
-    if path.relative_to(REPO).as_posix() in ("kidney-care/index.html", "paratus/kidney-care.html"):
+    if path.relative_to(REPO).as_posix() in ("kidney-care/index.html", "kidney-care/map/index.html", "paratus/kidney-care.html"):
         from tools.locator.finder_appearance import scoped_block
         block = scoped_block(block, dry)
     # The finder supplies its own critical Dim rules before the shared remainder.

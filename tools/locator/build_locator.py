@@ -24,8 +24,8 @@ import build_watch_pages as bw  # noqa: E402  (site shell)
 import explainer_embed as xe
 
 SITE = "https://renalcarematters.com"
-URL = f"{SITE}/kidney-care/"
-OUT = REPO / "kidney-care" / "index.html"
+URL = f"{SITE}/kidney-care/map/"
+OUT = REPO / "kidney-care" / "map" / "index.html"
 ASSETS = REPO / "assets"
 DATA_DIR = REPO / "kidney-care" / "data"
 REPORT_EMAIL = "admin@renalcarematters.com"
@@ -199,7 +199,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     quick_starts = "".join(f'<button type="button" id="lc-qs-{key}" data-testid="locator-qs-{key}" class="lc-btn{ " lc-fa-preview" if key == "financial" else ""}" data-journey="{key}" aria-pressed="false">{label}</button>' for key, label in [("dialysis", "I need dialysis"), ("travel", "I’m traveling"), ("primary", "Primary care or medicines"), ("financial", "Financial help"), ("transplant", "Considering transplant")])
     hero = f"""<section class="w-hero lc-hero kc-anim"><div class="w-float" aria-hidden="true">{motif}</div><div class="in">
 <div class="w-tag">CONNECT &middot; KIDNEY CARE FINDER</div>
-<h1 class="lc-map-brand">Kidney Care Finder</h1>
+<h2 class="lc-map-brand">Kidney Care Finder</h2>
 <button type="button" id="lc-needs-open" class="lc-btn lc-needs-open" aria-haspopup="dialog" aria-controls="lc-needs" aria-label="Choose what you need"><span class="lc-needs-wide">Choose what you need</span><span class="lc-needs-short" aria-hidden="true">Choose care</span></button>
 <dialog id="lc-needs" class="lc-needs" aria-labelledby="lc-needs-title" aria-describedby="lc-needs-description">
 <button type="button" class="lc-needs-close" aria-label="Close care choices">×</button>
@@ -218,13 +218,19 @@ d.querySelector('.lc-needs-close').addEventListener('click',function(){{close();
 d.addEventListener('keydown',function(e){{if(e.key!=='Tab')return;var nodes=Array.from(d.querySelectorAll('button,summary')).filter(function(n){{return !n.disabled&&n.getClientRects().length;}}),i=nodes.indexOf(document.activeElement);e.preventDefault();nodes[(i+(e.shiftKey?-1:1)+nodes.length)%nodes.length].focus();}});d.addEventListener('cancel',seen);d.addEventListener('click',function(e){{var r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))close();}});
 g.addEventListener('click',function(e){{if(e.target.closest('[data-journey]'))close(false);}},true);
 window.lcQuickStart=function(e){{var b=e.target.closest('[data-journey]');if(!b||!g.contains(b))return;e.preventDefault();e.stopImmediatePropagation();window.lcQueuedJourney=b.dataset.journey;g.querySelectorAll('button').forEach(function(x){{x.setAttribute('aria-pressed',String(x===b));x.setAttribute('aria-busy',String(x===b));}});var u=new URL(location.href);u.searchParams.set('show',{{dialysis:'hd,pd',travel:'hd',primary:'yakap,gamot,tbdots',financial:'assist-local',transplant:'kt,laboratories,blood'}}[b.dataset.journey]);history.replaceState(history.state,'',u.pathname+u.search+u.hash);}};g.addEventListener('click',window.lcQuickStart,true);
-var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage.getItem(key);}}catch(e){{welcome=false;}}if(welcome)requestAnimationFrame(open);
+var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage.getItem(key);}}catch(e){{welcome=false;}}/* Care pathways are visible above the map; opening the dialog is optional. */
 }})();</script>
 <p class="w-lead">{SUBTITLE}</p>
 <script>(function(){{if(new URLSearchParams(location.search).get("card") === "1") document.documentElement.classList.add("lc-card-link"); document.currentScript.previousElementSibling.textContent = {json.dumps(SUBTITLE_FUTURE)}; document.documentElement.classList.add("lc-fa-enabled");}})();</script>
 
 
 </div></section>"""
+    pathway_icons = {"dialysis": '<path d="M3 12h4l3-8 4 16 3-8h4"/>', "travel": '<rect x="5" y="6" width="14" height="15" rx="3"/><path d="M9 6V3h6v3M9 6v15M15 6v15"/>', "primary": '<path d="M5 3v6a5 5 0 0 0 10 0V3M5 3h2M13 3h2M10 14v3a4 4 0 0 0 8 0v-4"/><circle cx="18" cy="11" r="2"/>', "financial": '<path d="m3 16 4-4 5 1 3-2 3 2-6 7-5-2-3 2M11 8l-3-3a2 2 0 0 1 3-3l1 1 1-1a2 2 0 0 1 3 3l-4 4Z"/>', "transplant": '<path d="M12 21V9M12 14C3 14 4 6 4 6s8-1 8 8M12 10c0-7 8-7 8-7s0 8-8 7M6 21h12"/>'}
+    pathways = '<section class="lc-pathways" aria-labelledby="lc-pathways-title"><div class="lc-pathway-heading"><h2 id="lc-pathways-title">What do you need?</h2><span>Choose a starting point</span></div><div class="lc-pathway-grid">'
+    for key, label, sub in [("dialysis", "I need dialysis", "Explore centers"), ("travel", "I’m traveling", "Plan care away"), ("primary", "Primary care", "Care & medicines"), ("financial", "Financial help", "Explore support"), ("transplant", "Transplant", "Explore options")]:
+        pathways += f'<button type="button" class="lc-pathway" data-pathway="{key}">{icon(pathway_icons[key])}<b>{label}</b><span>{sub}</span></button>'
+    pathways += '<p id="lc-pathway-note">Choose a pathway to preview your next step.</p></div></section>'
+    pathways += """<script>document.querySelectorAll('[data-pathway]').forEach(function(b){b.addEventListener('click',function(){document.getElementById('lc-qs-'+b.dataset.pathway).click();document.getElementById('lc-app').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});document.getElementById('lc-pathway-note').textContent=b.querySelector('b').textContent+' selected. Search your destination or area in the map.';});});</script>"""
     # Match the hydrated grid before the data request finishes (including assistance).
     show_types = [("hd", "Hemodialysis"), ("pd", "PD"), ("kt", "Transplant"),
                   ("yakap", "YAKAP primary care"), ("gamot", "GAMOT providers"), ("tbdots", "TB-DOTS"),
@@ -244,6 +250,8 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
         for side, target, label in [("l", "centers", "Centers"), ("r", "details", "Filters")])
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
+<section class="lc-page-hero"><a href="/kidney-care/">Find Kidney Care</a><h1>Choose your next step.</h1><p>Find services, explore locations, and connect with care teams.</p></section>
+{pathways}
 <div class="lc-workspace"><script>(function(){{var h=document.querySelector(".site-header");if(h)document.documentElement.style.setProperty("--lc-header-height",h.getBoundingClientRect().height+"px");}})();</script>
 <div class="lc-app" id="lc-app">
   <section class="lc-centers atl-panel" id="lc-centers" data-testid="locator-index" aria-label="Centers" inert aria-hidden="true"><div class="lc-bar" id="lc-bar">
@@ -373,7 +381,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
             f'<script src="/assets/{financial_js}" defer></script>\n'
             f'<script src="/assets/{hospital_js}" defer></script>' + xe.JS)
     import patch_hero_wash
-    rendered = bw.shell("kidney-care/index.html", head, css_tags, app, tail)
+    rendered = bw.shell("kidney-care/map/index.html", head, css_tags, app, tail)
     rendered = rendered.replace("<html ", '<html data-rc-wide="1" data-rc-theme-scope="finder" ', 1)
     rendered = rendered.replace("display=swap", "display=optional")
     # Locator-only: system typography avoids font downloads and late text reflow.
@@ -494,13 +502,15 @@ def main():
         optional["assist-local"]["nationalIndex"] = "/kidney-care/data/financial-assistance/" + name
         optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + sum(manifest.get("counts", {}).values())
     text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional)
-    stale = population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    from build_landing import build as build_landing
+    landing_stale = build_landing(check)
+    stale = landing_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text, encoding="utf-8")
-    print(f"locator page: kidney-care/index.html ({js}, {css}, data {data[0].name}, {meta['count']} clinics, basemap {TILES['mode']})")
+    print(f"locator map + landing: kidney-care/map/index.html ({js}, {css}, data {data[0].name}, {meta['count']} clinics, basemap {TILES['mode']})")
 
 
 if __name__ == "__main__":

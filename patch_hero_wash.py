@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent
 
 # file glob -> (opening-tag regex of the hero, CSS selector of the hero)
 TARGETS = [
-    ("kidney-care/index.html", r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim"),
+    ("kidney-care/map/index.html", r'<section class="w-hero lc-hero kc-anim">', ".w-hero.kc-anim"),
     ("guides/index.html", r'<div class="hero">', ".hero"),
     ("guides/calculators.html", r'<section class="hero">', "body.calc-page .hero"),
     ("guides/nephrology-atlas-illustrations.html", r'<header class="atlas-header">', ".atlas-header"),

@@ -1428,3 +1428,17 @@ html[data-shade=epaper] #lc-app .maplibregl-ctrl-group{box-shadow:none}
 /* Safari draws its own exit control over the upper-left of native fullscreen.
    The map stays edge-to-edge; identity and care choices begin below that zone. */
 #lc-app:fullscreen .w-hero.lc-hero{top:calc(var(--lc-fullscreen-clearance) + 12px)!important}
+/* Entry pathways above the Finder, using the shared appearance palette. */
+.lc-page-hero{padding:32px max(24px,calc((100% - 1120px)/2));background:linear-gradient(115deg,#10283d,#102f35);color:#edf9f7}
+.lc-page-hero a{color:#a7dfd5;font-size:13px}.lc-page-hero h1{font-size:clamp(28px,4vw,42px);line-height:1.2;margin:10px 0}.lc-page-hero p{margin:0;color:#c1d4dd}
+.lc-pathways{padding:28px max(24px,calc((100% - 1120px)/2));background:var(--card);color:var(--text)}
+.lc-pathway-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px}.lc-pathway-heading h2{font-size:26px;margin:0}.lc-pathway-heading span{color:var(--muted);font-size:14px}
+.lc-pathway-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.lc-pathway{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:20px;padding:22px 18px;background:var(--bg);border:1px solid var(--border);border-radius:14px;color:var(--text);font:inherit;cursor:pointer;min-height:168px}.lc-pathway:hover,.lc-pathway:focus-visible{border-color:var(--teal);outline:2px solid var(--teal);outline-offset:2px}.lc-pathway svg{width:26px;height:26px;color:var(--teal)}.lc-pathway b{font-weight:600}.lc-pathway span{font-size:14px;color:var(--muted);margin-top:auto}#lc-pathway-note{grid-column:1/-1;margin:8px 0 0;color:var(--muted);font-size:14px}
+.lc-map-brand{font:800 24px/1.2 Arial,sans-serif;margin:0;color:var(--lc-ink,var(--text))}#lc-app{scroll-margin-top:56px}
+.float-controls{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+@media(max-width:700px){.lc-pathway-heading{display:block}.lc-pathway-heading span{display:block;margin-top:6px}.lc-pathway-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lc-pathway{padding:16px;min-height:145px;gap:14px}.lc-pathway:last-of-type{grid-column:1/-1;min-height:100px}.lc-page-hero,.lc-pathways{padding:24px 18px}}
+html[data-shade=epaper] .lc-page-hero{background:#fff;color:#111}html[data-shade=epaper] .lc-page-hero :is(a,p){color:#222}
+/* Keep shared Appearance above the map's edge-drawer stacking context on touch browsers. */
+body>.float-controls{position:fixed!important;z-index:100100!important;pointer-events:auto!important;visibility:visible!important}
+html:has(#lc-app) body>.float-controls.rcm-fw{opacity:1!important;pointer-events:auto!important;transform:none!important}
+html:has(#lc-app) #rc-appearance:not([hidden]){visibility:visible!important;pointer-events:auto!important}

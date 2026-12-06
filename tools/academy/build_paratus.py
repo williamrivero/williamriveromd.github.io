@@ -42,7 +42,7 @@ TOOLS = ["calc-resuscitation-lab-toolkit.html", "calc-dialysis-continuity-planne
 # Find Kidney Care (Dec 2 2026, Dr. Rivero: offline through Paratus, not an app of its own): the page is copied in as
 # paratus/kidney-care.html with its script, styles and clinic data, so search, the list, call and copy work with no
 # signal. The map library and basemap are loaded by the script only when online and are not saved.
-LOCATOR = ROOT / "kidney-care" / "index.html"
+LOCATOR = ROOT / "kidney-care" / "map" / "index.html"
 LOCATOR_NAME = "kidney-care.html"
 LOCATOR_DATA_RE = re.compile(r"/kidney-care/data/fdc\.[0-9a-f]{10}\.json")
 LOCATOR_HREF_RE = re.compile(r'(<a\b[^>]*?\bhref=")(?:https://renalcarematters\.com)?/kidney-care/?(\?c=[0-9a-f]+)?(#[^"]*)?(")')
@@ -109,7 +109,37 @@ def rewrite(text, included, js):
     return text[:i] + f'<script src="../assets/{js}" defer></script>\n' + text[i:]
 
 
+def refresh_finder_only():
+    """Refresh Finder and its manifest entries without rebuilding unrelated Academy pages."""
+    from build_theme_dim import refresh_dimg
+    manifest = OUT / "paratus-offline.json"
+    doc = json.loads(manifest.read_text())
+    included = {p.name for p in OUT.glob("*.html")}
+    text = refresh_dimg(OUT / LOCATOR_NAME, rewrite(LOCATOR.read_text(), included, fingerprint()))
+    (OUT / LOCATOR_NAME).write_text(text)
+    files = {row[0]: row[1:] for row in doc["files"]}
+    data = text.encode()
+    files["/paratus/kidney-care"] = [hashlib.sha1(data).hexdigest()[:12], len(data)]
+    for key in list(files):
+        if re.fullmatch(r"/assets/locator\.[0-9a-f]{10}\.css", key):
+            del files[key]
+    for resource in BS.resources(text, BASE + LOCATOR_NAME, {}):
+        if not resource.startswith("/paratus/"):
+            facts = BS.facts(resource)
+            if facts is not None:
+                files[resource] = list(facts)
+    doc["files"] = [[key, *files[key]] for key in sorted(files)]
+    doc["all_bytes"] = sum(row[2] for row in doc["files"])
+    doc.pop("h", None)
+    doc["h"] = hashlib.sha1(json.dumps(doc, sort_keys=True).encode()).hexdigest()[:12]
+    manifest.write_text(json.dumps(doc, separators=(",", ":")))
+    print("paratus: refreshed offline Finder and its asset manifest")
+
+
 def main():
+    if "--finder-only" in sys.argv:
+        refresh_finder_only()
+        return
     names, tools = pages()
     included = set(names) | set(tools) | {"index.html"} | ({LOCATOR_NAME} if LOCATOR.is_file() else set())
     js = fingerprint() if not REPORT else "paratus.js"
