@@ -730,7 +730,7 @@
   var acronyms = new Set("JRRMMC PGH NKTI DOH LGU RHU PHIC HD PD CKD ESRD BF I II III IV V VI VII VIII IX X OPC FMC BBR PCI RCI BDC DCI DMC SJDM UST UP CPU SPH YAKAP GAMOT NCR BARMM ARMM CHO MHO BHS BHC TB PHO PNP DSWD PCSO MSWDO CSWDO".split(" "));
   function displayName(c) {
     if (c._name) return c._name;
-    var name = String(c.display_name || c.n || "").replace(/\s*\/\s*/g, " / ");
+    var name = String(c.display_name || c.n || "").replace(/&amp;/gi, "&").replace(/\s*\/\s*/g, " / ");
     var first = true;
     return name.replace(/\p{L}+(?:['’]\p{L}+)?\.?/gu, function (token) {
       var word = token.replace(/\.$/, ""), upper = word.toUpperCase(), lower = word.toLowerCase();
@@ -1507,7 +1507,12 @@
         var existing = existingDetails.get(record.id);
         if (existing && !slot.contains(existing)) return false;
         return NHFR_TYPES.indexOf(record._type) >= 0 ? located(c) && located(record) && km(c,record) <= NEAR_KM : record._type === "assist-local" ? fold(record.m) === fold(c.m) : serviceKey(record) === serviceKey(c);
-      }).sort(function(a,b) { return located(c) && located(a) && located(b) ? km(c,a)-km(c,b) : 0; }).filter(function(record,i,rows) { return NHFR_TYPES.indexOf(record._type) < 0 || rows.slice(0,i).filter(function(r) { return r._type === record._type; }).length < 3; }).map(function(record) { return '<section class="lc-grp"><h3>' + (record._type === 'assist-local' || NHFR_TYPES.indexOf(record._type) >= 0 ? 'Near this center: ' : ((record.facility_id && record.facility_id === c.facility_id) || record._publishedAddress && fold(record._publishedAddress) === fold(c.s) ? 'Same facility: ' : 'Possible match: ')) + esc(TYPE_NAMES[record._type]) + '</h3>' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace(/<label for="lc-home-city">[\s\S]*?<div id="lc-home-results"><\/div>/, "") + '</section>'; }).join("") + (faEnabled ? '<section class="lc-grp"><h3>Depends on where you live</h3><p>Assistance eligibility follows your own home city or municipality, which may differ from this center’s location.</p><button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button></section>' : '');
+      }).sort(function(a,b) { return located(c) && located(a) && located(b) ? km(c,a)-km(c,b) : 0; }).filter(function(record,i,rows) { return NHFR_TYPES.indexOf(record._type) < 0 || rows.slice(0,i).filter(function(r) { return r._type === record._type; }).length < 3; }).map(function(record) {
+        // Each nearby listing starts folded (William, Dec 7 2026): kind, name and distance; tap to open the full card.
+        var kind = (record._type === 'assist-local' || NHFR_TYPES.indexOf(record._type) >= 0 ? 'Near this center: ' : ((record.facility_id && record.facility_id === c.facility_id) || record._publishedAddress && fold(record._publishedAddress) === fold(c.s) ? 'Same facility: ' : 'Possible match: ')) + TYPE_NAMES[record._type];
+        var dist = located(c) && located(record) ? km(c,record) : null;
+        return '<details class="lc-grp lc-near-item"><summary><span class="lc-near-kind">' + esc(kind) + '</span><span class="lc-near-name">' + esc(displayName(record)) + '</span>' + (dist != null ? '<span class="lc-near-dist">' + (dist < 1 ? Math.round(dist * 1000) + ' m' : dist.toFixed(1) + ' km') + ' away</span>' : '') + '</summary>' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace(/<label for="lc-home-city">[\s\S]*?<div id="lc-home-results"><\/div>/, "") + '</details>';
+      }).join("") + (faEnabled ? '<section class="lc-grp"><h3>Depends on where you live</h3><p>Assistance eligibility follows your own home city or municipality, which may differ from this center’s location.</p><button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button></section>' : '');
       var detailIds = new Set(Array.from(slot.querySelectorAll("[data-detail-id]")).map(function(node) { return node.dataset.detailId; }));
       records.filter(function(record) { return detailIds.has(record.id) || serviceKey(record) === serviceKey(c); }).forEach(function(record) { hydrateDetails(record); });
       if (types.some(function(type) { return typeErrors[type]; })) slot.insertAdjacentHTML("beforeend", '<p>Some published listings could not load. Try again later.</p>');

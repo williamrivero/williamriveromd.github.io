@@ -1538,3 +1538,16 @@ html[data-theme~="dark"] .lc-hz-key i{border-color:#fff4}
 .lc-view-box{padding:10px 12px;border:1px solid var(--border,#d7dde5);border-radius:14px}
 .lc-view-set input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#0e5f58}
 html[data-theme~="dark"] .lc-view-set input[type=checkbox]{accent-color:#7dd3c8}
+
+/* Near this center: nearby listings start folded (Dec 7 2026). */
+.lc-near-item{padding:0!important;border:1px solid var(--border);border-radius:12px;margin:8px 0;background:var(--card)}
+.lc-near-item>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:2px;align-items:center;padding:10px 40px 10px 12px;min-height:44px;box-sizing:border-box;position:relative}
+.lc-near-item>summary::-webkit-details-marker{display:none}
+.lc-near-item>summary:after{content:"\25BE";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--teal);font-size:14px}
+.lc-near-item[open]>summary:after{content:"\25B4"}
+.lc-near-item>summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:12px}
+.lc-near-kind{grid-column:1/-1;font:700 11px/1.3 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lc-near-name{font:600 15px/1.35 Inter,system-ui,sans-serif;color:var(--text);min-width:0}
+.lc-near-dist{font-size:13px;color:var(--muted);white-space:nowrap}
+.lc-near-item[open]>summary{border-bottom:1px solid var(--border)}
+.lc-near-item>:not(summary){margin-left:12px;margin-right:12px}
