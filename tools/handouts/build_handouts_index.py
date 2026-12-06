@@ -46,6 +46,7 @@ import build_watch_pages as bw  # noqa: E402  (site shell: header and menu, them
 import patch_hero_wash as phw  # noqa: E402
 import patch_site_nav as psn  # noqa: E402
 import patch_share_slot as pss  # noqa: E402
+from tools.handouts import landing_composition as lc
 import explainer_embed as xe  # noqa: E402  (cartoon explainer thumbnail card + video lightbox)
 
 SITE = "https://renalcarematters.com"
@@ -421,32 +422,6 @@ html[data-theme~="dark"] .ho-rel b{color:#fff;}
 </style>
 <noscript><style>.ho-tools{display:none}</style></noscript>"""
 
-HERO_JS = r"""<script id="ho-hero-js">(function(){var wrap=document.querySelector('.ho-float');if(!wrap)return;
-var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var WORDS=['Print at 100%','A4','Fillable','Fluid log','Food swaps','Sick-day card','QR code','Tagalog','Cebuano','Kapampangan',
- 'Wallet card','Meal plan','Checklist','Teach-back','Your targets','Bring to clinic','Low sodium','Potassium','Free to print','Last reviewed'];
-var I='<svg viewBox="0 0 24 24" width="SZ" height="SZ">';
-var ICONS=['<path d="M6 3h8.5L19 7.5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/>',
- '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
- '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/>','<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
- '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/>',
- '<path d="M5 12.5 10 17 19 7"/>'];
-function rnd(a,b){return a+Math.random()*(b-a);}
-var small=innerWidth<640,f=document.createDocumentFragment(),i,el,NW=small?8:15,NI=small?6:11;
-for(i=0;i<NW;i++){el=document.createElement('span');el.className='hw-w hw-c'+(i%4);el.textContent=WORDS[i%WORDS.length];
- el.style.fontSize=rnd(11,21).toFixed(1)+'px';el.style.top=rnd(-2,96)+'%';var y0=rnd(-10,10);
- el.style.setProperty('--x0',rnd(-14,6)+'vw');el.style.setProperty('--x1',rnd(88,118)+'vw');el.style.setProperty('--y0',y0+'px');
- el.style.setProperty('--y1',(y0+rnd(-30,30))+'px');el.style.setProperty('--r',rnd(-6,6).toFixed(1)+'deg');el.style.setProperty('--op',rnd(.12,.24).toFixed(2));
- var d=rnd(18,36);if(!still)el.style.animation='hw-drift '+d.toFixed(1)+'s '+(-rnd(0,d)).toFixed(1)+'s linear infinite';else el.style.transform='translate('+rnd(0,85)+'vw,0)';f.appendChild(el);}
-for(i=0;i<NI;i++){el=document.createElement('span');el.className='hw-i hw-c'+((i+1)%4);var sz=Math.round(rnd(18,40));
- el.innerHTML=I.replace(/SZ/g,sz)+ICONS[i%ICONS.length]+'</svg>';el.style.top='100%';var x=rnd(2,96);
- el.style.setProperty('--x0',x+'vw');el.style.setProperty('--x1',(x+rnd(-6,6))+'vw');el.style.setProperty('--rise',-rnd(320,520)+'px');
- el.style.setProperty('--r',rnd(-14,14).toFixed(0)+'deg');el.style.setProperty('--r2',rnd(-14,14).toFixed(0)+'deg');el.style.setProperty('--op',rnd(.14,.26).toFixed(2));
- var dd=rnd(14,26);if(!still)el.style.animation='hw-rise '+dd.toFixed(1)+'s '+(-rnd(0,dd)).toFixed(1)+'s ease-in-out infinite';else{el.style.top=rnd(10,80)+'%';el.style.transform='translate('+x+'vw,0)';}f.appendChild(el);}
-wrap.appendChild(f);
-if('IntersectionObserver' in window){new IntersectionObserver(function(e){wrap.classList.toggle('paused',!e[0].isIntersecting);}).observe(wrap);}
-document.addEventListener('visibilitychange',function(){wrap.style.display=document.hidden?'none':'';});})();</script>"""
-
 # Filters: progressive (every card is in the HTML; this only hides). Runs right after the cards, before first paint, so a
 # ?cat= link never shifts the layout. State in the URL: ?cat=&for=&q=&fill=1&lang=
 FILTER_JS = r"""<script id="ho-filter-js">(function(){
@@ -487,19 +462,7 @@ def landing(rows) -> str:
     used_aud = [a for a in AUD if any(a in r["audience"] for r in pub)]
     featured = [r for r in pub if r["featured"]]
 
-    lang_stat = (f'<span class="w-stat"><b>{len(langs)}</b> languages</span>' if len(langs) > 1
-                 else '<span class="w-stat">Free to print and share</span>')
-    hero = f"""<section class="w-hero ho-anim">
-  <div class="ho-float" aria-hidden="true"></div><div class="in">
-<nav class="w-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span>Handouts</span></nav>
-<span class="w-tag">Handouts</span>
-<h1>Printable patient <em>handouts</em></h1>
-<p class="w-lead hero-tagline">Free handouts to print, fill in and bring to every visit: food guides built for Filipino kitchens, logs and trackers, emergency plans and medicine cards. Each one links back to its full guide on this site.</p>
-{SLOT}
-<div class="w-stats"><span class="w-stat"><b>{len(pub)}</b> handouts</span><span class="w-stat"><b>{n_fill}</b> fillable on screen</span>{lang_stat}<span class="w-stat"><b>{n_pages}</b> pages in all</span></div>
-<div class="ho-hbtns"><a class="ho-hbtn main" href="#browse">Browse handouts</a><a class="ho-hbtn" href="#how">How to use them</a><a class="ho-hbtn" href="#clinicians">For clinicians</a></div>
-{xe.embed("handouts", "handouts-explainer")}
-</div></section>"""
+    hero, scenarios = lc.render(pub, used_cats, SLOT)
 
     how = """<section class="ho-sec" id="how" aria-labelledby="how-h"><h2 id="how-h">How to use these handouts</h2>
 <p class="ho-intro">Each handout is a PDF made to print on A4 paper. Most also open as a web page, and many can be filled in on a phone or computer before you print.</p>
@@ -573,7 +536,7 @@ def landing(rows) -> str:
 <a href="/watch/"><b>Videos</b><span>Short cartoon explainers for the tools on this site.</span></a>
 </div></section>"""
 
-    body = hero + '\n<main class="w-main">\n' + "\n".join([how, feat, browse, FILTER_JS, clin, made, related]) + "\n</main>"
+    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, feat, browse, FILTER_JS, how, xe.embed("handouts", "handouts-explainer"), clin, made, related]) + "\n</main>"
 
     url, img = f"{SITE}/downloads/", f"{SITE}/images/og/handouts.jpg"
     desc = (f"{len(pub)} free printable kidney-care handouts: Filipino food guides, logs and trackers, emergency plans and "
@@ -608,8 +571,8 @@ def landing(rows) -> str:
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{img}">
 <script type="application/ld+json">{jsonld}</script>"""
-    tail = HERO_JS + '\n<script defer src="/assets/share-buttons.js"></script>'
-    page = bw.shell("downloads/index.html", meta, PAGE_CSS, body, tail)
+    tail = lc.script() + '\n<script defer src="/assets/share-buttons.js"></script>'
+    page = bw.shell("downloads/index.html", meta, PAGE_CSS + lc.css(), body, tail)
     return finish(page, "downloads/index.html", hero=True)
 
 
@@ -623,7 +586,9 @@ def finish(page: str, rel: str, hero: bool) -> str:
         page = phw.patch(page, tag_re, sel)
         page = phw.title(page, rel)
     page = psn.patch_text(page, psn.script_tag())
-    return page
+    page, _ = pss.patch(page)
+    from tools.brand.identity import version_identity_links
+    return version_identity_links(page)
 
 
 # ---------------------------------------------------------------- Prepare & print page
@@ -658,7 +623,7 @@ def prepare_page(rows) -> str:
 <div id="hp-app" hidden></div>
 </main>"""
     tail = (f'<script type="application/json" id="hp-config">{cfg}</script>\n'
-            f'<script defer src="/assets/{js_name()}"></script>'
+            f'<script defer src="/assets/{js_name()}"></script>\n'
             '<script defer src="/assets/patient-profile.js?v=1"></script>')
     return finish(bw.shell("downloads/prepare.html", meta, css, body, tail), "downloads/prepare.html", hero=False)
 
@@ -749,44 +714,31 @@ input[type=checkbox].hp-f{accent-color:#1d4ed8;background:none;}
 
 # ---------------------------------------------------------------- share card
 def og_card() -> bytes:
+    """Matching dark landing share card with the canonical Care Loop artwork."""
     from PIL import Image, ImageDraw, ImageFont
     import io
-    w, h = 1200, 630
-    im = Image.new("RGB", (w, h), (253, 246, 230))
-    d = ImageDraw.Draw(im, "RGBA")
-    for i in range(h):
-        t = i / h
-        d.line([(0, i), (w, i)], fill=(int(253 - 22 * t), int(241 + 4 * t), int(207 + 31 * t)))
-    F = "/usr/share/fonts/opentype/inter/Inter-{}.otf"
-    if not Path(F.format("ExtraBold")).exists():
-        # Pinned Inter faces also make the catalog build reproducible on macOS.
-        F = str(DL / "_fonts" / "Inter-{}.ttf")
-    fb, fm, fs, fx = (ImageFont.truetype(F.format("ExtraBold"), 84), ImageFont.truetype(F.format("SemiBold"), 33),
-                      ImageFont.truetype(F.format("ExtraBold"), 25), ImageFont.truetype(F.format("SemiBold"), 24))
-    lab = "HANDOUTS"
-    d.rounded_rectangle((70, 84, 70 + d.textlength(lab, font=fs) + 40, 130), 23, fill=(146, 113, 10, 30), outline=(146, 113, 10, 110), width=2)
-    d.text((90, 92), lab, font=fs, fill=(107, 74, 0))
-    d.text((66, 160), "Printable patient", font=fb, fill=(58, 42, 6))
-    d.text((66, 256), "handouts", font=fb, fill=(146, 113, 10))
-    d.rounded_rectangle((70, 362, 170, 368), 3, fill=(201, 162, 39))
-    d.text((70, 398), "Free to print, fill in and bring to every visit.", font=fm, fill=(61, 52, 38))
-    d.text((70, 442), "Food guides · logs · emergency plans · medicine cards", font=fm, fill=(61, 52, 38))
-    # three stacked paper sheets on the right
-    for k, (dx, dy, rot) in enumerate(((0, 0, -8), (24, 10, 4), (48, 24, 0))):
-        sheet = Image.new("RGBA", (230, 320), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(sheet)
-        sd.rounded_rectangle((0, 0, 229, 319), 10, fill=(255, 255, 255, 255), outline=(220, 200, 150, 255), width=2)
-        sd.rectangle((0, 0, 229, 54), fill=(31, 56, 100, 255) if k == 2 else (146, 113, 10, 255))
-        for j in range(8):
-            y = 78 + j * 26
-            sd.rounded_rectangle((20, y, 20 + (180 if j % 3 else 120), y + 9), 4, fill=(226, 220, 205, 255))
-        if k == 2:
-            for j in range(3):
-                sd.rectangle((20, 250 + 0, 34, 264), outline=(146, 113, 10, 255), width=2)
-            sd.rectangle((150, 236, 208, 294), outline=(31, 56, 100, 255), width=3)
-        sheet = sheet.rotate(rot, expand=True, resample=Image.BICUBIC)
-        im.paste(sheet, (800 + dx, 120 + dy), sheet)
-    d.text((w - 318, h - 52), "© renalcarematters.com", font=fx, fill=(71, 64, 50))
+    im = Image.new("RGB", (1200, 630), "#091f30")
+    d = ImageDraw.Draw(im)
+    for x in range(1200):
+        t = x / 1200
+        d.line((x, 0, x, 630), fill=(int(9-3*t), int(31+17*t), int(48+2*t)))
+    fonts = DL / "_fonts"
+    bold = ImageFont.truetype(str(fonts / "Inter-ExtraBold.ttf"), 78)
+    small = ImageFont.truetype(str(fonts / "Inter-SemiBold.ttf"), 24)
+    mid = ImageFont.truetype(str(fonts / "Inter-SemiBold.ttf"), 27)
+    logo = Image.open(REPO / "brand/logo-horizontal-dark.png").convert("RGBA")
+    logo.thumbnail((230, 87), Image.Resampling.LANCZOS)
+    im.paste(logo, (66, 44), logo)
+    d.text((68, 176), "PRINTABLE PATIENT HANDOUTS", font=small, fill="#a4d3ce")
+    d.text((62, 226), "Kidney care.", font=bold, fill="#f3f7f7")
+    d.text((62, 315), "To take home.", font=bold, fill="#eacd8e")
+    d.text((68, 438), "Free to print, fill in, and share.", font=mid, fill="#c2d6dd")
+    d.text((68, 548), "renalcarematters.com/downloads", font=small, fill="#aac7d0")
+    # Use a real catalog cover, preserving its original printed content.
+    cover = Image.open(REPO / "images/downloads/wgmr-cholesterol-diet-guide.webp").convert("RGBA")
+    cover.thumbnail((260, 370), Image.Resampling.LANCZOS)
+    d.rounded_rectangle((866, 162, 1142, 552), 10, fill="#1d5054")
+    im.paste(cover, (840, 145), cover)
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=86, optimize=True, progressive=True)
     return buf.getvalue()
