@@ -77,4 +77,4 @@
 })();
 
 /* Shared RCM hero light and particle enhancement. */
-(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=2";s.dataset.rcmHeroEffects="";document.head.append(s);})();
+(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=3";s.dataset.rcmHeroEffects="";document.head.append(s);})();

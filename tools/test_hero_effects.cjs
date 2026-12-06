@@ -18,14 +18,31 @@ function run({reduced=false,shade='',sample=true}={}) {
  return {hero,visual,img,button,doc,raf,media,observers,tick};
 }
 let a=run();assert.equal(a.button.textContent,'Pause hero effects');
+a.tick();const matrix=a.hero.children.find(e=>e.className==='rcm-fx-matrix');assert.ok(matrix.draws.length>0,'matrix appears without hover');
+const initialDraws=matrix.draws.length;a.tick(60);assert.ok(matrix.draws.length>initialDraws,'matrix animates independently');
 a.visual.events.pointerenter();a.tick();assert.ok(+a.img.style.opacity<1,'hover converts artwork');assert.ok(a.raf.size>0);
 const particleCanvas=a.visual.children.find(e=>e.className==='rcm-fx-particles');
 assert.ok(particleCanvas.draws.every(args=>args[3]<=6.6),'smaller particle footprint');
 assert.deepEqual(particleCanvas.draws[0][0].stops.map(s=>s[0]),[0,.18,1],'smooth radial core and edge');
 a.button.events.click();assert.equal(a.raf.size,0);assert.equal(a.img.style.opacity,undefined);assert.equal(a.button.attrs['aria-pressed'],'true');
 a.button.events.click();a.tick();assert.ok(a.raf.size>0);
-a.visual.events.pointerleave();for(let i=0;i<100;i++)a.tick(32+i*16);assert.equal(a.raf.size,0);assert.equal(a.img.style.opacity,undefined);
+a.visual.events.pointerleave();for(let i=0;i<100;i++)a.tick(32+i*16);assert.equal(a.raf.size,1,'ambient matrix keeps running after hover ends');assert.equal(a.img.style.opacity,undefined);
 a.visual.events.pointerenter();a.tick();a.doc.hidden=true;a.doc.events.visibilitychange();assert.equal(a.raf.size,0);assert.equal(a.img.style.opacity,undefined);
 for(const opts of [{reduced:true},{shade:'epaper'},{shade:'dim'}]){a=run(opts);a.visual.events.pointerenter();a.tick();assert.equal(a.raf.size,0);assert.ok(a.button.hidden);assert.equal(a.img.style.opacity,undefined)}
 a=run({sample:false});a.visual.events.pointerenter();a.tick();assert.equal(a.img.style.opacity,undefined,'halo preserves information panels');
 console.log('PASS hover/reform, pause/resume, hidden tab, reduced motion, Dim/E-paper, halo fallback');
+// Calculo must fetch current effect assets online and keep a saved offline fallback.
+(async()=>{
+ const listeners={};let offline=false;
+ const cached=new Response('saved effects');
+ const scope={self:{location:{origin:'https://renalcarematters.com'},addEventListener:(name,fn)=>{listeners[name]=fn}},URL,Response,setTimeout,
+  fetch:async()=>{if(offline)throw new Error('offline');return new Response('current effects')},
+  caches:{match:async()=>cached.clone(),open:async()=>({put:async()=>{}})}};
+ vm.runInNewContext(fs.readFileSync('guides/calc-sw.js','utf8'),scope);
+ for(const name of ['calc-landing.js','rcm-hero-effects.js','rcm-hero-effects.css']){
+  let response;const event={request:new Request('https://renalcarematters.com/assets/'+name+'?v=3'),waitUntil:()=>{},respondWith:p=>{response=p}};
+  offline=false;listeners.fetch(event);assert.equal(await (await response).text(),'current effects');
+  offline=true;listeners.fetch(event);assert.equal(await (await response).text(),'saved effects');
+ }
+ console.log('PASS current hero assets online; saved fallback offline');
+})().catch(error=>{console.error(error);process.exitCode=1});

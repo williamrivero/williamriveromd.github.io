@@ -13,3 +13,7 @@
 @media(prefers-reduced-motion:reduce){.rcm-fx-rays,.rcm-fx-visual{animation:none!important}.rcm-fx-particles,.rcm-fx-toggle{display:none!important}}
 html[data-shade=epaper] .rcm-fx-rays,html[data-shade=epaper] .rcm-fx-hero:after,html[data-shade=dim] .rcm-fx-particles{display:none}
 @media print{.rcm-fx-rays,.rcm-fx-particles,.rcm-fx-toggle,.rcm-fx-hero:after{display:none!important}.rcm-fx-visual{animation:none!important}}
+
+.rcm-fx-matrix{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.85}
+html[data-shade=epaper] .rcm-fx-matrix{display:none}
+@media print{.rcm-fx-matrix{display:none!important}}

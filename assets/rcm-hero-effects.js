@@ -4,7 +4,7 @@
   if (window.rcmHeroEffects) return;
   window.rcmHeroEffects = true;
   const style = document.createElement('link');
-  style.rel = 'stylesheet'; style.href = '/assets/rcm-hero-effects.css?v=2';
+  style.rel = 'stylesheet'; style.href = '/assets/rcm-hero-effects.css?v=3';
   document.head.append(style);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -46,6 +46,52 @@
       paint.fillRect(0, 0, 32, 32);
       sprites.set(color, sprite);
       return sprite;
+    }
+    // The Finder's central halftone wave, shared by every landing hero.
+    const matrix = document.createElement('canvas');
+    matrix.className = 'rcm-fx-matrix'; matrix.setAttribute('aria-hidden', 'true');
+    const ink = matrix.getContext('2d');
+    if (ink) hero.prepend(matrix);
+    let matrixFrame = 0, matrixLast = 0, mw = 0, mh = 0;
+    let pointer = {x:-999, y:-999}, ripples = [];
+    function drawMatrix(time) {
+      if (!ink || !mw || !mh) return;
+      ink.clearRect(0,0,mw,mh);
+      const seconds=time/1000, center=mw*(mw<700?.86:.53);
+      const dot=softParticle('rgb(155,242,224)');
+      for (let y=0;y<mh;y+=8) {
+        const bend=Math.sin(y/140-seconds*.32)*22+Math.sin(y/280+seconds*.2)*15;
+        const wave=.66+.34*Math.sin(y/80-seconds*.65);
+        const fade=Math.max(0,Math.min(1,y/50,(mh-y)/70));
+        for (let x=Math.max(0,center-160);x<Math.min(mw,center+170);x+=8) {
+          const dx=x-center-bend,core=Math.exp(-dx*dx/1500),halo=Math.exp(-dx*dx/12000);
+          const near=Math.hypot(x-pointer.x,y-pointer.y);
+          const shimmer=near<85?Math.sin(x*.04+y*.02-seconds)*.06*(1-near/85):0;
+          ink.globalAlpha=Math.max(0,(core*.58+halo*.15)*wave+shimmer)*.75*fade;
+          if (ink.globalAlpha<.012) continue;
+          let px=x,py=y;
+          for (const r of ripples) {
+            const age=(time-r.t)/1000,d=Math.hypot(x-r.x,y-r.y);
+            const force=Math.exp(-Math.pow((d-age*180)/30,2))*Math.exp(-age)*12;
+            px+=(x-r.x)/Math.max(1,d)*force;py+=(y-r.y)/Math.max(1,d)*force;
+          }
+          const radius=(.45+core*.65)*1.65;
+          ink.drawImage(dot,px-radius,py-radius,radius*2,radius*2);
+        }
+      }
+      ripples=ripples.filter(r=>time-r.t<2600);
+    }
+    function matrixTick(time) {
+      matrixFrame=0;
+      if (!enabled() || !ink) return;
+      if (!matrixLast || time-matrixLast>=33) { drawMatrix(time); matrixLast=time; }
+      matrixFrame=requestAnimationFrame(matrixTick);
+    }
+    function resizeMatrix() {
+      const rect=hero.getBoundingClientRect();mw=rect.width;mh=rect.height;
+      const dpr=Math.min(devicePixelRatio||1,1.5);
+      matrix.width=Math.max(1,mw*dpr);matrix.height=Math.max(1,mh*dpr);
+      ink?.setTransform(dpr,0,0,dpr,0,0);drawMatrix(0);
     }
     if (visual && ctx) { visual.classList.add('rcm-fx-visual'); visual.append(canvas); }
     const low = () => reduced.matches || ['dim', 'epaper'].includes(document.documentElement.dataset.shade) || document.documentElement.dataset.motion === 'off' || navigator.connection?.saveData;
@@ -102,6 +148,8 @@
     }
     function sync() {
       cancelAnimationFrame(frame); frame=0; previous=0;
+      cancelAnimationFrame(matrixFrame); matrixFrame=0; matrixLast=0;
+      if (enabled() && ink) matrixFrame=requestAnimationFrame(matrixTick);
       hero.classList.toggle('rcm-fx-still',!enabled());
       toggle.hidden=!!low();
       toggle.textContent=paused?'Resume hero effects':'Pause hero effects';
@@ -117,11 +165,22 @@
       new ResizeObserver(()=>{resize();sync();}).observe(visual);
       visual.addEventListener('load',()=>{resize();sync();},true);
     }
+    hero.addEventListener('pointermove',e=>{
+      if(e.pointerType==='touch'||!enabled())return;
+      const rect=hero.getBoundingClientRect();pointer={x:e.clientX-rect.left,y:e.clientY-rect.top};
+    });
+    hero.addEventListener('pointerleave',()=>{pointer={x:-999,y:-999};});
+    hero.addEventListener('pointerdown',e=>{
+      if(!enabled()||e.target.closest('a,button,input,select,textarea'))return;
+      const rect=hero.getBoundingClientRect();
+      ripples.push({x:e.clientX-rect.left,y:e.clientY-rect.top,t:performance.now()});ripples=ripples.slice(-3);
+    });
+    new ResizeObserver(()=>{resizeMatrix();sync();}).observe(hero);
     new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(hero);
     new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-shade','data-motion']});
     reduced.addEventListener('change',sync); fine.addEventListener('change',sync);
     document.addEventListener('visibilitychange',sync);
-    window.addEventListener('beforeprint',()=>{hero.classList.add('rcm-fx-still');cancelAnimationFrame(frame);source?.style.removeProperty('opacity');});
+    window.addEventListener('beforeprint',()=>{hero.classList.add('rcm-fx-still');cancelAnimationFrame(frame);cancelAnimationFrame(matrixFrame);source?.style.removeProperty('opacity');});
     window.addEventListener('afterprint',sync);
     resize();sync();
   });

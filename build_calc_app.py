@@ -139,7 +139,7 @@ function swr(e,name,max){var r=e.request;return any(r).then(function(hit){
   return net.catch(function(){return Response.error();});});}
 function networkFirst(e){var r=e.request;return fetch(r).then(function(res){
   if(res.ok){var c=res.clone();keep(e,caches.open(ASSETS).then(function(ca){return ca.put(r,c);}));}return res;},
-  function(){return caches.match(r).then(function(h){return h||Response.error();});});}
+  function(){return any(r).then(function(h){return h||Response.error();});});}
 
 self.addEventListener('fetch',function(e){
   var r=e.request;if(r.method!=='GET')return;
@@ -147,6 +147,8 @@ self.addEventListener('fetch',function(e){
   if(r.mode==='navigate'){if(u.origin===self.location.origin&&u.pathname.indexOf('/guides/calc')===0)e.respondWith(nav(e));return;}
   if(u.origin===self.location.origin){
     if(u.pathname==='/guides/calc-offline-manifest.json')return e.respondWith(networkFirst(e));
+    // Hero updates must bypass older query-insensitive cached entrypoints.
+    if(/^\/assets\/(?:calc-landing|rcm-hero-effects)\.(?:js|css)$/.test(u.pathname))return e.respondWith(networkFirst(e));
     if(/^\/(assets|images|brand)\//.test(u.pathname)||/\.(png|ico|svg|webp|jpe?g|webmanifest|json|css|js)$/.test(u.pathname))
       return e.respondWith(swr(e,ASSETS,MAX_ASSETS));
     return;
@@ -327,6 +329,7 @@ def offline_manifest(texts: dict[Path, str]) -> dict:
         files.append(["/guides/" + p.stem, hashlib.sha1(raw).hexdigest()[:10], len(raw)])
         assets |= assets_of(p, t)
     assets.add(f"/assets/calc-app.js")
+    assets.update({"/assets/rcm-hero-effects.js", "/assets/rcm-hero-effects.css"})
     if any("icd10-search-widget" in text for text in texts.values()):
         # The lazy lookup datasets are dependencies of the saved ICD-10 calculator.
         manifest = REPO / "assets/icd10-manifest.json"

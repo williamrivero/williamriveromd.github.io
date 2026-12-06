@@ -1,5 +1,5 @@
 """Refresh landing entrypoint versions after shared hero loader updates."""
-import hashlib,re
+import hashlib,re,json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 pages={'academy':'academy/index.html','arcade':'renal-arcade.html','guides':'guides/index.html','calc':'guides/calculators.html','drugs':'drugs/index.html','handout':'downloads/index.html','review':'review.html','renal-rounds':'clinical-reasoning/index.html','kidney-care':'kidney-care/index.html'}
@@ -19,3 +19,15 @@ for name,page in pages.items():
  assert n==1,(name,n)
  p.write_text(s)
  print(page,digest)
+
+# Keep saved Calculo pages and lazy decorative assets current without rebuilding content.
+manifest=ROOT/'guides/calc-offline-manifest.json'
+if manifest.exists():
+ data=json.loads(manifest.read_text())
+ updates={}
+ for url,path in [('/guides/calculators','guides/calculators.html'),('/assets/calc-landing.js','assets/calc-landing.js'),('/assets/rcm-hero-effects.js','assets/rcm-hero-effects.js'),('/assets/rcm-hero-effects.css','assets/rcm-hero-effects.css')]:
+  raw=(ROOT/path).read_bytes();updates[url]=[url,hashlib.sha1(raw).hexdigest()[:10],len(raw)]
+ data['files']=[updates.pop(row[0],row) for row in data['files']] + list(updates.values())
+ data['files'].sort()
+ data['h']=hashlib.sha1(json.dumps(data['files'],separators=(',',':')).encode()).hexdigest()[:12]
+ manifest.write_text(json.dumps(data,separators=(',',':'))+'\n')
