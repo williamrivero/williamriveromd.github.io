@@ -43,9 +43,12 @@ def credit_html(s, srcline=""):
             f' · <a href="{s["page"]}" target="_blank" rel="noopener">Wikimedia Commons</a> · {lic_link(s["license"])}. {changes}')
 
 
-# Tags that later steps add to this page (build_atlas.py: Atlas tools; patch_guide_rail.py / apply_readiness_rail.py: side rail).
+# Tags that later steps add to this page (build_atlas.py: Atlas tools; patch_guide_rail.py / apply_readiness_rail.py: side rail;
+# apply_focus.py: Focus mode on content pages).
 # Keep them on rebuild so --check passes in the documented build order (Nov 30 2026).
-_LATE_TAGS = [r'<script src="\.\./assets/guide-rail\.[0-9a-f]+\.js" defer></script>', r'<script src="/assets/atlas-tools\.[0-9a-f]+\.js" defer></script>']
+_LATE_TAGS = [r'<script src="\.\./assets/guide-rail\.[0-9a-f]+\.js" defer></script>',
+              r'<script src="\.\./assets/academy-focus\.[0-9a-f]+\.js" defer></script>',
+              r'<script src="/assets/atlas-tools\.[0-9a-f]+\.js" defer></script>']
 
 
 def keep_late_tags(out, old):
