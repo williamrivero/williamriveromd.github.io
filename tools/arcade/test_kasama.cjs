@@ -7,7 +7,7 @@ const SHOTS=process.env.SHOTS_DIR||'';
 const fails=[];let checks=0;
 function ok(c,m){checks++;if(!c){fails.push(m);console.log('FAIL: '+m);}}
 const hardStop=setTimeout(()=>{console.log('FAIL: 180 s limit reached');process.exit(2);},180000);
-const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json'};
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.webp':'image/webp'};
 const server=http.createServer((req,res)=>{
   const p=decodeURIComponent(req.url.split('?')[0]);let f=path.join(root,p);
   if(!f.startsWith(root)){res.writeHead(403).end();return;}
@@ -171,6 +171,23 @@ async function play(page,kb,until,opts){
      ok(await scr(page)==='card'&&await chap(page)===4,'i: resumes at chapter 4');
      const st=await page.evaluate(()=>JSON.parse(localStorage.getItem('kasama-progress-v1')));
      ok(Object.keys(st).sort().join()==='chapter,sound'&&st.chapter===4,'i: saved state is only chapter and sound');
+     await ctx.close();}
+    // (j) raster scenes: both layers load, no wash at color 0; code-drawn kitchen flashback still works
+    {const {ctx,page}=await open({},'fast=1&debug=1');
+     await page.click('#begin');
+     const loaded=async()=>{await sleep(500);return page.evaluate(async()=>{
+       const imgs=[...document.querySelectorAll('.panel:not(.leaving) image')];
+       const r=await Promise.all(imgs.map(i=>fetch(i.getAttribute('href')).then(x=>x.ok&&x.headers.get('content-type')==='image/webp')));
+       return {n:imgs.length,allOk:r.every(Boolean),wash:document.querySelectorAll('.panel:not(.leaving) .k-wash').length};});};
+     await page.evaluate(()=>KASAMA_DEBUG.jump(3,4));
+     const sc=await loaded();
+     ok(sc.n===1&&sc.allOk,'j: scale scene loads its line image ('+sc.n+')');ok(sc.wash===0,'j: color 0 scene shows no wash image');
+     await page.evaluate(()=>KASAMA_DEBUG.jump(8,4));
+     const cl=await loaded();
+     ok(cl.n===2&&cl.allOk,'j: classroom flashback loads picture and line');ok(cl.wash===1,'j: classroom flashback shows the wash image');
+     ok(await page.evaluate(()=>!!document.querySelector('.panel.flood .k-raster')),'j: flood panel holds the raster scene');
+     await page.evaluate(()=>KASAMA_DEBUG.jump(4,2));await sleep(400);
+     ok(await page.evaluate(()=>{const r=KASAMA_ART.isRaster('kitchen');return document.querySelector('.panel.flood .k-ink')!==null&&(r||(document.querySelector('.panel.flood .k-ink[pathLength]')!==null&&!document.querySelector('.panel.flood .k-img')));}),'j: kitchen flashback still draws (code-drawn until its picture arrives)');
      await ctx.close();}
     // screenshots
     if(SHOTS){

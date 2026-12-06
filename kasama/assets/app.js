@@ -164,7 +164,7 @@
     els.taskbox.textContent='';els.taskbox.dataset.done='0';
     const flash=ch.id==='noon'||b.mode==='then'||b.scene==='classroom';
     const color=flash?2:(ch.id==='kasama'?1:(ch.id==='bukas'?2:0));
-    const night=b.scene==='evening'||b.scene==='dawn';
+    const night=(b.scene==='evening'||b.scene==='dawn')&&!(ART.isRaster&&ART.isRaster(b.scene));
     const kind=!curPanel?'fade':(flash!==prevFlash?'flip':'slide');
     setPanel(els.stage,b.scene,color,flash,night,ch.player==='liza',kind);prevFlash=flash;
     if(b.cue) A.cue(b.cue);

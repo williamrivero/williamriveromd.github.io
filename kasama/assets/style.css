@@ -45,10 +45,17 @@ main{min-height:calc(100dvh - 64px);max-width:1100px;margin:auto;padding:22px cl
 .panel.flood .floodlayer{animation:floodin calc(.6s*var(--k)) ease forwards}
 .k-ink{stroke-dasharray:1;stroke-dashoffset:1;animation:draw calc(1.4s*var(--k)) cubic-bezier(.5,0,.2,1) forwards;animation-delay:calc(var(--i,0)*70ms*var(--k))}
 .k-wash{opacity:0;animation:wash calc(.8s*var(--k)) ease forwards;animation-delay:calc(.5s*var(--k))}
+.k-img{transform-box:fill-box}
+.panel.flood svg.k-raster{mix-blend-mode:multiply}
+.k-ink.k-img{stroke-dasharray:none;stroke-dashoffset:0;opacity:0;animation:inkin calc(.9s*var(--k)) ease-out forwards}
+.k-wash.k-img{animation:washimg calc(.8s*var(--k)) ease forwards;animation-delay:calc(.9s*var(--k))}
+.k-wash.k-img.k-half{animation-name:washhalf}
 .panel:not(.leaving) .k-move{transform-box:fill-box;transform-origin:center;animation:drift 3.6s ease-in-out infinite}
 .panel:not(.leaving) .art svg>g{animation:breathe 4.4s ease-in-out infinite}
+.panel:not(.leaving) .art svg.k-raster{animation:breathe 4.4s ease-in-out 1.8s infinite}
 .stage.paused *{animation-play-state:paused!important}
 @keyframes draw{to{stroke-dashoffset:0}}@keyframes wash{to{opacity:1}}@keyframes floodin{to{opacity:.5}}
+@keyframes inkin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes washimg{to{opacity:1}}@keyframes washhalf{to{opacity:.55}}
 @keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(1px)}}
 .enter-slide{animation:slidein calc(.45s*var(--k)) ease both}.leave-slide{animation:slideout calc(.45s*var(--k)) ease both}
@@ -125,11 +132,11 @@ dialog{max-width:min(92vw,560px);border:1px solid var(--line);border-radius:12px
 /* no motion: every drawing finished and still */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .k-ink,.k-scrib{stroke-dashoffset:0!important}.k-wash{opacity:1!important}.panel.flood .floodlayer{opacity:.5}
+  .k-ink,.k-scrib{stroke-dashoffset:0!important}.k-ink.k-img,.k-wash.k-img{opacity:1!important;transform:none!important}.k-wash.k-img.k-half{opacity:.55!important}.k-wash{opacity:1!important}.panel.flood .floodlayer{opacity:.5}
   .caption .w,.ctitle,.csub,.cwho{opacity:1}.hand{display:none}
 }
 html[data-shade="epaper"] *,html[data-shade="epaper"] *::before,html[data-shade="epaper"] *::after{animation:none!important;transition:none!important}
 html[data-shade="epaper"] .k-ink,html[data-shade="epaper"] .k-scrib{stroke-dashoffset:0!important}
-html[data-shade="epaper"] .k-wash{opacity:1!important}html[data-shade="epaper"] .panel.flood .floodlayer{opacity:.5}
+html[data-shade="epaper"] .k-ink.k-img,html[data-shade="epaper"] .k-wash.k-img{opacity:1!important;transform:none!important}html[data-shade="epaper"] .k-wash.k-img.k-half{opacity:.55!important}html[data-shade="epaper"] .k-wash{opacity:1!important}html[data-shade="epaper"] .panel.flood .floodlayer{opacity:.5}
 html[data-shade="epaper"] .caption .w,html[data-shade="epaper"] .ctitle,html[data-shade="epaper"] .csub,html[data-shade="epaper"] .cwho{opacity:1}
 html[data-shade="epaper"] .hand{display:none}

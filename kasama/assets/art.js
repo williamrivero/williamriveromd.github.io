@@ -5,6 +5,9 @@
   if(root) root.KASAMA_ART=core;
 })(typeof window!=='undefined'?window:globalThis,function(){
   'use strict';
+  let SC=null;
+  try{ SC=(typeof KASAMA_SCENES!=='undefined'&&KASAMA_SCENES)||(typeof require==='function'?require('./scenes.js'):null); }catch(e){ SC=null; }
+  const isRaster=id=>!!(SC&&SC.ids&&SC.ids.indexOf(id)>=0);
   const SAND='#E9D8A6', PEACH='#F3C9A8', MINT='#BFD9D2', TEAL='#1A6B72', ORANGE='#C55A11', GREEN='#2E6B3E', GOLD='#92710a', NAVY='#1F3864';
   const R=(x,y,w,h)=>'M'+x+' '+y+'h'+w+'v'+h+'h'+(-w)+'z';
   const C=(x,y,r)=>'M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+(2*r)+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0';
@@ -140,6 +143,12 @@
     const color=opt&&opt.color>0?(opt.color>1?2:1):0;
     const washes=color===0?[]:(color===1?sc.w.slice(0,1):sc.w);
     const label=sc.l.replace(/"/g,'');
+    if(isRaster(id)){
+      const img=(f,c)=>'<image class="'+c+'" href="assets/scenes/'+f+'.webp" x="0" y="0" width="400" height="300" preserveAspectRatio="xMidYMid meet"/>';
+      let r='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="'+label+'" class="k-raster">';
+      if(color>0) r+=img(id,'k-wash k-img'+(color===1?' k-half':''));
+      return r+img(id+'-line','k-ink k-img')+'</svg>';
+    }
     let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="'+label+'">';
     washes.forEach(w=>{s+='<path class="k-wash" fill="'+w[1]+'" d="'+w[0]+'"/>';});
     s+='<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">';
@@ -147,5 +156,5 @@
     s+='<path class="k-move" d="'+sc.m+'"/></g></svg>';
     return s;
   }
-  return {ids:ids,svg:svg};
+  return {ids:ids,svg:svg,isRaster:isRaster};
 });
