@@ -6,3 +6,10 @@
 /* Shared text zoom can enlarge the section bleed by a few pixels on phones. */
 .rr-landing .rr-main{overflow-x:clip}
 html body.rr-landing .rr-hero.hero h1{font-size:clamp(72px,8vw,112px)!important;line-height:.98!important;letter-spacing:-.055em;background:linear-gradient(115deg,#ffffff 8%,#a8ead7 48%,#55babf 82%);background-clip:text;-webkit-background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}.rr-landing .rr-hero h1 em{color:inherit}.rr-card-art{display:block;width:calc(100% + 48px);margin:-24px -24px 22px;overflow:hidden;border-radius:13px 13px 0 0}.rr-card-art img{display:block;width:100%;height:auto}@media(max-width:700px){html body.rr-landing .rr-hero.hero h1{font-size:clamp(64px,18vw,88px)!important}.rr-card-art{width:calc(100% + 40px);margin:-20px -20px 20px}}@media print, (forced-colors:active){html body.rr-landing .rr-hero.hero h1{background:none;color:CanvasText!important;-webkit-text-fill-color:CanvasText}}html[data-shade=epaper] body.rr-landing .rr-hero.hero h1{background:none;color:#111!important;-webkit-text-fill-color:#111}
+
+/* Keep the large title within its own column, including shared title styling. */
+.rr-landing .rl-copy{min-width:0;container-type:inline-size}
+html body.rr-landing .rr-hero.hero h1{white-space:normal!important;max-width:100%!important;font-size:clamp(48px,18cqi,112px)!important;line-height:1.02!important}
+html body.rr-landing .rr-hero.hero h1 .rl-title-word{display:block;white-space:nowrap}
+@media(max-width:1000px){.rr-landing .rr-hero>.in{grid-template-columns:1fr;gap:32px}.rr-landing .rl-copy{max-width:680px}.rr-landing .rl-board{width:100%;box-sizing:border-box}.rr-landing .rl-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.rr-landing .rl-facts{grid-template-columns:1fr}.rr-landing .rl-path{flex-wrap:wrap}}

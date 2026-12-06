@@ -13,7 +13,7 @@ CATEGORY_BY_SLUG={CASES[i]['slug']:key for key,_,_,indices,_ in CATEGORIES for i
 def hero():
  key,label,desc,indices,featured=CATEGORIES[0];c=CASES[featured];v=VISUALS[featured]
  data=[dict(key=k,label=l,description=d,count=len(ns),slug=CASES[f]['slug'],title=CASES[f]['title'],facts=VISUALS[f]['facts']) for k,l,d,ns,f in CATEGORIES]
- return f'''<div class="rl-copy"><span class="rl-eyebrow">BROADEN · PHILIPPINE NEPHROLOGY PRACTICE</span><h1 style="font-size:clamp(68px,8vw,112px)!important;line-height:.98!important">Renal<br><em>Rounds</em></h1>
+ return f'''<div class="rl-copy"><span class="rl-eyebrow">BROADEN · PHILIPPINE NEPHROLOGY PRACTICE</span><h1><span class="rl-title-word">Renal</span> <em class="rl-title-word">Rounds</em></h1>
 <div class="rl-explorer" aria-label="Explore case settings"><div class="rl-reel"><span class="rl-eyebrow">ON ROUNDS</span><strong id="rl-category">{E(label)}</strong><span id="rl-description">{E(desc)}</span></div><div class="rl-controls rr-js-only"><button id="rl-prev" aria-label="Previous case setting">↑</button><button id="rl-next" aria-label="Next case setting">↓</button><button id="rl-pause" aria-pressed="false">Pause</button><span class="rl-progress" aria-hidden="true"><i></i></span></div></div>
 <a id="rl-selected-link" class="rl-selected-link" href="/clinical-reasoning/{c['slug']}">Open the featured case →</a>
 <p class="rl-intro">A patient. New information. Your next decision.<br>Practice the uncertainty of everyday nephrology rounds.</p><div class="rl-actions"><a class="rl-primary" href="#cases">Choose a case</a><a href="#how">How it works</a></div><p class="rl-free hero-meta">12 fictional cases · 62 questions · Free, no account</p></div>
