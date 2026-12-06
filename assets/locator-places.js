@@ -349,13 +349,18 @@
     slot.hidden = false; slot.replaceChildren(el("h3", "Weather at this center"));
     if (card.x == null || card.y == null) { slot.appendChild(el("p", "No map location for this center yet.", "lc-small")); return; }
     var w = weather[card.id];
-    if (!w || w.error) {
-      var b = el("button", w && w.error ? "Retry the 5-day forecast" : "Show the 5-day forecast", "lc-btn"); b.type = "button";
-      b.addEventListener("click", function () {
-        b.disabled = true; b.textContent = "Loading forecast…"; var c = card;
-        loadWeather(c).then(function (data) { weather[c.id] = data; renderWeather(); }).catch(function () { weather[c.id] = {error: true}; renderWeather(); });
-      });
-      slot.append(b, el("p", "Loads a forecast for the center's area from Open-Meteo, which receives that map location, not yours.", "lc-small")); return;
+    if (!w) {
+      // Load as soon as the card opens: only the center's public map position is sent, never the reader's.
+      slot.appendChild(el("p", "Loading the 5-day forecast…", "lc-small"));
+      var c = card; weather[c.id] = {loading: true};
+      loadWeather(c).then(function (data) { weather[c.id] = data; renderWeather(); }).catch(function () { weather[c.id] = {error: true}; renderWeather(); });
+      return;
+    }
+    if (w.loading) { slot.appendChild(el("p", "Loading the 5-day forecast…", "lc-small")); return; }
+    if (w.error) {
+      var b = el("button", "Retry the 5-day forecast", "lc-btn"); b.type = "button";
+      b.addEventListener("click", function () { delete weather[card.id]; renderWeather(); });
+      slot.append(b, el("p", "The forecast could not be loaded. Check your connection and try again.", "lc-small")); return;
     }
     var d = w.daily || {}, row = el("ul", "", "lc-wx-row"), warn = [];
     (d.time || []).forEach(function (t, i) {
