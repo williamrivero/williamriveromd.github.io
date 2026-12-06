@@ -44,7 +44,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:title" content="Rate Renal Care Matters">
 <meta property="og:description" content="How are the guides, calculators, Drug Index and Academy working for you? Leave a rating and help us improve.">
 <meta property="og:url" content="https://renalcarematters.com/review">
-<meta property="og:image" content="https://renalcarematters.com/images/og/og-home-v2.jpg">
+<meta property="og:image" content="https://renalcarematters.com/images/og/review-landing.jpg">
+<meta property="og:image:alt" content="Renal Care Matters: Help make kidney care clearer. Rate your experience and share what helped.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/x-icon" href="/brand/care-loop-v2/master/favicon.ico">
 <link rel="icon" type="image/svg+xml" href="/brand/care-loop-v2/favicon.svg">
@@ -196,6 +197,8 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
 @media print{.rc-appear{display:none}}
 </style>
 <style id="review-quote-css">.quote-permission{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin:14px 0;font-size:16px;line-height:1.7;cursor:pointer}.quote-permission input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:22px;height:22px;min-width:22px;margin-top:3px;accent-color:var(--teal)}#quote-name{min-height:44px;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--border);border-radius:10px;padding:12px}</style>
+<link rel="stylesheet" href="/assets/review-landing.css?v=20261206">
+<script src="/assets/review-landing.js?v=20261206" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -204,10 +207,49 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
 </header>
 
 <main id="main">
-  <section class="rv-hero">
-    <span class="rv-eyebrow">Connect · Reviews</span>
-    <h1>How is Renal Care Matters working for you?</h1>
-    <p>Rate the site and tell us what helps and what to fix. Every rating and comment is reviewed before it appears.</p>
+  <section class="rv-hero rl-hero" aria-labelledby="review-title">
+    <div class="rl-copy">
+      <span class="rv-eyebrow">Connect · Reviews</span>
+      <h1 id="review-title">Help make kidney<br>care clearer.</h1>
+      <div class="rl-selector" aria-label="Ways to give feedback">
+        <p class="rl-kicker">Your experience matters</p>
+        <div class="rl-reel">
+          <a href="#form-card" data-review-choice="0" aria-current="true">Rate your experience</a>
+          <a href="#improve" data-review-choice="1">Suggest an improvement</a>
+          <a href="#comment" data-review-choice="2">Share what helped</a>
+        </div>
+        <p id="rl-caption">Start with an overall rating. Every other question is optional.</p>
+        <div class="rl-controls" hidden>
+          <button type="button" id="rl-prev" aria-label="Previous feedback option">‹</button>
+          <button type="button" id="rl-next" aria-label="Next feedback option">›</button>
+          <span class="rl-progress" aria-hidden="true"><i></i></span>
+          <button type="button" id="rl-pause" aria-pressed="false">Pause motion</button>
+        </div>
+      </div>
+      <div class="rl-actions"><a class="rl-primary" id="rl-cta" href="#form-card">Rate the site</a><a href="#summary">See visitor ratings</a></div>
+      <p class="rl-note">Every rating and public comment is reviewed before it appears.</p>
+    </div>
+    <div class="rl-visual" aria-label="How your feedback is handled">
+      <img class="rl-logo" src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" alt="Renal Care Matters" width="240" height="70">
+      <div class="rl-sheet">
+        <p class="rl-kicker">A better site starts with you</p>
+        <div class="rl-visual-row is-active" data-review-panel="0"><span class="rl-symbol" aria-hidden="true">☆</span><div><h2>Your experience</h2><p>How well does the site work for you?</p></div></div>
+        <div class="rl-visual-row" data-review-panel="1"><span class="rl-symbol" aria-hidden="true">✎</span><div><h2>Your suggestions</h2><p>Ideas for improvement stay private.</p></div></div>
+        <div class="rl-visual-row" data-review-panel="2"><span class="rl-symbol" aria-hidden="true">“</span><div><h2>Your perspective</h2><p>Public comments appear only after review.</p></div></div>
+        <div class="rl-sheet-foot">You choose what to share.<br>No email address required.</div>
+      </div>
+      <p class="rl-visual-note">About-page quotes need your separate permission.</p>
+    </div>
+    <span id="rl-status" class="rl-sr" role="status"></span>
+  </section>
+
+  <section class="rl-scenarios" aria-labelledby="rl-scenarios-title">
+    <div class="rl-section-heading"><p class="rl-kicker">Make your feedback useful</p><h2 id="rl-scenarios-title">What brought you here?</h2></div>
+    <div class="rl-scenario-grid">
+      <article><span>Patients &amp; care partners</span><h3>Was the explanation clear?</h3><p>Think about a guide or tool you used. Rate your experience, then tell us what made it easier or harder to understand.</p><a href="#form-card">Rate your experience</a></article>
+      <article><span>Clinicians &amp; learners</span><h3>Did it support your learning?</h3><p>Choose your role to rate clinical usefulness and learning value. Mention the topic or feature that helped.</p><a href="#role">Give learning feedback</a></article>
+      <article><span>Anyone using the site</span><h3>Something could work better?</h3><p>Give an overall rating, then describe the page and what you expected in the private improvement field. Leave out personal health details.</p><a href="#improve">Suggest an improvement</a></article>
+    </div>
   </section>
 
   <div class="rv-wrap">
