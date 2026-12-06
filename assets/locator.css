@@ -1614,3 +1614,21 @@ html[data-shade=epaper] #lc-app{--lc-panel:#fff;--lc-hair:#555;--lc-head:#000}
 #lc-app #lc-expanded-dialog .lc-expanded-context>.lc-grp:not(.lc-near-item){margin:14px 0 0;padding-top:12px;border-top:1px solid var(--lc-hair)}
 #lc-app #lc-expanded-dialog .lc-expanded-context>.lc-grp:not(.lc-near-item)>h3{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--lc-head)}
 #lc-app .lc-weather-card ul.lc-wx-row{padding:0!important;margin:8px 0 4px!important}
+
+/* "Plan the whole trip" (moved here from the landing page, Dec 7 2026). */
+#lc-app ~ .lc-information .lc-plan,.lc-information .lc-plan{padding:22px 20px 18px;box-sizing:border-box}
+.lc-information .lc-plan>*{margin-left:0;margin-right:0}
+.lc-plan .dm-role-eyebrow{margin:0 0 6px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#0e5f58}
+.lc-plan h2{margin:0 0 6px;font:800 clamp(22px,2.4vw,28px)/1.2 Inter,system-ui,sans-serif;color:var(--text)}
+.lc-plan .dm-role-intro{margin:0 0 16px;font-size:15px;line-height:1.55;color:var(--muted);max-width:62ch}
+.lc-plan .dm-plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lc-plan .dm-scenario{border:1px solid color-mix(in srgb,var(--text) 14%,var(--card));border-radius:14px;padding:14px 16px;background:color-mix(in srgb,var(--text) 4%,var(--card))}
+.lc-plan .dm-scenario-tag{margin:0 0 6px;font:800 11.5px/1.3 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8a5a00}
+.lc-plan .dm-scenario h3{margin:0 0 6px;font:700 16px/1.35 Inter,system-ui,sans-serif;color:var(--text)}
+.lc-plan .dm-scenario-context{margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--text)}
+.lc-plan .dm-scenario ol{margin:0;padding-left:20px;font-size:14px;line-height:1.55;color:var(--muted)}
+.lc-plan .dm-scenario li+li{margin-top:3px}
+.lc-plan .dm-role-boundary{margin:14px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+html[data-theme~=dark] .lc-plan .dm-role-eyebrow{color:#7fd6c9}
+html[data-theme~=dark] .lc-plan .dm-scenario-tag{color:#f2c36b}
+html[data-shade=epaper] .lc-plan .dm-role-eyebrow,html[data-shade=epaper] .lc-plan .dm-scenario-tag{color:#000}

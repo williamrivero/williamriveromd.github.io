@@ -155,6 +155,17 @@ def places_config():
             "names": f"/kidney-care/data/places/{pl}/manifest.json", "namesDir": f"/kidney-care/data/places/{pl}/"}
 
 
+
+def plan_trip_html():
+    """"Plan the whole trip" cards (moved from the landing page to the bottom of the map page, William, Dec 7 2026).
+    Source: tools/locator/plan_trip.html. Links back to this same page and the privacy card (covered by Your privacy) are dropped."""
+    src = (REPO / "tools/locator/plan_trip.html").read_text(encoding="utf-8")
+    src = re.sub(r'<article class="dm-scenario"><p class="dm-scenario-tag">Private by design</p>.*?</article>', "", src, flags=re.S)
+    src = re.sub(r'<a class="cursor-interaction"[^>]*>.*?</a>', "", src, flags=re.S)
+    src = src.replace('<section class="dm-role-section dm-plan-section" aria-labelledby="dm-plan-h">',
+                      '<section class="lc-info-panel lc-plan" id="lc-plan" style="grid-column:1/-1" aria-labelledby="dm-plan-h">', 1)
+    return src.strip()
+
 def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None, hazards_js=None, views_js=None):
     zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
@@ -385,6 +396,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
     <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged. Street and landmark suggestions are looked up in this browser from files on this site, so what you type is never sent anywhere.<br>Opening a center card loads its 5-day forecast from Open-Meteo, a free weather service, which receives that center's map position, never yours.<br>Satellite view loads imagery from EOX only when you choose it; EOX sees the map area shown, not your location or searches.</p></div>
     <details class="lc-more"><summary>Map connections</summary><p>The map background loads from {TILES["host"]}, which sees the map area you view (after &ldquo;Near me&rdquo;, the area around you) but not your exact location.</p></details>
   </div></details>
+{plan_trip_html()}
 </div></section>
 <div id="lc-print" aria-hidden="true"></div>
 <div class="lc-toast" id="lc-toast" role="status" aria-live="polite"></div>
