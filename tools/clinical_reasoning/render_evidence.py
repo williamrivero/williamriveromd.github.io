@@ -11,7 +11,7 @@ def start(w,h,title):return [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w
 def text(p,x,y,t,size=23,color='#173346'):p.append(f'<text x="{x}" y="{y}" font-family="Arial,sans-serif" font-size="{size}" fill="{color}">{E(str(t))}</text>')
 def end(p,w,h,name):
  p.append(f'<image x="22" y="{h-48}" width="30" height="30" href="data:image/png;base64,{logo}"/>');text(p,64,h-27,'RENAL CARE MATTERS · TEACHING EVIDENCE',15);p.append('</svg>');(OUT/name).write_text(''.join(p))
-for file,title in [('urine-field','Microscopy field'),('access-model','External access inspection — AI-generated training model'),('effluent-model','Fluid appearance — AI-generated teaching simulation')]:
+for file,title in [('urine-field','Microscopy field'),('access-model','External access inspection — AI-generated training model'),('effluent-model','Fluid appearance — AI-generated teaching simulation'),('catheter-anatomy','Tunneled right-IJV catheter · anatomical teaching illustration')]:
  p=start(900,710,title);text(p,28,40,title,22)
  data=base64.b64encode((OUT/(file+'.jpg')).read_bytes()).decode()
  p.append(f'<image x="25" y="65" width="850" height="575" preserveAspectRatio="xMidYMid meet" href="data:image/jpeg;base64,{data}"/>')
@@ -54,18 +54,3 @@ for paired,name in [(False,'ecg-before.svg'),(True,'ecg-pair.svg')]:
 # Explicit calibration ledger makes the synthetic measurement check reproducible.
 (OUT/'ecg-calibration.json').write_text(json.dumps({'units_per_mm':5,'paper_speed_mm_s':25,'gain_mm_mV':10,'qrs_A_units':20,'qrs_B_units':10,'qrs_A_ms':160,'qrs_B_ms':80,'rr_units':100,'rate_per_min':75,'validation':'Geometry checked against stated scale; synthetic schematic, not a clinically validated waveform dataset.'},indent=2)+'\n')
 print('Rendered evidence wrappers, case plots and calibrated ECG strips')
-p=start(900,760,'Right internal jugular tunneled catheter: anatomy review')
-text(p,28,40,'ANATOMY REVIEW · SCHEMATIC, NOT TIP CONFIRMATION',23)
-p.append('<path d="M250 90V160Q235 195 170 215L100 290V660H480V290L420 215Q345 195 330 160V90" fill="#f3ddd1" stroke="#c7a291" stroke-width="3"/>')
-text(p,110,700,'Anterior view · patient RIGHT is image LEFT',16)
-p.append('<path d="M150 275Q240 250 285 278M315 278Q385 250 445 275" fill="none" stroke="#f8f6ed" stroke-width="16"/>')
-p.append('<path d="M245 110V245L275 325V500" fill="none" stroke="#8bbad5" stroke-width="28"/><ellipse cx="260" cy="525" rx="42" ry="58" fill="#8bbad5"/>')
-# Single continuous catheter: exit, tunnel over clavicle, one neck turn, venous descent.
-p.append('<path d="M165 435L170 385Q180 325 190 270L205 205Q210 175 227 185Q245 195 245 220V245L275 325V525" fill="none" stroke="#4e6775" stroke-width="12" stroke-linecap="round"/><path d="M165 435L170 385Q180 325 190 270L205 205Q210 175 227 185Q245 195 245 220V245L275 325V525" fill="none" stroke="#fff" stroke-width="7"/>')
-p.append('<path d="M177 355l16 4" stroke="#bda46b" stroke-width="13"/><path d="M165 435l-22 55m22-55 20 55" stroke="#fff" stroke-width="10"/><rect x="130" y="485" width="24" height="35" rx="4" fill="#be4451"/><rect x="173" y="485" width="24" height="35" rx="4" fill="#3e75b6"/>')
-for x,y,l in [(170,385,'1'),(185,355,'2'),(225,190,'3'),(275,525,'4')]:
- p.append(f'<circle cx="{x}" cy="{y}" r="15" fill="#071b42"/>');text(p,x-6,y+7,l,20,'#fff')
-for n,y,lines in [(1,150,['Chest-wall exit','External red / blue limbs']),(2,275,['Cuff inside subcutaneous tunnel','Tunnel crosses in front of clavicle']),(3,400,['Low right internal jugular entry','Then brachiocephalic vein → SVC']),(4,525,['Tip in right atrium','Not visible on the external photo'])]:
- text(p,510,y,str(n)+' · '+lines[0],20);text(p,510,y+32,lines[1],17)
-text(p,510,640,'Inspect skin; palpate the tunnel.',20);text(p,510,672,'A quiet exit site does not exclude BSI.',18)
-end(p,900,760,'catheter-anatomy.svg')

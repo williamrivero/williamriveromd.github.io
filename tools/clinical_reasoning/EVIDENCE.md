@@ -79,3 +79,13 @@ compatibility entry point; it never regenerates paragraph screenshots.
 Browser checks cover all 204 option/check paths, initially concealed explanations,
 restart, read-all, no-JavaScript access, image decoding, evidence-before-question
 order and phone/tablet/desktop overflow. Inspect ECG and catheter review renders.
+
+## Catheter anatomy correction
+
+The original block schematic was replaced with an AI-generated atlas-style
+illustration. The accepted version shows right-sided IJV/SVC/RA relationships,
+heart chambers, clavicles, a buried cuff and a single continuous catheter curve
+without a closed neck loop. Tip position is shown in the right atrium, not the
+right ventricle. The full-size image and its synthetic origin are disclosed in
+the after-answer caption. This illustration is not procedural guidance or
+clinical image validation.

@@ -30,6 +30,11 @@ def figures(c,i):
         markup=markup.replace(url,url+'?v='+digest)
     return markup
 
+def anatomy_review():
+    url='/images/clinical-reasoning/evidence/catheter-anatomy.svg'
+    url+='?v='+hashlib.sha256((ROOT/url.lstrip('/')).read_bytes()).hexdigest()[:10]
+    return f'<figure><img src="{url}" alt="Anterior anatomical illustration: right chest exit, cuff buried in the superficial tunnel anterior to the clavicle, one low right internal jugular entry curve, then right brachiocephalic vein, superior vena cava and right atrial tip."><figcaption>AI-generated anatomical teaching illustration, reviewed for the depicted catheter route. The cutaway exposes structures normally beneath the skin; it is not an insertion guide or confirmation of this patient’s tip position. A dry exit site does not exclude tunnel or bloodstream infection. <a href="{url}" target="_blank" rel="noopener">Open anatomy at full size</a>.</figcaption></figure>'
+
 def render(c,i,shell,reference,decision_resources,access_discussion):
     primer,primer_options,primer_best=PRIMERS[i]
     groups=[];number=1
@@ -41,7 +46,7 @@ def render(c,i,shell,reference,decision_resources,access_discussion):
         title='The patient on rounds' if initial else heading
         q=[]
         if ev:
-            q.append(question('Interpret the evidence',ev['prompt'],ev['options'],ev['best'],number,'evidence-'+str(j),opened=True,review=('<figure><img src="/images/clinical-reasoning/evidence/catheter-anatomy.svg" alt="Schematic: chest exit, buried cuff, subcutaneous tunnel in front of the clavicle, low right internal jugular entry, brachiocephalic vein, superior vena cava and right atrial tip."><figcaption>After-answer anatomy review. This schematic does not confirm this patient’s tip position. Examine the exit site and palpate the tunnel; neither inspection nor absence of tenderness excludes bloodstream infection.</figcaption></figure>' if i==6 and j==0 else '')));number+=1
+            q.append(question('Interpret the evidence',ev['prompt'],ev['options'],ev['best'],number,'evidence-'+str(j),opened=True,review=anatomy_review() if i==6 and j==0 else ''));number+=1
         elif initial:
             q.append(question('Interpret the presentation',primer,primer_options,primer_best,number,'primer',opened=True));number+=1
         q.append(question(heading,ev.get('decision_prompt',prompt) if ev else prompt,options,best,number,'decision-'+str(j),decision_resources(i,j),opened=initial));number+=1
