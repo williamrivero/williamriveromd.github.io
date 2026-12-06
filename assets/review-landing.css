@@ -10,3 +10,12 @@ html[data-shade=epaper] .rl-hero,html[data-shade=epaper] .rl-scenarios{backgroun
 
 /* Keep optional role-specific fields hidden until the form reveals them. */
 #learn-row[hidden]{display:none}
+/* Hover-only particle dissolution; semantic panel content stays in the DOM. */
+.rl-sheet{position:relative}
+.rl-sheet>.rl-particles{position:absolute;left:-64px;top:-64px;width:calc(100% + 128px);height:calc(100% + 128px);pointer-events:none;opacity:0;z-index:2}
+.rl-sheet.rl-dissolving{background:linear-gradient(140deg,rgba(28,48,68,var(--rl-solid,1)),rgba(17,35,53,var(--rl-solid,1)));border-color:rgba(158,219,213,calc(var(--rl-solid,1) * .22));box-shadow:none}
+.rl-sheet.rl-dissolving>:not(.rl-particles){opacity:var(--rl-solid,1)}
+.rl-sheet.rl-dissolving>.rl-particles{opacity:1}
+@media(prefers-reduced-motion:reduce),(hover:none){.rl-sheet>.rl-particles{display:none!important}.rl-sheet.rl-dissolving>:not(.rl-particles){opacity:1!important}}
+html[data-shade=epaper] .rl-sheet>.rl-particles{display:none!important}
+@media print{.rl-sheet>.rl-particles{display:none!important}.rl-sheet.rl-dissolving{background:#112335;border-color:#9edbd539}.rl-sheet.rl-dissolving>:not(.rl-particles){opacity:1!important}}
