@@ -15,26 +15,6 @@ const PREP_TEXT={
  rinse:['Rinse before using','lowers sodium'],
  noSauce:null,
  halfSabaw:['Measure the sabaw (half a bowl)','lowers fluid and sodium']};
-const FIX={k:'Peeling, cutting and boiling root crops and saba in plenty of water, then discarding the water, lowers potassium. Smaller or fewer portions of high-potassium foods help too.',
- phos:'Look at the label for "phos" additives; they are absorbed almost fully. Fish, meat, egg and dairy are absorbed about half, plant foods least.',
- na:'Skipping the patis or toyo (calamansi, garlic, vinegar or pepper add flavor), rinsing canned food and measuring the sabaw all lower sodium. Sari-sari items often carry the most.',
- fluid:'Soup, ice and juicy fruit count as fluid. Measuring the sabaw lowers it.',
- protein_low:'Protein is a target to reach. A fish, egg or chicken serving, or another serving at a meal, would bring it up.',
- protein_high:'Protein went past its target. Fewer or smaller protein servings would bring it back.'};
-const WHY_BASE={
- k:'Potassium moves the heart muscle. When the kidneys or dialysis cannot clear it, blood levels climb.',
- phos:'Phosphorus builds up when the kidneys or dialysis cannot clear it, and over time that can weaken bones and stiffen blood vessels. The meter counts absorbed phosphorus: additives in processed food absorb almost fully, animal foods about half, plant foods least.',
- na:'Sodium holds water in the body, raises blood pressure and drives thirst. Much of it hides in sauces, canned food, instant noodles and broth.',
- fluid:'Liquid the kidneys cannot remove stays in the body and shows up as swelling, higher blood pressure and breathlessness. Soup, ice and juicy fruit count.',
- protein:'Protein is a target to reach, not a cap. Too little weakens muscle; too much adds waste and phosphorus for the kidneys or dialysis to clear.'};
-const WHY_K={ckd3a:'Her blood potassium is normal, so there is no limit set for her today. Potassium only needs watching when blood levels run high.',
- ckd4k:'His potassium is already 5.6 mmol/L today, so extra potassium adds to a level that is already high.',
- ckd5p:'In late kidney disease potassium clears slowly, so the whole day’s total matters.',
- hd:'Between sessions potassium collects with no kidney to clear it; dialysis only removes it during treatment.',
- pd:'PD works every day, so there is more room for potassium than on in-center hemodialysis, but it is still a limit.',
- ktx:'A working transplant clears potassium well, but some transplant medicines can raise it, so the total still counts.'};
-const WHY_PROTEIN={hd:'Dialysis removes some protein with the waste, so needs are higher than before dialysis.',pd:'PD loses some protein into the drained fluid, so needs are higher.'};
-
 const $=s=>document.querySelector(s);
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k.startsWith('aria-')&&v!=null){e.setAttribute(k,String(v));continue;}if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else e.setAttribute(k,v===true?'':v);}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e;}
 const fmt=n=>Math.round(n).toLocaleString('en-US');
@@ -58,7 +38,6 @@ function show(id,focus){for(const s of['patients','brief','market','result'])$('
 function announce(t){$('#live').textContent='';setTimeout(()=>{$('#live').textContent=t;},30);}
 
 /* ---------- food art: image when present, inline SVG token otherwise ---------- */
-const noImage=new Set();
 function foodArt(food){
   const wrap=h('span',{class:'art','aria-hidden':'true'});
   const hue=STALL_HUE[food.stall]??200,NS='http://www.w3.org/2000/svg';
@@ -67,7 +46,7 @@ function foodArt(food){
   const c=document.createElementNS(NS,'circle');c.setAttribute('cx','26');c.setAttribute('cy','26');c.setAttribute('r','17');c.setAttribute('fill',`hsl(${hue} 50% 38%)`);
   const t=document.createElementNS(NS,'text');t.setAttribute('x','26');t.setAttribute('y','32');t.setAttribute('text-anchor','middle');t.setAttribute('font-size','17');t.setAttribute('font-weight','800');t.setAttribute('fill','#fff');t.setAttribute('font-family','sans-serif');t.textContent=food.name.charAt(0).toUpperCase();
   svg.append(r,c,t);wrap.append(svg);
-  if(!noImage.has(food.id)){const img=new Image();img.alt='';img.decoding='async';img.onload=()=>wrap.replaceChildren(img);img.onerror=()=>noImage.add(food.id);img.src=`../images/arcade/palengke/${food.id}.webp`;}
+  if(PP_ART.includes(food.id)){const img=new Image();img.alt='';img.width=52;img.height=52;img.loading='lazy';img.decoding='async';img.onload=()=>wrap.replaceChildren(img);img.src=`../images/arcade/palengke/${food.id}.webp`;}
   return wrap;
 }
 
@@ -78,7 +57,7 @@ function renderPatients(){
     h('p',{class:'eyebrow',text:'Renal Arcade / Palengke Plate'}),
     h('h1',{text:'Palengke Plate'}),
     h('p',{class:'lead',text:'Shop the palengke and build one day of Filipino meals for a fictional person. Watch what each choice does to potassium, phosphorus, sodium, fluid and protein. No timer, no wrong first try.'}),
-    h('p',{class:'notice',text:'Each patient below is fictional. Their targets are teaching ranges for the game, not advice for you.'}),
+    h('p',{class:'notice',text:PP_COPY.homeNotice}),
     h('div',{class:'cards'},PROFILES.map(p=>{
       const n=stars[p.id];
       return h('button',{class:'pcard','data-patient':p.id},
@@ -97,9 +76,9 @@ function renderBrief(){
     h('div',{class:'brief-grid'},
       h('div',{class:'panel'},h('p',{class:'tag',text:'Fictional patient'}),h('h1',{text:`${p.name}, ${p.age}`}),h('p',{text:p.summary}),
         h('ul',{class:'labs'},p.labs.map(l=>h('li',{},h('b',{text:l[0]}),l[1])))),
-      h('div',{class:'panel'},h('h2',{text:'Today’s plate must respect'}),h('p',{class:'notice',text:'Day totals, about. Teaching targets for this fictional person.'}),targetRows(p),
+      h('div',{class:'panel'},h('h2',{text:'Today’s plate must respect'}),h('p',{class:'notice',text:PP_COPY.targetsNote}),targetRows(p),
         p.rules?h('p',{text:'Because of the transplant, raw foods and pummelo or grapefruit change what the plate does for him. You can still add them, and the result will show you why they matter.'}):null),
-      h('p',{class:'notice',text:'Fictional patient. Do not apply these targets to yourself; your own targets come from your kidney care team.'}),
+      h('p',{class:'notice',text:PP_COPY.briefNotice}),
       h('div',{},h('button',{class:'primary',id:'start',text:'Go to the palengke'})))
   );
 }
@@ -139,22 +118,22 @@ function renderDetail(){
   const m=METERS.find(x=>x.id===S.openMeter),p=S.profile,{t,z,listed}=totalsNow(),tg=p.targets[m.id];
   const kids=[h('h3',{text:m.name})];
   const sofar=`So far on this plate: about ${fmt(round(t[m.id],m.step))} ${m.unit}.`;
-  if(tg==null)kids.push(h('p',{text:'No limit for this patient.'}),h('p',{text:sofar}));
+  if(tg==null)kids.push(h('p',{text:PP_COPY.noLimit}),h('p',{text:sofar}));
   else{
     kids.push(h('p',{text:sofar}),h('p',{text:m.id==='protein'?`Target to reach: about ${fmt(tg)} ${m.unit} a day.`:`Limit for this patient: about ${fmt(tg)} ${m.unit} a day.`}),
       h('p',{},h('b',{text:stateText(m.id,z[m.id],tg)[1]+'. '})));
   }
-  if(m.id==='phos')kids.push(h('p',{text:`Listed on the plate: about ${fmt(round(listed,50))} mg. Absorbed, which is what the meter counts: about ${fmt(round(t.phos,50))} mg.`}));
-  kids.push(h('p',{text:m.id==='k'?(WHY_K[p.id]+' '+WHY_BASE.k):WHY_BASE[m.id]+(m.id==='protein'&&WHY_PROTEIN[p.id]?' '+WHY_PROTEIN[p.id]:'')}));
+  if(m.id==='phos')kids.push(h('p',{text:`Listed on the plate: about ${fmt(round(listed,50))} mg. Absorbed, which is what the meter counts: about ${fmt(round(t.phos,50))} mg.`}),h('p',{text:PP_COPY.phosWeights}));
+  kids.push(h('p',{text:p.why[m.id]}));
   if(m.id==='fluid')kids.push(h('p',{text:p.fluidNote}));
-  kids.push(h('p',{class:'notice',text:`Fictional patient. This is a teaching target for ${p.name}, not advice for you.`}));
+  kids.push(h('p',{class:'notice',text:PP_COPY.detailNotice.replace('{name}',p.name)}));
   box.replaceChildren(...kids);box.hidden=false;
 }
 function prepButtons(e,food){
   const out=[];
   for(const id of food.preps){
     let label,hint;
-    if(id==='noSauce'){if(!food.sauceNa)continue;label=`Skip the ${food.sauce}`;hint='removes the sauce sodium; calamansi, garlic or vinegar instead';}
+    if(id==='noSauce'){if(!food.sauceNa)continue;label=`Skip the ${food.sauce}`;hint='Skipping the sauce lowers the sodium.';}
     else[label,hint]=PREP_TEXT[id];
     out.push(h('button',{class:'prep','data-prep':id,'data-k':`prep:${e.meal}:${e.foodId}:${id}`,'aria-pressed':e.preps.includes(id)},label,h('small',{text:hint})));
   }
@@ -202,13 +181,13 @@ function labelPanel(f){
 function renderFoods(){
   $('#stalls').replaceChildren(...STALLS.map(([id,name,sub])=>h('button',{class:'stall','data-stall':id,'aria-pressed':S.stall===id},name,h('small',{text:sub}))));
   $('#foods').replaceChildren(...FOODS.filter(f=>f.stall===S.stall).map(f=>{
-    const m=(f.note||'').match(/PROXY:\s*([^;]+)/);
     return h('div',{class:'food'},
       h('button',{class:'food-add','data-food':f.id,'aria-label':`Add one serving of ${f.name} to ${MEAL_NAME[S.meal]}`},foodArt(f),
         h('span',{class:'ftext'},h('span',{class:'fname',text:f.name}),h('span',{class:'fen',text:f.english})),h('span',{class:'add-hint','aria-hidden':'true',text:'+ Add'})),
       h('span',{class:'portion',text:'Portion: '+f.portion}),
       factsFor(f),
-      m?h('p',{class:'standin',text:`Stand-in values: ${m[1].trim()}.`}):null,
+      f.proxy?h('p',{class:'standin',text:`Stand-in: ${f.proxyNote}`}):null,
+      f.portionNote?h('p',{class:'standin',text:`Portion note: ${f.portionNote}`}):null,
       f.label?h('button',{class:'flip','data-flip':f.id,'aria-expanded':'false'},'Flip the label'):null,
       f.label?labelPanel(f):null);
   }));
@@ -241,10 +220,20 @@ function togglePrep(meal,id,prep){
 
 /* ---------- result ---------- */
 function ruleHits(plate,p){
-  const rules=p.rules||[],hits=[];const foods=[...new Set(plate.map(i=>FOODS_BY_ID[i.foodId]))];
-  if(rules.includes('noRaw')){const r=foods.filter(f=>(f.flags||[]).includes('raw'));if(r.length)hits.push(`${r.map(f=>f.name).join(', ')} ${r.length>1?'are':'is'} raw. ${p.name} takes medicines that quiet his immune system, so raw fish and shellfish carry a food-safety risk for him that most people do not face. That is why this plate scored no stars.`);}
-  if(rules.includes('noTacrolimusFruit')){const r=foods.filter(f=>(f.flags||[]).includes('tacrolimus'));if(r.length)hits.push(`${r.map(f=>f.name).join(', ')} changes how the body handles tacrolimus, which can push the medicine level up. For ${p.name}, that makes it matter more than it would for other patients. That is why this plate scored no stars.`);}
+  const rules=p.rules||[],hits=[],foods=[...new Set(plate.map(i=>FOODS_BY_ID[i.foodId]))];
+  const flag={noRaw:'raw',noTacrolimusFruit:'tacrolimus'};
+  for(const r of rules){const hit=foods.filter(f=>(f.flags||[]).includes(flag[r]));if(hit.length&&p.ruleWhy&&p.ruleWhy[r])hits.push(p.ruleWhy[r].replace('{foods}',hit.map(f=>f.name).join(', ')));}
   return hits;
+}
+function topSodium(plate){
+  const by={};for(const i of plate)by[i.foodId]=(by[i.foodId]||0)+PP.effective(FOODS_BY_ID[i.foodId],i.preps).na;
+  const rows=Object.entries(by).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(r=>FOODS_BY_ID[r[0]].name);
+  return rows.join(' and ');
+}
+function proteinStalls(){
+  const best={};for(const f of FOODS)best[f.stall]=Math.max(best[f.stall]||0,f.protein);
+  const names=STALLS.filter(s=>best[s[0]]>0).sort((a,b)=>best[b[0]]-best[a[0]]).slice(0,2).map(s=>s[1]);
+  return `the ${names.join(' or ')} ${names.length>1?'stalls':'stall'}`;
 }
 function renderResult(){
   const p=S.profile,plate=plateOf(),n=PP.stars(plate,FOODS_BY_ID,p);
@@ -255,7 +244,8 @@ function renderResult(){
   const stallCount=new Set(plate.map(i=>FOODS_BY_ID[i.foodId].stall)).size;
   const hits=ruleHits(plate,p);
   const lines=[];let head;
-  const fixFor=m=>m==='protein'?(t.protein>tg.protein?FIX.protein_high:FIX.protein_low):FIX[m];
+  const A=PP_COPY.adjust;
+  const fixFor=m=>m==='protein'?(t.protein>tg.protein?A.proteinHigh:A.proteinLow.replace('{stalls}',proteinStalls())):m==='na'?(topSodium(plate)?A.na.replace('{top}',topSodium(plate)):A.naNoTop):A[m];
   if(n>0){
     head='Why this plate works';
     const ok=METERS.filter(m=>m.id!=='protein'&&z[m.id]==='green'&&tg[m.id]!=null).map(m=>m.name.toLowerCase());
@@ -272,22 +262,22 @@ function renderResult(){
     bad.forEach(m=>lines.push(`${names(m)} went over for ${p.name}. ${fixFor(m)}`));
     if(!lines.length)lines.push('Something on the plate did not fit this patient. Try again and watch the meters.');
   }
-  const one=n===3?'A well-balanced day for this patient.':n===2?'Close to ideal. Protein is on target and nothing went over.':n===1?'Nothing went over, and there is room to improve.':'This plate did not fit this patient today.';
+  const one=PP_COPY.oneLine[n];
   $('#result').replaceChildren(
     h('p',{class:'tag',text:'Fictional patient'}),h('h1',{text:`${p.name}’s plate`}),
     h('div',{class:'result-banner'},h('div',{class:'bigstars','aria-hidden':'true',text:'★'.repeat(n)+'☆'.repeat(3-n)}),h('p',{},h('b',{class:'stars-text',text:`${n} of 3 stars`}),' · '+one)),
     h('div',{class:'panel result'},h('h2',{text:head}),h('ul',{},lines.map(l=>h('li',{text:l}))),
       h('ul',{class:'meters-final'},METERS.map(m=>h('li',{text:`${m.name}: ${stateText(m.id,z[m.id],tg[m.id])[1]}`})))),
     h('div',{class:'panel',style:'margin-top:14px'},h('h2',{text:'What this plate teaches'}),h('p',{text:p.lesson}),h('p',{},h('b',{text:'For someone else: '}),p.contrast),
-      h('p',{class:'notice',text:'Fictional patient. This is a teaching result, not a diet for you; your own targets come from your kidney care team.'})),
+      h('p',{class:'notice',text:PP_COPY.resultNotice})),
     h('div',{class:'actions'},h('button',{class:'secondary',id:'try-again',text:'Try again'}),h('button',{class:'primary',id:'next-patient',text:'Next patient'}),h('button',{class:'text-button',id:'to-patients2',text:'All patients'})));
 }
 
 /* ---------- dialogs ---------- */
 function showModal(html){$('#modal-content').innerHTML=html;$('#modal').showModal();}
 $('#close-modal').onclick=()=>$('#modal').close();
-$('#help').onclick=()=>showModal('<p class="eyebrow">How to play</p><h2>Build a day for a fictional patient.</h2><ol><li>Meet the patient and read what today’s plate must respect.</li><li>Choose a meal slot, then tap foods at the five stalls. Each tap adds one serving.</li><li>Use the kusina buttons on a food in your plate: boil and discard the water, rinse, skip the sauce, measure the sabaw. On sari-sari items, flip the label.</li><li>Watch the five meters, and tap one to see why it matters for this patient.</li><li>Fill breakfast, lunch and dinner, then serve the plate.</li></ol><p>There is no timer and no sound. Your stars stay on this device only.</p>');
-$('#about').onclick=()=>showModal('<p class="eyebrow">Learning notes &amp; sources</p><h2>How the numbers work</h2><ul><li>Every patient is fictional. Their targets are teaching ranges for this game, not advice for you.</li><li>Food values are approximate, rounded, and come from USDA FoodData Central. Some foods use a close stand-in, and it says so on the card. Real portions, brands and recipes vary.</li><li>The phosphorus meter counts absorbed phosphorus using teaching weights: additives about 90%, animal foods about 50%, plant foods about 30%.</li><li>Kusina steps are described as lowering a number, never by an exact amount.</li><li>Ingredient labels are illustrative, not from a real product.</li></ul><p>This game is for learning only. A person’s own targets for potassium, phosphorus, sodium, fluid and protein come from their kidney care team.</p>');
+$('#help').onclick=()=>showModal(PP_COPY.help);
+$('#about').onclick=()=>showModal(PP_COPY.about);
 
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{

@@ -55,6 +55,9 @@ async function setTheme(page,mode){await page.evaluate(m=>localStorage.setItem('
 async function playThrough(browser,width,kb){
   const tag=`[${width}px ${kb?'keyboard':'tap'}]`;
   const {context,page,errors}=await fresh(browser,width);
+  const bad=[];const origin=new globalThis.URL(URL).origin;
+  page.on('response',r=>{if(r.url().startsWith(origin)&&r.status()>=400)bad.push(r.status()+' '+r.url());});
+  page.on('requestfailed',r=>{if(r.url().startsWith(origin))bad.push('failed '+r.url());});
   try{
     await page.goto(URL);await page.waitForSelector('#patients:not([hidden])');
     ok(await noOverflow(page),`${tag} no horizontal overflow on patients`);
@@ -117,6 +120,7 @@ async function playThrough(browser,width,kb){
     await page.reload();await page.waitForSelector('#patients:not([hidden])');
     const card=await page.textContent('[data-patient=ckd3a]');
     ok(card.includes(`${stars} of 3 stars`),`${tag} reload keeps stars (${stars})`);
+    ok(bad.length===0,`${tag} full round makes no failed requests: ${bad.join(' | ')}`);
     ok(errors.length===0,`${tag} no page errors: ${errors.join('|')}`);
   }catch(e){ok(false,`${tag} threw ${e.message}`);}
   finally{await context.close();}
@@ -144,6 +148,12 @@ async function extras(browser){
     ok(await page.$('[data-list=lunch] [data-item=gabi]')===null,'focus4: removed');
     await page.click('[data-food=gabi]');
     ok(await page.$eval('[data-list=lunch] [data-prep=leach]',b=>b.getAttribute('aria-pressed'))==='false','focus4: re-added food is unprepared');
+    // stand-in label only for proxy foods; portion notes shown for those that have one
+    await page.click('[data-stall=gulayan]');
+    const cardTxt=id=>page.$eval(`[data-food=${id}]`,b=>b.closest('.food').textContent);
+    ok((await cardTxt('petsay')).includes('Stand-in: ')&&!(await cardTxt('talong')).includes('Stand-in'),'stand-in shown only for proxy foods');
+    ok((await cardTxt('repolyo')).includes('Portion note: ')&&!(await cardTxt('repolyo')).includes('Stand-in'),'portion note shown, not a stand-in');
+    ok(await page.evaluate(()=>Array.isArray(window.PP_ART)||typeof PP_ART!=='undefined'),'PP_ART manifest loaded');
     // prep offered only when the food lists it; noSauce only with sauceNa
     ok(await page.$('[data-list=lunch] [data-prep=rinse]')===null,'prep not offered when food does not list it');
     // meter detail

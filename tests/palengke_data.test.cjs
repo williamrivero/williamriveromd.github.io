@@ -99,4 +99,33 @@ for (const p of PROFILES) {
   }
 }
 
+// stand-in flags, game copy and sign-off document
+const fs = require("fs");
+const COPY = require(path.join(A, "copy.js"));
+const DOC = fs.readFileSync(path.join(__dirname, "..", "docs", "arcade", "palengke-plate-signoff.md"), "utf8");
+for (const f of FOODS) {
+  assert.strictEqual(typeof f.proxy, "boolean", f.id + ".proxy is boolean");
+  if (f.proxy) assert.ok(typeof f.proxyNote === "string" && f.proxyNote.length, f.id + " proxy needs proxyNote");
+  else assert.strictEqual(f.proxyNote, undefined, f.id + " non-proxy has no proxyNote");
+  if (f.portionNote !== undefined) assert.ok(typeof f.portionNote === "string" && f.portionNote.length, f.id + ".portionNote");
+}
+{
+  const sec = DOC.slice(DOC.indexOf("## 4. Proxies to confirm"), DOC.indexOf("### Portion notes to confirm"));
+  const listed = [...sec.matchAll(/^- \*\*.*\(`([a-z_]+)`\)/gm)].map(m => m[1]).sort();
+  assert.deepStrictEqual(listed, FOODS.filter(f => f.proxy).map(f => f.id).sort(), "sign-off proxies match proxy:true exactly");
+}
+const gameCopy = DOC.slice(DOC.indexOf("## Game copy to confirm"));
+assert.ok(gameCopy.length > 1000, "sign-off has a Game copy to confirm section");
+for (const p of PROFILES) {
+  for (const m of NUM) { assert.ok(typeof p.why[m] === "string" && p.why[m].length, p.id + ".why." + m); assert.ok(gameCopy.includes(p.why[m]), p.id + ".why." + m + " is in the sign-off"); }
+  for (const key of ["summary", "fluidNote", "lesson", "contrast", "briefNote"]) if (p[key]) assert.ok(gameCopy.includes(p[key]), p.id + "." + key + " is in the sign-off");
+  for (const v of Object.values(p.ruleWhy || {})) assert.ok(gameCopy.includes(v), p.id + " ruleWhy is in the sign-off");
+  for (const v of Object.values(p.why)) assert.ok(!/\d\.\d mmol|\d mg\/dL/.test(v), p.id + " why copy repeats no lab values");
+  assert.ok(!Object.values(p.why).join(" ").match(/forbidden|bawal|never eat/i), p.id + " no forbidden wording");
+}
+for (const v of Object.values(COPY.adjust)) assert.ok(gameCopy.includes(v), "adjust template is in the sign-off");
+for (const v of [COPY.phosWeights, ...COPY.oneLine, COPY.noLimit, COPY.detailNotice, COPY.resultNotice, COPY.briefNotice, COPY.targetsNote, COPY.homeNotice]) assert.ok(gameCopy.includes(v), "copy line is in the sign-off: " + v.slice(0, 40));
+assert.ok(/kidney care team/.test(COPY.about) && /FoodData Central/.test(COPY.about), "learning notes content");
+assert.ok(!/Potassium only needs watching when blood levels run high/.test(JSON.stringify(PROFILES)), "old ckd3a wording is gone");
+
 console.log("palengke_data: all assertions passed");

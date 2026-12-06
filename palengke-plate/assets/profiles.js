@@ -17,7 +17,14 @@ const PROFILES = [
     },
     fluidNote: 'The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.',
     lesson: 'Sodium comes first. With a normal potassium, fruit and vegetables are not the enemy.',
-    contrast: 'For a person with a high potassium, the same plate would need smaller portions of the high-potassium foods.'
+    contrast: 'For a person with a high potassium, the same plate would need smaller portions of the high-potassium foods.',
+    why: {
+      k: "Her potassium is in the normal range, so this plate has no potassium limit for her; her care team sets that for each person.",
+      phos: "Her kidneys clear less phosphorus than before, so keeping the absorbed amount in range helps protect her bones and blood vessels over time.",
+      na: "Sodium holds water and raises blood pressure, which matters for her kidneys and her high blood pressure.",
+      fluid: "At this stage her kidneys still remove most fluid, so the fluid meter is a gentle check that soups, ice and juicy fruit add up.",
+      protein: "A moderate protein target gives her body what it needs without adding extra waste for her kidneys to clear."
+    }
   },
   {
     id: 'ckd4k', name: 'Mang Teodoro', age: 64,
@@ -33,7 +40,14 @@ const PROFILES = [
     },
     fluidNote: 'The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.',
     lesson: 'Potassium matters now. Portion size and boiling in plenty of water keep favorite foods on the plate.',
-    contrast: 'If his potassium came down, the same foods could return in larger portions.'
+    contrast: 'If his potassium came down, the same foods could return in larger portions.',
+    why: {
+      k: "His blood potassium is high on today's labs, so extra potassium from the plate adds to a level that is already above the usual range.",
+      phos: "His phosphorus is on the high side on today's labs, so the absorbed amount on the plate matters more than the listed amount.",
+      na: "Sodium holds water and raises blood pressure, which adds strain to kidneys with reduced function.",
+      fluid: "As kidney function falls, extra fluid is harder to clear, so soup, ice and juicy fruit are counted.",
+      protein: "His protein target is moderate: enough for his body, without adding more waste than his kidneys can clear."
+    }
   },
   {
     id: 'ckd5p', name: 'Aling Perla', age: 61,
@@ -49,7 +63,14 @@ const PROFILES = [
     },
     fluidNote: 'The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.',
     lesson: 'Where phosphorus comes from matters: additives, animal foods and plants are absorbed very differently.',
-    contrast: 'On dialysis, her protein target would rise and phosphorus would be managed with the dialysis prescription and binders.'
+    contrast: 'On dialysis, her protein target would rise and phosphorus would be managed with the dialysis prescription and binders.',
+    why: {
+      k: "With very low kidney function, potassium clears slowly, so the whole day's total matters.",
+      phos: "Her phosphorus is high on today's labs, so absorbed phosphorus is the number to watch; additives are absorbed almost fully.",
+      na: "Her kidneys remove little sodium, so what she eats tends to stay, along with extra water.",
+      fluid: "Her kidneys remove little fluid, so soup, ice and juicy fruit add up.",
+      protein: "Her protein target is lower, to limit waste buildup while still feeding her body."
+    }
   },
   {
     id: 'hd', name: 'Mang Ernesto', age: 52,
@@ -65,7 +86,14 @@ const PROFILES = [
     },
     fluidNote: 'The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.',
     lesson: 'Sodium drives thirst and fluid drives weight gain between sessions. Protein needs go up.',
-    contrast: 'On a short interval, the same plate could carry a little more fluid.'
+    contrast: 'A patient with more urine output or a different dialysis schedule would have a different fluid target.',
+    why: {
+      k: "Between sessions potassium builds up with little kidney function to clear it, and dialysis removes it only during treatment.",
+      phos: "Dialysis removes only part of the phosphorus he eats, so absorbed phosphorus still counts, and additives are absorbed the most.",
+      na: "Sodium drives thirst, and thirst drives fluid gain between sessions.",
+      fluid: "Fluid taken in between sessions has to be removed during dialysis, so a smaller gain makes treatment easier on his body.",
+      protein: "Dialysis removes some protein along with waste, so his protein target is higher than before dialysis."
+    }
   },
   {
     id: 'pd', name: 'Aling Cora', age: 47,
@@ -81,7 +109,14 @@ const PROFILES = [
     },
     fluidNote: 'The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.',
     lesson: 'Protein is the highest of the six. Potassium is often more liberal; phosphorus still counts.',
-    contrast: 'On hemodialysis, her potassium target would be tighter.'
+    contrast: 'On hemodialysis, her potassium target would be tighter.',
+    why: {
+      k: "People on peritoneal dialysis often have more room for potassium because dialysis runs every day; the amount is set from each person's blood tests.",
+      phos: "Peritoneal dialysis removes some phosphorus every day, but not all of it, so absorbed phosphorus still counts.",
+      na: "Sodium drives thirst and fluid gain, which the daily exchanges then have to remove.",
+      fluid: "Fluid taken in has to be removed by the daily exchanges, so soup, ice and juicy fruit are counted.",
+      protein: "Peritoneal dialysis loses some protein into the drained fluid, so her protein target is the highest of the six."
+    }
   },
   {
     id: 'ktx', name: 'Ginoo Ramon', age: 44,
@@ -97,8 +132,20 @@ const PROFILES = [
     },
     rules: ['noRaw', 'noTacrolimusFruit'], // DRAFT: no raw animal foods (infection risk on immunosuppression); no pummelo or grapefruit (raises tacrolimus level).
     fluidNote: 'The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.',
-    lesson: 'New rules after transplant: food safety, no pummelo or grapefruit with tacrolimus, sodium and sugar.',
-    contrast: 'Before the transplant, the same raw fish and fruit would not have been a medication problem.'
+    lesson: 'New rules after transplant: food safety with raw foods, sodium and sugar. Pummelo and grapefruit can raise tacrolimus levels, which is why this plate leaves them out.',
+    contrast: 'Before the transplant, the same raw fish and fruit would not have been a medication problem.',
+    why: {
+      k: "A working transplant clears potassium well, but some transplant medicines can raise it, so the total still counts.",
+      phos: "The absorbed amount is what the body takes up, so additives count the most even with a working transplant.",
+      na: "Sodium raises blood pressure, which matters for the health of the transplanted kidney.",
+      fluid: "A working transplant removes fluid well, so the fluid meter is a general check for him.",
+      protein: "His protein target is moderate: enough for his body without adding extra waste."
+    },
+    ruleWhy: {
+      noRaw: "This plate has raw animal food ({foods}). After a transplant, medicines that quiet the immune system make raw fish and shellfish a food-safety risk, so this plate scored no stars.",
+      noTacrolimusFruit: "This plate has {foods}. Pummelo and grapefruit can raise tacrolimus levels, so a plate with them scores no stars here."
+    },
+    briefNote: "After a transplant, raw animal foods and pummelo or grapefruit change what a plate does for this patient. You can still add them, and the result will show why."
   }
 ];
 if (typeof module !== 'undefined') module.exports = PROFILES;

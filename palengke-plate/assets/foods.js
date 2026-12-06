@@ -17,6 +17,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 169229,
+  "proxy": false,
   "note": "USDA sr 169229 Eggplant, cooked, boiled, drained, without salt, 99 g; PROXY: Eggplant, boiled, no salt; per 100 g K 123, P 15, Na 1, protein 0.83"
  },
  {
@@ -34,6 +35,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 168394,
+  "proxy": false,
   "note": "USDA sr 168394 Balsam-pear (bitter gourd), pods, cooked, boiled, drained, without salt, 124 g; PROXY: Balsam-pear pods, boiled; per 100 g K 319, P 36, Na 6, protein 0.84"
  },
  {
@@ -51,6 +53,8 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 169980,
+  "proxy": true,
+  "proxyNote": "USDA pe-tsai (napa) cabbage used for pechay; it is not pak-choi.",
   "note": "USDA sr 169980 Cabbage, chinese (pe-tsai), cooked, boiled, drained, without salt, 119 g; PROXY: pe-tsai (napa) cabbage used for pechay; not pak-choi; per 100 g K 225, P 39, Na 9, protein 1.5"
  },
  {
@@ -68,6 +72,8 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 169976,
+  "proxy": false,
+  "portionNote": "1 cup = 2 x USDA 0.5 cup (75 g).",
   "note": "USDA sr 169976 Cabbage, cooked, boiled, drained, without salt, 150 g; PROXY: Cabbage, boiled; 1 cup = 2 x USDA 0.5 cup (75 g); per 100 g K 196, P 33, Na 8, protein 1.27"
  },
  {
@@ -85,6 +91,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 169223,
+  "proxy": false,
   "note": "USDA sr 169223 Yardlong bean, cooked, boiled, drained, without salt, 104 g; per 100 g K 290, P 57, Na 4, protein 2.53"
  },
  {
@@ -102,6 +109,8 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 168449,
+  "proxy": true,
+  "proxyNote": "USDA pumpkin used for kalabasa squash.",
   "note": "USDA sr 168449 Pumpkin, cooked, boiled, drained, without salt, 245 g; PROXY: USDA \"Pumpkin, boiled\" used for kalabasa squash; per 100 g K 230, P 30, Na 1, protein 0.72"
  },
  {
@@ -121,6 +130,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 168484,
+  "proxy": false,
   "note": "USDA sr 168484 Sweet potato, cooked, boiled, without skin, 151 g; per 100 g K 230, P 32, Na 27, protein 1.37"
  },
  {
@@ -140,6 +150,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 168486,
+  "proxy": false,
   "note": "USDA sr 168486 Taro, cooked, without salt, 132 g; per 100 g K 484, P 76, Na 15, protein 0.52"
  },
  {
@@ -157,6 +168,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 168417,
+  "proxy": false,
   "note": "USDA sr 168417 Drumstick leaves, cooked, boiled, drained, without salt, 42 g; PROXY: USDA \"Drumstick leaves\" = malunggay (Moringa); per 100 g K 344, P 67, Na 9, protein 5.27"
  },
  {
@@ -174,6 +186,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 170457,
+  "proxy": false,
   "note": "USDA sr 170457 Tomatoes, red, ripe, raw, year round average, 180 g; per 100 g K 237, P 24, Na 5, protein 0.88"
  },
  {
@@ -193,6 +206,9 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 2709558,
+  "proxy": true,
+  "proxyNote": "USDA FNDDS cooked plantain used for saba.",
+  "portionNote": "Portion of 100 g is a stated standard; sodium of 120 mg per 100 g is as in the FNDDS record.",
   "note": "USDA fn 2709558 Plantain, cooked, no added fat, 100 g; PROXY: USDA FNDDS \"Plantain, cooked, no added fat\" used for saba; sodium 120 mg/100 g is as in the FNDDS record; portion 100 g is a stated standard; per 100 g K 486, P 32, Na 120, protein 1.3"
  },
  {
@@ -210,6 +226,8 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 173944,
+  "proxy": true,
+  "proxyNote": "USDA banana used for lakatan.",
   "note": "USDA sr 173944 Bananas, raw, 118 g; PROXY: USDA \"Bananas, raw\" used for lakatan; per 100 g K 358, P 22, Na 1, protein 1.09"
  },
  {
@@ -227,6 +245,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 169926,
+  "proxy": false,
   "note": "USDA sr 169926 Papayas, raw, 145 g; per 100 g K 182, P 10, Na 8, protein 0.47"
  },
  {
@@ -244,6 +263,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 169124,
+  "proxy": false,
   "note": "USDA sr 169124 Pineapple, raw, all varieties, 165 g; per 100 g K 109, P 8, Na 1, protein 0.54"
  },
  {
@@ -261,6 +281,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 167765,
+  "proxy": false,
   "note": "USDA sr 167765 Watermelon, raw, 152 g; per 100 g K 112, P 11, Na 1, protein 0.61"
  },
  {
@@ -278,6 +299,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 169910,
+  "proxy": false,
   "note": "USDA sr 169910 Mangos, raw, 165 g; per 100 g K 168, P 14, Na 1, protein 0.82"
  },
  {
@@ -298,6 +320,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 167754,
+  "proxy": false,
   "note": "USDA sr 167754 Pummelo, raw, 190 g; per 100 g K 216, P 17, Na 1, protein 0.76"
  },
  {
@@ -318,6 +341,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 173033,
+  "proxy": false,
   "note": "USDA sr 173033 Grapefruit, raw, pink and red and white, all areas, 128 g; per 100 g K 139, P 8, Na 0, protein 0.63"
  },
  {
@@ -335,6 +359,8 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 171705,
+  "proxy": false,
+  "portionNote": "1/2 of the USDA fruit (201 g), about 100 g.",
   "note": "USDA sr 171705 Avocados, raw, all commercial varieties, 100 g; PROXY: 1/2 of USDA fruit (201 g); per 100 g K 485, P 52, Na 7, protein 2"
  },
  {
@@ -352,6 +378,8 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 2707572,
+  "proxy": false,
+  "portionNote": "1 cup = 240 g, the FNDDS standard.",
   "note": "USDA fn 2707572 Coconut water, unsweetened, 240 g; PROXY: cup = stated standard 240 g (FNDDS); per 100 g K 165, P 5, Na 26, protein 0.22"
  },
  {
@@ -373,6 +401,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171995,
+  "proxy": false,
   "note": "USDA sr 171995 Fish, milkfish, cooked, dry heat, 85 g; sauceNa = 1 tsp soy sauce (toyo) (5.3 g, USDA sr 174277 Soy sauce made from soy and wheat (shoyu), Na 5493 mg/100 g), the usual dipping sauce, optional; per 100 g K 374, P 208, Na 92, protein 26.32"
  },
  {
@@ -393,6 +422,8 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 173675,
+  "proxy": true,
+  "proxyNote": "Plain raw milkfish data standing in for kinilaw; the dish is not modeled.",
   "note": "USDA sr 173675 Fish, milkfish, raw, 85 g; PROXY: plain raw milkfish; not kinilaw; per 100 g K 292, P 162, Na 72, protein 20.53"
  },
  {
@@ -414,6 +445,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 175177,
+  "proxy": false,
   "note": "USDA sr 175177 Fish, tilapia, cooked, dry heat, 87 g; sauceNa = 1 tsp fish sauce (patis) (5 g, USDA fn 2706457 Fish sauce, Na 7851 mg/100 g), the usual dipping sauce, optional; per 100 g K 380, P 204, Na 56, protein 26.15"
  },
  {
@@ -431,6 +463,8 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 175180,
+  "proxy": true,
+  "proxyNote": "USDA cooked shrimp, mixed species.",
   "note": "USDA sr 175180 Crustaceans, shrimp, cooked, 85 g; PROXY: USDA shrimp, cooked (mixed species); per 100 g K 259, P 237, Na 111, protein 23.98"
  },
  {
@@ -452,6 +486,8 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171982,
+  "proxy": true,
+  "proxyNote": "USDA fried (battered) squid used for pusit prito.",
   "note": "USDA sr 171982 Mollusks, squid, mixed species, cooked, fried, 85 g; sauceNa = 1 tsp fish sauce (patis) (5 g, USDA fn 2706457 Fish sauce, Na 7851 mg/100 g), the usual dipping sauce, optional; PROXY: USDA squid, fried (battered); per 100 g K 279, P 251, Na 306, protein 17.94"
  },
  {
@@ -469,6 +505,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 173424,
+  "proxy": false,
   "note": "USDA sr 173424 Egg, whole, cooked, hard-boiled, 50 g; per 100 g K 126, P 172, Na 124, protein 12.58"
  },
  {
@@ -490,6 +527,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171477,
+  "proxy": false,
   "note": "USDA sr 171477 Chicken, broilers or fryers, breast, meat only, cooked, roasted, 86 g; sauceNa = 1 tsp fish sauce (patis) (5 g, USDA fn 2706457 Fish sauce, Na 7851 mg/100 g), the usual dipping sauce, optional; per 100 g K 256, P 228, Na 74, protein 31.02"
  },
  {
@@ -511,6 +549,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 167821,
+  "proxy": false,
   "note": "USDA sr 167821 Pork, fresh, loin, whole, separable lean and fat, cooked, roasted, 85 g; sauceNa = 1 tsp soy sauce (toyo) (5.3 g, USDA sr 174277 Soy sauce made from soy and wheat (shoyu), Na 5493 mg/100 g), the usual dipping sauce, optional; per 100 g K 408, P 242, Na 59, protein 27.09"
  },
  {
@@ -528,6 +567,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 171205,
+  "proxy": false,
   "note": "USDA sr 171205 Beef, chuck for stew, separable lean and fat, choice, cooked, braised, 85 g; per 100 g K 315, P 223, Na 65, protein 32.49"
  },
  {
@@ -549,6 +589,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 172476,
+  "proxy": false,
   "note": "USDA sr 172476 Tofu, raw, regular, prepared with calcium sulfate, 124 g; sauceNa = 1 tbsp soy sauce (toyo) (16 g, USDA sr 174277 Soy sauce made from soy and wheat (shoyu), Na 5493 mg/100 g), the usual dipping sauce, optional; per 100 g K 121, P 97, Na 7, protein 8.08"
  },
  {
@@ -574,6 +615,9 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 169866,
+  "proxy": true,
+  "proxyNote": "USDA low-fat frankfurter used for hotdog.",
+  "portionNote": "Piece weight of 50 g is a stated standard.",
   "note": "USDA sr 169866 Frankfurter, meat and poultry, low fat, 50 g; illustrative label (not a real product); PROXY: USDA \"Frankfurter, meat and poultry, low fat\" used for hotdog; piece weight is a stated standard; per 100 g K 261, P 155, Na 983, protein 15.5"
  },
  {
@@ -601,6 +645,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 172951,
+  "proxy": false,
   "note": "USDA sr 172951 Luncheon meat, pork with ham, minced, canned, includes Spam (Hormel), 56 g; illustrative label (not a real product); per 100 g K 409, P 151, Na 1411, protein 13.4"
  },
  {
@@ -628,6 +673,8 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 170602,
+  "proxy": false,
+  "portionNote": "56 g = 2 x USDA 1 oz.",
   "note": "USDA sr 170602 Beef, cured, corned beef, canned, 56 g; illustrative label (not a real product); PROXY: 56 g = 2 x USDA 1 oz; per 100 g K 136, P 111, Na 897, protein 27.1"
  },
  {
@@ -653,6 +700,8 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 175140,
+  "proxy": false,
+  "portionNote": "1 cup drained = 89 g, as in the USDA portion table.",
   "note": "USDA sr 175140 Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone, 89 g; illustrative label (not a real product); PROXY: USDA \"Pacific sardines in tomato sauce, drained solids with bone\", 1 cup = 89 g as in the USDA portion table; per 100 g K 341, P 366, Na 414, protein 20.86"
  },
  {
@@ -678,6 +727,9 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171177,
+  "proxy": true,
+  "proxyNote": "USDA dry ramen (any flavor), package without the flavor packet, used for pancit canton and mami.",
+  "portionNote": "81 g dry; cooking water is not counted in fluid.",
   "note": "USDA sr 171177 Soup, ramen noodle, any flavor, dry, 81 g; illustrative label (not a real product); PROXY: USDA ramen \"dry, any flavor\", package without flavor packet 81 g; cooking water not counted in fluid; per 100 g K 181, P 115, Na 1855, protein 10.17"
  },
  {
@@ -702,6 +754,8 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 174584,
+  "proxy": true,
+  "proxyNote": "USDA smoked pork link sausage used for longganisa; it is not a sweet-garlic Filipino recipe.",
   "note": "USDA sr 174584 Sausage, smoked link sausage, pork, 68 g; illustrative label (not a real product); PROXY: USDA \"smoked link sausage, pork\" used for longganisa; not a sweet-garlic Filipino recipe; per 100 g K 483, P 157, Na 827, protein 11.98"
  },
  {
@@ -726,6 +780,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171290,
+  "proxy": false,
   "note": "USDA sr 171290 Cheese, pasteurized process, American, without added vitamin D, 28 g; illustrative label (not a real product); per 100 g K 132, P 641, Na 1671, protein 18.13"
  },
  {
@@ -749,6 +804,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 172746,
+  "proxy": false,
   "note": "USDA sr 172746 Crackers, saltines (includes oyster, soda, soup), 15 g; illustrative label (not a real product); per 100 g K 152, P 102, Na 941, protein 9.46"
  },
  {
@@ -773,6 +829,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171563,
+  "proxy": false,
   "note": "USDA sr 171563 Soup, chicken broth cubes, dry, 4.8 g; illustrative label (not a real product); per 100 g K 374, P 191, Na 24000, protein 14.6"
  },
  {
@@ -798,6 +855,8 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 174852,
+  "proxy": false,
+  "portionNote": "Fluid of 355 mL is the can volume.",
   "note": "USDA sr 174852 Beverages, carbonated, cola, regular, 370 g; illustrative label (not a real product); PROXY: fluid = 355 mL, the can volume; per 100 g K 5, P 9, Na 3, protein 0"
  },
  {
@@ -819,6 +878,8 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171276,
+  "proxy": false,
+  "portionNote": "Fluid of 125 mL is the volume of 1/2 cup.",
   "note": "USDA sr 171276 Milk, canned, evaporated, with added vitamin D and without added vitamin A, 126 g; illustrative label (not a real product); PROXY: fluid = 125 mL, the volume of 1/2 cup; per 100 g K 303, P 203, Na 106, protein 6.81"
  },
  {
@@ -836,6 +897,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 168878,
+  "proxy": false,
   "note": "USDA sr 168878 Rice, white, long-grain, regular, enriched, cooked, 158 g; PROXY: USDA long-grain enriched white rice, cooked; per 100 g K 35, P 43, Na 1, protein 2.69"
  },
  {
@@ -853,6 +915,8 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 171478,
+  "proxy": true,
+  "proxyNote": "Plain USDA stewed chicken breast stands in for nilagang manok; the dish is not modeled.",
   "note": "USDA sr 171478 Chicken, broilers or fryers, breast, meat only, cooked, stewed, 95 g; PROXY: plain USDA stewed chicken breast stands for nilagang manok; the dish is not modeled; per 100 g K 187, P 165, Na 63, protein 28.98"
  },
  {
@@ -870,6 +934,8 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 171205,
+  "proxy": true,
+  "proxyNote": "Plain USDA braised beef chuck stands in for nilagang baka; the dish is not modeled.",
   "note": "USDA sr 171205 Beef, chuck for stew, separable lean and fat, choice, cooked, braised, 85 g; PROXY: plain braised beef; the dish is not modeled; per 100 g K 315, P 223, Na 65, protein 32.49"
  },
  {
@@ -887,6 +953,8 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 167819,
+  "proxy": true,
+  "proxyNote": "Plain USDA braised pork loin stands in for nilagang baboy; the dish is not modeled.",
   "note": "USDA sr 167819 Pork, fresh, loin, whole, separable lean and fat, cooked, braised, 85 g; PROXY: plain braised pork loin; the dish is not modeled; per 100 g K 374, P 181, Na 48, protein 27.23"
  },
  {
@@ -904,6 +972,7 @@ const FOODS = [
   "preps": [],
   "source": "USDA",
   "fdcId": 172427,
+  "proxy": false,
   "note": "USDA sr 172427 Mungo beans, mature seeds, cooked, boiled, without salt, 180 g; PROXY: USDA \"Mungo beans, boiled\"; plain beans, not ginisang monggo; per 100 g K 231, P 156, Na 7, protein 7.54"
  },
  {
@@ -923,6 +992,8 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171546,
+  "proxy": true,
+  "proxyNote": "USDA canned chicken and vegetable soup stands in for home sabaw; canned soup is saltier than home sabaw.",
   "note": "USDA sr 171546 Soup, chicken and vegetable, canned, ready-to-serve, 255 g; PROXY: USDA ready-to-serve canned chicken and vegetable soup used as a sabaw proxy; canned soups are saltier than home sabaw; per 100 g K 133, P 35, Na 229, protein 1.97"
  },
  {
@@ -942,6 +1013,8 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171190,
+  "proxy": true,
+  "proxyNote": "USDA canned beef and vegetable soup stands in for nilagang baka sabaw.",
   "note": "USDA sr 171190 Soup, beef and vegetables, canned, ready-to-serve, 250 g; PROXY: USDA canned beef and vegetable soup used as a nilaga proxy; per 100 g K 174, P 48, Na 326, protein 3.18"
  },
  {
@@ -961,6 +1034,8 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171148,
+  "proxy": true,
+  "proxyNote": "USDA canned chunky chicken noodle soup stands in for mami-style sabaw.",
   "note": "USDA sr 171148 Soup, chunky chicken noodle, canned, ready-to-serve, 243 g; PROXY: USDA canned chunky chicken noodle soup used as a mami proxy; per 100 g K 117, P 36, Na 306, protein 3.09"
  },
  {
@@ -980,6 +1055,9 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 168878,
+  "proxy": true,
+  "proxyNote": "Computed, not a USDA dish: minerals and protein of 79 g cooked white rice. Real lugaw with broth, patis, chicken or toppings has more sodium and protein.",
+  "portionNote": "The ratio of 1/2 cup rice to 160 mL water is a game assumption; the added water contributes no minerals.",
   "note": "USDA sr 168878 Rice, white, long-grain, regular, enriched, cooked, 79 g; PROXY: COMPUTED, not a USDA dish: minerals and protein are those of 79 g (1/2 cup) cooked white rice, USDA sr 168878; the added water contributes none; the 1/2 cup rice to 160 mL water ratio is a stated game assumption; real lugaw with broth, patis, chicken or toppings has more sodium and protein; per 100 g K 35, P 43, Na 1, protein 2.69"
  }
 ];

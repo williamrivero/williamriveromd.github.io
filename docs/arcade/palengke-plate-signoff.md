@@ -88,41 +88,42 @@ Counts: gulayan 10, isdaan 10, karinderya 9, prutasan 10, sarisari 11.
 
 ## 4. Proxies to confirm
 
-Every food uses the closest USDA item. None is a Filipino-recipe value.
+A food is a stand-in (`proxy: true` in foods.js) only when the USDA item is a different food from the one named. The game shows these as "Stand-in: ..." on the card. Portion and unit definitions are listed separately and shown as "Portion note: ...".
 
-- **Talong, nilaga**: Eggplant, boiled, no salt.
-- **Ampalaya, nilaga**: Balsam-pear pods, boiled.
-- **Petsay, nilaga**: pe-tsai (napa) cabbage used for pechay; not pak-choi.
-- **Repolyo, nilaga**: Cabbage, boiled; 1 cup = 2 x USDA 0.5 cup (75 g).
-- **Kalabasa, nilaga**: USDA "Pumpkin, boiled" used for kalabasa squash.
-- **Malunggay, nilaga**: USDA "Drumstick leaves" = malunggay (Moringa).
-- **Saging na saba, nilaga**: USDA FNDDS "Plantain, cooked, no added fat" used for saba; sodium 120 mg/100 g is as in the FNDDS record; portion 100 g is a stated standard.
-- **Saging na lakatan**: USDA "Bananas, raw" used for lakatan.
-- **Abukado**: 1/2 of USDA fruit (201 g).
-- **Buko juice (tubig ng buko)**: cup = stated standard 240 g (FNDDS).
-- **Bangus, hilaw**: plain raw milkfish; not kinilaw.
-- **Hipon, nilaga**: USDA shrimp, cooked (mixed species).
-- **Pusit, prito**: USDA squid, fried (battered).
-- **Hotdog**: USDA "Frankfurter, meat and poultry, low fat" used for hotdog; piece weight is a stated standard.
-- **Corned beef**: 56 g = 2 x USDA 1 oz.
-- **Sardinas sa kamatis**: USDA "Pacific sardines in tomato sauce, drained solids with bone", 1 cup = 89 g as in the USDA portion table.
-- **Instant noodles (pancit canton/mami), tuyo**: USDA ramen "dry, any flavor", package without flavor packet 81 g; cooking water not counted in fluid.
-- **Longganisa (smoked pork sausage)**: USDA "smoked link sausage, pork" used for longganisa; not a sweet-garlic Filipino recipe.
-- **Softdrink (cola)**: fluid = 355 mL, the can volume.
-- **Gatas evaporada**: fluid = 125 mL, the volume of 1/2 cup.
-- **Kanin**: USDA long-grain enriched white rice, cooked.
-- **Nilagang manok (dibdib)**: plain USDA stewed chicken breast stands for nilagang manok; the dish is not modeled.
-- **Nilagang baka**: plain braised beef; the dish is not modeled.
-- **Nilagang baboy (lomo)**: plain braised pork loin; the dish is not modeled.
-- **Monggo, nilaga**: USDA "Mungo beans, boiled"; plain beans, not ginisang monggo.
-- **Sabaw ng manok at gulay**: USDA ready-to-serve canned chicken and vegetable soup used as a sabaw proxy; canned soups are saltier than home sabaw.
-- **Nilaga-style sabaw (baka at gulay)**: USDA canned beef and vegetable soup used as a nilaga proxy.
-- **Sabaw na may noodles (mami-style)**: USDA canned chunky chicken noodle soup used as a mami proxy.
-- **Lugaw (payak)**: COMPUTED, not a USDA dish: minerals and protein are those of 79 g (1/2 cup) cooked white rice, USDA sr 168878; the added water contributes none; the 1/2 cup rice to 160 mL water ratio is a stated game assumption; real lugaw with broth, patis, chicken or toppings has more sodium and protein.
-- The three canned-soup foods (`sabaw_manok`, `sabaw_nilaga`, `sabaw_noodle`) are stand-ins for home-cooked sabaw; their `english` text and food card say so. Home sabaw sodium depends on the patis and broth cube added.
-- `lugaw` is a computation, not a USDA dish: 79 g cooked rice (minerals and protein) in a 240 mL bowl; the 1/2 cup rice to 160 mL water ratio is a game assumption.
+- **Petsay, nilaga** (`petsay`): USDA pe-tsai (napa) cabbage used for pechay; it is not pak-choi.
+- **Kalabasa, nilaga** (`kalabasa`): USDA pumpkin used for kalabasa squash.
+- **Saging na saba, nilaga** (`saba`): USDA FNDDS cooked plantain used for saba.
+- **Saging na lakatan** (`lakatan`): USDA banana used for lakatan.
+- **Bangus, hilaw** (`bangus_hilaw`): Plain raw milkfish data standing in for kinilaw; the dish is not modeled.
+- **Hipon, nilaga** (`hipon`): USDA cooked shrimp, mixed species.
+- **Pusit, prito** (`pusit`): USDA fried (battered) squid used for pusit prito.
+- **Hotdog** (`hotdog`): USDA low-fat frankfurter used for hotdog.
+- **Instant noodles (pancit canton/mami), tuyo** (`noodles`): USDA dry ramen (any flavor), package without the flavor packet, used for pancit canton and mami.
+- **Longganisa (smoked pork sausage)** (`longganisa`): USDA smoked pork link sausage used for longganisa; it is not a sweet-garlic Filipino recipe.
+- **Nilagang manok (dibdib)** (`nilagang_manok`): Plain USDA stewed chicken breast stands in for nilagang manok; the dish is not modeled.
+- **Nilagang baka** (`nilagang_baka`): Plain USDA braised beef chuck stands in for nilagang baka; the dish is not modeled.
+- **Nilagang baboy (lomo)** (`nilagang_baboy`): Plain USDA braised pork loin stands in for nilagang baboy; the dish is not modeled.
+- **Sabaw ng manok at gulay** (`sabaw_manok`): USDA canned chicken and vegetable soup stands in for home sabaw; canned soup is saltier than home sabaw.
+- **Nilaga-style sabaw (baka at gulay)** (`sabaw_nilaga`): USDA canned beef and vegetable soup stands in for nilagang baka sabaw.
+- **Sabaw na may noodles (mami-style)** (`sabaw_noodle`): USDA canned chunky chicken noodle soup stands in for mami-style sabaw.
+- **Lugaw (payak)** (`lugaw`): Computed, not a USDA dish: minerals and protein of 79 g cooked white rice. Real lugaw with broth, patis, chicken or toppings has more sodium and protein.
+
+### Portion notes to confirm
+
+- **Repolyo, nilaga** (`repolyo`): 1 cup = 2 x USDA 0.5 cup (75 g).
+- **Saging na saba, nilaga** (`saba`): Portion of 100 g is a stated standard; sodium of 120 mg per 100 g is as in the FNDDS record.
+- **Abukado** (`abukado`): 1/2 of the USDA fruit (201 g), about 100 g.
+- **Buko juice (tubig ng buko)** (`buko`): 1 cup = 240 g, the FNDDS standard.
+- **Hotdog** (`hotdog`): Piece weight of 50 g is a stated standard.
+- **Corned beef** (`cornedbeef`): 56 g = 2 x USDA 1 oz.
+- **Sardinas sa kamatis** (`sardinas`): 1 cup drained = 89 g, as in the USDA portion table.
+- **Instant noodles (pancit canton/mami), tuyo** (`noodles`): 81 g dry; cooking water is not counted in fluid.
+- **Softdrink (cola)** (`cola`): Fluid of 355 mL is the can volume.
+- **Gatas evaporada** (`evap`): Fluid of 125 mL is the volume of 1/2 cup.
+- **Lugaw (payak)** (`lugaw`): The ratio of 1/2 cup rice to 160 mL water is a game assumption; the added water contributes no minerals.
+
 - All `sarisari` ingredient labels, including the cola label, are **illustrative labels**, not real products or brands. Mineral values come from the USDA item named.
-- The "nilagang" meats and monggo are plain cooked meat or beans, not the full dishes.
+- Foods that are not stand-ins still use the closest USDA item; none is a Filipino-recipe value.
 
 ## 5. Could not source or unsure
 
@@ -140,3 +141,108 @@ The site calculators (calc-potassium-load, calc-phosphorus-load, calc-sodium-int
 ## At go-live
 
 Append docs/arcade/palengke-plate-whats-new-entry.json (set its date to the go-live day) to the top of `entries` in data/site-updates.json, then run `python3 tools/updates/build_updates.py`.
+
+## Game copy to confirm
+
+Every clinical sentence the game can show, verbatim, so each line can be approved or edited. Sources of truth: `profiles.js` (per patient) and `copy.js` (generic). Fictional-patient labels and the footer line are not clinical and are not listed.
+
+### Aling Remedios (`ckd3a`)
+
+- **Summary:** CKD stage 3a with type 2 diabetes and hypertension. Potassium is normal on her labs.
+- **Why it matters, k:** Her potassium is in the normal range, so this plate has no potassium limit for her; her care team sets that for each person.
+- **Why it matters, phos:** Her kidneys clear less phosphorus than before, so keeping the absorbed amount in range helps protect her bones and blood vessels over time.
+- **Why it matters, na:** Sodium holds water and raises blood pressure, which matters for her kidneys and her high blood pressure.
+- **Why it matters, fluid:** At this stage her kidneys still remove most fluid, so the fluid meter is a gentle check that soups, ice and juicy fruit add up.
+- **Why it matters, protein:** A moderate protein target gives her body what it needs without adding extra waste for her kidneys to clear.
+- **Fluid note:** The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.
+- **Lesson:** Sodium comes first. With a normal potassium, fruit and vegetables are not the enemy.
+- **Contrast:** For a person with a high potassium, the same plate would need smaller portions of the high-potassium foods.
+
+### Mang Teodoro (`ckd4k`)
+
+- **Summary:** CKD stage 4 on a RAAS inhibitor. Potassium is 5.6 mmol/L today.
+- **Why it matters, k:** His blood potassium is high on today's labs, so extra potassium from the plate adds to a level that is already above the usual range.
+- **Why it matters, phos:** His phosphorus is on the high side on today's labs, so the absorbed amount on the plate matters more than the listed amount.
+- **Why it matters, na:** Sodium holds water and raises blood pressure, which adds strain to kidneys with reduced function.
+- **Why it matters, fluid:** As kidney function falls, extra fluid is harder to clear, so soup, ice and juicy fruit are counted.
+- **Why it matters, protein:** His protein target is moderate: enough for his body, without adding more waste than his kidneys can clear.
+- **Fluid note:** The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.
+- **Lesson:** Potassium matters now. Portion size and boiling in plenty of water keep favorite foods on the plate.
+- **Contrast:** If his potassium came down, the same foods could return in larger portions.
+
+### Aling Perla (`ckd5p`)
+
+- **Summary:** CKD stage 5, not on dialysis. Phosphorus is high.
+- **Why it matters, k:** With very low kidney function, potassium clears slowly, so the whole day's total matters.
+- **Why it matters, phos:** Her phosphorus is high on today's labs, so absorbed phosphorus is the number to watch; additives are absorbed almost fully.
+- **Why it matters, na:** Her kidneys remove little sodium, so what she eats tends to stay, along with extra water.
+- **Why it matters, fluid:** Her kidneys remove little fluid, so soup, ice and juicy fruit add up.
+- **Why it matters, protein:** Her protein target is lower, to limit waste buildup while still feeding her body.
+- **Fluid note:** The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.
+- **Lesson:** Where phosphorus comes from matters: additives, animal foods and plants are absorbed very differently.
+- **Contrast:** On dialysis, her protein target would rise and phosphorus would be managed with the dialysis prescription and binders.
+
+### Mang Ernesto (`hd`)
+
+- **Summary:** In-center hemodialysis three times a week, with the long weekend gap ahead.
+- **Why it matters, k:** Between sessions potassium builds up with little kidney function to clear it, and dialysis removes it only during treatment.
+- **Why it matters, phos:** Dialysis removes only part of the phosphorus he eats, so absorbed phosphorus still counts, and additives are absorbed the most.
+- **Why it matters, na:** Sodium drives thirst, and thirst drives fluid gain between sessions.
+- **Why it matters, fluid:** Fluid taken in between sessions has to be removed during dialysis, so a smaller gain makes treatment easier on his body.
+- **Why it matters, protein:** Dialysis removes some protein along with waste, so his protein target is higher than before dialysis.
+- **Fluid note:** The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.
+- **Lesson:** Sodium drives thirst and fluid drives weight gain between sessions. Protein needs go up.
+- **Contrast:** A patient with more urine output or a different dialysis schedule would have a different fluid target.
+
+### Aling Cora (`pd`)
+
+- **Summary:** Peritoneal dialysis every day. Protein is lost into the dialysate.
+- **Why it matters, k:** People on peritoneal dialysis often have more room for potassium because dialysis runs every day; the amount is set from each person's blood tests.
+- **Why it matters, phos:** Peritoneal dialysis removes some phosphorus every day, but not all of it, so absorbed phosphorus still counts.
+- **Why it matters, na:** Sodium drives thirst and fluid gain, which the daily exchanges then have to remove.
+- **Why it matters, fluid:** Fluid taken in has to be removed by the daily exchanges, so soup, ice and juicy fruit are counted.
+- **Why it matters, protein:** Peritoneal dialysis loses some protein into the drained fluid, so her protein target is the highest of the six.
+- **Fluid note:** The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.
+- **Lesson:** Protein is the highest of the six. Potassium is often more liberal; phosphorus still counts.
+- **Contrast:** On hemodialysis, her potassium target would be tighter.
+
+### Ginoo Ramon (`ktx`)
+
+- **Summary:** Six months after a kidney transplant, taking tacrolimus.
+- **Why it matters, k:** A working transplant clears potassium well, but some transplant medicines can raise it, so the total still counts.
+- **Why it matters, phos:** The absorbed amount is what the body takes up, so additives count the most even with a working transplant.
+- **Why it matters, na:** Sodium raises blood pressure, which matters for the health of the transplanted kidney.
+- **Why it matters, fluid:** A working transplant removes fluid well, so the fluid meter is a general check for him.
+- **Why it matters, protein:** His protein target is moderate: enough for his body without adding extra waste.
+- **Fluid note:** The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.
+- **Lesson:** New rules after transplant: food safety with raw foods, sodium and sugar. Pummelo and grapefruit can raise tacrolimus levels, which is why this plate leaves them out.
+- **Contrast:** Before the transplant, the same raw fish and fruit would not have been a medication problem.
+- **Brief note:** After a transplant, raw animal foods and pummelo or grapefruit change what a plate does for this patient. You can still add them, and the result will show why.
+- **Rule explanation, noRaw:** This plate has raw animal food ({foods}). After a transplant, medicines that quiet the immune system make raw fish and shellfish a food-safety risk, so this plate scored no stars.
+- **Rule explanation, noTacrolimusFruit:** This plate has {foods}. Pummelo and grapefruit can raise tacrolimus levels, so a plate with them scores no stars here.
+
+### Result and adjust templates (all patients)
+
+- **Adjust, k:** Boiling root crops and saba in plenty of water, then discarding the water, lowers potassium. Smaller or fewer portions of high-potassium foods help too.
+- **Adjust, phos:** Look at the label for "phos" additives; they are absorbed almost fully. Fish, meat, egg and dairy are absorbed about half, plant foods least.
+- **Adjust, na:** Most of the sodium on this plate came from {top}. Skipping the sauce, rinsing canned food or measuring the sabaw lowers sodium on the foods that offer those steps.
+- **Adjust, naNoTop:** Skipping the sauce, rinsing canned food or measuring the sabaw lowers sodium on the foods that offer those steps.
+- **Adjust, fluid:** Soup, ice and juicy fruit count as fluid. Measuring the sabaw lowers it.
+- **Adjust, proteinLow:** Protein is a target to reach. A serving from {stalls} would raise it.
+- **Adjust, proteinHigh:** Protein went past its target. Fewer or smaller protein servings would bring it back.
+- **Phosphorus weights line:** Teaching weights for absorbed phosphorus: additives about 90%, animal foods about 50%, plant foods about 30%.
+- **Result line, 0 stars:** This plate did not fit this patient today.
+- **Result line, 1 star:** Nothing went over, and there is room to improve.
+- **Result line, 2 stars:** Close to ideal. Protein is on target and nothing went over.
+- **Result line, 3 stars:** A well-balanced day for this patient.
+- **No-limit line:** No limit for this patient.
+- **Detail notice:** Fictional patient. This is a teaching target for {name}, not advice for you.
+- **Result notice:** Fictional patient. This is a teaching result, not a diet for you; your own targets come from your kidney care team.
+- **Brief notice:** Fictional patient. Do not apply these targets to yourself; your own targets come from your kidney care team.
+- **Targets note:** Day totals, about. Teaching targets for this fictional person.
+- **Home notice:** Each patient below is fictional. Their targets are teaching ranges for the game, not advice for you.
+
+### Dialogs
+
+- **How to play:** How to play Build a day for a fictional patient. Meet the patient and read what today’s plate must respect. Choose a meal slot, then tap foods at the five stalls. Each tap adds one serving. Use the kusina buttons on a food in your plate: boil and discard the water, rinse, skip the sauce, measure the sabaw. On sari-sari items, flip the label. Watch the five meters, and tap one to see why it matters for this patient. Fill breakfast, lunch and dinner, then serve the plate. There is no timer and no sound. Your stars stay on this device only.
+- **Learning notes & sources:** Learning notes & sources How the numbers work Every patient is fictional. Their targets are teaching ranges for this game, not advice for you. Food values are approximate, rounded, and come from USDA FoodData Central. Some foods use a close stand-in, and the card says so. Real portions, brands and recipes vary. The phosphorus meter counts absorbed phosphorus using teaching weights: additives about 90%, animal foods about 50%, plant foods about 30%. Kusina steps are described as lowering a number, never by an exact amount. Ingredient labels are illustrative, not from a real product. This game is for learning only. A person’s own targets for potassium, phosphorus, sodium, fluid and protein come from their kidney care team.
