@@ -19,6 +19,9 @@ h1{font-size:clamp(1.9rem,6vw,3rem);font-weight:800;margin-bottom:12px}h2{font-s
 .topbar a{color:#fff}.topbar img{width:150px;max-width:100%;height:auto;display:block}
 .arcade-label{font-size:.72rem;letter-spacing:.15em;color:#c4d2df;font-weight:600}.arcade-label span{padding:0 10px;color:#9fb0c3}
 .quiet{margin-left:auto;border:1px solid #9fb0c3;border-radius:6px;color:#fff;background:transparent;padding:9px 15px;font-size:.875rem;min-height:44px}.quiet:hover{background:#ffffff18}
+.snd{margin-left:auto;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:9px 11px}#help{margin-left:0}
+.snd[aria-pressed=true] .mute,.snd[aria-pressed=false] .waves{display:none}
+.snd[aria-pressed=true]{background:#ffffff22}
 main{max-width:1240px;margin:auto;padding:24px clamp(14px,4vw,36px) 36px}main:focus{outline:none}main section[hidden]{display:none}
 h1:focus,h2:focus{outline:none}
 .eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:700;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
@@ -127,3 +130,4 @@ footer{max-width:1168px;margin:auto;padding:20px clamp(14px,4vw,36px) 30px;borde
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 html[data-shade="epaper"] *,html[data-shade="epaper"] *:before,html[data-shade="epaper"] *:after{transition:none!important;animation:none!important}
 @media(max-width:700px){.arcade-label{display:none}.topbar img{width:140px}}
+@media(max-width:400px){.topbar{gap:8px 10px;padding-left:14px;padding-right:14px}.topbar img{width:112px}.quiet{padding:9px 10px}}

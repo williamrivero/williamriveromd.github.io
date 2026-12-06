@@ -15,6 +15,9 @@ const PREP_TEXT={
  rinse:['Rinse before using','lowers sodium'],
  noSauce:null,
  halfSabaw:['Measure the sabaw (half a bowl)','lowers fluid and sodium']};
+const snd=(n)=>{try{if(window.PP_SOUND)PP_SOUND.play(n);}catch{}};
+let timers=[];
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
 const $=s=>document.querySelector(s);
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k.startsWith('aria-')&&v!=null){e.setAttribute(k,String(v));continue;}if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else e.setAttribute(k,v===true?'':v);}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e;}
 const fmt=n=>Math.round(n).toLocaleString('en-US');
@@ -34,10 +37,12 @@ function saveProgress(){try{localStorage.setItem(STORAGE,JSON.stringify({stars})
 const S={profile:null,meal:'breakfast',stall:'gulayan',entries:[],openMeter:null};
 const profileOf=id=>PROFILES.find(p=>p.id===id);
 const plateOf=()=>S.entries.flatMap(e=>Array.from({length:e.count},()=>({meal:e.meal,foodId:e.foodId,preps:e.preps.slice()})));
-function show(id,focus){for(const s of['patients','brief','market','result'])$('#'+s).hidden=s!==id;if(focus){const t=$('#'+id+' h1');if(t){t.tabIndex=-1;t.focus({preventScroll:false});}window.scrollTo(0,0);}}
+function show(id,focus){timers.forEach(clearTimeout);timers=[];for(const s of['patients','brief','market','result'])$('#'+s).hidden=s!==id;if(focus){const t=$('#'+id+' h1');if(t){t.tabIndex=-1;t.focus({preventScroll:false});}window.scrollTo(0,0);}}
 function zoneSnapshot(){const z=totalsNow().z;return z;}
 function changes(before){const z=totalsNow().z,tg=S.profile.targets;return METERS.filter(m=>tg[m.id]!=null&&z[m.id]!==before[m.id]).map(m=>`${m.name}: ${stateText(m.id,z[m.id],tg[m.id])[1].toLowerCase()}.`).join(' ');}
 let liveTimer;
+function zoneSfx(before){const z=totalsNow().z,tg=S.profile.targets;let r=null;for(const m of METERS){if(tg[m.id]==null)continue;if(z[m.id]==='red'&&before[m.id]!=='red')return 'red';if(z[m.id]==='amber'&&before[m.id]==='green')r='amber';}return r;}
+function sfx(action,before){snd(action);const w=zoneSfx(before);if(w)later(()=>snd(w),180);}
 function announce(t){clearTimeout(liveTimer);$('#live').textContent='';liveTimer=setTimeout(()=>{$('#live').textContent=t;},30);}
 
 /* ---------- food art: image when present, inline SVG token otherwise ---------- */
@@ -209,16 +214,16 @@ function renderMarket(){
 function addFood(id){
   const f=FOODS_BY_ID[id],zb=zoneSnapshot();let e=S.entries.find(x=>x.meal===S.meal&&x.foodId===id);
   if(e)e.count++;else S.entries.push({meal:S.meal,foodId:id,preps:[],count:1});
-  refresh();announce(`Added ${f.name} to ${MEAL_NAME[S.meal]}. ${changes(zb)}`.trim());
+  refresh();sfx('add',zb);announce(`Added ${f.name} to ${MEAL_NAME[S.meal]}. ${changes(zb)}`.trim());
 }
 function removeOne(meal,id){
   const zb=zoneSnapshot(),i=S.entries.findIndex(x=>x.meal===meal&&x.foodId===id);if(i<0)return;
   if(--S.entries[i].count<=0)S.entries.splice(i,1);
-  refresh();announce(`Removed one serving of ${FOODS_BY_ID[id].name}. ${changes(zb)}`.trim());
+  refresh();sfx('remove',zb);announce(`Removed one serving of ${FOODS_BY_ID[id].name}. ${changes(zb)}`.trim());
 }
 function togglePrep(meal,id,prep){
   const zb=zoneSnapshot(),e=S.entries.find(x=>x.meal===meal&&x.foodId===id);if(!e)return;
-  e.preps=e.preps.includes(prep)?e.preps.filter(x=>x!==prep):[...e.preps,prep];refresh();const c=changes(zb);if(c)announce(c);
+  e.preps=e.preps.includes(prep)?e.preps.filter(x=>x!==prep):[...e.preps,prep];refresh();sfx('prep',zb);const c=changes(zb);if(c)announce(c);
 }
 
 /* ---------- result ---------- */
@@ -276,6 +281,15 @@ function renderResult(){
     h('div',{class:'actions'},h('button',{class:'secondary',id:'try-again',text:'Try again'}),h('button',{class:'primary',id:'next-patient',text:'Next patient'}),h('button',{class:'text-button',id:'to-patients2',text:'All patients'})));
 }
 
+function resultSounds(){
+  const n=PP.stars(plateOf(),FOODS_BY_ID,S.profile);snd('serve');
+  if(n===0)later(()=>snd('zero'),750);else for(let i=0;i<n;i++)later(()=>snd('star'),750+i*330);
+}
+/* ---------- sound toggle ---------- */
+function syncSound(){const on=!!(window.PP_SOUND&&PP_SOUND.isEnabled());const b=$('#sound');b.setAttribute('aria-pressed',on);$('#sound-label').textContent=on?'Sound on':'Sound off';}
+$('#sound').onclick=()=>{if(!window.PP_SOUND)return;PP_SOUND.setEnabled(!PP_SOUND.isEnabled());syncSound();snd('tab');};
+syncSound();
+
 /* ---------- dialogs ---------- */
 function showModal(html){$('#modal-content').innerHTML=html;const hd=$('#modal-content h2');if(hd)hd.id='modal-title';$('#modal').showModal();}
 $('#close-modal').onclick=()=>$('#modal').close();
@@ -291,13 +305,13 @@ document.addEventListener('click',ev=>{
   else if(t.id==='start'||t.id==='try-again'){S.entries=[];S.meal='breakfast';S.stall='gulayan';renderMarket();show('market',true);}
   else if(t.id==='to-brief'){renderBrief();show('brief',true);}
   else if(t.id==='next-patient'){const i=PROFILES.indexOf(S.profile);S.profile=PROFILES[(i+1)%PROFILES.length];renderBrief();show('brief',true);}
-  else if(t.id==='serve'){renderResult();show('result',true);}
+  else if(t.id==='serve'){renderResult();show('result',true);resultSounds();}
   else if(d.meal&&t.classList.contains('slot-head')){S.meal=d.meal;renderTray();}
-  else if(d.stall){S.stall=d.stall;renderFoods();const b=document.querySelector(`[data-stall=${d.stall}]`);if(b)b.focus();}
+  else if(d.stall){snd('tab');S.stall=d.stall;renderFoods();const b=document.querySelector(`[data-stall=${d.stall}]`);if(b)b.focus();}
   else if(d.food)addFood(d.food);
   else if(d.remove){removeOne(t.closest('ul').dataset.list,d.remove);}
   else if(d.prep){const li=t.closest('li');togglePrep(t.closest('ul').dataset.list,li.dataset.item,d.prep);}
-  else if(d.flip){const p=document.querySelector(`[data-label=${d.flip}]`),open=p.hidden;p.hidden=!open;t.setAttribute('aria-expanded',open);t.textContent=open?'Hide the label':'Flip the label';}
+  else if(d.flip){snd('flip');const p=document.querySelector(`[data-label=${d.flip}]`),open=p.hidden;p.hidden=!open;t.setAttribute('aria-expanded',open);t.textContent=open?'Hide the label':'Flip the label';}
   else if(d.meter){S.openMeter=S.openMeter===d.meter?null:d.meter;renderMeters();const b=document.querySelector(`[data-meter=${d.meter}]`);if(b)b.focus();}
 });
 

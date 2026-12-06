@@ -106,7 +106,7 @@ Also touched: a new card in `renal-arcade.html`; `palengke-plate` added to the `
 - English interface with Filipino food names.
 - "Quiet focus" category.
 - Stars instead of a numeric score.
-- No sound in v1 beyond optional soft tap effects, off by default.
+- Sound effects added December 6, 2026 at the owner's request: synthesized with Web Audio (no audio files), toggle in the top bar next to "How to play" (`pp-sound-v1`), off by default, matching Dry Weight Detective.
 
 ## Open decision for Dr. Rivero
 

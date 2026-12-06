@@ -52,6 +52,64 @@ async function fresh(browser,width,opts={}){
 }
 async function setTheme(page,mode){await page.evaluate(m=>localStorage.setItem('wgmr-theme-mode',m),mode);await page.reload();await page.waitForSelector('#patients:not([hidden])');}
 
+
+// Web Audio stub: counts oscillator and noise-source starts.
+const AUDIO_STUB=()=>{
+  window.__starts=0;
+  const param=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(){}});
+  const node=extra=>Object.assign({connect(){},disconnect(){}},extra);
+  window.AudioContext=class{constructor(){this.state='running';this.currentTime=0;this.sampleRate=44100;this.destination=node({});}
+    resume(){return Promise.resolve();}
+    createGain(){return node({gain:param()});}
+    createOscillator(){return node({type:'sine',frequency:param(),start(){window.__starts++;},stop(){}});}
+    createBiquadFilter(){return node({type:'lowpass',frequency:param(),Q:param()});}
+    createBuffer(c,n){return {getChannelData:()=>new Float32Array(n)};}
+    createBufferSource(){return node({buffer:null,start(){window.__starts++;},stop(){}});}};
+};
+async function soundTests(browser){
+  const starts=page=>page.evaluate(()=>window.__starts);
+  let {context,page,errors}=await fresh(browser,390);
+  try{
+    await page.addInitScript(AUDIO_STUB);
+    await page.goto(URL);await page.waitForSelector('#patients:not([hidden])');
+    ok(await page.$eval('#sound',b=>b.getAttribute('aria-pressed'))==='false','sound: off by default');
+    ok(/Sound off/.test(await page.textContent('#sound')),'sound: label says Sound off');
+    const box=await page.$eval('#sound',b=>{const r=b.getBoundingClientRect();return [r.width,r.height];});
+    ok(box[0]>=44&&box[1]>=44,'sound: toggle is a 44 px target '+box);
+    await openMarket(page,'ckd3a');
+    await addFood(page,'breakfast','karinderya','kanin');
+    ok(await starts(page)===0,'sound: nothing plays while the toggle is off');
+    await page.click('#sound');
+    ok(await page.$eval('#sound',b=>b.getAttribute('aria-pressed'))==='true'&&/Sound on/.test(await page.textContent('#sound')),'sound: toggle on');
+    ok(await page.evaluate(()=>localStorage.getItem('pp-sound-v1'))==='on','sound: choice stored');
+    const before=await starts(page);
+    await page.click('[data-food=kanin]');
+    ok(await starts(page)>before,'sound: an add starts at least one voice');
+    await page.click('[data-stall=sarisari]');await page.click('[data-flip=hotdog]');
+    ok(await starts(page)>before+1,'sound: tab and flip play');
+    await page.reload();await page.waitForSelector('#patients:not([hidden])');
+    ok(await page.$eval('#sound',b=>b.getAttribute('aria-pressed'))==='true','sound: toggle state survives reload');
+    await openMarket(page,'ckd3a');
+    await page.click('#sound');
+    const off=await starts(page);
+    await addFood(page,'breakfast','karinderya','kanin');
+    ok(await starts(page)===off,'sound: toggling off silences the game');
+    ok(errors.length===0,'sound: no page errors '+errors.join('|'));
+  }catch(e){ok(false,'sound threw '+e.message);}finally{await context.close();}
+  // full round with no Web Audio at all, sound on
+  ({context,page,errors}=await fresh(browser,390));
+  try{
+    await page.addInitScript(()=>{try{localStorage.setItem('pp-sound-v1','on');}catch{}delete window.AudioContext;delete window.webkitAudioContext;});
+    await page.goto(URL);await page.waitForSelector('#patients:not([hidden])');
+    await openMarket(page,'ckd3a');
+    await addFood(page,'breakfast','karinderya','kanin');await addFood(page,'lunch','isdaan','tilapia');await addFood(page,'dinner','gulayan','petsay');
+    await page.click('[data-list=lunch] [data-prep=noSauce]');
+    await page.click('#serve');await page.waitForSelector('#result:not([hidden])');
+    await page.waitForTimeout(1500);
+    ok(errors.length===0,'sound: full round without AudioContext has no errors '+errors.join('|'));
+  }catch(e){ok(false,'no-audio round threw '+e.message);}finally{await context.close();}
+}
+
 async function playThrough(browser,width,kb){
   const tag=`[${width}px ${kb?'keyboard':'tap'}]`;
   const {context,page,errors}=await fresh(browser,width);
@@ -306,6 +364,7 @@ async function extras(browser){
     browser=await launch();
     for(const w of [320,390,768,1440]){await playThrough(browser,w,false);await playThrough(browser,w,true);}
     await extras(browser);
+    await soundTests(browser);
   }catch(e){ok(false,'runner threw '+e.message);}
   finally{if(browser)await browser.close();clearTimeout(hardStop);}
   console.log(fails.length?`FAILED ${fails.length} of ${checks} checks`:`PASS ${checks} checks`);
