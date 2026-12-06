@@ -1551,3 +1551,66 @@ html[data-theme~="dark"] .lc-view-set input[type=checkbox]{accent-color:#7dd3c8}
 .lc-near-dist{font-size:13px;color:var(--muted);white-space:nowrap}
 .lc-near-item[open]>summary{border-bottom:1px solid var(--border)}
 .lc-near-item>:not(summary){margin-left:12px;margin-right:12px}
+
+/* ── Facility card design pass (William, Dec 7 2026): one section style, calmer type, soft panels ── */
+#lc-app{--lc-panel:color-mix(in srgb,var(--lc-ink) 4%,var(--lc-surface));--lc-hair:color-mix(in srgb,var(--lc-ink) 14%,var(--lc-surface));--lc-head:#0e5f58}
+html[data-theme~=dark] #lc-app{--lc-panel:color-mix(in srgb,var(--lc-ink) 6%,var(--lc-surface));--lc-hair:color-mix(in srgb,var(--lc-ink) 20%,var(--lc-surface));--lc-head:#7fd6c9}
+html[data-shade=epaper] #lc-app{--lc-panel:#fff;--lc-hair:#555;--lc-head:#000}
+/* Sections become soft panels with one heading style. */
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp,
+#lc-app :is(#lc-expanded-dialog,.lc-card) :is(.lc-weather-card,.lc-transport-card,.lc-lodging-card,.lc-fa-slot>.lc-grp),
+#lc-app #lc-expanded-dialog .lc-expanded-context{background:var(--lc-panel);border:1px solid var(--lc-hair);border-radius:14px;padding:14px 16px;margin:12px 0;box-sizing:border-box}
+#lc-app :is(#lc-expanded-dialog,.lc-card) :is(.lc-transport-card,.lc-lodging-card,.lc-weather-card):empty{display:none}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp>h3,
+#lc-app :is(#lc-expanded-dialog,.lc-card) :is(.lc-weather-card,.lc-transport-card,.lc-lodging-card)>h3,
+#lc-app #lc-expanded-dialog .lc-expanded-context>h3{margin:0 0 10px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--lc-head);display:flex;align-items:center;gap:8px}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp>h3>span[aria-hidden]{font-size:14px}
+/* Body copy: one size, tighter rhythm. */
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp :is(p,li),
+#lc-app #lc-expanded-dialog .lc-expanded-context>p,
+#lc-app #lc-expanded-dialog .lc-expanded-context>.lc-grp>p{font-size:15px!important;line-height:1.55!important;margin:0 0 6px!important}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp>:last-child{margin-bottom:0}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details ul{margin:0;padding-left:20px}
+#lc-app #lc-expanded-dialog .lc-expanded-context>p{font-size:13px;color:var(--muted)}
+/* Address: chip and info sit on one line with the precision note as a quiet callout. */
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-addr{font-size:16px!important;font-weight:600;margin-bottom:8px!important}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-prec{font-size:13.5px!important;padding:8px 10px;border-radius:10px;background:var(--lc-surface);border:1px solid var(--lc-hair);margin:8px 0!important}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-exact-request{margin-top:10px;padding-top:10px;border-top:1px dashed var(--lc-hair)}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-exact-request p{font-size:13.5px!important;color:var(--muted);margin:0 0 8px!important}
+/* Contact: each number a row; the published form is a quiet second line. */
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp>p:has(>.lc-phone-published){display:flex;flex-direction:column;padding:6px 0;margin:0!important;border-bottom:1px solid var(--lc-hair)}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp>p:has(>.lc-phone-published) span{font-weight:600;font-variant-numeric:tabular-nums}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-phone-published{color:var(--muted)}
+/* License: compact pill row. */
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-license{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-confirm-chip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 10px;padding:2px 6px 2px 12px;border:1px solid var(--lc-hair);border-radius:12px;background:var(--lc-panel);max-width:100%;box-sizing:border-box}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-confirm-chip>span{padding:6px 0}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-license>p{margin:0;padding:6px 12px;border:1px solid var(--lc-hair);border-radius:12px;background:var(--lc-panel)}
+/* Footer: source, correction and drive-time notes read as fine print. */
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp.lc-src,
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp:last-child{background:transparent;border:0;border-top:1px solid var(--lc-hair);border-radius:0;padding:12px 2px 0}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-drive-status,#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-drive-slot{font-size:12.5px;color:var(--muted);margin:8px 2px}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-drive-slot:empty{display:none}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-tools{margin:2px 0 0}
+/* Nested listings inside Near this center: no panel inside a panel. */
+#lc-app .lc-near-item{background:var(--lc-surface);border-color:var(--lc-hair)}
+#lc-app .lc-near-item .lc-published-details>.lc-grp,#lc-app .lc-near-item .lc-expanded-context{background:transparent;border:0;border-top:1px solid var(--lc-hair);border-radius:0;padding:10px 0;margin:0}
+#lc-app .lc-near-item .lc-cn{font-size:18px}
+#lc-app .lc-near-item .lc-tools,#lc-app .lc-near-item .lc-expanded-context{display:none}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp :is(p,li){font-size:15px!important;line-height:1.55!important}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp>p{margin:0 0 6px!important}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details .lc-addr{font-size:16px!important}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details .lc-prec,#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-exact-request p{font-size:13.5px!important}
+/* Trip panels grow with their content (the reserved 64px box clipped the transport button). */
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-transport-card{height:auto;min-height:0;contain:layout;overflow:visible}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-transport-card:empty{display:block;height:64px}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-transport-card[hidden]{display:none}
+/* Forecast tiles fit inside the panel padding. */
+#lc-app .lc-weather-card ul.lc-wx-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#lc-app .lc-wx-day{padding:8px 2px 7px}
+#lc-app .lc-wx-temp b{font-size:15px}
+#lc-app .lc-wx-temp span{margin-left:2px;font-size:12px}
+/* "Depends on where you live" and other groups inside Near this center share the heading style. */
+#lc-app #lc-expanded-dialog .lc-expanded-context>.lc-grp:not(.lc-near-item){margin:14px 0 0;padding-top:12px;border-top:1px solid var(--lc-hair)}
+#lc-app #lc-expanded-dialog .lc-expanded-context>.lc-grp:not(.lc-near-item)>h3{margin:0 0 8px;font:800 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--lc-head)}
+#lc-app .lc-weather-card ul.lc-wx-row{padding:0!important;margin:8px 0 4px!important}

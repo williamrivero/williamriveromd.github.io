@@ -1511,7 +1511,7 @@
         // Each nearby listing starts folded (William, Dec 7 2026): kind, name and distance; tap to open the full card.
         var kind = (record._type === 'assist-local' || NHFR_TYPES.indexOf(record._type) >= 0 ? 'Near this center: ' : ((record.facility_id && record.facility_id === c.facility_id) || record._publishedAddress && fold(record._publishedAddress) === fold(c.s) ? 'Same facility: ' : 'Possible match: ')) + TYPE_NAMES[record._type];
         var dist = located(c) && located(record) ? km(c,record) : null;
-        return '<details class="lc-grp lc-near-item"><summary><span class="lc-near-kind">' + esc(kind) + '</span><span class="lc-near-name">' + esc(displayName(record)) + '</span>' + (dist != null ? '<span class="lc-near-dist">' + (dist < 1 ? Math.round(dist * 1000) + ' m' : dist.toFixed(1) + ' km') + ' away</span>' : '') + '</summary>' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace(/<label for="lc-home-city">[\s\S]*?<div id="lc-home-results"><\/div>/, "") + '</details>';
+        return '<details class="lc-grp lc-near-item"><summary><span class="lc-near-kind">' + esc(kind.replace(/^Near this center: /, '')) + '</span><span class="lc-near-name">' + esc(displayName(record)) + '</span>' + (dist != null ? '<span class="lc-near-dist">' + (dist < 1 ? Math.round(dist * 1000) + ' m' : dist.toFixed(1) + ' km') + ' away</span>' : '') + '</summary>' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace(/<label for="lc-home-city">[\s\S]*?<div id="lc-home-results"><\/div>/, "") + '</details>';
       }).join("") + (faEnabled ? '<section class="lc-grp"><h3>Depends on where you live</h3><p>Assistance eligibility follows your own home city or municipality, which may differ from this center’s location.</p><button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button></section>' : '');
       var detailIds = new Set(Array.from(slot.querySelectorAll("[data-detail-id]")).map(function(node) { return node.dataset.detailId; }));
       records.filter(function(record) { return detailIds.has(record.id) || serviceKey(record) === serviceKey(c); }).forEach(function(record) { hydrateDetails(record); });
@@ -1556,9 +1556,11 @@
       (opts.paintFirst ? [] : c._optional || []).filter(function(record) { return state[record._type] && (c._type ? state[c._type] : state.hd || c.z); }).forEach(function(record) { el.card.insertAdjacentHTML("beforeend", '<section class="lc-grp">' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace('id="lc-cn"', '') + '</section>'); });
       // Transport layer: card extension; data is requested only after opt-in.
       // Put asynchronous viewports after all stable content and before provenance.
-      el.card.insertAdjacentHTML("beforeend", (faEnabled ? '<div class="lc-fa-slot"></div>' : '') + '<div class="lc-grp lc-transport-card"></div>' + (CFG.places ? '<div class="lc-grp lc-lodging-card"></div>' : ''));
-      // Weather sits above "Near this center" (William, Dec 7 2026); without that slot it goes last.
-      if (CFG.places) { var nearSlot = el.card.querySelector(".lc-expanded-context"); if (nearSlot) nearSlot.insertAdjacentHTML("beforebegin", '<div class="lc-grp lc-weather-card"></div>'); else el.card.insertAdjacentHTML("beforeend", '<div class="lc-grp lc-weather-card"></div>'); }
+      el.card.insertAdjacentHTML("beforeend", (faEnabled ? '<div class="lc-fa-slot"></div>' : ''));
+      // Trip planning (weather, transport, places to stay) sits above "Near this center" (William, Dec 7 2026); without that slot it goes last.
+      var tripHtml = (CFG.places ? '<div class="lc-grp lc-weather-card"></div>' : '') + '<div class="lc-grp lc-transport-card"></div>' + (CFG.places ? '<div class="lc-grp lc-lodging-card"></div>' : '');
+      var nearSlot = el.card.querySelector(".lc-expanded-context");
+      if (nearSlot) nearSlot.insertAdjacentHTML("beforebegin", tripHtml); else el.card.insertAdjacentHTML("beforeend", tripHtml);
       el.card.insertAdjacentHTML("beforeend", expandedControls());
       var template = document.createElement("template");
       template.innerHTML = el.card.innerHTML;
