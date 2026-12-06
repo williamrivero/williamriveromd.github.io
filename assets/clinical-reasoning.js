@@ -4,11 +4,13 @@
   var search = document.getElementById('rr-search');
   if (search) {
     var topic = document.getElementById('rr-topic'), role = document.getElementById('rr-role');
+    var setting = document.getElementById('rr-setting');
     var cards = Array.from(document.querySelectorAll('.rr-card'));
     function filter() {
       var q = search.value.trim().toLowerCase(), count = 0;
       cards.forEach(function (card) {
         var visible = (!q || card.textContent.toLowerCase().indexOf(q) !== -1) &&
+          (!setting || !setting.value || card.dataset.category === setting.value) &&
           (!topic.value || card.dataset.topic === topic.value) &&
           (!role.value || card.dataset.roles.split('|').indexOf(role.value) !== -1);
         card.hidden = !visible;
@@ -18,8 +20,9 @@
       document.getElementById('rr-empty').hidden = count > 0;
     }
     search.addEventListener('input', filter);
+    if (setting) setting.addEventListener('change', filter);
     topic.addEventListener('change', filter); role.addEventListener('change', filter);
-    document.getElementById('rr-reset').addEventListener('click', function () { search.value = ''; topic.value = ''; role.value = ''; filter(); search.focus(); });
+    document.getElementById('rr-reset').addEventListener('click', function () { search.value = ''; if (setting) setting.value = ''; topic.value = ''; role.value = ''; filter(); search.focus(); });
   }
   var steps = Array.from(document.querySelectorAll('.rr-step'));
   steps.forEach(function (step) {
@@ -30,17 +33,17 @@
       feedback.hidden = false;
       if (!selected) { feedback.textContent = 'Choose an option first, or use “Read all explanations” to review the case.'; return; }
       var correct = selected.value === step.dataset.best;
-      feedback.textContent = (correct ? 'Best supported next step. ' : 'Reconsider this choice. ') + selected.dataset.explanation;
+      feedback.textContent = (correct ? 'Best supported answer. ' : 'Reconsider this choice. ') + selected.dataset.explanation;
       answers.hidden = false;
     });
     step.querySelectorAll('input').forEach(function (input) { input.addEventListener('change', function () { feedback.hidden = true; answers.hidden = true; }); });
   });
   var readAll = document.getElementById('rr-read-all'), restart = document.getElementById('rr-restart');
-  if (readAll) readAll.addEventListener('click', function () { steps.forEach(function (step) { step.open = true; step.querySelector('.rr-answer').hidden = false; }); document.getElementById('rr-reading-status').textContent = 'All stages and explanations are open.'; });
-  if (restart) restart.addEventListener('click', function () { steps.forEach(function (step, i) { step.open = i === 0; step.querySelectorAll('input').forEach(function (input) { input.checked = false; }); step.querySelector('.rr-answer').hidden = true; step.querySelector('.rr-feedback').hidden = true; }); document.getElementById('rr-reading-status').textContent = 'Case restarted. Your choices have been cleared.'; steps[0].querySelector('summary').focus(); });
+  if (readAll) readAll.addEventListener('click', function () { steps.forEach(function (step) { step.open = true; step.querySelector('.rr-answer').hidden = false; }); document.getElementById('rr-reading-status').textContent = 'All questions and explanations are open.'; });
+  if (restart) restart.addEventListener('click', function () { steps.forEach(function (step, i) { step.open = i < 2; step.querySelectorAll('input').forEach(function (input) { input.checked = false; }); step.querySelector('.rr-answer').hidden = true; step.querySelector('.rr-feedback').hidden = true; }); document.getElementById('rr-reading-status').textContent = 'Case restarted. Your choices have been cleared.'; steps[0].querySelector('summary').focus(); });
   var print = document.getElementById('rr-print');
   var printState;
-  var printDetails = Array.from(document.querySelectorAll('.rr-step,.ref-acc,.rr-resources'));
+  var printDetails = Array.from(document.querySelectorAll('.rr-step,.ref-acc,.rr-resources,.glossary-acc,.hero-abstract'));
   window.addEventListener('beforeprint', function () { printState = printDetails.map(function (step) { var state = step.open; step.open = true; return state; }); });
   window.addEventListener('afterprint', function () { if (printState) printDetails.forEach(function (step, i) { step.open = printState[i]; }); });
   if (print) print.addEventListener('click', function () { window.print(); });
