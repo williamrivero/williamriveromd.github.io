@@ -48,6 +48,7 @@
     academy:     { label: "Academy",     hint: "Training for every role in kidney care", icon: '<path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11.2v4.6c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.6"/><path d="M21.5 9v5.5"/>' },
     arcade:      { label: "Renal Arcade", hint: "Three one-hand games with kidney learning", icon: '<rect x="3" y="6" width="18" height="13" rx="4"/><path d="M7 10v5M4.5 12.5h5M15.5 11h.01M18 14h.01"/>' },
     locator:     { label: "Kidney Care Finder", hint: "Find facilities, services and assistance near you", icon: '<path d="M12 21.5s-6.8-5.9-6.8-11.6a6.8 6.8 0 0 1 13.6 0c0 5.7-6.8 11.6-6.8 11.6z"/><path d="M12 7v5.6M9.2 9.8h5.6"/>' },
+    apphub:      { label: "App Hub", hint: "Four free web apps for kidney care", icon: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>' },   // App Hub (Dr. Rivero, Dec 6 2026)
     whyfree:     { label: "Why it's free", hint: "A word from the author on funding, ties and accuracy", icon: '<path d="M4 4h16v13H8l-4 4z"/><path d="M8 8h8M8 12h6"/>' },
     about:       { label: "About",       hint: "Clinics, schedules and appointments", icon: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>' },
     emergency:   { label: "Emergency Readiness", hint: "Resuscitation and disaster training, quick cards", icon: '<path d="M2.5 12.5h4l2-5 3.5 10 2.5-7 1.5 2h5.5"/>' },
@@ -56,12 +57,13 @@
     review:      { label: "Feedback",    hint: "Rate the site, tell us what to improve",           icon: '<path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 6L12 16.6l-5.3 2.9 1.2-6-4.5-4.1 6-.7z"/>' }
   };
   // wide = full-width row card; others pair up two per row
+  var APPS = [["Schola", "/academy/", "schola"], ["Dosis", "/drugs/", "dosis"], ["Imago", "/guides/nephrology-atlas", "imago"], ["Paratus", "/paratus/", "paratus"]];
   var GROUPS = [
     { id: "base",    title: "Orient",  items: [["home", 1]] },
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Review",  items: [["drugs", 1], ["calculators", 1], ["handouts", 1]] },   // Handouts moved from Broaden (Dr. Rivero, Dec 1 2026: clinician and patient tools)
-    { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["about", 0], ["review", 0], ["videos", 0], ["updates", 0], ["whyfree", 1]] }   // Kidney Care Finder is available from every Explore menu.
+    { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["videos", 0], ["updates", 0], ["whyfree", 1], ["about", 0], ["review", 0]] }   // Kidney Care Finder is available from every Explore menu.
   ];
 
   function keyOf(href) {
@@ -114,6 +116,7 @@
   hrefs.whyfree = "/why-free";
   hrefs.arcade = "/renal-arcade";
   hrefs.locator = "/kidney-care/";
+  hrefs.apphub = "/";   // App Hub is a container card (not a link); the apps link from inside it (Dr. Rivero, Dec 6 2026)
   hrefs.updates = "/updates";                           // What's new, menu only (Dr. Rivero, Nov 30 2026)
   hrefs.videos = "/watch/";                             // menu only (Dr. Rivero, Nov 29 2026)
   hrefs.emergency = "/academy/emergency-readiness";     // menu only (Dr. Rivero, Nov 28 2026)
@@ -201,6 +204,13 @@
     "-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,transform .15s;",
     "animation:rcmCardIn .28s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 28ms)}",
     "@keyframes rcmCardIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
+    ".rsn-host .rsn-hub{grid-column:1/-1;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border-radius:14px;color:#fff;",
+    "background:linear-gradient(135deg,rgba(227,194,106,.14),rgba(227,194,106,.04));border:1px solid rgba(227,194,106,.55);animation:rcmCardIn .28s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 28ms)}",
+    ".rsn-host .rsn-hub .rsn-nl:after{content:'New';margin-left:7px;padding:2px 7px;border-radius:999px;background:#e3c26a;color:#1f2a44;font:800 10px/1.3 " + F + ";letter-spacing:.04em;vertical-align:1px}",
+    ".rsn-host .rsn-apps{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}",
+    ".rsn-host .rsn-apps a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0;border-radius:12px;color:#fff;text-decoration:none;font:600 12px/1.2 " + F + ";-webkit-tap-highlight-color:transparent;transition:background .15s,transform .15s}",
+    ".rsn-host .rsn-apps a:hover{background:rgba(255,255,255,.09)}.rsn-host .rsn-apps a:active{transform:scale(.97)}.rsn-host .rsn-apps a:focus-visible{outline:2px solid var(--g);outline-offset:2px}",
+    ".rsn-host .rsn-apps img{width:46px;height:46px;border-radius:12px;display:block}",
     ".rsn-host a.rsn-card.rsn-wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}",
     ".rsn-host a.rsn-card:hover{background:rgba(255,255,255,.09);border-color:color-mix(in srgb,var(--g) 40%,transparent)}",
     ".rsn-host a.rsn-card:active{transform:scale(.98)}",
@@ -743,6 +753,25 @@
     grid.className = "rsn-grid";
     items.forEach(function (it) {
       var k = it[0], d = ITEMS[k];
+      if (k === "apphub") {
+        var hub = document.createElement("div");
+        hub.className = "rsn-hub";
+        hub.style.setProperty("--i", n++);
+        hub.innerHTML = '<span class="rsn-ic"><svg ' + SVG + '>' + d.icon + '</svg></span>' +
+          '<span class="rsn-tx"><span class="rsn-nl"></span><span class="rsn-nh"></span></span><div class="rsn-apps"></div>';
+        hub.querySelector(".rsn-nl").textContent = d.label;
+        hub.querySelector(".rsn-nh").textContent = d.hint;
+        APPS.forEach(function (ap) {
+          var l = document.createElement("a");
+          l.href = ap[1];
+          l.setAttribute("aria-label", ap[0]);
+          l.innerHTML = '<img width="48" height="48" loading="lazy" decoding="async" alt="" src="/brand/care-loop-v2/apps/' + ap[2] + '-64.png"><span></span>';
+          l.querySelector("span").textContent = ap[0];
+          hub.querySelector(".rsn-apps").appendChild(l);
+        });
+        grid.appendChild(hub);
+        return;
+      }
       var a = document.createElement("a");
       a.className = "rsn-card" + (it[1] ? " rsn-wide" : "");
       a.href = hrefs[k] || "/";
