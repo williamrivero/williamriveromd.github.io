@@ -1,4 +1,4 @@
-"""Build lightweight, scalable illustrations for the Arcade's ten game tiles.
+"""Build lightweight, scalable illustrations for the Arcade's eleven game tiles.
 Run before build_landing.py. The existing game cards remain the catalog source.
 """
 from pathlib import Path
@@ -89,6 +89,17 @@ for x,y in [(257,235),(279,177),(311,68)]:b+=f'<ellipse cx="{x}" cy="{y}" rx="24
 b+=path('M254 223 267 201M300 102 310 85','#e4e8b7',3,extra='stroke-dasharray="2 7"')+drop(285,141,.88)+spark(448,172,'#b9dbb0')
 ART['nephron-crossing']=scene('Nephron Crossing',b,'#173745','#316a60')
 
+# A market stall awning over a plate of rice, vegetables and fruit, under a calm teal sky.
+b=rect(60,215,480,26,'#2f6a5d',6)+rect(70,241,460,10,'#1d4a45',3)
+b+=path('M92 70h416l22 52H70Z','#e9d9a6',2,'#e9d9a6')
+for k in range(8):b+=path(f'M{92+k*52} 70l-11 52h52l11-52Z','#d9795c',0,'#d9795c' if k%2==0 else '#f4ecd0')
+b+=rect(92,122,416,8,'#8a6a43',3)+rect(104,130,10,85,'#8a6a43',3)+rect(486,130,10,85,'#8a6a43',3)
+for x,fill in [(160,'#e9a23b'),(200,'#9fd47a'),(240,'#e76f51'),(360,'#f2c14e'),(400,'#7cc27d'),(440,'#c2565b')]:b+=circle(x,200,17,fill)+path(f'M{x-8} {196}Q{x-2} {188} {x+8} {192}','#ffffff',2,extra='opacity=".4"')
+b+=f'<ellipse cx="300" cy="196" rx="74" ry="22" fill="#f5efdc"/><ellipse cx="300" cy="192" rx="56" ry="15" fill="#dfeadf"/>'
+b+=circle(282,188,9,'#fbf8ec')+circle(300,185,9,'#fbf8ec')+circle(318,189,9,'#fbf8ec')+circle(292,176,8,'#9fd47a')+circle(310,177,8,'#e9a23b')
+b+=spark(48,60)+spark(560,90)+spark(530,172,'#b9dbb0')
+ART['palengke-plate']=scene('Palengke Plate',b,'#143647','#2c6a60')
+
 def build():
  page=ROOT/'renal-arcade.html';source=page.read_text();soup=BeautifulSoup(source,'html.parser')
  for card in soup.select('.game-card'):
@@ -104,5 +115,5 @@ def build():
  version=hashlib.sha256((ROOT/'assets/renal-arcade.css').read_bytes()).hexdigest()[:10]
  source=re.sub(r'renal-arcade.css\?v=[^" ]+', 'renal-arcade.css?v='+version,source)
  page.write_text(source)
- print('Built 10 illustrated Arcade tiles.')
+ print('Built 11 illustrated Arcade tiles.')
 if __name__=='__main__':build()

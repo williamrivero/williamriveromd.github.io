@@ -136,3 +136,7 @@ Every food uses the closest USDA item. None is a Filipino-recipe value.
 ## 6. Differences from the calculators
 
 The site calculators (calc-potassium-load, calc-phosphorus-load, calc-sodium-intake) were not used as a source. Where they overlap, differences come from different USDA items and portions (for example bangus phosphorus 175 mg here for an 85 g portion vs 200 mg per 100 g in the calculator). Not reconciled; flagged for review.
+
+## At go-live
+
+Append docs/arcade/palengke-plate-whats-new-entry.json (set its date to the go-live day) to the top of `entries` in data/site-updates.json, then run `python3 tools/updates/build_updates.py`.
