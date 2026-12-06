@@ -13,3 +13,13 @@ html body.rr-landing .rr-hero.hero h1{white-space:normal!important;max-width:100
 html body.rr-landing .rr-hero.hero h1 .rl-title-word{display:block;white-space:nowrap}
 @media(max-width:1000px){.rr-landing .rr-hero>.in{grid-template-columns:1fr;gap:32px}.rr-landing .rl-copy{max-width:680px}.rr-landing .rl-board{width:100%;box-sizing:border-box}.rr-landing .rl-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.rr-landing .rl-facts{grid-template-columns:1fr}.rr-landing .rl-path{flex-wrap:wrap}}
+
+/* Match the published Guides landing headline (Inter 800, white + gold/teal). */
+body.rr-landing{--rr-title-size:clamp(40px,4.2vw,61px)}
+html body.rr-landing .rr-hero.hero h1{font-family:Inter,system-ui,sans-serif!important;font-weight:800!important;font-size:var(--rr-title-size)!important;line-height:1.04!important;letter-spacing:-.05em!important;background:none!important;color:#fff!important;-webkit-text-fill-color:#fff;margin:0 0 32px}
+html body.rr-landing .rr-hero.hero h1 em.rl-title-word{font:inherit!important;background:linear-gradient(100deg,#f2ce89,#a1d9ce)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent;padding:0;width:max-content;max-width:100%}
+html body.rr-landing .rr-hero.hero h1::after{display:none!important}
+.rr-landing .rl-copy>.rl-eyebrow{display:block;margin-bottom:22px}
+@media(max-width:760px){body.rr-landing{--rr-title-size:44px}}
+@media print,(forced-colors:active){html body.rr-landing .rr-hero.hero h1,html body.rr-landing .rr-hero.hero h1 em.rl-title-word{background:none!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}}
+html[data-shade=epaper] body.rr-landing .rr-hero.hero h1,html[data-shade=epaper] body.rr-landing .rr-hero.hero h1 em.rl-title-word{background:none!important;color:#111!important;-webkit-text-fill-color:#111!important}
