@@ -5,5 +5,5 @@
   if(root) root.KASAMA_SCENES=core;
 })(typeof window!=='undefined'?window:globalThis,function(){
   'use strict';
-  return {ids:["title", "glass", "bottle", "pillbox", "scale", "kitchen", "table", "jeepney", "unitdoor", "chair", "clock", "crossword", "callbutton", "nurse", "stairs", "classroom", "evening", "dawn", "pile", "waiting", "hands", "tomorrow"],w:1200,h:900};
+  return {ids:["title", "glass", "bottle", "pillbox", "scale", "kitchen", "table", "jeepney", "unitdoor", "chair", "clock", "crossword", "callbutton", "nurse", "stairs", "classroom", "evening", "dawn", "pile", "waiting", "hands", "tomorrow"],twins:["title", "bottle", "scale", "callbutton", "nurse", "stairs", "classroom", "waiting", "hands", "tomorrow"],w:1200,h:900};
 });

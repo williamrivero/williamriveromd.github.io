@@ -7,7 +7,12 @@ try { SC = require('../kasama/assets/scenes.js'); } catch (e) { /* no pictures y
 const SCENES = path.join(__dirname, '..', 'kasama', 'assets', 'scenes');
 const IDS = 'title glass bottle pillbox scale kitchen table jeepney unitdoor chair clock crossword callbutton nurse stairs classroom evening dawn pile waiting hands tomorrow'.split(' ');
 const OK = ['#1f3864','#1a6b72','#c55a11','#2e6b3e','#92710a','#faf7f0','#e9d8a6','#f3c9a8','#bfd9d2'];
+const OVERLAY = 'glass pillbox kitchen table jeepney unitdoor chair clock crossword evening dawn pile'.split(' ');
+const TWIN_OK = 'title bottle scale callbutton nurse stairs classroom waiting hands tomorrow'.split(' ');
 assert.deepStrictEqual(A.ids, IDS);
+assert.deepStrictEqual(A.overlays.slice().sort(), OVERLAY.slice().sort(), 'overlay scenes');
+const TW = SC.twins || [];
+TW.forEach(id => assert.ok(TWIN_OK.includes(id) && SC.ids.includes(id), 'twin is a people scene with a picture: ' + id));
 const count = (s, re) => (s.match(re) || []).length;
 SC.ids.forEach(id => assert.ok(IDS.includes(id), 'scenes.js lists a known id: ' + id));
 for (const id of IDS) {
@@ -21,17 +26,41 @@ for (const id of IDS) {
     }
     for (const color of [0, 1, 2]) {
       const s = A.svg(id, { color });
-      assert.ok(s.startsWith('<svg') && s.includes('viewBox="0 0 400 300"') && s.includes('role="img"') && s.includes('class="k-raster"'), id + ' raster svg shell');
+      assert.ok(s.startsWith('<svg') && s.includes('viewBox="0 0 400 300"') && s.includes('role="img"') && /class="k-raster( k-twin)?"/.test(s), id + ' raster svg shell');
       assert.ok(/aria-label="[^"]+"/.test(s), id + ' aria-label');
+      const twin = TW.includes(id);
+      assert.strictEqual(A.isTwin(id), twin, id + ' isTwin');
       const imgs = s.match(/<image [^>]*>/g) || [];
-      assert.strictEqual(imgs.length, color === 0 ? 1 : 2, id + ' image count at color ' + color);
-      assert.ok(imgs[imgs.length - 1].includes('class="k-ink k-img"') && imgs[imgs.length - 1].includes('assets/scenes/' + id + '-line.webp'), id + ' line layer last');
+      const n1 = color === 0 ? 1 : 2;
+      assert.strictEqual(imgs.length, twin ? 2 * n1 : n1, id + ' image count at color ' + color);
+      assert.ok(imgs[n1 - 1].includes('class="k-ink k-img') && imgs[n1 - 1].includes('href="assets/scenes/' + id + '-line.webp"'), id + ' line layer last of frame A');
       if (color) {
-        assert.ok(imgs[0].includes('assets/scenes/' + id + '.webp') && imgs[0].includes('k-wash k-img'), id + ' wash layer');
+        assert.ok(imgs[0].includes('href="assets/scenes/' + id + '.webp"') && imgs[0].includes('k-wash k-img'), id + ' wash layer');
         assert.strictEqual(imgs[0].includes('k-half'), color === 1, id + ' k-half only at color 1');
       }
       assert.ok(imgs.every(t => t.includes('width="400"') && t.includes('height="300"') && t.includes('preserveAspectRatio="xMidYMid meet"')), id + ' image box');
-      assert.ok(!/k-move|<path|<g[ >]|<style|<script|<text/.test(s), id + ' raster has nothing else');
+      assert.strictEqual(twin, s.includes('k-twin'), id + ' k-twin class only on twins');
+      if (twin) {
+        imgs.slice(0, n1).forEach(t => assert.ok(t.includes('k-fa') && /\shref=/.test(t), id + ' frame A loads at once'));
+        const b = imgs.slice(n1);
+        b.forEach(t => assert.ok(t.includes('k-fb') && !/\shref=/.test(t) && /data-href="assets\/scenes\/[a-z]+-b(-line)?\.webp"/.test(t), id + ' frame B has no href until armed'));
+        assert.ok(b[b.length - 1].includes('-b-line.webp') && (color === 0 || b[0].includes('-b.webp')), id + ' frame B layers');
+      } else assert.ok(!/k-fa|k-fb/.test(s), id + ' no frame classes without a twin');
+      const groups = s.match(/<g class="k-move k-ov[^>]*>/g) || [];
+      assert.strictEqual(groups.length, OVERLAY.includes(id) ? 1 : 0, id + ' overlay group count');
+      if (groups.length) {
+        assert.ok(groups[0].includes('k-ov-' + id), id + ' overlay class');
+        const g = s.slice(s.indexOf('<g class="k-move'));
+        assert.ok(g.endsWith('</g></svg>') && count(g, /<g[ >]/g) === (id === 'clock' ? 2 : 1), id + ' overlay is the last element');
+        assert.ok(Buffer.byteLength(g) < 1500, id + ' overlay size ' + Buffer.byteLength(g));
+        assert.ok(!/<(image|use|filter|animate|set)/.test(g), id + ' overlay is plain shapes');
+        assert.ok(/stroke-width="(0\.[6-9]|1(\.\d+)?)"/.test(g), id + ' overlay has a thin ink stroke');
+        (g.match(/#[0-9a-fA-F]{3,8}\b/g) || []).forEach(c => assert.ok(OK.includes(c.toLowerCase()), id + ' overlay color ' + c));
+        if (color === 0) (g.match(/#[0-9a-fA-F]{3,8}\b/g) || []).forEach(c => assert.strictEqual(c.toLowerCase(), '#1f3864', id + ' overlay is ink only at color 0'));
+      }
+      assert.ok(!/<style|<script|<text|\sid=/i.test(s), id + ' raster forbidden markup');
+      const rest = s.replace(/<g class="k-move[\s\S]*<\/g><\/svg>$/, '</svg>');
+      assert.ok(!/<path|<g[ >]|<circle|<ellipse/.test(rest), id + ' raster has no shapes outside the overlay');
     }
     continue;
   }
@@ -56,4 +85,4 @@ for (const id of IDS) {
   assert.strictEqual(count(A.svg(id, { color: 2 }), /class="k-move"/g), 1, id + ' has its move');
 }
 assert.throws(() => A.svg('nope', { color: 0 }));
-console.log('kasama_art: ' + IDS.length + ' scenes ok (' + SC.ids.length + ' raster)');
+console.log('kasama_art: ' + IDS.length + ' scenes ok (' + SC.ids.length + ' raster, ' + OVERLAY.length + ' overlays, ' + TW.length + ' twins)');

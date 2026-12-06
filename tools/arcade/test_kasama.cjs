@@ -176,9 +176,9 @@ async function play(page,kb,until,opts){
     {const {ctx,page}=await open({},'fast=1&debug=1');
      await page.click('#begin');
      const loaded=async()=>{await sleep(500);return page.evaluate(async()=>{
-       const imgs=[...document.querySelectorAll('.panel:not(.leaving) image')];
+       const imgs=[...document.querySelectorAll('.panel:not(.leaving) image:not(.k-fb)')];
        const r=await Promise.all(imgs.map(i=>fetch(i.getAttribute('href')).then(x=>x.ok&&x.headers.get('content-type')==='image/webp')));
-       return {n:imgs.length,allOk:r.every(Boolean),wash:document.querySelectorAll('.panel:not(.leaving) .k-wash').length};});};
+       return {n:imgs.length,allOk:r.every(Boolean),wash:document.querySelectorAll('.panel:not(.leaving) .k-wash:not(.k-fb)').length};});};
      await page.evaluate(()=>KASAMA_DEBUG.jump(3,4));
      const sc=await loaded();
      ok(sc.n===1&&sc.allOk,'j: scale scene loads its line image ('+sc.n+')');ok(sc.wash===0,'j: color 0 scene shows no wash image');
@@ -188,6 +188,51 @@ async function play(page,kb,until,opts){
      ok(await page.evaluate(()=>!!document.querySelector('.panel.flood .k-raster')),'j: flood panel holds the raster scene');
      await page.evaluate(()=>KASAMA_DEBUG.jump(4,2));await sleep(400);
      ok(await page.evaluate(()=>{const r=KASAMA_ART.isRaster('kitchen');return document.querySelector('.panel.flood .k-ink')!==null&&(r||(document.querySelector('.panel.flood .k-ink[pathLength]')!==null&&!document.querySelector('.panel.flood .k-img')));}),'j: kitchen flashback still draws (code-drawn until its picture arrives)');
+     await ctx.close();}
+    // (k) overlays: the clock scene's second hand starts after the picture has faded in, stops when the scene is left
+    {const {ctx,page}=await open({},'debug=1');
+     const ovRun=()=>page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running'&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('.panel:not(.leaving) .k-ov')).map(a=>a.animationName));
+     await page.click('#begin');await page.click('#cont');
+     await page.evaluate(()=>KASAMA_DEBUG.jump(6,2));await sleep(250);
+     ok(await page.evaluate(()=>!!document.querySelector('.panel:not(.leaving) svg.k-raster .k-ov-clock .o-sec')),'k: clock scene carries its overlay');
+     ok(await page.evaluate(()=>getComputedStyle(document.querySelector('.k-ov-clock')).opacity==='0'),'k: overlay waits for the picture to fade in');
+     await sleep(3200);
+     ok(await page.evaluate(()=>getComputedStyle(document.querySelector('.k-ov-clock')).opacity==='1'),'k: overlay shown after fade-in');
+     ok((await ovRun()).includes('tick'),'k: second hand is animating after fade-in');
+     ok(await page.evaluate(()=>{const a=document.getAnimations().find(a=>a.animationName==='tick');return !!a&&a.effect.getKeyframes().some(k=>/steps/.test(k.easing))||/steps/.test(a.effect.getTiming().easing);}),'k: second hand steps once a second');
+     await page.evaluate(()=>KASAMA_DEBUG.jump(3,4));await sleep(900);
+     ok(await page.evaluate(()=>document.querySelectorAll('.k-ov').length===0&&document.querySelectorAll('.panel').length===1),'k: overlay gone with the left scene');
+     ok(await page.evaluate(()=>document.getAnimations().every(a=>!(a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('.k-ov')))),'k: no overlay animation runs after leaving the scene');
+     await page.evaluate(()=>KASAMA_DEBUG.jump(6,2));await sleep(3200);
+     await page.evaluate(()=>{const p=document.querySelector('.panel:not(.leaving)');p.classList.add('leaving');});
+     ok((await ovRun()).length===0,'k: a leaving panel runs no overlay loop');
+     await ctx.close();}
+    // (k2) overlays under reduced motion and E-paper: shown, still
+    for(const [lbl,opts,init] of [['reduced motion',{reducedMotion:'reduce'},null],['E-paper',{},"try{localStorage.setItem('wgmr-theme-mode','epaper')}catch(e){}"]]){
+      const {ctx,page}=await open(opts,'debug=1',init||undefined);
+      await page.click('#begin');await page.click('#cont');
+      await page.evaluate(()=>{KASAMA_DEBUG.jump(6,2);});await sleep(400);
+      if(lbl==='E-paper')ok(await page.evaluate(()=>document.documentElement.dataset.shade==='epaper'),'k2: E-paper theme active');
+      ok(await page.evaluate(()=>!!document.querySelector('.k-ov-clock')),'k2: overlay present ('+lbl+')');
+      ok(await page.evaluate(()=>getComputedStyle(document.querySelector('.k-ov-clock')).opacity==='1'),'k2: overlay visible at once ('+lbl+')');
+      ok(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length===0),'k2: overlay not animating ('+lbl+')');
+      await ctx.close();}
+    // (l) twin frames (runs when the second frames exist): B not requested before A is shown; then alternation; none when reduced
+    {const {ctx,page}=await open({},'debug=1');
+     const tw=await page.evaluate(()=>{const T=KASAMA_SCENES.twins||[];for(const ch of KASAMA_STORY.chapters)for(let i=0;i<ch.beats.length;i++)if(T.indexOf(ch.beats[i].scene)>=0)return [ch.n,i,ch.beats[i].scene];return null;});
+     if(!tw){console.log('note: no twin frames on disk yet; twin browser checks skipped');}
+     else{
+       await page.click('#begin');await page.click('#cont');
+       await page.evaluate(([n,i])=>KASAMA_DEBUG.jump(n,i),tw);await sleep(500);
+       ok(await page.evaluate(()=>document.querySelectorAll('.panel:not(.leaving) .k-fb').length>0&&[...document.querySelectorAll('.panel:not(.leaving) .k-fb')].every(e=>!e.getAttribute('href'))),'l: frame B is not requested before frame A has been shown');
+       await page.waitForSelector('.panel:not(.leaving) svg.k-twinon',{timeout:6000}).catch(()=>ok(false,'l: alternation never started'));
+       ok(await page.evaluate(()=>[...document.querySelectorAll('.panel:not(.leaving) .k-fb')].every(e=>!!e.getAttribute('href'))),'l: frame B requested after frame A');
+       ok(await page.evaluate(()=>document.getAnimations().some(a=>a.playState==='running'&&a.animationName==='twB')),'l: frame B alternates');
+       const seen=new Set();for(let t=0;t<9;t++){seen.add(await page.evaluate(()=>{const a=document.querySelector('.panel:not(.leaving) .k-ink.k-fa'),b=document.querySelector('.panel:not(.leaving) .k-ink.k-fb');return +getComputedStyle(a).opacity>.9?'A':(+getComputedStyle(b).opacity>.9?'B':'x');}));await sleep(450);}
+       ok(seen.has('A')&&seen.has('B'),'l: both frames get shown ('+[...seen]+')');
+       await page.evaluate(()=>KASAMA_DEBUG.jump(3,4));await sleep(900);
+       ok(await page.evaluate(()=>document.getAnimations().every(a=>a.animationName!=='twA'&&a.animationName!=='twB')),'l: no twin animation after leaving');
+     }
      await ctx.close();}
     // screenshots
     if(SHOTS){

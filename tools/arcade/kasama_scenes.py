@@ -6,7 +6,9 @@ Usage: python3 tools/arcade/kasama_scenes.py --src <folder with <id>.png or <id>
 For every scene id that has a picture in the folder, writes
   kasama/assets/scenes/<id>.webp       full picture (1200x900)
   kasama/assets/scenes/<id>-line.webp  ink line only, navy on transparent
-and rewrites kasama/assets/scenes.js (the list of ids that have pictures).
+For the ten scenes with people it also looks for a second frame <id>-b.png or <id>-b.webp and writes
+  kasama/assets/scenes/<id>-b.webp and <id>-b-line.webp
+and rewrites kasama/assets/scenes.js (ids that have pictures, twins: ids that also have a second frame).
 Safe to re-run: the same input gives the same output.
 """
 import argparse, os, sys
@@ -15,6 +17,8 @@ from PIL import Image
 
 IDS = ('title glass bottle pillbox scale kitchen table jeepney unitdoor chair clock '
        'crossword callbutton nurse stairs classroom evening dawn pile waiting hands tomorrow').split()
+# scenes with people have a second hand-drawn frame, <id>-b, that the game alternates with the first
+TWINS = 'title bottle scale callbutton nurse stairs classroom waiting hands tomorrow'.split()
 W, H = 1200, 900
 NAVY = (0x1F, 0x38, 0x64)
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -51,13 +55,14 @@ def main():
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
     have = []
-    for sid in IDS:
-        p = find(args.src, sid)
+    jobs = [(sid, sid) for sid in IDS] + [(sid, sid + '-b') for sid in TWINS]
+    for sid, name in jobs:
+        p = find(args.src, name)
         if not p:
             continue
         im = Image.open(p).convert('RGB').resize((W, H), Image.LANCZOS)
-        full = os.path.join(OUT, sid + '.webp')
-        line = os.path.join(OUT, sid + '-line.webp')
+        full = os.path.join(OUT, name + '.webp')
+        line = os.path.join(OUT, name + '-line.webp')
         im.save(full, 'WEBP', quality=82, method=6)
         ln = line_layer(im)
         ln.save(line, 'WEBP', quality=90, alpha_quality=90, method=6)
@@ -65,17 +70,18 @@ def main():
             os.makedirs(args.preview, exist_ok=True)
             bg = Image.new('RGBA', (W, H), (250, 247, 240, 255))
             bg.alpha_composite(ln)
-            bg.convert('RGB').save(os.path.join(args.preview, sid + '-line-preview.png'))
-        have.append(sid)
-        print('%-10s picture %6.1f KB   line %6.1f KB' % (sid, os.path.getsize(full) / 1024, os.path.getsize(line) / 1024))
+            bg.convert('RGB').save(os.path.join(args.preview, name + '-line-preview.png'))
+        have.append(name)
+        print('%-12s picture %6.1f KB   line %6.1f KB' % (name, os.path.getsize(full) / 1024, os.path.getsize(line) / 1024))
     if not have:
         sys.exit('no pictures found in ' + args.src)
     # keep ids already on disk from earlier runs
     on_disk = [s for s in IDS if os.path.isfile(os.path.join(OUT, s + '.webp')) and os.path.isfile(os.path.join(OUT, s + '-line.webp'))]
+    twins = [s for s in TWINS if s in on_disk and os.path.isfile(os.path.join(OUT, s + '-b.webp')) and os.path.isfile(os.path.join(OUT, s + '-b-line.webp'))]
     js = ("/* Kasama scenes that have a hand-drawn picture. Written by tools/arcade/kasama_scenes.py; do not edit. */\n"
           "(function(root,factory){\n  const core=factory();\n  if(typeof module==='object'&&module.exports) module.exports=core;\n"
           "  if(root) root.KASAMA_SCENES=core;\n})(typeof window!=='undefined'?window:globalThis,function(){\n  'use strict';\n"
-          "  return {ids:%s,w:%d,h:%d};\n});\n") % (str(on_disk).replace("'", '"'), W, H)
+          "  return {ids:%s,twins:%s,w:%d,h:%d};\n});\n") % (str(on_disk).replace("'", '"'), str(twins).replace("'", '"'), W, H)
     with open(JS, 'w') as f:
         f.write(js)
 

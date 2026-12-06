@@ -82,6 +82,7 @@
     }
     if(!reduced()) p.classList.add('enter-'+kind);
     host.appendChild(p);
+    if(ART.armTwins) ART.armTwins(p,K);
     if(host===els.stage) curPanel=p;
     return p;
   }

@@ -50,9 +50,52 @@ main{min-height:calc(100dvh - 64px);max-width:1100px;margin:auto;padding:22px cl
 .k-ink.k-img{stroke-dasharray:none;stroke-dashoffset:0;opacity:0;animation:inkin calc(.9s*var(--k)) ease-out forwards}
 .k-wash.k-img{animation:washimg calc(.8s*var(--k)) ease forwards;animation-delay:calc(.9s*var(--k))}
 .k-wash.k-img.k-half{animation-name:washhalf}
-.panel:not(.leaving) .k-move{transform-box:fill-box;transform-origin:center;animation:drift 3.6s ease-in-out infinite}
-.panel:not(.leaving) .art svg>g{animation:breathe 4.4s ease-in-out infinite}
+.panel:not(.leaving) .k-move:not(.k-ov){transform-box:fill-box;transform-origin:center;animation:drift 3.6s ease-in-out infinite}
+.panel:not(.leaving) .art svg:not(.k-raster)>g{animation:breathe 4.4s ease-in-out infinite}
 .panel:not(.leaving) .art svg.k-raster{animation:breathe 4.4s ease-in-out 1.8s infinite}
+/* small moving overlays on the object-and-place pictures: transform and opacity only, after the picture has faded in */
+.k-ov{opacity:0;animation:ovin calc(.8s*var(--k)) ease calc(1.9s*var(--k)) forwards}
+.k-ov *{transform-box:fill-box;transform-origin:center}
+.k-ov .o-glint,.k-ov .o-tap,.k-ov .o-buzz{opacity:0}
+.k-ov .o-rip{stroke-opacity:.55}.k-ov .o-steam{opacity:.55}.k-ov .o-puff{opacity:.6}.k-ov .o-glow{opacity:.3}.k-ov .o-halo{opacity:.35}.k-ov .o-rays{opacity:.7}.k-ov .o-rise{opacity:.2}.k-ov .o-glow{mix-blend-mode:multiply}
+.k-ov .o-leaf,.k-ov .o-sec{transform-box:view-box}
+.k-ov-unitdoor .o-leaf{transform-origin:99px 159px}.k-ov-clock .o-sec{transform-origin:200px 125px}
+.panel:not(.leaving) .k-ov .o-rip{animation:rip 4.6s ease-out calc(2.6s*var(--k)) infinite}
+.panel:not(.leaving) .k-ov .o-rip.o-b{animation-delay:calc(2.6s*var(--k) + 2.3s)}
+.panel:not(.leaving) .k-ov .o-steam{animation:steam 4.4s ease-in-out calc(2.6s*var(--k)) infinite}
+.panel:not(.leaving) .k-ov .o-steam.o-b{animation-delay:calc(2.6s*var(--k) + 1.4s)}.panel:not(.leaving) .k-ov .o-steam.o-c{animation-delay:calc(2.6s*var(--k) + 2.9s)}
+.panel:not(.leaving) .k-ov .o-glint{animation:glint 3.6s ease-in-out calc(2.6s*var(--k)) infinite}
+.panel:not(.leaving) .k-ov .o-puff{animation:puff 3.6s ease-out calc(2.6s*var(--k)) infinite}
+.panel:not(.leaving) .k-ov .o-puff.o-b{animation-delay:calc(2.6s*var(--k) + 1.2s)}.panel:not(.leaving) .k-ov .o-puff.o-c{animation-delay:calc(2.6s*var(--k) + 2.4s)}
+.panel:not(.leaving) .k-ov .o-leaf{animation:sway 4.2s ease-in-out calc(2.6s*var(--k)) infinite}
+.panel:not(.leaving) .k-ov .o-halo{animation:pulse 2.8s ease-in-out calc(2.6s*var(--k)) infinite}
+.panel:not(.leaving) .k-ov .o-sec{animation:tick 60s steps(60,end) calc(2.6s*var(--k)) infinite}
+.panel:not(.leaving) .k-ov .o-tap{animation:tap 3.2s ease-out calc(2.6s*var(--k)) infinite}
+.panel:not(.leaving) .k-ov .o-glow{animation:glow 4.6s ease-in-out calc(2.6s*var(--k)) infinite}
+.panel:not(.leaving) .k-ov .o-rays{animation:rays 5s ease-in-out calc(2.6s*var(--k)) infinite}
+.panel:not(.leaving) .k-ov .o-rise{animation:rise 5s ease-in-out calc(2.6s*var(--k)) infinite}
+.k-ov-dawn .o-rays{transform-box:view-box;transform-origin:174px 99px}
+.panel:not(.leaving) .k-ov .o-buzz{animation:buzz 5.5s linear calc(2.6s*var(--k)) infinite}
+@keyframes ovin{to{opacity:1}}
+@keyframes rip{0%{transform:scale(.3);opacity:0}15%{opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes steam{0%{transform:translateY(3px);opacity:0}30%{opacity:.7}100%{transform:translateY(-12px);opacity:0}}
+@keyframes glint{0%,55%,100%{transform:scale(.3) rotate(0);opacity:0}75%{transform:scale(1) rotate(25deg);opacity:1}}
+@keyframes puff{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.8}100%{transform:translate(9px,-7px) scale(1.5);opacity:0}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(6deg)}}
+@keyframes pulse{0%,100%{transform:scale(.8);opacity:.15}50%{transform:scale(1.2);opacity:.8}}
+@keyframes tick{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes tap{0%,24%,44%,100%{opacity:0;transform:translate(1.5px,1.5px)}30%,36%{opacity:1;transform:none}}
+@keyframes rise{0%,100%{transform:translateY(2px);opacity:.1}50%{transform:translateY(-2px);opacity:.4}}
+@keyframes glow{0%,100%{opacity:.1}50%{opacity:.45}}
+@keyframes rays{0%,100%{transform:scale(.88);opacity:.2}50%{transform:scale(1.15);opacity:.9}}
+@keyframes buzz{0%,16%,100%{transform:none;opacity:0}1%{opacity:1;transform:translateX(-1.4px)}4%{opacity:1;transform:translateX(1.4px)}7%{opacity:1;transform:translateX(-1.2px)}10%{opacity:1;transform:translateX(1.2px)}13%{opacity:1;transform:translateX(-.8px)}}
+/* twin frames: A shows 1.4 s, 0.35 s crossfade, B shows 1.4 s, back; starts once B has loaded */
+.k-img{--o:1}.k-img.k-half{--o:.55}
+svg.k-raster .k-img.k-fb{animation:none;opacity:0}
+.panel:not(.leaving) svg.k-twinon .k-fa,.panel:not(.leaving) svg.k-twinon .k-fb{animation:twA 3.5s ease-in-out infinite}
+.panel:not(.leaving) svg.k-twinon .k-fb{animation-name:twB}
+@keyframes twA{0%,40%,100%{opacity:var(--o)}50%,90%{opacity:0}}
+@keyframes twB{0%,40%,100%{opacity:0}50%,90%{opacity:var(--o)}}
 .stage.paused *{animation-play-state:paused!important}
 @keyframes draw{to{stroke-dashoffset:0}}@keyframes wash{to{opacity:1}}@keyframes floodin{to{opacity:.5}}
 @keyframes inkin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes washimg{to{opacity:1}}@keyframes washhalf{to{opacity:.55}}
@@ -133,6 +176,7 @@ dialog{max-width:min(92vw,560px);border:1px solid var(--line);border-radius:12px
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .k-ink,.k-scrib{stroke-dashoffset:0!important}.k-ink.k-img,.k-wash.k-img{opacity:1!important;transform:none!important}.k-wash.k-img.k-half{opacity:.55!important}.k-wash{opacity:1!important}.panel.flood .floodlayer{opacity:.5}
+  .k-ov{opacity:1!important}.k-fb{display:none!important}
   .caption .w,.ctitle,.csub,.cwho{opacity:1}.hand{display:none}
 }
 html[data-shade="epaper"] *,html[data-shade="epaper"] *::before,html[data-shade="epaper"] *::after{animation:none!important;transition:none!important}
@@ -140,3 +184,4 @@ html[data-shade="epaper"] .k-ink,html[data-shade="epaper"] .k-scrib{stroke-dasho
 html[data-shade="epaper"] .k-ink.k-img,html[data-shade="epaper"] .k-wash.k-img{opacity:1!important;transform:none!important}html[data-shade="epaper"] .k-wash.k-img.k-half{opacity:.55!important}html[data-shade="epaper"] .k-wash{opacity:1!important}html[data-shade="epaper"] .panel.flood .floodlayer{opacity:.5}
 html[data-shade="epaper"] .caption .w,html[data-shade="epaper"] .ctitle,html[data-shade="epaper"] .csub,html[data-shade="epaper"] .cwho{opacity:1}
 html[data-shade="epaper"] .hand{display:none}
+html[data-shade="epaper"] .k-ov{opacity:1!important}html[data-shade="epaper"] .k-fb{display:none!important}

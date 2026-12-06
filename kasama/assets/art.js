@@ -8,6 +8,7 @@
   let SC=null;
   try{ SC=(typeof KASAMA_SCENES!=='undefined'&&KASAMA_SCENES)||(typeof require==='function'?require('./scenes.js'):null); }catch(e){ SC=null; }
   const isRaster=id=>!!(SC&&SC.ids&&SC.ids.indexOf(id)>=0);
+  const isTwin=id=>!!(SC&&SC.twins&&SC.twins.indexOf(id)>=0);
   const SAND='#E9D8A6', PEACH='#F3C9A8', MINT='#BFD9D2', TEAL='#1A6B72', ORANGE='#C55A11', GREEN='#2E6B3E', GOLD='#92710a', NAVY='#1F3864';
   const R=(x,y,w,h)=>'M'+x+' '+y+'h'+w+'v'+h+'h'+(-w)+'z';
   const C=(x,y,r)=>'M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+(2*r)+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0';
@@ -136,6 +137,28 @@
     i:['M140 30H260V140H140ZM200 30V140',C(200,85,16),'M30 215H370','M60 215V262M340 215V262',tp1.i,tp2.i,'M170 200H230V215H170ZM185 200V215M200 200V215M215 200V215','M285 215V204H305V215'],
     m:'M296 196q-6-8 0-16t0-12'};
 
+  // Small moving overlays for the object-and-place pictures: one <g class="k-move k-ov"> per scene, in picture
+  // coordinates (the 400x300 viewBox). Ink only at color 0; a flat palette fill from color 1 up. style.css animates them.
+  const OV={};
+  const f=(c,col)=>c>0?col:'none';
+  const sk=(c,col)=>c>0?col:NAVY;
+  OV.glass=c=>'<ellipse class="o-rip" cx="200" cy="200.2" rx="25" ry="3.7" stroke="'+sk(c,TEAL)+'" stroke-width="1.1"/>'
+    +'<ellipse class="o-rip o-b" cx="200" cy="200.2" rx="25" ry="3.7" stroke="'+sk(c,TEAL)+'" stroke-width="1.1"/>';
+  OV.pillbox=c=>'<path class="o-glint" d="M143.5 209v9M139 213.5h9M140.5 210.5l6 6M146.5 210.5l-6 6" stroke="'+(c>0?'#FAF7F0':NAVY)+'" stroke-width="1.1"/>';
+  const curl=(x,y,h,cls)=>'<path class="o-steam '+cls+'" d="M'+x+' '+y+'q-4.5-'+(h/4)+' 0-'+(h/2)+'t0-'+(h/2)+'" stroke-width="1.3"/>';
+  OV.kitchen=()=>curl(113,130,28,'o-a')+curl(124,128,30,'o-b')+curl(103,131,24,'o-c');
+  OV.table=()=>curl(168,132,24,'o-a')+curl(177,131,26,'o-b')+curl(186,132,22,'o-c');
+  OV.jeepney=c=>[[369,203,2.4,'o-a'],[375,199,3,'o-b'],[382,194,3.6,'o-c']].map(q=>'<circle class="o-puff '+q[3]+'" cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'" fill="'+f(c,MINT)+'" stroke-width="1.2"/>').join('');
+  OV.unitdoor=c=>'<path class="o-leaf" d="M99 159q-1-6-2-11M97 148q-8-3-9-12q10 0 9 12zM97 148l-6-8" fill="'+f(c,MINT)+'" stroke-width="1.3"/>';
+  OV.chair=c=>'<circle class="o-halo" cx="319" cy="138" r="3.8" fill="'+f(c,TEAL)+'" stroke-width="0.8"/><circle class="o-dot" cx="319" cy="138" r="1.8" fill="'+(c>0?TEAL:NAVY)+'" stroke-width="0.8"/>';
+  OV.clock=c=>'<g class="o-sec"><path d="M200 133V81" stroke="'+sk(c,ORANGE)+'" stroke-width="1"/><circle cx="200" cy="125" r="1.8" fill="'+(c>0?ORANGE:NAVY)+'" stroke-width="0.6"/></g>';
+  OV.crossword=()=>'<path class="o-tap" d="M175 203l-3-2.5M173 208.5l-5 .5M175.5 213l-3 3.5" stroke-width="1.3"/>';
+  OV.evening=c=>(c>0?'<ellipse class="o-glow" cx="124" cy="153" rx="27" ry="21" fill="'+PEACH+'" stroke="none"/>':'')
+    +'<path class="o-rays" d="M97 129l-5-4M105 121l-3-6M116 119v-6" stroke-width="1.4"/>';
+  OV.dawn=c=>'<path class="o-rays" d="M174 72v-6M193 80l4-4M155 80l-4-4" stroke="'+sk(c,ORANGE)+'" stroke-width="1.4"/>'
+    +'<path class="o-rise" d="M164 99a10 10 0 0 1 20 0z" fill="'+f(c,ORANGE)+'" stroke="'+sk(c,ORANGE)+'" stroke-width="0.8"/>';
+  OV.pile=()=>'<path class="o-buzz" d="M64 140q-5 9 0 18M58 136q-8 13 0 26M144 168q5 9 0 18M150 164q8 13 0 26" stroke-width="1.3"/>';
+
   const ids='title glass bottle pillbox scale kitchen table jeepney unitdoor chair clock crossword callbutton nurse stairs classroom evening dawn pile waiting hands tomorrow'.split(' ');
   function svg(id,opt){
     const sc=Object.prototype.hasOwnProperty.call(S,id)?S[id]:null;
@@ -144,10 +167,18 @@
     const washes=color===0?[]:(color===1?sc.w.slice(0,1):sc.w);
     const label=sc.l.replace(/"/g,'');
     if(isRaster(id)){
-      const img=(f,c)=>'<image class="'+c+'" href="assets/scenes/'+f+'.webp" x="0" y="0" width="400" height="300" preserveAspectRatio="xMidYMid meet"/>';
-      let r='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="'+label+'" class="k-raster">';
-      if(color>0) r+=img(id,'k-wash k-img'+(color===1?' k-half':''));
-      return r+img(id+'-line','k-ink k-img')+'</svg>';
+      const tw=isTwin(id), half=color===1?' k-half':'';
+      const img=(f,c,late)=>'<image class="'+c+'" '+(late?'data-href':'href')+'="assets/scenes/'+f+'.webp" x="0" y="0" width="400" height="300" preserveAspectRatio="xMidYMid meet"/>';
+      let r='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="'+label+'" class="k-raster'+(tw?' k-twin':'')+'">';
+      if(color>0) r+=img(id,'k-wash k-img'+half+(tw?' k-fa':''));
+      r+=img(id+'-line','k-ink k-img'+(tw?' k-fa':''));
+      if(tw){
+        // second frame: not requested until armTwins() has seen the first one on screen
+        if(color>0) r+=img(id+'-b','k-wash k-img'+half+' k-fb',true);
+        r+=img(id+'-b-line','k-ink k-img k-fb',true);
+      }
+      if(OV[id]) r+='<g class="k-move k-ov k-ov-'+id+'" fill="none" stroke="'+NAVY+'" stroke-linecap="round" stroke-linejoin="round">'+OV[id](color)+'</g>';
+      return r+'</svg>';
     }
     let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="'+label+'">';
     washes.forEach(w=>{s+='<path class="k-wash" fill="'+w[1]+'" d="'+w[0]+'"/>';});
@@ -156,5 +187,26 @@
     s+='<path class="k-move" d="'+sc.m+'"/></g></svg>';
     return s;
   }
-  return {ids:ids,svg:svg,isRaster:isRaster};
+  // Browser only: once the first frame has faded in, fetch the second frame and, when it has loaded, start the alternation.
+  function armTwins(panel,k){
+    if(typeof document==='undefined'||!panel) return;
+    const sv=panel.querySelector('svg.k-twin');
+    const late=sv?sv.querySelectorAll('.k-fb[data-href]'):[];
+    if(!late.length) return;
+    const mq=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(mq||document.documentElement.dataset.shade==='epaper') return;
+    setTimeout(function(){
+      if(!panel.isConnected||panel.classList.contains('leaving')) return;
+      let left=late.length;
+      [].forEach.call(late,function(n){
+        const u=n.getAttribute('data-href'),im=new Image();
+        im.onload=function(){
+          n.setAttribute('href',u);n.removeAttribute('data-href');
+          if(--left===0&&panel.isConnected) sv.classList.add('k-twinon');
+        };
+        im.src=u;
+      });
+    },1800*(k||1));
+  }
+  return {ids:ids,svg:svg,isRaster:isRaster,isTwin:isTwin,armTwins:armTwins,overlays:Object.keys(OV)};
 });
