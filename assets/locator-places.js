@@ -323,6 +323,23 @@
     61: "Light rain", 63: "Rain", 65: "Heavy rain", 80: "Rain showers", 81: "Heavy showers", 82: "Violent showers", 95: "Thunderstorms", 96: "Thunderstorms with hail", 99: "Thunderstorms with hail"};
   var weather = {}, PAGASA = "https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin";
   function day(iso) { var d = new Date(iso + "T12:00:00+08:00"); return d.toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric", timeZone: "Asia/Manila"}); }
+  function wday(iso) { return new Date(iso + "T12:00:00+08:00").toLocaleDateString("en-US", {weekday: "short", timeZone: "Asia/Manila"}); }
+  function mday(iso) { return new Date(iso + "T12:00:00+08:00").toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "Asia/Manila"}); }
+  // Small weather icons (decorative; the tile's aria-label carries the words).
+  var WX_SUN = '<circle cx="16" cy="16" r="6" class="wx-sun"/><g class="wx-ray" stroke-width="2.2" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1"/></g>';
+  var WX_CLOUD = function (x, y, s) { return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" class="wx-cloud" d="M8 22h15a6 6 0 0 0 .6-12A8 8 0 0 0 8.3 12 5 5 0 0 0 8 22z"/>'; };
+  function wxIcon(c) {
+    var g;
+    if (c === 0) g = WX_SUN;
+    else if (c === 1 || c === 2) g = '<g transform="translate(-4 -5) scale(.8)">' + WX_SUN + '</g>' + WX_CLOUD(4, 5, .9);
+    else if (c === 3) g = WX_CLOUD(0, 0, 1) + '';
+    else if (c === 45 || c === 48) g = WX_CLOUD(0, -3, 1) + '<path class="wx-fog" d="M5 26h20M8 30h16" stroke-width="2" stroke-linecap="round"/>';
+    else if (c >= 95) g = WX_CLOUD(0, -4, 1) + '<path class="wx-bolt" d="M17 19l-5 7h4l-2 6 6-8h-4l2-5z"/>';
+    else if (c >= 51 && c <= 57) g = WX_CLOUD(0, -4, 1) + '<path class="wx-drop" d="M11 24v3M17 24v3M23 24v3" stroke-width="2" stroke-linecap="round"/>';
+    else if (c >= 61) g = WX_CLOUD(0, -4, 1) + '<path class="wx-drop" d="M10 23l-2 5M16 23l-2 5M22 23l-2 5' + (c === 65 || c === 81 || c === 82 ? 'M13 28l-1.5 3.5M19 28l-1.5 3.5' : '') + '" stroke-width="2.2" stroke-linecap="round"/>';
+    else g = WX_CLOUD(0, 0, 1);
+    return '<svg viewBox="0 0 32 32" width="34" height="34">' + g + '</svg>';
+  }
   function loadWeather(c) {
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + c.y.toFixed(3) + "&longitude=" + c.x.toFixed(3) +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max&timezone=Asia%2FManila&forecast_days=5";
@@ -340,16 +357,32 @@
       });
       slot.append(b, el("p", "Loads a forecast for the center's area from Open-Meteo, which receives that map location, not yours.", "lc-small")); return;
     }
-    var d = w.daily || {}, ul = el("ul"), warn = [];
+    var d = w.daily || {}, row = el("ul", "", "lc-wx-row"), warn = [];
     (d.time || []).forEach(function (t, i) {
-      var rain = d.precipitation_sum[i], gust = d.wind_gusts_10m_max[i], code = d.weather_code[i];
-      ul.appendChild(el("li", day(t) + " · " + (WMO[code] || "Mixed") + " · " + Math.round(d.temperature_2m_min[i]) + "–" + Math.round(d.temperature_2m_max[i]) + " °C · rain " +
-        (rain >= 1 ? Math.round(rain) + " mm" : "little or none") + (d.precipitation_probability_max[i] != null ? " (" + d.precipitation_probability_max[i] + "% chance)" : "")));
+      var rain = d.precipitation_sum[i], gust = d.wind_gusts_10m_max[i], code = d.weather_code[i], pop = d.precipitation_probability_max[i];
+      var hi = Math.round(d.temperature_2m_max[i]), lo = Math.round(d.temperature_2m_min[i]), what = WMO[code] || "Mixed";
+      var li = el("li", "", "lc-wx-day" + (rain >= 50 || gust >= 60 ? " lc-wx-alert" : ""));
+      li.setAttribute("aria-label", day(t) + ": " + what + ", " + lo + " to " + hi + " °C, rain " + (rain >= 1 ? Math.round(rain) + " mm" : "little or none") +
+        (pop != null ? ", " + pop + "% chance" : "") + ", gusts up to " + Math.round(gust) + " km/h");
+      var top = el("div", "", "lc-wx-when"); top.setAttribute("aria-hidden", "true");
+      top.append(el("b", i === 0 ? "Today" : wday(t)), el("span", mday(t)));
+      var ic = el("div", "", "lc-wx-icon"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = wxIcon(code); ic.title = what;
+      var tp = el("div", "", "lc-wx-temp"); tp.setAttribute("aria-hidden", "true"); tp.append(el("b", hi + "°"), el("span", lo + "°"));
+      var rn = el("div", "", "lc-wx-rain"); rn.setAttribute("aria-hidden", "true");
+      rn.innerHTML = '<svg viewBox="0 0 12 16" width="9" height="12"><path d="M6 1C4 5 1.5 7.5 1.5 10.5a4.5 4.5 0 0 0 9 0C10.5 7.5 8 5 6 1z" fill="currentColor"/></svg>';
+      rn.appendChild(document.createTextNode(pop != null ? pop + "%" : (rain >= 1 ? Math.round(rain) + " mm" : "0")));
+      var bar = el("div", "", "lc-wx-bar"); bar.setAttribute("aria-hidden", "true"); var fill = el("i"); fill.style.width = Math.max(0, Math.min(100, pop != null ? pop : rain * 2)) + "%"; bar.appendChild(fill);
+      var mm = el("div", rain >= 1 ? Math.round(rain) + " mm" : "dry", "lc-wx-mm"); mm.setAttribute("aria-hidden", "true");
+      var wd = el("div", "", "lc-wx-wind" + (gust >= 60 ? " lc-wx-strong" : "")); wd.setAttribute("aria-hidden", "true");
+      wd.innerHTML = '<svg viewBox="0 0 16 12" width="12" height="9"><path d="M1 4h9a2 2 0 1 0-2-2M1 8h12a2 2 0 1 1-2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      wd.appendChild(document.createTextNode(Math.round(gust)));
+      li.append(top, ic, tp, rn, bar, mm, wd); row.appendChild(li);
       if (rain >= 50) warn.push(day(t) + ": heavy rain (" + Math.round(rain) + " mm) may flood roads");
       if (gust >= 60) warn.push(day(t) + ": strong wind gusts up to " + Math.round(gust) + " km/h");
     });
     if (warn.length) { var box = el("p", "", "lc-weather-warn"); box.appendChild(el("strong", "Plan ahead: ")); box.appendChild(document.createTextNode(warn.join("; ") + ". Ask the center about its plan if you cannot reach your session.")); slot.appendChild(box); }
-    slot.appendChild(ul);
+    slot.appendChild(row);
+    slot.appendChild(el("p", "High and low °C, chance of rain and expected rainfall, and top wind gusts in km/h.", "lc-small lc-wx-key"));
     var p = el("p", "", "lc-small"), a = el("a", "PAGASA severe weather bulletins"); a.href = PAGASA; a.target = "_blank"; a.rel = "noopener";
     p.append(document.createTextNode("Forecast: Open-Meteo (CC BY 4.0), for the center's area. For typhoon signals and official warnings, check "), a, document.createTextNode("."));
     slot.appendChild(p);
