@@ -434,6 +434,8 @@ def main():
         if t and not re.search(pat, out):
             k = out.rfind("</body>")
             out = out[:k] + t.group(0) + "\n" + out[k:]
+    from section_composition import apply as apply_section
+    out = apply_section(out, "va")
     if check:
         sys.exit(0 if out == old else 1)
     if out != old:

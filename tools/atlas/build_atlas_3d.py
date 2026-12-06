@@ -18,6 +18,15 @@ PAGE = ROOT / "guides" / "nephrology-atlas-3d.html"
 NM = Path(os.environ.get("THREE3D_DIR", "/tmp/three3d"))
 
 def main():
+    from atlas_subhero import apply_3d
+    if "--check" in sys.argv:
+        assert not apply_3d(write=False), "3D section landing is stale"
+        page = PAGE.read_text()
+        bundle = re.search(r'/assets/(atlas-3d\.[0-9a-f]{10}\.js)', page)[1]
+        assert (ROOT / "assets" / bundle).is_file(), "3D viewer bundle is missing"
+        print("3D landing and existing viewer bundle verified (viewer source unchanged)")
+        return
+    apply_3d()
     out = NM / "atlas-3d.bundle.js"
     tmp = NM / "atlas-3d.src.js"
     src = SRC.read_text(encoding="utf-8")

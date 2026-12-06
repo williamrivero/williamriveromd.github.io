@@ -199,6 +199,8 @@ def apply_3d(write=True):
         t2 = re.sub(r'<style id="ash-css">.*?</style>', lambda _: style_tag(), t2, flags=re.S)
     else:
         t2 = t2.replace("</head>", style_tag() + "\n</head>", 1)
+    from section_composition import apply as apply_section
+    t2 = apply_section(t2, "3d")
     if t2 != t and write:
         p.write_text(t2, encoding="utf-8")
     return t2 != t

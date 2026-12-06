@@ -844,7 +844,10 @@
   }
   if (hero) {
     var tot = 0; Object.keys(TABS).forEach(function (k) { if (k !== '__all') TABS[k].sections.forEach(function (s) { tot += s.items.length; }); });
-    hero.setAttribute('placeholder', 'Search all ' + tot + ' illustrations' + (window.innerWidth > 600 ? ': a structure, disease, drug or trial' : ''));
+    var narrowSearch = matchMedia('(max-width: 600px)');
+    function searchPlaceholder() { hero.setAttribute('placeholder', narrowSearch.matches ? 'Search ' + tot + ' illustrations' : 'Search all ' + tot + ' illustrations: a structure, disease, drug or trial'); }
+    searchPlaceholder();
+    narrowSearch.addEventListener('change', searchPlaceholder);
     hero.addEventListener('input', function () { search(hero.value); });
     hero.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(hero.value); toGrid(); } });
   }

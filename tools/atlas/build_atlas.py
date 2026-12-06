@@ -320,7 +320,9 @@ def main():
                 prune_asset(old)
     def tag_tools(text):
         text = re.sub(r'\n?<script src="/assets/atlas-tools(?:\.[0-9a-f]{10})?\.js" defer></script>', "", text)
-        j = text.rfind("</body>")
+        j = text.find('<script defer src="/assets/atlas-landing.js')
+        if j < 0:
+            j = text.rfind("</body>")
         return text[:j] + f'<script src="/assets/{tname}" defer></script>\n' + text[j:]
     # tag the page: head block + script (replacing older ones); swap the site-wide manifest / icon for the app's
     t = re.sub(r"\n?<!-- ATLAS-APP -->.*?<!-- /ATLAS-APP -->", "", page, flags=re.S)
@@ -347,6 +349,8 @@ def main():
     else:
         t = t.replace("</head>", atlas_subhero.style_tag() + "\n</head>", 1)
     t = tag_tools(t)
+    from section_composition import apply as apply_section
+    t = apply_section(t, "plates")
     write(PAGE, t)
     import build_atlas_home   # the Atlas landing page /atlas/ (Nov 30 2026)
     build_atlas_home.build(cnt, dates, items, write, parse_tabs(t))
@@ -389,6 +393,9 @@ def main():
         for ref in re.findall(r'(?:src|href)="([^"#?]+\.(?:js|css|jpg|png|svg|webp))"', t3):
             if not ref.startswith(("http:", "https:", "//")):
                 add("/" + ref.replace("../", "").lstrip("/"))
+        # Include every reel image, not just the initially visible preview.
+        for ref in sorted(set(re.findall(r'/images/atlas-thumbs/[A-Za-z0-9_.-]+\.webp', t3))):
+            add(ref)
         for f in sorted((ROOT / "models" / "atlas-3d").glob("*.*.glb")):
             add("/models/atlas-3d/" + f.name)
         x3 = {k: v for k, v in files.items() if k not in core}

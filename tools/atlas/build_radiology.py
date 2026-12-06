@@ -401,6 +401,8 @@ def main():
     if m:
         out = re.sub(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", lambda _: m.group(0), out, flags=re.S)
     out = keep_late_tags(out, old)
+    from section_composition import apply as apply_section
+    out = apply_section(out, "rx")
     if check:
         sys.exit(0 if out == old and patch_3d(True) else 1)
     if out != old:

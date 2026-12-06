@@ -1,10 +1,10 @@
 /* Atlas adaptation of the RCM landing composition. */
 .at-hero,.at-count-section,.at-scenarios{font-family:Manrope,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.at-hero{background:radial-gradient(ellipse at 90% 15%,#1b5b613d,transparent 60%),linear-gradient(120deg,#0b1829,#102a37);color:#edf5f7;padding:44px 24px 56px}
+.at-hero{--ash-acc:#9edbd5;background:radial-gradient(ellipse at 90% 15%,#1b5b613d,transparent 60%),linear-gradient(120deg,#0b1829,#102a37);color:#edf5f7;padding:44px 24px 56px}
 .at-inner{max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:68px;align-items:center}
 .at-copy{min-width:0}.at-eyebrow{font-size:11px;letter-spacing:.15em;line-height:1.6;font-weight:800;color:#a4d9cd;margin:0 0 20px}
 .at-hero h1{font-family:inherit;font-size:clamp(40px,4.5vw,62px);font-weight:800;line-height:1.06;letter-spacing:-.045em;margin:0 0 30px;color:#fff}
-.at-hero h1 em{font-style:normal;background:linear-gradient(100deg,#f2ce89,#a1d9ce);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.at-hero h1 em{font-style:normal;background:linear-gradient(100deg,#edcb79 8%,#9edbd5 90%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:normal}
 .at-selector{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:22px;max-width:480px;align-items:center;min-height:126px}
 .at-label{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;color:#9bb6c5}
 #at-category{display:block;font-size:25px;letter-spacing:-.025em;color:#e4f4ef;line-height:1.35;margin:5px 0}
@@ -28,3 +28,21 @@
 @media(max-width:760px){.at-inner{grid-template-columns:1fr;gap:32px}.at-hero{padding:30px 18px 56px}.at-hero h1{font-size:clamp(36px,10vw,48px)}.at-selector{max-width:none}.at-visual{max-width:600px;width:100%;margin:auto}.at-count-section{padding:24px 18px}.at-counts{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.at-count:last-child{grid-column:1/-1;max-width:50%;width:100%;justify-self:center}.at-count-heading{display:block}.at-count-heading>span{display:none}.at-scenarios{padding:32px 18px 10px}.at-scenario-grid{grid-template-columns:1fr;gap:24px}.at-preview-copy{min-height:0}#at-category{font-size:23px}}
 html[data-shade=epaper] :is(.at-hero,.at-count-section,.at-visual){background:#fff;color:#111;box-shadow:none;border-color:#555}html[data-shade=epaper] :is(.at-hero,.at-count-section) *{color:#111!important;-webkit-text-fill-color:currentColor!important}html[data-shade=epaper] .at-hero h1 em{background:none}html[data-shade=epaper] .at-count strong{border-color:#555}
 @media print{.at-hero,.at-count-section,.at-visual{background:white;color:#111;box-shadow:none}.at-hero *,.at-count-section *{color:#111!important;-webkit-text-fill-color:currentColor!important}.at-hero h1 em{background:none}.at-controls{display:none}.at-inner{grid-template-columns:1fr 1fr}.at-scenario-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* Section pages share the same hero/visual registration and adapt to real group counts. */
+.at-counts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.at-hero .ash-sibs{--ash-acc:#9edbd5;margin-top:28px}
+.at-hero .ash-note{max-width:none}
+.at-hero .al-search{margin-top:18px;max-width:100%}
+.at-hero .al-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.at-hero .al-chips button{min-height:44px}
+@supports not (background-clip:text){.at-hero h1 em{background:none;-webkit-text-fill-color:currentColor;color:#edcb79}}
+@media(forced-colors:active){.at-hero h1 em{background:none;-webkit-text-fill-color:currentColor;color:CanvasText}}
+@media(max-width:760px){.at-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.at-count:last-child:nth-child(even){grid-column:auto;max-width:none}}
+
+.at-hero .al-chips{margin-right:0;padding-right:0}
+
+/* Opaque section footer shields navigation and notices from the hero wave. */
+.at-hero .at-section-footer{position:relative;z-index:1;isolation:isolate;background:#102a37;display:flow-root}
+html[data-shade=epaper] .at-hero .at-section-footer{background:#fff}
+@media print{.at-hero .at-section-footer{background:#fff}}
