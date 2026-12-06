@@ -39,7 +39,7 @@ DESC = ("A free referral platform for the Philippines: find and refer to dialysi
         "primary care and financial help, with contacts, calls and directions.")
 SOCIAL_DESC = ("Refer patients faster or find care yourself: dialysis, transplant, labs, hospitals, ambulance and financial help "
                "nationwide, with contacts and directions.")
-OG_IMAGE = "images/og/kidney-care.jpg"      # Typeset by build_share_card.py.
+OG_IMAGE = "images/og/kidney-care-v2.jpg"      # Typeset by build_share_card.py.
 OG_FALLBACK = "images/og/og-home-v2.jpg"
 
 # ── basemap: ONE place to switch tile hosting ──────────────────────────────────────────────────────────────────
@@ -352,7 +352,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
 <meta property="og:image" content="{SITE}/{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Find Kidney Care on renalcarematters.com">
+<meta property="og:image:alt" content="Kidney Care Finder: find dialysis and kidney transplant care in the Philippines">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Find Kidney Care">
