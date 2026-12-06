@@ -1,6 +1,6 @@
 /* Flood & hazard zones layer: Project NOAH hazard maps (UP NOAH Center; flood and storm surge by PAGASA, landslide by
    UP NIGS), ODbL, served as one PMTiles file from this site's own tile server (tiles.renalcarematters.com). No tile,
-   archive header or metadata is requested until the reader turns the layer on, and only at zoom 10 or closer.
+   archive header or metadata is requested until the reader turns the layer on, and tiles only at zoom 13 or closer.
    Layers in the file: flood_5yr, flood_25yr, flood_100yr (attribute Var), landslide, debris_flow,
    storm_surge_ssa1..4 (attribute HAZ); values 1 low, 2 medium, 3 high. */
 (function () {
@@ -13,7 +13,7 @@
     var host = location.hostname, qs = new URLSearchParams(location.search);
     if (!(/\.pages\.dev$/.test(host) || host === "localhost" || host === "127.0.0.1" || qs.get("hz") === "1")) return;
   }
-  var MINZOOM = 10;
+  var MINZOOM = 13;  // NOAH tiles are about 2-3 MB each at zoom 9-11 and 0.6 MB at 12; 0.17 MB at 13 keeps a phone screen near 1-2 MB
   var HAZ = {
     flood: {label: "Flood", years: {"5": "5-year rain", "25": "25-year rain", "100": "100-year rain"},
       levels: ["up to 0.5 m deep", "0.5 to 1.5 m deep", "deeper than 1.5 m"]},
@@ -54,14 +54,14 @@
       var suffix = i ? "-2" : "";
       map.addLayer({id: "hz-fill" + suffix, type: "fill", source: "hazards", "source-layer": pair[0], minzoom: MINZOOM,
         paint: {"fill-color": colorExpr(pair[1]), "fill-opacity": op}}, b);
-      map.addLayer({id: "hz-line" + suffix, type: "line", source: "hazards", "source-layer": pair[0], minzoom: 12,
+      map.addLayer({id: "hz-line" + suffix, type: "line", source: "hazards", "source-layer": pair[0], minzoom: 14,
         paint: {"line-color": colorExpr(pair[1]), "line-width": 0.6, "line-opacity": 0.8}}, b);
     });
     zoomNote();
   }
   function zoomNote() {
     if (!state.on || !map) return;
-    say(map.getZoom() < MINZOOM ? "Zoom in closer (to town level) to see hazard areas." : "Showing " + summary() + ". Tap a colored area for details.");
+    say(map.getZoom() < MINZOOM ? "Zoom in to neighborhood level to see hazard areas." : "Showing " + summary() + ". Tap a colored area for details.");
   }
   function summary() {
     if (state.kind === "flood") return "flood hazard in a " + HAZ.flood.years[state.year];
