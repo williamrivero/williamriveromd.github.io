@@ -91,6 +91,8 @@ BOUNDARIES = ('Boundaries: <a href="https://github.com/faeldon/philippines-json-
 SOURCES_EXTRA = [
     {"name": "Transport: OpenStreetMap via Geofabrik", "url": "https://download.geofabrik.de/asia/philippines.html", "as_of": "2026-12-01", "note": "ODbL. Explicitly mapped stops only; proximity computed at build time. Coverage varies; no routes or schedules are confirmed."},
     {"name": "Hotels, landmarks & more, and street search: OpenStreetMap via Geofabrik", "url": "https://www.openstreetmap.org/copyright", "as_of": "2026-12-01", "note": "ODbL. Places to stay, landmarks, pharmacies, banks and ATMs, supermarkets and markets, parking and named streets as mapped in OpenStreetMap; coverage varies. Street search runs in your browser."},
+    {"name": "Satellite view: EOxCloudless 2025 by EOX IT Services GmbH", "url": "https://cloudless.eox.at", "checked": "2026-12-06", "note": "CC BY-NC-SA 4.0 (non-commercial). Contains modified Copernicus Sentinel data 2025; about 10 m per pixel. Loaded from EOX only when Satellite is chosen."},
+    {"name": "3D buildings: OpenStreetMap via Protomaps", "url": "https://docs.protomaps.com/basemaps/layers", "note": "Building outlines and heights from this site’s own basemap; heights are estimates where not mapped."},
     {"name": "Weather forecast: Open-Meteo", "url": "https://open-meteo.com/", "checked": "2026-12-06", "note": "CC BY 4.0. Loaded only when you tap Show the 5-day forecast on a center card; sends the center’s position, not yours. Not an official warning: follow PAGASA bulletins."},
     {"name": "DSWD NCR Citizen’s Charter 2025", "url": "https://ncr.dswd.gov.ph/wp-content/uploads/2026/01/FO-NCR-CITIZENS-CHARTER-2025-2nd-Edition.pdf", "checked": "2026-12-02", "note": "Partial NCR DSWD offices and Malasakit Centers; assistance does not establish dialysis availability."},
     {"name": "PCSO Annual Report 2025 directory", "url": "https://www.pcso.gov.ph/pcsofiles/transparency/02/Annual%20Report%202025%20%2820260901%29.pdf#page=148", "checked": "2026-12-02", "note": "Published branch coverage: Benguet only. Government directory facts; geocoding uses OpenStreetMap (ODbL)."},
@@ -153,7 +155,7 @@ def places_config():
             "names": f"/kidney-care/data/places/{pl}/manifest.json", "namesDir": f"/kidney-care/data/places/{pl}/"}
 
 
-def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None, hazards_js=None):
+def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None, hazards_js=None, views_js=None):
     zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
@@ -332,11 +334,11 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
       </div></details>
     </div>
     </div>
-<div class="lc-layer-heading"><h2>Layers</h2><p class="lc-small">Add transport, places to stay, landmarks and everyday services, travel-time or population context to the map. Turn layers on or off independently of your service filters.</p></div>
+<div class="lc-layer-heading"><h2>Layers</h2><p class="lc-small">Switch to satellite or 3D buildings, or add transport, places to stay, landmarks and everyday services, travel-time or population context to the map. Turn layers on or off independently of your service filters.</p></div>
 <div class="lc-layers" id="lc-layers">
       <div id="lc-marker-layers"></div><div id="lc-kidney-layers"></div>
       <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
-      <div id="lc-transport-layers"></div><div id="lc-places-layers"></div><div id="lc-hazard-layers"></div><div id="lc-population-layers"></div></div>
+      <div id="lc-view-layers"></div><div id="lc-transport-layers"></div><div id="lc-places-layers"></div><div id="lc-hazard-layers"></div><div id="lc-population-layers"></div></div>
       <h3>Marker key</h3>    <div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div>
     </div>
     <div class="lc-filter-actions"><button type="button" class="lc-btn" id="lc-clear">Reset</button><button type="button" class="lc-btn lc-primary" id="lc-apply">Show results</button></div>
@@ -380,7 +382,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
     </details>
   </div></details>
   <details class="lc-info-panel"><summary id="lc-h-priv">Your privacy</summary><div>
-    <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged. Street and landmark suggestions are looked up in this browser from files on this site, so what you type is never sent anywhere.<br>The 5-day forecast on a center card loads only when you tap it: it sends that center's map position (not yours) to Open-Meteo, a free weather service.</p></div>
+    <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged. Street and landmark suggestions are looked up in this browser from files on this site, so what you type is never sent anywhere.<br>The 5-day forecast on a center card loads only when you tap it: it sends that center's map position (not yours) to Open-Meteo, a free weather service.<br>Satellite view loads imagery from EOX only when you choose it; EOX sees the map area shown, not your location or searches.</p></div>
     <details class="lc-more"><summary>Map connections</summary><p>The map background loads from {TILES["host"]}, which sees the map area you view (after &ldquo;Near me&rdquo;, the area around you) but not your exact location.</p></details>
   </div></details>
 </div></section>
@@ -423,7 +425,8 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
             f'<script src="/assets/{js}" defer></script>\n'
             f'<script src="/assets/{transport_js}" defer></script>\n'
             + (f'<script src="/assets/{places_js}" defer></script>\n' if places_js and "places" in cfg else '')
-            + (f'<script src="/assets/{hazards_js}" defer></script>\n' if hazards_js else '') +
+            + (f'<script src="/assets/{hazards_js}" defer></script>\n' if hazards_js else '')
+            + (f'<script src="/assets/{views_js}" defer></script>\n' if views_js else '') +
             f'<script src="/assets/{financial_js}" defer></script>\n'
             f'<script src="/assets/{hospital_js}" defer></script>' + xe.JS)
     import patch_hero_wash
@@ -495,6 +498,7 @@ def main():
     transport_js, transport_stale = fingerprint(ASSETS / "locator-transport.js", check)
     places_js, places_stale = fingerprint(ASSETS / "locator-places.js", check)
     hazards_js, hazards_stale = fingerprint(ASSETS / "locator-hazards.js", check)
+    views_js, views_stale = fingerprint(ASSETS / "locator-views.js", check)
     hospital_js, hospital_stale = fingerprint(ASSETS / "locator-hospital-context.js", check)
     financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
     atlas_js, atlas_stale = fingerprint(ASSETS / "locator-drawers.js", check)
@@ -556,10 +560,10 @@ def main():
                     path.unlink()
         optional["assist-local"]["nationalIndex"] = "/kidney-care/data/financial-assistance/" + name
         optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + sum(manifest.get("counts", {}).values())
-    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional, places_js, hazards_js)
+    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional, places_js, hazards_js, views_js)
     from build_landing import build as build_landing
     landing_stale = build_landing(check)
-    stale = landing_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or places_stale or hazards_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    stale = landing_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or places_stale or hazards_stale or views_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)
