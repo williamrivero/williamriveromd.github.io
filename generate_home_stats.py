@@ -5,7 +5,7 @@ Writes the block between <!-- HOME-PROOF-START --> and <!-- HOME-PROOF-END --> a
 "Why you can trust it" section of index.html. Every number is counted from the site itself:
 
   references   <li> items in every guide/calculator References accordion (guides/*.html)
-  drug index   generic medicine pages and PH FDA product registrations (the Drug Index hero chips)
+  drug index   generic medicine pages and PH FDA product registrations (the Drug Index source count tiles)
   academy      tracks, subtracks and modules (the Academy landing chips) + quiz/exam questions
                (.nc-q items in academy module pages and final-exam banks)
   freshness    guides first published, or modified (JSON-LD dateModified), in the current Manila month
@@ -35,6 +35,17 @@ def num(s):
     return int(s.replace(",", ""))
 
 
+def drug_count(html, key, legacy_label):
+    """Read source totals, independent of the animated display text."""
+    tile = re.search(r'data-tile="' + re.escape(key) + r'"[^>]*>\s*<span[^>]*data-total="(\d+)"', html)
+    if tile:
+        return int(tile.group(1))
+    legacy = re.search(r'class="dd-chip">([\d,]+) ' + re.escape(legacy_label), html)
+    if legacy:
+        return num(legacy.group(1))
+    raise ValueError(f"Drug Index source total missing: {key}")
+
+
 def counts():
     manila = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
     month = manila.strftime("%Y-%m")
@@ -49,8 +60,8 @@ def counts():
         if (pub and pub.group(1) == month) or (mod and mod.group(1) == month):
             fresh += 1
     d = (ROOT / "drugs" / "index.html").read_text(encoding="utf-8")
-    generics = num(re.search(r'class="dd-chip">([\d,]+) generics', d).group(1))
-    products = num(re.search(r'class="dd-chip">([\d,]+) PH products', d).group(1))
+    generics = drug_count(d, "generics", "generics")
+    products = drug_count(d, "products", "PH products")
     a = (ROOT / "academy" / "index.html").read_text(encoding="utf-8")
     chip = lambda label: num(re.search(r'<span class="acad-stat"><b>([\d,]+)</b> ' + label + "</span>", a).group(1))
     questions = 0
