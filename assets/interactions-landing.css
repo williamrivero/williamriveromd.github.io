@@ -1,0 +1,10 @@
+/* Scope the shared RCM composition to the interaction workflow. */
+#rcm-drugs-landing.ix-landing .dl-tiles{grid-template-columns:repeat(2,minmax(0,190px));justify-content:start}
+.ix-context{font-size:.8rem;color:#b1bfd1;margin:20px 0 0;line-height:1.6}
+#dd-ix,#dd-ix-kf,#dd-ix-ta,#dd-ix-about-h{scroll-margin-top:110px}
+.dd-ix-page .dl-context{margin:12px auto}
+.dd-ix-page .dl-scenarios{padding:0;margin:48px 0}
+@media(max-width:680px){#rcm-drugs-landing.ix-landing .dl-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{#rcm-drugs-landing.ix-landing,.dd-ix-page .dl-context{display:none!important}}
+.dd-ix-page .dl-scenario-grid article{background:var(--white,#fff);color:var(--text,#192c43)}
+.dd-ix-page .dl-scenario-grid article>span{color:var(--text-mid,#536477)}

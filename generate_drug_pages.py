@@ -3370,6 +3370,8 @@ def build_sw() -> str:
     v2 = [va["css_url"], va["js_url"]] if va["css"] and va["js"] else []
     from build_calc_app import ui_assets
     from tools.drugdb.landing import asset_urls
+    from tools.drugdb.interactions_landing import asset as interaction_asset
+    assets += [interaction_asset(name) for name in ("interactions-landing.css", "interactions-landing.js")]
     assets += asset_urls() + ["/brand/care-loop-v2/master/rcm-horizontal-reverse.svg"]
     assets += v2 + [entry[0] for entry in ui_assets().values()]
     js = (SW_JS.replace("__RAIL__", json.dumps(rail_url())).replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
@@ -6104,7 +6106,7 @@ def interactions_page(n_owners: int, n_rows: int) -> str:
         ("", "Not specified"), ("ge60", "eGFR or CrCl 60 or more"), ("30_59", "eGFR or CrCl 30 to 59"),
         ("15_29", "eGFR or CrCl 15 to 29"), ("lt15", "Below 15, not on dialysis"), ("hd", "Hemodialysis"),
         ("pd", "Peritoneal dialysis"), ("crrt", "CRRT")))
-    return (head("Interaction checker · Renal Care Matters",
+    page = (head("Interaction checker · Renal Care Matters",
                  "Check a list of medicines for drug interactions, kidney injury risks and kidney dosing, graded by severity. "
                  "Philippine brands and generics.", canonical, jsonld, "__HASH__").replace(
                 '<meta name="robots" content="index, follow">',
@@ -6163,6 +6165,10 @@ def interactions_page(n_owners: int, n_rows: int) -> str:
 </section>
 </main>
 """ + FOOTER + FLOAT)
+
+
+    from tools.drugdb.interactions_landing import compose
+    return compose(page, n_owners, n_rows)
 
 
 def scheduler_data(ctx: "Ctx", ixd: dict) -> dict:
