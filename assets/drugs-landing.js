@@ -33,3 +33,6 @@ new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{t
 root.querySelectorAll('a[href="#dd-index"]').forEach(a=>a.addEventListener('click',()=>{const input=document.getElementById('dd-sq');if(input)setTimeout(()=>input.focus({preventScroll:true}),0);}));
 paint(false);sync();
 })();
+
+/* Shared RCM hero light and particle enhancement. */
+(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=1";s.dataset.rcmHeroEffects="";document.head.append(s);})();

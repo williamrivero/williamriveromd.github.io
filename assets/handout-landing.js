@@ -75,3 +75,6 @@
   const initial = data.findIndex(c => c.key === requested);
   select(initial < 0 ? 0 : initial, false);
 })();
+
+/* Shared RCM hero light and particle enhancement. */
+(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=1";s.dataset.rcmHeroEffects="";document.head.append(s);})();

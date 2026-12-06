@@ -75,3 +75,6 @@
   new IntersectionObserver(entries=>{onScreen=entries[0].isIntersecting;if(!onScreen)reset();}).observe(panel);
   new ResizeObserver(()=>{reset();}).observe(panel);
 })();
+
+/* Shared RCM hero light and particle enhancement. */
+(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=1";s.dataset.rcmHeroEffects="";document.head.append(s);})();

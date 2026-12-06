@@ -23,3 +23,6 @@ function role(index,focusTab){tabs.forEach(function(t,j){var selected=index===j;
 tabs.forEach(function(t,i){t.addEventListener('click',function(){role(i,false)});t.addEventListener('keydown',function(e){var next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=tabs.length-1;if(next!==undefined){e.preventDefault();role(next,true)}})});role(0,false);
 render(false);pauseLabel();frame=requestAnimationFrame(animate);
 }());
+
+/* Shared RCM hero light and particle enhancement. */
+(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=1";s.dataset.rcmHeroEffects="";document.head.append(s);})();

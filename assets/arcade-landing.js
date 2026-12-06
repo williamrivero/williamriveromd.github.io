@@ -79,3 +79,6 @@
   document.getElementById('al-category-link').addEventListener('click', () => document.querySelector('[data-game-filter="all"]')?.click());
   select(0); sync();
 })();
+
+/* Shared RCM hero light and particle enhancement. */
+(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=1";s.dataset.rcmHeroEffects="";document.head.append(s);})();

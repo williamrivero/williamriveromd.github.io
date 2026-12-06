@@ -1,0 +1,28 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+function run({reduced=false,shade='',sample=true}={}) {
+ const raf=new Map(),media={},observers=[],elements=[]; let id=0;
+ class El {
+  constructor(){this.children=[];this.events={};this.attrs={};this.style={removeProperty(k){delete this[k]}};this.dataset={};this.classList={values:new Set(),add(x){this.values.add(x)},toggle(x,b){b?this.values.add(x):this.values.delete(x)}};elements.push(this)}
+  append(e){this.children.push(e)} prepend(e){this.children.unshift(e)} setAttribute(k,v){this.attrs[k]=v}
+  addEventListener(k,f){this.events[k]=f} getBoundingClientRect(){return {width:400,height:300,left:0,top:0}}
+  getContext(){return {setTransform(){},clearRect(){},drawImage(){},getImageData(){return {data:new Uint8Array(72*48*4).fill(255)}},beginPath(){},arc(){},fill(){}}}
+ }
+ const hero=new El(),visual=new El(),img=new El(); img.complete=true;img.naturalWidth=1200;img.currentSrc='/images/editorial.webp';
+ hero.querySelector=()=>visual;visual.querySelector=()=>sample?img:null;
+ const html=new El();html.dataset.shade=shade;
+ const doc={head:new El(),documentElement:html,hidden:false,events:{},querySelector:s=>s==='.gl-hero'?hero:null,createElement:()=>new El(),addEventListener(k,f){this.events[k]=f}};
+ const context={document:doc,window:{addEventListener(){}},navigator:{connection:{}},devicePixelRatio:3,matchMedia(q){return media[q]={matches:q.includes('reduced')?reduced:true,addEventListener(k,f){this.change=f}}},requestAnimationFrame:f=>{raf.set(++id,f);return id},cancelAnimationFrame:i=>raf.delete(i),ResizeObserver:class{constructor(f){this.f=f}observe(){this.f()}},MutationObserver:class{constructor(f){observers.push(f)}observe(){}},IntersectionObserver:class{constructor(f){this.f=f}observe(){this.f([{isIntersecting:true}])}},Math};
+ vm.runInNewContext(fs.readFileSync('assets/rcm-hero-effects.js','utf8'),context);
+ const button=hero.children.find(e=>e.className==='rcm-fx-toggle');
+ function tick(t=16){const jobs=[...raf.values()];raf.clear();jobs.forEach(f=>f(t))}
+ return {hero,visual,img,button,doc,raf,media,observers,tick};
+}
+let a=run();assert.equal(a.button.textContent,'Pause hero effects');
+a.visual.events.pointerenter();a.tick();assert.ok(+a.img.style.opacity<1,'hover converts artwork');assert.ok(a.raf.size>0);
+a.button.events.click();assert.equal(a.raf.size,0);assert.equal(a.img.style.opacity,undefined);assert.equal(a.button.attrs['aria-pressed'],'true');
+a.button.events.click();a.tick();assert.ok(a.raf.size>0);
+a.visual.events.pointerleave();for(let i=0;i<100;i++)a.tick(32+i*16);assert.equal(a.raf.size,0);assert.equal(a.img.style.opacity,undefined);
+a.visual.events.pointerenter();a.tick();a.doc.hidden=true;a.doc.events.visibilitychange();assert.equal(a.raf.size,0);assert.equal(a.img.style.opacity,undefined);
+for(const opts of [{reduced:true},{shade:'epaper'},{shade:'dim'}]){a=run(opts);a.visual.events.pointerenter();a.tick();assert.equal(a.raf.size,0);assert.ok(a.button.hidden);assert.equal(a.img.style.opacity,undefined)}
+a=run({sample:false});a.visual.events.pointerenter();a.tick();assert.equal(a.img.style.opacity,undefined,'halo preserves information panels');
+console.log('PASS hover/reform, pause/resume, hidden tab, reduced motion, Dim/E-paper, halo fallback');
