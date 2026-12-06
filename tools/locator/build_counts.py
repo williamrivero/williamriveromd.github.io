@@ -22,6 +22,13 @@ def build():
         services[kind] = dict(**manifest['counts'], distinct_published_identities=len(identities),
                               unique_facilities=len({r['facility_id'] for r in rows}),
                               scope='Nationwide published service records; unique_facilities counts linked Centers rows')
+    for kind in ('abtc', 'hiv', 'asc'):
+        path = DATA / kind / f'{kind}.json'
+        if path.exists():
+            rows = read(path)['records']
+            services[kind] = dict(records=len(rows), by_region=dict(sorted(Counter(r['r'] for r in rows).items())),
+                                  unmapped=sum(r.get('x') is None for r in rows),
+                                  scope='Nationwide PhilHealth list records (September 30, 2026); pins reuse the same facility where names match, otherwise the town center')
     nhfr = DATA / 'nhfr-counts.json'
     if nhfr.exists(): services.update(read(nhfr)['services'])
     blood = DATA / 'blood/blood-first.json'

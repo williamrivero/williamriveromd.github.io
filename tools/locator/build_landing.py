@@ -2,7 +2,7 @@
 import hashlib, json, math, re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-KEYS=['hd','pd','kt','yakap','gamot','blood','tbdots','laboratories','hospitals','assist-local','ambulance']
+KEYS=['hd','pd','kt','yakap','gamot','blood','tbdots','laboratories','hospitals','assist-local','ambulance','abtc','hiv','asc']
 def build(check=False):
     import build_watch_pages as bw
     import patch_site_nav

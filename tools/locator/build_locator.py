@@ -284,7 +284,9 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
                   ("yakap", "YAKAP primary care"), ("gamot", "GAMOT providers"), ("tbdots", "TB-DOTS"),
                   ("assist-local", "Financial assistance"), ("hospitals", "Hospitals"),
                   ("laboratories", "Clinical laboratories"), ("blood", "Blood service facilities"),
-                  ("ambulance", "Ambulance providers")]
+                  ("ambulance", "Ambulance providers"),
+                  ("abtc", "Animal bite centers"), ("hiv", "HIV care hubs"),
+                  ("asc", "Ambulatory surgical clinics")]
     show_html = "".join(
         f'<div class="lc-show-choice{" lc-fa-preview" if key == "assist-local" else ""}">'
         f'<button type="button" class="lc-chip" data-type="{key}" aria-pressed="{str(key in ("hd", "pd", "kt")).lower()}">'
@@ -512,7 +514,7 @@ def main():
     financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
     atlas_js, atlas_stale = fingerprint(ASSETS / "locator-drawers.js", check)
     optional, optional_stale = {}, False
-    for kind in ("yakap", "gamot", "assist-local"):
+    for kind in ("yakap", "gamot", "assist-local", "abtc", "hiv", "asc"):
         optional[kind] = {}
         for suffix in ((kind + "-first" if kind in ("yakap", "gamot") else kind), kind + "-index"):
             source = DATA_DIR / kind / (suffix + ".json")
@@ -532,7 +534,7 @@ def main():
                         previous.unlink()
             optional[kind]["index" if suffix.endswith("-index") else "data"] = "/kidney-care/data/" + kind + "/" + name
     # Supplemental address tokens keep hidden-type address search compact and lazy.
-    for kind in ("yakap", "gamot", "assist-local"):
+    for kind in ("yakap", "gamot", "assist-local", "abtc", "hiv", "asc"):
         source = DATA_DIR / kind / (kind + ".json")
         if not source.exists():
             continue
