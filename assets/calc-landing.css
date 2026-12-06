@@ -7,3 +7,8 @@ html[data-shade=epaper] .cl-landing{background:#f6f3e9;color:#172c32}html[data-s
 @media print{.cl-controls,.cl-progress{display:none}.cl-scene{transform:none;box-shadow:none}.cl-landing{break-inside:avoid}}
 .cl-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.cl-reel{width:100%}.cl-copy>.rcm-share{order:10;margin-top:18px!important;min-height:34px}.cl-copy>.cl-free{margin-top:14px}
 .cl-copy>.rcm-share-slot:empty{order:10;min-height:34px;height:34px;margin-top:18px;width:100%}
+
+/* RCM hero title gradient: target the visible landing heading. */
+.cl-hero h1 em{background-image:linear-gradient(100deg,#c4b5fd 0%,#a5b4fc 48%,#91d7c4 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+@media (forced-colors:active){.cl-hero h1 em{background-image:none!important;-webkit-text-fill-color:currentColor!important}}
+html[data-shade="epaper"] .cl-hero h1 em{background-image:none!important;-webkit-text-fill-color:currentColor!important}

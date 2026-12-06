@@ -28,3 +28,8 @@ html[data-shade=epaper] body .hero.kph.pl-hero{background:#fff!important;color:#
 .pl-copy{display:flex;flex-direction:column;align-items:flex-start}.pl-copy>*{order:6}.pl-copy>.hero-tag{order:0}.pl-copy>h1{order:1}.pl-copy>.pl-selector{order:2;width:100%;box-sizing:border-box}.pl-copy>.pl-intro{order:3}.pl-copy>.pl-links{order:4}.pl-copy>.rcm-share{margin-top:18px}
 .pl-hero .rcm-fx-toggle{right:var(--rc-edge,24px);bottom:10px;min-height:44px}
 .pl-metadata{margin-top:14px!important;font-size:10px!important;color:#b1c8cb!important;opacity:.85}
+
+/* RCM hero title gradient: target the visible landing heading. */
+.pl-hero h1 em{background-image:linear-gradient(100deg,#8ee2cf 0%,#91cadf 48%,#b4b7ff 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+@media (forced-colors:active){.pl-hero h1 em{background-image:none!important;-webkit-text-fill-color:currentColor!important}}
+html[data-shade="epaper"] .pl-hero h1 em{background-image:none!important;-webkit-text-fill-color:currentColor!important}

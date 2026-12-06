@@ -7,3 +7,8 @@ html[data-shade=epaper] :is(.er-hero,.er-library,.er-scenarios,.er-visual,.er-co
 .er-hero .rcm-share-slot:empty{height:44px;margin:0 0 16px}.er-hero .rcm-share{margin:0 0 20px}@media(max-width:480px){.er-hero .rcm-share-slot:empty{height:84px}}
 
 .er-hero .er-intro.hero-meta{color:#bfd0d7!important}html[data-shade=epaper] .er-hero .er-intro.hero-meta{color:#111!important}@media print{.er-hero .er-intro.hero-meta{color:#111!important}}
+
+/* RCM hero title gradient: target the visible landing heading. */
+.er-hero h1 em{background-image:linear-gradient(100deg,#fca5a5 0%,#fbb68c 48%,#f7d78b 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+@media (forced-colors:active){.er-hero h1 em{background-image:none!important;-webkit-text-fill-color:currentColor!important}}
+html[data-shade="epaper"] .er-hero h1 em{background-image:none!important;-webkit-text-fill-color:currentColor!important}
