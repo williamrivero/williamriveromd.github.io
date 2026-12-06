@@ -126,7 +126,9 @@ Kasama's pictures are original drawings made this way, as SVG drawn and animated
 
 This is a deliberate exception to the site rule against flat vector figures in guides: here the drawing style is the game's design, chosen by Dr. Rivero.
 
-Motion rules: line drawing and color fades only (stroke reveal, opacity, transform), each finishing within about two seconds and never looping forever; paused off screen; with reduced motion or E-paper every picture appears finished and still.
+Animations (from the second recording Dr. Rivero shared, December 6, 2026; techniques only): each scene sits in a framed panel that slides, fades or flips between scenes; the one moving detail has a gentle idle loop while its panel is on screen; a hand enters the panel to do each task; in present-day tasks loose scribble lines grow over the picture with each failed try and clear when the task ends; flashbacks flood the page with warm color; night and dawn scenes invert to an ivory line on navy; captions fade up beneath the panel; each chapter number draws itself as one ink stroke. The exact list is in the build plan.
+
+Motion rules: line drawing and color fades only (stroke reveal, opacity, transform), each finishing within about two seconds, apart from the one gentle idle loop, which stops when its panel leaves or the tab is hidden; with reduced motion or E-paper every picture appears finished and still.
 
 ## Clinical content for sign-off (my draft)
 
