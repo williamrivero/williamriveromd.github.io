@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'images/og/kidney-care-v2.jpg'
+OUT = ROOT / 'images/og/kidney-care-v3.jpg'
 
 def card(subtitle):
     # Keep the builder API stable; the share card uses concise service labels
@@ -31,8 +31,14 @@ def card(subtitle):
     text(60,155,'KIDNEY CARE FINDER',18,teal,True)
     text(55,199,'Find kidney',72,navy,True)
     text(55,279,'care near you.',72,teal,True)
-    text(60,389,'Dialysis · Peritoneal dialysis',24,navy)
-    text(60,426,'Kidney transplant',24,navy)
+    services = [
+        'Hemodialysis · Peritoneal dialysis · Transplant',
+        'YAKAP primary care · GAMOT · TB-DOTS',
+        'Hospitals · Clinical labs · Blood stations',
+        'Ambulance · Financial assistance',
+    ]
+    for row, label in enumerate(services):
+        text(60,374+32*row,label,23,navy)
     # An abstract street map: decorative, with no implied facility locations.
     box((767,46,1144,493),'#E4EEEA',32)
     roads = [[(785,46),(840,180),(790,310),(900,493)],
