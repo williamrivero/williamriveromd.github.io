@@ -122,7 +122,7 @@ MODULE = {
         ("code-blue-acls-dialysis-unit.html", "A team skill that needs simulation and regular rehearsal."),
         ("dialysis-access-care.html", "Access care content for teaching sessions."),
     ],
-    "academy": [("Hemodialysis Nurse Module 17: Teaching and evidence-based practice", "nephrology-nursing-17-teaching-evidence-based-practice.html"), ("Hemodialysis Nurse educator page", "nephrology-nursing-educator.html")],
+    "academy": [("Hemodialysis Nurse Module 17: Teaching and evidence-based practice", "nephrology-nursing-17-teaching-evidence-based-practice.html"), ("Hemodialysis Nurse educator page", "nephrology-nursing-educator.html"), ("Hemodialysis Nurse Module 18: Reliever and per diem nurses, the orientation a reliever should ask for", "nephrology-nursing-18-reliever-per-diem-nurses.html")],
     "calcs": ["calc-dialysis-nurse-portfolio-toolkit.html"],
     "terms": [
         ("Critical step", "A step whose omission makes the performance unsafe, so the learner is 'not yet competent' for that task."),

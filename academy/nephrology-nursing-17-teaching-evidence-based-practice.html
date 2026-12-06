@@ -1702,16 +1702,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .fig-abbrevs dt { font-weight: 700; color: var(--text-mid); }
   .fig-abbrevs dd { margin: 0; color: var(--text-muted); }
 
-  /* ═══════════════════════════════════════════════════════════════════════════
-     Keep the floating Symptom-Checker FAB clear of the floating dark/light
-     toggle. Every guide now carries the floating dark widget at bottom:24px
-     right:24px (44px wide), so the FAB (default bottom:22px right:22px)
-     would collide. Shift it ~70px left so they sit side-by-side.
-  ═══════════════════════════════════════════════════════════════════════════ */
-  .sc-fab { right: 88px !important; }
-  @media (max-width: 600px) {
-    .sc-fab { right: 72px !important; bottom: 16px !important; }
-  }
+  /* Symptom-Checker button: placed and styled by assets/symptom-checker-widget.js itself (Dec 1 2026:
+     a 44 px round button stacked above the theme / language buttons), so no master-CSS rule here. */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      PRINT
@@ -2734,9 +2726,6 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
   </ul>
 </section>
 
-<!-- ATLAS-LINKS-START -->
-<section class="atlas-see" aria-labelledby="atlas-see-h" data-pagefind-ignore><style id="atlas-see-css">.atlas-see{max-width:860px;margin:28px auto 8px;padding:18px 20px;border:1px solid #e2d6ea;border-radius:14px;background:linear-gradient(180deg,#faf6fc,#fff)}.atlas-see h2{font:800 1.15rem/1.3 Inter,system-ui,sans-serif;color:#3b1f4a;margin:0 0 4px}.atlas-see .as-lead{font:500 .92rem/1.55 Manrope,system-ui,sans-serif;color:#4b5567;margin:0 0 12px;text-align:left}.as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.as-card{display:flex;flex-direction:column;border:1px solid #e2d6ea;border-radius:10px;overflow:hidden;background:#fff;text-decoration:none!important;color:#1e2a38!important;transition:transform .15s,box-shadow .15s}.as-card:hover,.as-card:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(59,31,74,.16);outline:none}.as-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;display:block;background:#f1ecf5}.as-n{font:800 .66rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a4b93;padding:8px 10px 0}.as-t{font:700 .84rem/1.35 Inter,system-ui,sans-serif;padding:3px 10px 10px}.as-all{display:inline-block;margin-top:12px;font:700 .86rem Inter,system-ui,sans-serif;color:#3b1f4a!important}[data-theme~="dark"] .atlas-see{background:#1a1626;border-color:#3a2f4d}[data-theme~="dark"] .atlas-see h2{color:#e2c6f3}[data-theme~="dark"] .atlas-see .as-lead{color:#b9c2d3}[data-theme~="dark"] .as-card{background:#1a2535;border-color:#334155;color:#e6edf6!important}[data-theme~="dark"] .as-n{color:#d9b8ec}[data-theme~="dark"] .as-all{color:#e2c6f3!important}@media print{.atlas-see{display:none}}</style><h2 id="atlas-see-h">See it in the Atlas</h2><p class="as-lead">Illustrated plates on this topic from the Nephrology Visual Atlas, each with teaching points.</p><div class="as-grid"><a class="as-card" href="/guides/nephrology-atlas-illustrations#kb10"><img src="/images/atlas-thumbs/nephrotoxic-drugs-nephron-map.757fab3d.webp" alt="" width="480" height="270" loading="lazy" decoding="async"><span class="as-n">Plate B10 · Kidney &amp; the Body</span><span class="as-t">Where Medicines Injure the Kidney — A Nephron Map</span></a></div><a class="as-all" href="/atlas/">Open the Atlas ›</a></section>
-<!-- ATLAS-LINKS-END -->
 <section class="section" id="reading">
   <div class="section-tag">Assigned reading</div>
   <h2>Read next on this site</h2>
@@ -2753,12 +2742,12 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
   </ul>
 
   <div class="nc-nextprev rca-pager">
-    <ol class="rca-rail" aria-hidden="true"><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-current"></li></ol>
-    <p class="rca-status"><span>Module 17 of 17</span><span>Last module</span></p>
+    <ol class="rca-rail" aria-hidden="true"><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-done"></li><li class="is-current"></li><li></li></ol>
+    <p class="rca-status"><span>Module 17 of 18</span><span>1 module to go</span></p>
     <div class="rca-row" role="navigation" aria-label="Module navigation">
       <a class="nc-np rca-prev" href="nephrology-nursing-16-supportive-palliative-kidney-care.html"><small>← Previous &middot; Module 16</small><span class="rca-t">Supportive, Palliative, and End-of-Life Kidney Care</span></a>
       <span class="rca-sep" aria-hidden="true"></span>
-      <a class="nc-np nc-np-next rca-next" href="nephrology-nursing-12-philippine-practice-quality-capstone.html"><span class="rca-num" aria-hidden="true">12</span><span class="rca-body"><small>Next module</small><span class="rca-t">Philippine Practice, Quality Improvement, and Capstone</span><span class="rca-go">Continue <span aria-hidden="true">&rarr;</span></span></span></a>
+      <a class="nc-np nc-np-next rca-next" href="nephrology-nursing-18-reliever-per-diem-nurses.html"><span class="rca-num" aria-hidden="true">18</span><span class="rca-body"><small>Next module</small><span class="rca-t">Reliever and Per Diem Nurses: Working Safely in an Unfamiliar Unit</span><span class="rca-go">Continue <span aria-hidden="true">&rarr;</span></span></span></a>
     </div>
   </div>
 </section>
@@ -2874,12 +2863,11 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
       <div class="related-card-desc">Syllabus, both learner paths, and all modules.</div>
       <div class="related-card-arrow">Read →</div>
       <img class="related-card-thumb" src="../images/nephrology-nursing-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="nephrology-nursing-12-philippine-practice-quality-capstone.html">
+    <a class="related-card" href="nephrology-nursing-18-reliever-per-diem-nurses.html">
       <div class="related-card-tag">Next module</div>
-      <div class="related-card-title">Philippine Practice, Quality Improvement, and Capstone</div>
-      <div class="related-card-desc">The rules a Philippine dialysis nurse works under, how a unit measures and improves its own care, what to do with an error that was caught in time, and how to keep patients safe when power, water, or roads fail.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/nephrology-nursing-12-philippine-practice-quality-capstone-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
+      <div class="related-card-title">Reliever and Per Diem Nurses: Working Safely in an Unfamiliar Unit</div>
+      <div class="related-card-desc">What a skilled nurse must confirm before she connects her first patient in a unit she does not know, what she declines until she is signed off there, and what she owes the next shift before she walks out.</div>
+      <div class="related-card-arrow">Read →</div></a>
     <a class="related-card has-thumb" href="nephrology-nursing-16-supportive-palliative-kidney-care.html">
       <div class="related-card-tag">Previous module</div>
       <div class="related-card-title">Supportive, Palliative, and End-of-Life Kidney Care</div>
@@ -2910,7 +2898,7 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 
 <footer class="guide-footer">
 <div class="footer-inner">
-<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>
+<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a></p>
 </div>
 </footer>
 
@@ -2970,15 +2958,14 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/image-lightbox.js" defer></script>
 <script src="../assets/share-buttons.js" defer></script>
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
-<script src="../assets/academy-study-record.0e1cc936a7.js" defer></script>
-<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
-<script src="../assets/academy-placement.d537b20335.js" data-track="nephrology-nursing" data-mod="17" defer></script>
-<script src="../assets/academy-glossary.fc683efffe.js" defer></script>
 <script src="../assets/academy-notes.bdf7f17f82.js" defer></script>
 <script src="../assets/schola.a362cf2f15.js" defer></script>
-<script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
-<script src="../assets/academy-focus.5eb206bfae.js" defer></script>
 <script src="../assets/academy-listen.07d7d175fb.js" defer></script>
-<script src="../assets/academy-search.0d41371cca.js" defer></script>
+<script src="../assets/academy-focus.5eb206bfae.js" defer></script>
+<script src="../assets/academy-study-record.0e1cc936a7.js" defer></script>
+<script src="../assets/academy-placement.d537b20335.js" data-track="nephrology-nursing" data-mod="17" defer></script>
+<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
+<script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
+<script src="../assets/academy-glossary.fc683efffe.js" defer></script>
 </body>
 </html>

@@ -1699,16 +1699,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .fig-abbrevs dt { font-weight: 700; color: var(--text-mid); }
   .fig-abbrevs dd { margin: 0; color: var(--text-muted); }
 
-  /* ═══════════════════════════════════════════════════════════════════════════
-     Keep the floating Symptom-Checker FAB clear of the floating dark/light
-     toggle. Every guide now carries the floating dark widget at bottom:24px
-     right:24px (44px wide), so the FAB (default bottom:22px right:22px)
-     would collide. Shift it ~70px left so they sit side-by-side.
-  ═══════════════════════════════════════════════════════════════════════════ */
-  .sc-fab { right: 88px !important; }
-  @media (max-width: 600px) {
-    .sc-fab { right: 72px !important; bottom: 16px !important; }
-  }
+  /* Symptom-Checker button: placed and styled by assets/symptom-checker-widget.js itself (Dec 1 2026:
+     a 44 px round button stacked above the theme / language buttons), so no master-CSS rule here. */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      PRINT
@@ -1868,6 +1860,7 @@ html[data-theme="dark"] .nc-path[aria-pressed="true"]{box-shadow:0 0 0 3px #0a28
 .nc-mod-desc{font-size:14px;line-height:1.55;color:var(--text-mid);}
 .nc-mod-status{font-size:12.5px;font-weight:700;color:var(--text-muted);}
 .nc-mod-done{color:var(--green);}
+.nc-mod.tc-mod{padding:0;overflow:hidden;}.tc-mod-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--bg);}.tc-mod-body{display:flex;flex-direction:column;gap:6px;padding:12px 16px 14px;}
 #nc-modules[data-path="neph"] .nc-emph-hd,#nc-modules[data-path="hd"] .nc-emph-neph{display:none;}
 .nc-progress{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin:10px 0;background:var(--bg);font-size:14px;color:var(--text-mid);}
 .nc-progress[hidden],.nc-btn[hidden],.nc-rat[hidden],.nc-q[hidden]{display:none !important;}
@@ -1934,6 +1927,13 @@ html[data-theme="dark"] .tc-viz-title,html[data-theme="dark"] .tc-lab{color:#7fd
 .tc-card b{display:block;color:var(--text);margin-bottom:2px;}
 .tc-plain{border-left:4px solid var(--teal);background:var(--teal-light);border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:15.5px;line-height:1.65;color:var(--text);}
 html[data-theme="dark"] .tc-plain{background:#0a2830;}
+.tc-scene{border:1px solid var(--border);border-left:5px solid var(--amber);border-radius:0 12px 12px 0;background:var(--amber-soft);padding:12px 16px 10px;margin:16px 0;}
+.tc-scene .tc-lab{color:#7a4f00;}
+.section .tc-scene p{margin:0 0 8px;font-size:15px;line-height:1.65;color:var(--text);text-align:left;hyphens:manual;}
+.section .tc-scene p.tc-scene-take{border-top:1px dashed var(--border);padding-top:8px;margin:6px 0 0;font-size:14.5px;color:var(--text-mid);}
+html[data-theme="dark"] .tc-scene{background:#2a2216;border-color:#4a3c22;border-left-color:#d9a441;}
+html[data-theme="dark"] .tc-scene .tc-lab{color:#f2c46b;}
+@media print{.tc-scene{break-inside:avoid;background:#fff;}}
 .tc-lab{display:block;font:700 .72rem Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:3px;}
 .tc-keyp{border:1px solid var(--green);border-radius:12px;background:var(--green-soft);padding:12px 16px;margin:14px 0;font-size:15px;line-height:1.6;color:var(--text);}
 .tc-stop{border:1px solid var(--red);border-left-width:5px;border-radius:12px;background:var(--white);padding:12px 16px;margin:14px 0;font-size:15px;line-height:1.6;color:var(--text);}
@@ -2184,7 +2184,7 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
     <li>Build a roster that keeps at least 11 hours between shifts and avoids long runs and long weeks.</li>
     <li>Approve or decline a shift swap with a written rule that protects skills on the floor and rest between shifts.</li>
     <li>Fill a same-day absence in a fixed order, and escalate instead of opening below the minimum.</li>
-    <li>Handle absenteeism and tardiness fairly: log every event, talk first, and follow due process with Hazard ratio (HR).</li>
+    <li>Handle absenteeism and tardiness fairly: log every event, talk first, and follow due process with heart rate (HR).</li>
     <li>Plan the bridge between a resignation and a new nurse who is cleared to work alone.</li>
   </ul>
   <div class="tc-hours"></div>
@@ -2266,7 +2266,7 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 <figure class="tc-fig"><picture><img class="nc-fig-img" src="../images/dialysis-head-nurse-13-filling-a-same-day-gap.webp" alt="A five-step staircase for a same-day absence: log the call, check the 1-to-4 minimum, call relievers in list order, extra hours only within rest rules, adjust start times with the physician. A red line below marks minimum safe staffing." width="1672" height="941" loading="lazy" decoding="async"></picture><figcaption><b>Figure 8.</b> Filling a same-day gap. Below the minimum, escalate; do not open short.</figcaption></figure>
 <div class="tc-viz" role="group" aria-label="Filling a same-day gap"><p class="tc-viz-title">Figure 9 &middot; Filling a same-day gap</p><ol class="tc-flow"><li><b>Log the call</b>Time, name, and the reason given. Do not interrogate a sick nurse on the phone; you only need enough to plan.</li><li><b>Check against the minimum</b>Stations planned &divide; 4, and ACLS cover. Use calculator 4.</li><li><b>Call relievers in list order</b>The reliever list names qualified nurses, their sign-offs, and how to reach them. Calling in a fixed order is fair and avoids favorites.</li><li><b>Extra hours only within rest rules</b>A nurse who offers to stay may do so only if it keeps 11 hours of rest before her next shift and does not create a very long day.</li><li><b>Adjust the day with the physician</b>Stagger start times, or move patients to another shift, only with the nephrologist&rsquo;s agreement.</li></ol></div>
 <div class="tc-stop"><span class="tc-lab">Stop and call</span>Stop and call nursing administration, the clinical head, and the physician on duty if relief has not arrived by the scheduled start and you are below the minimum or without ACLS cover. Do not open short. Follow your unit&rsquo;s protocol while you call.</div>
-<p>Write the reliever list before you need it, and test it. A list with outdated numbers, or names that have not worked in your unit for a year, is not a plan. Keep relievers current: orientation to your machines, sign-offs on file, and at least one shift every few months.</p>
+<p>Write the reliever list before you need it, and test it. A list with outdated numbers, or names that have not worked in your unit for a year, is not a plan. Keep relievers current: orientation to your machines, sign-offs on file, and at least one shift every 3 months. The reliever&rsquo;s own side of this list, what she must confirm and decline in an unfamiliar unit, is in <a href="nephrology-nursing-18-reliever-per-diem-nurses.html">Hemodialysis Nurse Module 18</a>.</p>
 </section>
 
 <section class="section" id="attendance">
@@ -2278,7 +2278,7 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 <div class="table-wrap"><table>
 <thead><tr><th>Where you work</th><th>What governs discipline</th><th>What it means for you</th></tr></thead>
 <tbody>
-<tr><td>Private unit</td><td>The Labor Code and DOLE Department Order 147-15: a first written notice stating the specific facts and giving at least five calendar days to explain, a chance to be heard, then a written decision.<sup class="nc-cite"><a href="#ref-7" data-ref="7" aria-label="Reference 7">7</a></sup></td><td>Your log and your notes from the talk are the facts HR will use. Keep them specific: dates and minutes, not &ldquo;always late.&rdquo;</td></tr>
+<tr><td>Private unit</td><td>The Labor Code and Department of Labor and Employment (DOLE) Department Order 147-15: a first written notice stating the specific facts and giving at least five calendar days to explain, a chance to be heard, then a written decision.<sup class="nc-cite"><a href="#ref-7" data-ref="7" aria-label="Reference 7">7</a></sup></td><td>Your log and your notes from the talk are the facts HR will use. Keep them specific: dates and minutes, not &ldquo;always late.&rdquo;</td></tr>
 <tr><td>Government unit</td><td>Civil Service Commission rules. Habitual tardiness is lateness ten times a month for at least two months in a semester, or two consecutive months. Habitual absenteeism is unauthorized absence beyond the 2.5 days of monthly leave credit for at least three months in a semester, or three consecutive months.<sup class="nc-cite"><a href="#ref-8" data-ref="8" aria-label="Reference 8">8</a>,<a href="#ref-9" data-ref="9" aria-label="Reference 9">9</a></sup></td><td>Your attendance records feed the semestral report. Make sure leave is filed and approved so that authorized absences are not counted as unauthorized.</td></tr>
 </tbody></table></div>
 <p>This is not legal advice. Check the current rules with your HR office before any notice is written. What you control is the quality of the record and the fairness of the first conversation.</p>
@@ -2674,9 +2674,6 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
   </form>
 </section>
 
-<!-- ATLAS-LINKS-START -->
-<section class="atlas-see" aria-labelledby="atlas-see-h" data-pagefind-ignore><style id="atlas-see-css">.atlas-see{max-width:860px;margin:28px auto 8px;padding:18px 20px;border:1px solid #e2d6ea;border-radius:14px;background:linear-gradient(180deg,#faf6fc,#fff)}.atlas-see h2{font:800 1.15rem/1.3 Inter,system-ui,sans-serif;color:#3b1f4a;margin:0 0 4px}.atlas-see .as-lead{font:500 .92rem/1.55 Manrope,system-ui,sans-serif;color:#4b5567;margin:0 0 12px;text-align:left}.as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.as-card{display:flex;flex-direction:column;border:1px solid #e2d6ea;border-radius:10px;overflow:hidden;background:#fff;text-decoration:none!important;color:#1e2a38!important;transition:transform .15s,box-shadow .15s}.as-card:hover,.as-card:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(59,31,74,.16);outline:none}.as-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;display:block;background:#f1ecf5}.as-n{font:800 .66rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a4b93;padding:8px 10px 0}.as-t{font:700 .84rem/1.35 Inter,system-ui,sans-serif;padding:3px 10px 10px}.as-all{display:inline-block;margin-top:12px;font:700 .86rem Inter,system-ui,sans-serif;color:#3b1f4a!important}[data-theme~="dark"] .atlas-see{background:#1a1626;border-color:#3a2f4d}[data-theme~="dark"] .atlas-see h2{color:#e2c6f3}[data-theme~="dark"] .atlas-see .as-lead{color:#b9c2d3}[data-theme~="dark"] .as-card{background:#1a2535;border-color:#334155;color:#e6edf6!important}[data-theme~="dark"] .as-n{color:#d9b8ec}[data-theme~="dark"] .as-all{color:#e2c6f3!important}@media print{.atlas-see{display:none}}</style><h2 id="atlas-see-h">See it in the Atlas</h2><p class="as-lead">Illustrated plates on this topic from the Nephrology Visual Atlas, each with teaching points.</p><div class="as-grid"><a class="as-card" href="/guides/nephrology-atlas-illustrations#rx14"><img src="/images/atlas-thumbs/dialysis-code-blue-acls-algorithm.cd0a4a9e.webp" alt="" width="480" height="270" loading="lazy" decoding="async"><span class="as-n">Plate RX14 · Resuscitation &amp; Emergencies</span><span class="as-t">Dialysis-Unit Code Blue (ACLS Modifications)</span></a><a class="as-card" href="/guides/nephrology-atlas-illustrations#rx2"><img src="/images/atlas-thumbs/acls-adult-cardiac-arrest-algorithm.b955de0d.webp" alt="" width="480" height="270" loading="lazy" decoding="async"><span class="as-n">Plate RX2 · Resuscitation &amp; Emergencies</span><span class="as-t">Adult Cardiac Arrest (ACLS)</span></a></div><a class="as-all" href="/atlas/">Open the Atlas ›</a></section>
-<!-- ATLAS-LINKS-END -->
 <section class="section" id="reading">
   <div class="section-tag">Go deeper</div>
   <h2>Read next on this site</h2>
@@ -2728,7 +2725,9 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
   <dl style="display:grid;grid-template-columns:max-content 1fr;column-gap:14px;row-gap:4px;margin:0 0 16px;">
     <dt style="font-weight:700;color:var(--text);">ACLS</dt><dd style="margin:0;">Advanced Cardiovascular Life Support.</dd>
     <dt style="font-weight:700;color:var(--text);">DOH</dt><dd style="margin:0;">Department of Health &mdash; Philippines.</dd>
-    <dt style="font-weight:700;color:var(--text);">HR</dt><dd style="margin:0;">Hazard ratio.</dd>
+    <dt style="font-weight:700;color:var(--text);">DOLE</dt><dd style="margin:0;">Department of Labor and Employment &mdash; The agency for workers' rights and employment programs.</dd>
+    <dt style="font-weight:700;color:var(--text);">FTE</dt><dd style="margin:0;">Full-time equivalent &mdash; One full-time position's worth of working hours.</dd>
+    <dt style="font-weight:700;color:var(--text);">HR</dt><dd style="margin:0;">Heart rate.</dd>
     <dt style="font-weight:700;color:var(--text);">PhilHealth</dt><dd style="margin:0;">Philippine Health Insurance Corporation.</dd>
     <dt style="font-weight:700;color:var(--text);">PM</dt><dd style="margin:0;">Preventive maintenance &mdash; Scheduled service done before something breaks.</dd>
   </dl>
@@ -2801,13 +2800,13 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
       <div class="related-card-title">Dialysis Head Nurse</div>
       <div class="related-card-desc">Syllabus and all 13 modules.</div>
       <div class="related-card-arrow">Read →</div>
-          <img class="related-card-thumb" src="../images/dialysis-head-nurse-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
+      <img class="related-card-thumb" src="../images/dialysis-head-nurse-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
     <a class="related-card has-thumb" href="dialysis-head-nurse-12-disaster-and-service-leadership.html">
       <div class="related-card-tag">Previous module</div>
       <div class="related-card-title">Keeping Dialysis Running Through a Disaster</div>
       <div class="related-card-desc">Why dialysis patients have a deadline in days, preparing before the season, prioritizing with the physician, and a signed restart.</div>
       <div class="related-card-arrow">Read →</div>
-          <img class="related-card-thumb" src="../images/dialysis-head-nurse-12-disaster-and-service-leadership-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
+      <img class="related-card-thumb" src="../images/dialysis-head-nurse-12-disaster-and-service-leadership-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
     <a class="related-card has-thumb" href="../guides/dialysis-qapi-vs-cqi.html">
       <div class="related-card-tag">Go deeper</div>
       <div class="related-card-title">Dialysis Center Quality Management</div>
@@ -2826,7 +2825,7 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 
 <footer class="guide-footer">
 <div class="footer-inner">
-<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>
+<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a></p>
 </div>
 </footer>
 
@@ -2886,19 +2885,18 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/image-lightbox.js" defer></script>
 <script src="../assets/share-buttons.js" defer></script>
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
-<script src="../assets/academy-progress.8e188dcd8f.js" defer></script>
-<script type="application/json" id="rcm-updates">{"page":"dialysis-head-nurse-13-scheduling-and-attendance.html","updates":[{"date":"2026-11-27","note":"Added an interactive case: Two calls before six","anchor":"sim"}]}</script>
-<script src="../assets/academy-updates.d2542e69b3.js" defer></script>
-<script src="../assets/academy-study-record.0e1cc936a7.js" defer></script>
-<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
-<script src="../assets/academy-placement.d537b20335.js" data-track="dialysis-head-nurse" data-mod="13" defer></script>
-<script src="../assets/academy-cases.2e2d66ca23.js" defer></script>
-<script src="../assets/academy-glossary.fc683efffe.js" defer></script>
 <script src="../assets/academy-notes.bdf7f17f82.js" defer></script>
 <script src="../assets/schola.a362cf2f15.js" defer></script>
-<script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
-<script src="../assets/academy-focus.5eb206bfae.js" defer></script>
 <script src="../assets/academy-listen.07d7d175fb.js" defer></script>
-<script src="../assets/academy-search.0d41371cca.js" defer></script>
+<script src="../assets/academy-focus.5eb206bfae.js" defer></script>
+<script src="../assets/academy-progress.8e188dcd8f.js" defer></script>
+<script src="../assets/academy-study-record.0e1cc936a7.js" defer></script>
+<script src="../assets/academy-placement.d537b20335.js" data-track="dialysis-head-nurse" data-mod="13" defer></script>
+<script src="../assets/academy-cases.2e2d66ca23.js" defer></script>
+<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
+<script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
+<script type="application/json" id="rcm-updates">{"page":"dialysis-head-nurse-13-scheduling-and-attendance.html","updates":[{"date":"2026-11-27","note":"Added an interactive case: Two calls before six","anchor":"sim"}]}</script>
+<script src="../assets/academy-updates.d2542e69b3.js" defer></script>
+<script src="../assets/academy-glossary.fc683efffe.js" defer></script>
 </body>
 </html>

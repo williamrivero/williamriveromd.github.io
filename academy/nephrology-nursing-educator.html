@@ -1702,16 +1702,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .fig-abbrevs dt { font-weight: 700; color: var(--text-mid); }
   .fig-abbrevs dd { margin: 0; color: var(--text-muted); }
 
-  /* ═══════════════════════════════════════════════════════════════════════════
-     Keep the floating Symptom-Checker FAB clear of the floating dark/light
-     toggle. Every guide now carries the floating dark widget at bottom:24px
-     right:24px (44px wide), so the FAB (default bottom:22px right:22px)
-     would collide. Shift it ~70px left so they sit side-by-side.
-  ═══════════════════════════════════════════════════════════════════════════ */
-  .sc-fab { right: 88px !important; }
-  @media (max-width: 600px) {
-    .sc-fab { right: 72px !important; bottom: 16px !important; }
-  }
+  /* Symptom-Checker button: placed and styled by assets/symptom-checker-widget.js itself (Dec 1 2026:
+     a 44 px round button stacked above the theme / language buttons), so no master-CSS rule here. */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      PRINT
@@ -2486,6 +2478,17 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 <tr class="nc-sign"><td>Documents a teaching session with the goal, people taught, language and method, teach-back or return demonstration in the patient&rsquo;s words, barriers, and next step. <span class="nc-lv nc-lv-D" title="Does, supervised: Performs the task with real patients under direct supervision. Verified by preceptor observation.">Does, supervised</span></td><td></td><td></td><td></td></tr>
 <tr class="nc-sign"><td>Uses open questions, affirmations, reflections, and summaries, elicits change talk, and helps the patient set a small, specific goal, in a motivational interviewing role-play. <span class="nc-lv nc-lv-S" title="Shows how: Demonstrates the skill in simulation, a skills station, or teach-back. Verified by an educator.">Shows how</span></td><td></td><td></td><td></td></tr>
   </tbody></table></div>
+  <h3 style="font-family:Inter,system-ui,sans-serif;font-size:1rem;margin:22px 0 6px;color:var(--text);">Module 18: Reliever and Per Diem Nurses: Working Safely in an Unfamiliar Unit</h3>
+  <div class="table-wrap"><table>
+  <thead><tr><th style="width:52%;">Competency and target level</th><th>Simulation or teach-back (date, initials)</th><th>Patient care (date, initials)</th><th>Preceptor comments</th></tr></thead>
+  <tbody>
+<tr class="nc-sign"><td>Completes the ten pre-connection confirmations aloud with a preceptor before the first connection in a new unit. <span class="nc-lv nc-lv-S" title="Shows how: Demonstrates the skill in simulation, a skills station, or teach-back. Verified by an educator.">Shows how</span></td><td></td><td></td><td></td></tr>
+<tr class="nc-sign"><td>Responds to an unrecognized machine alarm by assessing the patient first, acting per protocol, and calling the charge nurse instead of silencing and guessing. <span class="nc-lv nc-lv-S" title="Shows how: Demonstrates the skill in simulation, a skills station, or teach-back. Verified by an educator.">Shows how</span></td><td></td><td></td><td></td></tr>
+<tr class="nc-sign"><td>Declines a task she is not signed off for, using a plain script, and asks for the assignment to be reassigned and a sign-off arranged. <span class="nc-lv nc-lv-S" title="Shows how: Demonstrates the skill in simulation, a skills station, or teach-back. Verified by an educator.">Shows how</span></td><td></td><td></td><td></td></tr>
+<tr class="nc-sign"><td>Follows this unit&rsquo;s isolation map and dedicated machines, carries no supplies between units, and keeps her hepatitis B documentation current. <span class="nc-lv nc-lv-D" title="Does, supervised: Performs the task with real patients under direct supervision. Verified by preceptor observation.">Does, supervised</span></td><td></td><td></td><td></td></tr>
+<tr class="nc-sign"><td>Gives an SBAR handover to a named nurse and completes charting before leaving the unit. <span class="nc-lv nc-lv-D" title="Does, supervised: Performs the task with real patients under direct supervision. Verified by preceptor observation.">Does, supervised</span></td><td></td><td></td><td></td></tr>
+<tr class="nc-sign"><td>Files an incident or near-miss report in the unit&rsquo;s format before leaving, and explains why the report protects the next shift. <span class="nc-lv nc-lv-D" title="Does, supervised: Performs the task with real patients under direct supervision. Verified by preceptor observation.">Does, supervised</span></td><td></td><td></td><td></td></tr>
+  </tbody></table></div>
   <h3 style="font-family:Inter,system-ui,sans-serif;font-size:1rem;margin:22px 0 6px;color:var(--text);">Module 12: Philippine Practice, Quality Improvement, and Capstone</h3>
   <div class="table-wrap"><table>
   <thead><tr><th style="width:52%;">Competency and target level</th><th>Simulation or teach-back (date, initials)</th><th>Patient care (date, initials)</th><th>Preceptor comments</th></tr></thead>
@@ -2659,7 +2662,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 
 <footer class="guide-footer">
 <div class="footer-inner">
-<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>
+<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a></p>
 </div>
 </footer>
 
@@ -2719,10 +2722,9 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/image-lightbox.js" defer></script>
 <script src="../assets/share-buttons.js" defer></script>
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
-<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
 <script src="../assets/academy-notes.bdf7f17f82.js" defer></script>
 <script src="../assets/schola.a362cf2f15.js" defer></script>
+<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
 <script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
-<script src="../assets/academy-search.0d41371cca.js" defer></script>
 </body>
 </html>

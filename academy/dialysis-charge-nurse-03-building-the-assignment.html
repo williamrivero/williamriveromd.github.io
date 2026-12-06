@@ -57,9 +57,6 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:url" content="https://renalcarematters.com/academy/dialysis-charge-nurse-03-building-the-assignment">
 <meta property="og:locale" content="en_PH">
 <meta property="og:image" content="https://renalcarematters.com/images/og/dialysis-charge-nurse-03-building-the-assignment-vignette-hero.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="1200">
-<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="Building the Assignment: Acuity, Competence, and Breaks: Charge Nurse Module 3">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/dialysis-charge-nurse-03-building-the-assignment-vignette-hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -1702,16 +1699,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .fig-abbrevs dt { font-weight: 700; color: var(--text-mid); }
   .fig-abbrevs dd { margin: 0; color: var(--text-muted); }
 
-  /* ═══════════════════════════════════════════════════════════════════════════
-     Keep the floating Symptom-Checker FAB clear of the floating dark/light
-     toggle. Every guide now carries the floating dark widget at bottom:24px
-     right:24px (44px wide), so the FAB (default bottom:22px right:22px)
-     would collide. Shift it ~70px left so they sit side-by-side.
-  ═══════════════════════════════════════════════════════════════════════════ */
-  .sc-fab { right: 88px !important; }
-  @media (max-width: 600px) {
-    .sc-fab { right: 72px !important; bottom: 16px !important; }
-  }
+  /* Symptom-Checker button: placed and styled by assets/symptom-checker-widget.js itself (Dec 1 2026:
+     a 44 px round button stacked above the theme / language buttons), so no master-CSS rule here. */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      PRINT
@@ -2249,7 +2238,7 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
   <h2>Competence is specific</h2>
 <p>&ldquo;Two years&rsquo; experience&rdquo; tells you little. Can she cannulate a new fistula? Connect a catheter alone with aseptic technique? Recognize air in the venous line? An orientee assigned four patients is a staff nurse on paper and a learner in fact.</p>
 <p>The national guidelines for nursing delegation summarize the match as five rights: the right task, the right circumstance, the right person, the right communication, and the right supervision. Nursing judgment itself cannot be delegated.<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a></sup> These guidelines are from the United States, but the logic applies to any unit: you assign a task only to someone who can do it, in today&rsquo;s conditions, with clear instructions and someone watching.</p>
-<p>Keep a simple competence list where the charge nurse can see it: each nurse, and which high-risk tasks are signed off (catheter connection, new fistula needling, isolation care, transfusion). An orientee always has a named resource nurse on the board.</p>
+<p>Keep a simple competence list where the charge nurse can see it: each nurse, and which high-risk tasks are signed off (catheter connection, new fistula needling, isolation care, transfusion). An orientee always has a named resource nurse on the board. A reliever or float nurse is counted the same way, for what she is signed off on in this unit; <a href="nephrology-nursing-18-reliever-per-diem-nurses.html">Hemodialysis Nurse Module 18</a> teaches her to say so at the briefing.</p>
 <div class="tc-scene" role="note"><span class="tc-lab">On the floor &middot; &ldquo;I&rsquo;ve seen it done many times&rdquo;</span><p>Mika, the orientee, tells the charge nurse she is comfortable connecting the catheter patient in Bed 7; she has watched it many times. Her competence record shows catheter connection not yet signed off.</p>
 <p>The charge nurse pairs her with Arnel for that connection. Arnel watches, Mika does it, and Arnel signs the first of three observed connections in her record. Mika learns; the patient is safe; the record shows the truth.</p><p class="tc-scene-note">Illustrative scenario. Names and details are invented.</p></div>
 </section>
@@ -2800,7 +2789,7 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 
 <footer class="guide-footer">
 <div class="footer-inner">
-<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>
+<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a></p>
 </div>
 </footer>
 
@@ -2860,16 +2849,15 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/image-lightbox.js" defer></script>
 <script src="../assets/share-buttons.js" defer></script>
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
-<script src="../assets/academy-progress.8e188dcd8f.js" defer></script>
-<script src="../assets/academy-study-record.0e1cc936a7.js" defer></script>
-<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
-<script src="../assets/academy-placement.d537b20335.js" data-track="dialysis-charge-nurse" data-mod="03" defer></script>
-<script src="../assets/academy-glossary.fc683efffe.js" defer></script>
 <script src="../assets/academy-notes.bdf7f17f82.js" defer></script>
 <script src="../assets/schola.a362cf2f15.js" defer></script>
-<script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
-<script src="../assets/academy-focus.5eb206bfae.js" defer></script>
 <script src="../assets/academy-listen.07d7d175fb.js" defer></script>
-<script src="../assets/academy-search.0d41371cca.js" defer></script>
+<script src="../assets/academy-focus.5eb206bfae.js" defer></script>
+<script src="../assets/academy-progress.8e188dcd8f.js" defer></script>
+<script src="../assets/academy-study-record.0e1cc936a7.js" defer></script>
+<script src="../assets/academy-placement.d537b20335.js" data-track="dialysis-charge-nurse" data-mod="03" defer></script>
+<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
+<script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
+<script src="../assets/academy-glossary.fc683efffe.js" defer></script>
 </body>
 </html>
