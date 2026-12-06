@@ -11,6 +11,30 @@
   let current = 0, paused = false, hovered = false, focused = false, visible = true, timer;
   const frames = new Map();
   const still = () => motion.matches || document.documentElement.dataset.shade === 'epaper';
+  // Card motion: transform and opacity only, off for reduced motion, E-paper and motion=off.
+  const calm = () => still() || document.documentElement.dataset.motion === 'off';
+  const HOLD = 7000, EASE = 'cubic-bezier(.16,1,.3,1)';
+  const route = root.querySelector('.rca-route');
+  let bar = null, fill = null, started = false;
+  if (route && route.animate) {
+    bar = document.createElement('i');
+    bar.className = 'rca-progress'; bar.setAttribute('aria-hidden', 'true');
+    route.append(bar);
+  }
+  function enter(el, delay, x) {
+    if (!el || !el.animate) return;
+    el.animate([
+      { opacity: 0, transform: x ? 'translateX(14px)' : 'translateY(10px)' },
+      { opacity: 1, transform: 'none' }
+    ], { duration: 520, delay, easing: EASE, fill: 'backwards' });
+  }
+  function reveal() {
+    if (calm()) return;
+    enter(q('rca-preview-label'), 0);
+    enter(q('rca-preview-title'), 60);
+    enter(q('rca-preview-note'), 130);
+    [...q('rca-course-list').children].forEach((link, i) => enter(link, 210 + i * 80, true));
+  }
   function count(tile, animate) {
     const el = tile.querySelector('b'), total = Number(el.dataset.total);
     cancelAnimationFrame(frames.get(el));
@@ -30,8 +54,11 @@
     q('rca-pause').setAttribute('aria-pressed', String(paused));
     q('rca-pause').disabled = still();
     if (still()) q('rca-pause').textContent = 'Still';
+    if (fill) { fill.cancel(); fill = null; }
     if (!paused && !hovered && !focused && visible && !document.hidden && !still()) {
-      timer = setTimeout(() => select(current + 1, false), 7000);
+      timer = setTimeout(() => select(current + 1, false), HOLD);
+      // The line above the three steps fills over the same seven seconds as the timer.
+      if (bar && !calm()) fill = bar.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: HOLD, easing: 'linear', fill: 'forwards' });
     }
   }
   function select(index, announce) {
@@ -50,6 +77,8 @@
       link.href = course.href; link.textContent = course.name; return link;
     }));
     tiles.forEach((tile, i) => { tile.setAttribute('aria-current', String(i === current)); count(tile, i === current); });
+    if (started) reveal();
+    started = true;
     if (announce) q('rca-live').textContent = `${item.label}: ${item.count} ${item.count === 1 ? 'course' : 'courses'}.`;
     syncTimer();
   }
