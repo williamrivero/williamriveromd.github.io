@@ -359,14 +359,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
 <section class="lc-information" id="lc-about-tool" aria-label="Using the finder and understanding its data"><div class="lc-about">
-<details class="lc-info-panel" id="lc-how-to" open><summary id="lc-how-to-title">How to use Kidney Care Finder</summary><div class="lc-info-body">
-  {xe.card("kidney-care", "kidney-care-explainer")}
-  <p>On iPhone, use Safari’s Share menu and choose Add to Home Screen for quick access.</p>
-</div></details>
-  <section class="lc-info-panel lc-info-preview" aria-labelledby="lc-h-use"><header class="lc-preview-heading"><h2 id="lc-h-use">Before you go</h2></header><div class="lc-preview-body" id="lc-before-preview">
-    <ul class="lc-checklist">{checklist_html}</ul>
-  </div><button class="lc-preview-toggle" type="button" aria-controls="lc-before-preview" aria-expanded="false" aria-label="Show all Before you go information" hidden>{icon('<path d="m6 9 6 6 6-6"/>')}</button></section>
-  <section class="lc-info-panel lc-info-preview" aria-labelledby="lc-shown-title"><header class="lc-preview-heading"><h2 id="lc-shown-title">What is shown</h2></header><div class="lc-preview-body" id="lc-shown-preview"><div class="w-lead" id="lc-list-overview">The {n:,} freestanding dialysis clinics accredited by PhilHealth, on a map and in a list. Search by city, find units near you, then call ahead: most map points mark an area, not the clinic&rsquo;s door.{zlead}</div></div><button class="lc-preview-toggle" type="button" aria-controls="lc-shown-preview" aria-expanded="false" aria-label="Show all What is shown information" hidden>{icon('<path d="m6 9 6 6 6-6"/>')}</button></section>
+{plan_trip_html()}
 <section class="lc-info-panel" id="lc-hospital-coverage" style="grid-column:1/-1;scroll-margin-top:80px" aria-labelledby="lc-hospital-coverage-title">
   <header class="lc-preview-heading"><h2 id="lc-hospital-coverage-title">Hospital-based services and our sources</h2></header>
   <div class="lc-info-body">
@@ -396,7 +389,6 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
     <div class="lc-privacy">{lock}<p>Near me asks for your location only when you tap it and uses it on this device only; it is never sent to us or stored.<br>Searches are not logged. Street and landmark suggestions are looked up in this browser from files on this site, so what you type is never sent anywhere.<br>Opening a center card loads its 5-day forecast from Open-Meteo, a free weather service, which receives that center's map position, never yours.<br>Satellite view loads imagery from EOX only when you choose it; EOX sees the map area shown, not your location or searches.</p></div>
     <details class="lc-more"><summary>Map connections</summary><p>The map background loads from {TILES["host"]}, which sees the map area you view (after &ldquo;Near me&rdquo;, the area around you) but not your exact location.</p></details>
   </div></details>
-{plan_trip_html()}
 </div></section>
 <div id="lc-print" aria-hidden="true"></div>
 <div class="lc-toast" id="lc-toast" role="status" aria-live="polite"></div>
