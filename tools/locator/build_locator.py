@@ -62,7 +62,7 @@ POPULATION_URL = "https://tiles.renalcarematters.com/ph-popcen2024-areas-2026-12
 # Project NOAH hazard maps (ODbL), uploaded by tools/locator/r2_hazards.sh. HAZARDS_PREVIEW keeps the layer to
 # *.pages.dev, localhost and ?hz=1 until the file is confirmed live on the tile server; then set it to False.
 HAZARDS_URL = "https://tiles.renalcarematters.com/ph-noah-hazards-2026-12-06.pmtiles"
-HAZARDS_PREVIEW = True
+HAZARDS_PREVIEW = False
 HAZARDS_SOURCE = {"name": "Flood & hazard zones: Project NOAH (UP NOAH Center)", "url": "https://noah.up.edu.ph/", "checked": "2026-12-06", "note": "ODbL. Flood (PAGASA), storm surge (PAGASA with UP NIGS) and landslide (UP NIGS) hazard maps, from the bettergovph/project-noah-hazard-maps PMTiles conversion, served from this site’s tile server. Modeled hazard, not live conditions."}
 STYLE_VERSION = "2026-12-03"
 BASEMAP_VERSION = "2026-12-02"  # must match VERSION in tools/locator/r2_basemap.sh
