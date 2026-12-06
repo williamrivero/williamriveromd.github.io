@@ -1657,3 +1657,23 @@ html[data-theme~=dark] #lc-app .lc-panel-header{background:linear-gradient(115de
 #lc-app .lc-panel-header .lc-marker-icon{filter:drop-shadow(0 0 1.5px #ffffffb3)}
 html[data-shade=epaper] #lc-app .lc-panel-header{background:#fff!important;color:#000;border-bottom:2px solid #000}
 html[data-shade=epaper] #lc-app .lc-panel-header :is(.lc-cn,.lc-locality,.lc-btn,.lc-badges>span){color:#000!important;background:#fff!important;border-color:#000!important}
+
+/* Map hero borrows the landing hero look (Dec 7 2026) */
+.lc-page-hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,#101c30,#091626 65%,#112b30)!important;color:#f3f6fa;padding-top:44px;padding-bottom:40px}
+.lc-ph-fx{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.lc-ph-fx>span{position:absolute;inset:0}
+.lc-ph-atm{background:radial-gradient(ellipse at 76% 46%,#36b8b530,transparent 50%),radial-gradient(ellipse at 10% 100%,#22487960,transparent 60%);animation:lc-ph-atm 12s ease-in-out infinite alternate}
+@keyframes lc-ph-atm{to{transform:translate3d(-2%,1.5%,0) scale(1.04);opacity:.8}}
+.lc-ph-grid{background-image:linear-gradient(#9dd8dc0d 1px,transparent 1px),linear-gradient(90deg,#9dd8dc0d 1px,transparent 1px);background-size:35px 35px;mask-image:linear-gradient(90deg,transparent,#000 45%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.lc-ph-guides{display:flex;justify-content:space-around;opacity:.35}
+.lc-ph-guides i{display:block;width:1px;height:100%;background:linear-gradient(transparent,#9edbd540,transparent)}
+.lc-page-hero .lc-ph-eyebrow{display:inline-block;color:#9edbd5!important;font:600 10.5px/1.4 Inter,Arial,sans-serif!important;letter-spacing:1.7px;text-transform:uppercase;text-decoration:none}
+.lc-page-hero .lc-ph-eyebrow:hover{text-decoration:underline}
+.lc-page-hero h1{font-weight:750!important;letter-spacing:-1.6px;line-height:1.05!important;color:#f3f6fa;margin:14px 0 0!important}
+.lc-page-hero h1 em{font-style:normal;background:linear-gradient(100deg,#edcb79 8%,#9edbd5 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lc-ph-line{width:63px;height:4px;border-radius:4px;background:linear-gradient(90deg,#edcb79,#e1c975,#9edbd5);margin:18px 0}
+.lc-page-hero .lc-ph-copy>p{color:#b1bfd1!important}
+@media(prefers-reduced-motion:reduce){.lc-ph-atm{animation:none}}
+html[data-shade=epaper] .lc-page-hero{background:#fff!important;color:#000}
+html[data-shade=epaper] .lc-ph-fx{display:none}
+html[data-shade=epaper] .lc-page-hero h1 em{background:none;color:#000}

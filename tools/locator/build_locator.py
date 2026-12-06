@@ -293,7 +293,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
         for side, target, label in [("l", "centers", "Centers"), ("r", "details", "Filters")])
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
-<section class="lc-page-hero"><div class="lc-ph-copy"><a href="/kidney-care/">Find Kidney Care</a><h1>Choose your next step.</h1><p>Find services, explore locations, and connect with care teams.</p></div><aside class="lc-ph-xpl" aria-label="How Kidney Care Finder works"><p class="lc-ph-k">Watch how it works</p>{xe.card("kidney-care", "kc-hero-explainer")}</aside></section>
+<section class="lc-page-hero"><div class="lc-ph-fx" aria-hidden="true"><span class="lc-ph-atm"></span><span class="lc-ph-grid"></span><span class="lc-ph-guides"><i></i><i></i><i></i></span></div><div class="lc-ph-copy"><a class="lc-ph-eyebrow" href="/kidney-care/">Find Kidney Care · Across the Philippines</a><h1>Choose your <em>next step.</em></h1><div class="lc-ph-line" aria-hidden="true"></div><p>Find services, explore locations, and connect with care teams.</p></div><aside class="lc-ph-xpl" aria-label="How Kidney Care Finder works"><p class="lc-ph-k">Watch how it works</p>{xe.card("kidney-care", "kc-hero-explainer")}</aside></section>
 {pathways}
 <div class="lc-workspace"><script>(function(){{var h=document.querySelector(".site-header");if(h)document.documentElement.style.setProperty("--lc-header-height",h.getBoundingClientRect().height+"px");}})();</script>
 <div class="lc-app" id="lc-app">
