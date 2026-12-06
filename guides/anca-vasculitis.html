@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj iitk8wp iz3bdw3 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jup97ys jqol95t jkr1tqe j9mozki jx0cflf');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','igk93de iitk8wp jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jup97ys j9mozki jx0cflf jqol95t jkr1tqe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -1703,16 +1703,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .fig-abbrevs dt { font-weight: 700; color: var(--text-mid); }
   .fig-abbrevs dd { margin: 0; color: var(--text-muted); }
 
-  /* ═══════════════════════════════════════════════════════════════════════════
-     Keep the floating Symptom-Checker FAB clear of the floating dark/light
-     toggle. Every guide now carries the floating dark widget at bottom:24px
-     right:24px (44px wide), so the FAB (default bottom:22px right:22px)
-     would collide. Shift it ~70px left so they sit side-by-side.
-  ═══════════════════════════════════════════════════════════════════════════ */
-  .sc-fab { right: 88px !important; }
-  @media (max-width: 600px) {
-    .sc-fab { right: 72px !important; bottom: 16px !important; }
-  }
+  /* Symptom-Checker button: placed and styled by assets/symptom-checker-widget.js itself (Dec 1 2026:
+     a 44 px round button stacked above the theme / language buttons), so no master-CSS rule here. */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      PRINT
@@ -1874,6 +1866,8 @@ html[data-theme~="dark"] .key-rule{background:#2a1f0a;border-left-color:#e6a03c;
 .av-fig-portrait img{max-width:560px;margin:0 auto;}
 
 </style>
+<style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1951,7 +1945,6 @@ html[data-theme~="dark"] .key-rule{background:#2a1f0a;border-left-color:#e6a03c;
   }
 }
 </script>
-<style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
 </head>
 <body>
@@ -2346,7 +2339,7 @@ try{(function(){var v=localStorage.getItem('wgmr-ancav-mode');if(v===null){var p
 </tbody></table></div>
 <p class="av-src">Disclosure printed with the editorial: its authors wrote the 2024 guideline, and one of them (Jayne) was one of the two academic authors who requested the retraction. As of November 30, 2026, the KDIGO guideline web page carries no notice about the retraction; the editorial is KDIGO's only public update.</p>
 <h3>How to read the evidence now</h3>
-<p>A retracted trial is not weak evidence. It is no evidence. The same applies to analyses built on it. For example, a subgroup analysis of patients in ADVOCATE who received rituximab reported higher sustained remission at week 52 with avacopan (Geetha et al., 2024). That analysis draws on the same data the regulators found manipulated. It cannot be used to rescue the trial.</p>
+<p>A retracted trial is not weak evidence. It is no evidence. The same applies to analyses built on it. For example, a subgroup analysis of patients in ADVOCATE who received rituximab reported higher sustained remission at week 52 with avacopan (Geetha et al., 2024). <em>Annals of the Rheumatic Diseases</em> has since placed a temporary expression of concern on that paper. The analysis draws on the same data the regulators found manipulated. It cannot be used to rescue the trial.</p>
 <p>The mechanism still makes sense (see Mechanism). Plausibility is not benefit. Until the readjudicated data are reviewed, glucocorticoid-sparing rests on the reduced-dose regimens tested in PEXIVAS and LoVAS.</p>
 <div class="alert alert-purple"><div class="alert-icon">🔬</div><div class="alert-body"><h4>In the Philippines</h4><p>Avacopan is not in the Philippine FDA registry that our Drug Index reads. For a patient who started it abroad, review the regimen with the patient rather than stopping it abruptly, and document the discussion.</p></div></div>
 <p class="key-rule">A retracted trial is not weak evidence; it is no evidence. Glucocorticoid-sparing now rests on reduced-dose regimens.</p>
@@ -2535,7 +2528,7 @@ try{(function(){var v=localStorage.getItem('wgmr-ancav-mode');if(v===null){var p
 <li>Cohen Tervaert, J. W. (2026). Drug- and vaccine induced ANCA-associated vasculitis: An overview. <em>Autoimmunity Reviews</em>, <em>25</em>(1), 103924. <a href="https://doi.org/10.1016/j.autrev.2025.103924">https://doi.org/10.1016/j.autrev.2025.103924</a></li>
 <li>de Groot, K., Harper, L., Jayne, D. R., Flores Suarez, L. F., Gregorini, G., Gross, W. L., Luqmani, R., Pusey, C. D., Rasmussen, N., Sinico, R. A., Tesar, V., Vanhille, P., Westman, K., Savage, C. O., &amp; EUVAS (European Vasculitis Study Group). (2009). Pulse versus daily oral cyclophosphamide for induction of remission in antineutrophil cytoplasmic antibody-associated vasculitis: A randomized trial. <em>Annals of Internal Medicine</em>, <em>150</em>(10), 670–680. <a href="https://doi.org/10.7326/0003-4819-150-10-200905190-00004">https://doi.org/10.7326/0003-4819-150-10-200905190-00004</a></li>
 <li>Furuta, S., Nakagomi, D., Kobayashi, Y., Hiraguri, M., Sugiyama, T., Amano, K., Umibe, T., Kono, H., Kurasawa, K., Kita, Y., Matsumura, R., Kaneko, Y., Ninagawa, K., Hiromura, K., Kagami, S. I., Inaba, Y., Hanaoka, H., Ikeda, K., Nakajima, H., &amp; LoVAS Collaborators. (2021). Effect of reduced-dose vs high-dose glucocorticoids added to rituximab on remission induction in ANCA-associated vasculitis: A randomized clinical trial. <em>JAMA</em>, <em>325</em>(21), 2178–2187. <a href="https://doi.org/10.1001/jama.2021.6615">https://doi.org/10.1001/jama.2021.6615</a></li>
-<li>Geetha, D., Dua, A., Yue, H., Springer, J., Salvarani, C., Jayne, D., Merkel, P., &amp; ADVOCATE Study Group. (2024). Efficacy and safety of avacopan in patients with ANCA-associated vasculitis receiving rituximab in a randomised trial. <em>Annals of the Rheumatic Diseases</em>, <em>83</em>(2), 223–232. <a href="https://doi.org/10.1136/ard-2023-224816">https://doi.org/10.1136/ard-2023-224816</a></li>
+<li>Geetha, D., Dua, A., Yue, H., Springer, J., Salvarani, C., Jayne, D., Merkel, P., &amp; ADVOCATE Study Group. (2024). Efficacy and safety of avacopan in patients with ANCA-associated vasculitis receiving rituximab in a randomised trial [Expression of concern]. <em>Annals of the Rheumatic Diseases</em>, <em>83</em>(2), 223–232. <a href="https://doi.org/10.1136/ard-2023-224816">https://doi.org/10.1136/ard-2023-224816</a></li>
 <li>Guillevin, L., Lhote, F., Gayraud, M., Cohen, P., Jarrousse, B., Lortholary, O., Thibult, N., &amp; Casassus, P. (1996). Prognostic factors in polyarteritis nodosa and Churg-Strauss syndrome: A prospective study in 342 patients. <em>Medicine</em>, <em>75</em>(1), 17–28. <a href="https://doi.org/10.1097/00005792-199601000-00003">https://doi.org/10.1097/00005792-199601000-00003</a></li>
 <li>Guillevin, L., Pagnoux, C., Karras, A., Khouatra, C., Aumaître, O., Cohen, P., Maurier, F., Decaux, O., Ninet, J., Gobert, P., Quémeneur, T., Blanchard-Delaunay, C., Godmer, P., Puéchal, X., Carron, P. L., Hatron, P. Y., Limal, N., Hamidou, M., Ducret, M., ... French Vasculitis Study Group. (2014). Rituximab versus azathioprine for maintenance in ANCA-associated vasculitis. <em>New England Journal of Medicine</em>, <em>371</em>(19), 1771–1780. <a href="https://doi.org/10.1056/NEJMoa1404231">https://doi.org/10.1056/NEJMoa1404231</a></li>
 <li>Guillevin, L., Pagnoux, C., Seror, R., Mahr, A., Mouthon, L., Toumelin, P. L., &amp; French Vasculitis Study Group (FVSG). (2011). The Five-Factor Score revisited: Assessment of prognoses of systemic necrotizing vasculitides based on the French Vasculitis Study Group (FVSG) cohort. <em>Medicine</em>, <em>90</em>(1), 19–27. <a href="https://doi.org/10.1097/MD.0b013e318205a4c6">https://doi.org/10.1097/MD.0b013e318205a4c6</a></li>
