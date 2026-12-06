@@ -1,7 +1,7 @@
-# Hotels & landmarks layer and street search
+# Hotels, landmarks & more layer and street search
 
 ODbL data: © OpenStreetMap contributors, via the Geofabrik Philippines extract (the Transport layer's file).
-See `data/locator/SOURCES.md`, "Hotels & landmarks, and street search", for inclusion rules, counts and gaps.
+See `data/locator/SOURCES.md`, "Hotels, landmarks & more, and street search", for inclusion rules, counts and gaps.
 
 ```sh
 python3 -m venv work/landmarks/venv
@@ -21,4 +21,6 @@ Browser module: `assets/locator-places.js` (search suggestions under the search 
 "Places to stay nearby" card section). It talks to `locator.js` only through `RCMLocator.onLayers`, `setOverlayCredit`,
 `map()` and `nearPlace({x, y, label})`, which lists centers within 25 km of the chosen street or landmark, like Near me.
 Nothing is requested until the reader types three letters, turns the layer on, or taps the card button.
+Map groups (H places to stay, L landmarks, Rx pharmacies, B banks & ATMs, S supermarkets & markets, P parking) are
+checkboxes under the one Layers switch; only H and L start on.
 Remove the dated folders' predecessors only after the page no longer points at them.

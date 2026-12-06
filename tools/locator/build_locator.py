@@ -85,7 +85,7 @@ BOUNDARIES = ('Boundaries: <a href="https://github.com/faeldon/philippines-json-
 # Additional source rows: extend here without changing the card template.
 SOURCES_EXTRA = [
     {"name": "Transport: OpenStreetMap via Geofabrik", "url": "https://download.geofabrik.de/asia/philippines.html", "as_of": "2026-12-01", "note": "ODbL. Explicitly mapped stops only; proximity computed at build time. Coverage varies; no routes or schedules are confirmed."},
-    {"name": "Hotels, landmarks and street search: OpenStreetMap via Geofabrik", "url": "https://www.openstreetmap.org/copyright", "as_of": "2026-12-01", "note": "ODbL. Places to stay, landmarks and named streets as mapped in OpenStreetMap; coverage varies. Street search runs in your browser."},
+    {"name": "Hotels, landmarks & more, and street search: OpenStreetMap via Geofabrik", "url": "https://www.openstreetmap.org/copyright", "as_of": "2026-12-01", "note": "ODbL. Places to stay, landmarks, pharmacies, banks and ATMs, supermarkets and markets, parking and named streets as mapped in OpenStreetMap; coverage varies. Street search runs in your browser."},
     {"name": "DSWD NCR Citizen’s Charter 2025", "url": "https://ncr.dswd.gov.ph/wp-content/uploads/2026/01/FO-NCR-CITIZENS-CHARTER-2025-2nd-Edition.pdf", "checked": "2026-12-02", "note": "Partial NCR DSWD offices and Malasakit Centers; assistance does not establish dialysis availability."},
     {"name": "PCSO Annual Report 2025 directory", "url": "https://www.pcso.gov.ph/pcsofiles/transparency/02/Annual%20Report%202025%20%2820260901%29.pdf#page=148", "checked": "2026-12-02", "note": "Published branch coverage: Benguet only. Government directory facts; geocoding uses OpenStreetMap (ODbL)."},
     {"name": "PCSO Medical Assistance Program", "url": "https://www.pcso.gov.ph/ProgramsAndServices/CAD/MedicalAccessProgram.aspx", "note": "Program link only; call ahead for current requirements."},
@@ -322,7 +322,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
       </div></details>
     </div>
     </div>
-<div class="lc-layer-heading"><h2>Layers</h2><p class="lc-small">Add transport, places to stay and landmarks, travel-time or population context to the map. Turn layers on or off independently of your service filters.</p></div>
+<div class="lc-layer-heading"><h2>Layers</h2><p class="lc-small">Add transport, places to stay, landmarks and everyday services, travel-time or population context to the map. Turn layers on or off independently of your service filters.</p></div>
 <div class="lc-layers" id="lc-layers">
       <div id="lc-marker-layers"></div><div id="lc-kidney-layers"></div>
       <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>

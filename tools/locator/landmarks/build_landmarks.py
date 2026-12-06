@@ -33,13 +33,16 @@ OUT_ST = ROOT / "kidney-care/data/places"
 SOURCE = "https://download.geofabrik.de/asia/philippines-latest.osm.pbf"
 CELL = 0.25  # degrees; about 28 km. A city view needs 1-4 cells.
 
-# kind code -> label. The browser holds the same table (assets/locator-landmarks.js).
+# kind code -> label. The browser holds the same table (assets/locator-places.js).
 KINDS = {
     "h": "Hotel", "r": "Resort", "m": "Motel", "i": "Inn or guest house", "o": "Hostel", "a": "Serviced apartment",
     "s": "Mall", "c": "Church or place of worship", "u": "University or college", "g": "City or town hall",
-    "k": "Public market", "t": "Tourist attraction or museum", "p": "Park or plaza", "f": "Airport", "x": "Police station",
+    "t": "Tourist attraction or museum", "p": "Park or plaza", "f": "Airport", "x": "Police station",
+    "q": "Pharmacy", "b": "Bank", "y": "ATM", "e": "Supermarket or grocery", "k": "Public market", "z": "Parking",
 }
 LODGING = set("hrmioa")
+UNNAMED = {"y": "ATM", "z": "Parking"}  # kinds kept without a name; the label stands in
+NO_SEARCH = set("yz")                  # too many identical names to be useful in the search box
 STREET_TYPES = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential",
                 "living_street", "pedestrian", "service", "road"}
 SKIP_NAME = re.compile(r"(?i)^(unnamed|no name|none|n/?a|road|street|kalye|daan)$")
@@ -67,7 +70,24 @@ def kind(t):
                                              or t.get("aerodrome:type") in ("international", "public", "regional")):
         return "f"
     if amen == "police": return "x"
+    if amen == "pharmacy" or t.get("healthcare") == "pharmacy": return "q"
+    if amen == "bank": return "b"
+    if amen == "atm": return "y"
+    if t.get("shop") in ("supermarket", "grocery"): return "e"
+    if amen == "parking" and t.get("access") in (None, "yes", "public", "customers", "permissive") and t.get("parking") != "street_side":
+        return "z"
     return None
+
+
+def wheelchair(t, k):
+    """'y' yes, 'l' limited, 'n' no, '' unknown. Parking with marked disabled spaces counts as 'y'."""
+    v = t.get("wheelchair")
+    if v in ("yes", "designated"): return "y"
+    if v == "limited": return "l"
+    if v == "no": return "n"
+    cap = t.get("capacity:disabled", "")
+    if k == "z" and (cap == "yes" or cap.isdigit() and int(cap) > 0): return "y"
+    return ""
 
 
 def clean(s):
@@ -165,12 +185,16 @@ def snapshot(path):
 
 def extract(path):
     pois, ways = [], defaultdict(list)
-    keys = osmium.filter.KeyFilter("tourism", "amenity", "shop", "aeroway", "leisure", "historic", "highway", "place")
+    keys = osmium.filter.KeyFilter("tourism", "amenity", "shop", "aeroway", "leisure", "historic", "highway", "place", "healthcare")
     for o in osmium.FileProcessor(path).with_locations().with_filter(keys):
         t = o.tags
-        name = clean(t.get("name:en") if t.get("name:en") and not t.get("name") else t.get("name"))
-        if not name or len(name) < 3 or SKIP_NAME.match(name): continue
         if o.is_relation(): continue
+        name = clean(t.get("name:en") if t.get("name:en") and not t.get("name") else t.get("name"))
+        if not name or len(name) < 3 or SKIP_NAME.match(name):
+            k0 = kind(t) if not t.get("highway") else None
+            if k0 not in UNNAMED: continue
+            name = clean(t.get("brand") or t.get("operator") or "")
+            name = (name + " " + UNNAMED[k0]) if name and k0 == "y" and "atm" not in name.lower() else name or UNNAMED[k0]
         if o.is_way():
             pts = [(n.lon, n.lat) for n in o.nodes if n.location.valid()]
             if not pts: continue
@@ -186,18 +210,22 @@ def extract(path):
         else:
             continue
         k = kind(t)
-        if k: pois.append((k, name, lon, lat, phone(t) if k in LODGING else "", website(t) if k in LODGING else "",
-                           ("w" if o.is_way() else "n") + str(o.id)))
+        if k: pois.append((k, name, lon, lat, phone(t) if k in LODGING or k == "q" else "", website(t) if k in LODGING else "",
+                           wheelchair(t, k), ("w" if o.is_way() else "n") + str(o.id)))
     return pois, ways
 
 
 def dedupe_pois(pois):
-    """The same hotel is sometimes mapped as a node and as a building: keep one per kind+name within 150 m."""
+    """The same place is sometimes mapped as a node and as a building: keep one per type+name within 150 m
+    (30 m for ATMs, banks, pharmacies, shops and parking, where same-name neighbors are often real)."""
     seen, out = defaultdict(list), []
-    for p in sorted(pois, key=lambda p: (p[6][0] != "w", p[6])):  # prefer the mapped building
-        key = (p[0] in LODGING, fold(p[1]))
-        if any(haversine(p[2], p[3], q[2], q[3]) < 0.15 for q in seen[key]): continue
-        seen[key].append(p); out.append(p)
+    for p in sorted(pois, key=lambda p: (p[7][0] != "w", p[7])):  # prefer the mapped building
+        group = "lodging" if p[0] in LODGING else p[0] if p[0] in "qbyekz" else "landmark"
+        near = 0.03 if p[0] in "qbyekz" else 0.15
+        gx, gy = int(p[2] * 500), int(p[3] * 500)  # ~220 m cells
+        if any(haversine(p[2], p[3], q[2], q[3]) < near for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+               for q in seen[(group, fold(p[1]), gx + dx, gy + dy)]): continue
+        seen[(group, fold(p[1]), gx, gy)].append(p); out.append(p)
     return out
 
 
@@ -244,10 +272,10 @@ def main():
     cells = defaultdict(list)
     counts = Counter()
     named = []  # landmarks also go into the name index, so "SM Megamall" or a hotel name can be searched
-    for k, name, lon, lat, tel, web, _ in pois:
-        row = [k, name, round(lon, 5), round(lat, 5), admin.locality(lon, lat)]
-        named.append([name, row[4], row[2], row[3], k])
-        if tel or web: row += [tel, web]
+    for k, name, lon, lat, tel, web, wc, _ in pois:
+        row = [k, name, round(lon, 5), round(lat, 5), admin.locality(lon, lat), tel, web, wc]
+        if k not in NO_SEARCH: named.append([name, row[4], row[2], row[3], k])
+        while len(row) > 5 and not row[-1]: row.pop()  # drop empty trailing phone / website / wheelchair
         cells[f"{math.floor(lon / CELL)}_{math.floor(lat / CELL)}"].append(row)
         counts[k] += 1
     d = OUT_LM / day

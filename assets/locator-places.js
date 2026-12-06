@@ -10,9 +10,16 @@
   if (!conf) return;
   var KIND = {h: ["Hotel", "lodging"], r: ["Resort", "lodging"], m: ["Motel", "lodging"], i: ["Inn or guest house", "lodging"],
     o: ["Hostel", "lodging"], a: ["Serviced apartment", "lodging"], s: ["Mall", "landmark"], c: ["Church or place of worship", "landmark"],
-    u: ["University or college", "landmark"], g: ["City or town hall", "landmark"], k: ["Public market", "landmark"],
-    t: ["Tourist attraction or museum", "landmark"], p: ["Park or plaza", "landmark"], f: ["Airport", "landmark"], x: ["Police station", "landmark"]};
-  var GROUPS = {lodging: ["H", "Places to stay", "#8a4b0f"], landmark: ["L", "Landmarks", "#5b4a8a"]};
+    u: ["University or college", "landmark"], g: ["City or town hall", "landmark"],
+    t: ["Tourist attraction or museum", "landmark"], p: ["Park or plaza", "landmark"], f: ["Airport", "landmark"], x: ["Police station", "landmark"],
+    q: ["Pharmacy", "pharmacy"], b: ["Bank", "money"], y: ["ATM", "money"], e: ["Supermarket or grocery", "food"], k: ["Public market", "food"],
+    z: ["Parking", "parking"]};
+  // [map letter, legend label, color, on by default]. Colors keep white letters at 4.5:1 or better.
+  var GROUPS = {lodging: ["H", "Places to stay", "#8a4b0f", true], landmark: ["L", "Landmarks", "#5b4a8a", true],
+    pharmacy: ["Rx", "Pharmacies", "#0f6b4f", false], money: ["B", "Banks & ATMs", "#1f5f99", false],
+    food: ["S", "Supermarkets & markets", "#9a3412", false], parking: ["P", "Parking", "#475569", false]};
+  var shown = {}; Object.keys(GROUPS).forEach(function (g) { shown[g] = GROUPS[g][3]; });
+  var WHEEL = {y: "Wheelchair accessible (as mapped)", l: "Limited wheelchair access (as mapped)", n: "Not wheelchair accessible (as mapped)"};
   var reduce = matchMedia("(prefers-reduced-motion: reduce)");
   function epaper() { return document.documentElement.getAttribute("data-shade") === "epaper"; }
   function el(tag, text, cls) { var n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
@@ -147,7 +154,7 @@
   }
   function say(t) { if (status) status.textContent = t; }
   function credit() {
-    api.setOverlayCredit("places", on && manifest ? 'Hotels &amp; landmarks: <a href="https://download.geofabrik.de/asia/philippines.html" target="_blank" rel="noopener">OpenStreetMap via Geofabrik</a> (' + snapDate(manifest) + ')' : null);
+    api.setOverlayCredit("places", on && manifest ? 'Places: <a href="https://download.geofabrik.de/asia/philippines.html" target="_blank" rel="noopener">OpenStreetMap via Geofabrik</a> (' + snapDate(manifest) + ')' : null);
   }
   function cellsIn(b) {
     var c = manifest.cell, out = [];
@@ -158,7 +165,7 @@
   function toFeatures(rows) {
     return rows.map(function (r) {
       return {type: "Feature", geometry: {type: "Point", coordinates: [r[2], r[3]]},
-        properties: {k: r[0], g: KIND[r[0]] ? KIND[r[0]][1] : "landmark", n: r[1], l: r[4] || "", tel: r[5] || "", web: r[6] || ""}};
+        properties: {k: r[0], g: KIND[r[0]] ? KIND[r[0]][1] : "landmark", n: r[1], l: r[4] || "", tel: r[5] || "", web: r[6] || "", wc: r[7] || ""}};
     });
   }
   function refresh() {
@@ -169,23 +176,27 @@
     if (!want.length) { say("Places ready · OpenStreetMap, " + snapDate(manifest)); return; }
     say("Loading places…");
     Promise.all(want.map(function (k) { return get(conf.landmarksDir + k + ".json").then(function (rows) { if (!loaded[k]) { loaded[k] = 1; features = features.concat(toFeatures(rows)); } }); }))
-      .then(function () { if (!on) return; var s = map.getSource("landmarks"); if (s) s.setData({type: "FeatureCollection", features: features}); say("Places ready · OpenStreetMap, " + snapDate(manifest)); })
+      .then(function () { if (!on) return; paintData(); say("Places ready · OpenStreetMap, " + snapDate(manifest)); })
       .catch(function () { say("Some places could not load. Move the map to retry."); });
   }
   function color(g) { return epaper() ? "#222222" : GROUPS[g][2]; }
+  function visible() { return {type: "FeatureCollection", features: features.filter(function (f) { return shown[f.properties.g]; })}; }
+  function paintData() { var s = map && map.getSource("landmarks"); if (s) s.setData(visible()); }
+  function colorExpr() { var e = ["match", ["get", "g"]]; Object.keys(GROUPS).forEach(function (g) { e.push(g, color(g)); }); e.push(color("landmark")); return e; }
+  function letterExpr() { var e = ["match", ["get", "g"]]; Object.keys(GROUPS).forEach(function (g) { e.push(g, GROUPS[g][0]); }); e.push("L"); return e; }
   function layers() {
     if (!on || !manifest || !map || !map.getLayer("clusters") || map.getSource("landmarks")) return;
-    map.addSource("landmarks", {type: "geojson", data: {type: "FeatureCollection", features: features}, cluster: true, clusterMaxZoom: 14, clusterRadius: 40});
+    map.addSource("landmarks", {type: "geojson", data: visible(), cluster: true, clusterMaxZoom: 14, clusterRadius: 40});
     map.addLayer({id: "lm-clusters", type: "circle", source: "landmarks", minzoom: 11, filter: ["has", "point_count"],
       paint: {"circle-radius": 13, "circle-color": epaper() ? "#444444" : "#6b6f7b", "circle-opacity": 0.85, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2}}, "clusters");
     map.addLayer({id: "lm-cluster-count", type: "symbol", source: "landmarks", minzoom: 11, filter: ["has", "point_count"],
       layout: {"text-field": ["get", "point_count_abbreviated"], "text-size": 10, "text-font": [CFG.basemap && CFG.basemap.font || "Noto Sans Regular"], "text-allow-overlap": true},
       paint: {"text-color": "#ffffff"}}, "clusters");
     map.addLayer({id: "lm-points", type: "circle", source: "landmarks", minzoom: 11, filter: ["!", ["has", "point_count"]],
-      paint: {"circle-radius": 8, "circle-color": ["match", ["get", "g"], "lodging", color("lodging"), color("landmark")],
+      paint: {"circle-radius": 8, "circle-color": colorExpr(),
         "circle-stroke-color": "#ffffff", "circle-stroke-width": 2}}, "clusters");
     map.addLayer({id: "lm-labels", type: "symbol", source: "landmarks", minzoom: 11, filter: ["!", ["has", "point_count"]],
-      layout: {"text-field": ["match", ["get", "g"], "lodging", "H", "L"], "text-size": 10, "text-font": [CFG.basemap && CFG.basemap.font || "Noto Sans Regular"], "text-allow-overlap": true},
+      layout: {"text-field": letterExpr(), "text-size": 9, "text-font": [CFG.basemap && CFG.basemap.font || "Noto Sans Regular"], "text-allow-overlap": true},
       paint: {"text-color": "#ffffff"}}, "clusters");
     credit();
   }
@@ -198,6 +209,7 @@
   function popupContent(p) {
     var box = el("div", "", "lc-place-pop"), kind = KIND[p.k] ? KIND[p.k][0] : "Place";
     box.append(el("b", p.n), el("p", kind + (p.l ? " · " + p.l : ""), "lc-small"));
+    if (p.wc && WHEEL[p.wc]) box.appendChild(el("p", WHEEL[p.wc]));
     if (p.tel) { var a = el("a", "Call " + p.tel); a.href = "tel:" + p.tel.replace(/[^+0-9]/g, ""); box.appendChild(el("p")).appendChild(a); }
     if (p.web) { var w = el("a", "Website"); w.href = p.web; w.target = "_blank"; w.rel = "noopener nofollow"; box.appendChild(el("p")).appendChild(w); }
     box.appendChild(el("p", "From OpenStreetMap. Confirm details, rates and accessibility directly.", "lc-small"));
@@ -206,16 +218,19 @@
   function initToggle() {
     var slot = document.getElementById("lc-places-layers");
     if (!slot || document.getElementById("lc-places-toggle")) return;
-    toggle = el("button", "Hotels & landmarks", "lc-chip"); toggle.id = "lc-places-toggle"; toggle.type = "button";
+    toggle = el("button", "Hotels, landmarks & more", "lc-chip"); toggle.id = "lc-places-toggle"; toggle.type = "button";
     toggle.setAttribute("role", "switch"); toggle.setAttribute("aria-checked", "false"); toggle.setAttribute("aria-controls", "lc-places-options");
     var options = el("div"); options.id = "lc-places-options"; options.hidden = true;
-    var legend = el("div", "", "lc-transport-legend"); legend.setAttribute("aria-label", "Hotels and landmarks legend");
+    var legend = el("fieldset", "", "lc-places-groups"); legend.appendChild(el("legend", "Show on the map", "lc-vh"));
     Object.keys(GROUPS).forEach(function (g) {
-      var row = el("span"), icon = el("i", GROUPS[g][0]); icon.style.background = GROUPS[g][2]; icon.setAttribute("aria-hidden", "true");
-      row.append(icon, document.createTextNode(GROUPS[g][1])); legend.appendChild(row);
+      var row = el("label"), box = el("input"), icon = el("i", GROUPS[g][0]);
+      box.type = "checkbox"; box.checked = shown[g]; box.value = g;
+      icon.style.background = GROUPS[g][2]; icon.setAttribute("aria-hidden", "true");
+      box.addEventListener("change", function () { shown[g] = box.checked; paintData(); });
+      row.append(box, icon, document.createTextNode(GROUPS[g][1])); legend.appendChild(row);
     });
     status = el("p", "", "lc-small"); status.setAttribute("role", "status");
-    options.append(legend, el("p", "Hotels, inns, resorts and serviced apartments, plus malls, churches, town halls, markets, schools, parks, airports and police stations from OpenStreetMap. Pins at zoom 11+. Coverage varies; a missing place does not mean there is none. Call to confirm rates and accessibility.", "lc-pop-note"), status);
+    options.append(legend, el("p", "From OpenStreetMap: places to stay; landmarks (malls, churches, town halls, schools, parks, airports, police); pharmacies; banks and ATMs; supermarkets and public markets; parking. Pins at zoom 11+. Wheelchair access shows only where mappers recorded it. Coverage varies; a missing place does not mean there is none. Call to confirm details.", "lc-pop-note"), status);
     var wrapper = el("div", "", "lc-layer"); wrapper.append(toggle, options); slot.appendChild(wrapper);
     toggle.addEventListener("click", function () {
       on = !on; toggle.setAttribute("aria-checked", String(on)); options.hidden = !on;
@@ -228,7 +243,7 @@
   }
   new MutationObserver(function () {
     if (!map) return;
-    if (map.getLayer("lm-points")) map.setPaintProperty("lm-points", "circle-color", ["match", ["get", "g"], "lodging", color("lodging"), color("landmark")]);
+    if (map.getLayer("lm-points")) map.setPaintProperty("lm-points", "circle-color", colorExpr());
     if (map.getLayer("place-pin")) map.setPaintProperty("place-pin", "circle-color", epaper() ? "#000000" : "#c2410c");
   }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-shade"]});
   api.onLayers(function (m) {
