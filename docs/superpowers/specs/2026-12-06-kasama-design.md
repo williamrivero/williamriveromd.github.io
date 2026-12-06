@@ -112,6 +112,8 @@ Each chapter has a title card, one main task, and a closing line. "What you just
 
 On by default after the first tap, with a visible mute control (Dr. Rivero asked for sound in Palengke Plate; a narrative game needs it more). Generated in the browser with Web Audio, no audio files: soft room tone, the dialysis machine's hum and a gentle alarm chime, footsteps, a glass, a short musical motif that is thin in the present and full in the flashbacks. Muted for reduced-motion users only if they choose; never required to follow the story.
 
+Sound effects (Dr. Rivero asked for them explicitly, December 6, 2026): every task and every scene change has its own effect, 26 in all (a sip, a pour, pills rattling, a lid, the scale, chopping and sizzling, the jeepney engine, coins, a door, the machine's hum and chime, a clock tick, pencil on paper, the call bell, footsteps, dawn birds, a phone buzz, water filling a bottle), plus a tap on every Continue and a page sound on every chapter card. The list is fixed in the build plan.
+
 ## Pictures: simple moving illustrations
 
 Dr. Rivero shared a recording of the model's animated artwork (December 6, 2026) and asked for "simple moving illustrations in game." What that recording shows, and what Kasama takes from it as technique:
