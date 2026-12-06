@@ -16,6 +16,7 @@ _retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2])
 from tools.asset_retention import prune_asset
 from external_calculators import load_external_calculators
 from html import escape
+from build_calc_landing import compose
 
 import hashlib
 import re
@@ -93,7 +94,7 @@ def main():
     t = SRC.read_text(encoding="utf-8")
     urls = fingerprint()
     if MARK in t:
-        new = refresh(synchronize(t), urls)
+        new = compose(refresh(synchronize(t), urls))
         if new != t:
             OUT.write_text(new, encoding="utf-8")
         print(f"calculators.html: {'updated' if new != t else 'unchanged'}")
