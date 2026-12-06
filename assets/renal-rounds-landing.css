@@ -9,8 +9,8 @@ html body.rr-landing .rr-hero.hero h1{font-size:clamp(72px,8vw,112px)!important;
 
 /* Keep the large title within its own column, including shared title styling. */
 .rr-landing .rl-copy{min-width:0;container-type:inline-size}
-html body.rr-landing .rr-hero.hero h1{white-space:normal!important;max-width:100%!important;font-size:clamp(48px,18cqi,112px)!important;line-height:1.02!important}
-html body.rr-landing .rr-hero.hero h1 .rl-title-word{display:block;white-space:nowrap}
+html body.rr-landing .rr-hero.hero h1{white-space:nowrap!important;max-width:100%!important;font-size:clamp(48px,18cqi,112px)!important;line-height:1.02!important}
+html body.rr-landing .rr-hero.hero h1 .rl-title-word{display:inline;white-space:nowrap}
 @media(max-width:1000px){.rr-landing .rr-hero>.in{grid-template-columns:1fr;gap:32px}.rr-landing .rl-copy{max-width:680px}.rr-landing .rl-board{width:100%;box-sizing:border-box}.rr-landing .rl-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.rr-landing .rl-facts{grid-template-columns:1fr}.rr-landing .rl-path{flex-wrap:wrap}}
 
@@ -20,6 +20,6 @@ html body.rr-landing .rr-hero.hero h1{font-family:Inter,system-ui,sans-serif!imp
 html body.rr-landing .rr-hero.hero h1 em.rl-title-word{font:inherit!important;background:linear-gradient(100deg,#f2ce89,#a1d9ce)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent;padding:0;width:max-content;max-width:100%}
 html body.rr-landing .rr-hero.hero h1::after{display:none!important}
 .rr-landing .rl-copy>.rl-eyebrow{display:block;margin-bottom:22px}
-@media(max-width:760px){body.rr-landing{--rr-title-size:44px}}
+@media(max-width:760px){body.rr-landing{--rr-title-size:min(44px,14cqi)}}
 @media print,(forced-colors:active){html body.rr-landing .rr-hero.hero h1,html body.rr-landing .rr-hero.hero h1 em.rl-title-word{background:none!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}}
 html[data-shade=epaper] body.rr-landing .rr-hero.hero h1,html[data-shade=epaper] body.rr-landing .rr-hero.hero h1 em.rl-title-word{background:none!important;color:#111!important;-webkit-text-fill-color:#111!important}
