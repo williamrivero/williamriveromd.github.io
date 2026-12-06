@@ -10,6 +10,8 @@ Who it is for: care partners and families first; Renal Care Academy learners (nu
 
 ## Goals
 
+- **The feeling to aim for (Dr. Rivero, December 6, 2026):** a player should come away saying of Kasama what Apple's editors said of the model, but about kidney patients: heartbreaking yet hopeful, artfully made, and it helped them better understand how complex it is to live with kidney failure, and what it takes from the people who care for them. Every writing, drawing, sound and animation choice is judged against that sentence. Craft matters as much as content; restraint over melodrama.
+
 - The player finishes understanding, by feel, four things: (1) thirst on a fluid limit is physical, not weak will; (2) kidney failure and dialysis can cloud thinking and memory; (3) the hours after hemodialysis can be spent, not free; (4) a care partner carries a second, mostly invisible workload.
 - Each felt experience is then named and explained in plain language, with its physiology and one practical thing that helps, and a link to the matching guide.
 - End hopeful: small adjustments, teamwork with the dialysis unit, and the relationship holding.

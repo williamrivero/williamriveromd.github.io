@@ -23,7 +23,7 @@ expected.forEach((e, i) => {
   const ch = story.chapters[i];
   assert.deepStrictEqual([ch.id, ch.title, ch.sub, ch.player], e);
   assert.strictEqual(ch.n, i + 1);
-  assert.ok(ch.beats.length >= 6 && ch.beats.length <= 12, ch.id + ' has ' + ch.beats.length + ' beats');
+  assert.ok(ch.beats.length >= 6 && ch.beats.length <= 16, ch.id + ' has ' + ch.beats.length + ' beats');
   assert.ok(ch.beats.some(b => b.type === 'task'), ch.id + ' has a task');
 });
 

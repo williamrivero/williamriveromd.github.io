@@ -98,11 +98,15 @@
         L('dawn','narrator','Liza is up before the birds. Her child sleeps on.'),
         T('bottle','mark','now','Fill the bottle. Mark the day. Sort the pills.','You fill the bottle and mark where each part of the day ends. You sort the pills into the box. Everything works. There is just a lot of it.','The box is full. The bottle looks small.','water'),
         L('bottle','liza','It looks small to me too.'),
+        L('bottle','narrator','Later she will slide it out of her mother\'s reach. She practices doing it gently. There is no gentle way.'),
+        L('scale','narrator','At the scale she reads the dial and writes it down. She says, "Hm."'),
+        L('scale','narrator','She means: I am scared. It comes out sounding like a grade.'),
         L('pile','narrator','Then the rest arrives.','buzz'),
         T('pile','pile','now','Handle what comes in.','Things keep arriving: a fare to find, a message from work, your child\'s baon to pack, the scale log to fill in. They arrive faster than you can clear them. Then some are set down for you.','Some things are set down. Not all of them. Enough.','coins'),
         L('waiting','narrator','Outside the unit, four hours are just four hours.'),
         T('waiting','wait','now','Wait outside the unit. Do the crossword.','You fill in the crossword. The letters stay where you put them.','Every word fits. It is not a victory. It is a quiet hour.','pencil'),
         L('waiting','liza','Nay knew this one. She always did.'),
+        L('waiting','narrator','Through the glass she can see the chair, and the back of a gray head. Her mother, who taught half this town to spell.'),
         L('waiting','narrator','Liza does not know how to say this out loud. So she waits.')
       ]},
       {id:'bukas',n:10,title:'Bukas',sub:'Tomorrow',player:'liza',beats:[
