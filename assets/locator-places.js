@@ -346,7 +346,7 @@
     return fetch(url, {referrerPolicy: "no-referrer", credentials: "omit"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
   function fillWeather(slot) {
-    slot.hidden = false; slot.replaceChildren(el("h3", "Weather at this center"));
+    slot.hidden = false; var wh = el("h3"); wh.innerHTML = '<span aria-hidden="true">☀</span> Weather at this center'; slot.replaceChildren(wh);
     if (card.x == null || card.y == null) { slot.appendChild(el("p", "No map location for this center yet.", "lc-small")); return; }
     var w = weather[card.id];
     if (!w) {

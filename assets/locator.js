@@ -1551,7 +1551,9 @@
       (opts.paintFirst ? [] : c._optional || []).filter(function(record) { return state[record._type] && (c._type ? state[c._type] : state.hd || c.z); }).forEach(function(record) { el.card.insertAdjacentHTML("beforeend", '<section class="lc-grp">' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace('id="lc-cn"', '') + '</section>'); });
       // Transport layer: card extension; data is requested only after opt-in.
       // Put asynchronous viewports after all stable content and before provenance.
-      el.card.insertAdjacentHTML("beforeend", (faEnabled ? '<div class="lc-fa-slot"></div>' : '') + '<div class="lc-grp lc-transport-card"></div>' + (CFG.places ? '<div class="lc-grp lc-lodging-card"></div><div class="lc-grp lc-weather-card"></div>' : ''));
+      el.card.insertAdjacentHTML("beforeend", (faEnabled ? '<div class="lc-fa-slot"></div>' : '') + '<div class="lc-grp lc-transport-card"></div>' + (CFG.places ? '<div class="lc-grp lc-lodging-card"></div>' : ''));
+      // Weather sits above "Near this center" (William, Dec 7 2026); without that slot it goes last.
+      if (CFG.places) { var nearSlot = el.card.querySelector(".lc-expanded-context"); if (nearSlot) nearSlot.insertAdjacentHTML("beforebegin", '<div class="lc-grp lc-weather-card"></div>'); else el.card.insertAdjacentHTML("beforeend", '<div class="lc-grp lc-weather-card"></div>'); }
       el.card.insertAdjacentHTML("beforeend", expandedControls());
       var template = document.createElement("template");
       template.innerHTML = el.card.innerHTML;
