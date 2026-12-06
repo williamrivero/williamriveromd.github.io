@@ -6,3 +6,7 @@
 @media(prefers-reduced-motion:reduce){.al-stage{transform:none}.al-progress{display:none}}
 html[data-shade="epaper"] .al-hero,html[data-shade="epaper"] .al-counts{background:white;color:#111}html[data-shade="epaper"] :is(.al-hero,.al-counts) :is(h1,h1 span,h2,p,a,button,span,small){color:#111}html[data-shade="epaper"] :is(.al-stage,.al-selector,.al-count,.al-controls button){border-color:#555;box-shadow:none;transform:none}html[data-shade="epaper"] .al-progress{display:none}
 @media print{.al-controls,.al-progress{display:none}.al-stage{transform:none;box-shadow:none}.al-hero,.al-counts{break-inside:avoid}}
+
+/* Match the Finder composition: the second hero line carries the title gradient. */
+.al-hero h1 span{background:linear-gradient(100deg,#b9e5d7,#75c9c8 48%,#edcb79);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media (forced-colors:active){.al-hero h1 span{background:none;-webkit-text-fill-color:currentColor}}

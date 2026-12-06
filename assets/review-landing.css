@@ -19,3 +19,7 @@ html[data-shade=epaper] .rl-hero,html[data-shade=epaper] .rl-scenarios{backgroun
 @media(prefers-reduced-motion:reduce),(hover:none){.rl-sheet>.rl-particles{display:none!important}.rl-sheet.rl-dissolving>:not(.rl-particles){opacity:1!important}}
 html[data-shade=epaper] .rl-sheet>.rl-particles{display:none!important}
 @media print{.rl-sheet>.rl-particles{display:none!important}.rl-sheet.rl-dissolving{background:#112335;border-color:#9edbd539}.rl-sheet.rl-dissolving>:not(.rl-particles){opacity:1!important}}
+
+/* Match the Finder composition: the second hero line carries the title gradient. */
+.rl-hero h1 span{background:linear-gradient(100deg,#b9e5d7,#75c9c8 48%,#edcb79);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media (forced-colors:active){.rl-hero h1 span{background:none;-webkit-text-fill-color:currentColor}}
