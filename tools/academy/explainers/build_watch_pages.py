@@ -60,6 +60,13 @@ VIDEOS = [
              "judging any study, recording your own verdict before you read ours and comparing the two, the visual "
              "abstract, the order every appraisal follows, the reading tools, and the guides each study changed. Free.",
      "tool": "/journal-club/", "tool_label": "Open the Journal Club", "script": "journal-club"},
+    {"name": "renal-rounds", "video": "/videos/clinical-reasoning/renal-rounds-explainer.mp4",
+     "poster": "videos/clinical-reasoning/renal-rounds-explainer.jpg",
+     "title": "How to use Renal Rounds: a cartoon explainer",
+     "desc": "A walkthrough of the clinician case discussions: the four care settings, finding a case with search and "
+             "filters, and working through one case: the presentation, the evidence, a question, Check my reasoning, "
+             "the new clinical developments, and the discussion, algorithm, handover and references. All cases are fictional. Free.",
+     "tool": "/clinical-reasoning/", "tool_label": "Open Renal Rounds", "script": "renal-rounds"},
     {"name": "guides", "video": "/videos/guides/guides-explainer.mp4",
      "poster": "videos/guides/guides-explainer.jpg",
      "title": "How to use the Guides: a cartoon explainer",
@@ -200,7 +207,7 @@ def transcript(v: dict) -> str:
 # Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
     ("Finding kidney care", "Using service filters, map layers, facility details and favorites.", ["kidney-care"]),
-    ("Guides, the Journal Club, Physiology and the Atlas", "Finding a guide, appraising a new study with us, moving through the Normal Kidney Physiology course, and finding your way around the Nephrology Visual Atlas.", ["guides", "journal-club", "physiology", "atlas"]),
+    ("Guides, the Journal Club, Renal Rounds, Physiology and the Atlas", "Finding a guide, appraising a new study with us, working through a case in Renal Rounds, moving through the Normal Kidney Physiology course, and finding your way around the Nephrology Visual Atlas.", ["guides", "journal-club", "renal-rounds", "physiology", "atlas"]),
     ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools", "custom-curriculum"]),
     ("Emergency Readiness", "A tour of the section, Paratus, the Megacode Practice Lab's monitor display and the Disaster Drills.",
      ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),
@@ -539,6 +546,7 @@ SHARE = {
     "atlas": ("Look up any kidney topic in 212 illustrated plates, with plain-words explanations and teaching points.", "patients, students and clinicians"),
     "physiology": ("Learn how the healthy kidney keeps the body in balance, in 13 free modules where you predict, then check.", "clinicians and students"),
     "journal-club": ("Judge a new kidney study for yourself: record your verdict before you read ours, then see how far to trust it.", "clinicians"),
+    "renal-rounds": ("Practice the decisions of nephrology rounds on twelve fictional cases: commit to an answer, then compare your reasoning. A 90-second video for clinicians.", None),
     "guides": ("Find a plain-language kidney guide in English, Tagalog, Cebuano or Kapampangan, with definitions you can tap.", "patients and families"),
     "handouts": ("Find a printable handout to fill in and bring to every visit, from Filipino-kitchen food guides to emergency plans.", None),
     "epo-injection": ("Learn how to inject EPO safely at home, from the blood pressure check to cold storage and when to call your team.", None),

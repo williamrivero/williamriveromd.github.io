@@ -1,0 +1,272 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Renal Rounds explainer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1280px;height:720px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#1F3864;background:#fff}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:linear-gradient(180deg,#F1F2FB 0%,#FAFAFE 55%,#FDFDFE 100%)}
+#floor{position:absolute;left:0;right:0;top:640px;bottom:0;background:#F2F3F6}
+.blob{position:absolute;border-radius:50%;background:#A9BBD0;opacity:.2}
+#wm{position:absolute;right:16px;top:13px;background:#6F7FA6;color:#fff;font-size:19px;padding:3px 9px;border-radius:2px;letter-spacing:.2px;z-index:9}
+#guide{position:absolute;left:0;top:0;width:460px;height:720px}
+.panel{position:absolute;left:420px;top:92px;width:812px;background:#fff;border:1.5px solid #DFE4EE;border-radius:14px;overflow:hidden;box-shadow:0 6px 22px rgba(31,56,100,.07);opacity:0}
+.bar{height:34px;background:#1F3864;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;padding-left:14px;gap:7px}
+.bar i{width:9px;height:9px;border-radius:50%;display:inline-block}.bar span{margin-left:14px}
+.body{padding:20px 26px 24px}
+h2{font-size:21px;font-weight:750;color:#1F3864;margin-bottom:6px}
+.sub{font-size:14.5px;color:#4B5B78;line-height:1.45}
+.kick{font-size:11.5px;font-weight:750;letter-spacing:1.3px;color:#1A6B72;text-transform:uppercase;margin-bottom:8px}
+[data-a]{opacity:0}
+.hl{transition:none}
+.chip{display:inline-block;border:1.4px solid #D5DCE8;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;color:#1F3864;background:#fff;margin:0 8px 8px 0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.tile{border:1.6px solid #DFE4EE;border-radius:12px;padding:16px 14px 14px;background:#fff}
+.tile b{display:block;font-size:44px;font-weight:800;line-height:1;color:#1A6B72}
+.tile em{display:block;font-style:normal;font-size:14.5px;font-weight:700;margin-top:8px;min-height:38px}
+.tile small{font-size:12px;color:#1A6B72;font-weight:650}
+.frow{display:flex;gap:10px;margin:12px 0 10px}
+.fld{flex:1;border:1.4px solid #D5DCE8;border-radius:9px;padding:8px 11px;font-size:12.5px;color:#4B5B78;background:#fff}
+.fld b{display:block;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#7B88A0;margin-bottom:2px}
+.fld span{font-weight:650;color:#1F3864}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.card{border:1.4px solid #DFE4EE;border-radius:9px;padding:8px 10px;height:58px;background:#fff}
+.card u{text-decoration:none;display:block;font-size:10.5px;font-weight:750;color:#1A6B72;line-height:1.2;height:26px}
+.card s{display:block;height:5px;border-radius:3px;background:#E6EAF1;margin-top:5px;width:85%}
+.card s+s{width:55%}
+.vals{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:14px 0}
+.val{border:1.4px solid #DFE4EE;border-radius:10px;padding:9px 10px}
+.val b{display:block;font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#7B88A0}
+.val span{display:block;font-size:19px;font-weight:800;color:#1F3864;margin-top:2px}
+.val small{font-size:10.5px;color:#4B5B78}
+.ask{border-left:4px solid #C55A11;background:#FDF4EC;border-radius:8px;padding:10px 14px;font-size:14.5px;font-weight:650;color:#7A3A0C}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+th{text-align:left;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:#7B88A0;padding:6px 10px;border-bottom:1.6px solid #DFE4EE}
+td{padding:9px 10px;border-bottom:1px solid #EDF0F5;color:#2B3A57}td:first-child{font-weight:700;color:#1F3864;width:215px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1.6px solid #DFE4EE;border-radius:10px;padding:10px 13px;font-size:13.5px;line-height:1.35;color:#2B3A57;margin-top:9px;background:#fff}
+.opt i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #9AA7BD;margin-top:1px;position:relative}
+.opt.on{border-color:#4B3280;background:#F3F0FA}.opt.on i{border-color:#4B3280}.opt.on i:after{content:"";position:absolute;inset:3px;border-radius:50%;background:#4B3280}
+.btn{display:inline-block;background:#4B3280;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:9px 18px;margin-top:13px}
+.btn.ghost{background:#fff;color:#1F3864;border:1.5px solid #C9D2E0}
+.why{border:1.4px solid #DFE4EE;border-radius:10px;padding:10px 13px;margin-top:9px;font-size:13px;line-height:1.4;color:#2B3A57}
+.why b{display:block;color:#1F3864;font-size:13px;margin-bottom:3px}
+.why.best{border-color:#2E6B3E;background:#EFF7F1}
+.steps{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}
+.step{border:1.5px solid #D5DCE8;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;color:#1F3864;background:#fff}
+.step.done{background:#1A6B72;border-color:#1A6B72;color:#fff}
+.dev{border:1.6px solid #DFE4EE;border-radius:12px;padding:14px 16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.inc{border:1.6px solid #DFE4EE;border-radius:12px;padding:14px;font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:11px;height:66px}
+.inc svg{flex:none;width:30px;height:30px;stroke:#1A6B72;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.res{display:flex;align-items:center;gap:12px;border:1.5px solid #DFE4EE;border-radius:10px;padding:11px 14px;margin-top:9px;font-size:13.5px;color:#2B3A57}
+.res b{background:#E3F1F1;color:#1A6B72;border-radius:6px;padding:3px 8px;font-size:11px;letter-spacing:.5px;text-transform:uppercase;flex:none}
+.res strong{color:#1F3864;flex:none}
+#cap{position:absolute;left:50%;top:668px;transform:translate(-50%,-50%);background:#2F3A52;color:#fff;font-size:21.5px;font-weight:650;line-height:1.3;padding:8px 18px;border-radius:9px;text-align:center;max-width:1010px;white-space:pre-line;opacity:0;z-index:8}
+.hero{background:linear-gradient(120deg,#ECEAF7 0%,#E9F1F1 60%,#F3F1E6 100%);border:none}
+.hero h1{font-size:62px;font-weight:800;letter-spacing:-1.2px;color:#1F3864;line-height:1.05}
+.hero .pdr{font-size:27px;font-weight:750;color:#1A6B72;margin:12px 0 16px}
+.hero .pdr span{display:inline-block;margin-right:10px}
+</style></head><body><div id="stage">
+<div class="blob" style="left:770px;top:40px;width:330px;height:300px"></div>
+<div class="blob" style="left:900px;top:30px;width:260px;height:250px"></div>
+<div class="blob" style="left:1010px;top:36px;width:170px;height:170px"></div>
+<div id="floor"></div><div id="wm">© renalcarematters.com</div>
+
+<svg id="guide" viewBox="0 0 460 720">
+ <ellipse cx="210" cy="640" rx="120" ry="14" fill="#D9DCE2"/>
+ <g id="gbody">
+  <path d="M290 398 L352 420" stroke="#1A6B72" stroke-width="38" stroke-linecap="round"/>
+  <g id="arm"><path d="M350 416 L402 376" stroke="#C68655" stroke-width="24" stroke-linecap="round"/><circle cx="405" cy="372" r="18" fill="#C68655"/></g>
+  <path d="M135 372 H260 Q305 380 305 430 V560 Q305 620 245 620 H165 Q105 620 96 560 Q80 470 100 410 Q110 376 135 372Z" fill="#1A6B72"/>
+  <path d="M176 372 L210 418 L244 372Z" fill="#155860"/>
+  <rect x="190" y="340" width="40" height="42" rx="6" fill="#C68655"/>
+  <path d="M158 384 V440 Q158 480 190 482" stroke="#2A3A5E" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="194" cy="482" r="10" fill="#8FA3C4"/>
+  <rect x="240" y="436" width="42" height="25" rx="5" fill="#fff"/><path d="M247 445 H275 M247 453 H267" stroke="#1A6B72" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="117" cy="557" r="17" fill="#C68655"/>
+  <g id="head">
+   <circle cx="213" cy="174" r="31" fill="#231815"/>
+   <circle cx="128" cy="286" r="12" fill="#C68655"/><circle cx="290" cy="286" r="12" fill="#C68655"/>
+   <circle cx="210" cy="284" r="80" fill="#C68655"/>
+   <path d="M124 276 Q122 196 210 192 Q298 196 296 276 Q262 232 210 230 Q158 232 124 276Z" fill="#231815"/>
+   <path d="M166 254 Q180 246 194 252 M226 252 Q240 246 254 254" stroke="#231815" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+   <g id="eyes"><ellipse cx="180" cy="280" rx="10" ry="12.5" fill="#231815"/><ellipse cx="240" cy="280" rx="10" ry="12.5" fill="#231815"/><circle cx="183" cy="274" r="3" fill="#fff"/><circle cx="243" cy="274" r="3" fill="#fff"/></g>
+   <circle cx="162" cy="308" r="12" fill="#E2836F" opacity=".5"/><circle cx="256" cy="308" r="12" fill="#E2836F" opacity=".5"/>
+   <path id="smile" d="M192 322 Q210 338 228 322" stroke="#7A2A22" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <g id="talk"><ellipse id="mo" cx="210" cy="328" rx="13" ry="11" fill="#7A2A22"/><ellipse id="tg" cx="210" cy="334" rx="8" ry="4.5" fill="#D9685C"/></g>
+  </g>
+ </g>
+</svg>
+
+<!-- P0 hero -->
+<div class="panel hero" data-s="0,11"><div class="body" style="padding:34px 40px 30px">
+ <img src="logo.svg" style="height:46px;margin-bottom:22px" data-a="0.3">
+ <div class="kick" data-a="0.7">Deliberate practice for nephrology rounds</div>
+ <h1 data-a="1.0">Renal Rounds</h1>
+ <div class="pdr"><span data-a="5.9">Pause.</span><span data-a="6.7">Decide.</span><span data-a="7.5">Reconsider.</span></div>
+ <div><span class="chip" data-a="2.4">12 cases</span><span class="chip" data-a="2.7">Four care settings</span><span class="chip" data-a="3.0">Nephrologists · Trainees · GPs &amp; internists</span></div>
+</div></div>
+
+<!-- P1 settings -->
+<div class="panel" data-s="11,22"><div class="bar"><i style="background:#F29CA3"></i><i style="background:#F3D27A"></i><i style="background:#9ED6B4"></i><span>renalcarematters.com/clinical-reasoning</span></div><div class="body">
+ <h2 data-a="11.4">Start where you see the patient.</h2><div class="sub" data-a="11.8">12 cases across four settings</div>
+ <div class="tiles">
+  <div class="tile" data-a="12.4" data-h="17.2,18.3"><b data-n="3">3</b><em>Hemodialysis center</em><small>Explore cases →</small></div>
+  <div class="tile" data-a="12.8" data-h="18.3,19.5"><b data-n="6">6</b><em>Ward consultations</em><small>Explore cases →</small></div>
+  <div class="tile" data-a="13.2" data-h="19.5,20.7"><b data-n="2">2</b><em>Transplant &amp; PD</em><small>Explore cases →</small></div>
+  <div class="tile" data-a="13.6" data-h="20.7,21.8"><b data-n="1">1</b><em>Transitional care</em><small>Explore cases →</small></div>
+ </div>
+</div></div>
+
+<!-- P2 finder -->
+<div class="panel" data-s="22,38"><div class="bar"><i style="background:#F29CA3"></i><i style="background:#F3D27A"></i><i style="background:#9ED6B4"></i><span>Choose a case</span></div><div class="body">
+ <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 data-a="22.4">Find your next case</h2><div class="sub" data-a="22.8" style="font-weight:700;color:#1A6B72" id="count">12 cases</div></div>
+ <div class="frow" data-a="22.8">
+  <div class="fld" data-h="23.6,24.6"><b>Search</b><span style="color:#9AA7BD;font-weight:500">Search cases</span></div>
+  <div class="fld" id="fset" data-h="24.6,25.6"><b>Care setting</b><span id="fsetv">All settings</span></div>
+  <div class="fld" data-h="25.6,26.6"><b>Presenting problem</b><span>All problems</span></div>
+  <div class="fld" data-h="26.6,27.6"><b>Suggested audience</b><span>All clinicians</span></div>
+ </div>
+ <div class="grid" data-a="23.2" id="grid">
+  <div class="card w" id="los"><u>AKI &amp; medication stewardship</u><s></s><s></s></div>
+  <div class="card"><u>Hemodialysis &amp; volume</u><s></s><s></s></div>
+  <div class="card w"><u>Glomerular disease &amp; infection</u><s></s><s></s></div>
+  <div class="card w"><u>Sodium &amp; water</u><s></s><s></s></div>
+  <div class="card"><u>Dialysis emergencies &amp; access</u><s></s><s></s></div>
+  <div class="card w"><u>Kidney failure &amp; acute deterioration</u><s></s><s></s></div>
+  <div class="card"><u>Hemodialysis &amp; infection</u><s></s><s></s></div>
+  <div class="card"><u>Kidney transplant &amp; rejection</u><s></s><s></s></div>
+  <div class="card"><u>Peritoneal dialysis &amp; peritonitis</u><s></s><s></s></div>
+  <div class="card"><u>Transitional nephrology</u><s></s><s></s></div>
+  <div class="card w"><u>Clinical nutrition &amp; CKD</u><s></s><s></s></div>
+  <div class="card w"><u>Cardiorenal &amp; infection</u><s></s><s></s></div>
+ </div>
+ <div class="dev" id="lost" style="margin-top:12px;padding:10px 14px;opacity:0"><div class="kick" style="margin-bottom:3px">AKI &amp; medication stewardship</div><div style="font-size:15.5px;font-weight:750">AKI after a prescription change: the drug, the illness, or both?</div></div>
+</div></div>
+
+<!-- P3 presentation -->
+<div class="panel" data-s="38,45"><div class="bar"><i style="background:#F29CA3"></i><i style="background:#F3D27A"></i><i style="background:#9ED6B4"></i><span>Initial presentation · 1</span></div><div class="body">
+ <h2 data-a="38.4">The patient on rounds</h2>
+ <div class="sub" data-a="38.9">A 59-year-old woman with type 2 diabetes, albuminuric CKD and heart failure (EF 35%), admitted after three days of watery diarrhea and poor intake.</div>
+ <div class="vals">
+  <div class="val" data-a="40.0"><b>Blood pressure</b><span>96/58</span><small>mmHg</small></div>
+  <div class="val" data-a="40.4"><b>Creatinine</b><span>2.9</span><small>mg/dL · was 1.6–1.8</small></div>
+  <div class="val" data-a="40.8"><b>Potassium</b><span>5.8</span><small>mmol/L</small></div>
+  <div class="val" data-a="41.2"><b>Bicarbonate</b><span>18</span><small>mmol/L</small></div>
+  <div class="val" data-a="41.6"><b>Urine output</b><span>180 mL</span><small>over eight hours</small></div>
+ </div>
+ <div class="ask" data-a="42.6">The referral asks whether losartan should be stopped permanently.</div>
+</div></div>
+
+<!-- P4 evidence -->
+<div class="panel" data-s="45,51"><div class="bar"><i style="background:#F29CA3"></i><i style="background:#F3D27A"></i><i style="background:#9ED6B4"></i><span>Evidence to interpret</span></div><div class="body">
+ <h2 data-a="45.4">Medication and illness timeline</h2>
+ <table><tr data-a="45.8"><th>When</th><th>Exposure / event</th></tr>
+ <tr data-a="46.3"><td>Usual regimen</td><td>Losartan 50 mg; dapagliflozin 10 mg; furosemide 40 mg daily</td></tr>
+ <tr data-a="47.0"><td>Two weeks before admission</td><td>Losartan increased to 100 mg daily</td></tr>
+ <tr data-a="47.7"><td>Last three days</td><td>Watery diarrhea; poor intake; usual medicines continued</td></tr>
+ <tr data-a="48.4"><td>During illness</td><td>Mefenamic acid taken for body aches</td></tr></table>
+ <div class="sub" data-a="49.2" style="font-size:12px;margin-top:10px">Fictional teaching record. Interpret before opening the explanations.</div>
+</div></div>
+
+<!-- P5 question -->
+<div class="panel" data-s="51,58.2"><div class="bar"><i style="background:#F29CA3"></i><i style="background:#F3D27A"></i><i style="background:#9ED6B4"></i><span>Question 1 · Interpret the evidence</span></div><div class="body">
+ <h2 data-a="51.4" style="font-size:18.5px;line-height:1.3">Which combination in the timeline most plausibly threatens kidney perfusion?</h2>
+ <div class="opt" id="optA" data-a="52.0"><i></i>Gastrointestinal losses plus concurrent ARB, diuretic and NSAID exposure.</div>
+ <div class="opt" data-a="52.4"><i></i>The losartan increase alone proves irreversible drug nephrotoxicity.</div>
+ <div class="opt" data-a="52.8"><i></i>A longstanding prescription cannot contribute during a new illness.</div>
+ <div class="btn" data-a="53.2" data-h="56.9,58.2">Check my reasoning</div>
+</div></div>
+
+<!-- P5b why -->
+<div class="panel" data-s="58.2,63"><div class="bar"><i style="background:#F29CA3"></i><i style="background:#F3D27A"></i><i style="background:#9ED6B4"></i><span>Interpretation and explanation</span></div><div class="body">
+ <h2 data-a="58.5">Why each option matters</h2>
+ <div class="why best" data-a="58.9"><b>Gastrointestinal losses plus concurrent ARB, diuretic and NSAID exposure.</b>The timing suggests multiple hemodynamic stresses.</div>
+ <div class="why" data-a="59.6"><b>The losartan increase alone proves irreversible drug nephrotoxicity.</b>Chronology is not proof of irreversible toxicity.</div>
+ <div class="why" data-a="60.3"><b>A longstanding prescription cannot contribute during a new illness.</b>Acute volume loss can make a previously tolerated regimen unsafe.</div>
+</div></div>
+
+<!-- P6 developments -->
+<div class="panel" data-s="63,69"><div class="bar"><i style="background:#F29CA3"></i><i style="background:#F3D27A"></i><i style="background:#9ED6B4"></i><span>One case, as it unfolds</span></div><div class="body">
+ <h2 data-a="63.3">New clinical developments</h2>
+ <div class="steps"><span class="step done" data-a="63.7">Development 1 ✓</span><span class="step" data-a="64.1" data-h="65.2,69">Development 2</span><span class="step" data-a="64.4">Development 3</span><span class="step" data-a="64.7">Development 4</span><span class="step" data-a="65.0">Follow-up</span></div>
+ <div class="dev" data-a="65.4"><div class="kick">Clinical development · 2</div><div style="font-size:18px;font-weight:750;margin-bottom:6px">Interpret an attractive number</div><div class="sub">Read what happened next, answer, then compare your reasoning with the discussion.</div></div>
+</div></div>
+
+<!-- P7 includes -->
+<div class="panel" data-s="69,76"><div class="bar"><i style="background:#F29CA3"></i><i style="background:#F3D27A"></i><i style="background:#9ED6B4"></i><span>Every case includes</span></div><div class="body">
+ <h2 data-a="69.3">After the last decision</h2>
+ <div class="g3">
+  <div class="inc" data-a="69.8" data-h="70.6,71.4"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Discussion</div>
+  <div class="inc" data-a="70.1" data-h="71.4,72.2"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg>Teaching image</div>
+  <div class="inc" data-a="70.4" data-h="72.2,73.0"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="5" rx="1"/><rect x="2" y="16" width="8" height="5" rx="1"/><rect x="14" y="16" width="8" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg>Downloadable algorithm</div>
+  <div class="inc" data-a="70.7" data-h="73.0,73.8"><svg viewBox="0 0 24 24"><path d="M7 4h10v16H7zM10 8h4M10 12h4M10 16h2"/></svg>Handover</div>
+  <div class="inc" data-a="71.0" data-h="73.8,74.6"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>References</div>
+  <div class="inc" data-a="71.3" data-h="74.6,75.6"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Glossary</div>
+ </div>
+</div></div>
+
+<!-- P8 resources -->
+<div class="panel" data-s="76,82"><div class="bar"><i style="background:#F29CA3"></i><i style="background:#F3D27A"></i><i style="background:#9ED6B4"></i><span>Resources for this decision</span></div><div class="body">
+ <h2 data-a="76.3">Linked site tools, beside the decision</h2>
+ <div class="res" data-a="76.8" data-h="77.2,79.2"><b>Drug Index</b><strong>Losartan</strong>Renal and potassium cautions</div>
+ <div class="res" data-a="77.2" data-h="77.2,79.2"><b>Drug Index</b><strong>Dapagliflozin</strong>Acute-illness precautions</div>
+ <div style="margin-top:6px"><span class="btn ghost" data-a="78.0">Read all explanations</span> <span class="btn ghost" data-a="78.2">Restart case</span> <span class="btn ghost" data-a="78.4" data-h="79.4,82">Print teaching copy</span></div>
+</div></div>
+
+<!-- P9 end -->
+<div class="panel hero" data-s="82,91" style="border:2.5px solid #4B3280;background:#fff"><div class="body" style="padding:34px 40px 34px">
+ <img src="logo.svg" style="height:46px;margin-bottom:20px" data-a="82.3">
+ <h1 data-a="82.6" style="font-size:46px">Renal Rounds</h1>
+ <div class="sub" data-a="83.0" style="font-size:19px;margin-top:12px;max-width:640px">Fictional teaching cases for clinicians.<br>Never a replacement for your own clinical judgment.</div>
+ <div data-a="85.4" style="margin-top:20px;font-size:23px;font-weight:800;color:#1A6B72">renalcarematters.com/clinical-reasoning</div>
+</div></div>
+
+<div id="cap"></div>
+</div>
+<script>
+const CAPS=[
+[0.5,5.5,"Welcome to Renal Rounds: deliberate practice\nfor nephrology rounds at Renal Care Matters."],
+[5.7,10.9,"Real clinical work rarely arrives as a tidy diagnosis.\nThese cases make that uncertainty visible."],
+[11.2,16.9,"Start where you see the patient:\ntwelve cases across four care settings."],
+[17.1,21.9,"Hemodialysis center, ward consultations,\ntransplant and PD, and transitional care."],
+[22.3,27.8,"Under Find your next case, search, or filter by\ncare setting, presenting problem and audience."],
+[28.0,32.9,"Choose Ward consultations, and the list\nnarrows from twelve cases to six."],
+[33.1,37.9,"Open a case. Here, the creatinine rose\nafter losartan was increased."],
+[38.3,44.9,"Each case opens on rounds, with the history,\nthe bedside findings and the laboratory values."],
+[45.2,50.9,"Next comes the evidence to interpret:\nhere, a medication and illness timeline."],
+[51.3,56.7,"Answer one or two questions before\nyou read on. Commit to a choice."],
+[56.9,62.9,"Tap Check my reasoning to see why each option\nmatters, including the ones you did not pick."],
+[63.2,68.9,"New clinical developments follow. Each one asks\nwhat would change your next decision."],
+[69.2,75.9,"Every case ends with a discussion, a teaching image,\nan algorithm, a handover, references and a glossary."],
+[76.2,81.9,"Site tools such as the Drug Index sit beside the decision\nthey inform. You can also print a teaching copy."],
+[82.3,89.2,"Renal Rounds is for learning and discussion,\nnever a replacement for your own clinical judgment."]];
+const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P=$$('.panel').map(e=>({e,s:+e.dataset.s.split(',')[0],x:+e.dataset.s.split(',')[1]}));
+const A=$$('[data-a]').map(e=>({e,t:+e.dataset.a})),H=$$('[data-h]').map(e=>({e,a:+e.dataset.h.split(',')[0],b:+e.dataset.h.split(',')[1]}));
+const cards=$$('#grid .card'),cap=$('#cap');
+window.seek=function(t){
+ P.forEach(p=>{const o=Math.min(ez((t-p.s)/.45),p.x>=90?1:1-ez((t-(p.x-.3))/.3));p.e.style.opacity=o;p.e.style.transform=`translateY(${(1-ez((t-p.s)/.45))*14}px)`;p.e.style.visibility=o<=0?'hidden':'visible'});
+ A.forEach(a=>{const k=ez((t-a.t)/.5);a.e.style.opacity=k;if(a.e.tagName!=='TR')a.e.style.transform=`translateY(${(1-k)*12}px)`});
+ H.forEach(h=>{const k=Math.min(ez((t-h.a)/.25),1-ez((t-h.b)/.25));h.e.style.boxShadow=k>0?`0 0 0 ${3*k}px rgba(197,90,17,${k})`:'';if(k>0)h.e.style.background=h.e.classList.contains('btn')?'':`rgba(253,244,236,${k})`;else if(!h.e.classList.contains('btn'))h.e.style.background=''});
+ // tiles count-up
+ $$('[data-n]').forEach(b=>{const a=+b.closest('[data-a]').dataset.a;b.textContent=Math.round(+b.dataset.n*ez((t-a)/.8))});
+ // finder filter
+ const f=ez((t-28.6)/.6);$('#fsetv').textContent=t>=28.6?'Ward consultations':'All settings';
+ $('#fset').style.borderColor=t>=28.6?'#4B3280':'';$('#fset').style.background=t>=28.6?'#F3F0FA':($('#fset').style.background);
+ cards.forEach(c=>{if(!c.classList.contains('w'))c.style.opacity=1-.86*f});
+ $('#count').textContent=t>=28.9?'6 cases':'12 cases';
+ const l=Math.min(ez((t-33.3)/.4),1);$('#los').style.boxShadow=l>0?`0 0 0 ${3*l}px rgba(197,90,17,${l})`:'';$('#lost').style.opacity=l;
+ // option select
+ $('#optA').classList.toggle('on',t>=54.6);
+ // caption
+ let c=CAPS.find(c=>t>=c[0]&&t<c[1]);
+ if(c){cap.textContent=c[2];cap.style.opacity=Math.min(cl((t-c[0])/.2),cl((c[1]-t)/.2))}else cap.style.opacity=0;
+ // guide
+ const talking=c&&t<c[1]-.35&&t>c[0]+.1, ph=Math.floor(t*30);
+ const open=talking?[1,.75,.3,0,.55,1,.4,0,.2,.85,.5,.1][Math.floor(ph/3)%12]:0;
+ $('#talk').style.opacity=open>.12?1:0;$('#smile').style.opacity=open>.12?0:1;
+ $('#mo').setAttribute('ry',3+9*open);$('#tg').style.opacity=open>.6?1:0;
+ const bl=(t%3.7)<.12;$('#eyes').style.transform=bl?'scaleY(.12)':'';$('#eyes').style.transformOrigin='210px 280px';
+ $('#gbody').style.transform=`translateY(${Math.sin(t*1.9)*2.2}px)`;
+ $('#head').style.transform=`rotate(${Math.sin(t*1.3)*1.4}deg)`;$('#head').style.transformOrigin='210px 350px';
+ $('#arm').style.transform=`rotate(${Math.sin(t*2.1)*3}deg)`;$('#arm').style.transformOrigin='350px 416px';
+};
+seek(+(new URLSearchParams(location.search).get('t')||0));
+</script></body></html>
