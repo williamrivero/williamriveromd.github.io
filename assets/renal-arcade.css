@@ -18,3 +18,36 @@ html[data-theme~="dark"][data-shade="dim"]{--arc-bg:#dce3e9;--arc-card:#eef1f4;-
 .escape-room .game-art{background:linear-gradient(145deg,#171d38,#302850)}.escape-reading{position:absolute;top:62px;left:26px;color:#bcabff;font-size:22px}.escape-reading strong{font-size:45px;color:#f9ca86;font-weight:500;letter-spacing:-2px;margin-left:8px}.escape-reading small{display:block;font-size:10px;letter-spacing:2px;color:#c7beda;margin-top:2px}.escape-doors{display:flex;gap:10px;position:absolute;bottom:24px;left:26px;right:26px}.escape-doors i{flex:1;max-width:57px;height:42px;background:#ffffff05;border:1px solid #8d80ae;border-radius:3px;position:relative}.escape-doors i:first-child{border-color:#8fe6cc;background:#8fe6cc14}.escape-doors i:after{content:'';position:absolute;right:5px;top:22px;width:3px;height:3px;border-radius:50%;background:#f9ca86}
 
 .lexicon .game-art{background:linear-gradient(145deg,#071b42,#155e58)}.lexicon .art-caption{color:#a0eddb}.lexicon .game-art svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* Compact cards; shared tracks align Play buttons even when titles or notes wrap. */
+.game-art{height:164px;min-height:164px}
+.game-body{padding:20px 22px}
+.game-body .game-type{margin:0 0 6px;line-height:1.35}
+.game-body h3{font-size:26px;line-height:1.15;margin:0 0 12px}
+.game-body>p:not(.game-type):not(.card-note){font-size:16px;line-height:1.5;margin:0 0 12px}
+.game-body ul{font-size:15px;line-height:1.45;margin:0 0 10px;padding-left:18px}
+.game-body li{margin-bottom:6px}.game-body li:last-child{margin-bottom:0}
+.game-body>.button{padding:10px 14px;line-height:1.3;text-align:center;min-height:50px}
+.game-body .card-note{font-size:13px;line-height:1.4;margin:10px 0 0;min-height:3em}
+.lumen .game-art .f1{top:58px;width:76px;height:76px}
+.words .letter-grid{top:43px;font-size:17px;line-height:1.1;letter-spacing:9px}
+.words .word-highlight{top:41px;height:23px;width:190px;left:calc(50% - 99px)}
+.escape-reading{top:46px;font-size:17px}.escape-reading strong{font-size:34px}.escape-reading small{font-size:9px}
+.escape-doors{bottom:12px}.escape-doors i{height:28px}.escape-doors i:after{top:14px}
+@supports(grid-template-rows:subgrid){
+ .game-card{display:grid;grid-template-rows:subgrid;grid-row:span 7;row-gap:0}
+ .game-body{display:grid;grid-template-rows:subgrid;grid-row:span 6;row-gap:0}
+ .game-body>.button{margin-top:8px}
+ .game-body .card-note{min-height:0}
+}
+@media(max-width:760px){.game-art{height:152px;min-height:152px}.game-body{padding:18px 20px}.game-body h3{font-size:26px}.game-body ul{line-height:1.45}}
+/* Keep content out of the standard floating-control margin. Phones retain RCM's shared bottom dock. */
+@media(min-width:641px){
+ .library{padding-inline-end:84px}
+ .play-notes{max-width:min(1200px,calc(100% - 168px))}
+ .learning-note{max-width:min(780px,calc(100% - 168px))}
+ footer{padding-inline-end:max(84px,calc((100vw - 1200px)/2))}
+}
+@media(max-width:640px){
+ html{scroll-padding-bottom:calc(var(--rc-dock-h,56px) + var(--rc-dock-offset,0px) + env(safe-area-inset-bottom,0px) + 24px)}
+ .game-body>.button{scroll-margin-bottom:calc(var(--rc-dock-h,56px) + var(--rc-dock-offset,0px) + 24px)}
+}
