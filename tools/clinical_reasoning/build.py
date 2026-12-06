@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.clinical_reasoning.content import CASES
+from tools.clinical_reasoning.evidence import QUESTION_TOTAL
 from tools.clinical_reasoning.resources import RES, STAGE_LINKS
 from tools.clinical_reasoning.sources import EXTRA_REFS
 from patch_theme_modes import current_block
@@ -114,7 +115,7 @@ def shell(rel, title, description, hero, main, landing=False, published=STAMP):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}/images/og/renal-rounds-landing.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Renal Rounds. Twelve fictional Philippine nephrology cases, 62 questions, four clinical settings. Renal Care Matters.">
+<meta property="og:image:alt" content="Renal Rounds. Twelve fictional Philippine nephrology cases, {QUESTION_TOTAL} questions, four clinical settings. Renal Care Matters.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{E(title, quote=True)}"><meta name="twitter:description" content="{E(description, quote=True)}">
 <meta name="twitter:image" content="{SITE}/images/og/renal-rounds-landing.jpg">

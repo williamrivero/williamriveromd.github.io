@@ -7,12 +7,13 @@ from .primers import PRIMERS
 from .resources import RES
 from .visual_data import VISUALS
 from .study_tools import glossary
+from .evidence import EVIDENCE, update_for, visual
 E=html.escape
 
-def question(heading,prompt,options,best,number,key,resources='',opened=False):
+def question(heading,prompt,options,best,number,key,resources='',opened=False,review=''):
     choices=''.join(f'<label class="rr-option"><input type="radio" name="{key}" value="{k}" data-explanation="{E(expl,quote=True)}"><span>{E(text)}</span></label>' for k,(text,expl) in enumerate(options))
     explanations=''.join(f'<li><strong>{E(text)}</strong> {E(expl)}</li>' for text,expl in options)
-    return f'<details class="rr-step" data-best="{best}" id="question-{number}" {"open" if opened else ""}><summary>Question {number} · {E(heading)}</summary><div class="rr-step-body">{resources}<fieldset><legend>{E(prompt)}</legend>{choices}</fieldset><button class="rr-check rr-js-only" type="button">Check my reasoning</button><p class="rr-feedback" role="status" aria-live="polite" hidden></p><div class="rr-answer"><h3>Why each option matters</h3><ol class="rr-explanations">{explanations}</ol></div></div></details>'
+    return f'<details class="rr-step" data-best="{best}" id="question-{number}" {"open" if opened else ""}><summary>Question {number} · {E(heading)}</summary><div class="rr-step-body">{resources}<fieldset><legend>{E(prompt)}</legend>{choices}</fieldset><button class="rr-check rr-js-only" type="button">Check my reasoning</button><p class="rr-feedback" role="status" aria-live="polite" hidden></p><details class="rr-answer"><summary>Interpretation and explanation</summary><h3>Why each option matters</h3><ol class="rr-explanations">{explanations}</ol>{review}</details></div></details>'
 
 def figures(c,i):
     slug=c['slug'];v=VISUALS[i];prefix='/images/clinical-reasoning/'+slug
@@ -34,15 +35,17 @@ def render(c,i,shell,reference,decision_resources,access_discussion):
     groups=[];number=1
     for j,(heading,prompt,options,best,reveal) in enumerate(c['stages']):
         initial=j==0
-        update=c['opening'] if initial else c['stages'][j-1][4]
+        update=update_for(c,i,j)
+        ev=EVIDENCE.get((i,j))
         label='Initial presentation' if initial else 'Clinical development'
         title='The patient on rounds' if initial else heading
         q=[]
-        if initial:
+        if ev:
+            q.append(question('Interpret the evidence',ev['prompt'],ev['options'],ev['best'],number,'evidence-'+str(j),opened=True,review=('<figure><img src="/images/clinical-reasoning/evidence/catheter-anatomy.svg" alt="Schematic: chest exit, buried cuff, subcutaneous tunnel in front of the clavicle, low right internal jugular entry, brachiocephalic vein, superior vena cava and right atrial tip."><figcaption>After-answer anatomy review. This schematic does not confirm this patient’s tip position. Examine the exit site and palpate the tunnel; neither inspection nor absence of tenderness excludes bloodstream infection.</figcaption></figure>' if i==6 and j==0 else '')));number+=1
+        elif initial:
             q.append(question('Interpret the presentation',primer,primer_options,primer_best,number,'primer',opened=True));number+=1
-        q.append(question(heading,prompt,options,best,number,'decision-'+str(j),decision_resources(i,j),opened=initial));number+=1
-        visual=f'<details class="rr-inline-visual"><summary>Reveal this development’s case image</summary><figure><img src="/images/clinical-reasoning/{c["slug"]}-development-{j+1}.svg" alt="Clinical snapshot of development {j+1}; the same observations are given above." loading="lazy"><figcaption><p class="fig-desc">Fictional case observations available at this development. Later results are not included.</p></figcaption></figure></details>'
-        groups.append(f'<section class="section rr-development" id="development-{j+1}" data-question-count="{len(q)}"><span class="rr-kicker">{label} · {j+1}</span><h2>{E(title)}</h2><p class="rr-case-update">{E(update)}</p>'+visual+''.join(q)+'</section>')
+        q.append(question(heading,ev.get('decision_prompt',prompt) if ev else prompt,options,best,number,'decision-'+str(j),decision_resources(i,j),opened=initial));number+=1
+        groups.append(f'<section class="section rr-development" id="development-{j+1}" data-question-count="{len(q)}"><span class="rr-kicker">{label} · {j+1}</span><h2>{E(title)}</h2><p class="rr-case-update">{E(update)}</p>'+visual(i,j)+''.join(q)+'</section>')
     citations=' '.join(f'<a class="rr-cite" href="#ref-{n+1}">[{n+1}]</a>' for n in range(len(c['sources'])))
     refs=''.join(reference(key).replace('<li>',f'<li id="ref-{n+1}">',1) for n,key in enumerate(c['sources']))
     resource_links=''.join(f'<li><a href="{RES[k][1]}">{E(RES[k][2])}</a></li>' for k in c['links'])
@@ -54,7 +57,7 @@ def render(c,i,shell,reference,decision_resources,access_discussion):
     gl=glossary(gtext)
     nxt=CASES[(i+1)%len(CASES)]
     main=f'''<div class="rr-tools"><button id="rr-read-all" class="rr-secondary rr-js-only">Read all explanations</button><button id="rr-restart" class="rr-secondary rr-js-only">Restart case</button><button id="rr-print" class="rr-secondary rr-js-only">Print teaching copy</button></div>
-<p id="rr-reading-status" class="rr-count" role="status" aria-live="polite">Read each development before its one or two questions. Case updates follow the described teaching course, rather than simulating a different patient response for each choice.</p>{toc}
+<p id="rr-reading-status" class="rr-count" role="status" aria-live="polite">Inspect the evidence, answer one or two questions, then reveal the interpretation. Text alternatives provide the observations without the interpretation. Case updates follow the described teaching course, rather than simulating a different patient response for each choice.</p>{toc}
 <div class="rr-case-layout"><article>{''.join(groups)}
 <section class="section rr-box" id="outcome"><h2>Follow-up in this teaching course</h2><p>{E(c['stages'][-1][4])}</p></section>
 <section class="section rr-box" id="case-review"><h2>Put the reasoning together</h2><p>{E(c['reasoning'])}</p><h3>Guideline support</h3><p>{E(c['evidence'])} {citations}</p><h3>Where judgment enters</h3><p>{E(c['judgment'])}</p><h3>What would change the plan?</h3><p>{E(c['reconsider'])}</p></section>
@@ -62,5 +65,5 @@ def render(c,i,shell,reference,decision_resources,access_discussion):
 <div class="rr-verdict"><span class="rr-kicker">Take into the next consultation</span><p>{E(c['pearl'])}</p></div>
 <section class="ref-section" id="sources"><details class="ref-acc"><summary>References and evidence limits</summary><p>Sources checked December 6, 2026. Patients, observations and outcomes are fictional. Algorithms are teaching syntheses rather than validated clinical prediction or prescribing tools. Apply current protocols and individualized specialist assessment.</p><ol>{refs}</ol></details></section>{gl}
 <div class="rr-pager"><a href="/clinical-reasoning/">All cases</a><a href="/clinical-reasoning/{nxt['slug']}">Next case: {E(nxt['title'])}</a></div></article>
-<aside class="rr-aside"><p class="rr-kicker">On rounds</p><h3>Setting</h3><p>{E(c['context'])}</p><h3>Before each question group</h3><p>Read what has changed. State your working problem, what remains uncertain, and which finding could change your plan.</p><h3>Keep exploring</h3><ul>{resource_links}</ul><p>Answers clear on reload. Your notes, bookmarks and reading position use this device’s storage; do not enter real patient identifiers.</p><p class="rr-notice">Fictional teaching material for clinicians. Use actual findings, local protocols and the responsible team for real care.</p></aside></div>'''
+<aside class="rr-aside"><p class="rr-kicker">On rounds</p><h3>Setting</h3><p>{E(c['context'])}</p><h3>Before each question group</h3><p>Inspect the available record, tracing or image before naming the finding. Commit to an interpretation, then compare it with the explanation. A visual is included only when it adds an interpretation task.</p><h3>Keep exploring</h3><ul>{resource_links}</ul><p>Answers clear on reload. Your notes, bookmarks and reading position use this device’s storage; do not enter real patient identifiers.</p><p class="rr-notice">Fictional teaching material for clinicians. Use actual findings, local protocols and the responsible team for real care.</p></aside></div>'''
     return shell(f"clinical-reasoning/{c['slug']}.html",c['title'],c['skill']+' A development-led Philippine nephrology teaching case with images, an algorithm and linked resources.',hero,main,published=c.get('published'))

@@ -82,3 +82,9 @@ settings (3 HD, 6 ward, 2 transplant/PD, 1 transition). These counts partition t
 12 cases, rather than claiming service coverage. The selector synchronizes the
 featured snapshot, action and count tile. Role scenarios deep-link to actual cases.
 The matching OG card is generated from the same case/category sources.
+
+## Evidence-first revision
+
+See [EVIDENCE.md](EVIDENCE.md) for the replacement of paragraph screenshots with
+15 interpretation tasks across 12 cases. Current total: 50 developments and
+68 questions. The earlier 62-question description above is historical.
