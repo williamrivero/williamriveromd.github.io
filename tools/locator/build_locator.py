@@ -198,7 +198,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     if z:
         sources.append({"name": "PhilHealth Z Benefits contracted facilities", "url": z["source"], "as_of": z["as_of"], "checked": z["checked"]})
     sources.append({"name": "Protomaps basemap", "url": "https://protomaps.com", "note": '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL) · <a href="https://maplibre.org">MapLibre</a>'})
-    sources.extend(row for row in SOURCES_EXTRA if FINANCIAL_ASSISTANCE_ENABLED or not ("DSWD" in row["name"] or "PCSO" in row["name"]))
+    sources.extend(SOURCES_EXTRA)  # assistance offices are public (faEnabled in locator.js), so their DSWD/PCSO sources show too
     checklist = [
         ('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3l2 5-2 2a16 16 0 0 0 8 8l2-2z"/>', "Call ahead", f'Most map points mark an area, not the clinic’s door. <span class="lc-source-date">{exact:,} of {n:,} points mark the clinic itself</span>'),
         ('<path d="M4 17 20 7M4 7v10h10"/>', "Straight-line distance", "Distances are as the crow flies; the drive is longer."),
