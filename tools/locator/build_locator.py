@@ -156,7 +156,7 @@ def places_config():
 
 
 
-def plan_trip_html():
+def plan_trip_html(checklist_html=""):
     """"Plan the whole trip" cards (moved from the landing page to the bottom of the map page, William, Dec 7 2026).
     Source: tools/locator/plan_trip.html. Links back to this same page and the privacy card (covered by Your privacy) are dropped."""
     src = (REPO / "tools/locator/plan_trip.html").read_text(encoding="utf-8")
@@ -164,6 +164,11 @@ def plan_trip_html():
     src = re.sub(r'<a class="cursor-interaction"[^>]*>.*?</a>', "", src, flags=re.S)
     src = src.replace('<section class="dm-role-section dm-plan-section" aria-labelledby="dm-plan-h">',
                       '<section class="lc-info-panel lc-plan" id="lc-plan" style="grid-column:1/-1" aria-labelledby="dm-plan-h">', 1)
+    if checklist_html:   # the "Before you go" cautions live here since the panel was removed (William, Dec 7 2026)
+        before = ('<div class="lc-plan-before" aria-labelledby="lc-h-use"><h3 id="lc-h-use">Before you go</h3>'
+                  f'<ul class="lc-checklist">{checklist_html}</ul></div>')
+        i = src.rstrip().rfind("</section>")
+        src = src[:i] + before + src[i:]
     return src.strip()
 
 def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None, hazards_js=None, views_js=None):
@@ -359,7 +364,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
 </div>
 <noscript><p class="lc-noscript">This tool needs JavaScript. The same clinics are in <a href="{SOURCE_URL}">PhilHealth&rsquo;s list of accredited freestanding dialysis clinics</a>.</p></noscript>
 <section class="lc-information" id="lc-about-tool" aria-label="Using the finder and understanding its data"><div class="lc-about">
-{plan_trip_html()}
+{plan_trip_html(checklist_html)}
 <section class="lc-info-panel" id="lc-hospital-coverage" style="grid-column:1/-1;scroll-margin-top:80px" aria-labelledby="lc-hospital-coverage-title">
   <header class="lc-preview-heading"><h2 id="lc-hospital-coverage-title">Hospital-based services and our sources</h2></header>
   <div class="lc-info-body">
