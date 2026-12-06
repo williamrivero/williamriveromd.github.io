@@ -9,11 +9,15 @@ ROOT = Path(__file__).resolve().parents[2]
 def main():
     checked = 0
     errors = []
+    exempt = []
     for page in sorted((ROOT / 'journal-club').glob('*.html')):
         if page.name == 'index.html':
             continue
-        checked += 1
         soup = BeautifulSoup(page.read_text(), 'html.parser')
+        if soup.select_one('#physiology') is None:
+            exempt.append(page.name)
+            continue
+        checked += 1
         figures = soup.select('#physiology > figure.jc-physio')
         if len(figures) != 1:
             errors.append(f'{page.name}: expected one physiology figure, found {len(figures)}')
@@ -37,6 +41,8 @@ def main():
     if errors:
         raise SystemExit('\n'.join(errors))
     print(f'All {checked} appraisals have a physiology figure, responsive assets, descriptions and downloads.')
+    if exempt:
+        print('No Physiology first section (exempt): ' + ', '.join(exempt))
 
 if __name__ == '__main__':
     main()

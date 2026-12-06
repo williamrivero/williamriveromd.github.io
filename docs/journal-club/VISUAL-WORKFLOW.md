@@ -5,6 +5,13 @@ both visuals are part of the standard workflow for every future appraised
 Journal Club article. An entry is production-complete when its appraisal,
 visual abstract and physiology-first flowchart are ready together.
 
+Clarification from Dr. Rivero, December 6, 2026: the physiology-visual requirement
+also covers existing appraisals. Every article with a Physiology first section
+must have a visual or algorithm that locates the study's intervention or
+exposure in the pathway and connects that location to what the study actually
+measured. Show unproven links explicitly. Articles without a Physiology first
+section may be exceptions; do not invent physiology merely to fill a chart.
+
 ## 1. Establish the appraisal content
 
 Use the article's reviewed Physiology-first, results and limitations text as
