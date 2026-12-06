@@ -364,7 +364,8 @@ const FOODS = [
   "phos": 175,
   "phosClass": "animal",
   "na": 80,
-  "sauceNa": 880,
+  "sauce": "toyo",
+  "sauceNa": 290,
   "fluid": 0,
   "protein": 22.5,
   "preps": [
@@ -372,7 +373,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171995,
-  "note": "USDA sr 171995 Fish, milkfish, cooked, dry heat, 85 g; sauceNa = 1 tbsp soy sauce (USDA sr 174277, 16 g), the optional table sauce (patis is not in the supplied USDA extract); per 100 g K 374, P 208, Na 92, protein 26.32"
+  "note": "USDA sr 171995 Fish, milkfish, cooked, dry heat, 85 g; sauceNa = 1 tsp soy sauce (toyo) (5.3 g, USDA sr 174277 Soy sauce made from soy and wheat (shoyu), Na 5493 mg/100 g), the usual dipping sauce, optional; per 100 g K 374, P 208, Na 92, protein 26.32"
  },
  {
   "id": "bangus_hilaw",
@@ -404,7 +405,8 @@ const FOODS = [
   "phos": 175,
   "phosClass": "animal",
   "na": 50,
-  "sauceNa": 880,
+  "sauce": "patis",
+  "sauceNa": 395,
   "fluid": 0,
   "protein": 23.0,
   "preps": [
@@ -412,7 +414,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 175177,
-  "note": "USDA sr 175177 Fish, tilapia, cooked, dry heat, 87 g; sauceNa = 1 tbsp soy sauce (USDA sr 174277, 16 g), the optional table sauce (patis is not in the supplied USDA extract); per 100 g K 380, P 204, Na 56, protein 26.15"
+  "note": "USDA sr 175177 Fish, tilapia, cooked, dry heat, 87 g; sauceNa = 1 tsp fish sauce (patis) (5 g, USDA fn 2706457 Fish sauce, Na 7851 mg/100 g), the usual dipping sauce, optional; per 100 g K 380, P 204, Na 56, protein 26.15"
  },
  {
   "id": "hipon",
@@ -441,12 +443,16 @@ const FOODS = [
   "phos": 215,
   "phosClass": "animal",
   "na": 260,
+  "sauce": "patis",
+  "sauceNa": 395,
   "fluid": 0,
   "protein": 15.0,
-  "preps": [],
+  "preps": [
+   "noSauce"
+  ],
   "source": "USDA",
   "fdcId": 171982,
-  "note": "USDA sr 171982 Mollusks, squid, mixed species, cooked, fried, 85 g; PROXY: USDA squid, fried (battered); per 100 g K 279, P 251, Na 306, protein 17.94"
+  "note": "USDA sr 171982 Mollusks, squid, mixed species, cooked, fried, 85 g; sauceNa = 1 tsp fish sauce (patis) (5 g, USDA fn 2706457 Fish sauce, Na 7851 mg/100 g), the usual dipping sauce, optional; PROXY: USDA squid, fried (battered); per 100 g K 279, P 251, Na 306, protein 17.94"
  },
  {
   "id": "itlog",
@@ -458,15 +464,12 @@ const FOODS = [
   "phos": 85,
   "phosClass": "animal",
   "na": 60,
-  "sauceNa": 880,
   "fluid": 0,
   "protein": 6.5,
-  "preps": [
-   "noSauce"
-  ],
+  "preps": [],
   "source": "USDA",
   "fdcId": 173424,
-  "note": "USDA sr 173424 Egg, whole, cooked, hard-boiled, 50 g; sauceNa = 1 tbsp soy sauce (USDA sr 174277, 16 g), the optional table sauce (patis is not in the supplied USDA extract); per 100 g K 126, P 172, Na 124, protein 12.58"
+  "note": "USDA sr 173424 Egg, whole, cooked, hard-boiled, 50 g; per 100 g K 126, P 172, Na 124, protein 12.58"
  },
  {
   "id": "manok",
@@ -478,7 +481,8 @@ const FOODS = [
   "phos": 195,
   "phosClass": "animal",
   "na": 65,
-  "sauceNa": 880,
+  "sauce": "patis",
+  "sauceNa": 395,
   "fluid": 0,
   "protein": 26.5,
   "preps": [
@@ -486,7 +490,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 171477,
-  "note": "USDA sr 171477 Chicken, broilers or fryers, breast, meat only, cooked, roasted, 86 g; sauceNa = 1 tbsp soy sauce (USDA sr 174277, 16 g), the optional table sauce (patis is not in the supplied USDA extract); per 100 g K 256, P 228, Na 74, protein 31.02"
+  "note": "USDA sr 171477 Chicken, broilers or fryers, breast, meat only, cooked, roasted, 86 g; sauceNa = 1 tsp fish sauce (patis) (5 g, USDA fn 2706457 Fish sauce, Na 7851 mg/100 g), the usual dipping sauce, optional; per 100 g K 256, P 228, Na 74, protein 31.02"
  },
  {
   "id": "baboy",
@@ -498,7 +502,8 @@ const FOODS = [
   "phos": 205,
   "phosClass": "animal",
   "na": 50,
-  "sauceNa": 880,
+  "sauce": "toyo",
+  "sauceNa": 290,
   "fluid": 0,
   "protein": 23.0,
   "preps": [
@@ -506,7 +511,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 167821,
-  "note": "USDA sr 167821 Pork, fresh, loin, whole, separable lean and fat, cooked, roasted, 85 g; sauceNa = 1 tbsp soy sauce (USDA sr 174277, 16 g), the optional table sauce (patis is not in the supplied USDA extract); per 100 g K 408, P 242, Na 59, protein 27.09"
+  "note": "USDA sr 167821 Pork, fresh, loin, whole, separable lean and fat, cooked, roasted, 85 g; sauceNa = 1 tsp soy sauce (toyo) (5.3 g, USDA sr 174277 Soy sauce made from soy and wheat (shoyu), Na 5493 mg/100 g), the usual dipping sauce, optional; per 100 g K 408, P 242, Na 59, protein 27.09"
  },
  {
   "id": "baka",
@@ -535,6 +540,7 @@ const FOODS = [
   "phos": 120,
   "phosClass": "plant",
   "na": 10,
+  "sauce": "toyo",
   "sauceNa": 880,
   "fluid": 0,
   "protein": 10.0,
@@ -543,7 +549,7 @@ const FOODS = [
   ],
   "source": "USDA",
   "fdcId": 172476,
-  "note": "USDA sr 172476 Tofu, raw, regular, prepared with calcium sulfate, 124 g; sauceNa = 1 tbsp soy sauce (USDA sr 174277, 16 g), the optional table sauce (patis is not in the supplied USDA extract); per 100 g K 121, P 97, Na 7, protein 8.08"
+  "note": "USDA sr 172476 Tofu, raw, regular, prepared with calcium sulfate, 124 g; sauceNa = 1 tbsp soy sauce (toyo) (16 g, USDA sr 174277 Soy sauce made from soy and wheat (shoyu), Na 5493 mg/100 g), the usual dipping sauce, optional; per 100 g K 121, P 97, Na 7, protein 8.08"
  },
  {
   "id": "hotdog",
@@ -770,6 +776,31 @@ const FOODS = [
   "note": "USDA sr 171563 Soup, chicken broth cubes, dry, 4.8 g; illustrative label (not a real product); per 100 g K 374, P 191, Na 24000, protein 14.6"
  },
  {
+  "id": "cola",
+  "name": "Softdrink (cola)",
+  "english": "Regular cola, 12 fl oz can (illustrative label)",
+  "stall": "sarisari",
+  "portion": "1 can (12 fl oz, 370 g)",
+  "k": 20,
+  "phos": 35,
+  "phosClass": "additive",
+  "na": 10,
+  "fluid": 355,
+  "protein": 0.0,
+  "preps": [],
+  "label": [
+   "Carbonated water",
+   "Sugar",
+   "Caramel color",
+   "Phosphoric acid",
+   "Natural flavors",
+   "Caffeine"
+  ],
+  "source": "USDA",
+  "fdcId": 174852,
+  "note": "USDA sr 174852 Beverages, carbonated, cola, regular, 370 g; illustrative label (not a real product); PROXY: fluid = 355 mL, the can volume; per 100 g K 5, P 9, Na 3, protein 0"
+ },
+ {
   "id": "evap",
   "name": "Gatas evaporada",
   "english": "Evaporated milk, undiluted",
@@ -789,28 +820,6 @@ const FOODS = [
   "source": "USDA",
   "fdcId": 171276,
   "note": "USDA sr 171276 Milk, canned, evaporated, with added vitamin D and without added vitamin A, 126 g; illustrative label (not a real product); PROXY: fluid = 125 mL, the volume of 1/2 cup; per 100 g K 303, P 203, Na 106, protein 6.81"
- },
- {
-  "id": "mani",
-  "name": "Mani, nilaga (maalat)",
-  "english": "Boiled salted peanuts",
-  "stall": "sarisari",
-  "portion": "1 oz shelled (28 g)",
-  "k": 50,
-  "phos": 55,
-  "phosClass": "plant",
-  "na": 215,
-  "fluid": 0,
-  "protein": 4.0,
-  "preps": [],
-  "label": [
-   "Peanuts",
-   "Water",
-   "Salt"
-  ],
-  "source": "USDA",
-  "fdcId": 174260,
-  "note": "USDA sr 174260 Peanuts, all types, cooked, boiled, with salt, 28.35 g; illustrative label (not a real product); per 100 g K 180, P 198, Na 751, protein 13.5"
  },
  {
   "id": "kanin",
@@ -900,7 +909,7 @@ const FOODS = [
  {
   "id": "sabaw_manok",
   "name": "Sabaw ng manok at gulay",
-  "english": "Chicken and vegetable soup, canned-style",
+  "english": "Canned chicken and vegetable soup, used as a stand-in for home-cooked sabaw (home sabaw sodium depends on the patis and broth cube added)",
   "stall": "karinderya",
   "portion": "1 cup (240 mL)",
   "k": 340,
@@ -919,7 +928,7 @@ const FOODS = [
  {
   "id": "sabaw_nilaga",
   "name": "Nilaga-style sabaw (baka at gulay)",
-  "english": "Beef and vegetable soup, canned-style",
+  "english": "Canned beef and vegetable soup, used as a stand-in for nilagang baka sabaw (home sabaw sodium depends on the patis and broth cube added)",
   "stall": "karinderya",
   "portion": "1 cup (240 mL)",
   "k": 435,
@@ -938,7 +947,7 @@ const FOODS = [
  {
   "id": "sabaw_noodle",
   "name": "Sabaw na may noodles (mami-style)",
-  "english": "Chicken noodle soup, canned-style",
+  "english": "Canned chicken noodle soup, used as a stand-in for mami-style sabaw (home sabaw sodium depends on the patis and broth cube added)",
   "stall": "karinderya",
   "portion": "1 cup (240 mL)",
   "k": 285,
@@ -956,22 +965,22 @@ const FOODS = [
  },
  {
   "id": "lugaw",
-  "name": "Lugaw-style sabaw na kanin",
-  "english": "Chicken rice soup, canned-style",
+  "name": "Lugaw (payak)",
+  "english": "Plain rice porridge: 1/2 cup cooked rice in a 240 mL bowl; no broth, patis or chicken",
   "stall": "karinderya",
-  "portion": "1 cup (240 mL)",
-  "k": 110,
-  "phos": 70,
-  "phosClass": "animal",
-  "na": 890,
+  "portion": "1 bowl (240 mL): 79 g cooked rice + 160 mL water",
+  "k": 30,
+  "phos": 35,
+  "phosClass": "plant",
+  "na": 0,
   "fluid": 240,
-  "protein": 12.5,
+  "protein": 2.0,
   "preps": [
    "halfSabaw"
   ],
   "source": "USDA",
-  "fdcId": 171544,
-  "note": "USDA sr 171544 Soup, chicken rice, canned, chunky, ready-to-serve, 240 g; PROXY: USDA canned chicken rice soup used as a lugaw proxy; real lugaw is thicker; per 100 g K 45, P 30, Na 370, protein 5.11"
+  "fdcId": 168878,
+  "note": "USDA sr 168878 Rice, white, long-grain, regular, enriched, cooked, 79 g; PROXY: COMPUTED, not a USDA dish: minerals and protein are those of 79 g (1/2 cup) cooked white rice, USDA sr 168878; the added water contributes none; the 1/2 cup rice to 160 mL water ratio is a stated game assumption; real lugaw with broth, patis, chicken or toppings has more sodium and protein; per 100 g K 35, P 43, Na 1, protein 2.69"
  }
 ];
 if (typeof module !== 'undefined') module.exports = FOODS;

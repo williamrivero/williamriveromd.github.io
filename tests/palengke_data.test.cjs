@@ -32,6 +32,11 @@ assert.ok(labeled.length >= 5, "at least five sari-sari items with a phos ingred
 assert.ok(labeled.every(f => f.phosClass === "additive"), "phos-labeled items are additive class");
 // ktx foods that the rules act on exist
 assert.ok(FOODS.some(f => (f.flags || []).includes("raw")), "a raw-flagged food exists");
+assert.ok(FOODS.some(f => f.sauce === "patis" && f.sauceNa > 0), "a patis-sauced food exists");
+assert.ok(FOODS.some(f => f.sauce === "toyo" && f.sauceNa > 0), "a toyo-sauced food exists");
+for (const f of FOODS) if (f.sauceNa !== undefined) assert.ok(["toyo", "patis"].includes(f.sauce), f.id + " names its sauce");
+const cola = FOODS.find(f => /cola/i.test(f.id));
+assert.ok(cola && cola.phosClass === "additive" && cola.fluid > 0 && cola.label.some(l => /phosphoric/i.test(l)), "cola is additive with phosphoric acid label and fluid");
 assert.ok(FOODS.some(f => (f.flags || []).includes("tacrolimus")), "a tacrolimus-flagged food exists");
 
 // profiles
@@ -40,6 +45,7 @@ const P = Object.fromEntries(PROFILES.map(p => [p.id, p]));
 for (const p of PROFILES) {
   for (const key of ["name", "summary", "lesson", "contrast"]) assert.ok(typeof p[key] === "string" && p[key].length, p.id + "." + key);
   assert.ok(Number.isInteger(p.age) && p.age >= 18, p.id + ".age");
+  assert.ok(/not a fluid prescription/.test(p.fluidNote || ""), p.id + ".fluidNote");
   assert.ok(Array.isArray(p.labs) && p.labs.length >= 2 && p.labs.every(l => l.length === 2), p.id + ".labs");
   for (const key of NUM) assert.ok(p.targets[key] === null || (typeof p.targets[key] === "number" && p.targets[key] > 0), p.id + ".targets." + key);
 }
