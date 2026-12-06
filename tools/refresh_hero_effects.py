@@ -2,7 +2,7 @@
 import hashlib,re,json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-pages={'academy':'academy/index.html','arcade':'renal-arcade.html','guides':'guides/index.html','calc':'guides/calculators.html','drugs':'drugs/index.html','handout':'downloads/index.html','review':'review.html','renal-rounds':'clinical-reasoning/index.html','kidney-care':'kidney-care/index.html'}
+pages={'atlas':'atlas/index.html','academy':'academy/index.html','arcade':'renal-arcade.html','guides':'guides/index.html','calc':'guides/calculators.html','drugs':'drugs/index.html','handout':'downloads/index.html','review':'review.html','renal-rounds':'clinical-reasoning/index.html','kidney-care':'kidney-care/index.html'}
 for name,page in pages.items():
  src=ROOT/f'assets/{name}-landing.js'; digest=hashlib.sha1(src.read_bytes()).hexdigest()[:10]
  p=ROOT/page;s=p.read_text()

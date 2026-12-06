@@ -319,5 +319,7 @@ def build(cnt, dates, items, write, tabs_labels):
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<" + chr(92) + "/")}</script>"""
     css = atlas_subhero.style_tag() + "\n" + CSS + "\n" + explainer_embed.ASSETS
     page = bw.shell("atlas/index.html", meta, css, hero + "\n" + main, JS)
+    from landing_composition import apply
+    page = apply(page)
     OUT.parent.mkdir(exist_ok=True)
     write(OUT, page)
