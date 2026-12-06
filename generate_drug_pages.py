@@ -3372,6 +3372,8 @@ def build_sw() -> str:
     from tools.drugdb.landing import asset_urls
     from tools.drugdb.interactions_landing import asset as interaction_asset
     assets += [interaction_asset(name) for name in ("interactions-landing.css", "interactions-landing.js")]
+    from tools.drugdb.scheduler_landing import asset_urls as scheduler_assets
+    assets += scheduler_assets() + ["/assets/rcm-hero-effects.js?v=5-scheduler", "/assets/rcm-hero-effects.css?v=3", "/brand/care-loop-v2/apps/dosis-180.png"]
     assets += asset_urls() + ["/brand/care-loop-v2/master/rcm-horizontal-reverse.svg"]
     assets += v2 + [entry[0] for entry in ui_assets().values()]
     js = (SW_JS.replace("__RAIL__", json.dumps(rail_url())).replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
@@ -6242,7 +6244,7 @@ def scheduler_page() -> str:
                          "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"}}).replace("</", "<\\/")
     days = "".join(f'<label class="dd-ms-day"><input type="checkbox" value="{i}" data-hdday> {d}</label>'
                    for i, d in enumerate(("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")))
-    return (head("Med Scheduler · Renal Care Matters",
+    page = (head("Med Scheduler · Renal Care Matters",
                  "Build a daily medication schedule around a patient's meals, bedtime and dialysis days, with each timing "
                  "rule taken from the US label. For clinicians; prints a simple patient sheet.", canonical, jsonld, "__HASH__")
             + '<body class="physician-mode single-mode dd-index-page dd-ms-page">\n' + header(True) + f"""
@@ -6337,6 +6339,9 @@ def scheduler_page() -> str:
 </section>
 </main>
 """ + FOOTER + FLOAT)
+
+    from tools.drugdb.scheduler_landing import compose
+    return compose(page)
 
 
 def category_index_page(groups: dict[str, list[dict]]) -> str:

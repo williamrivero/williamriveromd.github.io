@@ -62,4 +62,4 @@
   sync();select(0);
 })();
 /* Use the shared matrix/rays renderer; the course information panel receives a halo. */
-(()=>{if(document.querySelector('script[data-rcm-hero-effects]'))return;const s=document.createElement('script');s.src='/assets/rcm-hero-effects.js?v=4-physiology';s.dataset.rcmHeroEffects='';document.head.append(s);})();
+(()=>{if(document.querySelector('script[data-rcm-hero-effects]'))return;const s=document.createElement('script');s.src='/assets/rcm-hero-effects.js?v=5-scheduler';s.dataset.rcmHeroEffects='';document.head.append(s);})();

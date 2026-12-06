@@ -24,4 +24,4 @@
   render();sync();
 })();
 /* The shared renderer uses a halo here: teaching images and labels stay intact. */
-(()=>{if(document.querySelector('script[data-rcm-hero-effects]'))return;const s=document.createElement('script');s.src='/assets/rcm-hero-effects.js?v=4';s.dataset.rcmHeroEffects='';document.head.append(s)})();
+(()=>{if(document.querySelector('script[data-rcm-hero-effects]'))return;const s=document.createElement('script');s.src='/assets/rcm-hero-effects.js?v=5-scheduler';s.dataset.rcmHeroEffects='';document.head.append(s)})();

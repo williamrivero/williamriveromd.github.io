@@ -14,7 +14,8 @@
     ['.cl-hero', '.cl-scene'], ['.dl-hero', '.dl-visual'],
     ['.hl-hero', '.hl-preview'], ['.rl-hero', '.rl-visual'],
     ['.rr-hero', '.rl-board'], ['.at-hero', '.at-visual'],
-    ['.pl-hero', '.pl-visual']
+    ['.pl-hero', '.pl-visual'],
+    ['.msl-hero', '.msl-visual']
   ];
   configurations.forEach(([selector, visualSelector]) => {
     const hero = document.querySelector(selector);
