@@ -2,6 +2,8 @@
 
 For Dr. Rivero. Branch `feature/palengke-plate`. Nothing here is live. **All food values are USDA FoodData Central (SR Legacy 2018-04 or FNDDS 2024-10-31); the PhilFCT cross-check is pending** because PhilFCT was unreachable (HTTP 500). Nothing was estimated: each value is the USDA per-100 g figure times the portion grams, rounded (minerals to 5 mg, protein to 0.5 g).
 
+Food tile illustrations are deferred until the food list is confirmed; the game shows simple lettered tokens meanwhile (`PP_ART` is empty).
+
 ## 1. Foods (50): values per portion and where each came from
 
 Fluid rule: soups, drinks, cola and coconut water use the portion volume (240 mL for a cup of soup or coconut water, 355 mL for a 12 fl oz can, 125 mL for 1/2 cup of evaporated milk); watermelon uses the water in the portion (USDA water g x portion); every other food is 0. Phosphorus is listed phosphorus; the game multiplies by 0.9 additive, 0.5 animal, 0.3 plant. `Sauce` is the food's usual dipping sauce, optional, removed by the noSauce action: toyo 1 tsp = 5.3 g (USDA sr 174277, 5,493 mg Na/100 g, 290 mg), toyo 1 tbsp = 16 g (880 mg), patis 1 tsp = 5 g (USDA fn 2706457 Fish sauce, 7,851 mg Na/100 g, 395 mg). The 5 g patis teaspoon is the FNDDS default portion for that record, a stated standard. Only foods customarily eaten with a dipping sauce carry one.
@@ -204,7 +206,7 @@ Every clinical sentence the game can show, verbatim, so each line can be approve
 - **Why it matters, protein:** Peritoneal dialysis loses some protein into the drained fluid, so her protein target is the highest of the six.
 - **Fluid note:** The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.
 - **Lesson:** Protein is the highest of the six. Potassium is often more liberal; phosphorus still counts.
-- **Contrast:** On hemodialysis, her potassium target would be tighter.
+- **Contrast:** On hemodialysis, her potassium target would often be tighter.
 
 ### Ginoo Ramon (`ktx`)
 
@@ -216,7 +218,7 @@ Every clinical sentence the game can show, verbatim, so each line can be approve
 - **Why it matters, protein:** His protein target is moderate: enough for his body without adding extra waste.
 - **Fluid note:** The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.
 - **Lesson:** New rules after transplant: food safety with raw foods, sodium and sugar. Pummelo and grapefruit can raise tacrolimus levels, which is why this plate leaves them out.
-- **Contrast:** Before the transplant, the same raw fish and fruit would not have been a medication problem.
+- **Contrast:** The tacrolimus and immune-suppression reasons behind these rules are specific to transplant.
 - **Brief note:** After a transplant, raw animal foods and pummelo or grapefruit change what a plate does for this patient. You can still add them, and the result will show why.
 - **Rule explanation, noRaw:** This plate has raw animal food ({foods}). After a transplant, medicines that quiet the immune system make raw fish and shellfish a food-safety risk, so this plate scored no stars.
 - **Rule explanation, noTacrolimusFruit:** This plate has {foods}. Pummelo and grapefruit can raise tacrolimus levels, so a plate with them scores no stars here.

@@ -109,7 +109,7 @@ const PROFILES = [
     },
     fluidNote: 'The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.',
     lesson: 'Protein is the highest of the six. Potassium is often more liberal; phosphorus still counts.',
-    contrast: 'On hemodialysis, her potassium target would be tighter.',
+    contrast: 'On hemodialysis, her potassium target would often be tighter.',
     why: {
       k: "People on peritoneal dialysis often have more room for potassium because dialysis runs every day; the amount is set from each person's blood tests.",
       phos: "Peritoneal dialysis removes some phosphorus every day, but not all of it, so absorbed phosphorus still counts.",
@@ -133,7 +133,7 @@ const PROFILES = [
     rules: ['noRaw', 'noTacrolimusFruit'], // DRAFT: no raw animal foods (infection risk on immunosuppression); no pummelo or grapefruit (raises tacrolimus level).
     fluidNote: 'The fluid meter counts only liquid in the foods on the plate (soups, drinks, ice, watermelon); drinking water is outside the game, and 700 to 900 mL is a game-balance teaching value, not a fluid prescription.',
     lesson: 'New rules after transplant: food safety with raw foods, sodium and sugar. Pummelo and grapefruit can raise tacrolimus levels, which is why this plate leaves them out.',
-    contrast: 'Before the transplant, the same raw fish and fruit would not have been a medication problem.',
+    contrast: 'The tacrolimus and immune-suppression reasons behind these rules are specific to transplant.',
     why: {
       k: "A working transplant clears potassium well, but some transplant medicines can raise it, so the total still counts.",
       phos: "The absorbed amount is what the body takes up, so additives count the most even with a working transplant.",

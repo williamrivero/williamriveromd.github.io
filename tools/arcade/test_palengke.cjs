@@ -156,6 +156,18 @@ async function extras(browser){
     ok(await page.evaluate(()=>Array.isArray(window.PP_ART)||typeof PP_ART!=='undefined'),'PP_ART manifest loaded');
     // prep offered only when the food lists it; noSauce only with sauceNa
     ok(await page.$('[data-list=lunch] [data-prep=rinse]')===null,'prep not offered when food does not list it');
+    // announcements: a prep toggle that moves a zone is announced through #live
+    await page.reload();await page.waitForSelector('#patients:not([hidden])');await openMarket(page,'ckd3a');
+    await page.click('[data-stall=sarisari]');await page.click('[data-meal=breakfast]');
+    for(const id of ['noodles','luncheon','crackers'])await page.click(`[data-food=${id}]`);
+    ok(await zone(page,'na')==='red','announce setup: sodium red');
+    await page.click('[data-list=breakfast] [data-item=luncheon] [data-prep=rinse]');
+    await page.waitForFunction(()=>/Sodium: near the limit\./.test(document.querySelector('#live').textContent),null,{timeout:3000}).catch(()=>{});
+    ok(/Sodium: near the limit\./.test(await page.textContent('#live')),'prep toggle announces the changed meter only: '+await page.textContent('#live'));
+    ok(!/Fluid|Potassium/.test(await page.textContent('#live')),'announcement leaves out unchanged meters');
+    ok((await page.textContent('#modal')).length>=0&&await page.$eval('#modal',d=>d.getAttribute('aria-labelledby'))==='modal-title','dialog labelled');
+    ok(await page.$$eval('.prep,.flip',els=>els.every(e=>e.getBoundingClientRect().height>=43.5)),'prep and flip buttons are 44px tall');
+    ok((await page.textContent('#market')).includes('Per portion, about:'),'visible about lead-in');
     // meter detail
     await page.click('[data-meter=k]');
     const det=await page.textContent('#meter-detail');
@@ -265,6 +277,15 @@ async function extras(browser){
     ok(errors.length===0,'focus3: corrupt JSON no errors '+errors.join('|'));
   }catch(e){ok(false,'corrupt storage threw '+e.message);}finally{await context.close();}
 
+  if(SHOTS){
+    ({context,page,errors}=await fresh(browser,390));
+    try{
+      await page.goto(URL);await setTheme(page,'light');
+      await page.screenshot({path:path.join(SHOTS,'final-patients-390.png'),fullPage:true});
+      await openMarket(page,'ckd3a');await page.click('[data-stall=sarisari]');await page.click('[data-food=hotdog]');await page.click('[data-flip=hotdog]');
+      await page.screenshot({path:path.join(SHOTS,'final-market-390.png'),fullPage:true});
+    }finally{await context.close();}
+  }
   // desktop screenshot
   if(SHOTS){
     ({context,page,errors}=await fresh(browser,1440));

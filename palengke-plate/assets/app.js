@@ -35,7 +35,10 @@ const S={profile:null,meal:'breakfast',stall:'gulayan',entries:[],openMeter:null
 const profileOf=id=>PROFILES.find(p=>p.id===id);
 const plateOf=()=>S.entries.flatMap(e=>Array.from({length:e.count},()=>({meal:e.meal,foodId:e.foodId,preps:e.preps.slice()})));
 function show(id,focus){for(const s of['patients','brief','market','result'])$('#'+s).hidden=s!==id;if(focus){const t=$('#'+id+' h1');if(t){t.tabIndex=-1;t.focus({preventScroll:false});}window.scrollTo(0,0);}}
-function announce(t){$('#live').textContent='';setTimeout(()=>{$('#live').textContent=t;},30);}
+function zoneSnapshot(){const z=totalsNow().z;return z;}
+function changes(before){const z=totalsNow().z,tg=S.profile.targets;return METERS.filter(m=>tg[m.id]!=null&&z[m.id]!==before[m.id]).map(m=>`${m.name}: ${stateText(m.id,z[m.id],tg[m.id])[1].toLowerCase()}.`).join(' ');}
+let liveTimer;
+function announce(t){clearTimeout(liveTimer);$('#live').textContent='';liveTimer=setTimeout(()=>{$('#live').textContent=t;},30);}
 
 /* ---------- food art: image when present, inline SVG token otherwise ---------- */
 function foodArt(food){
@@ -77,7 +80,7 @@ function renderBrief(){
       h('div',{class:'panel'},h('p',{class:'tag',text:'Fictional patient'}),h('h1',{text:`${p.name}, ${p.age}`}),h('p',{text:p.summary}),
         h('ul',{class:'labs'},p.labs.map(l=>h('li',{},h('b',{text:l[0]}),l[1])))),
       h('div',{class:'panel'},h('h2',{text:'Today’s plate must respect'}),h('p',{class:'notice',text:PP_COPY.targetsNote}),targetRows(p),
-        p.rules?h('p',{text:'Because of the transplant, raw foods and pummelo or grapefruit change what the plate does for him. You can still add them, and the result will show you why they matter.'}):null),
+        p.briefNote?h('p',{text:p.briefNote}):null),
       h('p',{class:'notice',text:PP_COPY.briefNotice}),
       h('div',{},h('button',{class:'primary',id:'start',text:'Go to the palengke'})))
   );
@@ -168,7 +171,7 @@ function factsFor(f){
   const na=f.sauceNa?`Na ${f.na} mg (+ about ${f.sauceNa} mg in the ${f.sauce})`:`Na ${f.na} mg`;
   const li=[`K ${f.k} mg`,`Phos ${f.phos} mg listed, about ${absorbed} mg absorbed (${f.phosClass})`,na];
   if(f.fluid)li.push(`Fluid ${f.fluid} mL`);li.push(`Protein ${f.protein} g`);
-  return h('ul',{class:'facts','aria-label':'Per portion, about'},li.map(x=>h('li',{text:x})));
+  return h('div',{},h('p',{class:'standin facts-lead',text:'Per portion, about:'}),h('ul',{class:'facts'},li.map(x=>h('li',{text:x}))));
 }
 function labelPanel(f){
   const hit=i=>/phosph/i.test(i),hits=f.label.filter(hit);
@@ -204,18 +207,18 @@ function renderMarket(){
   S.openMeter=null;renderFoods();refresh();
 }
 function addFood(id){
-  const f=FOODS_BY_ID[id];let e=S.entries.find(x=>x.meal===S.meal&&x.foodId===id);
+  const f=FOODS_BY_ID[id],zb=zoneSnapshot();let e=S.entries.find(x=>x.meal===S.meal&&x.foodId===id);
   if(e)e.count++;else S.entries.push({meal:S.meal,foodId:id,preps:[],count:1});
-  refresh();announce(`Added ${f.name} to ${MEAL_NAME[S.meal]}.`);
+  refresh();announce(`Added ${f.name} to ${MEAL_NAME[S.meal]}. ${changes(zb)}`.trim());
 }
 function removeOne(meal,id){
-  const i=S.entries.findIndex(x=>x.meal===meal&&x.foodId===id);if(i<0)return;
+  const zb=zoneSnapshot(),i=S.entries.findIndex(x=>x.meal===meal&&x.foodId===id);if(i<0)return;
   if(--S.entries[i].count<=0)S.entries.splice(i,1);
-  refresh();announce(`Removed one serving of ${FOODS_BY_ID[id].name}.`);
+  refresh();announce(`Removed one serving of ${FOODS_BY_ID[id].name}. ${changes(zb)}`.trim());
 }
 function togglePrep(meal,id,prep){
-  const e=S.entries.find(x=>x.meal===meal&&x.foodId===id);if(!e)return;
-  e.preps=e.preps.includes(prep)?e.preps.filter(x=>x!==prep):[...e.preps,prep];refresh();
+  const zb=zoneSnapshot(),e=S.entries.find(x=>x.meal===meal&&x.foodId===id);if(!e)return;
+  e.preps=e.preps.includes(prep)?e.preps.filter(x=>x!==prep):[...e.preps,prep];refresh();const c=changes(zb);if(c)announce(c);
 }
 
 /* ---------- result ---------- */
@@ -274,7 +277,7 @@ function renderResult(){
 }
 
 /* ---------- dialogs ---------- */
-function showModal(html){$('#modal-content').innerHTML=html;$('#modal').showModal();}
+function showModal(html){$('#modal-content').innerHTML=html;const hd=$('#modal-content h2');if(hd)hd.id='modal-title';$('#modal').showModal();}
 $('#close-modal').onclick=()=>$('#modal').close();
 $('#help').onclick=()=>showModal(PP_COPY.help);
 $('#about').onclick=()=>showModal(PP_COPY.about);
