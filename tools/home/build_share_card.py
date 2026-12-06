@@ -32,10 +32,10 @@ def build():
 {logo('rcm-horizontal-reverse.svg', 60, 48, 265, 49)}
 <g font-family="Manrope" fill="#f5f7fa">
 <text x="60" y="166" font-size="14" font-weight="650" letter-spacing="3" fill="#9edbd5">KIDNEY HEALTH. SHARED KNOWLEDGE.</text>
-<text x="55" y="272" font-size="91" font-weight="800" letter-spacing="-4">Renal Care</text>
-<text x="55" y="370" font-size="91" font-weight="800" letter-spacing="-4" fill="url(#accent)">Matters.</text>
-<text x="60" y="429" font-size="24" font-weight="500" fill="#d4e1e7">Clear guidance. Confident next steps.</text>
-<text x="60" y="468" font-size="19" fill="#a8bdcb">For patients, care partners, and clinicians.</text>
+<text x="55" y="281" font-size="104" font-weight="800" letter-spacing="-5">Renal Care</text>
+<text x="55" y="385" font-size="104" font-weight="800" letter-spacing="-5" fill="url(#accent)">Matters.</text>
+<text x="60" y="441" font-size="24" font-weight="600" fill="#d4e1e7">Clear guidance. Confident next steps.</text>
+<text x="60" y="479" font-size="19" fill="#a8bdcb">For patients, care partners, and clinicians.</text>
 </g>
 <circle cx="955" cy="282" r="170" fill="none" stroke="#8ad6ca" stroke-opacity=".13"/>
 <circle cx="955" cy="282" r="140" fill="url(#medallion)" stroke="#ffffff" stroke-opacity=".6" filter="url(#depth)"/>
