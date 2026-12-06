@@ -208,7 +208,7 @@
     "animation:rcmCardIn .28s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 28ms)}",
     "@keyframes rcmCardIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
     ".rsn-host .rsn-hub{grid-column:1/-1;position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border-radius:14px;color:#fff;",
-    "background:linear-gradient(135deg,rgba(227,194,106,.14),rgba(227,194,106,.04));border:1px solid rgba(227,194,106,.55);animation:rcmCardIn .28s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 28ms)}",
+    "background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);animation:rcmCardIn .28s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 28ms)}",
     ".rsn-host .rsn-hub .rsn-nl:after{content:'New';margin-left:7px;padding:2px 7px;border-radius:999px;background:#e3c26a;color:#1f2a44;font:800 10px/1.3 " + F + ";letter-spacing:.04em;vertical-align:1px}",
     ".rsn-host .rsn-apps{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}",
     ".rsn-host .rsn-apps a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0;border-radius:12px;color:#fff;text-decoration:none;font:600 12px/1.2 " + F + ";-webkit-tap-highlight-color:transparent;transition:background .15s,transform .15s}",
