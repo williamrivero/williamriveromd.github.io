@@ -79,7 +79,7 @@
     return hospitalInquiryLoad;
   }
   function located(c) { return typeof c.x === "number" && typeof c.y === "number" && (c._type !== "assist-local" || c.pr === "p"); }
-  function badgesHtml(c) { return services(c).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : t === "yakap" ? "YAKAP" : t === "gamot" ? "GAMOT" : TYPE_NAMES[t]) + '</span>'; }).join("") + (c.hospital_level ? '<span class="lc-service">' + esc(c.hospital_level) + '</span>' : '') + (isHdInquiry(c) ? '<span class="lc-service">HD: call to confirm</span>' : ''); }
+  function badgesHtml(c) { return services(c).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : t === "yakap" ? "YAKAP" : t === "gamot" ? "GAMOT" : TYPE_NAMES[t]) + '</span>'; }).join("") + (c.hospital_level ? '<span class="lc-service">' + esc(c.hospital_level) + '</span>' + (/^Level [123]$/.test(c.hospital_level) ? '<span class="lc-service" title="Emergency room: required in every DOH-licensed Level 1 to 3 hospital">ER</span>' : '') : '') + (isHdInquiry(c) ? '<span class="lc-service">HD: call to confirm</span>' : ''); }
   function serviceKey(c) {
     return c._serviceKey || (c._serviceKey = c.n.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim().replace(/\s+/g," ").replace(/(?:\s+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc))+$/, "") + "|" + (c.c || c.m || "").toLowerCase());
   }

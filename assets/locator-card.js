@@ -88,6 +88,8 @@ window.RCMLocatorCard = function(context) {
       programs += '<p><strong>Call to inquire about hemodialysis.</strong> ' + (c.hospital_level === "Level 3" ? 'Listed as Level 3 in the DOH NHFR. Level 3 hospitals must provide dialysis, which may be hemodialysis, peritoneal dialysis, or both. Hemodialysis is not confirmed by this hospital listing.' : 'Hospital level alone does not confirm a hemodialysis service.') + ' Ask the hospital about its current services and coverage.</p>';
     }
     if (c.hospital_level) programs += '<p>Hospital level: ' + esc(c.hospital_level) + ' · ' + safeLink('https://nhfr.doh.gov.ph/VActivefacilitiesList','DOH NHFR, December 3, 2026 export') + '</p>';
+    // Emergency room: DOH AO 2012-0012 requires emergency services in every licensed Level 1, 2 and 3 hospital.
+    if (/^Level [123]$/.test(c.hospital_level || '')) programs += '<p><strong>Emergency room:</strong> DOH licensing requires emergency services in every Level 1, 2 and 3 hospital (Administrative Order 2012-0012). What the ER can handle differs by level; Level 2 and 3 hospitals add intensive care. For a life-threatening emergency, call 911 or go to the nearest hospital.</p>';
     if (c.prc_categories) programs += '<p>PRC directory category: ' + esc(c.prc_categories.join('; ')) + '</p><p>Call ahead to confirm blood components, stock, requirements and coordination with your treating hospital.</p>';
     programs += services(c).filter(function(t) { return PROGRAM_URLS[t]; }).map(function(t) { return '<p>' + safeLink(PROGRAM_URLS[t], 'Program information · ' + TYPE_NAMES[t]) + '</p>'; }).join('');
     if (c.z) programs += '<p>' + esc(zNote(c)) + '</p>';
