@@ -573,6 +573,8 @@ def home_page(mods, kpjs, all_refs_order):
                 C.COURSE_SLUG, old_published(fname), ld, f'{C.COURSE_SLUG}-og.jpg') + body +
            glossary_block(gl_abbr, gl_terms) + DR_CARD + '\n\n' + related_block(rel) + '\n\n' + FOOTER + '\n' +
            TAIL_SCRIPTS.replace('__MODE_SCRIPT__', '').replace('__KPJS__', kpjs))
+    from landing import enhance
+    doc = enhance(doc)
     return fname, doc, [REFS[k] for k in cites.order]
 
 KPH_JS = r"""

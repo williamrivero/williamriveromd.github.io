@@ -1,9 +1,14 @@
 """Refresh landing entrypoint versions after shared hero loader updates."""
-import hashlib,re,json
+import hashlib,re,json,argparse
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 pages={'atlas':'atlas/index.html','academy':'academy/index.html','arcade':'renal-arcade.html','guides':'guides/index.html','calc':'guides/calculators.html','drugs':'drugs/index.html','handout':'downloads/index.html','review':'review.html','renal-rounds':'clinical-reasoning/index.html','kidney-care':'kidney-care/index.html'}
+pages['physiology']='guides/normal-kidney-physiology.html'
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--only', choices=sorted(pages), help='Refresh one landing entrypoint; also refresh the shared offline manifest.')
+args=parser.parse_args()
 for name,page in pages.items():
+ if args.only and name != args.only: continue
  src=ROOT/f'assets/{name}-landing.js'; digest=hashlib.sha1(src.read_bytes()).hexdigest()[:10]
  p=ROOT/page;s=p.read_text()
  if name=='handout':
