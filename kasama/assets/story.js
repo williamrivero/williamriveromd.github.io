@@ -175,6 +175,15 @@
         helps:'The unit team, including the social worker, can help. Ask.',
         tellTeam:true,guide:'caregiver-guide-ckd'}
     ],
+    sources:[
+      "Bossola, M., Pepe, G., & Vulpio, C. (2018). The frustrating attempt to limit the interdialytic weight gain in patients on chronic hemodialysis: New insights into an old problem. Journal of Renal Nutrition, 28(5), 293–301. https://doi.org/10.1053/j.jrn.2018.01.015",
+      "Murray, A. M., Tupper, D. E., Knopman, D. S., Gilbertson, D. T., Pederson, S. L., Li, S., Smith, G. E., Hochhalter, A. K., Collins, A. J., & Kane, R. L. (2006). Cognitive impairment in hemodialysis patients is common. Neurology, 67(2), 216–223. https://doi.org/10.1212/01.wnl.0000225182.15532.40",
+      "Chiu, Y.-W., Teitelbaum, I., Misra, M., de Leon, E. M., Adzize, T., & Mehrotra, R. (2009). Pill burden, adherence, hyperphosphatemia, and quality of life in maintenance dialysis patients. Clinical Journal of the American Society of Nephrology, 4(6), 1089–1096. https://doi.org/10.2215/CJN.00290109",
+      "Chou, J. A., & Kalantar-Zadeh, K. (2017). Volume balance and intradialytic ultrafiltration rate in the hemodialysis patient. Current Heart Failure Reports, 14(5), 421–427. https://doi.org/10.1007/s11897-017-0356-6",
+      "Rayner, H. C., Zepel, L., Fuller, D. S., Morgenstern, H., Karaboyas, A., Culleton, B. F., Mapes, D. L., Lopes, A. A., Gillespie, B. W., Hasegawa, T., Saran, R., Tentori, F., Hecking, M., Pisoni, R. L., & Robinson, B. M. (2014). Recovery time, quality of life, and mortality in hemodialysis patients: The Dialysis Outcomes and Practice Patterns Study (DOPPS). American Journal of Kidney Diseases, 64(1), 86–94. https://doi.org/10.1053/j.ajkd.2014.01.014",
+      "Palmer, S., Vecchio, M., Craig, J. C., Tonelli, M., Johnson, D. W., Nicolucci, A., Pellegrini, F., Saglimbene, V., Logroscino, G., Fishbane, S., & Strippoli, G. F. M. (2013). Prevalence of depression in chronic kidney disease: Systematic review and meta-analysis of observational studies. Kidney International, 84(1), 179–191. https://doi.org/10.1038/ki.2013.77",
+      "Gilbertson, E. L., Krishnasamy, R., Foote, C., Kennard, A. L., Jardine, M. J., & Gray, N. A. (2019). Burden of care and quality of life among caregivers for adults receiving maintenance dialysis: A systematic review. American Journal of Kidney Diseases, 73(3), 332–343. https://doi.org/10.1053/j.ajkd.2018.09.006"
+    ],
     closing:{
       title:'For the one who goes along',
       text:'If you are the Liza in your family: your rest is part of the care. Ask for help before you are empty. You are allowed to be tired, and you are allowed to say so.'

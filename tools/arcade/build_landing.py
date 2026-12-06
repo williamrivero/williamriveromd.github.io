@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / 'renal-arcade.html'
 GROUPS = [
  ('action', 'A little adventure.', 'Steer, aim, hop, and explore.', ['stone-run','star-harbor','nephron-knockdown','nephron-runner','nephron-crossing']),
- ('quiet', 'A quieter rhythm.', 'Slow down with a glowing world.', ['lumen','palengke-plate']),
+ ('quiet', 'A quieter rhythm.', 'Slow down with a glowing world.', ['lumen','palengke-plate','kasama']),
  ('words', 'One word at a time.', 'Find familiar words. Discover new meanings.', ['renal-word-search','renal-lexicon']),
  ('mysteries', 'Follow the clues.', 'Connect evidence in fictional teaching cases.', ['dry-weight-detective','acid-base-escape-room']),
 ]

@@ -6,9 +6,9 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto((process.env.ARCADE_URL || 'http://127.0.0.1:8765/renal-arcade.html'));
 await page.waitForTimeout(900);
 const assert=(x,m)=>{if(!x)throw Error(m)};
-assert(await page.locator('.game-card').count()===11,'11 game cards');
-assert(await page.locator('.favorite-game').count()===11,'favorites intact');
-assert(await page.locator('.al-number').allTextContents().then(x=>x.join(',')==='5,2,2,2'),'counts');
+assert(await page.locator('.game-card').count()===12,'12 game cards');
+assert(await page.locator('.favorite-game').count()===12,'favorites intact');
+assert(await page.locator('.al-number').allTextContents().then(x=>x.join(',')==='5,3,2,2'),'counts');
 for(let i=0;i<4;i++){
  await page.locator('#al-next').click();
  const preview=page.locator('.al-preview:not([hidden])');
@@ -28,7 +28,7 @@ for(const width of [390,320,768,1440]){
 }
 await page.evaluate(()=>document.documentElement.dataset.shade='epaper');await page.waitForTimeout(100);assert(await page.locator('#al-pause').isDisabled(),'epaper');
 assert(!errors.length,'console errors '+errors.join(','));
-const nojs=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:900}});await nojs.goto((process.env.ARCADE_URL || 'http://127.0.0.1:8765/renal-arcade.html'));assert(await nojs.locator('.game-card').count()===11,'nojs games');assert(await nojs.locator('.al-preview:visible').count()===1,'nojs preview');
+const nojs=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:900}});await nojs.goto((process.env.ARCADE_URL || 'http://127.0.0.1:8765/renal-arcade.html'));assert(await nojs.locator('.game-card').count()===12,'nojs games');assert(await nojs.locator('.al-preview:visible').count()===1,'nojs preview');
 console.log('PASS: categories, counts, favorites, keyboard, pause/resume, reduced motion, E-paper, no-JS, widths 320/390/768/1440; no JS errors.');
 await browser.close();
 })();

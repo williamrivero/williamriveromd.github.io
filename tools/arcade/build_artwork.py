@@ -99,6 +99,13 @@ b+=f'<ellipse cx="300" cy="196" rx="74" ry="22" fill="#f5efdc"/><ellipse cx="300
 b+=circle(282,188,9,'#fbf8ec')+circle(300,185,9,'#fbf8ec')+circle(318,189,9,'#fbf8ec')+circle(292,176,8,'#9fd47a')+circle(310,177,8,'#e9a23b')
 b+=spark(48,60)+spark(560,90)+spark(530,172,'#b9dbb0')
 ART['palengke-plate']=scene('Palengke Plate',b,'#143647','#2c6a60')
+# Kasama: an ivory page with a glass, a marked bottle and two hands as one ink line.
+b=rect(150,40,300,220,'#faf7f0',14)+rect(150,196,300,64,'#e9d8a6',0,'opacity=".7"')
+b+=path('M214 120l8 76h36l8-76Z','#1f3864',3,'#bfd9d2')+path('M219 166h42','#1f3864',2)
+b+=path('M322 96h28v16q14 8 14 24v60h-56v-60q0-16 14-24Z','#1f3864',3,'#faf7f0')+path('M308 150h56M308 168h56M308 186h56','#c55a11',2)
+b+=path('M176 236q40-22 82-8q30-16 62-4q26-8 52 6','#1f3864',3)+circle(396,84,10,'#f3c9a8')
+b+=spark(96,80)+spark(520,120)+spark(500,220,'#f3c9a8')
+ART['kasama']=scene('Kasama',b,'#1f3864','#1a6b72')
 
 def build():
  page=ROOT/'renal-arcade.html';source=page.read_text();soup=BeautifulSoup(source,'html.parser')
@@ -115,5 +122,5 @@ def build():
  version=hashlib.sha256((ROOT/'assets/renal-arcade.css').read_bytes()).hexdigest()[:10]
  source=re.sub(r'renal-arcade.css\?v=[^" ]+', 'renal-arcade.css?v='+version,source)
  page.write_text(source)
- print('Built 11 illustrated Arcade tiles.')
+ print(f'Built {len(ART)} illustrated Arcade tiles.')
 if __name__=='__main__':build()
