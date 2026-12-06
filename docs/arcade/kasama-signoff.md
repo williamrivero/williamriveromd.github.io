@@ -1,6 +1,8 @@
 # Kasama: every line, for sign-off
 
-For Dr. Rivero. Branch `feature/kasama`. Nothing here is live. Edit any line directly in this file or tell Claude what to change; the game text comes from `kasama/assets/story.js`.
+**Signed off by Dr. Rivero on December 6, 2026 (story text, learning notes and sources, as written below). At his standing request no review tag is shown in the game.**
+
+Branch `feature/kasama`. Edit any line directly in this file or tell Claude what to change; the game text comes from `kasama/assets/story.js`.
 
 Who speaks: **Narrator**, **Ising** (Lola Ising), **Voice** (Liza, heard but not seen in Chapters 1 to 8), **Liza**, **Nurse**. Tasks are shown as: the instruction on screen, what a screen reader says, and the line when the task ends.
 
