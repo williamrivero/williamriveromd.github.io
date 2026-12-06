@@ -87,6 +87,7 @@ unrelated Academy/Paratus rewrites out of the change.
 /usr/bin/python3 tools/journal_club/render_editorial_abstracts.py --check
 node tools/journal_club/render_editorial_rasters.cjs --check
 /usr/bin/python3 tools/journal_club/render_physiology_figures.py --slugs SLUG --check
+/usr/bin/python3 tools/journal_club/check_physiology_coverage.py
 /usr/bin/python3 tools/journal_club/build_landing.py --check
 /usr/bin/python3 tools/journal_club/apply_study_tools.py --check
 git diff --check
