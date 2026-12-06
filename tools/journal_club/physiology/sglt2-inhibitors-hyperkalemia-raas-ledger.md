@@ -4,11 +4,13 @@ Source: `0ec25fb126c3b26f77a8c3d2976230a6cfbf220b:journal-club/sglt2-inhibitors-
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
-## SGLT2 inhibitor initiation — Observational comparison
+## SGLT2 inhibitor initiation — Proximal tubular blockade
 
-The study compared SGLT2 inhibitor initiators with noninitiators; treatment was not randomized.
+SGLT2 inhibition acts in the proximal tubule. The study compared initiators with noninitiators; treatment was not randomized.
 
 Page sentence: Outcome SGLT2 initiators Noninitiators HR (95% CI) Calculated rate difference
+
+Additional page evidence: Plausible mechanism: SGLT2 blockade in the proximal tubule leaves more glucose and sodium in tubular fluid. Osmotic diuresis and greater distal sodium/flow delivery may promote potassium loss in urine. Mild volume contraction may stimulate aldosterone. The paper also cites a diabetic mouse experiment involving ENaC and potassium handling; that is animal evidence, not confirmation of the pathway in these patients.
 
 ## Distal sodium delivery — Potassium secretion proposed
 
