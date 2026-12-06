@@ -124,6 +124,8 @@ THEME_RE = re.compile(r"/assets/theme[-a-z]*(?:\.[0-9a-f]{10})?\.(?:js|css)")
 def resources(text, page_url, small):
     """Site paths a page displays (smallest figure candidates only) and large->small figure pairs."""
     need = set()
+    if 'class="er-hero"' in text:
+        need.update({"/assets/rcm-hero-effects.js", "/assets/rcm-hero-effects.css"})
 
     def pick(srcset_value, extra=()):
         cands = [site_path(c, page_url) for c in candidates(srcset_value)]

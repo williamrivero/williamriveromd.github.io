@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj irep30q i4tcorr ixwl75m i519dkd ibrtcpr idjqf25 iv5cxiw jwvn5j4 j6z7rhe jx0cflf joa4zqd js9w7ak jiuqsll');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj irep30q i4tcorr ixwl75m i519dkd idjqf25 iv5cxiw cvkoznb jwvn5j4 j6z7rhe jx0cflf joa4zqd js9w7ak jiuqsll');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -55,7 +55,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:url" content="https://renalcarematters.com/academy/emergency-readiness">
 <meta property="og:locale" content="en_PH">
 <meta property="og:image" content="https://renalcarematters.com/images/og/emergency-readiness-og.jpg">
-<meta property="og:image:alt" content="Renal Care Academy: Training for Dialysis and Nephrology Staff">
+<meta property="og:image:alt" content="Emergency Readiness: quick cards, courses and team drills for dialysis teams">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
@@ -2088,127 +2088,50 @@ html[data-theme="dark"] .acad-col-h small{color:rgba(232,246,241,.74);}
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
   <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="../guides/kidney-physiology.html">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="../guides/calculators.html">CALCULATORS</a><a href="/about.html">ABOUT</a></nav><script src="/assets/site-nav.fb6d50ff01.js"></script>
 </header>
-<style id="erh-style">
-body .hero.erh{position:relative;overflow:hidden;padding:56px 0 46px;
-  background:linear-gradient(135deg,#fbe4e1 0%,#fdf4ea 45%,#e2f1ee 100%) !important;background-size:240% 240% !important;
-  color:#3b2a2a !important;animation:erh-shift 26s ease-in-out infinite alternate;}
-@keyframes erh-shift{0%{background-position:0% 0%;}50%{background-position:85% 40%;}100%{background-position:100% 100%;}}
-.erh::before,.erh::after{display:none !important;}
-.erh > .container{position:relative;z-index:2;}
-.erh h1{color:#1f2a44 !important;margin:14px 0 10px;}
-.erh h1 em{color:#b91c1c !important;font-style:italic;}
-.erh .hero-tagline{color:#4a3a3a !important;max-width:640px;}
-.erh-stats{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;}
-.erh-stat{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;font-size:.84rem;
-  background:rgba(255,255,255,.86);border:1px solid rgba(185,28,28,.2);color:#4a3a3a;}
-.erh-stat b{font-family:'Inter',sans-serif;font-size:1rem;color:#1f2a44;}
-.erh-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0;}
-.erh-link{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;text-decoration:none !important;
-  background:rgba(255,255,255,.9);border:1px solid rgba(31,42,68,.14);color:#1f2a44 !important;
-  box-shadow:0 2px 10px rgba(60,20,20,.06);transition:transform .2s,box-shadow .2s,background .2s;}
-.erh-link:hover{transform:translateY(-2px);background:#fff;box-shadow:0 8px 22px rgba(60,20,20,.13);}
-.erh-ico{flex:0 0 34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--ec);color:#fff;}
-.erh-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
-.erh-t{display:flex;flex-direction:column;line-height:1.3;min-width:0;}
-.erh-t strong{font-size:.9rem;} .erh-t small{font-size:.76rem;color:#5b4a4a;}
-.erh-float{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
-.erh-w,.erh-i{position:absolute;top:0;left:0;opacity:0;will-change:transform,opacity;}
-.erh-w{font-family:'Inter',sans-serif;font-weight:600;white-space:nowrap;letter-spacing:.01em;}
-.erh-i svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-.erh-c0{color:#b91c1c;} .erh-c1{color:#1f3864;} .erh-c2{color:#b45309;} .erh-c3{color:#1a6b72;}
-@keyframes erh-drift{0%{transform:translate(var(--x0),var(--y0)) rotate(var(--r));opacity:0;}12%,88%{opacity:var(--op);}
-  100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r));opacity:0;}}
-@keyframes erh-rise{0%{transform:translate(var(--x0),0) rotate(var(--r));opacity:0;}15%,80%{opacity:var(--op);}
-  100%{transform:translate(var(--x1),var(--rise)) rotate(var(--r2));opacity:0;}}
-/* dark: [data-theme~="dark"] on purpose, so build_theme_dim.py does not re-date the Dim CSS site-wide; Dim uses these too */
-html[data-theme~="dark"] body .hero.erh{background:linear-gradient(135deg,#2a1012 0%,#1b2030 48%,#0c2624 100%) !important;color:rgba(246,236,236,.88) !important;}
-html[data-theme~="dark"] .erh h1{color:#fff !important;} html[data-theme~="dark"] .erh h1 em{color:#fca5a5 !important;}
-html[data-theme~="dark"] .erh .hero-tagline{color:rgba(246,236,236,.86) !important;}
-html[data-theme~="dark"] .erh-stat{background:rgba(24,28,40,.82);border-color:rgba(252,165,165,.25);color:rgba(246,236,236,.86);}
-html[data-theme~="dark"] .erh-stat b{color:#fff;}
-html[data-theme~="dark"] .erh-link{background:rgba(24,28,40,.86);border-color:rgba(255,255,255,.14);color:#fff !important;box-shadow:none;}
-html[data-theme~="dark"] .erh-link:hover{background:rgba(36,42,58,.95);}
-html[data-theme~="dark"] .erh-t small{color:rgba(246,236,236,.74);}
-html[data-theme~="dark"] .erh-c0{color:#fca5a5;} html[data-theme~="dark"] .erh-c1{color:#c7d2fe;}
-html[data-theme~="dark"] .erh-c2{color:#fcd34d;} html[data-theme~="dark"] .erh-c3{color:#7fd6c4;}
-@media (max-width:900px){.erh-links{grid-template-columns:1fr 1fr;}}
-@media (max-width:640px){body .hero.erh{padding:38px 0 32px;}.erh-ico{display:none;}.erh-stat.opt{display:none;}}
-@media (prefers-reduced-motion:reduce){body .hero.erh{animation:none;}.erh-w,.erh-i{animation:none !important;opacity:.09;}}
-@media print{.erh-float{display:none;}body .hero.erh{background:#fff !important;color:#000 !important;}}
-</style>
-<section class="hero erh">
-  <div class="hx-wash" aria-hidden="true"></div>
-  <div class="erh-float" aria-hidden="true"></div>
-  <div class="container">
-    <div class="nc-bar"><a href="../academy/">Renal Care Academy</a><span class="nc-sep">›</span><span class="nc-cur">Emergency Readiness</span></div>
-    <h1>Emergency <em>Readiness</em></h1>
-    <p class="hero-tagline">Act, learn and practice for emergencies and disasters on the dialysis floor</p>
-<div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
-    <div class="erh-stats"><span class="erh-stat"><b>19</b> quick cards</span><span class="erh-stat"><b>25</b> modules</span><span class="erh-stat"><b>2</b> practice labs</span><span class="erh-stat opt">Works offline in Paratus</span><span class="erh-stat opt">Free &middot; no account</span></div>
-    <nav class="erh-links" aria-label="Emergency Readiness sections">
-    <a class="erh-link" href="emergency-cards.html" style="--ec:#b91c1c"><span class="erh-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="erh-t"><strong>Emergency quick cards</strong><small>19 cards</small></span></a>
-    <a class="erh-link" href="resuscitation-lab.html" style="--ec:#1f3864"><span class="erh-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-5 3 10 3-7 2 2h6"/></svg></span><span class="erh-t"><strong>Resuscitation Lab</strong><small>13 modules</small></span></a>
-    <a class="erh-link" href="disaster-preparedness.html" style="--ec:#b45309"><span class="erh-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 10l-2 4 3 2-2 4"/></svg></span><span class="erh-t"><strong>Disaster Preparedness</strong><small>12 modules</small></span></a>
-    <a class="erh-link" href="#parts" style="--ec:#1a6b72"><span class="erh-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/></svg></span><span class="erh-t"><strong>Practice labs</strong><small>Megacode and drills</small></span></a>
-    </nav>
-  </div>
-</section>
-<script>
-(function(){
-  var wrap=document.querySelector('.erh-float');
-  if(!wrap)return;
-  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var WORDS=['Call for help','Start compressions','Stop the blood pump','Clamp','Return the blood','Code team','Defibrillator',
-    'Rhythm check','ROSC','Hot wash','Tabletop drill','Call-down list','Typhoon signal','Earthquake: drop, cover, hold',
-    'Fire exit','Assembly point','Go-bag','Named watcher','Generator test','Megacode','Quick card','Evacuation sheet'];
-  var I='<svg viewBox="0 0 24 24" width="SZ" height="SZ">';
-  var ICONS=[
-    '<path d="M2 12h4l2-5 3 10 3-7 2 2h6"/>',
-    '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
-    '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-    '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M12 10v6M9 13h6"/><path d="M9 6V4h6v2"/>',
-    '<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 1 8.5 6M21 12a9 9 0 0 1-6 8.5M12 21a9 9 0 0 1-8.5-6M3 12a9 9 0 0 1 6-8.5"/>',
-    '<path d="M12 22c4 0 7-2.8 7-6.7 0-3.8-3-6.1-4-9.3-2 2-3 3.8-3 5.5C10.5 10 9.5 8.6 9 7c-2.5 2.4-4 5-4 8.3C5 19.2 8 22 12 22z"/>',
-    '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M12 10l-2 4 3 2-2 4"/>',
-    '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/>',
-    '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
-    '<path d="M9 2h6l-1 7h-4z"/><path d="M10 9h4v11a2 2 0 0 1-4 0z"/><path d="M5 4l2 2M19 4l-2 2"/>'
-  ];
-  function rnd(a,b){return a+Math.random()*(b-a);}
-  var small=window.innerWidth<640, frag=document.createDocumentFragment(), i, el;
-  var NW=small?8:15, NI=small?6:11;
-  for(i=0;i<NW;i++){
-    el=document.createElement('span');
-    el.className='erh-w erh-c'+(i%4);
-    el.textContent=WORDS[i%WORDS.length];
-    el.style.fontSize=rnd(11,21).toFixed(1)+'px';
-    el.style.top=rnd(-2,96)+'%';
-    var y0=rnd(-10,10);
-    el.style.setProperty('--x0',rnd(-14,6)+'vw'); el.style.setProperty('--x1',rnd(88,118)+'vw');
-    el.style.setProperty('--y0',y0+'px'); el.style.setProperty('--y1',(y0+rnd(-30,30))+'px');
-    el.style.setProperty('--r',rnd(-6,6).toFixed(1)+'deg'); el.style.setProperty('--op',rnd(.12,.26).toFixed(2));
-    var d=rnd(18,36); if(!still) el.style.animation='erh-drift '+d.toFixed(1)+'s '+(-rnd(0,d)).toFixed(1)+'s linear infinite';
-    else { el.style.transform='translate('+rnd(0,85)+'vw,0)'; }
-    frag.appendChild(el);
-  }
-  for(i=0;i<NI;i++){
-    el=document.createElement('span');
-    el.className='erh-i erh-c'+((i+1)%4);
-    var sz=Math.round(rnd(18,40));
-    el.innerHTML=I.replace(/SZ/g,sz)+ICONS[i%ICONS.length]+'</svg>';
-    el.style.top='100%';
-    var x=rnd(2,96);
-    el.style.setProperty('--x0',x+'vw'); el.style.setProperty('--x1',(x+rnd(-6,6))+'vw');
-    el.style.setProperty('--rise',-(rnd(320,520))+'px');
-    el.style.setProperty('--r',rnd(-14,14).toFixed(0)+'deg'); el.style.setProperty('--r2',rnd(-14,14).toFixed(0)+'deg');
-    el.style.setProperty('--op',rnd(.14,.28).toFixed(2));
-    var dd=rnd(14,26); if(!still) el.style.animation='erh-rise '+dd.toFixed(1)+'s '+(-rnd(0,dd)).toFixed(1)+'s ease-in-out infinite';
-    else { el.style.top=rnd(10,80)+'%'; el.style.transform='translate('+x+'vw,0)'; }
-    frag.appendChild(el);
-  }
-  wrap.appendChild(frag);
-})();
-</script>
+<!-- EMERGENCY-LANDING -->
+<link rel="stylesheet" href="/assets/emergency-landing.css?v=e9e33e0ba2">
+<section class="er-hero" aria-labelledby="er-title">
+<div class="er-wrap"><nav class="er-crumb" aria-label="Breadcrumb"><a href="../academy/">Renal Care Academy</a><span aria-hidden="true"> / </span>Emergency Readiness</nav>
+<div class="er-grid"><div class="er-copy"><p class="er-kicker">Prepare together · Respond together</p>
+<h1 id="er-title">Emergency<br><em>readiness.</em></h1>
+<div class="er-selector" aria-label="Explore emergency readiness">
+<div class="er-selector-top"><span id="er-verb">Act</span><span id="er-position">01 / 05</span></div>
+<p class="er-current" id="er-current">Emergency quick cards</p><p id="er-desc">Find the card for the event at the chair.</p>
+<div class="er-controls" hidden><button type="button" data-er-prev aria-label="Previous readiness category">↑</button><button type="button" data-er-next aria-label="Next readiness category">↓</button><button type="button" data-er-pause aria-pressed="false">Pause categories</button></div>
+<a class="er-selected-link" id="er-selected-link" href="emergency-cards.html">Open Emergency quick cards ↗</a>
+<span class="er-sr" id="er-status" role="status"></span></div>
+<p class="er-intro hero-meta">Act, learn and practice for emergencies and disasters on the dialysis floor.</p>
+<div class="rcm-share-slot" aria-hidden="true"></div>
+<div class="er-actions"><a class="er-primary" href="emergency-cards.html">Open quick cards <span aria-hidden="true">↗</span></a><a href="#readiness">Find your role →</a></div>
+<p class="er-note">Free · No account required · Save for offline use in <a href="/paratus/">Paratus</a></p>
+</div><div class="er-visual"><article class="er-preview" data-preview="0" >
+        <img src="../images/emergency-readiness-card.webp" alt="" width="640" height="360" fetchpriority="high">
+        <div class="er-preview-copy"><span class="er-kicker">Act · Dialysis team readiness</span><h2>Emergency quick cards</h2>
+        <ol><li>One screen per event</li><li>Roles and ordered actions</li><li>Printable cards</li></ol><a href="emergency-cards.html">Open Emergency quick cards <span aria-hidden="true">↗</span></a></div></article><article class="er-preview" data-preview="1" hidden>
+        <img src="../images/resuscitation-lab-card.webp" alt="" width="640" height="360" loading="lazy">
+        <div class="er-preview-copy"><span class="er-kicker">Learn · Dialysis team readiness</span><h2>Resuscitation Lab</h2>
+        <ol><li>Basic algorithms</li><li>Arrest on the machine</li><li>Teamwork and debrief</li></ol><a href="resuscitation-lab.html">Open Resuscitation Lab <span aria-hidden="true">↗</span></a></div></article><article class="er-preview" data-preview="2" hidden>
+        <img src="../images/disaster-preparedness-card.webp" alt="" width="640" height="360" loading="lazy">
+        <div class="er-preview-copy"><span class="er-kicker">Prepare · Dialysis team readiness</span><h2>Disaster preparedness</h2>
+        <ol><li>Unit plan and command</li><li>Power, water and evacuation</li><li>Dialysis continuity</li></ol><a href="disaster-preparedness.html">Open Disaster preparedness <span aria-hidden="true">↗</span></a></div></article><article class="er-preview" data-preview="3" hidden>
+        <img src="../images/resuscitation-lab-practice-card.webp" alt="" width="640" height="360" loading="lazy">
+        <div class="er-preview-copy"><span class="er-kicker">Practice · Dialysis team readiness</span><h2>Megacode Practice Lab</h2>
+        <ol><li>Algorithm recognition</li><li>Timed megacodes</li><li>Shared monitor display</li></ol><a href="resuscitation-lab-practice.html">Open Megacode Practice Lab <span aria-hidden="true">↗</span></a></div></article><article class="er-preview" data-preview="4" hidden>
+        <img src="../images/disaster-preparedness-practice-card.webp" alt="" width="640" height="360" loading="lazy">
+        <div class="er-preview-copy"><span class="er-kicker">Rehearse · Dialysis team readiness</span><h2>Disaster drills</h2>
+        <ol><li>Timed scenario injects</li><li>Call-down timer</li><li>Evacuation sheet</li></ol><a href="disaster-preparedness-practice.html">Open Disaster drills <span aria-hidden="true">↗</span></a></div></article><div class="er-visual-foot"><span class="er-dot"></span>Act. Learn. Practice.<span>One team.</span></div></div></div>
+<p class="er-protocol">In a real event, follow your unit protocol and ask the Attending Nephrologist for guidance.</p>
+</div></section>
+<section class="er-library" aria-labelledby="er-library-title"><div class="er-wrap"><div class="er-section-heading"><div><p class="er-kicker">Your readiness library</p><h2 id="er-library-title">From first response to the next drill.</h2></div><a href="#modules">Browse all modules →</a></div>
+<nav class="er-counts" aria-label="Readiness resources"><a class="er-count is-active" data-count-tile="0" href="emergency-cards.html"><span class="er-number" data-total="19">19</span><span>quick cards</span><small>Explore ↗</small></a><a class="er-count " data-count-tile="1" href="resuscitation-lab.html"><span class="er-number" data-total="13">13</span><span>resuscitation modules</span><small>Explore ↗</small></a><a class="er-count " data-count-tile="2" href="disaster-preparedness.html"><span class="er-number" data-total="12">12</span><span>disaster modules</span><small>Explore ↗</small></a><a class="er-count " data-count-tile="3" href="resuscitation-lab-practice.html"><span class="er-number" data-total="1">1</span><span>megacode practice lab</span><small>Explore ↗</small></a><a class="er-count " data-count-tile="4" href="disaster-preparedness-practice.html"><span class="er-number" data-total="1">1</span><span>disaster practice lab</span><small>Explore ↗</small></a></nav><p class="er-count-note">Counts from the published quick cards and course modules; two separate practice tools. Learning resources do not replace required certification.</p></div></section>
+<section class="er-scenarios" aria-labelledby="er-scenarios-title"><div class="er-wrap"><p class="er-kicker">Built around your next step</p><h2 id="er-scenarios-title">Every role. Ready together.</h2><div class="er-scenario-grid">
+<article><span>01 / At the chair</span><h3>Find the event card.</h3><p>Open the quick cards, choose the event, and read the role assignments alongside your unit protocol.</p><a href="emergency-cards.html">For the responding team →</a></article>
+<article><span>02 / Before the shift</span><h3>Know your learning path.</h3><p>Use the readiness tables to find your role, then open the resuscitation and disaster modules that apply.</p><a href="#readiness">For staff and team leads →</a></article>
+<article><span>03 / For the next drill</span><h3>Bring the team together.</h3><p>Choose a facilitator kit, run the practice scenario, and record the debrief and follow-up actions.</p><a href="resuscitation-lab-trainer.html">Resuscitation facilitator kit →</a><a href="disaster-preparedness-trainer.html">Disaster facilitator kit →</a></article>
+</div></div></section>
+<script type="application/json" id="er-categories">[{"verb": "Act", "title": "Emergency quick cards", "desc": "Find the card for the event at the chair.", "href": "emergency-cards.html"}, {"verb": "Learn", "title": "Resuscitation Lab", "desc": "Build readiness for the arrest at the chair.", "href": "resuscitation-lab.html"}, {"verb": "Prepare", "title": "Disaster preparedness", "desc": "Prepare the team for disruption across the unit.", "href": "disaster-preparedness.html"}, {"verb": "Practice", "title": "Megacode Practice Lab", "desc": "Rehearse a timed scenario with your team.", "href": "resuscitation-lab-practice.html"}, {"verb": "Rehearse", "title": "Disaster drills", "desc": "Run a tabletop exercise before disruption arrives.", "href": "disaster-preparedness-practice.html"}]</script>
+<script src="/assets/emergency-landing.js?v=6a8c0ad76e" defer></script>
+<!-- /EMERGENCY-LANDING -->
 <style id="rl-lab-css">
 .rl-main{max-width:960px;}
 .rl-panels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0;}

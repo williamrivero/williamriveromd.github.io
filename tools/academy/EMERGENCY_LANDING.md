@@ -1,0 +1,7 @@
+# Emergency Readiness landing composition
+
+`emergency_landing.py` renders the hero, previews, count tiles and team scenarios. `apply_resus_lab.py` calls it during Academy publishing. For a composition-only change, run `python3 tools/academy/apply_resus_lab.py --landing-only`; this preserves the existing clinical body, videos, readiness tables and shared footer verbatim. Counts come from the existing quick cards and module files; each practice tool has its own link and tile.
+
+Edit `assets/emergency-landing.css` and `.js`, then rebuild to refresh content-hashed asset URLs. The hero uses the shared effect renderer's `.er-hero` / `.er-visual` registration, with a decorative halo that preserves the preview text. Category rotation pauses on hover/focus, hidden/offscreen state, reduced motion, Dim/E-paper, motion-off and Data Saver. The quick-card primary action stays available for every category. All five destinations and counts remain available without JavaScript.
+
+After changes run the landing build, `tools/academy/build_schola.py`, `tools/academy/build_paratus.py`, and `node tools/test_hero_effects.cjs`. Serve the repository on port 8777 and run `node tools/academy/test_emergency_landing.cjs`; set `PLAYWRIGHT_MODULE` if needed. `build_emergency_og.cjs` renders the matching branded share image. Both browser tools accept `RCM_BASE_URL`. The canonical URL and sitemap entry remain unchanged.
