@@ -426,7 +426,7 @@ Module review flags:
 - Azathioprine with allopurinol or febuxostat is described as dangerous and to be managed only by the transplant team; the cited KDIGO guideline may not be the primary source for this interaction.
 - Pregnancy statements (wait generally more than a year after transplant; mycophenolate, sirolimus and everolimus changed before conception; tacrolimus, cyclosporine, azathioprine and prednisolone regarded as compatible; pre-dialysis urea below 12.5 mmol/L on intensified hemodialysis) are taken from the United Kingdom 2019 guideline: obstetric nephrology reviewer to confirm.
 - Infection timeline is the conventional teaching framework; individual programs differ in prophylaxis and screening schedules for cytomegalovirus, Pneumocystis, BK virus, and tuberculosis.
-- Isolation statements follow the CDC 2001 recommendations (dedicated room, machine and staff for hepatitis B surface antigen positive patients; no isolation for hepatitis C or HIV). Philippine DOH licensing requirements and unit policy on machine assignment may be stricter and take precedence.
+- Isolation statements follow the CDC 2001 recommendations (dedicated room, machine and staff for hepatitis B surface antigen positive patients; no isolation for hepatitis C or HIV). This matches DOH AO 2012-0001 (a dedicated machine for hepatitis B only) and PSN 2024 (no dedicated hepatitis C machine recommended with strict standard precautions; a center may keep one). PhilHealth's 2005 accreditation requirements listed hepatitis C machines too, so unit accreditation requirements and written policy take precedence.
 - Foot inspection frequency for patients with diabetes on dialysis is set by unit policy.
 - Food safety and travel advice are general; the written instructions of the transplant program take precedence.
 - No older-frail section was added: m11_x.py 'special' already covers falls, cognition, polypharmacy, nutrition, and goals of care for older and frail adults.
@@ -558,6 +558,36 @@ Module review flags:
 - Data Privacy Act of 2012 cited for health information as sensitive personal information; confirm the reviewer is content with this one-line summary.
 - The list of Philippine regional languages is illustrative, not complete.
 - Motivational interviewing content describes general skills only; formal training is recommended before use beyond the basics.
+
+## Module 18: Reliever and Per Diem Nurses: Working Safely in an Unfamiliar Unit
+
+| Q | Objective tested | Keyed answer | Sources | Dependency flag |
+|---|---|---|---|---|
+| 1 | Complete a pre-connection safety confirmation for an unfamiliar unit. | Confirm the ten pre-connection items and have her assignment matched to what she has been signed off on here | aiken2013 | — |
+| 2 | Describe the four layers of reliever orientation (credentialing, supervised unit orientation, shift-start briefing, keeping current) and who owns each. | Credentialing, supervised unit orientation, a briefing at the start of every shift, and keeping current | anna7 | — |
+| 3 | Describe the four layers of reliever orientation (credentialing, supervised unit orientation, shift-start briefing, keeping current) and who owns each. | Return with one paired shift before working alone |  | Thresholds follow the rules stated in this module; confirm against your unit’s policy. |
+| 4 | Identify tasks a reliever must decline until validated in this unit, and decline them professionally. | Decline the task, ask who can take it, and ask to be checked on it next shift |  | — |
+| 5 | Apply infection-prevention, handover, documentation, and incident-reporting duties that do not end when the shift does. | Complete the charting, hand over to a named nurse, and file the report before leaving, and tell the next unit she may be late |  | — |
+| 6 | Complete a pre-connection safety confirmation for an unfamiliar unit. | Assess the patient and the lines, stop the pump if the screen or her assessment shows danger per protocol, and call the charge nurse with the message in the screen’s own words |  | — |
+| 7 | Identify tasks a reliever must decline until validated in this unit, and decline them professionally. | Decline politely at the briefing, ask for the patient to go to a signed-off nurse, and ask to be checked on it next shift |  | — |
+| 8 | Identify tasks a reliever must decline until validated in this unit, and decline them professionally. | Catheter and exit-site care, first cannulation of a new AVF or AVG, isolation patients, charge duty, and unfamiliar modalities |  | — |
+| 9 | Describe the four layers of reliever orientation (credentialing, supervised unit orientation, shift-start briefing, keeping current) and who owns each. | One shift every 3 months at this unit keeps her on the list; one shift a month meets that |  | — |
+| 10 | Describe the four layers of reliever orientation (credentialing, supervised unit orientation, shift-start briefing, keeping current) and who owns each. | She is re-oriented on the new model before working it alone, whatever her last shift date |  | — |
+| 11 | Complete a pre-connection safety confirmation for an unfamiliar unit. | The unit fills the blanks with its own machines and numbers, and the preceptor signs each skill with a date |  | — |
+| 12 | Apply infection-prevention, handover, documentation, and incident-reporting duties that do not end when the shift does. | File the report, hand over to a named nurse, and call the next unit if she will be late |  | — |
+| 13 | Apply infection-prevention, handover, documentation, and incident-reporting duties that do not end when the shift does. | Carry nothing between units, change as the unit requires, and follow this unit’s isolation map |  | — |
+| 14 | Recognize fatigue risk from stacked shifts across units and apply the unit’s rest rules. | Decline the third shift, explaining that she is too tired to work it safely |  | — |
+| 15 | Distinguish reliever, per diem, float, agency, and returning nurses, and explain why each needs unit-specific orientation regardless of experience. | The studies suggest that the unit’s support matters, but no study has tested a reliever orientation program in dialysis units | aiken2013, bae2010, bae2015 | — |
+
+Module review flags:
+- Placement, title, credential minimum, two paired shifts, 3-month currency and re-orientation thresholds, and clinical-safety-only scope were fixed by the course owner on Dec 6 2026.
+- The credential line names no specific certifications by design. The hepatitis B and serology requirement is stated as per current DOH dialysis-facility licensing standards; a reviewer should confirm the current text before publication.
+- The evidence section uses only the three PubMed-verified studies (Aiken 2013; Bae 2010; Bae 2015). All are observational, from United States hospitals, and none tested orientation or involved a dialysis unit.
+- All cases are invented. Clinical values in cases are illustrative and are not targets. Case names are fictional.
+- No claim is made about dedicated-machine rules beyond that DOH rules govern them; the unit protocol and the Attending Nephrologist decide details.
+- Case A and Case B are invented; the machine model, the alarm message, and the patients are fictional. Sections do not state alarm limits, doses, or targets.
+- The fatigue section gives no hour limits because none of the cited studies tested rest rules; it defers to the unit’s rules and to Head Nurse Module 13.
+- The printable checklist is a downloads companion (HTML and PDF) credited to renalcarematters.com only; each unit fills in its own machine models, numbers, and sign-offs.
 
 ## Module 12: Philippine Practice, Quality Improvement, and Capstone
 

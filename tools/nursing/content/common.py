@@ -40,14 +40,16 @@ MODULES = [
     ("15", "glomerular-systemic-kidney-disease", "Glomerular and Systemic Kidney Diseases", "Glomerular and systemic disease", "core", "core"),
     ("16", "supportive-palliative-kidney-care", "Supportive, Palliative, and End-of-Life Kidney Care", "Palliative and end-of-life care", "core", "core"),
     ("17", "teaching-evidence-based-practice", "Patient Teaching, Health Literacy, and Evidence-Based Practice", "Teaching and evidence", "core", "core"),
+    # core module for reliever, per diem, float, and returning nurses (added Dec 6 2026); studied before the capstone
+    ("18", "reliever-per-diem-nurses", "Reliever and Per Diem Nurses: Working Safely in an Unfamiliar Unit", "Reliever and per diem nurses", "foundation", "core"),
     # advanced module, studied after the capstone on both paths
     ("13", "convective-therapies-crrt-hdf", "Convective Therapies: CRRT and Hemodiafiltration", "Continuous therapy and hemodiafiltration", "advanced", "advanced"),
 ]
 
 # Suggested study order on each path (module ids)
 PATH_ORDER = {
-    "neph": ["01", "02", "15", "03", "04", "05", "06", "07", "08", "09", "10", "11", "14", "16", "17", "12", "13"],
-    "hd": ["01", "06", "07", "08", "09", "14", "02", "03", "04", "05", "16", "10", "11", "15", "17", "12", "13"],
+    "neph": ["01", "02", "15", "03", "04", "05", "06", "07", "08", "09", "10", "11", "14", "16", "17", "18", "12", "13"],
+    "hd": ["01", "06", "07", "08", "09", "14", "02", "03", "04", "05", "16", "10", "11", "15", "17", "18", "12", "13"],
 }
 
 # ── Abbreviations: used to build each page's glossary automatically ──────────
@@ -200,6 +202,7 @@ MANUAL_REFS = {
 
 # ── PubMed-verified references: key -> PMID (metadata in refs_pubmed_raw.json) ─
 PUBMED_REFS = {
+    "aiken2013": "23216367", "bae2010": "20844353", "bae2015": "25430655",
     "mytemp2022": "36343653", "caruaru1998": "9516222",
     "ckd2024": "38490803", "nutr2020": "32829751", "hd2015": "26498416", "va2019": "32778223",
     "ispd2022": "35264029", "ispd2023": "37232412", "txcand2020": "32301874", "txrecip2009": "19845597",
@@ -215,6 +218,9 @@ PUBMED_REFS = {
 
 # Full journal names (APA wants the full title, not the PubMed abbreviation)
 JOURNALS = {
+    'Health services research': 'Health Services Research',
+    'Health care management review': 'Health Care Management Review',
+    'Journal of clinical nursing': 'Journal of Clinical Nursing',
     'Journal of clinical apheresis': 'Journal of Clinical Apheresis',
     'Psychological bulletin': 'Psychological Bulletin',
     'Family medicine': 'Family Medicine',

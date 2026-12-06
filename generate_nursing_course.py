@@ -1106,7 +1106,7 @@ def build_hub():
     main = f"""<section class="section" id="start">
   <div class="section-tag">Start here</div>
   <h2>A study series for nurses entering kidney care</h2>
-  <p>This series is written for Philippine-licensed registered nurses who are starting work in a nephrology ward, a chronic kidney disease (CKD) clinic, or a hemodialysis (HD) unit, and for the educators and preceptors who train them. It has sixteen core modules, which run from kidney assessment and glomerular disease through acute kidney injury (AKI), hemodialysis, living well on dialysis, peritoneal dialysis (PD), transplantation, palliative care, and patient teaching to quality improvement, and an advanced Module 13 on continuous kidney replacement in the intensive care unit and hemodiafiltration, studied after the capstone. Each one explains the reasoning first and the task second: what the kidney or the machine is doing, what the evidence supports, and what that means for the nurse at the bedside or chairside.</p>
+  <p>This series is written for Philippine-licensed registered nurses who are starting work in a nephrology ward, a chronic kidney disease (CKD) clinic, or a hemodialysis (HD) unit, and for the educators and preceptors who train them. It has seventeen core modules, which run from kidney assessment and glomerular disease through acute kidney injury (AKI), hemodialysis, living well on dialysis, peritoneal dialysis (PD), transplantation, palliative care, patient teaching, and working safely as a reliever or per diem nurse, to quality improvement, and an advanced Module 13 on continuous kidney replacement in the intensive care unit and hemodiafiltration, studied after the capstone. Each one explains the reasoning first and the task second: what the kidney or the machine is doing, what the evidence supports, and what that means for the nurse at the bedside or chairside.</p>
   <p>Every module has the same parts: learning objectives; an original lesson that moves from a plain mental model to physiology, evidence, and practice; a fictional nursing case organized around what to assess, communicate, teach, and escalate; a self-assessment that draws questions at random from a fifteen-question bank, with a rationale for every option; a supervised-practice prompt for use with a preceptor; and assigned reading from this site&rsquo;s guides and calculators. The series is free, needs no account, and sends nothing you answer to any server.</p>
   <div class="alert alert-amber">
     <div class="alert-icon">⚠️</div>
@@ -1120,7 +1120,7 @@ def build_hub():
 <section class="section" id="paths">
   <div class="section-tag">Two learner paths</div>
   <h2>Choose the path that matches your work</h2>
-  <p>Both paths use the same sixteen core modules and end with the same advanced module. They differ in order and in which modules deserve the most time. Select a path to reorder the module list below.</p>
+  <p>Both paths use the same seventeen core modules and end with the same advanced module. They differ in order and in which modules deserve the most time. Select a path to reorder the module list below.</p>
   <div class="nc-paths" role="group" aria-label="Learner path">
     <button type="button" class="nc-path" data-nc-path="neph" aria-pressed="true" data-note="Nephrology Nursing path: modules in numerical order, with most time on assessment, CKD, acute kidney injury, treatment choices, peritoneal dialysis, and transplantation.">
       <b>Nephrology Nursing</b>
@@ -1132,6 +1132,13 @@ def build_hub():
     </button>
   </div>
   <p class="nc-pathnote" id="nc-path-note" role="status" aria-live="polite">Nephrology Nursing path: modules in numerical order, with most time on assessment, CKD, acute kidney injury, treatment choices, peritoneal dialysis, and transplantation.</p>
+  <div class="alert alert-teal" id="new-unit">
+    <div class="alert-icon">🧭</div>
+    <div class="alert-body">
+      <h4>Working in a new unit</h4>
+      <p>If you are a reliever, per diem, float, agency, or returning nurse, take the <a href="nephrology-nursing-pretest.html">placement pre-test</a> first, then <a href="nephrology-nursing-18-reliever-per-diem-nurses.html">Module 18, Reliever and Per Diem Nurses: Working Safely in an Unfamiliar Unit</a>, then the modules that are always required for everyone. Module 18 cannot be placed out of, and it comes with a printable orientation checklist for your unit to fill in.</p>
+    </div>
+  </div>
   <div class="nc-progress" id="nc-progress" hidden><span class="nc-progress-text"></span><button type="button" class="nc-btn nc-btn-ghost">Clear saved progress</button></div>
   <div class="nc-modgrid" id="nc-modules" data-path="neph">
 {chr(10).join(cards)}

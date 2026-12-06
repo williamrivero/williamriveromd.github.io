@@ -88,3 +88,12 @@ These are flagged per item in `QUIZ-KEY-REGISTER.md` and worded on the pages so 
 - Empirical antibiotics for peritonitis, exit-site agent and frequency, number of observed exchanges (Module 10): PD unit protocol.
 - Immunosuppressant missed-dose rules; pediatric circuit volume and prescriptions; dialysis intensity in pregnancy (Module 11): program or specialist team.
 - PhilHealth entitlements (Modules 5, 10): deliberately not quantified; current circulars.
+
+## Module 18 (added 2026-12-06): temporary and agency nurses
+
+PubMed-verified on 2026-12-05 and 2026-12-06 (abstract read; level B). All are observational studies in United States hospitals; none is from a dialysis unit and none tested an orientation program.
+
+- `aiken2013` (PMID 23216367): Aiken LH, Shang J, Xue Y, Sloane DM. Health Serv Res. 2013;48(3):931-948. doi:10.1111/1475-6773.12018. Cross-sectional; 40,356 nurses, 665 hospitals, about 1.3 million patients; the link between agency-employed supplemental nurses and mortality was no longer significant after work environment was accounted for.
+- `bae2010` (PMID 20844353): Bae SH, Mark B, Fried B. Health Care Manage Rev. 2010;35(4):333-344. doi:10.1097/HMR.0b013e3181dac01c. 4,954 registered nurses, 277 units, 142 hospitals; nurse-reported falls, back injuries, medication errors by share of external temporary hours.
+- `bae2015` (PMID 25430655): Bae SH, Brewer CS, Kelly M, Spencer A. J Clin Nurs. 2015;24(7-8):980-990. doi:10.1111/jocn.12718. Retrospective; 12 ICUs, 144 unit-months; temporary staff not associated with CLABSI or VAP; perceived staffing adequacy was.
+- Rules set by the course owner on 2026-12-06 (not literature): credential minimum, two paired shifts, 3-month currency and re-orientation thresholds, yearly sign-off recheck, clinical-safety-only scope. Hepatitis B and serology wording defers to the current DOH dialysis-facility licensing standards (reviewer to confirm text).
