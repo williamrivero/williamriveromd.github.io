@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""
+rx_check.py — Rx Check: renal dose & safety before you prescribe (/drugs/rx-check), Dec 7 2026.
+
+One screen used just before an order is written: drug(s) + intended dose, kidney function (CKD-EPI 2021 eGFR and
+Cockcroft–Gault CrCl calculated in the browser), modality (none / HD / PD / CRRT / transplant), AKI flag, optional
+current medicines and potassium. Output per drug: a traffic light, the reviewed kidney dose for that band or modality,
+dialysis notes, dialyzability, monitoring, kidney-injury tags, graded interactions, and the sources with their
+review date.
+
+Clinical text is NEVER written here. Every dose line is copied verbatim from an APPROVED kidney-dosing file
+(data/drugs/renal/<slug>.json, review_status "approved", reviewed by Dr. Rivero) — the same files the Drug Index
+monographs show. A drug in SELECTION whose file is missing or not approved stops the build. Interactions are read in
+the browser from the Interaction Analyzer's own data (/drugs/interactions.json via /drugs/data-v.json); nothing is
+copied or re-graded here.
+
+Outputs (idempotent; written only when changed):
+  drugs/rx-check-data.json   the 71-drug dataset (compact)
+  drugs/rx-check.html        the page (RCM landing composition + the tool)
+
+  python3 tools/drugdb/rx_check.py            # build
+  python3 tools/drugdb/rx_check.py --check    # exit 1 if a build would change anything
+Then: python3 patch_theme_modes.py && python3 patch_site_nav.py
+"""
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+RENAL = REPO / "data" / "drugs" / "renal"
+OUT_JSON = REPO / "drugs" / "rx-check-data.json"
+OUT_HTML = REPO / "drugs" / "rx-check.html"
+SITE = "https://renalcarematters.com"
+
+# High-risk renal drugs for the first version (all have approved kidney dosing). Order = group order on the page.
+SELECTION = [
+    ("Antimicrobials", "acyclovir valacyclovir amikacin gentamicin vancomycin teicoplanin amoxicillin "
+     "amoxicillin-clavulanic-acid ampicillin-sulbactam sultamicillin piperacillin-tazobactam cefalexin cefazolin "
+     "cefepime ceftazidime cefuroxime cefixime ceftriaxone cilastatin-imipenem meropenem ertapenem aztreonam "
+     "ciprofloxacin levofloxacin clarithromycin sulfamethoxazole-trimethoprim fluconazole daptomycin linezolid "
+     "metronidazole"),
+    ("Anticoagulants", "apixaban rivaroxaban dabigatran-etexilate enoxaparin tinzaparin"),
+    ("Gabapentinoids, antiepileptics & opioids", "gabapentin pregabalin levetiracetam tramadol"),
+    ("NSAIDs", "ibuprofen naproxen diclofenac celecoxib etoricoxib ketorolac mefenamic-acid meloxicam"),
+    ("Glucose-lowering", "metformin metformin-sitagliptin sitagliptin linagliptin vildagliptin teneligliptin "
+     "gliclazide glimepiride dapagliflozin empagliflozin"),
+    ("RAAS, MRA & potassium", "losartan hydrochlorothiazide-losartan imidapril spironolactone finerenone "
+     "potassium-chloride potassium-citrate"),
+    ("Gout", "allopurinol febuxostat colchicine"),
+    ("Immunosuppressive, oncology & bone", "methotrexate cyclophosphamide zoledronic-acid tacrolimus"),
+]
+
+# Asked for but not yet in the reviewed kidney-dosing set: listed on the page and in the report, never invented.
+NOT_YET = ("edoxaban", "warfarin", "insulin", "glipizide", "enalapril", "lisinopril", "ramipril", "telmisartan",
+           "eplerenone", "nitrofurantoin", "digoxin", "lithium", "morphine", "oxycodone", "hydromorphone",
+           "baclofen", "famotidine", "oseltamivir", "valganciclovir", "ethambutol", "gadolinium contrast")
+
+HERO_DRUGS = ["metformin", "gabapentin", "apixaban", "enoxaparin", "sulfamethoxazole-trimethoprim", "colchicine",
+              "ibuprofen", "dapagliflozin"]
+HERO_COLS = [("ge60", "≥60"), ("30_59", "30–59"), ("15_29", "15–29"), ("lt15", "<15"), ("hd", "HD"), ("pd", "PD")]
+
+LEVELS = {"none", "adjust", "avoid", "nodata"}
+
+# Same rules as tools/drugdb/related_calculators.json (dosing calculators only).
+CALCS = [
+    (r"^vancomycin", "calc-vancomycin-auc", "Vancomycin AUC dosing"),
+    (r"^(gentamicin|amikacin)$", "calc-aminoglycoside-dosing", "Aminoglycoside dosing"),
+    (r"^tacrolimus", "calc-tacrolimus-dosing", "Tacrolimus dosing"),
+    (r"^(apixaban|rivaroxaban|dabigatran)", "calc-doac-renal-dosing", "DOAC renal dosing"),
+    (r"metformin", "calc-metformin-ckd-safety", "Metformin CKD safety"),
+    (r"(dapagliflozin|empagliflozin)", "calc-sglt2i-eligibility", "SGLT2 inhibitor eligibility"),
+    (r"^(allopurinol|febuxostat)", "calc-uric-acid", "Uric acid"),
+]
+
+GENERAL_SOURCES = [
+    'Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. (2024). KDIGO 2024 clinical practice guideline '
+    'for the evaluation and management of chronic kidney disease. <em>Kidney International</em>, <em>105</em>(4S), '
+    'S117–S314. <a href="https://doi.org/10.1016/j.kint.2023.10.018">https://doi.org/10.1016/j.kint.2023.10.018</a>',
+    'Inker, L. A., Eneanya, N. D., Coresh, J., Tighiouart, H., Wang, D., Sang, Y., Crews, D. C., Doria, A., Estrella, '
+    'M. M., Froissart, M., Grams, M. E., Greene, T., Grubb, A., Gudnason, V., Gutiérrez, O. M., Kalil, R., Karger, A. '
+    'B., Mauer, M., Navis, G., … Levey, A. S. (2021). New creatinine- and cystatin C–based equations to estimate GFR '
+    'without race. <em>New England Journal of Medicine</em>, <em>385</em>(19), 1737–1749. '
+    '<a href="https://doi.org/10.1056/NEJMoa2102953">https://doi.org/10.1056/NEJMoa2102953</a>',
+    'Cockcroft, D. W., & Gault, M. H. (1976). Prediction of creatinine clearance from serum creatinine. '
+    '<em>Nephron</em>, <em>16</em>(1), 31–41. <a href="https://doi.org/10.1159/000180580">https://doi.org/10.1159/000180580</a>',
+    'Du Bois, D., & Du Bois, E. F. (1916). A formula to estimate the approximate surface area if height and weight be '
+    'known. <em>Archives of Internal Medicine</em>, <em>17</em>(6), 863–871. '
+    '<a href="https://doi.org/10.1001/archinte.1916.00080130010002">https://doi.org/10.1001/archinte.1916.00080130010002</a>',
+    'Devine, B. J. (1974). Gentamicin therapy. <em>Drug Intelligence &amp; Clinical Pharmacy</em>, <em>8</em>(11), 650–655.',
+]
+
+
+def band_key(rng: str) -> str | None:
+    r = (rng or "").replace(" ", "")
+    if re.search(r"[≥>]=?60", r):
+        return "ge60"
+    if re.search(r"30[–-]59", r):
+        return "30_59"
+    if re.search(r"15[–-]29", r):
+        return "15_29"
+    if re.search(r"<15", r):
+        return "lt15"
+    return None
+
+
+def mod(v):
+    if not v:
+        return None
+    if isinstance(v, str):
+        return {"t": v, "sh": "", "l": "nodata"}
+    lv = v.get("level") or "nodata"
+    if lv not in LEVELS:
+        raise SystemExit(f"unexpected level {lv!r}")
+    return {"t": v.get("text", ""), "sh": v.get("short", ""), "l": lv}
+
+
+def load_related_guides():
+    p = REPO / "data" / "drugs" / "related_guides.json"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    return d.get("guides", {}), d.get("drugs", {})
+
+
+def build_data():
+    guides, by_drug = load_related_guides()
+    drugs, reviewed, n_src = [], [], set()
+    for group, names in SELECTION:
+        for slug in names.split():
+            f = RENAL / f"{slug}.json"
+            if not f.exists():
+                raise SystemExit(f"{slug}: no kidney-dosing file")
+            d = json.loads(f.read_text(encoding="utf-8"))
+            if d.get("review_status") != "approved":
+                raise SystemExit(f"{slug}: kidney dosing not approved")
+            bands = {}
+            for b in d.get("bands") or []:
+                k = band_key(b.get("range", ""))
+                lv = b.get("level") or "nodata"
+                if not k or lv not in LEVELS:
+                    raise SystemExit(f"{slug}: unexpected band {b.get('range')!r} / {lv!r}")
+                bands[k] = {"r": b["range"], "t": b.get("recommendation", ""), "sh": b.get("short", ""), "l": lv}
+            if set(bands) != {"ge60", "30_59", "15_29", "lt15"}:
+                raise SystemExit(f"{slug}: bands incomplete")
+            first = d["bands"][0]["range"]
+            basis = "crcl" if first.strip().lower().startswith("crcl") else "egfr"
+            g = []
+            for fn, _score in (by_drug.get(slug) or [])[:2]:
+                meta = guides.get(fn)
+                if meta:
+                    g.append([meta["t"], "/guides/" + fn[:-5]])
+            calcs = [["/guides/" + c, t] for rx, c, t in CALCS if re.search(rx, slug)]
+            srcs = [s if isinstance(s, dict) else {"citation": s, "url": (re.search(r"https?://\S+", s) or [""])[0].rstrip(".")}
+                    for s in d.get("sources") or []]
+            for s in srcs:
+                n_src.add(s.get("citation", ""))
+            reviewed.append(d.get("reviewed_date", ""))
+            drugs.append({
+                "s": slug, "n": d["name"], "grp": group, "basis": basis,
+                "bn": d.get("kidney_function_basis", ""), "sum": d.get("summary", ""), "chip": d.get("chip", ""),
+                "b": bands, "hd": mod(d.get("hd")), "pd": mod(d.get("pd")), "crrt": mod(d.get("crrt")),
+                "pirrt": mod(d.get("pirrt")), "dz": d.get("dialyzable", ""), "mon": d.get("monitoring", ""),
+                "src": [{"c": s.get("citation", ""), "u": s.get("url", "")} for s in srcs],
+                "rv": d.get("reviewed_date", ""), "by": d.get("reviewed_by", ""), "g": g, "calc": calcs,
+            })
+    data = {"v": 1, "reviewed": max(reviewed), "oldest": min(reviewed), "sources": len(n_src),
+            "groups": [g for g, _ in SELECTION], "notYet": list(NOT_YET), "drugs": drugs}
+    return data
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def asset_v(name):
+    return hashlib.sha256((REPO / "assets" / name).read_bytes()).hexdigest()[:10]
+
+
+def hero_grid(data):
+    by = {d["s"]: d for d in data["drugs"]}
+    head = "".join(f'<span class="rxh-col" role="columnheader">{esc(lab)}</span>' for _, lab in HERO_COLS)
+    rows = []
+    for r, slug in enumerate(HERO_DRUGS):
+        d = by[slug]
+        cells = []
+        for c, (k, lab) in enumerate(HERO_COLS):
+            cell = d["b"][k] if k in d["b"] else d.get(k)
+            lv = (cell or {}).get("l", "nodata")
+            sh = (cell or {}).get("sh", "")
+            cells.append(f'<span class="rxh-cell l-{lv}" role="cell" style="--r:{r};--c:{c}" data-c="{c}" '
+                         f'data-sh="{esc(sh)}" aria-label="{esc(d["n"])}, {esc(lab)}: {esc(sh)}"></span>')
+        name = d["n"].replace("Sulfamethoxazole/Trimethoprim", "TMP-SMX").replace("Sulfamethoxazole-trimethoprim", "TMP-SMX")
+        rows.append(f'<div class="rxh-row" role="row" data-name="{esc(d["n"])}"><span class="rxh-name" role="rowheader">'
+                    f'{esc(name)}</span>{"".join(cells)}</div>')
+    return (f'<div class="rxh-grid" role="table" aria-label="Kidney dosing levels for eight sample drugs">'
+            f'<div class="rxh-row rxh-head" role="row"><span class="rxh-name" role="columnheader">eGFR or CrCl</span>{head}</div>'
+            f'{"".join(rows)}<span class="rxh-scan" aria-hidden="true"></span></div>')
+
+
+def page(data):
+    from patch_theme_modes import current_block  # noqa: E402
+    n = len(data["drugs"])
+    title = "Rx Check: renal dose & safety before you prescribe · Renal Care Matters"
+    desc = (f"Check {n} high-risk drugs against kidney function before you prescribe: reviewed renal dose by eGFR or "
+            "CrCl, dialysis and CRRT, contraindication flags, interactions and monitoring. Runs in your browser.")
+    url = f"{SITE}/drugs/rx-check"
+    jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "@id": url, "url": url,
+                         "name": "Rx Check: renal dose & safety before you prescribe",
+                         "applicationCategory": "HealthApplication", "dateModified": data["reviewed"],
+                         "inLanguage": "en", "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"}},
+                        ensure_ascii=False)
+    css_v, js_v = asset_v("rx-check.css"), asset_v("rx-check.js")
+    dv = hashlib.sha256(OUT_JSON.read_bytes()).hexdigest()[:10] if OUT_JSON.exists() else "0"
+    fx_v = asset_v("rcm-hero-effects.js")
+    groups = "".join(f"<li><strong>{esc(g)}:</strong> " + ", ".join(
+        f'<a href="/drugs/{d["s"]}">{esc(d["n"])}</a>' for d in data["drugs"] if d["grp"] == g) + "</li>"
+        for g in data["groups"])
+    refs = "".join(f"<li>{c}</li>" for c in GENERAL_SOURCES)
+    reviewed = data["reviewed"]
+    from datetime import date
+    rd = date.fromisoformat(reviewed)
+    rd_txt = f"{rd.strftime('%B')} {rd.day}, {rd.year}"
+    od = date.fromisoformat(data["oldest"])
+    od_txt = f"{od.strftime('%B')} {od.day}, {od.year}"
+    boot = current_block(rel="drugs/rx-check.html")
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+{boot}
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="robots" content="index, follow">
+<meta name="generator" content="tools/drugdb/rx_check.py">
+<link rel="canonical" href="{url}">
+<link rel="icon" type="image/x-icon" href="/brand/care-loop-v2/master/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/care-loop-v2/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/brand/care-loop-v2/apps/dosis-180.png">
+<meta name="theme-color" content="#0f1e33">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Renal Care Matters">
+<meta property="og:title" content="Rx Check: renal dose &amp; safety before you prescribe">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}/images/og/interactions-landing.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Renal Care Matters Drug Index: kidney dosing and interactions">
+<meta property="og:locale" content="en_PH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rx Check: renal dose &amp; safety before you prescribe">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{SITE}/images/og/interactions-landing.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;display=swap">
+<script type="application/ld+json">{jsonld}</script>
+<link rel="stylesheet" href="/assets/drugs-landing.css?v={asset_v('drugs-landing.css')}">
+<link rel="stylesheet" href="/assets/rx-check.css?v={css_v}">
+<script defer src="/assets/rx-check.js?v={js_v}"></script>
+<script defer src="/assets/rcm-hero-effects.js?v={fx_v}"></script>
+</head>
+<body class="physician-mode single-mode rxc-page">
+<header class="site-header">
+  <a href="https://renalcarematters.com/" class="brand">EXPLORE</a>
+  <nav class="header-nav" aria-label="Site"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/" class="is-current" aria-current="page">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav>
+</header>
+
+<section id="rcm-drugs-landing" class="rxc-landing" aria-label="Rx Check introduction">
+<div class="dl-hero"><div class="dl-copy"><p class="dl-eyebrow">REVIEW · FOR HEALTH PROFESSIONALS</p>
+<h1>Rx Check. <span>Before you prescribe.</span></h1>
+<p class="rxc-sub">Renal dose &amp; safety in one screen: is this drug, at this dose, safe for this kidney, with these other medicines?</p>
+<p class="dl-intro">Enter creatinine, age, sex and weight once. Rx Check calculates eGFR (CKD-EPI 2021) and creatinine clearance (Cockcroft–Gault), picks the number each label doses by, and shows every drug as a traffic light with its reviewed kidney dose, dialysis notes, interactions and monitoring.</p>
+<div class="dl-actions"><a class="dl-primary" href="#rxc">Start a check</a><a href="#rxc-about">Which number to use</a></div>
+<p class="rxc-guard"><strong>Decision support, not a substitute for clinical judgment.</strong> Nothing you type leaves this device or is stored.</p></div>
+<div class="dl-visual rxc-visual" aria-label="Animated preview: kidney dosing levels across kidney function bands"><div class="dl-visual-top"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" alt="Renal Care Matters" width="190" height="50"><span>DOSE HEAT MAP</span></div>
+<div class="rxh">{hero_grid(data)}
+<p class="rxh-read" aria-live="off"><span class="rxh-band">Kidney function ≥60</span> <span class="rxh-tally"></span></p>
+<p class="rxh-legend"><i class="l-none"></i>Usual <i class="l-adjust"></i>Adjust <i class="l-avoid"></i>Avoid <i class="l-nodata"></i>No data</p></div>
+<div class="dl-visual-bottom"><span>Reviewed kidney dosing</span><span>{n} drugs</span></div></div></div>
+<div class="dl-counts"><h2>Inside Rx Check</h2><div class="dl-tiles"><a class="dl-tile" href="#rxc-covered"><span class="dl-number">{n}</span><span>High-risk drugs</span></a><a class="dl-tile" href="#rxc-covered"><span class="dl-number">{data['sources']}</span><span>Cited sources</span></a><a class="dl-tile" href="#rxc-about"><span class="dl-number">7</span><span>Bands &amp; modalities</span></a><a class="dl-tile" href="/drugs/interactions"><span class="dl-number">1</span><span>Interaction engine</span></a></div>
+<p class="dl-coverage">Every dose line is the physician-reviewed kidney dosing shown in the Drug Index monographs (reviewed {od_txt} to {rd_txt}), with its sources. Interactions come from the Interaction Analyzer.</p></div>
+<nav class="dl-quick" aria-label="Related tools"><a href="/drugs/">Drug Index</a><a href="/drugs/interactions">Interaction Analyzer</a><a href="/guides/calc-egfr-ckd-epi">eGFR (CKD-EPI 2021)</a><a href="/guides/calc-cockcroft-gault">CrCl (Cockcroft–Gault)</a><a href="/downloads/">Handouts</a></nav></section>
+
+<main class="rxc" id="rxc" data-src="/drugs/rx-check-data.json?v={dv}">
+<div class="rxc-notice" role="note"><strong>Decision support, not a substitute for clinical judgment.</strong> Rx Check shows reviewed kidney dosing for adults. Confirm against the full prescribing information and the patient in front of you. Everything runs in your browser; no patient data is sent or saved.</div>
+
+<form class="rxc-form" id="rxc-form" autocomplete="off" onsubmit="return false">
+<fieldset class="rxc-card"><legend><span>1</span> Kidney function</legend>
+<div class="rxc-grid">
+<label>Serum creatinine<span class="rxc-unit"><input id="rxc-scr" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 1.8"><select id="rxc-scru" aria-label="Creatinine unit"><option value="mg">mg/dL</option><option value="umol">µmol/L</option></select></span></label>
+<label>Age (years)<input id="rxc-age" type="number" inputmode="numeric" min="18" max="120" placeholder="e.g. 68"></label>
+<label>Sex<select id="rxc-sex"><option value="">Choose</option><option value="f">Female</option><option value="m">Male</option></select></label>
+<label>Weight (kg)<input id="rxc-wt" type="number" inputmode="decimal" min="20" max="350" step="0.1" placeholder="e.g. 62"></label>
+<label>Height (cm, optional)<input id="rxc-ht" type="number" inputmode="decimal" min="100" max="230" step="0.1" placeholder="e.g. 160"></label>
+<label>Weight for CrCl<select id="rxc-wuse"><option value="actual">Actual body weight</option><option value="ibw">Ideal body weight</option><option value="adj">Adjusted body weight</option></select></label>
+</div>
+<details class="rxc-direct"><summary>Or enter eGFR / CrCl directly</summary><div class="rxc-grid">
+<label>eGFR (mL/min/1.73 m²)<input id="rxc-egfr-in" type="number" inputmode="decimal" min="0" max="200" placeholder="e.g. 38"></label>
+<label>CrCl (mL/min)<input id="rxc-crcl-in" type="number" inputmode="decimal" min="0" max="250" placeholder="e.g. 35"></label></div>
+<p class="rxc-hint">A typed value replaces the calculated one.</p></details>
+<div class="rxc-kf" id="rxc-kf" aria-live="polite"></div>
+</fieldset>
+
+<fieldset class="rxc-card"><legend><span>2</span> Setting</legend>
+<div class="rxc-seg" role="radiogroup" aria-label="Kidney replacement therapy">
+<label><input type="radio" name="rxc-mod" value="none" checked> No dialysis</label>
+<label><input type="radio" name="rxc-mod" value="hd"> Hemodialysis</label>
+<label><input type="radio" name="rxc-mod" value="pd"> Peritoneal dialysis</label>
+<label><input type="radio" name="rxc-mod" value="crrt"> CRRT</label>
+<label><input type="radio" name="rxc-mod" value="tx"> Kidney transplant</label></div>
+<div class="rxc-grid">
+<label class="rxc-chk"><input type="checkbox" id="rxc-aki"> Acute kidney injury or changing creatinine (not steady state)</label>
+<label>Serum potassium (optional, mmol/L)<input id="rxc-k" type="number" inputmode="decimal" min="1" max="9" step="0.1" placeholder="e.g. 4.8"></label>
+<label class="rxc-chk"><input type="checkbox" id="rxc-preg"> Pregnant or breastfeeding</label>
+</div></fieldset>
+
+<fieldset class="rxc-card"><legend><span>3</span> Drugs to prescribe</legend>
+<div class="rxc-add"><label for="rxc-q">Add a drug (generic or Philippine brand)</label>
+<input id="rxc-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-sug" placeholder="e.g. metformin, Neurontin, apixaban" spellcheck="false">
+<ul id="rxc-sug" class="rxc-sug" role="listbox" aria-label="Matching drugs" hidden></ul></div>
+<div id="rxc-rx" class="rxc-rxlist" aria-live="polite"></div>
+<details class="rxc-browse"><summary>Browse the {n} drugs Rx Check covers</summary><div id="rxc-browse"></div></details>
+</fieldset>
+
+<fieldset class="rxc-card"><legend><span>4</span> Current medicines <em>(optional, for interactions)</em></legend>
+<div class="rxc-add"><label for="rxc-cq">Add a current medicine</label>
+<input id="rxc-cq" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-csug" placeholder="e.g. losartan, Lasix, spironolactone" spellcheck="false">
+<ul id="rxc-csug" class="rxc-sug" role="listbox" aria-label="Matching medicines" hidden></ul></div>
+<div id="rxc-cur" class="rxc-chips" aria-live="polite"></div>
+</fieldset>
+</form>
+
+<section class="rxc-out" id="rxc-out" aria-live="polite" aria-label="Rx Check result"><p class="rxc-empty">Add kidney function and at least one drug to see the check.</p></section>
+<p class="rxc-actions no-print"><button type="button" class="rxc-btn" id="rxc-print">Print or save summary</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-copy">Copy summary text</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-clear">Clear all</button></p>
+
+<section class="rxc-about" id="rxc-about" aria-labelledby="rxc-about-h">
+<h2 id="rxc-about-h">Which number to use: eGFR or CrCl</h2>
+<ul>
+<li><strong>Rx Check uses the measure each drug's label uses.</strong> Labels that give creatinine clearance bands (most antimicrobials, DOACs, gabapentinoids, colchicine) are matched with Cockcroft–Gault CrCl; labels written in eGFR (metformin, SGLT2 inhibitors, finerenone) with CKD-EPI 2021 eGFR. Each result shows which number was used and the label's own wording.</li>
+<li><strong>For most people, creatinine-based eGFR is appropriate for drug dosing</strong> (KDIGO 2024, Practice Point 4.2.2). Where more accuracy is needed, for example a drug with a narrow therapeutic range, consider an equation combining creatinine and cystatin C, or a measured GFR (Practice Point 4.2.3).</li>
+<li><strong>Extremes of body size:</strong> in people with very high or very low body weight, eGFR not indexed for body surface area may be indicated (Practice Point 4.2.4). Add height and Rx Check also shows the non-indexed eGFR (Du Bois body surface area) and CrCl with ideal and adjusted body weight (Devine), so you can choose.</li>
+<li><strong>Acute kidney injury:</strong> creatinine-based estimates assume a steady state. When creatinine is changing, KDIGO advises considering and adapting drug dosing (Practice Point 4.2.5); recheck as function changes.</li>
+<li><strong>Older adults and low muscle mass:</strong> both equations rely on creatinine, which runs low when muscle mass is low, so they can overestimate function.</li>
+</ul>
+<h2>How the traffic light works</h2>
+<ul class="rxc-legend">
+<li><span class="rxc-tl l-none">Usual dose</span> The reviewed kidney dosing says no change for this band or modality.</li>
+<li><span class="rxc-tl l-adjust">Adjust</span> A lower dose, a longer interval, timing around dialysis, or closer monitoring.</li>
+<li><span class="rxc-tl l-avoid">Avoid</span> Contraindicated or not recommended for this band or modality in the label or guideline.</li>
+<li><span class="rxc-tl l-nodata">No data</span> No label or reviewed data for this setting; specialist input.</li>
+</ul>
+<p>Each drug's dose lines, dialysis notes and monitoring are copied word for word from its physician-reviewed kidney dosing (the same text as the <a href="/drugs/">Drug Index</a> monograph), with the sources and review date shown beside it. Interactions are read from the <a href="/drugs/interactions">Interaction Analyzer</a>, with kidney-relevant combinations (potassium-raising stacks, the NSAID + ACE inhibitor or ARB + diuretic "triple whammy", several kidney toxins, calcineurin inhibitor interactions after transplant) listed first. No result does not mean no interaction.</p>
+<h2 id="rxc-covered">Drugs covered in this first version ({n})</h2>
+<ul class="rxc-cov">{groups}</ul>
+<p class="rxc-hint">Not yet covered (no reviewed kidney dosing yet): {esc(', '.join(NOT_YET))}. Check these in the full prescribing information.</p>
+<h2>References</h2>
+<ol class="rxc-refs">{refs}</ol>
+<p class="rxc-hint">Drug-specific sources (US FDA labels via DailyMed, European and other product information, and PubMed-verified studies) are listed with each result. Kidney dosing last reviewed: {rd_txt}.</p>
+</section>
+</main>
+
+<footer class="guide-footer">
+<div class="footer-inner">
+<p>Decision support for health professionals, not a substitute for clinical judgment. renalcarematters.com does not sell medicines.</p>
+<p>&copy; 2026 renalcarematters.com &middot; <a href="/terms">Terms of use</a></p>
+</div>
+</footer>
+<div class="float-controls no-print">
+<button id="darkToggle" class="float-btn" type="button" onclick="toggleDark()" aria-label="Appearance" title="Appearance">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+</button>
+</div>
+<script src="/assets/share-buttons.js" defer></script>
+</body>
+</html>
+"""
+
+
+def write_if_changed(p: Path, text: str, check: bool) -> bool:
+    old = p.read_text(encoding="utf-8") if p.exists() else None
+    if old == text:
+        return False
+    if not check:
+        p.write_text(text, encoding="utf-8")
+    return True
+
+
+def main():
+    check = "--check" in sys.argv
+    sys.path.insert(0, str(REPO))
+    data = build_data()
+    changed = write_if_changed(OUT_JSON, json.dumps(data, ensure_ascii=False, separators=(",", ":")), check)
+    html_text = page(data)
+    # keep a page already patched by patch_site_nav / patch_theme_modes stable: compare without their blocks
+    if OUT_HTML.exists():
+        cur = OUT_HTML.read_text(encoding="utf-8")
+        def norm(t):
+            t = re.sub(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", "", t, flags=re.S)
+            t = re.sub(r'<script src="/assets/site-nav\.[0-9a-f]+\.js"></script>', "", t)
+            t = re.sub(r"<nav class=\"header-nav\".*?</nav>", "", t, flags=re.S)
+            return t
+        if norm(cur) == norm(html_text):
+            html_text = cur
+    changed |= write_if_changed(OUT_HTML, html_text, check)
+    print(f"Rx Check: {len(data['drugs'])} drugs, {data['sources']} sources, reviewed {data['oldest']}..{data['reviewed']}"
+          + (" (changes pending)" if check and changed else ""))
+    if check and changed:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
