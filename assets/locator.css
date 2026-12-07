@@ -1759,3 +1759,13 @@ html[data-theme~=dark] .lc-protip-x:hover,html[data-theme~=dark] .lc-protip-btn:
 @media print{.lc-protip{display:none}}
 #lc-app #lc-show [data-type="cancer"]{--lc-service-fill:var(--lc-marker-cancer);--lc-service-ink:#fff}
 #lc-app #lc-list>.lc-row:has([data-marker-type="cancer"]){--lc-result-hue:var(--lc-marker-cancer)}
+
+/* Jump-to-area chips above the map (replaced the pathway tiles, Dec 7 2026) */
+.lc-jump{padding:18px max(24px,calc((100% - 1120px)/2)) 14px}
+.lc-jump-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.lc-jump-row h2{font-size:18px;margin:0;white-space:nowrap}
+.lc-jump-chips{display:flex;flex-wrap:wrap;gap:8px}
+.lc-jump-chip{font-family:inherit;font-size:14px;font-weight:600;line-height:1;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
+.lc-jump-chip:hover,.lc-jump-chip:focus-visible{border-color:var(--teal);outline:2px solid var(--teal);outline-offset:1px;color:var(--teal)}
+.lc-pathways p.lc-jump-note{margin:10px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45}
+@media(max-width:700px){.lc-jump{padding:14px 18px 10px}.lc-jump-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 4px}.lc-jump-chip{flex:none}}

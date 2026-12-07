@@ -274,11 +274,20 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
 
 </div></section>"""
     pathway_icons = {"dialysis": '<path d="M3 12h4l3-8 4 16 3-8h4"/>', "travel": '<rect x="5" y="6" width="14" height="15" rx="3"/><path d="M9 6V3h6v3M9 6v15M15 6v15"/>', "primary": '<path d="M5 3v6a5 5 0 0 0 10 0V3M5 3h2M13 3h2M10 14v3a4 4 0 0 0 8 0v-4"/><circle cx="18" cy="11" r="2"/>', "financial": '<path d="m3 16 4-4 5 1 3-2 3 2-6 7-5-2-3 2M11 8l-3-3a2 2 0 0 1 3-3l1 1 1-1a2 2 0 0 1 3 3l-4 4Z"/>', "transplant": '<path d="M12 21V9M12 14C3 14 4 6 4 6s8-1 8 8M12 10c0-7 8-7 8-7s0 8-8 7M6 21h12"/>'}
-    pathways = '<section class="lc-pathways" aria-labelledby="lc-pathways-title"><div class="lc-pathway-heading"><h2 id="lc-pathways-title">What do you need?</h2><span>Choose a starting point</span></div><div class="lc-pathway-grid">'
-    for key, label, sub in [("dialysis", "I need dialysis", "Explore centers"), ("travel", "I’m traveling", "Plan care away"), ("primary", "Primary care", "Care & medicines"), ("financial", "Financial help", "Explore support"), ("transplant", "Transplant", "Explore options")]:
-        pathways += f'<button type="button" class="lc-pathway" data-pathway="{key}">{icon(pathway_icons[key])}<b>{label}</b><span>{sub}</span></button>'
-    pathways += '<p id="lc-pathway-note">Choose a pathway to preview your next step.</p></div></section>'
-    pathways += """<script>document.querySelectorAll('[data-pathway]').forEach(function(b){b.addEventListener('click',function(){document.getElementById('lc-qs-'+b.dataset.pathway).click();document.getElementById('lc-app').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});document.getElementById('lc-pathway-note').textContent=b.querySelector('b').textContent+' selected. Search your destination or area in the map.';});});</script>"""
+    # Jump-to-area chips (Dec 7 2026, Dr. Rivero: the old "What do you need?" tiles duplicated the map's Choose care tile).
+    areas = [("Metro Manila", (120.90, 14.35, 121.15, 14.78)), ("Baguio", (120.53, 16.36, 120.64, 16.45)),
+             ("Angeles & Clark", (120.52, 15.10, 120.65, 15.20)), ("Naga", (123.15, 13.58, 123.24, 13.66)),
+             ("Iloilo", (122.50, 10.66, 122.62, 10.76)), ("Bacolod", (122.92, 10.62, 123.00, 10.71)),
+             ("Cebu", (123.80, 10.22, 124.02, 10.42)), ("Tacloban", (124.95, 11.20, 125.03, 11.27)),
+             ("Cagayan de Oro", (124.55, 8.40, 124.72, 8.53)), ("Davao", (125.45, 6.98, 125.70, 7.20)),
+             ("General Santos", (125.13, 6.07, 125.22, 6.16)), ("Zamboanga", (122.00, 6.88, 122.15, 6.98)),
+             ("Whole country", (116.9, 4.5, 126.7, 21.2))]
+    pathways = ('<section class="lc-pathways lc-jump" aria-labelledby="lc-pathways-title"><div class="lc-jump-row">'
+                '<h2 id="lc-pathways-title">Jump to an area</h2><div class="lc-jump-chips">')
+    for label, bb in areas:
+        pathways += f'<button type="button" class="lc-jump-chip" data-bbox="{",".join(str(v) for v in bb)}">{label}</button>'
+    pathways += '</div></div><p id="lc-pathway-note" class="lc-jump-note" aria-live="polite">Tap an area to move the map there. Then pick a pin or open Centers.</p></section>'
+    pathways += """<script>(function(){var note=document.getElementById('lc-pathway-note');document.querySelectorAll('.lc-jump-chip').forEach(function(b){b.addEventListener('click',function(){var bb=b.dataset.bbox.split(',').map(Number),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;document.getElementById('lc-app').scrollIntoView({block:'start',behavior:rm?'instant':'smooth'});var n=0;(function go(){var m=window.RCMLocator&&RCMLocator.map&&RCMLocator.map();if(m&&m.loaded()){m.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:24,animate:!rm,duration:rm?0:900});note.textContent='Showing '+b.textContent+'. Pick a pin or open Centers.';}else if(n++<40)setTimeout(go,250);})();});});})();</script>"""
     # Match the hydrated grid before the data request finishes (including assistance).
     show_types = [("hd", "Hemodialysis"), ("pd", "PD"), ("kt", "Transplant"),
                   ("yakap", "YAKAP primary care"), ("gamot", "GAMOT providers"), ("tbdots", "TB-DOTS"),
