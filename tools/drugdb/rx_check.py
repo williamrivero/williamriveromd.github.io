@@ -396,7 +396,7 @@ def page(data):
 <p class="rxc-sub">Renal dose &amp; safety in one screen: is this drug, at this dose, safe for this kidney, with these other medicines?</p>
 <p class="dl-intro">Enter creatinine, age, sex and weight once. Rx Check calculates eGFR (CKD-EPI 2021) and creatinine clearance (Cockcroft–Gault), picks the number each label doses by, and checks every medicine on the list: a traffic light with the reviewed kidney dose where one exists, every graded interaction across the whole list, kidney injury warnings (including interstitial nephritis), and herbs and supplements.</p>
 <div class="dl-actions"><a class="dl-primary" href="#rxc">Start a check</a><a href="#rxc-about">Which number to use</a></div>
-<p class="rxc-guard"><strong>Recommendations on kidney suitability only</strong> (kidney clearance and interactions); liver dosing is optional, heart safety is not checked. Nothing you type leaves this device or is stored.</p></div>
+<p class="rxc-guard"><strong>Recommendations on kidney suitability only</strong> (kidney clearance and interactions); liver dosing is optional, heart safety is not checked. Nothing you type leaves this device.</p></div>
 <div class="dl-visual rxc-visual" aria-label="Animated preview: kidney dosing levels across kidney function bands"><div class="dl-visual-top"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" alt="Renal Care Matters" width="190" height="50"><span>DOSE HEAT MAP</span></div>
 <div class="rxh">{hero_grid(data)}
 <p class="rxh-read" aria-live="off"><span class="rxh-band">Kidney function ≥60</span> <span class="rxh-tally"></span></p>

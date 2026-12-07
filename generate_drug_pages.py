@@ -2290,14 +2290,26 @@ function build(){var R=routine(),out=$('ms-out');
 $('ms-build').addEventListener('click',build);
 load().then(function(){restoreRoutine();paintHD();
   var u=new URL(location.href);(u.searchParams.get('d')||'').split(',').filter(Boolean).forEach(function(s){addMed(s);});paintList();
-  /* hand-over from Rx Check (sessionStorage, read once): the doses the prescriber confirmed there */
-  var hx=null;try{hx=JSON.parse(sessionStorage.getItem('rcm-ms-handoff')||'null');sessionStorage.removeItem('rcm-ms-handoff');}catch(e){}
-  if(hx&&hx.v===1&&Date.now()-hx.t<36e5&&hx.rx&&hx.rx.length){
+  /* hand-over from Rx Check: the adjusted prescription the prescriber confirmed there, kept in this browser's
+     storage (localStorage, so another tab or the installed app sees it; sessionStorage as a second copy) for 2 hours,
+     read once and then deleted */
+  function hxGet(){var best=null;[['l',window.localStorage],['s',window.sessionStorage]].forEach(function(st){try{var o=JSON.parse(st[1].getItem('rcm-ms-handoff')||'null');if(o&&o.v===1&&o.rx&&o.rx.length&&Date.now()-o.t<72e5&&(!best||o.t>best.t))best=o;}catch(e){}});return best;}
+  function hxDrop(){try{localStorage.removeItem('rcm-ms-handoff');}catch(e){}try{sessionStorage.removeItem('rcm-ms-handoff');}catch(e){}}
+  function hxLoad(hx){hxDrop();
     if(hx.dx==='hd'){var hr=root.querySelector('input[name=ms-dx][value=hd]');if(hr){hr.checked=true;paintHD();}}
     MEDS=[];var ok=[],left=[];hx.rx.forEach(function(it){var l=String(it.l||'').replace(/;/g,',');if(validSlug(it.s)&&BY[it.s]&&addMed(it.s,sig(l))){ok.push(nm(it.s));if(it.n)MEDS.forEach(function(m){if(m.s===it.s)m.note=(m.note?m.note+'; ':'')+String(it.n).slice(0,200);});}else left.push(l);});
     paintList();if(left.length)$('dd-ix-ta').value=left.join('\n');
     $('dd-ix-pmsg').textContent='From Rx Check: added '+ok.length+' medicine'+(ok.length===1?'':'s')+' with the doses you confirmed there. Check each dose and frequency, then build the schedule.'+(left.length?' Not added (in the box above): '+left.join('; ')+'.':'');
     var mh=$('dd-ms-m-h');if(mh)setTimeout(function(){mh.scrollIntoView({block:'start'});},50);}
+  function hxCheck(auto){var hx=hxGet();if(!hx)return;
+    if(auto||!MEDS.length){hxLoad(hx);return;}
+    var pm=$('dd-ix-pmsg');pm.innerHTML='';var t=document.createElement('span');t.textContent='An adjusted prescription from Rx Check is waiting ('+hx.rx.length+' medicine'+(hx.rx.length===1?'':'s')+'). ';pm.appendChild(t);
+    var b1=document.createElement('button');b1.type='button';b1.className='dd-btn';b1.textContent='Replace the list with it';b1.addEventListener('click',function(){var h=hxGet();if(h)hxLoad(h);else pm.textContent='The Rx Check list has expired; send it again from Rx Check.';});
+    var b2=document.createElement('button');b2.type='button';b2.className='dd-btn dd-btn-ghost';b2.textContent='Discard';b2.addEventListener('click',function(){hxDrop();pm.textContent='';});
+    pm.appendChild(b1);pm.appendChild(document.createTextNode(' '));pm.appendChild(b2);}
+  hxCheck(u.searchParams.get('from')==='rx-check');
+  window.addEventListener('pageshow',function(e){if(e.persisted)hxCheck(false);});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')hxCheck(false);});
 }).catch(function(){$('ms-out').innerHTML='<p class="dd-note">The scheduler could not load its data. Check the connection, or open the Drug Index app once while online.</p>';});
 })();
 """

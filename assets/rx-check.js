@@ -2,7 +2,7 @@
    Hero: dose heat map (real reviewed levels for eight drugs; a scan column steps through kidney-function bands).
    Tool: kidney function (CKD-EPI 2021, Cockcroft-Gault), setting, drugs to prescribe, current medicines -> per-drug
    traffic light with the reviewed kidney dosing text (verbatim from data/drugs/renal via rx-check-data.json) and
-   graded interactions from the Interaction Analyzer data. Nothing is stored or sent. Built by tools/drugdb/rx_check.py. */
+   graded interactions from the Interaction Analyzer data. Nothing is sent; only a list sent to the Med Scheduler is kept on the device, for up to 2 hours. Built by tools/drugdb/rx_check.py. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -752,9 +752,18 @@
           '<label class="rxc-sld"><span>' + (r.need ? 'Adjusted dose and frequency to schedule' : 'Dose and frequency to schedule') + '</span><input type="text" class="rxc-slin" data-si="' + i + '" value="' + esc(r.pre) + '" placeholder="' + (r.need ? 'Required, e.g. 250 mg q12h' : 'e.g. 50 mg 1 tab OD') + '"' + (r.need ? ' aria-required="true"' : '') + '></label>' +
           '<p class="rxc-slr">' + esc(r.rec) + '</p></li>';
       }).join('') + '</ul>' +
-      '<p class="rxc-hint">' + (m === 'hd' ? 'Dialysis setting carried over: hemodialysis (set the days and session times in the Med Scheduler).' : m === 'pd' || m === 'crrt' ? 'The Med Scheduler plans around hemodialysis sessions only; set the routine there.' : 'No dialysis.') + ' The list stays in this browser tab; nothing is uploaded.</p>' +
+      '<p class="rxc-hint">' + (m === 'hd' ? 'Dialysis setting carried over: hemodialysis (set the days and session times in the Med Scheduler).' : m === 'pd' || m === 'crrt' ? 'The Med Scheduler plans around hemodialysis sessions only; set the routine there.' : 'No dialysis.') + ' The list is kept on this device for up to 2 hours, until the Med Scheduler opens it; nothing is uploaded.</p>' +
       '<p class="rxc-actions"><button type="button" class="rxc-btn" id="rxc-send-go">Open in the Med Scheduler</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-send-x">Cancel</button></p><div id="rxc-send-msg" role="alert"></div>';
     box._rows = R;
+  }
+  /* The adjusted prescription goes to browser storage on this device (localStorage, so any tab or the installed
+     Drug Index app can read it, plus sessionStorage); the Med Scheduler reads it once, then deletes it, and ignores
+     it after 2 hours. Nothing is uploaded. */
+  function putHand(out) {
+    var j = JSON.stringify({ v: 1, t: Date.now(), from: 'rx-check', dx: LAST && LAST.m === 'hd' ? 'hd' : 'none', rx: out }), ok = false;
+    try { localStorage.setItem('rcm-ms-handoff', j); ok = true; } catch (er) {}
+    try { sessionStorage.setItem('rcm-ms-handoff', j); ok = true; } catch (er) {}
+    return ok;
   }
   function sendNow() {
     var AP = adjRx(), out = [];
@@ -762,7 +771,7 @@
     var SN = sepNotes();
     AP.forEach(function (r) { if (r.dk !== 'stop') out.push({ s: r.s, l: name(r.s) + (r.dose ? ' ' + r.dose.replace(/[;\n]+/g, ', ') : ''), n: (SN[r.s] || []).join('; ') }); });
     if (!out.length) return false;
-    try { sessionStorage.setItem('rcm-ms-handoff', JSON.stringify({ v: 1, t: Date.now(), from: 'rx-check', dx: LAST && LAST.m === 'hd' ? 'hd' : 'none', rx: out })); } catch (er) { return false; }
+    if (!putHand(out)) return false;
     location.href = '/drugs/med-scheduler?from=rx-check'; return true;
   }
   root.addEventListener('click', function (e) { if (e.target.closest('[data-send-now]') && !sendNow()) $('rxc-send').click(); });
@@ -786,8 +795,7 @@
     var msg = $('rxc-send-msg');
     if (need.length) { msg.innerHTML = '<p class="rxc-warn">Type the adjusted dose for ' + need.map(function (x) { return esc(name(R[+x.getAttribute('data-si')].s)); }).join(', ') + ', or untick ' + (need.length > 1 ? 'them' : 'it') + '.</p>'; need[0].focus(); return; }
     if (!out.length) { msg.innerHTML = '<p class="rxc-warn">Tick at least one medicine to send.</p>'; return; }
-    try { sessionStorage.setItem('rcm-ms-handoff', JSON.stringify({ v: 1, t: Date.now(), from: 'rx-check', dx: LAST && LAST.m === 'hd' ? 'hd' : 'none', rx: out })); }
-    catch (er) { msg.innerHTML = '<p class="rxc-warn">This browser blocked the hand-over. Copy the summary text and paste it into the Med Scheduler instead.</p>'; return; }
+    if (!putHand(out)) { msg.innerHTML = '<p class="rxc-warn">This browser blocked the hand-over. Copy the summary text and paste it into the Med Scheduler instead.</p>'; return; }
     location.href = '/drugs/med-scheduler?from=rx-check';
   });
   $('rxc-print').addEventListener('click', function () { window.print(); });
