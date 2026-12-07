@@ -275,13 +275,19 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
 </div></section>"""
     pathway_icons = {"dialysis": '<path d="M3 12h4l3-8 4 16 3-8h4"/>', "travel": '<rect x="5" y="6" width="14" height="15" rx="3"/><path d="M9 6V3h6v3M9 6v15M15 6v15"/>', "primary": '<path d="M5 3v6a5 5 0 0 0 10 0V3M5 3h2M13 3h2M10 14v3a4 4 0 0 0 8 0v-4"/><circle cx="18" cy="11" r="2"/>', "financial": '<path d="m3 16 4-4 5 1 3-2 3 2-6 7-5-2-3 2M11 8l-3-3a2 2 0 0 1 3-3l1 1 1-1a2 2 0 0 1 3 3l-4 4Z"/>', "transplant": '<path d="M12 21V9M12 14C3 14 4 6 4 6s8-1 8 8M12 10c0-7 8-7 8-7s0 8-8 7M6 21h12"/>'}
     # Jump-to-area chips (Dec 7 2026, Dr. Rivero: the old "What do you need?" tiles duplicated the map's Choose care tile).
-    areas = [("Metro Manila", (120.90, 14.35, 121.15, 14.78)), ("Baguio", (120.53, 16.36, 120.64, 16.45)),
-             ("Angeles & Clark", (120.52, 15.10, 120.65, 15.20)), ("Naga", (123.15, 13.58, 123.24, 13.66)),
-             ("Iloilo", (122.50, 10.66, 122.62, 10.76)), ("Bacolod", (122.92, 10.62, 123.00, 10.71)),
-             ("Cebu", (123.80, 10.22, 124.02, 10.42)), ("Tacloban", (124.95, 11.20, 125.03, 11.27)),
-             ("Cagayan de Oro", (124.55, 8.40, 124.72, 8.53)), ("Davao", (125.45, 6.98, 125.70, 7.20)),
-             ("General Santos", (125.13, 6.07, 125.22, 6.16)), ("Zamboanga", (122.00, 6.88, 122.15, 6.98)),
-             ("Whole country", (116.9, 4.5, 126.7, 21.2))]
+    # Highly urbanized cities with their own GDP in PSA's 2024 city product accounts, plus the CALABARZON
+    # industrial hubs (Calamba, Batangas City). Ordered north to south.
+    areas = [("Baguio", (120.53, 16.36, 120.64, 16.45)), ("Dagupan", (120.30, 16.00, 120.39, 16.09)),
+             ("Angeles & Clark", (120.52, 15.10, 120.65, 15.20)), ("Olongapo & Subic", (120.22, 14.78, 120.33, 14.88)),
+             ("Metro Manila", (120.90, 14.35, 121.15, 14.78)), ("Calamba", (121.10, 14.15, 121.22, 14.25)),
+             ("Lucena", (121.57, 13.90, 121.65, 13.98)), ("Batangas City", (121.00, 13.70, 121.12, 13.82)),
+             ("Naga", (123.15, 13.58, 123.24, 13.66)), ("Legazpi", (123.70, 13.11, 123.78, 13.18)),
+             ("Tacloban", (124.95, 11.20, 125.03, 11.27)), ("Iloilo", (122.50, 10.66, 122.62, 10.76)),
+             ("Bacolod", (122.92, 10.62, 123.00, 10.71)), ("Metro Cebu", (123.82, 10.24, 124.05, 10.40)),
+             ("Puerto Princesa", (118.70, 9.70, 118.80, 9.79)), ("Butuan", (125.50, 8.90, 125.58, 8.98)),
+             ("Cagayan de Oro", (124.55, 8.40, 124.72, 8.53)), ("Iligan", (124.20, 8.19, 124.28, 8.26)),
+             ("Davao", (125.45, 6.98, 125.70, 7.20)), ("Zamboanga", (122.00, 6.88, 122.15, 6.98)),
+             ("General Santos", (125.13, 6.07, 125.22, 6.16)), ("Whole country", (116.9, 4.5, 126.7, 21.2))]
     pathways = ('<section class="lc-pathways lc-jump" aria-labelledby="lc-pathways-title"><div class="lc-jump-row">'
                 '<h2 id="lc-pathways-title">Jump to an area</h2><div class="lc-jump-chips">')
     for label, bb in areas:
