@@ -828,9 +828,12 @@ def build_index(durs: dict) -> None:
 </div></section>
 <main class="w-main">
 {body}
-<p class="vi-note"><b>Sharing.</b> Share link sends the video&rsquo;s own page; in Facebook, Messenger and Viber it appears as a preview card that opens the page, where the video plays. Each video page also has Share video and Download video. To have a video play in a Facebook feed, upload the file to Facebook as a video or Reel and add the link to its page in the post.</p>
+<p class="vi-note" id="sharing"><b>Sharing.</b> Share link sends the video&rsquo;s own page; in Facebook, Messenger and Viber it appears as a preview card that opens the page, where the video plays. Each video page also has Share video and Download video. To have a video play in a Facebook feed, upload the file to Facebook as a video or Reel and add the link to its page in the post.</p>
 </main>"""
     page = shell("watch/index.html", meta, INDEX_CSS + "\n" + xe.CSS, page_body, xe.JS + "\n" + SHARE_LINK_JS + "\n" + INDEX_JS)
+    sys.path.insert(0, str(REPO / "tools" / "watch"))   # RCM landing composition (Dec 7 2026): hero, counts, scenarios
+    from landing_composition import apply as wl_apply
+    page = wl_apply(page)
     (REPO / "watch" / "index.html").write_text(page, encoding="utf-8")
     print(f"watch/index.html  ({len(by)} videos, {round(secs / 60)} min)")
 

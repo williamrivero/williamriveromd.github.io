@@ -18,8 +18,12 @@
     ['.at-hero', '.at-visual'],
     ['.pl-hero', '.pl-visual'],
     ['.msl-hero', '.msl-visual'], ['.er-hero', '.er-visual'],
+<<<<<<< Updated upstream
     ['.jl-hero', '.jl-visual'],
     ['.ul-hero', '.ul-visual']
+=======
+    ['.jl-hero', '.jl-visual'], ['.wl-hero', '.wl-visual']
+>>>>>>> Stashed changes
   ];
   configurations.forEach(([selector, visualSelector]) => {
     const hero = document.querySelector(selector);
