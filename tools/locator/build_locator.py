@@ -171,7 +171,7 @@ def plan_trip_html(checklist_html=""):
         src = src[:i] + before + src[i:]
     return src.strip()
 
-def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None, hazards_js=None, views_js=None):
+def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None, hazards_js=None, views_js=None, boundaries_js=None):
     zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
@@ -190,6 +190,13 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     places = places_config()
     if places and places_js:
         cfg["places"] = places
+    if boundaries_js:
+        bdir = REPO / "kidney-care/data/boundaries/2026-3q"; braw = (bdir / "boundaries.json").read_bytes()
+        bname = f"boundaries.{hashlib.sha1(braw).hexdigest()[:10]}.json"
+        for old in bdir.glob("boundaries.*.json"):
+            if old.name != bname: old.unlink()
+        (bdir / bname).write_bytes(braw)
+        cfg["boundaries"] = {"data": f"/kidney-care/data/boundaries/2026-3q/{bname}"}
     if hazards_js:
         cfg["hazards"] = {"url": HAZARDS_URL, "preview": HAZARDS_PREVIEW}
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
@@ -372,7 +379,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
 <div class="lc-layers" id="lc-layers">
       <div id="lc-marker-layers"></div><div id="lc-kidney-layers"></div>
       <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
-      <div id="lc-view-layers"></div><div id="lc-transport-layers"></div><div id="lc-places-layers"></div><div id="lc-hazard-layers"></div><div id="lc-population-layers"></div></div>
+      <div id="lc-view-layers"></div><div id="lc-transport-layers"></div><div id="lc-places-layers"></div><div id="lc-hazard-layers"></div><div id="lc-boundary-layers"></div><div id="lc-population-layers"></div></div>
       <details class="lc-key-fold" id="lc-key-fold"><summary>Marker key</summary><div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div></details>
     </div>
     <div class="lc-filter-actions"><button type="button" class="lc-btn" id="lc-clear">Reset</button><button type="button" class="lc-btn lc-primary" id="lc-apply">Show results</button></div>
@@ -453,6 +460,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
             f'<script src="/assets/{transport_js}" defer></script>\n'
             + (f'<script src="/assets/{places_js}" defer></script>\n' if places_js and "places" in cfg else '')
             + (f'<script src="/assets/{hazards_js}" defer></script>\n' if hazards_js else '')
+            + (f'<script src="/assets/{boundaries_js}" defer></script>\n' if boundaries_js else '')
             + (f'<script src="/assets/{views_js}" defer></script>\n' if views_js else '') +
             f'<script src="/assets/{financial_js}" defer></script>\n'
             f'<script src="/assets/{hospital_js}" defer></script>' + xe.JS)
@@ -525,6 +533,7 @@ def main():
     transport_js, transport_stale = fingerprint(ASSETS / "locator-transport.js", check)
     places_js, places_stale = fingerprint(ASSETS / "locator-places.js", check)
     hazards_js, hazards_stale = fingerprint(ASSETS / "locator-hazards.js", check)
+    boundaries_js, boundaries_stale = fingerprint(ASSETS / "locator-boundaries.js", check)
     views_js, views_stale = fingerprint(ASSETS / "locator-views.js", check)
     hospital_js, hospital_stale = fingerprint(ASSETS / "locator-hospital-context.js", check)
     financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
@@ -587,10 +596,10 @@ def main():
                     path.unlink()
         optional["assist-local"]["nationalIndex"] = "/kidney-care/data/financial-assistance/" + name
         optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + sum(manifest.get("counts", {}).values())
-    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional, places_js, hazards_js, views_js)
+    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional, places_js, hazards_js, views_js, boundaries_js)
     from build_landing import build as build_landing
     landing_stale = build_landing(check)
-    stale = landing_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or places_stale or hazards_stale or views_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    stale = landing_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or places_stale or hazards_stale or boundaries_stale or views_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)
