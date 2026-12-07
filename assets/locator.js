@@ -101,11 +101,15 @@
       .replace(/ (?:animal bite (?:treatment )?(?:center|clinic)(?: abtc)?|abtc|konsulta(?: center)?|pharmacy|ppmd unit|tb dots(?: center)?|dots center)$/, "").trim();
     if (n.length < 12 || n.split(" ").length < 2 || /^(barangay|brgy|bhs|bhc|purok|sitio) /.test(n) ||
         /^(rural health unit|city health office|municipal health office|main health center|health center|botika ng barangay)( [ivx0-9]+)?$/.test(n)) return "";
-    var city = fold(String(c.c || c.m || "").split(",")[0]).replace(/^(city|municipality) of /, "").replace(/ city$/, "").trim();
+    var city = fold(String(c.c || c.m || "").split(",")[0]).replace(/ capital$/, "").replace(/^(city|municipality) of /, "").replace(/ city$/, "").trim();
     if (!city) return "";
     return (c._fk = n + "|" + city);
   }
   function pinRank(c) { return isPrecise(c) ? 4 : c.q === "street" ? 3 : c.q === "barangay" ? 2 : 1; }
+  function kmApart(a, b) {
+    var dy = (a.y - b.y) * 111, dx = (a.x - b.x) * 111 * Math.cos(a.y * Math.PI / 180);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
   function nearEnough(a, b) {
     if (!located(a) || !located(b)) return true;
     var dy = (a.y - b.y) * 111, dx = (a.x - b.x) * 111 * Math.cos(a.y * Math.PI / 180);
@@ -124,6 +128,13 @@
     searchNarrow = null;
     var identities = {}, merged = [];
     EVERY.forEach(applyPin);
+    // A name repeated inside one list in one city is a chain (several branches); those join other lists only by distance.
+    var fkSeen = {}, chainFk = {};
+    EVERY.forEach(function(c) {
+      var fk = facilityKey(c); if (!fk) return;
+      var k = fk + "#" + (/^nhfr-/.test(c.id) ? "nhfr:" : "") + (c._type || (c.z ? "z" : "fdc"));
+      if (fkSeen[k]) chainFk[fk] = true; else fkSeen[k] = true;
+    });
     EVERY.forEach(function(c) {
       var key = c.facility_id || (/^(hospitals|laboratories|blood|ambulance)$/.test(c._type) ? c.id : c._pending ? c.id : c.ukey || serviceKey(c));
       if (c.ukey_ambiguous && !c.facility_id) key = c.id;
@@ -134,7 +145,17 @@
         var base = function(r) { return (/^nhfr-/.test(r.id) ? "nhfr:" : "") + (r._type || (r.z ? "z" : "fdc")); }, mine = base(c);
         if (!c._pinned && mine === "gamot" && !/hospital|medical|health|clinic|infirmary|cent(er|re)|doctors|rhu/i.test(c.n) && [old].concat(old._optional || []).some(function(r) { return base(r) === mine; }) && !(old.s && c.s && fold(old.s) === fold(c.s))) old = null;
       }
-      if (old && !c._pinned && !c.facility_id && !c.f && !c.zf && old.s && c.s && fold(old.s) !== fold(c.s)) { key += "|" + fold(c.s); old = identities[key]; }
+      // Same name, different street: branches are far apart, the same hospital is close (William, Dec 7 2026). Across lists,
+      // listings within 1 km join, and so do farther ones when one pin is only a city or barangay point. Within one list
+      // they join only at the same spot (200 m), never in the PhilHealth dialysis list, where every row is its own accreditation.
+      if (old && !c._pinned && !c.facility_id && !c.f && !c.zf && old.s && c.s && fold(old.s) !== fold(c.s)) {
+        var listOf = function(r) { return (/^nhfr-/.test(r.id) ? "nhfr:" : "") + (r._type || (r.z ? "z" : "fdc")); }, myList = listOf(c);
+        var sameList = [old].concat(old._optional || []).some(function(r) { return listOf(r) === myList; });
+        var apart = located(old) && located(c) ? kmApart(old, c) : Infinity;
+        var split = sameList ? !(myList !== "fdc" && apart <= 0.2 && Math.min(pinRank(old), pinRank(c)) >= 2)
+                             : apart > 1 && (Math.min(pinRank(old), pinRank(c)) > 2 || chainFk[fk]);
+        if (split) { key += "|" + fold(c.s); old = identities[key]; }
+      }
       if (!old && c.zf) old = identities[c.zf];
       if (old && c._pinned && old._pinned && c._type === "hospitals" && old._type !== "hospitals") {
         // A reported pin's card is led by the DOH hospital record (license, level, address, phones).
