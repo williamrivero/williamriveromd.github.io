@@ -239,3 +239,28 @@ html,body{margin:0}
 .rxc-why b{font-weight:700}
 .rxc-sh{display:block;margin-top:4px;color:var(--x-mid);font-weight:600;max-width:16ch}
 @media(max-width:560px){.rxc-sh{max-width:none}}
+
+/* Action list (Dec 7 2026, Dr. Rivero: report "too overwhelming"): one line per item, details folded */
+.rxc-act{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.rxc-act-i{border:1px solid var(--x-bd);border-left:5px solid #6b7a8c;border-radius:10px;padding:10px 14px;background:var(--x-bg)}
+.rxc-act-i.l-avoid{border-left-color:#d9534f}.rxc-act-i.l-adjust{border-left-color:#e0a630}.rxc-act-i.l-none{border-left-color:#2f9e7a}
+.rxc-act-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.rxc-act-h strong{font:700 1.02rem/1.3 Inter,system-ui,sans-serif;color:var(--x-tx)}
+.rxc-act-h small{color:var(--x-mut);font-size:.86rem}
+.rxc-act-ix{margin-left:auto;font-size:.84rem;font-weight:600}
+.rxc-act-do{margin:6px 0 0;color:var(--x-tx);font-size:.95rem;line-height:1.5}
+.rxc-act-more{margin:6px 0 0}
+.rxc-act-more>summary,.rxc-fold>summary{cursor:pointer;color:var(--x-ac);font-weight:600;font-size:.9rem;list-style-position:inside}
+.rxc-act-more>summary small{color:var(--x-mut);font-weight:500;margin-left:4px}
+.rxc-act-more[open]>summary{margin-bottom:6px}
+.rxc-act-more .rxc-adj{margin:0}
+.rxc-fold{margin-top:16px;border:1px solid var(--x-bd);border-radius:14px;background:var(--x-bg);padding:14px 18px}
+.rxc-fold>summary{font:700 1.08rem/1.35 Inter,system-ui,sans-serif;color:var(--x-tx)}
+.rxc-fold[open]>summary{margin-bottom:10px}
+.rxc-combo .rxc-g{margin-right:4px}
+.rxc-combo h2{font-size:clamp(1.15rem,2vw,1.35rem)}
+.rxc-combo li{font-size:.93rem}
+.rxc-bl{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--x-soft);color:var(--x-tx);font-size:.97rem}
+.rxc-act-ixl{list-style:none;margin:6px 0 0;padding:6px 0 0;border-top:1px dashed var(--x-bd);display:grid;gap:4px;font-size:.9rem;color:var(--x-mid)}
+.rxc-act-ixl .rxc-g{margin-right:2px}
+.rxc-act-ixm a{font-weight:600}

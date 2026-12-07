@@ -30,7 +30,7 @@
   }
   async function read(file) {
     if (busy) return;
-    if (file.size > 10 * 1024 * 1024) { status.textContent = 'Choose a file no larger than 10 MB.'; return; }
+    if (file.size > 25 * 1024 * 1024) { status.textContent = 'Choose a file no larger than 25 MB.'; return; }
     var pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
     var img = /^image\/(png|jpe?g|pjpeg|webp)$/.test(file.type) || (!file.type && /\.(png|jpe?g|webp)$/i.test(file.name || ''));
     if (!pdf && !img) { status.textContent = 'Choose a PDF, PNG, JPEG or WebP image containing a typewritten prescription.'; return; }
@@ -43,7 +43,7 @@
         var lib = await pdfjs();
         loading = lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false });
         doc = await loading.promise;
-        if (doc.numPages > 5) throw new Error('Choose a PDF with no more than 5 pages. No text was imported.');
+        if (doc.numPages > 20) throw new Error('Choose a PDF with no more than 20 pages. No text was imported.');
         for (var i = 1; i <= doc.numPages; i++) {
           status.textContent = 'Reading page ' + i + ' of ' + doc.numPages + '…';
           var page = await doc.getPage(i), content = await page.getTextContent(), lines = [], line = '', lastY = null;

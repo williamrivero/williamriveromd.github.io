@@ -3362,7 +3362,7 @@ def build_sw() -> str:
     sv = supp_asset_version()
     da = drugdb_assets()
     shell = [da["css_url"], da["js_url"]]
-    optional = ["/assets/drug-hero.js?v=3", "/assets/med-scheduler.css?v=2", "/assets/med-scheduler-import.js?v=2", "/assets/med-scheduler-clinician.js?v=2", "/assets/patient-profile.js?v=1"] + ([f"/drugs/supplements/supp.css?v={sv}", f"/drugs/supplements/supp.js?v={sv}"] if sv else [])
+    optional = ["/assets/drug-hero.js?v=3", "/assets/med-scheduler.css?v=2", "/assets/med-scheduler-import.js?v=3", "/assets/med-scheduler-clinician.js?v=2", "/assets/patient-profile.js?v=1"] + ([f"/drugs/supplements/supp.css?v={sv}", f"/drugs/supplements/supp.js?v={sv}"] if sv else [])
     data = sorted(_DATA_MAP.values())   # fingerprinted copies (fingerprint_data() runs first)
     assets = ["/assets/share-buttons.js", rail_url(), "/drugs/app.webmanifest", "/images/app/dosis-192.png", "/favicon.ico",
               "/favicon-32x32.png", "/images/app/dosis-180.png"]
@@ -6149,7 +6149,7 @@ def interactions_page(n_owners: int, n_rows: int) -> str:
 <textarea id="dd-ix-ta" rows="5" placeholder="One medicine per line, as written on the prescription:&#10;Losartan 50 mg 1 tab OD&#10;Norvasc 10 mg OD&#10;Sevelamer 800 mg TID with meals"></textarea>
 <div class="dd-ms-import"><label for="ms-rx-file">Import an image or PDF</label>
 <input id="ms-rx-file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
-<p class="dd-sub">You can also paste an image into the prescription box. Up to 10 MB and 5 PDF pages. Text is read on your device; internet is needed to load the reader. Review every medicine, dose and frequency before adding it. Typewritten prescriptions only. Handwritten prescriptions are not supported.</p>
+<p class="dd-sub">You can also paste an image into the prescription box. Up to 25 MB and 20 PDF pages. Text is read on your device; nothing is uploaded. Review every medicine, dose and frequency before adding it. Typewritten prescriptions only. Handwritten prescriptions are not supported.</p>
 <p id="ms-import-status" class="dd-note" role="status"></p></div>
 <button type="button" class="dd-btn" id="dd-ix-parse">Add these medicines</button> <span class="dd-note" id="dd-ix-pmsg" aria-live="polite"></span>
 </details>
@@ -6323,7 +6323,7 @@ def scheduler_page() -> str:
 <textarea id="dd-ix-ta" rows="6" placeholder="One medicine per line, with its sig:&#10;Levothyroxine 50 mcg 1 tab OD before breakfast&#10;Sevelamer 800 mg 1 tab TID with meals&#10;Losartan 50 mg 1 tab BID&#10;Calcitriol 0.25 mcg 1 cap post-HD"></textarea>
 <div class="dd-ms-import"><label for="ms-rx-file">Import an image or PDF</label>
 <input id="ms-rx-file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
-<p class="dd-sub">You can also paste an image into the prescription box. Up to 10 MB and 5 PDF pages. Text is read on your device; internet is needed to load the reader. Review every medicine, dose and frequency before adding it. Typewritten prescriptions only. Handwritten prescriptions are not supported.</p>
+<p class="dd-sub">You can also paste an image into the prescription box. Up to 25 MB and 20 PDF pages. Text is read on your device; nothing is uploaded. Review every medicine, dose and frequency before adding it. Typewritten prescriptions only. Handwritten prescriptions are not supported.</p>
 <p id="ms-import-status" class="dd-note" role="status"></p></div>
 <button type="button" class="dd-btn" id="dd-ix-parse">Read the prescription</button> <span class="dd-note" id="dd-ix-pmsg" aria-live="polite"></span>
 <div class="dd-ms-samples"><span>Try a sample prescription:</span>
@@ -6337,7 +6337,7 @@ def scheduler_page() -> str:
 </section>
 </div>
 <div id="ms-out" class="dd-ms-out" aria-live="polite"></div>
-<script src="/assets/med-scheduler-import.js?v=2" defer></script>
+<script src="/assets/med-scheduler-import.js?v=3" defer></script>
 <script src="/assets/med-scheduler-clinician.js?v=2" defer></script>
 <script src="/assets/patient-profile.js?v=1" defer></script>
 <section class="dd-ix-about no-print" aria-labelledby="ms-about-h">
