@@ -8,6 +8,13 @@ Reads data/site-updates.json (one entry per change a reader would notice, newest
                             after an update until the visitor opens /updates (assets/site-nav.js, markNew())
   images/og/updates.jpg     1200 x 630 share card
 
+Same-day grouping (Dec 7 2026, Dr. Rivero: "just combine entries if same project and same date"; "no need for blow by
+blow updates"): entries that share a date and a project become ONE card. The project is the entry's optional "project"
+field, else the title before its first colon ("Kidney Care Finder: satellite view" -> "Kidney Care Finder"). A combined
+card shows every tag its entries carry, the most common link, and a short summary: an optional hand-written one from
+data["groups"] ({date, project, title?, text, link?}), else the project name and the entries' subtitles in one sentence. Keep adding
+one entry per change; the grouping is automatic.
+
 Run: python3 tools/updates/build_updates.py   (--check exits 1 when a file is stale)
 """
 import datetime as dt
@@ -57,9 +64,67 @@ html[data-theme~="dark"] .up-card h3 a{color:#fff}
 
 JS = """<script>(function(){var chips=document.querySelectorAll('.up-chip');if(!chips.length)return;
 function show(t){chips.forEach(function(c){c.setAttribute('aria-pressed',c.getAttribute('data-t')===t?'true':'false')});
-document.querySelectorAll('.up-item').forEach(function(li){li.hidden=!(t==='all'||li.getAttribute('data-t')===t)});
+document.querySelectorAll('.up-item').forEach(function(li){li.hidden=!(t==='all'||(' '+li.getAttribute('data-t')+' ').indexOf(' '+t+' ')>-1)});
 document.querySelectorAll('.up-month').forEach(function(m){m.hidden=!m.querySelector('.up-item:not([hidden])')});}
 chips.forEach(function(c){c.addEventListener('click',function(){show(c.getAttribute('data-t'))})});})();</script>"""
+
+
+TAG_ORDER = ["New", "Clinical update", "Improved", "Fix"]
+
+
+def project_of(e: dict) -> str:
+    if e.get("project"):
+        return e["project"].strip()
+    t = e["title"]
+    return t.split(":", 1)[0].strip() if ":" in t else ""
+
+
+def subtitle(e: dict) -> str:
+    t = e["title"]
+    p = project_of(e)
+    if p and t.startswith(p) and ":" in t[len(p):len(p) + 2]:
+        t = t[len(p):].lstrip(" :")
+    return t
+
+
+def group_entries(entries: list, overrides: list) -> list:
+    """Merge entries with the same date and project into one card dict, keeping first-appearance order."""
+    ov = {(g["date"], g["project"]): g for g in overrides}
+    out, index = [], {}
+    for e in entries:
+        p = project_of(e)
+        key = (e["date"], p)
+        if p and key in index:
+            out[index[key]]["items"].append(e)
+            continue
+        if p:
+            index[key] = len(out)
+        out.append({"date": e["date"], "project": p, "items": [e]})
+    cards = []
+    for g in out:
+        items = g["items"]
+        if len(items) == 1:
+            e = items[0]
+            cards.append({"date": e["date"], "tags": [e["tag"]], "title": e["title"], "text": e["text"],
+                          "link": e.get("link", ""), "n": 1})
+            continue
+        tags = sorted({e["tag"] for e in items}, key=TAG_ORDER.index)
+        links = [e.get("link", "") for e in items if e.get("link")]
+        link = max(links, key=lambda l: (links.count(l), -len(l), -links.index(l))) if links else ""   # ties: the landing page
+        o = ov.get((g["date"], g["project"]))
+        if o:
+            title, text, link = o.get("title") or g["project"], o["text"], o.get("link") or link
+        else:
+            subs = [subtitle(e) for e in items]
+            shown = subs[:4]
+            parts = [shown[0][:1].upper() + shown[0][1:]] + shown[1:]
+            if len(subs) > len(shown):
+                text = "; ".join(parts) + "; and more."
+            else:
+                text = "; ".join(parts[:-1]) + "; and " + parts[-1] + "."
+            title = g["project"]
+        cards.append({"date": g["date"], "tags": tags, "title": title, "text": text, "link": link, "n": len(items)})
+    return cards
 
 
 def fmt_day(d: dt.date) -> str:
@@ -113,6 +178,7 @@ def build_card(n_new: int, latest: dt.date, out: Path) -> bytes:
 
 
 def page(entries: list) -> str:
+    """entries = cards from group_entries()."""
     latest = max(dt.date.fromisoformat(e["date"]) for e in entries)
     this_month = [e for e in entries if e["date"][:7] == latest.isoformat()[:7]]
     months = []
@@ -127,19 +193,20 @@ def page(entries: list) -> str:
         lis = []
         for e in items:
             d = dt.date.fromisoformat(e["date"])
-            cls = TAGS[e["tag"]]
+            cls = " ".join(TAGS[t] for t in e["tags"])
             title = html.escape(e["title"])
             link = e.get("link", "")
             h3 = f'<a href="{html.escape(link)}">{title}</a>' if link else title
+            tag_html = "".join(f'<span class="up-tag {TAGS[t]}">{html.escape(t)}</span>' for t in e["tags"])
             lis.append(f'<li class="up-item" data-t="{cls}"><article class="up-card">'
-                       f'<div class="up-meta"><span class="up-tag {cls}">{html.escape(e["tag"])}</span>'
+                       f'<div class="up-meta">{tag_html}'
                        f'<time datetime="{e["date"]}">{fmt_day(d)}</time></div>'
                        f'<h3>{h3}</h3><p>{html.escape(e["text"])}</p>'
                        + (f'<a class="up-go" href="{html.escape(link)}">Open &rarr;</a>' if link else "")
                        + '</article></li>')
         body_months.append(f'<section class="up-month" aria-labelledby="m{k}"><h2 id="m{k}">{d0.strftime("%B %Y")}</h2>'
                            f'<ol class="up-list">{"".join(lis)}</ol></section>')
-    counts = {t: sum(1 for e in entries if e["tag"] == t) for t in TAGS}
+    counts = {t: sum(1 for e in entries if t in e["tags"]) for t in TAGS}
     chips = '<button type="button" class="up-chip" data-t="all" aria-pressed="true">All</button>' + "".join(
         f'<button type="button" class="up-chip" data-t="{c}" aria-pressed="false">{html.escape(t)} ({counts[t]})</button>'
         for t, c in TAGS.items() if counts[t])
@@ -193,10 +260,14 @@ def main() -> int:
         assert e["tag"] in TAGS, f"unknown tag {e['tag']!r} in {e['title']!r}"
         dt.date.fromisoformat(e["date"])
     entries = sorted(entries, key=lambda e: e["date"], reverse=True)   # stable: keeps the file's order within a day
-    latest = entries[0]["date"]
-    n_month = sum(1 for e in entries if e["date"][:7] == latest[:7])
-    out = {REPO / "updates.html": page(entries).encode("utf-8"),
-           REPO / "updates-latest.json": (json.dumps({"latest": latest, "count": len(entries)}) + "\n").encode("utf-8"),
+    for g in data.get("groups", []):
+        dt.date.fromisoformat(g["date"])
+        assert g.get("project") and g.get("text"), f"group needs project and text: {g!r}"
+    cards = group_entries(entries, data.get("groups", []))
+    latest = cards[0]["date"]
+    n_month = sum(1 for e in cards if e["date"][:7] == latest[:7])
+    out = {REPO / "updates.html": page(cards).encode("utf-8"),
+           REPO / "updates-latest.json": (json.dumps({"latest": latest, "count": len(cards)}) + "\n").encode("utf-8"),
            REPO / "images" / "og" / "updates.jpg": build_card(n_month, dt.date.fromisoformat(latest), None)}
     stale = [p for p, b in out.items() if not p.exists() or p.read_bytes() != b]
     if check:
@@ -208,7 +279,7 @@ def main() -> int:
         if p in stale:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(b)
-    print(f"updates: {len(entries)} entries, latest {latest}; wrote {len(stale)} file(s)")
+    print(f"updates: {len(entries)} entries in {len(cards)} cards, latest {latest}; wrote {len(stale)} file(s)")
     return 0
 
 
