@@ -94,6 +94,15 @@ def apply(page,kind):
         rdata=json.loads(re.search(r'<script type="application/json" id="rx-data">(.*?)</script>',page,re.S)[1])
         content,nr=re.subn(r'<div class="at-visual">.*?<p class="at-visual-note">.*?</p></div>',lambda _: collage(rdata['cases']),content,count=1,flags=re.S)
         assert nr==1
+    if kind=='px':
+        # Before/after slider (light vs electron microscopy) in the hero's right panel (Dec 7 2026, Dr. Rivero); see compare_slider.py
+        from compare_slider import render as compare
+        content,nr=re.subn(r'<div class="at-visual">.*?<p class="at-visual-note">.*?</p></div>',lambda _: compare(),content,count=1,flags=re.S)
+        assert nr==1
+    page=re.sub(r'\n?<style id="bax-css">.*?</style>','',page,flags=re.S)
+    if kind=='px':
+        from compare_slider import CSS as BAX_CSS
+        page=page.replace('</head>','<style id="bax-css">'+BAX_CSS+'</style>\n</head>',1)
     page=re.sub(r'\n?<style id="rx-collage-css">.*?</style>','',page,flags=re.S)
     if kind=='rx':
         from grid_collage import CSS as RXG_CSS

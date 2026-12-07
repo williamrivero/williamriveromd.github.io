@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','il1g6qj i77p9bj c97dzba jwvn5j4 j6z7rhe js9w7ak jds9a3y');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','il1g6qj i77p9bj ih3bix6 c97dzba jwvn5j4 j6z7rhe js9w7ak jds9a3y');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -182,6 +182,49 @@ html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 
 @media (max-width:760px){.ash{padding:22px 16px 0}.ash-art{width:300px;right:-90px;opacity:.18}.ash-sub{font-size:15px}}
 @media print{.ash{background:none;color:#111;padding:0 0 8px}.ash h1,.ash-sub,.ash-crumb a{color:#111}.ash h1::after,.ash-art,.ash-sibs,.ash-note,.ash-chips{display:none}}
 </style>
+<style id="bax-css">
+.bax{display:flex;flex-direction:column}
+.bax .at-visual-top{padding:17px 22px 8px}
+.bax-pairs{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 12px}
+.bax-chip{min-height:34px;padding:6px 13px;border-radius:999px;border:1px solid #a7d8d359;background:#ffffff0d;color:#cfe3e6;font:700 12px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.bax-chip:hover{background:#ffffff1f}
+.bax-chip[aria-pressed=true]{background:#f0ca85;border-color:#f0ca85;color:#13202c}
+.bax-chip:focus-visible,.bax-pause:focus-visible{outline:3px solid #f0ca85;outline-offset:2px}
+.bax-stage{--bax:50%;position:relative;margin:0 22px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#0d1a26;box-shadow:0 0 0 1px #a7d8d340,0 18px 40px #0007;
+ touch-action:pan-y;cursor:ew-resize;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.bax-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.bax-before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--bax)) 0 0)}
+.bax-line{position:absolute;top:0;bottom:0;left:var(--bax);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #0006,0 0 14px #0008;pointer-events:none}
+.bax-knob{position:absolute;top:50%;left:var(--bax);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#13202c;
+ display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #0009;pointer-events:none;transition:transform .2s}
+.bax-knob svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bax-stage.is-drag .bax-knob{transform:scale(1.1)}
+.bax-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none;-webkit-appearance:none;appearance:none}
+.bax-range:focus-visible~.bax-knob{box-shadow:0 0 0 3px #f0ca85,0 4px 14px #0009}
+.bax-tag{position:absolute;top:10px;max-width:46%;padding:5px 9px;border-radius:999px;background:#0d1d2ae6;border:1px solid #7fd6cf66;color:#eaf6f6;
+ font:700 11px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .25s}
+.bax-tag-l{left:10px}.bax-tag-r{right:10px}
+.bax-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 22px 18px}
+.bax-foot p{margin:0;font-size:12px;line-height:1.5;color:#b3c8d2;min-width:0}
+.bax-foot b{display:block;color:#eaf6f6;font-weight:700;font-size:13px}
+.bax-foot a{color:#f0ca85;font-weight:700;text-decoration:none;white-space:nowrap}
+.bax-foot a:hover{text-decoration:underline}
+.bax-foot small{display:block;margin-top:4px;font-size:10.5px;color:#9fb6c1}
+.bax-pause{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid #a7d8d366;background:#ffffff10;
+ color:#e8f3f4;font:700 12px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.bax-pause:hover{background:#ffffff22}
+.bax-pause svg{width:12px;height:12px;fill:currentColor}
+.bax-pause .bax-i-play,.bax.is-paused .bax-pause .bax-i-pause{display:none}
+.bax.is-paused .bax-pause .bax-i-play{display:inline}
+.bax.is-done .bax-pause{display:none}
+@media(max-width:760px){.bax .at-visual-top{padding:14px 16px 6px}.bax-pairs{padding:0 16px 10px}.bax-stage{margin:0 16px}.bax-foot{padding:12px 16px 16px;flex-wrap:wrap}
+ .bax-tag{font-size:10.5px;top:8px}.bax-tag-l{left:8px}.bax-tag-r{right:8px}}
+@media(prefers-reduced-motion:reduce){.bax-knob,.bax-tag{transition:none}.bax-pause{display:none}}
+html:is([data-shade=epaper],[data-shade=dim],[data-motion=off]) .bax-pause{display:none}
+html:is([data-shade=epaper],[data-shade=dim],[data-motion=off]) :is(.bax-knob,.bax-tag){transition:none}
+@media print{.bax-pause,.bax-pairs,.bax-knob{display:none}.bax-stage{box-shadow:none}.bax-foot p,.bax-foot b,.bax-foot small{color:#111}.bax-tag{background:#fff;color:#111}}
+@media(forced-colors:active){.bax-stage{outline:1px solid CanvasText}.bax-line{background:CanvasText}.bax-knob{border:2px solid CanvasText}.bax-chip[aria-pressed=true]{outline:2px solid Highlight}}
+</style>
 <link rel="stylesheet" href="/assets/atlas-landing.css?v=903e104f0d">
 </head>
 <body>
@@ -212,10 +255,38 @@ html[data-theme~="dark"] .ash{background:radial-gradient(ellipse 60% 90% at 88% 
 <p class="at-intro">48 real biopsy images from open-licensed sources: light microscopy, immunostains, immunofluorescence and electron microscopy. Read each slide yourself, then turn on the markers and the findings.</p>
 <ul class="ash-chips"><li><b>48</b>slides</li><li>Light, immunofluorescence, electron</li><li>Explore, flashcards, quiz</li></ul>
 <p class="at-free">Free for patients, students and clinicians · No account needed</p></div>
-<div class="at-visual"><div class="at-visual-top"><span>INSIDE THE ATLAS</span><span id="at-visual-category">Glomerular disease</span></div>
-<div class="at-image-frame"><img id="at-image" src="/images/atlas-pathology/path-normal.webp" width="480" height="270" alt="Normal glomerulus" fetchpriority="high"></div>
-<div class="at-preview-copy"><span class="at-label">START WITH AN EXAMPLE</span><h2 id="at-sample">Normal glomerulus</h2><a id="at-sample-link" href="#path-normal">Open this example →</a></div>
-<p class="at-visual-note">Section preview. Open an item for its labels, teaching points, sources and questions.</p></div>
+<div class="at-visual bax" role="region" aria-label="Before and after comparison: Minimal change disease, Light microscopy · PAS and Electron microscopy"><div class="at-visual-top"><span>INSIDE THE ATLAS · TWO LENSES</span><span>Drag to compare</span></div><div class="bax-pairs" role="group" aria-label="Choose a comparison"><button type="button" class="bax-chip" aria-pressed="true">Minimal change disease</button><button type="button" class="bax-chip" aria-pressed="false">Fabry disease</button></div><div class="bax-stage"><img class="bax-after" src="/images/atlas-compare/mcd-em.1e83d2df.webp" width="700" height="525" alt="Electron microscopy of a glomerular capillary wall: the podocyte foot processes are flattened (effaced) along the basement membrane." decoding="async" fetchpriority="high"><div class="bax-before"><img src="/images/atlas-compare/mcd-lm.ed9d4f0d.webp" width="700" height="525" alt="Light microscopy, periodic acid–Schiff stain: a glomerulus with open capillary loops and no obvious change." decoding="async" fetchpriority="high"></div><span class="bax-tag bax-tag-l" aria-hidden="true">Light microscopy · PAS</span><span class="bax-tag bax-tag-r" aria-hidden="true">Electron microscopy</span><span class="bax-line" aria-hidden="true"></span><input class="bax-range" type="range" min="0" max="100" step="1" value="50" aria-label="Comparison divider: Light microscopy · PAS on the left, Electron microscopy on the right"><span class="bax-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div><div class="bax-foot"><p><b class="bax-cap">Minimal change disease</b><span class="bax-say">Light microscopy looks normal. Electron microscopy makes the diagnosis: diffuse effacement of the podocyte foot processes.</span> <a class="bax-go" href="#path-mcd-em" aria-label="Open the case: Minimal change disease">Open case →</a><small><span class="bax-scale">Same patient. Scale bars 50 µm (light) and 2 µm (electron).</span> <span class="bax-cred">Images: Gao et al., BMC Nephrology 2018, Figure 2 (cropped), CC BY 4.0</span></small></p><button type="button" class="bax-pause" aria-pressed="false"><svg class="bax-i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg><svg class="bax-i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg><span class="bax-lbl">Pause</span></button></div><script type="application/json" class="bax-data">[{"c": "path-mcd-em", "title": "Minimal change disease", "b": "/images/atlas-compare/mcd-lm.ed9d4f0d.webp", "a": "/images/atlas-compare/mcd-em.1e83d2df.webp", "lb": "Light microscopy · PAS", "rb": "Electron microscopy", "altb": "Light microscopy, periodic acid–Schiff stain: a glomerulus with open capillary loops and no obvious change.", "alta": "Electron microscopy of a glomerular capillary wall: the podocyte foot processes are flattened (effaced) along the basement membrane.", "say": "Light microscopy looks normal. Electron microscopy makes the diagnosis: diffuse effacement of the podocyte foot processes.", "scale": "Same patient. Scale bars 50 µm (light) and 2 µm (electron).", "cred": "Gao et al., BMC Nephrology 2018, Figure 2 (cropped), CC BY 4.0"}, {"c": "path-fabry-em", "title": "Fabry disease", "b": "/images/atlas-compare/fabry-lm.ce76b404.webp", "a": "/images/atlas-compare/fabry-em.2c816478.webp", "lb": "Light microscopy", "rb": "Electron microscopy", "altb": "Light microscopy of a glomerulus whose podocytes are packed with dark inclusions.", "alta": "Electron microscopy of a podocyte filled with round, layered zebra-body inclusions.", "say": "The dark inclusions in podocytes on light microscopy are layered “zebra bodies” on electron microscopy: stored Gb3 in lysosomes.", "scale": "Same disease, two biopsies, different magnifications.", "cred": "L. Barisoni and M.-C. Gubler, from Germain, Orphanet J Rare Dis 2010 (cropped), CC BY 2.0"}]</script></div><script>(function(){var r=document.querySelector('.bax');if(!r)return;
+var st=r.querySelector('.bax-stage'),rg=r.querySelector('.bax-range'),ib=r.querySelector('.bax-before img'),ia=r.querySelector('.bax-after'),
+tl=r.querySelector('.bax-tag-l'),tr=r.querySelector('.bax-tag-r'),cap=r.querySelector('.bax-cap'),say=r.querySelector('.bax-say'),sc=r.querySelector('.bax-scale'),
+cr=r.querySelector('.bax-cred'),go=r.querySelector('.bax-go'),b=r.querySelector('.bax-pause'),l=b.querySelector('.bax-lbl'),chips=[].slice.call(r.querySelectorAll('.bax-chip')),
+data=JSON.parse(r.querySelector('.bax-data').textContent),hero=r.closest('.at-hero')||r,de=document.documentElement,
+rm=matchMedia('(prefers-reduced-motion: reduce)'),printing=false,done=false,over=false,drag=false,v=50,f=0,t0=0,cur=data[0];
+function low(){return printing||rm.matches||de.dataset.shade==='dim'||de.dataset.shade==='epaper'||de.dataset.motion==='off'||!!(navigator.connection&&navigator.connection.saveData)}
+function on(){return !done&&!over&&!drag&&!low()&&!r.classList.contains('is-paused')&&!hero.classList.contains('rcm-fx-still')&&!document.hidden}
+function set(x){v=Math.max(0,Math.min(100,x));st.style.setProperty('--bax',v.toFixed(2)+'%');var n=Math.round(v);if(+rg.value!==n)rg.value=n;
+ rg.setAttribute('aria-valuetext',n+'% '+cur.lb+' on the left, '+(100-n)+'% '+cur.rb+' on the right');
+ tl.style.opacity=v<14?0:1;tr.style.opacity=v>86?0:1;}
+function stop(){if(done)return;done=true;r.classList.add('is-done');sync();}
+function tick(t){f=0;if(!on())return;if(!t0)t0=t-1500;set(50+Math.sin((t-t0)/1000*0.7)*22);f=requestAnimationFrame(tick);}
+function sync(){cancelAnimationFrame(f);f=0;if(on())f=requestAnimationFrame(tick);else if(low()&&!done)set(50);}
+function at(e){var bx=st.getBoundingClientRect();return (e.clientX-bx.left)/bx.width*100;}
+st.addEventListener('pointerdown',function(e){if(e.button>0)return;stop();drag=true;st.classList.add('is-drag');try{st.setPointerCapture(e.pointerId)}catch(_){}set(at(e));rg.focus({preventScroll:true});});
+st.addEventListener('pointermove',function(e){if(drag)set(at(e));});
+function up(){if(!drag)return;drag=false;st.classList.remove('is-drag');}
+st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);st.addEventListener('lostpointercapture',up);
+st.addEventListener('mouseenter',function(){over=true;sync()});st.addEventListener('mouseleave',function(){over=false;sync()});
+rg.addEventListener('input',function(){stop();set(+rg.value);});
+rg.addEventListener('keydown',function(){stop();});
+function pick(i){cur=data[i];chips.forEach(function(c,j){c.setAttribute('aria-pressed',String(j===i))});
+ ib.src=cur.b;ib.alt=cur.altb;ia.src=cur.a;ia.alt=cur.alta;tl.textContent=cur.lb;tr.textContent=cur.rb;cap.textContent=cur.title;say.textContent=cur.say;sc.textContent=cur.scale;cr.textContent='Images: '+cur.cred;
+ go.href='#'+cur.c;go.setAttribute('aria-label','Open the case: '+cur.title);r.setAttribute('aria-label','Before and after comparison: '+cur.title+', '+cur.lb+' and '+cur.rb);set(done?v:50);}
+chips.forEach(function(c,i){c.addEventListener('click',function(){stop();pick(i);});});
+b.addEventListener('click',function(){var p=!r.classList.contains('is-paused');r.classList.toggle('is-paused',p);b.setAttribute('aria-pressed',String(p));l.textContent=p?'Play':'Pause';sync();});
+new MutationObserver(sync).observe(hero,{attributes:true,attributeFilter:['class']});
+new MutationObserver(sync).observe(de,{attributes:true,attributeFilter:['data-shade','data-motion']});
+if(rm.addEventListener)rm.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
+addEventListener('beforeprint',function(){printing=true;sync()});addEventListener('afterprint',function(){printing=false;sync()});
+set(50);sync();})();</script>
 </div><div class="at-wrap at-section-footer"><nav class="ash-sibs" aria-label="Atlas sections"><a href="/atlas/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</a><a href="/guides/nephrology-atlas-illustrations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m4 15 5-5 4 4 3-3 4 4"/></svg>Illustrations</a><a href="/guides/nephrology-atlas-3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>3D Models</a><a href="/guides/nephrology-atlas-pathology" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="8" r="2.6"/><circle cx="14" cy="16" r="3.4"/><circle cx="8" cy="9" r=".9"/><circle cx="14" cy="16" r="1"/></svg>Biopsy Cases</a><a href="/guides/nephrology-atlas-radiology"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.5 8.5a10 10 0 0 1 15 0z"/><path d="M12 20 9 9.5M12 20l3-10.5"/></svg>Radiology Cases</a><a href="/guides/nephrology-atlas-videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Video Lessons</a></nav></div><p id="at-status" class="at-sr" aria-live="polite"></p></section>
 <section class="at-count-section" aria-labelledby="atl-count-heading"><div class="at-wrap"><div class="at-count-heading"><h2 id="atl-count-heading">48 biopsy images · 4 categories</h2><span>Explore the collection</span></div><div class="at-counts"><a class="at-count is-active" href="#path-normal" data-index="0" aria-label="Explore 29 Glomerular disease"><strong data-total="29" aria-hidden="true">29</strong><span>Glomerular disease</span><small>Explore →</small></a><a class="at-count" href="#path-atn" data-index="1" aria-label="Explore 8 Tubules and interstitium"><strong data-total="8" aria-hidden="true">8</strong><span>Tubules and interstitium</span><small>Explore →</small></a><a class="at-count" href="#path-hyalinosis" data-index="2" aria-label="Explore 6 Vessels"><strong data-total="6" aria-hidden="true">6</strong><span>Vessels</span><small>Explore →</small></a><a class="at-count" href="#path-amr" data-index="3" aria-label="Explore 5 Transplant"><strong data-total="5" aria-hidden="true">5</strong><span>Transplant</span><small>Explore →</small></a></div><p class="at-count-note">Counts come from this page’s catalog, grouped exactly as in the collection below.</p></div></section>
 <section class="at-scenarios at-wrap" aria-labelledby="atl-scenarios"><p class="at-eyebrow">START WITH YOUR PURPOSE</p><h2 id="atl-scenarios">Make the picture useful.</h2><div class="at-scenario-grid"><article><p class="at-eyebrow">Patients &amp; care partners</p><h3>Start with one example</h3><p>Open the example and read its explanation. Bring questions to your care team.</p><a href="#path-normal">Normal glomerulus →</a></article><article><p class="at-eyebrow">Students, nurses &amp; technicians</p><h3>Describe what you see</h3><p>Study the example, then use the collection’s teaching points to check your understanding.</p><a href="#path-atn">Acute tubular injury →</a></article><article><p class="at-eyebrow">Physicians</p><h3>Teach from an example</h3><p>Open an example for discussion and review its context before applying it in practice.</p><a href="#path-hyalinosis">Arteriolar hyalinosis →</a></article></div></section>
