@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "ganciclovir",
+  "name": "Ganciclovir (IV)",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Ganciclovir is excreted unchanged by the kidneys. The US label cuts the IV dose and lengthens the interval below CrCl 70, and gives it after hemodialysis, which lowers levels by about half.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "CrCl ≥70: induction 5 mg/kg every 12 h, maintenance 5 mg/kg every 24 h. CrCl 50–69: 2.5 mg/kg every 12 h; maintenance 2.5 mg/kg every 24 h (label).",
+      "short": "Full dose ≥70; reduce at 50–69",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "CrCl 50–69: induction 2.5 mg/kg every 12 h, maintenance 2.5 mg/kg every 24 h. CrCl 25–49: induction 2.5 mg/kg every 24 h, maintenance 1.25 mg/kg every 24 h (label).",
+      "short": "2.5 mg/kg q12–24h",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "CrCl 25–29: induction 2.5 mg/kg every 24 h, maintenance 1.25 mg/kg every 24 h. CrCl 10–24: induction 1.25 mg/kg every 24 h, maintenance 0.625 mg/kg every 24 h (label).",
+      "short": "1.25–2.5 mg/kg q24h",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "CrCl 10–14: induction 1.25 mg/kg every 24 h, maintenance 0.625 mg/kg every 24 h. CrCl <10: induction 1.25 mg/kg three times a week, maintenance 0.625 mg/kg three times a week (label).",
+      "short": "<10: 1.25 mg/kg 3×/week",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "Induction 1.25 mg/kg three times a week, maintenance 0.625 mg/kg three times a week, given shortly after the hemodialysis session (hemodialysis lowers levels by about 50%) (label).",
+    "short": "1.25 mg/kg 3×/wk after HD",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Yes: a 4-hour hemodialysis lowers plasma levels by about 50% (label).",
+  "monitoring": "Serum creatinine or CrCl before and during treatment; complete blood counts frequently, especially in kidney impairment (label 2.5, 5.1, 5.2).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Par Health USA, LLC. (2026). Ganciclovir (ganciclovir) [Prescribing information; US FDA-approved label, ANDA204950, set ID 87afd103-6e64-444f-971d-0e732e9ae995, version effective September 25, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=87afd103-6e64-444f-971d-0e732e9ae995",
+      "set_id": "87afd103-6e64-444f-971d-0e732e9ae995",
+      "effective_time": "20260925"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/ganciclovir.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

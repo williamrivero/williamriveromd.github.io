@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "valsartan",
+  "name": "Valsartan",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label needs no valsartan dose change at GFR 30 or above; safety and effectiveness have not been established below 30. It is not removed by hemodialysis.",
+  "kidney_function_basis": "Label uses GFR (mL/min/1.73 m²).",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No dose adjustment (label: GFR 60–90).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No dose adjustment (label: GFR 30–60). Monitor kidney function and potassium.",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "Safety and effectiveness not established at GFR <30 mL/min/1.73 m² (label). Specialist input.",
+      "short": "Not established <30",
+      "level": "nodata"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Safety and effectiveness not established at GFR <30 mL/min/1.73 m² (label). Specialist input.",
+      "short": "Not established <30",
+      "level": "nodata"
+    }
+  ],
+  "hd": {
+    "text": "Not removed by hemodialysis; safety and effectiveness not established in severe kidney impairment (label). Specialist input.",
+    "short": "Not established; not removed",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "No (label).",
+  "monitoring": "Blood pressure, kidney function and potassium (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Novartis Pharmaceuticals Corporation. (2026). Diovan (valsartan) [Prescribing information; US FDA-approved label, NDA021283, set ID 5ddba454-f3e6-43c2-a7a6-58365d297213, version effective August 11, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5ddba454-f3e6-43c2-a7a6-58365d297213",
+      "set_id": "5ddba454-f3e6-43c2-a7a6-58365d297213",
+      "effective_time": "20260811"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/valsartan.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "fondaparinux",
+  "name": "Fondaparinux",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Fondaparinux is cleared by the kidneys. The US label contraindicates it at CrCl below 30 mL/min, warns of prolonged anticoagulation at 30–50, and asks to stop it if severe kidney impairment develops.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "chip": "Contraindicated if CrCl <30",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Usual dosing (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "May cause prolonged anticoagulation at CrCl 30–50 mL/min; no dose stated (label). Monitor.",
+      "short": "Caution 30–50: bleeding risk",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Contraindicated (label: CrCl <30 mL/min).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Contraindicated (label: CrCl <30 mL/min).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    }
+  ],
+  "hd": {
+    "text": "Contraindicated (CrCl <30 mL/min); hemodialysis raises clearance only about 20% (label).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "Contraindicated (CrCl <30 mL/min) (label).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "crrt": {
+    "text": "Contraindicated (CrCl <30 mL/min) (label).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "dialyzable": "Partly: clearance rises about 20% during hemodialysis (label).",
+  "monitoring": "Serum creatinine, complete blood count with platelets and stool occult blood periodically; stop if severe kidney impairment develops (label 5.3, 5.6).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Mylan Institutional LLC. (2024). Arixtra (fondaparinux sodium) [Prescribing information; US FDA-approved label, NDA021345, set ID d3b30c68-cf45-4b46-8ba6-72090f7ba01a, version effective December 10, 2024]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d3b30c68-cf45-4b46-8ba6-72090f7ba01a",
+      "set_id": "d3b30c68-cf45-4b46-8ba6-72090f7ba01a",
+      "effective_time": "20241210"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/fondaparinux.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

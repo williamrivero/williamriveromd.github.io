@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "hydrochlorothiazide",
+  "name": "Hydrochlorothiazide",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Hydrochlorothiazide is contraindicated in anuria. The US label warns that thiazides can accumulate and precipitate azotemia in impaired kidney function; it gives no eGFR dose.",
+  "kidney_function_basis": "The label states no kidney function cut-off.",
+  "chip": "Contraindicated in anuria",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No kidney dose change stated (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No eGFR dose stated; cumulative effects may develop and thiazides may precipitate azotemia in impaired kidney function (label).",
+      "short": "Caution: may cause azotemia",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "No eGFR dose stated; cumulative effects may develop and thiazides may precipitate azotemia in impaired kidney function (label).",
+      "short": "Caution: may cause azotemia",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "No eGFR dose stated; cumulative effects may develop and thiazides may precipitate azotemia in impaired kidney function (label).",
+      "short": "Caution: may cause azotemia",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "Contraindicated in anuria (label).",
+    "short": "Contraindicated if anuric",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "Contraindicated in anuria (label).",
+    "short": "Contraindicated if anuric",
+    "level": "avoid"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Not stated in the label.",
+  "monitoring": "Serum creatinine, electrolytes and fluid status (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Actavis Pharma, Inc. (2023). Hydrochlorothiazide (hydrochlorothiazide) [Prescribing information; US FDA-approved label, NDA020504, set ID a3eb7294-f913-434b-896c-da028bfebc73, version effective December 31, 2023]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a3eb7294-f913-434b-896c-da028bfebc73",
+      "set_id": "a3eb7294-f913-434b-896c-da028bfebc73",
+      "effective_time": "20231231"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/hydrochlorothiazide.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

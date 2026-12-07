@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "topiramate",
+  "name": "Topiramate",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label gives half the usual adult topiramate dose when CrCl is below 70 mL/min/1.73 m². Hemodialysis removes topiramate effectively, so a supplemental dose may be needed.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min/1.73 m²).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "CrCl ≥70: usual dose. CrCl 60–69: one-half the usual adult dose (label).",
+      "short": "Half dose if CrCl <70",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "One-half the usual adult dose (label: CrCl <70 mL/min/1.73 m²).",
+      "short": "Half the usual dose",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "One-half the usual adult dose (label: CrCl <70 mL/min/1.73 m²).",
+      "short": "Half the usual dose",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "One-half the usual adult dose (label: CrCl <70 mL/min/1.73 m²).",
+      "short": "Half the usual dose",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "A supplemental dose may be required to avoid rapid drops in level during hemodialysis; base it on session length, the dialyzer's clearance and the patient's own topiramate clearance (label).",
+    "short": "May need supplement after HD",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Yes: hemodialysis is an effective means of removal (label).",
+  "monitoring": "Seizure control; metabolic acidosis (serum bicarbonate) and kidney stones (label 5.4, 5.11).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Janssen Pharmaceuticals, Inc. (2026). Topamax (topiramate) [Prescribing information; US FDA-approved label, NDA020505, set ID 21628112-0c47-11df-95b3-498d55d89593, version effective March 12, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=21628112-0c47-11df-95b3-498d55d89593",
+      "set_id": "21628112-0c47-11df-95b3-498d55d89593",
+      "effective_time": "20260312"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/topiramate.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

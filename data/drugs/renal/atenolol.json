@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "atenolol",
+  "name": "Atenolol",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Atenolol is cleared by the kidneys. The US label caps the daily dose at 50 mg for CrCl 15–35 and 25 mg below 15, and gives 25 to 50 mg after each hemodialysis under hospital supervision.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min/1.73 m²).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "No maximum stated above CrCl 35 (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "No cap above CrCl 35; at CrCl 15–35, maximum 50 mg daily (label). Some patients may need a 25 mg starting dose.",
+      "short": "Max 50 mg/day if CrCl ≤35",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Maximum 50 mg daily (label: CrCl 15–35, half-life 16–27 h). Some patients may need a 25 mg starting dose.",
+      "short": "Max 50 mg daily",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Maximum 25 mg daily (label: CrCl <15, half-life >27 h).",
+      "short": "Max 25 mg daily",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "25 mg or 50 mg after each dialysis, under hospital supervision, as marked falls in blood pressure can occur (label).",
+    "short": "25–50 mg after each HD",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Yes: removed from the circulation by hemodialysis (label, Overdosage).",
+  "monitoring": "Heart rate and blood pressure, especially after dialysis (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Upsher-Smith Laboratories, LLC. (2025). TENORMIN (atenolol) [Prescribing information; US FDA-approved label, NDA018240, set ID 6e850b1e-28a4-4ff8-8ed7-bb0b29faa28a, version effective September 18, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6e850b1e-28a4-4ff8-8ed7-bb0b29faa28a",
+      "set_id": "6e850b1e-28a4-4ff8-8ed7-bb0b29faa28a",
+      "effective_time": "20250918"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/atenolol.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

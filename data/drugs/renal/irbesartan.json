@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "irbesartan",
+  "name": "Irbesartan",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label needs no irbesartan dose change for kidney impairment, but starts at 75 mg daily in volume- or salt-depleted patients, including those on hemodialysis. It is not removed by hemodialysis.",
+  "kidney_function_basis": "The label states no kidney function cut-off.",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No dose adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No dose adjustment unless volume depleted; start 75 mg once daily if volume or salt depleted (for example, vigorous diuretics) (label).",
+      "short": "No change; 75 mg if depleted",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "No dose adjustment unless volume depleted; start 75 mg once daily if volume or salt depleted (for example, vigorous diuretics) (label).",
+      "short": "No change; 75 mg if depleted",
+      "level": "none"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "No dose adjustment unless volume depleted; start 75 mg once daily if volume or salt depleted (for example, vigorous diuretics) (label).",
+      "short": "No change; 75 mg if depleted",
+      "level": "none"
+    }
+  ],
+  "hd": {
+    "text": "Recommended initial dose 75 mg once daily in volume- or salt-depleted patients, such as those on hemodialysis (label).",
+    "short": "Start 75 mg daily",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "No: not removed by hemodialysis (label).",
+  "monitoring": "Blood pressure, kidney function and potassium (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Sanofi-Aventis U.S. LLC. (2026). Avapro (irbesartan) [Prescribing information; US FDA-approved label, NDA020757, set ID 7885b2a8-be4e-48ab-8113-4e6ab791eb98, version effective August 24, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7885b2a8-be4e-48ab-8113-4e6ab791eb98",
+      "set_id": "7885b2a8-be4e-48ab-8113-4e6ab791eb98",
+      "effective_time": "20260824"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/irbesartan.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

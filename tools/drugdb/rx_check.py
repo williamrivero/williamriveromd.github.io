@@ -40,27 +40,35 @@ SITE = "https://renalcarematters.com"
 # High-risk renal drugs (all have approved kidney dosing). Order = group order on the page.
 SELECTION = [
     ("Antimicrobials & antivirals", "acyclovir valacyclovir amikacin gentamicin vancomycin teicoplanin amoxicillin "
-     "amoxicillin-clavulanic-acid ampicillin-sulbactam sultamicillin piperacillin-tazobactam cefalexin cefazolin "
-     "cefepime ceftazidime cefuroxime cefixime ceftriaxone cilastatin-imipenem meropenem ertapenem aztreonam "
-     "ciprofloxacin levofloxacin clarithromycin sulfamethoxazole-trimethoprim nitrofurantoin fluconazole daptomycin "
-     "linezolid metronidazole oseltamivir valganciclovir"),
-    ("Anticoagulants", "apixaban rivaroxaban dabigatran-etexilate enoxaparin tinzaparin warfarin"),
-    ("Pain, nerve, muscle & mood", "gabapentin pregabalin levetiracetam tramadol morphine oxycodone baclofen "
-     "lithium-carbonate"),
-    ("NSAIDs", "ibuprofen naproxen diclofenac celecoxib etoricoxib ketorolac mefenamic-acid meloxicam"),
-    ("Glucose-lowering", "metformin metformin-sitagliptin sitagliptin linagliptin vildagliptin teneligliptin "
-     "gliclazide glimepiride glipizide dapagliflozin empagliflozin insulin-glargine insulin-human insulin-lispro "
-     "insulin-aspart"),
-    ("RAAS, MRA & potassium", "enalapril lisinopril ramipril imidapril losartan hydrochlorothiazide-losartan "
-     "telmisartan spironolactone eplerenone finerenone potassium-chloride potassium-citrate"),
-    ("Heart & stomach", "digoxin famotidine"),
+     "amoxicillin-clavulanic-acid ampicillin ampicillin-sulbactam sultamicillin cloxacillin flucloxacillin piperacillin-tazobactam "
+     "cefalexin cefadroxil cefaclor cefazolin cefepime ceftazidime cefuroxime cefixime cefpodoxime ceftriaxone "
+     "cefoperazone-sulbactam cilastatin-imipenem meropenem ertapenem aztreonam ciprofloxacin levofloxacin norfloxacin "
+     "clarithromycin azithromycin roxithromycin doxycycline tigecycline sulfamethoxazole-trimethoprim nitrofurantoin "
+     "fluconazole caspofungin daptomycin linezolid metronidazole isoniazid-rifampicin oseltamivir valganciclovir "
+     "ganciclovir tenofovir-disoproxil entecavir lamivudine"),
+    ("Anticoagulants & antiplatelets", "apixaban rivaroxaban dabigatran-etexilate enoxaparin tinzaparin bemiparin heparin warfarin "
+     "aspirin-clopidogrel fondaparinux"),
+    ("Pain, nerve, muscle & mood", "gabapentin pregabalin levetiracetam piracetam tramadol morphine oxycodone baclofen "
+     "lithium-carbonate topiramate memantine"),
+    ("NSAIDs", "ibuprofen naproxen diclofenac aceclofenac dexketoprofen celecoxib etoricoxib parecoxib ketorolac lornoxicam "
+     "mefenamic-acid meloxicam nimesulide"),
+    ("Glucose-lowering", "metformin metformin-sitagliptin metformin-vildagliptin dapagliflozin-metformin sitagliptin linagliptin "
+     "vildagliptin teneligliptin gliclazide glimepiride glipizide dapagliflozin empagliflozin insulin-glargine insulin-human "
+     "insulin-lispro insulin-aspart"),
+    ("RAAS, MRA & potassium", "enalapril lisinopril ramipril captopril perindopril imidapril losartan valsartan irbesartan candesartan sacubitril-valsartan hydrochlorothiazide hydrochlorothiazide-losartan amlodipine-losartan "
+     "amlodipine-perindopril telmisartan spironolactone eplerenone finerenone potassium-chloride potassium-citrate "
+     "calcium-polystyrene-sulfonate"),
+    ("Heart, vessels & lipids", "digoxin atenolol bisoprolol amlodipine cilnidipine lacidipine lercanidipine trimetazidine "
+     "atorvastatin atorvastatin-ezetimibe rosuvastatin simvastatin fenofibrate"),
+    ("Kidney bone, mineral & acid", "alfacalcidol sodium-bicarbonate"),
+    ("Stomach & allergy", "famotidine metoclopramide domperidone mosapride levocetirizine bilastine"),
     ("Gout", "allopurinol febuxostat colchicine"),
-    ("Immunosuppressive, oncology & bone", "methotrexate cyclophosphamide zoledronic-acid tacrolimus"),
+    ("Immunosuppressive, oncology & bone", "methotrexate cyclophosphamide zoledronic-acid alendronic-acid tacrolimus mycophenolate-mofetil"),
     ("Gadolinium contrast (MRI)", "gadobutrol gadoteric-acid gadobenate-dimeglumine gadodiamide"),
 ]
 
 # Asked for but not covered: listed on the page and in the report, never invented.
-NOT_YET = ("ethambutol (the US label gives no kidney dose)",
+NOT_YET = ("ethambutol and pyrazinamide (their US labels give no kidney dose)",
            "edoxaban and hydromorphone (not registered with the FDA Philippines)")
 
 HERO_DRUGS = ["metformin", "gabapentin", "apixaban", "enoxaparin", "sulfamethoxazole-trimethoprim", "colchicine",

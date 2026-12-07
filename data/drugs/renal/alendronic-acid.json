@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "alendronic-acid",
+  "name": "Alendronic acid",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label needs no alendronate dose change at CrCl 35–60 and does not recommend it below 35 mL/min because of lack of experience in kidney failure.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "No dose adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "CrCl 35–60: no dose adjustment. CrCl <35: not recommended (label).",
+      "short": "Not recommended if CrCl <35",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Not recommended (label: CrCl <35 mL/min).",
+      "short": "Not recommended",
+      "level": "avoid"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Not recommended (label: CrCl <35 mL/min).",
+      "short": "Not recommended",
+      "level": "avoid"
+    }
+  ],
+  "hd": {
+    "text": "Not recommended at CrCl <35 mL/min (label).",
+    "short": "Not recommended",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "Not recommended at CrCl <35 mL/min (label).",
+    "short": "Not recommended",
+    "level": "avoid"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Dialysis would not be beneficial in overdose (label).",
+  "monitoring": "Kidney function before starting; serum calcium and vitamin D status (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Organon LLC. (2026). FOSAMAX (alendronate sodium) [Prescribing information; US FDA-approved label, NDA020560, set ID 14e931fd-2c5f-4d90-b7db-5980706f4a56, version effective March 12, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=14e931fd-2c5f-4d90-b7db-5980706f4a56",
+      "set_id": "14e931fd-2c5f-4d90-b7db-5980706f4a56",
+      "effective_time": "20260312"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/alendronic-acid.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

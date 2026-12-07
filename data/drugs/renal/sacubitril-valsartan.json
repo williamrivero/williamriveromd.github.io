@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "sacubitril-valsartan",
+  "name": "Sacubitril/valsartan",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label needs no starting dose change for mild or moderate kidney impairment and starts at half the usual starting dose when eGFR is below 30.",
+  "kidney_function_basis": "Label uses eGFR (mL/min/1.73 m²).",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No starting dose adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No starting dose adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "Start at half the usually recommended starting dose (label: eGFR <30 mL/min/1.73 m²).",
+      "short": "Start at half dose",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Start at half the usually recommended starting dose (label: eGFR <30 mL/min/1.73 m²).",
+      "short": "Start at half dose",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "No dialysis dose in the label; unlikely to be removed by hemodialysis (high protein binding). Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Unlikely (high protein binding, label).",
+  "monitoring": "Blood pressure, kidney function and potassium (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Novartis Pharmaceuticals Corporation. (2026). ENTRESTO (sacubitril and valsartan) [Prescribing information; US FDA-approved label, NDA207620, set ID 000dc81d-ab91-450c-8eae-8eb74e72296f, version effective November 20, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=000dc81d-ab91-450c-8eae-8eb74e72296f",
+      "set_id": "000dc81d-ab91-450c-8eae-8eb74e72296f",
+      "effective_time": "20261120"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/sacubitril-valsartan.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

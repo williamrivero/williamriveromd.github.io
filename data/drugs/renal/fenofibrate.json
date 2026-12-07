@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "fenofibrate",
+  "name": "Fenofibrate",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label (Lipofen) starts fenofibrate at the lowest dose at eGFR 30 to below 60, increasing only after checking kidney function and triglycerides, and contraindicates it below 30, in ESRD and on dialysis.",
+  "kidney_function_basis": "Label uses eGFR (mL/min/1.73 m²).",
+  "chip": "Contraindicated if eGFR <30",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "Usual dosing; assess kidney function before starting and periodically (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "Start at the lowest dose (Lipofen 50 mg once daily) and increase only after checking kidney function and triglycerides (label).",
+      "short": "Lowest dose; recheck SCr",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "Contraindicated (label: eGFR <30).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Contraindicated (label: eGFR <30, including ESRD).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    }
+  ],
+  "hd": {
+    "text": "Contraindicated in patients receiving dialysis (label).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "Contraindicated in patients receiving dialysis (label).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "No: highly protein bound; hemodialysis should not be considered (label).",
+  "monitoring": "Kidney function before starting and periodically (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "ANI Pharmaceuticals, Inc. (2026). Lipofen (fenofibrate) [Prescribing information; US FDA-approved label, NDA021612, set ID 78b789b9-854f-46b9-97f3-a48759a6ff89, version effective November 3, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=78b789b9-854f-46b9-97f3-a48759a6ff89",
+      "set_id": "78b789b9-854f-46b9-97f3-a48759a6ff89",
+      "effective_time": "20261103"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/fenofibrate.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "perindopril",
+  "name": "Perindopril",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label does not recommend perindopril when CrCl is below 30 mL/min. With lesser impairment it starts at 2 mg/day with a maximum of 8 mg/day. It is removed by hemodialysis.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Usual dosing (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "Initial 2 mg/day; do not exceed 8 mg/day (label: lesser degrees of impairment).",
+      "short": "Start 2 mg; max 8 mg/day",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Not recommended (label: CrCl <30 mL/min).",
+      "short": "Not recommended",
+      "level": "avoid"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Not recommended (label: CrCl <30 mL/min).",
+      "short": "Not recommended",
+      "level": "avoid"
+    }
+  ],
+  "hd": {
+    "text": "Not recommended at CrCl <30 mL/min; perindopril is removed by dialysis (label).",
+    "short": "Not recommended",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "Not recommended at CrCl <30 mL/min (label).",
+    "short": "Not recommended",
+    "level": "avoid"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Yes: removed by hemodialysis (label).",
+  "monitoring": "Blood pressure, kidney function and potassium (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Aurobindo Pharma Limited. (2024). Perindopril Erbumine (perindopril erbumine) [Prescribing information; US FDA-approved label, ANDA079070, set ID 87768fbf-7c63-47da-8925-0316f343d6ef, version effective March 13, 2024]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=87768fbf-7c63-47da-8925-0316f343d6ef",
+      "set_id": "87768fbf-7c63-47da-8925-0316f343d6ef",
+      "effective_time": "20240313"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/perindopril.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

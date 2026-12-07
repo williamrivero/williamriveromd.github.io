@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "mycophenolate-mofetil",
+  "name": "Mycophenolate mofetil",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label needs no mycophenolate mofetil dose change for delayed graft function, but in kidney transplant patients with severe chronic graft impairment (GFR below 25) doses above 1 g twice daily are avoided. MPA and MPAG are not removed by hemodialysis.",
+  "kidney_function_basis": "Label uses GFR (mL/min/1.73 m²).",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No dose modification (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No dose modification (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "GFR 25–29: no dose modification. GFR <25 (kidney transplant, severe chronic graft impairment): do not give more than 1 g twice daily (label).",
+      "short": "GFR <25: max 1 g twice daily",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Do not give more than 1 g twice daily (label: kidney transplant, GFR <25). Observe carefully.",
+      "short": "Max 1 g twice daily",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "Kidney transplant patients with severe chronic impairment: do not exceed 1 g twice daily; MPA and MPAG are usually not removed by hemodialysis (label).",
+    "short": "Max 1 g twice daily",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "No: MPA and MPAG usually not removed (label).",
+  "monitoring": "Complete blood counts (neutropenia); reduce or interrupt for neutropenia (label 2.5).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Genentech, Inc. (2026). CellCept (mycophenolate mofetil) [Prescribing information; US FDA-approved label, NDA050722, set ID 37241e87-4af4-4dc3-a1aa-ea6f20d8dc40, version effective August 5, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=37241e87-4af4-4dc3-a1aa-ea6f20d8dc40",
+      "set_id": "37241e87-4af4-4dc3-a1aa-ea6f20d8dc40",
+      "effective_time": "20260805"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/mycophenolate-mofetil.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

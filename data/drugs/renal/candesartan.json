@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "candesartan",
+  "name": "Candesartan",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label gives no initial candesartan dose change in kidney impairment. Exposure about doubles when CrCl is below 30, it is not removed by hemodialysis, and kidney function and potassium need monitoring.",
+  "kidney_function_basis": "The label states no kidney function cut-off.",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No initial dose adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No initial dose adjustment; in possible volume depletion (diuretics, particularly with impaired kidney function) start under close supervision and consider a lower dose. Monitor kidney function and potassium (label).",
+      "short": "No change; monitor K and SCr",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "No initial dose adjustment; in possible volume depletion (diuretics, particularly with impaired kidney function) start under close supervision and consider a lower dose. Monitor kidney function and potassium (label).",
+      "short": "No change; monitor K and SCr",
+      "level": "none"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "No initial dose adjustment stated; exposure (AUC, Cmax) about doubled at CrCl <30 mL/min/1.73 m². Monitor kidney function and potassium (label).",
+      "short": "No change; exposure ×2; monitor",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "Pharmacokinetics on hemodialysis are similar to severe kidney impairment; candesartan cannot be removed by hemodialysis. No dialysis-specific dose stated (label).",
+    "short": "No HD dose stated; not removed",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "No (label).",
+  "monitoring": "Blood pressure, kidney function and potassium (label 5.3–5.5).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "ANI Pharmaceuticals, Inc. (2025). ATACAND (candesartan cilexetil) [Prescribing information; US FDA-approved label, NDA020838, set ID 94a59260-d2b6-464a-b5b9-bbc599e57e10, version effective December 22, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94a59260-d2b6-464a-b5b9-bbc599e57e10",
+      "set_id": "94a59260-d2b6-464a-b5b9-bbc599e57e10",
+      "effective_time": "20251222"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/candesartan.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

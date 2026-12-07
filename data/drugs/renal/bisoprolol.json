@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "bisoprolol",
+  "name": "Bisoprolol",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label starts bisoprolol at 2.5 mg daily when CrCl is below 40 mL/min, with cautious titration. It is not dialyzable, so no replacement dose is needed on dialysis.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Usual dosing (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "CrCl ≥40: usual dosing. CrCl <40: start 2.5 mg daily and titrate with caution (label).",
+      "short": "CrCl <40: start 2.5 mg",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Start 2.5 mg daily; use caution in dose titration (label: CrCl <40 mL/min).",
+      "short": "Start 2.5 mg; titrate slowly",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Start 2.5 mg daily; use caution in dose titration (label: CrCl <40 mL/min).",
+      "short": "Start 2.5 mg; titrate slowly",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "Limited data suggest bisoprolol is not dialyzable; drug replacement is not necessary in patients on dialysis (label).",
+    "short": "No replacement after HD",
+    "level": "none"
+  },
+  "pd": {
+    "text": "Limited data suggest bisoprolol is not dialyzable; drug replacement is not necessary in patients on dialysis (label).",
+    "short": "No replacement needed",
+    "level": "none"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "No (limited data, label).",
+  "monitoring": "Heart rate and blood pressure during titration (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "ANI Pharmaceuticals, Inc. (2026). Bisoprolol Fumarate (bisoprolol fumarate) [Prescribing information; US FDA-approved label, ANDA215563, set ID 6517d564-ea55-4084-a8ab-34fea548c24e, version effective November 11, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6517d564-ea55-4084-a8ab-34fea548c24e",
+      "set_id": "6517d564-ea55-4084-a8ab-34fea548c24e",
+      "effective_time": "20261111"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/bisoprolol.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

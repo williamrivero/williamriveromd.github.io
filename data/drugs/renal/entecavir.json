@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "entecavir",
+  "name": "Entecavir",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Entecavir is cleared by the kidneys. The US label reduces the dose or lengthens the interval below CrCl 50, including on hemodialysis and CAPD, giving the dose after hemodialysis.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "0.5 mg daily (1 mg if lamivudine-refractory or decompensated) (label: CrCl ≥50).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "CrCl ≥50: usual. CrCl 30 to <50: 0.25 mg daily or 0.5 mg every 48 h (1 mg regimen: 0.5 mg daily or 1 mg every 48 h) (label).",
+      "short": "0.25 mg daily or 0.5 mg q48h",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "0.15 mg daily or 0.5 mg every 72 h (1 mg regimen: 0.3 mg daily or 1 mg every 72 h) (label: CrCl 10 to <30).",
+      "short": "0.15 mg daily or 0.5 mg q72h",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "CrCl 10–14: as for 10 to <30. CrCl <10: 0.05 mg daily or 0.5 mg every 7 days (1 mg regimen: 0.1 mg daily or 1 mg every 7 days) (label). Doses below 0.5 mg use the oral solution.",
+      "short": "<10: 0.05 mg daily or 0.5 mg weekly",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "0.05 mg daily or 0.5 mg every 7 days (1 mg regimen: 0.1 mg daily or 1 mg every 7 days); on hemodialysis days give it after the session (label).",
+    "short": "0.5 mg weekly, after HD",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "CAPD: 0.05 mg daily or 0.5 mg every 7 days (1 mg regimen: 0.1 mg daily or 1 mg every 7 days) (label).",
+    "short": "0.05 mg daily or 0.5 mg weekly",
+    "level": "adjust"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Partly: a 4-hour hemodialysis removed about 13% of a dose (label).",
+  "monitoring": "Kidney function, especially with cyclosporine or tacrolimus after liver transplant (label 8.7).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "E.R. Squibb & Sons, L.L.C. (2019). BARACLUDE (entecavir) [Prescribing information; US FDA-approved label, NDA021797, set ID 046e61c9-9298-4b2e-b76e-b26b81fecd20, version effective November 6, 2019]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=046e61c9-9298-4b2e-b76e-b26b81fecd20",
+      "set_id": "046e61c9-9298-4b2e-b76e-b26b81fecd20",
+      "effective_time": "20191106"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/entecavir.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

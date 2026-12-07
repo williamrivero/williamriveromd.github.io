@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "tenofovir-disoproxil",
+  "name": "Tenofovir disoproxil fumarate",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label lengthens the tenofovir disoproxil 300 mg dosing interval below CrCl 50: every 48 hours at 30–49, every 72 to 96 hours at 10–29, and every 7 days on hemodialysis. Check creatinine, urine glucose and protein, and phosphorus in CKD.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min, ideal body weight).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "300 mg every 24 hours (label: CrCl ≥50).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "CrCl ≥50: every 24 hours. CrCl 30–49: 300 mg every 48 hours (label).",
+      "short": "CrCl 30–49: every 48 h",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "300 mg every 72 to 96 hours (label: CrCl 10–29).",
+      "short": "Every 72–96 h",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "CrCl 10–14: every 72 to 96 hours. CrCl <10 not on hemodialysis: no recommendation available (label).",
+      "short": "CrCl <10: no data",
+      "level": "nodata"
+    }
+  ],
+  "hd": {
+    "text": "300 mg every 7 days or after a total of about 12 hours of dialysis (generally once weekly with three 4-hour sessions a week), given after dialysis (label).",
+    "short": "300 mg weekly after HD",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Yes (label: dose after dialysis).",
+  "monitoring": "Serum creatinine, estimated CrCl, urine glucose and urine protein before and during use; serum phosphorus in CKD (label 2.1, 5.2).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Gilead Sciences, Inc. (2025). Viread (tenofovir disoproxil fumarate) [Prescribing information; US FDA-approved label, NDA021356, set ID 33fd6418-fbdc-42ca-a50d-ce2a476a5418, version effective February 18, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=33fd6418-fbdc-42ca-a50d-ce2a476a5418",
+      "set_id": "33fd6418-fbdc-42ca-a50d-ce2a476a5418",
+      "effective_time": "20250218"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/tenofovir-disoproxil.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "simvastatin",
+  "name": "Simvastatin",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label needs no simvastatin dose change for mild or moderate kidney impairment and starts at 5 mg daily at CrCl 15–29.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "No dose adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "No dose adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Recommended starting dosage 5 mg once daily (label: CLcr 15–29 mL/min).",
+      "short": "Start 5 mg daily",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "No dose stated below CrCl 15 (label). Specialist input.",
+      "short": "No label data; specialist",
+      "level": "nodata"
+    }
+  ],
+  "hd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Not stated in the label.",
+  "monitoring": "Muscle symptoms (myopathy); kidney impairment is a risk factor (label 5.1).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Organon LLC. (2025). ZOCOR (simvastatin) [Prescribing information; US FDA-approved label, NDA019766, set ID 8f55d5de-5a4f-4a39-8c84-c53976dd6af9, version effective March 28, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+      "set_id": "8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+      "effective_time": "20250328"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/simvastatin.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

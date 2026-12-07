@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "memantine",
+  "name": "Memantine",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US label needs no memantine dose change for mild or moderate kidney impairment and sets a target of 5 mg twice daily at CrCl 5–29.",
+  "kidney_function_basis": "Label uses creatinine clearance (Cockcroft–Gault, mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "No dose adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "No dose adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Target dose 5 mg twice daily (label: CrCl 5–29 mL/min, Cockcroft–Gault).",
+      "short": "Target 5 mg twice daily",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "CrCl 5–14: target dose 5 mg twice daily. No dose stated below 5 (label).",
+      "short": "Target 5 mg twice daily",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Not stated in the label.",
+  "monitoring": "Tolerability during titration (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Actavis Pharma, Inc. (2018). memantine hydrochloride (memantine hydrochloride) [Prescribing information; US FDA-approved label, NDA021487, set ID 72973b46-f307-4a9e-8fb1-ad2cbccfd736, version effective November 1, 2018]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=72973b46-f307-4a9e-8fb1-ad2cbccfd736",
+      "set_id": "72973b46-f307-4a9e-8fb1-ad2cbccfd736",
+      "effective_time": "20181101"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/memantine.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

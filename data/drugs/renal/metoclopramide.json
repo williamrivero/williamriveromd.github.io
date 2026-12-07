@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "metoclopramide",
+  "name": "Metoclopramide",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Metoclopramide is excreted mainly by the kidneys. The US label starts at about half the recommended dose when CrCl is below 40 mL/min. Dialysis removes little of it.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Usual dosing (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "CrCl ≥40: usual dosing. CrCl <40: start at about one-half the recommended dose (label).",
+      "short": "CrCl <40: half dose",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Start at approximately one-half the recommended dose (label: CrCl <40 mL/min).",
+      "short": "Start at half dose",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Start at approximately one-half the recommended dose (label: CrCl <40 mL/min).",
+      "short": "Start at half dose",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "Start at about half the dose (CrCl <40); hemodialysis removes relatively little, so no adjustment for dialysis losses is likely needed (label).",
+    "short": "Half dose; no HD supplement",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "Start at about half the dose (CrCl <40); CAPD does not remove significant amounts (label).",
+    "short": "Half dose; no PD supplement",
+    "level": "adjust"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Little removed by hemodialysis or CAPD (label).",
+  "monitoring": "Extrapyramidal symptoms and tardive dyskinesia (label boxed warning).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "HF Acquisition Co LLC, DBA HealthFirst. (2022). METOCLOPRAMIDE (metoclopramide) [Prescribing information; US FDA-approved label, ANDA091392, set ID 94e5acdf-f19c-749a-e053-2995a90ae451, version effective December 10, 2022]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94e5acdf-f19c-749a-e053-2995a90ae451",
+      "set_id": "94e5acdf-f19c-749a-e053-2995a90ae451",
+      "effective_time": "20221210"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/metoclopramide.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

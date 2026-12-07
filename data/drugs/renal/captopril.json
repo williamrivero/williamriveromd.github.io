@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "captopril",
+  "name": "Captopril",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Captopril is excreted mainly by the kidneys. The US label reduces the initial daily dose in significant kidney impairment and titrates slowly, with a loop diuretic preferred over a thiazide in severe impairment.",
+  "kidney_function_basis": "The label states no kidney function cut-off.",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "Usual dosing (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "Significant kidney impairment: reduce the initial daily dose and titrate in smaller increments, slowly (1- to 2-week intervals) (label). Neutropenia is more frequent when serum creatinine is 1.6 mg/dL or higher.",
+      "short": "Lower start; titrate slowly",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "Significant kidney impairment: reduce the initial daily dose and titrate in smaller increments, slowly (1- to 2-week intervals) (label). Neutropenia is more frequent when serum creatinine is 1.6 mg/dL or higher.",
+      "short": "Lower start; titrate slowly",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Significant kidney impairment: reduce the initial daily dose and titrate in smaller increments, slowly (1- to 2-week intervals) (label). Neutropenia is more frequent when serum creatinine is 1.6 mg/dL or higher.",
+      "short": "Lower start; titrate slowly",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "Reduce the initial dose and titrate slowly (label). Captopril may be removed by hemodialysis; anaphylactoid reactions occur with high-flux membranes in patients on ACE inhibitors.",
+    "short": "Lower start; high-flux reactions",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "No PD dose in the label; peritoneal dialysis does not remove captopril. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Hemodialysis may remove it; peritoneal dialysis does not (label).",
+  "monitoring": "Blood pressure, kidney function, potassium and white cell count (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "AMICI PHARMA, INC. (2026). captopril (captopril) [Prescribing information; US FDA-approved label, ANDA074677, set ID 1395ba5b-2fc9-41ff-9c43-e0740d781dee, version effective September 14, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1395ba5b-2fc9-41ff-9c43-e0740d781dee",
+      "set_id": "1395ba5b-2fc9-41ff-9c43-e0740d781dee",
+      "effective_time": "20260914"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/captopril.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}
