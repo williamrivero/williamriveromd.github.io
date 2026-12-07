@@ -118,14 +118,15 @@
   // Reported facility pins (data/locator/facility-pins.json): every listed record gets the exact pin and one shared card key.
   var PINS = {};
   (CFG.pins || []).forEach(function(p) { p.ids.forEach(function(id) { PINS[id] = p; }); });
-  if (CFG.ovPins) CFG.ovPins.p.forEach(function(r) {
-    var p = { group: "ov|" + r[2], x: r[0], y: r[1], label: CFG.ovPins.label, checked: CFG.ovPins.checked };
+  if (CFG.ovPins) CFG.ovPins.p.forEach(function(r, i) {
+    var p = { group: "ov|" + r[2], x: r[0], y: r[1], label: CFG.ovPins.label, checked: CFG.ovPins.checked, web: (CFG.ovPins.w || {})[i] };
     for (var j = 2; j < r.length; j++) PINS[r[j]] = p;
   });
   function applyPin(c) {
     var p = PINS[c.id];
     if (!p || c._pinned) return;
     if (typeof p.x === "number") { c.x = p.x; c.y = p.y; c.q = "building"; c.pr = "p"; c.source_kind = "reported"; c.label = p.label; c.checked = p.checked; }
+    if (p.web && !c.public_website && !c.website) c.ov_website = p.web;
     c._fk = "pin|" + p.group; c._pinned = true;
   }
   function mergeServices() {
@@ -170,6 +171,7 @@
         c.record_ids = Object.assign({}, old.record_ids || {}, c.record_ids || {});
         c.zp = Array.from(new Set((c.zp || []).concat(old.zp || [])));
         if (!c.hospital_level && old.hospital_level) c.hospital_level = old.hospital_level;
+        if (!c.ov_website && old.ov_website && !c.public_website) c.ov_website = old.ov_website;
         if (old._zRecord) c._zRecord = old._zRecord;
         merged[merged.indexOf(old)] = c;
         Object.keys(identities).forEach(function(k) { if (identities[k] === old) identities[k] = c; });
@@ -179,6 +181,7 @@
       }
       if (old) {
         if (c.hospital_level) old.hospital_level = c.hospital_level;
+        if (!old.ov_website && c.ov_website && !old.public_website) old.ov_website = c.ov_website;
         if (c.z) old._zRecord = c;
         old._optional = (old._optional || []).concat([c].concat(c._optional || [])).filter(function(record,i,rows) { return record.id !== old.id && rows.findIndex(function(v) { return v.id === record.id; }) === i; });
         old._services = Array.from(new Set(services(old).concat(services(c))));
