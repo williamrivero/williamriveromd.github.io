@@ -88,6 +88,16 @@ def apply(page,kind):
         from build_atlas_home import models3d
         content,nr=re.subn(r'<div class="at-visual">.*?<p class="at-visual-note">.*?</p></div>',lambda _: parallax({m['id']:m['title'] for m in models3d()}),content,count=1,flags=re.S)
         assert nr==1
+    if kind=='rx':
+        # Grid collage of the page's radiology images in the hero's right panel (Dec 7 2026, Dr. Rivero); see grid_collage.py
+        from grid_collage import render as collage
+        rdata=json.loads(re.search(r'<script type="application/json" id="rx-data">(.*?)</script>',page,re.S)[1])
+        content,nr=re.subn(r'<div class="at-visual">.*?<p class="at-visual-note">.*?</p></div>',lambda _: collage(rdata['cases']),content,count=1,flags=re.S)
+        assert nr==1
+    page=re.sub(r'\n?<style id="rx-collage-css">.*?</style>','',page,flags=re.S)
+    if kind=='rx':
+        from grid_collage import CSS as RXG_CSS
+        page=page.replace('</head>','<style id="rx-collage-css">'+RXG_CSS+'</style>\n</head>',1)
     page=re.sub(r'\n?<style id="px3d-css">.*?</style>','',page,flags=re.S)
     if kind=='3d':
         from parallax_3d import CSS as PX_CSS
