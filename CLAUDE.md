@@ -1244,6 +1244,14 @@ unless a deliberate rebrand. Bare-text `williamriveromd.com` mentions in code co
 docs, or planning markdown are cosmetic and non-SEO — only sweep patient-visible rendered
 strings if/when doing a scoped branding pass.
 
+## Renal Arcade (`/renal-arcade`, games in their own folders)
+
+Arcade work follows the `arcade-game` skill (`.claude/skills/arcade-game/SKILL.md`): game map, landing rebuild
+order, per-game tests and launch checks. A PostToolUse hook (`.claude/hooks/arcade_autotest.py`) runs the matching
+`tools/arcade/test_*.cjs` after every edit in a game folder. Review agents: `arcade-clinical-reviewer` (teaching
+content) and `arcade-playtester` (browser accessibility). A PreToolUse hook (`.claude/hooks/confirm_push.py`) asks
+before any `git push`.
+
 ## Git workflow
 
 **Commit directly to `main`.** Do not create feature branches, do not open PRs, do not ask about PRs. Edit files in place and push straight to `main`. Only use a branch + PR workflow if the user explicitly asks for "review mode" or a PR.
