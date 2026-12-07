@@ -4,6 +4,7 @@ import html,json
 import explainer_embed
 from .content import CASES
 from .visual_data import VISUALS
+from .clue_deck import render as clue_deck
 E=html.escape
 CATEGORIES=[
  ('hd','Hemodialysis center','Reason through chair-side instability, missed treatment and access infection.',[1,4,6],6),
@@ -24,7 +25,7 @@ def hero():
 <div class="rl-explorer" aria-label="Explore case settings"><div class="rl-reel"><span class="rl-eyebrow">ON ROUNDS</span><strong id="rl-category">{E(label)}</strong><span id="rl-description">{E(desc)}</span></div><div class="rl-controls rr-js-only"><button id="rl-prev" aria-label="Previous case setting">↑</button><button id="rl-next" aria-label="Next case setting">↓</button><button id="rl-pause" aria-pressed="false">Pause</button><span class="rl-progress" aria-hidden="true"><i></i></span></div></div>
 <a id="rl-selected-link" class="rl-selected-link" href="/clinical-reasoning/{c['slug']}">Open the featured case →</a>
 <p class="rl-intro">A patient. New information. Your next decision.<br>Practice the uncertainty of everyday nephrology rounds.</p><div class="rl-actions"><a class="rl-primary" href="#cases">Choose a case</a><a href="#how">How it works</a></div><p class="rl-free hero-meta">12 fictional cases · {QUESTION_TOTAL} questions · Free, no account</p>{EXPLAINER}</div>
-<div class="rl-board" aria-label="Featured fictional case snapshot"><div class="rl-board-top"><span>THE ROUNDS BOARD</span><span id="rl-board-setting">{E(label)}</span></div><h2 id="rl-board-title">{E(c['title'])}</h2><div class="rl-facts">{''.join('<div><span>'+E(a)+'</span><strong>'+E(b)+'</strong></div>' for a,b in v['facts'])}</div><div class="rl-path" aria-label="Case learning sequence"><span>Read the update</span><b aria-hidden="true">→</b><span>1–2 questions</span><b aria-hidden="true">→</b><span>Reassess</span></div><p class="rl-board-note">Fictional observations for discussion. Open the case for the full clinical context, images, algorithm and sources.</p></div><p class="rl-announcement" aria-live="polite" id="rl-status"></p><script id="rl-data" type="application/json">{json.dumps(data,ensure_ascii=False)}</script>'''
+{clue_deck(label)}<p class="rl-announcement" aria-live="polite" id="rl-status"></p><script id="rl-data" type="application/json">{json.dumps(data,ensure_ascii=False)}</script>'''
 
 def counts_and_roles():
  tiles=''.join(f'<a class="rl-tile {"rl-highlight" if j==0 else ""}" href="#cases" data-category="{key}" aria-label="Explore {len(indices)} {E(label)} cases"><strong class="rl-number" aria-hidden="true" data-total="{len(indices)}">{len(indices)}</strong><span>{E(label)}</span><small>Explore cases →</small></a>' for j,(key,label,_,indices,_) in enumerate(CATEGORIES))
