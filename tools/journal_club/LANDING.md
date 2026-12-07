@@ -16,8 +16,11 @@ same Playwright installation as the Finder test. It covers every topic and match
 filter, source totals, keyboard controls, effects, four widths, reduced motion and
 no-JavaScript reading. The search marker stays in place when study tools refresh.
 
-The hero's right panel is the stacking clue cards (`clue_stack.py`, Dec 7 2026): the pig-kidney bridge case told
-clue by clue in time order, each dated card landing on the earlier ones, ending with the takeaway and verdict. Its
-facts come from that appraisal's Bottom line and Timeline; edit `CLUES` there if the appraisal changes. Its CSS is the
-JL-CLUE section of `journal-landing.css`. Still modes (reduced motion, Dim, E-paper, data saver, "Pause hero effects")
-show a fanned stack with the takeaway on top; print and no-JavaScript show the clues as a list.
+The hero's right panel is the physiology-first walkthrough (`physiology_walk.py`, Dec 7 2026; it replaced the
+pig-kidney clue stack the same day). For each appraisal in `PAPERS` it rebuilds that appraisal's FLOW v2 "Physiology
+first" flowchart one row at a time (starting point, physiology = the proposed mechanisms, what was measured, outcome),
+then shows our verdict and the flowchart's limitation line, then moves to the next paper. Every word comes from
+`physiology/<slug>.json` and the tile's verdict badge; each paper must have four rows with the proposed mechanisms in
+row 2 (the build stops otherwise). Its CSS is the JL-PHYS section of `journal-landing.css`. Still modes (reduced
+motion, Dim, E-paper, data saver, "Pause hero effects") show each flowchart complete and Previous/Next move between
+papers; print and no-JavaScript show the first (print: current) paper complete with every step's text.

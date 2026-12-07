@@ -27,8 +27,8 @@ def render(s, tiles, topics):
     if not search or not explainer:
         raise ValueError('The existing search and explainer must be preserved')
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from clue_stack import render as clue_stack
-    stack = clue_stack(tiles)
+    from physiology_walk import render as physiology_walk
+    stack = physiology_walk(tiles)
     payload = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
     block = f'''{START}
 <section class="jl-hero" aria-labelledby="jl-title">
