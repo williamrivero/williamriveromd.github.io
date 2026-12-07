@@ -257,6 +257,8 @@ def main() -> int:
     for e in entries:
         assert e["tag"] in TAGS, f"unknown tag {e['tag']!r} in {e['title']!r}"
         dt.date.fromisoformat(e["date"])
+    # "hidden": true keeps an entry in the data but off the page (e.g. Rx Check while Dr. Rivero checks it, Dec 7 2026)
+    entries = [e for e in entries if not e.get("hidden")]
     entries = sorted(entries, key=lambda e: e["date"], reverse=True)   # stable: keeps the file's order within a day
     for g in data.get("groups", []):
         dt.date.fromisoformat(g["date"])
