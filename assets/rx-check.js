@@ -416,7 +416,7 @@
   }
   function adjRx() {
     return RX.concat(CUR).filter(function (s, i, a) { return a.indexOf(s) === i; }).map(function (s) {
-      var dk = DEC[s], x = SENDV[s] || {}, flagged = x.lv && x.lv[1] !== 'l-none';
+      var dk = DEC[s], x = SENDV[s] || {}, flagged = x.lv && (x.lv[1] === 'l-adjust' || x.lv[1] === 'l-avoid');
       return { s: s, dk: dk, dose: dk === 'adjust' ? (ADJ[s] || '').trim() : DOSE[s] || '', undec: !dk && flagged };
     });
   }
