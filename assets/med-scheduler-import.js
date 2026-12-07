@@ -13,9 +13,9 @@
     });
   }
   async function pdfjs() {
-    if (!pdfLibrary) pdfLibrary = import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs').catch(function (e) { pdfLibrary = null; throw e; });
+    if (!pdfLibrary) pdfLibrary = import('/assets/vendor/pdfjs-4.10.38/pdf.min.mjs').catch(function (e) { pdfLibrary = null; throw e; });
     var lib = await pdfLibrary;
-    lib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';
+    lib.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdfjs-4.10.38/pdf.worker.min.mjs';   // self-hosted (Dec 7 2026: the CDN copy failed for some readers)
     return lib;
   }
   async function ocrWorker() {
@@ -29,7 +29,8 @@
     if (busy) return;
     if (file.size > 10 * 1024 * 1024) { status.textContent = 'Choose a file no larger than 10 MB.'; return; }
     var pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
-    if (!pdf && !/^image\/(png|jpeg|webp)$/.test(file.type)) { status.textContent = 'Choose a PDF, PNG, JPEG or WebP image containing a typewritten prescription.'; return; }
+    var img = /^image\/(png|jpe?g|pjpeg|webp)$/.test(file.type) || (!file.type && /\.(png|jpe?g|webp)$/i.test(file.name || ''));
+    if (!pdf && !img) { status.textContent = 'Choose a PDF, PNG, JPEG or WebP image containing a typewritten prescription.'; return; }
     busy = true; input.disabled = true;
     document.getElementById('dd-ix-parse').disabled = true;
     var initial = box.value, worker, doc, loading, texts = [];
@@ -51,7 +52,7 @@
             if (item.hasEOL) { lines.push(line.trim()); line = ''; lastY = null; }
           });
           if (line.trim()) lines.push(line.trim());
-          var text = lines.filter(Boolean).join('\n');
+          var text = lines.map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n');
           if (text.replace(/\s/g, '').length < 20) {
             if (!worker) worker = await ocrWorker();
             var original = page.getViewport({ scale: 1 });
@@ -84,6 +85,22 @@
     }
   }
   input.addEventListener('change', function () { if (input.files[0]) read(input.files[0]); });
+  // Drop zone (Rx Check, Dec 7 2026): drag a PDF or image onto #ms-rx-drop; dropping elsewhere never navigates away.
+  var drop = document.getElementById('ms-rx-drop');
+  function hasFiles(e) { var t = e.dataTransfer && e.dataTransfer.types; return t && Array.prototype.indexOf.call(t, 'Files') >= 0; }
+  if (drop) {
+    var depth = 0;
+    drop.addEventListener('dragenter', function (e) { if (!hasFiles(e)) return; e.preventDefault(); depth++; drop.classList.add('is-over'); });
+    drop.addEventListener('dragover', function (e) { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+    drop.addEventListener('dragleave', function () { if (--depth <= 0) { depth = 0; drop.classList.remove('is-over'); } });
+    drop.addEventListener('drop', function (e) {
+      e.preventDefault(); depth = 0; drop.classList.remove('is-over');
+      var f = e.dataTransfer && e.dataTransfer.files;
+      if (f && f.length) read(f[0]);
+    });
+    window.addEventListener('dragover', function (e) { if (hasFiles(e)) e.preventDefault(); });
+    window.addEventListener('drop', function (e) { if (hasFiles(e) && !drop.contains(e.target)) e.preventDefault(); });
+  }
   box.addEventListener('paste', function (event) {
     var files = event.clipboardData && event.clipboardData.files;
     if (files && files.length) { event.preventDefault(); read(files[0]); }

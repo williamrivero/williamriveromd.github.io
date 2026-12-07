@@ -3362,7 +3362,7 @@ def build_sw() -> str:
     sv = supp_asset_version()
     da = drugdb_assets()
     shell = [da["css_url"], da["js_url"]]
-    optional = ["/assets/drug-hero.js?v=3", "/assets/med-scheduler.css?v=2", "/assets/med-scheduler-import.js?v=1", "/assets/med-scheduler-clinician.js?v=2", "/assets/patient-profile.js?v=1"] + ([f"/drugs/supplements/supp.css?v={sv}", f"/drugs/supplements/supp.js?v={sv}"] if sv else [])
+    optional = ["/assets/drug-hero.js?v=3", "/assets/med-scheduler.css?v=2", "/assets/med-scheduler-import.js?v=2", "/assets/med-scheduler-clinician.js?v=2", "/assets/patient-profile.js?v=1"] + ([f"/drugs/supplements/supp.css?v={sv}", f"/drugs/supplements/supp.js?v={sv}"] if sv else [])
     data = sorted(_DATA_MAP.values())   # fingerprinted copies (fingerprint_data() runs first)
     assets = ["/assets/share-buttons.js", rail_url(), "/drugs/app.webmanifest", "/images/app/dosis-192.png", "/favicon.ico",
               "/favicon-32x32.png", "/images/app/dosis-180.png"]
@@ -6337,7 +6337,7 @@ def scheduler_page() -> str:
 </section>
 </div>
 <div id="ms-out" class="dd-ms-out" aria-live="polite"></div>
-<script src="/assets/med-scheduler-import.js?v=1" defer></script>
+<script src="/assets/med-scheduler-import.js?v=2" defer></script>
 <script src="/assets/med-scheduler-clinician.js?v=2" defer></script>
 <script src="/assets/patient-profile.js?v=1" defer></script>
 <section class="dd-ix-about no-print" aria-labelledby="ms-about-h">

@@ -379,7 +379,7 @@ def page(data):
 <script type="application/ld+json">{jsonld}</script>
 <link rel="stylesheet" href="/assets/drugs-landing.css?v={asset_v('drugs-landing.css')}">
 <link rel="stylesheet" href="/assets/rx-check.css?v={css_v}">
-<script defer src="/assets/med-scheduler-import.js?v=1"></script>
+<script defer src="/assets/med-scheduler-import.js?v={asset_v("med-scheduler-import.js")}"></script>
 <script defer src="/assets/rx-check.js?v={js_v}"></script>
 <script defer src="/assets/rcm-hero-effects.js?v={fx_v}"></script>
 </head>
@@ -415,9 +415,9 @@ def page(data):
 <div class="rxc-samples"><span>Try a sample prescription:</span> <button type="button" class="rxc-btn rxc-ghost rxc-sample" data-sample="ckd">CKD stage 3b</button> <button type="button" class="rxc-btn rxc-ghost rxc-sample" data-sample="hd">Hemodialysis</button> <button type="button" class="rxc-btn rxc-ghost rxc-sample" data-sample="tx">Kidney transplant</button></div>
 <label for="dd-ix-ta" class="rxc-import-l">Prescription text</label>
 <textarea id="dd-ix-ta" rows="6" spellcheck="false" placeholder="One medicine per line, as written:&#10;Age/Sex: 68 / M · Weight 62 kg · Creatinine 1.8 mg/dL&#10;Metformin 500 mg 1 tab BID&#10;Neurontin 300 mg 1 cap HS&#10;Losartan 50 mg OD"></textarea>
-<div class="rxc-file"><label for="ms-rx-file">Import a PDF or photo</label>
-<input id="ms-rx-file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
-<p class="rxc-hint">Or paste an image straight into the box. Up to 10 MB and 5 PDF pages. The file is read on this device (internet is needed once to load the reader) and nothing is uploaded. Typewritten prescriptions only; handwriting is not supported.</p>
+<div class="rxc-file"><input id="ms-rx-file" class="rxc-fin" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp">
+<label class="rxc-drop" id="ms-rx-drop" for="ms-rx-file"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg><strong>Drop a PDF or JPG here</strong><span>or click to choose a file (PDF, JPG or PNG)</span></label>
+<p class="rxc-hint">You can also paste an image straight into the box. Up to 10 MB and 5 PDF pages. The file is read on this device and nothing is uploaded (photos and scanned PDFs need internet once to load the text reader). Typewritten prescriptions only; handwriting is not supported.</p>
 <p id="ms-import-status" class="rxc-hint" role="status"></p></div>
 <p class="rxc-import-go"><button type="button" class="rxc-btn" id="dd-ix-parse">Read the prescription</button> <label class="rxc-chk rxc-import-to"><input type="checkbox" id="rxc-import-cur"> Add the medicines as current medicines</label></p>
 <div id="rxc-import-msg" class="rxc-import-msg" aria-live="polite"></div>
