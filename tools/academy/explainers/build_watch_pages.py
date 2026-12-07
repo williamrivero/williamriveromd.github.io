@@ -36,7 +36,7 @@ VIDEOS = [
     {"name": "kidney-care", "video": "/videos/kidney-care/kidney-care-finder-explainer.mp4",
      "poster": "videos/kidney-care/kidney-care-finder-explainer.jpg",
      "title": "How to use Kidney Care Finder: a cartoon explainer",
-     "desc": "Find listed kidney-care facilities and assistance offices. Learn service filters, street and landmark search, map layers (hazard zones, satellite, 3D), weather, places to stay, contact details, directions and favorites.",
+     "desc": "Find listed kidney care across the Philippines. Learn city shortcuts, street and landmark search, the 25 km search area, drive-time areas, care filters, map layers (borders, population, satellite, 3D), weather, places to stay, directions and favorites.",
      "tool": "/kidney-care/", "tool_label": "Open Kidney Care Finder", "script": "kidney-care",
      "captions": "/videos/kidney-care/kidney-care-finder-explainer.en.vtt"},
     {"name": "atlas", "video": "/videos/guides/atlas-explainer.mp4",

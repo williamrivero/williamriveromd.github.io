@@ -345,21 +345,24 @@
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max&timezone=Asia%2FManila&forecast_days=5";
     return fetch(url, {referrerPolicy: "no-referrer", credentials: "omit"}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
-  function fillWeather(slot) {
-    slot.hidden = false; var wh = el("h3"); wh.innerHTML = '<span aria-hidden="true">☀</span> Weather at this center'; slot.replaceChildren(wh);
-    if (card.x == null || card.y == null) { slot.appendChild(el("p", "No map location for this center yet.", "lc-small")); return; }
-    var w = weather[card.id];
+  // slot = .lc-weather-card (the open card) or .lc-weather-near (a hospital row under "Near this center", William Dec 7 2026:
+  // filled only when the reader opens that row; sends the hospital's public map position, never the reader's).
+  function fillWeather(slot, rec, noun) {
+    rec = rec || card; noun = noun || "center";
+    slot.hidden = false; var wh = el("h3"); wh.innerHTML = '<span aria-hidden="true">☀</span> Weather at this ' + noun; slot.replaceChildren(wh);
+    if (rec.x == null || rec.y == null) { slot.appendChild(el("p", "No map location for this " + noun + " yet.", "lc-small")); return; }
+    var w = weather[rec.id];
     if (!w) {
-      // Load as soon as the card opens: only the center's public map position is sent, never the reader's.
+      // Load as soon as it is shown: only the facility's public map position is sent, never the reader's.
       slot.appendChild(el("p", "Loading the 5-day forecast…", "lc-small"));
-      var c = card; weather[c.id] = {loading: true};
+      var c = rec; weather[c.id] = {loading: true};
       loadWeather(c).then(function (data) { weather[c.id] = data; renderWeather(); }).catch(function () { weather[c.id] = {error: true}; renderWeather(); });
       return;
     }
     if (w.loading) { slot.appendChild(el("p", "Loading the 5-day forecast…", "lc-small")); return; }
     if (w.error) {
       var b = el("button", "Retry the 5-day forecast", "lc-btn"); b.type = "button";
-      b.addEventListener("click", function () { delete weather[card.id]; renderWeather(); });
+      b.addEventListener("click", function () { delete weather[rec.id]; renderWeather(); });
       slot.append(b, el("p", "The forecast could not be loaded. Check your connection and try again.", "lc-small")); return;
     }
     var d = w.daily || {}, row = el("ul", "", "lc-wx-row"), warn = [];
@@ -385,13 +388,22 @@
       if (rain >= 50) warn.push(day(t) + ": heavy rain (" + Math.round(rain) + " mm) may flood roads");
       if (gust >= 60) warn.push(day(t) + ": strong wind gusts up to " + Math.round(gust) + " km/h");
     });
-    if (warn.length) { var box = el("p", "", "lc-weather-warn"); box.appendChild(el("strong", "Plan ahead: ")); box.appendChild(document.createTextNode(warn.join("; ") + ". Ask the center about its plan if you cannot reach your session.")); slot.appendChild(box); }
+    if (warn.length) { var box = el("p", "", "lc-weather-warn"); box.appendChild(el("strong", "Plan ahead: ")); box.appendChild(document.createTextNode(warn.join("; ") + ". Ask the " + noun + " about its plan if you cannot reach your session.")); slot.appendChild(box); }
     slot.appendChild(row);
     slot.appendChild(el("p", "High and low °C, chance of rain and expected rainfall, and top wind gusts in km/h.", "lc-small lc-wx-key"));
     var p = el("p", "", "lc-small"), a = el("a", "PAGASA severe weather bulletins"); a.href = PAGASA; a.target = "_blank"; a.rel = "noopener";
-    p.append(document.createTextNode("Forecast: Open-Meteo (CC BY 4.0), for the center's area. For typhoon signals and official warnings, check "), a, document.createTextNode("."));
+    p.append(document.createTextNode("Forecast: Open-Meteo (CC BY 4.0), for the " + noun + "'s area. For typhoon signals and official warnings, check "), a, document.createTextNode("."));
     slot.appendChild(p);
   }
-  function renderWeather() { if (card) document.querySelectorAll(".lc-weather-card").forEach(fillWeather); }
+  function nearRec(slot) { return {id: slot.dataset.wid, x: slot.dataset.x === "" ? null : +slot.dataset.x, y: slot.dataset.y === "" ? null : +slot.dataset.y}; }
+  function renderWeather() {
+    if (card) document.querySelectorAll(".lc-weather-card:not(.lc-weather-near)").forEach(function (slot) { fillWeather(slot); });
+    document.querySelectorAll(".lc-weather-near[data-on]").forEach(function (slot) { fillWeather(slot, nearRec(slot), "hospital"); });
+  }
+  document.addEventListener("toggle", function (e) {
+    var d = e.target; if (!d.open || !d.matches || !d.matches("details.lc-near-item")) return;
+    var slot = d.querySelector(".lc-weather-near"); if (!slot || slot.dataset.on) return;
+    slot.dataset.on = "1"; fillWeather(slot, nearRec(slot), "hospital");
+  }, true);
   window.addEventListener("rcm:locator-card", function (e) { card = e.detail; renderCard(); renderWeather(); });
 }());

@@ -1,0 +1,27 @@
+/* scene data: title, sub, img, end crop b [x,y,w,h] and highlights [phrase, x,y,w,h, dur, tap] in 1440 x 900 screenshot pixels */
+window.SCN = [
+ {title:'Find your next step', sub:'Explore listed care', img:'01-hero.png', b:[100,70,760,475], hl:[['explore listed facilities',145,145,460,85,3]]},
+ {title:'Jump to an area', sub:'One tap to a city', img:'02-jump.png', b:[120,60,1000,500], hl:[['Jump to an area',145,80,1000,125,2.4],['Metro Manila',150,124,120,38,2.2,1]]},
+ {title:'Pro tip: Expand map', sub:'Lock the map on screen', img:'03-protip.png', b:[700,40,740,462], hl:[['Pro tip',20,77,1385,45,2.2],['Expand map',1352,247,50,50,2.6,1]]},
+ {title:'Search a place', sub:'Street, hotel or landmark', img:'04-search.png', b:[0,0,760,475], hl:[['search box',25,68,270,48],['Pick a suggestion',27,145,368,54,2.4,1]]},
+ {title:'Catchment: 25 km', sub:'Closest first, straight line', img:'05-near.png', b:[0,60,900,560], hl:[['25 kilometers',20,130,270,116,3.2],['five nearest',18,252,370,150,2.6]]},
+ {title:'Drive-time areas', sub:'30, 60 and 90 minutes', img:'06-drivetime.png', b:[600,40,840,780], hl:[['30, 60, and 90 minutes',990,255,205,310,3.4]]},
+ {title:'Choose what you see', sub:'Show choices in Filters', img:'07-filters.png', a:[820,40,568,355], b:[880,40,560,350], hl:[['Hemodialysis, peritoneal dialysis, and transplant',1033,66,378,122,3.2],['Tap a choice',1225,129,185,60,2,1]]},
+ {title:'More kinds of care', sub:'Beyond dialysis', img:'08-more.png', a:[820,40,568,355], b:[880,40,560,350], hl:[['YAKAP',1225,128,185,60,1.8],['GAMOT',1035,192,185,58,1.8],['TB-DOTS',1225,192,185,58,1.6],['hospitals',1225,252,185,58,1.6],['clinical laboratories',1035,315,185,64,1.8]]},
+ {title:'New PhilHealth lists', sub:'Bite, HIV, surgery, cancer', img:'09-newlists.png', b:[900,330,540,338], hl:[['animal bite centers',1225,380,185,57,2],['HIV care hubs',1035,440,185,70,2],['ambulatory surgical clinics',1225,440,185,70,2],['cancer screening',1035,514,185,70,2.4]]},
+ {title:'Map and list together', sub:'Markers and Centers', img:'10-list.png', b:[0,0,1100,688], hl:[['Tap a marker',674,278,50,50,2,1],['open Centers',18,229,370,150,2.4],['Counts change',20,130,282,92,2.6]]},
+ {title:'Tilted view and 3D', sub:'See the buildings', img:'11-3d.png', b:[400,110,1040,650], hl:[['Tilted view',1385,161,46,48,2.4,1],['3D buildings',980,60,420,700,2.8]]},
+ {title:'Satellite view', sub:'Recognize the street', img:'12-satellite.png', b:[300,150,900,560], hl:[['street and the entrance',696,398,50,54,3,1]]},
+ {title:'Layers add context', sub:'Borders and population', img:'13-population.png', b:[0,180,1100,688], hl:[['Population compares',5,691,162,174,3.4],['darker gray',903,175,205,690,3]]},
+ {title:'Transport layer', sub:'Mapped stops', img:'14-transport.png', b:[300,100,900,560], hl:[['mapped stops',648,212,145,58,3]]},
+ {title:'Hotels and landmarks', sub:'Plan the area', img:'16-hotels.png', b:[450,40,800,500], hl:[['places to stay',925,115,180,310,2.6],['supermarkets',610,412,108,28,2]]},
+ {title:'Open a center card', sub:'Address and services', img:'17-card.png', b:[0,0,880,550], hl:[['address',20,331,528,188,2.4],['PhilHealth lists',286,221,260,100,2.8]]},
+ {title:'One place, several lists', sub:'A badge for each service', img:'18-badges.png', b:[0,0,760,475], hl:[['shows it once',18,248,528,246,2.6],['a badge for each service',52,152,265,26,3]]},
+ {title:'Call before you go', sub:'Confirm the details', img:'19-call.png', b:[0,0,760,475], hl:[['Use Call',18,166,130,48,2,1],['Confirm appointments',22,218,275,112,3]]},
+ {title:'Get directions', sub:'Your maps app', img:'20-directions.png', b:[0,0,760,475], hl:[['Under Directions',150,166,132,48,2,1],['Google Maps, Apple Maps, or Waze',24,220,272,135,2.6],['Street View',24,353,272,45,2.6]]},
+ {title:'Weather at the center', sub:'Five-day forecast', img:'21-weather.png', b:[0,60,760,475], hl:[['five-day forecast',30,210,502,210,3],['rain and wind',30,320,502,96,2.4]]},
+ {title:'Places to stay nearby', sub:'Within 3 km', img:'22-stay.png', b:[0,100,880,550], hl:[['Places to stay',25,176,515,282,3],['Near this center',20,498,527,160,3]]},
+ {title:'Star your favorites', sub:'Saved on this device', img:'23-favorites.png', b:[0,40,760,475], hl:[['Tap the star',331,557,44,44,2,1],['open Favorites',285,155,112,47,2,1],['stay on this device',18,233,385,78,2.6]]},
+ {title:'Private by design', sub:'Searches stay with you', img:'24-privacy.png', b:[580,90,620,388], hl:[['stay on your device',762,275,282,104,3.4]]},
+ {title:'Plan your next step', sub:'Check, then call', img:'25-overview.png', a:[150,0,1140,712], b:[330,40,800,500]}
+];
