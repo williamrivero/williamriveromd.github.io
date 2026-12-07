@@ -746,7 +746,7 @@
     var box = $('rxc-sendbox'), R = sendRows(), m = (LAST && LAST.m) || 'none';
     if (!R.length) { box.innerHTML = '<h2 id="rxc-send-h">Send to the Med Scheduler</h2><p class="rxc-warn">Add at least one medicine first.</p>'; return; }
     box.innerHTML = '<h2 id="rxc-send-h">Send to the Med Scheduler</h2>' +
-      '<p class="rxc-hint">Confirm the dose and frequency to schedule for each medicine. Where Rx Check says <strong>Adjust</strong>, type the adjusted dose you chose from its recommendation: it does not choose within a range or by indication. Medicines you chose to stop, and medicines to avoid with no decision, are left out unless you tick them. Herbs and supplements are not sent.</p>' +
+      '<p class="rxc-hint">Confirm each dose. For <strong>Adjust</strong>, type the dose you chose (Rx Check does not pick within a range). Unticked medicines are left out; herbs and supplements are not sent.</p>' +
       '<ul class="rxc-sl">' + R.map(function (r, i) {
         return '<li class="rxc-sli ' + r.cls + '"><label class="rxc-slc"><input type="checkbox" data-si="' + i + '"' + (r.on ? ' checked' : '') + '> <span class="rxc-tl ' + r.cls + '">' + r.lv[0] + '</span> <strong>' + esc(name(r.s)) + '</strong>' + (r.cur ? ' <small>current medicine</small>' : '') + '</label>' +
           '<label class="rxc-sld"><span>' + (r.need ? 'Adjusted dose and frequency to schedule' : 'Dose and frequency to schedule') + '</span><input type="text" class="rxc-slin" data-si="' + i + '" value="' + esc(r.pre) + '" placeholder="' + (r.need ? 'Required, e.g. 250 mg q12h' : 'e.g. 50 mg 1 tab OD') + '"' + (r.need ? ' aria-required="true"' : '') + '></label>' +
