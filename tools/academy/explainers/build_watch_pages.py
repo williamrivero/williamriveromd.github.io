@@ -542,7 +542,7 @@ def upload_date(v: dict) -> str:
 # travels with a shared link or video. The longer "desc" stays on the page and in <meta name="description">.
 SHARE = {
     "custom-curriculum": ("Build a learning plan for your team: pick Academy modules, send one link or QR code, and track completion.", "clinical heads and educators"),
-    "kidney-care": ("Refer patients faster or find care yourself: dialysis, transplant, labs, hospitals, ambulance and financial help nationwide, with contacts and directions.", None),
+    "kidney-care": ("Find dialysis, transplant and other kidney care near you, see drive times, then call before you go.", "patients, families and clinicians"),
     "atlas": ("Look up any kidney topic in 212 illustrated plates, with plain-words explanations and teaching points.", "patients, students and clinicians"),
     "physiology": ("Learn how the healthy kidney keeps the body in balance, in 13 free modules where you predict, then check.", "clinicians and students"),
     "journal-club": ("Judge a new kidney study for yourself: record your verdict before you read ours, then see how far to trust it.", "clinicians"),
