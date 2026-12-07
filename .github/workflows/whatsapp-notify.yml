@@ -95,3 +95,6 @@ jobs:
           name: voice-samples
           path: /tmp/voice-samples/
           retention-days: 3
+      - name: Print voice samples (base64, for agents without artifact access)
+        if: ${{ inputs.mode == 'voice-sample' }}
+        run: for f in /tmp/voice-samples/*; do echo "VS-BEGIN $(basename $f)"; base64 -w0 "$f"; echo; echo "VS-END"; done
