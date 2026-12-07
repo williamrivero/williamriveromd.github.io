@@ -70,6 +70,15 @@ def apply(page,kind):
     tasks=[('Patients & care partners','Start with one example','Open the example and read its explanation. Bring questions to your care team.',0),('Students, nurses & technicians','Describe what you see','Study the example, then use the collection’s teaching points to check your understanding.',min(1,len(cats)-1)),('Physicians','Teach from an example','Open an example for discussion and review its context before applying it in practice.',min(2,len(cats)-1))]
     cards=''.join(f'<article><p class="at-eyebrow">{esc(role)}</p><h3>{heading}</h3><p>{text}</p><a href="{cats[i]["sampleUrl"]}">{esc(cats[i]["sample"])} →</a></article>' for role,heading,text,i in tasks)
     content=re.sub(r'<div class="at-scenario-grid">.*?</div></section>',lambda _: '<div class="at-scenario-grid">'+cards+'</div></section>',content,flags=re.S)
+    if kind=='va':
+        # Video ribbon in the hero's right panel (Dec 7 2026, Dr. Rivero); see video_ribbon.py
+        from video_ribbon import render as ribbon, CSS as RIBBON_CSS
+        vdata=json.loads(re.search(r'<script type="application/json" id="va-data">(.*?)</script>',page,re.S)[1])
+        content,nr=re.subn(r'<div class="at-visual">.*?<p class="at-visual-note">.*?</p></div>',lambda _: ribbon(vdata['cases']),content,count=1,flags=re.S)
+        assert nr==1
+    page=re.sub(r'\n?<style id="va-ribbon-css">.*?</style>','',page,flags=re.S)
+    if kind=='va':
+        page=page.replace('</head>','<style id="va-ribbon-css">'+RIBBON_CSS+'</style>\n</head>',1)
     page=re.sub(r'\n?<!-- ATLAS-COMPOSITION -->.*?<!-- /ATLAS-COMPOSITION -->','',page,flags=re.S)
     # Keep the source header inert: only the new composition is exposed to readers.
     page=page.replace('<template id="at-source-header">','').replace('<!-- /AT-SOURCE --></template>','')
