@@ -523,13 +523,13 @@ def page(data):
 </ul>
 <p>Each drug's dose lines, dialysis notes and monitoring are copied word for word from its physician-reviewed kidney dosing (the same text as the <a href="/drugs/">Drug Index</a> monograph), with the sources and review date shown beside it. Interactions are read from the <a href="/drugs/interactions">Interaction Analyzer</a>, with kidney-relevant combinations (potassium-raising stacks, the NSAID + ACE inhibitor or ARB + diuretic "triple whammy", several kidney toxins, calcineurin inhibitor interactions after transplant) listed first. No result does not mean no interaction.</p>
 <h2>Every medicine on the list</h2>
-<p>Any medicine in the Drug Index can be added. For the {n} drugs below, Rx Check shows the reviewed kidney dosing as a traffic light; for any other medicine it says the kidney dosing is not reviewed here and links its monograph, and still checks its interactions and kidney injury warnings. Interactions are checked across every pair on the list (drugs to prescribe and current medicines), kidney-relevant ones first, then by grade.</p>
+<p>Any medicine in the Drug Index can be added. For the {n} drugs below, Rx Check shows the reviewed kidney dosing as a traffic light; for any other medicine it says the kidney dosing is not reviewed here and links its monograph, and still checks its interactions and kidney injury warnings. Interactions are checked across every pair on the list (new and current medicines, herbs and supplements), kidney-relevant ones first, then by grade.</p>
 <h2>Interstitial nephritis and other kidney injury</h2>
 <p>Medicines whose US label warns of kidney injury carry a tag by mechanism (the quote is on each monograph). When two or more medicines on the list carry an acute interstitial nephritis warning (for example a proton pump inhibitor, an NSAID and a penicillin or cephalosporin), Rx Check names them together: drug-induced interstitial nephritis can start weeks into therapy, and the usual step when kidney function falls is to stop the likely culprit and evaluate. Loop and thiazide diuretics and ACE inhibitors are not tagged, even where a label mentions nephritis, because their kidney effects are mainly hemodynamic and expected.</p>
 <h2 id="rxc-herbs-h">Herbs and supplements</h2>
 <p>The herbs step covers {len(data['herbs'])} herbs and traditional remedies used in the Philippines, from the <a href="/guides/herbal-nephropathy">Herbal Nephropathy guide</a> and the PubMed-verified studies it cites (aristolochic acid nephropathy, star fruit toxicity, licorice, vitamin C oxalate nephropathy, chromium, St. John's wort with calcineurin inhibitors). Registered supplement brands are matched by ingredient, and brands with a reviewed kidney note show it. Most herbal products sold in the Philippines carry the "No approved therapeutic claims" label; registration is not proof of safety.</p>
-<h2 id="rxc-covered">Reviewed kidney dosing ({n})</h2>
-<ul class="rxc-cov">{groups}</ul>
+<details class="rxc-covd" id="rxc-covered"><summary><h2>Reviewed kidney dosing ({n})</h2> <span>show the list</span></summary>
+<ul class="rxc-cov">{groups}</ul></details>
 <p class="rxc-hint">No reviewed kidney dosing yet for: {esc('; '.join(NOT_YET))}. Check these in the full prescribing information.</p>
 <h2>References</h2>
 <ol class="rxc-refs">{refs}</ol>
