@@ -76,6 +76,16 @@ def apply(page,kind):
         vdata=json.loads(re.search(r'<script type="application/json" id="va-data">(.*?)</script>',page,re.S)[1])
         content,nr=re.subn(r'<div class="at-visual">.*?<p class="at-visual-note">.*?</p></div>',lambda _: ribbon(vdata['cases']),content,count=1,flags=re.S)
         assert nr==1
+    if kind=='plates':
+        # Exploded view of plate A7 in the hero's right panel (Dec 7 2026, Dr. Rivero); see exploded_view.py
+        from exploded_view import render as exploded, PLATE
+        p7=next(c for _,items in __import__('build_atlas').parse_tabs(page)[0] for c in items if c['id']==PLATE)
+        content,nr=re.subn(r'<div class="at-visual">.*?<p class="at-visual-note">.*?</p></div>',lambda _: exploded(p7['title'],p7['num']),content,count=1,flags=re.S)
+        assert nr==1
+    page=re.sub(r'\n?<style id="gx-explode-css">.*?</style>','',page,flags=re.S)
+    if kind=='plates':
+        from exploded_view import CSS as GX_CSS
+        page=page.replace('</head>','<style id="gx-explode-css">'+GX_CSS+'</style>\n</head>',1)
     page=re.sub(r'\n?<style id="va-ribbon-css">.*?</style>','',page,flags=re.S)
     if kind=='va':
         page=page.replace('</head>','<style id="va-ribbon-css">'+RIBBON_CSS+'</style>\n</head>',1)
