@@ -83,7 +83,7 @@ def fingerprint():
     return name
 
 
-def rewrite(text, included, js):
+def rewrite(text, included, js, src="academy"):
     for r in STRIP:
         text = r.sub("", text)
     text = text.replace("</head>", HEAD + "\n</head>", 1)
@@ -94,13 +94,18 @@ def rewrite(text, included, js):
             return m.group(0)
         path, _, frag = url.partition("#")
         frag = "#" + frag if frag else ""
+        path, q, query = path.partition("?")
+        query = q + query
+        home = "../" + src + "/"   # tool pages come from guides/, everything else from academy/ (Dec 7 2026 fix)
         if path in ("index.html", "./", "./index.html"):
-            return m.group(1) + "../academy/" + frag + m.group(3)
-        if re.fullmatch(r"[a-z0-9-]+\.html", path):
-            return m.group(1) + (path if path in included else "../academy/" + path) + frag + m.group(3)
-        g = re.fullmatch(r"\.\./guides/([a-z0-9-]+\.html)", path)
-        if g and g.group(1) in included:
-            return m.group(1) + g.group(1) + frag + m.group(3)
+            return m.group(1) + home + query + frag + m.group(3)
+        bare = re.fullmatch(r"([a-z0-9-]+)(\.html)?", path)   # clean links (no .html) too, Dec 7 2026
+        if bare:
+            name = bare.group(1) + ".html"
+            return m.group(1) + (path if name in included else home + path) + query + frag + m.group(3)
+        g = re.fullmatch(r"\.\./guides/([a-z0-9-]+)(\.html)?", path)
+        if g and g.group(1) + ".html" in included:
+            return m.group(1) + g.group(1) + (g.group(2) or "") + query + frag + m.group(3)
         return m.group(0)
     text = HREF_RE.sub(link, text)
     if LOCATOR_NAME in included:   # links to Find Kidney Care stay inside Paratus, so they open offline
@@ -153,7 +158,7 @@ def main():
     from build_calc_app import patch_ui, ui_assets
     ui = ui_assets()
     for t in tools:
-        copies[t] = patch_ui(rewrite((GUIDES / t).read_text(encoding="utf-8"), included, js), ui)
+        copies[t] = patch_ui(rewrite((GUIDES / t).read_text(encoding="utf-8"), included, js, src="guides"), ui)
     copies["index.html"] = copies["emergency-readiness.html"]
     # The copies drop the Schola and search scripts, so the Dim ids copied from the Academy page's theme bootstrap no
     # longer match; give each copy its own ids, as patch_theme_modes.py would (Dec 5 2026 drift fix: before, this

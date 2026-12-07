@@ -265,8 +265,10 @@
 # Identity files can change in place; revalidate bookmark and launcher artwork.
 /images/app/*
   Cache-Control: public, max-age=0, must-revalidate
+# favicon.ico (Dec 7 2026): ~29,000 requests a month, each a revalidation; browsers now keep it a day and refresh it in
+# the background, like /images/* (a replaced icon still shows within a day).
 /favicon.ico
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /favicon-16x16.png
   Cache-Control: public, max-age=0, must-revalidate
 /favicon-32x32.png

@@ -1,14 +1,15 @@
+# Cloudflare Pages counts every rule after the first splat (*) or :placeholder as dynamic, and reads only 100
+# dynamic rules: before Dec 7 2026 the locator splats sat at the top, so every rule past the 100th was silently
+# ignored (/guides/calculators-preview and the biomedical-technician module renames were live 404s). Keep ALL plain (static) rules above the "Dynamic rules" section at the bottom.
+# www -> apex is NOT possible here (Pages ignores domain rules); it is a Cloudflare dashboard Redirect Rule.
+
 # Kidney Care Finder rename (Dec 3 2026): direct legacy routes, no redirect chains.
 /dialysis-locator  /kidney-care/  301
 /dialysis-locator/  /kidney-care/  301
-/dialysis-locator/data/*  /kidney-care/data/:splat  301
-/dialysis-locator/*  /kidney-care/  301
 /paratus/dialysis-locator.html  /paratus/kidney-care  301
 /paratus/dialysis-locator  /paratus/kidney-care  301
 /kidney-centers  /kidney-care/  301
 /kidney-centers/  /kidney-care/  301
-/kidney-centers/data/*  /kidney-care/data/:splat  301
-/kidney-centers/*  /kidney-care/  301
 /paratus/kidney-centers.html  /paratus/kidney-care  301
 /paratus/kidney-centers  /paratus/kidney-care  301
 # Atlas landing page (Nov 30 2026): the old Atlas address opens /atlas/. A link to one illustration
@@ -80,11 +81,10 @@
 /images/anemia-transfusion-algorithm.png /images/kdigo-2026-anemia-transfusion.svg 301
 /images/anemia-transfusion-algorithm.webp /images/kdigo-2026-anemia-transfusion.svg 301
 
-https://www.renalcarematters.com/*  https://renalcarematters.com/:splat  301!
 
 # Patient Satisfaction Survey moved to stjohnbiocare.com
-/guides/dialysis-satisfaction-survey.html  https://stjohnbiocare.com/survey/  301!
-/guides/dialysis-satisfaction-survey  https://stjohnbiocare.com/survey/  301!
+/guides/dialysis-satisfaction-survey.html  https://stjohnbiocare.com/survey/  301
+/guides/dialysis-satisfaction-survey  https://stjohnbiocare.com/survey/  301
 
 # Drug database: iron products now filed under the named iron compound (Nov 17 2026)
 /drugs/folic-acid-iron-minerals-vitamins.html  /drugs/ferrous-fumarate-folic-acid-minerals-vitamins  301
@@ -121,3 +121,58 @@ https://www.renalcarematters.com/*  https://renalcarematters.com/:splat  301!
 
 # Legacy /drugs/view(.html)?b= links are handled by drugs/view.html.
 # Keep forwarding in that page so its script explicitly preserves the brand query and fragment.
+
+# Broken internal links found by a link check of the built site (Dec 7 2026, Cloudflare analytics: ~79k 404s in 30 days).
+# Old or mistyped guide names still linked from a few guides; each points at the closest current page.
+/guides/hypertension-ckd /guides/hypertensive-kidney-disease 301
+/guides/hypertension-ckd.html /guides/hypertensive-kidney-disease 301
+/guides/hypertension-guide /guides/managing-hypertension 301
+/guides/hypertension-guide.html /guides/managing-hypertension 301
+/guides/hypertensive-emergency-ckd /guides/managing-hypertension 301
+/guides/hypertensive-emergency-ckd.html /guides/managing-hypertension 301
+/guides/dialysis-basics /guides/starting-dialysis-new-beginning 301
+/guides/dialysis-basics.html /guides/starting-dialysis-new-beginning 301
+/guides/dialysis-complications /guides/hemodialysis-complications 301
+/guides/dialysis-complications.html /guides/hemodialysis-complications 301
+/guides/hemodialysis-modalities-explained /guides/hemodialysis-modalities 301
+/guides/hemodialysis-modalities-explained.html /guides/hemodialysis-modalities 301
+/guides/fluid-management-ckd /guides/fluid-management-dialysis 301
+/guides/fluid-management-ckd.html /guides/fluid-management-dialysis 301
+/guides/metabolic-syndrome-ckd /guides/cardio-kidney-metabolic-syndrome 301
+/guides/metabolic-syndrome-ckd.html /guides/cardio-kidney-metabolic-syndrome 301
+/guides/uremic-encephalopathy /guides/kidney-brain-axis-cognitive-dysfunction-ckd 301
+/guides/uremic-encephalopathy.html /guides/kidney-brain-axis-cognitive-dysfunction-ckd 301
+/guides/pres-kidney-disease /guides/kidney-brain-axis-cognitive-dysfunction-ckd 301
+/guides/pres-kidney-disease.html /guides/kidney-brain-axis-cognitive-dysfunction-ckd 301
+/guides/drug-dosing-ckd /guides/medicines-and-your-kidneys 301
+/guides/drug-dosing-ckd.html /guides/medicines-and-your-kidneys 301
+/guides/cholesterol-heart-disease /guides/dyslipidemia-2026 301
+/guides/cholesterol-heart-disease.html /guides/dyslipidemia-2026 301
+/guides/ckd-understanding /guides/understanding-ckd 301
+/guides/ckd-understanding.html /guides/understanding-ckd 301
+/guides/proteinuria-ckd /guides/proteins-proteinuria 301
+/guides/proteinuria-ckd.html /guides/proteins-proteinuria 301
+/guides/acute-kidney-injury /guides/acute-kidney-injury-on-ckd 301
+/guides/acute-kidney-injury.html /guides/acute-kidney-injury-on-ckd 301
+/guides/urinary-tract-infection /guides/recurrent-uti-ckd 301
+/guides/urinary-tract-infection.html /guides/recurrent-uti-ckd 301
+/guides/gout-tophi-vs-calciphylaxis /guides/gout-uric-acid 301
+/guides/gout-tophi-vs-calciphylaxis.html /guides/gout-uric-acid 301
+/guides/calc-curb-65 /guides/calc-curb65-psi 301
+/guides/calc-curb-65.html /guides/calc-curb65-psi 301
+/guides/calc-wells-dvt /guides/calc-wells-dvt-pe 301
+/guides/calc-wells-dvt.html /guides/calc-wells-dvt-pe 301
+/guides/calc-egfr /guides/calc-egfr-ckd-epi 301
+/guides/calc-egfr.html /guides/calc-egfr-ckd-epi 301
+/guides/emergency-cards /academy/emergency-cards 301
+/guides/emergency-cards.html /academy/emergency-cards 301
+/drugs/category/adrenergic-and-dopaminergic-agent /drugs/category/adrenergic-and-dopaminergic 301
+/drugs/category/adrenergic-and-dopaminergic-agent.html /drugs/category/adrenergic-and-dopaminergic 301
+/images/ketogenic-chrononutrition-ckd-vignette-hero-800.webp /images/resp/ketogenic-chrononutrition-ckd-vignette-hero-800.webp 301
+
+# ---- Dynamic rules (splats / placeholders): keep these LAST, at most 100 ----
+# Kidney Care Finder rename (Dec 3 2026): legacy data and page routes.
+/dialysis-locator/data/*  /kidney-care/data/:splat  301
+/dialysis-locator/*  /kidney-care/  301
+/kidney-centers/data/*  /kidney-care/data/:splat  301
+/kidney-centers/*  /kidney-care/  301

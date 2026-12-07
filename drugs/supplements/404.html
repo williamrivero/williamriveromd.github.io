@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food supplement · Renal Care Matters</title>
+<meta name="robots" content="noindex, follow">
+<!-- Cloudflare Pages serves this file for any missing /drugs/supplements/<name> address (nearest 404.html).
+     Nov 17 2026 the site kept static pages only for kidney-related and widely registered brands; about 6,000 brand
+     pages moved into the viewer (/drugs/supplements/view?b=<slug>). Old links and search results still ask for
+     the old pages (part of the ~79k 404s in the Nov 7 - Dec 7 2026 analytics), so a person is sent to the same
+     brand in the viewer. The 404 status stays, so search engines drop the old address. Dec 7 2026. -->
+<script>
+(function () {
+  var m = location.pathname.match(/^\/drugs\/supplements\/([a-z0-9][a-z0-9-]*?)(?:\.html)?\/?$/);
+  if (m && m[1] !== 'view' && m[1] !== 'index') {
+    location.replace('/drugs/supplements/view?b=' + encodeURIComponent(m[1]) + location.hash);
+  }
+})();
+</script>
+<style>
+body{font:17px/1.6 Manrope,system-ui,-apple-system,sans-serif;margin:0;padding:48px 24px;color:#1e2a38;background:#f9fafb}
+main{max-width:640px;margin:0 auto}h1{font:800 28px/1.2 Inter,system-ui,sans-serif;color:#1f3864}
+a{color:#1a6b72;font-weight:700}
+@media (prefers-color-scheme:dark){body{background:#0f1520;color:#e8eaf0}h1{color:#e8eaf0}a{color:#7fd1c7}}
+</style>
+</head>
+<body>
+<main>
+<h1>Opening this food supplement…</h1>
+<p>This brand now opens in the food supplement viewer. If nothing happens, open the
+<a href="/drugs/supplements/">food supplements index</a> or the <a href="/drugs/">Drug Index</a>.</p>
+</main>
+</body>
+</html>

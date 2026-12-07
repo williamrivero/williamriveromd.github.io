@@ -64,6 +64,8 @@ jobs:
         run: python3 generate_supplement_pages.py
       - name: Build drug pages
         run: python3 generate_drug_pages.py
+      - name: Drug pages link to clean URLs (no .html, so no Cloudflare 308 per link)
+        run: python3 patch_clean_links.py
       - name: Audit imported Philippine registry (no live FDA crawl)
         run: python3 tools/drugdb/audit_registry.py --out /tmp/registry-audit.json
       - uses: actions/upload-artifact@v4

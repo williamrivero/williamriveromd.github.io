@@ -129,6 +129,9 @@ jobs:
       - name: Renal Rounds cases and shared study tools
         run: python3 tools/clinical_reasoning/build.py
 
+      - name: Drug pages link to clean URLs (no .html, so no Cloudflare 308 per link)
+        run: python3 patch_clean_links.py
+
       - name: Preserve approved Care Loop identity and offline icon hashes
         run: python3 tools/brand/identity.py
 

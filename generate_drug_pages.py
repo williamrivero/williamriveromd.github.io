@@ -3436,7 +3436,7 @@ def offline_manifest(out_dir: Path) -> dict:
             add(f"/drugs/{f.stem}", f)
     for sub in ("category", "supplements"):
         for f in sorted((out_dir / sub).glob("*.html")):
-            if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", f.stem):
+            if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", f.stem) or f.stem == "404":   # 404.html: old-brand forwarder
                 continue
             add(f"/drugs/{sub}/" if f.stem == "index" else f"/drugs/{sub}/{f.stem}", f)
     for url in sorted(_DATA_MAP.values()):   # fingerprinted data files (search, browse, checker, scheduler)

@@ -110,7 +110,7 @@
     hrefs[k] = a.getAttribute("href");
     if (a.classList.contains("is-current")) currentKey = k;
   });
-  if (!hrefs.review) hrefs.review = "/review.html";   // not in the desktop row; menu only
+  if (!hrefs.review) hrefs.review = "/review";   // not in the desktop row; menu only
   hrefs.atlas = "/atlas/";                              // Atlas landing page (Dr. Rivero, Nov 30 2026)
   hrefs.physiology = "/guides/normal-kidney-physiology";   // course home (Dr. Rivero, Nov 30 2026); the row may still link the Module 0 tour
   hrefs.journal = "/journal-club/";

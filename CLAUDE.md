@@ -1196,7 +1196,7 @@ Auto follows them.
 
 ### Deployment
 
-Cloudflare Pages only — GitHub Pages is unpublished/disabled and there is no `CNAME` file. Pushing to `main` auto-deploys in 30–60 seconds. There is no build step — commit HTML files directly. `renalcarematters.com` (apex) is canonical; `www.renalcarematters.com` 301-redirects to the apex via the Cloudflare-native `_redirects` file. The old domain, `williamriveromd.com`, is retired and 301-redirects all paths to `renalcarematters.com` — never use it in a new canonical, link, or meta tag. The `sitemap.xml` and `robots.txt` are static files in the repo root; a GitHub Action (`.github/workflows/sitemap.yml`) regenerates and commits `sitemap.xml` on every push to `main`.
+Cloudflare Pages only — GitHub Pages is unpublished/disabled and there is no `CNAME` file. Pushing to `main` auto-deploys in 30–60 seconds. There is no build step — commit HTML files directly. `renalcarematters.com` (apex) is canonical. `www.renalcarematters.com` must be redirected to the apex by a Cloudflare dashboard Redirect Rule: Pages `_redirects` cannot match a hostname (a `https://www…/*` line there was silently ignored; as of Dec 7 2026 www served every page with 200, about 20% of all requests). **`_redirects` rule order (Dec 7 2026):** Pages treats every rule after the first splat (`*`) or `:placeholder` as dynamic and reads only 100 dynamic rules, so keep every plain rule ABOVE the "Dynamic rules" section at the bottom of the file (before this fix, rules past the 100th were live 404s). Redirects also win over existing files, so never add a splat that covers live pages. Missing addresses under `/drugs/supplements/` get `drugs/supplements/404.html`, which forwards a person to `view?b=<slug>` for the ~6,000 brand pages retired on Nov 17 2026. The old domain, `williamriveromd.com`, is retired and 301-redirects all paths to `renalcarematters.com` — never use it in a new canonical, link, or meta tag. The `sitemap.xml` and `robots.txt` are static files in the repo root; a GitHub Action (`.github/workflows/sitemap.yml`) regenerates and commits `sitemap.xml` on every push to `main`.
 
 **Canonical URL rule for new content (extensionless, Nov 17 2026).** Cloudflare Pages
 308-redirects every `/path.html` to `/path` and `/folder/index.html` to `/folder/`, so a
@@ -1209,7 +1209,7 @@ indexes use the trailing-slash form (`/guides/`, `/drugs/`), and the homepage st
 meta all on `renalcarematters.com`; (3) JSON-LD `url`/`@id`/`mainEntityOfPage`/breadcrumb
 `item` extensionless and `logo` on `renalcarematters.com`; any `hreflang` alternates
 extensionless too; (4) nav/footer/inter-guide links on the apex only. **Internal `<a href>`
-links may keep `.html`** (they still work through the redirect); only canonical, `og:url`,
+links may keep `.html`** (they still work through the redirect, at the cost of one 308 per click or crawl; `patch_clean_links.py` cleans the Drug Index pages and `patch_site_nav.py` the header menu, Dec 7 2026; guides, Academy and hub pages keep `.html` because generators read those hrefs as file names); only canonical, `og:url`,
 JSON-LD, `hreflang` and sitemap `<loc>` URLs must be extensionless. `generate_sitemap.py`
 writes extensionless `<loc>` entries, and the drug generators (`generate_drug_pages.py`,
 `generate_supplement_pages.py`) emit extensionless canonicals. For hand-built pages, run

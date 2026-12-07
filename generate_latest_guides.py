@@ -170,7 +170,8 @@ def local_thumb(project_dir: Path, og_image: str, stem: str) -> str:
     base = og_image.rsplit("/", 1)[-1] if og_image else f"{stem}-og.png"
     images = project_dir / "images"
     stem_no_ext = base.rsplit(".", 1)[0]
-    if stem_no_ext.endswith("-vignette-hero") or stem in PREFER_RG_THUMB:
+    core = re.sub(r"-\d{3,4}$", "", stem_no_ext)   # images/resp/<name>-800.webp phone copies (Dec 7 2026: 404 thumb)
+    if core.endswith("-vignette-hero") or stem in PREFER_RG_THUMB:
         rg_thumb = images / f"{stem}-rg-thumb.webp"
         if rg_thumb.exists():
             return f"../images/{stem}-rg-thumb.webp"
@@ -181,6 +182,9 @@ def local_thumb(project_dir: Path, og_image: str, stem: str) -> str:
         return f"../images/{base}"
     if "/images/og/" in (og_image or "") and (images / "og" / base).exists():
         return f"../images/og/{base}"   # share cards kept in images/og/ (Normal Kidney Physiology course)
+    sub = re.search(r"/images/((?:[a-z0-9-]+/)*[^/?#]+)", og_image or "")
+    if sub and (images / sub.group(1)).exists():
+        return f"../images/{sub.group(1)}"   # og:image in a subfolder (images/resp/, images/og/...)
     # Last resort: the conventional OG card.
     for cand in (f"{stem}-og.webp", f"{stem}-og.png"):
         if (images / cand).exists():

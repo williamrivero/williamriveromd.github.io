@@ -36,17 +36,20 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from patch_clean_links import clean_url  # noqa: E402
 SRC = ROOT / "assets" / "site-nav.js"
 
-# key, label, default href (used only when a page lacks that link)
+# key, label, default href (used only when a page lacks that link). Clean URLs (Dec 7 2026): Cloudflare Pages
+# 308-redirects /x.html to /x, so reorder() also strips ".html" from the standard links it keeps.
 NAV_ORDER = [
     ("academy", "ACADEMY", "/academy/"),
-    ("physiology", "PHYSIOLOGY", "/guides/kidney-physiology.html"),
+    ("physiology", "PHYSIOLOGY", "/guides/kidney-physiology"),
     ("atlas", "ATLAS", "/atlas/"),
     ("guides", "GUIDES", "/guides/"),
     ("drugs", "DRUGS", "/drugs/"),
-    ("calculators", "CALCULATORS", "/guides/calculators.html"),
-    ("about", "ABOUT", "/about.html"),
+    ("calculators", "CALCULATORS", "/guides/calculators"),
+    ("about", "ABOUT", "/about"),
 ]
 RANK = {k: i for i, (k, _, _) in enumerate(NAV_ORDER)}
 
@@ -106,6 +109,7 @@ def reorder(nav_inner: str) -> str:
             seen.add(k)
             if k == 'atlas':   # the Atlas row link opens the landing page (/atlas/, Nov 30 2026)
                 a = re.sub(r'href="[^"]*nephrology-atlas(\.html)?"', 'href="/atlas/"', a)
+            a = re.sub(r'href="([^"]*)"', lambda h: 'href="' + clean_url(h.group(1)) + '"', a, count=1)
             known.append((RANK[k], a))
         else:
             other.append(a)
