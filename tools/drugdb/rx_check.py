@@ -419,7 +419,7 @@ def page(data):
 <label class="rxc-drop" id="ms-rx-drop" for="ms-rx-file"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/></svg><strong>Drop a PDF or JPG here</strong><span>or click to choose a file (PDF, JPG or PNG)</span></label>
 <p class="rxc-hint">You can also paste an image straight into the box. Up to 25 MB and 20 PDF pages. The file is read on this device and nothing is uploaded (the first photo or scanned PDF downloads a text reader of about 7 MB from this site). Typewritten prescriptions only; handwriting is not supported.</p>
 <p id="ms-import-status" class="rxc-hint" role="status"></p></div>
-<p class="rxc-import-go"><button type="button" class="rxc-btn" id="dd-ix-parse">Read the prescription</button> <label class="rxc-chk rxc-import-to"><input type="checkbox" id="rxc-import-cur"> Add the medicines as current medicines</label></p>
+<p class="rxc-import-go"><button type="button" class="rxc-btn" id="dd-ix-parse">Read the prescription</button> <label class="rxc-chk rxc-import-to"><input type="checkbox" id="rxc-import-cur"> Mark them as current medicines</label></p>
 <div id="rxc-import-msg" class="rxc-import-msg" aria-live="polite"></div>
 </section>
 
@@ -474,27 +474,13 @@ def page(data):
 <label class="rxc-chk"><input type="checkbox" id="rxc-preg"> Pregnant or breastfeeding</label>
 </div></fieldset>
 
-<fieldset class="rxc-card"><legend><span>4</span> Drugs to prescribe</legend>
-<div class="rxc-add"><label for="rxc-q">Add any medicine in the Drug Index (generic or Philippine brand)</label>
-<input id="rxc-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-sug" placeholder="e.g. metformin, Neurontin, apixaban" spellcheck="false">
-<ul id="rxc-sug" class="rxc-sug" role="listbox" aria-label="Matching drugs" hidden></ul></div>
+<fieldset class="rxc-card"><legend><span>4</span> Medicines, herbs and supplements</legend>
+<div class="rxc-add"><label for="rxc-q">Add anything the patient takes or will take: a medicine (generic or Philippine brand), including over-the-counter, an herb or remedy, or a registered supplement</label>
+<input id="rxc-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-sug" placeholder="e.g. metformin, Neurontin, ibuprofen, sambong, Renadyl" spellcheck="false">
+<ul id="rxc-sug" class="rxc-sug" role="listbox" aria-label="Matching medicines, herbs and supplements" hidden></ul></div>
+<p class="rxc-hint">Mark each medicine <strong>New</strong> (about to be prescribed) or <strong>Current</strong> (already taking). Every item is checked against every other. Ask every patient about herbs, teas, juices and supplements.</p>
 <div id="rxc-rx" class="rxc-rxlist" aria-live="polite"></div>
-<details class="rxc-browse"><summary>Browse the {n} drugs Rx Check covers</summary><div id="rxc-browse"></div></details>
-</fieldset>
-
-<fieldset class="rxc-card"><legend><span>5</span> Current medicines <em>(optional, checked too)</em></legend>
-<div class="rxc-add"><label for="rxc-cq">Add a current medicine</label>
-<input id="rxc-cq" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-csug" placeholder="e.g. losartan, Lasix, spironolactone" spellcheck="false">
-<ul id="rxc-csug" class="rxc-sug" role="listbox" aria-label="Matching medicines" hidden></ul></div>
-<div id="rxc-cur" class="rxc-chips" aria-live="polite"></div>
-</fieldset>
-
-<fieldset class="rxc-card"><legend><span>6</span> Herbs, supplements and traditional remedies <em>(optional)</em></legend>
-<div class="rxc-add"><label for="rxc-hq">Add an herb, a remedy or a registered supplement brand</label>
-<input id="rxc-hq" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-hsug" placeholder="e.g. star fruit, sambong, noni, St. John's wort, Renadyl" spellcheck="false">
-<ul id="rxc-hsug" class="rxc-sug" role="listbox" aria-label="Matching herbs and supplements" hidden></ul></div>
-<div id="rxc-herb" class="rxc-chips" aria-live="polite"></div>
-<p class="rxc-hint">Ask every patient about herbs, teas, juices and supplements. Supplement brands come from the FDA Philippines food registrations in the <a href="/drugs/supplements/">Drug Index</a>.</p>
+<details class="rxc-browse"><summary>Browse the {n} drugs with reviewed kidney dosing</summary><div id="rxc-browse"></div></details>
 </fieldset>
 </form>
 

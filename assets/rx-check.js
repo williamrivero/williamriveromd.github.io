@@ -74,11 +74,15 @@
   /* typeahead */
   function combo(input, list, mode) {
     var act = -1;
-    function results(v) {
+    function results(v, md) {
+      md = md || mode;
       var t = nrm(v); if (t.length < 2) return Promise.resolve([]);
+      /* one box for everything (Dr. Rivero, Dec 7 2026: "Can that not be in like one input interface?") */
+      if (md === 'all') return Promise.all([results(v, 'rx'), results(v, 'herb').catch(function () { return []; })]).then(function (a) {
+        var m = a[0].concat(a[1].map(function (o) { o.sc -= 6; return o; })); m.sort(function (x, y) { return y.sc - x.sc; }); return m.slice(0, 8); });
       function sc1(x) { return x === t ? 100 : x.indexOf(t) === 0 ? 90 : (' ' + x).indexOf(' ' + t) >= 0 ? 70 : 0; }
       function top(res) { res.sort(function (a, b) { return b.sc - a.sc; }); var out = [], k = {}; res.forEach(function (o) { var key = o.s + '|' + o.via; if (!k[key] && out.length < 8) { k[key] = 1; out.push(o); } }); return out; }
-      if (mode === 'herb') return loadSup().then(function (sup) {
+      if (md === 'herb') return loadSup().then(function (sup) {
         var res = [];
         (DATA.herbs || []).forEach(function (h) { var best = 0, via = ''; h.akn.forEach(function (a, i) { var x = sc1(a); if (x > best) { best = x; via = i ? h.aka[i - 1] : ''; } }); if (best) res.push({ s: 'h:' + h.id, lab: h.n, via: via, sc: best + 5, tag: 'herb or remedy' }); });
         sup.forEach(function (d) { var x = sc1(d.nn); if (!x) return; var nt = DATA.snotes && DATA.snotes[d.s]; res.push({ s: 's:' + d.s, lab: d.n, via: '', sc: x - 2 - d.n.length / 100 + (nt ? 3 : 0), tag: 'registered supplement' + (nt ? ' · kidney note' : '') }); });
@@ -100,7 +104,7 @@
     function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); act = -1; }
     function paint() {
       results(input.value).then(function (m) {
-        if (!m.length) { list.innerHTML = nrm(input.value).length >= 2 ? '<li class="rxc-none">' + (mode === 'herb' ? 'Not found. Try another name, or the main ingredient.' : 'Not in the Drug Index. Check the spelling or try the generic name.') + '</li>' : ''; list.hidden = !list.innerHTML; input.setAttribute('aria-expanded', list.hidden ? 'false' : 'true'); return; }
+        if (!m.length) { list.innerHTML = nrm(input.value).length >= 2 ? '<li class="rxc-none">' + (mode === 'herb' ? 'Not found. Try another name, or the main ingredient.' : mode === 'all' ? 'Not found in the Drug Index, the herbs list or the supplement registrations. Check the spelling, or try the generic name or main ingredient.' : 'Not in the Drug Index. Check the spelling or try the generic name.') + '</li>' : ''; list.hidden = !list.innerHTML; input.setAttribute('aria-expanded', list.hidden ? 'false' : 'true'); return; }
         list.innerHTML = m.map(function (o, i) {
           return '<li role="option" id="' + list.id + '-o' + i + '" aria-selected="false" data-s="' + esc(o.s) + '">' +
             (o.via ? '<strong>' + esc(o.via) + '</strong> <span>→ ' + esc(o.lab) + '</span>' : '<strong>' + esc(o.lab) + '</strong>') +
@@ -111,7 +115,7 @@
     }
     function pick(li) {
       if (!li || li.getAttribute('aria-disabled')) return;
-      var s = li.getAttribute('data-s'); if (mode === 'rx') addRx(s); else if (mode === 'herb') addHerb(s); else addCur(s);
+      var s = li.getAttribute('data-s'); if (mode === 'all') { if (/^[hs]:/.test(s)) addHerb(s); else addRx(s); } else if (mode === 'rx') addRx(s); else if (mode === 'herb') addHerb(s); else addCur(s);
       input.value = ''; close(); input.focus();
     }
     input.addEventListener('input', paint);
@@ -128,9 +132,7 @@
     list.addEventListener('mousedown', function (e) { var li = e.target.closest('[role=option]'); if (li) { e.preventDefault(); pick(li); } });
     document.addEventListener('click', function (e) { if (!e.target.closest('.rxc-add')) close(); });
   }
-  combo($('rxc-q'), $('rxc-sug'), 'rx');
-  combo($('rxc-cq'), $('rxc-csug'), 'cur');
-  combo($('rxc-hq'), $('rxc-hsug'), 'herb');
+  combo($('rxc-q'), $('rxc-sug'), 'all');
 
   function addHerb(s) { if (HERB.indexOf(s) >= 0) return; HERB.push(s); loadIX(); update(); }
   function addRx(s) { if (RX.indexOf(s) >= 0) return; RX.push(s); if (CUR.indexOf(s) >= 0) CUR.splice(CUR.indexOf(s), 1); loadIX(); update(); }
@@ -139,6 +141,8 @@
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-add')) { addRx(b.getAttribute('data-add')); }
     else if (b.hasAttribute('data-rmrx')) { var s = b.getAttribute('data-rmrx'); RX.splice(RX.indexOf(s), 1); delete DOSE[s]; delete DEC[s]; delete ADJ[s]; update(); }
+    else if (b.hasAttribute('data-tocur')) { var t1 = b.getAttribute('data-tocur'); if (RX.indexOf(t1) >= 0) { RX.splice(RX.indexOf(t1), 1); CUR.push(t1); update(); } }
+    else if (b.hasAttribute('data-torx')) { var t2 = b.getAttribute('data-torx'); if (CUR.indexOf(t2) >= 0) { CUR.splice(CUR.indexOf(t2), 1); RX.push(t2); update(); } }
     else if (b.hasAttribute('data-rmcur')) { var c = b.getAttribute('data-rmcur'); CUR.splice(CUR.indexOf(c), 1); update(); }
     else if (b.hasAttribute('data-rmherb')) { var hh = b.getAttribute('data-rmherb'); HERB.splice(HERB.indexOf(hh), 1); update(); }
   });
@@ -273,14 +277,16 @@
     paintLists(); paintOut();
   }
   function paintLists() {
-    $('rxc-rx').innerHTML = RX.map(function (s) {
-      return '<div class="rxc-rxi"><span class="rxc-rxn">' + esc(name(s)) + '</span><label class="rxc-dl"><span class="dd-hidden">Intended dose and frequency for ' + esc(name(s)) + '</span>' +
-        '<input class="rxc-dose" data-s="' + esc(s) + '" type="text" placeholder="Intended dose & frequency (optional)" value="' + esc(DOSE[s] || '') + '"></label>' +
+    function drugRow(s, cur) {
+      return '<div class="rxc-rxi' + (cur ? ' is-cur' : '') + '"><span class="rxc-rxn">' + esc(name(s)) + '</span>' +
+        '<span class="rxc-seg" role="group" aria-label="' + esc(name(s)) + ': new or current"><button type="button" data-torx="' + esc(s) + '" aria-pressed="' + (cur ? 'false' : 'true') + '">New</button><button type="button" data-tocur="' + esc(s) + '" aria-pressed="' + (cur ? 'true' : 'false') + '">Current</button></span>' +
+        '<label class="rxc-dl"><span class="dd-hidden">Dose and frequency for ' + esc(name(s)) + '</span>' +
+        '<input class="rxc-dose" data-s="' + esc(s) + '" type="text" placeholder="Dose & frequency (optional)" value="' + esc(DOSE[s] || '') + '"></label>' +
         '<span class="rxc-revtag' + (BY[s] ? '' : ' nr') + '">' + (BY[s] ? 'kidney dose reviewed' : 'interactions only') + '</span>' +
-        '<button type="button" class="rxc-x" data-rmrx="' + esc(s) + '" aria-label="Remove ' + esc(name(s)) + '">✕</button></div>';
-    }).join('');
-    $('rxc-herb').innerHTML = HERB.map(function (s) { return '<span class="rxc-chip">' + esc(hName(s)) + '<button type="button" class="rxc-x" data-rmherb="' + esc(s) + '" aria-label="Remove ' + esc(hName(s)) + '">✕</button></span>'; }).join('');
-    $('rxc-cur').innerHTML = CUR.map(function (s) { return '<span class="rxc-chip">' + esc(name(s)) + '<button type="button" class="rxc-x" data-rmcur="' + esc(s) + '" aria-label="Remove ' + esc(name(s)) + '">✕</button></span>'; }).join('');
+        '<button type="button" class="rxc-x" data-' + (cur ? 'rmcur' : 'rmrx') + '="' + esc(s) + '" aria-label="Remove ' + esc(name(s)) + '">✕</button></div>';
+    }
+    $('rxc-rx').innerHTML = RX.map(function (s) { return drugRow(s, false); }).join('') + CUR.map(function (s) { return drugRow(s, true); }).join('') +
+      HERB.map(function (s) { return '<div class="rxc-rxi is-herb"><span class="rxc-rxn">' + esc(hName(s)) + '</span><span class="rxc-revtag nr">' + (s.charAt(0) === 'h' ? 'herb or remedy' : 'supplement') + '</span><button type="button" class="rxc-x" data-rmherb="' + esc(s) + '" aria-label="Remove ' + esc(hName(s)) + '">✕</button></div>'; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#rxc-browse [data-add]'), function (b) { var on = RX.indexOf(b.getAttribute('data-add')) >= 0; b.disabled = on; b.textContent = (on ? '✓ ' : '+ ') + name(b.getAttribute('data-add')); });
   }
 
@@ -688,16 +694,17 @@
         var dose = rest + (hit.b ? (rest ? ' ' : '') + '(as ' + line.match(nameRe(hit.t))[0] + ')' : '');
         var s = hit.s;
         if (!toCur) { if (RX.indexOf(s) < 0) { RX.push(s); addedRx.push(s); } if (dose && !DOSE[s]) DOSE[s] = dose; var ci = CUR.indexOf(s); if (ci >= 0) CUR.splice(ci, 1); }
-        else if (RX.indexOf(s) < 0 && CUR.indexOf(s) < 0) { CUR.push(s); addedCur.push(s); }
+        else { if (RX.indexOf(s) < 0 && CUR.indexOf(s) < 0) { CUR.push(s); addedCur.push(s); } if (dose && !DOSE[s]) DOSE[s] = dose; }
       });
       if (addedRx.length || addedCur.length || addedHerb.length) loadIX();
       update();
       var h = '';
       var n = addedRx.length + addedCur.length + addedHerb.length;
       h += '<p><strong>' + (n ? 'Found ' + n + ' medicine' + (n > 1 ? 's' : '') + '.' : 'No new medicines found.') + '</strong>' + (filled.length ? ' Filled in: ' + esc(filled.join(', ')) + '.' : '') + '</p>';
-      if (addedRx.length) h += '<p>Added to <a href="#rxc-rx">Drugs to prescribe</a>: ' + addedRx.map(name).map(esc).join(', ') + '.</p>';
-      if (addedCur.length) h += '<p>Added to <a href="#rxc-cur">Current medicines</a>: ' + addedCur.map(name).map(esc).join(', ') + '.</p>';
-      if (addedHerb.length) h += '<p>Added to <a href="#rxc-herb">Herbs and supplements</a>: ' + addedHerb.map(hName).map(esc).join(', ') + '.</p>';
+      if (addedRx.length) h += '<p>Added as new: ' + addedRx.map(name).map(esc).join(', ') + '.</p>';
+      if (addedCur.length) h += '<p>Added as current: ' + addedCur.map(name).map(esc).join(', ') + '.</p>';
+      if (addedHerb.length) h += '<p>Added herbs and supplements: ' + addedHerb.map(hName).map(esc).join(', ') + '.</p>';
+      if (n) h += '<p>See the list under <a href="#rxc-q">Medicines, herbs and supplements</a>; switch any medicine between New and Current there.</p>';
       var nr = addedRx.filter(function (x) { return !BY[x]; });
       if (nr.length) h += '<p class="rxc-hint">No reviewed kidney dosing in Rx Check yet for ' + nr.map(name).map(esc).join(', ') + ': their interactions and kidney injury warnings are still checked, and each links its monograph.</p>';
       if (missed.length) h += '<p class="rxc-warn">Not recognized, add by hand if needed: ' + missed.slice(0, 8).map(esc).join('; ') + (missed.length > 8 ? '; …' : '') + '</p>';
