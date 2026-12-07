@@ -51,7 +51,7 @@
   var geographicNames = new Set();
   function indexGeography(c) {
     [c.c,c.m,c.p,c.r].filter(Boolean).forEach(function(value) {
-      var full = expand(value);
+      var full = expand(value, true);
       geographicNames.add(full);
       var base = full.replace(/\b(?:province|city)\b/g, " ").replace(/\s+/g, " ").trim();
       if (base) geographicNames.add(base);
@@ -372,9 +372,9 @@
       if (geographicKeys.length) return geographicKeys;
     }
     if (state.q && searchIndexes[type]) {
-      var tokens = expand(state.q).split(" ").filter(Boolean), regions = new Set();
+      var tokens = expand(state.q, true).split(" ").filter(Boolean), regions = new Set();
       searchIndexes[type].forEach(function(row) {
-        var text = " " + expand(geographicNames.has(tokens.join(" ")) ? [row[2],row[4],row[5],expand(row[8]) === tokens.join(" ") ? row[8] : "",row[9]].join(" ") : row.slice(1).flat().join(" "));
+        var text = " " + expand(geographicNames.has(tokens.join(" ")) ? [row[2],row[4],row[5],expand(row[8], true) === tokens.join(" ") ? row[8] : "",row[9]].join(" ") : row.slice(1).flat().join(" "));
         if (tokens.every(function(t) { return text.indexOf(" " + t) >= 0; })) regions.add(row[5]);
       });
       if (regions.size) return keys.filter(function(k) { return regions.has(k) || (manifest.activation_groups && manifest.activation_groups[k] || []).some(function(r) { return regions.has(r); }); });
@@ -477,7 +477,7 @@
           var nearby = nearCities.has(fold(city));
           if (!nearby) return;
         }
-        var text = expand(geographicNames.has(tokens.join(" ")) ? (Array.isArray(row) ? [row[2],row[4],row[5],expand(row[8]) === tokens.join(" ") ? row[8] : "",row[9]].join(" ") : [row.c,row.p,row.r].join(" ")) : (Array.isArray(row) ? row.slice(1).join(" ") : [row.n,row.a,row.c].join(" ")));
+        var text = expand(geographicNames.has(tokens.join(" ")) ? (Array.isArray(row) ? [row[2],row[4],row[5],expand(row[8], true) === tokens.join(" ") ? row[8] : "",row[9]].join(" ") : [row.c,row.p,row.r].join(" ")) : (Array.isArray(row) ? row.slice(1).join(" ") : [row.n,row.a,row.c].join(" ")));
         if (tokens.every(function(token) { return (" " + text).indexOf(" " + token) >= 0; })) { ids.add(id); types.add(t); }
       });
     });
@@ -1023,10 +1023,32 @@
     [/\bsto\b/g, "santo"], [/\bgensan\b/g, "general santos"], [/\bcdo\b/g, "cagayan de oro"], [/\bpob\b/g, "poblacion"],
     [/\bbrgy\b/g, "barangay"], [/\bstreet\b/g, "st"], [/\bavenue\b/g, "ave"]
   ];
-  function expand(s) {
+  // Hospital abbreviations from William's list (Dec 7 2026). Listing text that holds the full name also carries the
+  // abbreviation, so "tmc" finds both Tondo Medical Center and The Medical City. Query text is never tagged.
+  var ABBR_TAGS = [
+    ["armmc", "amang rodriguez memorial medical center"], ["lcp", "lung center of the philippines"],
+    ["nch", "national children s hospital"], ["ncmh", "national center for mental health"],
+    ["poc", "philippine orthopedic center"], ["qmmc", "quirino memorial medical center"],
+    ["ritm", "research institute for tropical medicine"], ["rmc", "rizal medical center"], ["slh", "san lazaro hospital"],
+    ["tmc", "tondo medical center", "the medical city"], ["ahmc", "asian hospital"], ["chh", "chong hua hospital"],
+    ["dlsumc", "de la salle university medical center"], ["uerm uermmmci", "university of the east ramon magsaysay"],
+    ["usth", "santo tomas hospital"], ["gc bgc", "luke s medical center global city"],
+    ["bmc", "batangas medical center"], ["cvmc", "cagayan valley medical center"],
+    ["itrmc", "ilocos training and regional medical center"], ["jblmgh", "jose b lingad memorial"],
+    ["mmmhmc", "mariano marcos memorial hospital"], ["vsmmc", "vicente sotto memorial medical center"],
+    ["wvmc", "western visayas medical center"], ["crmc", "cotabato regional"],
+    ["nmmc", "northern mindanao medical center"], ["zcmc", "zamboanga city medical center"]
+  ];
+  function expand(s, raw) {
     s = " " + fold(s) + " ";
     ALIASES.forEach(function (a) { s = s.replace(a[0], a[1]); });
-    return s.replace(/\s+/g, " ").trim();
+    s = s.replace(/\s+/g, " ");
+    if (!raw && s.length > 12) {
+      var tags = "";
+      for (var i = 0; i < ABBR_TAGS.length; i++) for (var j = 1; j < ABBR_TAGS[i].length; j++) if (s.indexOf(" " + ABBR_TAGS[i][j] + " ") >= 0) { tags += " " + ABBR_TAGS[i][0]; break; }
+      s += tags;
+    }
+    return s.trim();
   }
   function hay(c) {
     var h = expand([c.n, displayName(c), c.s, c.m, c.p, c.r, c.barangay, c.zip, (c.old_names || []).join(" ")].join(" "));
@@ -1081,7 +1103,7 @@
     var query = tokens.join(" "), extra = typeof searchAddresses === "undefined" ? "" : searchAddresses[c.id] || "";
     if (c._searchExtra !== extra) { c._searchExtra = extra; c._searchAddress = expand(extra); }
     if (!c._geoSearch) c._geoSearch = " " + expand([c.m,c.c,c.p,c.r,c.zip].join(" "));
-    if (c._barangaySearch == null) c._barangaySearch = expand(c.barangay);
+    if (c._barangaySearch == null) c._barangaySearch = expand(c.barangay, true);
     var text = geographicNames.has(query) ? c._geoSearch + (c._barangaySearch === query ? " " + c._barangaySearch : "") : c._h + " " + (c._searchAddress || "");
     for (var i = 0; i < tokens.length; i++) if (text.indexOf(" " + tokens[i]) < 0) return false;
     return true;
@@ -1095,7 +1117,7 @@
   }
   var normalizedQuery = null, normalizedTokens = [];
   function queryTokens() {
-    if (normalizedQuery !== state.q) { normalizedQuery = state.q; normalizedTokens = expand(state.q).split(" ").filter(Boolean); }
+    if (normalizedQuery !== state.q) { normalizedQuery = state.q; normalizedTokens = expand(state.q, true).split(" ").filter(Boolean); }
     return normalizedTokens;
   }
   function hasNamedSearch() { return !!(queryTokens().length || state.hereLabel || state.region || state.prov || state.muni); }
