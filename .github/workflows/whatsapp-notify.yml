@@ -14,10 +14,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'digest, check, alert or setup-templates'
+        description: 'digest, check, alert, setup-templates or voice-sample'
         default: alert
         type: choice
-        options: [alert, digest, check, setup-templates]
+        options: [alert, digest, check, setup-templates, voice-sample]
       title:
         description: 'Alert title (alert mode)'
         default: 'Test alert'
@@ -82,9 +82,16 @@ jobs:
           elif [ -n "$EVENT_SCHEDULE" ]; then mode=check
           else mode="$IN_MODE"; fi
           args=("$mode")
-          if [ "$mode" = alert ]; then
+          if [ "$mode" = alert ] || [ "$mode" = voice-sample ]; then
             args+=(--title "$IN_TITLE" --detail "$IN_DETAIL")
             [ "$IN_URGENT" = true ] && args+=(--urgent)
           fi
           [ "$IN_DRY" = true ] && args+=(--dry-run)
           python3 tools/notify/whatsapp_notify.py "${args[@]}"
+      - name: Keep voice samples
+        if: ${{ inputs.mode == 'voice-sample' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: /tmp/voice-samples/
+          retention-days: 3

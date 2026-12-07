@@ -482,7 +482,7 @@ def run_setup_templates(dry: bool) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["digest", "check", "alert", "setup-templates"])
+    ap.add_argument("mode", choices=["digest", "check", "alert", "setup-templates", "voice-sample"])
     ap.add_argument("--title", default="Test alert")
     ap.add_argument("--detail", default="This is a test of the WhatsApp alert.")
     ap.add_argument("--urgent", action="store_true", help="also send a Piper voice note")
@@ -494,6 +494,19 @@ def main() -> int:
         return run_check(a.dry_run)
     if a.mode == "alert":
         return 0 if send_alert(a.title, a.detail, a.urgent, a.dry_run) else 1
+    if a.mode == "voice-sample":
+        # Writes /tmp/voice-samples/<voice>.ogg and .mp3 for listening; sends nothing.
+        import shutil
+        os.makedirs("/tmp/voice-samples", exist_ok=True)
+        for v in ("lessac", "ryan"):
+            os.environ["VOICE"] = v
+            path = piper_voice_note(f"Renal Care Matters alert. {a.title}. {a.detail}")
+            if not path:
+                return 1
+            shutil.copy(path, f"/tmp/voice-samples/{v}.ogg")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "/tmp/rcm-alert.wav",
+                            "-ac", "1", "-b:a", "96k", f"/tmp/voice-samples/{v}.mp3"], check=True)
+        return 0
     return run_setup_templates(a.dry_run)
 
 
