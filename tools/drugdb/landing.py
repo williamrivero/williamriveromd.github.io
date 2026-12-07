@@ -28,6 +28,10 @@ def render(generics, products, classes, kidney, supplements, fsmp, fsdu):
     panels = ''.join(f'<article class="dl-preview" data-preview="{i}"{ " hidden" if i else ""}><p class="dl-eyebrow">{t["kicker"]}</p><h2>{t["title"]}</h2><ol>'+''.join(f'<li><span>{j+1:02d}</span>{e(row)}</li>' for j,row in enumerate(t['rows']))+f'</ol><p class="dl-preview-note">{t["foot"]}</p></article>' for i,t in enumerate(TASKS))
     links = ''.join(f'<a href="{t["href"]}">{t["name"]}</a>' for t in TASKS)
     data = json.dumps(TASKS).replace('</', '<\\/')
+    # Right panel: imploded view of a sample prescription (tools/drugdb/rx_implode.py), Dec 7 2026.
+    # The task preview cards (panels) are no longer shown; the reel on the left still cycles the tasks.
+    from tools.drugdb.rx_implode import render as rx_render
+    rx_panel = rx_render()
     return f'''<link rel="stylesheet" href="{asset('drugs-landing.css')}">
 <script defer src="{asset('drugs-landing.js')}"></script>
 <section id="rcm-drugs-landing" aria-label="Explore the Drug Index">
@@ -41,7 +45,7 @@ def render(generics, products, classes, kidney, supplements, fsmp, fsdu):
 <p class="dl-intro">Philippine drug records, prescribing information, and practical tools for your next medication review.</p>
 <div class="dl-actions"><a class="dl-primary" href="#dd-index">Search the Drug Index</a><a href="/watch/drug-index">How it works</a></div>
 <a class="dl-app" href="#dd-app" id="dd-app-cta"><strong>Install Dosis</strong> · <small>Download the index for offline use</small></a>
-</div><div class="dl-visual"><div class="dl-visual-top"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" alt="Renal Care Matters" width="190" height="50"><span>TASK PREVIEW</span></div>{panels}<div class="dl-visual-bottom"><span>Find</span><span>Review</span><span>Apply</span></div></div></div>
+</div>{rx_panel}</div>
 <div class="dl-counts"><h2>Inside the index</h2><div class="dl-tiles">{tiles}</div><p class="dl-coverage">Counts reflect the imported dataset, not a live registry check. Kidney-guidance entries are a subset of generic names. Categories are not additive. Medical nutrition: foods for special medical purposes (FSMP). <a href="/drugs/supplements/?cat=fsdu">Also browse {fsdu:,} special dietary food (FSDU) brands.</a></p></div>
 <nav class="dl-quick" aria-label="Drug Index destinations">{links}</nav>
 </section>
@@ -70,7 +74,8 @@ def compose(page, generics, products, classes, kidney, supplements, fsmp, fsdu):
     resources = re.match(r'(<link[^>]+>\n<script[^>]+></script>)', landing).group(1)
     landing = landing[len(resources):]
     page = page[:start] + landing + scenarios() + context + page[end:]
-    page = page.replace('</head>', resources + '\n</head>', 1)
+    from tools.drugdb.rx_implode import style_tag
+    page = page.replace('</head>', resources + '\n' + style_tag() + '\n</head>', 1)
     page = page.replace('content="https://renalcarematters.com/images/og/og-drug-index.jpg"', 'content="https://renalcarematters.com/images/og/drugs-landing.jpg"')
     from tools.brand.identity import version_identity_links
     return version_identity_links(page)
