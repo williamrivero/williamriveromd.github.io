@@ -1769,3 +1769,10 @@ html[data-theme~=dark] .lc-protip-x:hover,html[data-theme~=dark] .lc-protip-btn:
 .lc-jump-chip:hover,.lc-jump-chip:focus-visible{border-color:var(--teal);outline:2px solid var(--teal);outline-offset:1px;color:var(--teal)}
 .lc-pathways p.lc-jump-note{margin:10px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45}
 @media(max-width:700px){.lc-jump{padding:14px 18px 10px}.lc-jump-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 4px}.lc-jump-chip{flex:none}}
+
+/* Favorite and close as one matched pair at the top right of the details header (Dec 7 2026, Dr. Rivero). */
+#lc-app .lc-panel-header>.lc-facility-header{padding-right:104px}
+#lc-app .lc-panel-header .lc-facility-header>.lc-favorite{position:absolute;top:4px;right:60px;margin:0;z-index:4}
+#lc-app .lc-panel-header :is(.lc-facility-header>.lc-favorite,.lc-panel-close){width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid var(--lc-edge,var(--border));border-radius:12px;font-size:calc(22px * var(--lc-type-scale,1));line-height:1}
+#lc-app .lc-panel-header .lc-facility-header>.lc-favorite[aria-pressed="true"]{border:2px solid currentColor}
+#lc-app:fullscreen .lc-expanded-dialog .lc-panel-header .lc-facility-header>.lc-favorite,#lc-app.lc-touch-fullscreen .lc-expanded-dialog .lc-panel-header .lc-facility-header>.lc-favorite{top:var(--lc-fullscreen-clearance)}
