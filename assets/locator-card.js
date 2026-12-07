@@ -192,8 +192,12 @@ window.RCMLocatorCard = function(context) {
   function contacts(c) {
     var phones = [], unresolvedPhones = [], seen = new Set();
     var split = window.LocatorPhone ? window.LocatorPhone.splitPhoneNumbers : function(raw) { return String(raw || "").split(/\s*[;\n/,|&]\s*|\s+or\s+/i); };
-    var entries = (c.t || []).map(function(t) { return [t[0],t[1]]; });
-    if (c.phone) entries.push([c.phone,null]);
+    var entries = [];
+    // A merged facility card lists every source list's numbers (Dec 7 2026).
+    [c].concat(c._optional || []).forEach(function(r) {
+      (r.t || []).forEach(function(t) { entries.push([t[0],t[1]]); });
+      if (r.phone) entries.push([r.phone,null]);
+    });
     if (publicContactAllowed(c) && c.public_phone) entries.push([c.public_phone,null]);
     if (!window.LocatorPhone) {
       var originals = entries.map(function(entry) { return String(entry[0] || ""); });
@@ -208,8 +212,11 @@ window.RCMLocatorCard = function(context) {
         seen.add(key); (value[1] ? phones : unresolvedPhones).push(value);
       });
     });
-    var emails = (c.e || []).filter(function(e) { return e[1]; }).map(function(e) { return e[0]; });
-    if (c.email) emails.push(c.email);
+    var emails = [];
+    [c].concat(c._optional || []).forEach(function(r) {
+      (r.e || []).forEach(function(e) { if (e[1]) emails.push(e[0]); });
+      if (r.email) emails.push(r.email);
+    });
     return {phones:phones, unresolvedPhones:unresolvedPhones, emails:Array.from(new Set(emails)).filter(function(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); })};
   }
   return {cardNextSteps, shareCenter, publicContacts, listedDate, listedStatus, confirmationChip, licenseHtml, optionalCard, sectionHtml, facilityType, editorialHeader, editorialCard, phoneValue, phoneHtml, dirLinks, directionsChooser, panelActions, contactBlock, contacts};

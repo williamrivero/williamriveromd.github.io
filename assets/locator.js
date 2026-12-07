@@ -83,13 +83,40 @@
   function serviceKey(c) {
     return c._serviceKey || (c._serviceKey = c.n.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim().replace(/\s+/g," ").replace(/(?:\s+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc))+$/, "") + "|" + (c.c || c.m || "").toLowerCase());
   }
+  // Same facility across source lists (Dec 7 2026): one card when the base name and the
+  // city/municipality agree, e.g. "X Medical Center - Renal Care Unit" (Angeles City) and
+  // "X Medical Center" (City of Angeles). Generic names and pins far apart never merge.
+  var FK_ABBR = {ctr:"center",centre:"center",hosp:"hospital",med:"medical",mem:"memorial",gen:"general",st:"saint",sto:"santo",sta:"santa",dr:"doctor",natl:"national",prov:"provincial",dist:"district"};
+  function facilityKey(c) {
+    if (c._fk !== undefined) return c._fk;
+    c._fk = "";
+    if (!c.n || /^(ambulance|blood|assist-local)$/.test(c._type || "")) return "";
+    var name = String(c.n).split(/\s*\(/)[0], parts = name.split(/\s*[-\u2013\u2014\/]\s*/);
+    if (parts.length > 1 && /hospital|medical cent|medical ctr|infirmary|health cent|polyclinic/i.test(parts[0]) &&
+        /unit|renal|dialysis|kidney|bite|abtc|tb|dots|treatment|wellness|clinic|section|department|ward|pharmacy|botika|laboratory/i.test(parts.slice(1).join(" "))) name = parts[0];
+    var n = fold(name).split(" ").map(function(w) { return FK_ABBR[w] || w; }).join(" ")
+      .replace(/^the /, "").replace(/(?: (?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc|opc))+$/, "")
+      .replace(/ (?:renal care|dialysis|hemodialysis|kidney) (?:unit|center|section|department)$/, "").trim();
+    if (n.length < 12 || n.split(" ").length < 2 || /^(barangay|brgy|bhs|bhc|purok|sitio) /.test(n) ||
+        /^(rural health unit|city health office|municipal health office|main health center|health center|botika ng barangay)( [ivx0-9]+)?$/.test(n)) return "";
+    var city = fold(c.c || c.m || "").replace(/^(city|municipality) of /, "").replace(/ city$/, "").trim();
+    if (!city) return "";
+    return (c._fk = n + "|" + city);
+  }
+  function pinRank(c) { return isPrecise(c) ? 4 : c.q === "street" ? 3 : c.q === "barangay" ? 2 : 1; }
+  function nearEnough(a, b) {
+    if (!located(a) || !located(b)) return true;
+    var dy = (a.y - b.y) * 111, dx = (a.x - b.x) * 111 * Math.cos(a.y * Math.PI / 180);
+    return dx * dx + dy * dy <= 25;
+  }
   function mergeServices() {
     searchNarrow = null;
     var identities = {}, merged = [];
     EVERY.forEach(function(c) {
       var key = c.facility_id || (/^(hospitals|laboratories|blood|ambulance)$/.test(c._type) ? c.id : c._pending ? c.id : c.ukey || serviceKey(c));
       if (c.ukey_ambiguous && !c.facility_id) key = c.id;
-      var old = identities[c.f] || identities[key];
+      var fk = facilityKey(c), old = identities[c.f] || identities[key];
+      if (!old && fk && identities["F|" + fk] && nearEnough(identities["F|" + fk], c)) old = identities["F|" + fk];
       if (old && !c.facility_id && !c.f && !c.zf && old.s && c.s && fold(old.s) !== fold(c.s)) { key += "|" + fold(c.s); old = identities[key]; }
       if (!old && c.zf) old = identities[c.zf];
       if (old) {
@@ -98,11 +125,12 @@
         old._optional = (old._optional || []).concat([c].concat(c._optional || [])).filter(function(record,i,rows) { return record.id !== old.id && rows.findIndex(function(v) { return v.id === record.id; }) === i; });
         old._services = Array.from(new Set(services(old).concat(services(c))));
         old._h = (old._h || hay(old)) + " " + (c._h || hay(c));
-        if (!(old._type === "hospitals" && c.facility_id === old.id) && located(c) && (!located(old) || isPrecise(c) && !isPrecise(old) || isPrecise(c) === isPrecise(old) && c.id < (old._coordinateId || old.id))) { old.x = c.x; old.y = c.y; old.q = c.q; old.pr = c.pr; old._coordinateId = c.id; }
+        if (!(old._type === "hospitals" && c.facility_id === old.id) && located(c) && (!located(old) || pinRank(c) > pinRank(old) || pinRank(c) === pinRank(old) && c.id < (old._coordinateId || old.id))) { old.x = c.x; old.y = c.y; old.q = c.q; old.pr = c.pr; old._coordinateId = c.id; }
         old.record_ids = Object.assign({}, old.record_ids || {}, c.record_ids || {});
         old.zp = Array.from(new Set((old.zp || []).concat(c.zp || [])));
         identities[c.id] = old; BYID[c.id] = old;
-      } else { c._services = services(c); identities[key] = c; identities[c.id] = c; merged.push(c); }
+        if (fk && !identities["F|" + fk]) identities["F|" + fk] = old;
+      } else { c._services = services(c); identities[key] = c; identities[c.id] = c; if (fk && !identities["F|" + fk]) identities["F|" + fk] = c; merged.push(c); }
     });
     EVERY = merged;
   }

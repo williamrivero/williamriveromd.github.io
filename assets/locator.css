@@ -1776,3 +1776,9 @@ html[data-theme~=dark] .lc-protip-x:hover,html[data-theme~=dark] .lc-protip-btn:
 #lc-app .lc-panel-header :is(.lc-facility-header>.lc-favorite,.lc-panel-close){width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid var(--lc-edge,var(--border));border-radius:12px;font-size:calc(22px * var(--lc-type-scale,1));line-height:1}
 #lc-app .lc-panel-header .lc-facility-header>.lc-favorite[aria-pressed="true"]{border:2px solid currentColor}
 #lc-app:fullscreen .lc-expanded-dialog .lc-panel-header .lc-facility-header>.lc-favorite,#lc-app.lc-touch-fullscreen .lc-expanded-dialog .lc-panel-header .lc-facility-header>.lc-favorite{top:var(--lc-fullscreen-clearance)}
+
+/* Open-palm + kidney mark beside the map title (Dec 7 2026, Dr. Rivero) */
+#lc-app .lc-map-brand{display:inline-flex;align-items:center;gap:.32em}
+#lc-app .lc-map-brand .lc-brand-mark{width:1.2em;height:1.2em;flex:none;color:#008C82}
+html[data-theme~="dark"] #lc-app .lc-map-brand .lc-brand-mark{color:#5fd0c4}
+html[data-shade="epaper"] #lc-app .lc-map-brand .lc-brand-mark{color:currentColor}
