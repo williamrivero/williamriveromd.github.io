@@ -499,10 +499,11 @@ def page(data):
 </form>
 
 <section class="rxc-out" id="rxc-out" aria-live="polite" aria-label="Rx Check result"><p class="rxc-empty">Add kidney function and at least one drug to see the check.</p></section>
-<p class="rxc-actions no-print"><button type="button" class="rxc-btn" id="rxc-print">Print or save summary</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-copy">Copy summary text</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-clear">Clear all</button></p>
+<p class="rxc-actions no-print"><button type="button" class="rxc-btn" id="rxc-send" aria-expanded="false" aria-controls="rxc-sendbox">Send to Med Scheduler</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-print">Print or save summary</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-copy">Copy summary text</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-clear">Clear all</button></p>
+<section class="rxc-send no-print" id="rxc-sendbox" aria-labelledby="rxc-send-h" hidden></section>
 
-<section class="rxc-limits" id="rxc-limits" aria-labelledby="rxc-limits-h">
-<h2 id="rxc-limits-h">Limits and responsibilities</h2>
+<details class="rxc-limits" id="rxc-limits">
+<summary><h2 id="rxc-limits-h">Limits and responsibilities</h2> <span class="rxc-limits-s">10 points, including what Beta means</span></summary>
 <p class="rxc-betadef" id="rxc-beta"><span class="rxc-beta">Beta</span> <strong>What Beta means.</strong> Rx Check is new and still being tested in everyday practice. Its coverage is growing, its wording and features may change, and some results may be incomplete or wrong. Treat every result as a prompt to check, not a final answer, and confirm it against the prescribing information. Tell us what you find through <a href="/review">Feedback</a>; the tag comes off once the checks have held up in use.</p>
 <ol>
 <li><strong>For health professionals.</strong> Rx Check supports a prescriber's decision. Patients and families should not start, stop or change a medicine because of this page; ask the doctor or pharmacist.</li>
@@ -516,7 +517,7 @@ def page(data):
 <li><strong>Not a regulated device and not sponsored.</strong> Rx Check has not been evaluated by the Philippine FDA or any other regulator as a medical device. No company sponsors or reviews it.</li>
 <li><strong>Printouts and copies.</strong> A printed or copied summary is a snapshot of the inputs at that moment; the person who uses it is responsible for checking it is still current and for keeping patient details private.</li>
 </ol>
-</section>
+</details>
 
 <section class="rxc-about" id="rxc-about" aria-labelledby="rxc-about-h">
 <h2 id="rxc-about-h">Which number to use: eGFR or CrCl</h2>

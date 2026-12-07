@@ -887,6 +887,14 @@ function build(){var R=routine(),out=$('ms-out');
 $('ms-build').addEventListener('click',build);
 load().then(function(){restoreRoutine();paintHD();
   var u=new URL(location.href);(u.searchParams.get('d')||'').split(',').filter(Boolean).forEach(function(s){addMed(s);});paintList();
+  /* hand-over from Rx Check (sessionStorage, read once): the doses the prescriber confirmed there */
+  var hx=null;try{hx=JSON.parse(sessionStorage.getItem('rcm-ms-handoff')||'null');sessionStorage.removeItem('rcm-ms-handoff');}catch(e){}
+  if(hx&&hx.v===1&&Date.now()-hx.t<36e5&&hx.rx&&hx.rx.length){
+    if(hx.dx==='hd'){var hr=root.querySelector('input[name=ms-dx][value=hd]');if(hr){hr.checked=true;paintHD();}}
+    MEDS=[];var ok=[],left=[];hx.rx.forEach(function(it){var l=String(it.l||'').replace(/;/g,',');if(validSlug(it.s)&&BY[it.s]&&addMed(it.s,sig(l))){ok.push(nm(it.s));if(it.n)MEDS.forEach(function(m){if(m.s===it.s)m.note=(m.note?m.note+'; ':'')+String(it.n).slice(0,200);});}else left.push(l);});
+    paintList();if(left.length)$('dd-ix-ta').value=left.join('\n');
+    $('dd-ix-pmsg').textContent='From Rx Check: added '+ok.length+' medicine'+(ok.length===1?'':'s')+' with the doses you confirmed there. Check each dose and frequency, then build the schedule.'+(left.length?' Not added (in the box above): '+left.join('; ')+'.':'');
+    var mh=$('dd-ms-m-h');if(mh)setTimeout(function(){mh.scrollIntoView({block:'start'});},50);}
 }).catch(function(){$('ms-out').innerHTML='<p class="dd-note">The scheduler could not load its data. Check the connection, or open the Drug Index app once while online.</p>';});
 })();
 

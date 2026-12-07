@@ -40,7 +40,7 @@
   /* ───────── tool ───────── */
   var root = $('rxc'); if (!root) { hero(); return; }
   hero();
-  var DATA = null, BY = {}, IDX = null, IX = null, IXP = null, MAP = null, RX = [], CUR = [], DOSE = {}, HERB = [], SUP = null, SUPBY = {}, HB = {};
+  var DATA = null, BY = {}, IDX = null, IX = null, IXP = null, MAP = null, RX = [], CUR = [], DOSE = {}, DEC = {}, ADJ = {}, IXD = {}, HERB = [], SUP = null, SUPBY = {}, HB = {};
   function dataMap() { if (!MAP) MAP = fetch('/drugs/data-v.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); return MAP; }
   function getData(name) { return dataMap().then(function (m) { return fetch(m[name] || name); }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   fetch(root.getAttribute('data-src')).then(function (r) { return r.json(); }).then(function (j) {
@@ -138,15 +138,24 @@
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-add')) { addRx(b.getAttribute('data-add')); }
-    else if (b.hasAttribute('data-rmrx')) { var s = b.getAttribute('data-rmrx'); RX.splice(RX.indexOf(s), 1); delete DOSE[s]; update(); }
+    else if (b.hasAttribute('data-rmrx')) { var s = b.getAttribute('data-rmrx'); RX.splice(RX.indexOf(s), 1); delete DOSE[s]; delete DEC[s]; delete ADJ[s]; update(); }
     else if (b.hasAttribute('data-rmcur')) { var c = b.getAttribute('data-rmcur'); CUR.splice(CUR.indexOf(c), 1); update(); }
     else if (b.hasAttribute('data-rmherb')) { var hh = b.getAttribute('data-rmherb'); HERB.splice(HERB.indexOf(hh), 1); update(); }
   });
   root.addEventListener('input', function (e) {
     if (e.target.matches('.rxc-dose')) { DOSE[e.target.getAttribute('data-s')] = e.target.value; paintOut(); return; }
+    if (e.target.matches('.rxc-adjin')) { ADJ[e.target.getAttribute('data-s')] = e.target.value; return; }
     if (e.target.closest('#rxc-form')) update();
   });
-  root.addEventListener('change', function (e) { if (e.target.closest('#rxc-form') && !e.target.matches('.rxc-dose')) update(); });
+  root.addEventListener('change', function (e) {
+    if (e.target.matches('.rxc-decx')) { var s = e.target.getAttribute('data-s'), k = e.target.value; DEC[s] = e.target.checked ? k : undefined; if (!DEC[s]) delete DEC[s];
+      paintOut(); var f = root.querySelector(DEC[s] === 'adjust' ? '.rxc-adjin[data-s="' + s + '"]' : '.rxc-decx[data-s="' + s + '"][value="' + k + '"]'); if (f) f.focus({ preventScroll: true }); return; }
+    if (e.target.matches('.rxc-adjin')) { paintOut(); return; }
+    if (e.target.matches('.rxc-ixx')) { var kk = e.target.getAttribute('data-k'), val = e.target.value, prev = IXD[kk];
+      if (prev && prev.indexOf('stop:') === 0 && DEC[prev.slice(5)] === 'stop') delete DEC[prev.slice(5)];
+      if (e.target.checked) { IXD[kk] = val; if (val.indexOf('stop:') === 0) DEC[val.slice(5)] = 'stop'; } else delete IXD[kk];
+      paintOut(); var f2 = root.querySelector('.rxc-ixx[data-k="' + kk + '"][value="' + val + '"]'); if (f2) f2.focus({ preventScroll: true }); return; }
+    if (e.target.closest('#rxc-form') && !e.target.matches('.rxc-dose')) update(); });
 
   /* kidney function */
   function num(id) { var v = parseFloat(($(id) || {}).value); return isFinite(v) ? v : null; }
@@ -256,7 +265,7 @@
   }
   function cls(s, c) { return !!(IX && IX.g && IX.g[s] && (IX.g[s].c || []).indexOf(c) >= 0); }
 
-  var LAST = null;
+  var LAST = null; var SENDV = {};
   function update() {
     var k = kidney(); paintKf(k); var lf = liver(); paintLf(lf); if (lf.any && !HEP) loadHep();
     var m = (root.querySelector('input[name=rxc-mod]:checked') || {}).value || 'none';
@@ -360,6 +369,51 @@
     return '<dl class="rxc-adj">' + A.map(function (a) { return '<dt>' + esc(a[0]) + '</dt>' + a[1].map(function (x) { return '<dd>' + esc(x[0]).replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>') + (x[1] ? '<span class="rxc-why"><b>Why:</b> ' + esc(x[1]) + '</span>' : '') + '</dd>'; }).join(''); }).join('') + '</dl>';
   }
 
+  /* Decisions on each finding (Dr. Rivero, Dec 7 2026: "When there is a finding, add check boxes for adjustment choices or
+     discontinuation if need be"). One choice per medicine; the prescriber's, recorded on the page only, and carried into the
+     summary text, the print and the Med Scheduler hand-over. */
+  var DECN = { adjust: 'Adjust the dose', keep: 'Keep the intended dose', stop: 'Stop (discontinue)' };
+  var CLEANDOSE = /^\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|units?|IU)\s+(?:once daily|twice daily|daily|q\s?(?:6|8|12|24)h|every (?:6|8|12|24) hours)$/i;
+  function decHtml(s, cls, sh, nix) {
+    if (cls === 'l-none' && !nix) return '';
+    var order = cls === 'l-avoid' ? ['stop', 'adjust', 'keep'] : ['adjust', 'keep', 'stop'], lab = { adjust: 'Adjust the dose', keep: cls === 'l-avoid' ? 'Keep (my decision)' : cls === 'l-none' ? 'Keep, and monitor' : 'Keep the intended dose', stop: 'Stop (discontinue)' };
+    var d = DEC[s], h = '<fieldset class="rxc-dec no-print-empty' + (d ? ' has-dec' : '') + '"><legend>Your decision</legend><div class="rxc-decb">' + order.map(function (k) {
+      return '<label class="rxc-decc rxc-dec-' + k + '"><input type="checkbox" class="rxc-decx" data-s="' + esc(s) + '" value="' + k + '"' + (d === k ? ' checked' : '') + '> ' + lab[k] + '</label>'; }).join('') + '</div>';
+    if (d === 'adjust') { var pre = ADJ[s] != null ? ADJ[s] : (sh && CLEANDOSE.test(sh.trim()) ? sh.trim() : ''); ADJ[s] = pre;
+      h += '<label class="rxc-decd"><span>Adjusted dose and frequency</span><input type="text" class="rxc-adjin" data-s="' + esc(s) + '" value="' + esc(pre) + '" placeholder="Type the dose you chose, e.g. 250 mg q12h"></label>'; }
+    return h + '</fieldset>';
+  }
+  /* Interaction choices (Dr. Rivero, Dec 7 2026: "if the medications can be separated by intake, then there should be a
+     checkbox also for what to do about the interaction"). One choice per pair, shared by both medicines' cards.
+     "Separate the doses" is offered only when the label row or the label spacing rules talk about timing. */
+  var SEPRE = /separat|apart|stagger|\b\d+\s*(?:to\s*\d+\s*)?hours?\s+(?:before|after)|(?:before|after) (?:taking|administration|the dose)/i;
+  function ixKey(a, b) { return [a, b].sort().join('|'); }
+  function sepHint(a, b, r) {
+    var out = '';
+    [[a, b], [b, a]].forEach(function (p) { ((DATA.sep || {})[p[0]] || []).forEach(function (x) { var pn = name(p[1]).toLowerCase().split(/[ (]/)[0]; if (!out && x[0].toLowerCase().indexOf(pn) >= 0) { var q = []; if (x[1]) q.push(hrs(x[1]) + ' before'); if (x[2]) q.push(hrs(x[2]) + ' after'); out = 'Take ' + name(p[0]) + ' at least ' + q.join(' or ') + ' ' + name(p[1]) + ' (US label spacing rule).'; } }); });
+    if (!out && r && SEPRE.test((r[3] || '') + ' ' + (r[4] || ''))) out = 'Space the doses as the label says: ' + clip(r[4] || r[3], 200);
+    return out;
+  }
+  function ixDec(s, o, r) {
+    var k = ixKey(s, o), cur = IXD[k] || (DEC[o] === 'stop' ? 'stop:' + o : DEC[s] === 'stop' ? 'stop:' + s : ''), sh = sepHint(s, o, r), opts = [];
+    if (sh) opts.push(['sep', 'Separate the doses']);
+    opts.push(['mon', 'Keep both and monitor'], ['stop:' + o, 'Stop ' + name(o)], ['stop:' + s, 'Stop ' + name(s)]);
+    return '<div class="rxc-ixdec" role="group" aria-label="Your decision on ' + esc(name(s)) + ' with ' + esc(name(o)) + '">' + opts.map(function (x) {
+      return '<label class="rxc-decc"><input type="checkbox" class="rxc-ixx" data-k="' + esc(k) + '" value="' + esc(x[0]) + '"' + (cur === x[0] ? ' checked' : '') + '> ' + esc(x[1]) + '</label>'; }).join('') +
+      (cur === 'sep' && sh.indexOf('Space the doses') !== 0 ? '<p class="rxc-ixsep">' + esc(sh) + '</p>' : '') + '</div>';
+  }
+  function sepNotes() {
+    var N = {};
+    Object.keys(IXD).forEach(function (k) { if (IXD[k] !== 'sep') return; var p = k.split('|'), h = sepHint(p[0], p[1], null) || ('Keep apart from the other medicine, as the label says');
+      (N[p[0]] = N[p[0]] || []).push('Separate from ' + name(p[1])); (N[p[1]] = N[p[1]] || []).push('Separate from ' + name(p[0])); });
+    return N;
+  }
+  function adjRx() {
+    return RX.concat(CUR).filter(function (s, i, a) { return a.indexOf(s) === i; }).map(function (s) {
+      var dk = DEC[s], x = SENDV[s] || {}, flagged = x.lv && x.lv[1] !== 'l-none';
+      return { s: s, dk: dk, dose: dk === 'adjust' ? (ADJ[s] || '').trim() : DOSE[s] || '', undec: !dk && flagged };
+    });
+  }
   function paintOut() {
     var out = $('rxc-out'); if (!DATA || !LAST) return;
     var k = LAST.k, m = LAST.m, dial = m === 'hd' || m === 'pd' || m === 'crrt', hasKf = dial || k.egfr != null || k.crcl != null;
@@ -387,10 +441,10 @@
     // Action list (Dr. Rivero, Dec 7 2026: "the report seems too overwhelming"; chose "Action list first, details folded"):
     // one line per item, most urgent first; reasons and every adjustment fold open on tap.
     var ORD = { 'l-avoid': 0, 'l-adjust': 1, 'l-nr': 2, 'l-nodata': 2, 'l-none': 3 };
-    function actItem(lv, nm, sub, line, A, id, nix) {
+    function actItem(lv, nm, sub, line, A, id, nix, dec) {
       var heads = []; A.forEach(function (a) { if (heads.indexOf(a[0]) < 0) heads.push(a[0]); });
       return { o: ORD[lv[1]] != null ? ORD[lv[1]] : 2, h: '<li class="rxc-act-i ' + lv[1] + '"><div class="rxc-act-h"><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span> <strong>' + nm + '</strong>' + (sub ? ' <small>' + sub + '</small>' : '') +
-        '</div>' + (line ? '<p class="rxc-act-do">' + esc(line) + '</p>' : '') + (nix || '') +
+        '</div>' + (line ? '<p class="rxc-act-do">' + esc(line) + '</p>' : '') + (nix || '') + (dec || '') +
         (A.length ? '<details class="rxc-act-more"><summary>Why, and all adjustments <small>' + heads.map(esc).join(' · ') + '</small></summary>' + adjHtml(A) + '<p class="rxc-links"><a href="#' + esc(id) + '">Full details</a></p></details>' : '') + '</li>' };
     }
     all.forEach(function (s) {
@@ -404,10 +458,11 @@
       var pseen = {}, mine = hits.filter(function (x) { if (x.a !== s && x.b !== s) return false; var o = x.a === s ? x.b : x.a; if (pseen[o]) return false; return (pseen[o] = 1); }), ixall = hits.filter(function (x) { return x.a === s || x.b === s; }).length, ixh = '';
       if (mine.length) ixh = '<ul class="rxc-act-ixl">' + mine.slice(0, 3).map(function (x) { var r = IX.rows[x.i], g = GR[r[1]] || GR.adjust;
         var pn = name(x.a === s ? x.b : x.a), cl = r[2] && /\band other\b/i.test(r[2]) && r[2].toLowerCase().indexOf(pn.toLowerCase().split(/[ (]/)[0]) < 0 ? ' <small>(matched as “' + esc(r[2]) + '” in the ' + esc(name(r[0])) + ' label)</small>' : '';
-        return '<li><span class="rxc-g ' + g[1] + '">' + g[0] + '</span> with <strong>' + esc(pn) + '</strong>' + cl + ': ' + esc(r[4] || r[3]) + '</li>'; }).join('') +
+        return '<li><span class="rxc-g ' + g[1] + '">' + g[0] + '</span> with <strong>' + esc(pn) + '</strong>' + cl + ': ' + esc(r[4] || r[3]) + ixDec(s, x.a === s ? x.b : x.a, r) + '</li>'; }).join('') +
         (ixall > Math.min(mine.length, 3) ? '<li class="rxc-act-ixm"><a href="#rxc-ix">See all ' + ixall + ' interactions for ' + esc(name(s)) + '</a></li>' : '') + '</ul>';
-      ACT.push(actItem(lv, esc(name(s)), (DOSE[s] ? esc(DOSE[s]) : '') + (cur ? (DOSE[s] ? ' · ' : '') + 'current medicine' : ''), sh, A, 'rxc-d-' + s, ixh));
+      ACT.push(actItem(lv, esc(name(s)), (DOSE[s] ? esc(DOSE[s]) : '') + (cur ? (DOSE[s] ? ' · ' : '') + 'current medicine' : ''), sh, A, 'rxc-d-' + s, ixh, decHtml(s, lv[1], sh, mine.length)));
       txt.push('', name(s) + (DOSE[s] ? ' (intended: ' + DOSE[s] + ')' : '') + (cur ? ' [current]' : '') + ': ' + lv[0].toUpperCase() + (v ? ' [' + v.where + ']' : ''));
+      if (DEC[s]) txt.push('  Prescriber decision: ' + DECN[DEC[s]] + (DEC[s] === 'adjust' && ADJ[s] ? ': ' + ADJ[s] : ''));
       A.forEach(function (a) { a[1].forEach(function (x) { txt.push('  ' + a[0] + ': ' + x[0].replace(/[\u0001\u0002]/g, '') + (x[1] ? ' (Why: ' + x[1] + ')' : '')); }); });
     });
     HERB.forEach(function (it) {
@@ -424,6 +479,7 @@
       ACT.push(actItem(lv, esc(nm), it.charAt(0) === 'h' ? 'herb or remedy' : 'supplement', lv[1] === 'l-adjust' ? sh : hrec + ' ' + sh, [['Why', [[hwhy, '']]]], 'rxc-h-' + it.replace(':', '-'), 0));
       txt.push('- ' + nm + ' [' + (it.charAt(0) === 'h' ? 'herb' : 'supplement') + ']: ' + lv[0].toUpperCase() + ' — ' + sh);
     });
+    SENDV = V;
     ACT.forEach(function (x, i) { x.i = i; });
     ACT.sort(function (a, b) { return (a.o - b.o) || (a.i - b.i); });
     var cO = [0, 0, 0, 0]; ACT.forEach(function (x) { cO[x.o]++; });
@@ -432,7 +488,19 @@
     var bi = hits.length ? hits.length + ' interaction' + (hits.length > 1 ? 's' : '') + ' (' + ['Contraindicated', 'Avoid', 'Adjust or monitor', 'Minor'].filter(function (g) { return gC[g]; }).map(function (g) { return gC[g] + ' ' + g.toLowerCase(); }).join(', ') + ')' : (all.length > 1 && IX && IX.g ? 'no listed interactions' : '');
     h += '<p class="rxc-bl"><strong>Bottom line:</strong> ' + ACT.length + ' item' + (ACT.length > 1 ? 's' : '') + ': ' + esc(bl) + (bi ? '; ' + esc(bi) : '') + '.</p>';
     txt.splice(2, 0, 'Bottom line: ' + ACT.length + ' items: ' + bl + (bi ? '; ' + bi : '') + '.');
-    h += '<ol class="rxc-act">' + ACT.map(function (x) { return x.h; }).join('') + '</ol></div>';
+    h += '<ol class="rxc-act">' + ACT.map(function (x) { return x.h; }).join('') + '</ol>';
+    var AP = adjRx();
+    if (AP.some(function (r) { return r.dk; }) || Object.keys(IXD).length) {
+      h += '<div class="rxc-arx"><h3>Adjusted prescription <small>from your decisions</small></h3><ul>' + AP.map(function (r) {
+        return '<li class="' + (r.dk === 'stop' ? 'rxc-arx-stop' : '') + '"><strong>' + esc(name(r.s)) + '</strong> ' + (r.dk === 'stop' ? '<em>stopped</em>' : esc(r.dose || (r.dk === 'adjust' ? 'adjusted dose not typed yet' : r.undec ? 'no decision yet' : ''))) + (r.dk === 'adjust' ? ' <small>(adjusted)</small>' : '') + '</li>'; }).join('') + '</ul>' +
+        '<p class="no-print"><button type="button" class="rxc-btn" data-send-now="1">Send this to the Med Scheduler</button></p></div>';
+      var IXL = Object.keys(IXD).filter(function (k) { var p = k.split('|'); return all.indexOf(p[0]) >= 0 && all.indexOf(p[1]) >= 0; }).map(function (k) { var p = k.split('|'), v2 = IXD[k];
+        return name(p[0]) + ' + ' + name(p[1]) + ': ' + (v2 === 'sep' ? 'separate the doses' : v2 === 'mon' ? 'keep both and monitor' : 'stop ' + name(v2.slice(5))); });
+      if (IXL.length) h = h.replace(/(<\/ul>)(<p class="no-print"><button type="button" class="rxc-btn" data-send-now)(?![\s\S]*data-send-now)/, '$1<p class="rxc-arx-ix"><strong>Interactions:</strong> ' + IXL.map(esc).join('; ') + '</p>$2');
+      txt.push('', 'Adjusted prescription:'); AP.forEach(function (r) { txt.push('- ' + name(r.s) + ': ' + (r.dk === 'stop' ? 'STOPPED' : (r.dose || (r.undec ? '(no decision yet)' : '')) + (r.dk === 'adjust' ? ' (adjusted)' : ''))); });
+      if (IXL.length) txt.push('Interactions: ' + IXL.join('; '));
+    }
+    h += '</div>';
 
     /* setting-wide alerts */
     var al = [];
@@ -641,19 +709,88 @@
   $('dd-ix-parse').addEventListener('click', readRx);
   Array.prototype.forEach.call(document.querySelectorAll('.rxc-sample'), function (b) {
     b.addEventListener('click', function () {
-      RX = []; CUR = []; DOSE = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = SAMPLES[b.getAttribute('data-sample')] || ''; $('ms-import-status').textContent = '';
+      RX = []; CUR = []; DOSE = {}; DEC = {}; ADJ = {}; IXD = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = SAMPLES[b.getAttribute('data-sample')] || ''; $('ms-import-status').textContent = '';
       Array.prototype.forEach.call(document.querySelectorAll('.rxc-direct'), function (d) { d.open = false; });
       update(); readRx();
     });
   });
 
+
+  /* Send to the Med Scheduler (Dr. Rivero, Dec 7 2026: "a button to forward meds to med scheduler", "the adjusted one").
+     The prescriber confirms the dose to schedule for each medicine; an "Adjust" medicine needs the adjusted dose typed in,
+     because the reviewed kidney text is often a range or depends on the indication, and Rx Check never picks one.
+     Handed over through this tab's sessionStorage (read once and deleted by the Med Scheduler), never in the URL. */
+  function sendRows() {
+    return RX.concat(CUR).filter(function (s, i, a) { return a.indexOf(s) === i; }).map(function (s) {
+      var x = SENDV[s] || {}, lv = x.lv || LV2.nr, v = x.v, cls = lv[1], intended = DOSE[s] || '', pre = intended, rec = '';
+      if (cls === 'l-adjust') { pre = x.sh && CLEANDOSE.test(x.sh.trim()) ? x.sh.trim() : ''; rec = 'Rx Check' + (v && v.where ? ' (' + v.where + ')' : '') + ': ' + (x.sh || '') + (intended ? ' · intended: ' + intended : ''); }
+      else if (cls === 'l-avoid') rec = 'Rx Check: Avoid. ' + (x.sh || '');
+      else if (cls === 'l-none') rec = 'Usual dose' + (x.sh ? ': ' + x.sh : '');
+      else rec = x.sh || 'Not reviewed for kidney dosing; check the label text in the summary.';
+      var dk = DEC[s];
+      if (dk === 'adjust') { pre = ADJ[s] || pre; }
+      else if (dk === 'keep') { pre = intended; }
+      var need = dk === 'adjust' || (!dk && cls === 'l-adjust');
+      if (dk) rec = 'Your decision: ' + DECN[dk] + '. ' + rec;
+      return { s: s, cls: cls, lv: lv, pre: pre, rec: rec, need: need, on: dk ? dk !== 'stop' : cls !== 'l-avoid', cur: CUR.indexOf(s) >= 0 };
+    });
+  }
+  function paintSend() {
+    var box = $('rxc-sendbox'), R = sendRows(), m = (LAST && LAST.m) || 'none';
+    if (!R.length) { box.innerHTML = '<h2 id="rxc-send-h">Send to the Med Scheduler</h2><p class="rxc-warn">Add at least one medicine first.</p>'; return; }
+    box.innerHTML = '<h2 id="rxc-send-h">Send to the Med Scheduler</h2>' +
+      '<p class="rxc-hint">Confirm the dose and frequency to schedule for each medicine. Where Rx Check says <strong>Adjust</strong>, type the adjusted dose you chose from its recommendation: it does not choose within a range or by indication. Medicines you chose to stop, and medicines to avoid with no decision, are left out unless you tick them. Herbs and supplements are not sent.</p>' +
+      '<ul class="rxc-sl">' + R.map(function (r, i) {
+        return '<li class="rxc-sli ' + r.cls + '"><label class="rxc-slc"><input type="checkbox" data-si="' + i + '"' + (r.on ? ' checked' : '') + '> <span class="rxc-tl ' + r.cls + '">' + r.lv[0] + '</span> <strong>' + esc(name(r.s)) + '</strong>' + (r.cur ? ' <small>current medicine</small>' : '') + '</label>' +
+          '<label class="rxc-sld"><span>' + (r.need ? 'Adjusted dose and frequency to schedule' : 'Dose and frequency to schedule') + '</span><input type="text" class="rxc-slin" data-si="' + i + '" value="' + esc(r.pre) + '" placeholder="' + (r.need ? 'Required, e.g. 250 mg q12h' : 'e.g. 50 mg 1 tab OD') + '"' + (r.need ? ' aria-required="true"' : '') + '></label>' +
+          '<p class="rxc-slr">' + esc(r.rec) + '</p></li>';
+      }).join('') + '</ul>' +
+      '<p class="rxc-hint">' + (m === 'hd' ? 'Dialysis setting carried over: hemodialysis (set the days and session times in the Med Scheduler).' : m === 'pd' || m === 'crrt' ? 'The Med Scheduler plans around hemodialysis sessions only; set the routine there.' : 'No dialysis.') + ' The list stays in this browser tab; nothing is uploaded.</p>' +
+      '<p class="rxc-actions"><button type="button" class="rxc-btn" id="rxc-send-go">Open in the Med Scheduler</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-send-x">Cancel</button></p><div id="rxc-send-msg" role="alert"></div>';
+    box._rows = R;
+  }
+  function sendNow() {
+    var AP = adjRx(), out = [];
+    if (!AP.length || AP.some(function (r) { return r.undec || (r.dk === 'adjust' && !r.dose); })) return false;
+    var SN = sepNotes();
+    AP.forEach(function (r) { if (r.dk !== 'stop') out.push({ s: r.s, l: name(r.s) + (r.dose ? ' ' + r.dose.replace(/[;\n]+/g, ', ') : ''), n: (SN[r.s] || []).join('; ') }); });
+    if (!out.length) return false;
+    try { sessionStorage.setItem('rcm-ms-handoff', JSON.stringify({ v: 1, t: Date.now(), from: 'rx-check', dx: LAST && LAST.m === 'hd' ? 'hd' : 'none', rx: out })); } catch (er) { return false; }
+    location.href = '/drugs/med-scheduler?from=rx-check'; return true;
+  }
+  root.addEventListener('click', function (e) { if (e.target.closest('[data-send-now]') && !sendNow()) $('rxc-send').click(); });
+  $('rxc-send').addEventListener('click', function () {
+    if ($('rxc-sendbox').hidden && sendNow()) return;
+    var box = $('rxc-sendbox'), open = box.hidden;
+    box.hidden = !open; this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { paintSend(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); var f = box.querySelector('.rxc-slin[aria-required]') || box.querySelector('.rxc-slin'); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 350); }
+  });
+  $('rxc-sendbox').addEventListener('click', function (e) {
+    var box = this, R = box._rows || [];
+    if (e.target.id === 'rxc-send-x') { box.hidden = true; $('rxc-send').setAttribute('aria-expanded', 'false'); $('rxc-send').focus(); return; }
+    if (e.target.id !== 'rxc-send-go') return;
+    var out = [], need = [];
+    R.forEach(function (r, i) {
+      if (!box.querySelector('input[type=checkbox][data-si="' + i + '"]').checked) return;
+      var inp = box.querySelector('.rxc-slin[data-si="' + i + '"]'), d = inp.value.replace(/[;\n]+/g, ', ').trim();
+      if (r.need && !d) { need.push(inp); return; }
+      out.push({ s: r.s, l: name(r.s) + (d ? ' ' + d : ''), n: (sepNotes()[r.s] || []).join('; ') });
+    });
+    var msg = $('rxc-send-msg');
+    if (need.length) { msg.innerHTML = '<p class="rxc-warn">Type the adjusted dose for ' + need.map(function (x) { return esc(name(R[+x.getAttribute('data-si')].s)); }).join(', ') + ', or untick ' + (need.length > 1 ? 'them' : 'it') + '.</p>'; need[0].focus(); return; }
+    if (!out.length) { msg.innerHTML = '<p class="rxc-warn">Tick at least one medicine to send.</p>'; return; }
+    try { sessionStorage.setItem('rcm-ms-handoff', JSON.stringify({ v: 1, t: Date.now(), from: 'rx-check', dx: LAST && LAST.m === 'hd' ? 'hd' : 'none', rx: out })); }
+    catch (er) { msg.innerHTML = '<p class="rxc-warn">This browser blocked the hand-over. Copy the summary text and paste it into the Med Scheduler instead.</p>'; return; }
+    location.href = '/drugs/med-scheduler?from=rx-check';
+  });
   $('rxc-print').addEventListener('click', function () { window.print(); });
+  window.addEventListener('beforeprint', function () { var l = $('rxc-limits'); if (l) l.open = true; });
   $('rxc-copy').addEventListener('click', function () {
     var b = this, t = $('rxc-out').getAttribute('data-text') || '';
     if (!t) return;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy summary text'; }, 1800); }, function () { window.prompt('Copy this summary', t); });
   });
-  $('rxc-clear').addEventListener('click', function () { RX = []; CUR = []; DOSE = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = ''; $('rxc-import-msg').innerHTML = ''; $('ms-import-status').textContent = ''; update(); $('rxc-scr').focus(); });
+  $('rxc-clear').addEventListener('click', function () { RX = []; CUR = []; DOSE = {}; DEC = {}; ADJ = {}; IXD = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = ''; $('rxc-import-msg').innerHTML = ''; $('ms-import-status').textContent = ''; update(); $('rxc-scr').focus(); });
   /* a drug can be preloaded from a link: /drugs/rx-check?d=metformin,apixaban (drug names only, never patient data) */
   try { var q = new URLSearchParams(location.search).get('d'); if (q) { var pre = q.split(',').filter(function (s) { return /^[a-z0-9-]+$/.test(s); }); var iv = setInterval(function () { if (DATA) { clearInterval(iv); loadIdx().then(function () { pre.forEach(function (s) { if (BY[s] || idxBy[s]) addRx(s); }); }); } }, 50); setTimeout(function () { clearInterval(iv); }, 8000); } } catch (e) { }
 })();
