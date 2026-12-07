@@ -403,7 +403,8 @@
       // its interactions with the rest of the list, under its kidney dose (Dr. Rivero, Dec 7 2026: "the renal clearance and then the interactions together")
       var pseen = {}, mine = hits.filter(function (x) { if (x.a !== s && x.b !== s) return false; var o = x.a === s ? x.b : x.a; if (pseen[o]) return false; return (pseen[o] = 1); }), ixall = hits.filter(function (x) { return x.a === s || x.b === s; }).length, ixh = '';
       if (mine.length) ixh = '<ul class="rxc-act-ixl">' + mine.slice(0, 3).map(function (x) { var r = IX.rows[x.i], g = GR[r[1]] || GR.adjust;
-        return '<li><span class="rxc-g ' + g[1] + '">' + g[0] + '</span> with <strong>' + esc(name(x.a === s ? x.b : x.a)) + '</strong>: ' + esc(r[4] || r[3]) + '</li>'; }).join('') +
+        var pn = name(x.a === s ? x.b : x.a), cl = r[2] && /\band other\b/i.test(r[2]) && r[2].toLowerCase().indexOf(pn.toLowerCase().split(/[ (]/)[0]) < 0 ? ' <small>(matched as “' + esc(r[2]) + '” in the ' + esc(name(r[0])) + ' label)</small>' : '';
+        return '<li><span class="rxc-g ' + g[1] + '">' + g[0] + '</span> with <strong>' + esc(pn) + '</strong>' + cl + ': ' + esc(r[4] || r[3]) + '</li>'; }).join('') +
         (ixall > Math.min(mine.length, 3) ? '<li class="rxc-act-ixm"><a href="#rxc-ix">See all ' + ixall + ' interactions for ' + esc(name(s)) + '</a></li>' : '') + '</ul>';
       ACT.push(actItem(lv, esc(name(s)), (DOSE[s] ? esc(DOSE[s]) : '') + (cur ? (DOSE[s] ? ' · ' : '') + 'current medicine' : ''), sh, A, 'rxc-d-' + s, ixh));
       txt.push('', name(s) + (DOSE[s] ? ' (intended: ' + DOSE[s] + ')' : '') + (cur ? ' [current]' : '') + ': ' + lv[0].toUpperCase() + (v ? ' [' + v.where + ']' : ''));
