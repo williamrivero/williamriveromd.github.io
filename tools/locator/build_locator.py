@@ -188,7 +188,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
     # Reported facility pins (Dec 7 2026): one exact pin and one card for every listing of a facility.
     pins_path = REPO / "data/locator/facility-pins.json"
     if pins_path.exists():
-        cfg["pins"] = [{k: p[k] for k in ("group", "ids", "x", "y", "label", "checked")} for p in json.loads(pins_path.read_text())]
+        cfg["pins"] = [{k: p[k] for k in ("group", "ids", "x", "y", "label", "checked") if k in p} for p in json.loads(pins_path.read_text())]
     cfg["populationScript"] = "/assets/" + fingerprint(ASSETS / "locator-population.js", True)[0]
     cfg["driveScript"] = "/assets/" + fingerprint(ASSETS / "locator-drive.js", True)[0]
     places = places_config()

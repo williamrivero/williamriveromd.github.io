@@ -96,10 +96,12 @@
         /unit|renal|dialysis|kidney|bite|abtc|tb|dots|treatment|wellness|clinic|section|department|ward|pharmacy|botika|laboratory/i.test(parts.slice(1).join(" "))) name = parts[0];
     var n = fold(name).split(" ").map(function(w) { return FK_ABBR[w] || w; }).join(" ")
       .replace(/^the /, "").replace(/(?: (?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc|opc))+$/, "")
-      .replace(/ (?:renal care|dialysis|hemodialysis|kidney) (?:unit|center|section|department)$/, "").trim();
+      .replace(/ (?:renal care|dialysis|hemodialysis|kidney) (?:unit|center|section|department)$/, "")
+      // Service-desk suffixes name a part of the same facility (Dec 7 2026).
+      .replace(/ (?:animal bite (?:treatment )?(?:center|clinic)(?: abtc)?|abtc|konsulta(?: center)?|pharmacy|ppmd unit|tb dots(?: center)?|dots center)$/, "").trim();
     if (n.length < 12 || n.split(" ").length < 2 || /^(barangay|brgy|bhs|bhc|purok|sitio) /.test(n) ||
         /^(rural health unit|city health office|municipal health office|main health center|health center|botika ng barangay)( [ivx0-9]+)?$/.test(n)) return "";
-    var city = fold(c.c || c.m || "").replace(/^(city|municipality) of /, "").replace(/ city$/, "").trim();
+    var city = fold(String(c.c || c.m || "").split(",")[0]).replace(/^(city|municipality) of /, "").replace(/ city$/, "").trim();
     if (!city) return "";
     return (c._fk = n + "|" + city);
   }
@@ -115,7 +117,7 @@
   function applyPin(c) {
     var p = PINS[c.id];
     if (!p || c._pinned) return;
-    c.x = p.x; c.y = p.y; c.q = "building"; c.pr = "p"; c.source_kind = "reported"; c.label = p.label; c.checked = p.checked;
+    if (typeof p.x === "number") { c.x = p.x; c.y = p.y; c.q = "building"; c.pr = "p"; c.source_kind = "reported"; c.label = p.label; c.checked = p.checked; }
     c._fk = "pin|" + p.group; c._pinned = true;
   }
   function mergeServices() {
@@ -126,8 +128,13 @@
       var key = c.facility_id || (/^(hospitals|laboratories|blood|ambulance)$/.test(c._type) ? c.id : c._pending ? c.id : c.ukey || serviceKey(c));
       if (c.ukey_ambiguous && !c.facility_id) key = c.id;
       var fk = facilityKey(c), old = identities[c.f] || identities[key];
-      if (!old && fk && identities["F|" + fk] && nearEnough(identities["F|" + fk], c)) old = identities["F|" + fk];
-      if (old && !c.facility_id && !c.f && !c.zf && old.s && c.s && fold(old.s) !== fold(c.s)) { key += "|" + fold(c.s); old = identities[key]; }
+      if (!old && fk && identities["F|" + fk] && nearEnough(identities["F|" + fk], c)) {
+        old = identities["F|" + fk];
+        // Name matching joins different lists; two listings in the same list stay separate (chain branches) unless the street matches.
+        var base = function(r) { return (/^nhfr-/.test(r.id) ? "nhfr:" : "") + (r._type || (r.z ? "z" : "fdc")); }, mine = base(c);
+        if (!c._pinned && mine === "gamot" && !/hospital|medical|health|clinic|infirmary|cent(er|re)|doctors|rhu/i.test(c.n) && [old].concat(old._optional || []).some(function(r) { return base(r) === mine; }) && !(old.s && c.s && fold(old.s) === fold(c.s))) old = null;
+      }
+      if (old && !c._pinned && !c.facility_id && !c.f && !c.zf && old.s && c.s && fold(old.s) !== fold(c.s)) { key += "|" + fold(c.s); old = identities[key]; }
       if (!old && c.zf) old = identities[c.zf];
       if (old && c._pinned && old._pinned && c._type === "hospitals" && old._type !== "hospitals") {
         // A reported pin's card is led by the DOH hospital record (license, level, address, phones).
@@ -2397,7 +2404,10 @@
       syncSearchClear();
       clearTimeout(qT);
       if (state.hereLabel) { state.hereLabel = null; state.here = null; state.nearMode = false; }
-      qT = setTimeout(function () { state.q = el.q.value.trim(); loadIndexes(); if (state.selected) closeCard(); update(); }, 150);
+      // One letter matches thousands of listings and stalled phones (Dec 7 2026): search starts at two characters.
+      var typed = el.q.value.trim();
+      if (typed.length === 1) { if (state.q) { qT = setTimeout(function () { state.q = ""; update(); }, 250); } return; }
+      qT = setTimeout(function () { state.q = el.q.value.trim(); loadIndexes(); if (state.selected) closeCard(); update(); }, 250);
     });
     if (el.clearSearch) el.clearSearch.addEventListener("click", function() {
       clearTimeout(qT); qT = null;
