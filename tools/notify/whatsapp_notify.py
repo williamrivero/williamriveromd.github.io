@@ -329,6 +329,9 @@ def piper_voice_note(text: str) -> str | None:
             return None
     wav, ogg = "/tmp/rcm-alert.wav", "/tmp/rcm-alert.ogg"
     try:
+        if subprocess.run(["which", "ffmpeg"], capture_output=True).returncode != 0:
+            subprocess.run("sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg",
+                           shell=True, check=True, capture_output=True, timeout=300)
         subprocess.run([sys.executable, "-m", "piper", "-m", model, "-f", wav],
                        input=text.encode(), check=True, capture_output=True, timeout=180)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1",
