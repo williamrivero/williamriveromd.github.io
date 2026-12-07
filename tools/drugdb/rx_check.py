@@ -449,11 +449,11 @@ def page(data):
 <label>Ascites<select id="rxc-asc"><option value="">Choose</option><option value="1">None</option><option value="2">Mild (or controlled with diuretics)</option><option value="3">Moderate to severe</option></select></label>
 <label>Hepatic encephalopathy<select id="rxc-enc"><option value="">Choose</option><option value="1">None</option><option value="2">Grade 1–2 (or controlled with treatment)</option><option value="3">Grade 3–4</option></select></label>
 </div>
-<div class="rxc-grid">
+<div class="rxc-grid2">
 <label>SGPT (ALT), U/L<input id="rxc-alt" type="number" inputmode="decimal" min="0" placeholder="e.g. 85"></label>
-<label>SGPT upper limit of normal<input id="rxc-altu" type="number" inputmode="decimal" min="1" placeholder="your lab's value"></label>
+<label>SGPT upper limit of normal, U/L<input id="rxc-altu" type="number" inputmode="decimal" min="1" placeholder="your lab's value"></label>
 <label>SGOT (AST), U/L<input id="rxc-ast" type="number" inputmode="decimal" min="0" placeholder="e.g. 60"></label>
-<label>SGOT upper limit of normal<input id="rxc-astu" type="number" inputmode="decimal" min="1" placeholder="your lab's value"></label>
+<label>SGOT upper limit of normal, U/L<input id="rxc-astu" type="number" inputmode="decimal" min="1" placeholder="your lab's value"></label>
 </div>
 <details class="rxc-direct"><summary>For cancer drugs graded by NCI criteria (optional)</summary><div class="rxc-grid">
 <label>Bilirubin upper limit of normal<input id="rxc-biln" type="number" inputmode="decimal" min="0" step="0.1" placeholder="same unit as above"></label></div>

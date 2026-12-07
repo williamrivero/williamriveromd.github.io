@@ -279,7 +279,7 @@
   function paintLists() {
     function drugRow(s, cur) {
       return '<div class="rxc-rxi' + (cur ? ' is-cur' : '') + '"><span class="rxc-rxn">' + esc(name(s)) + '</span>' +
-        '<span class="rxc-seg" role="group" aria-label="' + esc(name(s)) + ': new or current"><button type="button" data-torx="' + esc(s) + '" aria-pressed="' + (cur ? 'false' : 'true') + '">New</button><button type="button" data-tocur="' + esc(s) + '" aria-pressed="' + (cur ? 'true' : 'false') + '">Current</button></span>' +
+        '<span class="rxc-nc" role="group" aria-label="' + esc(name(s)) + ': new or current"><button type="button" data-torx="' + esc(s) + '" aria-pressed="' + (cur ? 'false' : 'true') + '">New</button><button type="button" data-tocur="' + esc(s) + '" aria-pressed="' + (cur ? 'true' : 'false') + '">Current</button></span>' +
         '<label class="rxc-dl"><span class="dd-hidden">Dose and frequency for ' + esc(name(s)) + '</span>' +
         '<input class="rxc-dose" data-s="' + esc(s) + '" type="text" placeholder="Dose & frequency (optional)" value="' + esc(DOSE[s] || '') + '"></label>' +
         '<span class="rxc-revtag' + (BY[s] ? '' : ' nr') + '">' + (BY[s] ? 'kidney dose reviewed' : 'interactions only') + '</span>' +
