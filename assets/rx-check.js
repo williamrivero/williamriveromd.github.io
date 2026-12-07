@@ -40,20 +40,25 @@
   /* ───────── tool ───────── */
   var root = $('rxc'); if (!root) { hero(); return; }
   hero();
-  var DATA = null, BY = {}, IDX = null, IX = null, IXP = null, MAP = null, RX = [], CUR = [], DOSE = {};
+  var DATA = null, BY = {}, IDX = null, IX = null, IXP = null, MAP = null, RX = [], CUR = [], DOSE = {}, HERB = [], SUP = null, SUPBY = {}, HB = {};
   function dataMap() { if (!MAP) MAP = fetch('/drugs/data-v.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); return MAP; }
   function getData(name) { return dataMap().then(function (m) { return fetch(m[name] || name); }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   fetch(root.getAttribute('data-src')).then(function (r) { return r.json(); }).then(function (j) {
     DATA = j; j.drugs.forEach(function (d) { BY[d.s] = d; d.nn = nrm(d.n); });
+    (j.herbs || []).forEach(function (h) { HB[h.id] = h; h.akn = [h.n].concat(h.aka).map(nrm); });
     browse(); update();
   }).catch(function () { $('rxc-out').innerHTML = '<p class="rxc-empty">Rx Check data could not load. Check your connection and reload.</p>'; });
-  function loadIdx() { if (!IDX) IDX = getData('/drugs/search-index.json').then(function (j) { return j.filter(function (d) { return d && d.s; }).map(function (d) { d.nn = nrm(d.n); return d; }); }).catch(function () { return []; }); return IDX; }
+  function loadIdx() { if (!IDX) IDX = getData('/drugs/search-index.json').then(function (j) { return j.filter(function (d) { return d && d.s; }).map(function (d) { d.nn = nrm(d.n); idxBy[d.s] = d; return d; }); }).catch(function () { return []; }); return IDX; }
   function loadIX() {
     if (!IXP) IXP = getData('/drugs/interactions.json').then(function (j) {
       IX = j; IX.byOwner = {}; j.rows.forEach(function (r, i) { (IX.byOwner[r[0]] = IX.byOwner[r[0]] || []).push(i); }); update(); return j;
     }).catch(function () { IX = { failed: 1 }; update(); });
     return IXP;
   }
+  function loadSup() { if (!SUP) SUP = getData('/drugs/supplements/search-index.json').then(function (j) { return j.filter(function (d) { return d && d.s; }).map(function (d) { d.nn = nrm(d.n); SUPBY[d.s] = d; return d; }); }).catch(function () { return []; }); return SUP; }
+  /* herbs named in a text (a supplement's ingredient list), whole words only */
+  function herbsIn(text) { var t = ' ' + nrm(text) + ' ', out = []; (DATA.herbs || []).forEach(function (h) { if (h.akn.some(function (a) { return a && t.indexOf(' ' + a + ' ') >= 0; })) out.push(h); }); return out; }
+  function hName(it) { return it.charAt(0) === 'h' ? (HB[it.slice(2)] || {}).n || it : (SUPBY[it.slice(2)] || {}).n || it.slice(2).replace(/-/g, ' '); }
   function name(s) { if (BY[s]) return BY[s].n; if (IX && IX.g && IX.g[s] && IX.g[s].n) return IX.g[s].n; var e = idxBy[s]; return e ? e.n : s.replace(/-/g, ' '); }
   var idxBy = {};
 
@@ -71,42 +76,42 @@
     var act = -1;
     function results(v) {
       var t = nrm(v); if (t.length < 2) return Promise.resolve([]);
+      function sc1(x) { return x === t ? 100 : x.indexOf(t) === 0 ? 90 : (' ' + x).indexOf(' ' + t) >= 0 ? 70 : 0; }
+      function top(res) { res.sort(function (a, b) { return b.sc - a.sc; }); var out = [], k = {}; res.forEach(function (o) { var key = o.s + '|' + o.via; if (!k[key] && out.length < 8) { k[key] = 1; out.push(o); } }); return out; }
+      if (mode === 'herb') return loadSup().then(function (sup) {
+        var res = [];
+        (DATA.herbs || []).forEach(function (h) { var best = 0, via = ''; h.akn.forEach(function (a, i) { var x = sc1(a); if (x > best) { best = x; via = i ? h.aka[i - 1] : ''; } }); if (best) res.push({ s: 'h:' + h.id, lab: h.n, via: via, sc: best + 5, tag: 'herb or remedy' }); });
+        sup.forEach(function (d) { var x = sc1(d.nn); if (!x) return; var nt = DATA.snotes && DATA.snotes[d.s]; res.push({ s: 's:' + d.s, lab: d.n, via: '', sc: x - 2 - d.n.length / 100 + (nt ? 3 : 0), tag: 'registered supplement' + (nt ? ' · kidney note' : '') }); });
+        return top(res);
+      });
       return loadIdx().then(function (idx) {
         idx.forEach(function (d) { idxBy[d.s] = d; });
         var res = [], seen = {};
-        if (mode === 'rx') DATA && DATA.drugs.forEach(function (d) {
-          var sc = d.nn.indexOf(t) === 0 ? 100 : (' ' + d.nn).indexOf(' ' + t) >= 0 ? 70 : 0;
-          if (sc) { res.push({ s: d.s, lab: d.n, via: '', sc: sc + 1, ok: 1 }); seen[d.s] = 1; }
-        });
+        DATA && DATA.drugs.forEach(function (d) { var x = sc1(d.nn); if (x) { res.push({ s: d.s, lab: d.n, via: '', sc: x + 1, rev: 1 }); seen[d.s] = 1; } });
         idx.forEach(function (d) {
-          var sc = 0, via = '';
-          if (mode !== 'rx') { if (d.nn.indexOf(t) === 0) sc = 100; else if ((' ' + d.nn).indexOf(' ' + t) >= 0) sc = 70; }
-          (d.b || []).forEach(function (b) { var bn = nrm(b), s2 = bn === t ? 95 : bn.indexOf(t) === 0 ? 85 : 0; if (s2 > sc) { sc = s2; via = b; } });
-          if (mode === 'rx' && !via) return;
-          if (!sc || (seen[d.s] && !via)) return;
-          res.push({ s: d.s, lab: d.n, via: via, sc: sc - d.n.length / 100, ok: mode !== 'rx' || !!BY[d.s] });
+          var x = seen[d.s] ? 0 : sc1(d.nn), via = '';
+          (d.b || []).forEach(function (b) { var bx = sc1(nrm(b)) - 5; if (bx > x) { x = bx; via = b; } });
+          if (!x || (seen[d.s] && !via)) return;
+          res.push({ s: d.s, lab: d.n, via: via, sc: x - d.n.length / 100 + (BY[d.s] ? 1 : 0), rev: !!BY[d.s] });
         });
-        res.sort(function (a, b) { return (b.ok - a.ok) || (b.sc - a.sc); });
-        var out = [], k = {};
-        res.forEach(function (o) { var key = o.s + '|' + o.via; if (!k[key] && out.length < 8) { k[key] = 1; out.push(o); } });
-        return out;
+        return top(res);
       });
     }
     function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); act = -1; }
     function paint() {
       results(input.value).then(function (m) {
-        if (!m.length) { list.innerHTML = nrm(input.value).length >= 2 && mode === 'rx' ? '<li class="rxc-none">Not in Rx Check yet. Check the <a href="/drugs/">Drug Index</a> monograph.</li>' : ''; list.hidden = !list.innerHTML; input.setAttribute('aria-expanded', list.hidden ? 'false' : 'true'); return; }
+        if (!m.length) { list.innerHTML = nrm(input.value).length >= 2 ? '<li class="rxc-none">' + (mode === 'herb' ? 'Not found. Try another name, or the main ingredient.' : 'Not in the Drug Index. Check the spelling or try the generic name.') + '</li>' : ''; list.hidden = !list.innerHTML; input.setAttribute('aria-expanded', list.hidden ? 'false' : 'true'); return; }
         list.innerHTML = m.map(function (o, i) {
-          return '<li role="option" id="' + list.id + '-o' + i + '" aria-selected="false" data-s="' + esc(o.s) + '"' + (o.ok ? '' : ' aria-disabled="true" class="rxc-off"') + '>' +
+          return '<li role="option" id="' + list.id + '-o' + i + '" aria-selected="false" data-s="' + esc(o.s) + '">' +
             (o.via ? '<strong>' + esc(o.via) + '</strong> <span>→ ' + esc(o.lab) + '</span>' : '<strong>' + esc(o.lab) + '</strong>') +
-            (o.ok ? '' : ' <em>not covered yet</em>') + '</li>';
+            (o.tag ? ' <em>' + esc(o.tag) + '</em>' : o.rev ? ' <em class="rxc-revt">kidney dose reviewed</em>' : '') + '</li>';
         }).join('');
         list.hidden = false; input.setAttribute('aria-expanded', 'true'); act = -1;
       });
     }
     function pick(li) {
       if (!li || li.getAttribute('aria-disabled')) return;
-      var s = li.getAttribute('data-s'); if (mode === 'rx') addRx(s); else addCur(s);
+      var s = li.getAttribute('data-s'); if (mode === 'rx') addRx(s); else if (mode === 'herb') addHerb(s); else addCur(s);
       input.value = ''; close(); input.focus();
     }
     input.addEventListener('input', paint);
@@ -125,14 +130,17 @@
   }
   combo($('rxc-q'), $('rxc-sug'), 'rx');
   combo($('rxc-cq'), $('rxc-csug'), 'cur');
+  combo($('rxc-hq'), $('rxc-hsug'), 'herb');
 
-  function addRx(s) { if (!BY[s] || RX.indexOf(s) >= 0) return; RX.push(s); if (CUR.indexOf(s) >= 0) CUR.splice(CUR.indexOf(s), 1); loadIX(); update(); }
+  function addHerb(s) { if (HERB.indexOf(s) >= 0) return; HERB.push(s); loadIX(); update(); }
+  function addRx(s) { if (RX.indexOf(s) >= 0) return; RX.push(s); if (CUR.indexOf(s) >= 0) CUR.splice(CUR.indexOf(s), 1); loadIX(); update(); }
   function addCur(s) { if (CUR.indexOf(s) >= 0 || RX.indexOf(s) >= 0) return; CUR.push(s); loadIX(); update(); }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-add')) { addRx(b.getAttribute('data-add')); }
     else if (b.hasAttribute('data-rmrx')) { var s = b.getAttribute('data-rmrx'); RX.splice(RX.indexOf(s), 1); delete DOSE[s]; update(); }
     else if (b.hasAttribute('data-rmcur')) { var c = b.getAttribute('data-rmcur'); CUR.splice(CUR.indexOf(c), 1); update(); }
+    else if (b.hasAttribute('data-rmherb')) { var hh = b.getAttribute('data-rmherb'); HERB.splice(HERB.indexOf(hh), 1); update(); }
   });
   root.addEventListener('input', function (e) {
     if (e.target.matches('.rxc-dose')) { DOSE[e.target.getAttribute('data-s')] = e.target.value; paintOut(); return; }
@@ -225,29 +233,133 @@
     $('rxc-rx').innerHTML = RX.map(function (s) {
       return '<div class="rxc-rxi"><span class="rxc-rxn">' + esc(name(s)) + '</span><label class="rxc-dl"><span class="dd-hidden">Intended dose and frequency for ' + esc(name(s)) + '</span>' +
         '<input class="rxc-dose" data-s="' + esc(s) + '" type="text" placeholder="Intended dose & frequency (optional)" value="' + esc(DOSE[s] || '') + '"></label>' +
+        '<span class="rxc-revtag' + (BY[s] ? '' : ' nr') + '">' + (BY[s] ? 'kidney dose reviewed' : 'interactions only') + '</span>' +
         '<button type="button" class="rxc-x" data-rmrx="' + esc(s) + '" aria-label="Remove ' + esc(name(s)) + '">✕</button></div>';
     }).join('');
+    $('rxc-herb').innerHTML = HERB.map(function (s) { return '<span class="rxc-chip">' + esc(hName(s)) + '<button type="button" class="rxc-x" data-rmherb="' + esc(s) + '" aria-label="Remove ' + esc(hName(s)) + '">✕</button></span>'; }).join('');
     $('rxc-cur').innerHTML = CUR.map(function (s) { return '<span class="rxc-chip">' + esc(name(s)) + '<button type="button" class="rxc-x" data-rmcur="' + esc(s) + '" aria-label="Remove ' + esc(name(s)) + '">✕</button></span>'; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#rxc-browse [data-add]'), function (b) { var on = RX.indexOf(b.getAttribute('data-add')) >= 0; b.disabled = on; b.textContent = (on ? '✓ ' : '+ ') + name(b.getAttribute('data-add')); });
   }
 
+  var LV2 = { nr: ['Not reviewed', 'l-nr'], kf: ['Needs kidney function', 'l-nodata'], sup: ['Check', 'l-nr'] };
+  var RANK = { avoid: 4, adjust: 3, nodata: 2, none: 1 };
+  /* herbs in effect: chosen herbs plus herbs found in a chosen supplement's ingredients */
+  function herbsInEffect() {
+    var out = [], at = {};
+    function put(h, from) { if (!at[h.id]) { at[h.id] = { h: h, from: [] }; out.push(at[h.id]); } if (from && at[h.id].from.indexOf(from) < 0) at[h.id].from.push(from); }
+    HERB.forEach(function (it) {
+      if (it.charAt(0) === 'h') { if (HB[it.slice(2)]) put(HB[it.slice(2)], ''); }
+      else { var d = SUPBY[it.slice(2)]; if (d) herbsIn((d.i || []).join(' | ') + ' | ' + d.n).forEach(function (h) { put(h, d.n); }); }
+    });
+    return out;
+  }
+  function herbMeds(rule, all) {
+    return all.filter(function (s) {
+      var g = (IX && IX.g && IX.g[s]) || {}, ing = (g.m || []).concat([s]);
+      return (rule.cls || []).some(function (c) { return (g.c || []).indexOf(c) >= 0; }) || (rule.drugs || []).some(function (x) { return ing.indexOf(x) >= 0; });
+    });
+  }
+  function srcList(list) { return '<ol>' + list.map(function (x) { return '<li>' + esc(x.c) + (x.u ? ' <a href="' + esc(x.u) + '" rel="noopener"' + (/^https?:/.test(x.u) ? ' target="_blank"' : '') + '>Link</a>' : '') + '</li>'; }).join('') + '</ol>'; }
+  function nxLine(s) {
+    if (!(IX && IX.nx && IX.nx[s])) return '';
+    return '<dt>Kidney injury warning</dt><dd>' + IX.nx[s].map(function (x) { var mm = (DATA.nxm || {})[x]; return '<strong>' + esc(mm ? mm[0] : (IX.nxl || {})[x] || x) + '.</strong> ' + esc(mm ? mm[1] : ''); }).join('<br>') + ' (<a href="/drugs/' + esc(s) + '#kidney-injury">US label quote</a>)</dd>';
+  }
+
+  var LBL = null, LBLP = null;
+  function loadLbl() { if (!LBLP) LBLP = fetch(root.getAttribute('data-labels')).then(function (r) { return r.json(); }).then(function (j) { LBL = j; paintOut(); }).catch(function () { LBL = {}; }); return LBLP; }
+  function firstSent(t) { var m2 = String(t || '').match(/^.*?[.!?](\s|$)/); return (m2 ? m2[0] : String(t || '')).trim(); }
+  function clip(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t; }
+  var MEAL = { before: 'before meals', 'with': 'with meals', after: 'after meals', empty: 'on an empty stomach', between: 'between meals' };
+  var TOD = { bedtime: 'at bedtime', morning: 'in the morning' };
+  var DURRE = /[^.]*\b(?:for (?:up to |at least |a maximum of )?\d+(?:\s*(?:to|–|-)\s*\d+)?\s*(?:days?|weeks?|months?)|duration|maximum (?:of )?\d+\s*(?:days|weeks|doses)|course|single dose|do not exceed \d+\s*(?:days|weeks))[^.]*\./i;
+  function hrs(n) { return n === 1 ? '1 hour' : n + ' hours'; }
+  /* recommended adjustments for one medicine: [[heading, [[recommendation, reason], ...]], ...] */
+  function adjOf(s, v, k, m, hasKf, hits) {
+    var d = BY[s], T = (DATA.timing || {})[s] || {}, A = [], dose = [], tim = [], dur = [], mon = [];
+    var basisTxt = v && v.basis ? ' Used ' + (v.basis === 'crcl' ? 'CrCl ' : 'eGFR ') + r0(v.val) + (v.fb ? ' because the label\'s own measure was not available' : ', the measure this label doses by') + '.' : '';
+    if (d) {
+      if (!hasKf) dose.push(['Add kidney function (or choose a dialysis setting) to see the reviewed dose.', '']);
+      else if (v) dose.push([v.where + ': ' + v.t, clip(d.sum, 420) + basisTxt]);
+      if (m === 'none' && d.hd && v && v.l !== 'none') dose.push(['If dialysis starts: ' + d.hd.sh + '.', 'From the reviewed hemodialysis entry.']);
+    } else {
+      var L = LBL && LBL[s];
+      if (!LBL) dose.push(['Loading the US label kidney text…', '']);
+      else if (L) dose.push(['No physician-reviewed adjustment in Rx Check. The US label (' + (L.b || 'label') + ') says: “' + clip(L.t, 600) + '”', 'Verbatim from the renal impairment section of the US label; check it against the full prescribing information.']);
+      else dose.push(['No reviewed kidney dosing in Rx Check, and no kidney section in the US label on file.', 'Check the kidney dosing section of the monograph and the full prescribing information.']);
+    }
+    var why = T.quote ? 'US label' + (T.brand ? ' (' + T.brand + ')' : '') + ': “' + clip(T.quote, 260) + '”' : '';
+    if (T.meal || T.tod) tim.push(['Take ' + [MEAL[T.meal] || T.meal, TOD[T.tod] || T.tod].filter(Boolean).join(', ') + '.', T.practice ? 'Practice default: ' + T.practice : why]);
+    if (T.note) tim.push([T.note, why]);
+    if (T.ev) tim.push([firstSent(T.ev), 'Evidence: ' + T.ev.replace(firstSent(T.ev), '').trim() + ' ' + (T.evc || []).join(' ')]);
+    if (T.hd && (m === 'hd' || m === 'pd')) tim.push([T.hd === 'after' ? 'On dialysis days, give the dose after the session.' : T.hd === 'unit' ? 'Given in the dialysis unit.' : 'Timing around dialysis does not matter.', d && d.hd ? 'Reviewed hemodialysis entry: “' + clip(d.hd.t, 240) + '”' : why]);
+    if (d && m === 'hd' && d.hd && /after (?:each |the )?(?:hemo)?dialysis|post[- ]?(?:hd|dialysis)/i.test(d.hd.t) && !(T.hd)) tim.push(['On dialysis days, give the dose after the session.', 'Reviewed hemodialysis entry: “' + clip(d.hd.t, 220) + '”']);
+    ((DATA.sep || {})[s] || []).forEach(function (x) { var p2 = []; if (x[1]) p2.push(hrs(x[1]) + ' before'); if (x[2]) p2.push(hrs(x[2]) + ' after'); tim.push(['Keep apart from ' + x[0].toLowerCase() + ': take it at least ' + p2.join(' or ') + '.', 'US label spacing rule (absorption).']); });
+    if (!tim.length) tim.push(['No specific meal, time-of-day or dialysis timing in the label rules on file.', '']);
+    var dsrc = (v ? v.t : '') + ' ' + (d && m === 'hd' && d.hd ? d.hd.t : ''), dm = dsrc.match(DURRE);
+    if (!d && LBL && LBL[s]) dm = LBL[s].t.match(DURRE);
+    if (dm) dur.push([dm[0].trim(), d ? 'From the reviewed kidney dosing.' : 'From the US label.']);
+    else dur.push(['Per indication; ' + (d ? 'the reviewed kidney dosing sets no kidney-specific limit.' : 'no kidney-specific limit found in the label text on file.'), '']);
+    if (d && d.mon) mon.push([d.mon, 'From the reviewed kidney dosing.']);
+    (IX && IX.nx && IX.nx[s] || []).forEach(function (x) { var mm = (DATA.nxm || {})[x]; if (mm) mon.push([mm[1], 'The US label warns of ' + mm[0].toLowerCase() + '.']); });
+    var kh = hits.filter(function (x) { return (x.a === s || x.b === s) && (x.ren || x.g >= 3); }).slice(0, 4);
+    kh.forEach(function (x) { var r = IX.rows[x.i]; mon.push([r[4], 'Interaction with ' + name(x.a === s ? x.b : x.a) + ': ' + r[3]]); });
+    if (!mon.length) mon.push(['No kidney-specific monitoring in the data on file.', '']);
+    A.push(['Dose and frequency', dose], ['Timing and scheduling', tim], ['Duration', dur], ['Monitoring', mon]);
+    return A;
+  }
+  function adjHtml(A) {
+    return '<dl class="rxc-adj">' + A.map(function (a) { return '<dt>' + esc(a[0]) + '</dt>' + a[1].map(function (x) { return '<dd>' + esc(x[0]) + (x[1] ? '<span class="rxc-why"><b>Why:</b> ' + esc(x[1]) + '</span>' : '') + '</dd>'; }).join(''); }).join('') + '</dl>';
+  }
+
   function paintOut() {
     var out = $('rxc-out'); if (!DATA || !LAST) return;
-    var k = LAST.k, m = LAST.m, dial = m === 'hd' || m === 'pd' || m === 'crrt';
-    if (!RX.length) { out.innerHTML = '<p class="rxc-empty">Add at least one drug to prescribe' + (dial || k.egfr != null || k.crcl != null ? '' : ', and kidney function,') + ' to see the check.</p>'; return; }
-    if (!dial && k.egfr == null && k.crcl == null) { out.innerHTML = '<p class="rxc-empty">Add kidney function (creatinine, age, sex and weight, or a typed eGFR or CrCl), or choose a dialysis setting, to see the check.</p>'; return; }
+    var k = LAST.k, m = LAST.m, dial = m === 'hd' || m === 'pd' || m === 'crrt', hasKf = dial || k.egfr != null || k.crcl != null;
+    var all = RX.concat(CUR), HE = herbsInEffect();
+    if (!all.length && !HERB.length) { out.innerHTML = '<p class="rxc-empty">Add kidney function and at least one medicine, herb or supplement to see the check.</p>'; return; }
     var h = '', txt = [];
     var setting = m === 'none' ? 'No dialysis' : m === 'tx' ? 'Kidney transplant' : MODN[m];
     var kfLine = (k.egfr != null ? 'eGFR ' + r0(k.egfr) + ' mL/min/1.73 m²' : '') + (k.crcl != null ? (k.egfr != null ? ' · ' : '') + 'CrCl ' + r0(k.crcl) + ' mL/min' : '');
-    h += '<div class="rxc-sum"><h2>Rx Check summary</h2><p>' + esc(setting) + (kfLine && !dial ? ' · ' + esc(kfLine) : '') + (LAST.aki ? ' · <strong>AKI / changing creatinine</strong>' : '') + (LAST.kp != null ? ' · K⁺ ' + LAST.kp + ' mmol/L' : '') +
+    h += '<div class="rxc-sum"><h2>Rx Check summary: recommended adjustments</h2><p>' + esc(setting) + (kfLine && !dial ? ' · ' + esc(kfLine) : '') + (LAST.aki ? ' · <strong>AKI / changing creatinine</strong>' : '') + (LAST.kp != null ? ' · K⁺ ' + LAST.kp + ' mmol/L' : '') +
       ' · <span class="rxc-date">' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '</span></p>';
+    if (!hasKf) h += '<p class="rxc-warn">Add kidney function (creatinine, age, sex and weight, or a typed eGFR or CrCl), or choose a dialysis setting, to see the reviewed kidney doses. Interactions are checked below.</p>';
     txt.push('Rx Check summary (renalcarematters.com/drugs/rx-check)', setting + (kfLine && !dial ? ' | ' + kfLine : '') + (LAST.aki ? ' | AKI / changing creatinine' : '') + (LAST.kp != null ? ' | K+ ' + LAST.kp : ''));
-    var rows = '';
-    RX.forEach(function (s) { var d = BY[s], v = verdict(d, k, m); var lv = v ? LV[v.l] : LV.nodata;
-      rows += '<tr><th scope="row"><a href="#rxc-d-' + esc(s) + '">' + esc(d.n) + '</a>' + (DOSE[s] ? '<small>' + esc(DOSE[s]) + '</small>' : '') + '</th><td><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span></td><td>' + esc(v ? v.sh : '') + '</td></tr>';
-      txt.push('- ' + d.n + (DOSE[s] ? ' (' + DOSE[s] + ')' : '') + ': ' + lv[0].toUpperCase() + (v ? ' — ' + v.sh + ' [' + v.where + ']' : ''));
+    var NIX = {}, hits = [];
+    if (IX && IX.g && all.length > 1) {
+      var seen = {};
+      for (var i = 0; i < all.length; i++) for (var j = i + 1; j < all.length; j++) {
+        rowHits(all[i], all[j]).concat(rowHits(all[j], all[i])).forEach(function (x) { var r = IX.rows[x.i], key = r[0] + '|' + r[2] + '|' + r[3] + '|' + [x.a, x.b].sort().join(); if (seen[key]) return; seen[key] = 1; hits.push(x); });
+      }
+      hits.forEach(function (x) { var r = IX.rows[x.i]; x.ren = (r[6] || []).some(function (c) { return RENALCLS.indexOf(c) >= 0; }) || RENALTXT.test(r[3] + ' ' + r[4]) || (m === 'tx' && (x.a === 'tacrolimus' || x.b === 'tacrolimus')); x.g = (GR[r[1]] || GR.adjust)[2]; NIX[x.a] = (NIX[x.a] || 0) + 1; NIX[x.b] = (NIX[x.b] || 0) + 1; });
+      hits.sort(function (a, b) { return (b.ren - a.ren) || (b.g - a.g); });
+    }
+    if (all.some(function (s) { return !BY[s]; }) && !LBL) loadLbl();
+    var rows = '', V = {};
+    all.forEach(function (s) {
+      var d = BY[s], v = d && hasKf ? verdict(d, k, m) : null, lv, sh;
+      if (!d) { lv = LV2.nr; sh = 'No reviewed kidney dosing in Rx Check; check the monograph'; }
+      else if (!hasKf) { lv = LV2.kf; sh = 'Add kidney function to see the reviewed dose'; }
+      else { lv = v ? LV[v.l] : LV.nodata; sh = v ? v.sh : ''; }
+      V[s] = { v: v, lv: lv, sh: sh };
+      var cur = CUR.indexOf(s) >= 0, A = adjOf(s, v, k, m, hasKf, hits);
+      rows += '<tr><th scope="row"><a href="#rxc-d-' + esc(s) + '">' + esc(name(s)) + '</a>' + (DOSE[s] ? '<small>Intended: ' + esc(DOSE[s]) + '</small>' : '') + (cur ? '<small>Current medicine</small>' : '') + '</th><td><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span><small class="rxc-sh">' + esc(sh) + '</small></td><td>' + adjHtml(A) + '</td></tr>';
+      txt.push('', name(s) + (DOSE[s] ? ' (intended: ' + DOSE[s] + ')' : '') + (cur ? ' [current]' : '') + ': ' + lv[0].toUpperCase() + (v ? ' [' + v.where + ']' : ''));
+      A.forEach(function (a) { a[1].forEach(function (x) { txt.push('  ' + a[0] + ': ' + x[0] + (x[1] ? ' (Why: ' + x[1] + ')' : '')); }); });
     });
-    h += '<table class="rxc-sumt"><thead><tr><th scope="col">Drug</th><th scope="col">Result</th><th scope="col">Reviewed kidney dosing</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    HERB.forEach(function (it) {
+      var lv, sh, nm = hName(it);
+      if (it.charAt(0) === 'h') { var hb = HB[it.slice(2)]; lv = LV[hb.l]; sh = hb.sh; }
+      else {
+        var sl = it.slice(2), d = SUPBY[sl], hs = d ? herbsIn((d.i || []).join(' | ') + ' | ' + d.n) : [], worst = null;
+        hs.forEach(function (x) { if (!worst || RANK[x.l] > RANK[worst.l]) worst = x; });
+        if (worst) { lv = LV[worst.l]; sh = 'Contains ' + hs.map(function (x) { return x.n; }).join(', ') + ': ' + worst.sh; }
+        else { lv = LV2.sup; sh = DATA.snotes[sl] ? 'Reviewed kidney note below' : 'No reviewed kidney note; check the ingredients'; }
+      }
+      var hwhy = it.charAt(0) === 'h' ? firstSent(HB[it.slice(2)].t) : sh;
+      var hrec = lv[1] === 'l-avoid' ? 'Ask the patient to stop it.' : lv[1] === 'l-adjust' ? 'Use with caution; avoid large or prolonged intake.' : 'No reviewed kidney recommendation; check the ingredients.';
+      rows += '<tr><th scope="row"><a href="#rxc-h-' + esc(it.replace(':', '-')) + '">' + esc(nm) + '</a><small>' + (it.charAt(0) === 'h' ? 'Herb or remedy' : 'Supplement') + '</small></th><td><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span><small class="rxc-sh">' + esc(sh) + '</small></td><td>' + adjHtml([['Recommendation', [[hrec, hwhy]]]]) + '</td></tr>';
+      txt.push('- ' + nm + ' [' + (it.charAt(0) === 'h' ? 'herb' : 'supplement') + ']: ' + lv[0].toUpperCase() + ' — ' + sh);
+    });
+    h += '<table class="rxc-sumt"><thead><tr><th scope="col">Medicine</th><th scope="col">Result</th><th scope="col">Recommended adjustments, with the reason for each</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 
     /* setting-wide alerts */
     var al = [];
@@ -259,51 +371,89 @@
     if (al.length) h += '<ul class="rxc-alerts">' + al.join('') + '</ul>';
 
     /* combination checks */
-    var all = RX.concat(CUR), ck = [];
+    var ck = [], cktxt = [];
+    var avoidH = HE.filter(function (x) { return x.h.l === 'avoid'; });
+    if (avoidH.length) { ck.push('<li class="rxc-a-warn"><strong>Herbs to avoid in kidney disease:</strong> ' + avoidH.map(function (x) { return esc(x.h.n) + (x.from.length ? ' <small>(in ' + x.from.map(esc).join(', ') + ')</small>' : ''); }).join('; ') + '. See <a href="#rxc-herbs">Herbs and supplements</a>.</li>'); cktxt.push('Herbs to avoid: ' + avoidH.map(function (x) { return x.h.n; }).join(', ')); }
     if (IX && IX.g) {
-      var kr = all.filter(function (s) { return cls(s, 'kraise'); });
-      if (kr.length > 1 || (kr.length && LAST.kp != null)) ck.push('<li class="rxc-a-k"><strong>Potassium:</strong> ' + kr.length + ' medicine' + (kr.length > 1 ? 's' : '') + ' that raise potassium (' + kr.map(name).map(esc).join(', ') + ')' + (LAST.kp != null ? ', with serum potassium ' + esc(LAST.kp) + ' mmol/L' : '') + '. See the graded interactions and each drug\'s monitoring below.</li>');
+      var kr = all.filter(function (s) { return cls(s, 'kraise'); }), krn = kr.map(name).concat(HE.filter(function (x) { return x.h.k; }).map(function (x) { return x.h.n; }));
+      if (krn.length > 1 || (krn.length && LAST.kp != null)) { ck.push('<li class="rxc-a-k"><strong>Potassium:</strong> ' + krn.length + (krn.length > 1 ? ' items that raise' : ' item that raises') + ' potassium (' + krn.map(esc).join(', ') + ')' + (LAST.kp != null ? ', with serum potassium ' + esc(LAST.kp) + ' mmol/L' : '') + '. See the graded interactions and each drug\'s monitoring below.</li>'); cktxt.push('Potassium-raising: ' + krn.join(', ')); }
       var ns = all.filter(function (s) { return cls(s, 'nsaid'); }), ra = all.filter(function (s) { return cls(s, 'ace') || cls(s, 'arb'); }), di = all.filter(function (s) { return cls(s, 'diuretic'); });
-      if (ns.length && ra.length && di.length) ck.push('<li class="rxc-a-warn"><strong>"Triple whammy":</strong> an NSAID (' + ns.map(name).map(esc).join(', ') + '), an ACE inhibitor or ARB (' + ra.map(name).map(esc).join(', ') + ') and a diuretic (' + di.map(name).map(esc).join(', ') + ') together.</li>');
+      if (ns.length && ra.length && di.length) { ck.push('<li class="rxc-a-warn"><strong>"Triple whammy":</strong> an NSAID (' + ns.map(name).map(esc).join(', ') + '), an ACE inhibitor or ARB (' + ra.map(name).map(esc).join(', ') + ') and a diuretic (' + di.map(name).map(esc).join(', ') + ') together.</li>'); cktxt.push('Triple whammy: ' + ns.concat(ra, di).map(name).join(', ')); }
+      var ain = all.filter(function (s) { return IX.nx && (IX.nx[s] || []).indexOf('ain') >= 0; });
+      if (ain.length > 1) { ck.push('<li class="rxc-a-warn"><strong>Interstitial nephritis:</strong> ' + ain.length + ' medicines whose US labels warn of acute interstitial nephritis (' + ain.map(name).map(esc).join(', ') + '). ' + esc(((DATA.nxm || {}).ain || ['', ''])[1]) + ' With several started together, any of them can be the cause.</li>'); cktxt.push('Interstitial nephritis warnings: ' + ain.map(name).join(', ')); }
       var nx = all.filter(function (s) { return IX.nx && IX.nx[s]; });
-      if (nx.length > 1) ck.push('<li><strong>' + nx.length + ' medicines with a kidney injury warning:</strong> ' + nx.map(function (s) { return esc(name(s)) + ' <small>(' + IX.nx[s].map(function (x) { return esc((IX.nxl || {})[x] || x); }).join(', ') + ')</small>'; }).join('; ') + '. Monitor serum creatinine.</li>');
+      if (nx.length > 1) { ck.push('<li><strong>' + nx.length + ' medicines with a kidney injury warning:</strong> ' + nx.map(function (s) { return esc(name(s)) + ' <small>(' + IX.nx[s].map(function (x) { return esc((IX.nxl || {})[x] || x); }).join(', ') + ')</small>'; }).join('; ') + '. Monitor serum creatinine.</li>'); cktxt.push('Kidney injury warnings: ' + nx.map(name).join(', ')); }
       var dup = {}; all.forEach(function (s) { ((IX.g[s] || {}).m || []).forEach(function (x) { (dup[x] = dup[x] || []).push(s); }); });
-      Object.keys(dup).forEach(function (x) { if (dup[x].length > 1) ck.push('<li><strong>Same ingredient twice:</strong> ' + esc(x.replace(/-/g, ' ')) + ' (' + dup[x].map(name).map(esc).join(', ') + '). Check the total daily dose.</li>'); });
+      Object.keys(dup).forEach(function (x) { if (dup[x].length > 1) { ck.push('<li><strong>Same ingredient twice:</strong> ' + esc(x.replace(/-/g, ' ')) + ' (' + dup[x].map(name).map(esc).join(', ') + '). Check the total daily dose.</li>'); cktxt.push('Same ingredient twice: ' + x.replace(/-/g, ' ')); } });
+      HE.forEach(function (x) { (x.h.ix || []).forEach(function (r) { var md = herbMeds(r, all); if (md.length) { ck.push('<li class="rxc-a-warn"><strong>' + esc(x.h.n) + ' with ' + md.map(name).map(esc).join(', ') + ':</strong> ' + esc(r.t) + '</li>'); cktxt.push(x.h.n + ' + ' + md.map(name).join(', ') + ': ' + r.t); } }); });
     }
-    if (ck.length) h += '<section class="rxc-card rxc-combo"><h2>Kidney-relevant combinations</h2><ul>' + ck.join('') + '</ul></section>';
+    if (ck.length) { h += '<section class="rxc-card rxc-combo"><h2>Kidney-relevant combinations</h2><ul>' + ck.join('') + '</ul></section>'; txt.push('', 'Kidney-relevant combinations:'); cktxt.forEach(function (t) { txt.push('- ' + t); }); }
 
-    /* per-drug cards */
-    RX.forEach(function (s) {
-      var d = BY[s], v = verdict(d, k, m), lv = v ? LV[v.l] : LV.nodata;
-      h += '<article class="rxc-drug ' + lv[1] + '" id="rxc-d-' + esc(s) + '"><header><span class="rxc-light" aria-hidden="true"><i></i><i></i><i></i></span><div><h3>' + esc(d.n) + (DOSE[s] ? ' <small>' + esc(DOSE[s]) + '</small>' : '') + '</h3>' +
-        '<p><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span> ' + esc(v ? v.sh : '') + '</p></div></header>';
+    /* every interaction across the whole list */
+    if (IX && IX.g && all.length > 1) {
+      var cnt = {}; hits.forEach(function (x) { var g = (GR[IX.rows[x.i][1]] || GR.adjust)[0]; cnt[g] = (cnt[g] || 0) + 1; });
+      h += '<section class="rxc-card rxc-ixall" id="rxc-ix"><h2>All interactions in this list' + (hits.length ? ' (' + hits.length + ')' : '') + '</h2>';
+      if (hits.length) {
+        h += '<p class="rxc-hint">' + ['Contraindicated', 'Avoid', 'Adjust or monitor', 'Minor'].filter(function (g) { return cnt[g]; }).map(function (g) { return cnt[g] + ' ' + g.toLowerCase(); }).join(' · ') + '. Kidney-relevant interactions first, then by grade. Every pair on the list was checked.</p><ul>' + hits.map(function (x) {
+          var r = IX.rows[x.i], g = GR[r[1]] || GR.adjust;
+          return '<li><span class="rxc-g ' + g[1] + '">' + g[0] + '</span>' + (x.ren ? ' <span class="rxc-kid">kidney-relevant</span>' : '') + ' <strong>' + esc(name(x.a)) + ' + ' + esc(name(x.b)) + '</strong>: ' + esc(r[3]) + ' <em>' + esc(r[4]) + '</em> <small>From the <a href="/drugs/' + esc(r[0]) + '#interactions">' + esc(name(r[0])) + '</a> monograph (' + esc(r[2]) + ').</small></li>';
+        }).join('') + '</ul>';
+        txt.push('', 'Interactions (' + hits.length + '):'); hits.forEach(function (x) { var r = IX.rows[x.i]; txt.push('- ' + name(x.a) + ' + ' + name(x.b) + ': ' + (GR[r[1]] || GR.adjust)[0] + ' — ' + r[3]); });
+      } else h += '<p class="rxc-hint">No interaction between these medicines in the reviewed interaction lists. No result does not mean no interaction.</p>';
+      h += '<p class="rxc-hint">Interactions come from the reviewed lists in each <a href="/drugs/">Drug Index</a> monograph (the same data as the <a href="/drugs/interactions?d=' + all.map(encodeURIComponent).join(',') + '">Interaction Analyzer</a>). A medicine with no reviewed list is checked only through the other medicines\' lists.</p></section>';
+    } else if (all.length > 1) h += '<p class="rxc-hint">' + (IX && IX.failed ? 'Interaction data could not load.' : 'Loading interactions…') + '</p>';
+
+    /* per-medicine cards */
+    all.forEach(function (s) {
+      var d = BY[s], o = V[s], lv = o.lv, v = o.v, cur = CUR.indexOf(s) >= 0;
+      var ixl = NIX[s] ? '<p class="rxc-hint"><a href="#rxc-ix">' + NIX[s] + ' interaction' + (NIX[s] > 1 ? 's' : '') + ' with this list</a></p>' : '';
+      h += '<article class="rxc-drug ' + lv[1] + '" id="rxc-d-' + esc(s) + '"><header><span class="rxc-light" aria-hidden="true"><i></i><i></i><i></i></span><div><h3>' + esc(name(s)) + (DOSE[s] ? ' <small>' + esc(DOSE[s]) + '</small>' : '') + (cur ? ' <small>· current medicine</small>' : '') + '</h3>' +
+        '<p><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span> ' + esc(d ? o.sh : 'Rx Check has no reviewed kidney dosing for this medicine yet. Check the kidney dosing section of its monograph and the full prescribing information.') + '</p></div></header>';
+      if (!d) {
+        var f = nxLine(s);
+        h += (f ? '<dl class="rxc-facts">' + f + '</dl>' : '') + ixl + '<p class="rxc-links"><a href="/drugs/' + esc(s) + '#kidney-dosing">Monograph: kidney dosing</a> · <a href="/drugs/' + esc(s) + '#interactions">Interactions</a>' + (LAST.preg ? ' · <a href="/drugs/' + esc(s) + '#pregnancy">Pregnancy &amp; lactation</a>' : '') + '</p></article>';
+        return;
+      }
       if (v) {
         var bl = v.basis ? (v.basis === 'crcl' ? 'CrCl ' : 'eGFR ') + r0(v.val) + (v.fb ? ' (the label uses ' + (d.basis === 'crcl' ? 'CrCl' : 'eGFR') + '; add weight or type it for a matching number)' : '') : '';
         h += '<div class="rxc-dose-box"><p class="rxc-where">' + esc(v.where) + (bl ? ' · <span>' + esc(bl) + '</span>' : '') + '</p><p>' + esc(v.t) + '</p></div>';
       }
       if (!dial && (d.hd || d.pd)) { var tl = ''; if (d.hd) tl += '<li><strong>Hemodialysis:</strong> ' + esc(d.hd.t) + '</li>'; if (d.pd) tl += '<li><strong>Peritoneal dialysis:</strong> ' + esc(d.pd.t) + '</li>'; if (d.crrt) tl += '<li><strong>CRRT:</strong> ' + esc(d.crrt.t) + '</li>'; h += '<details class="rxc-more"><summary>If the patient is on dialysis or CRRT</summary><ul>' + tl + '</ul></details>'; }
-      h += '<dl class="rxc-facts">' + (d.dz ? '<dt>Dialyzable</dt><dd>' + esc(d.dz) + '</dd>' : '') + (d.mon ? '<dt>Monitoring</dt><dd>' + esc(d.mon) + '</dd>' : '') + (d.bn ? '<dt>Kidney measure in the label</dt><dd>' + esc(d.bn) + '</dd>' : '');
-      if (IX && IX.nx && IX.nx[s]) h += '<dt>Kidney injury warning</dt><dd>' + IX.nx[s].map(function (x) { return esc((IX.nxl || {})[x] || x); }).join(', ') + ' (<a href="/drugs/' + esc(s) + '#kidney-injury">US label quote</a>)</dd>';
-      h += '</dl>';
-      /* interactions for this drug */
-      if (IX && IX.g) {
-        var hits = [], seen = {};
-        all.forEach(function (B) { if (B === s) return; rowHits(s, B).concat(rowHits(B, s)).forEach(function (x) { var r = IX.rows[x.i], key = r[0] + r[2] + r[3]; if (seen[key]) return; seen[key] = 1; x.other = B; hits.push(x); }); });
-        hits.forEach(function (x) { var r = IX.rows[x.i]; x.ren = (r[6] || []).some(function (c) { return RENALCLS.indexOf(c) >= 0; }) || RENALTXT.test(r[3] + ' ' + r[4]) || (m === 'tx' && (x.a === 'tacrolimus' || x.b === 'tacrolimus')); x.g = (GR[r[1]] || GR.adjust)[2]; });
-        hits.sort(function (a, b) { return (b.ren - a.ren) || (b.g - a.g); });
-        if (hits.length) h += '<div class="rxc-ix"><h4>Interactions with this list (' + hits.length + ')</h4><ul>' + hits.map(function (x) {
-          var r = IX.rows[x.i], g = GR[r[1]] || GR.adjust;
-          return '<li><span class="rxc-g ' + g[1] + '">' + g[0] + '</span>' + (x.ren ? ' <span class="rxc-kid">kidney-relevant</span>' : '') + ' <strong>' + esc(name(x.other)) + '</strong>: ' + esc(r[3]) + ' <em>' + esc(r[4]) + '</em> <small>From the <a href="/drugs/' + esc(r[0]) + '#interactions">' + esc(name(r[0])) + '</a> monograph (' + esc(r[2]) + ').</small></li>';
-        }).join('') + '</ul></div>';
-        else if (all.length > 1) h += '<p class="rxc-hint">No interaction with the other medicines here in the reviewed lists. No result does not mean no interaction.</p>';
-      } else if (all.length > 1) h += '<p class="rxc-hint">' + (IX && IX.failed ? 'Interaction data could not load.' : 'Loading interactions…') + '</p>';
+      h += '<dl class="rxc-facts">' + (d.dz ? '<dt>Dialyzable</dt><dd>' + esc(d.dz) + '</dd>' : '') + (d.mon ? '<dt>Monitoring</dt><dd>' + esc(d.mon) + '</dd>' : '') + (d.bn ? '<dt>Kidney measure in the label</dt><dd>' + esc(d.bn) + '</dd>' : '') + nxLine(s) + '</dl>' + ixl;
       h += '<p class="rxc-links"><a href="/drugs/' + esc(s) + '#kidney-dosing">Full monograph</a>' + (LAST.preg ? ' · <a href="/drugs/' + esc(s) + '#pregnancy">Pregnancy &amp; lactation</a>' : '') +
         d.calc.map(function (c) { return ' · <a href="' + esc(c[0]) + '">' + esc(c[1]) + ' calculator</a>'; }).join('') +
         (d.g.length ? ' · Patient guides: ' + d.g.map(function (g) { return '<a href="' + esc(g[1]) + '">' + esc(g[0]) + '</a>'; }).join(', ') : '') + '</p>';
       h += '<details class="rxc-src"><summary>Sources · reviewed ' + esc(fmtDate(d.rv)) + '</summary><ol>' + d.src.map(function (x) { return '<li>' + esc(x.c) + (x.u ? ' <a href="' + esc(x.u) + '" rel="noopener" target="_blank">Link</a>' : '') + '</li>'; }).join('') + '</ol><p>Reviewed by ' + esc(d.by) + '.</p></details></article>';
     });
-    var curOnly = CUR.filter(function (s) { return !BY[s]; });
-    if (curOnly.length) h += '<p class="rxc-hint">Current medicines are checked for interactions only. For their kidney dosing, open them in the <a href="/drugs/interactions?d=' + all.map(encodeURIComponent).join(',') + '">Interaction Analyzer</a>.</p>';
+
+    /* herbs, supplements and remedies */
+    if (HERB.length) {
+      h += '<h2 class="rxc-hh" id="rxc-herbs">Herbs and supplements</h2>';
+      function herbBody(hb) {
+        var b = '<p>' + esc(hb.t) + '</p>';
+        (hb.ix || []).forEach(function (r) { var md = herbMeds(r, all); if (md.length) b += '<p class="rxc-warn"><strong>With ' + md.map(name).map(esc).join(', ') + ':</strong> ' + esc(r.t) + '</p>'; });
+        return b;
+      }
+      HERB.forEach(function (it) {
+        var id = 'rxc-h-' + it.replace(':', '-');
+        if (it.charAt(0) === 'h') {
+          var hb = HB[it.slice(2)], lv = LV[hb.l];
+          h += '<article class="rxc-drug ' + lv[1] + '" id="' + esc(id) + '"><header><span class="rxc-light" aria-hidden="true"><i></i><i></i><i></i></span><div><h3>' + esc(hb.n) + '</h3><p><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span> ' + esc(hb.sh) + '</p></div></header>' + herbBody(hb) +
+            '<p class="rxc-links"><a href="/guides/herbal-nephropathy">Herbal Nephropathy guide</a></p><details class="rxc-src"><summary>Sources · reviewed ' + esc(fmtDate(DATA.herbRv)) + '</summary>' + srcList(hb.src.map(function (x) { return DATA.herbSrc[x]; })) + '<p>Reviewed by ' + esc(DATA.herbBy) + '.</p></details></article>';
+        } else {
+          var sl = it.slice(2), d = SUPBY[sl] || { n: sl, i: [] }, nt = DATA.snotes[sl], hs = herbsIn((d.i || []).join(' | ') + ' | ' + d.n), worst = null;
+          hs.forEach(function (x) { if (!worst || RANK[x.l] > RANK[worst.l]) worst = x; });
+          var lv = worst ? LV[worst.l] : LV2.sup;
+          h += '<article class="rxc-drug ' + lv[1] + '" id="' + esc(id) + '"><header><span class="rxc-light" aria-hidden="true"><i></i><i></i><i></i></span><div><h3>' + esc(d.n) + ' <small>registered supplement</small></h3><p><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span> ' +
+            esc(worst ? 'Contains ' + hs.map(function (x) { return x.n; }).join(', ') : nt ? 'Reviewed kidney note below' : 'No reviewed kidney note; check the ingredients against the patient\'s kidney function') + '</p></div></header>';
+          h += '<dl class="rxc-facts">' + ((d.i || []).length ? '<dt>Ingredients (FDA registration)</dt><dd>' + d.i.map(esc).join(', ') + '</dd>' : '') + ((d.co || []).length ? '<dt>Company</dt><dd>' + d.co.map(esc).join(', ') + '</dd>' : '') + ((d.r || []).length ? '<dt>Registration</dt><dd>' + d.r.map(esc).join(', ') + '</dd>' : '') + '</dl>';
+          hs.forEach(function (hb) { h += '<div class="rxc-dose-box"><p class="rxc-where">Contains ' + esc(hb.n) + ' · <span class="rxc-tl ' + LV[hb.l][1] + '">' + LV[hb.l][0] + '</span></p>' + herbBody(hb) + '</div>'; });
+          if (nt) h += '<div class="rxc-note"><h4>Reviewed kidney note</h4><p>' + esc(nt.sum) + '</p>' + (nt.cau.length ? '<ul>' + nt.cau.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : '') + (nt.bl ? '<p><strong>Bottom line:</strong> ' + esc(nt.bl) + '</p>' : '') + '<details class="rxc-src"><summary>Sources · reviewed ' + esc(fmtDate(nt.rv)) + '</summary>' + srcList(nt.src) + '</details></div>';
+          h += '<p class="rxc-links"><a href="/drugs/supplements/view?b=' + encodeURIComponent(sl) + '">Supplement page</a>' + (hs.length ? ' · <a href="/guides/herbal-nephropathy">Herbal Nephropathy guide</a>' : '') + '</p>' +
+            (hs.length ? '<details class="rxc-src"><summary>Herb sources · reviewed ' + esc(fmtDate(DATA.herbRv)) + '</summary>' + srcList(hs.reduce(function (a, hb) { hb.src.forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); }); return a; }, []).map(function (x) { return DATA.herbSrc[x]; })) + '</details>' : '') + '</article>';
+        }
+      });
+    }
     h += '<p class="rxc-foot">Decision support, not a substitute for clinical judgment. Confirm against the full prescribing information. Kidney dosing reviewed ' + esc(fmtDate(DATA.oldest)) + ' to ' + esc(fmtDate(DATA.reviewed)) + '.</p>';
     txt.push('', 'Decision support, not a substitute for clinical judgment. Confirm against the full prescribing information.');
     out.innerHTML = h; out.setAttribute('data-text', txt.join('\n'));
@@ -313,7 +463,7 @@
   /* ───────── start from a prescription: paste, PDF or photo (OCR by med-scheduler-import.js), samples ─────────
      Everything stays in this page's memory. Only fields that are still empty are filled; the reader checks them. */
   var SAMPLES = {
-    ckd: 'Sample patient (fictional)\nAge/Sex: 68 / M\nWeight: 62 kg   Height: 165 cm\nCreatinine: 1.8 mg/dL\n\nRx\n1. Metformin 500 mg tablet, 1 tab BID with meals\n2. Neurontin 300 mg capsule, 1 cap at bedtime\n3. Losartan 50 mg tablet, 1 tab OD\n4. Spironolactone 25 mg tablet, 1 tab OD\n5. Ibuprofen 400 mg tablet, 1 tab TID PRN for pain\n6. Furosemide 40 mg tablet, 1 tab OD',
+    ckd: 'Sample patient (fictional)\nAge/Sex: 68 / M\nWeight: 62 kg   Height: 165 cm\nCreatinine: 1.8 mg/dL\n\nRx\n1. Metformin 500 mg tablet, 1 tab BID with meals\n2. Neurontin 300 mg capsule, 1 cap at bedtime\n3. Losartan 50 mg tablet, 1 tab OD\n4. Spironolactone 25 mg tablet, 1 tab OD\n5. Ibuprofen 400 mg tablet, 1 tab TID PRN for pain\n6. Furosemide 40 mg tablet, 1 tab OD\n7. Omeprazole 20 mg capsule, 1 cap OD before breakfast\n\nAlso taking (self-started): sambong capsule daily, star fruit juice',
     hd: 'Sample patient (fictional)\nAge/Sex: 59 / F\nWeight: 55 kg\nOn hemodialysis, Mon-Wed-Fri\n\nRx\n1. Gabapentin 100 mg capsule, 1 cap after each HD\n2. Enoxaparin 40 mg SC once daily\n3. Allopurinol 100 mg tablet, 1 tab OD\n4. Famotidine 20 mg tablet, 1 tab OD\n5. Sevelamer 800 mg tablet, 1 tab TID with meals\n6. Amlodipine 10 mg tablet, 1 tab OD',
     tx: 'Sample patient (fictional), kidney transplant recipient\nAge/Sex: 45 / M\nWeight: 70 kg   Height: 172 cm\nCreatinine: 1.4 mg/dL   Potassium: 5.2 mmol/L\n\nRx\n1. Clarithromycin 500 mg tablet, 1 tab BID for 7 days\n2. Valganciclovir 450 mg tablet, 1 tab OD\n3. Tacrolimus 1 mg capsule, 2 caps BID\n4. Mycophenolate mofetil 500 mg tablet, 2 tabs BID\n5. Prednisone 5 mg tablet, 1 tab OD'
   };
@@ -329,6 +479,7 @@
       idx.forEach(function (d) { idxBy[d.s] = d; add(d.n, d.s); });
       Object.keys(ALIAS).forEach(function (a) { if (BY[ALIAS[a]] || idxBy[ALIAS[a]]) add(a, ALIAS[a]); });
       idx.forEach(function (d) { (d.b || []).forEach(function (b) { add(b, d.s, 1); }); });
+      (DATA.herbs || []).forEach(function (h) { h.aka.forEach(function (a) { add(a, 'h:' + h.id); }); });
       t.sort(function (a, b) { return b.t.length - a.t.length; });
       return (TERMS = t);
     });
@@ -366,36 +517,43 @@
     msg.innerHTML = '<p class="rxc-hint">Reading…</p>';
     terms().then(function (T) {
       var filled = []; readPatient(txt, filled);
-      var toCur = $('rxc-import-cur').checked, addedRx = [], addedCur = [], missed = [];
+      var toCur = $('rxc-import-cur').checked, addedRx = [], addedCur = [], addedHerb = [], missed = [];
       txt.split(/\n|;|(?=\s\d{1,2}[.)]\s+[A-Za-z])/).forEach(function (raw) {
         var line = raw.replace(/^\s*(?:[-–•*#]|\d{1,2}[.)])\s*/, '').trim();
         if (!line || !/[a-z]{3}/i.test(line) || NOTMED.test(line)) return;
         var nl = ' ' + nrm(line) + ' ', hit = null;
-        for (var i = 0; i < T.length; i++) if (nl.indexOf(' ' + T[i].t + ' ') >= 0) { hit = T[i]; break; }
+        for (var i = 0; i < T.length; i++) if (nl.indexOf(' ' + T[i].t + ' ') >= 0) {
+          if (T[i].s.indexOf('h:') === 0) { if (HERB.indexOf(T[i].s) < 0) { HERB.push(T[i].s); addedHerb.push(T[i].s); } nl = nl.replace(' ' + T[i].t + ' ', ' | '); continue; }
+          if (!hit) hit = T[i];
+        }
+        if (!hit && /\|/.test(nl)) return;
         if (!hit) { if (!/\b(y\/o|age|sex|wt|weight|crea|creatinine|egfr|crcl)\b/i.test(line) && /\d/.test(line) && /\b(mg|mcg|g|ml|units?|iu|tabs?|caps?|tablet|capsule)\b/i.test(line)) missed.push(line); return; }
         var rest = line.replace(nameRe(hit.t), ' ').replace(/\s+/g, ' ').replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '');
         var dose = rest + (hit.b ? (rest ? ' ' : '') + '(as ' + line.match(nameRe(hit.t))[0] + ')' : '');
         var s = hit.s;
-        if (!toCur && BY[s]) { if (RX.indexOf(s) < 0) { RX.push(s); addedRx.push(s); } if (dose && !DOSE[s]) DOSE[s] = dose; var ci = CUR.indexOf(s); if (ci >= 0) CUR.splice(ci, 1); }
+        if (!toCur) { if (RX.indexOf(s) < 0) { RX.push(s); addedRx.push(s); } if (dose && !DOSE[s]) DOSE[s] = dose; var ci = CUR.indexOf(s); if (ci >= 0) CUR.splice(ci, 1); }
         else if (RX.indexOf(s) < 0 && CUR.indexOf(s) < 0) { CUR.push(s); addedCur.push(s); }
       });
-      if (addedRx.length || addedCur.length) loadIX();
+      if (addedRx.length || addedCur.length || addedHerb.length) loadIX();
       update();
       var h = '';
-      var n = addedRx.length + addedCur.length;
+      var n = addedRx.length + addedCur.length + addedHerb.length;
       h += '<p><strong>' + (n ? 'Found ' + n + ' medicine' + (n > 1 ? 's' : '') + '.' : 'No new medicines found.') + '</strong>' + (filled.length ? ' Filled in: ' + esc(filled.join(', ')) + '.' : '') + '</p>';
       if (addedRx.length) h += '<p>Added to <a href="#rxc-rx">Drugs to prescribe</a>: ' + addedRx.map(name).map(esc).join(', ') + '.</p>';
-      if (addedCur.length) h += '<p>Added to <a href="#rxc-cur">Current medicines</a>' + (toCur ? '' : ' (Rx Check has no reviewed kidney dosing for these yet, so they are checked for interactions only)') + ': ' + addedCur.map(name).map(esc).join(', ') + '.</p>';
+      if (addedCur.length) h += '<p>Added to <a href="#rxc-cur">Current medicines</a>: ' + addedCur.map(name).map(esc).join(', ') + '.</p>';
+      if (addedHerb.length) h += '<p>Added to <a href="#rxc-herb">Herbs and supplements</a>: ' + addedHerb.map(hName).map(esc).join(', ') + '.</p>';
+      var nr = addedRx.filter(function (x) { return !BY[x]; });
+      if (nr.length) h += '<p class="rxc-hint">No reviewed kidney dosing in Rx Check yet for ' + nr.map(name).map(esc).join(', ') + ': their interactions and kidney injury warnings are still checked, and each links its monograph.</p>';
       if (missed.length) h += '<p class="rxc-warn">Not recognized, add by hand if needed: ' + missed.slice(0, 8).map(esc).join('; ') + (missed.length > 8 ? '; …' : '') + '</p>';
       h += '<p class="rxc-hint">Check every medicine, dose and value against the original prescription.</p>';
       msg.innerHTML = h;
-      if (RX.length) msg.insertAdjacentHTML('beforeend', '<p><a class="rxc-btn rxc-see" href="#rxc-out">See the check</a></p>');
+      if (RX.length || CUR.length || HERB.length) msg.insertAdjacentHTML('beforeend', '<p><a class="rxc-btn rxc-see" href="#rxc-out">See the check</a></p>');
     });
   }
   $('dd-ix-parse').addEventListener('click', readRx);
   Array.prototype.forEach.call(document.querySelectorAll('.rxc-sample'), function (b) {
     b.addEventListener('click', function () {
-      RX = []; CUR = []; DOSE = {}; $('rxc-form').reset(); $('dd-ix-ta').value = SAMPLES[b.getAttribute('data-sample')] || ''; $('ms-import-status').textContent = '';
+      RX = []; CUR = []; DOSE = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = SAMPLES[b.getAttribute('data-sample')] || ''; $('ms-import-status').textContent = '';
       Array.prototype.forEach.call(document.querySelectorAll('.rxc-direct'), function (d) { d.open = false; });
       update(); readRx();
     });
@@ -407,7 +565,7 @@
     if (!t) return;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy summary text'; }, 1800); }, function () { window.prompt('Copy this summary', t); });
   });
-  $('rxc-clear').addEventListener('click', function () { RX = []; CUR = []; DOSE = {}; $('rxc-form').reset(); $('dd-ix-ta').value = ''; $('rxc-import-msg').innerHTML = ''; $('ms-import-status').textContent = ''; update(); $('rxc-scr').focus(); });
+  $('rxc-clear').addEventListener('click', function () { RX = []; CUR = []; DOSE = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = ''; $('rxc-import-msg').innerHTML = ''; $('ms-import-status').textContent = ''; update(); $('rxc-scr').focus(); });
   /* a drug can be preloaded from a link: /drugs/rx-check?d=metformin,apixaban (drug names only, never patient data) */
-  try { var q = new URLSearchParams(location.search).get('d'); if (q) { var pre = q.split(',').filter(function (s) { return /^[a-z0-9-]+$/.test(s); }); var iv = setInterval(function () { if (DATA) { clearInterval(iv); pre.forEach(addRx); } }, 50); setTimeout(function () { clearInterval(iv); }, 8000); } } catch (e) { }
+  try { var q = new URLSearchParams(location.search).get('d'); if (q) { var pre = q.split(',').filter(function (s) { return /^[a-z0-9-]+$/.test(s); }); var iv = setInterval(function () { if (DATA) { clearInterval(iv); loadIdx().then(function () { pre.forEach(function (s) { if (BY[s] || idxBy[s]) addRx(s); }); }); } }, 50); setTimeout(function () { clearInterval(iv); }, 8000); } } catch (e) { }
 })();

@@ -35,6 +35,7 @@ REPO = Path(__file__).resolve().parents[2]
 RENAL = REPO / "data" / "drugs" / "renal"
 OUT_JSON = REPO / "drugs" / "rx-check-data.json"
 OUT_HTML = REPO / "drugs" / "rx-check.html"
+OUT_LABELS = REPO / "drugs" / "rx-check-labels.json"
 SITE = "https://renalcarematters.com"
 
 # High-risk renal drugs (all have approved kidney dosing). Order = group order on the page.
@@ -179,7 +180,64 @@ def build_data():
             })
     data = {"v": 1, "reviewed": max(reviewed), "oldest": min(reviewed), "sources": len(n_src),
             "groups": [g for g, _ in SELECTION], "notYet": list(NOT_YET), "drugs": drugs}
+    data.update(extras())
     return data
+
+
+def extras():
+    """Herbs (tools/drugdb/rx_herbs.json), approved supplement notes and the kidney-injury mechanism actions."""
+    hj = json.loads((REPO / "tools" / "drugdb" / "rx_herbs.json").read_text(encoding="utf-8"))
+    srcs = hj["sources"]
+    herbs = []
+    for h in hj["herbs"]:
+        for k in h["src"]:
+            if k not in srcs:
+                raise SystemExit(f"herb {h['id']}: unknown source {k}")
+        if h["l"] not in LEVELS:
+            raise SystemExit(f"herb {h['id']}: level {h['l']}")
+        herbs.append({x: h[x] for x in ("id", "n", "aka", "l", "sh", "t", "src", "ix", "k") if x in h})
+    notes = {}
+    for f in sorted((REPO / "data" / "drugs" / "supplement-notes").glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("review_status") != "approved":
+            continue
+        notes[d["slug"]] = {"b": d.get("brand", ""), "sum": d.get("summary", ""), "cau": d.get("cautions") or [],
+                            "bl": d.get("bottom_line", ""), "rv": d.get("reviewed_date", ""),
+                            "src": [{"c": x.get("citation", ""), "u": x.get("url", "")} if isinstance(x, dict) else {"c": x, "u": ""}
+                                    for x in d.get("sources") or []]}
+    nx = json.loads((REPO / "data" / "drugs" / "nephrotox.json").read_text(encoding="utf-8"))["mechanisms"]
+    tj = json.loads((REPO / "data" / "drugs" / "timing.json").read_text(encoding="utf-8"))
+    if tj.get("review_status") != "approved":
+        raise SystemExit("timing.json not approved")
+    tim = {}
+    for k, v in tj["rules"].items():
+        r = {x: v[x] for x in ("meal", "tod", "hd", "note", "quote", "brand", "url", "practice") if v.get(x)}
+        if v.get("evid"):
+            r["ev"] = v["evid"]["note"]
+            r["evc"] = [c["t"] + (" https://doi.org/" + c["doi"] if c.get("doi") else "") for c in v["evid"].get("cites", [])]
+        tim[k.replace(" ", "-")] = r
+    sep = {}
+    for owner, partner, before, after in tj["separations"]:
+        sep.setdefault(owner, []).append([partner, before, after])
+    return {"timing": tim, "sep": sep,
+            "herbs": herbs, "herbSrc": srcs, "herbRv": hj.get("reviewed", ""), "herbBy": hj.get("reviewed_by", ""),
+            "snotes": notes, "nxm": {k: [v["label"], v["action"]] for k, v in nx.items()}}
+
+
+def label_renal(skip):
+    """Verbatim US-label kidney text for medicines without reviewed Rx Check dosing (public domain, DailyMed)."""
+    out = {}
+    for f in sorted((REPO / "data" / "drugs" / "labels").glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        slug = d.get("slug") or f.stem
+        t = (d.get("sections") or {}).get("renal_impairment")
+        if slug in skip or not t:
+            continue
+        lab = d.get("label") or {}
+        sid = lab.get("set_id")
+        out[slug] = {"t": re.sub(r"\s+", " ", t).strip()[:2400], "b": lab.get("brand_name", ""),
+                     "u": f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={sid}" if sid else ""}
+    return out
 
 
 def esc(s):
@@ -215,8 +273,9 @@ def page(data):
     from patch_theme_modes import current_block  # noqa: E402
     n = len(data["drugs"])
     title = "Rx Check: renal dose & safety before you prescribe · Renal Care Matters"
-    desc = (f"Check {n} high-risk drugs against kidney function before you prescribe: reviewed renal dose by eGFR or "
-            "CrCl, dialysis and CRRT, contraindication flags, interactions and monitoring. Runs in your browser.")
+    desc = (f"Check a whole prescription against kidney function before you prescribe: reviewed renal dose by eGFR or "
+            f"CrCl for {n} drugs, dialysis and CRRT, every graded interaction, kidney injury warnings, and herbs and "
+            "supplements. Runs in your browser.")
     url = f"{SITE}/drugs/rx-check"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "@id": url, "url": url,
                          "name": "Rx Check: renal dose & safety before you prescribe",
@@ -225,6 +284,7 @@ def page(data):
                         ensure_ascii=False)
     css_v, js_v = asset_v("rx-check.css"), asset_v("rx-check.js")
     dv = hashlib.sha256(OUT_JSON.read_bytes()).hexdigest()[:10] if OUT_JSON.exists() else "0"
+    lv = hashlib.sha256(OUT_LABELS.read_bytes()).hexdigest()[:10] if OUT_LABELS.exists() else "0"
     fx_v = asset_v("rcm-hero-effects.js")
     groups = "".join(f"<li><strong>{esc(g)}:</strong> " + ", ".join(
         f'<a href="/drugs/{d["s"]}">{esc(d["n"])}</a>' for d in data["drugs"] if d["grp"] == g) + "</li>"
@@ -287,7 +347,7 @@ def page(data):
 <h1>Rx Check.<br><span>Before you prescribe.</span></h1>
 <div class="rcm-share-slot" aria-hidden="true"></div>
 <p class="rxc-sub">Renal dose &amp; safety in one screen: is this drug, at this dose, safe for this kidney, with these other medicines?</p>
-<p class="dl-intro">Enter creatinine, age, sex and weight once. Rx Check calculates eGFR (CKD-EPI 2021) and creatinine clearance (Cockcroft–Gault), picks the number each label doses by, and shows every drug as a traffic light with its reviewed kidney dose, dialysis notes, interactions and monitoring.</p>
+<p class="dl-intro">Enter creatinine, age, sex and weight once. Rx Check calculates eGFR (CKD-EPI 2021) and creatinine clearance (Cockcroft–Gault), picks the number each label doses by, and checks every medicine on the list: a traffic light with the reviewed kidney dose where one exists, every graded interaction across the whole list, kidney injury warnings (including interstitial nephritis), and herbs and supplements.</p>
 <div class="dl-actions"><a class="dl-primary" href="#rxc">Start a check</a><a href="#rxc-about">Which number to use</a></div>
 <p class="rxc-guard"><strong>Decision support, not a substitute for clinical judgment.</strong> Nothing you type leaves this device or is stored.</p></div>
 <div class="dl-visual rxc-visual" aria-label="Animated preview: kidney dosing levels across kidney function bands"><div class="dl-visual-top"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" alt="Renal Care Matters" width="190" height="50"><span>DOSE HEAT MAP</span></div>
@@ -295,11 +355,11 @@ def page(data):
 <p class="rxh-read" aria-live="off"><span class="rxh-band">Kidney function ≥60</span> <span class="rxh-tally"></span></p>
 <p class="rxh-legend"><i class="l-none"></i>Usual <i class="l-adjust"></i>Adjust <i class="l-avoid"></i>Avoid <i class="l-nodata"></i>No data</p></div>
 <div class="dl-visual-bottom"><span>Reviewed kidney dosing</span><span>{n} drugs</span></div></div></div>
-<div class="dl-counts"><h2>Inside Rx Check</h2><div class="dl-tiles"><a class="dl-tile" href="#rxc-covered"><span class="dl-number">{n}</span><span>High-risk drugs</span></a><a class="dl-tile" href="#rxc-covered"><span class="dl-number">{data['sources']}</span><span>Cited sources</span></a><a class="dl-tile" href="#rxc-about"><span class="dl-number">7</span><span>Bands &amp; modalities</span></a><a class="dl-tile" href="/drugs/interactions"><span class="dl-number">1</span><span>Interaction engine</span></a></div>
+<div class="dl-counts"><h2>Inside Rx Check</h2><div class="dl-tiles"><a class="dl-tile" href="#rxc-covered"><span class="dl-number">{n}</span><span>Reviewed kidney doses</span></a><a class="dl-tile" href="#rxc-covered"><span class="dl-number">{data['sources']}</span><span>Cited sources</span></a><a class="dl-tile" href="#rxc-herbs-h"><span class="dl-number">{len(data['herbs'])}</span><span>Herbs &amp; remedies</span></a><a class="dl-tile" href="/drugs/interactions"><span class="dl-number">1</span><span>Interaction engine</span></a></div>
 <p class="dl-coverage">Every dose line is the physician-reviewed kidney dosing shown in the Drug Index monographs (reviewed {od_txt} to {rd_txt}), with its sources. Interactions come from the Interaction Analyzer.</p></div>
 <nav class="dl-quick" aria-label="Related tools"><a href="/drugs/">Drug Index</a><a href="/drugs/interactions">Interaction Analyzer</a><a href="/guides/calc-egfr-ckd-epi">eGFR (CKD-EPI 2021)</a><a href="/guides/calc-cockcroft-gault">CrCl (Cockcroft–Gault)</a><a href="/downloads/">Handouts</a></nav></section>
 
-<main class="rxc" id="rxc" data-src="/drugs/rx-check-data.json?v={dv}">
+<main class="rxc" id="rxc" data-src="/drugs/rx-check-data.json?v={dv}" data-labels="/drugs/rx-check-labels.json?v={lv}">
 <div class="rxc-notice" role="note"><strong>Decision support, not a substitute for clinical judgment.</strong> Rx Check shows reviewed kidney dosing for adults. Confirm against the full prescribing information and the patient in front of you. Everything runs in your browser; no patient data is sent or saved.</div>
 
 <section class="rxc-card rxc-import" id="rxc-import" aria-labelledby="rxc-import-h">
@@ -312,7 +372,7 @@ def page(data):
 <input id="ms-rx-file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
 <p class="rxc-hint">Or paste an image straight into the box. Up to 10 MB and 5 PDF pages. The file is read on this device (internet is needed once to load the reader) and nothing is uploaded. Typewritten prescriptions only; handwriting is not supported.</p>
 <p id="ms-import-status" class="rxc-hint" role="status"></p></div>
-<p class="rxc-import-go"><button type="button" class="rxc-btn" id="dd-ix-parse">Read the prescription</button> <label class="rxc-chk rxc-import-to"><input type="checkbox" id="rxc-import-cur"> Add the medicines as current medicines (interactions only)</label></p>
+<p class="rxc-import-go"><button type="button" class="rxc-btn" id="dd-ix-parse">Read the prescription</button> <label class="rxc-chk rxc-import-to"><input type="checkbox" id="rxc-import-cur"> Add the medicines as current medicines</label></p>
 <div id="rxc-import-msg" class="rxc-import-msg" aria-live="polite"></div>
 </section>
 
@@ -347,18 +407,26 @@ def page(data):
 </div></fieldset>
 
 <fieldset class="rxc-card"><legend><span>3</span> Drugs to prescribe</legend>
-<div class="rxc-add"><label for="rxc-q">Add a drug (generic or Philippine brand)</label>
+<div class="rxc-add"><label for="rxc-q">Add any medicine in the Drug Index (generic or Philippine brand)</label>
 <input id="rxc-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-sug" placeholder="e.g. metformin, Neurontin, apixaban" spellcheck="false">
 <ul id="rxc-sug" class="rxc-sug" role="listbox" aria-label="Matching drugs" hidden></ul></div>
 <div id="rxc-rx" class="rxc-rxlist" aria-live="polite"></div>
 <details class="rxc-browse"><summary>Browse the {n} drugs Rx Check covers</summary><div id="rxc-browse"></div></details>
 </fieldset>
 
-<fieldset class="rxc-card"><legend><span>4</span> Current medicines <em>(optional, for interactions)</em></legend>
+<fieldset class="rxc-card"><legend><span>4</span> Current medicines <em>(optional, checked too)</em></legend>
 <div class="rxc-add"><label for="rxc-cq">Add a current medicine</label>
 <input id="rxc-cq" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-csug" placeholder="e.g. losartan, Lasix, spironolactone" spellcheck="false">
 <ul id="rxc-csug" class="rxc-sug" role="listbox" aria-label="Matching medicines" hidden></ul></div>
 <div id="rxc-cur" class="rxc-chips" aria-live="polite"></div>
+</fieldset>
+
+<fieldset class="rxc-card"><legend><span>5</span> Herbs, supplements and traditional remedies <em>(optional)</em></legend>
+<div class="rxc-add"><label for="rxc-hq">Add an herb, a remedy or a registered supplement brand</label>
+<input id="rxc-hq" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-hsug" placeholder="e.g. star fruit, sambong, noni, St. John's wort, Renadyl" spellcheck="false">
+<ul id="rxc-hsug" class="rxc-sug" role="listbox" aria-label="Matching herbs and supplements" hidden></ul></div>
+<div id="rxc-herb" class="rxc-chips" aria-live="polite"></div>
+<p class="rxc-hint">Ask every patient about herbs, teas, juices and supplements. Supplement brands come from the FDA Philippines food registrations in the <a href="/drugs/supplements/">Drug Index</a>.</p>
 </fieldset>
 </form>
 
@@ -382,9 +450,15 @@ def page(data):
 <li><span class="rxc-tl l-nodata">No data</span> No label or reviewed data for this setting; specialist input.</li>
 </ul>
 <p>Each drug's dose lines, dialysis notes and monitoring are copied word for word from its physician-reviewed kidney dosing (the same text as the <a href="/drugs/">Drug Index</a> monograph), with the sources and review date shown beside it. Interactions are read from the <a href="/drugs/interactions">Interaction Analyzer</a>, with kidney-relevant combinations (potassium-raising stacks, the NSAID + ACE inhibitor or ARB + diuretic "triple whammy", several kidney toxins, calcineurin inhibitor interactions after transplant) listed first. No result does not mean no interaction.</p>
-<h2 id="rxc-covered">Drugs covered ({n})</h2>
+<h2>Every medicine on the list</h2>
+<p>Any medicine in the Drug Index can be added. For the {n} drugs below, Rx Check shows the reviewed kidney dosing as a traffic light; for any other medicine it says the kidney dosing is not reviewed here and links its monograph, and still checks its interactions and kidney injury warnings. Interactions are checked across every pair on the list (drugs to prescribe and current medicines), kidney-relevant ones first, then by grade.</p>
+<h2>Interstitial nephritis and other kidney injury</h2>
+<p>Medicines whose US label warns of kidney injury carry a tag by mechanism (the quote is on each monograph). When two or more medicines on the list carry an acute interstitial nephritis warning (for example a proton pump inhibitor, an NSAID and a penicillin or cephalosporin), Rx Check names them together: drug-induced interstitial nephritis can start weeks into therapy, and the usual step when kidney function falls is to stop the likely culprit and evaluate. Loop and thiazide diuretics and ACE inhibitors are not tagged, even where a label mentions nephritis, because their kidney effects are mainly hemodynamic and expected.</p>
+<h2 id="rxc-herbs-h">Herbs and supplements</h2>
+<p>The herbs step covers {len(data['herbs'])} herbs and traditional remedies used in the Philippines, from the <a href="/guides/herbal-nephropathy">Herbal Nephropathy guide</a> and the PubMed-verified studies it cites (aristolochic acid nephropathy, star fruit toxicity, licorice, vitamin C oxalate nephropathy, chromium, St. John's wort with calcineurin inhibitors). Registered supplement brands are matched by ingredient, and brands with a reviewed kidney note show it. Most herbal products sold in the Philippines carry the "No approved therapeutic claims" label; registration is not proof of safety.</p>
+<h2 id="rxc-covered">Reviewed kidney dosing ({n})</h2>
 <ul class="rxc-cov">{groups}</ul>
-<p class="rxc-hint">Not yet covered: {esc('; '.join(NOT_YET))}. Check these in the full prescribing information.</p>
+<p class="rxc-hint">No reviewed kidney dosing yet for: {esc('; '.join(NOT_YET))}. Check these in the full prescribing information.</p>
 <h2>References</h2>
 <ol class="rxc-refs">{refs}</ol>
 <p class="rxc-hint">Drug-specific sources (US FDA labels via DailyMed, European and other product information, and PubMed-verified studies) are listed with each result. Kidney dosing last reviewed: {rd_txt}.</p>
@@ -422,6 +496,8 @@ def main():
     sys.path.insert(0, str(REPO))
     data = build_data()
     changed = write_if_changed(OUT_JSON, json.dumps(data, ensure_ascii=False, separators=(",", ":")), check)
+    changed |= write_if_changed(OUT_LABELS, json.dumps(label_renal({d["s"] for d in data["drugs"]}), ensure_ascii=False,
+                                                       separators=(",", ":")), check)
     html_text = page(data)
     # keep a page already patched by patch_site_nav / patch_theme_modes stable: compare without their blocks
     if OUT_HTML.exists():

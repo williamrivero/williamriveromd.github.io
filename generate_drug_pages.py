@@ -4802,6 +4802,13 @@ def render_nephrotox(nx: dict, ctx: "Ctx", combo: bool) -> str:
         cite += f', {esc(r.get("section") or "")}'
         cls = ('<p class="dd-note">This drug has no US label of its own; the warning is the class statement in '
                'the US labels of this drug class.</p>') if r.get("tier") == "class" else ""
+        for a in r.get("also") or []:   # a further mechanism with its own verbatim quote (rule with "also")
+            ac = (f'US label: <a href="{esc(a["url"])}" rel="noopener">{esc(a.get("brand") or a.get("label"))}</a>'
+                  if a.get("url") else f'US label: {esc(a.get("brand") or a.get("label"))}')
+            ac += f' ({esc(a.get("manufacturer"))})' if a.get("manufacturer") else ""
+            ac += f', {esc(a.get("section") or "")}'
+            cls += f'<blockquote class="dd-nx-q">{esc(a.get("quote") or "")}<cite>{ac}</cite></blockquote>'
+
         out.append('<div class="dd-nx-item">'
                    + (f'<h3 class="dd-nx-h">{esc(ing[:1].upper() + ing[1:])}</h3>' if combo else "")
                    + f'<div class="dd-nx-ms">{chips}</div><ul class="dd-nx-do">{acts}</ul>'

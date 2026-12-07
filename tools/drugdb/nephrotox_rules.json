@@ -1,5 +1,5 @@
 {
- "_doc": "Hand-curated kidney-injury rules (renalcarematters.com Drug Index). Each rule tags the listed ingredient names; tools/drugdb/build_nephrotox.py pulls the quote VERBATIM from the named US label (regex 'find' over warnings/boxed/contraindications/adverse reactions/drug interactions) and fails if it is not there. tier 'label' = the drug's own label; 'class' = a class statement in another drug's US label (drug has no US label). Only systemic (oral, injected, rectal) products are tagged; a page with only topical/eye/ear/nasal/inhaled products is not.",
+ "_doc": "Hand-curated kidney-injury rules (renalcarematters.com Drug Index). Each rule tags the listed ingredient names; tools/drugdb/build_nephrotox.py pulls the quote VERBATIM from the named US label (regex 'find' over warnings/boxed/contraindications/adverse reactions/drug interactions) and fails if it is not there. tier 'label' = the drug's own label; 'class' = a class statement in another drug's US label (drug has no US label). Only systemic (oral, injected, rectal) products are tagged; a page with only topical/eye/ear/nasal/inhaled products is not. A rule with \"also\": true adds a further mechanism and quote to an ingredient that already has a rule (Dec 7 2026: acute interstitial nephritis tags from every US label that lists it, diuretics and ACE inhibitors still excluded; William chose this).",
  "excluded": {
   "ACE inhibitors, ARBs, sacubitril-valsartan, finerenone, SGLT2 inhibitors": "Lower glomerular pressure on purpose and protect the kidney long term; a creatinine rise or hemodynamic AKI with volume depletion is covered by their kidney dosing and monitoring, not tagged as nephrotoxic.",
   "Loop and thiazide diuretics, spironolactone, GLP-1 receptor agonists": "Kidney injury in their labels is from volume depletion, not toxicity.",
@@ -1220,6 +1220,257 @@
     "immune"
    ],
    "tier": "label"
+  },
+  {
+   "keys": [
+    "clavulanic acid"
+   ],
+   "label": "amoxicillin-clavulanic-acid",
+   "find": "Interstitial nephritis, hematuria, and crystalluria",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "azithromycin"
+   ],
+   "label": "azithromycin",
+   "find": "Interstitial nephritis and acute renal failure",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "cefaclor"
+   ],
+   "label": "cefaclor",
+   "find": "reversible interstitial nephritis",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "cefalexin",
+    "cephalexin"
+   ],
+   "label": "cefalexin",
+   "find": "Reversible interstitial nephritis has been reported",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "cefazolin"
+   ],
+   "label": "cefazolin",
+   "find": "Acute tubulointerstitial nephritis \\(ATIN\\)",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "cefotaxime"
+   ],
+   "label": "cefotaxime",
+   "find": "Interstitial nephritis, transient elevations",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "cefoxitin"
+   ],
+   "label": "cefoxitin",
+   "find": "interstitial nephritis and angioedema",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "cefuroxime"
+   ],
+   "label": "cefuroxime-as",
+   "find": "interstitial nephritis, toxic epidermal",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "cimetidine"
+   ],
+   "label": "cimetidine",
+   "find": "Rare cases of interstitial nephritis",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "ranitidine"
+   ],
+   "label": "ranitidine",
+   "find": "acute interstitial nephritis, and small increases",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "daptomycin"
+   ],
+   "label": "daptomycin",
+   "find": "Tubulointerstitial Nephritis \\(TIN\\)",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "erythromycin"
+   ],
+   "label": "erythromycin",
+   "find": "reports of interstitial nephritis coincident",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "febuxostat"
+   ],
+   "label": "febuxostat",
+   "find": "tubulointerstitial nephritis",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "minocycline"
+   ],
+   "label": "minocycline",
+   "find": "Renal toxicity: Interstitial nephritis",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "pyrazinamide"
+   ],
+   "label": "pyrazinamide",
+   "find": "dysuria and interstitial nephritis",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "anagrelide"
+   ],
+   "label": "anagrelide",
+   "find": "Tubulointerstitial nephritis",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label"
+  },
+  {
+   "keys": [
+    "diclofenac"
+   ],
+   "label": "diclofenac",
+   "find": "interstitial nephritis, oliguria",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label",
+   "also": true
+  },
+  {
+   "keys": [
+    "meloxicam"
+   ],
+   "label": "meloxicam",
+   "find": "exfoliative dermatitis; interstitial nephritis",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label",
+   "also": true
+  },
+  {
+   "keys": [
+    "ketorolac"
+   ],
+   "label": "ketorolac",
+   "find": "acute renal failure, interstitial nephritis and nephrotic syndrome",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label",
+   "also": true
+  },
+  {
+   "keys": [
+    "rifampicin",
+    "rifampin"
+   ],
+   "label": "rifampicin",
+   "find": "hematuria, interstitial nephritis, acute tubular necrosis",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label",
+   "also": true
+  },
+  {
+   "keys": [
+    "quinine"
+   ],
+   "label": "quinine",
+   "find": "acute interstitial nephritis may also be due",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label",
+   "also": true
+  },
+  {
+   "keys": [
+    "pamidronate",
+    "pamidronic acid"
+   ],
+   "label": "pamidronate",
+   "find": "tubulointerstitial nephritis, and glomerulonephropathies",
+   "mech": [
+    "ain"
+   ],
+   "tier": "label",
+   "also": true
   }
  ]
 }
