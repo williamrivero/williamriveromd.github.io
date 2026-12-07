@@ -8,7 +8,7 @@
   var modes = {bus: ["B", "Bus stop", "#386a96"], terminal: ["T", "Bus terminal/station", "#715737"],
     rail: ["R", "Rail station", "#68528b"], ferry: ["F", "Ferry terminal", "#226d74"],
     jeepney: ["J", "Jeepney/share taxi stop or terminal", "#52652c"]};
-  var note = "Distances are straight-line estimates. Routes, schedules and accessibility are not confirmed.";
+  var note = "Straight-line distances.";
   var ids = [], status, toggle, options;
   function el(tag, text, cls) {
     var n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n;

@@ -322,7 +322,7 @@
       });
       slot.appendChild(ul);
     }
-    slot.appendChild(el("p", "Straight-line distances. Ask the dialysis center about patient-friendly lodging, and confirm rates and accessibility directly. OpenStreetMap (ODbL).", "lc-small"));
+    slot.appendChild(el("p", "Straight-line distances · OpenStreetMap (ODbL).", "lc-small"));
   }
   // The card exists in the side panel and, when expanded, in a dialog copy: keep both in step.
   function renderCard() { if (card) document.querySelectorAll(".lc-lodging-card").forEach(fillCard); }

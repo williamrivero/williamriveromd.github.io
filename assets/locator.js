@@ -79,7 +79,7 @@
     return hospitalInquiryLoad;
   }
   function located(c) { return typeof c.x === "number" && typeof c.y === "number" && (c._type !== "assist-local" || c.pr === "p"); }
-  function badgesHtml(c) { return services(c).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : t === "yakap" ? "YAKAP" : t === "gamot" ? "GAMOT" : t === "asc" ? "Surgical clinic" : t === "abtc" ? "Animal bite center" : t === "hiv" ? "HIV care hub" : t === "cancer" ? "Cancer care" : TYPE_NAMES[t]) + '</span>'; }).join("") + (c.hospital_level ? '<span class="lc-service">' + esc(c.hospital_level) + '</span>' + (/^Level [123]$/.test(c.hospital_level) ? '<span class="lc-service" title="Emergency room: required in every DOH-licensed Level 1 to 3 hospital">ER</span>' : '') : '') + (isHdInquiry(c) ? '<span class="lc-service">HD: call to confirm</span>' : '') + (function(r) { return r && r.hep && r.hep.length ? '<span class="lc-service" title="Accepts patients with hepatitis ' + esc(r.hep.join(" and ")) + '">Hep ' + esc(r.hep.join("/")) + ' accepted</span>' : ''; })(suppliedRecord(c)); }
+  function badgesHtml(c) { return services(c).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : t === "yakap" ? "YAKAP" : t === "gamot" ? "GAMOT" : t === "asc" ? "Surgical clinic" : t === "abtc" ? "Animal bite center" : t === "hiv" ? "HIV care hub" : t === "cancer" ? "Cancer care" : TYPE_NAMES[t]) + '</span>'; }).join("") + (c.hospital_level ? '<span class="lc-service">' + esc(c.hospital_level) + '</span>' + (/^Level [123]$/.test(c.hospital_level) ? '<span class="lc-service" title="Emergency room: required in every DOH-licensed Level 1 to 3 hospital">ER</span>' : '') : '') + (isHdInquiry(c) ? '<span class="lc-service">Ask about HD</span>' : '') + (function(r) { return r && r.hep && r.hep.length ? '<span class="lc-service" title="Accepts patients with hepatitis ' + esc(r.hep.join(" and ")) + '">Hep ' + esc(r.hep.join("/")) + ' accepted</span>' : ''; })(suppliedRecord(c)); }
   function serviceKey(c) {
     return c._serviceKey || (c._serviceKey = c.n.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim().replace(/\s+/g," ").replace(/(?:\s+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc))+$/, "") + "|" + (c.c || c.m || "").toLowerCase());
   }
@@ -545,7 +545,7 @@
     $("lc-filter-note").textContent = (!hasHD ? "Accreditation year applies to hemodialysis clinics only. " : "") + (!hasOwnership ? "Ownership is not published for the selected types." : "");
     $("lc-key-content").innerHTML = allowedTypes().filter(function(t) { return state[t]; }).map(function(t) {
       return t === "hd" ? '<span>' + markerSvg("hd") + 'HD private</span><span>' + markerSvg("hd-public") + 'HD government</span>' : t === "assist-local" ? Object.keys(FA_NAMES).filter(function(k) { return faSub[k]; }).map(function(k) { return '<span>' + markerSvg(k) + esc(FA_NAMES[k]) + '</span>'; }).join("") : '<span>' + markerSvg(t) + esc(TYPE_NAMES[t]) + '</span>';
-    }).join("") + (state.hd ? '<span>' + markerSvg("hospitals") + 'Level 3 hospital: call to confirm HD</span>' : "") + '<span>Precision labels identify approximate locations</span><span>Numbered circle: several facilities</span>';
+    }).join("") + (state.hd ? '<span>' + markerSvg("hospitals") + 'Level 3 hospital: ask about HD</span>' : "") + '<span>Precision labels identify approximate locations</span><span>Numbered circle: several facilities</span>';
 
     }, function() { return version === statusVersion && !mapMoving; });
   }
@@ -880,11 +880,11 @@
   }
   function overrideLocation(c) {
     if (!c.source_kind || !c.checked) return "";
-    if (c.label && /^Location from /.test(c.label)) return c.label + ". Call ahead to confirm.";
+    if (c.label && /^Location from /.test(c.label)) return c.label + ".";
     var label = c.source_kind === "nhfr" ? "the DOH Health Facility Registry" :
       c.source_kind === "osm" ? "OpenStreetMap" :
       c.source_kind === "center-confirmed" ? (c.label || "the center, confirmed by phone") : c.label;
-    return "Location from " + label + " (checked " + fmtDate(c.checked) + "). Call ahead to confirm.";
+    return "Location from " + label + " (checked " + fmtDate(c.checked) + ").";
   }
   function overrideLocationHtml(c) {
     var text = overrideLocation(c);
@@ -892,16 +892,16 @@
   }
   function precText(c) {
     if (!located(c)) return "Location not mapped";
-    if (c.q === "barangay") return "Approximate: barangay center" + (c.barangay || c.m || c.c ? " (" + displayName({n:c.barangay || c.m || c.c}) + ")" : "") + ". Call ahead to confirm the address.";
+    if (c.q === "barangay") return "Approximate: barangay center" + (c.barangay || c.m || c.c ? " (" + displayName({n:c.barangay || c.m || c.c}) + ")" : "") + ".";
     if (c.source_kind) return overrideLocation(c);
     var w = noun(c);
     switch (c.q) {
       case "facility": return c.v ? "Location verified (" + c.v + ", " + monthYear(META.checked) + "): mapped at the " + w + " itself." : "Location: mapped at the " + w + " itself.";
       case "building": return c.v ? "Location verified (" + c.v + ", " + monthYear(META.checked) + "): mapped at the " + w + "’s building." : "Location: mapped at the " + w + "’s building.";
-      case "street": return "Approximate location: on the " + w + "’s street. Call ahead to confirm the address.";
-      case "barangay": return "Approximate: barangay center" + (c.barangay || c.m || c.c ? " (" + displayName({n:c.barangay || c.m || c.c}) + ")" : "") + ". Call ahead to confirm the address.";
-      case "city_center": return "Approximate location: city or town center" + (c.ps === "city hall" ? " (city or municipal hall)" : "") + ". Call ahead to confirm the address.";
-      default: return "Approximate location: somewhere in the city or municipality, not the " + w + ". Call ahead to confirm the address.";
+      case "street": return "Approximate location: on the " + w + "’s street.";
+      case "barangay": return "Approximate: barangay center" + (c.barangay || c.m || c.c ? " (" + displayName({n:c.barangay || c.m || c.c}) + ")" : "") + ".";
+      case "city_center": return "Approximate location: city or town center" + (c.ps === "city hall" ? " (city or municipal hall)" : "") + ".";
+      default: return "Approximate location: somewhere in the city or municipality, not the " + w + ".";
     }
   }
   function monthYear(iso) { var p = iso.split("-"); return MONTHS[+p[1] - 1] + " " + p[0]; }

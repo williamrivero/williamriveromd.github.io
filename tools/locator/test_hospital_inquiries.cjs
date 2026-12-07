@@ -35,7 +35,7 @@ for(const query of ['UST','SLMC','MMC','slmc quezon']) {
 console.log('PASS: aliases, branch search, lazy indexes, Level 1/2 exclusion, Level 3 inclusion, and separate HD identity.');
 vm.runInContext(`var markerColors={hd:'',hospitals:'',pd:''}; ${fn('spriteTypes')}`,ctx);
 assert(ctx.spriteTypes(true).includes('hospitals'),'HD filter must load hospital pin artwork');
-vm.runInContext(`var EVERY=[],BYID={},searchNarrow=null; function located(c){return Number.isFinite(c.x)&&Number.isFinite(c.y);} function isPrecise(c){return c.q==='facility';} ${fn('mergeServices')}`,ctx);
+vm.runInContext(`var EVERY=[],BYID={},searchNarrow=null; function located(c){return Number.isFinite(c.x)&&Number.isFinite(c.y);} function isPrecise(c){return c.q==='facility';} function applyPin(){} function facilityKey(){return '';} function nearEnough(){return true;} function pinRank(){return 1;} function fold(s){return String(s).toLowerCase();} ${fn('mergeServices')}`,ctx);
 for(const [hdId,hospitalId] of Object.entries(data.kidney_links)) {
  const hospital=data.records.find(r=>r.id===hospitalId); assert(hospital,'linked hospital in inquiry activation payload');
  ctx.EVERY=[{...hospital,_type:'hospitals',facility_id:hospitalId,_h:' hospital '},
