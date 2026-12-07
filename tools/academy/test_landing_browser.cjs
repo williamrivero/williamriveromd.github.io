@@ -1,6 +1,6 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 (async()=>{
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,channel:process.env.PW_CHANNEL||undefined});
 const page=await browser.newPage({viewport:{width:1440,height:1000}});
 const errors=[]; page.on('pageerror',e=>errors.push(e.message));
 await page.goto((process.env.RCM_BASE_URL || 'http://127.0.0.1:8769') + '/academy/');await page.waitForTimeout(1200);
@@ -8,7 +8,7 @@ await page.screenshot({path:'outputs/academy-desktop.png',fullPage:false});
 console.log(await page.evaluate(()=>({title:getComputedStyle(document.querySelector('.rca-landing h1')).fontFamily,number:getComputedStyle(document.querySelector('.rca-count b')).fontFamily,width:document.documentElement.scrollWidth,inner:innerWidth})));
 const assert=(x,m)=>{if(!x)throw Error(m)};
 assert(await page.locator('.rca-count').count()===6,'six groups');
-for(let i=1;i<=6;i++){await page.locator('#rca-next').click();assert(await page.locator('.rca-count[aria-current=true]').getAttribute('data-category')===String(i%6),'tile sync');assert(await page.locator('#rca-preview-label').textContent()===await page.locator('#rca-role').textContent(),'preview sync');}
+for(let i=1;i<=6;i++){await page.locator('#rca-next').click();assert(await page.locator('.rca-count[aria-current=true]').getAttribute('data-category')===String(i%6),'tile sync');assert(Number(await page.locator('.bkf-at').textContent())===i%6+1,'book sync');}
 await page.locator('#rca-prev').focus();await page.keyboard.press('Enter');assert(await page.locator('#rca-position').textContent()==='06 / 06','keyboard');
 await page.keyboard.press('ArrowRight');assert(await page.locator('#rca-position').textContent()==='01 / 06','arrow');
 await page.locator('#rca-pause').click();await page.locator('#rca-pause').evaluate(e=>e.blur());await page.mouse.move(1439,10);let before=await page.locator('#rca-position').textContent();await page.waitForTimeout(7300);assert(await page.locator('#rca-position').textContent()===before,'pause');

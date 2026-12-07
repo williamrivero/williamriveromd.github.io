@@ -4,7 +4,9 @@ The landing is hand-maintained (see generate_tech_courses.py LANDING_MARK).
 Counts are links to course homes, not module totals or accreditation claims.
 """
 from pathlib import Path
-import re, json, html, hashlib
+import re, json, html, hashlib, sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import book_flip  # the hero's right panel (Dec 7 2026)
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / 'academy/index.html'
 GROUPS = [
@@ -63,7 +65,7 @@ def build():
 <div class="rca-actions"><a class="rca-primary" href="#tracks">Choose your course ↗</a><a class="rca-link" href="/academy/custom-curriculum">Teach your team →</a></div>
 {search}<p class="rca-free hero-meta">Free · No account required · Progress saved on this device</p>
 <div class="rcm-share-slot" aria-hidden="true"></div></div>
-<div><div class="rca-visual"><div class="rca-visual-head"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" width="136" height="40" alt="Renal Care Matters"><span>YOUR LEARNING PATH</span></div><div class="rca-kicker" id="rca-preview-label">Nursing</div><h3 id="rca-preview-title">{e(first['title'])}</h3><p id="rca-preview-note">Start with a course home. Each course lays out the modules for your role.</p><div class="rca-course-list" id="rca-course-list">{course_links(first)}</div><div class="rca-route"><span>01 Choose a course</span><span>02 Study</span><span>03 Apply</span></div></div><p class="rca-caption">A path for your role. A next step for your learning.</p></div></div>
+{book_flip.render(data)}</div>
 <div class="rca-count-head"><h2>Six tracks. Find your starting point.</h2><p>{sum(d['count'] for d in data)} course homes in the directory below · Counts are courses, not modules.</p></div><nav class="rca-counts" aria-label="Courses by role">{tiles}</nav>
 <section class="rca-scenarios" aria-labelledby="rca-scenarios-title"><div class="rca-eyebrow">Built around your next step</div><h2 id="rca-scenarios-title">One Academy. Different ways to learn.</h2><div class="rca-scenario-grid">{cards}</div></section>
 <details class="rca-directory"><summary>Browse every course · {sum(d['count'] for d in data)} course homes</summary>{directory}</details>
