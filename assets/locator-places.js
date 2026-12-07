@@ -272,7 +272,7 @@
   });
 
   // ── center card: places to stay nearby (precise locations only) ─────────────────────────────────
-  var card = null, stays = {};
+  var card = null, stays = {}, loadingStays = {};
   function nearbyStays(c) {
     return get(conf.landmarks).then(function (m) {
       manifest = manifest || m;
@@ -295,13 +295,22 @@
     }
     var have = stays[card.id];
     if (!have) {
-      var b = el("button", "Find places to stay nearby", "lc-btn"); b.type = "button";
-      b.addEventListener("click", function () {
-        b.disabled = true; b.textContent = "Loading places to stay…";
-        var c = card;
-        nearbyStays(c).then(function (rows) { stays[c.id] = rows; renderCard(); }).catch(function () { b.disabled = false; b.textContent = "Retry places to stay"; });
-      });
-      slot.append(b, el("p", "Hotels, inns and serviced apartments mapped within 3 km, for patients traveling for treatment.", "lc-small")); return;
+      // Static same-origin files: load the list as soon as an exact-pin card opens (Dec 7 2026, William: no empty section).
+      slot.appendChild(el("p", "Loading places to stay within 3 km…", "lc-small"));
+      var c = card;
+      if (!loadingStays[c.id]) {
+        loadingStays[c.id] = nearbyStays(c).then(function (rows) { stays[c.id] = rows; delete loadingStays[c.id]; if (card === c) renderCard(); })
+          .catch(function () {
+            delete loadingStays[c.id];
+            if (card !== c) return;
+            document.querySelectorAll(".lc-lodging-card").forEach(function (s) {
+              s.replaceChildren(el("h3", "Places to stay nearby"));
+              var b = el("button", "Retry places to stay", "lc-btn"); b.type = "button";
+              b.addEventListener("click", renderCard); s.append(b, el("p", "Places to stay could not load. Check your connection and try again.", "lc-small"));
+            });
+          });
+      }
+      return;
     }
     if (!have.length) slot.appendChild(el("p", "No places to stay are mapped within 3 km. Missing listings do not mean there are none.", "lc-small"));
     else {
