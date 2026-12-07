@@ -1,0 +1,90 @@
+name: WhatsApp digest and alerts
+
+# Sends Dr. Rivero (only) a daily WhatsApp digest at 7:00 AM Manila time and
+# hourly alerts for failed deploys, failed workflows and site outages.
+# Code: tools/notify/whatsapp_notify.py. Setup: tools/notify/README.md.
+# Secrets: WA_TOKEN, WA_PHONE_NUMBER_ID, WA_TO, WA_WABA_ID (template setup),
+# optional CF_API_TOKEN + CF_ZONE_ID for traffic numbers. With the WhatsApp
+# secrets unset, every run is a dry run that only prints.
+
+on:
+  schedule:
+    - cron: '0 23 * * *'    # 07:00 Manila: daily digest
+    - cron: '17 * * * *'    # hourly: alert check
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'digest, check, alert or setup-templates'
+        default: alert
+        type: choice
+        options: [alert, digest, check, setup-templates]
+      title:
+        description: 'Alert title (alert mode)'
+        default: 'Test alert'
+      detail:
+        description: 'Alert details (alert mode)'
+        default: 'This is a test of the WhatsApp alert.'
+      urgent:
+        description: 'Also send a voice note (alert mode)'
+        type: boolean
+        default: false
+      voice:
+        description: 'Voice for the voice note'
+        type: choice
+        default: lessac
+        options: [lessac, ryan]
+      dry_run:
+        description: 'Print only, send nothing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+
+concurrency:
+  group: whatsapp-notify-${{ github.event.schedule || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            data/site-updates.json
+            tools/notify
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WA_TOKEN: ${{ secrets.WA_TOKEN }}
+          WA_PHONE_NUMBER_ID: ${{ secrets.WA_PHONE_NUMBER_ID }}
+          WA_TO: ${{ secrets.WA_TO }}
+          WA_WABA_ID: ${{ secrets.WA_WABA_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+          VOICE: ${{ inputs.voice || 'lessac' }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_TITLE: ${{ inputs.title }}
+          IN_DETAIL: ${{ inputs.detail }}
+          IN_URGENT: ${{ inputs.urgent }}
+          IN_DRY: ${{ inputs.dry_run }}
+        run: |
+          if [ "$EVENT_SCHEDULE" = "0 23 * * *" ]; then mode=digest
+          elif [ -n "$EVENT_SCHEDULE" ]; then mode=check
+          else mode="$IN_MODE"; fi
+          args=("$mode")
+          if [ "$mode" = alert ]; then
+            args+=(--title "$IN_TITLE" --detail "$IN_DETAIL")
+            [ "$IN_URGENT" = true ] && args+=(--urgent)
+          fi
+          [ "$IN_DRY" = true ] && args+=(--dry-run)
+          python3 tools/notify/whatsapp_notify.py "${args[@]}"
