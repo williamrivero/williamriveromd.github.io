@@ -45,7 +45,7 @@
     physiology:  { label: "Physiology",  hint: "A 13-part course",      icon: '<path d="M9.2 3C5.5 3 3.2 6.8 3.2 11.6S5.6 21 9.2 21c2.3 0 3.4-1.5 3.4-3.3 0-2-1.6-3-1.6-5.4s1.6-3.3 1.6-5.4C12.6 4.6 11.3 3 9.2 3z"/><path d="M11.4 12.4h4.8a3 3 0 0 1 3 3V21"/>' },
     atlas:       { label: "Atlas",       hint: "Illustrations, 3D models, real cases, videos",             icon: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="15.5" cy="9.5" r="1.6"/><path d="m3.5 17 5.2-5.2 4.3 4.3 2.5-2.5 5 5"/>' },
     calculators: { label: "Calculators", hint: "Clinical calculators",     icon: '<rect x="5" y="2.8" width="14" height="18.4" rx="2.2"/><path d="M8.5 6.8h7"/><path d="M8.6 11h.01M12 11h.01M15.4 11h.01M8.6 14.4h.01M12 14.4h.01M15.4 14.4h.01M8.6 17.8h.01M12 17.8h.01M15.4 17.8h.01" stroke-width="2.6"/>' },
-    rxcheck:     { label: "Rx Check",    hint: "Renal dose & safety before you prescribe", icon: '<path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19"/><path d="m10 14 2.2 2.2L16.5 12"/>' },   // Rx Check (Dec 7 2026)
+    rxcheck:     { label: "Rx Check",    beta: 1, hint: "Renal dose & safety before you prescribe", icon: '<path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19"/><path d="m10 14 2.2 2.2L16.5 12"/>' },   // Rx Check (Dec 7 2026)
     drugs:       { label: "Drug Index",  hint: "Philippine drug monographs",               icon: '<path d="M10.4 3.9a5 5 0 0 1 7.1 7.1l-6.9 6.9a5 5 0 0 1-7.1-7.1z"/><path d="m7 7.3 6.9 6.9"/>' },
     academy:     { label: "Academy",     hint: "Training for every role in kidney care", icon: '<path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11.2v4.6c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.6"/><path d="M21.5 9v5.5"/>' },
     arcade:      { label: "Renal Arcade", hint: "Three one-hand games with kidney learning", icon: '<rect x="3" y="6" width="18" height="13" rx="4"/><path d="M7 10v5M4.5 12.5h5M15.5 11h.01M18 14h.01"/>' },
@@ -232,6 +232,7 @@
     ".rsn-host .rsn-ic svg{width:21px;height:21px}",
     ".rsn-host .rsn-tx{display:flex;flex-direction:column;gap:3px;min-width:0}",
     ".rsn-host .rsn-nl{font:700 15.5px/1.2 " + F + ";letter-spacing:.005em}",
+    ".rsn-host .rsn-beta{display:inline-block;margin-left:7px;padding:1px 7px;border:1px solid #a9c4ff;border-radius:999px;color:#d6e2ff;font:800 10px/1.5 " + F + ";letter-spacing:.08em;text-transform:uppercase;vertical-align:2px}",
     ".rsn-host .rsn-nh{font:500 12.5px/1.35 Manrope," + F + ";color:rgba(255,255,255,.74)}",
     ".rsn-host a.rsn-card[aria-current]{background:linear-gradient(135deg,rgba(227,194,106,.16),rgba(227,194,106,.05));border-color:rgba(227,194,106,.6)}",
     ".rsn-host a.rsn-card[aria-current] .rsn-nl{color:#ecd08a}",
@@ -853,6 +854,10 @@
         '<span class="rsn-tx"><span class="rsn-nl"></span><span class="rsn-nh"></span></span>';
       a.querySelector(".rsn-nl").textContent = d.label;
       a.querySelector(".rsn-nh").textContent = d.hint;
+      if (d.beta) {   // Beta tag (Dr. Rivero, Dec 7 2026: Rx Check); the meaning is defined on the tool's page
+        var bt = document.createElement("span"); bt.className = "rsn-beta"; bt.textContent = "Beta";
+        a.querySelector(".rsn-nl").appendChild(bt);
+      }
       if (SUBS[k] && withTitle) {
         // Phone menu (Dr. Rivero, Nov 28 2026): the sub-links fold under their card; a chevron button beside it
         // opens them. All start folded (Dr. Rivero, Nov 30 2026); the current card still shows "You are here".

@@ -241,9 +241,11 @@ def label_renal(skip, section="renal_impairment"):
     return out
 
 
-HEPWARN = re.compile(r"hepatotoxic|liver injury|hepatic injury|hepatic failure|liver failure|transaminase|aminotransferase|\bALT\b|\bAST\b|hepatitis(?!\s+[BC]\b)|hepatic necrosis", re.I)
+HEPWARN = re.compile(r"liver enzyme|hepatotoxic|liver injury|hepatic injury|hepatic failure|liver failure|transaminase|aminotransferase|\bALT\b|\bAST\b|hepatitis(?!\s+[BC]\b)|hepatic necrosis", re.I)
 # DRESS / multi-organ hypersensitivity sentences list "hepatitis" among other organs: not a liver-injury warning.
 HEPNOT = re.compile(r"\bDRESS\b|multi-?organ|other organ|organ system|nephritis|myocarditis|myositis|lymphadenopathy", re.I)
+HEPACT = re.compile(r"discontinue|interrupt|withhold|\bstop|liver (?:enzyme|function) test|consider .{0,30}test|measure|obtain .{0,20}(?:liver|hepatic)", re.I)
+HEPINC = re.compile(r"\boccurred in\b|\d+(?:\.\d+)?\s?%|were reported|have been reported", re.I)
 HEPRULE = re.compile(r"discontinue|interrupt|withhold|stop|monitor|ULN|upper limit|times", re.I)
 
 
@@ -256,15 +258,19 @@ def label_hepatic():
         slug = d.get("slug") or f.stem
         sec = d.get("sections") or {}
         t = sec.get("hepatic_impairment")
-        sents = []
+        sents, seen = [], set()
         for k in ("boxed_warning", "warnings_and_cautions"):
             txt = re.sub(r"\s+", " ", sec.get(k) or "")
             for x in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\s*\u2022\s*|\s(?=\d{1,2}\.\d{1,2}\s+[A-Z])|(?<=\d\s\))\s+(?=[A-Z])", txt):
                 x = re.sub(r"^\d{1,2}\.\d{1,2}\s+", "", x.strip())
                 x = re.sub(r"\s*\(\s*\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)*\s*\)\s*$", "", x)
-                if HEPWARN.search(x) and not HEPNOT.search(x) and 30 < len(x) < 420 and x not in sents:
+                x = re.sub(r"\s*\(\s*\d+(?:\.\d+)?\s*\)(?=\s*\.$)", "", x)   # "LIPITOR ( 5.3 )." -> "LIPITOR."
+                key = re.sub(r"\W+", "", x.lower())
+                if HEPWARN.search(x) and not HEPNOT.search(x) and 30 < len(x) < 420 and key not in seen:
+                    seen.add(key)
                     sents.append(x)
-        sents.sort(key=lambda x: 0 if HEPRULE.search(x) else 1)
+        # action sentences first (stop / withhold / test), then other rule sentences; incidence figures last
+        sents.sort(key=lambda x: (0 if HEPACT.search(x) else 1 if HEPRULE.search(x) else 2) + (2 if HEPINC.search(x) else 0))
         w = sents[:2]
         if not t and not w:
             continue
@@ -384,7 +390,7 @@ def page(data):
 </header>
 
 <section id="rcm-drugs-landing" class="rxc-landing" aria-label="Rx Check introduction">
-<div class="dl-hero"><div class="dl-copy"><p class="dl-eyebrow">REVIEW · FOR HEALTH PROFESSIONALS</p>
+<div class="dl-hero"><div class="dl-copy"><p class="dl-eyebrow">REVIEW · FOR HEALTH PROFESSIONALS <a class="rxc-beta" href="#rxc-beta" title="What Beta means">Beta</a></p>
 <h1>Rx Check.<br><span>Before you prescribe.</span></h1>
 <div class="rcm-share-slot" aria-hidden="true"></div>
 <p class="rxc-sub">Renal dose &amp; safety in one screen: is this drug, at this dose, safe for this kidney, with these other medicines?</p>
@@ -401,7 +407,7 @@ def page(data):
 <nav class="dl-quick" aria-label="Related tools"><a href="/drugs/">Drug Index</a><a href="/drugs/interactions">Interaction Analyzer</a><a href="/guides/calc-egfr-ckd-epi">eGFR (CKD-EPI 2021)</a><a href="/guides/calc-cockcroft-gault">CrCl (Cockcroft–Gault)</a><a href="/downloads/">Handouts</a></nav></section>
 
 <main class="rxc" id="rxc" data-src="/drugs/rx-check-data.json?v={dv}" data-labels="/drugs/rx-check-labels.json?v={lv}" data-hep="/drugs/rx-check-hepatic.json?v={hv}">
-<div class="rxc-notice" role="note"><strong>What Rx Check checks, and what it does not.</strong> It checks kidney suitability only: dosing by kidney clearance (eGFR or CrCl) and dialysis, kidney injury warnings, and interactions between the medicines, herbs and supplements on the list. Its results are recommendations for the prescriber, not orders. Liver (hepatic) dosing is shown only if you add liver function (optional), as US label text that is not physician-reviewed. It does not check heart and other organ-specific safety (for example QT prolongation or heart failure), allergies, pregnancy safety, or whether a drug suits the indication. Confirm against the full prescribing information and the patient in front of you. Adults only. Everything runs in your browser; no patient data is sent or saved. See <a href="#rxc-limits">Limits and responsibilities</a>.</div>
+<div class="rxc-notice" role="note"><strong>What Rx Check checks, and what it does not.</strong> It checks kidney suitability only: dosing by kidney clearance (eGFR or CrCl) and dialysis, kidney injury warnings, and interactions between the medicines, herbs and supplements on the list. Its results are recommendations for the prescriber, not orders. Liver (hepatic) dosing is shown only if you add liver function (optional), as US label text that is not physician-reviewed. It does not check heart and other organ-specific safety (for example QT prolongation or heart failure), allergies, pregnancy safety, or whether a drug suits the indication. Confirm against the full prescribing information and the patient in front of you. Adults only. Everything runs in your browser; no patient data is sent or saved. Rx Check is in <a href="#rxc-beta">Beta</a>; see <a href="#rxc-limits">Limits and responsibilities</a>.</div>
 
 <section class="rxc-card rxc-import" id="rxc-import" aria-labelledby="rxc-import-h">
 <h3 id="rxc-import-h">Start from a prescription <em>(optional)</em></h3>
@@ -497,6 +503,7 @@ def page(data):
 
 <section class="rxc-limits" id="rxc-limits" aria-labelledby="rxc-limits-h">
 <h2 id="rxc-limits-h">Limits and responsibilities</h2>
+<p class="rxc-betadef" id="rxc-beta"><span class="rxc-beta">Beta</span> <strong>What Beta means.</strong> Rx Check is new and still being tested in everyday practice. Its coverage is growing, its wording and features may change, and some results may be incomplete or wrong. Treat every result as a prompt to check, not a final answer, and confirm it against the prescribing information. Tell us what you find through <a href="/review">Feedback</a>; the tag comes off once the checks have held up in use.</p>
 <ol>
 <li><strong>For health professionals.</strong> Rx Check supports a prescriber's decision. Patients and families should not start, stop or change a medicine because of this page; ask the doctor or pharmacist.</li>
 <li><strong>Recommendations, not orders.</strong> The prescriber decides, taking in the whole patient: the indication, other illnesses, the trend of the kidney numbers and what the patient can manage.</li>

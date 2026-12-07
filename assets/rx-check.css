@@ -31,10 +31,29 @@
 @media(max-width:420px){.rxh{padding:18px 14px}.rxh-row{grid-template-columns:minmax(66px,1.2fr) repeat(6,minmax(0,1fr));gap:4px}.rxh-cell{height:22px}.rxh-name{font-size:.66rem}}
 html[data-shade=epaper] .rxh-cell{opacity:1!important;transform:none!important}
 
+/* page chrome (this page does not load drugdb.css): background, footer, Appearance button */
+body.rxc-page{margin:0;background:#f9fafb;color:#1e2a38}
+html[data-theme~="dark"] body.rxc-page{background:#0f1520;color:#e8eaf0}
+.rxc-page .guide-footer{border-top:1px solid #d6dfe8;margin-top:24px;padding:28px 20px 40px;text-align:center;font:400 13.5px/1.6 Manrope,Inter,system-ui,sans-serif;color:#4a5568}
+.rxc-page .guide-footer p{margin:6px 0}.rxc-page .guide-footer a{color:inherit}
+html[data-theme~="dark"] .rxc-page .guide-footer{border-color:#2b3647;color:#e8eaf0}
+.rxc-page .float-controls{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:12px}
+.rxc-page .float-btn{width:44px;height:44px;border-radius:12px;border:1px solid rgba(31,56,100,.18);background:#fff;color:#1f3864;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(15,30,46,.18);padding:0}
+.rxc-page .float-btn svg{width:20px;height:20px}
+html[data-theme~="dark"] .rxc-page .float-btn{background:#1a2535;color:#e2b95f;border-color:rgba(255,255,255,.18);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+/* Beta tag (Dr. Rivero, Dec 7 2026) */
+.rxc-beta{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid #edcb79;border-radius:999px;color:#f6e3b0;font:800 10.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;vertical-align:1px}
+a.rxc-beta:hover{background:rgba(237,203,121,.15)}
+.rxc-betadef{border-left:3px solid #8a6a1c;background:var(--x-soft);padding:10px 14px;border-radius:0 10px 10px 0}
+.rxc-betadef .rxc-beta{margin:0 6px 0 0;border-color:#8a6a1c;color:#6f5310}
+html[data-theme~="dark"] .rxc-betadef{border-left-color:#e2c06a}
+html[data-theme~="dark"] .rxc-betadef .rxc-beta{border-color:#e2c06a;color:#e2c06a}
+
 /* tool */
 .rxc{--x-bg:#fff;--x-bd:#d6dfe8;--x-tx:#1e2a38;--x-mid:#3d4b5c;--x-mut:#56657a;--x-soft:#f4f7fa;--x-ac:#1a6b72;--x-ac2:#0e4a50;
   max-width:1180px;margin:0 auto;padding:28px 24px 48px;color:var(--x-tx);font:400 1rem/1.6 Manrope,Inter,system-ui,sans-serif}
 html[data-theme~="dark"] .rxc{--x-bg:#161d2b;--x-bd:#2b3647;--x-tx:#e8eaf0;--x-mid:#c3ccd9;--x-mut:#9ba6b8;--x-soft:#1a2535;--x-ac:#8fd3d8;--x-ac2:#8fd3d8}
+html[data-theme~="dark"] .rxc{--x-mut:#a9b3c4}
 .rxc *{box-sizing:border-box}
 .rxc a{color:var(--x-ac)}
 .rxc h2{font:700 clamp(1.35rem,2.4vw,1.7rem)/1.25 Inter,system-ui,sans-serif;margin:0 0 12px;color:var(--x-tx)}
