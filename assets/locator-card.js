@@ -208,6 +208,7 @@ window.RCMLocatorCard = function(context) {
     entries.forEach(function(entry) {
       split(entry[0]).forEach(function(raw) {
         var value = phoneValue(raw,c,entry[1]), key = (value[1] || "") + "|" + value[0];
+        if (seen.has(key) && value[1] && !value[3]) phones.forEach(function(t) { if (t[1] === value[1]) t[3] = undefined; }); // another list already publishes the 8-digit number
         if (!key || !/\d/.test(value[0]) || seen.has(key)) return;
         seen.add(key); (value[1] ? phones : unresolvedPhones).push(value);
       });

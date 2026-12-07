@@ -109,9 +109,19 @@
     var dy = (a.y - b.y) * 111, dx = (a.x - b.x) * 111 * Math.cos(a.y * Math.PI / 180);
     return dx * dx + dy * dy <= 25;
   }
+  // Reported facility pins (data/locator/facility-pins.json): every listed record gets the exact pin and one shared card key.
+  var PINS = {};
+  (CFG.pins || []).forEach(function(p) { p.ids.forEach(function(id) { PINS[id] = p; }); });
+  function applyPin(c) {
+    var p = PINS[c.id];
+    if (!p || c._pinned) return;
+    c.x = p.x; c.y = p.y; c.q = "building"; c.pr = "p"; c.source_kind = "reported"; c.label = p.label; c.checked = p.checked;
+    c._fk = "pin|" + p.group; c._pinned = true;
+  }
   function mergeServices() {
     searchNarrow = null;
     var identities = {}, merged = [];
+    EVERY.forEach(applyPin);
     EVERY.forEach(function(c) {
       var key = c.facility_id || (/^(hospitals|laboratories|blood|ambulance)$/.test(c._type) ? c.id : c._pending ? c.id : c.ukey || serviceKey(c));
       if (c.ukey_ambiguous && !c.facility_id) key = c.id;
@@ -119,6 +129,22 @@
       if (!old && fk && identities["F|" + fk] && nearEnough(identities["F|" + fk], c)) old = identities["F|" + fk];
       if (old && !c.facility_id && !c.f && !c.zf && old.s && c.s && fold(old.s) !== fold(c.s)) { key += "|" + fold(c.s); old = identities[key]; }
       if (!old && c.zf) old = identities[c.zf];
+      if (old && c._pinned && old._pinned && c._type === "hospitals" && old._type !== "hospitals") {
+        // A reported pin's card is led by the DOH hospital record (license, level, address, phones).
+        var rows = [old].concat(old._optional || [], c._optional || []);
+        c._optional = rows.filter(function(record,i) { return record.id !== c.id && rows.findIndex(function(v) { return v.id === record.id; }) === i; });
+        c._services = Array.from(new Set(services(c).concat(services(old))));
+        c._h = hay(c) + " " + (old._h || hay(old));
+        c.record_ids = Object.assign({}, old.record_ids || {}, c.record_ids || {});
+        c.zp = Array.from(new Set((c.zp || []).concat(old.zp || [])));
+        if (!c.hospital_level && old.hospital_level) c.hospital_level = old.hospital_level;
+        if (old._zRecord) c._zRecord = old._zRecord;
+        merged[merged.indexOf(old)] = c;
+        Object.keys(identities).forEach(function(k) { if (identities[k] === old) identities[k] = c; });
+        rows.forEach(function(record) { BYID[record.id] = c; });
+        identities[key] = c; identities[c.id] = c; BYID[c.id] = c;
+        return;
+      }
       if (old) {
         if (c.hospital_level) old.hospital_level = c.hospital_level;
         if (c.z) old._zRecord = c;
