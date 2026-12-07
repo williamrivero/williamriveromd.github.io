@@ -29,6 +29,7 @@ fact that a push to `main` goes live in under a minute.
 | `kasama/` | `node tools/arcade/test_kasama.cjs` | Playwright, own server |
 | `palengke-plate/` | `ARCADE_URL=http://localhost:8765/palengke-plate/ node tools/arcade/test_palengke.cjs` | Playwright, needs `python3 -m http.server 8765` |
 | landing / `images/arcade/` | `ARCADE_URL=http://127.0.0.1:8765/renal-arcade.html node tools/arcade/test_landing.cjs` | Playwright, needs the server |
+| any game or the landing (phone feel) | `ARCADE_BASE=http://127.0.0.1:8765/ node tools/arcade/test_mobile.cjs` | Playwright, needs the server |
 
 Playwright tests need `NODE_PATH` pointing at a Playwright install (the tests use
 `/opt/npm-tools/node_modules`). The `arcade_autotest.py` hook runs the matching test after every
@@ -68,11 +69,22 @@ the `arcade-playtester` agent or the Playwright MCP server.
 - Reduced motion and E-paper: no essential motion; animations end visible.
 - Keyboard playable; touch targets at least 44 px; no overflow at 320, 390, 768 and 1440 px.
 - Sound is opt-in, pauses with the game and in hidden tabs.
+- Mobile native (Dec 2026, mobile-native skill): every `:hover` rule inside
+  `@media (hover:hover) and (pointer:fine)` (touch gets `:active` press feedback instead); viewport meta
+  `width=device-width,initial-scale=1,viewport-fit=cover`, never `user-scalable=no` or `maximum-scale`;
+  `theme-color` equal to the color at the very top of the page; form fields at least 16 px on touch screens;
+  and the game stylesheet ends with the "Mobile native" block (copy it from any game): transparent tap
+  highlight, `overscroll-behavior-y:none` so a pull-down never reloads a game, safe-area padding on `body`
+  and on fixed bars, `touch-action:manipulation` and `user-select:none` on controls, `touch-action:none`
+  only on surfaces that own every gesture (canvas, joystick). App-shell heights use `dvh`/`svh`, not `vh`.
+  The landing keeps the site viewport (no `viewport-fit=cover`) and pull-to-refresh, because it is a
+  document inside the shared site chrome. `test_mobile.cjs` checks all of this; confirm on a real phone.
 - Teaching content is fictional, labeled as education, and consistent with the site's guides
   (KDIGO 2026 wording). No individual doses, fluid allowances or lab targets presented as advice.
 - Clinical content needs Dr. Rivero's sign-off before it goes live.
 
 ## Before pushing
 
-Run every test for the games you touched, plus the landing test if `renal-arcade.html` changed.
+Run every test for the games you touched, plus the landing test if `renal-arcade.html` changed, plus
+`test_mobile.cjs` for any CSS or `<head>` change.
 Report results plainly, including skipped browser tests.
