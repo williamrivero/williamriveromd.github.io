@@ -17,11 +17,11 @@ h1:focus,h2:focus{outline:none}
 .topbar{min-height:64px;background:var(--navy);color:#fff;display:flex;align-items:center;flex-wrap:wrap;padding:8px clamp(14px,5vw,80px);gap:8px 24px}
 .topbar a{color:#fff}.topbar img{width:130px;max-width:100%;height:auto;display:block}
 .arcade-label{font-size:.72rem;letter-spacing:.15em;color:#c4d2df;font-weight:600}.arcade-label span{padding:0 8px;color:#9fb0c3}
-.quiet{margin-left:auto;border:1px solid #9fb0c3;border-radius:6px;color:#fff;background:transparent;padding:9px 15px;font-size:.875rem;min-height:44px}.quiet:hover{background:#ffffff18}
+.quiet{margin-left:auto;border:1px solid #9fb0c3;border-radius:6px;color:#fff;background:transparent;padding:9px 15px;font-size:.875rem;min-height:44px}@media (hover:hover) and (pointer:fine){.quiet:hover{background:#ffffff18}}
 main{min-height:calc(100dvh - 64px);max-width:1100px;margin:auto;padding:22px clamp(14px,4vw,36px) 130px}main:focus{outline:none}[hidden]{display:none!important}
 .eyebrow{font-size:.72rem;letter-spacing:.16em;font-weight:700;color:var(--accent);text-transform:uppercase;margin-bottom:10px}
 .primary,.secondary{border-radius:8px;padding:12px 22px;font-weight:700;border:1px solid var(--btn);min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.primary{color:var(--btn-ink);background:var(--btn)}.secondary{background:transparent;color:var(--ink);border-color:var(--ink)}.secondary:hover{background:var(--soft)}
+.primary{color:var(--btn-ink);background:var(--btn)}.secondary{background:transparent;color:var(--ink);border-color:var(--ink)}@media (hover:hover) and (pointer:fine){.secondary:hover{background:var(--soft)}}
 .big{min-width:min(100%,260px);min-height:54px;font-size:1.05rem}
 .text-button{background:none;border:0;padding:6px 0;color:inherit;text-decoration:underline;text-underline-offset:4px;font-size:inherit;min-height:44px}
 .lead{color:var(--muted);max-width:56ch;font-size:1.1rem}.note{max-width:56ch;font-size:1rem;color:var(--muted);border-left:3px solid var(--line);padding-left:14px}
@@ -32,7 +32,7 @@ main{min-height:calc(100dvh - 64px);max-width:1100px;margin:auto;padding:22px cl
 .chhead{font-size:1rem;letter-spacing:.02em;margin:26px 0 10px}
 .chlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
 .chbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:52px}
-.chbtn:hover:not(:disabled){border-color:var(--teal)}
+@media (hover:hover) and (pointer:fine){.chbtn:hover:not(:disabled){border-color:var(--teal)}}
 .chbtn .chn{font-family:var(--head);font-weight:800;width:28px;text-align:center;color:var(--accent)}
 .chbtn .cht{display:flex;flex-direction:column;line-height:1.25}.chbtn .cht span{font-size:.85rem;color:var(--muted)}
 .chbtn.locked{opacity:.55}
@@ -130,7 +130,7 @@ svg.k-raster .k-img.k-fb{animation:none;opacity:0}
 /* tasks */
 .taskbox{display:grid;gap:12px}.task{display:grid;gap:12px;justify-items:start}
 .tbtn,.lidbtn,.pitem,.opt,.callbtn,.holdbtn{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:10px;min-height:48px;padding:10px 18px;font-weight:700;position:relative;overflow:hidden}
-.tbtn{min-width:min(100%,260px)}.tbtn:hover:not(:disabled),.lidbtn:hover:not(:disabled),.pitem:hover:not(:disabled),.opt:hover,.callbtn:hover:not(:disabled){background:var(--soft)}
+.tbtn{min-width:min(100%,260px)}@media (hover:hover) and (pointer:fine){.tbtn:hover:not(:disabled),.lidbtn:hover:not(:disabled),.pitem:hover:not(:disabled),.opt:hover,.callbtn:hover:not(:disabled){background:var(--soft)}}
 .taskbox button:disabled{opacity:.6}
 .tstat{margin:0;color:var(--muted);min-height:1.5em;font-size:1rem}
 .pillrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;width:100%}.lidbtn{padding:8px 4px}
@@ -185,3 +185,13 @@ html[data-shade="epaper"] .k-ink.k-img,html[data-shade="epaper"] .k-wash.k-img{o
 html[data-shade="epaper"] .caption .w,html[data-shade="epaper"] .ctitle,html[data-shade="epaper"] .csub,html[data-shade="epaper"] .cwho{opacity:1}
 html[data-shade="epaper"] .hand{display:none}
 html[data-shade="epaper"] .k-ov{opacity:1!important}html[data-shade="epaper"] .k-fb{display:none!important}
+/* Mobile native (Dec 2026): makes the game feel like an installed app on phones. Hover styles above are
+   gated to mouse/trackpad screens; see "Mobile native" in .claude/skills/arcade-game/SKILL.md. */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overscroll-behavior-y:none}
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+dialog{overscroll-behavior:contain}
+:where(button,a,[role=button],summary,select,label){touch-action:manipulation}
+:where(button,[role=button],summary){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (prefers-reduced-motion:no-preference){:where(button,[role=button]):active:not(:disabled){transform:scale(.97)}}
+.dock{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
