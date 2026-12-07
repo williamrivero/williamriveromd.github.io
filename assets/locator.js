@@ -978,16 +978,8 @@
 
   function contactBlock() { return cardModule.contactBlock.apply(null, arguments); }
 
-  function exactAddressHref(c) {
-    var office = c._type === "assist-local", place = office ? "office" : "center";
-    var clean = function(value) { return String(value || "").replace(/[\r\n]+/g, " "); };
-    var body = ["Help us show your exact location, so patients can get directions and travel times.",
-      (office ? "Office: " : "Center: ") + clean(c.n), "ID: " + clean(c.id), "", "Please send:",
-      "Full street address (building, floor or unit, street, barangay, city or municipality, province)",
-      "A Google Maps link or plus code for the entrance", "The PhilHealth accreditation number",
-      "Main phone number and clinic hours (optional)", "Your name and role at the " + place, "",
-      "We confirm every update by calling your published number before it appears on the map."].join("\r\n");
-    return "mailto:" + "admin@renalcarematters.com" + "?subject=" + encodeURIComponent("Exact location: " + clean(c.n) + " (" + clean(c.id) + ")") + "&body=" + encodeURIComponent(body);
+  function needsExactAddress(c) {
+    return !(isPrecise(c) || (!/^(yakap|gamot|tbdots)$/.test(c._type) && (typeof c.x !== "number" || typeof c.y !== "number")));
   }
   function findDetailRecord(id) {
     for (var i = 0; i < EVERY.length; i++) {
@@ -997,16 +989,11 @@
     }
     return BYID[id];
   }
+  // One ask at the bottom of the card: corrections, plus the exact address when the pin is approximate.
   function exactAddressRequest(c) {
-    if (isPrecise(c) || (!/^(yakap|gamot|tbdots)$/.test(c._type) && (typeof c.x !== "number" || typeof c.y !== "number"))) return "";
-    return '<div class="lc-exact-request"><p>Is this your ' + (c._type === "assist-local" ? 'office' : 'center') + '? Help us show your exact location, so patients can get directions and travel times.</p><button type="button" class="lc-btn" data-exact-address="' + esc(c.id) + '">Send your exact address</button></div>';
+    if (!needsExactAddress(c)) return "";
+    return '<p class="lc-exact-request">Is this your ' + (c._type === "assist-local" ? 'office' : 'center') + '? Send a correction or your exact address, so patients can get directions and travel times.</p>';
   }
-  document.addEventListener("click", function(e) {
-    var button = e.target.closest("[data-exact-address]");
-    if (!button) return;
-    var c = findDetailRecord(button.dataset.exactAddress);
-    if (c) window.location.href = exactAddressHref(c);
-  });
   function reportHref(c) {
     var body = [
       (c.z ? "Z Benefits facility: " : "Clinic: ") + displayName(c), "ID: " + c.id, "Link: " + SITE + "?c=" + c.id, "",
@@ -1017,8 +1004,16 @@
       "PhilHealth: " + accText(c),
       "Map point: " + c.y + ", " + c.x + " (" + String(c.q || "unmapped").replace("_", " ") + ")", "",
       "What is wrong:", "", "What is correct, and how you know:", ""
-    ].join("\n");
-    return "mailto:" + CFG.report + "?subject=" + encodeURIComponent("Wrong details: " + c.n + " (" + c.id + ")") +
+    ];
+    if (needsExactAddress(c)) body = body.concat([
+      "If this is your " + (c._type === "assist-local" ? "office" : "center") + ", please also send:",
+      "Full street address (building, floor or unit, street, barangay, city or municipality, province)",
+      "A Google Maps link or plus code for the entrance", "The PhilHealth accreditation number",
+      "Your name and role", "",
+      "We confirm every update by calling your published number before it appears on the map."
+    ]);
+    body = body.join("\n");
+    return "mailto:" + CFG.report + "?subject=" + encodeURIComponent((needsExactAddress(c) ? "Correction or exact address: " : "Wrong details: ") + c.n + " (" + c.id + ")") +
       "&body=" + encodeURIComponent(body);
   }
 

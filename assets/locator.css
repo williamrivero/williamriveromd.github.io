@@ -1575,8 +1575,7 @@ html[data-shade=epaper] #lc-app{--lc-panel:#fff;--lc-hair:#555;--lc-head:#000}
 /* Address: chip and info sit on one line with the precision note as a quiet callout. */
 #lc-app :is(#lc-expanded-dialog,.lc-card) .lc-addr{font-size:16px!important;font-weight:600;margin-bottom:8px!important}
 #lc-app :is(#lc-expanded-dialog,.lc-card) .lc-prec{font-size:13.5px!important;padding:8px 10px;border-radius:10px;background:var(--lc-surface);border:1px solid var(--lc-hair);margin:8px 0!important}
-#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-exact-request{margin-top:10px;padding-top:10px;border-top:1px dashed var(--lc-hair)}
-#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-exact-request p{font-size:13.5px!important;color:var(--muted);margin:0 0 8px!important}
+#lc-app :is(#lc-expanded-dialog,.lc-card) p.lc-exact-request{font-size:13.5px!important;color:var(--muted);margin:0 0 8px!important}
 /* Contact: each number a row; the published form is a quiet second line. */
 #lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp>p:has(>.lc-phone-published){display:flex;flex-direction:column;padding:6px 0;margin:0!important;border-bottom:1px solid var(--lc-hair)}
 #lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp>p:has(>.lc-phone-published) span{font-weight:600;font-variant-numeric:tabular-nums}
@@ -1600,7 +1599,7 @@ html[data-shade=epaper] #lc-app{--lc-panel:#fff;--lc-hair:#555;--lc-head:#000}
 #lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp :is(p,li){font-size:15px!important;line-height:1.55!important}
 #lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details>.lc-grp>p{margin:0 0 6px!important}
 #lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details .lc-addr{font-size:16px!important}
-#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details .lc-prec,#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-exact-request p{font-size:13.5px!important}
+#lc-app :is(#lc-expanded-dialog,.lc-card) .lc-published-details .lc-prec,#lc-app :is(#lc-expanded-dialog,.lc-card) p.lc-exact-request{font-size:13.5px!important}
 /* Trip panels grow with their content (the reserved 64px box clipped the transport button). */
 #lc-app :is(#lc-expanded-dialog,.lc-card) .lc-transport-card{height:auto;min-height:0;contain:layout;overflow:visible}
 #lc-app :is(#lc-expanded-dialog,.lc-card) .lc-transport-card:empty{display:block;height:64px}
