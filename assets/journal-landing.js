@@ -34,10 +34,13 @@
     q('#jl-topic-link').textContent = 'Browse ' + t.label + ' →';
     q('#jl-topic-link').dataset.jlTopic = t.key;
     q('#jl-topic-link').href = '#latest';
-    q('#jl-paper-topic').textContent = t.label;
-    q('#jl-paper-title').textContent = t.title;
-    q('#jl-paper-meta').textContent = t.meta;
-    q('#jl-paper-link').href = t.href;
+    // The right panel is the clue stack (tools/journal_club/clue_stack.py); an older topic preview may still exist.
+    if (q('#jl-paper-title')) {
+      q('#jl-paper-topic').textContent = t.label;
+      q('#jl-paper-title').textContent = t.title;
+      q('#jl-paper-meta').textContent = t.meta;
+      q('#jl-paper-link').href = t.href;
+    }
     const tile = document.querySelector('#jl-topic-count');
     tile.dataset.jlTopic = t.key;
     tile.querySelector('span').textContent = t.label;

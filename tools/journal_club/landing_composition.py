@@ -26,6 +26,9 @@ def render(s, tiles, topics):
     explainer = re.search(r'<!-- JC-EXPLAINER-START -->.*?<!-- JC-EXPLAINER-END -->', s, re.S)
     if not search or not explainer:
         raise ValueError('The existing search and explainer must be preserved')
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from clue_stack import render as clue_stack
+    stack = clue_stack(tiles)
     payload = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
     block = f'''{START}
 <section class="jl-hero" aria-labelledby="jl-title">
@@ -45,15 +48,7 @@ def render(s, tiles, topics):
    <p class="jl-free hero-meta">Free · Physician-written · Read, question, discuss</p>
    <span id="jl-status" class="jcl-vh" role="status"></span>
   </div>
-  <aside class="jl-visual" aria-label="A starting point for your reading">
-   <div class="jl-paper-top"><span>On the reading desk</span><span id="jl-paper-topic">{esc(t['label'])}</span></div>
-   <h2 id="jl-paper-title">{esc(t['title'])}</h2>
-   <p class="jl-preview-meta" id="jl-paper-meta">{esc(t['meta'])}</p>
-   <div class="jl-reading"><span>01</span><span><b>Read the paper</b>Start with the question and study design.</span></div>
-   <div class="jl-reading"><span>02</span><span><b>Make your own call</b>Consider the results, limitations, and certainty.</span></div>
-   <div class="jl-reading"><span>03</span><span><b>Compare and discuss</b>Then read our appraisal and its Philippine context.</span></div>
-   <a class="jl-button" id="jl-paper-link" href="{esc(t['href'])}">Open this appraisal →</a>
-  </aside>
+  {stack}
  </div>
 </section>
 <section class="jl-section" aria-label="Explore the appraisal collection">

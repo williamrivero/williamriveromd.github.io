@@ -15,3 +15,9 @@ with a static server on port 8893 (or `JC_TEST_ORIGIN`). The browser check uses 
 same Playwright installation as the Finder test. It covers every topic and matching
 filter, source totals, keyboard controls, effects, four widths, reduced motion and
 no-JavaScript reading. The search marker stays in place when study tools refresh.
+
+The hero's right panel is the stacking clue cards (`clue_stack.py`, Dec 7 2026): the pig-kidney bridge case told
+clue by clue in time order, each dated card landing on the earlier ones, ending with the takeaway and verdict. Its
+facts come from that appraisal's Bottom line and Timeline; edit `CLUES` there if the appraisal changes. Its CSS is the
+JL-CLUE section of `journal-landing.css`. Still modes (reduced motion, Dim, E-paper, data saver, "Pause hero effects")
+show a fanned stack with the takeaway on top; print and no-JavaScript show the clues as a list.
