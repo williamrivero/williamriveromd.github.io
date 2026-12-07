@@ -35,6 +35,7 @@ REPO = Path(__file__).resolve().parents[2]
 RENAL = REPO / "data" / "drugs" / "renal"
 OUT_JSON = REPO / "drugs" / "rx-check-data.json"
 OUT_HTML = REPO / "drugs" / "rx-check.html"
+OUT_HEP = REPO / "drugs" / "rx-check-hepatic.json"
 OUT_LABELS = REPO / "drugs" / "rx-check-labels.json"
 SITE = "https://renalcarematters.com"
 
@@ -224,19 +225,58 @@ def extras():
             "snotes": notes, "nxm": {k: [v["label"], v["action"]] for k, v in nx.items()}}
 
 
-def label_renal(skip):
+def label_renal(skip, section="renal_impairment"):
     """Verbatim US-label kidney text for medicines without reviewed Rx Check dosing (public domain, DailyMed)."""
     out = {}
     for f in sorted((REPO / "data" / "drugs" / "labels").glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         slug = d.get("slug") or f.stem
-        t = (d.get("sections") or {}).get("renal_impairment")
+        t = (d.get("sections") or {}).get(section)
         if slug in skip or not t:
             continue
         lab = d.get("label") or {}
         sid = lab.get("set_id")
         out[slug] = {"t": re.sub(r"\s+", " ", t).strip()[:2400], "b": lab.get("brand_name", ""),
                      "u": f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={sid}" if sid else ""}
+    return out
+
+
+HEPWARN = re.compile(r"hepatotoxic|liver injury|hepatic injury|hepatic failure|liver failure|transaminase|aminotransferase|\bALT\b|\bAST\b|hepatitis(?!\s+[BC]\b)|hepatic necrosis", re.I)
+# DRESS / multi-organ hypersensitivity sentences list "hepatitis" among other organs: not a liver-injury warning.
+HEPNOT = re.compile(r"\bDRESS\b|multi-?organ|other organ|organ system|nephritis|myocarditis|myositis|lymphadenopathy", re.I)
+HEPRULE = re.compile(r"discontinue|interrupt|withhold|stop|monitor|ULN|upper limit|times", re.I)
+
+
+def label_hepatic():
+    """Verbatim US-label liver text: the hepatic impairment section (t) and up to two liver-injury warning sentences
+    from the boxed warning or Warnings and Precautions (w), preferring sentences that state a stop or monitoring rule."""
+    out = {}
+    for f in sorted((REPO / "data" / "drugs" / "labels").glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        slug = d.get("slug") or f.stem
+        sec = d.get("sections") or {}
+        t = sec.get("hepatic_impairment")
+        sents = []
+        for k in ("boxed_warning", "warnings_and_cautions"):
+            txt = re.sub(r"\s+", " ", sec.get(k) or "")
+            for x in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\s*\u2022\s*|\s(?=\d{1,2}\.\d{1,2}\s+[A-Z])|(?<=\d\s\))\s+(?=[A-Z])", txt):
+                x = re.sub(r"^\d{1,2}\.\d{1,2}\s+", "", x.strip())
+                x = re.sub(r"\s*\(\s*\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?)*\s*\)\s*$", "", x)
+                if HEPWARN.search(x) and not HEPNOT.search(x) and 30 < len(x) < 420 and x not in sents:
+                    sents.append(x)
+        sents.sort(key=lambda x: 0 if HEPRULE.search(x) else 1)
+        w = sents[:2]
+        if not t and not w:
+            continue
+        lab = d.get("label") or {}
+        sid = lab.get("set_id")
+        r = {"b": lab.get("brand_name", ""),
+             "u": f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={sid}" if sid else ""}
+        if t:
+            r["t"] = re.sub(r"\s+", " ", t).strip()[:2400]
+        if w:
+            r["w"] = w
+        out[slug] = r
     return out
 
 
@@ -284,6 +324,7 @@ def page(data):
                         ensure_ascii=False)
     css_v, js_v = asset_v("rx-check.css"), asset_v("rx-check.js")
     dv = hashlib.sha256(OUT_JSON.read_bytes()).hexdigest()[:10] if OUT_JSON.exists() else "0"
+    hv = hashlib.sha256(OUT_HEP.read_bytes()).hexdigest()[:10] if OUT_HEP.exists() else "0"
     lv = hashlib.sha256(OUT_LABELS.read_bytes()).hexdigest()[:10] if OUT_LABELS.exists() else "0"
     fx_v = asset_v("rcm-hero-effects.js")
     groups = "".join(f"<li><strong>{esc(g)}:</strong> " + ", ".join(
@@ -349,7 +390,7 @@ def page(data):
 <p class="rxc-sub">Renal dose &amp; safety in one screen: is this drug, at this dose, safe for this kidney, with these other medicines?</p>
 <p class="dl-intro">Enter creatinine, age, sex and weight once. Rx Check calculates eGFR (CKD-EPI 2021) and creatinine clearance (Cockcroft–Gault), picks the number each label doses by, and checks every medicine on the list: a traffic light with the reviewed kidney dose where one exists, every graded interaction across the whole list, kidney injury warnings (including interstitial nephritis), and herbs and supplements.</p>
 <div class="dl-actions"><a class="dl-primary" href="#rxc">Start a check</a><a href="#rxc-about">Which number to use</a></div>
-<p class="rxc-guard"><strong>Recommendations on kidney suitability only</strong> (kidney clearance and interactions); liver and heart safety are not checked. Nothing you type leaves this device or is stored.</p></div>
+<p class="rxc-guard"><strong>Recommendations on kidney suitability only</strong> (kidney clearance and interactions); liver dosing is optional, heart safety is not checked. Nothing you type leaves this device or is stored.</p></div>
 <div class="dl-visual rxc-visual" aria-label="Animated preview: kidney dosing levels across kidney function bands"><div class="dl-visual-top"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" alt="Renal Care Matters" width="190" height="50"><span>DOSE HEAT MAP</span></div>
 <div class="rxh">{hero_grid(data)}
 <p class="rxh-read" aria-live="off"><span class="rxh-band">Kidney function ≥60</span> <span class="rxh-tally"></span></p>
@@ -359,8 +400,8 @@ def page(data):
 <p class="dl-coverage">Every dose line is the physician-reviewed kidney dosing shown in the Drug Index monographs (reviewed {od_txt} to {rd_txt}), with its sources. Interactions come from the Interaction Analyzer.</p></div>
 <nav class="dl-quick" aria-label="Related tools"><a href="/drugs/">Drug Index</a><a href="/drugs/interactions">Interaction Analyzer</a><a href="/guides/calc-egfr-ckd-epi">eGFR (CKD-EPI 2021)</a><a href="/guides/calc-cockcroft-gault">CrCl (Cockcroft–Gault)</a><a href="/downloads/">Handouts</a></nav></section>
 
-<main class="rxc" id="rxc" data-src="/drugs/rx-check-data.json?v={dv}" data-labels="/drugs/rx-check-labels.json?v={lv}">
-<div class="rxc-notice" role="note"><strong>What Rx Check checks, and what it does not.</strong> It checks kidney suitability only: dosing by kidney clearance (eGFR or CrCl) and dialysis, kidney injury warnings, and interactions between the medicines, herbs and supplements on the list. Its results are recommendations for the prescriber, not orders. It does not check liver (hepatic) dosing, heart and other organ-specific safety (for example QT prolongation or heart failure), allergies, pregnancy safety, or whether a drug suits the indication. Confirm against the full prescribing information and the patient in front of you. Adults only. Everything runs in your browser; no patient data is sent or saved.</div>
+<main class="rxc" id="rxc" data-src="/drugs/rx-check-data.json?v={dv}" data-labels="/drugs/rx-check-labels.json?v={lv}" data-hep="/drugs/rx-check-hepatic.json?v={hv}">
+<div class="rxc-notice" role="note"><strong>What Rx Check checks, and what it does not.</strong> It checks kidney suitability only: dosing by kidney clearance (eGFR or CrCl) and dialysis, kidney injury warnings, and interactions between the medicines, herbs and supplements on the list. Its results are recommendations for the prescriber, not orders. Liver (hepatic) dosing is shown only if you add liver function (optional), as US label text that is not physician-reviewed. It does not check heart and other organ-specific safety (for example QT prolongation or heart failure), allergies, pregnancy safety, or whether a drug suits the indication. Confirm against the full prescribing information and the patient in front of you. Adults only. Everything runs in your browser; no patient data is sent or saved. See <a href="#rxc-limits">Limits and responsibilities</a>.</div>
 
 <section class="rxc-card rxc-import" id="rxc-import" aria-labelledby="rxc-import-h">
 <h3 id="rxc-import-h">Start from a prescription <em>(optional)</em></h3>
@@ -393,7 +434,28 @@ def page(data):
 <div class="rxc-kf" id="rxc-kf" aria-live="polite"></div>
 </fieldset>
 
-<fieldset class="rxc-card"><legend><span>2</span> Setting</legend>
+<fieldset class="rxc-card rxc-liver"><legend><span>2</span> Liver function <em>(optional)</em></legend>
+<p class="rxc-hint">Fill the first five to get the Child-Pugh class and each medicine's hepatic-impairment text from its US label (shown word for word, not physician-reviewed).</p>
+<div class="rxc-grid">
+<label>Total bilirubin<span class="rxc-unit"><input id="rxc-bili" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 2.4"><select id="rxc-biliu" aria-label="Bilirubin unit"><option value="mg">mg/dL</option><option value="umol">µmol/L</option></select></span></label>
+<label>Serum albumin<span class="rxc-unit"><input id="rxc-alb" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 3.1"><select id="rxc-albu" aria-label="Albumin unit"><option value="gdl">g/dL</option><option value="gl">g/L</option></select></span></label>
+<label>INR<input id="rxc-inr" type="number" inputmode="decimal" min="0.5" max="15" step="0.1" placeholder="e.g. 1.5"></label>
+<label>Ascites<select id="rxc-asc"><option value="">Choose</option><option value="1">None</option><option value="2">Mild (or controlled with diuretics)</option><option value="3">Moderate to severe</option></select></label>
+<label>Hepatic encephalopathy<select id="rxc-enc"><option value="">Choose</option><option value="1">None</option><option value="2">Grade 1–2 (or controlled with treatment)</option><option value="3">Grade 3–4</option></select></label>
+</div>
+<div class="rxc-grid">
+<label>SGPT (ALT), U/L<input id="rxc-alt" type="number" inputmode="decimal" min="0" placeholder="e.g. 85"></label>
+<label>SGPT upper limit of normal<input id="rxc-altu" type="number" inputmode="decimal" min="1" placeholder="your lab's value"></label>
+<label>SGOT (AST), U/L<input id="rxc-ast" type="number" inputmode="decimal" min="0" placeholder="e.g. 60"></label>
+<label>SGOT upper limit of normal<input id="rxc-astu" type="number" inputmode="decimal" min="1" placeholder="your lab's value"></label>
+</div>
+<details class="rxc-direct"><summary>For cancer drugs graded by NCI criteria (optional)</summary><div class="rxc-grid">
+<label>Bilirubin upper limit of normal<input id="rxc-biln" type="number" inputmode="decimal" min="0" step="0.1" placeholder="same unit as above"></label></div>
+<p class="rxc-hint">NCI Organ Dysfunction Working Group: mild = bilirubin above the upper limit of normal up to 1.5 times it, or bilirubin normal with AST above normal; moderate = more than 1.5 to 3 times; severe = more than 3 times.</p></details>
+<div class="rxc-kf" id="rxc-lf" aria-live="polite"></div>
+</fieldset>
+
+<fieldset class="rxc-card"><legend><span>3</span> Setting</legend>
 <div class="rxc-seg" role="radiogroup" aria-label="Kidney replacement therapy">
 <label><input type="radio" name="rxc-mod" value="none" checked> No dialysis</label>
 <label><input type="radio" name="rxc-mod" value="hd"> Hemodialysis</label>
@@ -406,7 +468,7 @@ def page(data):
 <label class="rxc-chk"><input type="checkbox" id="rxc-preg"> Pregnant or breastfeeding</label>
 </div></fieldset>
 
-<fieldset class="rxc-card"><legend><span>3</span> Drugs to prescribe</legend>
+<fieldset class="rxc-card"><legend><span>4</span> Drugs to prescribe</legend>
 <div class="rxc-add"><label for="rxc-q">Add any medicine in the Drug Index (generic or Philippine brand)</label>
 <input id="rxc-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-sug" placeholder="e.g. metformin, Neurontin, apixaban" spellcheck="false">
 <ul id="rxc-sug" class="rxc-sug" role="listbox" aria-label="Matching drugs" hidden></ul></div>
@@ -414,14 +476,14 @@ def page(data):
 <details class="rxc-browse"><summary>Browse the {n} drugs Rx Check covers</summary><div id="rxc-browse"></div></details>
 </fieldset>
 
-<fieldset class="rxc-card"><legend><span>4</span> Current medicines <em>(optional, checked too)</em></legend>
+<fieldset class="rxc-card"><legend><span>5</span> Current medicines <em>(optional, checked too)</em></legend>
 <div class="rxc-add"><label for="rxc-cq">Add a current medicine</label>
 <input id="rxc-cq" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-csug" placeholder="e.g. losartan, Lasix, spironolactone" spellcheck="false">
 <ul id="rxc-csug" class="rxc-sug" role="listbox" aria-label="Matching medicines" hidden></ul></div>
 <div id="rxc-cur" class="rxc-chips" aria-live="polite"></div>
 </fieldset>
 
-<fieldset class="rxc-card"><legend><span>5</span> Herbs, supplements and traditional remedies <em>(optional)</em></legend>
+<fieldset class="rxc-card"><legend><span>6</span> Herbs, supplements and traditional remedies <em>(optional)</em></legend>
 <div class="rxc-add"><label for="rxc-hq">Add an herb, a remedy or a registered supplement brand</label>
 <input id="rxc-hq" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxc-hsug" placeholder="e.g. star fruit, sambong, noni, St. John's wort, Renadyl" spellcheck="false">
 <ul id="rxc-hsug" class="rxc-sug" role="listbox" aria-label="Matching herbs and supplements" hidden></ul></div>
@@ -432,6 +494,22 @@ def page(data):
 
 <section class="rxc-out" id="rxc-out" aria-live="polite" aria-label="Rx Check result"><p class="rxc-empty">Add kidney function and at least one drug to see the check.</p></section>
 <p class="rxc-actions no-print"><button type="button" class="rxc-btn" id="rxc-print">Print or save summary</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-copy">Copy summary text</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-clear">Clear all</button></p>
+
+<section class="rxc-limits" id="rxc-limits" aria-labelledby="rxc-limits-h">
+<h2 id="rxc-limits-h">Limits and responsibilities</h2>
+<ol>
+<li><strong>For health professionals.</strong> Rx Check supports a prescriber's decision. Patients and families should not start, stop or change a medicine because of this page; ask the doctor or pharmacist.</li>
+<li><strong>Recommendations, not orders.</strong> The prescriber decides, taking in the whole patient: the indication, other illnesses, the trend of the kidney numbers and what the patient can manage.</li>
+<li><strong>The product in hand comes first.</strong> Label text here is from US labels, and Philippine products can differ in strength, salt, formulation or approved use. The Philippine FDA package insert of the product dispensed takes precedence.</li>
+<li><strong>Drugs with a narrow margin need measured levels.</strong> For vancomycin, aminoglycosides, tacrolimus, cyclosporine, lithium, digoxin and similar drugs, dose by measured levels and the local protocol, not by this page alone.</li>
+<li><strong>Dialysis and continuous kidney replacement therapy.</strong> Doses during hemodialysis, peritoneal dialysis or CRRT depend on the prescription (filter, flow rates, session length, residual kidney function); a label band is a starting point only.</li>
+<li><strong>Not for emergencies, poisoning or overdose.</strong> In the Philippines, contact the National Poison Management and Control Center at the UP-Philippine General Hospital, or the nearest emergency department.</li>
+<li><strong>Known gaps.</strong> Interactions are listed only where a reviewed or label-derived list exists, so some medicines (for example several antiretrovirals, cancer drugs and newer drugs) are covered only through the other medicines' lists. Pharmacogenomic dosing is shown only where the label states it. A missing alert does not mean a combination is safe.</li>
+<li><strong>Dates matter.</strong> Labels and the Drug Index are refreshed weekly; check the date on each source and the current prescribing information before acting on older text.</li>
+<li><strong>Not a regulated device and not sponsored.</strong> Rx Check has not been evaluated by the Philippine FDA or any other regulator as a medical device. No company sponsors or reviews it.</li>
+<li><strong>Printouts and copies.</strong> A printed or copied summary is a snapshot of the inputs at that moment; the person who uses it is responsible for checking it is still current and for keeping patient details private.</li>
+</ol>
+</section>
 
 <section class="rxc-about" id="rxc-about" aria-labelledby="rxc-about-h">
 <h2 id="rxc-about-h">Which number to use: eGFR or CrCl</h2>
@@ -496,6 +574,8 @@ def main():
     sys.path.insert(0, str(REPO))
     data = build_data()
     changed = write_if_changed(OUT_JSON, json.dumps(data, ensure_ascii=False, separators=(",", ":")), check)
+    changed |= write_if_changed(OUT_HEP, json.dumps(label_hepatic(), ensure_ascii=False,
+                                                    separators=(",", ":")), check)
     changed |= write_if_changed(OUT_LABELS, json.dumps(label_renal({d["s"] for d in data["drugs"]}), ensure_ascii=False,
                                                        separators=(",", ":")), check)
     html_text = page(data)

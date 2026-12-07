@@ -172,6 +172,40 @@
     if (age != null && age < 18) k.notes.push('Rx Check covers adults (18 years and older); the equations and doses here do not apply to children.');
     return k;
   }
+  /* liver function (optional): Child-Pugh from 5 items; SGPT/SGOT as multiples of the lab's upper limit; NCI-ODWG class */
+  function liver() {
+    var bili = num('rxc-bili'), alb = num('rxc-alb'), inr = num('rxc-inr'), asc = +$('rxc-asc').value || 0, enc = +$('rxc-enc').value || 0, biln = num('rxc-biln');
+    if (bili != null && $('rxc-biliu').value === 'umol') { bili = bili / 17.1; if (biln != null) biln = biln / 17.1; }
+    if (alb != null && $('rxc-albu').value === 'gl') alb = alb / 10;
+    var L = { alt: num('rxc-alt'), altu: num('rxc-altu'), ast: num('rxc-ast'), astu: num('rxc-astu') }, got = [bili, alb, inr].filter(function (x) { return x != null; }).length + (asc ? 1 : 0) + (enc ? 1 : 0);
+    L.n = got;
+    if (got === 5) {
+      L.score = (bili < 2 ? 1 : bili <= 3 ? 2 : 3) + (alb > 3.5 ? 1 : alb >= 2.8 ? 2 : 3) + (inr < 1.7 ? 1 : inr <= 2.3 ? 2 : 3) + asc + enc;
+      L.cp = L.score <= 6 ? 'A' : L.score <= 9 ? 'B' : 'C';
+    }
+    if (L.alt != null && L.altu) L.altx = L.alt / L.altu;
+    if (L.ast != null && L.astu) L.astx = L.ast / L.astu;
+    if (bili != null && biln) { var r = bili / biln; L.nci = r > 3 ? 'severe' : r > 1.5 ? 'moderate' : r > 1 ? 'mild' : L.astx > 1 ? 'mild' : L.astx != null ? 'normal' : null; }
+    L.any = !!(L.cp || L.altx != null || L.astx != null || L.nci);
+    return L;
+  }
+  function x1(v) { return (Math.round(v * 10) / 10).toFixed(1) + '× ULN'; }
+  function tile(v, lab) { return '<span><b>' + (Math.round(v * 10) / 10).toFixed(1) + '×</b> ' + lab + '<small>times the upper limit of normal</small></span>'; }
+  function paintLf(L) {
+    var h = '', t = '';
+    if (L.cp) t += '<span><b>' + L.cp + '</b> Child-Pugh class<small>' + L.score + ' points (' + { A: 'mild', B: 'moderate', C: 'severe' }[L.cp] + ' hepatic impairment)</small></span>';
+    if (L.altx != null) t += tile(L.altx, 'SGPT (ALT)');
+    if (L.astx != null) t += tile(L.astx, 'SGOT (AST)');
+    if (t) h += '<div class="rxc-kfv">' + t + '</div>';
+    if (L.n && L.n < 5) h += '<p class="rxc-hint">' + L.n + ' of 5 Child-Pugh items entered; fill all five for the class.</p>';
+    if (L.nci) h += '<p class="rxc-hint">NCI Organ Dysfunction Working Group: ' + L.nci + (L.nci === 'normal' ? ' liver function' : ' hepatic impairment') + '.</p>';
+    if ((num('rxc-alt') != null && !num('rxc-altu')) || (num('rxc-ast') != null && !num('rxc-astu'))) h += '<p class="rxc-hint">Add your lab\'s upper limit of normal to see SGPT or SGOT as a multiple of it.</p>';
+    $('rxc-lf').innerHTML = h;
+  }
+  var HEP = null, HEPP = null;
+  function loadHep() { if (!HEPP) HEPP = fetch(root.getAttribute('data-hep')).then(function (r) { return r.json(); }).then(function (j) { HEP = j; paintOut(); }).catch(function () { HEP = {}; }); return HEPP; }
+  var CLSRE = { A: /\bmild\b|class A\b|Child[s]?[- ]?Pugh[- ]?(?:class )?A\b|\bCP-?A\b/i, B: /\bmoderate\b|class B\b|Child[s]?[- ]?Pugh[- ]?(?:class )?B\b|\bCP-?B\b/i, C: /\bsevere\b|class C\b|Child[s]?[- ]?Pugh[- ]?(?:class )?C\b|\bCP-?C\b/i };
+  function markCls(t, c) { if (!c) return t; return t.split(/(?<=[.;])\s+/).map(function (x) { return CLSRE[c].test(x) ? '\u0001' + x + '\u0002' : x; }).join(' '); }
   function bandOf(v) { if (v == null) return null; var r = Math.round(v); return r >= 60 ? 'ge60' : r >= 30 ? '30_59' : r >= 15 ? '15_29' : 'lt15'; }
   function r0(v) { return v == null ? '–' : String(Math.round(v)); }
   function paintKf(k) {
@@ -224,9 +258,9 @@
 
   var LAST = null;
   function update() {
-    var k = kidney(); paintKf(k);
+    var k = kidney(); paintKf(k); var lf = liver(); paintLf(lf); if (lf.any && !HEP) loadHep();
     var m = (root.querySelector('input[name=rxc-mod]:checked') || {}).value || 'none';
-    LAST = { k: k, m: m, aki: $('rxc-aki').checked, kp: num('rxc-k'), preg: $('rxc-preg').checked };
+    LAST = { lf: lf, k: k, m: m, aki: $('rxc-aki').checked, kp: num('rxc-k'), preg: $('rxc-preg').checked };
     paintLists(); paintOut();
   }
   function paintLists() {
@@ -305,10 +339,25 @@
     kh.forEach(function (x) { var r = IX.rows[x.i]; mon.push([r[4], 'Interaction with ' + name(x.a === s ? x.b : x.a) + ': ' + r[3]]); });
     if (!mon.length) mon.push(['No kidney-specific monitoring in the data on file.', '']);
     A.push(['Dose and frequency', dose], ['Timing and scheduling', tim], ['Duration', dur], ['Monitoring', mon]);
+    var lf = LAST.lf, liv = [];
+    if (lf && lf.any) {
+      var H = HEP && HEP[s];
+      if (!HEP) liv.push(['Loading the US label liver text…', '']);
+      else {
+        if (lf.cp || lf.nci) {
+          var cw = (lf.cp ? 'Child-Pugh class ' + lf.cp + ' (' + lf.score + ' points)' : '') + (lf.nci ? (lf.cp ? '; ' : '') + 'NCI criteria: ' + lf.nci : '') + '. ';
+          if (H && H.t) liv.push(['US label (' + (H.b || 'label') + '): “' + markCls(clip(H.t, 900), lf.cp || { mild: 'A', moderate: 'B', severe: 'C' }[lf.nci]) + '”', cw + 'Verbatim from the hepatic impairment section of the US label; sentences for this class are highlighted. Not physician-reviewed.']);
+          else liv.push(['No hepatic impairment section in the US label on file.', cw + 'Check the full prescribing information.']);
+        }
+        if ((lf.altx > 1 || lf.astx > 1) && H && H.w) liv.push(['Liver injury warning: “' + H.w.join(' ') + '”', [lf.altx != null ? 'SGPT ' + x1(lf.altx) : '', lf.astx != null ? 'SGOT ' + x1(lf.astx) : ''].filter(Boolean).join(', ') + '. Verbatim from the US label warnings; any stop or monitoring threshold is the label\'s own.']);
+        if (!liv.length) liv.push(['No liver injury warning in the US label text on file.', '']);
+      }
+      A.push(['Liver (hepatic)', liv]);
+    }
     return A;
   }
   function adjHtml(A) {
-    return '<dl class="rxc-adj">' + A.map(function (a) { return '<dt>' + esc(a[0]) + '</dt>' + a[1].map(function (x) { return '<dd>' + esc(x[0]) + (x[1] ? '<span class="rxc-why"><b>Why:</b> ' + esc(x[1]) + '</span>' : '') + '</dd>'; }).join(''); }).join('') + '</dl>';
+    return '<dl class="rxc-adj">' + A.map(function (a) { return '<dt>' + esc(a[0]) + '</dt>' + a[1].map(function (x) { return '<dd>' + esc(x[0]).replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>') + (x[1] ? '<span class="rxc-why"><b>Why:</b> ' + esc(x[1]) + '</span>' : '') + '</dd>'; }).join(''); }).join('') + '</dl>';
   }
 
   function paintOut() {
@@ -321,7 +370,7 @@
     var kfLine = (k.egfr != null ? 'eGFR ' + r0(k.egfr) + ' mL/min/1.73 m²' : '') + (k.crcl != null ? (k.egfr != null ? ' · ' : '') + 'CrCl ' + r0(k.crcl) + ' mL/min' : '');
     h += '<div class="rxc-sum"><h2>Rx Check summary: recommended adjustments</h2><p>' + esc(setting) + (kfLine && !dial ? ' · ' + esc(kfLine) : '') + (LAST.aki ? ' · <strong>AKI / changing creatinine</strong>' : '') + (LAST.kp != null ? ' · K⁺ ' + LAST.kp + ' mmol/L' : '') +
       ' · <span class="rxc-date">' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '</span></p>';
-    h += '<p class="rxc-hint"><strong>Kidney suitability only:</strong> recommendations based on kidney clearance and interactions. Liver, heart and other organ-specific safety are not checked.</p>';
+    h += '<p class="rxc-hint"><strong>Kidney suitability:</strong> recommendations based on kidney clearance and interactions' + (LAST.lf && LAST.lf.any ? ', plus US label liver text (not physician-reviewed)' : '; liver dosing appears if you add liver function') + '. Heart and other organ-specific safety are not checked. <a href="#rxc-limits">Limits</a></p>';
     if (!hasKf) h += '<p class="rxc-warn">Add kidney function (creatinine, age, sex and weight, or a typed eGFR or CrCl), or choose a dialysis setting, to see the reviewed kidney doses. Interactions are checked below.</p>';
     txt.push('Rx Check summary (renalcarematters.com/drugs/rx-check)', setting + (kfLine && !dial ? ' | ' + kfLine : '') + (LAST.aki ? ' | AKI / changing creatinine' : '') + (LAST.kp != null ? ' | K+ ' + LAST.kp : ''));
     var NIX = {}, hits = [];
@@ -344,7 +393,7 @@
       var cur = CUR.indexOf(s) >= 0, A = adjOf(s, v, k, m, hasKf, hits);
       rows += '<tr><th scope="row"><a href="#rxc-d-' + esc(s) + '">' + esc(name(s)) + '</a>' + (DOSE[s] ? '<small>Intended: ' + esc(DOSE[s]) + '</small>' : '') + (cur ? '<small>Current medicine</small>' : '') + '</th><td><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span><small class="rxc-sh">' + esc(sh) + '</small></td><td>' + adjHtml(A) + '</td></tr>';
       txt.push('', name(s) + (DOSE[s] ? ' (intended: ' + DOSE[s] + ')' : '') + (cur ? ' [current]' : '') + ': ' + lv[0].toUpperCase() + (v ? ' [' + v.where + ']' : ''));
-      A.forEach(function (a) { a[1].forEach(function (x) { txt.push('  ' + a[0] + ': ' + x[0] + (x[1] ? ' (Why: ' + x[1] + ')' : '')); }); });
+      A.forEach(function (a) { a[1].forEach(function (x) { txt.push('  ' + a[0] + ': ' + x[0].replace(/[\u0001\u0002]/g, '') + (x[1] ? ' (Why: ' + x[1] + ')' : '')); }); });
     });
     HERB.forEach(function (it) {
       var lv, sh, nm = hName(it);
@@ -369,6 +418,7 @@
     if (m === 'crrt') al.push('<li><strong>CRRT.</strong> Drug removal depends on the effluent rate and filter; the lines below state the conditions their sources studied.</li>');
     if (k.egfr != null && k.crcl != null && !dial) { var be = bandOf(k.egfr), bc = bandOf(k.crcl); if (be !== bc) al.push('<li><strong>eGFR and CrCl fall in different bands</strong> (eGFR ' + BANDN[be] + ', CrCl ' + BANDN[bc] + '). Each drug below uses the measure its label uses; see <a href="#rxc-about">Which number to use</a>.</li>'); }
     if (LAST.preg) al.push('<li><strong>Pregnancy or breastfeeding.</strong> Rx Check does not grade pregnancy or lactation safety. Open each drug\'s monograph pregnancy section (linked below).</li>');
+    if (LAST.lf && LAST.lf.cp) al.push('<li><strong>Liver: Child-Pugh class ' + LAST.lf.cp + ' (' + LAST.lf.score + ' points).</strong> Each medicine\'s hepatic-impairment text from its US label is in the summary, word for word and not physician-reviewed.</li>');
     if (al.length) h += '<ul class="rxc-alerts">' + al.join('') + '</ul>';
 
     /* combination checks */
@@ -388,6 +438,8 @@
       Object.keys(dup).forEach(function (x) { if (dup[x].length > 1) { ck.push('<li><strong>Same ingredient twice:</strong> ' + esc(x.replace(/-/g, ' ')) + ' (' + dup[x].map(name).map(esc).join(', ') + '). Check the total daily dose.</li>'); cktxt.push('Same ingredient twice: ' + x.replace(/-/g, ' ')); } });
       HE.forEach(function (x) { (x.h.ix || []).forEach(function (r) { var md = herbMeds(r, all); if (md.length) { ck.push('<li class="rxc-a-warn"><strong>' + esc(x.h.n) + ' with ' + md.map(name).map(esc).join(', ') + ':</strong> ' + esc(r.t) + '</li>'); cktxt.push(x.h.n + ' + ' + md.map(name).join(', ') + ': ' + r.t); } }); });
     }
+    var lf0 = LAST.lf;
+    if (lf0 && (lf0.altx > 1 || lf0.astx > 1) && HEP) { var lw = all.filter(function (s) { return HEP[s] && HEP[s].w; }); if (lw.length) { ck.push('<li class="rxc-a-warn"><strong>Raised ' + [lf0.altx > 1 ? 'SGPT ' + x1(lf0.altx) : '', lf0.astx > 1 ? 'SGOT ' + x1(lf0.astx) : ''].filter(Boolean).join(' and ') + '</strong> with ' + lw.length + ' medicine' + (lw.length > 1 ? 's' : '') + ' whose US labels warn of liver injury: ' + lw.map(name).map(esc).join(', ') + '. Each label\'s own rule is quoted under Liver in the summary.</li>'); cktxt.push('Raised transaminases with liver-injury warnings: ' + lw.map(name).join(', ')); } }
     if (ck.length) { h += '<section class="rxc-card rxc-combo"><h2>Kidney-relevant combinations</h2><ul>' + ck.join('') + '</ul></section>'; txt.push('', 'Kidney-relevant combinations:'); cktxt.forEach(function (t) { txt.push('- ' + t); }); }
 
     /* every interaction across the whole list */
@@ -455,7 +507,7 @@
         }
       });
     }
-    var DISC = 'Rx Check checks kidney suitability only (dosing by kidney clearance and dialysis, kidney injury warnings, interactions) and its results are recommendations, not orders. It does not check liver (hepatic) dosing, heart or other organ-specific safety, allergies, pregnancy safety or the indication. Confirm against the full prescribing information and clinical judgment.';
+    var DISC = 'For health professionals. Rx Check checks kidney suitability (dosing by kidney clearance and dialysis, kidney injury warnings, interactions); its results are recommendations, and the prescriber decides. Liver dosing appears only if liver function was added, as US label text that is not physician-reviewed. It does not check heart or other organ-specific safety, allergies, pregnancy safety or the indication. The package insert of the product dispensed takes precedence; drugs with a narrow margin need measured levels. Not for poisoning or overdose. Confirm against the full prescribing information and clinical judgment.';
     h += '<p class="rxc-foot"><strong>Scope:</strong> ' + esc(DISC) + ' Kidney dosing reviewed ' + esc(fmtDate(DATA.oldest)) + ' to ' + esc(fmtDate(DATA.reviewed)) + '.</p>';
     txt.push('', DISC);
     out.innerHTML = h; out.setAttribute('data-text', txt.join('\n'));
