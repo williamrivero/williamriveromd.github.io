@@ -11,6 +11,15 @@
             "command": "CMD=$(python3 -c \"import json,sys; d=json.load(sys.stdin); print(d.get('tool_input',d).get('command',''))\" 2>/dev/null || true); case \"$CMD\" in *grep*|*rg\\ *|*ripgrep*|*find\\ *|*fd\\ *|*ack\\ *|*ag\\ *)   [ -f graphify-out/graph.json ] &&   echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"graphify: knowledge graph at graphify-out/. For focused questions, run `graphify query \\\"<question>\\\"` (scoped subgraph, usually much smaller than GRAPH_REPORT.md) instead of grepping raw files. Read GRAPH_REPORT.md only for broad architecture context.\"}}'   || true ;; esac"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/confirm_push.py\""
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -19,6 +28,18 @@
           {
             "type": "command",
             "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" 2>/dev/null && { python3 -c \"import markitdown_mcp\" >/dev/null 2>&1 || pip install -q markitdown-mcp cffi >/dev/null 2>&1; python3 patch_share_title.py >/dev/null 2>&1; python3 patch_published_time.py >/dev/null 2>&1; python3 generate_latest_guides.py >/dev/null 2>&1; python3 generate_latest_calculators.py >/dev/null 2>&1; } ; true"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/arcade_autotest.py\"",
+            "timeout": 240
           }
         ]
       }
