@@ -57,6 +57,7 @@ window.RCMLocatorCard = function(context) {
     var ph = services(c).filter(function(t) { return /^(hd|pd|kt|yakap|gamot|tbdots|abtc|hiv|asc|cancer)$/.test(t); }).map(function(t) {
       var record = records.find(function(r) { return r._type === t || !r._type && (t === 'hd' && !r.z || r.z && (t === 'pd' || t === 'kt')); });
       if (!record) return confirmationChip(Object.assign({},c,{source_date:'',accredited_until:''}), 'PhilHealth · ' + TYPE_NAMES[t] + ' · Expiry not published', '', false);
+      if (record.supplied_by && t === 'hd') return '<p>Accredited for hemodialysis · reported to Renal Care Matters, ' + context().fmtDate(record.supplied_date) + '. Hospital-based units are not in PhilHealth’s freestanding-clinic list, so ask the unit about PhilHealth coverage.</p>';
       if (record.philhealth_accredited === false) return '<p>PhilHealth accreditation not listed · ' + TYPE_NAMES[t] + '</p>';
       return confirmationChip(record, 'PhilHealth-accredited · ' + TYPE_NAMES[t], record.accredited_until || (!record._type ? record.a : '') || '', false);
     }).join('');
@@ -85,6 +86,8 @@ window.RCMLocatorCard = function(context) {
     var facts = [['Ownership',c.ownership || (c.sector === 'P' || c.g === 'P' ? 'Private' : c.sector === 'G' || c.g === 'G' ? 'Government' : c.sector)],['Bed capacity (as published)',c.bed_capacity],['Hours',c.hours],['Facility category',c.category || c.facility_type]];
     var cancerRec = [c].concat(c._optional || []).find(function(r) { return r._type === 'cancer' || r.type === 'cancer'; });
     var programs = services(c).map(function(t) { if (t === 'cancer' && cancerRec) return (cancerRec.treatment ? '<p>Cancer treatment facility under the PhilHealth cancer package.</p>' : '') + ((cancerRec.tests || []).length ? '<p>PhilHealth-accredited cancer screening tests: ' + esc(cancerRec.tests.join(', ')) + '.</p>' : ''); return '<p>' + esc(descriptions[t] || TYPE_NAMES[t]) + '</p>'; }).join('') + facts.filter(function(f) { return f[1]; }).map(function(f) { return '<p>' + f[0] + ': ' + esc(f[1]) + '</p>'; }).join('');
+    var sup = [c].concat(c._optional || []).find(function(r) { return r.supplied_by; });
+    if (sup) programs += '<p><strong>' + esc(sup.unit || 'Hemodialysis unit') + (sup.stations ? ' · ' + esc(sup.stations) + ' hemodialysis stations' : '') + '.</strong></p>' + (sup.hep && sup.hep.length ? '<p><strong>Accepts patients with hepatitis ' + esc(sup.hep.join(' and ')) + '.</strong> Bring your latest hepatitis results and ask about the schedule for your shift.</p>' : '');
     if (services(c).indexOf("hospitals") >= 0 && services(c).indexOf("hd") < 0) {
       programs += '<p><strong>Call to inquire about hemodialysis.</strong> ' + (c.hospital_level === "Level 3" ? 'Listed as Level 3 in the DOH NHFR. Level 3 hospitals must provide dialysis, which may be hemodialysis, peritoneal dialysis, or both. Hemodialysis is not confirmed by this hospital listing.' : 'Hospital level alone does not confirm a hemodialysis service.') + ' Ask the hospital about its current services and coverage.</p>';
     }
@@ -100,9 +103,9 @@ window.RCMLocatorCard = function(context) {
       var cities = homeLookup.length ? homeLookup.map(function(row) { return row.lgu; }) : uniq(EVERY.filter(function(v) { return v._type === 'assist-local'; }),'m');
       programs += '<label for="lc-home-city">Choose your city or municipality</label><select class="lc-sel" id="lc-home-city"><option value="">Choose your city or municipality</option>' + cities.map(function(city) { return '<option>' + esc(city) + '</option>'; }).join('') + '</select><div id="lc-home-results"></div>';
     }
-    var source = c.source_url || (c.source_kind === "nhfr" ? c.source : "") || meta.source_url || (c.z && ZMETA ? ZMETA.source : !c._type ? META.source : '');
+    var source = sup ? "https://nhfr.doh.gov.ph/VActivefacilitiesList" : c.source_url || (c.source_kind === "nhfr" ? c.source : "") || meta.source_url || (c.z && ZMETA ? ZMETA.source : !c._type ? META.source : '');
     var dates = [meta.published || meta.export_date,meta.extracted || meta.export_date,c.checked].filter(Boolean).map(context().fmtDate).join(' · ');
-    var provenance = (source ? safeLink(source,meta.source_name || meta.source || (c._type ? 'Published facility list' : 'PhilHealth list')) : '') + (dates ? ' · ' + esc(dates) : !c._type ? esc(c.z ? zSourceLine() : sourceLine()) : '');
+    var provenance = sup ? safeLink(source,'DOH NHFR hospital record') + ' (address, phone, map point) · December 3, 2026<p>Unit details (accreditation, stations, hepatitis B and C): reported to Renal Care Matters, ' + esc(context().fmtDate(sup.supplied_date)) + '. Not in the PhilHealth freestanding-clinic list.</p>' : (source ? safeLink(source,meta.source_name || meta.source || (c._type ? 'Published facility list' : 'PhilHealth list')) : '') + (dates ? ' · ' + esc(dates) : !c._type ? esc(c.z ? zSourceLine() : sourceLine()) : '');
     provenance += [c.source_page ? 'Page: ' + c.source_page : '',c.source_record || c.source_number || c.source_row ? 'Entry: ' + (c.source_record || c.source_number || c.source_row) : ''].filter(Boolean).map(function(v) { return '<p>' + esc(v) + '</p>'; }).join('');
     if (c.prc_source_url) provenance += '<p>' + safeLink(c.prc_source_url,'Philippine Red Cross blood bank directory') + ' · Checked ' + esc(context().fmtDate(c.prc_checked)) + '</p>';
     return '<div class="lc-cardtop"><button type="button" class="lc-back" data-act="back">✕ Close details</button></div>' + editorialHeader(c) + panelActions(c) + licenseHtml(c) +
@@ -172,6 +175,7 @@ window.RCMLocatorCard = function(context) {
     if (ph.length) lines.push("Phone: " + ph.join(" / "));
     var em = (c.e || []).map(function (e) { return e[0]; });
     if (em.length) lines.push("Email: " + em.join(" / "));
+    if (c.supplied_by) { lines.push("Hospital-based hemodialysis unit" + (c.stations ? ", " + c.stations + " stations" : "") + (c.hep && c.hep.length ? "; accepts hepatitis " + c.hep.join(" and ") + " patients" : "") + "; accredited for hemodialysis (reported " + fmtDate(c.supplied_date) + ")", SITE + "?c=" + c.id); return lines.join("\n"); }
     if (c.philhealth_accredited === false) { lines.push("DOH-licensed; PhilHealth accreditation not listed", SITE + "?c=" + c.id); return lines.join("\n"); }
     if (c.z) {
       lines.push(zLabel(c) + " (PhilHealth list as of " + fmtDate(ZMETA.as_of) + "). Ask for the Z Benefits coordinator.");

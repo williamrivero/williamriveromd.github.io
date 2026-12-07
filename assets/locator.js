@@ -79,7 +79,7 @@
     return hospitalInquiryLoad;
   }
   function located(c) { return typeof c.x === "number" && typeof c.y === "number" && (c._type !== "assist-local" || c.pr === "p"); }
-  function badgesHtml(c) { return services(c).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : t === "yakap" ? "YAKAP" : t === "gamot" ? "GAMOT" : t === "asc" ? "Surgical clinic" : t === "abtc" ? "Animal bite center" : t === "hiv" ? "HIV care hub" : t === "cancer" ? "Cancer care" : TYPE_NAMES[t]) + '</span>'; }).join("") + (c.hospital_level ? '<span class="lc-service">' + esc(c.hospital_level) + '</span>' + (/^Level [123]$/.test(c.hospital_level) ? '<span class="lc-service" title="Emergency room: required in every DOH-licensed Level 1 to 3 hospital">ER</span>' : '') : '') + (isHdInquiry(c) ? '<span class="lc-service">HD: call to confirm</span>' : ''); }
+  function badgesHtml(c) { return services(c).map(function(t) { return '<span class="lc-service">' + esc(t === "assist-local" && c._malasakit ? "Malasakit Center" : t === "yakap" ? "YAKAP" : t === "gamot" ? "GAMOT" : t === "asc" ? "Surgical clinic" : t === "abtc" ? "Animal bite center" : t === "hiv" ? "HIV care hub" : t === "cancer" ? "Cancer care" : TYPE_NAMES[t]) + '</span>'; }).join("") + (c.hospital_level ? '<span class="lc-service">' + esc(c.hospital_level) + '</span>' + (/^Level [123]$/.test(c.hospital_level) ? '<span class="lc-service" title="Emergency room: required in every DOH-licensed Level 1 to 3 hospital">ER</span>' : '') : '') + (isHdInquiry(c) ? '<span class="lc-service">HD: call to confirm</span>' : '') + (function(r) { return r && r.hep && r.hep.length ? '<span class="lc-service" title="Accepts patients with hepatitis ' + esc(r.hep.join(" and ")) + '">Hep ' + esc(r.hep.join("/")) + ' accepted</span>' : ''; })(suppliedRecord(c)); }
   function serviceKey(c) {
     return c._serviceKey || (c._serviceKey = c.n.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").trim().replace(/\s+/g," ").replace(/(?:\s+(?:inc|incorporated|corp|corporation|co|company|ltd|limited|llc))+$/, "") + "|" + (c.c || c.m || "").toLowerCase());
   }
@@ -813,7 +813,9 @@
   function noun(c) { return c.z ? (c.h ? "hospital" : "clinic") : "clinic"; }
 
   // accreditation wording (Dr. Rivero, Dec 2 2026: the neutral form, no "expired" badge)
+  function suppliedRecord(c) { return [c].concat(c._optional || []).find(function(r) { return r.supplied_by; }); }
   function accText(c) {
+    if (c.supplied_by) return "Accredited for hemodialysis, as reported to Renal Care Matters (" + fmtDate(c.supplied_date) + "). Hospital-based units are not in PhilHealth’s freestanding-clinic list; ask the unit about coverage";
     if (c.philhealth_accredited === false) return "PhilHealth accreditation not listed";
     if (c._type) return TYPE_NAMES[c._type];
     if (c.z) return zLabel(c);
@@ -967,6 +969,7 @@
   }
   function hay(c) {
     var h = expand([c.n, displayName(c), c.s, c.m, c.p, c.r, c.barangay, c.zip, (c.old_names || []).join(" ")].join(" "));
+    if (c.supplied_by) h += " " + expand("renal care unit hospital based dialysis unit " + (c.hep || []).map(function(v) { return "hepatitis " + v + " hep " + v + " hep" + v; }).join(" ") + (c.hep && c.hep.length ? " hepatitis positive hbsag hcv isolation" : ""));
     if (c.z) h += " " + expand("philhealth z benefits zbenefits " + c.lv + " " + zPackages(c) + (hasKT(c) ? " transplantation kt" : "") + (hasPD(c) ? " pd first capd" : ""));
     if (/baliwag/.test(h)) h += " baliuag";
     if (/ncr/.test(h)) h += " metro manila manila";

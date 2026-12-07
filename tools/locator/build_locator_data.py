@@ -366,6 +366,16 @@ def main():
         meta["z"] = zmeta
     from nhfr.overlay import integrate
     integrate(clinics, zfac)
+    # Units reported directly by Dr. Rivero (hospital-based HD units are not in the PhilHealth freestanding list).
+    sup_path = IN_DIR / "supplied-centers.json"
+    if sup_path.exists():
+        for c in json.loads(sup_path.read_text(encoding="utf-8")).get("centers", []):
+            assert c["id"].startswith("sup-") and c["id"] not in {x["id"] for x in clinics}, c["id"]
+            assert c["supplied_by"] and c["supplied_date"] and isinstance(c.get("stations", 0), int), c["id"]
+            dt.date.fromisoformat(c["supplied_date"])
+            assert 4 < c["y"] < 22 and 116 < c["x"] < 127 and c["q"] in PRECISIONS, c["id"]
+            assert set(c.get("hep", [])) <= {"B", "C"}, c["id"]
+            clinics.append(dict(c, philhealth_accredited=bool(c.get("accredited_hd")), a=""))
     from phone_normalize import enrich
     for record in clinics + zfac: enrich(record)
     meta["count"] = len(clinics)
