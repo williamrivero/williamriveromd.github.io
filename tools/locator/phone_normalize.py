@@ -27,6 +27,19 @@ def key(value):
     s = re.sub(r'\bsto\.?\s', 'santo ', s)
     return re.sub(r'\s+', ' ', s).strip()
 
+# Area code 02 moved to 8 subscriber digits (NTC MC 04-07-2018); see phone-normalize.cjs.
+MNL_EXCHANGES = '0000000088777777777733333636308888888877888888888888888888888x3x67788888888888888888888888888888888855555555555555555555555555555588888555558888888886888888887888888888778888888333333333333333333888888888883333333333333388880883383333333333388333333338833338888888886663888xx888883373333333333363633377777777778888888888888888888888888880000888888888888888888888888888888888887788888887778800000000000000000000666666777687777788858888888888888808880088888888888888808888088000000008888008880888088880888888888888888887777888888877788888887788887777787777777777555555555588888888888888888888877777777788888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888887777777777788877777788888888888887788888788777788778887777777880707870777777707078888887878888888888'
+MIGRATION_NOTE = 'Historical migration; active line unverified.'
+
+def manila_migration(sub):
+    d = MNL_EXCHANGES[int(sub[:3]) - 200] if re.fullmatch(r'[2-9]\d{6}', sub or '') else ''
+    return d + sub if d and d not in '0x' else None
+
+def in_metro_manila(city, province):
+    p = key(province)
+    if re.match(r'(?:ncr|metro manila|national capital region)\b', p): return True
+    return ('metro manila|' + key(city)) in TABLE['cities'] and (not p or p == key(city) or ('metro manila|' + p) in TABLE['cities'])
+
 def split_phone_numbers(raw):
     result = []
     parts = re.split(r'(\s*[/;,\n|&]\s*|\s+or\s+)', str(raw or ''), flags=re.I)
@@ -87,10 +100,17 @@ def _single(original, city, province):
         elif '+' not in main and re.fullmatch(r'[2-9]\d{6,7}', digits):
             inferred = resolve_area_code(city, province)
             if inferred and len(digits) == (8 if inferred == '02' else 7): national = inferred[1:]+digits; added = True
+    migrated = False
     if not national:
-        # Format an explicit legacy Manila code without guessing its missing digit.
+        explicit = re.fullmatch(r'(?:630?2|02)([2-9]\d{6})', digits)
+        sub = explicit[1] if explicit else digits if '+' not in main and re.fullmatch(r'[2-9]\d{6}', digits) and in_metro_manila(city, province) else ''
+        eight = manila_migration(sub) if sub else None
+        if eight: national = '2' + eight; migrated = True; added = not explicit
+    if not national:
+        # Unlisted or conflicting Manila exchanges: formatted, never dialable.
         legacy = re.fullmatch(r'(?:630?2|02)([2-9]\d{6})', digits)
-        display = f'+63 2 {legacy[1][:3]} {legacy[1][3:]}' if legacy else (main if local else original)
+        legacy_sub = legacy[1] if legacy else digits if '+' not in main and re.fullmatch(r'[2-9]\d{6}', digits) and in_metro_manila(city, province) else ''
+        display = f'+63 2 {legacy_sub[:3]} {legacy_sub[3:]}' if legacy_sub else (main if local else original)
         display = re.sub(r'^(\+63|0063)([\s.-]*)\(0\)', r'+63\2', display)
         display = re.sub(r'^(\+63|0063)([\s.-]*)(\(?)0(?=\d)', r'+63\2\3', display)
         return dict(result, display=display, displayText=display+(' · '+local if local else ''))
@@ -99,7 +119,9 @@ def _single(original, city, province):
         n = 1 if national.startswith('2') else 2
         subscriber = national[n:]
         display = f'+63 {national[:n]} {subscriber[:-4]} {subscriber[-4:]}'
-    return dict(display=display, tel='+63'+national, original=original, added=added, local=local, displayText=display+(' · '+local if local else ''))
+    out = dict(display=display, tel='+63'+national, original=original, added=added, local=local, displayText=display+(' · '+local if local else ''))
+    if migrated: out.update(migrated=True, note=MIGRATION_NOTE)
+    return out
 
 def normalize_phone(raw, city, province):
     original = '' if raw is None else str(raw)

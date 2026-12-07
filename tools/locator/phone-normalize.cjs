@@ -7,6 +7,23 @@ function key(value) {
   .replace(/\([^)]*\)/g, '').replace(/\b(?:city|of|municipality|province)\b/g, '')
   .replace(/\bgen\.?(?=\s)/g, 'general').replace(/\bsta\.?\s/g, 'santa ').replace(/\bsto\.?\s/g, 'santo ').replace(/\s+/g, ' ').trim();
 }
+// Area code 02 moved from 7 to 8 subscriber digits on October 6, 2019 (NTC MC 04-07-2018):
+// the provider's digit goes in front (PLDT/Digitel 8, Globe/Innove 7, Bayan 3, Eastern 5,
+// ABS-CBN Convergence 6). Provider by old 3-digit exchange, from Twilio's September 2019
+// migration advisory (historical, not an NTC directory). Index = exchange - 200;
+// 0 = not listed, x = conflicting (261, 263, 473, 474): never guessed (Dec 7 2026).
+const MNL_EXCHANGES = '0000000088777777777733333636308888888877888888888888888888888x3x67788888888888888888888888888888888855555555555555555555555555555588888555558888888886888888887888888888778888888333333333333333333888888888883333333333333388880883383333333333388333333338833338888888886663888xx888883373333333333363633377777777778888888888888888888888888880000888888888888888888888888888888888887788888887778800000000000000000000666666777687777788858888888888888808880088888888888888808888088000000008888008880888088880888888888888888887777888888877788888887788887777787777777777555555555588888888888888888888877777777788888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888887777777777788877777788888888888887788888788777788778887777777880707870777777707078888887878888888888';
+function manilaMigration(sub) {
+ const d = /^[2-9]\d{6}$/.test(sub) ? MNL_EXCHANGES[Number(sub.slice(0, 3)) - 200] : '';
+ return d && d !== '0' && d !== 'x' ? d + sub : null;
+}
+function inMetroManila(city, province) {
+ const p = key(province);
+ if (/^(?:ncr|metro manila|national capital region)\b/.test(p)) return true;
+ // Independent NCR cities often stand in for the province ("City of Malabon").
+ return !!lookup.cities['metro manila|' + key(city)] && (!p || p === key(city) || !!lookup.cities['metro manila|' + p]);
+}
+const MIGRATION_NOTE = 'Historical migration; active line unverified.';
 const LOCAL = /(?:(?:loc(?:al)?s?|ext(?:ension)?s?)\.?|x)\s*:?\s*(?=\d)/i;
 function splitPhoneNumbers(raw) {
  const parts = String(raw == null ? '' : raw).split(/(\s*[/;,\n|&]\s*|\s+or\s+)/i), result = [];
@@ -82,10 +99,18 @@ function singlePhone(original, city, province) {
    }
   }
  }
+ let migrated = false;
  if (!national) {
-  // Legacy seven-digit Manila numbers can be displayed internationally, but
-  // must remain undialable: the missing eighth subscriber digit is unknown.
-  const legacy = /^(?:630?2|02)([2-9]\d{6})$/.exec(digits);
+  // A seven-digit Manila number: written with 02, or bare at a Metro Manila facility.
+  const explicit = /^(?:630?2|02)([2-9]\d{6})$/.exec(digits);
+  const sub = explicit ? explicit[1] : !main.includes('+') && /^[2-9]\d{6}$/.test(digits) && inMetroManila(city, province) ? digits : '';
+  const eight = sub ? manilaMigration(sub) : null;
+  if (eight) { national = '2' + eight; migrated = true; added = !explicit; }
+ }
+ if (!national) {
+  // Legacy seven-digit Manila numbers whose exchange is unlisted or conflicting are
+  // displayed internationally but stay undialable: the eighth digit is unknown.
+  const legacy = /^(?:630?2|02)([2-9]\d{6})$/.exec(digits) || (!main.includes('+') && /^[2-9]\d{6}$/.test(digits) && inMetroManila(city, province) ? [digits, digits] : null);
   let display = legacy ? '+63 2 ' + legacy[1].slice(0,3) + ' ' + legacy[1].slice(3) : (local ? main : original);
   display = display.replace(/^(\+63|0063)([\s.-]*)\(0\)/, '+63$2')
    .replace(/^(\+63|0063)([\s.-]*)(\(?)0(?=\d)/, '+63$2$3');
@@ -98,7 +123,7 @@ function singlePhone(original, city, province) {
   const subscriber = national.slice(codeLength);
   display = '+63 ' + national.slice(0,codeLength) + ' ' + subscriber.slice(0,-4) + ' ' + subscriber.slice(-4);
  }
- return {display, tel: '+63' + national, original, added, local, displayText: display + (local ? ' · ' + local : '')};
+ return {display, tel: '+63' + national, original, added, local, displayText: display + (local ? ' · ' + local : ''), ...(migrated ? {migrated: true, note: MIGRATION_NOTE} : {})};
 }
 function normalizePhone(rawPhone, city, province) {
  const original = rawPhone == null ? '' : String(rawPhone);
@@ -109,7 +134,7 @@ function normalizePhone(rawPhone, city, province) {
   added: numbers.some(n => n.added), local: numbers.map(n => n.local).filter(Boolean).join('; '),
   displayText: numbers.map(n => n.displayText).join('; '), numbers};
 }
-const api = {normalizePhone, splitPhoneNumbers, resolveAreaCode, lookup};
+const api = {normalizePhone, splitPhoneNumbers, resolveAreaCode, manilaMigration, lookup};
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else { root.normalizePhone = normalizePhone; root.LocatorPhone = api; }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

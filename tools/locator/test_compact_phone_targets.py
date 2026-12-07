@@ -41,7 +41,7 @@ class CompactPhoneTests(unittest.TestCase):
         reviewed=json.loads((ROOT/'data/locator/reviewed-phone-migrations.json').read_text())
         for item in reviewed['review']:
             self.assertIsNone(self.quick('02 '+item['legacy'],'Quezon City','Metro Manila',id_override=item['id']))
-        self.assertIsNone(self.quick('3557362.0','Malabon City','City of Malabon'))
+        self.assertEqual(self.quick('3557362.0','Malabon City','City of Malabon'), '+63283557362')
         self.assertIsNone(self.quick('88447577.5','Taguig City','City of Taguig'))
         item=reviewed['approved'][0]
         row=dict(id=item['id'],n='Facility',c='Quezon City',p='Metro Manila',r='NCR',x=None,y=None,pr=None,phone='02 '+item['legacy']+' / 09171234567')

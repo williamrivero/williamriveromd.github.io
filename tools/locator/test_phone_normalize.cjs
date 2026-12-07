@@ -28,8 +28,20 @@ for(const raw of ['(044) 791 1234','+63447911234','0447911234','63 44 791-1234']
 for(const raw of ['02 8807 3891','+63288073891','+63 (02) 8807-3891'])
  check(raw,'','',{display:'+63 2 8807 3891',tel:'+63288073891',added:false});
 for(const raw of ['+63 02 709 3703','+63 (02) 709-3703','+63027093703','0063027093703','02 709 3703'])
- check(raw,'Quezon City','Metro Manila',{display:'+63 2 709 3703',tel:null,added:false});
-check('+63 02 709 3792 local 12','Quezon City','Metro Manila',{display:'+63 2 709 3792',displayText:'+63 2 709 3792 · local 12',tel:null});
+ check(raw,'Quezon City','Metro Manila',{display:'+63 2 8709 3703',tel:'+63287093703',added:false,migrated:true});
+check('+63 02 709 3792 local 12','Quezon City','Metro Manila',{display:'+63 2 8709 3792',displayText:'+63 2 8709 3792 · local 12',tel:'+63287093792'});
+// Area code 02 migration by exchange (Dec 7 2026): bare 7 digits only at Metro Manila facilities;
+// conflicting (261, 263, 473, 474) and unlisted exchanges are formatted but never dialable.
+check('922-0779','Quezon City','NCR',{display:'+63 2 8922 0779',tel:'+63289220779',added:true,migrated:true});
+check('(02) 750-1234','Makati City','Metro Manila',{display:'+63 2 7750 1234',tel:'+63277501234'});
+check('02 410 1234','Pasig','NCR',{tel:'+63234101234'});
+check('02 630 1234','Pasig','NCR',{tel:'+63286301234'});
+check('02 310 1234','Pasig','NCR',{tel:'+63253101234'});
+check('02 612 1234','Pasig','NCR',{tel:'+63266121234'});
+for(const ex of ['261','263','473','474','200']) check(`02 ${ex} 1234`,'Manila','NCR',{display:`+63 2 ${ex} 1234`,tel:null});
+check('473-1234','Manila','Metro Manila',{display:'+63 2 473 1234',tel:null});
+check('922-0779','Antipolo','Rizal',{display:'922-0779',tel:null});
+check('8922-0779','Quezon City','NCR',{tel:'+63289220779',migrated:undefined});
 for(const separator of ['/', ';', ',']) {
  const value=check(`8123-4567 local 210/211${separator}09171234567`,'San Juan','Metro Manila',{tel:null});
  assert.equal(value.numbers.length,2);assert.equal(value.numbers[0].local,'locals 210, 211');assert.equal(value.numbers[1].tel,'+639171234567');
@@ -86,7 +98,7 @@ check('(042) 585-8327/','Candelaria','Quezon',{tel:'+63425858327'});
 check('88447577.0','Taguig City','City of Taguig',{tel:'+63288447577'});
 check('82754299.0 loc 123','Quezon City','Quezon City',{tel:'+63282754299',local:'local 123'});
 check('3350674.0','Roseller Lim','Zamboanga Sibugay',{tel:'+63623350674'});
-check('3557362.0','Malabon City','City of Malabon',{tel:null});
+check('3557362.0','Malabon City','City of Malabon',{tel:'+63283557362'});
 check('88447577.5','Taguig City','City of Taguig',{tel:null});
 check('3557362.5','Malabon City','City of Malabon',{tel:null});
 check('639171234567.0','','',{tel:'+639171234567'});

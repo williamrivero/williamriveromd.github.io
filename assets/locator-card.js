@@ -120,7 +120,7 @@ window.RCMLocatorCard = function(context) {
     var main = original.split(/\s+(?:to|loc\.?|local|ext\.?)\s*/i)[0].replace(/\D/g, ""), legacy = main.match(/^(?:630?2|02|2)?([2-9]\d{6})$/);
     var migrated = (c.phone_migrations || []).find(function(value) { return legacy && value.legacy === legacy[1] || main === value.tel.replace(/\D/g, ""); });
     if (migrated) { var display = "+63 2 " + migrated.tel.slice(4,8) + " " + migrated.tel.slice(8); return [display + (normalized && normalized.local ? " · " + normalized.local : ""),migrated.tel,original,"Historical migration; active line unverified."]; }
-    if (normalized) return [normalized.displayText, normalized.tel, original];
+    if (normalized) return [normalized.displayText, normalized.tel, original, normalized.migrated ? normalized.note : undefined];
     var stored = (c.phone_overrides || []).find(function(value) { return value.original === original && /^\+63\d{9,10}$/.test(value.phone_tel || ""); });
     if (stored) return [stored.phone_display_text || stored.phone_display, stored.phone_tel, original];
     // Offline fallback uses only an already-published international dial value.

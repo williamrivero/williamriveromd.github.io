@@ -13,7 +13,7 @@ const samples=[
  [{phone:'88447577.0',c:'Taguig City',p:'City of Taguig'},'+63288447577'],
  [{phone:'82754299.0 loc 123',c:'Quezon City',p:'Quezon City'},'+63282754299'],
  [{phone:'3350674.0',c:'Roseller Lim',p:'Zamboanga Sibugay'},'+63623350674'],
- [{phone:'3557362.0',c:'Malabon City',p:'City of Malabon'},null],
+ [{phone:'3557362.0',c:'Malabon City',p:'City of Malabon'},'+63283557362'],
  [{phone:'88447577.5',c:'Taguig City',p:'City of Taguig'},null],
  [{phone:'02 2616162',c:'Quezon City',p:'Metro Manila'},null],
  [{phone:'02 2636700',c:'Quezon City',p:'Metro Manila'},null],

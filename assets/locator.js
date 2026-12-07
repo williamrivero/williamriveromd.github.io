@@ -1178,8 +1178,10 @@
     var migrated = (c.phone_migrations || []).find(function(value) { return /^\+632\d{8}$/.test(value.tel || ""); });
     if (migrated) return migrated.tel;
     var values = [];
-    (c.t || []).forEach(function(t) { values.push(t[0]); if (t[1]) values.push(t[1]); });
-    if (c.phone) values.push(c.phone);
+    [c].concat(c._optional || []).forEach(function(r) {
+      (r.t || []).forEach(function(t) { values.push(t[0]); if (t[1]) values.push(t[1]); });
+      if (r.phone) values.push(r.phone);
+    });
     if (c.public_phone && c.public_contact_source_url && c.public_contact_source_name && !/google|maps\.app|goo\.gl/i.test(c.public_contact_source_url + c.public_contact_source_name)) values.push(c.public_phone);
     if (window.normalizePhone) {
       for (var i = 0; i < values.length; i++) {
