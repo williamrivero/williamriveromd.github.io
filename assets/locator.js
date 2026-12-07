@@ -118,6 +118,10 @@
   // Reported facility pins (data/locator/facility-pins.json): every listed record gets the exact pin and one shared card key.
   var PINS = {};
   (CFG.pins || []).forEach(function(p) { p.ids.forEach(function(id) { PINS[id] = p; }); });
+  if (CFG.ovPins) CFG.ovPins.p.forEach(function(r) {
+    var p = { group: "ov|" + r[2], x: r[0], y: r[1], label: CFG.ovPins.label, checked: CFG.ovPins.checked };
+    for (var j = 2; j < r.length; j++) PINS[r[j]] = p;
+  });
   function applyPin(c) {
     var p = PINS[c.id];
     if (!p || c._pinned) return;
