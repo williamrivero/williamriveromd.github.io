@@ -82,6 +82,16 @@ def apply(page,kind):
         p7=next(c for _,items in __import__('build_atlas').parse_tabs(page)[0] for c in items if c['id']==PLATE)
         content,nr=re.subn(r'<div class="at-visual">.*?<p class="at-visual-note">.*?</p></div>',lambda _: exploded(p7['title'],p7['num']),content,count=1,flags=re.S)
         assert nr==1
+    if kind=='3d':
+        # 3D parallax of five model previews in the hero's right panel (Dec 7 2026, Dr. Rivero); see parallax_3d.py
+        from parallax_3d import render as parallax
+        from build_atlas_home import models3d
+        content,nr=re.subn(r'<div class="at-visual">.*?<p class="at-visual-note">.*?</p></div>',lambda _: parallax({m['id']:m['title'] for m in models3d()}),content,count=1,flags=re.S)
+        assert nr==1
+    page=re.sub(r'\n?<style id="px3d-css">.*?</style>','',page,flags=re.S)
+    if kind=='3d':
+        from parallax_3d import CSS as PX_CSS
+        page=page.replace('</head>','<style id="px3d-css">'+PX_CSS+'</style>\n</head>',1)
     page=re.sub(r'\n?<style id="gx-explode-css">.*?</style>','',page,flags=re.S)
     if kind=='plates':
         from exploded_view import CSS as GX_CSS

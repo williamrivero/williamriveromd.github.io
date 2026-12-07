@@ -272,6 +272,49 @@ function init(){var list=document.querySelector('#m3 .m3-list');if(!list||!list.
 if(document.readyState==='complete')init();else document.addEventListener('DOMContentLoaded',init);
 })();</script>
 <!-- /ATLAS-LIST-SEARCH -->
+<style id="px3d-css">
+.px3d{display:flex;flex-direction:column}
+.px3d .at-visual-top{padding:17px 22px 6px}
+.px3d-stage{position:relative;height:330px;perspective:900px;perspective-origin:50% 42%;overflow:hidden;touch-action:pan-y}
+.px3d-scene{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--px-rx,0deg)) rotateY(var(--px-ry,0deg));will-change:transform}
+.px3d-glow,.px3d-floor{position:absolute;pointer-events:none}
+.px3d-glow{inset:-10% -5%;transform:translateZ(-260px) scale(1.3);background:radial-gradient(48% 42% at 50% 46%,rgba(26,160,160,.42),transparent 70%),radial-gradient(30% 26% at 78% 20%,rgba(240,202,133,.16),transparent 70%)}
+.px3d-floor{left:-30%;right:-30%;bottom:-6%;height:62%;transform-origin:50% 100%;transform:translateZ(-120px) rotateX(78deg);
+ background:repeating-linear-gradient(90deg,#7fd6cf2e 0 1px,transparent 1px 44px),repeating-linear-gradient(0deg,#7fd6cf2e 0 1px,transparent 1px 44px);
+ -webkit-mask-image:radial-gradient(60% 80% at 50% 100%,#000,transparent 75%);mask-image:radial-gradient(60% 80% at 50% 100%,#000,transparent 75%)}
+.px3d-card{position:absolute;display:block;transform-style:preserve-3d;transform:translateZ(var(--z)) rotateY(var(--t));text-decoration:none;color:inherit;
+ transition:transform .35s cubic-bezier(.2,.7,.2,1);border-radius:12px;outline:none}
+.px3d-card img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 18px 40px #0009,0 0 0 1px #a7d8d340;background:#111b29}
+.px3d-card::after{content:"";position:absolute;inset:0;border-radius:12px;background:#0f2230;opacity:var(--fog,0);pointer-events:none;transition:opacity .35s}
+.px3d-chip{position:absolute;left:4%;right:4%;bottom:-14px;transform:translateZ(36px);padding:5px 8px;border-radius:999px;background:#0d1d2ae6;border:1px solid #7fd6cf66;
+ color:#eaf6f6;font:700 10.5px/1.2 Inter,system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 18px #0008}
+.px3d-card:hover,.px3d-card:focus-visible,.px3d-card.is-on{--fog:0!important;transform:translateZ(calc(var(--z) + 60px)) rotateY(var(--t))}
+.px3d-card:focus-visible img{box-shadow:0 0 0 3px #f0ca85,0 18px 40px #0009}
+.px3d-card:hover .px3d-chip,.px3d-card:focus-visible .px3d-chip,.px3d-card.is-on .px3d-chip{border-color:#f0ca85;color:#fff}
+.px3d-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px 18px}
+.px3d-foot p{margin:0;font-size:11.5px;line-height:1.5;color:#b3c8d2;min-width:0}
+.px3d-foot b{color:#eaf6f6;font-weight:700}
+.px3d-foot a{color:#f0ca85;font-weight:700;text-decoration:none;white-space:nowrap}
+.px3d-foot a:hover{text-decoration:underline}
+.px3d-pause{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:999px;border:1px solid #a7d8d366;background:#ffffff10;
+ color:#e8f3f4;font:700 12px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.px3d-pause:hover{background:#ffffff22}
+.px3d-pause svg{width:12px;height:12px;fill:currentColor}
+.px3d-pause .px3d-i-play,.px3d.is-paused .px3d-pause .px3d-i-pause{display:none}
+.px3d.is-paused .px3d-pause .px3d-i-play{display:inline}
+@media(max-width:760px){.px3d-stage{height:min(64vw,330px);perspective:700px}.px3d-chip{font-size:10.5px;padding:5px 8px;bottom:-10px}.px3d-card:not(.is-on) .px3d-chip{display:none}
+ .px3d .at-visual-top{padding:14px 16px 4px}.px3d-foot{padding:14px 16px 16px;flex-wrap:wrap}}
+@media(max-width:420px){.px3d-chip{font-size:10px}}
+/* still for reduced motion, Dim/E-paper low motion and print: same layers, no tilt */
+@media(prefers-reduced-motion:reduce){.px3d-scene{transform:none!important}.px3d-card{transition:none}.px3d-pause{display:none}}
+html:is([data-shade=epaper],[data-shade=dim],[data-motion=off]) .px3d-scene{transform:none!important}
+html:is([data-shade=epaper],[data-shade=dim],[data-motion=off]) .px3d-card{transition:none}
+html:is([data-shade=epaper],[data-shade=dim],[data-motion=off]) .px3d-pause{display:none}
+html[data-shade=epaper] .px3d-glow{display:none}
+@media print{.px3d-scene{transform:none!important}.px3d-pause,.px3d-floor,.px3d-glow{display:none}.px3d-card img{box-shadow:none}.px3d-foot p,.px3d-foot b{color:#111}
+ .px3d-chip{background:#fff;color:#111;box-shadow:none}}
+@media(forced-colors:active){.px3d-card img{box-shadow:none;outline:1px solid CanvasText}.px3d-chip{border-color:CanvasText}}
+</style>
 <link rel="stylesheet" href="/assets/atlas-landing.css?v=903e104f0d">
 </head>
 <body>
@@ -304,10 +347,30 @@ if(document.readyState==='complete')init();else document.addEventListener('DOMCo
 <p class="at-intro">Turn, zoom and tap the parts. Then switch to Flashcards or Quiz me to test yourself.</p>
 <ul class="ash-chips"><li><b>20</b>models</li><li>Tap the numbered parts</li><li>Flashcards and quiz</li></ul>
 <p class="at-free">Free for patients, students and clinicians · No account needed</p></div>
-<div class="at-visual"><div class="at-visual-top"><span>INSIDE THE ATLAS</span><span id="at-visual-category">Kidney anatomy</span></div>
-<div class="at-image-frame"><img id="at-image" src="/images/atlas-thumbs/model-kidney-section.b64db6c6.webp" width="480" height="270" alt="Kidney: coronal cut section" fetchpriority="high"></div>
-<div class="at-preview-copy"><span class="at-label">START WITH AN EXAMPLE</span><h2 id="at-sample">Kidney: coronal cut section</h2><a id="at-sample-link" href="#kidney-section">Open this example →</a></div>
-<p class="at-visual-note">Preview of the 3D model. Open the model to turn it and explore its parts.</p></div>
+<div class="at-visual px3d" role="region" aria-label="3D parallax preview of 5 Atlas models"><div class="at-visual-top"><span>INSIDE THE ATLAS · IN DEPTH</span><span>Move to tilt · Tap a model</span></div><div class="px3d-stage"><div class="px3d-scene"><span class="px3d-glow" aria-hidden="true"></span><span class="px3d-floor" aria-hidden="true"></span><a class="px3d-card" href="#nephron" data-title="The nephron, segment by segment" style="left:5%;top:3%;width:24%;--z:-160px;--t:14deg;--fog:0.41" aria-label="Open the 3D model: The nephron, segment by segment"><img src="/images/atlas-parallax/nephron.0d77bc70.webp" width="398" height="418" alt="" decoding="async" loading="lazy"><span class="px3d-chip" aria-hidden="true">Nephron</span></a><a class="px3d-card" href="#kidney-transplant" data-title="Kidney transplant in the pelvis" style="left:71%;top:3%;width:24%;--z:-160px;--t:-14deg;--fog:0.41" aria-label="Open the 3D model: Kidney transplant in the pelvis"><img src="/images/atlas-parallax/kidney-transplant.9ccca513.webp" width="398" height="418" alt="" decoding="async" loading="lazy"><span class="px3d-chip" aria-hidden="true">Kidney transplant</span></a><a class="px3d-card" href="#av-fistula" data-title="Arteriovenous fistula (radiocephalic)" style="left:0%;top:38%;width:26%;--z:-30px;--t:10deg;--fog:0.08" aria-label="Open the 3D model: Arteriovenous fistula (radiocephalic)"><img src="/images/atlas-parallax/av-fistula.e2ae0307.webp" width="398" height="418" alt="" decoding="async" loading="lazy"><span class="px3d-chip" aria-hidden="true">AV fistula</span></a><a class="px3d-card" href="#heart-kidney" data-title="Heart and kidney (cardiorenal)" style="left:74%;top:38%;width:26%;--z:-30px;--t:-10deg;--fog:0.08" aria-label="Open the 3D model: Heart and kidney (cardiorenal)"><img src="/images/atlas-parallax/heart-kidney.f7ffbac3.webp" width="398" height="418" alt="" decoding="async" loading="lazy"><span class="px3d-chip" aria-hidden="true">Heart and kidney</span></a><a class="px3d-card is-on" href="#kidney-section" data-title="Kidney: coronal cut section" style="left:34%;top:9%;width:32%;--z:90px;--t:0deg;--fog:0.0" aria-label="Open the 3D model: Kidney: coronal cut section"><img src="/images/atlas-parallax/kidney-section.e3fa518b.webp" width="398" height="418" alt="" decoding="async" fetchpriority="high"><span class="px3d-chip" aria-hidden="true">Kidney cut section</span></a></div></div><div class="px3d-foot"><p><b class="px3d-cap">Kidney: coronal cut section</b> <a class="px3d-go" href="#kidney-section">Open model →</a></p><button type="button" class="px3d-pause" aria-pressed="false"><svg class="px3d-i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg><svg class="px3d-i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg><span class="px3d-lbl">Pause</span></button></div></div><script>(function(){var r=document.querySelector('.px3d');if(!r)return;
+var sc=r.querySelector('.px3d-scene'),st=r.querySelector('.px3d-stage'),hero=r.closest('.at-hero')||r,b=r.querySelector('.px3d-pause'),l=b.querySelector('.px3d-lbl'),
+cards=[].slice.call(r.querySelectorAll('.px3d-card')),cap=r.querySelector('.px3d-cap'),go=r.querySelector('.px3d-go'),de=document.documentElement,
+rm=matchMedia('(prefers-reduced-motion: reduce)'),coarse=matchMedia('(hover: none)'),printing=false,
+cx=0,cy=0,tx=0,ty=0,ptr=false,f=0,t0=0,last=0;
+function low(){return printing||rm.matches||de.dataset.shade==='dim'||de.dataset.shade==='epaper'||de.dataset.motion==='off'||(navigator.connection&&navigator.connection.saveData)}
+function on(){return !low()&&!r.classList.contains('is-paused')&&!hero.classList.contains('rcm-fx-still')&&!document.hidden}
+function pick(c){cards.forEach(function(e){e.classList.toggle('is-on',e===c)});cap.textContent=c.dataset.title;go.href=c.getAttribute('href');}
+function set(){sc.style.setProperty('--px-rx',cx.toFixed(2)+'deg');sc.style.setProperty('--px-ry',cy.toFixed(2)+'deg');}
+function tick(t){f=0;if(!on())return;if(!t0)t0=t;var s=(t-t0)/1000;
+ if(coarse.matches){var bx=st.getBoundingClientRect(),p=((bx.top+bx.height/2)/innerHeight)-.5;tx=-p*14+Math.sin(s*.5)*2;ty=Math.sin(s*.33)*9;}
+ else if(!ptr){tx=Math.sin(s*.41)*4;ty=Math.sin(s*.27)*10;}
+ cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;set();f=requestAnimationFrame(tick);}
+function sync(){cancelAnimationFrame(f);f=0;if(on())f=requestAnimationFrame(tick);else if(low()){cx=cy=0;sc.style.removeProperty('--px-rx');sc.style.removeProperty('--px-ry');}}
+hero.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;var bx=st.getBoundingClientRect();ptr=true;
+ ty=Math.max(-1,Math.min(1,(e.clientX-(bx.left+bx.width/2))/(bx.width*.9)))*14;tx=-Math.max(-1,Math.min(1,(e.clientY-(bx.top+bx.height/2))/(bx.height*.9)))*10;});
+hero.addEventListener('pointerleave',function(){ptr=false;});
+cards.forEach(function(c){c.addEventListener('mouseenter',function(){pick(c)});c.addEventListener('focus',function(){pick(c)});});
+b.addEventListener('click',function(){var p=!r.classList.contains('is-paused');r.classList.toggle('is-paused',p);b.setAttribute('aria-pressed',String(p));l.textContent=p?'Play':'Pause';sync();});
+new MutationObserver(sync).observe(hero,{attributes:true,attributeFilter:['class']});
+new MutationObserver(sync).observe(de,{attributes:true,attributeFilter:['data-shade','data-motion']});
+if(rm.addEventListener)rm.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
+addEventListener('beforeprint',function(){printing=true;sync()});addEventListener('afterprint',function(){printing=false;sync()});
+sync();})();</script>
 </div><div class="at-wrap at-section-footer"><div class="ash-note" role="note"><p><b>Large files:</b> each 3D model is 1 to 6 MB (they are detailed, for better teaching), much bigger than a picture, so it takes longer to load. Use Wi-Fi rather than mobile data if you can. To keep the models for use without signal, <a href="nephrology-atlas-illustrations.html#atlas-app">download Imago on Wi-Fi</a> and tick <i>Include the 3D models</i>.</p><p><b>New:</b> eight more models: a kidney transplant in the pelvis, an obstructed kidney (hydronephrosis) and a polycystic kidney each beside a normal one, the peritoneal dialysis catheter and an arteriovenous graft in place, an ultrasound-guided kidney biopsy, the vasa recta, and the whole hemodialysis circuit. The tunneled dialysis catheter is now shown in place inside the chest. Every model has numbered parts you can tap, flashcards and a quiz.</p></div><nav class="ash-sibs" aria-label="Atlas sections"><a href="/atlas/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</a><a href="/guides/nephrology-atlas-illustrations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m4 15 5-5 4 4 3-3 4 4"/></svg>Illustrations</a><a href="/guides/nephrology-atlas-3d" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>3D Models</a><a href="/guides/nephrology-atlas-pathology"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3.2"/><circle cx="16" cy="8" r="2.6"/><circle cx="14" cy="16" r="3.4"/><circle cx="8" cy="9" r=".9"/><circle cx="14" cy="16" r="1"/></svg>Biopsy Cases</a><a href="/guides/nephrology-atlas-radiology"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20 4.5 8.5a10 10 0 0 1 15 0z"/><path d="M12 20 9 9.5M12 20l3-10.5"/></svg>Radiology Cases</a><a href="/guides/nephrology-atlas-videos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>Video Lessons</a></nav></div><p id="at-status" class="at-sr" aria-live="polite"></p></section>
 <section class="at-count-section" aria-labelledby="atl-count-heading"><div class="at-wrap"><div class="at-count-heading"><h2 id="atl-count-heading">20 models · 5 categories</h2><span>Explore the collection</span></div><div class="at-counts"><a class="at-count is-active" href="#kidney-section" data-index="0" aria-label="Explore 3 Kidney anatomy"><strong data-total="3" aria-hidden="true">3</strong><span>Kidney anatomy</span><small>Explore →</small></a><a class="at-count" href="#nephron" data-index="1" aria-label="Explore 4 Microanatomy"><strong data-total="4" aria-hidden="true">4</strong><span>Microanatomy</span><small>Explore →</small></a><a class="at-count" href="#av-fistula" data-index="2" aria-label="Explore 7 Dialysis access and devices"><strong data-total="7" aria-hidden="true">7</strong><span>Dialysis access and devices</span><small>Explore →</small></a><a class="at-count" href="#heart-kidney" data-index="3" aria-label="Explore 2 Kidney and the body"><strong data-total="2" aria-hidden="true">2</strong><span>Kidney and the body</span><small>Explore →</small></a><a class="at-count" href="#kidney-transplant" data-index="4" aria-label="Explore 4 Disease and transplant"><strong data-total="4" aria-hidden="true">4</strong><span>Disease and transplant</span><small>Explore →</small></a></div><p class="at-count-note">Counts come from this page’s catalog, grouped exactly as in the collection below.</p></div></section>
 <section class="at-scenarios at-wrap" aria-labelledby="atl-scenarios"><p class="at-eyebrow">START WITH YOUR PURPOSE</p><h2 id="atl-scenarios">Make the picture useful.</h2><div class="at-scenario-grid"><article><p class="at-eyebrow">Patients &amp; care partners</p><h3>Start with one example</h3><p>Open the example and read its explanation. Bring questions to your care team.</p><a href="#kidney-section">Kidney: coronal cut section →</a></article><article><p class="at-eyebrow">Students, nurses &amp; technicians</p><h3>Describe what you see</h3><p>Study the example, then use the collection’s teaching points to check your understanding.</p><a href="#nephron">The nephron, segment by segment →</a></article><article><p class="at-eyebrow">Physicians</p><h3>Teach from an example</h3><p>Open an example for discussion and review its context before applying it in practice.</p><a href="#av-fistula">Arteriovenous fistula (radiocephalic) →</a></article></div></section>
