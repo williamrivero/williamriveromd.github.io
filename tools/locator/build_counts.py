@@ -22,7 +22,7 @@ def build():
         services[kind] = dict(**manifest['counts'], distinct_published_identities=len(identities),
                               unique_facilities=len({r['facility_id'] for r in rows}),
                               scope='Nationwide published service records; unique_facilities counts linked Centers rows')
-    for kind in ('abtc', 'hiv', 'asc'):
+    for kind in ('abtc', 'hiv', 'asc', 'cancer'):
         path = DATA / kind / f'{kind}.json'
         if path.exists():
             rows = read(path)['records']

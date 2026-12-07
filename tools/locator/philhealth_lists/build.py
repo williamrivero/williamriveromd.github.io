@@ -15,9 +15,37 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build_locator_data import tcase
 
 ROOT = Path(__file__).resolve().parents[3]
-KINDS = {'abtc': 'ab', 'hiv': 'hv', 'asc': 'as'}
+KINDS = {'abtc': 'ab', 'hiv': 'hv', 'asc': 'as', 'cancer': 'cn'}
 TITLES = {'abtc': 'PhilHealth Animal Bite Package providers', 'hiv': 'DOH-designated HIV treatment hubs (PhilHealth list)',
-          'asc': 'PhilHealth-accredited ambulatory surgical clinics'}
+          'asc': 'PhilHealth-accredited ambulatory surgical clinics',
+          'cancer': 'PhilHealth cancer screening test providers and cancer treatment facilities'}
+# The cancer choice combines two PhilHealth lists; a treatment facility also on the screening list becomes one record.
+PARTS = {'cancer': (('cts', 'cs'), ('ctf', 'ct'))}
+
+
+def load_rows(kind):
+    if kind not in PARTS:
+        src = ROOT / 'data/locator' / kind
+        source = json.loads((src / 'source.json').read_text())
+        rows = json.loads((src / 'published-records.json').read_text())
+        for r in rows:
+            r['_id'] = f"{KINDS[kind]}-{r['source_row']:04d}"; r['_url'] = source['source_url']
+        return rows, source
+    rows, sources, seen = [], [], {}
+    for part, prefix in PARTS[kind]:
+        src = ROOT / 'data/locator' / part
+        source = json.loads((src / 'source.json').read_text()); sources.append(source)
+        for r in json.loads((src / 'published-records.json').read_text()):
+            r = dict(r, _id=f"{prefix}-{r['source_row']:04d}", _url=source['source_url'], treatment=part == 'ctf')
+            key = (norm(r['n']), norm(r['c']))
+            if key in seen:
+                seen[key]['treatment'] = seen[key]['treatment'] or r['treatment']
+                seen[key]['_also'] = r['_id']
+                continue
+            seen[key] = r; rows.append(r)
+    source = dict(sources[0], source_name=' and '.join(x['source_name'] for x in sources),
+                  source_urls=[x['source_url'] for x in sources])
+    return rows, source
 
 
 def norm(s):
@@ -51,17 +79,17 @@ def lookups():
 
 
 def build(kind):
-    src = ROOT / 'data/locator' / kind
-    rows = json.loads((src / 'published-records.json').read_text())
-    source = json.loads((src / 'source.json').read_text())
+    rows, source = load_rows(kind)
     facility, muni = lookups()
     from phone_normalize import enrich
     out, how = [], Counter()
     for r in rows:
-        rec = dict(id=f"{KINDS[kind]}-{r['source_row']:04d}", type=kind, n=r['n'], a=r['a'], c=r['c'], p=r['p'], r=r['r'],
+        rec = dict(id=r['_id'], type=kind, n=r['n'], a=r['a'], c=r['c'], p=r['p'], r=r['r'],
                    phone=r.get('phone'), email=r.get('email'), sector=r.get('sector'),
                    accredited_until=r.get('accredited_until'), source_page=r['source_page'], source_row=r['source_row'],
-                   source_url=source['source_url'] + '#page=' + str(r['source_page']))
+                   source_url=r['_url'] + '#page=' + str(r['source_page']))
+        if kind == 'cancer':
+            rec.update(tests=r.get('tests') or [], treatment=r['treatment'])
         hit = facility.get((norm(r['n']), norm(r['c'])))
         if hit:
             rec.update(x=hit['x'], y=hit['y'], pr=hit['pr']); how['same facility'] += 1
@@ -92,7 +120,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__); ap.add_argument('kinds', nargs='*', default=list(KINDS)); ap.add_argument('--check', action='store_true')
     args = ap.parse_args(); stale = []
     for kind in args.kinds:
-        if not (ROOT / 'data/locator' / kind / 'published-records.json').exists():
+        if not all((ROOT / 'data/locator' / k / 'published-records.json').exists() for k in ([x for x, _ in PARTS[kind]] if kind in PARTS else [kind])):
             print(f'{kind}: no extracted records yet; skipped'); continue
         payloads, how = build(kind)
         for name, data in payloads.items():

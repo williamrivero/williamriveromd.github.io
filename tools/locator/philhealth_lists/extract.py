@@ -1,7 +1,7 @@
 #!/usr/bin/env python3.13
 """Extract public facility fields from a PhilHealth accredited-provider PDF (pdfplumber required).
 
-Usage: python3.13 extract.py abtc|hiv|asc /path/to/LIST.pdf
+Usage: python3.13 extract.py abtc|hiv|asc|cts|ctf /path/to/LIST.pdf
 Kinds: abtc = Animal Bite Package providers (ABPP), hiv = DOH-designated HIV treatment hubs (OHAT),
 asc = Ambulatory Surgical Clinics (ASC). The facility head's name is never kept. Source PDFs are not
 redistributed; the committed JSON is the build input.
@@ -15,11 +15,19 @@ ROOT = Path(__file__).resolve().parents[3]
 BASE = 'https://www.philhealth.gov.ph/partners/providers/facilities/accredited/'
 KINDS = {'abtc': ('ABPP_093026.pdf', 'PhilHealth Animal Bite Package providers'),
          'hiv': ('OHAT_093026.pdf', 'PhilHealth DOH-designated HIV treatment hubs'),
-         'asc': ('ASC_093026.pdf', 'PhilHealth Ambulatory Surgical Clinics')}
+         'asc': ('ASC_093026.pdf', 'PhilHealth Ambulatory Surgical Clinics'),
+         'cts': ('CancerScreening.pdf', 'PhilHealth providers of selected outpatient cancer screening tests'),
+         'ctf': ('CTF_093026.pdf', 'PhilHealth Cancer Treatment Facilities')}
+TESTS = ['alpha-fetoprotein (AFP) blood test', 'breast ultrasound', 'colonoscopy', 'low-dose chest CT scan', 'liver ultrasound', 'mammogram']
 
 
 def clean(value):
-    return ' '.join((value or '').split()) or None
+    return ' '.join((value or '').replace('-\n', '-').split()) or None
+
+
+def clean_email(value):
+    # The PDF wraps long addresses mid-word ("gmail.co\nm"); an email address never contains spaces.
+    return ''.join((value or '').split()) or None
 
 
 def main():
@@ -39,9 +47,10 @@ def main():
                         if len(cells) < 8:
                             odd.append([page_number, cells]); continue
                         number, name, phone, email, address, city, expiry, sector = cells[:8]
-                        rows.append(dict(source_row=int(number), source_page=page_number,
+                        tests = [t for t, v in zip(TESTS, cells[8:14]) if (v or '').strip()] if kind == 'cts' else None
+                        rows.append(dict(source_row=int(number), source_page=page_number, **({'tests': tests} if tests is not None else {}),
                                          n=clean(name), a=clean(address), c=clean(city),
-                                         p=province, r=region, phone=clean(phone), email=clean(email),
+                                         p=province, r=region, phone=clean(phone), email=clean_email(email),
                                          sector=clean(sector), accredited_until=clean(expiry)))
                     elif first and not any((c or '').strip() for c in cells[1:]):
                         heading = clean(first)
