@@ -19,9 +19,12 @@
     return lib;
   }
   async function ocrWorker() {
-    if (!ocrLibrary) ocrLibrary = script('https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js').catch(function (e) { ocrLibrary = null; throw e; });
+    // Self-hosted (Dec 7 2026, Dr. Rivero: "just host it"): library, worker, LSTM engine and English data from /assets/vendor.
+    var T = location.origin + '/assets/vendor/tesseract-6.0.1';
+    if (!ocrLibrary) ocrLibrary = script(T + '/tesseract.min.js').catch(function (e) { ocrLibrary = null; throw e; });
     await ocrLibrary;
-    return window.Tesseract.createWorker('eng', 1, { logger: function (m) {
+    status.textContent = 'Loading the text reader (about 7 MB, once)…';
+    return window.Tesseract.createWorker('eng', 1, { workerPath: T + '/worker.min.js', corePath: T, langPath: T, logger: function (m) {
       if (m.status === 'recognizing text') status.textContent = 'Reading typewritten text… ' + Math.round(m.progress * 100) + '%';
     }});
   }
