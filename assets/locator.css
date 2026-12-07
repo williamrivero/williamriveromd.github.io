@@ -1741,3 +1741,19 @@ html[data-shade=epaper] #lc-app #lc-details .lc-filter-actions .lc-primary{backg
 #lc-app #lc-list>.lc-row:has([data-marker-type="hiv"]){--lc-result-hue:var(--lc-marker-hiv)}
 #lc-app #lc-show [data-type="asc"]{--lc-service-fill:var(--lc-marker-asc);--lc-service-ink:#fff}
 #lc-app #lc-list>.lc-row:has([data-marker-type="asc"]){--lc-result-hue:var(--lc-marker-asc)}
+/* Pro tip above the map: Expand map locks the map on screen (William, Dec 7 2026) */
+.lc-protip{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 8px 8px 12px;border:1px solid #b9d9d4;border-radius:12px;background:#eef7f5;color:#173a37;font:500 14px/1.45 Manrope,system-ui,sans-serif}
+.lc-protip[hidden]{display:none}
+.lc-protip p{margin:0;flex:1}
+.lc-protip-tag{display:inline-block;margin-right:4px;vertical-align:1px;padding:2px 9px;border-radius:999px;background:#0e5f58;color:#fff;font:700 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.lc-protip-btn{display:inline-grid;place-items:center;width:28px;height:28px;margin:0 2px;vertical-align:middle;border:1px solid #9fb8b4;border-radius:8px;background:#fff;color:#173a37;cursor:pointer}
+.lc-protip-btn svg{width:17px;height:17px}
+.lc-protip-x{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#173a37;font-size:22px;line-height:1;cursor:pointer}
+.lc-protip-x:hover,.lc-protip-btn:hover{background:#dcefeb}
+.lc-protip-btn:focus-visible,.lc-protip-x:focus-visible{outline:2px solid #0e5f58;outline-offset:2px}
+html[data-theme~=dark] .lc-protip{background:#132a2c;border-color:#2c5a5a;color:#d9ecea}
+html[data-theme~=dark] .lc-protip-tag{background:#7fd6c9;color:#0b2422}
+html[data-theme~=dark] .lc-protip-btn{background:#0f1f24;border-color:#3e6e6c;color:#d9ecea}
+html[data-theme~=dark] .lc-protip-x{color:#d9ecea}
+html[data-theme~=dark] .lc-protip-x:hover,html[data-theme~=dark] .lc-protip-btn:hover{background:#1d3b3d}
+@media print{.lc-protip{display:none}}
