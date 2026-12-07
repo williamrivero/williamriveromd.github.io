@@ -38,7 +38,7 @@ protanopia: minimum 7.28; flagged: transplant / hospital (7.28); laboratory / bl
 
 ## Production wiring
 
-`markerArtwork` embeds the approved pin and black glyph SVGs without artwork network requests. Runtime aliases: hd-private → hd, hd-government → hd-public, transplant → kt, hospital → hospitals, laboratory → laboratories, district → congressional. `assist-local` uses the CSWDO glyph for its category chip. Individual assistance locations use their own subtype glyph.
+`markerArtwork` embeds the approved pin and black glyph SVGs without artwork network requests. Runtime aliases: hd-private → hd, hd-government → hd-public, transplant → kt, hospital → hospitals, laboratory → laboratories, district → congressional. `assist-local` uses its own heart-in-hand glyph for its category chip (Dec 7 2026, Dr. Rivero). Individual assistance locations use their own subtype glyph.
 
 `markerSvg` supplies Key, Show/More services, assistance filters, list tiles, and card headers. Shade changes replace inline glyphs even before map activation. CSS `--lc-marker-*` tokens supply card header tints. `spriteSvg` preserves a bottom-tip anchor in a 48×48 CSS-pixel hit box with a 32×32 pin, rasterized at 144×144 / pixelRatio 3. `spriteTypes(true)` limits rasterization to activated layers. Multi-service badges occupy the top of that box, preserving the primary pin tip. Precision labels remain authoritative for approximate locations.
 
