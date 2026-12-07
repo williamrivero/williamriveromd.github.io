@@ -26,6 +26,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools" / "academy" / "explainers"))
 import build_watch_pages as bw  # noqa: E402  (site shell: header, menu, themes, fonts, footer)
+sys.path.insert(0, str(REPO / "tools" / "updates"))
+import updates_landing as ul  # noqa: E402  (RCM landing composition: hero, release timeline panel, count tiles)
 
 SITE = "https://renalcarematters.com"
 DATA = REPO / "data" / "site-updates.json"
@@ -180,7 +182,6 @@ def build_card(n_new: int, latest: dt.date, out: Path) -> bytes:
 def page(entries: list) -> str:
     """entries = cards from group_entries()."""
     latest = max(dt.date.fromisoformat(e["date"]) for e in entries)
-    this_month = [e for e in entries if e["date"][:7] == latest.isoformat()[:7]]
     months = []
     for e in entries:
         k = e["date"][:7]
@@ -188,17 +189,19 @@ def page(entries: list) -> str:
             months.append((k, []))
         months[-1][1].append(e)
     body_months = []
+    nth = {}
     for k, items in months:
         d0 = dt.date.fromisoformat(k + "-01")
         lis = []
         for e in items:
             d = dt.date.fromisoformat(e["date"])
+            i = nth[e["date"]] = nth.get(e["date"], -1) + 1
             cls = " ".join(TAGS[t] for t in e["tags"])
             title = html.escape(e["title"])
             link = e.get("link", "")
             h3 = f'<a href="{html.escape(link)}">{title}</a>' if link else title
             tag_html = "".join(f'<span class="up-tag {TAGS[t]}">{html.escape(t)}</span>' for t in e["tags"])
-            lis.append(f'<li class="up-item" data-t="{cls}"><article class="up-card">'
+            lis.append(f'<li class="up-item" id="{ul.card_id(e, i)}" data-t="{cls}"><article class="up-card">'
                        f'<div class="up-meta">{tag_html}'
                        f'<time datetime="{e["date"]}">{fmt_day(d)}</time></div>'
                        f'<h3>{h3}</h3><p>{html.escape(e["text"])}</p>'
@@ -210,13 +213,8 @@ def page(entries: list) -> str:
     chips = '<button type="button" class="up-chip" data-t="all" aria-pressed="true">All</button>' + "".join(
         f'<button type="button" class="up-chip" data-t="{c}" aria-pressed="false">{html.escape(t)} ({counts[t]})</button>'
         for t, c in TAGS.items() if counts[t])
-    hero = (f'<section class="w-hero"><div class="in">'
-            f'<div class="w-tag">Site updates</div>'
-            f'<h1>What\'s <em>new</em></h1>'
-            f'<p class="w-lead">New features and changes on renalcarematters.com, newest first. Every guide, course and tool here is free.</p>'
-            f'<div class="w-stats"><span class="w-stat"><b>{len(this_month)}</b> updates in {latest.strftime("%B")}</span>'
-            f'<span class="w-stat">Last update <b>{fmt_day(latest)}</b></span></div></div></section>')
-    main = (f'<main class="w-main"><div class="up-filter" role="group" aria-label="Show updates">{chips}</div>'
+    hero = ul.render(entries) + "\n" + ul.counts(entries)
+    main = (f'<main class="w-main" id="updates"><div class="up-filter" role="group" aria-label="Show updates">{chips}</div>'
             + "".join(body_months)
             + '<p class="up-note">Spotted something that needs fixing? Every guide has a "Report a correction" link under its '
               'Share panel, or tell us on the <a href="/review">Feedback</a> page.</p></main>')
@@ -249,7 +247,7 @@ def page(entries: list) -> str:
     import hero_title   # the landing-page title treatment (also written by patch_hero_wash.py)
     tcss = f'<style id="hx-title-css">{hero_title.css("updates.html")}</style>\n'
     from tools.brand.identity import version_identity_links
-    return version_identity_links(bw.shell("updates.html", meta, CSS + "\n" + tcss, hero + "\n" + main, JS))
+    return version_identity_links(bw.shell("updates.html", meta, CSS + "\n" + tcss + ul.head_tags(), hero + "\n" + main, JS))
 
 
 def main() -> int:

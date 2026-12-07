@@ -1,0 +1,84 @@
+/* What's new landing composition (tools/updates/updates_landing.py, Dec 7 2026). Hero + release timeline panel + count tiles. */
+.ul-hero{position:relative;isolation:isolate;overflow:hidden;background:#081724;color:#f6f8fa;font:400 16px/1.6 Manrope,Inter,system-ui,sans-serif;padding:64px max(24px,var(--rc-edge,5vw)) 70px}
+.ul-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(30px,5vw,90px);max-width:1400px;margin:auto}
+.ul-eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#8bd7cc;margin:0}
+.ul-hero h1{font:800 clamp(36px,4.68vw,64px)/1.06 Manrope,Inter,sans-serif!important;letter-spacing:-.045em!important;color:#fff!important;margin:18px 0 24px!important;white-space:normal!important;max-width:none!important}
+.ul-hero h1 em{font-style:normal;color:#f3d27a;background-image:linear-gradient(100deg,#f3d27a 0%,#e0a43a 45%,#7fd6c4 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+.ul-latest{border-left:2px solid #70c8be;padding-left:18px;margin:0 0 22px;font-size:15px;line-height:1.45}
+.ul-latest span{display:block;font:11px/1.4 SFMono-Regular,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#a9c2ce;margin-bottom:6px}
+.ul-latest a{font:700 clamp(19px,2vw,26px)/1.25 Manrope,sans-serif;color:#fff;text-decoration:none}.ul-latest a:hover{text-decoration:underline}
+.ul-hero a{color:#a5e8df}.ul-desc{max-width:540px;color:#b9cbd6;font-size:16px;margin:0}
+.ul-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.ul-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 19px;border:1px solid #557483;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px}
+.ul-hero .ul-button.ul-primary{background:#9de4d6;color:#092a32;border-color:#9de4d6}
+.ul-free{font-size:12px;color:#a5bbc7;margin:16px 0 0}
+/* Right panel: release timeline */
+.ul-visual{position:relative;border:1px solid #456070;border-radius:18px;padding:24px 24px 18px;background:linear-gradient(145deg,#18313f,#0d2030);box-shadow:0 25px 70px #0004;min-width:0}
+.ul-ptop{display:flex;align-items:center;gap:12px;font:11px/1.5 SFMono-Regular,Consolas,monospace;color:#a2c7cd;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #3a5361;padding-bottom:14px}
+.ul-ptop .ul-pos{margin-left:auto;color:#d9c48c}
+.ul-pause{min-height:34px;padding:4px 12px;border:1px solid #526777;border-radius:999px;background:#152b3b;color:#fff;cursor:pointer;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.ul-pause[hidden]{display:none}.ul-pause:hover{border-color:#a7ded4}
+.ul-days{display:grid;margin:16px 0 10px;min-height:236px}
+.ul-day{grid-area:1/1;min-width:0}
+.ul-when{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin:0 0 10px}
+.ul-when time{font:800 clamp(20px,1.9vw,26px)/1.2 Manrope,sans-serif;color:#fff;letter-spacing:-.02em}
+.ul-when span{font:11px/1.4 SFMono-Regular,Consolas,monospace;letter-spacing:.06em;color:#a9c2ce;text-transform:uppercase}
+.ul-items{list-style:none;margin:0;padding:0}
+.ul-items li{border-top:1px solid #314b5c}
+.ul-items a{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:9px 0;text-decoration:none;color:#edf6f6}
+.ul-items a:hover b{text-decoration:underline}
+.ul-dots{display:flex;gap:3px;padding-top:6px}
+.ul-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.ul-dot.n{background:#4ade80}.ul-dot.i{background:#60a5fa}.ul-dot.c{background:#f472b6}.ul-dot.f{background:#facc15}
+.ul-it b{display:block;font:700 15px/1.35 Manrope,sans-serif;color:#f3f8f8;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ul-it small{display:block;font-size:12px;color:#9fb8c4;margin-top:2px}
+.ul-hero .ul-more{display:inline-block;font-size:13px;font-weight:700;margin-top:6px}
+.ul-axis{border-top:1px solid #3a5361;padding-top:12px}
+.ul-ticks{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));height:64px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.ul-tick{position:relative;display:flex;align-items:flex-end;justify-content:center;height:100%;outline:none}
+.ul-bar{display:block;width:min(10px,55%);height:var(--h);border-radius:4px 4px 1px 1px;background:#3f6476;transition:background .35s ease,transform .35s ease}
+.ul-tick:hover .ul-bar{background:#6f99aa}
+.ul-tick[aria-current="true"] .ul-bar{background:#9de4d6;transform:scaleX(1.25)}
+.ul-tick:focus-visible{box-shadow:inset 0 0 0 2px #d6ad67;border-radius:6px}
+.ul-head{position:absolute;top:-4px;bottom:0;left:0;width:calc(100% / var(--n));pointer-events:none;transform:translateX(calc(var(--p,0) * 100%))}
+.ul-head::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(#f3d27a,#f3d27a00);opacity:.85}
+.ul-head::after{content:"";position:absolute;left:50%;top:-3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#f3d27a;box-shadow:0 0 12px #f3d27a99}
+.ul-ends{display:flex;justify-content:space-between;margin-top:6px;font:10.5px/1.3 SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#8fa9b5}
+.ul-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Live (JavaScript): every day sits stacked; only the current one shows. */
+.ul-js .ul-day{transition:opacity .45s ease,visibility 0s linear .45s}
+.ul-js .ul-day:not([data-s=on]){opacity:0;visibility:hidden}
+.ul-js .ul-day[data-s=on]{opacity:1;visibility:visible;transition-delay:0s}
+.ul-js .ul-day li{transition:transform .5s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 90ms + 120ms),opacity .45s ease calc(var(--i) * 90ms + 120ms)}
+.ul-js .ul-day:not([data-s=on]) li{transform:translateY(10px);opacity:0;transition-delay:0s}
+.ul-js .ul-head{transition:transform .9s cubic-bezier(.45,0,.2,1)}
+.ul-still .ul-day,.ul-still .ul-day li,.ul-still .ul-head,.ul-still .ul-bar{transition:none!important}
+/* Count tiles */
+.ul-section{max-width:1400px;margin:auto;padding:30px max(24px,var(--rc-edge,5vw)) 0;font-family:Manrope,Inter,sans-serif;box-sizing:border-box}
+.ul-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ul-count{background:#102534;color:#fff;padding:20px;border:1px solid #355164;border-radius:12px;text-decoration:none}
+.ul-count:hover{border-color:#71d3c0}
+.ul-count strong{display:block;font:500 38px/1.1 SFMono-Regular,Consolas,monospace;color:#b3f0e1}
+.ul-count span{display:block;margin:8px 0;font:11px/1.5 SFMono-Regular,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+.ul-count small{color:#c5d4df}
+.ul-source{font-size:12px;color:var(--text-mid,#526270);margin:12px 0 0}
+.ul-hero :focus-visible,.ul-section :focus-visible{outline:3px solid #d6ad67;outline-offset:4px}
+.ul-hero .ul-ticks :focus-visible{outline:none}
+.up-item{scroll-margin-top:90px}.up-item:target .up-card{border-color:#1a6b72;box-shadow:0 0 0 3px #1a6b7233}
+@media(max-width:760px){.ul-hero{padding:36px 20px 64px}.ul-grid{grid-template-columns:1fr;gap:30px}.ul-hero h1{font-size:clamp(32px,8.8vw,48px)!important}
+ .ul-visual{padding:18px 16px 14px}.ul-days{min-height:250px}.ul-ticks{height:56px}.ul-section{padding:22px 16px 0}.ul-counts{gap:8px}.ul-count{padding:14px 10px}
+ .ul-count strong{font-size:30px}.ul-count span{font-size:10px;letter-spacing:0}.ul-count small{font-size:11px}.ul-pause{min-height:40px}.ul-items a{padding:10px 0}}
+@media(max-width:520px){.ul-ptop .ul-pos{display:none}.ul-ptop .ul-pause{margin-left:auto}}
+@media(max-width:380px){.ul-count small{display:none}}
+/* Dim: calmer panel (motion already still). E-paper: plain black on white. */
+html[data-shade=dim] .ul-head::after{box-shadow:none}
+html[data-shade=epaper] .ul-hero,html[data-shade=epaper] .ul-visual,html[data-shade=epaper] .ul-count{background:#fff!important;color:#111!important;border-color:#555!important;box-shadow:none!important}
+html[data-shade=epaper] .ul-hero *,html[data-shade=epaper] .ul-count *{color:#111!important;-webkit-text-fill-color:currentColor!important;background-image:none!important}
+html[data-shade=epaper] .ul-bar{background:#bbb}html[data-shade=epaper] .ul-tick[aria-current="true"] .ul-bar{background:#111}
+html[data-shade=epaper] .ul-head::before{background:#111}html[data-shade=epaper] .ul-head::after{background:#111;box-shadow:none}
+html[data-shade=epaper] .ul-hero .ul-button.ul-primary,html[data-shade=epaper] .ul-pause{background:#fff!important;border-color:#111!important}
+@media (forced-colors:active){.ul-hero h1 em{background-image:none!important;-webkit-text-fill-color:currentColor!important}}
+@media print{.ul-hero,.ul-visual,.ul-count{background:#fff!important;color:#000!important;box-shadow:none!important;border-color:#999!important}
+ .ul-hero *,.ul-count *{color:#000!important;-webkit-text-fill-color:#000!important;background-image:none!important}
+ .ul-hero{padding:20px}.ul-grid{display:block}.ul-visual{margin-top:20px;break-inside:avoid}.ul-axis,.ul-pause,.ul-actions{display:none!important}
+ .ul-hero h1 em{background-image:none!important;-webkit-text-fill-color:#000!important}.ul-js .ul-day:not([data-s=on]){display:none}.ul-js .ul-day li{transform:none!important;opacity:1!important}.ul-days{min-height:0}.ul-section{padding-top:16px}}
