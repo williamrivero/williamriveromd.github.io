@@ -321,6 +321,7 @@
     var kfLine = (k.egfr != null ? 'eGFR ' + r0(k.egfr) + ' mL/min/1.73 m²' : '') + (k.crcl != null ? (k.egfr != null ? ' · ' : '') + 'CrCl ' + r0(k.crcl) + ' mL/min' : '');
     h += '<div class="rxc-sum"><h2>Rx Check summary: recommended adjustments</h2><p>' + esc(setting) + (kfLine && !dial ? ' · ' + esc(kfLine) : '') + (LAST.aki ? ' · <strong>AKI / changing creatinine</strong>' : '') + (LAST.kp != null ? ' · K⁺ ' + LAST.kp + ' mmol/L' : '') +
       ' · <span class="rxc-date">' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '</span></p>';
+    h += '<p class="rxc-hint"><strong>Kidney suitability only:</strong> recommendations based on kidney clearance and interactions. Liver, heart and other organ-specific safety are not checked.</p>';
     if (!hasKf) h += '<p class="rxc-warn">Add kidney function (creatinine, age, sex and weight, or a typed eGFR or CrCl), or choose a dialysis setting, to see the reviewed kidney doses. Interactions are checked below.</p>';
     txt.push('Rx Check summary (renalcarematters.com/drugs/rx-check)', setting + (kfLine && !dial ? ' | ' + kfLine : '') + (LAST.aki ? ' | AKI / changing creatinine' : '') + (LAST.kp != null ? ' | K+ ' + LAST.kp : ''));
     var NIX = {}, hits = [];
@@ -454,8 +455,9 @@
         }
       });
     }
-    h += '<p class="rxc-foot">Decision support, not a substitute for clinical judgment. Confirm against the full prescribing information. Kidney dosing reviewed ' + esc(fmtDate(DATA.oldest)) + ' to ' + esc(fmtDate(DATA.reviewed)) + '.</p>';
-    txt.push('', 'Decision support, not a substitute for clinical judgment. Confirm against the full prescribing information.');
+    var DISC = 'Rx Check checks kidney suitability only (dosing by kidney clearance and dialysis, kidney injury warnings, interactions) and its results are recommendations, not orders. It does not check liver (hepatic) dosing, heart or other organ-specific safety, allergies, pregnancy safety or the indication. Confirm against the full prescribing information and clinical judgment.';
+    h += '<p class="rxc-foot"><strong>Scope:</strong> ' + esc(DISC) + ' Kidney dosing reviewed ' + esc(fmtDate(DATA.oldest)) + ' to ' + esc(fmtDate(DATA.reviewed)) + '.</p>';
+    txt.push('', DISC);
     out.innerHTML = h; out.setAttribute('data-text', txt.join('\n'));
   }
   function fmtDate(s) { var p = String(s || '').split('-'); if (p.length !== 3) return s; return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); }

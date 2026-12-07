@@ -349,7 +349,7 @@ def page(data):
 <p class="rxc-sub">Renal dose &amp; safety in one screen: is this drug, at this dose, safe for this kidney, with these other medicines?</p>
 <p class="dl-intro">Enter creatinine, age, sex and weight once. Rx Check calculates eGFR (CKD-EPI 2021) and creatinine clearance (Cockcroft–Gault), picks the number each label doses by, and checks every medicine on the list: a traffic light with the reviewed kidney dose where one exists, every graded interaction across the whole list, kidney injury warnings (including interstitial nephritis), and herbs and supplements.</p>
 <div class="dl-actions"><a class="dl-primary" href="#rxc">Start a check</a><a href="#rxc-about">Which number to use</a></div>
-<p class="rxc-guard"><strong>Decision support, not a substitute for clinical judgment.</strong> Nothing you type leaves this device or is stored.</p></div>
+<p class="rxc-guard"><strong>Recommendations on kidney suitability only</strong> (kidney clearance and interactions); liver and heart safety are not checked. Nothing you type leaves this device or is stored.</p></div>
 <div class="dl-visual rxc-visual" aria-label="Animated preview: kidney dosing levels across kidney function bands"><div class="dl-visual-top"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" alt="Renal Care Matters" width="190" height="50"><span>DOSE HEAT MAP</span></div>
 <div class="rxh">{hero_grid(data)}
 <p class="rxh-read" aria-live="off"><span class="rxh-band">Kidney function ≥60</span> <span class="rxh-tally"></span></p>
@@ -360,7 +360,7 @@ def page(data):
 <nav class="dl-quick" aria-label="Related tools"><a href="/drugs/">Drug Index</a><a href="/drugs/interactions">Interaction Analyzer</a><a href="/guides/calc-egfr-ckd-epi">eGFR (CKD-EPI 2021)</a><a href="/guides/calc-cockcroft-gault">CrCl (Cockcroft–Gault)</a><a href="/downloads/">Handouts</a></nav></section>
 
 <main class="rxc" id="rxc" data-src="/drugs/rx-check-data.json?v={dv}" data-labels="/drugs/rx-check-labels.json?v={lv}">
-<div class="rxc-notice" role="note"><strong>Decision support, not a substitute for clinical judgment.</strong> Rx Check shows reviewed kidney dosing for adults. Confirm against the full prescribing information and the patient in front of you. Everything runs in your browser; no patient data is sent or saved.</div>
+<div class="rxc-notice" role="note"><strong>What Rx Check checks, and what it does not.</strong> It checks kidney suitability only: dosing by kidney clearance (eGFR or CrCl) and dialysis, kidney injury warnings, and interactions between the medicines, herbs and supplements on the list. Its results are recommendations for the prescriber, not orders. It does not check liver (hepatic) dosing, heart and other organ-specific safety (for example QT prolongation or heart failure), allergies, pregnancy safety, or whether a drug suits the indication. Confirm against the full prescribing information and the patient in front of you. Adults only. Everything runs in your browser; no patient data is sent or saved.</div>
 
 <section class="rxc-card rxc-import" id="rxc-import" aria-labelledby="rxc-import-h">
 <h3 id="rxc-import-h">Start from a prescription <em>(optional)</em></h3>
