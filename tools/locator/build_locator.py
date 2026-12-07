@@ -91,7 +91,7 @@ BOUNDARIES = ('Boundaries: <a href="https://github.com/faeldon/philippines-json-
 SOURCES_EXTRA = [
     {"name": "Transport: OpenStreetMap via Geofabrik", "url": "https://download.geofabrik.de/asia/philippines.html", "as_of": "2026-12-01", "note": "ODbL. Explicitly mapped stops only; proximity computed at build time. Coverage varies; no routes or schedules are confirmed."},
     {"name": "Hotels, landmarks & more, and street search: OpenStreetMap via Geofabrik", "url": "https://www.openstreetmap.org/copyright", "as_of": "2026-12-01", "note": "ODbL. Places to stay, landmarks, pharmacies, banks and ATMs, supermarkets and markets, parking and named streets as mapped in OpenStreetMap; coverage varies. Street search runs in your browser."},
-    {"name": "Exact building pins: Overture Maps Places, release 2026-11-18.0", "url": "https://docs.overturemaps.org/guides/places/", "checked": "2026-12-07", "note": "CDLA-Permissive 2.0. Matched offline by name and distance to listings that were mapped only to a barangay, street or town center; used only where the match was strong."},
+    {"name": "Exact building pins and official websites: Overture Maps Places, release 2026-11-18.0", "url": "https://docs.overturemaps.org/guides/places/", "checked": "2026-12-07", "note": "CDLA-Permissive 2.0. Matched offline by name and distance to listings that were mapped only to a barangay, street or town center; used only where the match was strong. Websites shown only for the official site of a matched facility (no social pages, booking sites or local government home pages)."},
     {"name": "Satellite view: EOxCloudless 2025 by EOX IT Services GmbH", "url": "https://cloudless.eox.at", "checked": "2026-12-06", "note": "CC BY-NC-SA 4.0 (non-commercial). Contains modified Copernicus Sentinel data 2025; about 10 m per pixel. Loaded from EOX only when Satellite is chosen."},
     {"name": "3D buildings: OpenStreetMap via Protomaps", "url": "https://docs.protomaps.com/basemaps/layers", "note": "Building outlines and heights from this site’s own basemap; heights are estimates where not mapped."},
     {"name": "Weather forecast: Open-Meteo", "url": "https://open-meteo.com/", "checked": "2026-12-06", "note": "CC BY 4.0. Loaded when you open a center card; sends that center’s position, never yours. Not an official warning: follow PAGASA bulletins."},
@@ -195,7 +195,9 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
         ov = [p for p in allpins if p.get("overture_id")]
         if ov:
             cfg["ovPins"] = {"label": ov[0]["label"], "checked": max(p["checked"] for p in ov),
-                             "p": [[round(p["x"], 5), round(p["y"], 5)] + p["ids"] for p in ov]}
+                             "p": [[round(p["x"], 5), round(p["y"], 5)] + p["ids"] for p in ov],
+                             # Official websites from Overture's websites field, by row index (filtered: no social, booking or LGU home pages).
+                             "w": {str(i): p["website"] for i, p in enumerate(ov) if p.get("website")}}
     cfg["populationScript"] = "/assets/" + fingerprint(ASSETS / "locator-population.js", True)[0]
     cfg["driveScript"] = "/assets/" + fingerprint(ASSETS / "locator-drive.js", True)[0]
     places = places_config()

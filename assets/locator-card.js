@@ -19,8 +19,9 @@ window.RCMLocatorCard = function(context) {
   }
   function publicContacts(c) {
     var {esc, safeLink} = context();
-    if (!publicContactAllowed(c)) return "";
-    return '<div class="lc-public-contacts">' + (c.public_website ? safeLink(c.public_website,"Website or social page") : "") + (c.public_phone ? '<p>Additional phone: ' + (window.LocatorPhone ? window.LocatorPhone.splitPhoneNumbers(c.public_phone) : [c.public_phone]).map(function(raw) { return phoneHtml(phoneValue(raw,c)); }).join('<br>') + '</p>' : '') + (c.public_email ? '<p>Additional email: ' + esc(c.public_email) + '</p>' : '') + '<p>Contact source: ' + safeLink(c.public_contact_source_url,c.public_contact_source_name) + '</p></div>';
+    var ov = c.ov_website && !c.public_website ? '<p class="lc-ovweb">Website: ' + safeLink(c.ov_website, c.ov_website.replace(/^https?:\/\/(www\.)?/i,"").replace(/\/$/,"")) + ' <span class="lc-prec">(from Overture Maps Places)</span></p>' : "";
+    if (!publicContactAllowed(c)) return ov;
+    return ov + '<div class="lc-public-contacts">' + (c.public_website ? safeLink(c.public_website,"Website or social page") : "") + (c.public_phone ? '<p>Additional phone: ' + (window.LocatorPhone ? window.LocatorPhone.splitPhoneNumbers(c.public_phone) : [c.public_phone]).map(function(raw) { return phoneHtml(phoneValue(raw,c)); }).join('<br>') + '</p>' : '') + (c.public_email ? '<p>Additional email: ' + esc(c.public_email) + '</p>' : '') + '<p>Contact source: ' + safeLink(c.public_contact_source_url,c.public_contact_source_name) + '</p></div>';
   }
   function listedDate(value) {
     var text = String(value || "").trim(), m, y, month, day;
