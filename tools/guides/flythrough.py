@@ -47,7 +47,7 @@ CSS = r"""
 .glfly-panel{position:relative;width:100%;max-width:560px;margin:0 auto;background:#0d2532e6;border:1px solid #77bdbb55;border-radius:17px;overflow:hidden;box-shadow:0 35px 70px #0005}
 .glfly-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px 6px;font-size:10px;letter-spacing:.14em;color:#a9c8d0}
 .glfly-top b{color:#8edbd0;font-weight:700}
-.glfly-stage{position:relative;height:360px;perspective:760px;perspective-origin:50% 46%;overflow:hidden;outline:none;touch-action:pan-y}
+.glfly-stage{position:relative;height:400px;perspective:760px;perspective-origin:50% 46%;overflow:hidden;outline:none;touch-action:pan-y}
 .glfly-stage:focus-visible{box-shadow:inset 0 0 0 3px #f0ca85}
 .glfly-glow,.glfly-lane{position:absolute;pointer-events:none}
 .glfly-glow{inset:0;background:radial-gradient(42% 40% at 50% 46%,rgba(26,160,160,.30),transparent 70%),radial-gradient(26% 22% at 80% 18%,rgba(240,202,133,.12),transparent 70%)}
@@ -80,6 +80,11 @@ CSS = r"""
 html[data-shade=epaper] .glfly-glow,html[data-shade=epaper] .glfly-lane{display:none}
 @media print{.glfly-panel{box-shadow:none;background:#fff;border-color:#999}.glfly-glow,.glfly-lane,.glfly-btn{display:none!important}.glfly-top,.glfly-now{color:#111}
  .glfly-card img{box-shadow:none}.glfly-tag{background:#fff;border-color:#999}.glfly-tag strong,.glfly-tag small{color:#111}}
+.glfly-3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:none;z-index:1}
+.glfly.is-3d .glfly-3d{display:block}
+.glfly.is-3d .glfly-card{opacity:0!important;pointer-events:none!important}
+.glfly.is-3d .glfly-stage:focus-within{box-shadow:inset 0 0 0 3px #f0ca85}
+@media print{.glfly-3d{display:none!important}}
 @media(forced-colors:active){.glfly-card img{box-shadow:none;outline:1px solid CanvasText}.glfly-tag{border-color:CanvasText}}
 """
 
@@ -99,7 +104,7 @@ function place(){var w=W(),sx=w*.15,sy=w*.06;
   else{x=side*(w*.40*Math.min(1,d)+w*.07*Math.max(0,d-1));y=up*w*.13*Math.min(1,d)-Math.max(0,d-1)*w*.03;z=-d*GAP;o=d<3?1:Math.max(0,1-(d-3)*1.2);fo=Math.min(.72,d*.26);rot=side*-6*Math.min(1,d)}
   c.style.transform='translate3d(calc(-50% + '+x.toFixed(1)+'px),calc(-50% + '+y.toFixed(1)+'px),'+z.toFixed(1)+'px) rotateY('+rot.toFixed(2)+'deg)';
   c.style.opacity=o.toFixed(3);c.style.zIndex=String(100-Math.round(d*10));fogs[i].style.opacity=fo.toFixed(3);
-  c.style.pointerEvents=(o>.35&&d<2.6)?'auto':'none';});
+  c.style.pointerEvents=(o>.35&&d<2.6)?'auto':'none';});if(r._3d)r._3d(P);
  var n=((Math.round(P)%N)+N)%N,focus=Math.abs(P-Math.round(P))<.08;
  cards.forEach(function(c,i){c.classList.toggle('is-on',focus&&i===n)});
  if(n!==cur){cur=n;cards.forEach(function(c,i){c.tabIndex=i===n?0:-1});var c=cards[n];nowT.textContent=c.dataset.title;nowA.href=c.getAttribute('href');}}
@@ -107,9 +112,10 @@ function tick(t){f=0;if(!on()){last=0;return}var dt=last?Math.min(.05,(t-last)/1
  if(seg===0){if(phase>=DWELL){seg=1;phase=0;from=P;to=Math.round(P)+1}}
  else{var k=Math.min(1,phase/MOVE);P=from+(to-from)*ease(k);if(k>=1){P=to%N;seg=0;phase=0}}
  place();f=requestAnimationFrame(tick)}
-function sync(){r.classList.toggle('is-still',low());cancelAnimationFrame(f);f=0;last=0;
+function sync(){r.classList.toggle('is-still',low());if(r._3d){low()?r._3dOff():r._3dOn()}else if(!low())load3d();cancelAnimationFrame(f);f=0;last=0;
  if(seg===1&&!on()){P=Math.round(P);P=((P%N)+N)%N;seg=0;phase=0}
  place();if(on())f=requestAnimationFrame(tick)}
+var tried=0;function load3d(){if(tried||!r.dataset.fly3d)return;tried=1;try{var c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))return}catch(e){return}r._3dSync=sync;var s=document.createElement('script');s.src=r.dataset.fly3d;s.async=true;document.head.appendChild(s)}
 var anim=0;function go(n){cancelAnimationFrame(anim);seg=0;phase=0;var target=n;
  if(low()){P=((target%N)+N)%N;place();return}
  var s=P,d=wrap(target-s);var t0=performance.now();
@@ -156,6 +162,31 @@ def make_cards():
             old.unlink()
 
 
+SRC3D = ROOT / "assets" / "guides-fly3d.src.js"
+
+
+def fly3d_attr():
+    hashed = sorted((ROOT / "assets").glob("guides-fly3d.*.js"))
+    hashed = [h for h in hashed if h.name != SRC3D.name]
+    return f' data-fly3d="/assets/{hashed[0].name}"' if hashed else ""
+
+
+def bundle():
+    """Bundle the WebGL layer with three.js (THREE_DIR = a folder with node_modules/three and esbuild)."""
+    import os, subprocess
+    d = Path(os.environ.get("THREE_DIR", "/tmp/fly3d"))
+    out = d / "fly3d.bundle.js"
+    subprocess.run([str(d / "node_modules/.bin/esbuild"), str(SRC3D), "--bundle", "--minify", "--format=iife",
+                    "--legal-comments=none", "--target=es2018", f"--outfile={out}"], check=True, cwd=d, env={**os.environ, "NODE_PATH": str(d / "node_modules")})
+    data = out.read_bytes()
+    name = f"guides-fly3d.{hashlib.sha1(data).hexdigest()[:10]}.js"
+    for old in (ROOT / "assets").glob("guides-fly3d.*.js"):
+        if old.name not in (name, SRC3D.name):
+            old.unlink()
+    (ROOT / "assets" / name).write_bytes(data)
+    print(name, f"{len(data)/1e3:.0f} kB")
+
+
 TOPIC_KEY = {"Kidney health": "nephrology", "Life on dialysis": "dialysis", "Food & nutrition": "nutrition", "Medicine safety": "medicines"}
 
 
@@ -175,7 +206,7 @@ def render():
             f'<span class="glfly-tag" aria-hidden="true"><small>{esc(topic)}</small><strong>{esc(title)}</strong></span></a>')
     first = GUIDES[0]
     return ('<!-- GL-FLY-START -->'
-            f'<div class="gl-visual glfly" role="region" aria-label="3D flythrough of {len(GUIDES)} guide previews" aria-roledescription="carousel">'
+            f'<div class="gl-visual glfly"{fly3d_attr()} role="region" aria-label="3D flythrough of {len(GUIDES)} guide previews" aria-roledescription="carousel">'
             '<div class="gl-orbit" aria-hidden="true"></div><div class="glfly-panel">'
             '<div class="glfly-top"><span><b>INSIDE THE LIBRARY</b> · FLY THROUGH</span><span class="glfly-hint">Tap a guide to open it</span></div>'
             '<div class="glfly-stage" tabindex="-1"><span class="glfly-glow" aria-hidden="true"></span><span class="glfly-lane" aria-hidden="true"></span>'
@@ -218,4 +249,6 @@ def apply():
 if __name__ == "__main__":
     if "--cards" in sys.argv:
         make_cards()
+    if "--bundle" in sys.argv:
+        bundle()
     apply()
