@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "warfarin",
+  "name": "Warfarin",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Kidney clearance is a minor determinant of warfarin response, so the US label gives no kidney dose change, but asks for more frequent INR (international normalized ratio) checks when kidney function is reduced.",
+  "kidney_function_basis": "The label states no kidney function cut-off.",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No dosage adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No dosage adjustment is necessary; monitor INR more frequently to keep it in the therapeutic range (label 2.5, 8.6).",
+      "short": "No change; check INR more often",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "No dosage adjustment is necessary; monitor INR more frequently to keep it in the therapeutic range (label 2.5, 8.6).",
+      "short": "No change; check INR more often",
+      "level": "none"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "No dosage adjustment is necessary; monitor INR more frequently to keep it in the therapeutic range (label 2.5, 8.6).",
+      "short": "No change; check INR more often",
+      "level": "none"
+    }
+  ],
+  "hd": {
+    "text": "No dosage adjustment for patients with renal failure; monitor INR more frequently (label).",
+    "short": "No change; check INR more often",
+    "level": "none"
+  },
+  "pd": {
+    "text": "No dosage adjustment for patients with renal failure; monitor INR more frequently (label).",
+    "short": "No change; check INR more often",
+    "level": "none"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Not stated in the label.",
+  "monitoring": "INR more frequently in patients with reduced kidney function (label 5.4, 8.6).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Upsher-Smith Laboratories, LLC. (2026). Jantoven (warfarin sodium) [Prescribing information; US FDA-approved label, ANDA040416, set ID 19a69a72-ac5d-45d5-a94d-a5aaecbe4730, version effective October 28, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19a69a72-ac5d-45d5-a94d-a5aaecbe4730",
+      "set_id": "19a69a72-ac5d-45d5-a94d-a5aaecbe4730",
+      "effective_time": "20261028"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/warfarin.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "gadoteric-acid",
+  "name": "Gadoteric acid",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Gadoteric acid is a gadolinium-based contrast agent cleared by the kidneys. The US boxed warning on nephrogenic systemic fibrosis (NSF) applies when elimination is impaired, with the highest risk at GFR below 30 mL/min/1.73 m2 or in acute kidney injury.",
+  "kidney_function_basis": "Label uses GFR (mL/min/1.73 m2).",
+  "chip": "Avoid if GFR <30 or AKI (NSF)",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No dose change. Screen for acute kidney injury and conditions that reduce kidney function; estimate GFR in patients at risk (age >60 years, hypertension, diabetes) (label).",
+      "short": "No change; screen kidney function",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No dose change; screen for acute kidney injury (boxed warning). Do not exceed the recommended dose.",
+      "short": "No change; screen for AKI",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "Avoid unless the diagnostic information is essential and not available with non-contrast MRI or other modalities: the risk of nephrogenic systemic fibrosis (NSF) is highest at GFR <30 mL/min/1.73 m2 or in acute kidney injury. Do not exceed the recommended dose, and allow time for elimination before any repeat dose (boxed warning).",
+      "short": "Avoid unless essential (NSF)",
+      "level": "avoid"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Avoid unless the diagnostic information is essential and not available with non-contrast MRI or other modalities: the risk of nephrogenic systemic fibrosis (NSF) is highest at GFR <30 mL/min/1.73 m2 or in acute kidney injury. Do not exceed the recommended dose, and allow time for elimination before any repeat dose (boxed warning).",
+      "short": "Avoid unless essential (NSF)",
+      "level": "avoid"
+    }
+  ],
+  "hd": {
+    "text": "Avoid unless essential (boxed warning: NSF risk). Gadoterate can be removed by hemodialysis (label 8.6).",
+    "short": "Avoid unless essential (NSF)",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "Avoid unless essential (boxed warning: NSF risk).",
+    "short": "Avoid unless essential (NSF)",
+    "level": "avoid"
+  },
+  "crrt": {
+    "text": "Acute kidney injury carries the highest NSF risk: avoid unless essential (boxed warning).",
+    "short": "Avoid unless essential (NSF)",
+    "level": "avoid"
+  },
+  "dialyzable": "Yes (label). Gadoterate can be removed by hemodialysis (label 8.6).",
+  "monitoring": "Screen for acute kidney injury and reduced kidney function before giving it (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Guerbet LLC. (2025). DOTAREM (gadoterate meglumine) [Prescribing information; US FDA-approved label, NDA204781, set ID e2c4a5ac-2df2-4cf4-a2d3-6fbe2d898ebc, version effective March 14, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e2c4a5ac-2df2-4cf4-a2d3-6fbe2d898ebc",
+      "set_id": "e2c4a5ac-2df2-4cf4-a2d3-6fbe2d898ebc",
+      "effective_time": "20250314"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/gadoteric-acid.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

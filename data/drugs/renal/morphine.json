@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "morphine",
+  "name": "Morphine",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Morphine and its glucuronide conjugate are excreted mainly by the kidneys, and morphine's half-life may be prolonged with kidney dysfunction. The US label (injection) gives no kidney dose; it advises caution and a dose at the low end of the range.",
+  "kidney_function_basis": "The label states no kidney function cut-off.",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "Usual dosing (label).",
+      "short": "Usual dose",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No kidney dose in the label. The elimination half-life may be prolonged and the risk of adverse reactions is greater with impaired kidney function: start at the low end of the dosing range and monitor closely (label 8.5, 8.6).",
+      "short": "Start low; monitor closely",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "No kidney dose in the label. The elimination half-life may be prolonged and the risk of adverse reactions is greater with impaired kidney function: start at the low end of the dosing range and monitor closely (label 8.5, 8.6).",
+      "short": "Start low; monitor closely",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "No kidney dose in the label. The elimination half-life may be prolonged and the risk of adverse reactions is greater with impaired kidney function: start at the low end of the dosing range and monitor closely (label 8.5, 8.6).",
+      "short": "Start low; monitor closely",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Not stated in the label.",
+  "monitoring": "Sedation and respiratory depression, especially during initiation and titration (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Hikma Pharmaceuticals USA Inc. (2025). Duramorph (morphine sulfate) [Prescribing information; US FDA-approved label, NDA018565, set ID ebb18761-e5c4-4238-bb84-f9549f500210, version effective December 31, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ebb18761-e5c4-4238-bb84-f9549f500210",
+      "set_id": "ebb18761-e5c4-4238-bb84-f9549f500210",
+      "effective_time": "20251231"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/morphine.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

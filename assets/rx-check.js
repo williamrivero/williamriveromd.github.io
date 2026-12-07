@@ -310,13 +310,104 @@
   }
   function fmtDate(s) { var p = String(s || '').split('-'); if (p.length !== 3) return s; return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); }
 
+  /* ───────── start from a prescription: paste, PDF or photo (OCR by med-scheduler-import.js), samples ─────────
+     Everything stays in this page's memory. Only fields that are still empty are filled; the reader checks them. */
+  var SAMPLES = {
+    ckd: 'Sample patient (fictional)\nAge/Sex: 68 / M\nWeight: 62 kg   Height: 165 cm\nCreatinine: 1.8 mg/dL\n\nRx\n1. Metformin 500 mg tablet, 1 tab BID with meals\n2. Neurontin 300 mg capsule, 1 cap at bedtime\n3. Losartan 50 mg tablet, 1 tab OD\n4. Spironolactone 25 mg tablet, 1 tab OD\n5. Ibuprofen 400 mg tablet, 1 tab TID PRN for pain\n6. Furosemide 40 mg tablet, 1 tab OD',
+    hd: 'Sample patient (fictional)\nAge/Sex: 59 / F\nWeight: 55 kg\nOn hemodialysis, Mon-Wed-Fri\n\nRx\n1. Gabapentin 100 mg capsule, 1 cap after each HD\n2. Enoxaparin 40 mg SC once daily\n3. Allopurinol 100 mg tablet, 1 tab OD\n4. Famotidine 20 mg tablet, 1 tab OD\n5. Sevelamer 800 mg tablet, 1 tab TID with meals\n6. Amlodipine 10 mg tablet, 1 tab OD',
+    tx: 'Sample patient (fictional), kidney transplant recipient\nAge/Sex: 45 / M\nWeight: 70 kg   Height: 172 cm\nCreatinine: 1.4 mg/dL   Potassium: 5.2 mmol/L\n\nRx\n1. Clarithromycin 500 mg tablet, 1 tab BID for 7 days\n2. Valganciclovir 450 mg tablet, 1 tab OD\n3. Tacrolimus 1 mg capsule, 2 caps BID\n4. Mycophenolate mofetil 500 mg tablet, 2 tabs BID\n5. Prednisone 5 mg tablet, 1 tab OD'
+  };
+  var ALIAS = { 'co trimoxazole': 'sulfamethoxazole-trimethoprim', 'cotrimoxazole': 'sulfamethoxazole-trimethoprim', 'tmp smx': 'sulfamethoxazole-trimethoprim', 'smx tmp': 'sulfamethoxazole-trimethoprim', 'kcl': 'potassium-chloride', 'pip tazo': 'piperacillin-tazobactam', 'mmf': 'mycophenolate-mofetil' };
+  var STOPW = /^(tab|tabs|tablet|tablets|cap|caps|capsule|capsules|daily|once|twice|with|after|before|meals|meal|bedtime|night|morning|noon|pain|fever|sachet|syrup|drops|cream|oral|take|give|dose|hours|days|week|weeks|each|days|patient|sample|weight|height|creatinine|sex|male|female|date|name|address|disp|refills|sig)$/;
+  var TERMS = null;
+  function terms() {
+    if (TERMS) return Promise.resolve(TERMS);
+    return loadIdx().then(function (idx) {
+      var t = [], seen = {};
+      function add(term, s, brand) { term = nrm(term); if (term.length < 3 || STOPW.test(term) || seen[term]) return; if (brand && (term.length < 4 || !/[a-z]{4}/.test(term))) return; seen[term] = 1; t.push({ t: term, s: s, b: brand ? 1 : 0 }); }
+      DATA.drugs.forEach(function (d) { add(d.n, d.s); });
+      idx.forEach(function (d) { idxBy[d.s] = d; add(d.n, d.s); });
+      Object.keys(ALIAS).forEach(function (a) { if (BY[ALIAS[a]] || idxBy[ALIAS[a]]) add(a, ALIAS[a]); });
+      idx.forEach(function (d) { (d.b || []).forEach(function (b) { add(b, d.s, 1); }); });
+      t.sort(function (a, b) { return b.t.length - a.t.length; });
+      return (TERMS = t);
+    });
+  }
+  var NOTMED = /^\s*(pt\b|mr\.?\s|mrs\.?\s|ms\.?\s|age|sex|name|patient|sample|weight|wt\b|height|ht\b|creatinine|crea\b|s\.?\s*cr|scr\b|egfr|crcl|k\+?\s*[:=]|potassium\s*[:=]|serum|date|diagnosis|dx\b|address|lic|ptr|s2|on (hemo|peritoneal)|rx\s*$|signature|prescriber|clinic)/i;
+  function setIf(id, v, label, filled) { var el = $(id); if (el && v != null && isFinite(v) && el.value === '') { el.value = String(v); filled.push(label); } }
+  function readPatient(txt, filled) {
+    var m, num1 = function (x) { return parseFloat(String(x).replace(',', '.')); };
+    if ((m = txt.match(/\bage\s*(?:\/\s*sex)?\s*[:\-]?\s*(\d{2,3})\b/i) || txt.match(/\b(\d{2,3})\s*(?:y\/?o\b|yrs?\b|years?\s+old)/i))) { var a = +m[1]; if (a >= 18 && a <= 120) setIf('rxc-age', a, 'age ' + a, filled); }
+    if (!$('rxc-sex').value && ((m = txt.match(/\bage\s*\/\s*sex\s*[:\-]?\s*\d{2,3}\s*\/\s*(m|f|male|female)\b/i)) || (m = txt.match(/\bsex\s*[:\-]\s*(m|f|male|female)\b/i)) || (m = txt.match(/\b(male|female)\b/i)))) {
+      var sx = m[1].charAt(0).toLowerCase(); $('rxc-sex').value = sx; filled.push(sx === 'f' ? 'female' : 'male');
+    }
+    if ((m = txt.match(/\b(?:weight|wt|bw)\.?\s*[:\-=]?\s*(\d{2,3}(?:[.,]\d)?)\s*(kgs?|lbs?)?\b/i))) { var w = num1(m[1]); if (/lb/i.test(m[2] || '')) w = Math.round(w * 0.4536 * 10) / 10; if (w >= 20 && w <= 350) setIf('rxc-wt', w, 'weight ' + w + ' kg', filled); }
+    if ((m = txt.match(/\b(?:height|ht)\.?\s*[:\-=]?\s*(\d{3}(?:[.,]\d)?)\s*cm\b/i))) { var hgt = num1(m[1]); if (hgt >= 100 && hgt <= 230) setIf('rxc-ht', hgt, 'height ' + hgt + ' cm', filled); }
+    var scrFound = false;
+    if ((m = txt.match(/\b(?:serum\s+)?(?:creatinine|crea|s\.?\s*cr|scr)\b\.?\s*[:\-=]?\s*(\d+(?:[.,]\d+)?)\s*(mg\s*\/\s*dl|[uµμ]mol\s*\/\s*l)?/i))) {
+      var c = num1(m[1]), um = /mol/i.test(m[2] || '') || (!m[2] && c > 20);
+      if (c > 0 && $('rxc-scr').value === '') { $('rxc-scr').value = String(c); $('rxc-scru').value = um ? 'umol' : 'mg'; filled.push('creatinine ' + c + (um ? ' µmol/L' : ' mg/dL')); scrFound = true; }
+    }
+    if (!scrFound && !$('rxc-scr').value && (m = txt.match(/\begfr\b[^0-9\n]{0,20}(\d{1,3}(?:[.,]\d)?)/i))) { var e = num1(m[1]); if (e >= 0 && e <= 200) { setIf('rxc-egfr-in', e, 'eGFR ' + e, filled); $('rxc-egfr-in').closest('details').open = true; } }
+    if (!scrFound && !$('rxc-scr').value && (m = txt.match(/\bcrcl\b[^0-9\n]{0,20}(\d{1,3}(?:[.,]\d)?)/i))) { var cc = num1(m[1]); if (cc >= 0 && cc <= 250) { setIf('rxc-crcl-in', cc, 'CrCl ' + cc, filled); $('rxc-crcl-in').closest('details').open = true; } }
+    if ((m = txt.match(/\b(?:serum\s+)?(?:potassium|k\+?)\s*[:\-=]?\s*(\d(?:[.,]\d)?)\s*(?:mmol|meq|mEq)/i) || txt.match(/\bpotassium\s*[:=]\s*(\d(?:[.,]\d)?)\b/i))) { var kp = num1(m[1]); if (kp >= 1.5 && kp <= 9) setIf('rxc-k', kp, 'potassium ' + kp + ' mmol/L', filled); }
+    var cur = (root.querySelector('input[name=rxc-mod]:checked') || {}).value || 'none', mod = '';
+    if (/transplant/i.test(txt)) mod = 'tx';
+    else if (/\b(hemodialysis|haemodialysis|on HD|post[- ]?HD|after (?:each )?HD|HD days?|maintenance HD)\b/i.test(txt)) mod = 'hd';
+    else if (/peritoneal dialysis|\bCAPD\b|\bAPD\b/i.test(txt)) mod = 'pd';
+    else if (/\b(CRRT|CVVHD?F?|CVVH)\b/i.test(txt)) mod = 'crrt';
+    if (mod && cur === 'none') { var r = root.querySelector('input[name=rxc-mod][value=' + mod + ']'); if (r) { r.checked = true; filled.push({ tx: 'kidney transplant', hd: 'hemodialysis', pd: 'peritoneal dialysis', crrt: 'CRRT' }[mod]); } }
+  }
+  function nameRe(term) { return new RegExp(term.split(' ').map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[^a-z0-9]+'), 'i'); }
+  function readRx() {
+    var box = $('dd-ix-ta'), msg = $('rxc-import-msg'), txt = box.value;
+    if (!txt.trim()) { msg.innerHTML = '<p class="rxc-warn">Paste or import a prescription first.</p>'; return; }
+    if (!DATA) { msg.innerHTML = '<p class="rxc-hint">Rx Check is still loading. Try again in a moment.</p>'; return; }
+    msg.innerHTML = '<p class="rxc-hint">Reading…</p>';
+    terms().then(function (T) {
+      var filled = []; readPatient(txt, filled);
+      var toCur = $('rxc-import-cur').checked, addedRx = [], addedCur = [], missed = [];
+      txt.split(/\n|;|(?=\s\d{1,2}[.)]\s+[A-Za-z])/).forEach(function (raw) {
+        var line = raw.replace(/^\s*(?:[-–•*#]|\d{1,2}[.)])\s*/, '').trim();
+        if (!line || !/[a-z]{3}/i.test(line) || NOTMED.test(line)) return;
+        var nl = ' ' + nrm(line) + ' ', hit = null;
+        for (var i = 0; i < T.length; i++) if (nl.indexOf(' ' + T[i].t + ' ') >= 0) { hit = T[i]; break; }
+        if (!hit) { if (!/\b(y\/o|age|sex|wt|weight|crea|creatinine|egfr|crcl)\b/i.test(line) && /\d/.test(line) && /\b(mg|mcg|g|ml|units?|iu|tabs?|caps?|tablet|capsule)\b/i.test(line)) missed.push(line); return; }
+        var rest = line.replace(nameRe(hit.t), ' ').replace(/\s+/g, ' ').replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '');
+        var dose = rest + (hit.b ? (rest ? ' ' : '') + '(as ' + line.match(nameRe(hit.t))[0] + ')' : '');
+        var s = hit.s;
+        if (!toCur && BY[s]) { if (RX.indexOf(s) < 0) { RX.push(s); addedRx.push(s); } if (dose && !DOSE[s]) DOSE[s] = dose; var ci = CUR.indexOf(s); if (ci >= 0) CUR.splice(ci, 1); }
+        else if (RX.indexOf(s) < 0 && CUR.indexOf(s) < 0) { CUR.push(s); addedCur.push(s); }
+      });
+      if (addedRx.length || addedCur.length) loadIX();
+      update();
+      var h = '';
+      var n = addedRx.length + addedCur.length;
+      h += '<p><strong>' + (n ? 'Found ' + n + ' medicine' + (n > 1 ? 's' : '') + '.' : 'No new medicines found.') + '</strong>' + (filled.length ? ' Filled in: ' + esc(filled.join(', ')) + '.' : '') + '</p>';
+      if (addedRx.length) h += '<p>Added to <a href="#rxc-rx">Drugs to prescribe</a>: ' + addedRx.map(name).map(esc).join(', ') + '.</p>';
+      if (addedCur.length) h += '<p>Added to <a href="#rxc-cur">Current medicines</a>' + (toCur ? '' : ' (Rx Check has no reviewed kidney dosing for these yet, so they are checked for interactions only)') + ': ' + addedCur.map(name).map(esc).join(', ') + '.</p>';
+      if (missed.length) h += '<p class="rxc-warn">Not recognized, add by hand if needed: ' + missed.slice(0, 8).map(esc).join('; ') + (missed.length > 8 ? '; …' : '') + '</p>';
+      h += '<p class="rxc-hint">Check every medicine, dose and value against the original prescription.</p>';
+      msg.innerHTML = h;
+      if (RX.length) msg.insertAdjacentHTML('beforeend', '<p><a class="rxc-btn rxc-see" href="#rxc-out">See the check</a></p>');
+    });
+  }
+  $('dd-ix-parse').addEventListener('click', readRx);
+  Array.prototype.forEach.call(document.querySelectorAll('.rxc-sample'), function (b) {
+    b.addEventListener('click', function () {
+      RX = []; CUR = []; DOSE = {}; $('rxc-form').reset(); $('dd-ix-ta').value = SAMPLES[b.getAttribute('data-sample')] || ''; $('ms-import-status').textContent = '';
+      Array.prototype.forEach.call(document.querySelectorAll('.rxc-direct'), function (d) { d.open = false; });
+      update(); readRx();
+    });
+  });
+
   $('rxc-print').addEventListener('click', function () { window.print(); });
   $('rxc-copy').addEventListener('click', function () {
     var b = this, t = $('rxc-out').getAttribute('data-text') || '';
     if (!t) return;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy summary text'; }, 1800); }, function () { window.prompt('Copy this summary', t); });
   });
-  $('rxc-clear').addEventListener('click', function () { RX = []; CUR = []; DOSE = {}; $('rxc-form').reset(); update(); $('rxc-scr').focus(); });
+  $('rxc-clear').addEventListener('click', function () { RX = []; CUR = []; DOSE = {}; $('rxc-form').reset(); $('dd-ix-ta').value = ''; $('rxc-import-msg').innerHTML = ''; $('ms-import-status').textContent = ''; update(); $('rxc-scr').focus(); });
   /* a drug can be preloaded from a link: /drugs/rx-check?d=metformin,apixaban (drug names only, never patient data) */
   try { var q = new URLSearchParams(location.search).get('d'); if (q) { var pre = q.split(',').filter(function (s) { return /^[a-z0-9-]+$/.test(s); }); var iv = setInterval(function () { if (DATA) { clearInterval(iv); pre.forEach(addRx); } }, 50); setTimeout(function () { clearInterval(iv); }, 8000); } } catch (e) { }
 })();

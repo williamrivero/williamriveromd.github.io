@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "ramipril",
+  "name": "Ramipril",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Ramiprilat exposure is about 3-fold higher with moderate to severe kidney impairment. The US label keeps usual regimens above CrCl 40 mL/min and starts at 1.25 mg once daily with lower maximum doses below that.",
+  "kidney_function_basis": "Label uses estimated creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Usual regimens (label: estimated CrCl >40 mL/min). Establish baseline kidney function.",
+      "short": "Usual dose",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "CrCl >40: usual regimens. CrCl ≤40: hypertension, start 1.25 mg once daily, maximum 5 mg/day; heart failure after MI, start 1.25 mg once daily, up to 1.25 mg twice daily, maximum 2.5 mg twice daily (label).",
+      "short": "CrCl ≤40: start 1.25 mg; max 5 mg/d",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Hypertension: start 1.25 mg once daily, maximum 5 mg/day. Heart failure after MI: start 1.25 mg once daily, up to 1.25 mg twice daily, maximum 2.5 mg twice daily (label).",
+      "short": "Start 1.25 mg; max 5 mg/d",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Hypertension: start 1.25 mg once daily, maximum 5 mg/day. Heart failure after MI: start 1.25 mg once daily, up to 1.25 mg twice daily, maximum 2.5 mg twice daily (label).",
+      "short": "Start 1.25 mg; max 5 mg/d",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "No dialysis dose in the label; it is not known whether ramipril or ramiprilat is removed by hemodialysis. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Unknown (label, Overdosage).",
+  "monitoring": "Baseline kidney function; blood pressure, serum creatinine and potassium after starting or changing the dose (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Rising Pharma Holdings, Inc. (2026). Ramipril (ramipril) [Prescribing information; US FDA-approved label, ANDA091604, set ID d5c58fb5-b415-4567-9790-55631705c5cd, version effective October 6, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d5c58fb5-b415-4567-9790-55631705c5cd",
+      "set_id": "d5c58fb5-b415-4567-9790-55631705c5cd",
+      "effective_time": "20261006"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/ramipril.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

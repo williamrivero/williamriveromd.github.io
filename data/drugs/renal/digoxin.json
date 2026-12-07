@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "digoxin",
+  "name": "Digoxin",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Digoxin is cleared mainly by the kidneys, so its maintenance dose falls with creatinine clearance and lean body weight, and steady state takes longer to reach. The US label doses from a CrCl by lean-body-weight table and recommends checking serum digoxin levels.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min), corrected to 70 kg or 1.73 m2, with lean body weight.",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Maintenance dose from the label's table by lean body weight and creatinine clearance; check serum digoxin levels (label 2.3, 2.5).",
+      "short": "Table dose by CrCl and lean weight",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "Smaller than usual maintenance dose: use the label's table by lean body weight and creatinine clearance (or % daily loss = 14 + CrCl/5). Steady state takes longer; monitor levels and for toxicity (label 2.3, 8.6).",
+      "short": "Smaller dose by CrCl table; levels",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Smaller than usual maintenance dose: use the label's table by lean body weight and creatinine clearance (or % daily loss = 14 + CrCl/5). Steady state takes longer; monitor levels and for toxicity (label 2.3, 8.6).",
+      "short": "Smaller dose by CrCl table; levels",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Smaller than usual maintenance dose: use the label's table by lean body weight and creatinine clearance (lowest row CrCl 10 mL/min). Steady state takes about 19 days at CrCl 10; monitor levels and for toxicity (label).",
+      "short": "Smaller dose by CrCl table; levels",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "No dialysis-specific dose in the label; digoxin is not effectively removed by dialysis. Specialist input; monitor levels.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No dialysis-specific dose in the label; digoxin is not effectively removed by dialysis. Specialist input; monitor levels.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "No: not effectively removed by dialysis because of its large extravascular volume of distribution (label).",
+  "monitoring": "Serum digoxin levels, potassium, magnesium, calcium and kidney function periodically; impaired kidney function and electrolyte disorders predispose to toxicity (label 5.3).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Covis Pharma US, Inc. (2025). LANOXIN (digoxin) [Prescribing information; US FDA-approved label, NDA009330, set ID 9ec84cac-6ecc-43dc-8006-6ccc029e2707, version effective October 17, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9ec84cac-6ecc-43dc-8006-6ccc029e2707",
+      "set_id": "9ec84cac-6ecc-43dc-8006-6ccc029e2707",
+      "effective_time": "20251017"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/digoxin.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

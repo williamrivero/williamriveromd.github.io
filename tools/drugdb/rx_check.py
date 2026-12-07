@@ -37,28 +37,31 @@ OUT_JSON = REPO / "drugs" / "rx-check-data.json"
 OUT_HTML = REPO / "drugs" / "rx-check.html"
 SITE = "https://renalcarematters.com"
 
-# High-risk renal drugs for the first version (all have approved kidney dosing). Order = group order on the page.
+# High-risk renal drugs (all have approved kidney dosing). Order = group order on the page.
 SELECTION = [
-    ("Antimicrobials", "acyclovir valacyclovir amikacin gentamicin vancomycin teicoplanin amoxicillin "
+    ("Antimicrobials & antivirals", "acyclovir valacyclovir amikacin gentamicin vancomycin teicoplanin amoxicillin "
      "amoxicillin-clavulanic-acid ampicillin-sulbactam sultamicillin piperacillin-tazobactam cefalexin cefazolin "
      "cefepime ceftazidime cefuroxime cefixime ceftriaxone cilastatin-imipenem meropenem ertapenem aztreonam "
-     "ciprofloxacin levofloxacin clarithromycin sulfamethoxazole-trimethoprim fluconazole daptomycin linezolid "
-     "metronidazole"),
-    ("Anticoagulants", "apixaban rivaroxaban dabigatran-etexilate enoxaparin tinzaparin"),
-    ("Gabapentinoids, antiepileptics & opioids", "gabapentin pregabalin levetiracetam tramadol"),
+     "ciprofloxacin levofloxacin clarithromycin sulfamethoxazole-trimethoprim nitrofurantoin fluconazole daptomycin "
+     "linezolid metronidazole oseltamivir valganciclovir"),
+    ("Anticoagulants", "apixaban rivaroxaban dabigatran-etexilate enoxaparin tinzaparin warfarin"),
+    ("Pain, nerve, muscle & mood", "gabapentin pregabalin levetiracetam tramadol morphine oxycodone baclofen "
+     "lithium-carbonate"),
     ("NSAIDs", "ibuprofen naproxen diclofenac celecoxib etoricoxib ketorolac mefenamic-acid meloxicam"),
     ("Glucose-lowering", "metformin metformin-sitagliptin sitagliptin linagliptin vildagliptin teneligliptin "
-     "gliclazide glimepiride dapagliflozin empagliflozin"),
-    ("RAAS, MRA & potassium", "losartan hydrochlorothiazide-losartan imidapril spironolactone finerenone "
-     "potassium-chloride potassium-citrate"),
+     "gliclazide glimepiride glipizide dapagliflozin empagliflozin insulin-glargine insulin-human insulin-lispro "
+     "insulin-aspart"),
+    ("RAAS, MRA & potassium", "enalapril lisinopril ramipril imidapril losartan hydrochlorothiazide-losartan "
+     "telmisartan spironolactone eplerenone finerenone potassium-chloride potassium-citrate"),
+    ("Heart & stomach", "digoxin famotidine"),
     ("Gout", "allopurinol febuxostat colchicine"),
     ("Immunosuppressive, oncology & bone", "methotrexate cyclophosphamide zoledronic-acid tacrolimus"),
+    ("Gadolinium contrast (MRI)", "gadobutrol gadoteric-acid gadobenate-dimeglumine gadodiamide"),
 ]
 
-# Asked for but not yet in the reviewed kidney-dosing set: listed on the page and in the report, never invented.
-NOT_YET = ("edoxaban", "warfarin", "insulin", "glipizide", "enalapril", "lisinopril", "ramipril", "telmisartan",
-           "eplerenone", "nitrofurantoin", "digoxin", "lithium", "morphine", "oxycodone", "hydromorphone",
-           "baclofen", "famotidine", "oseltamivir", "valganciclovir", "ethambutol", "gadolinium contrast")
+# Asked for but not covered: listed on the page and in the report, never invented.
+NOT_YET = ("ethambutol (the US label gives no kidney dose)",
+           "edoxaban and hydromorphone (not registered with the FDA Philippines)")
 
 HERO_DRUGS = ["metformin", "gabapentin", "apixaban", "enoxaparin", "sulfamethoxazole-trimethoprim", "colchicine",
               "ibuprofen", "dapagliflozin"]
@@ -261,6 +264,7 @@ def page(data):
 <script type="application/ld+json">{jsonld}</script>
 <link rel="stylesheet" href="/assets/drugs-landing.css?v={asset_v('drugs-landing.css')}">
 <link rel="stylesheet" href="/assets/rx-check.css?v={css_v}">
+<script defer src="/assets/med-scheduler-import.js?v=1"></script>
 <script defer src="/assets/rx-check.js?v={js_v}"></script>
 <script defer src="/assets/rcm-hero-effects.js?v={fx_v}"></script>
 </head>
@@ -272,7 +276,8 @@ def page(data):
 
 <section id="rcm-drugs-landing" class="rxc-landing" aria-label="Rx Check introduction">
 <div class="dl-hero"><div class="dl-copy"><p class="dl-eyebrow">REVIEW · FOR HEALTH PROFESSIONALS</p>
-<h1>Rx Check. <span>Before you prescribe.</span></h1>
+<h1>Rx Check.<br><span>Before you prescribe.</span></h1>
+<div class="rcm-share-slot" aria-hidden="true"></div>
 <p class="rxc-sub">Renal dose &amp; safety in one screen: is this drug, at this dose, safe for this kidney, with these other medicines?</p>
 <p class="dl-intro">Enter creatinine, age, sex and weight once. Rx Check calculates eGFR (CKD-EPI 2021) and creatinine clearance (Cockcroft–Gault), picks the number each label doses by, and shows every drug as a traffic light with its reviewed kidney dose, dialysis notes, interactions and monitoring.</p>
 <div class="dl-actions"><a class="dl-primary" href="#rxc">Start a check</a><a href="#rxc-about">Which number to use</a></div>
@@ -288,6 +293,20 @@ def page(data):
 
 <main class="rxc" id="rxc" data-src="/drugs/rx-check-data.json?v={dv}">
 <div class="rxc-notice" role="note"><strong>Decision support, not a substitute for clinical judgment.</strong> Rx Check shows reviewed kidney dosing for adults. Confirm against the full prescribing information and the patient in front of you. Everything runs in your browser; no patient data is sent or saved.</div>
+
+<section class="rxc-card rxc-import" id="rxc-import" aria-labelledby="rxc-import-h">
+<h3 id="rxc-import-h">Start from a prescription <em>(optional)</em></h3>
+<p class="rxc-hint rxc-import-lead">Paste the prescription or medication list, or import a PDF or photo. Rx Check picks out the medicines, their doses, and any age, sex, weight, creatinine, eGFR or dialysis it finds, then fills the form below for you to check.</p>
+<div class="rxc-samples"><span>Try a sample prescription:</span> <button type="button" class="rxc-btn rxc-ghost rxc-sample" data-sample="ckd">CKD stage 3b</button> <button type="button" class="rxc-btn rxc-ghost rxc-sample" data-sample="hd">Hemodialysis</button> <button type="button" class="rxc-btn rxc-ghost rxc-sample" data-sample="tx">Kidney transplant</button></div>
+<label for="dd-ix-ta" class="rxc-import-l">Prescription text</label>
+<textarea id="dd-ix-ta" rows="6" spellcheck="false" placeholder="One medicine per line, as written:&#10;Age/Sex: 68 / M · Weight 62 kg · Creatinine 1.8 mg/dL&#10;Metformin 500 mg 1 tab BID&#10;Neurontin 300 mg 1 cap HS&#10;Losartan 50 mg OD"></textarea>
+<div class="rxc-file"><label for="ms-rx-file">Import a PDF or photo</label>
+<input id="ms-rx-file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
+<p class="rxc-hint">Or paste an image straight into the box. Up to 10 MB and 5 PDF pages. The file is read on this device (internet is needed once to load the reader) and nothing is uploaded. Typewritten prescriptions only; handwriting is not supported.</p>
+<p id="ms-import-status" class="rxc-hint" role="status"></p></div>
+<p class="rxc-import-go"><button type="button" class="rxc-btn" id="dd-ix-parse">Read the prescription</button> <label class="rxc-chk rxc-import-to"><input type="checkbox" id="rxc-import-cur"> Add the medicines as current medicines (interactions only)</label></p>
+<div id="rxc-import-msg" class="rxc-import-msg" aria-live="polite"></div>
+</section>
 
 <form class="rxc-form" id="rxc-form" autocomplete="off" onsubmit="return false">
 <fieldset class="rxc-card"><legend><span>1</span> Kidney function</legend>
@@ -355,9 +374,9 @@ def page(data):
 <li><span class="rxc-tl l-nodata">No data</span> No label or reviewed data for this setting; specialist input.</li>
 </ul>
 <p>Each drug's dose lines, dialysis notes and monitoring are copied word for word from its physician-reviewed kidney dosing (the same text as the <a href="/drugs/">Drug Index</a> monograph), with the sources and review date shown beside it. Interactions are read from the <a href="/drugs/interactions">Interaction Analyzer</a>, with kidney-relevant combinations (potassium-raising stacks, the NSAID + ACE inhibitor or ARB + diuretic "triple whammy", several kidney toxins, calcineurin inhibitor interactions after transplant) listed first. No result does not mean no interaction.</p>
-<h2 id="rxc-covered">Drugs covered in this first version ({n})</h2>
+<h2 id="rxc-covered">Drugs covered ({n})</h2>
 <ul class="rxc-cov">{groups}</ul>
-<p class="rxc-hint">Not yet covered (no reviewed kidney dosing yet): {esc(', '.join(NOT_YET))}. Check these in the full prescribing information.</p>
+<p class="rxc-hint">Not yet covered: {esc('; '.join(NOT_YET))}. Check these in the full prescribing information.</p>
 <h2>References</h2>
 <ol class="rxc-refs">{refs}</ol>
 <p class="rxc-hint">Drug-specific sources (US FDA labels via DailyMed, European and other product information, and PubMed-verified studies) are listed with each result. Kidney dosing last reviewed: {rd_txt}.</p>

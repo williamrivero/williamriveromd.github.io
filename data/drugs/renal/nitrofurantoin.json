@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "nitrofurantoin",
+  "name": "Nitrofurantoin",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "The US nitrofurantoin label contraindicates it in anuria, oliguria or significant kidney impairment (creatinine clearance under 60 mL per minute or clinically significant raised serum creatinine). Kidney impairment also raises the risk of peripheral neuropathy.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL per minute).",
+  "chip": "Contraindicated if CrCl <60",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Usual dosing; monitor kidney function periodically on long-term therapy (label).",
+      "short": "Usual dose",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "Contraindicated (label: creatinine clearance under 60 mL per minute).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Contraindicated (label: creatinine clearance under 60 mL per minute).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Contraindicated (label: anuria, oliguria or creatinine clearance under 60 mL per minute).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    }
+  ],
+  "hd": {
+    "text": "Contraindicated (label: anuria, oliguria or significant kidney impairment).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "Contraindicated (label: anuria, oliguria or significant kidney impairment).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "crrt": {
+    "text": "Contraindicated (label: significant kidney impairment).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "dialyzable": "Yes (label, Overdosage).",
+  "monitoring": "Kidney function periodically during long-term therapy; peripheral neuropathy risk rises with kidney impairment (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Proficient Rx LP. (2023). Nitrofurantion Macrocrystals (nitrofurantoin macrocrystals) [Prescribing information; US FDA-approved label, NDA016620, set ID 3b53f9bf-866a-4cb1-9180-7b13896e26ba, version effective November 1, 2023]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b53f9bf-866a-4cb1-9180-7b13896e26ba",
+      "set_id": "3b53f9bf-866a-4cb1-9180-7b13896e26ba",
+      "effective_time": "20231101"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/nitrofurantoin.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

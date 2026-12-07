@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "telmisartan",
+  "name": "Telmisartan",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Telmisartan is cleared mainly in bile. The US label needs no initial dose change in kidney impairment, including hemodialysis, and it is not dialyzable.",
+  "kidney_function_basis": "The label states no kidney function cut-off.",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No initial dosage adjustment (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No initial dosage adjustment; monitor kidney function, potassium and blood pressure (label 2.1, 5.3, 5.5).",
+      "short": "No change; monitor K and SCr",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "No initial dosage adjustment; monitor kidney function, potassium and blood pressure (label 2.1, 5.3, 5.5).",
+      "short": "No change; monitor K and SCr",
+      "level": "none"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "No initial dosage adjustment; monitor kidney function, potassium and blood pressure (label 2.1, 5.3, 5.5).",
+      "short": "No change; monitor K and SCr",
+      "level": "none"
+    }
+  ],
+  "hd": {
+    "text": "No initial dosage adjustment for patients on hemodialysis; they may develop orthostatic hypotension, so monitor blood pressure closely (label).",
+    "short": "No change; watch orthostatic BP",
+    "level": "none"
+  },
+  "pd": {
+    "text": "No PD data in the label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "Not removed by hemofiltration (label); no dose statement. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "No: not dialyzable and not removed by hemofiltration (label).",
+  "monitoring": "Blood pressure, serum creatinine and potassium; avoid aliskiren with telmisartan when GFR <60 mL/min/1.73 m2 (label 5.6).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Redpharm Drug. (2026). Telmisartan (telmisartan) [Prescribing information; US FDA-approved label, ANDA203986, set ID 5743c58e-deab-ac93-e063-6294a90ac1eb, version effective July 23, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5743c58e-deab-ac93-e063-6294a90ac1eb",
+      "set_id": "5743c58e-deab-ac93-e063-6294a90ac1eb",
+      "effective_time": "20260723"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/telmisartan.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

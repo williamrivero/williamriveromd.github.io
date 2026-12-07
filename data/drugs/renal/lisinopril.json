@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "lisinopril",
+  "name": "Lisinopril",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Lisinopril is excreted unchanged by the kidneys. The US label needs no dose change above CrCl 30 mL/min, halves the starting dose at CrCl 10 to 30, and starts at 2.5 mg daily below 10 or on hemodialysis.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "No dose adjustment (label: CrCl >30 mL/min).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "No dose adjustment above CrCl 30 mL/min; at CrCl 30, start at half the usual dose (label).",
+      "short": "No change above CrCl 30",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Start at half the usual dose: hypertension 5 mg; systolic heart failure 2.5 mg; acute MI 2.5 mg. Titrate as tolerated to a maximum of 40 mg daily (label: CrCl ≥10 to ≤30 mL/min).",
+      "short": "Half the starting dose; max 40 mg",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "CrCl 10 to 14: start at half the usual dose (as for CrCl ≤30). CrCl <10: start 2.5 mg once daily. Titrate as tolerated to a maximum of 40 mg daily (label).",
+      "short": "Start 2.5 mg daily (CrCl <10)",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "Recommended initial dose 2.5 mg once daily; titrate as tolerated to a maximum of 40 mg daily (label).",
+    "short": "Start 2.5 mg daily",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "No PD-specific dose in the label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Yes: lisinopril can be removed by hemodialysis (label, Overdosage).",
+  "monitoring": "Blood pressure, serum creatinine and potassium after starting or changing the dose (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Upsher-Smith Laboratories, LLC. (2025). Zestril (lisinopril) [Prescribing information; US FDA-approved label, NDA019777, set ID 838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8, version effective January 2, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+      "set_id": "838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+      "effective_time": "20250102"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/lisinopril.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

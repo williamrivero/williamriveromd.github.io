@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "famotidine",
+  "name": "Famotidine",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Famotidine exposure rises at least 2-fold at CrCl 30 to 60 mL/min and 5-fold below 30, with central nervous system reactions and QT prolongation reported. The US label lowers the maximum dose below CrCl 60.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/minute).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "No dose adjustment (label: CrCl ≥60 mL/minute).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "Maximum dose: duodenal or gastric ulcer 20 mg once daily or 40 mg every other day; nonerosive GERD 20 mg once daily; erosive esophagitis 20 mg once daily or 40 mg every other day (40 mg once daily for the 40 mg twice-daily regimen) (label Table 2: CrCl 30 to 60 mL/minute). Avoid for pathological hypersecretory conditions.",
+      "short": "Max 20 mg daily (or 40 mg q48h)",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Maximum dose: 20 mg every other day for ulcer, nonerosive GERD and erosive esophagitis (20 mg once daily for the 40 mg twice-daily esophagitis regimen); for duodenal ulcer an alternative is 10 mg once daily. Avoid for pathological hypersecretory conditions (label Table 2: CrCl <30 mL/minute).",
+      "short": "Max 20 mg every other day",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Maximum dose: 20 mg every other day for ulcer, nonerosive GERD and erosive esophagitis (20 mg once daily for the 40 mg twice-daily esophagitis regimen); for duodenal ulcer an alternative is 10 mg once daily. Avoid for pathological hypersecretory conditions (label Table 2: CrCl <30 mL/minute).",
+      "short": "Max 20 mg every other day",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "No dialysis-specific dose in the label (its lowest row is CrCl <30 mL/minute); famotidine is eliminated by hemodialysis. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No dialysis-specific dose in the label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Yes: eliminated by hemodialysis (low protein binding); limited experience in overdose (label).",
+  "monitoring": "Confusion, delirium and other central nervous system reactions, and QT prolongation, in older adults and kidney impairment (label 5.1, 8.6).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Bausch Health US LLC. (2024). Pepcid (famotidine) [Prescribing information; US FDA-approved label, ANDA075805, set ID a06502d9-7903-4f37-833e-e5763d502def, version effective June 1, 2024]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a06502d9-7903-4f37-833e-e5763d502def",
+      "set_id": "a06502d9-7903-4f37-833e-e5763d502def",
+      "effective_time": "20240601"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/famotidine.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

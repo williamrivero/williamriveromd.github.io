@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "valganciclovir",
+  "name": "Valganciclovir",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Ganciclovir clearance falls with kidney function. The US label reduces valganciclovir tablet doses at CrCl below 60 mL/min and does not recommend the tablets for adults on hemodialysis (CrCl below 10), who should use IV ganciclovir with its kidney dose algorithm.",
+  "kidney_function_basis": "Label uses creatinine clearance by Cockcroft–Gault (mL/min).",
+  "chip": "Not recommended on hemodialysis",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Induction 900 mg twice daily; maintenance or prevention 900 mg once daily (label: CrCl ≥60 mL/min).",
+      "short": "Usual dose",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "CrCl 40 to 59: induction 450 mg twice daily; maintenance/prevention 450 mg once daily. CrCl 25 to 39: induction 450 mg once daily; maintenance/prevention 450 mg every 2 days (label Table 2).",
+      "short": "450 mg BID–daily by CrCl",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "CrCl 25 to 29: induction 450 mg once daily; maintenance/prevention 450 mg every 2 days. CrCl 10 to 24: induction 450 mg every 2 days; maintenance/prevention 450 mg twice weekly (label Table 2).",
+      "short": "450 mg daily–q2d by CrCl",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "CrCl 10 to 14: induction 450 mg every 2 days; maintenance/prevention 450 mg twice weekly. CrCl <10: not recommended (label Table 2).",
+      "short": "450 mg q2d; not if CrCl <10",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "Not recommended: adults on hemodialysis should use ganciclovir following the CYTOVENE-IV kidney dose-reduction algorithm (label 2.5, 8.6). Hemodialysis lowers ganciclovir concentrations by about 50%.",
+    "short": "Not recommended; use IV ganciclovir",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "No PD data in the label; tablets are not recommended at CrCl <10 mL/min. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Yes: ganciclovir is dialyzable (label, Overdosage).",
+  "monitoring": "Serum creatinine or estimated creatinine clearance regularly during treatment; blood counts (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "H2-Pharma, LLC. (2025). Valcyte (valganciclovir) [Prescribing information; US FDA-approved label, NDA021304, set ID 4c517a39-2ded-4c5a-8d56-276853414b31, version effective December 8, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c517a39-2ded-4c5a-8d56-276853414b31",
+      "set_id": "4c517a39-2ded-4c5a-8d56-276853414b31",
+      "effective_time": "20251208"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/valganciclovir.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

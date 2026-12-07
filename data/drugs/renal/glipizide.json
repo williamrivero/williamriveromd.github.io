@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "glipizide",
+  "name": "Glipizide",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Glipizide pharmacokinetics have not been studied across kidney function; its breakdown products may stay in the circulation longer in kidney impairment. The extended-release US label advises starting at 2.5 mg in people predisposed to hypoglycemia, including those with kidney impairment.",
+  "kidney_function_basis": "The label states no kidney function cut-off.",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No kidney dose change stated (label).",
+      "short": "No change",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "Kidney impairment predisposes to hypoglycemia: when starting or increasing the dose, start at 2.5 mg (extended-release label 5.1) and titrate carefully.",
+      "short": "Start 2.5 mg; hypoglycemia risk",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "Kidney impairment predisposes to hypoglycemia: when starting or increasing the dose, start at 2.5 mg (extended-release label 5.1) and titrate carefully.",
+      "short": "Start 2.5 mg; hypoglycemia risk",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Kidney impairment predisposes to hypoglycemia: when starting or increasing the dose, start at 2.5 mg (extended-release label 5.1) and titrate carefully.",
+      "short": "Start 2.5 mg; hypoglycemia risk",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "No dialysis data in the label; dialysis is unlikely to remove glipizide (extensive protein binding). Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No dialysis data in the label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Unlikely: extensive protein binding means dialysis is unlikely to be of benefit (label, Overdosage).",
+  "monitoring": "Blood glucose; watch for hypoglycemia, especially in older adults and kidney impairment (label 5.1).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Roerig. (2026). Glucotrol XL (glipizide) [Prescribing information; US FDA-approved label, NDA020329, set ID eed99b60-d043-4249-9b2a-f05e46fb588d, version effective July 21, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eed99b60-d043-4249-9b2a-f05e46fb588d",
+      "set_id": "eed99b60-d043-4249-9b2a-f05e46fb588d",
+      "effective_time": "20260721"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/glipizide.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

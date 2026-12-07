@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "oseltamivir",
+  "name": "Oseltamivir",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Oseltamivir carboxylate exposure rises as kidney function falls. The US label lowers the dose at CrCl 60 mL/min or less, gives regimens for hemodialysis and CAPD, and does not recommend oseltamivir in end-stage kidney disease without dialysis.",
+  "kidney_function_basis": "Label uses estimated creatinine clearance (mL/minute).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Treatment 75 mg twice daily for 5 days; prophylaxis 75 mg once daily (label: CrCl >60 mL/minute).",
+      "short": "Usual dose",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "Treatment 30 mg twice daily for 5 days; prophylaxis 30 mg once daily (label: CrCl >30 to 60 mL/minute).",
+      "short": "Tx 30 mg BID; ppx 30 mg daily",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Treatment 30 mg once daily for 5 days; prophylaxis 30 mg every other day (label: CrCl >10 to 30 mL/minute).",
+      "short": "Tx 30 mg daily; ppx 30 mg q48h",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "CrCl 10 to 14: treatment 30 mg once daily for 5 days; prophylaxis 30 mg every other day. CrCl ≤10 not on dialysis: not recommended (label).",
+      "short": "30 mg daily; not if CrCl ≤10",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "Treatment: 30 mg immediately, then 30 mg after every hemodialysis cycle (not more than 5 days). Prophylaxis: 30 mg immediately, then 30 mg after alternate hemodialysis cycles (label).",
+    "short": "30 mg, then 30 mg after each HD",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "CAPD: treatment, a single 30 mg dose given immediately; prophylaxis, 30 mg immediately, then 30 mg once weekly (label; data from CAPD).",
+    "short": "Tx single 30 mg; ppx 30 mg weekly",
+    "level": "adjust"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Not stated as such; the label gives post-hemodialysis dosing.",
+  "monitoring": "Adverse reactions, since exposure is higher in kidney impairment (label 8.6).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Genentech, Inc. (2025). Tamiflu (oseltamivir phosphate) [Prescribing information; US FDA-approved label, NDA021087, set ID ee3c9555-60f2-4f82-a760-11983c86e97b, version effective December 15, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ee3c9555-60f2-4f82-a760-11983c86e97b",
+      "set_id": "ee3c9555-60f2-4f82-a760-11983c86e97b",
+      "effective_time": "20251215"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/oseltamivir.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

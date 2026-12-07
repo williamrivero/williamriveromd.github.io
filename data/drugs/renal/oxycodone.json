@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "oxycodone",
+  "name": "Oxycodone",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "With creatinine clearance below 60 mL/min, plasma oxycodone concentrations are about 50% higher than with normal kidney function. The US label (extended-release) gives no fixed kidney dose and advises care with dose selection.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Usual dosing (label).",
+      "short": "Usual dose",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "No kidney dose in the label; oxycodone concentrations are about 50% higher at CrCl <60 mL/min. Use care in dose selection, titrate cautiously and monitor kidney function (label 8.5, 8.7).",
+      "short": "~50% higher levels; start low",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "No kidney dose in the label; oxycodone concentrations are about 50% higher at CrCl <60 mL/min. Use care in dose selection, titrate cautiously and monitor kidney function (label 8.5, 8.7).",
+      "short": "~50% higher levels; start low",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "No kidney dose in the label; oxycodone concentrations are about 50% higher at CrCl <60 mL/min. Use care in dose selection, titrate cautiously and monitor kidney function (label 8.5, 8.7).",
+      "short": "~50% higher levels; start low",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Not stated in the label.",
+  "monitoring": "Sedation and respiratory depression during initiation and titration (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Knoa Pharma LLC. (2026). OxyContin (oxycodone hydrochloride) [Prescribing information; US FDA-approved label, NDA022272, set ID bfdfe235-d717-4855-a3c8-a13d26dadede, version effective June 24, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bfdfe235-d717-4855-a3c8-a13d26dadede",
+      "set_id": "bfdfe235-d717-4855-a3c8-a13d26dadede",
+      "effective_time": "20260624"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/oxycodone.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "eplerenone",
+  "name": "Eplerenone",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Eplerenone raises potassium, and the risk is higher with reduced kidney function. The US label contraindicates it in all patients with CrCl 30 mL/min or less, and for hypertension at CrCl below 50 or serum creatinine above 2.0 mg/dL (males) or 1.8 mg/dL (females).",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min) and, for hypertension, serum creatinine.",
+  "chip": "Contraindicated if CrCl ≤30",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Usual dosing; check potassium (label).",
+      "short": "Usual; check potassium",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "Hypertension: contraindicated at CrCl <50 mL/min or serum creatinine >2.0 mg/dL (males) or >1.8 mg/dL (females). Heart failure after MI: may be used at CrCl >30 mL/min; adjust the dose to serum potassium. Contraindicated in all patients at CrCl ≤30 or serum potassium >5.5 mEq/L at initiation (label 4).",
+      "short": "HTN: avoid <50; HF: K-guided",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Contraindicated (label: creatinine clearance ≤30 mL/min, all patients).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Contraindicated (label: creatinine clearance ≤30 mL/min, all patients).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    }
+  ],
+  "hd": {
+    "text": "Contraindicated at creatinine clearance ≤30 mL/min (label); eplerenone is not removed by hemodialysis.",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "Contraindicated at creatinine clearance ≤30 mL/min (label).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "crrt": {
+    "text": "Contraindicated at creatinine clearance ≤30 mL/min (label).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "dialyzable": "No: eplerenone is not removed by hemodialysis (label).",
+  "monitoring": "Serum potassium and creatinine; check them within 3 to 7 days of starting a moderate CYP3A inhibitor, ACE inhibitor, ARB or NSAID (label). Contraindicated with strong CYP3A inhibitors.",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Viatris Specialty LLC. (2025). Inspra (eplerenone) [Prescribing information; US FDA-approved label, NDA021437, set ID 1a52bedc-8e2c-4116-a296-a87770676b4a, version effective June 23, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a52bedc-8e2c-4116-a296-a87770676b4a",
+      "set_id": "1a52bedc-8e2c-4116-a296-a87770676b4a",
+      "effective_time": "20250623"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/eplerenone.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

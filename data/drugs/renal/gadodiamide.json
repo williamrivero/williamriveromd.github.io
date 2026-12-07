@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "gadodiamide",
+  "name": "Gadodiamide",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Gadodiamide is a gadolinium-based contrast agent cleared by the kidneys. The US boxed warning on nephrogenic systemic fibrosis (NSF) applies when elimination is impaired, with the highest risk at GFR below 30 mL/min/1.73 m2 or in acute kidney injury. The label contraindicates it in those patients.",
+  "kidney_function_basis": "Label uses GFR (mL/min/1.73 m2).",
+  "chip": "Contraindicated if GFR <30 or AKI",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No dose change. Screen for acute kidney injury and conditions that reduce kidney function; estimate GFR in patients at risk (age >60 years, hypertension, diabetes) (label).",
+      "short": "No change; screen kidney function",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No dose change; screen for acute kidney injury (boxed warning). Do not exceed the recommended dose.",
+      "short": "No change; screen for AKI",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "Contraindicated (label: chronic severe kidney disease, GFR <30 mL/min/1.73 m2, or acute kidney injury).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Contraindicated (label: chronic severe kidney disease, GFR <30 mL/min/1.73 m2, or acute kidney injury).",
+      "short": "Contraindicated",
+      "level": "avoid"
+    }
+  ],
+  "hd": {
+    "text": "Contraindicated in chronic severe kidney disease (label). Gadodiamide is dialyzable (label).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "Contraindicated in chronic severe kidney disease (label).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "crrt": {
+    "text": "Contraindicated in acute kidney injury (label).",
+    "short": "Contraindicated",
+    "level": "avoid"
+  },
+  "dialyzable": "Yes (label). Gadodiamide is dialyzable (label).",
+  "monitoring": "Screen for acute kidney injury and reduced kidney function before giving it (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "GE Healthcare Inc. (2025). OMNISCAN (gadodiamide) [Prescribing information; US FDA-approved label, NDA020123, set ID 1e9a37e2-f28a-4373-bf0f-3e9b60f42d8a, version effective April 18, 2025]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e9a37e2-f28a-4373-bf0f-3e9b60f42d8a",
+      "set_id": "1e9a37e2-f28a-4373-bf0f-3e9b60f42d8a",
+      "effective_time": "20250418"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/gadodiamide.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

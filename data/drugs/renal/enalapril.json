@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "enalapril",
+  "name": "Enalapril",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Enalaprilat is cleared by the kidneys. The US label keeps the usual dose above CrCl 30 mL/min and starts at 2.5 mg daily at CrCl 30 or less and on dialysis days.",
+  "kidney_function_basis": "Label uses creatinine clearance (mL/min).",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "Usual dosing (label: CrCl >30 mL/min, initial 5 mg/day for hypertension).",
+      "short": "Usual dose",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "Usual dosing at CrCl >30 mL/min; at CrCl 30, start 2.5 mg once daily (label).",
+      "short": "Usual dose above CrCl 30",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Start 2.5 mg once daily; titrate until blood pressure is controlled, maximum 40 mg daily (label: CrCl ≤30 mL/min).",
+      "short": "Start 2.5 mg daily; max 40 mg",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Start 2.5 mg once daily; titrate until blood pressure is controlled, maximum 40 mg daily (label: CrCl ≤30 mL/min).",
+      "short": "Start 2.5 mg daily; max 40 mg",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "2.5 mg on dialysis days; adjust the dose on non-dialysis days to the blood pressure response (label). Anaphylactoid reactions have occurred in patients dialyzed with high-flux membranes while on an ACE inhibitor (label, Warnings).",
+    "short": "2.5 mg on HD days; high-flux reactions",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "No PD-specific dose in the label; enalaprilat has been removed from neonatal circulation by peritoneal dialysis. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Yes: enalaprilat may be removed by hemodialysis (label, Overdosage).",
+  "monitoring": "Blood pressure, serum creatinine and potassium after starting or changing the dose (label: hyperkalemia and changes in kidney function).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Bausch Health US LLC. (2026). Vasotec (enalapril maleate) [Prescribing information; US FDA-approved label, NDA018998, set ID 39631f1f-5d19-43c1-b504-bf56d991ed97, version effective January 23, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39631f1f-5d19-43c1-b504-bf56d991ed97",
+      "set_id": "39631f1f-5d19-43c1-b504-bf56d991ed97",
+      "effective_time": "20260123"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/enalapril.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

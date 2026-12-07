@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "slug": "lithium-carbonate",
+  "name": "Lithium carbonate",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Lithium is eliminated by the kidneys and can itself cause kidney disease. The US label starts lower with slow titration at CrCl 30 to 89 mL/min and advises against lithium below 30.",
+  "kidney_function_basis": "Label uses creatinine clearance by Cockcroft–Gault (mL/min).",
+  "chip": "Avoid if CrCl <30",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "CrCl ≥90: usual dosing. CrCl 60 to 89: start with lower doses than for normal kidney function and titrate slowly with frequent serum lithium monitoring (label 2.5).",
+      "short": "60–89: start lower; levels",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "Start with lower doses than for normal kidney function; titrate slowly while frequently monitoring serum lithium and for toxicity (label: CrCl 30 to 89 mL/min).",
+      "short": "Start lower; titrate slowly; levels",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "Avoid: not recommended in severe kidney impairment (label: CrCl <30 mL/min by Cockcroft–Gault).",
+      "short": "Avoid",
+      "level": "avoid"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Avoid: not recommended in severe kidney impairment (label: CrCl <30 mL/min by Cockcroft–Gault).",
+      "short": "Avoid",
+      "level": "avoid"
+    }
+  ],
+  "hd": {
+    "text": "Not recommended (label: CrCl <30 mL/min). Hemodialysis is the treatment of choice for severe lithium toxicity (label, Overdosage).",
+    "short": "Avoid",
+    "level": "avoid"
+  },
+  "pd": {
+    "text": "Not recommended (label: CrCl <30 mL/min).",
+    "short": "Avoid",
+    "level": "avoid"
+  },
+  "crrt": {
+    "text": "Not recommended at CrCl <30 mL/min (label). No maintenance data.",
+    "short": "Avoid",
+    "level": "avoid"
+  },
+  "dialyzable": "Yes: hemodialysis is the treatment of choice for severe toxicity (label, Overdosage).",
+  "monitoring": "Kidney function, electrolytes and thyroid function before starting and during treatment; serum lithium levels; progressive or sudden changes in kidney function, even within the normal range, call for re-evaluation (label 5.4). Watch for polyuria, nephrogenic diabetes insipidus and nephrotic syndrome.",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Hikma Pharmaceuticals USA Inc. (2026). Lithium Carbonate (lithium carbonate) [Prescribing information; US FDA-approved label, NDA018558, set ID b839ff4b-f62d-41ab-a823-550a756d58ec, version effective August 16, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b839ff4b-f62d-41ab-a823-550a756d58ec",
+      "set_id": "b839ff4b-f62d-41ab-a823-550a756d58ec",
+      "effective_time": "20260816"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/lithium-carbonate.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

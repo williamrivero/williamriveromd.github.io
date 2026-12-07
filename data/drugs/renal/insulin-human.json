@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "insulin-human",
+  "name": "Insulin human",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Insulin human needs no fixed kidney dose change, but insulin needs often fall as kidney function declines, so the US label advises more frequent glucose monitoring and dose reduction as needed.",
+  "kidney_function_basis": "The label states no kidney function cut-off; its advice applies to kidney impairment in general.",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No dose change stated; usual titration to glucose (label).",
+      "short": "Usual titration",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "Kidney impairment raises the risk of hypoglycemia: more frequent glucose monitoring and dose reduction may be needed (label 8.6). The label gives no eGFR-specific dose.",
+      "short": "Monitor glucose; may need less",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "Kidney impairment raises the risk of hypoglycemia: more frequent glucose monitoring and dose reduction may be needed (label 8.6). The label gives no eGFR-specific dose.",
+      "short": "Monitor glucose; may need less",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Kidney impairment raises the risk of hypoglycemia: more frequent glucose monitoring and dose reduction may be needed (label 8.6). The label gives no eGFR-specific dose.",
+      "short": "Monitor glucose; may need less",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "The label has no dialysis-specific dose; its kidney-impairment advice applies: more frequent glucose monitoring and dose reduction as needed.",
+    "short": "Monitor glucose; may need less",
+    "level": "adjust"
+  },
+  "pd": {
+    "text": "The label has no dialysis-specific dose; its kidney-impairment advice applies: more frequent glucose monitoring and dose reduction as needed.",
+    "short": "Monitor glucose; may need less",
+    "level": "adjust"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Not stated in the label.",
+  "monitoring": "Frequent blood glucose monitoring; watch for hypoglycemia as kidney function falls (label).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Eli Lilly and Company. (2026). Humulin R U-500 KwikPen (insulin human) [Prescribing information; US FDA-approved label, BLA018780, set ID b60e8dd0-1d48-4dc9-87fd-e14675255e8c, version effective July 1, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b60e8dd0-1d48-4dc9-87fd-e14675255e8c",
+      "set_id": "b60e8dd0-1d48-4dc9-87fd-e14675255e8c",
+      "effective_time": "20260701"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/insulin-human.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}

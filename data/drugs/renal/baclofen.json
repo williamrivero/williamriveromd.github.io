@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "slug": "baclofen",
+  "name": "Baclofen",
+  "review_status": "approved",
+  "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+  "reviewed_date": "2026-12-07",
+  "drafted_by": "AI-assisted draft (Claude) from US label text",
+  "drafted_date": "2026-12-07",
+  "summary": "Oral baclofen is excreted mainly unchanged by the kidneys. The US label advises caution in impaired kidney function and says the dose may need to be reduced, without giving a kidney dose.",
+  "kidney_function_basis": "The label states no kidney function cut-off.",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "Usual dosing (label).",
+      "short": "Usual dose",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "Give with caution; it may be necessary to reduce the dosage (label: baclofen is excreted primarily unchanged by the kidneys). No kidney dose is given.",
+      "short": "Caution; reduce dose",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "Give with caution; it may be necessary to reduce the dosage (label: baclofen is excreted primarily unchanged by the kidneys). No kidney dose is given.",
+      "short": "Caution; reduce dose",
+      "level": "adjust"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Give with caution; it may be necessary to reduce the dosage (label: baclofen is excreted primarily unchanged by the kidneys). No kidney dose is given.",
+      "short": "Caution; reduce dose",
+      "level": "adjust"
+    }
+  ],
+  "hd": {
+    "text": "No dialysis data in the label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "No dialysis data in the label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in label. Specialist input.",
+    "short": "No label data; specialist",
+    "level": "nodata"
+  },
+  "dialyzable": "Not stated in the label.",
+  "monitoring": "Drowsiness, confusion and other signs of excess effect (label: excreted unchanged by the kidneys).",
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Par Health USA, LLC. (2026). Baclofen (baclofen) [Prescribing information; US FDA-approved label, ANDA077068, set ID c17527be-661d-42f5-b6f6-56a681ba7870, version effective August 24, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c17527be-661d-42f5-b6f6-56a681ba7870",
+      "set_id": "c17527be-661d-42f5-b6f6-56a681ba7870",
+      "effective_time": "20260824"
+    }
+  ],
+  "source_map": {
+    "bands": [
+      "LABEL"
+    ],
+    "hd": [
+      "LABEL"
+    ],
+    "dialyzable": [
+      "LABEL"
+    ]
+  },
+  "draft_notes": {
+    "adult": [
+      "Every statement is US label text (quoted or faithfully summarized) from the cited DailyMed version; no dose is stated that the label does not state.",
+      "Where the label gives no dialysis or CRRT dose, the tile says so (No data) rather than extrapolating."
+    ]
+  },
+  "revision_log": [
+    {
+      "date": "2026-12-07",
+      "change": "Kidney dosing drafted from the US label for Rx Check and approved under delegated sign-off (label text only).",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/baclofen.json",
+    "reviewed_by": "W. G. M. Rivero, MD (delegated to Claude, 2026-12-07)",
+    "reviewed_date": "2026-12-07"
+  }
+}
