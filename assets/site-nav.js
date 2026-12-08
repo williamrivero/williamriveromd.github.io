@@ -686,12 +686,12 @@
             x+=e.offsetWidth+8;owned.push(e);
           });
         });
-        var bottomChrome=document.querySelectorAll('.calc-nav-pill,.cv-out.cv-barred,.cv-bbar'), lift=0;
+        var bottomChrome=document.querySelectorAll('.calc-nav-pill,.cv-out.cv-barred,.cv-bbar,.rcm-tb'), lift=0;
         bottomChrome.forEach(function(e){
           var c=getComputedStyle(e);
           if(c.display==='none' || c.position!=='fixed')return;
           var r=e.getBoundingClientRect();
-          lift=Math.max(lift,innerHeight-r.top);
+          lift=Math.max(lift,e.classList.contains('rcm-tb')?e.offsetHeight:innerHeight-r.top);   // the phone tab bar (nav-aids.js) slides away, so use its height
           if(window.ResizeObserver && !e._rcmDockObserver){e._rcmDockObserver=new ResizeObserver(stack);e._rcmDockObserver.observe(e);}
         });
         if(lift)H.style.setProperty('--rc-dock-pill-h',lift+'px');
@@ -1359,4 +1359,22 @@
     };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 2500);
   }
+  // Navigation aids (Dr. Rivero, Dec 8 2026): breadcrumb style (pre-paint: the trail is in the page HTML, written by
+  // tools/nav/build_nav_aids.py), then assets/nav-aids.js (recently viewed + saved pages, reading progress, section list
+  // and "Jump to", "Keep going", phone tab bar). patch_site_nav.py writes the fingerprinted name in place of __NAV_AIDS__.
+  (function () {
+    var s = document.createElement("style");
+    s.id = "rcm-crumbs-css";
+    s.textContent = ".rcm-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;margin:0 0 12px;font:600 13px/1.5 Manrope,system-ui,sans-serif;color:#4a5568}" +
+      ".rcm-crumbs a{color:#1a5d63;text-decoration:none;border-bottom:1px solid transparent}.rcm-crumbs a:hover{border-bottom-color:currentColor}" +
+      ".rcm-crumbs a:focus-visible{outline:2px solid #1a6b72;outline-offset:2px;border-radius:3px}.rcm-crumbs span{color:#7a8597}" +
+      "html[data-theme~=dark] .rcm-crumbs{color:#c3cbd8}html[data-theme~=dark] .rcm-crumbs a{color:#8fd3d8}html[data-theme~=dark] .rcm-crumbs span{color:#8a96a8}" +
+      ".md-hero .rcm-crumbs,.hero-dark .rcm-crumbs{color:rgba(255,255,255,.82)}.md-hero .rcm-crumbs a,.hero-dark .rcm-crumbs a{color:#bfe6e9}" +
+      "@media (max-width:640px){.rcm-crumbs{font-size:12.5px}.rcm-crumbs a{max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}@media print{.rcm-crumbs{display:none}}";
+    document.head.appendChild(s);
+    var n = document.createElement("script");
+    n.src = "/assets/__NAV_AIDS__";
+    n.defer = true;
+    document.head.appendChild(n);
+  })();
 })();

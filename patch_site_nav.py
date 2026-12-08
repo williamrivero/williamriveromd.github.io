@@ -59,8 +59,20 @@ A_RE = re.compile(r'<a\b[^>]*>.*?</a>', re.S)
 TAG_RE = re.compile(r'\s*<script src="/assets/(?:finder-)?site-nav\.[0-9a-f]+\.js"( defer)?></script>')
 
 
+AIDS = ROOT / "assets" / "nav-aids.js"
+
+
+def aids_name() -> str:
+    """Navigation aids (Dec 8 2026): site-nav.js loads assets/nav-aids.<hash>.js; its name replaces __NAV_AIDS__."""
+    return "nav-aids." + hashlib.sha1(AIDS.read_bytes()).hexdigest()[:10] + ".js"
+
+
+def asset_bytes() -> bytes:
+    return SRC.read_bytes().replace(b"__NAV_AIDS__", aids_name().encode())
+
+
 def asset_hash() -> str:
-    return hashlib.sha1(SRC.read_bytes()).hexdigest()[:10]
+    return hashlib.sha1(asset_bytes()).hexdigest()[:10]
 
 
 def asset_name() -> str:
@@ -168,12 +180,22 @@ def write_asset(dry: bool) -> bool:
     finder_changed = not finder_dst.exists()
     if not dry and finder_changed:
         finder_dst.write_bytes((ROOT / "assets" / "finder-site-nav.js").read_bytes())
+    aname = aids_name()
+    adst = ROOT / "assets" / aname
+    if not adst.exists():
+        finder_changed = True
+        if not dry:
+            adst.write_bytes(AIDS.read_bytes())
+    if not dry:
+        for old in (ROOT / "assets").glob("nav-aids.*.js"):
+            if old.name != aname and re.fullmatch(r"nav-aids\.[0-9a-f]{10}\.js", old.name):
+                prune_asset(old)
     name = asset_name()
     dst = ROOT / "assets" / name
     changed = not dst.exists() or finder_changed
     if not dry:
         if changed:
-            dst.write_bytes(SRC.read_bytes())
+            dst.write_bytes(asset_bytes())
         for old in (ROOT / "assets").glob("site-nav.*.js"):
             if old.name != name and re.fullmatch(r"site-nav\.[0-9a-f]{10}\.js", old.name):
                 prune_asset(old)

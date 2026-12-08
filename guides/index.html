@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','ixzc963 iaol7vz ikqio4c idlj4mo ijs69ps imkwode ijopubg ir97cz0 iv5cxiw c3ik4ln jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','iz4jsmg iaol7vz ikqio4c idlj4mo ijs69ps imkwode ijopubg ir97cz0 iv5cxiw c3ik4ln jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -1330,6 +1330,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .pathway-tile[data-pathway="diabetes"] { --pw-color: #b45309; }
   .pathway-tile[data-pathway="hbp"] { --pw-color: #c00000; }
   .pathway-tile[data-pathway="dialysis"] { --pw-color: #1F3864; }
+  .pathway-tile[data-pathway="starting"] { --pw-color: #0e7490; }
+  .pathway-tile[data-pathway="transplant"] { --pw-color: #1f7a4d; }
   .pathway-tile[data-pathway="creatinine"] { --pw-color: #4B3280; }
   .pathway-tile[data-pathway="swelling"] { --pw-color: #0369a1; }
   .pathway-tile[data-pathway="gout"] { --pw-color: #2E6B3E; }
@@ -2437,7 +2439,7 @@ html[data-theme="dark"] .gi-sticky{background:#0f1520;border-bottom-color:#2a3a5
 <!-- NAV -->
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/" class="is-current">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.c4eb429794.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/" class="is-current">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.df08f992f8.js"></script>
 </header>
 
 <section id="gl-landing" aria-label="Explore patient guides">
@@ -2714,11 +2716,25 @@ sync();})();</script><!-- GL-MASK-END --></div>
         <span class="pathway-arrow">›</span>
       </button>
 
+      <button class="pathway-tile" data-pathway="starting">
+        <span class="pathway-icon"><svg viewBox="0 0 24 24"><path d="M5 12h11"/><path d="m12 7 5 5-5 5"/><path d="M20 5v14"/></svg></span>
+        <div class="pathway-condition">Treatment</div>
+        <div class="pathway-title">Starting dialysis</div>
+        <div class="pathway-count">9 steps · first weeks</div>
+        <span class="pathway-arrow">›</span>
+      </button>
       <button class="pathway-tile" data-pathway="dialysis">
         <span class="pathway-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/><path d="M9 9l6 6M15 9l-6 6" stroke-opacity="0.4"/></svg></span>
         <div class="pathway-condition">Treatment</div>
         <div class="pathway-title">I'm on dialysis</div>
         <div class="pathway-count">9 guides · HD &amp; PD</div>
+        <span class="pathway-arrow">›</span>
+      </button>
+      <button class="pathway-tile" data-pathway="transplant">
+        <span class="pathway-icon"><svg viewBox="0 0 24 24"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 14c0-3-2.5-5.5-6-5.5 0 3.5 2.5 5.5 6 5.5z"/></svg></span>
+        <div class="pathway-condition">Treatment</div>
+        <div class="pathway-title">Considering a transplant</div>
+        <div class="pathway-count">8 steps · work-up to after</div>
         <span class="pathway-arrow">›</span>
       </button>
 
@@ -6237,6 +6253,39 @@ const PATHWAYS = {
       { num: 5, title: 'Understanding Your Lab Results', why: 'Uric acid, calcium, phosphorus, and 24-hour urine results — what the stone metabolic workup means.', badges: ['calc'], url: '/guides/understanding-lab-results.html' },
     ]
   },
+  starting: {
+    condition: 'Starting dialysis',
+    title: 'Starting dialysis, step by step',
+    desc: 'You or someone you love has been told dialysis is near or has just begun. Read these in order: what dialysis can do, when it starts, choosing a type, protecting your access, and the costs.',
+    color: '#0e7490',
+    steps: [
+      { num: 1, title: 'Why Starting Dialysis Is Not a Death Sentence, but a New Beginning', why: 'What dialysis can help, your first 90 days, and when to get urgent help.', badges: [], url: '/guides/starting-dialysis-new-beginning.html', isStart: true },
+      { num: 2, title: 'When Should Dialysis Start?', why: 'Why symptoms and safety matter more than one eGFR number.', badges: [], url: '/guides/when-should-dialysis-start.html' },
+      { num: 3, title: 'Preparing for Dialysis: The 12-Month Window', why: 'Choosing hemodialysis or peritoneal dialysis, fistula timing, diet changes and PhilHealth enrollment.', badges: ['ph'], url: '/guides/dialysis-coming-pre-eskd.html' },
+      { num: 4, title: 'Peritoneal Dialysis: Your Complete Guide', why: 'Dialysis at home: how PD works and who it suits.', badges: [], url: '/guides/peritoneal-dialysis-ckd.html' },
+      { num: 5, title: 'Dialysis Access Care: Your Lifeline', why: 'AV fistula, graft or catheter, and how to care for it at home.', badges: [], url: '/guides/dialysis-access-care.html' },
+      { num: 6, title: 'Caring for Your AV Fistula or Graft (handout)', why: 'A printable daily-care sheet for the fridge door.', badges: [], url: '/downloads/wgmr-av-fistula-graft-self-care.pdf' },
+      { num: 7, title: 'Incremental Dialysis', why: 'Starting with fewer sessions when your own kidneys still work.', badges: [], url: '/guides/incremental-dialysis.html' },
+      { num: 8, title: 'Starting Dialysis Planner', why: 'Time, transport, a recovery log and goal dates for the first weeks.', badges: ['calc'], url: '/guides/calc-starting-dialysis-planner.html' },
+      { num: 9, title: 'PhilHealth Benefits: HD, PD & Kidney Transplant', why: 'What PhilHealth covers for dialysis and how to use it.', badges: ['ph'], url: '/guides/philhealth-z-packages.html' },
+    ]
+  },
+  transplant: {
+    condition: 'Considering a transplant',
+    title: 'Thinking about a kidney transplant',
+    desc: 'A transplant is the best treatment for many people with kidney failure. These guides take you from the first question to life afterwards: who qualifies, the work-up, donors, costs and keeping the new kidney healthy.',
+    color: '#1f7a4d',
+    steps: [
+      { num: 1, title: 'Beyond Dialysis: Understanding Kidney Transplant', why: 'How transplant works, who qualifies and what to expect.', badges: [], url: '/guides/kidney-transplant.html', isStart: true },
+      { num: 2, title: 'Kidney Transplant in the Philippines (handout)', why: 'From work-up to lifelong care, in plain language.', badges: ['ph'], url: '/downloads/wgmr-kidney-transplant-philippines.pdf' },
+      { num: 3, title: 'Getting Ready for a Kidney Transplant: Work-Up Checklist (handout)', why: 'The tests and visits before you are listed, as a checklist.', badges: [], url: '/downloads/wgmr-pre-transplant-workup-checklist.pdf' },
+      { num: 4, title: 'Getting Fit for a Kidney Transplant', why: 'Prehabilitation, nutrition and recovery.', badges: [], url: '/guides/transplant-prehabilitation.html' },
+      { num: 5, title: 'Organ & Kidney Donation in the Philippines', why: 'Living and deceased donation, explained for patients and families.', badges: ['ph'], url: '/guides/organ-donation-philippines.html' },
+      { num: 6, title: 'Can I Donate a Kidney?', why: 'Eligibility and the long-term outlook for a living donor.', badges: ['calc'], url: '/guides/calc-donor-esrd-risk.html' },
+      { num: 7, title: 'PhilHealth Benefits: HD, PD & Kidney Transplant', why: 'What PhilHealth covers for a transplant.', badges: ['ph'], url: '/guides/philhealth-z-packages.html' },
+      { num: 8, title: 'Kidney Transplant Failure: Rejection & What Comes Next', why: 'Warning signs, and the options if a transplant fails.', badges: [], url: '/guides/transplant-allograft-failure.html' },
+    ]
+  },
   caregiver: {
     condition: 'Caregiver',
     title: 'I\'m caring for someone with CKD',
@@ -6305,6 +6354,8 @@ document.querySelectorAll('.pathway-tile').forEach(tile => {
   tile.addEventListener('click', () => openPathway(tile.dataset.pathway));
 });
 document.getElementById('modal-close').addEventListener('click', closeModal);
+/* Deep link to a pathway (Dec 8 2026): /guides/?path=ckd|starting|dialysis|transplant|... opens it (used by /404 and "Start here" links) */
+(function(){var k='';try{k=new URLSearchParams(location.search).get('path')||'';}catch(e){}if(k&&PATHWAYS[k])window.addEventListener('load',function(){setTimeout(function(){openPathway(k);},150);});})();
 document.getElementById('modal-dismiss').addEventListener('click', closeModal);
 modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });

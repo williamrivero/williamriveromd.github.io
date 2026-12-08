@@ -63,6 +63,9 @@ jobs:
       - name: Sitewide search index (header magnifier overlay)
         run: python3 tools/search/build_site_search.py
 
+      - name: Navigation aids (guide breadcrumbs + "Keep going" data)
+        run: python3 tools/nav/build_nav_aids.py
+
       - name: Site navigation (link order + phone menu script, fingerprint site-nav.js)
         run: python3 patch_site_nav.py
 
@@ -150,7 +153,7 @@ jobs:
           git add -A -- '*.html'
           git add brand/ images/app/ drugs/sw.js drugs/app.webmanifest drugs/offline-manifest.json
           git add -A data/academy-curricula functions-lib/curriculum-catalog.js
-          git add latest_guides.json data/site-search.json
+          git add latest_guides.json data/site-search.json data/nav-aids.json
           git add academy/schola-offline.json academy/schola-sw.js academy/schola.webmanifest
           git add guides/atlas-offline.json guides/atlas-sw.js guides/atlas.webmanifest
           git add -A -- images/atlas-thumbs

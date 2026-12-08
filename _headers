@@ -15,6 +15,10 @@
 /assets/site-nav.*
   Cache-Control: public, max-age=31536000, immutable
 
+# Fingerprinted navigation aids (nav-aids.<hash>.js, written by patch_site_nav.py; Dec 8 2026)
+/assets/nav-aids.*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Fingerprinted side rail (guide-rail.<hash>.js, written by patch_guide_rail.py)
 /assets/guide-rail.*
   Cache-Control: public, max-age=31536000, immutable
@@ -258,6 +262,8 @@
 /guides/search-index.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /data/site-search.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/data/nav-aids.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 # Images: browsers keep them a day, then check for a newer copy in the background (304 if unchanged). A picture
