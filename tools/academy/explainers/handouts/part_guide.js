@@ -1,7 +1,7 @@
 /* ---------- the narrator: the cartoon guide in teal scrubs (Nov 30 2026, Dr. Rivero: "use the female talking head we used
    previously"), the same character as the study-tools, emergency-readiness and disaster-drills explainers (Lessac voice).
    Copied from ../study-tools/head.js; the Ryan-voiced avatar version is in git history. ---------- */
-window.imgsReady = 2;   // render.py waits for imgsReady === 2 (the avatar version loaded two pictures)
+
 function mouthOpen(frame) { return (TL.amp && TL.amp[frame]) || 0; }
 function guide(T, amp, mode, lt) {
   var bx = 210, by = 620 + Math.sin(T * 2.2) * 3;     // feet line

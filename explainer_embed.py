@@ -44,10 +44,10 @@ VIDEOS = {
     "study-tools": ("/videos/academy/study-tools-explainer.mp4", "How to use the Academy study tools", "3 min 6 s", "3:06", "#0e4a50", "#8fd3d8"),
     "renal-rounds": ("/videos/clinical-reasoning/renal-rounds-explainer.mp4", "How to use Renal Rounds", "1 min 30 s", "1:30", "#0e4a50", "#8fd3d8"),
     "journal-club": ("/videos/journal-club/journal-club-explainer.mp4", "How to use the Journal Club", "2 min 13 s", "2:13", "#4B3280", "#c9b6ee"),
-    "handouts": ("/videos/handouts/handouts-explainer.mp4", "How to use the Handouts", "2 min 28 s", "2:28", "#92710a", "#f3d27a"),
+    "handouts": ("/videos/handouts/handouts-explainer.mp4", "How to use the Handouts", "2 min 38 s", "2:38", "#92710a", "#f3d27a"),
     "epo-injection": ("/videos/handouts/epo-injection-explainer.mp4", "How to inject your EPO at home", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
     "insulin-injection": ("/videos/handouts/insulin-injection-explainer.mp4", "How to inject insulin: pen and syringe", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
-    "rx-check": ("/videos/tools/rx-check-explainer.mp4", "How to use Renal Rx Check", "2 min 35 s", "2:35", "#0e4a50", "#8fd3d8"),   # Dec 8 2026
+    "rx-check": ("/videos/tools/rx-check-explainer.mp4", "How to use Renal Rx Check", "2 min 37 s", "2:37", "#0e4a50", "#8fd3d8"),   # Dec 8 2026
     "lab-interpreter": ("/videos/tools/lab-interpreter-explainer.mp4", "How to use the Lab Interpreter", "2 min 12 s", "2:12", "#0e4a50", "#8fd3d8"),
     "nutrition-tools": ("/videos/tools/nutrition-tools-explainer.mp4", "How to use the Nutrition Tools", "2 min 46 s", "2:46", "#2e6b3e", "#8fd19e"),
     "megacode-shared-monitor": ("/videos/academy/megacode-shared-monitor-explainer.mp4", "The shared monitor display", "59 s", "0:59", "#0e4a50", "#8fd3d8"),
@@ -152,9 +152,13 @@ def transcript(name: str) -> str:
     return html.escape(" ".join(sp.read_text(encoding="utf-8").split())) if sp.exists() else ""
 
 
+# Re-recorded videos keep their file names, so their URLs carry a version (video, poster and captions refresh together).
+MEDIA_V = {"kidney-care": "c72d5e36a3", "rx-check": "eb21f62c6f", "handouts": "37bef1046c"}   # rx-check + handouts re-cut Dec 8 2026
+
+
 def media_url(name: str, url: str) -> str:
-    # Refresh cached Finder video, poster and captions together after the revision.
-    return url + ("&" if "?" in url else "?") + "v=c72d5e36a3" if name == "kidney-care" else url
+    v = MEDIA_V.get(name)
+    return url + ("&" if "?" in url else "?") + "v=" + v if v else url
 
 
 def card(name: str, el_id: str = "explainer") -> str:

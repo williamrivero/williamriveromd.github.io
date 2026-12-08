@@ -1,7 +1,7 @@
-/* ---------- Rx Check explainer scenes (Dec 8 2026, Dr. Rivero: "an animated explainer video for these adjusted/rebuilt tools").
+/* ---------- Renal Rx Check explainer scenes (Dec 8 2026, Dr. Rivero: "an animated explainer video for these adjusted/rebuilt tools").
    Female guide in teal scrubs, Lessac voice. Real screens of /drugs/rx-check with its own CKD stage 3b sample (capture.py). ---------- */
 var scenes = [
-  S('hero', [['beta', 'and see what', 'notap'], ['start', 'before you prescribe']]),
+  S('hero', [['eyebrow', 'health professionals', 'notap'], ['start', 'before you prescribe']]),
   S('note', [['only', 'kidney suitability only', 'notap']]),
   S('start', [['text', 'Paste it'], ['drop', 'drop a PDF'], ['sample', 'CKD stage 3b'], ['read', 'Read the prescription']]),
   S('kidney', [['scr', 'creatinine, age'], ['wt', 'weight'], ['kf', 'CKD-EPI 2021', 'notap'], ['direct', 'type eGFR']]),
@@ -13,5 +13,5 @@ var scenes = [
   S('arx', []),
   S('combo', [['herb', 'herbs to avoid', 'notap'], ['k', 'raise potassium', 'notap'], ['tw', 'triple whammy', 'notap'], ['aki', 'kidney injury warning', 'notap']]),
   S('buttons', [['pdf', 'save the summary'], ['copy', 'copy the text'], ['send', 'send the list']]),
-  menuScene('ASSESS', [['Drug Index', 'Philippine drug monographs'], ['Rx Check', 'Renal dose & safety before you prescribe', 'BETA'], ['Calculators', 'Clinical calculators'], ['Lab Interpreter', 'Read a lab report: typed values, PDF or photo'], ['Nutrition Tools', 'Diet prescription, recipes and food labels']], 'Rx Check', 'under Assess', 'next to the Drug Index')
+  menuScene('ASSESS', [['Drug Index', 'Philippine drug monographs'], ['Renal Rx Check', 'Renal dose & safety before you prescribe'], ['Calculators', 'Clinical calculators'], ['Lab Interpreter', 'Read a lab report: typed values, PDF or photo'], ['Nutrition Tools', 'Diet prescription, recipes and food labels']], 'Renal Rx Check', 'under Assess', 'next to the Drug Index')
 ];

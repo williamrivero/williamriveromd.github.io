@@ -1,6 +1,6 @@
 /* ---------- caption ---------- */
 function caption(sc, lt) {
-  var s = (sc.text.replace(/U\.S\./g, 'U\u2024S\u2024').match(/[^.!?]+[.!?]+/g) || [sc.text]).map(function (q) { return q.replace(/\u2024/g, '.'); }), L = s.reduce(function (a, b) { return a + b.length; }, 0);
+  var s = (sc.text.replace(/U\.S\./g, 'U\u2024S\u2024').replace(/(\d)\.(\d)/g, '$1\u2024$2').match(/[^.!?]+[.!?]+/g) || [sc.text]).map(function (q) { return q.replace(/\u2024/g, '.'); }), L = s.reduce(function (a, b) { return a + b.length; }, 0);
   var u = (lt - sc.lead) / sc.speech, acc = 0, cur = s[s.length - 1];
   for (var i = 0; i < s.length; i++) { acc += s[i].length / L; if (u < acc) { cur = s[i]; break; } }
   if (lt < sc.lead * 0.6) return;
