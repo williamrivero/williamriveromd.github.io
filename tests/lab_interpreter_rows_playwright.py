@@ -1,5 +1,6 @@
 """Lab Interpreter row reader: dual-unit rows, em-dash reference ranges, decimals dropped by
-text recognition, and the automatic hemodialysis setting (Dec 8 2026). Synthetic rows only.
+text recognition, the automatic hemodialysis setting, plural test names, results not yet measured,
+dates in remarks, and prescriptions that must give no values (Dec 8 2026). Synthetic rows only.
 
 Run from the repo root with a static server on port 8765:
   python3 -m http.server 8765 &  python3 tests/lab_interpreter_rows_playwright.py
@@ -31,6 +32,26 @@ WANT_CBC = {"hct": "31", "hgb": "98", "rbc": "3.46", "wbc": "6.8", "platelets": 
 # A clean PDF row (not OCR) keeps its value as printed: no decimal guessing.
 PDF = ["Glucose (FBS) | 1048 | 70 — 110 mg/dL"]
 
+# Layouts seen in real clinic files, rewritten with made-up values.
+SUMMARY = [
+    "Platelets | 251 | ×10⁹/L | 150–450 | Normal | Omeprazole | 20 mg: 1 capsule once daily",
+    "Leukocytes | 6.2 | ×10⁹/L | 4.5–11.0",
+    "Reticulocytes | 1.4 | % | 0.5–2.5",
+    "Serum uric acid: Not yet measured. | desirable <7 mg/dL. Results reported 12 Jul 2026.",
+]
+CODED = [  # item codes before each test, as one lab prints them; a scan drops the leading-zero point
+    "028000202 | Sodium(Na) | 141 | 136-145",
+    "028000602 | Potassium (K) | 4.1 | 3.5~5.1",
+    "Creatinine, Serum | 080 | mg/dL",
+    "1022630002 Triglyceride (TG) | H | 160 | mg/dL",
+]
+WANT_CODED = {"sodium": "141", "potassium": "4.1", "creatinine": "0.8", "tg": "160"}
+WANT_SUMMARY = {"platelets": "251", "wbc": "6.2", "reticulocyte": "1.4", "uricacid": None}
+RX_TEXT = ("1 Amlodipine (Brand) 10mg/Tablet #100 Sig: Take 1 tablet once daily. "
+           "2 Sevelamer 800 mg / Tablet #270 Sig: 2 tablets with meals; titrate to phosphate <4.5 mg/dL. "
+           "3 Febuxostat 40mg / Tablet #90 Sig: for uric acid. 4 Ferrous sachet #30 "
+           "TEST REQUEST: FBS, BUN, Creatinine, Uric acid, Lipid profile; Calcium 2 weeks")
+
 async def main():
     fails = 0
     async with async_playwright() as p:
@@ -50,6 +71,20 @@ async def main():
         ok = got.get("fbs") in (None, "1048")
         fails += not ok
         print(("PASS" if ok else "FAIL"), "pdf fbs untouched", got.get("fbs"))
+        got = await pg.evaluate(js, {"rows": CODED, "ocr": True})
+        for k, v in WANT_CODED.items():
+            ok = got.get(k) == v
+            fails += not ok
+            print(("PASS" if ok else "FAIL"), "coded", k, got.get(k), "want", v)
+        got = await pg.evaluate(js, {"rows": SUMMARY, "ocr": False})
+        for k, v in WANT_SUMMARY.items():
+            ok = got.get(k) == v
+            fails += not ok
+            print(("PASS" if ok else "FAIL"), "summary", k, got.get(k), "want", v)
+        got = await pg.evaluate("""(t)=>{var s=new String(t); s.rows=[{text:t,cells:[{s:t}],page:0}]; var r=parseLabText(s); return {f:r.fields, n:r.notLab};}""", RX_TEXT)
+        ok = got["f"] == {} and got["n"] is True
+        fails += not ok
+        print(("PASS" if ok else "FAIL"), "prescription gives no values", json.dumps(got))
         st = await pg.evaluate("""()=>{applyExtractedFields({fields:{bun_pre:'88.2',bun_post:'26.04',creatinine:'9.84'},unitSys:'Conventional (US)'});
               return {diag:document.getElementById('ctx-diag').value, stage:document.getElementById('ctx-stage').value, hd:STATE.isHD,
                       note:!!document.querySelector('#uploadResults .ld-done')};}""")

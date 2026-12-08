@@ -4232,11 +4232,11 @@ var FIELD_PATTERNS = [
   { key:'rbc',           rx:/\brbc\s*(?:count)?\b/i },
   { key:'mcv',           rx:/\bmcv\b/i },
   { key:'rdw',           rx:/\brdw\b/i },
-  { key:'reticulocyte',  rx:/\breticulocyte\b/i },
+  { key:'reticulocyte',  rx:/\breticulocytes?\b/i },
   { key:'ferritin',      rx:/\b(?:serum\s+)?ferritin\b/i },
   { key:'tsat',          rx:/\b(?:transferrin\s+saturation|tsat\b|iron\s+saturation|percent\s+(?:iron\s+)?saturation)\b/i },
-  { key:'wbc',           rx:/\b(?:wbc\s*(?:count)?|white\s+(?:blood\s+)?(?:cell|blood)\s*(?:count)?|leucocyte\s*(?:count)?|leukocyte\s*(?:count)?)\b/i },
-  { key:'platelets',     rx:/\b(?:platelet\s*(?:count)?|plt\b|thrombocyte\s*(?:count)?)\b/i },
+  { key:'wbc',           rx:/\b(?:wbc\s*(?:count)?|white\s+(?:blood\s+)?(?:cell|blood)\s*(?:count)?|leucocytes?\s*(?:count)?|leukocytes?\s*(?:count)?)\b/i },
+  { key:'platelets',     rx:/\b(?:platelets?\s*(?:count)?|plt\b|thrombocytes?\s*(?:count)?)\b/i },
   { key:'sodium',        rx:/\b(?:sodium|na\+?)\b/i },
   { key:'potassium',     rx:/\bpotassium\b/i,                                         cvU:/m[Ee]q\/[Ll]/ },
   { key:'bicarb',        rx:/\b(?:bicarbonate|hco3?|total\s+co2|co2\s+(?:total|content))\b/i, cvU:/m[Ee]q\/[Ll]/ },
@@ -4406,7 +4406,7 @@ function parseLabText(rawText) {
      the flag, not a value, because actual lab values are followed by units. */
   text = text.replace(/\b(14|77)\b(?=\s+\d)/g, '');
 
-  var fields = {};
+  var fields = {}, unitOK = {};
   var siVotes = 0, cvVotes = 0;
 
   FIELD_PATTERNS.forEach(function(rule) {
@@ -4437,7 +4437,7 @@ function parseLabText(rawText) {
         .replace(/[>≥<≤]\s*\/?\s*=?\s*\d[\d.]*/g, ''); // strip >/=N thresholds
       var cvRx = new RegExp('(\\d+\\.?\\d*)\\s*(?:' + rule.cvU.source + ')', 'i');
       var cvM = cvSearch.match(cvRx);
-      if (cvM) { val = cvM[1]; cvVotes++; }
+      if (cvM) { val = cvM[1]; cvVotes++; if (cvM.index < 40) unitOK[rule.key] = 1; }
     }
 
     /* 2nd choice: first plausible number (used for fields with no separate
@@ -4448,7 +4448,7 @@ function parseLabText(rawText) {
       if (numM) {
         val = numM[1];
         var afterNum = after.substring(numM.index + numM[0].length, numM.index + numM[0].length + 25);
-        if (rule.siU && rule.siU.test(afterNum)) siVotes++;
+        if (rule.siU && rule.siU.test(afterNum)) { siVotes++; unitOK[rule.key] = 1; }
       }
     }
 
@@ -4500,7 +4500,7 @@ function parseLabText(rawText) {
      as Conventional. Only fall back to SI if no conventional matches at all. */
   var unitSys = cvVotes > 0 ? 'Conventional (US)' : (siVotes > 0 ? 'SI' : null);
 
-  var ptInfo = extractPDFPatientInfo(text), rp = null;
+  var ptInfo = extractPDFPatientInfo(text), rp = null, notLab = false;
 
   /* Row-based reading (Nov 22 2026): when the PDF's rows could be rebuilt and they yield
      at least 3 results, those results replace the label-window guesses above, which pick
@@ -4516,10 +4516,19 @@ function parseLabText(rawText) {
       if (rowF.bun_pre && rowF.bun_post && rowF.bun == null) rowF.bun = rowF.bun_pre;
       fields = rowF; unitSys = 'Conventional (US)';
     } else {
+      /* Fewer than 3 results on the rebuilt rows. A prescription, referral or clinic note names
+         tests ("TEST REQUEST: FBS, BUN, CREA") and doses ("10 mg", "#100") without results, and the
+         label-window guesses then turn doses into lab values (seen on real files, Dec 8 2026).
+         Such a document gives no values at all. Otherwise keep only a guess that sits right before
+         its own unit ("0.70 mg/dL"), and let the rows' own readings win. */
+      var rxLike = (text.match(/\b(?:tablets?|capsules?|sachets?|caplets?)\b/gi) || []).length >= 3 ||
+                   (text.match(/\bsig\s*[:.]/gi) || []).length >= 2;
       Object.keys(fields).forEach(function(k){
         var lim = _ROW_RANGE[k], v = parseFloat(fields[k]);
-        if (lim && !(v >= lim[0] * 0.5 && v <= lim[1] * 10)) delete fields[k];
+        if (rxLike || !unitOK[k] || (lim && !(v >= lim[0] * 0.5 && v <= lim[1] * 10))) delete fields[k];
       });
+      if (!rxLike) Object.keys(rowF).forEach(function(k){ fields[k] = rowF[k]; });
+      if (rxLike) notLab = true;
     }
     rp = _rowPatientInfo(rawText.rows);
     ['date','age','sex'].forEach(function(k){ if (rp[k]) ptInfo[k] = rp[k]; });
@@ -4527,7 +4536,7 @@ function parseLabText(rawText) {
     else if (rp.name && !ptInfo.name) ptInfo.name = rp.name;
   }
   if (ptInfo.name) ptInfo.name = ptInfo.name.replace(/\s+(?:age|sex|dob|gender)\S*$/i, '').trim();   /* OCR: "Age/Sex" read as part of the name */
-  var out = { fields: fields, unitSys: unitSys, name: ptInfo.name, date: ptInfo.date, sex: ptInfo.sex, age: ptInfo.age };
+  var out = { fields: fields, unitSys: unitSys, name: ptInfo.name, date: ptInfo.date, sex: ptInfo.sex, age: ptInfo.age, notLab: notLab };
   return _ldApply(out, text, rp && rp.dateRow);
 }
 
@@ -4563,7 +4572,7 @@ function applyExtractedFields(parsed) {
   var count = Object.keys(fields).length;
 
   if (count === 0) {
-    showUploadStatus('error', _lastOCR ? '⚠️ No lab values could be read from this scan or photo. Try a sharper, well-lit, straight photo of the printed report, or enter the values by hand.' : '⚠️ No recognizable lab values were found in this file. Check that it is a lab result, or enter the values by hand.');
+    showUploadStatus('error', parsed.notLab ? '⚠️ This file looks like a prescription, referral or clinic note, not a lab result: it names tests and doses but gives no results. Upload the laboratory report itself, or enter the values by hand.' : _lastOCR ? '⚠️ No lab values could be read from this scan or photo. Try a sharper, well-lit, straight photo of the printed report, or enter the values by hand.' : '⚠️ No recognizable lab values were found in this file. Check that it is a lab result, or enter the values by hand.');
     return;
   }
 
@@ -5106,12 +5115,16 @@ function _rowTokens(s) {
   while ((m = rx.exec(s)) !== null) {
     var end = m.index + m[0].length, after = s.substring(end, end + 16);
     var isRange = /^\s*(?:-|–|—|‒|−|~|to\b)\s*\d/.test(after) || /\d\s*(?:-|–|—|‒|−|~)\s*$/.test(s.substring(Math.max(0, m.index - 4), m.index + m[1].length));
-    out.push({ v: parseFloat(m[3]), raw: m[3], unit: after, thresh: !!m[2], range: isRange, pos: m.index });
+    /* "14 Jul 2026" or "Jul 14, 2026" in a remark is a date, never a result. */
+    var MON = /(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?/i;
+    var isDate = new RegExp('^\\s*' + MON.source + '(?![a-z])', 'i').test(after) ||
+                 new RegExp('\\b' + MON.source + '\\s*$', 'i').test(s.substring(Math.max(0, m.index - 10), m.index + m[1].length));
+    out.push({ v: parseFloat(m[3]), raw: m[3], unit: after, thresh: !!m[2], range: isRange, date: isDate, pos: m.index });
   }
   return out;
 }
 function _rowLabelSplit(text) {
-  var m = /(^|[\s:=|])[<>≤≥]?\d+(?:\.\d+)?(?=$|[\s%a-zA-Zµ\/x×*^)|,])/.exec(text);
+  var m = /(^|[\s:=|])[<>≤≥]?\d+(?:\.\d+)?(?=$|[\s%a-zA-Zµ\/x×*^)|,]|\s*[-–~]\s*\d)/.exec(text);
   return m ? m.index + m[1].length : text.length;
 }
 /* Conventional = SI × factor, for the results that labs print in both units. */
@@ -5151,6 +5164,8 @@ function _rowDecimalFix(key, tk) {
   var asIs = _rowNorm(key, tk.v, tk.unit);
   if (tk.raw.charAt(0) !== '0' && asIs >= lim[0] && asIs <= lim[1]) return tk;
   var sc = _rowScales(tk, true).slice(1);
+  /* A leading zero means the point came right after it: "080" is 0.80, never 8.0. */
+  if (tk.raw.charAt(0) === '0') sc = sc.filter(function(x){ return x.d === tk.raw.length - 1; });
   for (var i = 0; i < sc.length; i++) {
     var v = _rowNorm(key, sc[i].v, tk.unit);
     if (v >= lim[0] && v <= lim[1]) {
@@ -5165,7 +5180,8 @@ function parseLabRows(rows) {
   var UR_ROW = /^(?:urine\s+)?(?:rbc|red\s+(?:blood\s+)?cells?)\b/i, UW_ROW = /^(?:urine\s+)?(?:wbc|pus\s+cells?|white\s+(?:blood\s+)?cells?)\b/i;
   rows.forEach(function(r){
     if (r.page !== lastPage) { urineSec = false; lastPage = r.page; }
-    var text = r.text;
+    /* Some labs print an item code before each test ("028000602 | Potassium (K) | 3.9"). */
+    var text = r.text.replace(/^[\s|"'“”‘’(\[]*\d{6,}[)\]"'”’]*\s*(?:\|\s*)?/, '');
     if (/urinalysis|clinical\s+microscopy|routine\s+urine|urine\s+(?:exam|analysis|microscopy)|microscopic\s+exam/i.test(text)) urineSec = true;
     else if (/^(?:[|\s]*)(?:hematology|clinical\s+chemistry|blood\s+chemistry|chemistry|serology|immunology|lipid\s+profile|complete\s+blood\s+count)\b/i.test(text)) urineSec = false;
     var cut = _rowLabelSplit(text);
@@ -5200,7 +5216,9 @@ function parseLabRows(rows) {
       if ((key === 'rbc' || key === 'wbc' || key === 'platelets') && /width|distribution|morpholog|volume|indices/i.test(label)) return;
       if (!_ROW_OK_PREFIX.test(label.substring(0, lm.index))) return;
       if (key !== 'uacr' && key !== 'upcr' && !((key === 'mcv' || key === 'rdw') && _ROW_ALIAS[key].test(label)) && _ROW_EXCLUDE.test(label)) return;
-      var toks = _rowTokens(rest).filter(function(tk, i){ return !tk.range && (!tk.thresh || i === 0); });
+      /* A test listed with no result yet ("Uric acid: Not yet measured") has nothing to read on this row. */
+      if (/^[\s|:\-]*(?:not\s+(?:yet\s+)?(?:measured|done|available|tested|performed)|pending|to\s+follow|n\/a\b)/i.test(label.substring(lm.index + lm[0].length) + ' ' + rest)) return;
+      var toks = _rowTokens(rest).filter(function(tk, i){ return !tk.range && !tk.date && (!tk.thresh || i === 0); });
       if (!toks.length) return;
       var lim0 = _ROW_RANGE[key];
       /* Dual-unit rows (traditional and SI results side by side, units only in the reference
@@ -5228,6 +5246,8 @@ function parseLabRows(rows) {
         if (v >= lim[0] && v <= lim[1]) { fields[key] = v === order[i].v ? String(parseFloat(order[i].raw)) : _rowFmt(v); break; }
       }
       };
+      /* "070" on a scan is 0.70 with its point lost: no result is printed with a leading zero. */
+      if (r.ocr) toks = toks.map(function(tk){ return /^0\d+$/.test(tk.raw) ? _rowDecimalFix(key, tk) : tk; });
       tryRead(toks);
       if (fields[key] == null && r.ocr) tryRead(toks.map(function(tk){ return _rowDecimalFix(key, tk); }));
     });
