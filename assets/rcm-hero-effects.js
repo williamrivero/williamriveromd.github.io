@@ -19,7 +19,7 @@
     ['.pl-hero', '.pl-visual'],
     ['.msl-hero', '.msl-visual'], ['.er-hero', '.er-visual'],
     ['.jl-hero', '.jl-visual'],
-    ['.ul-hero', '.ul-visual'],
+    ['.ul-hero', '.ul-visual'], ['.lil-hero', '.lil-visual'],
     ['.wl-hero', '.wl-visual']
   ];
   configurations.forEach(([selector, visualSelector]) => {

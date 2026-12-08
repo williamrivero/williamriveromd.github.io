@@ -2208,3 +2208,13 @@ triggers, references and links into the existing site. Source and maintenance:
 do not edit generated pages. Choices stay in page memory, with no score or
 submission. Preserve native details reading without JavaScript, printable
 explanations, the shared Appearance controls and canonical Care Loop identity.
+
+## Lab Interpreter (`/guides/lab-interpreter-guide`, Dec 8 2026)
+
+Hand-edited tool page (all JS inline). Reads typed values, text PDFs, scanned PDFs and photos (on-device Tesseract from
+`/assets/vendor/tesseract-6.0.1`, pdf.js 4.10.38 self-hosted, jsPDF vendored in `/assets/vendor/jspdf-2.5.1`); photos are
+retried at 90/270/180 degrees when fewer than 3 values are found. The tool section sits first in `<main>`. The hero is the
+RCM landing composition (`tools/lab_interpreter/landing_composition.py`, LIL-COMPOSITION markers; `--check`): panel reel,
+"report decoder" right panel whose badges come from the tool's own `interpKey()` / `calcDerived()` on `SAMPLE_DATA`, count
+tiles and scenarios; assets `assets/lab-interpreter-landing.css|js` (also hold the tool's two-column input grid and dark-mode
+label fixes). Re-run the script after editing those assets, the hero meta or `SAMPLE_DATA`.
