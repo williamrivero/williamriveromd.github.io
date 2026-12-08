@@ -110,16 +110,41 @@ def builder():
                 ('My dry weight', 'dry'), ('Most I may gain between sessions', 'gain'), ('Most I may gain over the weekend', 'wkend'),
                 ('My daily fluid limit', 'fluid'), ('My protein goal (grams a day)', 'prot'), ('My binder: name, dose, with which meals', 'bind')])
             + '</table>')
-    page3 = (sec(5, 'Your <em>weekly rhythm</em>', week, 'teal', divider=False)
+    page3 = (sec(6, 'Your <em>weekly rhythm</em>', week, 'teal', divider=False)
              + two(star, pd)
-             + sec(6, 'My <em>numbers</em>', plan, 'green')
+             + sec(7, 'My <em>numbers</em>', plan, 'green')
              + box('red', 'Get help now', '<b>Breathless lying flat</b> or at rest, <b>chest pain</b>, a <b>slow or irregular heartbeat</b>, or <b>sudden weakness</b> of the arms or legs, especially after a weekend or a feast.'))
     def alg(name, alt, h_mm):
         return ('<figure style="margin:2mm 0 1mm"><img src="../images/dialysis-not-a-free-pass-alg-%s.svg" alt="%s" '
                 'style="display:block;width:174mm;height:%smm;margin:0 auto"></figure>' % (name, alt, h_mm))
-    page4 = (sec(7, 'Before a <em>fiesta</em> or family party', alg('fiesta-day', 'Flowchart: plan a party around your dialysis week.', 162), 'amber', divider=False))
-    page5 = (sec(8, 'Your <em>morning weight</em> check', alg('morning-weight', 'Flowchart: your morning weight check and when to get help.', 143), 'teal', divider=False))
-    pages = [('Why It Feels Like Freedom', page1), ('More Protein, Better Choices', page2), ('Your Weekly Rhythm', page3),
+    page4 = (sec(9, 'Before a <em>fiesta</em> or family party', alg('fiesta-day', 'Flowchart: plan a party around your dialysis week.', 162), 'amber', divider=False))
+    page5 = (sec(10, 'Your <em>morning weight</em> check', alg('morning-weight', 'Flowchart: your morning weight check and when to get help.', 143), 'teal', divider=False))
+    def pic(stem, alt, cap, w_mm):
+        return ('<figure style="margin:0;text-align:center"><img src="../images/handouts/print/dialysis-not-a-free-pass-%s.jpg" alt="%s" '
+                'style="display:block;width:%smm;height:auto;margin:0 auto;border-radius:2mm"><figcaption class="nh-small" '
+                'style="margin:1mm 2mm 0;text-align:left">%s</figcaption></figure>' % (stem, alt, w_mm, cap))
+    def grid(*cells):
+        return ('<table style="width:100%%;border-collapse:collapse;margin:1mm 0"><tr>%s</tr></table>'
+                % ''.join('<td style="width:50%%;vertical-align:top;padding:0 1.5mm 2mm">%s</td>' % c for c in cells))
+    pics1 = sec(5, 'What builds up, <em>in pictures</em>',
+                grid(pic('pt-water', 'Water and salt: salt makes you thirsty; everything wet counts as fluid; weigh every morning.',
+                         '<b>Water and salt.</b> About 8 g of salt holds about 1 liter of water. Cut the salt first; weigh every morning.', 82),
+                     pic('pt-potassium', 'Potassium: higher-potassium foods beside usually lower ones.',
+                         '<b>Potassium.</b> You cannot feel it rising. Choose the lower-potassium side, most of all over the weekend.', 82))
+                + grid(pic('pt-phosphorus', 'Phosphorus: hidden in processed meat, instant noodles and dark softdrinks.',
+                           '<b>Phosphorus.</b> Slow damage to bones and blood vessels. Fresh food over processed; binder with each meal.', 82),
+                       pic('pt-protein', 'More protein, not less: an egg and a palm-sized piece of fish or chicken.',
+                           '<b>Protein.</b> About 1.0 to 1.2 g per kg a day: about 60 to 72 g for a 60 kg adult.', 82)), 'teal', divider=False)
+    pics2 = sec(8, 'Swaps and your week, <em>in pictures</em>',
+                grid(pic('pt-swaps', 'Fiesta swaps: lechon, sabaw, buko juice and softdrinks, each with a better way.',
+                         '<b>Fiesta swaps.</b> Keep the party; change the portion, the sauce and the drink.', 82),
+                     pic('pt-week', 'Your weekly rhythm on a Monday-Wednesday-Friday schedule.',
+                         '<b>Your week.</b> Plan special meals after an early-week session; the long gap is the strictest stretch.', 82))
+                + pic('overview', 'Overview poster: the whole guide on one page.',
+                      '<b>The whole guide on one page.</b> Why appetite returns, what builds up, why the weekend is riskiest, and why protein goes up.', 150),
+                'amber', divider=False)
+    pages = [('Why It Feels Like Freedom', page1), ('More Protein, Better Choices', page2), ('What Builds Up, in Pictures', pics1),
+             ('Your Weekly Rhythm', page3), ('Swaps and Your Week, in Pictures', pics2),
              ('Before a Fiesta', page4), ('Your Morning Weight Check', page5)]
     return m, pages, refs('IKIZLER', 'FP_FOLEY11', 'FP_KZ09', 'FP_IKIZLER94', 'FP_CARRERO18', 'FP_KZ10', 'FP_SZETO05', 'FP_NETO03')
 
