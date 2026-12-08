@@ -177,7 +177,7 @@ const first=document.querySelector('#rcm-depth>.chapter'),button=hero.querySelec
 @media(prefers-reduced-motion:reduce){#rcm-depth .encounter img,#rcm-depth .encounter:before{animation:none!important}}
 </style>
 <template id="deep-encounter-scenes">
-<section class="encounter deep-one" aria-label="First deep-ocean encounter"><div><div class="depth-line">BELOW THE SURFACE</div><h2>Small movements.<br><em>Extraordinary complexity.</em></h2><p>A shimmering visitor introduces the next layer of the library. Follow your curiosity from what you can see to how it works.</p><a class="go" href="/guides/kidney-physiology" rel="noopener">Explore kidney physiology ↗</a></div><div class="creature-stage"></div></section>
+<section class="encounter deep-one" aria-label="First deep-ocean encounter"><div><div class="depth-line">BELOW THE SURFACE</div><h2>Small processes.<br><em>Extraordinary balance.</em></h2><p>Your kidneys filter blood, regulate fluid and electrolytes, and maintain acid–base balance. Explore how these connected processes work—from the whole kidney to the cells of each nephron.</p><a class="go" href="/guides/kidney-physiology" rel="noopener">Explore kidney physiology ↗</a></div><div class="creature-stage"></div></section>
 <section class="encounter deep-two" aria-label="Second deep-ocean encounter"><div class="creature-stage"></div><div><div class="depth-line">INTO THE BLUE</div><h2>Hidden work.<br><em>Essential balance.</em></h2><p>The ocean gives this journey its imagery. The kidneys give it its purpose: understanding filtration, fluid balance, and the regulation of blood pressure.</p><a class="go" href="/guides/" rel="noopener">Find an explanation ↗</a></div></section>
 <section class="encounter deep-three" aria-label="Third deep-ocean encounter"><div><div class="depth-line">FARTHER INTO THE DEEP</div><h2>There is always<br><em>more to discover.</em></h2><p>New forms emerge as the water darkens. Keep exploring, one question and one connection at a time.</p><a class="go" href="/academy/" rel="noopener">Continue learning ↗</a></div><div class="creature-stage"></div></section>
 </template>
@@ -519,7 +519,7 @@ function sync(){layers.forEach(layer=>layer.dataset.active=String(layer.dataset.
 <script>
 (()=>{document.querySelectorAll('#rcm-depth .encounter .creature-stage,#rcm-depth .ambient-lace,#jelly-journey .sea-snake').forEach((el,i)=>{const css=getComputedStyle(el);el.style.setProperty('--depth-scale',css.scale==='none'?'1':css.scale.split(' ')[0]);el.style.setProperty('--depth-opacity',css.opacity);el.style.animationName=css.animationName+',creature-distance';el.style.animationDuration=css.animationDuration+','+(24+i%4*5)+'s';el.style.animationTimingFunction=css.animationTimingFunction+',ease-in-out';el.style.animationIterationCount='infinite';el.style.animationDelay=css.animationDelay+','+(-i*6)+'s';});})();
 </script>
-<section class="ocean-proof"><!-- HOME-PROOF-START -->
+<section class="ocean-proof"><p class="hp-head">KNOWLEDGE, CONNECTED</p><h2 class="ocean-proof-title">Depth you can trust.<br><span>Free for everyone.</span></h2><!-- HOME-PROOF-START -->
 <style id="home-proof-css">
 .hp{grid-column:1/-1;margin-top:8px}
 .hp-head{font-size:12px;font-weight:700;letter-spacing:.18em;color:#1A6B72;margin:0 0 16px}
@@ -574,7 +574,7 @@ function sync(){layers.forEach(layer=>layer.dataset.active=String(layer.dataset.
   });
 })();
 </script>
-<!-- HOME-PROOF-END --></section><footer class="ocean-legal"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" width="240" height="44" alt="Renal Care Matters"><p>This library is for education and does not replace professional medical advice. Consult your own clinician about your care.</p><nav aria-label="Site information"><a href="/about">About</a><a href="/why-free">Why it’s free</a><a href="/review">Feedback</a><a href="/terms">Terms of use</a><a href="/updates">What’s new</a></nav><p>© 2026 Renal Care Matters</p></footer></main><style id="ocean-production-css">
+<!-- HOME-PROOF-END --></section><footer class="ocean-legal"><div class="ocean-footer-top"><div><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" width="240" height="44" alt="Renal Care Matters"><p>This library is for education and does not replace professional medical advice. Consult your own clinician about your care.</p></div><nav aria-label="Site information"><a href="/about">About</a><a href="/why-free">Why it’s free</a><a href="/review">Feedback</a><a href="/terms">Terms of use</a><a href="/updates">What’s new</a></nav></div><div class="ocean-footer-bottom"><span>© 2026 Renal Care Matters</span><span>Less uncertainty. More understanding.</span></div></footer></main><style id="ocean-production-css">
 html body .rcm-dock{background:transparent;border-top:0}
 @property --light-reveal{syntax:"<number>";inherits:true;initial-value:0}
 #jelly-journey .continuous-sea{transition:--light-reveal 3s ease-in-out}
@@ -587,4 +587,21 @@ html{scroll-behavior:smooth}body{margin:0;background:#071e28;color:#ecf4f1;font-
 @media(max-width:640px){#iceberg-library header.site-header{padding:16px 5%}.ocean-proof,.ocean-legal{padding:32px 6%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
+<style id="ocean-footer-theme">.ocean-proof,.ocean-legal{box-sizing:border-box;position:relative;padding:64px 7%;background:#061d29;color:#e7f3f1;font-family:Manrope,Arial,sans-serif;overflow:hidden}
+.ocean-proof{background:radial-gradient(ellipse at 92% 5%,#174f592e,transparent 55%),linear-gradient(#081f2c,#061d29)}
+.ocean-proof:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(116deg,transparent 55%,#abe9e906 62%,transparent 68%,#a2c8ef05 77%,transparent 82%)}
+.ocean-proof .hp{position:relative;margin:0}.ocean-proof .hp-head{font-size:11px;font-weight:500;letter-spacing:.22em;color:#8ebdbf;margin:0 0 20px}
+.ocean-proof .ocean-proof-title{font-size:clamp(28px,3.4vw,42px);font-weight:500;line-height:1.2;letter-spacing:-1.3px;margin:0 0 40px;color:#e6f0ef}.ocean-proof-title span{color:#a7d7d1}
+.ocean-proof .hp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:transparent;border:0;border-radius:0;overflow:visible;border-top:1px solid #95ccc32b;border-bottom:1px solid #95ccc32b}
+.ocean-proof .hp-grid:has(#hp-rating:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}
+.ocean-proof .hp-cell{position:relative;background:transparent;padding:28px 22px 30px;border-right:1px solid #95ccc31c}.ocean-proof .hp-cell:first-child{padding-left:0}.ocean-proof .hp-cell:last-child{border-right:0}.ocean-proof .hp-cell[hidden]{display:none}
+.ocean-proof .hp-num{font:500 clamp(30px,3.5vw,44px)/1.1 Manrope,Arial,sans-serif;letter-spacing:-1.8px;color:#b3e4dc;white-space:nowrap}.ocean-proof .hp-label{font-size:14px;font-weight:500;line-height:1.5;color:#e1eeec;margin-top:14px}.ocean-proof .hp-sub{font-size:12px;line-height:1.7;color:#94b0b8;margin-top:7px}
+.ocean-proof .hp-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px;padding-top:28px;margin:0}.ocean-proof .hp-apps{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:12px;color:#99b8bd}.ocean-proof .hp-apps>span{margin-right:8px}
+.ocean-proof .hp-apps a{display:inline-flex;gap:7px;align-items:center;padding:10px 14px;border:1px solid #a4d4ce35;border-radius:6px;background:#b0e2dc05;text-decoration:none;color:#d9eeea;font-size:13px;font-weight:500}.ocean-proof .hp-apps small{font-size:11px;color:#91b3ba}.ocean-proof .hp-apps a:hover{background:#b0e2dc12;border-color:#a4d4ce88}.ocean-proof .hp-free{font-size:11px;font-weight:400;letter-spacing:.05em;color:#d3bd87}
+.ocean-legal{padding-top:44px;padding-bottom:26px;background:#051923;border-top:1px solid #9ac9c21c}.ocean-footer-top{display:grid;grid-template-columns:1.2fr 1fr;gap:80px;align-items:start}.ocean-legal img{width:220px;height:auto;display:block;margin-bottom:20px}.ocean-legal p{max-width:490px;font-size:12px;line-height:1.8;color:#8facb5;margin:0}.ocean-legal nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;padding-top:7px}.ocean-legal nav a{color:#c4dcd9;font-size:13px;text-decoration:none}.ocean-legal nav a:hover{color:#edcb79}.ocean-footer-bottom{margin-top:36px;padding-top:20px;border-top:1px solid #9ac9c21c;display:flex;justify-content:space-between;gap:20px}.ocean-footer-bottom span{color:#72959f;font-size:11px;letter-spacing:.03em}
+@media(max-width:700px){.ocean-proof,.ocean-legal{padding:40px 7%}.ocean-proof .hp-grid,.ocean-proof .hp-grid:has(#hp-rating:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}.ocean-proof .hp-cell{padding:24px 15px!important;border-bottom:1px solid #95ccc31c}.ocean-proof .hp-cell:nth-child(odd){padding-left:0!important}.ocean-proof .hp-cell:nth-child(even){border-right:0}.ocean-proof .hp-cell:last-child{border-bottom:0}.ocean-proof .hp-num{font-size:32px}.ocean-proof .hp-label{font-size:13px}.ocean-proof .hp-apps>span{width:100%}.ocean-footer-top{grid-template-columns:1fr;gap:28px}.ocean-footer-bottom{flex-direction:column;gap:10px}.ocean-proof .ocean-proof-title{font-size:30px;margin-bottom:28px}}
+
+.ocean-proof .hp .hp-head{display:none}
+.ocean-proof .hp-grid:has(#hp-certs:not([hidden])):has(#hp-rating:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.ocean-proof .hp-grid:has(#hp-certs:not([hidden])):has(#hp-rating:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 </body></html>
