@@ -298,6 +298,7 @@ def main() -> int:
     if args.dry_run:
         return 0
 
+    write_section_sitemaps(xml_text)
     old = SITEMAP_PATH.read_text(encoding="utf-8") if SITEMAP_PATH.exists() else ""
     if old == xml_text:
         print("sitemap.xml unchanged.")
@@ -305,6 +306,38 @@ def main() -> int:
     SITEMAP_PATH.write_text(xml_text, encoding="utf-8")
     print(f"Wrote {SITEMAP_PATH.relative_to(REPO_ROOT)}")
     return 0
+
+
+# Per-section copies of the same entries (Dec 8 2026). sitemap.xml stays the full list; submitting
+# these extra files in Search Console shows how many pages of EACH section Google has indexed.
+SECTION_DIR = REPO_ROOT / "sitemaps"
+SECTIONS = (("guides", "/guides/"), ("academy", "/academy/"), ("supplements", "/drugs/supplements/"),
+            ("drugs", "/drugs/"))
+
+
+def section_of(loc: str) -> str:
+    path = loc[len(SITE):]
+    for name, prefix in SECTIONS:
+        if path.startswith(prefix):
+            return name
+    return "other"
+
+
+def write_section_sitemaps(xml_text: str) -> None:
+    entries = re.findall(r"  <url>\n.*?\n  </url>", xml_text, re.S)
+    groups: dict[str, list[str]] = {}
+    for e in entries:
+        loc = re.search(r"<loc>(.*?)</loc>", e).group(1)
+        groups.setdefault(section_of(loc), []).append(e)
+    SECTION_DIR.mkdir(exist_ok=True)
+    for name in [n for n, _ in SECTIONS] + ["other"]:
+        body = "\n".join(['<?xml version="1.0" encoding="UTF-8"?>',
+                          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+                          *groups.get(name, []), "</urlset>"]) + "\n"
+        out = SECTION_DIR / f"{name}.xml"
+        if not out.exists() or out.read_text(encoding="utf-8") != body:
+            out.write_text(body, encoding="utf-8")
+            print(f"Wrote sitemaps/{name}.xml ({len(groups.get(name, []))} URLs)")
 
 
 if __name__ == "__main__":

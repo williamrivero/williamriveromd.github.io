@@ -133,6 +133,7 @@ python3 generate_home_stats.py            # homepage "By the numbers" strip (ref
 python3 generate_home_stats.py --check    # exit 1 if stale
 python3 generate_sitemap.py               # regenerate sitemap.xml from files on disk
 python3 generate_sitemap.py --dry-run     # preview added/removed URLs without writing
+                                          # also writes sitemaps/{guides,academy,drugs,supplements,other}.xml: per-section copies for Search Console (Dec 8 2026)
 python3 patch_modified_floor.py           # raise article:modified_time / JSON-LD dateModified to the publish date where older (search engines; --check)
 
 python3 patch_canonical_clean_urls.py     # canonical / og:url / JSON-LD → extensionless URLs (Cloudflare 308s .html); see Deployment
