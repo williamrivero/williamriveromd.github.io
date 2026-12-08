@@ -148,7 +148,7 @@ def head(m):
 <link rel="stylesheet" href="_companion-new.css">
 </head>
 <body class="nh">
-'''.format(t=H.escape(m['title']), d=H.escape(m['subject']), k=H.escape(m['keywords']), iso=REVIEWED_ISO)
+'''.format(t=H.escape(m['title']), d=H.escape(m['subject']), k=H.escape(m['keywords']), iso=m.get('reviewed_iso', REVIEWED_ISO))
 
 
 def strip(m):
@@ -181,7 +181,7 @@ def footer(m, i, n):
     return ('<div class="doc-ftr"><table><tr><td><strong>For educational use only.</strong> %s '
             'Last reviewed: %s.</td><td><a class="url" href="%s">renalcarematters.com</a><br>Page %d of %d</td></tr></table></div>'
             % (m.get('disclaimer', 'This handout does not replace individualized advice from your own doctor or care team.'),
-               REVIEWED, g, i, n))
+               m.get('reviewed', REVIEWED), g, i, n))
 
 
 def links_block(m, refs, titles):
@@ -208,7 +208,7 @@ def links_block(m, refs, titles):
         rows.append('<div class="rcm-line"><b>In this handout:</b> ' + ' · '.join(
             '<a href="#p%d">%d. %s</a>' % (j, j, H.escape(t)) for j, t in pairs) + '</div>')
     rows.append('<div class="rcm-reviewed">Last reviewed: %s · Free to print for personal and clinic use · '
-                '<a href="%s/terms">Terms of use</a></div>' % (REVIEWED, SITE))
+                '<a href="%s/terms">Terms of use</a></div>' % (m.get('reviewed', REVIEWED), SITE))
     refs_html = ''
     if refs:
         refs_html = ('<div class="rcm-refs"><div class="rcm-refs-h">References (APA 7)</div><ol>'
