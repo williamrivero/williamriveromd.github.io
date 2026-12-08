@@ -107,6 +107,9 @@ html[data-theme~="dark"] .atl-sec>*{--c:var(--cd)}  /* on the children: the card
 .atl-find{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin:0 0 38px}
 .atl-find p{margin:0 0 12px;color:var(--text-mid);font-size:15px}
 .atl-q{display:flex;align-items:center;gap:10px;border:2px solid var(--border);border-radius:14px;padding:0 14px;background:var(--bg)}
+.atl-q{position:sticky;top:66px;z-index:5;box-shadow:0 0 0 10px var(--card)}
+@media (max-width:600px){.atl-q{position:static;box-shadow:none}}
+@media print{.atl-q{position:static;box-shadow:none}}
 .atl-q:focus-within{border-color:#7c3aed}
 .atl-q svg{width:20px;height:20px;flex:none;color:var(--muted)}
 .atl-q input{flex:1;min-width:0;border:0;background:transparent;font:500 16px/1 Manrope,system-ui,sans-serif;color:var(--text);padding:14px 0;outline:none}

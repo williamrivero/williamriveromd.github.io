@@ -218,7 +218,8 @@ CSS = r"""<style id="jc-landing-css">
 .jcl-side{flex:1 1 280px;max-width:320px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .jcl-main{flex:999 1 560px;min-width:0}
 .jcl-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.jcl-filter{position:relative}
+.jcl-filter{position:sticky;top:56px;z-index:5;background:var(--bg);padding:10px 0;margin:-10px 0}
+.jcl-side{align-self:stretch}
 .jcl-filter svg{position:absolute;left:14px;top:14px;color:var(--muted);pointer-events:none}
 .jcl-filter input{width:100%;box-sizing:border-box;height:48px;padding:0 14px 0 44px;border:1px solid #cfd6e1;border-radius:14px;background:var(--card);color:var(--text);font:500 16px/1 Manrope,system-ui,sans-serif}
 .jcl-filter input::placeholder{color:var(--muted);opacity:1}
@@ -272,6 +273,8 @@ CSS = r"""<style id="jc-landing-css">
 .jcl:not(.is-filt) .jcl-month[data-only-feat] .jcl-mh{display:none}
 @media screen{.jcl .is-out{display:none!important}}
 html[data-theme~="dark"] .jcl-box,html[data-theme~="dark"] .jcl .jc-item,html[data-theme~="dark"] .jcl-mh,html[data-theme~="dark"] .jcl .jc-item img.thumb{border-color:var(--border)}
+@media (max-width:600px){.jcl-filter{position:relative;margin:0;padding:0}}
+@media print{.jcl-filter{position:static}}
 html[data-theme~="dark"] .jcl-filter input,html[data-theme~="dark"] .jcl-empty{border-color:#40506b}
 html[data-theme~="dark"] .jcl .jcl-title{color:#fff}
 html[data-theme~="dark"] .jcl .jc-cat,html[data-theme~="dark"] .jcl-bh{color:#c9b6f2}

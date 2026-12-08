@@ -6011,6 +6011,7 @@ Search by brand, generic, class, indication, manufacturer or registration number
   </div>
 </section>
 <main class="container dd-wide" id="dd-index" data-src="/drugs/search-index.json" data-extra="/drugs/search-extra.json"{' data-supp="/drugs/supplements/search-index.json"' if supp_n else ''}>
+<style id="dd-sticky-search">#dd-index>.dd-search,#ds-index>.dd-search{position:sticky;top:56px;z-index:30;background:var(--bg);padding:10px 0;margin-top:-10px}@media (max-width:600px){#dd-index>.dd-search,#ds-index>.dd-search{position:static;padding:0;margin-top:0}}@media print{#dd-index>.dd-search,#ds-index>.dd-search{position:static}}</style>
 <div class="dd-favs no-print" id="dd-favs" hidden><span class="dd-ix-ql">★ Favorites</span><div class="dd-ix-qchips" id="dd-favlist"></div></div>
 <div class="dd-search" role="search">
 <label class="dd-hidden" for="dd-sq">Search the drug index</label>

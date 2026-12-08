@@ -318,4 +318,44 @@
   } else if (!fromHash()) render();
   window.addEventListener('hashchange', fromHash);
   window.addEventListener('pageshow', function (e) { if (e.persisted) { favs = new Set(get(FAV, [])); render(); } });
+  /* ── Sticky search (Dec 8 2026, William: "sticky search bar like the Handouts"). The hero search cannot stick (the hero
+     clips its overflow), so once it scrolls away a fixed bar slides in under the top bar with a field mirroring it.
+     Fixed position: nothing in the page moves. Wider than 640 px only, like the Handouts page. */
+  (function () {
+    if (!search) return;
+    var bar = d.createElement('div');
+    bar.className = 'cv-fbar'; bar.setAttribute('role', 'search'); bar.inert = true; bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = '<div class="cv-fbar-in"><label class="cv-fbar-l" for="cv-fq">Search calculators</label>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg>' +
+      '<input id="cv-fq" type="search" autocomplete="off" spellcheck="false" placeholder="' + esc(search.getAttribute('placeholder') || 'Search calculators') + '"></div>';
+    d.body.appendChild(bar);
+    var fq = $('#cv-fq', bar), ftmr;
+    fq.addEventListener('focus', loadIndex);
+    fq.addEventListener('input', function () {
+      search.value = fq.value; var c = $('.cv-clear'); if (c) c.hidden = !fq.value;
+      clearTimeout(ftmr); ftmr = setTimeout(function () { st.q = fq.value; render(); }, 90);
+    });
+    fq.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { fq.value = search.value = ''; st.q = ''; render(); }
+      if (e.key === 'Enter') { e.preventDefault(); fq.blur(); var tb = $('.cv-tb'); tb && tb.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    });
+    search.addEventListener('input', function () { fq.value = search.value; });
+    var clr2 = $('.cv-clear'); if (clr2) clr2.addEventListener('click', function () { fq.value = ''; });
+    var above = false;
+    function sync() {
+      var on = above && !phone.matches;
+      if (H.classList.contains('cv-fbar-on') === on) return;
+      H.classList.toggle('cv-fbar-on', on);
+      bar.inert = !on; bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if (!on && d.activeElement === fq) search.focus({ preventScroll: true });
+    }
+    // A jump (Back, a #link, a long fling) can carry the field from below the screen to above it without ever crossing
+    // the viewport, so check its position once per frame while scrolling instead of waiting for an intersection change.
+    var raf = 0;
+    function check() { raf = 0; var was = above; above = search.getBoundingClientRect().bottom < 56; if (above !== was) fq.value = search.value; sync(); }
+    window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
+    window.addEventListener('resize', function () { if (!raf) raf = requestAnimationFrame(check); });
+    check();
+    if (phone.addEventListener) phone.addEventListener('change', sync);
+  })();
 })();
