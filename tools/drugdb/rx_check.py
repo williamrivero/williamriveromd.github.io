@@ -487,6 +487,7 @@ def page(data):
 
 <section class="rxc-out" id="rxc-out" aria-live="polite" aria-label="Rx Check result"><p class="rxc-empty">Add kidney function and at least one drug to see the check.</p></section>
 <p class="rxc-actions no-print"><button type="button" class="rxc-btn" id="rxc-send" aria-expanded="false" aria-controls="rxc-sendbox">Send to Med Scheduler</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-print">Save summary as PDF</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-copy">Copy summary text</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-clear">Clear all</button></p>
+<p class="rxc-report no-print" data-tool="Rx Check" style="margin:6px 0 18px;font-size:14px;line-height:1.5"><span aria-hidden="true">&#9888;&#65039;</span> Result look wrong, or something not working? <a class="rcm-report" href="/review#improve" style="font-weight:700;display:inline!important">Report a bug or problem</a></p>
 <section class="rxc-send no-print" id="rxc-sendbox" aria-labelledby="rxc-send-h" hidden></section>
 
 <details class="rxc-limits" id="rxc-limits">
@@ -542,7 +543,7 @@ def page(data):
 <p><strong>About this tool.</strong> Built in clinical practice and shared free by Renal Care Matters. For health professionals: it checks kidney suitability only (kidney dosing, kidney injury warnings, interactions), and the prescriber decides. It supports, and does not replace, the judgment of the prescriber and the full prescribing information. Results are estimates, so check them before acting, and never delay urgent care because of anything shown here.</p>
 <p class="rcm-report-line">Something wrong or not working? <a class="rcm-report" href="/review#improve">Report a bug or problem</a>. Tell us what you entered, what you expected and what happened, and leave out names and other personal details.</p>
 </aside>
-<script defer src="/assets/rcm-tool-report.js?v=1"></script>
+<script defer src="/assets/rcm-tool-report.js?v=2"></script>
 <!-- RCM-TOOL-NOTE-END -->
 </main>
 

@@ -6,13 +6,13 @@
 (function () {
   'use strict';
   function run() {
-    var notes = document.querySelectorAll('.rcm-tool-note');
-    if (!notes.length) return;
+    var links = document.querySelectorAll('a.rcm-report');
+    if (!links.length) return;
     var to = ['admin', 'renalcarematters.com'].join('@');
-    for (var i = 0; i < notes.length; i++) {
-      var n = notes[i], a = n.querySelector('a.rcm-report');
-      if (!a) continue;
-      var tool = n.getAttribute('data-tool') || document.title;
+    var first = document.querySelector('[data-tool]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i], own = a.closest('[data-tool]') || first;
+      var tool = (own && own.getAttribute('data-tool')) || document.title;
       var page = location.origin + location.pathname;
       var ua = navigator.userAgent || '';
       var body = [
