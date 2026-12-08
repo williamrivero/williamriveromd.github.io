@@ -1,0 +1,26 @@
+<template>
+<style>
+@font-face{font-family:Manrope;src:url('assets/fonts/Manrope.ttf')}#root{position:absolute;inset:0;overflow:hidden;background:#041b29;font-family:Manrope;color:#eef6f5}*{box-sizing:border-box}.stage{position:absolute;inset:0}.art{position:absolute;inset:0;overflow:hidden}.iceberg{position:absolute;left:-12px;top:-100px;width:1224px;height:816px;object-fit:cover}.godrays{position:absolute;left:340px;top:148px;width:860px;height:482px;pointer-events:none;mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 65%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 65%,transparent 100%)}.godrays canvas{display:block;width:860px;height:482px;background:transparent}.surface{position:absolute;inset:0;clip-path:inset(0 0 74% 0)}.shade{position:absolute;inset:0;background:linear-gradient(90deg,#041b29f5 0%,#041b29ed 34%,#041b29b0 60%,#041b2920 100%),linear-gradient(0deg,#041b29d9,transparent 55%)}.brand{position:absolute;left:90px;top:54px;width:290px;height:54px;object-fit:contain;object-position:left}.kicker{position:absolute;left:90px;top:170px;font-size:16px;letter-spacing:3px;color:#b6e4df;font-weight:600;margin:0}.title{position:absolute;left:86px;top:210px;font-size:65px;letter-spacing:-3.4px;line-height:1.17;font-weight:600;margin:0;white-space:nowrap}.second{display:block;background:linear-gradient(100deg,#edcb79,#9edbd5);background-clip:text;color:transparent}.sub{position:absolute;left:90px;top:394px;font-size:23px;line-height:1.5;color:#d0e5e6;margin:0}.rule{position:absolute;left:90px;right:90px;top:511px;height:1px;background:#b8dfd54a}.free{position:absolute;left:90px;top:541px;font-size:17px;color:#c1d9df}.url{position:absolute;right:90px;top:541px;font-size:18px;color:#e0f1ed}
+</style>
+<div id="root" data-composition-id="ocean" data-requires-webgpu data-width="1200" data-height="630">
+<div id="ocean-scene" class="clip stage" data-start="0" data-duration="9" data-track-index="0">
+<div class="art" data-layout-allow-overflow><div id="ocean-reveal" class="stage"><img id="ocean-image" class="iceberg" src="assets/iceberg.webp" data-var-src="iceberg" alt="An iceberg above and below the ocean surface"></div></div>
+<div class="surface" data-layout-ignore><img class="iceberg" src="assets/iceberg.webp" alt=""></div>
+<div id="ocean-rays" class="godrays" data-layout-ignore><canvas id="godrays-canvas" data-shader="Godrays" data-shader-props='{"center":{"x":0.96,"y":0},"density":0.45,"intensity":0.65,"spotty":0.2,"speed":0.18,"rayColor":"#b6f4e6","backgroundColor":"transparent"}' width="860" height="482"></canvas></div>
+<div class="shade" data-layout-ignore></div>
+<img class="brand" src="assets/care-loop.svg" alt="Renal Care Matters">
+<p class="kicker">KIDNEY KNOWLEDGE, CONNECTED.</p>
+<h1 class="title"><span id="ocean-first" data-var-text="headline">Less uncertainty.</span><span id="ocean-second" class="second" data-var-text="payoff">More understanding.</span></h1>
+<p id="ocean-sub" class="sub">From your first questions<br>to your next clinical decision.</p>
+<div class="rule" data-layout-ignore></div><div class="free">Physician-written · Free · For everyone in kidney care</div><div class="url">renalcarematters.com</div>
+</div></div>
+<script src="compositions/lib/shaders.iife.js"></script>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo('#ocean-reveal',{opacity:0.08},{opacity:1,duration:3.5,ease:'sine.inOut'},0.3);
+tl.fromTo('#ocean-rays',{opacity:0},{opacity:0.65,duration:3.3,ease:'sine.inOut'},0.8);
+
+tl.fromTo('#ocean-second',{opacity:0},{opacity:1,duration:1.1,ease:'power2.out'},1.2);
+tl.fromTo('#ocean-sub',{opacity:0},{opacity:1,duration:0.8,ease:'power2.out'},2.3);
+window.__timelines['ocean']=tl;
+</script></template>
