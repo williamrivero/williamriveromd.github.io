@@ -26,6 +26,7 @@ strip are already built: `images/downloads/<slug>.webp` (240 px wide, first page
 | 16 | `downloads/wgmr-know-your-ckd-stage.pdf` | Know Your CKD Stage: Two Numbers That Tell Your Kidney Story | Printable 3-page guide — the KDIGO 2024 chart of eGFR by urine albumin, colored by risk, in plain language, a fillable record to plot your own stage and color, and a box for your clinician. | `flask` | PDF Download · 3 pages · fillable · tags `download patient caregiver pre-dialysis prevention` |
 | 17 | `downloads/wgmr-kidney-donation-philippines.pdf` | Kidney Donation in the Philippines: Living and Deceased Donors | Printable 7-page guide — living and deceased donation under RA 7170 and DOH AO 2021-0059, who may donate, the donor work-up and ethics review, real risks in numbers, costs and PhilHealth, how to pledge with NKTI HOPE, and a fillable decision checklist. | `heart` | PDF Download · 7 pages · fillable · tags `download patient caregiver transplant philippines` |
 | 18 | `downloads/wgmr-kidney-transplant-philippines.pdf` | Kidney Transplant in the Philippines: From Work-Up to Lifelong Care | Printable 9-page guide — the steps to a transplant, PhilHealth Z Benefit rates and the post-transplant package, closing the cost gap, anti-rejection medicines (and pomelo), warning signs, a fillable transplant record, and the 30 transplant hospitals in the Kidney Care Finder. | `kidney` | PDF Download · 9 pages · fillable · tags `download patient caregiver transplant philippines` |
+| 19 | `downloads/wgmr-vitamin-d-kidney-disease.pdf` | Vitamin D and Your Kidneys: A Guide for Filipino Patients | Printable 9-page guide: why vitamin D can be low in a sunny country, vitamin D3 vs active vitamin D (calcitriol, alfacalcidol, paricalcitol) with Philippine brands, which test to ask for, KDIGO advice by CKD stage and on dialysis, food and sun, the warning signs of too much vitamin D, and a fillable record. | `sun` | PDF Download · 9 pages · fillable · tags `download patient caregiver nutrition` (Dec 8 2026; published) |
 
 ## Ready-to-paste markup
 
@@ -289,6 +290,15 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
     <div class="tile-title">Kidney Transplant in the Philippines: From Work-Up to Lifelong Care</div>
     <div class="tile-meta"><span class="meta-tag tag-download">PDF Download</span></div>
     <div class="tile-teaser">Printable 9-page guide: the steps to a transplant, PhilHealth Z Benefit rates and the post-transplant package, closing the cost gap, anti-rejection medicines (and pomelo), warning signs, a fillable transplant record, and the 30 transplant hospitals in the Kidney Care Finder.</div>
+  </div>
+  <span class="tile-arrow">↓</span>
+</a>
+<a href="../downloads/wgmr-vitamin-d-kidney-disease.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver nutrition" data-text="vitamin D cholecalciferol D3 calcitriol alfacalcidol paricalcitol calcifediol 25-hydroxyvitamin D 25(OH)D PTH parathyroid hormone CKD-MBD hypercalcemia sunshine paradox UVB sun Filipino foods bangus D-Cure Rocaltrol dialysis KDIGO printable fillable handout download companion">
+  <div class="tile-icon dl" data-icon="sun"></div>
+  <div class="tile-body">
+    <div class="tile-title">Vitamin D and Your Kidneys: A Guide for Filipino Patients</div>
+    <div class="tile-meta"><span class="meta-tag tag-download">PDF Download</span></div>
+    <div class="tile-teaser">Printable 9-page guide: why vitamin D can be low in a sunny country, vitamin D3 vs active vitamin D with Philippine brands, which test to ask for, KDIGO advice by CKD stage and on dialysis, warning signs of too much, and a fillable record.</div>
   </div>
   <span class="tile-arrow">↓</span>
 </a>

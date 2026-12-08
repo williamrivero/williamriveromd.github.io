@@ -514,6 +514,20 @@ COVERS = {
             ('Which labels to avoid?', 'Vitamin A, high-dose B6 and vitamin C, minerals.'),
             ('Why not more?', 'Three large trials of high-dose B vitamins.')],
     warn=('On dialysis?', 'Show every vitamin to your nephrologist before you buy it: ordinary multivitamins carry vitamin A.')),
+ 'wgmr-vitamin-d-kidney-disease': dict(
+    strip='Vitamin D and Kidney Disease', tag='Patient guide · Bone and minerals', accent='#1a6b72',
+    title='Vitamin D<br><em>and Your Kidneys</em>',
+    sub='Why a sunny country still has low results, the difference between vitamin D3 and active vitamin D, and how to keep vitamin D safe with kidney disease and dialysis.',
+    alt='Editorial cartoon: on a Nueva Ecija road where golden palay dries under a big sun, a farmer in a salakot scratches his head beside a carabao cart piled with sacks labeled PALAY, while an old rice mill under a sign reading KIDNEY RICE MILL sputters out only a trickle of rice; his daughter, a doctor in a white coat, holds out a small wooden rice measure filled level with milled rice beside a sack labeled ACTIVE D.',
+    caption='Plenty of palay. The mill is the problem.',
+    story=['Mang Rodel, 64, farms rice in Nueva Ecija and works under the sun every day. So he laughed when his doctor said his <b>vitamin D</b> was low. He has <b>CKD stage G4</b>, and his parathyroid hormone (PTH) kept climbing.',
+           'Vitamin D works like his harvest. Sunlight makes the raw material, like palay drying on the road. But it is the <b>kidney</b> that mills it into <b>calcitriol</b>, the active hormone, and his kidneys had slowed down. More sun or more vitamin D3 could not finish the job.',
+           'His daughter, a doctor, explained the plan: correct his low <b>25(OH)D</b> first, and if PTH keeps rising, his nephrologist may add active vitamin D in small, measured doses while <b>calcium</b> and phosphate are checked.'],
+    inside=[('Why low in a sunny country?', 'Five reasons, from indoor life to the kidneys.'),
+            ('D3 or calcitriol?', 'Two different medicines, with Philippine brands.'),
+            ('Which test, and what does it mean?', '25(OH)D, read with calcium, phosphate and PTH.'),
+            ('Is it safe for me?', 'Stage by stage (KDIGO), dialysis, and the signs of too much.')],
+    warn=('Taking calcitriol or high-dose vitamin D?', 'Never start, stop or repeat a dose on your own.')),
 }
 
 
