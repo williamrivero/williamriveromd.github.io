@@ -96,6 +96,13 @@ main.container ul{list-style:none;margin:0;padding:0;}
 .nf-paths a{border-left:4px solid var(--teal);}
 .nf-guess ul,.nf-recent ul{display:grid;gap:8px;}
 .nf-foot{margin-top:28px!important;}
+/* Centered page (William, Dec 8 2026: "404 not centered on the page?"): overrides the site frame's left-edge layout */
+/* the frame (site-nav.js) pins content to the left edge with high-specificity rules, so the two containers carry inline centering styles */
+html body section.hero>.container{text-align:center;}
+html body section.hero .hero-sub{margin-left:auto!important;margin-right:auto!important;}
+html body main.container h2{text-align:center;}
+.nf-search label{text-align:center;}
+.nf-foot{text-align:center;}
 .float-controls{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:9999;}
 .float-btn{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid rgba(31,56,100,.18);background:#fff;color:#1f3864;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(15,30,46,.18);}
 .float-btn svg{width:20px;height:20px;}
@@ -112,12 +119,12 @@ html[data-theme="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-color
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
   <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.df08f992f8.js"></script>
 </header>
-<section class="hero"><div class="container">
+<section class="hero"><div class="container" style="max-width:min(920px,calc(100% - 40px))!important;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important;box-sizing:border-box!important">
   <div class="hero-tag">Error 404</div>
   <h1>Page not found</h1>
   <p class="hero-sub">The link may be old or have a typo, or the page has moved. Search below, or take one of the routes that still run.</p>
 </div></section>
-<main class="container">
+<main class="container" style="max-width:min(920px,calc(100% - 40px))!important;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important;box-sizing:border-box!important">
   <figure class="nf-art">
     <picture>
       <source type="image/webp" media="(max-width:640px)" srcset="/images/404/missed-your-stop-720.webp">
