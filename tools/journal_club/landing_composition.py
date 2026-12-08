@@ -45,6 +45,7 @@ def render(s, tiles, topics):
    </div>
    <p class="jl-desc hero-tagline">What did the study find? How far can we trust it? Read kidney research closely, then consider what it means for care in the Philippines.</p>
    <div class="jl-actions"><a class="jl-button jl-primary" href="#latest" data-jl-topic="">Browse all appraisals</a><a class="jl-button" href="#appraise">Appraise it yourself</a></div>
+{explainer.group(0)}
    <p class="jl-free hero-meta">Free · Physician-written · Read, question, discuss</p>
    <span id="jl-status" class="jcl-vh" role="status"></span>
   </div>
@@ -67,7 +68,7 @@ def render(s, tiles, topics):
   <article class="jl-scenario"><h3>Reading as a patient or care partner?</h3><p>Start with “In plain words.” Bring questions about the findings and your own care to your clinical team.</p><a href="#patients">Read the patient introduction →</a></article>
  </div>
 </section>
-<div class="jl-section jl-support"><div><h2>Find a paper or a phrase</h2>{search.group(0)}</div><div>{explainer.group(0)}</div></div>
+<div class="jl-section jl-support"><div><h2>Find a paper or a phrase</h2>{search.group(0)}</div></div>
 <script type="application/json" id="jl-data">{payload}</script>
 {END}'''
     if START in s:

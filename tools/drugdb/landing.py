@@ -70,6 +70,12 @@ def compose(page, generics, products, classes, kidney, supplements, fsmp, fsdu):
     notes = notes[:notes.rindex('    </div></div>')]
     context = '<details class="dl-context"><summary>Data coverage, update schedule &amp; introduction</summary>' + notes + '</details>'
     landing = render(generics, products, classes, kidney, supplements, fsmp, fsdu)
+    # The explainer card sits in the hero, under its buttons (William, Dec 8 2026); its shared style + script stay in the notes.
+    card = re.search(r'<div class="xpl" id="explainer".*?</details></div>', context, re.S)
+    if card:
+        context = context.replace(card.group(0), '', 1).replace('update schedule &amp; introduction', 'update schedule', 1)
+        a = landing.index('</div>', landing.index('<div class="dl-actions">')) + 6
+        landing = landing[:a] + '\n' + card.group(0) + landing[a:]
     # Styles belong in the head; the task data stays beside its semantic markup.
     resources = re.match(r'(<link[^>]+>\n<script[^>]+></script>)', landing).group(1)
     landing = landing[len(resources):]

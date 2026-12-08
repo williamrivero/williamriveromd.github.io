@@ -129,7 +129,7 @@ html[data-theme~="dark"] .atl-rc span{color:#c4b5fd}
 .atl-rc b{padding:4px 11px 12px;font:700 14.5px/1.35 Manrope,system-ui,sans-serif}
 .atl-sub{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .atl-sub span{font-size:14px;color:var(--muted)}
-.atl-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.atl-two{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
 .atl-app{background:linear-gradient(135deg,#3b1f4a,#1d2a52);color:#fff;border-radius:18px;padding:22px}
 .atl-app h2{color:#fff!important}
 .atl-app p{margin:0 0 14px;color:rgba(255,255,255,.88);font-size:15.5px;line-height:1.6}
@@ -282,8 +282,6 @@ def build(cnt, dates, items, write, tabs_labels):
   <div class="atl-recent">{recent}</div>
 
   <div class="atl-two">
-    <section class="atl-xpl" id="atl-how" aria-labelledby="atl-how-h"><h2 id="atl-how-h">How to use the Atlas</h2>
-      {explainer_embed.embed("atlas", "atlas-explainer")}</section>
     <section class="atl-app" id="atl-app" aria-labelledby="atl-app-h"><h2 id="atl-app-h">Imago: the Atlas on your phone</h2>
       <p>Imago saves every illustration on your device, so the Atlas works in a ward or a clinic without signal. You can add
       the 3D models and the real cases too. It installs from your browser; no app store needed.</p>

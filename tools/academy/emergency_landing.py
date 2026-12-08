@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-def render(ncards, nresus, ndisaster):
+def render(ncards, nresus, ndisaster, xpl=""):
     categories = [
         ('Act', 'Emergency quick cards', 'Find the card for the event at the chair.', 'emergency-cards.html', ncards, 'quick cards', 'emergency-readiness-card.webp', ['One screen per event', 'Roles and ordered actions', 'Printable cards']),
         ('Learn', 'Resuscitation Lab', 'Build readiness for the arrest at the chair.', 'resuscitation-lab.html', nresus, 'resuscitation modules', 'resuscitation-lab-card.webp', ['Basic algorithms', 'Arrest on the machine', 'Teamwork and debrief']),
@@ -38,7 +38,7 @@ def render(ncards, nresus, ndisaster):
 <span class="er-sr" id="er-status" role="status"></span></div>
 <p class="er-intro hero-meta">Act, learn and practice for emergencies and disasters on the dialysis floor.</p>
 <div class="rcm-share-slot" aria-hidden="true"></div>
-<div class="er-actions"><a class="er-primary" href="emergency-cards.html">Open quick cards <span aria-hidden="true">↗</span></a><a href="#readiness">Find your role →</a></div>
+<div class="er-actions"><a class="er-primary" href="emergency-cards.html">Open quick cards <span aria-hidden="true">↗</span></a><a href="#readiness">Find your role →</a></div>{xpl}
 <p class="er-note">Free · No account required · Save for offline use in <a href="/paratus/">Paratus</a></p>
 </div><div class="er-visual">{''.join(panels)}<div class="er-visual-foot"><span class="er-dot"></span>Act. Learn. Practice.<span>One team.</span></div></div></div>
 <p class="er-protocol">In a real event, follow your unit protocol and ask the Attending Nephrologist for guidance.</p>

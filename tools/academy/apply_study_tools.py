@@ -89,14 +89,16 @@ PRIVACY = ("Your notes, highlights, bookmarks, reading place and saved tracks st
            "all</b> under the orange pen button to keep a copy.")
 
 
+HX_START, HX_END = "<!-- ACADEMY-HERO-EXPLAINER-START -->", "<!-- ACADEMY-HERO-EXPLAINER-END -->"
+
+
 def block():
     cards = "\n".join(f'<div class="tc-card"><b>{t}</b>{d}</div>' for t, d in CARDS)
     return f"""{START}
 <section class="section" id="tools">
   <div class="section-tag">Study tools</div>
   <h2>Study tools in every module</h2>
-  <p>Every module has the same tools for reading, listening and studying. The short video walks through a module from start to finish and shows each tool where you will find it; the cards below describe them one by one.</p>
-{explainer_embed.embed("study-tools", "tools-explainer")}
+  <p>Every module has the same tools for reading, listening and studying. The short video at the top of this page walks through a module from start to finish and shows each tool where you will find it; the cards below describe them one by one.</p>
 <style id="tc-viz-acc-css">details.tc-viz-acc>summary{{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;}}
 details.tc-viz-acc>summary::-webkit-details-marker{{display:none;}}
 details.tc-viz-acc>summary::after{{content:"";width:9px;height:9px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s;}}
@@ -121,6 +123,13 @@ def main():
         print("apply_study_tools: #tracks section not found; nothing done", file=sys.stderr)
         return
     t = t.replace(anchor, block() + "\n" + anchor, 1)
+    # The explainer card sits in the hero, under its buttons (William, Dec 8 2026).
+    t = re.sub(re.escape(HX_START) + r".*?" + re.escape(HX_END) + r"\n?", "", t, flags=re.S)
+    m = re.search(r'<div class="rca-actions">.*?</div>\n?', t, re.S)
+    if m:
+        hx = HX_START + "\n" + explainer_embed.embed("study-tools", "tools-explainer") + "\n" + HX_END + "\n"
+        j = m.end() if m.group(0).endswith("\n") else m.end()
+        t = t[:j] + ("" if t[j - 1] == "\n" else "\n") + hx + t[j:]
     if PILL not in t:
         t = t.replace('<a class="nav-pill" href="#use">Ways to use it</a>',
                       '<a class="nav-pill" href="#use">Ways to use it</a>\n' + PILL, 1)

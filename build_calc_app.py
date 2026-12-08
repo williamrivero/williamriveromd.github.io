@@ -294,7 +294,12 @@ def patch_index(t: str, sizes: dict) -> str:
     anchor = '<p style="margin:14px 0 0;font-size:.9rem;"><a href="/guides/" class="hero-xlink">'
     if anchor in t:
         t = t.replace(anchor, CTA + "\n" + anchor, 1)
-        j = t.find("</p>", t.find(anchor)) + 4   # the explainer goes right after the "All guides" line
+        if '<div class="cl-actions">' in t:   # explainer cards always sit in the hero, under its buttons (William, Dec 8 2026)
+            j = t.find("</div>", t.find('<div class="cl-actions">')) + 6
+            if not t[j:].startswith("\n"):
+                t = t[:j] + "\n" + t[j:]
+        else:
+            j = t.find("</p>", t.find(anchor)) + 4   # pre-landing layout: right after the "All guides" line
         t = t[:j] + "\n" + XPL + t[j:]
     else:   # fall back to right after the hero subtitle
         t = re.sub(r'(<p class="hero-sub">.*?</p>\n)', lambda m: m.group(1) + CTA + "\n", t, count=1, flags=re.S)

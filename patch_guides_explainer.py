@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parent
 PAGE = ROOT / "guides" / "index.html"
 START, END = "<!-- GUIDES-EXPLAINER-START -->", "<!-- GUIDES-EXPLAINER-END -->"
 BLOCK = (START + "\n<style id=\"gx-css\">.gx-wrap{display:flex;justify-content:flex-start;margin:22px 0 0}"
-         ".gx-wrap .xpl{margin:0}</style>\n<div class=\"gx-wrap\">\n"
+         ".gx-wrap .xpl{margin:0}#gl-landing .gx-wrap .xpl-share{font:700 12.5px/1 Inter,system-ui,sans-serif;padding:7px 12px}"
+         "#gl-landing .gx-wrap a:hover{text-decoration:none}</style>\n<div class=\"gx-wrap\">\n"
          + explainer_embed.embed("guides", "guides-explainer") + "\n</div>\n" + END)
 
 
@@ -58,7 +59,10 @@ def journal_club():
 def main():
     t = PAGE.read_text(encoding="utf-8")
     new = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda m: BLOCK, t, flags=re.S)
-    if new == t and START not in t:
+    if new == t and START not in t and '<div class="gl-actions">' in t:   # in the hero, under its buttons (Dec 8 2026)
+        j = t.index("</div>", t.index('<div class="gl-actions">')) + 6
+        new = t[:j] + "\n" + BLOCK + "\n" + t[j:]
+    elif new == t and START not in t:
         anchor = re.search(r'(<div class="stats-row">.*?</div>\s*</div>)(\s*</div>\s*</div>\s*\n\s*<!-- CKD LIVE WIDGET -->)', t, re.S)
         assert anchor, "stats row not found"
         new = t[:anchor.end(1)] + "\n    " + BLOCK + t[anchor.end(1):]

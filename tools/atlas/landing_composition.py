@@ -29,7 +29,7 @@ def asset(name):
     return '/assets/' + name + '?v=' + hashlib.sha256((ROOT/'assets'/name).read_bytes()).hexdigest()[:10]
 
 
-def render(categories):
+def render(categories, xpl=""):
     esc = html.escape
     first = categories[0]
     tiles = ''.join(f'<a class="at-count{" is-active" if i == 0 else ""}" href="{c["href"]}" data-index="{i}" aria-label="Explore {c["count"]} {esc(c["title"])}"><strong data-total="{c["count"]}" aria-hidden="true">{c["count"]}</strong><span>{esc(c["title"])}</span><small>Explore →</small></a>' for i,c in enumerate(categories))
@@ -43,7 +43,7 @@ def render(categories):
 <a class="at-selected" id="at-selected" href="{first['href']}">Explore {first['title'].lower()} →</a>
 <p class="at-intro">From a drawing to a real clinical image.<br>Explore the kidney, notice the details, and test what you see.</p>
 <div class="at-actions"><a class="at-primary" href="#atl-sections">Choose a section</a><a href="#atl-search">Search the Atlas →</a></div>
-<p class="at-free">Free for patients, students and clinicians · No account needed</p></div>
+{xpl}<p class="at-free">Free for patients, students and clinicians · No account needed</p></div>
 <div class="at-visual"><div class="at-visual-top"><span>INSIDE THE ATLAS</span><span id="at-visual-category">{first['title']}</span></div>
 <div class="at-image-frame"><img id="at-image" src="{first['image']}" width="480" height="270" alt="{esc(first['sample'])}" fetchpriority="high"></div>
 <div class="at-preview-copy"><span class="at-label">START WITH AN EXAMPLE</span><h2 id="at-sample">{esc(first['sample'])}</h2><a id="at-sample-link" href="{first['sampleUrl']}">Open this example →</a></div>
@@ -73,7 +73,8 @@ def apply(page):
             href=re.search(r'href="([^"]+)"', card)[1],
             image=re.search(r'<img src="([^"]+)"', card)[1],
             description=DESCRIPTIONS[i], sample=preview['t'], sampleUrl=preview['u']))
-    hero = render(categories)
+    import explainer_embed   # the explainer card sits in the hero (William, Dec 8 2026); ASSETS are in the head
+    hero = render(categories, explainer_embed.card("atlas", "atlas-explainer") + "\n")
     if '<!-- ATLAS-COMPOSITION -->' in page:
         page = re.sub(r'<!-- ATLAS-COMPOSITION -->.*?<!-- /ATLAS-COMPOSITION -->', lambda _: hero, page, flags=re.S)
     else:

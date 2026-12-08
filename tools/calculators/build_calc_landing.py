@@ -37,6 +37,11 @@ def compose(t):
 <section class="cl-scenarios" aria-labelledby="cl-scenarios-title"><p class="cl-eyebrow">BUILT AROUND YOUR NEXT STEP</p><h2 id="cl-scenarios-title">Different roles. A useful starting point.</h2><div>{scenario_html}</div></section>
 <script type="application/json" id="cl-data">{data}</script>
 {END}'''
+    # keep the Calculo explainer card (build_calc_app.py writes it under the hero buttons) when the hero is rebuilt
+    xm=re.search(r'<!-- CALCULO-EXPLAINER-START -->.*?<!-- CALCULO-EXPLAINER-END -->',t,re.S)
+    if xm and START in t and t.find(START)<xm.start()<t.find(END):
+        j=block.find('</div>',block.find('<div class="cl-actions">'))+6
+        block=block[:j]+'\n'+xm[0]+'\n'+block[j:]
     if START in t: t=re.sub(re.escape(START)+'.*?'+re.escape(END),lambda m:block,t,flags=re.S)
     else:
         t=t.replace('<section class="hero">',block+'\n<section class="hero" id="calculator-library">',1)

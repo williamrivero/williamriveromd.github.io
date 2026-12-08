@@ -62,16 +62,24 @@ def enhance(doc):
     css=f'<link id="physiology-landing-css" rel="stylesheet" href="{asset("physiology-landing.css")}">'
     doc=re.sub(r'<link id="physiology-landing-css"[^>]*>\s*','',doc)
     doc=doc.replace('</head>',css+'\n</head>')
+    # The explainer card sits in the hero, under its links (William, Dec 8 2026).
+    explainer=re.search(r'<!-- KP-EXPLAINER-START -->.*?<!-- KP-EXPLAINER-END -->',doc,re.S)
+    block=explainer[0] if explainer else ''
+    def hero_x():
+        h=hero(metadata)
+        if not block: return h
+        k='</div>\n'; a=h.index(k,h.index('<div class="pl-links">'))+len(k)
+        return h[:a]+block+'\n'+h[a:]
     if '<!-- PHYSIOLOGY-LANDING-START -->' in doc:
-        doc=re.sub(r'<!-- PHYSIOLOGY-LANDING-START -->.*?<!-- PHYSIOLOGY-LANDING-END -->',lambda _:hero(metadata),doc,flags=re.S)
+        a,b=doc.index('<!-- PHYSIOLOGY-LANDING-START -->'),doc.index('<!-- PHYSIOLOGY-LANDING-END -->')
+        if block and block not in doc[a:b]:   # older layout: the card sat before the course map
+            doc=doc.replace(block+'\n','',1) if block+'\n' in doc else doc.replace(block,'',1)
+        doc=re.sub(r'<!-- PHYSIOLOGY-LANDING-START -->.*?<!-- PHYSIOLOGY-LANDING-END -->',lambda _:hero_x(),doc,flags=re.S)
     else:
         pattern=r'<section class="hero kp-home-hero kph">.*?</section>\s*<script>.*?</script>'
         match=re.search(pattern,doc,re.S)
         if not match: raise ValueError('Course home hero not found')
-        explainer=re.search(r'<!-- KP-EXPLAINER-START -->.*?<!-- KP-EXPLAINER-END -->',match[0],re.S)
-        doc=doc[:match.start()]+hero(metadata)+doc[match.end():]
-        if explainer:
-            doc=doc.replace('<section class="section" id="map">',explainer[0]+'\n<section class="section" id="map">',1)
+        doc=doc[:match.start()]+hero_x()+doc[match.end():]
     doc=re.sub(r'<!-- PHYSIOLOGY-PATHWAYS-START -->.*?<!-- PHYSIOLOGY-PATHWAYS-END -->\s*','',doc,flags=re.S)
     doc=doc.replace('<main class="container">','<main class="container">\n'+scenarios(),1)
     return doc

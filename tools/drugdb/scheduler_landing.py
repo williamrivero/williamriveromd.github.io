@@ -19,7 +19,10 @@ def compose(page):
     landing = Path(__file__).with_name('med-scheduler-landing.html').read_text()
     context = f'<div class="msl-intro-strip no-print">{crumbs}{meta}</div>\n'
     video = f'<div class="msl-explainer no-print" id="msl-explainer">{explainer}</div>\n'
-    page = page[:start] + landing + context + video + page[end:]
+    # The explainer card sits in the hero, under its links (William, Dec 8 2026); the id keeps "#msl-explainer" working.
+    links = re.search(r'<div class="msl-links">.*?</div>\n', landing, re.S)
+    landing = landing[:links.end()] + video + landing[links.end():]
+    page = page[:start] + landing + context + page[end:]
     css, js = asset_urls()
     page = page.replace('</head>', f'<link rel="stylesheet" href="{css}">\n<script src="{js}" defer></script>\n</head>', 1)
     page = page.replace('content="https://renalcarematters.com/images/og/og-drug-index.jpg"', 'content="https://renalcarematters.com/images/og/med-scheduler-landing.jpg"')

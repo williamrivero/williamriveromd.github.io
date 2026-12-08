@@ -329,12 +329,14 @@ def draft_banner(kind="resus"):
             f'{DRAFT_TEXT[kind]}</div>{DE}') if DRAFT else ""
 
 
-def hero(crumb, h1, tagline, vignette=None, alt=""):
+def hero(crumb, h1, tagline, vignette=None, alt="", xpl=""):
     """Page hero. With `vignette` (an images/<name>-vignette-hero file stem), the circular vignette sits on the right,
     like the course homes (Nov 28 2026, Dr. Rivero: the practice labs had none)."""
     copy = f"""    <div class="nc-bar"><a href="./">Renal Care Academy</a><span class="nc-sep">›</span>{crumb}</div>
     <h1>{h1}</h1>
     <p class="hero-tagline">{tagline}</p>"""
+    if xpl:   # explainer cards always sit in the hero (William, Dec 8 2026)
+        copy += "\n    " + xpl
     if not vignette or not (ROOT / "images" / f"{vignette}.webp").exists():
         return f"""<section class="hero">
   <div class="container">
@@ -392,7 +394,9 @@ def er_hero():
     from tools.academy.emergency_landing import render
     ec = ACADEMY / "emergency-cards.html"
     ncards = len(re.findall(r'<article class="eqc\b', ec.read_text(encoding="utf-8")))
-    return render(ncards, len(MODS), len(DMODS))
+    # The explainer cards sit in the hero, under its buttons (William, Dec 8 2026).
+    xpl = paratus_xpl()
+    return render(ncards, len(MODS), len(DMODS), ("\n" + xpl) if xpl else "")
 
 
 def refresh_emergency_landing():
@@ -430,7 +434,6 @@ def ready_main():
   <div class="section-tag">Cross-track section</div>
   <h2>Act, learn, practice</h2>
   <p>Emergency Readiness sits beside the role tracks because emergencies cut across every role. A nurse assistant starts compressions; a technician brings the defibrillator; the circuit nurse manages the machine; the physician-on-duty leads. When a typhoon, an earthquake or a fire hits, the same team keeps the patients on the machines safe and keeps every patient dialyzed until the unit reopens. There are two courses: one for the arrest at the chair, one for the events that harm many patients at once.</p>
-{paratus_xpl()}
   <div class="rl-panels two">
     <a class="rl-panel act" href="emergency-cards.html">{tile("emergency-readiness-card.webp")}<div class="rl-act-t"><small>Act</small><b>Emergency Quick Cards</b><span>Nineteen one-screen action cards: the first minutes at the chair, plus power failure, earthquake, fire, a typhoon warning and water failure. Saved for use with no signal; open these during a real event.</span></div></a>
     <div class="rl-colh r1">Resuscitation: the arrest at the chair</div><div class="rl-colh r2">Disasters: events that harm many patients at once</div>
@@ -630,7 +633,7 @@ def practice_main(rec, cases):
     mc = "".join(f'<li><a href="{c["page"]}#sim">{c["title"]}</a> <small>(Module {int(c["page"].split("-")[2])})</small></li>' for c in cases)
     rec_j = json.dumps(rec, ensure_ascii=False).replace("</", "<\\/")
     cases_j = json.dumps(cases, ensure_ascii=False).replace("</", "<\\/")
-    return f"""{hero(f'<a href="{READY}">Emergency Readiness</a><span class="nc-sep">›</span><span class="nc-cur">Megacode Practice Lab</span>', 'Megacode Practice <em>Lab</em>', 'Recognize the algorithm, run the megacode, record the drill', "resuscitation-lab-practice-vignette-hero", "Dialysis staff practicing a megacode: one performs chest compressions on a manikin in a dialysis recliner while a colleague watches, beside a rhythm monitor, a tablet and a stopwatch.")}
+    return f"""{hero(f'<a href="{READY}">Emergency Readiness</a><span class="nc-sep">›</span><span class="nc-cur">Megacode Practice Lab</span>', 'Megacode Practice <em>Lab</em>', 'Recognize the algorithm, run the megacode, record the drill', "resuscitation-lab-practice-vignette-hero", "Dialysis staff practicing a megacode: one performs chest compressions on a manikin in a dialysis recliner while a colleague watches, beside a rhythm monitor, a tablet and a stopwatch.", explainer_embed.card("megacode-shared-monitor"))}
 {CSS}
 {explainer_embed.ASSETS}
 <main class="container rl-main">
@@ -684,14 +687,13 @@ def disaster_practice_main(tt, cases):
     mods = "".join(f'<li><a href="{f}">Module {n}: {t}</a></li>' for n, (f, t) in sorted(DMODS.items()))
     cs = "".join(f'<li><a href="{c["page"]}#sim">{c["title"]}</a> <small>(Module {int(c["page"].split("-")[2])})</small></li>' for c in cases)
     tt_j = json.dumps(tt, ensure_ascii=False).replace("</", "<\\/")
-    return f"""{hero(f'<a href="{READY}">Emergency Readiness</a><span class="nc-sep">›</span><a href="{DHUB}.html">Disaster Preparedness and Response</a><span class="nc-sep">›</span><span class="nc-cur">Disaster Drills</span>', 'Disaster <em>drills</em>', 'Run the tabletop, test the call list, print the evacuation sheet', "disaster-preparedness-practice-vignette-hero", "A head nurse in a safety vest runs a tabletop drill at a desk, with an inject card, a unit floor plan with colored markers, a tablet timeline and a stopwatch.")}
+    return f"""{hero(f'<a href="{READY}">Emergency Readiness</a><span class="nc-sep">›</span><a href="{DHUB}.html">Disaster Preparedness and Response</a><span class="nc-sep">›</span><span class="nc-cur">Disaster Drills</span>', 'Disaster <em>drills</em>', 'Run the tabletop, test the call list, print the evacuation sheet', "disaster-preparedness-practice-vignette-hero", "A head nurse in a safety vest runs a tabletop drill at a desk, with an inject card, a unit floor plan with colored markers, a tablet timeline and a stopwatch.", explainer_embed.embed("disaster-drills"))}
 {CSS}
 <main class="container rl-main">
 <section class="section" id="sample">
   <div class="section-tag">Start here &middot; a sample case</div>
   <h2>How to use the drills: a sample typhoon week</h2>
   <p>A fictional 24-station unit runs all three tools before and during typhoon season. Each sample below is fully worked: load it to see the finished result and how the facilitator reads it, then clear it and run your own.</p>
-  {explainer_embed.embed("disaster-drills")}
   <div class="rl-sample-box"><ol class="rl-steps">
     <li><b>Run the tabletop.</b> The facilitator picks &ldquo;Typhoon: Signal No. 3 by Thursday,&rdquo; starts the clock and reads each inject aloud; the team decides out loud, and the recorder taps each action as it is said. The sample shows six injects over about 40 minutes, the actions the team said with how long each took, two actions nobody said, and the timeline for the hot wash.
       <br><button type="button" class="rl-btn" data-dp-sample="dp-tt">Load the worked exercise</button></li>
