@@ -27,6 +27,7 @@ strip are already built: `images/downloads/<slug>.webp` (240 px wide, first page
 | 17 | `downloads/wgmr-kidney-donation-philippines.pdf` | Kidney Donation in the Philippines: Living and Deceased Donors | Printable 7-page guide — living and deceased donation under RA 7170 and DOH AO 2021-0059, who may donate, the donor work-up and ethics review, real risks in numbers, costs and PhilHealth, how to pledge with NKTI HOPE, and a fillable decision checklist. | `heart` | PDF Download · 7 pages · fillable · tags `download patient caregiver transplant philippines` |
 | 18 | `downloads/wgmr-kidney-transplant-philippines.pdf` | Kidney Transplant in the Philippines: From Work-Up to Lifelong Care | Printable 9-page guide — the steps to a transplant, PhilHealth Z Benefit rates and the post-transplant package, closing the cost gap, anti-rejection medicines (and pomelo), warning signs, a fillable transplant record, and the 30 transplant hospitals in the Kidney Care Finder. | `kidney` | PDF Download · 9 pages · fillable · tags `download patient caregiver transplant philippines` |
 | 19 | `downloads/wgmr-vitamin-d-kidney-disease.pdf` | Vitamin D and Your Kidneys: A Guide for Filipino Patients | Printable 9-page guide: why vitamin D can be low in a sunny country, vitamin D3 vs active vitamin D (calcitriol, alfacalcidol, paricalcitol) with Philippine brands, which test to ask for, KDIGO advice by CKD stage and on dialysis, food and sun, the warning signs of too much vitamin D, and a fillable record. | `sun` | PDF Download · 9 pages · fillable · tags `download patient caregiver nutrition` (Dec 8 2026; published) |
+| 20 | `downloads/wgmr-ckd-bone-loss-height-loss.pdf` | Stand Tall on Dialysis: Bone Loss, Height Loss and How to Push Back | Printable 9-page guide: why kidney disease thins the bones (CKD-MBD), how people become shorter (silent spine fractures, stooping, muscle loss), six things that push back, the tests (height at every visit, KDIGO labs, DXA, spine X-ray), exercise and protein, bone medicines with Philippine brands and why the CKD-MBD picture comes first, falls prevention and a fillable height tracker. | `bone` | PDF Download · 9 pages · fillable · tags `download patient caregiver dialysis` (Dec 8 2026; published) |
 
 ## Ready-to-paste markup
 
@@ -299,6 +300,15 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
     <div class="tile-title">Vitamin D and Your Kidneys: A Guide for Filipino Patients</div>
     <div class="tile-meta"><span class="meta-tag tag-download">PDF Download</span></div>
     <div class="tile-teaser">Printable 9-page guide: why vitamin D can be low in a sunny country, vitamin D3 vs active vitamin D with Philippine brands, which test to ask for, KDIGO advice by CKD stage and on dialysis, warning signs of too much, and a fillable record.</div>
+  </div>
+  <span class="tile-arrow">↓</span>
+</a>
+<a href="../downloads/wgmr-ckd-bone-loss-height-loss.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis" data-text="osteoporosis CKD-associated osteoporosis bone loss height loss getting shorter vertebral compression fracture kyphosis hunch sarcopenia muscle loss CKD-MBD PTH parathyroid renal osteodystrophy adynamic bone DXA spine X-ray denosumab Prolia alendronate falls prevention resistance exercise posture protein dialysis KDIGO printable fillable handout download companion">
+  <div class="tile-icon dl" data-icon="bone"></div>
+  <div class="tile-body">
+    <div class="tile-title">Stand Tall on Dialysis: Bone Loss, Height Loss and How to Push Back</div>
+    <div class="tile-meta"><span class="meta-tag tag-download">PDF Download</span></div>
+    <div class="tile-teaser">Printable 9-page guide: why bones thin and people get shorter on dialysis, six things that push back, the tests to ask for, exercise and protein, bone medicines with Philippine brands, falls prevention and a fillable height tracker.</div>
   </div>
   <span class="tile-arrow">↓</span>
 </a>

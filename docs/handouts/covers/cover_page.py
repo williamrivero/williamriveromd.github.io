@@ -528,6 +528,20 @@ COVERS = {
             ('Which test, and what does it mean?', '25(OH)D, read with calcium, phosphate and PTH.'),
             ('Is it safe for me?', 'Stage by stage (KDIGO), dialysis, and the signs of too much.')],
     warn=('Taking calcitriol or high-dose vitamin D?', 'Never start, stop or repeat a dose on your own.')),
+ 'wgmr-ckd-bone-loss-height-loss': dict(
+    strip='Bone Loss and Height Loss in Kidney Disease', tag='Patient guide · Bone and minerals', accent='#1a6b72',
+    title='Stand Tall <em>on Dialysis</em>:<br>Bone Loss, Height Loss and How to Push Back',
+    sub='Getting shorter is not “just age”. It is often a quiet spine fracture, and most of it can be slowed.',
+    alt='Editorial cartoon: in a Filipino living room, a grandmother stands tall against a doorframe holding two water bottles as weights; above her, her old pencil height marks step downward over the years, while her granddaughter, a nursing student, presses a book on her head and tapes a blue line reading HOLD THE LINE; on the other post a grandson’s marks climb upward, and the grandfather leans in with a plate of fish and eggs.',
+    caption='For sixty years the marks went up. Now, hold the line.',
+    story=['Aling Nena, 66, a retired market vendor from Bulacan, has been on hemodialysis for four years. Her daughter noticed her blouses getting longer. At clinic she measured <b>3 cm shorter</b> than a year before.',
+           'A side X-ray found two old <b>spine compression fractures</b> she had called “lumbago”: the marks going down. Her PTH had been high because she often skipped her binder. Her team brought her <b>CKD-MBD labs</b> back on target before talking about any bone medicine.',
+           'Now her granddaughter Bea measures her at every visit and tapes the line. Nena does <b>wall stands, sit-to-stands and a resistance band</b> three times a week, eats an egg and a piece of fish a day, and has a night light and a grab bar in the CR. A year later, her height has held.'],
+    inside=[('Why am I getting shorter?', 'Silent spine fractures, stooping and muscle loss.'),
+            ('What pushes back?', 'Six things you and your team can do.'),
+            ('Which tests should I ask for?', 'Height every visit, calcium, phosphate, PTH, a spine X-ray.'),
+            ('Can I just take a bone medicine?', 'Not before the CKD-MBD picture is known.')],
+    warn=('Sudden back pain or a new hunch?', 'See your doctor the same day: hip pain after a fall, or tingling after denosumab, means the emergency room.')),
 }
 
 
