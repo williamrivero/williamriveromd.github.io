@@ -24,8 +24,8 @@ strip are already built: `images/downloads/<slug>.webp` (240 px wide, first page
 | 14 | `downloads/wgmr-pregnancy-and-ckd.pdf` | Pregnancy and Kidney Disease: Planning Ahead | Printable 5-page guide — pre-pregnancy counseling, medicines to stop or switch before conception, low-dose aspirin, blood pressure, preeclampsia warning signs, and a fillable planning checklist. | `person` | PDF Download · 5 pages · fillable · tags `download patient caregiver pre-dialysis transplant` |
 | 15 | `downloads/wgmr-herbal-supplement-safety-card.pdf` | Herbal Remedies and Supplements: A Kidney Safety Card | Printable 4-page card — why “natural” is not always safe (aristolochic acid, star fruit, licorice, St. John’s wort), how to check FDA registration, and a fillable supplements list and wallet card. | `leaf` | PDF Download · 4 pages · fillable · tags `download patient caregiver prevention philippines` |
 | 16 | `downloads/wgmr-know-your-ckd-stage.pdf` | Know Your CKD Stage: Two Numbers That Tell Your Kidney Story | Printable 3-page guide — the KDIGO 2024 chart of eGFR by urine albumin, colored by risk, in plain language, a fillable record to plot your own stage and color, and a box for your clinician. | `flask` | PDF Download · 3 pages · fillable · tags `download patient caregiver pre-dialysis prevention` |
-| 17 | `downloads/wgmr-kidney-donation-philippines.pdf` | Kidney Donation in the Philippines: Living and Deceased Donors | Printable 6-page guide — living and deceased donation under RA 7170 and DOH AO 2021-0059, who may donate, the donor work-up and ethics review, real risks in numbers, costs and PhilHealth, how to pledge with NKTI HOPE, and a fillable decision checklist. | `heart` | PDF Download · 6 pages · fillable · tags `download patient caregiver transplant philippines` |
-| 18 | `downloads/wgmr-kidney-transplant-philippines.pdf` | Kidney Transplant in the Philippines: From Work-Up to Lifelong Care | Printable 8-page guide — the steps to a transplant, PhilHealth Z Benefit rates and the post-transplant package, closing the cost gap, anti-rejection medicines (and pomelo), warning signs, a fillable transplant record, and the 30 transplant hospitals in the Kidney Care Finder. | `kidney` | PDF Download · 8 pages · fillable · tags `download patient caregiver transplant philippines` |
+| 17 | `downloads/wgmr-kidney-donation-philippines.pdf` | Kidney Donation in the Philippines: Living and Deceased Donors | Printable 7-page guide — living and deceased donation under RA 7170 and DOH AO 2021-0059, who may donate, the donor work-up and ethics review, real risks in numbers, costs and PhilHealth, how to pledge with NKTI HOPE, and a fillable decision checklist. | `heart` | PDF Download · 7 pages · fillable · tags `download patient caregiver transplant philippines` |
+| 18 | `downloads/wgmr-kidney-transplant-philippines.pdf` | Kidney Transplant in the Philippines: From Work-Up to Lifelong Care | Printable 9-page guide — the steps to a transplant, PhilHealth Z Benefit rates and the post-transplant package, closing the cost gap, anti-rejection medicines (and pomelo), warning signs, a fillable transplant record, and the 30 transplant hospitals in the Kidney Care Finder. | `kidney` | PDF Download · 9 pages · fillable · tags `download patient caregiver transplant philippines` |
 
 ## Ready-to-paste markup
 
@@ -278,7 +278,7 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
   <div class="tile-body">
     <div class="tile-title">Kidney Donation in the Philippines: Living and Deceased Donors</div>
     <div class="tile-meta"><span class="meta-tag tag-download">PDF Download</span></div>
-    <div class="tile-teaser">Printable 6-page guide: living and deceased donation under RA 7170 and DOH AO 2021-0059, who may donate, the donor work-up and ethics review, real risks in numbers, costs and PhilHealth, how to pledge with NKTI HOPE, and a fillable decision checklist.</div>
+    <div class="tile-teaser">Printable 7-page guide: living and deceased donation under RA 7170 and DOH AO 2021-0059, who may donate, the donor work-up and ethics review, real risks in numbers, costs and PhilHealth, how to pledge with NKTI HOPE, and a fillable decision checklist.</div>
   </div>
   <span class="tile-arrow">↓</span>
 </a>
@@ -288,7 +288,7 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
   <div class="tile-body">
     <div class="tile-title">Kidney Transplant in the Philippines: From Work-Up to Lifelong Care</div>
     <div class="tile-meta"><span class="meta-tag tag-download">PDF Download</span></div>
-    <div class="tile-teaser">Printable 8-page guide: the steps to a transplant, PhilHealth Z Benefit rates and the post-transplant package, closing the cost gap, anti-rejection medicines (and pomelo), warning signs, a fillable transplant record, and the 30 transplant hospitals in the Kidney Care Finder.</div>
+    <div class="tile-teaser">Printable 9-page guide: the steps to a transplant, PhilHealth Z Benefit rates and the post-transplant package, closing the cost gap, anti-rejection medicines (and pomelo), warning signs, a fillable transplant record, and the 30 transplant hospitals in the Kidney Care Finder.</div>
   </div>
   <span class="tile-arrow">↓</span>
 </a>
