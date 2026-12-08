@@ -2422,7 +2422,7 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
 </div>
 
 <div class="callout callout-blue">
-  <p>⚠ <strong>Context matters — always set it before interpreting.</strong> A potassium of 5.8 mEq/L is <em>Watch</em> for a non-dialysis patient but <em>Flag</em> for a pre-dialysis reading. An HbA1c of 6.4% is borderline for a general patient but <em>Flag</em> for a dialysis patient (hypoglycemia risk). The tool automatically adjusts all thresholds when you tick "On Hemodialysis" or "Very High ASCVD Risk."</p>
+  <p>⚠ <strong>Context matters — always set it before interpreting.</strong> A potassium of 5.8 mEq/L is <em>Watch</em> for a non-dialysis patient but <em>Flag</em> for a pre-dialysis reading. An HbA1c of 6.4% is pre-diabetes for a general patient but <em>Watch</em> for a patient with diabetes and CKD or on dialysis: acceptable without insulin or a sulfonylurea, a hypoglycemia risk with them (KDIGO 2022 target &lt;6.5% to &lt;8.0%). The tool automatically adjusts all thresholds when you tick "On Hemodialysis" or "Very High ASCVD Risk."</p>
 </div>
 </section>
 
@@ -2466,7 +2466,7 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
     <tr>
       <td>HbA1c 6.4%</td>
       <td class="tc-amber">Watch — pre-diabetes / near ADA target</td>
-      <td class="tc-red">Flag — too low, hypoglycemia risk in CKD</td>
+      <td class="tc-amber">Watch — fine without insulin or a sulfonylurea; hypoglycemia risk with them</td>
     </tr>
     <tr>
       <td>Hemoglobin 110 g/L</td>
@@ -2486,7 +2486,7 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
     <tr>
       <td>iPTH 480 pg/mL</td>
       <td class="tc-red">Flag — elevated, active CKD-MBD</td>
-      <td class="tc-green">At Goal — within KDIGO dialysis range 130–600</td>
+      <td class="tc-green">At Goal — within KDIGO 2017 dialysis range (2–9× upper limit, ~130–585)</td>
     </tr>
   </tbody>
 </table>
@@ -2540,7 +2540,7 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
   The HD Adequacy panel unlocks when ESKD on Hemodialysis is selected, or automatically when a dialysis lab PDF is uploaded (Hi-Precision and Singapore Diagnostics formats are supported). It tracks three key measures of dialysis quality:<br/><br/>
   <strong>URR (Urea Reduction Ratio)</strong> — the percentage of urea removed in a single session: (Pre-BUN − Post-BUN) ÷ Pre-BUN × 100. KDIGO target ≥65%. A value below 65% means inadequate clearance — the session duration, blood flow rate, or access may need review.<br/><br/>
   <strong>spKt/V (Single-Pool Kt/V)</strong> — the most precise measure of dialysis dose. The tool calculates this using the Daugirdas 2nd-generation formula when pre/post BUN, ultrafiltration volume, post-dry weight, and session time are available. Target ≥1.4 (≥1.2 minimum). When your lab reports Kt/V directly — for example Singapore Diagnostics uses the Lowrie formula — the tool reads the machine-reported value and labels which formula was used so you can compare it accurately. A Lowrie Kt/V ≥1.2 is the modern minimum, even though some labs still print ≥1.065 as their reference range.<br/><br/>
-  <strong>nPCR (Normalized Protein Catabolic Rate)</strong> — an estimate of dietary protein intake derived from the pre-dialysis BUN. Target 1.0–1.4 g/kg/day. A value below 1.0 is a marker of protein-energy wasting (PEW), which is common in dialysis patients and associated with higher mortality. It should prompt a nutritional assessment and consideration of intradialytic parenteral nutrition (IDPN).</span>
+  <strong>nPCR (Normalized Protein Catabolic Rate)</strong> — an estimate of dietary protein intake derived from the midweek pre-dialysis BUN and the Kt/V (Depner–Daugirdas equation). Target 1.0–1.4 g/kg/day. A value below 1.0 is a marker of protein-energy wasting (PEW), which is common in dialysis patients and associated with higher mortality. It should prompt a nutritional assessment and consideration of intradialytic parenteral nutrition (IDPN).</span>
   <span class="lang-tl" style="display:none;">🔄 <strong>Pag-unawa sa HD Adequacy panel</strong><br/>Ang HD Adequacy panel ay nag-uunlock kapag napili ang ESKD on Hemodialysis, o awtomatiko kapag nag-upload ng dialysis lab PDF. Sinusubaybayan nito ang tatlong pangunahing sukatan ng kalidad ng dialysis: URR (target ≥65%), spKt/V (target ≥1.4), at nPCR (target 1.0–1.4 g/kg/day).</span>
   <span class="lang-ceb" style="display:none;">🔄 <strong>Pagsabot sa HD Adequacy panel</strong></span>
   <span class="lang-kap" style="display:none;">🔄 <strong>Pamagsabot king HD Adequacy panel</strong></span>
@@ -2773,7 +2773,7 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
 
   <!-- DIABETES -->
   <div class="tab-panel" id="panel-diabetes">
-    <div class="section-header"><span class="sh-icon">🍬</span><div><div class="sh-title">Diabetes &amp; Glucose</div><div class="sh-sub">ADA 2025 · KDIGO HbA1c 7–8% target for CKD/dialysis</div></div></div>
+    <div class="section-header"><span class="sh-icon">🍬</span><div><div class="sh-title">Diabetes &amp; Glucose</div><div class="sh-sub">ADA 2025 · KDIGO 2022 HbA1c &lt;6.5% to &lt;8.0% for CKD/dialysis</div></div></div>
     <div class="sample-bar"><span class="sample-bar-label"><strong>Sample data:</strong> Poorly controlled T2DM on CKD (FBS 138, HbA1c 8.2%, IR)</span><button class="clear-btn" onclick="clearPanel('diabetes')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Clear</button><button class="sample-btn" onclick="loadSample('diabetes')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>Try Sample Data</button></div>
     <div id="inp-fbs"></div>
     <div id="inp-hba1c"></div>
@@ -5698,7 +5698,7 @@ function handlePDFDrop(event) {
 <section class="section" id="trends">
 <h2><span class="lang-en">Reading Trends, Not Just Single Values</span><span class="lang-tl" style="display:none;">Pagbabasa ng mga Trend, Hindi Lamang Isang Halaga</span><span class="lang-ceb" style="display:none;">Pagbasa sa mga Trend, Dili Lamang Usa ka Kantidad</span><span class="lang-kap" style="display:none;">Pagbasa ning mga Trend, E La Mung Ing Metung nga Kantidad</span></h2>
 
-<p><span class="lang-en">The most important skill in reading kidney and metabolic labs is trend recognition — a single value is only a snapshot. A creatinine of 2.0 mg/dL is very different depending on whether it was 1.8 three months ago (mild progression) or 1.2 (rapid decline). This tool is designed for a single time-point. For trend reading, bring at least the last three sets of results to every nephrology visit.</span><span class="lang-tl" style="display:none;">Ang pinaka-mahalagang kasanayan sa pagbabasa ng mga lab ng bato at metabolic ay ang pagkilala ng trend — ang isang halaga ay isang larawan lamang. Ang creatinine na 2.0 mg/dL ay ibang-iba depende kung ito ay 1.8 tatlong buwan na ang nakalipas o 1.2. Ang tool na ito ay dinisenyo para sa isang time-point. Para sa pagbabasa ng trend, magdala ng hindi bababa sa tatlong huling mga resulta sa bawat pagbisita sa nephrology.</span><span class="lang-ceb" style="display:none;">Ang pinaka-importante nga kahanas sa pagbasa sa kidney ug metabolic labs mao ang pag-ila sa trend — ang usa ka kantidad usa ka litrato lamang. Ang creatinine nga 2.0 mg/dL lahi kaayo depende kung kini 1.8 tulo ka buwan ang milabay o 1.2. Kining himan gidisenyo alang sa usa ka time-point. Para sa pagbasa sa trend, dad-a labing menos ang katapusan tulo ka set sa mga resulta sa matag pagbisita sa nephrology.</span><span class="lang-kap" style="display:none;">Ing pinaka-importante nga kasanayan king pagbasa king kidney at metabolic labs mao ing pag-ila ning trend — ing metung nga kantidad metung la mung larawan. Ing creatinine nga 2.0 mg/dL lahi karay depende nung iti 1.8 tatlung bulan nang nakalabas o 1.2. Iting kasangkapan gidisenyo para king metung nga time-point. Para king pagbasa ning trend, dad-a labing kasian ing katapusan tatlun set ning mga resulta king balang pagbisita king nephrology.</span>
+<p><span class="lang-en">The most important skill in reading kidney and metabolic labs is trend recognition — a single value is only a snapshot. A creatinine of 2.0 mg/dL is very different depending on whether it was 1.8 three months ago (mild progression) or 1.2 (rapid decline). Upload two or more dated reports and choose “Compare over time” to see them side by side. For trend reading, bring at least the last three sets of results to every nephrology visit.</span><span class="lang-tl" style="display:none;">Ang pinaka-mahalagang kasanayan sa pagbabasa ng mga lab ng bato at metabolic ay ang pagkilala ng trend — ang isang halaga ay isang larawan lamang. Ang creatinine na 2.0 mg/dL ay ibang-iba depende kung ito ay 1.8 tatlong buwan na ang nakalipas o 1.2. Ang tool na ito ay dinisenyo para sa isang time-point. Para sa pagbabasa ng trend, magdala ng hindi bababa sa tatlong huling mga resulta sa bawat pagbisita sa nephrology.</span><span class="lang-ceb" style="display:none;">Ang pinaka-importante nga kahanas sa pagbasa sa kidney ug metabolic labs mao ang pag-ila sa trend — ang usa ka kantidad usa ka litrato lamang. Ang creatinine nga 2.0 mg/dL lahi kaayo depende kung kini 1.8 tulo ka buwan ang milabay o 1.2. Kining himan gidisenyo alang sa usa ka time-point. Para sa pagbasa sa trend, dad-a labing menos ang katapusan tulo ka set sa mga resulta sa matag pagbisita sa nephrology.</span><span class="lang-kap" style="display:none;">Ing pinaka-importante nga kasanayan king pagbasa king kidney at metabolic labs mao ing pag-ila ning trend — ing metung nga kantidad metung la mung larawan. Ing creatinine nga 2.0 mg/dL lahi karay depende nung iti 1.8 tatlung bulan nang nakalabas o 1.2. Iting kasangkapan gidisenyo para king metung nga time-point. Para king pagbasa ning trend, dad-a labing kasian ing katapusan tatlun set ning mga resulta king balang pagbisita king nephrology.</span>
 </p>
 
 <table class="trend-table">
