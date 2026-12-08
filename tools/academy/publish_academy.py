@@ -143,6 +143,7 @@ def main():
         AL = importlib.util.module_from_spec(spec); spec.loader.exec_module(AL); sys.argv = sys.argv[:1]; AL.main()  # "See it in the Atlas" plate cards
         import subprocess   # hero color wash on the compositor (Nov 30 2026), before the offline lists are hashed
         subprocess.run([sys.executable, str(Path(__file__).resolve().parents[2] / "patch_hero_wash.py")], check=True)
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parents[2] / "patch_modified_floor.py")], check=True)  # modified >= published (Dec 8 2026)
         spec = importlib.util.spec_from_file_location("apply_search", Path(__file__).with_name("apply_search.py"))
         SR = importlib.util.module_from_spec(spec); spec.loader.exec_module(SR); SR.main([])   # Academy-wide search (Pagefind index + dialog)
         spec = importlib.util.spec_from_file_location("build_schola", Path(__file__).with_name("build_schola.py"))

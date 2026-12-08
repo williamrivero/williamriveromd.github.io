@@ -54,6 +54,9 @@ jobs:
       - name: Regenerate sitemap.xml
         run: python3 generate_sitemap.py
 
+      - name: No page modified before it was published (search-engine dates, Dec 8 2026)
+        run: python3 patch_modified_floor.py
+
       - name: Guide/calculator counts (homepage, guides index, calculators index) + Latest guides strip
         run: python3 generate_latest_guides.py
 

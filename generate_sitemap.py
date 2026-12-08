@@ -170,7 +170,30 @@ def discover_pages() -> list[tuple[str, str]]:
                 continue
             url_path, kind = classified
             found.append((url_path, kind))
+    # Stand-alone apps in their own top-level folder (Renal Arcade games, Dec 8 2026): include
+    # <folder>/index.html only when its canonical points at itself, so copies that canonicalize
+    # elsewhere (e.g. paratus/ -> academy/) stay out.
+    for entry in sorted(REPO_ROOT.glob("*/index.html")):
+        rel = entry.relative_to(REPO_ROOT).as_posix()
+        if rel in seen or is_noindex(entry):
+            continue
+        url_path = "/" + rel[: -len("index.html")]
+        if self_canonical(entry, url_path):
+            seen.add(rel)
+            found.append((url_path, "toplevel"))
     return found
+
+
+CANONICAL_RE = re.compile(r'<link[^>]+rel=["\']canonical["\'][^>]*href=["\']([^"\']+)', re.I)
+
+
+def self_canonical(path: Path, url_path: str) -> bool:
+    try:
+        head = path.read_text(encoding="utf-8", errors="ignore")[:8000]
+    except OSError:
+        return False
+    m = CANONICAL_RE.search(head)
+    return bool(m) and m.group(1).strip() == SITE + url_path
 
 
 def load_existing() -> dict[str, dict[str, str]]:

@@ -133,6 +133,7 @@ python3 generate_home_stats.py            # homepage "By the numbers" strip (ref
 python3 generate_home_stats.py --check    # exit 1 if stale
 python3 generate_sitemap.py               # regenerate sitemap.xml from files on disk
 python3 generate_sitemap.py --dry-run     # preview added/removed URLs without writing
+python3 patch_modified_floor.py           # raise article:modified_time / JSON-LD dateModified to the publish date where older (search engines; --check)
 
 python3 patch_canonical_clean_urls.py     # canonical / og:url / JSON-LD → extensionless URLs (Cloudflare 308s .html); see Deployment
 python3 patch_canonical_clean_urls.py --dry-run
@@ -228,7 +229,7 @@ dr-card-wrap and related-guides immediately before `<footer class="guide-footer"
 ### Site-wide generator order and idempotency (Dec 5 2026)
 
 The documented order is the `sitemap` workflow (`.github/workflows/sitemap.yml`), step by step:
-`generate_sitemap` → `generate_latest_guides` → `generate_search_index` → `patch_site_nav` →
+`generate_sitemap` → `patch_modified_floor` → `generate_latest_guides` → `generate_search_index` → `patch_site_nav` →
 `patch_guide_rail` + `tools/academy/apply_readiness_rail` → `patch_symptom_widget` → `patch_lang_float` →
 `patch_share_slot` + `patch_desktop_prepaint` → `patch_vignette_trim` → `patch_hero_wash` → `generate_home_stats` →
 `tools/calculators/build_calc_search_index` + `build_calc_index` → `build_calc_app` → `patch_theme_modes` →
