@@ -3,7 +3,7 @@
 patch_site_nav.py: the site navigation bar, site-wide (Nov 26 2026, Dr. Rivero).
 
 1. Link ORDER in every <nav class="header-nav">, following the menu groups (Dr. Rivero, Nov 28 2026:
-   HOME · LEARN · BROADEN · REVIEW · CONNECT):
+   HOME · LEARN · BROADEN · ASSESS · EXPLORE):
        (HOME brand) · ACADEMY · PHYSIOLOGY · ATLAS · GUIDES · DRUGS · CALCULATORS · ABOUT
    Each page keeps its own href spelling and its is-current marker; a missing standard link
    is added (root-relative href). Unknown links are kept, after the standard ones.
