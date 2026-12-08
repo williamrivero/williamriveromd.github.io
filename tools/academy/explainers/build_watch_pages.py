@@ -861,6 +861,8 @@ def build_index(durs: dict) -> None:
     sys.path.insert(0, str(REPO / "tools" / "watch"))   # RCM landing composition (Dec 7 2026): hero, counts, scenarios
     from landing_composition import apply as wl_apply
     page = wl_apply(page)
+    from home_intro import apply as intro_apply
+    page = intro_apply(page)
     (REPO / "watch" / "index.html").write_text(page, encoding="utf-8")
     print(f"watch/index.html  ({len(by)} videos, {round(secs / 60)} min)")
 
