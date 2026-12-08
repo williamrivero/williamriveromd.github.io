@@ -22,7 +22,7 @@ G = CT.G
 def qr(path, cls='rcm-qr-s'):
     import segno
     url = SITE + '/' + path
-    svg = segno.make(url, error='m').svg_inline(scale=1, border=2, dark='#0f1e2e', light='#ffffff', omitsize=True)
+    svg = segno.make(url, error='m').svg_inline(scale=1, border=2, dark='#0f1e2e', light='#ffffff', omitsize=True).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', 1)  # img needs xmlns (Dec 8 2026)
     return ('<img class="%s" alt="QR code to %s" src="data:image/svg+xml;base64,%s">'
             % (cls, H.escape(url), base64.b64encode(svg.encode()).decode()))
 
