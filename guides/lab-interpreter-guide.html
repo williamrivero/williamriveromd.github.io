@@ -4433,7 +4433,7 @@ function parseLabText(rawText) {
          PDF.js sometimes outputs the reference-range row before the result row,
          which would otherwise cause cvRx to capture the wrong number. */
       var cvSearch = afterWide
-        .replace(/\d[\d.]*\s*[~–]\s*\d[\d.]*/g, '')   // strip N~M ranges
+        .replace(/\d[\d.]*\s*[~–—‒−-]\s*\d[\d.]*/g, '')   // strip N~M ranges
         .replace(/[>≥<≤]\s*\/?\s*=?\s*\d[\d.]*/g, ''); // strip >/=N thresholds
       var cvRx = new RegExp('(\\d+\\.?\\d*)\\s*(?:' + rule.cvU.source + ')', 'i');
       var cvM = cvSearch.match(cvRx);
@@ -4443,7 +4443,7 @@ function parseLabText(rawText) {
     /* 2nd choice: first plausible number (used for fields with no separate
        conventional unit, e.g. electrolytes, CBC counts, U/L enzymes) */
     if (!val) {
-      var numM = after.match(/[\s:=*]+(\d+\.?\d*)(?!\s*%?\s*[-–]\s*\d)/);
+      var numM = after.match(/[\s:=*]+(\d+\.?\d*)(?!\s*%?\s*[-–—‒−]\s*\d)/);
       if (!numM) numM = after.match(/[\s:=*]+(\d+\.?\d*)/);
       if (numM) {
         val = numM[1];
@@ -4466,7 +4466,7 @@ function parseLabText(rawText) {
     while ((bm = bunAllRx.exec(text)) !== null && bunVals.length < 2) {
       var afterBm = text.substring(bm.index + bm[0].length, bm.index + bm[0].length + 200)
                         .replace(/\([^)]{1,30}\)/g, ' ').replace(/[▲▼]+/g, ' ');
-      var numBm = afterBm.match(/[\s:=*]+(\d+\.?\d*)(?!\s*%?\s*[-–]\s*\d)/) ||
+      var numBm = afterBm.match(/[\s:=*]+(\d+\.?\d*)(?!\s*%?\s*[-–—‒−]\s*\d)/) ||
                   afterBm.match(/[\s:=*]+(\d+\.?\d*)/);
       if (numBm && parseFloat(numBm[1]) > 0) bunVals.push(numBm[1]);
     }
@@ -4556,6 +4556,7 @@ function _ldChoose(i, pick) {
   if (box) box.outerHTML = '<div class="ld-confirm ld-done">📅 Lab date set to <strong>' + _fmtDate(se.date) + '</strong>.</div>';
   if (_pdfMode === 'compare') renderCompareTable(_pdfSessions);
 }
+var _autoHD = null;
 function applyExtractedFields(parsed) {
   var fields = parsed.fields;
   var unitSys = parsed.unitSys;
@@ -4598,10 +4599,22 @@ function applyExtractedFields(parsed) {
   }
 
   /* Auto-enable HD mode when HD kinetics fields are detected in the PDF */
-  if (!STATE.isHD && (STATE.fields.bun_pre || STATE.fields.bun_post || STATE.fields.spktv || STATE.fields.urr)) {
-    STATE.isHD = true;
-    document.getElementById('hd-dur-row').style.display = 'flex';
-    document.getElementById('tab-hd').style.display = '';
+  /* A pre- or post-dialysis BUN, Kt/V or URR means a hemodialysis patient (Dec 8 2026, Dr. Rivero):
+     set Diagnosis to ESKD on Hemodialysis and the stage to G5, so the dialysis targets and URR/Kt/V
+     apply. A diagnosis the reader already chose for PD or a transplant is left alone. */
+  _autoHD = null;
+  if (STATE.fields.bun_pre || STATE.fields.bun_post || STATE.fields.spktv || STATE.fields.urr) {
+    var dSel = document.getElementById('ctx-diag'), sSel = document.getElementById('ctx-stage');
+    if (dSel && (dSel.value === '' || /^ckd/.test(dSel.value))) {
+      if (dSel.value !== 'eskd-hd') _autoHD = STATE.fields.bun_post ? 'a post-dialysis BUN' : (STATE.fields.bun_pre ? 'a pre-dialysis BUN' : 'dialysis adequacy results');
+      dSel.value = 'eskd-hd';
+      if (sSel && !sSel.value) { sSel.value = 'G5'; STATE.ckdStage = 'G5'; }
+      onDiagChange();
+    } else if (!STATE.isHD && dSel && dSel.value !== 'eskd-pd' && dSel.value !== 'transplant') {
+      STATE.isHD = true;
+      document.getElementById('hd-dur-row').style.display = 'flex';
+      document.getElementById('tab-hd').style.display = '';
+    }
   }
 
   /* Fill patient info if found and fields are currently empty */
@@ -4654,6 +4667,7 @@ function applyExtractedFields(parsed) {
   }
   html += '<div class="upload-results-title">📊 ' + count + ' value' + (count !== 1 ? 's' : '') + ' extracted' + srcLabel + unitLabel + (ptLine ? '<div style="margin-top:6px;font-size:12px;color:var(--text-muted);display:flex;gap:12px;flex-wrap:wrap;">' + ptLine + '</div>' : '') + '</div>';
   html += _ldConfirmHTML();
+  if (_autoHD) html += '<div class="ld-confirm ld-done">🩸 Diagnosis set to <strong>ESKD on Hemodialysis</strong> (stage G5) because the report has ' + _autoHD + '. Dialysis targets and URR/Kt/V now apply; change it under Clinical Context if this is wrong.</div>';
   html += '<div class="extract-grid">';
   Object.keys(fields).forEach(function(k) {
     var label = FIELD_LABELS[k] || k;
@@ -4929,7 +4943,7 @@ function _ocrRows(data) {
       items.push({ s: s, x: w.bbox.x0 * k, y: cy, w: (w.bbox.x1 - w.bbox.x0) * k, h: 9 });
     });
   });
-  return _buildRows(items);
+  return _buildRows(items).map(function(r){ r.ocr = true; return r; });
 }
 function _rotCanvas(c, deg) {
   var r = document.createElement('canvas'), side = deg % 180 !== 0;
@@ -5039,7 +5053,7 @@ function _buildRows(items) {
 /* ── Row-based lab reader (Nov 22 2026) ─────────────────────────────
    Every value is read from the row that carries its test name, converted to the
    tool's Conventional units, and rejected when it is not physiologically plausible. */
-var _ROW_OK_PREFIX = /^[\s|*•·\-–.)(\d]*(?:(?:serum|plasma|blood|whole|total|t\.|s\.|direct|fasting|random|calculated|estimated|ionized|ionised|automated)\s*[,.]?\s*)*$/i;
+var _ROW_OK_PREFIX = /^[\s|*•·\-–.)(\d]*(?:(?:serum|plasma|blood|whole|total|inorganic|t\.|s\.|direct|fasting|random|calculated|estimated|ionized|ionised|automated)\s*[,.]?\s*)*$/i;
 var _ROW_EXCLUDE = /\burine\b|\burinary\b|24[\s-]*h|\bratio\b|clearance|corrected|corpuscular|non[\s-]*hdl|vldl|\/\s*hdl|globulin|\bmch\b|\bmchc\b|\bmicro\s*albumin|\bindex\b/i;
 var _ROW_ALIAS = {
   rbc: /\b(?:red\s+(?:blood\s+)?cells?|erythrocytes?)(?:\s+count)?\b/i,
@@ -5091,7 +5105,7 @@ function _rowTokens(s) {
   var out = [], rx = /(^|[\s:=|(])([<>≤≥]=?\s*)?(\d+(?:\.\d+)?)(?=$|[\s%a-zA-Zµ\/x×*^)|,])/g, m;
   while ((m = rx.exec(s)) !== null) {
     var end = m.index + m[0].length, after = s.substring(end, end + 16);
-    var isRange = /^\s*(?:-|–|~|to\b)\s*\d/.test(after) || /\d\s*(?:-|–|~)\s*$/.test(s.substring(Math.max(0, m.index - 4), m.index + m[1].length));
+    var isRange = /^\s*(?:-|–|—|‒|−|~|to\b)\s*\d/.test(after) || /\d\s*(?:-|–|—|‒|−|~)\s*$/.test(s.substring(Math.max(0, m.index - 4), m.index + m[1].length));
     out.push({ v: parseFloat(m[3]), raw: m[3], unit: after, thresh: !!m[2], range: isRange, pos: m.index });
   }
   return out;
@@ -5099,6 +5113,52 @@ function _rowTokens(s) {
 function _rowLabelSplit(text) {
   var m = /(^|[\s:=|])[<>≤≥]?\d+(?:\.\d+)?(?=$|[\s%a-zA-Zµ\/x×*^)|,])/.exec(text);
   return m ? m.index + m[1].length : text.length;
+}
+/* Conventional = SI × factor, for the results that labs print in both units. */
+var _ROW_SI = { creatinine: 1 / 88.4, bun: 2.8, bun_pre: 2.8, bun_post: 2.8, calcium: 4.008, phosphorus: 3.097,
+  magnesium: 2.431, uricacid: 1 / 59.48, totalchol: 38.67, ldl: 38.67, hdl: 38.67, tg: 88.57, fbs: 18.016,
+  sodium: 1, potassium: 1, chloride: 1, bicarb: 1 };
+/* A number as printed, plus the readings it could be if text recognition dropped its decimal point. */
+function _rowScales(tk, ocr) {
+  var out = [{ v: tk.v, d: 0 }];
+  if (ocr && tk.raw.indexOf('.') < 0 && tk.raw.length >= 2) {
+    for (var d = 1; d <= Math.min(3, tk.raw.length - (tk.raw.charAt(0) === '0' ? 0 : 1)); d++) out.push({ v: tk.v / Math.pow(10, d), d: d });
+  }
+  return out;
+}
+function _rowDual(key, toks, ocr) {
+  var F = _ROW_SI[key];
+  if (!F || toks.length < 2 || toks[0].thresh || toks[1].thresh) return null;
+  var A = _rowScales(toks[0], ocr), B = _rowScales(toks[1], ocr), best = null;
+  /* Traditional first (A = conventional, B = SI), else SI first. Fewest decimal repairs wins. */
+  [[A, B], [B, A]].forEach(function(pair, o) {
+    pair[0].forEach(function(cv) { pair[1].forEach(function(si) {
+      var want = si.v * F;
+      if (want > 0 && Math.abs(cv.v - want) / want <= 0.03) {
+        var cost = cv.d + si.d + o * 0.5;
+        if (!best || cost < best.cost) best = { v: cv.v, d: cv.d, raw: o ? toks[1].raw : toks[0].raw, cost: cost };
+      }
+    }); });
+  });
+  if (!best) return null;
+  return best.d ? parseFloat(best.v.toFixed(best.d + (best.raw.indexOf('.') < 0 ? 0 : best.raw.split('.')[1].length))) : parseFloat(best.raw);
+}
+/* Single-column scans: a result that is impossible as read ("885" MCV, "312" RBC, "028" hematocrit)
+   is read with the decimal point it lost, when exactly that reading is plausible. */
+function _rowDecimalFix(key, tk) {
+  var lim = _ROW_RANGE[key];
+  if (!lim || tk.raw.indexOf('.') >= 0 || tk.raw.length < 2) return tk;
+  var asIs = _rowNorm(key, tk.v, tk.unit);
+  if (tk.raw.charAt(0) !== '0' && asIs >= lim[0] && asIs <= lim[1]) return tk;
+  var sc = _rowScales(tk, true).slice(1);
+  for (var i = 0; i < sc.length; i++) {
+    var v = _rowNorm(key, sc[i].v, tk.unit);
+    if (v >= lim[0] && v <= lim[1]) {
+      var raw = sc[i].v.toFixed(sc[i].d);
+      return { v: parseFloat(raw), raw: raw, unit: tk.unit, thresh: tk.thresh, range: tk.range, pos: tk.pos };
+    }
+  }
+  return tk;
 }
 function parseLabRows(rows) {
   var fields = {}, urineSec = false, lastPage = -1;
@@ -5142,6 +5202,16 @@ function parseLabRows(rows) {
       if (key !== 'uacr' && key !== 'upcr' && !((key === 'mcv' || key === 'rdw') && _ROW_ALIAS[key].test(label)) && _ROW_EXCLUDE.test(label)) return;
       var toks = _rowTokens(rest).filter(function(tk, i){ return !tk.range && (!tk.thresh || i === 0); });
       if (!toks.length) return;
+      var lim0 = _ROW_RANGE[key];
+      /* Dual-unit rows (traditional and SI results side by side, units only in the reference
+         columns): when the two results agree after unit conversion, take the conventional one.
+         On scans and photos the reader often drops a decimal point ("1048" for 10.48, "233" for
+         2.33); the SI column settles which decimal place is right (Dec 8 2026). */
+      var dual = _rowDual(key, toks, !!r.ocr);
+      if (dual != null && dual >= lim0[0] && dual <= lim0[1]) { fields[key] = String(dual); return; }
+      /* Read the numbers as printed first; only when none fits does a scan's number get its lost
+         decimal back (a year in the label, "eGFR (CKD-EPI 2021)", must never become 20.21). */
+      var tryRead = function(toks) {
       var pick = null;
       var unitStart = function(re){ return function(tk){ return re && new RegExp('^\\s*(?:' + re.source + ')', 'i').test(tk.unit); }; };
       if (rule.cvU) pick = toks.filter(unitStart(rule.cvU))[0];
@@ -5157,6 +5227,9 @@ function parseLabRows(rows) {
         var v = _rowNorm(key, order[i].v, order[i].unit);
         if (v >= lim[0] && v <= lim[1]) { fields[key] = v === order[i].v ? String(parseFloat(order[i].raw)) : _rowFmt(v); break; }
       }
+      };
+      tryRead(toks);
+      if (fields[key] == null && r.ocr) tryRead(toks.map(function(tk){ return _rowDecimalFix(key, tk); }));
     });
   });
   return fields;
