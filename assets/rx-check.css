@@ -355,3 +355,6 @@ main.rxc section.rxc-send p.rxc-slr{grid-column:1/-1;margin:0;font-size:12.5px;l
 .rxc-sli:has(.rxc-slc input:not(:checked)) .rxc-sld,.rxc-sli:has(.rxc-slc input:not(:checked)) .rxc-slr{opacity:.45}
 .rxc-sli:has(.rxc-slc input:not(:checked)) .rxc-slc strong{text-decoration:line-through}
 @media(max-width:640px){.rxc-sli{grid-template-columns:1fr}}
+/* explainer card in the hero (Dec 8 2026): the drugs-landing button style must not reach its Share button */
+#rcm-drugs-landing .xpl-share{font:700 12.5px/1 Inter,system-ui,sans-serif;color:#fff;background:var(--xpl-ac);border:0;border-radius:999px;padding:7px 12px;min-width:0;min-height:0}
+#rcm-drugs-landing .xpl-share:hover{background:var(--xpl-ac);filter:brightness(1.15)}

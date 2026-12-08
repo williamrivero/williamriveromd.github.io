@@ -96,6 +96,8 @@ def sheet(pid, rows, smp, first):
 
 
 def render(s):
+    sys.path.insert(0, str(ROOT)); import explainer_embed as xe   # cartoon explainer card + video lightbox (Dec 8 2026)
+    xpl = xe.embed("lab-interpreter", "lab-interpreter-explainer")
     smp = samples(s)
     nvals, nder = counts(s)
     p0 = PANELS[0]
@@ -132,6 +134,7 @@ def render(s):
    </div>
    <p class="lil-desc">{sub}</p>
    <div class="lil-actions"><a class="lil-button lil-primary" href="#interpreter">Open the interpreter</a><a class="lil-button" href="#uploadCard">Upload a PDF or photo</a></div>
+{xpl}
 {meta}
 <div class="rcm-share-slot" aria-hidden="true"></div>{css}
    <span id="lil-status" class="lil-vh" role="status"></span>

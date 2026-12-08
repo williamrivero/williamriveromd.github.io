@@ -67,6 +67,28 @@ VIDEOS = [
              "filters, and working through one case: the presentation, the evidence, a question, Check my reasoning, "
              "the new clinical developments, and the discussion, algorithm, handover and references. All cases are fictional. Free.",
      "tool": "/clinical-reasoning/", "tool_label": "Open Renal Rounds", "script": "renal-rounds"},
+    {"name": "rx-check", "video": "/videos/tools/rx-check-explainer.mp4",
+     "poster": "videos/tools/rx-check-explainer.jpg",
+     "title": "How to use Rx Check: a cartoon explainer",
+     "desc": "A walkthrough of Rx Check, the kidney dose and safety check for clinicians: reading a pasted, PDF or photographed "
+             "prescription, kidney function (CKD-EPI 2021 eGFR and Cockcroft-Gault CrCl), the setting, medicines, herbs and "
+             "supplements, the traffic-light summary with reviewed kidney doses and graded interactions, recording your decisions, "
+             "Check before prescribing, and the PDF summary. Recommendations only; the prescriber decides. Free.",
+     "tool": "/drugs/rx-check", "tool_label": "Open Rx Check", "script": "rx-check"},
+    {"name": "lab-interpreter", "video": "/videos/tools/lab-interpreter-explainer.mp4",
+     "poster": "videos/tools/lab-interpreter-explainer.jpg",
+     "title": "How to use the Lab Interpreter: a cartoon explainer",
+     "desc": "A walkthrough of the Lab Interpreter: reading a PDF or photo of a lab report on your device, setting the clinical "
+             "context, the color badges and interpretations panel by panel, the derived calculations, the PDF report card, and "
+             "comparing reports from different dates in a lab flow sheet. Decision support, not a diagnosis. Free.",
+     "tool": "/guides/lab-interpreter-guide", "tool_label": "Open the Lab Interpreter", "script": "lab-interpreter"},
+    {"name": "nutrition-tools", "video": "/videos/tools/nutrition-tools-explainer.mp4",
+     "poster": "videos/tools/nutrition-tools-explainer.jpg",
+     "title": "How to use the Nutrition Tools: a cartoon explainer",
+     "desc": "A walkthrough of the three CKD nutrition tools that share one patient profile: the Nutrition Prescription Calculator "
+             "(daily targets, protein strategy, the diet prescription, a 7-day Filipino meal plan and PDF), the Recipe Analyzer "
+             "(a dish per serving against the meal budget, with changes that would help) and the Food Label Scanner. Free.",
+     "tool": "/guides/calc-ckd-nutrition-rx", "tool_label": "Open the Nutrition Calculator", "script": "nutrition-tools"},
     {"name": "guides", "video": "/videos/guides/guides-explainer.mp4",
      "poster": "videos/guides/guides-explainer.jpg",
      "title": "How to use the Guides: a cartoon explainer",
@@ -213,6 +235,8 @@ GROUPS = [
      ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),
     ("Drug Index and Dosis", "Finding a medicine, checking interactions and building a medicine schedule.",
      ["drug-index", "interaction-checker", "med-scheduler"]),
+    ("Clinical tools: Rx Check, Lab Interpreter and Nutrition Tools", "Checking a prescription for the kidney, reading a lab report, and setting and checking a CKD diet.",
+     ["rx-check", "lab-interpreter", "nutrition-tools"]),
     ("Calculators and Calculo", "Clinical calculators across every specialty, online or offline.", ["calculo"]),
     ("Handouts and medicines at home", "How to use the printable handouts, and how to inject EPO and insulin at home, step by step.",
      ["handouts", "epo-injection", "insulin-injection"]),
@@ -548,6 +572,9 @@ SHARE = {
     "journal-club": ("Judge a new kidney study for yourself: record your verdict before you read ours, then see how far to trust it.", "clinicians"),
     "renal-rounds": ("Practice the decisions of nephrology rounds on twelve fictional cases: commit to an answer, then compare your reasoning. A 90-second video for clinicians.", None),
     "guides": ("Find a plain-language kidney guide in English, Tagalog, Cebuano or Kapampangan, with definitions you can tap.", "patients and families"),
+    "rx-check": ("Check a whole prescription for the kidney before you prescribe: reviewed doses, graded interactions and herbs.", "clinicians"),
+    "lab-interpreter": ("Read a lab report against guideline targets in minutes, from a PDF or a photo, and compare visits in one flow sheet.", "clinicians"),
+    "nutrition-tools": ("Set a CKD patient's daily nutrition targets, then check a Filipino recipe or a food label against them.", "clinicians and dietitians"),
     "handouts": ("Find a printable handout to fill in and bring to every visit, from Filipino-kitchen food guides to emergency plans.", None),
     "epo-injection": ("Learn how to inject EPO safely at home, from the blood pressure check to cold storage and when to call your team.", None),
     "insulin-injection": ("Learn how to inject insulin with a pen or a vial and syringe, and how to store it and handle low blood sugar.", "patients and care partners"),

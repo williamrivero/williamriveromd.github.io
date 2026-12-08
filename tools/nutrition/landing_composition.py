@@ -161,6 +161,8 @@ def original(s):
 
 
 def render(s, c):
+    sys.path.insert(0, str(ROOT)); import explainer_embed as xe   # one cartoon explainer for all three tools (Dec 8 2026)
+    xpl = xe.embed("nutrition-tools", "nutrition-tools-explainer")
     h1, desc, meta = original(s)
     h1 = c.get("h1", h1)
     css = re.search(r'<style id="rcm-share-slot-css">.*?</style>', s, re.S)   # patch_share_slot.py's sizing, kept
@@ -198,6 +200,7 @@ def render(s, c):
    </div>
    <!-- cnh-desc -->{desc}<!-- /cnh-desc -->
    <div class="cnh-actions">{acts}</div>
+{xpl}
    <p class="cnh-related">{rel}</p>
 {meta}
 <div class="rcm-share-slot" aria-hidden="true"></div>{css}
