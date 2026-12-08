@@ -354,6 +354,7 @@
   window.addEventListener('load', function () {
     window.toggleDark = openAppearance;
     updateUi(getMode(), resolve(getMode()));
-    (window.requestIdleCallback || function (f) { setTimeout(f, 1500); })(prefetch);
+    // No background prefetch of Dim / E-paper (Dec 8 2026): Cloudflare answers uncached prefetch requests with 503
+    // (console errors in PageSpeed) and every phone downloaded the 690 KB Dim file. They load when chosen.
   });
 })();

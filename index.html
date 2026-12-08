@@ -30,10 +30,10 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','inh8uex iobme6o ihk931k jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','ia2xyic iobme6o ihk931k jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
-<script src="/assets/theme.735639000a.js" defer></script>
+<script src="/assets/theme.897237e59c.js" defer></script>
 <!-- /rc-theme-boot -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -399,9 +399,9 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .float-btn:hover .float-tooltip { opacity: 1; }
 
   /* ══════════════════════════ MODAL (Start Here pathway steps) ══════════════════════════ */
-  .modal-overlay { position: fixed; inset: 0; z-index: 10500; background: rgba(15,20,35,.55); display: flex; align-items: flex-end; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .modal-overlay { position: fixed; inset: 0; z-index: 10500; background: rgba(15,20,35,.55); display: flex; align-items: flex-end; justify-content: center; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .2s, visibility 0s linear .2s; }
   @media (min-width: 640px) { .modal-overlay { align-items: center; } }
-  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; visibility: visible; transition: opacity .2s, visibility 0s; }
   .modal-drawer { background: #fff; width: 100%; max-width: 580px; max-height: 88vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column; transform: translateY(24px); transition: transform .25s; overflow: hidden; }
   @media (min-width: 640px) { .modal-drawer { border-radius: 18px; transform: translateY(16px) scale(0.97); max-height: 82vh; } .modal-overlay.open .modal-drawer { transform: translateY(0) scale(1); } }
   .modal-overlay.open .modal-drawer { transform: translateY(0); }
@@ -477,6 +477,9 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 .rcm-type-live::after{content:"";display:inline-block;width:.055em;height:.82em;margin-left:.05em;margin-right:-.105em;vertical-align:-.06em;
   background:currentColor;animation:rcm-caret 1s steps(1) infinite;transition:opacity .6s;}
 .rcm-type.is-done .rcm-type-live::after{opacity:0;animation:none;}
+.rcm-type.is-caret .rcm-type-ghost::after{content:"";display:inline-block;width:.055em;height:.82em;margin-left:.05em;margin-right:-.105em;vertical-align:-.06em;
+  background:currentColor;animation:rcm-caret 1s steps(1) infinite;transition:opacity .6s;}
+.rcm-type.is-done .rcm-type-ghost::after{opacity:0;animation:none;}
 @keyframes rcm-caret{50%{opacity:0;}}
 </style>
 <style id="text-size-adjust">html{-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%;}</style>
@@ -912,6 +915,8 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
     el.querySelector('.hp-num').textContent = n; if (label) el.querySelector('.hp-label').textContent = label;
     if (sub) { var s = el.querySelector('.hp-sub'); if (!s) { s = document.createElement('div'); s.className = 'hp-sub'; el.appendChild(s); } s.textContent = sub; }
     el.hidden = false; }
+  /* after load, when idle (PageSpeed, Dec 8 2026): this strip is far below the first screen */
+  (function(f){ var go=function(){ (window.requestIdleCallback||function(g){setTimeout(g,1200);})(f); }; if(document.readyState==='complete') go(); else addEventListener('load',go,{once:true}); })(function(){
   fetch('/api/certs?stats=1').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
     if (d && d.issued >= MIN) show('hp-certs', d.issued.toLocaleString('en-US'), d.issued === 1 ? 'certificate of completion earned' : null);
   }).catch(function(){});
@@ -919,6 +924,7 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
     if (d && d.count >= MIN && d.average) show('hp-rating', d.average.toFixed(1) + ' of 5', null,
       'from ' + d.count.toLocaleString('en-US') + ' readers who rated the site');
   }).catch(function(){});
+  });
 })();
 </script>
 <!-- HOME-PROOF-END -->
@@ -1071,7 +1077,7 @@ html[data-shade="dim"][data-dimg] .hp-apps small{color:#566072}
 </div>
 
 <!-- ======================= START HERE PATHWAY MODAL ======================= -->
-<div class="modal-overlay" id="pathway-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+<div class="modal-overlay" id="pathway-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-label="Start here reading path">
   <div class="modal-drawer">
     <div class="modal-header">
       <span class="modal-condition-badge" id="modal-badge"></span>
@@ -1135,7 +1141,10 @@ function toggleDesktop() {
 <script>
 // ── HERO STATS SYNC (reads real counts from guides/index.html) ─────────────
 (function syncHeroStats(){
-  fetch('/guides/index.html', {cache:'no-cache'})
+  /* the counts are already in the HTML; refresh them after load, when idle, from /guides/ directly
+     (/guides/index.html is a 308 redirect, so the old fetch downloaded through two requests). PageSpeed, Dec 8 2026 */
+  if (document.readyState !== 'complete') { addEventListener('load', function(){ (window.requestIdleCallback||function(g){setTimeout(g,1200);})(syncHeroStats); }, {once:true}); return; }
+  fetch('/guides/', {cache:'no-cache'})
     .then(r => r.ok ? r.text() : Promise.reject(r.status))
     .then(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -1559,18 +1568,13 @@ const PATHWAYS = {
 </script>
 
 <script id="rcm-type-js">
+/* Dec 8 2026 (PageSpeed, William approved): the words show at once so the page's largest text paints immediately
+   (letter-by-letter typing held LCP at ~3.5 s on phones); only the caret blinks after "without the fear." and fades. */
 (function(){
   var em=document.querySelector('.rcm-type'); if(!em) return;
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var ghost=em.querySelector('.rcm-type-ghost'), live=em.querySelector('.rcm-type-live');
-  var text=ghost.textContent, i=0, node=document.createTextNode('');
-  live.appendChild(node); em.classList.add('is-typing');
-  function step(){
-    node.data=text.slice(0,++i);
-    if(i<text.length){ var c=text.charAt(i-1); setTimeout(step,(c===' '?140:60)+Math.random()*50); }
-    else setTimeout(function(){ em.classList.add('is-done'); }, 2200);
-  }
-  setTimeout(step,650);
+  em.classList.add('is-caret');
+  setTimeout(function(){ em.classList.add('is-done'); }, 3200);
 })();
 </script>
 </body>
