@@ -21,6 +21,10 @@ LINES = [  # (line, names that must be added, names that must NOT be added)
     ("5 Alpha-Lipoic Acid, Gamma-Linolenic Acid, Vitamins, Selenium, Zinc #90 (VENAMAX) Multiple / Capsule", ["VENAMAX"], ["Zinc"]),
     ("3 S-Adenosylmethionine (Amso PR) 200 mg capsule, 30 capsules", ["Not recognized"], ["Tamsulosin"]),
     ("14 Blood glucose test strips #100", [], ["Glucose"]),
+    ("metformin\nlosartan", ["Metformin", "Losartan"], []),
+    ("metformin 500 mg\nlosartan 50 mg", ["Metformin", "Losartan"], []),
+    ("metformin\nlosartn", ["Metformin", "Not recognized"], []),
+    ("Metformin 500 mg\nonce daily\nafter dinner", ["Metformin"], []),
     ("12 Continuous glucose monitoring sensors (OTTAI) Up to 14 days per #7 sensor", [], ["Glucose"]),
 ]
 SMD = """Age/Sex: 64 / M   Weight: 70 kg   Creatinine: 2.1 mg/dL

@@ -140,7 +140,7 @@
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-add')) { addRx(b.getAttribute('data-add')); }
-    else if (b.hasAttribute('data-rmrx')) { var s = b.getAttribute('data-rmrx'); RX.splice(RX.indexOf(s), 1); delete DOSE[s]; delete DEC[s]; delete ADJ[s]; update(); }
+    else if (b.hasAttribute('data-rmrx')) { var s = b.getAttribute('data-rmrx'); RX.splice(RX.indexOf(s), 1); delete DOSE[s]; delete DEC[s]; delete ADJ[s]; delete DECL[s]; delete STALE[s]; update(); }
     else if (b.hasAttribute('data-tocur')) { var t1 = b.getAttribute('data-tocur'); if (RX.indexOf(t1) >= 0) { RX.splice(RX.indexOf(t1), 1); CUR.push(t1); update(); } }
     else if (b.hasAttribute('data-torx')) { var t2 = b.getAttribute('data-torx'); if (CUR.indexOf(t2) >= 0) { CUR.splice(CUR.indexOf(t2), 1); RX.push(t2); update(); } }
     else if (b.hasAttribute('data-rmcur')) { var c = b.getAttribute('data-rmcur'); CUR.splice(CUR.indexOf(c), 1); update(); }
@@ -219,8 +219,9 @@
   function loadHep() { if (!HEPP) HEPP = fetch(root.getAttribute('data-hep')).then(function (r) { return r.json(); }).then(function (j) { HEP = j; paintOut(); }).catch(function () { HEP = {}; }); return HEPP; }
   var CLSRE = { A: /\bmild\b|class A\b|Child[s]?[- ]?Pugh[- ]?(?:class )?A\b|\bCP-?A\b/i, B: /\bmoderate\b|class B\b|Child[s]?[- ]?Pugh[- ]?(?:class )?B\b|\bCP-?B\b/i, C: /\bsevere\b|class C\b|Child[s]?[- ]?Pugh[- ]?(?:class )?C\b|\bCP-?C\b/i };
   function markCls(t, c) { if (!c) return t; return t.split(/(?<=[.;])\s+/).map(function (x) { return CLSRE[c].test(x) ? '\u0001' + x + '\u0002' : x; }).join(' '); }
-  function bandOf(v) { if (v == null) return null; var r = Math.round(v); return r >= 60 ? 'ge60' : r >= 30 ? '30_59' : r >= 15 ? '15_29' : 'lt15'; }
-  function r0(v) { return v == null ? '–' : String(Math.round(v)); }
+  function bandOf(v) { if (v == null) return null; var r = v; return r >= 60 ? 'ge60' : r >= 30 ? '30_59' : r >= 15 ? '15_29' : 'lt15'; }
+  /* bands use the unrounded value (29.9 is below 30); a value that would round across a cutoff keeps one decimal so the number shown matches its band */
+  function r0(v) { if (v == null) return '–'; var r = Math.round(v); return bandOf(r) !== bandOf(v) ? (Math.floor(v * 10) / 10).toFixed(1) : String(r); }
   function paintKf(k) {
     var h = '';
     if (k.egfr != null || k.crcl != null) {
@@ -380,14 +381,21 @@
      summary text, the print and the Med Scheduler hand-over. */
   var DECN = { adjust: 'Adjust the dose', keep: 'Keep the intended dose', stop: 'Stop (discontinue)' };
   var CLEANDOSE = /^\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|units?|IU)\s+(?:once daily|twice daily|daily|q\s?(?:6|8|12|24)h|every (?:6|8|12|24) hours)$/i;
+  /* A decision belongs to the check it answered: when the kidney check for that medicine changes (new eGFR, CrCl,
+     dialysis setting...), the decision is cleared and the prescriber decides again (Dr. Rivero's test, Dec 8 2026). */
+  var DECL = {}, STALE = {};
   function decHtml(s, cls, sh, nix) {
-    if (cls === 'l-none' && !nix) return '';
+    var note = '';
+    if (DEC[s] && DECL[s] && DECL[s] !== cls) { delete DEC[s]; delete ADJ[s]; delete DECL[s]; STALE[s] = 1; }
+    if (DEC[s]) { DECL[s] = cls; delete STALE[s]; }
+    if (STALE[s]) note = '<p class="rxc-warn rxc-stale">The check for this medicine changed since you decided, so your earlier decision was cleared. Decide again.</p>';
+    if (cls === 'l-none' && !nix) return note;
     var order = cls === 'l-avoid' ? ['stop', 'adjust', 'keep'] : ['adjust', 'keep', 'stop'], lab = { adjust: 'Adjust the dose', keep: cls === 'l-avoid' ? 'Keep (my decision)' : cls === 'l-none' ? 'Keep, and monitor' : 'Keep the intended dose', stop: 'Stop (discontinue)' };
     var d = DEC[s], h = '<fieldset class="rxc-dec no-print-empty' + (d ? ' has-dec' : '') + '"><legend>Your decision</legend><div class="rxc-decb">' + order.map(function (k) {
       return '<label class="rxc-decc rxc-dec-' + k + '"><input type="checkbox" class="rxc-decx" data-s="' + esc(s) + '" value="' + k + '"' + (d === k ? ' checked' : '') + '> ' + lab[k] + '</label>'; }).join('') + '</div>';
     if (d === 'adjust') { var pre = ADJ[s] != null ? ADJ[s] : (sh && CLEANDOSE.test(sh.trim()) ? sh.trim() : ''); ADJ[s] = pre;
       h += '<label class="rxc-decd"><span>Adjusted dose and frequency</span><input type="text" class="rxc-adjin" data-s="' + esc(s) + '" value="' + esc(pre) + '" placeholder="Type the dose you chose, e.g. 250 mg q12h"></label>'; }
-    return h + '</fieldset>';
+    return h + note + '</fieldset>';
   }
   /* Interaction choices (Dr. Rivero, Dec 7 2026: "if the medications can be separated by intake, then there should be a
      checkbox also for what to do about the interaction"). One choice per pair, shared by both medicines' cards.
@@ -750,6 +758,7 @@
     return best;
   }
   var SALT = /([A-Za-z]{4,})[ \t]+(calcium|sodium|potassium|magnesium)\b/gi, MINERAL = /^(zinc|selenium|calcium|magnesium|iron|vitamin|multivitamin|folic|chromium|glucosamine|chondroitin|copper)/;
+  var SIGW = /^(daily|morning|evening|night|nightly|bedtime|meals|breakfast|lunch|dinner|needed|weekly|monthly|tablets?|capsules?|orally|times|hours|before|after|days|weeks|months?|dialysis|sessions?|alternate|continue|maintenance)$/i;
   var NOTMED = /^\s*(pt\b|mr\.?\s|mrs\.?\s|ms\.?\s|age|sex|name|patient|sample|weight|wt\b|height|ht\b|creatinine|crea\b|s\.?\s*cr|scr\b|egfr|crcl|k\+?\s*[:=]|potassium\s*[:=]|serum|date|diagnosis|dx\b|address|lic|ptr|s2|on (hemo|peritoneal)|rx\s*$|signature|prescriber|clinic)/i;
   function setIf(id, v, label, filled) { var el = $(id); if (el && v != null && isFinite(v) && el.value === '') { el.value = String(v); filled.push(label); } }
   function readPatient(txt, filled) {
@@ -792,10 +801,15 @@
         if (!line || !/[a-z]{3}/i.test(line) || NOTMED.test(line)) return;
         if (DEVICE.test(line)) return;
         /* wrapped lines of a Sig (lowercase, a number or a bracket first) belong to the item above */
-        if (inSig && (/^[a-z0-9(\[]/.test(line) || /^sig\b/i.test(line))) return;
         /* match only the medicine part: the Sig and what follows it can name other drugs */
         var head = line.split(/\bsig\b[.:]?/i)[0].replace(SALT, '$1'), paren = (head.match(/\(([^)]*)\)/g) || []).map(nrm).join(' | ');
         var nl0 = ' ' + nrm(head) + ' ', nl = nl0, gens = [], brands = [], sups = [];
+        /* ...unless the line opens with a medicine name: a plain lowercase list ("metformin", "losartan") is a list, not a Sig */
+        if (inSig && (/^[a-z0-9(\[]/.test(line) || /^sig\b/i.test(line)) && !T.some(function (it) { return !it.sp && it.s.indexOf('h:') !== 0 && nl0.indexOf(' ' + it.t + ' ') === 0; })) {
+          /* one unknown word on its own line is more likely a medicine Rx Check does not know than a wrapped Sig: say so */
+          if (/^[a-z][a-z\-]{4,}$/i.test(line) && !SIGW.test(line)) missed.push(line);
+          return;
+        }
         for (var i = 0; i < T.length; i++) if (nl.indexOf(' ' + T[i].t + ' ') >= 0) {
           var it = T[i];
           if (it.s.indexOf('h:') === 0) { if (HERB.indexOf(it.s) < 0) { HERB.push(it.s); addedHerb.push(it.s); } }
@@ -825,6 +839,8 @@
           if (/^sig\b/i.test(head.trim()) || /^sig\b/i.test(line)) { inSig = true; return; }
           if (nl.indexOf('|') >= 0) return;
           if (inSig && !/^[A-Z][\w\-]*(\s+[\w\-]+){0,2}\s+\d[\d.,\/]*\s*(mg|mcg|g|ml|iu|units?)\b/.test(line)) return;
+          /* a short word-only line outside a Sig looks like a medicine name Rx Check does not know: say so */
+          if (!inSig && /^[A-Za-z][A-Za-z\-]{3,}( [A-Za-z\-]+)?$/.test(line) && !/^[A-Z]\S* [A-Z]/.test(line)) { missed.push(line); return; }
           if (!/\b(y\/o|age|sex|wt|weight|crea|creatinine|egfr|crcl)\b/i.test(line) && /\d/.test(line) && /\b(mg|mcg|g|ml|units?|iu|tabs?|caps?|tablet|capsule)\b/i.test(line)) missed.push(line);
           return;
         }
@@ -867,7 +883,7 @@
   $('dd-ix-parse').addEventListener('click', readRx);
   Array.prototype.forEach.call(document.querySelectorAll('.rxc-sample'), function (b) {
     b.addEventListener('click', function () {
-      RX = []; CUR = []; DOSE = {}; DEC = {}; ADJ = {}; IXD = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = SAMPLES[b.getAttribute('data-sample')] || ''; $('ms-import-status').textContent = '';
+      RX = []; CUR = []; DOSE = {}; DEC = {}; ADJ = {}; DECL = {}; STALE = {}; IXD = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = SAMPLES[b.getAttribute('data-sample')] || ''; $('ms-import-status').textContent = '';
       Array.prototype.forEach.call(document.querySelectorAll('.rxc-direct'), function (d) { d.open = false; });
       update(); readRx();
     });
@@ -964,7 +980,7 @@
     if (!t) return;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy summary text'; }, 1800); }, function () { window.prompt('Copy this summary', t); });
   });
-  $('rxc-clear').addEventListener('click', function () { RX = []; CUR = []; DOSE = {}; DEC = {}; ADJ = {}; IXD = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = ''; $('rxc-import-msg').innerHTML = ''; $('ms-import-status').textContent = ''; update(); $('rxc-scr').focus(); });
+  $('rxc-clear').addEventListener('click', function () { RX = []; CUR = []; DOSE = {}; DEC = {}; ADJ = {}; DECL = {}; STALE = {}; IXD = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = ''; $('rxc-import-msg').innerHTML = ''; $('ms-import-status').textContent = ''; update(); $('rxc-scr').focus(); });
   /* a drug can be preloaded from a link: /drugs/rx-check?d=metformin,apixaban (drug names only, never patient data) */
   try { var q = new URLSearchParams(location.search).get('d'); if (q) { var pre = q.split(',').filter(function (s) { return /^[a-z0-9-]+$/.test(s); }); var iv = setInterval(function () { if (DATA) { clearInterval(iv); loadIdx().then(function () { pre.forEach(function (s) { if (BY[s] || idxBy[s]) addRx(s); }); }); } }, 50); setTimeout(function () { clearInterval(iv); }, 8000); } } catch (e) { }
 })();
