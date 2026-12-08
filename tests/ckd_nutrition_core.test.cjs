@@ -195,5 +195,23 @@ ok(N.parseQty('1,5 kg pork').q === 1.5, 'parseQty decimal comma');
 { const a = N.parseLabel('%REI/RNI based on PDRI 2015 reference for children 6-9 years\nPhosphorus 10%\nProtein 20%');
   ok(a.phosphorus === 50 && a.protein === 6, 'children 6-9 y: Annex A values (P 500 mg, protein 30 g)'); }
 { const a = N.parseLabel('Sodium 10%'); ok(a.sodium === null && a.reference === null, 'no reference named: no conversion'); }
+
+// ── Real-chart formats (synthetic repros from the Dec 8 2026 test on local patient folders) ──
+{ const t = N.targets({ stage: 'g4', weight: 70, serumP: 2.1, serumPUnit: 'mmol/L' }); ok(t.phosphorus.restrict && /6\.5 mg\/dL/.test(t.phosphorus.src), 'P 2.1 mmol/L = 6.5 mg/dL: restrict'); }
+ok(N.targets({ stage: 'g4', weight: 70, serumP: '2.1 mmol/L' }).phosphorus.restrict, 'P with mmol/L in the value converts');
+ok(N.num('5,8') === 5.8 && N.num('0,95') === 0.95 && N.num('1,380') === 1380, 'decimal comma vs thousands');
+ok(N.targets({ stage: 'hd', weight: 60, serumK: '5,8' }).potassium.restrict, 'K "5,8" read as 5.8');
+ok(N.heightCm(1.58) === 158 && N.heightCm('1.58 m') === 158 && N.heightCm(5.2) === 158.5 && N.heightCm('5\'4"') === 162.6 && N.heightCm(160) === 160, 'height in metres / feet / ft-in / cm');
+{ const w = N.weightBasis({ weight: 95, height: 1.6, sex: 'F' }); ok(/Adjusted/.test(w.note), 'height in metres: obese weight adjusted'); }
+{ const t = N.targets({ stage: 'g3a', weight: 80, height: 122, sex: 'F' }); ok(t.energy.lo > 1100, 'height < 152 cm: IBW from BMI 22, no collapse (got ' + t.energy.lo + ')'); }
+ok(N.targets({ stage: 'g3a', weight: -60 }).energy === null, 'negative weight ignored');
+ok(N.weightKg('150 lb') === 68 && N.weightKg(500) === null, 'weight in pounds; implausible weight');
+ok(N.targets({ stage: 'G4', weight: 60 }).stage === 'g4' && N.targets({ stage: '5D', weight: 60 }).stage === 'hd' && N.targets({ stage: 'g2', weight: 60 }).stage === 'g1' && N.targets({ stage: 'CKD 3B', weight: 60 }).stage === 'g3b', 'stage keys: G4, 5D, g2, CKD 3B');
+ok(/not recognized/.test(N.targets({ stage: 'zz', weight: 60 }).notes.join()), 'unknown stage is flagged');
+{ const a = N.weightBasis({ weight: 50, height: 160, sex: 'Female' }), b = N.weightBasis({ weight: 90, height: 160, sex: 'female' }), c = N.weightBasis({ weight: 90, height: 160, sex: 'M' }); ok(b.kg < c.kg, 'sex "female" gets the female IBW'); }
+{ const a = N.parseLabel('Serving size 30 g\nEnergy 120 kcal\nProtina 4 g\nSodyum 300 mg\nK 150 mg\nPhos. 90 mg\nVitamin K 5 mcg'); ok(a.protein === 4 && a.sodium === 300 && a.potassium === 150 && a.phosphorus === 90, 'label: Protina, Sodyum, K, Phos.'); }
+ok(N.parseLabel('Na 200mg').sodium === 200, 'label: Na');
+['1 cup ginisang monggo', '1 bowl sinigang na baboy', '2 pcs turon', '1 cup laing', '1 cup champorado'].forEach(function (l) { const r = N.parseLine(l, F); ok(!r.food && r.flags.indexOf('dish') >= 0, 'cooked dish asks for ingredients: ' + l); });
+ok(N.parseLine('1 pack sinigang mix', F).food.id === 'sinigang_mix' && N.parseLine('1 cup monggo', F).food.id === 'monggo_dry', 'ingredient names still match');
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

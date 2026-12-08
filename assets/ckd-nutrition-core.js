@@ -37,24 +37,72 @@
 
   function num(v) {
     if (v === null || v === undefined || v === '') return null;
-    var n = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, ''));
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var s = String(v).trim();
+    // "5,8" or "0,95" is a decimal comma (European/hospital printouts); "1,380" and "12,000" are thousands
+    if (/^-?\d+,\d{1,2}$/.test(s) || /^-?0,\d+$/.test(s)) s = s.replace(',', '.');
+    else s = s.replace(/,/g, '');
+    var n = parseFloat(s);
     return isFinite(n) ? n : null;
+  }
+
+  // Accept the ways a chart writes stage and sex: 'G4', 'g4', '4', '3B', 'CKD 5D', 'HD', 'Female', 'f'.
+  function stageKey(v) {
+    var s = String(v || '').toLowerCase().replace(/ckd|stage|\s|-/g, '');
+    if (STAGES[s]) return s;
+    if (/^(5d|g5d|hd|hemodialysis|haemodialysis|dialysis)$/.test(s)) return 'hd';
+    if (/^(pd|capd|apd|g5dpd|peritonealdialysis)$/.test(s)) return 'pd';
+    if (/^(tx|transplant|kt|ktx|kidneytransplant)$/.test(s)) return 'tx';
+    var m = /^g?([1-5])([ab])?$/.exec(s);
+    if (m) { if (m[1] === '1' || m[1] === '2') return 'g1'; if (m[1] === '3') return m[2] === 'b' ? 'g3b' : 'g3a'; return 'g' + m[1]; }
+    if (/^(none|no|healthy|nockd)$/.test(s)) return 'none';
+    return null;
+  }
+  function sexKey(v) { return /^\s*f/i.test(String(v || '')) ? 'F' : /^\s*m/i.test(String(v || '')) ? 'M' : null; }
+  // Height in cm; a value under 3 is metres and 3-8 is feet (5.4 = 5.4 ft); "5'4" / "5 ft 4 in" also read.
+  function heightCm(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var s = String(v), m = /(\d+(?:\.\d+)?)\s*(?:'|ft|feet|’)\s*(?:(\d+(?:\.\d+)?)\s*(?:"|in|inches|”|'')?)?/i.exec(s);
+    if (m && typeof v !== 'number') return Math.round(((+m[1]) * 12 + (+(m[2] || 0))) * 2.54 * 10) / 10;
+    var n = num(s.replace(/\s*cm\s*$/i, ''));
+    if (n === null || n <= 0) return null;
+    if (/\bm\s*$/i.test(s) || n < 3) n *= 100;
+    else if (n < 8) n *= 30.48;
+    n = Math.round(n * 10) / 10;
+    return n >= 45 && n <= 250 ? n : null;
+  }
+  function weightKg(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var s = String(v), n = num(s.replace(/\s*(kg|kgs|kilos?|lbs?|pounds?)\s*$/i, ''));
+    if (n === null) return null;
+    if (/(lbs?|pounds?)\s*$/i.test(s)) n = n * 0.4536;
+    n = Math.round(n * 10) / 10;
+    return n >= 2 && n <= 350 ? n : null;
+  }
+  // Serum phosphorus in mg/dL; unit 'mmol' (or a value written with mmol/L) converts (x 3.097).
+  function phosMgdl(v, unit) {
+    var s = String(v === null || v === undefined ? '' : v), n = num(s.replace(/\s*(mg\/dl|mmol\/l)\s*$/i, ''));
+    if (n === null || n <= 0) return null;
+    if (/mmol/i.test(unit || '') || /mmol/i.test(s)) n = Math.round(n * 3.097 * 10) / 10;
+    return n <= 25 ? n : null;
   }
 
   // Body weight used for per-kg targets. KDOQI 2020 leaves the choice to judgment;
   // we use actual weight at BMI 18.5–30 and adjusted weight (IBW + 0.4 × excess) above 30.
   function weightBasis(p) {
-    var wt = num(p.weight), ht = num(p.height);
-    if (!wt) return { kg: null, note: 'Weight not given' };
-    if (!ht) return { kg: wt, note: 'Actual weight (height not given)' };
+    var wt = weightKg(p.weight), ht = heightCm(p.height);
+    if (!wt) return { kg: null, note: num(p.weight) !== null ? 'Weight ' + p.weight + ' is not a usable body weight (kg)' : 'Weight not given' };
+    if (!ht) return { kg: wt, note: num(p.height) !== null ? 'Actual weight (height ' + p.height + ' not usable)' : 'Actual weight (height not given)' };
     var bmi = wt / Math.pow(ht / 100, 2);
     var inches = ht / 2.54;
-    var ibw = (p.sex === 'F' ? 45.5 : 50) + 2.3 * (inches - 60);
+    // Devine IBW holds from 152 cm (60 in); below that it collapses, so use BMI 22 x height squared instead
+    var ibw = inches >= 60 ? (sexKey(p.sex) === 'F' ? 45.5 : 50) + 2.3 * (inches - 60) : 22 * Math.pow(ht / 100, 2);
     if (bmi > 30 && ibw > 0) {
       var adj = ibw + 0.4 * (wt - ibw);
       return { kg: Math.round(adj * 10) / 10, bmi: bmi, note: 'Adjusted body weight (BMI ' + bmi.toFixed(1) + ')' };
     }
-    return { kg: wt, bmi: bmi, note: (p.stage === 'hd' || p.stage === 'pd' ? 'Dry weight' : 'Actual weight') + ' (BMI ' + bmi.toFixed(1) + ')' };
+    var dry = p.stage === 'hd' || p.stage === 'pd';
+    return { kg: wt, bmi: bmi, note: (dry ? 'Dry weight' : 'Actual weight') + ' (BMI ' + bmi.toFixed(1) + (bmi < 18.5 ? '; underweight: energy may need to be set above this from ideal weight, by clinical judgment' : '') + ')' };
   }
 
   /* targets(profile) → daily targets with sources.
@@ -62,10 +110,21 @@
                serumK, serumP, urineOutput (mL/day), edema} */
   function targets(p) {
     p = p || {};
-    var st = STAGES[p.stage] || STAGES.none;
+    var sk = stageKey(p.stage), q = {};
+    for (var key0 in p) q[key0] = p[key0];
+    q.stage = sk || 'none'; q.sex = sexKey(p.sex);
+    q.serumP = phosMgdl(p.serumP, p.serumPUnit);
+    var kv = num(p.serumK); q.serumK = kv !== null && kv > 0 && kv < 12 ? kv : null;
+    var badK = num(p.serumK) !== null && q.serumK === null, badP = num(p.serumP) !== null && q.serumP === null;
+    var origStage = p.stage; p = q;
+    var st = STAGES[p.stage];
     var wb = weightBasis(p);
     var kg = wb.kg;
-    var t = { stage: p.stage || 'none', stageLabel: st.label, weightBasis: wb, notes: [] };
+    var t = { stage: p.stage, stageLabel: st.label, weightBasis: wb, notes: [] };
+    if (origStage && !sk) t.notes.push('Stage "' + origStage + '" was not recognized; targets are for no CKD');
+    if (badK) t.notes.push('Serum K was not a plausible value and was ignored');
+    if (badP) t.notes.push('Serum P was not a plausible value and was ignored');
+    if (/mmol/i.test(String(p.serumPUnit || '')) && p.serumP !== null) t.notes.push('Serum P converted from mmol/L to ' + p.serumP + ' mg/dL');
 
     // Energy: KDOQI 2020 25–35 kcal/kg/day by age, sex, activity, body composition.
     t.energy = kg ? { lo: Math.round(kg * 25), hi: Math.round(kg * 35), unit: 'kcal/day', src: 'KDOQI 2020: 25–35 kcal/kg/day' } : null;
@@ -256,6 +315,8 @@
     return best ? best.food : null;
   }
 
+  // Filipino cooked dishes: list their ingredients instead (pancit is left out: it also names dry noodles)
+  var DISH = /\b(ginisang|ginisa|guisado|ginataang|ginataan|sinigang|tinola|tinolang|nilaga|nilagang|adobo|adobong|laing|champorado|turon|dinengdeng|pinakbet|pakbet|puto|lugaw|arroz caldo|goto|kare[\s-]?kare|bulalo|menudo|afritada|kaldereta|caldereta|lumpia|sopas|paksiw|sisig|bicol express|tortang|halo[\s-]?halo|biko|suman|bibingka|palabok)\b/i;
   var NOISE = /\b(to taste|optional|for garnish|garnish|as needed|kung gusto)\b/i;
 
   // Section headings inside an ingredient list ("FILLING", "Beef Papaitan Ingredients", "To cook the fish:").
@@ -319,6 +380,14 @@
     var outside = raw.replace(/\([^)]*\)/g, ' ').replace(/,.*$/, '');  // the food is named before notes and commas
     var food = NOT_IN_TABLE.test(outside) && !juice ? null : (juice ? matchFood('lemon juice', foods) : (matchFood(outside, foods) || matchFood(name || pq.rest, foods)));
     out.qty = pq.q; out.unit = unit; out.name = name;
+    // A cooked dish ("1 cup ginisang monggo", "1 bowl sinigang") is not its raw ingredient: matching it to
+    // dry monggo would count about three cups' worth. Ask for the dish's ingredients instead.
+    var dm = DISH.exec(name || pq.rest);
+    if (dm) {
+      var dw = dm[0].toLowerCase().replace(/[\s-]+/g, ' ');
+      var own = food && (food.name + ' ' + (food.aliases || []).join(' ')).toLowerCase().replace(/[\s-]+/g, ' ').indexOf(dw) >= 0;
+      if (!own) { out.flags.push('unmatched', 'dish'); out.dish = dm[0]; return out; }
+    }
     if (!food) { out.flags.push('unmatched'); return out; }
     // Cooked-rice words win over the generic "rice" (raw) entry.
     if (food.id === 'rice_raw' && /\b(steamed|cooked|day[- ]old|leftover|cold|fried|kanin)\b/i.test(raw)) {
@@ -578,18 +647,18 @@
     else if (cal && cal.unit !== 'kj') en = cal.v;
     else if (kj) { en = Math.round(labelNum(kj[1]) / 4.184); res.notes.push('Energy converted from kJ'); }
     res.kcal = en;
-    var pr = grab(/\bprotein\b/i, 1); if (pr && (pr.unit === 'g' || !pr.unit)) res.protein = pr.v;
+    var pr = grab(/\bprote[iy]na?\b|\bprotina\b/i, 1); if (pr && (pr.unit === 'g' || !pr.unit)) res.protein = pr.v;
     var fa = grab(/\btotal\s*fat\b/i, 1) || grab(/^(?!.*(?:satur|sermt|trans|calor|poly|mono|from)).*\bfat\b/i, 1); if (fa && (fa.unit === 'g' || !fa.unit)) res.fat = fa.v;
     var ca = grab(/\btotal\s*carbo\w*|\bcarbo\w*|\bcarbs?\b/i, 1); if (ca && (ca.unit === 'g' || !ca.unit)) res.carb = ca.v;
     var su = grab(/\b(?:total\s*)?sugars?\b/i); if (su && (su.unit === 'g' || !su.unit)) res.sugar = su.v;
-    var na = grab(/\bsodium\b/i, 1);
+    var na = grab(/\bsodium\b|\bsodyo\b|\bsodyum\b|\bNa\b(?!\s*[A-Za-z])/i, 1);
     if (na) res.sodium = na.unit === 'g' ? na.v * 1000 : na.v;
     else {
       var salt = grab(/\bsalt\b/i);
       if (salt && salt.unit === 'g') { res.sodium = Math.round(salt.v * 393); res.notes.push('Sodium calculated from salt (g × 393)'); }
     }
-    var k = grab(/\bpotassium\b/i, 1); if (k) res.potassium = k.unit === 'g' ? k.v * 1000 : k.v;
-    var p = grab(/\bphosph(?:orus|orous|ate)\b/i, 1); if (p) res.phosphorus = p.unit === 'g' ? p.v * 1000 : p.v;
+    var k = grab(/\bpotassium\b|\bpotasyo\b|\bpotasyum\b|(?<!vitamin\s?)\bK\b(?!\s*[A-Za-z])/i, 1); if (k) res.potassium = k.unit === 'g' ? k.v * 1000 : k.v;
+    var p = grab(/\bphosph(?:orus|orous|ate)\b|\bphos\b\.?|\bposporo\b|\bpospor[uo]s\b/i, 1); if (p) res.phosphorus = p.unit === 'g' ? p.v * 1000 : p.v;
     // Percent-only values: convert with the label's own reference (PH % REI/RNI or % RENI, or US % Daily Value).
     res.reference = labelReference(t);
     res.fromPct = {};
@@ -625,7 +694,7 @@
 
   root.RCMNutri = {
     STAGES: STAGES, PROTEIN: PROTEIN, MEAL_SHARE: MEAL_SHARE, NUTRIENTS: NUTRIENTS,
-    num: num, weightBasis: weightBasis, targets: targets, mealBudget: mealBudget, rate: rate,
+    num: num, stageKey: stageKey, sexKey: sexKey, heightCm: heightCm, weightKg: weightKg, phosMgdl: phosMgdl, weightBasis: weightBasis, targets: targets, mealBudget: mealBudget, rate: rate,
     saveProfile: saveProfile, loadProfile: loadProfile, clearProfile: clearProfile,
     words: words, parseQty: parseQty, matchFood: matchFood, parseLine: parseLine,
     lineNutrients: lineNutrients, analyzeRecipe: analyzeRecipe,

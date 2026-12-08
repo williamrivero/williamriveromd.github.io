@@ -2524,6 +2524,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <script src="/assets/calc-ui.6ec51f4f6f.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
+<script>/* serum phosphorus in mg/dL from the field and its unit (1 mmol/L = 3.097 mg/dL) */function spMgdl(){var e=document.getElementById('f-sp'),u=document.getElementById('f-sp-unit'),v=parseFloat(String(e&&e.value||'').replace(',','.'));if(!isFinite(v))return NaN;return u&&u.value==='mmol'?Math.round(v*3.097*10)/10:v;}</script>
 </head>
 <body class="calc-page">
 <header class="site-header">
@@ -2770,9 +2771,10 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="hint">KDOQI 2020: potassium intake is adjusted to the serum level, not to the stage alone.</div>
 </div>
 <div class="form-group">
-<label for="f-sp"><span data-lang="en">Serum phosphorus, mg/dL <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(optional)</span></span></label>
-<input id="f-sp" type="number" step="0.1" min="1" max="15" placeholder="e.g. 4.2" inputmode="decimal"/>
-<div class="hint">KDOQI 2020: phosphorus intake is adjusted to keep serum phosphorus in range.</div>
+<label for="f-sp"><span data-lang="en">Serum phosphorus <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(optional)</span></span></label>
+<div style="display:flex;gap:8px;align-items:center"><input id="f-sp" type="number" step="0.01" min="0.2" max="15" placeholder="e.g. 4.2" inputmode="decimal" style="flex:1;min-width:0"/>
+<select id="f-sp-unit" aria-label="Phosphorus unit" style="width:auto;flex:none"><option value="mgdl">mg/dL</option><option value="mmol">mmol/L</option></select></div>
+<div class="hint">KDOQI 2020: phosphorus intake is adjusted to keep serum phosphorus in range. Many Philippine hospital labs report mmol/L (normal about 0.8–1.5): pick the unit on the report. 1 mmol/L = 3.1 mg/dL.</div>
 </div>
 <div class="form-group" id="prot-strat-row" style="display:none">
 <label for="f-pstrat"><span data-lang="en">Protein strategy (clinician's choice)</span></label>
@@ -3799,7 +3801,7 @@ function _doExportDietPDF(logo) {
     .forEach(function(c){ if(($(c[0])||{}).checked) conds.push(c[1]); });
   var allergies = []; document.querySelectorAll('input[id^="a-"]:checked').forEach(function(a){ allergies.push(a.id.slice(2).replace(/^./,function(c){return c.toUpperCase();})); });
   if (val('f-allergy-other')) allergies.push(val('f-allergy-other'));
-  var labs = [val('f-sk') ? 'K '+val('f-sk')+' mmol/L' : '', val('f-sp') ? 'P '+val('f-sp')+' mg/dL' : ''].filter(Boolean).join(' · ');
+  var labs = [val('f-sk') ? 'K '+val('f-sk')+' mmol/L' : '', val('f-sp') ? 'P '+val('f-sp')+(val('f-sp-unit')==='mmol' ? ' mmol/L ('+spMgdl()+' mg/dL)' : ' mg/dL') : ''].filter(Boolean).join(' · ');
   var protPlan = $('f-pstrat') && $('f-pstrat').offsetParent !== null ? optText('f-pstrat').replace(/\s*\(.*\)$/,'') : '';
 
   var K = RCMPdf.create({
@@ -4129,7 +4131,7 @@ function runCalc(){
 
   // ── POTASSIUM ──
   let kTarget, kUL, kNote, kBadge;
-  const sK = parseFloat(document.getElementById('f-sk').value), sP = parseFloat(document.getElementById('f-sp').value);
+  const sK = parseFloat(document.getElementById('f-sk').value), sP = spMgdl();
   const hasK = isFinite(sK) && sK > 0, hasP = isFinite(sP) && sP > 0;
   if(!isHealthy && hasK){
     if(sK < 3.5){ kTarget='No restriction'; kUL='Not restricted'; kBadge='<span class="badge-warn">LOW K</span>';
@@ -5015,7 +5017,7 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
     var p=s.p, set=function(id,val){var e=document.getElementById(id); if(e&&!e.value&&val!=null&&val!=='') e.value=val;};
     if(!v('f-stage')&&BACK[p.stage]){ st.value=BACK[p.stage]; sync(); }
     if((window._unitMode||'metric')==='metric'){ set('f-wt',p.weight); set('f-ht',p.height); }
-    set('f-sex',p.sex); set('f-sk',p.serumK); set('f-sp',p.serumP);
+    set('f-sex',p.sex); set('f-sk',p.serumK); set('f-sp',p.serumP); set('f-sp-unit','mgdl');
     if(p.proteinStrategy&&document.getElementById('f-pstrat')) document.getElementById('f-pstrat').value=p.proteinStrategy;
     if(p.diabetes) document.getElementById('c-dm').checked=true;
   });
@@ -5029,7 +5031,7 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
         if((window._unitMode||'metric')==='imperial') wt=wt*0.453592;
         var ui=window._unitMode==='metric'||!window._unitMode;
         N.saveProfile({stage:MAP[v('f-stage')], weight:Math.round(wt*10)/10, height:ui&&ht?ht:undefined, sex:v('f-sex')||'F',
-          serumK:v('f-sk')||undefined, serumP:v('f-sp')||undefined, urineOutput:v('f-stage')==='HD'?UO[v('f-uo')]:undefined,
+          serumK:v('f-sk')||undefined, serumP:(isFinite(spMgdl())?spMgdl():undefined), urineOutput:v('f-stage')==='HD'?UO[v('f-uo')]:undefined,
           proteinStrategy:document.getElementById('prot-strat-row').style.display==='none'?undefined:v('f-pstrat'),
           diabetes:document.getElementById('c-dm').checked, hyperkalemia:document.getElementById('c-hk').checked||undefined, save:true});
       }
@@ -5038,6 +5040,6 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
   };
 })();
 </script>
-<script src="/assets/ckd-nutrition-core.js?v=5" defer></script>
+<script src="/assets/ckd-nutrition-core.js?v=6" defer></script>
 </body>
 </html>

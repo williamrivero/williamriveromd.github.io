@@ -26,7 +26,7 @@
         html += '<div class="cn-prof-sum"><span><b>' + esc(t.stageLabel) + '</b></span>' +
           (p.weight ? '<span>Weight <b>' + fmt(p.weight, 1) + ' kg</b></span>' : '') +
           (p.serumK ? '<span>Serum K <b>' + esc(p.serumK) + '</b></span>' : '') +
-          (p.serumP ? '<span>Serum P <b>' + esc(p.serumP) + '</b></span>' : '') +
+          (p.serumP ? '<span>Serum P <b>' + esc(p.serumP) + ' mg/dL</b></span>' : '') +
           (p.diabetes ? '<span><b>Diabetes</b></span>' : '') + '</div>';
       } else {
         html += '<p class="cn-sub">Enter the patient\'s stage and, if you have them, weight and the latest serum potassium and phosphorus. The tool then judges food against that patient\'s per-meal budget.</p>' +
@@ -36,7 +36,7 @@
           '<div class="cn-field"><label for="cnp-ht">Height, cm</label><input id="cnp-ht" type="number" inputmode="decimal" min="120" max="220" placeholder="e.g. 158" value="' + esc(p.height || '') + '"></div>' +
           '<div class="cn-field"><label for="cnp-sex">Sex</label><select id="cnp-sex"><option value="F"' + (p.sex === 'F' ? ' selected' : '') + '>Female</option><option value="M"' + (p.sex === 'M' ? ' selected' : '') + '>Male</option></select></div>' +
           '<div class="cn-field"><label for="cnp-k">Serum potassium, mmol/L</label><input id="cnp-k" type="number" inputmode="decimal" step="0.1" min="2" max="9" placeholder="optional" value="' + esc(p.serumK || '') + '"></div>' +
-          '<div class="cn-field"><label for="cnp-p">Serum phosphorus, mg/dL</label><input id="cnp-p" type="number" inputmode="decimal" step="0.1" min="1" max="15" placeholder="optional" value="' + esc(p.serumP || '') + '"></div>' +
+          '<div class="cn-field"><label for="cnp-p">Serum phosphorus</label><div style="display:flex;gap:6px"><input id="cnp-p" type="number" inputmode="decimal" step="0.01" min="0.2" max="15" placeholder="optional" style="flex:1;min-width:0" value="' + esc(p.serumP || '') + '"><select id="cnp-p-unit" aria-label="Phosphorus unit" style="width:auto;flex:none"><option value="mgdl">mg/dL</option><option value="mmol">mmol/L</option></select></div></div>' +
           (p.stage === 'hd' ? '<div class="cn-field"><label for="cnp-uo">Urine output, mL/day</label><input id="cnp-uo" type="number" inputmode="numeric" min="0" max="3000" placeholder="0 if anuric" value="' + esc(p.urineOutput || '') + '"></div>' : '') +
           (late ? '<div class="cn-field" style="grid-column:1/-1"><label for="cnp-prot">Protein strategy (chosen by the clinician)</label><select id="cnp-prot">' + protOpts() + '</select><span class="cn-hint">Default 0.8 g/kg/day (KDIGO 2024). Low- and very low-protein diets (KDOQI 2020) need dietitian supervision.</span></div>' : '') +
           '</div>' +
@@ -73,7 +73,7 @@
     function read() {
       var g = function (id) { var el = host.querySelector('#' + id); return el ? el.value : undefined; };
       p = { stage: g('cnp-stage') || p.stage, weight: N.num(g('cnp-wt')), height: N.num(g('cnp-ht')), sex: g('cnp-sex') || p.sex,
-        serumK: N.num(g('cnp-k')), serumP: N.num(g('cnp-p')), urineOutput: N.num(g('cnp-uo')),
+        serumK: N.num(g('cnp-k')), serumP: N.phosMgdl(g('cnp-p'), g('cnp-p-unit')), urineOutput: N.num(g('cnp-uo')),
         proteinStrategy: g('cnp-prot') || p.proteinStrategy, diabetes: !!(host.querySelector('#cnp-dm') || {}).checked, hyperkalemia: p.hyperkalemia };
     }
     render();

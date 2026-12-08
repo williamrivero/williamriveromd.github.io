@@ -39,7 +39,8 @@
     'edible-portion': ['Bones removed from weight', ''], 'infusion': ['Mostly removed before eating', ''], 'portion-guess': ['Piece size estimated', 'w'],
     'no-portion': ['Enter grams', 'x'], 'volume-as-water': ['Volume counted as water weight', 'w'], 'edited': ['Edited', ''], 'stated-weight': ['Weight read from the recipe', ''], 'juice-of': ['Juice of one fruit estimated', ''],
     'serve-only': ['For serving or lining: enter grams if eaten', 'w'], 'inch-piece': ['Piece size estimated', 'w'],
-    'run-on': ['Several ingredients on one line: put each on its own line', 'x'], 'bulk-salt': ['Large salt amount: if it is for brine, pasta water or a crust, untick it or enter what stays in the food', 'x']
+    'run-on': ['Several ingredients on one line: put each on its own line', 'x'], 'bulk-salt': ['Large salt amount: if it is for brine, pasta water or a crust, untick it or enter what stays in the food', 'x'],
+    'dish': ['Cooked dish: list its ingredients (raw amounts) instead, or pick a food', 'x']
   };
 
   function analyze() {
