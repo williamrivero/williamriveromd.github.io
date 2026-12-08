@@ -6,7 +6,7 @@
  * Pages load the script synchronously right after </nav> inside <header class="site-header">,
  * so it runs before the header is painted (no layout shift). On screens up to 640 px wide the
  * row of links is replaced by a Menu button in the top-left corner that opens a grouped
- * dropdown (Learn / Broaden / Assess / Explore). Wider screens get a category bar with the same groups as dropdowns. If the script fails
+ * dropdown (Learn / Broaden / Assess / Explore / Review). Wider screens get a category bar with the same groups as dropdowns. If the script fails
  * to load (an old saved page offline), the page keeps its scrolling row, so nothing breaks.
  */
 (function () {
@@ -34,7 +34,7 @@
   // Icon tiles in category colors (Dr. Rivero chose this style, Nov 26 2026).
   // Groups (Dr. Rivero, Nov 28 2026): HOME · LEARN (Academy with its tracks, Physiology, Atlas, Emergency Readiness with 4 links) ·
   // BROADEN (Guides, curated topics: New, Updated and one link per audience) · ASSESS (Drug Index: Monographs,
-  // Interaction Analyzer, Med Scheduler; Calculators; renamed from REVIEW Dec 8 2026) · EXPLORE (Handouts, moved here Dec 8 2026; About, Feedback = /review, rate the site, Videos = /watch/, What's new = /updates).
+  // Interaction Analyzer, Med Scheduler; Calculators; renamed from REVIEW Dec 8 2026) · EXPLORE (Handouts, moved here Dec 8 2026; Videos = /watch/) · REVIEW (new Dec 8 2026: About, What's new = /updates, Feedback = /review).
   // Colors: Learn teal, Broaden purple, Assess orange; Orient/Connect gold.
   var ITEMS = {
     reasoning: { label: "Renal Rounds", hint: "Work through a case, one decision at a time", icon: '<path d="M4 4h10v16H4zM14 8h6v12h-6M7 8h4M7 12h4M7 16h4M17 12h1M17 16h1"/>' },
@@ -65,7 +65,8 @@
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1], ["reasoning", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Assess",  items: [["drugs", 1], ["calculators", 1]] },   // Rx Check hidden from the menu until Dr. Rivero finishes his checks (Dec 7 2026); re-add ["rxcheck", 1] after "drugs"   // Renamed Review -> Assess and Handouts moved to Explore (Dr. Rivero, Dec 8 2026)
-    { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1], ["videos", 0], ["updates", 0], ["whyfree", 1], ["about", 0], ["review", 0]] }   // Kidney Care Finder is available from every Explore menu.
+    { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1], ["videos", 1], ["whyfree", 1]] },   // Kidney Care Finder is available from every Explore menu.
+    { id: "feedback", title: "Review", items: [["about", 1], ["updates", 0], ["review", 0]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
   ];
 
   function keyOf(href) {
@@ -201,6 +202,7 @@
     ".rsn-host .rsn-g[data-g=tools]{--g:#f2a36b}",
     ".rsn-host .rsn-g[data-g=broaden]{--g:#b9a3e3}",
     ".rsn-host .rsn-g[data-g=connect]{--g:#ecd08a}",
+    ".rsn-host .rsn-g[data-g=feedback]{--g:#8fd19e}",
     ".rsn-host .rsn-g+.rsn-g{margin-top:12px}",
     ".rsn-host .rsn-gt{display:flex;align-items:center;gap:10px;margin:2px 4px 8px;color:var(--g);",
     "font:800 11px/1 " + F + ";letter-spacing:.18em;text-transform:uppercase}",
