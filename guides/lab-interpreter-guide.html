@@ -2663,7 +2663,7 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
     </div>
     <div class="upload-zone-text">
       <strong>Upload lab results: PDF or photo</strong> <span style="font-size:11px;font-weight:600;color:#1a6b72;background:#e6f4f5;border-radius:4px;padding:1px 6px;vertical-align:middle;">BETA</span>
-      <span>Drop one or several PDFs or photos (PNG, JPEG, WebP) — values merge automatically · Split CBC + Chemistry reports work together · Scanned PDFs and photos are read on this device by text recognition (typewritten reports only) · Nothing is uploaded.</span>
+      <span>Drop one or several PDFs or photos (PNG, JPEG, WebP) — values merge automatically · Split CBC + Chemistry reports work together · Scanned PDFs and photos (any orientation) are read on this device by text recognition (typewritten reports only) · Nothing is uploaded.</span>
     </div>
     <div class="upload-btns">
       <button class="upload-btn" type="button" onclick="event.stopPropagation();document.getElementById('pdfFileInput').click()">
@@ -5311,9 +5311,36 @@ function _ocrRows(data) {
   });
   return _buildRows(items);
 }
+function _rotCanvas(c, deg) {
+  var r = document.createElement('canvas'), side = deg % 180 !== 0;
+  r.width = side ? c.height : c.width; r.height = side ? c.width : c.height;
+  var g = r.getContext('2d'); g.translate(r.width / 2, r.height / 2); g.rotate(deg * Math.PI / 180);
+  g.drawImage(c, -c.width / 2, -c.height / 2);
+  return r;
+}
+/* Read one image. If it yields fewer than 3 lab values, it may be sideways or upside down with no
+   rotation tag (screenshots, forwarded chat images): try 90°, 270° and 180° and keep the best reading. */
 function _ocrPage(getWorker, canvas, label) {
-  return getWorker(label).then(function(w){ return w.recognize(canvas, {}, { text: true, blocks: true }); })
-    .then(function(r){ return { text: r.data.text || '', rows: _ocrRows(r.data) }; });
+  function one(cv, lbl) {
+    return getWorker(lbl).then(function(w){ return w.recognize(cv, {}, { text: true, blocks: true }); }).then(function(r) {
+      var rows = _ocrRows(r.data);
+      rows.forEach(function(x){ x.page = 0; });
+      return { text: r.data.text || '', rows: rows, n: Object.keys(parseLabRows(rows)).length, conf: r.data.confidence || 0 };
+    });
+  }
+  return one(canvas, label).then(function(best) {
+    var degs = [90, 270, 180], i = 0;
+    function nextTurn() {
+      if (best.n >= 3 || i >= degs.length) return Promise.resolve(best);
+      var d = degs[i++], rc = _rotCanvas(canvas, d);
+      return one(rc, label + ' turned ' + d + '°').then(function(r) {
+        rc.width = rc.height = 0;
+        if (r.n > best.n || (r.n === best.n && r.conf > best.conf + 10)) best = r;
+        return nextTurn();
+      });
+    }
+    return nextTurn();
+  });
 }
 function _textOf(pages) {
   var s = new String(pages.slice(0, 6).map(function(p){ return p.text; }).join('\n'));
