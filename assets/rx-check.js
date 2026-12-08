@@ -653,7 +653,7 @@
       var seen = {}, out = [];
       x.A.forEach(function (a) { a[1].forEach(function (y) {
         var t = noMark(y[0]).trim(), why = (y[1] || '').trim();
-        if (!t || SKIP.test(t) || /^Interaction with /.test(why) || seen[t]) return; seen[t] = 1;
+        if (!t || SKIP.test(t) || (!P.dial && /^If dialysis starts:/.test(t)) || /^Interaction with /.test(why) || seen[t]) return; seen[t] = 1;
         if (t.length > 320) t = t.slice(0, 320).replace(/\s+\S*$/, '') + '…';
         if (why.length > 180) why = why.slice(0, 180).replace(/\s+\S*$/, '') + '…';
         out.push(a[0] + ': ' + t + (why && why !== t ? ' Why: ' + why : ''));
