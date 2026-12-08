@@ -46,6 +46,8 @@
     atlas:       { label: "Atlas",       hint: "Illustrations, 3D models, real cases, videos",             icon: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="15.5" cy="9.5" r="1.6"/><path d="m3.5 17 5.2-5.2 4.3 4.3 2.5-2.5 5 5"/>' },
     calculators: { label: "Calculators", hint: "Clinical calculators",     icon: '<rect x="5" y="2.8" width="14" height="18.4" rx="2.2"/><path d="M8.5 6.8h7"/><path d="M8.6 11h.01M12 11h.01M15.4 11h.01M8.6 14.4h.01M12 14.4h.01M15.4 14.4h.01M8.6 17.8h.01M12 17.8h.01M15.4 17.8h.01" stroke-width="2.6"/>' },
     rxcheck:     { label: "Rx Check",    beta: 1, hint: "Renal dose & safety before you prescribe", icon: '<path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19"/><path d="m10 14 2.2 2.2L16.5 12"/>' },   // Rx Check (Dec 7 2026)
+    labs:        { label: "Lab Interpreter", hint: "Read a lab report: typed values, PDF or photo", icon: '<path d="M9 3h6"/><path d="M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.5 15h9"/>' },   // Dec 8 2026
+    nutrition:   { label: "Nutrition Tools", hint: "Diet prescription, recipes and food labels", icon: '<path d="M12 7c-1.5-2.5-6-2.5-7 1.5-.9 3.6 1.6 9.5 4.6 11.3 1 .6 1.6.2 2.4.2s1.4.4 2.4-.2c3-1.8 5.5-7.7 4.6-11.3C18 4.5 13.5 4.5 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/>' },   // Dec 8 2026
     drugs:       { label: "Drug Index",  hint: "Philippine drug monographs",               icon: '<path d="M10.4 3.9a5 5 0 0 1 7.1 7.1l-6.9 6.9a5 5 0 0 1-7.1-7.1z"/><path d="m7 7.3 6.9 6.9"/>' },
     academy:     { label: "Academy",     hint: "Training for every role in kidney care", icon: '<path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11.2v4.6c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.6"/><path d="M21.5 9v5.5"/>' },
     arcade:      { label: "Renal Arcade", hint: "Three one-hand games with kidney learning", icon: '<rect x="3" y="6" width="18" height="13" rx="4"/><path d="M7 10v5M4.5 12.5h5M15.5 11h.01M18 14h.01"/>' },
@@ -64,7 +66,7 @@
     { id: "base",    title: "Orient",  items: [["home", 1]] },
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1], ["reasoning", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
-    { id: "tools",   title: "Assess",  items: [["drugs", 1], ["calculators", 1]] },   // Rx Check hidden from the menu until Dr. Rivero finishes his checks (Dec 7 2026); re-add ["rxcheck", 1] after "drugs"   // Renamed Review -> Assess and Handouts moved to Explore (Dr. Rivero, Dec 8 2026)
+    { id: "tools",   title: "Assess",  items: [["drugs", 1], ["calculators", 1], ["labs", 1], ["nutrition", 1]] },   // Rx Check hidden from the menu until Dr. Rivero finishes his checks (Dec 7 2026); re-add ["rxcheck", 1] after "drugs"   // Renamed Review -> Assess and Handouts moved to Explore (Dr. Rivero, Dec 8 2026)
     { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1], ["videos", 1]] },   // Kidney Care Finder is available from every Explore menu.
     { id: "feedback", title: "Review", items: [["about", 1], ["updates", 0], ["review", 0], ["whyfree", 1]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
   ];
@@ -73,6 +75,8 @@
     var p;
     try { p = new URL(href, location.href).pathname; } catch (e) { return null; }
     p = p.replace(/\.html$/, "");
+    if (/\/guides\/lab-interpreter-guide$/.test(p)) return "labs";   // Lab Interpreter (Dr. Rivero, Dec 8 2026)
+    if (/\/guides\/(calc-ckd-nutrition-rx|ckd-recipe-analyzer|ckd-label-scanner)$/.test(p)) return "nutrition";   // Nutrition Tools (Dec 8 2026)
     if (/\/guides\/calc/.test(p)) return "calculators";
     if (/\/guides\/(normal-)?kidney-physiology(-\d\d-[a-z0-9-]+)?$/.test(p)) return "physiology";   // course home, Module 0 tour, Modules 1-12
     if (/\/guides\/nephrology-atlas(-illustrations|-3d|-radiology|-pathology|-videos)?$/.test(p) || /^\/atlas(\/|$)/.test(p)) return "atlas";   // landing /atlas/ (Nov 30 2026)
@@ -120,6 +124,8 @@
   hrefs.reasoning = "/clinical-reasoning/";
   hrefs.handouts = "/downloads/";                         // menu only: the Handouts landing page (Dr. Rivero, Dec 1 2026; was /guides/#sec-downloads)                     // menu only (Dr. Rivero, Nov 30 2026)
   hrefs.whyfree = "/why-free";
+  hrefs.labs = "/guides/lab-interpreter-guide";          // menu only (Dr. Rivero, Dec 8 2026)
+  hrefs.nutrition = "/guides/calculators#nutrition";     // menu only: the Nutrition category of the calculators index; the three tools are its sub-links
   hrefs.arcade = "/renal-arcade";
   hrefs.locator = "/kidney-care/";
   hrefs.apphub = "/";   // App Hub is a container card (not a link); the apps link from inside it (Dr. Rivero, Dec 6 2026)
@@ -776,6 +782,8 @@
     ["/guides/calc-proteinuria-uacr", "UACR", K1],
     ["/guides/calc-icd10-search", "ICD-10 search", K2],
     ["/drugs/scpwd-calculator", "SC/PWD discount", K2]];
+  var NUTRI_LINKS = [["/guides/calc-ckd-nutrition-rx", "Nutrition Calculator", "#8fd19e"], ["/guides/ckd-recipe-analyzer", "Recipe Analyzer", "#8fd19e"],
+    ["/guides/ckd-label-scanner", "Food Label Scanner", "#8fd19e"]];   // Dr. Rivero, Dec 8 2026
   var DRUG_LINKS = [["/drugs/#dd-browse", "Monographs", "#f2a36b"], ["/drugs/interactions", "Interaction Analyzer", "#f2a36b"],
     ["/drugs/med-scheduler", "Med Scheduler", "#f2a36b"]];
   // Normal Kidney Physiology course (Nov 30 2026)
@@ -788,7 +796,7 @@
     ["/guides/nephrology-atlas-videos", "Video Lessons", "#7fd3c8"]];
   // a real mouse or trackpad only: on a touch tablet, sub-links that open on hover could not be reached by a tap
   var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, reasoning: [["/clinical-reasoning/#cases", "Choose a case", "#81d8c8"], ["/clinical-reasoning/#how", "How to use it", "#b9a3e3"], ["/clinical-reasoning/#method", "How cases are built", "#ecd08a"]], handouts: HANDOUT_LINKS, drugs: DRUG_LINKS, calculators: CALC_LINKS };
+  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, reasoning: [["/clinical-reasoning/#cases", "Choose a case", "#81d8c8"], ["/clinical-reasoning/#how", "How to use it", "#b9a3e3"], ["/clinical-reasoning/#method", "How cases are built", "#ecd08a"]], handouts: HANDOUT_LINKS, drugs: DRUG_LINKS, calculators: CALC_LINKS, nutrition: NUTRI_LINKS };
   function subRow(list) {
     var tl = document.createElement("div");
     tl.className = "rsn-tracks";
