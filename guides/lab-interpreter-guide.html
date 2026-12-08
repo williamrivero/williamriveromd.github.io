@@ -70,7 +70,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="/assets/vendor/jspdf-2.5.1/jspdf.umd.min.js"></script>
 
 <style>
   /* ═══════════════════════════════════════════════════════════════════════════
@@ -2204,6 +2204,11 @@ html[data-view="desktop"]{min-width:1024px;}
 .upload-zone-text strong{display:block;font-size:14px;color:var(--navy);margin-bottom:2px;}
 .upload-zone-text span{font-size:12px;color:var(--text-muted);}
 .upload-btn{display:inline-flex;align-items:center;gap:6px;background:var(--teal);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-left:auto;flex-shrink:0;transition:filter .15s;}
+.upload-btns{display:flex;flex-direction:column;gap:6px;margin-left:auto;flex-shrink:0;}
+.upload-btns .upload-btn{margin-left:0;justify-content:center;}
+.upload-btns .upload-btn.upload-btn-alt{background:transparent;color:var(--teal);border:1.5px solid var(--teal);padding:5.5px 12.5px;}
+html[data-theme="dark"] .upload-btns .upload-btn.upload-btn-alt{background:transparent;color:#7fd3da;border-color:#7fd3da;}
+@media (max-width:600px){.upload-zone{flex-wrap:wrap;}.upload-zone-text{flex:1 1 calc(100% - 60px);}.upload-btns{flex-direction:row;width:100%;margin-left:0;}.upload-btns .upload-btn{flex:1;}}
 .upload-btn:hover{filter:brightness(1.1);}
 .upload-btn svg{width:15px;height:15px;}
 .upload-status{margin-top:10px;font-size:13px;display:flex;align-items:center;gap:8px;}
@@ -2657,14 +2662,21 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
     </div>
     <div class="upload-zone-text">
-      <strong>Upload Lab Results PDF(s)</strong> <span style="font-size:11px;font-weight:600;color:#1a6b72;background:#e6f4f5;border-radius:4px;padding:1px 6px;vertical-align:middle;">BETA</span>
-      <span>Drop one or several PDFs — values merge automatically · Split CBC + Chemistry PDFs work together · Validated with Hi-Precision and Singapore Diagnostics lab result templates.</span>
+      <strong>Upload lab results: PDF or photo</strong> <span style="font-size:11px;font-weight:600;color:#1a6b72;background:#e6f4f5;border-radius:4px;padding:1px 6px;vertical-align:middle;">BETA</span>
+      <span>Drop one or several PDFs or photos (PNG, JPEG, WebP) — values merge automatically · Split CBC + Chemistry reports work together · Scanned PDFs and photos are read on this device by text recognition (typewritten reports only) · Nothing is uploaded.</span>
     </div>
-    <button class="upload-btn" type="button" onclick="event.stopPropagation();document.getElementById('pdfFileInput').click()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
-      Browse PDF(s)
-    </button>
-    <input type="file" id="pdfFileInput" accept=".pdf" multiple style="display:none" onchange="handlePDFFiles(this.files);this.value='';">
+    <div class="upload-btns">
+      <button class="upload-btn" type="button" onclick="event.stopPropagation();document.getElementById('pdfFileInput').click()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        Browse files
+      </button>
+      <button class="upload-btn upload-btn-alt" type="button" onclick="event.stopPropagation();document.getElementById('labPhotoInput').click()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Take photo
+      </button>
+    </div>
+    <input type="file" id="pdfFileInput" accept=".pdf,application/pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple style="display:none" onchange="handlePDFFiles(this.files);this.value='';">
+    <input type="file" id="labPhotoInput" accept="image/*" capture="environment" style="display:none" onchange="handlePDFFiles(this.files);this.value='';">
   </div>
   <div class="upload-status" id="uploadStatus" style="display:none;"></div>
   <div class="upload-results" id="uploadResults" style="display:none;"></div>
@@ -2866,9 +2878,9 @@ var FIELD_META = {
   },
   // ── CBC ─────────────────────────────────────────────────────────
   hgb:{
-    'Conventional (US)':{label:'Hemoglobin (Hgb)',unit:'g/L',ph:'e.g. 108',toConv:function(v){return v;}},
-    'SI':{label:'Hemoglobin (Hgb)',unit:'g/L',ph:'e.g. 108',toConv:function(v){return v;}},
-    'Hybrid':{label:'Hemoglobin (Hgb)',unit:'g/L',ph:'e.g. 108',toConv:function(v){return v;}}
+    'Conventional (US)':{label:'Hemoglobin (Hgb)',unit:'g/L',ph:'e.g. 108',toConv:function(v){return v<25?v*10:v;}},
+    'SI':{label:'Hemoglobin (Hgb)',unit:'g/L',ph:'e.g. 108',toConv:function(v){return v<25?v*10:v;}},
+    'Hybrid':{label:'Hemoglobin (Hgb)',unit:'g/L',ph:'e.g. 108',toConv:function(v){return v<25?v*10:v;}}
   },
   hct:{
     'Conventional (US)':{label:'Hematocrit (Hct)',unit:'%',ph:'e.g. 33',toConv:function(v){return v<=1?v*100:v;}},
@@ -2937,14 +2949,14 @@ var FIELD_META = {
     'Hybrid':{label:'Chloride (Cl)',unit:'mmol/L',ph:'e.g. 102',toConv:function(v){return v;}}
   },
   magnesium:{
-    'Conventional (US)':{label:'Magnesium (Mg)',unit:'mg/dL',ph:'e.g. 2.0',toConv:function(v){return v/0.4114;}},
+    'Conventional (US)':{label:'Magnesium (Mg)',unit:'mg/dL',ph:'e.g. 2.0',toConv:function(v){return v*0.4114;}},
     'SI':{label:'Magnesium (Mg)',unit:'mmol/L',ph:'e.g. 0.85',toConv:function(v){return v;}},
     'Hybrid':{label:'Magnesium (Mg)',unit:'mmol/L',ph:'e.g. 0.85',toConv:function(v){return v;}}
   },
   albumin:{
-    'Conventional (US)':{label:'Serum Albumin',unit:'g/dL',ph:'e.g. 3.8',toConv:function(v){return v;}},
+    'Conventional (US)':{label:'Serum Albumin',unit:'g/dL',ph:'e.g. 3.8',toConv:function(v){return v>15?v/10:v;}},
     'SI':{label:'Serum Albumin',unit:'g/L',ph:'e.g. 38',toConv:function(v){return v/10;}},
-    'Hybrid':{label:'Serum Albumin',unit:'g/dL',ph:'e.g. 3.8',toConv:function(v){return v;}}
+    'Hybrid':{label:'Serum Albumin',unit:'g/dL',ph:'e.g. 3.8',toConv:function(v){return v>15?v/10:v;}}
   },
   alt:{
     'Conventional (US)':{label:'ALT / SGPT',unit:'U/L',ph:'e.g. 35',toConv:function(v){return v;}},
@@ -2984,7 +2996,7 @@ var FIELD_META = {
   },
   lpa:{
     'Conventional (US)':{label:'Lipoprotein(a) — Lp(a)',unit:'mg/dL',ph:'e.g. 45',toConv:function(v){return v;}},
-    'SI':{label:'Lipoprotein(a) — Lp(a)',unit:'nmol/L',ph:'e.g. 112',toConv:function(v){return v*0.357;}},
+    'SI':{label:'Lipoprotein(a) — Lp(a)',unit:'nmol/L',ph:'e.g. 112',toConv:function(v){return v*0.4;}},
     'Hybrid':{label:'Lipoprotein(a) — Lp(a)',unit:'mg/dL',ph:'e.g. 45',toConv:function(v){return v;}}
   },
   // ── Diabetes ─────────────────────────────────────────────────────
@@ -3114,10 +3126,10 @@ function interpKey(key) {
                   : f ? (v<=1.1?['NORMAL','Normal range']:v<=1.8?['WATCH','Mildly elevated — track trend']:['FLAG','Significantly elevated'])
                       : (v<=1.3?['NORMAL','Normal range']:v<=2.0?['WATCH','Mildly elevated — track trend']:['FLAG','Significantly elevated']),
     egfr: v>=90?['NORMAL','G1 — normal or hyperfiltration']:v>=60?['WATCH','G2 — mildly reduced, monitor']:v>=45?['WATCH','G3a — nephrology follow-up']:v>=30?['FLAG','G3b — advanced CKD care']:v>=15?['FLAG','G4 — RRT planning']:['FLAG','G5/ESKD — RRT indicated'],
-    bun: v<=20?['NORMAL','Normal']:v<=30?['WATCH','Mildly elevated — assess hydration/protein']:['FLAG','Elevated — assess for uremia'],
+    bun: hd?(v<40?['WATCH','Low pre-dialysis BUN — possible low protein intake; check nPCR and albumin']:v<=100?['NORMAL','Expected pre-dialysis range — judge dialysis dose by URR and Kt/V']:['WATCH','High pre-dialysis BUN — check for missed or short sessions, catabolism, GI bleeding or high protein intake']):v<=20?['NORMAL','Normal']:v<=30?['WATCH','Mildly elevated — assess hydration/protein']:['FLAG','Elevated — assess for uremia'],
     uacr: v<30?['NORMAL','A1 — no significant albuminuria']:v<=300?['WATCH','A2 microalbuminuria — optimize RAAS blockade']:['FLAG','A3 macroalbuminuria — active kidney damage'],
     upcr: v<0.2?['NORMAL','Normal']:v<=0.5?['WATCH','Borderline — confirm with UACR']:v<=3.5?['FLAG','Significant proteinuria']:['FLAG','Nephrotic-range (>3.5 g/g)'],
-    hgb: (function(){var r=CKDAnemia2026.lab({key:'hgb',value:v,sex:STATE.sex,age:parseFloat(document.getElementById('ctx-age').value),onESA:STATE.onESA==='yes'});return [r.status,r.note];})(),
+    hgb: (function(){var r=CKDAnemia2026.lab({key:'hgb',value:v,sex:STATE.sex,age:parseFloat(document.getElementById('ctx-age').value),onESA:STATE.onESA==='yes'});return [r.status,r.note+(parseFloat(raw)<25?' (Entered '+raw+' was read as g/dL = '+v+' g/L.)':'')];})(),
     hct: f?(v>=36&&v<=46?['NORMAL','Normal']:['WATCH','Outside normal range']):(v>=40&&v<=50?['NORMAL','Normal']:['WATCH','Outside normal range']),
     mcv: v>=80&&v<=100?['NORMAL','Normocytic']:v<80?['WATCH','Microcytic — IDA or thalassemia']:['WATCH','Macrocytic — B12/folate or medication'],
     rdw: v<=14.5?['NORMAL','Normal — homogeneous RBC population']:['WATCH','Elevated — favors IDA over thalassemia trait'],
@@ -3128,38 +3140,39 @@ function interpKey(key) {
     wbc: v>=4.5&&v<=11?['NORMAL','Normal']:v<3?['FLAG','Leukopenia — review meds/marrow']:v<=15?['WATCH','Mildly elevated — infection/inflammation']:['FLAG','Significantly elevated — active infection likely'],
     platelets: v>=150&&v<=400?['NORMAL','Normal']:v<100?['FLAG','Thrombocytopenia — bleeding risk']:v<150?['WATCH','Borderline low']:v<=600?['WATCH','Mildly elevated — reactive']:['FLAG','Thrombocytosis — evaluate'],
     sodium: v>=136&&v<=145?['NORMAL','Normal']:v<130?['FLAG','Significant hyponatremia — urgent']:v<136?['WATCH','Mild hyponatremia — assess volume']:v<=150?['WATCH','Mild hypernatremia']:['FLAG','Significant hypernatremia'],
-    potassium: hd?(v>=3.5&&v<=5.5?['NORMAL','KDIGO pre-HD target 3.5–5.5']:v>6.0?['FLAG','DANGER — cardiac emergency']:v>5.5?['FLAG','Hyperkalemia — restrict diet + patiromer']:['FLAG','Hypokalemia'])
+    potassium: hd?(v>=3.5&&v<=5.5?['NORMAL','Pre-HD target 3.5–5.5 mEq/L']:v>=6.5?['FLAG','Severe hyperkalemia — get an ECG now; emergency treatment and urgent dialysis']:v>5.5?['FLAG','Hyperkalemia — check dietary K, missed or shortened sessions, RAAS inhibitors; K binder (sodium zirconium cyclosilicate or calcium polystyrene sulfonate); review dialysate K']:['FLAG','Hypokalemia — arrhythmia risk on dialysis; review dialysate K and intake'])
                  :(v>=3.5&&v<=5.0?['NORMAL','Normal']:v<3.0?['FLAG','Significant hypokalemia']:v<3.5?['WATCH','Mild hypokalemia']:v<=5.5?['WATCH','High-normal — restrict dietary K']:['FLAG','Hyperkalemia']),
     bicarb: hd?(v>=22&&v<=26?['NORMAL','KDIGO target 22–26']:v<18?['FLAG','Severe acidosis — NaHCO₃ or dialysate change']:v<22?['WATCH','Acidosis — consider NaHCO₃']:['WATCH','Elevated — check for alkalosis'])
               :(v>=22&&v<=29?['NORMAL','Normal']:v<18?['FLAG','Significant metabolic acidosis']:v<22?['WATCH','Mild acidosis']:['WATCH','Elevated bicarb']),
     chloride: v>=98&&v<=107?['NORMAL','Normal']:['WATCH','Interpret alongside Na and HCO₃'],
-    magnesium: v>=0.75&&v<=1.0?['NORMAL','Normal']:v<0.7?['FLAG','Hypomagnesemia — supplementation needed']:['WATCH','Elevated — reduce supplements'],
-    albumin: hd?(v>=4.0?['NORMAL','KDIGO target ≥4.0 g/dL']:v>=3.5?['WATCH','Borderline — nutritional optimization']:['FLAG','Hypoalbuminemia — malnutrition/losses'])
+    magnesium: v>=0.70&&v<=1.05?['NORMAL','Normal (0.70–1.05 mmol/L = 1.7–2.55 mg/dL)']:v<0.5?['FLAG','Severe hypomagnesemia — check K and Ca, ECG; replete (IV if symptomatic); review PPI, diuretic, calcineurin inhibitor']:v<0.70?['WATCH','Hypomagnesemia — review PPI, diuretics, calcineurin inhibitors, GI losses; oral repletion with caution in low eGFR']:v<=1.5?['WATCH','Mildly elevated — common in low eGFR; stop Mg-containing antacids and laxatives']:['FLAG','Hypermagnesemia — stop Mg sources; dialysis if symptomatic or severe'],
+    albumin: hd?(v>=4.0?['NORMAL','KDOQI target ≥4.0 g/dL']:v>=3.5?['WATCH','Borderline — nutritional optimization']:['FLAG','Hypoalbuminemia — malnutrition/losses'])
                :(v>=3.5?['NORMAL','Normal']:['FLAG','Low — malnutrition or liver disease']),
     alt: v<=40?['NORMAL','Normal']:v<=120?['WATCH','Mildly elevated (1–3×) — monitor']:['FLAG','Significant (>3×) — hepatocellular stress'],
     ast: v<=40?['NORMAL','Normal']:v<=120?['WATCH','Mildly elevated — check AST:ALT ratio']:['FLAG','Significant elevation'],
-    uricacid: v<=6.0?['NORMAL','At CKD target (<6.0 mg/dL)']:v<=7.0?['WATCH','Borderline — dietary modification']:v<=8.0?['WATCH','Elevated — consider febuxostat 80 mg OD']:['FLAG','Significant hyperuricemia — pharmacotherapy indicated'],
-    ldl: vhr?(v<55?['NORMAL','ACC/AHA 2026 very-high-risk target <55 mg/dL']:v<70?['WATCH','Near target — intensify therapy']:['FLAG','Above target — statin → ezetimibe → PCSK9i'])
+    uricacid: v<=(f?6.0:7.0)?['NORMAL','Normal range (<6.0 mg/dL is the treat-to-target level if the patient has gout)']:v<=9.0?['WATCH','Hyperuricemia — treat with urate-lowering therapy only for gout or urate stones; KDIGO 2024 advises against it for asymptomatic hyperuricemia to slow CKD. Review diuretics']:['FLAG','Marked hyperuricemia — screen for gout and urate stones; urate-lowering therapy if gout (allopurinol, dose-titrated to eGFR); KDIGO 2024: not for asymptomatic hyperuricemia alone'],
+    ldl: hd?(v<70?['NORMAL','LDL-C <70 mg/dL. On dialysis, KDIGO 2013 advises continuing a statin already taken but not starting one routinely']:['WATCH','Above 70 mg/dL — on dialysis, KDIGO 2013 advises not starting a statin routinely (4D, AURORA); continue if already on one; individualize after recent ASCVD event'])
+       :vhr?(v<55?['NORMAL','ACC/AHA 2026 very-high-risk target <55 mg/dL']:v<70?['WATCH','Near target — intensify therapy']:['FLAG','Above target — statin → ezetimibe → PCSK9i'])
             :(v<100?['NORMAL','At goal']:v<130?['WATCH','Borderline']:['FLAG','Elevated — pharmacotherapy indicated']),
-    hdl: f?(v>=50?['NORMAL','Cardioprotective']:v>=40?['WATCH','Borderline low']:['FLAG','Low HDL — ASCVD risk; exercise/Omacor'])
+    hdl: f?(v>=50?['NORMAL','Cardioprotective']:v>=40?['WATCH','Borderline low']:['FLAG','Low HDL — ASCVD risk marker; exercise, weight loss, stop smoking (no drug raises HDL with proven benefit)'])
           :(v>=40?['NORMAL','Normal']:['FLAG','Low HDL — ASCVD risk factor']),
     tg: v<150?['NORMAL','Normal']:v<500?['WATCH','Elevated — restrict carbs/alcohol; consider Omacor']:['FLAG','Severe — pancreatitis risk; fibrate + Omacor'],
     totalchol: v<200?['NORMAL','Desirable']:v<240?['WATCH','Borderline high']:['FLAG','High'],
     lpa: v<50?['NORMAL','Normal (measure once in lifetime)']:['FLAG','Elevated Lp(a) — independent ASCVD risk; statins do not lower Lp(a)'],
     fbs: v<100?['NORMAL','Normal fasting glucose']:v<126?['WATCH','Impaired fasting — pre-diabetes range']:['FLAG','Diagnostic of diabetes (≥126 on 2 occasions)'],
     hba1c: (['ckd-dm','ckd-dm-htn'].indexOf(diag)!==-1||hd)
-              ?(v>=7&&v<=8?['NORMAL','KDIGO 2024 CKD+DM target 7–8% (avoids hypoglycemia risk)']:v<6.5?['FLAG','Too low — hypoglycemia risk in CKD/dialysis; avoid over-tightening']:v<7?['WATCH','Below KDIGO CKD+DM target — hypoglycemia risk if on SU/insulin']:v<=9?['WATCH','Above KDIGO CKD+DM target — optimize without risking hypoglycemia']:['FLAG','Poor glycemic control — high CVD and CKD-progression risk'])
+              ?(v<6.5?['WATCH','Below 6.5% — acceptable if not on insulin or a sulfonylurea (KDIGO 2022 individualized target <6.5% to <8.0%); otherwise hypoglycemia risk, consider de-intensifying']:v<8?['NORMAL','Within KDIGO 2022 individualized range (<6.5% to <8.0%); tighter for younger patients with low hypoglycemia risk'+(hd?'. On dialysis or ESA, HbA1c is less reliable: correlate with glucose readings':'')]:v<=9?['WATCH','Above the KDIGO 2022 individualized range (<8.0%) — intensify: SGLT2 inhibitor if eGFR ≥20, then GLP-1 RA; check hypoglycemia risk']:['FLAG','Poor glycemic control — high CVD and CKD-progression risk; intensify therapy'])
               :(v<5.7?['NORMAL','Normal']:v<6.5?['WATCH','Pre-diabetes — lifestyle modification']:v<=7?['WATCH','At/near ADA target (≤7%)']:v<=9?['WATCH','Above ADA target — optimize']:['FLAG','Poor glycemic control']),
     fasting_insulin: v<=10?['NORMAL','Normal']:v<=20?['WATCH','Borderline elevated — IR likely']:['FLAG','Elevated — overt insulin resistance'],
-    calcium: v>=8.4&&v<=10.2?['NORMAL','KDIGO target 8.4–10.2 mg/dL']:v<7.5?['FLAG','Symptomatic hypocalcemia risk']:v<8.4?['WATCH','Low-normal — optimize vit D/calcium']:v<=10.5?['WATCH','High-normal — monitor for vit D toxicity']:['FLAG','Hypercalcemia — hold active vitamin D'],
-    phosphorus: hd?(v>=3.5&&v<=5.5?['NORMAL','KDIGO target 3.5–5.5 mg/dL']:v<3.5?['WATCH','Hypophosphatemia — review binder dose']:['FLAG','Elevated — dietary restriction + binder adjustment'])
+    calcium: v>=8.4&&v<=10.2?['NORMAL','Normal range 8.4–10.2 mg/dL (KDIGO 2017: avoid hypercalcemia)']:v<7.5?['FLAG','Symptomatic hypocalcemia risk']:v<8.4?['WATCH','Low-normal — optimize vit D/calcium']:v<=10.5?['WATCH','High-normal — monitor for vit D toxicity']:['FLAG','Hypercalcemia — hold active vitamin D'],
+    phosphorus: hd?(v>=3.5&&v<=5.5?['NORMAL','Dialysis target 3.5–5.5 mg/dL (KDOQI; KDIGO 2017: lower elevated phosphate toward normal)']:v<3.5?['WATCH','Hypophosphatemia — review binder dose']:['FLAG','Elevated — dietary restriction + binder adjustment'])
                   :(v>=2.5&&v<=4.5?['NORMAL','Normal']:v>4.5?['WATCH','Elevated — dietary phosphate restriction']:['WATCH','Low']),
     ipth: hd
-      ? (v>=130&&v<=600?['NORMAL','KDIGO 2024 dialysis target 130–600 pg/mL']:v<130?['WATCH','Low — adynamic bone disease risk; review active vit D/calcimimetic dose']:v<=1000?['FLAG','Elevated — secondary HPT; active vit D or calcimimetic indicated']:['FLAG','Severely elevated — tertiary HPT? Surgical parathyroidectomy review'])
+      ? (v>=130&&v<=585?['NORMAL','KDIGO 2017 dialysis target: 2–9× the assay upper limit (~130–585 pg/mL)']:v<130?['WATCH','Low — adynamic bone disease risk; review active vit D/calcimimetic dose']:v<=1000?['FLAG','Above 9× upper limit — secondary HPT; control phosphate, then calcitriol/active vitamin D analog or calcimimetic']:['FLAG','Severely elevated — tertiary HPT? Surgical parathyroidectomy review'])
       : (stage==='G4'
-          ? (v>=70&&v<=110?['NORMAL','KDIGO G4 target ~70–110 pg/mL (2–3× ULN)']:v<70?['NORMAL','Within normal/low for stage — monitor trend']:v<=200?['WATCH','Mildly above G4 target — phosphate control + calcitriol/paricalcitol']:['FLAG','Significantly elevated for G4 — CKD-MBD intervention needed'])
+          ? (v>=70&&v<=110?['NORMAL','Within the older KDOQI G4 range ~70–110 pg/mL (KDIGO 2017 sets no fixed target before dialysis: act on a persistent rise)']:v<70?['NORMAL','Within normal/low for stage — monitor trend']:v<=200?['WATCH','Mildly above G4 target — phosphate control + calcitriol/paricalcitol']:['FLAG','Significantly elevated for G4 — CKD-MBD intervention needed'])
           : (stage==='G5'
-              ? (v>=130&&v<=585?['NORMAL','KDIGO G5 pre-dialysis target ~130–585 pg/mL (2–9× ULN)']:v<130?['WATCH','Low for G5 — adynamic bone disease risk']:v<=1000?['FLAG','Above G5 target — active vitamin D + phosphate binder review']:['FLAG','Severely elevated — tertiary HPT risk; urgent CKD-MBD management'])
+              ? (v>=130&&v<=585?['NORMAL','~130–585 pg/mL (KDIGO 2017 sets no fixed target before dialysis; 2–9× upper limit is the dialysis range): watch the trend']:v<130?['WATCH','Low for G5 — adynamic bone disease risk']:v<=1000?['FLAG','Above G5 target — active vitamin D + phosphate binder review']:['FLAG','Severely elevated — tertiary HPT risk; urgent CKD-MBD management'])
               : (stage==='G3a'||stage==='G3b'
                   ? (v>=35&&v<=70?['NORMAL','Acceptable for CKD G3 (1–2× ULN ~35–70 pg/mL)']:v<35?['NORMAL','Normal — monitor annually']:v<=110?['WATCH','Mildly elevated for G3 — low vitamin D common cause; check 25-OH D']:['FLAG','Elevated for G3 — CKD-MBD evaluation indicated'])
                   : (v<=70?['NORMAL','Normal iPTH']:v<=110?['WATCH','Mildly elevated — CKD-MBD developing; set CKD stage for stage-specific target']:['FLAG','Elevated — active CKD-MBD management needed; set CKD stage for targeted guidance'])))),
@@ -3288,7 +3301,7 @@ function calcDerived() {
     var caxp=getConv('calcium')*getConv('phosphorus');
     res.push({domain:'CKD-MBD', label:'Ca × P Product', value:caxp.toFixed(1), unit:'mg²/dL²',
       status:caxp<55?'NORMAL':'FLAG',
-      note:caxp>=55?'Exceeds KDIGO limit of 55 — vascular calcification risk; optimize phosphate binders + dietary restriction':'Within safe range (<55)'});
+      note:caxp>=55?'Above the older KDOQI 2003 limit of 55 — vascular calcification risk; KDIGO 2017 advises judging calcium and phosphate separately; optimize phosphate control':'Below 55 (KDOQI 2003); KDIGO 2017 judges calcium and phosphate separately'});
   }
 
   // Mentzer Index
@@ -3338,16 +3351,22 @@ function calcDerived() {
       status:urr>=65?'NORMAL':urr>=55?'WATCH':'FLAG',
       note:urr>=65?'Adequate URR ≥65%':'Inadequate — review HD prescription (time, blood flow, access)'});
     if (hasConv('uf_volume','weight_post') && STATE.hdDuration) {
-      var UF=getConv('uf_volume')/1000, V=getConv('weight_post')*0.55, t=parseFloat(STATE.hdDuration);
-      var spktv=-Math.log(Rval-0.008*(t/60))+(4-3.5*Rval)*(UF/V);
+      var UF=getConv('uf_volume')/1000, Wt=getConv('weight_post'), t=parseFloat(STATE.hdDuration);
+      /* Daugirdas II: spKt/V = −ln(R − 0.008·t) + (4 − 3.5·R) × UF ÷ W (t in hours, UF in L, W = post-dialysis weight in kg) */
+      var spktv=-Math.log(Rval-0.008*(t/60))+(4-3.5*Rval)*(UF/Wt);
       res.push({domain:'HD Adequacy', label:'spKt/V (Daugirdas 2nd generation)', value:spktv.toFixed(2), unit:'',
         status:spktv>=1.4?'NORMAL':spktv>=1.2?'WATCH':'FLAG',
         note:spktv>=1.4?'Adequate dialysis dose (≥1.4)':spktv>=1.2?'Borderline — increase treatment time or blood flow':'Inadequate — urgent prescription optimization'});
     }
-    var npcr=getConv('bun_pre')*0.045+0.17;
-    res.push({domain:'HD Adequacy', label:'Estimated nPCR', value:npcr.toFixed(2), unit:'g/kg/day',
+    /* nPCR (Depner & Daugirdas, midweek pre-dialysis BUN, thrice-weekly HD):
+       nPCR = C0 ÷ [36.3 + 5.48·Kt/V + 53.5 ÷ Kt/V] + 0.168. Needs a Kt/V: calculated above, else machine-reported. */
+    var ktvForPcr = (typeof spktv === 'number' && isFinite(spktv)) ? spktv : (hasConv('spktv') ? getConv('spktv') : NaN);
+    if (isFinite(ktvForPcr) && ktvForPcr > 0.5) {
+    var npcr=getConv('bun_pre')/(36.3+5.48*ktvForPcr+53.5/ktvForPcr)+0.168;
+    res.push({domain:'HD Adequacy', label:'Estimated nPCR (Depner–Daugirdas)', value:npcr.toFixed(2), unit:'g/kg/day',
       status:npcr>=1.0&&npcr<=1.4?'NORMAL':npcr<1.0?'FLAG':'WATCH',
-      note:npcr<1.0?'Low — protein-energy wasting; nutritional consult + consider IDPN':npcr>1.4?'High protein intake — monitor phosphorus':'Adequate protein intake'});
+      note:(npcr<1.0?'Low — protein-energy wasting; nutritional consult + consider IDPN':npcr>1.4?'High protein intake — monitor phosphorus':'Adequate protein intake')+' (assumes a midweek pre-dialysis BUN, three sessions a week)'});
+    }
   }
 
   return res;
@@ -4640,7 +4659,7 @@ var FIELD_PATTERNS = [
   { key:'hdl',           rx:/\bhdl[\s\-]?c?\b/i,                        siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
   { key:'tg',            rx:/\b(?:triglycerides?\b|tg\b|triacylglycerol|triacylglyceride)\b/i,         siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
   { key:'fbs',           rx:/\b(?:fasting\s+(?:blood\s+)?(?:glucose|sugar)|fbs\b|fbg\b|plasma\s+glucose|(?:blood\s+)?glucose(?!\s+toleran))\b/i, siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
-  { key:'hba1c',         rx:/\b(?:hba1c|glycated\s+h[ae]moglobin|glycosylated\s+h[ae]moglobin|a1c\b)/i, siU:/mmol\/mol/, cvU:/%/ },
+  { key:'hba1c',         rx:/\b(?:hba[1il]c|glycated\s+h[ae]moglobin|glycosylated\s+h[ae]moglobin|a1c\b)/i, siU:/mmol\/mol/, cvU:/%/ },
   { key:'fasting_insulin',rx:/\b(?:fasting\s+insulin|serum\s+insulin)\b/i },
   { key:'calcium',       rx:/\b(?:(?:serum\s+)?calcium(?!\s+x))\b/i,   siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
   { key:'phosphorus',    rx:/\b(?:phosph(?:orus|ate)\b|po4\b|inorganic\s+phosphate)\b/i,                siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
@@ -4914,6 +4933,7 @@ function parseLabText(rawText) {
     if (rp.name && (!ptInfo.name || /\d/.test(ptInfo.name))) ptInfo.name = rp.name;
     else if (rp.name && !ptInfo.name) ptInfo.name = rp.name;
   }
+  if (ptInfo.name) ptInfo.name = ptInfo.name.replace(/\s+(?:age|sex|dob|gender)\S*$/i, '').trim();   /* OCR: "Age/Sex" read as part of the name */
   return { fields: fields, unitSys: unitSys, name: ptInfo.name, date: ptInfo.date, sex: ptInfo.sex, age: ptInfo.age };
 }
 
@@ -4923,7 +4943,7 @@ function applyExtractedFields(parsed) {
   var count = Object.keys(fields).length;
 
   if (count === 0) {
-    showUploadStatus('error', '⚠️ No recognisable lab values found in this PDF. The report may be scanned — try Option B (AI scan) or enter values manually.');
+    showUploadStatus('error', _lastOCR ? '⚠️ No lab values could be read from this scan or photo. Try a sharper, well-lit, straight photo of the printed report, or enter the values by hand.' : '⚠️ No recognizable lab values were found in this file. Check that it is a lab result, or enter the values by hand.');
     return;
   }
 
@@ -5004,7 +5024,7 @@ function applyExtractedFields(parsed) {
   if (cp) { cp.style.display = 'none'; cp.innerHTML = ''; }
 
   var unitLabel = unitSys ? ' · Units auto-set to <strong>' + unitSys + '</strong>' : '';
-  var srcLabel = _lastPDFFiles.length > 1 ? ' from <strong>' + _lastPDFFiles.length + ' PDFs</strong>' : '';
+  var srcLabel = _lastPDFFiles.length > 1 ? ' from <strong>' + _lastPDFFiles.length + ' files</strong>' : '';
   var html = '';
   /* Mode toggle — only shown when 2+ PDFs loaded */
   if (_pdfSessions.length >= 2) {
@@ -5023,11 +5043,13 @@ function applyExtractedFields(parsed) {
   html += '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;">';
   var btnSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>';
   _lastPDFFiles.forEach(function(f, i) {
-    var lbl = _lastPDFFiles.length > 1 ? 'View PDF ' + (i + 1) + ' — ' + f.name : 'View Original PDF';
+    var kind = _isPDFFile(f) ? 'PDF' : 'photo';
+    var lbl = _lastPDFFiles.length > 1 ? 'View file ' + (i + 1) + ' — ' + f.name : 'View original ' + kind;
     html += '<button class="upload-btn" type="button" onclick="openPDF(' + i + ')" style="font-size:12px;padding:6px 14px;display:flex;align-items:center;gap:6px;">' + btnSvg + lbl + '</button>';
   });
   html += '</div>';
   html += '<p class="upload-notice" style="margin-top:6px;">⚠️ Always verify extracted values against your original report before interpreting results. Formatting variations between labs may occasionally cause extraction errors.</p>';
+  if (_lastOCR) html += '<p class="upload-notice" style="margin-top:4px;font-weight:600;">🔎 Some values were read from a scan or photo by text recognition. Misread digits are possible: check every value, especially decimals, before relying on the interpretation.</p>';
 
   var resultsEl = document.getElementById('uploadResults');
   resultsEl.innerHTML = html;
@@ -5073,7 +5095,7 @@ function _fmtDate(iso) {
 
 /* Group raw sessions by date pivot. Same-date PDFs are merged into one
    column (first writer wins per field, so complementary panels combine
-   without overwriting). Returns array sorted newest-first. */
+   without overwriting). Returns array sorted oldest-first (dated columns left to right). */
 function _groupSessionsByDate(sessions) {
   var groups = {}, order = [];
   sessions.forEach(function(s, idx) {
@@ -5184,8 +5206,8 @@ function renderCompareTable(sessions) {
         '<span class="compare-badge">' + r.status + '</span></td>';
     });
 
-    /* Trend: newest (index 0) vs oldest (last), skip EMPTY */
-    var newest = statuses[0], oldest = statuses[statuses.length - 1];
+    /* Trend: newest vs oldest. Columns are sorted oldest-first, so the newest is the last column. */
+    var newest = statuses[statuses.length - 1], oldest = statuses[0];
     var trend = '—', tCls = 'trend-stable';
     if (newest !== 'EMPTY' && oldest !== 'EMPTY' && newest !== oldest) {
       var delta = STATUS_RANK[newest] - STATUS_RANK[oldest];
@@ -5214,47 +5236,130 @@ function openPDF(idx) {
   setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
 }
 
+/* PDF and photo readers (Dec 8 2026): self-hosted pdf.js and Tesseract, the same files Rx Check and
+   Med Scheduler use (the cdnjs copy failed for some readers). Everything runs on this device. */
+var _pdfLibP = null, _ocrLibP = null, _lastOCR = false;
+var _LI_PDFJS = '/assets/vendor/pdfjs-4.10.38/';
+var _LI_OCR = '/assets/vendor/tesseract-6.0.1';
 function _ensurePDFJS(callback) {
-  if (window.pdfjsLib) { callback(); return; }
-  var s = document.createElement('script');
-  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-  s.onload = function() {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    callback();
-  };
-  s.onerror = function() {
-    showUploadStatus('error', '⚠️ Could not load PDF reader. Check your internet connection.');
-  };
-  document.head.appendChild(s);
+  if (!_pdfLibP) _pdfLibP = import(_LI_PDFJS + 'pdf.min.mjs').then(function(lib) {
+    lib.GlobalWorkerOptions.workerSrc = _LI_PDFJS + 'pdf.worker.min.mjs';
+    window.pdfjsLib = lib;
+    return lib;
+  });
+  _pdfLibP.then(function(){ callback(); }, function() {
+    _pdfLibP = null;
+    showUploadStatus('error', '⚠️ Could not load the PDF reader. Check your internet connection and try again.');
+  });
 }
-
-function _readPDFText(arrayBuffer) {
+function _ocrCreate(onProgress) {
+  var T = location.origin + _LI_OCR;
+  if (!_ocrLibP) _ocrLibP = new Promise(function(res, rej) {
+    var el = document.createElement('script'); el.src = T + '/tesseract.min.js';
+    el.onload = res;
+    el.onerror = function(){ el.remove(); _ocrLibP = null; rej(new Error('The text reader could not load. Check your internet connection and try again.')); };
+    document.head.appendChild(el);
+  });
+  return _ocrLibP.then(function() {
+    return window.Tesseract.createWorker('eng', 1, { workerPath: T + '/worker.min.js', corePath: T, langPath: T,
+      logger: function(m){ if (m.status === 'recognizing text' && onProgress) onProgress(m.progress); } });
+  }).then(function(w) {
+    /* One uniform block keeps each table row on one text line; keep wide gaps between columns. */
+    return w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' }).then(function(){ return w; });
+  });
+}
+/* Draw a photo or a rendered page at a size Tesseract reads well (long side 1600–2600 px). */
+function _ocrCanvasFromImage(file) {
+  var src = (window.createImageBitmap ? createImageBitmap(file, { imageOrientation: 'from-image' }) : Promise.reject())
+    .catch(function() {
+      return new Promise(function(res, rej) {
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function(){ URL.revokeObjectURL(url); res(img); };
+        img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('This image could not be opened. Use a PNG, JPEG or WebP photo.')); };
+        img.src = url;
+      });
+    });
+  return src.then(function(img) {
+    var w = img.width, h = img.height, long = Math.max(w, h);
+    var k = long > 2600 ? 2600 / long : (long < 1600 ? 1600 / long : 1);
+    var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    if (img.close) img.close();
+    return c;
+  });
+}
+/* Tesseract words → the same rows the PDF reader builds. Every word on one OCR line shares that
+   line's center, and sizes are scaled to PDF-like points, so _buildRows keeps a label, its result,
+   unit and range on one row and splits columns at wide gaps. */
+function _ocrRows(data) {
+  var lines = [];
+  (data.blocks || []).forEach(function(b){ (b.paragraphs || []).forEach(function(p){ (p.lines || []).forEach(function(l){ lines.push(l); }); }); });
+  var hs = [];
+  lines.forEach(function(l){ (l.words || []).forEach(function(w){ var hh = w.bbox.y1 - w.bbox.y0; if (hh > 3) hs.push(hh); }); });
+  hs.sort(function(a, b){ return a - b; });
+  var k = hs.length ? 9 / hs[Math.floor(hs.length / 2)] : 1;
+  var items = [];
+  lines.forEach(function(l) {
+    var cy = -((l.bbox.y0 + l.bbox.y1) / 2) * k;
+    (l.words || []).forEach(function(w) {
+      var s = (w.text || '').trim();
+      if (!s || (w.confidence != null && w.confidence < 20 && !/\d/.test(s))) return;
+      s = s.replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2').replace(/(\d)[Oo](?=[\d.]|$)/g, '$10').replace(/^[Oo](?=\.\d)/, '0');
+      items.push({ s: s, x: w.bbox.x0 * k, y: cy, w: (w.bbox.x1 - w.bbox.x0) * k, h: 9 });
+    });
+  });
+  return _buildRows(items);
+}
+function _ocrPage(getWorker, canvas, label) {
+  return getWorker(label).then(function(w){ return w.recognize(canvas, {}, { text: true, blocks: true }); })
+    .then(function(r){ return { text: r.data.text || '', rows: _ocrRows(r.data) }; });
+}
+function _textOf(pages) {
+  var s = new String(pages.slice(0, 6).map(function(p){ return p.text; }).join('\n'));
+  s.rows = [];
+  pages.forEach(function(p, pi){ p.rows.forEach(function(r){ r.page = pi; s.rows.push(r); }); });
+  s.ocr = pages.some(function(p){ return p.ocr; });
+  return s;
+}
+function _readPDFText(arrayBuffer, getWorker) {
   /* Returns the legacy page text (items joined with spaces, first 6 pages) as a
      String object, plus .rows: the report's real table rows rebuilt from each text
      item's position on the page (all pages, up to 20). Row-based reading keeps a
-     result on the same row as its test name (Nov 22 2026). */
-  return window.pdfjsLib.getDocument({ data: arrayBuffer }).promise.then(function(pdf) {
-    var pp = [];
-    for (var i = 1; i <= Math.min(pdf.numPages, 20); i++) {
-      pp.push(pdf.getPage(i).then(function(pg) {
+     result on the same row as its test name (Nov 22 2026). A page without a text
+     layer (a scan) is rendered and read by text recognition when getWorker is given. */
+  var loading = window.pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer), isEvalSupported: false });
+  return loading.promise.then(function(pdf) {
+    var n = Math.min(pdf.numPages, 20), pages = [], i = 0;
+    function step() {
+      if (++i > n) return Promise.resolve();
+      return pdf.getPage(i).then(function(pg) {
         return pg.getTextContent().then(function(c) {
-          var items = c.items.map(function(it){
+          var items = c.items.filter(function(it){ return typeof it.str === 'string'; }).map(function(it){
             var tr = it.transform || [1,0,0,1,0,0];
             return { s: it.str, x: tr[4], y: tr[5], w: it.width || 0, h: it.height || Math.abs(tr[3]) || 8 };
           });
-          return { text: c.items.map(function(it){ return it.str; }).join(' '), rows: _buildRows(items) };
-        });
-      }));
+          var text = items.map(function(it){ return it.s; }).join(' ');
+          if (text.replace(/\s/g, '').length >= 20 || !getWorker) { pages.push({ text: text, rows: _buildRows(items) }); return; }
+          var vp1 = pg.getViewport({ scale: 1 });
+          var vp = pg.getViewport({ scale: Math.min(3, 2400 / Math.max(vp1.width, vp1.height)) });
+          var cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+          return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise
+            .then(function(){ return _ocrPage(getWorker, cv, 'page ' + i + ' of ' + n); })
+            .then(function(r){ cv.width = cv.height = 0; r.ocr = true; pages.push(r); });
+        }).then(function(){ pg.cleanup(); });
+      }).then(step);
     }
-    return Promise.all(pp).then(function(pages){
-      var s = new String(pages.slice(0, 6).map(function(p){ return p.text; }).join('\n'));
-      s.rows = [];
-      pages.forEach(function(p, pi){ p.rows.forEach(function(r){ r.page = pi; s.rows.push(r); }); });
-      return s;
-    });
+    return step().then(function(){ return _textOf(pages); });
+  }).finally(function(){ loading.destroy(); });
+}
+function _readImageText(file, getWorker) {
+  return _ocrCanvasFromImage(file).then(function(cv) {
+    return _ocrPage(getWorker, cv, 'photo').then(function(r){ cv.width = cv.height = 0; r.ocr = true; return _textOf([r]); });
   });
 }
+function _isPDFFile(f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''); }
+function _isImgFile(f) { return /^image\/(png|jpe?g|pjpeg|webp)$/i.test(f.type || '') || (!f.type && /\.(png|jpe?g|webp)$/i.test(f.name || '')); }
 
 /* Group text items into rows (same baseline) and cells (runs separated by a wide gap). */
 function _buildRows(items) {
@@ -5396,7 +5501,12 @@ function parseLabRows(rows) {
       if (!pick && rule.siU) pick = toks.filter(unitStart(rule.siU))[0];
       var order = pick ? [pick].concat(toks) : toks;
       var lim = _ROW_RANGE[key];
+      var cvTok = unitStart(rule.cvU);
       for (var i = 0; i < order.length; i++) {
+        /* A result printed with the tool's own conventional unit must already be plausible:
+           "210 mg/dL" creatinine or "76 %" HbA1c is a misread decimal (blurred photo), not a
+           µmol/L or mmol/mol value to convert. Hemoglobin in g/dL is converted to g/L. */
+        if (rule.cvU && key !== 'hgb' && cvTok(order[i]) && !(order[i].v >= lim[0] && order[i].v <= lim[1])) continue;
         var v = _rowNorm(key, order[i].v, order[i].unit);
         if (v >= lim[0] && v <= lim[1]) { fields[key] = v === order[i].v ? String(parseFloat(order[i].raw)) : _rowFmt(v); break; }
       }
@@ -5426,7 +5536,7 @@ function _rowPatientInfo(rows) {
   rows.forEach(function(r, ri){
     if (r.page > 1) return;
     r.cells.forEach(function(c, ci){
-      var m = c.s.match(/^((?:patient(?:'s)?\s+)?name|age\s*\/\s*sex|age|sex|gender|(?:date|time)(?:\s*\/\s*(?:time|date))?(?:\s+(?:of\s+)?(?:collection|collected|requested|request|released|received|reported|report|result|specimen|birth))?|(?:collection|specimen|report|release)\s+date|[a-z][a-z ]{0,30}\bdate)\b\s*[:\-]?\s*(.*)$/i);
+      var m = c.s.replace(/^age\s*[lI|\\]\s*sex/i, 'Age/Sex').match(/^((?:patient(?:'s)?\s+)?name|age\s*\/\s*sex|age|sex|gender|(?:date|time)(?:\s*\/\s*(?:time|date))?(?:\s+(?:of\s+)?(?:collection|collected|requested|request|released|received|reported|report|result|specimen|birth))?|(?:collection|specimen|report|release)\s+date|[a-z][a-z ]{0,30}\bdate)\b\s*[:\-]?\s*(.*)$/i);
       if (!m) return;
       var lab = m[1].toLowerCase().replace(/\s+/g, ' '), val = m[2].replace(/^[:\-\s]+/, '');
       if (!val) {
@@ -5459,59 +5569,83 @@ function _rowPatientInfo(rows) {
 
 function handlePDFFiles(files) {
   if (!files || !files.length) return;
-  files = Array.prototype.filter.call(files, function(f){ return f.type === 'application/pdf'; });
-  if (!files.length) { showUploadStatus('error', '⚠️ Please drop PDF files only.'); return; }
+  var all = Array.prototype.slice.call(files);
+  files = all.filter(function(f){ return _isPDFFile(f) || _isImgFile(f); });
+  if (!files.length) {
+    var heic = all.some(function(f){ return /heic|heif/i.test((f.type || '') + (f.name || '')); });
+    showUploadStatus('error', heic ? '⚠️ HEIC photos cannot be read here. Use “Take photo”, or share the photo as JPEG.' : '⚠️ Please choose PDF files or photos (PNG, JPEG or WebP).');
+    return;
+  }
+  files = files.filter(function(f){ return f.size <= 25 * 1024 * 1024; });
+  if (!files.length) { showUploadStatus('error', '⚠️ Choose files no larger than 25 MB.'); return; }
   _lastPDFFiles = files;
 
   var total = files.length;
   var SPIN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> ';
   document.getElementById('uploadResults').style.display = 'none';
-  showUploadStatus('loading', SPIN + (total > 1 ? 'Loading ' + total + ' PDFs…' : 'Loading PDF reader…'));
+  showUploadStatus('loading', SPIN + (total > 1 ? 'Loading ' + total + ' files…' : 'Loading the reader…'));
 
   _pdfSessions = [];
-  _ensurePDFJS(function() {
+  _lastOCR = false;
+  var needPDF = files.some(_isPDFFile);
+  (needPDF ? _ensurePDFJS : function(cb){ cb(); })(function() {
     var merged = { fields:{}, unitSys:null, name:null, date:null, sex:null, age:null };
-    var errors = 0;
+    var errors = 0, lastErr = '', worker = null, workerP = null, curLabel = '', fileLabel = '';
 
-    function next(idx) {
-      if (idx >= total) {
-        if (Object.keys(merged.fields).length === 0 && errors === total) {
-          showUploadStatus('error', '⚠️ Could not read any of the PDFs. They may be scanned images or password-protected.');
-          return;
-        }
-        applyExtractedFields(merged);
+    function progress(p) {
+      showUploadStatus('loading', SPIN + fileLabel + 'Reading text from the ' + curLabel + ' (text recognition)… ' + Math.round(p * 100) + '%');
+    }
+    function getWorker(label) {
+      curLabel = label;
+      showUploadStatus('loading', SPIN + fileLabel + (workerP ? 'Reading text from the ' + label + '…' : 'Loading the text reader (about 7 MB, once)…'));
+      if (!workerP) workerP = _ocrCreate(progress).then(function(w){ worker = w; return w; }, function(e){ workerP = null; throw e; });
+      return workerP;
+    }
+    function finish() {
+      if (worker) { worker.terminate().catch(function(){}); worker = null; }
+      if (Object.keys(merged.fields).length === 0 && errors === total) {
+        showUploadStatus('error', '⚠️ Could not read ' + (total > 1 ? 'any of these files' : 'this file') + '. ' + (lastErr || 'It may be password-protected or damaged.'));
         return;
       }
-      showUploadStatus('loading', SPIN +
-        (total > 1 ? 'Reading PDF ' + (idx+1) + ' of ' + total + ' — ' + files[idx].name + '…' : 'Reading PDF…'));
+      applyExtractedFields(merged);
+    }
 
-      var reader = new FileReader();
-      reader.onload = function(e) {
-        _readPDFText(e.target.result).then(function(text) {
-          var parsed = parseLabText(text);
-          /* Store individual session for compare mode */
-          _pdfSessions.push({
-            fileName: files[idx].name,
-            fields:   parsed.fields,
-            unitSys:  parsed.unitSys,
-            name:     parsed.name,
-            date:     parsed.date,
-            sex:      parsed.sex,
-            age:      parsed.age
-          });
-          /* Merge: first-value-wins for duplicate fields; first PDF wins for patient info */
-          Object.keys(parsed.fields).forEach(function(k) {
-            if (!merged.fields[k]) merged.fields[k] = parsed.fields[k];
-          });
-          if (!merged.unitSys && parsed.unitSys) merged.unitSys = parsed.unitSys;
-          if (!merged.name && parsed.name) merged.name = parsed.name;
-          if (!merged.date && parsed.date) merged.date = parsed.date;
-          if (!merged.sex  && parsed.sex)  merged.sex  = parsed.sex;
-          if (!merged.age  && parsed.age)  merged.age  = parsed.age;
-          next(idx + 1);
-        }).catch(function() { errors++; next(idx + 1); });
-      };
-      reader.readAsArrayBuffer(files[idx]);
+    function next(idx) {
+      if (idx >= total) { finish(); return; }
+      var f = files[idx];
+      fileLabel = total > 1 ? 'File ' + (idx + 1) + ' of ' + total + ' — ' : '';
+      showUploadStatus('loading', SPIN + fileLabel + (total > 1 ? f.name + '… ' : '') + 'Reading…');
+      var read = _isPDFFile(f)
+        ? f.arrayBuffer().then(function(buf){ return _readPDFText(buf, getWorker); })
+        : _readImageText(f, getWorker);
+      read.then(function(text) {
+        if (text.ocr) _lastOCR = true;
+        var parsed = parseLabText(text);
+        /* Store individual session for compare mode */
+        _pdfSessions.push({
+          fileName: f.name,
+          fields:   parsed.fields,
+          unitSys:  parsed.unitSys,
+          name:     parsed.name,
+          date:     parsed.date,
+          sex:      parsed.sex,
+          age:      parsed.age
+        });
+        /* Merge: first-value-wins for duplicate fields; first file wins for patient info */
+        Object.keys(parsed.fields).forEach(function(k) {
+          if (!merged.fields[k]) merged.fields[k] = parsed.fields[k];
+        });
+        if (!merged.unitSys && parsed.unitSys) merged.unitSys = parsed.unitSys;
+        if (!merged.name && parsed.name) merged.name = parsed.name;
+        if (!merged.date && parsed.date) merged.date = parsed.date;
+        if (!merged.sex  && parsed.sex)  merged.sex  = parsed.sex;
+        if (!merged.age  && parsed.age)  merged.age  = parsed.age;
+        next(idx + 1);
+      }).catch(function(e) {
+        errors++;
+        lastErr = e && /password/i.test(e.name + ' ' + e.message) ? 'It is password-protected.' : (e && e.message && !/^[A-Z][a-z]+Error$/.test(e.message) && e.message.length < 140 ? e.message : '');
+        next(idx + 1);
+      });
     }
     next(0);
   });
