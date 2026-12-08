@@ -140,6 +140,8 @@ def block(c):
     el.querySelector('.hp-num').textContent = n; if (label) el.querySelector('.hp-label').textContent = label;
     if (sub) { var s = el.querySelector('.hp-sub'); if (!s) { s = document.createElement('div'); s.className = 'hp-sub'; el.appendChild(s); } s.textContent = sub; }
     el.hidden = false; }
+  /* after load, when idle (PageSpeed, Dec 8 2026): this strip is far below the first screen */
+  (function(f){ var go=function(){ (window.requestIdleCallback||function(g){setTimeout(g,1200);})(f); }; if(document.readyState==='complete') go(); else addEventListener('load',go,{once:true}); })(function(){
   fetch('/api/certs?stats=1').then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
     if (d && d.issued >= MIN) show('hp-certs', d.issued.toLocaleString('en-US'), d.issued === 1 ? 'certificate of completion earned' : null);
   }).catch(function(){});
@@ -147,6 +149,7 @@ def block(c):
     if (d && d.count >= MIN && d.average) show('hp-rating', d.average.toFixed(1) + ' of 5', null,
       'from ' + d.count.toLocaleString('en-US') + ' readers who rated the site');
   }).catch(function(){});
+  });
 })();
 </script>
 """ + END)
