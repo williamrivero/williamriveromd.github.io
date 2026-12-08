@@ -647,10 +647,22 @@
     K.fields(F, 4);
     K.callout({ tone: P.items.some(function (x) { return x.lv[1] === 'l-avoid'; }) ? 'danger' : P.items.some(function (x) { return x.lv[1] === 'l-adjust'; }) ? 'warn' : 'ok', title: 'Bottom line', text: P.bl });
     var sec = 0;
-    K.section('Action list', ++sec, 30);
-    K.table([{ h: 'Status', w: 24 }, { h: 'Medicine', w: 40 }, { h: 'Recommendation' }, { h: 'Your decision', w: 36 }], P.items.map(function (x) {
+    K.section('Action list, with reasons', ++sec, 30);
+    var SKIP = /^(Per indication; (the reviewed kidney dosing sets no|no kidney-specific limit)|No specific meal, time-of-day or dialysis timing)/;
+    function reasons(x) {
+      var seen = {}, out = [];
+      x.A.forEach(function (a) { a[1].forEach(function (y) {
+        var t = noMark(y[0]).trim(), why = (y[1] || '').trim();
+        if (!t || SKIP.test(t) || /^Interaction with /.test(why) || seen[t]) return; seen[t] = 1;
+        if (t.length > 320) t = t.slice(0, 320).replace(/\s+\S*$/, '') + '…';
+        if (why.length > 180) why = why.slice(0, 180).replace(/\s+\S*$/, '') + '…';
+        out.push(a[0] + ': ' + t + (why && why !== t ? ' Why: ' + why : ''));
+      }); });
+      return out;
+    }
+    K.table([{ h: 'Status', w: 22 }, { h: 'Medicine', w: 34 }, { h: 'Recommendation and reasons' }, { h: 'Your decision', w: 32 }], P.items.map(function (x) {
       var dk = x.s && DEC[x.s], ixs = x.ix.map(function (i) { return i.g + ' with ' + i.o + (i.d ? ' (decision: ' + i.d + ')' : ''); }).join('; ');
-      return [{ tag: { t: x.lv[0], tone: TONEOF[x.lv[1]] || 'neutral' } }, { t: x.nm, b: true, sub: x.sub }, { t: noMark(x.line), sub: ixs ? 'Interactions: ' + ixs : '' },
+      return [{ tag: { t: x.lv[0], tone: TONEOF[x.lv[1]] || 'neutral' } }, { t: x.nm, b: true, sub: x.sub }, { t: noMark(x.line), b: true, lines: reasons(x), note: ixs ? 'Interactions: ' + ixs : '' },
         dk ? { t: DECN[dk], b: true, color: dk === 'stop' ? C.red : C.ink, sub: dk === 'adjust' ? (ADJ[x.s] || 'adjusted dose not typed') : '' } : { t: x.s && (x.lv[1] === 'l-adjust' || x.lv[1] === 'l-avoid') ? 'Not decided' : '–', color: C.muted }];
     }), { size: 7.4 });
     var decided = P.AP.some(function (r) { return r.dk; }) || P.IXL.length;
@@ -669,13 +681,6 @@
         return [{ tag: { t: h.g, tone: GTONE[h.g] || 'neutral' }, t: h.ren ? 'kidney-relevant' : '', color: C.muted }, { t: h.a + ' + ' + h.b, b: true, sub: 'From the ' + h.from + ' monograph' }, { t: h.t, sub: h.act }];
       }), { size: 7.2 });
     }
-    K.section('Recommended adjustments, with reasons', ++sec, 24);
-    P.items.forEach(function (x) {
-      if (!x.A.length) return;
-      K.para(x.nm + ' · ' + x.lv[0], { bold: true, size: 8.2, color: C.navy, after: 1 });
-      var L = []; x.A.forEach(function (a) { a[1].forEach(function (y) { L.push('<b>' + a[0] + ':</b> ' + noMark(y[0]) + (y[1] ? ' Why: ' + y[1] : '')); }); });
-      K.list(L, { size: 7.4, after: 2 });
-    });
     var lim = document.querySelectorAll('#rxc-limits li'), beta = $('rxc-beta');
     if (lim.length) {
       K.section('Limits and responsibilities', ++sec, 24);

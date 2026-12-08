@@ -153,7 +153,7 @@
     };
 
     /* Table. cols: [{h, w (mm; one col may omit w to take the rest), align}]. rows: arrays of cells.
-       A cell is a string or {t, b (bold), color, sub (second, smaller line), tag:{t, tone}}. */
+       A cell is a string or {t, b (bold), color, sub (second, smaller line), lines (array of smaller lines, each wrapped), tag:{t, tone}}. */
     K.table = function (cols, rows, opt) {
       opt = opt || {};
       var size = opt.size || 7.6, subSize = size - 1, pad = 1.8, fixed = 0, free = 0;
@@ -165,6 +165,7 @@
         if (c.tag) { font('b', 6, C.ink); parts.push({ kind: 'tag', t: clean(c.tag.t).toUpperCase(), tone: c.tag.tone }); h += 4; }
         if (c.t !== undefined && c.t !== null && c.t !== '') { font(c.b ? 'b' : 'r', size); var L = wrap(c.t, w); parts.push({ kind: 't', L: L, b: c.b, color: c.color }); h += L.length * lh(size); }
         if (c.sub) { font('r', subSize); var S = wrap(c.sub, w); parts.push({ kind: 's', L: S, color: c.subColor }); h += S.length * lh(subSize) + 0.4; }
+        if (c.lines) c.lines.forEach(function (ln) { font('r', subSize); var LL = wrap(ln, w); parts.push({ kind: 's', L: LL, color: C.body }); h += LL.length * lh(subSize) + 0.9; });
         if (c.note) { font('b', subSize); var N2 = wrap(c.note, w); parts.push({ kind: 's', L: N2, color: C.amber, b: true }); h += N2.length * lh(subSize) + 0.4; }
         return { parts: parts, h: h };
       }
