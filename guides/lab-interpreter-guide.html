@@ -71,6 +71,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <script defer src="/assets/vendor/jspdf-2.5.1/jspdf.umd.min.js"></script>
+<script defer src="/assets/rcm-pdf-kit.js?v=1"></script>
 
 <style>
   /* ═══════════════════════════════════════════════════════════════════════════
@@ -2672,8 +2673,8 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
 <!-- FOOTER -->
 <div class="li-footer">
   <strong>W Rivero, MD, FPCP, DPSN</strong> · Internal Medicine · Nephrology · Clinical Nutrition<br/>
-   · seriousmd.com/doc/williamrivero · renalcarematters.com<br/>
-  <em>For patient education only. All results must be interpreted in clinical context by a qualified physician. Not a substitute for medical consultation.</em>
+  seriousmd.com/doc/williamrivero · renalcarematters.com<br/>
+  <em>Decision support for patients and clinicians, not a diagnosis. Values you type or upload are processed on this device; nothing is uploaded or stored. Each status compares a value with published guideline targets (KDIGO, KDOQI, ACC/AHA, ADA) for the clinical context you set and is a recommendation only: interpret it with the full clinical picture, the laboratory’s own reference ranges and the treating physician’s judgment. Never start, stop or change a medicine based on this tool alone.</em>
 </div>
 
 </div><!-- /li-root -->
@@ -3462,22 +3463,6 @@ function _loadClinicLogo(slug, cb) {
   img.src = CLINIC_LOGO_MAP[slug] + '?_=' + Date.now();
 }
 
-/* Render clinic logo into jsPDF at 1.5 inch (38.1 mm) constrained size, centred in given header height */
-function _addLogoToPDF(doc, logo, pageW, headerH, margin) {
-  if (!logo || !logo.dataUrl) return;
-  try {
-    var maxSz = 38.1; /* 1.5 inches in mm */
-    if (logo.slug === 'rcuona') maxSz *= 0.75; /* rcuona logo rendered 25% smaller */
-    var aspect = logo.w / logo.h;
-    var lw, lh;
-    if (aspect >= 1) { lw = maxSz; lh = maxSz / aspect; }
-    else             { lh = maxSz; lw = maxSz * aspect; }
-    var lx = pageW - margin - lw - 1;
-    var ly = (headerH - lh) / 2;
-    doc.addImage(logo.dataUrl, 'PNG', lx, ly, lw, lh);
-  } catch(e) {}
-}
-
 // ════════════════════════════════════════════════════════════════════
 // PDF EXPORT
 // ════════════════════════════════════════════════════════════════════
@@ -3506,707 +3491,314 @@ function _latestSessionDate() {
 }
 
 function exportPDF(triggerBtn) {
-  var allBtns = document.querySelectorAll('.pdf-btn');
-  allBtns.forEach(function(b){ b.disabled=true; b.textContent='Generating…'; });
-  _loadClinicLogo(_clinicSlug(), function(logo) {
-    if (_pdfMode === 'compare' && _pdfSessions.length >= 2) {
-      _doExportFlowsheetPDF(logo);
-    } else {
-      _doExportPDF(logo);
-    }
+  if (_pdfMode === 'compare' && _pdfSessions.length >= 2) _lirPdfRun(_doExportFlowsheetPDF);
+  else _lirPdfRun(_doExportPDF);
+}
+/* Always generates the single-date report regardless of mode */
+function exportSinglePDF(triggerBtn) { _lirPdfRun(_doExportPDF); }
+/* Always generates the flow sheet (compare) PDF regardless of mode */
+function exportFlowsheetPDF(triggerBtn) { _lirPdfRun(_doExportFlowsheetPDF); }
+
+/* ── PDF export (Dec 8 2026): the shared clinical PDF kit (assets/rcm-pdf-kit.js), the same
+   medical-document layout as the Nutrition Prescription Calculator and the Recipe Analyzer. ── */
+var _LIR_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+function _lirPdfRun(fn) {
+  var btns = document.querySelectorAll('.pdf-btn');
+  var restore = function() {
+    btns.forEach(function(b){ b.disabled = false; b.innerHTML = _LIR_SVG + (b.classList.contains('teal') ? ' Download Lab Flow Sheet' : ' Download PDF Report'); });
+  };
+  btns.forEach(function(b){ b.disabled = true; b.textContent = 'Generating…'; });
+  if (!window.RCMPdf) { alert('The PDF tools have not finished loading. Wait a moment and try again.'); restore(); return; }
+  RCMPdf.load(function(err) {
+    if (err) { alert('PDF export error: ' + err.message); restore(); return; }
+    _loadClinicLogo(_clinicSlug(), function(logo) {
+      setTimeout(function() {
+        try { fn(logo); } catch (e) { alert('PDF export error: ' + e.message); console.error(e); }
+        restore();
+      }, 30);
+    });
   });
 }
-
-/* Always generates the single-date snapshot report regardless of mode */
-function exportSinglePDF(triggerBtn) {
-  var allBtns = document.querySelectorAll('.pdf-btn');
-  allBtns.forEach(function(b){ b.disabled=true; b.textContent='Generating…'; });
-  _loadClinicLogo(_clinicSlug(), function(logo) { _doExportPDF(logo); });
+var LIR_STATUS = { NORMAL: { t: 'At goal', tone: 'ok' }, WATCH: { t: 'Watch', tone: 'warn' }, FLAG: { t: 'Flag', tone: 'danger' } };
+var LIR_SECTIONS = [
+  { title: 'Kidney function and urinalysis', keys: ['creatinine','egfr','bun','uacr','upcr','urine_sg','urine_ph','urine_rbc_hpf','urine_wbc_hpf'] },
+  { title: 'Blood count and iron studies', keys: ['hgb','hct','rbc','mcv','rdw','reticulocyte','ferritin','tsat','wbc','platelets'] },
+  { title: 'Electrolytes and metabolic', keys: ['sodium','potassium','bicarb','chloride','magnesium','albumin','alt','ast','uricacid'] },
+  { title: 'Lipid panel', keys: ['totalchol','ldl','hdl','tg','lpa'] },
+  { title: 'Diabetes and glucose', keys: ['fbs','hba1c','fasting_insulin'] },
+  { title: 'CKD–mineral and bone disorder', keys: ['calcium','phosphorus','ipth','vitd','alp'] },
+  { title: 'Hemodialysis adequacy', keys: ['bun_pre','bun_post','uf_volume','weight_post','spktv','urr','npcrHD'], hd: true }
+];
+var LIR_DIAG = { 'ckd': 'CKD, not on dialysis', 'ckd-dm': 'CKD with diabetes', 'ckd-htn': 'CKD with hypertension', 'ckd-dm-htn': 'CKD with diabetes and hypertension', 'ckd-cv': 'CKD with prior cardiovascular event', 'eskd-hd': 'Kidney failure on hemodialysis', 'eskd-pd': 'Kidney failure on peritoneal dialysis', 'transplant': 'Kidney transplant' };
+function _lirContext() {
+  var p = [];
+  if (STATE.ckdDiag) p.push(LIR_DIAG[STATE.ckdDiag] || STATE.ckdDiag);
+  if (STATE.ckdStage) p.push('CKD ' + STATE.ckdStage);
+  if (STATE.isHD && STATE.ckdDiag !== 'eskd-hd') p.push('on hemodialysis');
+  if (STATE.ckdVeryHigh) p.push('very high cardiovascular risk');
+  return p.join(' · ') || 'Not set (general adult targets)';
+}
+function _lirLongDate(iso) {
+  if (!iso) return '';
+  var d = new Date(iso + 'T00:00');
+  return isNaN(d) ? '' : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+function _lirShortDate(iso) {
+  if (!iso) return '';
+  var d = new Date(iso + 'T00:00');
+  return isNaN(d) ? '' : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+function _lirNameFile(n) {
+  if (!n) return '';
+  var part = n.indexOf(',') !== -1 ? [n.slice(0, n.indexOf(',')).trim()].concat(n.slice(n.indexOf(',') + 1).trim().split(/\s+/)).join('-') : n.trim().replace(/\s+/g, '-');
+  return part.replace(/[^A-Za-z0-9\-]/g, '');
+}
+var LIR_DISCLAIMER = 'Decision support only, not a diagnosis. Interpret with the full clinical picture and the treating physician’s judgment.';
+function _lirAbout(K, extra) {
+  var items = [
+    '<b>Processed on this device.</b> Values typed in or read from an uploaded report stay in the browser. Nothing is uploaded to or stored by renalcarematters.com.',
+    '<b>Recommendations, not orders.</b> Each status compares a value with published guideline targets for the clinical context recorded above. It is decision support, not a diagnosis.',
+    '<b>Clinician judgment decides.</b> Interpret every result with the history, examination, medicines, trends and the laboratory’s own reference ranges, which differ between laboratories. Do not start, stop or change a medicine on this report alone.',
+    '<b>Check the numbers.</b> Values read from a PDF, scan or photo can be misread. Compare each value with the original laboratory report before acting on it.',
+    '<b>Not an alert system.</b> A flagged or critical value needs prompt review by the treating physician; urgent symptoms need the emergency room.'
+  ].concat(extra || []);
+  K.section('About this report', null, 30);
+  K.list(items, { cols: 2, size: 6.9, after: 2 });
+  K.para('Guideline sources: KDIGO 2024 (CKD evaluation and management) · KDIGO 2026 (anemia in CKD) · KDIGO 2022 (diabetes in CKD) · KDIGO 2017 (CKD–MBD) · KDIGO 2013 (lipids in CKD) · KDOQI (albumin and phosphate on dialysis) · ACC/AHA 2026 (dyslipidemia) · ADA Standards of Care 2025 · CKD-EPI 2021 creatinine equation · Daugirdas 1993 (single-pool Kt/V).', { size: 6.6, color: RCMPdf.C.muted, after: 0 });
+}
+function _lirSignature(K, validator, clinic, dateStr) {
+  K.ensure(50);   // keep remarks and the signature together
+  K.writeBox('Remarks and plan', 3);
+  K.signature([
+    { label: 'Interpreted and validated by (name and signature)', value: validator, sub: clinic },
+    { label: 'PRC license no.' },
+    { label: 'Date', value: dateStr }
+  ]);
+  K.y += 4;
 }
 
-/* Always generates the flowsheet (compare) PDF regardless of mode */
-function exportFlowsheetPDF(triggerBtn) {
-  var allBtns = document.querySelectorAll('.pdf-btn');
-  allBtns.forEach(function(b){ b.disabled=true; b.textContent='Generating…'; });
-  _loadClinicLogo(_clinicSlug(), function(logo) { _doExportFlowsheetPDF(logo); });
-}
 function _doExportPDF(logo) {
-  var allBtns = document.querySelectorAll('.pdf-btn');
-  // Small timeout so the UI updates before heavy PDF work
-  setTimeout(function() {
-  try {
-    var { jsPDF } = window.jspdf;
-    var doc = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
-    var W = 210, margin = 14, colW = W - margin*2;
-    var y = 0;
+  var C = RCMPdf.C, clean = RCMPdf.clean;
+  var val = function(id){ return ((document.getElementById(id) || {}).value || '').trim(); };
+  var name = val('pt-name');
+  var labIso = _latestSessionDate() || val('pt-date');
+  var labDate = _lirLongDate(labIso);
+  var today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  var validator = val('ctx-validator'), clinic = val('ctx-clinic');
+  var unit = STATE.unitSys || 'Conventional (US)';
 
-    // Palette
-    var NAVY = [26,46,74], TEAL = [29,122,122], GREEN = [26,110,62], AMBER = [160,92,0], RED = [160,24,24], GRAY = [130,130,130];
-    var GREEN_BG = [232,245,238], AMBER_BG = [255,244,224], RED_BG = [253,236,234], GRAY_BG = [245,245,245];
-    var WHITE = [255,255,255], LIGHT_BG = [240,243,247];
+  var K = RCMPdf.create({
+    kicker: 'Laboratory interpretation', title: 'Laboratory Report Card',
+    subtitle: 'Kidney, metabolic and cardiovascular results against guideline targets',
+    label: 'Laboratory Report Card', patient: name || 'Patient', date: labDate ? 'Lab date ' + labDate : today, clinicLogo: logo,
+    disclaimer: LIR_DISCLAIMER
+  });
+  K.header();
+  K.fields([
+    ['Patient', name], ['Age / sex', [STATE.age ? STATE.age + ' years' : val('ctx-age') ? val('ctx-age') + ' years' : '', STATE.sex === 'M' ? 'Male' : STATE.sex === 'F' ? 'Female' : ''].filter(Boolean).join(', ')],
+    ['Lab date', labDate || 'Not recorded'], ['Units', unit === 'SI' ? 'SI' : 'Conventional'],
+    ['Clinical context', _lirContext()], ['Clinic', clinic], ['Validated by', validator], ['Date issued', today]
+  ], 4);
 
-    function setFont(style, size, color) {
-      doc.setFont('helvetica', style||'normal');
-      doc.setFontSize(size||10);
-      doc.setTextColor.apply(doc, color||[30,32,50]);
-    }
-    function fillRect(x,yy,w,h,color) { doc.setFillColor.apply(doc, color); doc.rect(x,yy,w,h,'F'); }
-    function drawRect(x,yy,w,h,color) { doc.setDrawColor.apply(doc, color); doc.rect(x,yy,w,h,'S'); }
-    function text(str, x, yy, opts) { doc.text(str+'', x, yy, opts||{}); }
-
-    function checkPage(needed) {
-      if (y + needed > 275) { doc.addPage(); y = 14; }
-    }
-
-    // ── Header ────────────────────────────────────────────────────
-    fillRect(0,0,W,30,NAVY);
-    setFont('bold',16,WHITE); text('Laboratory Report Card',margin,10);
-    setFont('normal',7,[150,170,190]); text('KDIGO 2024 · ACC/AHA 2026 · ADA 2025',margin,17);
-    // Clinic logo — top-right of header, 1 inch constrained, aspect-ratio preserved
-    _addLogoToPDF(doc, logo, W, 30, margin);
-
-    var ptName = document.getElementById('pt-name').value.trim();
-    var ptDate = document.getElementById('pt-date').value;
-    if (ptName || ptDate) {
-      setFont('bold',9,WHITE); if (ptName) text('Patient: '+ptName, margin, 23);
-      setFont('normal',8,[180,200,220]);
-      if (ptDate) {
-        var d = new Date(ptDate+'T00:00');
-        text('Lab Date: '+d.toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}), ptName?margin+80:margin, 23);
-      }
-    }
-    // Context
-    var ctxParts = ['Sex: '+(STATE.sex==='M'?'Male':'Female')];
-    if (STATE.age) ctxParts.push('Age: '+STATE.age);
-    if (STATE.ckdDiag) {
-      var diagLabels = {'ckd':'CKD (non-dialysis)','ckd-dm':'CKD + DM','ckd-htn':'CKD + HTN','ckd-dm-htn':'CKD + DM + HTN','ckd-cv':'CKD + Prior CV Event','eskd-hd':'ESKD on HD','eskd-pd':'ESKD on PD','transplant':'Kidney Transplant'};
-      ctxParts.push(diagLabels[STATE.ckdDiag] || STATE.ckdDiag);
-    }
-    if (STATE.ckdStage) ctxParts.push('Stage '+STATE.ckdStage);
-    if (STATE.isHD) ctxParts.push('On Hemodialysis');
-    if (STATE.ckdVeryHigh) ctxParts.push('Very High ASCVD Risk');
-    setFont('normal',7,[150,170,190]); text(ctxParts.join(' · '), margin, 28);
-    y = 36;
-
-    // Generated
-    setFont('italic',7,GRAY);
-    text('Generated: '+new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}), W-margin, y, {align:'right'});
-    text('Unit System: '+STATE.unitSys, margin, y);
-    y += 6;
-
-    // ── Section renderer ──────────────────────────────────────────
-    function drawSectionTitle(icon, title) {
-      checkPage(12);
-      fillRect(margin, y, colW, 8, [235,240,248]);
-      doc.setDrawColor.apply(doc, NAVY); doc.setLineWidth(0.4); doc.line(margin, y, margin, y+8);
-      setFont('bold',10,NAVY); text(icon+' '+title, margin+3, y+5.5);
-      y += 10;
-    }
-
-    function statusColors(s) {
-      if (s==='NORMAL') return {bg:GREEN_BG, text:GREEN, badge:'At Goal'};
-      if (s==='WATCH')  return {bg:AMBER_BG, text:AMBER, badge:'Watch'};
-      if (s==='FLAG')   return {bg:RED_BG,   text:RED,   badge:'Flag'};
-      return {bg:GRAY_BG, text:GRAY, badge:'—'};
-    }
-
-    function drawLabRow(label, rawVal, unit, ir, desc) {
-      if (!rawVal && rawVal!==0) return; // skip empty
-      var hasDesc = !!(desc && desc.length);
-      var hasNote = !!(ir.note && ir.note.length);
-      var rowH = 8 + (hasDesc ? 5 : 0) + (hasNote ? 6 : 0);
-      checkPage(rowH+2);
-      var sc = statusColors(ir.status);
-      fillRect(margin, y, colW, rowH, sc.bg);
-      drawRect(margin, y, colW, rowH, sc.bg);
-      // Label
-      setFont('bold',8,NAVY); text(label, margin+2, y+5);
-      // Value + unit
-      var valStr = rawVal + (unit?' '+unit:'');
-      setFont('normal',8,sc.text); text(valStr, W-margin-30, y+5, {align:'right'});
-      // Badge
-      doc.setFillColor.apply(doc, sc.text); doc.roundedRect(W-margin-26, y+1.5, 22, 5, 1, 1, 'F');
-      setFont('bold',7,WHITE); text(sc.badge, W-margin-15, y+5.3, {align:'center'});
-      // Description subtitle
-      var lineY = y + 5;
-      if (hasDesc) { lineY += 5; setFont('italic',6.5,GRAY); text(desc, margin+2, lineY, {maxWidth:colW-32}); }
-      // Status note
-      if (hasNote) { lineY += (hasDesc ? 5 : 6); setFont('italic',7,sc.text); text(ir.note, margin+2, lineY, {maxWidth:colW-32}); }
-      y += rowH+1;
-    }
-
-    function drawDerivedRow(item) {
-      checkPage(16);
-      var sc = statusColors(item.status);
-      var rowH = item.note ? 16 : 10;
-      fillRect(margin, y, colW, rowH, sc.bg);
-      drawRect(margin, y, colW, rowH, sc.bg);
-      // Domain tag
-      setFont('bold',6,GRAY); text(item.domain.toUpperCase(), margin+2, y+4);
-      // Label
-      setFont('bold',8,NAVY); text(item.label, margin+2, y+9);
-      // Value
-      if (item.value) { setFont('bold',10,sc.text); text(item.value+(item.unit?' '+item.unit:''), W-margin-30, y+8, {align:'right'}); }
-      // Badge
-      doc.setFillColor.apply(doc, sc.text); doc.roundedRect(W-margin-26, y+2, 22, 5, 1, 1, 'F');
-      setFont('bold',7,WHITE); text(sc.badge, W-margin-15, y+5.8, {align:'center'});
-      // Note
-      if (item.note) { setFont('italic',7,sc.text); text(item.note, margin+2, y+13.5, {maxWidth:colW-30}); }
-      y += rowH+1;
-    }
-
-    // ── Lab descriptions (shown in PDF as italic subtitle per row) ────
-    var LAB_DESC = {
-      creatinine:      'Kidney waste filtration marker; rises as GFR falls',
-      egfr:            'Estimated kidney filtration rate; stages CKD severity',
-      bun:             'Blood urea nitrogen; elevated levels signal uremia',
-      bun_pre:         'Pre-dialysis urea nitrogen; used to calculate Kt/V and URR',
-      bun_post:        'Post-dialysis urea nitrogen; used to calculate Kt/V and URR',
-      uacr:            'Urine albumin-to-creatinine ratio; detects and grades kidney damage',
-      upcr:            'Urine protein-to-creatinine ratio; quantifies total protein loss',
-      hgb:             'Hemoglobin; oxygen-carrying capacity of blood',
-      hct:             'Hematocrit; proportion of red cells in blood volume',
-      rbc:             'Red blood cell count; reduced in renal anemia',
-      mcv:             'Mean cell volume; classifies anemia as micro/normo/macrocytic',
-      rdw:             'Red cell size variation; elevated favors iron deficiency over thalassemia',
-      reticulocyte:    'Immature red cells; reflects bone marrow response to ESA therapy',
-      ferritin:        'Iron storage protein; guides IV iron dosing in CKD/HD',
-      tsat:            'Transferrin saturation; functional iron availability for erythropoiesis',
-      wbc:             'White blood cell count; infection and immune surveillance',
-      platelets:       'Platelet count; assesses bleeding and clotting risk',
-      sodium:          'Primary extracellular electrolyte; fluid balance and osmolality',
-      potassium:       'Critical for cardiac rhythm; hyperkalemia risk is high in CKD/HD',
-      bicarb:          'Serum bicarbonate; metabolic acidosis is common in CKD',
-      chloride:        'Anion balance; interpret alongside sodium and bicarbonate',
-      magnesium:       'Enzyme cofactor; deficiency common in dialysis patients',
-      albumin:         'Nutritional and inflammatory marker; low levels predict poor outcomes',
-      alt:             'Liver enzyme; monitors for hepatitis and drug-related liver toxicity',
-      ast:             'Liver enzyme; elevated in liver injury or rhabdomyolysis',
-      uricacid:        'Gout marker; elevated in CKD and may accelerate progression',
-      calcium:         'Bone mineral; regulated by kidneys, PTH, and active vitamin D',
-      phosphorus:      'CKD-MBD marker; kidneys cannot excrete phosphate adequately in ESKD',
-      ipth:            'Parathyroid hormone; drives renal bone disease when chronically elevated',
-      vitd:            'Active vitamin D; deficiency worsens CKD-MBD and suppresses immunity',
-      alp:             'Bone and liver enzyme; elevated in CKD-MBD, Paget\'s, or liver disease',
-      totalchol:       'Total cholesterol; cardiovascular risk is markedly elevated in CKD',
-      ldl:             'LDL cholesterol; primary target of statin therapy in CKD',
-      hdl:             'HDL cholesterol; cardioprotective; often reduced in CKD',
-      tg:              'Triglycerides; elevated in CKD due to insulin resistance and dyslipidemia',
-      lpa:             'Lipoprotein(a); independent cardiovascular risk marker; not reduced by statins',
-      fbs:             'Fasting blood glucose; diabetes diagnosis and glycemic monitoring',
-      hba1c:           'Average 3-month blood glucose; may be falsely low in dialysis anemia',
-      fasting_insulin: 'Fasting insulin; used to assess insulin resistance',
-      spktv:           'Single-pool Kt/V; primary index of hemodialysis dose adequacy',
-      urr:             'Urea reduction ratio; fraction of urea removed in one HD session',
-      uf_volume:       'Ultrafiltration volume; fluid removed during the dialysis session',
-      weight_post:     'Post-dialysis weight; used to assess dry weight and fluid status',
-      npcrHD:          'Normalized protein catabolic rate; reflects dietary protein intake',
-      urine_sg:        'Reflects kidney concentrating ability; fixed ~1.010 in advanced CKD (isosthenuria)',
-      urine_ph:        'Urine acidity; persistently alkaline suggests infection; <5.0 raises distal RTA concern',
-      urine_rbc_hpf:   'RBCs under microscopy; >5/HPF = hematuria — evaluate for GN, stone, or malignancy',
-      urine_wbc_hpf:   'WBCs under microscopy; >10/HPF = pyuria — UTI or tubulointerstitial nephritis',
-    };
-
-    // ── Sections ─────────────────────────────────────────────────
-    var sections = [
-      {title:'Kidney Function & Urinalysis', icon:'KIDNEY', keys:['creatinine','egfr','bun','uacr','upcr','urine_sg','urine_ph','urine_rbc_hpf','urine_wbc_hpf']},
-      {title:'CBC & Iron Studies', icon:'CBC', keys:['hgb','hct','rbc','mcv','rdw','reticulocyte','ferritin','tsat','wbc','platelets']},
-      {title:'Electrolytes & Metabolic', icon:'METABOLIC', keys:['sodium','potassium','bicarb','chloride','magnesium','albumin','alt','ast','uricacid']},
-      {title:'Lipid Panel', icon:'LIPIDS', keys:['totalchol','ldl','hdl','tg','lpa']},
-      {title:'Diabetes & Glucose', icon:'DIABETES', keys:['fbs','hba1c','fasting_insulin']},
-      {title:'CKD-MBD: Mineral & Bone', icon:'CKD-MBD', keys:['calcium','phosphorus','ipth','vitd','alp']}
-    ];
-    if (STATE.isHD) sections.push({title:'HD Adequacy', icon:'HD', keys:['bun_pre','bun_post','uf_volume','weight_post','spktv','urr','npcrHD']});
-
-    // ── Results Summary ──────────────────────────────────────────
-    (function(){
-      var _allR = [];
-      sections.forEach(function(sec){
-        sec.keys.forEach(function(k){
-          if (!STATE.fields[k] && STATE.fields[k]!==0) return;
-          var meta = FIELD_META[k][STATE.unitSys] || FIELD_META[k]['Conventional (US)'];
-          var ir = interpKey(k);
-          if (ir.status==='EMPTY') return;
-          _allR.push({label:meta.label, status:ir.status, val:STATE.fields[k], unit:meta.unit||''});
-        });
-      });
-      if (_allR.length===0) return;
-      var _fs = _allR.filter(function(r){return r.status==='FLAG';});
-      var _ws = _allR.filter(function(r){return r.status==='WATCH';});
-      var _gs = _allR.filter(function(r){return r.status==='NORMAL';});
-
-      // Section title bar
-      checkPage(14);
-      fillRect(margin, y, colW, 8, [235,240,248]);
-      doc.setDrawColor.apply(doc, NAVY); doc.setLineWidth(0.4); doc.line(margin, y, margin, y+8);
-      setFont('bold',10,NAVY); text('SUMMARY', margin+3, y+5.5);
-      y += 10;
-
-      // Count tiles
-      checkPage(18);
-      fillRect(margin, y, colW, 16, LIGHT_BG);
-      var _bx = margin+3;
-      [[_fs.length,'Flag',RED],[_ws.length,'Watch',AMBER],[_gs.length,'At Goal',GREEN],[_allR.length,'Total',NAVY]].forEach(function(b){
-        doc.setFillColor.apply(doc, b[2]); doc.roundedRect(_bx, y+2, 30, 12, 2, 2, 'F');
-        setFont('bold',10,WHITE); text(''+b[0], _bx+15, y+8.5, {align:'center'});
-        setFont('normal',5.5,WHITE); text(b[1], _bx+15, y+12, {align:'center'});
-        _bx += 34;
-      });
-      y += 18;
-
-      // Flag list
-      if (_fs.length>0) {
-        checkPage(8);
-        fillRect(margin, y, colW, 6, RED_BG);
-        setFont('bold',7,RED); text('FLAGS - Requires Medical Attention', margin+3, y+4); y+=7;
-        _fs.forEach(function(r){
-          checkPage(6);
-          fillRect(margin, y, colW, 5, RED_BG);
-          setFont('normal',7,RED); text('  * '+r.label+':  '+r.val+(r.unit?' '+r.unit:''), margin+3, y+3.5); y+=5.5;
-        });
-        y+=2;
-      }
-
-      // Watch list
-      if (_ws.length>0) {
-        checkPage(8);
-        fillRect(margin, y, colW, 6, AMBER_BG);
-        setFont('bold',7,AMBER); text('WATCH - Borderline; Monitor Closely', margin+3, y+4); y+=7;
-        _ws.forEach(function(r){
-          checkPage(6);
-          fillRect(margin, y, colW, 5, AMBER_BG);
-          setFont('normal',7,AMBER); text('  * '+r.label+':  '+r.val+(r.unit?' '+r.unit:''), margin+3, y+3.5); y+=5.5;
-        });
-      }
-      y+=6;
-    })();
-
-    sections.forEach(function(sec){
-      var filledKeys = sec.keys.filter(function(k){ return STATE.fields[k] && STATE.fields[k]!==''; });
-      if (filledKeys.length===0) return;
-      drawSectionTitle(sec.icon, sec.title);
-      filledKeys.forEach(function(k){
-        var meta = FIELD_META[k][STATE.unitSys] || FIELD_META[k]['Conventional (US)'];
-        var ir = interpKey(k);
-        drawLabRow(meta.label, STATE.fields[k], meta.unit, ir, LAB_DESC[k] || '');
-      });
-      y += 3;
+  // collect results
+  var all = [], secs = [];
+  LIR_SECTIONS.forEach(function(sec) {
+    if (sec.hd && !STATE.isHD) return;
+    var rows = [];
+    sec.keys.forEach(function(k) {
+      var v = STATE.fields[k];
+      if (v === undefined || v === null || v === '' || !FIELD_META[k]) return;
+      var meta = FIELD_META[k][unit] || FIELD_META[k]['Conventional (US)'];
+      var ir = interpKey(k);
+      if (ir.status === 'EMPTY') return;
+      var st = LIR_STATUS[ir.status];
+      all.push({ label: meta.label, v: v, unit: meta.unit || '', status: ir.status });
+      rows.push([
+        { t: meta.label, b: true, color: C.navy },
+        { t: String(v) + (meta.unit ? ' ' + meta.unit : ''), b: true, color: st ? (st.tone === 'danger' ? C.red : st.tone === 'warn' ? C.amber : C.green) : C.ink },
+        st ? { tag: st } : '—',
+        { t: ir.note || '' }
+      ]);
     });
+    if (rows.length) secs.push({ title: sec.title, rows: rows });
+  });
+  var derived = calcDerived();
+  var sec = 0;
 
-    // ── Derived ──────────────────────────────────────────────────
-    var derived = calcDerived();
-    if (derived.length>0) {
-      checkPage(14);
-      drawSectionTitle('DERIVED', 'Calculated & Derived Values');
-      derived.forEach(function(item){ drawDerivedRow(item); });
-      y += 3;
-    }
-
-    // ── Validated by ─────────────────────────────────────────────
-    var validatorName = ((document.getElementById('ctx-validator')||{}).value || '').trim();
-    var clinicName    = ((document.getElementById('ctx-clinic')||{}).value    || '').trim();
-    var rowH = 22 + (clinicName ? 6 : 0);
-    checkPage(rowH + 6);
-    y += 4;
-    fillRect(margin, y, colW, rowH, LIGHT_BG);
-    doc.setDrawColor.apply(doc, NAVY); doc.setLineWidth(0.3); doc.rect(margin, y, colW, rowH);
-    setFont('bold',8,NAVY); text('Validated by:', margin+3, y+6);
-    if (validatorName) { setFont('normal',8,NAVY); text(validatorName, margin+3, y+13); }
-    if (clinicName)    { setFont('italic',7,GRAY); text(clinicName, margin+3, y+(validatorName?19:13)); }
-    // signature line
-    doc.setDrawColor(100,100,100); doc.setLineWidth(0.4);
-    doc.line(margin+110, y+rowH-6, margin+colW-4, y+rowH-6);
-    setFont('italic',6,GRAY); text('Signature / Date', margin+colW-4, y+rowH-2, {align:'right'});
-    y += rowH + 5;
-
-    // ── Legend ───────────────────────────────────────────────────
-    checkPage(32);
-    y += 2;
-    fillRect(margin, y, colW, 28, LIGHT_BG);
-    setFont('bold',8,NAVY); text('Interpretation Guide', margin+2, y+5);
-    [[GREEN,'At Goal','At Goal — within target range'],[AMBER,'Watch','Watch — borderline; monitor closely'],[RED,'Flag','Flag — requires medical attention']].forEach(function(item,i){
-      var ry = y+9+i*7;
-      doc.setFillColor.apply(doc, item[0]); doc.roundedRect(margin+2, ry, 18, 5, 1, 1, 'F');
-      setFont('bold',6.5,WHITE); text(item[1], margin+11, ry+3.5, {align:'center'});
-      setFont('normal',7,NAVY); text(item[2], margin+22, ry+3.5);
-    });
-    y += 32;
-
-    // ── Footer ───────────────────────────────────────────────────
-    var pageCount = doc.getNumberOfPages();
-    for (var i=1;i<=pageCount;i++) {
-      doc.setPage(i);
-      fillRect(0, 287, W, 10, NAVY);
-      setFont('normal',7,[160,180,200]);
-      text('renalcarematters.com · Lab Results Interpreter', margin, 292);
-      text('Page '+i+' of '+pageCount, W-margin, 292, {align:'right'});
-    }
-    // Disclaimer on last page
-    doc.setPage(pageCount);
-    setFont('italic',6,GRAY);
-    doc.text('For patient education only. All results must be interpreted in clinical context by a qualified physician. Not a substitute for medical consultation.',
-      margin, 283, {maxWidth:colW});
-
-    // ── Save ─────────────────────────────────────────────────────
-    var ptName2 = document.getElementById('pt-name').value.trim();
-    /* Use most recent session date so multi-PDF loads don't pick the earliest */
-    var labDateVal = _latestSessionDate() || document.getElementById('pt-date').value || new Date().toISOString().slice(0,10);
-    var fnameParts;
-    if (ptName2) {
-      // Accept "Last, First Middle" or plain "Last First Middle"
-      var namePart;
-      if (ptName2.indexOf(',') !== -1) {
-        // "BUENA, ALFRED S P" → "BUENA-ALFRED-S-P"
-        var commaIdx = ptName2.indexOf(',');
-        var last = ptName2.substring(0, commaIdx).trim();
-        var rest = ptName2.substring(commaIdx+1).trim().split(/\s+/);
-        namePart = [last].concat(rest).join('-');
-      } else {
-        namePart = ptName2.replace(/\s+/g, '-');
-      }
-      fnameParts = labDateVal+'-LabReportCard-'+namePart+'.pdf';
-    } else {
-      fnameParts = labDateVal+'-LabReportCard.pdf';
-    }
-    doc.save(fnameParts);
-
-  } catch(e) {
-    alert('PDF generation failed: '+e.message);
-    console.error(e);
+  // 1 Summary
+  if (all.length) {
+    var nF = all.filter(function(r){ return r.status === 'FLAG'; }), nW = all.filter(function(r){ return r.status === 'WATCH'; }), nG = all.filter(function(r){ return r.status === 'NORMAL'; });
+    K.section('Summary', ++sec, 30);
+    K.stats([
+      { label: 'Flag', value: String(nF.length), unit: 'needs review', mark: { t: '', tone: 'danger' } },
+      { label: 'Watch', value: String(nW.length), unit: 'borderline', mark: { t: '', tone: 'warn' } },
+      { label: 'At goal', value: String(nG.length), unit: 'within target', mark: { t: '', tone: 'ok' } },
+      { label: 'Results', value: String(all.length), unit: 'values entered' },
+      { label: 'Calculated', value: String(derived.length), unit: 'derived values' }
+    ], 5);
+    var fmt = function(r){ return r.label + ' ' + r.v + (r.unit ? ' ' + r.unit : ''); };
+    if (nF.length) K.callout({ tone: 'danger', title: 'Flag: review with the physician', text: nF.map(fmt).join('  ·  '), size: 7.6 });
+    if (nW.length) K.callout({ tone: 'warn', title: 'Watch: borderline, monitor', text: nW.map(fmt).join('  ·  '), size: 7.6 });
   }
 
-  var _svg0='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
-  allBtns.forEach(function(b){
-    b.disabled=false;
-    if(b.classList.contains('teal')) b.innerHTML=_svg0+' Download Lab Flow Sheet';
-    else b.innerHTML=_svg0+' Download PDF Report';
+  // 2… one numbered table per panel
+  var COLS = [{ h: 'Test', w: 44 }, { h: 'Result', w: 28 }, { h: 'Status', w: 19 }, { h: 'Interpretation' }];
+  secs.forEach(function(s) {
+    K.section(s.title, ++sec, 22);
+    K.table(COLS, s.rows, { size: 7.4, after: 4 });
   });
-  }, 60);
+
+  // Calculated values
+  if (derived.length) {
+    K.section('Calculated and derived values', ++sec, 22);
+    K.table([{ h: 'Calculation', w: 44 }, { h: 'Value', w: 28 }, { h: 'Status', w: 19 }, { h: 'Interpretation' }], derived.map(function(d) {
+      var st = LIR_STATUS[d.status];
+      return [
+        { t: d.label, b: true, color: C.navy },
+        { t: d.value !== undefined && d.value !== null && d.value !== '' ? String(d.value) + (d.unit ? ' ' + d.unit : '') : '—', b: true, color: st ? (st.tone === 'danger' ? C.red : st.tone === 'warn' ? C.amber : C.green) : C.ink },
+        st ? { tag: st } : '—',
+        { t: d.note || '' }
+      ];
+    }), { size: 7.4, after: 4 });
+  }
+  if (!all.length && !derived.length) K.para('No results were entered.', { color: C.muted });
+
+  K.para('Status key: At goal = within the guideline target for this clinical context · Watch = borderline, recheck or adjust · Flag = outside target, needs physician review.', { size: 6.8, color: C.muted, after: 4 });
+  _lirSignature(K, validator, clinic, today);
+  _lirAbout(K, _lastOCR ? ['<b>Read by text recognition.</b> Some values came from a scan or photo; check decimals especially.'] : null);
+
+  var nm = _lirNameFile(name);
+  K.finish((labIso || new Date().toISOString().slice(0, 10)) + '-LabReportCard' + (nm ? '-' + nm : '') + '.pdf');
 }
 
 function _doExportFlowsheetPDF(logo) {
-  var allBtns = document.querySelectorAll('.pdf-btn');
-  setTimeout(function() {
-  try {
-    var { jsPDF } = window.jspdf;
+  var C = RCMPdf.C, clean = RCMPdf.clean;
+  var val = function(id){ return ((document.getElementById(id) || {}).value || '').trim(); };
+  var sorted = _groupSessionsByDate(_pdfSessions);   // oldest first
+  var n = sorted.length;
+  var allNames = [], keys = [];
+  sorted.forEach(function(g){ g.names.forEach(function(x){ if (allNames.indexOf(x) === -1) allNames.push(x); var k = _normNameKey(x); if (keys.indexOf(k) === -1) keys.push(k); }); });
+  var name = val('pt-name') || allNames[0] || '';
+  var validator = val('ctx-validator'), clinic = val('ctx-clinic');
+  var today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  var first = sorted[0] && sorted[0].date, last = sorted[n - 1] && sorted[n - 1].date;
+  var range = first && last ? (first === last ? _lirLongDate(first) : _lirShortDate(first) + ' to ' + _lirShortDate(last)) : 'Dates not recorded';
 
-    /* Group by date pivot, then sort newest-first */
-    var sorted = _groupSessionsByDate(_pdfSessions);
-    var nCols = sorted.length;
-
-    /* Collect all patient names; warn if mismatched (compare Last+First only) */
-    var allNames=[], allNameKeys=[];
-    sorted.forEach(function(g){ g.names.forEach(function(n){ if(allNames.indexOf(n)===-1) allNames.push(n); var k=_normNameKey(n); if(allNameKeys.indexOf(k)===-1) allNameKeys.push(k); }); });
-    var nameMismatch = allNameKeys.length > 1;
-
-    var doc = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
-    var W = 210, pageH = 297;
-    var margin = 14, colW = W-margin*2;
-    var headerH = (nameMismatch ? 38 : 32);
-    var y = 0;
-
-    var NAVY=[26,46,74],GREEN=[26,110,62],AMBER=[160,92,0],RED=[160,24,24],GRAY=[130,130,130];
-    var GREEN_BG=[232,245,238],AMBER_BG=[255,244,224],RED_BG=[253,236,234];
-    var WHITE=[255,255,255],LIGHT_BG=[240,243,247];
-
-    function setFont(style,size,color){ doc.setFont('helvetica',style||'normal'); doc.setFontSize(size||10); doc.setTextColor.apply(doc,color||[30,32,50]); }
-    function fillRect(x,yy,w,h,color){ doc.setFillColor.apply(doc,color); doc.rect(x,yy,w,h,'F'); }
-    function text(str,x,yy,opts){ doc.text(str+'',x,yy,opts||{}); }
-    function checkPage(needed){ if(y+needed>pageH-20){ doc.addPage(); y=14; drawTableHeader(); } }
-
-    var labelColW=58, trendColW=18;
-    var dateColW = Math.floor((colW-labelColW-trendColW)/nCols);
-
-    var ptName = allNames[0] || '';
-
-    function fmtDate(iso){ if(!iso) return null; var d=new Date(iso+'T00:00'); return d.toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'}); }
-
-    /* Header */
-    fillRect(0,0,W,headerH,NAVY);
-    setFont('bold',16,WHITE); text('Lab Trend Flow Sheet',margin,10);
-    setFont('normal',7,[150,170,190]); text('KDIGO 2024 · ACC/AHA 2026 · ADA 2025 · '+nCols+' visit'+(nCols!==1?'s':''),margin,17);
-    _addLogoToPDF(doc, logo, W, headerH, margin);
-    if(ptName){ setFont('bold',9,WHITE); text('Patient: '+ptName,margin,24); }
-    var dateRange = sorted.map(function(g){return fmtDate(g.date)||'(no date)';}).join('  ›  ');
-    setFont('normal',7,[170,190,210]); text(dateRange, ptName?margin+80:margin, 24);
-    if(nameMismatch){
-      setFont('bold',7,[255,220,100]); text('! Name mismatch: '+allNames.join(' / ')+' — verify same patient',margin,32);
-    }
-    y = headerH+4;
-    setFont('italic',7,GRAY);
-    text('Generated: '+new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}),W-margin,y,{align:'right'});
-    y+=8;
-
-    var FIELD_ORDER=[
-      'creatinine','egfr','bun','uacr','upcr','urine_sg','urine_ph','urine_rbc_hpf','urine_wbc_hpf',
-      'hgb','hct','rbc','mcv','rdw','reticulocyte','ferritin','tsat','wbc','platelets',
-      'sodium','potassium','bicarb','chloride','magnesium','albumin','alt','ast','uricacid',
-      'totalchol','ldl','hdl','tg','lpa',
-      'fbs','hba1c','fasting_insulin',
-      'calcium','phosphorus','ipth','vitd','alp',
-      'bun_pre','bun_post','uf_volume','weight_post','spktv','urr','npcrHD'
-    ];
-    var DOMAINS={
-      creatinine:'Kidney',egfr:'Kidney',bun:'Kidney',uacr:'Kidney',upcr:'Kidney',
-      urine_sg:'Kidney',urine_ph:'Kidney',urine_rbc_hpf:'Kidney',urine_wbc_hpf:'Kidney',
-      hgb:'CBC & Iron',hct:'CBC & Iron',rbc:'CBC & Iron',mcv:'CBC & Iron',rdw:'CBC & Iron',reticulocyte:'CBC & Iron',ferritin:'CBC & Iron',tsat:'CBC & Iron',wbc:'CBC & Iron',platelets:'CBC & Iron',
-      sodium:'Metabolic',potassium:'Metabolic',bicarb:'Metabolic',chloride:'Metabolic',magnesium:'Metabolic',albumin:'Metabolic',alt:'Metabolic',ast:'Metabolic',uricacid:'Metabolic',
-      totalchol:'Lipids',ldl:'Lipids',hdl:'Lipids',tg:'Lipids',lpa:'Lipids',
-      fbs:'Diabetes',hba1c:'Diabetes',fasting_insulin:'Diabetes',
-      calcium:'CKD-MBD',phosphorus:'CKD-MBD',ipth:'CKD-MBD',vitd:'CKD-MBD',alp:'CKD-MBD',
-      bun_pre:'HD Adequacy',bun_post:'HD Adequacy',uf_volume:'HD Adequacy',weight_post:'HD Adequacy',spktv:'HD Adequacy',urr:'HD Adequacy',npcrHD:'HD Adequacy'
-    };
-    var STATUS_RANK={NORMAL:0,WATCH:1,FLAG:2,EMPTY:9};
-
-    function drawTableHeader(){
-      var thH = 10;
-      fillRect(margin,y,colW,thH,NAVY);
-      setFont('bold',7,WHITE); text('Lab Test / Units',margin+2,y+5.5);
-      var hx=margin+labelColW;
-      sorted.forEach(function(g){
-        var hdr = fmtDate(g.date) || ('Visit');
-        setFont('bold',6.5,WHITE); text(hdr,hx+dateColW/2,y+5.5,{align:'center'});
-        if(g.fileNames.length>1){
-          setFont('normal',5,WHITE); text(g.fileNames.length+' PDFs merged',hx+dateColW/2,y+8.5,{align:'center'});
-        }
-        hx+=dateColW;
-      });
-      setFont('bold',6.5,WHITE); text('Trend',hx+trendColW/2,y+5.5,{align:'center'});
-      y+=thH+1;
-    }
-
-    /* ── Sparkline helper — smooth Catmull-Rom spline with area fill ── */
-    function drawSparkline(rawVals, x, y, w, h) {
-      var nums=rawVals.map(function(v){var n=parseFloat(v);return isNaN(n)?null:n;});
-      var valid=nums.filter(function(n){return n!==null;});
-      if(!valid.length) return;
-      var pad=1.2, n=nums.length;
-      var minV=Math.min.apply(null,valid), maxV=Math.max.apply(null,valid);
-      var range=maxV-minV||1;
-      var effW=w-2*pad, effH=h*0.76, topY=y+h*0.12, baseY=topY+effH;
-      var pts=nums.map(function(v,i){
-        return v===null?null:{
-          x:x+pad+(n>1?(i/(n-1))*effW:effW/2),
-          y:topY+effH-((v-minV)/range)*effH
-        };
-      });
-      var LINE_C=[65,105,185], FILL_C=[228,236,252];
-      /* Build connected runs (null gaps split the line) */
-      var runs=[],cur=[];
-      pts.forEach(function(p){if(p){cur.push(p);}else if(cur.length){runs.push(cur);cur=[];}});
-      if(cur.length) runs.push(cur);
-      /* Catmull-Rom → cubic Bezier: relative-coord commands per segment */
-      function crCmds(run){
-        return run.slice(0,-1).map(function(_,i){
-          var p0=run[Math.max(0,i-1)],p1=run[i],p2=run[i+1],p3=run[Math.min(run.length-1,i+2)];
-          var cp1x=p1.x+(p2.x-p0.x)/6, cp1y=p1.y+(p2.y-p0.y)/6;
-          var cp2x=p2.x-(p3.x-p1.x)/6, cp2y=p2.y-(p3.y-p1.y)/6;
-          return [cp1x-p1.x,cp1y-p1.y,cp2x-p1.x,cp2y-p1.y,p2.x-p1.x,p2.y-p1.y];
-        });
-      }
-      /* Area fill: light blue polygon — vertical edges + curve on top */
-      doc.setFillColor.apply(doc,FILL_C);
-      runs.forEach(function(run){
-        if(run.length<2) return;
-        var last=run[run.length-1];
-        var path=[[0,run[0].y-baseY]].concat(crCmds(run)).concat([[0,baseY-last.y]]);
-        doc.lines(path,run[0].x,baseY,[1,1],'F',true);
-      });
-      /* Smooth curve stroke */
-      doc.setLineWidth(0.55);
-      doc.setDrawColor.apply(doc,LINE_C);
-      if(doc.setLineCap) doc.setLineCap('round');
-      if(doc.setLineJoin) doc.setLineJoin('round');
-      runs.forEach(function(run){
-        if(run.length<2) return;
-        doc.lines(crCmds(run),run[0].x,run[0].y,[1,1],'S',false);
-      });
-      /* Data-point dots */
-      doc.setFillColor.apply(doc,LINE_C);
-      pts.forEach(function(p){if(p) doc.ellipse(p.x,p.y,0.5,0.5,'F');});
-    }
-
-    drawTableHeader();
-    var lastDomain='';
-    var rowIdxFS=0;
-
-    FIELD_ORDER.forEach(function(key){
-      var hasAny=sorted.some(function(s){return !!s.fields[key];});
-      if(!hasAny) return;
-      var domain=DOMAINS[key]||'';
-      if(domain!==lastDomain){
-        checkPage(7);
-        fillRect(margin,y,colW,6,[235,240,248]);
-        doc.setDrawColor.apply(doc,NAVY); doc.setLineWidth(0.3); doc.line(margin,y,margin+colW,y);
-        setFont('bold',7,NAVY); text(domain.toUpperCase(),margin+2,y+4.2);
-        y+=6; lastDomain=domain;
-      }
-
-      var meta0=FIELD_META[key]&&(FIELD_META[key][STATE.unitSys]||FIELD_META[key]['Conventional (US)']);
-      var labelStr=meta0?meta0.label:key, unitStr=meta0?(meta0.unit||''):'';
-      var rowH = 7;
-      checkPage(rowH);
-
-      /* Subtle alternating row background — no status-based colors */
-      fillRect(margin,y,colW,rowH, rowIdxFS%2===0?[248,250,253]:[255,255,255]);
-      rowIdxFS++;
-
-      setFont('bold',6.5,NAVY); text(labelStr+(unitStr?' ('+unitStr+')':''),margin+2,y+4.5,{maxWidth:labelColW-3});
-
-      /* Collect values for sparkline (newest→oldest per display, reversed for chart) */
-      var rawVals=[];
-      var cx=margin+labelColW;
-      sorted.forEach(function(s){
-        var val=s.fields[key];
-        rawVals.push(val);
-        if(!val){
-          setFont('normal',6.5,GRAY); text('—',cx+dateColW/2,y+4.5,{align:'center'});
-        } else {
-          var r=interpKeyVal(key,val,s.unitSys||'Conventional (US)');
-          var tc=r.status==='FLAG'?RED:(r.status==='WATCH'?AMBER:(r.status==='NORMAL'?GREEN:NAVY));
-          setFont('bold',7,tc); text(''+val,cx+dateColW/2,y+4.5,{align:'center'});
-        }
-        cx+=dateColW;
-      });
-
-      /* Sparkline — draw chronologically (oldest first = reverse of sorted) */
-      drawSparkline(rawVals, cx+1, y+1, trendColW-2, rowH-2);
-      y+=rowH;
-    });
-
-    y+=4;
-
-    /* ── Derived values section ────────────────────────────────── */
-    (function(){
-      /* Calculate derived values for each column by temporarily swapping STATE.fields */
-      var savedFields = STATE.fields, savedUnit = STATE.unitSys;
-
-      /* Build map: derivedLabel → { domain, cols:[item|null, ...] } */
-      var derivedMap = {}, derivedOrder = [];
-      sorted.forEach(function(g, ci){
-        STATE.fields = g.fields;
-        STATE.unitSys = g.unitSys || 'Conventional (US)';
-        try {
-          calcDerived().forEach(function(item){
-            if (!derivedMap[item.label]) {
-              derivedMap[item.label] = { domain: item.domain, label: item.label, cols: [] };
-              for(var x=0;x<sorted.length;x++) derivedMap[item.label].cols.push(null);
-              derivedOrder.push(item.label);
-            }
-            derivedMap[item.label].cols[ci] = item;
-          });
-        } catch(e){}
-      });
-      STATE.fields = savedFields; STATE.unitSys = savedUnit;
-
-      if (derivedOrder.length === 0) return;
-
-      /* Domain order for grouping */
-      var DORDER = ['Kidney','Acid-Base','Lipids','Lipids / Insulin Resistance','Insulin Resistance','CKD-MBD','Anemia Differential','Liver','HD Adequacy'];
-      derivedOrder.sort(function(a,b){
-        var da = derivedMap[a].domain, db = derivedMap[b].domain;
-        return (DORDER.indexOf(da)<0?99:DORDER.indexOf(da)) - (DORDER.indexOf(db)<0?99:DORDER.indexOf(db));
-      });
-
-      /* Section title */
-      checkPage(14);
-      fillRect(margin, y, colW, 8, [235,240,248]);
-      doc.setDrawColor.apply(doc, NAVY); doc.setLineWidth(0.4); doc.line(margin, y, margin, y+8);
-      setFont('bold',10,NAVY); text('DERIVED  Calculated & Derived Values', margin+3, y+5.5);
-      y += 10;
-
-      var lastDomD = '';
-      derivedOrder.forEach(function(lbl){
-        var row = derivedMap[lbl];
-
-        if (row.domain !== lastDomD) {
-          checkPage(7);
-          fillRect(margin,y,colW,6,[235,240,248]);
-          doc.setDrawColor.apply(doc,NAVY); doc.setLineWidth(0.3); doc.line(margin,y,margin+colW,y);
-          setFont('bold',7,NAVY); text(row.domain.toUpperCase(),margin+2,y+4.2);
-          y+=6; lastDomD=row.domain;
-        }
-
-        var rH = 7;
-        checkPage(rH);
-        fillRect(margin,y,colW,rH,rowIdxFS%2===0?[248,250,253]:[255,255,255]);
-        rowIdxFS++;
-
-        /* Left accent bar color by domain */
-        var SRD={NORMAL:0,WATCH:1,FLAG:2,EMPTY:9};
-        var wrD=Math.max.apply(null,row.cols.map(function(c){return c?SRD[c.status]||0:9;}));
-        doc.setFillColor.apply(doc,wrD===2?RED:(wrD===1?AMBER:(wrD===0?GREEN:GRAY)));
-        doc.rect(margin,y,1,rH,'F');
-
-        /* Label */
-        setFont('bold',6.5,NAVY); text(lbl, margin+3, y+4.5, {maxWidth:labelColW-4});
-
-        /* Values per column */
-        var cx = margin+labelColW;
-        var derivRawVals=[];
-        row.cols.forEach(function(c){
-          var dispVal = c && c.value ? c.value+(c.unit?' '+c.unit:'') : null;
-          derivRawVals.push(c ? c.value : null);
-          if (!dispVal) {
-            setFont('normal',6.5,GRAY); text('—', cx+dateColW/2, y+4.5, {align:'center'});
-          } else {
-            var tc = c.status==='FLAG'?RED:(c.status==='WATCH'?AMBER:(c.status==='NORMAL'?GREEN:NAVY));
-            setFont('bold',7,tc); text(dispVal, cx+dateColW/2, y+4.5, {align:'center'});
-          }
-          cx += dateColW;
-        });
-
-        /* Sparkline (oldest first = reverse of derivedMap column order, which mirrors sorted) */
-        drawSparkline(derivRawVals, cx+1, y+1, trendColW-2, rH-2);
-        y+=rH;
-      });
-      y+=4;
-    })();
-
-    y+=4;
-
-    /* Legend */
-    checkPage(34);
-    y+=2;
-    fillRect(margin,y,colW,30,LIGHT_BG);
-    setFont('bold',8,NAVY); text('Legend',margin+2,y+5);
-    [[GREEN,'At Goal — within target range'],[AMBER,'Watch — borderline; review trend'],[RED,'Flag — out of target; clinical review needed']].forEach(function(item,i){
-      var ry=y+9+i*5;
-      doc.setFillColor.apply(doc,item[0]); doc.ellipse(margin+4,ry+1.5,1.5,1.5,'F');
-      setFont('normal',7,NAVY); text(item[1],margin+8,ry+2.5);
-    });
-    setFont('italic',6,GRAY); text('Value color = status · Dot in upper-right corner = abnormal · Trend column = sparkline (oldest→newest)',margin+2,y+27);
-    y+=33;
-
-    /* Footer */
-    var pageCount=doc.getNumberOfPages();
-    for(var fi=1;fi<=pageCount;fi++){
-      doc.setPage(fi);
-      fillRect(0,pageH-10,W,10,NAVY);
-      setFont('normal',7,[160,180,200]);
-      text('renalcarematters.com · Lab Trend Flow Sheet',margin,pageH-4);
-      text('Page '+fi+' of '+pageCount,W-margin,pageH-4,{align:'right'});
-    }
-    doc.setPage(pageCount);
-    setFont('italic',6,GRAY);
-    doc.text('For patient education only. All results must be interpreted in clinical context by a qualified physician. Not a substitute for medical consultation.',margin,pageH-12,{maxWidth:colW});
-
-    /* Use most recent date among loaded sessions as the reference date */
-    var _refDate = sorted[sorted.length-1] && sorted[sorted.length-1].date ? sorted[sorted.length-1].date : new Date().toISOString().slice(0,10);
-    doc.save(_flowsheetFilename(ptName, _refDate));
-
-  } catch(e){
-    alert('Flowsheet PDF generation failed: '+e.message);
-    console.error(e);
-  }
-  var _svg='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
-  var allBtns2=document.querySelectorAll('.pdf-btn');
-  allBtns2.forEach(function(b){
-    b.disabled=false;
-    if(b.classList.contains('teal')) b.innerHTML=_svg+' Download Lab Flow Sheet';
-    else b.innerHTML=_svg+' Download PDF Report';
+  var K = RCMPdf.create({
+    kicker: 'Laboratory trend', title: 'Lab Trend Flow Sheet',
+    subtitle: n + ' visit' + (n !== 1 ? 's' : '') + ' side by side, oldest to newest',
+    label: 'Lab Trend Flow Sheet', patient: name || 'Patient', date: range, clinicLogo: logo,
+    disclaimer: LIR_DISCLAIMER
   });
-  }, 60);
+  var d = K.doc, M = K.M, CW = K.CW;
+  K.header();
+  K.fields([
+    ['Patient', name], ['Age / sex', [val('ctx-age') ? val('ctx-age') + ' years' : '', STATE.sex === 'M' ? 'Male' : STATE.sex === 'F' ? 'Female' : ''].filter(Boolean).join(', ')],
+    ['Visits', String(n)], ['Date range', range],
+    ['Clinical context', _lirContext()], ['Clinic', clinic], ['Validated by', validator], ['Date issued', today]
+  ], 4);
+  if (keys.length > 1) K.callout({ tone: 'danger', title: 'Different patient names on the reports', text: allNames.join('  /  ') + '. Confirm these are the same patient before using this flow sheet.', size: 7.6 });
+
+  var LW = 50, TW = 20, DW = (CW - LW - TW) / n, RH = 6.4, sec = 0;
+  var ink = function(s){ return s === 'FLAG' ? C.red : s === 'WATCH' ? C.amber : s === 'NORMAL' ? C.green : C.ink; };
+  function head() {
+    var hh = 7.4;
+    d.setFillColor.apply(d, C.head); d.rect(M, K.y, CW, hh, 'F');
+    d.setDrawColor.apply(d, C.navy); d.setLineWidth(0.3); d.line(M, K.y + hh, M + CW, K.y + hh);
+    K.font('b', 6.4, C.navy);
+    d.text('TEST (UNIT)', M + 1.8, K.y + 4.7, { charSpace: 0.15 });
+    sorted.forEach(function(g, i) {
+      var cx = M + LW + DW * i + DW / 2;
+      d.text(clean(g.date ? _lirShortDate(g.date) : 'Visit ' + (i + 1)).toUpperCase(), cx, K.y + (g.fileNames.length > 1 ? 3.6 : 4.7), { align: 'center', charSpace: 0.1 });
+      if (g.fileNames.length > 1) { K.font('r', 5.2, C.muted); d.text(g.fileNames.length + ' reports merged', cx, K.y + 6.4, { align: 'center' }); K.font('b', 6.4, C.navy); }
+    });
+    d.text('TREND', M + LW + DW * n + TW / 2, K.y + 4.7, { align: 'center', charSpace: 0.15 });
+    K.y += hh;
+  }
+  function mark(st, x, y) {   // print-safe status mark beside a value: filled dot = Flag, ring = Watch
+    if (st === 'FLAG') { d.setFillColor.apply(d, C.red); d.circle(x, y, 0.75, 'F'); }
+    else if (st === 'WATCH') { d.setDrawColor.apply(d, C.amber); d.setLineWidth(0.3); d.circle(x, y, 0.7, 'S'); }
+  }
+  function spark(vals, x, y, w, h) {
+    var nums = vals.map(function(v){ var q = parseFloat(v); return isNaN(q) ? null : q; }), ok = nums.filter(function(q){ return q !== null; });
+    if (ok.length < 2) return;
+    var mn = Math.min.apply(null, ok), mx = Math.max.apply(null, ok), r = mx - mn || 1, k = nums.length, pts = [];
+    nums.forEach(function(q, i){ if (q !== null) pts.push([x + 1 + (k > 1 ? i / (k - 1) : 0.5) * (w - 2), y + h - 0.8 - (q - mn) / r * (h - 1.6)]); });
+    d.setDrawColor.apply(d, C.teal); d.setLineWidth(0.4);
+    for (var i = 1; i < pts.length; i++) d.line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
+    d.setFillColor.apply(d, C.teal); pts.forEach(function(p){ d.circle(p[0], p[1], 0.45, 'F'); });
+  }
+  function group(t) {
+    if (K.ensure(RH * 2)) head();
+    d.setFillColor.apply(d, C.tint); d.rect(M, K.y, CW, 5, 'F');
+    K.font('b', 6.4, C.teal); d.text(clean(t).toUpperCase(), M + 1.8, K.y + 3.5, { charSpace: 0.25 });
+    K.y += 5;
+  }
+  var zebra = 0;
+  function row(label, cells, sparkVals) {   // cells: [{t, st}|null]
+    K.font('b', 6.9, C.navy);
+    var L = K.wrap(label, LW - 3).slice(0, 2), h = Math.max(RH, L.length * K.lh(6.9) + 2.4);
+    if (K.ensure(h)) head();
+    if (zebra++ % 2) { d.setFillColor.apply(d, C.zebra); d.rect(M, K.y, CW, h, 'F'); }
+    K.font('b', 6.9, C.navy); d.text(L, M + 1.8, K.y + 3.9);
+    cells.forEach(function(c, i) {
+      var cx = M + LW + DW * i + DW / 2;
+      if (!c || c.t === '' || c.t == null) { K.font('r', 6.9, C.faint); d.text('—', cx, K.y + 3.9, { align: 'center' }); return; }
+      K.font('b', 7.2, ink(c.st)); var s = clean(String(c.t)); d.text(s, cx, K.y + 3.9, { align: 'center' });
+      mark(c.st, cx + d.getTextWidth(s) / 2 + 1.6, K.y + 3.1);
+    });
+    spark(sparkVals, M + LW + DW * n + 1, K.y + 0.6, TW - 2, h - 1.2);
+    K.y += h;
+    d.setDrawColor.apply(d, C.hair); d.setLineWidth(0.2); d.line(M, K.y, M + CW, K.y);
+  }
+
+  // 1 Results by visit
+  K.section('Results by visit', ++sec, 30); head();
+  LIR_SECTIONS.forEach(function(s) {
+    var ks = s.keys.filter(function(k){ return FIELD_META[k] && sorted.some(function(g){ return g.fields[k] !== undefined && g.fields[k] !== null && g.fields[k] !== ''; }); });
+    if (!ks.length) return;
+    group(s.title);
+    ks.forEach(function(k) {
+      var meta = FIELD_META[k][STATE.unitSys] || FIELD_META[k]['Conventional (US)'];
+      var vals = sorted.map(function(g){ return g.fields[k]; });
+      row(meta.label + (meta.unit ? ' (' + meta.unit + ')' : ''), sorted.map(function(g) {
+        var v = g.fields[k]; if (v === undefined || v === null || v === '') return null;
+        return { t: v, st: interpKeyVal(k, v, g.unitSys || 'Conventional (US)').status };
+      }), vals);
+    });
+  });
+  d.setDrawColor.apply(d, C.rule); d.setLineWidth(0.3); d.line(M, K.y, M + CW, K.y); K.y += 5;
+
+  // 2 Calculated values by visit
+  var saved = STATE.fields, savedU = STATE.unitSys, map = {}, order = [];
+  sorted.forEach(function(g, ci) {
+    STATE.fields = g.fields; STATE.unitSys = g.unitSys || 'Conventional (US)';
+    try { calcDerived().forEach(function(it) {
+      if (!map[it.label]) { map[it.label] = { domain: it.domain, cols: sorted.map(function(){ return null; }) }; order.push(it.label); }
+      map[it.label].cols[ci] = it;
+    }); } catch (e) {}
+  });
+  STATE.fields = saved; STATE.unitSys = savedU;
+  if (order.length) {
+    var DORDER = ['Kidney','Acid-Base','Lipids','Lipids / Insulin Resistance','Insulin Resistance','CKD-MBD','Anemia Differential','Liver','HD Adequacy'];
+    var rk = function(x){ var i = DORDER.indexOf(map[x].domain); return i < 0 ? 99 : i; };
+    order.sort(function(a, b){ return rk(a) - rk(b); });
+    K.section('Calculated values by visit', ++sec, 30); head(); zebra = 0;
+    var lastD = '';
+    order.forEach(function(lbl) {
+      var r = map[lbl];
+      if (r.domain !== lastD) { group(r.domain); lastD = r.domain; }
+      var u = (r.cols.filter(Boolean)[0] || {}).unit;
+      row(lbl + (u ? ' (' + u + ')' : ''), r.cols.map(function(c){ return c && c.value != null && c.value !== '' ? { t: c.value, st: c.status } : null; }), r.cols.map(function(c){ return c ? c.value : null; }));
+    });
+    d.setDrawColor.apply(d, C.rule); d.setLineWidth(0.3); d.line(M, K.y, M + CW, K.y); K.y += 5;
+  }
+
+  K.para('Key: value color shows status: green = at goal, amber with a ring = watch, red with a filled dot = flag (outside target, needs physician review). Trend = the values from oldest to newest, scaled to each row.', { size: 6.8, color: C.muted, after: 4 });
+  _lirSignature(K, validator, clinic, today);
+  _lirAbout(K, ['<b>Same patient, same laboratory?</b> Trends are most reliable when the reports come from one laboratory using the same units and methods.']);
+
+  K.finish(_flowsheetFilename(name, last || new Date().toISOString().slice(0, 10)));
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -5769,7 +5361,7 @@ function handlePDFDrop(event) {
     <div class="step-num">5</div>
     <div class="step-body">
       <strong><span class="lang-en">Download PDF from any panel</span><span class="lang-tl" style="display:none;">I-download ang PDF mula sa anumang panel</span><span class="lang-ceb" style="display:none;">I-download ang PDF gikan sa bisan unsang panel</span><span class="lang-kap" style="display:none;">I-download ing PDF gikan king ninu mang panel</span></strong>
-      <span><span class="lang-en">The <strong>Download PDF Report</strong> button at the bottom of each panel generates a complete report combining all panels where you have values — not just the current tab. The PDF is color-coded, includes all derived values, and carries your name, lab date, and physician credentials. Bring it instead of raw printouts.</span><span class="lang-tl" style="display:none;">Ang PDF button sa bawat panel ay gumagawa ng kumpletong ulat na pinagsasama ang lahat ng panel.</span><span class="lang-ceb" style="display:none;">Ang PDF button sa matag panel nagbuhat og kompleto nga report nga nagsama sa tanan nga panel.</span><span class="lang-kap" style="display:none;">Ing PDF button king balang panel nagbuang kompletong ulat a nagsama king amin nang panel.</span></span>
+      <span><span class="lang-en">The <strong>Download PDF Report</strong> button at the bottom of each panel generates a complete report combining all panels where you have values — not just the current tab. The PDF is a clinical document: a patient box with the lab date, one numbered table per panel with a status for every value, the calculated values, a remarks box and a signature line for the validating physician (name, PRC license number and date), with page numbers on every page. Bring it with your original laboratory report.</span><span class="lang-tl" style="display:none;">Ang PDF button sa bawat panel ay gumagawa ng kumpletong ulat na pinagsasama ang lahat ng panel.</span><span class="lang-ceb" style="display:none;">Ang PDF button sa matag panel nagbuhat og kompleto nga report nga nagsama sa tanan nga panel.</span><span class="lang-kap" style="display:none;">Ing PDF button king balang panel nagbuang kompletong ulat a nagsama king amin nang panel.</span></span>
     </div>
   </div>
   <div class="how-to-step">
@@ -5983,7 +5575,7 @@ function handlePDFDrop(event) {
   </p>
 </div>
 
-<p><span class="lang-en"><strong>Important:</strong> This tool is for patient education and self-understanding. It does not replace a clinical consultation. All results must be interpreted in the context of your full clinical picture, history, examination, and your doctor's judgment. Never change or stop a medication based on this tool alone.</span><span class="lang-tl" style="display:none;"><strong>Mahalaga:</strong> Ang tool na ito ay para sa edukasyon ng pasyente at pag-unawa sa sarili. Hindi nito pinapalitan ang isang klinikal na konsultasyon. Ang lahat ng resulta ay dapat bigyang-kahulugan sa konteksto ng inyong buong klinikal na larawan.</span><span class="lang-ceb" style="display:none;"><strong>Importante:</strong> Kining himan alang sa edukasyon sa pasyente ug pagsabut sa kaugalingon. Dili kini nagpuli sa usa ka klinikal nga konsultasyon. Ang tanan nga resulta kinahanglan hubaron sa konteksto sa imong tibuok klinikal nga kahimtang.</span><span class="lang-kap" style="display:none;"><strong>Mahalaga:</strong> Iting kasangkapan para king edukasyon ning pasyente at pag-unawa king kaugalian. E iti nagpalit king metung nga klinikal nga konsultasyon. Ing amin resulta kailangan hubaron king kontexto ning inyung buong klinikal nga kahimtang.</span>
+<p><span class="lang-en"><strong>Important:</strong> This tool is for patient education and self-understanding. It does not replace a clinical consultation. The statuses are recommendations based on published guideline targets, not a diagnosis. All results must be interpreted in the context of your full clinical picture, history, examination, the laboratory’s own reference ranges and your doctor's judgment. Your values are processed on this device and are not uploaded. Never change or stop a medication based on this tool alone.</span><span class="lang-tl" style="display:none;"><strong>Mahalaga:</strong> Ang tool na ito ay para sa edukasyon ng pasyente at pag-unawa sa sarili. Hindi nito pinapalitan ang isang klinikal na konsultasyon. Ang lahat ng resulta ay dapat bigyang-kahulugan sa konteksto ng inyong buong klinikal na larawan.</span><span class="lang-ceb" style="display:none;"><strong>Importante:</strong> Kining himan alang sa edukasyon sa pasyente ug pagsabut sa kaugalingon. Dili kini nagpuli sa usa ka klinikal nga konsultasyon. Ang tanan nga resulta kinahanglan hubaron sa konteksto sa imong tibuok klinikal nga kahimtang.</span><span class="lang-kap" style="display:none;"><strong>Mahalaga:</strong> Iting kasangkapan para king edukasyon ning pasyente at pag-unawa king kaugalian. E iti nagpalit king metung nga klinikal nga konsultasyon. Ing amin resulta kailangan hubaron king kontexto ning inyung buong klinikal nga kahimtang.</span>
 </p>
 </section>
 
