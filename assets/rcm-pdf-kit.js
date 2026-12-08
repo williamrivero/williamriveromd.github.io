@@ -86,8 +86,9 @@
 
     /* First-page header: logo, title block, optional clinic logo. */
     K.header = function () {
-      var lw = 46, lhgt = lw * 237 / 640;
-      if (cache.logo) d.addImage(cache.logo, 'PNG', M, 11, lw, lhgt);
+      var lw = 42, lhgt = lw * 237 / 640;
+      if (cache.logo) d.addImage(cache.logo, 'PNG', M, 10.5, lw, lhgt);
+      font('r', 6, C.muted); d.text('Built in clinical practice · shared by Renal Care Matters', M, 28.9);
       var rx = W - M;
       if (o.clinicLogo && o.clinicLogo.dataUrl) {
         try {
@@ -351,7 +352,7 @@
         d.text(wrap(o.disclaimer || 'Educational estimate to support, not replace, the care team’s judgment.', CW - 30), M, 289.6);
         d.text('renalcarematters.com', W - M, 289.6, { align: 'right' });
       }
-      d.setProperties({ title: clean(o.title + (o.patient ? ' · ' + o.patient : '')), subject: clean(o.subtitle || ''), author: 'renalcarematters.com', creator: 'renalcarematters.com' });
+      d.setProperties({ title: clean(o.title + (o.patient ? ' · ' + o.patient : '')), subject: clean(o.subtitle || ''), author: 'Renal Care Matters (renalcarematters.com)', creator: 'renalcarematters.com' });
       d.save(filename);
     };
 

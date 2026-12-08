@@ -71,7 +71,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <script defer src="/assets/vendor/jspdf-2.5.1/jspdf.umd.min.js"></script>
-<script defer src="/assets/rcm-pdf-kit.js?v=1"></script>
+<script defer src="/assets/rcm-pdf-kit.js?v=2"></script>
 
 <style>
   /* ═══════════════════════════════════════════════════════════════════════════
@@ -2278,7 +2278,7 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
 {
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
-  "name": "Lab Results Interpreter — W Rivero, MD",
+  "name": "Lab Results Interpreter — Renal Care Matters",
   "url": "https://renalcarematters.com/guides/lab-interpreter-guide",
   "author": {
     "@type": "Physician",
@@ -2672,7 +2672,7 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
 
 <!-- FOOTER -->
 <div class="li-footer">
-  <strong>Renal Care Matters</strong> · Free clinical tools for kidney care · <a href="https://renalcarematters.com/" style="color:rgba(255,255,255,.85);">renalcarematters.com</a><br/>
+  <strong>Renal Care Matters</strong> · Tools built in clinical practice, shared free · <a href="https://renalcarematters.com/" style="color:rgba(255,255,255,.85);">renalcarematters.com</a><br/>
   <em>Decision support for patients and clinicians, not a diagnosis. Values you type or upload are processed on this device; nothing is uploaded or stored. Each status compares a value with published guideline targets (KDIGO, KDOQI, ACC/AHA, ADA) for the clinical context you set and is a recommendation only: interpret it with the full clinical picture, the laboratory’s own reference ranges and the treating physician’s judgment. Never start, stop or change a medicine based on this tool alone.</em>
 </div>
 
@@ -5405,6 +5405,14 @@ function handlePDFDrop(event) {
 
 </div><!-- /li-root -->
 </div><!-- /tool-wrapper -->
+<!-- RCM-TOOL-NOTE-START -->
+<style id="rcm-tool-note-css">.rcm-tool-note{margin:28px 0 8px;padding:16px 18px;border:1px solid var(--border,#d8dee8);border-left:4px solid var(--teal,#1a6b72);border-radius:12px;background:var(--white,#fff);color:var(--text,#1e2a38);font-size:14.5px;line-height:1.6;text-align:left}.rcm-tool-note p{margin:0 0 8px;text-align:left}.rcm-tool-note p:last-child{margin:0}.rcm-tool-note strong{color:inherit}.rcm-tool-note a{display:inline!important;color:var(--teal,#1a6b72);font-weight:700}html[data-theme~="dark"] .rcm-tool-note{background:#1a2535;border-color:#33415a;border-left-color:#5ec4c9;color:#e8eaf0}html[data-theme~="dark"] .rcm-tool-note a{color:#7fd6da}@media print{.rcm-tool-note .rcm-report-line{display:none}}</style>
+<aside class="rcm-tool-note" data-tool="Lab Interpreter" aria-label="About this tool">
+<p><strong>About this tool.</strong> Built in clinical practice and shared free by Renal Care Matters. It reads lab values on this device and labels them against published guideline targets; it does not make a diagnosis. It supports, and does not replace, the judgment of the patient's own doctor, nephrologist and dietitian. Results are estimates, so check them before acting, and never delay urgent care because of anything shown here.</p>
+<p class="rcm-report-line">Something wrong or not working? <a class="rcm-report" href="/review#improve">Report a bug or problem</a>. Tell us what you entered, what you expected and what happened, and leave out names and other personal details.</p>
+</aside>
+<script defer src="/assets/rcm-tool-report.js?v=1"></script>
+<!-- RCM-TOOL-NOTE-END -->
 </section>
 
 

@@ -536,6 +536,14 @@ def page(data):
 <ol class="rxc-refs">{refs}</ol>
 <p class="rxc-hint">Drug-specific sources (US FDA labels via DailyMed, European and other product information, and PubMed-verified studies) are listed with each result. Kidney dosing last reviewed: {rd_txt}.</p>
 </section>
+<!-- RCM-TOOL-NOTE-START -->
+<style id="rcm-tool-note-css">.rcm-tool-note{{margin:28px 0 8px;padding:16px 18px;border:1px solid var(--border,#d8dee8);border-left:4px solid var(--teal,#1a6b72);border-radius:12px;background:var(--white,#fff);color:var(--text,#1e2a38);font-size:14.5px;line-height:1.6;text-align:left}}.rcm-tool-note p{{margin:0 0 8px;text-align:left}}.rcm-tool-note p:last-child{{margin:0}}.rcm-tool-note strong{{color:inherit}}.rcm-tool-note a{{display:inline!important;color:var(--teal,#1a6b72);font-weight:700}}html[data-theme~="dark"] .rcm-tool-note{{background:#1a2535;border-color:#33415a;border-left-color:#5ec4c9;color:#e8eaf0}}html[data-theme~="dark"] .rcm-tool-note a{{color:#7fd6da}}@media print{{.rcm-tool-note .rcm-report-line{{display:none}}}}</style>
+<aside class="rcm-tool-note" data-tool="Rx Check" aria-label="About this tool">
+<p><strong>About this tool.</strong> Built in clinical practice and shared free by Renal Care Matters. For health professionals: it checks kidney suitability only (kidney dosing, kidney injury warnings, interactions), and the prescriber decides. It supports, and does not replace, the judgment of the prescriber and the full prescribing information. Results are estimates, so check them before acting, and never delay urgent care because of anything shown here.</p>
+<p class="rcm-report-line">Something wrong or not working? <a class="rcm-report" href="/review#improve">Report a bug or problem</a>. Tell us what you entered, what you expected and what happened, and leave out names and other personal details.</p>
+</aside>
+<script defer src="/assets/rcm-tool-report.js?v=1"></script>
+<!-- RCM-TOOL-NOTE-END -->
 </main>
 
 <footer class="guide-footer">
