@@ -710,23 +710,46 @@
     hd: 'Sample patient (fictional)\nAge/Sex: 59 / F\nWeight: 55 kg\nOn hemodialysis, Mon-Wed-Fri\n\nRx\n1. Gabapentin 100 mg capsule, 1 cap after each HD\n2. Enoxaparin 40 mg SC once daily\n3. Allopurinol 100 mg tablet, 1 tab OD\n4. Famotidine 20 mg tablet, 1 tab OD\n5. Sevelamer 800 mg tablet, 1 tab TID with meals\n6. Amlodipine 10 mg tablet, 1 tab OD',
     tx: 'Sample patient (fictional), kidney transplant recipient\nAge/Sex: 45 / M\nWeight: 70 kg   Height: 172 cm\nCreatinine: 1.4 mg/dL   Potassium: 5.2 mmol/L\n\nRx\n1. Clarithromycin 500 mg tablet, 1 tab BID for 7 days\n2. Valganciclovir 450 mg tablet, 1 tab OD\n3. Tacrolimus 1 mg capsule, 2 caps BID\n4. Mycophenolate mofetil 500 mg tablet, 2 tabs BID\n5. Prednisone 5 mg tablet, 1 tab OD'
   };
-  var ALIAS = { 'co trimoxazole': 'sulfamethoxazole-trimethoprim', 'cotrimoxazole': 'sulfamethoxazole-trimethoprim', 'tmp smx': 'sulfamethoxazole-trimethoprim', 'smx tmp': 'sulfamethoxazole-trimethoprim', 'kcl': 'potassium-chloride', 'pip tazo': 'piperacillin-tazobactam', 'mmf': 'mycophenolate-mofetil', 'tenofovir': 'tenofovir-disoproxil', 'tdf': 'tenofovir-disoproxil', 'hctz': 'hydrochlorothiazide', 'alendronate': 'alendronic-acid', 'sacubitril': 'sacubitril-valsartan' };
+  var ALIAS = { 'acetylsalicylic acid': 'aspirin', 'coq10': 'ubidecarenone', 'coenzyme q10': 'ubidecarenone', 'co trimoxazole': 'sulfamethoxazole-trimethoprim', 'cotrimoxazole': 'sulfamethoxazole-trimethoprim', 'tmp smx': 'sulfamethoxazole-trimethoprim', 'smx tmp': 'sulfamethoxazole-trimethoprim', 'kcl': 'potassium-chloride', 'pip tazo': 'piperacillin-tazobactam', 'mmf': 'mycophenolate-mofetil', 'tenofovir': 'tenofovir-disoproxil', 'tdf': 'tenofovir-disoproxil', 'hctz': 'hydrochlorothiazide', 'alendronate': 'alendronic-acid', 'sacubitril': 'sacubitril-valsartan' };
   var STOPW = /^(tab|tabs|tablet|tablets|cap|caps|capsule|capsules|daily|once|twice|with|after|before|meals|meal|bedtime|night|morning|noon|pain|fever|sachet|syrup|drops|cream|oral|take|give|dose|hours|days|week|weeks|each|days|patient|sample|weight|height|creatinine|sex|male|female|date|name|address|disp|refills|sig)$/;
-  var TERMS = null;
+  var TERMS = null, TMAP = {};
   function terms() {
     if (TERMS) return Promise.resolve(TERMS);
-    return loadIdx().then(function (idx) {
-      var t = [], seen = {};
-      function add(term, s, brand) { term = nrm(term); if (term.length < 3 || STOPW.test(term) || seen[term]) return; if (brand && (term.length < 4 || !/[a-z]{4}/.test(term))) return; seen[term] = 1; t.push({ t: term, s: s, b: brand ? 1 : 0 }); }
+    return Promise.all([loadIdx(), loadSup()]).then(function (r) {
+      var idx = r[0], sup = r[1] || [], t = [], seen = {}, gen = {};
+      function add(term, s, brand) {
+        term = nrm(term); if (term.length < 3 || STOPW.test(term) || seen[term]) return;
+        if (brand) {
+          if (term.length < 4 || !/[a-z]{4}/.test(term)) return;
+          /* a "brand" that is a generic name plus a salt (a registry swap, e.g. brand "Losartan Potassium") must not win over the generic */
+          var w = term.split(' '); if (w.length > 1 && (gen[w[0]] || gen[w[0] + ' ' + w[1]])) return;
+        } else { gen[term] = 1; if (!TMAP[term]) TMAP[term] = s; }
+        seen[term] = 1; t.push({ t: term, s: s, b: brand ? 1 : 0 });
+      }
       DATA.drugs.forEach(function (d) { add(d.n, d.s); });
       idx.forEach(function (d) { idxBy[d.s] = d; add(d.n, d.s); });
       Object.keys(ALIAS).forEach(function (a) { if (BY[ALIAS[a]] || idxBy[ALIAS[a]]) add(a, ALIAS[a]); });
       idx.forEach(function (d) { (d.b || []).forEach(function (b) { add(b, d.s, 1); }); });
       (DATA.herbs || []).forEach(function (h) { h.aka.forEach(function (a) { add(a, 'h:' + h.id); }); });
+      /* registered supplement brands: used only when a line names no medicine */
+      sup.forEach(function (d) { var n = nrm(d.n); if (n.length >= 5 && /[a-z]{4}/.test(n) && !seen[n]) { seen[n] = 1; t.push({ t: n, s: 's:' + d.s, b: 1, sp: 1 }); } });
       t.sort(function (a, b) { return b.t.length - a.t.length; });
       return (TERMS = t);
     });
   }
+  /* devices and test supplies on a prescription are not medicines */
+  var DEVICE = /\b(glucose (meter|monitoring|test)|glucometer|test strips?|strips and lancets|lancets?|lancing device|pen needles|insulin needles|sensors?|syringes? only|freestyle libre)\b/i;
+  function comboSlug(list) { var k = list.map(function (h) { return h.s; }).sort().join('-'); return (BY[k] || idxBy[k]) ? k : null; }
+  function covers(combo, s) { var n = ' ' + nrm(name(combo)) + ' ', g = nrm(name(s)); return /^co /.test(g) || n.indexOf(' ' + g + ' ') >= 0; }
+  var COMBOS = null;
+  /* the combination product whose every ingredient is named on the line (most ingredients wins) */
+  function comboOn(nl) {
+    if (!COMBOS) { COMBOS = []; Object.keys(idxBy).forEach(function (k) { var n = idxBy[k].n; if (/ \+ /.test(n)) COMBOS.push({ s: k, p: n.split(' + ').map(nrm) }); }); }
+    var best = null;
+    COMBOS.forEach(function (c) { if ((!best || c.p.length > best.p.length) && c.p.every(function (x) { return x.length > 2 && nl.indexOf(' ' + x + ' ') >= 0; })) best = c; });
+    return best;
+  }
+  var SALT = /([A-Za-z]{4,})[ \t]+(calcium|sodium|potassium|magnesium)\b/gi, MINERAL = /^(zinc|selenium|calcium|magnesium|iron|vitamin|multivitamin|folic|chromium|glucosamine|chondroitin|copper)/;
   var NOTMED = /^\s*(pt\b|mr\.?\s|mrs\.?\s|ms\.?\s|age|sex|name|patient|sample|weight|wt\b|height|ht\b|creatinine|crea\b|s\.?\s*cr|scr\b|egfr|crcl|k\+?\s*[:=]|potassium\s*[:=]|serum|date|diagnosis|dx\b|address|lic|ptr|s2|on (hemo|peritoneal)|rx\s*$|signature|prescriber|clinic)/i;
   function setIf(id, v, label, filled) { var el = $(id); if (el && v != null && isFinite(v) && el.value === '') { el.value = String(v); filled.push(label); } }
   function readPatient(txt, filled) {
@@ -761,21 +784,68 @@
     terms().then(function (T) {
       var filled = []; readPatient(txt, filled);
       var toCur = $('rxc-import-cur').checked, addedRx = [], addedCur = [], addedHerb = [], missed = [];
+      var inSig = false;
       txt.split(/\n|;|(?=\s\d{1,2}[.)]\s+[A-Za-z])/).forEach(function (raw) {
-        var line = raw.replace(/^\s*(?:[-–•*#]|\d{1,2}[.)])\s*/, '').trim();
+        /* a new numbered item ends the previous item's Sig and its wrapped lines */
+        if (/^\s*\d{1,2}[.)]?\s+[A-Z]/.test(raw)) inSig = false;
+        var line = raw.replace(/^\s*(?:[-–•*#]|\d{1,2}[.)]|\d{1,2}(?=\s+[A-Za-z]))\s*/, '').trim();
         if (!line || !/[a-z]{3}/i.test(line) || NOTMED.test(line)) return;
-        var nl = ' ' + nrm(line) + ' ', hit = null;
+        if (DEVICE.test(line)) return;
+        /* wrapped lines of a Sig (lowercase, a number or a bracket first) belong to the item above */
+        if (inSig && (/^[a-z0-9(\[]/.test(line) || /^sig\b/i.test(line))) return;
+        /* match only the medicine part: the Sig and what follows it can name other drugs */
+        var head = line.split(/\bsig\b[.:]?/i)[0].replace(SALT, '$1'), paren = (head.match(/\(([^)]*)\)/g) || []).map(nrm).join(' | ');
+        var nl0 = ' ' + nrm(head) + ' ', nl = nl0, gens = [], brands = [], sups = [];
         for (var i = 0; i < T.length; i++) if (nl.indexOf(' ' + T[i].t + ' ') >= 0) {
-          if (T[i].s.indexOf('h:') === 0) { if (HERB.indexOf(T[i].s) < 0) { HERB.push(T[i].s); addedHerb.push(T[i].s); } nl = nl.replace(' ' + T[i].t + ' ', ' | '); continue; }
-          if (!hit) hit = T[i];
+          var it = T[i];
+          if (it.s.indexOf('h:') === 0) { if (HERB.indexOf(it.s) < 0) { HERB.push(it.s); addedHerb.push(it.s); } }
+          else if (it.sp) sups.push(it);
+          else (it.b ? brands : gens).push(it);
+          nl = nl.replace(' ' + it.t + ' ', ' | ');
         }
-        if (!hit && /\|/.test(nl)) return;
-        if (!hit) { if (!/\b(y\/o|age|sex|wt|weight|crea|creatinine|egfr|crcl)\b/i.test(line) && /\d/.test(line) && /\b(mg|mcg|g|ml|units?|iu|tabs?|caps?|tablet|capsule)\b/i.test(line)) missed.push(line); return; }
-        var rest = line.replace(nameRe(hit.t), ' ').replace(/\s+/g, ' ').replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '');
-        var dose = rest + (hit.b ? (rest ? ' ' : '') + '(as ' + line.match(nameRe(hit.t))[0] + ')' : '');
-        var s = hit.s;
-        if (!toCur) { if (RX.indexOf(s) < 0) { RX.push(s); addedRx.push(s); } if (dose && !DOSE[s]) DOSE[s] = dose; var ci = CUR.indexOf(s); if (ci >= 0) CUR.splice(ci, 1); }
-        else { if (RX.indexOf(s) < 0 && CUR.indexOf(s) < 0) { CUR.push(s); addedCur.push(s); } if (dose && !DOSE[s]) DOSE[s] = dose; }
+        var hits = [], gc = gens.length ? comboOn(nl0) : null;
+        var combo = brands.filter(function (b) { return / \+ /.test(name(b.s)); })[0];
+        var supIn = sups.filter(function (x) { return paren.indexOf(x.t) >= 0; })[0];
+        if (supIn && !brands.length && gens.length && gens.every(function (g) { return MINERAL.test(nrm(name(g.s))); })) gens = [];
+        if (gc && gc.p.length > 1) hits = [{ t: gens[0].t, s: gc.s, b: 0 }];
+        else if (gens.length === 1 && / \+ /.test(name(gens[0].s))) hits = gens;
+        else if (combo) { hits = [combo]; gens.forEach(function (g) { if (!covers(combo.s, g.s)) hits.push(g); }); }
+        else if (gens.length) hits = gens;
+        else if (brands.length) {
+          /* a brand alone, on a line that opens with a generic name Rx Check does not know, may be another product with a similar brand: ask, do not guess */
+          var pre = nrm(head.split('(')[0]).replace(/^\d+ /, ''), bn = nrm(name(brands[0].s));
+          if (/\(/.test(head) && /[a-z]{5}/.test(pre) && pre.indexOf(brands[0].t) < 0 && pre.slice(0, 5) !== bn.slice(0, 5)) { missed.push(line); return; }
+          hits = [brands[0]];
+        } else if (sups.length) {
+          var sp = sups.filter(function (x) { return paren.indexOf(x.t) >= 0; })[0] || sups[0];
+          if (HERB.indexOf(sp.s) < 0) { HERB.push(sp.s); addedHerb.push(sp.s); }
+          return;
+        }
+        if (!hits.length) {
+          if (/^sig\b/i.test(head.trim()) || /^sig\b/i.test(line)) { inSig = true; return; }
+          if (nl.indexOf('|') >= 0) return;
+          if (inSig && !/^[A-Z][\w\-]*(\s+[\w\-]+){0,2}\s+\d[\d.,\/]*\s*(mg|mcg|g|ml|iu|units?)\b/.test(line)) return;
+          if (!/\b(y\/o|age|sex|wt|weight|crea|creatinine|egfr|crcl)\b/i.test(line) && /\d/.test(line) && /\b(mg|mcg|g|ml|units?|iu|tabs?|caps?|tablet|capsule)\b/i.test(line)) missed.push(line);
+          return;
+        }
+        /* a combination with no reviewed kidney dosing is checked through its reviewed ingredients */
+        hits = [].concat.apply([], hits.map(function (h) {
+          if (BY[h.s] || !/ \+ /.test(name(h.s))) return [h];
+          var ps = name(h.s).split(' + ').map(function (x) { return TMAP[nrm(x)]; });
+          return ps.every(Boolean) && ps.some(function (x) { return BY[x]; }) ? ps.map(function (x) { return { t: h.t, s: x, b: h.b, via: 1 }; }) : [h];
+        }));
+        inSig = true;
+        var rest = line;
+        hits.concat(gens).forEach(function (h) { var mm = rest.match(nameRe(h.t)); if (mm) rest = rest.replace(mm[0], ' '); });
+        rest = rest.replace(/^[\s,;+&\/]+/, '');
+        rest = rest.replace(/\s+/g, ' ').replace(/^[\s,;:\-–+&]+|[\s,;:\-–+&]+$/g, '');
+        hits.forEach(function (hit) {
+          var bm = hit.b ? line.match(nameRe(hit.t)) : null;
+          var dose = rest + (bm ? (rest ? ' ' : '') + '(as ' + bm[0] + ')' : '') + (hit.via && !bm ? ' (in a combination product)' : '');
+          var s = hit.s;
+          if (!toCur) { if (RX.indexOf(s) < 0) { RX.push(s); addedRx.push(s); } if (dose && !DOSE[s]) DOSE[s] = dose; var ci = CUR.indexOf(s); if (ci >= 0) CUR.splice(ci, 1); }
+          else { if (RX.indexOf(s) < 0 && CUR.indexOf(s) < 0) { CUR.push(s); addedCur.push(s); } if (dose && !DOSE[s]) DOSE[s] = dose; }
+        });
       });
       if (addedRx.length || addedCur.length || addedHerb.length) loadIX();
       update();
