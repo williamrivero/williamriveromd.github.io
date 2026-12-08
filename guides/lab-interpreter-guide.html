@@ -2255,6 +2255,15 @@ html[data-theme="dark"] .compare-table th{background:#1a2d45;}
 .extract-item{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:12px;}
 .extract-item .ei-label{color:var(--text-muted);font-size:11px;margin-bottom:2px;}
 .extract-item .ei-val{font-weight:700;color:var(--navy);}
+.ld-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:10px 12px;border:1px solid #d97706;border-radius:10px;background:#fff7ed;color:#7c2d12;font-size:13px;line-height:1.45}
+.ld-confirm>span{flex:1 1 260px}
+.ld-btn{font:inherit;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid #9a3412;background:#fff;color:#7c2d12;cursor:pointer;min-height:36px}
+.ld-btn:hover,.ld-btn:focus-visible{background:#9a3412;color:#fff}
+.ld-done{border-color:#15803d;background:#f0fdf4;color:#14532d}
+html[data-theme~="dark"] .ld-confirm{background:#2a1d10;border-color:#d97706;color:#fde7c7}
+html[data-theme~="dark"] .ld-btn{background:#1a2535;color:#fde7c7;border-color:#f59e0b}
+html[data-theme~="dark"] .ld-btn:hover,html[data-theme~="dark"] .ld-btn:focus-visible{background:#f59e0b;color:#1a1206}
+html[data-theme~="dark"] .ld-done{background:#0f2a1a;border-color:#22c55e;color:#bbf7d0}
 .upload-notice{font-size:11.5px;color:var(--text-muted);margin-top:8px;line-height:1.5;}
 html[data-theme="dark"] .upload-card{background:#1a2535;border-color:#2a6b72;}
 html[data-theme="dark"] .upload-card.drag-over{background:#112830;}
@@ -4336,6 +4345,156 @@ renderDerived();
 
 /* ── Patient info extraction helpers ─────────────────────────────────── */
 function _pad2(n){ return ('0'+n).slice(-2); }
+/* ── Lab date reader (Dec 8 2026) ─────────────────────────────────────
+   Finds the report's date in any common Philippine lab format and says how
+   sure it is. Preference: collected > requested > received > reported or
+   released > a plain "Date" label > an unlabeled date near the top. Birth,
+   admission, discharge, printed and expiry dates are never used.
+   Numeric dates where both numbers are 12 or less (08/12/2026) are ambiguous:
+   the other dates in the same report decide the order (a 25/11/2026 elsewhere
+   means day first); a reading that would be in the future is dropped; otherwise
+   month first (the usual Philippine order) and the reader is asked to confirm. */
+var _LD_MON = {jan:1,ene:1,feb:2,peb:2,mar:3,apr:4,abr:4,may:5,jun:6,hun:6,jul:7,hul:7,aug:8,ago:8,sep:9,set:9,oct:10,okt:10,nov:11,dec:12,dis:12};
+function _ldMonth(w) {
+  w = String(w || '').toLowerCase().replace(/\.$/, '');
+  if (w.length < 3) return 0;
+  if (/^sept?/.test(w)) return 9;
+  var full = {january:1,february:2,march:3,april:4,june:6,july:7,august:8,september:9,october:10,november:11,december:12,
+    enero:1,pebrero:2,marso:3,abril:4,mayo:5,hunyo:6,hulyo:7,agosto:8,setyembre:9,septiyembre:9,oktubre:10,nobyembre:11,disyembre:12};
+  if (full[w]) return full[w];
+  var m = _LD_MON[w.slice(0, 3)];
+  /* only accept a 4+ letter word when it is a real month name prefix */
+  if (!m) return 0;
+  if (w.length > 3) {
+    var ok = Object.keys(full).some(function(f){ return f.indexOf(w) === 0; });
+    if (!ok) return 0;
+  }
+  return m;
+}
+function _ldYear(y) { y = +y; return y < 100 ? (y < 70 ? 2000 + y : 1900 + y) : y; }
+function _ldValid(y, mo, d) {
+  if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && y >= 1990 && y <= 2100)) return false;
+  var dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCMonth() === mo - 1;
+}
+function _ldIso(y, mo, d) { return y + '-' + _pad2(mo) + '-' + _pad2(d); }
+/* One date token: "Dec 8, 2026", "08-Dec-26", "8 December 2026", "2026-12-08T09:14",
+   "12/08/2026 9:14 AM", "08.12.2026", "Disyembre 8, 2026". */
+var _LD_TOKEN = '(?:\\d{4}[\\/.\\-]\\d{1,2}[\\/.\\-]\\d{1,2}' +
+  '|\\d{1,2}[\\/.\\-]\\d{1,2}[\\/.\\-]\\d{2,4}' +
+  '|[A-Za-z]{3,10}\\.?[\\s\\/\\-]{0,2}\\d{1,2}(?:st|nd|rd|th)?,?[\\s\\/\\-]{1,2}\\d{2,4}' +
+  '|\\d{1,2}(?:st|nd|rd|th)?[\\s\\/\\-]{0,2}(?:of\\s+)?[A-Za-z]{3,10}\\.?,?[\\s\\/\\-]{1,2}\\d{2,4})';
+/* parse one token → {iso, alt, ambiguous, numeric:[a,b]} or null.  order: 'md' | 'dm' | null */
+function _ldParse(raw, order) {
+  if (!raw) return null;
+  var s = String(raw).trim().replace(/(\d)[Oo]|[Oo](?=\d)/g, function(x){ return x.replace(/[Oo]/, '0'); });
+  var m;
+  if ((m = s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/))) {
+    return _ldValid(+m[1], +m[2], +m[3]) ? { iso: _ldIso(+m[1], +m[2], +m[3]) } : null;
+  }
+  if ((m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/))) {
+    var a = +m[1], b = +m[2], y = _ldYear(m[3]);
+    var md = _ldValid(y, a, b) ? _ldIso(y, a, b) : null, dm = _ldValid(y, b, a) ? _ldIso(y, b, a) : null;
+    if (md && dm && md !== dm) {
+      var first = order === 'dm' ? dm : md, second = order === 'dm' ? md : dm;
+      return { iso: first, alt: second, ambiguous: !order, numeric: [a, b] };
+    }
+    return (md || dm) ? { iso: md || dm, numeric: [a, b] } : null;
+  }
+  if ((m = s.match(/^([A-Za-z]{3,10})\.?[\s\/\-]{0,2}(\d{1,2})(?:st|nd|rd|th)?,?[\s\/\-]{1,2}(\d{2,4})\b/))) {
+    var mo = _ldMonth(m[1]), y2 = _ldYear(m[3]);
+    return mo && _ldValid(y2, mo, +m[2]) ? { iso: _ldIso(y2, mo, +m[2]) } : null;
+  }
+  if ((m = s.match(/^(\d{1,2})(?:st|nd|rd|th)?[\s\/\-]{0,2}(?:of\s+)?([A-Za-z]{3,10})\.?,?[\s\/\-]{1,2}(\d{2,4})\b/))) {
+    var mo2 = _ldMonth(m[2]), y3 = _ldYear(m[3]);
+    return mo2 && _ldValid(y3, mo2, +m[1]) ? { iso: _ldIso(y3, mo2, +m[1]) } : null;
+  }
+  return null;
+}
+/* The report's own numeric order, from any date in it that is not ambiguous. */
+function _ldDocOrder(t) {
+  var md = 0, dm = 0, re = /(?:^|[^\d\/.\-])(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(?![\d\/.\-])/g, m;
+  while ((m = re.exec(t))) {
+    var a = +m[1], b = +m[2];
+    if (a > 12 && b <= 12) dm++; else if (b > 12 && a <= 12) md++;
+  }
+  return dm && !md ? 'dm' : md && !dm ? 'md' : null;
+}
+var _LD_LABELS = [
+  [1, /\b(?:date\s*(?:\/\s*time\s*)?(?:of\s+)?(?:collection|collected|extraction|extracted|specimen|sampling)|(?:collection|collected|specimen|sample|sampling|extraction|extracted|draw|drawn)\s*(?:collection\s*)?date(?:\s*(?:\/|and|&)\s*time)?|time\s*(?:\/|and|&)\s*date\s+(?:collected|of\s+collection)|date\s*(?:\/\s*time\s*)?drawn|collected(?:\s+on)?|kinuha(?:\s+noong)?)\b/gi],
+  [2, /\b(?:date\s*(?:\/\s*time\s*)?(?:of\s+)?(?:request|requested|order|ordered)|(?:request|requested|order|ordered)\s+date|test\s+requested)\b/gi],
+  [3, /\b(?:date\s*(?:\/\s*time\s*)?(?:of\s+)?(?:receipt|received|submitted|submission|processed)|(?:sample\s+)?(?:received|submitted|processed)(?:\s+date)?(?:\s+on)?)\b/gi],
+  [4, /\b(?:date\s*(?:\/\s*time\s*)?(?:of\s+)?(?:report|reported|release|released|result|resulted|validated|validation|verified|verification|examination|exam|test(?:ed)?)|(?:report|reported|release|released|result|validated|verified|examination|exam|test)\s+date|(?:released|reported|validated|verified)(?:\s+on)?)\b/gi],
+  [5, /\b(?:date(?:\s*(?:\/|and|&)\s*time)?|petsa)\b/gi]
+];
+var _LD_SKIP = /(?:birth|dob|b-?day|bday|admi|discharg|print|expir|expiry|registration|regist|issued|valid\s+until|last\s+menstrual|lmp|due)\W*\s*(?:date)?\W*$/i;
+/* Find the report date in a block of text. Returns null or
+   {iso, alt, ambiguous, raw, label, rank, guessed}. */
+function _findLabDate(text) {
+  if (!text) return null;
+  var t = String(text).replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ');
+  var order = _ldDocOrder(t), cands = [];
+  var tokRe = new RegExp(_LD_TOKEN);
+  _LD_LABELS.forEach(function(L) {
+    var re = new RegExp(L[1].source, 'gi'), m;
+    while ((m = re.exec(t))) {
+      var before = t.slice(Math.max(0, m.index - 22), m.index);
+      if (L[0] === 5 && _LD_SKIP.test(before + 'date')) continue;
+      if (_LD_SKIP.test(before)) continue;
+      var after = t.slice(m.index + m[0].length, m.index + m[0].length + 70);
+      if (/^\W{0,3}(?:\/\s*time\s*)?(?:of\s+)?(?:birth|admission|admitted|discharge|discharged|print|printed|expiry|expiration|issue|issued)\b/i.test(after)) continue;
+      /* stop at the next label so a neighboring field's date is not borrowed */
+      var cut = after.search(/\b(?:birth|dob|admi|discharg|print|age|sex|gender|name|physician|doctor|ward|room)\b/i);
+      if (cut > 0) after = after.slice(0, cut);
+      var tm = after.match(tokRe);
+      if (!tm) continue;
+      var p = _ldParse(tm[0], order);
+      if (!p) continue;
+      cands.push({ rank: L[0], pos: m.index, raw: tm[0].trim(), label: m[0].replace(/\s+/g, ' '), p: p });
+    }
+  });
+  if (!cands.length) {
+    /* No label: the first date in the top part of the report that is not a birth/admission date. */
+    var head = t.slice(0, Math.max(1500, Math.floor(t.length * 0.35)));
+    var re2 = new RegExp(_LD_TOKEN, 'g'), m2;
+    while ((m2 = re2.exec(head))) {
+      if (_LD_SKIP.test(head.slice(Math.max(0, m2.index - 30), m2.index))) continue;
+      var p2 = _ldParse(m2[0], order);
+      if (p2) { cands.push({ rank: 9, pos: m2.index, raw: m2[0].trim(), label: '', p: p2, guessed: true }); break; }
+    }
+  }
+  if (!cands.length) return null;
+  cands.sort(function(a, b){ return a.rank - b.rank || a.pos - b.pos; });
+  var c = cands[0], r = c.p;
+  var out = { iso: r.iso, alt: r.alt || null, ambiguous: !!r.ambiguous, raw: c.raw, label: c.label, rank: c.rank, guessed: !!c.guessed };
+  return _ldSettle(out, cands);
+}
+/* Resolve an ambiguous date: drop a future reading; agree with another labeled date that is not ambiguous. */
+function _ldSettle(out, cands) {
+  if (!out.ambiguous) return out;
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var lim = new Date(today.getTime() + 2 * 864e5);
+  function future(iso) { return new Date(iso + 'T00:00') > lim; }
+  if (future(out.iso) && !future(out.alt)) { out.iso = out.alt; out.alt = null; out.ambiguous = false; return out; }
+  if (future(out.alt) && !future(out.iso)) { out.alt = null; out.ambiguous = false; return out; }
+  /* another date in the report written with a month name or ISO, within 3 days, settles it */
+  var sure = (cands || []).filter(function(c){ return !c.p.ambiguous && !c.p.numeric; }).map(function(c){ return c.p.iso; });
+  function near(a, b) { return Math.abs(new Date(a + 'T00:00') - new Date(b + 'T00:00')) <= 3 * 864e5; }
+  var hitA = sure.some(function(s){ return near(s, out.iso); }), hitB = sure.some(function(s){ return near(s, out.alt); });
+  if (hitB && !hitA) { var x = out.iso; out.iso = out.alt; out.alt = x; }
+  if (hitA !== hitB) { out.alt = null; out.ambiguous = false; }
+  return out;
+}
+/* Put the date reader's result on a parse result (keeps a better-ranked date found from table rows). */
+function _ldApply(res, text, rowDate) {
+  var ld = _findLabDate(text);
+  if (rowDate && rowDate.raw && (!ld || rowDate.rank < ld.rank)) {
+    var p = _ldParse(rowDate.raw, _ldDocOrder(String(text || '')));
+    if (p) ld = _ldSettle({ iso: p.iso, alt: p.alt || null, ambiguous: !!p.ambiguous, raw: rowDate.raw, label: rowDate.label || '', rank: rowDate.rank, guessed: false }, []);
+  }
+  if (ld) { res.date = ld.iso; res.dateAlt = ld.ambiguous ? ld.alt : null; res.dateRaw = ld.raw; res.dateLabel = ld.label; res.dateGuessed = ld.guessed; }
+  return res;
+}
 /* Reduce a patient name to "LASTNAME FIRSTNAME" for mismatch comparison,
    ignoring middle names and initials. Handles "Last, First Middle" and
    "First Middle Last" formats. */
@@ -4638,6 +4797,7 @@ function parseLabText(rawText) {
           if (nkti.fields[k] == null && /^(?:wbc|rbc|hgb|hct|platelets|mcv|rdw|urine_\w+)$/.test(k)) nkti.fields[k] = nr[k];
         });
       }
+      if (!nkti.date) _ldApply(nkti, String(rawText));
       return nkti;
     }
   }
@@ -4748,7 +4908,7 @@ function parseLabText(rawText) {
      as Conventional. Only fall back to SI if no conventional matches at all. */
   var unitSys = cvVotes > 0 ? 'Conventional (US)' : (siVotes > 0 ? 'SI' : null);
 
-  var ptInfo = extractPDFPatientInfo(text);
+  var ptInfo = extractPDFPatientInfo(text), rp = null;
 
   /* Row-based reading (Nov 22 2026): when the PDF's rows could be rebuilt and they yield
      at least 3 results, those results replace the label-window guesses above, which pick
@@ -4769,15 +4929,41 @@ function parseLabText(rawText) {
         if (lim && !(v >= lim[0] * 0.5 && v <= lim[1] * 10)) delete fields[k];
       });
     }
-    var rp = _rowPatientInfo(rawText.rows);
+    rp = _rowPatientInfo(rawText.rows);
     ['date','age','sex'].forEach(function(k){ if (rp[k]) ptInfo[k] = rp[k]; });
     if (rp.name && (!ptInfo.name || /\d/.test(ptInfo.name))) ptInfo.name = rp.name;
     else if (rp.name && !ptInfo.name) ptInfo.name = rp.name;
   }
   if (ptInfo.name) ptInfo.name = ptInfo.name.replace(/\s+(?:age|sex|dob|gender)\S*$/i, '').trim();   /* OCR: "Age/Sex" read as part of the name */
-  return { fields: fields, unitSys: unitSys, name: ptInfo.name, date: ptInfo.date, sex: ptInfo.sex, age: ptInfo.age };
+  var out = { fields: fields, unitSys: unitSys, name: ptInfo.name, date: ptInfo.date, sex: ptInfo.sex, age: ptInfo.age };
+  return _ldApply(out, text, rp && rp.dateRow);
 }
 
+/* Ask the reader to settle numeric dates that read both ways (08/12/2026). */
+function _ldConfirmHTML() {
+  var out = '';
+  _pdfSessions.forEach(function(se, i) {
+    if (!se.dateAlt) return;
+    var who = _pdfSessions.length > 1 ? ' in <strong>' + _escHTML(se.fileName || ('file ' + (i + 1))) + '</strong>' : '';
+    out += '<div class="ld-confirm" role="group" aria-label="Confirm the lab date" id="ld-confirm-' + i + '">' +
+      '<span>📅 The date' + who + ' is written <strong>' + _escHTML(se.dateRaw || '') + '</strong>, which can be read two ways. Which is it?</span>' +
+      '<button type="button" class="ld-btn" onclick="_ldChoose(' + i + ',0)">' + _fmtDate(se.date) + '</button>' +
+      '<button type="button" class="ld-btn" onclick="_ldChoose(' + i + ',1)">' + _fmtDate(se.dateAlt) + '</button></div>';
+  });
+  return out;
+}
+function _escHTML(s) { return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function _ldChoose(i, pick) {
+  var se = _pdfSessions[i]; if (!se) return;
+  var was = se.date;
+  if (pick === 1 && se.dateAlt) se.date = se.dateAlt;
+  se.dateAlt = null;
+  var el = document.getElementById('pt-date');
+  if (el) { var latest = _latestSessionDate(); if (_pdfSessions.length > 1 && latest) el.value = latest; else if (!el.value || el.value === was || _pdfSessions.length === 1) el.value = se.date; }
+  var box = document.getElementById('ld-confirm-' + i);
+  if (box) box.outerHTML = '<div class="ld-confirm ld-done">📅 Lab date set to <strong>' + _fmtDate(se.date) + '</strong>.</div>';
+  if (_pdfMode === 'compare') renderCompareTable(_pdfSessions);
+}
 function applyExtractedFields(parsed) {
   var fields = parsed.fields;
   var unitSys = parsed.unitSys;
@@ -4856,7 +5042,7 @@ function applyExtractedFields(parsed) {
   /* Render results panel */
   var ptLine = '';
   if (parsed.name) ptLine += '<span>👤 ' + parsed.name + '</span> ';
-  if (parsed.date) ptLine += '<span>📅 ' + parsed.date + '</span> ';
+  if (parsed.date) ptLine += '<span>📅 ' + _fmtDate(parsed.date) + (parsed.dateAlt ? ' (please confirm below)' : parsed.dateGuessed ? ' (unlabeled date: please check)' : '') + '</span> ';
   if (parsed.sex)  ptLine += '<span>' + (parsed.sex === 'M' ? '♂ Male' : '♀ Female') + '</span> ';
   if (parsed.age)  ptLine += '<span>🎂 Age ' + parsed.age + '</span>';
   /* Reset compare panel and mode */
@@ -4875,6 +5061,7 @@ function applyExtractedFields(parsed) {
       '</div>';
   }
   html += '<div class="upload-results-title">📊 ' + count + ' value' + (count !== 1 ? 's' : '') + ' extracted' + srcLabel + unitLabel + (ptLine ? '<div style="margin-top:6px;font-size:12px;color:var(--text-muted);display:flex;gap:12px;flex-wrap:wrap;">' + ptLine + '</div>' : '') + '</div>';
+  html += _ldConfirmHTML();
   html += '<div class="extract-grid">';
   Object.keys(fields).forEach(function(k) {
     var label = FIELD_LABELS[k] || k;
@@ -5428,7 +5615,7 @@ function _rowPatientInfo(rows) {
       } else if (/date/.test(lab) && !/birth|dob/.test(lab)) {
         var rank = /collect|specimen/.test(lab) ? 1 : /request/.test(lab) ? 2 : /releas|report|result/.test(lab) ? 3 : /receiv/.test(lab) ? 4 : 5;
         var dm = val.match(_D);
-        if (dm && rank < dateRank) { var iso = _parseToISODate(dm[1].replace(/\./, ''), true); if (iso) { res.date = iso; dateRank = rank; } }
+        if (dm && rank < dateRank) { var iso = _parseToISODate(dm[1].replace(/\./, ''), true); if (iso) { res.date = iso; dateRank = rank; res.dateRow = { raw: dm[1].replace(/\./, ''), rank: rank, label: m[1] }; } }
       }
     });
   });
@@ -5496,6 +5683,9 @@ function handlePDFFiles(files) {
           unitSys:  parsed.unitSys,
           name:     parsed.name,
           date:     parsed.date,
+          dateAlt:  parsed.dateAlt || null,
+          dateRaw:  parsed.dateRaw || null,
+          dateGuessed: !!parsed.dateGuessed,
           sex:      parsed.sex,
           age:      parsed.age
         });
@@ -5505,7 +5695,7 @@ function handlePDFFiles(files) {
         });
         if (!merged.unitSys && parsed.unitSys) merged.unitSys = parsed.unitSys;
         if (!merged.name && parsed.name) merged.name = parsed.name;
-        if (!merged.date && parsed.date) merged.date = parsed.date;
+        if (!merged.date && parsed.date) { merged.date = parsed.date; merged.dateAlt = parsed.dateAlt || null; merged.dateRaw = parsed.dateRaw || null; merged.dateGuessed = !!parsed.dateGuessed; }
         if (!merged.sex  && parsed.sex)  merged.sex  = parsed.sex;
         if (!merged.age  && parsed.age)  merged.age  = parsed.age;
         next(idx + 1);
