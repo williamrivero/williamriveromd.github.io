@@ -269,7 +269,7 @@
   }
   function cls(s, c) { return !!(IX && IX.g && IX.g[s] && (IX.g[s].c || []).indexOf(c) >= 0); }
 
-  var LAST = null; var SENDV = {};
+  var LAST = null; var SENDV = {}; var PDFD = null;
   function update() {
     var k = kidney(); paintKf(k); var lf = liver(); paintLf(lf); if (lf.any && !HEP) loadHep();
     var m = (root.querySelector('input[name=rxc-mod]:checked') || {}).value || 'none';
@@ -467,6 +467,8 @@
         return '<li><span class="rxc-g ' + g[1] + '">' + g[0] + '</span> with <strong>' + esc(pn) + '</strong>' + cl + ': ' + esc(r[4] || r[3]) + ixDec(s, x.a === s ? x.b : x.a, r) + '</li>'; }).join('') +
         (ixall > Math.min(mine.length, 3) ? '<li class="rxc-act-ixm"><a href="#rxc-ix">See all ' + ixall + ' interactions for ' + esc(name(s)) + '</a></li>' : '') + '</ul>';
       ACT.push(actItem(lv, esc(name(s)), (DOSE[s] ? esc(DOSE[s]) : '') + (cur ? (DOSE[s] ? ' · ' : '') + 'current medicine' : ''), sh, A, 'rxc-d-' + s, ixh, decHtml(s, lv[1], sh, mine.length)));
+      ACT[ACT.length - 1].p = { lv: lv, nm: name(s), s: s, sub: [DOSE[s] ? 'Intended: ' + DOSE[s] : '', cur ? 'current medicine' : 'new'].filter(Boolean).join(' · '), line: sh, A: A,
+        ix: mine.slice(0, 3).map(function (x) { var r = IX.rows[x.i], o = x.a === s ? x.b : x.a, kk = ixKey(s, o); return { g: (GR[r[1]] || GR.adjust)[0], o: name(o), t: r[4] || r[3], d: IXD[kk] ? (IXD[kk] === 'sep' ? 'Separate the doses' : IXD[kk] === 'mon' ? 'Keep both and monitor' : 'Stop ' + name(IXD[kk].slice(5))) : '' }; }) };
       txt.push('', name(s) + (DOSE[s] ? ' (intended: ' + DOSE[s] + ')' : '') + (cur ? ' [current]' : '') + ': ' + lv[0].toUpperCase() + (v ? ' [' + v.where + ']' : ''));
       if (DEC[s]) txt.push('  Prescriber decision: ' + DECN[DEC[s]] + (DEC[s] === 'adjust' && ADJ[s] ? ': ' + ADJ[s] : ''));
       A.forEach(function (a) { a[1].forEach(function (x) { txt.push('  ' + a[0] + ': ' + x[0].replace(/[\u0001\u0002]/g, '') + (x[1] ? ' (Why: ' + x[1] + ')' : '')); }); });
@@ -483,6 +485,7 @@
       var hwhy = it.charAt(0) === 'h' ? firstSent(HB[it.slice(2)].t) : sh;
       var hrec = lv[1] === 'l-avoid' ? 'Ask the patient to stop it.' : lv[1] === 'l-adjust' ? 'Use with caution; avoid large or prolonged intake.' : 'No reviewed kidney recommendation; check the ingredients.';
       ACT.push(actItem(lv, esc(nm), it.charAt(0) === 'h' ? 'herb or remedy' : 'supplement', lv[1] === 'l-adjust' ? sh : hrec + ' ' + sh, [['Why', [[hwhy, '']]]], 'rxc-h-' + it.replace(':', '-'), 0));
+      ACT[ACT.length - 1].p = { lv: lv, nm: nm, sub: it.charAt(0) === 'h' ? 'herb or remedy' : 'supplement', line: lv[1] === 'l-adjust' ? sh : hrec + ' ' + sh, A: [['Why', [[hwhy, '']]]], ix: [] };
       txt.push('- ' + nm + ' [' + (it.charAt(0) === 'h' ? 'herb' : 'supplement') + ']: ' + lv[0].toUpperCase() + ' — ' + sh);
     });
     SENDV = V;
@@ -614,6 +617,79 @@
     h += '<p class="rxc-foot"><strong>Scope:</strong> ' + esc(DISC) + ' Kidney dosing reviewed ' + esc(fmtDate(DATA.oldest)) + ' to ' + esc(fmtDate(DATA.reviewed)) + '.</p>';
     txt.push('', DISC);
     out.innerHTML = h; out.setAttribute('data-text', txt.join('\n'));
+    PDFD = { setting: setting, kfLine: kfLine, k: k, m: m, dial: dial, hasKf: hasKf, aki: LAST.aki, kp: LAST.kp, lf: LAST.lf, bl: ACT.length + ' item' + (ACT.length > 1 ? 's' : '') + ': ' + bl + (bi ? '; ' + bi : '') + '.',
+      items: ACT.map(function (x) { return x.p; }), AP: AP, IXL: typeof IXL !== 'undefined' && IXL ? IXL : [], alerts: chk, disc: DISC,
+      hits: hits.map(function (x) { var r = IX.rows[x.i]; return { g: (GR[r[1]] || GR.adjust)[0], ren: x.ren, a: name(x.a), b: name(x.b), t: r[3], act: r[4], from: name(r[0]) }; }),
+      src: all.filter(function (s) { return BY[s]; }).map(function (s) { var d = BY[s]; return { n: name(s), rv: d.rv, by: d.by, src: d.src }; }) };
+  }
+  /* Clinical PDF (Dec 8 2026, Dr. Rivero approved): the shared medical-document layout in assets/rcm-pdf-kit.js
+     (Care Loop header, patient box, numbered tables with status tags, signature line with PRC number, running
+     headers and footers). Built in the browser from the summary on screen; nothing is uploaded. */
+  var TONEOF = { 'l-avoid': 'danger', 'l-adjust': 'warn', 'l-none': 'ok', 'l-nodata': 'info', 'l-nr': 'neutral' };
+  var GTONE = { 'Contraindicated': 'danger', 'Avoid': 'danger', 'Adjust or monitor': 'warn', 'Minor': 'info' };
+  function noMark(t) { return String(t || '').replace(/[\u0001\u0002]/g, ''); }
+  function makePdf() {
+    var P = PDFD, K, C = RCMPdf.C, today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    var k = P.k, sexN = k.sex === 'f' ? 'Female' : k.sex === 'm' ? 'Male' : '';
+    var scr = $('rxc-scr').value.trim() ? $('rxc-scr').value.trim() + ($('rxc-scru').value === 'umol' ? ' µmol/L' : ' mg/dL') : '';
+    K = RCMPdf.create({ kicker: 'Rx Check · kidney dose and safety', title: 'Rx Check Summary', subtitle: 'Recommended adjustments before prescribing · Beta',
+      label: 'Rx Check Summary', date: today,
+      disclaimer: 'Recommendations on kidney suitability for the prescriber, who decides. Confirm against the full prescribing information. Not evaluated as a medical device.' });
+    K.header();
+    var F = [['Patient', ''], ['Age / sex', [k.age != null ? k.age + ' years' : '', sexN].filter(Boolean).join(', ')], ['Weight', k.wt != null ? k.wt + ' kg' + (k.ht ? ' · ' + k.ht + ' cm' : '') : ''], ['Serum creatinine', scr],
+      ['eGFR', k.egfr != null ? r0(k.egfr) + ' mL/min/1.73 m²' + (k.egfrTyped ? ' (typed)' : ' (CKD-EPI 2021)') : 'Not calculated'],
+      ['CrCl', k.crcl != null ? r0(k.crcl) + ' mL/min' + (k.crclTyped ? ' (typed)' : ' (Cockcroft–Gault, ' + (k.wUsed === 'ibw' ? 'ideal' : k.wUsed === 'adj' ? 'adjusted' : 'actual') + ' weight)') : 'Not calculated'],
+      ['Setting', P.setting + (P.aki ? ' · AKI / changing creatinine' : '')], ['Serum potassium', P.kp != null ? P.kp + ' mmol/L' : 'Not entered']];
+    if (P.lf && P.lf.any) F.push(['Liver', [P.lf.cp ? 'Child-Pugh ' + P.lf.cp + ' (' + P.lf.score + ' points)' : '', P.lf.altx != null ? 'SGPT ' + x1(P.lf.altx) : '', P.lf.astx != null ? 'SGOT ' + x1(P.lf.astx) : ''].filter(Boolean).join(' · ')]);
+    if (LAST.preg) F.push(['Pregnancy', 'Pregnant or breastfeeding (not graded here)']);
+    F.push(['Date', today]);
+    while (F.length % 4) F.push(['', ' ']);
+    K.fields(F, 4);
+    K.callout({ tone: P.items.some(function (x) { return x.lv[1] === 'l-avoid'; }) ? 'danger' : P.items.some(function (x) { return x.lv[1] === 'l-adjust'; }) ? 'warn' : 'ok', title: 'Bottom line', text: P.bl });
+    var sec = 0;
+    K.section('Action list', ++sec, 30);
+    K.table([{ h: 'Status', w: 24 }, { h: 'Medicine', w: 40 }, { h: 'Recommendation' }, { h: 'Your decision', w: 36 }], P.items.map(function (x) {
+      var dk = x.s && DEC[x.s], ixs = x.ix.map(function (i) { return i.g + ' with ' + i.o + (i.d ? ' (decision: ' + i.d + ')' : ''); }).join('; ');
+      return [{ tag: { t: x.lv[0], tone: TONEOF[x.lv[1]] || 'neutral' } }, { t: x.nm, b: true, sub: x.sub }, { t: noMark(x.line), sub: ixs ? 'Interactions: ' + ixs : '' },
+        dk ? { t: DECN[dk], b: true, color: dk === 'stop' ? C.red : C.ink, sub: dk === 'adjust' ? (ADJ[x.s] || 'adjusted dose not typed') : '' } : { t: x.s && (x.lv[1] === 'l-adjust' || x.lv[1] === 'l-avoid') ? 'Not decided' : '–', color: C.muted }];
+    }), { size: 7.4 });
+    var decided = P.AP.some(function (r) { return r.dk; }) || P.IXL.length;
+    if (decided) {
+      K.section('Adjusted prescription', ++sec, 24);
+      K.table([{ h: 'Medicine', w: 52 }, { h: 'Dose and frequency' }, { h: 'Status', w: 34 }], P.AP.map(function (r) {
+        return [{ t: name(r.s), b: true }, r.dk === 'stop' ? { t: 'Stopped', color: C.red, b: true } : { t: r.dose || (r.dk === 'adjust' ? 'Adjusted dose not typed yet' : r.undec ? 'No decision yet' : 'As intended'), b: r.dk === 'adjust' },
+          { tag: { t: r.dk === 'stop' ? 'Stopped' : r.dk === 'adjust' ? 'Adjusted' : r.undec ? 'Undecided' : 'Unchanged', tone: r.dk === 'stop' ? 'danger' : r.dk === 'adjust' ? 'warn' : r.undec ? 'info' : 'ok' } }];
+      }), { size: 7.6, after: P.IXL.length ? 2 : 5 });
+      if (P.IXL.length) K.list(P.IXL.map(function (t) { var i = t.indexOf(': '); return '<b>' + t.slice(0, i + 1) + '</b> ' + t.slice(i + 2); }), { size: 7.6 });
+    }
+    if (P.alerts.length) { K.section('Check before prescribing', ++sec, 20); K.callout({ tone: 'warn', items: P.alerts.map(function (a) { return RCMPdf.clean(a); }), size: 7.6 }); }
+    if (P.hits.length) {
+      K.section('Interactions in this list (' + P.hits.length + ')', ++sec, 24);
+      K.table([{ h: 'Grade', w: 30 }, { h: 'Medicines', w: 42 }, { h: 'Effect and action' }], P.hits.map(function (h) {
+        return [{ tag: { t: h.g, tone: GTONE[h.g] || 'neutral' }, t: h.ren ? 'kidney-relevant' : '', color: C.muted }, { t: h.a + ' + ' + h.b, b: true, sub: 'From the ' + h.from + ' monograph' }, { t: h.t, sub: h.act }];
+      }), { size: 7.2 });
+    }
+    K.section('Recommended adjustments, with reasons', ++sec, 24);
+    P.items.forEach(function (x) {
+      if (!x.A.length) return;
+      K.para(x.nm + ' · ' + x.lv[0], { bold: true, size: 8.2, color: C.navy, after: 1 });
+      var L = []; x.A.forEach(function (a) { a[1].forEach(function (y) { L.push('<b>' + a[0] + ':</b> ' + noMark(y[0]) + (y[1] ? ' Why: ' + y[1] : '')); }); });
+      K.list(L, { size: 7.4, after: 2 });
+    });
+    var lim = document.querySelectorAll('#rxc-limits li'), beta = $('rxc-beta');
+    if (lim.length) {
+      K.section('Limits and responsibilities', ++sec, 24);
+      if (beta) K.para(beta.textContent.replace(/^\s*Beta\s*/, ''), { size: 7.4, color: C.muted, after: 2 });
+      K.list(Array.prototype.map.call(lim, function (li) { var b = li.querySelector('strong'), t = li.textContent.trim(); return b ? '<b>' + b.textContent.trim() + '</b> ' + t.slice(b.textContent.trim().length).trim() : t; }), { numbered: true, size: 7.2 });
+    }
+    K.ensure(40);
+    K.writeBox('Prescriber notes', 2);
+    K.signature([{ label: 'Prescriber (name and signature)' }, { label: 'PRC license no.' }, { label: 'Date', value: today }]);
+    var seen = {}, refs = [];
+    P.src.forEach(function (d) { (d.src || []).forEach(function (x) { if (!seen[x.c]) { seen[x.c] = 1; refs.push(x.c + (x.u && x.c.indexOf(x.u) < 0 && !/doi\.org/.test(x.c) ? ' ' + x.u : '')); } }); });
+    if (refs.length) K.references(refs, 'Sources for the kidney dosing above · reviewed ' + fmtDate(DATA.oldest) + ' to ' + fmtDate(DATA.reviewed));
+    K.para(P.disc, { size: 6.6, color: C.muted, after: 0 });
+    K.finish('rx-check-summary-' + new Date().toISOString().slice(0, 10) + '.pdf');
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#rxc-"]'); if (!a) return;
@@ -798,7 +874,15 @@
     if (!putHand(out)) { msg.innerHTML = '<p class="rxc-warn">This browser blocked the hand-over. Copy the summary text and paste it into the Med Scheduler instead.</p>'; return; }
     location.href = '/drugs/med-scheduler?from=rx-check';
   });
-  $('rxc-print').addEventListener('click', function () { window.print(); });
+  $('rxc-print').addEventListener('click', function () {
+    var b = this, lab = b.textContent;
+    if (!PDFD || !window.RCMPdf) { if (!PDFD) { b.textContent = 'Add a medicine first'; setTimeout(function () { b.textContent = lab; }, 1800); return; } window.print(); return; }
+    b.disabled = true; b.textContent = 'Making the PDF…';
+    RCMPdf.load(function (err) {
+      try { if (err) throw err; makePdf(); } catch (er) { console.error(er); window.print(); }
+      b.disabled = false; b.textContent = lab;
+    });
+  });
   window.addEventListener('beforeprint', function () { var l = $('rxc-limits'); if (l) l.open = true; });
   $('rxc-copy').addEventListener('click', function () {
     var b = this, t = $('rxc-out').getAttribute('data-text') || '';

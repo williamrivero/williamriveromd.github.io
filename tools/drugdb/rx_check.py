@@ -380,6 +380,7 @@ def page(data):
 <link rel="stylesheet" href="/assets/drugs-landing.css?v={asset_v('drugs-landing.css')}">
 <link rel="stylesheet" href="/assets/rx-check.css?v={css_v}">
 <script defer src="/assets/med-scheduler-import.js?v={asset_v("med-scheduler-import.js")}"></script>
+<script defer src="/assets/rcm-pdf-kit.js?v={asset_v("rcm-pdf-kit.js")}"></script>
 <script defer src="/assets/rx-check.js?v={js_v}"></script>
 <script defer src="/assets/rcm-hero-effects.js?v={fx_v}"></script>
 </head>
@@ -485,7 +486,7 @@ def page(data):
 </form>
 
 <section class="rxc-out" id="rxc-out" aria-live="polite" aria-label="Rx Check result"><p class="rxc-empty">Add kidney function and at least one drug to see the check.</p></section>
-<p class="rxc-actions no-print"><button type="button" class="rxc-btn" id="rxc-send" aria-expanded="false" aria-controls="rxc-sendbox">Send to Med Scheduler</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-print">Print or save summary</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-copy">Copy summary text</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-clear">Clear all</button></p>
+<p class="rxc-actions no-print"><button type="button" class="rxc-btn" id="rxc-send" aria-expanded="false" aria-controls="rxc-sendbox">Send to Med Scheduler</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-print">Save summary as PDF</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-copy">Copy summary text</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-clear">Clear all</button></p>
 <section class="rxc-send no-print" id="rxc-sendbox" aria-labelledby="rxc-send-h" hidden></section>
 
 <details class="rxc-limits" id="rxc-limits">
