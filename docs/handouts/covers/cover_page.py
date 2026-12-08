@@ -526,8 +526,34 @@ def cover_html(slug, src):
             + END + '\n')
 
 
+CSS_START, CSS_END = '<!-- RCM-COVER-CSS:START -->', '<!-- RCM-COVER-CSS:END -->'
+
+
+def standalone_css():
+    """Cover CSS for handouts that do not link _companion-style.css (own inline style block)."""
+    css = (ROOT / 'downloads' / '_companion-style.css').read_text(encoding='utf-8')
+    m = re.search(r'/\* RCM-COVER CSS START.*?\*/(.*?)/\* RCM-COVER CSS END \*/', css, flags=re.S)
+    strip = ('.cv .top-strip{background:#fff;color:#1a6b72;border-bottom:1px solid #d7e6e4;font-size:7.5pt;font-weight:700;'
+             'letter-spacing:.08em;text-transform:uppercase;padding:4px 14mm;font-family:Inter,Arial,sans-serif;}'
+             '.cv .top-strip table{width:100%;border-collapse:collapse;}'
+             '.cv .top-strip td{border:0;padding:0;font-size:7.5pt;}'
+             '.cv .top-strip table td:first-child{background:url(\'../brand/care-loop-v2/master/rcm-symbol-color.svg\') no-repeat left center;background-size:auto 9pt;padding-left:14pt;}'
+             '.cv .top-strip table td:last-child{text-align:right;color:#4b5563;font-weight:600;letter-spacing:.02em;text-transform:none;}'
+             '.cv .cv-two td,.cv .cv-two th{border:0;padding:0;font-size:inherit;}'
+             '.cv .cv-two td.cv-inside{padding:0 3.5mm 2.5mm;}'
+             '.cv .cv-two td.cv-story{padding-right:5mm;}'
+             '.cv p{text-align:left;}'
+             '@page rcmcover{size:A4;margin:0;@bottom-left{content:none;}@bottom-right{content:none;}}'
+             '.cv{page:rcmcover;}')
+    return CSS_START + '\n<style id="rcm-cover-css">' + m.group(1).strip() + strip + '</style>\n' + CSS_END + '\n'
+
+
 def inject(html, slug, src):
     html = re.sub(re.escape(START) + r'.*?' + re.escape(END) + r'\n?', '', html, flags=re.S)
+    html = re.sub(re.escape(CSS_START) + r'.*?' + re.escape(CSS_END) + r'\n?', '', html, flags=re.S)
+    if '_companion-style.css' not in html:
+        i = html.index('</head>')
+        html = html[:i] + standalone_css() + html[i:]
     m = re.search(r'<body[^>]*>\n?', html)
     return html[:m.end()] + cover_html(slug, src) + html[m.end():]
 
