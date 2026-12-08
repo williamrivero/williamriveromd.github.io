@@ -141,5 +141,19 @@ ok(N.rate(500, 600).level === 'ok' && N.rate(800, 600).level === 'caution' && N.
 ok(N.parseQty('1,000 g rice').q === 1000, 'parseQty 1,000 g');
 ok(N.parseQty('1,5 kg pork').q === 1.5, 'parseQty decimal comma');
 { const a = N.parseLabel('Serving size 1 pack (55 q)\nEnergy 250 kcai\nSodium 420 mq'); ok(a.servingG === 55 && a.kcal === 250 && a.sodium === 420, 'OCR slips q/kcai/mq ' + JSON.stringify([a.servingG, a.kcal, a.sodium])); }
+// Label percentages: PH % REI/RNI (PDRI 2015), % RENI (2002), US % Daily Value
+{ const a = N.parseLabel('Amount/serving % Daily Value\nSodium 790mg 34%\nIncl. 0g Added Sugars 0%\nProtein 10g\nVitamin D 0% • Calcium 10% • Iron 6% • Potassium 2%');
+  ok(a.reference.key === 'dv' && a.sodium === 790 && a.potassium === 94 && a.fromPct.potassium.pct === 2, 'US 2016 DV: K 2% -> 94 mg, got ' + a.potassium); }
+{ const a = N.parseLabel('% Daily Value\nSodium 10%\nPotassium 5%');
+  ok(a.reference.key === 'dvOld' && a.sodium === 240 && a.potassium === 175, 'older US DV: Na 2400, K 3500 ' + JSON.stringify([a.sodium, a.potassium])); }
+{ const a = N.parseLabel('Amount per Serving %REI/RNI*\nCalories 84 kcal 3%\nSodium 320 mg\nTotal Protein 8 g 11%\n*Percent REI/RNI values are based on PDRI 2015');
+  ok(a.reference.key === 'pdri' && a.kcal === 84 && a.sodium === 320 && a.protein === 8 && !Object.keys(a.fromPct).length, 'PDRI label with amounts keeps the amounts'); }
+{ const a = N.parseLabel('%REI/RNI\nSodium 10%\nPotassium 5%\nTotal Protein 11%');
+  ok(a.sodium === 200 && a.potassium === 100 && a.protein === 7.8, 'PDRI 2015 percent-only: Na 2000, K 2000, protein 71 g ' + JSON.stringify([a.sodium, a.potassium, a.protein])); }
+{ const a = N.parseLabel('%RENI\nSodium 15%\nPotassium 8%\nProtein 9%');
+  ok(a.reference.key === 'reni' && a.sodium === null && a.potassium === null && a.protein === 6 && a.notes.some(n => /no amount we can convert/.test(n)), 'RENI 2002: Na/K not converted, protein 67 g ' + JSON.stringify([a.sodium, a.potassium, a.protein])); }
+{ const a = N.parseLabel('%REI/RNI based on PDRI 2015 reference for children 6-9 years\nSodium 10%');
+  ok(a.sodium === null && a.reference.child, 'children reference not converted'); }
+{ const a = N.parseLabel('Sodium 10%'); ok(a.sodium === null && a.reference === null, 'no reference named: no conversion'); }
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

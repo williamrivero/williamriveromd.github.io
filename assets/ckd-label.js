@@ -56,11 +56,16 @@
     });
     return src.then(function (img) {
       var w = img.width, h = img.height, long = Math.max(w, h);
-      var k = long > 2400 ? 2400 / long : (long < 1600 ? 1600 / long : 1);
-      var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-      g.filter = 'grayscale(1) contrast(1.25)';
-      g.drawImage(img, 0, 0, c.width, c.height);
+      function draw(max, min) {
+        var k = long > max ? max / long : (long < min ? min / long : 1);
+        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        g.filter = 'grayscale(1) contrast(1.25)';
+        g.drawImage(img, 0, 0, c.width, c.height);
+        return c;
+      }
+      // a working copy for the first read, and a full-detail copy for the close-up of the panel
+      var c = draw(2400, 1600); c.full = long > 2400 ? draw(4200, 1600) : c;
       if (img.close) img.close();
       return c;
     });
@@ -89,27 +94,130 @@
       function next(i) {
         if (i >= tries.length) return Promise.resolve(best);
         var img = tries[i] ? rotate(cv, tries[i]) : cv;
+        img.deg = tries[i];
         if (tries[i]) status('Trying the photo turned ' + tries[i] + '°…', 0.1);
-        return w.recognize(img).then(function (r) {
+        return w.recognize(img, {}, { text: true, blocks: true }).then(function (r) {
           var text = r.data.text || '', p = N.parseLabel(text), n = found(p);
-          if (!best || n > best.n) best = { text: text, n: n };
+          if (!best || n > best.n) best = { text: text, n: n, p: p, img: img, words: wordsOf(r.data) };
           return n >= 3 ? best : next(i + 1);
         });
       }
-      return next(0);
+      return next(0).then(function (b) {
+        // Second look: crop to the nutrition panel (found from its own words), enlarge, and read it twice.
+        // Curved cans and busy backgrounds read far better this way; values are then chosen by agreement.
+        var box = panelBox(b && b.words, b && b.img);
+        if (!box) return b;
+        status('Reading the nutrition panel more closely…', 0.9);
+        // crop from the full-detail copy (turned the same way), so a small label is not just enlarged blur
+        var src = cv.full === cv ? b.img : (b.img.deg ? rotate(cv.full, b.img.deg) : cv.full), s = src.width / b.img.width;
+        var fb = { x: box.x * s, y: box.y * s, w: box.w * s, h: box.h * s };
+        var crop = cropCanvas(src, fb, 2400), crop2 = threshold(cropCanvas(src, fb, 2400));
+        return w.recognize(crop).then(function (r1) {
+          return w.setParameters({ tessedit_pageseg_mode: '4' }).then(function () { return w.recognize(crop2); }).then(function (r2) {
+            return w.setParameters({ tessedit_pageseg_mode: '6' }).then(function () {
+              var texts = [r1.data.text || '', r2.data.text || '', b.text];
+              var parsed = texts.map(N.parseLabel), merged = vote(parsed);
+              return { text: texts[0] + '\n\n' + texts[1], n: found(merged), merged: merged };
+            });
+          });
+        });
+      });
     }).then(function (best) {
+      if (cv.full) cv.full.width = cv.full.height = 0;
       cv.width = cv.height = 0;
       status('');
       $('cnl-text').value = best ? best.text : '';
       $('cnl-textbox').open = true;
-      fillFrom($('cnl-text').value, best && best.n < 3 ? 'The photo was hard to read. Check every value below against the pack, or retake the photo flat, close and in good light.' : '');
+      var msg = best && best.n < 3 ? 'The photo was hard to read. Check every value below against the pack, or retake the photo flat, close and in good light.'
+        : 'Read from a photo: check each value against the pack before relying on it.';
+      if (best && best.merged) fillParsed(best.merged, msg); else fillFrom($('cnl-text').value, msg);
     }).catch(function (e) { status(''); showMsg(e.message || String(e), 'warn'); });
+  }
+
+  function wordsOf(d) {
+    var out = [];
+    (d.blocks || []).forEach(function (b) { (b.paragraphs || []).forEach(function (p) { (p.lines || []).forEach(function (l) { (l.words || []).forEach(function (x) { out.push(x); }); }); }); });
+    return out;
+  }
+  var PANEL_WORD = /^(nutrition|facts|information|serving|servings|calories|energy|sodium|protein|fat|carbohydrates?|carb|cholesterol|sugars?|fiber|fibre|potassium|daily|value|amount|saturated|trans|dietary|calcium|iron|vitamin)$/i;
+  // Bounding box of the panel's own words (outliers dropped), widened to the right for the value and % columns.
+  function panelBox(words, img) {
+    if (!words || !img) return null;
+    var ws = words.filter(function (x) { return x.confidence > 45 && PANEL_WORD.test(String(x.text).replace(/[^A-Za-z]/g, '')); });
+    if (ws.length < 3) return null;
+    var cx = ws.map(function (x) { return (x.bbox.x0 + x.bbox.x1) / 2; }).sort(function (a, b) { return a - b; });
+    var cy = ws.map(function (x) { return (x.bbox.y0 + x.bbox.y1) / 2; }).sort(function (a, b) { return a - b; });
+    var q = function (a, f) { return a[Math.floor((a.length - 1) * f)]; }, ix = q(cx, 0.75) - q(cx, 0.25), iy = q(cy, 0.75) - q(cy, 0.25);
+    var keep = ws.filter(function (x) {
+      var mx = (x.bbox.x0 + x.bbox.x1) / 2, my = (x.bbox.y0 + x.bbox.y1) / 2;
+      return mx >= q(cx, 0.25) - 1.5 * ix - 60 && mx <= q(cx, 0.75) + 1.5 * ix + 60 && my >= q(cy, 0.25) - 1.5 * iy - 60 && my <= q(cy, 0.75) + 1.5 * iy + 60;
+    });
+    var x0 = Math.min.apply(null, keep.map(function (x) { return x.bbox.x0; })), x1 = Math.max.apply(null, keep.map(function (x) { return x.bbox.x1; }));
+    var y0 = Math.min.apply(null, keep.map(function (x) { return x.bbox.y0; })), y1 = Math.max.apply(null, keep.map(function (x) { return x.bbox.y1; }));
+    var lh = Math.max(16, Math.max.apply(null, keep.map(function (x) { return x.bbox.y1 - x.bbox.y0; })));
+    var box = { x: Math.max(0, x0 - lh * 1.5), y: Math.max(0, y0 - lh * 2) };
+    box.w = Math.min(img.width - box.x, x1 + (x1 - x0) * 0.35 + lh * 2 - box.x);
+    box.h = Math.min(img.height - box.y, y1 + lh * 3 - box.y);
+    // the first read often catches only the panel's big top lines (title, Calories): panels are tall, so reach down
+    if (box.h < box.w * 2) box.h = Math.min(img.height - box.y, box.w * 2.2);
+    if (box.w < 40 || box.h < 40 || box.w * box.h > img.width * img.height * 0.85) return null; // already the whole photo
+    return box;
+  }
+  function cropCanvas(img, b, long) {
+    var k = Math.min(3, long / Math.max(b.w, b.h)), c = document.createElement('canvas');
+    c.width = Math.round(b.w * k); c.height = Math.round(b.h * k);
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, b.x, b.y, b.w, b.h, 0, 0, c.width, c.height);
+    return c;
+  }
+  // Local (adaptive) threshold: evens out glare and shadow on curved packs.
+  function threshold(c) {
+    var g = c.getContext('2d'), W = c.width, H = c.height, id = g.getImageData(0, 0, W, H), d = id.data, I = new Float64Array((W + 1) * (H + 1)), gr = new Float32Array(W * H), x, y;
+    for (var i = 0; i < W * H; i++) gr[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    for (y = 0; y < H; y++) { var row = 0; for (x = 0; x < W; x++) { row += gr[y * W + x]; I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + row; } }
+    var r = Math.max(8, Math.round(W / 50));
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      var a = Math.max(0, x - r), b2 = Math.max(0, y - r), e = Math.min(W, x + r + 1), f = Math.min(H, y + r + 1);
+      var m = (I[f * (W + 1) + e] - I[b2 * (W + 1) + e] - I[f * (W + 1) + a] + I[b2 * (W + 1) + a]) / ((e - a) * (f - b2));
+      var v = gr[y * W + x] < m * 0.88 ? 0 : 255, j = (y * W + x) * 4; d[j] = d[j + 1] = d[j + 2] = v;
+    }
+    g.putImageData(id, 0, 0);
+    return c;
+  }
+  // Per value, take the reading most passes agree on (first pass wins a tie).
+  function vote(list) {
+    var out = JSON.parse(JSON.stringify(list[0]));
+    ['kcal', 'protein', 'fat', 'carb', 'sugar', 'sodium', 'potassium', 'phosphorus', 'servingG', 'servingsPerPack'].forEach(function (k) {
+      var vals = list.map(function (p) { return p[k]; }).filter(function (v) { return v !== null && v !== undefined; });
+      if (!vals.length) { out[k] = null; return; }
+      var best = vals[0], bestN = 0;
+      vals.forEach(function (v) { var n = vals.filter(function (u) { return Math.abs(u - v) <= Math.max(0.5, v * 0.02); }).length; if (n > bestN) { best = v; bestN = n; } });
+      out[k] = best;
+      var src = list.filter(function (p) { return p[k] === best; })[0];
+      if (src && src.fromPct && src.fromPct[k]) out.fromPct[k] = src.fromPct[k]; else if (out.fromPct) delete out.fromPct[k];
+    });
+    out.reference = list.map(function (p) { return p.reference; }).filter(Boolean)[0] || null;
+    if (!out.servingG) out.serving = (list.filter(function (p) { return p.servingG; })[0] || out).serving;
+    out.ingredients = list.map(function (p) { return p.ingredients; }).filter(Boolean).sort(function (a, b) { return b.length - a.length; })[0] || null;
+    // the reference that produced a chosen percent-based value wins (passes can disagree on old vs new US format)
+    var pk = Object.keys(out.fromPct || {})[0];
+    if (pk) { var ps = list.filter(function (p) { return p[pk] === out[pk] && p.fromPct && p.fromPct[pk]; })[0]; if (ps && ps.reference) out.reference = ps.reference; }
+    var seen = {}; out.notes = [];
+    list.forEach(function (p) { p.notes.forEach(function (n) {
+      // "estimated from %" notes: keep only the one whose amount matches the value chosen
+      var m = /^(Sodium|Potassium|Phosphorus|Protein|Energy) estimated.*= about ([\d,.]+)/.exec(n);
+      if (m) { var k = m[1] === 'Energy' ? 'kcal' : m[1].toLowerCase(); if (!out.fromPct || !out.fromPct[k] || +m[2].replace(/,/g, '') !== out[k]) return; }
+      if (/^Label percentages read as/.test(n)) n = 'Label percentages read as ' + (out.reference ? out.reference.name : '');
+      var key = n.split(' (')[0]; if (!seen[key]) { seen[key] = 1; out.notes.push(n); }
+    }); });
+    if (!Object.keys(out.fromPct || {}).length) out.notes = out.notes.filter(function (n) { return !/^Label percentages read as/.test(n); });
+    return out;
   }
 
   // ── fields ──
   function showMsg(m, kind) { $('cnl-msg').innerHTML = m ? '<div class="cn-alert ' + (kind || '') + '">' + esc(m) + '</div>' : ''; }
-  function fillFrom(text, msg) {
-    var p = N.parseLabel(text);
+  function fillFrom(text, msg) { fillParsed(N.parseLabel(text), msg); }
+  function fillParsed(p, msg) {
     notes = p.notes.slice();
     $('cnl-basis').value = p.per100 ? '100g' : 'serving';
     $('cnl-sg').value = p.servingG == null ? '' : p.servingG;

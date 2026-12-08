@@ -413,11 +413,43 @@
   // Returns values per serving where possible; null when not on the label.
   // "1,380" is one thousand three hundred eighty; "2,5" (decimal comma) is 2.5
   function labelNum(x) { return /^\d{1,3}(?:,\d{3})+$/.test(x) ? +x.replace(/,/g, '') : +x.replace(',', '.'); }
+  // Reference amounts behind label percentages.
+  // PH: FDA Circular No. 2023-009 adopts PDRI 2015 (% REI/RNI); general foods use males 19–29 years:
+  //     energy 2,530 kcal, protein 71 g; sodium 2,000 mg (WHO 2012, as PDRI 2015 has no sodium RNI); potassium AI 2,000 mg;
+  //     phosphorus RNI 700 mg. Older labels show % RENI (2002 RENI, Bureau Circular 16 s. 2005): energy 2,490 kcal, protein 67 g,
+  //     phosphorus 700 mg; RENI 2002 sodium and potassium are not converted.
+  // US: % Daily Value. 2016 format (shows "Added Sugars"): sodium 2,300, potassium 4,700, phosphorus 1,250 mg, protein 50 g, 2,000 kcal.
+  //     Older format: sodium 2,400, potassium 3,500, phosphorus 1,000 mg.
+  var LABEL_REFS = {
+    pdri: { short: 'REI/RNI', name: 'Philippine % REI/RNI (PDRI 2015, men 19–29 years)', values: { kcal: 2530, protein: 71, sodium: 2000, potassium: 2000, phosphorus: 700 } },
+    reni: { short: 'RENI', name: 'Philippine % RENI (2002 RENI)', values: { kcal: 2490, protein: 67, phosphorus: 700 } },
+    dv: { short: 'Daily Value', name: 'US % Daily Value (2016 format)', values: { kcal: 2000, protein: 50, sodium: 2300, potassium: 4700, phosphorus: 1250 } },
+    dvOld: { short: 'Daily Value', name: 'US % Daily Value (older format)', values: { kcal: 2000, protein: 50, sodium: 2400, potassium: 3500, phosphorus: 1000 } }
+  };
+  function labelReference(t) {
+    var r = null;
+    if (/RE[I1lVYU]{0,2}\s*\/?\s*RN[I1lE']?|\bPDR[I1lY]\b|\bPOR[I1lY]?\s*20/i.test(t)) r = LABEL_REFS.pdri;
+    else if (/\bR\s?E\s?N\s?[I1l]\b/.test(t)) r = LABEL_REFS.reni;
+    else if (/daily\s*val|%\s*DV\b/i.test(t)) r = /added\s*sugar/i.test(t) ? LABEL_REFS.dv : LABEL_REFS.dvOld;
+    if (!r) return null;
+    var out = { key: r === LABEL_REFS.pdri ? 'pdri' : r === LABEL_REFS.reni ? 'reni' : r === LABEL_REFS.dv ? 'dv' : 'dvOld', short: r.short, name: r.name, values: r.values };
+    if ((out.key === 'pdri' || out.key === 'reni') && /\b6\s*[-–]\s*9\s*y/i.test(t)) { out.child = true; out.values = {}; }
+    return out;
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
   function parseLabel(text) {
     var raw = String(text || '');
     var t = raw.replace(/[|]/g, ' ').replace(/(\d)\s*[oO](?=\s*m?g\b)/g, '$10').replace(/\r/g, '')
       // common OCR slips on labels: "55 q" for g, "mq" for mg, "kcai/kcaI/kcat" for kcal
-      .replace(/(\d)\s?q\b/g, '$1 g').replace(/(\d)\s?mq\b/gi, '$1 mg').replace(/\bkca[iIlt1]\b/g, 'kcal');
+      .replace(/(\d)\s?q\b/g, '$1 g').replace(/(\d)\s?mq\b/gi, '$1 mg').replace(/\bkca[iIlt1]\b/g, 'kcal')
+      // more slips seen on curved cans: "84 koa/kod/kad/keel" for kcal, "Protsin", "Sodum", "Dally Value"
+      .replace(/(\d)\s*(?:koa[l1]?|kod|kad|keel|kcai)\b/gi, '$1 kcal').replace(/\bprot[a-z1]{2,4}\b/gi, function (w) { return /^prot(?:ein|sin|eln|ien|ain|e1n)$/i.test(w) ? 'Protein' : w; })
+      .replace(/\bsod[iu1l]{0,2}u?m\b/gi, function (w) { return /^sod(?:ium|um|lum|1um|ivm)$/i.test(w) ? 'Sodium' : w; }).replace(/\bda[il1]{1,2}y\s*va/gi, 'Daily Va');
+    // a gram nutrient read as "09" / "139" with no unit: the trailing 9 is a misread "g"
+    t = t.split('\n').map(function (l) {
+      return /\b(fat|carbo\w*|protein|sugars?|fib(?:er|re))\b/i.test(l) && !/calor|energy|kcal/i.test(l) ? l.replace(/\b(\d{1,2})9\b(?!\s*(?:m?g|%))/g, '$1 g') : l;
+    }).join('\n');
     var res = { serving: null, servingG: null, servingsPerPack: null, per100: false, basis: 'serving',
       kcal: null, protein: null, fat: null, carb: null, sugar: null, sodium: null, potassium: null, phosphorus: null, notes: [] };
     var lower = t.toLowerCase();
@@ -438,39 +470,75 @@
       return null;
     }
     // first number after the nutrient name on its line; unit checked
-    function grab(nameRe, units) {
-      var L = lineOf(nameRe);
-      if (!L) return null;
+    // try every line naming the nutrient (an ingredient list such as "Sodium Nitrite" can come first)
+    function grab(nameRe, strict) {
+      var lines = t.split('\n');
+      for (var i = 0; i < lines.length; i++) if (nameRe.test(lines[i])) { var r = grab1(lines[i], nameRe, strict); if (r) return r; }
+      return null;
+    }
+    function grab1(L, nameRe, strict) {
       var after = L.replace(nameRe, '\u0000').split('\u0000')[1] || '';
       var re = /(<\s*)?(\d{1,3}(?:,\d{3})+(?![\d.])|\d+(?:[.,]\d+)?)\s*(kcal|kj|cal|mg|mcg|µg|g|%)?/gi, mm;
       while ((mm = re.exec(after))) {
         var unit = (mm[3] || '').toLowerCase();
         var v = labelNum(mm[2]);
         if (unit === '%') continue;
+        if (strict && /^(kcal|kj|cal)$/.test(unit)) return null; // an energy figure on this line, not this nutrient
+        // a bare number with no unit must sit right after the name (photo reads leave stray digits further along)
+        if (!unit && strict && /\S/.test(after.slice(0, mm.index).replace(/[:\s]/g, ''))) return null;
         if (mm[1]) v = 0; // "<1 g" / "<5 mg" treated as trace
         return { v: v, unit: unit, line: L };
       }
       return null;
     }
     // Energy: prefer kcal; convert kJ.
-    var en = null, kc = t.match(/(\d{1,3}(?:,\d{3})+|\d+(?:[.,]\d+)?)\s*kcal/i), kj = t.match(/(\d{1,3}(?:,\d{3})+|\d+(?:[.,]\d+)?)\s*kj/i);
-    var cal = grab(/\b(calories|energy|enerhiya)\b/i);
+    // skip "Calories from Fat" lines, however the "from" was read
+    var tE = t.split('\n').filter(function (l) { return !(/\bfat\b/i.test(l) && /calor|kcal|energy/i.test(l)); }).join('\n');
+    var en = null, kc = tE.match(/(\d{1,3}(?:,\d{3})+|\d+(?:[.,]\d+)?)\s*kcal/i), kj = tE.match(/(\d{1,3}(?:,\d{3})+|\d+(?:[.,]\d+)?)\s*kj/i);
+    var tSave = t; t = tE; var cal = grab(/\b(calories|energy|enerhiya)\b/i); t = tSave;
     if (kc) en = labelNum(kc[1]);
     else if (cal && cal.unit !== 'kj') en = cal.v;
     else if (kj) { en = Math.round(labelNum(kj[1]) / 4.184); res.notes.push('Energy converted from kJ'); }
     res.kcal = en;
-    var pr = grab(/\bprotein\b/i); if (pr && (pr.unit === 'g' || !pr.unit)) res.protein = pr.v;
-    var fa = grab(/\btotal\s*fat\b|\bfat\b/i); if (fa && (fa.unit === 'g' || !fa.unit)) res.fat = fa.v;
-    var ca = grab(/\btotal\s*carbohydrates?\b|\bcarbohydrates?\b|\bcarbs?\b/i); if (ca && (ca.unit === 'g' || !ca.unit)) res.carb = ca.v;
+    var pr = grab(/\bprotein\b/i, 1); if (pr && (pr.unit === 'g' || !pr.unit)) res.protein = pr.v;
+    var fa = grab(/\btotal\s*fat\b/i, 1) || grab(/^(?!.*(?:satur|sermt|trans|calor|poly|mono|from)).*\bfat\b/i, 1); if (fa && (fa.unit === 'g' || !fa.unit)) res.fat = fa.v;
+    var ca = grab(/\btotal\s*carbo\w*|\bcarbo\w*|\bcarbs?\b/i, 1); if (ca && (ca.unit === 'g' || !ca.unit)) res.carb = ca.v;
     var su = grab(/\b(?:total\s*)?sugars?\b/i); if (su && (su.unit === 'g' || !su.unit)) res.sugar = su.v;
-    var na = grab(/\bsodium\b/i);
+    var na = grab(/\bsodium\b/i, 1);
     if (na) res.sodium = na.unit === 'g' ? na.v * 1000 : na.v;
     else {
       var salt = grab(/\bsalt\b/i);
       if (salt && salt.unit === 'g') { res.sodium = Math.round(salt.v * 393); res.notes.push('Sodium calculated from salt (g × 393)'); }
     }
-    var k = grab(/\bpotassium\b/i); if (k) res.potassium = k.unit === 'g' ? k.v * 1000 : k.v;
-    var p = grab(/\bphosph(?:orus|orous|ate)\b/i); if (p) res.phosphorus = p.unit === 'g' ? p.v * 1000 : p.v;
+    var k = grab(/\bpotassium\b/i, 1); if (k) res.potassium = k.unit === 'g' ? k.v * 1000 : k.v;
+    var p = grab(/\bphosph(?:orus|orous|ate)\b/i, 1); if (p) res.phosphorus = p.unit === 'g' ? p.v * 1000 : p.v;
+    // Percent-only values: convert with the label's own reference (PH % REI/RNI or % RENI, or US % Daily Value).
+    res.reference = labelReference(t);
+    res.fromPct = {};
+    function grabPct(nameRe) {
+      var L = lineOf(nameRe);
+      if (!L) return null;
+      var after = L.replace(nameRe, '\u0000').split('\u0000')[1] || '';
+      var mm = after.match(/^[^%]*?(<\s*)?(\d+(?:[.,]\d+)?)\s*%/);
+      // the percent must belong to this nutrient: no other nutrient name between the name and the number
+      if (!mm || /[a-z]{4,}/i.test(after.slice(0, after.indexOf(mm[0]) + mm[0].length).replace(/\b(mg|mcg|g|less|than|about)\b/gi, ''))) return null;
+      return mm[1] ? 0 : labelNum(mm[2]);
+    }
+    if (res.reference) {
+      [['sodium', /\bsodium\b/i], ['potassium', /\bpotassium\b/i], ['phosphorus', /\bphosph(?:orus|orous)\b/i], ['protein', /\bprotein\b/i], ['kcal', /\b(calories|energy|enerhiya)\b/i]].forEach(function (x) {
+        if (res[x[0]] !== null) return;
+        var pc = grabPct(x[1]), ref = res.reference.values[x[0]];
+        if (pc === null) return;
+        if (!ref) { res.notes.push(cap(x[0] === 'kcal' ? 'energy' : x[0]) + ' is given only as ' + pc + '% ' + res.reference.short + ', which has no amount we can convert reliably; check the pack'); return; }
+        var v = Math.round(pc / 100 * ref * (x[0] === 'protein' ? 10 : 1)) / (x[0] === 'protein' ? 10 : 1);
+        res[x[0]] = v;
+        res.fromPct[x[0]] = { pct: pc, ref: ref };
+        var unit = x[0] === 'protein' ? 'g' : x[0] === 'kcal' ? 'kcal' : 'mg';
+        res.notes.push(cap(x[0] === 'kcal' ? 'energy' : x[0]) + ' estimated from ' + pc + '% ' + res.reference.short + ' (' + pc + '% of ' + ref.toLocaleString('en-US') + ' ' + unit + ' = about ' + v.toLocaleString('en-US') + ' ' + unit + '); label percentages are rounded, so this is approximate');
+      });
+      if (Object.keys(res.fromPct).length) res.notes.unshift('Label percentages read as ' + res.reference.name);
+      if (res.reference.child) res.notes.push('This label uses the children\'s reference (6–9 years); percentages were not converted');
+    }
     // ingredient list
     var ing = raw.match(/ingredients?\s*[:;.]\s*([\s\S]{3,1200}?)(?:\n\s*\n|contains\b|allergen|nutrition\s*facts|manufactured|distributed|best\s*before|$)/i);
     res.ingredients = ing ? ing[1].replace(/\s+/g, ' ').replace(/\bsait\b/gi, 'salt').trim() : null;
@@ -483,7 +551,7 @@
     saveProfile: saveProfile, loadProfile: loadProfile, clearProfile: clearProfile,
     words: words, parseQty: parseQty, matchFood: matchFood, parseLine: parseLine,
     lineNutrients: lineNutrients, analyzeRecipe: analyzeRecipe,
-    scanIngredients: scanIngredients, parseLabel: parseLabel
+    scanIngredients: scanIngredients, parseLabel: parseLabel, LABEL_REFS: LABEL_REFS
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.RCMNutri;
 })(typeof window !== 'undefined' ? window : globalThis);
