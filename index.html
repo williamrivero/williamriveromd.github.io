@@ -57,6 +57,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<style id="homepage-transparent-nav">
+html #iceberg-library header.site-header.rcm-nav{background:transparent!important;border-bottom:1px solid #173e4d20!important;box-shadow:none!important;backdrop-filter:none!important}
+#iceberg-library .site-header.ocean-sky-ready .rcm-dt,#iceberg-library .site-header.ocean-sky-ready .rcm-nav-btn,#iceberg-library .site-header.ocean-sky-ready .rcm-sbtn,#iceberg-library .site-header.ocean-sky-ready .header-nav>a,#iceberg-library .site-header.ocean-sky-ready .rcm-ybtn{color:#102f42!important;text-shadow:none}
+#iceberg-library .site-header.ocean-sky-ready .rcm-dt:hover,#iceberg-library .site-header.ocean-sky-ready .rcm-dg.open>.rcm-dt,#iceberg-library .site-header.ocean-sky-ready .rcm-nav-btn:hover,#iceberg-library .site-header.ocean-sky-ready .rcm-sbtn:hover{color:#071b42!important;background:#e9f7f64d!important}
+#iceberg-library .site-header.ocean-sky-ready .rcm-care-wordmark{content:url('/brand/care-loop-v2/master/rcm-horizontal-color.svg')}
+#iceberg-library .site-header.ocean-sky-ready .rcm-care-symbol,#iceberg-library .site-header.ocean-sky-ready .rcm-care-menu{content:url('/brand/care-loop-v2/master/rcm-symbol-color.svg')}
+#iceberg-library .site-header.ocean-sky-ready .rcm-dt:focus-visible,#iceberg-library .site-header.ocean-sky-ready .rcm-nav-btn:focus-visible,#iceberg-library .site-header.ocean-sky-ready .rcm-sbtn:focus-visible{outline-color:#0a5865}
+</style>
 </head>
 <body><a class="skip-link" href="#main">Skip to content</a><main id="main"><div id="jelly-journey"><style>
 
@@ -620,4 +628,4 @@ html{scroll-behavior:smooth}body{margin:0;background:#071e28;color:#ecf4f1;font-
 <script>
 (()=>{const journey=document.getElementById('jelly-journey'),proof=document.querySelector('.ocean-proof'),traveler=journey.querySelector('.jelly-traveler');if(!proof||!traveler)return;journey.append(proof);function position(){traveler.style.setProperty('--jelly-x',(journey.clientWidth<700?journey.clientWidth*.65:journey.clientWidth*.78)+'px');traveler.style.setProperty('--jelly-y',(proof.offsetTop+(journey.clientWidth<700?32:45))+'px')}position();new ResizeObserver(position).observe(journey);journey.dispatchEvent(new CustomEvent('relocate-companion',{detail:proof}));})();
 </script>
-</body></html>
+<script>(()=>{const img=document.querySelector('#iceberg-library .scene img'),header=document.querySelector('#iceberg-library .site-header');function ready(){if(img.naturalWidth)header.classList.add('ocean-sky-ready')}if(img.complete)ready();else img.addEventListener('load',ready,{once:true})})();</script></body></html>
