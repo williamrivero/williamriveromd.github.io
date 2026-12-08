@@ -462,7 +462,7 @@ def landing(rows) -> str:
     used_aud = [a for a in AUD if any(a in r["audience"] for r in pub)]
     featured = [r for r in pub if r["featured"]]
 
-    hero, scenarios = lc.render(pub, used_cats, SLOT)
+    hero, scenarios = lc.render(pub, used_cats, SLOT, xe.embed("handouts", "handouts-explainer"))
 
     how = """<section class="ho-sec" id="how" aria-labelledby="how-h"><h2 id="how-h">How to use these handouts</h2>
 <p class="ho-intro">Each handout is a PDF made to print on A4 paper. Most also open as a web page, and many can be filled in on a phone or computer before you print.</p>
@@ -536,7 +536,7 @@ def landing(rows) -> str:
 <a href="/watch/"><b>Videos</b><span>Short cartoon explainers for the tools on this site.</span></a>
 </div></section>"""
 
-    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, feat, browse, FILTER_JS, how, xe.embed("handouts", "handouts-explainer"), clin, made, related]) + "\n</main>"
+    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, feat, browse, FILTER_JS, how, clin, made, related]) + "\n</main>"
 
     url, img = f"{SITE}/downloads/", f"{SITE}/images/og/handouts.jpg"
     desc = (f"{len(pub)} free printable kidney-care handouts: Filipino food guides, logs and trackers, emergency plans and "

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def esc(value):
     return html.escape(str(value), quote=True)
 
-def render(pub, cats, slot):
+def render(pub, cats, slot, xpl=""):
     categories = []
     for key, label, desc in cats:
         rows = sorted((r for r in pub if r['category'] == key), key=lambda r: r['title'].lower())
@@ -32,7 +32,7 @@ def render(pub, cats, slot):
 <div class="hl-progress" aria-hidden="true"><span></span></div></div>
 <p class="hl-lead hero-tagline">Food guides for Filipino kitchens, records for your next visit, and plans to keep close. Free to print, fill in, and share.</p>
 <div class="hl-actions"><a class="hl-primary" href="#browse">Browse all handouts <span aria-hidden="true">↗</span></a><a href="#how">How to use them →</a></div>
-<p class="hl-fine">Free · No account required · A4 ready</p></div>
+<p class="hl-fine">Free · No account required · A4 ready</p>{xpl}</div>
 <figure class="hl-preview"><div class="hl-preview-top"><span>FROM THE LIBRARY</span><span id="hl-preview-kind">{esc(first['label'])}</span></div>
 <a id="hl-preview-link" href="{esc(first['pdf'])}" aria-label="Open {esc(first['title'])}"><div class="hl-paper"><img id="hl-cover" src="{esc(first['thumb'])}" width="240" height="339" alt="First page of {esc(first['title'])}" fetchpriority="high"></div></a>
 <figcaption><span id="hl-preview-meta">{str(first['pages']) + ' pages' if first['pages'] else 'Printable resource'}{' · Fillable' if first['fillable'] else ''}</span><h2 id="hl-preview-title">{esc(first['title'])}</h2><span class="hl-preview-hint">Open the handout ↗</span></figcaption></figure></div>
