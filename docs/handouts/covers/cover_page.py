@@ -500,6 +500,20 @@ COVERS = {
             ('How do I build my plate?', 'Noche Buena and Media Noche, two ways.'),
             ('How do I say no politely?', 'Words to use, and before-and-after checks.')],
     warn=('On dialysis?', 'Never skip or shorten a session: confirm the holiday schedule now.')),
+ 'wgmr-vitamin-b-kidney-disease': dict(
+    strip='B Vitamins and Your Kidneys', tag='Patient guide · Vitamins', accent='#9d174d',
+    title='B Vitamins and <em>Your Kidneys</em>:<br>When You Need Them, When You Don’t',
+    sub='Dialysis washes some B vitamins out, and some tests are worth asking for. But more is not better: take what treats a real need.',
+    alt='Editorial cartoon: in a Filipino backyard, a nursing student pours one dipper of golden water into her grandfather’s leaking clay jar, while her grandmother stops a grinning vendor from flooding it with a hose from a tank marked MEGA DOSE; a cracked, overflowing jar stands behind him.',
+    caption='Top up what leaks out. Don’t flood the jar.',
+    story=['Lolo Ben, 67, a retired jeepney driver from Cavite, has diabetes and has been on hemodialysis for a year. Every session washes some of his <b>B vitamins and vitamin C</b> out, like the dripping spout on the jar.',
+           'His granddaughter Joy, a nursing student, brought every vitamin box to his nephrologist. The “senior” multivitamin had <b>vitamin A</b>, and a neighbor’s “nerve vitamin” had <b>200 mg of B6</b>: the vendor’s hose. Both were stopped, and a <b>B12 test</b> was ordered because of his years on metformin.',
+           'Now he takes <b>one renal B-complex with vitamin C</b> after each session, plus B12 because his level was low. He spends less on vitamins, and his feet burn less at night.'],
+    inside=[('Needed or not?', 'Who needs B vitamins, and who does not.'),
+            ('Why a renal vitamin on dialysis?', 'What dialysis washes out, and how to take it.'),
+            ('Which labels to avoid?', 'Vitamin A, high-dose B6 and vitamin C, minerals.'),
+            ('Why not more?', 'Three large trials of high-dose B vitamins.')],
+    warn=('On dialysis?', 'Show every vitamin to your nephrologist before you buy it: ordinary multivitamins carry vitamin A.')),
 }
 
 
