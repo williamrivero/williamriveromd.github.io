@@ -27,7 +27,7 @@ EXCLUDE_DIRS = ("tools/", "image-prompts/", "blueprints/", "wgmr-image-prompts/"
                 "scripts-qa/", "scripts_i18n/", "tests/", "olmocr/", "docs/", ".github/", ".claude/",
                 "functions/", "functions-lib/", ".claude-plugin/")   # Pages Functions source (compiled by Cloudflare, never served as files)
 # data/ holds generator inputs; only these subfolders are read by pages in the browser.
-DATA_SERVED = ("data/drugs/supplements/", "data/allocation-calculators/")
+DATA_SERVED = ("data/drugs/supplements/", "data/allocation-calculators/", "data/site-search.json")   # sitewide search index (header magnifier)
 EXCLUDE_EXT = (".py", ".pyc", ".md", ".sh", ".cjs", ".log", ".command")
 
 
