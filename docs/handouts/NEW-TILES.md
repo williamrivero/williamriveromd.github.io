@@ -28,6 +28,7 @@ strip are already built: `images/downloads/<slug>.webp` (240 px wide, first page
 | 18 | `downloads/wgmr-kidney-transplant-philippines.pdf` | Kidney Transplant in the Philippines: From Work-Up to Lifelong Care | Printable 9-page guide — the steps to a transplant, PhilHealth Z Benefit rates and the post-transplant package, closing the cost gap, anti-rejection medicines (and pomelo), warning signs, a fillable transplant record, and the 30 transplant hospitals in the Kidney Care Finder. | `kidney` | PDF Download · 9 pages · fillable · tags `download patient caregiver transplant philippines` |
 | 19 | `downloads/wgmr-vitamin-d-kidney-disease.pdf` | Vitamin D and Your Kidneys: A Guide for Filipino Patients | Printable 9-page guide: why vitamin D can be low in a sunny country, vitamin D3 vs active vitamin D (calcitriol, alfacalcidol, paricalcitol) with Philippine brands, which test to ask for, KDIGO advice by CKD stage and on dialysis, food and sun, the warning signs of too much vitamin D, and a fillable record. | `sun` | PDF Download · 9 pages · fillable · tags `download patient caregiver nutrition` (Dec 8 2026; published) |
 | 20 | `downloads/wgmr-ckd-bone-loss-height-loss.pdf` | Stand Tall on Dialysis: Bone Loss, Height Loss and How to Push Back | Printable 9-page guide: why kidney disease thins the bones (CKD-MBD), how people become shorter (silent spine fractures, stooping, muscle loss), six things that push back, the tests (height at every visit, KDIGO labs, DXA, spine X-ray), exercise and protein, bone medicines with Philippine brands and why the CKD-MBD picture comes first, falls prevention and a fillable height tracker. | `bone` | PDF Download · 9 pages · fillable · tags `download patient caregiver dialysis` (Dec 8 2026; published) |
+| 21 | `downloads/wgmr-intermittent-fasting-kidney.pdf` | Intermittent Fasting: Weight, Longevity and Your Kidneys | Printable 9-page guide: the types of intermittent fasting, what happens in the body during a fast, what the trials show for weight and longevity, who should not fast (dialysis, insulin, SGLT2 inhibitors, transplant), medicines to review, a kidney-safe way to try it, a Filipino plate, Ramadan and when to stop. | `clock` | PDF Download · 9 pages · fillable · tags `download patient caregiver nutrition` (Dec 8 2026; published) |
 
 ## Ready-to-paste markup
 
@@ -309,6 +310,15 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
     <div class="tile-title">Stand Tall on Dialysis: Bone Loss, Height Loss and How to Push Back</div>
     <div class="tile-meta"><span class="meta-tag tag-download">PDF Download</span></div>
     <div class="tile-teaser">Printable 9-page guide: why bones thin and people get shorter on dialysis, six things that push back, the tests to ask for, exercise and protein, bone medicines with Philippine brands, falls prevention and a fillable height tracker.</div>
+  </div>
+  <span class="tile-arrow">↓</span>
+</a>
+<a href="../downloads/wgmr-intermittent-fasting-kidney.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver nutrition" data-text="intermittent fasting time-restricted eating 16:8 5:2 alternate-day fasting calorie restriction weight loss longevity CALERIE metabolic switch ketones insulin hypoglycemia sulfonylurea gliclazide SGLT2 inhibitor dapagliflozin ketoacidosis potassium hyperkalemia dialysis transplant tacrolimus uric acid gout kidney stones protein sarcopenia Ramadan Lent Filipino food printable fillable handout download">
+  <div class="tile-icon dl" data-icon="clock"></div>
+  <div class="tile-body">
+    <div class="tile-title">Intermittent Fasting: Weight, Longevity and Your Kidneys</div>
+    <div class="tile-meta"><span class="meta-tag tag-download">PDF Download</span></div>
+    <div class="tile-teaser">Printable 9-page guide: what happens in the body during a fast (with a fuel-by-hour picture), what the trials show for weight and longevity, who should not fast, medicines to review first, a kidney-safe way to try it, a Filipino plate, Ramadan and when to stop.</div>
   </div>
   <span class="tile-arrow">↓</span>
 </a>

@@ -556,6 +556,20 @@ COVERS = {
             ('Should I eat less protein now?', 'No: most people need more, 1.0 to 1.2 g per kg (KDOQI 2020).'),
             ('Can I still enjoy a fiesta?', 'Filipino swaps and a weekly rhythm for planned treats.')],
     warn=('Never eat balimbing (star fruit).', 'Breathless lying flat, chest pain, weakness or a skipped session: get help now.')),
+ 'wgmr-intermittent-fasting-kidney': dict(
+    strip='Intermittent Fasting and Kidney Disease', tag='Patient guide · Nutrition', accent='#2e6b3e',
+    title='Intermittent Fasting:<br><em>Weight, Longevity and Your Kidneys</em>',
+    sub='Fasting can help you eat less. It is not magic, and with kidney disease it needs a plan.',
+    alt='Editorial cartoon: in a Filipino family kitchen at night, a smiling barangay tanod has hung a KITCHEN CURFEW sign with a small padlock across the refrigerator while little green bean-shaped helpers sweep the kitchen with walis tingting; a grandmother in a floral house dress raises a card reading PASS, and her granddaughter, a nursing student, holds a plate with a pandesal, a boiled egg and a glass of water as the tanod tips his cap and lets her through.',
+    caption='A kitchen curfew can help. Some of us need a pass.',
+    story=['Lola Ising, 72, a retired teacher from Lanao del Norte, is on hemodialysis and takes insulin. Her son started <b>16:8 fasting</b> and lost weight, and the whole house began closing the kitchen at 8 pm.',
+           'The curfew is the eating window; the little sweepers are the body burning stored fat while <b>insulin falls</b>. But for Lola, long gaps mean <b>low blood sugar</b> and <b>high potassium</b>, so her nephrologist wrote her a pass: a planned bedtime snack and her insulin adjusted for the day.',
+           'Her granddaughter Joy, a nursing student, keeps the plan on the ref door. Her son keeps his window, eats fish or egg at every meal and drinks water during the fast. Lola keeps her pass, and no more night-time lows.'],
+    inside=[('Does fasting really work?', 'About as well as eating less every day.'),
+            ('Will it help me live longer?', 'Proven in animals; in people, better risk factors only.'),
+            ('Who should not fast?', 'Dialysis, insulin or sulfonylureas, and others without a plan.'),
+            ('How do I try it safely?', 'Start with 12 hours overnight, water and protein.')],
+    warn=('Never skip or change a dose on your own.', 'On insulin, sulfonylureas or SGLT2 inhibitors, plan any fast with your doctor first.')),
 }
 
 
