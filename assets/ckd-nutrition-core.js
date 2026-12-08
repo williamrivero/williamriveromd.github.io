@@ -420,6 +420,8 @@
   //     phosphorus 700 mg; RENI 2002 sodium and potassium are not converted.
   // US: % Daily Value. 2016 format (shows "Added Sugars"): sodium 2,300, potassium 4,700, phosphorus 1,250 mg, protein 50 g, 2,000 kcal.
   //     Older format: sodium 2,400, potassium 3,500, phosphorus 1,000 mg.
+  // PDRI 2015 values checked against FDA Circular No. 2023-009 and its Annex A (FNRI summary tables, rev. 2018):
+  // general foods = men 19-29 y; sodium = WHO 2012 limit (sec. VI.G, no RNI); children's foods = 6-9 y.
   var LABEL_REFS = {
     pdri: { short: 'REI/RNI', name: 'Philippine % REI/RNI (PDRI 2015, men 19–29 years)', values: { kcal: 2530, protein: 71, sodium: 2000, potassium: 2000, phosphorus: 700 } },
     reni: { short: 'RENI', name: 'Philippine % RENI (2002 RENI)', values: { kcal: 2490, protein: 67, phosphorus: 700 } },
@@ -433,7 +435,12 @@
     else if (/daily\s*val|%\s*DV\b/i.test(t)) r = /added\s*sugar/i.test(t) ? LABEL_REFS.dv : LABEL_REFS.dvOld;
     if (!r) return null;
     var out = { key: r === LABEL_REFS.pdri ? 'pdri' : r === LABEL_REFS.reni ? 'reni' : r === LABEL_REFS.dv ? 'dv' : 'dvOld', short: r.short, name: r.name, values: r.values };
-    if ((out.key === 'pdri' || out.key === 'reni') && /\b6\s*[-–]\s*9\s*y/i.test(t)) { out.child = true; out.values = {}; }
+    if ((out.key === 'pdri' || out.key === 'reni') && /\b6\s*[-–]\s*9\s*y/i.test(t)) {
+      out.child = true;
+      // Annex A, boys 6-9 y (the higher of the two); WHO scales the children's sodium limit by energy needs, so sodium is not converted
+      if (out.key === 'pdri') { out.name = 'Philippine % REI/RNI (PDRI 2015, children 6–9 years)'; out.values = { kcal: 1600, protein: 30, potassium: 1600, phosphorus: 500 }; }
+      else out.values = {};
+    }
     return out;
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -537,7 +544,7 @@
         res.notes.push(cap(x[0] === 'kcal' ? 'energy' : x[0]) + ' estimated from ' + pc + '% ' + res.reference.short + ' (' + pc + '% of ' + ref.toLocaleString('en-US') + ' ' + unit + ' = about ' + v.toLocaleString('en-US') + ' ' + unit + '); label percentages are rounded, so this is approximate');
       });
       if (Object.keys(res.fromPct).length) res.notes.unshift('Label percentages read as ' + res.reference.name);
-      if (res.reference.child) res.notes.push('This label uses the children\'s reference (6–9 years); percentages were not converted');
+      if (res.reference.child && res.reference.key === 'reni') res.notes.push('This label uses the children\'s reference (6–9 years); percentages were not converted');
     }
     // ingredient list
     var ing = raw.match(/ingredients?\s*[:;.]\s*([\s\S]{3,1200}?)(?:\n\s*\n|contains\b|allergen|nutrition\s*facts|manufactured|distributed|best\s*before|$)/i);

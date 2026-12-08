@@ -153,7 +153,9 @@ ok(N.parseQty('1,5 kg pork').q === 1.5, 'parseQty decimal comma');
 { const a = N.parseLabel('%RENI\nSodium 15%\nPotassium 8%\nProtein 9%');
   ok(a.reference.key === 'reni' && a.sodium === null && a.potassium === null && a.protein === 6 && a.notes.some(n => /no amount we can convert/.test(n)), 'RENI 2002: Na/K not converted, protein 67 g ' + JSON.stringify([a.sodium, a.potassium, a.protein])); }
 { const a = N.parseLabel('%REI/RNI based on PDRI 2015 reference for children 6-9 years\nSodium 10%');
-  ok(a.sodium === null && a.reference.child, 'children reference not converted'); }
+  ok(a.sodium === null && a.reference.child, 'children reference: sodium not converted'); }
+{ const a = N.parseLabel('%REI/RNI based on PDRI 2015 reference for children 6-9 years\nPhosphorus 10%\nProtein 20%');
+  ok(a.phosphorus === 50 && a.protein === 6, 'children 6-9 y: Annex A values (P 500 mg, protein 30 g)'); }
 { const a = N.parseLabel('Sodium 10%'); ok(a.sodium === null && a.reference === null, 'no reference named: no conversion'); }
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
