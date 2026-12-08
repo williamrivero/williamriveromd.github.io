@@ -382,6 +382,7 @@ def main():
             add("/assets/" + f.name)
     for icon in ICONS:
         add(icon)
+    add("/atlas/search.json")  # the search bar's "Whole Atlas" scope (atlas_searchbar.py, Dec 8 2026)
     core = dict(files)
     # The 3D models are an OPTIONAL part of the Imago download (Dr. Rivero, Nov 29 2026): the 3D page, its scripts
     # and the model files, minus anything the core download already holds.

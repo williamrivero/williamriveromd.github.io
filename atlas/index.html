@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','inz014u i77p9bj i90pv0m iv5cxiw c97dzba jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','inz014u i77p9bj iyqi92v i058ic8 iv5cxiw c97dzba jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -178,13 +178,6 @@ html[data-theme~="dark"] .atl-main h2{color:#fff}
 html[data-theme~="dark"] .atl-sec>*{--c:var(--cd)}  /* on the children: the card's own inline --c would win over a rule on the card */
 .atl-find{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin:0 0 38px}
 .atl-find p{margin:0 0 12px;color:var(--text-mid);font-size:15px}
-.atl-q{display:flex;align-items:center;gap:10px;border:2px solid var(--border);border-radius:14px;padding:0 14px;background:var(--bg)}
-.atl-q{position:sticky;top:66px;z-index:5;box-shadow:0 0 0 10px var(--card)}
-@media (max-width:600px){.atl-q{position:static;box-shadow:none}}
-@media print{.atl-q{position:static;box-shadow:none}}
-.atl-q:focus-within{border-color:#7c3aed}
-.atl-q svg{width:20px;height:20px;flex:none;color:var(--muted)}
-.atl-q input{flex:1;min-width:0;border:0;background:transparent;font:500 16px/1 Manrope,system-ui,sans-serif;color:var(--text);padding:14px 0;outline:none}
 .atl-res{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
 .atl-res a{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text);background:var(--soft)}
 .atl-res a:hover,.atl-res a:focus-visible{background:rgba(124,58,237,.1)}
@@ -212,6 +205,88 @@ html[data-theme~="dark"] .atl-rc span{color:#c4b5fd}
 @media (max-width:820px){.atl-intro,.atl-two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.atl-main{padding:22px 16px 44px}.atl-res .k{min-width:0}.atl-res a{flex-direction:column;gap:2px}}
 @media print{.atl-find,.atl-app,.atl-xpl{display:none}}
+</style>
+<style id="asb-css">
+.asb{position:sticky;top:var(--asb-top,56px);z-index:60;box-sizing:border-box;height:68px;padding:10px 0;background:var(--bg,#f6f7fa);
+ border-bottom:1px solid var(--border,#dfe3ea)}
+.asb *{box-sizing:border-box}
+.asb-in,.asb-chips{width:100%;max-width:calc(var(--asb-w,1248px) + 2 * var(--asb-pad,42px));margin:0 auto;padding:0 var(--asb-pad,42px)}
+.asb-row{position:relative;display:flex;align-items:center;gap:10px;height:48px}
+.asb-q{flex:1;min-width:0;height:48px;display:flex;align-items:center;gap:8px;border:2px solid var(--border,#d5dae3);border-radius:14px;
+ padding:0 6px 0 14px;background:var(--white,#fff);cursor:text}
+.asb-q:focus-within{border-color:#7c3aed}
+.asb-q>svg{width:19px;height:19px;flex:none;color:var(--text-muted,#5b6475)}
+.asb-q input{flex:1;min-width:110px;border:0;background:transparent;font:500 16px/1.2 Manrope,system-ui,sans-serif;color:var(--text,#1e2a38);
+ padding:12px 0;outline:none;-webkit-appearance:none;appearance:none}
+.asb-q input::placeholder{color:var(--text-muted,#5b6475);opacity:1}
+.asb-q input::-webkit-search-cancel-button,.asb-q input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.asb-n{flex:0 1 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;font:600 12.5px/1.2 Inter,system-ui,sans-serif;color:var(--text-muted,#5b6475);white-space:nowrap}
+.asb-n:empty{display:none}
+button.asb-n{border:0;background:transparent;cursor:pointer;padding:8px 6px;border-radius:8px;color:#6d28d9;text-decoration:underline}
+.asb-x{flex:none;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--text-muted,#5b6475);
+ font:400 22px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+.asb-x:hover{background:color-mix(in srgb,var(--text,#1e2a38) 9%,transparent)}
+.asb-x[hidden],.asb-res[hidden]{display:none!important}
+.asb-scope{flex:none;display:flex;height:48px;padding:3px;border:2px solid var(--border,#d5dae3);border-radius:14px;background:var(--white,#fff)}
+.asb-scope button{border:0;border-radius:10px;padding:0 14px;background:transparent;color:var(--text-mid,#3b4656);
+ font:700 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.asb-scope button[aria-checked="true"]{background:#7c3aed;color:#fff}
+.asb-q input:focus-visible{outline:none}
+.asb-x:focus-visible,.asb-scope button:focus-visible,.asb-chips button:focus-visible,button.asb-n:focus-visible{outline:3px solid #7c3aed;outline-offset:1px}
+.asb-res{position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:min(62vh,520px);overflow:auto;background:var(--white,#fff);
+ border:1px solid var(--border,#d5dae3);border-radius:14px;box-shadow:0 14px 34px rgba(15,21,32,.18);padding:8px}
+.asb-res ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.asb-res a{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text,#1e2a38)}
+.asb-res a:hover,.asb-res a:focus-visible,.asb-res a.asb-on{background:rgba(124,58,237,.1);outline:none}
+.asb-res .k{flex:none;min-width:112px;font:800 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6d28d9}
+.asb-res .t{font:600 15px/1.4 Manrope,system-ui,sans-serif}
+.asb-res p{margin:6px 10px 4px;font-size:13.5px;line-height:1.45;color:var(--text-muted,#5b6475)}
+.asb-res p a{display:inline;padding:0;color:#6d28d9;font-weight:700;text-decoration:underline}
+.asb-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px auto 16px}
+.asb-chips span{font:700 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted,#5b6475)}
+.asb-chips button{min-height:36px;padding:7px 14px;border-radius:999px;border:1px solid var(--border,#d5dae3);background:var(--white,#fff);
+ color:var(--text,#1e2a38);font:600 13.5px/1.2 Manrope,system-ui,sans-serif;cursor:pointer}
+.asb-chips button:hover{border-color:#7c3aed;color:#6d28d9}
+.asb-chips button[aria-pressed="true"]{background:#7c3aed;border-color:#7c3aed;color:#fff}
+html[data-theme~="dark"] .asb{background:var(--bg,#0f1520);border-bottom-color:var(--border,#2a3548)}
+html[data-theme~="dark"] .asb-q,html[data-theme~="dark"] .asb-scope,html[data-theme~="dark"] .asb-res,html[data-theme~="dark"] .asb-chips button{
+ background:var(--white,#16202f);border-color:#3a4659}
+html[data-theme~="dark"] .asb-q:focus-within{border-color:#a78bfa}
+html[data-theme~="dark"] .asb-scope button{color:#c9d2e0}
+html[data-theme~="dark"] .asb-scope button[aria-checked="true"],html[data-theme~="dark"] .asb-chips button[aria-pressed="true"]{background:#a78bfa;color:#1b1030}
+html[data-theme~="dark"] .asb-res .k,html[data-theme~="dark"] .asb-res p a,html[data-theme~="dark"] button.asb-n,
+html[data-theme~="dark"] .asb-chips button:hover{color:#c4b5fd}
+html[data-theme~="dark"] .asb-res a{color:#e8eaf0}
+html[data-theme~="dark"] .asb-res a:hover,html[data-theme~="dark"] .asb-res a:focus-visible,html[data-theme~="dark"] .asb-res a.asb-on{background:rgba(167,139,250,.16)}
+/* the old fields stay in the page for the bar to drive, out of sight */
+.atlas-sidebar-search,.atl-ls{display:none!important}
+/* things that stick below the bar */
+@media (min-width:601px){
+ .atlas-sidebar{top:calc(var(--asb-top,56px) + 84px)!important;max-height:calc(100vh - var(--asb-top,56px) - 104px)!important}
+ .rx-list,.va-list,.m3-list{top:calc(var(--asb-top,0px) + 80px)!important;max-height:calc(100vh - var(--asb-top,0px) - 92px)!important}
+ .rx-stage,.va-stage,.m3-stage{top:calc(var(--asb-top,0px) + 80px)!important}
+ .atl-drw.rx-list,.atl-drw.va-list,.atl-drw.m3-list,.atl-drw.atlas-sidebar{top:0!important;max-height:none!important}
+}
+@media (min-width:601px) and (max-width:900px){.atlas-sidebar{top:calc(var(--asb-top,56px) + 68px)!important}}
+@media (max-width:600px){
+ .asb{position:static;height:auto;padding:12px 0 4px;border-bottom:0}
+ .asb-in,.asb-chips{padding:0 16px}
+ .asb-row{flex-wrap:wrap;height:auto;gap:8px}
+ .asb-q{flex:1 1 100%}
+ .asb-scope{flex:1 1 100%;height:44px}.asb-scope button{flex:1}
+ .asb-res{top:calc(100% + 6px)}
+ .asb-res .k{min-width:0}.asb-res a{flex-direction:column;gap:2px}
+ .asb-chips{flex-wrap:nowrap;overflow-x:auto;margin:10px auto 14px;padding-bottom:4px;scrollbar-width:none}
+ .asb-chips::-webkit-scrollbar{display:none}
+ .asb-chips button{flex:none}
+}
+/* the Atlas home keeps its card: the bar sits inside it */
+.asb-home{position:sticky;top:56px;height:auto;padding:0;border:0;background:var(--card,#fff);box-shadow:0 0 0 10px var(--card,#fff)}
+html[data-theme~="dark"] .asb-home{background:var(--card,#172235);box-shadow:0 0 0 10px var(--card,#172235)}
+.asb-home .asb-in,.asb-home~.asb-chips{max-width:none;padding:0}
+.asb-home~.asb-chips{margin:14px 0 4px}
+@media (max-width:600px){.asb-home{position:static;box-shadow:none;padding:0}.asb-home .asb-in{padding:0}}
+@media print{.asb,.asb-chips{display:none!important}}
 </style>
 <style id="xpl-css">
 .xpl{--xpl-bg:#fff;--xpl-bd:#d9e1ea;--xpl-tx:#475569;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;margin:16px 0 0;max-width:540px;padding:10px;border:1px solid var(--xpl-bd);border-radius:14px;background:var(--xpl-bg);box-shadow:0 4px 14px rgba(15,30,51,.07);box-sizing:border-box;text-align:left;}
@@ -348,13 +423,13 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
   <section class="atl-find" id="atl-search" aria-labelledby="atl-find-h">
     <h2 id="atl-find-h">Search the whole Atlas</h2>
     <p>One search over all five sections: a structure, a disease, a procedure or a test.</p>
-    <div class="atl-q" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input type="search" id="atl-q" placeholder="Try glomerulus, fistula, hydronephrosis, lupus" autocomplete="off" aria-label="Search the whole Atlas"></div>
+    <!-- ATLAS-SEARCHBAR (tools/atlas/atlas_searchbar.py) --><div class="asb asb-home" data-kind="home" data-label="Search the whole Atlas" role="search"><div class="asb-in"><div class="asb-row"><label class="asb-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg><input type="search" id="atl-q" placeholder="Try glomerulus, fistula, hydronephrosis, lupus" autocomplete="off" aria-label="Search the whole Atlas" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="asb-n" aria-live="polite"></span><button type="button" class="asb-x" aria-label="Clear the search" hidden>&times;</button></label></div></div></div><div class="asb-chips" role="group" aria-label="Popular searches"><span>Try</span><button type="button" data-q="glomerulus" aria-pressed="false">Glomerulus</button><button type="button" data-q="fistula" aria-pressed="false">AV fistula</button><button type="button" data-q="hydronephrosis" aria-pressed="false">Hydronephrosis</button><button type="button" data-q="lupus" aria-pressed="false">Lupus</button><button type="button" data-q="transplant" aria-pressed="false">Transplant</button><button type="button" data-q="catheter" aria-pressed="false">Dialysis catheter</button></div><!-- /ATLAS-SEARCHBAR -->
+
     <ul class="atl-res" id="atl-res"></ul><p class="atl-res-n" id="atl-res-n" aria-live="polite"></p>
   </section>
 
-  <div class="atl-sub"><h2 id="atl-recent">Recently added</h2><span>171 new in November 2026</span></div>
-  <div class="atl-recent"><a class="atl-rc" href="/guides/nephrology-atlas-illustrations#a42"><img src="/images/atlas-thumbs/aldosterone-synthase-inhibitor-vs-mra-visual-aid-hybrid-v2.26595368.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Illustration</span><b>Two Ways to Block Aldosterone — Synthase Inhibition vs Receptor Antagonism</b></a><a class="atl-rc" href="/guides/nephrology-atlas-illustrations#a43"><img src="/images/atlas-thumbs/retroaortic-left-renal-vein-anatomy-2d.63f4aa76.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Illustration</span><b>Retroaortic Left Renal Vein — Normal vs Variant Course</b></a><a class="atl-rc" href="/guides/nephrology-atlas-illustrations#c57"><img src="/images/atlas-thumbs/igan-oxford-mest-c-urine-visual-aid-hybrid-v2.020b8b1d.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Illustration</span><b>IgA Nephropathy — Active vs Chronic Lesions (Oxford MEST-C) &amp; What the Urine Tracks</b></a><a class="atl-rc" href="/guides/nephrology-atlas-illustrations#c58"><img src="/images/atlas-thumbs/diabetic-nephropathy-rps-trident-classes-pathology-2d.f0150602.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Illustration</span><b>Diabetic Nephropathy on Biopsy — The Four RPS Classes and a Proposed Fifth</b></a><a class="atl-rc" href="/guides/nephrology-atlas-illustrations#c59"><img src="/images/atlas-thumbs/lupus-nephritis-blood-immune-groups-visual-aid-hybrid-v2.e74dce96.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Illustration</span><b>Lupus Nephritis — Three Blood Immune Groups on Mass Cytometry</b></a><a class="atl-rc" href="/guides/nephrology-atlas-illustrations#kb19"><img src="/images/atlas-thumbs/ckd-nitrate-ecoli-indoxyl-sulfate-loop-mechanism.960f8ead.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Illustration</span><b>The CKD Gut Loop — Host Nitrate, E. coli and Indoxyl Sulfate</b></a><a class="atl-rc" href="/guides/nephrology-atlas-illustrations#p27"><img src="/images/atlas-thumbs/hdf-pre-vs-post-filter-replacement-2d.cbead187.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Illustration</span><b>Hemodiafiltration — Replacement Fluid Before or After the Filter</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-anca-necrosis"><img src="/images/atlas-pathology/path-anca-necrosis-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>ANCA glomerulonephritis: fibrinoid necrosis</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-igan-crescent"><img src="/images/atlas-pathology/path-igan-crescent-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>IgA nephropathy with crescents</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-mn-pla2r"><img src="/images/atlas-pathology/path-mn-pla2r-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Membranous nephropathy: PLA2R and IgG4</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-fullhouse-if"><img src="/images/atlas-pathology/path-fullhouse-if-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Full-house immunofluorescence</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-cryo"><img src="/images/atlas-pathology/path-cryo-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Cryoglobulinemic glomerulonephritis</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-ddd-em"><img src="/images/atlas-pathology/path-ddd-em-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Dense deposit disease (electron microscopy)</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-lcdd"><img src="/images/atlas-pathology/path-lcdd-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Light chain deposition disease</b></a></div>
+  <div class="atl-sub"><h2 id="atl-recent">Recently added</h2><span>84 new in December 2026</span></div>
+  <div class="atl-recent"><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-normal"><img src="/images/atlas-pathology/path-normal-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Normal glomerulus</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-mcd-em"><img src="/images/atlas-pathology/path-mcd-em-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Minimal change disease</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-fsgs"><img src="/images/atlas-pathology/path-fsgs-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Focal segmental glomerulosclerosis (FSGS)</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-collapsing"><img src="/images/atlas-pathology/path-collapsing-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Collapsing glomerulopathy</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-membranous"><img src="/images/atlas-pathology/path-membranous-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Membranous nephropathy</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-membranous-spikes"><img src="/images/atlas-pathology/path-membranous-spikes-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Membranous nephropathy: spikes</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-iga-if"><img src="/images/atlas-pathology/path-iga-if-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>IgA vasculitis nephritis (IgA stain)</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-lupus"><img src="/images/atlas-pathology/path-lupus-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Diffuse proliferative lupus nephritis</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-lupus-wireloop"><img src="/images/atlas-pathology/path-lupus-wireloop-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Wire-loop lesion in lupus nephritis</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-pign"><img src="/images/atlas-pathology/path-pign-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Post-infectious glomerulonephritis</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-mpgn"><img src="/images/atlas-pathology/path-mpgn-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Membranoproliferative pattern</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-crescentic"><img src="/images/atlas-pathology/path-crescentic-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Crescentic glomerulonephritis</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-crescentic-if"><img src="/images/atlas-pathology/path-crescentic-if-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Crescent with immunofluorescence</b></a><a class="atl-rc" href="/guides/nephrology-atlas-pathology#path-antigbm-if"><img src="/images/atlas-pathology/path-antigbm-if-thumb.webp" alt="" width="220" height="124" loading="lazy" decoding="async"><span>Biopsy case</span><b>Anti-GBM disease</b></a></div>
 
   <div class="atl-two">
     <section class="atl-app" id="atl-app" aria-labelledby="atl-app-h"><h2 id="atl-app-h">Imago: the Atlas on your phone</h2>
@@ -383,7 +458,14 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
     n.textContent=hits.length?(hits.length>24?'Showing 24 of '+hits.length+' matches. Add a word to narrow it.':hits.length+(hits.length===1?' match':' matches')):'No matches. Try another word, or open a section below.';
   }
   q.addEventListener('input',run);
-  var p=new URLSearchParams(location.search).get('q'); if(p){q.value=p;run();}
+  var X=document.querySelector('.asb-x'),C=[].slice.call(document.querySelectorAll('.asb-chips button'));
+  function sync(){if(X&&X.hidden!==!q.value)X.hidden=!q.value;C.forEach(function(c){var on=norm(c.getAttribute('data-q'))===norm(q.value).trim();c.setAttribute('aria-pressed',on?'true':'false');});}
+  q.addEventListener('input',sync);
+  if(X)X.addEventListener('click',function(){q.value='';run();sync();q.focus();});
+  C.forEach(function(c){c.addEventListener('click',function(){q.value=c.getAttribute('data-q');run();sync();});});
+  q.addEventListener('keydown',function(e){if(e.key==='Escape'&&q.value){e.preventDefault();q.value='';run();sync();}
+    else if(e.key==='Enter'){e.preventDefault();var a=out.querySelector('a');if(a)location.href=a.href;}});
+  var p=new URLSearchParams(location.search).get('q'); if(p){q.value=p;run();sync();}
 })();
 </script>
 <script defer src="/assets/atlas-landing.js?v=90db7c0d0b"></script>

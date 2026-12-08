@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "academy" / "explainers"))
 
 import atlas_subhero  # noqa: E402
+import atlas_searchbar  # noqa: E402  (Dec 8 2026: one search bar on every Atlas page)
 
 SITE = "https://renalcarematters.com"
 OUT = ROOT / "atlas" / "index.html"
@@ -106,13 +107,6 @@ html[data-theme~="dark"] .atl-main h2{color:#fff}
 html[data-theme~="dark"] .atl-sec>*{--c:var(--cd)}  /* on the children: the card's own inline --c would win over a rule on the card */
 .atl-find{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin:0 0 38px}
 .atl-find p{margin:0 0 12px;color:var(--text-mid);font-size:15px}
-.atl-q{display:flex;align-items:center;gap:10px;border:2px solid var(--border);border-radius:14px;padding:0 14px;background:var(--bg)}
-.atl-q{position:sticky;top:66px;z-index:5;box-shadow:0 0 0 10px var(--card)}
-@media (max-width:600px){.atl-q{position:static;box-shadow:none}}
-@media print{.atl-q{position:static;box-shadow:none}}
-.atl-q:focus-within{border-color:#7c3aed}
-.atl-q svg{width:20px;height:20px;flex:none;color:var(--muted)}
-.atl-q input{flex:1;min-width:0;border:0;background:transparent;font:500 16px/1 Manrope,system-ui,sans-serif;color:var(--text);padding:14px 0;outline:none}
 .atl-res{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
 .atl-res a{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text);background:var(--soft)}
 .atl-res a:hover,.atl-res a:focus-visible{background:rgba(124,58,237,.1)}
@@ -157,7 +151,14 @@ JS = r"""
     n.textContent=hits.length?(hits.length>24?'Showing 24 of '+hits.length+' matches. Add a word to narrow it.':hits.length+(hits.length===1?' match':' matches')):'No matches. Try another word, or open a section below.';
   }
   q.addEventListener('input',run);
-  var p=new URLSearchParams(location.search).get('q'); if(p){q.value=p;run();}
+  var X=document.querySelector('.asb-x'),C=[].slice.call(document.querySelectorAll('.asb-chips button'));
+  function sync(){if(X&&X.hidden!==!q.value)X.hidden=!q.value;C.forEach(function(c){var on=norm(c.getAttribute('data-q'))===norm(q.value).trim();c.setAttribute('aria-pressed',on?'true':'false');});}
+  q.addEventListener('input',sync);
+  if(X)X.addEventListener('click',function(){q.value='';run();sync();q.focus();});
+  C.forEach(function(c){c.addEventListener('click',function(){q.value=c.getAttribute('data-q');run();sync();});});
+  q.addEventListener('keydown',function(e){if(e.key==='Escape'&&q.value){e.preventDefault();q.value='';run();sync();}
+    else if(e.key==='Enter'){e.preventDefault();var a=out.querySelector('a');if(a)location.href=a.href;}});
+  var p=new URLSearchParams(location.search).get('q'); if(p){q.value=p;run();sync();}
 })();
 </script>"""
 
@@ -273,8 +274,7 @@ def build(cnt, dates, items, write, tabs_labels):
   <section class="atl-find" id="atl-search" aria-labelledby="atl-find-h">
     <h2 id="atl-find-h">Search the whole Atlas</h2>
     <p>One search over all five sections: a structure, a disease, a procedure or a test.</p>
-    <div class="atl-q" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-      <input type="search" id="atl-q" placeholder="Try glomerulus, fistula, hydronephrosis, lupus" autocomplete="off" aria-label="Search the whole Atlas"></div>
+    {atlas_searchbar.bar_html("home")}
     <ul class="atl-res" id="atl-res"></ul><p class="atl-res-n" id="atl-res-n" aria-live="polite"></p>
   </section>
 
@@ -318,9 +318,11 @@ def build(cnt, dates, items, write, tabs_labels):
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{img}">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace("</", "<" + chr(92) + "/")}</script>"""
-    css = atlas_subhero.style_tag() + "\n" + CSS + "\n" + explainer_embed.ASSETS
+    css = atlas_subhero.style_tag() + "\n" + CSS + "\n" + atlas_searchbar.style_tag() + "\n" + explainer_embed.ASSETS
     page = bw.shell("atlas/index.html", meta, css, hero + "\n" + main, JS)
     from landing_composition import apply
     page = apply(page)
     OUT.parent.mkdir(exist_ok=True)
     write(OUT, page)
+    # the same records for the "Whole Atlas" scope of the search bar on the section pages (Dec 8 2026)
+    write(OUT.parent / "search.json", json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")

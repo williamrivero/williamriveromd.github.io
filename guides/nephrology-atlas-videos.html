@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','ianc5mp i77p9bj c97dzba jwvn5j4 j6z7rhe js9w7ak jds9a3y');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','ianc5mp i77p9bj i058ic8 c97dzba jwvn5j4 j6z7rhe js9w7ak jds9a3y');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -246,6 +246,88 @@ html:is([data-shade=epaper],[data-shade=dim],[data-motion=off]) :is(.vr-dup,.vr-
 @media(forced-colors:active){.vr-row{-webkit-mask-image:none;mask-image:none}.vr-thumb{border-color:CanvasText}}
 </style>
 <link rel="stylesheet" href="/assets/atlas-landing.css?v=903e104f0d">
+<style id="asb-css">
+.asb{position:sticky;top:var(--asb-top,56px);z-index:60;box-sizing:border-box;height:68px;padding:10px 0;background:var(--bg,#f6f7fa);
+ border-bottom:1px solid var(--border,#dfe3ea)}
+.asb *{box-sizing:border-box}
+.asb-in,.asb-chips{width:100%;max-width:calc(var(--asb-w,1248px) + 2 * var(--asb-pad,42px));margin:0 auto;padding:0 var(--asb-pad,42px)}
+.asb-row{position:relative;display:flex;align-items:center;gap:10px;height:48px}
+.asb-q{flex:1;min-width:0;height:48px;display:flex;align-items:center;gap:8px;border:2px solid var(--border,#d5dae3);border-radius:14px;
+ padding:0 6px 0 14px;background:var(--white,#fff);cursor:text}
+.asb-q:focus-within{border-color:#7c3aed}
+.asb-q>svg{width:19px;height:19px;flex:none;color:var(--text-muted,#5b6475)}
+.asb-q input{flex:1;min-width:110px;border:0;background:transparent;font:500 16px/1.2 Manrope,system-ui,sans-serif;color:var(--text,#1e2a38);
+ padding:12px 0;outline:none;-webkit-appearance:none;appearance:none}
+.asb-q input::placeholder{color:var(--text-muted,#5b6475);opacity:1}
+.asb-q input::-webkit-search-cancel-button,.asb-q input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.asb-n{flex:0 1 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;font:600 12.5px/1.2 Inter,system-ui,sans-serif;color:var(--text-muted,#5b6475);white-space:nowrap}
+.asb-n:empty{display:none}
+button.asb-n{border:0;background:transparent;cursor:pointer;padding:8px 6px;border-radius:8px;color:#6d28d9;text-decoration:underline}
+.asb-x{flex:none;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:var(--text-muted,#5b6475);
+ font:400 22px/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+.asb-x:hover{background:color-mix(in srgb,var(--text,#1e2a38) 9%,transparent)}
+.asb-x[hidden],.asb-res[hidden]{display:none!important}
+.asb-scope{flex:none;display:flex;height:48px;padding:3px;border:2px solid var(--border,#d5dae3);border-radius:14px;background:var(--white,#fff)}
+.asb-scope button{border:0;border-radius:10px;padding:0 14px;background:transparent;color:var(--text-mid,#3b4656);
+ font:700 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.asb-scope button[aria-checked="true"]{background:#7c3aed;color:#fff}
+.asb-q input:focus-visible{outline:none}
+.asb-x:focus-visible,.asb-scope button:focus-visible,.asb-chips button:focus-visible,button.asb-n:focus-visible{outline:3px solid #7c3aed;outline-offset:1px}
+.asb-res{position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:min(62vh,520px);overflow:auto;background:var(--white,#fff);
+ border:1px solid var(--border,#d5dae3);border-radius:14px;box-shadow:0 14px 34px rgba(15,21,32,.18);padding:8px}
+.asb-res ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.asb-res a{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text,#1e2a38)}
+.asb-res a:hover,.asb-res a:focus-visible,.asb-res a.asb-on{background:rgba(124,58,237,.1);outline:none}
+.asb-res .k{flex:none;min-width:112px;font:800 11px/1.4 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6d28d9}
+.asb-res .t{font:600 15px/1.4 Manrope,system-ui,sans-serif}
+.asb-res p{margin:6px 10px 4px;font-size:13.5px;line-height:1.45;color:var(--text-muted,#5b6475)}
+.asb-res p a{display:inline;padding:0;color:#6d28d9;font-weight:700;text-decoration:underline}
+.asb-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px auto 16px}
+.asb-chips span{font:700 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted,#5b6475)}
+.asb-chips button{min-height:36px;padding:7px 14px;border-radius:999px;border:1px solid var(--border,#d5dae3);background:var(--white,#fff);
+ color:var(--text,#1e2a38);font:600 13.5px/1.2 Manrope,system-ui,sans-serif;cursor:pointer}
+.asb-chips button:hover{border-color:#7c3aed;color:#6d28d9}
+.asb-chips button[aria-pressed="true"]{background:#7c3aed;border-color:#7c3aed;color:#fff}
+html[data-theme~="dark"] .asb{background:var(--bg,#0f1520);border-bottom-color:var(--border,#2a3548)}
+html[data-theme~="dark"] .asb-q,html[data-theme~="dark"] .asb-scope,html[data-theme~="dark"] .asb-res,html[data-theme~="dark"] .asb-chips button{
+ background:var(--white,#16202f);border-color:#3a4659}
+html[data-theme~="dark"] .asb-q:focus-within{border-color:#a78bfa}
+html[data-theme~="dark"] .asb-scope button{color:#c9d2e0}
+html[data-theme~="dark"] .asb-scope button[aria-checked="true"],html[data-theme~="dark"] .asb-chips button[aria-pressed="true"]{background:#a78bfa;color:#1b1030}
+html[data-theme~="dark"] .asb-res .k,html[data-theme~="dark"] .asb-res p a,html[data-theme~="dark"] button.asb-n,
+html[data-theme~="dark"] .asb-chips button:hover{color:#c4b5fd}
+html[data-theme~="dark"] .asb-res a{color:#e8eaf0}
+html[data-theme~="dark"] .asb-res a:hover,html[data-theme~="dark"] .asb-res a:focus-visible,html[data-theme~="dark"] .asb-res a.asb-on{background:rgba(167,139,250,.16)}
+/* the old fields stay in the page for the bar to drive, out of sight */
+.atlas-sidebar-search,.atl-ls{display:none!important}
+/* things that stick below the bar */
+@media (min-width:601px){
+ .atlas-sidebar{top:calc(var(--asb-top,56px) + 84px)!important;max-height:calc(100vh - var(--asb-top,56px) - 104px)!important}
+ .rx-list,.va-list,.m3-list{top:calc(var(--asb-top,0px) + 80px)!important;max-height:calc(100vh - var(--asb-top,0px) - 92px)!important}
+ .rx-stage,.va-stage,.m3-stage{top:calc(var(--asb-top,0px) + 80px)!important}
+ .atl-drw.rx-list,.atl-drw.va-list,.atl-drw.m3-list,.atl-drw.atlas-sidebar{top:0!important;max-height:none!important}
+}
+@media (min-width:601px) and (max-width:900px){.atlas-sidebar{top:calc(var(--asb-top,56px) + 68px)!important}}
+@media (max-width:600px){
+ .asb{position:static;height:auto;padding:12px 0 4px;border-bottom:0}
+ .asb-in,.asb-chips{padding:0 16px}
+ .asb-row{flex-wrap:wrap;height:auto;gap:8px}
+ .asb-q{flex:1 1 100%}
+ .asb-scope{flex:1 1 100%;height:44px}.asb-scope button{flex:1}
+ .asb-res{top:calc(100% + 6px)}
+ .asb-res .k{min-width:0}.asb-res a{flex-direction:column;gap:2px}
+ .asb-chips{flex-wrap:nowrap;overflow-x:auto;margin:10px auto 14px;padding-bottom:4px;scrollbar-width:none}
+ .asb-chips::-webkit-scrollbar{display:none}
+ .asb-chips button{flex:none}
+}
+/* the Atlas home keeps its card: the bar sits inside it */
+.asb-home{position:sticky;top:56px;height:auto;padding:0;border:0;background:var(--card,#fff);box-shadow:0 0 0 10px var(--card,#fff)}
+html[data-theme~="dark"] .asb-home{background:var(--card,#172235);box-shadow:0 0 0 10px var(--card,#172235)}
+.asb-home .asb-in,.asb-home~.asb-chips{max-width:none;padding:0}
+.asb-home~.asb-chips{margin:14px 0 4px}
+@media (max-width:600px){.asb-home{position:static;box-shadow:none;padding:0}.asb-home .asb-in{padding:0}}
+@media print{.asb,.asb-chips{display:none!important}}
+</style>
 </head>
 <body>
 
@@ -283,6 +365,7 @@ b.addEventListener('click',function(){var p=!r.classList.contains('is-paused');r
 <script type="application/json" id="at-categories">[{"key": "phys", "title": "1 · How the kidney works", "count": 1, "href": "#renal-ap", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Anatomy_and_physiology_of_the_renal_system.webm/960px-Anatomy_and_physiology_of_the_renal_system.webm.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "Anatomy and physiology of the renal system", "sampleUrl": "#renal-ap"}, {"key": "aki", "title": "2 · Acute kidney injury", "count": 3, "href": "#aki-prerenal", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Prerenal_acute_kidney_injury.webm/960px-Prerenal_acute_kidney_injury.webm.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "Prerenal acute kidney injury", "sampleUrl": "#aki-prerenal"}, {"key": "ckd", "title": "3 · Chronic kidney disease and its drivers", "count": 5, "href": "#ckd", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Chronic_kidney_disease.webm/960px-Chronic_kidney_disease.webm.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "Chronic kidney disease", "sampleUrl": "#ckd"}, {"key": "nephrotic", "title": "4 · Nephrotic syndromes", "count": 4, "href": "#mcd", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Minimal-change_disease.webm/960px-Minimal-change_disease.webm.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "Minimal change disease", "sampleUrl": "#mcd"}, {"key": "nephritic", "title": "5 · Nephritic syndromes", "count": 5, "href": "#igan", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/IgA_Nephropathy.webm/960px-IgA_Nephropathy.webm.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "IgA nephropathy", "sampleUrl": "#igan"}, {"key": "lytes", "title": "6 · Electrolytes and acid-base", "count": 6, "href": "#hyperk", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Hyperkalemia.webm/960px-Hyperkalemia.webm.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "Hyperkalemia", "sampleUrl": "#hyperk"}, {"key": "inf", "title": "7 · Urinary tract infection", "count": 3, "href": "#uti", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/En.Video-Urinary_tract_infection.webm/960px-En.Video-Urinary_tract_infection.webm.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "Urinary tract infection", "sampleUrl": "#uti"}, {"key": "obs", "title": "8 · Stones and obstruction", "count": 3, "href": "#stones", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Kidney_stones.webm/960px-Kidney_stones.webm.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "Kidney stones", "sampleUrl": "#stones"}, {"key": "dial", "title": "9 · Dialysis access and treatment", "count": 4, "href": "#ij-cath", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Internal_jugular_vein_puncture_with_the_aid_of_ultrasound.ogv/960px-Internal_jugular_vein_puncture_with_the_aid_of_ultrasound.ogv.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "Non-tunneled catheter: ultrasound-guided jugular access", "sampleUrl": "#ij-cath"}, {"key": "comp", "title": "10 · Complications of dialysis", "count": 6, "href": "#sepsis", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/En.Video-Sepsis.webm/960px-En.Video-Sepsis.webm.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "Catheter infection and sepsis", "sampleUrl": "#sepsis"}, {"key": "meds", "title": "11 · Medicines at home", "count": 2, "href": "#epo-injection", "image": "/videos/handouts/epo-injection-explainer.jpg", "description": "Watch, pause, and review the teaching points.", "sample": "How to inject your EPO at home", "sampleUrl": "#epo-injection"}]</script>
 <!-- /ATLAS-COMPOSITION -->
 
+<!-- ATLAS-SEARCHBAR (tools/atlas/atlas_searchbar.py) --><div class="asb" data-kind="va" data-label="Search the video lessons" id="atl-search" style="--asb-top:0px;--asb-w:1248px;--asb-pad:42px" role="search"><div class="asb-in"><div class="asb-row"><label class="asb-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg><input type="search" id="asb-q" placeholder="Search the video lessons: a disease, test or procedure" autocomplete="off" aria-label="Search the video lessons" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="asb-n" aria-live="polite"></span><button type="button" class="asb-x" aria-label="Clear the search" hidden>&times;</button></label><div class="asb-scope" role="radiogroup" aria-label="Search in"><button type="button" role="radio" aria-checked="true" data-scope="here">Video Lessons</button><button type="button" role="radio" aria-checked="false" data-scope="all">Whole Atlas</button></div><div class="asb-res" hidden></div></div></div></div><div class="asb-chips" role="group" aria-label="Popular searches"><span>Try</span><button type="button" data-q="acute kidney injury" aria-pressed="false">Acute kidney injury</button><button type="button" data-q="glomerul" aria-pressed="false">Glomerular disease</button><button type="button" data-q="kalemia" aria-pressed="false">Potassium</button><button type="button" data-q="dialysis" aria-pressed="false">Dialysis</button><button type="button" data-q="ultrasound" aria-pressed="false">Ultrasound</button><button type="button" data-q="stones" aria-pressed="false">Kidney stones</button></div><!-- /ATLAS-SEARCHBAR -->
 <div class="va-chips" role="group" aria-label="Show videos for"><button type="button" data-w="all" aria-pressed="true">All videos</button><button type="button" data-w="patients" aria-pressed="false">Patients and care partners</button><button type="button" data-w="clinicians" aria-pressed="false">Clinicians and students</button></div>
 
 <div id="va">
@@ -428,5 +511,106 @@ window.addEventListener('hashchange',function(){var id=(location.hash||'').slice
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
 <script src="/assets/atlas-tools.730e3964db.js" defer></script>
 <script defer src="/assets/atlas-landing.js?v=90db7c0d0b"></script>
+<script id="asb-js">
+(function(){
+var bar=document.querySelector('.asb');if(!bar)return;
+var kind=bar.getAttribute('data-kind'),q=bar.querySelector('input'),x=bar.querySelector('.asb-x'),n=bar.querySelector('.asb-n'),
+    res=bar.querySelector('.asb-res'),sc=[].slice.call(bar.querySelectorAll('.asb-scope button')),
+    chips=[].slice.call(document.querySelectorAll('.asb-chips button')),KEY='rcm-atlas-scope',scope='here',D=null,loading=null,hits=[],pick=-1;
+if(kind==='home')return;  /* the Atlas home keeps its own results list (build_atlas_home.py) */
+try{if(localStorage.getItem(KEY)==='all')scope='all';}catch(e){}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function setText(el,t){if(el.textContent!==t)el.textContent=t;}
+function target(){return kind==='plates'?document.getElementById('search-input'):document.querySelector('.atl-ls input');}
+function fire(el){el.dispatchEvent(new Event('input',{bubbles:true}));}
+/* Biopsy and Radiology: the case list exists only in Explore */
+function toExplore(){var b=document.querySelector('.rx-modes [data-m="explore"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click();}
+function drawerTab(){var t=document.querySelector('.atl-tab-l.atl-show');if(t)return t;var p=document.querySelector('.atl-pill.atl-show button');return p&&p.offsetParent?p:null;}
+function local(){
+  var t=target();if(!t)return;var v=q.value;
+  if(v.trim())toExplore();
+  if(t.value!==v){t.value=v;fire(t);}
+  var msg='';
+  if(v.trim()){
+    if(kind==='plates'){var c=document.getElementById('count-lbl'),k=c&&/\d+/.exec(c.textContent);msg=k?(k[0]==='0'?'No match':k[0]+(k[0]==='1'?' illustration':' illustrations')):'';}
+    else{var m=document.querySelector('.atl-ls-n'),e=document.querySelector('.atl-ls-e');msg=e&&!e.hidden?'No match':(m?m.textContent:'');}
+  }
+  var tab=kind!=='plates'&&v.trim()&&drawerTab();
+  if(tab&&msg&&msg!=='No match'){
+    if(n.tagName!=='BUTTON'){var b=document.createElement('button');b.type='button';b.className='asb-n';b.setAttribute('aria-live','polite');n.replaceWith(b);n=b;n.addEventListener('click',function(){var d=drawerTab();if(d)d.click();});}
+    setText(n,msg+' · Show');n.setAttribute('aria-label',msg+'. Show the list');
+  }else{
+    if(n.tagName==='BUTTON'){var s=document.createElement('span');s.className='asb-n';s.setAttribute('aria-live','polite');n.replaceWith(s);n=s;}
+    setText(n,msg);
+  }
+  if(v.trim()&&msg==='No match'){showRes('<p>Nothing in this section matches. <a href="#" data-all="1">Search the whole Atlas instead</a></p>');}
+  else hideRes();
+}
+function load(){
+  if(D)return Promise.resolve(D);
+  if(!loading)loading=fetch('/atlas/search.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    d.forEach(function(r){r.s=norm(r.t+' '+(r.x||'')+' '+r.k);});D=d;return d;});
+  return loading;
+}
+function showRes(h){res.innerHTML=h;if(res.hidden)res.hidden=false;}
+function hideRes(){if(!res.hidden){res.hidden=true;res.innerHTML='';}pick=-1;}
+function whole(){
+  var v=norm(q.value).trim();
+  if(!v){hideRes();setText(n,'');return;}
+  load().then(function(d){
+    if(norm(q.value).trim()!==v||scope!=='all')return;
+    var w=v.split(/\s+/);hits=d.filter(function(r){return w.every(function(k){return r.s.indexOf(k)>=0;});});pick=-1;
+    setText(n,hits.length?hits.length+(hits.length===1?' match':' matches'):'No match');
+    var more='/atlas/?q='+encodeURIComponent(q.value.trim())+'#atl-search';
+    showRes(hits.length?'<ul>'+hits.slice(0,24).map(function(r){return '<li><a href="'+esc(r.u)+'"><span class="k">'+esc(r.k)+'</span><span class="t">'+esc(r.t)+'</span></a></li>';}).join('')+'</ul>'
+      +(hits.length>24?'<p>Showing 24 of '+hits.length+'. Add a word to narrow it, or <a href="'+more+'">see them all on the Atlas home</a>.</p>':'')
+      :'<p>Nothing in the Atlas matches. Try another word.</p>');
+  },function(){showRes('<p>The whole-Atlas search needs a connection. <a href="/atlas/">Open the Atlas home</a></p>');});
+}
+function run(){
+  if(x.hidden!==!q.value)x.hidden=!q.value;
+  chips.forEach(function(c){var on=norm(c.getAttribute('data-q'))===norm(q.value).trim();if((c.getAttribute('aria-pressed')==='true')!==on)c.setAttribute('aria-pressed',on?'true':'false');});
+  if(scope==='all')whole();else local();
+}
+function setScope(s,keep){
+  scope=s;try{localStorage.setItem(KEY,s);}catch(e){}
+  sc.forEach(function(b){b.setAttribute('aria-checked',b.getAttribute('data-scope')===s?'true':'false');});
+  q.setAttribute('aria-label',s==='all'?'Search the whole Atlas':bar.getAttribute('data-label'));
+  if(s==='all'){var t=target();if(t&&t.value){t.value='';fire(t);}}
+  hideRes();run();if(!keep)q.focus();
+}
+function toList(){
+  var el=document.querySelector(kind==='plates'?'.atlas-body':kind==='va'?'#va':kind==='3d'?'#m3':'#rx');if(!el)return;
+  var top=parseFloat(getComputedStyle(bar).top)||0,st=getComputedStyle(bar).position==='sticky';
+  var y=el.getBoundingClientRect().top+pageYOffset-(st?top+bar.offsetHeight+12:12);
+  if(y>pageYOffset+4||y<pageYOffset-4)scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+q.addEventListener('input',run);
+q.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){if(!res.hidden){e.preventDefault();hideRes();return;}if(q.value){e.preventDefault();q.value='';run();}return;}
+  if(scope==='all'&&!res.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+    var a=[].slice.call(res.querySelectorAll('li a'));if(!a.length)return;e.preventDefault();
+    pick=Math.max(0,Math.min(a.length-1,pick+(e.key==='ArrowDown'?1:-1)));a.forEach(function(l,i){l.classList.toggle('asb-on',i===pick);});
+    a[pick].scrollIntoView({block:'nearest'});return;}
+  if(e.key!=='Enter')return;e.preventDefault();
+  if(!q.value.trim())return;
+  if(scope==='all'){var l=res.querySelectorAll('li a')[pick>0?pick:0];if(l)location.href=l.href;return;}
+  q.blur();
+  if(kind==='plates'){toList();return;}
+  var t=target();if(t)t.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+  toList();
+});
+x.addEventListener('click',function(){q.value='';run();q.focus();});
+sc.forEach(function(b){b.addEventListener('click',function(){setScope(b.getAttribute('data-scope'));});});
+chips.forEach(function(c){c.addEventListener('click',function(){q.value=c.getAttribute('data-q');run();if(scope==='here')toList();});});
+res.addEventListener('click',function(e){var a=e.target.closest('a[data-all]');if(a){e.preventDefault();setScope('all');}});
+document.addEventListener('pointerdown',function(e){if(!res.hidden&&!bar.contains(e.target))hideRes();});
+q.addEventListener('focus',function(){if(scope==='all'&&q.value.trim()&&res.hidden)whole();});
+/* the old Illustrations hero field is gone, but a search typed in the sidebar field before (or a restored page) shows here */
+var t0=target();if(t0&&t0.value&&!q.value)q.value=t0.value;
+setScope(scope,true);
+})();
+</script>
 </body>
 </html>

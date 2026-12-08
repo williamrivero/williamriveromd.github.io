@@ -53,10 +53,9 @@ def apply(page,kind):
     title=re.search(r'<h1[^>]*>(.*?)</h1>',old,re.S)[1]
     subtitle=re.search(r'<p class="(?:header-sub|ash-sub)">(.*?)</p>',old,re.S)[1]
     search=''
-    if kind=='plates':
-        search=re.search(r'<form class="al-search".*?</form>\s*<div class="al-chips".*?</div>',old,re.S)[0]
     if kind == 'plates':
-        search=re.sub(r'placeholder="[^"]*"', f'placeholder="Search {sum(c["count"] for c in cats)} illustrations"', search)
+        # Dec 8 2026 (Dr. Rivero): the search moved out of the hero to the bar above the plates (atlas_searchbar.py)
+        search=''
     note=re.search(r'<div class="ash-note".*?</div>',old,re.S)
     chips=re.search(r'<ul class="ash-chips".*?</ul>',old,re.S)
     content=render(cats)
@@ -126,7 +125,9 @@ def apply(page,kind):
         page=re.sub(r'\n?<(?:link|script)[^>]+(?:href|src)="/assets/atlas-landing\.'+name+r'[^>]+>(?:</script>)?','',page)
     page=page.replace('</head>',f'<link rel="stylesheet" href="{asset("atlas-landing.css")}">\n</head>')
     page=page.replace('</body>',f'<script defer src="{asset("atlas-landing.js")}"></script>\n</body>')
-    return page
+    # one search bar on every Atlas page (Dec 8 2026); last, so it survives every generator above
+    from atlas_searchbar import apply as apply_bar
+    return apply_bar(page,kind)
 
 if __name__=='__main__':
     import sys
