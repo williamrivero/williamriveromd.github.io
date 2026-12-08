@@ -422,6 +422,7 @@
   //     Older format: sodium 2,400, potassium 3,500, phosphorus 1,000 mg.
   // PDRI 2015 values checked against FDA Circular No. 2023-009 and its Annex A (FNRI summary tables, rev. 2018):
   // general foods = men 19-29 y; sodium = WHO 2012 limit (sec. VI.G, no RNI); children's foods = 6-9 y.
+  // RENI 2002 values checked against Barba & Cabrera, Asia Pac J Clin Nutr 2008;17(S2):399-404, Tables 1-2 (men 19-29 y).
   var LABEL_REFS = {
     pdri: { short: 'REI/RNI', name: 'Philippine % REI/RNI (PDRI 2015, men 19–29 years)', values: { kcal: 2530, protein: 71, sodium: 2000, potassium: 2000, phosphorus: 700 } },
     reni: { short: 'RENI', name: 'Philippine % RENI (2002 RENI)', values: { kcal: 2490, protein: 67, phosphorus: 700 } },
