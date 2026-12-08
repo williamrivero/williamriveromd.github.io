@@ -1,4 +1,4 @@
-/* Rx Check: renal dose & safety before you prescribe (/drugs/rx-check), Dec 7 2026.
+/* Renal Rx Check: renal dose & safety before you prescribe (/drugs/rx-check), Dec 7 2026.
    Hero: dose heat map (real reviewed levels for eight drugs; a scan column steps through kidney-function bands).
    Tool: kidney function (CKD-EPI 2021, Cockcroft-Gault), setting, drugs to prescribe, current medicines -> per-drug
    traffic light with the reviewed kidney dosing text (verbatim from data/drugs/renal via rx-check-data.json) and
@@ -47,7 +47,7 @@
     DATA = j; j.drugs.forEach(function (d) { BY[d.s] = d; d.nn = nrm(d.n); });
     (j.herbs || []).forEach(function (h) { HB[h.id] = h; h.akn = [h.n].concat(h.aka).map(nrm); });
     browse(); update();
-  }).catch(function () { $('rxc-out').innerHTML = '<p class="rxc-empty">Rx Check data could not load. Check your connection and reload.</p>'; });
+  }).catch(function () { $('rxc-out').innerHTML = '<p class="rxc-empty">Renal Rx Check data could not load. Check your connection and reload.</p>'; });
   function loadIdx() { if (!IDX) IDX = getData('/drugs/search-index.json').then(function (j) { return j.filter(function (d) { return d && d.s; }).map(function (d) { d.nn = nrm(d.n); idxBy[d.s] = d; return d; }); }).catch(function () { return []; }); return IDX; }
   function loadIX() {
     if (!IXP) IXP = getData('/drugs/interactions.json').then(function (j) {
@@ -182,7 +182,7 @@
     var ei = num('rxc-egfr-in'), ci = num('rxc-crcl-in');
     k.egfr = ei != null ? ei : k.egfrCalc; k.egfrTyped = ei != null;
     k.crcl = ci != null ? ci : k.crclCalc; k.crclTyped = ci != null;
-    if (age != null && age < 18) k.notes.push('Rx Check covers adults (18 years and older); the equations and doses here do not apply to children.');
+    if (age != null && age < 18) k.notes.push('Renal Rx Check covers adults (18 years and older); the equations and doses here do not apply to children.');
     return k;
   }
   /* liver function (optional): Child-Pugh from 5 items; SGPT/SGOT as multiples of the lab's upper limit; NCI-ODWG class */
@@ -334,8 +334,8 @@
     } else {
       var L = LBL && LBL[s];
       if (!LBL) dose.push(['Loading the US label kidney text…', '']);
-      else if (L) dose.push(['No physician-reviewed adjustment in Rx Check. The US label (' + (L.b || 'label') + ') says: “' + clip(L.t, 600) + '”', 'Verbatim from the renal impairment section of the US label; check it against the full prescribing information.']);
-      else dose.push(['No reviewed kidney dosing in Rx Check, and no kidney section in the US label on file.', 'Check the kidney dosing section of the monograph and the full prescribing information.']);
+      else if (L) dose.push(['No physician-reviewed adjustment in Renal Rx Check. The US label (' + (L.b || 'label') + ') says: “' + clip(L.t, 600) + '”', 'Verbatim from the renal impairment section of the US label; check it against the full prescribing information.']);
+      else dose.push(['No reviewed kidney dosing in Renal Rx Check, and no kidney section in the US label on file.', 'Check the kidney dosing section of the monograph and the full prescribing information.']);
     }
     var why = T.quote ? 'US label' + (T.brand ? ' (' + T.brand + ')' : '') + ': “' + clip(T.quote, 260) + '”' : '';
     if (T.meal || T.tod) tim.push(['Take ' + [MEAL[T.meal] || T.meal, TOD[T.tod] || T.tod].filter(Boolean).join(', ') + '.', T.practice ? 'Practice default: ' + T.practice : why]);
@@ -436,11 +436,11 @@
     var h = '', txt = [];
     var setting = m === 'none' ? 'No dialysis' : m === 'tx' ? 'Kidney transplant' : MODN[m];
     var kfLine = (k.egfr != null ? 'eGFR ' + r0(k.egfr) + ' mL/min/1.73 m²' : '') + (k.crcl != null ? (k.egfr != null ? ' · ' : '') + 'CrCl ' + r0(k.crcl) + ' mL/min' : '');
-    h += '<div class="rxc-sum"><h2>Rx Check summary: recommended adjustments</h2><p>' + esc(setting) + (kfLine && !dial ? ' · ' + esc(kfLine) : '') + (LAST.aki ? ' · <strong>AKI / changing creatinine</strong>' : '') + (LAST.kp != null ? ' · K⁺ ' + LAST.kp + ' mmol/L' : '') +
+    h += '<div class="rxc-sum"><h2>Renal Rx Check summary: recommended adjustments</h2><p>' + esc(setting) + (kfLine && !dial ? ' · ' + esc(kfLine) : '') + (LAST.aki ? ' · <strong>AKI / changing creatinine</strong>' : '') + (LAST.kp != null ? ' · K⁺ ' + LAST.kp + ' mmol/L' : '') +
       ' · <span class="rxc-date">' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '</span></p>';
     h += '<p class="rxc-hint"><strong>Kidney suitability:</strong> recommendations based on kidney clearance and interactions' + (LAST.lf && LAST.lf.any ? ', plus US label liver text (not physician-reviewed)' : '; liver dosing appears if you add liver function') + '. Heart and other organ-specific safety are not checked. <a href="#rxc-limits">Limits</a></p>';
     if (!hasKf) h += '<p class="rxc-warn">Add kidney function (creatinine, age, sex and weight, or a typed eGFR or CrCl), or choose a dialysis setting, to see the reviewed kidney doses. Interactions are checked below.</p>';
-    txt.push('Rx Check summary (renalcarematters.com/drugs/rx-check)', setting + (kfLine && !dial ? ' | ' + kfLine : '') + (LAST.aki ? ' | AKI / changing creatinine' : '') + (LAST.kp != null ? ' | K+ ' + LAST.kp : ''));
+    txt.push('Renal Rx Check summary (renalcarematters.com/drugs/rx-check)', setting + (kfLine && !dial ? ' | ' + kfLine : '') + (LAST.aki ? ' | AKI / changing creatinine' : '') + (LAST.kp != null ? ' | K+ ' + LAST.kp : ''));
     var NIX = {}, hits = [];
     if (IX && IX.g && all.length > 1) {
       var seen = {};
@@ -463,7 +463,7 @@
     }
     all.forEach(function (s) {
       var d = BY[s], v = d && hasKf ? verdict(d, k, m) : null, lv, sh;
-      if (!d) { lv = LV2.nr; sh = 'No reviewed kidney dosing in Rx Check; check the monograph'; }
+      if (!d) { lv = LV2.nr; sh = 'No reviewed kidney dosing in Renal Rx Check; check the monograph'; }
       else if (!hasKf) { lv = LV2.kf; sh = 'Add kidney function to see the reviewed dose'; }
       else { lv = v ? LV[v.l] : LV.nodata; sh = v ? v.sh : ''; }
       V[s] = { v: v, lv: lv, sh: sh };
@@ -525,7 +525,7 @@
     if (m === 'tx') al.push('<li><strong>Transplant.</strong> Doses below use the eGFR or CrCl bands. Check every new drug against the calcineurin inhibitor or mTOR inhibitor and its levels; interactions with tacrolimus are listed first.</li>');
     if (m === 'crrt') al.push('<li><strong>CRRT.</strong> Drug removal depends on the effluent rate and filter; the lines below state the conditions their sources studied.</li>');
     if (k.egfr != null && k.crcl != null && !dial) { var be = bandOf(k.egfr), bc = bandOf(k.crcl); if (be !== bc) al.push('<li><strong>eGFR and CrCl fall in different bands</strong> (eGFR ' + BANDN[be] + ', CrCl ' + BANDN[bc] + '). Each drug below uses the measure its label uses; see <a href="#rxc-about">Which number to use</a>.</li>'); }
-    if (LAST.preg) al.push('<li><strong>Pregnancy or breastfeeding.</strong> Rx Check does not grade pregnancy or lactation safety. Open each drug\'s monograph pregnancy section (linked below).</li>');
+    if (LAST.preg) al.push('<li><strong>Pregnancy or breastfeeding.</strong> Renal Rx Check does not grade pregnancy or lactation safety. Open each drug\'s monograph pregnancy section (linked below).</li>');
     if (LAST.lf && LAST.lf.cp) al.push('<li><strong>Liver: Child-Pugh class ' + LAST.lf.cp + ' (' + LAST.lf.score + ' points).</strong> Each medicine\'s hepatic-impairment text from its US label is in the summary, word for word and not physician-reviewed.</li>');
 
 
@@ -574,7 +574,7 @@
       var d = BY[s], o = V[s], lv = o.lv, v = o.v, cur = CUR.indexOf(s) >= 0;
       var ixl = NIX[s] ? '<p class="rxc-hint"><a href="#rxc-ix">' + NIX[s] + ' interaction' + (NIX[s] > 1 ? 's' : '') + ' with this list</a></p>' : '';
       h += '<article class="rxc-drug ' + lv[1] + '" id="rxc-d-' + esc(s) + '"><header><span class="rxc-light" aria-hidden="true"><i></i><i></i><i></i></span><div><h3>' + esc(name(s)) + (DOSE[s] ? ' <small>' + esc(DOSE[s]) + '</small>' : '') + (cur ? ' <small>· current medicine</small>' : '') + '</h3>' +
-        '<p><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span> ' + esc(d ? o.sh : 'Rx Check has no reviewed kidney dosing for this medicine yet. Check the kidney dosing section of its monograph and the full prescribing information.') + '</p></div></header>';
+        '<p><span class="rxc-tl ' + lv[1] + '">' + lv[0] + '</span> ' + esc(d ? o.sh : 'Renal Rx Check has no reviewed kidney dosing for this medicine yet. Check the kidney dosing section of its monograph and the full prescribing information.') + '</p></div></header>';
       if (!d) {
         var f = nxLine(s);
         h += (f ? '<dl class="rxc-facts">' + f + '</dl>' : '') + ixl + '<p class="rxc-links"><a href="/drugs/' + esc(s) + '#kidney-dosing">Monograph: kidney dosing</a> · <a href="/drugs/' + esc(s) + '#interactions">Interactions</a>' + (LAST.preg ? ' · <a href="/drugs/' + esc(s) + '#pregnancy">Pregnancy &amp; lactation</a>' : '') + '</p></article>';
@@ -621,7 +621,7 @@
       });
     }
     h += '</details>';
-    var DISC = 'For health professionals. Rx Check checks kidney suitability (dosing by kidney clearance and dialysis, kidney injury warnings, interactions); its results are recommendations, and the prescriber decides. Liver dosing appears only if liver function was added, as US label text that is not physician-reviewed. It does not check heart or other organ-specific safety, allergies, pregnancy safety or the indication. The package insert of the product dispensed takes precedence; drugs with a narrow margin need measured levels. Not for poisoning or overdose. Confirm against the full prescribing information and clinical judgment.';
+    var DISC = 'For health professionals. Renal Rx Check checks kidney suitability (dosing by kidney clearance and dialysis, kidney injury warnings, interactions); its results are recommendations, and the prescriber decides. Liver dosing appears only if liver function was added, as US label text that is not physician-reviewed. It does not check heart or other organ-specific safety, allergies, pregnancy safety or the indication. The package insert of the product dispensed takes precedence; drugs with a narrow margin need measured levels. Not for poisoning or overdose. Confirm against the full prescribing information and clinical judgment.';
     h += '<p class="rxc-foot"><strong>Scope:</strong> ' + esc(DISC) + ' Kidney dosing reviewed ' + esc(fmtDate(DATA.oldest)) + ' to ' + esc(fmtDate(DATA.reviewed)) + '.</p>';
     txt.push('', DISC);
     out.innerHTML = h; out.setAttribute('data-text', txt.join('\n'));
@@ -640,8 +640,8 @@
     var P = PDFD, K, C = RCMPdf.C, today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     var k = P.k, sexN = k.sex === 'f' ? 'Female' : k.sex === 'm' ? 'Male' : '';
     var scr = $('rxc-scr').value.trim() ? $('rxc-scr').value.trim() + ($('rxc-scru').value === 'umol' ? ' µmol/L' : ' mg/dL') : '';
-    K = RCMPdf.create({ kicker: 'Rx Check · kidney dose and safety', title: 'Rx Check Summary', subtitle: 'Recommended adjustments before prescribing · Beta',
-      label: 'Rx Check Summary', date: today,
+    K = RCMPdf.create({ kicker: 'Renal Rx Check · kidney dose and safety', title: 'Renal Rx Check Summary', subtitle: 'Recommended adjustments before prescribing',
+      label: 'Renal Rx Check Summary', date: today,
       disclaimer: 'Recommendations on kidney suitability for the prescriber, who decides. Confirm against the full prescribing information. Not evaluated as a medical device.' });
     K.header();
     var F = [['Patient', ''], ['Age / sex', [k.age != null ? k.age + ' years' : '', sexN].filter(Boolean).join(', ')], ['Weight', k.wt != null ? k.wt + ' kg' + (k.ht ? ' · ' + k.ht + ' cm' : '') : ''], ['Serum creatinine', scr],
@@ -788,7 +788,7 @@
   function readRx() {
     var box = $('dd-ix-ta'), msg = $('rxc-import-msg'), txt = box.value;
     if (!txt.trim()) { msg.innerHTML = '<p class="rxc-warn">Paste or import a prescription first.</p>'; return; }
-    if (!DATA) { msg.innerHTML = '<p class="rxc-hint">Rx Check is still loading. Try again in a moment.</p>'; return; }
+    if (!DATA) { msg.innerHTML = '<p class="rxc-hint">Renal Rx Check is still loading. Try again in a moment.</p>'; return; }
     msg.innerHTML = '<p class="rxc-hint">Reading…</p>';
     terms().then(function (T) {
       var filled = []; readPatient(txt, filled);
@@ -806,7 +806,7 @@
         var nl0 = ' ' + nrm(head) + ' ', nl = nl0, gens = [], brands = [], sups = [];
         /* ...unless the line opens with a medicine name: a plain lowercase list ("metformin", "losartan") is a list, not a Sig */
         if (inSig && (/^[a-z0-9(\[]/.test(line) || /^sig\b/i.test(line)) && !T.some(function (it) { return !it.sp && it.s.indexOf('h:') !== 0 && nl0.indexOf(' ' + it.t + ' ') === 0; })) {
-          /* one unknown word on its own line is more likely a medicine Rx Check does not know than a wrapped Sig: say so */
+          /* one unknown word on its own line is more likely a medicine Renal Rx Check does not know than a wrapped Sig: say so */
           if (/^[a-z][a-z\-]{4,}$/i.test(line) && !SIGW.test(line)) missed.push(line);
           return;
         }
@@ -826,7 +826,7 @@
         else if (combo) { hits = [combo]; gens.forEach(function (g) { if (!covers(combo.s, g.s)) hits.push(g); }); }
         else if (gens.length) hits = gens;
         else if (brands.length) {
-          /* a brand alone, on a line that opens with a generic name Rx Check does not know, may be another product with a similar brand: ask, do not guess */
+          /* a brand alone, on a line that opens with a generic name Renal Rx Check does not know, may be another product with a similar brand: ask, do not guess */
           var pre = nrm(head.split('(')[0]).replace(/^\d+ /, ''), bn = nrm(name(brands[0].s));
           if (/\(/.test(head) && /[a-z]{5}/.test(pre) && pre.indexOf(brands[0].t) < 0 && pre.slice(0, 5) !== bn.slice(0, 5)) { missed.push(line); return; }
           hits = [brands[0]];
@@ -839,7 +839,7 @@
           if (/^sig\b/i.test(head.trim()) || /^sig\b/i.test(line)) { inSig = true; return; }
           if (nl.indexOf('|') >= 0) return;
           if (inSig && !/^[A-Z][\w\-]*(\s+[\w\-]+){0,2}\s+\d[\d.,\/]*\s*(mg|mcg|g|ml|iu|units?)\b/.test(line)) return;
-          /* a short word-only line outside a Sig looks like a medicine name Rx Check does not know: say so */
+          /* a short word-only line outside a Sig looks like a medicine name Renal Rx Check does not know: say so */
           if (!inSig && /^[A-Za-z][A-Za-z\-]{3,}( [A-Za-z\-]+)?$/.test(line) && !/^[A-Z]\S* [A-Z]/.test(line)) { missed.push(line); return; }
           if (!/\b(y\/o|age|sex|wt|weight|crea|creatinine|egfr|crcl)\b/i.test(line) && /\d/.test(line) && /\b(mg|mcg|g|ml|units?|iu|tabs?|caps?|tablet|capsule)\b/i.test(line)) missed.push(line);
           return;
@@ -873,7 +873,7 @@
       if (addedHerb.length) h += '<p>Added herbs and supplements: ' + addedHerb.map(hName).map(esc).join(', ') + '.</p>';
       if (n) h += '<p>See the list under <a href="#rxc-q">Medicines, herbs and supplements</a>; switch any medicine between New and Current there.</p>';
       var nr = addedRx.filter(function (x) { return !BY[x]; });
-      if (nr.length) h += '<p class="rxc-hint">No reviewed kidney dosing in Rx Check yet for ' + nr.map(name).map(esc).join(', ') + ': their interactions and kidney injury warnings are still checked, and each links its monograph.</p>';
+      if (nr.length) h += '<p class="rxc-hint">No reviewed kidney dosing in Renal Rx Check yet for ' + nr.map(name).map(esc).join(', ') + ': their interactions and kidney injury warnings are still checked, and each links its monograph.</p>';
       if (missed.length) h += '<p class="rxc-warn">Not recognized, add by hand if needed: ' + missed.slice(0, 8).map(esc).join('; ') + (missed.length > 8 ? '; …' : '') + '</p>';
       h += '<p class="rxc-hint">Check every medicine, dose and value against the original prescription.</p>';
       msg.innerHTML = h;
@@ -892,13 +892,13 @@
 
   /* Send to the Med Scheduler (Dr. Rivero, Dec 7 2026: "a button to forward meds to med scheduler", "the adjusted one").
      The prescriber confirms the dose to schedule for each medicine; an "Adjust" medicine needs the adjusted dose typed in,
-     because the reviewed kidney text is often a range or depends on the indication, and Rx Check never picks one.
+     because the reviewed kidney text is often a range or depends on the indication, and Renal Rx Check never picks one.
      Handed over through this tab's sessionStorage (read once and deleted by the Med Scheduler), never in the URL. */
   function sendRows() {
     return RX.concat(CUR).filter(function (s, i, a) { return a.indexOf(s) === i; }).map(function (s) {
       var x = SENDV[s] || {}, lv = x.lv || LV2.nr, v = x.v, cls = lv[1], intended = DOSE[s] || '', pre = intended, rec = '';
-      if (cls === 'l-adjust') { pre = x.sh && CLEANDOSE.test(x.sh.trim()) ? x.sh.trim() : ''; rec = 'Rx Check' + (v && v.where ? ' (' + v.where + ')' : '') + ': ' + (x.sh || '') + (intended ? ' · intended: ' + intended : ''); }
-      else if (cls === 'l-avoid') rec = 'Rx Check: Avoid. ' + (x.sh || '');
+      if (cls === 'l-adjust') { pre = x.sh && CLEANDOSE.test(x.sh.trim()) ? x.sh.trim() : ''; rec = 'Renal Rx Check' + (v && v.where ? ' (' + v.where + ')' : '') + ': ' + (x.sh || '') + (intended ? ' · intended: ' + intended : ''); }
+      else if (cls === 'l-avoid') rec = 'Renal Rx Check: Avoid. ' + (x.sh || '');
       else if (cls === 'l-none') rec = 'Usual dose' + (x.sh ? ': ' + x.sh : '');
       else rec = x.sh || 'Not reviewed for kidney dosing; check the label text in the summary.';
       var dk = DEC[s];
@@ -913,7 +913,7 @@
     var box = $('rxc-sendbox'), R = sendRows(), m = (LAST && LAST.m) || 'none';
     if (!R.length) { box.innerHTML = '<h2 id="rxc-send-h">Send to the Med Scheduler</h2><p class="rxc-warn">Add at least one medicine first.</p>'; return; }
     box.innerHTML = '<h2 id="rxc-send-h">Send to the Med Scheduler</h2>' +
-      '<p class="rxc-hint">Confirm each dose. For <strong>Adjust</strong>, type the dose you chose (Rx Check does not pick within a range). Unticked medicines are left out; herbs and supplements are not sent.</p>' +
+      '<p class="rxc-hint">Confirm each dose. For <strong>Adjust</strong>, type the dose you chose (Renal Rx Check does not pick within a range). Unticked medicines are left out; herbs and supplements are not sent.</p>' +
       '<ul class="rxc-sl">' + R.map(function (r, i) {
         return '<li class="rxc-sli ' + r.cls + '"><label class="rxc-slc"><input type="checkbox" data-si="' + i + '"' + (r.on ? ' checked' : '') + '> <span class="rxc-tl ' + r.cls + '">' + r.lv[0] + '</span> <strong>' + esc(name(r.s)) + '</strong>' + (r.cur ? ' <small>current medicine</small>' : '') + '</label>' +
           '<label class="rxc-sld"><span>' + (r.need ? 'Adjusted dose and frequency to schedule' : 'Dose and frequency to schedule') + '</span><input type="text" class="rxc-slin" data-si="' + i + '" value="' + esc(r.pre) + '" placeholder="' + (r.need ? 'Required, e.g. 250 mg q12h' : 'e.g. 50 mg 1 tab OD') + '"' + (r.need ? ' aria-required="true"' : '') + '></label>' +

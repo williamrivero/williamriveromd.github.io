@@ -47,7 +47,7 @@ VIDEOS = {
     "handouts": ("/videos/handouts/handouts-explainer.mp4", "How to use the Handouts", "2 min 28 s", "2:28", "#92710a", "#f3d27a"),
     "epo-injection": ("/videos/handouts/epo-injection-explainer.mp4", "How to inject your EPO at home", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
     "insulin-injection": ("/videos/handouts/insulin-injection-explainer.mp4", "How to inject insulin: pen and syringe", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
-    "rx-check": ("/videos/tools/rx-check-explainer.mp4", "How to use Rx Check", "2 min 35 s", "2:35", "#0e4a50", "#8fd3d8"),   # Dec 8 2026
+    "rx-check": ("/videos/tools/rx-check-explainer.mp4", "How to use Renal Rx Check", "2 min 35 s", "2:35", "#0e4a50", "#8fd3d8"),   # Dec 8 2026
     "lab-interpreter": ("/videos/tools/lab-interpreter-explainer.mp4", "How to use the Lab Interpreter", "2 min 12 s", "2:12", "#0e4a50", "#8fd3d8"),
     "nutrition-tools": ("/videos/tools/nutrition-tools-explainer.mp4", "How to use the Nutrition Tools", "2 min 46 s", "2:46", "#2e6b3e", "#8fd19e"),
     "megacode-shared-monitor": ("/videos/academy/megacode-shared-monitor-explainer.mp4", "The shared monitor display", "59 s", "0:59", "#0e4a50", "#8fd3d8"),

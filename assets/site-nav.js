@@ -45,7 +45,7 @@
     physiology:  { label: "Physiology",  hint: "A 13-part course",      icon: '<path d="M9.2 3C5.5 3 3.2 6.8 3.2 11.6S5.6 21 9.2 21c2.3 0 3.4-1.5 3.4-3.3 0-2-1.6-3-1.6-5.4s1.6-3.3 1.6-5.4C12.6 4.6 11.3 3 9.2 3z"/><path d="M11.4 12.4h4.8a3 3 0 0 1 3 3V21"/>' },
     atlas:       { label: "Atlas",       hint: "Illustrations, 3D models, real cases, videos",             icon: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="15.5" cy="9.5" r="1.6"/><path d="m3.5 17 5.2-5.2 4.3 4.3 2.5-2.5 5 5"/>' },
     calculators: { label: "Calculators", hint: "Clinical calculators",     icon: '<rect x="5" y="2.8" width="14" height="18.4" rx="2.2"/><path d="M8.5 6.8h7"/><path d="M8.6 11h.01M12 11h.01M15.4 11h.01M8.6 14.4h.01M12 14.4h.01M15.4 14.4h.01M8.6 17.8h.01M12 17.8h.01M15.4 17.8h.01" stroke-width="2.6"/>' },
-    rxcheck:     { label: "Rx Check",    beta: 1, hint: "Renal dose & safety before you prescribe", icon: '<path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19"/><path d="m10 14 2.2 2.2L16.5 12"/>' },   // Rx Check (Dec 7 2026)
+    rxcheck:     { label: "Renal Rx Check", hint: "Renal dose & safety before you prescribe", icon: '<path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19"/><path d="m10 14 2.2 2.2L16.5 12"/>' },   // Renal Rx Check (Dec 7 2026)
     labs:        { label: "Lab Interpreter", hint: "Read a lab report: typed values, PDF or photo", icon: '<path d="M9 3h6"/><path d="M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.5 15h9"/>' },   // Dec 8 2026
     nutrition:   { label: "Nutrition Tools", hint: "Diet prescription, recipes and food labels", icon: '<path d="M12 7c-1.5-2.5-6-2.5-7 1.5-.9 3.6 1.6 9.5 4.6 11.3 1 .6 1.6.2 2.4.2s1.4.4 2.4-.2c3-1.8 5.5-7.7 4.6-11.3C18 4.5 13.5 4.5 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/>' },   // Dec 8 2026
     drugs:       { label: "Drug Index",  hint: "Philippine drug monographs",               icon: '<path d="M10.4 3.9a5 5 0 0 1 7.1 7.1l-6.9 6.9a5 5 0 0 1-7.1-7.1z"/><path d="m7 7.3 6.9 6.9"/>' },
@@ -66,7 +66,7 @@
     { id: "base",    title: "Orient",  items: [["home", 1]] },
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1], ["reasoning", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
-    { id: "tools",   title: "Assess",  items: [["drugs", 1], ["rxcheck", 1], ["calculators", 1], ["labs", 1], ["nutrition", 1]] },   // Rx Check back in the menu (Dr. Rivero, Dec 8 2026)   // Renamed Review -> Assess and Handouts moved to Explore (Dr. Rivero, Dec 8 2026)
+    { id: "tools",   title: "Assess",  items: [["drugs", 1], ["rxcheck", 1], ["calculators", 1], ["labs", 1], ["nutrition", 1]] },   // Renal Rx Check back in the menu (Dr. Rivero, Dec 8 2026)   // Renamed Review -> Assess and Handouts moved to Explore (Dr. Rivero, Dec 8 2026)
     { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1], ["videos", 1]] },   // Kidney Care Finder is available from every Explore menu.
     { id: "feedback", title: "Review", items: [["about", 1], ["updates", 0], ["review", 0], ["whyfree", 1]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
   ];
@@ -84,7 +84,7 @@
     if (/^\/journal-club(\/|$)/.test(p)) return "journal";
     if (/^\/downloads(\/|$)/.test(p)) return "handouts";   // handout PDFs and companions (Dec 1 2026)   // Journal Club (Nov 30 2026)
     if (/^\/guides(\/|$)/.test(p)) return "guides";
-    if (/^\/drugs\/rx-check$/.test(p)) return "rxcheck";   // Rx Check (Dec 7 2026)
+    if (/^\/drugs\/rx-check$/.test(p)) return "rxcheck";   // Renal Rx Check (Dec 7 2026)
     if (/^\/drugs(\/|$)/.test(p)) return "drugs";
     if (/^\/paratus(\/|$)/.test(p) || /^\/academy\/(emergency-readiness|emergency-cards|resuscitation-lab|disaster-preparedness)/.test(p)) return "emergency";
     if (/^\/academy(\/|$)/.test(p)) return "academy";
@@ -129,12 +129,12 @@
   hrefs.arcade = "/renal-arcade";
   hrefs.locator = "/kidney-care/";
   hrefs.apphub = "/";   // App Hub is a container card (not a link); the apps link from inside it (Dr. Rivero, Dec 6 2026)
-  hrefs.rxcheck = "/drugs/rx-check";                    // menu only: Rx Check (Dec 7 2026)
+  hrefs.rxcheck = "/drugs/rx-check";                    // menu only: Renal Rx Check (Dec 7 2026)
   hrefs.updates = "/updates";                           // What's new, menu only (Dr. Rivero, Nov 30 2026)
   hrefs.videos = "/watch/";                             // menu only (Dr. Rivero, Nov 29 2026)
   hrefs.emergency = "/academy/emergency-readiness";     // menu only (Dr. Rivero, Nov 28 2026)
   if (keyOf(location.href) === "emergency") currentKey = "emergency";
-  if (keyOf(location.href) === "rxcheck") currentKey = "rxcheck";   // Rx Check sits under /drugs/ but has its own card
+  if (keyOf(location.href) === "rxcheck") currentKey = "rxcheck";   // Renal Rx Check sits under /drugs/ but has its own card
   if (!currentKey) currentKey = keyOf(location.href);
 
   var F = "Inter,system-ui,-apple-system,'Segoe UI',sans-serif";
@@ -871,7 +871,7 @@
         '<span class="rsn-tx"><span class="rsn-nl"></span><span class="rsn-nh"></span></span>';
       a.querySelector(".rsn-nl").textContent = d.label;
       a.querySelector(".rsn-nh").textContent = d.hint;
-      if (d.beta) {   // Beta tag (Dr. Rivero, Dec 7 2026: Rx Check); the meaning is defined on the tool's page
+      if (d.beta) {   // Beta tag (Dr. Rivero, Dec 7 2026: Renal Rx Check); the meaning is defined on the tool's page
         var bt = document.createElement("span"); bt.className = "rsn-beta"; bt.textContent = "Beta";
         a.querySelector(".rsn-nl").appendChild(bt);
       }

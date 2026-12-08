@@ -1,4 +1,4 @@
-"""Share card for Rx Check: images/og/rx-check.jpg (1200 x 630, <= 300 KB).
+"""Share card for Renal Rx Check: images/og/rx-check.jpg (1200 x 630, <= 300 KB).
 
 Renders a small HTML card with Playwright (the hero's dose heat map, read from
 drugs/rx-check-data.json, plus the Care Loop logo) and saves it as a JPEG.
@@ -58,7 +58,7 @@ td span{{display:block;height:30px;border-radius:7px}}
 .key{{display:flex;gap:16px;margin-top:10px;font-size:15px;color:#c9d6e6;font-weight:600}}
 .key i{{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-1px}}
 </style></head><body>
-<div class="l"><div class="logo">{LOGO}</div><div class="kick">RX CHECK</div>
+<div class="l"><div class="logo">{LOGO}</div><div class="kick">RENAL RX CHECK</div>
 <h1>Dose it for the <em>kidney</em></h1>
 <p>Reviewed renal dosing, interactions and kidney safety flags for {n} high-risk drugs, before you prescribe.</p></div>
 <div class="foot">renalcarematters.com/drugs/rx-check · Decision support, not a substitute for clinical judgment</div>

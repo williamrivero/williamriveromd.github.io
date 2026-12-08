@@ -69,12 +69,12 @@ VIDEOS = [
      "tool": "/clinical-reasoning/", "tool_label": "Open Renal Rounds", "script": "renal-rounds"},
     {"name": "rx-check", "video": "/videos/tools/rx-check-explainer.mp4",
      "poster": "videos/tools/rx-check-explainer.jpg",
-     "title": "How to use Rx Check: a cartoon explainer",
-     "desc": "A walkthrough of Rx Check, the kidney dose and safety check for clinicians: reading a pasted, PDF or photographed "
+     "title": "How to use Renal Rx Check: a cartoon explainer",
+     "desc": "A walkthrough of Renal Rx Check, the kidney dose and safety check for clinicians: reading a pasted, PDF or photographed "
              "prescription, kidney function (CKD-EPI 2021 eGFR and Cockcroft-Gault CrCl), the setting, medicines, herbs and "
              "supplements, the traffic-light summary with reviewed kidney doses and graded interactions, recording your decisions, "
              "Check before prescribing, and the PDF summary. Recommendations only; the prescriber decides. Free.",
-     "tool": "/drugs/rx-check", "tool_label": "Open Rx Check", "script": "rx-check"},
+     "tool": "/drugs/rx-check", "tool_label": "Open Renal Rx Check", "script": "rx-check"},
     {"name": "lab-interpreter", "video": "/videos/tools/lab-interpreter-explainer.mp4",
      "poster": "videos/tools/lab-interpreter-explainer.jpg",
      "title": "How to use the Lab Interpreter: a cartoon explainer",
@@ -235,7 +235,7 @@ GROUPS = [
      ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),
     ("Drug Index and Dosis", "Finding a medicine, checking interactions and building a medicine schedule.",
      ["drug-index", "interaction-checker", "med-scheduler"]),
-    ("Clinical tools: Rx Check, Lab Interpreter and Nutrition Tools", "Checking a prescription for the kidney, reading a lab report, and setting and checking a CKD diet.",
+    ("Clinical tools: Renal Rx Check, Lab Interpreter and Nutrition Tools", "Checking a prescription for the kidney, reading a lab report, and setting and checking a CKD diet.",
      ["rx-check", "lab-interpreter", "nutrition-tools"]),
     ("Calculators and Calculo", "Clinical calculators across every specialty, online or offline.", ["calculo"]),
     ("Handouts and medicines at home", "How to use the printable handouts, and how to inject EPO and insulin at home, step by step.",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-rx_check.py — Rx Check: renal dose & safety before you prescribe (/drugs/rx-check), Dec 7 2026.
+rx_check.py — Renal Rx Check: renal dose & safety before you prescribe (/drugs/rx-check), Dec 7 2026.
 
 One screen used just before an order is written: drug(s) + intended dose, kidney function (CKD-EPI 2021 eGFR and
 Cockcroft–Gault CrCl calculated in the browser), modality (none / HD / PD / CRRT / transplant), AKI flag, optional
@@ -226,7 +226,7 @@ def extras():
 
 
 def label_renal(skip, section="renal_impairment"):
-    """Verbatim US-label kidney text for medicines without reviewed Rx Check dosing (public domain, DailyMed)."""
+    """Verbatim US-label kidney text for medicines without reviewed Renal Rx Check dosing (public domain, DailyMed)."""
     out = {}
     for f in sorted((REPO / "data" / "drugs" / "labels").glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
@@ -320,13 +320,13 @@ def page(data):
     xpl = xe.embed("rx-check", "rx-check-explainer")
     from patch_theme_modes import current_block  # noqa: E402
     n = len(data["drugs"])
-    title = "Rx Check: renal dose & safety before you prescribe · Renal Care Matters"
+    title = "Renal Rx Check: renal dose & safety before you prescribe · Renal Care Matters"
     desc = (f"Check a whole prescription against kidney function before you prescribe: reviewed renal dose by eGFR or "
             f"CrCl for {n} drugs, dialysis and CRRT, every graded interaction, kidney injury warnings, and herbs and "
             "supplements. Runs in your browser.")
     url = f"{SITE}/drugs/rx-check"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "@id": url, "url": url,
-                         "name": "Rx Check: renal dose & safety before you prescribe",
+                         "name": "Renal Rx Check: renal dose & safety before you prescribe",
                          "applicationCategory": "HealthApplication", "dateModified": data["reviewed"],
                          "inLanguage": "en", "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"}},
                         ensure_ascii=False)
@@ -363,16 +363,16 @@ def page(data):
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Renal Care Matters">
-<meta property="og:title" content="Rx Check: renal dose &amp; safety before you prescribe">
+<meta property="og:title" content="Renal Rx Check: renal dose &amp; safety before you prescribe">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}/images/og/rx-check.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rx Check: a dose heat map showing usual dose, adjust, avoid and no data by kidney function and dialysis for eight high-risk drugs">
+<meta property="og:image:alt" content="Renal Rx Check: a dose heat map showing usual dose, adjust, avoid and no data by kidney function and dialysis for eight high-risk drugs">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Rx Check: renal dose &amp; safety before you prescribe">
+<meta name="twitter:title" content="Renal Rx Check: renal dose &amp; safety before you prescribe">
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{SITE}/images/og/rx-check.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -392,12 +392,12 @@ def page(data):
   <nav class="header-nav" aria-label="Site"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/" class="is-current" aria-current="page">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav>
 </header>
 
-<section id="rcm-drugs-landing" class="rxc-landing" aria-label="Rx Check introduction">
-<div class="dl-hero"><div class="dl-copy"><p class="dl-eyebrow">REVIEW · FOR HEALTH PROFESSIONALS <a class="rxc-beta" href="#rxc-beta" title="What Beta means">Beta</a></p>
-<h1>Rx Check.<br><span>Before you prescribe.</span></h1>
+<section id="rcm-drugs-landing" class="rxc-landing" aria-label="Renal Rx Check introduction">
+<div class="dl-hero"><div class="dl-copy"><p class="dl-eyebrow">ASSESS · FOR HEALTH PROFESSIONALS</p>
+<h1>Renal Rx Check.<br><span>Before you prescribe.</span></h1>
 <div class="rcm-share-slot" aria-hidden="true"></div>
 <p class="rxc-sub">Renal dose &amp; safety in one screen: is this drug, at this dose, safe for this kidney, with these other medicines?</p>
-<p class="dl-intro">Enter creatinine, age, sex and weight once. Rx Check calculates eGFR (CKD-EPI 2021) and creatinine clearance (Cockcroft–Gault), picks the number each label doses by, and checks every medicine on the list: a traffic light with the reviewed kidney dose where one exists, every graded interaction across the whole list, kidney injury warnings (including interstitial nephritis), and herbs and supplements.</p>
+<p class="dl-intro">Enter creatinine, age, sex and weight once. Renal Rx Check calculates eGFR (CKD-EPI 2021) and creatinine clearance (Cockcroft–Gault), picks the number each label doses by, and checks every medicine on the list: a traffic light with the reviewed kidney dose where one exists, every graded interaction across the whole list, kidney injury warnings (including interstitial nephritis), and herbs and supplements.</p>
 <div class="dl-actions"><a class="dl-primary" href="#rxc">Start a check</a><a href="#rxc-about">Which number to use</a></div>
 {xpl}
 <p class="rxc-guard"><strong>Recommendations on kidney suitability only</strong> (kidney clearance and interactions); liver dosing is optional, heart safety is not checked. Nothing you type leaves this device.</p></div>
@@ -406,16 +406,16 @@ def page(data):
 <p class="rxh-read" aria-live="off"><span class="rxh-band">Kidney function ≥60</span> <span class="rxh-tally"></span></p>
 <p class="rxh-legend"><i class="l-none"></i>Usual <i class="l-adjust"></i>Adjust <i class="l-avoid"></i>Avoid <i class="l-nodata"></i>No data</p></div>
 <div class="dl-visual-bottom"><span>Reviewed kidney dosing</span><span>{n} drugs</span></div></div></div>
-<div class="dl-counts"><h2>Inside Rx Check</h2><div class="dl-tiles"><a class="dl-tile" href="#rxc-covered"><span class="dl-number">{n}</span><span>Reviewed kidney doses</span></a><a class="dl-tile" href="#rxc-covered"><span class="dl-number">{data['sources']}</span><span>Cited sources</span></a><a class="dl-tile" href="#rxc-herbs-h"><span class="dl-number">{len(data['herbs'])}</span><span>Herbs &amp; remedies</span></a><a class="dl-tile" href="/drugs/interactions"><span class="dl-number">1</span><span>Interaction engine</span></a></div>
+<div class="dl-counts"><h2>Inside Renal Rx Check</h2><div class="dl-tiles"><a class="dl-tile" href="#rxc-covered"><span class="dl-number">{n}</span><span>Reviewed kidney doses</span></a><a class="dl-tile" href="#rxc-covered"><span class="dl-number">{data['sources']}</span><span>Cited sources</span></a><a class="dl-tile" href="#rxc-herbs-h"><span class="dl-number">{len(data['herbs'])}</span><span>Herbs &amp; remedies</span></a><a class="dl-tile" href="/drugs/interactions"><span class="dl-number">1</span><span>Interaction engine</span></a></div>
 <p class="dl-coverage">Every dose line is the physician-reviewed kidney dosing shown in the Drug Index monographs (reviewed {od_txt} to {rd_txt}), with its sources. Interactions come from the Interaction Analyzer.</p></div>
 <nav class="dl-quick" aria-label="Related tools"><a href="/drugs/">Drug Index</a><a href="/drugs/interactions">Interaction Analyzer</a><a href="/guides/calc-egfr-ckd-epi">eGFR (CKD-EPI 2021)</a><a href="/guides/calc-cockcroft-gault">CrCl (Cockcroft–Gault)</a><a href="/downloads/">Handouts</a></nav></section>
 
 <main class="rxc" id="rxc" data-src="/drugs/rx-check-data.json?v={dv}" data-labels="/drugs/rx-check-labels.json?v={lv}" data-hep="/drugs/rx-check-hepatic.json?v={hv}">
-<div class="rxc-notice" role="note"><strong>What Rx Check checks, and what it does not.</strong> It checks kidney suitability only: dosing by kidney clearance (eGFR or CrCl) and dialysis, kidney injury warnings, and interactions between the medicines, herbs and supplements on the list. Its results are recommendations for the prescriber, not orders. Liver (hepatic) dosing is shown only if you add liver function (optional), as US label text that is not physician-reviewed. It does not check heart and other organ-specific safety (for example QT prolongation or heart failure), allergies, pregnancy safety, or whether a drug suits the indication. Confirm against the full prescribing information and the patient in front of you. Adults only. Everything runs in your browser; no patient data is sent or saved. Rx Check is in <a href="#rxc-beta">Beta</a>; see <a href="#rxc-limits">Limits and responsibilities</a>.</div>
+<div class="rxc-notice" role="note"><strong>What Renal Rx Check checks, and what it does not.</strong> It checks kidney suitability only: dosing by kidney clearance (eGFR or CrCl) and dialysis, kidney injury warnings, and interactions between the medicines, herbs and supplements on the list. Its results are recommendations for the prescriber, not orders. Liver (hepatic) dosing is shown only if you add liver function (optional), as US label text that is not physician-reviewed. It does not check heart and other organ-specific safety (for example QT prolongation or heart failure), allergies, pregnancy safety, or whether a drug suits the indication. Confirm against the full prescribing information and the patient in front of you. Adults only. Everything runs in your browser; no patient data is sent or saved. See <a href="#rxc-limits">Limits and responsibilities</a>.</div>
 
 <section class="rxc-card rxc-import" id="rxc-import" aria-labelledby="rxc-import-h">
 <h3 id="rxc-import-h">Start from a prescription <em>(optional)</em></h3>
-<p class="rxc-hint rxc-import-lead">Paste the prescription or medication list, or import a PDF or photo. Rx Check picks out the medicines, their doses, and any age, sex, weight, creatinine, eGFR or dialysis it finds, then fills the form below for you to check.</p>
+<p class="rxc-hint rxc-import-lead">Paste the prescription or medication list, or import a PDF or photo. Renal Rx Check picks out the medicines, their doses, and any age, sex, weight, creatinine, eGFR or dialysis it finds, then fills the form below for you to check.</p>
 <div class="rxc-samples"><span>Try a sample prescription:</span> <button type="button" class="rxc-btn rxc-ghost rxc-sample" data-sample="ckd">CKD stage 3b</button> <button type="button" class="rxc-btn rxc-ghost rxc-sample" data-sample="hd">Hemodialysis</button> <button type="button" class="rxc-btn rxc-ghost rxc-sample" data-sample="tx">Kidney transplant</button></div>
 <label for="dd-ix-ta" class="rxc-import-l">Prescription text</label>
 <textarea id="dd-ix-ta" rows="6" spellcheck="false" placeholder="One medicine per line, as written:&#10;Age/Sex: 68 / M · Weight 62 kg · Creatinine 1.8 mg/dL&#10;Metformin 500 mg 1 tab BID&#10;Neurontin 300 mg 1 cap HS&#10;Losartan 50 mg OD"></textarea>
@@ -488,16 +488,15 @@ def page(data):
 </fieldset>
 </form>
 
-<section class="rxc-out" id="rxc-out" aria-live="polite" aria-label="Rx Check result"><p class="rxc-empty">Add kidney function and at least one drug to see the check.</p></section>
+<section class="rxc-out" id="rxc-out" aria-live="polite" aria-label="Renal Rx Check result"><p class="rxc-empty">Add kidney function and at least one drug to see the check.</p></section>
 <p class="rxc-actions no-print"><button type="button" class="rxc-btn" id="rxc-send" aria-expanded="false" aria-controls="rxc-sendbox">Send to Med Scheduler</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-print">Save summary as PDF</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-copy">Copy summary text</button> <button type="button" class="rxc-btn rxc-ghost" id="rxc-clear">Clear all</button></p>
-<p class="rxc-report no-print" data-tool="Rx Check" style="margin:6px 0 18px;font-size:14px;line-height:1.5"><span aria-hidden="true">&#9888;&#65039;</span> Result look wrong, or something not working? <a class="rcm-report" href="/review#improve" style="font-weight:700;display:inline!important">Report a bug or problem</a></p>
+<p class="rxc-report no-print" data-tool="Renal Rx Check" style="margin:6px 0 18px;font-size:14px;line-height:1.5"><span aria-hidden="true">&#9888;&#65039;</span> Result look wrong, or something not working? <a class="rcm-report" href="/review#improve" style="font-weight:700;display:inline!important">Report a bug or problem</a></p>
 <section class="rxc-send no-print" id="rxc-sendbox" aria-labelledby="rxc-send-h" hidden></section>
 
 <details class="rxc-limits" id="rxc-limits">
-<summary><h2 id="rxc-limits-h">Limits and responsibilities</h2> <span class="rxc-limits-s">10 points, including what Beta means</span></summary>
-<p class="rxc-betadef" id="rxc-beta"><span class="rxc-beta">Beta</span> <strong>What Beta means.</strong> Rx Check is new and still being tested in everyday practice. Its coverage is growing, its wording and features may change, and some results may be incomplete or wrong. Treat every result as a prompt to check, not a final answer, and confirm it against the prescribing information. Tell us what you find through <a href="/review">Feedback</a>; the tag comes off once the checks have held up in use.</p>
+<summary><h2 id="rxc-limits-h">Limits and responsibilities</h2> <span class="rxc-limits-s">10 points</span></summary>
 <ol>
-<li><strong>For health professionals.</strong> Rx Check supports a prescriber's decision. Patients and families should not start, stop or change a medicine because of this page; ask the doctor or pharmacist.</li>
+<li><strong>For health professionals.</strong> Renal Rx Check supports a prescriber's decision. Patients and families should not start, stop or change a medicine because of this page; ask the doctor or pharmacist.</li>
 <li><strong>Recommendations, not orders.</strong> The prescriber decides, taking in the whole patient: the indication, other illnesses, the trend of the kidney numbers and what the patient can manage.</li>
 <li><strong>The product in hand comes first.</strong> Label text here is from US labels, and Philippine products can differ in strength, salt, formulation or approved use. The Philippine FDA package insert of the product dispensed takes precedence.</li>
 <li><strong>Drugs with a narrow margin need measured levels.</strong> For vancomycin, aminoglycosides, tacrolimus, cyclosporine, lithium, digoxin and similar drugs, dose by measured levels and the local protocol, not by this page alone.</li>
@@ -505,7 +504,7 @@ def page(data):
 <li><strong>Not for emergencies, poisoning or overdose.</strong> In the Philippines, contact the National Poison Management and Control Center at the UP-Philippine General Hospital, or the nearest emergency department.</li>
 <li><strong>Known gaps.</strong> Interactions are listed only where a reviewed or label-derived list exists, so some medicines (for example several antiretrovirals, cancer drugs and newer drugs) are covered only through the other medicines' lists. Pharmacogenomic dosing is shown only where the label states it. A missing alert does not mean a combination is safe.</li>
 <li><strong>Dates matter.</strong> Labels and the Drug Index are refreshed weekly; check the date on each source and the current prescribing information before acting on older text.</li>
-<li><strong>Not a regulated device and not sponsored.</strong> Rx Check has not been evaluated by the Philippine FDA or any other regulator as a medical device. No company sponsors or reviews it.</li>
+<li><strong>Not a regulated device and not sponsored.</strong> Renal Rx Check has not been evaluated by the Philippine FDA or any other regulator as a medical device. No company sponsors or reviews it.</li>
 <li><strong>Printouts and copies.</strong> A printed or copied summary is a snapshot of the inputs at that moment; the person who uses it is responsible for checking it is still current and for keeping patient details private.</li>
 </ol>
 </details>
@@ -513,9 +512,9 @@ def page(data):
 <section class="rxc-about" id="rxc-about" aria-labelledby="rxc-about-h">
 <h2 id="rxc-about-h">Which number to use: eGFR or CrCl</h2>
 <ul>
-<li><strong>Rx Check uses the measure each drug's label uses.</strong> Labels that give creatinine clearance bands (most antimicrobials, DOACs, gabapentinoids, colchicine) are matched with Cockcroft–Gault CrCl; labels written in eGFR (metformin, SGLT2 inhibitors, finerenone) with CKD-EPI 2021 eGFR. Each result shows which number was used and the label's own wording.</li>
+<li><strong>Renal Rx Check uses the measure each drug's label uses.</strong> Labels that give creatinine clearance bands (most antimicrobials, DOACs, gabapentinoids, colchicine) are matched with Cockcroft–Gault CrCl; labels written in eGFR (metformin, SGLT2 inhibitors, finerenone) with CKD-EPI 2021 eGFR. Each result shows which number was used and the label's own wording.</li>
 <li><strong>For most people, creatinine-based eGFR is appropriate for drug dosing</strong> (KDIGO 2024, Practice Point 4.2.2). Where more accuracy is needed, for example a drug with a narrow therapeutic range, consider an equation combining creatinine and cystatin C, or a measured GFR (Practice Point 4.2.3).</li>
-<li><strong>Extremes of body size:</strong> in people with very high or very low body weight, eGFR not indexed for body surface area may be indicated (Practice Point 4.2.4). Add height and Rx Check also shows the non-indexed eGFR (Du Bois body surface area) and CrCl with ideal and adjusted body weight (Devine), so you can choose.</li>
+<li><strong>Extremes of body size:</strong> in people with very high or very low body weight, eGFR not indexed for body surface area may be indicated (Practice Point 4.2.4). Add height and Renal Rx Check also shows the non-indexed eGFR (Du Bois body surface area) and CrCl with ideal and adjusted body weight (Devine), so you can choose.</li>
 <li><strong>Acute kidney injury:</strong> creatinine-based estimates assume a steady state. When creatinine is changing, KDIGO advises considering and adapting drug dosing (Practice Point 4.2.5); recheck as function changes.</li>
 <li><strong>Older adults and low muscle mass:</strong> both equations rely on creatinine, which runs low when muscle mass is low, so they can overestimate function.</li>
 </ul>
@@ -528,9 +527,9 @@ def page(data):
 </ul>
 <p>Each drug's dose lines, dialysis notes and monitoring are copied word for word from its physician-reviewed kidney dosing (the same text as the <a href="/drugs/">Drug Index</a> monograph), with the sources and review date shown beside it. Interactions are read from the <a href="/drugs/interactions">Interaction Analyzer</a>, with kidney-relevant combinations (potassium-raising stacks, the NSAID + ACE inhibitor or ARB + diuretic "triple whammy", several kidney toxins, calcineurin inhibitor interactions after transplant) listed first. No result does not mean no interaction.</p>
 <h2>Every medicine on the list</h2>
-<p>Any medicine in the Drug Index can be added. For the {n} drugs below, Rx Check shows the reviewed kidney dosing as a traffic light; for any other medicine it says the kidney dosing is not reviewed here and links its monograph, and still checks its interactions and kidney injury warnings. Interactions are checked across every pair on the list (new and current medicines, herbs and supplements), kidney-relevant ones first, then by grade.</p>
+<p>Any medicine in the Drug Index can be added. For the {n} drugs below, Renal Rx Check shows the reviewed kidney dosing as a traffic light; for any other medicine it says the kidney dosing is not reviewed here and links its monograph, and still checks its interactions and kidney injury warnings. Interactions are checked across every pair on the list (new and current medicines, herbs and supplements), kidney-relevant ones first, then by grade.</p>
 <h2>Interstitial nephritis and other kidney injury</h2>
-<p>Medicines whose US label warns of kidney injury carry a tag by mechanism (the quote is on each monograph). When two or more medicines on the list carry an acute interstitial nephritis warning (for example a proton pump inhibitor, an NSAID and a penicillin or cephalosporin), Rx Check names them together: drug-induced interstitial nephritis can start weeks into therapy, and the usual step when kidney function falls is to stop the likely culprit and evaluate. Loop and thiazide diuretics and ACE inhibitors are not tagged, even where a label mentions nephritis, because their kidney effects are mainly hemodynamic and expected.</p>
+<p>Medicines whose US label warns of kidney injury carry a tag by mechanism (the quote is on each monograph). When two or more medicines on the list carry an acute interstitial nephritis warning (for example a proton pump inhibitor, an NSAID and a penicillin or cephalosporin), Renal Rx Check names them together: drug-induced interstitial nephritis can start weeks into therapy, and the usual step when kidney function falls is to stop the likely culprit and evaluate. Loop and thiazide diuretics and ACE inhibitors are not tagged, even where a label mentions nephritis, because their kidney effects are mainly hemodynamic and expected.</p>
 <h2 id="rxc-herbs-h">Herbs and supplements</h2>
 <p>The herbs step covers {len(data['herbs'])} herbs and traditional remedies used in the Philippines, from the <a href="/guides/herbal-nephropathy">Herbal Nephropathy guide</a> and the PubMed-verified studies it cites (aristolochic acid nephropathy, star fruit toxicity, licorice, vitamin C oxalate nephropathy, chromium, St. John's wort with calcineurin inhibitors). Registered supplement brands are matched by ingredient, and brands with a reviewed kidney note show it. Most herbal products sold in the Philippines carry the "No approved therapeutic claims" label; registration is not proof of safety.</p>
 <details class="rxc-covd" id="rxc-covered"><summary><h2>Reviewed kidney dosing ({n})</h2> <span>show the list</span></summary>
@@ -542,7 +541,7 @@ def page(data):
 </section>
 <!-- RCM-TOOL-NOTE-START -->
 <style id="rcm-tool-note-css">.rcm-tool-note{{margin:28px 0 8px;padding:16px 18px;border:1px solid var(--border,#d8dee8);border-left:4px solid var(--teal,#1a6b72);border-radius:12px;background:var(--white,#fff);color:var(--text,#1e2a38);font-size:14.5px;line-height:1.6;text-align:left}}.rcm-tool-note p{{margin:0 0 8px;text-align:left}}.rcm-tool-note p:last-child{{margin:0}}.rcm-tool-note strong{{color:inherit}}.rcm-tool-note a{{display:inline!important;color:var(--teal,#1a6b72);font-weight:700}}html[data-theme~="dark"] .rcm-tool-note{{background:#1a2535;border-color:#33415a;border-left-color:#5ec4c9;color:#e8eaf0}}html[data-theme~="dark"] .rcm-tool-note a{{color:#7fd6da}}@media print{{.rcm-tool-note .rcm-report-line{{display:none}}}}</style>
-<aside class="rcm-tool-note" data-tool="Rx Check" aria-label="About this tool">
+<aside class="rcm-tool-note" data-tool="Renal Rx Check" aria-label="About this tool">
 <p><strong>About this tool.</strong> Built in clinical practice and shared free by Renal Care Matters. For health professionals: it checks kidney suitability only (kidney dosing, kidney injury warnings, interactions), and the prescriber decides. It supports, and does not replace, the judgment of the prescriber and the full prescribing information. Results are estimates, so check them before acting, and never delay urgent care because of anything shown here.</p>
 <p class="rcm-report-line">Something wrong or not working? <a class="rcm-report" href="/review#improve">Report a bug or problem</a>. Tell us what you entered, what you expected and what happened, and leave out names and other personal details.</p>
 </aside>
@@ -597,7 +596,7 @@ def main():
         if norm(cur) == norm(html_text):
             html_text = cur
     changed |= write_if_changed(OUT_HTML, html_text, check)
-    print(f"Rx Check: {len(data['drugs'])} drugs, {data['sources']} sources, reviewed {data['oldest']}..{data['reviewed']}"
+    print(f"Renal Rx Check: {len(data['drugs'])} drugs, {data['sources']} sources, reviewed {data['oldest']}..{data['reviewed']}"
           + (" (changes pending)" if check and changed else ""))
     if check and changed:
         sys.exit(1)
