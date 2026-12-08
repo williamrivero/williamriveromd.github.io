@@ -4132,7 +4132,9 @@ function runCalc(){
   const sK = parseFloat(document.getElementById('f-sk').value), sP = parseFloat(document.getElementById('f-sp').value);
   const hasK = isFinite(sK) && sK > 0, hasP = isFinite(sP) && sP > 0;
   if(!isHealthy && hasK){
-    if(sK > 5.5 || hk){ kTarget='2,000 mg'; kUL='2,000 mg (starting point)'; kBadge='<span class="badge-restrict">RESTRICT</span>';
+    if(sK < 3.5){ kTarget='No restriction'; kUL='Not restricted'; kBadge='<span class="badge-warn">LOW K</span>';
+      kNote='Serum K ' + sK + ' mmol/L is low: do not restrict potassium. Keep ordinary fruit and vegetable portions and look for the cause with the doctor (diuretics, poor intake, diarrhea). No potassium supplements or potassium salt substitutes unless prescribed.'; }
+    else if(sK > 5.5 || hk){ kTarget='2,000 mg'; kUL='2,000 mg (starting point)'; kBadge='<span class="badge-restrict">RESTRICT</span>';
       kNote='Serum K ' + sK + ' mmol/L: restrict potassium (KDOQI 2020 adjusts intake to the serum level; 2,000 mg/day is a common starting point). Leach vegetables, limit saging, buko and dried fruit, and review medicines that raise potassium.'; }
     else if(sK > 5.0){ kTarget='2,000–3,000 mg'; kUL='3,000 mg'; kBadge='<span class="badge-warn">MODERATE</span>';
       kNote='Serum K ' + sK + ' mmol/L is upper-normal to mildly high: moderate restriction and recheck. KDOQI 2020 sets no fixed number.'; }
@@ -5029,13 +5031,13 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
         N.saveProfile({stage:MAP[v('f-stage')], weight:Math.round(wt*10)/10, height:ui&&ht?ht:undefined, sex:v('f-sex')||'F',
           serumK:v('f-sk')||undefined, serumP:v('f-sp')||undefined, urineOutput:v('f-stage')==='HD'?UO[v('f-uo')]:undefined,
           proteinStrategy:document.getElementById('prot-strat-row').style.display==='none'?undefined:v('f-pstrat'),
-          diabetes:document.getElementById('c-dm').checked, save:true});
+          diabetes:document.getElementById('c-dm').checked, hyperkalemia:document.getElementById('c-hk').checked||undefined, save:true});
       }
     }catch(e){}
     return r;
   };
 })();
 </script>
-<script src="/assets/ckd-nutrition-core.js?v=3" defer></script>
+<script src="/assets/ckd-nutrition-core.js?v=4" defer></script>
 </body>
 </html>

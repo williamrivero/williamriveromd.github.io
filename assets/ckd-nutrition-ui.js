@@ -74,7 +74,7 @@
       var g = function (id) { var el = host.querySelector('#' + id); return el ? el.value : undefined; };
       p = { stage: g('cnp-stage') || p.stage, weight: N.num(g('cnp-wt')), height: N.num(g('cnp-ht')), sex: g('cnp-sex') || p.sex,
         serumK: N.num(g('cnp-k')), serumP: N.num(g('cnp-p')), urineOutput: N.num(g('cnp-uo')),
-        proteinStrategy: g('cnp-prot') || p.proteinStrategy, diabetes: !!(host.querySelector('#cnp-dm') || {}).checked };
+        proteinStrategy: g('cnp-prot') || p.proteinStrategy, diabetes: !!(host.querySelector('#cnp-dm') || {}).checked, hyperkalemia: p.hyperkalemia };
     }
     render();
     return { get: function () { return p; }, isSet: function () { return !editing; } };

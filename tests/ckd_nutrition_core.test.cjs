@@ -98,6 +98,16 @@ ok(t.potassium.restrict && t.potassium.assumed, 'HD without serum K: assumed res
 t = N.targets({ stage: 'g3a', weight: 70, height: 165, sex: 'M', serumK: 4.4, serumP: 3.6 });
 ok(!t.potassium.restrict && !t.phosphorus.restrict, 'normal serum K and P: no restriction (KDOQI 2020)');
 ok(t.calcium.lo === 800 && t.calcium.hi === 1000, 'calcium 800–1,000 mg total (KDOQI 2020)');
+// Synthetic cases modeled on real diet prescriptions (fictional values)
+t = N.targets({ stage: 'g3a', weight: 52, height: 155, sex: 'F', serumK: 3.3 });
+ok(!t.potassium.restrict && t.potassium.low && /is low/.test(t.potassium.src) && !/normal/.test(t.potassium.src), 'low serum K: no restriction, labeled low (not normal)');
+t = N.targets({ stage: 'g3a', weight: 44, height: 148, sex: 'F', serumK: 4.9, hyperkalemia: true, diabetes: true });
+ok(t.potassium.restrict && t.potassium.max === 2000 && /history of hyperkalemia/.test(t.potassium.src), 'prior hyperkalemia with normal K: still restricted');
+ok(t.energy.lo === 1100 && t.energy.hi === 1540, 'low-weight older adult: 25–35 kcal/kg on actual weight');
+t = N.targets({ stage: 'g4', weight: 67, height: 165, sex: 'M', diabetes: true });
+ok(t.protein.lo === 54 && t.sodium.max === 2000, 'G4 with diabetes: 0.8 g/kg = 54 g, sodium <2 g');
+t = N.targets({ stage: 'g4', weight: 67, height: 165, sex: 'M', diabetes: true, proteinStrategy: 'dm' });
+ok(t.protein.lo === 40 && t.protein.hi === 54, 'diabetes option 0.6–0.8 g/kg');
 t = N.targets({ stage: 'g3b', weight: 70, height: 165, sex: 'M', serumK: 5.8 });
 ok(t.potassium.restrict && t.potassium.max === 2000, 'high serum K: restrict');
 ok(N.targets({ stage: 'g3b', weight: 70 }).sodium.max === 2000, 'sodium <2 g/day (KDIGO 2024)');

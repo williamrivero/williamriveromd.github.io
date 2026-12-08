@@ -92,8 +92,10 @@
 
     // Potassium: KDOQI 2020: adjust intake to keep serum K in the normal range. No fixed mg.
     var k = num(p.serumK);
-    if (k !== null && k >= 5.5) {
-      t.potassium = { max: 2000, restrict: true, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L: restrict. 2,000 mg/day is a common starting point; KDOQI 2020 sets no fixed number' };
+    if (k !== null && k < 3.5) {
+      t.potassium = { max: null, restrict: false, low: true, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L is low: do not restrict potassium. Ask your doctor about the cause; no potassium supplements or potassium salt substitutes unless prescribed' };
+    } else if (k !== null && (k >= 5.5 || p.hyperkalemia)) {
+      t.potassium = { max: 2000, restrict: true, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L' + (k < 5.5 ? ' with a history of hyperkalemia' : '') + ': restrict. 2,000 mg/day is a common starting point; KDOQI 2020 sets no fixed number' };
     } else if (k !== null && k > 5.0) {
       t.potassium = { max: 2500, restrict: true, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L: moderate restriction (starting point 2,000–3,000 mg/day)' };
     } else if (k !== null) {
