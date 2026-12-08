@@ -31,7 +31,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj iefpu1g jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jqol95t jkr1tqe j9mozki jx0cflf');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj iefpu1g cvnqnhf ctj9t44 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak j9mozki jx0cflf jqol95t jkr1tqe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -40,7 +40,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <!-- DESKTOP-PREPAINT --><script>try{if(localStorage.getItem('wgmr-desktop')==='1'){document.documentElement.setAttribute('data-view','desktop');var v=document.querySelector('meta[name=viewport]');if(v)v.setAttribute('content','width=1024');}}catch(e){}</script><!-- /DESKTOP-PREPAINT -->
 <title>CKD Recipe Nutrition Analyzer</title>
-<meta name="description" content="Paste any recipe and get a complete nutrition label with CKD safety flags — know if a dish is safe for your kidney stage before you cook it.">
+<meta name="description" content="Paste a Filipino recipe and see sodium, potassium, phosphorus, protein and fluid per serving, judged against one patient's CKD meal budget. USDA food data, works offline.">
 <meta name="keywords" content="CKD recipe analyzer Philippines, kidney recipe nutrition calculator, recipe kidney safe checker, dialysis recipe analyzer, kidney diet recipe calculator, recipe phosphorus calculator, recipe potassium calculator, recipe sodium CKD, Filipino recipe kidney check, kidney safe recipe tool, recipe nutrition kidney disease, CKD food app Philippines, recipe analyzer dialysis patient, kidney diet recipe planner, Filipino recipe kidney analyzer, recipe ingredient kidney check, kidney friendly recipe app, nutrition recipe kidney calculator, recipe safety kidney, dialysis friendly recipe checker">
 <meta name="author" content="W Rivero, MD, FPCP, DPSN">
 <meta name="robots" content="index, follow">
@@ -57,7 +57,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:modified_time" content="2026-05-01T00:00:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="CKD Recipe Nutrition Analyzer">
-<meta property="og:description" content="Paste any recipe and get a complete nutrition label with CKD safety flags — know if a dish is safe for your kidney stage before you cook it.">
+<meta property="og:description" content="Paste a Filipino recipe and see sodium, potassium, phosphorus, protein and fluid per serving, judged against one patient's CKD meal budget. USDA food data, works offline.">
 <meta property="og:url" content="https://renalcarematters.com/guides/ckd-recipe-analyzer">
 <meta property="og:image" content="https://renalcarematters.com/images/og/ckd-recipe-analyzer-overview.jpg">
 <meta property="og:image:width" content="1024">
@@ -66,7 +66,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CKD Recipe Nutrition Analyzer">
-<meta name="twitter:description" content="Paste any recipe and get a complete nutrition label with CKD safety flags — know if a dish is safe for your kidney stage before you cook it.">
+<meta name="twitter:description" content="Paste a Filipino recipe and see sodium, potassium, phosphorus, protein and fluid per serving, judged against one patient's CKD meal budget. USDA food data, works offline.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/ckd-recipe-analyzer-overview.jpg">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <style>
@@ -1913,20 +1913,35 @@ html[data-theme="dark"] .stage-btn{background:#141c2a;border-color:#2a3548;color
 }
 </script>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
-<style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
+<link rel="stylesheet" href="/assets/ckd-nutrition.css?v=1">
+<!-- CNH-COMPOSITION-ASSETS -->
+<link rel="stylesheet" href="/assets/ckd-nutri-landing.css?v=6540aa2b02">
+<script defer src="/assets/ckd-nutri-landing.js?v=d4035e135e"></script>
+<script defer src="/assets/rcm-hero-effects.js?v=9b2e26b94c"></script>
+<!-- /CNH-COMPOSITION-ASSETS -->
 </head>
 <body>
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
   <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.e1ce568942.js"></script>
 </header>
-<section class="hero">
-<div class="container">
-<div class="hero-grid">
-<div class="hero-copy">
-<div class="hero-tag"><span data-lang="en">Nutrition · CKD · Recipe Analyzer</span><span class="lang-hidden" data-lang="tl">Nutrisyon · CKD · Recipe Analyzer</span><span class="lang-hidden" data-lang="ceb">Nutrisyon · CKD · Recipe Analyzer</span><span class="lang-hidden" data-lang="kap">Nutrisyon · CKD · Recipe Analyzer</span></div>
-<h1><span data-lang="en">CKD Recipe <em>Nutrition</em> Analyzer</span><span class="lang-hidden" data-lang="tl">CKD Recipe Nutrition Analyzer</span><span class="lang-hidden" data-lang="ceb">CKD Recipe Nutrition Analyzer</span><span class="lang-hidden" data-lang="kap">CKD Recipe Nutrition Analyzer</span></h1>
-<p class="hero-sub" data-lang="en">Paste any recipe's ingredients and get a full Nutrition Facts label — then see instant CKD safety flags showing whether the recipe is safe for your stage, and which ingredients to modify.</p><p class="hero-sub lang-hidden" data-lang="tl">I-paste ang mga sangkap ng kahit anong recipe at makakuha ng kumpletong Nutrition Facts label — pagkatapos ay makikita mo agad ang mga CKD safety flags na nagpapakita kung ligtas ang recipe para sa iyong stage, at kung aling mga sangkap ang dapat baguhin.</p><p class="hero-sub lang-hidden" data-lang="ceb">I-paste ang bisan unsang ingredients sa recipe ug makuha nimo ang kompleto nga Nutrition Facts label — dayon makita dayon ang CKD safety flags nga magpakita kung safe ba ang recipe para sa imong stage, ug unsang mga ingredients ang kinahanglan usbon.</p><p class="hero-sub lang-hidden" data-lang="kap">I-paste deng sangkap ning kahit anong recipe at makakuha ning kumpletong Nutrition Facts label — kapabanuan ya makikita mo agad deng CKD safety flags na nagpapakita nung ligtas ing recipe para king iyung stage, at nung aling deng sangkap ing dapat baguhin.</p>
+<!-- CNH-COMPOSITION-START -->
+<section class="cnh-hero" aria-labelledby="cnh-title" data-kind="recipe">
+ <div class="cnh-grid">
+  <div class="cnh-copy">
+   <p class="cnh-eyebrow">Nutrition · CKD · Recipe analyzer</p>
+   <h1 id="cnh-title"><span data-lang="en">CKD Recipe <em>Nutrition</em> Analyzer</span><span class="lang-hidden" data-lang="tl">CKD Recipe Nutrition Analyzer</span><span class="lang-hidden" data-lang="ceb">CKD Recipe Nutrition Analyzer</span><span class="lang-hidden" data-lang="kap">CKD Recipe Nutrition Analyzer</span></h1>
+   <div class="cnh-reel">
+    <div class="cnh-reel-top"><span>Dishes <span id="cnh-position">01 / 06</span></span>
+     <div class="cnh-controls" hidden><button type="button" id="cnh-prev" aria-label="Previous example">‹</button><button type="button" id="cnh-pause" aria-label="Pause the preview" aria-pressed="false">Ⅱ</button><button type="button" id="cnh-next" aria-label="Next example">›</button></div>
+    </div>
+    <h2 id="cnh-topic">Example</h2>
+    <p class="cnh-topic-desc" id="cnh-topic-desc"></p>
+    <a class="cnh-topic-link" id="cnh-topic-link" href="#analyzer">Load this example →</a>
+   </div>
+   <!-- cnh-desc --><p class="cnh-desc" data-lang="en">Paste a recipe, Filipino or not, and see sodium, potassium, phosphorus, protein and fluid per serving, judged against one patient’s CKD meal budget. It shows which ingredient drives each number and what an unknown value means.</p><p class="cnh-desc lang-hidden" data-lang="tl">I-paste ang recipe at makikita ang sodium, potassium, phosphorus, protein at fluid bawat serving, ikinumpara sa meal budget ng pasyente ayon sa CKD stage. Ipinapakita rin kung aling sangkap ang pinagmumulan ng bawat numero.</p><p class="cnh-desc lang-hidden" data-lang="ceb">I-paste ang recipe ug makita ang sodium, potassium, phosphorus, protein ug fluid matag serving, gitandi sa meal budget sa pasyente sumala sa CKD stage. Gipakita usab kung unsang sangkap ang tinubdan sa matag numero.</p><p class="cnh-desc lang-hidden" data-lang="kap">I-paste me ing recipe at akakit mu ing sodium, potassium, phosphorus, protein at fluid kada serving, ikumpara king meal budget ning pasyente ayon king CKD stage. Ipakit na murin nung nanung sangkap ing pikuanan ning balang numero.</p><!-- /cnh-desc -->
+   <div class="cnh-actions"><a class="cnh-button cnh-primary" href="#analyzer">Analyze a recipe</a><a class="cnh-button" href="calc-ckd-nutrition-rx.html">Set the patient’s targets</a></div>
+   <p class="cnh-related"><a href="calc-ckd-nutrition-rx.html">Prescription Calculator</a> · <a href="ckd-label-scanner.html">Label Scanner</a> · <a href="/guides/">All guides</a></p>
 <div class="hero-meta">
 <span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
 <span class="hero-refcount"><strong><span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">2</span></span>
@@ -1934,18 +1949,32 @@ html[data-theme="dark"] .stage-btn{background:#141c2a;border-color:#2a3548;color
 <span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT4M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~4 min</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
-    </div>
-    <figure class="hero-figure">
-      <div class="hero-vignette vtrim" style="--vt:1.033">
-        <picture>
-          <source srcset="../images/resp/ckd-recipe-analyzer-vignette-hero-800.webp 800w, ../images/ckd-recipe-analyzer-vignette-hero.webp 1254w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp">
-          <img src="../images/ckd-recipe-analyzer-vignette-hero.png" alt="Circular vignette hero illustration for the CKD recipe nutrition analyzer." width="1254" height="1254" fetchpriority="high" loading="eager" decoding="async">
-        </picture>
-      </div>
-    </figure>
-    </div>
-</div>
+   <span id="cnh-status" class="cnh-vh" role="status"></span>
+  </div>
+  <div class="cnh-visual" role="region" aria-label="Dish decoder: sample recipes judged against one patient’s meal budget">
+   <div class="cnh-ptop"><span>Dish decoder · per serving</span><span class="cnh-pos" id="cnh-ppos">Example</span>
+    <button type="button" class="cnh-ppause" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> <span class="cnh-plbl">Pause</span></button></div>
+   <div class="cnh-paper">
+    <div class="cnh-phead"><span id="cnh-psub">SAMPLE PATIENT · HEMODIALYSIS · 58 KG · K 5.6 · P 6.1</span><span id="cnh-psec">EXAMPLE</span></div>
+    <div class="cnh-sheets"><div class="cnh-sheet"><ol class="cnh-rows"><li style="--i:0"><span class="cnh-rn">Sodium</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:1"><span class="cnh-rn">Potassium</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:2"><span class="cnh-rn">Phosphorus</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:3"><span class="cnh-rn">Protein</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:4"><span class="cnh-rn">Fluid</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li></ol></div></div>
+    <span class="cnh-scan" aria-hidden="true"></span>
+   </div>
+   <div class="cnh-reading" id="cnh-reading"><p class="cnh-rh">Reading</p><p class="cnh-rt" id="cnh-rt">Open the tool below to see each value judged against the patient’s targets.</p></div>
+   <div class="cnh-legend" aria-hidden="true"><span class="cnh-lg ok"><i></i>Within budget</span><span class="cnh-lg caution"><i></i>Above</span><span class="cnh-lg high"><i></i>Well above</span></div>
+   <p class="cnh-note">The tool’s own example recipes, read live by the analyzer (USDA values) for a fictional patient. Not a real patient.</p>
+  </div>
+ </div>
 </section>
+<section class="cnh-section" aria-label="What the tool covers">
+ <div class="cnh-counts"><a class="cnh-count" href="#analyzer" aria-label="193 foods in the table"><strong aria-hidden="true">193</strong><span>Foods in the table</span><small>Filipino-first, USDA values →</small></a><a class="cnh-count" href="#analyzer" aria-label="6 example dishes"><strong aria-hidden="true">6</strong><span>Example dishes</span><small>Tinola to pancit bihon →</small></a><a class="cnh-count" href="#analyzer" aria-label="5 values per serving"><strong aria-hidden="true">5</strong><span>Values per serving</span><small>Na, K, P, protein and fluid →</small></a></div>
+ <p class="cnh-source">Counts are read from the analyzer below. A value the table does not have stays unknown; it is never counted as zero.</p>
+</section>
+<section class="cnh-section" aria-labelledby="cnh-scen-title">
+ <p class="cnh-eyebrow cnh-eyebrow-dk">Start with what you need</p><h2 id="cnh-scen-title">Pick the way in that fits the question in front of you.</h2>
+ <div class="cnh-scenarios"><article class="cnh-scenario"><h3>Cooking sinigang tonight?</h3><p>Paste the recipe as you would write it: “2 cups kangkong”, “1 pack sinigang mix”. Each line is matched to a food.</p><a href="#analyzer">Paste a recipe →</a></article><article class="cnh-scenario"><h3>On dialysis and love sabaw?</h3><p>Set how much sabaw is eaten and tick leached vegetables to see the potassium and fluid change.</p><a href="#analyzer">Try the options →</a></article><article class="cnh-scenario"><h3>An ingredient not matched?</h3><p>Choose the closest food from the list or leave it out; the totals say which values are missing.</p><a href="#analyzer">Fix a line →</a></article></div>
+</section>
+<script type="application/json" id="cnh-data">{"kind": "recipe", "rows": ["Sodium", "Potassium", "Phosphorus", "Protein", "Fluid"], "patient": {"stage": "hd", "weight": 58, "height": 158, "sex": "F", "age": 56, "serumK": 5.6, "serumP": 6.1, "urineOutput": 200}, "items": []}</script>
+<!-- CNH-COMPOSITION-END -->
 <nav class="nav-strip">
 <div class="nav-pills">
 <a class="nav-pill" href="#analyzer"><span data-lang="en">Analyzer</span><span class="lang-hidden" data-lang="tl">Analyzer</span><span class="lang-hidden" data-lang="ceb">Analyzer</span><span class="lang-hidden" data-lang="kap">Analyzer</span></a>
@@ -1959,109 +1988,9 @@ html[data-theme="dark"] .stage-btn{background:#141c2a;border-color:#2a3548;color
 <section class="section" id="analyzer">
 <div class="section-tag"><span data-lang="en">Recipe Nutrition Tool</span><span class="lang-hidden" data-lang="tl">Recipe Nutrition Tool</span><span class="lang-hidden" data-lang="ceb">Recipe Nutrition Tool</span><span class="lang-hidden" data-lang="kap">Recipe Nutrition Tool</span></div>
 <h2 data-lang="en">Analyze a Recipe</h2><h2 class="lang-hidden" data-lang="tl">Mag-analyze ng Recipe</h2><h2 class="lang-hidden" data-lang="ceb">I-analyze ang Recipe</h2><h2 class="lang-hidden" data-lang="kap">Mag-analyze ning Recipe</h2>
-<p data-lang="en">List your ingredients with quantities, select your CKD stage, and the analyzer will generate a Nutrition Facts label and flag any nutrients of concern for your stage.</p><p class="lang-hidden" data-lang="tl">Ilista ang iyong mga sangkap kasama ang dami, piliin ang iyong CKD stage, at ang analyzer ay gagawa ng Nutrition Facts label at magfla-flag ng anumang nutrients na dapat bantayan para sa iyong stage.</p><p class="lang-hidden" data-lang="ceb">Ilista ang imong mga ingredients uban sa gidaghanon, pilia ang imong CKD stage, ug ang analyzer maghimo og Nutrition Facts label ug mag-flag sa bisan unsang nutrients nga kinahanglan bantayan para sa imong stage.</p><p class="lang-hidden" data-lang="kap">Ilista ing iyung deng sangkap kasama ing dami, piliin ing iyung CKD stage, at ing analyzer ya gagawa ning Nutrition Facts label at magfla-flag ning anumang nutrients na dapat bantayan para king iyung stage.</p>
+<p data-lang="en">Set whose targets you are using, list the ingredients with amounts, and the analyzer shows each nutrient per serving against that patient’s meal budget, with the ingredient that drives it. It runs in your browser and works offline.</p><p class="lang-hidden" data-lang="tl">Ilista ang iyong mga sangkap kasama ang dami, piliin ang iyong CKD stage, at ang analyzer ay gagawa ng Nutrition Facts label at magfla-flag ng anumang nutrients na dapat bantayan para sa iyong stage.</p><p class="lang-hidden" data-lang="ceb">Ilista ang imong mga ingredients uban sa gidaghanon, pilia ang imong CKD stage, ug ang analyzer maghimo og Nutrition Facts label ug mag-flag sa bisan unsang nutrients nga kinahanglan bantayan para sa imong stage.</p><p class="lang-hidden" data-lang="kap">Ilista ing iyung deng sangkap kasama ing dami, piliin ing iyung CKD stage, at ing analyzer ya gagawa ning Nutrition Facts label at magfla-flag ning anumang nutrients na dapat bantayan para king iyung stage.</p>
 
-<figure style="margin:0 0 32px">
-  <picture>
-    <source srcset="../images/resp/ckd-recipe-analyzer-overview-800.webp 800w, ../images/ckd-recipe-analyzer-overview.webp 1024w" sizes="(max-width: 640px) 100vw, 600px" type="image/webp">
-    <img loading="lazy" src="../images/ckd-recipe-analyzer-overview.png" width="1024" height="1536" alt="CKD Recipe Analyzer overview — how it works in 4 steps (enter recipe, instant nutrient analysis, personalized recommendations, make kidney-friendly choices), key benefits, detailed nutrient analysis table, and example recommendations." style="width:100%;height:auto;max-width:600px;display:block;margin:0 auto 0 auto;border-radius:12px;">
-  </picture>
-<figcaption><p class="fig-desc">An overview of the CKD Recipe Analyzer, showing how it works in four steps — enter a recipe, get an instant nutrient analysis, receive personalized advice, and make kidney-friendly choices.</p></figcaption>
-</figure>
-
-<div class="analyzer-card">
-<div class="analyzer-header">
-<h3 data-lang="en">Recipe Nutrition Analyzer</h3><h3 class="lang-hidden" data-lang="tl">Recipe Nutrition Analyzer</h3><h3 class="lang-hidden" data-lang="ceb">Recipe Nutrition Analyzer</h3><h3 class="lang-hidden" data-lang="kap">Recipe Nutrition Analyzer</h3>
-<p data-lang="en">Estimated from a Filipino &amp; USDA food-composition database · CKD-adjusted safety flags</p><p class="lang-hidden" data-lang="tl">Tinatantya mula sa Filipino at USDA food-composition database · CKD-adjusted safety flags</p><p class="lang-hidden" data-lang="ceb">Gibana-bana gikan sa Filipino ug USDA food-composition database · CKD-adjusted safety flags</p><p class="lang-hidden" data-lang="kap">Tinatantya ibat king Filipino at USDA food-composition database · CKD-adjusted safety flags</p>
-</div>
-<div class="analyzer-body">
-<!-- Stage selector -->
-<div style="margin-bottom:6px;">
-<span class="ingredient-label"><span data-lang="en">Your CKD Stage (for safety flags)</span><span class="lang-hidden" data-lang="tl">Ang Inyong CKD Stage (para sa safety flags)</span><span class="lang-hidden" data-lang="ceb">Ang Inyong CKD Stage (para sa safety flags)</span><span class="lang-hidden" data-lang="kap">Ing CKD Stage Mu (para king safety flags)</span></span>
-</div>
-<div class="stage-row" id="stage-row">
-<button class="stage-btn active" data-stage="none" onclick="setStage('none',this)">No CKD / General</button>
-<button class="stage-btn" data-stage="1" onclick="setStage('1',this)">Stage 1–2</button>
-<button class="stage-btn" data-stage="3a" onclick="setStage('3a',this)">Stage 3a</button>
-<button class="stage-btn" data-stage="3b" onclick="setStage('3b',this)">Stage 3b</button>
-<button class="stage-btn" data-stage="4" onclick="setStage('4',this)">Stage 4</button>
-<button class="stage-btn" data-stage="5" onclick="setStage('5',this)">Stage 5</button>
-<button class="stage-btn" data-stage="HD" onclick="setStage('HD',this)">Hemodialysis</button>
-<button class="stage-btn" data-stage="PD" onclick="setStage('PD',this)">Peritoneal Dialysis</button>
-</div>
-<!-- Servings and recipe name -->
-<div class="form-row-inline">
-<div class="form-group" style="max-width:220px;">
-<label>Recipe Name (optional)</label>
-<input id="f-name" placeholder="e.g. Chicken Tinola" type="text"/>
-</div>
-<div class="form-group" style="max-width:130px;">
-<label>Total Servings</label>
-<input id="f-servings" max="50" min="1" type="number" value="4"/>
-</div>
-<div class="form-group" style="max-width:130px;">
-<label>Serving Size</label>
-<input id="f-serving-desc" placeholder="e.g. 1 bowl" type="text"/>
-</div>
-</div>
-<!-- Ingredient list -->
-<label class="ingredient-label">Ingredients (one per line, with quantity and unit)</label>
-<textarea class="ingredient-area" id="f-ingredients" placeholder="2 cups rice
-200g chicken breast
-1 medium sayote
-1 tbsp patis (fish sauce)
-3 cloves garlic
-1 thumb ginger
-2 cups water
-2 stalks green onion"></textarea>
-<button class="example-btn" onclick="loadExample('tinola')">Load example: Chicken Tinola</button>
-        
-      <button class="example-btn" onclick="loadExample('sinigang')">Load example: Pork Sinigang</button>
-        
-      <button class="example-btn" onclick="loadExample('tortang_talong')">Load example: Tortang Talong</button>
-<br/>
-<button class="analyze-btn" id="analyze-btn" onclick="analyzeRecipe()">
-<div class="spinner" id="spinner"></div>
-<span id="btn-text">Analyze Recipe</span>
-</button>
-<div class="api-error" id="api-error"></div>
-<!-- ═══ RESULTS ═══ -->
-<div id="results-wrap">
-<div class="results-top">
-<!-- NUTRITION FACTS LABEL -->
-<div>
-<div class="nf-label" id="nf-label">
-<!-- Populated by JS -->
-</div>
-</div>
-<!-- CKD FLAGS -->
-<div class="ckd-flags">
-<div class="flags-header" id="flags-header">CKD Safety Assessment</div>
-<div class="flags-sub" id="flags-sub">Per serving</div>
-<div id="flags-list"></div>
-</div>
-</div>
-<!-- INGREDIENT BREAKDOWN -->
-<div class="ingredient-breakdown" id="ingredient-breakdown">
-<div class="ib-header">Contribution by ingredient (per serving)</div>
-<table class="ib-table">
-<thead><tr>
-<th>Ingredient</th>
-<th>Calories</th>
-<th>Protein</th>
-<th>Sodium</th>
-<th>Potassium</th>
-<th>Phosphorus</th>
-</tr></thead>
-<tbody id="ib-tbody"></tbody>
-</table>
-</div>
-<!-- MODIFICATION TIPS -->
-<div id="mod-tips-wrap" style="margin-top:20px;"></div>
-</div><!-- /results-wrap -->
-</div><!-- /analyzer-body -->
-</div><!-- /analyzer-card -->
-<div class="disclaimer" data-lang="en"><strong>Educational tool only.</strong> Nutritional values are AI-estimated and may vary from actual values depending on brands, preparation methods, and ingredient variations. Always verify with your nephrologist and renal dietitian before making significant dietary changes. Not a substitute for professional medical or dietary advice.</div><div class="disclaimer lang-hidden" data-lang="tl"><strong>Pang-edukasyon lamang.</strong> Ang mga nutritional values ay AI-estimated at maaaring mag-iba sa totoong values depende sa mga brand, paraan ng pagluto, at pagkakaiba ng mga sangkap. Palaging kumpirmahin sa iyong nephrologist at renal dietitian bago gumawa ng malalaking pagbabago sa diyeta. Hindi ito pamalit sa propesyonal na medikal o dietary advice.</div><div class="disclaimer lang-hidden" data-lang="ceb"><strong>Alang ra sa pagtuon.</strong> Ang nutritional values gi-estimate sa AI ug mahimong lahi sa tinuod nga values depende sa brands, paagi sa pagluto, ug kalainan sa ingredients. Kanunay i-verify sa imong nephrologist ug renal dietitian sa dili pa maghimo og dagkong kausaban sa pagkaon. Dili ni kapuli sa propesyonal nga medical o dietary advice.</div><div class="disclaimer lang-hidden" data-lang="kap"><strong>Pang-edukasyon lamang.</strong> Deng nutritional values ya AI-estimated at maaaring mag-iba sa totoong values depende sa deng brand, paraan ning pagluto, at pagkakaiba ning deng sangkap. Papirming kumpirmahin king ka nephrologist at renal dietitian bago gumawa ning malalaking pagbabago king diyeta. Ali ini pamalit sa propesyonal na medikal o dietary advice.</div>
+<div id="cn-recipe" class="cn-tool" aria-live="polite"><noscript><p class="cn-note">This analyzer needs JavaScript. It runs entirely in your browser; nothing is sent anywhere.</p></noscript></div>
 </section>
 <!-- ═══════════ HOW TO USE ═══════════ -->
 <section class="section" id="how-to-use">
@@ -2076,6 +2005,14 @@ html[data-theme="dark"] .stage-btn{background:#141c2a;border-color:#2a3548;color
 <figcaption><p class="fig-desc">A five-step visual guide to using the analyzer — enter your recipe, let it analyze, review the results, read the recommendations, and make better choices — with a reminder that results are guidelines, not medical advice.</p></figcaption>
 </figure>
 
+<figure style="margin:0 0 32px">
+  <picture>
+    <source srcset="../images/resp/ckd-recipe-analyzer-overview-800.webp 800w, ../images/ckd-recipe-analyzer-overview.webp 1024w" sizes="(max-width: 640px) 100vw, 600px" type="image/webp">
+    <img loading="lazy" src="../images/ckd-recipe-analyzer-overview.png" width="1024" height="1536" alt="CKD Recipe Analyzer overview — how it works in 4 steps (enter recipe, instant nutrient analysis, personalized recommendations, make kidney-friendly choices), key benefits, detailed nutrient analysis table, and example recommendations." style="width:100%;height:auto;max-width:600px;display:block;margin:0 auto 0 auto;border-radius:12px;">
+  </picture>
+<figcaption><p class="fig-desc">An overview of the CKD Recipe Analyzer, showing how it works in four steps — enter a recipe, get an instant nutrient analysis, receive personalized advice, and make kidney-friendly choices.</p></figcaption>
+</figure>
+
 <div class="two-col">
 <div class="feat-card">
 <h4 data-lang="en">1. Enter your CKD stage</h4><h4 class="lang-hidden" data-lang="tl">1. Ilagay ang iyong CKD stage</h4><h4 class="lang-hidden" data-lang="ceb">1. I-enter ang imong CKD stage</h4><h4 class="lang-hidden" data-lang="kap">1. Ilagay ing iyung CKD stage</h4>
@@ -2086,8 +2023,8 @@ html[data-theme="dark"] .stage-btn{background:#141c2a;border-color:#2a3548;color
 <p data-lang="en">One ingredient per line. Include the amount and unit: "200g chicken breast," "1 tbsp patis," "2 cups rice." Filipino ingredients are recognized — use local names (sayote, kangkong, bangus, patis, bagoong). Be specific about preparation (boiled vs fried changes calorie counts significantly).</p><p class="lang-hidden" data-lang="tl">Isang sangkap lang bawat linya. Isama ang dami at unit: "200g chicken breast," "1 tbsp patis," "2 cups rice." Kinikilala ang mga Filipino ingredients — gamitin ang mga lokal na pangalan (sayote, kangkong, bangus, patis, bagoong). Maging tiyak sa paraan ng paghahanda (malaki ang pagkakaiba ng calories ng nilaga kumpara sa prito).</p><p class="lang-hidden" data-lang="ceb">Usa ka ingredient matag linya. Iapil ang kantidad ug unit: "200g chicken breast," "1 tbsp patis," "2 cups rice." Ang Filipino ingredients mailhan — gamita ang lokal nga ngalan (sayote, kangkong, bangus, patis, bagoong). Espesipiko sa pag-andam (boiled vs fried lahi kaayo ang calorie counts).</p><p class="lang-hidden" data-lang="kap">Isang sangkap lang bawat linya. Isama ing dami at unit: "200g chicken breast," "1 tbsp patis," "2 cups rice." Kinikilala deng Filipino ingredients — gamitin deng lokal na pangalan (sayote, kangkong, bangus, patis, bagoong). Maging tiyak sa paraan ning paghahanda (malaki ing pagkakaiba ning calories ning nilaga kumpara king prini).</p>
 </div>
 <div class="feat-card">
-<h4 data-lang="en">3. Read the Nutrition Facts label</h4><h4 class="lang-hidden" data-lang="tl">3. Basahin ang Nutrition Facts label</h4><h4 class="lang-hidden" data-lang="ceb">3. Basaha ang Nutrition Facts label</h4><h4 class="lang-hidden" data-lang="kap">3. Basahin ing Nutrition Facts label</h4>
-<p data-lang="en">The output mirrors the standard FDA Nutrition Facts label format — identical to what you see on packaged food. Values are per serving. Use the "Total Servings" field to divide the recipe correctly.</p><p class="lang-hidden" data-lang="tl">Ang output ay kapareho ng standard FDA Nutrition Facts label format — katulad ng makikita mo sa mga nakabalot na pagkain. Ang mga values ay per serving. Gamitin ang "Total Servings" field para hatiin nang tama ang recipe.</p><p class="lang-hidden" data-lang="ceb">Ang output pareho sa standard FDA Nutrition Facts label format — pareho sa makita nimo sa mga de-pakete nga pagkaon. Ang values kay per serving. Gamita ang "Total Servings" field para mabahin og husto ang recipe.</p><p class="lang-hidden" data-lang="kap">Ing output ya kapareho ning standard FDA Nutrition Facts label format — katulad ning makikita mo sa deng nakabalot na pamangan. Deng values ya per serving. Gamitin ing "Total Servings" field para hatiin nang tama ing recipe.</p>
+<h4 data-lang="en">3. Read the result tiles</h4><h4 class="lang-hidden" data-lang="tl">3. Basahin ang Nutrition Facts label</h4><h4 class="lang-hidden" data-lang="ceb">3. Basaha ang Nutrition Facts label</h4><h4 class="lang-hidden" data-lang="kap">3. Basahin ing Nutrition Facts label</h4>
+<p data-lang="en">Each tile shows the amount per serving and the share of the patient’s meal budget. "At least" means some ingredient has no value for that nutrient, so the real amount is higher; it is never counted as zero. Check the ingredient table: fix a wrong match or the grams and the totals update.</p><p class="lang-hidden" data-lang="tl">Ang output ay kapareho ng standard FDA Nutrition Facts label format — katulad ng makikita mo sa mga nakabalot na pagkain. Ang mga values ay per serving. Gamitin ang "Total Servings" field para hatiin nang tama ang recipe.</p><p class="lang-hidden" data-lang="ceb">Ang output pareho sa standard FDA Nutrition Facts label format — pareho sa makita nimo sa mga de-pakete nga pagkaon. Ang values kay per serving. Gamita ang "Total Servings" field para mabahin og husto ang recipe.</p><p class="lang-hidden" data-lang="kap">Ing output ya kapareho ning standard FDA Nutrition Facts label format — katulad ning makikita mo sa deng nakabalot na pamangan. Deng values ya per serving. Gamitin ing "Total Servings" field para hatiin nang tama ing recipe.</p>
 </div>
 <div class="feat-card">
 <h4 data-lang="en">4. Review CKD safety flags</h4><h4 class="lang-hidden" data-lang="tl">4. Suriin ang mga CKD safety flags</h4><h4 class="lang-hidden" data-lang="ceb">4. Tan-awa ang CKD safety flags</h4><h4 class="lang-hidden" data-lang="kap">4. Suriin deng CKD safety flags</h4>
@@ -2108,20 +2045,21 @@ html[data-theme="dark"] .stage-btn{background:#141c2a;border-color:#2a3548;color
 <h2 data-lang="en">CKD Nutrient Limits by Stage</h2><h2 class="lang-hidden" data-lang="tl">CKD Nutrient Limits Ayon sa Stage</h2><h2 class="lang-hidden" data-lang="ceb">CKD Nutrient Limits Kada Stage</h2><h2 class="lang-hidden" data-lang="kap">CKD Nutrient Limits Ayon sa Stage</h2>
 <p data-lang="en">These are the thresholds used to generate the safety flags. Values are per meal (assuming 3 meals/day) unless noted.</p><p class="lang-hidden" data-lang="tl">Ito ang mga threshold na ginagamit para gawin ang mga safety flags. Ang mga values ay per meal (ipinapalagay na 3 meals/araw) maliban kung nakalagay.</p><p class="lang-hidden" data-lang="ceb">Mao ni ang thresholds nga gigamit sa pag-generate sa safety flags. Ang values kay per meal (nag-assume og 3 ka meals/adlaw) gawas kung gisulti.</p><p class="lang-hidden" data-lang="kap">Ini deng threshold na ginagamit para gawin deng safety flags. Deng values ya per meal (ipinapalagay na 3 meals/aldo) maliban nung nakalagay.</p>
 <table class="ref-table">
-<thead><tr><th>Nutrient</th><th>Stage 1–2</th><th>Stage 3a–3b</th><th>Stage 4–5</th><th>HD</th><th>PD</th></tr></thead>
+<thead><tr><th>Nutrient</th><th>CKD G1–G2</th><th>CKD G3–G5, not on dialysis</th><th>Hemodialysis</th><th>Peritoneal dialysis</th></tr></thead>
 <tbody>
-<tr><td>Sodium (per meal)</td><td>&lt;767 mg</td><td>&lt;767 mg</td><td>&lt;767 mg</td><td>&lt;667 mg</td><td>&lt;667 mg</td></tr>
-<tr><td>Potassium (per meal)</td><td>No restriction</td><td>1,000 mg</td><td>700–800 mg</td><td>667 mg</td><td>750 mg</td></tr>
-<tr><td>Phosphorus (per meal)</td><td>400 mg</td><td>350 mg</td><td>300 mg</td><td>300 mg</td><td>300 mg</td></tr>
-<tr><td>Protein (per meal)</td><td>Based on weight</td><td>Moderate restriction</td><td>Low (0.6–0.8 g/kg/day)</td><td>Higher (1.0–1.2 g/kg/day)</td><td>Highest (1.2–1.5 g/kg/day)</td></tr>
-<tr><td>Fluid (per day)</td><td>Unrestricted</td><td>Unrestricted</td><td>Individualized</td><td>500 mL + urine output</td><td>1,500–2,000 mL</td></tr>
+<tr><td>Sodium</td><td colspan="4">&lt;2,000 mg/day (KDIGO 2024; KDOQI 2020: &lt;2,300 mg/day) → about 600 mg per meal</td></tr>
+<tr><td>Potassium</td><td>No restriction</td><td colspan="3">Adjusted to serum potassium (KDOQI 2020). The tool restricts only when serum K is high, or on hemodialysis with no value entered (2,000–3,000 mg/day starting point).</td></tr>
+<tr><td>Phosphorus</td><td>No restriction</td><td colspan="3">Adjusted to serum phosphorus (KDOQI 2020): 800–1,000 mg/day starting point when it is high; limit phosphate additives in every stage</td></tr>
+<tr><td>Protein</td><td>0.8 g/kg/day</td><td>0.8 g/kg/day default (KDIGO 2024); low-protein options chosen by the clinician (KDOQI 2020)</td><td>1.0–1.2 g/kg/day (KDOQI 2020)</td><td>1.0–1.2 g/kg/day (KDOQI 2020)</td></tr>
+<tr><td>Fluid</td><td>Not restricted</td><td>Individualized</td><td>500 mL + urine output per day</td><td>Individualized to ultrafiltration and urine output</td></tr>
 </tbody>
 </table>
+<p class="cn-note">A meal is counted as 30% of the day (three meals and a snack). Enter the patient’s weight and latest serum potassium and phosphorus in the tool for that patient’s own numbers.</p>
 <div class="alert alert-amber">
 <div class="alert-icon">⚠</div>
 <div class="alert-body">
-<h4 data-lang="en">Phosphorus additives are not captured by this tool</h4><h4 class="lang-hidden" data-lang="tl">Hindi nakukuha ng tool na ito ang phosphorus additives</h4><h4 class="lang-hidden" data-lang="ceb">Ang Phosphorus additives dili makuha niini nga tool</h4><h4 class="lang-hidden" data-lang="kap">Ali nakukuha ning tool na ini ing phosphorus additives</h4>
-<p data-lang="en">The analyzer estimates naturally occurring phosphorus in whole food ingredients. <strong>Inorganic phosphate additives</strong> in processed ingredients (patis, instant noodle sachets, processed meats, canned goods) are absorbed at 90–100% vs 40–60% for natural food phosphorus. The real phosphorus burden from processed ingredients is always higher than calculated. When in doubt, choose fresh ingredients.</p><p class="lang-hidden" data-lang="tl">Ang analyzer ay nagtatantya ng natural na phosphorus sa mga buong pagkain. Ang <strong>inorganic phosphate additives</strong> sa mga processed ingredients (patis, instant noodle sachets, processed meats, de-lata) ay naa-absorb ng 90–100% kumpara sa 40–60% para sa natural food phosphorus. Ang totoong phosphorus burden mula sa processed ingredients ay palaging mas mataas kaysa sa kinalkula. Kapag hindi sigurado, pumili ng mga sariwang sangkap.</p><p class="lang-hidden" data-lang="ceb">Ang analyzer nag-estimate sa natural nga phosphorus sa whole food ingredients. <strong>Inorganic phosphate additives</strong> sa processed ingredients (patis, instant noodle sachets, processed meats, de-lata) gi-absorb sa 90–100% kompara sa 40–60% para sa natural food phosphorus. Ang tinuod nga phosphorus burden gikan sa processed ingredients kanunay mas taas kay sa gi-calculate. Kung nagduda, pilia ang fresh ingredients.</p><p class="lang-hidden" data-lang="kap">Ing analyzer ya nagtatantya ning natural na phosphorus sa deng buoning pamangan. Ing <strong>inorganic phosphate additives</strong> sa deng processed ingredients (patis, instant noodle sachets, processed meats, de-lata) ya naa-absorb ning 90–100% kumpara king 40–60% para king natural food phosphorus. Ing totoong phosphorus burden mula sa processed ingredients ya papirming mas mataas kaysa sa kinalkula. Nung ali sigurado, pumili ning deng sariwang sangkap.</p>
+<h4 data-lang="en">Phosphate additives are only partly counted</h4><h4 class="lang-hidden" data-lang="tl">Hindi nakukuha ng tool na ito ang phosphorus additives</h4><h4 class="lang-hidden" data-lang="ceb">Ang Phosphorus additives dili makuha niini nga tool</h4><h4 class="lang-hidden" data-lang="kap">Ali nakukuha ning tool na ini ing phosphorus additives</h4>
+<p data-lang="en">The analyzer counts the phosphorus that USDA reports for each food, and it marks processed ingredients that usually carry additives. <strong>Inorganic phosphate additives</strong> in processed ingredients (patis, instant noodle sachets, processed meats, canned goods) are absorbed at 90–100% vs 40–60% for natural food phosphorus. The real phosphorus burden from processed ingredients is always higher than calculated. When in doubt, choose fresh ingredients.</p><p class="lang-hidden" data-lang="tl">Ang analyzer ay nagtatantya ng natural na phosphorus sa mga buong pagkain. Ang <strong>inorganic phosphate additives</strong> sa mga processed ingredients (patis, instant noodle sachets, processed meats, de-lata) ay naa-absorb ng 90–100% kumpara sa 40–60% para sa natural food phosphorus. Ang totoong phosphorus burden mula sa processed ingredients ay palaging mas mataas kaysa sa kinalkula. Kapag hindi sigurado, pumili ng mga sariwang sangkap.</p><p class="lang-hidden" data-lang="ceb">Ang analyzer nag-estimate sa natural nga phosphorus sa whole food ingredients. <strong>Inorganic phosphate additives</strong> sa processed ingredients (patis, instant noodle sachets, processed meats, de-lata) gi-absorb sa 90–100% kompara sa 40–60% para sa natural food phosphorus. Ang tinuod nga phosphorus burden gikan sa processed ingredients kanunay mas taas kay sa gi-calculate. Kung nagduda, pilia ang fresh ingredients.</p><p class="lang-hidden" data-lang="kap">Ing analyzer ya nagtatantya ning natural na phosphorus sa deng buoning pamangan. Ing <strong>inorganic phosphate additives</strong> sa deng processed ingredients (patis, instant noodle sachets, processed meats, de-lata) ya naa-absorb ning 90–100% kumpara king 40–60% para king natural food phosphorus. Ing totoong phosphorus burden mula sa processed ingredients ya papirming mas mataas kaysa sa kinalkula. Nung ali sigurado, pumili ning deng sariwang sangkap.</p>
 </div>
 </div>
 </section>
@@ -2265,456 +2203,6 @@ function setLang(lang){
   const lang=localStorage.getItem(GLK)||'en';if(lang!=='en')setLang(lang);
 })();
 
-// ── STAGE ─────────────────────────────────────────────────────────────
-let selectedStage = 'none';
-function setStage(s, el){
-  selectedStage = s;
-  document.querySelectorAll('.stage-btn').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
-}
-
-// ── EXAMPLE RECIPES ───────────────────────────────────────────────────
-const examples = {
-  tinola: {name:'Chicken Tinola',servings:4,desc:'1 bowl',ing:`300g chicken thighs, bone-in
-1 medium sayote (chayote), cubed
-1 cup malunggay leaves
-1 tbsp patis (fish sauce)
-3 cloves garlic, minced
-1 medium onion, sliced
-1 thumb-size ginger, julienned
-1 tbsp vegetable oil
-4 cups water
-salt to taste`},
-  sinigang: {name:'Pork Sinigang',servings:4,desc:'1 bowl',ing:`400g pork belly, sliced
-2 medium tomatoes
-1 medium onion
-2 cups kangkong leaves
-1 cup green beans (sitaw)
-1 medium radish (labanos), sliced
-2 pcs eggplant (talong)
-2 tbsp tamarind soup base (sampaloc mix)
-1 tbsp patis
-6 cups water`},
-  tortang_talong: {name:'Tortang Talong',servings:2,desc:'1 piece',ing:`2 medium eggplants (talong)
-2 whole eggs
-1 tbsp patis
-1/4 tsp ground black pepper
-2 tbsp vegetable oil
-2 cloves garlic`}
-};
-function loadExample(key){
-  const ex = examples[key];
-  document.getElementById('f-name').value = ex.name;
-  document.getElementById('f-servings').value = ex.servings;
-  document.getElementById('f-serving-desc').value = ex.desc;
-  document.getElementById('f-ingredients').value = ex.ing;
-}
-
-// ── CKD LIMITS ────────────────────────────────────────────────────────
-const CKD_LIMITS = {
-  none:  {na:2300,  k:null,  p:null,  note:'General healthy limits applied.'},
-  '1':   {na:2300,  k:null,  p:400,   note:'Stage 1–2: minimal restriction needed.'},
-  '3a':  {na:2300,  k:3000,  p:1000,  note:'Stage 3a: moderate monitoring.'},
-  '3b':  {na:2300,  k:2500,  p:900,   note:'Stage 3b: increased restriction.'},
-  '4':   {na:2300,  k:2000,  p:800,   note:'Stage 4: significant restriction required.'},
-  '5':   {na:2300,  k:2000,  p:800,   note:'Stage 5: strict restriction; monitor closely.'},
-  'HD':  {na:2000,  k:2000,  p:800,   note:'Hemodialysis: strict limits. Potassium between sessions is critical.'},
-  'PD':  {na:2000,  k:2500,  p:800,   note:'Peritoneal Dialysis: strict sodium; potassium slightly more flexible.'},
-};
-
-// ── NUTRITION FACTS LABEL BUILDER ─────────────────────────────────────
-function buildNFLabel(n, recipeName, servings, servingDesc){
-  const pct = (val, dv) => val==null||dv==null ? '' : Math.round(val/dv*100)+'%';
-  return `
-  <div class="nf-title">Nutrition Facts</div>
-  <div class="nf-servings">${servings} servings per recipe</div>
-  <div class="nf-servings" style="display:flex;justify-content:space-between;font-weight:700;font-size:14px;">
-    <span>Serving size</span><span>${servingDesc||'1 serving'}</span>
-  </div>
-  <div class="nf-thick"></div>
-  <div style="font-size:11px;text-align:right;font-weight:700;">Amount per serving</div>
-  <div class="nf-cal-row">
-    <span class="nf-cal-label">Calories</span>
-    <span class="nf-cal-val">${Math.round(n.calories)}</span>
-  </div>
-  <div class="nf-med"></div>
-  <div class="nf-dv-header">% Daily Value*</div>
-  <div class="nf-thin"></div>
-  <div class="nf-row"><span class="nf-row-label bold">Total Fat</span><span>${(n.fat||0).toFixed(1)}g</span><span class="nf-row-pct">${pct(n.fat,78)}</span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row nf-row-indent"><span class="nf-row-label">Saturated Fat</span><span>${(n.sat_fat||0).toFixed(1)}g</span><span class="nf-row-pct">${pct(n.sat_fat,20)}</span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row nf-row-indent"><span class="nf-row-label"><i>Trans</i> Fat</span><span>${(n.trans_fat||0).toFixed(1)}g</span><span class="nf-row-pct"></span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row"><span class="nf-row-label bold">Cholesterol</span><span>${Math.round(n.cholesterol)}mg</span><span class="nf-row-pct">${pct(n.cholesterol,300)}</span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row"><span class="nf-row-label bold">Sodium</span><span>${Math.round(n.sodium)}mg</span><span class="nf-row-pct">${pct(n.sodium,2300)}</span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row"><span class="nf-row-label bold">Total Carbohydrate</span><span>${Math.round(n.carbs)}g</span><span class="nf-row-pct">${pct(n.carbs,275)}</span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row nf-row-indent"><span class="nf-row-label">Dietary Fiber</span><span>${(n.fiber||0).toFixed(1)}g</span><span class="nf-row-pct">${pct(n.fiber,28)}</span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row nf-row-indent"><span class="nf-row-label">Total Sugars</span><span>${(n.sugars||0).toFixed(1)}g</span><span class="nf-row-pct"></span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row"><span class="nf-row-label bold">Protein</span><span>${(n.protein||0).toFixed(1)}g</span><span class="nf-row-pct"></span></div>
-  <div class="nf-med"></div>
-  <div class="nf-row"><span class="nf-row-label">Potassium</span><span>${Math.round(n.potassium)}mg</span><span class="nf-row-pct">${pct(n.potassium,4700)}</span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row"><span class="nf-row-label">Phosphorus</span><span>${Math.round(n.phosphorus)}mg</span><span class="nf-row-pct">${pct(n.phosphorus,1250)}</span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row"><span class="nf-row-label">Calcium</span><span>${Math.round(n.calcium)}mg</span><span class="nf-row-pct">${pct(n.calcium,1300)}</span></div>
-  <div class="nf-thin"></div>
-  <div class="nf-row"><span class="nf-row-label">Iron</span><span>${(n.iron||0).toFixed(1)}mg</span><span class="nf-row-pct">${pct(n.iron,18)}</span></div>
-  <div class="nf-footer">*The % Daily Value tells you how much a nutrient in a serving contributes to a 2,000 calorie daily diet.</div>
-  `;
-}
-
-// ── CKD FLAGS BUILDER ─────────────────────────────────────────────────
-function buildFlags(n, stage){
-  const lim = CKD_LIMITS[stage] || CKD_LIMITS['none'];
-  const flags = [];
-  const stageLabels = {none:'General',1:'Stage 1–2','3a':'Stage 3a','3b':'Stage 3b',4:'Stage 4',5:'Stage 5',HD:'Hemodialysis',PD:'Peritoneal Dialysis'};
-  const stageName = stageLabels[stage] || 'General';
-
-  // Sodium
-  const naLim = lim.na;
-  const naPerMeal = naLim / 3;
-  if(n.sodium > naPerMeal * 1.5){
-    flags.push({cls:'danger',icon:'🚨',title:`High Sodium — ${Math.round(n.sodium)} mg per serving`,body:`Exceeds the ${stageName} meal limit of ~${Math.round(naPerMeal)} mg. ${stage==='HD'||stage==='PD'?'Each gram of excess sodium adds ~200 mL of retained fluid — directly worsening inter-dialytic weight gain.':'Reduces blood pressure control and accelerates CKD progression.'}`,values:`This serving: ${Math.round(n.sodium)} mg · Meal target: &lt;${Math.round(naPerMeal)} mg`});
-  } else if(n.sodium > naPerMeal){
-    flags.push({cls:'warn',icon:'⚠️',title:`Sodium Approaching Limit — ${Math.round(n.sodium)} mg per serving`,body:`Near the ${stageName} per-meal sodium limit. Consider reducing patis, toyo, or salt in this recipe. Calamansi juice is an excellent flavor substitute.`,values:`This serving: ${Math.round(n.sodium)} mg · Meal target: &lt;${Math.round(naPerMeal)} mg`});
-  } else {
-    flags.push({cls:'ok',icon:'✓',title:`Sodium OK — ${Math.round(n.sodium)} mg per serving`,body:`Within safe limits for ${stageName}.`,values:`${Math.round(n.sodium)} mg of ${Math.round(naPerMeal)} mg meal limit`});
-  }
-
-  // Potassium
-  if(lim.k){
-    const kPerMeal = lim.k / 3;
-    if(n.potassium > kPerMeal * 1.5){
-      flags.push({cls:'danger',icon:'🚨',title:`High Potassium — ${Math.round(n.potassium)} mg per serving`,body:`Exceeds safe limit for ${stageName}. Hyperkalemia (serum K &gt;5.5) risk. ${stage==='HD'?'Between dialysis sessions, potassium accumulates — high-potassium meals are particularly dangerous on days before dialysis.':'Monitor serum potassium closely.'} Consider removing or replacing the highest-potassium ingredient in this recipe.`,values:`This serving: ${Math.round(n.potassium)} mg · Meal target: &lt;${Math.round(kPerMeal)} mg`});
-    } else if(n.potassium > kPerMeal){
-      flags.push({cls:'warn',icon:'⚠️',title:`Potassium Elevated — ${Math.round(n.potassium)} mg per serving`,body:`Approaching potassium limit for ${stageName}. Leach high-potassium vegetables before cooking (soak 2+ hours, boil in fresh water, drain).`,values:`This serving: ${Math.round(n.potassium)} mg · Meal target: &lt;${Math.round(kPerMeal)} mg`});
-    } else {
-      flags.push({cls:'ok',icon:'✓',title:`Potassium OK — ${Math.round(n.potassium)} mg per serving`,body:`Within safe limits for ${stageName}.`,values:`${Math.round(n.potassium)} mg of ${Math.round(kPerMeal)} mg meal limit`});
-    }
-  } else {
-    flags.push({cls:'info',icon:'ℹ',title:`Potassium — ${Math.round(n.potassium)} mg per serving`,body:`No potassium restriction needed at ${stageName}. Monitor if labs show elevated serum K.`,values:''});
-  }
-
-  // Phosphorus
-  if(lim.p){
-    const pPerMeal = lim.p / 3;
-    if(n.phosphorus > pPerMeal * 1.5){
-      flags.push({cls:'danger',icon:'🚨',title:`High Phosphorus — ${Math.round(n.phosphorus)} mg per serving`,body:`Exceeds safe limit for ${stageName}. Elevated phosphorus drives PTH secretion, vascular calcification, and cardiovascular mortality. ${stage==='HD'||stage==='PD'?'Take your phosphate binder with this meal as prescribed.':'Discuss adding a phosphate binder with your nephrologist.'}`,values:`This serving: ${Math.round(n.phosphorus)} mg · Meal target: &lt;${Math.round(pPerMeal)} mg`});
-    } else if(n.phosphorus > pPerMeal){
-      flags.push({cls:'warn',icon:'⚠️',title:`Phosphorus Elevated — ${Math.round(n.phosphorus)} mg per serving`,body:`Approaching phosphorus limit. Ensure phosphate binder is taken with this meal if prescribed. Watch for processed ingredients with phosphate additives (E338–E452) — actual phosphorus burden may be higher than calculated.`,values:`This serving: ${Math.round(n.phosphorus)} mg · Meal target: &lt;${Math.round(pPerMeal)} mg`});
-    } else {
-      flags.push({cls:'ok',icon:'✓',title:`Phosphorus OK — ${Math.round(n.phosphorus)} mg per serving`,body:`Within safe limits for ${stageName}. Still take phosphate binder with this meal if prescribed.`,values:`${Math.round(n.phosphorus)} mg of ${Math.round(pPerMeal)} mg meal limit`});
-    }
-  }
-
-  // Protein
-  if(stage==='HD'||stage==='PD'){
-    if(n.protein < 20){
-      flags.push({cls:'warn',icon:'⚠️',title:`Low Protein — ${(n.protein||0).toFixed(1)} g per serving`,body:`Dialysis patients need 1.0–1.5 g/kg/day. This meal is low in protein — consider adding a high biological value protein source (egg white, lean chicken, tilapia) to meet daily targets.`,values:''});
-    } else {
-      flags.push({cls:'ok',icon:'✓',title:`Protein Adequate — ${(n.protein||0).toFixed(1)} g per serving`,body:`Good protein content for a dialysis patient. Aim for 50%+ high biological value (HBV) sources.`,values:''});
-    }
-  } else if(['4','5','3b'].includes(stage)){
-    if(n.protein > 25){
-      flags.push({cls:'warn',icon:'⚠️',title:`Protein — ${(n.protein||0).toFixed(1)} g per serving`,body:`Pre-dialysis CKD patients are advised to moderate protein intake (0.6–0.8 g/kg/day). This meal is relatively high in protein. Consider reducing meat/fish portion slightly.`,values:''});
-    }
-  }
-
-  // Fluid note (soups/stews)
-  if((stage==='HD'||stage==='PD') && n.fluid_ml && n.fluid_ml > 200){
-    flags.push({cls:'warn',icon:'💧',title:`Fluid Content — ~${Math.round(n.fluid_ml)} mL per serving`,body:`This recipe contains significant liquid (broth, soup, sabaw). On dialysis, all liquid sources count toward your daily fluid limit — including soup. Consider eating less sabaw or choosing drier preparations.`,values:''});
-  }
-
-  return flags;
-}
-
-
-// ── OFFLINE NUTRITION ENGINE ──────────────────────────────────────────
-// Static-site analyzer: estimates per-serving nutrients from a built-in
-// Filipino + USDA ingredient database. No server / API key required.
-// All DB values are per 100 g (edible portion) unless noted. Weight hints:
-// gPiece = grams of one medium piece, gCup = grams per cup, gTbsp/gTsp =
-// grams per tbsp/tsp, density = g per mL for volume measures.
-const NUTRI_DB = [
-  // ---- Proteins ----
-  {keys:['chicken thigh','chicken thighs','chicken leg','chicken drumstick'],kcal:209,pro:17,fat:15,sat:4.1,chol:80,na:80,k:230,p:150,ca:8,fe:0.9,gPiece:120},
-  {keys:['chicken breast','chicken fillet','pechuga'],kcal:165,pro:31,fat:3.6,sat:1,chol:85,na:74,k:256,p:196,ca:15,fe:1,gPiece:170},
-  {keys:['chicken'],kcal:190,pro:19,fat:12,sat:3.3,chol:82,na:82,k:240,p:170,ca:11,fe:0.9,gPiece:140},
-  {keys:['pork belly','liempo'],kcal:518,pro:9.3,fat:53,sat:19,chol:72,na:32,k:185,p:90,ca:5,fe:0.7,gPiece:150},
-  {keys:['pork','baboy','kasim','pork loin'],kcal:242,pro:27,fat:14,sat:5,chol:80,na:62,k:423,p:246,ca:19,fe:0.9,gPiece:150},
-  {keys:['beef','baka'],kcal:250,pro:26,fat:15,sat:6,chol:90,na:72,k:318,p:198,ca:18,fe:2.6,gPiece:150},
-  {keys:['tilapia'],kcal:96,pro:20,fat:1.7,sat:0.6,chol:50,na:52,k:302,p:170,ca:10,fe:0.6,gPiece:150},
-  {keys:['bangus','milkfish'],kcal:148,pro:20,fat:6.7,sat:1.7,chol:52,na:72,k:292,p:162,ca:51,fe:0.3,gPiece:200},
-  {keys:['galunggong','mackerel','tuna','salmon'],kcal:140,pro:23,fat:5,sat:1.3,chol:55,na:60,k:380,p:220,ca:15,fe:1,gPiece:120},
-  {keys:['fish','isda'],kcal:120,pro:20,fat:4,sat:1,chol:50,na:60,k:300,p:200,ca:15,fe:0.8,gPiece:150},
-  {keys:['shrimp','hipon','prawn','sugpo'],kcal:99,pro:24,fat:0.3,sat:0.1,chol:189,na:111,k:259,p:214,ca:70,fe:0.5,gPiece:15},
-  {keys:['egg','itlog'],kcal:143,pro:12.6,fat:9.5,sat:3.1,carb:0.7,sug:0.4,chol:372,na:142,k:138,p:198,ca:56,fe:1.8,gPiece:50},
-  {keys:['tofu','tokwa'],kcal:144,pro:17,fat:9,sat:1.3,carb:3,chol:0,na:14,k:121,p:190,ca:350,fe:2.7,gPiece:120,gCup:250},
-  // ---- Vegetables / starches ----
-  {keys:['sayote','chayote'],kcal:19,pro:0.8,fat:0.1,carb:4.5,fib:1.7,sug:1.7,na:2,k:125,p:18,ca:17,fe:0.3,gPiece:200},
-  {keys:['malunggay','moringa'],kcal:64,pro:9.4,fat:1.4,carb:8.3,fib:2,na:9,k:337,p:112,ca:185,fe:4,gCup:21,gPiece:21},
-  {keys:['kangkong','water spinach','swamp cabbage'],kcal:19,pro:2.6,fat:0.2,carb:3.1,fib:2.1,na:113,k:312,p:39,ca:77,fe:1.7,gCup:25,gPiece:25},
-  {keys:['onion','sibuyas'],kcal:40,pro:1.1,carb:9.3,fib:1.7,sug:4.2,na:4,k:146,p:29,ca:23,fe:0.2,gPiece:110,gCup:160},
-  {keys:['garlic','bawang'],kcal:149,pro:6.4,carb:33,fib:2.1,na:17,k:401,p:153,ca:181,fe:1.7,gPiece:3,gClove:3,gTbsp:8},
-  {keys:['ginger','luya'],kcal:80,pro:1.8,carb:18,fib:2,na:13,k:415,p:34,ca:16,fe:0.6,gPiece:10,gThumb:10,gTbsp:6},
-  {keys:['tomato','kamatis'],kcal:18,pro:0.9,carb:3.9,fib:1.2,sug:2.6,na:5,k:237,p:24,ca:10,fe:0.3,gPiece:120,gCup:180},
-  {keys:['eggplant','talong','aubergine'],kcal:25,pro:1,carb:6,fib:3,sug:3.5,na:2,k:229,p:24,ca:9,fe:0.2,gPiece:110,gCup:80},
-  {keys:['sitaw','green bean','string bean','yardlong','baguio bean'],kcal:47,pro:2.8,carb:8,fib:3.3,na:4,k:240,p:59,ca:50,fe:1,gCup:100},
-  {keys:['labanos','radish','daikon'],kcal:18,pro:0.6,carb:4.1,fib:1.6,na:21,k:227,p:23,ca:27,fe:0.4,gPiece:200,gCup:120},
-  {keys:['kamote','sweet potato'],kcal:86,pro:1.6,carb:20,fib:3,sug:4.2,na:55,k:337,p:47,ca:30,fe:0.6,gPiece:130,gCup:200},
-  {keys:['potato','patatas'],kcal:77,pro:2,carb:17,fib:2.2,na:6,k:425,p:57,ca:12,fe:0.8,gPiece:170,gCup:150},
-  {keys:['squash','kalabasa','pumpkin'],kcal:26,pro:1,carb:6.5,fib:0.5,sug:2.8,na:1,k:340,p:30,ca:21,fe:0.8,gCup:116,gPiece:300},
-  {keys:['ampalaya','bitter melon','bitter gourd'],kcal:17,pro:1,carb:3.7,fib:2.8,na:5,k:296,p:31,ca:19,fe:0.4,gPiece:120,gCup:100},
-  {keys:['okra'],kcal:33,pro:1.9,carb:7,fib:3.2,na:7,k:299,p:61,ca:82,fe:0.6,gCup:100,gPiece:12},
-  {keys:['cabbage','repolyo'],kcal:25,pro:1.3,carb:6,fib:2.5,na:18,k:170,p:26,ca:40,fe:0.5,gCup:90,gPiece:900},
-  {keys:['carrot','karot'],kcal:41,pro:0.9,carb:10,fib:2.8,sug:4.7,na:69,k:320,p:35,ca:33,fe:0.3,gPiece:60,gCup:128},
-  {keys:['pechay','bok choy','pak choy'],kcal:13,pro:1.5,carb:2.2,fib:1,na:65,k:252,p:37,ca:105,fe:0.8,gCup:70,gPiece:100},
-  {keys:['spinach'],kcal:23,pro:2.9,carb:3.6,fib:2.2,na:79,k:558,p:49,ca:99,fe:2.7,gCup:30},
-  {keys:['banana','saging'],kcal:89,pro:1.1,carb:23,fib:2.6,sug:12,na:1,k:358,p:22,ca:5,fe:0.3,gPiece:120},
-  {keys:['calamansi','calamondin','lime','lemon'],kcal:30,pro:0.7,carb:10,fib:1.8,na:2,k:138,p:18,ca:35,fe:0.4,gPiece:8,gTbsp:15,density:1},
-  {keys:['rice','kanin','bigas'],kcal:130,pro:2.7,carb:28,fib:0.4,na:1,k:35,p:43,ca:10,fe:0.2,gCup:158},
-  // ---- Fats / oils / dairy ----
-  {keys:['coconut oil'],kcal:862,fat:100,sat:87,na:0,k:0,p:0,density:0.92,gTbsp:13.6},
-  {keys:['vegetable oil','cooking oil','canola','corn oil','olive oil','soybean oil','oil','mantika'],kcal:884,fat:100,sat:14,na:0,k:0,p:0,density:0.91,gTbsp:13.6},
-  {keys:['coconut milk','gata','coconut cream'],kcal:230,pro:2.3,fat:24,sat:21,carb:6,fib:2.2,na:15,k:263,p:100,ca:16,fe:1.6,density:1,gCup:240,liquid:true,proc:false},
-  {keys:['butter','margarine'],kcal:717,pro:0.9,fat:81,sat:51,chol:215,na:11,k:24,p:24,ca:24,density:0.96,gTbsp:14},
-  {keys:['cheese','keso'],kcal:350,pro:23,fat:28,sat:18,chol:90,na:650,k:95,p:520,ca:700,fe:0.7,proc:true,gPiece:25},
-  {keys:['milk','gatas'],kcal:60,pro:3.2,fat:3.3,sat:1.9,chol:10,carb:4.8,sug:5,na:43,k:150,p:84,ca:113,density:1.03,gCup:244,liquid:true},
-  // ---- Seasonings / processed (high-sodium; phosphate additives) ----
-  {keys:['patis','fish sauce'],kcal:35,pro:5,carb:4,na:7851,k:288,p:7,ca:43,fe:0.7,density:1.2,proc:true},
-  {keys:['soy sauce','toyo','soya sauce'],kcal:53,pro:8,carb:5,na:5493,k:217,p:130,ca:20,fe:2.4,density:1.15,proc:true},
-  {keys:['bagoong','shrimp paste','alamang'],kcal:80,pro:8,carb:5,na:8000,k:200,p:200,ca:150,fe:2,density:1.2,proc:true},
-  {keys:['sampaloc','sinigang mix','tamarind soup','tamarind mix','soup base','sinigang sa'],kcal:200,pro:3,carb:40,na:16000,k:700,p:300,ca:100,fe:1,gTbsp:11,gTsp:4,proc:true},
-  {keys:['bouillon','broth cube','magic sarap','seasoning','knorr cube','maggi'],kcal:230,pro:10,carb:20,na:24000,k:300,p:400,ca:50,fe:1,gPiece:11,gTsp:4,gTbsp:11,proc:true},
-  {keys:['salt','asin','rock salt','sea salt'],kcal:0,na:38758,k:8,ca:24,fe:0.3,gTsp:6,gTbsp:18},
-  {keys:['black pepper','pepper','paminta'],kcal:251,pro:10,carb:64,fib:25,na:20,k:1329,p:158,ca:443,fe:9.7,gTsp:2.3,gTbsp:6.9},
-  {keys:['sugar','asukal'],kcal:387,carb:100,sug:100,na:1,k:2,gTsp:4,gTbsp:12.5},
-  {keys:['vinegar','suka'],kcal:18,carb:0.9,na:5,k:73,p:8,density:1.01,gTbsp:15},
-  // ---- Liquids ----
-  {keys:['broth','stock','sabaw','soup stock'],kcal:10,pro:1,na:300,k:80,p:20,ca:5,density:1,liquid:true,proc:true},
-  {keys:['water','tubig'],kcal:0,na:0,k:0,p:0,density:1,liquid:true},
-];
-const NUTRI_FALLBACK = {keys:[],kcal:35,pro:1.5,fat:0.3,carb:7,fib:2,sug:2,na:8,k:200,p:35,ca:25,fe:0.6,gPiece:100,gCup:120,density:1,unknown:true};
-
-const PREP_WORDS = ['sliced','minced','chopped','cubed','diced','julienned','ground','grated','mashed','crushed','peeled','beaten','whole','fresh','frozen','cooked','raw','boiled','steamed','to taste','bone-in','boneless','skinless','large','medium','small','big','ripe','green','dried','washed','trimmed','halved','quartered'];
-const UNICODE_FRAC = {'½':0.5,'¼':0.25,'¾':0.75,'⅓':1/3,'⅔':2/3,'⅛':0.125,'⅜':0.375};
-const SIZE_MULT = {small:0.7,medium:1,large:1.4,big:1.4};
-const MASS_UNITS = {g:1,gr:1,gram:1,grams:1,kg:1000,kilo:1000,kilos:1000,kilogram:1000,mg:0.001,oz:28.35,ounce:28.35,ounces:28.35,lb:453.6,lbs:453.6,pound:453.6,pounds:453.6};
-const VOL_UNITS = {ml:1,milliliter:1,milliliters:1,l:1000,liter:1000,liters:1000,litre:1000,litres:1000,cup:240,cups:240,tbsp:15,tbs:15,tablespoon:15,tablespoons:15,tsp:5,teaspoon:5,teaspoons:5};
-const COUNT_UNITS = {piece:'piece',pieces:'piece',pc:'piece',pcs:'piece',clove:'clove',cloves:'clove',thumb:'thumb',stalk:'piece',stalks:'piece',bunch:'cup',head:'piece',can:'piece',cans:'piece',sachet:'piece',sachets:'piece',pack:'piece',packs:'piece',slice:'piece',slices:'piece',cube:'piece',cubes:'piece'};
-
-function normalizeName(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
-
-function parseLeadingQty(s){
-  s=s.trim();
-  // split a number glued to its unit, e.g. "300g" -> "300 g", "2tbsp" -> "2 tbsp"
-  s=s.replace(/^(\d+(?:[.\/]\d+)?)([a-zA-Z])/,'$1 $2');
-  let m;
-  if((m=s.match(/^(\d+)\s+(\d+)\/(\d+)\s+(.*)$/))) return {qty:+m[1]+(+m[2]/+m[3]),rest:m[4]};
-  if((m=s.match(/^(\d+)\/(\d+)\s+(.*)$/)))         return {qty:+m[1]/+m[2],rest:m[3]};
-  if((m=s.match(/^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s+(.*)$/))) return {qty:(+m[1]+ +m[2])/2,rest:m[3]};
-  if((m=s.match(/^(\d+)([½¼¾⅓⅔⅛⅜])\s+(.*)$/))) return {qty:+m[1]+(UNICODE_FRAC[m[2]]||0),rest:m[3]};
-  if((m=s.match(/^([½¼¾⅓⅔⅛⅜])\s+(.*)$/)))     return {qty:(UNICODE_FRAC[m[1]]||0.5),rest:m[2]};
-  if((m=s.match(/^(\d+(?:\.\d+)?)\s+(.*)$/)))      return {qty:+m[1],rest:m[2]};
-  return {qty:null,rest:s};
-}
-
-function matchIngredient(workName){
-  let best=null,bestLen=0;
-  for(const item of NUTRI_DB){
-    for(const key of item.keys){
-      if(key.length>bestLen && workName.indexOf(key)!==-1){best=item;bestLen=key.length;}
-    }
-  }
-  return best;
-}
-
-function toGrams(qty,unit,size,item){
-  const ml = (unit && VOL_UNITS[unit]!=null) ? qty*VOL_UNITS[unit] : null;
-  if(unit && MASS_UNITS[unit]!=null) return {g:qty*MASS_UNITS[unit],ml:null};
-  if(unit && VOL_UNITS[unit]!=null){
-    if(unit.indexOf('cup')===0 && item.gCup) return {g:qty*item.gCup,ml};
-    if((unit==='tbsp'||unit==='tbs'||unit.indexOf('tablespoon')===0) && item.gTbsp) return {g:qty*item.gTbsp,ml};
-    if((unit==='tsp'||unit.indexOf('teaspoon')===0) && item.gTsp) return {g:qty*item.gTsp,ml};
-    return {g:ml*(item.density||1),ml};
-  }
-  if(unit==='clove') return {g:qty*(item.gClove||item.gPiece||3),ml:null};
-  if(unit==='thumb') return {g:qty*(item.gThumb||item.gPiece||10),ml:null};
-  // piece / bare count
-  const base = item.gPiece || item.gCup || 100;
-  return {g:qty*base*size,ml:null};
-}
-
-function analyzeLocalRecipe(text,servings){
-  servings = parseInt(servings)||1; if(servings<1) servings=1;
-  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
-  const tot = {calories:0,protein:0,fat:0,sat_fat:0,trans_fat:0,carbs:0,fiber:0,sugars:0,cholesterol:0,sodium:0,potassium:0,phosphorus:0,calcium:0,iron:0,fluid_ml:0};
-  const ingOut=[]; let unknownCount=0;
-  for(let line of lines){
-    let toTaste=false;
-    if(/to taste/i.test(line)){toTaste=true; line=line.replace(/,?\s*to taste/ig,'').trim();}
-    const {qty,rest} = parseLeadingQty(line);
-    // strip a leading size word, then an optional unit word
-    let tokens = rest.replace(/thumb[-\s]?sized?/ig,'thumb').replace(/^[-–]\s*/,'').trim().split(/\s+/);
-    let size=1, unit=null, i=0;
-    if(tokens[i] && SIZE_MULT[tokens[i].toLowerCase()]!=null){size=SIZE_MULT[tokens[i].toLowerCase()];i++;}
-    if(tokens[i]){
-      const u=tokens[i].toLowerCase().replace(/[^a-z]/g,'');
-      if(MASS_UNITS[u]!=null||VOL_UNITS[u]!=null){unit=u;i++;}
-      else if(COUNT_UNITS[u]!=null){unit=COUNT_UNITS[u];i++;}
-    }
-    let nameRaw = tokens.slice(i).join(' ').trim() || rest.trim();
-    const displayName = (nameRaw.split(',')[0].trim()) || nameRaw || 'ingredient';
-    const workName = normalizeName(nameRaw);
-    let item = matchIngredient(workName);
-    if(!item){item=NUTRI_FALLBACK; unknownCount++;}
-    // resolve quantity
-    let q = qty;
-    if(q==null) q = toTaste ? (item.keys[0]==='salt'?0.07:0.2) : 1; // "to taste": small pinch
-    if(unit==null && qty==null && toTaste){ unit='__taste__'; }
-    let grams, ml=null;
-    if(unit==='__taste__'){ grams = (item.gTsp? item.gTsp : 1) * q; }
-    else { const r=toGrams(q, unit, size, item); grams=r.g; ml=r.ml; }
-    if(!(grams>0)) grams=0;
-    const f = grams/100;
-    const get=(k)=> (item[k]||0)*f;
-    tot.calories+=get('kcal'); tot.protein+=get('pro'); tot.fat+=get('fat'); tot.sat_fat+=get('sat');
-    tot.trans_fat+=get('trans'); tot.carbs+=get('carb'); tot.fiber+=get('fib'); tot.sugars+=get('sug');
-    tot.cholesterol+=get('chol'); tot.sodium+=get('na'); tot.potassium+=get('k'); tot.phosphorus+=get('p');
-    tot.calcium+=get('ca'); tot.iron+=get('fe');
-    if(item.liquid){ tot.fluid_ml += (ml!=null? ml : grams); }
-    ingOut.push({name:displayName, item, grams, kcal:get('kcal'), pro:get('pro'), na:get('na'), k:get('k'), p:get('p')});
-  }
-  const n = {};
-  for(const key in tot) n[key]=tot[key]/servings;
-  n.ingredients = ingOut.map(o=>({name:o.name, calories:o.kcal/servings, protein:o.pro/servings, sodium:o.na/servings, potassium:o.k/servings, phosphorus:o.p/servings}));
-  n.modifications = buildLocalMods(ingOut, n, servings, unknownCount);
-  return n;
-}
-
-function buildLocalMods(ingOut, n, servings, unknownCount){
-  const mods=[];
-  const byNa = ingOut.slice().sort((a,b)=>b.na-a.na);
-  const topNa = byNa[0];
-  if(topNa && (topNa.na/servings) > 120){
-    mods.push(`Reduce <strong>${topNa.name}</strong> — it adds about ${Math.round(topNa.na/servings)} mg of sodium per serving, the most of any ingredient here. Cut it by half to three-quarters and brighten the dish with calamansi, extra ginger, garlic, or black pepper instead of salt.`);
-  }
-  const plant = ingOut.filter(o=>o.item && !o.item.liquid && o.k>0 && (o.item.pro||0)<6).sort((a,b)=>b.k-a.k)[0];
-  if(plant && (n.potassium > 350) && (plant.k/servings) > 100){
-    mods.push(`To lower potassium, leach high-potassium vegetables such as <strong>${plant.name}</strong>: peel, cut into small pieces, soak in plenty of water for 2+ hours, then boil in fresh water and drain before adding to the dish.`);
-  }
-  if(n.fluid_ml > 200){
-    mods.push(`This is a soupy dish (~${Math.round(n.fluid_ml)} mL of liquid per serving). If you are on a fluid restriction, eat the solid ingredients and limit how much <em>sabaw</em> you drink.`);
-  }
-  if(ingOut.some(o=>o.item && o.item.proc)){
-    mods.push(`Processed/seasoning ingredients (patis, soy sauce, bouillon, sinigang mix, canned goods) contain <strong>inorganic phosphate additives</strong> absorbed at 90–100%. Where possible, season with fresh aromatics so the true phosphorus and sodium load stays lower than the estimate above.`);
-  }
-  if(!mods.length){
-    mods.push(`This recipe already looks relatively kidney-friendly. Keep added salt and patis to a minimum and pair it with plenty of lower-potassium vegetables (sayote, cabbage, green beans) to stay within your targets.`);
-  }
-  if(unknownCount>0){
-    mods.push(`Note: ${unknownCount} ingredient${unknownCount>1?'s were':' was'} not recognized and estimated with a generic profile — values for ${unknownCount>1?'those items':'that item'} are approximate.`);
-  }
-  return mods.slice(0,4);
-}
-
-// ── MAIN ANALYZE FUNCTION ─────────────────────────────────────────────
-async function analyzeRecipe(){
-  const ingredients = document.getElementById('f-ingredients').value.trim();
-  const servings    = parseInt(document.getElementById('f-servings').value)||4;
-  const servingDesc = document.getElementById('f-serving-desc').value.trim()||'1 serving';
-  const recipeName  = document.getElementById('f-name').value.trim()||'Recipe';
-
-  if(!ingredients){
-    document.getElementById('api-error').textContent='Please enter at least one ingredient.';
-    document.getElementById('api-error').classList.add('show');
-    return;
-  }
-  document.getElementById('api-error').classList.remove('show');
-
-  const btn = document.getElementById('analyze-btn');
-  const spinner = document.getElementById('spinner');
-  const btnText = document.getElementById('btn-text');
-  btn.disabled=true; spinner.classList.add('show'); btnText.textContent='Analyzing…';
-
-  // Offline analysis — computed locally from the built-in nutrition
-  // database; no network/API key required (works on static hosting).
-  try {
-    const n = analyzeLocalRecipe(ingredients, servings);
-
-    // Build NF label
-    document.getElementById('nf-label').innerHTML = buildNFLabel(n, recipeName, servings, servingDesc);
-
-    // Build CKD flags
-    const flags = buildFlags(n, selectedStage);
-    const stageLabels = {none:'General Population','1':'CKD Stage 1–2','3a':'CKD Stage 3a','3b':'CKD Stage 3b','4':'CKD Stage 4','5':'CKD Stage 5','HD':'Hemodialysis','PD':'Peritoneal Dialysis'};
-    document.getElementById('flags-header').textContent = `CKD Safety — ${stageLabels[selectedStage]||'General'}`;
-    document.getElementById('flags-sub').textContent = `Per serving of ${recipeName}`;
-    document.getElementById('flags-list').innerHTML = flags.map(f=>`
-      <div class="flag-row flag-${f.cls}">
-        <div class="flag-icon">${f.icon}</div>
-        <div class="flag-body">
-          <h4>${f.title}</h4>
-          <p>${f.body}</p>
-          ${f.values?`<div class="flag-values">${f.values}</div>`:''}
-        </div>
-      </div>`).join('');
-
-    // Ingredient breakdown
-    if(n.ingredients && n.ingredients.length){
-      const rows = n.ingredients.map(ig=>`<tr>
-        <td>${ig.name}</td>
-        <td>${Math.round(ig.calories)}</td>
-        <td>${(ig.protein||0).toFixed(1)}g</td>
-        <td>${Math.round(ig.sodium)}mg</td>
-        <td>${Math.round(ig.potassium)}mg</td>
-        <td>${Math.round(ig.phosphorus)}mg</td>
-      </tr>`).join('');
-      const totals = n.ingredients.reduce((a,ig)=>({
-        calories:a.calories+ig.calories,protein:a.protein+ig.protein,
-        sodium:a.sodium+ig.sodium,potassium:a.potassium+ig.potassium,phosphorus:a.phosphorus+ig.phosphorus
-      }),{calories:0,protein:0,sodium:0,potassium:0,phosphorus:0});
-      document.getElementById('ib-tbody').innerHTML = rows + `<tr>
-        <td>Total per serving</td>
-        <td>${Math.round(totals.calories)}</td>
-        <td>${totals.protein.toFixed(1)}g</td>
-        <td>${Math.round(totals.sodium)}mg</td>
-        <td>${Math.round(totals.potassium)}mg</td>
-        <td>${Math.round(totals.phosphorus)}mg</td>
-      </tr>`;
-      document.getElementById('ingredient-breakdown').style.display='block';
-    } else {
-      document.getElementById('ingredient-breakdown').style.display='none';
-    }
-
-    // Modification tips
-    if(n.modifications && n.modifications.length){
-      document.getElementById('mod-tips-wrap').innerHTML=`
-        <div class="alert alert-teal">
-          <div class="alert-icon">💡</div>
-          <div class="alert-body">
-            <h4>CKD-Safe Modifications for This Recipe</h4>
-            <ul>${n.modifications.map(m=>`<li>${m}</li>`).join('')}</ul>
-          </div>
-        </div>`;
-    }
-
-    document.getElementById('results-wrap').classList.add('show');
-    document.getElementById('results-wrap').scrollIntoView({behavior:'smooth',block:'start'});
-
-  } catch(e){
-    document.getElementById('api-error').textContent='Analysis failed: '+e.message+'. Please try again.';
-    document.getElementById('api-error').classList.add('show');
-  } finally {
-    btn.disabled=false; spinner.classList.remove('show'); btnText.textContent='Analyze Recipe';
-  }
-}
 </script>
 
 <button class="scroll-top-btn" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top">
@@ -2724,6 +2212,10 @@ async function analyzeRecipe(){
   </svg>
 </button>
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.classList.toggle('visible',window.scrollY>300);},{passive:true});})();</script>
+<script src="/assets/ckd-nutrition-core.js?v=1" defer></script>
+<script src="/assets/ckd-foods.js?v=1" defer></script>
+<script src="/assets/ckd-nutrition-ui.js?v=1" defer></script>
+<script src="/assets/ckd-recipe.js?v=1" defer></script>
 <script src="../assets/symptom-widget.62e7577fca.js" defer></script>
 <script src="../assets/image-lightbox.js" defer></script>
 <!-- Floating dark + desktop toggles (relocated from the lang-bar strip) -->

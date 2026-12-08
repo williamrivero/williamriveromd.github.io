@@ -1,0 +1,145 @@
+// Tests for assets/ckd-nutrition-core.js + assets/ckd-foods.js
+// Run: node tests/ckd_nutrition_core.test.cjs   (exits 1 on any failure)
+const path = require('path');
+const N = require(path.join(__dirname, '..', 'assets', 'ckd-nutrition-core.js'));
+const F = require(path.join(__dirname, '..', 'assets', 'ckd-foods.js'));
+let fail = 0, pass = 0;
+function ok(cond, msg) { if (cond) pass++; else { fail++; console.log('FAIL:', msg); } }
+function near(a, b, tol, msg) { ok(a !== null && Math.abs(a - b) <= tol, msg + ' (got ' + a + ', want ' + b + '±' + tol + ')'); }
+const line = s => N.parseLine(s, F);
+const id = s => { const l = line(s); return l && l.food ? l.food.id : null; };
+
+// ── Audit failures (Dec 8 2026) must never come back ──
+ok(id('4 cups chicken broth') === 'broth_canned', 'chicken broth is broth, not chicken');
+ok(id('1 red bell pepper') === 'bell_pepper', 'bell pepper is not black pepper');
+ok(id('1/4 tsp ground black pepper') === 'black_pepper', 'black pepper');
+ok(id('100g longganisa') === 'longganisa', 'longganisa recognised');
+ok(id('2 tbsp low sodium soy sauce') === 'toyo_low', 'low-sodium soy sauce is its own food');
+ok(id('1 cup uncooked rice') === 'rice_raw', 'uncooked rice');
+ok(id('2 cups cooked rice') === 'rice_ck', 'cooked rice');
+ok(id('2 cups kanin') === 'rice_ck', 'kanin = cooked rice');
+ok(id('2 medium eggplants (talong)') === 'talong', 'eggplant is not egg');
+ok(id('2 whole eggs') === 'egg', 'eggs');
+ok(id('1 tbsp oil') === 'oil', 'oil');
+ok(id('boil until tender') === null, '"boil" does not match oil');
+ok(id('1 cup coconut milk') === 'coconut_milk', 'coconut milk is not milk');
+ok(id('1 cup buko juice') === 'coconut_water', 'buko juice');
+ok(id('2 tbsp sinigang mix') === 'sinigang_mix', 'sinigang mix');
+ok(id('1 pack sinigang sa sampalok mix') === 'sinigang_mix', 'sinigang sa sampalok mix (not fresh tamarind)');
+ok(id('1 tsp salt substitute') === 'salt_sub', 'salt substitute flagged separately from salt');
+ok(id('1 sachet Magic Sarap') === 'bouillon', 'Magic Sarap = seasoning granules');
+ok(id('3 pcs balimbing') === 'starfruit', 'star fruit');
+ok(line('3 pcs balimbing').food.avoid, 'star fruit carries an avoid warning');
+ok(id('1 bunch pechay baguio') === 'napa', 'pechay baguio is napa, not pechay');
+ok(id('1 bunch pechay') === 'pechay', 'pechay');
+ok(id('1 kg pork belly') === 'pork_belly', 'pork belly');
+ok(id('500 g pork') === 'pork', 'pork');
+ok(id('6 pcs tahong') === 'mussels', 'tahong');
+ok(id('2 pcs tilapia') === 'tilapia', 'tilapia');
+ok(id('1 can corned beef') === 'corned_beef', 'corned beef');
+ok(id('1 tbsp patis (fish sauce)') === 'patis', 'patis with parenthetical');
+ok(id('mysterious powder 2 tbsp') === null, 'unknown food stays unmatched');
+
+// ── Quantities and units ──
+near(line('300g chicken breast').grams, 300, 0.01, 'grams');
+near(line('1 1/2 cups cooked rice').grams, 1.5 * 158, 0.5, 'mixed fraction cups');
+near(line('½ cup cooked rice').grams, 79, 0.5, 'unicode half');
+near(line('2-3 cloves garlic').grams, 7.5, 0.01, 'range midpoint');
+near(line('1 thumb ginger').grams, 15, 0.01, 'thumb of ginger');
+near(line('1 tbsp patis').grams, 18, 0.01, 'tbsp patis by its own grams');
+near(line('1 kilo pork').grams, 1000, 0.01, 'kilo');
+near(line('300g chicken thighs, bone-in').grams, 210, 0.5, 'bone-in edible portion 70%');
+ok(line('300g chicken thighs, bone-in').flags.includes('edible-portion'), 'edible-portion flag');
+ok(line('salt to taste').flags.includes('assumed-amount'), 'to taste is flagged as assumed');
+ok(line('2 stalks tanglad').flags.includes('infusion'), 'lemongrass counted as infusion');
+near(line('1 large egg').grams, 50 * 1.35, 0.1, 'size word scales piece');
+
+// ── Nutrients: known values, unknown never 0 ──
+const tsal = N.lineNutrients(line('1 tsp salt'));
+near(tsal.sodium, 6 * 387.58, 1, 'salt 1 tsp sodium');
+const tpat = N.lineNutrients(line('1 tbsp patis'));
+near(tpat.sodium, 18 * 78.51, 1, 'patis 1 tbsp sodium');
+const tegg = N.lineNutrients(line('1 salted egg'));
+ok(tegg.potassium === null && tegg.phosphorus === null, 'label-only food: K and P unknown (null), not 0');
+const r1 = N.analyzeRecipe('1 salted egg\n1 cup cooked rice', 1, F);
+ok(r1.unknown.potassium.length === 1, 'recipe reports which line has unknown potassium');
+ok(r1.perServing.potassium > 0, 'known potassium still summed');
+const r2 = N.analyzeRecipe('2 cups rice\nmysterious powder 2 tbsp', 2, F);
+ok(r2.unmatched.length === 1, 'unmatched line reported');
+ok(r2.unknown.sodium.includes('mysterious powder 2 tbsp'), 'unmatched line listed as unknown sodium');
+
+// Chicken tinola, 4 servings: sanity range per serving
+const tinola = N.analyzeRecipe(['300g chicken thighs, bone-in', '1 medium sayote, cubed', '1 cup malunggay leaves', '1 tbsp patis (fish sauce)',
+  '3 cloves garlic, minced', '1 medium onion, sliced', '1 thumb-size ginger, julienned', '1 tbsp vegetable oil', '4 cups water', 'salt to taste'].join('\n'), 4, F);
+ok(tinola.unmatched.length === 0, 'tinola fully matched: ' + tinola.unmatched.join('; '));
+ok(tinola.perServing.sodium > 350 && tinola.perServing.sodium < 600, 'tinola sodium/serving plausible: ' + Math.round(tinola.perServing.sodium));
+ok(tinola.perServing.potassium > 150 && tinola.perServing.potassium < 450, 'tinola potassium/serving plausible: ' + Math.round(tinola.perServing.potassium));
+near(tinola.fluidPerServing, 240, 1, 'tinola fluid per serving = 1 cup water');
+// leaching lowers potassium of leachable vegetables only
+const sinig = '400g pork belly\n2 medium tomatoes\n1 medium radish (labanos)\n2 pcs eggplant (talong)\n2 cups kangkong\n1 pack sinigang mix\n6 cups water';
+const a = N.analyzeRecipe(sinig, 4, F), b = N.analyzeRecipe(sinig, 4, F, { leach: true });
+ok(b.perServing.potassium < a.perServing.potassium, 'leaching lowers potassium');
+ok(Math.abs(b.perServing.sodium - a.perServing.sodium) < 0.001, 'leaching leaves sodium alone');
+ok(a.unknown.potassium.some(s => /sinigang/.test(s)), 'sinigang mix potassium flagged unknown');
+
+// ── Targets (KDIGO 2024 / KDOQI 2020) ──
+let t = N.targets({ stage: 'g4', weight: 60, height: 160, sex: 'F' });
+ok(t.protein.lo === 48 && t.protein.hi === 48, 'G4 default 0.8 g/kg (KDIGO 2024)');
+t = N.targets({ stage: 'g4', weight: 60, height: 160, sex: 'F', proteinStrategy: 'lpd' });
+ok(t.protein.lo === 33 && t.protein.hi === 36, 'LPD 0.55–0.6 g/kg');
+t = N.targets({ stage: 'g4', weight: 60, height: 160, sex: 'F', proteinStrategy: 'vlpd' });
+ok(t.protein.lo === 17 && t.protein.hi === 26, 'VLPD 0.28–0.43 g/kg');
+t = N.targets({ stage: 'pd', weight: 60, height: 160, sex: 'M' });
+ok(t.protein.lo === 60 && t.protein.hi === 72, 'PD 1.0–1.2 g/kg (KDOQI 2020)');
+ok(t.potassium.restrict === false, 'PD without high K: no potassium restriction');
+t = N.targets({ stage: 'hd', weight: 60, height: 160, sex: 'M', urineOutput: 300 });
+ok(t.fluid.max === 800, 'HD fluid = 500 + urine output');
+ok(t.potassium.restrict && t.potassium.assumed, 'HD without serum K: assumed restriction, labelled');
+t = N.targets({ stage: 'g3a', weight: 70, height: 165, sex: 'M', serumK: 4.4, serumP: 3.6 });
+ok(!t.potassium.restrict && !t.phosphorus.restrict, 'normal serum K and P: no restriction (KDOQI 2020)');
+ok(t.calcium.lo === 800 && t.calcium.hi === 1000, 'calcium 800–1,000 mg total (KDOQI 2020)');
+t = N.targets({ stage: 'g3b', weight: 70, height: 165, sex: 'M', serumK: 5.8 });
+ok(t.potassium.restrict && t.potassium.max === 2000, 'high serum K: restrict');
+ok(N.targets({ stage: 'g3b', weight: 70 }).sodium.max === 2000, 'sodium <2 g/day (KDIGO 2024)');
+t = N.targets({ stage: 'g4', weight: 110, height: 160, sex: 'F' });
+ok(t.weightBasis.kg < 110 && /Adjusted/.test(t.weightBasis.note), 'BMI >30 uses adjusted body weight');
+
+// ── Label reading ──
+const L1 = N.parseLabel(`Nutrition Facts\nServing size 1 pack (55 g)\nServings per container 1\nAmount per serving\nEnergy 1050 kJ\nTotal Fat 14 g 18%\nSodium 1450 mg 63%\nTotal Carbohydrate 38 g\nProtein 6 g\nIngredients: Noodles (wheat flour, palm oil, salt, potassium carbonate, sodium tripolyphosphate), seasoning (salt, monosodium glutamate, disodium inosinate)`);
+near(L1.kcal, 251, 1, 'kJ converted to kcal');
+ok(L1.sodium === 1450, 'sodium read');
+ok(L1.potassium === null && L1.phosphorus === null, 'K and P not on label → null, never 0');
+ok(L1.servingG === 55, 'serving grams read');
+const add = N.scanIngredients(L1.ingredients);
+ok(add.some(a => a.kind === 'phosphorus'), 'sodium tripolyphosphate detected');
+ok(add.some(a => a.kind === 'potassium'), 'potassium carbonate detected');
+ok(add.some(a => a.kind === 'sodium'), 'MSG detected');
+ok(N.scanIngredients('salt, sugar, pepper').length === 0, 'plain ingredients: no additive flags');
+ok(N.scanIngredients('salt, potassium chloride, INS 451').length === 2, 'KCl and INS 451');
+const L2 = N.parseLabel('Nutrition Information\nper 100 g\nEnergy 450 kcal\nProtein 9 g\nSalt 2.5 g');
+ok(L2.per100 === true, 'per 100 g label detected');
+near(L2.sodium, 983, 1, 'sodium from salt g × 393');
+
+// ── Ratings ──
+ok(N.rate(null, 600).level === 'unknown', 'unknown value rated unknown');
+ok(N.rate(500, 600).level === 'ok' && N.rate(800, 600).level === 'caution' && N.rate(1000, 600).level === 'high', 'rating bands');
+
+
+// Cut-up chicken is bought with bone: edible fraction applies by default; boneless does not
+{ const a = N.parseLine('1 kilo chicken, cut up', F), b = N.parseLine('1 kilo boneless chicken', F), c = N.parseLine('2 pcs tilapia', F), d = N.parseLine('200 g tilapia fillet', F);
+  ok(Math.abs(a.grams - 700) < 1, 'cut-up chicken edible 700 g, got ' + a.grams);
+  ok(b.grams === 1000 || b.food.id === 'chicken_breast', 'boneless chicken keeps full weight, got ' + b.grams + ' ' + (b.food && b.food.id));
+  ok(Math.abs(c.grams - 250) < 1, 'two whole tilapia edible 250 g, got ' + c.grams);
+  ok(d.grams === 200, 'tilapia fillet keeps 200 g, got ' + d.grams); }
+
+// Thousands separators on labels
+{ const a = N.parseLabel('Serving size 1 pack (55 g)\nSodium 1,380 mg\nPotassium 1,020 mg\nEnergy 1,046 kJ');
+  ok(a.sodium === 1380, 'sodium 1,380 read as 1380, got ' + a.sodium);
+  ok(a.potassium === 1020, 'potassium 1,020, got ' + a.potassium);
+  ok(a.kcal === 250, 'kJ with comma converted, got ' + a.kcal);
+  const b = N.parseLabel('Protein 2,5 g'); ok(b.protein === 2.5, 'decimal comma 2,5 g, got ' + b.protein); }
+ok(N.parseQty('1,000 g rice').q === 1000, 'parseQty 1,000 g');
+ok(N.parseQty('1,5 kg pork').q === 1.5, 'parseQty decimal comma');
+{ const a = N.parseLabel('Serving size 1 pack (55 q)\nEnergy 250 kcai\nSodium 420 mq'); ok(a.servingG === 55 && a.kcal === 250 && a.sodium === 420, 'OCR slips q/kcai/mq ' + JSON.stringify([a.servingG, a.kcal, a.sodium])); }
+console.log(pass + ' passed, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);

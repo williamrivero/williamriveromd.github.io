@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj i9wyhx4 i7ir7ei jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jqol95t jkr1tqe j9mozki jx0cflf');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj i9wyhx4 i7ir7ei cvnqnhf ctj9t44 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak j9mozki jx0cflf jqol95t jkr1tqe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -2235,29 +2235,35 @@ html[data-view="desktop"] body{min-width:1024px;}
 }
 </style>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
-<style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
+<link rel="stylesheet" href="/assets/ckd-nutrition.css?v=1">
+<!-- CNH-COMPOSITION-ASSETS -->
+<link rel="stylesheet" href="/assets/ckd-nutri-landing.css?v=6540aa2b02">
+<script defer src="/assets/ckd-nutri-landing.js?v=d4035e135e"></script>
+<script defer src="/assets/rcm-hero-effects.js?v=9b2e26b94c"></script>
+<!-- /CNH-COMPOSITION-ASSETS -->
 </head>
 <body>
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
   <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.e1ce568942.js"></script>
 </header>
-<section class="hero">
-<div class="container">
-<div class="hero-grid">
-<div class="hero-copy">
-<div class="hero-tag" data-lang="en">Nutrition · CKD · Label Scanner</div>
-<div class="hero-tag lang-hidden" data-lang="tl">Nutrition · CKD · Label Scanner</div>
-<div class="hero-tag lang-hidden" data-lang="ceb">Nutrition · CKD · Label Scanner</div>
-<div class="hero-tag lang-hidden" data-lang="kap">Nutrition · CKD · Label Scanner</div>
-<h1 data-lang="en">CKD Nutrition <em>Label Scanner</em></h1>
-<h1 class="lang-hidden" data-lang="tl">CKD Nutrition <em>Label Scanner</em></h1>
-<h1 class="lang-hidden" data-lang="ceb">CKD Nutrition <em>Label Scanner</em></h1>
-<h1 class="lang-hidden" data-lang="kap">CKD Nutrition <em>Label Scanner</em></h1>
-<p class="hero-sub" data-lang="en">Upload or photograph any packaged food's Nutrition Facts label — get instant CKD safety flags showing whether this product is safe for your kidney stage.</p>
-<p class="hero-sub lang-hidden" data-lang="tl">Mag-upload o kumuha ng litrato ng kahit anong Nutrition Facts label ng pagkain — makakuha ka agad ng CKD safety flags na magpapakita kung ligtas ba ang produktong ito para sa iyong kidney stage.</p>
-<p class="hero-sub lang-hidden" data-lang="ceb">Pag-upload o pagkuha og litrato sa bisan unsang Nutrition Facts label sa pagkaon — makakuha ka dayon og CKD safety flags nga magpakita kung safe ba kini nga produkto para sa imong kidney stage.</p>
-<p class="hero-sub lang-hidden" data-lang="kap">Mag-upload o kunan mung litrato ing Nutrition Facts label ning maski sanu mang pagkain — makuha mu agad ing CKD safety flags a magpakit nung safe ya ing produktung ini para king kidney stage mu.</p>
+<!-- CNH-COMPOSITION-START -->
+<section class="cnh-hero" aria-labelledby="cnh-title" data-kind="label">
+ <div class="cnh-grid">
+  <div class="cnh-copy">
+   <p class="cnh-eyebrow">Nutrition · CKD · Label scanner</p>
+   <h1 id="cnh-title">CKD Nutrition <em>Label Scanner</em></h1>
+   <div class="cnh-reel">
+    <div class="cnh-reel-top"><span>Labels <span id="cnh-position">01 / 04</span></span>
+     <div class="cnh-controls" hidden><button type="button" id="cnh-prev" aria-label="Previous example">‹</button><button type="button" id="cnh-pause" aria-label="Pause the preview" aria-pressed="false">Ⅱ</button><button type="button" id="cnh-next" aria-label="Next example">›</button></div>
+    </div>
+    <h2 id="cnh-topic">Example</h2>
+    <p class="cnh-topic-desc" id="cnh-topic-desc"></p>
+    <a class="cnh-topic-link" id="cnh-topic-link" href="#scanner">Load this example →</a>
+   </div>
+   <!-- cnh-desc --><p class="cnh-desc" data-lang="en">Photograph a Nutrition Facts panel and its ingredient list. The text is read on your phone, every value can be corrected, and the amount eaten is judged against one patient’s CKD meal budget, with phosphate and potassium additives flagged.</p><p class="cnh-desc lang-hidden" data-lang="tl">Mag-upload o kumuha ng litrato ng kahit anong Nutrition Facts label ng pagkain — makakuha ka agad ng CKD safety flags na magpapakita kung ligtas ba ang produktong ito para sa iyong kidney stage.</p><p class="cnh-desc lang-hidden" data-lang="ceb">Pag-upload o pagkuha og litrato sa bisan unsang Nutrition Facts label sa pagkaon — makakuha ka dayon og CKD safety flags nga magpakita kung safe ba kini nga produkto para sa imong kidney stage.</p><p class="cnh-desc lang-hidden" data-lang="kap">Mag-upload o kunan mung litrato ing Nutrition Facts label ning maski sanu mang pagkain — makuha mu agad ing CKD safety flags a magpakit nung safe ya ing produktung ini para king kidney stage mu.</p><!-- /cnh-desc -->
+   <div class="cnh-actions"><a class="cnh-button cnh-primary" href="#scanner">Scan a label</a><a class="cnh-button" href="calc-ckd-nutrition-rx.html">Set the patient’s targets</a></div>
+   <p class="cnh-related"><a href="calc-ckd-nutrition-rx.html">Prescription Calculator</a> · <a href="ckd-recipe-analyzer.html">Recipe Analyzer</a> · <a href="/guides/">All guides</a></p>
 <div class="hero-meta">
 <span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
 <span class="hero-refcount"><strong><span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">2</span></span>
@@ -2265,18 +2271,32 @@ html[data-view="desktop"] body{min-width:1024px;}
 <span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT4M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~4 min</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
-    </div>
-    <figure class="hero-figure">
-      <div class="hero-vignette">
-        <picture>
-          <source srcset="../images/resp/ckd-label-scanner-vignette-hero-800.webp 800w, ../images/ckd-label-scanner-vignette-hero.webp 1254w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp">
-          <img src="../images/ckd-label-scanner-vignette-hero.png" alt="Circular vignette hero illustration for the CKD nutrition label scanner." width="1254" height="1254" fetchpriority="high" loading="eager" decoding="async">
-        </picture>
-      </div>
-    </figure>
-    </div>
-</div>
+   <span id="cnh-status" class="cnh-vh" role="status"></span>
+  </div>
+  <div class="cnh-visual" role="region" aria-label="Label scan: sample labels read and judged against one patient’s meal budget">
+   <div class="cnh-ptop"><span>Label scan · one serving</span><span class="cnh-pos" id="cnh-ppos">Example</span>
+    <button type="button" class="cnh-ppause" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> <span class="cnh-plbl">Pause</span></button></div>
+   <div class="cnh-paper">
+    <div class="cnh-phead"><span id="cnh-psub">SAMPLE PATIENT · HEMODIALYSIS · 58 KG · K 5.6 · P 6.1</span><span id="cnh-psec">EXAMPLE</span></div>
+    <div class="cnh-sheets"><div class="cnh-sheet"><ol class="cnh-rows"><li style="--i:0"><span class="cnh-rn">Sodium</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:1"><span class="cnh-rn">Potassium</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:2"><span class="cnh-rn">Phosphorus</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:3"><span class="cnh-rn">Protein</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:4"><span class="cnh-rn">Additives</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li></ol></div></div>
+    <span class="cnh-scan" aria-hidden="true"></span>
+   </div>
+   <div class="cnh-reading" id="cnh-reading"><p class="cnh-rh">Reading</p><p class="cnh-rt" id="cnh-rt">Open the tool below to see each value judged against the patient’s targets.</p></div>
+   <div class="cnh-legend" aria-hidden="true"><span class="cnh-lg ok"><i></i>Within budget</span><span class="cnh-lg caution"><i></i>Above</span><span class="cnh-lg high"><i></i>Well above</span><span class="cnh-lg unknown"><i></i>Not on label</span></div>
+   <p class="cnh-note">The tool’s own sample labels (fictional products), read live by the scanner for a fictional patient.</p>
+  </div>
+ </div>
 </section>
+<section class="cnh-section" aria-label="What the tool covers">
+ <div class="cnh-counts"><a class="cnh-count" href="#scanner" aria-label="8 label values read"><strong aria-hidden="true">8</strong><span>Label values read</span><small>Every one can be corrected →</small></a><a class="cnh-count" href="#scanner" aria-label="3 additive families"><strong aria-hidden="true">3</strong><span>Additive families</span><small>Phosphate, potassium, sodium →</small></a><a class="cnh-count" href="#scanner" aria-label="0 files uploaded"><strong aria-hidden="true">0</strong><span>Files uploaded</span><small>The photo is read on this device →</small></a></div>
+ <p class="cnh-source">Counts are read from the scanner below. A value missing from the label is shown as unknown, never as zero.</p>
+</section>
+<section class="cnh-section" aria-labelledby="cnh-scen-title">
+ <p class="cnh-eyebrow cnh-eyebrow-dk">Start with what you need</p><h2 id="cnh-scen-title">Pick the way in that fits the question in front of you.</h2>
+ <div class="cnh-scenarios"><article class="cnh-scenario"><h3>Holding a pack at the store?</h3><p>Take a photo of the Nutrition Facts and the ingredient list. The text is read on your phone.</p><a href="#scanner">Take a photo →</a></article><article class="cnh-scenario"><h3>No potassium on the label?</h3><p>Most Philippine labels do not list it. The scanner says so, and checks the ingredients for potassium and phosphate additives.</p><a href="#scanner">Try a sample label →</a></article><article class="cnh-scenario"><h3>Photo hard to read?</h3><p>Type the values from the label instead, or correct what was read before judging it.</p><a href="#scanner">Type the values →</a></article></div>
+</section>
+<script type="application/json" id="cnh-data">{"kind": "label", "rows": ["Sodium", "Potassium", "Phosphorus", "Protein", "Additives"], "patient": {"stage": "hd", "weight": 58, "height": 158, "sex": "F", "age": 56, "serumK": 5.6, "serumP": 6.1, "urineOutput": 200}, "items": []}</script>
+<!-- CNH-COMPOSITION-END -->
 
 <nav class="nav-strip">
 <div class="nav-pills">
@@ -2293,163 +2313,11 @@ html[data-view="desktop"] body{min-width:1024px;}
 <section class="section" id="scanner">
 <div class="section-tag" data-lang="en">Label Scanning Tool</div><div class="section-tag lang-hidden" data-lang="tl">Tool para sa Label Scanning</div><div class="section-tag lang-hidden" data-lang="ceb">Label Scanning Tool</div><div class="section-tag lang-hidden" data-lang="kap">Label Scanning Tool</div>
 <h2 data-lang="en">Scan a Nutrition Label</h2><h2 class="lang-hidden" data-lang="tl">Mag-scan ng Nutrition Label</h2><h2 class="lang-hidden" data-lang="ceb">Pag-scan sa Nutrition Label</h2><h2 class="lang-hidden" data-lang="kap">Mag-scan Nutrition Label</h2>
-<p data-lang="en">Take a photo or upload an image of any Nutrition Facts label. The scanner will extract the nutrient values and flag anything concerning for your CKD stage and comorbidities.</p>
+<p data-lang="en">Set whose targets you are using, then photograph the label or type its values. Check each number against the pack: anything the label does not list stays unknown, never zero.</p>
 <p class="lang-hidden" data-lang="tl">Kumuha ng litrato o mag-upload ng imahe ng kahit anong Nutrition Facts label. I-e-extract ng scanner ang mga halaga ng nutrients at ifa-flag ang kahit anong nakababahala para sa iyong CKD stage at mga comorbidities.</p>
 <p class="lang-hidden" data-lang="ceb">Pagkuha og litrato o pag-upload og imahe sa bisan unsang Nutrition Facts label. Ang scanner mag-extract sa nutrient values ug mag-flag sa bisan unsa nga makapabalaka para sa imong CKD stage ug mga comorbidities.</p>
 <p class="lang-hidden" data-lang="kap">Kunan mung litrato o mag-upload kang larawan ning maski sanu mang Nutrition Facts label. I-extract ning scanner deng halaga da ring nutrients at i-flag na ing maski nanu mang makabahala para king CKD stage at comorbidities mu.</p>
-
-<div class="clinical-note">
-  <div class="clinical-note-icon">🩺</div>
-  <div class="clinical-note-body">
-    <h4>A note from Dr. Rivero</h4>
-    <p>During clinic consultations, patients almost always hand me a list — sometimes a shopping bag — of foods they've been eating or plan to buy, asking one by one: <em>"Doc, pwede ba ito?"</em> This tool was built for exactly that moment. Set the patient's CKD stage and any other conditions below, scan the label, and get an instant structured answer — so we can spend consultation time on what matters most.</p>
-  </div>
-</div>
-
-<div class="analyzer-card">
-<div class="analyzer-header">
-<h3 data-lang="en">Nutrition Label Scanner</h3><h3 class="lang-hidden" data-lang="tl">Nutrition Label Scanner</h3><h3 class="lang-hidden" data-lang="ceb">Nutrition Label Scanner</h3><h3 class="lang-hidden" data-lang="kap">Nutrition Label Scanner</h3>
-<p data-lang="en">Powered by Tesseract OCR · CKD-adjusted safety flags</p><p class="lang-hidden" data-lang="tl">Pinapagana ng Tesseract OCR · CKD-adjusted safety flags</p><p class="lang-hidden" data-lang="ceb">Gipadagan sa Tesseract OCR · CKD-adjusted safety flags</p><p class="lang-hidden" data-lang="kap">Powered by Tesseract OCR · CKD-adjusted safety flags</p>
-</div>
-<div class="analyzer-body">
-
-<!-- Stage selector -->
-<div style="margin-bottom:6px;">
-<span class="ingredient-label" data-lang="en">Your CKD Stage (for safety flags)</span>
-<span class="ingredient-label lang-hidden" data-lang="tl">Ang iyong CKD Stage (para sa safety flags)</span>
-<span class="ingredient-label lang-hidden" data-lang="ceb">Imong CKD Stage (para sa safety flags)</span>
-<span class="ingredient-label lang-hidden" data-lang="kap">Ing CKD Stage mu (para king safety flags)</span>
-</div>
-<div class="stage-row" id="stage-row">
-<button class="stage-btn active" data-stage="none" onclick="setStage('none',this)" data-lang="en">No CKD / General</button><button class="stage-btn" data-stage="1" onclick="setStage('1',this)">Stage 1-2</button>
-<button class="stage-btn" data-stage="3a" onclick="setStage('3a',this)">Stage 3a</button>
-<button class="stage-btn" data-stage="3b" onclick="setStage('3b',this)">Stage 3b</button>
-<button class="stage-btn" data-stage="4" onclick="setStage('4',this)">Stage 4</button>
-<button class="stage-btn" data-stage="5" onclick="setStage('5',this)">Stage 5</button>
-<button class="stage-btn" data-stage="HD" onclick="setStage('HD',this)">Hemodialysis</button>
-<button class="stage-btn" data-stage="PD" onclick="setStage('PD',this)">Peritoneal Dialysis</button>
-</div>
-
-<!-- Comorbidity toggles -->
-<div class="comorbidity-label-row" data-lang="en">Other Conditions (select all that apply — flags adjust automatically)</div>
-<div class="comorbidity-label-row lang-hidden" data-lang="tl">Iba pang Kondisyon (piliin lahat ng naaangkop — awtomatikong mag-a-adjust ang mga flags)</div>
-<div class="comorbidity-label-row lang-hidden" data-lang="ceb">Ubang mga Kondisyon (pilia tanan nga magamit — awtomatiko nga mag-adjust ang mga flags)</div>
-<div class="comorbidity-label-row lang-hidden" data-lang="kap">Aliwa pang Kondisyon (pilien la ring lahat a naaangkop — awtomatiko yang mag-a-adjust da ring flags)</div>
-<div class="comorbidity-row" id="comorbidity-row">
-  <button class="comorbid-btn" data-key="dm" onclick="toggleComorbidity('dm',this)">🩸 Diabetes / DM</button>
-  <button class="comorbid-btn" data-key="htn" onclick="toggleComorbidity('htn',this)">💉 Hypertension</button>
-  <button class="comorbid-btn" data-key="gout" onclick="toggleComorbidity('gout',this)">🦶 Gout / Hyperuricemia</button>
-  <button class="comorbid-btn" data-key="dyslipidemia" onclick="toggleComorbidity('dyslipidemia',this)">🫀 Dyslipidemia</button>
-  <button class="comorbid-btn" data-key="cvd" onclick="toggleComorbidity('cvd',this)">❤️ Heart Disease / CVD</button>
-  <button class="comorbid-btn" data-key="obesity" onclick="toggleComorbidity('obesity',this)">⚖️ Obesity / Overweight</button>
-</div>
-
-<!-- Image input -->
-<span class="ingredient-label" data-lang="en">Upload or capture a Nutrition Facts label</span>
-<span class="ingredient-label lang-hidden" data-lang="tl">Mag-upload o kumuha ng litrato ng Nutrition Facts label</span>
-<span class="ingredient-label lang-hidden" data-lang="ceb">Pag-upload o pagkuha og litrato sa Nutrition Facts label</span>
-<span class="ingredient-label lang-hidden" data-lang="kap">Mag-upload o kunan mung litrato ing Nutrition Facts label</span>
-
-<div class="drop-zone" id="drop-zone">
-<div class="drop-zone-icon">📷</div>
-<div class="drop-zone-text" data-lang="en">Drag and drop a label image here</div>
-<div class="drop-zone-text lang-hidden" data-lang="tl">I-drag at i-drop ang imahe ng label dito</div>
-<div class="drop-zone-text lang-hidden" data-lang="ceb">I-drag ug i-drop ang imahe sa label dinhi</div>
-<div class="drop-zone-text lang-hidden" data-lang="kap">I-drag at i-drop ing larawan ning label keni</div>
-<div class="drop-zone-sub" data-lang="en">or use the buttons below</div>
-<div class="drop-zone-sub lang-hidden" data-lang="tl">o gamitin ang mga button sa ibaba</div>
-<div class="drop-zone-sub lang-hidden" data-lang="ceb">o gamita ang mga button sa ubos</div>
-<div class="drop-zone-sub lang-hidden" data-lang="kap">o gamitan mu ring buttons king lalam</div>
-<div class="drop-zone-btns">
-<label class="primary"><input type="file" accept="image/*" capture="environment" id="camera-input"/> Take Photo</label>
-<label class="secondary"><input type="file" accept="image/*" id="upload-input"/> Upload Image</label>
-</div>
-</div>
-
-<!-- Preview -->
-<div class="preview-wrap" id="preview-wrap">
-<img style="width:100%;height:auto;max-width:600px;display:block;margin:0 auto 0 auto;" fetchpriority="high" loading="eager" id="preview-img" alt="Label preview" src=""/>
-<div class="preview-actions">
-<button class="preview-clear" onclick="clearImage()" data-lang="en">Remove image</button>
-</div>
-</div>
-
-<canvas id="preprocess-canvas" style="display:none;"></canvas>
-
-<button class="analyze-btn" id="scan-btn" onclick="scanLabel()" disabled>
-<div class="spinner" id="spinner"></div>
-Scan Label</button>
-
-<!-- Progress -->
-<div class="progress-wrap" id="progress-wrap">
-<div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-<div class="progress-text" id="progress-text" data-lang="en">Initializing OCR...</div><div class="progress-text lang-hidden" data-lang="tl">Nagsisimula ng OCR...</div><div class="progress-text lang-hidden" data-lang="ceb">Nagsugod ang OCR...</div><div class="progress-text lang-hidden" data-lang="kap">Nagsisimula ning OCR...</div>
-</div>
-
-<div class="api-error" id="api-error"></div>
-
-<!-- Extracted fields -->
-<div class="extracted-fields" id="extracted-fields">
-<div class="ef-header" data-lang="en">Extracted Nutrient Values</div><div class="ef-header lang-hidden" data-lang="tl">Na-extract na Nutrient Values</div><div class="ef-header lang-hidden" data-lang="ceb">Na-extract nga Nutrient Values</div><div class="ef-header lang-hidden" data-lang="kap">Na-extract a Nutrient Values</div>
-<div class="ef-sub" data-lang="en">Review and correct any OCR errors before assessing</div><div class="ef-sub lang-hidden" data-lang="tl">Suriin at itama ang mga OCR errors bago mag-assess</div><div class="ef-sub lang-hidden" data-lang="ceb">Tan-awa ug tul-ira ang mga OCR errors sa dili pa mag-assess</div><div class="ef-sub lang-hidden" data-lang="kap">I-review at itumpak la ring OCR errors bayu mag-assess</div>
-<div class="ef-grid">
-<div class="ef-field full"><label>Serving Size</label><input type="text" id="ef-serving" placeholder="e.g. 1 cup (240g)"/></div>
-<div class="ef-field"><label>Calories</label><input type="number" id="ef-cal" placeholder="0"/></div>
-<div class="ef-field"><label>Total Fat (g)</label><input type="number" id="ef-fat" step="0.1" placeholder="0"/></div>
-<div class="ef-field"><label>Saturated Fat (g)</label><input type="number" id="ef-satfat" step="0.1" placeholder="0"/></div>
-<div class="ef-field"><label>Trans Fat (g)</label><input type="number" id="ef-transfat" step="0.1" placeholder="0"/></div>
-<div class="ef-field"><label>Cholesterol (mg)</label><input type="number" id="ef-chol" placeholder="0"/></div>
-<div class="ef-field"><label>Sodium (mg)</label><input type="number" id="ef-sodium" placeholder="0"/></div>
-<div class="ef-field"><label>Total Carbs (g)</label><input type="number" id="ef-carbs" placeholder="0"/></div>
-<div class="ef-field"><label>Dietary Fiber (g)</label><input type="number" id="ef-fiber" step="0.1" placeholder="0"/></div>
-<div class="ef-field"><label>Sugars (g)</label><input type="number" id="ef-sugars" step="0.1" placeholder="0"/></div>
-<div class="ef-field"><label>Protein (g)</label><input type="number" id="ef-protein" step="0.1" placeholder="0"/></div>
-<div class="ef-field"><label>Potassium (mg)</label><input type="number" id="ef-potassium" placeholder="0"/></div>
-<div class="ef-field"><label>Phosphorus (mg)</label><input type="number" id="ef-phosphorus" placeholder="0"/></div>
-<div class="ef-field"><label>Calcium (mg)</label><input type="number" id="ef-calcium" placeholder="0"/></div>
-<div class="ef-field"><label>Iron (mg)</label><input type="number" id="ef-iron" step="0.1" placeholder="0"/></div>
-</div>
-<button class="reassess-btn" onclick="runAssessment()" data-lang="en">Re-assess CKD Safety</button>
-</div>
-
-<!-- ═══ RESULTS ═══ -->
-<div id="results-wrap">
-<div class="results-grid">
-<!-- SCORE GAUGE -->
-<div>
-<div class="score-wrap">
-<div class="score-gauge" id="score-gauge">
-<svg width="120" height="120" viewBox="0 0 120 120">
-<circle class="bg" cx="60" cy="60" r="52"/>
-<circle class="fill" id="score-arc" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
-</svg>
-<div class="score-num" id="score-num">--</div>
-</div>
-<div class="score-label" data-lang="en">CKD Safety Score</div>
-<div class="score-label lang-hidden" data-lang="tl">CKD Safety Score</div>
-<div class="score-label lang-hidden" data-lang="ceb">CKD Safety Score</div>
-<div class="score-label lang-hidden" data-lang="kap">CKD Safety Score</div>
-</div>
-</div>
-<!-- CKD FLAGS -->
-<div class="ckd-flags">
-<div class="flags-header" id="flags-header">CKD Safety Assessment</div>
-<div class="flags-sub" id="flags-sub" data-lang="en">Per serving</div><div class="flags-sub lang-hidden" data-lang="tl">Bawat serving</div><div class="flags-sub lang-hidden" data-lang="ceb">Matag serving</div><div class="flags-sub lang-hidden" data-lang="kap">Bawat serving</div>
-<div id="flags-list"></div>
-</div>
-</div>
-
-<!-- ALTERNATIVES -->
-<div id="alt-wrap"></div>
-
-</div><!-- /results-wrap -->
-</div><!-- /analyzer-body -->
-</div><!-- /analyzer-card -->
-
-<div class="disclaimer" data-lang="en"><strong>Educational tool only.</strong> OCR accuracy depends on image quality, label formatting, and lighting conditions. Extracted values may contain errors — always verify the numbers before relying on the assessment. Consult your nephrologist and renal dietitian before making dietary changes. Not a substitute for professional medical or dietary advice.</div>
-<div class="disclaimer lang-hidden" data-lang="tl"><strong>Pang-edukasyon lamang.</strong> Ang katumpakan ng OCR ay depende sa kalidad ng imahe, format ng label, at kondisyon ng ilaw. Ang mga na-extract na halaga ay maaaring may mga error — palaging i-verify ang mga numero bago umasa sa assessment. Kumonsulta sa iyong nephrologist at renal dietitian bago gumawa ng mga pagbabago sa pagkain. Hindi ito pamalit sa propesyonal na medikal o dietary advice.</div>
-<div class="disclaimer lang-hidden" data-lang="ceb"><strong>Alang ra sa pagtuon.</strong> Ang katukma sa OCR nagdepende sa kalidad sa imahe, format sa label, ug kahimtang sa suga. Ang na-extract nga mga kantidad mahimong may mga sayop — kanunay i-verify ang mga numero sa dili pa magsalig sa assessment. Pakigsulti sa imong nephrologist ug renal dietitian sa dili pa maghimo og mga pagbag-o sa pagkaon. Dili ni kapuli sa propesyonal nga medical o dietary advice.</div>
-<div class="disclaimer lang-hidden" data-lang="kap"><strong>Para king edukasyon mu.</strong> Ing katumpakan ning OCR depende ya king kalidad ning larawan, format ning label, at kondisyon ning sulu. Deng na-extract a halaga malyari rang maki error — pasibayu yang i-verify la ring numero bayu mu paniwalan ing assessment. Makipagsalita ka king nephrologist at renal dietitian mu bayu ka gumawang pagbabago king pamangan mu. Ali ya ini kapalit ning propesyonal a medikal o dietary advice.</div>
+<div id="cn-label" class="cn-tool" aria-live="polite"><noscript><p class="cn-note">The scanner needs JavaScript. It runs on this device; photos are never uploaded.</p></noscript></div>
 </section>
 
 <!-- ═══════════ HOW IT WORKS ═══════════ -->
@@ -2636,7 +2504,6 @@ Scan Label</button>
 </svg>
 </button>
 
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 // ── THEME / LANG ──────────────────────────────────────────────────────
 const DK='wgmr-dark',DSK='wgmr-desktop',GLK='wgmr-lang';
@@ -2669,539 +2536,6 @@ function setGuideLang(lang){
   var lang=localStorage.getItem(GLK)||'en';if(lang!=='en')setGuideLang(lang);
 })();
 
-// ── STAGE ─────────────────────────────────────────────────────────────
-var selectedStage = 'none';
-var selectedComorbidities = [];
-
-function toggleComorbidity(key, el){
-  var idx = selectedComorbidities.indexOf(key);
-  if(idx === -1){ selectedComorbidities.push(key); el.classList.add('active'); }
-  else { selectedComorbidities.splice(idx,1); el.classList.remove('active'); }
-  if(document.getElementById('results-wrap').classList.contains('show')) runAssessment();
-}
-function setStage(s, el){
-  selectedStage = s;
-  document.querySelectorAll('.stage-btn').forEach(function(b){b.classList.remove('active');});
-  el.classList.add('active');
-  // If results are visible, re-run assessment with new stage
-  if(document.getElementById('results-wrap').classList.contains('show')){
-    runAssessment();
-  }
-}
-
-// ── CKD LIMITS ────────────────────────────────────────────────────────
-var CKD_LIMITS = {
-  'none': { na: 2300, k: null,  p: 1200 },
-  '1':    { na: 2300, k: null,  p: 1200 },
-  '3a':   { na: 2300, k: 3000, p: 1000 },
-  '3b':   { na: 2300, k: 2700, p: 1000 },
-  '4':    { na: 2300, k: 2400, p: 900 },
-  '5':    { na: 2300, k: 2000, p: 900 },
-  'HD':   { na: 2000, k: 2000, p: 900 },
-  'PD':   { na: 2000, k: 2250, p: 900 }
-};
-
-// ── ALTERNATIVES ──────────────────────────────────────────────────────
-var ALTERNATIVES = {
-  sodium: {
-    flag: 'High sodium',
-    suggestions: [
-      'Choose "no salt added" or "low sodium" versions of this product',
-      'Season with herbs, garlic, calamansi, or pepper instead of salt',
-      'Rinse canned foods under running water before eating to reduce sodium by 30-40%',
-      'Compare brands — sodium can vary 2-3x between similar products'
-    ]
-  },
-  potassium: {
-    flag: 'High potassium',
-    suggestions: [
-      'Switch to lower-potassium alternatives (apple vs banana, cabbage vs kamote tops)',
-      'Leach vegetables before cooking — soak in water 2+ hours, boil in fresh water, drain',
-      'Choose canned fruits (drained) over fresh — canning reduces potassium by ~50%',
-      'Limit portion size rather than avoiding the food entirely'
-    ]
-  },
-  phosphorus: {
-    flag: 'High phosphorus',
-    suggestions: [
-      'Avoid items with phosphate additives in the ingredient list (E338-E452)',
-      'Choose fresh over processed — processed foods contain added inorganic phosphorus',
-      'Take your phosphate binder with this food if prescribed by your doctor',
-      'Choose white rice/bread over whole grain — lower in phosphorus'
-    ]
-  }
-};
-
-// ── IMAGE HANDLING ────────────────────────────────────────────────────
-var currentImageData = null;
-var dropZone = document.getElementById('drop-zone');
-var previewWrap = document.getElementById('preview-wrap');
-var previewImg = document.getElementById('preview-img');
-var scanBtn = document.getElementById('scan-btn');
-var cameraInput = document.getElementById('camera-input');
-var uploadInput = document.getElementById('upload-input');
-
-function handleFile(file){
-  if(!file || !file.type.startsWith('image/')) return;
-  var reader = new FileReader();
-  reader.onload = function(e){
-    currentImageData = e.target.result;
-    previewImg.src = currentImageData;
-    previewWrap.classList.add('show');
-    dropZone.style.display = 'none';
-    scanBtn.disabled = false;
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearImage(){
-  currentImageData = null;
-  previewImg.src = '';
-  previewWrap.classList.remove('show');
-  dropZone.style.display = '';
-  scanBtn.disabled = true;
-  cameraInput.value = '';
-  uploadInput.value = '';
-  document.getElementById('extracted-fields').classList.remove('show');
-  document.getElementById('results-wrap').classList.remove('show');
-}
-
-cameraInput.addEventListener('change', function(e){ if(e.target.files[0]) handleFile(e.target.files[0]); });
-uploadInput.addEventListener('change', function(e){ if(e.target.files[0]) handleFile(e.target.files[0]); });
-
-// Drag and drop
-dropZone.addEventListener('dragover', function(e){ e.preventDefault(); dropZone.classList.add('dragover'); });
-dropZone.addEventListener('dragleave', function(){ dropZone.classList.remove('dragover'); });
-dropZone.addEventListener('drop', function(e){
-  e.preventDefault();
-  dropZone.classList.remove('dragover');
-  if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-});
-
-// ── IMAGE PREPROCESSING ──────────────────────────────────────────────
-function preprocessImage(img){
-  var canvas = document.getElementById('preprocess-canvas');
-  var ctx = canvas.getContext('2d');
-  canvas.width = img.naturalWidth;
-  canvas.height = img.naturalHeight;
-  ctx.drawImage(img, 0, 0);
-  var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  var data = imageData.data;
-  for(var i = 0; i < data.length; i += 4){
-    var gray = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
-    gray = gray < 128 ? gray * 0.7 : 128 + (gray - 128) * 1.5;
-    gray = Math.max(0, Math.min(255, gray));
-    data[i] = data[i+1] = data[i+2] = gray;
-  }
-  ctx.putImageData(imageData, 0, 0);
-  return canvas.toDataURL('image/png');
-}
-
-// ── NUTRIENT EXTRACTION ──────────────────────────────────────────────
-function extractNutrients(text){
-  // Match "<name> [(unit)] <number>" for BOTH common label layouts:
-  //  • Classic US Nutrition Facts — unit AFTER the value: "Sodium 154mg"
-  //  • Tabular AU/PH/EU labels — unit in the row header BEFORE the columns:
-  //    "Sodium (mg)  154  514"  (first number = the per-serving column)
-  // The optional unit token between the name and the value lets the same
-  // pattern capture the first number in either layout.
-  var find = function(names, unit){
-    var u = unit === 'g'   ? '(?:\\(?\\s*g\\s*\\)?)?'
-          : unit === 'mg'  ? '(?:\\(?\\s*m?g\\s*\\)?)?'
-          : unit === 'cal' ? '(?:\\(?\\s*k?(?:cal|j)\\s*\\)?)?'
-          : '';
-    for(var i = 0; i < names.length; i++){
-      var re = new RegExp(names[i] + '\\s*' + u + '\\s*[:\\s]*(\\d[\\d,]*\\.?\\d*)', 'i');
-      var m = text.match(re);
-      if(m) return parseFloat(m[1].replace(/,/g, ''));
-    }
-    return null;
-  };
-  return {
-    serving_size: (text.match(/serving\s*size[:\s]*([^\n]+)/i) || [])[1]?.trim() || '',
-    calories: find(['calories', 'energy'], 'cal'),
-    total_fat: find(['total\\s*fat'], 'g'),
-    sat_fat: find(['saturated\\s*fat', 'sat\\.?\\s*fat'], 'g'),
-    trans_fat: find(['trans\\s*fat'], 'g'),
-    cholesterol: find(['cholesterol'], 'mg'),
-    sodium: find(['sodium'], 'mg'),
-    total_carbs: find(['total\\s*carb(?:ohydrate)?s?', 'carb(?:ohydrate)?s?'], 'g'),
-    fiber: find(['(?:dietary\\s*)?fib(?:er|re)'], 'g'),
-    sugars: find(['(?:total\\s*)?sugars?'], 'g'),
-    protein: find(['protein'], 'g'),
-    potassium: find(['potassium'], 'mg'),
-    phosphorus: find(['phosphor(?:us|ous)'], 'mg'),
-    calcium: find(['calcium'], 'mg'),
-    iron: find(['iron'], 'mg')
-  };
-}
-
-// ── POPULATE FIELDS ──────────────────────────────────────────────────
-function populateFields(n){
-  document.getElementById('ef-serving').value = n.serving_size || '';
-  document.getElementById('ef-cal').value = n.calories || '';
-  document.getElementById('ef-fat').value = n.total_fat || '';
-  document.getElementById('ef-satfat').value = n.sat_fat || '';
-  document.getElementById('ef-transfat').value = n.trans_fat || '';
-  document.getElementById('ef-chol').value = n.cholesterol || '';
-  document.getElementById('ef-sodium').value = n.sodium || '';
-  document.getElementById('ef-carbs').value = n.total_carbs || '';
-  document.getElementById('ef-fiber').value = n.fiber || '';
-  document.getElementById('ef-sugars').value = n.sugars || '';
-  document.getElementById('ef-protein').value = n.protein || '';
-  document.getElementById('ef-potassium').value = n.potassium || '';
-  document.getElementById('ef-phosphorus').value = n.phosphorus || '';
-  document.getElementById('ef-calcium').value = n.calcium || '';
-  document.getElementById('ef-iron').value = n.iron || '';
-}
-
-function readFields(){
-  return {
-    sodium: parseFloat(document.getElementById('ef-sodium').value) || 0,
-    potassium: parseFloat(document.getElementById('ef-potassium').value) || 0,
-    phosphorus: parseFloat(document.getElementById('ef-phosphorus').value) || 0,
-    protein: parseFloat(document.getElementById('ef-protein').value) || 0,
-    calories: parseFloat(document.getElementById('ef-cal').value) || 0,
-    total_fat: parseFloat(document.getElementById('ef-fat').value) || 0,
-    sat_fat: parseFloat(document.getElementById('ef-satfat').value) || 0,
-    trans_fat: parseFloat(document.getElementById('ef-transfat').value) || 0,
-    cholesterol: parseFloat(document.getElementById('ef-chol').value) || 0,
-    total_carbs: parseFloat(document.getElementById('ef-carbs').value) || 0,
-    fiber: parseFloat(document.getElementById('ef-fiber').value) || 0,
-    sugars: parseFloat(document.getElementById('ef-sugars').value) || 0,
-    calcium: parseFloat(document.getElementById('ef-calcium').value) || 0,
-    iron: parseFloat(document.getElementById('ef-iron').value) || 0
-  };
-}
-
-// ── SCORE CALCULATION ────────────────────────────────────────────────
-function calculateScore(nutrients, stage){
-  var lim = CKD_LIMITS[stage] || CKD_LIMITS['none'];
-  var score = 100;
-  // Sodium (30% weight)
-  var naMax = lim.na / 6;
-  var na = nutrients.sodium || 0;
-  if(na > naMax) score -= Math.min(30, ((na - naMax) / naMax) * 30);
-  // Potassium (25% weight)
-  if(lim.k){
-    var kMax = lim.k / 6;
-    var k = nutrients.potassium || 0;
-    if(k > kMax) score -= Math.min(25, ((k - kMax) / kMax) * 25);
-  }
-  // Phosphorus (25% weight)
-  var pMax = lim.p / 6;
-  var p = nutrients.phosphorus || 0;
-  if(p > pMax) score -= Math.min(25, ((p - pMax) / pMax) * 25);
-  // Protein (20% weight) — for pre-dialysis high protein is bad, for dialysis low is bad
-  var prot = nutrients.protein || 0;
-  if(stage === 'HD' || stage === 'PD'){
-    // No protein penalty for dialysis — they need high protein
-  } else if(['3b','4','5'].indexOf(stage) !== -1){
-    if(prot > 15) score -= Math.min(20, ((prot - 15) / 15) * 20);
-  }
-  return Math.max(0, Math.round(score));
-}
-
-// ── BUILD FLAGS ──────────────────────────────────────────────────────
-function buildFlags(nutrients, stage){
-  var lim = CKD_LIMITS[stage] || CKD_LIMITS['none'];
-  var flags = [];
-  var stageLabels = {none:'General',1:'Stage 1-2','3a':'Stage 3a','3b':'Stage 3b',4:'Stage 4',5:'Stage 5',HD:'Hemodialysis',PD:'Peritoneal Dialysis'};
-  var stageName = stageLabels[stage] || 'General';
-
-  // Sodium
-  var naThresh = lim.na / 6;
-  var na = nutrients.sodium || 0;
-  if(na > naThresh * 1.5){
-    flags.push({cls:'danger',icon:'🚨',title:'High Sodium — '+Math.round(na)+' mg',body:'Exceeds safe per-item threshold for '+stageName+'. This single food item uses more than 25% of your daily sodium allowance. '+(stage==='HD'||stage==='PD'?'Excess sodium directly worsens fluid retention and inter-dialytic weight gain.':'High sodium accelerates CKD progression and raises blood pressure.'),values:'This item: '+Math.round(na)+' mg · Threshold: <'+Math.round(naThresh)+' mg',nutrient:'sodium'});
-  } else if(na > naThresh){
-    flags.push({cls:'warn',icon:'⚠️',title:'Sodium Elevated — '+Math.round(na)+' mg',body:'Approaching the per-item sodium threshold for '+stageName+'. Consider a lower-sodium alternative or reduce your portion size.',values:'This item: '+Math.round(na)+' mg · Threshold: <'+Math.round(naThresh)+' mg',nutrient:'sodium'});
-  } else {
-    flags.push({cls:'ok',icon:'✓',title:'Sodium OK — '+Math.round(na)+' mg',body:'Within safe limits for '+stageName+'.',values:Math.round(na)+' mg of '+Math.round(naThresh)+' mg threshold'});
-  }
-
-  // Potassium
-  if(lim.k){
-    var kThresh = lim.k / 6;
-    var k = nutrients.potassium || 0;
-    if(k > kThresh * 1.5){
-      flags.push({cls:'danger',icon:'🚨',title:'High Potassium — '+Math.round(k)+' mg',body:'Exceeds safe per-item threshold for '+stageName+'. Hyperkalemia risk (serum K >5.5 mmol/L). '+(stage==='HD'?'Potassium accumulates between dialysis sessions — particularly dangerous before your next treatment.':'Monitor serum potassium closely with your nephrologist.'),values:'This item: '+Math.round(k)+' mg · Threshold: <'+Math.round(kThresh)+' mg',nutrient:'potassium'});
-    } else if(k > kThresh){
-      flags.push({cls:'warn',icon:'⚠️',title:'Potassium Elevated — '+Math.round(k)+' mg',body:'Approaching potassium threshold for '+stageName+'. Consider a lower-potassium alternative.',values:'This item: '+Math.round(k)+' mg · Threshold: <'+Math.round(kThresh)+' mg',nutrient:'potassium'});
-    } else {
-      flags.push({cls:'ok',icon:'✓',title:'Potassium OK — '+Math.round(k)+' mg',body:'Within safe limits for '+stageName+'.',values:Math.round(k)+' mg of '+Math.round(kThresh)+' mg threshold'});
-    }
-  } else {
-    flags.push({cls:'info',icon:'ℹ',title:'Potassium — '+Math.round(nutrients.potassium||0)+' mg',body:'No potassium restriction needed at '+stageName+'. Monitor if labs show elevated serum K.',values:''});
-  }
-
-  // Phosphorus
-  var pThresh = lim.p / 6;
-  var phos = nutrients.phosphorus || 0;
-  if(phos > pThresh * 1.5){
-    flags.push({cls:'danger',icon:'🚨',title:'High Phosphorus — '+Math.round(phos)+' mg',body:'Exceeds safe per-item threshold for '+stageName+'. Elevated phosphorus drives vascular calcification and cardiovascular risk. '+(stage==='HD'||stage==='PD'?'Take your phosphate binder with this food as prescribed.':'Discuss phosphate binders with your nephrologist.'),values:'This item: '+Math.round(phos)+' mg · Threshold: <'+Math.round(pThresh)+' mg',nutrient:'phosphorus'});
-  } else if(phos > pThresh){
-    flags.push({cls:'warn',icon:'⚠️',title:'Phosphorus Elevated — '+Math.round(phos)+' mg',body:'Approaching phosphorus threshold for '+stageName+'. Check the ingredient list for phosphate additives (E338-E452) — actual phosphorus burden may be higher.',values:'This item: '+Math.round(phos)+' mg · Threshold: <'+Math.round(pThresh)+' mg',nutrient:'phosphorus'});
-  } else {
-    flags.push({cls:'ok',icon:'✓',title:'Phosphorus OK — '+Math.round(phos)+' mg',body:'Within safe limits for '+stageName+'. Still take phosphate binder with meals if prescribed.',values:Math.round(phos)+' mg of '+Math.round(pThresh)+' mg threshold'});
-  }
-
-  // Protein note
-  var prot = nutrients.protein || 0;
-  if(stage === 'HD' || stage === 'PD'){
-    if(prot < 5){
-      flags.push({cls:'info',icon:'ℹ',title:'Low Protein — '+prot.toFixed(1)+' g',body:'Dialysis patients need 1.0-1.5 g/kg/day. This food is low in protein — pair it with a high biological value protein source (egg white, lean chicken, tilapia).',values:''});
-    }
-  } else if(['3b','4','5'].indexOf(stage) !== -1){
-    if(prot > 20){
-      flags.push({cls:'warn',icon:'⚠️',title:'High Protein — '+prot.toFixed(1)+' g per serving',body:'Pre-dialysis CKD patients are advised to moderate protein (0.6-0.8 g/kg/day). This food is relatively high in protein for a single item. Consider a smaller portion.',values:''});
-    }
-  }
-
-  // ── COMORBIDITY FLAGS ────────────────────────────────────────────────
-  var combos = arguments[2] || [];
-  var sugars = nutrients.sugars || 0;
-  var carbs  = nutrients.total_carbs || 0;
-  var satFat = nutrients.sat_fat || 0;
-  var transFat = nutrients.trans_fat || 0;
-  var chol   = nutrients.cholesterol || 0;
-  var cals   = nutrients.calories || 0;
-  var naVal  = nutrients.sodium || 0;
-
-  if(combos.indexOf('dm') !== -1){
-    if(sugars > 12){
-      flags.push({cls:'danger',icon:'🩸',title:'DM — Very High Added Sugars — '+sugars.toFixed(1)+' g',body:'Added sugars cause rapid postprandial glucose spikes. Limit to <6 g per serving for diabetes. This item contains '+sugars.toFixed(1)+' g — significantly above target.',values:'Threshold: <6 g/serving · This item: '+sugars.toFixed(1)+' g',nutrient:'sugars'});
-    } else if(sugars > 6){
-      flags.push({cls:'warn',icon:'🩸',title:'DM — Elevated Sugars — '+sugars.toFixed(1)+' g',body:'Above the per-serving sugar target for diabetes. Choose a lower-sugar version or reduce portion size.',values:'Threshold: <6 g/serving · This item: '+sugars.toFixed(1)+' g',nutrient:'sugars'});
-    } else {
-      flags.push({cls:'ok',icon:'🩸',title:'DM — Sugars Acceptable — '+sugars.toFixed(1)+' g',body:'Within per-serving sugar target for diabetes management.',values:''});
-    }
-    if(carbs > 60){
-      flags.push({cls:'warn',icon:'🩸',title:'DM — High Total Carbs — '+carbs.toFixed(0)+' g',body:'Per-meal carbohydrate limit for most diabetic patients is 45–60 g. This single item provides '+carbs.toFixed(0)+' g — leaves little room for the rest of the meal.',values:'Recommended per meal: 45–60 g · This item: '+carbs.toFixed(0)+' g'});
-    }
-    if(satFat > 4){
-      flags.push({cls:'warn',icon:'🩸',title:'DM — Elevated Saturated Fat — '+satFat.toFixed(1)+' g',body:'Saturated fat worsens insulin resistance and cardiovascular risk, which is already elevated in diabetes. Aim for <4 g/serving.',values:'Threshold: <4 g/serving · This item: '+satFat.toFixed(1)+' g'});
-    }
-  }
-
-  if(combos.indexOf('htn') !== -1){
-    // Stricter sodium for HTN (AHA target 1500mg/day → ~500mg/meal)
-    var htnNaWarn = 500, htnNaDanger = 750;
-    if(naVal > htnNaDanger){
-      flags.push({cls:'danger',icon:'💉',title:'HTN — Very High Sodium — '+Math.round(naVal)+' mg',body:'AHA recommends ≤1500 mg/day for hypertension. This item alone contains '+Math.round(naVal)+' mg — more than half a day\'s allowance. Excess sodium raises blood pressure directly.',values:'HTN threshold: <500 mg/serving · This item: '+Math.round(naVal)+' mg',nutrient:'sodium'});
-    } else if(naVal > htnNaWarn){
-      flags.push({cls:'warn',icon:'💉',title:'HTN — Sodium Elevated — '+Math.round(naVal)+' mg',body:'Above the per-meal sodium target for hypertension. Consider a low-sodium alternative.',values:'HTN threshold: <500 mg/serving · This item: '+Math.round(naVal)+' mg',nutrient:'sodium'});
-    } else {
-      flags.push({cls:'ok',icon:'💉',title:'HTN — Sodium Acceptable — '+Math.round(naVal)+' mg',body:'Within per-serving sodium target for hypertension management.',values:''});
-    }
-  }
-
-  if(combos.indexOf('gout') !== -1){
-    // Fructose (via sugars) is the #1 dietary driver of gout; high animal protein = purines
-    if(sugars > 10){
-      flags.push({cls:'danger',icon:'🦶',title:'Gout — High Sugar / Fructose Risk — '+sugars.toFixed(1)+' g',body:'Fructose is the primary dietary driver of hyperuricemia and gout flares. Sugars on the label include fructose from sweeteners (HFCS, fruit juice concentrate). Limit sugar-sweetened products strictly.',values:'Target: <5 g/serving · This item: '+sugars.toFixed(1)+' g',nutrient:'sugars'});
-    } else if(sugars > 5){
-      flags.push({cls:'warn',icon:'🦶',title:'Gout — Moderate Sugar / Fructose — '+sugars.toFixed(1)+' g',body:'Moderate fructose content. Check the ingredient list for high-fructose corn syrup or fruit juice concentrate.',values:'Target: <5 g/serving · This item: '+sugars.toFixed(1)+' g',nutrient:'sugars'});
-    }
-    if(prot > 20){
-      flags.push({cls:'warn',icon:'🦶',title:'Gout — High Animal Protein / Purine Risk — '+prot.toFixed(1)+' g',body:'High-protein animal foods (organ meats, shellfish, red meat) are high in purines that convert to uric acid. If this is an animal-protein source, limit to one moderate serving per meal.',values:'This item: '+prot.toFixed(1)+' g protein'});
-    }
-    if(sugars <= 5 && prot <= 20){
-      flags.push({cls:'ok',icon:'🦶',title:'Gout — Low Fructose & Purine Risk',body:'Sugar and protein content are within acceptable limits for gout management.',values:''});
-    }
-  }
-
-  if(combos.indexOf('dyslipidemia') !== -1){
-    if(transFat > 0){
-      flags.push({cls:'danger',icon:'<img src="../images/heart.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'Dyslipidemia — Trans Fat Detected — '+transFat.toFixed(1)+' g',body:'There is NO safe level of trans fat. Trans fats raise LDL, lower HDL, and dramatically increase cardiovascular risk. Avoid this product entirely if trans fat >0 g.',values:'Target: 0 g · This item: '+transFat.toFixed(1)+' g',nutrient:'trans_fat'});
-    }
-    if(satFat > 5){
-      flags.push({cls:'danger',icon:'<img src="../images/heart.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'Dyslipidemia — High Saturated Fat — '+satFat.toFixed(1)+' g',body:'Saturated fat raises LDL-C directly. AHA limit is 13 g/day; this item alone provides '+satFat.toFixed(1)+' g. Choose a lower-fat version or reduce portion.',values:'Threshold: <5 g/serving · This item: '+satFat.toFixed(1)+' g',nutrient:'sat_fat'});
-    } else if(satFat > 3){
-      flags.push({cls:'warn',icon:'<img src="../images/heart.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'Dyslipidemia — Elevated Saturated Fat — '+satFat.toFixed(1)+' g',body:'Approaching saturated fat limit for lipid management. Consider lower-fat alternatives.',values:'Threshold: <3 g/serving · This item: '+satFat.toFixed(1)+' g',nutrient:'sat_fat'});
-    } else if(transFat === 0){
-      flags.push({cls:'ok',icon:'<img src="../images/heart.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'Dyslipidemia — Fats Acceptable',body:'Saturated fat and trans fat are within limits for lipid management.',values:''});
-    }
-    if(chol > 100){
-      flags.push({cls:'warn',icon:'<img src="../images/heart.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'Dyslipidemia — High Dietary Cholesterol — '+Math.round(chol)+' mg',body:'Limit dietary cholesterol to <200–300 mg/day. This item alone contains '+Math.round(chol)+' mg.',values:'Daily limit: 200–300 mg · This item: '+Math.round(chol)+' mg'});
-    }
-  }
-
-  if(combos.indexOf('cvd') !== -1){
-    if(transFat > 0){
-      flags.push({cls:'danger',icon:'<img src="../images/heart.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'CVD — Trans Fat — '+transFat.toFixed(1)+' g',body:'Trans fat directly promotes plaque formation and cardiovascular events. Eliminate completely from diet with established CVD.',values:'Target: 0 g · This item: '+transFat.toFixed(1)+' g'});
-    }
-    if(satFat > 4){
-      flags.push({cls:'warn',icon:'<img src="../images/heart.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'CVD — Elevated Saturated Fat — '+satFat.toFixed(1)+' g',body:'For secondary CVD prevention, keep saturated fat <7% of calories. This item is high for a single serving.',values:'Threshold: <4 g/serving · This item: '+satFat.toFixed(1)+' g'});
-    }
-    if(naVal > 600){
-      flags.push({cls:'warn',icon:'<img src="../images/heart.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'CVD — Sodium Elevated — '+Math.round(naVal)+' mg',body:'High sodium worsens hypertension and cardiac workload. For CVD, aim for <1500–2000 mg/day total.',values:'Threshold: <600 mg/serving · This item: '+Math.round(naVal)+' mg'});
-    }
-    if(transFat === 0 && satFat <= 4 && naVal <= 600){
-      flags.push({cls:'ok',icon:'<img src="../images/heart.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'CVD — Heart-Safe Profile',body:'Sodium, saturated fat, and trans fat are within cardiovascular-safe limits for this serving.',values:''});
-    }
-  }
-
-  if(combos.indexOf('obesity') !== -1){
-    if(cals > 400){
-      flags.push({cls:'warn',icon:'<img src="../images/metabolism.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'Obesity — High Calorie Density — '+Math.round(cals)+' kcal',body:'A single serving provides '+Math.round(cals)+' kcal. For weight management, keep individual food items under 300–400 kcal/serving. Consider a smaller portion or lower-calorie alternative.',values:'Threshold: <400 kcal/serving · This item: '+Math.round(cals)+' kcal'});
-    }
-    if(sugars > 8){
-      flags.push({cls:'warn',icon:'<img src="../images/metabolism.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'Obesity — High Added Sugars — '+sugars.toFixed(1)+' g',body:'Added sugars contribute excess calories without satiety, promoting weight gain and insulin resistance.',values:'Threshold: <8 g/serving · This item: '+sugars.toFixed(1)+' g'});
-    }
-    if(satFat > 4){
-      flags.push({cls:'warn',icon:'<img src="../images/metabolism.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'Obesity — Elevated Saturated Fat — '+satFat.toFixed(1)+' g',body:'Saturated fat is calorie-dense (9 kcal/g) and promotes adiposity and metabolic syndrome.',values:'Threshold: <4 g/serving · This item: '+satFat.toFixed(1)+' g'});
-    }
-    if(cals <= 400 && sugars <= 8 && satFat <= 4){
-      flags.push({cls:'ok',icon:'<img src="../images/metabolism.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px;">',title:'Obesity — Calorie & Fat Profile Acceptable',body:'Calories, added sugars, and saturated fat are within limits for weight management at this serving size.',values:''});
-    }
-  }
-
-  return flags;
-}
-
-// ── SCORE GAUGE ──────────────────────────────────────────────────────
-function updateGauge(score){
-  var arc = document.getElementById('score-arc');
-  var num = document.getElementById('score-num');
-  var circumference = 2 * Math.PI * 52; // ~326.73
-  var offset = circumference - (score / 100) * circumference;
-  arc.style.strokeDashoffset = offset;
-  var color;
-  if(score >= 70) color = 'var(--green)';
-  else if(score >= 40) color = 'var(--amber)';
-  else color = 'var(--red)';
-  arc.style.stroke = color;
-  num.textContent = score;
-  num.style.color = color;
-}
-
-// ── RUN ASSESSMENT ───────────────────────────────────────────────────
-function runAssessment(){
-  var nutrients = readFields();
-  var score = calculateScore(nutrients, selectedStage);
-  var flags = buildFlags(nutrients, selectedStage, selectedComorbidities);
-  var stageLabels = {none:'General Population','1':'CKD Stage 1-2','3a':'CKD Stage 3a','3b':'CKD Stage 3b','4':'CKD Stage 4','5':'CKD Stage 5','HD':'Hemodialysis','PD':'Peritoneal Dialysis'};
-  var comorbidLabels = {dm:'DM',htn:'HTN',gout:'Gout',dyslipidemia:'Dyslipidemia',cvd:'CVD',obesity:'Obesity'};
-
-  // Update gauge
-  updateGauge(score);
-
-  // Update flags header with active conditions
-  var condStr = selectedComorbidities.map(function(k){ return comorbidLabels[k]||k; }).join(' · ');
-  document.getElementById('flags-header').textContent = 'Safety Assessment — ' + (stageLabels[selectedStage] || 'General');
-  document.getElementById('flags-sub').textContent = condStr ? 'Per serving · Also flagged: ' + condStr : 'Per serving of scanned product';
-  document.getElementById('flags-list').innerHTML = flags.map(function(f){
-    return '<div class="flag-row flag-'+f.cls+'">'+
-      '<div class="flag-icon">'+f.icon+'</div>'+
-      '<div class="flag-body">'+
-        '<h4>'+f.title+'</h4>'+
-        '<p>'+f.body+'</p>'+
-        (f.values ? '<div class="flag-values">'+f.values+'</div>' : '')+
-      '</div>'+
-    '</div>';
-  }).join('');
-
-  // Alternatives panel
-  var flaggedNutrients = flags.filter(function(f){ return f.nutrient && (f.cls === 'danger' || f.cls === 'warn'); });
-  var altHtml = '';
-  if(flaggedNutrients.length > 0){
-    var items = flaggedNutrients.map(function(f){
-      var alt = ALTERNATIVES[f.nutrient];
-      if(!alt) return '';
-      return '<div class="alt-item"><h5>'+alt.flag+'</h5><ul>'+
-        alt.suggestions.map(function(s){ return '<li>'+s+'</li>'; }).join('')+
-      '</ul></div>';
-    }).join('');
-    if(items){
-      altHtml = '<div class="alt-panel"><h4>Suggestions to Reduce Risk</h4>'+items+'</div>';
-    }
-  }
-  document.getElementById('alt-wrap').innerHTML = altHtml;
-
-  // Show results
-  document.getElementById('results-wrap').classList.add('show');
-  document.getElementById('results-wrap').scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-// ── SCAN LABEL ───────────────────────────────────────────────────────
-async function scanLabel(){
-  if(!currentImageData) return;
-
-  var btn = document.getElementById('scan-btn');
-  var spinner = document.getElementById('spinner');
-  var btnText = document.getElementById('btn-text');
-  var progressWrap = document.getElementById('progress-wrap');
-  var progressFill = document.getElementById('progress-fill');
-  var progressText = document.getElementById('progress-text');
-  var errorEl = document.getElementById('api-error');
-
-  errorEl.classList.remove('show');
-  btn.disabled = true;
-  spinner.classList.add('show');
-  btnText.textContent = 'Scanning...';
-  progressWrap.classList.add('show');
-  progressFill.style.width = '0%';
-  progressText.textContent = 'Loading OCR engine...';
-
-  try {
-    // Preprocess image
-    var tempImg = new Image();
-    await new Promise(function(resolve, reject){
-      tempImg.onload = resolve;
-      tempImg.onerror = reject;
-      tempImg.src = currentImageData;
-    });
-    var processedSrc = preprocessImage(tempImg);
-
-    progressText.textContent = 'Initializing Tesseract OCR...';
-    progressFill.style.width = '10%';
-
-    var result = await Tesseract.recognize(processedSrc, 'eng', {
-      logger: function(m){
-        if(m.status === 'recognizing text'){
-          var pct = Math.round(10 + m.progress * 80);
-          progressFill.style.width = pct + '%';
-          progressText.textContent = 'Reading label... ' + Math.round(m.progress * 100) + '%';
-        } else if(m.status === 'loading language traineddata'){
-          progressFill.style.width = '5%';
-          progressText.textContent = 'Loading language data...';
-        } else if(m.status === 'initializing api'){
-          progressFill.style.width = '8%';
-          progressText.textContent = 'Initializing OCR...';
-        }
-      }
-    });
-
-    progressFill.style.width = '95%';
-    progressText.textContent = 'Extracting nutrients...';
-
-    var ocrText = result.data.text;
-    if(!ocrText || ocrText.trim().length < 10){
-      throw new Error('Could not read any text from the image. Please try a clearer photo with better lighting.');
-    }
-
-    var nutrients = extractNutrients(ocrText);
-    populateFields(nutrients);
-
-    progressFill.style.width = '100%';
-    progressText.textContent = 'Done — review values below';
-
-    document.getElementById('extracted-fields').classList.add('show');
-
-    // Auto-run assessment
-    runAssessment();
-
-  } catch(e){
-    errorEl.textContent = 'Scan failed: ' + e.message + '. Please try a clearer photo.';
-    errorEl.classList.add('show');
-  } finally {
-    btn.disabled = false;
-    spinner.classList.remove('show');
-    btnText.textContent = 'Scan Label';
-    setTimeout(function(){ progressWrap.classList.remove('show'); }, 3000);
-  }
-}
 </script>
 
 <button class="scroll-top-btn" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top">
@@ -3211,6 +2545,9 @@ async function scanLabel(){
   </svg>
 </button>
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.classList.toggle('visible',window.scrollY>300);},{passive:true});})();</script>
+<script src="/assets/ckd-nutrition-core.js?v=1" defer></script>
+<script src="/assets/ckd-nutrition-ui.js?v=1" defer></script>
+<script src="/assets/ckd-label.js?v=1" defer></script>
 <script src="../assets/symptom-widget.62e7577fca.js" defer></script>
 <script src="../assets/image-lightbox.js" defer></script>
 <!-- Floating dark + desktop toggles (relocated from the lang-bar strip) -->

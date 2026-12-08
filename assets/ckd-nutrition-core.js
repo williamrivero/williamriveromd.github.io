@@ -1,0 +1,489 @@
+/* CKD nutrition core: shared engine for the Nutrition Prescription Calculator,
+   the CKD Recipe Nutrition Analyzer and the CKD Nutrition Label Scanner.
+   Edit THIS file (no build step). Tests: node tests/ckd_nutrition_core.test.cjs
+
+   Rules this engine keeps (William, Dec 8 2026: "make sure the engines are tight"):
+   - A value that is not known is null, never 0. Sums carry an "unknown" list so the
+     page can say "at least N mg" instead of a false total.
+   - Food matching is on whole words; the longest matching alias wins; an
+     ingredient that matches nothing is reported, never silently given a profile.
+   - Targets come from KDIGO 2024 (CKD), KDOQI 2020 (nutrition) and KDIGO 2021 (BP),
+     with the source printed beside each number. Protein for CKD 3-5 not on dialysis:
+     clinician-selected strategy, default 0.8 g/kg (William chose this, Dec 8 2026).
+*/
+(function (root) {
+  'use strict';
+
+  // ───────────────────────── Profile and targets ─────────────────────────
+  var STAGES = {
+    g1:  { label: 'CKD G1–G2',  dialysis: false, ckd: true,  late: false },
+    g3a: { label: 'CKD G3a',    dialysis: false, ckd: true,  late: true  },
+    g3b: { label: 'CKD G3b',    dialysis: false, ckd: true,  late: true  },
+    g4:  { label: 'CKD G4',     dialysis: false, ckd: true,  late: true  },
+    g5:  { label: 'CKD G5 (not on dialysis)', dialysis: false, ckd: true, late: true },
+    hd:  { label: 'Hemodialysis', dialysis: true, ckd: true, late: true, hd: true },
+    pd:  { label: 'Peritoneal dialysis', dialysis: true, ckd: true, late: true, pd: true },
+    tx:  { label: 'Kidney transplant', dialysis: false, ckd: true, late: false, tx: true },
+    none:{ label: 'No CKD', dialysis: false, ckd: false, late: false }
+  };
+
+  // Protein strategies for CKD G3-G5 not on dialysis (g/kg/day).
+  var PROTEIN = {
+    kdigo:  { lo: 0.8,  hi: 0.8,  label: 'Standard 0.8 g/kg/day', src: 'KDIGO 2024 (avoid >1.3 g/kg/day if at risk of progression)' },
+    lpd:    { lo: 0.55, hi: 0.6,  label: 'Low-protein diet 0.55–0.6 g/kg/day', src: 'KDOQI 2020, metabolically stable, under dietitian supervision' },
+    vlpd:   { lo: 0.28, hi: 0.43, label: 'Very low-protein diet 0.28–0.43 g/kg/day + ketoanalogues', src: 'KDOQI 2020, with ketoacid/amino acid analogues, close supervision' },
+    dm:     { lo: 0.6,  hi: 0.8,  label: 'Diabetes 0.6–0.8 g/kg/day', src: 'KDOQI 2020, CKD G3–G5 with diabetes' }
+  };
+
+  function num(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : null;
+  }
+
+  // Body weight used for per-kg targets. KDOQI 2020 leaves the choice to judgment;
+  // we use actual weight at BMI 18.5–30 and adjusted weight (IBW + 0.4 × excess) above 30.
+  function weightBasis(p) {
+    var wt = num(p.weight), ht = num(p.height);
+    if (!wt) return { kg: null, note: 'Weight not given' };
+    if (!ht) return { kg: wt, note: 'Actual weight (height not given)' };
+    var bmi = wt / Math.pow(ht / 100, 2);
+    var inches = ht / 2.54;
+    var ibw = (p.sex === 'F' ? 45.5 : 50) + 2.3 * (inches - 60);
+    if (bmi > 30 && ibw > 0) {
+      var adj = ibw + 0.4 * (wt - ibw);
+      return { kg: Math.round(adj * 10) / 10, bmi: bmi, note: 'Adjusted body weight (BMI ' + bmi.toFixed(1) + ')' };
+    }
+    return { kg: wt, bmi: bmi, note: (p.stage === 'hd' || p.stage === 'pd' ? 'Dry weight' : 'Actual weight') + ' (BMI ' + bmi.toFixed(1) + ')' };
+  }
+
+  /* targets(profile) → daily targets with sources.
+     profile: {stage, weight, height, sex, age, diabetes, proteinStrategy,
+               serumK, serumP, urineOutput (mL/day), edema} */
+  function targets(p) {
+    p = p || {};
+    var st = STAGES[p.stage] || STAGES.none;
+    var wb = weightBasis(p);
+    var kg = wb.kg;
+    var t = { stage: p.stage || 'none', stageLabel: st.label, weightBasis: wb, notes: [] };
+
+    // Energy: KDOQI 2020 25–35 kcal/kg/day by age, sex, activity, body composition.
+    t.energy = kg ? { lo: Math.round(kg * 25), hi: Math.round(kg * 35), unit: 'kcal/day', src: 'KDOQI 2020: 25–35 kcal/kg/day' } : null;
+
+    // Protein
+    var pr;
+    if (st.dialysis) {
+      pr = { lo: 1.0, hi: 1.2, label: '1.0–1.2 g/kg/day', src: 'KDOQI 2020, hemodialysis and peritoneal dialysis' };
+    } else if (st.late && p.stage !== 'g1') {
+      var key = p.proteinStrategy && PROTEIN[p.proteinStrategy] ? p.proteinStrategy : 'kdigo';
+      pr = PROTEIN[key];
+      t.proteinStrategy = key;
+    } else if (st.ckd) {
+      pr = { lo: 0.8, hi: 0.8, label: '0.8 g/kg/day', src: 'KDIGO 2024 (avoid >1.3 g/kg/day)' };
+    } else {
+      pr = { lo: 0.8, hi: 0.8, label: '0.8 g/kg/day', src: 'Adult RDA' };
+    }
+    t.protein = kg ? { lo: Math.round(kg * pr.lo), hi: Math.round(kg * pr.hi), perKg: pr, unit: 'g/day', src: pr.src } : { lo: null, hi: null, perKg: pr, unit: 'g/day', src: pr.src };
+
+    // Sodium: KDIGO 2024 and KDIGO 2021 BP: <2 g/day; KDOQI 2020: <2.3 g/day.
+    t.sodium = st.ckd
+      ? { max: 2000, unit: 'mg/day', src: 'KDIGO 2024: <2 g/day (KDOQI 2020: <2.3 g/day)' }
+      : { max: 2300, unit: 'mg/day', src: 'Adult upper limit' };
+
+    // Potassium: KDOQI 2020: adjust intake to keep serum K in the normal range. No fixed mg.
+    var k = num(p.serumK);
+    if (k !== null && k >= 5.5) {
+      t.potassium = { max: 2000, restrict: true, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L: restrict. 2,000 mg/day is a common starting point; KDOQI 2020 sets no fixed number' };
+    } else if (k !== null && k > 5.0) {
+      t.potassium = { max: 2500, restrict: true, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L: moderate restriction (starting point 2,000–3,000 mg/day)' };
+    } else if (k !== null) {
+      t.potassium = { max: null, restrict: false, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L is normal: no restriction needed (KDOQI 2020)' };
+    } else if (st.hd) {
+      t.potassium = { max: 2500, restrict: true, assumed: true, unit: 'mg/day', src: 'Hemodialysis, no serum K entered: 2,000–3,000 mg/day starting point; adjust to serum K' };
+    } else if (p.hyperkalemia) {
+      t.potassium = { max: 2000, restrict: true, unit: 'mg/day', src: 'Recurrent hyperkalemia: restrict (starting point 2,000 mg/day)' };
+    } else {
+      t.potassium = { max: null, restrict: false, assumed: true, unit: 'mg/day',
+        src: st.pd ? 'Peritoneal dialysis: low potassium is common; restrict only if serum K is high' : 'No serum K entered: restrict only if serum K is high (KDOQI 2020)' };
+    }
+
+    // Phosphorus: KDOQI 2020: adjust intake to keep serum P normal; prefer natural foods.
+    var ph = num(p.serumP);
+    if (ph !== null && ph > 4.5) {
+      t.phosphorus = { max: 1000, restrict: true, unit: 'mg/day', src: 'Serum P ' + ph + ' mg/dL is high: restrict (800–1,000 mg/day starting point); avoid phosphate additives' };
+    } else if (ph !== null) {
+      t.phosphorus = { max: null, restrict: false, unit: 'mg/day', src: 'Serum P ' + ph + ' mg/dL is normal: no restriction needed; still limit phosphate additives' };
+    } else if (st.dialysis || p.stage === 'g4' || p.stage === 'g5') {
+      t.phosphorus = { max: 1000, restrict: true, assumed: true, unit: 'mg/day', src: 'No serum P entered: 800–1,000 mg/day starting point; adjust to serum P (KDOQI 2020)' };
+    } else {
+      t.phosphorus = { max: null, restrict: false, assumed: true, unit: 'mg/day', src: 'No restriction unless serum P is high (KDOQI 2020)' };
+    }
+
+    // Calcium: KDOQI 2020: total 800–1,000 mg/day incl. binders, CKD G3–G4 not on active vitamin D.
+    t.calcium = (p.stage === 'g3a' || p.stage === 'g3b' || p.stage === 'g4')
+      ? { lo: 800, hi: 1000, unit: 'mg/day total (food + binders + supplements)', src: 'KDOQI 2020, CKD G3–G4 not taking active vitamin D' }
+      : { lo: null, hi: null, unit: 'mg/day', src: st.dialysis ? 'Individualize with serum calcium and binder dose' : 'Adult RDA 1,000–1,200 mg/day' };
+
+    // Fluid
+    var uo = num(p.urineOutput);
+    if (st.hd) {
+      t.fluid = { max: 500 + (uo || 0), unit: 'mL/day', assumed: uo === null, src: '500 mL + daily urine output' + (uo === null ? ' (urine output not entered, counted as 0)' : '') };
+    } else if (st.pd) {
+      t.fluid = { max: null, unit: 'mL/day', src: 'Set by the PD team from ultrafiltration and urine output' };
+    } else {
+      t.fluid = { max: null, unit: 'mL/day', src: p.edema ? 'Edema: restrict as advised by your doctor' : 'No routine restriction' };
+    }
+    return t;
+  }
+
+  // Per-meal share of the day: 3 meals + 1 snack → each meal 30 %.
+  var MEAL_SHARE = 0.3;
+  function mealBudget(t, share) {
+    share = share || MEAL_SHARE;
+    var b = { share: share };
+    b.sodium = t.sodium && t.sodium.max ? t.sodium.max * share : null;
+    b.potassium = t.potassium && t.potassium.restrict ? t.potassium.max * share : null;
+    b.phosphorus = t.phosphorus && t.phosphorus.restrict ? t.phosphorus.max * share : null;
+    b.proteinHi = t.protein && t.protein.hi ? t.protein.hi * share : null;
+    b.proteinLo = t.protein && t.protein.lo ? t.protein.lo * share : null;
+    b.fluid = t.fluid && t.fluid.max ? t.fluid.max * share : null;
+    b.energyLo = t.energy ? t.energy.lo * share : null;
+    b.energyHi = t.energy ? t.energy.hi * share : null;
+    return b;
+  }
+
+  // level: 'ok' ≤100 % of budget, 'caution' ≤150 %, 'high' >150 %, 'unknown', 'info' (no budget).
+  function rate(value, budget, isMin) {
+    if (value === null || value === undefined) return { level: 'unknown', pct: null };
+    if (!budget) return { level: 'info', pct: null };
+    var pct = value / budget * 100;
+    if (isMin) return { level: pct >= 100 ? 'ok' : (pct >= 60 ? 'caution' : 'low'), pct: pct };
+    return { level: pct <= 100 ? 'ok' : (pct <= 150 ? 'caution' : 'high'), pct: pct };
+  }
+
+  // ───────────────────────── Profile storage ─────────────────────────
+  var KEY = 'rcm-ckd-nutri-profile';
+  function saveProfile(p) {
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, at: Date.now(), p: p })); return true; } catch (e) { return false; }
+  }
+  function loadProfile() {
+    try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); return o && o.p ? o : null; } catch (e) { return null; }
+  }
+  function clearProfile() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+  // ───────────────────────── Ingredient parsing ─────────────────────────
+  var FRAC = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875 };
+  var MASS = { g: 1, gm: 1, gms: 1, gr: 1, gram: 1, grams: 1, gramo: 1, kg: 1000, kgs: 1000, kilo: 1000, kilos: 1000, kilogram: 1000, kilograms: 1000,
+    mg: 0.001, oz: 28.35, ounce: 28.35, ounces: 28.35, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6 };
+  var VOL = { ml: 1, mls: 1, milliliter: 1, milliliters: 1, cc: 1, l: 1000, liter: 1000, liters: 1000, litro: 1000,
+    cup: 240, cups: 240, tasa: 240, c: 240, tbsp: 15, tbs: 15, tbsps: 15, tablespoon: 15, tablespoons: 15, kutsara: 15, t: 15,
+    tsp: 5, tsps: 5, teaspoon: 5, teaspoons: 5, kutsarita: 5 };
+  // Count words → portion key on the food record.
+  var COUNT = { piece: 'pc', pieces: 'pc', pc: 'pc', pcs: 'pc', piraso: 'pc', whole: 'pc', buo: 'pc', head: 'head', heads: 'head',
+    clove: 'clove', cloves: 'clove', butil: 'clove', thumb: 'thumb', thumbs: 'thumb', stalk: 'stalk', stalks: 'stalk', tangkay: 'stalk',
+    bunch: 'bunch', bunches: 'bunch', tali: 'bunch', can: 'can', cans: 'can', lata: 'can', tin: 'can', sachet: 'pack', sachets: 'pack',
+    pack: 'pack', packs: 'pack', packet: 'pack', packets: 'pack', pouch: 'pack', cube: 'cube', cubes: 'cube', slice: 'slice', slices: 'slice',
+    fillet: 'pc', fillets: 'pc', link: 'pc', links: 'pc', leaf: 'leaf', leaves: 'leaf', sprig: 'leaf', sprigs: 'leaf',
+    pinch: 'pinch', dash: 'pinch', kurot: 'pinch' };
+  var SIZE = { small: 0.7, maliit: 0.7, medium: 1, katamtaman: 1, large: 1.35, malaki: 1.35, big: 1.35, jumbo: 1.6 };
+
+  function words(s) {
+    return String(s).toLowerCase()
+      .replace(/[’']/g, '')
+      .replace(/[^a-z0-9ñ]+/g, ' ')
+      .trim().split(' ').filter(Boolean);
+  }
+
+  function parseQty(s) {
+    s = s.trim().replace(/^[-–•*·]\s*/, '');
+    s = s.replace(/(\d)([½¼¾⅓⅔⅛⅜⅝⅞])/g, '$1 $2');
+    s = s.replace(/^(\d+(?:[.,]\d+)?)\s*([a-zA-Z])/, '$1 $2');
+    var m;
+    if ((m = s.match(/^(\d+)\s+(\d+)\/(\d+)\s*(.*)$/))) return { q: +m[1] + +m[2] / +m[3], rest: m[4] };
+    if ((m = s.match(/^(\d+)\/(\d+)\s*(.*)$/))) return { q: +m[1] / +m[2], rest: m[3] };
+    if ((m = s.match(/^(\d+(?:[.,]\d+)?)\s*(?:-|–|to)\s*(\d+(?:[.,]\d+)?)\s*(.*)$/))) return { q: (+m[1].replace(',', '.') + +m[2].replace(',', '.')) / 2, rest: m[3], range: true };
+    if ((m = s.match(/^(\d+)\s+([½¼¾⅓⅔⅛⅜⅝⅞])\s*(.*)$/))) return { q: +m[1] + FRAC[m[2]], rest: m[3] };
+    if ((m = s.match(/^([½¼¾⅓⅔⅛⅜⅝⅞])\s*(.*)$/))) return { q: FRAC[m[1]], rest: m[2] };
+    if ((m = s.match(/^(\d{1,3}(?:,\d{3})+(?![\d.])|\d+(?:[.,]\d+)?)\s*(.*)$/))) return { q: /^\d{1,3}(?:,\d{3})+$/.test(m[1]) ? +m[1].replace(/,/g, '') : +m[1].replace(',', '.'), rest: m[2] };
+    if ((m = s.match(/^(a|an|isang|isa)\s+(.*)$/i))) return { q: 1, rest: m[2] };
+    if ((m = s.match(/^(half|kalahati)\s+(?:a\s+|of\s+)?(.*)$/i))) return { q: 0.5, rest: m[2] };
+    return { q: null, rest: s };
+  }
+
+  var ALIAS_INDEX = null;
+  function buildIndex(foods) {
+    var idx = [];
+    foods.forEach(function (f) {
+      [f.name].concat(f.aliases || []).forEach(function (a) {
+        var w = words(a);
+        if (w.length) idx.push({ w: w, food: f, len: w.join(' ').length });
+      });
+    });
+    idx.sort(function (a, b) { return b.w.length - a.w.length || b.len - a.len; });
+    return idx;
+  }
+
+  function stem(w) { // plural → singular for matching only
+    if (w.length > 4 && /ies$/.test(w)) return w.slice(0, -3) + 'y';
+    if (w.length > 4 && /(ches|shes|oes|ses)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+
+  // Find the best alias as a contiguous whole-word run inside the ingredient text.
+  function matchFood(text, foods) {
+    if (!ALIAS_INDEX || ALIAS_INDEX.foods !== foods) { ALIAS_INDEX = buildIndex(foods); ALIAS_INDEX.foods = foods; }
+    var tw = words(text).map(stem);
+    var best = null;
+    for (var i = 0; i < ALIAS_INDEX.length; i++) {
+      var e = ALIAS_INDEX[i];
+      if (best && (e.w.length < best.w.length)) break; // index sorted by word count
+      var aw = e.w.map(stem);
+      for (var j = 0; j + aw.length <= tw.length; j++) {
+        var ok = true;
+        for (var k = 0; k < aw.length; k++) if (tw[j + k] !== aw[k]) { ok = false; break; }
+        if (ok) {
+          if (!best || e.w.length > best.w.length || (e.w.length === best.w.length && j < best.pos)) best = { w: e.w, food: e.food, pos: j };
+          break;
+        }
+      }
+    }
+    return best ? best.food : null;
+  }
+
+  var NOISE = /\b(to taste|optional|for garnish|garnish|as needed|kung gusto)\b/i;
+
+  /* parseLine(line, foods) → {raw, qty, unit, grams, food, flags[], ml, edible}
+     grams = edible grams eaten from the recipe (before dividing by servings). */
+  function parseLine(line, foods) {
+    var raw = line.trim();
+    var out = { raw: raw, qty: null, unit: null, grams: null, food: null, flags: [], ml: null };
+    if (!raw) return null;
+    var toTaste = /to taste|as needed|kung gusto|pinch|dash|kurot/i.test(raw);
+    var body = raw.replace(/\([^)]*\)/g, function (m) { return ' ' + m.slice(1, -1) + ' '; });
+    var pq = parseQty(body);
+    var tokens = words(pq.rest);
+    var size = 1, unit = null, i = 0;
+    while (i < tokens.length && i < 3) {
+      var t = tokens[i];
+      if (SIZE[t] !== undefined && unit === null) { size = SIZE[t]; i++; continue; }
+      if (unit === null && (MASS[t] !== undefined || VOL[t] !== undefined || COUNT[t] !== undefined)) {
+        // "t" and "c" alone are units only right after a number
+        if ((t === 't' || t === 'c') && pq.q === null) break;
+        unit = t; i++; continue;
+      }
+      if (t === 'of' || t === 'ng' || t === 'na') { i++; continue; }
+      break;
+    }
+    var name = tokens.slice(i).join(' ');
+    var food = matchFood(name || pq.rest, foods);
+    out.qty = pq.q; out.unit = unit; out.name = name;
+    if (!food) { out.flags.push('unmatched'); return out; }
+    out.food = food;
+    var q = pq.q;
+    if (q === null) {
+      if (toTaste || unit === 'pinch') { q = 1; if (!unit) unit = 'pinch'; out.flags.push('assumed-amount'); }
+      else { q = 1; out.flags.push('assumed-one'); }
+    }
+    if (pq.range) out.flags.push('range-midpoint');
+    var g = null, ml = null;
+    var por = food.portions || {};
+    if (unit && MASS[unit] !== undefined) {
+      g = q * MASS[unit];
+    } else if (unit && VOL[unit] !== undefined) {
+      ml = q * VOL[unit];
+      var vk = VOL[unit] === 240 ? 'cup' : VOL[unit] === 15 ? 'tbsp' : VOL[unit] === 5 ? 'tsp' : null;
+      if (vk && por[vk]) g = q * por[vk];
+      else if (food.density) g = ml * food.density;
+      else if (por.cup) g = ml / 240 * por.cup;
+      else { g = ml; out.flags.push('volume-as-water'); }
+    } else if (unit && COUNT[unit]) {
+      var key = COUNT[unit];
+      if (key === 'pinch') g = q * (por.pinch || 0.4);
+      else if (por[key]) g = q * por[key] * (key === 'pc' ? size : 1);
+      else if (key === 'cube' && por.pc) g = q * por.pc;
+      else if (por.pc) { g = q * por.pc * size; out.flags.push('portion-guess'); }
+      else { out.flags.push('no-portion'); }
+    } else {
+      if (unit === 'pinch' || (toTaste && pq.q === null)) g = q * (por.pinch || por.tsp * 0.25 || 0.5);
+      else if (por.pc) g = q * por.pc * size;
+      else { out.flags.push('no-portion'); }
+    }
+    // Edible portion: bone-in meat and whole fish
+    var edible = 1;
+    // Cut-up chicken, wings, pata, bulalo and shellfish are bought with bone or shell; whole fish counted by the piece too.
+    if (g !== null && food.bone && !/\b(boneless|fillets?|filleted|walang buto|deboned|meat only|shelled|peeled|flaked|laman)\b/i.test(raw) &&
+        (/\b(bone[- ]?in|with bones?|may buto|whole|buo|buong)\b/i.test(raw) || food.boneDefault || (food.boneCount && COUNT[unit]))) { edible = food.bone; out.flags.push('edible-portion'); }
+    if (g !== null && food.infuse) { edible *= food.infuse; out.flags.push('infusion'); }
+    out.grams = g === null ? null : g * edible;
+    out.ml = food.liquid ? (ml !== null ? ml : (g !== null ? g / (food.density || 1) : null)) : null;
+    if (toTaste) out.flags.push('to-taste');
+    return out;
+  }
+
+  var NUTRIENTS = ['kcal', 'protein', 'fat', 'carb', 'sodium', 'potassium', 'phosphorus'];
+
+  // Nutrients for one parsed line (whole recipe amounts). Unknown → null.
+  function lineNutrients(l, opts) {
+    var r = {};
+    NUTRIENTS.forEach(function (n) { r[n] = null; });
+    if (!l || !l.food || l.grams === null) return r;
+    var f = l.food, fac = l.grams / 100;
+    NUTRIENTS.forEach(function (n) {
+      var v = f.per100 ? f.per100[n] : null;
+      r[n] = (v === null || v === undefined) ? null : v * fac;
+    });
+    if (opts && opts.leach && f.leach && r.potassium !== null) r.potassium *= (1 - f.leach);
+    return r;
+  }
+
+  /* analyzeRecipe(text, servings, foods, opts) → per-serving totals + lines.
+     totals[n] = sum of known values; unknown[n] = names of lines with no value. */
+  function analyzeRecipe(text, servings, foods, opts) {
+    opts = opts || {};
+    servings = Math.max(1, Math.round(num(servings) || 1));
+    var lines = String(text || '').split(/\r?\n|;/).map(function (s) { return s.trim(); }).filter(function (s) { return s && !/^(ingredients?|sangkap|mga sangkap)\s*:?$/i.test(s); });
+    var parsed = lines.map(function (l, i) {
+      var p = parseLine(l, foods);
+      if (p && opts.overrides && opts.overrides[i]) {
+        var o = opts.overrides[i];
+        if (o.foodId) { var f = foods.filter(function (x) { return x.id === o.foodId; })[0]; if (f) { p.food = f; p.flags = p.flags.filter(function (x) { return x !== 'unmatched'; }); if (p.grams === null) p.grams = o.grams || null; } }
+        if (o.grams !== undefined && o.grams !== null) { p.grams = o.grams; p.flags.push('edited'); }
+        if (o.skip) p.skip = true;
+      }
+      return p;
+    }).filter(Boolean);
+    var tot = {}, unknown = {};
+    NUTRIENTS.forEach(function (n) { tot[n] = 0; unknown[n] = []; });
+    var fluid = 0, fluidUnknown = false, additive = false, unmatched = [];
+    parsed.forEach(function (p) {
+      p.nut = lineNutrients(p, opts);
+      if (p.skip) return;
+      if (!p.food) { unmatched.push(p.raw); NUTRIENTS.forEach(function (n) { unknown[n].push(p.raw); }); return; }
+      if (p.grams === null) { NUTRIENTS.forEach(function (n) { unknown[n].push(p.raw); }); }
+      NUTRIENTS.forEach(function (n) {
+        if (p.nut[n] === null) { if (p.grams !== null) unknown[n].push(p.raw); }
+        else tot[n] += p.nut[n];
+      });
+      if (p.food.liquid) { if (p.ml !== null) fluid += p.ml; else fluidUnknown = true; }
+      if (p.food.additive) additive = true;
+    });
+    var per = {};
+    NUTRIENTS.forEach(function (n) { per[n] = tot[n] / servings; });
+    var sabaw = opts.sabawShare === undefined ? 1 : opts.sabawShare;
+    return {
+      servings: servings, lines: parsed, perServing: per, unknown: unknown, unmatched: unmatched,
+      fluidPerServing: fluid / servings * sabaw, fluidUnknown: fluidUnknown, hasAdditiveFoods: additive
+    };
+  }
+
+  // ───────────────────────── Label reading ─────────────────────────
+  // Additives a kidney patient should know about, matched on the ingredient list.
+  var ADDITIVES = [
+    // Phosphate additives: INS 338–343, 450–452, 542; absorbed 70–100 %.
+    { kind: 'phosphorus', re: /\b(phosphoric acid|(?:mono|di|tri|tetra)?(?:sodium|potassium|calcium|ammonium|magnesium|aluminum|aluminium)\s+(?:acid\s+)?(?:pyro|tripoly|poly|hexameta|meta|ortho)?phosphates?|(?:pyro|tripoly|poly|hexameta)phosphates?|phosphates?)\b/i, label: 'Phosphate additive' },
+    { kind: 'phosphorus', re: /\b(?:ins|e)\s?-?\s?(338|339|340|341|343|450|451|452|542)\b/i, label: 'Phosphate additive (INS code)' },
+    // Potassium additives
+    { kind: 'potassium', re: /\bpotassium chloride\b|\b(?:ins|e)\s?-?\s?508\b|\bkcl\b/i, label: 'Potassium chloride (salt substitute)' },
+    { kind: 'potassium', re: /\bpotassium (?:lactate|citrate|carbonate|bicarbonate|phosphate|hydroxide|acetate|glutamate)\b|\b(?:ins|e)\s?-?\s?(326|332|501|525|622)\b|\blye water\b|\bkansui\b/i, label: 'Potassium additive' },
+    // Sodium sources beyond salt
+    { kind: 'sodium', re: /\b(monosodium glutamate|msg|disodium (?:inosinate|guanylate|5[’']?-?ribonucleotides?)|sodium (?:benzoate|bicarbonate|nitrite|nitrate|erythorbate|ascorbate|carbonate|citrate|alginate|caseinate|propionate))\b|\b(?:ins|e)\s?-?\s?(621|627|631|635|211|500|250|251)\b/i, label: 'Added sodium compound' }
+  ];
+
+  function scanIngredients(text) {
+    var found = [];
+    if (!text) return found;
+    var t = String(text).replace(/\s+/g, ' ');
+    ADDITIVES.forEach(function (a) {
+      var re = new RegExp(a.re.source, 'gi'), m, seen = {};
+      while ((m = re.exec(t))) {
+        var k = m[0].toLowerCase();
+        if (seen[k]) continue; seen[k] = 1;
+        if (a.kind === 'phosphorus' && /\bpotassium phosphate\b/i.test(k)) { /* counted below too */ }
+        found.push({ kind: a.kind, text: m[0], label: a.label });
+      }
+    });
+    // potassium phosphate is both
+    if (/potassium\s+phosphate/i.test(t) && !found.some(function (f) { return f.kind === 'potassium' && /phosphate/i.test(f.text); }))
+      found.push({ kind: 'potassium', text: 'potassium phosphate', label: 'Potassium additive' });
+    return found;
+  }
+
+  // Parse a Nutrition Facts panel from OCR text.
+  // Returns values per serving where possible; null when not on the label.
+  // "1,380" is one thousand three hundred eighty; "2,5" (decimal comma) is 2.5
+  function labelNum(x) { return /^\d{1,3}(?:,\d{3})+$/.test(x) ? +x.replace(/,/g, '') : +x.replace(',', '.'); }
+  function parseLabel(text) {
+    var raw = String(text || '');
+    var t = raw.replace(/[|]/g, ' ').replace(/(\d)\s*[oO](?=\s*m?g\b)/g, '$10').replace(/\r/g, '')
+      // common OCR slips on labels: "55 q" for g, "mq" for mg, "kcai/kcaI/kcat" for kcal
+      .replace(/(\d)\s?q\b/g, '$1 g').replace(/(\d)\s?mq\b/gi, '$1 mg').replace(/\bkca[iIlt1]\b/g, 'kcal');
+    var res = { serving: null, servingG: null, servingsPerPack: null, per100: false, basis: 'serving',
+      kcal: null, protein: null, fat: null, carb: null, sugar: null, sodium: null, potassium: null, phosphorus: null, notes: [] };
+    var lower = t.toLowerCase();
+    var m;
+    if ((m = t.match(/serving\s*size[^\n\d]{0,20}([^\n]{0,40})/i))) {
+      res.serving = m[1].trim();
+      var g = m[1].match(/(\d+(?:[.,]\d+)?)\s*(g|ml)\b/i);
+      if (g) res.servingG = +g[1].replace(',', '.');
+    }
+    if ((m = t.match(/servings?\s*per\s*(?:container|pack|package|bottle|can)?\D{0,12}(?:about\s*)?(\d+(?:[.,]\d+)?)/i))) res.servingsPerPack = +m[1].replace(',', '.');
+    var hasServ = /per\s*serv/i.test(lower) || /amount\s*per\s*serving/i.test(lower) || res.servingG !== null;
+    var has100 = /per\s*100\s*(g|ml)/i.test(lower);
+    if (has100 && !hasServ) { res.per100 = true; res.basis = '100g'; }
+
+    function lineOf(nameRe) {
+      var lines = t.split('\n');
+      for (var i = 0; i < lines.length; i++) if (nameRe.test(lines[i])) return lines[i];
+      return null;
+    }
+    // first number after the nutrient name on its line; unit checked
+    function grab(nameRe, units) {
+      var L = lineOf(nameRe);
+      if (!L) return null;
+      var after = L.replace(nameRe, '\u0000').split('\u0000')[1] || '';
+      var re = /(<\s*)?(\d{1,3}(?:,\d{3})+(?![\d.])|\d+(?:[.,]\d+)?)\s*(kcal|kj|cal|mg|mcg|µg|g|%)?/gi, mm;
+      while ((mm = re.exec(after))) {
+        var unit = (mm[3] || '').toLowerCase();
+        var v = labelNum(mm[2]);
+        if (unit === '%') continue;
+        if (mm[1]) v = 0; // "<1 g" / "<5 mg" treated as trace
+        return { v: v, unit: unit, line: L };
+      }
+      return null;
+    }
+    // Energy: prefer kcal; convert kJ.
+    var en = null, kc = t.match(/(\d{1,3}(?:,\d{3})+|\d+(?:[.,]\d+)?)\s*kcal/i), kj = t.match(/(\d{1,3}(?:,\d{3})+|\d+(?:[.,]\d+)?)\s*kj/i);
+    var cal = grab(/\b(calories|energy|enerhiya)\b/i);
+    if (kc) en = labelNum(kc[1]);
+    else if (cal && cal.unit !== 'kj') en = cal.v;
+    else if (kj) { en = Math.round(labelNum(kj[1]) / 4.184); res.notes.push('Energy converted from kJ'); }
+    res.kcal = en;
+    var pr = grab(/\bprotein\b/i); if (pr && (pr.unit === 'g' || !pr.unit)) res.protein = pr.v;
+    var fa = grab(/\btotal\s*fat\b|\bfat\b/i); if (fa && (fa.unit === 'g' || !fa.unit)) res.fat = fa.v;
+    var ca = grab(/\btotal\s*carbohydrates?\b|\bcarbohydrates?\b|\bcarbs?\b/i); if (ca && (ca.unit === 'g' || !ca.unit)) res.carb = ca.v;
+    var su = grab(/\b(?:total\s*)?sugars?\b/i); if (su && (su.unit === 'g' || !su.unit)) res.sugar = su.v;
+    var na = grab(/\bsodium\b/i);
+    if (na) res.sodium = na.unit === 'g' ? na.v * 1000 : na.v;
+    else {
+      var salt = grab(/\bsalt\b/i);
+      if (salt && salt.unit === 'g') { res.sodium = Math.round(salt.v * 393); res.notes.push('Sodium calculated from salt (g × 393)'); }
+    }
+    var k = grab(/\bpotassium\b/i); if (k) res.potassium = k.unit === 'g' ? k.v * 1000 : k.v;
+    var p = grab(/\bphosph(?:orus|orous|ate)\b/i); if (p) res.phosphorus = p.unit === 'g' ? p.v * 1000 : p.v;
+    // ingredient list
+    var ing = raw.match(/ingredients?\s*[:;.]\s*([\s\S]{3,1200}?)(?:\n\s*\n|contains\b|allergen|nutrition\s*facts|manufactured|distributed|best\s*before|$)/i);
+    res.ingredients = ing ? ing[1].replace(/\s+/g, ' ').replace(/\bsait\b/gi, 'salt').trim() : null;
+    return res;
+  }
+
+  root.RCMNutri = {
+    STAGES: STAGES, PROTEIN: PROTEIN, MEAL_SHARE: MEAL_SHARE, NUTRIENTS: NUTRIENTS,
+    num: num, weightBasis: weightBasis, targets: targets, mealBudget: mealBudget, rate: rate,
+    saveProfile: saveProfile, loadProfile: loadProfile, clearProfile: clearProfile,
+    words: words, parseQty: parseQty, matchFood: matchFood, parseLine: parseLine,
+    lineNutrients: lineNutrients, analyzeRecipe: analyzeRecipe,
+    scanIngredients: scanIngredients, parseLabel: parseLabel
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.RCMNutri;
+})(typeof window !== 'undefined' ? window : globalThis);

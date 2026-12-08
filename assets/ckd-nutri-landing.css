@@ -1,0 +1,124 @@
+/* CKD nutrition tools landing composition (tools/nutrition/landing_composition.py, Dec 8 2026): Prescription Calculator,
+   Recipe Analyzer, Label Scanner. Hero + live right panel + count tiles + scenarios. Edit this file, then re-run the script. */
+.cnh-hero{position:relative;isolation:isolate;overflow:hidden;background:#081724;color:#f6f8fa;font:400 16px/1.6 Manrope,Inter,system-ui,sans-serif;padding:64px max(24px,var(--rc-edge,5vw)) 70px}
+.cnh-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(30px,5vw,90px);max-width:1400px;margin:auto}
+.cnh-eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#8bd7cc;margin:0}
+.cnh-hero h1{font:800 clamp(34px,3.9vw,52px)/1.08 Manrope,Inter,sans-serif!important;letter-spacing:-.045em!important;color:#fff!important;margin:18px 0 22px!important;white-space:normal!important;max-width:none!important}
+.cnh-hero h1 em{font-style:normal;background-image:linear-gradient(100deg,#f3d27a 0%,#e0a43a 45%,#7fd6c4 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+.cnh-reel{border-left:2px solid #70c8be;padding-left:18px;margin:0 0 20px}
+.cnh-reel-top{display:flex;align-items:center;gap:12px;font:11px/1.4 SFMono-Regular,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#a9c2ce;margin-bottom:6px}
+.cnh-controls{display:flex;gap:6px;margin-left:auto}.cnh-controls[hidden]{display:none}
+.cnh-controls button{width:34px;height:34px;border:1px solid #526777;border-radius:999px;background:#152b3b;color:#fff;cursor:pointer;font:600 14px/1 Inter,system-ui,sans-serif}
+.cnh-controls button:hover{border-color:#a7ded4}
+.cnh-hero #cnh-topic{font:700 clamp(20px,2vw,26px)/1.25 Manrope,sans-serif;color:#fff;margin:0 0 4px;letter-spacing:-.01em;border:0;padding:0}
+.cnh-topic-desc{margin:0 0 6px;color:#c3d3dc;font-size:15px;line-height:1.5;min-height:3em}
+.cnh-hero a{color:#a5e8df}.cnh-topic-link{font-size:13px;font-weight:700}
+.cnh-desc{max-width:560px;color:#b9cbd6;font-size:16px;margin:0}
+.cnh-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.cnh-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 19px;border:1px solid #557483;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px}
+.cnh-hero .cnh-button.cnh-primary{background:#9de4d6;color:#092a32;border-color:#9de4d6}
+.cnh-hero .hero-meta{margin:22px 0 0!important;color:#a5bbc7!important;border-color:#2c4556!important}
+.cnh-hero .hero-meta *{color:#a5bbc7!important}
+.cnh-hero .hero-meta [style*=background]{background:#132a3a!important;border-color:#2c4556!important}
+.cnh-hero .hero-meta strong,.cnh-hero .hero-meta b{color:#e3edf1!important}
+.cnh-hero .rcm-share{margin-top:14px}
+.cnh-hero .rcm-share-slot{margin-top:10px}
+/* Right panel: prescription / dish decoder / label scan */
+.cnh-visual{position:relative;border:1px solid #456070;border-radius:18px;padding:22px 22px 16px;background:linear-gradient(145deg,#18313f,#0d2030);box-shadow:0 25px 70px #0004;min-width:0}
+.cnh-ptop{display:flex;align-items:center;gap:12px;font:11px/1.5 SFMono-Regular,Consolas,monospace;color:#a2c7cd;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #3a5361;padding-bottom:12px}
+.cnh-ptop .cnh-pos{margin-left:auto;color:#d9c48c}
+.cnh-ppause{min-height:34px;padding:4px 12px;border:1px solid #526777;border-radius:999px;background:#152b3b;color:#fff;cursor:pointer;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.cnh-ppause[hidden]{display:none}.cnh-ppause:hover{border-color:#a7ded4}
+.cnh-paper{position:relative;overflow:hidden;margin:14px 0 12px;border-radius:10px;background:#f7f4ec;color:#1d2a36;padding:12px 14px 6px;box-shadow:inset 0 0 0 1px #d8d1bf}
+.cnh-phead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font:700 10px/1.4 SFMono-Regular,Consolas,monospace;letter-spacing:.06em;color:#5a6672;border-bottom:1px dashed #b7af9b;padding-bottom:7px}
+.cnh-phead #cnh-psec{color:#14535a}
+.cnh-sheets{display:grid}
+.cnh-sheet{grid-area:1/1;min-width:0}
+.cnh-rows{list-style:none;margin:0;padding:0}
+.cnh-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto 104px;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #e3ddcf;font-size:14px}
+.cnh-rows li:last-child{border-bottom:0}
+.cnh-rn{font-weight:700;color:#1d2a36;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnh-rv{font:600 14px/1.2 SFMono-Regular,Consolas,monospace;color:#1d2a36;text-align:right;white-space:nowrap}
+.cnh-rv small{font:500 11px Manrope,sans-serif;color:#66717c}
+.cnh-badge{justify-self:end;display:inline-block;min-width:68px;max-width:104px;text-align:center;padding:4px 8px;border-radius:999px;font:800 10.5px/1.2 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#e7e2d4;color:#5a6672}
+.cnh-badge[data-s=ok]{background:#d5f2df;color:#14532d}
+.cnh-badge[data-s=min]{background:#d3eef0;color:#0e4a50}
+.cnh-badge[data-s=caution]{background:#fdecc8;color:#7a4b00}
+.cnh-badge[data-s=high]{background:#fbd5d5;color:#8a1616}
+.cnh-badge[data-s=unknown]{background:repeating-linear-gradient(135deg,#ece7da 0 6px,#e1dbcc 6px 12px);color:#4c5661}
+.cnh-badge[data-s=info]{background:#e3e8f2;color:#33415a}
+.cnh-badge[data-s=low]{background:#fbd5d5;color:#8a1616}
+.cnh-scan{position:absolute;left:0;right:0;top:0;height:46px;pointer-events:none;opacity:0;background:linear-gradient(#7fd6c400,#7fd6c455 70%,#1a6b72aa 100%);border-bottom:2px solid #1a6b72}
+.cnh-reading{min-height:66px}
+.cnh-rh{margin:0 0 3px;font:11px/1.4 SFMono-Regular,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:#a9c2ce}
+.cnh-rt{margin:0;color:#eef5f6;font-size:14.5px;line-height:1.5}
+.cnh-rt b{color:#fff}
+.cnh-legend{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0 6px;font-size:12px;color:#c6d6de}
+.cnh-lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.cnh-lg.ok i{background:#4ade80}.cnh-lg.min i{background:#5fd0d8}.cnh-lg.caution i{background:#fbbf24}.cnh-lg.high i{background:#f87171}.cnh-lg.info i{background:#a8b6cc}.cnh-lg.unknown i{background:repeating-linear-gradient(135deg,#d9d2c1 0 3px,#8e8778 3px 5px)}
+.cnh-lg b{color:#fff;margin-left:3px}
+.cnh-note{margin:4px 0 0;font-size:11.5px;color:#93acb8;line-height:1.45}
+.cnh-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Live (JavaScript): sheets stack; the current one shows; badges reveal behind the scan line. */
+.cnh-js .cnh-sheet{transition:opacity .45s ease,visibility 0s linear .45s}
+.cnh-js .cnh-sheet:not([data-s=on]){opacity:0;visibility:hidden}
+.cnh-js .cnh-sheet[data-s=on]{opacity:1;visibility:visible;transition-delay:0s}
+.cnh-js .cnh-badge{transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .35s ease}
+.cnh-js .cnh-sheet:not(.cnh-done) .cnh-badge{opacity:0;transform:scale(.7)}
+.cnh-js .cnh-sheet.cnh-done li .cnh-badge{transition-delay:calc(var(--i) * 260ms + 150ms)}
+.cnh-js .cnh-paper.cnh-scanning .cnh-scan{animation:cnh-scan 1.5s cubic-bezier(.45,0,.3,1) 1}
+@keyframes cnh-scan{0%{opacity:0;transform:translateY(0)}12%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translateY(240px)}}
+.cnh-js .cnh-reading{transition:opacity .4s ease}.cnh-js .cnh-reading.cnh-wait{opacity:.25}
+.cnh-still .cnh-sheet,.cnh-still .cnh-badge,.cnh-still .cnh-reading{transition:none!important}
+.cnh-still .cnh-scan{animation:none!important;opacity:0!important}
+/* Count tiles + scenarios */
+.cnh-section{max-width:1400px;margin:auto;padding:30px max(24px,var(--rc-edge,5vw)) 0;font-family:Manrope,Inter,sans-serif;box-sizing:border-box}
+.cnh-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cnh-count{background:#102534;color:#fff;padding:20px;border:1px solid #355164;border-radius:12px;text-decoration:none}
+.cnh-count:hover{border-color:#71d3c0}
+.cnh-count strong{display:block;font:500 38px/1.1 SFMono-Regular,Consolas,monospace;color:#b3f0e1}
+.cnh-count span{display:block;margin:8px 0;font:11px/1.5 SFMono-Regular,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+.cnh-count small{color:#c5d4df}
+.cnh-source{font-size:12px;color:var(--text-mid,#526270);margin:12px 0 0}
+.cnh-eyebrow-dk{color:var(--teal,#1a6b72)}
+.cnh-section h2#cnh-scen-title{font:800 clamp(22px,2.4vw,30px)/1.2 Inter,sans-serif;letter-spacing:-.02em;color:var(--text,#1e2a38);margin:8px 0 16px;border:0;padding:0}
+.cnh-scenarios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cnh-scenario{border:1px solid var(--border,#d9dee6);border-radius:14px;padding:18px;background:var(--white,#fff)}
+.cnh-scenario h3{margin:0 0 6px;font:700 16px/1.3 Inter,sans-serif;color:var(--text,#1e2a38)}
+.cnh-scenario p{margin:0 0 10px;font-size:14px;line-height:1.55;color:var(--text-mid,#3d4a5c);text-align:left!important}
+.cnh-scenario a{font-weight:700;font-size:14px;color:var(--teal,#1a6b72)}
+html[data-theme~=dark] .cnh-scenario{background:#141c2a;border-color:#2a3546}
+html[data-theme~=dark] .cnh-scenario a,html[data-theme~=dark] .cnh-eyebrow-dk{color:#7fd6c4}
+.cnh-hero :focus-visible,.cnh-section :focus-visible{outline:3px solid #d6ad67;outline-offset:4px}
+@media(max-width:900px){.cnh-scenarios{grid-template-columns:1fr}}
+@media(max-width:760px){.cnh-hero{padding:36px 20px 64px}.cnh-grid{grid-template-columns:1fr;gap:30px}.cnh-hero h1{font-size:clamp(32px,8.8vw,46px)!important}
+ .cnh-visual{padding:16px 14px 12px}.cnh-section{padding:22px 16px 0}.cnh-counts{gap:8px}.cnh-count{padding:14px 10px}
+ .cnh-count strong{font-size:30px}.cnh-count span{font-size:10px;letter-spacing:0}.cnh-count small{font-size:11px}
+ .cnh-rows li{grid-template-columns:minmax(0,1fr) auto 88px;gap:8px;font-size:13px}.cnh-badge{min-width:58px;max-width:88px;padding:4px 6px}.cnh-ppause{min-height:40px}}
+@media(max-width:520px){.cnh-ptop .cnh-pos{display:none}.cnh-ptop .cnh-ppause{margin-left:auto}.cnh-phead span:first-child{font-size:9px}}
+@media(max-width:380px){.cnh-count small{display:none}}
+html[data-shade=epaper] .cnh-hero,html[data-shade=epaper] .cnh-visual,html[data-shade=epaper] .cnh-count{background:#fff!important;color:#111!important;border-color:#555!important;box-shadow:none!important}
+html[data-shade=epaper] .cnh-hero *,html[data-shade=epaper] .cnh-count *{color:#111!important;-webkit-text-fill-color:currentColor!important;background-image:none!important}
+html[data-shade=epaper] .cnh-hero .cnh-button.cnh-primary{background:#fff!important;border-color:#111!important}
+@media (forced-colors:active){.cnh-hero h1 em{background-image:none!important;-webkit-text-fill-color:currentColor!important}}
+@media print{.cnh-hero,.cnh-visual,.cnh-count{background:#fff!important;color:#000!important;box-shadow:none!important;border-color:#999!important}
+ .cnh-hero *,.cnh-count *{color:#000!important;-webkit-text-fill-color:#000!important;background-image:none!important}
+ .cnh-hero{padding:20px}.cnh-grid{display:block}.cnh-visual,.cnh-actions,.cnh-controls,.cnh-section{display:none!important}}
+
+/* Extras: sub-value line, related-tools line, per-page tweaks */
+.cnh-rn small{display:block;font:500 11px/1.3 Manrope,sans-serif;color:#66717c;white-space:normal}
+.cnh-rv small{white-space:nowrap}
+.cnh-related{margin:14px 0 0;font-size:13.5px;color:#9fb6c2}.cnh-related a{font-weight:700}
+.cnh-hero .cnh-desc{max-width:560px;color:#b9cbd6;font-size:16px;margin:0}
+.cnh-hero .cnh-desc.lang-hidden{display:none}
+.cnh-hero h1 em{display:inline}
+.cnh-rt .cnh-src{display:block;margin-top:4px;font-size:12.5px;color:#a9c2ce}
+/* calc-v2 panel view (?panel=1): only the title stays */
+html.calc-panel .cnh-section{display:none!important}
+html.calc-panel .cnh-hero{padding:12px 16px 4px!important;background:none!important;color:inherit!important}
+html.calc-panel .cnh-hero .cnh-grid{display:block}
+html.calc-panel .cnh-hero .cnh-copy>:not(h1),html.calc-panel .cnh-visual{display:none!important}
+html.calc-panel .cnh-hero h1{font-size:20px!important;margin:0!important;color:var(--text,#1e2a38)!important}
+html.calc-panel .cnh-hero h1 em{-webkit-text-fill-color:currentColor!important;background:none!important}
+.cnh-count small{display:block;line-height:1.4}
+@media(max-width:760px){.cnh-rn{white-space:normal;overflow-wrap:anywhere}.cnh-rv{font-size:13px}}

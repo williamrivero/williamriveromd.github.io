@@ -31,7 +31,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj ifijqqf iolqb2h ikxr3ga ijunfog ia9i2yt i031qvm icyk0o2 cdu69xg jwvn5j4 jk902h8 j6z7rhe joa4zqd js9w7ak');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ifijqqf iolqb2h ikxr3ga ijunfog ia9i2yt i031qvm icyk0o2 cdu69xg ctj9t44 jwvn5j4 jk902h8 j6z7rhe joa4zqd js9w7ak');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.735639000a.js" defer></script>
@@ -82,7 +82,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="twitter:image" content="https://renalcarematters.com/images/hero-cat-nutrition.webp">
 <meta name="twitter:image:alt" content="Nutrition Prescription Calculator by Dr. William Gregory M. Rivero, MD">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="/assets/vendor/jspdf-2.5.1/jspdf.umd.min.js"></script>
 <style>
   /* ═══════════════════════════════════════════════════════════════════════════
      MASTER GUIDE CSS — williamriveromd.com
@@ -2513,6 +2513,11 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 .rx-notes-box li::before{content:'•';color:var(--teal,#1a6b72);font-weight:700;flex-shrink:0;}
   .rx-notes-head{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;padding:8px 12px 3px;border-top:1px solid #dde;}
 </style>
+<!-- CNH-COMPOSITION-ASSETS -->
+<link rel="stylesheet" href="/assets/ckd-nutri-landing.css?v=6540aa2b02">
+<script defer src="/assets/ckd-nutri-landing.js?v=d4035e135e"></script>
+<script defer src="/assets/rcm-hero-effects.js?v=9b2e26b94c"></script>
+<!-- /CNH-COMPOSITION-ASSETS -->
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
 <script src="/assets/calc-ui.6ec51f4f6f.js" defer></script>
@@ -2535,20 +2540,55 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
   </button>
 </div>
 
-<section class="hero">
-<div class="container">
-<div class="hero-tag">Nephrology · Clinical Calculator · CKD Nutrition</div>
-<h1>CKD Nutrition Prescription <em>Protein · Energy · K · P · Na &amp; Fluid Targets</em></h1>
-<p class="hero-sub">Enter weight, height, age, CKD stage, and clinical modifiers to generate personalized daily targets for protein, energy, potassium, phosphorus, sodium, and fluid — adjusted by CKD stage and dialysis status using KDOQI 2020 nutrition equations.</p>
+<!-- CNH-COMPOSITION-START -->
+<section class="cnh-hero" aria-labelledby="cnh-title" data-kind="calc">
+ <div class="cnh-grid">
+  <div class="cnh-copy">
+   <p class="cnh-eyebrow">Nutrition · CKD · Prescription calculator</p>
+   <h1 id="cnh-title">CKD Nutrition <em>Prescription</em> Calculator</h1>
+   <div class="cnh-reel">
+    <div class="cnh-reel-top"><span>Patients <span id="cnh-position">01 / 05</span></span>
+     <div class="cnh-controls" hidden><button type="button" id="cnh-prev" aria-label="Previous example">‹</button><button type="button" id="cnh-pause" aria-label="Pause the preview" aria-pressed="false">Ⅱ</button><button type="button" id="cnh-next" aria-label="Next example">›</button></div>
+    </div>
+    <h2 id="cnh-topic">CKD G3b, standard protein</h2>
+    <p class="cnh-topic-desc" id="cnh-topic-desc">70 kg man, potassium and phosphorus normal: KDIGO 2024 protein 0.8 g/kg/day, sodium under 2 g, no potassium or phosphorus limit.</p>
+    <a class="cnh-topic-link" id="cnh-topic-link" href="#calculator">Enter your own patient →</a>
+   </div>
+   <!-- cnh-desc --><p class="cnh-desc">Enter weight, height, age, CKD stage, and clinical modifiers to generate personalized daily targets for protein, energy, potassium, phosphorus, sodium, and fluid — adjusted by CKD stage and dialysis status using KDOQI 2020 nutrition equations.</p><!-- /cnh-desc -->
+   <div class="cnh-actions"><a class="cnh-button cnh-primary" href="#calculator">Open the calculator</a><a class="cnh-button" href="ckd-recipe-analyzer.html">Check a recipe</a></div>
+   <p class="cnh-related"><a href="calculators.html">‹ All calculators</a> · <a href="ckd-recipe-analyzer.html">Recipe Analyzer</a> · <a href="ckd-label-scanner.html">Label Scanner</a></p>
 <div class="hero-meta">
 <span class="hero-published"><strong>Published:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
 <span class="hero-refcount"><strong>References:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">4</span></span>
 <span class="hero-readtime"><strong>Read time:</strong> <time datetime="PT8M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~8 min</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
-<p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;·&nbsp; <a href="ckd-dri-calculator.html" class="hero-xlink">Full CKD nutrition guide →</a></p>
-</div>
+   <span id="cnh-status" class="cnh-vh" role="status"></span>
+  </div>
+  <div class="cnh-visual" role="region" aria-label="Prescription to meal budget: sample patients run through the calculator">
+   <div class="cnh-ptop"><span>Prescription · per meal</span><span class="cnh-pos" id="cnh-ppos">CKD G3b, standard protein</span>
+    <button type="button" class="cnh-ppause" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> <span class="cnh-plbl">Pause</span></button></div>
+   <div class="cnh-paper">
+    <div class="cnh-phead"><span id="cnh-psub">70 KG · M · CKD G3b · K 4.8 · P 3.9</span><span id="cnh-psec">CKD G3B, STANDARD PROTEIN</span></div>
+    <div class="cnh-sheets"><div class="cnh-sheet"><ol class="cnh-rows"><li style="--i:0"><span class="cnh-rn">Protein</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:1"><span class="cnh-rn">Energy</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:2"><span class="cnh-rn">Sodium</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:3"><span class="cnh-rn">Potassium</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:4"><span class="cnh-rn">Phosphorus</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li><li style="--i:5"><span class="cnh-rn">Fluid</span><span class="cnh-rv">—</span><span class="cnh-badge">—</span></li></ol></div></div>
+    <span class="cnh-scan" aria-hidden="true"></span>
+   </div>
+   <div class="cnh-reading" id="cnh-reading"><p class="cnh-rh">Reading</p><p class="cnh-rt" id="cnh-rt">Open the tool below to see each value judged against the patient’s targets.</p></div>
+   <div class="cnh-legend" aria-hidden="true"><span class="cnh-lg min"><i></i>Goal</span><span class="cnh-lg ok"><i></i>Limit</span><span class="cnh-lg info"><i></i>No fixed limit</span></div>
+   <p class="cnh-note">Fictional patients run live through the calculator’s own rules. Per meal = 30% of the day (three meals and a snack).</p>
+  </div>
+ </div>
 </section>
+<section class="cnh-section" aria-label="What the tool covers">
+ <div class="cnh-counts"><a class="cnh-count" href="#calculator" aria-label="8 stages and settings"><strong aria-hidden="true">8</strong><span>Stages and settings</span><small>CKD G1 to dialysis and transplant →</small></a><a class="cnh-count" href="#calculator" aria-label="4 protein strategies"><strong aria-hidden="true">4</strong><span>Protein strategies</span><small>The clinician picks; default 0.8 g/kg →</small></a><a class="cnh-count" href="#calculator" aria-label="6 daily targets"><strong aria-hidden="true">6</strong><span>Daily targets</span><small>Protein, energy, Na, K, P, fluid →</small></a></div>
+ <p class="cnh-source">Counts are read from the calculator below. Targets are saved on this device and fill in the Recipe Analyzer and Label Scanner.</p>
+</section>
+<section class="cnh-section" aria-labelledby="cnh-scen-title">
+ <p class="cnh-eyebrow cnh-eyebrow-dk">Start with what you need</p><h2 id="cnh-scen-title">Pick the way in that fits the question in front of you.</h2>
+ <div class="cnh-scenarios"><article class="cnh-scenario"><h3>New CKD G4 patient?</h3><p>Enter weight, height and the latest potassium and phosphorus, then pick the protein strategy you prescribe.</p><a href="#calculator">Set the targets →</a></article><article class="cnh-scenario"><h3>Patient on dialysis?</h3><p>Choose hemodialysis or PD. Protein becomes a minimum goal and fluid follows urine output.</p><a href="#calculator">Choose the stage →</a></article><article class="cnh-scenario"><h3>Checking a dish or a pack next?</h3><p>The targets are saved on this device, so the Recipe Analyzer and Label Scanner judge food against them.</p><a href="ckd-recipe-analyzer.html">Open the Recipe Analyzer →</a></article></div>
+</section>
+<script type="application/json" id="cnh-data">{"kind": "calc", "rows": ["Protein", "Energy", "Sodium", "Potassium", "Phosphorus", "Fluid"], "patient": {"stage": "hd", "weight": 58, "height": 158, "sex": "F", "age": 56, "serumK": 5.6, "serumP": 6.1, "urineOutput": 200}, "items": [{"id": "g3b", "label": "CKD G3b, standard protein", "desc": "70 kg man, potassium and phosphorus normal: KDIGO 2024 protein 0.8 g/kg/day, sodium under 2 g, no potassium or phosphorus limit.", "head": "70 KG · M · CKD G3b · K 4.8 · P 3.9", "p": {"stage": "g3b", "weight": 70, "height": 168, "sex": "M", "age": 61, "proteinStrategy": "kdigo", "serumK": 4.8, "serumP": 3.9}}, {"id": "g4dm", "label": "CKD G4 with diabetes", "desc": "62 kg woman with diabetes: the clinician picks the KDOQI 2020 diabetes range, 0.6–0.8 g/kg/day, with a moderate potassium limit.", "head": "62 KG · F · CKD G4 · DIABETES · K 5.2", "p": {"stage": "g4", "weight": 62, "height": 155, "sex": "F", "age": 64, "diabetes": true, "proteinStrategy": "dm", "serumK": 5.2, "serumP": 4.4}}, {"id": "g5vlpd", "label": "CKD G5, very low protein", "desc": "A supervised very low-protein diet with ketoanalogues, 0.28–0.43 g/kg/day; phosphorus is high, so it is restricted too.", "head": "55 KG · M · CKD G5 · VLPD + KA · P 5.4", "p": {"stage": "g5", "weight": 55, "height": 163, "sex": "M", "age": 58, "proteinStrategy": "vlpd", "serumK": 4.9, "serumP": 5.4}}, {"id": "hd", "label": "Hemodialysis", "desc": "On dialysis the protein goal rises to 1.0–1.2 g/kg/day, and fluid becomes 500 mL plus the day’s urine output.", "head": "58 KG · F · HEMODIALYSIS · K 5.6 · P 6.1", "p": {"stage": "hd", "weight": 58, "height": 158, "sex": "F", "age": 56, "serumK": 5.6, "serumP": 6.1, "urineOutput": 200}}, {"id": "pd", "label": "Peritoneal dialysis", "desc": "Low potassium is common on PD, so no potassium limit at a normal serum level; the PD team sets the fluid.", "head": "64 KG · M · PERITONEAL DIALYSIS · K 3.6 · P 5.2", "p": {"stage": "pd", "weight": 64, "height": 170, "sex": "M", "age": 49, "serumK": 3.6, "serumP": 5.2}}]}</script>
+<!-- CNH-COMPOSITION-END -->
 <nav class="nav-strip">
 <div class="nav-pills">
 <a class="nav-pill" href="#instructions">Instructions</a>
@@ -2723,6 +2763,26 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </select>
 <div class="hint"><span data-lang="en">Relevant for fluid target on dialysis.</span></div>
 </div>
+<div class="form-group">
+<label for="f-sk"><span data-lang="en">Serum potassium, mmol/L <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(optional)</span></span></label>
+<input id="f-sk" type="number" step="0.1" min="2" max="9" placeholder="e.g. 4.8" inputmode="decimal"/>
+<div class="hint">KDOQI 2020: potassium intake is adjusted to the serum level, not to the stage alone.</div>
+</div>
+<div class="form-group">
+<label for="f-sp"><span data-lang="en">Serum phosphorus, mg/dL <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(optional)</span></span></label>
+<input id="f-sp" type="number" step="0.1" min="1" max="15" placeholder="e.g. 4.2" inputmode="decimal"/>
+<div class="hint">KDOQI 2020: phosphorus intake is adjusted to keep serum phosphorus in range.</div>
+</div>
+<div class="form-group" id="prot-strat-row" style="display:none">
+<label for="f-pstrat"><span data-lang="en">Protein strategy (clinician's choice)</span></label>
+<select id="f-pstrat">
+<option value="kdigo" selected>Standard 0.8 g/kg/day (KDIGO 2024)</option>
+<option value="lpd">Low-protein diet 0.55–0.6 g/kg/day (KDOQI 2020)</option>
+<option value="vlpd">Very low-protein 0.28–0.43 g/kg/day + ketoanalogues (KDOQI 2020)</option>
+<option value="dm">Diabetes 0.6–0.8 g/kg/day (KDOQI 2020)</option>
+</select>
+<div class="hint">For CKD G3–G5 not on dialysis. Low- and very low-protein diets need close renal dietitian supervision.</div>
+</div>
 </div>
 <div class="check-section-label"><span data-lang="en">Clinical Modifiers</span></div>
 <div class="check-row">
@@ -2744,7 +2804,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     </div>
     <div id="ka-hint" style="font-size:11px;color:#92400e;line-height:1.5;flex:1;min-width:160px;"></div>
   </div>
-  <div style="font-size:10.5px;color:#78350f;margin-top:8px;">Reference: 1 tablet per 5 kg body weight per day. Take with meals (not on empty stomach). KA is not indicated on dialysis.</div>
+  <div style="font-size:10.5px;color:#78350f;margin-top:8px;">Labeled dose: 1 tablet per 5 kg body weight per day, with meals. Used with a very low-protein diet; not indicated on dialysis.</div>
 </div>
 <div class="check-section-label">Food Allergies &amp; Intolerances <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--text-muted);">(used to personalize the 7-day meal plan)</span></div>
 <div class="check-row">
@@ -2793,6 +2853,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </div>
 <button class="calc-btn" onclick="runCalc()"><span data-lang="en">Calculate My Daily Targets →</span></button>
 <div id="err-msg" style="display:none;color:var(--red);font-size:13px;margin-top:10px;font-weight:600;"></div>
+<div class="hint" style="margin-top:8px">The stage, weight and serum values are also kept in this browser (not sent anywhere) so the <a href="ckd-recipe-analyzer.html">Recipe Analyzer</a> and <a href="ckd-label-scanner.html">Label Scanner</a> judge food against the same targets.</div>
 <!-- ═══ RESULTS PANEL ═══ -->
 <div id="results-panel">
 <div class="results-title-bar">
@@ -2915,14 +2976,16 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <thead><tr><th>Quantity</th><th>Basis</th></tr></thead>
 <tbody>
 <tr><td>Energy (kcal/day)</td><td>25–35 kcal/kg/day × weight, adjusted by age and activity (KDOQI 2020)</td></tr>
-<tr><td>Protein — CKD G3–G5, non-dialysis, no diabetes</td><td>0.55–0.60 g/kg/day (low-protein diet)</td></tr>
+<tr><td>Protein — CKD G3–G5, non-dialysis (default)</td><td>0.8 g/kg/day; avoid &gt; 1.3 g/kg/day (KDIGO 2024)</td></tr>
+<tr><td>Protein — low-protein diet (clinician's choice)</td><td>0.55–0.60 g/kg/day, metabolically stable, dietitian-supervised (KDOQI 2020)</td></tr>
 <tr><td>Protein — CKD G3–G5 with diabetes</td><td>0.6–0.8 g/kg/day</td></tr>
 <tr><td>Protein — with ketoanalogues (very-low-protein diet)</td><td>0.28–0.43 g/kg/day + keto acid analogues</td></tr>
 <tr><td>Protein — hemodialysis / peritoneal dialysis</td><td>1.0–1.2 g/kg/day</td></tr>
-<tr><td>Sodium</td><td>&lt; 2.0–2.3 g/day (&lt; 100 mmol/day)</td></tr>
+<tr><td>Sodium</td><td>&lt; 2.0 g/day (KDIGO 2024); KDOQI 2020: &lt; 2.3 g/day</td></tr>
+<tr><td>Calcium (CKD G3–G4, no active vitamin D)</td><td>800–1,000 mg/day total, food + binders + supplements (KDOQI 2020)</td></tr>
 <tr><td>Potassium</td><td>Individualized to maintain normal serum K⁺ (restrict if hyperkalemic)</td></tr>
 <tr><td>Phosphorus</td><td>Adjust intake to maintain normal serum phosphate (limit additives)</td></tr>
-<tr><td>Fluid (anuric dialysis)</td><td>≈ urine output + 500–1000 mL/day insensible allowance</td></tr>
+<tr><td>Fluid (hemodialysis)</td><td>≈ 500 mL/day + urine output</td></tr>
 <tr><td>Ketoanalogue dose</td><td>≈ 1 tablet per 5 kg body weight per day, taken with meals</td></tr>
 </tbody>
 </table>
@@ -2931,6 +2994,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <p>Targets follow the KDOQI Clinical Practice Guideline for Nutrition in CKD: 2020 Update, the consensus reference for protein, energy, sodium, potassium, phosphorus, and micronutrient prescriptions across CKD stages and dialysis modalities. Protein recommendations differ by stage, diabetes status, and whether ketoanalogues are used, and energy is set per kilogram of an appropriate reference body weight.</p>
 <ol style="margin:8px 0 0 1.1em;padding:0;line-height:1.85;font-size:.94rem;">
 <li>Ikizler TA, Burrowes JD, Byham-Gray LD, et al. <em>KDOQI Clinical Practice Guideline for Nutrition in CKD: 2020 Update.</em> Am J Kidney Dis. 2020;76(3 Suppl 1):S1–S107.</li>
+<li>Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. <em>KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease.</em> Kidney Int. 2024;105(4S):S117–S314.</li>
 </ol>
 </div>
 </details>
@@ -3550,7 +3614,7 @@ function _updateKAhint() {
   if (!wt) { hint.textContent = 'Enter weight above to see recommended dose.'; return; }
   var lpd  = _kaRecommendedRange(wt, 'lpd');
   var vlpd = _kaRecommendedRange(wt, 'vlpd');
-  hint.innerHTML = '<strong>LPD dose:</strong> ' + lpd.lo + '–' + lpd.hi + ' tabs/day &nbsp;|&nbsp; <strong>VLPD dose:</strong> ' + vlpd.lo + '–' + vlpd.hi + ' tabs/day<br>Protein target adjusts automatically based on tab count &amp; CKD stage.';
+  hint.innerHTML = '<strong>Labeled dose:</strong> about ' + Math.round(wt / 5) + ' tablets/day for ' + Math.round(wt) + ' kg (1 tablet per 5 kg), taken with meals. Ketoanalogues go with a very low-protein diet (0.28–0.43 g/kg/day, KDOQI 2020); choose that protein strategy above.';
 }
 
 function _setUnit(mode) {
@@ -3696,7 +3760,7 @@ function _addLogoToPDF(doc, logo, pageW, headerH, margin) {
 
 // ── PDF EXPORT ────────────────────────────────────────────────────────
 function exportDietPDF(btn) {
-  if (!window.jspdf) { alert('PDF library not loaded — please check your internet connection and try again.'); return; }
+  if (!window.jspdf) { alert('The PDF library has not finished loading. Wait a moment and try again.'); return; }
   var allBtns = document.querySelectorAll('.rx-pdf-btn');
   allBtns.forEach(function(b){ b.disabled=true; b.textContent='Generating…'; });
   _loadClinicLogo(_clinicSlug(), function(logo) {
@@ -4148,25 +4212,23 @@ function runCalc(){
   // ── KETOANALOGUE MODE ──
   var kaMode = 'none'; // 'vlpd', 'lpd', 'contraindicated', 'none'
   var kaWarn = '';
-  if (kaOn) {
+  const pStrat = (['3a','3b','4','5'].includes(stage) && document.getElementById('f-pstrat')) ? document.getElementById('f-pstrat').value : 'kdigo';
+  const kaDose = Math.round(calcWt / 5); // label: 1 tablet per 5 kg body weight per day
+  if (pStrat === 'vlpd' && !isDialysis) {
+    kaMode = 'vlpd';
+    if (!kaOn || !kaTabs) kaWarn = 'A very low-protein diet needs ketoanalogues: about ' + kaDose + ' tablets/day for ' + Math.round(calcWt) + ' kg (1 tablet per 5 kg).';
+    else if (kaTabs < kaDose) kaWarn = kaTabs + ' tablets/day is below the labeled dose of about ' + kaDose + ' (1 tablet per 5 kg).';
+  } else if (pStrat === 'lpd' && !isDialysis) {
+    kaMode = 'lpd';
+  } else if (kaOn) {
     if (isDialysis) {
       kaMode = 'contraindicated';
-      kaWarn = 'Ketoanalogues are not indicated on dialysis — dialysis patients require INCREASED protein (1.0–1.5 g/kg). KA supplementation checkbox ignored.';
-    } else if (!isPreD && !['3b','4','5'].includes(stage)) {
+      kaWarn = 'Ketoanalogues are not indicated on dialysis: protein needs rise to 1.0–1.2 g/kg/day (KDOQI 2020). KA supplementation checkbox ignored.';
+    } else if (!['3a','3b','4','5'].includes(stage)) {
       kaMode = 'none';
-      kaWarn = 'KA supplementation has insufficient evidence in CKD Stage 1–3a. Protein target unchanged.';
-    } else if (kaTabs > 0) {
-      const vlpdLo = Math.round(calcWt * 0.15);
-      const lpdLo  = Math.round(calcWt * 0.10);
-      if (['4','5'].includes(stage) && kaTabs >= vlpdLo) {
-        kaMode = 'vlpd';
-      } else if (['3b','4','5'].includes(stage) && kaTabs >= lpdLo) {
-        kaMode = 'lpd';
-      } else {
-        kaWarn = 'Tab count below LPD threshold (' + lpdLo + ' tabs for ' + Math.round(calcWt) + ' kg). Standard protein target applied. Increase dose to ' + lpdLo + '+ tabs/day for LPD benefit.';
-      }
+      kaWarn = 'Ketoanalogue diets are studied in CKD G3–G5 not on dialysis (KDOQI 2020). Protein target unchanged.';
     } else {
-      kaWarn = 'Enter tablet count to adjust protein target.';
+      kaWarn = 'Ketoanalogues are used with a low- or very low-protein diet: choose that protein strategy to change the protein target.';
     }
   }
   const kaCaLoad = kaTabs > 0 ? (kaTabs * 0.05).toFixed(2) : null; // each tab = 0.05 g Ca
@@ -4225,13 +4287,19 @@ function runCalc(){
     protNote='1.0–1.2 g/kg: compensates for amino acid losses each HD session (6–12 g/session). At least 50% HBV sources.';
     protBadge='<span class="badge-more">↑ INCREASE</span>';
   } else if(isPD){
-    protMin=Math.round(calcWt*1.2*10)/10; protMax=Math.round(calcWt*1.5*10)/10;
-    protNote='1.2–1.5 g/kg: peritoneal losses are 5–15 g protein/day. Highest CKD protein target. HBV sources essential.';
+    protMin=Math.round(calcWt*1.0*10)/10; protMax=Math.round(calcWt*1.2*10)/10;
+    protNote='1.0–1.2 g/kg (KDOQI 2020): covers protein lost in the dialysate (about 5–15 g/day). Raise toward the upper end after peritonitis or with wasting.';
     protBadge='<span class="badge-more">↑ INCREASE</span>';
-  } else if(isPreD){
-    protMin=Math.round(calcWt*0.6*10)/10; protMax=Math.round(calcWt*0.8*10)/10;
-    protNote='0.6–0.8 g/kg: reduces urea/uremic toxin production, slows GFR decline (KDIGO 2024). Increase to 1.0+ if starting dialysis.';
-    protBadge='<span class="badge-warn">RESTRICT</span>';
+  } else if(['3a','3b','4','5'].includes(stage)){
+    if(pStrat==='dm'){
+      protMin=Math.round(calcWt*0.6*10)/10; protMax=Math.round(calcWt*0.8*10)/10;
+      protNote='0.6–0.8 g/kg (KDOQI 2020, CKD with diabetes): chosen by the clinician. Keep glucose control and energy intake adequate.';
+      protBadge='<span class="badge-warn">MODERATE</span>';
+    } else {
+      protMin=Math.round(calcWt*0.8*10)/10; protMax=protMin;
+      protNote='0.8 g/kg (KDIGO 2024 for CKD G3–G5): avoid more than 1.3 g/kg/day. A low- or very low-protein diet (KDOQI 2020) is an option the clinician can choose, with dietitian supervision. Raise to 1.0–1.2 g/kg when dialysis starts.';
+      protBadge='<span class="badge-ok">STANDARD</span>';
+    }
   } else {
     protMin=Math.round(calcWt*0.8*10)/10; protMax=Math.round(calcWt*0.8*10)/10;
     protNote='0.8 g/kg: standard healthy adult target. Restriction not yet beneficial in early CKD.';
@@ -4239,13 +4307,13 @@ function runCalc(){
   }
   // KA override — applied before PEW (PEW always wins if both active)
   if(kaMode === 'vlpd'){
-    protMin=Math.round(calcWt*0.3*10)/10; protMax=Math.round(calcWt*0.3*10)/10;
-    protNote='VLPD + Ketoanalogue: 0.3 g/kg/day. KA supplies essential amino acid carbon skeletons; nitrogen is recycled from urea, reducing uremic toxin load. Strict monitoring required — eGFR, serum Ca, albumin monthly. Close renal dietitian supervision essential.';
+    protMin=Math.round(calcWt*0.28*10)/10; protMax=Math.round(calcWt*0.43*10)/10;
+    protNote='VLPD + Ketoanalogue: 0.28–0.43 g/kg/day (KDOQI 2020), with about ' + kaDose + ' ketoanalogue tablets/day (1 per 5 kg). KA supplies essential amino acid carbon skeletons; nitrogen is recycled from urea, reducing uremic toxin load. Strict monitoring required — eGFR, serum Ca, albumin monthly. Close renal dietitian supervision essential.';
     protBadge='<span class="badge-warn">VLPD + KA</span>';
   } else if(kaMode === 'lpd'){
-    protMin=Math.round(calcWt*0.6*10)/10; protMax=Math.round(calcWt*0.6*10)/10;
-    protNote='LPD + Ketoanalogue: 0.6 g/kg/day. KA supplements essential amino acids without adding nitrogen load. Slows GFR decline; suitable for CKD Stage 3b–5 with adequate KA dosing.';
-    protBadge='<span class="badge-warn">LPD + KA</span>';
+    protMin=Math.round(calcWt*0.55*10)/10; protMax=Math.round(calcWt*0.6*10)/10;
+    protNote='Low-protein diet: 0.55–0.6 g/kg/day (KDOQI 2020, metabolically stable CKD G3–G5), with close dietitian supervision' + (kaTabs ? '; ketoanalogues ' + kaTabs + ' tablets/day.' : '.');
+    protBadge='<span class="badge-warn">' + (kaTabs ? 'LPD + KA' : 'LPD') + '</span>';
   }
   if(pew){ protMin=Math.round(calcWt*1.0*10)/10; protMax=Math.round(calcWt*1.2*10)/10; protNote='PEW modifier: increase to 1.0–1.2 g/kg to replenish lean body mass. KA cannot substitute for adequate dietary protein in wasting. Discuss with renal dietitian urgently.'; protBadge='<span class="badge-more">↑ PEW</span>'; }
   if(prot && !isDialysis){ protNote+=' Heavy proteinuria: keep at lower end of range; each g of urinary protein lost = 1 g that must be replaced.'; }
@@ -4262,17 +4330,26 @@ function runCalc(){
   if(isHealthy){
     naTarget='&lt;2,300 mg'; naUL='2,300 mg'; naBadge='<span class="badge-ok">STANDARD</span>';
     naNote='&lt;2,300 mg/day (IOM DRI). Most Filipinos consume 3,000–5,000 mg/day. Reducing sodium lowers blood pressure and long-term cardiovascular risk.';
-  } else if(isDialysis||htn){
+  } else if(isDialysis){
     naTarget='&lt;2,000 mg'; naUL='2,000 mg'; naBadge='<span class="badge-restrict">STRICT</span>';
-    naNote='&lt;2,000 mg on dialysis — excess sodium = fluid retention + weight gain between sessions. Avoid patis, toyo, bagoong, and all instant/processed foods.';
+    naNote='&lt;2,000 mg/day (KDIGO 2024; KDOQI 2020: &lt;2,300 mg). On dialysis, sodium drives thirst and weight gain between sessions. Avoid patis, toyo, bagoong and instant or processed foods.';
   } else {
-    naTarget='&lt;2,300 mg'; naUL='2,300 mg'; naBadge='<span class="badge-warn">RESTRICT</span>';
-    naNote='&lt;2,300 mg for all CKD — controls blood pressure and reduces proteinuria. Each 1 g less sodium = ~200 mL less fluid retained.';
+    naTarget='&lt;2,000 mg'; naUL='2,000 mg'; naBadge='<span class="badge-warn">RESTRICT</span>';
+    naNote='&lt;2,000 mg/day for CKD (KDIGO 2024; KDOQI 2020: &lt;2,300 mg). Lowers blood pressure and proteinuria and helps the effect of ACE inhibitors and ARBs.';
   }
 
   // ── POTASSIUM ──
   let kTarget, kUL, kNote, kBadge;
-  if(isHealthy){
+  const sK = parseFloat(document.getElementById('f-sk').value), sP = parseFloat(document.getElementById('f-sp').value);
+  const hasK = isFinite(sK) && sK > 0, hasP = isFinite(sP) && sP > 0;
+  if(!isHealthy && hasK){
+    if(sK > 5.5 || hk){ kTarget='2,000 mg'; kUL='2,000 mg (starting point)'; kBadge='<span class="badge-restrict">RESTRICT</span>';
+      kNote='Serum K ' + sK + ' mmol/L: restrict potassium (KDOQI 2020 adjusts intake to the serum level; 2,000 mg/day is a common starting point). Leach vegetables, limit saging, buko and dried fruit, and review medicines that raise potassium.'; }
+    else if(sK > 5.0){ kTarget='2,000–3,000 mg'; kUL='3,000 mg'; kBadge='<span class="badge-warn">MODERATE</span>';
+      kNote='Serum K ' + sK + ' mmol/L is upper-normal to mildly high: moderate restriction and recheck. KDOQI 2020 sets no fixed number.'; }
+    else { kTarget='No restriction'; kUL='Not restricted'; kBadge='<span class="badge-ok">NORMAL K</span>';
+      kNote='Serum K ' + sK + ' mmol/L is normal: no potassium restriction is needed (KDOQI 2020). Fruit and vegetables help blood pressure and acid load. Recheck with each lab panel.'; }
+  } else if(isHealthy){
     kTarget='3,500–4,700 mg'; kUL='No formal limit from food'; kBadge='<span class="badge-ok">STANDARD</span>';
     kNote='IOM Adequate Intake: 3,500–4,700 mg/day. Potassium-rich diet (fruits, vegetables, legumes) lowers blood pressure and reduces stroke risk in healthy adults.';
   } else if(isEarly && !hk){
@@ -4288,10 +4365,16 @@ function runCalc(){
     kTarget='2,000–3,000 mg'; kUL='3,000 mg'; kBadge='<span class="badge-warn">RESTRICT</span>';
     kNote='Restrict based on serum K. Recheck labs every 1–3 months.';
   }
+  if(!isHealthy && !hasK) kNote += ' No serum potassium entered: KDOQI 2020 adjusts potassium to the serum level, so enter it to refine this.';
 
   // ── PHOSPHORUS ──
   let pTarget, pUL, pNote, pBadge;
-  if(isHealthy){
+  if(!isHealthy && hasP){
+    if(sP > 4.5 || hp){ pTarget='800–1,000 mg'; pUL='1,000 mg (starting point)'; pBadge='<span class="badge-restrict">RESTRICT</span>';
+      pNote='Serum P ' + sP + ' mg/dL is high: limit phosphorus (KDOQI 2020 adjusts intake to keep serum phosphorus normal). Avoid phosphate additives (INS 338–452), which are absorbed almost completely; take binders with meals if prescribed.'; }
+    else { pTarget='No restriction'; pUL='Limit additives'; pBadge='<span class="badge-ok">NORMAL P</span>';
+      pNote='Serum P ' + sP + ' mg/dL is normal: no phosphorus restriction is needed, but still limit phosphate additives in processed foods. Recheck with each lab panel.'; }
+  } else if(isHealthy){
     pTarget='700 mg'; pUL='4,000 mg'; pBadge='<span class="badge-ok">STANDARD</span>';
     pNote='RDA 700 mg/day. Healthy kidneys efficiently excrete excess phosphorus. No restriction needed; balanced diet easily meets requirements.';
   } else if(hp || isDialysis || isPreD){
@@ -4301,6 +4384,7 @@ function runCalc(){
     pTarget='800–1,000 mg'; pUL='1,200 mg'; pBadge='<span class="badge-warn">MONITOR</span>';
     pNote='Watch for phosphate additives in processed foods. As eGFR falls, restriction becomes more important.';
   }
+  if(!isHealthy && !hasP) pNote += ' No serum phosphorus entered: enter it to refine this (KDOQI 2020).';
 
   // ── CALCIUM ──
   let caTarget, caUL, caNote, caBadge;
@@ -4310,8 +4394,10 @@ function runCalc(){
     caNote = 'IOM RDA. '+(age>=51&&sex==='F'?'Post-menopausal women need 1,200 mg to protect bone density. ':'')+'Dairy, tofu, sardines with bones, and leafy greens are good sources.';
     caBadge = '<span class="badge-ok">STANDARD</span>';
   } else {
-    caTarget='800–1,000 mg dietary'; caUL='1,500 mg total (incl. binders)';
-    caNote='KDIGO 2024: total calcium ≤1,500 mg/day including calcium from phosphate binders (CaCO₃). Excess calcium drives vascular calcification.';
+    if(isDialysis){ caTarget='Individualized'; caUL='Avoid excess (count binders)';
+      caNote='On dialysis, total calcium from food, calcium-based binders, ketoanalogues and dialysate is individualized to serum calcium, PTH and calcification risk. KDIGO CKD-MBD 2017 suggests restricting calcium-based binders.'; }
+    else { caTarget='800–1,000 mg total'; caUL='1,000 mg total (food + binders + supplements)';
+      caNote='KDOQI 2020: total elemental calcium 800–1,000 mg/day (food, binders and supplements together) for CKD G3–G4 not taking active vitamin D, to keep calcium balance neutral. Count calcium from calcium-based binders and ketoanalogues.'; }
     caBadge='<span class="badge-warn">MONITOR</span>';
   }
 
@@ -4333,7 +4419,7 @@ function runCalc(){
     flBadge='<span class="badge-restrict">STRICT</span>';
   } else if(isPD){
     flMlPerDay = 1750;
-    flTarget='1,500–2,000 mL/day'; flNote='PD patients have more flexibility due to continuous ultrafiltration, but fluid targets still apply. Discuss with your PD team.'; flBadge='<span class="badge-warn">MONITOR</span>';
+    flTarget='Individualized'; flNote='Set from daily ultrafiltration plus urine output, and from blood pressure and edema. Ask the PD team for this patient\'s number.'; flBadge='<span class="badge-warn">MONITOR</span>';
   } else if(isPreD){
     flTarget='Individualized'; flNote='Restrict only if oliguric (&lt;500 mL/day) or hypertensive/edematous. Many Stage 4–5 patients are advised to maintain good fluid intake to preserve residual kidney function.'; flBadge='<span class="badge-ok">INDIVIDUALIZE</span>';
   } else {
@@ -4357,14 +4443,14 @@ function runCalc(){
   // ══ VITAMINS ══
   const vitDTarget = isHealthy ? '15–20 mcg (600–800 IU) cholecalciferol' : '25–50 mcg (1,000–2,000 IU) cholecalciferol';
   const vitDNote = 'Deficiency near-universal in Filipino CKD patients. Replace to target 25-OH Vit D 30–60 ng/mL. Active Vit D (calcitriol) given separately for PTH suppression — different from storage Vit D.';
-  const vitCTarget = '&lt;100 mg';
-  const vitCNote = 'CRITICAL LIMIT in CKD. Excess metabolizes to oxalate — oxalate nephropathy and soft-tissue deposits. Standard 500–1,000 mg supplements are DANGEROUS in CKD.';
+  const vitCTarget = '75–90 mg (RDA)';
+  const vitCNote = 'KDOQI 2020: if intake is low, supplement to meet the RDA (75 mg women, 90 mg men). Avoid high-dose supplements (500 mg/day or more): vitamin C is metabolized to oxalate, which builds up in CKD.';
   const vitATarget = 'Food sources only — NO supplements';
   const vitANote = 'Accumulates in CKD; supplemental retinol causes toxicity. Carotenoids from food (vegetables) are safe. Avoid all multivitamins containing Vitamin A retinol equivalents above 100% DV.';
   const vitBTarget = 'Renal B-complex daily (if on dialysis)';
   const vitBNote = 'Dialysis removes water-soluble B vitamins every session. Standard multivitamins insufficient. Use renal-specific formulation containing B1, B2, B6, B12, folate, niacin, pantothenic acid.';
-  const folateTarget = '1 mg/day';
-  const folateNote = 'Higher than standard DRI for dialysis patients. Reduces homocysteine — elevated in CKD and linked to cardiovascular events.';
+  const folateTarget = isDialysis ? '400 mcg DFE (more if deficient)' : '400 mcg DFE';
+  const folateNote = 'KDOQI 2020: give folic acid (alone or in a B-complex) to correct deficiency. Folic acid lowers homocysteine, but this has not been shown to prevent heart events in kidney failure, so it is not given for that purpose.';
   const vitKNote = 'Emerging role in CKD-MBD — Vit K2 may reduce vascular calcification, but also interactions with anticoagulants. Do not self-supplement; discuss with nephrologist.';
   const vitETarget = '15 mg'; // standard, not changed
   const vitENote = 'Some evidence for antioxidant benefit in CKD. Standard RDA acceptable. Fat-soluble — does not clear with dialysis. Monitor for accumulation at high doses.';
@@ -4376,7 +4462,7 @@ function runCalc(){
     ['Protein',protRange,protMax+'&thinsp;g',protBadge,protNote],
     ['Carbohydrates',`${carbMin}–${carbMax}&thinsp;g`,carbMax+50+'&thinsp;g','<span class="badge-ok">STANDARD</span>',`45–65% of calories. Prefer complex carbs — brown rice, oats, camote. ${dm?'Diabetic: choose low-GI options, monitor portions carefully.':''}`],
     ['Total Fiber',fiberTarget+'&thinsp;g','No UL','<span class="badge-ok">STANDARD</span>','Fiber supports gut health, reduces uremic toxin precursor production (indoxyl sulfate). Filipino sources: okra, ampalaya, malunggay (if K allows).'],
-    ['Total Fat',`${fatMin}–${fatMax}&thinsp;g`,'Minimize sat fat','<span class="badge-warn">QUALITY</span>','Emphasize MUFA/PUFA. Omega-3 (EPA+DHA) 1.8–3.4 g/day supported by KDIGO for CV protection. Use coconut oil sparingly.'],
+    ['Total Fat',`${fatMin}–${fatMax}&thinsp;g`,'Minimize sat fat','<span class="badge-warn">QUALITY</span>','Emphasize MUFA/PUFA. KDOQI 2020 does not support routine fish oil to prevent deaths or heart events in CKD; it may be considered to lower high triglycerides when the physician advises. Use coconut oil sparingly.'],
     ['Fluid',flTarget,'See note',flBadge,flNote],
   ];
 
@@ -4406,10 +4492,10 @@ function runCalc(){
   ] : [
     ['Vitamin D (cholecalciferol)',vitDTarget,'100 mcg (4,000 IU)','<span class="badge-more">SUPPLEMENT</span>',vitDNote],
     ['Active Vitamin D (calcitriol/alfacalcidol)','As prescribed','Individualized','<span class="badge-more">PRESCRIBED</span>','Prescribed for PTH suppression in Stage 4–5 and dialysis. Separate from storage Vit D. Monitor calcium and phosphorus closely — over-supplementation causes hypercalcemia.'],
-    ['Vitamin C','&lt;100 mg','100 mg',`<span class="${['HD','PD','4','5','3b'].includes(stage)?'badge-restrict':'badge-warn'}">${['HD','PD','4','5','3b'].includes(stage)?'STRICT LIMIT':'LIMIT'}</span>`,vitCNote],
+    ['Vitamin C',vitCTarget,'Avoid ≥500 mg supplements','<span class="badge-warn">NO HIGH DOSES</span>',vitCNote],
     ['Vitamin A (retinol)','Food sources ONLY','No supplemental retinol','<span class="badge-avoid">NO SUPPLEMENTS</span>',vitANote],
     ['Renal B-complex',vitBTarget,'—','<span class="badge-more">'+( isDialysis?'REQUIRED':'CONSIDER')+'</span>',vitBNote],
-    ['Folate',folateTarget,'1,000 mcg','<span class="badge-more">'+( isDialysis?'INCREASE':'STANDARD')+'</span>',folateNote],
+    ['Folate',folateTarget,'1,000 mcg','<span class="badge-'+(isDialysis?'more':'ok')+'">'+( isDialysis?'IN B-COMPLEX':'STANDARD')+'</span>',folateNote],
     ['Vitamin E',vitETarget,'1,000 mg','<span class="badge-ok">STANDARD</span>',vitENote],
     ['Vitamin K','120 mcg (food)','No established UL','<span class="badge-warn">CAUTION</span>',vitKNote],
     ['Thiamin (B1)',sex==='M'?'1.2 mg':'1.1 mg','No UL','<span class="badge-more">'+(isDialysis?'SUPPLEMENT':'STANDARD')+'</span>',(isDialysis?'Lost in dialysis — include in renal B-complex.':'Standard intake from varied diet.')],
@@ -4478,7 +4564,7 @@ function runCalc(){
     vwList.push({icon:'🥦',text:'<strong>Food first:</strong> a varied diet with plenty of vegetables, whole grains, and lean protein meets most DRI targets without supplementation.'});
   } else {
     vwList.push({icon:'🚫',text:'<strong>Vitamin A supplements: do NOT take</strong> — accumulates to toxic levels in CKD. Avoid all multivitamins containing retinol above 100% DV.'});
-    vwList.push({icon:'⚠',text:'<strong>Vitamin C: strict 100 mg/day limit</strong> — metabolizes to oxalate. Standard supplements (500–1,000 mg) are contraindicated in CKD.'});
+    vwList.push({icon:'⚠',text:'<strong>Vitamin C: meet the RDA, avoid high doses</strong> — 500 mg/day or more is metabolized to oxalate, which builds up in CKD (KDOQI 2020).'});
     if(isDialysis) vwList.push({icon:'💊',text:'<strong>Renal B-complex required every day</strong> — dialysis removes all water-soluble vitamins each session. Standard multivitamins are insufficient.'});
     vwList.push({icon:'☀',text:'<strong>Vitamin D (cholecalciferol) supplementation almost always needed</strong> — deficiency near-universal in Filipino CKD patients due to indoor lifestyle and melanin pigmentation.'});
     vwList.push({icon:'⚠',text:'<strong>Herbal supplements, barley grass, wheatgrass, malunggay powders</strong>: do NOT take without nephrologist clearance — high potassium, phosphorus, or oxalate content can be fatal.'});
@@ -4525,11 +4611,12 @@ function runCalc(){
     ?`<strong>Weight gain goal: ~300 kcal/day surplus applied</strong>. Target rate 0.25–0.5 kg/week. Combine with resistance exercise to maximize lean mass gain over fat.`
     :`<strong>Weight gain goal: calorie target increased ~250–300 kcal/day</strong>. ${pew?'PEW modifier active — prioritize high biological value protein and calorie-dense kidney-friendly foods.':'Reassess target weight and progress with your renal dietitian.'}`});
   else if(wg==='loss' && pew) clinItems.push({icon:'⚠',text:'<strong>Weight loss goal overridden: protein-energy wasting detected</strong> — nutritional rehabilitation must come before any weight reduction. Refer to renal dietitian urgently.'});
-  if(dm) clinItems.push({icon:'🍚',text:'<strong>Diabetes: low-GI carbohydrates, consistent meal timing</strong> — target HbA1c &lt;7% (KDIGO 2024)'});
+  if(dm) clinItems.push({icon:'🍚',text:'<strong>Diabetes: low-GI carbohydrates, consistent meal timing</strong> — individualized HbA1c target &lt;6.5% to &lt;8.0% (KDIGO 2022)'});
   if(pew) clinItems.push({icon:'⬆',text:'<strong>Protein-energy wasting modifier applied</strong> — consult renal dietitian urgently for nutritional rehabilitation plan'});
   if(huc) clinItems.push({icon:'🍗',text:'<strong>Hyperuricemia / Gout: limit purine-rich foods</strong> — avoid organ meats (liver, kidney, dinuguan), sardines, anchovies, mackerel, and meat broths / bone broth. Limit red meat to ≤1 serving/day. Choose low-fat dairy, eggs, and plant protein. Avoid alcohol and sweetened beverages (fructose elevates uric acid). Adequate hydration (per fluid allowance) supports uric acid clearance. Discuss urate-lowering therapy (allopurinol/febuxostat) with your nephrologist — dose adjustment required in CKD.'});
-  if(kaMode === 'vlpd') clinItems.push({icon:'💊',text:'<strong>VLPD + Ketoanalogue: ' + kaTabs + ' tabs/day</strong> — Ca load: ' + kaCaLoad + ' g/day (' + Math.round(kaTabs*50) + ' mg). Monitor serum calcium monthly; hypercalcemia risk with concurrent active Vitamin D.'});
-  if(kaMode === 'lpd')  clinItems.push({icon:'💊',text:'<strong>LPD + Ketoanalogue: ' + kaTabs + ' tabs/day</strong> — Ca load: ' + kaCaLoad + ' g/day (' + Math.round(kaTabs*50) + ' mg). Take with meals. Monitor serum calcium.'});
+  if(kaMode === 'vlpd') clinItems.push({icon:'💊',text:'<strong>VLPD + Ketoanalogue: ' + (kaTabs||kaDose) + ' tabs/day</strong> — Ca load: about ' + Math.round((kaTabs||kaDose)*50) + ' mg/day. Monitor serum calcium monthly; hypercalcemia risk with concurrent active Vitamin D.'});
+  if(kaMode === 'lpd')  clinItems.push({icon:'🥚',text:'<strong>Low-protein diet 0.55–0.6 g/kg/day</strong>' + (kaTabs ? ' with ketoanalogues ' + kaTabs + ' tabs/day (Ca about ' + Math.round(kaTabs*50) + ' mg/day)' : '') + ' — needs renal dietitian supervision and enough energy (KDOQI 2020).'});
+  if(kaMode === 'vlpd' && kaWarn) clinItems.push({icon:'⚠',text:kaWarn});
   if(kaMode === 'contraindicated') clinItems.push({icon:'⚠',text:'<strong>Ketoanalogue not indicated on dialysis</strong> — ' + kaWarn});
   if(kaWarn && kaMode === 'none' && kaOn) clinItems.push({icon:'ℹ',text:kaWarn});
   clinItems.push({icon:'☀',text:'<strong>Vitamin D: check 25-OH Vit D and supplement</strong> — deficiency near-universal in Filipino CKD patients'});
@@ -4565,7 +4652,7 @@ function runCalc(){
     {label:'Calcium',val:isHealthy?(age>=51&&sex==='F'?'1,200':'1,000'):'800–1,000',unit:'mg / day',cls:''},
     {label:'Fluid',val:flTarget,unit:'/ day',cls:isHD?'rx-restrict':isHealthy?'rx-increase':''},
     ...(huc ? [{label:'Purines',val:'Low-purine diet',unit:'Avoid organ meats, tinapa, sardines, alcohol',cls:'rx-restrict'}] : []),
-    ...(kaMode==='vlpd'||kaMode==='lpd' ? [{label:'KA Tablets',val:kaTabs+' tabs/day',unit:'Ca load: '+kaCaLoad+' g/day',cls:'rx-restrict'}] : []),
+    ...((kaMode==='vlpd'||kaMode==='lpd') && (kaTabs||kaMode==='vlpd') ? [{label:'KA Tablets',val:(kaTabs||kaDose)+' tabs/day',unit:'Ca about '+Math.round((kaTabs||kaDose)*50)+' mg/day',cls:'rx-restrict'}] : []),
   ];
   document.getElementById('rx-grid').innerHTML = rxCells.map(c=>`
     <div class="rx-cell">
@@ -4589,18 +4676,18 @@ function runCalc(){
     if(isDialysis) rxNotes.push('Take phosphate binders with every meal and snack — not before or after');
     if(isHD) rxNotes.push('Weigh yourself daily; inter-dialytic weight gain must not exceed 2–3 kg');
     rxNotes.push(`Protein: ${isDialysis?'high-biological-value sources ≥50% (egg, fish, chicken)':isPreD?'limit to '+protMin+'–'+protMax+' g/day; increase to 1.0 g/kg when starting dialysis':'0.8 g/kg from varied sources'}`);
-    rxNotes.push(`Sodium: limit to ${isDialysis||htn?'&lt;2,000':'&lt;2,300'} mg — avoid patis, toyo, bagoong, instant foods`);
+    rxNotes.push('Sodium: limit to &lt;2,000 mg/day (KDIGO 2024) — avoid patis, toyo, bagoong, instant foods');
     rxNotes.push(`Potassium: ${hk||isDialysis?'strict 2,000 mg limit — leach all vegetables (soak + boil in fresh water)':isPreD?'moderate restriction — monitor serum K every 1–3 months':'adequate intake supports blood pressure control'}`);
     rxNotes.push('Avoid phosphate food additives (labels with "PHOS") — absorbed 90–100%');
     if(isDialysis) rxNotes.push('Daily renal B-complex supplement — dialysis removes water-soluble vitamins');
-    rxNotes.push('Vitamin C maximum 100 mg/day — standard supplements are contraindicated');
+    rxNotes.push('Vitamin C: meet the RDA (75–90 mg/day); avoid high-dose supplements of 500 mg/day or more');
     rxNotes.push('No vitamin A supplements — accumulates to toxic levels in CKD');
     rxNotes.push('Check Vitamin D (25-OH) level and supplement cholecalciferol as directed');
-    if(dm) rxNotes.push('Low-GI carbohydrates; consistent meal timing; HbA1c target &lt;7%');
+    if(dm) rxNotes.push('Low-GI carbohydrates; consistent meal timing; individualized HbA1c target &lt;6.5% to &lt;8.0% (KDIGO 2022)');
     if(pew) rxNotes.push('Protein-energy wasting present — refer to renal dietitian urgently');
     if(huc) rxNotes.push('Hyperuricemia/Gout: avoid organ meats, sardines, anchovies, bone broth, alcohol, fructose-sweetened drinks; limit red meat to ≤1 serving/day; choose eggs and low-fat dairy; adequate hydration per fluid allowance');
-    if(kaMode === 'vlpd') rxNotes.push('Ketoanalogue VLPD: ' + kaTabs + ' tabs/day · protein 0.3 g/kg · Ca load ' + kaCaLoad + ' g/day · monitor serum Ca monthly · take with meals');
-    if(kaMode === 'lpd')  rxNotes.push('Ketoanalogue LPD: ' + kaTabs + ' tabs/day · protein 0.6 g/kg · Ca load ' + kaCaLoad + ' g/day · take with meals · do not take on empty stomach');
+    if(kaMode === 'vlpd') rxNotes.push('Ketoanalogue VLPD: ' + (kaTabs||kaDose) + ' tabs/day · protein 0.28–0.43 g/kg · Ca about ' + Math.round((kaTabs||kaDose)*50) + ' mg/day · monitor serum Ca monthly · take with meals');
+    if(kaMode === 'lpd')  rxNotes.push('Low-protein diet' + (kaTabs ? ' + ketoanalogues ' + kaTabs + ' tabs/day' : '') + ' · protein 0.55–0.6 g/kg' + (kaTabs ? ' · Ca about ' + Math.round(kaTabs*50) + ' mg/day · take with meals' : '') + ' · renal dietitian supervision');
     if(kaMode === 'contraindicated') rxNotes.push('Ketoanalogue: NOT indicated on dialysis — protein target increased per dialysis guidelines');
   }
   if(wg !== 'maintain' && !pew) rxNotes.push(
@@ -5123,5 +5210,43 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 </div>
 <script src="../assets/share-buttons.js" defer></script>
 <script src="../assets/guide-rail.fc5649b680.js" defer></script>
+<script>/* CKD-NUTRI-PROFILE: protein strategy row + shared patient profile for the Recipe Analyzer and Label Scanner */
+(function(){
+  var st=document.getElementById('f-stage'), row=document.getElementById('prot-strat-row');
+  function sync(){ if(row&&st) row.style.display=['3a','3b','4','5'].indexOf(st.value)>=0?'':'none'; }
+  if(st){ st.addEventListener('change',sync); sync(); }
+  var MAP={healthy:'none','1':'g1','2':'g1','3a':'g3a','3b':'g3b','4':'g4','5':'g5',HD:'hd',PD:'pd'}, BACK={g1:'2',g3a:'3a',g3b:'3b',g4:'4',g5:'5',hd:'HD',pd:'PD',none:'healthy'};
+  var UO={high:800,low:400,anuric:100};
+  function v(id){var e=document.getElementById(id);return e?e.value:'';}
+  document.addEventListener('DOMContentLoaded',function(){
+    var N=window.RCMNutri; if(!N) return;
+    var s=N.loadProfile(); if(!s||!s.p) return;
+    var p=s.p, set=function(id,val){var e=document.getElementById(id); if(e&&!e.value&&val!=null&&val!=='') e.value=val;};
+    if(!v('f-stage')&&BACK[p.stage]){ st.value=BACK[p.stage]; sync(); }
+    if((window._unitMode||'metric')==='metric'){ set('f-wt',p.weight); set('f-ht',p.height); }
+    set('f-sex',p.sex); set('f-sk',p.serumK); set('f-sp',p.serumP);
+    if(p.proteinStrategy&&document.getElementById('f-pstrat')) document.getElementById('f-pstrat').value=p.proteinStrategy;
+    if(p.diabetes) document.getElementById('c-dm').checked=true;
+  });
+  var orig=window.runCalc;
+  if(typeof orig==='function') window.runCalc=function(){
+    var r=orig.apply(this,arguments);
+    try{
+      var N=window.RCMNutri, panel=document.getElementById('results-panel');
+      if(N && MAP[v('f-stage')] && v('f-wt')){
+        var wt=parseFloat(v('f-wt')), ht=parseFloat(v('f-ht'));
+        if((window._unitMode||'metric')==='imperial') wt=wt*0.453592;
+        var ui=window._unitMode==='metric'||!window._unitMode;
+        N.saveProfile({stage:MAP[v('f-stage')], weight:Math.round(wt*10)/10, height:ui&&ht?ht:undefined, sex:v('f-sex')||'F',
+          serumK:v('f-sk')||undefined, serumP:v('f-sp')||undefined, urineOutput:v('f-stage')==='HD'?UO[v('f-uo')]:undefined,
+          proteinStrategy:document.getElementById('prot-strat-row').style.display==='none'?undefined:v('f-pstrat'),
+          diabetes:document.getElementById('c-dm').checked, save:true});
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+</script>
+<script src="/assets/ckd-nutrition-core.js?v=1" defer></script>
 </body>
 </html>
