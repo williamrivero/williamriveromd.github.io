@@ -542,6 +542,20 @@ COVERS = {
             ('Which tests should I ask for?', 'Height every visit, calcium, phosphate, PTH, a spine X-ray.'),
             ('Can I just take a bone medicine?', 'Not before the CKD-MBD picture is known.')],
     warn=('Sudden back pain or a new hunch?', 'See your doctor the same day: hip pain after a fall, or tingling after denosumab, means the emergency room.')),
+ 'wgmr-dialysis-not-a-free-pass': dict(
+    strip='Dialysis Is Not a Free Pass', tag='Patient guide · Dialysis and food', accent='#2e6b3e',
+    title='Dialysis Is Not a Free Pass<br><em>How to Eat After You Start</em>',
+    sub='Your appetite is back. Here is what the machine cannot clean up, why the weekend matters most, and why you need more protein, not less.',
+    alt='Editorial cartoon: on a barangay street, a garbage truck painted MON WED FRI drives away while a pile of trash bags by a gate already reaches a red line on the wall; a sheepish tricycle driver holds up one more fat bag, and his granddaughter, a nursing student, hands him a small neat bag instead and points to the weekend on a calendar.',
+    caption='The truck comes three times a week. The trash comes every day.',
+    story=['Mang Rodel, 54, drives a tricycle in Laguna. Three months after starting <b>hemodialysis</b> he felt better than he had in years. "The machine cleans it all now," he told his family, and the lechon and buko juice came back.',
+           'But dialysis works like the barangay garbage truck: it comes only three times a week, about 12 of the week\'s 168 hours. In between, <b>water, salt, potassium and phosphorus</b> pile up, and they pile highest over the long weekend gap. One Monday he had gained 4.6 kg and his potassium was 6.4.',
+           'His granddaughter, a nursing student, helped him plan smaller bags: <b>more protein</b> at every meal, planned treats after an early-week session, and the strictest days from Friday to Monday. Six weeks later his Monday numbers were back in range.'],
+    inside=[('What builds up between sessions?', 'Water, salt, potassium and phosphorus, and where each comes from.'),
+            ('Why is the weekend riskiest?', 'About 68 hours with no dialysis, from Friday to Monday.'),
+            ('Should I eat less protein now?', 'No: most people need more, 1.0 to 1.2 g per kg (KDOQI 2020).'),
+            ('Can I still enjoy a fiesta?', 'Filipino swaps and a weekly rhythm for planned treats.')],
+    warn=('Never eat balimbing (star fruit).', 'Breathless lying flat, chest pain, weakness or a skipped session: get help now.')),
 }
 
 
