@@ -2519,12 +2519,12 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <script defer src="/assets/ckd-nutri-landing.js?v=d4035e135e"></script>
 <script defer src="/assets/rcm-hero-effects.js?v=9b2e26b94c"></script>
 <!-- /CNH-COMPOSITION-ASSETS -->
+<script>/* serum phosphorus in mg/dL from the field and its unit (1 mmol/L = 3.097 mg/dL) */function spMgdl(){var e=document.getElementById('f-sp'),u=document.getElementById('f-sp-unit'),v=parseFloat(String(e&&e.value||'').replace(',','.'));if(!isFinite(v))return NaN;return u&&u.value==='mmol'?Math.round(v*3.097*10)/10:v;}</script>
 <!-- CALC-UI-START -->
 <link rel="stylesheet" href="/assets/calc-ui.629b450c49.css">
 <script src="/assets/calc-ui.6ec51f4f6f.js" defer></script>
 <script>(function(){var q=location.search,h=document.documentElement,off=/[?&]v2=0(&|$)/.test(q);try{off=off||localStorage.getItem('rcm-calc-v2')==='0'}catch(e){}if(/[?&]panel=1(&|$)/.test(q))h.className+=' calc-v2 calc-panel';else if(!off)h.className+=' calc-v2'})()</script>
 <!-- CALC-UI-END -->
-<script>/* serum phosphorus in mg/dL from the field and its unit (1 mmol/L = 3.097 mg/dL) */function spMgdl(){var e=document.getElementById('f-sp'),u=document.getElementById('f-sp-unit'),v=parseFloat(String(e&&e.value||'').replace(',','.'));if(!isFinite(v))return NaN;return u&&u.value==='mmol'?Math.round(v*3.097*10)/10:v;}</script>
 </head>
 <body class="calc-page">
 <header class="site-header">
