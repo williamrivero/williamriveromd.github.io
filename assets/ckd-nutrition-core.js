@@ -183,7 +183,7 @@
   // Count words → portion key on the food record.
   var COUNT = { piece: 'pc', pieces: 'pc', pc: 'pc', pcs: 'pc', piraso: 'pc', whole: 'pc', buo: 'pc', head: 'head', heads: 'head',
     clove: 'clove', cloves: 'clove', butil: 'clove', thumb: 'thumb', thumbs: 'thumb', stalk: 'stalk', stalks: 'stalk', tangkay: 'stalk',
-    bunch: 'bunch', bunches: 'bunch', tali: 'bunch', can: 'can', cans: 'can', lata: 'can', tin: 'can', sachet: 'pack', sachets: 'pack',
+    bunch: 'bunch', bunches: 'bunch', bundle: 'bunch', bundles: 'bunch', tali: 'bunch', can: 'can', cans: 'can', lata: 'can', tin: 'can', sachet: 'pack', sachets: 'pack',
     pack: 'pack', packs: 'pack', packet: 'pack', packets: 'pack', pouch: 'pack', cube: 'cube', cubes: 'cube', slice: 'slice', slices: 'slice',
     fillet: 'pc', fillets: 'pc', link: 'pc', links: 'pc', leaf: 'leaf', leaves: 'leaf', sprig: 'leaf', sprigs: 'leaf',
     pinch: 'pinch', dash: 'pinch', kurot: 'pinch' };
@@ -200,7 +200,10 @@
     s = s.trim().replace(/^[-–•*·]\s*/, '');
     s = s.replace(/(\d)([½¼¾⅓⅔⅛⅜⅝⅞])/g, '$1 $2');
     s = s.replace(/^(\d+(?:[.,]\d+)?)\s*([a-zA-Z])/, '$1 $2');
+    s = s.replace(/^(\d+)\s+and\s+(\d+\/\d+)/i, '$1 $2');
+    s = s.replace(/^(\d+)-(\d+\/\d+)(?!\s*(?:-|–|to)\s*\d)/, '$1 $2');
     var m;
+    if ((m = s.match(/^(\d+)\/(\d+)\s*(?:-|–|to)\s*(\d+)\/(\d+)\s*(.*)$/))) return { q: (+m[1] / +m[2] + +m[3] / +m[4]) / 2, rest: m[5], range: true };
     if ((m = s.match(/^(\d+)\s+(\d+)\/(\d+)\s*(.*)$/))) return { q: +m[1] + +m[2] / +m[3], rest: m[4] };
     if ((m = s.match(/^(\d+)\/(\d+)\s*(.*)$/))) return { q: +m[1] / +m[2], rest: m[3] };
     if ((m = s.match(/^(\d+(?:[.,]\d+)?)\s*(?:-|–|to)\s*(\d+(?:[.,]\d+)?)\s*(.*)$/))) return { q: (+m[1].replace(',', '.') + +m[2].replace(',', '.')) / 2, rest: m[3], range: true };
@@ -255,12 +258,46 @@
 
   var NOISE = /\b(to taste|optional|for garnish|garnish|as needed|kung gusto)\b/i;
 
+  // Section headings inside an ingredient list ("FILLING", "Beef Papaitan Ingredients", "To cook the fish:").
+  function isHeading(raw) {
+    if (/\d/.test(raw)) return false;
+    var t = raw.replace(/[*_#]/g, '').trim();
+    if (/:\s*$/.test(t)) return true;
+    if (/\b(ingredients?|sangkap|recipe|you will need)\b/i.test(t)) return true;
+    if (/^(to (cook|make|serve|assemble|finish)|for the)\b/i.test(t)) return true;
+    var letters = t.replace(/[^A-Za-z]/g, '');
+    return letters.length >= 3 && letters === letters.toUpperCase();
+  }
+  // Named but not eaten in a counted amount ("napa cabbage, for lining the steamer").
+  var SERVE_ONLY = /\b(for (lining|serving|dipping|brushing|greasing|dusting|deep[- ]?frying|frying)|to serve|lining)\b/i;
+  // Foods this table does not hold that would otherwise hit a wrong entry.
+  var NOT_IN_TABLE = /\b(liquid seasoning|water chestnuts?|chocolate|sriracha|chili sauce|chilli sauce|hot sauce|wine(?! vinegar)|sake|mirin|beer|rum|brandy|pork blood|blood|zest|rind|peel(?!ed)|vanilla)\b/i;
+  var WT_UNIT = { oz: 28.35, ounce: 28.35, ounces: 28.35, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6, g: 1, gram: 1, grams: 1, kg: 1000, ml: 1, l: 1000 };
+  // A weight written beside a count or can: "1 (28 ounce) can", "1 crab (about 2 lbs)", "2 fillets, 6 ounces each".
+  function statedWeight(raw) {
+    var re = /(\d+(?:\.\d+)?(?:\s+\d\/\d)?|\d\/\d)\s*-?\s*(oz|ounces?|lbs?|pounds?|grams?|g|kg|ml|l)\b/gi, m;
+    while ((m = re.exec(raw))) {
+      var n = m[1].indexOf('/') > -1 ? m[1].split(/\s+/).reduce(function (a, x) { var f = x.split('/'); return a + (f.length > 1 ? +f[0] / +f[1] : +x); }, 0) : +m[1];
+      var u = m[2].toLowerCase(); if (u === 'ounce') u = 'oz';
+      var before = raw.slice(0, m.index), after = raw.slice(re.lastIndex, re.lastIndex + 8);
+      var each = /^\s*each\b/i.test(after) || (!/\babout\b|\bapprox/i.test(before) &&
+        /^\s*[\d\/.\s½¼¾⅓⅔-]+(?:(?:small|medium|large|big)\s+)?(?:(?:cans?|box(?:es)?|packs?|packages?|jars?|bottles?|sticks?|tins?|pouch(?:es)?|sachets?|bags?|blocks?|bricks?)\s*)?\(\s*$/i.test(before));
+      return { g: n * (WT_UNIT[u] || 1), each: each, ml: u === 'ml' || u === 'l' };
+    }
+    return null;
+  }
+
   /* parseLine(line, foods) → {raw, qty, unit, grams, food, flags[], ml, edible}
      grams = edible grams eaten from the recipe (before dividing by servings). */
   function parseLine(line, foods) {
     var raw = line.trim();
     var out = { raw: raw, qty: null, unit: null, grams: null, food: null, flags: [], ml: null };
     if (!raw) return null;
+    if (isHeading(raw)) return null;
+    // Several ingredients pasted on one line: split them before analyzing.
+    if (raw.length > 80 && (raw.match(/\d+(?:[.\/]\d+)?\s*(?:lbs?|pounds?|tbsp|tablespoons?|tsp|teaspoons?|cups?|grams?|g|kg|oz|ounces?)\b/gi) || []).length >= 2) {
+      out.flags.push('run-on'); out.flags.push('unmatched'); return out;
+    }
     var toTaste = /to taste|as needed|kung gusto|pinch|dash|kurot/i.test(raw);
     var body = raw.replace(/\([^)]*\)/g, function (m) { return ' ' + m.slice(1, -1) + ' '; });
     var pq = parseQty(body);
@@ -278,11 +315,41 @@
       break;
     }
     var name = tokens.slice(i).join(' ');
-    var food = matchFood(name || pq.rest, foods);
+    var juice = raw.match(/\bjuice (?:of|from) (\d+|one|two|three|a|an|half)?\s*(?:\w+\s)?(lemons?|limes?|calamansi|kalamansi)\b/i);
+    var outside = raw.replace(/\([^)]*\)/g, ' ').replace(/,.*$/, '');  // the food is named before notes and commas
+    var food = NOT_IN_TABLE.test(outside) && !juice ? null : (juice ? matchFood('lemon juice', foods) : (matchFood(outside, foods) || matchFood(name || pq.rest, foods)));
     out.qty = pq.q; out.unit = unit; out.name = name;
     if (!food) { out.flags.push('unmatched'); return out; }
+    // Cooked-rice words win over the generic "rice" (raw) entry.
+    if (food.id === 'rice_raw' && /\b(steamed|cooked|day[- ]old|leftover|cold|fried|kanin)\b/i.test(raw)) {
+      food = foods.filter(function (x) { return x.id === 'rice_ck'; })[0] || food;
+    }
+    if (food.id === 'broth_canned' && /\b(powder|granules|cubes?|vegeta)\b/i.test(outside)) food = foods.filter(function (x) { return x.id === 'bouillon'; })[0] || food;
+    if (food.id === 'corn' && /\bbaby corn\b/i.test(raw)) size = 0.1;
+    // "1 Knorr beef cube" is a bouillon cube, not beef cubes.
+    if (food.group === 'protein' && (!unit || COUNT[unit]) && pq.q !== null && pq.q <= 4 && (/\b(knorr|maggi|bouillon|stock cubes?|broth cubes?)\b/i.test(raw) || (/\bcube\b/i.test(raw) && !/\bcubes\b/i.test(raw) && pq.q !== null && pq.q <= 2 && !unit))) {
+      food = foods.filter(function (x) { return x.id === 'bouillon'; })[0] || food;
+    }
+    if (food.id === 'onion' && /\bshallots?\b/i.test(raw) && !/\bfried\b/i.test(raw)) size = 0.3;
     out.food = food;
     var q = pq.q;
+    if (juice) {
+      var jn = { one: 1, two: 2, three: 3, a: 1, an: 1, half: 0.5 }[String(juice[1] || '').toLowerCase()] || +juice[1] || 1;
+      var per = /lime/i.test(juice[2]) ? 30 : /lemon/i.test(juice[2]) ? 45 : 5;
+      out.grams = jn * per; out.ml = food.liquid ? out.grams : null; out.flags.push('juice-of');
+      return out;
+    }
+    if (pq.q === null && SERVE_ONLY.test(raw)) { out.flags.push('serve-only'); return out; }
+    var sw = (!unit || COUNT[unit]) ? statedWeight(raw) : null;
+    if (sw) {
+      var gw = sw.g * (sw.each ? (q || 1) : 1);
+      out.grams = gw * (food.bone && /\b(bone[- ]?in|whole|with bones?)\b/i.test(raw) && !/\bboneless\b/i.test(raw) ? food.bone : 1);
+      out.ml = food.liquid ? gw / (sw.ml ? 1 : (food.density || 1)) : null;
+      out.flags.push('stated-weight');
+      return out;
+    }
+    var inch = /^\s*(?:inch|inches|in|cm)\b/i.test(tokens.slice(0, 1).join(' ')) || /^\s*(?:[- ]?inch|-in)\b/i.test(pq.rest);
+    if (inch && !unit) { var por0 = food.portions || {}; if (por0.thumb) { out.grams = q * por0.thumb; } else if (por0.pc) { out.grams = q * por0.pc * 0.12; } out.flags.push('inch-piece'); if (out.grams !== null) return out; }
     if (q === null) {
       if (toTaste || unit === 'pinch') { q = 1; if (!unit) unit = 'pinch'; out.flags.push('assumed-amount'); }
       else { q = 1; out.flags.push('assumed-one'); }
@@ -314,10 +381,11 @@
     // Edible portion: bone-in meat and whole fish
     var edible = 1;
     // Cut-up chicken, wings, pata, bulalo and shellfish are bought with bone or shell; whole fish counted by the piece too.
-    if (g !== null && food.bone && !/\b(boneless|fillets?|filleted|walang buto|deboned|meat only|shelled|peeled|flaked|laman)\b/i.test(raw) &&
+    if (g !== null && food.bone && !/\b(boneless|fillets?|filleted|walang buto|deboned|meat only|shelled|peeled|flaked|shredded|pulled|laman)\b/i.test(raw) &&
         (/\b(bone[- ]?in|with bones?|may buto|whole|buo|buong)\b/i.test(raw) || food.boneDefault || (food.boneCount && COUNT[unit]))) { edible = food.bone; out.flags.push('edible-portion'); }
     if (g !== null && food.infuse) { edible *= food.infuse; out.flags.push('infusion'); }
     out.grams = g === null ? null : g * edible;
+    if (food.id === 'salt' && out.grams !== null && out.grams > 18) out.flags.push('bulk-salt');
     out.ml = food.liquid ? (ml !== null ? ml : (g !== null ? g / (food.density || 1) : null)) : null;
     if (toTaste) out.flags.push('to-taste');
     return out;

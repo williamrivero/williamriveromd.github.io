@@ -82,6 +82,34 @@ ok(b.perServing.potassium < a.perServing.potassium, 'leaching lowers potassium')
 ok(Math.abs(b.perServing.sodium - a.perServing.sodium) < 0.001, 'leaching leaves sodium alone');
 ok(a.unknown.potassium.some(s => /sinigang/.test(s)), 'sinigang mix potassium flagged unknown');
 
+// ── Paprika recipe test (Dec 8 2026): lines written the way online recipes write them ──
+const pl = s => N.parseLine(s, F);
+const g = s => { const l = pl(s); return l && l.grams !== null ? Math.round(l.grams) : null; };
+ok(pl('BEEF PAPPARDELLE') === null && pl('Beef Papaitan Ingredients') === null && pl('To cook the fish:') === null && pl('FILLING') === null, 'section headings are skipped, not counted as food');
+ok(pl('Salt') !== null && pl('Pepper') !== null, 'one-word ingredients are not headings');
+near(g('1 (28 ounce) can crushed tomatoes'), 794, 2, 'can size in parentheses is used');
+near(g('2 (6-ounce) cans solid, waterpacked tuna'), 340, 2, 'per-can weight times count');
+near(g('8 unpeeled jumbo shrimp (about 1/2 pound)'), 227, 2, '"about" weight is the total');
+near(g('2 skinless salmon fillets 6 ounces each'), 340, 2, '"each" weight times count');
+near(g('1/2 box (400g) graham crackers'), 200, 2, 'half of a 400 g box');
+near(g('1/4 to 1/2 kg pork tenderloin'), 375, 1, 'fraction range midpoint');
+near(g('1-1/2 cups panko bread crumbs'), 162, 2, '1-1/2 is one and a half; panko is dry crumbs');
+near(g('1 and 1/2 kilograms beef brisket'), 1500, 1, '"1 and 1/2"');
+ok(id('3 cups steamed short grain rice') === 'rice_ck' && id('4 cups day-old rice') === 'rice_ck', 'steamed / day-old rice is cooked rice');
+ok(id('1 Knorr beef cube') === 'bouillon' && id('500 g beef cubes') === 'beef', 'bouillon cube vs beef cubes');
+ok(id('1.25 tsp Vegeta, vegetable or chicken stock powder') === 'bouillon', 'stock powder is bouillon, not broth');
+ok(id('2 cups Shredded Chicken (pre-cooked by boiling chicken breast in water with salt and pepper)') !== 'salt', 'food is read before the note in parentheses');
+ok(id('1/3 cup apple cider vinegar') === 'vinegar' && id('½ teaspoon red-pepper flakes') === 'paprika' && id('1 inch piece lemon grass') === 'lemongrass', 'compound names');
+ok(id('½ cup peanut oil') === 'oil' && id('3 tablespoons potato starch') === 'cornstarch' && id('1 pack tamarind soup mix') === 'sinigang_mix', 'oil, starch, soup mix');
+ok(id('1 teaspoon Italian seasoning') === 'spices_dried', 'Italian seasoning is herbs, not bouillon');
+ok(['1/2 cup sweet chili sauce', '4 tablespoons milk chocolate morsels', '1/2 cup dry red wine', '4 tablespoons Knorr Liquid Seasoning', '2 cups water chestnuts'].every(s => !pl(s).food), 'foods not in the table stay unknown, never a wrong match');
+ok(pl('napa cabbage (or lettuce, for lining steamer)').grams === null, 'lining or serving-only lines are not counted');
+near(g('Juice of 1 lemon'), 45, 1, 'juice of one lemon');
+ok(pl('1 cup kosher salt').flags.includes('bulk-salt'), 'brine-size salt is flagged');
+ok(pl('Ingredients 2.5 lb chuck beef, cut into 6-8 pieces 1 tbsp salt + black pepper 2 tbsp oil').flags.includes('run-on'), 'several ingredients on one line are flagged');
+ok(id('1/2 cup grated parmesan cheese') === 'parmesan' && id('1 cup frozen green peas') === 'peas' && id('3 tablespoons Worcestershire sauce') === 'worcestershire' && id('1 cup kimchi') === 'kimchi', 'new foods');
+near(g('1 bunch green beans'), 250, 1, 'bunch of green beans');
+
 // ── Targets (KDIGO 2024 / KDOQI 2020) ──
 let t = N.targets({ stage: 'g4', weight: 60, height: 160, sex: 'F' });
 ok(t.protein.lo === 48 && t.protein.hi === 48, 'G4 default 0.8 g/kg (KDIGO 2024)');
