@@ -19,7 +19,7 @@
 
   window.RCMRecipeExamples = EXAMPLES;   // read by the landing hero (assets/ckd-nutri-landing.js)
 
-  var overrides = {}, profile, last = null;
+  var overrides = {}, profile, last = null, view = null;
 
   function foodOptions(sel) {
     var groups = {};
@@ -74,6 +74,7 @@
     if (avoid.some(function (l) { return /Avoid it|Do not use/.test(l.food.avoid); })) worst = 'high';
     if (r.unmatched.length && worst === 'ok') worst = 'unknown';
     var title = { ok: 'Fits this patient\'s meal budget', caution: 'Use with changes', high: 'Not a good fit as written', unknown: 'Check the unmatched ingredients first' }[worst];
+    view = { r: r, p: p, t: t, b: b, worst: worst, title: title, reasons: reasons, avoid: avoid, tips: [] };
     var html = avoid.map(function (l) { return '<div class="cn-alert"><b>' + esc(l.food.name) + ':</b> ' + esc(l.food.avoid) + '</div>'; }).join('');
     html += '<div class="cn-verdict ' + worst + '" role="status"><span class="cn-dot" aria-hidden="true"></span><div><h4>' + title + '</h4>' +
       '<p>Per serving (1 of ' + r.servings + '), for ' + esc(t.stageLabel) + (p.weight ? ', ' + fmt(p.weight, 1) + ' kg' : '') + '.</p>' +
@@ -132,8 +133,89 @@
     if (b.fluid && r.fluidPerServing > 150) out.push('Each serving carries about ' + fmt(r.fluidPerServing) + ' mL of liquid. On dialysis, eat the solids and take only a few spoonfuls of sabaw, or set "Sabaw eaten" to see the difference.');
     if (t.protein.hi && r.perServing.protein > b.proteinHi * 1.3 && !N.STAGES[t.stage].dialysis) out.push('Protein is about ' + fmt(r.perServing.protein, 1) + ' g per serving, above the meal target of ' + fmt(b.proteinHi, 1) + ' g. A smaller meat or fish portion with more rice or vegetables brings it down.');
     if (t.protein.lo && N.STAGES[t.stage].dialysis && r.perServing.protein < b.proteinLo * 0.7) out.push('Protein is only about ' + fmt(r.perServing.protein, 1) + ' g per serving. On dialysis, add an egg, fish or chicken to reach about ' + fmt(b.proteinLo) + ' g per meal.');
+    if (view) view.tips = out.slice();
     if (!out.length) return '';
     return '<div class="cn-card"><h3>Changes that would help</h3><ul class="cn-tips">' + out.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
+  }
+
+  // ── PDF (assets/rcm-pdf-kit.js): two pages for a typical recipe ──
+  function exportPDF() {
+    var v = view, r = v.r, p = v.p, t = v.t, b = v.b, ps = r.perServing, C = RCMPdf.C;
+    var dish = $('cnr-name').value.trim() || 'Recipe', dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    var sabaw = { '1': 'All', '0.5': 'Half', '0': 'Solids only' }[document.querySelector('[name=cnr-sabaw]:checked').value];
+    var K = RCMPdf.create({ kicker: 'Recipe analysis', title: 'Recipe Nutrient Analysis', subtitle: dish + ' · per serving, against one meal’s budget',
+      label: 'Recipe Nutrient Analysis', patient: dish, date: dateStr,
+      disclaimer: 'Educational estimate, not a prescription. Amounts and brands change the result. Confirm the plan with the nephrologist and renal dietitian.' });
+    K.header();
+    var dial = N.STAGES[t.stage].dialysis;
+    K.fields([
+      ['Dish', dish], ['Servings', r.servings + (r.servings === 1 ? ' serving' : ' servings')], ['Kidney status', t.stageLabel],
+      ['Weight / height', [p.weight ? fmt(p.weight, 1) + ' kg' : '', p.height ? fmt(p.height) + ' cm' : ''].filter(Boolean).join(' · ') || 'Not entered'],
+      ['Latest labs', [p.serumK ? 'K ' + p.serumK + ' mmol/L' : '', p.serumP ? 'P ' + p.serumP + ' mg/dL' : ''].filter(Boolean).join(' · ') || 'Not entered'],
+      ['Cooking', ($('cnr-leach').checked ? 'Vegetables leached' : 'Not leached') + ' · sabaw: ' + sabaw],
+      ['Diabetes', p.diabetes ? 'Yes' : 'No'], ['Date', dateStr]
+    ], 4);
+
+    // verdict
+    var tone = { ok: 'ok', caution: 'warn', high: 'danger', unknown: 'warn' }[v.worst];
+    K.callout({ tone: tone, title: v.title, text: 'Per serving (1 of ' + r.servings + '), for ' + t.stageLabel + (p.weight ? ', ' + fmt(p.weight, 1) + ' kg' : '') + '.', items: v.reasons.concat(v.avoid.map(function (l) { return l.food.name + ': ' + l.food.avoid; })) });
+
+    // per-serving vs meal budget
+    var unk = function (n) { return r.unknown[n].length; };
+    var known = function (n) { return r.unknown[n].length === r.lines.filter(function (l) { return !l.skip; }).length ? null : ps[n]; };
+    var LV = { ok: ['Within budget', 'ok'], caution: ['Above budget', 'warn'], high: ['Well above', 'danger'], low: ['Low', 'warn'], unknown: ['Not known', 'neutral'], info: ['For information', 'neutral'] };
+    function row(name, n, unit, budget, isMin, budgetText, d) {
+      var val = n === 'fluid' ? (r.fluidUnknown ? null : r.fluidPerServing) : known(n);
+      var rt = N.rate(val, budget, isMin), lv = LV[rt.level] || LV.info, partial = n !== 'fluid' && val !== null && unk(n);
+      if (isMin) lv = { ok: ['Meets goal', 'ok'], caution: ['Below goal', 'warn'], low: ['Well below goal', 'danger'] }[rt.level] || lv;
+      if (!budget) lv = ['No limit set', 'neutral'];
+      if (partial && rt.level === 'ok') lv = ['At least', 'warn'];
+      return [{ t: name, b: true }, { t: val === null ? 'Not known' : (partial ? '≥ ' : '') + fmt(val, unit === 'g' ? 1 : 0) + ' ' + unit, b: true, color: C.navy },
+        { t: budget ? (isMin ? '≥ ' : '≤ ') + fmt(budget, unit === 'g' ? 1 : 0) + ' ' + unit : budgetText, color: budget ? C.ink : C.muted },
+        { t: budget && rt.pct !== null ? Math.round(rt.pct) + '%' : '—' }, { tag: { t: lv[0], tone: lv[1] } },
+        { t: partial ? 'Missing for ' + r.unknown[n].length + ' ingredient' + (r.unknown[n].length > 1 ? 's' : '') : '', color: C.muted }];
+    }
+    K.section('Per serving against one meal', 1, 50);
+    K.table([{ h: 'Nutrient', w: 36 }, { h: 'Per serving', w: 26 }, { h: 'Meal budget', w: 30 }, { h: 'Share', w: 16, align: 'r' }, { h: 'Status', w: 27 }, { h: 'Note' }], [
+      row('Sodium', 'sodium', 'mg', b.sodium),
+      row('Potassium', 'potassium', 'mg', b.potassium, false, 'Not restricted'),
+      row('Phosphorus', 'phosphorus', 'mg', b.phosphorus, false, 'Not restricted'),
+      dial ? row('Protein', 'protein', 'g', b.proteinLo, true, 'Enter weight') : row('Protein', 'protein', 'g', b.proteinHi, false, 'Enter weight'),
+      row('Energy', 'kcal', 'kcal', null, false, b.energyLo ? fmt(b.energyLo) + '–' + fmt(b.energyHi) + ' kcal' : 'Enter weight'),
+      row('Fluid (sabaw, drinks)', 'fluid', 'mL', b.fluid, false, 'Not restricted')
+    ], { size: 7.6, after: 2 });
+    K.para('One meal = 30% of the day (three meals and a snack). Sodium: ' + t.sodium.src + '. Potassium: ' + t.potassium.src + '. Phosphorus: ' + t.phosphorus.src + '. Protein: ' + t.protein.src + '.' +
+      (r.hasAdditiveFoods ? ' Processed ingredients often carry phosphate additives, which are absorbed far more than natural phosphorus and are not fully counted.' : ''), { size: 6.8, color: C.muted, after: 4 });
+
+    if (v.tips.length) { K.section('Changes that would help', 2, 20); K.list(v.tips, { size: 7.8 }); }
+
+    // ingredients
+    var rows = r.lines.map(function (l) {
+      var nut = l.nut || {}, per = function (x, d) { return x === null || x === undefined ? '?' : fmt(x / r.servings, d); };
+      var fl = (l.flags || []).filter(function (f) { return FLAG_TEXT[f]; }).map(function (f) { return FLAG_TEXT[f][0]; });
+      if (l.food && l.food.proxy) fl.push('Stand-in: ' + l.food.proxy.split(';')[0]);
+      if ($('cnr-leach').checked && l.food && l.food.leach) fl.push('Leached: potassium −' + Math.round(l.food.leach * 100) + '%');
+      var food = l.skip ? 'Left out of the totals' : l.food ? l.food.name : 'Not matched';
+      var src = l.food ? l.food.src.replace(/^USDA SR Legacy (\d+): .*/, 'USDA SR Legacy $1') : '';
+      if (src.length > 80) src = src.slice(0, 80).replace(/\s+\S*$/, '') + '…';
+      var out = [{ t: l.raw, sub: fl.join(' · ') }, { t: food, b: !!l.food, color: l.food ? C.ink : C.red, sub: src },
+        { t: l.grams === null ? '—' : fmt(l.grams) }, { t: per(nut.sodium) }, { t: per(nut.potassium) }, { t: per(nut.phosphorus) }, { t: per(nut.protein, 1) }];
+      if (!l.food && !l.skip) out._tone = 'warn';
+      return out;
+    });
+    rows.push([{ t: 'Total per serving', b: true }, '', { t: '' }, { t: fmt(ps.sodium), b: true }, { t: fmt(ps.potassium), b: true }, { t: fmt(ps.phosphorus), b: true }, { t: fmt(ps.protein, 1), b: true }]);
+    K.section('Ingredients as matched', v.tips.length ? 3 : 2, 30);
+    K.table([{ h: 'As written', w: 52 }, { h: 'Matched food (source)' }, { h: 'Grams', w: 14, align: 'r' }, { h: 'Na mg', w: 14, align: 'r' }, { h: 'K mg', w: 14, align: 'r' }, { h: 'P mg', w: 14, align: 'r' }, { h: 'Prot g', w: 14, align: 'r' }],
+      rows, { size: 7, after: 2 });
+    K.para('Nutrients are per serving; grams are for the whole recipe line. "?" means USDA or the label does not report that nutrient: it is left out of the total, never counted as zero. Philippine processed foods vary by brand; check the package.', { size: 6.8, color: C.muted, after: 4 });
+
+    K.signature([{ label: 'Reviewed by (name and signature)' }, { label: 'Date' }]);
+    K.references([
+      'Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. (2024). KDIGO 2024 clinical practice guideline for the evaluation and management of chronic kidney disease. Kidney International, 105(4S), S117–S314. https://doi.org/10.1016/j.kint.2023.10.018',
+      'Ikizler, T. A., Burrowes, J. D., Byham-Gray, L. D., et al. (2020). KDOQI clinical practice guideline for nutrition in CKD: 2020 update. American Journal of Kidney Diseases, 76(3 Suppl 1), S1–S107. https://doi.org/10.1053/j.ajkd.2020.05.006',
+      'U.S. Department of Agriculture, Agricultural Research Service. (2018). FoodData Central: SR Legacy. https://fdc.nal.usda.gov/'
+    ], 'Sources');
+    K.finish(new Date().toISOString().slice(0, 10) + '-Recipe-' + (dish.replace(/\s+/g, '-').replace(/[^A-Za-z0-9\-]/g, '') || 'Analysis') + '.pdf');
   }
 
   // ── wire up ──
@@ -148,13 +230,23 @@
     '<div class="cn-row"><label class="cn-check"><input type="checkbox" id="cnr-leach"> Vegetables are leached (cut small, boiled in plenty of water, water thrown away)</label></div>' +
     '<div class="cn-row" role="radiogroup" aria-label="Sabaw eaten"><span class="cn-lab">Sabaw (soup) eaten:</span>' +
     '<label class="cn-check"><input type="radio" name="cnr-sabaw" value="1" checked> All</label><label class="cn-check"><input type="radio" name="cnr-sabaw" value="0.5"> Half</label><label class="cn-check"><input type="radio" name="cnr-sabaw" value="0"> Solids only</label></div>' +
-    '<div class="cn-row cn-noprint"><button type="button" class="cn-btn" id="cnr-go">Analyze recipe</button><button type="button" class="cn-btn cn-ghost" id="cnr-print">Print</button></div></div>' +
+    '<div class="cn-row cn-noprint"><button type="button" class="cn-btn" id="cnr-go">Analyze recipe</button><button type="button" class="cn-btn cn-ghost" id="cnr-print">Download PDF</button></div></div>' +
     '<div id="cnr-out" aria-live="polite"></div>' +
     '<p class="cn-disclaimer">An educational estimate for clinicians, dietitians and patients, not a prescription. Amounts and brands change the result; potassium and phosphorus are often missing for Philippine processed foods. Confirm the plan with the nephrologist and renal dietitian.</p>' +
     '</div>';
   profile = U.profileCard($('cnr-prof'), function () { if (last) analyze(); });
   $('cnr-go').addEventListener('click', function () { overrides = {}; analyze(); $('cnr-out').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  $('cnr-print').addEventListener('click', function () { if (!last) analyze(); window.print(); });
+  $('cnr-print').addEventListener('click', function () {
+    if (!last) analyze();
+    if (!last || !last.lines.length) return;
+    var bt = $('cnr-print'), label = bt.textContent;
+    if (!window.RCMPdf) { window.print(); return; }
+    bt.disabled = true; bt.textContent = 'Preparing PDF…';
+    RCMPdf.load(function (err) {
+      try { if (err) throw err; exportPDF(); } catch (e) { alert('PDF export error: ' + e.message); }
+      bt.disabled = false; bt.textContent = label;
+    });
+  });
   $('cnr-leach').addEventListener('change', function () { if (last) analyze(); });
   root.querySelectorAll('[name=cnr-sabaw]').forEach(function (x) { x.addEventListener('change', function () { if (last) analyze(); }); });
   $('cnr-ing').addEventListener('input', function () { overrides = {}; });

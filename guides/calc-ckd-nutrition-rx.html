@@ -83,6 +83,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="twitter:image:alt" content="Nutrition Prescription Calculator by Dr. William Gregory M. Rivero, MD">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <script defer src="/assets/vendor/jspdf-2.5.1/jspdf.umd.min.js"></script>
+<script defer src="/assets/rcm-pdf-kit.js?v=1"></script>
 <style>
   /* ═══════════════════════════════════════════════════════════════════════════
      MASTER GUIDE CSS — williamriveromd.com
@@ -3759,386 +3760,174 @@ function _addLogoToPDF(doc, logo, pageW, headerH, margin) {
 }
 
 // ── PDF EXPORT ────────────────────────────────────────────────────────
+// Medical-document layout from assets/rcm-pdf-kit.js (shared with the Recipe Analyzer).
 function exportDietPDF(btn) {
-  if (!window.jspdf) { alert('The PDF library has not finished loading. Wait a moment and try again.'); return; }
+  if (!window.RCMPdf) { alert('The PDF tools have not finished loading. Wait a moment and try again.'); return; }
   var allBtns = document.querySelectorAll('.rx-pdf-btn');
   allBtns.forEach(function(b){ b.disabled=true; b.textContent='Generating…'; });
-  _loadClinicLogo(_clinicSlug(), function(logo) {
-    setTimeout(function(){
-      try { _doExportDietPDF(logo); } catch(e) { alert('PDF export error: '+e.message); }
-      allBtns.forEach(function(b){ b.disabled=false; b.textContent='⬇ PDF'; });
-    }, 60);
+  var done = function(){ allBtns.forEach(function(b){ b.disabled=false; b.textContent='⬇ PDF'; }); };
+  RCMPdf.load(function(err){
+    if (err) { alert('PDF export error: '+err.message); done(); return; }
+    _loadClinicLogo(_clinicSlug(), function(logo) {
+      setTimeout(function(){
+        try { _doExportDietPDF(logo); } catch(e) { alert('PDF export error: '+e.message); }
+        done();
+      }, 30);
+    });
   });
 }
 
 function _doExportDietPDF(logo) {
-  var jsPDF = window.jspdf.jsPDF;
-  var doc = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
-  var W = 210, margin = 14, colW = W - margin*2;
-  var y = 0;
+  var C = RCMPdf.C, clean = RCMPdf.clean;
+  var $ = function(id){ return document.getElementById(id); };
+  var val = function(id){ return (($(id)||{}).value||'').trim(); };
+  var optText = function(id){ var s=$(id); return s && s.selectedIndex>=0 ? clean(s.options[s.selectedIndex].textContent) : ''; };
+  var name = val('f-name');
+  var dateStr = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  var validator = val('f-validator');
+  var clinic = _clinicDisplayName(val('f-clinic'));
 
-  var NAVY  = [31,56,100],  TEAL  = [26,107,114], GREEN = [22,101,52];
-  var AMBER = [146,64,14],  RED   = [185,28,28],  GRAY  = [107,114,128];
-  var WHITE = [255,255,255], LIGHT_BG = [240,244,248], BG = [249,250,251];
+  // ── patient facts, read from the form ──
+  var age = val('f-age'), sex = val('f-sex')==='M' ? 'Male' : val('f-sex')==='F' ? 'Female' : '';
+  var wt = parseFloat(val('f-wt'))||0;
+  var htCm = parseFloat(val('f-ht'))||0;
+  if (!htCm && (val('f-ht-ft')||val('f-ht-in'))) htCm = ((parseInt(val('f-ht-ft'))||0)*12 + (parseFloat(val('f-ht-in'))||0))*2.54;
+  var bmi = wt && htCm ? (wt/Math.pow(htCm/100,2)).toFixed(1) : '';
+  var stage = optText('f-stage');
+  var dial = /dialysis/i.test(stage);
+  var conds = []; [['c-dm','Diabetes'],['c-hk','Hyperkalemia'],['c-hp','Hyperphosphatemia'],['c-pew','Protein-energy wasting'],['c-prot','Heavy proteinuria'],['c-htn','Resistant hypertension'],['c-huc','Hyperuricemia / gout'],['c-ka','Ketoanalogues']]
+    .forEach(function(c){ if(($(c[0])||{}).checked) conds.push(c[1]); });
+  var allergies = []; document.querySelectorAll('input[id^="a-"]:checked').forEach(function(a){ allergies.push(a.id.slice(2).replace(/^./,function(c){return c.toUpperCase();})); });
+  if (val('f-allergy-other')) allergies.push(val('f-allergy-other'));
+  var labs = [val('f-sk') ? 'K '+val('f-sk')+' mmol/L' : '', val('f-sp') ? 'P '+val('f-sp')+' mg/dL' : ''].filter(Boolean).join(' · ');
+  var protPlan = $('f-pstrat') && $('f-pstrat').offsetParent !== null ? optText('f-pstrat').replace(/\s*\(.*\)$/,'') : '';
 
-  function sf(style,size,color){ doc.setFont('helvetica',style||'normal'); doc.setFontSize(size||10); doc.setTextColor.apply(doc,color||[30,42,56]); }
-  function fr(x,yy,w,h,col){ doc.setFillColor.apply(doc,col); doc.rect(x,yy,w,h,'F'); }
-  function tx(str,x,yy,opts){ doc.text(str+'',x,yy,opts||{}); }
-  function chk(n){ if(y+n>275){ doc.addPage(); y=14; } }
-
-  // ── HEADER ──
-  var hH = 32;
-  fr(0,0,W,hH,NAVY);
-  sf('bold',16,WHITE); tx('Daily Nutrition Prescription',margin,11);
-  sf('normal',7,[150,170,200]); tx('KDIGO 2024 · NKF KDOQI Nutrition 2020',margin,17);
-  _addLogoToPDF(doc,logo,W,hH,margin);
-  var metaText = (document.getElementById('rx-meta')||{textContent:''}).textContent.trim();
-  if(metaText){ sf('bold',8,WHITE); tx(metaText.substring(0,90),margin,24); }
-  var stageTxt = (document.getElementById('stage-pill')||{textContent:''}).textContent.trim();
-  if(stageTxt){ sf('bold',7,[180,200,220]); tx(stageTxt,margin,29); }
-  y = hH + 5;
-
-  sf('italic',6.5,GRAY);
-  tx('Generated: '+new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}),W-margin,y,{align:'right'});
-  y += 7;
-
-  // ── RX SUMMARY GRID ──
-  chk(16);
-  fr(margin,y,colW,7,NAVY); sf('bold',8.5,WHITE); tx('Nutrition Targets',margin+3,y+5); y+=7;
-
-  var cells = []; document.querySelectorAll('#rx-grid .rx-cell').forEach(function(cell){
-    var lbl = (cell.querySelector('.rx-cell-label')||{textContent:''}).textContent.trim();
-    var valEl = cell.querySelector('.rx-cell-val');
-    var val = valEl ? valEl.textContent.trim() : '';
-    var unit = (cell.querySelector('.rx-cell-unit')||{textContent:''}).textContent.trim();
-    var isR = valEl && valEl.classList.contains('rx-restrict');
-    var isI = valEl && valEl.classList.contains('rx-increase');
-    cells.push({lbl:lbl,val:val,unit:unit,isR:isR,isI:isI});
+  var K = RCMPdf.create({
+    kicker: 'Nutrition prescription', title: 'Daily Nutrition Prescription',
+    subtitle: 'Kidney nutrition targets · KDIGO 2024 and KDOQI 2020',
+    label: 'Daily Nutrition Prescription', patient: name || 'Patient', date: dateStr, clinicLogo: logo,
+    disclaimer: 'Educational estimates based on KDIGO 2024 and KDOQI 2020. Targets must be individualized by the nephrologist and renal dietitian.'
   });
+  K.header();
+  K.fields([
+    ['Patient', name], ['Age / sex', [age ? age+' years' : '', sex].filter(Boolean).join(', ')],
+    ['Weight / height', [wt ? wt+' kg' : '', htCm ? Math.round(htCm)+' cm' : ''].filter(Boolean).join(' · ')], ['Body mass index', bmi ? bmi+' kg/m²' : ''],
+    ['Kidney status', stage.replace(/\s+—\s+/,' · ')], ['Activity level', optText('f-act').replace(/\s+—.*$/,'')],
+    ['Latest labs', labs], [dial ? 'Urine output' : 'Protein plan', dial ? optText('f-uo') : (protPlan || 'Not applicable')],
+    ['Conditions', conds.join(', ') || 'None recorded'], ['Food allergies', allergies.join(', ') || 'None recorded'],
+    ['Date issued', dateStr], ['Prescribed by', validator]
+  ], 4);
 
-  var cpr = 5, cw = colW/cpr, ch = 17;
-  var totalGridRows = Math.ceil(cells.length/cpr);
-  chk(totalGridRows*ch+2);
-  cells.forEach(function(c,ci){
-    var col=ci%cpr, row=Math.floor(ci/cpr);
-    var cx=margin+col*cw, cy=y+row*ch;
-    fr(cx,cy,cw,ch,BG);
-    doc.setDrawColor(220,225,230); doc.setLineWidth(0.2); doc.rect(cx,cy,cw,ch);
-    sf('bold',6,GRAY); tx(c.lbl.toUpperCase(),cx+2,cy+4.5);
-    var vc = c.isR?RED:c.isI?GREEN:TEAL;
-    sf('bold',9,vc);
-    var vlines = doc.splitTextToSize(c.val,cw-4);
-    doc.text(vlines,cx+2,cy+10);
-    sf('normal',6,GRAY); tx(c.unit,cx+2,cy+ch-2);
+  // ── 1 Daily targets ──
+  var cells = [];
+  document.querySelectorAll('#rx-grid .rx-cell').forEach(function(cell){
+    var v = cell.querySelector('.rx-cell-val');
+    cells.push({
+      label: (cell.querySelector('.rx-cell-label')||{textContent:''}).textContent,
+      value: v ? v.textContent.replace(/^[<≤]\s*/,'≤ ') : '',
+      unit: (cell.querySelector('.rx-cell-unit')||{textContent:''}).textContent,
+      mark: v && v.classList.contains('rx-restrict') ? {t:'Limit', tone:'danger'} : v && v.classList.contains('rx-increase') ? {t:'Increase', tone:'ok'} : {t:'Target', tone:'neutral'}
+    });
   });
-  y += totalGridRows*ch+5;
+  var sec = 0;
+  K.section('Daily targets', ++sec, 40);
+  K.stats(cells, 5);
 
-  // ── WEIGHT GOAL SUMMARY ──
-  var wgSumEl = document.getElementById('wg-summary');
-  if (wgSumEl && wgSumEl.style.display !== 'none') {
-    chk(22);
-    fr(margin,y,colW,1.5,TEAL);
-    y+=2.5;
-    fr(margin,y,colW,7,TEAL); sf('bold',8,WHITE); tx('Weight Goal Summary',margin+3,y+5); y+=7;
-    // stats row
-    var wgStats=[]; wgSumEl.querySelectorAll('.wg-stat').forEach(function(s){
-      var val=(s.querySelector('.wg-stat-val')||{textContent:''}).textContent.trim();
-      var lbl=(s.querySelector('.wg-stat-lbl')||{textContent:''}).textContent.trim();
-      if(val) wgStats.push({val:val,lbl:lbl});
+  var wg = $('wg-summary');
+  if (wg && wg.style.display !== 'none') {
+    var parts = []; wg.querySelectorAll('.wg-stat').forEach(function(s){
+      var v=(s.querySelector('.wg-stat-val')||{textContent:''}).textContent.trim(), l=(s.querySelector('.wg-stat-lbl')||{textContent:''}).textContent.trim();
+      if (v) parts.push(l+': '+v);
     });
-    if(wgStats.length){
-      var swW=colW/wgStats.length, swH=14;
-      chk(swH+2);
-      doc.setDrawColor(220,225,230); doc.setLineWidth(0.2);
-      doc.rect(margin,y,colW,swH);
-      wgStats.forEach(function(s,i){
-        var sx=margin+i*swW;
-        fr(sx,y,swW,swH,BG);
-        if(i>0){ doc.setDrawColor(220,225,230); doc.setLineWidth(0.2); doc.line(sx,y,sx,y+swH); }
-        sf('bold',9,TEAL); tx(s.val,sx+swW/2,y+7,{align:'center'});
-        sf('normal',6,GRAY); tx(s.lbl,sx+swW/2,y+12,{align:'center'});
+    K.callout({ tone:'neutral', title:'Weight goal', text: parts.join('  ·  '), items: [(wg.querySelector('.wg-summary-note')||{textContent:''}).textContent.trim()].filter(Boolean) });
+  }
+
+  // ── 2–4 nutrient tables ──
+  var TONES = { 'badge-ok':'ok', 'badge-warn':'warn', 'badge-restrict':'danger', 'badge-avoid':'danger', 'badge-more':'info' };
+  function nutrientTable(tbodyId, title){
+    var tb = $(tbodyId); if (!tb || !tb.rows.length) return;
+    var rows = [];
+    Array.prototype.forEach.call(tb.rows, function(tr){
+      var td = tr.cells; if (td.length < 4) return;
+      var badge = td[3].querySelector('[class^="badge-"]'), note = td[3].cloneNode(true);
+      var bEl = note.querySelector('[class^="badge-"]'); if (bEl) bEl.remove();
+      rows.push([
+        {t: td[0].textContent, b:true},
+        {t: td[1].textContent, b:true, color: C.navy},
+        {t: td[2].textContent, color: C.muted},
+        badge ? {tag: {t: badge.textContent, tone: TONES[badge.className] || 'neutral'}} : '',
+        {t: note.textContent}
+      ]);
+    });
+    K.section(title, ++sec, 30);
+    K.table([{h:'Nutrient', w:26}, {h:'Daily target', w:28}, {h:'Upper limit', w:26}, {h:'Status', w:25}, {h:'Guidance'}], rows, {size:7.4});
+  }
+  nutrientTable('macro-tbody', 'Energy and macronutrients');
+  nutrientTable('mineral-tbody', 'Minerals and electrolytes');
+  nutrientTable('vit-tbody', 'Vitamins, adjusted for CKD');
+
+  var vw = $('vit-warn-list');
+  if (vw && vw.querySelectorAll('li').length) {
+    var items = []; vw.querySelectorAll('li').forEach(function(li){ var sp=li.querySelectorAll('span'); var t=clean(sp.length>1?sp[sp.length-1].innerHTML:li.innerHTML); if(t) items.push(t); });
+    K.callout({ tone:'danger', title: clean(($('vit-warn-heading')||{textContent:'Vitamin cautions'}).textContent) || 'Vitamin cautions', items: items, size: 7.6 });
+  }
+
+  // ── 5 clinical priorities ──
+  var pri = []; document.querySelectorAll('#clin-list li').forEach(function(li){ var sp=li.querySelectorAll('span'); var h=(sp.length>1?sp[sp.length-1]:li).innerHTML.replace(/<strong>/g,'<b>').replace(/<\/strong>/g,'</b>'); if(clean(h)) pri.push(h); });
+  if (pri.length) { K.section('Clinical priorities', ++sec, 20); K.list(pri, {numbered:true, size:7.8}); }
+
+  // ── 6 dietary instructions ──
+  var notes = []; document.querySelectorAll('#rx-notes li').forEach(function(li){ var t=clean(li.textContent).replace(/^•\s*/,''); if(t) notes.push(t); });
+  if (notes.length) { K.section('Dietary instructions', ++sec, 40); K.list(notes, {cols:2, size:7.6}); }
+
+  // ── orders + signature ──
+  K.ensure(54);   // keep the orders box and the signature together
+  K.writeBox('Additional orders, plans and remarks', 3);
+  K.signature([
+    {label:'Prescribed by (name and signature)', value: validator, sub: clinic},
+    {label:'PRC license no.'},
+    {label:'Date', value: dateStr}
+  ]);
+
+  // ── attachment: 7-day meal plan ──
+  var mp = $('meal-plan-wrap');
+  if (mp && mp.style.display !== 'none' && document.querySelector('.mp-day')) {
+    K.ensure(999); // start the attachment on a fresh page (running header included)
+    K.section('Attachment: sample 7-day meal plan', null, 40);
+    K.para('A worked example that meets the daily targets above. Follow each day as a whole; swap a meal only for another meal of the same slot.', {size:7.6, color:C.muted, after:3});
+    var slots = [], rows = [];
+    document.querySelectorAll('.mp-day').forEach(function(day, di){
+      var row = [{t: clean((day.querySelector('.mp-day-header')||{textContent:''}).textContent).replace(/,.*$/,''), b:true, color:C.navy}];
+      day.querySelectorAll('.mp-meal').forEach(function(m, mi){
+        if (!di) slots.push(clean((m.querySelector('.mp-slot-lbl')||{textContent:''}).textContent));
+        row.push({ t: (m.querySelector('.mp-meal-name')||{textContent:''}).textContent, b:true,
+          sub: (m.querySelector('.mp-meal-desc')||{textContent:''}).textContent,
+          note: clean((m.querySelector('.mp-note')||{textContent:''}).textContent).replace(/^!\s*/,'') });
       });
-      y+=swH+2;
-    }
-    var wgNote=(wgSumEl.querySelector('.wg-summary-note')||{textContent:''}).textContent.trim();
-    if(wgNote){
-      var wgLines=doc.splitTextToSize(wgNote,colW-4);
-      chk(wgLines.length*4.5+4);
-      sf('normal',7,[44,51,64]); doc.text(wgLines,margin+2,y+4.5);
-      y+=wgLines.length*4.5+6;
-    }
-  }
-
-  // helper: strip HTML tags, decode entities, remove emoji for jsPDF Helvetica
-  function _pdfText(str) {
-    if (!str) return '';
-    return str
-      .replace(/<[^>]+>/g, '')                         // strip HTML tags
-      .replace(/&le;/g, '<=').replace(/&ge;/g, '>=')
-      .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-      .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ')
-      .replace(/&thinsp;/g, ' ').replace(/&ndash;/g, '-').replace(/&mdash;/g, '--')
-      .replace(/[^\x00-\x7EÀ-ɏ]/g, function(c) {
-        // keep extended Latin; map common symbols; drop the rest
-        var map = {'≤':'<=','≥':'>=','←':'<-','→':'->','↔':'<->',
-                   '↑':'^','↓':'v','×':'x','—':'--','–':'-',
-                   '‘':"'",'’':"'",'“':'"','”':'"','°':'deg',
-                   'μ':'u','α':'alpha','β':'beta','≥':'>=',
-                   'µ':'u','±':'+/-','½':'1/2','¼':'1/4',
-                   '‰':'ppt','≈':'~','®':'(R)','©':'(C)'};
-        return map[c] || '';
-      })
-      .replace(/\s+/g, ' ').trim();
-  }
-
-  // helper: render a full data table from a DOM table element
-  function _renderTable(tableEl, title, titleColor){
-    if(!tableEl) return;
-    var rows=[]; tableEl.querySelectorAll('tbody tr').forEach(function(tr){
-      var cells=[]; tr.querySelectorAll('td').forEach(function(td){ cells.push(_pdfText(td.textContent.trim())); });
-      if(cells.length) rows.push(cells);
+      rows.push(row);
     });
-    var heads=[]; tableEl.querySelectorAll('th').forEach(function(th){ heads.push(th.textContent.trim()); });
-    if(!rows.length) return;
-    chk(14);
-    fr(margin,y,colW,7,titleColor||TEAL); sf('bold',8,WHITE); tx(title,margin+3,y+5); y+=7;
-    // header row
-    var cw2=colW/Math.max(heads.length,1);
-    fr(margin,y,colW,6,[240,242,245]);
-    doc.setDrawColor(210,215,225); doc.setLineWidth(0.15); doc.rect(margin,y,colW,6);
-    heads.forEach(function(h,i){ sf('bold',6,GRAY); tx(h,margin+i*cw2+2,y+4.5); });
-    y+=6;
-    rows.forEach(function(row){
-      // estimate row height from longest cell
-      var maxH=7;
-      row.forEach(function(cell,i){
-        var lines=doc.splitTextToSize(cell||'',cw2-4);
-        var h=lines.length*4.5+3; if(h>maxH) maxH=h;
-      });
-      chk(maxH);
-      doc.setDrawColor(220,225,230); doc.setLineWidth(0.1); doc.rect(margin,y,colW,maxH);
-      row.forEach(function(cell,i){
-        var cx=margin+i*cw2;
-        if(i>0){ doc.setDrawColor(220,225,230); doc.setLineWidth(0.1); doc.line(cx,y,cx,y+maxH); }
-        var lines=doc.splitTextToSize(cell||'',cw2-4);
-        sf('normal',7,[44,51,64]); doc.text(lines,cx+2,y+4);
-      });
-      y+=maxH;
-    });
-    y+=4;
+    var cols = [{h:'Day', w:20}].concat(slots.map(function(s){ return {h:s}; }));
+    K.table(cols, rows, {size:7});
+    K.section('How to use this meal plan', null, 20);
+    K.list([
+      '<b>Daily totals count.</b> Mixing meals from different days will not meet the daily targets.',
+      '<b>Swaps.</b> Replace a meal only with another of the same slot, within the same stage and allergy limits.',
+      '<b>Snacks.</b> The snack can be split into two smaller portions without changing the day’s total.',
+      '<b>Not counted.</b> Cooking oil, condiments (toyo, patis, suka), sugar in drinks and nibbles. Keep added fat and sweet drinks low.',
+      '<b>Rice.</b> Meals assume 1 cup cooked rice (about 200 g, 260 kcal). Adjust the serving to meet, not exceed, the energy target.',
+      '<b>Leaching</b> for high potassium or dialysis: soak cut vegetables 2 hours or more, drain, boil in fresh water, drain again (lowers potassium by about 30–50%).',
+      '<b>A prototype, not a prescription.</b> Portions are approximate; the renal dietitian adjusts them to laboratory results and weight trends.'
+    ], {cols:2, size:7});
   }
 
-  // ── FULL MACRO / MINERAL / VITAMIN TABLES ──
-  var macroTbl2 = document.getElementById('macro-tbody') && document.getElementById('macro-tbody').closest('table');
-  var minTbl2   = document.getElementById('mineral-tbody') && document.getElementById('mineral-tbody').closest('table');
-  var vitTbl2   = document.getElementById('vit-tbody') && document.getElementById('vit-tbody').closest('table');
-  _renderTable(macroTbl2, 'Macronutrients & Energy', TEAL);
-  _renderTable(minTbl2,   'Minerals & Electrolytes', NAVY);
-  _renderTable(vitTbl2,   'Vitamins — CKD-Adjusted', [80,50,120]);
+  // ── references ──
+  K.references([
+    'Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. (2024). KDIGO 2024 clinical practice guideline for the evaluation and management of chronic kidney disease. Kidney International, 105(4S), S117–S314. https://doi.org/10.1016/j.kint.2023.10.018',
+    'Ikizler, T. A., Burrowes, J. D., Byham-Gray, L. D., et al. (2020). KDOQI clinical practice guideline for nutrition in CKD: 2020 update. American Journal of Kidney Diseases, 76(3 Suppl 1), S1–S107. https://doi.org/10.1053/j.ajkd.2020.05.006'
+  ], 'Guideline sources');
 
-  // ── VITAMIN WARNINGS ──
-  var vitWarnEl = document.getElementById('vit-warn-list');
-  if(vitWarnEl && vitWarnEl.querySelectorAll('li').length){
-    var warnItems=[]; vitWarnEl.querySelectorAll('li').forEach(function(li){ var spans=li.querySelectorAll('span'); var src=spans.length>1?spans[spans.length-1].innerHTML:li.innerHTML; var t=_pdfText(src); if(t) warnItems.push(t); });
-    var warnHead2=_pdfText(document.getElementById('vit-warn-heading') ? document.getElementById('vit-warn-heading').textContent : 'Vitamin Cautions');
-    chk(14);
-    fr(margin,y,colW,7,RED); sf('bold',8,WHITE); tx(warnHead2||'Vitamin Cautions',margin+3,y+5); y+=7;
-    warnItems.forEach(function(item){
-      var lines=doc.splitTextToSize('! '+item, colW-10); var rh=lines.length*4.5+5;
-      chk(rh); fr(margin,y,colW,rh,[255,245,245]);
-      doc.setDrawColor(252,165,165); doc.setLineWidth(0.15); doc.rect(margin,y,colW,rh);
-      sf('normal',7,[150,30,30]); doc.text(lines,margin+4,y+4.5,{maxWidth:colW-8}); y+=rh+1;
-    });
-    y+=3;
-  }
-
-  // ── CLINICAL PRIORITIES ──
-  var clinItems=[];
-  document.querySelectorAll('#clin-list li').forEach(function(li){
-    var spans=li.querySelectorAll('span');
-    var txt=spans.length>1?spans[spans.length-1].textContent:li.textContent;
-    var clean=_pdfText(txt);
-    if(clean) clinItems.push(clean);
-  });
-  if(clinItems.length){
-    chk(14);
-    fr(margin,y,colW,7,[15,30,46]); sf('bold',8,WHITE); tx('Clinical Priorities for Your Stage',margin+3,y+5); y+=8;
-    clinItems.forEach(function(item){
-      var lines=doc.splitTextToSize('• '+item.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'),colW-4);
-      var rh=lines.length*4.5+3;
-      chk(rh);
-      fr(margin,y,colW,rh,BG);
-      doc.setDrawColor(220,225,230); doc.setLineWidth(0.1); doc.rect(margin,y,colW,rh);
-      sf('normal',7,[44,51,64]); doc.text(lines,margin+3,y+4);
-      y+=rh+1;
-    });
-    y+=3;
-  }
-
-  // ── DIETARY INSTRUCTIONS ──
-  var rxNotes=[]; document.querySelectorAll('#rx-notes li').forEach(function(li){
-    var t=_pdfText(li.textContent.trim().replace(/^•\s*/,''));
-    if(t) rxNotes.push(t);
-  });
-  if(rxNotes.length){
-    chk(14);
-    fr(margin,y,colW,7,TEAL); sf('bold',8,WHITE); tx('Key Dietary Instructions',margin+3,y+5); y+=8;
-    var half=Math.ceil(rxNotes.length/2);
-    var noteCols=[[],[]];
-    rxNotes.forEach(function(n,i){ noteCols[i<half?0:1].push(n); });
-    var noteColW=colW/2-2;
-    var maxRows=Math.max(noteCols[0].length,noteCols[1].length);
-    var rowH=7;
-    chk(maxRows*rowH+3);
-    [0,1].forEach(function(ci){
-      var nx=margin+ci*(noteColW+4);
-      var ny=y;
-      noteCols[ci].forEach(function(note){
-        var lines=doc.splitTextToSize('• '+note,noteColW-2);
-        sf('normal',7,[44,51,64]);
-        doc.text(lines,nx+2,ny+4);
-        ny+=Math.max(lines.length*4.5,rowH);
-      });
-    });
-    y+=maxRows*rowH+5;
-  }
-
-  // ── 7-DAY MEAL PLAN ──
-  var mpWrap2 = document.getElementById('meal-plan-wrap');
-  if (mpWrap2 && mpWrap2.style.display !== 'none') {
-    chk(14);
-    fr(margin,y,colW,7,TEAL); sf('bold',8,WHITE); tx('Sample 7-Day Meal Plan based on Daily Nutrition Prescription',margin+3,y+5); y+=8;
-
-    document.querySelectorAll('.mp-day').forEach(function(dayEl){
-      var dayName = _pdfText((dayEl.querySelector('.mp-day-header')||{textContent:''}).textContent.trim());
-      var mealEls = dayEl.querySelectorAll('.mp-meal');
-      var mealArr=[];
-      mealEls.forEach(function(mel){
-        var slot=(mel.querySelector('.mp-slot-lbl')||{textContent:''}).textContent.replace(/[\u{1F300}-\u{1FFFF}]/gu,'').trim();
-        var name=(mel.querySelector('.mp-meal-name')||{textContent:''}).textContent.trim();
-        var desc=(mel.querySelector('.mp-meal-desc')||{textContent:''}).textContent.trim();
-        var note=(mel.querySelector('.mp-note')||{textContent:''}).textContent.replace(/^⚠\s*/,'').trim();
-        mealArr.push({slot:slot,name:name,desc:desc,note:note});
-      });
-      // Day header row
-      chk(8);
-      fr(margin,y,colW,6,[235,241,248]);
-      doc.setDrawColor(220,225,230); doc.setLineWidth(0.2); doc.rect(margin,y,colW,6);
-      sf('bold',8,NAVY); tx(dayName,margin+3,y+4.5);
-      y+=6;
-      // Meal cells
-      var mcW=colW/4;
-      var allL=mealArr.map(function(m){
-        sf('normal',6,GRAY);
-        return {
-          nL:doc.splitTextToSize(m.name,mcW-4),
-          dL:doc.splitTextToSize(m.desc,mcW-4),
-          oL:m.note?doc.splitTextToSize(m.note,mcW-4):[]
-        };
-      });
-      var cellH=allL.reduce(function(mx,l){
-        var h=5+l.nL.length*3.8+l.dL.length*3.2+(l.oL.length?l.oL.length*3+2:0)+2;
-        return h>mx?h:mx;
-      },12);
-      chk(cellH+1);
-      mealArr.forEach(function(m,mi){
-        var cx=margin+mi*mcW;
-        fr(cx,y,mcW,cellH,BG);
-        doc.setDrawColor(220,225,230); doc.setLineWidth(0.15); doc.rect(cx,y,mcW,cellH);
-        var ly2=y+4;
-        sf('bold',5.5,GRAY); tx(m.slot.toUpperCase(),cx+2,ly2);
-        ly2+=3.8;
-        sf('bold',6.5,NAVY); doc.text(allL[mi].nL,cx+2,ly2);
-        ly2+=allL[mi].nL.length*3.8+1;
-        sf('normal',5.5,GRAY); doc.text(allL[mi].dL,cx+2,ly2);
-        if(allL[mi].oL.length){
-          ly2+=allL[mi].dL.length*3.2+2;
-          sf('bold',5.5,AMBER); doc.text(allL[mi].oL,cx+2,ly2);
-        }
-      });
-      y+=cellH+1;
-    });
-
-    // ── MEAL PLAN NOTES ──
-    var mpNoteItems = [
-      'Targets are cumulative per day. Cherry-picking individual meals across days will not achieve your daily goals — follow each day as a complete unit.',
-      'Substitutions: swap a meal for another of the same slot (e.g. one breakfast for another breakfast) within the same CKD stage and allergen restrictions. Do not swap across slots.',
-      'Split the snack if preferred. The single snack per day can be divided into two smaller portions (mid-morning + mid-afternoon) without changing the daily total.',
-      'Hidden calorie sources not counted: cooking oil, condiments (toyo, patis, suka), sugar in beverages, and incidental nibbles. Minimise added fats and avoid sweetened drinks.',
-      'Rice portions matter. Meals assume 1 cup cooked rice (~200 g, ~260 kcal). Adjust your serving to meet — not exceed — your daily calorie target.',
-      'Leaching is mandatory if you have hyperkalemia or are on dialysis: soak vegetables in water ≥2 hrs → drain → boil in fresh water → drain again. Reduces potassium by 30–50%.',
-      'This plan is a prototype, not a prescription. Portion sizes are approximate. Your renal dietitian must review and adjust based on your actual laboratory results and weight trends.'
-    ];
-    chk(10);
-    fr(margin,y,colW,6,[235,241,248]);
-    doc.setDrawColor(200,210,220); doc.setLineWidth(0.15); doc.rect(margin,y,colW,6);
-    sf('bold',7,NAVY); tx('How to Use This Meal Plan',margin+3,y+4.5);
-    y+=6;
-    var noteHalf=Math.ceil(mpNoteItems.length/2), noteColW2=(colW-4)/2;
-    [[0,noteHalf],[noteHalf,mpNoteItems.length]].forEach(function(range,ci){
-      var nx=margin+ci*(noteColW2+4), ny=y+2;
-      for(var ni=range[0];ni<range[1];ni++){
-        var lines=doc.splitTextToSize('• '+mpNoteItems[ni],noteColW2-3);
-        var rh=lines.length*3.8+2;
-        chk(rh);
-        sf('normal',5.8,[50,60,74]); doc.text(lines,nx+2,ny+3.5);
-        ny+=rh;
-      }
-    });
-    // estimate total height for notes block
-    var totalNoteH=0;
-    mpNoteItems.forEach(function(item){ totalNoteH+=doc.splitTextToSize('• '+item,noteColW2-3).length*3.8+2; });
-    y+=Math.ceil(totalNoteH/2)+6;
-  }
-
-  // ── ADDITIONAL ORDERS / REMARKS ──
-  var remarksH = 36;
-  chk(remarksH + 6); y += 4;
-  fr(margin, y, colW, remarksH, LIGHT_BG);
-  doc.setDrawColor.apply(doc, NAVY); doc.setLineWidth(0.3); doc.rect(margin, y, colW, remarksH);
-  sf('bold', 7, TEAL); tx('Additional Orders / Plans / Remarks', margin + 3, y + 5.5);
-  doc.setDrawColor(160, 170, 185); doc.setLineWidth(0.3);
-  var lineSpacing = (remarksH - 10) / 5;
-  for (var rl = 0; rl < 5; rl++) {
-    var ly3 = y + 11 + rl * lineSpacing;
-    doc.line(margin + 4, ly3, margin + colW - 4, ly3);
-  }
-  y += remarksH + 4;
-
-  // ── VALIDATED BY ──
-  var validatorName=((document.getElementById('f-validator')||{}).value||'').trim();
-  var clinicName=_clinicDisplayName((document.getElementById('f-clinic')||{}).value||'');
-  var vboxH=24+(clinicName?6:0);
-  chk(vboxH+8); y+=4;
-  fr(margin,y,colW,vboxH,LIGHT_BG);
-  doc.setDrawColor.apply(doc,NAVY); doc.setLineWidth(0.3); doc.rect(margin,y,colW,vboxH);
-  sf('bold',8,NAVY); tx('Validated by:',margin+3,y+6);
-  if(validatorName){ sf('normal',9,NAVY); tx(validatorName,margin+3,y+13); }
-  if(clinicName){ sf('italic',7,GRAY); tx(clinicName,margin+3,y+(validatorName?20:13)); }
-  doc.setDrawColor(120,120,120); doc.setLineWidth(0.4);
-  doc.line(margin+110,y+vboxH-5,margin+colW-4,y+vboxH-5);
-  sf('italic',6,GRAY); tx('Signature / Date',margin+colW-4,y+vboxH-1,{align:'right'});
-  y+=vboxH+5;
-
-  // ── DISCLAIMER ──
-  chk(14);
-  var dlines=doc.splitTextToSize('⚕ Educational estimates only. Based on KDIGO 2024 and NKF KDOQI Nutrition 2020. Actual targets must be individualized by your nephrologist and renal dietitian. Not a substitute for professional medical advice.',colW);
-  sf('italic',6.5,GRAY); doc.text(dlines,margin,y);
-
-  // ── FOOTER on every page ──
-  var pc=doc.getNumberOfPages();
-  for(var pi=1;pi<=pc;pi++){
-    doc.setPage(pi);
-    fr(0,287,W,10,NAVY);
-    sf('normal',7,[160,180,200]);
-    tx('Daily Nutrition Prescription',margin,292);
-    tx('Page '+pi+' of '+pc,W-margin,292,{align:'right'});
-  }
-
-  // ── SAVE ──
-  var patName=((document.getElementById('f-name')||{}).value||'').trim().replace(/\s+/g,'-').replace(/[^A-Za-z0-9\-]/g,'')||'Patient';
-  var today=new Date().toISOString().slice(0,10);
-  doc.save(today+'-DietRx-'+patName+'.pdf');
+  var file = (name||'Patient').replace(/\s+/g,'-').replace(/[^A-Za-z0-9\-]/g,'') || 'Patient';
+  K.finish(new Date().toISOString().slice(0,10)+'-Nutrition-Rx-'+file+'.pdf');
 }
 
 // ── WEIGHT GOAL TOGGLE ──────────────────────────────────────────────
