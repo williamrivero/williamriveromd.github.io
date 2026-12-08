@@ -65,8 +65,8 @@
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1], ["reasoning", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Assess",  items: [["drugs", 1], ["calculators", 1]] },   // Rx Check hidden from the menu until Dr. Rivero finishes his checks (Dec 7 2026); re-add ["rxcheck", 1] after "drugs"   // Renamed Review -> Assess and Handouts moved to Explore (Dr. Rivero, Dec 8 2026)
-    { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1], ["videos", 1], ["whyfree", 1]] },   // Kidney Care Finder is available from every Explore menu.
-    { id: "feedback", title: "Review", items: [["about", 1], ["updates", 0], ["review", 0]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
+    { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1], ["videos", 1]] },   // Kidney Care Finder is available from every Explore menu.
+    { id: "feedback", title: "Review", items: [["about", 1], ["updates", 0], ["review", 0], ["whyfree", 1]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
   ];
 
   function keyOf(href) {
@@ -839,11 +839,18 @@
           hub.querySelector(".rsn-apps").appendChild(l);
         });
         var hh = hub.querySelector(".rsn-hh"), apd = hub.querySelector(".rsn-apps");   // folded until tapped (Dr. Rivero, Dec 6 2026)
-        hh.addEventListener("click", function () {
-          var on = apd.hidden;
-          apd.hidden = !on;
-          hh.setAttribute("aria-expanded", on ? "true" : "false");
-        });
+        function hubSet(on) { apd.hidden = !on; hh.setAttribute("aria-expanded", on ? "true" : "false"); }
+        hh.addEventListener("click", function () { hubSet(apd.hidden); });
+        if (hoverable) {
+          // Mouse screens (Dr. Rivero, Dec 8 2026: "auto expand and collapse App Hub"): the apps open after the pointer
+          // rests on the card (or keyboard focus enters it) and fold again when the pointer or focus leaves.
+          var ht = null;
+          hub.classList.add("rsn-hub-auto");
+          hub.addEventListener("mouseenter", function () { clearTimeout(ht); ht = setTimeout(function () { hubSet(true); }, 300); });
+          hub.addEventListener("mouseleave", function () { clearTimeout(ht); ht = setTimeout(function () { if (!hub.contains(document.activeElement)) hubSet(false); }, 400); });
+          hub.addEventListener("focusin", function () { clearTimeout(ht); hubSet(true); });
+          hub.addEventListener("focusout", function (e) { if (!hub.contains(e.relatedTarget)) { clearTimeout(ht); hubSet(false); } });
+        }
         grid.appendChild(hub);
         return;
       }
@@ -993,7 +1000,7 @@
   function openD(w) {
     dgroups.forEach(function (x) {
       var on = x === w;
-      if (!on) { var hs = x.querySelectorAll(".rcm-hx-on"); for (var i = 0; i < hs.length; i++) hs[i].classList.remove("rcm-hx-on"); }
+      if (!on) { var hs = x.querySelectorAll(".rcm-hx-on"); for (var i = 0; i < hs.length; i++) hs[i].classList.remove("rcm-hx-on"); var hb = x.querySelectorAll(".rsn-hub-auto"); for (var j = 0; j < hb.length; j++) { hb[j].querySelector(".rsn-apps").hidden = true; hb[j].querySelector(".rsn-hh").setAttribute("aria-expanded", "false"); } }
       x.classList.toggle("open", on);
       x.querySelector(".rcm-dt").setAttribute("aria-expanded", on ? "true" : "false");
     });
