@@ -5,7 +5,8 @@ the physiology then the proposed mechanisms being appraised. Do several.").
 For each paper in PAPERS the panel rebuilds that appraisal's "Physiology first" flowchart one row at a time: the starting
 point, the physiology (the proposed mechanisms, gray dashed), what the study measured (amber), the outcome (teal for a
 randomized finding, gray dashed when not established), then our verdict and the flowchart's own limitation line. Then
-it moves to the next paper. Every word comes from the FLOW v2 configs in tools/journal_club/physiology/<slug>.json
+it moves to the next paper. Under each title the paper's research question (the "short" entry in
+research_questions.json, Dec 9 2026, William) slides in first and stays while the flowchart builds. Every word comes from the FLOW v2 configs in tools/journal_club/physiology/<slug>.json
 (titles, subtitles, bodies, tiers, rows, limitation; each node is ledgered against its page) and the verdict badge on
 the library tile, so the panel can never say more than the appraisal. Edit PAPERS to change the set.
 
@@ -25,6 +26,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PHYS = HERE / "physiology"
+RQ = HERE / "research_questions.json"  # each paper's research question ("short"), Dec 9 2026
 
 # Library order is not used: this is a teaching sequence across designs and verdicts.
 PAPERS = [
@@ -66,8 +68,8 @@ function render(){var k=still()?R:s;
  rail.forEach(function(li,i){li.className=i===k?'is-on':i<k?'is-done':''});
  cnt.textContent='Paper '+(p+1)+' of '+N+' · '+names[k];open.href=ps[p].getAttribute('data-href')}
 function say(){var e=ps[p],k=still()?R:s,c=e.querySelector('.jlpf-cap[data-k="'+k+'"]');
- live.textContent=e.getAttribute('data-title')+'. '+c.getAttribute('data-say')+': '+[].slice.call(c.children,1).map(function(x){return x.textContent}).join(' ').replace(/\s+/g,' ').trim()}
-function schedule(){clearTimeout(timer);timer=0;if(on())timer=setTimeout(advance,s===R?8000:s===0?3600:4600)}
+ var q=e.querySelector('.jlpf-qt');live.textContent=e.getAttribute('data-title')+'. '+(k===0&&q?'Research question: '+q.textContent+' ':'')+c.getAttribute('data-say')+': '+[].slice.call(c.children,1).map(function(x){return x.textContent}).join(' ').replace(/\s+/g,' ').trim()}
+function schedule(){clearTimeout(timer);timer=0;if(on())timer=setTimeout(advance,s===R?8000:s===0?5600:4600)}
 function ensure(){if(!on()){clearTimeout(timer);timer=0}else if(!timer)schedule()}
 function advance(){timer=0;if(s<R)s++;else{p=(p+1)%N;s=0}render();schedule()}
 function step(d){clearTimeout(timer);if(still()){p=(p+d+N)%N}else{s+=d;if(s>R){s=0;p=(p+1)%N}else if(s<0){p=(p-1+N)%N;s=R}}render();say();schedule()}
@@ -99,6 +101,7 @@ def _plain(v: str) -> str:
 def render(tiles):
     esc = lambda v: html.escape(str(v), quote=True)
     papers = []
+    rqs = json.loads(RQ.read_text(encoding="utf-8"))
     for i, slug in enumerate(PAPERS):
         href = slug + ".html"
         tile = next((t for t in tiles if t["href"] == href), None)
@@ -109,6 +112,9 @@ def render(tiles):
         rows = cfg["rows"]
         if len(rows) != 4 or any(nodes[n]["tier"] != "proposed" for n in rows[1]):
             raise ValueError(f"physiology_walk: {slug} needs four rows with the proposed mechanisms in row 2")
+        rq = rqs.get(slug)
+        if not rq or not rq.get("short"):
+            raise ValueError(f"physiology_walk: {slug} needs a 'short' research question in research_questions.json")
         title = _plain(tile["title"])
         meta = _plain(tile["date"]) + " · " + _plain(tile["design"])
         flow, caps = [], []
@@ -135,6 +141,8 @@ def render(tiles):
             f'data-title="{esc(title)}" aria-label="Paper {i + 1} of {len(PAPERS)}: {esc(title)}"'
             f'{"" if first else AH}>'
             f'<h3 class="jlpf-title">{esc(title)}</h3><p class="jl-preview-meta">{esc(meta)}</p>'
+            f'<p class="jlpf-q"><span class="jlpf-qk">{esc(rq.get("label", "Research question"))}</span>'
+            f'<span class="jlpf-qt">{esc(rq["short"])}</span></p>'
             f'<div class="jlpf-flow">{"".join(flow)}</div>'
             f'<div class="jlpf-read">{"".join(caps)}</div></section>')
     rail = "".join(f'<li>{esc(s)}</li>' for s in STEPS)
