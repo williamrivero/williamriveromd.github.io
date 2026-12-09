@@ -3,7 +3,7 @@
    Paratus), else a recently opened copy, else a short "not saved" page. Query strings (the ?display=1 second display)
    use the same saved page. Figures, scripts and styles: the saved copy first, else the network; with no signal a large
    figure falls back to the small copy that was saved. */
-var V='e89065c7cb', SAVED = 'paratus-saved', RECENT = 'paratus-recent', MAN = '/paratus/paratus-offline.json';
+var V='42ca7d56c3', SAVED = 'paratus-saved', RECENT = 'paratus-recent', MAN = '/paratus/paratus-offline.json';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 function key(u) {
@@ -86,7 +86,7 @@ self.addEventListener('fetch', function (e) {
 });
 
 /* CARE-LOOP-REFRESH */
-// Identity 468543e735d2: retain saved pages, progress and downloaded clinical data.
+// Identity ed152712fb55: retain saved pages, progress and downloaded clinical data.
 // Base worker 90fb57581a
 self.addEventListener('activate', function (event) {
   var urls = ["/favicon.ico", "/favicon-32x32.png", "/brand/favicon.svg", "/brand/icon.svg", "/brand/icon-dark.svg", "/brand/care-loop-v2/master/rcm-horizontal-reverse.svg", "/brand/care-loop-v2/master/rcm-symbol-reverse.svg", "/paratus/paratus.webmanifest", "/images/app/paratus-180.png", "/images/app/paratus-192.png", "/images/app/paratus-512.png", "/images/app/paratus-maskable-192.png", "/images/app/paratus-maskable-512.png", "/brand/care-loop-v2/master/favicon.ico", "/brand/care-loop-v2/favicon-32.png", "/brand/care-loop-v2/favicon.svg", "/brand/care-loop-v2/master/rcm-symbol-color.svg", "/brand/care-loop-v2/apps/paratus-180.png", "/brand/care-loop-v2/apps/paratus-192.png", "/brand/care-loop-v2/apps/paratus-512.png"], target = "paratus-saved", sources = {"/favicon.ico": "/brand/care-loop-v2/master/favicon.ico", "/favicon-32x32.png": "/brand/care-loop-v2/favicon-32.png", "/brand/favicon.svg": "/brand/care-loop-v2/favicon.svg", "/brand/icon.svg": "/brand/care-loop-v2/master/rcm-symbol-color.svg", "/brand/icon-dark.svg": "/brand/care-loop-v2/master/rcm-symbol-reverse.svg", "/images/app/paratus-180.png": "/brand/care-loop-v2/apps/paratus-180.png", "/images/app/paratus-192.png": "/brand/care-loop-v2/apps/paratus-192.png", "/images/app/paratus-512.png": "/brand/care-loop-v2/apps/paratus-512.png", "/images/app/paratus-maskable-192.png": "/brand/care-loop-v2/apps/paratus-192.png", "/images/app/paratus-maskable-512.png": "/brand/care-loop-v2/apps/paratus-512.png"};
