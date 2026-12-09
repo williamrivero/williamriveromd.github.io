@@ -77,7 +77,7 @@ footer{border-top:1px solid #336473}
 
 /* One continuous underwater composition, following the homepage motion language. */
 html{scroll-behavior:smooth}
-body{background:#061b2b url('/images/about-iceberg-hero.webp') center top/cover fixed no-repeat}
+body{background:#061b2b url('/assets/home-ocean-iceberg.2fdc65b73a.webp') center -180px/142% auto no-repeat}
 body>main{background:linear-gradient(180deg,rgba(4,20,36,.02) 0,rgba(4,20,36,.55) 670px,rgba(3,28,42,.92) 1300px,rgba(4,31,45,.92) 70%,rgba(4,19,33,.96) 100%)}
 .site-header{position:absolute;top:0;left:0;right:0;z-index:50;background:transparent!important;border:0!important;box-shadow:none!important}
 .hero{background:transparent!important;min-height:720px;padding-top:155px}
@@ -102,7 +102,7 @@ body>main{background:linear-gradient(180deg,rgba(4,20,36,.02) 0,rgba(4,20,36,.55
 .reveal-about{opacity:0;transform:translateY(24px);transition:opacity .75s ease,transform .75s ease}
 .reveal-about.is-visible{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal-about{opacity:1;transform:none;transition:none}.motion-controls{display:flex}}
-@media(max-width:780px){body{background-attachment:scroll;background-size:auto 850px;background-repeat:no-repeat}.hero{min-height:650px;padding-top:130px}.motion-controls{right:24px}}
+@media(max-width:780px){body{background-position:center top;background-size:auto 850px;background-repeat:no-repeat}.hero{min-height:650px;padding-top:130px}.motion-controls{right:24px}}
 
 .ocean-creatures{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .ocean-creatures svg{position:absolute;display:block;fill:#82d9d2;color:#82d9d2;opacity:.38;filter:drop-shadow(0 0 16px #6bd8d29c);will-change:transform}
@@ -157,8 +157,8 @@ body>main{background:linear-gradient(180deg,rgba(4,20,36,.02) 0,rgba(4,20,36,.55
 @media(prefers-reduced-motion:reduce){.creature-button,.creature-button *{animation:none!important;transform:none!important;opacity:.8}}
 /* Passing cloud cover reveals the rays only across the submerged ice. */
 .hero{isolation:isolate}
-.hero:before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,transparent 0 15%,rgba(3,19,33,.40) 19%,rgba(3,19,33,.68) 72%,rgba(3,19,33,.70));pointer-events:none}
-.hero:after{content:'';position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 88% 25%,rgba(130,255,239,.36),transparent 52%),linear-gradient(116deg,transparent 40%,rgba(154,245,225,.10) 48%,transparent 54%,rgba(144,239,225,.17) 60%,transparent 67%,rgba(177,247,229,.13) 72%,transparent 79%);mix-blend-mode:screen;opacity:0;mask-image:linear-gradient(to bottom,transparent 0,transparent 22px,#000 76px);-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 22px,#000 76px);pointer-events:none;animation:cloud-break 18s ease-in-out infinite}
+.hero:before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,transparent 0 15%,rgba(3,19,33,.40) 19%,rgba(3,19,33,.68) 55%,rgba(3,19,33,.40) 78%,transparent 100%);pointer-events:none}
+.hero:after{content:'';position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 88% 25%,rgba(130,255,239,.36),transparent 52%),linear-gradient(116deg,transparent 40%,rgba(154,245,225,.10) 48%,transparent 54%,rgba(144,239,225,.17) 60%,transparent 67%,rgba(177,247,229,.13) 72%,transparent 79%);mix-blend-mode:screen;opacity:0;mask-image:linear-gradient(to bottom,transparent 0,transparent 130px,#000 190px,#000 calc(100% - 140px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 130px,#000 190px,#000 calc(100% - 140px),transparent 100%);pointer-events:none;animation:cloud-break 18s ease-in-out infinite}
 .hero .about-hero-anim{z-index:1}
 .hero-grid,.motion-controls{z-index:3}
 @keyframes cloud-break{0%,18%,88%,100%{opacity:0}34%,62%{opacity:.95}74%{opacity:.3}}
@@ -243,11 +243,9 @@ body>main{background:linear-gradient(180deg,rgba(4,20,36,.02) 0,rgba(4,20,36,.55
 }
 @media(prefers-reduced-motion:reduce){.jelly-creature .thread,.about-swimmer .tendril{animation:none!important;will-change:auto}}
 
-/* The iceberg image stays fixed; only the light over the submerged ice changes. */
+/* One scene scrolls together; cloud cover changes the light below the waterline. */
 
-/* The transparent nav shares the homepage sky; the About iceberg starts at the waterline below. */
-body::before{content:'';position:absolute;top:0;left:0;right:0;height:86px;z-index:0;pointer-events:none;background:url('/assets/home-ocean-iceberg.2fdc65b73a.webp') center 12.5%/142% auto no-repeat}
-@media(max-width:640px){body::before{height:76px;background-size:auto 680px;background-position:center 12%}}
+/* The transparent nav sits over the same iceberg image as the hero. */
 body > header.site-header.rcm-nav{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
 /* Use the homepage navigation treatment over the shared sky. */
 .site-header{position:relative!important;inset:auto!important;display:flex;align-items:center;gap:16px;padding:20px 5%!important;min-height:86px;height:auto;overflow:visible;z-index:100010;border-bottom:1px solid #d4efed44!important;background:transparent!important}
