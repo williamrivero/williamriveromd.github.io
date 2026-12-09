@@ -1,6 +1,6 @@
 # PD self-care RCT node-to-sentence ledger
 
-Source: `71c0a0748c6cf832dac272b5a33523f04a323c14:journal-club/pd-self-care-assessment-modality-choice.html`.
+Source: `d951244c2f6cf58f9aafec632f9876bf37362b9e:journal-club/pd-self-care-assessment-modality-choice.html`.
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
