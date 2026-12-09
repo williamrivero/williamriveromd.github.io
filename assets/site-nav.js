@@ -650,7 +650,11 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tag); else tag();
     // One owner for phone positions and both tablet margin columns.
     var owned = [], dockBar;
-    function stack() {
+    // Coalesce every trigger (load timers, resize, body class changes, observers) into one run per frame:
+    // each run reads layout, so back-to-back calls forced a reflow each (742 ms on a guide, Dec 9 2026).
+    var stackQueued = 0;
+    function stack() { if (stackQueued) return; stackQueued = requestAnimationFrame(function () { stackQueued = 0; stackNow(); }); }
+    function stackNow() {
       tag();
       // Legacy guides can carry two Appearance controls. Keep one shared entry point.
       var themes=[].slice.call(document.querySelectorAll('.float-controls :is(#darkToggle,#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle)'));
@@ -675,15 +679,18 @@
       if (matchMedia('(max-width:640px)').matches) {
         if (!dockBar) { dockBar=document.createElement('div');dockBar.className='rcm-dock';dockBar.setAttribute('aria-hidden','true');document.body.appendChild(dockBar); }
         dockBar.hidden = !left.length && !right.length;
+        // Write classes first, read every width once (the dock class resizes buttons), then write positions.
+        [left,right].forEach(function(group,side){
+          group.forEach(function(e){ e.dataset.rcmPositioned='1'; e.classList.add('rcm-dock-item'); if(side)e.classList.add('rcm-dock-right'); });
+        });
+        var dockW=[left,right].map(function(group){ return group.map(function(e){ return e.offsetWidth; }); });
         [left,right].forEach(function(group,side){
           var x=0;
-          group.forEach(function(e){
-            e.dataset.rcmPositioned='1';
-            e.classList.add('rcm-dock-item');if(side)e.classList.add('rcm-dock-right');
+          group.forEach(function(e,gi){
             e.style.setProperty('bottom','calc(var(--rc-dock-offset) + 8px + env(safe-area-inset-bottom,0px))','important');
             e.style.setProperty(side?'right':'left','calc(var(--rc-edge) + '+x+'px)','important');
             e.style.setProperty(side?'left':'right','auto','important');
-            x+=e.offsetWidth+8;owned.push(e);
+            x+=dockW[side][gi]+8;owned.push(e);
           });
         });
         var bottomChrome=document.querySelectorAll('.calc-nav-pill,.cv-out.cv-barred,.cv-bbar,.rcm-tb'), lift=0;
@@ -701,7 +708,7 @@
         H.style.removeProperty('--rc-dock-pill-h');
         // Print/view controls are the base; bookmarks and Focus follow with 12px gaps.
         left.sort(function(a,b){function rank(e){return e.matches('.print-btn,.float-controls,.float-controls-left')?0:e.matches('.dl-fab')?1:e.matches('.rcn-fab')?2:3;}return rank(a)-rank(b);});
-        [left,right].forEach(function(group,side){var y=24;group.forEach(function(e){e.dataset.rcmPositioned='1';e.style.setProperty(side?'right':'left','8px','important');e.style.setProperty(side?'left':'right','auto','important');e.style.setProperty('bottom',y+'px','important');y+=e.offsetHeight+12;owned.push(e);});});
+        [left,right].forEach(function(group,side){var y=24,hs=group.map(function(e){return e.offsetHeight;});group.forEach(function(e,gi){e.dataset.rcmPositioned='1';e.style.setProperty(side?'right':'left','8px','important');e.style.setProperty(side?'left':'right','auto','important');e.style.setProperty('bottom',y+'px','important');y+=hs[gi]+12;owned.push(e);});});
       }
       measure();
     }
@@ -1366,11 +1373,11 @@
     var s = document.createElement("style");
     s.id = "rcm-crumbs-css";
     s.textContent = ".rcm-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;margin:0 0 12px;font:600 13px/1.5 Manrope,system-ui,sans-serif;color:#4a5568}" +
-      ".rcm-crumbs a{color:#1a5d63;text-decoration:none;border-bottom:1px solid transparent}.rcm-crumbs a:hover{border-bottom-color:currentColor}" +
+      ".rcm-crumbs a{display:inline-flex;align-items:center;min-height:24px;min-width:24px;color:#1a5d63;text-decoration:none;border-bottom:1px solid transparent}.rcm-crumbs a:hover{border-bottom-color:currentColor}" +
       ".rcm-crumbs a:focus-visible{outline:2px solid #1a6b72;outline-offset:2px;border-radius:3px}.rcm-crumbs span{color:#7a8597}" +
       "html[data-theme~=dark] .rcm-crumbs{color:#c3cbd8}html[data-theme~=dark] .rcm-crumbs a{color:#8fd3d8}html[data-theme~=dark] .rcm-crumbs span{color:#8a96a8}" +
       ".md-hero .rcm-crumbs,.hero-dark .rcm-crumbs{color:rgba(255,255,255,.82)}.md-hero .rcm-crumbs a,.hero-dark .rcm-crumbs a{color:#bfe6e9}" +
-      "@media (max-width:640px){.rcm-crumbs{font-size:12.5px}.rcm-crumbs a{max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}@media print{.rcm-crumbs{display:none}}";
+      "@media (max-width:640px){.rcm-crumbs{font-size:12.5px;gap:4px 8px}.rcm-crumbs a{display:inline-block;line-height:28px;min-height:28px;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}@media print{.rcm-crumbs{display:none}}";
     document.head.appendChild(s);
     var n = document.createElement("script");
     n.src = "/assets/__NAV_AIDS__";
