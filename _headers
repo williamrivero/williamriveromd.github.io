@@ -223,9 +223,10 @@
   Content-Type: application/manifest+json
   Cache-Control: public, max-age=3600
 
-# Shared scripts (unversioned): short cache, refreshed in the background
-/assets/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+# Unversioned assets use Pages default revalidation. A blanket /assets/* rule
+# also matches fingerprinted files and combines conflicting Cache-Control values.
+/assets/home-ocean-iceberg.*.webp
+  Cache-Control: public, max-age=31536000, immutable
 
 # Drug Index data (Dec 2 2026): fingerprinted copies (drugs/data/<name>.<hash>.json, written by generate_drug_pages.py)
 # never change, so browsers and Cloudflare keep them a year; data-v.json names the current copies, so it is always
