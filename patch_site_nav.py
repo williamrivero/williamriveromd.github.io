@@ -53,7 +53,7 @@ NAV_ORDER = [
 ]
 RANK = {k: i for i, (k, _, _) in enumerate(NAV_ORDER)}
 
-HEADER_RE = re.compile(r'(<header class="site-header"[^>]*>)(.*?)(</header>)', re.S)
+HEADER_RE = re.compile(r'(<header class="site-header(?: [^"]*)?"[^>]*>)(.*?)(</header>)', re.S)
 NAV_RE = re.compile(r'(<nav class="header-nav"[^>]*>)(.*?)(</nav>)', re.S)
 A_RE = re.compile(r'<a\b[^>]*>.*?</a>', re.S)
 TAG_RE = re.compile(r'\s*<script src="/assets/(?:finder-)?site-nav\.[0-9a-f]+\.js"( defer)?></script>')
@@ -168,7 +168,7 @@ def patch_text(text: str, tag: str):
 
 
 def pages():
-    for pat in ("*.html", "guides/*.html", "academy/*.html", "drugs/*.html",
+    for pat in ("*.html", "about/*.html", "guides/*.html", "academy/*.html", "drugs/*.html",
                 "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html", "clinical-reasoning/*.html", "atlas/*.html", "downloads/index.html", "downloads/prepare.html", "kidney-care/*.html"):   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
         yield from sorted(ROOT.glob(pat))
 

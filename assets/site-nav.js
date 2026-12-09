@@ -68,7 +68,7 @@
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1], ["reasoning", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Assess",  items: [["drugs", 1], ["rxcheck", 1], ["calculators", 1], ["labs", 1], ["nutrition", 1]] },   // Renal Rx Check back in the menu (Dr. Rivero, Dec 8 2026)   // Renamed Review -> Assess and Handouts moved to Explore (Dr. Rivero, Dec 8 2026)
     { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1], ["videos", 1]] },   // Kidney Care Finder is available from every Explore menu.
-    { id: "feedback", title: "Review", items: [["about", 1], ["updates", 0], ["review", 0], ["whyfree", 1]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
+    { id: "feedback", title: "Review", items: [["about", 1], ["updates", 1], ["review", 1]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
   ];
 
   function keyOf(href) {

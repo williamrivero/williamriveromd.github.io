@@ -267,6 +267,7 @@ def main() -> int:
     latest = cards[0]["date"]
     n_month = sum(1 for e in cards if e["date"][:7] == latest[:7])
     out = {REPO / "updates.html": page(cards).encode("utf-8"),
+           REPO / "about" / "whats-new.html": page(cards).encode("utf-8"),
            REPO / "updates-latest.json": (json.dumps({"latest": latest, "count": len(cards)}) + "\n").encode("utf-8"),
            REPO / "images" / "og" / "updates.jpg": build_card(n_month, dt.date.fromisoformat(latest), None)}
     stale = [p for p, b in out.items() if not p.exists() or p.read_bytes() != b]
