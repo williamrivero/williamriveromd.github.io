@@ -245,6 +245,10 @@ body>main{background:linear-gradient(180deg,rgba(4,20,36,.02) 0,rgba(4,20,36,.55
 
 /* The iceberg image stays fixed; only the light over the submerged ice changes. */
 
+/* The transparent nav shares the homepage sky; the About iceberg starts at the waterline below. */
+body::before{content:'';position:absolute;top:0;left:0;right:0;height:86px;z-index:0;pointer-events:none;background:url('/assets/home-ocean-iceberg.2fdc65b73a.webp') center 12.5%/142% auto no-repeat}
+@media(max-width:640px){body::before{height:76px;background-size:auto 680px;background-position:center 12%}}
+body > header.site-header.rcm-nav{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
 /* Use the homepage navigation treatment over the shared sky. */
 .site-header{position:relative!important;inset:auto!important;display:flex;align-items:center;gap:16px;padding:20px 5%!important;min-height:86px;height:auto;overflow:visible;z-index:100010;border-bottom:1px solid #d4efed44!important;background:transparent!important}
 .site-header nav.header-nav{display:flex;margin-left:auto;gap:12px}
