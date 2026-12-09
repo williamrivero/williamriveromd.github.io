@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """TTP and other thrombotic microangiopathies: Patients & Families tab (EN / TL / CEB / KAP).
 
-Each string tuple is (en, tl, ceb, kap). Translations are drafts for native-speaker review (TNOTE).
+Each string tuple is (en, tl, ceb, kap). Translations approved by William Rivero, MD, Dec 9 2026.
 Facts come from Scully et al., NDT 2026 (gfag264) and the other sources in refs.json.
 """
 
