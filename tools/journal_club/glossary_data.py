@@ -65,6 +65,11 @@ ABBR = [
     ("SDM", "Shared decision making: the clinician and the patient choose a treatment together, weighing the options against what matters to the patient.", r"\bSDM\b"),
     ("RPS", "Renal Pathology Society. Its classification grades diabetic kidney disease on biopsy in classes 1 to 4.", r"\bRPS\b"),
     ("SALL1", "Spalt-like transcription factor 1, a gene involved in kidney development.", r"\bSALL1\b"),
+    ("CrCl", "Creatinine clearance: how fast the kidneys clear creatinine, measured from a timed urine collection or estimated with the Cockcroft–Gault equation. It runs higher than GFR because the tubules also secrete creatinine.", r"\bCrCl\b"),
+    ("CKD-EPI", "Chronic Kidney Disease Epidemiology Collaboration: the group whose equations estimate GFR from creatinine, cystatin C or both.", r"\bCKD-EPI\b"),
+    ("BSA", "Body surface area, calculated from height and weight. eGFR is reported per 1.73 m² of BSA.", r"\bBSA\b"),
+    ("EKFC", "European Kidney Function Consortium: the group whose equations estimate GFR after rescaling creatinine or cystatin C.", r"\bEKFC\b"),
+    ("mGFR", "Measured GFR, from the clearance of an injected marker such as iohexol or iothalamate.", r"\bmGFR\b"),
     ("SGLT2", "Sodium-glucose cotransporter 2. SGLT2 inhibitors are a class of medicines that block it.", r"\bSGLT2\b"),
     ("SHBG", "Sex hormone-binding globulin, a blood protein that carries testosterone.", r"\bSHBG\b"),
     ("TNF-α", "Tumor necrosis factor alpha, an inflammatory signaling protein.", r"\bTNF-α"),
@@ -180,6 +185,11 @@ ABBR = [
 TERMS = [
     ("Assisted peritoneal dialysis", "Peritoneal dialysis in which a nurse, family member or other caregiver does some or all of the exchanges for the patient.", r"assisted (?:PD|peritoneal dialysis)"),
     ("Omentum", "A fatty apron of tissue hanging from the stomach inside the abdomen; it can wrap around a PD catheter and block it.", r"\bomentum\b"),
+    ("Cockcroft–Gault equation", "A 1976 formula that estimates creatinine clearance in mL/min from creatinine, age, weight and sex; many older drug-dosing tables are based on it.", r"Cockcroft"),
+    ("Pretest probability", "How likely a condition is before a test result is known, based on who the person is and why they are tested.", r"pretest probability"),
+    ("Pharmacokinetic model", "A mathematical model of how a drug is absorbed, distributed and cleared, used to simulate the blood levels different doses would produce.", r"pharmacokinetic"),
+    ("Single-nephron GFR", "The filtration rate of one nephron. Total GFR is the number of working nephrons times the average single-nephron GFR.", r"single-nephron"),
+    ("Sarcopenia", "Loss of skeletal muscle mass and strength, which lowers creatinine production.", r"sarcopeni"),
     # study design and statistics
     ("Absolute risk increase", "The difference in the rate of an outcome between two groups, in percentage points.", r"absolute risk"),
     ("Blinding", "Keeping participants, staff or analysts unaware of who received which treatment, to prevent bias. Unblinded staff know the assignments.", r"\b(?:un)?blind(?:ed|ing)?\b"),
