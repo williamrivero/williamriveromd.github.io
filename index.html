@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Start the shared ocean/LCP image before fonts and the inline scene markup. -->
+<link rel="preload" as="image" href="/assets/home-ocean-iceberg.2fdc65b73a.webp" fetchpriority="high">
 <title>Renal Care Matters · Free Kidney Health Guides</title>
 <meta name="description" content="There’s more beneath the surface of kidney care. Renal Care Matters connects clear explanations with the science behind them—from your first questions to your next clinical decision. Written by a nephrologist. Free for everyone.">
 <meta name="robots" content="index, follow">
@@ -54,9 +56,7 @@
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=optional">
+<!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=optional" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=optional"></noscript><!-- /FONTS-ASYNC -->
 
 <!-- Resolve the complete homepage cascade before any content is painted. -->
 <style id="homepage-transparent-nav">
@@ -616,8 +616,9 @@ const first=document.querySelector('#rcm-depth>.chapter'),button=hero.querySelec
 (()=>{const journey=document.getElementById('jelly-journey'),hero=document.getElementById('iceberg-library'),first=document.querySelector('#rcm-depth>.chapter'),source=hero.querySelector('.scene img'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),pause=hero.querySelector('.pause');const sea=document.createElement('div');sea.className='continuous-sea';sea.setAttribute('aria-hidden','true');const ice=source.cloneNode();ice.alt='';const rays=document.createElement('div');rays.className='continuous-light';const lit=document.createElement('div');lit.className='ice-illumination';const litIce=source.cloneNode();litIce.alt='';lit.append(litIce);sea.append(ice,lit,rays);journey.prepend(sea);let frame=0,amount=0,firstRevealReady=reduced.matches;let revealTimer;function startReveal(){clearTimeout(revealTimer);firstRevealReady=reduced.matches;paint(0);if(!reduced.matches)revealTimer=setTimeout(()=>{firstRevealReady=true;paint(1)},3000)}hero.addEventListener('replay-ocean',startReveal);startReveal();
 function geometry(){const heroH=hero.offsetHeight,firstH=first.offsetHeight,journeyW=journey.clientWidth;const y=heroH*.3;const imageH=(heroH*.7+Math.min(firstH*.68,430))/.7;const imageW=imageH*1.5;const left=journeyW*.86-imageW*.82;sea.style.top=y+'px';sea.style.height=(heroH*.7+firstH)+'px';for(const el of [ice,source,litIce]){el.style.width=imageW+'px';el.style.height=imageH+'px';el.style.maxWidth='none';el.style.left=left+'px';el.style.objectFit='contain';el.style.objectPosition='center';el.style.top=(el!==source?-imageH*.3:y-imageH*.3)+'px'}source.dataset.positioned='true'}
 function paint(value){document.getElementById('rcm-depth').dataset.raysPaused=String(document.hidden||pause.getAttribute('aria-pressed')==='true');journey.dataset.oceanPaused=String(document.hidden||pause.getAttribute('aria-pressed')==='true');if(pause.getAttribute('aria-pressed')==='true'&&!reduced.matches)return;amount=(reduced.matches||firstRevealReady)?1:0;sea.style.setProperty('--ice-reveal',String(.012+.988*amount*amount*(3-2*amount)));sea.style.setProperty('--light-reveal',String(amount*amount*(3-2*amount)))}
-function update(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;const top=hero.getBoundingClientRect().top;paint(-top/Math.max(240,hero.offsetHeight*.48))})}
-document.addEventListener('visibilitychange',update);new ResizeObserver(()=>{geometry();update()}).observe(first);addEventListener('scroll',update,{passive:true});addEventListener('resize',()=>{geometry();update()},{passive:true});reduced.addEventListener('change',update);new MutationObserver(update).observe(pause,{attributes:true,attributeFilter:['aria-pressed']});const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.target===hero&&e.isIntersecting&&e.intersectionRect.top>e.boundingClientRect.top+8){paint((e.intersectionRect.top-e.boundingClientRect.top)/(hero.offsetHeight*.48))}if(e.target===first&&e.isIntersecting&&hero.getBoundingClientRect().bottom<0)paint(1)})},{threshold:[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});io.observe(hero);io.observe(first);geometry();update();})();
+// The reveal is timer-driven; scrolling does not change it or require layout reads.
+function update(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;paint()})}
+document.addEventListener('visibilitychange',update);new ResizeObserver(()=>{geometry();update()}).observe(first);addEventListener('resize',()=>{geometry();update()},{passive:true});reduced.addEventListener('change',update);new MutationObserver(update).observe(pause,{attributes:true,attributeFilter:['aria-pressed']});const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.target===hero&&e.isIntersecting&&e.intersectionRect.top>e.boundingClientRect.top+8){paint((e.intersectionRect.top-e.boundingClientRect.top)/(hero.offsetHeight*.48))}if(e.target===first&&e.isIntersecting&&hero.getBoundingClientRect().bottom<0)paint(1)})},{threshold:[0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});io.observe(hero);io.observe(first);geometry();update();})();
 </script>
 
 
