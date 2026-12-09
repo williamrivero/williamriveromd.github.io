@@ -620,7 +620,26 @@ function sync(){layers.forEach(layer=>layer.dataset.active=String(layer.dataset.
 (()=>{document.querySelectorAll('#rcm-depth .encounter .creature-stage,#rcm-depth .ambient-lace,#jelly-journey .sea-snake').forEach((el,i)=>{const css=getComputedStyle(el);el.style.setProperty('--depth-scale',css.scale==='none'?'1':css.scale.split(' ')[0]);el.style.setProperty('--depth-opacity',css.opacity);el.style.animationName=css.animationName+',creature-distance';el.style.animationDuration=css.animationDuration+','+(24+i%4*5)+'s';el.style.animationTimingFunction=css.animationTimingFunction+',ease-in-out';el.style.animationIterationCount='infinite';el.style.animationDelay=css.animationDelay+','+(-i*6)+'s';});})();
 </script>
 <section class="ocean-proof"><p class="hp-head">KNOWLEDGE, CONNECTED</p><h2 class="ocean-proof-title">Depth you can trust.<br><span>Free for everyone.</span></h2><!-- HOME-PROOF-START -->
-
+<style id="home-proof-css">
+.hp{grid-column:1/-1;margin-top:8px}
+.hp-head{font-size:12px;font-weight:700;letter-spacing:.18em;color:#1A6B72;margin:0 0 16px}
+.hp-grid{display:grid;grid-template-columns:1fr;gap:2px;background:#EEE9DE;border:1px solid #EEE9DE;border-radius:20px;overflow:hidden}
+.hp-cell{background:#fff;padding:clamp(20px,2.6vw,28px)}
+@media (min-width:560px){.hp-grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:900px){.hp-grid{grid-template-columns:repeat(4,1fr)}
+.hp-grid:has(#hp-certs:not([hidden])),.hp-grid:has(#hp-rating:not([hidden])){grid-template-columns:repeat(5,1fr)}
+.hp-grid:has(#hp-certs:not([hidden])):has(#hp-rating:not([hidden])){grid-template-columns:repeat(3,1fr)}}
+.hp-cell[hidden]{display:none}
+.hp-num{font-family:'Newsreader',serif;font-weight:400;font-size:clamp(34px,4.4vw,48px);line-height:1;color:#1A6B72;letter-spacing:-.02em}
+.hp-label{font-size:14.5px;font-weight:700;color:#16294a;margin-top:8px}
+.hp-sub{font-size:13.5px;line-height:1.45;color:#566072;margin-top:4px}
+.hp-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:18px}
+.hp-apps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px;color:#4C5768}
+.hp-apps a{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid #DCE6E4;border-radius:999px;background:#fff;color:#16294a;font-weight:600;text-decoration:none}
+.hp-apps a:hover{border-color:#1A6B72;color:#1A6B72}
+.hp-apps small{font-weight:500;color:#566072}
+.hp-free{font-size:15px;font-weight:700;color:#16294a;letter-spacing:.02em}
+</style>
 <div class="hp reveal" aria-label="By the numbers">
   <p class="hp-head">BY THE NUMBERS</p>
   <div class="hp-grid">
