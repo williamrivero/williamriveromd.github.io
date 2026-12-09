@@ -57,10 +57,7 @@ ONE_MINUTE = {
     ],
 }
 
-TNOTE = ("",
-         "Paalala: draft pa ang salin na ito at hinihintay ang pagsusuri ng katutubong tagapagsalita. Ang Ingles na bersyon ang sinuri.",
-         "Pahinumdom: draft pa kini nga hubad ug naghulat sa pagsusi sa lumad nga mamumulong. Ang Ingles nga bersyon ang nasusi.",
-         "Paalala: draft pa ing salin a iti at manaya king pamanigaral ning katutubung manyalita. Ing Ingles a bersyun ing linawe.")
+TNOTE = ("", "", "", "")  # translations approved by William, Dec 9 2026
 
 SECTIONS = [
  {"id": "p-shortcut", "pill": "The Shortcut",
