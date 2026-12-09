@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','ipoh4gk iw6c9ut ic6e6tr i88ves3 i1ajbgl i40688d i54h0fo inaqb9w jwvn5j4 j6z7rhe joa4zqd js9w7ak jup97ys jaxsqks j9mozki jn30eey j5rwk4h');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','ipoh4gk iw6c9ut ic6e6tr i88ves3 i1ajbgl i40688d i54h0fo ip18mxs jwvn5j4 j6z7rhe joa4zqd js9w7ak jup97ys jaxsqks j9mozki jn30eey j5rwk4h');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -235,7 +235,7 @@ html body .vd.chg{white-space:nowrap;overflow-wrap:normal;word-break:normal;flex
 :root{--white:#fff;--text-muted:#5b6678;--text-faint:#5b6678;}
 html[data-theme~="dark"]{--white:#172235;--text-muted:#9ba6b8;--text-faint:#9ba6b8;}
 .a-main section[id],.a-main .ref-section{scroll-margin-top:72px;}
-/* nothing in the body may run past the text column (Dr. Rivero, Nov 30 2026: a visual abstract overflowed the page) */
+/* nothing in the body may run past the text column (Renal Care Matters, Nov 30 2026: a visual abstract overflowed the page) */
 .a-main img,.a-main picture,.a-main svg,.a-main video{max-width:100%;height:auto;}
 .a-main section.section>h2:first-child,.a-main section.jc-aside>h2:first-child{margin-top:38px;}
 /* search entry points (written in the HTML, so nothing moves when the script loads) */
@@ -250,7 +250,7 @@ html[data-theme~="dark"] .jcs-field{background:rgba(20,28,42,.9);color:#c9d3df;b
 html[data-theme~="dark"] .jcs-field svg{color:#c4b5fd;}
 html[data-theme~="dark"] .jcs-field kbd{color:#c9d3df;border-color:#3a4a62;}
 .jcs-pill:focus-visible,.jcs-field:focus-visible{outline:3px solid #c9a227;outline-offset:2px;}
-/* Listen: no figure slideshow here (Dr. Rivero's checklist); reserve the Listen row's space before the script adds it */
+/* Listen: no figure slideshow here (Renal Care Matters’ checklist); reserve the Listen row's space before the script adds it */
 .rcm-tts-show{display:none!important;}
 .a-hero .in:not(:has(.rcm-tts-row)) .hero-meta{padding-bottom:var(--jc-tts-h,50px);}
 html.jc-no-tts .a-hero .in .hero-meta{padding-bottom:0;}
@@ -357,7 +357,7 @@ html.rcm-rail-on .ref-section.jc-refs{display:block!important;}
   <div class="a-tags"><span class="tag">Randomized crossover trial · 4 centers</span><span class="vd inf">Practice-informing</span></div>
   <h1>Pre-filter or post-filter hemodiafiltration for children? A randomized crossover trial</h1>
   <p class="a-dek hero-tagline">In 21 children on maintenance dialysis, giving the replacement fluid before the filter more than doubled convection volume and cleared middle molecules better than giving it after. Diastolic blood pressure went up.</p>
-  <p class="a-meta hero-meta">Appraised by Dr. William Gregory Rivero · November 30, 2026<br>Agbas A, et al. <i>Kidney Int.</i> 2026;110:1558–1570 · <a href="https://doi.org/10.1016/j.kint.2026.07.032" rel="noopener">doi:10.1016/j.kint.2026.07.032</a> · Open access (CC BY-NC-ND)</p>
+  <p class="a-meta hero-meta">Appraised by Renal Care Matters · November 30, 2026<br>Agbas A, et al. <i>Kidney Int.</i> 2026;110:1558–1570 · <a href="https://doi.org/10.1016/j.kint.2026.07.032" rel="noopener">doi:10.1016/j.kint.2026.07.032</a> · Open access (CC BY-NC-ND)</p>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
   <nav class="toc" aria-label="On this page"><a class="jcs-pill" href="/journal-club/?search=" data-jc-search><svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Search</span></a><a href="#bottom-line">Bottom line</a><a href="#question">Question</a><a href="#physiology">Physiology</a><a href="#found">Results</a><a href="#trust">Trust</a><a href="#here">In the Philippines</a><a href="#discuss">Discuss</a><a href="#changed">Site updates</a></nav>
 </div></section>

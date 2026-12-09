@@ -70,7 +70,7 @@ function monitor(X, Y, w, h, T, st) {
   });
 }
 
-/* ---------- the narrator: Dr. Rivero's cartoon avatar in a lab coat (raster), mouth follows the voice ---------- */
+/* ---------- the narrator: Renal Care Matters’ cartoon avatar in a lab coat (raster), mouth follows the voice ---------- */
 var AV = new Image(), JAW = new Image(); window.imgsReady = 0;
 AV.onload = JAW.onload = function () { window.imgsReady++; };
 AV.src = 'avatar.png'; JAW.src = 'jaw.png';
@@ -169,7 +169,7 @@ function person(X, Y, col, s) { x.save(); x.translate(X, Y); x.scale(s || 1, s |
 function bean(X, Y, d, col) { x.save(); x.translate(X, Y); x.scale(d, 1); x.fillStyle = '#c2410c'; x.strokeStyle = col; x.lineWidth = 4;
   x.beginPath(); x.moveTo(10, -70); x.bezierCurveTo(-60, -80, -70, 70, 5, 72); x.bezierCurveTo(40, 74, 50, 40, 30, 20); x.bezierCurveTo(18, 8, 18, -8, 30, -20); x.bezierCurveTo(50, -40, 45, -66, 10, -70); x.closePath(); x.fill(); x.stroke();
   x.fillStyle = 'rgba(255,255,255,.25)'; x.beginPath(); x.ellipse(-22, -10, 14, 34, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
-/* ---------- Guides explainer scenes (Dr. Rivero, Nov 29 2026) ---------- */
+/* ---------- Guides explainer scenes (Renal Care Matters, Nov 29 2026) ---------- */
 var CATS = [['Nephrology & Kidney Disease', '#1a6b72'], ['Dialysis', '#1f3864'], ['AKI & Critical Care', '#b91c1c'], ['Internal Medicine', '#c55a11'],
   ['Infections & the Kidney', '#0e7490'], ['Medicines & Supplements', '#9d174d'], ['Nutrition & Diet', '#2e6b3e'], ['Lifestyle & Rehabilitation', '#7c3aed'],
   ['Advanced & Emerging', '#6b46c1'], ['Philippine Access & Coverage', '#c2410c'], ['Downloads', '#92710a']];
