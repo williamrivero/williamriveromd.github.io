@@ -1,10 +1,10 @@
 /* Reference-inspired translucent polar swimmers. All geometry is local to a body;
    wing membranes and tentacles deform continuously rather than moving as rigid sprites. */
 (()=>{'use strict';
-const scene=document.querySelector('.home-arctic');if(!scene)return;
+function mount(scene,creature=-1){if(!scene)return;
 const canvas=scene.querySelector('canvas'),c=canvas.getContext('2d');if(!c)return;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),pause=document.querySelector('#iceberg-library .pause');
-const diver=new Image();diver.src='/images/home/arctic-diver.webp';diver.onload=()=>draw();
+const diver=new Image();if(creature===-1)diver.src='/images/home/arctic-diver.webp';diver.onload=()=>draw();
 let w=0,h=0,visible=false,raf=0,last=0,time=0;
 const line=(pts,color,width=1)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.strokeStyle=color;c.lineWidth=width;c.stroke()};
 function body(path,rose){const g=c.createLinearGradient(-40,0,40,200);g.addColorStop(0,rose?'#deaae66b':'#c1f6ed65');g.addColorStop(.45,'#85bcf52a');g.addColorStop(1,'#b6e7ff10');c.fillStyle=g;c.strokeStyle='#bbf5ff80';c.lineWidth=.8;c.fill(path);c.stroke(path)}
@@ -33,10 +33,14 @@ const glow=c.createRadialGradient(0,0,0,0,0,12);glow.addColorStop(0,'#f4fffde8')
 for(let i=0;i<60;i++){const u=i/60,kick=Math.pow(Math.max(0,1-u/.48),2)*Math.sin(t*1.6+u*3)*size*.035;c.drawImage(diver,diver.naturalWidth*u,0,diver.naturalWidth/60,diver.naturalHeight,size*u,kick,size/60+.4,size/2)}
 c.restore();
 }
-function draw(){c.clearRect(0,0,w,h);drawDiver(time);const narrow=w<700;[0,1,2].forEach(i=>{const t=time+i*8,scale=(narrow?.58:.88)*( .82+.18*Math.sin(t*.15));const x=w*([.77,.22,.62][i])+Math.sin(t*.13+i)*w*.10,y=h*([.25,.55,.71][i])+Math.cos(t*.18)*24;c.save();c.translate(x,y);c.rotate((i===0?.55:-.35)+Math.sin(t*.2)*.16);c.scale(scale,scale);c.globalAlpha=.72+.17*Math.sin(t*.19);if(i===0)branching(t);else angel(t,i===1);c.restore()});}
+function draw(){c.clearRect(0,0,w,h);if(creature===-1){drawDiver(time);return}const narrow=w<700;[creature].forEach(i=>{const t=time+i*8,scale=(narrow?.58:.88)*( .82+.18*Math.sin(t*.15));const x=w*([.78,.78,.72][i])+Math.sin(t*.13+i)*w*.10,y=h*([.25,.25,.3][i])+Math.cos(t*.18)*24;c.save();c.translate(x,y);c.rotate((i===0?.55:-.35)+Math.sin(t*.2)*.16);c.scale(scale,scale);c.globalAlpha=.72+.17*Math.sin(t*.19);if(i===0)branching(t);else angel(t,i===1);c.restore()});}
 function tick(now){time+=Math.min((now-last)/1000,.05);last=now;draw();raf=requestAnimationFrame(tick)}
 function sync(){const active=visible&&!document.hidden&&!reduce.matches&&pause?.getAttribute('aria-pressed')!=='true';scene.dataset.active=String(active);if(active&&!raf){last=performance.now();raf=requestAnimationFrame(tick)}else if(!active&&raf){cancelAnimationFrame(raf);raf=0}draw()}
 new ResizeObserver(()=>{w=scene.clientWidth;h=scene.clientHeight;const d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0);draw()}).observe(scene);
 new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync()}).observe(scene);
 if(pause)new MutationObserver(sync).observe(pause,{attributes:true,attributeFilter:['aria-pressed']});reduce.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);sync();
+}
+mount(document.querySelector('.home-arctic'));
+const chapters=document.querySelectorAll('#rcm-depth>.chapter');
+[1,3,5].forEach((chapter,i)=>{const host=chapters[chapter];if(!host)return;const water=document.createElement('div');water.className='polar-water';water.setAttribute('aria-hidden','true');const canvas=document.createElement('canvas');water.append(canvas);host.append(water);mount(water,i)});
 })();

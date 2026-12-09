@@ -13,3 +13,9 @@
 @media(max-width:700px){.home-arctic:before{background-position:62% center}#jelly-journey .home-arctic .ocean-proof{padding-bottom:65px}.arctic-life{opacity:.65}}
 @media(prefers-reduced-motion:reduce){.home-arctic:after{animation:none;opacity:.4}}
 @media print{.home-arctic:before,.home-arctic:after,.arctic-life{display:none}}
+
+/* Polar creatures swim in the open-water chapters, separate from the seabed. */
+#rcm-depth .polar-water{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.65}
+.polar-water canvas{display:block;width:100%;height:100%}
+@media(max-width:780px){#rcm-depth .polar-water{opacity:.35}}
+@media print{.polar-water{display:none!important}}
