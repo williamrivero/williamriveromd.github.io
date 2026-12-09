@@ -468,11 +468,11 @@ function show(id,push){cur=C.find(function(c){return c.id===id;})||C[0];
   document.title=cur.title+' · Video Lessons · Nephrology Visual Atlas';}
 info.addEventListener('click',function(e){var ts=e.target.closest('.va-ts');if(ts){var v=stage.querySelector('video');if(v){var go=function(){v.currentTime=+ts.dataset.s;var p=v.play();if(p&&p.catch)p.catch(function(){});};if(v.readyState>=1)go();else{v.preload='metadata';v.addEventListener('loadedmetadata',go,{once:true});v.load();}if(window.matchMedia('(max-width:760px)').matches)stage.scrollIntoView({behavior:'smooth',block:'start'});}return;}
   var x=e.target.closest('[data-x=reveal]');if(!x)return;info.querySelector('[data-x=ans]').hidden=false;x.hidden=true;});
-// ----- inline player: plays in the box, so the teaching points stay in view (Dr. Rivero, Nov 30 2026) -----
+// ----- inline player: plays in the box, so the teaching points stay in view (Renal Care Matters, Nov 30 2026) -----
 // Native <video> streaming from Wikimedia's servers (preload none: only the poster loads until Play).
 // If the browser cannot play any version, the Commons player takes over in the same box.
 // Full screen on the whole stage, not the bare <video>, so the Pointer stays on top of the playing video
-// (Dr. Rivero, Nov 30 2026). iPhone has no element full screen: it falls back to the video's own.
+// (Renal Care Matters, Nov 30 2026). iPhone has no element full screen: it falls back to the video's own.
 var FS_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     FS_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
 var fsOK=!!(stage.requestFullscreen||stage.webkitRequestFullscreen);

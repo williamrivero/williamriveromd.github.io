@@ -39,7 +39,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>7-Day Blood Pressure Monitoring Log</title>
 <meta name="description" content="Fillable 7-day blood pressure monitoring log with automatic trend chart. Enter AM and PM readings, track your average, and print or save as PDF to bring to your next consultation.">
-<meta name="author" content="W Rivero, MD, FPCP, DPSN">
+<meta name="author" content="Renal Care Matters">
 <meta name="robots" content="index,follow"/>
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
@@ -2123,7 +2123,7 @@ body.in-iframe .toolbar { display: none !important; }
   </div>
 
   <div class="log-credits">
-    williamriveromd.com · W Rivero, MD, FPCP, DPSN · Nephrology &amp; Internal Medicine · <br>
+    williamriveromd.com · Renal Care Matters · Nephrology &amp; Internal Medicine · <br>
     For educational use only — not a substitute for medical advice.
   </div>
 
@@ -2156,7 +2156,7 @@ function loadSampleData() {
   localStorage.setItem(BP_STORE, JSON.stringify(SAMPLE_DATA));
   localStorage.setItem(SAMPLE_KEY, '1');
   /* Patient info — set DOM only, not PT_STORE, so it doesn't persist */
-  var fields = { 'pt-name':'Juan de la Cruz (Sample)', 'pt-doc':'W Rivero, MD', 'pt-target':'< 135/85 mmHg', 'pt-period':'May 19–25, 2026' };
+  var fields = { 'pt-name':'Juan de la Cruz (Sample)', 'pt-doc':'Renal Care Matters', 'pt-target':'< 135/85 mmHg', 'pt-period':'May 19–25, 2026' };
   Object.keys(fields).forEach(function(id) {
     var el = document.getElementById(id);
     if (el && !el.value) el.value = fields[id];

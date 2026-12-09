@@ -3114,7 +3114,7 @@ FOOTER = f"""
 (<a href="{FDA_VERIFY_URL}" rel="noopener" target="_blank">verification.fda.gov.ph</a>). US prescribing information:
 US FDA-approved labeling via DailyMed and openFDA (public domain). renalcarematters.com does not sell medicines and is not
 affiliated with the Philippine FDA, the US FDA, or any pharmacy.</p>
-<p>&copy; {dt.date.today().year} W Rivero, MD, FPCP, DPSN &middot; <a href="https://renalcarematters.com">renalcarematters.com</a>{TERMS_LINK}</p>
+<p>&copy; {dt.date.today().year} Renal Care Matters &middot; <a href="https://renalcarematters.com">renalcarematters.com</a>{TERMS_LINK}</p>
 </div>
 </footer>
 """

@@ -52,6 +52,9 @@ jobs:
         # academy/pagefind/pagefind-entry.json; tools/pagefind_wasm.py keeps the committed wasm runtime per version.
         run: pip install --quiet pillow beautifulsoup4 'pagefind[extended]==1.6.0'
 
+      - name: Remove personal names before building search indexes
+        run: python3 remove_public_author_name.py
+
       - name: Regenerate sitemap.xml
         run: python3 generate_sitemap.py
 
@@ -144,6 +147,9 @@ jobs:
 
       - name: Preserve approved Care Loop identity and offline icon hashes
         run: python3 tools/brand/identity.py
+
+      - name: Remove personal names from regenerated pages
+        run: python3 remove_public_author_name.py
 
       - name: Commit if changed
         run: |
