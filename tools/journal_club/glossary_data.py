@@ -62,6 +62,7 @@ ABBR = [
     ("PICO", "Patients, Intervention (or exposure), Comparison and Outcomes: the four parts of a focused clinical question.", r"\bPICO\b"),
     ("RAS", "Renin-angiotensin system, the hormone system that ACE inhibitors and ARBs block.", r"\bRAS\b"),
     ("RCT", "Randomized controlled trial.", r"\bRCTs?\b"),
+    ("SDM", "Shared decision making: the clinician and the patient choose a treatment together, weighing the options against what matters to the patient.", r"\bSDM\b"),
     ("RPS", "Renal Pathology Society. Its classification grades diabetic kidney disease on biopsy in classes 1 to 4.", r"\bRPS\b"),
     ("SALL1", "Spalt-like transcription factor 1, a gene involved in kidney development.", r"\bSALL1\b"),
     ("SGLT2", "Sodium-glucose cotransporter 2. SGLT2 inhibitors are a class of medicines that block it.", r"\bSGLT2\b"),
@@ -176,6 +177,8 @@ ABBR = [
 ]
 
 TERMS = [
+    ("Assisted peritoneal dialysis", "Peritoneal dialysis in which a nurse, family member or other caregiver does some or all of the exchanges for the patient.", r"assisted (?:PD|peritoneal dialysis)"),
+    ("Omentum", "A fatty apron of tissue hanging from the stomach inside the abdomen; it can wrap around a PD catheter and block it.", r"\bomentum\b"),
     # study design and statistics
     ("Absolute risk increase", "The difference in the rate of an outcome between two groups, in percentage points.", r"absolute risk"),
     ("Blinding", "Keeping participants, staff or analysts unaware of who received which treatment, to prevent bias. Unblinded staff know the assignments.", r"\b(?:un)?blind(?:ed|ing)?\b"),
