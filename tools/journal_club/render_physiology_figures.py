@@ -72,7 +72,7 @@ def render(cfg, phone=False):
  assert cfg.get('layout_version')==2, 'Only approved v2 configurations may render'
  width,height=(390,610) if phone else (680,470)
  outcome_legend='Observed association' if any(n['tier']=='association' for n in cfg['nodes']) else 'Shown in trials'
- measurement_legend='Measured observation' if any(n['tier']=='observation' for n in cfg['nodes']) else 'Measured surrogate'
+ measurement_legend=cfg.get('measurement_legend') or ('Measured observation' if any(n['tier']=='observation' for n in cfg['nodes']) else 'Measured surrogate')
  outcome_tier='association' if outcome_legend=='Observed association' else 'trial'
  fonts={weight:DATA/f'inter-{weight}.ttf' for weight in (400,600)}
  styles=[]

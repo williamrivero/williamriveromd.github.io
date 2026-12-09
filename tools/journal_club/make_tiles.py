@@ -28,6 +28,7 @@ PENDING = [
     ("gut-nitrate-indole-ckd-progression", "hyp"),
     ("ckm-guideline-2026-kidney", "ew"),
     ("esc-era-2026-cvd-ckd-guideline", "ew"),
+    ("ten-myths-egfr", "inf"),
 ]
 
 
