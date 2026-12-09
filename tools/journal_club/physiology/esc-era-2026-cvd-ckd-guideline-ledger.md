@@ -1,6 +1,6 @@
 # 2026 ESC/ERA guideline node-to-sentence ledger
 
-Source: `80f0fdcc5b2930804a6322f76d4ceb1857e4ac8e:journal-club/esc-era-2026-cvd-ckd-guideline.html`.
+Source: `4369675813143ae0850e56c49d5c8a85c0c9ec51:journal-club/esc-era-2026-cvd-ckd-guideline.html`.
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
