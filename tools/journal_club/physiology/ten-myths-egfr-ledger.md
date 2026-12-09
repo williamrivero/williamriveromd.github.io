@@ -1,6 +1,6 @@
 # Ten eGFR myths node-to-sentence ledger
 
-Source: `5e511e3bf18bb09252f29994a0c5b43fbe81983d:journal-club/ten-myths-egfr.html`.
+Source: `7e1023f14b7b8f9acdab6b5bbf8cbf78f4ae5f2f:journal-club/ten-myths-egfr.html`.
 
 Evidence type is separate from editorial certainty. Dashed links do not establish mediation.
 
