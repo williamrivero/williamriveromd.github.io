@@ -7,8 +7,17 @@ import hashlib, re
 from bs4 import BeautifulSoup
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'images/arcade'; OUT.mkdir(parents=True,exist_ok=True)
-LOGO=BeautifulSoup((ROOT/'brand/care-loop-v2/favicon.svg').read_text(),'html.parser').find('path')
-LOGO['fill']='#b8e8de'
+# One-colour watermark of the approved care-in-hand mark (Dec 9 2026): the mark is cut out of a
+# mask (disc and hand open, kidney and pyramids cut) and filled with the tile's mint tint.
+_mark=re.sub(r'^.*?<svg[^>]*>|</svg>\s*$','',(ROOT/'brand/care-loop-v2/master/rcm-symbol-color.svg').read_text(),flags=re.S)
+_mark=(_mark.replace('<title>Renal Care Matters</title>','').replace('#008C82','#071B42').replace('#E8CF86','#FFFFFF').replace('#FAF7F0','#FFFFFF')
+       .replace('id="hand-back" ','id="hand-back" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round" ')
+       .replace('#FFFFFF','#000000').replace('#071B42','#FFFFFF'))
+for _i in ('kclip','disc','wave-teal','hand-back','pyramids','fingers-front'):
+    _mark=_mark.replace(f'id="{_i}"',f'id="{_i}-wm"').replace(f'url(#{_i})',f'url(#{_i}-wm)')
+LOGO=('<svg x="0" y="0" width="300" height="300" viewBox="0 0 300 300" overflow="visible">'
+      f'<mask id="wm" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300">{_mark}</mask>'
+      '<rect width="300" height="300" fill="#b8e8de" mask="url(#wm)"/></svg>')
 
 def circle(x,y,r,fill,extra=''):return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" {extra}/>'
 def rect(x,y,w,h,fill,rx=8,extra=''):return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" {extra}/>'
