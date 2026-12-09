@@ -641,9 +641,17 @@ html[data-theme~="dark"] .hp-hero .w-tag{color:#f3d27a;background:rgba(243,210,1
 .hp-pick ul{columns:2 300px;padding-left:20px;line-height:1.9;}
 .hp-msg{padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--border);}
 .hp-err{color:#b42318;} html[data-theme~="dark"] .hp-err{color:#fca5a5;}
-.hp-bar{position:sticky;top:56px;z-index:30;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;margin:12px 0 0;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 14px rgba(15,30,46,.08);}
-.hp-bar .grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding-right:6px;border-right:1px solid var(--border);}
-.hp-bar .grp:last-child{border-right:0;}
+.hp-bar{position:sticky;top:56px;z-index:30;padding:8px;margin:12px 0 0;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 14px rgba(15,30,46,.08);}
+/* Dec 9 2026 (Dr. Rivero: "the buttons and tools above the PDF can be laid out better"): one row in three groups,
+   mark-up tools in a segmented tray | undo, redo | Print, Save PDF, Share pushed right; tool options on their own line below. */
+.hp-row{display:flex;align-items:center;gap:10px;}
+.hp-bar .grp{display:flex;align-items:center;gap:2px;}
+.hp-tools{padding:3px;border-radius:12px;background:var(--soft);min-width:0;overflow-x:auto;scrollbar-width:none;}
+.hp-tools::-webkit-scrollbar{display:none;}
+.hp-hist{padding-left:8px;border-left:1px solid var(--border);}
+.hp-out{margin-left:auto;gap:6px;}
+.hp-tool .s{display:none;}
+.hp-b.hp-ghost{border-color:var(--border);}
 .hp-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:40px;padding:6px 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);font:700 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer;}
 .hp-b:hover{background:var(--soft);}
 .hp-b[aria-pressed="true"]{background:#6b4a00;color:#fff;}
@@ -655,8 +663,10 @@ html[data-theme~="dark"] .hp-b.main{background:#f3d27a;color:#1f1a12;}
 .hp-b:focus-visible,.hp-sw:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
 .hp-sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);cursor:pointer;padding:0;}
 .hp-sw[aria-pressed="true"]{border-color:var(--text);box-shadow:0 0 0 2px var(--card) inset;}
-.hp-opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 13px/1 Inter,system-ui,sans-serif;color:var(--text-mid);}
-.hp-opts select{min-height:36px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:600 13px Inter,system-ui,sans-serif;}
+.hp-opts{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-height:30px;margin:8px 2px 0;padding-top:8px;border-top:1px solid var(--border);font:600 13px/1.3 Inter,system-ui,sans-serif;color:var(--text-mid);}
+.hp-opts:empty{display:none;}
+.hp-opts .hp-b{min-height:34px;}
+.hp-opts select{min-height:34px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:600 13px Inter,system-ui,sans-serif;}
 .hp-status{margin:8px 2px 0;font:600 14px/1.4 Manrope,system-ui,sans-serif;color:var(--text-mid);min-height:20px;}
 .hp-lang{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#e0e7ff;color:#312e81;font-size:14.5px;}
 html[data-theme~="dark"] .hp-lang{background:rgba(165,180,252,.14);color:#c7d2fe;}
@@ -705,9 +715,15 @@ input[type=checkbox].hp-f{accent-color:#1d4ed8;background:none;}
 .hp-card .small{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.45;}
 .hp-cn-prev{border:1px dashed #c9a227;border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--text-mid);}
 @media (max-width:1100px){.hp-wrap{grid-template-columns:110px minmax(0,1fr);}.hp-side{grid-column:1/-1;position:static;max-height:none;}}
+/* Narrower screens: tool labels go under their icons; below 1000 px the tools take a full row and the
+   history and output groups share the second row (iPad portrait); phones keep 44 px targets. */
+@media (max-width:1240px){.hp-tool{flex-direction:column;gap:3px;min-width:58px;padding:5px 6px;font-size:11.5px;}}
+@media (max-width:1000px){.hp-row{flex-wrap:wrap;row-gap:8px;}.hp-tools{flex:1 1 100%;justify-content:space-between;}.hp-tools .hp-tool{flex:1 1 0;}.hp-hist{border-left:0;padding-left:0;}}
 @media (max-width:700px){.hp-wrap{grid-template-columns:1fr;}.hp-thumbs{position:static;flex-direction:row;overflow-x:auto;max-height:none;}
- .hp-th{flex:0 0 92px;}.hp-bar{padding:6px;gap:4px;}.hp-bar .grp{border-right:0;padding-right:0;}
- .hp-bar .grp:first-child .hp-b span,.hp-bar .hint{display:none;}.hp-bar .hp-b{min-width:44px;min-height:44px;padding:6px 8px;}.hp-hero .in{padding:20px 16px 16px;}}
+ .hp-th{flex:0 0 92px;}.hp-bar{padding:6px;}.hp-hero .in{padding:20px 16px 16px;}
+ .hp-tools .hp-tool{min-width:44px;min-height:48px;padding:4px 2px;font-size:10.5px;}.hp-tool[data-tool="select"] .l{display:none;}.hp-tool .s{display:inline;}
+ .hp-b.hp-ico{min-width:44px;min-height:44px;}.hp-out .hp-b{min-height:44px;padding:6px 10px;}.hp-opts{margin-top:6px;padding-top:6px;}}
+@media (max-width:400px){.hp-out .hp-b{padding:6px 8px;font-size:12.5px;}.hp-out .hp-b svg{display:none;}.hp-out #hp-print svg{display:inline;}}
 @media print{.hp-bar,.hp-side,.hp-thumbs,.hp-hero,.site-header,.float-controls,footer{display:none!important;}}
 </style>"""
 

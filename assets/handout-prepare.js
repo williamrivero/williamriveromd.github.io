@@ -83,8 +83,9 @@
   document.getElementById("hp-title").textContent = "Prepare: " + H.t;
   document.title = "Prepare & print: " + H.t + " · Renal Care Matters";
 
-  function toolBtn(id, label, icon) {
-    return '<button type="button" class="hp-b" data-tool="' + id + '" aria-pressed="false" aria-label="' + label + '" title="' + label + '">' + ic(icon) + "<span>" + label + "</span></button>";
+  function toolBtn(id, label, icon, short) {
+    return '<button type="button" class="hp-b hp-tool" data-tool="' + id + '" aria-pressed="false" aria-label="' + label + '" title="' + label + '">' + ic(icon) +
+      '<span class="l">' + label + "</span>" + (short ? '<span class="s" aria-hidden="true">' + short + "</span>" : "") + "</button>";
   }
   var sw = function (group) {
     return COLORS[group].map(function (c) {
@@ -92,16 +93,15 @@
     }).join("");
   };
   app.innerHTML =
-    '<div class="hp-bar" role="toolbar" aria-label="Prepare tools">' +
-    '<div class="grp">' + toolBtn("select", "Fill & select", "select") + toolBtn("note", "Note", "note") + toolBtn("text", "Text", "text") +
+    '<div class="hp-bar" role="toolbar" aria-label="Prepare tools"><div class="hp-row">' +
+    '<div class="grp hp-tools" role="group" aria-label="Mark up">' + toolBtn("select", "Fill & select", "select", "Fill") + toolBtn("note", "Note", "note") + toolBtn("text", "Text", "text") +
     toolBtn("hl", "Highlight", "hl") + toolBtn("pen", "Pen", "pen") + toolBtn("erase", "Eraser", "erase") + toolBtn("stamp", "Stamp", "stamp") + "</div>" +
-    '<div class="grp hp-opts" id="hp-opts"></div>' +
-    '<div class="grp"><button type="button" class="hp-b" id="hp-undo" title="Undo (Ctrl+Z)" disabled>' + ic("undo") + '<span class="sr-only" style="position:absolute;left:-9999px">Undo</span></button>' +
-    '<button type="button" class="hp-b" id="hp-redo" title="Redo (Ctrl+Y)" disabled>' + ic("redo") + '<span style="position:absolute;left:-9999px">Redo</span></button></div>' +
-    '<div class="grp"><button type="button" class="hp-b main" id="hp-print">' + ic("print") + "<span>Print</span></button>" +
-    '<button type="button" class="hp-b" id="hp-save">' + ic("save") + "<span>Save PDF</span></button>" +
-    '<button type="button" class="hp-b" id="hp-share" hidden>' + ic("share") + "<span>Share</span></button></div>" +
-    "</div>" +
+    '<div class="grp hp-hist" role="group" aria-label="Undo and redo"><button type="button" class="hp-b hp-ico" id="hp-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>' + ic("undo") + "</button>" +
+    '<button type="button" class="hp-b hp-ico" id="hp-redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>' + ic("redo") + "</button></div>" +
+    '<div class="grp hp-out" role="group" aria-label="Print, save or share"><button type="button" class="hp-b main" id="hp-print">' + ic("print") + "<span>Print</span></button>" +
+    '<button type="button" class="hp-b hp-ghost" id="hp-save">' + ic("save") + "<span>Save PDF</span></button>" +
+    '<button type="button" class="hp-b hp-ghost" id="hp-share" hidden>' + ic("share") + "<span>Share</span></button></div>" +
+    '</div><div class="hp-opts" id="hp-opts"></div></div>' +
     '<p class="hp-status" id="hp-status" role="status" aria-live="polite">Loading the handout…</p>' +
     (H.lang && H.lang.length > 1 ? '<p class="hp-lang">This handout has pages in ' + H.lang.map(function (l) { return LANG[l]; }).join(", ").replace(/, ([^,]*)$/, " and $1") +
       '. Untick the pages that are not in the patient&rsquo;s language (page list on the left) before you print.</p>' : "") +
@@ -742,6 +742,13 @@
     txt("© renalcarematters.com", W - m - bold.widthOfTextAtSize("© renalcarematters.com", 9), 34, 9, bold, L.rgb(0.35, 0.38, 0.42));
   }
 
+  // Dec 9 2026 (Dr. Rivero: "Share button of pdf needs a note when shared"): the message that goes with the file.
+  function shareNote() {
+    var site = "https://renalcarematters.com";
+    return H.t + "\n\nA free patient handout from Renal Care Matters." +
+      (H.guide ? "\nRead the full guide: " + site + "/guides/" + H.guide : "") +
+      "\nMore handouts: " + site + "/downloads/";
+  }
   function fname() { return slug + "-" + todayIso() + ".pdf"; }
   function busy(on, msg) { ["#hp-print", "#hp-save", "#hp-share"].forEach(function (s) { $(s).disabled = on; }); if (msg) status(msg); }
   var isIOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -781,7 +788,7 @@
       var file = new File([out], fname(), { type: "application/pdf" });
       busy(false);
       function go() {
-        navigator.share({ files: [file], title: H.t }).then(function () { status("Shared."); }, function (e) {
+        navigator.share({ files: [file], title: H.t, text: shareNote() }).then(function () { status("Shared."); }, function (e) {
           if (e && e.name === "AbortError") { status(""); return; }
           if (e && e.name === "NotAllowedError") {
             status('The PDF is ready. <button type="button" class="hp-b main" id="hp-share-now">Share now</button>');
