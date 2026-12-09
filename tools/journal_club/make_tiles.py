@@ -27,6 +27,7 @@ PENDING = [
     ("pegcetacoplan-podocyte-vacuolization", "inf"),
     ("gut-nitrate-indole-ckd-progression", "hyp"),
     ("ckm-guideline-2026-kidney", "ew"),
+    ("esc-era-2026-cvd-ckd-guideline", "ew"),
 ]
 
 
@@ -40,7 +41,7 @@ def tile(slug, vk):
     im = Image.blend(im, wash, 0.22)
     im = ImageEnhance.Color(im).enhance(1.05)
     os.makedirs(TILES, exist_ok=True)
-    if slug == "ckm-guideline-2026-kidney":
+    if slug in ("ckm-guideline-2026-kidney", "esc-era-2026-cvd-ckd-guideline"):
         logo = Image.open(os.path.join(ROOT, "brand", "care-loop-v2", "master", "rcm-icon-512.png")).convert("RGBA")
         logo.thumbnail((44, 44), Image.Resampling.LANCZOS)
         im.paste(logo, (18, 258), logo)

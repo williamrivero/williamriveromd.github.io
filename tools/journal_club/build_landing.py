@@ -29,7 +29,7 @@ TOPICS = [
     ("dialysis", "Dialysis", ["Dialysis", "Potassium & dialysis", "Dialysis access & policy", "Pediatric dialysis"]),
     ("glomerular", "Glomerular disease", ["Glomerular disease", "IgA nephropathy", "ANCA vasculitis",
                                            "Lupus nephritis", "Complement therapy"]),
-    ("ckd", "CKD & diabetes", ["Diabetic kidney disease", "CKD progression", "Uremic toxins"]),
+    ("ckd", "CKD & diabetes", ["Diabetic kidney disease", "CKD progression", "Uremic toxins", "Heart and kidney"]),
     ("bp", "Blood pressure", ["Hypertension", "Hypertension & CKD"]),
     ("aki", "AKI & critical care", ["Critical care nephrology", "Contrast and the kidney"]),
     ("sodium", "Sodium & water", ["Hyponatremia", "Water balance"]),

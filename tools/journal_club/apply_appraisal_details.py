@@ -102,6 +102,11 @@ D = {
         lens="AGREE II domains (scope, stakeholders, rigor of development, clarity, applicability, editorial independence) used as a reading lens, not scored. Each class of recommendation (COR) and level of evidence (LOE) is printed as the guideline gives it and never converted to KDIGO or GRADE terms; KDIGO grades are shown in KDIGO's own vocabulary.",
         concerns="A U.S. panel and U.S.-approved drugs; economic value statements use 2025 U.S. prices; the search ended in April 2025 (selected studies to November 2025); the writing committee's relationships with industry are managed by recusal and listed in Appendix 1, which we did not tally; Calibration of PREVENT in adults living in the Philippines was not established; several recommendations rest on a single trial.",
         cannot="That any recommendation applies unchanged in the Philippines, what the add-on drugs cost or achieve here, or how the guideline's drug sequence performs in practice; the guideline does not claim to settle those."),
+    "esc-era-2026-cvd-ckd-guideline": dict(
+        design="Guideline watch: the 2026 ESC clinical practice guideline on cardiovascular disease and CKD, developed with the ERA, read with its open-access nephrology synopsis and compared with KDIGO 2024; not an appraisal of one study.",
+        lens="AGREE II domains (scope, stakeholders, rigor of development, clarity, applicability, editorial independence) used as a reading lens, not scored. ESC classes and levels are printed as the synopsis gives them and never converted to KDIGO or GRADE terms; KDIGO grades are shown in KDIGO's own vocabulary.",
+        concerns="Written for cardiologists from largely European evidence; named risk scores calibrated in European populations; evidence ends October 24, 2025, so FIND-CKD is not weighed; level C mixes consensus with evidence extrapolated from non-CKD populations; dialysis and transplant advice rests mostly on level C; we did not tally the task force's declared interests, and the synopsis authors report industry funding.",
+        cannot="That any recommendation applies unchanged in the Philippines, that SCORE2 or SMART2 estimates are calibrated for Filipino patients, or which add-on drug gives the most value here; the guideline does not claim to settle those."),
     "avacopan-advocate-retraction": dict(
         design="Evidence watch: a change in the evidence (a retraction and regulatory actions), not an appraisal of one study.",
         lens="We report the formal notices (journal, regulators, KDIGO) separately from our own interpretation, and date the status.",
@@ -181,7 +186,7 @@ def box(slug):
     d = D[slug]
     rows = [("Study design", d["design"]), ("Structured lens", d["lens"]),
             ("Main concerns", d["concerns"]), ("What it cannot establish", d["cannot"])]
-    if slug not in ("avacopan-advocate-retraction", "ckm-guideline-2026-kidney"):
+    if slug not in ("avacopan-advocate-retraction", "ckm-guideline-2026-kidney", "esc-era-2026-cvd-ckd-guideline"):
         rows.append(("Certainty ratings", "An editorial judgment for each outcome, informed by the GRADE domains; not a formal GRADE evidence profile."))
     body = "".join(f"<dt>{t}</dt><dd>{html.escape(v, quote=False)}</dd>" for t, v in rows)
     return f'<!-- ADT-START --><details class="jc-adt"><summary>Appraisal details</summary><dl>{body}</dl></details><!-- ADT-END -->'

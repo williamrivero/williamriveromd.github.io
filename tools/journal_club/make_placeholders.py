@@ -43,7 +43,7 @@ def card(name, title, verdict, vk, sub):
         d.rounded_rectangle([70, y, 70 + w + 36, y + 42], radius=21, fill=bg); d.text((88, y + 9), verdict, font=f, fill=fg); y += 62
     for ln in wrap(d, sub, font("Medium", 24), 660)[:2]:
         d.text((70, y), ln, font=font("Medium", 24), fill=MUTED); y += 34
-    if name == "journal-club-ckm-guideline-2026-kidney":
+    if name in ("journal-club-ckm-guideline-2026-kidney", "journal-club-esc-era-2026-cvd-ckd-guideline"):
         logo = Image.open(os.path.join(ROOT, "brand", "care-loop-v2", "master", "rcm-icon-512.png")).convert("RGBA")
         logo.thumbnail((36, 36), Image.Resampling.LANCZOS)
         im.paste(logo, (70, 558), logo)
@@ -72,3 +72,4 @@ card("journal-club-ckm-guideline-2026-kidney", "Guideline watch: the 2026 CKM gu
 card("journal-club-icraki-intermittent-vs-continuous-rrt", "Intermittent or continuous dialysis for ICU kidney injury: ICRAKI", "Practice-informing", "inf", "A trial stopped early for a mortality signal.")
 card("journal-club-find-ckd-finerenone-without-diabetes", "Finerenone in kidney disease without diabetes: FIND-CKD", "Practice-informing", "inf", "Slower eGFR decline; hard outcomes not yet proven.")
 card("journal-club-majesty-obinutuzumab-membranous", "Obinutuzumab or tacrolimus for membranous nephropathy: MAJESTY", "Practice-informing", "inf", "More complete remissions; not tested against rituximab.")
+card("journal-club-esc-era-2026-cvd-ckd-guideline", "Guideline watch: the 2026 ESC/ERA guideline on CVD and CKD", "Evidence watch", "ew", "Screen every heart patient for CKD; how it compares with KDIGO 2024.")
