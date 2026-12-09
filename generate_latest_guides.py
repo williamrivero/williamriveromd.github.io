@@ -574,6 +574,15 @@ def main():
     featured = upd + new[: args.count]
     featured.sort(key=lambda r: (r["dt"], r["file"]), reverse=True)
 
+    # A guide with no tile of its own in guides/index.html gets no category: it is missing from the
+    # library, the "Latest & Updated" category and its breadcrumb trail (Dec 9 2026: the
+    # dialysis-not-a-free-pass guide shipped with only its handout tile). Say so loudly.
+    secmap = file_to_section(index_path.read_text(encoding="utf-8"))
+    orphans = [r["file"] for r in featured if r["file"] not in secmap]
+    if orphans:
+        print("WARNING: no guide-tile in guides/index.html (add one under the right category): "
+              + ", ".join(orphans))
+
     print(f"Latest and updated — {len(featured)} card(s) "
           f"({len(upd)} updated, {len(featured) - len(upd)} new):")
     for r in featured:
