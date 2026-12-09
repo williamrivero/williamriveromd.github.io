@@ -1,0 +1,15 @@
+/* Arctic closing scene: stationary ice; ambient creatures behind existing content. */
+.home-arctic{position:relative;isolation:isolate;overflow:hidden;background:#041c27}
+.home-arctic:before{content:"";position:absolute;inset:0;z-index:-3;background:linear-gradient(#061d29 0%,#061d2930 26%,#03182344 70%,#031823cc 100%),url('/images/home/arctic-seabed.webp') center/cover no-repeat}
+.home-arctic:after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(112deg,transparent 35%,#8ae9ee12 43%,transparent 51%);animation:arctic-cloud 18s ease-in-out infinite;animation-play-state:paused}
+.home-arctic[data-active=true]:after{animation-play-state:running}
+.home-arctic .ocean-proof,.home-arctic .ocean-legal{background:transparent}
+#jelly-journey .home-arctic .ocean-proof{background:linear-gradient(90deg,#041c27b8,#041c2733);padding-bottom:90px}
+.home-arctic .ocean-legal{background:#031823a6}
+.home-arctic .hp-cell{background:#05233070!important;backdrop-filter:blur(3px)}
+.home-arctic .hp-sub,.home-arctic .ocean-legal p{color:#b2cecf}
+.arctic-life{position:absolute;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+@keyframes arctic-cloud{0%,100%{opacity:.15}50%{opacity:1}}
+@media(max-width:700px){.home-arctic:before{background-position:62% center}#jelly-journey .home-arctic .ocean-proof{padding-bottom:65px}.arctic-life{opacity:.65}}
+@media(prefers-reduced-motion:reduce){.home-arctic:after{animation:none;opacity:.4}}
+@media print{.home-arctic:before,.home-arctic:after,.arctic-life{display:none}}
