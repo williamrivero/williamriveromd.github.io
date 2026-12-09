@@ -244,7 +244,7 @@ def top_alerts():
     return (f'<div class="alert alert-red" id="fp-urgent"><div class="alert-icon">⛔</div><div class="alert-body"><h4>{L(u["h"])}</h4><p>{L(u["p"])}</p></div></div>\n'
             f'<div class="alert alert-amber" id="fp-call"><div class="alert-icon">⚠️</div><div class="alert-body"><h4>{L(c["h"])}</h4><p>{L(c["p"])}</p></div></div>\n'
             f'<div class="mode-patient"><div class="alert alert-teal" id="fp-one-minute"><div class="alert-icon">💡</div><div class="alert-body"><h4>{L(om["h"])}</h4><ul>{items}</ul></div></div>\n'
-            f'<p class="fp-tnote">{L(P.TNOTE)}</p></div>')
+            f'</div>')
 
 
 DT = 'style="font-weight:700;color:var(--text);"'

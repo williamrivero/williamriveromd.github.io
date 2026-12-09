@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Atrial fibrillation and blood thinners in kidney disease: Patients & Families tab (EN / TL / CEB / KAP).
 
-Each string tuple is (en, tl, ceb, kap). Translations are drafts for native-speaker review (TNOTE).
+Each string tuple is (en, tl, ceb, kap). Translations approved by W. Rivero, MD, Dec 9 2026 (TNOTE no longer rendered).
 Facts come from the 2026 ESC/ERA guideline (gfag208), Schneppe et al. 2026 (gfag263), Zoccali et al. 2026
 (gfag191), the trials in refs.json, and Philippine prices checked December 2026.
 """
