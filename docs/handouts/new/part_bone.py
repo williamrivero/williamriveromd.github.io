@@ -24,7 +24,7 @@ Facts and where they were checked (December 8, 2026, PubMed and the site's own g
   ckd-associated-osteoporosis). Oral bisphosphonates generally not started below eGFR about 30-35. Evidence for
   osteoporosis drugs in CKD 3-5D is limited (Cochrane, Hara et al., 2022); European consensus for G4-G5D (Evenepoel
   et al., 2021): treat after the CKD-MBD picture is known.
-- Vitamin D positions follow the vitamin D handout (wgmr-vitamin-d-kidney-disease): 25(OH)D is the test, steady D3 doses,
+- Vitamin D positions follow the vitamin D handout (rcm-vitamin-d-kidney-disease): 25(OH)D is the test, steady D3 doses,
   active vitamin D is a prescription for high PTH, no numeric calcium cap; count calcium from tablets and binders.
 - PH brands from the Drug Index (FDA PH registrations): alendronic acid (Aldren 70, Osteomax, Maxlen), risedronate
   (Residron), zoledronic acid (Zologet, Osteomet), denosumab (Prolia, Osenvelt), teriparatide (Forteo, Terijack),
@@ -42,8 +42,8 @@ import content as CT  # noqa: E402
 import refs_b  # noqa: E402
 from refs import doi  # noqa: E402
 
-BONE = 'wgmr-ckd-bone-loss-height-loss'
-VD = 'wgmr-vitamin-d-kidney-disease'
+BONE = 'rcm-ckd-bone-loss-height-loss'
+VD = 'rcm-vitamin-d-kidney-disease'
 
 R = {
  'KDIGO17MBD': 'Ketteler, M., Block, G. A., Evenepoel, P., Fukagawa, M., Herzog, C. A., McCann, L., Moe, S. M., Shroff, R., Tonelli, M. A., Toussaint, N. D., Vervloet, M. G., &amp; Leonard, M. B. (2017). Executive summary of the 2017 KDIGO chronic kidney disease–mineral and bone disorder (CKD-MBD) guideline update: What’s changed and why it matters. <em>Kidney International</em>, <em>92</em>(1), 26–36. ' + doi('10.1016/j.kint.2017.04.006'),
@@ -68,7 +68,7 @@ def refs(*keys):
 def _more_guides():
     out = [('guides/ckd-mbd', 'CKD-MBD guide (bone and minerals)'), ('guides/exercise-guide-ckd', 'Exercise guide for CKD'),
            ('guides/physical-activity-sports-ckd', 'Physical activity and sports in CKD'), ('guides/phosphorus-ckd', 'Phosphorus in CKD'),
-           ('downloads/wgmr-physical-activity-guide', 'Physical activity handout'), ('downloads/wgmr-phosphorus-food-guide', 'Phosphorus food guide (handout)')]
+           ('downloads/rcm-physical-activity-guide', 'Physical activity handout'), ('downloads/rcm-phosphorus-food-guide', 'Phosphorus food guide (handout)')]
     if (Path(__file__).resolve().parents[3] / 'downloads' / (VD + '.html')).is_file():  # sibling handout (vitamin D thread, Dec 8 2026)
         out.insert(0, ('downloads/' + VD, 'Vitamin D handout'))
     return out

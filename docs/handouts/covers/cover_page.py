@@ -24,7 +24,7 @@ IMG = ROOT / 'images' / 'handouts' / 'covers'
 START, END = '<!-- RCM-COVER:START -->', '<!-- RCM-COVER:END -->'
 
 COVERS = {
- 'wgmr-kidney-donation-philippines': dict(
+ 'rcm-kidney-donation-philippines': dict(
     strip='Kidney Donation in the Philippines', tag='Patient guide · Donation', accent='#1f7a4d',
     title='Giving a Kidney:<br><em>Living and After Death</em>',
     sub='Who may donate in the Philippines, what the work-up involves, the real risks, and how to pledge your organs. Donation is always your free choice: you may say no at any step.',
@@ -38,7 +38,7 @@ COVERS = {
             ('Will I stay healthy?', 'The real risks in numbers, and lifelong checkups.'),
             ('Giving after death:', 'pledge at 18 or older, and tell your family.')],
     warn=('Never for sale.', 'Buying or selling a kidney is a crime in the Philippines.')),
- 'wgmr-kidney-transplant-philippines': dict(
+ 'rcm-kidney-transplant-philippines': dict(
     strip='Kidney Transplant in the Philippines', tag='Patient guide · Transplant', accent='#1a6b72',
     title='Kidney Transplant<br><em>in the Philippines</em>',
     sub='The steps, the PhilHealth coverage, where to go, and how to care for a new kidney for life.',
@@ -52,7 +52,7 @@ COVERS = {
             ('Anti-rejection medicines:', 'same times every day, levels, pomelo.'),
             ('Warning signs:', 'when to call your team the same day.')],
     warn=('Never on your own.', 'Do not stop, skip or switch anti-rejection medicines without your team.')),
- 'wgmr-holiday-kidney-syndrome-guide': dict(
+ 'rcm-holiday-kidney-syndrome-guide': dict(
     strip='Holiday Kidney Syndrome · Surviving Fiestas &amp; Holidays with CKD', tag='Patient education · CKD &amp; dialysis', accent='#b91c1c',
     title='Holiday Kidney<br><em>Syndrome</em>',
     sub='Surviving Filipino fiestas, Christmas, New Year and Holy Week with CKD and dialysis: eating, planning, and staying out of the ER.',
@@ -66,7 +66,7 @@ COVERS = {
             ('The CKD fiesta plate:', 'safe and dangerous holiday foods.'),
             ('The long holiday dialysis gap', 'and the emergency signs after a feast.')],
     warn=('Plan before the party.', 'Ask your dialysis center now about its holiday schedule.')),
- 'wgmr-herbal-supplement-safety-card': dict(
+ 'rcm-herbal-supplement-safety-card': dict(
     strip='Herbal and Supplement Safety Card', tag='Patient card · Supplements', accent='#1f7a4d',
     title='Herbal Remedies and <em>Supplements</em>:<br>A Kidney Safety Card',
     sub='“Natural” does not always mean safe, especially when the kidneys clear less. Show every product you take to your doctor, without fear of judgment.',
@@ -80,7 +80,7 @@ COVERS = {
             ('Natural does not always mean safe:', 'how to check a product.'),
             ('Before you take anything new:', 'bring the actual bottle.')],
     warn=('Star fruit (balimbing)', 'is dangerous for people with kidney disease.')),
- 'wgmr-sick-day-medicine-card': dict(
+ 'rcm-sick-day-medicine-card': dict(
     strip='Sick-Day Medicine Card', tag='Patient card · Medicine safety', accent='#b8860b',
     title='Sick-Day Rules<br>for <em>Your Medicines</em>',
     sub='When you are vomiting, have diarrhea or a fever, or cannot eat or drink, some medicines need a pause. Make the plan with your doctor before you get sick.',
@@ -94,7 +94,7 @@ COVERS = {
             ('What to do on a sick day,', 'and when to restart.'),
             ('My sick-day plan:', 'fill it in with your doctor.')],
     warn=('Go to the ER', 'if you cannot keep fluids down or pass very little urine.')),
- 'wgmr-av-fistula-graft-self-care': dict(
+ 'rcm-av-fistula-graft-self-care': dict(
     strip='AV Fistula and Graft Self-Care', tag='Patient card · Dialysis access', accent='#0f766e',
     title='Caring for Your<br><em>AV Fistula or Graft</em>',
     sub='Your fistula or graft is your lifeline for hemodialysis. Look, listen and feel it every day, protect the arm, and act the same day on any change.',
@@ -108,7 +108,7 @@ COVERS = {
             ('Warning signs', 'and what to do the same day.'),
             ('Arm-alert wallet card', 'to show in any clinic.')],
     warn=('The buzz is gone?', 'Go to your dialysis unit or the ER now.')),
- 'wgmr-typhoon-disaster-preparedness-dialysis': dict(
+ 'rcm-typhoon-disaster-preparedness-dialysis': dict(
     strip='Typhoon & Disaster Preparedness for Dialysis', tag='Emergency preparedness · Dialysis', accent='#c2410c',
     title='Typhoon & Disaster<br>Preparedness <em>for Dialysis</em>',
     sub='Typhoon season runs June to November. Dialysis cannot wait out a storm, so your plan starts at the first signal, not when the water rises.',
@@ -122,7 +122,7 @@ COVERS = {
             ('Missed a session?', 'Call the same day; follow the emergency diet.'),
             ('PD and after the storm:', 'supplies, power cuts, recovery.')],
     warn=('Go to the ER now', 'for breathlessness, chest pain or weakness, typhoon or not.')),
- 'wgmr-hyperkalemia-filipino-food-swaps': dict(
+ 'rcm-hyperkalemia-filipino-food-swaps': dict(
     strip='High Potassium: Filipino Food Swaps', tag='Patient card · Food and potassium', accent='#2e6b3e',
     title='High Potassium:<br><em>Filipino Food Swaps</em>',
     sub='Simple swaps for the foods Filipino families eat every day. Your kidney team sets your own potassium limit; this guide helps you keep to it.',
@@ -136,7 +136,7 @@ COVERS = {
             ('Boil and drain:', 'the cooking trick that works.'),
             ('Heat maps', 'for everyday Filipino food and fast food.')],
     warn=('Get help now', 'for sudden weakness, a slow or irregular heartbeat or chest pain.')),
- 'wgmr-emergency-red-flag-card': dict(
+ 'rcm-emergency-red-flag-card': dict(
     strip='Emergency Red-Flag Card', tag='Patient card · Emergencies', accent='#b91c1c',
     title='When to Get<br><em>Emergency Help</em>',
     sub='Seven signs that cannot wait for the next clinic visit, plus the signs that belong to CKD, hemodialysis, peritoneal dialysis and transplant.',
@@ -150,7 +150,7 @@ COVERS = {
             ('The 30-second call:', 'where, what, when, your kidney treatment.'),
             ('Wallet cards', 'in four languages.')],
     warn=('Call 911 or go to the ER now.', 'Never wait for an online reply.')),
- 'wgmr-contrast-nsaid-alert-card': dict(
+ 'rcm-contrast-nsaid-alert-card': dict(
     strip='Kidney Alert Card: Contrast and NSAIDs', tag='Patient card · Tests and medicines', accent='#b45309',
     title='Kidney Alert: <em>Contrast Dye</em><br>and <em>NSAID Pain Relievers</em>',
     sub='Show this card before any scan with dye, procedure, dental work or new prescription. A needed test should not be skipped: it should be planned with your kidneys in mind.',
@@ -164,7 +164,7 @@ COVERS = {
             ('The triple whammy:', 'NSAID + ACE inhibitor or ARB + diuretic.'),
             ('Wallet cards', 'for your doctor, dentist, pharmacist.')],
     warn=('Do not skip a needed test.', 'Ask how it will be made safe for your kidneys.')),
- 'wgmr-know-your-ckd-stage': dict(
+ 'rcm-know-your-ckd-stage': dict(
     strip='Know Your CKD Stage', tag='Patient guide · Kidney tests', accent='#1a6b72',
     title='Know Your<br><em>CKD Stage</em>',
     sub='Two numbers tell your kidney story: eGFR from a blood test and urine albumin from a urine test. Find your box on the chart and talk about it with your team.',
@@ -178,7 +178,7 @@ COVERS = {
             ('One test is not enough:', 'two results, 3 months apart.'),
             ('My results,', 'written in and plotted.')],
     warn=('Albumin matters', 'even when your eGFR is normal.')),
- 'wgmr-medication-list-wallet-card': dict(
+ 'rcm-medication-list-wallet-card': dict(
     strip='My Medication List', tag='Patient form · Medicines', accent='#9d174d',
     title='My Medication List<br><em>and Wallet Card</em>',
     sub='One up-to-date list of everything you take, for every doctor, pharmacist, dentist and emergency room. Update it at every visit.',
@@ -192,7 +192,7 @@ COVERS = {
             ('Allergies and medicines to avoid,', 'in your doctor’s words.'),
             ('Wallet card', 'to keep behind your ID.')],
     warn=('Update it at every visit.', 'Show it before any new prescription or procedure.')),
- 'wgmr-epo-home-injection': dict(
+ 'rcm-epo-home-injection': dict(
     strip='How to Inject Your EPO at Home', tag='Patient guide · Medicines at home', accent='#b91c1c',
     title='How to Inject Your<br><em>Epoetin (EPO) at Home</em>',
     sub='Epoetin helps your body make red blood cells. Your doctor sets the dose and schedule; this guide shows how to give it safely, store it and keep a record.',
@@ -206,7 +206,7 @@ COVERS = {
             ('Giving the injection,', 'step by step, and where.'),
             ('Storage and side effects,', 'and your injection log.')],
     warn=('Do not inject and call your team', 'if your blood pressure is above your limit, or with a severe headache or chest pain.')),
- 'wgmr-insulin-injection-guide': dict(
+ 'rcm-insulin-injection-guide': dict(
     strip='How to Inject Insulin', tag='Patient guide · Medicines at home', accent='#c55a11',
     title='How to Inject Insulin:<br><em>Pen and Syringe</em>',
     sub='Right insulin, right time, right site, every day. Your doctor sets the type, dose and time; this guide shows how. Never share pens or needles.',
@@ -220,7 +220,7 @@ COVERS = {
             ('Rotate your sites', 'with the map.'),
             ('Lows and sick days:', 'the 15-15 rule, and your log.')],
     warn=('Never share pens or needles,', 'even with family.')),
- 'wgmr-sodium-food-guide': dict(
+ 'rcm-sodium-food-guide': dict(
     strip='Sodium & Salt Reduction Guide for CKD', tag='Patient guide · Food and kidneys', accent='#1a6b72',
     title='Sodium &amp; Salt Reduction<br><em>in Kidney Disease</em>',
     sub='Your most powerful daily choice for kidney protection: daily sodium targets, the hidden salt in Filipino food, and cooking swaps that still taste good.',
@@ -234,7 +234,7 @@ COVERS = {
             ('Filipino foods,', 'ranked by sodium.'),
             ('Swaps and a 7-day plan', 'that still taste good.')],
     warn=('Never use a salt substitute', '(potassium chloride) unless your nephrologist approves it.')),
- 'wgmr-potassium-food-guide': dict(
+ 'rcm-potassium-food-guide': dict(
     strip='Potassium & Hyperkalemia Guide for CKD', tag='Patient guide · Food and kidneys', accent='#c55a11',
     title='Potassium &amp; Hyperkalemia<br><em>in Kidney Disease</em>',
     sub='Why potassium rises in kidney disease, how to know the danger levels, and which Filipino foods are safer, for every CKD stage and on dialysis.',
@@ -248,7 +248,7 @@ COVERS = {
             ('Filipino foods,', 'ranked, and how to leach them.'),
             ('Warning signs', 'and when to go to the ER.')],
     warn=('Go to the emergency room now', 'for chest pain, a racing or irregular heartbeat, or sudden weakness.')),
- 'wgmr-phosphorus-food-guide': dict(
+ 'rcm-phosphorus-food-guide': dict(
     strip='Phosphorus Control in CKD', tag='Patient guide · Food and kidneys', accent='#2e6b3e',
     title='Phosphorus Control<br><em>in Kidney Disease</em>',
     sub='How to protect your bones and blood vessels from the silent damage of high phosphorus: Filipino food choices, hidden additives, and phosphate binders.',
@@ -262,7 +262,7 @@ COVERS = {
             ('Filipino foods,', 'ranked by phosphorus.'),
             ('Binders and meal timing:', 'with the meal, every meal.')],
     warn=('Report itching, bone pain or painful skin sores', 'to your kidney team.')),
- 'wgmr-diabetic-diet-guide': dict(
+ 'rcm-diabetic-diet-guide': dict(
     strip='Eating Smart with Diabetes', tag='Patient guide · Food and diabetes', accent='#2e6b3e',
     title='Eating Smart with Diabetes:<br><em>The Filipino Guide</em>',
     sub='Which carbs spike your blood sugar and which don’t, the Filipino Diabetes Plate, and how to keep rice on the table while protecting your kidneys and heart.',
@@ -276,7 +276,7 @@ COVERS = {
             ('Eat in the right order:', 'vegetables, protein, then rice.'),
             ('Your numbers,', 'and lows and the 15-15 rule.')],
     warn=('Shaking, sweating or confused?', 'Check your sugar and follow the 15-15 rule inside.')),
- 'wgmr-cholesterol-diet-guide': dict(
+ 'rcm-cholesterol-diet-guide': dict(
     strip='Cholesterol & Heart-Healthy Diet Guide', tag='Patient guide · Food and heart', accent='#c55a11',
     title='Cholesterol:<br><em>The Silent Risk in Filipinos</em>',
     sub='Why it matters, what to eat, and how to protect your heart, brain and kidneys: LDL and HDL, the top threats in Filipino cooking, and kitchen swaps that work.',
@@ -290,7 +290,7 @@ COVERS = {
             ('How each fat', 'moves your lipid panel.'),
             ('Kitchen swaps', 'and the Filipino food heat maps.')],
     warn=('Diet helps, but many people with CKD also need a statin:', 'never stop yours without asking your doctor.')),
- 'wgmr-fiber-food-guide': dict(
+ 'rcm-fiber-food-guide': dict(
     strip='Fiber-Rich Filipino Food Guide', tag='Patient guide · Food and kidneys', accent='#2e6b3e',
     title='Fiber-Rich<br><em>Filipino Food Guide</em>',
     sub='Why fiber is your most powerful food tool, and how to get enough from everyday Filipino meals, with notes for kidney disease, diabetes, constipation and gout.',
@@ -304,7 +304,7 @@ COVERS = {
             ('Filipino foods ranked,', 'with potassium and phosphorus notes.'),
             ('Fiber for your condition,', 'and a sample day.')],
     warn=('On dialysis or told to limit potassium?', 'Ask your team which fiber foods and supplements fit your limits.')),
- 'wgmr-lpd-vlpd-diet-plan-ckd': dict(
+ 'rcm-lpd-vlpd-diet-plan-ckd': dict(
     strip='LPD & VLPD Diet Plan', tag='Patient guide · Food and kidneys', accent='#2e6b3e',
     title='Low-Protein Diet Plan<br><em>with Ketoanalogues</em>',
     sub='Filipino meal plans for low-protein (LPD) and very-low-protein (VLPD) diets in kidney disease not on dialysis, by body weight. Use with your nephrologist’s protein target.',
@@ -318,7 +318,7 @@ COVERS = {
             ('Meal plans', 'for each diet.'),
             ('Sticking with it,', 'and warning signs.')],
     warn=('Losing weight without trying?', 'Tell your team: it can mean you are not eating enough calories.')),
- 'wgmr-meal-prep-fastfood-ckd': dict(
+ 'rcm-meal-prep-fastfood-ckd': dict(
     strip='Meal Prep & Eating Out with CKD', tag='Patient guide · Food and kidneys', accent='#c55a11',
     title='Meal Prep &amp; Eating Out<br><em>with Kidney Disease</em>',
     sub='Filipino kitchen, fast food, carinderia and budget market shopping, all kidney-safe: batch cooking, what to order, and a weekly plan on ₱800 to ₱1,200.',
@@ -332,7 +332,7 @@ COVERS = {
             ('Ordering', 'at fast-food chains and the carinderia.'),
             ('Budget shopping,', 'phosphate labels and the dialysis go-bag.')],
     warn=('On dialysis and short of breath or with chest pain?', 'Don’t wait for your next session: go to the ER.')),
- 'wgmr-gout-uric-acid-guide': dict(
+ 'rcm-gout-uric-acid-guide': dict(
     strip='Gout & Uric Acid Guide', tag='Patient guide · Gout and kidneys', accent='#1a6b72',
     title='Gout &amp; Uric Acid<br><em>in Kidney Disease</em>',
     sub='Acute flares, diet, medicines and the gout and kidney disease cycle: low-purine Filipino foods, allopurinol in CKD, flare care and long-term uric acid targets.',
@@ -346,7 +346,7 @@ COVERS = {
             ('Filipino foods,', 'ranked by purines.'),
             ('Flares, medicines', 'and long-term targets.')],
     warn=('Fever above 38.5 °C with a swollen joint?', 'Go to the ER: it may be a joint infection, not gout.')),
- 'wgmr-kidney-stone-prevention': dict(
+ 'rcm-kidney-stone-prevention': dict(
     strip='Preventing Kidney Stones', tag='Patient guide · Kidney stones', accent='#1a6b72',
     title='Preventing<br><em>Kidney Stones</em>',
     sub='Once you have had a stone, another is common. Fluids, a few food changes and the right tests lower the chance, with Filipino food heat maps.',
@@ -360,7 +360,7 @@ COVERS = {
             ('Why do I form stones?', 'Stone analysis and 24-hour urine guide the plan.'),
             ('What can I eat?', 'Filipino food and fast-food heat maps.')],
     warn=('Stone pain with fever or chills?', 'Go to the ER now: an infected, blocked kidney is an emergency.')),
- 'wgmr-physical-activity-guide': dict(
+ 'rcm-physical-activity-guide': dict(
     strip='Move Right, Kidneys Right', tag='Patient guide · Physical activity', accent='#7c3aed',
     title='Move Right,<br><em>Kidneys Right</em>',
     sub='Safe, simple movement for Filipino kidney patients, before dialysis and on dialysis: how much, how hard, and when to stop.',
@@ -374,7 +374,7 @@ COVERS = {
             ('How hard?', 'The talk test: you can talk, but not sing.'),
             ('When to stop?', 'The red-flag card to print and keep.')],
     warn=('Chest pain, dizziness or a racing heartbeat?', 'Stop right away and get help.')),
- 'wgmr-pregnancy-and-ckd': dict(
+ 'rcm-pregnancy-and-ckd': dict(
     strip='Pregnancy and Kidney Disease', tag="Patient guide · Women's health", accent='#9d174d',
     title='Pregnancy and Kidney Disease:<br><em>Planning Ahead</em>',
     sub='Many women with kidney disease have healthy babies, and planning makes the biggest difference. Plan together with your nephrologist and obstetrician before you try.',
@@ -388,7 +388,7 @@ COVERS = {
             ('What happens in pregnancy?', 'Low-dose aspirin, a blood pressure target, frequent checks.'),
             ('When to get help:', 'the warning signs that need the ER.')],
     warn=('Severe headache, blurred vision or pain under the ribs?', 'Go to the emergency room now.')),
- 'wgmr-lab-to-action-guide': dict(
+ 'rcm-lab-to-action-guide': dict(
     strip='The Lab-to-Action Guide', tag='Patient guide · Kidney labs', accent='#1a6b72',
     title='The Lab-to-Action Guide:<br><em>Your Numbers Changed</em>',
     sub='Six common kidney lab changes, one system: what each number means, what to eat, what to ask, and when it is an emergency.',
@@ -416,7 +416,7 @@ COVERS = {
             ('What about my medicines?', 'Stop, restart or review, each with a named prescriber.'),
             ('What is checked on Day 90?', 'Kidney function AND kidney damage.')],
     warn=('Much less urine, breathlessness, confusion or chest pain?', 'Seek urgent care now.')),
- 'wgmr-viral-infections-vaccinations-ckd': dict(
+ 'rcm-viral-infections-vaccinations-ckd': dict(
     strip='Viral Infections &amp; Vaccinations in CKD', tag='Patient guide · Infections and vaccines', accent='#0e7490',
     title='Viral Infections &amp;<br><em>Vaccinations in CKD</em>',
     sub='Why kidney disease weakens your defenses, the Philippine vaccine schedule for CKD, dialysis and transplant, and how to protect your household.',
@@ -430,7 +430,7 @@ COVERS = {
             ('Why vaccinate early?', 'Before dialysis or transplant, vaccines work best.'),
             ('How can my family help?', 'Household protection and when to seek help.')],
     warn=('Fever above 38.5 °C with shaking chills?', 'Go to the ER now: it may be a serious infection.')),
- 'wgmr-philhealth-dialysis-transplant-benefits': dict(
+ 'rcm-philhealth-dialysis-transplant-benefits': dict(
     strip='PhilHealth Dialysis and Transplant Benefits', tag='Patient guide · Philippine coverage', accent='#c2410c',
     title='PhilHealth Benefits for<br><em>Dialysis and Transplant</em>',
     sub='What PhilHealth has announced for hemodialysis, peritoneal dialysis and kidney transplant, as of December 1, 2026. Rules and amounts change: always confirm with PhilHealth.',
@@ -444,7 +444,7 @@ COVERS = {
             ('And a transplant?', 'The kidney transplant Z benefit and care after it.'),
             ('Am I covered?', 'My PhilHealth checklist: membership and registration.')],
     warn=('Rules and amounts change.', 'Always confirm your coverage with PhilHealth or your unit.')),
- 'wgmr-travel-transient-dialysis-checklist': dict(
+ 'rcm-travel-transient-dialysis-checklist': dict(
     strip='Travel and Transient Dialysis Checklist', tag='Patient checklist · Travel', accent='#1f3864',
     title='Travel and Transient<br><em>Dialysis Checklist</em>',
     sub='Book dialysis first, everything else second. Use this list from the first idea of a trip to your first session back home. Your nephrologist must clear you to travel.',
@@ -458,7 +458,7 @@ COVERS = {
             ('What do I pack?', 'Medicines in hand luggage, a cool pouch, extras.'),
             ('What about coming home?', 'Bring the treatment sheets to your home unit.')],
     warn=('No confirmed slot in writing?', 'Do not book the trip yet.')),
- 'wgmr-pre-transplant-workup-checklist': dict(
+ 'rcm-pre-transplant-workup-checklist': dict(
     strip='Pre-Transplant Work-Up Checklist', tag='Patient checklist · Transplant', accent='#1f7a4d',
     title='Getting Ready for a<br><em>Kidney Transplant</em>',
     sub='The tests and visits most transplant centers ask for before listing or surgery. Your transplant center may add or skip tests: follow its list first.',
@@ -486,7 +486,7 @@ COVERS = {
             ('How much can I drink?', 'The fluid allowance your team writes in.'),
             ('When do I go to the hospital?', 'The red-flag list, even if you feel well.')],
     warn=('Get dialysis within 3 days of your last session.', 'This diet buys time; it does not replace dialysis.')),
- 'wgmr-holiday-season-ckd-dialysis-diet': dict(
+ 'rcm-holiday-season-ckd-dialysis-diet': dict(
     strip='Holiday Season Eating: CKD and Dialysis', tag='Patient guide · Holiday food', accent='#2e6b3e',
     title='Holiday Season Eating<br><em>for Kidney Patients</em>',
     sub='From Simbang Gabi to Noche Buena, Media Noche and the January handaan. Two tracks: CKD not on dialysis, and on dialysis (hemodialysis or peritoneal dialysis).',
@@ -500,7 +500,7 @@ COVERS = {
             ('How do I build my plate?', 'Noche Buena and Media Noche, two ways.'),
             ('How do I say no politely?', 'Words to use, and before-and-after checks.')],
     warn=('On dialysis?', 'Never skip or shorten a session: confirm the holiday schedule now.')),
- 'wgmr-vitamin-b-kidney-disease': dict(
+ 'rcm-vitamin-b-kidney-disease': dict(
     strip='B Vitamins and Your Kidneys', tag='Patient guide · Vitamins', accent='#9d174d',
     title='B Vitamins and <em>Your Kidneys</em>:<br>When You Need Them, When You Don’t',
     sub='Dialysis washes some B vitamins out, and some tests are worth asking for. But more is not better: take what treats a real need.',
@@ -514,7 +514,7 @@ COVERS = {
             ('Which labels to avoid?', 'Vitamin A, high-dose B6 and vitamin C, minerals.'),
             ('Why not more?', 'Three large trials of high-dose B vitamins.')],
     warn=('On dialysis?', 'Show every vitamin to your nephrologist before you buy it: ordinary multivitamins carry vitamin A.')),
- 'wgmr-vitamin-d-kidney-disease': dict(
+ 'rcm-vitamin-d-kidney-disease': dict(
     strip='Vitamin D and Kidney Disease', tag='Patient guide · Bone and minerals', accent='#1a6b72',
     title='Vitamin D<br><em>and Your Kidneys</em>',
     sub='Why a sunny country still has low results, the difference between vitamin D3 and active vitamin D, and how to keep vitamin D safe with kidney disease and dialysis.',
@@ -528,7 +528,7 @@ COVERS = {
             ('Which test, and what does it mean?', '25(OH)D, read with calcium, phosphate and PTH.'),
             ('Is it safe for me?', 'Stage by stage (KDIGO), dialysis, and the signs of too much.')],
     warn=('Taking calcitriol or high-dose vitamin D?', 'Never start, stop or repeat a dose on your own.')),
- 'wgmr-ckd-bone-loss-height-loss': dict(
+ 'rcm-ckd-bone-loss-height-loss': dict(
     strip='Bone Loss and Height Loss in Kidney Disease', tag='Patient guide · Bone and minerals', accent='#1a6b72',
     title='Stand Tall <em>on Dialysis</em>:<br>Bone Loss, Height Loss and How to Push Back',
     sub='Getting shorter is not “just age”. It is often a quiet spine fracture, and most of it can be slowed.',
@@ -542,7 +542,7 @@ COVERS = {
             ('Which tests should I ask for?', 'Height every visit, calcium, phosphate, PTH, a spine X-ray.'),
             ('Can I just take a bone medicine?', 'Not before the CKD-MBD picture is known.')],
     warn=('Sudden back pain or a new hunch?', 'See your doctor the same day: hip pain after a fall, or tingling after denosumab, means the emergency room.')),
- 'wgmr-dialysis-not-a-free-pass': dict(
+ 'rcm-dialysis-not-a-free-pass': dict(
     strip='Dialysis Is Not a Free Pass', tag='Patient guide · Dialysis and food', accent='#2e6b3e',
     title='Dialysis Is Not a Free Pass<br><em>How to Eat After You Start</em>',
     sub='Your appetite is back. Here is what the machine cannot clean up, why the weekend matters most, and why you need more protein, not less.',
@@ -556,7 +556,7 @@ COVERS = {
             ('Should I eat less protein now?', 'No: most people need more, 1.0 to 1.2 g per kg (KDOQI 2020).'),
             ('Can I still enjoy a fiesta?', 'Filipino swaps and a weekly rhythm for planned treats.')],
     warn=('Never eat balimbing (star fruit).', 'Breathless lying flat, chest pain, weakness or a skipped session: get help now.')),
- 'wgmr-intermittent-fasting-kidney': dict(
+ 'rcm-intermittent-fasting-kidney': dict(
     strip='Intermittent Fasting and Kidney Disease', tag='Patient guide · Nutrition', accent='#2e6b3e',
     title='Intermittent Fasting:<br><em>Weight, Longevity and Your Kidneys</em>',
     sub='Fasting can help you eat less. It is not magic, and with kidney disease it needs a plan.',

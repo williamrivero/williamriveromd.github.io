@@ -6,7 +6,7 @@ from refs import refs
 # ------------------------------------------------------------------ 1. Sick-day medicine card
 def sick_day():
     f = Form('sick')
-    m = dict(slug='wgmr-sick-day-medicine-card',
+    m = dict(slug='rcm-sick-day-medicine-card',
              title='Sick-Day Medicine Card: What to Pause When You Are Ill',
              doc_title='Sick-Day Medicine Card',
              subject='Sick-day medicine guidance for people with kidney disease, diabetes or heart disease: which medicines your doctor may ask you to pause during vomiting, diarrhea, fever or poor intake, and when to restart. Fillable plan and wallet card.',
@@ -102,7 +102,7 @@ CALL = {
 
 def red_flag():
     f = Form('red')
-    m = dict(slug='wgmr-emergency-red-flag-card',
+    m = dict(slug='rcm-emergency-red-flag-card',
              title='Emergency Red-Flag Card for Kidney Patients',
              doc_title='Emergency Red-Flag Card',
              subject='Warning signs that need emergency help now for people with chronic kidney disease, on hemodialysis, on peritoneal dialysis, or with a kidney transplant, in English, Tagalog, Cebuano and Kapampangan, with a fillable wallet card.',
@@ -170,7 +170,7 @@ def red_flag():
 # ------------------------------------------------------------------ 3. Medication list wallet card
 def med_list():
     f = Form('meds')
-    m = dict(slug='wgmr-medication-list-wallet-card',
+    m = dict(slug='rcm-medication-list-wallet-card',
              title='My Medication List and Wallet Card',
              doc_title='My Medication List',
              subject='A fillable medication list for people with kidney disease: every medicine, vitamin, supplement and herbal product, with doses, reasons and prescribers, plus an allergy record and a fold-up wallet card.',
@@ -222,7 +222,7 @@ def med_list():
 # ------------------------------------------------------------------ 4. Fluid and weight log
 def fluid_log():
     f = Form('fluid')
-    m = dict(slug='wgmr-fluid-weight-log-dialysis',
+    m = dict(slug='rcm-fluid-weight-log-dialysis',
              title='Fluid and Weight Log for Dialysis',
              doc_title='Fluid and Weight Log for Dialysis',
              subject='A fillable two-week log of weights before and after hemodialysis, daily home weights, fluid intake, urine output, swelling and breathlessness, built around the fluid allowance and target weight set by your own dialysis team.',
@@ -270,7 +270,7 @@ def fluid_log():
 # ------------------------------------------------------------------ 5. AV fistula / graft self-care
 def av_access():
     f = Form('avf')
-    m = dict(slug='wgmr-av-fistula-graft-self-care',
+    m = dict(slug='rcm-av-fistula-graft-self-care',
              title='Caring for Your AV Fistula or Graft',
              doc_title='AV Fistula and Graft Self-Care',
              subject='Daily look-listen-feel checks, arm protection rules, needle-site care and emergency warning signs for a hemodialysis arteriovenous fistula or graft, with an arm-alert wallet card in English and Tagalog.',

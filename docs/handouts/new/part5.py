@@ -152,7 +152,7 @@ def extra_pages(slug, c, start_num, everyday=True, fastfood=True, faq=True, clin
 
 
 # ------------------------------------------------------------------ per-handout clinician content
-SWAPS = dict(CD.D['wgmr-potassium-food-guide'])
+SWAPS = dict(CD.D['rcm-potassium-food-guide'])
 SWAPS['links'] = [('guides/potassium-hyperkalemia-ckd', 'Full guide'), ('guides/calc-potassium-load', 'Potassium load calculator'),
                   ('drugs/interactions', 'Interaction checker'), ('drugs/med-scheduler', 'Med Scheduler')]
 

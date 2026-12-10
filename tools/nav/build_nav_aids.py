@@ -107,12 +107,12 @@ W = lambda s: set(s.split())
 ORDER = ["handout", "tool", "calculator", "video"]
 # Hand picks for the guides most people start from (the text match is thin there or picks a narrower item)
 OVERRIDES = {
-    "understanding-ckd": [("handout", "/downloads/wgmr-know-your-ckd-stage.pdf"), ("calculator", "/guides/calc-egfr-ckd-epi"), ("tool", "/guides/lab-interpreter-guide")],
-    "slowing-ckd-progression": [("handout", "/downloads/wgmr-know-your-ckd-stage.pdf"), ("calculator", "/guides/calc-kfre")],
-    "living-with-dialysis": [("handout", "/downloads/wgmr-emergency-red-flag-card.pdf"), ("tool", "/kidney-care/"), ("calculator", "/guides/calc-idwg-fluid")],
-    "starting-dialysis-new-beginning": [("handout", "/downloads/wgmr-av-fistula-graft-self-care.pdf"), ("calculator", "/guides/calc-starting-dialysis-planner")],
-    "kidney-transplant": [("handout", "/downloads/wgmr-kidney-transplant-philippines.pdf"), ("calculator", "/guides/calc-donor-esrd-risk")],
-    "organ-donation-philippines": [("handout", "/downloads/wgmr-kidney-donation-philippines.pdf"), ("calculator", "/guides/calc-donor-esrd-risk")],
+    "understanding-ckd": [("handout", "/downloads/rcm-know-your-ckd-stage.pdf"), ("calculator", "/guides/calc-egfr-ckd-epi"), ("tool", "/guides/lab-interpreter-guide")],
+    "slowing-ckd-progression": [("handout", "/downloads/rcm-know-your-ckd-stage.pdf"), ("calculator", "/guides/calc-kfre")],
+    "living-with-dialysis": [("handout", "/downloads/rcm-emergency-red-flag-card.pdf"), ("tool", "/kidney-care/"), ("calculator", "/guides/calc-idwg-fluid")],
+    "starting-dialysis-new-beginning": [("handout", "/downloads/rcm-av-fistula-graft-self-care.pdf"), ("calculator", "/guides/calc-starting-dialysis-planner")],
+    "kidney-transplant": [("handout", "/downloads/rcm-kidney-transplant-philippines.pdf"), ("calculator", "/guides/calc-donor-esrd-risk")],
+    "organ-donation-philippines": [("handout", "/downloads/rcm-kidney-donation-philippines.pdf"), ("calculator", "/guides/calc-donor-esrd-risk")],
     "understanding-lab-results": [("tool", "/guides/lab-interpreter-guide")],
 }
 TOOLS = [

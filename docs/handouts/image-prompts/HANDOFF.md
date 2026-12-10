@@ -13,7 +13,7 @@ House rules for all four images (from the williamriveromd-infographic-skill): li
 ## 1. Potassium: the leaching steps
 
 FILE NAME: handout-potassium-leaching-steps.png
-HANDOUT / PLACEMENT: `wgmr-potassium-food-guide.html`, page 4, in "The Leaching Technique" section, before the "Leaching Limits" box; class `fig-155`
+HANDOUT / PLACEMENT: `rcm-potassium-food-guide.html`, page 4, in "The Leaching Technique" section, before the "Leaching Limits" box; class `fig-155`
 IMAGE TYPE: Multi-panel educational infographic (step sequence)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024
@@ -89,7 +89,7 @@ All captions spelled exactly; readable at 80 mm print width; white background; a
 ## 4. Physical activity: a safe exercise session
 
 FILE NAME: handout-safe-exercise-session.png
-HANDOUT / PLACEMENT: `wgmr-physical-activity-guide.html`, "Building a Safe Session — Warm-Up to Cool-Down"; class `fig-155`
+HANDOUT / PLACEMENT: `rcm-physical-activity-guide.html`, "Building a Safe Session — Warm-Up to Cool-Down"; class `fig-155`
 IMAGE TYPE: Multi-panel educational infographic
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024

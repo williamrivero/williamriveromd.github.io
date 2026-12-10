@@ -751,7 +751,7 @@ def og_card() -> bytes:
     d.text((68, 438), "Free to print, fill in, and share.", font=mid, fill="#c2d6dd")
     d.text((68, 548), "renalcarematters.com/downloads", font=small, fill="#aac7d0")
     # Use a real catalog cover, preserving its original printed content.
-    cover = Image.open(REPO / "images/downloads/wgmr-cholesterol-diet-guide.webp").convert("RGBA")
+    cover = Image.open(REPO / "images/downloads/rcm-cholesterol-diet-guide.webp").convert("RGBA")
     cover.thumbnail((260, 370), Image.Resampling.LANCZOS)
     d.rounded_rectangle((866, 162, 1142, 552), 10, fill="#1d5054")
     im.paste(cover, (840, 145), cover)

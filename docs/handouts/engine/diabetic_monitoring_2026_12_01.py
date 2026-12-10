@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Diabetes tests, glycemic targets, fingerstick and CGM monitoring, hypoglycemia, and a glucose log for
-docs/handouts/src/wgmr-diabetic-diet-guide.html (between <!-- DM-MON-START/END -->, placed after the first section).
+docs/handouts/src/rcm-diabetic-diet-guide.html (between <!-- DM-MON-START/END -->, placed after the first section).
 Sources: ADA Standards of Care 2026 sections 2, 6, 7; Battelino 2019 (international consensus on time in range);
 KDIGO 2022 diabetes in CKD. Idempotent."""
 import json, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-P = ROOT / 'docs' / 'handouts' / 'src' / 'wgmr-diabetic-diet-guide.html'
+P = ROOT / 'docs' / 'handouts' / 'src' / 'rcm-diabetic-diet-guide.html'
 
 
 def doi(d):

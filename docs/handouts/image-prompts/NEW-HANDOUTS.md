@@ -20,7 +20,7 @@ attribution `© renalcarematters.com` in small semi-transparent navy (70% opacit
 ## 1. AV fistula: look, listen, feel
 
 FILE NAME: handout-av-access-look-listen-feel.png
-HANDOUT / PLACEMENT: `wgmr-av-fistula-graft-self-care` (full-page figure before the last page)
+HANDOUT / PLACEMENT: `rcm-av-fistula-graft-self-care` (full-page figure before the last page)
 IMAGE TYPE: Multi-panel patient-education infographic (three-step daily check + warning strip)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -58,7 +58,7 @@ attribution bottom-right.
 ## 2. High potassium: Filipino food swaps
 
 FILE NAME: handout-potassium-filipino-swaps.png
-HANDOUT / PLACEMENT: `wgmr-hyperkalemia-filipino-food-swaps` (full-page figure before the last page)
+HANDOUT / PLACEMENT: `rcm-hyperkalemia-filipino-food-swaps` (full-page figure before the last page)
 IMAGE TYPE: Food matrix (higher vs lower potassium) with a cooking strip
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -96,7 +96,7 @@ Every food in the correct column; all labels spelled exactly; light background; 
 ## 3. Kidney stone prevention at a glance
 
 FILE NAME: handout-kidney-stone-prevention-plate.png
-HANDOUT / PLACEMENT: `wgmr-kidney-stone-prevention` (full-page figure before the last page)
+HANDOUT / PLACEMENT: `rcm-kidney-stone-prevention` (full-page figure before the last page)
 IMAGE TYPE: Multi-panel patient-education infographic
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -130,7 +130,7 @@ Labels spelled exactly; urine scale runs pale to dark; light background; readabl
 ## 4. Holiday season eating: the holiday plate, two ways
 
 FILE NAME: handout-holiday-plate-two-tracks.png
-HANDOUT / PLACEMENT: `wgmr-holiday-season-ckd-dialysis-diet` (full-page figure before the last page; the builder adds it when the file exists)
+HANDOUT / PLACEMENT: `rcm-holiday-season-ckd-dialysis-diet` (full-page figure before the last page; the builder adds it when the file exists)
 IMAGE TYPE: Food plate comparison infographic
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -166,7 +166,7 @@ background; readable at 174 mm; attribution present.
 ## 5. Holiday season eating: saying no politely (optional, half column)
 
 FILE NAME: handout-holiday-saying-no-to-tita.png
-HANDOUT / PLACEMENT: `wgmr-holiday-season-ckd-dialysis-diet`, section 11 "Saying no politely to Tita", beside the script table (full width, 174 × 116 mm; not placed automatically, add by hand when the file exists)
+HANDOUT / PLACEMENT: `rcm-holiday-season-ckd-dialysis-diet`, section 11 "Saying no politely to Tita", beside the script table (full width, 174 × 116 mm; not placed automatically, add by hand when the file exists)
 IMAGE TYPE: Photorealistic editorial with one speech label
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048

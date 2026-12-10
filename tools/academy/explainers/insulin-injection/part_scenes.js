@@ -1,5 +1,5 @@
 /* ---------- "How to inject insulin: pen and syringe" (Dec 1 2026, Dr. Rivero). Female guide, Lessac voice.
-   Every step follows downloads/wgmr-insulin-injection-guide.html and the labels it cites, plus FIT 2016 (Frid et al.,
+   Every step follows downloads/rcm-insulin-injection-guide.html and the labels it cites, plus FIT 2016 (Frid et al.,
    Mayo Clin Proc 2016) for 4 mm needles and rotation at least 1 cm from the last site. Generic devices; no dose shown
    (the pen window shows only the 2-unit safety test). ---------- */
 var scenes = [

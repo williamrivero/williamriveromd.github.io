@@ -28,8 +28,8 @@ import refs_b  # noqa: E402
 import va_specs  # noqa: E402
 from refs import doi, url  # noqa: E402
 
-DON = 'wgmr-kidney-donation-philippines'
-TX = 'wgmr-kidney-transplant-philippines'
+DON = 'rcm-kidney-donation-philippines'
+TX = 'rcm-kidney-transplant-philippines'
 FINDER_KT = 'kidney-care/map/?show=kt'
 FINDER_FA = 'kidney-care/map/?show=assist-local'
 
@@ -157,7 +157,7 @@ def donation():
              keywords='kidney donation, living kidney donor, deceased organ donation, organ donor card, RA 7170, AO 2021-0059, NKTI HOPE, PhilNOS, donor advocate, Hospital Transplant Ethics Committee, Philippines',
              guide='guides/organ-donation-philippines',
              more_guides=[('guides/kidney-transplant', 'Kidney transplant guide'),
-                          ('downloads/wgmr-kidney-transplant-philippines', 'Kidney transplant handout')],
+                          ('downloads/rcm-kidney-transplant-philippines', 'Kidney transplant handout')],
              tools=[('guides/calc-donor-esrd-risk', 'Can I donate a kidney? (screen)'), ('guides/calc-egfr-ckd-epi', 'eGFR calculator'),
                     (FINDER_KT, 'Transplant centers near you (Kidney Care Finder)')],
              reviewed='December 8, 2026', reviewed_iso='2026-12-08',
@@ -259,7 +259,7 @@ def transplant():
              keywords='kidney transplant, Philippines, PhilHealth Z Benefit, kidney transplant package, post-transplant package, NKTI, transplant centers, tacrolimus, mycophenolate, rejection, pomelo, Kidney Care Finder',
              guide='guides/kidney-transplant',
              more_guides=[('guides/organ-donation-philippines', 'Organ donation in the Philippines'), ('guides/transplant-allograft-failure', 'When a transplant fails'),
-                          ('downloads/wgmr-pre-transplant-workup-checklist', 'Pre-transplant work-up checklist'), ('downloads/wgmr-kidney-donation-philippines', 'Kidney donation handout')],
+                          ('downloads/rcm-pre-transplant-workup-checklist', 'Pre-transplant work-up checklist'), ('downloads/rcm-kidney-donation-philippines', 'Kidney donation handout')],
              tools=[(FINDER_KT, 'Transplant centers (Kidney Care Finder)'), (FINDER_FA, 'Financial assistance offices'),
                     ('guides/calc-tacrolimus-level-check', 'Tacrolimus level check'), ('guides/calc-allograft-egfr-trend', 'Transplant kidney eGFR trend'),
                     ('guides/lab-interpreter-guide', 'Lab Interpreter'), ('drugs/interactions', 'Interaction Analyzer')],

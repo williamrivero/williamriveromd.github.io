@@ -6,7 +6,7 @@ from refs import refs
 # ------------------------------------------------------------------ 11. PhilHealth benefits
 def philhealth():
     f = Form('ph')
-    m = dict(slug='wgmr-philhealth-dialysis-transplant-benefits',
+    m = dict(slug='rcm-philhealth-dialysis-transplant-benefits',
              title='PhilHealth Benefits for Dialysis and Kidney Transplant',
              doc_title='PhilHealth Dialysis and Transplant Benefits',
              subject='PhilHealth benefits for hemodialysis, peritoneal dialysis and kidney transplantation as announced by PhilHealth and current as of December 1, 2026: package amounts, what is covered, eligibility, PhilHealth Dialysis Database registration, and a fillable checklist. Confirm with PhilHealth.',
@@ -95,7 +95,7 @@ WORKUP = [
 
 def transplant_workup():
     f = Form('tx')
-    m = dict(slug='wgmr-pre-transplant-workup-checklist',
+    m = dict(slug='rcm-pre-transplant-workup-checklist',
              title='Getting Ready for a Kidney Transplant: Work-Up Checklist',
              doc_title='Pre-Transplant Work-Up Checklist',
              subject='A fillable checklist of the tests and assessments commonly done before a kidney transplant, based on the KDIGO guideline on the evaluation of transplant candidates: matching, infection tests, heart, cancer screening, general health, vaccines and support. Your transplant center may add or skip tests.',
@@ -126,7 +126,7 @@ def transplant_workup():
 # ------------------------------------------------------------------ 13. Kidney stone prevention
 def stones():
     f = Form('st')
-    m = dict(slug='wgmr-kidney-stone-prevention',
+    m = dict(slug='rcm-kidney-stone-prevention',
              title='Preventing Kidney Stones: Fluids, Food and Follow-Up',
              doc_title='Preventing Kidney Stones',
              subject='How to lower the chance of another kidney stone: urine volume goal, salt, calcium, oxalate, animal protein, fruits and vegetables, stone analysis and 24-hour urine testing, Filipino food tips and warning signs, based on the AUA and EAU guidelines. People with heart failure, advanced CKD or on dialysis follow their own team.',
@@ -184,7 +184,7 @@ def stones():
 # ------------------------------------------------------------------ 14. Pregnancy and CKD
 def pregnancy():
     f = Form('pg')
-    m = dict(slug='wgmr-pregnancy-and-ckd',
+    m = dict(slug='rcm-pregnancy-and-ckd',
              title='Pregnancy and Kidney Disease: Planning Ahead',
              doc_title='Pregnancy and Kidney Disease',
              subject='Planning a pregnancy with chronic kidney disease, dialysis or a kidney transplant: pre-pregnancy counseling, medicines to stop or switch before conception, low-dose aspirin, blood pressure, warning signs of preeclampsia, and a fillable planning checklist. Plan with your nephrologist and obstetrician.',
@@ -238,7 +238,7 @@ def pregnancy():
 # ------------------------------------------------------------------ 15. Herbal and supplement safety card
 def herbal():
     f = Form('hb')
-    m = dict(slug='wgmr-herbal-supplement-safety-card',
+    m = dict(slug='rcm-herbal-supplement-safety-card',
              title='Herbal Remedies and Supplements: A Kidney Safety Card',
              doc_title='Herbal and Supplement Safety Card',
              subject='Why “natural” is not always safe for the kidneys: examples of herbal products and supplements linked with kidney harm or drug interactions, how to check Philippine FDA registration, and a fillable list of everything you take to show your doctor.',

@@ -4,10 +4,10 @@ One visual-abstract figure per handout. Save each PNG with the exact FILE NAME i
 
 Common sizing: **3:2 landscape, 1536 × 1024, deliver a 2× upscale (3072 × 2048)**, placed full column at **174 × 116 mm** (≈ 448 dpi), on page 1 or 2 right after the opening section.
 
-## va-wgmr-sodium-food-guide
+## va-rcm-sodium-food-guide
 
-- **FILE NAME:** `images/handouts/va-wgmr-sodium-food-guide.png`
-- **Handout:** `downloads/wgmr-sodium-food-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-sodium-food-guide.png`
+- **Handout:** `downloads/rcm-sodium-food-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -21,10 +21,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-potassium-food-guide
+## va-rcm-potassium-food-guide
 
-- **FILE NAME:** `images/handouts/va-wgmr-potassium-food-guide.png`
-- **Handout:** `downloads/wgmr-potassium-food-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-potassium-food-guide.png`
+- **Handout:** `downloads/rcm-potassium-food-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -38,10 +38,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-phosphorus-food-guide
+## va-rcm-phosphorus-food-guide
 
-- **FILE NAME:** `images/handouts/va-wgmr-phosphorus-food-guide.png`
-- **Handout:** `downloads/wgmr-phosphorus-food-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-phosphorus-food-guide.png`
+- **Handout:** `downloads/rcm-phosphorus-food-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -55,10 +55,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-cholesterol-diet-guide
+## va-rcm-cholesterol-diet-guide
 
-- **FILE NAME:** `images/handouts/va-wgmr-cholesterol-diet-guide.png`
-- **Handout:** `downloads/wgmr-cholesterol-diet-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-cholesterol-diet-guide.png`
+- **Handout:** `downloads/rcm-cholesterol-diet-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -72,10 +72,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-fiber-food-guide
+## va-rcm-fiber-food-guide
 
-- **FILE NAME:** `images/handouts/va-wgmr-fiber-food-guide.png`
-- **Handout:** `downloads/wgmr-fiber-food-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-fiber-food-guide.png`
+- **Handout:** `downloads/rcm-fiber-food-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -89,10 +89,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-gout-uric-acid-guide
+## va-rcm-gout-uric-acid-guide
 
-- **FILE NAME:** `images/handouts/va-wgmr-gout-uric-acid-guide.png`
-- **Handout:** `downloads/wgmr-gout-uric-acid-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-gout-uric-acid-guide.png`
+- **Handout:** `downloads/rcm-gout-uric-acid-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -106,10 +106,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-holiday-kidney-syndrome-guide
+## va-rcm-holiday-kidney-syndrome-guide
 
-- **FILE NAME:** `images/handouts/va-wgmr-holiday-kidney-syndrome-guide.png`
-- **Handout:** `downloads/wgmr-holiday-kidney-syndrome-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-holiday-kidney-syndrome-guide.png`
+- **Handout:** `downloads/rcm-holiday-kidney-syndrome-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -123,10 +123,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-lpd-vlpd-diet-plan-ckd
+## va-rcm-lpd-vlpd-diet-plan-ckd
 
-- **FILE NAME:** `images/handouts/va-wgmr-lpd-vlpd-diet-plan-ckd.png`
-- **Handout:** `downloads/wgmr-lpd-vlpd-diet-plan-ckd.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-lpd-vlpd-diet-plan-ckd.png`
+- **Handout:** `downloads/rcm-lpd-vlpd-diet-plan-ckd.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -140,10 +140,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-meal-prep-fastfood-ckd
+## va-rcm-meal-prep-fastfood-ckd
 
-- **FILE NAME:** `images/handouts/va-wgmr-meal-prep-fastfood-ckd.png`
-- **Handout:** `downloads/wgmr-meal-prep-fastfood-ckd.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-meal-prep-fastfood-ckd.png`
+- **Handout:** `downloads/rcm-meal-prep-fastfood-ckd.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -157,10 +157,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-diabetic-diet-guide
+## va-rcm-diabetic-diet-guide
 
-- **FILE NAME:** `images/handouts/va-wgmr-diabetic-diet-guide.png`
-- **Handout:** `downloads/wgmr-diabetic-diet-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-diabetic-diet-guide.png`
+- **Handout:** `downloads/rcm-diabetic-diet-guide.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -191,10 +191,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-hyperkalemia-filipino-food-swaps
+## va-rcm-hyperkalemia-filipino-food-swaps
 
-- **FILE NAME:** `images/handouts/va-wgmr-hyperkalemia-filipino-food-swaps.png`
-- **Handout:** `downloads/wgmr-hyperkalemia-filipino-food-swaps.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-hyperkalemia-filipino-food-swaps.png`
+- **Handout:** `downloads/rcm-hyperkalemia-filipino-food-swaps.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -208,10 +208,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-kidney-stone-prevention
+## va-rcm-kidney-stone-prevention
 
-- **FILE NAME:** `images/handouts/va-wgmr-kidney-stone-prevention.png`
-- **Handout:** `downloads/wgmr-kidney-stone-prevention.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-kidney-stone-prevention.png`
+- **Handout:** `downloads/rcm-kidney-stone-prevention.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 
@@ -225,10 +225,10 @@ Visual-abstract style: one-glance summary panel on a white (#ffffff) background 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, clutter, tiny text, misspelled or gibberish words, British spelling, brand names or logos, drug doses, and ANY number not listed in this prompt.
 ```
 
-## va-wgmr-holiday-season-ckd-dialysis-diet
+## va-rcm-holiday-season-ckd-dialysis-diet
 
-- **FILE NAME:** `images/handouts/va-wgmr-holiday-season-ckd-dialysis-diet.png`
-- **Handout:** `downloads/wgmr-holiday-season-ckd-dialysis-diet.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
+- **FILE NAME:** `images/handouts/va-rcm-holiday-season-ckd-dialysis-diet.png`
+- **Handout:** `downloads/rcm-holiday-season-ckd-dialysis-diet.html` · placement: page 1 or 2, after the opening section (slot `<!-- VA-SLOT -->`)
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024, 2× upscale to 3072 × 2048
 - **Placed size:** 174 × 116 mm (full column)
 

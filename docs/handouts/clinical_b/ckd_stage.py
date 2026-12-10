@@ -1,5 +1,5 @@
 """New handout: Know Your CKD Stage (agent B, Dec 1 2026; Dr. Rivero's request).
-downloads/wgmr-know-your-ckd-stage.html + .pdf, built by docs/handouts/new/build_new_handouts.py through hook.py."""
+downloads/rcm-know-your-ckd-stage.html + .pdf, built by docs/handouts/new/build_new_handouts.py through hook.py."""
 import sys
 from pathlib import Path
 
@@ -29,7 +29,7 @@ CLIN = dict(
 def build():
     from common import Form, sec, box, p, two
     f = Form('ckdst')
-    m = dict(slug='wgmr-know-your-ckd-stage',
+    m = dict(slug='rcm-know-your-ckd-stage',
              title='Know Your CKD Stage: Two Numbers That Tell Your Kidney Story',
              doc_title='Know Your CKD Stage',
              subject='The KDIGO 2024 chronic kidney disease chart by eGFR and urine albumin, explained in plain language, with a fillable record to find your own stage and risk color, and a box for your clinician.',

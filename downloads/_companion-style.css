@@ -2,7 +2,7 @@
 /* ============================================================================
    renalcarematters.com — Companion PDF House Style
    Single source of truth for every downloadable patient companion PDF.
-   Canonical reference layout: wgmr-diabetic-diet-guide.html
+   Canonical reference layout: rcm-diabetic-diet-guide.html
    Render to PDF with WeasyPrint via build_companion_pdfs.py
    ----------------------------------------------------------------------------
    Page anatomy (in order):
@@ -237,7 +237,7 @@ p.body{font-size:7.5pt;color:#374151;line-height:1.4;margin-top:4px;}
 /* ============================================================
    CODE BLUE RECORDING FLOWSHEET (clinician fill-in form)
    Namespaced .fs-* classes + an A4-landscape named page.
-   Used only by downloads/wgmr-code-blue-recording-flowsheet.html;
+   Used only by downloads/rcm-code-blue-recording-flowsheet.html;
    does not affect the portrait patient companions above.
    ============================================================ */
 @page fslandscape{size:A4 landscape;margin:0;}
@@ -325,7 +325,7 @@ p.body{font-size:7.5pt;color:#374151;line-height:1.4;margin-top:4px;}
 
 /* ============================================================
    ACLS CARDIAC RHYTHM RECOGNITION CHEAT SHEET (standalone)
-   downloads/wgmr-acls-rhythm-recognition-cheatsheet.html
+   downloads/rcm-acls-rhythm-recognition-cheatsheet.html
    Vector ECG strips (inline SVG); landscape; namespaced .rhy-*
    ============================================================ */
 .rhy-page{width:297mm;min-height:210mm;background:#fff;page-break-after:always;page:fslandscape;}
@@ -360,7 +360,7 @@ p.body{font-size:7.5pt;color:#374151;line-height:1.4;margin-top:4px;}
 
 /* ============================================================
    MONTHLY QAPI DATA-PACK WORKBOOK (clinician/quality-officer fill-in form)
-   downloads/wgmr-qapi-data-pack-workbook.html — portrait, reuses the shared
+   downloads/rcm-qapi-data-pack-workbook.html — portrait, reuses the shared
    .page/.sec/.fs-chk/.fs-line/.fs-sign/.alert system above; adds only the
    fill-in field table + domain-flag chips a data-collection workbook needs.
    ============================================================ */
@@ -387,7 +387,7 @@ p.body{font-size:7.5pt;color:#374151;line-height:1.4;margin-top:4px;}
 
 /* ============================================================
    PATIENT EXPERIENCE SURVEY (ICH-CAHPS-type, fill-in instrument)
-   downloads/wgmr-ich-cahps-patient-experience-survey.html — portrait,
+   downloads/rcm-ich-cahps-patient-experience-survey.html — portrait,
    reuses .page/.sec/.fs-chk/.fs-sign/.alert/.write-lines above; adds only
    the Likert-scale question grid and the 0–10 global-rating strip.
    ============================================================ */
@@ -406,7 +406,7 @@ p.body{font-size:7.5pt;color:#374151;line-height:1.4;margin-top:4px;}
 
 /* ============================================================
    GRIEVANCE / COMPLAINT LOG (QAPI patient-experience workflow form)
-   downloads/wgmr-qapi-grievance-complaint-log.html — portrait, reuses
+   downloads/rcm-qapi-grievance-complaint-log.html — portrait, reuses
    .page/.sec/.fs-chk/.fs-sign/.alert/.wb-field-tbl/.write-lines above;
    adds only category pills and the severity/status chip variants.
    ============================================================ */

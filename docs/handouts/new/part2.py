@@ -6,7 +6,7 @@ from refs import refs
 # ------------------------------------------------------------------ 6. PD exchange and exit-site log
 def pd_log():
     f = Form('pd')
-    m = dict(slug='wgmr-pd-exchange-exit-site-log',
+    m = dict(slug='rcm-pd-exchange-exit-site-log',
              title='Peritoneal Dialysis Exchange and Exit-Site Log',
              doc_title='PD Exchange and Exit-Site Log',
              subject='A fillable two-page log for people on peritoneal dialysis: each exchange (bag strength, fill, drain, ultrafiltration, clear or cloudy), daily weight and blood pressure, and daily exit-site checks, with the warning signs of peritonitis and exit-site infection.',
@@ -58,7 +58,7 @@ def pd_log():
 # ------------------------------------------------------------------ 7. Home BP and weight log
 def bp_log():
     f = Form('bp')
-    m = dict(slug='wgmr-home-bp-weight-log',
+    m = dict(slug='rcm-home-bp-weight-log',
              title='Home Blood Pressure and Weight Log',
              doc_title='Home Blood Pressure and Weight Log',
              subject='How to measure blood pressure correctly at home and a fillable 14-day log of morning and evening readings, pulse and weight, with the blood pressure target written in by your own doctor.',
@@ -135,7 +135,7 @@ SWAP4 = {
 
 
 def potassium_swaps():
-    m = dict(slug='wgmr-hyperkalemia-filipino-food-swaps',
+    m = dict(slug='rcm-hyperkalemia-filipino-food-swaps',
              title='High Potassium: Filipino Food Swaps',
              doc_title='High Potassium: Filipino Food Swaps',
              subject='Lower- and higher-potassium Filipino foods for people told to limit potassium, a boil-and-drain cooking tip, hidden potassium in lite salt, and a four-language refrigerator card in English, Tagalog, Cebuano and Kapampangan. Your own team sets your limit.',
@@ -191,7 +191,7 @@ def potassium_swaps():
 # ------------------------------------------------------------------ 9. Contrast and NSAID alert card
 def contrast_card():
     f = Form('cx')
-    m = dict(slug='wgmr-contrast-nsaid-alert-card',
+    m = dict(slug='rcm-contrast-nsaid-alert-card',
              title='Kidney Alert Card: Contrast Dye and NSAID Pain Relievers',
              doc_title='Kidney Alert Card: Contrast and NSAIDs',
              subject='A card for people with kidney disease to show doctors, dentists and pharmacists: check kidney function before contrast dye, the American College of Radiology and National Kidney Foundation consensus points, and why to avoid NSAID pain relievers.',
@@ -257,7 +257,7 @@ def contrast_card():
 # ------------------------------------------------------------------ 10. Travel / transient dialysis checklist
 def travel():
     f = Form('trv')
-    m = dict(slug='wgmr-travel-transient-dialysis-checklist',
+    m = dict(slug='rcm-travel-transient-dialysis-checklist',
              title='Travel and Transient Dialysis Checklist',
              doc_title='Travel and Transient Dialysis Checklist',
              subject='A fillable checklist for dialysis away from home in the Philippines or abroad: planning timeline, PSN Hemodialysis Patient’s Endorsement Form and documents, hepatitis tests, medicines, receiving-unit details, prescription summary and peritoneal dialysis supplies.',

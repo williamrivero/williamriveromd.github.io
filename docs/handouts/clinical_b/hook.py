@@ -17,7 +17,7 @@ from refs_b import RB  # noqa: E402
 import ckd_stage  # noqa: E402
 
 
-MOVE = {'wgmr-av-fistula-graft-self-care': r'<div class="nh-box amber"><div class="nh-bh">Say it out loud.*?</div>.*?</div>'}
+MOVE = {'rcm-av-fistula-graft-self-care': r'<div class="nh-box amber"><div class="nh-bh">Say it out loud.*?</div>.*?</div>'}
 
 
 MM = 25.4 / 96
@@ -115,7 +115,7 @@ def _wrap_one(b):
         from common import Form
         pages = list(pages)
         start = sum(len(re.findall(r'class="sec-num', body or '')) for _, body in pages) + 1
-        secs = RD.fig_sections_nh(slug) + RD.nh_pages(slug, Form(slug.replace('wgmr-', '')[:8] + 'B'), start)
+        secs = RD.fig_sections_nh(slug) + RD.nh_pages(slug, Form(slug.split('-', 1)[1][:8] + 'B'), start)
         # page 1 can grow by the contents strip once a handout has 3+ pages: move a named box to our first section
         if slug in MOVE:
             t0, b0 = pages[0]

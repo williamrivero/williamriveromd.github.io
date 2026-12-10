@@ -224,7 +224,7 @@ COMMON_REFER = ('Refer to nephrology per KDIGO 2024 (practice points): sustained
                 'Refer to a renal dietitian for individualized medical nutrition therapy (KDOQI 2020).')
 
 D = {
- 'wgmr-sodium-food-guide': dict(
+ 'rcm-sodium-food-guide': dict(
     guide='guides/sodium-salt-reduction-ckd', drugs=['losartan', 'hydrochlorothiazide-losartan', 'spironolactone'],
     tools=[('guides/calc-sodium-intake', 'Sodium intake'), ('drugs/interactions', 'Interaction checker')],
     gl=['<b>KDIGO 2024 (CKD):</b> sodium intake below 2 g a day (below 90 mmol, or below 5 g of salt) in people with CKD (2C).',
@@ -242,7 +242,7 @@ D = {
          ('How fast will food taste normal with less salt?', 'Most people adjust within a few weeks of lower-salt cooking.')],
     teach=['Name three Filipino condiments that are very high in sodium.', 'What can you use instead of patis to flavor sinigang?', 'Why does less salt make it easier to drink less on dialysis?'],
     refs=['KDIGO24', 'KDIGOBP', 'IKIZLER', 'DRUGINDEX', 'RCM_FOOD']),
- 'wgmr-potassium-food-guide': dict(
+ 'rcm-potassium-food-guide': dict(
     guide='guides/potassium-hyperkalemia-ckd', drugs=['calcium-polystyrene-sulfonate', 'spironolactone', 'losartan', 'sodium-bicarbonate'],
     tools=[('guides/calc-potassium-load', 'Potassium load calculator'), ('drugs/interactions', 'Interaction checker'), ('drugs/med-scheduler', 'Med Scheduler')],
     gl=['<b>KDIGO 2024 (CKD):</b> individualize dietary potassium to the serum potassium and its causes rather than restricting by stage (practice points, not graded); continue RAS inhibitors where possible, managing hyperkalemia with diet, diuretics, bicarbonate and potassium binders.',
@@ -260,7 +260,7 @@ D = {
          ('Why is high potassium dangerous?', 'It can disturb the heartbeat, often without warning symptoms.')],
     teach=['Show me which three foods on your plate are highest in potassium.', 'Tell me the three steps to leach a vegetable.', 'Which symptoms mean you go to the ER now?'],
     refs=['KDIGO24', 'IKIZLER', 'DRUGINDEX', 'RCM_FOOD']),
- 'wgmr-phosphorus-food-guide': dict(
+ 'rcm-phosphorus-food-guide': dict(
     guide='guides/phosphorus-ckd', drugs=['sevelamer'],
     tools=[('guides/calc-phosphorus-load', 'Phosphorus load calculator'), ('drugs/interactions', 'Interaction checker'), ('drugs/med-scheduler', 'Med Scheduler')],
     gl=['<b>KDIGO 2017 (CKD-MBD):</b> in CKD G3a–G5D, lower elevated phosphate toward the normal range (2C); limit dietary phosphate in the treatment of hyperphosphatemia (2D), considering its source (animal, vegetable, additives; not graded); restrict the dose of calcium-based binders (2B).',
@@ -278,7 +278,7 @@ D = {
          ('Can dialysis remove all the phosphorus I eat?', 'No. Diet and binders are both still needed.')],
     teach=['How do you spot phosphorus additives on a label?', 'When do you take your binder?', 'Name two processed foods you will cut down.'],
     refs=['KDIGOMBD', 'IKIZLER', 'DRUGINDEX', 'RCM_FOOD']),
- 'wgmr-cholesterol-diet-guide': dict(
+ 'rcm-cholesterol-diet-guide': dict(
     guide='guides/cholesterol-diet-guide', drugs=['atorvastatin', 'atorvastatin-ezetimibe'],
     tools=[('drugs/interactions', 'Interaction checker')],
     gl=['<b>KDIGO 2013 lipid guideline:</b> adults 50 years or older with eGFR below 60 not on dialysis or transplant: statin or statin plus ezetimibe (1A); 50 or older with eGFR 60 or more: statin (1B).',
@@ -295,7 +295,7 @@ D = {
          ('Do I need cholesterol tests every visit?', 'Usually not once you are on treatment; your doctor decides.')],
     teach=['Name two fats to use less and two to use more.', 'Which Filipino dishes are your “once in a while” foods?', 'Why should you not stop your statin on your own?'],
     refs=['WANNER', 'KDIGO24', 'DRUGINDEX', 'RCM_FOOD']),
- 'wgmr-fiber-food-guide': dict(
+ 'rcm-fiber-food-guide': dict(
     guide='guides/fiber-patient-education', drugs=[],
     tools=[('drugs/interactions', 'Interaction checker')],
     gl=['<b>KDOQI 2020:</b> in adults with CKD 1–5 not on dialysis, a Mediterranean-type diet may improve lipid profiles (2C); more fruit and vegetables may lower body weight, blood pressure and net acid production (2C).',
@@ -310,7 +310,7 @@ D = {
          ('Which laxatives should I avoid?', 'Phosphate and magnesium products, unless your doctor prescribes them.')],
     teach=['Name three Filipino foods high in fiber and low in potassium.', 'Why should you avoid phosphate enemas?', 'What will you change at breakfast to add fiber?'],
     refs=['IKIZLER', 'KDIGO24', 'RCM_FOOD']),
- 'wgmr-gout-uric-acid-guide': dict(
+ 'rcm-gout-uric-acid-guide': dict(
     guide='guides/gout-uric-acid', drugs=['allopurinol', 'febuxostat', 'colchicine'], purine=True,
     tools=[('guides/calc-uric-acid', 'Uric acid calculator'), ('drugs/interactions', 'Interaction checker'), ('drugs/med-scheduler', 'Med Scheduler')],
     gl=['<b>ACR 2020:</b> allopurinol is the preferred first-line urate-lowering therapy, including in CKD stage 3 or worse (strong); start at 100 mg a day or less, lower in CKD stage 3 or worse (strong); treat to a serum urate below 6 mg/dL (strong).',
@@ -328,9 +328,9 @@ D = {
          ('What pain reliever is safe?', 'Ask your nephrologist; avoid NSAIDs such as mefenamic acid and ibuprofen in kidney disease.')],
     teach=['What uric acid level is your target?', 'Name two drinks that trigger gout.', 'What will you do in the first 24 hours of a flare?'],
     refs=['FITZGERALD', 'KDIGO24', 'DRUGINDEX', 'RCM_FOOD']),
- 'wgmr-holiday-kidney-syndrome-guide': dict(
+ 'rcm-holiday-kidney-syndrome-guide': dict(
     guide='guides/surviving-fiestas-holidays-ckd', drugs=['calcium-polystyrene-sulfonate', 'sevelamer'],
-    tools=[('downloads/wgmr-holiday-season-ckd-dialysis-diet.pdf', 'Holiday season eating (PDF)'), ('drugs/interactions', 'Interaction checker')],
+    tools=[('downloads/rcm-holiday-season-ckd-dialysis-diet.pdf', 'Holiday season eating (PDF)'), ('drugs/interactions', 'Interaction checker')],
     gl=['<b>KDIGO 2024 (CKD):</b> sodium below 2 g a day (2C); individualized potassium advice (practice points).',
         '<b>KDIGO 2017 (CKD-MBD):</b> lower high phosphate toward normal (2C); consider additive phosphate (not graded).',
         '<b>Dialysis schedule:</b> in a U.S. cohort, deaths and cardiovascular admissions were higher on the day after the long interdialytic interval (Foley 2011); holiday closures can lengthen it.'],
@@ -344,7 +344,7 @@ D = {
          ('What if I ate too much?', 'Keep the next meals plain and low in salt; watch for red-flag symptoms.')],
     teach=['Name your three biggest holiday kidney traps.', 'When is your next dialysis session over the holidays?', 'Which symptoms mean the ER now?'],
     refs=['KDIGO24', 'KDIGOMBD', 'FOLEY', 'DRUGINDEX', 'RCM_FOOD']),
- 'wgmr-lpd-vlpd-diet-plan-ckd': dict(
+ 'rcm-lpd-vlpd-diet-plan-ckd': dict(
     guide='guides/ketoanalogue-supplementation', drugs=['essential-amino-acids-ketoanalogues', 'sodium-bicarbonate'],
     tools=[('guides/calc-ketoanalogue-dose', 'Ketoanalogue dose calculator'), ('guides/calc-ketoanalogue-plan-check', 'Ketoanalogue plan check')],
     gl=['<b>KDOQI 2020:</b> in metabolically stable adults with CKD 3–5 not on dialysis, under close clinical supervision, protein restriction to reduce the risk of kidney failure or death (1A): LPD 0.55–0.6 g/kg/day, or VLPD 0.28–0.43 g/kg/day with ketoacid or amino acid analogues to meet needs.',
@@ -362,7 +362,7 @@ D = {
          ('Will this delay dialysis?', 'In stable patients it can lower the risk of kidney failure; it needs close follow-up.')],
     teach=['How much protein is your daily target?', 'When do you take your tablets?', 'Which foods give you calories without protein?'],
     refs=['IKIZLER', 'KDIGO24', 'DRUGINDEX', 'RCM_FOOD']),
- 'wgmr-meal-prep-fastfood-ckd': dict(
+ 'rcm-meal-prep-fastfood-ckd': dict(
     guide='guides/meal-prep-fastfood-ckd', drugs=['sevelamer', 'calcium-polystyrene-sulfonate'],
     tools=[('drugs/interactions', 'Interaction checker'), ('drugs/med-scheduler', 'Med Scheduler')],
     gl=['<b>KDIGO 2024 (CKD):</b> sodium below 2 g a day (2C); protein 0.8 g/kg/day in CKD G3–G5 (2C); individualized potassium advice (practice points).',
@@ -377,7 +377,7 @@ D = {
          ('Do I take my binder with merienda?', 'If it has protein or phosphorus, ask your doctor; binders work with food.')],
     teach=['Order a kidney-smart fast-food meal for me.', 'What will you cook on Sunday for the week?', 'Which three items will you skip at the carinderia?'],
     refs=['KDIGO24', 'IKIZLER', 'DRUGINDEX', 'RCM_FOOD']),
- 'wgmr-diabetic-diet-guide': dict(
+ 'rcm-diabetic-diet-guide': dict(
     guide='guides/filipino-diabetic-diet', drugs=['metformin', 'dapagliflozin', 'empagliflozin', 'linagliptin', 'gliclazide'],
     tools=[('drugs/interactions', 'Interaction checker'), ('drugs/med-scheduler', 'Med Scheduler')],
     gl=['<b>KDIGO 2022 (diabetes in CKD):</b> metformin when eGFR is 30 or more (1B); an SGLT2 inhibitor when eGFR is 20 or more (1A); a GLP-1 receptor agonist if targets are not met (1B).',

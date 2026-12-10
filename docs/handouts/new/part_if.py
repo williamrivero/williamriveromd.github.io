@@ -42,7 +42,7 @@ import refs_b  # noqa: E402
 from refs import doi  # noqa: E402
 import if_figure  # noqa: E402
 
-IF = 'wgmr-intermittent-fasting-kidney'
+IF = 'rcm-intermittent-fasting-kidney'
 
 R = {
  'IF_LIU22': 'Liu, D., Huang, Y., Huang, C., Yang, S., Wei, X., Zhang, P., Guo, D., Lin, J., Xu, B., Li, C., He, H., He, J., Liu, S., Shi, L., Xue, Y., &amp; Zhang, H. (2022). Calorie restriction with or without time-restricted eating in weight loss. <em>New England Journal of Medicine</em>, <em>386</em>(16), 1495–1504. ' + doi('10.1056/NEJMoa2114833'),
@@ -78,9 +78,9 @@ def builder():
              guide='guides/ketogenic-chrononutrition-ckd',
              more_guides=[('guides/obesity-ckd', 'Obesity and CKD'), ('guides/glp1-ozempic-ckd', 'GLP-1 medicines (Ozempic) and CKD'),
                           ('guides/filipino-diabetic-diet', 'Filipino diabetic diet'), ('guides/gout-uric-acid', 'Gout and uric acid'),
-                          ('downloads/wgmr-sick-day-medicine-card', 'Sick-day medicine card (handout)'),
-                          ('downloads/wgmr-potassium-food-guide', 'Potassium food guide (handout)'),
-                          ('downloads/wgmr-physical-activity-guide', 'Physical activity handout')],
+                          ('downloads/rcm-sick-day-medicine-card', 'Sick-day medicine card (handout)'),
+                          ('downloads/rcm-potassium-food-guide', 'Potassium food guide (handout)'),
+                          ('downloads/rcm-physical-activity-guide', 'Physical activity handout')],
              tools=[('guides/calc-ckd-nutrition-rx', 'Nutrition Rx calculator'), ('guides/calc-sarcopenia-sarcf', 'Sarcopenia (SARC-F) check'),
                     ('drugs/dapagliflozin', 'Dapagliflozin (Drug Index)'), ('drugs/gliclazide', 'Gliclazide (Drug Index)')],
              reviewed='December 8, 2026', reviewed_iso='2026-12-08',

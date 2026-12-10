@@ -60,7 +60,7 @@ def log_table(f, cols, rows, hint):
 # ================================================================== EPO
 def epo():
     f = Form('epo')
-    m = dict(slug='wgmr-epo-home-injection', video='epo-injection',
+    m = dict(slug='rcm-epo-home-injection', video='epo-injection',
              title='How to Inject Your Epoetin (EPO) at Home',
              doc_title='How to Inject Your EPO at Home',
              subject='Step-by-step home injection of epoetin (an erythropoiesis-stimulating agent, ESA) for anemia of kidney disease: the ESA types in the Drug Index, prefilled syringe steps, injection sites, storage and travel, side effects, a blood pressure check, a write-in schedule, an injection log and a clinician box (KDIGO 2026).',
@@ -142,7 +142,7 @@ def epo():
     pages = [('What EPO Is; Blood Pressure First', page1), ('Giving the Injection', page2), ('Storage and Side Effects', page3),
              ('My Injection Log', page4), ('For Your Clinician', page5), ('Questions and Teach-Back', page6)]
     pages = with_figs(pages, [pair_page('At a Glance; Sites and Steps', [
-        fig_block('EPO at home, <em>at a glance</em>', 'The key messages of this handout in one picture.', 'va-wgmr-epo-home-injection',
+        fig_block('EPO at home, <em>at a glance</em>', 'The key messages of this handout in one picture.', 'va-rcm-epo-home-injection',
                   'Visual abstract: EPO at home at a glance'),
         fig_block('Sites and <em>steps</em>', 'Where to inject, and the steps in order.', 'epo-injection-sites-steps',
                   'Injection sites on the body and the injection steps in order')])])
@@ -152,13 +152,13 @@ def epo():
 # ================================================================== insulin
 def insulin():
     f = Form('ins')
-    m = dict(slug='wgmr-insulin-injection-guide', video='insulin-injection',
+    m = dict(slug='rcm-insulin-injection-guide', video='insulin-injection',
              title='How to Inject Insulin: Pen and Syringe',
              doc_title='How to Inject Insulin',
              subject='Step-by-step insulin injection with a pen or a vial and syringe: priming, sites and rotation, lumps, needle length, timing by insulin type from the U.S. labels, mixing NPH and regular insulin, storage in Philippine heat, low blood sugar and the 15-15 rule, sick days and dialysis days, sharps disposal, travel, a write-in insulin plan, a log and a clinician box.',
              keywords='insulin, insulin pen, syringe, priming, injection sites, lipohypertrophy, NPH, regular insulin, glargine, aspart, lispro, premixed, hypoglycemia, CKD, dialysis',
              guide='guides/filipino-diabetic-diet',
-             more_guides=[('downloads/wgmr-diabetic-diet-guide.pdf', 'Filipino diabetic diet guide (PDF)')],
+             more_guides=[('downloads/rcm-diabetic-diet-guide.pdf', 'Filipino diabetic diet guide (PDF)')],
              tools=[('drugs/insulin-glargine', 'Insulin glargine (Drug Index)'), ('drugs/insulin-aspart', 'Insulin aspart (Drug Index)'),
                     ('drugs/isophane-insulin-human', 'NPH insulin (Drug Index)'), ('drugs/med-scheduler', 'Med Scheduler')],
              tag='Patient guide · Medicines at home', tag_color='blue', emoji='💉',
@@ -254,7 +254,7 @@ def insulin():
     rmap = fig_block('Where to inject and <em>how to rotate</em>', 'Injection sites and a rotation grid.', 'insulin-sites-rotation-map',
                      'Insulin injection sites on the body and a four-part rotation grid on the belly')
     figs = [pair_page('At a Glance; Pen Steps', [
-        fig_block('Insulin, <em>at a glance</em>', 'The key messages of this handout in one picture.', 'va-wgmr-insulin-injection-guide',
+        fig_block('Insulin, <em>at a glance</em>', 'The key messages of this handout in one picture.', 'va-rcm-insulin-injection-guide',
                   'Visual abstract: insulin injections at a glance'),
         fig_block('Using an insulin <em>pen</em>', 'The pen steps in order.', 'insulin-pen-steps', 'The insulin pen steps in order')]),
             ('Rotating Your Sites', rmap + '<div style="padding:1mm 14mm 0">' + rot_text + '</div>') if rmap else None]

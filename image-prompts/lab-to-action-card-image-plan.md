@@ -1,5 +1,5 @@
 # Image Plan — The Lab-to-Action Card
-`guides/lab-to-action-card.html` · companion PDF: `downloads/wgmr-lab-to-action-guide.pdf`
+`guides/lab-to-action-card.html` · companion PDF: `downloads/rcm-lab-to-action-guide.pdf`
 
 Two images are needed. This guide currently ships with **no hero image** (it
 was built with a text-only hero) and its `og:image` is a borrowed stopgap from

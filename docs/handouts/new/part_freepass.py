@@ -29,7 +29,7 @@ import content as CT  # noqa: E402
 import refs_b  # noqa: E402
 from refs import doi  # noqa: E402
 
-FP = 'wgmr-dialysis-not-a-free-pass'
+FP = 'rcm-dialysis-not-a-free-pass'
 
 R = {
  'FP_FOLEY11': 'Foley, R. N., Gilbertson, D. T., Murray, T., &amp; Collins, A. J. (2011). Long interdialytic interval and mortality among patients receiving hemodialysis. <em>The New England Journal of Medicine</em>, <em>365</em>(12), 1099–1107. ' + doi('10.1056/NEJMoa1103313'),
@@ -57,9 +57,9 @@ def builder():
              guide='guides/dialysis-not-a-free-pass',
              more_guides=[('guides/eating-on-dialysis', 'Eating on dialysis: the evidence'), ('guides/fluid-management-dialysis', 'Fluid management and weight gain'),
                           ('guides/potassium-hyperkalemia-ckd', 'Potassium and hyperkalemia'), ('guides/phosphorus-ckd', 'Phosphorus and the kidneys'),
-                          ('downloads/wgmr-potassium-food-guide', 'Potassium food guide'), ('downloads/wgmr-phosphorus-food-guide', 'Phosphorus food guide'),
-                          ('downloads/wgmr-sodium-food-guide', 'Sodium food guide'), ('downloads/wgmr-holiday-season-ckd-dialysis-diet', 'Holiday season diet'),
-                          ('downloads/wgmr-fluid-weight-log-dialysis', 'Fluid and weight log')],
+                          ('downloads/rcm-potassium-food-guide', 'Potassium food guide'), ('downloads/rcm-phosphorus-food-guide', 'Phosphorus food guide'),
+                          ('downloads/rcm-sodium-food-guide', 'Sodium food guide'), ('downloads/rcm-holiday-season-ckd-dialysis-diet', 'Holiday season diet'),
+                          ('downloads/rcm-fluid-weight-log-dialysis', 'Fluid and weight log')],
              tools=[('guides/calc-ckd-nutrition-rx', 'Nutrition Prescription Calculator'), ('guides/ckd-recipe-analyzer', 'Recipe Analyzer'),
                     ('guides/ckd-label-scanner', 'Food Label Scanner'), ('guides/calc-idwg-fluid', 'Weight gain between sessions')],
              reviewed='December 8, 2026', reviewed_iso='2026-12-08',

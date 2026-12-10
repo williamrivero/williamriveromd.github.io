@@ -13,7 +13,7 @@ G = '<span class="rcm-cl-grade">%s</span>'
 C = {}
 
 # ======================================================================= NEW SET
-C['wgmr-sick-day-medicine-card'] = dict(
+C['rcm-sick-day-medicine-card'] = dict(
     example=('A worked example: Mang Ramon, 62',
              '<p>Mang Ramon has diabetes and chronic kidney disease (CKD). He takes metformin, losartan, furosemide, dapagliflozin and gliclazide. '
              'After a fiesta he has diarrhea six times overnight and cannot finish breakfast.</p>'
@@ -48,11 +48,11 @@ C['wgmr-sick-day-medicine-card'] = dict(
     links=[('drugs/metformin', 'Metformin (Drug Index)'), ('drugs/dapagliflozin', 'Dapagliflozin'), ('drugs/ibuprofen', 'Ibuprofen'),
            ('drugs/interactions', 'Interaction checker'), ('drugs/med-scheduler', 'Med Scheduler'),
            ('guides/calc-metformin-ckd-safety', 'Metformin kidney safety'), ('guides/calc-aki-staging', 'AKI staging'),
-           ('downloads/wgmr-know-your-ckd-stage.pdf', 'Know your CKD stage (handout)')],
+           ('downloads/rcm-know-your-ckd-stage.pdf', 'Know your CKD stage (handout)')],
     qr=('drugs/interactions', 'Interaction checker'),
     refs=['WATSON23', 'METFORMIN_LABEL', 'IBUPROFEN_LABEL', 'KDIGO_AKI26'])
 
-C['wgmr-emergency-red-flag-card'] = dict(
+C['rcm-emergency-red-flag-card'] = dict(
     example=('Practice the call: Aling Nena, on hemodialysis',
              '<p>It is Sunday night. Aling Nena missed Saturday\'s session because of a flood. She cannot lie flat because she is breathless.</p>'
              '<p><b>Her daughter calls 911:</b> "We are at Purok 3, near the chapel. My mother has been breathless since this afternoon and cannot lie flat. '
@@ -79,7 +79,7 @@ C['wgmr-emergency-red-flag-card'] = dict(
     qr=('guides/symptom-checker', 'Symptom Checker'),
     refs=['LI', 'PROGRAF'])
 
-C['wgmr-medication-list-wallet-card'] = dict(
+C['rcm-medication-list-wallet-card'] = dict(
     example=('A worked example: one line, written well',
              '<table class="nh-tbl"><tr><th>Medicine</th><th>Strength</th><th>How I take it</th><th>For</th></tr>'
              '<tr><td>amlodipine (brand on my box)</td><td>5 mg</td><td>1 tablet after breakfast</td><td>blood pressure</td></tr>'
@@ -108,7 +108,7 @@ C['wgmr-medication-list-wallet-card'] = dict(
     qr=('drugs/med-scheduler', 'Med Scheduler'),
     refs=['BATTISTELLA'])
 
-C['wgmr-fluid-weight-log-dialysis'] = dict(
+C['rcm-fluid-weight-log-dialysis'] = dict(
     example=('A worked example: reading the weekend gain',
              '<p>Lola Cora\'s target (dry) weight is <b>58.0 kg</b>. After Friday\'s session she weighs 58.2 kg. Before Monday\'s session she weighs 61.4 kg.</p>'
              '<p><b>Her gain is 61.4 − 58.2 = 3.2 kg.</b> Each kilogram gained between sessions is about one liter of retained fluid, because one liter of water weighs one kilogram. '
@@ -136,7 +136,7 @@ C['wgmr-fluid-weight-log-dialysis'] = dict(
     qr=('guides/calc-ultrafiltration-rate', 'Ultrafiltration rate calculator'),
     refs=['KZ09', 'FLYTHE11', 'FOLEY', 'FLYTHE'])
 
-C['wgmr-av-fistula-graft-self-care'] = dict(
+C['rcm-av-fistula-graft-self-care'] = dict(
     example=('A worked example: the buzz feels weaker',
              '<p>On Tuesday morning Mang Jun feels that the buzz in his fistula is weaker than usual, and the sound is higher-pitched. There is no pain and no bleeding.</p>'
              '<p><b>He calls his dialysis unit that day</b>, describes the change, and is checked before his next session. If the buzz had been <b>gone</b>, he would have gone to the emergency room at once.</p>'),
@@ -162,7 +162,7 @@ C['wgmr-av-fistula-graft-self-care'] = dict(
     qr=('guides/hemodialysis-access-lifeline', 'Access guide: open the Clinicians tab'),
     refs=['LOK', 'AITKEN', 'KDIGO24'])
 
-C['wgmr-pd-exchange-exit-site-log'] = dict(
+C['rcm-pd-exchange-exit-site-log'] = dict(
     example=('A worked example: one day in the log',
              '<p>Ate Liza does four exchanges. In the evening the drain bag looks cloudy and her belly hurts.</p>'
              '<ul><li><b>She does not throw the bag away.</b> She calls her PD unit at once and brings the bag.</li>'
@@ -186,7 +186,7 @@ C['wgmr-pd-exchange-exit-site-log'] = dict(
     qr=('guides/calc-pd-adequacy', 'PD adequacy calculator'),
     refs=['LI', 'CHOW'])
 
-C['wgmr-home-bp-weight-log'] = dict(
+C['rcm-home-bp-weight-log'] = dict(
     custom='bp',
     numbers=[('My home blood pressure target', 'written by my doctor'), ('My call-today blood pressure', 'written by my doctor'),
              ('My usual weight', 'kg'), ('My monitor model', 'name')],
@@ -211,7 +211,7 @@ C['wgmr-home-bp-weight-log'] = dict(
     qr=('guides/ckd-blood-pressure-target-standardized', 'BP guide: open the Clinicians tab'),
     refs=['MUNTNER', 'AHA2025', 'KDIGOBP', 'KDIGO24', 'STRIDEBP', 'VALIDATEBP'])
 
-C['wgmr-contrast-nsaid-alert-card'] = dict(
+C['rcm-contrast-nsaid-alert-card'] = dict(
     example=('A worked example: Tito Ben needs a CT scan',
              '<p>Tito Ben has CKD. His doctor orders a CT scan with contrast dye for belly pain.</p>'
              '<ul><li>He shows this card and asks: <b>"Has my kidney function been checked recently?"</b></li>'
@@ -237,7 +237,7 @@ C['wgmr-contrast-nsaid-alert-card'] = dict(
     qr=('guides/calc-ci-aki-mehran', 'Contrast AKI risk calculator'),
     refs=['DAVENPORT', 'WEINREB', 'METFORMIN_LABEL', 'IBUPROFEN_LABEL', 'LAPI'])
 
-C['wgmr-travel-transient-dialysis-checklist'] = dict(
+C['rcm-travel-transient-dialysis-checklist'] = dict(
     example=('A worked example: a trip to Davao',
              '<p>Mang Rudy, on hemodialysis three times a week, wants to attend a wedding in Davao in March.</p>'
              '<ul><li><b>In January (about 8 weeks before)</b> he tells his nephrologist and asks for clearance.</li>'
@@ -261,7 +261,7 @@ C['wgmr-travel-transient-dialysis-checklist'] = dict(
     qr=('downloads/psn-hd-endorsement-form.pdf', 'PSN endorsement form'),
     refs=['PSN', 'PSNFORM', 'CDC2001'])
 
-C['wgmr-philhealth-dialysis-transplant-benefits'] = dict(
+C['rcm-philhealth-dialysis-transplant-benefits'] = dict(
     example=('A worked example: counting sessions',
              '<p>Aling Rosa is on hemodialysis three times a week. Three sessions a week for 52 weeks is 156 sessions, the yearly number on page 1.</p>'
              '<p>She asks the PhilHealth desk each quarter how many sessions she has used, writes it on page 2, and keeps copies of every form she signs.</p>'),
@@ -279,7 +279,7 @@ C['wgmr-philhealth-dialysis-transplant-benefits'] = dict(
     qr=('guides/calc-philhealth-claims-toolkit', 'PhilHealth claims toolkit'),
     refs=['PH_HD_FORM', 'PH_POSTKT'])
 
-C['wgmr-pre-transplant-workup-checklist'] = dict(
+C['rcm-pre-transplant-workup-checklist'] = dict(
     example=('A worked example: keeping the work-up current',
              '<p>Kuya Jay finished his work-up in June. In December his transplant center asks for some tests to be repeated because they are now older than the center allows.</p>'
              '<p>He keeps every result in one folder, with the date written on each, and asks at every visit which tests are due again.</p>'),
@@ -299,7 +299,7 @@ C['wgmr-pre-transplant-workup-checklist'] = dict(
     qr=('guides/calc-transplant-coordinator-toolkit', 'Transplant coordinator toolkit'),
     refs=['CHADBAN', 'PROGRAF'])
 
-C['wgmr-pregnancy-and-ckd'] = dict(
+C['rcm-pregnancy-and-ckd'] = dict(
     example=('A worked example: planning ahead',
              '<p>Ana, 29, has IgA nephropathy and takes losartan. She and her husband want a baby next year.</p>'
              '<ul><li>She keeps using contraception and books a planning visit with her nephrologist.</li>'
@@ -326,7 +326,7 @@ C['wgmr-pregnancy-and-ckd'] = dict(
     qr=('guides/ckd-and-pregnancy', 'Pregnancy guide: open the Clinicians tab'),
     refs=['WILES', 'USPSTF'])
 
-C['wgmr-herbal-supplement-safety-card'] = dict(
+C['rcm-herbal-supplement-safety-card'] = dict(
     example=('A worked example: a gift from abroad',
              '<p>Tita Remy receives a bottle of "kidney cleanse" capsules from a relative abroad. The label lists several herbs she does not recognize.</p>'
              '<ul><li>She does not start it. She writes it on page 2 and brings the bottle to her next visit.</li>'
@@ -346,7 +346,7 @@ C['wgmr-herbal-supplement-safety-card'] = dict(
     refs=['DEBELLE', 'GABARDI', 'ISNARD'])
 
 # ======================================================================= ENGINE SET
-C['wgmr-lab-to-action-guide'] = dict(
+C['rcm-lab-to-action-guide'] = dict(
     heat=True,
     numbers=[('eGFR (kidney filter)', 'what my team says'), ('Urine albumin-to-creatinine ratio (UACR)', ''), ('Potassium', ''),
              ('Bicarbonate', ''), ('Hemoglobin', ''), ('Phosphorus', '')],
@@ -369,7 +369,7 @@ C['wgmr-lab-to-action-guide'] = dict(
     qr=('guides/calc-kfre', 'Kidney Failure Risk Equation'),
     refs=['KDIGO24', 'KDIGO22DM', 'KDIGO_ANEMIA26'])
 
-C['wgmr-physical-activity-guide'] = dict(
+C['rcm-physical-activity-guide'] = dict(
     numbers=[('Minutes of activity this week', 'goal my team set'), ('Strength sessions this week', ''), ('Blood pressure before exercise', 'my safe range'),
              ('How hard it felt (Borg 6–20)', 'aim 11–13')],
     teach=['How many minutes a week am I aiming for, and how do I build up?', 'How do I know I am working at moderate effort?', 'Which signs mean I stop at once?'],
@@ -386,7 +386,7 @@ C['wgmr-physical-activity-guide'] = dict(
     qr=('guides/calc-renal-rehabilitation-toolkit', 'Renal rehabilitation toolkit'),
     refs=['KDIGO24', 'WILKINSON'])
 
-C['wgmr-typhoon-disaster-preparedness-dialysis'] = dict(
+C['rcm-typhoon-disaster-preparedness-dialysis'] = dict(
     numbers=[('My dialysis unit and phone', ''), ('Backup unit and phone', ''), ('My target (dry) weight', 'kg'),
              ('My dialysis days and shift', ''), ('PD supplies at home', 'days\' worth')],
     teach=['What do I do when PAGASA raises a signal in my area?', 'What is in my go-bag?', 'What do I eat and drink if a session is missed?', 'Where do I go if my unit is closed?'],
@@ -403,7 +403,7 @@ C['wgmr-typhoon-disaster-preparedness-dialysis'] = dict(
     qr=('guides/calc-dialysis-continuity-planner', 'Dialysis continuity planner'),
     refs=[])
 
-C['wgmr-viral-infections-vaccinations-ckd'] = dict(
+C['rcm-viral-infections-vaccinations-ckd'] = dict(
     numbers=[('Hepatitis B surface antigen (HBsAg)', 'result and date'), ('Hepatitis B antibody (anti-HBs)', 'level and date'),
              ('Hepatitis C antibody', 'result and date'), ('Last flu vaccine', 'date'), ('Pneumococcal vaccine', 'type and date')],
     teach=['Which vaccines am I due for this year?', 'What does my hepatitis B antibody level mean?', 'Which vaccines must I avoid after a transplant?'],
@@ -415,8 +415,8 @@ C['wgmr-viral-infections-vaccinations-ckd'] = dict(
             'Philippine local standard kept on this site: a dedicated machine for hepatitis C–positive patients.']),
           ('Transplant', ['Live vaccines are avoided after transplant; vaccinate before transplant (Danziger-Isakov &amp; Kumar, 2019; Rubin et al., 2014).']),
           ('Drug considerations', ['<b>Valacyclovir</b> is dose-reduced by CrCl and given after hemodialysis (approved Drug Index tile, label).'])],
-    links=[('downloads/wgmr-dialysis-vaccination-tracker.pdf', 'Vaccination tracker'), ('drugs/valacyclovir', 'Valacyclovir (Drug Index)'), ('drugs/', 'Drug Index')],
-    qr=('downloads/wgmr-dialysis-vaccination-tracker.pdf', 'Vaccination tracker (PDF)'),
+    links=[('downloads/rcm-dialysis-vaccination-tracker.pdf', 'Vaccination tracker'), ('drugs/valacyclovir', 'Valacyclovir (Drug Index)'), ('drugs/', 'Drug Index')],
+    qr=('downloads/rcm-dialysis-vaccination-tracker.pdf', 'Vaccination tracker (PDF)'),
     refs=['CDC2001'])
 
 C['aki-akd-90-day-recovery-planner'] = dict(
@@ -445,7 +445,7 @@ C['ckd-anemia-kdigo-2026-handout'] = dict(
           ('Drug considerations', ['<b>Epoetin alfa:</b> start when hemoglobin is below 10 g/dL; reduce or interrupt if it approaches or exceeds 11 g/dL (approved Drug Index tile, label).',
             '<b>Oral iron (iron polymaltose):</b> no kidney dose change; on hemodialysis KDIGO 2026 prefers intravenous iron (approved tile).'])],
     links=[('guides/anemia-management', 'Anemia guide (Clinicians tab)'), ('guides/calc-iron-status-tsat', 'Iron status (TSAT)'), ('guides/calc-esa-dose-adjustment', 'ESA dose adjustment'), ('drugs/epoetin-alfa', 'Epoetin alfa'),
-           ('downloads/wgmr-know-your-ckd-stage.pdf', 'Know your CKD stage (KDIGO chart)')],
+           ('downloads/rcm-know-your-ckd-stage.pdf', 'Know your CKD stage (KDIGO chart)')],
     qr=('guides/anemia-management', 'Anemia guide: open the Clinicians tab'),
     refs=['KDIGO_ANEMIA26'])
 
@@ -460,27 +460,27 @@ C['ckd-anemia-kdigo-2026-reference'] = dict(
     refs=['KDIGO_ANEMIA26'])
 
 STAFF = 'staff'
-C['wgmr-dialysis-vaccination-tracker'] = dict(
+C['rcm-dialysis-vaccination-tracker'] = dict(
     staff=[('How to use it', ['One per-patient record in the chart and one roster row per patient; update every quarter.']),
            ('What the data mean', ['Coverage = vaccinated eligible patients ÷ all eligible patients. Exclude only patients who are not eligible (for example, documented immunity or a contraindication) and record the reason.']),
            ('Thresholds as the sources state them', [
             'Unit target in this tracker: 90% or more of eligible patients (site QAPI field manual, Section 6.5).',
             'CDC 2001 (hemodialysis): monthly HBsAg for susceptible patients; anti-HBs 1–2 months after the series; annual anti-HBs in responders with a booster when it falls below 10 mIU/mL (CDC, 2001).'])],
     refs=['CDC2001'])
-C['wgmr-ich-cahps-patient-experience-survey'] = dict(
+C['rcm-ich-cahps-patient-experience-survey'] = dict(
     staff=[('How to use it', ['Offer it to every patient; patients or caregivers fill it in themselves, anonymously. Staff do not fill it in for patients.']),
            ('What the data mean', ['The official In-Center Hemodialysis CAHPS survey (US) has three composite scales, Nephrologists\' Communication and Caring (7 items), Quality of Dialysis Center Care and Operations (22 items) and Providing Information to Patients (11 items), plus global ratings of the kidney doctor, the staff and the center (Weidmer et al., 2014). This local form follows those domains; its scores are for local tracking, not comparison with official results.',
             'Report each item as the share of respondents choosing the most favorable answer, with the number who answered (local method).']),
            ('Thresholds', ['The source sets no pass mark. Track your own trend quarter to quarter and act on items that fall.'])],
     refs=['WEIDMER'])
-C['wgmr-qapi-data-pack-workbook'] = dict(
+C['rcm-qapi-data-pack-workbook'] = dict(
     staff=[('How to use it', ['Close the month\'s charts, fill each domain once, type once into the online Scorecard.']),
            ('What the data mean', ['Keep the same numerator and denominator definitions every month, so a change reflects care, not counting.',
             'Use a run chart: look for shifts and trends, not single points.']),
            ('Thresholds as the sources state them', ['Peritoneal dialysis: no more than 0.40 peritonitis episodes per year at risk; more than 80% peritonitis-free per year (Li et al., 2022).',
             'Other targets: those printed in each section of this workbook and in your unit policy. The CMS Conditions for Coverage require a QAPI program but do not set the numeric targets themselves.'])],
     refs=['LI'])
-C['wgmr-qapi-grievance-complaint-log'] = dict(
+C['rcm-qapi-grievance-complaint-log'] = dict(
     staff=[('How to use it', ['One form per incident: intake, investigation, corrective action, then one row in the monthly log.']),
            ('What the data mean', ['Count grievances by category every month; a rising category is a system problem to investigate, not a person to blame.',
             'Patients must be able to complain without fear of reprisal; record how the patient was told the outcome.']),

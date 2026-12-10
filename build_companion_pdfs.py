@@ -3,13 +3,13 @@
 Render every companion HTML in downloads/ to its matching PDF (WeasyPrint).
 
 All patient companion handouts share one house style — downloads/_companion-style.css
-(canonical reference layout: wgmr-diabetic-diet-guide.html). Each guide is a
+(canonical reference layout: rcm-diabetic-diet-guide.html). Each guide is a
 standalone downloads/<name>.html that links that stylesheet; this script renders
 each one to downloads/<name>.pdf so the whole Downloads set stays visually uniform.
 
 Usage:
     python3 build_companion_pdfs.py                 # render all companion HTMLs
-    python3 build_companion_pdfs.py wgmr-gout-uric-acid-guide   # render one (no .html)
+    python3 build_companion_pdfs.py rcm-gout-uric-acid-guide   # render one (no .html)
     python3 build_companion_pdfs.py --list          # list buildable companions
     python3 build_companion_pdfs.py <name> --pdf-ua # render tagged PDF/UA-1 (needs real <h1>/<h2>)
 

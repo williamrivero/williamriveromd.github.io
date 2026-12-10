@@ -15,19 +15,19 @@ IMG = ROOT / 'images/handouts'
 OUT = IMG / 'print'
 
 P = [  # (slug, art, how, target, alt, caption)
- ('wgmr-typhoon-disaster-preparedness-dialysis', 'handout-typhoon-dialysis-go-bag', 'replace', ['typhoon-signals-prepare.webp', 'typhoon-gobag-during.webp'],
+ ('rcm-typhoon-disaster-preparedness-dialysis', 'handout-typhoon-dialysis-go-bag', 'replace', ['typhoon-signals-prepare.webp', 'typhoon-gobag-during.webp'],
   'Flat-lay of a dialysis go-bag with medicines, papers, flashlight, power bank, water and kidney-friendly food',
   '<b>My dialysis go-bag.</b> Pack it before typhoon season and keep it by the door. Start preparing at Signal 1; do not wait for Signal 3.'),
- ('wgmr-typhoon-disaster-preparedness-dialysis', 'handout-missed-dialysis-plan', 'replace', ['typhoon-missed-dialysis.webp'],
+ ('rcm-typhoon-disaster-preparedness-dialysis', 'handout-missed-dialysis-plan', 'replace', ['typhoon-missed-dialysis.webp'],
   'Steps to follow when a dialysis session is missed',
   '<b>If a session is missed:</b> call your unit the same day, follow the emergency diet, and go to the emergency room for warning signs.'),
- ('wgmr-typhoon-disaster-preparedness-dialysis', 'handout-after-typhoon-dialysis', 'replace', ['typhoon-recovery.webp'],
+ ('rcm-typhoon-disaster-preparedness-dialysis', 'handout-after-typhoon-dialysis', 'replace', ['typhoon-recovery.webp'],
   'Steps after the typhoon for people on dialysis',
   '<b>After the typhoon:</b> call your unit before you travel, avoid floodwater, tell the team about missed sessions, weight gain or symptoms, and restock your medicines and go-bag.'),
- ('wgmr-viral-infections-vaccinations-ckd', 'handout-vaccines-work-better-early', 'replace', ['ckd-vaccine-seroconversion-decline.webp'],
+ ('rcm-viral-infections-vaccinations-ckd', 'handout-vaccines-work-better-early', 'replace', ['ckd-vaccine-seroconversion-decline.webp'],
   'Vaccines work better when given earlier in kidney disease',
   '<b>Vaccinate early.</b> The response to vaccines falls as kidney disease progresses; get them before dialysis or transplant.'),
- ('wgmr-viral-infections-vaccinations-ckd', 'handout-dialysis-bloodborne-isolation', 'replace', ['dialysis-coinfection-protocol.webp'],
+ ('rcm-viral-infections-vaccinations-ckd', 'handout-dialysis-bloodborne-isolation', 'replace', ['dialysis-coinfection-protocol.webp'],
   'How dialysis units keep bloodborne infections from spreading',
   '<b>Bloodborne infection control in the dialysis unit.</b> Hepatitis B surface antigen–positive patients are dialyzed in a separate room with dedicated machines (CDC, 2001); Philippine units also keep a dedicated machine for hepatitis C–positive patients.'),
  ('aki-akd-90-day-recovery-planner', 'handout-aki-90-day-recovery-timeline', 'after', 'My 0–90-Day Recovery Road Map',
@@ -36,7 +36,7 @@ P = [  # (slug, art, how, target, alt, caption)
  ('ckd-anemia-kdigo-2026-handout', 'handout-anemia-iron-epo-basics', 'after', 'English · Understanding your anemia',
   'How iron and EPO work together to make red blood cells in kidney disease',
   '<b>Making red blood cells needs two things:</b> EPO, made by the kidneys (less in CKD), and iron (checked with ferritin and TSAT). Your team sets your hemoglobin goal; do not change your EPO or iron dose yourself.'),
- ('wgmr-physical-activity-guide', 'handout-safe-exercise-session', 'after', 'Building a Safe Session',
+ ('rcm-physical-activity-guide', 'handout-safe-exercise-session', 'after', 'Building a Safe Session',
   'The parts of a safe exercise session from warm-up to cool-down',
   '<b>One safe session:</b> warm up, move for 20–30 minutes at a "somewhat hard" effort (you can speak short sentences but not sing), then cool down and stretch. Stop right away for the warning signs shown.'),
 ]
@@ -83,11 +83,11 @@ for slug, art, how, target, alt, cap in P:
     print('  placed', art, '->', slug)
 
 # headings that named the replaced web figures (renamed to match the new art; the orphan one removed)
-HEADS = [('wgmr-typhoon-disaster-preparedness-dialysis', '<h3 class="fl-h3">PAGASA Typhoon Signal Levels and Preparation Actions</h3>', '<h3 class="fl-h3">My Dialysis Go-Bag</h3>'),
-         ('wgmr-typhoon-disaster-preparedness-dialysis', '<h3 class="fl-h3">Dialysis Go-Bag Contents and During-Typhoon Protocol</h3>\n', ''),
-         ('wgmr-typhoon-disaster-preparedness-dialysis', '<h3 class="fl-h3">Missed Dialysis Decision Tree</h3>', '<h3 class="fl-h3">If You Miss Dialysis</h3>'),
-         ('wgmr-viral-infections-vaccinations-ckd', '<h3 class="fl-h3">Vaccine Seroconversion Rates Decline as CKD Progresses</h3>', '<h3 class="fl-h3">Vaccinate Early</h3>'),
-         ('wgmr-viral-infections-vaccinations-ckd', '<h3 class="fl-h3">Dialysis Unit Coinfection Protocol</h3>', '<h3 class="fl-h3">Bloodborne Viruses and Machine Assignment</h3>')]
+HEADS = [('rcm-typhoon-disaster-preparedness-dialysis', '<h3 class="fl-h3">PAGASA Typhoon Signal Levels and Preparation Actions</h3>', '<h3 class="fl-h3">My Dialysis Go-Bag</h3>'),
+         ('rcm-typhoon-disaster-preparedness-dialysis', '<h3 class="fl-h3">Dialysis Go-Bag Contents and During-Typhoon Protocol</h3>\n', ''),
+         ('rcm-typhoon-disaster-preparedness-dialysis', '<h3 class="fl-h3">Missed Dialysis Decision Tree</h3>', '<h3 class="fl-h3">If You Miss Dialysis</h3>'),
+         ('rcm-viral-infections-vaccinations-ckd', '<h3 class="fl-h3">Vaccine Seroconversion Rates Decline as CKD Progresses</h3>', '<h3 class="fl-h3">Vaccinate Early</h3>'),
+         ('rcm-viral-infections-vaccinations-ckd', '<h3 class="fl-h3">Dialysis Unit Coinfection Protocol</h3>', '<h3 class="fl-h3">Bloodborne Viruses and Machine Assignment</h3>')]
 for slug, a, b in HEADS:
     p = SRC / (slug + '.html')
     s = p.read_text()
@@ -97,7 +97,7 @@ for slug, a, b in HEADS:
 
 # keep each figure's own heading with it: fold an <h3> that sits right before one of our 174 mm figures into the
 # figure, so the engine never leaves the heading alone at a page bottom (the figure then floats as one block)
-for slug in sorted({x[0] for x in P} | {'wgmr-lab-to-action-guide'}):
+for slug in sorted({x[0] for x in P} | {'rcm-lab-to-action-guide'}):
     p = SRC / (slug + '.html')
     s = p.read_text()
     s2 = re.sub(r'<h3 class="fl-h3">([^<]*)</h3>\s*<figure class="(fl-fig[^"]*)">',
@@ -107,8 +107,8 @@ for slug in sorted({x[0] for x in P} | {'wgmr-lab-to-action-guide'}):
         print('  heading folded into figure in', slug)
 
 # figures that left a half-empty page where they stood: move each to just before the next <h2> (end of its section)
-DEFER = {'wgmr-typhoon-disaster-preparedness-dialysis': ['handout-typhoon-dialysis-go-bag'],
-         'wgmr-viral-infections-vaccinations-ckd': ['handout-vaccines-work-better-early', 'live-vs-nonlive-vaccine-ckd-safety', 'pre-transplant-vaccination-checklist-ckd*2']}
+DEFER = {'rcm-typhoon-disaster-preparedness-dialysis': ['handout-typhoon-dialysis-go-bag'],
+         'rcm-viral-infections-vaccinations-ckd': ['handout-vaccines-work-better-early', 'live-vs-nonlive-vaccine-ckd-safety', 'pre-transplant-vaccination-checklist-ckd*2']}
 for slug, arts in DEFER.items():
     p = SRC / (slug + '.html')
     s = p.read_text()

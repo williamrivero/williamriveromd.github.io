@@ -859,7 +859,7 @@ calc-touching ones are **calculator-aware** and emit English-only labels for
 ```bash
 python3 build_companion_pdfs.py                 # render every downloads/*.html companion to PDF
 python3 build_companion_pdfs.py --list          # list buildable companions
-python3 build_companion_pdfs.py wgmr-gout-uric-acid-guide   # render a single companion
+python3 build_companion_pdfs.py rcm-gout-uric-acid-guide   # render a single companion
 ```
 
 All downloadable **patient companion PDFs** (the `downloads/` filter on
@@ -868,7 +868,7 @@ All downloadable **patient companion PDFs** (the `downloads/` filter on
 `downloads/_companion-style.css` (top-strip → navy hero + doctor badge → yellow
 knowledge band → numbered sections → navy running headers → heat-map/data tables →
 branded footer with page numbers). The canonical reference layout is
-`downloads/wgmr-diabetic-diet-guide.html`.
+`downloads/rcm-diabetic-diet-guide.html`.
 
 To add or edit a companion: create/edit `downloads/<name>.html` linking the shared
 stylesheet (`<link rel="stylesheet" href="_companion-style.css">`) — use **only**

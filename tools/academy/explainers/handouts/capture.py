@@ -36,11 +36,11 @@ async def main():
         # the QR box, from the printed PDF itself (page 23, rendered at 300 dpi; image is 2x the CSS size in meta)
         import subprocess, json as J; from PIL import Image
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../..')
-        subprocess.run(['pdftoppm', '-f', '23', '-l', '23', '-r', '300', '-png', '-singlefile', root + '/downloads/wgmr-potassium-food-guide.pdf', '/tmp/hx-p23'], check=True)
+        subprocess.run(['pdftoppm', '-f', '23', '-l', '23', '-r', '300', '-png', '-singlefile', root + '/downloads/rcm-potassium-food-guide.pdf', '/tmp/hx-p23'], check=True)
         im = Image.open('/tmp/hx-p23.png'); im.crop((150, 1610, 1780, 1990)).save(OUT_DIR() + '/qr.png')
         import explainer_capture as ec
         ec.META['qr'] = dict(w=815, h=190, hl={'qr': [18, 18, 118, 116], 'guide': [146, 52, 628, 28]}); J.dump(ec.META, open(OUT_DIR() + '/meta.json', 'w'), indent=0)
-        await pg.goto(U + '/downloads/prepare.html?h=wgmr-potassium-food-guide', wait_until='networkidle'); await pg.wait_for_timeout(5000)
+        await pg.goto(U + '/downloads/prepare.html?h=rcm-potassium-food-guide', wait_until='networkidle'); await pg.wait_for_timeout(5000)
         await hide_chrome(pg)
         top = pg.locator('.hp-wrap').first
         bar = pg.get_by_role('button', name='Fill & select').locator('xpath=ancestor::div[contains(@class,"hp-")][1]')

@@ -28,9 +28,9 @@ import content as CT  # noqa: E402
 import refs_b  # noqa: E402
 from refs import doi, url  # noqa: E402
 
-VD = 'wgmr-vitamin-d-kidney-disease'
-VB = 'wgmr-vitamin-b-kidney-disease'
-BONE = 'wgmr-ckd-bone-loss-height-loss'  # sibling bone handout; linked only once its page exists  # sibling handout (vitamin B thread); linked only once its page exists
+VD = 'rcm-vitamin-d-kidney-disease'
+VB = 'rcm-vitamin-b-kidney-disease'
+BONE = 'rcm-ckd-bone-loss-height-loss'  # sibling bone handout; linked only once its page exists  # sibling handout (vitamin B thread); linked only once its page exists
 
 # ------------------------------------------------------------------ references (APA 7)
 R = {
@@ -52,7 +52,7 @@ def refs(*keys):
 
 def _more_guides():
     out = [('guides/ckd-mbd', 'CKD-MBD guide (bone and minerals)'), ('guides/phosphorus-ckd', 'Phosphorus in CKD'),
-           ('downloads/wgmr-phosphorus-food-guide', 'Phosphorus food guide (handout)')]
+           ('downloads/rcm-phosphorus-food-guide', 'Phosphorus food guide (handout)')]
     dl = Path(__file__).resolve().parents[3] / 'downloads'
     if (dl / (VB + '.html')).is_file():
         out.append(('downloads/' + VB, 'Vitamin B handout'))

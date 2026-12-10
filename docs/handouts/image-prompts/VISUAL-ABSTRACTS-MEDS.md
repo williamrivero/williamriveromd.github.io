@@ -2,10 +2,10 @@
 
 All figures are placed full width (174 mm; Dr. Rivero, December 1, 2026), so every prompt is 3:2 landscape. Six figures for the EPO and insulin handouts and the diabetic diet handout. Save each PNG with the exact FILE NAME in `images/handouts/`; each handout has a slot that fills automatically on the next build once the file exists. Every word and number below is printed in the handout (numbers are from the U.S. product labels, ADA and the international time-in-range consensus, as cited there). Generic devices only.
 
-## va-wgmr-epo-home-injection
+## va-rcm-epo-home-injection
 
-- **FILE NAME:** `images/handouts/va-wgmr-epo-home-injection.png`
-- **Handout / placement:** `downloads/wgmr-epo-home-injection.html` · page 2, after the opening section (auto-filled)
+- **FILE NAME:** `images/handouts/va-rcm-epo-home-injection.png`
+- **Handout / placement:** `downloads/rcm-epo-home-injection.html` · page 2, after the opening section (auto-filled)
 - **Type:** Visual abstract
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024; deliver a 2× upscale, 3072 × 2048
 - **Placed size:** full column, 174 × 116 mm (≈ 448 dpi)
@@ -23,7 +23,7 @@ Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style,
 ## epo-injection-sites-steps
 
 - **FILE NAME:** `images/handouts/epo-injection-sites-steps.png`
-- **Handout / placement:** `downloads/wgmr-epo-home-injection.html` · full column, before the injection log (auto-filled)
+- **Handout / placement:** `downloads/rcm-epo-home-injection.html` · full column, before the injection log (auto-filled)
 - **Type:** Procedural infographic
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024; deliver a 2× upscale, 3072 × 2048
 - **Placed size:** full column, 174 × 116 mm (≈ 448 dpi)
@@ -38,10 +38,10 @@ House style: white (#ffffff) background with soft gray (#f3f4f6) and light teal 
 Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style, gore or blood drops, bruising, clutter, tiny text, misspelled or gibberish words, British spelling, brand names, dose numbers, and any number not listed in this prompt.
 ```
 
-## va-wgmr-insulin-injection-guide
+## va-rcm-insulin-injection-guide
 
-- **FILE NAME:** `images/handouts/va-wgmr-insulin-injection-guide.png`
-- **Handout / placement:** `downloads/wgmr-insulin-injection-guide.html` · page 2, after the opening section (auto-filled)
+- **FILE NAME:** `images/handouts/va-rcm-insulin-injection-guide.png`
+- **Handout / placement:** `downloads/rcm-insulin-injection-guide.html` · page 2, after the opening section (auto-filled)
 - **Type:** Visual abstract
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024; deliver a 2× upscale, 3072 × 2048
 - **Placed size:** full column, 174 × 116 mm (≈ 448 dpi)
@@ -59,7 +59,7 @@ Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style,
 ## insulin-sites-rotation-map
 
 - **FILE NAME:** `images/handouts/insulin-sites-rotation-map.png`
-- **Handout / placement:** `downloads/wgmr-insulin-injection-guide.html` · section "Where to inject", full column (auto-filled)
+- **Handout / placement:** `downloads/rcm-insulin-injection-guide.html` · section "Where to inject", full column (auto-filled)
 - **Type:** Anatomical map
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024; deliver a 2× upscale, 3072 × 2048
 - **Placed size:** full column, 174 × 116 mm (≈ 448 dpi)
@@ -77,7 +77,7 @@ Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style,
 ## insulin-pen-steps
 
 - **FILE NAME:** `images/handouts/insulin-pen-steps.png`
-- **Handout / placement:** `downloads/wgmr-insulin-injection-guide.html` · full column, before "My insulin plan" (auto-filled)
+- **Handout / placement:** `downloads/rcm-insulin-injection-guide.html` · full column, before "My insulin plan" (auto-filled)
 - **Type:** Procedural infographic
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024; deliver a 2× upscale, 3072 × 2048
 - **Placed size:** full column, 174 × 116 mm (≈ 448 dpi)
@@ -95,7 +95,7 @@ Avoid: dark or navy backgrounds or bars, serif fonts, cartoon or clip-art style,
 ## glucose-monitoring-fingerstick-cgm
 
 - **FILE NAME:** `images/handouts/glucose-monitoring-fingerstick-cgm.png`
-- **Handout / placement:** `downloads/wgmr-diabetic-diet-guide.html` · section "Checking your sugar", full column (auto-filled)
+- **Handout / placement:** `downloads/rcm-diabetic-diet-guide.html` · section "Checking your sugar", full column (auto-filled)
 - **Type:** Procedural infographic
 - **Aspect ratio / pixels:** 3:2 landscape, 1536 × 1024; deliver a 2× upscale, 3072 × 2048
 - **Placed size:** full column, 174 × 116 mm (≈ 448 dpi)

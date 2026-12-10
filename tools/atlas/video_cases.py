@@ -521,7 +521,7 @@ CASES = [
          plates=["kb6"], rx=[]),
 
     # ----- Medicines at home (Dec 1 2026, Dr. Rivero): our own cartoon explainers, self-hosted (sources "host": "self").
-    # Built only from downloads/wgmr-epo-home-injection.html and downloads/wgmr-insulin-injection-guide.html and the
+    # Built only from downloads/rcm-epo-home-injection.html and downloads/rcm-insulin-injection-guide.html and the
     # labels they cite. UNSIGNED: "unsigned" shows the draft line until Dr. Rivero signs them off (STATUS unchanged).
     dict(id="epo-injection", g="meds", who=["patients", "clinicians"], clips=["epo-injection"],
          chip="Cartoon explainer", title="How to inject your EPO at home", short="Prefilled syringe, step by step",
@@ -537,7 +537,7 @@ CASES = [
                 "ESAs work only with enough iron, and the labels warn that aiming for a higher hemoglobin raises the risk of death, heart attack, stroke, blood clots and access clotting: the lowest dose that avoids transfusion is used."],
          since=[], plates=["al9", "a24", "lm8"], rx=[],
          links_h="Handout and guide",
-         links=[["Handout: How to inject your EPO at home (PDF)", "/downloads/wgmr-epo-home-injection.pdf"],
+         links=[["Handout: How to inject your EPO at home (PDF)", "/downloads/rcm-epo-home-injection.pdf"],
                 ["Guide: Anemia management", "/guides/anemia-management"]]),
 
     dict(id="insulin-injection", g="meds", who=["patients", "clinicians"], clips=["insulin-injection"],
@@ -554,7 +554,7 @@ CASES = [
                 "Below 70 mg/dL is low: 15 to 20 g of fast sugar, recheck after 15 minutes, then eat (ADA). Insulin is cleared partly by the kidneys, so needs often fall and lows are more likely as kidney function falls (KDIGO 2022): every low should be reported."],
          since=[], plates=["al3", "c20", "lm3"], rx=[],
          links_h="Handout and guide",
-         links=[["Handout: How to inject insulin, pen and syringe (PDF)", "/downloads/wgmr-insulin-injection-guide.pdf"],
+         links=[["Handout: How to inject insulin, pen and syringe (PDF)", "/downloads/rcm-insulin-injection-guide.pdf"],
                 ["Guide: Diabetes & your kidneys", "/guides/diabetes-kidneys"]]),
 ]
 

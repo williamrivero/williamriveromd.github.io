@@ -17,52 +17,52 @@ Save each PNG with the exact FILE NAME into `images/handouts/`. The handout agen
 
 | # | Old image | Handout | Verdict | Why |
 |---|---|---|---|---|
-| 1 | `lipid-panel-reference-card-pdf.jpg` | wgmr-cholesterol-diet-guide | Replace → C1 | 1100 px (too small for print); old williamriveromd.com credit; 'risk categories by LDL' are not a guideline scheme. |
-| 2 | `filipino-foods-avoid-vs-embrace-pdf.jpg` | wgmr-cholesterol-diet-guide | Replace → C2 | 1100 px; microtext; old credit. |
-| 3 | `dietary-fats-comparison-pdf.jpg` | wgmr-cholesterol-diet-guide | Replace → C3 | 1100 px; old credit; molecule row adds nothing. |
-| 4 | `heart-healthy-filipino-day-pdf.jpg` | wgmr-cholesterol-diet-guide | Drop | Merged into C2; serif title, 1100 px. |
-| 5 | `filipino-glycemic-plate-diagram-pdf.jpg` | wgmr-diabetic-diet-guide | Replace → D1 | 1100 px; dense side panels; no attribution. |
-| 6 | `filipino-food-gi-master-chart-pdf.jpg` | wgmr-diabetic-diet-guide | Replace → D2 | 1100 px; dark green footer band; GI numbers per Filipino food not sourced. |
-| 7 | `filipino-dishes-modify-vs-limit-pdf.jpg` | wgmr-diabetic-diet-guide | Replace → D3 | 1100 px; dark footer band; microtext. |
-| 8 | `7-day-diabetic-meal-plan-filipino-pdf.jpg` | wgmr-diabetic-diet-guide | Drop | Duplicates the 7-day table already in the text; unreadable at print size; dark footer band. |
-| 9 | `fiber-patient-education-two-types-infographic.webp` | wgmr-fiber-food-guide | Replace → FB1 | Web 16:9 art: labels ≈ 5 pt at handout width; no attribution. |
-| 10 | `fiber-patient-education-three-jobs-infographic.webp` | wgmr-fiber-food-guide | Drop | Merged into FB1; labels ≈ 5 pt at print width. |
-| 11 | `fiber-patient-education-fiber-vs-vegetables-infographic.webp` | wgmr-fiber-food-guide | Replace → FB2 | Web art: small labels in print; no attribution. |
-| 12 | `fiber-patient-education-filipino-food-matrix-infographic.webp` | wgmr-fiber-food-guide | Replace → F1 | Dark tiles with white text; wrong values (black beans 15 g and chickpeas 12 g per ½ cup; USDA ≈ 7.5 g and 6 g). |
-| 13 | `gout-what-uric-acid.webp` | wgmr-gout-uric-acid-guide | Replace → G1 | Says febuxostat 80 mg is 'preferred in CKD' (ACR 2020: allopurinol first line); dark target bar; old credit. |
-| 14 | `gout-mechanism.webp` | wgmr-gout-uric-acid-guide | Drop | Merged into G1; serif title. |
-| 15 | `gout-diet.webp` | wgmr-gout-uric-acid-guide | Replace → G2 | Serif title; '2–3 liters daily' conflicts with fluid limits; no attribution. |
-| 16 | `gout-hidden-ua.webp` | wgmr-gout-uric-acid-guide | Drop | Merged into G2; '2–3 liters' advice; old attribution. |
-| 17 | `gout-acute-flare.webp` | wgmr-gout-uric-acid-guide | Replace → G3 | Serif title; '3 liters daily'; product bottles with drug names. |
-| 18 | `gout-medications.webp` | wgmr-gout-uric-acid-guide | Drop | Dropped: dose errors (colchicine 0.5 mg every 8 h; febuxostat 'preferred in CKD and Filipinos'). Doses stay in the text only. |
-| 19 | `gout-kidney-damage.webp` | wgmr-gout-uric-acid-guide | Drop | Merged into G1; says febuxostat is preferred and cites KDIGO 2024 for the urate target (both wrong). |
-| 20 | `holiday-kidney-syndrome-party-food.webp` | wgmr-holiday-kidney-syndrome-guide | Drop | Merged into H1; web 16:9 art, labels ≈ 5 pt in print; old credit. |
-| 21 | `holiday-kidney-syndrome-fiesta-plate.webp` | wgmr-holiday-kidney-syndrome-guide | Replace → H1 | Web 16:9 art: labels ≈ 5 pt in print; old williamriveromd.com credit. |
-| 22 | `holiday-kidney-syndrome-fruit-trap.webp` | wgmr-holiday-kidney-syndrome-guide | Replace → H2 | Web art: small labels in print; old credit. |
-| 23 | `holiday-kidney-syndrome-long-gap.webp` | wgmr-holiday-kidney-syndrome-guide | Replace → H3 | Web art: small labels in print; old credit. |
-| 24 | `ketoanalogue-transamination-mechanism-visual-aid-hybrid-v2.webp` | wgmr-lpd-vlpd-diet-plan-ckd | Replace → K1 | Misspelled 'TRANAMINATION'; navy header bars; unsourced nitrogen numbers. |
-| 25 | `ketoanalogue-filipino-protein-portion-lpd-vlpd-visual-aid-hybrid-v2.webp` | wgmr-lpd-vlpd-diet-plan-ckd | Replace → K2 | Tablet ranges conflict with the label (1 tablet per 5 kg a day); navy footer; microtext. |
-| 26 | `meal-prep-fastfood-ckd-overview-infographic.webp` | wgmr-meal-prep-fastfood-ckd | Drop | Too dense to read in print; per-stage mg numbers; dark bars. Covered by M1 and the text. |
-| 27 | `meal-prep-fastfood-ckd-plate-method-infographic.webp` | wgmr-meal-prep-fastfood-ckd | Replace → M1 | Serif type; per-stage potassium/fluid numbers that Dr. Rivero removed. |
-| 28 | `meal-prep-sunday-batch-cook.webp` | wgmr-meal-prep-fastfood-ckd | Keep | Keep (photo, 1024 × 1024): place at 84 mm half column (≈ 310 dpi); container labels stay legible; add attribution via the retouched copy in images/downloads/attr/. |
-| 29 | `meal-prep-cooking-methods.webp` | wgmr-meal-prep-fastfood-ckd | Replace → M3 | Body labels ≈ 6 pt at half-column width; no attribution. |
-| 30 | `meal-prep-fastfood-order.webp` | wgmr-meal-prep-fastfood-ckd | Replace → M2 | Real restaurant brand and logo in the photo. |
-| 31 | `meal-prep-carinderia-ordering.webp` | wgmr-meal-prep-fastfood-ckd | Keep | Keep (photo, 1024 × 1024): place at 84 mm half column; add attribution (attr copy). |
-| 32 | `phosphorus-ckd-overview-infographic.webp` | wgmr-phosphorus-food-guide | Replace → P1 | Navy header; doctor portrait and name; uncited '18% more cardiovascular events' banner; microtext. |
-| 33 | `potassium-hyperkalemia-overview.webp` | wgmr-potassium-food-guide | Replace → KP1 | 1024 px wide portrait with microtext; navy bars; personal name. |
-| 34 | `sodium-targets.webp` | wgmr-sodium-food-guide | Replace → S1 | Serif type; WR logo and old credit. |
-| 35 | `sodium-filipino-foods.webp` | wgmr-sodium-food-guide | Replace → S2 | Real product brands (noodles, sardines, sinigang mix); serif; navy footer. |
-| 36 | `sodium-cooking-swaps.webp` | wgmr-sodium-food-guide | Drop | Merged into S2; serif fonts. |
-| 37 | `sodium-hidden.webp` | wgmr-sodium-food-guide | Drop | Merged into S1; serif fonts. |
-| 38 | `typhoon-signals-prepare.webp` | wgmr-typhoon-disaster-preparedness-dialysis | Replace → T1 | Two posters in one; microtext; navy footer. |
-| 39 | `typhoon-gobag-during.webp` | wgmr-typhoon-disaster-preparedness-dialysis | Drop | Merged into T1; microtext; typo 'STAY STAFE'. |
-| 40 | `typhoon-missed-dialysis.webp` | wgmr-typhoon-disaster-preparedness-dialysis | Replace → T2 | Dark navy background; hour-by-hour timeline that Dr. Rivero removed. |
-| 41 | `typhoon-recovery.webp` | wgmr-typhoon-disaster-preparedness-dialysis | Replace → T3 | Navy bars; microtext. |
-| 42 | `ckd-vaccine-seroconversion-decline.webp` | wgmr-viral-infections-vaccinations-ckd | Replace → V1 | Unsourced percentages (95/80/65/55/50%); no attribution. |
-| 43 | `live-vs-nonlive-vaccine-ckd-safety.webp` | wgmr-viral-infections-vaccinations-ckd | Keep | Keep for now at 174 mm full column (labels ≈ 9 pt at that width; 1672 px ≈ 244 dpi); add attribution. Zostavax is discontinued: replace on the next revision. |
-| 44 | `pre-transplant-vaccination-checklist-ckd.webp` | wgmr-viral-infections-vaccinations-ckd | Keep | Keep (photo; its tiny clipboard text is decorative): re-crop to 3:2 and place at 120 mm wide or less; add attribution. |
-| 45 | `influenza-household-cocooning-philippines.webp` | wgmr-viral-infections-vaccinations-ckd | Keep | Keep (photo, no text): place at 120 mm wide or less; add attribution. |
-| 46 | `dialysis-coinfection-protocol.webp` | wgmr-viral-infections-vaccinations-ckd | Replace → V2 | Typo 'Dedanced'; contradictory HBV+HCV+HIV row; navy footer; old credit. |
+| 1 | `lipid-panel-reference-card-pdf.jpg` | rcm-cholesterol-diet-guide | Replace → C1 | 1100 px (too small for print); old williamriveromd.com credit; 'risk categories by LDL' are not a guideline scheme. |
+| 2 | `filipino-foods-avoid-vs-embrace-pdf.jpg` | rcm-cholesterol-diet-guide | Replace → C2 | 1100 px; microtext; old credit. |
+| 3 | `dietary-fats-comparison-pdf.jpg` | rcm-cholesterol-diet-guide | Replace → C3 | 1100 px; old credit; molecule row adds nothing. |
+| 4 | `heart-healthy-filipino-day-pdf.jpg` | rcm-cholesterol-diet-guide | Drop | Merged into C2; serif title, 1100 px. |
+| 5 | `filipino-glycemic-plate-diagram-pdf.jpg` | rcm-diabetic-diet-guide | Replace → D1 | 1100 px; dense side panels; no attribution. |
+| 6 | `filipino-food-gi-master-chart-pdf.jpg` | rcm-diabetic-diet-guide | Replace → D2 | 1100 px; dark green footer band; GI numbers per Filipino food not sourced. |
+| 7 | `filipino-dishes-modify-vs-limit-pdf.jpg` | rcm-diabetic-diet-guide | Replace → D3 | 1100 px; dark footer band; microtext. |
+| 8 | `7-day-diabetic-meal-plan-filipino-pdf.jpg` | rcm-diabetic-diet-guide | Drop | Duplicates the 7-day table already in the text; unreadable at print size; dark footer band. |
+| 9 | `fiber-patient-education-two-types-infographic.webp` | rcm-fiber-food-guide | Replace → FB1 | Web 16:9 art: labels ≈ 5 pt at handout width; no attribution. |
+| 10 | `fiber-patient-education-three-jobs-infographic.webp` | rcm-fiber-food-guide | Drop | Merged into FB1; labels ≈ 5 pt at print width. |
+| 11 | `fiber-patient-education-fiber-vs-vegetables-infographic.webp` | rcm-fiber-food-guide | Replace → FB2 | Web art: small labels in print; no attribution. |
+| 12 | `fiber-patient-education-filipino-food-matrix-infographic.webp` | rcm-fiber-food-guide | Replace → F1 | Dark tiles with white text; wrong values (black beans 15 g and chickpeas 12 g per ½ cup; USDA ≈ 7.5 g and 6 g). |
+| 13 | `gout-what-uric-acid.webp` | rcm-gout-uric-acid-guide | Replace → G1 | Says febuxostat 80 mg is 'preferred in CKD' (ACR 2020: allopurinol first line); dark target bar; old credit. |
+| 14 | `gout-mechanism.webp` | rcm-gout-uric-acid-guide | Drop | Merged into G1; serif title. |
+| 15 | `gout-diet.webp` | rcm-gout-uric-acid-guide | Replace → G2 | Serif title; '2–3 liters daily' conflicts with fluid limits; no attribution. |
+| 16 | `gout-hidden-ua.webp` | rcm-gout-uric-acid-guide | Drop | Merged into G2; '2–3 liters' advice; old attribution. |
+| 17 | `gout-acute-flare.webp` | rcm-gout-uric-acid-guide | Replace → G3 | Serif title; '3 liters daily'; product bottles with drug names. |
+| 18 | `gout-medications.webp` | rcm-gout-uric-acid-guide | Drop | Dropped: dose errors (colchicine 0.5 mg every 8 h; febuxostat 'preferred in CKD and Filipinos'). Doses stay in the text only. |
+| 19 | `gout-kidney-damage.webp` | rcm-gout-uric-acid-guide | Drop | Merged into G1; says febuxostat is preferred and cites KDIGO 2024 for the urate target (both wrong). |
+| 20 | `holiday-kidney-syndrome-party-food.webp` | rcm-holiday-kidney-syndrome-guide | Drop | Merged into H1; web 16:9 art, labels ≈ 5 pt in print; old credit. |
+| 21 | `holiday-kidney-syndrome-fiesta-plate.webp` | rcm-holiday-kidney-syndrome-guide | Replace → H1 | Web 16:9 art: labels ≈ 5 pt in print; old williamriveromd.com credit. |
+| 22 | `holiday-kidney-syndrome-fruit-trap.webp` | rcm-holiday-kidney-syndrome-guide | Replace → H2 | Web art: small labels in print; old credit. |
+| 23 | `holiday-kidney-syndrome-long-gap.webp` | rcm-holiday-kidney-syndrome-guide | Replace → H3 | Web art: small labels in print; old credit. |
+| 24 | `ketoanalogue-transamination-mechanism-visual-aid-hybrid-v2.webp` | rcm-lpd-vlpd-diet-plan-ckd | Replace → K1 | Misspelled 'TRANAMINATION'; navy header bars; unsourced nitrogen numbers. |
+| 25 | `ketoanalogue-filipino-protein-portion-lpd-vlpd-visual-aid-hybrid-v2.webp` | rcm-lpd-vlpd-diet-plan-ckd | Replace → K2 | Tablet ranges conflict with the label (1 tablet per 5 kg a day); navy footer; microtext. |
+| 26 | `meal-prep-fastfood-ckd-overview-infographic.webp` | rcm-meal-prep-fastfood-ckd | Drop | Too dense to read in print; per-stage mg numbers; dark bars. Covered by M1 and the text. |
+| 27 | `meal-prep-fastfood-ckd-plate-method-infographic.webp` | rcm-meal-prep-fastfood-ckd | Replace → M1 | Serif type; per-stage potassium/fluid numbers that Dr. Rivero removed. |
+| 28 | `meal-prep-sunday-batch-cook.webp` | rcm-meal-prep-fastfood-ckd | Keep | Keep (photo, 1024 × 1024): place at 84 mm half column (≈ 310 dpi); container labels stay legible; add attribution via the retouched copy in images/downloads/attr/. |
+| 29 | `meal-prep-cooking-methods.webp` | rcm-meal-prep-fastfood-ckd | Replace → M3 | Body labels ≈ 6 pt at half-column width; no attribution. |
+| 30 | `meal-prep-fastfood-order.webp` | rcm-meal-prep-fastfood-ckd | Replace → M2 | Real restaurant brand and logo in the photo. |
+| 31 | `meal-prep-carinderia-ordering.webp` | rcm-meal-prep-fastfood-ckd | Keep | Keep (photo, 1024 × 1024): place at 84 mm half column; add attribution (attr copy). |
+| 32 | `phosphorus-ckd-overview-infographic.webp` | rcm-phosphorus-food-guide | Replace → P1 | Navy header; doctor portrait and name; uncited '18% more cardiovascular events' banner; microtext. |
+| 33 | `potassium-hyperkalemia-overview.webp` | rcm-potassium-food-guide | Replace → KP1 | 1024 px wide portrait with microtext; navy bars; personal name. |
+| 34 | `sodium-targets.webp` | rcm-sodium-food-guide | Replace → S1 | Serif type; WR logo and old credit. |
+| 35 | `sodium-filipino-foods.webp` | rcm-sodium-food-guide | Replace → S2 | Real product brands (noodles, sardines, sinigang mix); serif; navy footer. |
+| 36 | `sodium-cooking-swaps.webp` | rcm-sodium-food-guide | Drop | Merged into S2; serif fonts. |
+| 37 | `sodium-hidden.webp` | rcm-sodium-food-guide | Drop | Merged into S1; serif fonts. |
+| 38 | `typhoon-signals-prepare.webp` | rcm-typhoon-disaster-preparedness-dialysis | Replace → T1 | Two posters in one; microtext; navy footer. |
+| 39 | `typhoon-gobag-during.webp` | rcm-typhoon-disaster-preparedness-dialysis | Drop | Merged into T1; microtext; typo 'STAY STAFE'. |
+| 40 | `typhoon-missed-dialysis.webp` | rcm-typhoon-disaster-preparedness-dialysis | Replace → T2 | Dark navy background; hour-by-hour timeline that Dr. Rivero removed. |
+| 41 | `typhoon-recovery.webp` | rcm-typhoon-disaster-preparedness-dialysis | Replace → T3 | Navy bars; microtext. |
+| 42 | `ckd-vaccine-seroconversion-decline.webp` | rcm-viral-infections-vaccinations-ckd | Replace → V1 | Unsourced percentages (95/80/65/55/50%); no attribution. |
+| 43 | `live-vs-nonlive-vaccine-ckd-safety.webp` | rcm-viral-infections-vaccinations-ckd | Keep | Keep for now at 174 mm full column (labels ≈ 9 pt at that width; 1672 px ≈ 244 dpi); add attribution. Zostavax is discontinued: replace on the next revision. |
+| 44 | `pre-transplant-vaccination-checklist-ckd.webp` | rcm-viral-infections-vaccinations-ckd | Keep | Keep (photo; its tiny clipboard text is decorative): re-crop to 3:2 and place at 120 mm wide or less; add attribution. |
+| 45 | `influenza-household-cocooning-philippines.webp` | rcm-viral-infections-vaccinations-ckd | Keep | Keep (photo, no text): place at 120 mm wide or less; add attribution. |
+| 46 | `dialysis-coinfection-protocol.webp` | rcm-viral-infections-vaccinations-ckd | Replace → V2 | Typo 'Dedanced'; contradictory HBV+HCV+HIV row; navy footer; old credit. |
 
 ## House-style block (already inside every prompt)
 
@@ -73,7 +73,7 @@ House style (renalcarematters.com): light background only (white #ffffff or off-
 ### C1 · handout-lipid-panel-card
 
 - **FILE NAME:** `images/handouts/handout-lipid-panel-card.png`
-- **Target handout:** `downloads/wgmr-cholesterol-diet-guide.html` (source `docs/handouts/src/wgmr-cholesterol-diet-guide.html`)
+- **Target handout:** `downloads/rcm-cholesterol-diet-guide.html` (source `docs/handouts/src/rcm-cholesterol-diet-guide.html`)
 - **Placement:** Section "Know your numbers", full width, before the lipid table
 - **Replaces:** `lipid-panel-reference-card-pdf.jpg`
 - **Archetype / audience:** Reference card · patients
@@ -95,7 +95,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### C2 · handout-heart-healthy-filipino-swaps
 
 - **FILE NAME:** `images/handouts/handout-heart-healthy-filipino-swaps.png`
-- **Target handout:** `downloads/wgmr-cholesterol-diet-guide.html` (source `docs/handouts/src/wgmr-cholesterol-diet-guide.html`)
+- **Target handout:** `downloads/rcm-cholesterol-diet-guide.html` (source `docs/handouts/src/rcm-cholesterol-diet-guide.html`)
 - **Placement:** Section "Cholesterol in Filipino foods", full width (replaces two old figures)
 - **Replaces:** `filipino-foods-avoid-vs-embrace-pdf.jpg + heart-healthy-filipino-day-pdf.jpg`
 - **Archetype / audience:** Food matrix · patients
@@ -117,7 +117,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### C3 · handout-dietary-fats-compared
 
 - **FILE NAME:** `images/handouts/handout-dietary-fats-compared.png`
-- **Target handout:** `downloads/wgmr-cholesterol-diet-guide.html` (source `docs/handouts/src/wgmr-cholesterol-diet-guide.html`)
+- **Target handout:** `downloads/rcm-cholesterol-diet-guide.html` (source `docs/handouts/src/rcm-cholesterol-diet-guide.html`)
 - **Placement:** Section "Know your fats", full width
 - **Replaces:** `dietary-fats-comparison-pdf.jpg`
 - **Archetype / audience:** Comparison infographic · patients
@@ -139,7 +139,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### D1 · handout-filipino-diabetes-plate
 
 - **FILE NAME:** `images/handouts/handout-filipino-diabetes-plate.png`
-- **Target handout:** `downloads/wgmr-diabetic-diet-guide.html` (source `docs/handouts/src/wgmr-diabetic-diet-guide.html`)
+- **Target handout:** `downloads/rcm-diabetic-diet-guide.html` (source `docs/handouts/src/rcm-diabetic-diet-guide.html`)
 - **Placement:** Section "The Filipino plate", full width
 - **Replaces:** `filipino-glycemic-plate-diagram-pdf.jpg`
 - **Archetype / audience:** Food plate diagram · patients
@@ -161,7 +161,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### D2 · handout-carb-swaps-blood-sugar
 
 - **FILE NAME:** `images/handouts/handout-carb-swaps-blood-sugar.png`
-- **Target handout:** `downloads/wgmr-diabetic-diet-guide.html` (source `docs/handouts/src/wgmr-diabetic-diet-guide.html`)
+- **Target handout:** `downloads/rcm-diabetic-diet-guide.html` (source `docs/handouts/src/rcm-diabetic-diet-guide.html`)
 - **Placement:** Section "Glycemic index", full width (replaces the GI master chart)
 - **Replaces:** `filipino-food-gi-master-chart-pdf.jpg`
 - **Archetype / audience:** Food matrix · patients
@@ -183,7 +183,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### D3 · handout-filipino-dishes-modify-limit
 
 - **FILE NAME:** `images/handouts/handout-filipino-dishes-modify-limit.png`
-- **Target handout:** `downloads/wgmr-diabetic-diet-guide.html` (source `docs/handouts/src/wgmr-diabetic-diet-guide.html`)
+- **Target handout:** `downloads/rcm-diabetic-diet-guide.html` (source `docs/handouts/src/rcm-diabetic-diet-guide.html`)
 - **Placement:** Section "Filipino dishes: modify or limit", full width
 - **Replaces:** `filipino-dishes-modify-vs-limit-pdf.jpg`
 - **Archetype / audience:** Comparison infographic · patients
@@ -205,7 +205,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### F1 · handout-filipino-fiber-foods
 
 - **FILE NAME:** `images/handouts/handout-filipino-fiber-foods.png`
-- **Target handout:** `downloads/wgmr-fiber-food-guide.html` (source `docs/handouts/src/wgmr-fiber-food-guide.html`)
+- **Target handout:** `downloads/rcm-fiber-food-guide.html` (source `docs/handouts/src/rcm-fiber-food-guide.html`)
 - **Placement:** Section "Filipino foods ranked by fiber", full width
 - **Replaces:** `fiber-patient-education-filipino-food-matrix-infographic.webp`
 - **Archetype / audience:** Food matrix · patients
@@ -227,7 +227,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### G1 · handout-gout-uric-acid-cycle
 
 - **FILE NAME:** `images/handouts/handout-gout-uric-acid-cycle.png`
-- **Target handout:** `downloads/wgmr-gout-uric-acid-guide.html` (source `docs/handouts/src/wgmr-gout-uric-acid-guide.html`)
+- **Target handout:** `downloads/rcm-gout-uric-acid-guide.html` (source `docs/handouts/src/rcm-gout-uric-acid-guide.html`)
 - **Placement:** Section "What is uric acid?", full width (replaces three old figures)
 - **Replaces:** `gout-what-uric-acid.webp + gout-mechanism.webp + gout-kidney-damage.webp`
 - **Archetype / audience:** Circular workflow · patients
@@ -249,7 +249,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### G2 · handout-gout-food-guide
 
 - **FILE NAME:** `images/handouts/handout-gout-food-guide.png`
-- **Target handout:** `downloads/wgmr-gout-uric-acid-guide.html` (source `docs/handouts/src/wgmr-gout-uric-acid-guide.html`)
+- **Target handout:** `downloads/rcm-gout-uric-acid-guide.html` (source `docs/handouts/src/rcm-gout-uric-acid-guide.html`)
 - **Placement:** Section "Filipino foods — purine and uric acid", full width (replaces two old figures)
 - **Replaces:** `gout-diet.webp + gout-hidden-ua.webp`
 - **Archetype / audience:** Food matrix · patients
@@ -271,7 +271,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### G3 · handout-gout-flare-steps
 
 - **FILE NAME:** `images/handouts/handout-gout-flare-steps.png`
-- **Target handout:** `downloads/wgmr-gout-uric-acid-guide.html` (source `docs/handouts/src/wgmr-gout-uric-acid-guide.html`)
+- **Target handout:** `downloads/rcm-gout-uric-acid-guide.html` (source `docs/handouts/src/rcm-gout-uric-acid-guide.html`)
 - **Placement:** Section "Acute gout flare", full width
 - **Replaces:** `gout-acute-flare.webp`
 - **Archetype / audience:** Step-by-step infographic · patients
@@ -293,7 +293,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### K1 · handout-ketoanalogue-mechanism
 
 - **FILE NAME:** `images/handouts/handout-ketoanalogue-mechanism.png`
-- **Target handout:** `downloads/wgmr-lpd-vlpd-diet-plan-ckd.html` (source `docs/handouts/src/wgmr-lpd-vlpd-diet-plan-ckd.html`)
+- **Target handout:** `downloads/rcm-lpd-vlpd-diet-plan-ckd.html` (source `docs/handouts/src/rcm-lpd-vlpd-diet-plan-ckd.html`)
 - **Placement:** Section "How ketoanalogues work", full width
 - **Replaces:** `ketoanalogue-transamination-mechanism-visual-aid-hybrid-v2.webp`
 - **Archetype / audience:** Mechanism figure · patients and clinicians
@@ -315,7 +315,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### K2 · handout-lpd-vlpd-protein-portions
 
 - **FILE NAME:** `images/handouts/handout-lpd-vlpd-protein-portions.png`
-- **Target handout:** `downloads/wgmr-lpd-vlpd-diet-plan-ckd.html` (source `docs/handouts/src/wgmr-lpd-vlpd-diet-plan-ckd.html`)
+- **Target handout:** `downloads/rcm-lpd-vlpd-diet-plan-ckd.html` (source `docs/handouts/src/rcm-lpd-vlpd-diet-plan-ckd.html`)
 - **Placement:** Section "Filipino protein portions", full width
 - **Replaces:** `ketoanalogue-filipino-protein-portion-lpd-vlpd-visual-aid-hybrid-v2.webp`
 - **Archetype / audience:** Food matrix · patients
@@ -337,7 +337,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### M1 · handout-ckd-plate-by-stage
 
 - **FILE NAME:** `images/handouts/handout-ckd-plate-by-stage.png`
-- **Target handout:** `downloads/wgmr-meal-prep-fastfood-ckd.html` (source `docs/handouts/src/wgmr-meal-prep-fastfood-ckd.html`)
+- **Target handout:** `downloads/rcm-meal-prep-fastfood-ckd.html` (source `docs/handouts/src/rcm-meal-prep-fastfood-ckd.html`)
 - **Placement:** Section "The CKD plate", full width
 - **Replaces:** `meal-prep-fastfood-ckd-plate-method-infographic.webp`
 - **Archetype / audience:** Food plate diagram · patients
@@ -359,7 +359,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### M2 · handout-fastfood-order-ckd
 
 - **FILE NAME:** `images/handouts/handout-fastfood-order-ckd.png`
-- **Target handout:** `downloads/wgmr-meal-prep-fastfood-ckd.html` (source `docs/handouts/src/wgmr-meal-prep-fastfood-ckd.html`)
+- **Target handout:** `downloads/rcm-meal-prep-fastfood-ckd.html` (source `docs/handouts/src/rcm-meal-prep-fastfood-ckd.html`)
 - **Placement:** Section "Fast food and carinderia ordering", half width
 - **Replaces:** `meal-prep-fastfood-order.webp`
 - **Archetype / audience:** Photorealistic editorial · patients
@@ -381,7 +381,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### P1 · handout-phosphorus-overview
 
 - **FILE NAME:** `images/handouts/handout-phosphorus-overview.png`
-- **Target handout:** `downloads/wgmr-phosphorus-food-guide.html` (source `docs/handouts/src/wgmr-phosphorus-food-guide.html`)
+- **Target handout:** `downloads/rcm-phosphorus-food-guide.html` (source `docs/handouts/src/rcm-phosphorus-food-guide.html`)
 - **Placement:** Opening section, full width
 - **Replaces:** `phosphorus-ckd-overview-infographic.webp`
 - **Archetype / audience:** Multi-panel infographic · patients
@@ -403,7 +403,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### KP1 · handout-potassium-lower-higher-foods
 
 - **FILE NAME:** `images/handouts/handout-potassium-lower-higher-foods.png`
-- **Target handout:** `downloads/wgmr-potassium-food-guide.html` (source `docs/handouts/src/wgmr-potassium-food-guide.html`)
+- **Target handout:** `downloads/rcm-potassium-food-guide.html` (source `docs/handouts/src/rcm-potassium-food-guide.html`)
 - **Placement:** Opening section, full width (replaces the potassium overview)
 - **Replaces:** `potassium-hyperkalemia-overview.webp`
 - **Archetype / audience:** Food matrix · patients
@@ -425,7 +425,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### S1 · handout-sodium-day-and-hidden
 
 - **FILE NAME:** `images/handouts/handout-sodium-day-and-hidden.png`
-- **Target handout:** `downloads/wgmr-sodium-food-guide.html` (source `docs/handouts/src/wgmr-sodium-food-guide.html`)
+- **Target handout:** `downloads/rcm-sodium-food-guide.html` (source `docs/handouts/src/rcm-sodium-food-guide.html`)
 - **Placement:** Opening section, full width (replaces two old figures)
 - **Replaces:** `sodium-targets.webp + sodium-hidden.webp`
 - **Archetype / audience:** Comparison infographic · patients
@@ -447,7 +447,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### S2 · handout-sodium-filipino-swaps
 
 - **FILE NAME:** `images/handouts/handout-sodium-filipino-swaps.png`
-- **Target handout:** `downloads/wgmr-sodium-food-guide.html` (source `docs/handouts/src/wgmr-sodium-food-guide.html`)
+- **Target handout:** `downloads/rcm-sodium-food-guide.html` (source `docs/handouts/src/rcm-sodium-food-guide.html`)
 - **Placement:** Section "Smart cooking swaps", full width (replaces two old figures)
 - **Replaces:** `sodium-filipino-foods.webp + sodium-cooking-swaps.webp`
 - **Archetype / audience:** Food matrix · patients
@@ -469,7 +469,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### T1 · handout-typhoon-dialysis-go-bag
 
 - **FILE NAME:** `images/handouts/handout-typhoon-dialysis-go-bag.png`
-- **Target handout:** `downloads/wgmr-typhoon-disaster-preparedness-dialysis.html` (source `docs/handouts/src/wgmr-typhoon-disaster-preparedness-dialysis.html`)
+- **Target handout:** `downloads/rcm-typhoon-disaster-preparedness-dialysis.html` (source `docs/handouts/src/rcm-typhoon-disaster-preparedness-dialysis.html`)
 - **Placement:** Section "Dialysis go-bag", full width (replaces two old figures)
 - **Replaces:** `typhoon-signals-prepare.webp + typhoon-gobag-during.webp`
 - **Archetype / audience:** Photorealistic flat-lay · patients
@@ -491,7 +491,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### T2 · handout-missed-dialysis-plan
 
 - **FILE NAME:** `images/handouts/handout-missed-dialysis-plan.png`
-- **Target handout:** `downloads/wgmr-typhoon-disaster-preparedness-dialysis.html` (source `docs/handouts/src/wgmr-typhoon-disaster-preparedness-dialysis.html`)
+- **Target handout:** `downloads/rcm-typhoon-disaster-preparedness-dialysis.html` (source `docs/handouts/src/rcm-typhoon-disaster-preparedness-dialysis.html`)
 - **Placement:** Section "If you miss a session", full width
 - **Replaces:** `typhoon-missed-dialysis.webp`
 - **Archetype / audience:** Clinical algorithm · patients
@@ -513,7 +513,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### T3 · handout-after-typhoon-dialysis
 
 - **FILE NAME:** `images/handouts/handout-after-typhoon-dialysis.png`
-- **Target handout:** `downloads/wgmr-typhoon-disaster-preparedness-dialysis.html` (source `docs/handouts/src/wgmr-typhoon-disaster-preparedness-dialysis.html`)
+- **Target handout:** `downloads/rcm-typhoon-disaster-preparedness-dialysis.html` (source `docs/handouts/src/rcm-typhoon-disaster-preparedness-dialysis.html`)
 - **Placement:** Section "After the typhoon", full width
 - **Replaces:** `typhoon-recovery.webp`
 - **Archetype / audience:** Step-by-step infographic · patients
@@ -535,7 +535,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### V1 · handout-vaccines-work-better-early
 
 - **FILE NAME:** `images/handouts/handout-vaccines-work-better-early.png`
-- **Target handout:** `downloads/wgmr-viral-infections-vaccinations-ckd.html` (source `docs/handouts/src/wgmr-viral-infections-vaccinations-ckd.html`)
+- **Target handout:** `downloads/rcm-viral-infections-vaccinations-ckd.html` (source `docs/handouts/src/rcm-viral-infections-vaccinations-ckd.html`)
 - **Placement:** Opening section, half width
 - **Replaces:** `ckd-vaccine-seroconversion-decline.webp`
 - **Archetype / audience:** Simple concept figure · patients
@@ -557,7 +557,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### V2 · handout-dialysis-bloodborne-isolation
 
 - **FILE NAME:** `images/handouts/handout-dialysis-bloodborne-isolation.png`
-- **Target handout:** `downloads/wgmr-viral-infections-vaccinations-ckd.html` (source `docs/handouts/src/wgmr-viral-infections-vaccinations-ckd.html`)
+- **Target handout:** `downloads/rcm-viral-infections-vaccinations-ckd.html` (source `docs/handouts/src/rcm-viral-infections-vaccinations-ckd.html`)
 - **Placement:** Section "Key viral infections in CKD", clinician box
 - **Replaces:** `dialysis-coinfection-protocol.webp`
 - **Archetype / audience:** Clinician reference card · dialysis staff
@@ -579,7 +579,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### FB1 · handout-fiber-two-types
 
 - **FILE NAME:** `images/handouts/handout-fiber-two-types.png`
-- **Target handout:** `downloads/wgmr-fiber-food-guide.html` (source `docs/handouts/src/wgmr-fiber-food-guide.html`)
+- **Target handout:** `downloads/rcm-fiber-food-guide.html` (source `docs/handouts/src/rcm-fiber-food-guide.html`)
 - **Placement:** Section "Two types of fiber", full column (replaces two old figures)
 - **Replaces:** `fiber-patient-education-two-types-infographic.webp + fiber-patient-education-three-jobs-infographic.webp`
 - **Archetype / audience:** Comparison infographic · patients
@@ -601,7 +601,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### FB2 · handout-fiber-salad-vs-beans
 
 - **FILE NAME:** `images/handouts/handout-fiber-salad-vs-beans.png`
-- **Target handout:** `downloads/wgmr-fiber-food-guide.html` (source `docs/handouts/src/wgmr-fiber-food-guide.html`)
+- **Target handout:** `downloads/rcm-fiber-food-guide.html` (source `docs/handouts/src/rcm-fiber-food-guide.html`)
 - **Placement:** Section "Fiber foods", full column
 - **Replaces:** `fiber-patient-education-fiber-vs-vegetables-infographic.webp`
 - **Archetype / audience:** Comparison infographic · patients
@@ -623,7 +623,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### H1 · handout-holiday-fiesta-plate
 
 - **FILE NAME:** `images/handouts/handout-holiday-fiesta-plate.png`
-- **Target handout:** `downloads/wgmr-holiday-kidney-syndrome-guide.html` (source `docs/handouts/src/wgmr-holiday-kidney-syndrome-guide.html`)
+- **Target handout:** `downloads/rcm-holiday-kidney-syndrome-guide.html` (source `docs/handouts/src/rcm-holiday-kidney-syndrome-guide.html`)
 - **Placement:** Section "The CKD fiesta plate", full column (replaces two old figures)
 - **Replaces:** `holiday-kidney-syndrome-party-food.webp + holiday-kidney-syndrome-fiesta-plate.webp`
 - **Archetype / audience:** Food plate diagram · patients
@@ -645,7 +645,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### H2 · handout-holiday-fruit-trap
 
 - **FILE NAME:** `images/handouts/handout-holiday-fruit-trap.png`
-- **Target handout:** `downloads/wgmr-holiday-kidney-syndrome-guide.html` (source `docs/handouts/src/wgmr-holiday-kidney-syndrome-guide.html`)
+- **Target handout:** `downloads/rcm-holiday-kidney-syndrome-guide.html` (source `docs/handouts/src/rcm-holiday-kidney-syndrome-guide.html`)
 - **Placement:** Section "The fruit trap", half column
 - **Replaces:** `holiday-kidney-syndrome-fruit-trap.webp`
 - **Archetype / audience:** Food matrix · patients
@@ -667,7 +667,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### H3 · handout-holiday-long-gap
 
 - **FILE NAME:** `images/handouts/handout-holiday-long-gap.png`
-- **Target handout:** `downloads/wgmr-holiday-kidney-syndrome-guide.html` (source `docs/handouts/src/wgmr-holiday-kidney-syndrome-guide.html`)
+- **Target handout:** `downloads/rcm-holiday-kidney-syndrome-guide.html` (source `docs/handouts/src/rcm-holiday-kidney-syndrome-guide.html`)
 - **Placement:** Section "Long holiday dialysis gap", full column
 - **Replaces:** `holiday-kidney-syndrome-long-gap.webp`
 - **Archetype / audience:** Photorealistic editorial with labels · patients
@@ -689,7 +689,7 @@ Avoid: dark or navy backgrounds and bars, serif fonts, cartoon or clip-art style
 ### M3 · handout-ckd-cooking-methods
 
 - **FILE NAME:** `images/handouts/handout-ckd-cooking-methods.png`
-- **Target handout:** `downloads/wgmr-meal-prep-fastfood-ckd.html` (source `docs/handouts/src/wgmr-meal-prep-fastfood-ckd.html`)
+- **Target handout:** `downloads/rcm-meal-prep-fastfood-ckd.html` (source `docs/handouts/src/rcm-meal-prep-fastfood-ckd.html`)
 - **Placement:** Section "CKD-safe cooking methods", half column
 - **Replaces:** `meal-prep-cooking-methods.webp`
 - **Archetype / audience:** Comparison infographic · patients

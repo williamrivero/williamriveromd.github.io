@@ -37,7 +37,7 @@ import content as CT  # noqa: E402
 import refs_b  # noqa: E402
 from refs import doi, url  # noqa: E402
 
-VB = 'wgmr-vitamin-b-kidney-disease'
+VB = 'rcm-vitamin-b-kidney-disease'
 
 R = {
  'KDOQI20': 'Ikizler, T. A., Burrowes, J. D., Byham-Gray, L. D., Campbell, K. L., Carrero, J.-J., Chan, W., Fouque, D., Friedman, A. N., Ghaddar, S., Goldstein-Fuchs, D. J., Kaysen, G. A., Kopple, J. D., Teta, D., Yee-Moon Wang, A., &amp; Cuppari, L. (2020). KDOQI clinical practice guideline for nutrition in CKD: 2020 update. <em>American Journal of Kidney Diseases</em>, <em>76</em>(3 Suppl 1), S1–S107. ' + doi('10.1053/j.ajkd.2020.05.006'),
@@ -68,7 +68,7 @@ def builder():
              more_guides=[('guides/anemia-management', 'Anemia in kidney disease'), ('guides/eating-on-dialysis', 'Eating well on dialysis'),
                           ('guides/filipino-diabetic-diet', 'Filipino diabetic diet (metformin and B12)'), ('guides/tuberculosis-kidney-disease', 'Tuberculosis and the kidney (B6 with isoniazid)'),
                           ('guides/ckd-and-pregnancy', 'Pregnancy and CKD (folic acid)'), ('guides/herbal-nephropathy', 'Herbs and supplements that harm kidneys'),
-                          ('downloads/wgmr-medication-list-wallet-card', 'Medication list and wallet card')],
+                          ('downloads/rcm-medication-list-wallet-card', 'Medication list and wallet card')],
              tools=[('drugs/vitamin-b-complex', 'Drug Index: vitamin B-complex'), ('drugs/folic-acid', 'Drug Index: folic acid'),
                     ('drugs/cyanocobalamin', 'Drug Index: vitamin B12'), ('drugs/pyridoxine', 'Drug Index: vitamin B6'),
                     ('guides/lab-interpreter-guide', 'Lab Interpreter')],
@@ -79,8 +79,8 @@ def builder():
              stats=[('Daily', 'renal B-complex with vitamin C for most people on dialysis'), ('Test', 'vitamin B12 on long-term metformin'),
                     ('0', 'heart or kidney benefit from high-dose B vitamins in 3 large trials')])
 
-    if exists('downloads/wgmr-vitamin-d-kidney-disease'):  # sibling handout (vitamin D thread, Dec 8 2026)
-        m['more_guides'].insert(0, ('downloads/wgmr-vitamin-d-kidney-disease', 'Vitamin D handout'))
+    if exists('downloads/rcm-vitamin-d-kidney-disease'):  # sibling handout (vitamin D thread, Dec 8 2026)
+        m['more_guides'].insert(0, ('downloads/rcm-vitamin-d-kidney-disease', 'Vitamin D handout'))
 
     what = ('<table class="nh-tbl"><tr><th style="width:36mm">Vitamin</th><th>What it does</th><th style="width:52mm">Filipino food sources*</th></tr>'
             '<tr><td class="lbl">B1 (thiamine)</td><td>Turns food into energy for the brain, heart and nerves.</td><td>Pork, eggs, monggo</td></tr>'

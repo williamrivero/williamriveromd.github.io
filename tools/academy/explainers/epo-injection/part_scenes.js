@@ -1,5 +1,5 @@
 /* ---------- "How to inject your EPO at home" (Dec 1 2026, Dr. Rivero). Female guide, Lessac voice.
-   Every step follows downloads/wgmr-epo-home-injection.html and the labels it cites. Generic devices only; no dose,
+   Every step follows downloads/rcm-epo-home-injection.html and the labels it cites. Generic devices only; no dose,
    no blood pressure number (the patient's own number comes from the team). ---------- */
 var scenes = [
 

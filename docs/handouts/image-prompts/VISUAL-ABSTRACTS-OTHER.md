@@ -17,8 +17,8 @@ Layout of every visual abstract (one-glance summary): (1) title bar; (2) one-lin
 
 ## 1. Your Lab Result Changed: What To Do Next
 
-FILE NAME: images/handouts/va-wgmr-lab-to-action-guide.png
-HANDOUT / PLACEMENT: `wgmr-lab-to-action-guide` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-lab-to-action-guide.png
+HANDOUT / PLACEMENT: `rcm-lab-to-action-guide` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -44,8 +44,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 2. Move Right, Kidneys Right
 
-FILE NAME: images/handouts/va-wgmr-physical-activity-guide.png
-HANDOUT / PLACEMENT: `wgmr-physical-activity-guide` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-physical-activity-guide.png
+HANDOUT / PLACEMENT: `rcm-physical-activity-guide` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -69,8 +69,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 3. Typhoon Ready on Dialysis
 
-FILE NAME: images/handouts/va-wgmr-typhoon-disaster-preparedness-dialysis.png
-HANDOUT / PLACEMENT: `wgmr-typhoon-disaster-preparedness-dialysis` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-typhoon-disaster-preparedness-dialysis.png
+HANDOUT / PLACEMENT: `rcm-typhoon-disaster-preparedness-dialysis` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -94,8 +94,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 4. Vaccines Protect Kidney Patients
 
-FILE NAME: images/handouts/va-wgmr-viral-infections-vaccinations-ckd.png
-HANDOUT / PLACEMENT: `wgmr-viral-infections-vaccinations-ckd` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-viral-infections-vaccinations-ckd.png
+HANDOUT / PLACEMENT: `rcm-viral-infections-vaccinations-ckd` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -194,8 +194,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 8. Unit Vaccination Tracker
 
-FILE NAME: images/handouts/va-wgmr-dialysis-vaccination-tracker.png
-HANDOUT / PLACEMENT: `wgmr-dialysis-vaccination-tracker` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-dialysis-vaccination-tracker.png
+HANDOUT / PLACEMENT: `rcm-dialysis-vaccination-tracker` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -219,8 +219,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 9. Listening to Our Patients
 
-FILE NAME: images/handouts/va-wgmr-ich-cahps-patient-experience-survey.png
-HANDOUT / PLACEMENT: `wgmr-ich-cahps-patient-experience-survey` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-ich-cahps-patient-experience-survey.png
+HANDOUT / PLACEMENT: `rcm-ich-cahps-patient-experience-survey` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -244,8 +244,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 10. Monthly QAPI Data Pack
 
-FILE NAME: images/handouts/va-wgmr-qapi-data-pack-workbook.png
-HANDOUT / PLACEMENT: `wgmr-qapi-data-pack-workbook` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-qapi-data-pack-workbook.png
+HANDOUT / PLACEMENT: `rcm-qapi-data-pack-workbook` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -270,8 +270,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 11. Every Complaint Counts
 
-FILE NAME: images/handouts/va-wgmr-qapi-grievance-complaint-log.png
-HANDOUT / PLACEMENT: `wgmr-qapi-grievance-complaint-log` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-qapi-grievance-complaint-log.png
+HANDOUT / PLACEMENT: `rcm-qapi-grievance-complaint-log` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -295,8 +295,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 12. Two Numbers That Tell Your Kidney Story
 
-FILE NAME: images/handouts/va-wgmr-know-your-ckd-stage.png
-HANDOUT / PLACEMENT: `wgmr-know-your-ckd-stage` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-know-your-ckd-stage.png
+HANDOUT / PLACEMENT: `rcm-know-your-ckd-stage` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -320,8 +320,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 13. Sick-Day Rules for Your Medicines
 
-FILE NAME: images/handouts/va-wgmr-sick-day-medicine-card.png
-HANDOUT / PLACEMENT: `wgmr-sick-day-medicine-card` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-sick-day-medicine-card.png
+HANDOUT / PLACEMENT: `rcm-sick-day-medicine-card` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -348,8 +348,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 14. When to Get Emergency Help
 
-FILE NAME: images/handouts/va-wgmr-emergency-red-flag-card.png
-HANDOUT / PLACEMENT: `wgmr-emergency-red-flag-card` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-emergency-red-flag-card.png
+HANDOUT / PLACEMENT: `rcm-emergency-red-flag-card` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -376,8 +376,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 15. One List for Every Doctor
 
-FILE NAME: images/handouts/va-wgmr-medication-list-wallet-card.png
-HANDOUT / PLACEMENT: `wgmr-medication-list-wallet-card` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-medication-list-wallet-card.png
+HANDOUT / PLACEMENT: `rcm-medication-list-wallet-card` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -402,8 +402,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 16. Your Fluid and Weight Log
 
-FILE NAME: images/handouts/va-wgmr-fluid-weight-log-dialysis.png
-HANDOUT / PLACEMENT: `wgmr-fluid-weight-log-dialysis` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-fluid-weight-log-dialysis.png
+HANDOUT / PLACEMENT: `rcm-fluid-weight-log-dialysis` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -427,8 +427,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 17. Your Access Is Your Lifeline
 
-FILE NAME: images/handouts/va-wgmr-av-fistula-graft-self-care.png
-HANDOUT / PLACEMENT: `wgmr-av-fistula-graft-self-care` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-av-fistula-graft-self-care.png
+HANDOUT / PLACEMENT: `rcm-av-fistula-graft-self-care` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -452,8 +452,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 18. PD: Clean Hands, Clear Bags
 
-FILE NAME: images/handouts/va-wgmr-pd-exchange-exit-site-log.png
-HANDOUT / PLACEMENT: `wgmr-pd-exchange-exit-site-log` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-pd-exchange-exit-site-log.png
+HANDOUT / PLACEMENT: `rcm-pd-exchange-exit-site-log` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -477,8 +477,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 19. Home Blood Pressure the Right Way
 
-FILE NAME: images/handouts/va-wgmr-home-bp-weight-log.png
-HANDOUT / PLACEMENT: `wgmr-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-home-bp-weight-log.png
+HANDOUT / PLACEMENT: `rcm-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -502,8 +502,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 20. Kidney Alert: Contrast Dye and NSAIDs
 
-FILE NAME: images/handouts/va-wgmr-contrast-nsaid-alert-card.png
-HANDOUT / PLACEMENT: `wgmr-contrast-nsaid-alert-card` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-contrast-nsaid-alert-card.png
+HANDOUT / PLACEMENT: `rcm-contrast-nsaid-alert-card` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -527,8 +527,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 21. Travel on Dialysis
 
-FILE NAME: images/handouts/va-wgmr-travel-transient-dialysis-checklist.png
-HANDOUT / PLACEMENT: `wgmr-travel-transient-dialysis-checklist` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-travel-transient-dialysis-checklist.png
+HANDOUT / PLACEMENT: `rcm-travel-transient-dialysis-checklist` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -552,8 +552,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 22. PhilHealth for Dialysis and Transplant
 
-FILE NAME: images/handouts/va-wgmr-philhealth-dialysis-transplant-benefits.png
-HANDOUT / PLACEMENT: `wgmr-philhealth-dialysis-transplant-benefits` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-philhealth-dialysis-transplant-benefits.png
+HANDOUT / PLACEMENT: `rcm-philhealth-dialysis-transplant-benefits` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -577,8 +577,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 23. Getting Ready for a Kidney Transplant
 
-FILE NAME: images/handouts/va-wgmr-pre-transplant-workup-checklist.png
-HANDOUT / PLACEMENT: `wgmr-pre-transplant-workup-checklist` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-pre-transplant-workup-checklist.png
+HANDOUT / PLACEMENT: `rcm-pre-transplant-workup-checklist` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -603,8 +603,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 24. Pregnancy and Kidney Disease: Plan Ahead
 
-FILE NAME: images/handouts/va-wgmr-pregnancy-and-ckd.png
-HANDOUT / PLACEMENT: `wgmr-pregnancy-and-ckd` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-pregnancy-and-ckd.png
+HANDOUT / PLACEMENT: `rcm-pregnancy-and-ckd` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -628,8 +628,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 25. Natural Does Not Always Mean Safe
 
-FILE NAME: images/handouts/va-wgmr-herbal-supplement-safety-card.png
-HANDOUT / PLACEMENT: `wgmr-herbal-supplement-safety-card` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/va-rcm-herbal-supplement-safety-card.png
+HANDOUT / PLACEMENT: `rcm-herbal-supplement-safety-card` (placed full column width, 174 mm: engine handouts as a figure block right after the contents box on page 1 (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Visual abstract (one-glance summary panel)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -653,8 +653,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 26. How to Fill In Your Fluid and Weight Log
 
-FILE NAME: images/handouts/howto-wgmr-fluid-weight-log-dialysis.png
-HANDOUT / PLACEMENT: `wgmr-fluid-weight-log-dialysis` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/howto-rcm-fluid-weight-log-dialysis.png
+HANDOUT / PLACEMENT: `rcm-fluid-weight-log-dialysis` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: How-to figure (filling in the log, tracker, form or checklist)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -678,8 +678,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 27. How to Fill In Your PD Log
 
-FILE NAME: images/handouts/howto-wgmr-pd-exchange-exit-site-log.png
-HANDOUT / PLACEMENT: `wgmr-pd-exchange-exit-site-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/howto-rcm-pd-exchange-exit-site-log.png
+HANDOUT / PLACEMENT: `rcm-pd-exchange-exit-site-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: How-to figure (filling in the log, tracker, form or checklist)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -703,8 +703,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 28. How to Fill In Your Blood Pressure Log
 
-FILE NAME: images/handouts/howto-wgmr-home-bp-weight-log.png
-HANDOUT / PLACEMENT: `wgmr-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/howto-rcm-home-bp-weight-log.png
+HANDOUT / PLACEMENT: `rcm-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: How-to figure (filling in the log, tracker, form or checklist)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -728,8 +728,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 29. How to Fill In Your Medication List
 
-FILE NAME: images/handouts/howto-wgmr-medication-list-wallet-card.png
-HANDOUT / PLACEMENT: `wgmr-medication-list-wallet-card` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/howto-rcm-medication-list-wallet-card.png
+HANDOUT / PLACEMENT: `rcm-medication-list-wallet-card` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: How-to figure (filling in the log, tracker, form or checklist)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -753,8 +753,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 30. How to Use Your Travel Checklist
 
-FILE NAME: images/handouts/howto-wgmr-travel-transient-dialysis-checklist.png
-HANDOUT / PLACEMENT: `wgmr-travel-transient-dialysis-checklist` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/howto-rcm-travel-transient-dialysis-checklist.png
+HANDOUT / PLACEMENT: `rcm-travel-transient-dialysis-checklist` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: How-to figure (filling in the log, tracker, form or checklist)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -778,8 +778,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 31. How to Use Your Pre-Transplant Checklist
 
-FILE NAME: images/handouts/howto-wgmr-pre-transplant-workup-checklist.png
-HANDOUT / PLACEMENT: `wgmr-pre-transplant-workup-checklist` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/howto-rcm-pre-transplant-workup-checklist.png
+HANDOUT / PLACEMENT: `rcm-pre-transplant-workup-checklist` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: How-to figure (filling in the log, tracker, form or checklist)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -828,8 +828,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 33. How to Use the Vaccination Tracker
 
-FILE NAME: images/handouts/howto-wgmr-dialysis-vaccination-tracker.png
-HANDOUT / PLACEMENT: `wgmr-dialysis-vaccination-tracker` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/howto-rcm-dialysis-vaccination-tracker.png
+HANDOUT / PLACEMENT: `rcm-dialysis-vaccination-tracker` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: How-to figure (filling in the log, tracker, form or checklist)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -853,8 +853,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 34. How to Run the Patient Experience Survey
 
-FILE NAME: images/handouts/howto-wgmr-ich-cahps-patient-experience-survey.png
-HANDOUT / PLACEMENT: `wgmr-ich-cahps-patient-experience-survey` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/howto-rcm-ich-cahps-patient-experience-survey.png
+HANDOUT / PLACEMENT: `rcm-ich-cahps-patient-experience-survey` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: How-to figure (filling in the log, tracker, form or checklist)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -878,8 +878,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 35. How to Fill In the Monthly Data Pack
 
-FILE NAME: images/handouts/howto-wgmr-qapi-data-pack-workbook.png
-HANDOUT / PLACEMENT: `wgmr-qapi-data-pack-workbook` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/howto-rcm-qapi-data-pack-workbook.png
+HANDOUT / PLACEMENT: `rcm-qapi-data-pack-workbook` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: How-to figure (filling in the log, tracker, form or checklist)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -903,8 +903,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 36. How to Use the Grievance Log
 
-FILE NAME: images/handouts/howto-wgmr-qapi-grievance-complaint-log.png
-HANDOUT / PLACEMENT: `wgmr-qapi-grievance-complaint-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+FILE NAME: images/handouts/howto-rcm-qapi-grievance-complaint-log.png
+HANDOUT / PLACEMENT: `rcm-qapi-grievance-complaint-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: How-to figure (filling in the log, tracker, form or checklist)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -929,7 +929,7 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 ## 37. Taking Your Blood Pressure the Right Way
 
 FILE NAME: images/handouts/bp-posture-home-measurement.png
-HANDOUT / PLACEMENT: `wgmr-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+HANDOUT / PLACEMENT: `rcm-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Patient-education figure (blood pressure)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -948,7 +948,7 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 ## 38. Which Blood Pressure Monitor?
 
 FILE NAME: images/handouts/bp-device-comparison.png
-HANDOUT / PLACEMENT: `wgmr-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+HANDOUT / PLACEMENT: `rcm-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Patient-education figure (blood pressure)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -967,7 +967,7 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 ## 39. Is My Home Monitor Accurate?
 
 FILE NAME: images/handouts/bp-device-check-steps.png
-HANDOUT / PLACEMENT: `wgmr-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+HANDOUT / PLACEMENT: `rcm-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Patient-education figure (blood pressure)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048
@@ -986,7 +986,7 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 ## 40. Your Blood Pressure Category
 
 FILE NAME: images/handouts/bp-categories.png
-HANDOUT / PLACEMENT: `wgmr-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
+HANDOUT / PLACEMENT: `rcm-home-bp-weight-log` (placed full column width, 174 mm: engine handouts as a figure block after the visual abstract (the flow engine repaginates); new handouts on their own figure page right after page 1, 174 mm wide)
 IMAGE TYPE: Patient-education figure (blood pressure)
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024; deliver a 2× upscale, 3072 × 2048

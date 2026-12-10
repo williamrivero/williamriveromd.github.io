@@ -57,7 +57,7 @@ def anemia():
 # ---------------------------------------------------------------- sodium (decision 2)
 @edit
 def sodium():
-    n = 'wgmr-sodium-food-guide'
+    n = 'rcm-sodium-food-guide'
     s = load(n)
     s = s.replace('"80%",\n   "Filipinos Exceed Limit"', '"~300 mL",\n   "Water held by each extra 1 g of sodium"')
     save(n, s)
@@ -87,7 +87,7 @@ K_CALL = ('<div class="fl-call info"><div class="ct">Your potassium limit is set
  '</tbody></table>')
 @edit
 def potassium():
-    n = 'wgmr-potassium-food-guide'
+    n = 'rcm-potassium-food-guide'
     replace_block(n, 'Usual Dietary K+ Range*', K_TABLE)
     replace_block(n, '*These are ranges dietitians commonly use', K_CALL)
     E(n, 'Well within 1,500–2,000 mg limit for CKD 4–5', 'A low-potassium day for when your team asks you to limit potassium')
@@ -99,7 +99,7 @@ def potassium():
 PTH_NOND = 'Best level not known; a rising or high PTH is checked for high phosphate, low calcium or low vitamin D'
 @edit
 def phosphorus():
-    n = 'wgmr-phosphorus-food-guide'
+    n = 'rcm-phosphorus-food-guide'
     E(n, '<td>Watch the trend; treat if rising</td>', f'<td>{PTH_NOND}</td>', count=2)
     E(n, "<td>About 2–9× the lab&#x27;s upper limit (~150–600 pg/mL)</td>",
       "<td>Dialysis: about 2–9 times the lab&#x27;s upper normal limit. Not on dialysis: as for stage 3–4</td>")
@@ -127,7 +127,7 @@ COLCH_CARD = ('<div class="fl-call mid"><div class="ct">⚠ Colchicine in CKD (U
  'Your doctor sets your dose.</p></div>')
 @edit
 def gout():
-    n = 'wgmr-gout-uric-acid-guide'
+    n = 'rcm-gout-uric-acid-guide'
     E(n, 'In CKD, start low (50 mg/day), titrate slowly, and check creatinine every 4–6 weeks during titration.',
       'Your doctor starts allopurinol low (100 mg a day or less, lower in advanced CKD) and raises it step by step until uric acid reaches the target.')
     E(n, 'If colchicine: 1 mg at first sign of flare, then 0.5 mg after 1 hour (low-dose protocol). Dose-reduce in CKD (see table below).',
@@ -157,7 +157,7 @@ def gout():
 # ---------------------------------------------------------------- fiber (decision 5 + corrected values)
 @edit
 def fiber():
-    n = 'wgmr-fiber-food-guide'
+    n = 'rcm-fiber-food-guide'
     R(n, r'(<td>Black beans \(itim na beans, boiled\)</td><td>½ cup cooked</td><td[^>]*>)15 g', r'\g<1>7.5 g')
     R(n, r'(<td>Garbanzos / chickpeas \(boiled\)</td><td>½ cup cooked</td><td[^>]*>)12 g', r'\g<1>6 g')
     E(n, 'Whole prunes and psyllium husk contain both types in useful proportions.',
@@ -173,7 +173,7 @@ KETO_REF = ('Fresenius Kabi. (n.d.). <em>Ketosteril</em> [Product information]. 
  '<a href="https://www.fresenius-kabi.com/hk/products/oral-amino---keto-acids/ketosteril">https://www.fresenius-kabi.com/hk/products/oral-amino---keto-acids/ketosteril</a>')
 @edit
 def lpd():
-    n = 'wgmr-lpd-vlpd-diet-plan-ckd'
+    n = 'rcm-lpd-vlpd-diet-plan-ckd'
     s = load(n)
     s = s.replace('"0.6 g/kg",\n   "LPD Protein Target"', '"0.55–0.6 g/kg",\n   "LPD protein (KDOQI 2020)"')
     s = s.replace('"0.3 g/kg",\n   "VLPD Protein Target"', '"0.28–0.43 g/kg",\n   "VLPD + ketoanalogues"')
@@ -215,7 +215,7 @@ MISSED = ('<h2 class="fl-h">If a Hemodialysis Session Is Missed</h2>\n'
  '<li><b>Go to the nearest ER now</b> for shortness of breath, chest pain, muscle weakness or a pounding or irregular heartbeat, or confusion or unusual sleepiness.</li></ol>')
 @edit
 def typhoon():
-    n = 'wgmr-typhoon-disaster-preparedness-dialysis'
+    n = 'rcm-typhoon-disaster-preparedness-dialysis'
     s = load(n)
     s = s.replace('"48 hrs",\n   "Max Safe Missed HD"', '"Same day",\n   "Call your unit"')
     save(n, s)
@@ -228,14 +228,14 @@ def typhoon():
 # ---------------------------------------------------------------- holiday (decision 8)
 @edit
 def holiday():
-    n = 'wgmr-holiday-kidney-syndrome-guide'
+    n = 'rcm-holiday-kidney-syndrome-guide'
     E(n, '&quot;Holiday Kidney Syndrome&quot; refers to the well-documented spike in CKD and dialysis-related hospitalizations during the Philippine Christmas season (November–January), Holy Week, and fiesta season. The pattern is consistent across nephrology centers: emergency admissions rise sharply after major celebrations, driven by a cluster of predictable causes that all converge at the same time.',
       '&quot;Holiday Kidney Syndrome&quot; is the name we use for the cluster of kidney problems that can follow the Philippine Christmas season (November–January), Holy Week and fiesta season: salty party food, high-potassium fruit, extra drinks, missed medicines and skipped or shifted dialysis sessions, all at the same time. One part of it is well studied: in a large U.S. study of people on hemodialysis three times a week, deaths and hospital admissions for heart problems were higher on the day after the longest gap between sessions (Foley et al., 2011). Holidays can stretch that gap even longer.')
 
 # ---------------------------------------------------------------- viral: machine assignment (Dr. Rivero, Philippine local standard)
 @edit
 def viral():
-    n = 'wgmr-viral-infections-vaccinations-ckd'
+    n = 'rcm-viral-infections-vaccinations-ckd'
     E(n, 'Do not wait for the next session.</p></div></td><td></td></tr>',
       'Do not wait for the next session.</p></div></td><td><div class="fl-call "><div class="ct">Hepatitis C and HIV</div>'
       '<p><b>Hepatitis C — Philippine standard:</b> a dedicated hepatitis C machine, never used for other patients, with strict cleaning between sessions. '
@@ -253,10 +253,10 @@ def anemia_ref():
 # ---------------------------------------------------------------- holiday syndrome: cross-link the new holiday diet handout
 @edit
 def holiday_link():
-    n = 'wgmr-holiday-kidney-syndrome-guide'
+    n = 'rcm-holiday-kidney-syndrome-guide'
     s = load(n); import json
     m = re.search(r'(?s)<script type="application/json" id="meta">(.*?)</script>', s); d = json.loads(m.group(1))
-    t = ['downloads/wgmr-holiday-season-ckd-dialysis-diet.pdf', 'Holiday season eating: CKD and dialysis (PDF)']
+    t = ['downloads/rcm-holiday-season-ckd-dialysis-diet.pdf', 'Holiday season eating: CKD and dialysis (PDF)']
     if t not in d['tools']: d['tools'].insert(0, t)
     meta(n, tools=d['tools'])
 

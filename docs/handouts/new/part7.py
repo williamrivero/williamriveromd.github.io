@@ -1,6 +1,6 @@
 """Top 5 Mistakes CKD Patients Make (December 1, 2026 rebuild).
 
-Rebuilt in the new house style from the text of the old one-page PDF (downloads/wgmr-ckd-top5-mistakes-checklist.pdf,
+Rebuilt in the new house style from the text of the old one-page PDF (downloads/rcm-ckd-top5-mistakes-checklist.pdf,
 which had no HTML source): same five commitments, same wording, credit renalcarematters.com only (no doctor name,
 credentials, booking link or clinic locations). Page 2 holds write-in lines for the targets and dates the checklist
 itself asks the reader to confirm."""
@@ -10,7 +10,7 @@ from refs import refs
 
 def top5():
     f = Form('t5')
-    m = dict(slug='wgmr-ckd-top5-mistakes-checklist',
+    m = dict(slug='rcm-ckd-top5-mistakes-checklist',
              title='Top 5 Mistakes CKD Patients Make, and How to Avoid Them',
              doc_title='Top 5 CKD Mistakes Checklist',
              subject='A printable patient commitment checklist: five common, preventable mistakes in chronic kidney disease '

@@ -8,32 +8,32 @@ strip are already built: `images/downloads/<slug>.webp` (240 px wide, first page
 
 | # | File | Tile title | Teaser | Icon | Meta chips / data-tags |
 |---|---|---|---|---|---|
-| 1 | `downloads/wgmr-sick-day-medicine-card.pdf` | Sick-Day Medicine Card: What to Pause When You Are Ill | Printable 6-page card — the SADMANS medicines to ask about, what to do on a sick day, a fillable sick-day plan agreed with your doctor, and a fold-up pocket card. | `pill` | PDF Download · 6 pages · fillable · tags `download patient caregiver pre-dialysis prevention` |
-| 2 | `downloads/wgmr-emergency-red-flag-card.pdf` | Emergency Red-Flag Card for Kidney Patients | Printable 6-page card — seven signs that need emergency help now, signs specific to CKD, hemodialysis, PD and transplant, the 30-second call, and fillable wallet cards in English and Tagalog; the seven signs in four languages. | `alert` | PDF Download · 6 pages · 4 languages · fillable · tags `download patient caregiver dialysis transplant` |
-| 3 | `downloads/wgmr-medication-list-wallet-card.pdf` | My Medication List and Wallet Card | Printable 5-page fillable form — every medicine, supplement and herbal product with dose and reason, allergies, medicines to avoid, and a fold-up wallet card. | `clipboard` | PDF Download · 5 pages · fillable · tags `download patient caregiver` |
-| 4 | `downloads/wgmr-fluid-weight-log-dialysis.pdf` | Fluid and Weight Log for Dialysis | Printable 6-page fillable log — weights before and after hemodialysis, daily home weights, drinks, urine and swelling, built around the allowance and target weight your team sets. | `drop` | PDF Download · 6 pages · fillable · tags `download patient caregiver dialysis` |
-| 5 | `downloads/wgmr-av-fistula-graft-self-care.pdf` | Caring for Your AV Fistula or Graft | Printable 5-page card — the daily look, listen, feel check, arm-protection rules, warning signs, a daily check log, and an English–Tagalog arm-alert wallet card. | `shield` | PDF Download · 5 pages · fillable · tags `download patient caregiver dialysis dialysis-staff` |
-| 6 | `downloads/wgmr-pd-exchange-exit-site-log.pdf` | PD Exchange and Exit-Site Log | Printable 6-page fillable log — every peritoneal dialysis exchange (bag, fill, drain, UF, clear or cloudy), daily weight and blood pressure, and daily exit-site checks. | `drop` | PDF Download · 6 pages · fillable · tags `download patient caregiver dialysis` |
-| 7 | `downloads/wgmr-home-bp-weight-log.pdf` | Home Blood Pressure and Weight Log | Printable 10-page fillable log — the correct way to measure blood pressure at home and 14 days of morning and evening readings, pulse and weight, with your doctor’s target. | `heart` | PDF Download · 10 pages · fillable · tags `download patient caregiver hypertension` |
-| 8 | `downloads/wgmr-hyperkalemia-filipino-food-swaps.pdf` | High Potassium: Filipino Food Swaps | Printable 2-page card — higher- vs lower-potassium Filipino foods, the boil-and-drain cooking tip, hidden potassium in lite salt, and a refrigerator card in English, Tagalog, Cebuano and Kapampangan. | `bowl` | PDF Download · 2 pages · 4 languages · tags `download patient caregiver nutrition electrolytes philippines dietitian` |
-| 9 | `downloads/wgmr-contrast-nsaid-alert-card.pdf` | Kidney Alert Card: Contrast Dye and NSAID Pain Relievers | Printable 5-page card to show doctors, dentists and pharmacists — contrast dye safety points, NSAIDs to avoid, the “triple whammy”, questions to ask, and English and Tagalog wallet cards. | `warn` | PDF Download · 5 pages · fillable · tags `download patient caregiver pre-dialysis prevention` |
-| 10 | `downloads/wgmr-travel-transient-dialysis-checklist.pdf` | Travel and Transient Dialysis Checklist | Printable 5-page fillable checklist — planning timeline, PSN endorsement form and documents, hepatitis tests, medicines, receiving-unit details, prescription summary and PD supplies. | `plane` | PDF Download · 5 pages · fillable · tags `download patient caregiver dialysis philippines` |
-| 11 | `downloads/wgmr-philhealth-dialysis-transplant-benefits.pdf` | PhilHealth Benefits for Dialysis and Transplant (as of December 1, 2026) | Printable 4-page guide — PhilHealth hemodialysis (₱6,350 × 156 sessions), peritoneal dialysis and kidney transplant benefits as announced, eligibility, and a fillable checklist. Confirm with PhilHealth. | `currency` | PDF Download · 4 pages · fillable · tags `download patient caregiver dialysis transplant philippines` |
-| 12 | `downloads/wgmr-pre-transplant-workup-checklist.pdf` | Getting Ready for a Kidney Transplant: Work-Up Checklist | Printable 5-page fillable checklist — matching, infection tests, heart, cancer screening, general health, vaccines and support, based on the KDIGO candidate-evaluation guideline. | `kidney` | PDF Download · 5 pages · fillable · tags `download patient caregiver transplant` |
-| 13 | `downloads/wgmr-kidney-stone-prevention.pdf` | Preventing Kidney Stones: Fluids, Food and Follow-Up | Printable 2-page guide — urine volume goal, salt, calcium, oxalate, animal protein, fruits and vegetables, stone analysis and 24-hour urine, Filipino food tips and a fillable weekly check. | `stone` | PDF Download · 2 pages · fillable · tags `download patient caregiver calculus prevention nutrition` |
-| 14 | `downloads/wgmr-pregnancy-and-ckd.pdf` | Pregnancy and Kidney Disease: Planning Ahead | Printable 5-page guide — pre-pregnancy counseling, medicines to stop or switch before conception, low-dose aspirin, blood pressure, preeclampsia warning signs, and a fillable planning checklist. | `person` | PDF Download · 5 pages · fillable · tags `download patient caregiver pre-dialysis transplant` |
-| 15 | `downloads/wgmr-herbal-supplement-safety-card.pdf` | Herbal Remedies and Supplements: A Kidney Safety Card | Printable 4-page card — why “natural” is not always safe (aristolochic acid, star fruit, licorice, St. John’s wort), how to check FDA registration, and a fillable supplements list and wallet card. | `leaf` | PDF Download · 4 pages · fillable · tags `download patient caregiver prevention philippines` |
-| 16 | `downloads/wgmr-know-your-ckd-stage.pdf` | Know Your CKD Stage: Two Numbers That Tell Your Kidney Story | Printable 3-page guide — the KDIGO 2024 chart of eGFR by urine albumin, colored by risk, in plain language, a fillable record to plot your own stage and color, and a box for your clinician. | `flask` | PDF Download · 3 pages · fillable · tags `download patient caregiver pre-dialysis prevention` |
-| 17 | `downloads/wgmr-kidney-donation-philippines.pdf` | Kidney Donation in the Philippines: Living and Deceased Donors | Printable 7-page guide — living and deceased donation under RA 7170 and DOH AO 2021-0059, who may donate, the donor work-up and ethics review, real risks in numbers, costs and PhilHealth, how to pledge with NKTI HOPE, and a fillable decision checklist. | `heart` | PDF Download · 7 pages · fillable · tags `download patient caregiver transplant philippines` |
-| 18 | `downloads/wgmr-kidney-transplant-philippines.pdf` | Kidney Transplant in the Philippines: From Work-Up to Lifelong Care | Printable 9-page guide — the steps to a transplant, PhilHealth Z Benefit rates and the post-transplant package, closing the cost gap, anti-rejection medicines (and pomelo), warning signs, a fillable transplant record, and the 30 transplant hospitals in the Kidney Care Finder. | `kidney` | PDF Download · 9 pages · fillable · tags `download patient caregiver transplant philippines` |
-| 19 | `downloads/wgmr-vitamin-d-kidney-disease.pdf` | Vitamin D and Your Kidneys: A Guide for Filipino Patients | Printable 9-page guide: why vitamin D can be low in a sunny country, vitamin D3 vs active vitamin D (calcitriol, alfacalcidol, paricalcitol) with Philippine brands, which test to ask for, KDIGO advice by CKD stage and on dialysis, food and sun, the warning signs of too much vitamin D, and a fillable record. | `sun` | PDF Download · 9 pages · fillable · tags `download patient caregiver nutrition` (Dec 8 2026; published) |
-| 20 | `downloads/wgmr-ckd-bone-loss-height-loss.pdf` | Stand Tall on Dialysis: Bone Loss, Height Loss and How to Push Back | Printable 9-page guide: why kidney disease thins the bones (CKD-MBD), how people become shorter (silent spine fractures, stooping, muscle loss), six things that push back, the tests (height at every visit, KDIGO labs, DXA, spine X-ray), exercise and protein, bone medicines with Philippine brands and why the CKD-MBD picture comes first, falls prevention and a fillable height tracker. | `bone` | PDF Download · 9 pages · fillable · tags `download patient caregiver dialysis` (Dec 8 2026; published) |
-| 21 | `downloads/wgmr-intermittent-fasting-kidney.pdf` | Intermittent Fasting: Weight, Longevity and Your Kidneys | Printable 9-page guide: the types of intermittent fasting, what happens in the body during a fast, what the trials show for weight and longevity, who should not fast (dialysis, insulin, SGLT2 inhibitors, transplant), medicines to review, a kidney-safe way to try it, a Filipino plate, Ramadan and when to stop. | `clock` | PDF Download · 9 pages · fillable · tags `download patient caregiver nutrition` (Dec 8 2026; published) |
+| 1 | `downloads/rcm-sick-day-medicine-card.pdf` | Sick-Day Medicine Card: What to Pause When You Are Ill | Printable 6-page card — the SADMANS medicines to ask about, what to do on a sick day, a fillable sick-day plan agreed with your doctor, and a fold-up pocket card. | `pill` | PDF Download · 6 pages · fillable · tags `download patient caregiver pre-dialysis prevention` |
+| 2 | `downloads/rcm-emergency-red-flag-card.pdf` | Emergency Red-Flag Card for Kidney Patients | Printable 6-page card — seven signs that need emergency help now, signs specific to CKD, hemodialysis, PD and transplant, the 30-second call, and fillable wallet cards in English and Tagalog; the seven signs in four languages. | `alert` | PDF Download · 6 pages · 4 languages · fillable · tags `download patient caregiver dialysis transplant` |
+| 3 | `downloads/rcm-medication-list-wallet-card.pdf` | My Medication List and Wallet Card | Printable 5-page fillable form — every medicine, supplement and herbal product with dose and reason, allergies, medicines to avoid, and a fold-up wallet card. | `clipboard` | PDF Download · 5 pages · fillable · tags `download patient caregiver` |
+| 4 | `downloads/rcm-fluid-weight-log-dialysis.pdf` | Fluid and Weight Log for Dialysis | Printable 6-page fillable log — weights before and after hemodialysis, daily home weights, drinks, urine and swelling, built around the allowance and target weight your team sets. | `drop` | PDF Download · 6 pages · fillable · tags `download patient caregiver dialysis` |
+| 5 | `downloads/rcm-av-fistula-graft-self-care.pdf` | Caring for Your AV Fistula or Graft | Printable 5-page card — the daily look, listen, feel check, arm-protection rules, warning signs, a daily check log, and an English–Tagalog arm-alert wallet card. | `shield` | PDF Download · 5 pages · fillable · tags `download patient caregiver dialysis dialysis-staff` |
+| 6 | `downloads/rcm-pd-exchange-exit-site-log.pdf` | PD Exchange and Exit-Site Log | Printable 6-page fillable log — every peritoneal dialysis exchange (bag, fill, drain, UF, clear or cloudy), daily weight and blood pressure, and daily exit-site checks. | `drop` | PDF Download · 6 pages · fillable · tags `download patient caregiver dialysis` |
+| 7 | `downloads/rcm-home-bp-weight-log.pdf` | Home Blood Pressure and Weight Log | Printable 10-page fillable log — the correct way to measure blood pressure at home and 14 days of morning and evening readings, pulse and weight, with your doctor’s target. | `heart` | PDF Download · 10 pages · fillable · tags `download patient caregiver hypertension` |
+| 8 | `downloads/rcm-hyperkalemia-filipino-food-swaps.pdf` | High Potassium: Filipino Food Swaps | Printable 2-page card — higher- vs lower-potassium Filipino foods, the boil-and-drain cooking tip, hidden potassium in lite salt, and a refrigerator card in English, Tagalog, Cebuano and Kapampangan. | `bowl` | PDF Download · 2 pages · 4 languages · tags `download patient caregiver nutrition electrolytes philippines dietitian` |
+| 9 | `downloads/rcm-contrast-nsaid-alert-card.pdf` | Kidney Alert Card: Contrast Dye and NSAID Pain Relievers | Printable 5-page card to show doctors, dentists and pharmacists — contrast dye safety points, NSAIDs to avoid, the “triple whammy”, questions to ask, and English and Tagalog wallet cards. | `warn` | PDF Download · 5 pages · fillable · tags `download patient caregiver pre-dialysis prevention` |
+| 10 | `downloads/rcm-travel-transient-dialysis-checklist.pdf` | Travel and Transient Dialysis Checklist | Printable 5-page fillable checklist — planning timeline, PSN endorsement form and documents, hepatitis tests, medicines, receiving-unit details, prescription summary and PD supplies. | `plane` | PDF Download · 5 pages · fillable · tags `download patient caregiver dialysis philippines` |
+| 11 | `downloads/rcm-philhealth-dialysis-transplant-benefits.pdf` | PhilHealth Benefits for Dialysis and Transplant (as of December 1, 2026) | Printable 4-page guide — PhilHealth hemodialysis (₱6,350 × 156 sessions), peritoneal dialysis and kidney transplant benefits as announced, eligibility, and a fillable checklist. Confirm with PhilHealth. | `currency` | PDF Download · 4 pages · fillable · tags `download patient caregiver dialysis transplant philippines` |
+| 12 | `downloads/rcm-pre-transplant-workup-checklist.pdf` | Getting Ready for a Kidney Transplant: Work-Up Checklist | Printable 5-page fillable checklist — matching, infection tests, heart, cancer screening, general health, vaccines and support, based on the KDIGO candidate-evaluation guideline. | `kidney` | PDF Download · 5 pages · fillable · tags `download patient caregiver transplant` |
+| 13 | `downloads/rcm-kidney-stone-prevention.pdf` | Preventing Kidney Stones: Fluids, Food and Follow-Up | Printable 2-page guide — urine volume goal, salt, calcium, oxalate, animal protein, fruits and vegetables, stone analysis and 24-hour urine, Filipino food tips and a fillable weekly check. | `stone` | PDF Download · 2 pages · fillable · tags `download patient caregiver calculus prevention nutrition` |
+| 14 | `downloads/rcm-pregnancy-and-ckd.pdf` | Pregnancy and Kidney Disease: Planning Ahead | Printable 5-page guide — pre-pregnancy counseling, medicines to stop or switch before conception, low-dose aspirin, blood pressure, preeclampsia warning signs, and a fillable planning checklist. | `person` | PDF Download · 5 pages · fillable · tags `download patient caregiver pre-dialysis transplant` |
+| 15 | `downloads/rcm-herbal-supplement-safety-card.pdf` | Herbal Remedies and Supplements: A Kidney Safety Card | Printable 4-page card — why “natural” is not always safe (aristolochic acid, star fruit, licorice, St. John’s wort), how to check FDA registration, and a fillable supplements list and wallet card. | `leaf` | PDF Download · 4 pages · fillable · tags `download patient caregiver prevention philippines` |
+| 16 | `downloads/rcm-know-your-ckd-stage.pdf` | Know Your CKD Stage: Two Numbers That Tell Your Kidney Story | Printable 3-page guide — the KDIGO 2024 chart of eGFR by urine albumin, colored by risk, in plain language, a fillable record to plot your own stage and color, and a box for your clinician. | `flask` | PDF Download · 3 pages · fillable · tags `download patient caregiver pre-dialysis prevention` |
+| 17 | `downloads/rcm-kidney-donation-philippines.pdf` | Kidney Donation in the Philippines: Living and Deceased Donors | Printable 7-page guide — living and deceased donation under RA 7170 and DOH AO 2021-0059, who may donate, the donor work-up and ethics review, real risks in numbers, costs and PhilHealth, how to pledge with NKTI HOPE, and a fillable decision checklist. | `heart` | PDF Download · 7 pages · fillable · tags `download patient caregiver transplant philippines` |
+| 18 | `downloads/rcm-kidney-transplant-philippines.pdf` | Kidney Transplant in the Philippines: From Work-Up to Lifelong Care | Printable 9-page guide — the steps to a transplant, PhilHealth Z Benefit rates and the post-transplant package, closing the cost gap, anti-rejection medicines (and pomelo), warning signs, a fillable transplant record, and the 30 transplant hospitals in the Kidney Care Finder. | `kidney` | PDF Download · 9 pages · fillable · tags `download patient caregiver transplant philippines` |
+| 19 | `downloads/rcm-vitamin-d-kidney-disease.pdf` | Vitamin D and Your Kidneys: A Guide for Filipino Patients | Printable 9-page guide: why vitamin D can be low in a sunny country, vitamin D3 vs active vitamin D (calcitriol, alfacalcidol, paricalcitol) with Philippine brands, which test to ask for, KDIGO advice by CKD stage and on dialysis, food and sun, the warning signs of too much vitamin D, and a fillable record. | `sun` | PDF Download · 9 pages · fillable · tags `download patient caregiver nutrition` (Dec 8 2026; published) |
+| 20 | `downloads/rcm-ckd-bone-loss-height-loss.pdf` | Stand Tall on Dialysis: Bone Loss, Height Loss and How to Push Back | Printable 9-page guide: why kidney disease thins the bones (CKD-MBD), how people become shorter (silent spine fractures, stooping, muscle loss), six things that push back, the tests (height at every visit, KDIGO labs, DXA, spine X-ray), exercise and protein, bone medicines with Philippine brands and why the CKD-MBD picture comes first, falls prevention and a fillable height tracker. | `bone` | PDF Download · 9 pages · fillable · tags `download patient caregiver dialysis` (Dec 8 2026; published) |
+| 21 | `downloads/rcm-intermittent-fasting-kidney.pdf` | Intermittent Fasting: Weight, Longevity and Your Kidneys | Printable 9-page guide: the types of intermittent fasting, what happens in the body during a fast, what the trials show for weight and longevity, who should not fast (dialysis, insulin, SGLT2 inhibitors, transplant), medicines to review, a kidney-safe way to try it, a Filipino plate, Ramadan and when to stop. | `clock` | PDF Download · 9 pages · fillable · tags `download patient caregiver nutrition` (Dec 8 2026; published) |
 
 ## Ready-to-paste markup
 
 ```html
-<a href="../downloads/wgmr-sick-day-medicine-card.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver pre-dialysis prevention" data-text="sick day rules SADMANS SGLT2 metformin ACE inhibitor ARB diuretic NSAID sulfonylurea vomiting diarrhea fever dehydration acute kidney injury fillable pocket card printable handout download companion">
+<a href="../downloads/rcm-sick-day-medicine-card.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver pre-dialysis prevention" data-text="sick day rules SADMANS SGLT2 metformin ACE inhibitor ARB diuretic NSAID sulfonylurea vomiting diarrhea fever dehydration acute kidney injury fillable pocket card printable handout download companion">
   <div class="tile-icon dl" data-icon="pill"></div>
   <div class="tile-body">
     <div class="tile-title">Sick-Day Medicine Card: What to Pause When You Are Ill</div>
@@ -43,10 +43,10 @@ strip are already built: `images/downloads/<slug>.webp` (240 px wide, first page
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-sick-day-medicine-card.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-sick-day-medicine-card.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Sick-Day Medicine Card</strong><small>6 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-sick-day-medicine-card.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-sick-day-medicine-card.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Sick-Day Medicine Card</strong><small>6 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-emergency-red-flag-card.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis transplant" data-text="emergency warning signs red flags 911 hemodialysis peritoneal dialysis transplant CKD Tagalog Cebuano Kapampangan wallet card printable handout download companion">
+<a href="../downloads/rcm-emergency-red-flag-card.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis transplant" data-text="emergency warning signs red flags 911 hemodialysis peritoneal dialysis transplant CKD Tagalog Cebuano Kapampangan wallet card printable handout download companion">
   <div class="tile-icon dl" data-icon="alert"></div>
   <div class="tile-body">
     <div class="tile-title">Emergency Red-Flag Card for Kidney Patients</div>
@@ -56,10 +56,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-emergency-red-flag-card.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-emergency-red-flag-card.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Emergency Red-Flag Card for Kidney Patients</strong><small>6 pages · 4 languages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-emergency-red-flag-card.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-emergency-red-flag-card.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Emergency Red-Flag Card for Kidney Patients</strong><small>6 pages · 4 languages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-medication-list-wallet-card.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver" data-text="medication list medicine card wallet card allergies supplements polypharmacy fillable printable handout download companion">
+<a href="../downloads/rcm-medication-list-wallet-card.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver" data-text="medication list medicine card wallet card allergies supplements polypharmacy fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="clipboard"></div>
   <div class="tile-body">
     <div class="tile-title">My Medication List and Wallet Card</div>
@@ -69,10 +69,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-medication-list-wallet-card.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-medication-list-wallet-card.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>My Medication List and Wallet Card</strong><small>5 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-medication-list-wallet-card.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-medication-list-wallet-card.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>My Medication List and Wallet Card</strong><small>5 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-fluid-weight-log-dialysis.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis" data-text="fluid log interdialytic weight gain dry weight target weight fluid allowance hemodialysis peritoneal dialysis fillable printable handout download companion">
+<a href="../downloads/rcm-fluid-weight-log-dialysis.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis" data-text="fluid log interdialytic weight gain dry weight target weight fluid allowance hemodialysis peritoneal dialysis fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="drop"></div>
   <div class="tile-body">
     <div class="tile-title">Fluid and Weight Log for Dialysis</div>
@@ -82,10 +82,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-fluid-weight-log-dialysis.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-fluid-weight-log-dialysis.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Fluid and Weight Log for Dialysis</strong><small>6 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-fluid-weight-log-dialysis.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-fluid-weight-log-dialysis.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Fluid and Weight Log for Dialysis</strong><small>6 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-av-fistula-graft-self-care.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis dialysis-staff" data-text="AV fistula graft thrill bruit vascular access hemodialysis access care bleeding infection arm alert wallet card fillable printable handout download companion">
+<a href="../downloads/rcm-av-fistula-graft-self-care.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis dialysis-staff" data-text="AV fistula graft thrill bruit vascular access hemodialysis access care bleeding infection arm alert wallet card fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="shield"></div>
   <div class="tile-body">
     <div class="tile-title">Caring for Your AV Fistula or Graft</div>
@@ -95,10 +95,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-av-fistula-graft-self-care.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-av-fistula-graft-self-care.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Caring for Your AV Fistula or Graft</strong><small>5 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-av-fistula-graft-self-care.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-av-fistula-graft-self-care.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Caring for Your AV Fistula or Graft</strong><small>5 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-pd-exchange-exit-site-log.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis" data-text="peritoneal dialysis CAPD APD exchange log ultrafiltration cloudy bag peritonitis exit site Tenckhoff fillable printable handout download companion">
+<a href="../downloads/rcm-pd-exchange-exit-site-log.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis" data-text="peritoneal dialysis CAPD APD exchange log ultrafiltration cloudy bag peritonitis exit site Tenckhoff fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="drop"></div>
   <div class="tile-body">
     <div class="tile-title">PD Exchange and Exit-Site Log</div>
@@ -108,10 +108,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-pd-exchange-exit-site-log.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-pd-exchange-exit-site-log.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>PD Exchange and Exit-Site Log</strong><small>6 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-pd-exchange-exit-site-log.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-pd-exchange-exit-site-log.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>PD Exchange and Exit-Site Log</strong><small>6 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-home-bp-weight-log.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver hypertension" data-text="home blood pressure BP log hypertension CKD measurement technique morning evening readings weight fillable printable handout download companion">
+<a href="../downloads/rcm-home-bp-weight-log.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver hypertension" data-text="home blood pressure BP log hypertension CKD measurement technique morning evening readings weight fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="heart"></div>
   <div class="tile-body">
     <div class="tile-title">Home Blood Pressure and Weight Log</div>
@@ -121,10 +121,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-home-bp-weight-log.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-home-bp-weight-log.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Home Blood Pressure and Weight Log</strong><small>10 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-home-bp-weight-log.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-home-bp-weight-log.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Home Blood Pressure and Weight Log</strong><small>10 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-hyperkalemia-filipino-food-swaps.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver nutrition electrolytes philippines dietitian" data-text="potassium hyperkalemia Filipino food swaps banana buko juice kamote boiling leaching lite salt Tagalog Cebuano Kapampangan printable handout download companion">
+<a href="../downloads/rcm-hyperkalemia-filipino-food-swaps.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver nutrition electrolytes philippines dietitian" data-text="potassium hyperkalemia Filipino food swaps banana buko juice kamote boiling leaching lite salt Tagalog Cebuano Kapampangan printable handout download companion">
   <div class="tile-icon dl" data-icon="bowl"></div>
   <div class="tile-body">
     <div class="tile-title">High Potassium: Filipino Food Swaps</div>
@@ -134,10 +134,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-hyperkalemia-filipino-food-swaps.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-hyperkalemia-filipino-food-swaps.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>High Potassium</strong><small>2 pages · 4 languages</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-hyperkalemia-filipino-food-swaps.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-hyperkalemia-filipino-food-swaps.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>High Potassium</strong><small>2 pages · 4 languages</small></a>`
 
 ```html
-<a href="../downloads/wgmr-contrast-nsaid-alert-card.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver pre-dialysis prevention" data-text="contrast dye CT MRI gadolinium NSAID ibuprofen mefenamic acid triple whammy acute kidney injury wallet card fillable printable handout download companion">
+<a href="../downloads/rcm-contrast-nsaid-alert-card.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver pre-dialysis prevention" data-text="contrast dye CT MRI gadolinium NSAID ibuprofen mefenamic acid triple whammy acute kidney injury wallet card fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="warn"></div>
   <div class="tile-body">
     <div class="tile-title">Kidney Alert Card: Contrast Dye and NSAID Pain Relievers</div>
@@ -147,10 +147,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-contrast-nsaid-alert-card.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-contrast-nsaid-alert-card.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Kidney Alert Card</strong><small>5 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-contrast-nsaid-alert-card.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-contrast-nsaid-alert-card.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Kidney Alert Card</strong><small>5 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-travel-transient-dialysis-checklist.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis philippines" data-text="travel dialysis transient holiday PSN endorsement form HPEF hepatitis profile prescription peritoneal dialysis fillable checklist printable handout download companion">
+<a href="../downloads/rcm-travel-transient-dialysis-checklist.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis philippines" data-text="travel dialysis transient holiday PSN endorsement form HPEF hepatitis profile prescription peritoneal dialysis fillable checklist printable handout download companion">
   <div class="tile-icon dl" data-icon="plane"></div>
   <div class="tile-body">
     <div class="tile-title">Travel and Transient Dialysis Checklist</div>
@@ -160,10 +160,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-travel-transient-dialysis-checklist.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-travel-transient-dialysis-checklist.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Travel and Transient Dialysis Checklist</strong><small>5 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-travel-transient-dialysis-checklist.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-travel-transient-dialysis-checklist.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Travel and Transient Dialysis Checklist</strong><small>5 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-philhealth-dialysis-transplant-benefits.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis transplant philippines" data-text="PhilHealth hemodialysis benefit 156 sessions 6350 990600 peritoneal dialysis Z benefit kidney transplant PhilHealth Dialysis Database checklist printable handout download companion">
+<a href="../downloads/rcm-philhealth-dialysis-transplant-benefits.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis transplant philippines" data-text="PhilHealth hemodialysis benefit 156 sessions 6350 990600 peritoneal dialysis Z benefit kidney transplant PhilHealth Dialysis Database checklist printable handout download companion">
   <div class="tile-icon dl" data-icon="currency"></div>
   <div class="tile-body">
     <div class="tile-title">PhilHealth Benefits for Dialysis and Transplant (as of December 1, 2026)</div>
@@ -173,10 +173,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-philhealth-dialysis-transplant-benefits.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-philhealth-dialysis-transplant-benefits.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>PhilHealth Benefits for Dialysis and Transplant (as of December 1, 2026)</strong><small>4 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-philhealth-dialysis-transplant-benefits.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-philhealth-dialysis-transplant-benefits.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>PhilHealth Benefits for Dialysis and Transplant (as of December 1, 2026)</strong><small>4 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-pre-transplant-workup-checklist.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver transplant" data-text="kidney transplant evaluation work-up checklist HLA crossmatch infection screening cancer screening vaccines KDIGO fillable printable handout download companion">
+<a href="../downloads/rcm-pre-transplant-workup-checklist.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver transplant" data-text="kidney transplant evaluation work-up checklist HLA crossmatch infection screening cancer screening vaccines KDIGO fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="kidney"></div>
   <div class="tile-body">
     <div class="tile-title">Getting Ready for a Kidney Transplant: Work-Up Checklist</div>
@@ -186,10 +186,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-pre-transplant-workup-checklist.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-pre-transplant-workup-checklist.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Getting Ready for a Kidney Transplant</strong><small>5 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-pre-transplant-workup-checklist.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-pre-transplant-workup-checklist.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Getting Ready for a Kidney Transplant</strong><small>5 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-kidney-stone-prevention.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver calculus prevention nutrition" data-text="kidney stones prevention urine volume 2.5 liters oxalate calcium sodium citrate 24-hour urine Filipino diet AUA EAU fillable printable handout download companion">
+<a href="../downloads/rcm-kidney-stone-prevention.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver calculus prevention nutrition" data-text="kidney stones prevention urine volume 2.5 liters oxalate calcium sodium citrate 24-hour urine Filipino diet AUA EAU fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="stone"></div>
   <div class="tile-body">
     <div class="tile-title">Preventing Kidney Stones: Fluids, Food and Follow-Up</div>
@@ -199,10 +199,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-kidney-stone-prevention.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-kidney-stone-prevention.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Preventing Kidney Stones</strong><small>2 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-kidney-stone-prevention.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-kidney-stone-prevention.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Preventing Kidney Stones</strong><small>2 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-pregnancy-and-ckd.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver pre-dialysis transplant" data-text="pregnancy CKD preconception counseling preeclampsia aspirin ACE inhibitor ARB mycophenolate transplant contraception fillable printable handout download companion">
+<a href="../downloads/rcm-pregnancy-and-ckd.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver pre-dialysis transplant" data-text="pregnancy CKD preconception counseling preeclampsia aspirin ACE inhibitor ARB mycophenolate transplant contraception fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="person"></div>
   <div class="tile-body">
     <div class="tile-title">Pregnancy and Kidney Disease: Planning Ahead</div>
@@ -212,10 +212,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-pregnancy-and-ckd.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-pregnancy-and-ckd.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Pregnancy and Kidney Disease</strong><small>5 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-pregnancy-and-ckd.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-pregnancy-and-ckd.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Pregnancy and Kidney Disease</strong><small>5 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-herbal-supplement-safety-card.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver prevention philippines" data-text="herbal medicine supplements aristolochic acid star fruit balimbing licorice St John wort FDA Philippines kidney safety wallet card fillable printable handout download companion">
+<a href="../downloads/rcm-herbal-supplement-safety-card.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver prevention philippines" data-text="herbal medicine supplements aristolochic acid star fruit balimbing licorice St John wort FDA Philippines kidney safety wallet card fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="leaf"></div>
   <div class="tile-body">
     <div class="tile-title">Herbal Remedies and Supplements: A Kidney Safety Card</div>
@@ -225,10 +225,10 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/wgmr-herbal-supplement-safety-card.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-herbal-supplement-safety-card.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Herbal Remedies and Supplements</strong><small>4 pages · fillable</small></a>`
+Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/rcm-herbal-supplement-safety-card.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-herbal-supplement-safety-card.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Herbal Remedies and Supplements</strong><small>4 pages · fillable</small></a>`
 
 ```html
-<a href="../downloads/wgmr-holiday-season-ckd-dialysis-diet.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis nutrition philippines" data-text="holiday season Christmas Noche Buena Media Noche New Year Simbang Gabi handaan lechon hamon queso de bola fruit salad potassium sodium phosphorus fluid hemodialysis peritoneal dialysis CKD heat map Tita Taglish printable handout download companion">
+<a href="../downloads/rcm-holiday-season-ckd-dialysis-diet.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis nutrition philippines" data-text="holiday season Christmas Noche Buena Media Noche New Year Simbang Gabi handaan lechon hamon queso de bola fruit salad potassium sodium phosphorus fluid hemodialysis peritoneal dialysis CKD heat map Tita Taglish printable handout download companion">
   <div class="tile-icon dl" data-icon="drop"></div>
   <div class="tile-body">
     <div class="tile-title">Holiday Season Eating for Kidney Patients: CKD and Dialysis</div>
@@ -238,12 +238,12 @@ Printable-handouts strip card (optional): `<a class="lib-dl" href="../downloads/
   <span class="tile-arrow">↓</span>
 </a>
 ```
-Place it in the Downloads category, and in the Nutrition & Diet section if handouts are mirrored there. Printable-handouts strip card (optional, seasonal): `<a class="lib-dl" href="../downloads/wgmr-holiday-season-ckd-dialysis-diet.pdf" target="_blank" rel="noopener"><img src="../images/downloads/wgmr-holiday-season-ckd-dialysis-diet.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Holiday Season Eating</strong><small>9 pages · fillable</small></a>`
+Place it in the Downloads category, and in the Nutrition & Diet section if handouts are mirrored there. Printable-handouts strip card (optional, seasonal): `<a class="lib-dl" href="../downloads/rcm-holiday-season-ckd-dialysis-diet.pdf" target="_blank" rel="noopener"><img src="../images/downloads/rcm-holiday-season-ckd-dialysis-diet.webp" alt="" width="240" height="339" loading="lazy" decoding="async"><strong>Holiday Season Eating</strong><small>9 pages · fillable</small></a>`
 
 Added Dec 1 2026 (agent B): tile 16 markup:
 
 ```html
-<a href="../downloads/wgmr-know-your-ckd-stage.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver pre-dialysis prevention" data-text="CKD stage KDIGO 2024 heat map eGFR UACR albuminuria G1 G2 G3a G3b G4 G5 A1 A2 A3 risk color kidney tests fillable printable handout download companion">
+<a href="../downloads/rcm-know-your-ckd-stage.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver pre-dialysis prevention" data-text="CKD stage KDIGO 2024 heat map eGFR UACR albuminuria G1 G2 G3a G3b G4 G5 A1 A2 A3 risk color kidney tests fillable printable handout download companion">
   <div class="tile-icon dl" data-icon="flask"></div>
   <div class="tile-body">
     <div class="tile-title">Know Your CKD Stage: Two Numbers That Tell Your Kidney Story</div>
@@ -257,7 +257,7 @@ Added Dec 1 2026 (agent B): tile 16 markup:
 Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Downloads category; the EPO tile may also be mirrored in Nephrology (anemia), the insulin tile in Internal Medicine (diabetes).
 
 ```html
-<a href="../downloads/wgmr-epo-home-injection.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver pre-dialysis dialysis medicines" data-text="EPO epoetin erythropoietin ESA anemia home injection prefilled syringe subcutaneous injection sites rotation storage refrigerator cooler travel sharps blood pressure side effects injection log KDIGO 2026 printable fillable handout download companion">
+<a href="../downloads/rcm-epo-home-injection.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver pre-dialysis dialysis medicines" data-text="EPO epoetin erythropoietin ESA anemia home injection prefilled syringe subcutaneous injection sites rotation storage refrigerator cooler travel sharps blood pressure side effects injection log KDIGO 2026 printable fillable handout download companion">
   <div class="tile-icon dl" data-icon="drop"></div>
   <div class="tile-body">
     <div class="tile-title">How to Inject Your Epoetin (EPO) at Home</div>
@@ -267,7 +267,7 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
   <span class="tile-arrow">↓</span>
 </a>
 
-<a href="../downloads/wgmr-insulin-injection-guide.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver diabetes medicines" data-text="insulin pen syringe vial priming injection sites rotation lipohypertrophy lumps 4 mm pen needle NPH regular glargine aspart lispro premixed 70/30 clear before cloudy storage heat hypoglycemia 15-15 rule sick day dialysis day travel sharps insulin log Taglish printable fillable handout download companion">
+<a href="../downloads/rcm-insulin-injection-guide.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver diabetes medicines" data-text="insulin pen syringe vial priming injection sites rotation lipohypertrophy lumps 4 mm pen needle NPH regular glargine aspart lispro premixed 70/30 clear before cloudy storage heat hypoglycemia 15-15 rule sick day dialysis day travel sharps insulin log Taglish printable fillable handout download companion">
   <div class="tile-icon dl" data-icon="drop"></div>
   <div class="tile-body">
     <div class="tile-title">How to Inject Insulin: Pen and Syringe</div>
@@ -276,7 +276,7 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
   </div>
   <span class="tile-arrow">↓</span>
 </a>
-<a href="../downloads/wgmr-kidney-donation-philippines.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver transplant philippines" data-text="kidney donation organ donor living donor deceased donor brain death RA 7170 Organ Donation Act DOH AO 2021-0059 HTEC NTEC ethics committee donor advocate NKTI HOPE donor card driver's license pledge PhilHealth Z benefit donor work-up risks preeclampsia kidney failure risk organ trafficking RA 10364 printable fillable handout download companion">
+<a href="../downloads/rcm-kidney-donation-philippines.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver transplant philippines" data-text="kidney donation organ donor living donor deceased donor brain death RA 7170 Organ Donation Act DOH AO 2021-0059 HTEC NTEC ethics committee donor advocate NKTI HOPE donor card driver's license pledge PhilHealth Z benefit donor work-up risks preeclampsia kidney failure risk organ trafficking RA 10364 printable fillable handout download companion">
   <div class="tile-icon dl" data-icon="heart"></div>
   <div class="tile-body">
     <div class="tile-title">Kidney Donation in the Philippines: Living and Deceased Donors</div>
@@ -286,7 +286,7 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
   <span class="tile-arrow">↓</span>
 </a>
 
-<a href="../downloads/wgmr-kidney-transplant-philippines.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver transplant philippines" data-text="kidney transplant PhilHealth Z Benefit post-transplant package immunosuppression tacrolimus mycophenolate prednisone basiliximab rATG rejection pomelo suha infection warning signs drug levels NKTI transplant hospitals Kidney Care Finder PCSO MAIFIP Malasakit DSWD transplant record printable fillable handout download companion">
+<a href="../downloads/rcm-kidney-transplant-philippines.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver transplant philippines" data-text="kidney transplant PhilHealth Z Benefit post-transplant package immunosuppression tacrolimus mycophenolate prednisone basiliximab rATG rejection pomelo suha infection warning signs drug levels NKTI transplant hospitals Kidney Care Finder PCSO MAIFIP Malasakit DSWD transplant record printable fillable handout download companion">
   <div class="tile-icon dl" data-icon="kidney"></div>
   <div class="tile-body">
     <div class="tile-title">Kidney Transplant in the Philippines: From Work-Up to Lifelong Care</div>
@@ -295,7 +295,7 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
   </div>
   <span class="tile-arrow">↓</span>
 </a>
-<a href="../downloads/wgmr-vitamin-d-kidney-disease.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver nutrition" data-text="vitamin D cholecalciferol D3 calcitriol alfacalcidol paricalcitol calcifediol 25-hydroxyvitamin D 25(OH)D PTH parathyroid hormone CKD-MBD hypercalcemia sunshine paradox UVB sun Filipino foods bangus D-Cure Rocaltrol dialysis KDIGO printable fillable handout download companion">
+<a href="../downloads/rcm-vitamin-d-kidney-disease.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver nutrition" data-text="vitamin D cholecalciferol D3 calcitriol alfacalcidol paricalcitol calcifediol 25-hydroxyvitamin D 25(OH)D PTH parathyroid hormone CKD-MBD hypercalcemia sunshine paradox UVB sun Filipino foods bangus D-Cure Rocaltrol dialysis KDIGO printable fillable handout download companion">
   <div class="tile-icon dl" data-icon="sun"></div>
   <div class="tile-body">
     <div class="tile-title">Vitamin D and Your Kidneys: A Guide for Filipino Patients</div>
@@ -304,7 +304,7 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
   </div>
   <span class="tile-arrow">↓</span>
 </a>
-<a href="../downloads/wgmr-ckd-bone-loss-height-loss.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis" data-text="osteoporosis CKD-associated osteoporosis bone loss height loss getting shorter vertebral compression fracture kyphosis hunch sarcopenia muscle loss CKD-MBD PTH parathyroid renal osteodystrophy adynamic bone DXA spine X-ray denosumab Prolia alendronate falls prevention resistance exercise posture protein dialysis KDIGO printable fillable handout download companion">
+<a href="../downloads/rcm-ckd-bone-loss-height-loss.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver dialysis" data-text="osteoporosis CKD-associated osteoporosis bone loss height loss getting shorter vertebral compression fracture kyphosis hunch sarcopenia muscle loss CKD-MBD PTH parathyroid renal osteodystrophy adynamic bone DXA spine X-ray denosumab Prolia alendronate falls prevention resistance exercise posture protein dialysis KDIGO printable fillable handout download companion">
   <div class="tile-icon dl" data-icon="bone"></div>
   <div class="tile-body">
     <div class="tile-title">Stand Tall on Dialysis: Bone Loss, Height Loss and How to Push Back</div>
@@ -313,7 +313,7 @@ Added Dec 1 2026 (diet agent): two medicines-at-home tiles. Place them in the Do
   </div>
   <span class="tile-arrow">↓</span>
 </a>
-<a href="../downloads/wgmr-intermittent-fasting-kidney.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver nutrition" data-text="intermittent fasting time-restricted eating 16:8 5:2 alternate-day fasting calorie restriction weight loss longevity CALERIE metabolic switch ketones insulin hypoglycemia sulfonylurea gliclazide SGLT2 inhibitor dapagliflozin ketoacidosis potassium hyperkalemia dialysis transplant tacrolimus uric acid gout kidney stones protein sarcopenia Ramadan Lent Filipino food printable fillable handout download">
+<a href="../downloads/rcm-intermittent-fasting-kidney.pdf" class="guide-tile" target="_blank" rel="noopener" data-tags="download patient caregiver nutrition" data-text="intermittent fasting time-restricted eating 16:8 5:2 alternate-day fasting calorie restriction weight loss longevity CALERIE metabolic switch ketones insulin hypoglycemia sulfonylurea gliclazide SGLT2 inhibitor dapagliflozin ketoacidosis potassium hyperkalemia dialysis transplant tacrolimus uric acid gout kidney stones protein sarcopenia Ramadan Lent Filipino food printable fillable handout download">
   <div class="tile-icon dl" data-icon="clock"></div>
   <div class="tile-body">
     <div class="tile-title">Intermittent Fasting: Weight, Longevity and Your Kidneys</div>

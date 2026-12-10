@@ -10,8 +10,8 @@ House rules: light background only (white #ffffff; cards #eef6f7), Inter font fo
 
 ## 1. Giving a Kidney in the Philippines
 
-FILE NAME: va-wgmr-kidney-donation-philippines.png
-HANDOUT: `wgmr-kidney-donation-philippines`
+FILE NAME: va-rcm-kidney-donation-philippines.png
+HANDOUT: `rcm-kidney-donation-philippines`
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024 (2× upscale welcome: 3072 × 2048)
 PLACED SIZE: 174 × 116 mm
@@ -34,8 +34,8 @@ QUALITY CHECK: every label spelled exactly as quoted; American English; readable
 
 ## 2. Kidney Transplant in the Philippines
 
-FILE NAME: va-wgmr-kidney-transplant-philippines.png
-HANDOUT: `wgmr-kidney-transplant-philippines`
+FILE NAME: va-rcm-kidney-transplant-philippines.png
+HANDOUT: `rcm-kidney-transplant-philippines`
 ASPECT RATIO: 3:2 landscape
 PIXEL DIMENSIONS: 1536 × 1024 (2× upscale welcome: 3072 × 2048)
 PLACED SIZE: 174 × 116 mm

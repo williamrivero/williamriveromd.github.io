@@ -16,6 +16,19 @@
   var CFG = JSON.parse(cfgEl.textContent);
   var app = document.getElementById("hp-app"), pick = document.getElementById("hp-pick");
   var slug = (new URLSearchParams(location.search).get("h") || "").trim();
+  // Handout files were renamed from wgmr-<name> to rcm-<name> (Dec 10 2026): links already shared with the old name
+  // still open the right handout, and a draft kept under the old name is carried over once.
+  if (/^wgmr-/.test(slug) && CFG.handouts["rcm-" + slug.slice(5)]) {
+    var oldSlug = slug;
+    slug = "rcm-" + slug.slice(5);
+    try {
+      var q = new URLSearchParams(location.search); q.set("h", slug);
+      history.replaceState(null, "", location.pathname + "?" + q.toString() + location.hash);
+      var od = localStorage.getItem("rcm-hp-draft:" + oldSlug);
+      if (od && !localStorage.getItem("rcm-hp-draft:" + slug)) localStorage.setItem("rcm-hp-draft:" + slug, od);
+      if (od) localStorage.removeItem("rcm-hp-draft:" + oldSlug);
+    } catch (e) {}
+  }
   var H = CFG.handouts[slug];
   if (!H) { pick.hidden = false; return; }
 
