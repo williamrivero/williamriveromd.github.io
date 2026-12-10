@@ -3,6 +3,11 @@
   'use strict';
   var input = document.getElementById('ms-rx-file');
   if (!input) return;
+  // Med Scheduler (Dec 10 2026): a camera button (#ms-rx-cam) and auto-read (data-autoread on the drop zone): the text
+  // read from the file goes straight to the prescription reader, which marks every medicine for the clinician to confirm.
+  var cam = document.getElementById('ms-rx-cam'), dropZone = document.getElementById('ms-rx-drop');
+  var autoread = !!(dropZone && dropZone.hasAttribute('data-autoread'));
+  function lock(on) { input.disabled = on; if (cam) cam.disabled = on; }
   var box = document.getElementById('dd-ix-ta'), status = document.getElementById('ms-import-status');
   var busy = false, pdfLibrary, ocrLibrary;
   function script(url) {
@@ -34,7 +39,7 @@
     var pdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
     var img = /^image\/(png|jpe?g|pjpeg|webp)$/.test(file.type) || (!file.type && /\.(png|jpe?g|webp)$/i.test(file.name || ''));
     if (!pdf && !img) { status.textContent = 'Choose a PDF, PNG, JPEG or WebP image containing a typewritten prescription.'; return; }
-    busy = true; input.disabled = true;
+    busy = true; lock(true);
     document.getElementById('dd-ix-parse').disabled = true;
     var initial = box.value, worker, doc, loading, texts = [];
     status.textContent = 'Opening typewritten prescription…';
@@ -76,6 +81,13 @@
       // Keep any edits made while the reader was working.
       box.value = box.value.trim() + (box.value.trim() ? '\n' : '') + result;
       box.dispatchEvent(new Event('input', { bubbles: true }));
+      if (autoread) {
+        var parseBtn = document.getElementById('dd-ix-parse');
+        box.setAttribute('data-import', result);
+        parseBtn.disabled = false; parseBtn.click();
+        status.textContent = 'Read “' + (file.name || 'the photo') + '” on this device. The text is in the box below; every medicine found is in step 3, marked for you to check against the original. Typewritten prescriptions only.';
+        return;
+      }
       status.textContent = 'Text imported for review. Typewritten prescriptions only; handwritten prescriptions are not supported. Check every medicine, dose and frequency against the original, then select “Read the prescription.”';
       box.focus();
     } catch (error) {
@@ -83,11 +95,12 @@
     } finally {
       if (worker) await worker.terminate().catch(function () {});
       if (loading) await loading.destroy().catch(function () {});
-      busy = false; input.disabled = false; input.value = '';
+      busy = false; lock(false); input.value = ''; if (cam) cam.value = '';
       document.getElementById('dd-ix-parse').disabled = false;
     }
   }
   input.addEventListener('change', function () { if (input.files[0]) read(input.files[0]); });
+  if (cam) cam.addEventListener('change', function () { if (cam.files[0]) read(cam.files[0]); });
   // Drop zone (Rx Check, Dec 7 2026): drag a PDF or image onto #ms-rx-drop; dropping elsewhere never navigates away.
   var drop = document.getElementById('ms-rx-drop');
   function hasFiles(e) { var t = e.dataTransfer && e.dataTransfer.types; return t && Array.prototype.indexOf.call(t, 'Files') >= 0; }
