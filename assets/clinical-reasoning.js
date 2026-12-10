@@ -4,7 +4,8 @@
   var search = document.getElementById('rr-search');
   if (search) {
     var topic = document.getElementById('rr-topic'), role = document.getElementById('rr-role');
-    var setting = document.getElementById('rr-setting');
+    var setting = document.getElementById('rr-setting'), fresh = document.getElementById('rr-new');
+    var monthAgo = Date.now() - 30 * 864e5;
     var cards = Array.from(document.querySelectorAll('.rr-card'));
     function filter() {
       var q = search.value.trim().toLowerCase(), count = 0;
@@ -12,7 +13,8 @@
         var visible = (!q || card.textContent.toLowerCase().indexOf(q) !== -1) &&
           (!setting || !setting.value || card.dataset.category === setting.value) &&
           (!topic.value || card.dataset.topic === topic.value) &&
-          (!role.value || card.dataset.roles.split('|').indexOf(role.value) !== -1);
+          (!role.value || card.dataset.roles.split('|').indexOf(role.value) !== -1) &&
+          (!fresh || !fresh.checked || Date.parse(card.dataset.published + 'T00:00:00+08:00') >= monthAgo);
         card.hidden = !visible;
         if (visible) count++;
       });
@@ -22,7 +24,15 @@
     search.addEventListener('input', filter);
     if (setting) setting.addEventListener('change', filter);
     topic.addEventListener('change', filter); role.addEventListener('change', filter);
-    document.getElementById('rr-reset').addEventListener('click', function () { search.value = ''; if (setting) setting.value = ''; topic.value = ''; role.value = ''; filter(); search.focus(); });
+    if (fresh) fresh.addEventListener('change', filter);
+    document.getElementById('rr-reset').addEventListener('click', function () { search.value = ''; if (setting) setting.value = ''; topic.value = ''; role.value = ''; if (fresh) fresh.checked = false; filter(); search.focus(); });
+    // ?for=<role>&new=1 deep links (Dec 10 2026): preselect the role and the New this month filter.
+    var params = new URLSearchParams(location.search), wanted = params.get('for');
+    if (wanted && role.querySelector('option[value="' + wanted.replace(/[^a-z-]/g, '') + '"]')) role.value = wanted;
+    if (fresh && params.get('new') === '1') fresh.checked = true;
+    if (role.value || (fresh && fresh.checked)) filter();
+    // New-badge cards hide their badge after 30 days without a rebuild.
+    cards.forEach(function (card) { var b = card.querySelector('.rr-new-badge'); if (b && Date.parse(card.dataset.published + 'T00:00:00+08:00') < monthAgo) b.hidden = true; });
   }
   var steps = Array.from(document.querySelectorAll('.rr-step'));
   steps.forEach(function (step) {

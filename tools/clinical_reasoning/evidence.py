@@ -145,7 +145,11 @@ def visual(i,j):
  if i==7 and j==2:credit += ' <a href="https://banfffoundation.org/central-repository-for-banff-classification-resources-3/">Current Banff reference guide</a>.'
  return f'<div class="rr-evidence" data-evidence="{kind}"><p class="rr-kicker">Evidence to interpret</p><h3>{title}</h3>{body}<p class="rr-evidence-credit">{credit}</p></div>'
 
-QUESTION_TOTAL = 62 + sum(j>0 for i,j in EVIDENCE)
+from tools.clinical_reasoning.nutrition_cases import add_evidence as _nutrition_evidence
+_nutrition_evidence(add)
+from tools.clinical_reasoning.content import CASES as _CASES
+# One initial interpretation question per case, one question per development, plus later evidence tasks.
+QUESTION_TOTAL = sum(len(c['stages']) for c in _CASES) + len(_CASES) + sum(j>0 for i,j in EVIDENCE)
 # Keep downstream management questions from restating the finding before interpretation.
 EVIDENCE[4,1]['decision_prompt']='How should the repeat tracing, potassium and respiratory findings change the plan?'
 EVIDENCE[8,2]['decision_prompt']='Pain has resolved and the examinations remain stable. After interpreting the serial counts, what should the PD team do next?'

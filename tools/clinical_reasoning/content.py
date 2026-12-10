@@ -223,3 +223,9 @@ for index in (0, 4, 5, 9, 10, 11):
 
 from tools.clinical_reasoning.access_decision import enrich
 enrich(CASES[6])
+
+# Renal nutrition cases (Dec 10 2026) and role categories for every case.
+from tools.clinical_reasoning.nutrition_cases import NUTRITION_CASES
+CASES.extend(NUTRITION_CASES)
+from tools.clinical_reasoning.roles import apply as _apply_roles
+_apply_roles(CASES)

@@ -35,6 +35,11 @@ def anatomy_review():
     url+='?v='+hashlib.sha256((ROOT/url.lstrip('/')).read_bytes()).hexdigest()[:10]
     return f'<figure><img src="{url}" alt="Anterior anatomical illustration: right chest exit, cuff buried in the superficial tunnel anterior to the clavicle, one low right internal jugular entry curve, then right brachiocephalic vein, superior vena cava and right atrial tip."><figcaption>AI-generated anatomical teaching illustration, reviewed for the depicted catheter route. The cutaway exposes structures normally beneath the skin; it is not an insertion guide or confirmation of this patient’s tip position. A dry exit site does not exclude tunnel or bloodstream infection. <a href="{url}" target="_blank" rel="noopener">Open anatomy at full size</a>.</figcaption></figure>'
 
+def published_label(c):
+    import datetime
+    d=datetime.date.fromisoformat((c.get('published') or '2026-12-06')[:10])
+    return d.strftime('%B ')+str(d.day)+d.strftime(', %Y')
+
 def render(c,i,shell,reference,decision_resources,access_discussion):
     primer,primer_options,primer_best=PRIMERS[i]
     groups=[];number=1
@@ -55,7 +60,7 @@ def render(c,i,shell,reference,decision_resources,access_discussion):
     refs=''.join(reference(key).replace('<li>',f'<li id="ref-{n+1}">',1) for n,key in enumerate(c['sources']))
     resource_links=''.join(f'<li><a href="{RES[k][1]}">{E(RES[k][2])}</a></li>' for k in c['links'])
     abstract=f'<p><strong>Working problem:</strong> {E(c["skill"])}</p><p><strong>Reasoning:</strong> {E(c["reasoning"])}</p><p><strong>Reassess if:</strong> {E(c["reconsider"])}</p>'
-    hero=f'''<span class="hero-tag"><a href="/clinical-reasoning/">Renal Rounds</a></span><h1>{E(c['title'])}</h1><p class="rr-dek hero-tagline">{E(c['skill'])}</p><div class="rr-meta hero-meta"><span>Fictional teaching case</span><span>{len(c['stages'])} developments · {number-1} questions</span><span>Published December 6, 2026</span></div><details class="hero-abstract rr-summary"><summary>Clinical summary · includes case discussion</summary>{abstract}</details><template class="clinical-abstract">{abstract}</template>'''
+    hero=f'''<span class="hero-tag"><a href="/clinical-reasoning/">Renal Rounds</a></span><h1>{E(c['title'])}</h1><p class="rr-dek hero-tagline">{E(c['skill'])}</p><div class="rr-meta hero-meta"><span>Fictional teaching case</span><span>{len(c['stages'])} developments · {number-1} questions</span><span>Published {published_label(c)}</span></div><details class="hero-abstract rr-summary"><summary>Clinical summary · includes case discussion</summary>{abstract}</details><template class="clinical-abstract">{abstract}</template>'''
     links=[(f'development-{j+1}',f'Development {j+1}') for j in range(len(c['stages']))]+[('outcome','Follow-up'),('case-review','Discussion'),('figures','Images & algorithm'),('handover','Handover'),('sources','References'),('glossary','Glossary')]
     toc='<nav class="dd-toc rr-toc" aria-label="On this case">'+''.join(f'<a href="#{k}">{E(label)}</a>' for k,label in links)+'</nav>'
     gtext=' '.join([c['title'],c['opening'],str(c['stages']),c['reasoning'],c['evidence'],c['judgment'],c['reconsider'],c['handover']])
@@ -68,7 +73,7 @@ def render(c,i,shell,reference,decision_resources,access_discussion):
 <section class="section rr-box" id="case-review"><h2>Put the reasoning together</h2><p>{E(c['reasoning'])}</p><h3>Guideline support</h3><p>{E(c['evidence'])} {citations}</p><h3>Where judgment enters</h3><p>{E(c['judgment'])}</p><h3>What would change the plan?</h3><p>{E(c['reconsider'])}</p></section>
 {figures(c,i)}{access_discussion(c)}<section class="section rr-box" id="handover"><h2>The rounds handover</h2><p>{E(c['handover'])}</p></section>
 <div class="rr-verdict"><span class="rr-kicker">Take into the next consultation</span><p>{E(c['pearl'])}</p></div>
-<section class="ref-section" id="sources"><details class="ref-acc"><summary>References and evidence limits</summary><p>Sources checked December 6, 2026. Patients, observations and outcomes are fictional. Algorithms are teaching syntheses rather than validated clinical prediction or prescribing tools. Apply current protocols and individualized specialist assessment.</p><ol>{refs}</ol></details></section>{gl}
+<section class="ref-section" id="sources"><details class="ref-acc"><summary>References and evidence limits</summary><p>Sources checked {published_label(c)}. Patients, observations and outcomes are fictional. Algorithms are teaching syntheses rather than validated clinical prediction or prescribing tools. Apply current protocols and individualized specialist assessment.</p><ol>{refs}</ol></details></section>{gl}
 <div class="rr-pager"><a href="/clinical-reasoning/">All cases</a><a href="/clinical-reasoning/{nxt['slug']}">Next case: {E(nxt['title'])}</a></div></article>
 <aside class="rr-aside"><p class="rr-kicker">On rounds</p><h3>Setting</h3><p>{E(c['context'])}</p><h3>Before each question group</h3><p>Inspect the available record, tracing or image before naming the finding. Commit to an interpretation, then compare it with the explanation. A visual is included only when it adds an interpretation task.</p><h3>Keep exploring</h3><ul>{resource_links}</ul><p>Answers clear on reload. Your notes, bookmarks and reading position use this device’s storage; do not enter real patient identifiers.</p><p class="rr-notice">Fictional teaching material for clinicians. Use actual findings, local protocols and the responsible team for real care.</p></aside></div>'''
     return shell(f"clinical-reasoning/{c['slug']}.html",c['title'],c['skill']+' A development-led Philippine nephrology teaching case with images, an algorithm and linked resources.',hero,main,published=c.get('published'))

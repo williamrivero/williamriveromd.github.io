@@ -13,6 +13,8 @@ from tools.clinical_reasoning.sources import EXTRA_REFS
 NAVY='#071B42';TEAL='#008C82';IVORY='#FAF7F0';INK='#24384D';GRAY='#506073';LINE='#C4D2D3';SOFT='#E2F0EB';AMBER='#986026'
 FONT=Path('/System/Library/Fonts/Supplemental/Arial.ttf')
 BOLD=Path('/System/Library/Fonts/Supplemental/Arial Bold.ttf')
+if not FONT.exists():  # Linux: Liberation Sans is metric-compatible with Arial, so wrapping is identical.
+    FONT=Path('/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf');BOLD=Path('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf')
 # Canonical artwork is embedded, not redrawn.
 LOGO=base64.b64encode((ROOT/'brand/care-loop-v2/master/rcm-icon-192.png').read_bytes()).decode()
 
@@ -119,6 +121,8 @@ def algorithm(c,v):
     # Source identifiers remain present even in the standalone downloaded file.
     from tools.clinical_reasoning.build import REFS
     labels={'ckd':'KDIGO CKD (2024)','aki':'KDIGO AKI (2012)','hd-fluid':'UKKA fluid in hemodialysis (2019)','ada':'ADA Standards of Care (2026)','glomerular':'KDIGO glomerular diseases (2021)','anca':'KDIGO ANCA vasculitis (2024)','sodium':'European hyponatremia guideline (2014)','sodium-review':'Martin-Grace et al., hyponatremia (2022)','hyperkalemia':'UKKA hyperkalemia (2026)','catheter':'IDSA catheter-related infection (2009)','vascular-access':'KDOQI vascular access, 2019 update (2020)','transplant':'KDIGO transplant recipients (2009)','pd':'ISPD peritonitis (2022)','nutrition':'ESPEN hospitalized kidney disease (2024)','heart-failure':'ESC acute heart failure messages (2021)','heart-failure-current':'ESC heart failure pocket guidelines (2026)'}
+    from tools.clinical_reasoning.nutrition_cases import REF_LABELS
+    labels.update(REF_LABELS)
     keys=[]
     for k in c['sources']:
         dest=REFS[k][1];keys.append((k,dest))
@@ -135,9 +139,11 @@ def algorithm(c,v):
 
 def main():
     out=ROOT/'images/clinical-reasoning';out.mkdir(exist_ok=True,parents=True)
+    only=set(sys.argv[1:])  # optional slugs: render just these cases
     for c,v in zip(CASES,VISUALS):
+        if only and c['slug'] not in only:continue
         case_image(c,v).save(out/(c['slug']+'-case.svg'))
         case_image(c,v,True).save(out/(c['slug']+'-phone.svg'))
         algorithm(c,v).save(out/(c['slug']+'-algorithm.svg'))
-    print('Rendered 12 teaching images, 12 phone companions and 12 SVG algorithms')
+    print(f'Rendered teaching images, phone companions and SVG algorithms for {len(only) or len(CASES)} cases')
 if __name__=='__main__':main()

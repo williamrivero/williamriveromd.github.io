@@ -136,3 +136,5 @@ VISUALS = [
       proceed='Individualize ongoing decongestion and monitoring; plan an achievable discharge regimen.',
       revise='Reopen the phenotype and treatment plan; do not carry forward yesterday’s orders blindly.')
 ]
+from tools.clinical_reasoning.nutrition_cases import VISUALS as _NV
+VISUALS.extend(_NV)

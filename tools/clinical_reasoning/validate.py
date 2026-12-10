@@ -44,13 +44,13 @@ for i,c in enumerate(CASES):
   assert tree.find('{http://www.w3.org/2000/svg}desc') is not None
   images=tree.findall('.//{http://www.w3.org/2000/svg}image');assert images and all(e.attrib['href'].startswith('data:image/png;base64,') for e in images)
   assert svg.with_suffix('.png').is_file(),svg
-assert (developments,questions)==(50,QUESTION_TOTAL),(developments,questions)
-print(f'PASS: 12 cases, 50 developments, {questions} questions, ordered updates, primary references, study hooks, local links and 36 self-contained SVG / PNG pairs.')
+assert (developments,questions)==(sum(len(c["stages"]) for c in CASES),QUESTION_TOTAL),(developments,questions)
+print(f'PASS: {len(CASES)} cases, {developments} developments, {questions} questions, ordered updates, primary references, study hooks, local links and {3*len(CASES)} self-contained SVG / PNG pairs.')
 
 import json
 cal=json.loads((ROOT/'images/clinical-reasoning/evidence/ecg-calibration.json').read_text())
 for label in ['A','B']:
  assert cal['qrs_'+label+'_units']/cal['units_per_mm']/cal['paper_speed_mm_s']*1000==cal['qrs_'+label+'_ms']
-assert len(EVIDENCE)==15
-assert all(any(case==i for case,j in EVIDENCE) for i in range(12))
-print('PASS: 15 evidence tasks cover all cases; ECG calibration is consistent.')
+assert len(EVIDENCE)==19
+assert all(any(case==i for case,j in EVIDENCE) for i in range(len(CASES)))
+print('PASS: 19 evidence tasks cover all cases; ECG calibration is consistent.')

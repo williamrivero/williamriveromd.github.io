@@ -146,3 +146,6 @@ STAGE_LINKS[6][3:3] = [
  [('access','Review life-plan and permanent-access choices.'),('pd-guide','Compare modality suitability, support and training requirements.'),('catheter-exposure','Describe time at risk; this is not a validated selector of fistula, graft or PD.')],
  [('access-burden','Compare the recorded procedure burden, without treating the calculation as an individual access recommendation.'),('financial','Verify the actual assistance pathway and remaining costs.'),('finder','Identify services, then directly confirm acceptance and procedure availability.')]
 ]
+from tools.clinical_reasoning.nutrition_cases import RES as _NR, STAGE_LINKS as _NS
+RES.update(_NR)
+STAGE_LINKS.extend(_NS)

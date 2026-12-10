@@ -14,17 +14,21 @@ icons={
 'clock':'<circle cx="85" cy="115" r="105" fill="#E8E9D9" stroke="#8ABBB2" stroke-width="9"/><path d="M85 40v75l50 35" fill="none" stroke="#237E7D" stroke-width="12" stroke-linecap="round"/><circle cx="85" cy="115" r="10" fill="#D4AA6A"/>',
 'shield':'<path d="M85 0L185 40v75q0 80-100 135Q-15 195-15 115V40Z" fill="#75B7AA" stroke="#B2DDD0" stroke-width="7"/><path d="M85 55v120M25 115h120" stroke="#E9F0DD" stroke-width="25"/>'}
 scenes=[('kidney','pill'),('machine','heart'),('kidney','lab'),('lab','clock'),('machine','clock'),('machine','clipboard'),('machine','shield'),('kidney','shield'),('bag','lab'),('clipboard','kidney'),('plate','kidney'),('heart','kidney')]
-for i,(c,(a,b)) in enumerate(zip(CASES,scenes)):
- s=Canvas(900,500,c['topic']+' illustration','Editorial illustration for a fictional nephrology case; not diagnostic imaging.')
- s.parts.append('<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102941"/><stop offset="1" stop-color="#21565B"/></linearGradient></defs><rect width="900" height="500" fill="url(#bg)"/><circle cx="620" cy="210" r="270" fill="#77C9B4" opacity=".06"/><circle cx="240" cy="280" r="180" fill="#9ED9C7" opacity=".08"/>')
- s.parts.append('<path d="M80 370H820" stroke="#A6DBCF" stroke-opacity=".18" stroke-width="2"/>')
- s.parts.append('<g transform="translate(220 100) scale(1.12)">'+icons[a]+'</g><g transform="translate(540 145) scale(.78)">'+icons[b]+'</g>')
- s.parts.append('<path d="M430 246h62m-14-14 14 14-14 14" fill="none" stroke="#A9D9CA" stroke-width="5" stroke-linecap="round"/>')
- s.text(45,440,c['topic'].upper(),810,22,'#D3EBE3',True)
- s.text(45,475,'RENAL ROUNDS  /  '+str(i+1).zfill(2),810,16,'#9BBDBE')
- # Canonical mark, unchanged, on a light inset.
- from tools.clinical_reasoning.render_visuals import LOGO
- s.rect(40,30,62,62,'#FAF7F0',r=12)
- s.parts.append(f'<image x="48" y="38" width="46" height="46" href="data:image/png;base64,{LOGO}"/>')
- s.save(out/(c['slug']+'-illustration.svg'))
-print('Rendered 12 illustrated card thumbnails')
+def main():
+    for i,(c,(a,b)) in enumerate(zip(CASES,scenes)):
+     s=Canvas(900,500,c['topic']+' illustration','Editorial illustration for a fictional nephrology case; not diagnostic imaging.')
+     s.parts.append('<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102941"/><stop offset="1" stop-color="#21565B"/></linearGradient></defs><rect width="900" height="500" fill="url(#bg)"/><circle cx="620" cy="210" r="270" fill="#77C9B4" opacity=".06"/><circle cx="240" cy="280" r="180" fill="#9ED9C7" opacity=".08"/>')
+     s.parts.append('<path d="M80 370H820" stroke="#A6DBCF" stroke-opacity=".18" stroke-width="2"/>')
+     s.parts.append('<g transform="translate(220 100) scale(1.12)">'+icons[a]+'</g><g transform="translate(540 145) scale(.78)">'+icons[b]+'</g>')
+     s.parts.append('<path d="M430 246h62m-14-14 14 14-14 14" fill="none" stroke="#A9D9CA" stroke-width="5" stroke-linecap="round"/>')
+     s.text(45,440,c['topic'].upper(),810,22,'#D3EBE3',True)
+     s.text(45,475,'RENAL ROUNDS  /  '+str(i+1).zfill(2),810,16,'#9BBDBE')
+     # Canonical mark, unchanged, on a light inset.
+     from tools.clinical_reasoning.render_visuals import LOGO
+     s.rect(40,30,62,62,'#FAF7F0',r=12)
+     s.parts.append(f'<image x="48" y="38" width="46" height="46" href="data:image/png;base64,{LOGO}"/>')
+     s.save(out/(c['slug']+'-illustration.svg'))
+    print('Rendered 12 illustrated card thumbnails')
+
+if __name__=='__main__':
+    main()

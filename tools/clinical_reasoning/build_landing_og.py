@@ -9,6 +9,8 @@ from tools.clinical_reasoning.evidence import QUESTION_TOTAL
 from tools.clinical_reasoning.landing_composition import CATEGORIES
 im=Image.new('RGB',(1200,630),'#0b1829');d=ImageDraw.Draw(im)
 reg='/System/Library/Fonts/Supplemental/Arial.ttf';bold='/System/Library/Fonts/Supplemental/Arial Bold.ttf'
+import os
+if not os.path.exists(reg):reg='/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf';bold='/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 def text(x,y,s,size,fill='#eef7f7',b=False):d.text((x,y),s,font=ImageFont.truetype(bold if b else reg,size),fill=fill)
 logo=Image.open(ROOT/'brand/care-loop-v2/master/rcm-icon-192.png').convert('RGBA');logo.thumbnail((68,68));im.paste(logo,(58,32),logo)
 text(145,39,'RENAL CARE MATTERS',22,b=True);text(145,70,'BROADEN • PHILIPPINE NEPHROLOGY PRACTICE',14,'#9bd5c8')
