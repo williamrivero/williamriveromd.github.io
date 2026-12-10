@@ -44,7 +44,7 @@ VIDEOS = {
     "study-tools": ("/videos/academy/study-tools-explainer.mp4", "How to use the Academy study tools", "3 min 6 s", "3:06", "#0e4a50", "#8fd3d8"),
     "renal-rounds": ("/videos/clinical-reasoning/renal-rounds-explainer.mp4", "How to use Renal Rounds", "1 min 30 s", "1:30", "#0e4a50", "#8fd3d8"),
     "journal-club": ("/videos/journal-club/journal-club-explainer.mp4", "How to use the Journal Club", "2 min 13 s", "2:13", "#4B3280", "#c9b6ee"),
-    "handouts": ("/videos/handouts/handouts-explainer.mp4", "How to use the Handouts", "2 min 38 s", "2:38", "#92710a", "#f3d27a"),
+    "handouts": ("/videos/handouts/handouts-explainer.mp4", "How to use Handouts & Booklets", "2 min 38 s", "2:38", "#92710a", "#f3d27a"),
     "epo-injection": ("/videos/handouts/epo-injection-explainer.mp4", "How to inject your EPO at home", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
     "insulin-injection": ("/videos/handouts/insulin-injection-explainer.mp4", "How to inject insulin: pen and syringe", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
     "rx-check": ("/videos/tools/rx-check-explainer.mp4", "How to use Renal Rx Check", "2 min 37 s", "2:37", "#0e4a50", "#8fd3d8"),   # Dec 8 2026

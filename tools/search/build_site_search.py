@@ -30,7 +30,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "data", "site-search.json")
 
-GROUPS = [("guides", "Guides"), ("handouts", "Handouts"), ("tools", "Tools"), ("videos", "Videos"),
+GROUPS = [("guides", "Guides"), ("handouts", "Handouts & Booklets"), ("tools", "Tools"), ("videos", "Videos"),
           ("drugs", "Drugs"), ("academy", "Academy"), ("journal", "Journal Club"), ("pages", "Pages")]
 GI = {g: i for i, (g, _) in enumerate(GROUPS)}
 
@@ -205,7 +205,7 @@ def journal(rows):
 
 
 PAGES = [("Home", "/", "Renal Care Matters home"), ("Guides", "/guides/", "Every guide, by topic and audience"),
-         ("Handouts", "/downloads/", "Printable, fillable patient handouts (PDF)"),
+         ("Handouts & Booklets", "/downloads/", "Printable, fillable handouts and booklets (PDF)"),
          ("Academy", "/academy/", "Training for every role in kidney care"),
          ("Physiology course", "/guides/normal-kidney-physiology", "Normal kidney physiology, a 13-part course"),
          ("Nephrology Atlas", "/atlas/", "Illustrations, 3D models, radiology and biopsy cases, video lessons"),

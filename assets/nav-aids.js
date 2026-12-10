@@ -9,7 +9,7 @@
  *      scrolled away; phones get a "Jump to" button at the start of the pill bar that opens the full list.
  *   5. "Keep going" at the end of a guide: the matching handout, tool, calculator and video (data/nav-aids.json,
  *      built by tools/nav/build_nav_aids.py, which also writes the breadcrumbs into each guide).
- *   6. Phone tab bar (<= 640 px): Search, Tools, Handouts, Saved, Menu. It slides away while you read (scrolling down)
+ *   6. Phone tab bar (<= 640 px): Search, Tools, Handouts & Booklets (two-line label, Dec 10 2026), Saved, Menu. It slides away while you read (scrolling down)
  *      like the floating buttons and comes back when you scroll up; the floating-button dock sits above it.
  * Edit this file, then run patch_site_nav.py (it fingerprints this file and writes its name into site-nav.js). */
 (function () {
@@ -186,7 +186,7 @@
     "html.rcm-tb-on body.rcm-tts-on .rcm-tb{display:none}}",
     ".rcm-tb button,.rcm-tb a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:rgba(255,255,255,.82);",
     "font:600 11px/1 " + F + ";text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}",
-    ".rcm-tb svg{width:22px;height:22px}.rcm-tb .on{color:#e3c26a}.rcm-tb :focus-visible{outline:2px solid #e3c26a;outline-offset:-4px;border-radius:10px}",
+    ".rcm-tb .rcm-tb-2l{font-size:10px;line-height:1.1;text-align:center;white-space:normal;max-width:68px}.rcm-tb svg{width:22px;height:22px}.rcm-tb .on{color:#e3c26a}.rcm-tb :focus-visible{outline:2px solid #e3c26a;outline-offset:-4px;border-radius:10px}",
     "html[data-shade=epaper] .rcm-tb{background:#fff;border-top:1px solid #000}html[data-shade=epaper] .rcm-tb :is(a,button){color:#000}",
     "@media (prefers-reduced-motion:reduce){.rcm-tb{transition:none!important}}"
   ].join("");
@@ -481,7 +481,7 @@
     var hand = /^\/downloads\//.test(path);
     bar.innerHTML = '<button type="button" data-t="search">' + I.search + "<span>Search</span></button>" +
       '<button type="button" data-t="tools" aria-haspopup="dialog">' + I.tools + "<span>Tools</span></button>" +
-      '<a href="/downloads/"' + (hand ? ' class="on" aria-current="page"' : "") + ">" + I.doc + "<span>Handouts</span></a>" +
+      '<a href="/downloads/"' + (hand ? ' class="on" aria-current="page"' : "") + ">" + I.doc + '<span class="rcm-tb-2l">Handouts &amp; Booklets</span></a>' +
       '<button type="button" data-t="saved" aria-haspopup="dialog">' + I.mark + "<span>Saved</span></button>" +
       '<button type="button" data-t="menu">' + I.menu + "<span>Menu</span></button>";
     D.body.appendChild(bar);

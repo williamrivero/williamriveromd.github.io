@@ -539,10 +539,10 @@ def landing(rows) -> str:
     body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, feat, browse, FILTER_JS, how, clin, made, related]) + "\n</main>"
 
     url, img = f"{SITE}/downloads/", f"{SITE}/images/og/handouts.jpg"
-    desc = (f"{len(pub)} free printable kidney-care handouts: Filipino food guides, logs and trackers, emergency plans and "
+    desc = (f"{len(pub)} free printable kidney-care handouts and booklets: Filipino food guides, logs and trackers, emergency plans and "
             "medicine cards, many fillable on screen. Print at A4, with a QR code to each guide.")
-    title = "Printable patient handouts · Renal Care Matters"
-    jsonld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Printable patient handouts",
+    title = "Handouts &amp; Booklets · Renal Care Matters"
+    jsonld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Handouts & Booklets",
                          "description": desc, "url": url, "inLanguage": "en",
                          "isPartOf": {"@type": "WebSite", "name": "Renal Care Matters", "url": SITE + "/"},
                          "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
@@ -558,16 +558,16 @@ def landing(rows) -> str:
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Renal Care Matters">
-<meta property="og:title" content="Printable patient handouts">
+<meta property="og:title" content="Handouts &amp; Booklets for kidney care">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{img}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Printable patient handouts on renalcarematters.com">
+<meta property="og:image:alt" content="Printable handouts and booklets on renalcarematters.com">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Printable patient handouts">
+<meta name="twitter:title" content="Handouts &amp; Booklets for kidney care">
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{img}">
 <script type="application/ld+json">{jsonld}</script>"""
@@ -611,7 +611,7 @@ def prepare_page(rows) -> str:
 <link rel="canonical" href="{SITE}/downloads/prepare">"""
     css = PREP_CSS
     body = f"""<section class="w-hero hp-hero"><div class="in">
-<nav class="w-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/downloads/">Handouts</a><span aria-hidden="true">›</span><span>Prepare &amp; print</span></nav>
+<nav class="w-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/downloads/">Handouts &amp; Booklets</a><span aria-hidden="true">›</span><span>Prepare &amp; print</span></nav>
 <span class="w-tag">Prepare &amp; print</span>
 <h1 id="hp-title">Prepare a handout</h1>
 <p class="w-lead">Fill in the handout, highlight what matters, add notes, stamps and a clinician notes page, choose the pages, then print, save or share it.</p>
@@ -748,7 +748,7 @@ def og_card() -> bytes:
     logo = Image.open(REPO / "brand/logo-horizontal-dark.png").convert("RGBA")
     logo.thumbnail((230, 87), Image.Resampling.LANCZOS)
     im.paste(logo, (66, 44), logo)
-    d.text((68, 176), "PRINTABLE PATIENT HANDOUTS", font=small, fill="#a4d3ce")
+    d.text((68, 176), "PRINTABLE HANDOUTS & BOOKLETS", font=small, fill="#a4d3ce")
     d.text((62, 226), "Kidney care.", font=bold, fill="#f3f7f7")
     d.text((62, 315), "To take home.", font=bold, fill="#eacd8e")
     d.text((68, 438), "Free to print, fill in, and share.", font=mid, fill="#c2d6dd")

@@ -22,7 +22,7 @@ def render(pub, cats, slot, xpl=""):
     tiles = ''.join(f'''<a class="hl-tile{' active' if i == 0 else ''}" data-category="{c['key']}" href="?cat={c['key']}#browse" aria-label="{c['count']} {esc(c['label'])} handouts"><span class="hl-number" aria-hidden="true" data-total="{c['count']}">{c['count']:02}</span><span>{esc(c['label'])}</span><span class="hl-tile-action">Browse ↗</span></a>''' for i,c in enumerate(categories))
     config = json.dumps(categories, ensure_ascii=False).replace('</','<\\/')
     hero = f'''<section class="w-hero ho-anim"><div id="handout-landing" class="hl">
-<div class="hl-hero"><div class="hl-copy"><p class="hl-eyebrow">REVIEW · PRINTABLE PATIENT HANDOUTS</p>
+<div class="hl-hero"><div class="hl-copy"><p class="hl-eyebrow">EXPLORE · HANDOUTS &amp; BOOKLETS</p>
 <h1>Kidney care.<span>To take home.</span></h1>
 <div class="hl-selector" role="group" aria-label="Explore handout categories">
 <div class="hl-selector-top"><span class="hl-eyebrow">CHOOSE</span><span id="hl-position">01 / {len(categories):02}</span></div>
