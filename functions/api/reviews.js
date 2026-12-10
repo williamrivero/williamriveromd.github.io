@@ -1,6 +1,6 @@
 // GET  /api/reviews  -> public summary of APPROVED ratings: average, count, distribution, approved comments
 // POST /api/reviews  -> submit a rating (1-5) with an optional comment, name and role; held for approval
-import { db, json, hashIp, clean, ROLES, humanCheck, reserveSubmission, COUNTED, ASPECTS, FEATURES } from "../../functions-lib/reviews.js";
+import { db, json, hashIp, clean, ROLES, humanCheck, reserveSubmission, COUNTED, ASPECTS, FEATURES, FEATURE_NAMES } from "../../functions-lib/reviews.js";
 import { sendAlert, ADMIN_URL } from "../../functions-lib/notify.js";
 
 export async function onRequestGet({ env, request }) {
@@ -75,7 +75,7 @@ export async function onRequestPost(context) {
     `Human check: ${ts.status}${ts.err ? " (" + ts.err + ")" : ""}`,
     `Stars: ${"★".repeat(stars)}${"☆".repeat(5 - stars)} (${stars}/5)`,
     name ? `Name: ${name}` : "", role ? `Role: ${role}` : "", page ? `Page: ${page}` : "",
-    features ? `Likes most: ${features.replace(/,/g, ", ")}` : "",
+    features ? `Likes most: ${features.split(",").map((f) => FEATURE_NAMES[f] || f).join(", ")}` : "",
     comment ? `\nComment:\n${comment}` : "", improve ? `\nWhat to improve (private):\n${improve}` : "",
     `\nApprove or reject it: ${ADMIN_URL}`,
   ]);

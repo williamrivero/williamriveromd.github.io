@@ -25,7 +25,11 @@ export const SCHEMA = `CREATE TABLE IF NOT EXISTS reviews (
 export const ASPECTS = ["a_ease", "a_design", "a_read", "a_nav", "a_content", "a_useful", "a_learn"];
 // "What do you like most?": up to 3 of these keys ("free" = the site being free to use). "improve" is private (admin only); "comment" is public once approved.
 export const FEATURES = ["guides", "calculators", "drugs", "scheduler", "interactions", "academy", "atlas",
-  "physiology", "languages", "offline", "free", "other"];
+  "physiology", "languages", "offline", "newtools", "free", "other"];
+// Readable names for the alert email (keep in step with FEATURE_NAMES in review.html and FEAT in review-admin.html).
+export const FEATURE_NAMES = { guides: "Guides", calculators: "Calculators", drugs: "Drug Index", scheduler: "Med Scheduler",
+  interactions: "Interaction checker", academy: "Academy", atlas: "Atlas", physiology: "Physiology", languages: "Languages",
+  offline: "Offline apps", newtools: "New sections and tools", free: "It's free", other: "Other" };
 // Every submission starts 'pending' (Dr. Rivero, Nov 26 2026: ratings are validated too).
 // status: 'pending' | 'approved' (rating counts, comment shown) | 'rating_only' (rating counts, comment hidden)
 //         | 'rejected' (excluded from everything)

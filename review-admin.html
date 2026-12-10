@@ -94,7 +94,7 @@
   "use strict";
   var API = "/api/reviews/admin", status = "pending", items = [];
   var ASP = { a_ease: "Ease", a_design: "Design", a_read: "Readability", a_nav: "Navigation", a_content: "Content", a_useful: "Usefulness", a_learn: "Learning value" };
-  var FEAT = { guides: "Guides", calculators: "Calculators", drugs: "Drug Index", scheduler: "Med Scheduler", interactions: "Interaction checker", academy: "Academy", atlas: "Atlas", physiology: "Physiology", languages: "Languages", offline: "Offline apps", free: "It's free", other: "Other" };
+  var FEAT = { guides: "Guides", calculators: "Calculators", drugs: "Drug Index", scheduler: "Med Scheduler", interactions: "Interaction checker", academy: "Academy", atlas: "Atlas", physiology: "Physiology", languages: "Languages", offline: "Offline apps", newtools: "New sections and tools", free: "It's free", other: "Other" };
   var ROLE = { patient: "Patient", family: "Family/caregiver", clinician: "Clinician", staff: "Dialysis staff/trainee", student: "Student", other: "Other" };
   function token() { try { return sessionStorage.getItem("rcm-rv-key") || ""; } catch (e) { return ""; } }
   function when(c) {    // stored as UTC "YYYY-MM-DD HH:MM:SS"; shown in Manila time, American style
