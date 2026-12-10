@@ -918,7 +918,7 @@ special medical purposes (FSMP, such as renal nutrition formulas) or for special
 supervision. Foods for special dietary use (FSDU) are foods formulated for a particular dietary need, such as diabetes or dialysis; not medicines.
 Food products registered under neither heading and not as food supplements (milk supplements, adult nutrition drinks, ready-to-use
 supplementary foods) are marked "Other food registration".</p>
-<style id="dd-sticky-search">#dd-index>.dd-search,#ds-index>.dd-search{position:sticky;top:56px;z-index:30;background:var(--bg);padding:10px 0;margin-top:-10px}@media (max-width:600px){#dd-index>.dd-search,#ds-index>.dd-search{position:static;padding:0;margin-top:0}}@media print{#dd-index>.dd-search,#ds-index>.dd-search{position:static}}</style>
+<style id="dd-sticky-search">#dd-index>.dd-search,#ds-index>.dd-search{{position:sticky;top:56px;z-index:30;background:var(--bg);padding:10px 0;margin-top:-10px}}@media (max-width:600px){{#dd-index>.dd-search,#ds-index>.dd-search{{position:static;padding:0;margin-top:0}}}}@media print{{#dd-index>.dd-search,#ds-index>.dd-search{{position:static}}}}</style>
 <div class="dd-search" role="search">
 <label class="dd-hidden" for="ds-q">Search food supplements</label>
 <input id="ds-q" type="search" placeholder="Brand, ingredient, distributor, or FR number (e.g., Renadyl, magnesium, Healthy Options)" autocomplete="off" spellcheck="false">

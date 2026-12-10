@@ -376,6 +376,23 @@ table.dd-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .dd-table tbody tr:last-child td { border-bottom: none; }
 .dd-table tbody tr:hover td { background: var(--bg); }
 .dd-table .dd-brand { font-weight: 700; color: var(--text); }
+/* Brand column (Dec 10 2026, Dr. Rivero: "it seems squished"). site-nav.js gives every td overflow-wrap:anywhere, so
+   the auto table layout shrank Brand to ~75 px and split names mid-word ("Hylodin|e HB"). Give it a floor, and break
+   cells only between words (a single over-long word still wraps); the wide text columns take the squeeze instead. */
+@media (min-width: 761px) {
+  .dd-table td[data-label="Brand"] { min-width: 150px; width: 14%; }
+  .dd-table td > div { overflow-wrap: break-word; }
+  .dd-table td[data-label="Valid until"] { min-width: 104px; }
+  .dd-table td[data-label="Package insert"] { min-width: 110px; width: 11%; }
+}
+/* Tablets: let the column headings wrap so eight columns fit the 1024 px portrait column with little sideways scroll */
+@media (min-width: 761px) and (max-width: 1100px) {
+  table.dd-table { font-size: 13px; }
+  .dd-table th { white-space: normal; }
+  .dd-table th button, .dd-table td { padding-left: 8px; padding-right: 8px; }
+  .dd-table td[data-label="Brand"] { min-width: 124px; }
+  .dd-table td[data-label="Package insert"] { min-width: 0; }
+}
 .dd-sub { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 .dd-reg { font-family: 'Inter', sans-serif; font-size: 12.5px; white-space: nowrap; }
 .dd-tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
@@ -6011,7 +6028,7 @@ Search by brand, generic, class, indication, manufacturer or registration number
   </div>
 </section>
 <main class="container dd-wide" id="dd-index" data-src="/drugs/search-index.json" data-extra="/drugs/search-extra.json"{' data-supp="/drugs/supplements/search-index.json"' if supp_n else ''}>
-<style id="dd-sticky-search">#dd-index>.dd-search,#ds-index>.dd-search{position:sticky;top:56px;z-index:30;background:var(--bg);padding:10px 0;margin-top:-10px}@media (max-width:600px){#dd-index>.dd-search,#ds-index>.dd-search{position:static;padding:0;margin-top:0}}@media print{#dd-index>.dd-search,#ds-index>.dd-search{position:static}}</style>
+<style id="dd-sticky-search">#dd-index>.dd-search,#ds-index>.dd-search{{position:sticky;top:56px;z-index:30;background:var(--bg);padding:10px 0;margin-top:-10px}}@media (max-width:600px){{#dd-index>.dd-search,#ds-index>.dd-search{{position:static;padding:0;margin-top:0}}}}@media print{{#dd-index>.dd-search,#ds-index>.dd-search{{position:static}}}}</style>
 <div class="dd-favs no-print" id="dd-favs" hidden><span class="dd-ix-ql">★ Favorites</span><div class="dd-ix-qchips" id="dd-favlist"></div></div>
 <div class="dd-search" role="search">
 <label class="dd-hidden" for="dd-sq">Search the drug index</label>
