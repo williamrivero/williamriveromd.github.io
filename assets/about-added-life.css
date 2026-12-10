@@ -1,19 +1,23 @@
-/* One of each additional homepage species, behind the expanded About content. */
-.about-life-host{position:relative;isolation:isolate;overflow:hidden}
-.about-life-host>:not(.about-added-life){position:relative;z-index:1}
-.about-life-host>.about-added-life{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.48}
+/* One continuous swimming field, clipped only below the submerged iceberg. */
+body>main{position:relative;isolation:isolate}
+.about-open-water{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+body>main>section{position:relative;z-index:1}
+.about-open-water>.about-added-life{position:absolute;inset:0;pointer-events:none;opacity:.62}
 .about-added-life>canvas{display:block;width:100%;height:100%}
-.about-lace>canvas{position:absolute;top:25%;right:0;width:230px;height:230px;animation:about-lace-drift 31s ease-in-out infinite alternate,ethereal-pulse 11s ease-in-out -4s infinite;animation-play-state:paused}
-.about-lace[data-kind=star-sphere]>canvas{animation-delay:-14s;top:35%;right:7%}
-.about-lace[data-kind=branching-drifter]>canvas{animation-delay:-22s;top:10%}
-.history-layout>.about-lace>canvas{top:auto;bottom:8%;right:4%;width:280px;height:280px}
-.about-added-life.snake-water{opacity:.6}
-.about-added-life .snake-body{position:absolute;left:4%;bottom:8%;width:245px;height:75px;animation:about-snake-current 35s ease-in-out infinite alternate;animation-play-state:paused}
-.about-added-life .snake-body canvas{width:245px;height:75px}
+.tools .tool-groups{background:transparent;border:1px solid #b8ded321}
+.tools .tool-group{background:#09263055;border:1px solid #b8ded312}
+.about-open-water .about-lace>canvas,.about-open-water .snake-body{position:absolute;left:0;top:0;width:230px;height:230px;animation:about-free-current var(--duration) ease-in-out var(--delay) infinite alternate;animation-play-state:paused;will-change:transform}
+.about-open-water .snake-body,.about-open-water .snake-body canvas{width:245px;height:75px}
 .about-added-life[data-active=true]>canvas,.about-added-life[data-active=true] .snake-body{animation-play-state:running}
-@keyframes about-lace-drift{0%{transform:translate(-30px,20px) rotate(-12deg) scale(.65);opacity:.5}50%{transform:translate(15px,-25px) rotate(8deg) scale(1);opacity:.9}100%{transform:translate(-60px,15px) rotate(-5deg) scale(.75);opacity:.6}}
-@keyframes about-snake-current{0%{transform:translateX(-20px) rotate(-10deg)}100%{transform:translateX(180px) rotate(12deg)}}
-@media(max-width:780px){.about-life-host>.about-added-life{opacity:.28}.about-lace>canvas{width:180px;height:180px}}
+@keyframes about-free-current{0%{transform:translate(calc(var(--travel-x)*.1),calc(var(--travel-y)*.08)) rotate(-12deg) scale(.7);opacity:.5}28%{transform:translate(calc(var(--travel-x)*.9),calc(var(--travel-y)*.35)) rotate(9deg) scale(1);opacity:.9}62%{transform:translate(calc(var(--travel-x)*.15),calc(var(--travel-y)*.72)) rotate(-7deg) scale(.8);opacity:.65}100%{transform:translate(calc(var(--travel-x)*.8),calc(var(--travel-y)*.95)) rotate(12deg) scale(.9);opacity:.8}}
+@media(max-width:780px){.about-open-water>.about-added-life{opacity:.34}.about-open-water .about-lace>canvas{width:175px;height:175px}}
 .motion-paused .about-added-life *{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.about-added-life *{animation:none!important}}
-@media print{.about-added-life{display:none!important}}
+@media(prefers-reduced-motion:reduce){.about-added-life *{animation:none!important;will-change:auto}.about-open-water .about-lace>canvas,.about-open-water .snake-body{left:55%;top:var(--rest,40%)}.about-open-water [data-kind=star-sphere]{--rest:15%}.about-open-water [data-kind=branching-drifter]{--rest:75%}.about-open-water [data-kind=lace-bell]{--rest:60%}}
+@media print{.about-open-water{display:none!important}}
+
+/* Slow body light, with no surrounding halo or flashing. */
+.about-open-water>.about-added-life{animation:about-body-light var(--light-duration,11s) ease-in-out var(--delay) infinite;animation-play-state:paused}
+.about-open-water>.about-added-life[data-active=true]{animation-play-state:running}
+@keyframes about-body-light{0%,100%{filter:brightness(.85) saturate(.9)}45%{filter:brightness(1.55) saturate(1.2)}68%{filter:brightness(1.05) saturate(1)}}
+.motion-paused .about-open-water>.about-added-life{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.about-open-water>.about-added-life{animation:none!important;filter:none}}
