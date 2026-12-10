@@ -652,6 +652,9 @@ html[data-theme~="dark"] .hp-hero .w-tag{color:#f3d27a;background:rgba(243,210,1
 .hp-out{margin-left:auto;gap:6px;}
 .hp-tool .s{display:none;}
 .hp-b.hp-ghost{border-color:var(--border);}
+.hp-legacy{margin:0 0 10px;padding:10px 12px;border:1px solid #b8860b;border-radius:10px;background:var(--soft);font-size:13.5px;line-height:1.5;}
+.hp-legacy p{margin:0 0 8px;}
+.hp-legacy .hp-b{margin:2px 4px 2px 0;}
 .hp-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:40px;padding:6px 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);font:700 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer;}
 .hp-b:hover{background:var(--soft);}
 .hp-b[aria-pressed="true"]{background:#6b4a00;color:#fff;}

@@ -17,16 +17,12 @@
   var app = document.getElementById("hp-app"), pick = document.getElementById("hp-pick");
   var slug = (new URLSearchParams(location.search).get("h") || "").trim();
   // Handout files were renamed from wgmr-<name> to rcm-<name> (Dec 10 2026): links already shared with the old name
-  // still open the right handout, and a draft kept under the old name is carried over once.
+  // still open the right handout. Drafts kept under the old name are handled at draft load (both links), never deleted.
   if (/^wgmr-/.test(slug) && CFG.handouts["rcm-" + slug.slice(5)]) {
-    var oldSlug = slug;
     slug = "rcm-" + slug.slice(5);
     try {
       var q = new URLSearchParams(location.search); q.set("h", slug);
       history.replaceState(null, "", location.pathname + "?" + q.toString() + location.hash);
-      var od = localStorage.getItem("rcm-hp-draft:" + oldSlug);
-      if (od && !localStorage.getItem("rcm-hp-draft:" + slug)) localStorage.setItem("rcm-hp-draft:" + slug, od);
-      if (od) localStorage.removeItem("rcm-hp-draft:" + oldSlug);
     } catch (e) {}
   }
   var H = CFG.handouts[slug];
@@ -85,6 +81,9 @@
   var undoStack = [], redoStack = [];
   var pdf = null, bytes = null, pages = [], fieldsMeta = {}, sel = null;
   var draftKey = "rcm-hp-draft:" + slug;
+  // Draft saved before the rename (key rcm-hp-draft:wgmr-<name>), and the marker that records it was carried over.
+  var legacyKey = /^rcm-/.test(slug) ? "rcm-hp-draft:wgmr-" + slug.slice(4) : null;
+  var legacySeenKey = legacyKey ? "rcm-hp-legacy-seen:" + slug : null;
 
   function snapshot() { return JSON.stringify(S.items); }
   function pushUndo() { undoStack.push(snapshot()); if (undoStack.length > 100) undoStack.shift(); redoStack = []; syncUndo(); }
@@ -518,10 +517,12 @@
       } catch (error) { $("#hp-clinician-status").textContent = "This browser could not remove saved details. Clear this site’s data in browser settings to remove them."; }
     }
   });
-  $("#hp-keep").addEventListener("change", function (e) { if (e.target.checked) saveDraft(); else ls(draftKey, null); });
+  // Turning "Keep this draft" off or "Clear everything" is the reader's own request, so it removes the pre-rename copy too.
+  function dropDrafts() { ls(draftKey, null); if (legacyKey) { ls(legacyKey, null); ls(legacySeenKey, null); } var n = $("#hp-legacy"); if (n) n.remove(); }
+  $("#hp-keep").addEventListener("change", function (e) { if (e.target.checked) saveDraft(); else dropDrafts(); });
   $("#hp-clear").addEventListener("click", function () {
     if (!confirm("Clear everything you added to this handout (fields, notes, marks, page choices) and the saved draft?")) return;
-    ls(draftKey, null); $("#hp-keep").checked = false;
+    dropDrafts(); $("#hp-keep").checked = false;
     pushUndo(); S.items = []; S.off = {};
     Object.keys(S.fields).forEach(function (k) { S.fields[k] = fieldsMeta[k] && fieldsMeta[k].type === "check" ? false : ""; });
     document.querySelectorAll(".hp-f").forEach(function (f) { if (f.type === "checkbox" || f.type === "radio") f.checked = false; else f.value = ""; });
@@ -557,6 +558,14 @@
     $("#hp-clinician-status").textContent = "Saved clinician name and clinic restored from the shared browser profile.";
   }
   var draft = null;
+  // Pre-rename draft: copy it to the new name when it is the only one (the old copy stays); when both exist and
+  // differ, open the newer-name draft and offer the earlier one (a swap, so both copies are always kept).
+  var legacyRaw = legacyKey ? ls(legacyKey) : null, legacyNote = false;
+  if (legacyRaw) {
+    var curRaw = ls(draftKey), seen = ls(legacySeenKey);
+    if (!curRaw) { ls(draftKey, legacyRaw); ls(legacySeenKey, legacyRaw.length + ":" + hashStr(legacyRaw)); }
+    else if (curRaw !== legacyRaw && seen !== legacyRaw.length + ":" + hashStr(legacyRaw)) legacyNote = true;
+  }
   try { draft = JSON.parse(ls(draftKey) || "null"); } catch (e) { draft = null; }
   if (draft) {
     $("#hp-keep").checked = true;
@@ -568,6 +577,28 @@
     $("#hp-notes-on").checked = S.notesOn; S.notesTouched = true;
   }
   S.notes = readNotes();
+  if (legacyNote) showLegacyNote();
+  function hashStr(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h >>> 0); }
+  function when(raw) { try { var a = JSON.parse(raw).at; return a ? new Date(a).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : ""; } catch (e) { return ""; } }
+  function showLegacyNote() {
+    var oldRaw = ls(legacyKey), curRaw = ls(draftKey); if (!oldRaw || !curRaw) return;
+    var box = el("div", { id: "hp-legacy", class: "hp-legacy", role: "note" },
+      "<p><b>Another saved draft of this handout is on this device.</b> It was saved before the handout was renamed" +
+      (when(oldRaw) ? " (last saved " + when(oldRaw) + ")" : "") + ". The draft open now" + (when(curRaw) ? " was saved " + when(curRaw) : " is the newer name") +
+      ". Both are kept.</p>" +
+      '<button type="button" class="hp-b hp-ghost" id="hp-legacy-open">Open the earlier draft</button> ' +
+      '<button type="button" class="hp-b hp-ghost" id="hp-legacy-hide">Keep the one open now</button>');
+    var keep = $("#hp-keep").closest(".hp-card"); keep.insertBefore(box, keep.querySelector("label.chk"));
+    $("#hp-legacy-open").addEventListener("click", function () {
+      // Swap the two copies, so the one open now becomes the "earlier draft" and can be reopened the same way.
+      clearTimeout(saveT); var a = ls(draftKey), b = ls(legacyKey);
+      ls(draftKey, b); ls(legacyKey, a); ls(legacySeenKey, null); location.reload();
+    });
+    $("#hp-legacy-hide").addEventListener("click", function () {
+      var r = ls(legacyKey); if (r) ls(legacySeenKey, r.length + ":" + hashStr(r));
+      box.remove(); status("The earlier draft is still kept on this device. Clear everything removes both.");
+    });
+  }
 
   import(CFG.pdfjs).then(function (m) {
     pdfjsLib = m; m.GlobalWorkerOptions.workerSrc = CFG.worker;
