@@ -138,3 +138,5 @@ VISUALS = [
 ]
 from tools.clinical_reasoning.nutrition_cases import VISUALS as _NV
 VISUALS.extend(_NV)
+from tools.clinical_reasoning.role_cases import VISUALS as _RV
+VISUALS.extend(_RV)

@@ -17,3 +17,5 @@ EXTRA_REFS["heart-failure-current"] = ("European Society of Cardiology. (2026). 
 EXTRA_REFS["vascular-access"] = ("National Kidney Foundation. (2020). <em>KDOQI clinical practice guideline for vascular access: 2019 update</em> (individualized ESKD Life-Plan and access choice).", "https://www.kidney.org/sites/default/files/2026-07/2019-kdoqi-guideline-vascular-access.pdf")
 from tools.clinical_reasoning.nutrition_cases import REFS as _NREFS
 EXTRA_REFS.update(_NREFS)
+from tools.clinical_reasoning.role_cases import REFS as _RREFS
+EXTRA_REFS.update(_RREFS)

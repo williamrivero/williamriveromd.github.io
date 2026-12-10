@@ -149,3 +149,6 @@ STAGE_LINKS[6][3:3] = [
 from tools.clinical_reasoning.nutrition_cases import RES as _NR, STAGE_LINKS as _NS
 RES.update(_NR)
 STAGE_LINKS.extend(_NS)
+from tools.clinical_reasoning.role_cases import RES as _RR, STAGE_LINKS as _RS
+RES.update(_RR)
+STAGE_LINKS.extend(_RS)

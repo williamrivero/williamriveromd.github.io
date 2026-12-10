@@ -7,9 +7,9 @@ from .visual_data import VISUALS
 from .clue_deck import render as clue_deck
 E=html.escape
 CATEGORIES=[
- ('hd','Hemodialysis center','Reason through chair-side instability, missed treatment, access infection and wasting.',[1,4,6,13],6),
- ('ward','Ward consultations','Work through AKI, electrolytes, nutrition and cardiorenal uncertainty.',[0,2,3,5,10,11],11),
- ('transplant-pd','Transplant & PD','Interpret graft dysfunction, PD peritonitis and weight gain on PD.',[7,8,14],7),
+ ('hd','Hemodialysis center','Reason through chair-side instability, water and circuit safety, access infection, dosing and wasting.',[1,4,6,13,15,16,19],6),
+ ('ward','Ward consultations','Work through AKI, electrolytes, drug interactions, nutrition and cardiorenal uncertainty.',[0,2,3,5,10,11,20],11),
+ ('transplant-pd','Transplant & PD','Interpret graft dysfunction, PD infections, ultrafiltration and weight gain on PD.',[7,8,14,17,18],7),
  ('transition','Clinic & transitions','Plan nutrition, pathways and ownership before kidney failure.',[9,12],9),
 ]
 # "How to use Renal Rounds" cartoon explainer (Dec 6 2026, Dr. Rivero): thumbnail card in the hero under the meta line,

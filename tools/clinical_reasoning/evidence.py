@@ -147,6 +147,8 @@ def visual(i,j):
 
 from tools.clinical_reasoning.nutrition_cases import add_evidence as _nutrition_evidence
 _nutrition_evidence(add)
+from tools.clinical_reasoning.role_cases import add_evidence as _role_evidence
+_role_evidence(add)
 from tools.clinical_reasoning.content import CASES as _CASES
 # One initial interpretation question per case, one question per development, plus later evidence tasks.
 QUESTION_TOTAL = sum(len(c['stages']) for c in _CASES) + len(_CASES) + sum(j>0 for i,j in EVIDENCE)

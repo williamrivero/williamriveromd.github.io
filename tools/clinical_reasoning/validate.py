@@ -51,6 +51,6 @@ import json
 cal=json.loads((ROOT/'images/clinical-reasoning/evidence/ecg-calibration.json').read_text())
 for label in ['A','B']:
  assert cal['qrs_'+label+'_units']/cal['units_per_mm']/cal['paper_speed_mm_s']*1000==cal['qrs_'+label+'_ms']
-assert len(EVIDENCE)==19
+assert len(EVIDENCE)==25
 assert all(any(case==i for case,j in EVIDENCE) for i in range(len(CASES)))
-print('PASS: 19 evidence tasks cover all cases; ECG calibration is consistent.')
+print('PASS: 25 evidence tasks cover all cases; ECG calibration is consistent.')

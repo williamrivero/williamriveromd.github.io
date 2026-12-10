@@ -123,6 +123,8 @@ def algorithm(c,v):
     labels={'ckd':'KDIGO CKD (2024)','aki':'KDIGO AKI (2012)','hd-fluid':'UKKA fluid in hemodialysis (2019)','ada':'ADA Standards of Care (2026)','glomerular':'KDIGO glomerular diseases (2021)','anca':'KDIGO ANCA vasculitis (2024)','sodium':'European hyponatremia guideline (2014)','sodium-review':'Martin-Grace et al., hyponatremia (2022)','hyperkalemia':'UKKA hyperkalemia (2026)','catheter':'IDSA catheter-related infection (2009)','vascular-access':'KDOQI vascular access, 2019 update (2020)','transplant':'KDIGO transplant recipients (2009)','pd':'ISPD peritonitis (2022)','nutrition':'ESPEN hospitalized kidney disease (2024)','heart-failure':'ESC acute heart failure messages (2021)','heart-failure-current':'ESC heart failure pocket guidelines (2026)'}
     from tools.clinical_reasoning.nutrition_cases import REF_LABELS
     labels.update(REF_LABELS)
+    from tools.clinical_reasoning.role_cases import REF_LABELS as _RL
+    labels.update(_RL)
     keys=[]
     for k in c['sources']:
         dest=REFS[k][1];keys.append((k,dest))

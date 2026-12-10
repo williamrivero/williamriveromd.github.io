@@ -227,5 +227,7 @@ enrich(CASES[6])
 # Renal nutrition cases (Dec 10 2026) and role categories for every case.
 from tools.clinical_reasoning.nutrition_cases import NUTRITION_CASES
 CASES.extend(NUTRITION_CASES)
+from tools.clinical_reasoning.role_cases import ROLE_CASES
+CASES.extend(ROLE_CASES)
 from tools.clinical_reasoning.roles import apply as _apply_roles
 _apply_roles(CASES)

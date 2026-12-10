@@ -15,3 +15,5 @@ PRIMERS = [
 ]
 from tools.clinical_reasoning.nutrition_cases import PRIMERS as _NP
 PRIMERS.extend(_NP)
+from tools.clinical_reasoning.role_cases import PRIMERS as _RP
+PRIMERS.extend(_RP)
