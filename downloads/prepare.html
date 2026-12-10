@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','inz014u inld5as jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','inz014u idq2lte jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -100,7 +100,7 @@ html[data-theme~="dark"] .hp-hero .w-tag{color:#f3d27a;background:rgba(243,210,1
 .hp-msg{padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--border);}
 .hp-err{color:#b42318;} html[data-theme~="dark"] .hp-err{color:#fca5a5;}
 .hp-bar{position:sticky;top:56px;z-index:30;padding:8px;margin:12px 0 0;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 14px rgba(15,30,46,.08);}
-/* Dec 9 2026 (Dr. Rivero: "the buttons and tools above the PDF can be laid out better"): one row in three groups,
+/* Dec 9 2026 (Renal Care Matters: "the buttons and tools above the PDF can be laid out better"): one row in three groups,
    mark-up tools in a segmented tray | undo, redo | Print, Save PDF, Share pushed right; tool options on their own line below. */
 .hp-row{display:flex;align-items:center;gap:10px;}
 .hp-bar .grp{display:flex;align-items:center;gap:2px;}
