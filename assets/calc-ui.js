@@ -224,8 +224,10 @@
     // the page already offers its own worked examples
     if (!sample && $$('button', root).some(function (b) { return /^\s*(example|sample|try an example|load example)/i.test(b.textContent || ''); })) return;
     var bar = d.createElement('div'); bar.className = 'cs-bar';
+    // A curated sample may offer more scenarios in "alt" (each with a short "button" label): one button each.
+    var variants = sample ? [sample].concat(sample.alt || []) : [null];
     bar.innerHTML = '<span class="cs-note" hidden>Sample values, not a real patient</span>' +
-      '<button type="button" class="cs-btn cs-fill" title="Fill this calculator with example values">' + ICON_SAMPLE + 'Sample data</button>' +
+      variants.map(function (v, k) { return '<button type="button" class="cs-btn cs-fill" data-cs-v="' + k + '" title="Fill this calculator with example values">' + ICON_SAMPLE + (v && v.button ? v.button.replace(/[<&]/g, '') : 'Sample data') + '</button>'; }).join('') +
       '<button type="button" class="cs-btn cs-clear" hidden>' + ICON_CLEAR + 'Clear sample</button>';
     // in a card: at the top; in a plain section: just above the first block that holds a field
     var at = root.firstChild;
@@ -233,7 +235,7 @@
       at = Array.prototype.slice.call(root.children).filter(function (c) { return c.querySelector('input, select, textarea'); })[0] || root.firstChild;
     }
     root.insertBefore(bar, at);
-    var fillBtn = bar.querySelector('.cs-fill'), clr = bar.querySelector('.cs-clear'), note = bar.querySelector('.cs-note');
+    var fillBtns = $$('.cs-fill', bar), fillBtn = fillBtns[0], clr = bar.querySelector('.cs-clear'), note = bar.querySelector('.cs-note');
     var marked = [], added = [], toggles = [], preserved = [], hookState, resultState = [];
     function remember(e) {
       if (marked.some(function (m) { return m.el === e; })) return;
@@ -290,13 +292,15 @@
       window.__rcmSampleActive = true;
       try { fn(); } finally { window.__rcmSampleActive = active; }
     }
-    fillBtn.addEventListener('click', function () { sampleTransaction(function () {
+    function showFill(on) { fillBtns.forEach(function (b) { b.hidden = !on; }); }
+    fillBtns.forEach(function (btn) { btn.addEventListener('click', function () { sampleTransaction(function () {
+      if (variants[0]) sample = variants[+btn.getAttribute('data-cs-v')] || variants[0];
       var keep = null; try { keep = localStorage.getItem(KEY); } catch (e) {}
       if (sample) {
         try { curated(); } finally {
           try { if (keep == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, keep); } catch (e) {}
         }
-        clr.hidden = false; note.hidden = false; fillBtn.hidden = true; return;
+        clr.hidden = false; note.hidden = false; showFill(false); return;
       }
       var list = fields(root), round = 0;
       // fill in two passes: a select can reveal more fields
@@ -312,8 +316,8 @@
       }
       runButton(root);
       try { if (keep == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, keep); } catch (e) {}
-      clr.hidden = false; note.hidden = false; fillBtn.hidden = true;
-    }); });
+      clr.hidden = false; note.hidden = false; showFill(false);
+    }); }); });
     clr.addEventListener('click', function () { sampleTransaction(function () {
       var keep = null; try { keep = localStorage.getItem(KEY); } catch (e) {}
       if (sample) {
@@ -343,7 +347,7 @@
         resultState = [];
       }
       try { if (keep == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, keep); } catch (e) {}
-      clr.hidden = true; note.hidden = true; fillBtn.hidden = false;
+      clr.hidden = true; note.hidden = true; showFill(true);
     }); });
     // Native Example/Fixture controls share the same isolation and restore lifecycle.
     // Capture before the page's handler; leave its selected scenario and arithmetic intact.
@@ -359,7 +363,7 @@
         window.__rcmSampleActive = active;
         try { if (keep == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, keep); } catch (e) {}
         note.textContent = 'Sample: ' + (button.textContent || 'worked example').trim();
-        clr.hidden = false; note.hidden = false; fillBtn.hidden = true;
+        clr.hidden = false; note.hidden = false; showFill(false);
       });
     }, true);
     // a field the user edits is theirs again

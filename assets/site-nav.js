@@ -795,7 +795,7 @@
     ["/guides/calc-proteinuria-uacr", "UACR", K1],
     ["/guides/calc-icd10-search", "ICD-10 search", K2],
     ["/drugs/scpwd-calculator", "SC/PWD discount", K2]];
-  var NUTRI_LINKS = [["/guides/calc-ckd-nutrition-rx", "Nutrition Calculator", "#8fd19e"], ["/guides/ckd-recipe-analyzer", "Recipe Analyzer", "#8fd19e"],
+  var NUTRI_LINKS = [["/guides/calc-ckd-nutrition-rx", "Nutrition Calculator & Meal Planner", "#8fd19e"], ["/guides/ckd-recipe-analyzer", "Recipe Analyzer", "#8fd19e"],
     ["/guides/ckd-label-scanner", "Food Label Scanner", "#8fd19e"]];   // Dr. Rivero, Dec 8 2026
   var DRUG_LINKS = [["/drugs/#dd-browse", "Monographs", "#f2a36b"], ["/drugs/interactions", "Interaction Analyzer", "#f2a36b"],
     ["/drugs/med-scheduler", "Med Scheduler", "#f2a36b"]];

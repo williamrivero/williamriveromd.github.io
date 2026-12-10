@@ -1789,7 +1789,7 @@
   "guides/calc-ckd-nutrition-rx": [
     {
       "unit": "",
-      "label": "Sample: Your Nutrition Prescription Calculator",
+      "label": "Sample: CKD stage 3b, not on dialysis (not a real patient)",
       "values": [
         {
           "id": "f-name",
@@ -1900,6 +1900,26 @@
           "value": false
         },
         {
+          "id": "f-sk",
+          "value": ""
+        },
+        {
+          "id": "f-sp",
+          "value": ""
+        },
+        {
+          "id": "f-sp-unit",
+          "value": "mgdl"
+        },
+        {
+          "id": "a-beef",
+          "value": false
+        },
+        {
+          "id": "a-veg",
+          "value": false
+        },
+        {
           "id": "f-allergy-other",
           "value": "None"
         },
@@ -1918,6 +1938,198 @@
       ],
       "run": [
         "button[onclick=\"runCalc()\"]"
+      ],
+      "button": "CKD 3b sample",
+      "alt": [
+        {
+          "button": "Hemodialysis sample",
+          "label": "Sample: hemodialysis 3 times a week, with diabetes (not a real patient)",
+          "values": [
+            {
+              "id": "f-name",
+              "value": "Sample HD patient"
+            },
+            {
+              "id": "f-wt",
+              "value": "62"
+            },
+            {
+              "id": "f-ht",
+              "value": "163"
+            },
+            {
+              "id": "f-ht-ft",
+              "value": "5"
+            },
+            {
+              "id": "f-ht-in",
+              "value": "4"
+            },
+            {
+              "id": "f-age",
+              "value": "58"
+            },
+            {
+              "id": "f-sex",
+              "value": "M"
+            },
+            {
+              "id": "f-stage",
+              "value": "HD"
+            },
+            {
+              "id": "f-act",
+              "value": "light"
+            },
+            {
+              "id": "f-uo",
+              "value": "low"
+            },
+            {
+              "id": "f-sk",
+              "value": "5.3"
+            },
+            {
+              "id": "f-sp",
+              "value": "5.8"
+            },
+            {
+              "id": "f-sp-unit",
+              "value": "mgdl"
+            },
+            {
+              "id": "c-dm",
+              "value": true
+            },
+            {
+              "id": "c-hk",
+              "value": false
+            },
+            {
+              "id": "c-hp",
+              "value": true
+            },
+            {
+              "id": "c-pew",
+              "value": false
+            },
+            {
+              "id": "c-prot",
+              "value": false
+            },
+            {
+              "id": "c-htn",
+              "value": true
+            },
+            {
+              "id": "c-huc",
+              "value": false
+            },
+            {
+              "id": "c-ka",
+              "value": false
+            },
+            {
+              "id": "f-ka-tabs",
+              "value": "0"
+            },
+            {
+              "id": "a-fish",
+              "value": false
+            },
+            {
+              "id": "a-shellfish",
+              "value": false
+            },
+            {
+              "id": "a-egg",
+              "value": false
+            },
+            {
+              "id": "a-dairy",
+              "value": false
+            },
+            {
+              "id": "a-nuts",
+              "value": false
+            },
+            {
+              "id": "a-soy",
+              "value": false
+            },
+            {
+              "id": "a-gluten",
+              "value": false
+            },
+            {
+              "id": "a-pork",
+              "value": false
+            },
+            {
+              "id": "a-beef",
+              "value": false
+            },
+            {
+              "id": "a-veg",
+              "value": false
+            },
+            {
+              "id": "f-allergy-other",
+              "value": "None"
+            },
+            {
+              "id": "mp-hd-0",
+              "value": true
+            },
+            {
+              "id": "mp-hd-1",
+              "value": false
+            },
+            {
+              "id": "mp-hd-2",
+              "value": true
+            },
+            {
+              "id": "mp-hd-3",
+              "value": false
+            },
+            {
+              "id": "mp-hd-4",
+              "value": true
+            },
+            {
+              "id": "mp-hd-5",
+              "value": false
+            },
+            {
+              "id": "mp-hd-6",
+              "value": false
+            },
+            {
+              "id": "mp-session",
+              "value": "am"
+            },
+            {
+              "id": "mp-budget",
+              "value": "moderate"
+            },
+            {
+              "id": "f-target-bmi",
+              "value": "22.5"
+            },
+            {
+              "id": "f-validator",
+              "value": "Sample dietitian"
+            },
+            {
+              "id": "f-clinic",
+              "value": "Sample dialysis unit"
+            }
+          ],
+          "run": [
+            "button[onclick=\"runCalc()\"]"
+          ]
+        }
       ]
     }
   ],

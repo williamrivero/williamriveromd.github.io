@@ -137,6 +137,8 @@ section.section:has(> .cx-unit) > .section-tag { display: none; }
 .cs-note { margin-right: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #7a4b00; }
 .cs-note::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: #fff8e6; border: 1.5px solid #e5bd6b; }
 .calc-wrap [data-rcm-sample], .calc-card [data-rcm-sample], [data-rcm-sample] { background-color: #fff8e6 !important; border-color: #e5bd6b !important; }
+/* keep sample text readable on the cream fill even where a page styles a field with light text */
+html:not([data-theme~="dark"]) [data-rcm-sample] { color: #1e2a38 !important; -webkit-text-fill-color: #1e2a38; }
 
 /* ── Dark mode ── */
 html[data-theme="dark"] .calc-wrap, html[data-theme="dark"] .calc-card, html[data-theme="dark"] .cx-unit { background: #1a2535 !important; border-color: #2c3a52 !important; }

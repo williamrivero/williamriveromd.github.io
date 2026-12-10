@@ -48,7 +48,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
-<title>CKD Nutrition Prescription Calculator — Protein, Energy, K, P, Na &amp; Fluid Targets</title>
+<title>CKD Nutrition Calculator &amp; Meal Planner — Protein, Energy, K, P, Na &amp; Fluid Targets</title>
 <meta name="description" content="CKD nutrition prescription calculator — personalized daily protein, energy, potassium, phosphorus, sodium, and fluid targets by CKD stage and dialysis status, using KDOQI 2020 and KDIGO equations. With formulas, evidence, and pearls.">
 <meta name="keywords" content="CKD nutrition calculator Philippines, kidney diet daily targets, protein intake CKD, potassium limit kidney disease, phosphorus limit dialysis, sodium limit kidney patient, fluid restriction dialysis, calorie needs CKD, kidney diet calculator, DRI kidney disease, CKD dietary reference intake, daily nutrition kidney patient, kidney stage diet calculator, hemodialysis protein requirements, peritoneal dialysis nutrition, CKD G3 G4 G5 diet, kidney nutrient calculator, Filipino kidney diet calculator, phosphorus daily limit CKD, kidney diet personalized">
 <meta name="author" content="Renal Care Matters">
@@ -67,7 +67,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:author" content="https://renalcarematters.com/">
 <meta property="article:section" content="Clinical Nutrition">
 <meta property="og:site_name" content="renalcarematters.com">
-<meta property="og:title" content="CKD Nutrition Prescription Calculator — Protein, Energy, K, P, Na &amp; Fluid Targets">
+<meta property="og:title" content="CKD Nutrition Calculator &amp; Meal Planner — Protein, Energy, K, P, Na &amp; Fluid Targets">
 <meta property="og:description" content="Personalized daily protein, energy, potassium, phosphorus, sodium, and fluid targets by CKD stage and dialysis status — a standalone CKD nutrition prescription calculator using KDOQI 2020 and KDIGO equations.">
 <meta property="og:url" content="https://renalcarematters.com/guides/calc-ckd-nutrition-rx">
 <meta property="og:image" content="https://renalcarematters.com/images/hero-cat-nutrition.webp">
@@ -77,10 +77,10 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@williamriveromd">
-<meta name="twitter:title" content="CKD Nutrition Prescription Calculator — Protein, Energy, K, P, Na &amp; Fluid Targets">
+<meta name="twitter:title" content="CKD Nutrition Calculator &amp; Meal Planner — Protein, Energy, K, P, Na &amp; Fluid Targets">
 <meta name="twitter:description" content="Personalized daily protein, energy, potassium, phosphorus, sodium, and fluid targets by CKD stage and dialysis status — a standalone CKD nutrition prescription calculator using KDOQI 2020 and KDIGO.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/hero-cat-nutrition.webp">
-<meta name="twitter:image:alt" content="Nutrition Prescription Calculator, Renal Care Matters">
+<meta name="twitter:image:alt" content="Nutrition Calculator & Meal Planner, Renal Care Matters">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <script defer src="/assets/vendor/jspdf-2.5.1/jspdf.umd.min.js"></script>
 <script defer src="/assets/rcm-pdf-kit.js?v=2"></script>
@@ -2199,7 +2199,10 @@ html[data-theme="dark"] .feat-card h4{color:#e8eaf0;}
 .form-group input,.form-group select{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);color:var(--text);font-family:'Manrope',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
 .form-group input:focus,.form-group select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(26,107,114,.1);}
 .form-group .hint{font-size:11px;color:var(--text-muted);margin-top:4px;line-height:1.4;}
-html[data-theme="dark"] .form-group input,.form-group select,.dark-inp{background:#141c2a;border-color:#2a3548;color:#e8eaf0;}
+.calc-card-header .cnr-sample-pdfs{margin-top:6px;font-size:13.5px;color:rgba(255,255,255,.85);}
+.calc-card-header .cnr-sample-pdfs a{color:#fff;text-decoration:underline;text-underline-offset:2px;font-weight:600;}
+@media print{.cnr-sample-pdfs{display:none!important;}}
+html[data-theme="dark"] .form-group input,html[data-theme="dark"] .form-group select,html[data-theme="dark"] .dark-inp{background:#141c2a;border-color:#2a3548;color:#e8eaf0;}
 html[data-theme="dark"] .form-group label{color:#25949d;}
 html[data-theme="dark"] .form-group .hint{color:#8a95a8;}
 .meal-g{font-family:'Inter',sans-serif;font-size:22px;font-weight:600;color:var(--navy);line-height:1.1;margin:4px 0 2px;}
@@ -2430,7 +2433,7 @@ html[data-theme="dark"] .wg-stat-val{color:#e8eaf0;}
 {
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
-  "name": "CKD Nutrition Prescription Calculator — Protein, Energy, K, P, Na & Fluid Targets",
+  "name": "CKD Nutrition Calculator & Meal Planner — Protein, Energy, K, P, Na & Fluid Targets",
   "url": "https://renalcarematters.com/guides/calc-ckd-nutrition-rx",
   "author": {
     "@type": "Organization",
@@ -2569,8 +2572,8 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <section class="cnh-hero" aria-labelledby="cnh-title" data-kind="calc">
  <div class="cnh-grid">
   <div class="cnh-copy">
-   <p class="cnh-eyebrow">Nutrition · CKD · Prescription calculator</p>
-   <h1 id="cnh-title">CKD Nutrition <em>Prescription</em> Calculator</h1>
+   <p class="cnh-eyebrow">Nutrition · CKD · Calculator and meal planner</p>
+   <h1 id="cnh-title">CKD Nutrition Calculator &amp; <em>Meal Planner</em></h1>
    <div class="cnh-reel">
     <div class="cnh-reel-top"><span>Patients <span id="cnh-position">01 / 05</span></span>
      <div class="cnh-controls" hidden><button type="button" id="cnh-prev" aria-label="Previous example">‹</button><button type="button" id="cnh-pause" aria-label="Pause the preview" aria-pressed="false">Ⅱ</button><button type="button" id="cnh-next" aria-label="Next example">›</button></div>
@@ -2714,11 +2717,12 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 
 <div class="mdc-instructions"><span class="mdc-instr-label">Instructions</span>
 <ol style="margin:0 0 8px 1.1em;padding:0;line-height:1.8;">
+<li>To see how it works first, tap <strong>CKD 3b sample</strong> or <strong>Hemodialysis sample</strong> above the form (fictional patients; <strong>Clear sample</strong> restores your entries), or open a finished report: <a href="/assets/samples/nutrition-rx-sample-ckd3b.pdf" target="_blank" rel="noopener">CKD stage 3b (PDF)</a>, <a href="/assets/samples/nutrition-rx-sample-hemodialysis.pdf" target="_blank" rel="noopener">hemodialysis (PDF)</a>.</li>
 <li>Choose your <strong>units</strong> (metric, hybrid, or imperial) so the weight and height inputs match what you have.</li>
 <li>Enter <strong>weight</strong> (use dry weight if on dialysis), <strong>height</strong>, <strong>age</strong>, <strong>sex</strong>, and the patient's <strong>CKD stage or dialysis modality</strong>, plus activity level and daily urine output.</li>
 <li>Tick any relevant <strong>clinical modifiers</strong> (diabetes, hyperkalemia, hyperphosphatemia, protein-energy wasting, heavy proteinuria, ketoanalogue use, etc.) — these adjust the targets.</li>
-<li>Optionally set a <strong>weight goal</strong> and target BMI, and add allergies for the sample meal plan.</li>
-<li>Press <strong>Calculate My Daily Targets</strong> to generate protein, energy, mineral (potassium, phosphorus, sodium, calcium), fluid, and vitamin targets, a diet-prescription summary, and a prototype 7-day plan. Targets are referenced to ideal/adjusted body weight where appropriate.</li>
+<li>Optionally set a <strong>weight goal</strong> and target BMI, and add allergies and food preferences for the meal plan. On hemodialysis, tick the dialysis days and session time so dialysis days get more protein and a snack at the session.</li>
+<li>Press <strong>Calculate My Daily Targets</strong> to generate protein, energy, mineral (potassium, phosphorus, sodium, calcium), fluid, and vitamin targets, a diet-prescription summary, and a personalized 7-day meal plan (tap Swap on any meal for another that fits). Targets are referenced to ideal/adjusted body weight where appropriate.</li>
 </ol>
 <p style="font-size:.92rem;color:var(--text-muted);">All computation runs in your browser; no values are stored or transmitted.</p>
 </div>
@@ -2788,8 +2792,9 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <p><span data-lang="en">Enter your profile below to calculate your personalized daily nutrient targets. Dietary requirements in CKD change dramatically by stage — what is correct for Stage 2 may be harmful at Stage 4. This calculator applies NKF KDOQI 2020 and KDIGO equations to your specific profile. If you have moderate or high malnutrition risk, your nephrologist or renal dietitian should review these targets before you make any dietary changes. Always confirm targets with your nephrologist and renal dietitian.</span></p>
 <div class="calc-card">
 <div class="calc-card-header">
-<h3>Your Nutrition Prescription Calculator</h3>
+<h3>Your Nutrition Calculator &amp; Meal Planner</h3>
 <p>Results are computed locally — no data is stored or transmitted.</p>
+<p class="cnr-sample-pdfs">See a finished report: <a href="/assets/samples/nutrition-rx-sample-ckd3b.pdf" target="_blank" rel="noopener">CKD stage 3b sample (PDF)</a> · <a href="/assets/samples/nutrition-rx-sample-hemodialysis.pdf" target="_blank" rel="noopener">Hemodialysis sample (PDF)</a></p>
 </div>
 <div class="calc-card-body">
 <div class="form-grid">
@@ -3092,7 +3097,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 </div><!-- /calc-card -->
 <!-- RCM-TOOL-NOTE-START -->
 <style id="rcm-tool-note-css">.rcm-tool-note{margin:28px 0 8px;padding:16px 18px;border:1px solid var(--border,#d8dee8);border-left:4px solid var(--teal,#1a6b72);border-radius:12px;background:var(--white,#fff);color:var(--text,#1e2a38);font-size:14.5px;line-height:1.6;text-align:left}.rcm-tool-note p{margin:0 0 8px;text-align:left}.rcm-tool-note p:last-child{margin:0}.rcm-tool-note strong{color:inherit}.rcm-tool-note a{display:inline!important;color:var(--teal,#1a6b72);font-weight:700}html[data-theme~="dark"] .rcm-tool-note{background:#1a2535;border-color:#33415a;border-left-color:#5ec4c9;color:#e8eaf0}html[data-theme~="dark"] .rcm-tool-note a{color:#7fd6da}@media print{.rcm-tool-note .rcm-report-line{display:none}}</style>
-<aside class="rcm-tool-note" data-tool="Nutrition Prescription Calculator" aria-label="About this tool">
+<aside class="rcm-tool-note" data-tool="Nutrition Calculator &amp; Meal Planner" aria-label="About this tool">
 <p><strong>About this tool.</strong> Built in clinical practice and shared free by Renal Care Matters. It gives starting estimates from the KDIGO 2024 and KDOQI 2020 equations; every target must be individualized. It supports, and does not replace, the judgment of the patient's own doctor, nephrologist and dietitian. Results are estimates, so check them before acting, and never delay urgent care because of anything shown here.</p>
 <p class="rcm-report-line">Something wrong or not working? <a class="rcm-report" href="/review#improve">Report a bug or problem</a>. Tell us what you entered, what you expected and what happened, and leave out names and other personal details.</p>
 </aside>

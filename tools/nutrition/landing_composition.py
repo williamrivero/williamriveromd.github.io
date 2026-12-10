@@ -2,7 +2,7 @@
 """RCM landing composition for the three CKD nutrition tools (Dec 8 2026, Dr. Rivero: "Apply rcm landing composition to
 them when done"):
 
-    guides/calc-ckd-nutrition-rx.html   Nutrition Prescription Calculator   right panel: prescription → meal budget
+    guides/calc-ckd-nutrition-rx.html   Nutrition Calculator & Meal Planner   right panel: prescription → meal budget
     guides/ckd-recipe-analyzer.html     Recipe Nutrition Analyzer           right panel: dish decoder
     guides/ckd-label-scanner.html       Nutrition Label Scanner             right panel: label scan
 
@@ -90,8 +90,8 @@ CALC_PATIENTS = [
 
 PAGES = {
     "calc": dict(
-        file="guides/calc-ckd-nutrition-rx.html", kind="calc", h1="CKD Nutrition <em>Prescription</em> Calculator",
-        eyebrow="Nutrition · CKD · Prescription calculator", reel_name="Patients",
+        file="guides/calc-ckd-nutrition-rx.html", kind="calc", h1="CKD Nutrition Calculator &amp; <em>Meal Planner</em>",
+        eyebrow="Nutrition · CKD · Calculator and meal planner", reel_name="Patients",
         actions=[("#calculator", "Open the calculator", True), ("ckd-recipe-analyzer.html", "Check a recipe", False)],
         panel_top="Prescription · per meal", panel_aria="Prescription to meal budget: sample patients run through the calculator",
         note="Fictional patients run live through the calculator’s own rules. Per meal = 30% of the day (three meals and a snack).",
@@ -121,7 +121,7 @@ PAGES = {
         scenarios=[("Cooking sinigang tonight?", "Paste the recipe as you would write it: “2 cups kangkong”, “1 pack sinigang mix”. Each line is matched to a food.", "#analyzer", "Paste a recipe"),
                    ("On dialysis and love sabaw?", "Set how much sabaw is eaten and tick leached vegetables to see the potassium and fluid change.", "#analyzer", "Try the options"),
                    ("An ingredient not matched?", "Choose the closest food from the list or leave it out; the totals say which values are missing.", "#analyzer", "Fix a line")],
-        related=[("calc-ckd-nutrition-rx.html", "Prescription Calculator"), ("ckd-label-scanner.html", "Label Scanner"), ("/guides/", "All guides")],
+        related=[("calc-ckd-nutrition-rx.html", "Nutrition Calculator & Meal Planner"), ("ckd-label-scanner.html", "Label Scanner"), ("/guides/", "All guides")],
         rows=["Sodium", "Potassium", "Phosphorus", "Protein", "Fluid"],
     ),
     "label": dict(
@@ -138,7 +138,7 @@ PAGES = {
         scenarios=[("Holding a pack at the store?", "Take a photo of the Nutrition Facts and the ingredient list. The text is read on your phone.", "#scanner", "Take a photo"),
                    ("No potassium on the label?", "Most Philippine labels do not list it. The scanner says so, and checks the ingredients for potassium and phosphate additives.", "#scanner", "Try a sample label"),
                    ("Photo hard to read?", "Type the values from the label instead, or correct what was read before judging it.", "#scanner", "Type the values")],
-        related=[("calc-ckd-nutrition-rx.html", "Prescription Calculator"), ("ckd-recipe-analyzer.html", "Recipe Analyzer"), ("/guides/", "All guides")],
+        related=[("calc-ckd-nutrition-rx.html", "Nutrition Calculator & Meal Planner"), ("ckd-recipe-analyzer.html", "Recipe Analyzer"), ("/guides/", "All guides")],
         rows=["Sodium", "Potassium", "Phosphorus", "Protein", "Additives"],
     ),
 }
