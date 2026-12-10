@@ -60,11 +60,15 @@
     matrix.className = 'rcm-fx-matrix'; matrix.setAttribute('aria-hidden', 'true');
     const ink = matrix.getContext('2d');
     if (ink) hero.prepend(matrix);
-    let matrixFrame = 0, matrixLast = 0, mw = 0, mh = 0;
+    // Perf (Dec 10 2026): the canvas covers only the dot band (not the whole hero) at 1x, draws at most
+    // 25 times a second, and starts once the page has loaded. Touch-only screens (no mouse) show the wave as a
+    // still frame and animate it only for the ripple after a tap: the endless loop kept phones' main thread busy.
+    let matrixFrame = 0, matrixLast = 0, mw = 0, mh = 0, bx = 0, bw = 0, ready = document.readyState === 'complete';
+    const touchOnly = () => !fine.matches && !matchMedia('(any-hover: hover)').matches;
     let pointer = {x:-999, y:-999}, ripples = [];
     function drawMatrix(time) {
       if (!ink || !mw || !mh) return;
-      ink.clearRect(0,0,mw,mh);
+      ink.clearRect(bx,0,bw,mh);
       const seconds=time/1000, center=mw*(mw<700?.86:.53);
       const dot=softParticle('rgb(155,242,224)');
       for (let y=0;y<mh;y+=8) {
@@ -92,14 +96,18 @@
     function matrixTick(time) {
       matrixFrame=0;
       if (!enabled() || !ink) return;
-      if (!matrixLast || time-matrixLast>=33) { drawMatrix(time); matrixLast=time; }
+      if (!matrixLast || time-matrixLast>=40) { drawMatrix(time); matrixLast=time; }
+      if (touchOnly() && !ripples.length) return;
       matrixFrame=requestAnimationFrame(matrixTick);
     }
     function resizeMatrix() {
       const rect=hero.getBoundingClientRect();mw=rect.width;mh=rect.height;
-      const dpr=Math.min(devicePixelRatio||1,1.5);
-      matrix.width=Math.max(1,mw*dpr);matrix.height=Math.max(1,mh*dpr);
-      ink?.setTransform(dpr,0,0,dpr,0,0);drawMatrix(0);
+      // Dots sit within center-160..center+170 (+ up to ~20 px of ripple push); size the canvas to that band.
+      const center=mw*(mw<700?.86:.53);
+      bx=Math.max(0,Math.floor(center-184));bw=Math.max(1,Math.min(mw,Math.ceil(center+194))-bx);
+      matrix.style.left=bx+'px';matrix.style.width=bw+'px';matrix.style.right='auto';
+      matrix.width=Math.max(1,Math.round(bw));matrix.height=Math.max(1,Math.round(mh));
+      ink?.setTransform(1,0,0,1,-bx,0);drawMatrix(0);
     }
     if (visual && ctx) { visual.classList.add('rcm-fx-visual'); visual.append(canvas); }
     const low = () => reduced.matches || ['dim', 'epaper'].includes(document.documentElement.dataset.shade) || document.documentElement.dataset.motion === 'off' || navigator.connection?.saveData;
@@ -157,7 +165,7 @@
     function sync() {
       cancelAnimationFrame(frame); frame=0; previous=0;
       cancelAnimationFrame(matrixFrame); matrixFrame=0; matrixLast=0;
-      if (enabled() && ink) matrixFrame=requestAnimationFrame(matrixTick);
+      if (enabled() && ink && ready) matrixFrame=requestAnimationFrame(matrixTick);
       hero.classList.toggle('rcm-fx-still',!enabled());
       toggle.hidden=!!low();
       toggle.textContent=paused?'Resume hero effects':'Pause hero effects';
@@ -182,6 +190,7 @@
       if(!enabled()||e.target.closest('a,button,input,select,textarea'))return;
       const rect=hero.getBoundingClientRect();
       ripples.push({x:e.clientX-rect.left,y:e.clientY-rect.top,t:performance.now()});ripples=ripples.slice(-3);
+      if(!matrixFrame&&ready&&ink)matrixFrame=requestAnimationFrame(matrixTick);
     });
     new ResizeObserver(()=>{resizeMatrix();sync();}).observe(hero);
     new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();}).observe(hero);
@@ -190,6 +199,7 @@
     document.addEventListener('visibilitychange',sync);
     window.addEventListener('beforeprint',()=>{hero.classList.add('rcm-fx-still');cancelAnimationFrame(frame);cancelAnimationFrame(matrixFrame);source?.style.removeProperty('opacity');});
     window.addEventListener('afterprint',sync);
+    if (!ready) window.addEventListener('load',()=>{ready=true;(window.requestIdleCallback||setTimeout)(sync,{timeout:1200});},{once:true});
     resize();sync();
   });
 })();
