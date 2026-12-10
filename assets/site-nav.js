@@ -360,7 +360,11 @@
       // landscape screens 1024 px and wider (tablets and desktops; desktop added Dec 1 2026 at Dr. Rivero's request): the reading column fills the frame between the edges, like the Atlas pages
       // (Dr. Rivero, Dec 1 2026: on an iPad in landscape the 800 px column sat flush left with a wide empty area on the
       // right). The right edge (--rc-edge, at least 64 px) still clears the side rail and the floating buttons.
-      "@media (orientation:landscape) and (min-width:1024px){:root{--rc-read:100vw}}",
+      // Dec 10 2026 (Dr. Rivero: new guides and Journal Club entries "positioned to the left and not centered" on his tablet):
+      // in portrait a large tablet (iPad 13" / 12.9" at 1024 px) still got the 800 px column flush left with a 160 px empty
+      // band on the right. Every tablet and computer screen now fills the frame, in either orientation, so the text has the
+      // same margin on both sides.
+      "@media (min-width:641px){:root{--rc-read:100vw}}",
       // tablets and computers: the page edge clears the drawer tabs on the left (Schola, Emergency, Paratus, Calculo, Dosis,
       // Imago, Atlas lists) and the side rail on the right (Dr. Rivero, Nov 30 2026: "no page content collides with drawers")
       "@media (min-width:641px){:root{--rc-gut:clamp(64px,5vw,80px)}}",
@@ -390,9 +394,9 @@
       // older guides wrap their text in their own .container blocks (inside a mode wrapper, a section or a bare <main>):
       // the outermost one takes the same reading column at the same edge
       C + " .container:not(.container .container):not(.dd-hero-wide):not(.dd-wide):not(.hero-grid .container){" + READ + "}",
-      // touch tablets in landscape (see --rc-read above): a .container nested in the reading column fills it instead of
+      // tablets and computers (see --rc-read above): a .container nested in the reading column fills it instead of
       // sitting as a centered 860 px box in the middle of the wider column
-      "@media (orientation:landscape) and (min-width:1024px){" + C +
+      "@media (min-width:641px){" + C +
         " .container .container:not(.hero-grid .container):not(.dd-hero-wide):not(.dd-wide){max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}}",
       C + ":has(#academy-type) :is(body>main.container,body>div.container,body>.related-guides,body>.glossary-section,body>.ref-section)" +
         "{margin-left:calc(var(--rc-edgev) / var(--rc-z))!important;max-width:min(calc(var(--rc-read) / var(--rc-z)),calc(100% - 2 * var(--rc-edgev) / var(--rc-z)))!important}",
