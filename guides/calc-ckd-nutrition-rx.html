@@ -2279,11 +2279,34 @@ html[data-theme="dark"] .section-body p { color: #c0cad8; }
 .mp-day:first-child{border-top:1px solid var(--border);}
 .mp-day-header{background:var(--bg);padding:9px 18px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--teal);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
 .mp-day-header .mp-day-label{font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:var(--navy);text-transform:none;letter-spacing:0;}
-.mp-meals{display:grid;grid-template-columns:repeat(4,1fr);}
+.mp-meals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));}
+@media(max-width:900px){.mp-meals{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.mp-meal-nums{font-size:10px;color:var(--text-mid);margin-top:4px;line-height:1.45;}
+.mp-note{display:block!important;}
+.mp-swap{margin-top:7px;font:inherit;font-size:10.5px;font-weight:600;color:var(--teal);background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 10px;min-height:32px;cursor:pointer;text-align:left;line-height:1.3;}
+.mp-swap:hover{border-color:var(--teal);}
+.mp-swapped{background:rgba(26,107,114,.06);outline:none;}
+.mp-day-tots{display:flex;flex-wrap:wrap;gap:6px;padding:9px 14px 4px;}
+.mp-tot{font-size:10.5px;padding:3px 8px;border-radius:7px;border:1px solid var(--border);color:var(--text-mid);}
+.mp-tot b{font-weight:700;color:var(--navy);}
+.mp-tot .mp-tot-t{color:var(--text-muted);}
+.mp-tot.ok{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.3);}
+.mp-tot.warn{background:rgba(251,191,36,.14);border-color:rgba(217,119,6,.45);}
+.mp-tot.high{background:rgba(239,68,68,.1);border-color:rgba(220,38,38,.45);}
+.mp-day-season{font-size:11px;color:var(--text-mid);padding:4px 14px 9px;line-height:1.5;}
+.mp-flag{font-size:11px;line-height:1.5;margin:0 14px 9px;padding:6px 10px;border-radius:7px;}
+.mp-flag.warn{background:rgba(251,191,36,.14);color:#7c4a03;}
+.mp-flag.high{background:rgba(239,68,68,.1);color:#991b1b;}
+.mp-actions{margin-top:12px;}
+.mp-new{font:inherit;font-size:12px;font-weight:600;color:#fff;background:var(--teal);border:none;border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer;}
+html[data-theme="dark"] .mp-tot b{color:#e8eaf0;}
+html[data-theme="dark"] .mp-flag.warn{color:#fcd34d;}
+html[data-theme="dark"] .mp-flag.high{color:#fca5a5;}
 @media(max-width:640px){.mp-meals{grid-template-columns:1fr 1fr;}}
 @media(max-width:380px){.mp-meals{grid-template-columns:1fr;}}
 .mp-meal{padding:11px 14px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);}
 .mp-meal:last-child{border-right:none;}
+@media print{.mp-swap,.mp-actions{display:none!important;}}
 @media(max-width:640px){.mp-meal:nth-child(2n){border-right:none;}}
 .mp-slot-lbl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--text-muted);margin-bottom:3px;}
 .mp-meal-name{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:3px;line-height:1.3;}
@@ -2905,11 +2928,36 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <label class="check-pill"><input id="a-soy" type="checkbox"/><span>🫘 Soy / Tofu</span></label>
 <label class="check-pill"><input id="a-gluten" type="checkbox"/><span>🌾 Gluten / Wheat</span></label>
 <label class="check-pill"><input id="a-pork" type="checkbox"/><span>🐷 Pork</span></label>
+<label class="check-pill"><input id="a-beef" type="checkbox"/><span>🐄 Beef</span></label>
+<label class="check-pill"><input id="a-veg" type="checkbox"/><span>🥬 Vegetarian (no meat or fish)</span></label>
 </div>
 <div class="form-group" style="margin-bottom:24px;max-width:480px;">
 <label>Other allergies / foods to avoid <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(optional)</span></label>
 <input id="f-allergy-other" type="text" placeholder="e.g. mushrooms, ampalaya, okra" maxlength="200" autocomplete="off"/>
-<div class="hint">These will be noted alongside your 7-day meal plan.</div>
+<div class="hint">Dishes with these foods are left out of the 7-day meal plan.</div>
+</div>
+<div class="check-section-label">Meal Plan Setup <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--text-muted);">(shapes the 7-day plan)</span></div>
+<div id="mp-setup" style="display:flex;flex-wrap:wrap;gap:14px 24px;margin-bottom:24px;align-items:flex-start;">
+<fieldset id="mp-hd-row" style="border:none;padding:0;margin:0;display:none;">
+<legend style="font-size:12px;font-weight:600;margin-bottom:6px;">Hemodialysis days</legend>
+<div class="check-row" style="margin:0;">
+<label class="check-pill"><input id="mp-hd-0" type="checkbox" checked/><span>Mon</span></label>
+<label class="check-pill"><input id="mp-hd-1" type="checkbox"/><span>Tue</span></label>
+<label class="check-pill"><input id="mp-hd-2" type="checkbox" checked/><span>Wed</span></label>
+<label class="check-pill"><input id="mp-hd-3" type="checkbox"/><span>Thu</span></label>
+<label class="check-pill"><input id="mp-hd-4" type="checkbox" checked/><span>Fri</span></label>
+<label class="check-pill"><input id="mp-hd-5" type="checkbox"/><span>Sat</span></label>
+<label class="check-pill"><input id="mp-hd-6" type="checkbox"/><span>Sun</span></label>
+</div>
+<div class="form-group" style="margin:8px 0 0;max-width:240px;">
+<label for="mp-session" style="font-size:12px;">Session time</label>
+<select id="mp-session"><option value="am">Morning</option><option value="pm">Afternoon</option></select>
+</div>
+</fieldset>
+<div class="form-group" style="margin:0;max-width:260px;">
+<label for="mp-budget" style="font-size:12px;">Food budget</label>
+<select id="mp-budget"><option value="moderate">Moderate</option><option value="tight">Tight (no beef or pricier fish)</option><option value="flexible">Flexible</option></select>
+</div>
 </div>
 <div class="check-section-label"><span data-lang="en">Weight Goal</span></div>
 <div style="margin-bottom:24px;">
@@ -3027,15 +3075,15 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <div id="meal-plan-wrap" style="display:none;margin-top:24px;">
 <div style="background:var(--navy);padding:16px 22px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
 <div>
-<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.55);margin-bottom:3px;">Prototype</div>
+<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.55);margin-bottom:3px;">Personalized draft</div>
 <div style="font-size:17px;font-weight:600;color:white;font-family:'Inter',sans-serif;">Sample 7-Day Meal Plan based on Daily Nutrition Prescription</div>
-<div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;">Based on your prescription · Filipino foods · Kidney-safe portions</div>
+<div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;">Portions weighed against this prescription · Filipino foods · Daily totals shown</div>
 </div>
 <div id="mp-allergy-tags" style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;"></div>
 </div>
 <div id="meal-plan-content"></div>
 <div style="padding:12px 20px;background:var(--bg);border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;font-size:11.5px;color:var(--text-muted);line-height:1.6;">
-⚕ <strong>Prototype only.</strong> Portions are approximate. Actual meal planning must be done with a registered renal dietitian. All vegetables should be leached (soak in water 2–4 hrs, then boil in fresh water and discard cooking water) if you have hyperkalemia or are on dialysis. Allergen filtering is based on your selections above — always verify individual ingredients.
+⚕ <strong>A draft for the care team.</strong> Nutrient values are estimates from the USDA-based food table; local recipes and brands vary. A registered renal dietitian should review the plan. Allergy and food filters follow your selections above; always check ingredient labels.
 </div>
 </div>
 <div class="calc-disclaimer">⚕ <strong>Educational estimates only.</strong> Calculated using KDIGO 2024 and NKF KDOQI Nutrition 2020 equations. Actual targets must be individualized by your nephrologist and renal dietitian based on your complete laboratory results (serum potassium, phosphorus, albumin, urine output) and medications. Never start a restrictive diet without professional supervision — protein-energy wasting is common in CKD and is dangerous. Results are not stored.</div>
@@ -3505,7 +3553,7 @@ function printRx(){
   // Meal plan
   const mpWrapEl = document.getElementById('meal-plan-wrap');
   const mpEl = document.getElementById('meal-plan-content');
-  const mealPlanHtml = (mpEl && mpWrapEl && mpWrapEl.style.display !== 'none') ? mpEl.innerHTML : '';
+  const mealPlanHtml = (mpEl && mpWrapEl && mpWrapEl.style.display !== 'none') ? mpEl.innerHTML.replace(/<button[^>]*class="mp-(swap|new)"[\s\S]*?<\/button>/g,'') : '';
 
   const macroTbl  = document.getElementById('macro-tbody')  ? document.getElementById('macro-tbody').closest('table').outerHTML  : '';
   const minTbl    = document.getElementById('mineral-tbody') ? document.getElementById('mineral-tbody').closest('table').outerHTML : '';
@@ -3589,9 +3637,32 @@ function printRx(){
   .mp-day:first-child{border-top:1px solid #dde;}
   .mp-day-header{background:#f3f4f6;padding:5px 10px;font-size:10px;font-weight:700;color:#0f1e2e;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .mp-day-label{font-size:11px;font-weight:700;color:#0f1e2e;}
-  .mp-meals{display:grid;grid-template-columns:repeat(4,1fr);}
+  .mp-meals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));}
+@media(max-width:900px){.mp-meals{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.mp-meal-nums{font-size:10px;color:var(--text-mid);margin-top:4px;line-height:1.45;}
+.mp-note{display:block!important;}
+.mp-swap{margin-top:7px;font:inherit;font-size:10.5px;font-weight:600;color:var(--teal);background:transparent;border:1px solid var(--border);border-radius:999px;padding:5px 10px;min-height:32px;cursor:pointer;text-align:left;line-height:1.3;}
+.mp-swap:hover{border-color:var(--teal);}
+.mp-swapped{background:rgba(26,107,114,.06);outline:none;}
+.mp-day-tots{display:flex;flex-wrap:wrap;gap:6px;padding:9px 14px 4px;}
+.mp-tot{font-size:10.5px;padding:3px 8px;border-radius:7px;border:1px solid var(--border);color:var(--text-mid);}
+.mp-tot b{font-weight:700;color:var(--navy);}
+.mp-tot .mp-tot-t{color:var(--text-muted);}
+.mp-tot.ok{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.3);}
+.mp-tot.warn{background:rgba(251,191,36,.14);border-color:rgba(217,119,6,.45);}
+.mp-tot.high{background:rgba(239,68,68,.1);border-color:rgba(220,38,38,.45);}
+.mp-day-season{font-size:11px;color:var(--text-mid);padding:4px 14px 9px;line-height:1.5;}
+.mp-flag{font-size:11px;line-height:1.5;margin:0 14px 9px;padding:6px 10px;border-radius:7px;}
+.mp-flag.warn{background:rgba(251,191,36,.14);color:#7c4a03;}
+.mp-flag.high{background:rgba(239,68,68,.1);color:#991b1b;}
+.mp-actions{margin-top:12px;}
+.mp-new{font:inherit;font-size:12px;font-weight:600;color:#fff;background:var(--teal);border:none;border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer;}
+html[data-theme="dark"] .mp-tot b{color:#e8eaf0;}
+html[data-theme="dark"] .mp-flag.warn{color:#fcd34d;}
+html[data-theme="dark"] .mp-flag.high{color:#fca5a5;}
   .mp-meal{padding:5px 7px;border-right:1px solid #eee;}
   .mp-meal:last-child{border-right:none;}
+@media print{.mp-swap,.mp-actions{display:none!important;}}
   .mp-slot-lbl{font-size:7.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:1px;}
   .mp-meal-name{font-size:9.5px;font-weight:600;color:#0f1e2e;margin-bottom:2px;line-height:1.3;}
   .mp-meal-desc{font-size:8.5px;color:#6b7280;line-height:1.35;}
@@ -3986,33 +4057,36 @@ function _doExportDietPDF(logo) {
   ]);
 
   // ── attachment: 7-day meal plan ──
-  var mp = $('meal-plan-wrap');
-  if (mp && mp.style.display !== 'none' && document.querySelector('.mp-day')) {
+  var mp = $('meal-plan-wrap'), wk = window._mp && window._mp.week;
+  if (mp && mp.style.display !== 'none' && wk) {
     K.ensure(999); // start the attachment on a fresh page (running header included)
-    K.section('Attachment: sample 7-day meal plan', null, 40);
-    K.para('A worked example that meets the daily targets above. Follow each day as a whole; swap a meal only for another meal of the same slot.', {size:7.6, color:C.muted, after:3});
-    var slots = [], rows = [];
-    document.querySelectorAll('.mp-day').forEach(function(day, di){
-      var row = [{t: clean((day.querySelector('.mp-day-header')||{textContent:''}).textContent).replace(/,.*$/,''), b:true, color:C.navy}];
-      day.querySelectorAll('.mp-meal').forEach(function(m, mi){
-        if (!di) slots.push(clean((m.querySelector('.mp-slot-lbl')||{textContent:''}).textContent));
-        row.push({ t: (m.querySelector('.mp-meal-name')||{textContent:''}).textContent, b:true,
-          sub: (m.querySelector('.mp-meal-desc')||{textContent:''}).textContent,
-          note: clean((m.querySelector('.mp-note')||{textContent:''}).textContent).replace(/^!\s*/,'') });
+    K.section('Attachment: 7-day meal plan', null, 40);
+    K.para('Built from this prescription with the site\u2019s food table. Each day shows its totals; follow each day as a whole. Meat and fish are raw weights; rice is cooked.', {size:7.6, color:C.muted, after:3});
+    var slotKeys = ['B','AM','L','PM','D'], slotNames = ['Breakfast','AM snack','Lunch','PM snack','Dinner'], rows = [];
+    var f0 = function(n){ return Math.round(n).toLocaleString('en-US'); };
+    wk.days.forEach(function(d){
+      var row = [{t: d.label.slice(0,3) + (d.dialysis ? ' (HD)' : ''), b:true, color:C.navy}];
+      slotKeys.forEach(function(k){
+        var m = d.meals.filter(function(x){ return x.slot === k; })[0];
+        row.push(m ? { t: (m.slotLabel === 'At dialysis' ? 'At dialysis: ' : '') + m.name, b:true, sub: m.text } : {t:'—'});
       });
+      var t = d.totals, st = wk.settings;
+      row.push({ t: f0(t.kcal) + ' kcal \u00b7 ' + t.protein + ' g protein', b:true,
+        sub: 'Na ' + f0(t.sodium) + ' \u00b7 K ' + f0(t.potassium) + ' \u00b7 P ' + f0(t.phosphorus) + ' mg' + (st.dm ? ' \u00b7 carbs ' + t.carb + ' g' : '') + (st.fluid ? ' \u00b7 soup ' + t.fluid + ' mL' : ''),
+        note: d.flags.length ? d.flags.map(function(f){ return f.text; }).join(' ') : '' });
       rows.push(row);
     });
-    var cols = [{h:'Day', w:20}].concat(slots.map(function(s){ return {h:s}; }));
-    K.table(cols, rows, {size:7});
+    var cols = [{h:'Day', w:16}].concat(slotNames.map(function(s){ return {h:s}; })).concat([{h:'Day totals', w:30}]);
+    K.table(cols, rows, {size:6.6});
+    var st = wk.settings;
     K.section('How to use this meal plan', null, 20);
     K.list([
-      '<b>Daily totals count.</b> Mixing meals from different days will not meet the daily targets.',
-      '<b>Swaps.</b> Replace a meal only with another of the same slot, within the same stage and allergy limits.',
-      '<b>Snacks.</b> The snack can be split into two smaller portions without changing the day’s total.',
-      '<b>Not counted.</b> Cooking oil, condiments (toyo, patis, suka), sugar in drinks and nibbles. Keep added fat and sweet drinks low.',
-      '<b>Rice.</b> Meals assume 1 cup cooked rice (about 200 g, 260 kcal). Adjust the serving to meet, not exceed, the energy target.',
-      '<b>Leaching</b> for high potassium or dialysis: soak cut vegetables 2 hours or more, drain, boil in fresh water, drain again (lowers potassium by about 30–50%).',
-      '<b>A prototype, not a prescription.</b> Portions are approximate; the renal dietitian adjusts them to laboratory results and weight trends.'
+      '<b>Daily totals count.</b> Each day is portioned to the targets above; mixing meals from different days changes the totals.',
+      '<b>Weights.</b> Meat and fish are raw weights (cooked is about three quarters). 1 cup cooked rice is about 158 g. Cooking oil is counted.',
+      '<b>Salt, patis, toyo.</b> Sodium left for cooking: ' + wk.days[0].seasoning.text.replace(/^About /,'about ') + ' No salt substitutes (potassium chloride).',
+      st.k ? '<b>Leaching</b> for the potassium limit: soak cut vegetables 2 hours or more, drain, boil in fresh water, drain again. Totals assume leached vegetables.' : '<b>Vegetables</b> need no leaching at the current potassium level; recheck with each lab panel.',
+      st.hdDays.length ? '<b>Dialysis days</b> aim for the top of the protein range, with a protein snack early in or right after the session (binder with it)' + (wk.days.some(function(d){ return d.limits.kAllow; }) ? '; mid-week sessions allow about ' + st.kExtra + ' mg more potassium before or during the run only (expert opinion), never before the long gap.' : '.') : '<b>Snacks</b> can be moved within the day without changing the total.',
+      '<b>A draft for the care team, not a prescription.</b> The renal dietitian adjusts portions to laboratory results and weight trends.'
     ], {cols:2, size:7});
   }
 
@@ -4649,7 +4723,7 @@ function runCalc(){
   const otherAllergies = (document.getElementById('f-allergy-other').value||'').trim();
 
   // ── Build 7-day meal plan ──
-  buildMealPlan({stage,hk,hp,dm,pew,huc,allergens,otherAllergies,protMin,protMax,kcalMin,kcalMax,isDialysis,isPreD,isHD,isPD,isHealthy,kaMode,kaTabs});
+  buildMealPlan({stage,hk,hp,dm,pew,huc,allergens,otherAllergies,protMin,protMax,kcalMin,kcalMax,isDialysis,isPreD,isHD,isPD,isHealthy,kaMode,kaTabs,sex,wg,naUL,kUL,pUL,flMlPerDay,serumK:(hasK?sK:null)});
 
   // ── Show results ──
   const panel = document.getElementById('results-panel');
@@ -4658,279 +4732,122 @@ function runCalc(){
 }
 
 function buildMealPlan(p){
-  const {stage,hk,hp,dm,pew,huc,allergens,otherAllergies,protMin,protMax,kcalMin,kcalMax,isDialysis,isPreD,isHD,isPD,isHealthy,kaMode,kaTabs} = p;
-  const restrictK = hk || isHD || isPD;
-  const restrictP = hp || isDialysis;
-  const isVLPD = kaMode === 'vlpd';
-  const isLPD  = kaMode === 'lpd';
+  // Dec 2026: the plan is built by assets/ckd-mealplan.js (RCMMealPlan) from the food table,
+  // weighed against this prescription. This function only collects inputs and renders.
+  const num = s => { const m = String(s||'').replace(/&[a-z]+;/g,'').match(/[\d,]{3,}/); return m ? parseInt(m[0].replace(/,/g,''),10) : null; };
+  const hdDays = [];
+  if(p.isHD) for(let i=0;i<7;i++){ const c=document.getElementById('mp-hd-'+i); if(c&&c.checked) hdDays.push(i); }
+  const avoid = p.allergens.slice();
+  if(document.getElementById('a-beef')&&document.getElementById('a-beef').checked) avoid.push('beef');
+  if(document.getElementById('a-veg')&&document.getElementById('a-veg').checked) avoid.push('vegetarian');
+  const prof = {
+    energy:{lo:p.kcalMin, hi:p.kcalMax}, protein:{lo:p.protMin, hi:p.protMax},
+    sodiumMax: num(p.naUL) || 2000,
+    potassiumMax: p.isHealthy ? null : num(p.kUL),
+    phosphorusMax: p.isHealthy ? null : (/additives/i.test(p.pUL) ? null : num(p.pUL)),
+    fluidMax: p.isHD ? p.flMlPerDay : null,
+    dm: p.dm, sex: p.sex, pew: p.pew, weightGoal: p.wg,
+    serumK: p.serumK,
+    proteinMode: p.kaMode==='vlpd' ? 'vlpd' : (p.kaMode==='lpd' ? 'lpd' : 'standard'),
+    hdDays: hdDays, session: (document.getElementById('mp-session')||{}).value || 'am',
+    budget: (document.getElementById('mp-budget')||{}).value || 'moderate',
+    avoid: avoid, purine: p.huc, otherAvoid: p.otherAllergies,
+    seedKey: [p.stage, Math.round(p.kcalMin), Math.round(p.protMin)].join('|')
+  };
+  window._mp = { prof: prof, opts: { seed: 0, overrides: {} }, extra: p };
+  renderMealPlan();
+}
 
-  // ── Meal database ──
-  // allergens: array of allergen strings present in this meal
-  // hiK: true = high potassium → exclude if restrictK
-  // hiP: true = high phosphorus → exclude if restrictP
-  // note: warning shown in the plan
+function mpSwap(di, slot){
+  const s = window._mp; if(!s || !s.week) return;
+  const m = s.week.days[di].meals.find(x => x.slot === slot); if(!m || !m.alts.length) return;
+  s.opts.overrides[di + '-' + slot] = m.alts[0].id;
+  renderMealPlan(di, slot);
+}
+function mpNewWeek(){
+  const s = window._mp; if(!s) return;
+  s.opts.seed = (s.opts.seed + 1) % 997; s.opts.overrides = {};
+  renderMealPlan();
+}
 
-  const breakfast = [
-    // hiAnProt: true = ≥70g animal protein per serving (filtered out in VLPD)
-    {name:'Sinangag + Scrambled Egg',desc:'¾ cup fried brown rice, 1 egg scrambled in ½ tsp oil, black pepper',allergens:['egg'],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Arroz Caldo (Lugaw)',desc:'1 cup chicken rice porridge, 50g shredded chicken, ginger, 1 tsp calamansi',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Grilled Tilapia + Rice',desc:'¾ cup rice, 80g grilled tilapia, calamansi, no fish sauce',allergens:['fish'],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Plain Oatmeal + Apple',desc:'½ cup oats cooked in water, ½ small apple, 1 tsp brown sugar',allergens:[],hiK:false,hiP:true,hiAnProt:false,hiPurine:false,note:'Moderate phosphorus — monitor if P restricted'},
-    {name:'Pandesal + Margarine',desc:'2 pcs pandesal, 1 tsp unsalted margarine, black coffee (no milk)',allergens:['gluten'],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Tofu Scramble + Rice',desc:'¾ cup rice, 80g firm tofu scrambled with onion and garlic, low-sodium seasoning',allergens:['soy'],hiK:false,hiP:true,hiAnProt:false,hiPurine:false,note:'Tofu — moderate phosphorus'},
-    {name:'Soft-Boiled Egg + Rice',desc:'1 large egg (soft boiled), ¾ cup plain rice, 1 tsp low-sodium soy sauce',allergens:['egg','soy'],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Corn Grits (Binatog)',desc:'½ cup boiled corn kernels, light salt — traditional Filipino breakfast',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Boiled Chicken + Rice',desc:'80g boiled chicken breast (no skin), ¾ cup rice, calamansi and black pepper',allergens:[],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Tinapa + Rice',desc:'¾ cup rice, 1 pc smoked tinapa (rinsed to reduce sodium), sliced cucumber',allergens:['fish'],hiK:false,hiP:false,hiAnProt:true,hiPurine:true,note:'Rinse tinapa well to lower sodium — high purine; avoid if hyperuricemia'},
-    {name:'Lugaw with Chicken',desc:'1 cup plain rice porridge, 50g chicken, ginger, green onion garnish',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Camote + Egg',desc:'½ cup boiled yellow camote, 1 hard-boiled egg',allergens:['egg'],hiK:true,hiP:false,hiAnProt:false,hiPurine:false,note:'Camote — moderate K, limit if K restricted'},
-    // VLPD-friendly low-protein breakfasts
-    {name:'Lugaw (Plain) + Gulay',desc:'1 cup plain rice porridge with 1 cup mixed leached vegetables, light salt — very low protein',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD: minimal animal protein — fills calorie needs with complex carbohydrate'},
-    {name:'Low-Protein Pancit Miki + Sayote',desc:'1 cup low-protein rice noodles stir-fried with sayote and onion, ½ tsp oil — no meat',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD: use low-protein noodles; adds calories without protein load'},
-    {name:'Camote Rice Porridge',desc:'1 cup rice porridge with ½ cup mashed yellow camote, calamansi — no meat added',allergens:[],hiK:true,hiP:false,hiAnProt:false,hiPurine:false,note:'Moderate K from camote — limit or substitute if K-restricted'},
-  ];
-
-  const lunch = [
-    {name:'Tinolang Manok',desc:'1 cup rice, 80g chicken, ½ cup sayote, ginger broth — no malunggay if K restricted',allergens:[],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:'Skip malunggay leaves if potassium restricted'},
-    {name:'Steamed Tilapia + Sayote',desc:'1 cup rice, 100g steamed tilapia with ginger, ½ cup stir-fried sayote',allergens:['fish'],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Chicken Adobo (Low-Sodium)',desc:'1 cup rice, 80g chicken adobo — ½ tsp low-Na soy sauce + vinegar, no patis',allergens:['soy'],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Ginisang Sayote + Pork',desc:'1 cup rice, ½ cup sayote with 50g lean pork strips, garlic, onion',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Chicken Nilaga',desc:'1 cup rice, 80g boiled chicken, ½ cup sayote / labanos (leached 15 min)',allergens:[],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:'Leach vegetables to reduce potassium'},
-    {name:'Steamed Bangus',desc:'1 cup rice, 100g steamed bangus belly (rinsed), ½ cup stir-fried upo',allergens:['fish'],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Ginisang Upo + Pork',desc:'1 cup rice, ½ cup bottle gourd (upo) with 50g pork, garlic, low sodium',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'Upo is low in K and P — ideal CKD vegetable'},
-    {name:'Egg Drop Soup + Rice',desc:'1 cup rice, 1 egg in light low-sodium broth, green onion',allergens:['egg'],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Grilled Chicken Inasal',desc:'1 cup rice, 100g grilled chicken — calamansi, garlic, turmeric marinade, no patis',allergens:[],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Stir-fried Pork + Cabbage',desc:'1 cup rice, 60g lean pork, ½ cup leached cabbage, garlic, pepper — no soy sauce',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'Leach cabbage first to reduce K'},
-    {name:'Tokwa\'t Baboy',desc:'1 cup rice, 50g lean pork + 60g firm tofu, low-Na vinegar-onion dip',allergens:['soy'],hiK:false,hiP:true,hiAnProt:false,hiPurine:false,note:'Tofu — moderate phosphorus'},
-    {name:'Modified Sinigang',desc:'1 cup rice, 60g lean pork, ½ cup sayote in tamarind broth — leach all vegetables',allergens:[],hiK:true,hiP:false,hiAnProt:false,hiPurine:false,note:'Leach veggies thoroughly; watch K from broth'},
-    {name:'Ginisang Sitaw + Pork',desc:'1 cup rice, ½ cup string beans (leached), 50g lean pork, garlic and onion',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'Leach sitaw to reduce potassium'},
-    {name:'Chicken Sopas (Modified)',desc:'1 cup rice, 80g chicken, ½ cup sayote in light broth — omit milk, use egg-free pasta',allergens:['gluten'],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:'Omit evaporated milk to avoid dairy/phosphorus'},
-    // VLPD/LPD low-protein lunches
-    {name:'Gulay na May Kanin (Veg + Rice)',desc:'1¼ cup rice, 1½ cup mixed leached vegetables (sayote, upo, labanos), garlic, ½ tsp oil — no meat',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD: focus on vegetables and rice to meet calorie targets without protein load'},
-    {name:'Pancit Miki Guisado (Low-Protein)',desc:'1½ cup low-protein rice noodles stir-fried with sayote, cabbage (leached), garlic, low-Na seasoning',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD: use low-protein noodles only; no meat or egg added'},
-    {name:'Rice + Ginisang Upo (No Meat)',desc:'1¼ cup rice, 1½ cup stir-fried bottle gourd (upo) with garlic and onion in ½ tsp oil',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD: upo is ideal — very low K and P; add calamansi for flavor'},
-    {name:'Camote Rice + Leached Sitaw',desc:'1 cup rice with ½ cup mashed camote mixed in, 1 cup leached string beans with garlic',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD: adds variety and calories; leach sitaw to reduce potassium'},
-  ];
-
-  const snack = [
-    {name:'Apple or Pear (1 medium)',desc:'Low potassium, good for K-restricted patients',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Unsalted Rice Crackers',desc:'6–8 pcs — low K and P, easy snack',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Boiled Camote (½ cup)',desc:'Yellow or purple camote, moderate and satisfying',allergens:[],hiK:true,hiP:false,hiAnProt:false,hiPurine:false,note:'Moderate K — limit to ½ cup if K restricted'},
-    {name:'Watermelon (1 cup)',desc:'Hydrating, relatively low K for dialysis patients',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Cucumber Slices',desc:'1 cup sliced cucumber + calamansi — very low K and P',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Canned Pear in Juice',desc:'½ cup canned pear (drained, rinsed) — low K, good for K restriction',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'Rinse canned fruit to reduce syrup'},
-    {name:'Sagot Gulaman (Light)',desc:'1 cup sago + agar jelly, light syrup — low K and P Filipino snack',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Plain Graham Crackers',desc:'3 pcs plain grahams — moderate snack, check sodium',allergens:['gluten'],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Diluted Apple Juice',desc:'½ cup unsweetened apple juice diluted 1:1 with water',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Banana ½ pc (Lakatan)',desc:'½ small Lakatan banana — only for non-K-restricted patients',allergens:[],hiK:true,hiP:false,hiAnProt:false,hiPurine:false,note:'HIGH K — avoid if on dialysis or K restriction'},
-    {name:'Boiled Corn (½ ear)',desc:'½ ear sweet corn — satisfying at this portion',allergens:[],hiK:false,hiP:true,hiAnProt:false,hiPurine:false,note:'Moderate phosphorus'},
-    {name:'Sliced Papaya (½ cup)',desc:'½ cup ripe papaya — low K, good for CKD patients',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Low-Protein Rice Cake (Puto Puti)',desc:'2 pcs plain puto made with low-protein flour — no fillings',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD: low-protein puto provides calories without protein load'},
-    {name:'Prutas Salad (Fruit Salad)',desc:'½ cup mixed low-K fruits (melon, lanzones, canned pear) — no cream',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD-friendly; avoid high-K fruits (mango, banana) if K restricted'},
-  ];
-
-  const dinner = [
-    {name:'Ginisang Sayote + Pork',desc:'1 cup rice, 1 cup stir-fried sayote with 50g pork, garlic',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Grilled Chicken + Sitaw',desc:'1 cup rice, 100g grilled chicken, ½ cup leached string beans, lemon-pepper',allergens:[],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:'Leach sitaw to reduce K'},
-    {name:'Steamed Tilapia + Upo',desc:'1 cup rice, 100g steamed tilapia with ginger, ½ cup bottle gourd (upo)',allergens:['fish'],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Pork Giniling + Sayote',desc:'1 cup rice, 70g lean ground pork with ½ cup diced sayote, garlic, no patis',allergens:[],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Chicken Tinola (Evening)',desc:'1 cup rice, 80g chicken, ½ cup sayote, clear ginger broth',allergens:[],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:'No malunggay if K restricted'},
-    {name:'Stir-fried Pork + Upo',desc:'1 cup rice, 60g lean pork, ½ cup upo, onion and garlic, white pepper',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'Upo is very low in K and P'},
-    {name:'Chicken Adobo (Dry)',desc:'1 cup rice, 100g chicken dry adobo — vinegar, garlic, peppercorn, minimal soy',allergens:['soy'],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Ginisang Sitaw + Pork',desc:'1 cup rice, ½ cup string beans (leached), 60g pork, garlic and onion',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'Leach sitaw to reduce potassium'},
-    {name:'Steamed Bangus (Evening)',desc:'1 cup rice, 100g steamed bangus (rinsed), ½ cup stir-fried sayote or upo',allergens:['fish'],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Boiled Chicken Soup',desc:'1 cup rice, 80g boiled chicken, clear soup, leached sayote and labanos',allergens:[],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Steamed Egg + Rice',desc:'1 cup rice, 1 medium egg steamed with ½ tsp low-Na sauce, ginger',allergens:['egg','soy'],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:''},
-    {name:'Roasted Chicken + Upo',desc:'1 cup rice, 100g roasted chicken (skin removed), ½ cup stir-fried upo',allergens:[],hiK:false,hiP:false,hiAnProt:true,hiPurine:false,note:''},
-    {name:'Pork Nilaga',desc:'1 cup rice, 70g lean pork, ½ cup leached cabbage + sayote, clear broth',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'Leach all vegetables'},
-    // VLPD/LPD low-protein dinners
-    {name:'Gulay Nilaga (Veg Soup + Rice)',desc:'1¼ cup rice, 1½ cup mixed leached vegetables (sayote, upo, labanos) in clear broth — no meat',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD: vegetable-focused dinner; adequate starch from rice meets calorie target'},
-    {name:'Ginisang Upo + Kamote (No Meat)',desc:'1¼ cup rice, 1 cup stir-fried upo with ½ cup kamote, garlic and onion in ½ tsp oil',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD: upo and kamote are low-protein, low-K starchy vegetables'},
-    {name:'Pancit Bihon Guisado (Low-Protein)',desc:'1½ cup low-protein rice vermicelli stir-fried with sayote, cabbage (leached), calamansi',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'VLPD/LPD: use certified low-protein vermicelli; no meat or egg added'},
-  ];
-
-  // ── Filter by allergens and K/P ──
-  function filterPool(pool){
-    return pool.filter(m=>{
-      if(m.allergens.some(a=>allergens.includes(a))) return false;
-      if(restrictK && m.hiK) return false;
-      if(restrictP && m.hiP) return false;
-      // VLPD: exclude high-animal-protein items flagged hiAnProt
-      if(isVLPD && m.hiAnProt) return false;
-      // Hyperuricemia: exclude high-purine items
-      if(huc && m.hiPurine) return false;
-      return true;
-    });
+function renderMealPlan(focusDay, focusSlot){
+  const s = window._mp, wrap = document.getElementById('meal-plan-wrap'), box = document.getElementById('meal-plan-content');
+  if(!s || !box) return;
+  if(!window.RCMMealPlan || !window.RCM_CKD_FOODS){ box.innerHTML = '<div class="mp-notes">The meal plan is still loading. Press Calculate again in a moment.</div>'; wrap.style.display='block'; return; }
+  const p = s.extra, prof = s.prof;
+  const week = window.RCMMealPlan.build(prof, s.opts); s.week = week;
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const range = (lo,hi) => lo===hi ? fmt(lo) : fmt(lo)+'–'+fmt(hi);
+  function chip(label, val, target, state){
+    return `<span class="mp-tot ${state}"><b>${label}</b> ${val}${target ? ` <span class="mp-tot-t">/ ${target}</span>` : ''}</span>`;
   }
-
-  // Tag high-animal-protein meals for VLPD exclusion
-  function tagHiAnProt(pool) {
-    return pool.map(m => ({...m, hiAnProt: m.hiAnProt || false}));
-  }
-
-  const bfPool = filterPool(breakfast);
-  const luPool = filterPool(lunch);
-  const snPool = filterPool(snack);
-  const dnPool = filterPool(dinner);
-
-  // Fallback if pool is empty after filtering
-  const safe = pool => pool.length > 0 ? pool : [{name:'Plain Rice + Boiled Chicken',desc:'¾–1 cup rice, 80g boiled chicken, calamansi',allergens:[],hiK:false,hiP:false,hiAnProt:false,hiPurine:false,note:'All-safe fallback meal'}];
-
-  // Fisher-Yates shuffle — returns a new shuffled array, never mutates the pool
-  function _shuffle(arr){
-    const a = arr.slice();
-    for(let i = a.length - 1; i > 0; i--){
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  // Pick 7 unique meals from pool; if pool < 7, cycle through shuffled copies to fill
-  function pick7(pool){
-    if(pool.length === 0) return Array(7).fill(pool[0]);
-    let result = [];
-    while(result.length < 7) result = result.concat(_shuffle(pool));
-    return result.slice(0, 7);
-  }
-
-  const bfF = pick7(safe(bfPool));
-  const luF = pick7(safe(luPool));
-  const snF = pick7(safe(snPool));
-  const dnF = pick7(safe(dnPool));
-
-  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  const slots = [
-    {label:'Breakfast',icon:'🌅',meals:bfF},
-    {label:'Lunch',icon:'☀️',meals:luF},
-    {label:'Snack',icon:'🍎',meals:snF},
-    {label:'Dinner',icon:'🌙',meals:dnF},
-  ];
-
-  // ── Per-meal protein & calorie targets ──
-  const totalProt  = (protMin + protMax) / 2;
-  const totalKcal  = (kcalMin + kcalMax) / 2;
-  // Distribution fractions per slot
-  const slotFracs = isDialysis
-    ? {Breakfast:{p:0.20,k:0.20}, Lunch:{p:0.30,k:0.30}, Snack:{p:0.10,k:0.10}, Dinner:{p:0.30,k:0.30}}
-    : {Breakfast:{p:0.25,k:0.25}, Lunch:{p:0.35,k:0.35}, Snack:{p:0.10,k:0.10}, Dinner:{p:0.30,k:0.30}};
-
-  // Parse protein grams from meal description text
-  // Matches "Xg chicken/tilapia/bangus/pork/isda/manok/fish", eggs, tofu
-  function _parseDescProt(desc){
-    let total = 0;
-    const meat = desc.match(/(\d+)\s*g\s*(chicken|tilapia|bangus|pork|fish|manok|isda|shredded|ground|lean|grilled|boiled|roasted|steamed)/i);
-    if(meat) total += parseInt(meat[1]) * 6.5 / 30; // 30g ≈ 6.5g prot
-    const egg = desc.match(/(\d+)\s*(large\s+)?egg/i);
-    if(egg) total += parseInt(egg[1]) * 6;
-    if(desc.match(/½\s*egg/i)) total += 3;
-    const tofu = desc.match(/(\d+)\s*g\s*(firm\s+)?tofu/i);
-    if(tofu) total += parseInt(tofu[1]) * 0.1; // 60g tofu ≈ 6g prot
-    return Math.round(total * 10) / 10;
-  }
-
-  // Oz label from grams of protein source
-  function _ozLabel(g){ return g<=20?'½ oz (15 g)':g<=35?'1 oz (30 g)':g<=50?'1½ oz (45 g)':g<=65?'2 oz (60 g)':g<=80?'2½ oz (75 g)':'3 oz (90 g)'; }
-
-  // Generate portion-adjustment callout comparing described base to prescribed target
-  function _portionAdjust(meal, mealProtTarget){
-    const baseProt = _parseDescProt(meal.desc);
-    if(baseProt <= 0) return null;
-    const ratio = mealProtTarget / baseProt;
-    // Only flag if adjustment ≥15% away from standard
-    if(ratio >= 0.85 && ratio <= 1.20) return null;
-    const direction = ratio < 0.85 ? '⬇ Reduce' : '⬆ Increase';
-    const color = ratio < 0.85 ? '#92400e' : '#065f46';
-    const bg    = ratio < 0.85 ? 'rgba(251,191,36,.15)' : 'rgba(16,185,129,.1)';
-    const bdr   = ratio < 0.85 ? 'rgba(251,191,36,.4)'  : 'rgba(16,185,129,.3)';
-
-    // Meat-based meals
-    const meat = meal.desc.match(/(\d+)\s*g\s*(chicken|tilapia|bangus|pork|isda|fish)/i);
-    if(meat){
-      const adjG  = Math.round(mealProtTarget * 30 / 6.5 / 5) * 5;
-      const src   = meat[2].charAt(0).toUpperCase() + meat[2].slice(1).toLowerCase();
-      return {text:`${direction} ${src}: use ${_ozLabel(adjG)} (~${adjG} g) for your ~${Math.round(mealProtTarget)} g protein target`, color, bg, bdr};
-    }
-    // Egg-based meals
-    const egg = meal.desc.match(/(\d+)\s*(large\s+)?egg/i);
-    if(egg){
-      const eggN = mealProtTarget / 6;
-      const lbl  = eggN < 0.6 ? '¼ egg' : eggN < 0.85 ? '½ egg' : eggN < 1.3 ? '1 egg' : eggN < 1.8 ? '1½ eggs' : Math.round(eggN) + ' eggs';
-      return {text:`${direction} Egg: use ${lbl} for your ~${Math.round(mealProtTarget)} g protein target`, color, bg, bdr};
-    }
-    // Tofu-based
-    const tofu = meal.desc.match(/(\d+)\s*g\s*(firm\s+)?tofu/i);
-    if(tofu){
-      const adjG = Math.round(mealProtTarget * 60 / 6 / 10) * 10;
-      return {text:`${direction} Tofu: use ~${adjG} g for your ~${Math.round(mealProtTarget)} g protein target`, color, bg, bdr};
-    }
-    return null;
-  }
-
-  // Rice cup guidance based on per-meal calorie target
-  function riceNote(kcalTarget){
-    const cups = kcalTarget / 260;
-    if(cups < 0.5) return null;
-    const c = cups < 0.65 ? '½' : cups < 0.85 ? '¾' : cups < 1.15 ? '1' : cups < 1.4 ? '1¼' : '1½';
-    return `~${c} cup rice (≈${Math.round(kcalTarget)} kcal target)`;
-  }
-
   let html = '';
-  days.forEach((day,di)=>{
-    html += `<div class="mp-day"><div class="mp-day-header"><span class="mp-day-label">${day}</span><span>, Day ${di+1}</span></div><div class="mp-meals">`;
-    slots.forEach(({label,icon,meals})=>{
-      const meal = meals[di];
-      const frac = slotFracs[label] || {p:0.25,k:0.25};
-      const mealProt = totalProt * frac.p;
-      const mealKcal = totalKcal * frac.k;
-      const rn  = label !== 'Snack' ? riceNote(mealKcal) : null;
-      const adj = !isHealthy ? _portionAdjust(meal, mealProt) : null;
-      // General protein target badge (shown when no specific adjustment, or always for context)
-      const baseProt = _parseDescProt(meal.desc);
-      const showGenProt = !adj && baseProt > 0 && !isHealthy;
-      const genProtTxt = isVLPD
-        ? `Protein target ~${Math.round(mealProt)} g — rely on ketoanalogues; keep animal source very small`
-        : `Protein target ~${Math.round(mealProt)} g`;
-      html += `<div class="mp-meal">
-        <div class="mp-slot-lbl">${icon} ${label}</div>
-        <div class="mp-meal-name">${meal.name}</div>
-        <div class="mp-meal-desc">${meal.desc}</div>
-        ${adj ? `<div style="margin-top:6px;padding:5px 8px;border-radius:6px;font-size:10.5px;font-weight:700;color:${adj.color};background:${adj.bg};border:1px solid ${adj.bdr};line-height:1.4;">${adj.text}</div>` : ''}
-        ${showGenProt ? `<div style="margin-top:5px;font-size:10px;color:var(--teal);font-weight:600;">🥩 ${genProtTxt}</div>` : ''}
-        ${rn ? `<div style="margin-top:3px;font-size:10px;color:var(--text-mid);">🍚 ${rn}</div>` : ''}
-        ${meal.note ? `<div class="mp-note">⚠ ${meal.note}</div>` : ''}
+  week.days.forEach((d, di) => {
+    const t = d.totals, st = week.settings, fl = k => d.flags.find(f => f.key === k);
+    html += `<div class="mp-day${d.dialysis ? ' mp-hd' : ''}"><div class="mp-day-header"><span class="mp-day-label">${d.label}</span><span>Day ${di+1}${d.dialysis ? ' · dialysis day' : ''}</span></div><div class="mp-meals">`;
+    d.meals.forEach(m => {
+      const n = m.nut;
+      const nums = [fmt(n.kcal)+' kcal', 'protein '+Math.round(n.protein)+' g'].concat(st.dm ? ['carbs '+Math.round(n.carb)+' g'] : []).concat(st.k ? ['K '+fmt(n.potassium)+' mg'] : []).concat(st.p ? ['P '+fmt(n.phosphorus)+' mg'] : []);
+      html += `<div class="mp-meal${focusDay===di && focusSlot===m.slot ? ' mp-swapped' : ''}">
+        <div class="mp-slot-lbl">${esc(m.slotLabel)}</div>
+        <div class="mp-meal-name">${esc(m.name)}</div>
+        <div class="mp-meal-desc">${esc(m.text)}</div>
+        <div class="mp-meal-nums">${nums.join(' · ')}</div>
+        ${m.notes.map(x => `<div class="mp-note">${esc(x)}</div>`).join('')}
+        ${m.alts.length ? `<button type="button" class="mp-swap" onclick="mpSwap(${di},'${m.slot}')" aria-label="Swap ${esc(m.slotLabel)} on ${d.label} for ${esc(m.alts[0].name)}">Swap: ${esc(m.alts[0].name)}</button>` : ''}
       </div>`;
     });
-    html += '</div></div>';
+    html += `</div><div class="mp-day-tots">`;
+    html += chip('Energy', fmt(t.kcal)+' kcal', range(p.kcalMin,p.kcalMax), fl('kcal') ? 'warn' : 'ok');
+    html += chip('Protein', t.protein+' g', (d.dialysis && st.hdDays.length ? 'aim '+d.limits.protein+' g on dialysis days' : range(p.protMin,p.protMax)+' g'), fl('protein') ? (fl('protein').level==='high'?'high':'warn') : 'ok');
+    html += chip('Sodium (food)', fmt(t.sodium)+' mg', fmt(st.na)+' mg', fl('sodium') ? 'high' : 'ok');
+    html += chip('Potassium', fmt(t.potassium)+' mg', st.k ? fmt(d.limits.potassium)+' mg'+(d.limits.kAllow ? ' (incl. +'+d.limits.kAllow+' around dialysis)' : '') : 'no limit', fl('potassium') ? 'high' : 'ok');
+    html += chip('Phosphorus', fmt(t.phosphorus)+' mg', st.p ? fmt(st.p)+' mg' : 'no limit', fl('phosphorus') ? 'high' : 'ok');
+    if(st.dm) html += chip('Carbs', fmt(t.carb)+' g', null, fl('carb') ? 'warn' : 'ok');
+    if(st.fluid) html += chip('Fluid in soups', fmt(t.fluid)+' mL', fmt(st.fluid)+' mL/day', fl('fluid') ? 'warn' : 'ok');
+    html += `</div><div class="mp-day-season">🧂 ${esc(d.seasoning.text)}</div>`;
+    d.flags.forEach(f => { html += `<div class="mp-flag ${f.level}">${esc(f.text)}</div>`; });
+    html += '</div>';
   });
 
+  const st = week.settings;
   const mpNotes = `<div class="mp-notes">
     <div class="mp-notes-head">📋 How to Use This Meal Plan</div>
     <ul class="mp-notes-list">
-      <li><strong>Targets are cumulative, not per-meal.</strong> Each day's four meals together are calibrated to approach your daily nutrient targets. Cherry-picking individual meals across different days will not achieve your daily goals — follow each day as a complete unit.</li>
-      <li><strong>Substitutions.</strong> You may swap a meal for another of the same slot (e.g. one breakfast for another breakfast) within the same CKD stage and allergen restrictions. Do not swap across slots (e.g. a dinner for a snack) as portions and nutrient density differ.</li>
-      <li><strong>Split the snack if preferred.</strong> The single snack listed per day can be divided into two smaller portions — one mid-morning and one mid-afternoon — without changing the daily total.</li>
-      <li><strong>Hidden calorie sources not counted.</strong> Cooking oil, condiments (toyo, patis, suka), rice washing water, sugar in beverages, and incidental nibbles are not included in these estimates. Minimise added fats and avoid sweetened drinks to stay within your energy target.</li>
-      <li><strong>Rice portions are calibrated to your calorie target (${Math.round(totalKcal)} kcal/day).</strong> Each meal card shows the recommended rice serving for your prescription. 1 cup cooked rice ≈ 200 g, ~260 kcal. Adjust slightly based on hunger but stay within your daily total.</li>
-      <li><strong>Leaching is mandatory if you have hyperkalemia or are on dialysis.</strong> Peel and cut all vegetables → soak in a large volume of water for at least 2 hours → drain and discard → boil in fresh water → drain again before eating. This reduces potassium by 30–50%.</li>
-      <li><strong>This plan is a prototype, not a prescription.</strong> Portion sizes are approximate estimates based on population-level equations. Your renal dietitian must review and adjust this plan based on your actual laboratory results (serum K, P, albumin, BUN/Cr) and body weight trends.</li>
-      ${huc ? '<li><strong>Hyperuricemia / Gout:</strong> High-purine meals (tinapa, sardines, organ meats, bone broth) are excluded from this plan. Continue to limit red meat to ≤1 serving/day, avoid alcohol and fructose-sweetened drinks, and stay well-hydrated (per your fluid allowance). Discuss urate-lowering therapy with your nephrologist.</li>' : ''}
-      ${isVLPD ? '<li><strong>VLPD + Ketoanalogue (' + kaTabs + ' tabs/day):</strong> Meals are selected for very low animal protein content (0.3 g/kg target). Take all ketoanalogue tablets with meals — never on an empty stomach. These tablets supply essential amino acid carbon skeletons so your kidneys can recycle nitrogen from urea rather than relying on dietary protein. Serum calcium must be checked monthly (each tablet adds ~50 mg calcium).</li>' : ''}
-      ${isLPD ? '<li><strong>LPD + Ketoanalogue (' + kaTabs + ' tabs/day):</strong> Meals are calibrated to the 0.6 g/kg low-protein target. Take ketoanalogue tablets with meals. Use low-protein rice, noodles, and starchy vegetables to fill calorie needs without increasing protein load. Monitor serum calcium monthly.</li>' : ''}
+      <li><strong>Built from this prescription.</strong> Every portion is weighed against the targets above using the site's food table (USDA values). Each day shows its own totals; anything that misses a target is flagged in amber or red.</li>
+      <li><strong>Follow each day as a whole.</strong> Use <em>Swap</em> to change a meal: the replacement is re-portioned to fit the same targets. <em>New week</em> makes a different week with the same rules.</li>
+      <li><strong>Weights.</strong> Meat and fish are raw weights (cooked is about three quarters). Rice is cooked rice; 1 cup is about 158 g. Cooking oil is counted: when rice is capped (diabetes) or potassium is tight, extra oil is how the plan reaches the energy target.</li>
+      <li><strong>Salt, patis and toyo.</strong> Each day shows how much sodium is left for cooking. Cook with the family, but serve the patient's portion before the seasoning goes in. No salt substitutes (they are potassium chloride).</li>
+      ${st.k ? `<li><strong>Leaching</strong> for the potassium limit: peel and cut vegetables, soak at least 2 hours, drain, boil in fresh water and drain again (lowers potassium by about 30–50%). The totals already assume leached vegetables.</li>` : ''}
+      ${st.hdDays.length ? `<li><strong>Dialysis days</strong> (${st.hdDays.map(i => window.RCMMealPlan.DAYS[i].slice(0,3)).join(', ')}): protein is set to the top of the range, with a protein snack early in the session or right after it. Dialysis breaks down muscle protein and loses amino acids into the dialysate; eating during the session restores the balance (Ikizler 2002; Pupim 2006; ISRNM consensus 2018). Skip food during the session if blood pressure tends to drop.</li>` : ''}
+      ${st.fluid ? `<li><strong>Fluid.</strong> The ${fmt(st.fluid)} mL daily allowance includes soup, lugaw and juicy fruit. When soup is on the menu, drink less water that day.</li>` : ''}
+      ${st.dm ? `<li><strong>Diabetes.</strong> Carbohydrate is spread across the day: up to ${st.carbMeal} g per meal and ${st.carbSnack} g per snack, with no sweetened drinks. Check blood sugar as advised.</li>` : ''}
+      ${p.huc ? '<li><strong>Hyperuricemia / gout:</strong> high-purine foods (organ meats, tinapa, sardines, shellfish, mackerel) are left out. Avoid alcohol and sugary drinks; discuss urate-lowering therapy with your nephrologist.</li>' : ''}
+      ${p.kaMode==='vlpd' ? '<li><strong>VLPD + ketoanalogues (' + p.kaTabs + ' tabs/day):</strong> meals are built on low-protein starches (sotanghon, sago, cassava) so energy stays up while protein stays very low. Take the tablets with meals. Check serum calcium monthly.</li>' : ''}
+      ${p.kaMode==='lpd' ? '<li><strong>LPD + ketoanalogues (' + p.kaTabs + ' tabs/day):</strong> take the tablets with meals; low-protein starches keep energy up. Check serum calcium monthly.</li>' : ''}
+      <li><strong>A draft for the care team, not a prescription.</strong> The renal dietitian adjusts it to laboratory results (K, P, albumin), weight trends and what the patient actually eats.</li>
     </ul>
+    <div class="mp-actions"><button type="button" class="mp-new" onclick="mpNewWeek()">↻ New week</button></div>
   </div>`;
-  document.getElementById('meal-plan-content').innerHTML = html + mpNotes;
+  const weekNote = week.flags.length ? `<div class="mp-flag warn" style="margin:0;border-radius:0;">${esc(week.flags.join(' '))}</div>` : '';
+  box.innerHTML = weekNote + html + mpNotes;
 
-  // ── Allergy tags ──
-  const allergenLabels = {fish:'🐟 Fish-free',shellfish:'🦐 Shellfish-free',egg:'🥚 Egg-free',dairy:'🥛 Dairy-free',nuts:'🥜 Nut-free',soy:'🫘 Soy-free',gluten:'🌾 Gluten-free',pork:'🐷 Pork-free'};
-  let tagsHtml = allergens.map(a=>`<span style="display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.25);">${allergenLabels[a]||a}</span>`).join('');
-  if(otherAllergies) tagsHtml += `<span style="display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15);">⚠ Also avoid: ${otherAllergies}</span>`;
-  if(huc) tagsHtml += `<span style="display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;background:rgba(255,220,0,.18);color:#92400e;border:1px solid rgba(255,180,0,.4);">🔴 Low-Purine</span>`;
-  if(isVLPD) tagsHtml += `<span style="display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.18);color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.4);">💊 VLPD + KA (${kaTabs} tabs/day)</span>`;
-  if(isLPD)  tagsHtml += `<span style="display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.18);color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.4);">💊 LPD + KA (${kaTabs} tabs/day)</span>`;
+  // ── Tags in the header ──
+  const allergenLabels = {fish:'🐟 Fish-free',shellfish:'🦐 Shellfish-free',egg:'🥚 Egg-free',dairy:'🥛 Dairy-free',nuts:'🥜 Nut-free',soy:'🫘 Soy-free',gluten:'🌾 Gluten-free',pork:'🐷 Pork-free',beef:'🐄 No beef',vegetarian:'🥬 Vegetarian'};
+  const tag = (txt, strong) => `<span style="display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,${strong?'.18':'.12'});color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.3);">${txt}</span>`;
+  let tagsHtml = prof.avoid.map(a => tag(allergenLabels[a]||a)).join('');
+  if(p.otherAllergies) tagsHtml += tag('⚠ Also avoids: ' + esc(p.otherAllergies));
+  if(st.dm) tagsHtml += tag('Diabetes: carbs per meal', true);
+  if(st.hdDays.length) tagsHtml += tag('Dialysis ' + st.hdDays.map(i => window.RCMMealPlan.DAYS[i].slice(0,3)).join('/'), true);
+  if(st.budget==='tight') tagsHtml += tag('₱ Tight budget');
+  if(p.huc) tagsHtml += tag('🔴 Low-purine', true);
+  if(p.kaMode==='vlpd') tagsHtml += tag('💊 VLPD + KA (' + p.kaTabs + ' tabs/day)', true);
+  if(p.kaMode==='lpd') tagsHtml += tag('💊 LPD + KA (' + p.kaTabs + ' tabs/day)', true);
   document.getElementById('mp-allergy-tags').innerHTML = tagsHtml;
 
-  document.getElementById('meal-plan-wrap').style.display = 'block';
+  wrap.style.display = 'block';
+  if(focusDay !== undefined){ const el = box.querySelector('.mp-swapped'); if(el && el.focus){ el.setAttribute('tabindex','-1'); el.focus({preventScroll:true}); } }
 }
 
 // ── IDEAL & ADJUSTED BODY WEIGHT CALCULATOR (Devine) ────────────────
@@ -5100,7 +5017,8 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 <script>/* CKD-NUTRI-PROFILE: protein strategy row + shared patient profile for the Recipe Analyzer and Label Scanner */
 (function(){
   var st=document.getElementById('f-stage'), row=document.getElementById('prot-strat-row');
-  function sync(){ if(row&&st) row.style.display=['3a','3b','4','5'].indexOf(st.value)>=0?'':'none'; }
+  var hdRow=document.getElementById('mp-hd-row');
+  function sync(){ if(row&&st) row.style.display=['3a','3b','4','5'].indexOf(st.value)>=0?'':'none'; if(hdRow&&st) hdRow.style.display=st.value==='HD'?'':'none'; }
   if(st){ st.addEventListener('change',sync); sync(); }
   var MAP={healthy:'none','1':'g1','2':'g1','3a':'g3a','3b':'g3b','4':'g4','5':'g5',HD:'hd',PD:'pd'}, BACK={g1:'2',g3a:'3a',g3b:'3b',g4:'4',g5:'5',hd:'HD',pd:'PD',none:'healthy'};
   var UO={high:800,low:400,anuric:100};
@@ -5135,5 +5053,7 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 })();
 </script>
 <script src="/assets/ckd-nutrition-core.js?v=6" defer></script>
+<script src="/assets/ckd-foods.js?v=2" defer></script>
+<script src="/assets/ckd-mealplan.js?v=1" defer></script>
 </body>
 </html>

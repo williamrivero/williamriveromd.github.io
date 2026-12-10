@@ -1,0 +1,92 @@
+// Tests for assets/ckd-mealplan.js (7-day plan builder for the Nutrition Prescription Calculator)
+// Run: node tests/ckd_mealplan.test.cjs   (exits 1 on any failure)
+const path = require('path');
+const F = require(path.join(__dirname, '..', 'assets', 'ckd-foods.js'));
+const MP = require(path.join(__dirname, '..', 'assets', 'ckd-mealplan.js'));
+let fail = 0, pass = 0;
+function ok(c, m) { if (c) pass++; else { fail++; console.log('FAIL:', m); } }
+const byId = {}; F.forEach(f => byId[f.id] = f);
+
+// Every dish uses foods that exist and are not on the avoid list
+MP.DISHES.forEach(d => d.i.forEach(it => {
+  ok(byId[it[0]], d.id + ': food ' + it[0] + ' exists');
+  ok(!(byId[it[0]] || {}).avoid, d.id + ': ' + it[0] + ' is not an avoid food');
+}));
+ok(new Set(MP.DISHES.map(d => d.id)).size === MP.DISHES.length, 'dish ids are unique');
+
+const HD = { energy: { lo: 1500, hi: 2100 }, protein: { lo: 60, hi: 72 }, sodiumMax: 2000, potassiumMax: 2000, phosphorusMax: 1000, fluidMax: 800, dm: true, sex: 'F', hdDays: [0, 2, 4], session: 'am', avoid: ['shellfish', 'beef'] };
+const w = MP.build(HD);
+ok(w.days.length === 7, 'seven days');
+ok(JSON.stringify(MP.build(HD)) === JSON.stringify(w), 'same profile gives the same week');
+ok(JSON.stringify(MP.build(HD, { seed: 7 })) !== JSON.stringify(w), 'a new seed gives a different week');
+w.days.forEach(d => {
+  ok(d.meals.length === 5, d.label + ': five meals');
+  ok(d.totals.potassium <= 2000, d.label + ': potassium within 2,000 mg (' + d.totals.potassium + ')');
+  ok(d.totals.phosphorus <= 1000, d.label + ': phosphorus within 1,000 mg (' + d.totals.phosphorus + ')');
+  ok(d.totals.sodium < 2000, d.label + ': food sodium under the limit');
+  ok(d.totals.protein >= 57 && d.totals.protein <= 75, d.label + ': protein near 60–72 g (' + d.totals.protein + ')');
+  ok(d.totals.kcal >= 1450, d.label + ': energy near the 1,500 floor (' + d.totals.kcal + ')');
+  const ps = d.meals.filter(m => m.slotLabel === 'At dialysis');
+  ok(d.dialysis ? ps.length === 1 : ps.length === 0, d.label + ': protein snack only on dialysis days');
+  d.meals.forEach(m => {
+    const main = ['B', 'L', 'D'].includes(m.slot);
+    ok(m.nut.carb <= (main ? 60 : 25) + 6, d.label + ' ' + m.slotLabel + ': diabetes carb cap (' + Math.round(m.nut.carb) + ' g)');
+    ok(!MP.dishTags(MP.DISHES.find(x => x.id === m.dishId)).shellfish, 'no shellfish');
+    ok(!MP.dishTags(MP.DISHES.find(x => x.id === m.dishId)).beef, 'no beef');
+    ok(!(MP.DISHES.find(x => x.id === m.dishId).tags || []).includes('sweet'), 'no sweet dishes with diabetes');
+  });
+  ok(new Set(d.meals.map(m => m.dishId)).size === d.meals.length, d.label + ': no dish twice in a day');
+});
+
+// Dialysis days: more protein; timed potassium allowance only mid-week and only below K 5.5
+const hdP = w.days.filter(d => d.dialysis).map(d => d.totals.protein), offP = w.days.filter(d => !d.dialysis).map(d => d.totals.protein);
+const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+ok(avg(hdP) > avg(offP) + 2, 'dialysis days carry more protein (' + avg(hdP).toFixed(1) + ' vs ' + avg(offP).toFixed(1) + ')');
+ok(w.days.every(d => d.limits.kAllow === 0 && d.limits.potassium === 2000), 'potassium limit is the same every day (no dialysis-day allowance)');
+w.days.forEach(d => ok(d.totals.potassium <= 2000, d.label + ': potassium within the limit'));
+ok(w.days[0].meals.find(m => m.slotLabel === 'At dialysis').notes.some(n => /binder/.test(n)), 'binder reminder on the dialysis snack');
+
+// Pork allergy removes every pork dish (old plan bug: none were tagged)
+const pork = MP.DISHES.filter(d => MP.dishTags(d).pork);
+ok(pork.length >= 3, 'pork dishes are tagged from their foods');
+ok(pork.every(d => !MP.allowed(d, { avoid: ['pork'] })), 'pork-free removes pork dishes');
+const wp = MP.build(Object.assign({}, HD, { avoid: ['pork'] }));
+ok(wp.days.every(d => d.meals.every(m => !MP.dishTags(MP.DISHES.find(x => x.id === m.dishId)).pork)), 'pork-free week has no pork');
+
+// Vegetarian, other foods to avoid, budget
+const veg = MP.build({ energy: { lo: 1600, hi: 2200 }, protein: { lo: 50, hi: 60 }, sodiumMax: 2000, avoid: ['vegetarian'], otherAvoid: 'ampalaya, talong' });
+veg.days.forEach(d => d.meals.forEach(m => {
+  const t = MP.dishTags(MP.DISHES.find(x => x.id === m.dishId));
+  ok(!t.pork && !t.beef && !t.chicken && !t.fish, 'vegetarian: no meat or fish (' + m.name + ')');
+  ok(!m.items.some(it => it.id === 'ampalaya' || it.id === 'talong'), 'other foods to avoid are honored (' + m.name + ')');
+}));
+ok(!MP.allowed(MP.DISHES.find(d => d.id === 'bistek'), { budget: 'tight' }), 'tight budget drops beef dishes');
+
+// Very low-protein diet: protein stays near target, energy is met from low-protein starches
+const vl = MP.build({ energy: { lo: 1375, hi: 1925 }, protein: { lo: 15, hi: 24 }, sodiumMax: 2000, phosphorusMax: 1000, proteinMode: 'vlpd' });
+vl.days.forEach(d => {
+  ok(d.totals.protein <= 27, d.label + ': VLPD protein (' + d.totals.protein + ')');
+  ok(d.totals.kcal >= 1375, d.label + ': VLPD energy met (' + d.totals.kcal + ')');
+});
+
+// Low-protein diet (0.55–0.6 g/kg): protein lands near the target, not far below it
+const lpd = MP.build({ energy: { lo: 1500, hi: 1900 }, protein: { lo: 33, hi: 36 }, sodiumMax: 2000, potassiumMax: 2000, phosphorusMax: 1000, proteinMode: 'lpd', dm: true, sex: 'M' });
+lpd.days.forEach(d => ok(d.totals.protein >= 27 && d.totals.protein <= 40, d.label + ': LPD protein (' + d.totals.protein + ')'));
+
+// Off-target days are flagged, never hidden
+const tight = MP.build({ energy: { lo: 2600, hi: 3000 }, protein: { lo: 60, hi: 70 }, sodiumMax: 2000, potassiumMax: 1500, phosphorusMax: 800, dm: true, sex: 'F' });
+ok(tight.days.some(d => d.flags.some(f => f.key === 'kcal')), 'an unreachable energy target is flagged');
+
+// Leaching lowers potassium of vegetables only when potassium is limited
+const kd = MP.build(Object.assign({}, HD, { avoid: [] }), { overrides: { '1-L': 'tokwa-pechay' } });
+const kn = MP.build(Object.assign({}, HD, { avoid: [], potassiumMax: null }), { overrides: { '1-L': 'tokwa-pechay' } });
+const pk = w => w.days[1].meals.find(m => m.slot === 'L');
+ok(pk(kd).dishId === 'tokwa-pechay' && pk(kn).dishId === 'tokwa-pechay', 'override picks the swapped dish');
+ok(pk(kd).notes.some(n => /Leach/.test(n)), 'leaching note shown when potassium is limited');
+ok(!pk(kn).notes.some(n => /Leach/.test(n)), 'no leaching note without a potassium limit');
+
+// Seasoning budget is what is left of the sodium limit
+w.days.forEach(d => ok(d.seasoning.sodiumMg <= 2000 - d.totals.sodium + 50, d.label + ': seasoning budget within the limit'));
+
+console.log(pass + ' passed, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);
