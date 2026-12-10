@@ -415,7 +415,11 @@
     $$('.hero .hero-tag').forEach(function (t) { t.style.setProperty('display', 'none', 'important'); });
     var single = roots.length === 1;
     var outs = [];
-    roots.forEach(function (root) { var o = enhance(root, single && !panel); if (o) outs.push(o); });
+    // <meta name="rcm-calc-result" content="wide">: the page renders a long report of its own (prescription,
+    // meal plan) in place, full width under the form; no side result column or result bar
+    var wideRes = !!d.querySelector('meta[name="rcm-calc-result"][content="wide"]');
+    if (wideRes) H.classList.add('cv-wide-res');
+    else roots.forEach(function (root) { var o = enhance(root, single && !panel); if (o) outs.push(o); });
 
     // shared patient values line (calc-handoff.js prefilled something)
     var note = d.getElementById('rx-carry-note');

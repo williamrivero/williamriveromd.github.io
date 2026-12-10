@@ -84,11 +84,19 @@
     }
     K.ensure = function (h) { if (K.y + h > BOTTOM) { d.addPage(); running(); return true; } return false; };
 
+    /* Right-aligned letter-spaced text: jsPDF leaves charSpace out of the width it aligns by, so the
+       text ran past the right margin. Measure it with the spacing and draw it left-aligned instead. */
+    function rspaced(txt, x, y, cs) {
+      var w = d.getTextWidth(txt) + cs * Math.max(0, txt.length - 1);
+      d.text(txt, x - w, y, { charSpace: cs });
+    }
+    K.rspaced = rspaced;
+
     /* First-page header: logo, title block, optional clinic logo. */
     K.header = function () {
       var lw = 42, lhgt = lw * 237 / 640;
       if (cache.logo) d.addImage(cache.logo, 'PNG', M, 10.5, lw, lhgt);
-      font('r', 6, C.muted); d.text('Built in clinical practice · shared by Renal Care Matters', M, 28.9);
+      font('r', 6, C.muted); d.text('Built in clinical practice · shared by Renal Care Matters', M, 28.1);
       var rx = W - M;
       if (o.clinicLogo && o.clinicLogo.dataUrl) {
         try {
@@ -96,11 +104,11 @@
           d.addImage(o.clinicLogo.dataUrl, 'PNG', rx - cw, 10.5, cw, ch); rx -= cw + 5;
         } catch (e) {}
       }
-      font('b', 7, C.teal); d.text(clean((o.kicker || 'Clinical document').toUpperCase()), rx, 13.5, { align: 'right', charSpace: 0.35 });
+      font('b', 7, C.teal); rspaced(clean((o.kicker || 'Clinical document').toUpperCase()), rx, 13.5, 0.35);
       font('x', 16, C.navy); d.text(clean(o.title), rx, 20.5, { align: 'right' });
       if (o.subtitle) { font('r', 8, C.muted); d.text(clean(o.subtitle), rx, 25.2, { align: 'right' }); }
-      stroke(C.navy, 0.6); d.line(M, 30, W - M, 30);
-      stroke(C.teal, 0.6); d.line(M, 30.9, M + 30, 30.9);
+      stroke(C.navy, 0.6); d.line(M, 30.4, W - M, 30.4);
+      stroke(C.teal, 0.6); d.line(M, 31.3, M + 30, 31.3);
       K.y = 36;
     };
 
@@ -178,7 +186,7 @@
         cols.forEach(function (c) {
           font('b', 6.5, C.navy);
           var tx = c.align === 'r' ? x + c._w - pad : c.align === 'c' ? x + c._w / 2 : x + pad;
-          d.text(clean(c.h).toUpperCase(), tx, K.y + 4.2, { align: c.align === 'r' ? 'right' : c.align === 'c' ? 'center' : 'left', charSpace: 0.15 });
+          (function (ht) { var hw = d.getTextWidth(ht) + 0.15 * Math.max(0, ht.length - 1); d.text(ht, c.align === 'r' ? tx - hw : c.align === 'c' ? tx - hw / 2 : tx, K.y + 4.2, { charSpace: 0.15 }); })(clean(c.h).toUpperCase());
           x += c._w;
         });
         K.y += hh;
@@ -232,7 +240,7 @@
           font('x', size, C.navy); while (d.getTextWidth(v) > w - 4.8 && size > 7.5) { size -= 0.5; font('x', size, C.navy); }
           d.text(v, x + 2.4, y + 10.8);
           font('r', 6.4, C.muted); d.text(clean(c.unit || ''), x + 2.4, y + 15.4);
-          if (tc && c.mark.t) { font('b', 6.2, tc[0]); d.text(clean(c.mark.t).toUpperCase(), x + w - 2.4, y + 15.4, { align: 'right', charSpace: 0.2 }); }
+          if (tc && c.mark.t) { font('b', 6.2, tc[0]); rspaced(clean(c.mark.t).toUpperCase(), x + w - 2.4, y + 15.4, 0.2); }
         });
         K.y += h + gap;
       }
