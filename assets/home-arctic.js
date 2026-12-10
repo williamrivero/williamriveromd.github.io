@@ -3,7 +3,7 @@
 (()=>{'use strict';
 function mount(scene,creature=-1){if(!scene)return;
 const canvas=scene.querySelector('canvas'),c=canvas.getContext('2d');if(!c)return;
-const reduce=matchMedia('(prefers-reduced-motion: reduce)'),pause=document.querySelector('#iceberg-library .pause');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)'),pause=document.querySelector('#iceberg-library .pause, #about-motion');
 const diver=new Image();if(creature===-1)diver.src='/images/home/arctic-diver.webp';diver.onload=()=>draw();
 let w=0,h=0,visible=false,raf=0,last=0,time=0;
 const line=(pts,color,width=1)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.strokeStyle=color;c.lineWidth=width;c.stroke()};
@@ -41,6 +41,7 @@ new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync()}).observe(scene)
 if(pause)new MutationObserver(sync).observe(pause,{attributes:true,attributeFilter:['aria-pressed']});reduce.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);sync();
 }
 mount(document.querySelector('.home-arctic'));
+document.querySelectorAll('[data-polar-creature]').forEach(host=>mount(host,Number(host.dataset.polarCreature)));
 const chapters=document.querySelectorAll('#rcm-depth>.chapter');
 [1,3,5].forEach((chapter,i)=>{const host=chapters[chapter];if(!host)return;const water=document.createElement('div');water.className='polar-water';water.setAttribute('aria-hidden','true');const canvas=document.createElement('canvas');water.append(canvas);host.append(water);mount(water,i)});
 })();
