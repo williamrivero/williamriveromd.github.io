@@ -49,6 +49,7 @@ import patch_hero_wash as phw  # noqa: E402
 import patch_site_nav as psn  # noqa: E402
 import patch_share_slot as pss  # noqa: E402
 from tools.handouts import landing_composition as lc
+from tools.handouts import handout_pages as hp
 import explainer_embed as xe  # noqa: E402  (cartoon explainer thumbnail card + video lightbox)
 
 SITE = "https://renalcarematters.com"
@@ -163,7 +164,7 @@ def companion(name: str):
     qr = re.search(r'alt="QR code to https://renalcarematters\.com/guides/([a-z0-9-]+)"', s)
     links = re.findall(r"renalcarematters\.com/guides/([a-z0-9-]+)", s)
     cands = ([qr.group(1)] if qr else []) + sorted(
-        set(links), key=lambda g: -links.count(g))
+        set(links), key=lambda g: (-links.count(g), g))   # name breaks ties: set order changes per run
     cands = [g for g in cands if not g.startswith("calc-") and g not in ("symptom-checker", "index")]
     for g in cands:
         if guide_exists(g):
@@ -230,6 +231,8 @@ def items():
         it["html"] = c.get("html")
         it["desc"] = o.get("desc") or c.get("desc") or t["teaser"]
         it["title"] = o.get("title") or t["title"]
+        it["share"] = o.get("share")
+        it["landing"] = hp.path(t["slug"])   # Dec 11 2026: the handout's own page; tiles and Share point here, not the PDF
         it["reviewed"] = c.get("reviewed")
         it["languages"] = o.get("languages") or c.get("languages") or ["en"]
         g = o.get("guide", c.get("guide"))
@@ -288,6 +291,7 @@ ICON = {
     "pen": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M14 6.5l3 3"/></svg>',
     "book": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
     "fold": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15"/><path d="M12 5C9.5 3.6 6.5 3.2 3 3.5v15c3.5-.3 6.5.1 9 1.5 2.5-1.4 5.5-1.8 9-1.5v-15c-3.5-.3-6.5.1-9 1.5z"/></svg>',
+    "share": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
     "eye": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
 }
 
@@ -310,9 +314,9 @@ def card(it, eager=False) -> str:
         r = it["reviewed"]
         rev_full = f'Last reviewed {MONTHS[r.month - 1]} {r.day}, {r.year}'
         meta.append(f'Reviewed {MONTHS[r.month - 1][:3]}. {r.year}')
-    href = it["pdf"] or it["page"]
+    href = it["landing"]
     w, h = it["thumb_wh"]
-    blank = " target=_blank rel=noopener" if it["pdf"] else ""
+    blank = ""
     thumb = (f'<a class="ho-thumb" href="{esc(href)}"{blank} tabindex="-1" aria-hidden="true">'
              f'<img src="{esc(it["thumb"])}" alt="" width="{w}" height="{h}" loading="{"eager" if eager else "lazy"}" decoding="async"></a>')
     acts = []
@@ -335,7 +339,10 @@ def card(it, eager=False) -> str:
     q = " ".join([it["title"], it["desc"], it["keywords"], CAT_LABEL[it["category"]]]).lower()
     return (f'<article class="ho-card" data-cat="{it["category"]}" data-for="{" ".join(it["audience"])}" '
             f'data-fill="{1 if it["fillable"] else 0}" data-lang="{" ".join(it["languages"])}" data-q="{esc(re.sub(r"\s+", " ", q))}">'
-            f'{thumb}<div class="ho-body"><h3><a href="{esc(href)}"{blank}>{esc(it["title"])}</a></h3>'
+            f'{thumb}<button type="button" class="ho-share" data-share-url="{SITE}{esc(it["landing"])}" '
+            f'data-share-title="{esc(it["title"])}" data-share-text="{esc(hp.caption(it))}" '
+            f'aria-label="Share {esc(it["title"])}" title="Share this handout (sends its page, not the PDF)">{ICON["share"]}</button>'
+            f'<div class="ho-body"><h3><a href="{esc(href)}"{blank}>{esc(it["title"])}</a></h3>'
             f'<p class="ho-desc" title="{esc(it["desc"])}">{esc(it["desc"])}</p>'
             + (f'<ul class="ho-badges" aria-label="Details">{"".join(tags)}</ul>' if tags else "")
             + f'<p class="ho-meta"{f" title={chr(34)}{esc(rev_full)}{chr(34)}" if rev_full else ""}>{" · ".join(meta)}</p>'
@@ -409,6 +416,12 @@ html[data-theme~="dark"] .ho-cat h2{color:#fff;}
 .ho-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-items:stretch;}
 .ho-card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,30,46,.05);transition:transform .15s,box-shadow .15s;}
 .ho-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,30,46,.1);}
+.ho-share{position:absolute;top:8px;left:8px;z-index:2;display:flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border-radius:12px;border:1px solid rgba(31,56,100,.22);background:rgba(255,255,255,.94);color:#1A6B72;cursor:pointer;box-shadow:0 2px 6px rgba(15,30,46,.16);}
+.ho-share svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ho-share:hover{background:#1A6B72;color:#fff;border-color:#1A6B72;}
+.ho-share:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
+html[data-theme~="dark"] .ho-share{background:rgba(23,34,53,.94);color:#7fd6c4;border-color:#2c3a52;}
+html[data-theme~="dark"] .ho-share:hover{background:#0e4a50;color:#fff;}
 .ho-thumb{display:block;aspect-ratio:2/1;overflow:hidden;background:#fff;border-bottom:1px solid var(--border);}
 .ho-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;}
 .ho-body{position:relative;min-width:0;flex:1;display:flex;flex-direction:column;padding:11px 12px 12px;}
@@ -505,6 +518,7 @@ html[data-theme~="dark"] .ho-rel b{color:#fff;}
  .ho-desc{font-size:13px;margin-bottom:6px;}
  .ho-badges{bottom:8px;left:6px;max-width:76px;flex-direction:column;align-items:flex-start;}
  .ho-badges li{font-size:10px;padding:4px 6px;}
+ .ho-share{top:6px;left:6px;width:36px;height:36px;}
  .ho-meta{margin-bottom:7px;}
  .ho-btn{min-height:44px;}
  .ho-links{margin-top:6px;}
@@ -610,7 +624,7 @@ def landing(rows) -> str:
         groups.append(f'<section class="ho-cat" id="cat-{k}" aria-labelledby="cat-{k}-h"><h2 id="cat-{k}-h">{esc(label)}</h2>'
                       f'<p class="ho-cd">{esc(line)}</p><div class="ho-grid">{"".join(card(r) for r in rs)}</div></section>')
     browse = (f'<section class="ho-sec" id="browse" aria-labelledby="browse-h"><h2 id="browse-h">Browse the handouts</h2>'
-              f'<p class="ho-intro">Search, or pick a category. Every card opens the PDF; <b>Prepare &amp; print</b> lets you fill it in, mark it up and add notes before printing, and <b>Print booklet</b> makes a fold-and-staple A5 booklet from A4 paper.</p>'
+              f'<p class="ho-intro">Search, or pick a category. Every card opens the handout&rsquo;s page with its <b>Download</b> button; the <b>Share</b> button on the cover sends that page, with its title and a short description, not the PDF file. <b>Prepare &amp; print</b> lets you fill it in, mark it up and add notes before printing, and <b>Print booklet</b> makes a fold-and-staple A5 booklet from A4 paper.</p>'
               f'{tools}<div id="ho-all">{"".join(groups)}</div>'
               f'<p class="ho-empty" id="ho-empty" hidden>No handout matches. Try another word, or clear the filters.</p></section>')
 
@@ -679,7 +693,8 @@ def landing(rows) -> str:
 <meta name="twitter:image" content="{img}">
 <script type="application/ld+json">{jsonld}</script>"""
     tail = (lc.script() + '\n<script defer src="/assets/share-buttons.js"></script>'
-            + f'\n<script defer src="/assets/{bk_name()}" data-pdflib="{PDFLIB}"></script>')
+            + f'\n<script defer src="/assets/{bk_name()}" data-pdflib="{PDFLIB}"></script>'
+            + f'\n<script defer src="/assets/{hp.share_js()}"></script>')
     page = bw.shell("downloads/index.html", meta, PAGE_CSS + lc.css(), body, tail)
     return finish(page, "downloads/index.html", hero=True)
 
@@ -886,11 +901,14 @@ def main() -> int:
            REPO / "assets" / js_name(): JS_SRC.read_bytes(),
            REPO / "assets" / bk_name(): BK_SRC.read_bytes(),
            REPO / "images" / "og" / "handouts.jpg": og_card()}
+    pages, page_imgs, old_pages = hp.build(rows, CAT_LABEL, dict(LANGS), MONTHS, bw, finish, bk_name(), PDFLIB, check)
+    out.update(pages)
+    thumbs = thumbs + page_imgs
     stale = [p for p, b in out.items() if not p.exists() or p.read_bytes() != b]
     old_js = ([p for p in (REPO / "assets").glob("handout-prepare.*.js") if p.name != js_name()]
               + [p for p in (REPO / "assets").glob("handout-booklet.*.js") if p.name != bk_name()])
     if check:
-        bad = [str(p.relative_to(REPO)) for p in stale + thumbs + [p for p in old_js if may_prune(p)]]
+        bad = [str(p.relative_to(REPO)) for p in stale + thumbs + old_pages + [p for p in old_js if may_prune(p)]]
         if bad:
             print("handouts: stale:", ", ".join(bad))
             return 1
@@ -902,6 +920,11 @@ def main() -> int:
             p.write_bytes(b)
     for p in old_js:
         prune_asset(p)
+    for p in old_pages:
+        if p.suffix == ".html":
+            p.unlink()
+        else:
+            prune_asset(p)
     pub = [r for r in rows if r["published"]]
     hidden = [r["slug"] for r in rows if not r["published"]]
     print(f"handouts: {len(pub)} published, {len(hidden)} hidden; wrote {len(stale)} file(s), {len(thumbs)} thumbnail(s)")

@@ -16,7 +16,7 @@ def render(pub, cats, slot, xpl=""):
             continue
         sample = rows[0]
         categories.append(dict(key=key, label=label, desc=desc, count=len(rows), title=sample['title'],
-                               thumb=sample['thumb'], pdf=sample['pdf'] or sample['page'],
+                               thumb=sample['thumb'], pdf=sample.get('landing') or sample['pdf'] or sample['page'],
                                pages=sample['pages'], fillable=sample['fillable']))
     first = categories[0]
     tiles = ''.join(f'''<a class="hl-tile{' active' if i == 0 else ''}" data-category="{c['key']}" href="?cat={c['key']}#browse" aria-label="{c['count']} {esc(c['label'])} handouts"><span class="hl-number" aria-hidden="true" data-total="{c['count']}">{c['count']:02}</span><span>{esc(c['label'])}</span><span class="hl-tile-action">Browse ↗</span></a>''' for i,c in enumerate(categories))
