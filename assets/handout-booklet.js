@@ -9,6 +9,10 @@
    stays on the back cover. Fillable forms are flattened first, so a copy filled in and saved on the device (the "use my
    own copy" file picker) prints with its entries. Nothing is uploaded.
 
+   Duplex flip (Dec 11 2026, Dr. Rivero: "I use a duplex printer ... back pages are top side down"): the sheets are made for
+   flip-on-short-edge. Printers that only flip on the long edge (or ignore the setting for landscape) print the backs upside
+   down, so the "Long edge" choice turns every back side 180 degrees. The choice is remembered (localStorage rcm-booklet-flip).
+
    window.rcmBooklet.order(n) and .impose(bytes, {paper}) are exposed for tests. */
 (function () {
   "use strict";
@@ -89,12 +93,31 @@
                   page.drawLine({ start: { x: hw, y: 0 }, end: { x: hw, y: 6 }, thickness: 0.4, color: tick });
                 }
               });
+              return opts.flip === "long" ? turnBacks(L, out) : out;
+            })
+            .then(function (out) {
               if (opts.title) out.setTitle(opts.title + " (booklet, " + paper.label + ")");
               out.setAuthor("renalcarematters.com");
               out.setCreator("renalcarematters.com Print booklet");
               out.setProducer("pdf-lib");
-              return out.save().then(function (b) { return { bytes: b, plan: plan, paper: paper }; });
+              return out.save().then(function (b) { return { bytes: b, plan: plan, paper: paper, flip: opts.flip === "long" ? "long" : "short" }; });
             });
+        });
+      });
+    });
+  }
+
+  /* Long-edge duplex: copy the imposed sheets, turning every back side (odd index) 180 degrees about its center. */
+  function turnBacks(L, doc) {
+    return doc.save().then(function (b) { return L.PDFDocument.load(b); }).then(function (made) {
+      return L.PDFDocument.create().then(function (out) {
+        return out.embedPages(made.getPages()).then(function (emb) {
+          emb.forEach(function (e, i) {
+            var page = out.addPage([e.width, e.height]);
+            if (i % 2) page.drawPage(e, { x: e.width, y: e.height, width: e.width, height: e.height, rotate: L.degrees(180) });
+            else page.drawPage(e, { x: 0, y: 0, width: e.width, height: e.height });
+          });
+          return out;
         });
       });
     });
@@ -120,8 +143,11 @@
       '<fieldset class="hb-paper"><legend>Paper</legend>' +
       '<label><input type="radio" name="hb-paper" value="a4" checked> <b>A4</b> <span>folds to A5</span></label>' +
       '<label><input type="radio" name="hb-paper" value="letter"> <b>Letter</b> <span>8.5 × 11 in, folds to half-letter</span></label></fieldset>' +
+      '<fieldset class="hb-paper hb-flip"><legend>Two-sided printing</legend>' +
+      '<label><input type="radio" name="hb-flip" value="short" checked> <b>Flip on short edge</b> <span>most printers</span></label>' +
+      '<label><input type="radio" name="hb-flip" value="long"> <b>Flip on long edge</b> <span>choose this if the back pages came out upside down</span></label></fieldset>' +
       '<ol class="hb-steps">' +
-      '<li><b>Print on both sides</b> and choose <b>Flip on short edge</b> (also called short-edge binding). The pages are already landscape.</li>' +
+      '<li id="hb-s1"></li>' +
       '<li>Choose <b>Actual size</b> (100%). If your printer cuts off the edges, use <b>Fit to printable area</b>.</li>' +
       '<li>Keep the sheets in the order they come out, <b>fold the stack in half</b>, and staple twice on the fold. The small marks at the top and bottom edge show where to fold.</li>' +
       '<li>No two-sided printer? Print the <b>odd pages</b>, put the stack back in the tray, then print the <b>even pages</b>. Try one sheet first to check which way to load it.</li></ol>' +
@@ -137,10 +163,17 @@
     dlg.addEventListener("close", function () { if (opener) try { opener.focus(); } catch (e) { /* gone */ } });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
     [].forEach.call(dlg.querySelectorAll('input[name="hb-paper"]'), function (r) { r.addEventListener("change", reset); });
+    var saved = null; try { saved = localStorage.getItem("rcm-booklet-flip"); } catch (e) { /* private mode */ }
+    if (saved === "long") dlg.querySelector('input[name="hb-flip"][value="long"]').checked = true;
+    [].forEach.call(dlg.querySelectorAll('input[name="hb-flip"]'), function (r) {
+      r.addEventListener("change", function () { try { localStorage.setItem("rcm-booklet-flip", flipNow()); } catch (e) { /* private mode */ } reset(); });
+    });
     dlg.querySelector("#hb-file").addEventListener("change", reset);
     dlg.querySelector("#hb-make").addEventListener("click", make);
   }
 
+  function flipNow() { var r = dlg.querySelector('input[name="hb-flip"]:checked'); return r && r.value === "long" ? "long" : "short"; }
+  function flipText(f) { return f === "long" ? "flip on long edge" : "flip on short edge"; }
   function paperNow() { var r = dlg.querySelector('input[name="hb-paper"]:checked'); return r ? r.value : "a4"; }
 
   function reset() {
@@ -157,6 +190,9 @@
     dlg.querySelector("#hb-sum").textContent = plural(cur.pages, "page") + " → " + plural(plan.sheets, "sheet") + " of " + p.label +
       ", printed on both sides and folded into " + (/^(8|11|18)/.test(String(plan.total)) ? "an " : "a ") + plan.total + "-page " + p.half + " booklet" +
       (plan.blanks ? " (" + plural(plan.blanks, "Notes page") + " added to fill the last sheet)." : ".");
+    dlg.querySelector("#hb-s1").innerHTML = flipNow() === "long"
+      ? "<b>Print on both sides</b> and choose <b>Flip on long edge</b> (long-edge binding, often the printer's default). The back sides are already turned so they print right side up."
+      : "<b>Print on both sides</b> and choose <b>Flip on short edge</b> (also called short-edge binding). The pages are already landscape. If the back pages come out upside down, choose <b>Flip on long edge</b> above and make the PDF again.";
     dlg.querySelector("#hb-note").innerHTML = "Pages print at about two-thirds of their A4 size. For large print, use <b>Download PDF</b> and print it full size.";
   }
 
@@ -174,18 +210,18 @@
 
   function make() {
     var st = dlg.querySelector("#hb-st"), btn = dlg.querySelector("#hb-make"), file = dlg.querySelector("#hb-file").files[0];
-    var paper = paperNow();
+    var paper = paperNow(), flip = flipNow();
     btn.disabled = true;
     st.textContent = "Making the booklet…";
     var src = file ? file.arrayBuffer() : fetch(cur.pdf).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); });
-    src.then(function (bytes) { return impose(bytes, { paper: paper, title: cur.title }); })
+    src.then(function (bytes) { return impose(bytes, { paper: paper, flip: flip, title: cur.title }); })
       .then(function (res) {
         if (lastUrl) URL.revokeObjectURL(lastUrl);
         lastUrl = URL.createObjectURL(new Blob([res.bytes], { type: "application/pdf" }));
         var o = dlg.querySelector("#hb-open"), s = dlg.querySelector("#hb-save");
-        o.href = lastUrl; s.href = lastUrl; s.download = cur.slug + "-booklet-" + paper + ".pdf";
+        o.href = lastUrl; s.href = lastUrl; s.download = cur.slug + "-booklet-" + paper + (flip === "long" ? "-long-edge" : "") + ".pdf";
         o.hidden = s.hidden = false;
-        st.textContent = "Ready: " + plural(res.plan.sheets * 2, "side") + " on " + plural(res.plan.sheets, "sheet") + " of " + res.paper.label + ". Open it and print on both sides, flip on short edge.";
+        st.textContent = "Ready: " + plural(res.plan.sheets * 2, "side") + " on " + plural(res.plan.sheets, "sheet") + " of " + res.paper.label + ". Open it and print on both sides, " + flipText(flip) + ".";
         o.focus();
       })
       .catch(function () {
