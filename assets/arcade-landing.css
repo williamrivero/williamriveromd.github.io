@@ -10,3 +10,11 @@ html[data-shade="epaper"] .al-hero,html[data-shade="epaper"] .al-counts{backgrou
 /* Match the Finder composition: the second hero line carries the title gradient. */
 .al-hero h1 span{background:linear-gradient(100deg,#b9e5d7,#75c9c8 48%,#edcb79);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 @media (forced-colors:active){.al-hero h1 span{background:none;-webkit-text-fill-color:currentColor}}
+/* Share the Arcade (Dec 11 2026): opens the phone share sheet, or a WhatsApp / Viber / Facebook / Email / Copy menu
+   from assets/handout-share.js, with the page title, caption and link. */
+.al-share{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid rgba(217,232,237,.55);border-radius:9px;background:transparent;color:#e6f0f3;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.al-share svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.al-share:focus-visible{outline:3px solid #edcb79;outline-offset:3px}
+.al-share:active{background:rgba(217,232,237,.14)}
+@media (hover:hover) and (pointer:fine){.al-share:hover{background:rgba(217,232,237,.12);border-color:#d9e8ed}}
+html[data-shade="epaper"] .al-share{border-color:#555;background:transparent}
