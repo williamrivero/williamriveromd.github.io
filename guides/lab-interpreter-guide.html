@@ -5039,6 +5039,276 @@ function _ocrRows(data) {
   });
   return _buildRows(items).map(function(r){ r.ocr = true; return r; });
 }
+/* ── Ruled-form photo reader (Dec 11 2026) ─────────────────────────
+   Hospital lab slips printed as ruled grids on colored paper (first seen: RLMMC / Ospital Ning
+   Angeles chemistry and hematology slips) defeat whole-page text recognition: the grid lines,
+   colored header bands and a slightly turned phone photo turn every row into noise. This reader
+   cleans the page (local-contrast black and white, color bands dropped), removes the long thin
+   grid lines, straightens the page, finds each block of text, reads every block on its own, and
+   puts blocks that share a ruled row back on one row. Rows then go to parseLabRows as usual. */
+function _formPrep(src, angle, thin) {
+  var c = src;
+  if (angle) {
+    c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    var gr = c.getContext('2d'); gr.fillStyle = '#fff'; gr.fillRect(0, 0, c.width, c.height);
+    gr.translate(c.width / 2, c.height / 2); gr.rotate(angle * Math.PI / 180); gr.drawImage(src, -src.width / 2, -src.height / 2);
+  }
+  var W = c.width, H = c.height, px = c.getContext('2d').getImageData(0, 0, W, H).data, N = W * H, i, x, y;
+  var gray = new Float32Array(N);
+  /* Brightest channel weighted in: pink and blue printed bands turn light, black ink stays dark. */
+  for (i = 0; i < N; i++) { var r = px[i*4], g = px[i*4+1], b = px[i*4+2]; gray[i] = Math.max(r, g, b) * 0.6 + (0.299*r + 0.587*g + 0.114*b) * 0.4; }
+  var W1 = W + 1, S = new Float64Array(W1 * (H + 1)), S2 = new Float64Array(W1 * (H + 1));
+  for (y = 0; y < H; y++) { var s = 0, s2 = 0; for (x = 0; x < W; x++) { var v = gray[y*W+x]; s += v; s2 += v * v;
+    S[(y+1)*W1+x+1] = S[y*W1+x+1] + s; S2[(y+1)*W1+x+1] = S2[y*W1+x+1] + s2; } }
+  var R = Math.max(8, Math.round(Math.max(W, H) / 80)), bin = new Uint8Array(N);
+  for (y = 0; y < H; y++) { var y0 = Math.max(0, y - R), y1 = Math.min(H, y + R + 1);
+    for (x = 0; x < W; x++) { var x0 = Math.max(0, x - R), x1 = Math.min(W, x + R + 1), n = (y1 - y0) * (x1 - x0);
+      var a = S[y1*W1+x1] - S[y0*W1+x1] - S[y1*W1+x0] + S[y0*W1+x0], a2 = S2[y1*W1+x1] - S2[y0*W1+x1] - S2[y1*W1+x0] + S2[y0*W1+x0];
+      var m = a / n, sd = Math.sqrt(Math.max(0, a2 / n - m * m)), gv = gray[y*W+x];
+      bin[y*W+x] = gv < m * (1 + 0.2 * (sd / 128 - 1)) && gv < 200 ? 1 : 0; } }
+  /* Grid lines: long runs that stay thin. Letters that touch never make a run that long and thin. */
+  var hl = Math.round(W / 22), vl = Math.round(H / 28), tk = Math.round(Math.max(W, H) / 120);
+  var killH = new Uint8Array(N), killV = new Uint8Array(N), q, ex, st;
+  /* How thick this slip's grid lines are: the usual thickness of long horizontal runs (printed
+     rules run from hairlines to bold bars; letters never make runs this long). */
+  var thick = [];
+  for (y = 0; y < H; y += 2) { st = -1; for (x = 0; x <= W; x++) {
+    var o0 = x < W && bin[y*W+x];
+    if (o0 && st < 0) st = x;
+    else if (!o0 && st >= 0) { if (x - st >= hl) { ex = []; for (q = st; q < x; q += 9) ex.push(vext(q, y)); thick.push(med(ex)); } st = -1; } } }
+  tk = thick.length ? Math.max(4, Math.min(Math.round(Math.max(W, H) / 170), med(thick) + 2)) : Math.max(5, Math.round(Math.max(W, H) / 400));
+  if (thin) tk = Math.max(5, Math.round(Math.max(W, H) / 400));
+  function vext(x, y) { var a = y, b = y; while (a > 0 && bin[(a-1)*W+x] && y - a <= tk * 3) a--; while (b < H - 1 && bin[(b+1)*W+x] && b - y <= tk * 3) b++; return b - a + 1; }
+  function hext(x, y) { var a = x, b = x; while (a > 0 && bin[y*W+a-1] && x - a <= tk * 3) a--; while (b < W - 1 && bin[y*W+b+1] && b - x <= tk * 3) b++; return b - a + 1; }
+  function med(a) { a.sort(function(p, q){ return p - q; }); return a[Math.floor(a.length / 2)]; }
+  for (y = 0; y < H; y++) { st = -1; for (x = 0; x <= W; x++) {
+    var on = x < W && (bin[y*W+x] || (x > 0 && x < W - 1 && bin[y*W+x-1] && bin[y*W+x+1]));
+    if (on && st < 0) st = x;
+    else if (!on && st >= 0) {
+      if (x - st >= hl) { ex = []; for (q = st; q < x; q += 7) if (bin[y*W+q]) ex.push(vext(q, y));
+        if (ex.length && med(ex) <= tk) for (q = st; q < x; q++) if (!bin[y*W+q] || vext(q, y) <= tk) killH[y*W+q] = 1; }
+      st = -1; } } }
+  for (x = 0; x < W; x++) { st = -1; for (y = 0; y <= H; y++) {
+    var on2 = y < H && (bin[y*W+x] || (y > 0 && y < H - 1 && bin[(y-1)*W+x] && bin[(y+1)*W+x]));
+    if (on2 && st < 0) st = y;
+    else if (!on2 && st >= 0) {
+      if (y - st >= vl) { ex = []; for (q = st; q < y; q += 7) if (bin[q*W+x]) ex.push(hext(x, q));
+        if (ex.length && med(ex) <= tk) for (q = st; q < y; q++) if (!bin[q*W+x] || hext(x, q) <= tk) killV[q*W+x] = 1; }
+      st = -1; } } }
+  var nLines = 0;
+  for (i = 0; i < N; i++) if (killH[i] || killV[i]) { if (bin[i]) nLines++; bin[i] = 0; gray[i] = 255; }
+  return { W: W, H: H, gray: gray, bin: bin, killH: killH, tk: tk };
+}
+/* Straighten: the turn (±6°) at which ink lines up into the sharpest horizontal bands, scored by
+   how abruptly the row profile changes. Coarse search, then a fine one around the best. */
+function _formSkew(P) {
+  var W = P.W, H = P.H, pts = [], step = Math.max(1, Math.round(Math.max(W, H) / 1000)), x, y, i;
+  for (y = 0; y < H; y += step) for (x = 0; x < W; x += step) if (P.bin[y*W+x] || P.killH[y*W+x]) pts.push(x - W / 2, y);
+  var off = (W * 0.12 + 5) / step, len = Math.ceil(H / step + 2 * off) + 10;
+  function score(a) {
+    var t = Math.tan(a * Math.PI / 180), bins = new Float64Array(len), sc = 0;
+    for (var i = 0; i < pts.length; i += 2) { var b = Math.round((pts[i+1] + pts[i] * t) / step + off); if (b >= 0 && b < len) bins[b]++; }
+    for (i = 1; i < len; i++) { var d = bins[i] - bins[i-1]; sc += d * d; }
+    return sc;
+  }
+  var best = 0, bestS = score(0) * 1.01, a;
+  for (a = -6; a <= 6.001; a += 0.25) { var sa = score(a); if (sa > bestS) { bestS = sa; best = a; } }
+  var c = best;
+  for (a = c - 0.25; a <= c + 0.25001; a += 0.05) { var sb = score(a); if (sb > bestS) { bestS = sb; best = a; } }
+  return Math.abs(best) < 0.75 ? 0 : best;
+}
+/* Connected blocks of ink (8-neighbors). */
+function _formComps(img, W, H) {
+  var lab = new Uint8Array(W * H), out = [], stack = [];
+  for (var p = 0; p < W * H; p++) {
+    if (!img[p] || lab[p]) continue;
+    var x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, n = 0; stack.length = 0; stack.push(p); lab[p] = 1;
+    while (stack.length) {
+      var q = stack.pop(), x = q % W, y = (q - x) / W; n++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        var xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        var r = yy * W + xx; if (img[r] && !lab[r]) { lab[r] = 1; stack.push(r); }
+      }
+    }
+    out.push({ x0: x0, x1: x1, y0: y0, y1: y1, n: n });
+  }
+  return out;
+}
+/* The ruled line just above (dir −1) or below (dir +1) a block, or null. */
+function _formRule(P, cl, dir, th) {
+  var hits = [];
+  [0.2, 0.5, 0.8].forEach(function(f) {
+    var x = Math.round(cl.x0 + (cl.x1 - cl.x0) * f), y = dir < 0 ? cl.y0 - 1 : cl.y1 + 1, lim = th * 3;
+    for (var d = 0; d < lim && y >= 0 && y < P.H; d++, y += dir) if (P.killH[y*P.W+x]) { hits.push(y); break; }
+  });
+  if (!hits.length) return null;
+  hits.sort(function(a, b){ return dir < 0 ? b - a : a - b; });
+  return hits[0];
+}
+/* Where a decimal point sits in a number block, as a fraction of the block's width (0 when none
+   is seen). The block is cut at a few gray levels; a dot is the one small blob that sits low,
+   between two digit-sized blobs. Blur on chat-app photos often fuses the dot into a digit at one
+   level but not at another, so the levels are tried from dark to light. */
+function _formDot(P, cl, th) {
+  var W = P.W, x, y, bw = cl.x1 - cl.x0 + 1, bh = cl.y1 - cl.y0 + 1, vals = [];
+  for (y = cl.y0; y <= cl.y1; y++) for (x = cl.x0; x <= cl.x1; x++) vals.push(P.gray[y*W+x]);
+  vals.sort(function(a, b){ return a - b; });
+  var ink = vals[Math.floor(vals.length * 0.05)], paper = vals[Math.floor(vals.length * 0.7)];
+  if (paper - ink < 40) return 0;
+  var levels = [0.3, 0.45, 0.6, 0.75];
+  for (var li = 0; li < levels.length; li++) {
+    var t = ink + (paper - ink) * levels[li], img = new Uint8Array(bw * bh);
+    for (y = 0; y < bh; y++) for (x = 0; x < bw; x++) img[y*bw+x] = P.gray[(cl.y0 + y)*W + cl.x0 + x] <= t ? 1 : 0;
+    var comps = _formComps(img, bw, bh).filter(function(c){ return c.n >= 3; });
+    var tall = comps.filter(function(c){ return c.y1 - c.y0 + 1 >= bh * 0.6; });
+    var dots = comps.filter(function(c){
+      var h = c.y1 - c.y0 + 1, w = c.x1 - c.x0 + 1, cx = (c.x0 + c.x1) / 2;
+      return h <= bh * 0.38 && w <= th * 0.5 && c.y1 >= bh * 0.78 && c.y0 >= bh * 0.5 &&
+        tall.some(function(d){ return d.x1 <= cx; }) && tall.some(function(d){ return d.x0 >= cx; }) &&
+        !tall.some(function(d){ return d.x0 <= c.x0 && d.x1 >= c.x1; });
+    });
+    if (dots.length === 1 && tall.length >= 2) return ((dots[0].x0 + dots[0].x1) / 2) / Math.max(1, bw - 1);
+    if (dots.length > 1) return 0;
+  }
+  return 0;
+}
+/* Second sweep once the letter height is known: short, thin pieces of grid line left where a
+   photo's curl broke a line (a stub touching "SGPT" or "|Potassium" glues it to the grid). */
+function _formStubs(P, th) {
+  var W = P.W, H = P.H, bin = P.bin, tk = Math.max(3, Math.round(Math.max(W, H) / 500)), x, y, q, st;
+  var hl = Math.round(th * 1.5), vl = Math.round(th * 1.7), kill = [];
+  function thinV(x, y) { var a = y, b = y; while (a > 0 && bin[(a-1)*W+x] && y - a <= tk * 2) a--; while (b < H - 1 && bin[(b+1)*W+x] && b - y <= tk * 2) b++; return b - a + 1 <= tk; }
+  function thinH(x, y) { var a = x, b = x; while (a > 0 && bin[y*W+a-1] && x - a <= tk * 2) a--; while (b < W - 1 && bin[y*W+b+1] && b - x <= tk * 2) b++; return b - a + 1 <= tk; }
+  for (y = 0; y < H; y++) { st = -1; for (x = 0; x <= W; x++) {
+    var on = x < W && bin[y*W+x] && thinV(x, y);
+    if (on && st < 0) st = x; else if (!on && st >= 0) { if (x - st >= hl) for (q = st; q < x; q++) kill.push(y*W+q); st = -1; } } }
+  for (x = 0; x < W; x++) { st = -1; for (y = 0; y <= H; y++) {
+    var on2 = y < H && bin[y*W+x] && thinH(x, y);
+    if (on2 && st < 0) st = y; else if (!on2 && st >= 0) { if (y - st >= vl) for (q = st; q < y; q++) kill.push(q*W+x); st = -1; } } }
+  kill.forEach(function(i){ bin[i] = 0; P.gray[i] = 255; });
+}
+/* A crop in black and white at Otsu's threshold, with a white margin, at scale k. */
+function _formOtsu(src, k) {
+  var B = 24, c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(src.width * k)) + 2 * B; c.height = Math.max(1, Math.round(src.height * k)) + 2 * B;
+  var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.imageSmoothingQuality = 'high'; g.drawImage(src, B, B, c.width - 2 * B, c.height - 2 * B);
+  var d = g.getImageData(0, 0, c.width, c.height), h = new Array(256).fill(0), i, tot = d.data.length / 4, sum = 0;
+  for (i = 0; i < d.data.length; i += 4) h[d.data[i]]++;
+  for (i = 0; i < 256; i++) sum += i * h[i];
+  var sB = 0, wB = 0, best = 0, t = 128;
+  for (i = 0; i < 256; i++) { wB += h[i]; if (!wB) continue; var wF = tot - wB; if (!wF) break; sB += i * h[i];
+    var mB = sB / wB, mF = (sum - sB) / wF, bt = wB * wF * (mB - mF) * (mB - mF); if (bt > best) { best = bt; t = i; } }
+  for (i = 0; i < d.data.length; i += 4) { var x = d.data[i] <= t ? 0 : 255; d.data[i] = d.data[i+1] = d.data[i+2] = x; }
+  g.putImageData(d, 0, 0);
+  return c;
+}
+/* Grid lines are removed twice over, once assuming hairlines and once at the thickness measured on
+   the slip: hairline removal keeps letters that touch a line, measured removal clears bold bars.
+   The reading with more results leads; the other adds only results the first did not find. */
+function _formRead(getWorker, canvas, label) {
+  return _formReadOnce(getWorker, canvas, label, true).then(function(a) {
+    return _formReadOnce(getWorker, canvas, label, false).then(function(b) {
+      var na = Object.keys(a.fields).length, nb = Object.keys(b.fields).length;
+      var first = nb > na ? b : a, second = first === a ? b : a, rows = first.rows.slice();
+      second.rows.forEach(function(r) {
+        var f = parseLabRows([r]), ks = Object.keys(f);
+        if (ks.length && ks.every(function(k){ return first.fields[k] == null; })) rows.push(r);
+      });
+      var n = Object.keys(parseLabRows(rows)).length;
+      return { text: first.text, rows: rows, n: n, conf: first.conf, form: true };
+    });
+  });
+}
+function _formReadOnce(getWorker, canvas, label, thin) {
+  /* Chat apps shrink photos to ~1000 px; small print needs ~2400 px to keep its decimal points. */
+  var long0 = Math.max(canvas.width, canvas.height);
+  if (long0 < 2200) {
+    var up = document.createElement('canvas'), kk = 2400 / long0;
+    up.width = Math.round(canvas.width * kk); up.height = Math.round(canvas.height * kk);
+    var ug = up.getContext('2d'); ug.imageSmoothingQuality = 'high'; ug.drawImage(canvas, 0, 0, up.width, up.height);
+    canvas = up;
+  }
+  var P = _formPrep(canvas, 0, thin), ang = _formSkew(P);
+  if (ang) P = _formPrep(canvas, ang, thin);
+  var W = P.W, H = P.H, raw = _formComps(P.bin, W, H);
+  var hs = raw.filter(function(c){ var h = c.y1 - c.y0 + 1; return h >= 6 && h <= 120 && c.n >= 12; })
+             .map(function(c){ return c.y1 - c.y0 + 1; }).sort(function(a, b){ return a - b; });
+  var th = hs.length ? hs[Math.floor(hs.length * 0.6)] : 20;
+  _formStubs(P, th);
+  /* Join letters into words and words into one block when the gap is under ~0.7 of a letter. */
+  var gap = Math.round(th * 0.7), sm = new Uint8Array(W * H), x, y, q;
+  for (y = 0; y < H; y++) { var last = -1e9; for (x = 0; x < W; x++) if (P.bin[y*W+x]) { if (x - last <= gap) for (q = last + 1; q < x; q++) sm[y*W+q] = 1; sm[y*W+x] = 1; last = x; } }
+  var blocks = _formComps(sm, W, H).filter(function(c){
+    var h = c.y1 - c.y0 + 1, w = c.x1 - c.x0 + 1; return h >= th * 0.45 && h <= th * 2.6 && w >= th * 0.35 && c.n >= th * th * 0.15;
+  });
+  blocks.sort(function(a, b){ return (a.y0 - b.y0) || (a.x0 - b.x0); });
+  var small = raw.filter(function(c){ return c.y1 - c.y0 + 1 <= th * 2.6; });
+  var gc = document.createElement('canvas'); gc.width = W; gc.height = H;
+  var gctx = gc.getContext('2d'), im = gctx.createImageData(W, H);
+  for (var i = 0; i < W * H; i++) { var gv = Math.min(255, Math.max(0, (P.gray[i] - 60) * 1.6)); im.data[i*4] = im.data[i*4+1] = im.data[i*4+2] = gv; im.data[i*4+3] = 255; }
+  gctx.putImageData(im, 0, 0);
+  var k = Math.min(3, Math.max(0.6, 34 / th)), pad = Math.round(th * 0.5), items = [], worker, confs = [];
+  return getWorker(label).then(function(w) {
+    worker = w;
+    return w.setParameters({ tessedit_pageseg_mode: '7' });
+  }).then(function() {
+    var bi = 0;
+    function next() {
+      if (bi >= blocks.length) return Promise.resolve();
+      var cl = blocks[bi++];
+      /* Only the block itself goes on a white page: a sliver of the next row in the margin makes
+         the reader see two lines and return nothing. */
+      var bx = Math.max(0, cl.x0 - 2), by = Math.max(0, cl.y0 - 2), bw = Math.min(W, cl.x1 + 3) - bx, bh = Math.min(H, cl.y1 + 3) - by;
+      var cv = document.createElement('canvas'); cv.width = Math.round((bw + 2 * pad) * k); cv.height = Math.round((bh + 2 * pad) * k);
+      var cg = cv.getContext('2d'); cg.fillStyle = '#fff'; cg.fillRect(0, 0, cv.width, cv.height); cg.imageSmoothingQuality = 'high';
+      cg.drawImage(gc, bx, by, bw, bh, Math.round(pad * k), Math.round(pad * k), Math.round(bw * k), Math.round(bh * k));
+      return worker.recognize(cv).then(function(r) {
+        var data = r.data;
+        cv.width = cv.height = 0;
+        var s = (data.text || '').replace(/\s+/g, ' ').trim(), cf = data.confidence || 0;
+        if (!s || (cf < 25 && !(cf >= 5 && /[A-Za-z]{4,}|\d/.test(s)))) return;
+        s = s.replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2').replace(/(\d)[Oo](?=[\d.]|$)/g, '$10').replace(/^[Oo](?=\.\d)/, '0');
+        /* A small number whose decimal point was lost ("56" for 5.6, "290" for 29.0): put the point
+           back where the photo shows a dot sitting low between the digits. */
+        if (/^\d{2,4}$/.test(s)) { var dp = _formDot(P, cl, th); if (dp > 0) { var at = Math.min(s.length - 1, Math.max(1, Math.round(dp * s.length))); s = s.slice(0, at) + '.' + s.slice(at); } }
+        confs.push(cf);
+        items.push({ s: s, x0: cl.x0, x1: cl.x1, y0: cl.y0, y1: cl.y1, top: _formRule(P, cl, -1, th), bot: _formRule(P, cl, 1, th) });
+      }).then(next);
+    }
+    return next();
+  }).then(function() {
+    return worker.setParameters({ tessedit_pageseg_mode: '6' });
+  }).then(function() {
+    gc.width = gc.height = 0;
+    /* Blocks share a row when they sit between the same two ruled lines (a merged label or
+       result cell and its neighbors), or, with no rules around, when they overlap in height. */
+    var tol = th * 0.45, rows = [];
+    function same(a, b) {
+      var ov = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0), mh = Math.min(a.y1 - a.y0, b.y1 - b.y0);
+      if (a.top != null && b.top != null && a.bot != null && b.bot != null)
+        return (Math.abs(a.top - b.top) <= tol && Math.abs(a.bot - b.bot) <= tol) || ov >= 0.7 * mh;
+      return ov >= 0.5 * mh;
+    }
+    items.forEach(function(it) {
+      for (var j = 0; j < rows.length; j++) if (same(rows[j][0], it)) { rows[j].push(it); return; }
+      rows.push([it]);
+    });
+    var sc = 9 / th;
+    var out = rows.map(function(rw) {
+      rw.sort(function(a, b){ return a.x0 - b.x0; });
+      var yc = rw.reduce(function(s, it){ return s + (it.y0 + it.y1) / 2; }, 0) / rw.length;
+      var cells = rw.map(function(it){ return { x: it.x0 * sc, x2: it.x1 * sc, s: it.s }; });
+      return { y: -yc * sc, cells: cells, text: cells.map(function(c){ return c.s; }).join(' | '), ocr: true, form: true };
+    });
+    out.sort(function(a, b){ return b.y - a.y; });
+    var text = out.map(function(r){ return r.text.replace(/ \| /g, '  '); }).join('\n');
+    var conf = confs.length ? confs.reduce(function(a, b){ return a + b; }, 0) / confs.length : 0;
+    out.forEach(function(r){ r.page = 0; });
+    return { text: text, rows: out, fields: parseLabRows(out), conf: conf, tk: P.tk, form: true };
+  });
+}
 function _rotCanvas(c, deg) {
   var r = document.createElement('canvas'), side = deg % 180 !== 0;
   r.width = side ? c.height : c.width; r.height = side ? c.width : c.height;
@@ -5056,7 +5326,15 @@ function _ocrPage(getWorker, canvas, label) {
       return { text: r.data.text || '', rows: rows, n: Object.keys(parseLabRows(rows)).length, conf: r.data.confidence || 0 };
     });
   }
-  return one(canvas, label).then(function(best) {
+  /* Ruled hospital slips (Dec 11 2026): when the whole-page reading finds few values, read the
+     page block by block with the grid lines removed and keep whichever reading finds more. */
+  function form(best, cv, lbl) {
+    if (best.n >= 6 || typeof _formRead !== 'function') return Promise.resolve(best);
+    return _formRead(getWorker, cv, lbl + ' (cell by cell)').then(function(r) {
+      return (r.n > best.n || (r.n === best.n && r.n > 0 && r.conf > best.conf)) ? r : best;
+    }, function(){ return best; });
+  }
+  return one(canvas, label).then(function(b){ return form(b, canvas, label); }).then(function(best) {
     var degs = [90, 270, 180], i = 0;
     function nextTurn() {
       if (best.n >= 3 || i >= degs.length) return Promise.resolve(best);
@@ -5166,11 +5444,14 @@ var _ROW_RANGE = {
   ipth:[1,5000], vitd:[1,250], alp:[5,10000], lpa:[0.1,500], urine_sg:[1,1.06], urine_ph:[4,9.5],
   urine_rbc_hpf:[0,500], urine_wbc_hpf:[0,500]
 };
+/* Set while reading a hemoglobin row whose printed range is in g/L ("F: 120-160"): a value under
+   25 there is a misread, not g/dL. */
+var _rowHgbGL = false;
 function _rowNorm(key, v, u) {
   u = u || '';
   var mol = /mol\/\s*[lL]/i.test(u), umol = /[uµ]mol/i.test(u);
   switch (key) {
-    case 'hgb':        if (/g\/\s*d[lL]/.test(u) || v < 25) v *= 10; break;
+    case 'hgb':        if (/g\/\s*d[lL]/.test(u) || (v < 25 && !_rowHgbGL)) v *= 10; break;
     case 'hct':        if (v <= 1) v *= 100; break;
     case 'albumin':    if (/g\/\s*[lL]\b/.test(u) && !/d[lL]/.test(u) || v > 15) v /= 10; break;
     case 'creatinine': if (umol || v > 30) v /= 88.4; break;
@@ -5209,7 +5490,7 @@ function _rowTokens(s) {
   return out;
 }
 function _rowLabelSplit(text) {
-  var m = /(^|[\s:=|])[<>≤≥]?\d+(?:\.\d+)?(?=$|[\s%a-zA-Zµ\/x×*^)|,]|\s*[-–~]\s*\d)/.exec(text);
+  var m = /(^|[\s:=|])(?:[<>≤≥]=?\s?)?\d+(?:\.\d+)?(?=$|[\s%a-zA-Zµ\/x×*^)|,]|\s*[-–~]\s*\d)/.exec(text);
   return m ? m.index + m[1].length : text.length;
 }
 /* Conventional = SI × factor, for the results that labs print in both units. */
@@ -5260,18 +5541,119 @@ function _rowDecimalFix(key, tk) {
   }
   return tk;
 }
-function parseLabRows(rows) {
-  var fields = {}, urineSec = false, lastPage = -1;
-  var UR_ROW = /^(?:urine\s+)?(?:rbc|red\s+(?:blood\s+)?cells?)\b/i, UW_ROW = /^(?:urine\s+)?(?:wbc|pus\s+cells?|white\s+(?:blood\s+)?cells?)\b/i;
+/* A cell that opens with a test name ("Potassium", "SGPT"), for splitting side-by-side tables. */
+function _rowIsLabelCell(t) {
+  t = String(t || '').trim().replace(/^[^A-Za-z0-9<>]{1,3}(?=[A-Za-z])/, '');
+  if (!/^[A-Za-z]/.test(t) || t.length > 40 || /^[A-Za-z]{1,2}\s*[:.]?\s*\d/.test(t)) return false;
+  return FIELD_PATTERNS.some(function(rule){
+    if (!_ROW_RANGE[rule.key] || /^urine_/.test(rule.key)) return false;
+    var m = rule.rx.exec(t) || (_ROW_ALIAS[rule.key] ? _ROW_ALIAS[rule.key].exec(t) : null);
+    return !!m && _ROW_OK_PREFIX.test(t.substring(0, m.index));
+  });
+}
+/* Slips that print two tables side by side put two tests on one line ("Cholesterol | <200 mg/dl |
+   Sodium | 137.7 | 135-145 mmol/L"). Start a new row at each later cell that opens with a test name. */
+function _rowSplitSides(rows) {
+  var out = [];
   rows.forEach(function(r){
+    if (!r.cells || r.cells.length < 3) { out.push(r); return; }
+    var seg = [];
+    r.cells.forEach(function(c, i){
+      if (i > 0 && seg.length && _rowIsLabelCell(c.s)) {
+        out.push({ y: r.y, cells: seg, text: seg.map(function(x){ return x.s; }).join(' | '), ocr: r.ocr, page: r.page, form: r.form, part: true });
+        seg = [];
+      }
+      seg.push(c);
+    });
+    if (seg.length === r.cells.length) out.push(r);
+    else out.push({ y: r.y, cells: seg, text: seg.map(function(x){ return x.s; }).join(' | '), ocr: r.ocr, page: r.page, form: r.form, part: true });
+  });
+  return out;
+}
+/* A row whose test name is missing (cut off by a fold or the photo's edge, as on RLMMC slips)
+   but whose first two results are the same value in traditional then SI units: the conversion
+   factor names the test. Lipids share one factor, so their reference range must name them. */
+var _ROW_BYFACTOR = [
+  ['bun', 2.8], ['creatinine', 1 / 88.4], ['uricacid', 1 / 59.48], ['fbs', 18.016], ['calcium', 4.008],
+  ['phosphorus', 3.097], ['magnesium', 2.431], ['tg', 88.57],
+  ['totalchol', 38.67, /<\s*200\b|<\s*5\.2\b/], ['hdl', 38.67, />\s*(?:40|1\.0)\b/], ['ldl', 38.67, /<\s*1[03]0\b|110\s*-\s*130|2\.8\s*-\s*3\.4/],
+  ['albumin', 0.1, /\b3\.[5-9]\s*-\s*5\.[0-5]\s*g\/d[lL]|\b3[5-9]\s*-\s*5[0-5]\s*g\/[lL]/]
+];
+function _rowByFactor(rest, ocr, fields) {
+  /* Only two bare numbers in neighboring cells count ("37.0 | 13.2"): a result and an
+     unrelated number further along the row ("285.4 | up to | 16 u/L") must never pair up. */
+  var cells = String(rest).split(/\s*\|\s*/), toks = null, NUM = /^(?:[1-9]\d*|0)(?:\.\d+)?$/;
+  for (var ci = 0; ci + 1 < cells.length && !toks; ci++) {
+    var c1 = cells[ci].replace(/[\s:;,'"`]+$/, ''), c2 = cells[ci + 1].replace(/[\s:;,'"`]+$/, '');
+    if (NUM.test(c1) && NUM.test(c2)) toks = [{ v: parseFloat(c1), raw: c1 }, { v: parseFloat(c2), raw: c2 }];
+  }
+  if (!toks) return null;
+  /* At most one lost decimal point is repaired, and only when the other number kept its own. */
+  var A = _rowScales(toks[0], ocr), B = _rowScales(toks[1], ocr), hits = [];
+  _ROW_BYFACTOR.forEach(function(e){
+    var key = e[0], F = e[1], lim = _ROW_RANGE[key];
+    if (fields[key] != null || (e[2] && !e[2].test(rest))) return;
+    var best = null;
+    A.forEach(function(cv){ B.forEach(function(si){
+      var want = si.v * F;
+      var cost = cv.d + si.d;
+      if (cost > 1 || (cv.d && toks[1].raw.indexOf('.') < 0) || (si.d && toks[0].raw.indexOf('.') < 0)) return;
+      if (want > 0 && Math.abs(cv.v - want) / want <= 0.015 && cv.v >= lim[0] && cv.v <= lim[1]) {
+        if (!best || cost < best.cost) best = { key: key, v: cv.v, d: cv.d, cost: cost };
+      }
+    }); });
+    if (best) hits.push(best);
+  });
+  if (!hits.length) return null;
+  hits.sort(function(a, b){ return a.cost - b.cost; });
+  if (hits.length > 1 && hits[1].cost === hits[0].cost) return null;
+  var h = hits[0];
+  return { key: h.key, val: h.d ? String(parseFloat(h.v.toFixed(h.d + (toks[0].raw.indexOf('.') < 0 ? 0 : toks[0].raw.split('.')[1].length)))) : String(parseFloat(toks[0].raw)) };
+}
+/* RLMMC (Ospital Ning Angeles) chemistry slip: reference ranges printed beside each result, as
+   digits only (OCR often drops the dash). When a result's test name is cut off and its SI twin is
+   unreadable, the range printed on the line just above or below names the test. */
+var _ROW_RLMMC_SIG = {
+  fbs: ['74106', '4159'], bun: ['920', '717', '3271', '2561'], creatinine: ['0815', '0712', '71133', '62106'],
+  uricacid: ['3585', '2562', '208506', '149369'], calcium: ['84102', '21254'], phosphorus: ['2545', '081145'],
+  magnesium: ['1623', '0710'], albumin: ['3950', '3950'], ldl: ['110130', '2834']
+};
+function _rowBySig(rows, i, ocrVal, fields) {
+  var keys = {}, vx = rows[i].cells && rows[i].cells[0] ? rows[i].cells[0].x2 : null;
+  [i - 1, i + 1].forEach(function(j) {
+    var r = rows[j]; if (!r || r.page !== rows[i].page) return;
+    (r.cells || [{ s: r.text }]).forEach(function(c) {
+      if (vx == null || c.x == null || c.x < vx) return;   /* the range is printed to the right of its result */
+      var m = String(c.s).match(/^[^\d]*(\d+(?:[.,]\d+)?)\s*(?:-|–|—|~|\s|\.|,)?\s*(\d+(?:[.,]\d+)?)\s*(?:mg|g|mmol|umol|µmol|vmol|pmol)/i);
+      if (!m) return;
+      var d = (m[1] + m[2]).replace(/[^\d]/g, '');
+      Object.keys(_ROW_RLMMC_SIG).forEach(function(k){ if (_ROW_RLMMC_SIG[k].indexOf(d) >= 0) keys[k] = 1; });
+    });
+  });
+  var ks = Object.keys(keys);
+  if (ks.length !== 1 || fields[ks[0]] != null) return null;
+  var lim = _ROW_RANGE[ks[0]], v = ocrVal;
+  return v >= lim[0] && v <= lim[1] ? { key: ks[0], val: String(v) } : null;
+}
+function parseLabRows(rows) {
+  var fields = {}, urineSec = false, lastPage = -1, unnamed = [];
+  rows = _rowSplitSides(rows);
+  /* Hemoglobin printed in g/L anywhere on the report (a g/L unit beside it, or sex ranges such as
+     "F: 120-160"): then a hemoglobin under 25 is a misread, never g/dL to multiply by ten. */
+  var hgbGLDoc = rows.some(function(r){ return (/h[ae]moglobin|\bhgb\b/i.test(r.text) && /\bg\s*\/\s*[lL]\b/.test(r.text)) ||
+    /\b[MF]\s*[:.]?\s*1[1-4]\d\s*[-–]\s*1[5-9]\d\b/.test(r.text); });
+  var UR_ROW = /^(?:urine\s+)?(?:rbc|red\s+(?:blood\s+)?cells?)\b/i, UW_ROW = /^(?:urine\s+)?(?:wbc|pus\s+cells?|white\s+(?:blood\s+)?cells?)\b/i;
+  rows.forEach(function(r, ri){
     if (r.page !== lastPage) { urineSec = false; lastPage = r.page; }
     /* Some labs print an item code before each test ("028000602 | Potassium (K) | 3.9"). */
     var text = r.text.replace(/^[\s|"'“”‘’(\[]*\d{6,}[)\]"'”’]*\s*(?:\|\s*)?/, '');
+    text = text.replace(/^[\s"'“”‘’`+*•·\-–—=~]+(?=[A-Za-z])/, '');
     if (/urinalysis|clinical\s+microscopy|routine\s+urine|urine\s+(?:exam|analysis|microscopy)|microscopic\s+exam/i.test(text)) urineSec = true;
     else if (/^(?:[|\s]*)(?:hematology|clinical\s+chemistry|blood\s+chemistry|chemistry|serology|immunology|lipid\s+profile|complete\s+blood\s+count)\b/i.test(text)) urineSec = false;
     var cut = _rowLabelSplit(text);
     var label = text.substring(0, cut).replace(/[|:]+\s*$/, '').trim();
     var rest = text.substring(cut);
+    if (!label && rest && !urineSec && r.ocr) { unnamed.push({ rest: text, ocr: true, i: ri }); return; }
     if (!label || label.length > 70 || !rest) return;
     var hpf = /h\.?p\.?f|l\.?p\.?f/i.test(text);
     /* Urinalysis rows */
@@ -5292,20 +5674,30 @@ function parseLabRows(rows) {
       }
       if (urineSec) return;   // other urine rows (protein, glucose, casts) are not serum values
     }
+    var named = false;
     FIELD_PATTERNS.forEach(function(rule){
       var key = rule.key;
-      if (fields[key] != null || !_ROW_RANGE[key]) return;
-      if (/^urine_/.test(key)) return;
+      if (!_ROW_RANGE[key] || /^urine_/.test(key)) return;
       var lm = rule.rx.exec(label) || (_ROW_ALIAS[key] ? _ROW_ALIAS[key].exec(label) : null);
+      if (lm) named = true;
+      if (fields[key] != null) return;
       if (!lm) return;
       if ((key === 'rbc' || key === 'wbc' || key === 'platelets') && /width|distribution|morpholog|volume|indices/i.test(label)) return;
       if (!_ROW_OK_PREFIX.test(label.substring(0, lm.index))) return;
       if (key !== 'uacr' && key !== 'upcr' && !((key === 'mcv' || key === 'rdw') && _ROW_ALIAS[key].test(label)) && _ROW_EXCLUDE.test(label)) return;
       /* A test listed with no result yet ("Uric acid: Not yet measured") has nothing to read on this row. */
       if (/^[\s|:\-]*(?:not\s+(?:yet\s+)?(?:measured|done|available|tested|performed)|pending|to\s+follow|n\/a\b)/i.test(label.substring(lm.index + lm[0].length) + ' ' + rest)) return;
-      var toks = _rowTokens(rest).filter(function(tk, i){ return !tk.range && !tk.date && (!tk.thresh || i === 0); });
+      var allT = _rowTokens(rest);
+      /* "Cholesterol | < 200 mg/dl | < 5.2 mmol/L" with the result cell blank: two "<" limits and no
+         plain number are the printed reference range, not a result of 200 (Dec 11 2026). */
+      if (allT.filter(function(tk){ return tk.thresh; }).length >= 2 && !allT.some(function(tk){ return !tk.thresh && !tk.range && !tk.date; })) return;
+      var toks = allT.filter(function(tk, i){ return !tk.range && !tk.date && (!tk.thresh || i === 0); });
+      /* On a ruled slip read cell by cell, five or more bare digits are a range whose dash was lost
+         ("17040" for 170-400), never a result. */
+      if (r.form) toks = toks.filter(function(tk){ return !/^\d{5,}$/.test(tk.raw); });
       if (!toks.length) return;
       var lim0 = _ROW_RANGE[key];
+      _rowHgbGL = key === 'hgb' && hgbGLDoc || key === 'hgb' && /\b(?:1[0-9]{2})\s*[-–]\s*(?:1[0-9]{2}|2[0-4][0-9])\b/.test(rest);
       /* Dual-unit rows (traditional and SI results side by side, units only in the reference
          columns): when the two results agree after unit conversion, take the conventional one.
          On scans and photos the reader often drops a decimal point ("1048" for 10.48, "233" for
@@ -5336,6 +5728,20 @@ function parseLabRows(rows) {
       tryRead(toks);
       if (fields[key] == null && r.ocr) tryRead(toks.map(function(tk){ return _rowDecimalFix(key, tk); }));
     });
+    if (!named && !urineSec && r.ocr && !/[a-z]{7,}/i.test(label.replace(/\b(?:result|traditional|conventional|s\.?\s*i\.?|normal|range|units?)\b/gi, ''))) unnamed.push({ rest: text, ocr: !!r.ocr, i: ri });
+  });
+  /* Named rows first, so a test printed with its name always wins over a guess by conversion factor. */
+  /* Guessing a test from units or printed ranges only on a chemistry report (units like mg/dL,
+     mmol/L or µmol/L appear on it): a blood count's percentages must never become a chemistry value. */
+  var chem = rows.some(function(r){ return /\b(?:mg\s*\/\s*d[lL]|[mu]mol\s*\/\s*[lL])\b|chemistry/i.test(r.text); });
+  if (!chem) unnamed = [];
+  unnamed.forEach(function(u){
+    var g = _rowByFactor(u.rest, u.ocr, fields);
+    if (!g && u.ocr && rows[u.i] && rows[u.i].form) {
+      var c0 = String(u.rest).split(/\s*\|\s*/)[0].replace(/[\s:;,'"`]+$/, '');
+      if (/^[1-9]\d*\.\d{1,2}$|^0\.\d{1,2}$/.test(c0)) g = _rowBySig(rows, u.i, parseFloat(c0), fields);
+    }
+    if (g && fields[g.key] == null) fields[g.key] = g.val;
   });
   return fields;
 }
