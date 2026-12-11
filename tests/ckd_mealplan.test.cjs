@@ -126,5 +126,24 @@ ok(Math.abs(bl.recipe.volume - bl.totals.kcal) < 120, 'blend is about 1 kcal/mL'
 const or = MP.feeding(HD, { mode: 'oral', formula: 'blend' });
 ok(or.mode === 'oral' && or.formula !== 'blend' && or.fluid.flushes === 0, 'oral full-liquid plan: no blend, no flushes');
 
+// Night shift: early dinner before the session, protein snack at dialysis in the dinner slot.
+const NW = MP.build(Object.assign({}, HD, { session: 'night' }), { seed: 7 });
+NW.days.forEach((d, di) => {
+  const by = k => d.meals.filter(m => m.slot === k)[0];
+  if (HD.hdDays.indexOf(di) >= 0) {
+    ok(by('D') && by('D').slotLabel === 'At dialysis', d.label + ': night session puts the protein snack in the dinner slot');
+    ok(by('PM') && by('PM').slotLabel === 'Early dinner', d.label + ': afternoon slot becomes an early dinner');
+    ok(by('D').nut.kcal < by('L').nut.kcal && by('D').nut.kcal < by('PM').nut.kcal, d.label + ': nothing heavy at dialysis');
+    ok(Math.abs(d.totals.protein - 72) <= 10, d.label + ': protein near top of range on a night HD day (' + d.totals.protein + ')');
+    ok(by('D').notes.some(n => /night session/.test(n)), d.label + ': night note on the dialysis snack');
+  } else {
+    ok(by('D').slotLabel === 'Dinner' && by('PM').slotLabel !== 'Early dinner', d.label + ': non-dialysis day unchanged');
+  }
+});
+ok(NW.days.every(d => !d.flags.some(f => f.key === 'carb' && /early dinner/.test(f.text))), 'early dinner uses the main-meal carbohydrate limit');
+ok(NW.days.every(d => d.meals.every(m => m.slotType)), 'every meal carries its slot type');
+const AMW = MP.build(HD, { seed: 7 });
+ok(AMW.days[1].meals.map(m => m.dishId).join() === MP.build(HD, { seed: 7 }).days[1].meals.map(m => m.dishId).join(), 'morning weeks unchanged and repeatable');
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

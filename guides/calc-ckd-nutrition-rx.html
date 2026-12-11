@@ -83,7 +83,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="twitter:image:alt" content="Nutrition Calculator & Meal Planner, Renal Care Matters">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <script defer src="/assets/vendor/jspdf-2.5.1/jspdf.umd.min.js"></script>
-<script defer src="/assets/rcm-pdf-kit.js?v=2"></script>
+<script defer src="/assets/rcm-pdf-kit.js?v=3"></script>
 <style>
   /* ═══════════════════════════════════════════════════════════════════════════
      MASTER GUIDE CSS — williamriveromd.com
@@ -2266,6 +2266,31 @@ html[data-theme="dark"] .section-body p { color: #c0cad8; }
 .rx-cell-unit{font-size:11px;color:#6b7280;margin-top:2px;}
 .rx-restrict{color:#c0392b;}
 .rx-increase{color:#166534;}
+.rx-sign{border-top:1px solid var(--border,#e2e6eb);padding:16px 20px 18px;background:#f6f9fa;}
+.rx-sign-head{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal,#1a6b72);margin-bottom:10px;}
+.rx-sign-head span{display:block;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:#4a5568;margin-top:3px;}
+.rx-sign-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
+.rx-sign-f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#1e2a38;}
+.rx-sign-f input,.rx-sign-f textarea{width:100%;box-sizing:border-box;padding:8px 11px;border:1.5px solid var(--rc-field-bd,#7a879b);border-radius:8px;background:#fff;color:#1e2a38;font:400 16px/1.4 'Manrope',sans-serif;}
+.rx-sign-f textarea{resize:vertical;min-height:70px;}
+.rx-sign-f .hint{font-weight:400;}
+.rx-sign-wide{grid-column:1/-1;}
+.rx-sign-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;}
+.rx-sign-foot p{margin:0;font-size:11.5px;color:#4a5568;}
+.rx-sign-foot div{display:flex;gap:8px;}
+.rx-sign-btn{padding:9px 16px;border-radius:8px;border:1.5px solid var(--teal,#1a6b72);background:#fff;color:var(--teal,#1a6b72);font:700 13px 'Manrope',sans-serif;cursor:pointer;}
+.rx-sign-btn.rx-sign-pdf{background:var(--teal,#1a6b72);color:#fff;}
+html[data-theme="dark"] .rx-sign{background:#f6f9fa !important;border-color:#e2e6eb !important;}
+html[data-theme="dark"] .rx-sign-head{color:#1a6b72 !important;}
+html[data-theme="dark"] .rx-sign-head span,html[data-theme="dark"] .rx-sign-foot p,html[data-theme="dark"] .rx-sign .hint{color:#4a5568 !important;}
+html[data-theme="dark"] .rx-sign .hint strong{color:#1e2a38 !important;}
+html[data-theme="dark"] .rx-sign-f,html[data-theme="dark"] .rx-sign-f > span{color:#1e2a38 !important;}
+html[data-theme="dark"] .rx-sign-f input:not([data-rcm-sample]),html[data-theme="dark"] .rx-sign-f textarea:not([data-rcm-sample]){background:#fff !important;color:#1e2a38 !important;border-color:#7a879b !important;}
+html[data-theme="dark"] .rx-sign-f input[data-rcm-sample],html[data-theme="dark"] .rx-sign-f textarea[data-rcm-sample]{background:#fff7e6 !important;color:#1e2a38 !important;}
+html[data-theme="dark"] .rx-sign-btn{background:#fff !important;color:#1a6b72 !important;border-color:#1a6b72 !important;}
+html[data-theme="dark"] .rx-sign-btn.rx-sign-pdf{background:#1a6b72 !important;color:#fff !important;}
+@media(max-width:560px){.rx-sign-grid{grid-template-columns:1fr;}}
+@media print{.rx-sign{display:none;}}
 .rx-notes-box{padding:16px 20px;}
 .rx-notes-box ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;}
 .rx-notes-box li{font-size:12.5px;color:#374151;padding:3px 0;display:flex;gap:7px;line-height:1.5;}
@@ -2749,7 +2774,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <li>Choose your <strong>units</strong> (metric, hybrid, or imperial) so the weight and height inputs match what you have.</li>
 <li>Enter <strong>weight</strong> (use dry weight if on dialysis), <strong>height</strong>, <strong>age</strong>, <strong>sex</strong>, and the patient's <strong>CKD stage or dialysis modality</strong>, plus activity level and daily urine output.</li>
 <li>Tick any relevant <strong>clinical modifiers</strong> (diabetes, hyperkalemia, hyperphosphatemia, protein-energy wasting, heavy proteinuria, ketoanalogue use, etc.) — these adjust the targets.</li>
-<li>Optionally set a <strong>weight goal</strong> and target BMI, and add allergies and food preferences for the meal plan. On hemodialysis, tick the dialysis days and session time so dialysis days get more protein and a snack at the session.</li>
+<li>Optionally set a <strong>weight goal</strong> and target BMI, and add allergies and food preferences for the meal plan. On hemodialysis, tick the dialysis days and session time (morning, afternoon or night shift) so dialysis days get more protein and a snack at the session.</li>
 <li>Press <strong>Calculate My Daily Targets</strong> to generate protein, energy, mineral (potassium, phosphorus, sodium, calcium), fluid, and vitamin targets, a diet-prescription summary, and a personalized 7-day meal plan (tap Swap on any meal for another that fits). Targets are referenced to ideal/adjusted body weight where appropriate.</li>
 </ol>
 <p style="font-size:.92rem;color:var(--text-muted);">All computation runs in your browser; no values are stored or transmitted.</p>
@@ -2984,7 +3009,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 </div>
 <div class="form-group" style="margin:8px 0 0;max-width:240px;">
 <label for="mp-session" style="font-size:12px;">Session time</label>
-<select id="mp-session"><option value="am">Morning</option><option value="pm">Afternoon</option></select>
+<select id="mp-session"><option value="am">Morning</option><option value="pm">Afternoon</option><option value="night">Night shift</option></select>
 </div>
 </fieldset>
 <div class="form-group" style="margin:0;max-width:260px;">
@@ -3052,18 +3077,6 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
   </label>
 </div>
 <input type="hidden" id="wg-value" value="maintain"/>
-<div class="check-section-label" style="margin-top:4px;">PDF Export Options <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--text-muted);">(optional — appear on downloaded PDF)</span></div>
-<div class="form-grid" style="grid-template-columns:1fr 1fr;margin-bottom:20px;">
-<div class="form-group">
-<label>Validated by <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(appears on PDF)</span></label>
-<input id="f-validator" type="text" placeholder="e.g. J. Santos, MD" maxlength="80" autocomplete="off"/>
-</div>
-<div class="form-group">
-<label>Clinic</label>
-<input id="f-clinic" type="text" placeholder="e.g. rcuona, sjrc, sjbdc or full clinic name" maxlength="80" autocomplete="off" oninput="_preloadClinicLogo()"/>
-<div class="hint">Logo auto-loads for: <strong>rcuona</strong> (Renal Care Unit, ONA–RLMMC) · <strong>sjrc</strong> (St. Josef Renal Care) · <strong>sjbdc</strong> (St. John Biocare &amp; Dialysis Center)</div>
-</div>
-</div>
 <button class="calc-btn" onclick="runCalc()"><span data-lang="en">Calculate My Daily Targets →</span></button>
 <div id="err-msg" style="display:none;color:var(--red);font-size:13px;margin-top:10px;font-weight:600;"></div>
 <div class="hint" style="margin-top:8px">The stage, weight and serum values are also kept in this browser (not sent anywhere) so the <a href="ckd-recipe-analyzer.html">Recipe Analyzer</a> and <a href="ckd-label-scanner.html">Label Scanner</a> judge food against the same targets.</div>
@@ -3146,7 +3159,29 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
   <div class="rx-grid" id="rx-grid"></div>
   <div class="rx-divider">Key Dietary Instructions</div>
   <div class="rx-notes-box"><ul id="rx-notes"></ul></div>
+  <div class="rx-sign" id="rx-sign">
+    <div class="rx-sign-head">Before you print or download <span>These fill in the signature block and the orders box of the PDF. Leave any blank to write it by hand.</span></div>
+    <div class="rx-sign-grid">
+      <label class="rx-sign-f"><span>Prescribed / validated by</span><input id="f-validator" type="text" placeholder="e.g. J. Santos, MD" maxlength="80" autocomplete="off"/></label>
+      <label class="rx-sign-f"><span>PRC license no.</span><input id="f-prc" type="text" inputmode="numeric" placeholder="e.g. 0123456" maxlength="20" autocomplete="off"/></label>
+      <label class="rx-sign-f rx-sign-wide"><span>Clinic</span><input id="f-clinic" type="text" placeholder="e.g. rcuona, sjrc, sjbdc or full clinic name" maxlength="80" autocomplete="off" oninput="_preloadClinicLogo()"/><div class="hint">Logo auto-loads for: <strong>rcuona</strong> (Renal Care Unit, ONA–RLMMC) · <strong>sjrc</strong> (St. Josef Renal Care) · <strong>sjbdc</strong> (St. John Biocare &amp; Dialysis Center)</div></label>
+      <label class="rx-sign-f rx-sign-wide"><span>Additional orders, plans and remarks</span><textarea id="f-remarks" rows="3" maxlength="1200" placeholder="e.g. Recheck potassium and phosphorus in 2 weeks. Dietitian follow-up on the next dialysis day." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--white);color:var(--text);font-family:'Manrope',sans-serif;font-size:16px;resize:vertical;"></textarea></label>
+    </div>
+    <div class="rx-sign-foot">
+      <p>Name, PRC license number and clinic are remembered in this browser for the next patient. Remarks are not saved.</p>
+      <div><button type="button" class="rx-sign-btn" onclick="printRx()">⎙ Print / Save</button><button type="button" class="rx-sign-btn rx-sign-pdf" onclick="exportDietPDF(this)">⬇ Download PDF</button></div>
+    </div>
+  </div>
 </div>
+<script>
+/* Remember the prescriber's own details (not patient data) for the next PDF. */
+(function(){
+  var K='rcm-nutri-signer', ids=['f-validator','f-prc','f-clinic'];
+  function save(){ try{ var o={}; ids.forEach(function(i){ var e=document.getElementById(i); if(e && !e.hasAttribute('data-rcm-sample')) o[i]=e.value; }); localStorage.setItem(K, JSON.stringify(o)); }catch(e){} }
+  try{ var o=JSON.parse(localStorage.getItem(K)||'{}'); ids.forEach(function(i){ var e=document.getElementById(i); if(e && !e.value && o[i]) e.value=o[i]; }); if(o['f-clinic'] && typeof _preloadClinicLogo==='function') setTimeout(_preloadClinicLogo,0); }catch(e){}
+  ids.forEach(function(i){ var e=document.getElementById(i); if(e) e.addEventListener('change', save); });
+})();
+</script>
 <!-- 7-DAY MEAL PLAN -->
 <div id="meal-plan-wrap" style="display:none;margin-top:24px;">
 <div style="background:var(--navy);padding:16px 22px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
@@ -3617,6 +3652,9 @@ function printRx(){
 
   const validatorName = (document.getElementById('f-validator')||{value:''}).value.trim();
   const clinicName    = _clinicDisplayName((document.getElementById('f-clinic')||{value:''}).value);
+  const _escH = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const prcNo = _escH((document.getElementById('f-prc')||{value:''}).value.trim());
+  const remarksTxt = _escH((document.getElementById('f-remarks')||{value:''}).value.trim());
 
   // Clinic logo for print header
   const slug = _clinicSlug();
@@ -3790,16 +3828,18 @@ ${clinList}
 ${mealPlanHtml ? `<div class="mp-section-head">Sample 7-Day Meal Plan based on Daily Nutrition Prescription</div>${mealPlanHtml}` : ''}
 <div style="border:1px solid #dde;border-radius:8px;padding:12px 14px;margin-top:14px;margin-bottom:14px;page-break-inside:avoid;">
   <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a6b72;margin-bottom:10px;">Additional Orders / Plans / Remarks</div>
+  ${remarksTxt ? `<div style="font-size:12px;line-height:1.6;color:#1e2a38;white-space:pre-wrap;margin-bottom:9px;">${remarksTxt}</div>` : ''}
   <div style="border-bottom:1px solid #bbb;margin-bottom:9px;height:0;"></div>
   <div style="border-bottom:1px solid #bbb;margin-bottom:9px;height:0;"></div>
   <div style="border-bottom:1px solid #bbb;margin-bottom:9px;height:0;"></div>
   <div style="border-bottom:1px solid #bbb;margin-bottom:9px;height:0;"></div>
   <div style="border-bottom:1px solid #bbb;height:0;"></div>
 </div>
-${(validatorName||clinicName)?`<div style="border:1px solid #dde;border-radius:8px;padding:12px 14px;margin-bottom:14px;background:#f4f7fb;page-break-inside:avoid;">
+${(validatorName||clinicName||prcNo)?`<div style="border:1px solid #dde;border-radius:8px;padding:12px 14px;margin-bottom:14px;background:#f4f7fb;page-break-inside:avoid;">
   <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#1a6b72;margin-bottom:8px;">Validated by</div>
   ${validatorName?`<div style="font-size:13px;font-weight:600;color:#0f1e2e;">${validatorName}</div>`:''}
   ${clinicName?`<div style="font-size:11px;color:#6b7280;margin-top:3px;">${clinicName}</div>`:''}
+  ${prcNo?`<div style="font-size:11px;color:#374151;margin-top:3px;">PRC license no. ${prcNo}</div>`:''}
   <div style="margin-top:12px;border-top:1px solid #999;width:60%;padding-top:4px;font-size:9px;color:#999;">Signature / Date</div>
 </div>`:''}
 <div class="rx-footer">
@@ -4125,10 +4165,10 @@ function _doExportDietPDF(logo) {
 
   // ── orders + signature ──
   K.ensure(54);   // keep the orders box and the signature together
-  K.writeBox('Additional orders, plans and remarks', 3);
+  K.writeBox('Additional orders, plans and remarks', 3, val('f-remarks'));
   K.signature([
     {label:'Prescribed by (name and signature)', value: validator, sub: clinic},
-    {label:'PRC license no.'},
+    {label:'PRC license no.', value: val('f-prc')},
     {label:'Date', value: dateStr}
   ]);
 
@@ -4197,7 +4237,7 @@ function _doExportDietPDF(logo) {
       var row = [{t: d.label.slice(0,3) + (d.dialysis ? ' (HD)' : ''), b:true, color:C.navy}];
       slotKeys.forEach(function(k){
         var m = d.meals.filter(function(x){ return x.slot === k; })[0];
-        row.push(m ? { t: (m.slotLabel === 'At dialysis' ? 'At dialysis: ' : '') + m.name, b:true, sub: m.text } : {t:'—'});
+        row.push(m ? { t: (m.slotLabel === 'At dialysis' || m.slotLabel === 'Early dinner' ? m.slotLabel + ': ' : '') + m.name, b:true, sub: m.text } : {t:'—'});
       });
       var t = d.totals, st = wk.settings;
       row.push({ t: f0(t.kcal) + ' kcal \u00b7 ' + t.protein + ' g protein', b:true,
@@ -4214,7 +4254,7 @@ function _doExportDietPDF(logo) {
       '<b>Weights.</b> Meat and fish are raw weights (cooked is about three quarters). 1 cup cooked rice is about 158 g. Cooking oil is counted.',
       '<b>Salt, patis, toyo.</b> Sodium left for cooking: ' + wk.days[0].seasoning.text.replace(/^About /,'about ') + ' No salt substitutes (potassium chloride).',
       st.k ? '<b>Leaching</b> for the potassium limit: soak cut vegetables 2 hours or more, drain, boil in fresh water, drain again. Totals assume leached vegetables.' : '<b>Vegetables</b> need no leaching at the current potassium level; recheck with each lab panel.',
-      st.hdDays.length ? '<b>Dialysis days</b> aim for the top of the protein range, with a protein snack early in or right after the session (binder with it)' + (wk.days.some(function(d){ return d.limits.kAllow; }) ? '; mid-week sessions allow about ' + st.kExtra + ' mg more potassium before or during the run only (expert opinion), never before the long gap.' : '.') : '<b>Snacks</b> can be moved within the day without changing the total.',
+      st.hdDays.length ? '<b>Dialysis days</b> aim for the top of the protein range, with a protein snack early in or right after the session (binder with it)' + (st.session === 'night' ? '; on the night shift, an early lighter dinner 1 to 2 hours before leaving replaces the afternoon snack, the protein snack comes early in the run, and nothing heavy is eaten during it, so sleep comes easily afterward' : '') + (wk.days.some(function(d){ return d.limits.kAllow; }) ? '; mid-week sessions allow about ' + st.kExtra + ' mg more potassium before or during the run only (expert opinion), never before the long gap.' : '.') : '<b>Snacks</b> can be moved within the day without changing the total.',
       '<b>A draft for the care team, not a prescription.</b> The renal dietitian adjusts portions to laboratory results and weight trends.'
     ], {cols:2, size:7});
   }
@@ -5109,7 +5149,7 @@ function renderMealPlan(focusDay, focusSlot){
       <li><strong>Weights.</strong> Meat and fish are raw weights (cooked is about three quarters). Rice is cooked rice; 1 cup is about 158 g. Cooking oil is counted: when rice is capped (diabetes) or potassium is tight, extra oil is how the plan reaches the energy target.</li>
       <li><strong>Salt, patis and toyo.</strong> Each day shows how much sodium is left for cooking. Cook with the family, but serve the patient's portion before the seasoning goes in. No salt substitutes (they are potassium chloride).</li>
       ${st.k ? `<li><strong>Leaching</strong> for the potassium limit: peel and cut vegetables, soak at least 2 hours, drain, boil in fresh water and drain again (lowers potassium by about 30–50%). The totals already assume leached vegetables.</li>` : ''}
-      ${st.hdDays.length ? `<li><strong>Dialysis days</strong> (${st.hdDays.map(i => window.RCMMealPlan.DAYS[i].slice(0,3)).join(', ')}): protein is set to the top of the range, with a protein snack early in the session or right after it. Dialysis breaks down muscle protein and loses amino acids into the dialysate; eating during the session restores the balance (Ikizler 2002; Pupim 2006; ISRNM consensus 2018). Skip food during the session if blood pressure tends to drop.</li>` : ''}
+      ${st.hdDays.length ? `<li><strong>Dialysis days</strong> (${st.hdDays.map(i => window.RCMMealPlan.DAYS[i].slice(0,3)).join(', ')}): protein is set to the top of the range, with a protein snack early in the session or right after it. Dialysis breaks down muscle protein and loses amino acids into the dialysate; eating during the session restores the balance (Ikizler 2002; Pupim 2006; ISRNM consensus 2018). Skip food during the session if blood pressure tends to drop.${st.session === 'night' ? ' <strong>Night shift:</strong> on dialysis days the afternoon snack becomes an early, lighter dinner 1 to 2 hours before leaving, and the dinner slot becomes the protein snack, eaten early in the run. No heavy meal during dialysis, and nothing large to digest at bedtime, so sleep comes soon after getting home. Medicines usually taken at night may need new times on dialysis days: ask the unit.' : ''}</li>` : ''}
       ${st.fluid ? `<li><strong>Fluid.</strong> The ${fmt(st.fluid)} mL daily allowance includes soup, lugaw and juicy fruit. When soup is on the menu, drink less water that day.</li>` : ''}
       ${st.tex ? `<li><strong>${window.RCMMealPlan.TEXTURES[st.texture].label}.</strong> ${({1:'Cook until a fork mashes it; cut into pieces no bigger than 1.5 cm; no bones, skin or crusts. Bread, crackers, bony fish, grilled meat and fibrous or juicy-mixed fruit are left out.',2:'Mince solids to 4 mm and moisten with sauce; no runny liquid on the plate. Rice is cooked as thick lugaw (½ cup extra water per cup of rice), counted as fluid.',3:'Blend each dish with about ¼ cup broth or cooking liquid until smooth, with no lumps; rice is blended lugaw. Blending liquid and lugaw are counted as fluid.'})[st.tex]} Give drinks and broth at the thickness the speech-language pathologist prescribed (thin soup with pieces is a mixed consistency and a choking risk). The texture comes from the swallowing assessment; the dietitian or speech-language pathologist reviews it.</li>` : ''}
       ${st.dm ? `<li><strong>Diabetes.</strong> Carbohydrate is spread across the day: up to ${st.carbMeal} g per meal and ${st.carbSnack} g per snack, with no sweetened drinks. Check blood sugar as advised.</li>` : ''}
@@ -5345,6 +5385,6 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 </script>
 <script src="/assets/ckd-nutrition-core.js?v=6" defer></script>
 <script src="/assets/ckd-foods.js?v=2" defer></script>
-<script src="/assets/ckd-mealplan.js?v=2" defer></script>
+<script src="/assets/ckd-mealplan.js?v=3" defer></script>
 </body>
 </html>

@@ -7,7 +7,10 @@
      protein target), v = vegetable, f = fruit, o = cooking fat, x = fixed aromatics and
      seasonings. Nutrients are summed from the food table, so every number is traceable.
    - Each day: Breakfast, AM snack, Lunch, PM snack, Dinner. On hemodialysis days the
-     snack at the session time becomes a protein snack.
+     snack at the session time becomes a protein snack. Night shift (session 'night'):
+     the afternoon slot becomes an early, lighter dinner before the session and the
+     dinner slot becomes the protein snack at dialysis, so no heavy meal is eaten during
+     the run and the patient can sleep soon after getting home.
    - Each slot gets a share of the day's energy and protein; the dish that best fits the
      patient's limits (potassium, phosphorus, sodium, carbohydrate per meal with diabetes,
      fluid) is chosen, then portions are scaled. A day that is still short on energy gets
@@ -274,7 +277,7 @@
       var gaps = s.hdDays.map(function (d, i) { var nx = s.hdDays[(i + 1) % s.hdDays.length]; return (nx - d + 7) % 7 || 7; });
       if (Math.max.apply(null, gaps) === Math.min.apply(null, gaps)) s.longGapDay = null;
     }
-    s.session = p.session === 'pm' ? 'pm' : 'am';
+    s.session = p.session === 'pm' || p.session === 'night' ? p.session : 'am';
     s.budget = p.budget || 'moderate';
     var avoid = {};
     (p.avoid || []).forEach(function (a) { avoid[a] = true; });
@@ -369,10 +372,12 @@
     if (d.note && s.k) notes.push(d.note);
     if (s.leach && items.some(function (it) { return it.role === 'v' && BY_ID[it.id].leach; })) notes.push('Leach the vegetables: cut, soak 2 hours, boil in fresh water, drain.');
     if (d.fl && s.fluid) notes.push('The ' + (d.lugaw ? 'lugaw' : d.fl >= 200 ? 'soup' : 'broth') + ' counts as about ' + d.fl + ' mL of fluid.');
-    if (slot.dialysis) notes.push('Eat early in the session or right after it, if the unit allows food. Skip it if blood pressure tends to drop during dialysis.');
+    if (slot.dialysis && slot.session === 'night') notes.push('Eat it early in the night session, not near the end, if the unit allows food; keep it light so sleep comes easily after the run. Skip it if blood pressure tends to drop during dialysis.');
+    else if (slot.dialysis) notes.push('Eat early in the session or right after it, if the unit allows food. Skip it if blood pressure tends to drop during dialysis.');
+    if (slot.early) notes.push('Eat about 1 to 2 hours before leaving for dialysis, a regular-sized meal but not a heavy one, so nothing large is digesting during the run.');
     if (slot.dialysis && s.p) notes.push('Take the phosphate binder with this snack.');
     return {
-      slot: slot.key, slotLabel: slot.label, dishId: d.id, name: d.n,
+      slot: slot.key, slotType: slot.type, slotLabel: slot.label, dishId: d.id, name: d.n,
       items: withN.map(function (it) { var nm = shortName(it.id), m = measure(it.id, it.g); return { id: it.id, grams: it.g, role: it.role, text: (m + (nm ? ' ' + nm : '')).trim() }; }),
       text: withN.filter(function (it) { return it.role !== 'x' || SHOW_X.indexOf(it.id) >= 0; }).map(function (it) { var nm = shortName(it.id); return (measure(it.id, it.g) + (nm ? ' ' + nm : '')).trim(); }).join(' · '),
       nut: tot, notes: notes
@@ -403,8 +408,11 @@
     var hd = s.hdDays.indexOf(day) >= 0;
     return SLOTS.map(function (sl) {
       var o = { key: sl.key, label: sl.label, type: sl.type, e: sl.e, p: sl.p, dialysis: false, session: s.session };
-      if (hd && ((s.session === 'am' && sl.key === 'AM') || (s.session === 'pm' && sl.key === 'PM'))) {
+      if (hd && ((s.session === 'am' && sl.key === 'AM') || (s.session === 'pm' && sl.key === 'PM') || (s.session === 'night' && sl.key === 'D'))) {
         o.type = 'PS'; o.dialysis = true; o.label = 'At dialysis'; o.e = 0.12; o.p = 0.16;
+      }
+      if (hd && s.session === 'night' && sl.key === 'PM') {
+        o.type = 'M'; o.early = true; o.label = 'Early dinner'; o.e = 0.28; o.p = 0.30;
       }
       return o;
     });
@@ -441,7 +449,7 @@
       if (s.protHi) d.prot = s.protHi;
       if (s.kExtra > 0 && s.k && (s.serumK === null || s.serumK < 5.5) && di !== s.longGapDay) {
         d.kAllow = s.kExtra;
-        d.kSlots = s.session === 'am' ? ['B', 'AM'] : ['L', 'PM'];
+        d.kSlots = s.session === 'am' ? ['B', 'AM'] : s.session === 'night' ? ['PM', 'D'] : ['L', 'PM'];
       }
     }
     d.kDay = s.k ? s.k + d.kAllow : null;
@@ -510,7 +518,7 @@
       meals.forEach(function (m) {
         if (total() >= Math.min(lo + 30, s.kcal)) return;
         var oil = m.items.filter(function (it) { return it.role === 'o'; })[0];
-        var main = m.slot === 'B' || m.slot === 'L' || m.slot === 'D';
+        var main = m.slotType === 'B' || m.slotType === 'M';
         if (oil && main && oil.extra === undefined) { oil.extra = 4.5; oil.grams += 4.5; changed = true; }
         else if (oil && main && oil.extra < 13.5) { oil.extra += 4.5; oil.grams += 4.5; changed = true; }
         recompute(m, s);
@@ -527,7 +535,7 @@
         var f = BY_ID[st.id];
         var stepG = CUP_FOODS.indexOf(st.id) >= 0 ? f.portions.cup / 4 : (st.id === 'pandesal' ? 15 : 10);
         var carbAdd = f.per100.carb * stepG / 100;
-        var cap = s.dm ? ((m.slot === 'B' || m.slot === 'L' || m.slot === 'D') ? s.carbMeal : s.carbSnack) : null;
+        var cap = s.dm ? ((m.slotType === 'B' || m.slotType === 'M') ? s.carbMeal : s.carbSnack) : null;
         if (cap && m.nut.carb + carbAdd > cap) return;
         if (s.lowProt && s.protHi && dayProtein(meals) + f.per100.protein * stepG / 100 > s.protHi) return;
         st.grams += stepG; any = true; recompute(m, s);
@@ -560,7 +568,7 @@
     if (s.p && t.phosphorus > s.p) flags.push({ level: 'high', key: 'phosphorus', text: 'Phosphorus ' + Math.round(t.phosphorus - s.p) + ' mg above the limit: take binders with meals as prescribed.' });
     if (t.sodium > s.na) flags.push({ level: 'high', key: 'sodium', text: 'Sodium from food alone is above the limit: no added salt, patis or toyo today.' });
     if (s.fluid && t.fluid > s.fluid * 0.6) flags.push({ level: 'warn', key: 'fluid', text: (s.tex >= 2 ? 'Soups, lugaw and blending liquid use ' : 'Soups use ') + '' + Math.round(t.fluid) + ' of ' + s.fluid + ' mL: drink less water today.' });
-    var carbOver = s.dm ? meals.filter(function (m) { var main = m.slot === 'B' || m.slot === 'L' || m.slot === 'D'; return m.nut.carb > (main ? s.carbMeal : s.carbSnack) + 5; }) : [];
+    var carbOver = s.dm ? meals.filter(function (m) { var main = m.slotType === 'B' || m.slotType === 'M'; return m.nut.carb > (main ? s.carbMeal : s.carbSnack) + 5; }) : [];
     if (carbOver.length) flags.push({ level: 'warn', key: 'carb', text: 'Carbohydrate is above the per-meal limit at ' + carbOver.map(function (m) { return m.slotLabel.toLowerCase(); }).join(', ') + '.' });
     return {
       index: di, label: DAYS[di], dialysis: s.hdDays.indexOf(di) >= 0, meals: meals,

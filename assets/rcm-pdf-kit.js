@@ -1,13 +1,13 @@
 /* RCM clinical PDF kit: one medical-document style for the site's PDF exports (A4 portrait, mm).
-   Used by the Nutrition Prescription Calculator and the CKD Recipe Analyzer. Edit this file (no build step).
+   Used by the Nutrition Calculator & Meal Planner, the CKD Recipe Analyzer, the Lab Interpreter and Renal Rx Check. Edit this file (no build step).
    Needs jsPDF (/assets/vendor/jspdf-2.5.1); RCMPdf.load() injects it when the page has not loaded it.
    Fonts: Inter subsets in /assets/fonts/inter-pdf/ (SIL OFL 1.1), so ≤ ≥ – · µ print correctly.
-   Logo: the approved Care Loop horizontal logo (PNG export of brand/logo-horizontal-light). Print-safe colors only. */
+   Logo: the kidney-in-hand logo, primary lockup (PNG export of brand/care-loop-v2/master/rcm-primary-color.svg, 1280 x 474; same 640:237 shape as before). Print-safe colors only. */
 (function () {
   'use strict';
   var JSPDF = '/assets/vendor/jspdf-2.5.1/jspdf.umd.min.js';
   var FONTS = { r: '/assets/fonts/inter-pdf/inter-regular.ttf', b: '/assets/fonts/inter-pdf/inter-semibold.ttf', x: '/assets/fonts/inter-pdf/inter-extrabold.ttf' };
-  var LOGO = '/images/brand-rcm-logo-pdf.png';
+  var LOGO = '/images/brand-rcm-logo-pdf.png?v=2';
   var cache = { fonts: null, logo: null };
 
   // Print-safe palette (all text ≥ 4.5:1 on white).
@@ -305,14 +305,20 @@
       K.y += h + 4;
     };
 
-    /* Ruled box for handwritten orders. */
-    K.writeBox = function (title, n) {
-      var h = 8 + n * 7;
+    /* Ruled box for orders: typed text (optional) prints on the rules; at least n lines, plus one spare line for handwriting. */
+    K.writeBox = function (title, n, text) {
+      var lines = [];
+      font('r', 8.6, C.ink);
+      String(text || '').split(/\r?\n/).forEach(function (para) { if (clean(para).trim()) lines = lines.concat(wrap(para.trim(), CW - 6)); });
+      var rows = Math.max(n, lines.length ? lines.length + 1 : 0), h = 8 + rows * 7;
       K.ensure(h + 2);
       stroke(C.rule, 0.3); d.rect(M, K.y, CW, h);
       font('b', 7, C.teal); d.text(clean(title.toUpperCase()), M + 3, K.y + 5, { charSpace: 0.3 });
       stroke(C.hair, 0.25);
-      for (var i = 0; i < n; i++) d.line(M + 3, K.y + 12 + i * 7, M + CW - 3, K.y + 12 + i * 7);
+      for (var i = 0; i < rows; i++) {
+        d.line(M + 3, K.y + 12 + i * 7, M + CW - 3, K.y + 12 + i * 7);
+        if (lines[i]) { font('r', 8.6, C.ink); d.text(lines[i], M + 3.5, K.y + 11 + i * 7); }
+      }
       K.y += h + 5;
     };
 
