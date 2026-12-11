@@ -292,30 +292,40 @@ ICON = {
 
 
 def card(it, eager=False) -> str:
-    badges = []
-    if it["pages"]:
-        badges.append(f'<li>{it["pages"]} page{"s" if it["pages"] != 1 else ""}</li>')
+    """One handout tile. Every tile has the same rows (Dec 11 2026, William: "too large with uneven content"):
+    cover strip, title (2 lines), description (2 lines), language/fillable tags, one meta line, one row of
+    equal action buttons, one links line. Long text is clamped in CSS; the full text stays in the HTML."""
+    tags = []
     if it["fillable"]:
-        badges.append('<li class="b-fill">Fillable</li>')
+        tags.append('<li class="b-fill">Fillable</li>')
     if len(it["languages"]) > 1:
-        badges.append(f'<li class="b-lang" title="{esc(", ".join(dict(LANGS)[x] for x in it["languages"]))}">'
-                      f'{" · ".join(LANG_SHORT[x] for x in it["languages"])}</li>')
+        tags.append(f'<li class="b-lang" title="{esc(", ".join(dict(LANGS)[x] for x in it["languages"]))}">'
+                    f'{" · ".join(LANG_SHORT[x] for x in it["languages"])}</li>')
+    meta = []
+    if it["pages"]:
+        meta.append(f'{it["pages"]} page{"s" if it["pages"] != 1 else ""}')
+    rev_full = ""
     if it["reviewed"]:
-        badges.append(f'<li>Reviewed {MONTHS[it["reviewed"].month - 1][:3]}. {it["reviewed"].day}, {it["reviewed"].year}</li>')
+        r = it["reviewed"]
+        rev_full = f'Last reviewed {MONTHS[r.month - 1]} {r.day}, {r.year}'
+        meta.append(f'Reviewed {MONTHS[r.month - 1][:3]}. {r.year}')
     href = it["pdf"] or it["page"]
     w, h = it["thumb_wh"]
-    thumb = (f'<a class="ho-thumb" href="{esc(href)}"{" target=_blank rel=noopener" if it["pdf"] else ""} tabindex="-1" aria-hidden="true">'
+    blank = " target=_blank rel=noopener" if it["pdf"] else ""
+    thumb = (f'<a class="ho-thumb" href="{esc(href)}"{blank} tabindex="-1" aria-hidden="true">'
              f'<img src="{esc(it["thumb"])}" alt="" width="{w}" height="{h}" loading="{"eager" if eager else "lazy"}" decoding="async"></a>')
     acts = []
     if it["pdf"]:
-        acts.append(f'<a class="ho-btn ho-btn-main" href="{esc(it["pdf"])}" target="_blank" rel="noopener" type="application/pdf">'
-                    f'{ICON["dl"]}<span>Download PDF</span></a>')
-        acts.append(f'<a class="ho-btn ho-btn-ghost" href="/downloads/prepare?h={esc(it["slug"])}">{ICON["pen"]}<span>Prepare &amp; print</span></a>')
+        acts.append(f'<a class="ho-btn ho-btn-main" href="{esc(it["pdf"])}" target="_blank" rel="noopener" type="application/pdf" '
+                    f'aria-label="Download PDF" title="Download the PDF">{ICON["dl"]}<span>Download</span></a>')
+        acts.append(f'<a class="ho-btn ho-btn-ghost" href="/downloads/prepare?h={esc(it["slug"])}" aria-label="Prepare &amp; print" '
+                    f'title="Fill in, mark up and add notes before printing">{ICON["pen"]}<span>Prepare</span></a>')
         if it["booklet"]:
             acts.append(f'<button type="button" class="ho-btn ho-btn-ghost ho-bk" data-pdf="{esc(it["pdf"])}" data-slug="{esc(it["slug"])}" '
-                        f'data-title="{esc(it["title"])}" data-pages="{it["pages"]}" aria-haspopup="dialog">{ICON["fold"]}<span>Print booklet</span></button>')
+                        f'data-title="{esc(it["title"])}" data-pages="{it["pages"]}" aria-haspopup="dialog" aria-label="Print booklet" '
+                        f'title="Print as a fold-and-staple booklet">{ICON["fold"]}<span>Booklet</span></button>')
     else:
-        acts.append(f'<a class="ho-btn ho-btn-main" href="{esc(it["page"])}">{ICON["eye"]}<span>Open the printable form</span></a>')
+        acts.append(f'<a class="ho-btn ho-btn-main ho-btn-wide" href="{esc(it["page"])}">{ICON["eye"]}<span>Open the printable form</span></a>')
     links = []
     if it["guide"]:
         links.append(f'<a href="/guides/{esc(it["guide"])}">Open the guide</a>')
@@ -324,12 +334,13 @@ def card(it, eager=False) -> str:
     q = " ".join([it["title"], it["desc"], it["keywords"], CAT_LABEL[it["category"]]]).lower()
     return (f'<article class="ho-card" data-cat="{it["category"]}" data-for="{" ".join(it["audience"])}" '
             f'data-fill="{1 if it["fillable"] else 0}" data-lang="{" ".join(it["languages"])}" data-q="{esc(re.sub(r"\s+", " ", q))}">'
-            f'{thumb}<div class="ho-body"><h3><a href="{esc(href)}"{" target=_blank rel=noopener" if it["pdf"] else ""}>{esc(it["title"])}</a></h3>'
-            f'<p class="ho-desc">{esc(it["desc"])}</p>'
-            f'<ul class="ho-badges" aria-label="Details">{"".join(badges)}</ul>'
+            f'{thumb}<div class="ho-body"><h3><a href="{esc(href)}"{blank}>{esc(it["title"])}</a></h3>'
+            f'<p class="ho-desc" title="{esc(it["desc"])}">{esc(it["desc"])}</p>'
+            + (f'<ul class="ho-badges" aria-label="Details">{"".join(tags)}</ul>' if tags else "")
+            + f'<p class="ho-meta"{f" title={chr(34)}{esc(rev_full)}{chr(34)}" if rev_full else ""}>{" · ".join(meta)}</p>'
             f'<div class="ho-acts">{"".join(acts)}</div>'
-            + (f'<p class="ho-links">{" · ".join(links)}</p>' if links else "")
-            + "</div></article>")
+            f'<p class="ho-links">{" · ".join(links)}</p>'
+            "</div></article>")
 
 
 PAGE_CSS = r"""<style id="ho-css">
@@ -394,27 +405,31 @@ html[data-theme~="dark"] .ho-feat{background:linear-gradient(135deg,rgba(146,113
 .ho-cat h2:before{content:"";width:5px;height:22px;border-radius:3px;background:#c9a227;}
 html[data-theme~="dark"] .ho-cat h2{color:#fff;}
 .ho-cat .ho-cd{margin:0 0 12px;color:var(--muted);font-size:15px;}
-.ho-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;}
-.ho-card{display:flex;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(15,30,46,.05);}
-.ho-thumb{flex:0 0 92px;align-self:flex-start;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:#fff;box-shadow:0 2px 8px rgba(15,30,46,.08);}
-.ho-thumb img{display:block;width:100%;height:auto;}
-.ho-body{min-width:0;flex:1;display:flex;flex-direction:column;}
-.ho-body h3{font:800 16.5px/1.3 Inter,system-ui,sans-serif;margin:0 0 5px;}
+.ho-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-items:stretch;}
+.ho-card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,30,46,.05);transition:transform .15s,box-shadow .15s;}
+.ho-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,30,46,.1);}
+.ho-thumb{display:block;aspect-ratio:2/1;overflow:hidden;background:#fff;border-bottom:1px solid var(--border);}
+.ho-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;}
+.ho-body{position:relative;min-width:0;flex:1;display:flex;flex-direction:column;padding:11px 12px 12px;}
+.ho-body h3{font:800 15px/1.3 Inter,system-ui,sans-serif;margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;}
 .ho-body h3 a{color:var(--navy);text-decoration:none;} .ho-body h3 a:hover{text-decoration:underline;}
+.ho-body h3 a:after{content:"";position:absolute;inset:0;z-index:0;}
 html[data-theme~="dark"] .ho-body h3 a{color:#fff;}
-.ho-desc{margin:0 0 8px;color:var(--text-mid);font-size:14.5px;line-height:1.55;}
-.ho-badges{list-style:none;display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px;padding:0;}
-.ho-badges li{font:700 11.5px/1 Inter,system-ui,sans-serif;padding:5px 8px;border-radius:999px;background:var(--soft);color:var(--text-mid);}
+.ho-desc{margin:0 0 8px;color:var(--text-mid);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;}
+.ho-badges{list-style:none;display:flex;gap:4px;margin:0;padding:0;position:absolute;bottom:calc(100% + 8px);left:8px;z-index:1;max-width:calc(100% - 16px);pointer-events:none;}
+.ho-badges li{font:800 10.5px/1 Inter,system-ui,sans-serif;padding:4px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(15,30,46,.18);}
 .ho-badges .b-fill{background:#dcfce7;color:#14532d;} .ho-badges .b-lang{background:#e0e7ff;color:#312e81;}
-html[data-theme~="dark"] .ho-badges .b-fill{background:rgba(74,222,128,.16);color:#86efac;}
-html[data-theme~="dark"] .ho-badges .b-lang{background:rgba(165,180,252,.16);color:#c7d2fe;}
-.ho-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;}
-.ho-btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:999px;font:700 14px/1 Inter,system-ui,sans-serif;text-decoration:none;}
-.ho-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
-.ho-btn-main{background:#6b4a00;color:#fff;} .ho-btn-main:hover{background:#7f5a06;}
+html[data-theme~="dark"] .ho-badges .b-fill{background:#14532d;color:#bbf7d0;}
+html[data-theme~="dark"] .ho-badges .b-lang{background:#312e81;color:#e0e7ff;}
+.ho-meta{margin:0 0 9px;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ho-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto;position:relative;z-index:1;}
+.ho-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:6px 4px;border-radius:10px;font:700 12px/1.1 Inter,system-ui,sans-serif;text-decoration:none;text-align:center;}
+.ho-btn-wide{grid-column:1/-1;flex-direction:row;gap:7px;min-height:44px;font-size:13.5px;}
+.ho-btn svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.ho-btn-main{background:#6b4a00;color:#fff;border:2px solid #6b4a00;} .ho-btn-main:hover{background:#7f5a06;}
 .ho-btn-ghost{background:transparent;color:#5c3f00;border:2px solid rgba(146,113,10,.45);}
 .ho-btn-ghost:hover{background:#fff8e6;}
-html[data-theme~="dark"] .ho-btn-main{background:#f3d27a;color:#1f1a12;}
+html[data-theme~="dark"] .ho-btn-main{background:#f3d27a;border-color:#f3d27a;color:#1f1a12;}
 html[data-theme~="dark"] .ho-btn-ghost{color:#f3d27a;border-color:rgba(243,210,122,.5);}
 html[data-theme~="dark"] .ho-btn-ghost:hover{background:rgba(243,210,122,.1);}
 button.ho-btn{cursor:pointer;font-family:Inter,system-ui,sans-serif;}
@@ -449,7 +464,7 @@ html[data-theme~="dark"] #hb-dlg .hb-b.main{background:#f3d27a;border-color:#f3d
 #hb-dlg .hb-b:focus-visible,#hb-dlg .hb-x button:focus-visible,#hb-dlg .hb-paper label:focus-within{outline:3px solid #b8860b;outline-offset:2px;}
 #hb-dlg .hb-st{margin:10px 0 0;min-height:20px;font:600 14px/1.45 Inter,system-ui,sans-serif;color:var(--text-mid);}
 @media (max-width:600px){#hb-dlg{padding:18px 16px 14px;}#hb-dlg .hb-b{flex:1 1 auto;}}
-.ho-links{margin:9px 0 0;font:700 13.5px/1.4 Inter,system-ui,sans-serif;color:var(--muted);}
+.ho-links{margin:8px 0 0;font:700 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--muted);min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1;}
 .ho-links a{color:var(--teal);text-decoration:none;} .ho-links a:hover{text-decoration:underline;}
 .ho-card[hidden],.ho-cat[hidden],.ho-feat[hidden]{display:none;}
 .ho-empty{padding:18px;border:1px dashed var(--border);border-radius:14px;color:var(--text-mid);}
@@ -465,9 +480,19 @@ html[data-theme~="dark"] #hb-dlg .hb-b.main{background:#f3d27a;border-color:#f3d
 .ho-rel b{display:block;font:800 16px/1.3 Inter,system-ui,sans-serif;color:var(--navy);margin-bottom:4px;}
 html[data-theme~="dark"] .ho-rel b{color:#fff;}
 .ho-rel span{color:var(--text-mid);font-size:14.5px;line-height:1.5;}
-@media (max-width:600px){.w-hero.ho-anim .in{padding:30px 16px 26px;}.ho-grid{grid-template-columns:1fr;}.ho-thumb{flex-basis:74px;}
+@media (max-width:600px){.w-hero.ho-anim .in{padding:30px 16px 26px;}.ho-grid{grid-template-columns:1fr;gap:10px;}
+ .ho-card{display:grid;grid-template-columns:88px 1fr;}
+ .ho-thumb{aspect-ratio:auto;height:100%;border-bottom:0;border-right:1px solid var(--border);}
+ .ho-body{position:static;padding:10px 11px 10px;}
+ .ho-body h3{font-size:14.5px;}
+ .ho-desc{font-size:13px;margin-bottom:6px;}
+ .ho-badges{bottom:8px;left:6px;max-width:76px;flex-direction:column;align-items:flex-start;}
+ .ho-badges li{font-size:10px;padding:4px 6px;}
+ .ho-meta{margin-bottom:7px;}
+ .ho-btn{min-height:44px;}
+ .ho-links{margin-top:6px;}
  .ho-tools{top:0;position:static;}.ho-hbtn{flex:1 1 auto;justify-content:center;}}
-@media print{.ho-float,.ho-tools,.ho-hbtns,.ho-acts,.rcm-share,.rcm-share-slot{display:none!important;}.ho-card{break-inside:avoid;box-shadow:none;}
+@media print{.ho-float,.ho-tools,.ho-hbtns,.ho-acts,.rcm-share,.rcm-share-slot{display:none!important;}.ho-card{break-inside:avoid;box-shadow:none;transform:none;}
  .w-hero.ho-anim{background:none;}}
 </style>
 <noscript><style>.ho-tools,.ho-bk{display:none}</style></noscript>"""
