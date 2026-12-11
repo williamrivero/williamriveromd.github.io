@@ -212,6 +212,7 @@ def items():
         it = dict(t)
         it["published"] = bool(o.get("published", t["on_index"]))
         it["featured"] = bool(o.get("featured", False))
+        it["added"] = dt.date.fromisoformat(o["added"]) if o.get("added") else None
         it["category"] = o.get("category", "logs")
         assert it["category"] in CAT_LABEL, f"{t['slug']}: unknown category {it['category']!r}"
         it["audience"] = o.get("audience") or audience_from_tags(t["tags"])
@@ -466,7 +467,23 @@ html[data-theme~="dark"] #hb-dlg .hb-b.main{background:#f3d27a;border-color:#f3d
 @media (max-width:600px){#hb-dlg{padding:18px 16px 14px;}#hb-dlg .hb-b{flex:1 1 auto;}}
 .ho-links{margin:8px 0 0;font:700 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--muted);min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1;}
 .ho-links a{color:var(--teal);text-decoration:none;} .ho-links a:hover{text-decoration:underline;}
-.ho-card[hidden],.ho-cat[hidden],.ho-feat[hidden]{display:none;}
+.ho-card[hidden],.ho-cat[hidden],.ho-feat[hidden],.ho-late[hidden]{display:none;}
+/* Latest Handouts & Booklets strip (Dec 11 2026, William): newest first, one row that scrolls sideways */
+.ho-late-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,232px);gap:14px;overflow-x:auto;
+ scroll-snap-type:x proximity;padding:2px 2px 12px;margin:0 -2px;overscroll-behavior-x:contain;}
+.ho-late-row>.ho-card{scroll-snap-align:start;}
+.ho-late .ho-new{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#008C82;color:#fff;
+ font:700 11px/1.5 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:3px;}
+html[data-theme~="dark"] .ho-late .ho-new{background:#0e4a50;}
+.ho-added{position:absolute;top:8px;right:8px;z-index:1;padding:2px 8px;border-radius:999px;background:rgba(7,27,66,.88);color:#fff;
+ font:600 11px/1.5 Inter,system-ui,sans-serif;}
+@media (max-width:600px){.ho-late-row{grid-auto-columns:78%;}
+ .ho-late-row>.ho-card{grid-template-columns:none;display:flex;}
+ .ho-late-row .ho-body{position:relative;}
+ .ho-late-row .ho-thumb{aspect-ratio:2/1;height:auto;width:100%;}
+ .ho-late-row .ho-thumb img{height:100%;}
+ .ho-late-row .ho-badges{position:absolute;bottom:calc(100% + 8px);left:8px;flex-direction:row;max-width:none;}}
+@media print{.ho-late{display:none;}}
 .ho-empty{padding:18px;border:1px dashed var(--border);border-radius:14px;color:var(--text-mid);}
 .ho-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;}
 .ho-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;}
@@ -502,7 +519,7 @@ html[data-theme~="dark"] .ho-rel b{color:#fff;}
 FILTER_JS = r"""<script id="ho-filter-js">(function(){
 var root=document.getElementById('browse');if(!root)return;
 var cards=[].slice.call(document.querySelectorAll('#ho-all .ho-card')),cats=[].slice.call(document.querySelectorAll('#ho-all .ho-cat'));
-var feat=document.getElementById('featured'),q=document.getElementById('ho-q'),cnt=document.getElementById('ho-count');
+var feat=document.getElementById('featured'),late=document.getElementById('latest'),q=document.getElementById('ho-q'),cnt=document.getElementById('ho-count');
 var st={cat:'',for:'',fill:'',lang:'',q:''};
 try{var u=new URLSearchParams(location.search);Object.keys(st).forEach(function(k){st[k]=(u.get(k)||'').trim();});}catch(e){}
 if(q)q.value=st.q;
@@ -513,7 +530,7 @@ function apply(push){
   if(ok&&words.length){var t=c.getAttribute('data-q');ok=words.every(function(w){return t.indexOf(w)>=0;});}
   c.hidden=!ok;if(ok)n++;});
  cats.forEach(function(s){s.hidden=!s.querySelector('.ho-card:not([hidden])');});
- var any=st.cat||st.for||st.fill||st.lang||st.q;if(feat)feat.hidden=!!any;
+ var any=st.cat||st.for||st.fill||st.lang||st.q;if(feat)feat.hidden=!!any;if(late)late.hidden=!!any;
  document.querySelectorAll('.ho-chip').forEach(function(b){var k=b.getAttribute('data-k'),v=b.getAttribute('data-v');b.setAttribute('aria-pressed',String(st[k]===v));});
  cnt.textContent=any?(n?'Showing '+n+' of '+cards.length+' handouts':'No handout matches. Try another word, or clear the filters.'):cards.length+' handouts';
  var em=document.getElementById('ho-empty');if(em)em.hidden=n>0;
@@ -567,6 +584,20 @@ def landing(rows) -> str:
              f'<input id="ho-q" name="q" type="search" placeholder="Search: potassium, fluid log, typhoon, PhilHealth…" autocomplete="off"></form>'
              f'{"".join(chips)}<p class="ho-count" id="ho-count" aria-live="polite">{len(pub)} handouts</p></div>')
 
+    late = ""
+    newest = sorted((r for r in pub if r.get("added")), key=lambda r: (r["added"], r["title"].lower()), reverse=True)[:12]
+    if newest:
+        cards = []
+        for r in newest:
+            c = card(r, True)
+            lab = f'Added {MONTHS[r["added"].month - 1][:3]}. {r["added"].day}'.replace("May.", "May")
+            c = c.replace('<a class="ho-thumb"', f'<span class="ho-added">{lab}</span><a class="ho-thumb"', 1)
+            cards.append(c)
+        late = ('<section class="ho-sec ho-late" id="latest" aria-labelledby="late-h">'
+                '<h2 id="late-h">Latest Handouts &amp; Booklets<span class="ho-new">New</span></h2>'
+                '<p class="ho-intro">The newest handouts first. Scroll sideways for more; every handout is also listed by category below.</p>'
+                f'<div class="ho-late-row">{"".join(cards)}</div></section>')
+
     feat = ""
     if featured:
         feat = ('<section class="ho-sec ho-feat" id="featured" aria-labelledby="feat-h"><h2 id="feat-h">Featured this season</h2>'
@@ -612,7 +643,7 @@ def landing(rows) -> str:
 <a href="/watch/"><b>Videos</b><span>Short cartoon explainers for the tools on this site.</span></a>
 </div></section>"""
 
-    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, feat, browse, FILTER_JS, how, clin, made, related]) + "\n</main>"
+    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, late, feat, browse, FILTER_JS, how, clin, made, related]) + "\n</main>"
 
     url, img = f"{SITE}/downloads/", f"{SITE}/images/og/handouts.jpg"
     desc = (f"{len(pub)} free printable kidney-care handouts and booklets: Filipino food guides, logs and trackers, emergency plans and "
