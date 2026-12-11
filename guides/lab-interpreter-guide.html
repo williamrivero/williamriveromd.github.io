@@ -2171,6 +2171,21 @@ html[data-view="desktop"]{min-width:1024px;}
 /* ── PDF bar ── */
 .pdf-bar{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:8px;border:1px solid var(--border);}
 .pdf-bar-label{font-size:11px;color:var(--muted);font-style:italic;flex:1;padding-right:10px;}
+/* Signing fields for the PDF (Dec 11 2026) */
+.lir-sign{margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:8px;background:var(--white,#fff);}
+.lir-sign-h{font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.lir-sign-h span{font-weight:500;font-size:11px;color:var(--text-muted);margin-left:6px;}
+.lir-sign-grid{display:grid;grid-template-columns:1.3fr .8fr 1.1fr;gap:10px;}
+.lir-sign-f{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;color:var(--text-muted);}
+.lir-sign-f small{font-weight:500;font-size:10.5px;color:var(--text-muted);}
+.lir-sign-wide{margin-top:10px;}
+.lir-sign textarea{resize:vertical;min-height:62px;line-height:1.45;}
+.lir-sign-note{margin:8px 0 0;font-size:11px;color:var(--text-muted);}
+#comparePanel .lir-sign{margin:0 0 12px;}
+@media(max-width:700px){.lir-sign-grid{grid-template-columns:1fr;}}
+html[data-theme="dark"] .lir-sign{background:#141c2a;border-color:#2a3548;border-left-color:#5fb3ba;}
+html[data-theme="dark"] .lir-sign-h{color:#e8eaf0;}
+html[data-theme="dark"] .lir-sign-f,html[data-theme="dark"] .lir-sign-f small,html[data-theme="dark"] .lir-sign-note,html[data-theme="dark"] .lir-sign-h span{color:#b8c2d3;}
 .pdf-btn{display:flex;align-items:center;gap:7px;background:var(--navy);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:12px;font-weight:700;font-family:'Manrope',sans-serif;cursor:pointer;transition:background 0.15s;letter-spacing:0.3px;white-space:nowrap;flex-shrink:0;}
 .pdf-btn:hover{background:var(--navy-light);}
 .pdf-btn:disabled{background:var(--muted);cursor:not-allowed;}
@@ -2579,16 +2594,6 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
     <input type="number" id="ctx-hd-duration" value="240" oninput="reinterpAll()"/>
     <span>min</span>
   </div>
-  <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-    <div>
-      <span class="ctx-label" style="display:block;margin-bottom:3px;">Validated by <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(appears on PDF export)</span></span>
-      <input class="ctx-input" type="text" id="ctx-validator" placeholder="e.g. J. Santos, MD" style="width:100%;"/>
-    </div>
-    <div>
-      <span class="ctx-label" style="display:block;margin-bottom:3px;">Clinic <span style="font-weight:400;color:var(--text-muted);font-size:11px;">(appears on PDF export)</span></span>
-      <input class="ctx-input" type="text" id="ctx-clinic" placeholder="e.g. St. Josef Renal Care" style="width:100%;"/>
-    </div>
-  </div>
 </div>
 
 <!-- PDF UPLOAD -->
@@ -2659,6 +2664,17 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
     <div id="inp-urine_rbc_hpf"></div>
     <div id="inp-urine_wbc_hpf"></div>
     <div class="hint">💡 Creatinine + Age + Sex → <strong>CKD-EPI eGFR</strong> and <strong>BUN:Cr ratio</strong> in Derived tab. Urinalysis microscopy counts are per HPF (high-power field).</div>
+<!-- LIR-SIGN: filled before the PDF; moved above the Download button of the open tab (or the Lab Flow Sheet buttons) -->
+    <div class="lir-sign" id="lir-sign" role="group" aria-labelledby="lir-sign-h">
+      <div class="lir-sign-h" id="lir-sign-h">Before you download the PDF <span>optional · prints in the report's signature block</span></div>
+      <div class="lir-sign-grid">
+        <label class="lir-sign-f"><span>Interpreted and validated by</span><input class="ctx-input" type="text" id="ctx-validator" placeholder="e.g. J. Santos, MD" autocomplete="off"/></label>
+        <label class="lir-sign-f"><span>PRC license no.</span><input class="ctx-input" type="text" id="ctx-prc" inputmode="numeric" maxlength="20" placeholder="e.g. 0123456" autocomplete="off"/></label>
+        <label class="lir-sign-f"><span>Clinic</span><input class="ctx-input" type="text" id="ctx-clinic" placeholder="e.g. St. Josef Renal Care" autocomplete="off"/><small>SJBDC, SJRC or RCU ONA adds that clinic's logo.</small></label>
+      </div>
+      <label class="lir-sign-f lir-sign-wide"><span>Remarks and plan</span><textarea class="ctx-input" id="ctx-remarks" rows="3" placeholder="e.g. Start oral iron; recheck CBC, ferritin and TSAT in 4 weeks."></textarea></label>
+      <p class="lir-sign-note">Name, PRC number and clinic are remembered on this device for the next patient; remarks are not. The signature line stays blank for your signature.</p>
+    </div>
     <div class="pdf-bar"><span class="pdf-bar-label">Generates a full report from all panels with values entered.</span><button class="pdf-btn" onclick="exportPDF(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download PDF Report</button></div>
   </div>
 
@@ -2822,8 +2838,8 @@ var FIELD_META = {
   },
   hct:{
     'Conventional (US)':{label:'Hematocrit (Hct)',unit:'%',ph:'e.g. 33',toConv:function(v){return v<=1?v*100:v;}},
-    'SI':{label:'Hematocrit (Hct)',unit:'L/L',ph:'e.g. 0.33',toConv:function(v){return v*100;}},
-    'Hybrid':{label:'Hematocrit (Hct)',unit:'%',ph:'e.g. 33',toConv:function(v){return v;}}
+    'SI':{label:'Hematocrit (Hct)',unit:'L/L',ph:'e.g. 0.33',toConv:function(v){return v<=1?v*100:v;}},
+    'Hybrid':{label:'Hematocrit (Hct)',unit:'%',ph:'e.g. 33',toConv:function(v){return v<=1?v*100:v;}}
   },
   rbc:{
     'Conventional (US)':{label:'RBC Count',unit:'×10⁶/µL',ph:'e.g. 4.2',toConv:function(v){return v;}},
@@ -2893,7 +2909,7 @@ var FIELD_META = {
   },
   albumin:{
     'Conventional (US)':{label:'Serum Albumin',unit:'g/dL',ph:'e.g. 3.8',toConv:function(v){return v>15?v/10:v;}},
-    'SI':{label:'Serum Albumin',unit:'g/L',ph:'e.g. 38',toConv:function(v){return v/10;}},
+    'SI':{label:'Serum Albumin',unit:'g/L',ph:'e.g. 38',toConv:function(v){return v>15?v/10:v;}},
     'Hybrid':{label:'Serum Albumin',unit:'g/dL',ph:'e.g. 3.8',toConv:function(v){return v>15?v/10:v;}}
   },
   alt:{
@@ -3515,7 +3531,26 @@ function switchTab(id, btn) {
   document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
   document.getElementById('panel-'+id).classList.add('active');
   btn.classList.add('active');
+  _lirPlaceSign();
 }
+/* The signing fields sit right above the Download button the reader is about to press: the open
+   tab's PDF bar, or the Lab Flow Sheet buttons while comparing dates. */
+function _lirPlaceSign() {
+  var sg = document.getElementById('lir-sign'); if (!sg) return;
+  var cp = document.getElementById('comparePanel'), bar = null;
+  if (_pdfMode === 'compare' && cp && cp.style.display !== 'none') bar = cp.querySelector('.compare-dl-bar');
+  if (!bar) { var p = document.querySelector('.tab-panel.active'); bar = p && p.querySelector('.pdf-bar'); }
+  if (bar && sg.nextElementSibling !== bar) bar.parentNode.insertBefore(sg, bar);
+}
+(function(){
+  var K = 'rcm-lab-signer', ids = ['ctx-validator', 'ctx-prc', 'ctx-clinic'];
+  function save(){ try { var o = {}; ids.forEach(function(i){ var e = document.getElementById(i); if (e) o[i] = e.value; }); localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} }
+  function init(){
+    try { var o = JSON.parse(localStorage.getItem(K) || '{}'); ids.forEach(function(i){ var e = document.getElementById(i); if (e && !e.value && o[i]) e.value = o[i]; }); } catch (e) {}
+    ids.forEach(function(i){ var e = document.getElementById(i); if (e) e.addEventListener('input', save); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
 
 // ════════════════════════════════════════════════════════════════════
 // CLINIC LOGO — pre-load to base64 when clinic input matches a known slug
@@ -3654,11 +3689,14 @@ function _lirAbout(K, extra) {
   K.para('Guideline sources: KDIGO 2024 (CKD evaluation and management) · KDIGO 2026 (anemia in CKD) · KDIGO 2022 (diabetes in CKD) · KDIGO 2017 (CKD–MBD) · KDIGO 2013 (lipids in CKD) · KDOQI (albumin and phosphate on dialysis) · ACC/AHA 2026 (dyslipidemia) · ADA Standards of Care 2025 · CKD-EPI 2021 creatinine equation · Daugirdas 1993 (single-pool Kt/V).', { size: 6.6, color: RCMPdf.C.muted, after: 0 });
 }
 function _lirSignature(K, validator, clinic, dateStr) {
-  K.ensure(50);   // keep remarks and the signature together
-  K.writeBox('Remarks and plan', 3);
+  var g = function(id){ return ((document.getElementById(id) || {}).value || '').trim(); };
+  var prc = g('ctx-prc'), remarks = ((document.getElementById('ctx-remarks') || {}).value || '').replace(/\s+$/, '');
+  var extra = remarks ? Math.ceil(remarks.length / 105) + remarks.split(/\n/).length : 0;
+  K.ensure(50 + extra * 7);   // keep remarks and the signature together
+  K.writeBox('Remarks and plan', 3, remarks);
   K.signature([
     { label: 'Interpreted and validated by (name and signature)', value: validator, sub: clinic },
-    { label: 'PRC license no.' },
+    { label: 'PRC license no.', value: prc },
     { label: 'Date', value: dateStr }
   ]);
   K.y += 4;
@@ -4338,7 +4376,7 @@ var FIELD_PATTERNS = [
   { key:'hdl',           rx:/\bhdl[\s\-]?c?\b/i,                        siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
   { key:'tg',            rx:/\b(?:triglycerides?\b|tg\b|triacylglycerol|triacylglyceride)\b/i,         siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
   { key:'fbs',           rx:/\b(?:fasting\s+(?:blood\s+)?(?:glucose|sugar)|fbs\b|fbg\b|plasma\s+glucose|(?:blood\s+)?glucose(?!\s+toleran))\b/i, siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
-  { key:'hba1c',         rx:/\b(?:hba[1il]c|glycated\s+h[ae]moglobin|glycosylated\s+h[ae]moglobin|a1c\b)/i, siU:/mmol\/mol/, cvU:/%/ },
+  { key:'hba1c',         rx:/\b(?:hba[1il]{1,2}c|glycated\s+h[ae]moglobin|glycosylated\s+h[ae]moglobin|a1c\b)/i, siU:/mmol\/mol/, cvU:/%/ },
   { key:'fasting_insulin',rx:/\b(?:fasting\s+insulin|serum\s+insulin)\b/i },
   { key:'calcium',       rx:/\b(?:(?:serum\s+)?calcium(?!\s+x))\b/i,   siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
   { key:'phosphorus',    rx:/\b(?:phosph(?:orus|ate)\b|po4\b|inorganic\s+phosphate)\b/i,                siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
@@ -4815,6 +4853,7 @@ function setPDFMode(mode) {
   ur.style.display = mode === 'merge'   ? 'block' : 'none';
   cp.style.display = mode === 'compare' ? ''      : 'none';
   if (mode === 'compare') renderCompareTable(_pdfSessions);
+  else _lirPlaceSign();
 }
 
 function _fmtDate(iso) {
@@ -4950,7 +4989,10 @@ function renderCompareTable(sessions) {
   });
 
   html += '</tbody></table></div></div>';
-  document.getElementById('comparePanel').innerHTML = html;
+  var cpEl = document.getElementById('comparePanel'), sgEl = document.getElementById('lir-sign');
+  if (sgEl && cpEl.contains(sgEl)) { var ap = document.querySelector('.tab-panel.active .pdf-bar'); if (ap) ap.parentNode.insertBefore(sgEl, ap); }
+  cpEl.innerHTML = html;
+  _lirPlaceSign();
 }
 
 /* ── Multi-PDF engine ────────────────────────────────────────────── */
@@ -5350,6 +5392,40 @@ function _ocrPage(getWorker, canvas, label) {
     return nextTurn();
   });
 }
+/* Colored results (Dec 11 2026): many labs print flagged values in blue (low) or red (high), e.g.
+   "▼ 94" for hemoglobin on the Singapore Diagnostics CBC. In a small chat-app image those thin colored
+   digits fade when text recognition turns the page gray, and the value is lost or misread. When the page
+   has colored ink, it is read a second time with every pixel set to its darkest channel (blue and red
+   ink turn black, white paper stays white), and the reading that finds more values is kept. */
+function _hasColorInk(cv) {
+  try {
+    var g = cv.getContext('2d'), W = cv.width, H = cv.height, step = Math.max(1, Math.floor(Math.sqrt(W * H / 250000)));
+    var d = g.getImageData(0, 0, W, H).data, hit = 0, tot = 0;
+    for (var y = 0; y < H; y += step) for (var x = 0; x < W; x += step) {
+      var i = (y * W + x) * 4, r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+      tot++; if (mx - mn > 90 && mn < 110) hit++;
+    }
+    return hit / tot > 0.0004;
+  } catch (e) { return false; }
+}
+function _inkCanvas(cv) {
+  var c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+  var g = c.getContext('2d'); g.drawImage(cv, 0, 0);
+  var im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+  for (var i = 0; i < d.length; i += 4) { var m = Math.min(d[i], d[i + 1], d[i + 2]); d[i] = d[i + 1] = d[i + 2] = m; }
+  g.putImageData(im, 0, 0);
+  return c;
+}
+function _ocrPageInk(getWorker, canvas, label) {
+  return _ocrPage(getWorker, canvas, label).then(function(best) {
+    if (!_hasColorInk(canvas)) return best;
+    var ic = _inkCanvas(canvas);
+    return _ocrPage(getWorker, ic, label + ' (colored results)').then(function(r) {
+      ic.width = ic.height = 0;
+      return (r.n > best.n || (r.n === best.n && r.conf > best.conf)) ? r : best;
+    }, function(){ ic.width = ic.height = 0; return best; });
+  });
+}
 function _textOf(pages) {
   var s = new String(pages.slice(0, 6).map(function(p){ return p.text; }).join('\n'));
   s.rows = [];
@@ -5380,7 +5456,7 @@ function _readPDFText(arrayBuffer, getWorker) {
           var vp = pg.getViewport({ scale: Math.min(3, 2400 / Math.max(vp1.width, vp1.height)) });
           var cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
           return pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise
-            .then(function(){ return _ocrPage(getWorker, cv, 'page ' + i + ' of ' + n); })
+            .then(function(){ return _ocrPageInk(getWorker, cv, 'page ' + i + ' of ' + n); })
             .then(function(r){ cv.width = cv.height = 0; r.ocr = true; pages.push(r); });
         }).then(function(){ pg.cleanup(); });
       }).then(step);
@@ -5390,7 +5466,7 @@ function _readPDFText(arrayBuffer, getWorker) {
 }
 function _readImageText(file, getWorker) {
   return _ocrCanvasFromImage(file).then(function(cv) {
-    return _ocrPage(getWorker, cv, 'photo').then(function(r){ cv.width = cv.height = 0; r.ocr = true; return _textOf([r]); });
+    return _ocrPageInk(getWorker, cv, 'photo').then(function(r){ cv.width = cv.height = 0; r.ocr = true; return _textOf([r]); });
   });
 }
 function _isPDFFile(f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''); }
@@ -5468,7 +5544,8 @@ function _rowNorm(key, v, u) {
     case 'vitd':       if (/nmol/i.test(u)) v /= 2.496; break;
     case 'hba1c':      if (/mmol\/\s*mol/i.test(u) || v > 20) v = v / 10.929 + 2.15; break;
     case 'platelets':  if (v > 2500) v /= 1000; break;
-    case 'wbc':        if (v > 300) v /= 1000; break;
+    case 'wbc':        if (v > 300) v /= (/^\s*[x×*]?\s*10\s*\W{0,2}\s*9\b/.test(u) ? 100 : 1000); break;   /* "742 x10^9/L" lost its point (7.42); "7420 /µL" is cells */
+    case 'ipth':       if (/pmol/i.test(u)) v *= 9.43; break;
   }
   return v;
 }
@@ -5479,6 +5556,9 @@ function _rowFmt(v) {
 /* Numeric result tokens after the label, with the text that follows each (its unit). */
 function _rowTokens(s) {
   s = s.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/\s*\|\s*/g, '  ');
+  /* Low/high flag arrows printed before a result (▼ 94, ▲ 17.0) come out of text recognition as
+     "v 94", "v9", "¥ 0.30" or "A170": drop the arrow so the number is read. */
+  s = s.replace(/(^|[\s:])(?:[▲▼¥]|[vV](?![a-zA-Z])|A(?=\d{2}))\s?(?=\d)/g, '$1');
   var out = [], rx = /(^|[\s:=|(])([<>≤≥]=?\s*)?(\d+(?:\.\d+)?)(?=$|[\s%a-zA-Zµ\/x×*^)|,])/g, m;
   while ((m = rx.exec(s)) !== null) {
     var end = m.index + m[0].length, after = s.substring(end, end + 16);
@@ -5955,7 +6035,7 @@ function handlePDFDrop(event) {
     <div class="step-num">5</div>
     <div class="step-body">
       <strong><span class="lang-en">Download PDF from any panel</span><span class="lang-tl" style="display:none;">I-download ang PDF mula sa anumang panel</span><span class="lang-ceb" style="display:none;">I-download ang PDF gikan sa bisan unsang panel</span><span class="lang-kap" style="display:none;">I-download ing PDF gikan king ninu mang panel</span></strong>
-      <span><span class="lang-en">The <strong>Download PDF Report</strong> button at the bottom of each panel generates a complete report combining all panels where you have values — not just the current tab. The PDF is a clinical document: a patient box with the lab date, one numbered table per panel with a status for every value, the calculated values, a remarks box and a signature line for the validating physician (name, PRC license number and date), with page numbers on every page. Bring it with your original laboratory report.</span><span class="lang-tl" style="display:none;">Ang PDF button sa bawat panel ay gumagawa ng kumpletong ulat na pinagsasama ang lahat ng panel.</span><span class="lang-ceb" style="display:none;">Ang PDF button sa matag panel nagbuhat og kompleto nga report nga nagsama sa tanan nga panel.</span><span class="lang-kap" style="display:none;">Ing PDF button king balang panel nagbuang kompletong ulat a nagsama king amin nang panel.</span></span>
+      <span><span class="lang-en">The <strong>Download PDF Report</strong> button at the bottom of each panel generates a complete report combining all panels where you have values — not just the current tab. The PDF is a clinical document: a patient box with the lab date, one numbered table per panel with a status for every value, the calculated values, the remarks and plan, and a signature block for the validating physician (name, PRC license number and date), with page numbers on every page. Fill in the name, PRC license number, clinic and remarks in the <strong>Before you download the PDF</strong> box just above the Download button; the signature line stays blank for a hand signature. Bring it with your original laboratory report.</span><span class="lang-tl" style="display:none;">Ang PDF button sa bawat panel ay gumagawa ng kumpletong ulat na pinagsasama ang lahat ng panel.</span><span class="lang-ceb" style="display:none;">Ang PDF button sa matag panel nagbuhat og kompleto nga report nga nagsama sa tanan nga panel.</span><span class="lang-kap" style="display:none;">Ing PDF button king balang panel nagbuang kompletong ulat a nagsama king amin nang panel.</span></span>
     </div>
   </div>
   <div class="how-to-step">
