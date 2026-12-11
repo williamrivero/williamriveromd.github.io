@@ -28,6 +28,7 @@
     if (!hero) return;
     const visual = hero.querySelector(visualSelector);
     hero.classList.add('rcm-fx-hero');
+    if (typeof getComputedStyle === 'function' && getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
     const rays = document.createElement('div');
     rays.className = 'rcm-fx-rays'; rays.setAttribute('aria-hidden', 'true');
     hero.prepend(rays);
@@ -39,6 +40,9 @@
     let blend = 0, width = 1, height = 1, particles = [], sampled = false, source = null;
     const canvas = document.createElement('canvas');
     canvas.className = 'rcm-fx-particles'; canvas.setAttribute('aria-hidden', 'true');
+    // Out of the page flow even before rcm-hero-effects.css arrives: an in-flow canvas sized from its container
+    // grows that container, which resizes the canvas again (unbounded loop; froze /updates, Dec 11 2026).
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
     const ctx = canvas.getContext('2d');
     const sprites = new Map();
     function softParticle(color) {
@@ -58,6 +62,7 @@
     // The Finder's central halftone wave, shared by every landing hero.
     const matrix = document.createElement('canvas');
     matrix.className = 'rcm-fx-matrix'; matrix.setAttribute('aria-hidden', 'true');
+    matrix.style.cssText = 'position:absolute;top:0;left:0;height:100%;pointer-events:none;z-index:-1';
     const ink = matrix.getContext('2d');
     if (ink) hero.prepend(matrix);
     // Perf (Dec 10 2026): the canvas covers only the dot band (not the whole hero) at 1x, draws at most

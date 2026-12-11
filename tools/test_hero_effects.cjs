@@ -10,7 +10,7 @@ function run({reduced=false,shade='',sample=true}={}) {
  const hero=new El(),visual=new El(),img=new El(); img.complete=true;img.naturalWidth=1200;img.currentSrc='/images/editorial.webp';
  hero.querySelector=()=>visual;visual.querySelector=()=>sample?img:null;
  const html=new El();html.dataset.shade=shade;
- const doc={head:new El(),documentElement:html,hidden:false,events:{},querySelector:s=>s==='.gl-hero'?hero:null,createElement:()=>new El(),addEventListener(k,f){this.events[k]=f}};
+ const doc={head:new El(),documentElement:html,hidden:false,readyState:'complete',events:{},querySelector:s=>s==='.gl-hero'?hero:null,createElement:()=>new El(),addEventListener(k,f){this.events[k]=f}};
  const context={document:doc,window:{addEventListener(){}},navigator:{connection:{}},devicePixelRatio:3,matchMedia(q){return media[q]={matches:q.includes('reduced')?reduced:true,addEventListener(k,f){this.change=f}}},requestAnimationFrame:f=>{raf.set(++id,f);return id},cancelAnimationFrame:i=>raf.delete(i),ResizeObserver:class{constructor(f){this.f=f}observe(){this.f()}},MutationObserver:class{constructor(f){observers.push(f)}observe(){}},IntersectionObserver:class{constructor(f){this.f=f}observe(){this.f([{isIntersecting:true}])}},Math};
  vm.runInNewContext(fs.readFileSync('assets/rcm-hero-effects.js','utf8'),context);
  const button=hero.children.find(e=>e.className==='rcm-fx-toggle');
