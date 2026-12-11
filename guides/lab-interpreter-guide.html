@@ -4350,7 +4350,7 @@ var FIELD_PATTERNS = [
   { key:'bun_pre',       rx:/\bpre[\s\-]*(?:hd[\s\-]*|dialysis[\s\-]*)?(?:blood[\s\-]*)?(?:bun\b|urea(?:\s+nitrogen)?)\b|\b(?:bun|urea(?:\s+nitrogen)?)\s*[\(\[]\s*pre\b/i, siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
   { key:'bun_post',      rx:/\bpost[\s\-]*(?:hd[\s\-]*|dialysis[\s\-]*)?(?:blood[\s\-]*)?(?:bun\b|urea(?:\s+nitrogen)?)\b|\b(?:bun|urea(?:\s+nitrogen)?)\s*[\(\[]\s*post\b/i, siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
   { key:'bun',           rx:/\b(?:bun\b|urea\s+nitrogen|blood\s+urea\s+nitrogen|urea(?:\s*,?\s*serum)?)\b/i, siU:/mmol\/[Ll]/, cvU:/mg\/d[Ll]/ },
-  { key:'uacr',          rx:/\b(?:uacr|albumin[\s\/\-]+creatinine(?:\s+ratio)?|microalbumin\/creatinine|acr\b)/i, cvU:/mg\/g/ },
+  { key:'uacr',          rx:/\b(?:uacr|albumin[\s\/\-]+creatinine(?:\s+ratio)?|micro\s*albumin\s*\/\s*crea(?:t(?:inine)?)?\b\.?(?:\s*ratio)?|acr\b)/i, cvU:/mg\/g/ },
   { key:'upcr',          rx:/\b(?:upcr|protein[\s\/\-]+creatinine(?:\s+ratio)?|pcr\b)/i },
   { key:'hgb',           rx:/\b(?:h[ae]moglobin|hgb\b)/i,                               cvU:/g\/d[Ll]/ },
   { key:'hct',           rx:/\b(?:h[ae]matocrit|hct\b|pcv\b)/i },
@@ -4819,10 +4819,33 @@ function applyExtractedFields(parsed) {
   html += '<p class="upload-notice" style="margin-top:6px;">⚠️ Always verify extracted values against your original report before interpreting results. Formatting variations between labs may occasionally cause extraction errors.</p>';
   if (_lastOCR) html += '<p class="upload-notice" style="margin-top:4px;font-weight:600;">🔎 Some values were read from a scan or photo by text recognition. Misread digits are possible: check every value, especially decimals, before relying on the interpretation.</p>';
 
+  var cumN = _cumDates();
+  if (cumN.length >= 2) html = _cumNoticeHTML(cumN, true) + html;
+
   var resultsEl = document.getElementById('uploadResults');
   resultsEl.innerHTML = html;
   resultsEl.style.display = 'block';
   document.getElementById('uploadStatus').style.display = 'none';
+  /* A cumulative report already holds a trend: open the Lab Flow Sheet straight away. */
+  if (cumN.length >= 2 && _pdfSessions.length >= 2) setPDFMode('compare');
+}
+/* Dates found in cumulative (trend) pages, newest last. */
+function _cumDates() {
+  var d = [];
+  _cumFound.forEach(function(c){ c.sets.forEach(function(st){ if (d.indexOf(st.date) < 0) d.push(st.date); }); });
+  return d.sort();
+}
+function _cumNoticeHTML(dates, single) {
+  var files = _cumFound.map(function(c){ return c.fileName; });
+  var where = _cumFound.length === 1 && _cumFound[0].pages < _cumFound[0].total
+    ? 'The last ' + (_cumFound[0].pages === 1 ? 'page of this report holds' : _cumFound[0].pages + ' pages of this report hold')
+    : (files.length > 1 ? 'These reports hold' : 'This report holds');
+  var latest = dates[dates.length - 1];
+  return '<div class="ld-confirm ld-done lir-cum-note" role="note"><span>📈 ' + where + ' <strong>cumulative results</strong> for ' + dates.length +
+    ' dates (' + dates.map(_fmtDate).join(', ') + '). ' +
+    (single ? 'The single-date interpretation below uses the latest, <strong>' + _fmtDate(latest) + '</strong>; <button type="button" class="ld-btn" onclick="setPDFMode(\'compare\')">Open the Lab Flow Sheet</button>'
+            : 'The Lab Flow Sheet below was built from them, one column per date. The interpretation tabs use the latest date, <strong>' + _fmtDate(latest) + '</strong>. Check each column against the printed report.') +
+    '</span></div>';
 }
 
 function showUploadStatus(type, msg) {
@@ -4931,6 +4954,8 @@ function renderCompareTable(sessions) {
   html += '<div class="compare-action-bar">' +
     '<button class="compare-back-btn" onclick="setPDFMode(\'merge\')">← Back to single-date view</button>' +
     '</div>';
+  var cumD = _cumDates();
+  if (cumD.length >= 2) html += _cumNoticeHTML(cumD, false);
 
   html += '<div class="compare-dl-bar">' +
     '<button class="compare-dl-btn pdf-btn" onclick="exportSinglePDF(this)">' + dlSvg + ' Download Single-Date Report</button>' +
@@ -4945,9 +4970,8 @@ function renderCompareTable(sessions) {
   html += '<div class="compare-scroll"><table class="compare-table"><thead><tr><th>Lab Test</th>';
   sorted.forEach(function(g, i) {
     var hdr = _fmtDate(g.date) || ('Visit ' + (i + 1));
-    var fileLabel = g.fileNames.length > 1
-      ? g.fileNames.length + ' PDFs merged'
-      : g.fileNames[0];
+    var fn = g.fileNames.filter(function(v, k, a){ return a.indexOf(v) === k; });
+    var fileLabel = fn.length > 1 ? fn.length + ' PDFs merged' : fn[0];
     html += '<th>' + hdr + '<div class="compare-fname">' + fileLabel + '</div></th>';
   });
   html += '<th style="text-align:center;">Trend</th></tr></thead><tbody>';
@@ -4999,6 +5023,7 @@ function renderCompareTable(sessions) {
 var _lastPDFFiles = [];
 var _pdfSessions  = [];  // [{fileName, fields, unitSys, name, date, sex, age}] one per PDF
 var _pdfMode      = 'merge'; // 'merge' | 'compare'
+var _cumFound     = [];      // files whose cumulative (trend) pages were read: [{fileName, sets, pages, total}]
 
 function openPDF(idx) {
   var f = _lastPDFFiles[idx];
@@ -5431,6 +5456,108 @@ function _textOf(pages) {
   s.rows = [];
   pages.forEach(function(p, pi){ p.rows.forEach(function(r){ r.page = pi; s.rows.push(r); }); });
   s.ocr = pages.some(function(p){ return p.ocr; });
+  s.pageTexts = pages.map(function(p){ return p.text; });
+  return s;
+}
+/* ── Cumulative (trend) reports (Dec 11 2026) ─────────────────────────
+   Many labs add a "cumulative results" section: one row per test with a column for each past
+   date ("12-09-2026 | 09-30-2026 | 07-15-2026"). Read row by row, those pages mixed every date
+   into one set. _cumSplit finds such pages from their layout (a header row of two or more
+   different dates, with results lined up under them on the rows below), keeps them out of the
+   single-date reading and returns one dated set of results per column, so the Lab Flow Sheet can
+   be built from a single file. Nothing here depends on one laboratory's wording. */
+var _CUM_DATE = new RegExp('^\\s*(' + _LD_TOKEN + ')(?:\\s+\\d{1,2}:\\d{2}(?::\\d{2})?\\s*(?:[AaPp]\\.?[Mm]\\.?)?)?\\s*$');
+var _CUM_NOT_HEAD = /request|receiv|collect|releas|report|birth|dob|print|admi|discharg|order|valid|verif|issued|registr|expir/i;
+function _cumHeader(rows) {
+  /* The first row (top down) holding 2+ cells that are only a date, with 2+ different dates. */
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i], dc = [], other = [];
+    r.cells.forEach(function(c){ var m = _CUM_DATE.exec(c.s); if (m) dc.push({ x: c.x, x2: c.x2, raw: m[1] }); else other.push(c.s); });
+    if (dc.length < 2) continue;
+    var distinct = dc.map(function(d){ return d.raw; }).filter(function(v, k, a){ return a.indexOf(v) === k; });
+    if (distinct.length < 2 || _CUM_NOT_HEAD.test(other.join(' '))) continue;
+    if (other.some(function(t){ return /\d/.test(t) && !/^[\s\d:.\-\/]*(?:[AaPp]\.?[Mm]\.?)?$/.test(t); })) continue;
+    return { i: i, y: r.y, cols: dc };
+  }
+  return null;
+}
+function _cumColOf(c, cols, gap) {
+  var cx = (c.x + c.x2) / 2, best = -1, bd = 1e9;
+  cols.forEach(function(col, k){
+    /* Results sit left-, center- or right-aligned under their date. */
+    var d = Math.min(Math.abs(c.x - col.x), Math.abs(cx - (col.x + col.x2) / 2), Math.abs(c.x2 - col.x2));
+    if (d < bd) { bd = d; best = k; }
+  });
+  return bd <= gap * 0.6 ? best : -1;
+}
+function _cumUnitCell(s) {
+  return s.length <= 24 && /[a-zµμ%]/i.test(s) && !/\d\s*[-–~]\s*\d/.test(s) && /^[\s\w%µμ\/^.*×,()\-]+$/.test(s) &&
+    (/[\/%^]|^(?:[mnpuµμ]?(?:g|mol|l|eq|iu|u)|fl|pg|sec|s|ratio)\b/i.test(s.trim()));
+}
+function _cumSplit(text, order) {
+  if (!text || !text.rows || !text.rows.length) return null;
+  var byPage = {};
+  text.rows.forEach(function(r){ (byPage[r.page] = byPage[r.page] || []).push(r); });
+  var pages = [], dates = [], synth = {}, aligned = 0;
+  Object.keys(byPage).forEach(function(pk){
+    var rows = byPage[pk], h = _cumHeader(rows);
+    if (!h) return;
+    var cols = h.cols, gap = cols.length > 1 ? (cols[cols.length - 1].x - cols[0].x) / (cols.length - 1) : 60;
+    var edge = cols[0].x - gap * 0.4, local = 0, out = [];
+    rows.slice(h.i + 1).forEach(function(r){
+      var left = [], perCol = {}, right = [];
+      r.cells.forEach(function(c){
+        if (c.x2 <= edge) { left.push(c); return; }
+        var k = _cumColOf(c, cols, gap);
+        if (k < 0) { right.push(c); return; }
+        /* Keep the numeric cell when a flag (H, L, *) shares the column. */
+        if (!perCol[k] || (/\d/.test(c.s) && !/\d/.test(perCol[k].s))) perCol[k] = c;
+      });
+      var withNum = Object.keys(perCol).filter(function(k){ return /^\s*[<>]?\s*\d/.test(perCol[k].s); });
+      if (left.length && withNum.length >= 1) local++;
+      if (left.length && withNum.length >= 2) aligned++;
+      out.push({ r: r, left: left, perCol: perCol, right: right });
+    });
+    if (local < 3) return;
+    pages.push(+pk);
+    cols.forEach(function(col, k){
+      var key = col.raw;
+      if (!synth[key]) { synth[key] = []; dates.push(key); }
+      out.forEach(function(o){
+        var label = o.left.length ? o.left[0] : null, unit = [], extra = [];
+        o.left.slice(1).forEach(function(c){ (_cumUnitCell(c.s) ? unit : extra).push(c); });
+        var cells = [];
+        if (label) cells.push(label);
+        var v = o.perCol[k];
+        if (v) cells.push({ x: v.x, x2: v.x2, s: v.s.replace(/\s*\b[HLhl]{1,2}\b\s*$|\s*[*]+\s*$/, '') + (unit.length ? ' ' + unit.map(function(c){ return c.s; }).join(' ') : '') });
+        extra.concat(o.right).forEach(function(c){ cells.push(c); });
+        if (!cells.length) return;
+        synth[key].push({ y: o.r.y, page: o.r.page, ocr: o.r.ocr, cells: cells, text: cells.map(function(c){ return c.s; }).join(' | ') });
+      });
+    });
+  });
+  if (!pages.length || dates.length < 2 || aligned < 3) return null;
+  /* Settle day-month order from the column dates themselves, else from the report, else month first. */
+  var md = 0, dm = 0;
+  dates.forEach(function(d){ var p = _ldParse(d, null); if (p && p.numeric) { if (p.numeric[0] > 12 && p.numeric[1] <= 12) dm++; else if (p.numeric[1] > 12 && p.numeric[0] <= 12) md++; } });
+  var ord = dm && !md ? 'dm' : md && !dm ? 'md' : (order || _ldDocOrder(String(text)) || 'md');
+  var guessed = !(dm || md) && !order;
+  var sets = [];
+  dates.forEach(function(raw){
+    var p = _ldParse(raw, ord), f = parseLabRows(synth[raw]);
+    if (!p || !Object.keys(f).length) return;
+    sets.push({ date: p.iso, dateAlt: guessed && p.alt ? p.alt : null, dateRaw: raw, dateGuessed: guessed && !!p.alt, fields: f });
+  });
+  if (sets.length < 2) return null;
+  sets.sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  return { pages: pages, sets: sets };
+}
+/* The same text without the cumulative pages, for the single-date reading. */
+function _cumWithout(text, pages) {
+  var keep = (text.pageTexts || []).filter(function(t, i){ return pages.indexOf(i) < 0; });
+  var s = new String(keep.slice(0, 6).join('\n'));
+  s.rows = text.rows.filter(function(r){ return pages.indexOf(r.page) < 0; });
+  s.ocr = text.ocr; s.pageTexts = keep;
   return s;
 }
 function _readPDFText(arrayBuffer, getWorker) {
@@ -5503,7 +5630,7 @@ function _buildRows(items) {
 /* ── Row-based lab reader (Nov 22 2026) ─────────────────────────────
    Every value is read from the row that carries its test name, converted to the
    tool's Conventional units, and rejected when it is not physiologically plausible. */
-var _ROW_OK_PREFIX = /^[\s|*•·\-–.)(\d]*(?:(?:serum|plasma|blood|whole|total|inorganic|t\.|s\.|direct|fasting|random|calculated|estimated|ionized|ionised|automated)\s*[,.]?\s*)*$/i;
+var _ROW_OK_PREFIX = /^[\s|*•·\-–.)(\d]*(?:(?:serum|plasma|blood|whole|total|inorganic|t\.|s\.|direct|fasting|random|calculated|estimated|ionized|ionised|automated|t?c[o0]2\s*\/)\s*[,.]?\s*)*$/i;
 var _ROW_EXCLUDE = /\burine\b|\burinary\b|24[\s-]*h|\bratio\b|clearance|corrected|corpuscular|non[\s-]*hdl|vldl|\/\s*hdl|globulin|\bmch\b|\bmchc\b|\bmicro\s*albumin|\bindex\b/i;
 var _ROW_ALIAS = {
   rbc: /\b(?:red\s+(?:blood\s+)?cells?|erythrocytes?)(?:\s+count)?\b/i,
@@ -5546,6 +5673,8 @@ function _rowNorm(key, v, u) {
     case 'platelets':  if (v > 2500) v /= 1000; break;
     case 'wbc':        if (v > 300) v /= (/^\s*[x×*]?\s*10\s*\W{0,2}\s*9\b/.test(u) ? 100 : 1000); break;   /* "742 x10^9/L" lost its point (7.42); "7420 /µL" is cells */
     case 'ipth':       if (/pmol/i.test(u)) v *= 9.43; break;
+    case 'uacr':       if (/mg\s*\/\s*mmol/i.test(u)) v *= 8.84; break;   /* mg/mmol -> mg/g */
+    case 'upcr':       if (/mg\s*\/\s*mmol/i.test(u)) v *= 0.00884; else if (/mg\s*\/\s*g/i.test(u)) v /= 1000; break;   /* -> g/g */
   }
   return v;
 }
@@ -5729,7 +5858,7 @@ function parseLabRows(rows) {
     if (r.page !== lastPage) { urineSec = false; lastPage = r.page; }
     /* Some labs print an item code before each test ("028000602 | Potassium (K) | 3.9"). */
     var text = r.text.replace(/^[\s|"'“”‘’(\[]*\d{6,}[)\]"'”’]*\s*(?:\|\s*)?/, '');
-    text = text.replace(/^[\s"'“”‘’`+*•·\-–—=~]+(?=[A-Za-z])/, '');
+    text = text.replace(/^[\s"'“”‘’`+*•·\-–—=~^]+(?=[A-Za-z])/, '');
     if (/urinalysis|clinical\s+microscopy|routine\s+urine|urine\s+(?:exam|analysis|microscopy)|microscopic\s+exam/i.test(text)) urineSec = true;
     else if (/^(?:[|\s]*)(?:hematology|clinical\s+chemistry|blood\s+chemistry|chemistry|serology|immunology|lipid\s+profile|complete\s+blood\s+count)\b/i.test(text)) urineSec = false;
     var cut = _rowLabelSplit(text);
@@ -5899,6 +6028,7 @@ function handlePDFFiles(files) {
   showUploadStatus('loading', SPIN + (total > 1 ? 'Loading ' + total + ' files…' : 'Loading the reader…'));
 
   _pdfSessions = [];
+  _cumFound = [];
   _lastOCR = false;
   var needPDF = files.some(_isPDFFile);
   (needPDF ? _ensurePDFJS : function(cb){ cb(); })(function() {
@@ -5933,7 +6063,37 @@ function handlePDFFiles(files) {
         : _readImageText(f, getWorker);
       read.then(function(text) {
         if (text.ocr) _lastOCR = true;
-        var parsed = parseLabText(text);
+        /* Cumulative (trend) pages: one dated set per column, kept out of the single-date reading. */
+        var cum = _cumSplit(text), parsed;
+        if (cum && cum.pages.length < (text.pageTexts || []).length) {
+          parsed = parseLabText(_cumWithout(text, cum.pages));
+          if (!Object.keys(parsed.fields).length && !parsed.notLab) parsed = null;
+        }
+        if (cum && !parsed) {
+          /* A cumulative report alone: its latest date is the report to interpret. */
+          var newest = cum.sets[cum.sets.length - 1];
+          parsed = parseLabText(text);
+          parsed.fields = Object.assign({}, newest.fields);
+          parsed.date = newest.date; parsed.dateAlt = null; parsed.dateRaw = newest.dateRaw; parsed.dateGuessed = newest.dateGuessed; parsed.dateAlt = newest.dateAlt;
+        }
+        if (!cum) parsed = parseLabText(text);
+        if (cum) {
+          /* A date that reads both ways ("03/11/2026") is settled by the cumulative columns, which
+             show the report's own day-month order. */
+          if (parsed.dateAlt && cum.sets.some(function(st){ return st.date === parsed.dateAlt; }) &&
+              !cum.sets.some(function(st){ return st.date === parsed.date; })) {
+            parsed.date = parsed.dateAlt; parsed.dateAlt = null; parsed.dateGuessed = false;
+          } else if (parsed.dateAlt && cum.sets.some(function(st){ return st.date === parsed.date; })) parsed.dateAlt = null;
+          /* The single-date pages are usually the latest column: fill what they lack from it. */
+          var same = cum.sets.filter(function(st){ return st.date === parsed.date; })[0];
+          if (same) Object.keys(same.fields).forEach(function(k){ if (parsed.fields[k] == null) parsed.fields[k] = same.fields[k]; });
+          _cumFound.push({ fileName: f.name, sets: cum.sets, pages: cum.pages.length, total: (text.pageTexts || []).length });
+          cum.sets.forEach(function(st){
+            if (st === same) return;
+            _pdfSessions.push({ fileName: f.name + ' (cumulative)', fields: st.fields, unitSys: 'Conventional (US)', name: parsed.name,
+              date: st.date, dateAlt: st.dateAlt, dateRaw: st.dateRaw, dateGuessed: st.dateGuessed, sex: parsed.sex, age: parsed.age, cumulative: true });
+          });
+        }
         /* Store individual session for compare mode */
         _pdfSessions.push({
           fileName: f.name,
