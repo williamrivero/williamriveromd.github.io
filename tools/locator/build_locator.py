@@ -173,6 +173,8 @@ def plan_trip_html(checklist_html=""):
     return src.strip()
 
 def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None, hazards_js=None, views_js=None, boundaries_js=None):
+    from paper_flight import markup as flight_markup
+    flight_js, _ = fingerprint(ASSETS / "locator-flight.js", "--check" in sys.argv)
     zm = meta.get("z")
     attribution = ('Clinics: <a href="' + SOURCE_URL + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(meta["as_of"]) + ") · "
                    + ('Z Benefits: <a href="' + zm["source"] + '" target="_blank" rel="noopener">PhilHealth</a> (' + fmt_day(zm["as_of"]) + ") · " if zm else "")
@@ -335,7 +337,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
         for side, target, label in [("l", "centers", "Centers"), ("r", "details", "Filters")])
     years = sorted({"2026", "2027", "2028"})
     app = f"""<main class="lc-main" id="lc">
-<section class="lc-page-hero"><div class="lc-ph-fx" aria-hidden="true"><span class="lc-ph-atm"></span><span class="lc-ph-grid"></span><span class="lc-ph-guides"><i></i><i></i><i></i></span></div><div class="lc-ph-copy"><a class="lc-ph-eyebrow" href="/kidney-care/">Find Kidney Care · Across the Philippines</a><h1>Choose your <em>next step.</em></h1><div class="lc-ph-line" aria-hidden="true"></div><p>Find services, explore locations, and connect with care teams.</p></div><aside class="lc-ph-xpl" aria-label="How Kidney Care Finder works"><p class="lc-ph-k">Watch how it works</p>{xe.card("kidney-care", "kc-hero-explainer")}</aside></section>
+<section class="lc-page-hero"><div class="lc-ph-fx" aria-hidden="true"><span class="lc-ph-atm"></span><span class="lc-ph-grid"></span><span class="lc-ph-guides"><i></i><i></i><i></i></span></div><div class="lc-ph-copy"><a class="lc-ph-eyebrow" href="/kidney-care/">Find Kidney Care · Across the Philippines</a><h1>Choose your <em>next step.</em></h1><div class="lc-ph-line" aria-hidden="true"></div><p>Find services, explore locations, and connect with care teams.</p><button type="button" class="lc-trip-start" data-journey="travel">Plan a dialysis trip</button><p class="lc-trip-note">Find care near your stay. Confirm a dialysis session with the center before booking your trip.</p><aside class="lc-ph-xpl" aria-label="How Kidney Care Finder works"><p class="lc-ph-k">Watch how it works</p>{xe.card("kidney-care", "kc-hero-explainer")}</aside></div>{flight_markup()}</section>
 {pathways}
 <div class="lc-workspace"><script>(function(){{var h=document.querySelector(".site-header");if(h)document.documentElement.style.setProperty("--lc-header-height",h.getBoundingClientRect().height+"px");}})();</script>
 <div class="lc-protip" id="lc-protip" role="note"><p><span class="lc-protip-tag">Pro tip</span> Tap <button type="button" class="lc-protip-btn" data-protip-expand aria-label="Expand map now"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="M8 8 3 3m0 5V3h5M16 8l5-5m-5 0h5v5M8 16l-5 5m0-5v5h5M16 16l5 5m-5 0h5v-5"/></svg></button> <b>Expand map</b> at the top right of the map to lock the map on your screen, so moving the map never scrolls the page. Tap it again to go back.</p><button type="button" class="lc-protip-x" data-protip-close aria-label="Hide this tip">&times;</button></div><script>(function(){{var t=document.getElementById("lc-protip");try{{if(localStorage.getItem("lc-protip-expand")==="0")t.hidden=true;}}catch(e){{}}t.addEventListener("click",function(e){{if(e.target.closest("[data-protip-close]")){{t.hidden=true;try{{localStorage.setItem("lc-protip-expand","0");}}catch(x){{}}return;}}if(e.target.closest("[data-protip-expand]")){{var b=document.getElementById("lc-fullscreen");if(b)b.click();}}}});}})();</script>
@@ -470,6 +472,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
     tail = (f'<script type="application/json" id="lc-cfg">{cfg_json}</script>\n'
             f'<script src="/assets/{atlas_js}" defer></script>\n'
             f'<script src="/assets/{js}" defer></script>\n'
+            f'<script src="/assets/{flight_js}" defer></script>\n'
             f'<script src="/assets/{transport_js}" defer></script>\n'
             + (f'<script src="/assets/{places_js}" defer></script>\n' if places_js and "places" in cfg else '')
             + (f'<script src="/assets/{hazards_js}" defer></script>\n' if hazards_js else '')

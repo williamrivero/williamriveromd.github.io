@@ -1781,3 +1781,47 @@ html[data-theme~=dark] .lc-protip-x:hover,html[data-theme~=dark] .lc-protip-btn:
 #lc-app .lc-map-brand .lc-brand-mark{width:1.2em;height:1.2em;flex:none;color:#008C82}
 html[data-theme~="dark"] #lc-app .lc-map-brand .lc-brand-mark{color:#5fd0c4}
 html[data-shade="epaper"] #lc-app .lc-map-brand .lc-brand-mark{color:currentColor}
+
+/* Facility connections and dialysis travel preview. */
+.lc-page-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:40px;align-items:center}
+.lc-ph-copy{min-width:0}.lc-ph-copy .lc-ph-xpl{margin-top:28px;width:100%;max-width:400px}
+.lc-trip-start{margin-top:24px;border:1px solid #d5f5e9;background:#bde8d9;color:#103b3c;padding:13px 20px;border-radius:999px;font:700 16px/1.3 Arial,sans-serif;cursor:pointer}
+.lc-page-hero .lc-trip-note{font-size:14px;line-height:1.5;margin-top:12px;max-width:390px;color:#b7cbd0}
+.lc-flight{min-width:0;border:1px solid #9bd9d22e;border-radius:24px;background:#0a202b;box-shadow:0 24px 70px #0004;overflow:hidden;color:#eff8f6}
+.lc-flight-heading{display:flex;justify-content:space-between;gap:12px;padding:20px 22px 12px;font:700 12px/1.4 Arial,sans-serif;letter-spacing:.1em;color:#9fd9d0}
+.lc-flight-count{font-weight:400;letter-spacing:0;color:#c8d9db;white-space:nowrap}
+.lc-flight-filter{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px 16px;font-size:14px;color:#c8d9db}
+.lc-flight-filter select{width:63%;min-width:0;min-height:40px;background:#17343e;border:1px solid #99c9c54d;border-radius:9px;color:#eff8f6;font:14px Arial,sans-serif;padding:7px 10px}
+.lc-flight-scene{position:relative;height:290px;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#235051,#102d39 65%)}
+.lc-flight-scene>svg{width:100%;height:100%;display:block}.lc-flight-land{fill:#38716b;stroke:#8ab8a1;stroke-width:.7}.lc-flight-water{fill:#b4d0cb;font:10px Arial,sans-serif;letter-spacing:2px}
+.lc-flight-pins circle{fill:#a0e5d5;stroke:#163e45;stroke-width:2}.lc-flight-pins .is-current{fill:#f1d28b;r:6px}
+.lc-flight-route{fill:none;stroke:#efcd82;stroke-width:1.7;stroke-dasharray:4 5;opacity:.8}
+.lc-flight-person{filter:drop-shadow(0 5px 5px #0007)}.lc-flight-destination{fill:#f4d58c33;stroke:#f4d58c;stroke-width:1.5}
+.lc-flight [hidden]{display:none!important}
+.lc-flight-map{position:absolute;inset:0;opacity:0}.has-live-map .lc-flight-map{opacity:1}.has-live-map .lc-flight-scene>svg{visibility:hidden}
+.lc-flight-map-label{position:absolute;top:12px;left:14px;padding:6px 9px;border-radius:7px;background:#102b38e6;color:#e5f5ef;font-size:12px;display:none}.has-live-map .lc-flight-map-label{display:block}
+.lc-flight-credit{position:absolute;bottom:0;right:0;max-width:100%;padding:3px 6px;background:#ffffffdf;color:#19353e;font-size:10px;display:none}.has-live-map .lc-flight-credit{display:block}
+.lc-flight-map-person{width:42px;height:56px;pointer-events:none}.lc-flight-map-person svg{width:42px;height:56px;filter:drop-shadow(0 5px 5px #0005)}
+.lc-flight-card{padding:18px 22px 12px;min-height:225px}.lc-flight-card h2{font:700 20px/1.25 Arial,sans-serif;letter-spacing:-.4px;margin:6px 0 7px;color:#f1f7f5;min-height:50px}
+.lc-flight .lc-flight-service-name{color:#e8c985;font:700 12px/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.07em}
+.lc-flight .lc-flight-location{color:#a9c5c6;font-size:13px;line-height:1.5}
+.lc-flight-capability{margin:14px 0 12px;padding-top:12px;border-top:1px solid #91c8c32a}.lc-flight-capability strong{font:700 16px/1.3 Arial,sans-serif;color:#d3eee3}.lc-flight .lc-flight-capability p{font-size:14px;line-height:1.5;margin-top:5px;color:#b9ced2;min-height:63px}
+.lc-flight-open,.lc-flight-controls button{min-height:40px;padding:9px 13px;border:1px solid #9fd9d04a;border-radius:9px;background:#193b43;color:#e5f4ef;font:600 14px/1.3 Arial,sans-serif;cursor:pointer}
+.lc-flight-open{background:#decb92;color:#1c3434;border-color:#decb92}.lc-flight-controls{display:flex;gap:8px;padding:0 22px 12px}.lc-flight button:disabled{opacity:.5;cursor:default}
+.lc-flight button:focus-visible,.lc-flight select:focus-visible,.lc-trip-start:focus-visible{outline:3px solid #f3d389;outline-offset:3px}
+.lc-page-hero .lc-flight-note{padding:0 22px 18px;color:#9cb4bd;font-size:12px;line-height:1.5}
+@media(min-width:1100px){.lc-page-hero h1{font-size:clamp(38px,4vw,56px)}.lc-flight-scene{height:300px}}
+@media(max-width:800px){.lc-page-hero{grid-template-columns:1fr;gap:28px}.lc-flight{width:100%;max-width:560px;justify-self:center}.lc-ph-copy .lc-ph-xpl{max-width:440px}.lc-flight-card{min-height:0}.lc-flight-scene{height:270px}}
+@media(max-width:420px){.lc-flight-heading{font-size:10px;padding:16px 16px 12px}.lc-flight-filter{padding:0 16px 12px}.lc-flight-card{padding:16px}.lc-flight-controls{padding:0 16px 12px}.lc-flight-scene{height:240px}.lc-flight-card h2{font-size:19px}.lc-flight .lc-flight-capability p{min-height:84px}}
+html[data-shade=epaper] .lc-flight{background:#fff;color:#111;border-color:#777}html[data-shade=epaper] .lc-flight :is(p,h2,strong,label,span){color:#222!important}html[data-shade=epaper] .lc-flight-scene{filter:grayscale(1)}
+@media print{.lc-flight,.lc-trip-start,.lc-trip-note{display:none}}
+.lc-flight .lc-flight-map.maplibregl-map{position:absolute;inset:0;width:100%;height:100%}
+.lc-page-hero .lc-flight .lc-flight-note{font-size:12px!important;line-height:1.45!important}
+.lc-page-hero .lc-flight .lc-flight-location{font-size:13px!important;line-height:1.4!important}
+.lc-page-hero .lc-flight .lc-flight-capability p{font-size:14px!important;line-height:1.5!important}
+.lc-page-hero .lc-flight .lc-flight-service-name{font-size:12px!important;line-height:1.4!important}
+.lc-flight-card h2{min-height:0}.lc-flight-card{min-height:0}
+@media(min-width:801px){.lc-flight-scene{height:260px}}
+.lc-flight-cycle-label{display:flex;align-items:center;gap:8px;margin:0 22px 12px;font:14px/1.4 Arial,sans-serif;color:#c4ded7;cursor:pointer}.lc-flight-cycle-label input{width:18px;height:18px;accent-color:#bde8d9}
+.lc-flight-picker select{font-size:13px}.lc-flight-picker{padding-bottom:12px}
+.lc-tour-office{max-width:480px;width:calc(100% - 40px);box-sizing:border-box;border:1px solid #8fbab2;border-radius:20px;background:#102d38;color:#eef7f3;padding:26px;box-shadow:0 20px 80px #0007;font:16px/1.5 Arial,sans-serif}.lc-tour-office::backdrop{background:#03141dc9}.lc-tour-office h2{font-size:22px;line-height:1.3;margin:20px 0 14px;color:#edf8f0}.lc-tour-office button{min-height:42px;padding:8px 18px;border:1px solid #a7d3c8;border-radius:9px;color:#102d38;background:#bde8d9;cursor:pointer}.lc-tour-office a{color:#f1d28b}.lc-tour-office-date{font-size:13px;color:#b4cdcc}

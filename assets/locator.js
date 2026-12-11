@@ -1394,6 +1394,7 @@
       closeCard(true);
       idleJob("filtered-url", function() { if (!state.selected) { var url = new URL(location.href); url.searchParams.delete("c"); history.replaceState({}, "", url.pathname + url.search); } });
     }
+    window.dispatchEvent(new CustomEvent("rcm:locator-results"));
     var sameIds = renderedIds === state.results.map(function(c) { return c.id; }).join("|");
     if (opts && opts.viewportOnly && sameIds) { showStatus(); return; }
     function list() { if (!valid || valid()) renderList(note); }
@@ -2011,6 +2012,22 @@
     overlayCallbacks.forEach(function (fn) { fn(map); });
   }
   window.RCMLocator = { isServiceSelected: function(type) { return allowedTypes().indexOf(type) >= 0 && !!state[type]; }, financialAssistance: CFG.financialAssistance === true, map: function () { return map; }, setOverlayCredit: setOverlayCredit,
+    // The hero uses the same filtered results; it never moves the main map automatically.
+    tourFacilities: function() { return state.results.filter(function(c) { return located(c) && !c._pending; }).map(function(c) {
+      return {id:c.id, name:displayName(c), x:c.x, y:c.y, precise:isPrecise(c), location:[c.m,c.p].filter(Boolean).join(", "), service:services(c).map(function(t) { return TYPE_NAMES[t] || t; }).join(" · ")};
+    }); },
+    tourServices: function() { return allowedTypes().map(function(t) { return {id:t, name:TYPE_NAMES[t], selected:!!state[t]}; }); },
+    selectTourService: function(type) { if (allowedTypes().indexOf(type) >= 0) setTypes([type], true); },
+    openFeaturedFacility: async function(stop) {
+      await loadType(stop.kind, {lng:stop.x,lat:stop.y});
+      if(stop.kind === "assist-local") await loadNational();
+      await loadNeededRegions(stop.kind, {lng:stop.x,lat:stop.y});
+      var c = BYID[stop.id] || EVERY.find(function(row) { return row.id === stop.id || (services(row).indexOf(stop.kind)>=0 && Math.abs(row.x-stop.x)<.03 && Math.abs(row.y-stop.y)<.03 && (fold(row.n)===fold(stop.name) || fold(stop.name).indexOf(fold(row.n))===0)); });
+      if (!c) throw new Error("Facility listing unavailable");
+      state[stop.kind]=true; writeShow(); update(); openCard(c.id);
+      window.dispatchEvent(new CustomEvent("lc:details")); app.scrollIntoView({behavior:reduce ? "auto" : "smooth",block:"start"});
+    },
+    openTourFacility: function(id) { if (!state.results.some(function(c) { return c.id === id; })) return; openCard(id); window.dispatchEvent(new CustomEvent("lc:details")); app.scrollIntoView({behavior:reduce ? "auto" : "smooth", block:"start"}); },
     // Hospital context extension; independent of map availability.
     onCard: function (fn) { cardCallbacks.push(fn); if (state.selected && BYID[state.selected]) fn(BYID[state.selected]); },
     onLayers: function (fn) { overlayCallbacks.push(fn); if (map && mapReady) { fn(map); topLayers(); } },
