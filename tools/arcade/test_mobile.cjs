@@ -9,8 +9,8 @@
 // confirm on a real phone after changes.
 const {chromium}=require('playwright');
 const BASE=process.env.ARCADE_BASE||'http://127.0.0.1:8765/';
-const PAGES=['renal-arcade.html','kasama/','stone-run/','nephron-runner/','palengke-plate/','acid-base-escape/','nephron-crossing/','dry-weight-detective/'];
-const OWN=/\/(assets\/(renal-arcade|arcade-landing)\.css|(kasama|stone-run|nephron-runner|palengke-plate|acid-base-escape|nephron-crossing|dry-weight-detective)\/)/;
+const PAGES=[...(process.env.ARCADE_PATHS?process.env.ARCADE_PATHS.split(','): ['renal-arcade.html','kasama/','stone-run/','nephron-runner/','palengke-plate/','acid-base-escape/','nephron-crossing/','dry-weight-detective/','christmas-live/'])];
+const OWN=/\/(assets\/(renal-arcade|arcade-landing)\.css|(kasama|stone-run|nephron-runner|palengke-plate|acid-base-escape|nephron-crossing|dry-weight-detective|christmas-live)\/)/;
 const hex=c=>'#'+c.match(/\d+/g).slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('');
 const hardStop=setTimeout(()=>{console.log('FAIL: 120 s limit reached');process.exit(2);},120000);
 async function launch(){
@@ -64,5 +64,5 @@ async function launch(){
     }
   }finally{await browser.close();clearTimeout(hardStop);}
   if(fails){console.log(`FAIL: ${fails} page/viewport combinations`);process.exit(1);}
-  console.log(`PASS: mobile-native rules on the landing + 7 games at 390, 320 and 844x390 (landscape)`);
+  console.log(`PASS: mobile-native rules on ${PAGES.length} pages at 390, 320 and 844x390 (landscape)`);
 })();

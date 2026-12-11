@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b2526" />
+    <meta
+      name="description"
+      content="A Christmas quiz party for dialysis patients, care partners, and staff. Join on your phone, learn together, and celebrate on the live scoreboard."
+    />
+    <link rel="canonical" href="https://renalcarematters.com/christmas-live/" />
+    <title>Christmas Live! · Renal Arcade</title>
+    <link rel="icon" href="/brand/favicon.svg" />
+    <link rel="stylesheet" href="style.css?v=christmas-1" />
+    <script
+      src="/assets/vendor/qrcode-generator.js?v=christmas-1"
+      defer
+    ></script>
+    <script src="app.js?v=christmas-1" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to game</a>
+    <header>
+      <a class="brand" href="/renal-arcade"
+        ><img
+          src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg"
+          width="180"
+          height="40"
+          alt="Renal Care Matters"
+        /><span>RENAL ARCADE</span></a
+      >
+      <div class="top-actions">
+        <span id="connection" role="status"></span
+        ><button id="appearance" class="quiet" aria-label="Change appearance">
+          Appearance
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div id="app"><p>Opening the Christmas party…</p></div>
+      <noscript
+        >Turn on JavaScript to join a live game. Your phone also needs an
+        internet connection.</noscript
+      >
+    </main>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <footer>
+      Fictional situations for learning. Follow your own care plan or unit
+      protocol.<br />Use a nickname, not a patient identifier. Rooms expire
+      after 12 hours.
+    </footer>
+  </body>
+</html>

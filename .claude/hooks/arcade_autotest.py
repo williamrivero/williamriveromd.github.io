@@ -16,6 +16,7 @@ ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().par
 
 # path prefix (relative to repo root) -> (test file, needs a static server, server path)
 TESTS = [
+    ("christmas-live/", "test_christmas.cjs", False, None),
     ("nephron-crossing/",     "test_crossing.cjs",        False, None),
     ("dry-weight-detective/", "test_detective_audio.cjs", False, None),
     ("nephron-runner/",       "test_runner_audio.cjs",    False, None),

@@ -116,6 +116,15 @@ b+=path('M176 236q40-22 82-8q30-16 62-4q26-8 52 6','#1f3864',3)+circle(396,84,10
 b+=spark(96,80)+spark(520,120)+spark(500,220,'#f3c9a8')
 ART['kasama']=scene('Kasama',b,'#1f3864','#1a6b72')
 
+# Christmas Live: a shared tree, phone answers, and a little gold podium.
+b=path('M295 48 237 140h28l-58 77h176l-58-77h28Z','#5fba99',2,'#276d57')+rect(284,216,22,35,'#d6b16d',3)
+for x,y in [(295,98),(273,147),(316,160),(256,193),(329,197)]: b+=circle(x,y,7,'#f1d48a')
+b+=text(295,56,'★',38,'#f1d48a')+rect(80,90,92,153,'#c0f0d3',14)+rect(88,102,76,126,'#163b38',8)
+for y,t in [(134,'A'),(169,'B'),(204,'C')]: b+=rect(98,y-18,55,27,'#34675a',5)+text(125,y,t,17,'#f8faf2')
+b+=rect(420,177,48,65,'#d7b66e',5)+rect(474,204,42,38,'#739f92',5)+rect(375,215,38,27,'#739f92',5)+text(445,164,'★',32,'#f1d48a')
+for x,y in [(55,64),(190,58),(405,80),(537,128)]: b+=spark(x,y,'#f1d48a')
+ART['christmas-live']=scene('Christmas Live!',b,'#0b2526','#245b48')
+
 def build():
  page=ROOT/'renal-arcade.html';source=page.read_text();soup=BeautifulSoup(source,'html.parser')
  for card in soup.select('.game-card'):
