@@ -9,9 +9,9 @@
   const pause = get('hl-pause');
   let coverIndex = 0;
   const coverPositions = data.map(() => 0);
-  let index = 0, paused = false, hovered = false, focused = false, visible = true, timer, frame;
+  let index = 0, paused = false, focused = false, visible = true, timer, frame;
   const lowMotion = () => reduce.matches || document.documentElement.dataset.shade === 'epaper' || !!(navigator.connection && navigator.connection.saveData);
-  const stopped = () => paused || hovered || focused || !visible || document.hidden || lowMotion();
+  const stopped = () => paused || focused || !visible || document.hidden || lowMotion();
   const canvas = get('hl-genie');
   let motion = 0, activeImage = null;
   function genie(src, animate, manual = false) {
@@ -21,7 +21,7 @@
     incoming.onload = () => {
       if (get('hl-cover').getAttribute('src') !== src) return;
       activeImage = incoming;
-      if (!animate || !old) { canvas.hidden=true; return; }
+      if (!animate) { canvas.hidden=true; return; }
       const ctx=canvas.getContext('2d'), W=480,H=678;
       canvas.width=W;canvas.height=H;canvas.hidden=false;
       const started=performance.now();
@@ -36,7 +36,7 @@
         if(manual ? (paused || lowMotion() || document.hidden) : stopped()) {canvas.hidden=true;return;}
         const t=Math.min(1,(now-started)/2000), e=t*t*(3-2*t);
         ctx.clearRect(0,0,W,H);ctx.fillStyle='#09232e';ctx.fillRect(0,0,W,H);
-        sheet(old,-e*(H+32),Math.sin(t*Math.PI)*.35);
+        if(old) sheet(old,-e*(H+32),Math.sin(t*Math.PI)*.35);
         sheet(incoming,(1-e)*(H+32),Math.sin(t*Math.PI)*.35);
         if(t<1)motion=requestAnimationFrame(draw);else canvas.hidden=true;
       }
@@ -92,7 +92,6 @@
     schedule();
     count(tiles[index]);
   }
-  get('hl-preview-transition')?.addEventListener('click', () => { coverPositions[index] = (coverIndex + 1) % Math.max(1, (data[index].covers || []).length); select(index, false, true); });
   root.querySelector('.hl-controls').hidden = false;
   pause.hidden = false;
   get('hl-prev').addEventListener('click', () => select(index - 1, true));
@@ -102,8 +101,6 @@
     e.preventDefault(); select(index + (e.key === 'ArrowUp' ? -1 : 1), true);
   });
   pause.addEventListener('click', () => { paused = !paused; schedule(); });
-  root.addEventListener('mouseenter', () => { hovered = true; schedule(); });
-  root.addEventListener('mouseleave', () => { hovered = false; schedule(); });
   root.addEventListener('focusin', () => { focused = true; schedule(); });
   root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) { focused = false; schedule(); } });
   document.addEventListener('visibilitychange', schedule);

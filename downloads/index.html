@@ -312,6 +312,12 @@ html body .hl-scenarios.ho-sec .hl-eyebrow{font-size:11px!important;line-height:
 #hl-genie{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 #hl-genie[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){#hl-genie{display:none!important}}
+
+/* Give the cover the panel height; autoplay needs no separate launch row. */
+.hl .hl-preview{padding:16px 20px}
+.hl .hl-paper{width:320px;max-width:100%;margin:14px auto 16px}
+.hl .hl-preview figcaption{min-height:0;padding-top:12px}
+@media(max-width:760px){.hl .hl-paper{width:280px}}
 </style>
 <style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}.w-hero.ho-anim{animation:none!important;isolation:isolate}</style>
 <style id="hx-title-css">/* hx-title: landing-page title (hero_title.py, Nov 30 2026) */.w-hero.ho-anim h1{font:800 clamp(40px,5.2vw,64px)/1.04 Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;white-space:nowrap;max-width:none!important;color:#3a2a06!important}.w-hero.ho-anim h1 br{display:none}.w-hero.ho-anim h1 em{font-style:normal!important;font-weight:800;padding-bottom:.06em;background:linear-gradient(100deg,#6b4a00,#92710a 45%,#b45309);-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent}.w-hero.ho-anim h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#b45309)}@media (max-width:760px){.w-hero.ho-anim h1{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}@media print{.w-hero.ho-anim h1 em{-webkit-text-fill-color:currentColor;background:none!important}.w-hero.ho-anim h1::after{display:none}}html[data-theme~="dark"] .w-hero.ho-anim h1 em{background-image:linear-gradient(100deg,#f3d27a,#e0a43a 45%,#fdba74);-webkit-background-clip:text;background-clip:text}html[data-theme~="dark"] .w-hero.ho-anim h1{color:#fff!important}</style>
@@ -421,7 +427,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <div class="xpl" id="handouts-explainer" role="group" aria-label="Video: How to use Handouts &amp; Booklets" style="--xpl-ac:#92710a;--xpl-ac-d:#f3d27a"><a class="xpl-thumb" href="/watch/handouts" data-xpl-src="/videos/handouts/handouts-explainer.mp4?v=37bef1046c" data-xpl-title="How to use Handouts &amp; Booklets" aria-label="Play the video: How to use Handouts &amp; Booklets, 2 min 38 s"><img src="/videos/handouts/handouts-explainer.jpg?v=37bef1046c" alt="" width="1280" height="720" decoding="async" fetchpriority="low"><span class="xpl-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="xpl-dur" aria-hidden="true">2:38</span></a><div class="xpl-cap"><span class="xpl-t">How to use Handouts &amp; Booklets</span><span class="xpl-s">Cartoon explainer &middot; 2 min 38 s</span><span class="xpl-acts"><button type="button" class="xpl-share" aria-label="Share this explainer video"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button></span></div><details class="xpl-tr"><summary>Read the transcript</summary><p>Welcome to the Handouts at Renal Care Matters. They are free pages to print, fill in, and bring to every visit: food guides built for Filipino kitchens, logs and trackers, emergency plans, and medicine cards. The top of the page steps through the categories, each with a handout from the library. Tap the arrows to change the category, or tap Browse this category to go straight to its handouts. Every handout now opens with an illustrated cover, drawn in ink and watercolor, so you can spot the one you need at a glance. Each card shows that cover, a short description, and its details: the number of pages, Fillable if you can type in it, the languages, and when it was last reviewed. Search for a word, like potassium or typhoon. Or tap a chip to narrow the list: a category, who it is for, Fillable only, or a language. Tap Download PDF to open the handout. Print it on A4 paper at actual size, or one hundred percent, not Fit to page, so the tables, tick boxes, and QR code keep their size. Handouts marked Fillable have boxes you can type in. Open the PDF in a PDF app, type, save, then print or share it. Keep a copy in your phone&#x27;s Files or Downloads folder, so it opens without a signal, even in a typhoon or a power outage. Every handout carries a QR code that opens its full guide. Scan it with your phone camera to read more, see the figures, and check the references. Your own targets, like blood pressure, weight, and fluid allowance, are left blank on purpose. Ask your care team for your own numbers, and write them in. If a handout and your doctor disagree, follow your doctor. For clinicians, every card also has Prepare and print. It opens the handout right in your browser, with a toolbar: Fill and select, Note, Text, Highlight, Pen, Eraser, and Stamp. Type in the form boxes, highlight the lines that matter for this patient, drop a sticky note, or add a stamp, like For you, Important, or Ask us about this. Tick Add a Clinician notes page to finish with the patient&#x27;s name, the date, their targets, medicines to note, and the next visit. Untick any page you do not need. Then Print, Save PDF, or Share. Everything happens in your browser. The handout and your notes are not uploaded, and nothing is kept unless you choose to keep a draft on your device. Find the Handouts in the menu under Explore, then Handouts, at Renal Care Matters dot com. Thank you for watching, and happy printing.</p></details></div></div>
 <figure class="hl-preview"><div class="hl-preview-top"><span>FROM THE LIBRARY</span><span id="hl-preview-kind">Diet &amp; nutrition</span></div>
 <a id="hl-preview-link" href="/handouts/cholesterol-diet-guide" aria-label="Open Cholesterol &amp; Heart-Healthy Diet Guide"><div class="hl-paper"><canvas id="hl-genie" aria-hidden="true"></canvas><img id="hl-cover" src="/images/downloads/rcm-cholesterol-diet-guide.webp?v=47979bc5" width="240" height="339" alt="First page of Cholesterol &amp; Heart-Healthy Diet Guide" fetchpriority="high"></div></a>
-<figcaption><span id="hl-preview-meta">30 pages</span><h2 id="hl-preview-title">Cholesterol &amp; Heart-Healthy Diet Guide</h2><span class="hl-preview-hint">Open the handout ↗</span></figcaption><button type="button" id="hl-preview-transition" style="position:relative;display:block;margin:18px auto 0;padding:10px 16px;border:1px solid #8edbd066;border-radius:8px;background:#ffffff0a;color:#d7eeea;cursor:pointer">Preview transition ↓</button></figure></div>
+<figcaption><span id="hl-preview-meta">30 pages</span><h2 id="hl-preview-title">Cholesterol &amp; Heart-Healthy Diet Guide</h2><span class="hl-preview-hint">Open the handout ↗</span></figcaption></figure></div>
 <section class="hl-counts" aria-labelledby="hl-count-title"><div class="hl-count-heading"><h2 id="hl-count-title">A handout for your next step.</h2><span>61 handouts · 47 fillable</span></div><div class="hl-tiles"><a class="hl-tile active" data-category="diet" href="?cat=diet#browse" aria-label="16 Diet &amp; nutrition handouts"><span class="hl-number" aria-hidden="true" data-total="16">16</span><span>Diet &amp; nutrition</span><span class="hl-tile-action">Browse ↗</span></a><a class="hl-tile" data-category="dialysis" href="?cat=dialysis#browse" aria-label="9 Dialysis &amp; access handouts"><span class="hl-number" aria-hidden="true" data-total="9">09</span><span>Dialysis &amp; access</span><span class="hl-tile-action">Browse ↗</span></a><a class="hl-tile" data-category="medicines" href="?cat=medicines#browse" aria-label="10 Medicines &amp; safety handouts"><span class="hl-number" aria-hidden="true" data-total="10">10</span><span>Medicines &amp; safety</span><span class="hl-tile-action">Browse ↗</span></a><a class="hl-tile" data-category="logs" href="?cat=logs#browse" aria-label="11 Logs &amp; trackers handouts"><span class="hl-number" aria-hidden="true" data-total="11">11</span><span>Logs &amp; trackers</span><span class="hl-tile-action">Browse ↗</span></a><a class="hl-tile" data-category="emergencies" href="?cat=emergencies#browse" aria-label="3 Emergencies &amp; disasters handouts"><span class="hl-number" aria-hidden="true" data-total="3">03</span><span>Emergencies &amp; disasters</span><span class="hl-tile-action">Browse ↗</span></a><a class="hl-tile" data-category="transplant" href="?cat=transplant#browse" aria-label="4 Transplant &amp; coverage handouts"><span class="hl-number" aria-hidden="true" data-total="4">04</span><span>Transplant &amp; coverage</span><span class="hl-tile-action">Browse ↗</span></a><a class="hl-tile" data-category="staff" href="?cat=staff#browse" aria-label="8 Staff &amp; quality handouts"><span class="hl-number" aria-hidden="true" data-total="8">08</span><span>Staff &amp; quality</span><span class="hl-tile-action">Browse ↗</span></a></div>
 <p class="hl-fine">Published library totals. Each handout is counted once, in its listed category. Languages and review dates are shown on each card.</p><div class="hl-sharing"><p class="hero-meta hl-sr">Share this collection</p>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style></div></section>
@@ -519,9 +525,9 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
   const pause = get('hl-pause');
   let coverIndex = 0;
   const coverPositions = data.map(() => 0);
-  let index = 0, paused = false, hovered = false, focused = false, visible = true, timer, frame;
+  let index = 0, paused = false, focused = false, visible = true, timer, frame;
   const lowMotion = () => reduce.matches || document.documentElement.dataset.shade === 'epaper' || !!(navigator.connection && navigator.connection.saveData);
-  const stopped = () => paused || hovered || focused || !visible || document.hidden || lowMotion();
+  const stopped = () => paused || focused || !visible || document.hidden || lowMotion();
   const canvas = get('hl-genie');
   let motion = 0, activeImage = null;
   function genie(src, animate, manual = false) {
@@ -531,7 +537,7 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
     incoming.onload = () => {
       if (get('hl-cover').getAttribute('src') !== src) return;
       activeImage = incoming;
-      if (!animate || !old) { canvas.hidden=true; return; }
+      if (!animate) { canvas.hidden=true; return; }
       const ctx=canvas.getContext('2d'), W=480,H=678;
       canvas.width=W;canvas.height=H;canvas.hidden=false;
       const started=performance.now();
@@ -546,7 +552,7 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
         if(manual ? (paused || lowMotion() || document.hidden) : stopped()) {canvas.hidden=true;return;}
         const t=Math.min(1,(now-started)/2000), e=t*t*(3-2*t);
         ctx.clearRect(0,0,W,H);ctx.fillStyle='#09232e';ctx.fillRect(0,0,W,H);
-        sheet(old,-e*(H+32),Math.sin(t*Math.PI)*.35);
+        if(old) sheet(old,-e*(H+32),Math.sin(t*Math.PI)*.35);
         sheet(incoming,(1-e)*(H+32),Math.sin(t*Math.PI)*.35);
         if(t<1)motion=requestAnimationFrame(draw);else canvas.hidden=true;
       }
@@ -602,7 +608,6 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
     schedule();
     count(tiles[index]);
   }
-  get('hl-preview-transition')?.addEventListener('click', () => { coverPositions[index] = (coverIndex + 1) % Math.max(1, (data[index].covers || []).length); select(index, false, true); });
   root.querySelector('.hl-controls').hidden = false;
   pause.hidden = false;
   get('hl-prev').addEventListener('click', () => select(index - 1, true));
@@ -612,8 +617,6 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
     e.preventDefault(); select(index + (e.key === 'ArrowUp' ? -1 : 1), true);
   });
   pause.addEventListener('click', () => { paused = !paused; schedule(); });
-  root.addEventListener('mouseenter', () => { hovered = true; schedule(); });
-  root.addEventListener('mouseleave', () => { hovered = false; schedule(); });
   root.addEventListener('focusin', () => { focused = true; schedule(); });
   root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) { focused = false; schedule(); } });
   document.addEventListener('visibilitychange', schedule);
