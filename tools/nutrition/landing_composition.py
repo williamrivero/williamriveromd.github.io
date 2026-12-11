@@ -53,6 +53,14 @@ def n_samples():
     return len(re.findall(r"^\s+\w+: \[", blk, re.M))
 
 
+def n_ingredient_entries():
+    # entries in the ingredient library (assets/ckd-ingredients.js), herbs included, combined rules left out
+    s = js("ckd-ingredients.js")
+    cur = len(re.findall(r"^    \{ id: '", s, re.M)) - len(re.findall(r"rule: true", s))
+    herbs = s[s.index("var HERBS = "):s.index("\n", s.index("var HERBS = "))]
+    return cur + herbs.count('"id":')
+
+
 def n_fields():
     s = js("ckd-label.js")
     blk = s[s.index("var FIELDS = ["):s.index("];", s.index("var FIELDS = ["))]
@@ -132,7 +140,7 @@ PAGES = {
         note="The tool’s own sample labels (fictional products), read live by the scanner for a fictional patient.",
         legend=[("ok", "Within budget"), ("caution", "Above"), ("high", "Well above"), ("unknown", "Not on label")],
         tiles=lambda: [(n_fields(), "Label values read", "Every one can be corrected →", "#scanner"),
-                       (3, "Additive families", "Phosphate, potassium, sodium →", "#scanner"),
+                       (n_ingredient_entries(), "Ingredients watched", "Additives, herbs, cancer flags →", "#ingredients"),
                        (0, "Files uploaded", "The photo is read on this device →", "#scanner")],
         source="Counts are read from the scanner below. A value missing from the label is shown as unknown, never as zero.",
         scenarios=[("Holding a pack at the store?", "Take a photo of the Nutrition Facts and the ingredient list. The text is read on your phone.", "#scanner", "Take a photo"),

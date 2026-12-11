@@ -90,3 +90,31 @@ label.cn-btn{cursor:pointer;display:inline-flex;align-items:center}
 .cn-fold textarea{width:100%;margin-top:8px;font:13px/1.45 ui-monospace,Menlo,monospace}
 .cn-note{font-size:13px;line-height:1.55;color:var(--text-muted,#5a6577);margin:8px 0 0}
 html[data-theme="dark"] .cn-drop b{color:var(--text,#e8eaf0)}
+/* Ingredient check (label scanner, Dec 2026) */
+.cni-ta{min-height:110px!important}
+.cni-sum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.cni-sum span{font:700 13px/1 Manrope,system-ui,sans-serif;padding:7px 10px;border-radius:999px}
+.cni-h{font:800 14px/1.3 Manrope,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--text-mid,#334155);margin:16px 0 8px}
+.cni-h small{font:600 12.5px/1.4 Manrope,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--text-muted,#5a6577);display:block;margin-top:2px}
+.cni-item{border:1px solid var(--cn-bd);border-left:5px solid var(--cn-unk);border-radius:10px;margin:0 0 8px;background:var(--cn-card)}
+.cni-item.avoid{border-left-color:var(--cn-bad)} .cni-item.limit{border-left-color:var(--cn-warn)} .cni-item.note{border-left-color:#3a6ea5}
+html[data-theme="dark"] .cni-item.note{border-left-color:#8db8e8}
+.cni-item>summary{cursor:pointer;list-style:none;padding:11px 12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-height:44px}
+.cni-item>summary::-webkit-details-marker{display:none}
+.cni-item>summary::after{content:"More";margin-left:auto;font:700 12.5px/1 Manrope,system-ui,sans-serif;color:var(--teal,#1a6b72)}
+html[data-theme="dark"] .cni-item>summary::after{color:#8fd3d8}
+.cni-item[open]>summary::after{content:"Less"}
+.cni-item>summary b{font:700 15.5px/1.3 Inter,system-ui,sans-serif;color:var(--text,#1e2a38)}
+.cni-lv,.cni-tag{font:800 11.5px/1 Manrope,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border-radius:6px;white-space:nowrap}
+.cni-lv.avoid,.cni-sum .avoid{background:var(--cn-bad-bg);color:var(--cn-bad)} .cni-lv.limit,.cni-sum .limit{background:var(--cn-warn-bg);color:var(--cn-warn)}
+.cni-lv.note,.cni-sum .note{background:#e7f0fa;color:#24527f}
+html[data-theme="dark"] .cni-lv.note,html[data-theme="dark"] .cni-sum .note{background:#1b2c42;color:#a9cdf2}
+.cni-tag{background:var(--cn-unk-bg);color:var(--cn-unk);text-transform:none;letter-spacing:0;font-weight:700}
+.cni-found{flex-basis:100%;font-size:13.5px;color:var(--text-muted,#5a6577);line-height:1.4}
+.cni-body{padding:0 14px 12px;font-size:14.5px;line-height:1.55;color:var(--text,#1e2a38)}
+.cni-body p{margin:0 0 8px}
+.cni-body ol{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--text-muted,#5a6577)}
+.cni-body ol a{color:inherit;word-break:break-word}
+.cni-foot{font-size:13.5px;line-height:1.5;color:var(--text-muted,#5a6577);margin:12px 0 0}
+@media print{.cni-item{break-inside:avoid}.cni-item>summary::after{content:""}.cni-item:not([open]) .cni-body{display:block}}
+.cni-item>summary::after{order:1}.cni-found{order:2}

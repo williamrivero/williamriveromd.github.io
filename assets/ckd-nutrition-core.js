@@ -687,7 +687,7 @@
       if (res.reference.child && res.reference.key === 'reni') res.notes.push('This label uses the children\'s reference (6–9 years); percentages were not converted');
     }
     // ingredient list
-    var ing = raw.match(/ingredients?\s*[:;.]\s*([\s\S]{3,1200}?)(?:\n\s*\n|contains\b|allergen|nutrition\s*facts|manufactured|distributed|best\s*before|$)/i);
+    var ing = raw.match(/(?:ingredients?|mga\s+sangkap|sangkap)\s*[:;.]\s*([\s\S]{3,1500}?)(?:\n\s*\n|contains\b(?!\s*(?:\d|less|not more|one or more))|allergen|nutrition\s*(?:facts|information)|manufactured|distributed|best\s*before|$)/i);
     res.ingredients = ing ? ing[1].replace(/\s+/g, ' ').replace(/\bsait\b/gi, 'salt').trim() : null;
     return res;
   }

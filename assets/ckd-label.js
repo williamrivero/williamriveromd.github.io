@@ -1,20 +1,24 @@
 /* CKD Nutrition Label Scanner (guides/ckd-label-scanner.html). Edit this file.
    Reads a Nutrition Facts panel with on-device OCR (self-hosted Tesseract), lets the reader correct every value,
-   and judges the amount eaten against one patient's per-meal budget. Values missing from the label stay unknown. */
+   and judges the amount eaten against one patient's per-meal budget. Values missing from the label stay unknown.
+   Dec 2026: Ingredients check (assets/ckd-ingredients.js, RCMIngredients): flags kidney cautions and general-health/cancer
+   classifications on the ingredient list, by kidney context; PDFs are read too (text layer first, else page 1 by OCR). */
 (function () {
   'use strict';
-  var N = window.RCMNutri, U = window.RCMNutriUI;
+  var N = window.RCMNutri, U = window.RCMNutriUI, IG = window.RCMIngredients;
   var root = document.getElementById('cn-label');
   if (!root || !N || !U) return;
   var esc = U.esc, fmt = U.fmt;
   var $ = function (id) { return document.getElementById(id); };
-  var T = location.origin + '/assets/vendor/tesseract-6.0.1';
+  var T = location.origin + '/assets/vendor/tesseract-6.0.1', PDFJS = location.origin + '/assets/vendor/pdfjs-4.10.38/';
 
   // Fictional sample labels (typical of Philippine packs; not real products).
   var SAMPLES = {
     noodles: ['Instant noodles, chicken flavor (sample)', 'Nutrition Facts\nServing size 1 pack (55 g)\nServings per container 1\nAmount per serving\nEnergy 250 kcal\nTotal Fat 10 g\nTotal Carbohydrate 35 g\nSugars 2 g\nProtein 5 g\nSodium 1,380 mg\nINGREDIENTS: Noodles (wheat flour, palm oil, salt, potassium carbonate, sodium carbonate, sodium tripolyphosphate), seasoning (salt, monosodium glutamate, sugar, chicken powder, disodium inosinate, disodium guanylate, garlic, pepper).'],
     corned: ['Corned beef, canned (sample)', 'Nutrition Facts\nServing size 3 tbsp (50 g)\nServings per container about 3\nAmount per serving\nCalories 110\nTotal Fat 7 g\nTotal Carbohydrate 2 g\nProtein 9 g\nSodium 420 mg\nINGREDIENTS: Beef, water, salt, textured soy protein, sugar, sodium phosphate, sodium nitrite, flavorings.'],
     crackers: ['Crackers, unsalted tops (sample)', 'Nutrition Facts\nServing size 4 pieces (25 g)\nServings per pack 8\nEnergy 120 kcal\nTotal fat 4 g\nCarbohydrates 19 g\nSugar 2 g\nProtein 2 g\nSodium 95 mg\nIngredients: Wheat flour, vegetable shortening, sugar, yeast, salt, ammonium bicarbonate.'],
+    hotdog: ['Hotdog, jumbo (sample)', 'Nutrition Facts\nServing size 1 piece (45 g)\nAmount per serving\nEnergy 140 kcal\nTotal Fat 12 g\nTotal Carbohydrate 3 g\nProtein 5 g\nSodium 480 mg\nINGREDIENTS: Mechanically deboned chicken, pork, water, textured soy protein, salt, sugar, potato starch, sodium tripolyphosphate (451), potassium lactate, monosodium glutamate, spices, sodium erythorbate, sodium nitrite (250), color (Allura Red, 129), smoke flavor.'],
+    energy: ['Energy drink (sample)', 'Nutrition Information\nServing size 250 mL\nPer serving\nEnergy 110 kcal\nCarbohydrates 27 g\nSodium 105 mg\nIngredients: Carbonated water, sucrose, glucose, citric acid, taurine, sodium citrate, caffeine (80 mg), guarana extract, sodium benzoate, ascorbic acid, caramel color (150d), niacinamide, flavors.'],
     juice: ['Orange juice drink, low sugar (sample)', 'Nutrition Information\nServing size 250 mL\nPer serving\nEnergy 90 kcal\nProtein 1 g\nCarbohydrates 21 g\nSodium 30 mg\nPotassium 450 mg\nIngredients: Water, orange juice concentrate, citric acid, potassium citrate, vitamin C.']
   };
 
@@ -81,11 +85,56 @@
     var s = $('cnl-status'); s.hidden = !msg; s.querySelector('span').textContent = msg || '';
     var bar = s.querySelector('i'); bar.style.width = (pct == null ? 0 : Math.round(pct * 100)) + '%';
   }
+  // PDF: use the text layer when the PDF has one (a spec sheet or a supplier's label file); otherwise read page 1 as a picture.
+  var pdfLibP = null;
+  function pdfLib() {
+    if (!pdfLibP) pdfLibP = import(PDFJS + 'pdf.min.mjs').then(function (lib) { lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; return lib; })
+      .catch(function (e) { pdfLibP = null; throw new Error('The PDF reader could not load. Check the connection and try again.'); });
+    return pdfLibP;
+  }
+  function readPdf(file) {
+    status('Opening the PDF…', 0.03);
+    return file.arrayBuffer().then(function (buf) { return pdfLib().then(function (lib) { return lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise; }); })
+      .then(function (doc) {
+        var n = Math.min(doc.numPages, 6), texts = [];
+        function page(i) {
+          if (i > n) return Promise.resolve();
+          return doc.getPage(i).then(function (pg) { return pg.getTextContent().then(function (tc) {
+            var line = '', out = [], lastY = null;
+            tc.items.forEach(function (it) { var y = it.transform ? Math.round(it.transform[5]) : null; if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) { out.push(line); line = ''; } line += (line && !/\s$/.test(line) ? ' ' : '') + it.str; lastY = y; });
+            out.push(line); texts.push(out.join('\n'));
+          }); }).then(function () { return page(i + 1); });
+        }
+        return page(1).then(function () {
+          var text = texts.join('\n\n').replace(/[ \t]+\n/g, '\n').trim();
+          if (text.replace(/\s/g, '').length >= 40) return { text: text };
+          return doc.getPage(1).then(function (pg) {
+            var vp0 = pg.getViewport({ scale: 1 }), k = Math.min(4, 2400 / Math.max(vp0.width, vp0.height)), vp = pg.getViewport({ scale: k });
+            var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+            var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+            return pg.render({ canvasContext: g, viewport: vp }).promise.then(function () { c.full = c; return { canvas: c }; });
+          });
+        });
+      });
+  }
+  function isPdf(file) { return /pdf/i.test(file.type || '') || /\.pdf$/i.test(file.name || ''); }
   function readImage(file) {
-    if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic)$/i.test(file.name || '')) { status('That file is not a photo. Use a JPEG, PNG or WebP picture of the label.'); return; }
+    if (isPdf(file)) {
+      readPdf(file).then(function (r) {
+        if (r.text) {
+          status(''); $('cnl-text').value = r.text; $('cnl-textbox').open = true;
+          fillFrom(r.text, 'Read from the PDF\'s own text: check the values and the ingredient list against the pack.');
+        } else ocrCanvas(r.canvas, 'Read from a scanned PDF (page 1): check each value against the pack before relying on it.');
+      }).catch(function (e) { status(''); showMsg(e.message || String(e), 'warn'); });
+      return;
+    }
+    if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic)$/i.test(file.name || '')) { status('That file is not a photo or PDF. Use a JPEG, PNG or WebP picture, or a PDF of the label.'); return; }
     status('Opening the photo…', 0.02);
+    canvasFrom(file).then(function (c) { ocrCanvas(c); }).catch(function (e) { status(''); showMsg(e.message || String(e), 'warn'); });
+  }
+  function ocrCanvas(c0, readMsg) {
     var cv;
-    canvasFrom(file).then(function (c) {
+    Promise.resolve(c0).then(function (c) {
       cv = c;
       status('Loading the text reader (first time only, about 5 MB)…', 0.05);
       return getWorker(function (m) { if (m.status === 'recognizing text') status('Reading the label…', 0.1 + m.progress * 0.85); });
@@ -128,8 +177,10 @@
       status('');
       $('cnl-text').value = best ? best.text : '';
       $('cnl-textbox').open = true;
-      var msg = best && best.n < 3 ? 'The photo was hard to read. Check every value below against the pack, or retake the photo flat, close and in good light.'
-        : 'Read from a photo: check each value against the pack before relying on it.';
+      var ingOnly = best && best.n < 3 && /ingredients?|sangkap/i.test(best.text || '');
+      var msg = ingOnly ? 'Read the ingredient list. No Nutrition Facts values were found in this picture: photograph the panel too, or type the values.'
+        : best && best.n < 3 ? 'The photo was hard to read. Check every value below against the pack, or retake the photo flat, close and in good light.'
+        : (readMsg || 'Read from a photo: check each value against the pack before relying on it.');
       if (best && best.merged) fillParsed(best.merged, msg); else fillFrom($('cnl-text').value, msg);
     }).catch(function (e) { status(''); showMsg(e.message || String(e), 'warn'); });
   }
@@ -216,18 +267,18 @@
 
   // ── fields ──
   function showMsg(m, kind) { $('cnl-msg').innerHTML = m ? '<div class="cn-alert ' + (kind || '') + '">' + esc(m) + '</div>' : ''; }
-  function fillFrom(text, msg) { fillParsed(N.parseLabel(text), msg); }
-  function fillParsed(p, msg) {
+  function fillFrom(text, msg, keepIng) { fillParsed(N.parseLabel(text), msg, keepIng); }
+  function fillParsed(p, msg, keepIng) {
     notes = p.notes.slice();
     $('cnl-basis').value = p.per100 ? '100g' : 'serving';
     $('cnl-sg').value = p.servingG == null ? '' : p.servingG;
     FIELDS.forEach(function (f) { $('cnl-' + f[0]).value = p[f[0]] == null ? '' : Math.round(p[f[0]] * 10) / 10; });
-    $('cnl-ing').value = p.ingredients || '';
+    if (p.ingredients || !keepIng) $('cnl-ing').value = p.ingredients || '';
     $('cnl-amt').value = p.per100 && p.servingG ? p.servingG : (p.per100 ? 100 : 1);
     $('cnl-amtu').value = p.per100 ? 'g' : 'serving';
     $('cnl-fields').hidden = false;
-    showMsg(msg || (found(p) ? '' : 'No nutrient values were found in that text. Type them from the pack below.'), 'warn');
-    render();
+    showMsg(msg || (found(p) ? '' : (p.ingredients ? 'No Nutrition Facts values were found; the ingredient list was read. Type the values from the pack if you have them.' : 'No nutrient values were found in that text. Type them from the pack below.')), 'warn');
+    render(); renderIng();
   }
   function val(id) { var v = $(id).value.trim().replace(',', ''); if (v === '') return null; v = +v; return isFinite(v) && v >= 0 ? v : null; }
 
@@ -287,18 +338,43 @@
       U.tile({ name: 'Energy', value: e.kcal, unit: 'kcal', budget: null, noBudget: b.energyLo ? 'Meal share of 25–35 kcal/kg/day: ' + fmt(b.energyLo) + '–' + fmt(b.energyHi) + ' kcal' : 'Enter weight for an energy range' }) +
       U.tile({ name: 'Carbohydrate', value: e.carb, unit: 'g', budget: null, noBudget: e.sugar !== null ? 'Sugars ' + fmt(e.sugar, 1) + ' g' + (p.diabetes ? ' (diabetes: count these carbs)' : '') : (p.diabetes ? 'Diabetes: count these carbs' : 'For information') }) +
       '</div>';
-    // additives card
-    if (hasIng) {
-      html += '<div class="cn-card"><h3>Ingredient list check</h3>' + (adds.length
-        ? '<div class="cn-adds">' + adds.map(function (a) { return '<span class="cn-add ' + a.kind + '"><b>' + esc(a.text) + '</b> · ' + esc(a.label) + '</span>'; }).join('') + '</div>' +
-          '<p class="cn-sub" style="margin-top:8px">' + (addP.length ? 'Phosphate additives are absorbed almost completely (natural phosphorus in food only about 40–60%), so they matter even when the label shows no phosphorus. ' : '') +
-          (addK.length ? 'Potassium additives raise potassium that the label rarely shows. ' : '') + 'Reading is by word match on the ingredient list; check the pack itself.</p>'
-        : '<p class="cn-sub">No phosphate, potassium or extra sodium additives were recognized in the ingredient list as read. OCR can miss words; check the pack.</p>') + '</div>';
-    } else {
-      html += '<div class="cn-alert">No ingredient list was read. Phosphate and potassium additives are listed there (for example "sodium phosphate", "INS 451", "potassium chloride"): type or photograph it to check.</div>';
-    }
     if (notes.length) html += '<p class="cn-note">' + esc(notes.join('. ')) + '.</p>';
     out.innerHTML = html;
+  }
+
+  // ── Ingredients check ──
+  var IARC_MEANING = { '1': 'Group 1: carcinogenic to humans', '2A': 'Group 2A: probably carcinogenic to humans', '2B': 'Group 2B: possibly carcinogenic to humans' };
+  function refList(keys) {
+    return '<ol>' + keys.map(function (k) { var r = IG.REFS[k]; return r ? '<li>' + esc(r.c) + (r.u ? ' <a href="' + esc(r.u) + '" target="_blank" rel="noopener">' + esc(r.u.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a>' : '') + '</li>' : ''; }).join('') + '</ol>';
+  }
+  function itemHtml(it, ctxLabel) {
+    var e = it.e, found = it.matches.slice(0, 6).join(', ') + (it.pos !== null && it.pos < 3 ? ' · among the first three ingredients' : '');
+    return '<details class="cni-item ' + it.level + '"><summary><span class="cni-lv ' + it.level + '">' + esc(it.levelName) + '</span><b>' + esc(e.name) + '</b>' +
+      (it.iarc ? '<span class="cni-tag">IARC ' + esc(it.iarc) + '</span>' : '') + (e.reg && /revoked|banned|removed|not permitted/i.test(e.reg) ? '<span class="cni-tag">Restricted abroad</span>' : '') +
+      '<span class="cni-found">Found: ' + esc(found) + (e.short ? ' · ' + esc(e.short) : '') + '</span></summary><div class="cni-body">' +
+      '<p><b>Why it matters.</b> ' + esc(e.why) + '</p>' +
+      (it.ctxNote ? '<p><b>' + esc(e.cat === 'kidney' ? 'For ' + ctxLabel.toLowerCase().replace(/^ckd/, 'CKD') : 'For kidney patients') + '.</b> ' + esc(it.ctxNote) + '</p>' : '') +
+      (it.iarc ? '<p><b>Cancer classification.</b> IARC ' + esc(IARC_MEANING[it.iarc]) + '. IARC rates how sure we are that something can cause cancer, not how much risk a normal serving carries.</p>' : '') +
+      (e.reg ? '<p><b>Regulators.</b> ' + esc(e.reg) + '</p>' : '') +
+      (e.names ? '<p><b>Names on labels.</b> ' + esc(e.names) + '</p>' : '') +
+      (e.src && e.src.length ? '<p style="margin:8px 0 0"><b>Sources</b></p>' + refList(e.src) : '') + '</div></details>';
+  }
+  function renderIng() {
+    var box = $('cnl-ingout'), txt = $('cnl-ing').value;
+    if (!IG) { box.innerHTML = ''; return; }
+    if (!txt.trim()) { box.innerHTML = '<p class="cn-sub" style="margin:4px 0 0">Paste or type an ingredient list, or read a label photo or PDF above. Flags appear here.</p>'; return; }
+    var p = profile.get(), r = IG.scan(/ingredients?\s*[:;.]|sangkap/i.test(txt) ? txt : 'Ingredients: ' + txt, { stage: p.stage, hyperkalemia: p.hyperkalemia });
+    var cnt = { avoid: 0, limit: 0, note: 0 }; r.items.forEach(function (i) { cnt[i.level]++; });
+    var html = '<p class="cn-sub" style="margin:0 0 6px">Judged for: <b>' + esc(r.ctxLabel) + '</b>' + (p.hyperkalemia ? ', with high potassium' : '') + ' (change it in the profile at the top).</p>';
+    if (!r.items.length) {
+      html += '<div class="cn-verdict ok"><span class="cn-dot" aria-hidden="true"></span><div><h4>Nothing on the watch list was recognized</h4><p>No phosphate, potassium or sodium additives, flagged herbs or classified additives were found in the list as read. OCR can miss words: compare with the pack. The amounts of sodium, potassium and phosphorus still matter (see the values above).</p></div></div>';
+    } else {
+      html += '<div class="cni-sum">' + ['avoid', 'limit', 'note'].filter(function (l) { return cnt[l]; }).map(function (l) { return '<span class="' + l + '">' + cnt[l] + ' ' + IG.LEVEL_NAME[l] + '</span>'; }).join('') + '</div>';
+      if (r.kidney.length) html += '<h4 class="cni-h">Kidney cautions<small>From kidney physiology, by stage: phosphate, potassium, sodium, aluminum, herbs.</small></h4>' + r.kidney.map(function (i) { return itemHtml(i, r.ctxLabel); }).join('');
+      if (r.general.length) html += '<h4 class="cni-h">General health and cancer flags<small>For everyone. A classification describes the strength of evidence, not the size of the risk.</small></h4>' + r.general.map(function (i) { return itemHtml(i, r.ctxLabel); }).join('');
+    }
+    html += '<p class="cni-foot">An ingredient list shows what was added, in order by weight, not how much. It cannot show contaminants such as aflatoxin, acrylamide or heavy metals. Matching is by word and INS/E code, so check the pack itself. This is education to support a conversation with your nephrologist and renal dietitian, not individual advice.</p>';
+    box.innerHTML = html;
   }
 
   // ── UI ──
@@ -308,10 +384,10 @@
   root.innerHTML =
     '<div class="cn-tool">' +
     '<div class="cn-card" id="cnl-prof"></div>' +
-    '<div class="cn-card"><h3>Read the label</h3><p class="cn-sub">Photograph the Nutrition Facts panel and the ingredient list, flat and close. The text is read on this device; the photo is never uploaded.</p>' +
-    '<div class="cn-drop" id="cnl-drop" tabindex="0" role="button" aria-label="Choose or drop a label photo"><b>Drop a label photo here</b><span>or</span>' +
-    '<div class="cn-row" style="justify-content:center;margin:0"><label class="cn-btn" for="cnl-cam">Take photo</label><label class="cn-btn cn-ghost" for="cnl-file">Choose photo</label></div>' +
-    '<input id="cnl-cam" type="file" accept="image/*" capture="environment" hidden><input id="cnl-file" type="file" accept="image/*" hidden></div>' +
+    '<div class="cn-card"><h3>Read the label</h3><p class="cn-sub">Photograph the Nutrition Facts panel and the ingredient list, flat and close, or choose a PDF. The text is read on this device; nothing is uploaded.</p>' +
+    '<div class="cn-drop" id="cnl-drop" tabindex="0" role="button" aria-label="Choose or drop a label photo or PDF"><b>Drop a label photo or PDF here</b><span>or</span>' +
+    '<div class="cn-row" style="justify-content:center;margin:0"><label class="cn-btn" for="cnl-cam">Take photo</label><label class="cn-btn cn-ghost" for="cnl-file">Choose photo or PDF</label></div>' +
+    '<input id="cnl-cam" type="file" accept="image/*" capture="environment" hidden><input id="cnl-file" type="file" accept="image/*,application/pdf,.pdf" hidden></div>' +
     '<div class="cn-progress" id="cnl-status" hidden role="status"><span></span><div class="cn-bar"><i></i></div></div>' +
     '<div class="cn-row" role="group" aria-label="Samples"><span class="cn-lab">Try a sample:</span>' + Object.keys(SAMPLES).map(function (k) { return '<button type="button" class="cn-chip" data-sample="' + k + '">' + esc(SAMPLES[k][0].replace(' (sample)', '')) + '</button>'; }).join('') +
     '<button type="button" class="cn-chip" id="cnl-manual">Type values instead</button></div>' +
@@ -326,13 +402,15 @@
     '<div class="cn-field"><label for="cnl-amt">Amount eaten</label><input id="cnl-amt" type="number" inputmode="decimal" min="0" step="any" value="1"></div>' +
     '<div class="cn-field"><label for="cnl-amtu">Unit</label><select id="cnl-amtu"><option value="serving">Servings</option><option value="g">Grams or mL</option></select></div>' +
     '</div><div class="cn-grid" style="margin-top:12px">' + FIELDS.map(function (f) { return numField(f[0], f[1], f[2]); }).join('') + '</div>' +
-    '<div class="cn-field" style="margin-top:12px"><label for="cnl-ing">Ingredient list</label><textarea id="cnl-ing" rows="3" spellcheck="false" placeholder="Type or paste the ingredients to check for phosphate and potassium additives"></textarea></div>' +
     '<div class="cn-row cn-noprint"><button type="button" class="cn-btn cn-ghost" id="cnl-print">Print</button><button type="button" class="cn-btn cn-ghost" id="cnl-clear">Clear</button></div></div>' +
     '<div id="cnl-out" aria-live="polite"></div>' +
-    '<p class="cn-disclaimer">An educational check for clinicians, dietitians and patients, not a prescription. OCR can misread numbers: compare every value with the pack. Confirm the plan with the nephrologist and renal dietitian.</p>' +
+    '<div class="cn-card" id="ingredients"><h3>Ingredients check</h3><p class="cn-sub">Flags phosphate, potassium and sodium additives, nephrotoxic herbs, and additives with a cancer classification or regulator warning. Read from the label photo or PDF, or paste the list (Filipino names such as toyo, patis, bagoong and vetsin are recognized).</p>' +
+    '<div class="cn-field"><label for="cnl-ing">Ingredient list</label><textarea id="cnl-ing" class="cni-ta" rows="4" spellcheck="false" placeholder="e.g. Pork, water, salt, sodium phosphate, sodium nitrite (250), potassium lactate"></textarea></div>' +
+    '<div id="cnl-ingout" aria-live="polite"></div></div>' +
+    '<p class="cn-disclaimer">An educational check for clinicians, dietitians and patients, not a prescription or individual advice. OCR can misread numbers: compare every value with the pack. Confirm the plan with the nephrologist and renal dietitian.</p>' +
     '</div>';
 
-  profile = U.profileCard($('cnl-prof'), render);
+  profile = U.profileCard($('cnl-prof'), function () { render(); renderIng(); });
   function pick(input) { input.addEventListener('change', function () { if (input.files && input.files[0]) readImage(input.files[0]); input.value = ''; }); }
   pick($('cnl-cam')); pick($('cnl-file'));
   var drop = $('cnl-drop');
@@ -351,15 +429,20 @@
     });
   });
   $('cnl-manual').addEventListener('click', function () {
-    $('cnl-text').value = ''; fillFrom('', ' '); showMsg('');
+    $('cnl-text').value = ''; fillFrom('', ' ', true); showMsg('');
     $('cnl-fields').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('cnl-sg').focus({ preventScroll: true });
   });
-  $('cnl-reparse').addEventListener('click', function () { fillFrom($('cnl-text').value); });
+  $('cnl-reparse').addEventListener('click', function () { fillFrom($('cnl-text').value, undefined, true); });
   $('cnl-fields').addEventListener('input', render);
   $('cnl-fields').addEventListener('change', render);
+  $('cnl-ing').addEventListener('input', function () { render(); renderIng(); });
+  window.addEventListener('beforeprint', function () { root.querySelectorAll('.cni-item').forEach(function (d) { d.setAttribute('data-was', d.open ? '1' : ''); d.open = true; }); });
+  window.addEventListener('afterprint', function () { root.querySelectorAll('.cni-item').forEach(function (d) { d.open = d.getAttribute('data-was') === '1'; }); });
+  renderIng();
+  if (/^#ingredients?$/.test(location.hash)) setTimeout(function () { $('ingredients').scrollIntoView({ block: 'start' }); $('cnl-ing').focus({ preventScroll: true }); }, 300);
   $('cnl-print').addEventListener('click', function () { window.print(); });
   $('cnl-clear').addEventListener('click', function () {
-    $('cnl-text').value = ''; $('cnl-fields').querySelectorAll('input,textarea').forEach(function (x) { x.value = ''; });
+    $('cnl-text').value = ''; $('cnl-ing').value = ''; renderIng(); $('cnl-fields').querySelectorAll('input,textarea').forEach(function (x) { x.value = ''; });
     $('cnl-amt').value = 1; $('cnl-amtu').value = 'serving'; $('cnl-basis').value = 'serving'; $('cnl-fields').hidden = true; $('cnl-out').innerHTML = ''; showMsg('');
   });
 })();

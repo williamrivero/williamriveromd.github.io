@@ -39,7 +39,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <!-- DESKTOP-PREPAINT --><script>try{if(localStorage.getItem('wgmr-desktop')==='1'){document.documentElement.setAttribute('data-view','desktop');var v=document.querySelector('meta[name=viewport]');if(v)v.setAttribute('content','width=1024');}}catch(e){}</script><!-- /DESKTOP-PREPAINT -->
 <title>CKD Nutrition Label Scanner</title>
-<meta name="description" content="Upload a food nutrition label and instantly get CKD safety flags — phosphorus, potassium, sodium, and protein warnings for your kidney stage.">
+<meta name="description" content="Scan a food label or PDF for CKD: phosphorus, potassium, sodium and protein against your meal budget, plus an ingredient check for additives, herbs and cancer-classified ingredients.">
 <meta name="keywords" content="CKD food label scanner, kidney safe food checker Philippines, nutrition label kidney disease, phosphorus food label CKD, potassium food scanner, kidney food safety checker, food label analyzer CKD, packaged food kidney safe, dialysis food checker, kidney patient food app, food label scanner Philippines, CKD nutrition app, kidney safe packaged food, food label phosphorus checker, potassium food label scan, kidney diet food checker, supermarket kidney safe food, CKD food guide Philippines, food label reader kidney, nutrition facts kidney patient">
 <meta name="author" content="Renal Care Matters">
 <meta name="robots" content="index, follow">
@@ -56,7 +56,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:modified_time" content="2026-06-23T04:42:42+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="CKD Nutrition Label Scanner">
-<meta property="og:description" content="Upload a food nutrition label and instantly get CKD safety flags — phosphorus, potassium, sodium, and protein warnings for your kidney stage.">
+<meta property="og:description" content="Scan a food label or PDF for CKD: phosphorus, potassium, sodium and protein against your meal budget, plus an ingredient check for additives, herbs and cancer-classified ingredients.">
 <meta property="og:url" content="https://renalcarematters.com/guides/ckd-label-scanner">
 <meta property="og:image" content="https://renalcarematters.com/images/og/ckd-label-scanner.jpg">
 <meta property="og:image:width" content="1200">
@@ -66,7 +66,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CKD Nutrition Label Scanner">
-<meta name="twitter:description" content="Upload a food nutrition label and instantly get CKD safety flags — phosphorus, potassium, sodium, and protein warnings for your kidney stage.">
+<meta name="twitter:description" content="Scan a food label or PDF for CKD: phosphorus, potassium, sodium and protein against your meal budget, plus an ingredient check for additives, herbs and cancer-classified ingredients.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/ckd-label-scanner.jpg">
 <meta name="twitter:image:alt" content="Food Label Scanner share card: an instant noodle label scanned, sodium well above a sample patient meal budget, phosphate additive flagged, Renal Care Matters">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
@@ -2240,7 +2240,7 @@ html[data-view="desktop"] body{min-width:1024px;}
 }
 </style>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
-<link rel="stylesheet" href="/assets/ckd-nutrition.css?v=1">
+<link rel="stylesheet" href="/assets/ckd-nutrition.css?v=2">
 <!-- CNH-COMPOSITION-ASSETS -->
 <link rel="stylesheet" href="/assets/ckd-nutri-landing.css?v=6540aa2b02">
 <script defer src="/assets/ckd-nutri-landing.js?v=756594f289"></script>
@@ -2261,14 +2261,14 @@ html[data-view="desktop"] body{min-width:1024px;}
    <p class="cnh-eyebrow">Nutrition · CKD · Label scanner</p>
    <h1 id="cnh-title">CKD Nutrition <em>Label Scanner</em></h1>
    <div class="cnh-reel">
-    <div class="cnh-reel-top"><span>Labels <span id="cnh-position">01 / 04</span></span>
+    <div class="cnh-reel-top"><span>Labels <span id="cnh-position">01 / 06</span></span>
      <div class="cnh-controls" hidden><button type="button" id="cnh-prev" aria-label="Previous example">‹</button><button type="button" id="cnh-pause" aria-label="Pause the preview" aria-pressed="false">Ⅱ</button><button type="button" id="cnh-next" aria-label="Next example">›</button></div>
     </div>
     <h2 id="cnh-topic">Example</h2>
     <p class="cnh-topic-desc" id="cnh-topic-desc"></p>
     <a class="cnh-topic-link" id="cnh-topic-link" href="#scanner">Load this example →</a>
    </div>
-   <!-- cnh-desc --><p class="cnh-desc" data-lang="en">Photograph a Nutrition Facts panel and its ingredient list. The text is read on your phone, every value can be corrected, and the amount eaten is judged against one patient’s CKD meal budget, with phosphate and potassium additives flagged.</p><p class="cnh-desc lang-hidden" data-lang="tl">Mag-upload o kumuha ng litrato ng kahit anong Nutrition Facts label ng pagkain — makakuha ka agad ng CKD safety flags na magpapakita kung ligtas ba ang produktong ito para sa iyong kidney stage.</p><p class="cnh-desc lang-hidden" data-lang="ceb">Pag-upload o pagkuha og litrato sa bisan unsang Nutrition Facts label sa pagkaon — makakuha ka dayon og CKD safety flags nga magpakita kung safe ba kini nga produkto para sa imong kidney stage.</p><p class="cnh-desc lang-hidden" data-lang="kap">Mag-upload o kunan mung litrato ing Nutrition Facts label ning maski sanu mang pagkain — makuha mu agad ing CKD safety flags a magpakit nung safe ya ing produktung ini para king kidney stage mu.</p><!-- /cnh-desc -->
+   <!-- cnh-desc --><p class="cnh-desc" data-lang="en">Photograph a Nutrition Facts panel and its ingredient list. The text is read on your phone, every value can be corrected, and the amount eaten is judged against one patient’s CKD meal budget, and the ingredient list is checked for phosphate, potassium and sodium additives, risky herbs and ingredients with a cancer classification.</p><p class="cnh-desc lang-hidden" data-lang="tl">Mag-upload o kumuha ng litrato ng kahit anong Nutrition Facts label ng pagkain — makakuha ka agad ng CKD safety flags na magpapakita kung ligtas ba ang produktong ito para sa iyong kidney stage.</p><p class="cnh-desc lang-hidden" data-lang="ceb">Pag-upload o pagkuha og litrato sa bisan unsang Nutrition Facts label sa pagkaon — makakuha ka dayon og CKD safety flags nga magpakita kung safe ba kini nga produkto para sa imong kidney stage.</p><p class="cnh-desc lang-hidden" data-lang="kap">Mag-upload o kunan mung litrato ing Nutrition Facts label ning maski sanu mang pagkain — makuha mu agad ing CKD safety flags a magpakit nung safe ya ing produktung ini para king kidney stage mu.</p><!-- /cnh-desc -->
    <div class="cnh-actions"><a class="cnh-button cnh-primary" href="#scanner">Scan a label</a><a class="cnh-button" href="calc-ckd-nutrition-rx.html">Set the patient’s targets</a></div>
 <style id="xpl-css">
 .xpl{--xpl-bg:#fff;--xpl-bd:#d9e1ea;--xpl-tx:#475569;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;margin:16px 0 0;max-width:540px;padding:10px;border:1px solid var(--xpl-bd);border-radius:14px;background:var(--xpl-bg);box-shadow:0 4px 14px rgba(15,30,51,.07);box-sizing:border-box;text-align:left;}
@@ -2381,7 +2381,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
  </div>
 </section>
 <section class="cnh-section" aria-label="What the tool covers">
- <div class="cnh-counts"><a class="cnh-count" href="#scanner" aria-label="8 label values read"><strong aria-hidden="true">8</strong><span>Label values read</span><small>Every one can be corrected →</small></a><a class="cnh-count" href="#scanner" aria-label="3 additive families"><strong aria-hidden="true">3</strong><span>Additive families</span><small>Phosphate, potassium, sodium →</small></a><a class="cnh-count" href="#scanner" aria-label="0 files uploaded"><strong aria-hidden="true">0</strong><span>Files uploaded</span><small>The photo is read on this device →</small></a></div>
+ <div class="cnh-counts"><a class="cnh-count" href="#scanner" aria-label="8 label values read"><strong aria-hidden="true">8</strong><span>Label values read</span><small>Every one can be corrected →</small></a><a class="cnh-count" href="#ingredients" aria-label="43 ingredients watched"><strong aria-hidden="true">43</strong><span>Ingredients watched</span><small>Additives, herbs, cancer flags →</small></a><a class="cnh-count" href="#scanner" aria-label="0 files uploaded"><strong aria-hidden="true">0</strong><span>Files uploaded</span><small>The photo is read on this device →</small></a></div>
  <p class="cnh-source">Counts are read from the scanner below. A value missing from the label is shown as unknown, never as zero.</p>
 </section>
 <section class="cnh-section" aria-labelledby="cnh-scen-title">
@@ -2646,9 +2646,10 @@ function setGuideLang(lang){
   </svg>
 </button>
 <script>(function(){var b=document.getElementById('scrollTopBtn');if(!b)return;window.addEventListener('scroll',function(){b.classList.toggle('visible',window.scrollY>300);},{passive:true});})();</script>
-<script src="/assets/ckd-nutrition-core.js?v=6" defer></script>
+<script src="/assets/ckd-nutrition-core.js?v=7" defer></script>
 <script src="/assets/ckd-nutrition-ui.js?v=3" defer></script>
-<script src="/assets/ckd-label.js?v=3" defer></script>
+<script src="/assets/ckd-ingredients.js?v=1" defer></script>
+<script src="/assets/ckd-label.js?v=4" defer></script>
 <script src="../assets/symptom-widget.62e7577fca.js" defer></script>
 <script src="../assets/image-lightbox.js" defer></script>
 <!-- Floating dark + desktop toggles (relocated from the lang-bar strip) -->
