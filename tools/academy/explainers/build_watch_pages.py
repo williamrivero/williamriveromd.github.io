@@ -28,6 +28,12 @@ SITE = "https://renalcarematters.com"
 FONT = next((str(p) for p in [Path("/usr/share/fonts/opentype/inter/Inter-Bold.otf"), Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf")] if p.exists()), "Inter-Bold.otf")
 
 VIDEOS = [
+    {"name": "renal-arcade", "video": "/videos/arcade/renal-arcade-teaser.mp4",
+     "poster": "videos/arcade/renal-arcade-teaser.jpg", "kind": "Teaser",
+     "title": "Renal Arcade: 13 little escapes",
+     "desc": "A one-minute teaser of the Renal Arcade: thirteen free browser games with kidney knowledge along the way, "
+             "for patients and families, the dialysis team, students and doctors, and the whole unit. Play a little. Learn a little.",
+     "tool": "/renal-arcade", "tool_label": "Open the Renal Arcade", "script": "renal-arcade"},
     {"name": "custom-curriculum", "video": "/videos/academy/custom-curriculum-explainer.mp4",
      "poster": "videos/academy/custom-curriculum-explainer.jpg",
      "title": "Custom Curriculum Builder: Create a Learning Path for Your Team",
@@ -228,6 +234,7 @@ def transcript(v: dict) -> str:
 
 # Groups on the Videos page, in page order; a video in VIDEOS but in no group lands in "More videos".
 GROUPS = [
+    ("Renal Arcade", "A one-minute look at the free kidney-themed browser games.", ["renal-arcade"]),
     ("Finding kidney care", "Using service filters, map layers, facility details and favorites.", ["kidney-care"]),
     ("Guides, the Journal Club, Renal Rounds, Physiology and the Atlas", "Finding a guide, appraising a new study with us, working through a case in Renal Rounds, moving through the Normal Kidney Physiology course, and finding your way around the Nephrology Visual Atlas.", ["guides", "journal-club", "renal-rounds", "physiology", "atlas"]),
     ("Renal Care Academy", "How to move through a module and use the study tools.", ["study-tools", "custom-curriculum"]),
@@ -586,6 +593,7 @@ SHARE = {
     "disaster-drills": ("Rehearse for a typhoon, earthquake or fire with your team: a tabletop simulator, call-down timer and evacuation sheet.", "dialysis teams"),
     "paratus": ("Keep emergency quick cards, courses and drills in your pocket, working with no signal.", "dialysis teams"),
     "interaction-checker": ("Check a patient's medicines for interactions and kidney dosing, from normal function to dialysis.", "clinicians"),
+    "renal-arcade": ("Thirteen free kidney-themed browser games for patients, families, the dialysis team and students. Play a little. Learn a little.", None),
     "drug-index": ("Look up any FDA Philippines-registered drug, with kidney dosing and interaction checks, even with no signal.", "clinicians"),
 }
 
@@ -599,8 +607,15 @@ def share_desc(v: dict, dur: str) -> str:
     return d
 
 
+# Social caption written for a promo video instead of the "<title> — <description>" message (Dec 12 2026, William).
+CAPTION = {"renal-arcade": "Need a little break? The Renal Arcade has 13 free kidney-themed games for patients, families, the dialysis team, "
+                           "students and doctors. No download. Play a little. Learn a little. Watch the 1-minute teaser:"}
+
+
 def share_text(v: dict, dur: str) -> str:
     """Plain-sentence message that travels with a shared video or link (no emoji, under 280 characters)."""
+    if v["name"] in CAPTION:
+        return CAPTION[v["name"]]
     t = f"{v['title']} \u2014 {share_desc(v, dur)} Watch on Renal Care Matters:"
     assert len(t) <= 280, (v["name"], len(t))
     return t
@@ -673,12 +688,12 @@ def watch_page(v: dict, dur: str) -> str:
 <meta name="twitter:image" content="{img}">
 <meta name="twitter:image:alt" content="{title}: a frame from the video with a play button">
 <script type="application/ld+json">{jsonld}</script>"""
-    fname = f"renalcarematters-{n}-explainer.mp4"
+    fname = f"renalcarematters-{n}-{'teaser' if v.get('kind') == 'Teaser' else 'explainer'}.mp4"
     tr = transcript(v)
     tr_block = f'<details class="w-tr"><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else ""
     captions = f'<track kind="captions" src="{html.escape(caption_src)}" srclang="en" label="English">' if v.get("captions") else ""
     body = f"""<section class="w-hero"><div class="in">
-<div class="w-crumb"><a href="/watch/">Videos</a><span aria-hidden="true">›</span><span>Cartoon explainer</span></div>
+<div class="w-crumb"><a href="/watch/">Videos</a><span aria-hidden="true">›</span><span>{v.get("kind", "Cartoon explainer")}</span></div>
 <span class="w-tag">Video · {dur}</span>
 <h1>{title}</h1>
 <p class="w-lead">{desc}</p>

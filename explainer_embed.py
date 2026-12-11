@@ -29,6 +29,7 @@ REPO = Path(__file__).resolve().parent
 
 # name -> (video path, title, length label, length m:ss, accent, accent in dark mode)
 VIDEOS = {
+    "renal-arcade": ("/videos/arcade/renal-arcade-teaser.mp4", "Renal Arcade: 13 little escapes", "1 min", "1:00", "#0e4a50", "#8fd3d8"),   # Dec 12 2026 teaser
     "custom-curriculum": ("/videos/academy/custom-curriculum-explainer.mp4", "Custom Curriculum Builder: Create a Learning Path for Your Team", "2 min 50 s", "2:50", "#0e4a50", "#8fd3d8"),
     "kidney-care": ("/videos/kidney-care/kidney-care-finder-explainer.mp4", "How to use Kidney Care Finder", "3 min 50 s", "3:50", "#0e4a50", "#8fd3d8"),
     "atlas": ("/videos/guides/atlas-explainer.mp4", "How to use the Nephrology Visual Atlas", "2 min 26 s", "2:26", "#3b1f4a", "#d9c2e8"),
@@ -52,6 +53,9 @@ VIDEOS = {
     "nutrition-tools": ("/videos/tools/nutrition-tools-explainer.mp4", "How to use the Nutrition Tools", "2 min 46 s", "2:46", "#2e6b3e", "#8fd19e"),
     "megacode-shared-monitor": ("/videos/academy/megacode-shared-monitor-explainer.mp4", "The shared monitor display", "59 s", "0:59", "#0e4a50", "#8fd3d8"),
 }
+
+# Card label under the title; explainers by default.
+KIND = {"renal-arcade": "Teaser"}
 
 SHARE_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/>'
              '<circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>')
@@ -173,7 +177,7 @@ def card(name: str, el_id: str = "explainer") -> str:
             f'<img src="{poster}" alt="" width="1280" height="720" decoding="async" fetchpriority="low">'
             f'<span class="xpl-play" aria-hidden="true">{PLAY_SVG}</span><span class="xpl-dur" aria-hidden="true">{dur}</span></a>'
             f'<div class="xpl-cap"><span class="xpl-t">{html.escape(title)}</span>'
-            f'<span class="xpl-s">Cartoon explainer &middot; {dur_label}</span>'
+            f'<span class="xpl-s">{KIND.get(name, "Cartoon explainer")} &middot; {dur_label}</span>'
             f'<span class="xpl-acts"><button type="button" class="xpl-share" aria-label="Share this explainer video">{SHARE_SVG}<span>Share</span></button></span></div>'
             + (f'<details class="xpl-tr"><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else "")
             + "</div>")
