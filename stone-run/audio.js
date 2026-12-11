@@ -13,9 +13,9 @@ window.StoneAudio=(()=>{
     win:[[523,0,.12],[659,.13,.12],[784,.26,.12],[1047,.40,.30]],
     over:[[392,0,.15],[330,.17,.15],[262,.34,.28]]
   };
-  let enabled=true,context=null,master=null;
+  let enabled=false,context=null,master=null;
   const voices=new Set();
-  try{enabled=localStorage.getItem('rcm-stone-run-sound')!=='off'}catch{}
+  try{enabled=localStorage.getItem('rcm-stone-run-sound')==='on'}catch{}
   const button=document.querySelector('#sound');
   function render(){button.textContent='Sound: '+(enabled?'on':'off');button.setAttribute('aria-pressed',String(enabled))}
   function stop(){for(const voice of voices){try{voice.stop()}catch{}}voices.clear()}
