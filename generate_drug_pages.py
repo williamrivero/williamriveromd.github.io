@@ -821,6 +821,8 @@ html[data-theme="dark"] .dd-ms-src-ok { color: #8fd3a0; }
     -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .mss * { color: inherit; }
   .mss-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2.5pt solid #1a6b72; padding: 0 0 6pt; margin: 0 0 8pt; }
+  .mss .mss-logo { flex: none; height: 30pt !important; width: auto !important; max-width: none !important; display: block; margin: 0 0 1pt; }
+  .mss-ttl { flex: 1; min-width: 0; border-left: .75pt solid #c9d3de; padding-left: 10pt; }
   .mss-kicker { font: 700 8pt 'Inter', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #1a6b72 !important; }
   .mss h1 { font: 800 19pt/1.1 'Inter', sans-serif; margin: 2pt 0 0; color: #13283f !important; }
   .mss-date { font-size: 9.5pt; color: #4b5a6e !important; white-space: nowrap; }
@@ -2360,7 +2362,7 @@ function build(){var R=routine(),out=$('ms-out');
       '</tbody></table></section>';}
   var today=new Date(),dstr=today.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   var routineLine='Wakes '+fmt(R.wake)+' · Breakfast '+(R.skip.B?'none':fmt(R.bf))+' · Lunch '+(R.skip.L?'none':fmt(R.lu))+' · Dinner '+(R.skip.D?'none':fmt(R.di))+' · Bedtime '+fmt(R.bed);
-  var sheet='<div id="ms-sheet" class="mss" aria-hidden="true"><header class="mss-head"><div><div class="mss-kicker">Renal Care Matters</div><h1>My medication schedule</h1></div>'+
+  var sheet='<div id="ms-sheet" class="mss" aria-hidden="true"><header class="mss-head"><img class="mss-logo" src="/brand/care-loop-v2/master/rcm-primary-color.svg" alt="Renal Care Matters"><div class="mss-ttl"><div class="mss-kicker">Med Scheduler</div><h1>My medication schedule</h1></div>'+
     '<div class="mss-date">Prepared '+esc(dstr)+'</div></header>'+
     '<div id="mss-details"></div>'+mealWarning+
     '<p class="mss-routine">'+esc(routineLine)+(hdOn?'<br><b>Hemodialysis:</b> '+HDPLANS.map(function(g){return esc(shiftLabel(g));}).join('<br>'):'')+'</p>'+

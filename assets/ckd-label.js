@@ -363,3 +363,21 @@
     $('cnl-amt').value = 1; $('cnl-amtu').value = 'serving'; $('cnl-basis').value = 'serving'; $('cnl-fields').hidden = true; $('cnl-out').innerHTML = ''; showMsg('');
   });
 })();
+
+/* Print-only site logo (Dec 11 2026, Dr. Rivero: every printed or saved PDF shows the current kidney-in-hand logo).
+   A browser print of this page starts with the primary lockup from brand/care-loop-v2; hidden on screen. */
+(function () {
+  var d = document;
+  function add() {
+    if (!d.body || d.querySelector('.rcm-pbrand')) return;
+    var st = d.createElement('style'); st.id = 'rcm-pbrand-css';
+    st.textContent = '.rcm-pbrand{display:none}@media print{.rcm-pbrand{display:flex!important;align-items:flex-end;justify-content:space-between;gap:12px;' +
+      'margin:0 0 10px;padding:0 0 6px;border-bottom:2px solid #1a6b72;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      '.rcm-pbrand img{height:36px!important;width:auto!important;max-width:none!important;display:block}' +
+      '.rcm-pbrand span{font:600 10px/1.3 Manrope,Inter,Arial,sans-serif;color:#4b5a6e!important}}';
+    var el = d.createElement('div'); el.className = 'rcm-pbrand'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<img src="/brand/care-loop-v2/master/rcm-primary-color.svg" alt="Renal Care Matters"><span>renalcarematters.com</span>';
+    d.head.appendChild(st); d.body.insertBefore(el, d.body.firstChild);
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', add); else add();
+})();
