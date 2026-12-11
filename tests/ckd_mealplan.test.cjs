@@ -88,5 +88,43 @@ ok(!pk(kn).notes.some(n => /Leach/.test(n)), 'no leaching note without a potassi
 // Seasoning budget is what is left of the sodium limit
 w.days.forEach(d => ok(d.seasoning.sodiumMg <= 2000 - d.totals.sodium + 50, d.label + ': seasoning budget within the limit'));
 
+// Texture-modified diets (IDDSI): only dishes that can be prepared at that level; regular weeks never get texture-only dishes
+w.days.forEach(d => d.meals.forEach(m => ok(!MP.DISHES.find(x => x.id === m.dishId).txOnly, 'regular diet: no texture-only dish (' + m.dishId + ')')));
+['soft', 'minced', 'pureed'].forEach((t, i) => {
+  const tw = MP.build(Object.assign({}, HD, { texture: t }));
+  tw.days.forEach(d => {
+    ok(d.meals.length === 5, t + ' ' + d.label + ': five meals');
+    d.meals.forEach(m => {
+      ok((MP.TXMAX[m.dishId] || 0) >= i + 1, t + ': ' + m.dishId + ' can be made ' + t);
+      ok(!/cucumber/.test(m.text + m.name), t + ': no raw cucumber');
+      ok(!m.items.some(it => ['pandesal', 'bread_white', 'crackers', 'bangus', 'galunggong', 'grapes', 'singkamas', 'pineapple', 'watermelon', 'sago'].includes(it.id)), t + ': no bread, crackers, bony fish or high-risk fruit (' + m.dishId + ')');
+    });
+  });
+  if (i >= 1) ok(tw.days.every(d => d.totals.fluid > w.days[d.index].totals.fluid), t + ': lugaw and blending liquid count as fluid');
+});
+const ve = MP.build(Object.assign({}, HD, { texture: 'pureed', avoid: ['vegetarian', 'egg'] }));
+ok(ve.days.every(d => d.meals.length >= 4), 'pureed + vegetarian + egg-free still fills the day');
+
+// Formula plans (tube feeding, full liquid)
+const HDp = Object.assign({}, HD, { dialysis: true });
+const rf = MP.feeding(HDp, {});
+ok(rf.formula === 'renal_hd', 'dialysis defaults to a renal dialysis formula');
+ok(Math.abs(rf.totals.kcal - 1800) < 60, 'volume meets the energy target (' + rf.totals.kcal + ')');
+ok(rf.perFeed * rf.feeds === rf.volume && rf.schedule.length === 6, 'six bolus feeds that add up');
+ok(rf.fluid.total === rf.volume + 30 * 12, 'flushes counted: 30 mL before and after each feed');
+ok(rf.flags.some(f => f.key === 'fluid'), 'over the dialysis fluid allowance is flagged');
+const sf = MP.feeding(HDp, { formula: 'standard' });
+ok(sf.flags.some(f => f.key === 'potassium') && sf.flags.some(f => f.key === 'phosphorus'), 'standard formula flags potassium and phosphorus over the limits');
+const lab = MP.feeding(HDp, { formula: 'renal_hd', label: { kcalMl: 2, protein: 90 } });
+ok(lab.label.kcalMl === 2 && lab.volume < rf.volume, 'label values replace the typical ones');
+const ct = MP.feeding(HDp, { method: 'continuous', hours: 20 });
+ok(ct.rate * 20 === ct.volume && ct.feeds === null, 'continuous rate x hours = volume');
+const bl = MP.feeding(Object.assign({}, HD, { avoid: ['chicken'] }), { formula: 'blend' });
+ok(bl.recipe && bl.recipe.protein === 'tilapia', 'blend follows allergy filters');
+ok(Math.abs(bl.totals.protein - 66) <= 6, 'blend protein near the target (' + bl.totals.protein + ')');
+ok(Math.abs(bl.recipe.volume - bl.totals.kcal) < 120, 'blend is about 1 kcal/mL');
+const or = MP.feeding(HD, { mode: 'oral', formula: 'blend' });
+ok(or.mode === 'oral' && or.formula !== 'blend' && or.fluid.flushes === 0, 'oral full-liquid plan: no blend, no flushes');
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

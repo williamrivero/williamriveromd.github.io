@@ -2302,6 +2302,33 @@ html[data-theme="dark"] .section-body p { color: #c0cad8; }
 .mp-flag.high{background:rgba(239,68,68,.1);color:#991b1b;}
 .mp-actions{margin-top:12px;}
 .mp-new{font:inherit;font-size:12px;font-weight:600;color:#fff;background:var(--teal);border:none;border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer;}
+/* texture / feeding route (Dec 2026) */
+.mp-tf-row{flex-basis:100%;border:1px solid var(--border);border-radius:10px;padding:10px 14px 12px;margin:0;}
+.mp-tf-row legend{font-size:12px;font-weight:600;padding:0 6px;}
+.mp-tf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px;}
+.mp-tf-grid .form-group{margin:0;}
+.mp-tf-grid label{font-size:12px;}
+.mp-tf-label{margin-top:10px;}
+.mp-tf-label summary{font-size:12px;font-weight:600;color:var(--teal);cursor:pointer;padding:6px 0;}
+.mp-tf-label .mp-tf-grid{margin-top:6px;}
+.mp-fd{border:1px solid var(--border);border-top:none;padding:14px 18px;}
+.mp-fd h4{font-family:'Inter',sans-serif;font-size:13px;font-weight:700;color:var(--navy);margin:0 0 8px;}
+.mp-fd-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;}
+.mp-fd-box{border:1px solid var(--border);border-radius:9px;padding:8px 11px;}
+.mp-fd-box .v{font-family:'Inter',sans-serif;font-size:18px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;}
+.mp-fd-box .l{font-size:10.5px;color:var(--text-muted);line-height:1.4;}
+.mp-fd-sched{width:100%;border-collapse:collapse;font-size:12px;}
+.mp-fd-sched th,.mp-fd-sched td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top;}
+.mp-fd-sched th{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);font-weight:700;}
+.mp-fd-sched td:first-child{white-space:nowrap;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;}
+.mp-fd ul{margin:0;padding-left:18px;font-size:12px;color:var(--text-mid);line-height:1.6;}
+.mp-fd .mp-day-tots{padding:10px 0 2px;}
+.mp-fd .mp-flag{margin:8px 0 0;}
+.mp-fd-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;}
+@media(max-width:700px){.mp-fd-cols{grid-template-columns:1fr;}}
+html[data-theme="dark"] .mp-fd h4,html[data-theme="dark"] .mp-fd-box .v,html[data-theme="dark"] .mp-fd-sched td:first-child{color:#e8eaf0;}
+html[data-theme="dark"] .mp-fd,html[data-theme="dark"] .mp-fd-box,html[data-theme="dark"] .mp-fd-sched th,html[data-theme="dark"] .mp-fd-sched td,html[data-theme="dark"] .mp-tf-row{border-color:#2a3548;}
+html[data-theme="dark"] .mp-tf-label summary{color:#7fd6da;}
 html[data-theme="dark"] .mp-tot b{color:#e8eaf0;}
 html[data-theme="dark"] .mp-flag.warn{color:#fcd34d;}
 html[data-theme="dark"] .mp-flag.high{color:#fca5a5;}
@@ -2964,6 +2991,49 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <label for="mp-budget" style="font-size:12px;">Food budget</label>
 <select id="mp-budget"><option value="moderate">Moderate</option><option value="tight">Tight (no beef or pricier fish)</option><option value="flexible">Flexible</option></select>
 </div>
+<div class="form-group" style="margin:0;max-width:320px;">
+<label for="mp-texture" style="font-size:12px;">Food texture / feeding route</label>
+<select id="mp-texture" onchange="mpTexSync(true)">
+<option value="regular">Regular diet</option>
+<option value="soft">Soft and bite-sized (IDDSI 6)</option>
+<option value="minced">Minced and moist (IDDSI 5)</option>
+<option value="pureed">Pureed (IDDSI 4)</option>
+<option value="fullliq">Full liquid (oral formula)</option>
+<option value="clearliq">Clear liquid (short term only)</option>
+<option value="tube">Tube feeding (NGT or gastrostomy)</option>
+</select>
+<div class="hint" id="mp-texture-hint">Texture follows the swallowing assessment of the speech-language pathologist or physician.</div>
+</div>
+<fieldset id="mp-tf-row" class="mp-tf-row" style="display:none;">
+<legend>Feeding plan</legend>
+<div class="mp-tf-grid">
+<div class="form-group mp-tf-tube"><label for="mp-tf-route">Tube</label>
+<select id="mp-tf-route" onchange="mpTexSync()"><option value="ngt">Nasogastric (NGT)</option><option value="peg">Gastrostomy (PEG or G-tube)</option><option value="nj">Nasojejunal / jejunostomy</option></select></div>
+<div class="form-group"><label for="mp-tf-formula">Formula</label>
+<select id="mp-tf-formula" onchange="mpTfFormula()"><option value="renal_hd">Renal (dialysis)</option><option value="renal_lp">Renal (low protein)</option><option value="standard">Standard</option><option value="diabetes">Diabetes-specific</option><option value="blend" class="mp-tf-tube">Home blend (osterized)</option></select></div>
+<div class="form-group mp-tf-tube"><label for="mp-tf-method">How it is given</label>
+<select id="mp-tf-method" onchange="mpTexSync()"><option value="bolus">Bolus feeds</option><option value="continuous">Continuous pump</option></select></div>
+<div class="form-group mp-tf-bolus"><label for="mp-tf-feeds"><span class="mp-tf-oral-only">Servings</span><span class="mp-tf-tube">Feeds</span> per day</label>
+<input id="mp-tf-feeds" type="number" min="3" max="8" step="1" value="6" placeholder="e.g. 6"/></div>
+<div class="form-group mp-tf-cont"><label for="mp-tf-hours">Pump hours per day</label>
+<input id="mp-tf-hours" type="number" min="8" max="24" step="1" value="20" placeholder="e.g. 20"/></div>
+<div class="form-group mp-tf-tube"><label for="mp-tf-flush">Water flush before and after each feed (mL)</label>
+<input id="mp-tf-flush" type="number" min="0" max="100" step="5" value="30" placeholder="e.g. 30"/></div>
+</div>
+<details class="mp-tf-label" id="mp-tf-label">
+<summary>Formula label values (per 1,000 mL): replace the typical values with your product's label</summary>
+<div class="mp-tf-grid">
+<div class="form-group"><label for="mp-tf-kcal">Energy (kcal/mL)</label><input id="mp-tf-kcal" type="number" step="0.1" min="0.5" max="2.5"/></div>
+<div class="form-group"><label for="mp-tf-prot">Protein (g/L)</label><input id="mp-tf-prot" type="number" step="1" min="0"/></div>
+<div class="form-group"><label for="mp-tf-carb">Carbohydrate (g/L)</label><input id="mp-tf-carb" type="number" step="1" min="0"/></div>
+<div class="form-group"><label for="mp-tf-na">Sodium (mg/L)</label><input id="mp-tf-na" type="number" step="10" min="0"/></div>
+<div class="form-group"><label for="mp-tf-k">Potassium (mg/L)</label><input id="mp-tf-k" type="number" step="10" min="0"/></div>
+<div class="form-group"><label for="mp-tf-p">Phosphorus (mg/L)</label><input id="mp-tf-p" type="number" step="10" min="0"/></div>
+</div>
+<div class="hint">The values filled in are approximate for this type of formula, not a brand. Product labels differ, so enter the label of the formula the patient actually uses.</div>
+</details>
+<div class="hint mp-tf-blendnote" style="display:none;">The home blend is made from rice, one protein food, low-potassium vegetables and oil, weighed from the food table and blended with water to about 1 kcal/mL.</div>
+</fieldset>
 </div>
 <div class="check-section-label"><span data-lang="en">Weight Goal</span></div>
 <div style="margin-bottom:24px;">
@@ -3081,9 +3151,9 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <div id="meal-plan-wrap" style="display:none;margin-top:24px;">
 <div style="background:var(--navy);padding:16px 22px;border-radius:10px 10px 0 0;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
 <div>
-<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.55);margin-bottom:3px;">Personalized draft</div>
-<div style="font-size:17px;font-weight:600;color:white;font-family:'Inter',sans-serif;">Sample 7-Day Meal Plan based on Daily Nutrition Prescription</div>
-<div style="font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;">Portions weighed against this prescription · Filipino foods · Daily totals shown</div>
+<div id="mp-head-kicker" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.55);margin-bottom:3px;">Personalized draft</div>
+<div id="mp-head-title" style="font-size:17px;font-weight:600;color:white;font-family:'Inter',sans-serif;">Sample 7-Day Meal Plan based on Daily Nutrition Prescription</div>
+<div id="mp-head-sub" style="font-size:12px;color:rgba(255,255,255,.6);margin-top:3px;">Portions weighed against this prescription · Filipino foods · Daily totals shown</div>
 </div>
 <div id="mp-allergy-tags" style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;"></div>
 </div>
@@ -3988,7 +4058,7 @@ function _doExportDietPDF(logo) {
     ['Kidney status', stage.replace(/\s+—\s+/,' · ')], ['Activity level', optText('f-act').replace(/\s+—.*$/,'')],
     ['Latest labs', labs], [dial ? 'Urine output' : 'Protein plan', dial ? optText('f-uo') : (protPlan || 'Not applicable')],
     ['Conditions', conds.join(', ') || 'None recorded'], ['Food allergies', allergies.join(', ') || 'None recorded'],
-    ['Date issued', dateStr], ['Prescribed by', validator]
+    ['Diet texture / feeding', (function(){ var t = val('mp-texture') || 'regular'; var o = optText('mp-texture'); if (t === 'tube') o = (val('mp-tf-route') === 'peg' ? 'Gastrostomy' : val('mp-tf-route') === 'nj' ? 'Nasojejunal / jejunostomy' : 'NGT') + ' · ' + optText('mp-tf-formula').replace(/\s*\(.*\)$/,''); return o.replace(/\s*\((IDDSI \d)\)/,' · $1'); })()], ['Prescribed by', validator]
   ], 4);
 
   // ── 1 Daily targets ──
@@ -4062,12 +4132,65 @@ function _doExportDietPDF(logo) {
     {label:'Date', value: dateStr}
   ]);
 
+  // ── attachment: feeding plan (tube feeding or full liquid) / clear-liquid note ──
+  var fdp = window._mp && window._mp.feed, mpw = $('meal-plan-wrap');
+  if (mpw && mpw.style.display !== 'none' && fdp) {
+    var tubeP = fdp.mode === 'tube', f1 = function(n){ return Math.round(n).toLocaleString('en-US'); }, fs = fdp.settings, ft = fdp.totals;
+    K.ensure(999);
+    K.section(tubeP ? 'Attachment: tube-feeding plan' : 'Attachment: full-liquid plan', null, 40);
+    K.para((tubeP ? optText('mp-tf-route') + ' · ' : 'Oral formula · ') + fdp.formulaLabel + '. The same plan every day.', {size:7.8, color:C.muted, after:3});
+    K.stats([
+      {label:'Formula a day', value: f1(fdp.volume), unit:'mL'},
+      fdp.method === 'continuous' ? {label:'Pump rate', value: String(fdp.rate), unit:'mL/h for ' + fdp.hours + ' h'} : {label: tubeP ? 'Per feed' : 'Per serving', value: String(fdp.perFeed), unit:'mL × ' + fdp.feeds},
+      {label:'Water flushes', value: tubeP ? f1(fdp.fluid.flushes) : '0', unit:'mL/day'},
+      {label:'Total fluid', value: f1(fdp.fluid.total), unit:'mL/day', mark: fdp.flags.some(function(f){ return f.key === 'fluid'; }) ? {t:'Over', tone:'danger'} : undefined},
+      {label:'Energy / protein', value: f1(ft.kcal), unit:'kcal · ' + ft.protein + ' g'}
+    ], 5);
+    var srows = fdp.schedule.map(function(x){ return [{t:x.time, b:true, color:C.navy}, {t: x.text + (tubeP && fdp.method !== 'continuous' && fdp.flush ? ', flush ' + fdp.flush + ' mL water before and after' : '')}]; });
+    K.section(tubeP ? 'Feeding schedule' : 'Serving schedule', null, 30);
+    K.table([{h:'Time', w:28}, {h: tubeP ? 'Feed' : 'Serving'}], srows, {size:7.6});
+    var trows = [
+      ['Energy', f1(ft.kcal) + ' kcal', f1(window._mp.extra.kcalMin) + '–' + f1(window._mp.extra.kcalMax) + ' kcal'],
+      ['Protein', ft.protein + ' g', window._mp.extra.protMin + '–' + window._mp.extra.protMax + ' g'],
+      ['Sodium', f1(ft.sodium) + ' mg', f1(fs.na) + ' mg'],
+      ['Potassium', f1(ft.potassium) + ' mg', fs.k ? f1(fs.k) + ' mg' : 'No limit'],
+      ['Phosphorus', f1(ft.phosphorus) + ' mg', fs.p ? f1(fs.p) + ' mg' : 'No limit'],
+      ['Carbohydrate', ft.carb + ' g', '—'],
+      ['Fluid', f1(fdp.fluid.total) + ' mL', fs.fluid ? f1(fs.fluid) + ' mL' : 'Free water about ' + f1(fdp.fluid.freeWater) + ' mL']
+    ].map(function(r){ return [{t:r[0], b:true}, {t:r[1], b:true, color:C.navy}, {t:r[2], color:C.muted}]; });
+    K.section('Daily totals against the prescription', null, 30);
+    K.table([{h:'Nutrient', w:40}, {h:'This plan', w:40}, {h:'Target or limit'}], trows, {size:7.6});
+    if (fdp.flags.length) K.callout({ tone:'danger', title:'Check before use', items: fdp.flags.map(function(f){ return f.text; }), size:7.6 });
+    if (fdp.recipe) {
+      K.section('Home blend recipe (whole day)', null, 24);
+      K.list(fdp.recipe.items.map(function(i){ return i.text; }).concat(['Water to make ' + f1(fdp.recipe.volume) + ' mL (about ' + f1(fdp.recipe.water) + ' mL)', 'Cook soft, blend smooth, strain through a fine sieve; refrigerate and use within 24 hours; discard a portion left out more than 2 hours.']), {cols:2, size:7.4});
+    }
+    K.section('Safety', null, 24);
+    K.list(tubeP ? [
+      '<b>Head of bed up 30–45°</b> during feeds and 30–60 minutes after.',
+      '<b>Check tube position</b> before every feed as taught; stop and call for coughing, vomiting or breathing difficulty.',
+      '<b>Medicines:</b> never crush extended-release or enteric-coated tablets; flush between medicines; ask the pharmacist which forms can go through the tube.',
+      '<b>Starting:</b> the team sets how fast to reach this volume; monitor potassium, phosphorus and magnesium after a period of poor intake (refeeding risk).',
+      '<b>Formula values</b> ' + (fdp.recipe ? 'for the home blend are summed from the food table.' : 'are the label values entered in the calculator: check them against the product used.'),
+      '<b>Review</b> with the renal dietitian after the first week, then with each laboratory panel.'
+    ] : [
+      '<b>Usually short term.</b> Advance the diet as swallowing and appetite allow.',
+      '<b>Thickness:</b> give liquids at the thickness the speech-language pathologist prescribed.',
+      '<b>Avoid</b> coconut water, orange juice and sports drinks when potassium is limited.',
+      '<b>Formula values</b> are the label values entered in the calculator: check them against the product used.'
+    ], {cols:2, size:7.2});
+  } else if (mpw && mpw.style.display !== 'none' && window._mp && window._mp.prof && window._mp.prof.texture === 'clearliq') {
+    K.ensure(40);
+    K.callout({ tone:'danger', title:'Clear-liquid diet: short term only', items:['Clear liquids give almost no protein and little energy: use for 1 to 3 days only, then advance to full liquid, a texture-modified diet or tube feeding.', 'Allowed: water within the fluid limit, home-made unsalted clear broth, plain gelatin, small amounts of strained apple or pear juice, tea or coffee without milk. Avoid coconut water, orange juice, sports drinks, bouillon cubes and salt substitutes.'], size:7.6 });
+  }
+
   // ── attachment: 7-day meal plan ──
   var mp = $('meal-plan-wrap'), wk = window._mp && window._mp.week;
   if (mp && mp.style.display !== 'none' && wk) {
     K.ensure(999); // start the attachment on a fresh page (running header included)
     K.section('Attachment: 7-day meal plan', null, 40);
     K.para('Built from this prescription with the site\u2019s food table. Each day shows its totals; follow each day as a whole. Meat and fish are raw weights; rice is cooked.', {size:7.6, color:C.muted, after:3});
+    if (wk.settings.tex) K.para('Texture: ' + window.RCMMealPlan.TEXTURES[wk.settings.texture].label + '. ' + ({1:'Cook until a fork mashes it; pieces no bigger than 1.5 cm; no bones, skin or crusts.',2:'Mince solids to 4 mm, moisten with sauce; rice as thick lugaw (counted as fluid).',3:'Blend each dish with about \u00bc cup broth until smooth; rice as blended lugaw (counted as fluid).'})[wk.settings.tex] + ' Liquids at the thickness the speech-language pathologist prescribed.', {size:7.6, after:3});
     var slotKeys = ['B','AM','L','PM','D'], slotNames = ['Breakfast','AM snack','Lunch','PM snack','Dinner'], rows = [];
     var f0 = function(n){ return Math.round(n).toLocaleString('en-US'); };
     wk.days.forEach(function(d){
@@ -4100,7 +4223,8 @@ function _doExportDietPDF(logo) {
   K.references([
     'Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. (2024). KDIGO 2024 clinical practice guideline for the evaluation and management of chronic kidney disease. Kidney International, 105(4S), S117–S314. https://doi.org/10.1016/j.kint.2023.10.018',
     'Ikizler, T. A., Burrowes, J. D., Byham-Gray, L. D., et al. (2020). KDOQI clinical practice guideline for nutrition in CKD: 2020 update. American Journal of Kidney Diseases, 76(3 Suppl 1), S1–S107. https://doi.org/10.1053/j.ajkd.2020.05.006'
-  ], 'Guideline sources');
+  ].concat(['soft','minced','pureed'].indexOf(val('mp-texture')) >= 0 ? ['Cichero, J. A. Y., Lam, P., Steele, C. M., et al. (2017). Development of international terminology and definitions for texture-modified foods and thickened fluids used in dysphagia management: The IDDSI framework. Dysphagia, 32(2), 293–314. https://doi.org/10.1007/s00455-016-9758-y'] : [])
+   .concat(val('mp-texture') === 'tube' ? ['Boullata, J. I., Carrera, A. L., Harvey, L., et al. (2017). ASPEN safe practices for enteral nutrition therapy. Journal of Parenteral and Enteral Nutrition, 41(1), 15–103. https://doi.org/10.1177/0148607116673053'] : []), 'Guideline sources');
 
   var file = (name||'Patient').replace(/\s+/g,'-').replace(/[^A-Za-z0-9\-]/g,'') || 'Patient';
   K.finish(new Date().toISOString().slice(0,10)+'-Nutrition-Rx-'+file+'.pdf');
@@ -4662,6 +4786,20 @@ function runCalc(){
       ? `Weight loss goal: ~${isHealthy?300:Math.round(4*calcWt)} kcal/day deficit applied · Target ${Math.round(Math.max(ibw,40)*10)/10} kg (IBW) · safe rate 0.5 kg/week`
       : `Weight gain goal: ~${isHealthy?300:Math.round(4*calcWt)} kcal/day surplus applied · Target ${Math.round(ibw*10)/10} kg (IBW) · safe rate 0.25 kg/week`
   );
+  { // food texture / feeding route (Dec 2026)
+    const tx = (document.getElementById('mp-texture')||{}).value || 'regular';
+    const tr = (document.getElementById('mp-tf-route')||{}).value, tfS = document.getElementById('mp-tf-formula');
+    const tfF = ({renal_hd:'a renal formula for dialysis',renal_lp:'a low-protein renal formula',standard:'a standard formula',diabetes:'a diabetes-specific formula',blend:'home blenderized (osterized) feeding'})[tfS && tfS.value] || 'formula';
+    const TXN = {
+      soft: 'Diet texture: soft and bite-sized (IDDSI level 6), per swallowing assessment',
+      minced: 'Diet texture: minced and moist (IDDSI level 5); liquids at the prescribed thickness',
+      pureed: 'Diet texture: pureed (IDDSI level 4); liquids at the prescribed thickness',
+      fullliq: 'Diet: full liquid, with ' + tfF + ' by mouth (see the full-liquid plan)',
+      clearliq: 'Diet: clear liquid, short term only (1–3 days); advance as tolerated',
+      tube: 'Feeding route: ' + ({ngt:'nasogastric tube',peg:'gastrostomy',nj:'nasojejunal or jejunostomy tube'}[tr] || 'feeding tube') + ' with ' + tfF + '; head of bed 30–45° during feeds'
+    };
+    if(TXN[tx]) rxNotes.unshift(TXN[tx]);
+  }
   document.getElementById('rx-notes').innerHTML = rxNotes.map(n=>`<li>${n}</li>`).join('');
 
   // ── Weight Goal Summary Panel ──
@@ -4758,9 +4896,10 @@ function buildMealPlan(p){
     hdDays: hdDays, session: (document.getElementById('mp-session')||{}).value || 'am',
     budget: (document.getElementById('mp-budget')||{}).value || 'moderate',
     avoid: avoid, purine: p.huc, otherAvoid: p.otherAllergies,
+    texture: (document.getElementById('mp-texture')||{}).value || 'regular', dialysis: !!(p.isHD || p.isPD),
     seedKey: [p.stage, Math.round(p.kcalMin), Math.round(p.protMin)].join('|')
   };
-  window._mp = { prof: prof, opts: { seed: 0, overrides: {} }, extra: p };
+  window._mp = { prof: prof, opts: { seed: 0, overrides: {} }, extra: p, tf: mpTfOpts() };
   renderMealPlan();
 }
 
@@ -4776,10 +4915,154 @@ function mpNewWeek(){
   renderMealPlan();
 }
 
+// ── Food texture / feeding route (Dec 2026) ──
+const MP_TF_TYPICAL = { // approximate per 1,000 mL for each formula type (not a brand); mirrors RCMMealPlan.FORMULAS
+  standard:{kcal:1.0,prot:44,carb:155,na:930,k:1570,p:760}, renal_hd:{kcal:1.8,prot:81,carb:161,na:1060,k:1060,p:720},
+  renal_lp:{kcal:1.8,prot:45,carb:196,na:790,k:1120,p:720}, diabetes:{kcal:1.2,prot:60,carb:114,na:1100,k:1900,p:800}
+};
+function mpTfFormula(byUser){
+  const f = document.getElementById('mp-tf-formula'); if(!f) return;
+  if(byUser !== false) f.dataset.touched = '1';
+  const t = MP_TF_TYPICAL[f.value], blend = f.value === 'blend';
+  document.getElementById('mp-tf-label').style.display = blend ? 'none' : '';
+  document.querySelector('.mp-tf-blendnote').style.display = blend ? '' : 'none';
+  if(t) ['kcal','prot','carb','na','k','p'].forEach(k => { const e = document.getElementById('mp-tf-'+k); if(e) e.value = t[k]; });
+}
+function mpTexSync(changed){
+  const sel = document.getElementById('mp-texture'), row = document.getElementById('mp-tf-row'); if(!sel || !row) return;
+  const v = sel.value, tube = v === 'tube', oral = v === 'fullliq';
+  row.style.display = tube || oral ? '' : 'none';
+  row.querySelector('legend').textContent = tube ? 'Tube-feeding plan' : 'Full-liquid plan (oral formula)';
+  const route = document.getElementById('mp-tf-route'), meth = document.getElementById('mp-tf-method');
+  if(tube && route.value === 'nj') meth.value = 'continuous';
+  meth.querySelector('option[value="bolus"]').disabled = tube && route.value === 'nj';
+  const cont = tube && meth.value === 'continuous';
+  row.querySelectorAll('.mp-tf-tube').forEach(e => e.style.display = tube ? '' : 'none');
+  row.querySelectorAll('.mp-tf-oral-only').forEach(e => e.style.display = tube ? 'none' : '');
+  row.querySelectorAll('.mp-tf-bolus').forEach(e => e.style.display = cont ? 'none' : '');
+  row.querySelectorAll('.mp-tf-cont').forEach(e => e.style.display = cont ? '' : 'none');
+  const f = document.getElementById('mp-tf-formula');
+  if(!tube && f.value === 'blend'){ f.value = 'renal_hd'; delete f.dataset.touched; }
+  if(!f.dataset.touched){
+    const st = (document.getElementById('f-stage')||{}).value || '', lp = ['4','5'].indexOf(st) >= 0 || (['3a','3b'].indexOf(st) >= 0);
+    const dmOn = (document.getElementById('c-dm')||{}).checked;
+    f.value = (st === 'HD' || st === 'PD') ? 'renal_hd' : lp ? 'renal_lp' : dmOn ? 'diabetes' : 'standard';
+  }
+  mpTfFormula(false);
+  const fe = document.getElementById('mp-tf-feeds'); if(changed && fe && !fe.dataset.touched) fe.value = oral ? 5 : 6;
+  const hint = document.getElementById('mp-texture-hint');
+  if(hint) hint.textContent = {
+    regular:'Texture follows the swallowing assessment of the speech-language pathologist or physician.',
+    soft:'Tender pieces no bigger than 1.5 cm. Bread, crackers, bony fish and grilled meat are left out.',
+    minced:'Minced to 4 mm and moist. Rice is served as thick lugaw, which adds fluid.',
+    pureed:'Smooth, no lumps. Rice is blended lugaw; blending liquid is counted as fluid.',
+    fullliq:'Oral formula plan. Usually short term; the dietitian sets other full liquids.',
+    clearliq:'Clear liquids cannot meet energy or protein needs: use for 1 to 3 days only.',
+    tube:'Formula volume, feeds and water flushes are counted against the targets and the fluid limit.'
+  }[v] || '';
+}
+function mpTfOpts(){
+  const v = id => (document.getElementById(id)||{}).value;
+  const tex = v('mp-texture') || 'regular';
+  return {
+    mode: tex === 'fullliq' ? 'oral' : 'tube', route: v('mp-tf-route'), formula: v('mp-tf-formula'), method: v('mp-tf-method'),
+    feeds: v('mp-tf-feeds'), hours: v('mp-tf-hours'), flush: v('mp-tf-flush'),
+    label: { kcalMl: v('mp-tf-kcal'), protein: v('mp-tf-prot'), carb: v('mp-tf-carb'), sodium: v('mp-tf-na'), potassium: v('mp-tf-k'), phosphorus: v('mp-tf-p') }
+  };
+}
+document.addEventListener('DOMContentLoaded', () => {
+  mpTexSync();
+  ['mp-tf-feeds','mp-tf-hours','mp-tf-flush'].forEach(id => { const e = document.getElementById(id); if(e) e.addEventListener('input', () => { e.dataset.touched = '1'; }); });
+  const st = document.getElementById('f-stage'); if(st) st.addEventListener('change', () => mpTexSync());
+  const dm = document.getElementById('c-dm'); if(dm) dm.addEventListener('change', () => mpTexSync());
+});
+const MP_ROUTES = { ngt:'Nasogastric tube (NGT)', peg:'Gastrostomy (PEG or G-tube)', nj:'Nasojejunal or jejunostomy' };
+function mpSetHead(kicker, title, sub){
+  const h = document.getElementById('mp-head-title'), k = document.getElementById('mp-head-kicker'), s = document.getElementById('mp-head-sub');
+  if(k) k.textContent = kicker; if(h) h.textContent = title; if(s) s.textContent = sub;
+}
+function renderFeeding(){
+  const s = window._mp, wrap = document.getElementById('meal-plan-wrap'), box = document.getElementById('meal-plan-content');
+  const p = s.extra, fd = window.RCMMealPlan.feeding(s.prof, s.tf); s.feed = fd; s.week = null;
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const range = (lo,hi) => lo===hi ? fmt(lo) : fmt(lo)+'–'+fmt(hi);
+  const tube = fd.mode === 'tube', st = fd.settings, t = fd.totals, fl = k => fd.flags.find(f => f.key === k);
+  const chip = (label, val, target, state) => `<span class="mp-tot ${state}"><b>${label}</b> ${val}${target ? ` <span class="mp-tot-t">/ ${target}</span>` : ''}</span>`;
+  mpSetHead(tube ? 'Feeding plan' : 'Full-liquid plan', tube ? 'Tube-Feeding Plan based on Daily Nutrition Prescription' : 'Full-Liquid Plan based on Daily Nutrition Prescription',
+    (tube ? MP_ROUTES[fd.route] + ' · ' : 'Oral formula · ') + fd.formulaLabel.replace(/\s*\(.*\)$/,'') + ' · the same plan every day');
+  const box1 = (v, l) => `<div class="mp-fd-box"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  let html = '<div class="mp-fd">';
+  html += '<div class="mp-fd-sum">'
+    + box1(fmt(fd.volume)+' mL', 'formula a day (' + fd.formulaLabel.replace(/\s*\(.*\)$/,'').toLowerCase() + ', ' + (+fd.label.kcalMl).toFixed(fd.label.kcalMl % 1 ? 2 : 1).replace(/0$/,'') + ' kcal/mL)')
+    + (fd.method === 'continuous' ? box1(fd.rate+' mL/h', 'pump rate for ' + fd.hours + ' hours') : box1(fd.perFeed+' mL', (tube ? 'per feed, ' : 'per serving, ') + fd.feeds + ' times a day'))
+    + (tube ? box1((fd.flush ? fd.flush+' mL' : 'None'), 'water flush ' + (fd.method === 'continuous' ? 'every 4 hours (' + fd.fluid.flushCount + ' a day)' : 'before and after each feed')) : '')
+    + box1(fmt(fd.fluid.total)+' mL', 'total fluid' + (tube ? ' (formula + flushes; medicine flushes are extra)' : ' from the formula'))
+    + '</div>';
+  html += '<div class="mp-fd-cols"><div><h4>' + (tube ? 'Feeding schedule' : 'Serving schedule') + '</h4><table class="mp-fd-sched"><thead><tr><th>Time</th><th>' + (tube ? 'Feed' : 'Serving') + '</th></tr></thead><tbody>';
+  fd.schedule.forEach(x => { html += `<tr><td>${x.time}</td><td>${esc(x.text)}${tube && fd.method !== 'continuous' && fd.flush ? ', flush ' + fd.flush + ' mL water before and after' : ''}</td></tr>`; });
+  html += '</tbody></table>';
+  if(fd.recipe){
+    html += '<h4 style="margin-top:14px;">Home blend recipe (whole day)</h4><ul>' + fd.recipe.items.map(i => `<li>${esc(i.text)}</li>`).join('') + `<li>Water to make ${fmt(fd.recipe.volume)} mL (about ${fmt(fd.recipe.water)} mL)</li></ul>`
+      + '<ul style="margin-top:6px;"><li>Cook everything soft, blend until completely smooth and strain through a fine sieve.</li><li>Divide into ' + (fd.feeds || 'equal') + ' portions; keep in the refrigerator and use within 24 hours. Discard a portion left at room temperature for more than 2 hours.</li><li>No salt, patis or toyo. Vegetables are leached when potassium is limited.</li></ul>';
+  }
+  html += '</div><div><h4>Daily totals</h4><div class="mp-day-tots">';
+  html += chip('Energy', fmt(t.kcal)+' kcal', range(p.kcalMin,p.kcalMax), fl('kcal') ? 'warn' : 'ok');
+  html += chip('Protein', t.protein+' g', range(p.protMin,p.protMax)+' g', fl('protein') ? (fl('protein').level==='high'?'high':'warn') : 'ok');
+  html += chip('Sodium', fmt(t.sodium)+' mg', fmt(st.na)+' mg', fl('sodium') ? 'high' : 'ok');
+  html += chip('Potassium', fmt(t.potassium)+' mg', st.k ? fmt(st.k)+' mg' : 'no limit', fl('potassium') ? 'high' : 'ok');
+  html += chip('Phosphorus', fmt(t.phosphorus)+' mg', st.p ? fmt(st.p)+' mg' : 'no limit', fl('phosphorus') ? 'high' : 'ok');
+  html += chip('Carbs', fmt(t.carb)+' g', null, fl('carb') ? 'warn' : 'ok');
+  html += chip('Fluid', fmt(fd.fluid.total)+' mL', st.fluid ? fmt(st.fluid)+' mL/day' : 'free water about ' + fmt(fd.fluid.freeWater) + ' mL', fl('fluid') ? 'high' : 'ok');
+  html += '</div>';
+  fd.flags.forEach(f => { html += `<div class="mp-flag ${f.level}">${esc(f.text)}</div>`; });
+  html += '<h4 style="margin-top:14px;">Safety</h4><ul>';
+  if(tube){
+    html += '<li><strong>Head of the bed up 30 to 45 degrees</strong> during feeds and for 30 to 60 minutes after, to lower the risk of aspiration.</li>'
+      + '<li><strong>Check tube position</strong> before every feed, as the unit or the nurse taught (after insertion, the first check is by X-ray). Stop and call if there is coughing, vomiting or breathing difficulty.</li>'
+      + '<li><strong>Medicines:</strong> never crush extended-release or enteric-coated tablets; give medicines one at a time and flush between them. Ask the pharmacist which form of each medicine can go through the tube.</li>'
+      + (st.p ? '<li><strong>Phosphate binder:</strong> time it with the feeds, in a form the pharmacist confirms can go through the tube.</li>' : '')
+      + '<li><strong>Starting:</strong> the team sets how fast to build up to this volume. Patients who ate very little for days need slower starts and monitoring of potassium, phosphorus and magnesium (refeeding risk).</li>'
+      + '<li><strong>Mouth care</strong> twice a day even when nothing is eaten by mouth.</li>';
+  } else {
+    html += '<li><strong>Usually short term.</strong> Advance the diet as swallowing and appetite allow; the dietitian sets other full liquids (strained soups, milk-free drinks) and counts them as fluid.</li>'
+      + '<li><strong>Thickness:</strong> give liquids at the thickness the speech-language pathologist prescribed.</li>'
+      + '<li><strong>Avoid</strong> coconut water, orange juice and sports drinks when potassium is limited.</li>';
+  }
+  html += `<li><strong>Formula values</strong> ${fd.recipe ? 'for the home blend are summed from the food table.' : 'are the label values entered above; check them against the product the patient uses.'}</li>`
+    + (st.hdDays.length || p.isHD ? '<li><strong>Dialysis days:</strong> the plan stays the same. The unit may pause feeds during the session if blood pressure drops.</li>' : '')
+    + '<li><strong>Review</strong> with the renal dietitian ' + (tube ? 'and the team that placed the tube ' : '') + 'after the first week, then with each laboratory panel and weight check.</li></ul>';
+  html += '</div></div></div>';
+  box.innerHTML = html;
+  const tag = txt => `<span style="display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.18);color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.3);">${txt}</span>`;
+  document.getElementById('mp-allergy-tags').innerHTML = tag(tube ? 'Tube feeding' : 'Full liquid') + (fd.method === 'continuous' ? tag('Pump') : '') + (st.dm ? tag('Diabetes') : '');
+  wrap.style.display = 'block';
+}
+function renderClearLiquid(){
+  const s = window._mp, wrap = document.getElementById('meal-plan-wrap'), box = document.getElementById('meal-plan-content');
+  const p = s.extra; s.week = null; s.feed = null;
+  mpSetHead('Clear-liquid diet', 'Clear-Liquid Diet: short term only', 'No 7-day plan: clear liquids cannot meet energy or protein needs');
+  const fluid = p.isHD && p.flMlPerDay ? p.flMlPerDay : null;
+  box.innerHTML = '<div class="mp-fd"><div class="mp-fd-cols"><div><h4>Allowed</h4><ul>'
+    + '<li>Water' + (fluid ? ', within the ' + Math.round(fluid).toLocaleString('en-US') + ' mL daily allowance' : '') + '</li>'
+    + '<li>Clear broth made at home without salt, patis or bouillon cubes (store broth and cubes are high in sodium)</li>'
+    + '<li>Plain gelatin; strained apple or pear juice in small amounts</li><li>Tea or coffee without milk</li><li>Ice chips count as fluid</li></ul></div>'
+    + '<div><h4>Avoid with kidney disease</h4><ul><li>Coconut water (buko), orange juice and sports drinks: high in potassium</li><li>Salt substitutes and bouillon cubes</li><li>Sugary drinks when the patient has diabetes, except to treat low blood sugar</li></ul></div></div>'
+    + '<div class="mp-flag high" style="margin-top:12px;">A clear-liquid diet gives almost no protein and little energy. Use it for 1 to 3 days only (for example before or after a procedure), then advance to full liquid, a texture-modified diet or tube feeding. Choose "Full liquid" or "Tube feeding" above to build a plan that meets the targets.</div></div>';
+  document.getElementById('mp-allergy-tags').innerHTML = '';
+  wrap.style.display = 'block';
+}
+
 function renderMealPlan(focusDay, focusSlot){
   const s = window._mp, wrap = document.getElementById('meal-plan-wrap'), box = document.getElementById('meal-plan-content');
   if(!s || !box) return;
   if(!window.RCMMealPlan || !window.RCM_CKD_FOODS){ box.innerHTML = '<div class="mp-notes">The meal plan is still loading. Press Calculate again in a moment.</div>'; wrap.style.display='block'; return; }
+  const tex = s.prof.texture || 'regular';
+  if(tex === 'tube' || tex === 'fullliq') return renderFeeding();
+  if(tex === 'clearliq') return renderClearLiquid();
+  s.feed = null;
+  const TXL = { regular:'', soft:' · Soft and bite-sized (IDDSI 6)', minced:' · Minced and moist (IDDSI 5)', pureed:' · Pureed (IDDSI 4)' };
+  mpSetHead('Personalized draft', 'Sample 7-Day Meal Plan based on Daily Nutrition Prescription', 'Portions weighed against this prescription · Filipino foods · Daily totals shown' + TXL[tex]);
   const p = s.extra, prof = s.prof;
   const week = window.RCMMealPlan.build(prof, s.opts); s.week = week;
   const fmt = n => Math.round(n).toLocaleString('en-US');
@@ -4811,7 +5094,7 @@ function renderMealPlan(focusDay, focusSlot){
     html += chip('Potassium', fmt(t.potassium)+' mg', st.k ? fmt(d.limits.potassium)+' mg'+(d.limits.kAllow ? ' (incl. +'+d.limits.kAllow+' around dialysis)' : '') : 'no limit', fl('potassium') ? 'high' : 'ok');
     html += chip('Phosphorus', fmt(t.phosphorus)+' mg', st.p ? fmt(st.p)+' mg' : 'no limit', fl('phosphorus') ? 'high' : 'ok');
     if(st.dm) html += chip('Carbs', fmt(t.carb)+' g', null, fl('carb') ? 'warn' : 'ok');
-    if(st.fluid) html += chip('Fluid in soups', fmt(t.fluid)+' mL', fmt(st.fluid)+' mL/day', fl('fluid') ? 'warn' : 'ok');
+    if(st.fluid) html += chip(st.tex >= 2 ? 'Fluid in meals' : 'Fluid in soups', fmt(t.fluid)+' mL', fmt(st.fluid)+' mL/day', fl('fluid') ? 'warn' : 'ok');
     html += `</div><div class="mp-day-season">🧂 ${esc(d.seasoning.text)}</div>`;
     d.flags.forEach(f => { html += `<div class="mp-flag ${f.level}">${esc(f.text)}</div>`; });
     html += '</div>';
@@ -4828,6 +5111,7 @@ function renderMealPlan(focusDay, focusSlot){
       ${st.k ? `<li><strong>Leaching</strong> for the potassium limit: peel and cut vegetables, soak at least 2 hours, drain, boil in fresh water and drain again (lowers potassium by about 30–50%). The totals already assume leached vegetables.</li>` : ''}
       ${st.hdDays.length ? `<li><strong>Dialysis days</strong> (${st.hdDays.map(i => window.RCMMealPlan.DAYS[i].slice(0,3)).join(', ')}): protein is set to the top of the range, with a protein snack early in the session or right after it. Dialysis breaks down muscle protein and loses amino acids into the dialysate; eating during the session restores the balance (Ikizler 2002; Pupim 2006; ISRNM consensus 2018). Skip food during the session if blood pressure tends to drop.</li>` : ''}
       ${st.fluid ? `<li><strong>Fluid.</strong> The ${fmt(st.fluid)} mL daily allowance includes soup, lugaw and juicy fruit. When soup is on the menu, drink less water that day.</li>` : ''}
+      ${st.tex ? `<li><strong>${window.RCMMealPlan.TEXTURES[st.texture].label}.</strong> ${({1:'Cook until a fork mashes it; cut into pieces no bigger than 1.5 cm; no bones, skin or crusts. Bread, crackers, bony fish, grilled meat and fibrous or juicy-mixed fruit are left out.',2:'Mince solids to 4 mm and moisten with sauce; no runny liquid on the plate. Rice is cooked as thick lugaw (½ cup extra water per cup of rice), counted as fluid.',3:'Blend each dish with about ¼ cup broth or cooking liquid until smooth, with no lumps; rice is blended lugaw. Blending liquid and lugaw are counted as fluid.'})[st.tex]} Give drinks and broth at the thickness the speech-language pathologist prescribed (thin soup with pieces is a mixed consistency and a choking risk). The texture comes from the swallowing assessment; the dietitian or speech-language pathologist reviews it.</li>` : ''}
       ${st.dm ? `<li><strong>Diabetes.</strong> Carbohydrate is spread across the day: up to ${st.carbMeal} g per meal and ${st.carbSnack} g per snack, with no sweetened drinks. Check blood sugar as advised.</li>` : ''}
       ${p.huc ? '<li><strong>Hyperuricemia / gout:</strong> high-purine foods (organ meats, tinapa, sardines, shellfish, mackerel) are left out. Avoid alcohol and sugary drinks; discuss urate-lowering therapy with your nephrologist.</li>' : ''}
       ${p.kaMode==='vlpd' ? '<li><strong>VLPD + ketoanalogues (' + p.kaTabs + ' tabs/day):</strong> meals are built on low-protein starches (sotanghon, sago, cassava) so energy stays up while protein stays very low. Take the tablets with meals. Check serum calcium monthly.</li>' : ''}
@@ -4847,6 +5131,7 @@ function renderMealPlan(focusDay, focusSlot){
   if(st.dm) tagsHtml += tag('Diabetes: carbs per meal', true);
   if(st.hdDays.length) tagsHtml += tag('Dialysis ' + st.hdDays.map(i => window.RCMMealPlan.DAYS[i].slice(0,3)).join('/'), true);
   if(st.budget==='tight') tagsHtml += tag('₱ Tight budget');
+  if(st.tex) tagsHtml += tag(window.RCMMealPlan.TEXTURES[st.texture].label.replace(/ \(.*\)/,''), true);
   if(p.huc) tagsHtml += tag('🔴 Low-purine', true);
   if(p.kaMode==='vlpd') tagsHtml += tag('💊 VLPD + KA (' + p.kaTabs + ' tabs/day)', true);
   if(p.kaMode==='lpd') tagsHtml += tag('💊 LPD + KA (' + p.kaTabs + ' tabs/day)', true);
@@ -5060,6 +5345,6 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 </script>
 <script src="/assets/ckd-nutrition-core.js?v=6" defer></script>
 <script src="/assets/ckd-foods.js?v=2" defer></script>
-<script src="/assets/ckd-mealplan.js?v=1" defer></script>
+<script src="/assets/ckd-mealplan.js?v=2" defer></script>
 </body>
 </html>

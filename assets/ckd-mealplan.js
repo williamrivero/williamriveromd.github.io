@@ -96,8 +96,57 @@
     { id: 'ps-eggwhite-sandwich', n: 'Egg-white sandwich', t: 'PS', cost: 1, i: [['bread_white', 50, 's'], ['egg_white', 66, 'p'], ['cucumber', 20, 'v']] },
     { id: 'ps-chicken-sandwich', n: 'Chicken sandwich', t: 'PS', cost: 1, i: [['bread_white', 50, 's'], ['chicken_breast', 40, 'p'], ['cucumber', 20, 'v']] },
     { id: 'ps-egg-crackers', n: 'Boiled egg with crackers', t: 'PS', cost: 1, i: [['egg', 50, 'p'], ['crackers', 15, 's']] },
-    { id: 'ps-tokwa-rice', n: 'Small rice with tokwa', t: 'PS', cost: 1, i: [['rice_ck', 80, 's'], ['tofu', 60, 'p'], ['vinegar', 5, 'x'], ['onion', 5, 'x']] }
+    { id: 'ps-tokwa-rice', n: 'Small rice with tokwa', t: 'PS', cost: 1, i: [['rice_ck', 80, 's'], ['tofu', 60, 'p'], ['vinegar', 5, 'x'], ['onion', 5, 'x']] },
+
+    // Texture-modified diets only (txOnly: never offered on a regular diet, so regular weeks do not change)
+    { id: 'kamote-mash', n: 'Mashed boiled kamote', t: 'S', cost: 1, txOnly: true, tags: ['lp'], i: [['kamote', 80, 's']] },
+    { id: 'lugaw-snack', n: 'Small bowl of plain lugaw', t: 'S', cost: 1, txOnly: true, lugaw: true, fl: 120, tags: ['lp'], i: [['rice_ck', 80, 's'], ['ginger', 3, 'x']] },
+    { id: 'ps-egg-custard', n: 'Steamed egg custard (no milk)', t: 'PS', cost: 1, txOnly: true, i: [['egg', 50, 'p'], ['rice_ck', 60, 's']] },
+    { id: 'ps-eggwhite-lugaw', n: 'Lugaw with egg white', t: 'PS', cost: 1, txOnly: true, lugaw: true, fl: 120, i: [['rice_ck', 80, 's'], ['egg_white', 66, 'p'], ['ginger', 3, 'x']] }
   ];
+  ['arroz-caldo', 'lugaw-itlog'].forEach(function (id) { D.filter(function (d) { return d.id === id; })[0].lugaw = true; });
+
+  // ───────────────────────── Food texture (IDDSI levels) ─────────────────────────
+  // Highest texture-modified level a dish can be prepared at: 0 regular only, 1 soft and
+  // bite-sized (IDDSI 6), 2 minced and moist (IDDSI 5), 3 pureed (IDDSI 4). Dishes with
+  // bread, crackers, many fine fish bones (bangus, galunggong), grilled or tough meat,
+  // raw fibrous or mixed-consistency fruit (pineapple, watermelon, grapes, singkamas) or
+  // sago pearls stay at 0. Noodles stay at 1 (chopped noodles in broth are a mixed consistency).
+  var TXMAX = {
+    'sinangag-itlog': 2, 'arroz-caldo': 3, 'lugaw-itlog': 3, 'tokwa-scramble': 3, 'tilapia-almusal': 3, 'chicken-tapa': 3,
+    'oatmeal-apple': 3, 'sotanghon-soup': 1, 'rice-sayote-egg': 3,
+    'tinola': 3, 'adobo-manok': 3, 'steamed-tilapia-upo': 3, 'sayote-pork': 3, 'nilaga-baboy': 3, 'inasal': 1, 'tokwa-pechay': 3,
+    'sitaw-pork': 1, 'pesang-isda': 3, 'chicken-sopas': 1, 'pancit-bihon': 1, 'tortang-talong': 3, 'ginger-chicken-cabbage': 3,
+    'monggo': 3, 'sotanghon-guisado': 1, 'upo-sotanghon': 1, 'rice-sayote-tokwa': 3, 'pancit-gulay': 1, 'rice-upo': 3,
+    'ensaladang-talong': 1, 'cassava-gulay': 1,
+    'apple': 3, 'papaya': 3, 'mangga': 3, 'cassava-sugar': 1,
+    'ps-tokwa-rice': 3,
+    'kamote-mash': 3, 'lugaw-snack': 3, 'ps-egg-custard': 3, 'ps-eggwhite-lugaw': 3
+  };
+  var TEXTURES = {
+    regular: { level: 0, label: 'Regular' },
+    soft: { level: 1, label: 'Soft and bite-sized (IDDSI 6)' },
+    minced: { level: 2, label: 'Minced and moist (IDDSI 5)' },
+    pureed: { level: 3, label: 'Pureed (IDDSI 4)' }
+  };
+  var TXNOTE = [
+    '',
+    'Soft and bite-sized: cook until a fork mashes it; cut into pieces no bigger than 1.5 cm; no bones, skin or crusts.',
+    'Minced and moist: mince solids to 4 mm, moisten with sauce (no runny liquid). Cook the rice as thick lugaw with ½ cup (120 mL) extra water per cup of rice.',
+    'Pureed: blend with ¼ cup (60 mL) broth or cooking liquid until smooth, with no lumps. Cook the rice as lugaw and blend it.'
+  ];
+  // Raw sides swapped for cooked ones on texture-modified diets
+  var TXSUB = { cucumber: 'sayote' };
+  function texDish(d, L) {
+    if (!L) return d;
+    var c = {}; for (var k in d) c[k] = d[k];
+    var swapped = false;
+    c.i = d.i.map(function (it) { if (TXSUB[it[0]]) { swapped = true; return [TXSUB[it[0]], it[1], it[2]]; } return it; });
+    if (swapped) c.n = d.n.replace(/cucumber-tomato salad|cucumber/i, 'soft-cooked sayote');
+    if (d.id === 'apple') c.n = L >= 3 ? 'Applesauce (peeled, cooked)' : 'Stewed apple (peeled)';
+    if (d.id === 'oatmeal-apple') c.n = L >= 3 ? 'Smooth oatmeal with applesauce' : 'Oatmeal with stewed apple';
+    return c;
+  }
 
   // Allergen and preference tags, derived from foods so a dish cannot be mislabeled.
   var FOOD_TAGS = {
@@ -232,6 +281,8 @@
     if (avoid.vegetarian) { avoid.pork = avoid.beef = avoid.chicken = avoid.fish = avoid.shellfish = true; }
     s.avoid = avoid;
     s.purine = !!p.purine;
+    s.texture = TEXTURES[p.texture] ? p.texture : 'regular';
+    s.tex = TEXTURES[s.texture].level;
     s.otherAvoid = String(p.otherAvoid || '').toLowerCase().split(/[,;\/\n]+|\band\b/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length > 2; });
     return s;
   }
@@ -305,9 +356,19 @@
     var tot = sum(withN);
     tot.fluid = (d.fl || 0) * (items.filter(function (it) { return it.role === 's'; }).length ? 1 : 1);
     var notes = [];
+    // Texture: rice cooked as lugaw (minced, pureed) and blending liquid (pureed) count as fluid
+    if (s.tex) {
+      var rice = 0; items.forEach(function (it) { if (it.id === 'rice_ck') rice += it.g; });
+      var add = 0;
+      if (s.tex >= 2 && rice && !d.lugaw) add += Math.round(rice * 120 / 158 / 10) * 10;
+      if (s.tex >= 3 && (d.t === 'B' || d.t === 'M')) add += 60;
+      tot.fluid += add;
+      if (add && s.fluid) notes.push((s.tex >= 3 ? 'Lugaw and blending liquid' : 'Rice cooked as lugaw') + ': about ' + add + ' mL more fluid.');
+      if (s.tex >= 3 && /sayote|cabbage|pechay|upo|talong|sitaw|ampalaya/.test(d.i.map(function (it) { return it[0]; }).join(' '))) notes.push('Blend the vegetables smooth, with the meat or on their own.');
+    }
     if (d.note && s.k) notes.push(d.note);
     if (s.leach && items.some(function (it) { return it.role === 'v' && BY_ID[it.id].leach; })) notes.push('Leach the vegetables: cut, soak 2 hours, boil in fresh water, drain.');
-    if (d.fl && s.fluid) notes.push('The ' + (d.fl >= 200 ? 'soup' : 'broth') + ' counts as about ' + d.fl + ' mL of fluid.');
+    if (d.fl && s.fluid) notes.push('The ' + (d.lugaw ? 'lugaw' : d.fl >= 200 ? 'soup' : 'broth') + ' counts as about ' + d.fl + ' mL of fluid.');
     if (slot.dialysis) notes.push('Eat early in the session or right after it, if the unit allows food. Skip it if blood pressure tends to drop during dialysis.');
     if (slot.dialysis && s.p) notes.push('Take the phosphate binder with this snack.');
     return {
@@ -364,9 +425,10 @@
   function candidates(type, s) {
     return D.filter(function (d) {
       if (d.t !== type) return false;
+      if (s.tex ? (TXMAX[d.id] || 0) < s.tex : d.txOnly) return false;
       if (!allowed(d, s)) return false;
       return true;
-    });
+    }).map(function (d) { return texDish(d, s.tex); });
   }
 
   // Per-day settings: dialysis days get top-of-range protein and, when allowed, a timed potassium allowance.
@@ -391,7 +453,7 @@
     foods();
     opts = opts || {};
     var s = settings(profile);
-    var seed = hash(JSON.stringify([profile && profile.seedKey || '', s.kcal | 0, s.prot | 0, s.k, s.p, s.mode, Object.keys(s.avoid).sort(), s.hdDays, s.budget])) ^ (opts.seed || 0);
+    var seed = hash(JSON.stringify([profile && profile.seedKey || '', s.kcal | 0, s.prot | 0, s.k, s.p, s.mode, Object.keys(s.avoid).sort(), s.hdDays, s.budget].concat(s.tex ? [s.tex] : []))) ^ (opts.seed || 0);
     var R = rng(seed);
     var overrides = opts.overrides || {};
     var recent = {}; // slot key -> [dish ids of previous 2 days]
@@ -497,7 +559,7 @@
     if (s.kDay && t.potassium > s.kDay) flags.push({ level: 'high', key: 'potassium', text: 'Potassium ' + Math.round(t.potassium - s.kDay) + ' mg above the limit: swap the highest-potassium meal.' });
     if (s.p && t.phosphorus > s.p) flags.push({ level: 'high', key: 'phosphorus', text: 'Phosphorus ' + Math.round(t.phosphorus - s.p) + ' mg above the limit: take binders with meals as prescribed.' });
     if (t.sodium > s.na) flags.push({ level: 'high', key: 'sodium', text: 'Sodium from food alone is above the limit: no added salt, patis or toyo today.' });
-    if (s.fluid && t.fluid > s.fluid * 0.6) flags.push({ level: 'warn', key: 'fluid', text: 'Soups use ' + Math.round(t.fluid) + ' of ' + s.fluid + ' mL: drink less water today.' });
+    if (s.fluid && t.fluid > s.fluid * 0.6) flags.push({ level: 'warn', key: 'fluid', text: (s.tex >= 2 ? 'Soups, lugaw and blending liquid use ' : 'Soups use ') + '' + Math.round(t.fluid) + ' of ' + s.fluid + ' mL: drink less water today.' });
     var carbOver = s.dm ? meals.filter(function (m) { var main = m.slot === 'B' || m.slot === 'L' || m.slot === 'D'; return m.nut.carb > (main ? s.carbMeal : s.carbSnack) + 5; }) : [];
     if (carbOver.length) flags.push({ level: 'warn', key: 'carb', text: 'Carbohydrate is above the per-meal limit at ' + carbOver.map(function (m) { return m.slotLabel.toLowerCase(); }).join(', ') + '.' });
     return {
@@ -523,6 +585,98 @@
     return out;
   }
 
-  root.RCMMealPlan = { build: build, settings: settings, DISHES: D, dishTags: function (d) { foods(); return dishTags(d); }, allowed: function (d, p) { foods(); return allowed(d, settings(p)); }, DAYS: DAYS };
+  // ───────────────────────── Formula plans: tube feeding and full liquid ─────────────────────────
+  // Formula composition per 1,000 mL. These are APPROXIMATE values for each type of formula
+  // (not a brand): the page asks the clinician to replace them with the label of the product
+  // actually used. "blend" (home blenderized / osterized feeding) is computed from the food table.
+  var FORMULAS = {
+    standard: { label: 'Standard (1.0 kcal/mL)', kcalMl: 1.0, protein: 44, carb: 155, sodium: 930, potassium: 1570, phosphorus: 760, water: 835 },
+    renal_hd: { label: 'Renal, for dialysis (1.8 kcal/mL, higher protein, low electrolyte)', kcalMl: 1.8, protein: 81, carb: 161, sodium: 1060, potassium: 1060, phosphorus: 720, water: 727 },
+    renal_lp: { label: 'Renal, low protein (1.8 kcal/mL, for CKD not on dialysis)', kcalMl: 1.8, protein: 45, carb: 196, sodium: 790, potassium: 1120, phosphorus: 720, water: 738 },
+    diabetes: { label: 'Diabetes-specific (1.2 kcal/mL, lower carbohydrate)', kcalMl: 1.2, protein: 60, carb: 114, sodium: 1100, potassium: 1900, phosphorus: 800, water: 805 },
+    blend: { label: 'Home blenderized (osterized) feeding, made from the food table', blend: true }
+  };
+
+  // Home blend: rice + one protein food + cooked low-potassium vegetables + oil, blended with
+  // water to about 1 kcal/mL so it passes the tube. Protein food follows the allergy filters.
+  function blendRecipe(s) {
+    var pf = !s.avoid.chicken ? 'chicken_breast' : !s.avoid.fish ? 'tilapia' : !s.avoid.egg ? 'egg' : 'tofu';
+    var veg = s.k && s.k <= 2500 ? [['sayote', 150]] : [['sayote', 100], ['carrot', 50]];
+    var oilG = Math.round(s.kcal * 0.25 / 8.84);
+    var items = [['rice_ck', 300, 's'], [pf, 100, 'p']].concat(veg.map(function (v) { return [v[0], v[1], 'v']; })).concat([['oil', oilG, 'o']]);
+    for (var pass = 0; pass < 4; pass++) {
+      var n = sum(items.map(function (it) { return { n: itemNut(it[0], it[1], s.leach && it[2] === 'v') }; }));
+      var pi = items[1], pProt = itemNut(pi[0], pi[1]).protein;
+      pi[1] = Math.max(0, Math.round((s.prot - (n.protein - pProt)) / (BY_ID[pi[0]].per100.protein / 100) / 5) * 5);
+      n = sum(items.map(function (it) { return { n: itemNut(it[0], it[1], s.leach && it[2] === 'v') }; }));
+      var ri = items[0], rK = itemNut('rice_ck', ri[1]).kcal;
+      ri[1] = Math.max(80, Math.round((s.kcal - (n.kcal - rK)) / (BY_ID.rice_ck.per100.kcal / 100) / 5) * 5);
+    }
+    var withN = items.map(function (it) { return { id: it[0], g: it[1], role: it[2], n: itemNut(it[0], it[1], s.leach && it[2] === 'v') }; });
+    var tot = sum(withN), solids = 0;
+    withN.forEach(function (it) { solids += it.g; });
+    var water = Math.max(0, Math.round((tot.kcal - solids) / 50) * 50);
+    var vol = solids + water;
+    return {
+      protein: pf, items: withN.map(function (it) { var nm = shortName(it.id); return { id: it.id, grams: it.g, text: (measure(it.id, it.g) + (nm ? ' ' + nm : '')).trim() + ' (' + Math.round(it.g) + ' g)' }; }),
+      water: water, volume: vol,
+      per1000: { kcalMl: tot.kcal / vol, protein: tot.protein / vol * 1000, carb: tot.carb / vol * 1000, sodium: tot.sodium / vol * 1000, potassium: tot.potassium / vol * 1000, phosphorus: tot.phosphorus / vol * 1000, water: (water + solids * 0.75) / vol * 1000 }
+    };
+  }
+
+  function clock(h) { h = ((h % 24) + 24) % 24; var hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60) { hh = (hh + 1) % 24; mm = 0; } var ap = hh < 12 ? 'AM' : 'PM', h12 = hh % 12 || 12; return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap; }
+
+  // opts: { mode: 'tube'|'oral', route, formula, method: 'bolus'|'continuous', feeds, hours, flush, label: {kcalMl, protein, carb, sodium, potassium, phosphorus} }
+  function feeding(profile, opts) {
+    foods();
+    opts = opts || {};
+    var s = settings(profile);
+    var oral = opts.mode === 'oral';
+    var key = FORMULAS[opts.formula] ? opts.formula : (s.hdDays.length || (profile && profile.dialysis) ? 'renal_hd' : s.lowProt ? 'renal_lp' : 'standard');
+    if (oral && key === 'blend') key = 'standard';
+    var F = FORMULAS[key], recipe = null, lab = {};
+    if (F.blend) { recipe = blendRecipe(s); lab = recipe.per1000; }
+    else { for (var k in F) lab[k] = F[k]; var L = opts.label || {}; ['kcalMl', 'protein', 'carb', 'sodium', 'potassium', 'phosphorus'].forEach(function (k) { var v = Number(L[k]); if (isFinite(v) && v > 0) lab[k] = v; }); }
+    var cont = !oral && opts.method === 'continuous';
+    var feeds = Math.max(3, Math.min(8, Math.round(Number(opts.feeds) || (oral ? 5 : 6))));
+    var hours = Math.max(8, Math.min(24, Math.round(Number(opts.hours) || 20)));
+    var flush = oral ? 0 : Math.max(0, Math.min(100, Math.round(Number(opts.flush) >= 0 && opts.flush !== '' && opts.flush !== undefined ? Number(opts.flush) : 30)));
+    var volume = s.kcal / lab.kcalMl, perFeed = null, rate = null, schedule = [];
+    if (cont) {
+      rate = Math.max(5, Math.round(volume / hours / 5) * 5); volume = rate * hours;
+      var start = 18; // overnight-friendly default start: 6:00 PM
+      schedule.push({ time: clock(start), text: 'Start the pump at ' + rate + ' mL/hour' });
+      schedule.push({ time: clock(start + hours), text: 'Stop' + (hours < 24 ? ' (' + (24 - hours) + ' hours off the pump)' : '') });
+    } else {
+      perFeed = Math.max(oral ? 50 : 50, Math.round(volume / feeds / 10) * 10); volume = perFeed * feeds;
+      // whole-hour steps from 6:00 AM: 6 feeds = every 3 hours to 9:00 PM, 5 = every 4 hours to 10:00 PM
+      var step = feeds <= 6 ? Math.min(8, Math.floor(16 / (feeds - 1))) : 3;
+      for (var i = 0; i < feeds; i++) schedule.push({ time: clock(6 + i * step), text: (oral ? 'Drink ' : 'Give ') + perFeed + ' mL' });
+    }
+    var tot = {
+      kcal: Math.round(volume * lab.kcalMl), protein: Math.round(volume * lab.protein / 1000), carb: Math.round(volume * lab.carb / 1000),
+      sodium: Math.round(volume * lab.sodium / 1000), potassium: Math.round(volume * lab.potassium / 1000), phosphorus: Math.round(volume * lab.phosphorus / 1000)
+    };
+    var nFlush = cont ? Math.ceil(hours / 4) : feeds * 2;
+    var fl = { formula: Math.round(volume), flushes: flush * nFlush, flushCount: nFlush, total: Math.round(volume) + flush * nFlush, freeWater: Math.round(volume * (lab.water || 800) / 1000) + flush * nFlush };
+    var flags = [];
+    if (s.kcalLo && tot.kcal < s.kcalLo - 25) flags.push({ level: 'warn', key: 'kcal', text: 'Energy ' + (s.kcalLo - tot.kcal) + ' kcal below the target.' });
+    if (s.protLo && tot.protein < s.protLo - 3) flags.push({ level: 'warn', key: 'protein', text: 'Protein ' + (s.protLo - tot.protein) + ' g below the target with this formula: ' + (key === 'renal_lp' && !s.lowProt ? 'use a dialysis renal formula, or ' : '') + 'ask the dietitian about a protein module.' });
+    var dial = !!(profile && profile.dialysis) || s.hdDays.length > 0;
+    if (s.protHi && tot.protein > s.protHi + 3) flags.push({ level: s.lowProt ? 'high' : 'warn', key: 'protein', text: 'Protein ' + (tot.protein - s.protHi) + ' g above the target: ' + (dial ? 'the volume is set by the energy target; on dialysis this is usually acceptable, so confirm it with the dietitian.' : key === 'renal_lp' ? 'review the volume with the dietitian.' : 'a low-protein renal formula fits this prescription better.') });
+    if (s.k && tot.potassium > s.k) flags.push({ level: 'high', key: 'potassium', text: 'Potassium ' + (tot.potassium - s.k) + ' mg above the limit: a renal (low-electrolyte) formula fits better.' });
+    if (s.p && tot.phosphorus > s.p) flags.push({ level: 'high', key: 'phosphorus', text: 'Phosphorus ' + (tot.phosphorus - s.p) + ' mg above the limit.' });
+    if (tot.sodium > s.na) flags.push({ level: 'high', key: 'sodium', text: 'Sodium ' + (tot.sodium - s.na) + ' mg above the limit.' });
+    if (s.dm && key !== 'diabetes' && key !== 'renal_hd' && key !== 'renal_lp') flags.push({ level: 'warn', key: 'carb', text: 'Diabetes: ' + tot.carb + ' g carbohydrate a day. A diabetes-specific or renal formula has less; check blood sugar as advised.' });
+    if (s.fluid && fl.total > s.fluid) flags.push({ level: 'high', key: 'fluid', text: 'Formula and flushes give ' + fl.total + ' mL, above the ' + s.fluid + ' mL allowance. ' + (F.blend ? 'A home blend needs about 1 mL of water per kcal to pass the tube; a 1.8–2.0 kcal/mL renal formula fits the allowance better.' : lab.kcalMl < 1.8 ? 'A 1.8–2.0 kcal/mL renal formula needs less volume.' : 'Agree the flush volume with the team; medicine flushes add more.') });
+    return {
+      mode: oral ? 'oral' : 'tube', route: opts.route || 'ngt', formula: key, formulaLabel: F.label, label: lab, recipe: recipe,
+      method: cont ? 'continuous' : 'bolus', feeds: cont ? null : feeds, hours: cont ? hours : null, perFeed: perFeed, rate: rate, flush: flush,
+      volume: Math.round(volume), schedule: schedule, totals: tot, fluid: fl, flags: flags, settings: s,
+      targets: { kcal: Math.round(s.kcal), protein: Math.round(s.prot) }
+    };
+  }
+
+  root.RCMMealPlan = { build: build, feeding: feeding, FORMULAS: FORMULAS, TEXTURES: TEXTURES, TXMAX: TXMAX, settings: settings, DISHES: D, dishTags: function (d) { foods(); return dishTags(d); }, allowed: function (d, p) { foods(); return allowed(d, settings(p)); }, DAYS: DAYS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.RCMMealPlan;
 })(typeof window !== 'undefined' ? window : globalThis);
