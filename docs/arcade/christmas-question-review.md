@@ -1,6 +1,6 @@
 # Christmas Live! — clinical question review
 
-Draft for Dr. Rivero’s sign-off. Fictional situations for learning; follow the individual care plan or unit protocol. These party quizzes are not competency assessments.
+Publication approved by Dr. Rivero on December 12, 2026, after preview. Fictional situations for learning; follow the individual care plan or unit protocol. These party quizzes are not competency assessments.
 
 Patient: 12 scored questions and 2 polls. Staff: 16 scored questions and 2 polls. No speed bonuses. Each question below includes its answer, teaching point, and reference.
 

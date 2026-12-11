@@ -780,3 +780,87 @@ summary {
 #notice {
   bottom: calc(20px + env(safe-area-inset-bottom));
 }
+/* The host and player handbook stays readable without JavaScript. */
+.instructions main {
+  max-width: 1040px;
+}
+.instructions h1 {
+  font-size: clamp(2.6rem, 5vw, 4.8rem);
+}
+.instructions .lead {
+  max-width: 780px;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+.guide-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0;
+}
+.guide-section {
+  margin-top: 28px;
+  scroll-margin-top: 24px;
+}
+.guide-section h3 {
+  margin: 30px 0 15px;
+}
+.guide-steps {
+  padding-left: 1.4rem;
+  margin: 15px 0 24px;
+}
+.guide-steps li {
+  padding: 0 0 16px 8px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.guide-steps strong {
+  color: var(--ink);
+}
+.guide-section details {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.guide-section summary {
+  padding: 12px 0;
+  min-height: 48px;
+  cursor: pointer;
+  font-weight: 750;
+  line-height: 1.5;
+}
+.guide-section details p {
+  margin: 8px 0 12px;
+}
+.instructions .button {
+  touch-action: manipulation;
+  user-select: none;
+}
+@media print {
+  .instructions {
+    --bg: white;
+    --surface: white;
+    --ink: black;
+    --muted: #333;
+    --gold: black;
+    --line: #777;
+    --shadow: none;
+    background: white;
+    color: black;
+  }
+  .instructions header,
+  .guide-nav,
+  .instructions .actions {
+    display: none;
+  }
+  .instructions main {
+    padding: 0;
+  }
+  .instructions .panel {
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .guide-steps li {
+    break-inside: avoid;
+  }
+}

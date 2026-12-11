@@ -1,6 +1,6 @@
 # Christmas Live! — implementation and event guide
 
-Status: implemented and tested locally; not published. Clinical sign-off from Dr. Rivero is pending, as required by `.claude/skills/arcade-game/SKILL.md`.
+Status: Dr. Rivero approved publication on December 12, 2026, after previewing the games. Host and player instructions were requested in the same publication turn.
 
 ## What is included
 
@@ -62,4 +62,4 @@ Landing checks: `tools/arcade/test_landing.cjs`. Mobile checks: `tools/arcade/te
 
 ## Publication
 
-Follow the repository's direct-to-main workflow after Dr. Rivero signs off on the question review. Confirm the production deployment and public page before calling it live. This change does not yet record clinical approval.
+Follow the repository's direct-to-main workflow after Dr. Rivero signs off on the question review. Confirm the production deployment and public page before calling it live. Publication approval recorded December 12, 2026.
