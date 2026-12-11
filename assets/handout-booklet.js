@@ -135,7 +135,66 @@
   }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 
+
+  /* Dialog styles (Dec 11 2026: moved here from build_handouts_index.py so the /handouts/<name> pages, which load this
+     script too, get them; every control is a 44 px+ touch target, Dr. Rivero: "too small for finger"). */
+  var CSS =
+    '#hb-dlg{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--border,#d8dee8);border-radius:18px;padding:22px 22px 18px;background:var(--card,#fff);color:var(--text,#1e2a38);box-shadow:0 18px 60px rgba(15,30,46,.28);}' +
+    '#hb-dlg::backdrop{background:rgba(15,21,32,.55);}' +
+    '#hb-dlg .hb-x{position:absolute;top:8px;right:8px;margin:0;}' +
+    '#hb-dlg .hb-x button{width:48px;height:48px;border-radius:14px;border:1px solid var(--border,#d8dee8);background:var(--card,#fff);color:var(--text,#1e2a38);font:400 28px/1 system-ui,sans-serif;cursor:pointer;}' +
+    '#hb-dlg .hb-k{margin:0 0 4px;font:800 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6b4a00;}' +
+    'html[data-theme~="dark"] #hb-dlg .hb-k{color:#f3d27a;}' +
+    '#hb-dlg h2{margin:0 54px 6px 0;font:800 20px/1.25 Inter,system-ui,sans-serif;color:var(--navy,#1f3864);}' +
+    'html[data-theme~="dark"] #hb-dlg h2{color:#fff;}' +
+    '#hb-dlg .hb-sum{margin:0 0 14px;color:var(--text-mid,#3d4a5c);font-size:15px;line-height:1.55;}' +
+    '#hb-dlg .hb-paper{border:0;margin:0 0 14px;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:10px;}' +
+    '#hb-dlg .hb-paper legend{font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5b6777);margin-bottom:8px;padding:0;}' +
+    '#hb-dlg .hb-paper label{flex:1 1 200px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:52px;padding:10px 14px;border:1px solid var(--border,#d8dee8);border-radius:12px;cursor:pointer;font-size:15px;}' +
+    '#hb-dlg .hb-paper input{width:22px;height:22px;margin:0;flex:none;accent-color:#6b4a00;}' +
+    'html[data-theme~="dark"] #hb-dlg .hb-paper input{accent-color:#f3d27a;}' +
+    '#hb-dlg .hb-paper label:has(input:checked){border-color:#92710a;background:#fff8e6;}' +
+    'html[data-theme~="dark"] #hb-dlg .hb-paper label:has(input:checked){background:rgba(243,210,122,.1);border-color:#e0a43a;}' +
+    '#hb-dlg .hb-paper span{color:var(--muted,#5b6777);font-size:13.5px;flex:1 1 100%;padding-left:32px;margin-top:-4px;}' +
+    '#hb-dlg .hb-steps{margin:0 0 10px;padding-left:22px;color:var(--text-mid,#3d4a5c);font-size:14.5px;line-height:1.55;}' +
+    '#hb-dlg .hb-steps li{margin:0 0 6px;}' +
+    '#hb-dlg .hb-note{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft,#f3f5f8);color:var(--text-mid,#3d4a5c);font-size:14px;line-height:1.5;}' +
+    '#hb-dlg .hb-own{margin:0 0 16px;font-size:14.5px;color:var(--text-mid,#3d4a5c);border:1px solid var(--border,#d8dee8);border-radius:12px;}' +
+    '#hb-dlg .hb-own summary{cursor:pointer;font-weight:700;color:var(--teal,#1A6B72);min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 14px;list-style:none;}' +
+    '#hb-dlg .hb-own summary::-webkit-details-marker{display:none;}' +
+    '#hb-dlg .hb-own summary::before{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .15s;}' +
+    '#hb-dlg .hb-own[open] summary::before{transform:rotate(45deg);}' +
+    '#hb-dlg .hb-own p{margin:0 14px 10px;}' +
+    '#hb-dlg .hb-own input[type=file]{display:block;width:calc(100% - 28px);margin:0 14px 14px;font-size:14.5px;color:var(--text-mid,#3d4a5c);}' +
+    '#hb-dlg .hb-own input[type=file]::file-selector-button{min-height:44px;margin-right:12px;padding:10px 16px;border-radius:999px;border:2px solid rgba(146,113,10,.45);background:transparent;color:#5c3f00;font:700 14.5px/1 Inter,system-ui,sans-serif;cursor:pointer;}' +
+    'html[data-theme~="dark"] #hb-dlg .hb-own input[type=file]::file-selector-button{color:#f3d27a;border-color:rgba(243,210,122,.5);}' +
+    '#hb-dlg .hb-acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;}' +
+    '#hb-dlg .hb-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 18px;border-radius:999px;font:700 16px/1.1 Inter,system-ui,sans-serif;text-align:center;text-decoration:none;border:2px solid rgba(146,113,10,.55);color:#5c3f00;background:transparent;cursor:pointer;}' +
+    '#hb-dlg .hb-b svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}' +
+    '#hb-dlg .hb-b:hover{background:#fff8e6;}' +
+    '#hb-dlg .hb-b.main{grid-column:1/-1;background:#6b4a00;border-color:#6b4a00;color:#fff;}' +
+    '#hb-dlg .hb-b.main:hover{background:#7f5a06;}' +
+    '#hb-dlg .hb-b[disabled]{opacity:.6;cursor:progress;}' +
+    '#hb-dlg .hb-b[hidden]{display:none;}' +
+    'html[data-theme~="dark"] #hb-dlg .hb-b{color:#f3d27a;border-color:rgba(243,210,122,.55);}' +
+    'html[data-theme~="dark"] #hb-dlg .hb-b:hover{background:rgba(243,210,122,.1);}' +
+    'html[data-theme~="dark"] #hb-dlg .hb-b.main{background:#f3d27a;border-color:#f3d27a;color:#1f1a12;}' +
+    '#hb-dlg .hb-b:focus-visible,#hb-dlg .hb-x button:focus-visible,#hb-dlg .hb-own summary:focus-visible,#hb-dlg .hb-paper label:focus-within{outline:3px solid #b8860b;outline-offset:2px;}' +
+    '#hb-dlg .hb-st{margin:12px 0 0;min-height:20px;font:600 14px/1.45 Inter,system-ui,sans-serif;color:var(--text-mid,#3d4a5c);}' +
+    '#hb-dlg .hb-st:empty{margin:0;min-height:0;}' +
+    '@media (max-width:600px){#hb-dlg{padding:18px 16px 14px;}#hb-dlg .hb-acts{grid-template-columns:1fr;}}';
+  function addCss() {
+    if (document.getElementById("hb-css")) return;
+    var st = document.createElement("style");
+    st.id = "hb-css"; st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+  var IC_PRINT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
+  var IC_DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>';
+  var IC_BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14"/></svg>';
+
   function build() {
+    addCss();
     dlg = el("dialog", { id: "hb-dlg", "aria-labelledby": "hb-h" });
     dlg.innerHTML =
       '<form method="dialog" class="hb-x"><button type="submit" aria-label="Close">×</button></form>' +
@@ -155,9 +214,9 @@
       '<details class="hb-own"><summary>Filled it in? Make the booklet from your own copy</summary>' +
       '<p>Choose the copy of this handout you filled in and saved on this device. It stays on your device: nothing is uploaded.</p>' +
       '<input type="file" id="hb-file" accept="application/pdf,.pdf"></details>' +
-      '<div class="hb-acts"><button type="button" class="hb-b main" id="hb-make">Make booklet PDF</button>' +
-      '<a class="hb-b" id="hb-open" hidden target="_blank" rel="noopener">Open and print</a>' +
-      '<a class="hb-b" id="hb-save" hidden>Download</a></div>' +
+      '<div class="hb-acts"><button type="button" class="hb-b main" id="hb-make">' + IC_BOOK + 'Make booklet PDF</button>' +
+      '<a class="hb-b" id="hb-open" hidden target="_blank" rel="noopener">' + IC_PRINT + 'Open and print</a>' +
+      '<a class="hb-b" id="hb-save" hidden>' + IC_DL + 'Download</a></div>' +
       '<p class="hb-st" id="hb-st" role="status" aria-live="polite"></p>';
     document.body.appendChild(dlg);
     dlg.addEventListener("close", function () { if (opener) try { opener.focus(); } catch (e) { /* gone */ } });

@@ -209,8 +209,9 @@ CSS = r"""<style id="hp-css">
 .hp-hero{background:linear-gradient(135deg,#fdf1cf 0%,#fbe7c4 38%,#f7f0e2 68%,#e6f3ee 100%);border-bottom:1px solid var(--border);}
 html[data-theme~="dark"] .hp-hero{background:linear-gradient(135deg,#2b210c 0%,#1f1a12 45%,#15212a 78%,#10292b 100%);}
 .hp-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,330px);gap:clamp(24px,4vw,56px);align-items:center;padding:36px var(--rc-edge,20px) 40px;}
-.hp-crumb{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;font:700 13.5px/1.3 Inter,system-ui,sans-serif;color:#4a3a14;}
-.hp-crumb a{color:#6b4a00;text-decoration:none;} .hp-crumb a:hover{text-decoration:underline;}
+.hp-crumb{display:flex;flex-wrap:wrap;gap:0 8px;margin:-10px 0 4px;font:700 13.5px/1.3 Inter,system-ui,sans-serif;color:#4a3a14;}
+.hp-crumb a{color:#6b4a00;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;} .hp-crumb a:hover{text-decoration:underline;}
+.hp-crumb span{display:inline-flex;align-items:center;}
 html[data-theme~="dark"] .hp-crumb{color:#d8cfbd;} html[data-theme~="dark"] .hp-crumb a{color:#f3d27a;}
 .hp-tag{display:inline-block;font:700 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border-radius:999px;color:#6b4a00;background:rgba(146,113,10,.12);border:1px solid rgba(146,113,10,.3);margin:0 0 16px;}
 html[data-theme~="dark"] .hp-tag{color:#f3d27a;background:rgba(243,210,122,.1);border-color:rgba(243,210,122,.32);}
@@ -233,7 +234,7 @@ html[data-theme~="dark"] .hp-btn.main{background:#f3d27a;border-color:#f3d27a;co
 html[data-theme~="dark"] .hp-btn.sh{background:#0e4a50;border-color:#7fd6c4;color:#e6fffb;}
 .hp-btn:focus-visible,.hs-b:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
 .hp-links{margin:14px 0 0;font:600 15px/1.5 Manrope,Inter,system-ui,sans-serif;color:#3d3426;}
-.hp-links a{color:#6b4a00;font-weight:700;} html[data-theme~="dark"] .hp-links{color:#e4dccb;} html[data-theme~="dark"] .hp-links a{color:#f3d27a;}
+.hp-links a{color:#6b4a00;font-weight:700;display:inline-block;padding:10px 0;} html[data-theme~="dark"] .hp-links{color:#e4dccb;} html[data-theme~="dark"] .hp-links a{color:#f3d27a;}
 .hp-cover{margin:0;justify-self:center;width:100%;max-width:330px;}
 .hp-cover a{display:block;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 18px 40px rgba(60,40,0,.22),0 2px 6px rgba(0,0,0,.12);transform:rotate(1.2deg);transition:transform .2s;}
 .hp-cover a:hover{transform:rotate(0) translateY(-3px);}
