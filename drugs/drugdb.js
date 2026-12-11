@@ -883,7 +883,7 @@ function build(){var R=routine(),out=$('ms-out');
       '</tbody></table></section>';}
   var today=new Date(),dstr=today.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   var routineLine='Wakes '+fmt(R.wake)+' · Breakfast '+(R.skip.B?'none':fmt(R.bf))+' · Lunch '+(R.skip.L?'none':fmt(R.lu))+' · Dinner '+(R.skip.D?'none':fmt(R.di))+' · Bedtime '+fmt(R.bed);
-  var sheet='<div id="ms-sheet" class="mss" aria-hidden="true"><header class="mss-head"><div><div class="mss-kicker">Renal Care Matters</div><h1>My medication schedule</h1></div>'+
+  var sheet='<div id="ms-sheet" class="mss" aria-hidden="true"><header class="mss-head"><img class="mss-logo" src="/brand/care-loop-v2/master/rcm-primary-color.svg" alt="Renal Care Matters"><div class="mss-ttl"><div class="mss-kicker">Med Scheduler</div><h1>My medication schedule</h1></div>'+
     '<div class="mss-date">Prepared '+esc(dstr)+'</div></header>'+
     '<div id="mss-details"></div>'+mealWarning+
     '<p class="mss-routine">'+esc(routineLine)+(hdOn?'<br><b>Hemodialysis:</b> '+HDPLANS.map(function(g){return esc(shiftLabel(g));}).join('<br>'):'')+'</p>'+
