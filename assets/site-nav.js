@@ -58,6 +58,7 @@
     emergency:   { label: "Emergency Readiness", hint: "Resuscitation and disaster training, quick cards", icon: '<path d="M2.5 12.5h4l2-5 3.5 10 2.5-7 1.5 2h5.5"/>' },
     videos:      { label: "Videos",      hint: "Short how-to explainers for every tool",     icon: '<rect x="2.8" y="5" width="18.4" height="14" rx="2.4"/><path d="M10 9.2v5.6l4.8-2.8z"/>' },
     updates:     { label: "What's new",  hint: "Site updates and new features",              icon: '<path d="M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>' },
+    help:        { label: "Help",        hint: "How do I...? Short answers, videos, report a problem", icon: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 4"/><path d="M12 17.3h.01" stroke-width="2.6"/>' },   // Help page (Dr. Rivero, Dec 11 2026)
     review:      { label: "Feedback",    hint: "Rate the site, tell us what to improve",           icon: '<path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 6L12 16.6l-5.3 2.9 1.2-6-4.5-4.1 6-.7z"/>' }
   };
   // wide = full-width row card; others pair up two per row
@@ -68,7 +69,7 @@
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1], ["reasoning", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Assess",  items: [["drugs", 1], ["rxcheck", 1], ["calculators", 1], ["labs", 1], ["nutrition", 1]] },   // Renal Rx Check back in the menu (Dr. Rivero, Dec 8 2026)   // Renamed Review -> Assess and Handouts moved to Explore (Dr. Rivero, Dec 8 2026)
     { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1], ["videos", 1]] },   // Kidney Care Finder is available from every Explore menu.
-    { id: "feedback", title: "Review", items: [["about", 1], ["updates", 1], ["review", 1]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
+    { id: "feedback", title: "Review", items: [["about", 1], ["updates", 1], ["review", 1], ["help", 1]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
   ];
 
   function keyOf(href) {
@@ -93,6 +94,7 @@
     if (/^\/kidney-care(\/|$)/.test(p)) return "locator";
     if (/^\/about$/.test(p)) return "about";
     if (/^\/review(-admin)?$/.test(p)) return "review";
+    if (/^\/help$/.test(p)) return "help";
     if (/^\/watch(\/|$)/.test(p)) return "videos";
     if (/^\/updates$/.test(p)) return "updates";
     if (p === "/" || p === "/index") return "home";
@@ -130,6 +132,7 @@
   hrefs.locator = "/kidney-care/";
   hrefs.apphub = "/";   // App Hub is a container card (not a link); the apps link from inside it (Dr. Rivero, Dec 6 2026)
   hrefs.rxcheck = "/drugs/rx-check";                    // menu only: Renal Rx Check (Dec 7 2026)
+  hrefs.help = "/help";                                 // Help, menu only (Dr. Rivero, Dec 11 2026)
   hrefs.updates = "/updates";                           // What's new, menu only (Dr. Rivero, Nov 30 2026)
   hrefs.videos = "/watch/";                             // menu only (Dr. Rivero, Nov 29 2026)
   hrefs.emergency = "/academy/emergency-readiness";     // menu only (Dr. Rivero, Nov 28 2026)

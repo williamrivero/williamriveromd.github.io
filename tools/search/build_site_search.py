@@ -215,6 +215,7 @@ PAGES = [("Home", "/", "Renal Care Matters home"), ("Guides", "/guides/", "Every
          ("What's new", "/updates", "Site updates and new features"),
          ("About", "/about", "Clinics, schedules and appointments"),
          ("Feedback", "/review", "Rate the site, tell us what to improve"),
+         ("Help", "/help", "How do I save a page, print a booklet, use sample data, fix an old page, change theme or language? Report a problem"),
          ("Why it's free", "/why-free", "A word from the author on funding, ties and accuracy")]
 
 

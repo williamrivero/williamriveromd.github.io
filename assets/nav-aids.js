@@ -258,7 +258,8 @@
       '<div class="rcm-yp-seg" role="group" aria-label="I am reading as">' + ["", "patients", "clinicians"].map(function (a) {
         return '<button type="button" data-aud="' + a + '" aria-pressed="' + (aud === a) + '">' + audLabel(a) + "</button>";
       }).join("") + "</div>" +
-      '<p class="rcm-yp-note">The guides library opens filtered for your choice. Kept on this device only; there is no account and nothing is sent anywhere.</p>';
+      '<p class="rcm-yp-note">The guides library opens filtered for your choice. Kept on this device only; there is no account and nothing is sent anywhere.</p>' +
+      '<p class="rcm-yp-note"><a href="/help">Need help? How do I…?</a></p>';   // Help page link (Dec 11 2026)
     wireClose(yp);
     var sb = box.querySelector(".rcm-yp-save");
     if (sb) sb.addEventListener("click", function () { toggleSave(); renderYp(); var s2 = yp.querySelector(".rcm-yp-save"); if (s2) s2.focus(); });
