@@ -2261,7 +2261,14 @@ html[data-theme="dark"] .upload-btns .upload-btn.upload-btn-alt{background:trans
 .compare-watch  .compare-badge{background:var(--amber-soft);color:#7a5000;}
 .compare-flag   .compare-badge{background:var(--red-soft);color:var(--red);}
 .compare-empty{color:var(--text-faint);text-align:center;}
-.compare-trend{font-weight:800;font-size:14px;text-align:center;width:36px;}
+.compare-trend{font-weight:800;font-size:14px;text-align:center;width:120px;}
+.lir-wave-cell{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;}
+.lir-wave{display:block;flex:none;overflow:visible;}
+.lir-wave-arrow{min-width:12px;}
+.lir-wave .lw-g{stop-color:#16a34a;fill:#16a34a;}.lir-wave .lw-y{stop-color:#eab308;fill:#eab308;}.lir-wave .lw-r{stop-color:#dc2626;fill:#dc2626;}
+.lir-wave circle{stroke:#fff;stroke-width:1;}
+html[data-theme="dark"] .lir-wave .lw-g{stop-color:#4ade80;fill:#4ade80;}html[data-theme="dark"] .lir-wave .lw-y{stop-color:#facc15;fill:#facc15;}html[data-theme="dark"] .lir-wave .lw-r{stop-color:#f87171;fill:#f87171;}
+html[data-theme="dark"] .lir-wave circle{stroke:#0f1b2b;}
 .trend-improve{color:var(--green);}
 .trend-worsen{color:var(--red);}
 .trend-stable{color:var(--text-muted);}
@@ -3824,7 +3831,7 @@ function _doExportFlowsheetPDF(logo) {
   ], 4);
   if (keys.length > 1) K.callout({ tone: 'danger', title: 'Different patient names on the reports', text: allNames.join('  /  ') + '. Confirm these are the same patient before using this flow sheet.', size: 7.6 });
 
-  var LW = 50, TW = 20, DW = (CW - LW - TW) / n, RH = 6.4, sec = 0;
+  var LW = 50, TW = 24, DW = (CW - LW - TW) / n, RH = 6.4, sec = 0;
   var ink = function(s){ return s === 'FLAG' ? C.red : s === 'WATCH' ? C.amber : s === 'NORMAL' ? C.green : C.ink; };
   function head() {
     var hh = 7.4;
@@ -3844,14 +3851,17 @@ function _doExportFlowsheetPDF(logo) {
     if (st === 'FLAG') { d.setFillColor.apply(d, C.red); d.circle(x, y, 0.75, 'F'); }
     else if (st === 'WATCH') { d.setDrawColor.apply(d, C.amber); d.setLineWidth(0.3); d.circle(x, y, 0.7, 'S'); }
   }
-  function spark(vals, x, y, w, h) {
-    var nums = vals.map(function(v){ var q = parseFloat(v); return isNaN(q) ? null : q; }), ok = nums.filter(function(q){ return q !== null; });
-    if (ok.length < 2) return;
-    var mn = Math.min.apply(null, ok), mx = Math.max.apply(null, ok), r = mx - mn || 1, k = nums.length, pts = [];
-    nums.forEach(function(q, i){ if (q !== null) pts.push([x + 1 + (k > 1 ? i / (k - 1) : 0.5) * (w - 2), y + h - 0.8 - (q - mn) / r * (h - 1.6)]); });
-    d.setDrawColor.apply(d, C.teal); d.setLineWidth(0.4);
-    for (var i = 1; i < pts.length; i++) d.line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
-    d.setFillColor.apply(d, C.teal); pts.forEach(function(p){ d.circle(p[0], p[1], 0.45, 'F'); });
+  function spark(vals, sts, x, y, w, h) {   // gradient wave: green / yellow / red by each result
+    var wv = _lirWave(vals, sts, 16); if (!wv) return;
+    var X = function(q){ return x + 1.2 + q * (w - 2.4); }, Y = function(q){ return y + h - 1 - q * (h - 2); };
+    d.setLineCap && d.setLineCap('round'); d.setLineWidth(0.65);
+    for (var i = 1; i < wv.path.length; i++) {
+      var a = wv.path[i - 1], b = wv.path[i];
+      d.setDrawColor.apply(d, _lirWaveRgb((a.s + b.s) / 2, false));
+      d.line(X(a.x), Y(a.y), X(b.x), Y(b.y));
+    }
+    d.setDrawColor(255, 255, 255); d.setLineWidth(0.2);
+    wv.pts.forEach(function(p){ d.setFillColor.apply(d, _lirWaveRgb(p.s, false)); d.circle(X(p.x), Y(p.y), 0.6, 'FD'); });
   }
   function group(t) {
     if (K.ensure(RH * 2)) head();
@@ -3872,7 +3882,7 @@ function _doExportFlowsheetPDF(logo) {
       K.font('b', 7.2, ink(c.st)); var s = clean(String(c.t)); d.text(s, cx, K.y + 3.9, { align: 'center' });
       mark(c.st, cx + d.getTextWidth(s) / 2 + 1.6, K.y + 3.1);
     });
-    spark(sparkVals, M + LW + DW * n + 1, K.y + 0.6, TW - 2, h - 1.2);
+    spark(sparkVals, cells.map(function(c){ return c ? c.st : null; }), M + LW + DW * n + 1, K.y + 0.6, TW - 2, h - 1.2);
     K.y += h;
     d.setDrawColor.apply(d, C.hair); d.setLineWidth(0.2); d.line(M, K.y, M + CW, K.y);
   }
@@ -3919,7 +3929,7 @@ function _doExportFlowsheetPDF(logo) {
     d.setDrawColor.apply(d, C.rule); d.setLineWidth(0.3); d.line(M, K.y, M + CW, K.y); K.y += 5;
   }
 
-  K.para('Key: value color shows status: green = at goal, amber with a ring = watch, red with a filled dot = flag (outside target, needs physician review). Trend = the values from oldest to newest, scaled to each row.', { size: 6.8, color: C.muted, after: 4 });
+  K.para('Key: value color shows status: green = at goal, amber with a ring = watch, red with a filled dot = flag (outside target, needs physician review). Trend = a smooth wave through the values from oldest to newest, scaled to each row; its color follows each result (green at goal, yellow watch, red flag) and blends between dates.', { size: 6.8, color: C.muted, after: 4 });
   _lirSignature(K, validator, clinic, today);
   _lirAbout(K, ['<b>Same patient, same laboratory?</b> Trends are most reliable when the reports come from one laboratory using the same units and methods.']);
 
@@ -4910,6 +4920,74 @@ function _groupSessionsByDate(sessions) {
   });
 }
 
+/* ── Trend wave (Dec 11 2026, William: "a color-gradient sine wave", green, yellow, red by result).
+   A smooth monotone cubic curve (Fritsch–Carlson) through the dated values: no overshoot past the
+   real values, flat where neighbours are equal. Color along the line follows each result's status
+   (at goal = green, watch = yellow, flag = red) and blends through yellow between points. Blanks
+   are skipped; the curve joins the dated values on either side. Used on screen (SVG) and in the PDF. */
+var LIR_WAVE_RANK = { NORMAL: 0, WATCH: 0.5, FLAG: 1 };
+function _lirWaveRgb(s, dark) {   // s: 0 green .. 0.5 yellow .. 1 red
+  var G = dark ? [74, 222, 128] : [22, 163, 74], Y = dark ? [250, 204, 21] : [234, 179, 8], R = dark ? [248, 113, 113] : [220, 38, 38];
+  var a = s <= 0.5 ? G : Y, b = s <= 0.5 ? Y : R, t = s <= 0.5 ? s / 0.5 : (s - 0.5) / 0.5;
+  return [0, 1, 2].map(function(i){ return Math.round(a[i] + (b[i] - a[i]) * t); });
+}
+/* vals/statuses: one entry per date column (null/'' = blank). Returns null when fewer than 1 number.
+   pts: [{x 0..1, y 0..1 (1 = highest), s}] at the real values; path: sampled curve [{x, y, s}]. */
+function _lirWave(vals, statuses, steps) {
+  var k = vals.length, P = [];
+  vals.forEach(function(v, i) {
+    var q = parseFloat(String(v == null ? '' : v).replace(/,/g, ''));
+    if (isNaN(q)) return;
+    var r = LIR_WAVE_RANK[statuses && statuses[i]];
+    P.push({ i: i, v: q, s: r == null ? 0.5 : r });
+  });
+  if (!P.length) return null;
+  var mn = Math.min.apply(null, P.map(function(p){ return p.v; })), mx = Math.max.apply(null, P.map(function(p){ return p.v; })), rg = mx - mn;
+  var pts = P.map(function(p){ return { x: k > 1 ? p.i / (k - 1) : 0.5, y: rg ? (p.v - mn) / rg : 0.5, s: p.s }; });
+  var n = pts.length, path = [];
+  if (n === 1) return { pts: pts, path: [pts[0]] };
+  var dx = [], m = [], t = [];
+  for (var i = 0; i < n - 1; i++) { dx[i] = pts[i + 1].x - pts[i].x; m[i] = (pts[i + 1].y - pts[i].y) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  for (i = 0; i < n - 1; i++) {   // Fritsch–Carlson limiter keeps each piece inside its two values
+    if (m[i] === 0) { t[i] = 0; t[i + 1] = 0; continue; }
+    var a = t[i] / m[i], b = t[i + 1] / m[i], h = a * a + b * b;
+    if (h > 9) { var c = 3 / Math.sqrt(h); t[i] = c * a * m[i]; t[i + 1] = c * b * m[i]; }
+  }
+  if (n === 2 && m[0] !== 0) { t[0] = 0; t[1] = 0; }   // two dates: an S-shaped half wave, not a straight line
+  steps = steps || 14;
+  for (i = 0; i < n - 1; i++) {
+    for (var j = (i ? 1 : 0); j <= steps; j++) {
+      var u = j / steps, u2 = u * u, u3 = u2 * u;
+      var y = (2 * u3 - 3 * u2 + 1) * pts[i].y + (u3 - 2 * u2 + u) * dx[i] * t[i] + (-2 * u3 + 3 * u2) * pts[i + 1].y + (u3 - u2) * dx[i] * t[i + 1];
+      path.push({ x: pts[i].x + u * dx[i], y: Math.max(0, Math.min(1, y)), s: pts[i].s + (pts[i + 1].s - pts[i].s) * u });
+    }
+  }
+  return { pts: pts, path: path };
+}
+var _lirWaveId = 0;
+function _lirWaveSvg(vals, statuses) {
+  var w = _lirWave(vals, statuses, 12); if (!w) return '';
+  var W = 104, H = 30, px = 5, py = 5, id = 'lirwave' + (++_lirWaveId);
+  var X = function(x){ return (px + x * (W - 2 * px)).toFixed(1); }, Y = function(y){ return (H - py - y * (H - 2 * py)).toFixed(1); };
+  var cls = function(s){ return 'lw-' + (s >= 1 ? 'r' : s > 0 ? 'y' : 'g'); };   /* colors in CSS so dark mode follows the theme switch */
+  var stops = '';
+  w.pts.forEach(function(p, i) {
+    stops += '<stop offset="' + (p.x * 100).toFixed(1) + '%" class="' + cls(p.s) + '"/>';
+    var q = w.pts[i + 1];
+    if (q && Math.abs(q.s - p.s) === 1) stops += '<stop offset="' + ((p.x + q.x) * 50).toFixed(1) + '%" class="lw-y"/>';
+  });
+  if (w.pts.length === 1) stops = '<stop offset="0%" class="' + cls(w.pts[0].s) + '"/>';
+  var d = w.path.map(function(p, i){ return (i ? 'L' : 'M') + X(p.x) + ' ' + Y(p.y); }).join('');
+  var g0 = X(0), g1 = X(1);
+  return '<svg class="lir-wave" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true">' +
+    '<defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + g0 + '" y1="0" x2="' + g1 + '" y2="0">' + stops + '</linearGradient></defs>' +
+    (w.path.length > 1 ? '<path d="' + d + '" fill="none" stroke="url(#' + id + ')" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' : '') +
+    w.pts.map(function(p){ return '<circle cx="' + X(p.x) + '" cy="' + Y(p.y) + '" r="2.6" class="' + cls(p.s) + '"/>'; }).join('') +
+    '</svg>';
+}
+
 function renderCompareTable(sessions) {
   if (!sessions || sessions.length < 2) return;
 
@@ -4988,9 +5066,10 @@ function renderCompareTable(sessions) {
     }
 
     html += '<tr><td class="compare-field-label">' + (FIELD_LABELS[key] || key) + '</td>';
-    var statuses = [];
+    var statuses = [], wVals = [];
     sorted.forEach(function(g) {
       var val = g.fields[key];
+      wVals.push(val);
       if (!val) { html += '<td class="compare-empty">—</td>'; statuses.push('EMPTY'); return; }
       var r = interpKeyVal(key, val, g.unitSys || 'Conventional (US)');
       statuses.push(r.status);
@@ -5009,7 +5088,7 @@ function renderCompareTable(sessions) {
     } else if (newest !== 'EMPTY' && oldest !== 'EMPTY') {
       trend = '→';
     }
-    html += '<td class="compare-trend ' + tCls + '">' + trend + '</td></tr>';
+    html += '<td class="compare-trend ' + tCls + '"><span class="lir-wave-cell">' + _lirWaveSvg(wVals, statuses) + '<span class="lir-wave-arrow">' + trend + '</span></span></td></tr>';
   });
 
   html += '</tbody></table></div></div>';
