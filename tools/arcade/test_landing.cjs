@@ -18,9 +18,10 @@ for(let i=0;i<4;i++){
 }
 await page.locator('#al-prev').focus();await page.keyboard.press('Enter');
 assert(await page.locator('#al-position').textContent()==='04 / 04','keyboard previous');
-await page.locator('#al-pause').click();await page.mouse.move(1439,999);await page.locator('#al-pause').evaluate(e=>e.blur());
+const motion=page.locator('.al-hero .rcm-fx-toggle');
+await motion.click();await page.mouse.move(1439,999);await motion.evaluate(e=>e.blur());
 const before=await page.locator('#al-position').textContent();await page.waitForTimeout(7200);assert(await page.locator('#al-position').textContent()===before,'pause holds');
-await page.locator('#al-pause').click();await page.locator('#al-pause').evaluate(e=>e.blur());await page.mouse.move(1439,999);await page.waitForTimeout(7300);assert(await page.locator('#al-position').textContent()!==before,'auto advances');
+await motion.click();await motion.evaluate(e=>e.blur());await page.mouse.move(1439,999);await page.waitForTimeout(7300);assert(await page.locator('#al-position').textContent()!==before,'auto advances');
 await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(150);assert(await page.locator('#al-pause').isDisabled(),'reduced motion');
 for(const width of [390,320,768,1440]){
  await page.setViewportSize({width,height:900});
