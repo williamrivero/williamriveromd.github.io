@@ -8,8 +8,8 @@ await page.waitForTimeout(900);
 const assert=(x,m)=>{if(!x)throw Error(m)};
 assert(await page.locator('.game-card').count()===13,'13 game cards');
 assert(await page.locator('.favorite-game').count()===13,'favorites intact');
-assert(await page.locator('.al-number').allTextContents().then(x=>x.join(',')==='5,4,2,2'),'counts');
-for(let i=0;i<4;i++){
+assert(await page.locator('.al-number').allTextContents().then(x=>x.join(',')==='5,3,2,2,1'),'counts');
+for(let i=0;i<5;i++){
  await page.locator('#al-next').click();
  const preview=page.locator('.al-preview:not([hidden])');
  assert(await preview.count()===1,'one preview');
@@ -17,7 +17,7 @@ for(let i=0;i<4;i++){
  assert(await page.locator('.al-count[aria-current]').getAttribute('data-category-link')===key,'synchronized tile');
 }
 await page.locator('#al-prev').focus();await page.keyboard.press('Enter');
-assert(await page.locator('#al-position').textContent()==='04 / 04','keyboard previous');
+assert(await page.locator('#al-position').textContent()==='05 / 05','keyboard previous');
 const motion=page.locator('.al-hero .rcm-fx-toggle');
 await motion.click();await page.mouse.move(1439,999);await motion.evaluate(e=>e.blur());
 const before=await page.locator('#al-position').textContent();await page.waitForTimeout(7200);assert(await page.locator('#al-position').textContent()===before,'pause holds');

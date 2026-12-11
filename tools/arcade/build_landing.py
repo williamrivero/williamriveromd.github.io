@@ -6,11 +6,12 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / 'renal-arcade.html'
 GROUPS = [
  ('action', 'A little adventure.', 'Steer, aim, hop, and explore.', ['stone-run','star-harbor','nephron-knockdown','nephron-runner','nephron-crossing']),
- ('quiet', 'A quieter rhythm.', 'Slow down with a glowing world.', ['lumen','palengke-plate','kasama','christmas-live']),
+ ('quiet', 'A quieter rhythm.', 'Slow down with a glowing world.', ['lumen','palengke-plate','kasama']),
  ('words', 'One word at a time.', 'Find familiar words. Discover new meanings.', ['renal-word-search','renal-lexicon']),
  ('mysteries', 'Follow the clues.', 'Connect evidence in fictional teaching cases.', ['dry-weight-detective','acid-base-escape-room']),
+ ('live', 'Bring everyone together.', 'Host a quiz. Answer on your phones. Celebrate together.', ['christmas-live']),
 ]
-LABELS = ['Action & adventure','Quiet focus','Word puzzles','Case mysteries']
+LABELS = ['Action & adventure','Quiet focus','Word puzzles','Case mysteries','Live group games']
 # Share caption (Dec 11 2026, William): the same words in the Share message and the link preview.
 SHARE_URL = 'https://renalcarematters.com/renal-arcade'
 SHARE_TITLE = 'Renal Arcade: Play a little. Learn a little.'
@@ -49,7 +50,7 @@ def build():
    if 'favorite-game' in e.get('class',[]): e.decompose()
    elif e.has_attr('id'): del e['id']
   panels.append(f'''<article class="al-preview {' '.join(card.get('class',[])[1:])}" data-category="{key}" data-title="{title}" data-description="{desc}" data-label="{label}" {'hidden' if n else ''}>
-<div class="al-screen-label"><span>YOUR NEXT LITTLE ESCAPE</span><span>0{n+1} / 04</span></div>
+<div class="al-screen-label"><span>YOUR NEXT LITTLE ESCAPE</span><span>{n+1:02d} / {len(GROUPS):02d}</span></div>
 {art}<div class="al-preview-copy"><p class="eyebrow">{label}</p><h2>{name}</h2><p>{card.select_one('.game-body > p:not(.game-type)').get_text()}</p><a class="button light" href="{url}">Play {name} <span aria-hidden="true">↗</span></a></div></article>''')
   tiles.append(f'<a class="al-count" data-category-link="{key}" href="#{ids[0]}" {"aria-current=true" if n==0 else ""}><span class="al-number" data-total="{len(ids)}">{len(ids)}</span><span>{label}<small>{"game" if len(ids)==1 else "games"} · Explore <span aria-hidden="true">↗</span></small></span></a>')
   for id in ids:
@@ -57,7 +58,7 @@ def build():
    if not cards[id].has_attr('id'): cards[id]['id']=id
  hero=f'''<section class="arcade-hero al-hero" aria-labelledby="arcade-title">
 <div class="arcade-hero-copy"><p class="eyebrow">TAKE A BREAK · RENAL ARCADE</p><h1 id="arcade-title">Play a little.<br><span>Learn a little.</span></h1>
-<div class="al-selector"><div class="al-selector-top"><span>FIND YOUR RHYTHM</span><span id="al-position">01 / 04</span></div><p id="al-title">{GROUPS[0][1]}</p><p id="al-description">{GROUPS[0][2]}</p><div class="al-progress" aria-hidden="true"><i></i></div><div class="al-controls" hidden><button type="button" id="al-prev" aria-label="Previous game category">←</button><button type="button" id="al-next" aria-label="Next game category">→</button><button type="button" id="al-pause" aria-pressed="false">Pause motion</button></div><a id="al-category-link" href="#stone-run">Explore action & adventure <span aria-hidden="true">↗</span></a></div>
+<div class="al-selector"><div class="al-selector-top"><span>FIND YOUR RHYTHM</span><span id="al-position">01 / {len(GROUPS):02d}</span></div><p id="al-title">{GROUPS[0][1]}</p><p id="al-description">{GROUPS[0][2]}</p><div class="al-progress" aria-hidden="true"><i></i></div><div class="al-controls" hidden><button type="button" id="al-prev" aria-label="Previous game category">←</button><button type="button" id="al-next" aria-label="Next game category">→</button><button type="button" id="al-pause" aria-pressed="false">Pause motion</button></div><a id="al-category-link" href="#stone-run">Explore action & adventure <span aria-hidden="true">↗</span></a></div>
 <p class="intro">A small escape with kidney knowledge along the way. Choose your kind of break and play at your own pace.</p><div class="al-actions"><a class="button light" href="#games">Browse all {len(cards)} games</a><a href="#ways-to-play">Find a starting point <span aria-hidden="true">↓</span></a><button type="button" class="al-share" data-share-url="{SHARE_URL}" data-share-title="{SHARE_TITLE}" data-share-text="{caption(len(cards))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share the Arcade</button></div><p class="arcade-hero-note">Free browser games · One-hand friendly · No download</p></div>
 <div class="al-stage">{''.join(panels)}</div><span class="al-sr" id="al-status" role="status" aria-live="polite"></span></section>
 <section class="al-counts" aria-label="Games by category">{''.join(tiles)}<p>{len(cards)} games in the current library. Each game is counted once, by its main style of play.</p></section>

@@ -37,7 +37,7 @@
     tiles.forEach((t,i) => { if(i === current) t.setAttribute('aria-current','true'); else t.removeAttribute('aria-current'); });
     document.getElementById('al-title').textContent = panel.dataset.title;
     document.getElementById('al-description').textContent = panel.dataset.description;
-    document.getElementById('al-position').textContent = `0${current+1} / 04`;
+    document.getElementById('al-position').textContent = `${String(current+1).padStart(2,'0')} / ${String(panels.length).padStart(2,'0')}`;
     const link = document.getElementById('al-category-link');
     link.href = tile.getAttribute('href'); link.textContent = `Explore ${panel.dataset.label.toLowerCase()} ↗`;
     if (announce) document.getElementById('al-status').textContent = `${panel.dataset.label}. ${panel.querySelector('h2').textContent}.`;
