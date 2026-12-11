@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const script = fs.readFileSync(require('node:path').join(__dirname, '../../assets/handout-landing.js'), 'utf8');
-function run({ reduced=false, shade='', search='' }={}) {
+function run({ reduced=false, shade='', search='', covers=false }={}) {
   const handlers = new Map(), timers = new Map(); let serial=0;
   function element(id) {
     return {id, textContent:'', hidden:true, disabled:false, dataset:{}, style:{}, attrs:{}, children:[],
@@ -15,6 +15,7 @@ function run({ reduced=false, shade='', search='' }={}) {
     };
   }
   const data=['diet','logs','staff'].map((key,i)=>({key,label:key,desc:'Description '+key,count:i+3,title:'Cover '+key,thumb:key+'.webp',pdf:key+'.pdf',pages:i+1,fillable:i===1}));
+  if(covers) data[0].covers=[{title:'First',thumb:'first.webp',pdf:'first.pdf'},{title:'Second',thumb:'second.webp',pdf:'second.pdf'}];
   const ids={};
   ['hl-data','handout-landing','hl-pause','hl-prev','hl-next','hl-status','hl-category','hl-description','hl-position','hl-category-link','hl-preview-kind','hl-preview-title','hl-preview-meta','hl-cover','hl-preview-link'].forEach(id=>ids[id]=element(id));
   ids['hl-data'].textContent=JSON.stringify(data);
@@ -23,7 +24,7 @@ function run({ reduced=false, shade='', search='' }={}) {
   ids['handout-landing'].querySelector=s=>selectors[s];
   ids['handout-landing'].querySelectorAll=()=>tiles;
   const html=element('html'); html.dataset.shade=shade;
-  const doc={getElementById:id=>ids[id],documentElement:html,hidden:false,addEventListener:(e,f)=>handlers.set('document:'+e,f)};
+  const doc={querySelector:()=>true,getElementById:id=>ids[id],documentElement:html,hidden:false,addEventListener:(e,f)=>handlers.set('document:'+e,f)};
   const media={matches:reduced,addEventListener:(e,f)=>handlers.set('media:'+e,f)};
   const sandbox={document:doc,matchMedia:()=>media,navigator:{},location:{search},URLSearchParams,
     performance:{now:()=>0},requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},
@@ -45,3 +46,5 @@ x=run({reduced:true});assert.equal(x.timers.size,0);assert.equal(x.tiles[0].chil
 x=run({shade:'epaper'});assert.equal(x.timers.size,0);assert.equal(x.tiles[0].children[0].textContent,'03');
 x=run({search:'?cat=staff'});assert.equal(x.ids['hl-category'].textContent,'staff');
 console.log('PASS: rotation, synchronized destinations, zero-to-total counts, pause/resume, focus, keyboard, visibility, reduced motion, E-paper, category deep links');
+
+x=run({covers:true});assert.equal(x.ids['hl-preview-title'].textContent,'First');[...x.timers.values()][0]();assert.equal(x.ids['hl-category'].textContent,'logs');[...x.timers.values()][0]();assert.equal(x.ids['hl-category'].textContent,'staff');[...x.timers.values()][0]();assert.equal(x.ids['hl-preview-title'].textContent,'Second');assert.equal(x.ids['hl-preview-link'].href,'second.pdf');console.log('PASS: category tour returns to the next cover with synchronized links');

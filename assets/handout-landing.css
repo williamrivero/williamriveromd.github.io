@@ -29,3 +29,9 @@ html body #handout-landing.hl .hl-fine{font-size:11px!important;line-height:1.6!
 html body .hl-scenarios.ho-sec .hl-eyebrow{font-size:11px!important;line-height:1.6!important}
 
 #handout-landing .xpl{margin-top:22px}#handout-landing .xpl-share{font:700 12.5px/1 Inter,system-ui,sans-serif;padding:7px 12px}#handout-landing .xpl-tr summary{font:600 13px Inter,system-ui,sans-serif}
+
+/* Slow genie scroll: covers remain flat and readable between transitions. */
+.hl-paper{transform:none!important;overflow:hidden;border-radius:4px;isolation:isolate}
+#hl-genie{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#hl-genie[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#hl-genie{display:none!important}}

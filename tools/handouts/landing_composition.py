@@ -17,12 +17,13 @@ def render(pub, cats, slot, xpl=""):
         sample = rows[0]
         categories.append(dict(key=key, label=label, desc=desc, count=len(rows), title=sample['title'],
                                thumb=sample['thumb'], pdf=sample.get('landing') or sample['pdf'] or sample['page'],
-                               pages=sample['pages'], fillable=sample['fillable']))
+                               pages=sample['pages'], fillable=sample['fillable'],
+                               covers=[dict(title=r['title'], thumb=r['thumb'], pdf=r.get('landing') or r['pdf'] or r['page'], pages=r['pages'], fillable=r['fillable']) for r in rows]))
     first = categories[0]
     tiles = ''.join(f'''<a class="hl-tile{' active' if i == 0 else ''}" data-category="{c['key']}" href="?cat={c['key']}#browse" aria-label="{c['count']} {esc(c['label'])} handouts"><span class="hl-number" aria-hidden="true" data-total="{c['count']}">{c['count']:02}</span><span>{esc(c['label'])}</span><span class="hl-tile-action">Browse ↗</span></a>''' for i,c in enumerate(categories))
     config = json.dumps(categories, ensure_ascii=False).replace('</','<\\/')
     hero = f'''<section class="w-hero ho-anim"><div id="handout-landing" class="hl">
-<div class="hl-hero"><div class="hl-copy"><p class="hl-eyebrow">EXPLORE · HANDOUTS &amp; BOOKLETS</p>
+<div class="hl-hero" data-particles="off"><div class="hl-copy"><p class="hl-eyebrow">EXPLORE · HANDOUTS &amp; BOOKLETS</p>
 <h1>Kidney care.<span>To take home.</span></h1>
 <div class="hl-selector" role="group" aria-label="Explore handout categories">
 <div class="hl-selector-top"><span class="hl-eyebrow">CHOOSE</span><span id="hl-position">01 / {len(categories):02}</span></div>
@@ -34,8 +35,8 @@ def render(pub, cats, slot, xpl=""):
 <div class="hl-actions"><a class="hl-primary" href="#browse">Browse all handouts <span aria-hidden="true">↗</span></a><a href="#how">How to use them →</a></div>
 <p class="hl-fine">Free · No account required · A4 ready</p>{xpl}</div>
 <figure class="hl-preview"><div class="hl-preview-top"><span>FROM THE LIBRARY</span><span id="hl-preview-kind">{esc(first['label'])}</span></div>
-<a id="hl-preview-link" href="{esc(first['pdf'])}" aria-label="Open {esc(first['title'])}"><div class="hl-paper"><img id="hl-cover" src="{esc(first['thumb'])}" width="240" height="339" alt="First page of {esc(first['title'])}" fetchpriority="high"></div></a>
-<figcaption><span id="hl-preview-meta">{str(first['pages']) + ' pages' if first['pages'] else 'Printable resource'}{' · Fillable' if first['fillable'] else ''}</span><h2 id="hl-preview-title">{esc(first['title'])}</h2><span class="hl-preview-hint">Open the handout ↗</span></figcaption></figure></div>
+<a id="hl-preview-link" href="{esc(first['pdf'])}" aria-label="Open {esc(first['title'])}"><div class="hl-paper"><canvas id="hl-genie" aria-hidden="true"></canvas><img id="hl-cover" src="{esc(first['thumb'])}" width="240" height="339" alt="First page of {esc(first['title'])}" fetchpriority="high"></div></a>
+<figcaption><span id="hl-preview-meta">{str(first['pages']) + ' pages' if first['pages'] else 'Printable resource'}{' · Fillable' if first['fillable'] else ''}</span><h2 id="hl-preview-title">{esc(first['title'])}</h2><span class="hl-preview-hint">Open the handout ↗</span></figcaption><button type="button" id="hl-preview-transition" style="position:relative;display:block;margin:18px auto 0;padding:10px 16px;border:1px solid #8edbd066;border-radius:8px;background:#ffffff0a;color:#d7eeea;cursor:pointer">Preview transition ↓</button></figure></div>
 <section class="hl-counts" aria-labelledby="hl-count-title"><div class="hl-count-heading"><h2 id="hl-count-title">A handout for your next step.</h2><span>{len(pub)} handouts · {sum(bool(r['fillable']) for r in pub)} fillable</span></div><div class="hl-tiles">{tiles}</div>
 <p class="hl-fine">Published library totals. Each handout is counted once, in its listed category. Languages and review dates are shown on each card.</p><div class="hl-sharing"><p class="hero-meta hl-sr">Share this collection</p>{slot}</div></section>
 <p id="hl-status" class="hl-sr" role="status"></p></div></section>

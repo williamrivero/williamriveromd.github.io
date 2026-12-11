@@ -26,7 +26,7 @@
   configurations.forEach(([selector, visualSelector]) => {
     const hero = document.querySelector(selector);
     if (!hero) return;
-    const visual = hero.querySelector(visualSelector);
+    const visual = hero.dataset.particles === 'off' ? null : hero.querySelector(visualSelector);
     hero.classList.add('rcm-fx-hero');
     if (typeof getComputedStyle === 'function' && getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
     const rays = document.createElement('div');
