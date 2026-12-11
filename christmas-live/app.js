@@ -120,7 +120,7 @@
     signature = "";
     history.replaceState(null, "", location.pathname);
     connection.textContent = "";
-    app.innerHTML = `<div style="max-width:650px;margin:30px auto"><p class="eyebrow">BRING THE ROOM TOGETHER</p><h1 style="font-size:3rem">Host a Christmas party.</h1><section class="panel"><form id="create" class="form-grid"><label>Game<select name="pack"><option value="patient">Patients · Merry Kidney Christmas Party</option><option value="staff">Staff · Save Santa’s Dialysis Shift</option></select></label><label>Play as<select name="mode"><option value="individual">Individuals or pairs · one phone each</option><option value="team">Teams · one phone per team</option></select></label><label>Seconds per question<input name="seconds" type="number" min="20" max="120" step="1" value="45" required></label><label>Organizer’s hosting key<input name="key" type="password" autocomplete="off" required></label><p class="inline-note">Use the hosting key supplied by your site organizer. It is used only to create the room and is not saved on this device.</p><button type="submit">Create game room</button><button type="button" class="quiet" data-action="home">Back to joining</button></form></section><p class="inline-note">Correct answers earn stars; speed does not. You control each reveal. Pause or add time whenever care activities need attention. Open the display on your TV after creating the room.</p></div>`;
+    app.innerHTML = `<div style="max-width:650px;margin:30px auto"><p class="eyebrow">BRING THE ROOM TOGETHER</p><h1 style="font-size:3rem">Host a Christmas party.</h1><section class="panel"><form id="create" class="form-grid"><label>Game<select name="pack"><option value="patient">Patients · Merry Kidney Christmas Party</option><option value="staff">Staff · Save Santa’s Dialysis Shift</option></select></label><label>Play as<select name="mode"><option value="individual">Individuals or pairs · one phone each</option><option value="team">Teams · one phone per team</option></select></label><label>Seconds per question<input name="seconds" type="number" min="20" max="120" step="1" value="45" required></label><label>Organizer’s hosting key<input name="key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required></label><p class="inline-note">Use the hosting key supplied by your site organizer. It is used only to create the room and is not saved on this device.</p><button type="submit">Create game room</button><button type="button" class="quiet" data-action="home">Back to joining</button></form></section><p class="inline-note">Correct answers earn stars; speed does not. You control each reveal. Pause or add time whenever care activities need attention. Open the display on your TV after creating the room.</p></div>`;
   }
   function leaderboard(s, full = false) {
     const list = full ? s.board : s.board.slice(0, 5);
@@ -443,7 +443,7 @@
             mode: d.mode,
             seconds: Number(d.seconds),
           },
-          d.key,
+          d.key.trim(),
         );
         f.elements.key.value = "";
       }
