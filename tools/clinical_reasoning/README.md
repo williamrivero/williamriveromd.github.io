@@ -32,7 +32,8 @@ Checks: JavaScript syntax; builder freshness; local link/fragment resolution;
 radio/check/reset/reveal behaviors; zero horizontal overflow at 375/768/1440px;
 all four appearance themes and enlarged text; no-JavaScript reading; print
 visibility; desktop and phone BROADEN navigation. Changes to shared navigation
-must also retain `assets/finder-site-nav.js` behavior and refresh its fingerprint.
+reach the Finder pages through `patch_site_nav.py` (they load the shared
+site-nav.<hash>.js deferred; the separate finder-site-nav.js fork was retired Dec 11 2026).
 
 The December 6 expansion adds center HD infection, transplant rejection, PD
 peritonitis, advanced-CKD transition, inpatient malnutrition and pneumonia/HF.

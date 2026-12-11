@@ -84,10 +84,10 @@ def script_tag() -> str:
 
 
 def finder_script_tag() -> str:
-    # Finder preview follows the approved live navigation independently of older branch pages.
-    source = ROOT / "assets" / "finder-site-nav.js"
-    name = "finder-site-nav." + hashlib.sha1(source.read_bytes()).hexdigest()[:10] + ".js"
-    return f'<script src="/assets/{name}" defer></script>'
+    # Kidney Care Finder pages (Dec 11 2026): the SAME site-nav.<hash>.js as every page, loaded deferred so the
+    # Finder's critical type and map layout paint first. The old separate fork (assets/finder-site-nav.js) drifted
+    # from site-nav.js and left the map page with a stale menu; it is retired.
+    return script_tag().replace('"></script>', '" defer></script>')
 
 
 def key_of(href: str):
@@ -169,17 +169,16 @@ def patch_text(text: str, tag: str):
 
 def pages():
     for pat in ("*.html", "about/*.html", "guides/*.html", "academy/*.html", "drugs/*.html",
-                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html", "clinical-reasoning/*.html", "atlas/*.html", "downloads/index.html", "downloads/prepare.html", "kidney-care/*.html"):   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
+                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html", "clinical-reasoning/*.html", "atlas/*.html", "downloads/index.html", "downloads/prepare.html", "kidney-care/**/*.html"):   # kidney-care/map/ added Dec 11 2026   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
         yield from sorted(ROOT.glob(pat))
 
 
 def write_asset(dry: bool) -> bool:
-    finder_tag = finder_script_tag()
-    finder_name = re.search(r'/assets/([^" ]+)', finder_tag).group(1)
-    finder_dst = ROOT / "assets" / finder_name
-    finder_changed = not finder_dst.exists()
-    if not dry and finder_changed:
-        finder_dst.write_bytes((ROOT / "assets" / "finder-site-nav.js").read_bytes())
+    finder_changed = False
+    if not dry:   # retired fork: drop its fingerprinted copies once retention allows
+        for old in (ROOT / "assets").glob("finder-site-nav.*.js"):
+            if re.fullmatch(r"finder-site-nav\.[0-9a-f]{10}\.js", old.name):
+                prune_asset(old)
     aname = aids_name()
     adst = ROOT / "assets" / aname
     if not adst.exists():
