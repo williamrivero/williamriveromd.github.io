@@ -15,6 +15,8 @@ Writes
   downloads/index.html                 the landing page (generated: never hand-edit)
   downloads/prepare.html               the Prepare & print tool page (noindex)
   assets/handout-prepare.<hash>.js     fingerprinted copy of assets/handout-prepare.js (old copies pruned)
+  assets/handout-booklet.<hash>.js     fingerprinted copy of assets/handout-booklet.js: the cards' Print booklet button
+                                       (portrait PDFs of 3+ pages; folded A4 or Letter booklet made in the browser)
   images/og/handouts.jpg               1200 x 630 share card (typeset)
   images/downloads/<name>.webp         first-page thumbnails, only where one is missing (240 px wide, pdftoppm);
                                        --refresh-thumbs remakes all of them from the current PDFs; src carries ?v=<hash>
@@ -54,6 +56,8 @@ DL = REPO / "downloads"
 DATA = REPO / "data" / "handouts.json"
 NEW_TILES = REPO / "docs" / "handouts" / "NEW-TILES.md"
 JS_SRC = REPO / "assets" / "handout-prepare.js"
+BK_SRC = REPO / "assets" / "handout-booklet.js"   # Print booklet (Dec 11 2026): folded A4/Letter booklets, made in the browser
+BOOKLET_MIN = 3                                    # fewer pages gain nothing from folding
 PDFJS = "/assets/vendor/pdfjs-4.10.38"
 PDFLIB = "/assets/vendor/pdf-lib-1.17.1/pdf-lib.min.js"
 
@@ -126,6 +130,15 @@ def pdf_info(pdf: Path):
     except Exception:  # noqa: BLE001  (a damaged PDF must not stop the page)
         fields = 0
     return pages, fields > 0
+
+
+def portrait(pdf: Path) -> bool:
+    """Every page taller than wide (landscape cheat sheets would print tiny on a folded A5 page)."""
+    try:
+        import pypdf
+        return all(float(p.mediabox.height) > float(p.mediabox.width) for p in pypdf.PdfReader(str(pdf)).pages)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def companion(name: str):
@@ -221,6 +234,7 @@ def items():
         g = o.get("guide", c.get("guide"))
         it["guide"] = g if g and guide_exists(g) else None
         it["pages"], it["fillable"] = pdf_info(pdf) if is_pdf and pdf.exists() else (0, False)
+        it["booklet"] = bool(is_pdf and pdf.exists() and it["pages"] >= BOOKLET_MIN and portrait(pdf))
         thumb = REPO / "images" / "downloads" / f"{name}.webp"
         it["thumb_file"], it["thumb_src"] = thumb, (pdf if is_pdf and pdf.exists() else None)
         it["thumb"] = f"/images/downloads/{name}.webp"
@@ -272,6 +286,7 @@ ICON = {
     "dl": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
     "pen": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M14 6.5l3 3"/></svg>',
     "book": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
+    "fold": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15"/><path d="M12 5C9.5 3.6 6.5 3.2 3 3.5v15c3.5-.3 6.5.1 9 1.5 2.5-1.4 5.5-1.8 9-1.5v-15c-3.5-.3-6.5.1-9 1.5z"/></svg>',
     "eye": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
 }
 
@@ -296,6 +311,9 @@ def card(it, eager=False) -> str:
         acts.append(f'<a class="ho-btn ho-btn-main" href="{esc(it["pdf"])}" target="_blank" rel="noopener" type="application/pdf">'
                     f'{ICON["dl"]}<span>Download PDF</span></a>')
         acts.append(f'<a class="ho-btn ho-btn-ghost" href="/downloads/prepare?h={esc(it["slug"])}">{ICON["pen"]}<span>Prepare &amp; print</span></a>')
+        if it["booklet"]:
+            acts.append(f'<button type="button" class="ho-btn ho-btn-ghost ho-bk" data-pdf="{esc(it["pdf"])}" data-slug="{esc(it["slug"])}" '
+                        f'data-title="{esc(it["title"])}" data-pages="{it["pages"]}" aria-haspopup="dialog">{ICON["fold"]}<span>Print booklet</span></button>')
     else:
         acts.append(f'<a class="ho-btn ho-btn-main" href="{esc(it["page"])}">{ICON["eye"]}<span>Open the printable form</span></a>')
     links = []
@@ -399,6 +417,38 @@ html[data-theme~="dark"] .ho-badges .b-lang{background:rgba(165,180,252,.16);col
 html[data-theme~="dark"] .ho-btn-main{background:#f3d27a;color:#1f1a12;}
 html[data-theme~="dark"] .ho-btn-ghost{color:#f3d27a;border-color:rgba(243,210,122,.5);}
 html[data-theme~="dark"] .ho-btn-ghost:hover{background:rgba(243,210,122,.1);}
+button.ho-btn{cursor:pointer;font-family:Inter,system-ui,sans-serif;}
+#hb-dlg{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--border);border-radius:18px;padding:22px 22px 18px;background:var(--card);color:var(--text);box-shadow:0 18px 60px rgba(15,30,46,.28);}
+#hb-dlg::backdrop{background:rgba(15,21,32,.55);}
+#hb-dlg .hb-x{position:absolute;top:10px;right:10px;margin:0;}
+#hb-dlg .hb-x button{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:400 24px/1 system-ui,sans-serif;cursor:pointer;}
+#hb-dlg .hb-k{margin:0 0 4px;font:800 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6b4a00;}
+html[data-theme~="dark"] #hb-dlg .hb-k{color:#f3d27a;}
+#hb-dlg h2{margin:0 44px 6px 0;font:800 20px/1.25 Inter,system-ui,sans-serif;color:var(--navy);}
+html[data-theme~="dark"] #hb-dlg h2{color:#fff;}
+#hb-dlg .hb-sum{margin:0 0 12px;color:var(--text-mid);font-size:15px;line-height:1.55;}
+#hb-dlg .hb-paper{border:0;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px;}
+#hb-dlg .hb-paper legend{font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;padding:0;}
+#hb-dlg .hb-paper label{flex:1 1 200px;display:flex;gap:8px;align-items:baseline;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer;font-size:15px;}
+#hb-dlg .hb-paper label:has(input:checked){border-color:#92710a;background:#fff8e6;}
+html[data-theme~="dark"] #hb-dlg .hb-paper label:has(input:checked){background:rgba(243,210,122,.1);border-color:#e0a43a;}
+#hb-dlg .hb-paper span{color:var(--muted);font-size:13.5px;}
+#hb-dlg .hb-steps{margin:0 0 10px;padding-left:22px;color:var(--text-mid);font-size:14.5px;line-height:1.55;}
+#hb-dlg .hb-steps li{margin:0 0 6px;}
+#hb-dlg .hb-note{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--soft);color:var(--text-mid);font-size:14px;line-height:1.5;}
+#hb-dlg .hb-own{margin:0 0 14px;font-size:14.5px;color:var(--text-mid);}
+#hb-dlg .hb-own summary{cursor:pointer;font-weight:700;color:var(--teal);min-height:32px;}
+#hb-dlg .hb-own p{margin:6px 0 8px;}
+#hb-dlg .hb-acts{display:flex;flex-wrap:wrap;gap:8px;}
+#hb-dlg .hb-b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:999px;font:700 15px/1 Inter,system-ui,sans-serif;text-decoration:none;border:2px solid rgba(146,113,10,.45);color:#5c3f00;background:transparent;cursor:pointer;}
+#hb-dlg .hb-b.main{background:#6b4a00;border-color:#6b4a00;color:#fff;}
+#hb-dlg .hb-b[disabled]{opacity:.6;cursor:progress;}
+#hb-dlg .hb-b[hidden]{display:none;}
+html[data-theme~="dark"] #hb-dlg .hb-b{color:#f3d27a;border-color:rgba(243,210,122,.5);}
+html[data-theme~="dark"] #hb-dlg .hb-b.main{background:#f3d27a;border-color:#f3d27a;color:#1f1a12;}
+#hb-dlg .hb-b:focus-visible,#hb-dlg .hb-x button:focus-visible,#hb-dlg .hb-paper label:focus-within{outline:3px solid #b8860b;outline-offset:2px;}
+#hb-dlg .hb-st{margin:10px 0 0;min-height:20px;font:600 14px/1.45 Inter,system-ui,sans-serif;color:var(--text-mid);}
+@media (max-width:600px){#hb-dlg{padding:18px 16px 14px;}#hb-dlg .hb-b{flex:1 1 auto;}}
 .ho-links{margin:9px 0 0;font:700 13.5px/1.4 Inter,system-ui,sans-serif;color:var(--muted);}
 .ho-links a{color:var(--teal);text-decoration:none;} .ho-links a:hover{text-decoration:underline;}
 .ho-card[hidden],.ho-cat[hidden],.ho-feat[hidden]{display:none;}
@@ -420,7 +470,7 @@ html[data-theme~="dark"] .ho-rel b{color:#fff;}
 @media print{.ho-float,.ho-tools,.ho-hbtns,.ho-acts,.rcm-share,.rcm-share-slot{display:none!important;}.ho-card{break-inside:avoid;box-shadow:none;}
  .w-hero.ho-anim{background:none;}}
 </style>
-<noscript><style>.ho-tools{display:none}</style></noscript>"""
+<noscript><style>.ho-tools,.ho-bk{display:none}</style></noscript>"""
 
 # Filters: progressive (every card is in the HTML; this only hides). Runs right after the cards, before first paint, so a
 # ?cat= link never shifts the layout. State in the URL: ?cat=&for=&q=&fill=1&lang=
@@ -468,6 +518,7 @@ def landing(rows) -> str:
 <p class="ho-intro">Each handout is a PDF made to print on A4 paper. Most also open as a web page, and many can be filled in on a phone or computer before you print.</p>
 <div class="ho-how">
 <div class="ho-tip"><h3>Print at 100%</h3><p>Choose A4 paper and &ldquo;Actual size&rdquo; or 100% in the print box, not &ldquo;Fit to page&rdquo;, so tables, tick boxes and the QR code keep their size. Black and white works; color helps with the food tables.</p></div>
+<div class="ho-tip"><h3>Print as a booklet</h3><p>Handouts of three pages or more have <b>Print booklet</b>: it lays two pages on each side of an A4 (or Letter) sheet in booklet order. Print on both sides, flip on the short edge, fold the stack in half and staple on the fold.</p></div>
 <div class="ho-tip"><h3>Fill in on screen</h3><p>Handouts marked <b>Fillable</b> have boxes you can type in. Open the PDF in a PDF app (Adobe Acrobat Reader, the iPhone or iPad Files app, or your computer&rsquo;s PDF viewer), type, save, then print or share it.</p></div>
 <div class="ho-tip"><h3>Save it to your phone</h3><p>Download the PDF and keep it in your phone&rsquo;s Files or Downloads folder, so it opens without a signal: useful in a typhoon or a power outage.</p></div>
 <div class="ho-tip"><h3>QR code to the full guide</h3><p>Each handout carries a QR code and a link to its guide on renalcarematters.com. Scan it with the phone camera to read more, watch the figures and see the references.</p></div>
@@ -503,7 +554,7 @@ def landing(rows) -> str:
         groups.append(f'<section class="ho-cat" id="cat-{k}" aria-labelledby="cat-{k}-h"><h2 id="cat-{k}-h">{esc(label)}</h2>'
                       f'<p class="ho-cd">{esc(line)}</p><div class="ho-grid">{"".join(card(r) for r in rs)}</div></section>')
     browse = (f'<section class="ho-sec" id="browse" aria-labelledby="browse-h"><h2 id="browse-h">Browse the handouts</h2>'
-              f'<p class="ho-intro">Search, or pick a category. Every card opens the PDF; <b>Prepare &amp; print</b> lets you fill it in, mark it up and add notes before printing.</p>'
+              f'<p class="ho-intro">Search, or pick a category. Every card opens the PDF; <b>Prepare &amp; print</b> lets you fill it in, mark it up and add notes before printing, and <b>Print booklet</b> makes a fold-and-staple A5 booklet from A4 paper.</p>'
               f'{tools}<div id="ho-all">{"".join(groups)}</div>'
               f'<p class="ho-empty" id="ho-empty" hidden>No handout matches. Try another word, or clear the filters.</p></section>')
 
@@ -571,7 +622,8 @@ def landing(rows) -> str:
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{img}">
 <script type="application/ld+json">{jsonld}</script>"""
-    tail = lc.script() + '\n<script defer src="/assets/share-buttons.js"></script>'
+    tail = (lc.script() + '\n<script defer src="/assets/share-buttons.js"></script>'
+            + f'\n<script defer src="/assets/{bk_name()}" data-pdflib="{PDFLIB}"></script>')
     page = bw.shell("downloads/index.html", meta, PAGE_CSS + lc.css(), body, tail)
     return finish(page, "downloads/index.html", hero=True)
 
@@ -595,6 +647,11 @@ def finish(page: str, rel: str, hero: bool) -> str:
 def js_name() -> str:
     h = hashlib.sha256(JS_SRC.read_bytes()).hexdigest()[:10]
     return f"handout-prepare.{h}.js"
+
+
+def bk_name() -> str:
+    h = hashlib.sha256(BK_SRC.read_bytes()).hexdigest()[:10]
+    return f"handout-booklet.{h}.js"
 
 
 def prepare_page(rows) -> str:
@@ -771,9 +828,11 @@ def main() -> int:
     out = {DL / "index.html": landing(rows).encode("utf-8"),
            DL / "prepare.html": prepare_page(rows).encode("utf-8"),
            REPO / "assets" / js_name(): JS_SRC.read_bytes(),
+           REPO / "assets" / bk_name(): BK_SRC.read_bytes(),
            REPO / "images" / "og" / "handouts.jpg": og_card()}
     stale = [p for p, b in out.items() if not p.exists() or p.read_bytes() != b]
-    old_js = [p for p in (REPO / "assets").glob("handout-prepare.*.js") if p.name != js_name()]
+    old_js = ([p for p in (REPO / "assets").glob("handout-prepare.*.js") if p.name != js_name()]
+              + [p for p in (REPO / "assets").glob("handout-booklet.*.js") if p.name != bk_name()])
     if check:
         bad = [str(p.relative_to(REPO)) for p in stale + thumbs + [p for p in old_js if may_prune(p)]]
         if bad:
