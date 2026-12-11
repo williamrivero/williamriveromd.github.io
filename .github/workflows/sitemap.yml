@@ -151,6 +151,9 @@ jobs:
       - name: Remove personal names from regenerated pages
         run: python3 remove_public_author_name.py
 
+      - name: Preserve title gradients after all page generators
+        run: python3 tools/apply_title_gradients.py
+
       - name: Commit if changed
         run: |
           if git diff --quiet -- sitemap.xml sitemaps/ guides/search-index.json && [ -z "$(git ls-files --others --exclude-standard sitemaps/)" ] && git diff --quiet -- '*.html' && git diff --quiet -- assets/ data/academy-curricula functions-lib/curriculum-catalog.js guides/atlas-offline.json academy/schola-offline.json academy/pagefind journal-club/pagefind paratus images/atlas-thumbs && [ -z "$(git ls-files --others --exclude-standard assets/ data/academy-curricula academy/pagefind journal-club/pagefind paratus images/atlas-thumbs)" ]; then

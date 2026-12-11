@@ -1,0 +1,13 @@
+/* Page, section and card titles: approved RCM gold/teal, with readable monochrome fallbacks. */
+@supports (background-clip:text) or (-webkit-background-clip:text){
+html body [data-rcm-title-tone]:not(#rcm-title-override-a):not(#rcm-title-override-b),
+html body [data-rcm-title-tone]:not(#rcm-title-override-a):not(#rcm-title-override-b) :is(span,em,strong,a){
+background-image:var(--rcm-title-gradient)!important;background-color:transparent!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;
+}
+[data-rcm-title-tone="light"]{--rcm-title-gradient:linear-gradient(100deg,#edcb79 8%,#9edbd5 90%)}
+[data-rcm-title-tone="dark"]{--rcm-title-gradient:linear-gradient(100deg,#79521a 8%,#12635e 90%)}
+}
+@media print, (forced-colors:active){
+html body [data-rcm-title-tone]:not(#rcm-title-override-a):not(#rcm-title-override-b),html body [data-rcm-title-tone]:not(#rcm-title-override-a):not(#rcm-title-override-b) :is(span,em,strong,a){background:none!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}
+}
+html[data-shade="epaper"] body [data-rcm-title-tone]:not(#rcm-title-override-a):not(#rcm-title-override-b),html[data-shade="epaper"] body [data-rcm-title-tone]:not(#rcm-title-override-a):not(#rcm-title-override-b) :is(span,em,strong,a){background:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important}

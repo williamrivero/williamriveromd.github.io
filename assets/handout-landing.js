@@ -14,17 +14,20 @@
   const stopped = () => paused || focused || !visible || document.hidden || lowMotion();
   const canvas = get('hl-genie');
   let motion = 0, activeImage = null;
-  function genie(src, animate, manual = false) {
-    if (!canvas) return;
+  function genie(src, animate, manual = false, handover = () => {}) {
+    if (!canvas) { handover(); return; }
     cancelAnimationFrame(motion);
     const old = activeImage, incoming = new Image();
     incoming.onload = () => {
       if (get('hl-cover').getAttribute('src') !== src) return;
       activeImage = incoming;
-      if (!animate) { canvas.hidden=true; return; }
+      if (!animate) { canvas.hidden=true; handover(); return; }
       const ctx=canvas.getContext('2d'), W=480,H=678;
       canvas.width=W;canvas.height=H;canvas.hidden=false;
       const started=performance.now();
+      let handedOver=false;
+      function commit(){if(!handedOver){handedOver=true;handover();}}
+      if(!old)commit();
       function sheet(img, offset, pinch) {
         for(let y=0;y<H;y+=3) {
           const t=y/H, curve=Math.sin(Math.PI*t), width=W*(1-pinch*(.22+.66*curve));
@@ -33,8 +36,9 @@
         }
       }
       function draw(now) {
-        if(manual ? (paused || lowMotion() || document.hidden) : stopped()) {canvas.hidden=true;return;}
+        if(manual ? (paused || lowMotion() || document.hidden) : stopped()) {canvas.hidden=true;commit();return;}
         const t=Math.min(1,(now-started)/2000), e=t*t*(3-2*t);
+        if(t>=.5)commit();
         ctx.clearRect(0,0,W,H);ctx.fillStyle='#09232e';ctx.fillRect(0,0,W,H);
         if(old) sheet(old,-e*(H+32),Math.sin(t*Math.PI)*.35);
         sheet(incoming,(1-e)*(H+32),Math.sin(t*Math.PI)*.35);
@@ -42,6 +46,7 @@
       }
       motion=requestAnimationFrame(draw);
     };
+    incoming.onerror=()=>{if(get('hl-cover').getAttribute('src')===src){canvas.hidden=true;handover();}};
     incoming.src=src;
   }
   function finishCounts() {
@@ -78,14 +83,16 @@
     get('hl-description').textContent = c.desc;
     get('hl-position').textContent = String(index + 1).padStart(2, '0') + ' / ' + String(data.length).padStart(2, '0');
     get('hl-category-link').href = '?cat=' + c.key + '#browse';
-    get('hl-preview-kind').textContent = c.label;
-    get('hl-preview-title').textContent = c.title;
-    get('hl-preview-meta').textContent = (c.pages ? c.pages + ' pages' : 'Printable resource') + (c.fillable ? ' · Fillable' : '');
-    genie(c.thumb, preview ? !lowMotion() && !paused : !manual && !stopped(), preview);
+    const handover = () => {
+      get('hl-cover').alt = 'First page of ' + c.title;
+      get('hl-preview-kind').textContent = c.label;
+      get('hl-preview-title').textContent = c.title;
+      get('hl-preview-meta').textContent = (c.pages ? c.pages + ' pages' : 'Printable resource') + (c.fillable ? ' · Fillable' : '');
+      get('hl-preview-link').href = c.pdf;
+      get('hl-preview-link').setAttribute('aria-label', 'Open ' + c.title);
+    };
     get('hl-cover').src = c.thumb;
-    get('hl-cover').alt = 'First page of ' + c.title;
-    get('hl-preview-link').href = c.pdf;
-    get('hl-preview-link').setAttribute('aria-label', 'Open ' + c.title);
+    genie(c.thumb, preview ? !lowMotion() && !paused : !manual && !stopped(), preview, handover);
     root.querySelector('.hl-progress span').style.width = ((index + 1) / data.length * 100) + '%';
     tiles.forEach((tile, i) => tile.classList.toggle('active', i === index));
     if (manual) get('hl-status').textContent = c.label + '. ' + c.count + ' handouts.';
@@ -113,4 +120,4 @@
 })();
 
 /* Shared RCM hero light and particle enhancement. */
-(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=6-particle-optout";s.dataset.rcmHeroEffects="";document.head.append(s);})();
+(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=7-master";s.dataset.rcmHeroEffects="";document.head.append(s);})();

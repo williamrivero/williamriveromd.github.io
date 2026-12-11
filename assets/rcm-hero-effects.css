@@ -17,3 +17,10 @@ html[data-shade=epaper] .rcm-fx-rays,html[data-shade=epaper] .rcm-fx-hero:after,
 .rcm-fx-matrix{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.85}
 html[data-shade=epaper] .rcm-fx-matrix{display:none}
 @media print{.rcm-fx-matrix{display:none!important}}
+
+/* One master pause per hero. Navigation remains available while paused. */
+.rcm-fx-hero [data-rcm-secondary-pause]{display:none!important}
+.rcm-book-controls .rca-controls{display:none!important}
+.rcm-fx-still *,.rcm-fx-still *::before,.rcm-fx-still *::after{animation-play-state:paused!important}
+
+.rcm-fx-toggle.rcm-fx-inline{position:static;flex-shrink:0;margin-left:auto;min-height:44px}

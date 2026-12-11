@@ -68,13 +68,13 @@ JS = r"""<script id="rrd-js">(function(){var r=document.querySelector('.rrd');if
 var hero=r.closest('.rr-hero')||r,st=r.querySelector('.rrd-stage'),cards=[].slice.call(r.querySelectorAll('.rrd-card')),N=cards.length,
 rail=[].slice.call(r.querySelectorAll('.rrd-rail button')),turn=r.querySelector('.rrd-turn'),back=r.querySelector('.rrd-back'),pb=r.querySelector('.rrd-pause'),
 pl=pb.querySelector('.rrd-lbl'),hint=r.querySelector('.rrd-hint'),left=r.querySelector('.rrd-left'),live=r.querySelector('.rrd-status'),
-de=document.documentElement,rm=matchMedia('(prefers-reduced-motion: reduce)'),cur=0,seen=0,answered=false,timer=0,hold=false,kf=false,vis=true,paused=false,wasStill=null;
+de=document.documentElement,rm=matchMedia('(prefers-reduced-motion: reduce)'),cur=0,seen=0,answered=false,timer=0,hold=false,kf=false,vis=true,paused=false,wasStill=null,selected=false,masterRunning=false;
 r.classList.add('rrd-js');
 function fx(){return !!hero.querySelector('.rcm-fx-toggle[aria-pressed="true"]')}
 function low(){return rm.matches||de.dataset.shade==='dim'||de.dataset.shade==='epaper'||de.dataset.motion==='off'||!!(navigator.connection&&navigator.connection.saveData)}
 function still(){return low()||fx()}
 function gate(i){return cards[i].hasAttribute('data-gate')&&!answered}
-function on(){return !still()&&!paused&&!hold&&!kf&&vis&&!document.hidden}
+function on(){return selected&&masterRunning&&!still()&&!paused&&!hold&&!kf&&vis&&!document.hidden}
 function render(){cards.forEach(function(c,i){c.setAttribute('data-s',i<cur?'past':i===cur?'on':'next');if(i===cur)c.removeAttribute('aria-hidden');else c.setAttribute('aria-hidden','true');
   c.querySelectorAll('button').forEach(function(b){b.tabIndex=i===cur?0:-1})});
  rail.forEach(function(b,i){b.classList.toggle('is-on',i===cur);b.classList.toggle('is-seen',i<=seen);b.disabled=i>seen;if(i===cur)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
@@ -96,7 +96,9 @@ cards.forEach(function(c){c.querySelectorAll('.rrd-opt').forEach(function(o){o.a
  answered=true;c.classList.add('is-answered');render();schedule()})})});
 st.addEventListener('keydown',function(e){if(e.target.closest('.rrd-opt'))return;if(e.key==='ArrowRight'){e.preventDefault();turn.click()}else if(e.key==='ArrowLeft'&&cur>0){e.preventDefault();back.click()}});
 function sp(){r.classList.toggle('is-paused',paused);pb.setAttribute('aria-pressed',String(paused));pl.textContent=paused?'Play':'Pause'}
-pb.addEventListener('click',function(){paused=!paused;sp();schedule()});
+pb.addEventListener('click',function(){document.dispatchEvent(new Event('rl-toggle'))});
+document.addEventListener('rl-setting',function(e){selected=e.detail==='ward';ensure()});
+document.addEventListener('rl-motion',function(e){paused=e.detail.paused;masterRunning=e.detail.running;sp();ensure()});
 r.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){hold=true;ensure()}});
 r.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'){hold=false;schedule()}});
 r.addEventListener('focusin',function(){kf=true;ensure()});

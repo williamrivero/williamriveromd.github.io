@@ -46,6 +46,6 @@
   if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(hero);
   select(0);
   if (!document.querySelector('script[data-rcm-hero-effects]')) {
-    const script = document.createElement('script'); script.src = '/assets/rcm-hero-effects.js?v=5-scheduler'; script.dataset.rcmHeroEffects = ''; document.head.append(script);
+    const script = document.createElement('script'); script.src = '/assets/rcm-hero-effects.js?v=7-master'; script.dataset.rcmHeroEffects = ''; document.head.append(script);
   }
 })();

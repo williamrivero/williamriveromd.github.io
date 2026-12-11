@@ -140,13 +140,13 @@
     // Observe only that button (never our own controls, whose aria-pressed syncTimer writes).
     let fxWatched = false;
     const watchFx = () => {
-      const fx = root.querySelector(':scope > .rcm-fx-toggle');
+      const fx = root.querySelector('.rcm-fx-toggle');
       if (!fx || fxWatched) return;
       fxWatched = true;
       new MutationObserver(() => syncTimer()).observe(fx, { attributes: true, attributeFilter: ['aria-pressed'] });
       syncTimer();
     };
-    new MutationObserver(watchFx).observe(root, { childList: true });
+    new MutationObserver(watchFx).observe(root, { childList: true, subtree: true });
     watchFx();
     addEventListener('beforeprint', () => { book.classList.add('is-calm'); });
   }
@@ -159,4 +159,4 @@
 })();
 
 /* Shared RCM hero light and particle enhancement. */
-(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=5-scheduler";s.dataset.rcmHeroEffects="";document.head.append(s);})();
+(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=7-master";s.dataset.rcmHeroEffects="";document.head.append(s);})();

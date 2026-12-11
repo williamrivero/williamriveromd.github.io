@@ -4,7 +4,7 @@
   if (window.rcmHeroEffects) return;
   window.rcmHeroEffects = true;
   const style = document.createElement('link');
-  style.rel = 'stylesheet'; style.href = '/assets/rcm-hero-effects.css?v=3';
+  style.rel = 'stylesheet'; style.href = '/assets/rcm-hero-effects.css?v=4-master';
   document.head.append(style);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -26,7 +26,7 @@
   configurations.forEach(([selector, visualSelector]) => {
     const hero = document.querySelector(selector);
     if (!hero) return;
-    const visual = hero.dataset.particles === 'off' ? null : hero.querySelector(visualSelector);
+    const visual = hero.dataset.particles === 'off' || hero.querySelector('.bkf') ? null : hero.querySelector(visualSelector);
     hero.classList.add('rcm-fx-hero');
     if (typeof getComputedStyle === 'function' && getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
     const rays = document.createElement('div');
@@ -34,9 +34,26 @@
     hero.prepend(rays);
     const toggle = document.createElement('button');
     toggle.type = 'button'; toggle.className = 'rcm-fx-toggle';
-    toggle.textContent = 'Pause hero effects'; toggle.setAttribute('aria-pressed', 'false');
-    hero.append(toggle);
+    toggle.textContent = 'Pause animation'; toggle.setAttribute('aria-pressed', 'false');
+    const bookFooter=hero.querySelector('.bkf-foot');
+    if(bookFooter){toggle.classList.add('rcm-fx-inline');bookFooter.append(toggle);}else hero.append(toggle);
     let paused = false, visible = true, hovered = false, frame = 0, previous = 0;
+    // Existing controllers retain their own navigation and reduced-motion behavior.
+    // One visible master operates their pause buttons, checking state after each click
+    // so mirrored controls never toggle a shared controller twice.
+    const pauseSelector = 'button[id$="-pause"],button[class*="-pause"],button[class*="-ppause"],button[data-pause],button[data-msl-pause],button[data-er-pause]';
+    function contentControls() { return [...hero.querySelectorAll(pauseSelector)].filter(button => button !== toggle); }
+    function discoverControls() {
+      contentControls().forEach(button => button.setAttribute('data-rcm-secondary-pause', ''));
+      if (hero.querySelector('.bkf')) hero.classList.add('rcm-book-controls');
+    }
+    function pauseContent(wanted) {
+      contentControls().forEach(button => {
+        if (!button.disabled && (button.getAttribute('aria-pressed') === 'true') !== wanted) button.click();
+      });
+    }
+    discoverControls();
+    new MutationObserver(discoverControls).observe(hero, {childList:true, subtree:true});
     let blend = 0, width = 1, height = 1, particles = [], sampled = false, source = null;
     const canvas = document.createElement('canvas');
     canvas.className = 'rcm-fx-particles'; canvas.setAttribute('aria-hidden', 'true');
@@ -173,12 +190,20 @@
       if (enabled() && ink && ready) matrixFrame=requestAnimationFrame(matrixTick);
       hero.classList.toggle('rcm-fx-still',!enabled());
       toggle.hidden=!!low();
-      toggle.textContent=paused?'Resume hero effects':'Pause hero effects';
+      toggle.textContent=paused?'Resume animation':'Pause animation';
+      toggle.setAttribute('aria-label',paused?'Resume all hero animation':'Pause all hero animation');
       toggle.setAttribute('aria-pressed',String(paused));
       if (!enabled()) { blend=0; source?.style.removeProperty('opacity'); ctx?.clearRect(0,0,width,height); }
       else if (hovered || blend>0) frame=requestAnimationFrame(draw);
     }
-    toggle.addEventListener('click',()=>{paused=!paused;sync();});
+    toggle.addEventListener('click',()=>{
+      paused=!paused;
+      if(paused) pauseContent(true);
+      sync();
+      // Let controllers which observe the shared effects button clear their disabled
+      // state before resuming. Re-read state: a second quick click may have paused again.
+      if(!paused) queueMicrotask(()=>{if(!paused)pauseContent(false);});
+    });
     if (visual && ctx) {
       visual.addEventListener('pointerenter',()=>{hovered=true;resize();sync();});
       visual.addEventListener('pointerleave',()=>{hovered=false;sync();});

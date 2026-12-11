@@ -27,7 +27,7 @@
     days.forEach(function (d, i) { [].forEach.call(d.querySelectorAll('a'), function (a) { a.tabIndex = i === cur ? 0 : -1; }); });
   }
   function say() { live.textContent = ticks[cur].getAttribute('aria-label'); }
-  function schedule() { clearTimeout(timer); timer = 0; if (on()) timer = setTimeout(advance, cur === N - 1 ? 7000 : 2600); }
+  function schedule() { clearTimeout(timer); timer = 0; if (on()) timer = setTimeout(advance, Math.max(7000, Math.min(14000, days[cur].textContent.trim().split(/\s+/).length * 300))); }
   function advance() { timer = 0; cur = (cur + 1) % N; render(); schedule(); }
   function go(i, announce) { cur = Math.max(0, Math.min(N - 1, i)); render(); if (announce) say(); schedule(); }
   function sync() {

@@ -292,6 +292,8 @@ html body .hl-scenarios.ho-sec .hl-eyebrow{font-size:11px!important;line-height:
 </style>
 <style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}.w-hero.ho-anim{animation:none!important;isolation:isolate}</style>
 <style id="hx-title-css">/* hx-title: landing-page title (hero_title.py, Nov 30 2026) */.w-hero.ho-anim h1{font:800 clamp(40px,5.2vw,64px)/1.04 Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;white-space:nowrap;max-width:none!important;color:#3a2a06!important}.w-hero.ho-anim h1 br{display:none}.w-hero.ho-anim h1 em{font-style:normal!important;font-weight:800;padding-bottom:.06em;background:linear-gradient(100deg,#6b4a00,#92710a 45%,#b45309);-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent}.w-hero.ho-anim h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#b45309)}@media (max-width:760px){.w-hero.ho-anim h1{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}@media print{.w-hero.ho-anim h1 em{-webkit-text-fill-color:currentColor;background:none!important}.w-hero.ho-anim h1::after{display:none}}html[data-theme~="dark"] .w-hero.ho-anim h1 em{background-image:linear-gradient(100deg,#f3d27a,#e0a43a 45%,#fdba74);-webkit-background-clip:text;background-clip:text}html[data-theme~="dark"] .w-hero.ho-anim h1{color:#fff!important}</style>
+<link rel="stylesheet" href="/assets/title-gradient.css?v=2">
+<script defer src="/assets/title-gradient.js?v=2"></script>
 </head>
 <body>
 <header class="site-header">
@@ -501,17 +503,20 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
   const stopped = () => paused || focused || !visible || document.hidden || lowMotion();
   const canvas = get('hl-genie');
   let motion = 0, activeImage = null;
-  function genie(src, animate, manual = false) {
-    if (!canvas) return;
+  function genie(src, animate, manual = false, handover = () => {}) {
+    if (!canvas) { handover(); return; }
     cancelAnimationFrame(motion);
     const old = activeImage, incoming = new Image();
     incoming.onload = () => {
       if (get('hl-cover').getAttribute('src') !== src) return;
       activeImage = incoming;
-      if (!animate) { canvas.hidden=true; return; }
+      if (!animate) { canvas.hidden=true; handover(); return; }
       const ctx=canvas.getContext('2d'), W=480,H=678;
       canvas.width=W;canvas.height=H;canvas.hidden=false;
       const started=performance.now();
+      let handedOver=false;
+      function commit(){if(!handedOver){handedOver=true;handover();}}
+      if(!old)commit();
       function sheet(img, offset, pinch) {
         for(let y=0;y<H;y+=3) {
           const t=y/H, curve=Math.sin(Math.PI*t), width=W*(1-pinch*(.22+.66*curve));
@@ -520,8 +525,9 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
         }
       }
       function draw(now) {
-        if(manual ? (paused || lowMotion() || document.hidden) : stopped()) {canvas.hidden=true;return;}
+        if(manual ? (paused || lowMotion() || document.hidden) : stopped()) {canvas.hidden=true;commit();return;}
         const t=Math.min(1,(now-started)/2000), e=t*t*(3-2*t);
+        if(t>=.5)commit();
         ctx.clearRect(0,0,W,H);ctx.fillStyle='#09232e';ctx.fillRect(0,0,W,H);
         if(old) sheet(old,-e*(H+32),Math.sin(t*Math.PI)*.35);
         sheet(incoming,(1-e)*(H+32),Math.sin(t*Math.PI)*.35);
@@ -529,6 +535,7 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
       }
       motion=requestAnimationFrame(draw);
     };
+    incoming.onerror=()=>{if(get('hl-cover').getAttribute('src')===src){canvas.hidden=true;handover();}};
     incoming.src=src;
   }
   function finishCounts() {
@@ -565,14 +572,16 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
     get('hl-description').textContent = c.desc;
     get('hl-position').textContent = String(index + 1).padStart(2, '0') + ' / ' + String(data.length).padStart(2, '0');
     get('hl-category-link').href = '?cat=' + c.key + '#browse';
-    get('hl-preview-kind').textContent = c.label;
-    get('hl-preview-title').textContent = c.title;
-    get('hl-preview-meta').textContent = (c.pages ? c.pages + ' pages' : 'Printable resource') + (c.fillable ? ' · Fillable' : '');
-    genie(c.thumb, preview ? !lowMotion() && !paused : !manual && !stopped(), preview);
+    const handover = () => {
+      get('hl-cover').alt = 'First page of ' + c.title;
+      get('hl-preview-kind').textContent = c.label;
+      get('hl-preview-title').textContent = c.title;
+      get('hl-preview-meta').textContent = (c.pages ? c.pages + ' pages' : 'Printable resource') + (c.fillable ? ' · Fillable' : '');
+      get('hl-preview-link').href = c.pdf;
+      get('hl-preview-link').setAttribute('aria-label', 'Open ' + c.title);
+    };
     get('hl-cover').src = c.thumb;
-    get('hl-cover').alt = 'First page of ' + c.title;
-    get('hl-preview-link').href = c.pdf;
-    get('hl-preview-link').setAttribute('aria-label', 'Open ' + c.title);
+    genie(c.thumb, preview ? !lowMotion() && !paused : !manual && !stopped(), preview, handover);
     root.querySelector('.hl-progress span').style.width = ((index + 1) / data.length * 100) + '%';
     tiles.forEach((tile, i) => tile.classList.toggle('active', i === index));
     if (manual) get('hl-status').textContent = c.label + '. ' + c.count + ' handouts.';
@@ -600,7 +609,7 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
 })();
 
 /* Shared RCM hero light and particle enhancement. */
-(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=6-particle-optout";s.dataset.rcmHeroEffects="";document.head.append(s);})();
+(()=>{if(document.querySelector("script[data-rcm-hero-effects]"))return;const s=document.createElement("script");s.src="/assets/rcm-hero-effects.js?v=7-master";s.dataset.rcmHeroEffects="";document.head.append(s);})();
 </script>
 <script defer src="/assets/share-buttons.js"></script>
 <script defer src="/assets/handout-booklet.6ceecce95f.js" data-pdflib="/assets/vendor/pdf-lib-1.17.1/pdf-lib.min.js"></script>

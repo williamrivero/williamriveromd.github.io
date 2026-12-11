@@ -87,6 +87,8 @@ jobs:
         run: python3 tools/brand/identity.py
       - name: Keep personal author details on About and Why It's Free only
         run: python3 remove_public_author_name.py
+      - name: Preserve title gradients after page generation
+        run: python3 tools/apply_title_gradients.py
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"

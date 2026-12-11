@@ -70,7 +70,7 @@
   countUp(counts[0]); sync();
   if (!document.querySelector('script[data-rcm-hero-effects]')) {
     const script = document.createElement('script');
-    script.src = '/assets/rcm-hero-effects.js?v=6-emergency'; script.dataset.rcmHeroEffects = '1';
+    script.src = '/assets/rcm-hero-effects.js?v=7-master'; script.dataset.rcmHeroEffects = '1';
     document.head.append(script);
   }
 })();
