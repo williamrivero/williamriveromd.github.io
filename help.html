@@ -529,6 +529,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
     limit: "You've already sent a few reports today. Thank you! Please try again tomorrow.",
     too_fast: "That was quick! Please take a moment, then send again.",
     human_check: "Please complete the quick human check above the button.",
+    reply_check: "We could not confirm the human check, so we cannot take a reply address this time. Please wait for the check above the button to finish and send again, or untick “I would like a reply” to send the report without one.",
     not_configured: "The report form opens soon. Thank you for your patience."
   };
   function fail(code, focus) { msg.className = "msg err"; msg.textContent = ERR[code] || "Something went wrong. Please try again in a moment."; if (focus) focus.focus(); }
@@ -555,7 +556,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
           return;
         }
         fail(res.j.error, res.j.error === "contact" ? $("contact") : null);
-        if (res.j.error === "human_check" && res.j.codes && res.j.codes.length) msg.textContent += " (code: " + res.j.codes.join(", ") + ")";
+        if (/^(human|reply)_check$/.test(res.j.error) && res.j.codes && res.j.codes.length) msg.textContent += " (code: " + res.j.codes.join(", ") + ")";
         btn.disabled = false; btn.textContent = "Send report";
         if (human) human.reset();
       })

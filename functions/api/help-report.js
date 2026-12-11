@@ -2,7 +2,8 @@
 // A visitor tells us what went wrong on a page (broken link, layout, a tool, a print). Stored privately in D1
 // (REVIEWS_DB, table help_reports) and sent to the site owner as an email alert (functions-lib/notify.js, ALERT_EMAIL).
 // Same anti-spam as reviews and private feedback: honeypot, minimum fill time, Turnstile human check when configured,
-// 3 per hashed connection per day (shared human_submissions ledger, scope 'help-report'). No email address is required.
+// 3 per hashed connection per day (shared human_submissions ledger, scope 'help-report'). No email address is required;
+// a report that asks for a reply (contact given) is refused unless the human check is verified.
 import { json, hashIp, clean, humanCheck, reserveSubmission } from '../../functions-lib/reviews.js';
 import { sendAlert } from '../../functions-lib/notify.js';
 
@@ -53,6 +54,9 @@ export async function onRequestPost(context) {
   if (contact && !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) || /^[+\d][\d ()-]{6,24}$/.test(contact))) return json({ error: 'contact' }, 400);
   const ts = await humanCheck(request, env, b.turnstile, b.ts_err);
   if (ts.status === 'rejected') return json({ error: 'human_check', codes: ts.codes }, 403);
+  // A reply request carries someone's email or number, so it must pass the human check (Dec 11 2026, Dr. Rivero).
+  // Without it a bot could make the site look like it is contacting a stranger. Before the daily ledger, so it costs no quota.
+  if (contact && ts.status !== 'verified') return json({ error: 'reply_check', codes: ts.codes }, 403);
   const iph = await hashIp(request, env);
   if (!await reserveSubmission(d, iph, ts.status, 'help-report')) return json({ error: 'limit' }, 429);
   await d.prepare('INSERT INTO help_reports (kind, page, details, device, contact, iph, ts_status, ts_err) VALUES (?,?,?,?,?,?,?,?)')
