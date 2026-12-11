@@ -1825,3 +1825,13 @@ html[data-shade=epaper] .lc-flight{background:#fff;color:#111;border-color:#777}
 .lc-flight-cycle-label{display:flex;align-items:center;gap:8px;margin:0 22px 12px;font:14px/1.4 Arial,sans-serif;color:#c4ded7;cursor:pointer}.lc-flight-cycle-label input{width:18px;height:18px;accent-color:#bde8d9}
 .lc-flight-picker select{font-size:13px}.lc-flight-picker{padding-bottom:12px}
 .lc-tour-office{max-width:480px;width:calc(100% - 40px);box-sizing:border-box;border:1px solid #8fbab2;border-radius:20px;background:#102d38;color:#eef7f3;padding:26px;box-shadow:0 20px 80px #0007;font:16px/1.5 Arial,sans-serif}.lc-tour-office::backdrop{background:#03141dc9}.lc-tour-office h2{font-size:22px;line-height:1.3;margin:20px 0 14px;color:#edf8f0}.lc-tour-office button{min-height:42px;padding:8px 18px;border:1px solid #a7d3c8;border-radius:9px;color:#102d38;background:#bde8d9;cursor:pointer}.lc-tour-office a{color:#f1d28b}.lc-tour-office-date{font-size:13px;color:#b4cdcc}
+
+/* Full-bleed Finder (Dec 11 2026, Dr. Rivero: "Fix white space on the sides"). The shared page frame
+   (site-nav.js frameCss pads body>main by --rc-edge) and the 1600 px cap above boxed the hero band and
+   the map, leaving bare page-color strips at both sides (16 px at 1280-1440, 64 px on 1024 px tablets,
+   160 px+ on 1920 and wider). The main column now spans the window; the hero keeps its own centered
+   content padding and the map keeps its 42 px drawer-tab gutters. :has(#lc-app) outranks the frame rule. */
+html[data-rc-wide="1"]:is(:has(#lc-app)) body>main.lc-main{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:0!important}
+/* Below the map, the reading cards keep the earlier 1600 px column (centered), so lines stay readable on wide screens. */
+html[data-rc-wide="1"] body>main.lc-main>.lc-information{margin-inline:max(12px,calc((100% - 1576px) / 2))}
+html[data-rc-wide="1"] body>main.lc-main .lc-workspace>.lc-protip{margin-inline:12px}
