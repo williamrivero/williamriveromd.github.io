@@ -79,6 +79,7 @@ jobs:
         run: |
           python3 patch_hero_wash.py
           python3 build_calc_app.py
+          python3 build_cibus_app.py
       - name: Appearance themes (Auto / Light / Dim / Dark bootstrap + Dim CSS)
         run: python3 patch_theme_modes.py
       - name: Refresh sitemap
@@ -94,7 +95,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add drugs data/drugs/renal data/drugs/supplements/_pages.json data/drugs/related_guides.json sitemap.xml
-          git add brand/ images/app/ guides/calc-sw.js guides/calc-app.webmanifest guides/calc-offline-manifest.json academy/schola-sw.js academy/schola.webmanifest academy/schola-offline.json paratus/paratus-sw.js paratus/paratus.webmanifest paratus/paratus-offline.json
+          git add brand/ images/app/ guides/calc-sw.js guides/calc-app.webmanifest guides/calc-offline-manifest.json guides/cibus-sw.js guides/cibus.webmanifest guides/cibus-offline-manifest.json academy/schola-sw.js academy/schola.webmanifest academy/schola-offline.json paratus/paratus-sw.js paratus/paratus.webmanifest paratus/paratus-offline.json
           git add -A -- '*.html' 'assets/theme*' 'assets/drug-v2*' 'assets/calc-ui.*' 'assets/hd-access-lifeline-calcs.*'
           if git diff --cached --quiet; then
             echo "No page changes."; exit 0

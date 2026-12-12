@@ -30,6 +30,7 @@
   ];
 
   var profile, worker = null, workerP = null, notes = [];
+  var mode = 'nf';   // which check the photo or PDF being read belongs to: 'nf' (Nutrition Facts) or 'ing' (Ingredients)
 
   // ── OCR ──
   function loadTess() {
@@ -58,23 +59,24 @@
         img.src = url;
       });
     });
-    return src.then(function (img) {
-      var w = img.width, h = img.height, long = Math.max(w, h);
-      function draw(max, min, color) {
-        var k = long > max ? max / long : (long < min ? min / long : 1);
-        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-        if (!color) g.filter = 'grayscale(1) contrast(1.25)';
-        g.drawImage(img, 0, 0, c.width, c.height);
-        if (color) minChannel(c);
-        return c;
-      }
-      // a working copy for the first read, and a full-detail copy for the close-up of the panel;
-      // plus a darkest-channel copy for text printed on colored packs (red on yellow, white on orange)
-      var c = draw(2400, 1600); c.full = long > 2400 ? draw(4200, 1600) : c; c.mc = draw(2400, 1600, true);
-      if (img.close) img.close();
+    return src.then(prep);
+  }
+  // From any drawable (photo, camera shot): a working copy for the first read, a full-detail copy for close-ups,
+  // and a darkest-channel copy for text printed on colored packs (red on yellow, white on orange).
+  function prep(img) {
+    var w = img.width, h = img.height, long = Math.max(w, h);
+    function draw(max, min, color) {
+      var k = long > max ? max / long : (long < min ? min / long : 1);
+      var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      if (!color) g.filter = 'grayscale(1) contrast(1.25)';
+      g.drawImage(img, 0, 0, c.width, c.height);
+      if (color) minChannel(c);
       return c;
-    });
+    }
+    var c = draw(2400, 1600); c.full = long > 2400 ? draw(4200, 1600) : c; c.mc = draw(2400, 1600, true);
+    if (img.close) img.close();
+    return c;
   }
   // Each pixel becomes its darkest color channel: a colored background turns light while dark text stays dark,
   // and light text on a dark or colored panel turns dark-on-light once inverted (Tesseract handles that).
@@ -92,7 +94,7 @@
   }
   function found(p) { return ['kcal', 'protein', 'sodium', 'carb', 'fat', 'potassium', 'phosphorus'].filter(function (k) { return p[k] !== null; }).length + (p.servingG ? 1 : 0); }
   function status(msg, pct) {
-    var s = $('cnl-status'); s.hidden = !msg; s.querySelector('span').textContent = msg || '';
+    var s = $(mode === 'ing' ? 'cni-status' : 'cnl-status'); s.hidden = !msg; s.querySelector('span').textContent = msg || '';
     var bar = s.querySelector('i'); bar.style.width = (pct == null ? 0 : Math.round(pct * 100)) + '%';
   }
   // PDF: use the text layer when the PDF has one (a spec sheet or a supplier's label file); otherwise read page 1 as a picture.
@@ -128,22 +130,21 @@
       });
   }
   function isPdf(file) { return /pdf/i.test(file.type || '') || /\.pdf$/i.test(file.name || ''); }
-  function readImage(file) {
+  function readImage(file, m) {
+    mode = m || 'nf';
     if (isPdf(file)) {
       readPdf(file).then(function (r) {
-        if (r.text) {
-          status(''); $('cnl-text').value = r.text; $('cnl-textbox').open = true;
-          fillFrom(r.text, 'Read from the PDF\'s own text: check the values and the ingredient list against the pack.');
-        } else ocrCanvas(r.canvas, 'Read from a scanned PDF (page 1): check each value against the pack before relying on it.');
-      }).catch(function (e) { status(''); showMsg(e.message || String(e), 'warn'); });
+        if (r.text) { status(''); $('cnl-text').value = r.text; $('cnl-textbox').open = mode === 'nf'; done(N.parseLabel(r.text), r.text, 'pdf', 'Read from the PDF\'s own text: check it against the pack.'); }
+        else ocrCanvas(r.canvas, 'Read from a scanned PDF (page 1): check each value against the pack before relying on it.', 'pdf');
+      }).catch(function (e) { status(''); msgFor(mode, e.message || String(e)); });
       return;
     }
-    if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic)$/i.test(file.name || '')) { status('That file is not a photo or PDF. Use a JPEG, PNG or WebP picture, or a PDF of the label.'); return; }
+    if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic)$/i.test(file.name || '')) { msgFor(mode, 'That file is not a photo or PDF. Use a JPEG, PNG or WebP picture, or a PDF of the label.'); return; }
     status('Opening the photo…', 0.02);
-    canvasFrom(file).then(function (c) { ocrCanvas(c); }).catch(function (e) { status(''); showMsg(e.message || String(e), 'warn'); });
+    canvasFrom(file).then(function (c) { ocrCanvas(c); }).catch(function (e) { status(''); msgFor(mode, e.message || String(e)); });
   }
-  function ocrCanvas(c0, readMsg) {
-    var cv;
+  function ocrCanvas(c0, readMsg, src) {
+    var cv, ingMode = mode === 'ing';
     Promise.resolve(c0).then(function (c) {
       cv = c;
       status('Loading the text reader (first time only, about 5 MB)…', 0.05);
@@ -157,11 +158,14 @@
         if (tries[i]) status('Trying the photo turned ' + tries[i] + '°…', 0.1);
         return w.recognize(img, {}, { text: true, blocks: true }).then(function (r) {
           var text = r.data.text || '', p = N.parseLabel(text), n = found(p);
+          // an ingredient list has no numbers to count: score it by readable words instead
+          if (ingMode) n = Math.round(((text.match(/[A-Za-z]{3,}/g) || []).length) * (r.data.confidence || 0) / 100);
           if (!best || n > best.n) best = { text: text, n: n, p: p, img: img, words: wordsOf(r.data) };
-          return n >= 3 ? best : next(i + 1);
+          return (ingMode ? n >= 8 && r.data.confidence > 60 : n >= 3) ? best : next(i + 1);
         });
       }
       return next(0).then(function (b) {
+        if (ingMode) return ingPass(b, b);
         return Promise.resolve(panelPass(b)).then(function (res) { return ingPass(b, res); });
       });
       // Ingredient list in its own column: a page read in rows mixes it with the panel beside it,
@@ -247,16 +251,15 @@
       if (cv.mc) cv.mc.width = cv.mc.height = 0;
       cv.width = cv.height = 0;
       status('');
-      $('cnl-text').value = best ? best.text : '';
-      $('cnl-textbox').open = true;
-      var ingOnly = best && best.n < 3 && /ingredients?|sangkap/i.test(best.text || '');
-      var msg = ingOnly ? 'Read the ingredient list. No Nutrition Facts values were found in this picture: photograph the panel too, or type the values.'
-        : best && best.n < 3 ? 'The photo was hard to read. Check every value below against the pack, or retake the photo flat, close and in good light.'
-        : (readMsg || 'Read from a photo: check each value against the pack before relying on it.');
-      if (best && best.merged) { if (best.ingText) best.merged.ingredients = best.ingText; fillParsed(best.merged, msg); }
-      else if (best && best.ingText) { var pp = N.parseLabel(best.text); pp.ingredients = best.ingText; fillParsed(pp, msg); }
-      else fillFrom($('cnl-text').value, msg);
-    }).catch(function (e) { status(''); showMsg(e.message || String(e), 'warn'); });
+      var text = best ? best.text : '';
+      if (!ingMode) { $('cnl-text').value = text; $('cnl-textbox').open = true; }
+      var p = best && best.merged ? best.merged : N.parseLabel(text);
+      if (best && best.ingText) p.ingredients = best.ingText;
+      var weak = !best || (ingMode ? tidy(p.ingredients || cleanList(text)).length < 25 : best.n < 3);
+      var msg = weak ? 'The photo was hard to read. Check it against the pack, or retake it flat, close and in good light.'
+        : (readMsg || 'Read from a photo: check it against the pack before relying on it.');
+      done(p, text, src || 'photo', msg);
+    }).catch(function (e) { status(''); msgFor(mode, e.message || String(e)); });
   }
 
   function wordsOf(d) {
@@ -361,19 +364,79 @@
   }
 
   // ── fields ──
-  function showMsg(m, kind) { $('cnl-msg').innerHTML = m ? '<div class="cn-alert ' + (kind || '') + '">' + esc(m) + '</div>' : ''; }
-  function fillFrom(text, msg, keepIng) { fillParsed(N.parseLabel(text), msg, keepIng); }
-  function fillParsed(p, msg, keepIng) {
+  // Where each check's data came from: photo, pdf, typed, sample, db (Open Food Facts, not checked against this pack).
+  var st = { barcode: { src: null }, ing: { src: null }, nf: { src: null } };
+  var CHECK_NAME = { barcode: 'Barcode Check', ing: 'Ingredients Check', nf: 'Nutrition Facts Check' };
+  var SRC_NAME = { photo: 'from a photo', pdf: 'from a PDF', typed: 'typed in', sample: 'sample label', db: 'from Open Food Facts, not checked against this pack' };
+  function msgFor(m, text, kind, html) {
+    var box = $({ ing: 'cni-msg', barcode: 'cnb-msg' }[m] || 'cnl-msg');
+    box.innerHTML = text || html ? '<div class="cn-alert ' + (kind || 'warn') + '">' + (text ? esc(text) : '') + (html || '') + '</div>' : '';
+  }
+  function showMsg(m, kind) { msgFor('nf', m, kind); }
+  function vals() { var o = {}; FIELDS.forEach(function (f) { o[f[0]] = val('cnl-' + f[0]); }); o.servingG = val('cnl-sg'); o.basis = $('cnl-basis').value; return o; }
+  function anyVal() { return FIELDS.some(function (f) { return val('cnl-' + f[0]) !== null; }); }
+  function fillFrom(text, msg, keepIng, src) { fillParsed(N.parseLabel(text), msg, keepIng, src); }
+  function fillParsed(p, msg, keepIng, src) {
     notes = p.notes.slice();
     $('cnl-basis').value = p.per100 ? '100g' : 'serving';
     $('cnl-sg').value = p.servingG == null ? '' : p.servingG;
     FIELDS.forEach(function (f) { $('cnl-' + f[0]).value = p[f[0]] == null ? '' : Math.round(p[f[0]] * 10) / 10; });
-    if (p.ingredients || !keepIng) $('cnl-ing').value = p.ingredients || '';
+    if (!keepIng && (p.ingredients || !$('cnl-ing').value.trim())) setIng(p.ingredients || '', src);
     $('cnl-amt').value = p.per100 && p.servingG ? p.servingG : (p.per100 ? 100 : 1);
     $('cnl-amtu').value = p.per100 ? 'g' : 'serving';
     $('cnl-fields').hidden = false;
+    st.nf.src = anyVal() ? (src || 'typed') : null;
     showMsg(msg || (found(p) ? '' : (p.ingredients ? 'No Nutrition Facts values were found; the ingredient list was read. Type the values from the pack if you have them.' : 'No nutrient values were found in that text. Type them from the pack below.')), 'warn');
-    render(); renderIng();
+    render(); renderIng(); paint();
+  }
+  function setIng(text, src) {
+    $('cnl-ing').value = text || '';
+    st.ing.src = text ? (src || 'typed') : null;
+    renderIng(); render(); paint();
+  }
+  // A list framed on its own may have no "Ingredients:" header: keep the words, drop stray symbols and blank lines.
+  function cleanList(t) {
+    return String(t || '').split(/\n+/).map(function (l) { return l.replace(/[|_~¢©®«»]+/g, ' ').replace(/\s{2,}/g, ' ').trim(); })
+      .filter(function (l) { return (l.match(/[A-Za-z]{3,}/g) || []).length >= 1; }).join(' ').trim();
+  }
+  // A photo or PDF read for one check fills only that check.
+  function done(p, text, src, msg) {
+    if (mode === 'ing') {
+      var ing = tidy(p.ingredients || cleanList(text));
+      if (!ing) { msgFor('ing', 'No ingredient list was found in this picture. Retake it with the list filling the box, or type it below.'); return; }
+      setIng(ing, src);
+      msgFor('ing', msg + (p.ingredients ? '' : ' No "Ingredients" heading was seen, so the whole picture was read as the list.'));
+      nextUp('ing');
+      return;
+    }
+    var before = st.nf.src === 'db' ? vals() : null, hadIng = !!$('cnl-ing').value.trim();
+    fillParsed(p, msg, true, src);
+    var extra = '';
+    if (before) {
+      // compare per 100 g: the database may give per 100 g while the pack gives per serving
+      var after = vals(), k1 = per100k(before), k2 = per100k(after);
+      if (k1 && k2) {
+        var diff = FIELDS.filter(function (f) { var a = before[f[0]] == null ? null : before[f[0]] * k1, b = after[f[0]] == null ? null : after[f[0]] * k2; return a != null && b != null && Math.abs(a - b) > Math.max(1, Math.abs(a) * 0.1); })
+          .map(function (f) { return f[1] + ' ' + fmt(before[f[0]] * k1, 1) + ' → ' + fmt(after[f[0]] * k2, 1) + ' ' + f[2]; });
+        extra = diff.length ? ' The pack differs from the database (per 100 g): ' + diff.join('; ') + '. The values from the pack are used.' : ' The pack agrees with the database values.';
+      } else extra = ' The pack\'s values replace the database values (add the serving size to compare them).';
+    }
+    if (p.ingredients && !hadIng) {
+      pendingIng = p.ingredients;
+      msgFor('nf', msg + extra, 'warn', ' <button type="button" class="cn-chip" id="cnl-useing">This picture also shows an ingredient list: use it in the Ingredients Check</button>');
+      $('cnl-useing').addEventListener('click', function () { setIng(pendingIng, src); msgFor('nf', ''); go('ing'); });
+    } else msgFor('nf', msg + extra);
+    nextUp('nf');
+  }
+  var pendingIng = '';
+  function per100k(v) { return v.basis === '100g' ? 1 : (v.servingG ? 100 / v.servingG : null); }
+  // Stray marks from the pack edge ("i Cooked Beef", ": Iodized Salt") come off each line's ends.
+  function tidy(t) {
+    return String(t || '').split(/\n+/).map(function (l) {
+      return l.replace(/^(?:[^A-Za-z0-9(]+|[A-Za-z](?=\s)\s*)+/, '').replace(/(?:\s[^A-Za-z0-9).,\]]+|\s[A-Za-z])+$/, '').trim();
+    }).filter(Boolean).join(' ')
+      .replace(/[{}|~¢©®«»]+/g, ' ').replace(/([,;])\s*[:;.'"`]+\s+/g, '$1 ').replace(/([,;])\s+[a-z]\s+(?=[A-Z])/g, '$1 ')
+      .replace(/\s+([,.;)])/g, '$1').replace(/\s{2,}/g, ' ').trim();
   }
   function val(id) { var v = $(id).value.trim().replace(',', ''); if (v === '') return null; v = +v; return isFinite(v) && v >= 0 ? v : null; }
 
@@ -477,16 +540,218 @@
     box.innerHTML = html;
   }
 
+  // ── Barcode Check: number read on this device; the online lookup only if the reader allows it ──
+  var CAM = window.RCMLabelCam, PREF_KEY = 'rcm-label-checks', OFF = 'https://world.openfoodfacts.org';
+  var pref = (function () {
+    var d = { order: ['barcode', 'ing', 'nf'], off: {}, lookup: 'ask' };
+    try { var x = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); if (x && x.order && x.order.length === 3) { d.order = x.order; d.off = x.off || {}; d.lookup = /^(ask|yes|no)$/.test(x.lookup) ? x.lookup : 'ask'; } } catch (e) {}
+    return d;
+  })();
+  function savePref() { try { localStorage.setItem(PREF_KEY, JSON.stringify(pref)); } catch (e) {} }
+  var lookups = [];   // times of recent lookups: Open Food Facts allows 15 product reads a minute per address; stay under 10
+  var cache = {};
+  function g2mg(x) { return x == null || x === '' || !isFinite(+x) ? null : Math.round(+x * 1000); }
+  function num(x) { return x == null || x === '' || !isFinite(+x) ? null : Math.round(+x * 10) / 10; }
+  function fromOff(pr) {
+    var n = pr.nutriments || {}, sq = num(pr.serving_quantity);
+    var per = n['energy-kcal_serving'] != null || n.sodium_serving != null ? (sq ? 'serving' : null) : null;
+    var k = per ? '_serving' : '_100g';
+    var v = {
+      kcal: num(n['energy-kcal' + k]), protein: num(n['proteins' + k]), carb: num(n['carbohydrates' + k]), sugar: num(n['sugars' + k]), fat: num(n['fat' + k]),
+      sodium: g2mg(n['sodium' + k]), potassium: g2mg(n['potassium' + k]), phosphorus: g2mg(n['phosphorus' + k])
+    };
+    if (v.kcal == null && n['energy' + k] != null && (n['energy_unit'] === 'kJ' || !n['energy-kcal' + k])) v.kcal = Math.round(+n['energy' + k] / 4.184);
+    var ing = (pr.ingredients_text_en || pr.ingredients_text || '').trim();
+    return {
+      name: (pr.product_name_en || pr.product_name || pr.generic_name || '').trim(), brand: String(pr.brands || '').split(',')[0].trim(),
+      qty: pr.quantity || '', serving: pr.serving_size || '', per100: !per, servingG: sq, vals: v, ing: ing,
+      nVals: FIELDS.filter(function (f) { return v[f[0]] != null; }).length, edited: pr.last_modified_t ? new Date(pr.last_modified_t * 1000) : null
+    };
+  }
+  function lookup(code) {
+    if (cache[code]) return Promise.resolve(cache[code]);
+    var now = Date.now(); lookups = lookups.filter(function (t) { return now - t < 60000; });
+    if (lookups.length >= 10) return Promise.reject(new Error('Many lookups in the last minute. Wait a moment and try again (Open Food Facts limits how often each phone can ask).'));
+    if (navigator.onLine === false) return Promise.reject(new Error('You are offline, so the barcode could not be looked up. Go on with the photo checks; they work offline.'));
+    lookups.push(now);
+    var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
+    var fields = 'code,product_name,product_name_en,generic_name,brands,quantity,serving_size,serving_quantity,ingredients_text,ingredients_text_en,nutriments,last_modified_t';
+    // only the barcode number leaves the device (no profile, no photo); the app name lets Open Food Facts see who is asking
+    return fetch(OFF + '/api/v2/product/' + code + '.json?fields=' + fields + '&app_name=Cibus&app_version=1', { signal: ctl && ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (r) { clearTimeout(t); if (r.status === 404) return { status: 0 }; if (!r.ok) throw new Error('Open Food Facts did not answer (' + r.status + '). Go on with the photo checks.'); return r.json(); })
+      .then(function (j) { var out = j && j.status === 1 && j.product ? fromOff(j.product) : null; cache[code] = { p: out }; return cache[code]; })
+      .catch(function (e) { clearTimeout(t); throw e.name === 'AbortError' ? new Error('Open Food Facts took too long to answer. Go on with the photo checks.') : e; });
+  }
+  function gotCode(code, how) {
+    code = String(code || '').replace(/\D/g, '');
+    $('cnb-code').value = code;
+    if (!CAM || !CAM.validCode(code)) { msgFor('barcode', 'That number does not look like a product barcode (8, 12 or 13 digits with a valid last digit). Check it against the pack.'); return; }
+    st.barcode = { src: how || 'typed', code: code, product: null, state: 'read' };
+    msgFor('barcode', '');
+    paint();
+    if (pref.lookup !== 'no' && navigator.onLine === false) { st.barcode.state = 'error'; bOut('<p class="cn-sub" style="margin:0">Barcode <b>' + esc(code) + '</b> read. You are offline, so it was not looked up. Go on with the photo checks; they work offline.</p>'); paint(); nextUp('barcode', true); return; }
+    if (pref.lookup === 'yes') return doLookup(code);
+    if (pref.lookup === 'no') { bOut('<p class="cn-sub" style="margin:0">Barcode <b>' + esc(code) + '</b> read. Online lookup is off, so nothing was sent. You can turn it on under <b>Choose your checks</b>.</p>'); nextUp('barcode'); return; }
+    bOut('<div class="cnb-ask" role="group" aria-label="Look up this barcode online?"><p><b>Look up barcode ' + esc(code) + ' in Open Food Facts?</b> Only the barcode number is sent. Your profile, photos and results stay on this device.</p>' +
+      '<div class="cn-row"><button type="button" class="cn-btn" data-lk="once">Look it up</button><button type="button" class="cn-btn cn-ghost" data-lk="yes">Always look up</button><button type="button" class="cn-btn cn-ghost" data-lk="no">Don\'t look up</button></div></div>');
+    $('cnb-out').querySelectorAll('[data-lk]').forEach(function (bt) {
+      bt.addEventListener('click', function () {
+        var k = bt.dataset.lk;
+        if (k !== 'once') { pref.lookup = k; savePref(); syncPrefUI(); }
+        if (k === 'no') { bOut('<p class="cn-sub" style="margin:0">Nothing was sent. Go on with the photo checks.</p>'); nextUp('barcode'); }
+        else doLookup(code);
+      });
+    });
+  }
+  function bOut(h) { $('cnb-out').innerHTML = h; }
+  function doLookup(code) {
+    bOut('<p class="cn-sub" style="margin:0">Looking up ' + esc(code) + ' in Open Food Facts…</p>');
+    lookup(code).then(function (r) {
+      var pr = r.p; st.barcode.product = pr; st.barcode.state = pr ? 'found' : 'missing';
+      var link = OFF + '/product/' + code, attrib = '<p class="cnb-attrib">Product data © Open Food Facts contributors, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. <a href="' + link + '" target="_blank" rel="noopener">See this product on Open Food Facts</a>.</p>';
+      if (!pr) {
+        bOut('<p class="cn-sub" style="margin:0"><b>Not in Open Food Facts yet.</b> Many Philippine products are missing. Go on with the Ingredients Check and Nutrition Facts Check using photos of the pack. (Anyone can add a product at <a href="' + OFF + '" target="_blank" rel="noopener">openfoodfacts.org</a>.)</p>');
+        paint(); nextUp('barcode', true); return;
+      }
+      var hasIng = !!pr.ing, hasNf = pr.nVals >= 3;
+      var used = [];
+      if (hasIng && !st.ing.src) { setIng(pr.ing, 'db'); used.push('Ingredients Check'); }
+      if (pr.nVals && !st.nf.src) {
+        fillParsed({ notes: [], per100: pr.per100, servingG: pr.servingG, kcal: pr.vals.kcal, protein: pr.vals.protein, sodium: pr.vals.sodium, potassium: pr.vals.potassium,
+          phosphorus: pr.vals.phosphorus, carb: pr.vals.carb, sugar: pr.vals.sugar, fat: pr.vals.fat }, 'From Open Food Facts, not checked against this pack. Take a photo of the panel to confirm.', true, 'db');
+        used.push('Nutrition Facts Check');
+      }
+      var miss = [];
+      if (!hasIng) miss.push('no ingredient list'); if (!hasNf) miss.push(pr.nVals ? 'only ' + pr.nVals + ' of 8 nutrition values' : 'no nutrition values');
+      bOut('<div class="cnb-prod"><span class="cnb-db">From database, not checked against this pack</span><h4>' + esc(pr.name || 'Unnamed product') + '</h4>' +
+        '<p class="cn-sub" style="margin:0">' + esc([pr.brand, pr.qty].filter(Boolean).join(' · ')) + (pr.serving ? ' · serving ' + esc(pr.serving) : '') + '</p>' +
+        '<ul class="cnb-has"><li class="' + (hasIng ? 'y' : 'n') + '">Ingredient list ' + (hasIng ? 'found' : 'missing') + '</li><li class="' + (hasNf ? 'y' : 'n') + '">Nutrition values: ' + pr.nVals + ' of 8' + (pr.vals.potassium == null ? ' (no potassium)' : '') + (pr.vals.phosphorus == null ? ' (no phosphorus)' : '') + '</li></ul>' +
+        (used.length ? '<p class="cn-sub">Filled in: ' + esc(used.join(' and ')) + '. Packs change and entries have mistakes, so confirm each with a photo of the pack.</p>' : '<p class="cn-sub">Your own photo readings are kept; the database did not replace them.</p>') +
+        (miss.length ? '<p class="cn-sub"><b>Incomplete entry</b> (' + esc(miss.join(', ')) + '): photograph the pack for the missing part.</p>' : '') + attrib + '</div>');
+      paint(); nextUp('barcode', !!miss.length);
+    }).catch(function (e) { st.barcode.state = 'error'; bOut('<p class="cn-sub" style="margin:0">' + esc(e.message || String(e)) + '</p>'); paint(); nextUp('barcode'); });
+  }
+  function readBarcodeFile(file) {
+    msgFor('barcode', ''); bOut('<p class="cn-sub" style="margin:0">Reading the barcode…</p>');
+    canvasFrom(file).then(function (c) {
+      var tries = [c, rotate(c, 90)];
+      function t(i) { return i >= tries.length ? Promise.resolve(null) : CAM.detectIn(tries[i]).then(function (x) { return x || t(i + 1); }); }
+      return t(0);
+    }).then(function (code) {
+      if (code) gotCode(code, 'photo');
+      else { bOut(''); msgFor('barcode', 'No barcode was found in this picture. Fill the frame with the barcode, keep it sharp, or type the number under the bars.'); }
+    }).catch(function (e) { bOut(''); msgFor('barcode', e.message || String(e)); });
+  }
+
+  // ── the three checks: order, on/off, status, summary ──
+  function stateOf(k) {
+    if (pref.off[k]) return 'off';
+    if (k === 'barcode') return st.barcode.code ? (st.barcode.state === 'found' ? 'done' : 'part') : 'todo';
+    var src = st[k].src; return !src ? 'todo' : (src === 'db' ? 'db' : 'done');
+  }
+  function stateText(k) {
+    var s = stateOf(k);
+    if (s === 'off') return 'Turned off';
+    if (s === 'todo') return 'Not done';
+    if (k === 'barcode') {
+      var b = st.barcode, pr = b.product;
+      if (b.state === 'found') return 'Found: ' + (pr.name || 'product') + (pr.brand ? ' (' + pr.brand + ')' : '');
+      if (b.state === 'missing') return 'Barcode ' + b.code + ': not in Open Food Facts';
+      return 'Barcode ' + b.code + (pref.lookup === 'no' ? ' read (lookup off)' : ' read');
+    }
+    return 'Done, ' + SRC_NAME[st[k].src];
+  }
+  function on() { return pref.order.filter(function (k) { return !pref.off[k]; }); }
+  function go(k) { var c = $('cnc-' + k); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); var h = c.querySelector('h3'); if (h) h.focus({ preventScroll: true }); } }
+  // after a check finishes, point to the next one that is still open (the fallback after a barcode miss)
+  function nextUp(k, urgent) {
+    var list = on(), i = list.indexOf(k), nxt = list.slice(i + 1).concat(list.slice(0, i)).filter(function (x) { return x !== 'barcode' && stateOf(x) !== 'done'; })[0];
+    var box = $('cnc-' + k).querySelector('.cnc-next');
+    if (!nxt) { box.innerHTML = '<button type="button" class="cn-btn cn-ghost" data-go="sum">See the summary</button>'; }
+    else box.innerHTML = '<button type="button" class="cn-btn' + (urgent ? '' : ' cn-ghost') + '" data-go="' + nxt + '">Next: ' + CHECK_NAME[nxt] + (stateOf(nxt) === 'db' ? ' (confirm with a photo)' : '') + '</button>';
+    box.querySelector('[data-go]').addEventListener('click', function (e) { var g = e.currentTarget.dataset.go; if (g === 'sum') $('cnl-sum').scrollIntoView({ behavior: 'smooth' }); else go(g); });
+  }
+  function paint() {
+    var list = on(), wrap = $('cnc-list');
+    if (!wrap) return;
+    pref.order.forEach(function (k) { var c = $('cnc-' + k); c.hidden = !!pref.off[k]; wrap.appendChild(c); });
+    list.forEach(function (k, i) { $('cnc-' + k).querySelector('.cnc-n').textContent = i + 1; });
+    $('cnc-nav').innerHTML = list.map(function (k, i) {
+      var s = stateOf(k);
+      return '<button type="button" class="cnc-pill ' + s + '" data-go="' + k + '"><span class="cnc-n">' + (i + 1) + '</span>' + CHECK_NAME[k] +
+        '<span class="cnc-st">' + ({ done: 'Done', db: 'Database', part: 'Read', todo: '' }[s] || '') + '</span></button>';
+    }).join('');
+    $('cnc-nav').querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+    // summary: which checks were done, and how
+    var v = $('cnl-out').querySelector('.cn-verdict h4'), ig = $('cnl-ingout').querySelector('.cni-sum'), igOk = $('cnl-ingout').querySelector('.cn-verdict.ok');
+    var rows = pref.order.map(function (k) {
+      var s = stateOf(k), res = '';
+      if (k === 'nf' && s !== 'todo' && s !== 'off' && v) res = v.textContent;
+      if (k === 'ing' && s !== 'todo' && s !== 'off') res = ig ? ig.textContent.replace(/(\d)/g, ' $1').replace(/^\s+/, '').replace(/([a-z])(\s\d)/g, '$1 ·$2') : (igOk ? 'Nothing on the watch list' : '');
+      return '<li class="' + s + '"><b>' + CHECK_NAME[k] + '</b><span>' + esc(stateText(k)) + '</span>' + (res ? '<em>' + esc(res) + '</em>' : '') + '</li>';
+    });
+    var anyDb = st.ing.src === 'db' || st.nf.src === 'db';
+    $('cnl-sumlist').innerHTML = rows.join('');
+    $('cnl-sumnote').textContent = anyDb ? 'Some results come from the Open Food Facts database and were not checked against this pack. Photograph the pack to confirm them.' : '';
+    try { document.dispatchEvent(new CustomEvent('rcm-label-change', { detail: { barcode: st.barcode.code || null, product: st.barcode.product ? st.barcode.product.name : null, ing: st.ing.src, nf: st.nf.src } })); } catch (e) {}
+  }
+  function syncPrefUI() {
+    var box = $('cnc-prefs'); if (!box) return;
+    box.querySelector('#cnc-lookup').value = pref.lookup;
+    box.querySelector('ol').innerHTML = pref.order.map(function (k, i) {
+      return '<li><label><input type="checkbox" data-on="' + k + '"' + (pref.off[k] ? '' : ' checked') + '> ' + CHECK_NAME[k] + '</label>' +
+        '<span><button type="button" class="cn-chip" data-mv="' + k + '" data-d="-1"' + (i ? '' : ' disabled') + ' aria-label="Move ' + CHECK_NAME[k] + ' up">↑</button>' +
+        '<button type="button" class="cn-chip" data-mv="' + k + '" data-d="1"' + (i < 2 ? '' : ' disabled') + ' aria-label="Move ' + CHECK_NAME[k] + ' down">↓</button></span></li>';
+    }).join('');
+    box.querySelectorAll('[data-on]').forEach(function (c) {
+      c.addEventListener('change', function () {
+        if (!c.checked && on().length <= 1) { c.checked = true; return; }
+        if (c.checked) delete pref.off[c.dataset.on]; else pref.off[c.dataset.on] = 1;
+        savePref(); syncPrefUI(); paint();
+      });
+    });
+    box.querySelectorAll('[data-mv]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = pref.order.indexOf(b.dataset.mv), j = i + +b.dataset.d; if (j < 0 || j > 2) return;
+        pref.order.splice(j, 0, pref.order.splice(i, 1)[0]); savePref(); syncPrefUI(); paint();
+        var again = box.querySelector('[data-mv="' + b.dataset.mv + '"][data-d="' + b.dataset.d + '"]'); if (again && !again.disabled) again.focus();
+      });
+    });
+  }
+
   // ── UI ──
   function numField(id, label, unit) {
     return '<div class="cn-field"><label for="cnl-' + id + '">' + label + ' <span class="cn-hint">(' + unit + ')</span></label><input id="cnl-' + id + '" type="number" inputmode="decimal" min="0" step="any" placeholder="Not on label"></div>';
   }
+  function head(k, title, sub) { return '<div class="cnc-head"><span class="cnc-n" aria-hidden="true"></span><div><h3 tabindex="-1">' + title + '</h3><p class="cn-sub">' + sub + '</p></div></div>'; }
+  var camBtn = CAM && CAM.supported();
   root.innerHTML =
     '<div class="cn-tool">' +
     '<div class="cn-card" id="cnl-prof"></div>' +
-    '<div class="cn-card"><h3>Read the label</h3><p class="cn-sub">Photograph the Nutrition Facts panel and the ingredient list, flat and close, or choose a PDF. The text is read on this device; nothing is uploaded.</p>' +
-    '<div class="cn-drop" id="cnl-drop" tabindex="0" role="button" aria-label="Choose or drop a label photo or PDF"><b>Drop a label photo or PDF here</b><span>or</span>' +
-    '<div class="cn-row" style="justify-content:center;margin:0"><label class="cn-btn" for="cnl-cam">Take photo</label><label class="cn-btn cn-ghost" for="cnl-file">Choose photo or PDF</label></div>' +
+    '<div class="cn-card cnc-top"><h3>Three checks, one at a time</h3><p class="cn-sub">Point the camera at one thing per check: the barcode, then the ingredient list, then the Nutrition Facts panel. Skip any you don\'t need.</p>' +
+    '<nav class="cnc-nav" id="cnc-nav" aria-label="Checks"></nav>' +
+    '<details class="cn-fold" id="cnc-prefs"><summary>Choose your checks</summary><p class="cn-sub" style="margin:8px 0">Turn checks on or off and set their order. Saved on this device.</p><ol class="cnc-order"></ol>' +
+    '<div class="cn-field" style="max-width:420px"><label for="cnc-lookup">Online barcode lookup (Open Food Facts)</label><select id="cnc-lookup"><option value="ask">Ask me each time</option><option value="yes">Always look up</option><option value="no">Never look up</option></select>' +
+    '<p class="cn-hint" style="margin:6px 0 0">Only the barcode number is sent. Your profile, photos and results never leave this device.</p></div></details></div>' +
+    '<div id="cnc-list">' +
+    // Barcode Check
+    '<div class="cn-card cnc-check" id="cnc-barcode">' + head('barcode', 'Barcode Check', 'Reads the barcode on this device. If you allow it, Cibus looks the product up in Open Food Facts by the number alone.') +
+    '<div class="cn-row">' + (camBtn ? '<button type="button" class="cn-btn" id="cnb-scan">Scan barcode</button>' : '') +
+    '<label class="cn-btn' + (camBtn ? ' cn-ghost' : '') + '" for="cnb-file">Photo of the barcode</label><input id="cnb-file" type="file" accept="image/*"' + (camBtn ? '' : ' capture="environment"') + ' hidden></div>' +
+    '<form class="cn-row cnb-type" id="cnb-form"><label class="cn-lab" for="cnb-code">Or type the number</label><input id="cnb-code" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="e.g. 4800016644344"><button type="submit" class="cn-btn cn-ghost">Use</button></form>' +
+    '<div id="cnb-msg"></div><div id="cnb-out" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div>' +
+    // Ingredients Check
+    '<div class="cn-card cnc-check" id="cnc-ing"><div id="ingredients">' + head('ing', 'Ingredients Check', 'Flags phosphate, potassium and sodium additives, kidney-harming herbs, and additives with a cancer classification or regulator warning. Photograph only the ingredient list, or paste it (Filipino names such as toyo, patis, bagoong and vetsin are recognized).') +
+    '<div class="cn-row">' + (camBtn ? '<button type="button" class="cn-btn" id="cni-snap">Photograph the list</button>' : '<label class="cn-btn" for="cni-cam">Photograph the list</label>') +
+    '<label class="cn-btn cn-ghost" for="cni-file">Choose photo or PDF</label>' +
+    '<input id="cni-cam" type="file" accept="image/*" capture="environment" hidden><input id="cni-file" type="file" accept="image/*,application/pdf,.pdf" hidden></div>' +
+    '<div class="cn-progress" id="cni-status" hidden role="status"><span></span><div class="cn-bar"><i></i></div></div><div id="cni-msg"></div>' +
+    '<div class="cn-field"><label for="cnl-ing">Ingredient list</label><textarea id="cnl-ing" class="cni-ta" rows="4" spellcheck="false" placeholder="e.g. Pork, water, salt, sodium phosphate, sodium nitrite (250), potassium lactate"></textarea></div>' +
+    '<div id="cnl-ingout" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div></div>' +
+    // Nutrition Facts Check
+    '<div class="cn-card cnc-check" id="cnc-nf">' + head('nf', 'Nutrition Facts Check', 'Reads the Nutrition Facts panel and judges the amount eaten against this patient\'s meal budget. Photograph only the panel, flat and close, or choose a PDF. The text is read on this device; nothing is uploaded.') +
+    '<div class="cn-drop" id="cnl-drop" tabindex="0" role="button" aria-label="Choose or drop a Nutrition Facts photo or PDF"><b>Drop a Nutrition Facts photo or PDF here</b><span>or</span>' +
+    '<div class="cn-row" style="justify-content:center;margin:0">' + (camBtn ? '<button type="button" class="cn-btn" id="cnl-snap">Photograph the panel</button>' : '<label class="cn-btn" for="cnl-cam">Photograph the panel</label>') + '<label class="cn-btn cn-ghost" for="cnl-file">Choose photo or PDF</label></div>' +
     '<input id="cnl-cam" type="file" accept="image/*" capture="environment" hidden><input id="cnl-file" type="file" accept="image/*,application/pdf,.pdf" hidden></div>' +
     '<div class="cn-progress" id="cnl-status" hidden role="status"><span></span><div class="cn-bar"><i></i></div></div>' +
     '<div class="cn-row" role="group" aria-label="Samples"><span class="cn-lab">Try a sample:</span>' + Object.keys(SAMPLES).map(function (k) { return '<button type="button" class="cn-chip" data-sample="' + k + '">' + esc(SAMPLES[k][0].replace(' (sample)', '')) + '</button>'; }).join('') +
@@ -494,57 +759,82 @@
     '<div id="cnl-msg"></div>' +
     '<details id="cnl-textbox" class="cn-fold"><summary>Text read from the label (edit and re-read)</summary><textarea id="cnl-text" spellcheck="false" rows="7"></textarea>' +
     '<div class="cn-row"><button type="button" class="cn-btn cn-ghost" id="cnl-reparse">Re-read this text</button></div></details>' +
-    '</div>' +
-    '<div class="cn-card" id="cnl-fields" hidden><h3>Check the values against the pack</h3><p class="cn-sub">Leave a box empty when the label does not list it. Empty means unknown, never zero.</p>' +
+    '<div id="cnl-fields" hidden><h4 class="cnc-sub">Check the values against the pack</h4><p class="cn-sub">Leave a box empty when the label does not list it. Empty means unknown, never zero.</p>' +
     '<div class="cn-grid">' +
     '<div class="cn-field"><label for="cnl-basis">Label values are</label><select id="cnl-basis"><option value="serving">Per serving</option><option value="100g">Per 100 g or 100 mL</option></select></div>' +
     '<div class="cn-field"><label for="cnl-sg">Serving size <span class="cn-hint">(g or mL)</span></label><input id="cnl-sg" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 55"></div>' +
     '<div class="cn-field"><label for="cnl-amt">Amount eaten</label><input id="cnl-amt" type="number" inputmode="decimal" min="0" step="any" value="1"></div>' +
     '<div class="cn-field"><label for="cnl-amtu">Unit</label><select id="cnl-amtu"><option value="serving">Servings</option><option value="g">Grams or mL</option></select></div>' +
-    '</div><div class="cn-grid" style="margin-top:12px">' + FIELDS.map(function (f) { return numField(f[0], f[1], f[2]); }).join('') + '</div>' +
-    '<div class="cn-row cn-noprint"><button type="button" class="cn-btn cn-ghost" id="cnl-print">Print</button><button type="button" class="cn-btn cn-ghost" id="cnl-clear">Clear</button></div></div>' +
-    '<div id="cnl-out" aria-live="polite"></div>' +
-    '<div class="cn-card" id="ingredients"><h3>Ingredients check</h3><p class="cn-sub">Flags phosphate, potassium and sodium additives, nephrotoxic herbs, and additives with a cancer classification or regulator warning. Read from the label photo or PDF, or paste the list (Filipino names such as toyo, patis, bagoong and vetsin are recognized).</p>' +
-    '<div class="cn-field"><label for="cnl-ing">Ingredient list</label><textarea id="cnl-ing" class="cni-ta" rows="4" spellcheck="false" placeholder="e.g. Pork, water, salt, sodium phosphate, sodium nitrite (250), potassium lactate"></textarea></div>' +
-    '<div id="cnl-ingout" aria-live="polite"></div></div>' +
-    '<p class="cn-disclaimer">An educational check for clinicians, dietitians and patients, not a prescription or individual advice. OCR can misread numbers: compare every value with the pack. Confirm the plan with the nephrologist and renal dietitian.</p>' +
+    '</div><div class="cn-grid" style="margin-top:12px">' + FIELDS.map(function (f) { return numField(f[0], f[1], f[2]); }).join('') + '</div></div>' +
+    '<div id="cnl-out" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div>' +
+    '</div>' +
+    // Summary
+    '<div class="cn-card cnc-sum" id="cnl-sum"><h3>Summary</h3><ul class="cnc-sumlist" id="cnl-sumlist"></ul><p class="cn-note" id="cnl-sumnote"></p>' +
+    '<div class="cn-row cn-noprint"><button type="button" class="cn-btn cn-ghost" id="cnl-print">Print</button><button type="button" class="cn-btn cn-ghost" id="cnl-clear">Start a new product</button></div></div>' +
+    '<p class="cn-disclaimer">An educational check for clinicians, dietitians and patients, not a prescription or individual advice. Photo reading can misread numbers, and database entries can be out of date: compare every value with the pack. Confirm the plan with the nephrologist and renal dietitian.</p>' +
     '</div>';
 
-  profile = U.profileCard($('cnl-prof'), function () { render(); renderIng(); });
-  function pick(input) { input.addEventListener('change', function () { if (input.files && input.files[0]) readImage(input.files[0]); input.value = ''; }); }
-  pick($('cnl-cam')); pick($('cnl-file'));
+  profile = U.profileCard($('cnl-prof'), function () { render(); renderIng(); paint(); });
+  function pick(input, m) { input.addEventListener('change', function () { if (input.files && input.files[0]) readImage(input.files[0], m); input.value = ''; }); }
+  pick($('cnl-cam'), 'nf'); pick($('cnl-file'), 'nf'); pick($('cni-cam'), 'ing'); pick($('cni-file'), 'ing');
+  $('cnb-file').addEventListener('change', function () { var f = this.files && this.files[0]; if (f) readBarcodeFile(f); this.value = ''; });
+  $('cnb-form').addEventListener('submit', function (e) { e.preventDefault(); gotCode($('cnb-code').value, 'typed'); });
+  function shoot(m, btn) {
+    CAM.open({ mode: m, returnFocus: btn,
+      onCode: function (code) { gotCode(code, 'scan'); },
+      onPhoto: function (c) { mode = m; status('Reading…', 0.05); ocrCanvas(prep(c), null, 'photo'); },
+      onError: function (t) { msgFor(m, t); },
+      onFallback: function () { $(m === 'barcode' ? 'cnb-file' : m === 'ing' ? 'cni-file' : 'cnl-file').click(); } });
+  }
+  if ($('cnb-scan')) $('cnb-scan').addEventListener('click', function () { shoot('barcode', this); });
+  if ($('cni-snap')) $('cni-snap').addEventListener('click', function () { shoot('ing', this); });
+  if ($('cnl-snap')) $('cnl-snap').addEventListener('click', function () { shoot('nf', this); });
   var drop = $('cnl-drop');
   ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
   ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
-  drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) readImage(f); });
+  drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) readImage(f, 'nf'); });
   drop.addEventListener('keydown', function (e) { if (e.target === drop && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('cnl-file').click(); } });
+  // a pasted picture goes to the check the reader is working in (the one nearest the top of the screen)
   document.addEventListener('paste', function (e) {
     var it = e.clipboardData && [].slice.call(e.clipboardData.items || []).filter(function (x) { return /^image\//.test(x.type); })[0];
-    if (it && !/input|textarea|select/i.test((document.activeElement || {}).tagName || '')) readImage(it.getAsFile());
+    if (!it || /input|textarea|select/i.test((document.activeElement || {}).tagName || '')) return;
+    var k = on().filter(function (x) { var r = $('cnc-' + x).getBoundingClientRect(); return r.bottom > 80; })[0] || 'nf';
+    var f = it.getAsFile(); if (k === 'barcode') readBarcodeFile(f); else readImage(f, k);
   });
   root.querySelectorAll('[data-sample]').forEach(function (bt) {
     bt.addEventListener('click', function () {
       $('cnl-text').value = SAMPLES[bt.dataset.sample][1]; $('cnl-textbox').open = true;
-      fillFrom($('cnl-text').value, 'Sample label: the product and its values are made up for practice.');
+      fillFrom($('cnl-text').value, 'Sample label: the product and its values are made up for practice.', false, 'sample');
     });
   });
   $('cnl-manual').addEventListener('click', function () {
     $('cnl-text').value = ''; fillFrom('', ' ', true); showMsg('');
     $('cnl-fields').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('cnl-sg').focus({ preventScroll: true });
   });
-  $('cnl-reparse').addEventListener('click', function () { fillFrom($('cnl-text').value, undefined, true); });
-  $('cnl-fields').addEventListener('input', render);
-  $('cnl-fields').addEventListener('change', render);
-  $('cnl-ing').addEventListener('input', function () { render(); renderIng(); });
+  $('cnl-reparse').addEventListener('click', function () { fillFrom($('cnl-text').value, undefined, true, 'typed'); });
+  function edited() { if (anyVal()) { if (!st.nf.src) st.nf.src = 'typed'; } else st.nf.src = null; render(); paint(); }
+  $('cnl-fields').addEventListener('input', edited);
+  $('cnl-fields').addEventListener('change', edited);
+  $('cnl-ing').addEventListener('input', function () { var t = this.value.trim(); if (!t) st.ing.src = null; else if (!st.ing.src) st.ing.src = 'typed'; render(); renderIng(); paint(); });
+  $('cnc-lookup').addEventListener('change', function () { pref.lookup = this.value; savePref(); });
   window.addEventListener('beforeprint', function () { root.querySelectorAll('details.cni-item').forEach(function (d) { d.setAttribute('data-was', d.open ? '1' : ''); d.open = true; }); });
   window.addEventListener('afterprint', function () { root.querySelectorAll('details.cni-item').forEach(function (d) { d.open = d.getAttribute('data-was') === '1'; }); });
-  renderIng();
-  if (/^#ingredients?$/.test(location.hash)) setTimeout(function () { $('ingredients').scrollIntoView({ block: 'start' }); $('cnl-ing').focus({ preventScroll: true }); }, 300);
+  syncPrefUI(); renderIng(); paint();
+  if (/^#ingredients?$/.test(location.hash)) setTimeout(function () { $('cnc-ing').scrollIntoView({ block: 'start' }); $('cnl-ing').focus({ preventScroll: true }); }, 300);
   $('cnl-print').addEventListener('click', function () { window.print(); });
   $('cnl-clear').addEventListener('click', function () {
-    $('cnl-text').value = ''; $('cnl-ing').value = ''; renderIng(); $('cnl-fields').querySelectorAll('input,textarea').forEach(function (x) { x.value = ''; });
+    $('cnl-text').value = ''; $('cnl-ing').value = ''; $('cnb-code').value = ''; bOut(''); msgFor('barcode', ''); msgFor('ing', '');
+    $('cnl-fields').querySelectorAll('input,textarea').forEach(function (x) { x.value = ''; });
     $('cnl-amt').value = 1; $('cnl-amtu').value = 'serving'; $('cnl-basis').value = 'serving'; $('cnl-fields').hidden = true; $('cnl-out').innerHTML = ''; showMsg('');
+    st = { barcode: { src: null }, ing: { src: null }, nf: { src: null } };
+    root.querySelectorAll('.cnc-next').forEach(function (x) { x.innerHTML = ''; });
+    renderIng(); paint(); go(on()[0]);
   });
+  // for the Cibus app (assets/cibus-app.js): refill a saved scan, read the current one
+  window.RCMLabelState = { get: function () { return { barcode: st.barcode.code || null, product: st.barcode.product ? { name: st.barcode.product.name, brand: st.barcode.product.brand } : null, ing: st.ing.src, nf: st.nf.src, order: on() }; },
+    set: function (o) { if (!o) return; if (o.barcode) { st.barcode = { src: 'saved', code: o.barcode, product: o.product || null, state: o.product ? 'found' : 'read' }; $('cnb-code').value = o.barcode; }
+      if (o.ing) st.ing.src = o.ing; if (o.nf) st.nf.src = o.nf; paint(); },
+    first: function () { return on()[0]; }, go: go };
 })();
 
 /* Print-only site logo (Dec 11 2026, Dr. Rivero: every printed or saved PDF shows the current kidney-in-hand logo).

@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Cibus: the Food Label Scanner as an installable, offline web app (Dec 12 2026, Dr. Rivero).
+
+Run from the repo root after editing the Label Scanner page or its scripts (CI runs it on every push):
+    python3 build_cibus_app.py            # patch the page + write app files
+    python3 build_cibus_app.py --check    # exit 1 if anything is out of date (no writes)
+
+Writes / maintains:
+  guides/cibus.webmanifest              app manifest ("Cibus", scope /guides/ckd-label-scanner)
+  guides/cibus-sw.js                    service worker (network-first page with a saved-copy fallback)
+  guides/cibus-offline-manifest.json    every file the one complete download saves: [path, hash, bytes]
+  guides/ckd-label-scanner.html         <!-- CIBUS-APP-START/END --> head block (manifest, iOS meta, assets/cibus-app.js),
+                                        Cibus Home Screen icon in place of the site icon and site manifest
+Same pattern as Calculo (build_calc_app.py): left-edge app tab + drawer with install steps and one complete download.
+The scanner reads labels on the device (Tesseract + pdf.js, self-hosted), so once downloaded it works with no signal.
+Idempotent: blocks are replaced, not duplicated.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent
+sys.path.insert(0, str(REPO))
+from tools.brand.identity import manifest_text, refresh_worker, version_identity_links  # noqa: E402
+
+PAGE = REPO / "guides" / "ckd-label-scanner.html"
+URL = "/guides/ckd-label-scanner"
+ASSET_V = "2"   # bump when assets/cibus-app.js changes
+
+HEAD_START, HEAD_END = "<!-- CIBUS-APP-START -->", "<!-- CIBUS-APP-END -->"
+SITE_MANIFEST = '<link rel="manifest" href="/site.webmanifest">'
+ICON_RE = re.compile(r'<link rel="apple-touch-icon" sizes="180x180" href="[^"]*">')
+NEW_ICON = '<link rel="apple-touch-icon" sizes="180x180" href="/images/app/cibus-180.png">'
+
+HEAD_BLOCK = (HEAD_START + "\n"
+              '<link rel="manifest" href="/guides/cibus.webmanifest">\n'
+              '<meta name="mobile-web-app-capable" content="yes">\n'
+              '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+              '<meta name="apple-mobile-web-app-title" content="Cibus">\n'
+              '<meta name="apple-mobile-web-app-status-bar-style" content="default">\n'
+              f'<script src="/assets/cibus-app.js?v={ASSET_V}" defer></script>\n'
+              + HEAD_END)
+
+MANIFEST = {
+    "id": URL,
+    "name": "Cibus · Food Label Scanner",
+    "short_name": "Cibus",
+    "description": "Read a food label on your phone and see what it means for your kidneys: sodium, potassium, "
+                   "phosphorus, protein and ingredient flags by kidney stage. Works offline once downloaded; "
+                   "photos never leave the device.",
+    "start_url": URL,
+    "scope": URL,
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#3E7B35",
+    "theme_color": "#3E7B35",
+    "lang": "en",
+    "dir": "ltr",
+    "categories": ["medical", "health", "food"],
+    "icons": [
+        {"src": "/images/app/cibus-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "/images/app/cibus-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+        {"src": "/images/app/cibus-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+        {"src": "/images/app/cibus-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        {"src": "/images/app/cibus-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any"},
+    ],
+    "shortcuts": [
+        {"name": "Scan a label", "short_name": "Scan", "url": URL + "#scan",
+         "icons": [{"src": "/images/app/cibus-192.png", "sizes": "192x192", "type": "image/png"}]},
+        {"name": "Scan history", "short_name": "History", "url": URL + "#cibus-history",
+         "icons": [{"src": "/images/app/cibus-192.png", "sizes": "192x192", "type": "image/png"}]},
+    ],
+}
+
+# On-device reading engines, loaded on demand by assets/ckd-label.js (not referenced in the page HTML).
+# Both Tesseract core builds are saved: the phone picks the SIMD one when it can.
+ENGINE_FILES = [
+    "/assets/vendor/tesseract-6.0.1/tesseract.min.js",
+    "/assets/vendor/tesseract-6.0.1/worker.min.js",
+    "/assets/vendor/tesseract-6.0.1/tesseract-core-lstm.wasm.js",
+    "/assets/vendor/tesseract-6.0.1/tesseract-core-simd-lstm.wasm.js",
+    "/assets/vendor/tesseract-6.0.1/eng.traineddata.gz",
+    "/assets/vendor/pdfjs-4.10.38/pdf.min.mjs",
+    "/assets/vendor/pdfjs-4.10.38/pdf.worker.min.mjs",
+    # Barcode Check on phones without a built-in BarcodeDetector (iPhone): zxing-wasm via barcode-detector
+    "/assets/vendor/barcode-detector-3.2.6/barcode-detector.min.js",
+    "/assets/vendor/barcode-detector-3.2.6/zxing_reader.wasm",
+]
+
+SW = r"""/* Generated by build_cibus_app.py; do not edit. Cibus (Food Label Scanner app) offline support, scope /guides/ckd-label-scanner. */
+'use strict';
+var V='__V__';
+var SHELL='rcm-cibus-shell-'+V,SAVED='rcm-cibus-saved',ASSETS='rcm-cibus-assets';
+var SCOPE='/guides/ckd-label-scanner';
+var SHELL_URLS=['/assets/cibus-app.js?v=__AV__'];
+var ASSET_URLS=['/guides/cibus.webmanifest','/images/app/cibus-192.png','/images/app/cibus-180.png','/favicon.ico','/favicon-32x32.png'];
+var MAX_ASSETS=400;
+
+function pageKey(u){u=new URL(u,self.location.origin);var p=u.pathname;if(/\.html$/.test(p))p=p.slice(0,-5);return u.origin+p;}
+function clean(res){return res.blob().then(function(b){return new Response(b,{status:res.status,statusText:res.statusText,
+  headers:{'Content-Type':res.headers.get('content-type')||'text/html; charset=utf-8'}});});}
+function trim(name,max){return caches.open(name).then(function(c){return c.keys().then(function(k){
+  if(k.length<=max)return;return Promise.all(k.slice(0,k.length-max).map(function(r){return c.delete(r);}));});});}
+function keep(e,p){try{e.waitUntil(p);}catch(x){}return p;}   // Safari: never throw if the event already settled
+
+self.addEventListener('install',function(e){
+  e.waitUntil(caches.open(SHELL).then(function(c){return c.addAll(SHELL_URLS.map(function(u){return new Request(u,{cache:'reload'});}));})
+    .then(function(){return Promise.all([
+      caches.open(SHELL).then(function(c){return fetch(SCOPE,{cache:'reload'}).then(function(r){
+        if(r.ok)return clean(r).then(function(x){return c.put(pageKey(SCOPE),x);});}).catch(function(){});}),
+      caches.open(ASSETS).then(function(c){return Promise.all(ASSET_URLS.map(function(u){return fetch(u,{cache:'reload'}).then(function(r){
+        if(r.ok)return c.put(u,r);}).catch(function(){});}));})]);})
+    .then(function(){return self.skipWaiting();}));
+});
+self.addEventListener('activate',function(e){
+  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('rcm-cibus-shell-')===0&&k!==SHELL;})
+    .map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));
+});
+
+function offline(){
+  return new Response('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · Cibus</title>'
+  +'<div style="font-family:system-ui,sans-serif;max-width:560px;margin:48px auto;padding:0 20px;line-height:1.6;color:#1e2a38">'
+  +'<h1 style="font-size:24px;color:#2c5a26">You are offline</h1><p>Cibus is not saved on this device yet. '
+  +'Connect to the internet, open Cibus, tap the <strong>Cibus</strong> button and then <strong>Download Cibus for offline use</strong>, '
+  +'so the scanner works without signal.</p>'
+  +'<p><button onclick="location.reload()" style="font:600 14px system-ui;padding:10px 16px;border-radius:8px;border:0;background:#3E7B35;color:#fff">Try again</button></p></div>',
+  {status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});}
+function nav(e){
+  var key=pageKey(SCOPE);
+  var net=fetch(e.request.url,{credentials:'same-origin'}).then(function(res){
+    return clean(res).then(function(cr){
+      if(res.ok&&(res.headers.get('content-type')||'').indexOf('text/html')>=0)keep(e,caches.open(SHELL).then(function(c){return c.put(key,cr.clone());}));
+      return cr;});});
+  return caches.match(key).then(function(hit){
+    if(!hit)return net.catch(offline);
+    keep(e,net.catch(function(){}));
+    var slow=new Promise(function(r){setTimeout(function(){r(hit);},3500);});
+    return Promise.race([net.then(function(r){return r.ok?r:hit;},function(){return hit;}),slow]);
+  });
+}
+function any(r){return caches.match(r).then(function(h){return h||caches.match(r,{ignoreSearch:true});});}
+function swr(e,name,max){var r=e.request;return any(r).then(function(hit){
+  var net=fetch(r).then(function(res){if(res.ok&&res.status===200){var c=res.clone();keep(e,caches.open(name).then(function(ca){return ca.put(r,c).then(function(){return max&&trim(name,max);});}));}return res;});
+  if(hit){keep(e,net.catch(function(){}));return hit;}
+  return net.catch(function(){return Response.error();});});}
+// Reading engines never change under the same folder name (version-named folders, cached immutable): saved copy first.
+function cacheFirst(e){var r=e.request;return any(r).then(function(hit){return hit||fetch(r).then(function(res){
+  if(res.ok&&res.status===200){var c=res.clone();keep(e,caches.open(ASSETS).then(function(ca){return ca.put(r,c);}));}return res;});});}
+function networkFirst(e){var r=e.request;return fetch(r).then(function(res){
+  if(res.ok){var c=res.clone();keep(e,caches.open(ASSETS).then(function(ca){return ca.put(r,c);}));}return res;},
+  function(){return any(r).then(function(h){return h||Response.error();});});}
+
+self.addEventListener('fetch',function(e){
+  var r=e.request;if(r.method!=='GET')return;
+  var u=new URL(r.url);
+  if(r.mode==='navigate'){if(u.origin===self.location.origin&&(u.pathname===SCOPE||u.pathname===SCOPE+'.html'))e.respondWith(nav(e));return;}
+  if(u.origin===self.location.origin){
+    if(u.pathname==='/guides/cibus-offline-manifest.json')return e.respondWith(networkFirst(e));
+    if(u.pathname.indexOf('/assets/vendor/')===0)return e.respondWith(cacheFirst(e));
+    if(/^\/(assets|images|brand|videos)\//.test(u.pathname)&&/\.mp4$/.test(u.pathname))return;   // videos stream from the network
+    if(/^\/(assets|images|brand)\//.test(u.pathname)||/\.(png|ico|svg|webp|jpe?g|webmanifest|json|css|js|mjs|gz|woff2?)$/.test(u.pathname))
+      return e.respondWith(swr(e,ASSETS,MAX_ASSETS));
+    return;
+  }
+  if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com')e.respondWith(swr(e,ASSETS,MAX_ASSETS));
+});
+"""
+
+ASSET_RE = re.compile(r'''(?:src|href)=["']([^"'#]+?)(?:\?[^"']*)?["']''')
+
+
+def strip_block(t: str, a: str, b: str) -> str:
+    return re.sub(re.escape(a) + r".*?" + re.escape(b) + r"\n?", "", t, flags=re.S)
+
+
+def patch_page(t: str) -> str:
+    t = strip_block(t, HEAD_START, HEAD_END)
+    t = re.sub(re.escape(SITE_MANIFEST) + r"\n?", "", t)
+    m = re.search(r'<meta[^>]*name="viewport"[^>]*>\n?', t)
+    if not m:
+        raise SystemExit("ckd-label-scanner.html: no viewport meta")
+    at = m.end()
+    # patch_desktop_prepaint.py keeps its restore right after the viewport meta: go after it, so the two never swap
+    nxt = re.match(r"\n?<!-- DESKTOP-PREPAINT -->.*?<!-- /DESKTOP-PREPAINT -->", t[at:], flags=re.S)
+    if nxt:
+        at += nxt.end()
+        if t[at:at + 1] == "\n":
+            at += 1
+    t = t[:at] + ("" if t[at - 1] == "\n" else "\n") + HEAD_BLOCK + "\n" + t[at:]
+    t = ICON_RE.sub(NEW_ICON, t, count=1)
+    return version_identity_links(t)   # as tools/brand/identity.py leaves it
+
+
+def assets_of(t: str) -> set[str]:
+    out = set()
+    for ref in ASSET_RE.findall(t):
+        if re.match(r"^(?:[a-z]+:|//|#|data:)", ref, re.I):
+            if not ref.startswith("https://renalcarematters.com/"):
+                continue
+            ref = ref[len("https://renalcarematters.com"):]
+        if not re.search(r"\.(js|mjs|css|png|jpe?g|webp|svg|ico|json|woff2?)$", ref, re.I):
+            continue
+        p = (REPO / ref.lstrip("/")) if ref.startswith("/") else (PAGE.parent / ref)
+        p = Path(os.path.normpath(p))
+        if p.is_file() and REPO in p.parents:
+            out.add("/" + p.relative_to(REPO).as_posix())
+    return out
+
+
+def offline_manifest(page_text: str) -> dict:
+    raw = page_text.encode("utf-8")
+    files = [[URL, hashlib.sha1(raw).hexdigest()[:10], len(raw)]]
+    assets = assets_of(page_text) | set(ENGINE_FILES) | {"/assets/cibus-app.js", "/guides/cibus.webmanifest"}
+    for a in sorted(assets):
+        f = REPO / a.lstrip("/")
+        if not f.is_file():
+            continue
+        b = f.read_bytes()
+        files.append([a, hashlib.sha1(b).hexdigest()[:10], len(b)])
+    files.sort()
+    h = hashlib.sha1(json.dumps(files, separators=(",", ":")).encode()).hexdigest()[:12]
+    return {"v": 1, "h": h, "files": files}
+
+
+def build_sw() -> str:
+    js = SW.replace("__AV__", ASSET_V)
+    return refresh_worker(js.replace("__V__", hashlib.sha1(js.encode()).hexdigest()[:10]), "cibus")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true", help="exit 1 if any file would change (no writes)")
+    a = ap.parse_args()
+    changed = []
+
+    def write(path: Path, content: str):
+        old = path.read_text(encoding="utf-8") if path.exists() else None
+        if old != content:
+            changed.append(path.relative_to(REPO).as_posix())
+            if not a.check:
+                path.write_text(content, encoding="utf-8")
+
+    page = patch_page(PAGE.read_text(encoding="utf-8"))
+    write(PAGE, page)
+    write(REPO / "guides" / "cibus.webmanifest", manifest_text(MANIFEST, "cibus"))
+    write(REPO / "guides" / "cibus-sw.js", build_sw())
+    write(REPO / "guides" / "cibus-offline-manifest.json", json.dumps(offline_manifest(page), separators=(",", ":")))
+    man = offline_manifest(page)
+    mb = sum(f[2] for f in man["files"]) / 1e6
+    print(f"Cibus: {len(man['files'])} offline files, {mb:.1f} MB · {len(changed)} file(s) {'would change' if a.check else 'changed'}")
+    if a.check and changed:
+        for c in changed:
+            print("  ", c)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -7,10 +7,11 @@ import shutil
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'brand/care-loop-v2'
-COLORS = {'dosis': '#008C82', 'calculo': '#365CB0', 'schola': '#705393', 'paratus': '#B44C37'}
+COLORS = {'dosis': '#008C82', 'calculo': '#365CB0', 'schola': '#705393', 'paratus': '#B44C37', 'cibus': '#3E7B35'}
 MANIFESTS = {'dosis': 'drugs/app.webmanifest', 'calculo': 'guides/calc-app.webmanifest',
-             'schola': 'academy/schola.webmanifest', 'paratus': 'paratus/paratus.webmanifest'}
-CACHES = {'dosis': 'rcm-drugs-assets', 'calculo': 'rcm-calc-assets', 'schola': 'schola-saved', 'paratus': 'paratus-saved'}
+             'schola': 'academy/schola.webmanifest', 'paratus': 'paratus/paratus.webmanifest',
+             'cibus': 'guides/cibus.webmanifest'}
+CACHES = {'dosis': 'rcm-drugs-assets', 'calculo': 'rcm-calc-assets', 'schola': 'schola-saved', 'paratus': 'paratus-saved', 'cibus': 'rcm-cibus-assets'}
 
 def identity_url(url):
     """New filenames avoid previously cached legacy artwork at browser/CDN edges."""
@@ -28,7 +29,7 @@ def identity_url(url):
     return aliases.get(url,url)
 
 def version_identity_links(text):
-    return re.sub(r'(?<![A-Za-z0-9_/-])/(?:brand/(?:favicon|icon(?:-dark)?)\.svg|favicon(?:-(?:16x16|32x32)\.png|\.ico)|apple-touch-icon(?:-precomposed)?\.png|images/app/(?:dosis|drug-index|calculo|schola|paratus)-(?:maskable-)?(?:180|192|512)\.png)',lambda m:identity_url(m.group()),text)
+    return re.sub(r'(?<![A-Za-z0-9_/-])/(?:brand/(?:favicon|icon(?:-dark)?)\.svg|favicon(?:-(?:16x16|32x32)\.png|\.ico)|apple-touch-icon(?:-precomposed)?\.png|images/app/(?:dosis|drug-index|calculo|schola|paratus|cibus)-(?:maskable-)?(?:180|192|512)\.png)',lambda m:identity_url(m.group()),text)
 
 def install_icons(app):
     target = ROOT / 'images/app'
@@ -130,7 +131,7 @@ def manifest_text(doc, app):
 
 def finalize():
     workers = {'dosis': 'drugs/sw.js', 'calculo': 'guides/calc-sw.js',
-               'schola': 'academy/schola-sw.js', 'paratus': 'paratus/paratus-sw.js'}
+               'schola': 'academy/schola-sw.js', 'paratus': 'paratus/paratus-sw.js', 'cibus': 'guides/cibus-sw.js'}
     for app in COLORS:
         install_icons(app)
         p = ROOT / MANIFESTS[app]
@@ -143,7 +144,8 @@ def finalize():
         text=p.read_text(); new=version_identity_links(text)
         if new!=text: p.write_text(new)
     for path in ('drugs/offline-manifest.json', 'guides/calc-offline-manifest.json',
-                 'academy/schola-offline.json', 'paratus/paratus-offline.json'):
+                 'academy/schola-offline.json', 'paratus/paratus-offline.json',
+                 'guides/cibus-offline-manifest.json'):
         refresh_offline(path)
 
 if __name__ == '__main__':

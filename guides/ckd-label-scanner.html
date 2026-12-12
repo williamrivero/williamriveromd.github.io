@@ -38,6 +38,14 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <!-- DESKTOP-PREPAINT --><script>try{if(localStorage.getItem('wgmr-desktop')==='1'){document.documentElement.setAttribute('data-view','desktop');var v=document.querySelector('meta[name=viewport]');if(v)v.setAttribute('content','width=1024');}}catch(e){}</script><!-- /DESKTOP-PREPAINT -->
+<!-- CIBUS-APP-START -->
+<link rel="manifest" href="/guides/cibus.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cibus">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="/assets/cibus-app.js?v=2" defer></script>
+<!-- CIBUS-APP-END -->
 <title>CKD Nutrition Label Scanner</title>
 <meta name="description" content="Scan a food label or PDF for CKD: phosphorus, potassium, sodium and protein against your meal budget, plus an ingredient check for additives, herbs and cancer-classified ingredients.">
 <meta name="keywords" content="CKD food label scanner, kidney safe food checker Philippines, nutrition label kidney disease, phosphorus food label CKD, potassium food scanner, kidney food safety checker, food label analyzer CKD, packaged food kidney safe, dialysis food checker, kidney patient food app, food label scanner Philippines, CKD nutrition app, kidney safe packaged food, food label phosphorus checker, potassium food label scan, kidney diet food checker, supermarket kidney safe food, CKD food guide Philippines, food label reader kidney, nutrition facts kidney patient">
@@ -48,8 +56,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <link rel="icon" type="image/png" sizes="16x16" href="/brand/care-loop-v2/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/care-loop-v2/favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="/brand/care-loop-v2/favicon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="/brand/care-loop-v2/master/rcm-icon-180.png">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/brand/care-loop-v2/apps/cibus-180.png">
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
@@ -2240,7 +2247,7 @@ html[data-view="desktop"] body{min-width:1024px;}
 }
 </style>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
-<link rel="stylesheet" href="/assets/ckd-nutrition.css?v=3">
+<link rel="stylesheet" href="/assets/ckd-nutrition.css?v=4">
 <!-- CNH-COMPOSITION-ASSETS -->
 <link rel="stylesheet" href="/assets/ckd-nutri-landing.css?v=6540aa2b02">
 <script defer src="/assets/ckd-nutri-landing.js?v=756594f289"></script>
@@ -2268,7 +2275,7 @@ html[data-view="desktop"] body{min-width:1024px;}
     <p class="cnh-topic-desc" id="cnh-topic-desc"></p>
     <a class="cnh-topic-link" id="cnh-topic-link" href="#scanner">Load this example →</a>
    </div>
-   <!-- cnh-desc --><p class="cnh-desc" data-lang="en">Photograph a Nutrition Facts panel and its ingredient list. The text is read on your phone, every value can be corrected, and the amount eaten is judged against one patient’s CKD meal budget, and the ingredient list is checked for phosphate, potassium and sodium additives, risky herbs and ingredients with a cancer classification.</p><p class="cnh-desc lang-hidden" data-lang="tl">Mag-upload o kumuha ng litrato ng kahit anong Nutrition Facts label ng pagkain — makakuha ka agad ng CKD safety flags na magpapakita kung ligtas ba ang produktong ito para sa iyong kidney stage.</p><p class="cnh-desc lang-hidden" data-lang="ceb">Pag-upload o pagkuha og litrato sa bisan unsang Nutrition Facts label sa pagkaon — makakuha ka dayon og CKD safety flags nga magpakita kung safe ba kini nga produkto para sa imong kidney stage.</p><p class="cnh-desc lang-hidden" data-lang="kap">Mag-upload o kunan mung litrato ing Nutrition Facts label ning maski sanu mang pagkain — makuha mu agad ing CKD safety flags a magpakit nung safe ya ing produktung ini para king kidney stage mu.</p><!-- /cnh-desc -->
+   <!-- cnh-desc --><p class="cnh-desc" data-lang="en">Three checks, one at a time: a <strong>Barcode Check</strong> that can look the product up, an <strong>Ingredients Check</strong> for phosphate, potassium and sodium additives, risky herbs and ingredients with a cancer classification, and a <strong>Nutrition Facts Check</strong> that judges the amount eaten against one patient’s CKD meal budget. Labels are read on your phone, and every value can be corrected.</p><p class="cnh-desc lang-hidden" data-lang="tl">Mag-upload o kumuha ng litrato ng kahit anong Nutrition Facts label ng pagkain — makakuha ka agad ng CKD safety flags na magpapakita kung ligtas ba ang produktong ito para sa iyong kidney stage.</p><p class="cnh-desc lang-hidden" data-lang="ceb">Pag-upload o pagkuha og litrato sa bisan unsang Nutrition Facts label sa pagkaon — makakuha ka dayon og CKD safety flags nga magpakita kung safe ba kini nga produkto para sa imong kidney stage.</p><p class="cnh-desc lang-hidden" data-lang="kap">Mag-upload o kunan mung litrato ing Nutrition Facts label ning maski sanu mang pagkain — makuha mu agad ing CKD safety flags a magpakit nung safe ya ing produktung ini para king kidney stage mu.</p><!-- /cnh-desc -->
    <div class="cnh-actions"><a class="cnh-button cnh-primary" href="#scanner">Scan a label</a><a class="cnh-button" href="calc-ckd-nutrition-rx.html">Set the patient’s targets</a></div>
 <style id="xpl-css">
 .xpl{--xpl-bg:#fff;--xpl-bd:#d9e1ea;--xpl-tx:#475569;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;margin:16px 0 0;max-width:540px;padding:10px;border:1px solid var(--xpl-bd);border-radius:14px;background:var(--xpl-bg);box-shadow:0 4px 14px rgba(15,30,51,.07);box-sizing:border-box;text-align:left;}
@@ -2406,7 +2413,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <section class="section" id="scanner">
 <div class="section-tag" data-lang="en">Label Scanning Tool</div><div class="section-tag lang-hidden" data-lang="tl">Tool para sa Label Scanning</div><div class="section-tag lang-hidden" data-lang="ceb">Label Scanning Tool</div><div class="section-tag lang-hidden" data-lang="kap">Label Scanning Tool</div>
 <h2 data-lang="en">Scan a Nutrition Label</h2><h2 class="lang-hidden" data-lang="tl">Mag-scan ng Nutrition Label</h2><h2 class="lang-hidden" data-lang="ceb">Pag-scan sa Nutrition Label</h2><h2 class="lang-hidden" data-lang="kap">Mag-scan Nutrition Label</h2>
-<p data-lang="en">Set whose targets you are using, then photograph the label or type its values. Check each number against the pack: anything the label does not list stays unknown, never zero.</p>
+<p data-lang="en">Set whose targets you are using, then run the checks you need, one at a time: the barcode, the ingredient list, and the Nutrition Facts panel. Each has its own camera frame, so one photo never mixes them. Check each number against the pack: anything the label does not list stays unknown, never zero.</p>
 <p class="lang-hidden" data-lang="tl">Piliin kung kaninong targets ang gagamitin, saka kunan ng litrato ang label o i-type ang mga halaga nito. Ihambing ang bawat numero sa pakete: ang hindi nakalista sa label ay mananatiling hindi alam, hindi zero.</p>
 <p class="lang-hidden" data-lang="ceb">Pilia kung kinsang targets ang gamiton, dayon kuhai og litrato ang label o i-type ang mga kantidad niini. Ikumpara ang matag numero sa pakete: ang wala nakalista sa label magpabilin nga wala mahibaw-i, dili zero.</p>
 <p class="lang-hidden" data-lang="kap">Pilian me nung ninu ing targets a gamitan, kaibat kunan me litrato ing label o i-type me deng halaga na. Ikumpara me ing balang numero king pakete: ing ali nakalista king label maging e balu, ali zero.</p>
@@ -2425,14 +2432,14 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <section class="section" id="how-it-works">
 <div class="section-tag" data-lang="en">Guide</div><div class="section-tag lang-hidden" data-lang="tl">Gabay</div><div class="section-tag lang-hidden" data-lang="ceb">Giya</div><div class="section-tag lang-hidden" data-lang="kap">Gabay</div>
 <h2 data-lang="en">How It Works</h2><h2 class="lang-hidden" data-lang="tl">Paano Ito Gumagana</h2><h2 class="lang-hidden" data-lang="ceb">Giunsa Kini Paglihok</h2><h2 class="lang-hidden" data-lang="kap">Makananu Ya Gagana</h2>
-<p data-lang="en">The scanner checks one packaged food for one patient. It reads the label, lets you correct every value, judges the amount eaten against that patient’s meal budget, and checks the ingredient list.</p>
+<p data-lang="en">The scanner checks one packaged food for one patient in three named checks: Barcode Check, Ingredients Check and Nutrition Facts Check. Run them in any order, or turn off the ones you don’t need under <strong>Choose your checks</strong>. The summary shows which checks were done and where each result came from.</p>
 <p class="lang-hidden" data-lang="tl">Sinusuri ng scanner ang isang nakapaketeng pagkain para sa isang pasyente. Binabasa nito ang label, hinahayaan kang itama ang bawat halaga, tinitimbang ang dami ng kinain laban sa meal budget ng pasyenteng iyon, at sinusuri ang listahan ng sangkap.</p>
 <p class="lang-hidden" data-lang="ceb">Gisusi sa scanner ang usa ka pagkaon nga naka-pakete para sa usa ka pasyente. Basahon niini ang label, tugotan ka nga tul-iron ang matag kantidad, timbangon ang gidaghanon nga gikaon batok sa meal budget sa maong pasyente, ug susihon ang listahan sa sangkap.</p>
 <p class="lang-hidden" data-lang="kap">Susurian ne ning scanner ing metung a pagkain a nakapakete para king metung a pasyente. Babasan na ing label, papayagan naka mung itumpak ing balang halaga, titimbangan na ing dakal a pengan laban king meal budget ning pasyente a iyan, at susurian na ing listahan da reng sangkap.</p>
 <div class="two-col">
 <div class="feat-card">
 <h4 data-lang="en">1. Photo, PDF or typed</h4><h4 class="lang-hidden" data-lang="tl">1. Litrato, PDF o i-type</h4><h4 class="lang-hidden" data-lang="ceb">1. Litrato, PDF o i-type</h4><h4 class="lang-hidden" data-lang="kap">1. Litrato, PDF o i-type</h4>
-<p data-lang="en">Tap <strong>Take photo</strong> to use the phone’s back camera, or <strong>Choose photo or PDF</strong> for a picture or file you already have. You can also type the values or paste the ingredient list. The label is read on this device and nothing is uploaded. The first scan downloads the text reader (about 5 MB); after that it works offline.</p>
+<p data-lang="en">In each check, tap the camera button and fit only that part of the pack in the frame: the barcode, the ingredient list, or the Nutrition Facts panel. You can also choose a photo or PDF, type the barcode or values, or paste the ingredient list. Labels and barcodes are read on this device and photos are never uploaded. Looking a barcode up in Open Food Facts is optional (ask each time, always or never) and sends only the barcode number. Database results are marked <em>not checked against this pack</em>: confirm them with a photo. The first scan downloads the text reader (about 5 MB); after that it works offline.</p>
 <p class="lang-hidden" data-lang="tl">Pindutin ang <strong>Take photo</strong> para gamitin ang camera sa likod ng phone, o <strong>Choose photo or PDF</strong> para sa litrato o file na nasa iyo na. Puwede ring i-type ang mga halaga o i-paste ang listahan ng sangkap. Sa device na ito binabasa ang label at walang ina-upload. Sa unang scan, dina-download ang text reader (mga 5 MB); pagkatapos noon, gumagana na ito kahit offline.</p>
 <p class="lang-hidden" data-lang="ceb">Pindota ang <strong>Take photo</strong> aron gamiton ang camera sa likod sa phone, o <strong>Choose photo or PDF</strong> para sa litrato o file nga naa na nimo. Pwede usab i-type ang mga kantidad o i-paste ang listahan sa sangkap. Sa kini nga device gibasa ang label ug walay gi-upload. Sa unang scan, i-download ang text reader (mga 5 MB); human niana, molihok na kini bisan offline.</p>
 <p class="lang-hidden" data-lang="kap">Pindutan me ing <strong>Take photo</strong> ban gamitan me ing camera king likud ning phone, o <strong>Choose photo or PDF</strong> para king litrato o file a atiu na keka. Malyari mu ing i-type deng halaga o i-paste ing listahan da reng sangkap. King device a ini babasan ing label at alang i-upload. King mumunang scan, i-download ing text reader (manga 5 MB); kaibat na niti, gagana ne maski offline.</p>
@@ -2487,7 +2494,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <div class="two-col">
 <div class="feat-card">
 <h4 data-lang="en">Getting the best scan</h4><h4 class="lang-hidden" data-lang="tl">Pagkuha ng pinakamagandang scan</h4><h4 class="lang-hidden" data-lang="ceb">Pagkuha sa pinakamaayo nga scan</h4><h4 class="lang-hidden" data-lang="kap">Pangakuha king pinakamagaling a scan</h4>
-<p data-lang="en"><strong>Lay the pack flat</strong> and fill the frame with the Nutrition Facts panel. <strong>Use good light</strong> and tilt glossy packs to avoid glare. <strong>Photograph the ingredient list separately</strong> when its print is small or it wraps around a can. Sideways photos are turned automatically. Photos saved from the internet are often too small to read: a photo taken close with the phone works better.</p>
+<p data-lang="en"><strong>One thing per photo:</strong> the camera frame for each check is shaped for its part of the pack. <strong>Lay the pack flat</strong> and fill the frame with the Nutrition Facts panel. <strong>Use good light</strong> and tilt glossy packs to avoid glare. <strong>Photograph the ingredient list separately</strong> when its print is small or it wraps around a can. Sideways photos are turned automatically. Photos saved from the internet are often too small to read: a photo taken close with the phone works better.</p>
 <p class="lang-hidden" data-lang="tl"><strong>Ipatag ang pakete</strong> at punuin ang frame ng Nutrition Facts panel. <strong>Gumamit ng magandang ilaw</strong> at ikiling nang bahagya ang makintab na pakete para iwas-glare. <strong>Kunan nang hiwalay ang listahan ng sangkap</strong> kapag maliit ang sulat o nakaikot ito sa lata. Kusang itinutuwid ang litratong patagilid. Madalas na masyadong maliit ang litratong galing sa internet: mas mabuti ang litratong kinuha nang malapitan gamit ang phone.</p>
 <p class="lang-hidden" data-lang="ceb"><strong>Ipatag ang pakete</strong> ug pun-a ang frame sa Nutrition Facts panel. <strong>Gamita ang maayo nga suga</strong> ug ikiling og gamay ang sinaw nga pakete aron malikayan ang glare. <strong>Kuhai og lahi nga litrato ang listahan sa sangkap</strong> kung gamay ang sulat o naglibot kini sa lata. Kusang gitul-id ang litrato nga patakilid. Kasagaran gamay kaayo ang litrato gikan sa internet: mas maayo ang litrato nga gikuha sa duol gamit ang phone.</p>
 <p class="lang-hidden" data-lang="kap"><strong>Ipatag me ing pakete</strong> at punuan me ing frame ning Nutrition Facts panel. <strong>Gumamit kang mayap a sulu</strong> at ikiling me bahagya ing makintab a pakete ban alisan ing glare. <strong>Kunan me nang miwalay ing listahan da reng sangkap</strong> nung malati ing sulat o makaikut ya king lata. Kusang ituwid ing litratung makatagilid. Madalas a masyadung malati ing litratung ibat king internet: mas mayap ing litratung kinuan malapit gamit ing phone.</p>
@@ -2633,7 +2640,8 @@ function setGuideLang(lang){
 <script src="/assets/ckd-nutrition-core.js?v=9" defer></script>
 <script src="/assets/ckd-nutrition-ui.js?v=3" defer></script>
 <script src="/assets/ckd-ingredients.js?v=1" defer></script>
-<script src="/assets/ckd-label.js?v=7" defer></script>
+<script src="/assets/ckd-label-cam.js?v=1" defer></script>
+<script src="/assets/ckd-label.js?v=8" defer></script>
 <script src="../assets/symptom-widget.62e7577fca.js" defer></script>
 <script src="../assets/image-lightbox.js" defer></script>
 <!-- Floating dark + desktop toggles (relocated from the lang-bar strip) -->
