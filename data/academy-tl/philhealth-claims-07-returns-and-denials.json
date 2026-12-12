@@ -1,0 +1,377 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">Validation errors, returns, and denials as different events with different clocks, the case chronology, and a useful message to PhilHealth.</p>",
+   "<p class=\"hero-sub\">Validation errors, returns, at denials bilang magkakaibang pangyayari na may magkakaibang takdang panahon, ang case chronology, at kapaki-pakinabang na mensahe sa PhilHealth.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Distinguish a local validation error, a returned claim, a denial, and a payment dispute.</li>",
+   "<li>Ihiwalay ang local validation error, returned claim, denial, at payment dispute.</li>"
+  ],
+  [
+   "<li>Read the actual notice, verify its clock, and assign the deficiency to its source owner.</li>",
+   "<li>Basahin ang mismong notice, i-verify ang takdang panahon nito, at i-assign ang deficiency sa may hawak ng source nito.</li>"
+  ],
+  [
+   "<li>Build a case chronology from service date to next follow-up, keeping the original record and notice intact.</li>",
+   "<li>Gumawa ng case chronology mula service date hanggang susunod na follow-up, na pinananatiling buo ang orihinal na record at notice.</li>"
+  ],
+  [
+   "<li>Investigate a duplicate-billing denial before accepting it.</li>",
+   "<li>Imbestigahan ang duplicate-billing denial bago tanggapin ito.</li>"
+  ],
+  [
+   "<li>Write a short, specific request to the Philippine Health Insurance Corporation (PhilHealth) Regional Office through an authorized channel.</li>",
+   "<li>Sumulat ng maikli at tiyak na request sa Philippine Health Insurance Corporation (PhilHealth) Regional Office gamit ang awtorisadong channel.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 8 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 8 self-assessment questions</a> at tandaan ang score mo. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang diperensya ang natutuhan mo; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>A returned claim is a form sent back with a sticky note: &ldquo;You missed a signature.&rdquo; Fix it and send it back through the same door. A denial is a decision: &ldquo;We will not pay this.&rdquo; Arguing with a decision needs a different door, a different clock, and someone with authority to sign.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Ang returned claim ay form na ibinalik na may sticky note: &ldquo;May kulang kang pirma.&rdquo; Itama at ipadala ulit sa parehong daan. Ang denial ay desisyon: &ldquo;Hindi namin ito babayaran.&rdquo; Ang pagkontra sa desisyon ay nangangailangan ng ibang daan, ibang takdang panahon, at taong may awtoridad na pumirma.</div>"
+  ],
+  [
+   "<p>The picture has a limit. Notice labels and vendor screens do not always use the same words, and the same deficiency can be handled differently under different issuances. Always read the official notice, confirm the remedy and its deadline against the current issuance, and ask the PhilHealth Regional Office (PRO) in writing when the route is unclear.</p>",
+   "<p>May limitasyon ang paghahambing. Hindi laging pareho ang mga salitang ginagamit sa notice labels at vendor screens, at puwedeng magkaiba ang paghawak sa parehong deficiency sa ilalim ng magkakaibang issuance. Laging basahin ang official notice, kumpirmahin ang remedy at deadline nito laban sa kasalukuyang issuance, at magtanong nang nakasulat sa PhilHealth Regional Office (PRO) kapag hindi malinaw ang ruta.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 1.</b> Return or denial: two different roads, each with its own clock.</figcaption>",
+   "<figcaption><b>Figure 1.</b> Return o denial: dalawang magkaibang daan, bawat isa may sariling takdang panahon.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Validation error</b>A problem your own system or the portal flags before acceptance.</div><div class=\"tc-card\"><b>Returned claim (RTH)</b>A claim sent back for correction or completion.</div><div class=\"tc-card\"><b>Denial</b>An adjudicated decision not to pay.</div><div class=\"tc-card\"><b>Motion for reconsideration</b>A formal request to review a denial, signed by an authorized person.</div><div class=\"tc-card\"><b>Chronology</b>The case&rsquo;s timeline from service to resolution.</div><div class=\"tc-card\"><b>Remedy</b>The action the notice and issuance allow, with its own deadline.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Validation error</b>Problemang fina-flag ng sarili mong system o ng portal bago tanggapin.</div><div class=\"tc-card\"><b>Returned claim (RTH)</b>Claim na ibinalik para itama o kumpletuhin.</div><div class=\"tc-card\"><b>Denial</b>Desisyon pagkatapos ng adjudication na hindi magbayad.</div><div class=\"tc-card\"><b>Motion for reconsideration</b>Pormal na request na i-review ang denial, pinirmahan ng awtorisadong tao.</div><div class=\"tc-card\"><b>Chronology</b>Ang timeline ng case mula service hanggang resolution.</div><div class=\"tc-card\"><b>Remedy</b>Ang aksyong pinapayagan ng notice at issuance, na may sariling deadline.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: A return and a denial on the same morning</h2>",
+   "<h2>Case: Isang return at isang denial sa parehong umaga</h2>"
+  ],
+  [
+   "<p>Two notices arrive on Monday. SIM-07A is returned: the agreement form for one session is incomplete. The verified response deadline is in twelve days. SIM-07B is denied as a &ldquo;duplicate claim.&rdquo; In the vendor screen, SIM-07B appears twice: one entry shows &ldquo;received,&rdquo; the other &ldquo;draft.&rdquo; The treatment records show two sessions on consecutive days.</p>",
+   "<p>Dalawang notice ang dumating sa Lunes. Returned ang SIM-07A: hindi kumpleto ang agreement form para sa isang session. Labindalawang araw na lang bago ang verified response deadline. Denied ang SIM-07B bilang &ldquo;duplicate claim.&rdquo; Sa vendor screen, dalawang beses lumilitaw ang SIM-07B: &ldquo;received&rdquo; ang isang entry, &ldquo;draft&rdquo; ang isa. Dalawang session sa magkasunod na araw ang nasa treatment records.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What are the two different routes, and their clocks?</li>",
+   "<li>Ano ang dalawang magkaibang ruta, at ang takdang panahon ng bawat isa?</li>"
+  ],
+  [
+   "<li>How do you decide whether SIM-07B is really a duplicate?</li>",
+   "<li>Paano mo malalaman kung talagang duplicate ang SIM-07B?</li>"
+  ],
+  [
+   "<li>What do you never do to the original notice or record?</li>",
+   "<li>Ano ang hindi mo kailanman gagawin sa orihinal na notice o record?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Validation, return, denial, or payment?</h2>",
+   "<h2>Validation, return, denial, o payment?</h2>"
+  ],
+  [
+   "<th>Event</th>",
+   "<th>Pangyayari</th>"
+  ],
+  [
+   "<th>What it means</th>",
+   "<th>Ano ang ibig sabihin nito</th>"
+  ],
+  [
+   "<th>First owner</th>",
+   "<th>Unang may hawak</th>"
+  ],
+  [
+   "<th>Clock to verify</th>",
+   "<th>Takdang panahong ibe-verify</th>"
+  ],
+  [
+   "<td>Local validation error</td>",
+   "<td>Local validation error</td>"
+  ],
+  [
+   "<td>The claim failed a check before acceptance</td>",
+   "<td>Bumagsak sa check ang claim bago tanggapin</td>"
+  ],
+  [
+   "<td>Claims officer</td>",
+   "<td>Claims officer</td>"
+  ],
+  [
+   "<td>Your filing deadline</td>",
+   "<td>Ang filing deadline mo</td>"
+  ],
+  [
+   "<td>Returned claim</td>",
+   "<td>Ibinalik na claim</td>"
+  ],
+  [
+   "<td>A deficiency to fix and refile through the linked process</td>",
+   "<td>Deficiency na dapat itama at i-refile sa naka-link na proseso</td>"
+  ],
+  [
+   "<td>Source owner of the deficiency</td>",
+   "<td>May hawak ng source ng deficiency</td>"
+  ],
+  [
+   "<td>The response period on the notice</td>",
+   "<td>Ang response period sa notice</td>"
+  ],
+  [
+   "<td>Denial</td>",
+   "<td>Denial</td>"
+  ],
+  [
+   "<td>An adjudicated decision not to pay</td>",
+   "<td>Desisyon pagkatapos ng adjudication na hindi magbayad</td>"
+  ],
+  [
+   "<td>Authorized reviewer</td>",
+   "<td>Awtorisadong reviewer</td>"
+  ],
+  [
+   "<td>The remedy&rsquo;s period under the issuance</td>",
+   "<td>Ang period ng remedy sa ilalim ng issuance</td>"
+  ],
+  [
+   "<td>Payment dispute</td>",
+   "<td>Payment dispute</td>"
+  ],
+  [
+   "<td>Paid, but not the expected amount</td>",
+   "<td>Bayad na, pero hindi ang inaasahang halaga</td>"
+  ],
+  [
+   "<td>Claims and finance together</td>",
+   "<td>Claims at finance nang magkasama</td>"
+  ],
+  [
+   "<td>The applicable remedy, if any</td>",
+   "<td>Ang applicable remedy, kung mayroon</td>"
+  ],
+  [
+   "<p>Do not reuse the ordinary filing clock for a denial. Each remedy has its own period, which you confirm against the notice and the applicable issuance.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> Returned claims are also a quality signal: twelve returns for the same missing signature mean a step in your process lets them out.</p>",
+   "<p>Huwag gamitin ulit ang ordinaryong filing period para sa denial. Bawat remedy ay may sariling period, na kinukumpirma mo laban sa notice at applicable issuance.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> Senyales din ng kalidad ang returned claims: labindalawang return para sa parehong kulang na pirma ay nangangahulugang may hakbang sa proseso mo na nagpapalusot sa mga ito.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Build the case chronology</h2>",
+   "<h2>Buuin ang case chronology</h2>"
+  ],
+  [
+   "<p>Every exception gets one chronology. It is the document that lets a reviewer, an auditor, or your successor understand the case in five minutes.</p>",
+   "<p>Bawat exception ay may isang chronology. Ito ang dokumentong nagbibigay-daan sa reviewer, auditor, o papalit sa iyo na maunawaan ang case sa loob ng limang minuto.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> Build the case chronology. One chronology per case, from service to resolution; the original record and notice are never overwritten.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Buuin ang case chronology. Isang chronology bawat case, mula service hanggang resolution; hindi kailanman sinusulatan sa ibabaw ang orihinal na record at notice.</figcaption>"
+  ],
+  [
+   "<p>Record service dates, the initial submission and its receipt reference, the notice and when it was received, the owner and the verified deadline, each correction and approval, the refiling proof, and the next follow-up. Preserve the original record and notice; corrections are added with an audit trail, never written over.</p>",
+   "<p>Itala ang service dates, unang submission at receipt reference nito, notice at kung kailan ito natanggap, may hawak at verified deadline, bawat correction at approval, refiling proof, at susunod na follow-up. Panatilihin ang orihinal na record at notice; idinadagdag ang corrections na may audit trail, hindi kailanman isinusulat sa ibabaw.</p>"
+  ],
+  [
+   "<p>A useful message to the PRO is short: the authorized claim reference, the dates, the notice reason, the facts, one precise question, and a secure return channel. Include only the identifiers the question needs.</p>",
+   "<p>Maikli ang kapaki-pakinabang na mensahe sa PRO: ang awtorisadong claim reference, mga petsa, dahilan sa notice, facts, isang eksaktong tanong, at secure return channel. Isama lang ang identifiers na kailangan ng tanong.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Is it really a duplicate?</h2>",
+   "<h2>Duplicate nga ba talaga?</h2>"
+  ],
+  [
+   "<p>A duplicate denial can mean two different things. Either the same session was sent twice, often after a timeout (Module 6), or two distinct sessions were mistaken for one. The treatment records and the claim references decide which.</p>",
+   "<p>Dalawang magkaibang bagay ang puwedeng ibig sabihin ng duplicate denial. Maaaring dalawang beses naipadala ang parehong session, madalas pagkatapos ng timeout (Module 6), o napagkamalang iisa ang dalawang magkaibang session. Treatment records at claim references ang nagtatakda kung alin.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 4 &middot; Investigating a duplicate denial</p>",
+   "<p class=\"tc-viz-title\">Figure 4 &middot; Pag-iimbestiga ng duplicate denial</p>"
+  ],
+  [
+   "<li><b>1. Match</b>The claim reference in the notice to the received record.</li>",
+   "<li><b>1. Itugma</b>Ang claim reference sa notice sa received record.</li>"
+  ],
+  [
+   "<li><b>2. Compare</b>Treatment records for each session date.</li>",
+   "<li><b>2. Ikumpara</b>Ang treatment records para sa bawat session date.</li>"
+  ],
+  [
+   "<li><b>3. Same session</b>Refer for authorized disposition; do not refile.</li>",
+   "<li><b>3. Parehong session</b>Ipasa para sa awtorisadong disposition; huwag i-refile.</li>"
+  ],
+  [
+   "<li><b>4. Distinct sessions</b>Assemble the chronology and evidence for the authorized reviewer, who decides on reconsideration or appeal.</li>",
+   "<li><b>4. Magkaibang session</b>Tipunin ang chronology at ebidensya para sa awtorisadong reviewer, na magpapasya sa reconsideration o appeal.</li>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>The same reason every week</h3>",
+   "<h3>Parehong dahilan bawat linggo</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>Returns for &ldquo;incomplete agreement form&rdquo; keep coming.</dd>",
+   "<dd>Patuloy ang returns dahil sa &ldquo;incomplete agreement form.&rdquo;</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>A process defect at the bedside or intake.</dd>",
+   "<dd>Depekto sa proseso sa bedside o intake.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Trace where the form is completed, fix that step, and measure returns for a month.</dd>",
+   "<dd>Alamin kung saan kinukumpleto ang form, ayusin ang hakbang na iyon, at sukatin ang returns sa loob ng isang buwan.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>Returns are a quality signal.</dd>",
+   "<dd>Senyales ng kalidad ang returns.</dd>"
+  ],
+  [
+   "<h3>&ldquo;Not eligible&rdquo;</h3>",
+   "<h3>&ldquo;Hindi eligible&rdquo;</h3>"
+  ],
+  [
+   "<dd>A denial says a member was not eligible on the service date.</dd>",
+   "<dd>Sinasabi ng denial na hindi eligible ang member sa service date.</dd>"
+  ],
+  [
+   "<dd>Possibly wrong, possibly right.</dd>",
+   "<dd>Posibleng mali, posibleng tama.</dd>"
+  ],
+  [
+   "<dd>Retrieve the eligibility result for that date and the PhilHealth Dialysis Database (PDD) record, build the chronology, and ask the authorized reviewer about the remedy.</dd>",
+   "<dd>Kunin ang eligibility result para sa petsang iyon at ang PhilHealth Dialysis Database (PDD) record, buuin ang chronology, at itanong sa awtorisadong reviewer ang remedy.</dd>"
+  ],
+  [
+   "<dd>Evidence decides; feelings do not.</dd>",
+   "<dd>Ebidensya ang nagpapasya; hindi damdamin.</dd>"
+  ],
+  [
+   "<h3>The notice nobody opened</h3>",
+   "<h3>Ang notice na walang nagbukas</h3>"
+  ],
+  [
+   "<dd>A notice sat unopened in an email folder for two weeks.</dd>",
+   "<dd>Dalawang linggong hindi nabuksan ang notice sa email folder.</dd>"
+  ],
+  [
+   "<dd>A lost clock.</dd>",
+   "<dd>Takdang panahong hindi nabantayan.</dd>"
+  ],
+  [
+   "<dd>Open it, verify the remaining time, escalate if short, and set up a shared notice inbox with an owner.</dd>",
+   "<dd>Buksan ito, i-verify ang natitirang oras, i-escalate kung kaunti na, at mag-set up ng shared notice inbox na may may hawak.</dd>"
+  ],
+  [
+   "<dd>A notice is received when it arrives, not when it is read.</dd>",
+   "<dd>Natanggap ang notice nang dumating ito, hindi nang mabasa.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Record the date and time each notice is received.</li><li>Keep originals untouched; add corrections with an audit trail.</li><li>One precise question per message to the PRO.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Itala ang petsa at oras ng pagtanggap ng bawat notice.</li><li>Huwag galawin ang originals; idagdag ang corrections na may audit trail.</li><li>Isang eksaktong tanong bawat mensahe sa PRO.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: A return and a denial on the same morning</h2>",
+   "<h2>Balik sa case: Isang return at isang denial sa parehong umaga</h2>"
+  ],
+  [
+   "<p><strong>Two routes.</strong> SIM-07A is a return: verify the notice receipt and the response deadline, send the incomplete agreement form to its documentation owner, review the corrected evidence, and refile through the linked process with an internal target several working days before the deadline. SIM-07B is a denial: capture the reason and receipt, then investigate before any action.</p>",
+   "<p><strong>Dalawang ruta.</strong> Return ang SIM-07A: i-verify ang pagtanggap ng notice at response deadline, ipadala ang incomplete agreement form sa may hawak ng documentation nito, i-review ang corrected evidence, at i-refile sa naka-link na proseso na may internal target ilang working days bago ang deadline. Denial ang SIM-07B: itala ang dahilan at pagtanggap, pagkatapos ay imbestigahan bago ang anumang aksyon.</p>"
+  ],
+  [
+   "<p><strong>Duplicate or distinct.</strong> Match the claim reference in the notice to the &ldquo;received&rdquo; entry. If the treatment records show two separate sessions on consecutive days, the denial may be wrong: build the chronology and evidence for the authorized reviewer, who decides whether reconsideration or appeal applies. If it is truly the same session, refer it for authorized disposition. Leave the &ldquo;draft&rdquo; entry alone.</p>",
+   "<p><strong>Duplicate o magkaiba.</strong> Itugma ang claim reference sa notice sa &ldquo;received&rdquo; entry. Kung dalawang magkahiwalay na session sa magkasunod na araw ang nasa treatment records, maaaring mali ang denial: buuin ang chronology at ebidensya para sa awtorisadong reviewer, na magpapasya kung applicable ang reconsideration o appeal. Kung talagang parehong session ito, ipasa para sa awtorisadong disposition. Huwag galawin ang &ldquo;draft&rdquo; entry.</p>"
+  ],
+  [
+   "<p><strong>Never overwrite.</strong> Keep the original notice and record exactly as received.</p>",
+   "<p><strong>Huwag kailanman mag-overwrite.</strong> Panatilihin ang orihinal na notice at record nang eksaktong gaya ng pagkakatanggap.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Interactive case &middot; fictional</div>",
+   "<div class=\"section-tag\">Interactive case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Interactive case: Two notices, one Monday</h2>",
+   "<h2>Interactive case: Dalawang notice, isang Lunes</h2>"
+  ],
+  [
+   "<p>Work through a shift one decision at a time. The panel at the top changes with what you choose. After each choice you see why it is, or is not, the best move; after a weaker one you can try again or carry on and see where it leads. Your first choice at each step is scored. The score stays on this device and nothing is sent anywhere. In real practice, your unit&rsquo;s protocol and the people responsible for each decision come first.</p>",
+   "<p>Daanan ang isang shift, isang desisyon bawat hakbang. Nagbabago ang panel sa itaas ayon sa pinili mo. Pagkatapos ng bawat pagpili, makikita mo kung bakit ito ang pinakamabuting gawin o hindi; pagkatapos ng mas mahinang pagpili, puwede kang sumubok ulit o magpatuloy at tingnan kung saan ito hahantong. May score ang una mong pagpili sa bawat hakbang. Nananatili ang score sa device na ito at walang ipinapadala saanman. Sa aktwal na trabaho, nauuna ang protocol ng unit mo at ang mga taong responsable sa bawat desisyon.</p>"
+  ],
+  [
+   "<p style=\"padding:14px\">This interactive case needs JavaScript. The opening case and case review in this module cover the same ground.</p>",
+   "<p style=\"padding:14px\">Kailangan ng JavaScript ang interactive case na ito. Pareho ang sakop ng opening case at case review sa module na ito.</p>"
+  ]
+ ]
+}

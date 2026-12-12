@@ -1,0 +1,561 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">How the machine regulates, warms, and degasses incoming water, how temperature is verified, and how to troubleshoot these stages.</p>",
+   "<p class=\"hero-sub\">Paano nire-regulate, pinapainit, at dini-degas ng machine ang papasok na tubig, paano vine-verify ang temperature, at paano i-troubleshoot ang mga yugtong ito.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Trace water from the inlet through pressure regulation, heat exchange, heating, and degassing.</li>",
+   "<li>Sundan ang tubig mula sa inlet, sa pressure regulation, heat exchange, heating, at degassing.</li>"
+  ],
+  [
+   "<li>Explain how temperature is controlled and independently protected.</li>",
+   "<li>Ipaliwanag kung paano kinokontrol ang temperature at pinoprotektahan nang hiwalay.</li>"
+  ],
+  [
+   "<li>Verify dialysate temperature against a reference instrument.</li>",
+   "<li>I-verify ang dialysate temperature gamit ang reference instrument.</li>"
+  ],
+  [
+   "<li>Troubleshoot inlet, heating, and degassing faults.</li>",
+   "<li>I-troubleshoot ang inlet, heating, at degassing faults.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Think of preparing water for a baby&rsquo;s bath. You open the tap to a steady flow, warm the water to body temperature, and let it settle before the baby goes in. Before the machine can mix dialysate, it does the same: it steadies the water pressure, warms the water to body temperature, and pulls out the dissolved air. These steps are unglamorous, and they cause a large share of everyday alarms. A machine that warms slowly, or that shows bubbles in its lines, is telling you about scale, a weak pump, or the water supply.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Isipin ang paghahanda ng tubig na pampaligo ng sanggol. Binubuksan mo ang gripo para tuloy-tuloy ang daloy, pinapainit ang tubig hanggang body temperature, at pinapahupa ito bago ilagay ang sanggol. Bago makapaghalo ng dialysate ang machine, ganoon din ang ginagawa nito: pinapatatag ang water pressure, pinapainit ang tubig hanggang body temperature, at inaalis ang dissolved air. Hindi kapansin-pansin ang mga hakbang na ito, at malaking bahagi ng pang-araw-araw na alarms ang nagmumula rito. Ang machine na mabagal uminit, o may bubbles sa lines nito, ay nagsasabi sa iyo tungkol sa scale, mahinang pump, o water supply.</div>"
+  ],
+  [
+   "<p>The picture has a limit. At a bath, you test the water with your elbow and adjust as you go. The machine cannot feel. It trusts a temperature sensor, and it needs a second, independent sensor to catch the first one when it drifts. Your reference thermometer is the elbow the machine does not have.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Sa paliligo, tinitingnan mo ang init ng tubig gamit ang siko mo at nag-a-adjust habang nagpapatuloy. Walang pandama ang machine. Umaasa ito sa temperature sensor, at kailangan nito ng pangalawang independent sensor para mahuli ang una kapag lumihis ito. Ang reference thermometer mo ang sikong wala sa machine.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Water preparation inside the machine</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Paghahanda ng tubig sa loob ng machine</p>"
+  ],
+  [
+   "<li><b>Inlet</b>Treated water enters through a filter and a pressure regulator.</li>",
+   "<li><b>Inlet</b>Pumapasok ang treated water sa filter at pressure regulator.</li>"
+  ],
+  [
+   "<li><b>Heat exchanger</b>Outgoing used dialysate gives its warmth to the incoming water.</li>",
+   "<li><b>Heat exchanger</b>Ibinibigay ng palabas na gamit nang dialysate ang init nito sa papasok na tubig.</li>"
+  ],
+  [
+   "<li><b>Heater</b>Raises the water to the set temperature.</li>",
+   "<li><b>Heater</b>Pinapataas ang temperatura ng tubig hanggang sa nakatakdang temperature.</li>"
+  ],
+  [
+   "<li><b>Degassing</b>A pump lowers the pressure so that dissolved air comes out and is vented.</li>",
+   "<li><b>Degassing</b>Pinabababa ng pump ang pressure para lumabas ang dissolved air at mailabas sa vent.</li>"
+  ],
+  [
+   "<li><b>Ready for mixing</b>Warm, bubble-free water goes on to the concentrate pumps.</li>",
+   "<li><b>Handa para sa paghahalo</b>Tumutuloy sa concentrate pumps ang mainit at walang bubble na tubig.</li>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Pressure regulator</b>A valve that keeps inlet pressure steady.</div><div class=\"tc-card\"><b>Heat exchanger</b>A device that passes heat from outgoing fluid to incoming water without mixing them.</div><div class=\"tc-card\"><b>Degassing</b>Removing dissolved air.</div><div class=\"tc-card\"><b>Control sensor</b>The sensor the machine uses to regulate.</div><div class=\"tc-card\"><b>Protective sensor</b>An independent sensor that triggers an alarm and a safe state.</div><div class=\"tc-card\"><b>Reference thermometer</b>A calibrated thermometer used to check the machine.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Pressure regulator</b>Valve na nagpapanatiling steady ng inlet pressure.</div><div class=\"tc-card\"><b>Heat exchanger</b>Device na naglilipat ng init mula sa palabas na fluid papunta sa papasok na tubig nang hindi pinaghahalo ang mga ito.</div><div class=\"tc-card\"><b>Degassing</b>Pag-alis ng dissolved air.</div><div class=\"tc-card\"><b>Control sensor</b>Sensor na ginagamit ng machine para mag-regulate.</div><div class=\"tc-card\"><b>Protective sensor</b>Independent sensor na nagti-trigger ng alarm at safe state.</div><div class=\"tc-card\"><b>Reference thermometer</b>Calibrated thermometer na ginagamit pang-check ng machine.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: Slow to warm on cold mornings</h2>",
+   "<h2>Case: Mabagal uminit sa malamig na umaga</h2>"
+  ],
+  [
+   "<p>It is a cool week in January. At the five-thirty start, machine 4 takes twenty minutes longer than its neighbors to pass its start-up checks. Twice this week it has alarmed for low temperature in the first hour of treatment. The charge nurse, Ms. Teresita Ramos, asks the biomedical technician, Mr. Noel Mendoza, to look at it.</p>",
+   "<p>Malamig ang linggong ito ng Enero. Sa simula nang alas-singko y medya, mas matagal nang dalawampung minuto ang machine 4 kaysa sa mga katabi nito bago pumasa sa start-up checks. Dalawang beses ngayong linggo itong nag-alarm para sa low temperature sa unang oras ng treatment. Hiniling ng charge nurse na si Ms. Teresita Ramos sa biomedical technician na si Mr. Noel Mendoza na tingnan ito.</p>"
+  ],
+  [
+   "<p>Mr. Mendoza pulls the records. Machine 4 was last descaled three months ago. The other machines are descaled monthly. The water room also reports that the feed water is several degrees colder than last month.</p>",
+   "<p>Kinuha ni Mr. Mendoza ang records. Tatlong buwan na mula nang huling ma-descale ang Machine 4. Buwan-buwan ang descaling ng ibang machines. Ini-report din ng water room na mas malamig nang ilang degrees ang feed water kaysa noong nakaraang buwan.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>Name two things that would make this machine slower to warm than its neighbors.</li>",
+   "<li>Magbigay ng dalawang bagay na magpapabagal sa pag-init ng machine na ito kumpara sa mga katabi nito.</li>"
+  ],
+  [
+   "<li>Which do you check first, and how?</li>",
+   "<li>Alin ang una mong iche-check, at paano?</li>"
+  ],
+  [
+   "<li>What do you verify before returning it to use?</li>",
+   "<li>Ano ang vine-verify mo bago ito ibalik sa paggamit?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>The water inlet</h2>",
+   "<h2>Ang water inlet</h2>"
+  ],
+  [
+   "<p>The machine expects water within a stated pressure and temperature range. You will find the figures in the instructions for use. Outside that range, the machine alarms or cannot keep up.</p>",
+   "<p>Inaasahan ng machine ang tubig na nasa itinakdang pressure at temperature range. Makikita mo ang mga value sa instructions for use. Sa labas ng range na iyon, nag-a-alarm ang machine o hindi nito kayang makasabay.</p>"
+  ],
+  [
+   "<th>Part</th>",
+   "<th>Part</th>"
+  ],
+  [
+   "<th>Job</th>",
+   "<th>Gawain</th>"
+  ],
+  [
+   "<th>What goes wrong</th>",
+   "<th>Ano ang nagkakaproblema</th>"
+  ],
+  [
+   "<td>Inlet hose and connector</td>",
+   "<td>Inlet hose at connector</td>"
+  ],
+  [
+   "<td>Brings water from the wall outlet</td>",
+   "<td>Nagdadala ng tubig mula sa wall outlet</td>"
+  ],
+  [
+   "<td>Kinks; biofilm in old hoses; leaks at the connector</td>",
+   "<td>Mga tupi; biofilm sa lumang hoses; tagas sa connector</td>"
+  ],
+  [
+   "<td>Inlet filter or strainer</td>",
+   "<td>Inlet filter o strainer</td>"
+  ],
+  [
+   "<td>Stops particles</td>",
+   "<td>Humaharang sa particles</td>"
+  ],
+  [
+   "<td>Plugs gradually; low-water alarms at peak demand</td>",
+   "<td>Unti-unting bumabara; low-water alarms sa oras ng pinakamataas na demand</td>"
+  ],
+  [
+   "<td>Inlet valve</td>",
+   "<td>Inlet valve</td>"
+  ],
+  [
+   "<td>Admits water when the machine calls for it</td>",
+   "<td>Nagpapapasok ng tubig kapag hinihingi ito ng machine</td>"
+  ],
+  [
+   "<td>Sticks; leaks through when closed</td>",
+   "<td>Naiipit; tumatagas kahit sarado</td>"
+  ],
+  [
+   "<td>Pressure regulator</td>",
+   "<td>Pressure regulator</td>"
+  ],
+  [
+   "<td>Holds a steady pressure for the hydraulics</td>",
+   "<td>Nagpapanatili ng steady pressure para sa hydraulics</td>"
+  ],
+  [
+   "<td>Drifts; the diaphragm wears; unstable flow downstream</td>",
+   "<td>Lumilihis; napupudpod ang diaphragm; hindi stable ang flow sa kasunod na bahagi</td>"
+  ],
+  [
+   "<td>Heat exchanger</td>",
+   "<td>Heat exchanger</td>"
+  ],
+  [
+   "<td>Pre-warms incoming water with heat from used dialysate</td>",
+   "<td>Paunang pinapainit ang papasok na tubig gamit ang init mula sa gamit nang dialysate</td>"
+  ],
+  [
+   "<td>Scale lowers efficiency; an internal leak would cross-connect fresh and used fluid</td>",
+   "<td>Pinapababa ng scale ang efficiency; magkokonekta sa fresh at gamit nang fluid ang internal leak</td>"
+  ],
+  [
+   "<p>When several machines alarm for low water at the same moment, the cause is in the supply they share. When only one does, look at its own hose, filter, and regulator. That one question, one machine or several, saves hours.</p>",
+   "<p>Kapag sabay-sabay nag-low water alarm ang ilang machines, nasa supply na pinagsasaluhan nila ang sanhi. Kapag isa lang, tingnan ang sarili nitong hose, filter, at regulator. Ang isang tanong na iyon, isang machine o marami, ay nakakatipid ng ilang oras.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Preparing the water: heating and degassing</h2>",
+   "<h2>Paghahanda ng tubig: heating at degassing</h2>"
+  ],
+  [
+   "<p>Water enters the machine cold and at a pressure that rises and falls with the plant. A regulator steadies the pressure, and a heater brings the water to roughly 35 to 37 degrees Celsius. Temperature matters to the patient in both directions. Dialysate that is too hot damages red blood cells. Dialysate that is too cold makes the patient shiver. For this reason machines measure temperature with more than one sensor, and they stop dialysate from reaching the dialyzer if it leaves the allowed range, with protection required before it exceeds about 41 degrees Celsius.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>",
+   "<p>Malamig ang tubig na pumapasok sa machine at pabago-bago ang pressure nito kasabay ng plant. Pinapatatag ng regulator ang pressure, at dinadala ng heater ang tubig sa humigit-kumulang 35 hanggang 37 degrees Celsius. Mahalaga sa pasyente ang temperature sa parehong direksyon. Nakakasira ng red blood cells ang sobrang init na dialysate. Nanginginig ang pasyente kapag sobrang lamig ng dialysate. Kaya higit sa isang sensor ang ginagamit ng machines para sukatin ang temperature, at pinipigilan nitong umabot sa dialyzer ang dialysate kapag lumabas sa allowed range, na kailangang may protection bago ito lumampas sa humigit-kumulang 41 degrees Celsius.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> From inlet to degassed warm water. Schematic of water inlet, heating, and degassing in a dialysis machine.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Mula sa inlet hanggang sa mainit na tubig na na-degas. Schematic ng water inlet, heating, at degassing sa dialysis machine.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 4.</b> Why bubbles matter. Three effects of air bubbles in dialysate.</figcaption>",
+   "<figcaption><b>Figure 4.</b> Bakit mahalaga ang bubbles. Tatlong epekto ng air bubbles sa dialysate.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 5.</b> A scaled heater. Clean heater element beside a scaled one.</figcaption>",
+   "<figcaption><b>Figure 5.</b> Heater na may scale. Malinis na heater element katabi ng may scale.</figcaption>"
+  ],
+  [
+   "<p>Cold water also holds dissolved air. You have seen this at home: bubbles form on the inside of a pot long before the water boils. In the machine, those bubbles collect on conductivity sensors and give false readings. They disturb the balancing system, and they cover part of the dialyzer membrane. The degassing stage holds the water under low pressure so that the air comes out of solution and is vented before the concentrates are added.</p>",
+   "<p>May dissolved air din ang malamig na tubig. Nakita mo na ito sa bahay: may bubbles na nabubuo sa loob ng kaldero bago pa kumulo ang tubig. Sa machine, naiipon ang mga bubble na iyon sa conductivity sensors at nagbibigay ng maling readings. Ginugulo nito ang balancing system, at tinatakpan ang bahagi ng dialyzer membrane. Pinapanatili ng degassing stage ang tubig sa low pressure para lumabas sa solution ang hangin at mailabas sa vent bago idagdag ang concentrates.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 6 &middot; When heating or degassing goes wrong</p>",
+   "<p class=\"tc-viz-title\">Figure 6 &middot; Kapag nagkaproblema sa heating o degassing</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Heater scaled or failing</b>Slow warm-up and temperature alarms.</div><div class=\"tc-card\"><b>Temperature sensor drifted</b>The displayed temperature differs from a reference thermometer.</div><div class=\"tc-card\"><b>Degassing pump weak or leaking</b>Bubbles in the dialysate lines, unstable conductivity, and fluid balance errors.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Heater na may scale o pumapalya</b>Mabagal na warm-up at temperature alarms.</div><div class=\"tc-card\"><b>Lumihis na temperature sensor</b>Iba ang ipinapakitang temperature sa reference thermometer.</div><div class=\"tc-card\"><b>Mahina o tumatagas na degassing pump</b>Bubbles sa dialysate lines, hindi stable na conductivity, at fluid balance errors.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Verifying dialysate temperature</h2>",
+   "<h2>Pag-verify ng dialysate temperature</h2>"
+  ],
+  [
+   "<p>The machine&rsquo;s display shows what its own sensor believes. Verification asks a calibrated instrument the same question, under conditions where the answer can be trusted.</p>",
+   "<p>Ipinapakita ng display ng machine kung ano ang pinaniniwalaan ng sarili nitong sensor. Sa verification, itinatanong sa calibrated instrument ang parehong tanong, sa mga kondisyong mapagkakatiwalaan ang sagot.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 7 &middot; A temperature verification</p>",
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Isang temperature verification</p>"
+  ],
+  [
+   "<li><b>Reference</b>A calibrated thermometer with a valid certificate.</li>",
+   "<li><b>Reference</b>Calibrated thermometer na may valid certificate.</li>"
+  ],
+  [
+   "<li><b>Steady state</b>The machine in dialysis mode, with stable flow and temperature.</li>",
+   "<li><b>Steady state</b>Nasa dialysis mode ang machine, na may stable na flow at temperature.</li>"
+  ],
+  [
+   "<li><b>Sample point</b>As the manual specifies, usually at the dialyzer connectors with a test adapter.</li>",
+   "<li><b>Sample point</b>Ayon sa manual, karaniwan sa dialyzer connectors gamit ang test adapter.</li>"
+  ],
+  [
+   "<li><b>Wait</b>Until the reference reading stops changing.</li>",
+   "<li><b>Maghintay</b>Hanggang huminto sa pagbabago ang reference reading.</li>"
+  ],
+  [
+   "<li><b>Compare</b>The reference against the display, at one or more set temperatures as the manual states.</li>",
+   "<li><b>Ikumpara</b>Ang reference sa display, sa isa o higit pang set temperatures ayon sa manual.</li>"
+  ],
+  [
+   "<li><b>Decide</b>Within tolerance, record. Outside, adjust by the manual, then repeat.</li>",
+   "<li><b>Magpasya</b>Kung pasok sa tolerance, itala. Kung labas, i-adjust ayon sa manual, saka ulitin.</li>"
+  ],
+  [
+   "<th>Finding</th>",
+   "<th>Natuklasan</th>"
+  ],
+  [
+   "<th>Likely meaning</th>",
+   "<th>Malamang na kahulugan</th>"
+  ],
+  [
+   "<td>Display and reference agree</td>",
+   "<td>Magkatugma ang display at reference</td>"
+  ],
+  [
+   "<td>The control sensor is accurate</td>",
+   "<td>Accurate ang control sensor</td>"
+  ],
+  [
+   "<td>Display reads higher than the reference</td>",
+   "<td>Mas mataas ang basa ng display kaysa sa reference</td>"
+  ],
+  [
+   "<td>Dialysate is cooler than shown; patients may feel cold</td>",
+   "<td>Mas malamig ang dialysate kaysa sa ipinapakita; puwedeng lamigin ang mga pasyente</td>"
+  ],
+  [
+   "<td>Display reads lower than the reference</td>",
+   "<td>Mas mababa ang basa ng display kaysa sa reference</td>"
+  ],
+  [
+   "<td>Dialysate is warmer than shown; check the protective sensor urgently</td>",
+   "<td>Mas mainit ang dialysate kaysa sa ipinapakita; i-check agad ang protective sensor</td>"
+  ],
+  [
+   "<td>Control and protective sensors disagree with each other</td>",
+   "<td>Hindi magkatugma ang control at protective sensors</td>"
+  ],
+  [
+   "<td>One has drifted; the machine may alarm intermittently</td>",
+   "<td>Lumihis ang isa; puwedeng paminsan-minsang mag-alarm ang machine</td>"
+  ],
+  [
+   "<td>Reading swings up and down</td>",
+   "<td>Pataas-pababa ang reading</td>"
+  ],
+  [
+   "<td>Unstable flow, air, or failing heater control</td>",
+   "<td>Hindi stable na flow, hangin, o pumapalyang heater control</td>"
+  ],
+  [
+   "<p>Notice which direction is dangerous. A display that reads low hides dialysate that is too warm, and warm dialysate damages red blood cells. Next, prove the protection: by the manual&rsquo;s method, show that a temperature beyond the limit produces an alarm and bypass. Typical set temperatures are around 35 to 37 degrees Celsius, and the standard requires protection before dialysate exceeds about 41 degrees Celsius.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>",
+   "<p>Pansinin kung aling direksyon ang mapanganib. Itinatago ng display na mababa ang basa ang sobrang init na dialysate, at nakakasira ng red blood cells ang mainit na dialysate. Susunod, patunayan ang protection: gamit ang paraan sa manual, ipakita na ang temperature na lampas sa limit ay nagdudulot ng alarm at bypass. Karaniwang nasa 35 hanggang 37 degrees Celsius ang set temperatures, at hinihingi ng standard ang protection bago lumampas ang dialysate sa humigit-kumulang 41 degrees Celsius.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>Troubleshooting inlet, heating, and degassing</h2>",
+   "<h2>Pag-troubleshoot ng inlet, heating, at degassing</h2>"
+  ],
+  [
+   "<p>Work from the simple and the shared toward the specific and the expensive. Most of the &ldquo;check first&rdquo; column below needs no tools.</p>",
+   "<p>Magsimula sa simple at pinagsasaluhan, papunta sa partikular at mahal. Karamihan ng nasa column na &ldquo;unang i-check&rdquo; sa ibaba ay hindi nangangailangan ng tools.</p>"
+  ],
+  [
+   "<th>Symptom</th>",
+   "<th>Sintomas</th>"
+  ],
+  [
+   "<th>Check first</th>",
+   "<th>Unang i-check</th>"
+  ],
+  [
+   "<th>Then</th>",
+   "<th>Pagkatapos</th>"
+  ],
+  [
+   "<td>Low water or inlet pressure alarm</td>",
+   "<td>Low water o inlet pressure alarm</td>"
+  ],
+  [
+   "<td>Is it one machine or several? Is the hose kinked? Is the wall outlet fully open?</td>",
+   "<td>Isa bang machine o marami? May tupi ba ang hose? Lubusan bang bukas ang wall outlet?</td>"
+  ],
+  [
+   "<td>Inlet filter, inlet valve, pressure regulator</td>",
+   "<td>Inlet filter, inlet valve, at pressure regulator</td>"
+  ],
+  [
+   "<td>Slow to reach temperature</td>",
+   "<td>Mabagal maabot ang temperature</td>"
+  ],
+  [
+   "<td>Inlet water temperature; descaling history</td>",
+   "<td>Temperatura ng inlet water; descaling history</td>"
+  ],
+  [
+   "<td>Heater resistance, heat exchanger scale, power to the heater</td>",
+   "<td>Heater resistance, scale sa heat exchanger, power sa heater</td>"
+  ],
+  [
+   "<td>Low temperature alarms during treatment</td>",
+   "<td>Low temperature alarms habang may treatment</td>"
+  ],
+  [
+   "<td>Same as above; the dialysate flow setting</td>",
+   "<td>Gaya sa itaas; ang dialysate flow setting</td>"
+  ],
+  [
+   "<td>Sensor verification</td>",
+   "<td>Pag-verify ng sensor</td>"
+  ],
+  [
+   "<td>High temperature alarm</td>",
+   "<td>High temperature alarm</td>"
+  ],
+  [
+   "<td>Is flow reduced or stopped? A heater with no flow overheats quickly</td>",
+   "<td>Nabawasan o huminto ba ang flow? Mabilis mag-overheat ang heater na walang flow</td>"
+  ],
+  [
+   "<td>Heater control, sensors, thermal cut-out</td>",
+   "<td>Heater control, sensors, at thermal cut-out</td>"
+  ],
+  [
+   "<td>Patients feel cold, display normal</td>",
+   "<td>Nilalamig ang mga pasyente, normal ang display</td>"
+  ],
+  [
+   "<td>Verify with a reference thermometer</td>",
+   "<td>I-verify gamit ang reference thermometer</td>"
+  ],
+  [
+   "<td>Sensor calibration</td>",
+   "<td>Calibration ng sensor</td>"
+  ],
+  [
+   "<td>Bubbles in the dialysate lines; unstable conductivity</td>",
+   "<td>Bubbles sa dialysate lines; hindi stable na conductivity</td>"
+  ],
+  [
+   "<td>Inlet connections drawing air; water unusually cold</td>",
+   "<td>Humihigop ng hangin ang inlet connections; hindi karaniwang malamig ang tubig</td>"
+  ],
+  [
+   "<td>Degassing pump pressure, restrictor, vent</td>",
+   "<td>Pressure ng degassing pump, restrictor, vent</td>"
+  ],
+  [
+   "<td>Fluid balance errors with bubbles present</td>",
+   "<td>Fluid balance errors habang may bubbles</td>"
+  ],
+  [
+   "<td>Degassing</td>",
+   "<td>Degassing</td>"
+  ],
+  [
+   "<td>Fluid balance test after repair</td>",
+   "<td>Fluid balance test pagkatapos ng repair</td>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Scale is the common thread. It insulates heaters, coats sensors, blocks restrictors, and jams valves. Before you replace any part on a machine with repeated heating or degassing trouble, check its descaling history.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Scale ang karaniwang magkakaugnay na sanhi. Ini-insulate nito ang heaters, binabalutan ang sensors, binabarahan ang restrictors, at iniipit ang valves. Bago magpalit ng anumang part sa machine na paulit-ulit ang heating o degassing trouble, i-check ang descaling history nito.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>Dialysate feels cool</h3>",
+   "<h3>Malamig sa pakiramdam ang dialysate</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>Three patients on the same machine this week have asked the nurse for a blanket. The display shows a normal temperature.</dd>",
+   "<dd>Tatlong pasyente sa parehong machine ngayong linggo ang humingi ng kumot sa nurse. Normal na temperature ang ipinapakita ng display.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>The temperature sensor may have drifted, so the display is wrong.</dd>",
+   "<dd>Puwedeng lumihis ang temperature sensor, kaya mali ang display.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Take the machine out of service and verify the temperature with a reference thermometer, by the manual&rsquo;s method.</dd>",
+   "<dd>Alisin sa service ang machine at i-verify ang temperature gamit ang reference thermometer, ayon sa paraan sa manual.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>Patients are an independent sensor. When they and the display disagree, check the display.</dd>",
+   "<dd>Independent sensor ang mga pasyente. Kapag hindi tugma ang nararamdaman nila at ang display, i-check ang display.</dd>"
+  ],
+  [
+   "<h3>Slow to reach temperature</h3>",
+   "<h3>Mabagal maabot ang temperature</h3>"
+  ],
+  [
+   "<dd>During the rainy season, one machine takes far longer than the others to warm up at the six o&rsquo;clock start.</dd>",
+   "<dd>Sa tag-ulan, mas matagal nang husto ang isang machine kaysa sa iba na uminit sa simula nang alas-sais.</dd>"
+  ],
+  [
+   "<dd>The heater may be scaled or failing, or the incoming water may be colder than the design allows.</dd>",
+   "<dd>Puwedeng may scale o pumapalya ang heater, o mas malamig ang papasok na tubig kaysa sa pinapayagan ng design.</dd>"
+  ],
+  [
+   "<dd>Check the descaling history, run a descale by the manual if one is due, and measure heater performance as the manual describes.</dd>",
+   "<dd>I-check ang descaling history, magpatakbo ng descale ayon sa manual kung due na, at sukatin ang heater performance ayon sa inilalarawan ng manual.</dd>"
+  ],
+  [
+   "<dd>Scale works like insulation around the heater. It also flakes off into valves and sensors.</dd>",
+   "<dd>Parang insulation sa paligid ng heater ang scale. Natutuklap din ito papunta sa valves at sensors.</dd>"
+  ],
+  [
+   "<h3>Low water alarm on one station</h3>",
+   "<h3>Low water alarm sa isang station</h3>"
+  ],
+  [
+   "<dd>At shift start, only the machine at station 3 alarms for low water. The machines on either side of it are running normally.</dd>",
+   "<dd>Sa simula ng shift, machine sa station 3 lang ang nag-a-alarm para sa low water. Normal na tumatakbo ang machines sa magkabilang panig nito.</dd>"
+  ],
+  [
+   "<dd>The supply is adequate, because the neighbors are fine. Something particular to station 3 restricts flow: a kinked hose, a half-closed outlet valve, or a plugged inlet filter.</dd>",
+   "<dd>Sapat ang supply dahil maayos ang mga katabi. May partikular sa station 3 na humahadlang sa flow: nakatuping hose, kalahating saradong outlet valve, o baradong inlet filter.</dd>"
+  ],
+  [
+   "<dd>Check the hose and the wall valve, then the machine&rsquo;s inlet filter. Tell the water technician if the outlet itself is at fault.</dd>",
+   "<dd>I-check ang hose at wall valve, saka ang inlet filter ng machine. Sabihan ang water technician kung ang outlet mismo ang may sira.</dd>"
+  ],
+  [
+   "<dd>&ldquo;One machine or several?&rdquo; is the question that separates supply problems from machine problems.</dd>",
+   "<dd>&ldquo;Isang machine o marami?&rdquo; ang tanong na naghihiwalay sa supply problems at machine problems.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Check the descaling history before you replace any heating or degassing part.</li><li>Verify temperature with a reference thermometer, never by touch.</li><li>A display that reads lower than the true temperature is the dangerous direction, because the dialysate is hotter than it shows.</li><li>Look at the inlet hoses and filters at every visit.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>I-check ang descaling history bago magpalit ng anumang heating o degassing part.</li><li>I-verify ang temperature gamit ang reference thermometer, huwag kailanman sa paghipo.</li><li>Mapanganib ang display na mas mababa ang basa kaysa sa totoong temperature, dahil mas mainit ang dialysate kaysa sa ipinapakita nito.</li><li>Tingnan ang inlet hoses at filters sa bawat pagbisita.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: Slow to warm on cold mornings</h2>",
+   "<h2>Balik sa case: Mabagal uminit sa malamig na umaga</h2>"
+  ],
+  [
+   "<p><strong>Two things that would make it slower to warm.</strong> Three months without descaling, so its heater and heat exchanger are probably coated with scale. And colder feed water, which exposes that weakness: a clean heater copes, a scaled one falls behind.</p>",
+   "<p><strong>Dalawang bagay na magpapabagal sa pag-init nito.</strong> Tatlong buwan nang walang descaling, kaya malamang may balot na scale ang heater at heat exchanger nito. At mas malamig na feed water, na nagpapalabas sa kahinaang iyon: nakakasabay ang malinis na heater, nahuhuli ang may scale.</p>"
+  ],
+  [
+   "<p><strong>What to check first, and how.</strong> Start with the simple things. Confirm the descaling record, run a descale by the manual, and inspect the inlet filter. Then measure the heater by the manual, and verify temperature against a reference thermometer.</p>",
+   "<p><strong>Ano ang unang i-check, at paano.</strong> Magsimula sa mga simple. Kumpirmahin ang descaling record, magpatakbo ng descale ayon sa manual, at inspeksyunin ang inlet filter. Saka sukatin ang heater ayon sa manual, at i-verify ang temperature gamit ang reference thermometer.</p>"
+  ],
+  [
+   "<p><strong>What to verify before it returns to use.</strong> Record the as-found and as-left temperatures. Prove the high-temperature alarm. Run disinfection and confirm a negative residual test. Put the machine back on the monthly descaling schedule, and find out why it dropped off the schedule in the first place. Then tell Ms. Ramos what you found and what was done.</p>",
+   "<p><strong>Ano ang ive-verify bago ibalik sa paggamit.</strong> Itala ang as-found at as-left temperatures. Patunayan ang high-temperature alarm. Magpatakbo ng disinfection at kumpirmahing negative ang residual test. Ibalik ang machine sa monthly descaling schedule, at alamin kung bakit ito nawala sa schedule. Saka sabihin kay Ms. Ramos ang nakita mo at ang ginawa.</p>"
+  ]
+ ]
+}

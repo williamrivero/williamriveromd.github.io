@@ -1,0 +1,449 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">Total cell volume and its baseline, the integrity test, inspection, independent acceptance gates, and repeats without gaming.</p>",
+   "<p class=\"hero-sub\">Total cell volume at baseline nito, ang integrity test, inspection, magkakahiwalay na acceptance gates, at pag-uulit nang walang pandaraya.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Calculate retained total cell volume (TCV) against the dialyzer&rsquo;s own baseline, and hold when the baseline is missing or implausible.</li>",
+   "<li>Kalkulahin ang retained total cell volume (TCV) laban sa sariling baseline ng dialyzer, at i-hold kapag nawawala o hindi kapani-paniwala ang baseline.</li>"
+  ],
+  [
+   "<li>Explain what the integrity (pressure-hold) test detects, and why a passing volume cannot compensate for a failed integrity test.</li>",
+   "<li>Ipaliwanag kung ano ang natutukoy ng integrity (pressure-hold) test, at bakit hindi kayang tumbasan ng passing volume ang bagsak na integrity test.</li>"
+  ],
+  [
+   "<li>Inspect a processed dialyzer and name the findings that reject it.</li>",
+   "<li>I-inspect ang processed dialyzer at tukuyin ang findings na dahilan para i-reject ito.</li>"
+  ],
+  [
+   "<li>Apply every acceptance gate independently: identity, eligibility, uses left, inspection, volume, integrity, processing record.</li>",
+   "<li>Ilapat nang magkakahiwalay ang bawat acceptance gate: identity, eligibility, natitirang paggamit, inspection, volume, integrity, processing record.</li>"
+  ],
+  [
+   "<li>Repeat a test only as the validated procedure allows, keep every result, and escalate inconsistent results.</li>",
+   "<li>Ulitin lang ang test ayon sa pinapayagan ng validated procedure, panatilihin ang bawat result, at i-escalate ang hindi consistent na results.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Buying a used car, you check that the engine runs, that the brakes work, and that the papers are in order. A strong engine does not make up for brakes that fail. Every check must pass on its own.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Kapag bumibili ka ng used car, chine-check mong umaandar ang makina, gumagana ang preno, at maayos ang papeles. Hindi kayang tumbasan ng malakas na makina ang sirang preno. Dapat pumasa nang mag-isa ang bawat check.</div>"
+  ],
+  [
+   "<p>The picture has a limit. A buyer can choose to accept a small fault. A technician cannot trade one result against another, because each test looks at a different danger. The volume test asks whether enough fibers are open to deliver the dose. The integrity test asks whether any fiber is broken, which would let blood and dialysis fluid mix. A dialyzer with perfect volume and a broken fiber is a dangerous dialyzer.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Puwedeng piliin ng buyer na tanggapin ang maliit na sira. Hindi puwedeng ipagpalit ng technician ang isang result sa iba, dahil magkaibang panganib ang tinitingnan ng bawat test. Tinatanong ng volume test kung sapat ang bukas na fibers para maibigay ang dose. Tinatanong ng integrity test kung may sirang fiber, na magpapahintulot na maghalo ang dugo at dialysis fluid. Mapanganib ang dialyzer na perpekto ang volume pero may sirang fiber.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Total cell volume (TCV)</b>The volume of the blood compartment, measured to estimate how many fibers are open.</div><div class=\"tc-card\"><b>Baseline</b>The TCV measured on this dialyzer before its first use, under the program&rsquo;s method.</div><div class=\"tc-card\"><b>Retained TCV</b>Measured TCV as a percentage of baseline.</div><div class=\"tc-card\"><b>Integrity test</b>A pressure-hold test of the membrane: the blood side is pressurized and any leak shows as a fall in pressure.</div><div class=\"tc-card\"><b>Acceptance gate</b>A condition that must pass on its own before release.</div><div class=\"tc-card\"><b>Disposition</b>The recorded decision for a dialyzer: release, reprocess, or discard.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Total cell volume (TCV)</b>Volume ng blood compartment, na sinusukat para tantiyahin kung ilang fiber ang bukas.</div><div class=\"tc-card\"><b>Baseline</b>TCV na sinukat sa dialyzer na ito bago ang unang paggamit nito, ayon sa method ng program.</div><div class=\"tc-card\"><b>Retained TCV</b>Measured TCV bilang porsiyento ng baseline.</div><div class=\"tc-card\"><b>Integrity test</b>Pressure-hold test ng membrane: nilalagyan ng pressure ang blood side at anumang tagas ay nakikita bilang pagbaba ng pressure.</div><div class=\"tc-card\"><b>Acceptance gate</b>Kondisyong dapat pumasa nang mag-isa bago ang release.</div><div class=\"tc-card\"><b>Disposition</b>Naka-record na desisyon para sa dialyzer: release, reprocess, o discard.</div></div>"
+  ],
+  [
+   "<p>Your job is to measure honestly, apply every gate independently, and let one failure stop the dialyzer.</p>",
+   "<p>Trabaho mong magsukat nang tapat, ilapat ang bawat gate nang magkakahiwalay, at hayaang pigilan ng isang failure ang dialyzer.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: Seventy-nine and eighty</h2>",
+   "<h2>Case: Pitumpu't siyam at walumpu</h2>"
+  ],
+  [
+   "<p>It is 4:40 on a Friday afternoon at a unit in Davao. Ms. Grace Alcantara is finishing the day&rsquo;s run. The unit floor for retained TCV is 80%, from the Philippine Health Insurance Corporation (PhilHealth) quality circular and the program.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>",
+   "<p>4:40 ng Biyernes ng hapon sa isang unit sa Davao. Tinatapos ni Ms. Grace Alcantara ang run ng araw. Ang minimum ng unit para sa retained TCV ay 80%, mula sa quality circular ng Philippine Health Insurance Corporation (PhilHealth) at sa program.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>"
+  ],
+  [
+   "<p>Dialyzer RU-0731 has a baseline of 100 mL and a measured volume of 79 mL. Dialyzer RU-0732 has a baseline of 100 mL and a measured volume of 86 mL, but its pressure-hold test failed. Dialyzer RU-0733 shows a measured volume of 104 mL against a baseline of 98 mL. A colleague suggests running RU-0731 again &ldquo;until it passes,&rdquo; and says RU-0732 is &ldquo;fine, the volume is great.&rdquo;</p>",
+   "<p>May baseline na 100 mL at measured volume na 79 mL ang dialyzer RU-0731. May baseline na 100 mL at measured volume na 86 mL ang dialyzer RU-0732, pero bagsak ang pressure-hold test nito. Nagpapakita ang dialyzer RU-0733 ng measured volume na 104 mL laban sa baseline na 98 mL. Iminungkahi ng katrabaho na patakbuhin ulit ang RU-0731 &ldquo;hanggang pumasa,&rdquo; at sinabing &ldquo;okay lang, napakaganda ng volume&rdquo; ng RU-0732.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What is the retained TCV of each dialyzer, and what does each result mean?</li>",
+   "<li>Ano ang retained TCV ng bawat dialyzer, at ano ang ibig sabihin ng bawat result?</li>"
+  ],
+  [
+   "<li>Can the good volume of RU-0732 make up for its failed pressure test?</li>",
+   "<li>Kaya bang tumbasan ng magandang volume ng RU-0732 ang bagsak nitong pressure test?</li>"
+  ],
+  [
+   "<li>When is a repeat test legitimate?</li>",
+   "<li>Kailan lehitimo ang repeat test?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Measuring against a defensible baseline</h2>",
+   "<h2>Pagsukat laban sa baseline na may matibay na batayan</h2>"
+  ],
+  [
+   "<figcaption><b>Figure 2.</b> Total cell volume is measured against this dialyzer&rsquo;s own baseline, not a catalog number.</figcaption>",
+   "<figcaption><b>Figure 2.</b> Sinusukat ang total cell volume laban sa sariling baseline ng dialyzer na ito, hindi sa catalog number.</figcaption>"
+  ],
+  [
+   "<p>TCV is measured by displacing the fluid in the blood compartment and measuring its volume. Each dialyzer&rsquo;s first measurement, before first use, is its baseline. Every later result is compared with that baseline, never with a catalog value, because individual dialyzers of the same model differ.</p>",
+   "<p>Sinusukat ang TCV sa pamamagitan ng pag-displace ng fluid sa blood compartment at pagsukat ng volume nito. Ang unang sukat ng bawat dialyzer, bago ang unang paggamit, ang baseline nito. Ikinukumpara ang bawat kasunod na result sa baseline na iyon, hindi kailanman sa catalog value, dahil magkakaiba ang indibidwal na dialyzers kahit pareho ang model.</p>"
+  ],
+  [
+   "<p>The PhilHealth quality circular and the Association for the Advancement of Medical Instrumentation (AAMI) standard use a floor of at least 80% retained.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> A dialyzer at 80% has lost a fifth of its blood compartment. It meets the floor, and it may still clean less than it did when new (Module 2).</p>",
+   "<p>Gumagamit ang PhilHealth quality circular at standard ng Association for the Advancement of Medical Instrumentation (AAMI) ng minimum na hindi bababa sa 80% retained.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> Ang dialyzer na nasa 80% ay nawalan na ng ikalimang bahagi ng blood compartment nito. Pasok ito sa minimum, at posibleng mas mahina pa rin ang paglilinis nito kaysa noong bago (Module 2).</p>"
+  ],
+  [
+   "<th>Situation</th>",
+   "<th>Sitwasyon</th>"
+  ],
+  [
+   "<th>What it means</th>",
+   "<th>Ang ibig sabihin nito</th>"
+  ],
+  [
+   "<th>Action</th>",
+   "<th>Aksyon</th>"
+  ],
+  [
+   "<td>Baseline missing</td>",
+   "<td>Nawawalang baseline</td>"
+  ],
+  [
+   "<td>No denominator; the result means nothing</td>",
+   "<td>Walang denominator; walang saysay ang result</td>"
+  ],
+  [
+   "<td>Hold; never substitute a catalog value</td>",
+   "<td>I-hold; huwag kailanman ipalit ang catalog value</td>"
+  ],
+  [
+   "<td>Baseline implausible for the model</td>",
+   "<td>Hindi kapani-paniwala ang baseline para sa model</td>"
+  ],
+  [
+   "<td>Possible measurement or recording error</td>",
+   "<td>Posibleng measurement o recording error</td>"
+  ],
+  [
+   "<td>Hold and investigate</td>",
+   "<td>I-hold at imbestigahan</td>"
+  ],
+  [
+   "<td>Measured above baseline</td>",
+   "<td>Mas mataas sa baseline ang sukat</td>"
+  ],
+  [
+   "<td>Possible measurement error, air, or record mismatch</td>",
+   "<td>Posibleng measurement error, hangin, o hindi tugmang record</td>"
+  ],
+  [
+   "<td>Flag for review; do not cap or accept automatically</td>",
+   "<td>I-flag para sa review; huwag limitahan ang value o awtomatikong tanggapin</td>"
+  ],
+  [
+   "<td>Measured below the floor</td>",
+   "<td>Mas mababa sa minimum ang sukat</td>"
+  ],
+  [
+   "<td>Too many fibers closed</td>",
+   "<td>Sobrang dami ng saradong fiber</td>"
+  ],
+  [
+   "<td>Fails this gate; follow the procedure for discard</td>",
+   "<td>Bagsak sa gate na ito; sundin ang procedure para sa discard</td>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Compare every result with this dialyzer&rsquo;s own baseline. A missing baseline is a hold, not a guess.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Ikumpara ang bawat result sa sariling baseline ng dialyzer na ito. I-hold kapag nawawala ang baseline, huwag manghula.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>The integrity test</h2>",
+   "<h2>Ang integrity test</h2>"
+  ],
+  [
+   "<p>In a pressure-hold test, the reprocessor pressurizes the blood compartment, usually with air, and watches the pressure. An intact membrane holds it. A broken fiber lets gas escape to the other side, and the pressure falls faster than the allowed rate. The pass criterion comes from the reprocessor and the dialyzer model, as validated in your procedure.</p>",
+   "<p>Sa pressure-hold test, nilalagyan ng reprocessor ng pressure ang blood compartment, karaniwang gamit ang hangin, at mino-monitor ang pressure. Napapanatili ito ng buo na membrane. Pinapadaan ng sirang fiber ang gas sa kabilang side, at mas mabilis bumababa ang pressure kaysa sa pinapayagang rate. Ang pass criterion ay mula sa reprocessor at dialyzer model, ayon sa validation sa procedure mo.</p>"
+  ],
+  [
+   "<p>A broken fiber is dangerous in both directions. Dialysis fluid and anything in it can enter the blood, and blood can leak into the dialysis fluid. Volume and integrity measure different things, so one can be perfect while the other fails. In a Centers for Disease Control and Prevention (CDC) study of three centers whose reprocessed dialyzers were all integrity-tested before use, the rate of pyrogenic reactions was 0.7 per 1,000 treatments despite high bacterial counts in the dialysis fluid.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a></sup> The study did not test the integrity check itself, but it shows the setting in which membrane integrity protects patients.</p>",
+   "<p>Mapanganib ang sirang fiber sa parehong direksyon. Puwedeng pumasok sa dugo ang dialysis fluid at anumang nasa loob nito, at puwedeng tumagas ang dugo sa dialysis fluid. Magkaiba ang sinusukat ng volume at integrity, kaya puwedeng perpekto ang isa habang bagsak ang isa pa. Sa isang study ng Centers for Disease Control and Prevention (CDC) sa tatlong center kung saan lahat ng reprocessed dialyzer ay na-integrity-test bago gamitin, 0.7 per 1,000 treatments ang rate ng pyrogenic reactions kahit mataas ang bacterial counts sa dialysis fluid.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a></sup> Hindi sinubok ng study ang mismong integrity check, pero ipinapakita nito ang sitwasyon kung saan pinoprotektahan ng membrane integrity ang mga pasyente.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Inspecting the processed dialyzer</h2>",
+   "<h2>Pag-inspect sa processed dialyzer</h2>"
+  ],
+  [
+   "<th>Look for</th>",
+   "<th>Hanapin ang</th>"
+  ],
+  [
+   "<th>Why it rejects the dialyzer</th>",
+   "<th>Bakit dahilan ito para i-reject ang dialyzer</th>"
+  ],
+  [
+   "<td>Cracks or leaks in the housing or ports</td>",
+   "<td>Bitak o tagas sa housing o ports</td>"
+  ],
+  [
+   "<td>Loss of containment; contamination</td>",
+   "<td>Hindi na napapanatili sa loob ang laman; contamination</td>"
+  ],
+  [
+   "<td>Visible clot, dark streaks or discolored fibers more than the procedure allows</td>",
+   "<td>Nakikitang clot, maiitim na guhit o nag-ibang kulay na fibers na higit sa pinapayagan ng procedure</td>"
+  ],
+  [
+   "<td>Blocked surface; trapped residue</td>",
+   "<td>Baradong surface; nakulong na residue</td>"
+  ],
+  [
+   "<td>Blood or protein in the headers after cleaning</td>",
+   "<td>Dugo o protein sa headers pagkatapos maglinis</td>"
+  ],
+  [
+   "<td>Cleaning incomplete</td>",
+   "<td>Hindi kumpleto ang paglilinis</td>"
+  ],
+  [
+   "<td>Missing or damaged caps; damaged O-rings</td>",
+   "<td>Nawawala o sirang caps; sirang O-rings</td>"
+  ],
+  [
+   "<td>Germicide can leak out and contaminants can enter</td>",
+   "<td>Puwedeng tumagas palabas ang germicide at pumasok ang contaminants</td>"
+  ],
+  [
+   "<td>Label damaged or unreadable</td>",
+   "<td>Sira o hindi mabasang label</td>"
+  ],
+  [
+   "<td>Identity lost (Module 7)</td>",
+   "<td>Nawala ang identity (Module 7)</td>"
+  ],
+  [
+   "<p>Inspect in good light, at a set point in the procedure, and record what you saw. &ldquo;Looked fine&rdquo; written at the end of the day is not an inspection.</p>",
+   "<p>Mag-inspect sa maliwanag na lugar, sa itinakdang punto sa procedure, at i-record ang nakita mo. Ang &ldquo;Mukhang okay&rdquo; na isinulat sa dulo ng araw ay hindi inspection.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>Every gate must pass</h2>",
+   "<h2>Dapat pumasa ang bawat gate</h2>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> Release needs every gate. One failed gate keeps the door shut no matter how many others pass.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Kailangan ng release ang bawat gate. Pinananatiling sarado ng isang failed gate ang pinto gaano man karami ang ibang pumasa.</figcaption>"
+  ],
+  [
+   "<p>Before a processed dialyzer can be stored for release, every acceptance gate must pass. Each is independent. A favorable result on one cannot compensate for a failure on another.</p>",
+   "<p>Bago ma-store ang processed dialyzer para sa release, dapat pumasa ang bawat acceptance gate. Independent ang bawat isa. Hindi kayang tumbasan ng magandang result sa isa ang failure sa iba.</p>"
+  ],
+  [
+   "<th>Gate</th>",
+   "<th>Gate</th>"
+  ],
+  [
+   "<th>Question</th>",
+   "<th>Tanong</th>"
+  ],
+  [
+   "<th>If it fails or is missing</th>",
+   "<th>Kung bagsak o nawawala ito</th>"
+  ],
+  [
+   "<td>Identity</td>",
+   "<td>Identity</td>"
+  ],
+  [
+   "<td>Is this the labeled patient&rsquo;s dialyzer, with a matching record?</td>",
+   "<td>Dialyzer ba ito ng pasyenteng nasa label, na may tugmang record?</td>"
+  ],
+  [
+   "<td>Quarantine</td>",
+   "<td>I-quarantine</td>"
+  ],
+  [
+   "<td>Eligibility</td>",
+   "<td>Eligibility</td>"
+  ],
+  [
+   "<td>Is the patient currently eligible?</td>",
+   "<td>Eligible ba sa kasalukuyan ang pasyente?</td>"
+  ],
+  [
+   "<td>Hold</td>",
+   "<td>I-hold</td>"
+  ],
+  [
+   "<td>Uses left</td>",
+   "<td>Natitirang paggamit</td>"
+  ],
+  [
+   "<td>Is the next use within the limit?</td>",
+   "<td>Pasok ba sa limit ang susunod na paggamit?</td>"
+  ],
+  [
+   "<td>Discard at the limit</td>",
+   "<td>I-discard sa limit</td>"
+  ],
+  [
+   "<td>Inspection</td>",
+   "<td>Inspection</td>"
+  ],
+  [
+   "<td>Any rejecting finding?</td>",
+   "<td>May finding ba na dahilan para i-reject?</td>"
+  ],
+  [
+   "<td>Discard or reprocess per procedure</td>",
+   "<td>I-discard o i-reprocess ayon sa procedure</td>"
+  ],
+  [
+   "<td>Volume</td>",
+   "<td>Volume</td>"
+  ],
+  [
+   "<td>Retained TCV at or above the floor, against a valid baseline?</td>",
+   "<td>Nasa o lampas ba sa minimum ang retained TCV, laban sa valid na baseline?</td>"
+  ],
+  [
+   "<td>Discard below the floor; hold if baseline invalid</td>",
+   "<td>I-discard kung mas mababa sa minimum; i-hold kung invalid ang baseline</td>"
+  ],
+  [
+   "<td>Integrity</td>",
+   "<td>Integrity</td>"
+  ],
+  [
+   "<td>Pressure held within the criterion?</td>",
+   "<td>Napanatili ba ang pressure ayon sa criterion?</td>"
+  ],
+  [
+   "<td>Discard or follow procedure; never override</td>",
+   "<td>I-discard o sundin ang procedure; huwag kailanman i-override</td>"
+  ],
+  [
+   "<td>Processing record</td>",
+   "<td>Processing record</td>"
+  ],
+  [
+   "<td>Every step and test recorded, with the run linked to its water, germicide and reprocessor checks?</td>",
+   "<td>Naka-record ba ang bawat hakbang at test, na naka-link ang run sa water, germicide at reprocessor checks nito?</td>"
+  ],
+  [
+   "<td>Hold until resolved, or discard</td>",
+   "<td>I-hold hanggang ma-resolve, o i-discard</td>"
+  ],
+  [
+   "<p>After this, the germicide, contact time, storage and residual-test gates follow (Module 10).</p>",
+   "<p>Pagkatapos nito, susunod ang germicide, contact time, storage at residual-test gates (Module 10).</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Ten gates, ten separate proofs. A passing gate cannot vote for a failing one.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Sampung gate, sampung magkakahiwalay na patunay. Hindi kayang ipasa ng passing gate ang failing gate.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>Repeating a test without gaming it</h2>",
+   "<h2>Pag-uulit ng test nang walang pandaraya</h2>"
+  ],
+  [
+   "<p>Measurements can go wrong for innocent reasons: air in the line, a loose connection, a sensor fault. Your procedure may allow one repeat for a defined reason. What it never allows is repeating a test until a passing number appears and keeping only that one.</p>",
+   "<p>Puwedeng magkamali ang measurements sa mga dahilang walang masamang intensyon: hangin sa line, maluwag na connection, sensor fault. Puwedeng payagan ng procedure mo ang isang repeat para sa tinukoy na dahilan. Ang hindi nito kailanman pinapayagan ay ang pag-uulit ng test hanggang lumabas ang passing number at iyon lang ang itira.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 4 &middot; Legitimate repeats</p>",
+   "<p class=\"tc-viz-title\">Figure 4 &middot; Lehitimong repeats</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Defined reason</b>A recorded cause, such as a loose connection, that the procedure names.</div><div class=\"tc-card\"><b>Every result kept</b>The first result stays in the record beside the repeat.</div><div class=\"tc-card\"><b>Limited number</b>No more repeats than the procedure allows.</div><div class=\"tc-card\"><b>Pattern escalated</b>Several inconsistent results on different dialyzers suggest an equipment problem; report it to the biomedical technician (Module 11).</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Tinukoy na dahilan</b>Naka-record na sanhi, gaya ng maluwag na connection, na nakasaad sa procedure.</div><div class=\"tc-card\"><b>Nananatili ang bawat result</b>Nananatili sa record ang unang result katabi ng repeat.</div><div class=\"tc-card\"><b>Limitadong bilang</b>Walang mas maraming repeat kaysa sa pinapayagan ng procedure.</div><div class=\"tc-card\"><b>Ine-escalate ang pattern</b>Ang ilang hindi consistent na result sa iba't ibang dialyzer ay nagpapahiwatig ng equipment problem; i-report ito sa biomedical technician (Module 11).</div></div>"
+  ],
+  [
+   "<p>A failed dialyzer stays unavailable until its disposition follows the program. A later finding that the reprocessor was faulty does not erase the dialyzer&rsquo;s recorded failure; it adds a question about every dialyzer processed on that reprocessor (Module 11).</p>",
+   "<p>Nananatiling hindi available ang failed dialyzer hanggang sumunod sa program ang disposition nito. Ang mas huling finding na may sira ang reprocessor ay hindi nagbubura ng recorded failure ng dialyzer; nagdaragdag ito ng tanong tungkol sa bawat dialyzer na na-process sa reprocessor na iyon (Module 11).</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Every result belongs in the record. A test repeated until it passes proves only that the test can be beaten.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Dapat nasa record ang bawat result. Ang test na inulit hanggang pumasa ay nagpapatunay lang na puwedeng dayain ang test.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: Seventy-nine and eighty</h2>",
+   "<h2>Balik sa case: Pitumpu't siyam at walumpu</h2>"
+  ],
+  [
+   "<p><strong>The three results.</strong> RU-0731: 79 &divide; 100 &times; 100 = 79%, below the 80% floor. It fails the volume gate. RU-0732: 86%, which meets the floor, but its integrity test failed. RU-0733: 104 &divide; 98 &times; 100 = 106%, above baseline. That is not a super-dialyzer; it suggests a measurement or record error and must be flagged for review, not accepted.</p>",
+   "<p><strong>Ang tatlong result.</strong> RU-0731: 79 &divide; 100 &times; 100 = 79%, mas mababa sa minimum na 80%. Bagsak ito sa volume gate. RU-0732: 86%, na pasok sa minimum, pero bagsak ang integrity test nito. RU-0733: 104 &divide; 98 &times; 100 = 106%, lampas sa baseline. Hindi iyan super-dialyzer; nagpapahiwatig iyan ng measurement o record error at dapat i-flag para sa review, hindi tanggapin.</p>"
+  ],
+  [
+   "<p><strong>Can RU-0732&rsquo;s volume make up for the failed pressure test?</strong> No. The two tests look at different dangers. A broken fiber can mix blood and dialysis fluid regardless of how many fibers are open. RU-0732 follows the procedure for an integrity failure.</p>",
+   "<p><strong>Kaya bang tumbasan ng volume ng RU-0732 ang bagsak na pressure test?</strong> Hindi. Magkaibang panganib ang tinitingnan ng dalawang test. Puwedeng paghaluin ng sirang fiber ang dugo at dialysis fluid gaano man karaming fiber ang bukas. Susunod ang RU-0732 sa procedure para sa integrity failure.</p>"
+  ],
+  [
+   "<p><strong>When is a repeat legitimate?</strong> Only for a defined, recorded reason the procedure allows, with the first result kept. Running RU-0731 &ldquo;until it passes&rdquo; is gaming. If several dialyzers that day gave odd readings, Ms. Alcantara reports a possible equipment fault before more dialyzers are processed.</p>",
+   "<p><strong>Kailan lehitimo ang repeat?</strong> Para lamang sa tinukoy at naka-record na dahilang pinapayagan ng procedure, na pinananatili ang unang result. Pandaraya ang pagpapatakbo ng RU-0731 &ldquo;hanggang pumasa.&rdquo; Kung ilang dialyzer sa araw na iyon ang nagbigay ng kakaibang readings, ire-report ni Ms. Alcantara ang posibleng equipment fault bago mag-process ng mas marami pang dialyzer.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Interactive case &middot; fictional</div>",
+   "<div class=\"section-tag\">Interactive case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Interactive case: Seventy-eight percent on a Monday</h2>",
+   "<h2>Interactive case: Pitumpu't walong porsiyento sa isang Lunes</h2>"
+  ],
+  [
+   "<p>Work through a shift one decision at a time. The panel at the top changes with what you choose. After each choice you see why it is, or is not, the best move; after a weaker one you can try again or carry on and see where it leads. Your first choice at each step is scored. The score stays on this device and nothing is sent anywhere. In real practice, your unit&rsquo;s protocol and the people responsible for each decision come first.</p>",
+   "<p>Dumaan sa isang shift nang paisa-isang desisyon. Nagbabago ang panel sa itaas ayon sa pinipili mo. Pagkatapos ng bawat pagpili, makikita mo kung bakit ito ang pinakamahusay na hakbang o kung bakit hindi; pagkatapos ng mas mahinang pagpili, puwede kang sumubok ulit o magpatuloy at tingnan kung saan ito hahantong. May score ang unang pinili mo sa bawat hakbang. Nananatili sa device na ito ang score at walang ipinapadala saanman. Sa aktwal na practice, nauuna ang protocol ng unit mo at ang mga taong responsable sa bawat desisyon.</p>"
+  ],
+  [
+   "<p style=\"padding:14px\">This interactive case needs JavaScript. The opening case and case review in this module cover the same ground.</p>",
+   "<p style=\"padding:14px\">Kailangan ng JavaScript sa interactive case na ito. Parehong paksa ang tinatalakay ng opening case at case review sa module na ito.</p>"
+  ]
+ ]
+}

@@ -24,7 +24,7 @@
     if (ui && !ui.hidden) document.documentElement.style.setProperty('--rcm-tts-h', ui.offsetHeight + 'px');
   }
   window.addEventListener('resize', syncBarHeight);
-  function posKey() { return "rcm-tts:" + PATH + (GUIDE && document.body.classList.contains("physician-mode") ? "#clinicians" : ""); }
+  function posKey() { return "rcm-tts:" + PATH + (GUIDE && document.body.classList.contains("physician-mode") ? "#clinicians" : "") + (tl ? "#tl" : ""); }
   var K_RATE = "rcm-tts-rate", K_VOICE = "rcm-tts-voice";
   var RATES = [0.8, 1, 1.15, 1.3, 1.5, 1.75, 2];
   var SKIP_SECTIONS = { quiz: 1, reading: 1, sim: 1 };   // sim = interactive case (needs the screen)
@@ -58,6 +58,30 @@
      in front of this file with the data written in, changes only what is SPOKEN, at the moment a sentence is spoken:
      items[].parts, the sentence spans and the highlights stay as they are, so the highlight still lines up. */
   var LEX = window.RCMLex || null;
+  /* Tagalog narration (Dec 12 2026, Dr. Rivero: "Eng for Lessac and Ryan, Tag for Blessica and Angelo"). Guides whose head
+     carries <meta name="rcm-listen-tl"> have prerecorded Tagalog audio (Microsoft neural voices fil-PH Blessica / Angelo,
+     made by tools/tts/build_tl_audio.py), one MP3 per spoken sentence at <base>/<voice>/<key>.mp3, key = hash of the
+     sentence. Picking a Tag voice switches the page to Tagalog (and an Eng voice back to English), so the screen matches
+     what is read. On guides Tagalog exists only in the Patients & Families view; Academy modules get Taglish from
+     tools/academy/apply_taglish.py (same glb-en / glb-tl chips). */
+  var TLMETA = document.querySelector('meta[name="rcm-listen-tl"]');
+  var TL_BASE = TLMETA ? (TLMETA.getAttribute("content") || "/audio/tl/").replace(/\/?$/, "/") : "";
+  var TL_VOICES = [{ key: "blessica", label: "Tag · Blessica (female)" }, { key: "angelo", label: "Tag · Angelo (male)" }];
+  var TL_ONLY = TLMETA && TLMETA.getAttribute("data-voice");          // one Tag voice per track (Dr. Rivero, Dec 12 2026)
+  if (TL_ONLY) TL_VOICES = TL_VOICES.filter(function (v) { return TL_ONLY.split(",").indexOf(v.key) >= 0; });
+  var K_VOICE_TL = "rcm-tts-voice-tl", tl = false, tlVoice = null, dumpTl = null;
+  function tlVoiceOf(key) { return TL_VOICES.filter(function (n) { return n.key === key; })[0] || null; }
+  function tlPossible() { return !!(TL_BASE && document.getElementById("glb-tl") && !(GUIDE && document.body.classList.contains("physician-mode"))); }
+  function tlOn() { var c = document.getElementById("glb-tl"); return tlPossible() && !!c && c.classList.contains("active"); }
+  function sentKey(str) {                                          // cyrb53; tools/tts/build_tl_audio.py computes the same
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+  // Every sentence the player would speak in the current view (the audio build script reads this).
+  window.rcmListenSentences = function () { var c = document.getElementById("glb-tl"); dumpTl = !!(c && c.classList.contains("active")); try { build(); } finally { dumpTl = null; } var o = []; items.forEach(function (it) { it.parts.forEach(function (p) { o.push(p); }); }); return o; };
   function sayPiper(t) { try { return LEX ? LEX.piper(t) : { text: t, segs: null }; } catch (e) { return { text: t, segs: null }; } }
   function firstVisible(sel) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) if (visible(l[i])) return l[i]; return l[0] || null; }
   function visible(el) { return el.getClientRects().length > 0 && !el.closest(".lang-hidden,[hidden],[aria-hidden='true']"); }
@@ -78,6 +102,11 @@
   function cleanText(el) {
     var c = el.cloneNode(true);
     c.querySelectorAll(EXCL).forEach(function (n) { n.remove(); });
+    // A bold lead run straight into its text ("<b>Verify</b>Match the patient") was read as one word: pause after it.
+    c.querySelectorAll("b:first-child, strong:first-child").forEach(function (b) {
+      var nx = b.nextSibling;
+      if (b.parentNode === c && nx && nx.nodeType === 3 && /^\S/.test(nx.nodeValue) && !/[.:!?]\s*$/.test(b.textContent)) b.appendChild(document.createTextNode(". "));
+    });
     return (c.textContent || "").replace(/\s+/g, " ").trim();
   }
   // Live text of an element with a map from each character back to its DOM text node, so a spoken sentence or
@@ -124,6 +153,7 @@
 
   var items = [], sections = [];                                  // items: {el, sec, parts[]}
   function build() {
+    tl = dumpTl !== null ? dumpTl : tlOn();
     items = []; sections = [];
     var h1 = firstVisible(".hero h1, h1");
     if (h1) items.push({ el: h1, sec: -1, parts: chunks(speakable(cleanText(h1))) });
@@ -147,9 +177,9 @@
     main.querySelectorAll("section.section").forEach(function (sec) {
       if (SKIP_SECTIONS[sec.id] || !visible(sec)) {
         if (sec.id === "sim") items.push({ el: sec.querySelector("h2") || sec, sec: sections.length - 1, note: 1,
-          parts: ["This module has an interactive case here. Try it on screen when it is safe to do so."] });
+          parts: [tl ? "May interactive case dito sa module. Subukan ito sa screen kapag ligtas nang gawin." : "This module has an interactive case here. Try it on screen when it is safe to do so."] });
         if (sec.id === "quiz") items.push({ el: sec.querySelector("h2") || sec, sec: sections.length - 1, note: 1,
-          parts: ["This module ends with a short quiz. Open it on screen when it is safe to do so. End of module."] });
+          parts: [tl ? "May maikling quiz sa dulo ng module na ito. Buksan ito sa screen kapag ligtas nang gawin. Katapusan ng module." : "This module ends with a short quiz. Open it on screen when it is safe to do so. End of module."] });
         return;
       }
       var h2 = sec.querySelector("h2");
@@ -166,7 +196,7 @@
         }
         if (tag === "DT") return;                                    // read with its dd ("What you see: ...")
         if (tag === "TR") text = tableRowText(el);
-        else if (tag === "FIGCAPTION") { var d = el.querySelector(".fig-desc"); text = d ? cleanText(d) : cleanText(el); if (text && !/^fig(?:ure)?\.?\s*\d/i.test(text)) text = "Figure. " + text; }   // "Figure 2. ..." already says it
+        else if (tag === "FIGCAPTION") { var d = el.querySelector(".fig-desc"); text = d ? cleanText(d) : cleanText(el); if (text && !/^fig(?:ure)?\.?\s*\d/i.test(text)) text = (tl ? "Larawan. " : "Figure. ") + text; }   // "Figure 2. ..." already says it
         else {
           if (el.closest("figcaption,tr") || el.querySelector(LEAF)) return; // read leaves only
           text = cleanText(el);
@@ -186,6 +216,7 @@
         var label = "";
         if (/^H[234]$/.test(tag)) {                                  // the small section label above a heading ("Start here")
           var tagEl = el.previousElementSibling;
+          while (tagEl && tagEl.classList.contains("lang-hidden")) tagEl = tagEl.previousElementSibling;   // Taglish copies sit beside the English
           if (tagEl && tagEl.classList.contains("section-tag") && visible(tagEl)) {
             label = cleanText(tagEl);
             if (label && !/[.:!?]$/.test(label)) label += ".";
@@ -208,7 +239,7 @@
         if (parts.length) items.push({ el: el, sec: si, parts: parts, spans: spans, map: m });
       });
     });
-    if (!items.some(function (it) { return it.note; })) items.push({ el: null, sec: sections.length - 1, note: 1, parts: ["End of the " + WORD + "."] });
+    if (!items.some(function (it) { return it.note; })) items.push({ el: null, sec: sections.length - 1, note: 1, parts: [tl ? (GUIDE ? "Katapusan ng gabay." : "Katapusan ng module.") : "End of the " + WORD + "."] });
     if (slides) items = items.filter(function (it) { return it.fig; });   // only the pictures, each with its description
   }
 
@@ -223,6 +254,7 @@
       natural = saved && saved.indexOf("piper:") === 0 && naturalVoice(saved.slice(6)) ? saved.slice(6) : "lessac";
       ls(K_VOICE, "piper:" + natural);
       ls("rcm-tts-no-download", null); // discard legacy device-voice preference
+      tlVoice = tlVoiceOf(ls(K_VOICE_TL)) ? ls(K_VOICE_TL) : (TL_VOICES[0] ? TL_VOICES[0].key : null);
       ready = Promise.resolve();
     }
     return ready;
@@ -258,8 +290,8 @@
   var HF = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US/";
   var JSD = "https://cdn.jsdelivr.net/npm/";
   var NATURAL = [
-    { key: "lessac", label: "Lessac (female)", model: HF + "lessac/medium/en_US-lessac-medium.onnx" },
-    { key: "ryan", label: "Ryan (male)", model: HF + "ryan/medium/en_US-ryan-medium.onnx" }
+    { key: "lessac", label: "Eng · Lessac (female)", model: HF + "lessac/medium/en_US-lessac-medium.onnx" },
+    { key: "ryan", label: "Eng · Ryan (male)", model: HF + "ryan/medium/en_US-ryan-medium.onnx" }
   ];
   var PCFG = window.RCM_PIPER_CFG || {
     ortUrl: JSD + "onnxruntime-web@1.18.0/dist/ort.wasm.min.js",
@@ -327,6 +359,12 @@
     var k = i + ":" + p;
     if (cache[k]) return cache[k];
     var it = items[i]; if (!it || !it.parts[p]) return Promise.reject(new Error("nothing to read"));
+    if (tl) {                                                        // prerecorded Tagalog sentence
+      cache[k] = fetch(TL_BASE + tlVoice + "/" + sentKey(it.parts[p]) + ".mp3").then(function (r) {
+        if (!r.ok) throw new Error("missing audio"); return r.blob();
+      }).then(function (b) { return URL.createObjectURL(b); });
+      return cache[k];
+    }
     var id = ++wid;
     cache[k] = new Promise(function (ok, fail) {
       waits[id] = { ok: function (m) { ok(URL.createObjectURL(wav(m.pcm, m.rate))); }, fail: fail };
@@ -350,7 +388,7 @@
   function voiceUnavailable(msg) {
     stop(true);
     audKey = null;
-    status(msg || "The voice stopped. Tap play to retry Lessac or Ryan.");
+    status(msg || (tl ? "The voice stopped. Tap play to retry." : "The voice stopped. Tap play to retry Lessac or Ryan."));
   }
   var retried = {};
   function timed(p, ms) { return new Promise(function (ok, fail) { var t = setTimeout(function () { fail(new Error("timeout")); }, ms); p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); fail(e); }); }); }
@@ -374,6 +412,11 @@
     }, function () {
       if (my !== token || !playing) return;
       delete cache[key];
+      if (tl) {                                     // Tagalog: retry the download once, then go on to the next sentence
+        if (!retried[key]) { retried[key] = 1; status("Reconnecting…"); setTimeout(function () { if (my === token && playing) speakNatural(my); }, 800); return; }
+        delete retried[key]; if (window.console) console.warn("Listen: no Tagalog audio for", items[idx] && items[idx].parts[part]);
+        part++; speakNext(); return;
+      }
       if (!retried[key]) {                          // first failure: restart the voice engine and try the same sentence again
         retried[key] = 1;
         status("Reconnecting the natural voice…");
@@ -445,7 +488,7 @@
     if (wantFig(it) && !figOpen) { if (part === 0) mark(); openFigure(it.fig, my); return; }
     if (part === 0) mark();
     hlSentence();
-    if (!naturalVoice(natural)) { voiceUnavailable(); return; }
+    if (!(tl ? tlVoiceOf(tlVoice) : naturalVoice(natural))) { voiceUnavailable(); return; }
     speakNatural(my);
   }
 
@@ -455,14 +498,15 @@
     if (natural) unlockAudio();
     if (items.length && items[idx]) { lastUserScroll = 0; mark(true); hlSentence(); }   // show the place at once, before the voice is ready
     init().then(function () {
-      if (!canNatural()) { voiceUnavailable("Lessac and Ryan are unavailable in this browser. Try a browser with WebAssembly support."); return; }
-      if (!items.length) build();
+      if (!items.length || tl !== tlOn()) build();
+      if (!tl && !canNatural()) { voiceUnavailable("Lessac and Ryan are unavailable in this browser. Try a browser with WebAssembly support."); return; }
       if (natural && aud && audKey === idx + ":" + part && aud.src !== SILENT && aud.currentTime > 0 && !aud.ended) {
         playing = true; setUI(); keepAwake(true);                  // natural voice resumes mid-sentence
         aud.playbackRate = rate;
         aud.play().then(function () { mediaState(); }).catch(function () {});
         return;
       }
+      if (tl) { playing = true; setUI(); keepAwake(true); status("Reading aloud"); speakNext(); return; }
       if (natural && !ls(K_NATURAL_OK) && !askedDl) {
         if (!window.confirm(DL_MSG)) { voiceUnavailable("Playback paused. Download Lessac or Ryan to listen."); return; }
         askedDl = true;
@@ -574,7 +618,7 @@
         var chip = document.getElementById("glb-" + l[0]);
         item("Language: " + l[1] + (chip.classList.contains("active") ? " (selected)" : ""), function () {
           // Close before the chip runs so body-class observers settle before the page changes language.
-          if (l[0] !== "en") closePlayer();
+          if (l[0] !== "en" && !(l[0] === "tl" && tlPossible())) closePlayer();
           Promise.resolve().then(function () { chip.click(); });
         });
       });
@@ -662,6 +706,15 @@
       });
       voiceSel.addEventListener("change", function () {
         var val = voiceSel.value, was = playing, key = val.slice(6);
+        if (val.indexOf("tl:") === 0 || tl) {                          // Tag voice, or leaving Tagalog for an Eng voice
+          var toTl = val.indexOf("tl:") === 0, k2 = toTl ? val.slice(3) : key;
+          if (toTl && !tlVoiceOf(k2)) { voiceSel.value = tl ? "tl:" + tlVoice : "piper:" + natural; return; }
+          stop(true); audKey = null; cache = {};
+          if (toTl) { tlVoice = k2; ls(K_VOICE_TL, k2); } else if (naturalVoice(k2)) { natural = k2; ls(K_VOICE, val); }
+          if (toTl !== tl) switchLang(toTl ? "tl" : "en", was);          // the page follows the voice's language
+          else { unlockAudio(); if (was) play(); else status("Tap play."); }
+          return;
+        }
         if (val.indexOf("piper:") !== 0 || !naturalVoice(key)) { voiceSel.value = "piper:" + natural; return; }
         if (!canNatural()) { voiceUnavailable("Lessac and Ryan are unavailable in this browser."); return; }
         if (!ls(K_NATURAL_OK) && !window.confirm(DL_MSG)) { voiceSel.value = "piper:" + natural; return; }
@@ -672,18 +725,8 @@
         startEngine(key).then(function () { status("Natural voice ready. Tap play."); if (was) play(); },
           function () { voiceUnavailable("The voice could not download. Check the connection and try again."); });
       });
-      init().then(function () {
-        var group = document.createElement("optgroup");
-        group.label = "Synthetic voices";
-        NATURAL.forEach(function (n) {
-          var o = document.createElement("option"); o.value = "piper:" + n.key; o.textContent = n.label;
-          o.selected = natural === n.key;
-          group.appendChild(o);
-        });
-        voiceSel.appendChild(group);
-        if (!canNatural()) status("Lessac and Ryan are unavailable in this browser.");
-      });
     }
+    fillVoices();
     ui.hidden = false;
     syncBarHeight();
     ui.classList.toggle("rcm-slides", slides);
@@ -693,6 +736,33 @@
     build();
     playBtn.focus({ preventScroll: true });
   }
+  function fillVoices() {
+    init().then(function () {
+      voiceSel.innerHTML = "";
+      var cur = tlOn();
+      function group(label, list, pre, sel) {
+        var g = document.createElement("optgroup"); g.label = label;
+        list.forEach(function (n) {
+          var o = document.createElement("option"); o.value = pre + n.key; o.textContent = n.label; o.selected = sel === n.key; g.appendChild(o);
+        });
+        voiceSel.appendChild(g);
+      }
+      group("English", NATURAL, "piper:", cur ? null : natural);
+      if (tlPossible()) group("Tagalog", TL_VOICES, "tl:", cur ? tlVoice : null);
+      if (!cur && !canNatural()) status("Lessac and Ryan are unavailable in this browser.");
+    });
+  }
+  function switchLang(code, resume) {                              // click the page's own language chip, then reopen here
+    var chip = document.getElementById("glb-" + code); if (!chip) return;
+    switching = true; chip.click();
+    setTimeout(function () {
+      switching = false; idx = 0; part = 0; build(); fillVoices();
+      try { var sv = JSON.parse(ls(posKey()) || "null"); if (sv && items[sv.i]) idx = sv.i; } catch (e) {}
+      mark(true); unlockAudio();
+      if (resume) play(); else status("Tap play.");
+    }, 120);
+  }
+  var switching = false;
   function closePlayer() {
     closeMore(false);
     stop(true); audKey = null;
@@ -762,7 +832,7 @@
   var css = document.createElement("style");
   css.id = "rcm-tts-css";
   css.textContent = [
-    ".rcm-tts-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}.rcm-tts-launch{display:inline-flex;align-items:center;gap:7px;margin:0;padding:7px 14px 7px 11px;min-height:38px;border-radius:999px;border:2px solid #1F3864;background:#1F3864;color:#fff;font:700 14px/1.1 Inter,Manrope,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px -8px rgba(20,40,75,.55)}",
+    ".rcm-tts-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}.rcm-tts-row[hidden]{display:none!important}.rcm-tts-launch{display:inline-flex;align-items:center;gap:7px;margin:0;padding:7px 14px 7px 11px;min-height:38px;border-radius:999px;border:2px solid #1F3864;background:#1F3864;color:#fff;font:700 14px/1.1 Inter,Manrope,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px -8px rgba(20,40,75,.55)}",
     ".rcm-tts-launch svg{width:17px;height:17px}.rcm-tts-launch:hover{background:#16294a}",
     ".rcm-tts-again{display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 13px 6px 10px;min-height:38px;border-radius:999px;border:2px solid #1F3864;background:transparent;color:#1F3864;font:700 13.5px/1.1 Inter,Manrope,system-ui,sans-serif;cursor:pointer}",
     ".rcm-tts-again svg{width:15px;height:15px}.rcm-tts-again:hover{background:rgba(31,56,100,.08)}.rcm-tts-again:focus-visible{outline:3px solid #f0a81e;outline-offset:2px}",
@@ -816,14 +886,21 @@
      Patients / Clinicians view closes the player, and the buttons are rebuilt for the new view (its own saved place). */
   function langOK() {
     var en = document.querySelector("main [data-lang='en']");
-    return !en || !en.classList.contains("lang-hidden");
+    return !en || !en.classList.contains("lang-hidden") || tlOn();
   }
   function guideSync(rebuild) {
-    if (ui && !ui.hidden && (rebuild || !langOK())) closePlayer();
+    if (switching) return;
+    if (ui && !ui.hidden && !rebuild && langOK() && tl !== tlOn()) {   // English <-> Tagalog with narration: keep the player, switch voices
+      stop(false); audKey = null; cache = {}; idx = 0; part = 0; build(); fillVoices();
+      try { var sv = JSON.parse(ls(posKey()) || "null"); if (sv && items[sv.i]) idx = sv.i; } catch (e) {}
+      mark(); status("Tap play."); return;
+    }
+    if (ui && !ui.hidden && (rebuild || !langOK() || tl !== tlOn())) closePlayer();
     if (rebuild) { if (launchRow) launchRow.remove(); launchRow = null; launch = null; addLaunch(); }
     if (launchRow) launchRow.hidden = !langOK();
   }
-  if (GUIDE) {
+  var HASLANG = GUIDE || TL_BASE || !!document.getElementById("glb-tl");   // Academy modules with Taglish have the same glb- chips;
+  if (HASLANG) {                                                    // without Tag audio, Listen hides while Taglish is shown
     document.addEventListener("click", function (e) {
       var t = e.target.closest && e.target.closest("[id^='glb-'], .lang-btn, .audience-tabs button, .audience-tabs a, .mode-toggle button, .guide-toggle-bar button");
       if (!t) return;
@@ -831,6 +908,6 @@
       setTimeout(function () { guideSync(modeSwitch); }, 80);
     });
   }
-  function start() { addLaunch(); if (GUIDE) guideSync(false); }
+  function start() { addLaunch(); if (HASLANG) { guideSync(false); setTimeout(function () { guideSync(false); }, 300); } }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

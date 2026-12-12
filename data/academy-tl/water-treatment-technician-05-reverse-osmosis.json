@@ -1,0 +1,653 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">How the membrane works, the readings that matter, rejection and recovery, recognizing patterns, and responding to alarms.</p>",
+   "<p class=\"hero-sub\">Paano gumagana ang membrane, ang mahahalagang reading, rejection at recovery, pagkilala ng patterns, at pagtugon sa alarms.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Explain how a reverse osmosis membrane separates product water from reject water.</li>",
+   "<li>Ipaliwanag kung paano pinaghihiwalay ng reverse osmosis membrane ang product water at reject water.</li>"
+  ],
+  [
+   "<li>Record the operating readings, and calculate percent rejection and percent recovery.</li>",
+   "<li>Itala ang operating readings, at kalkulahin ang percent rejection at percent recovery.</li>"
+  ],
+  [
+   "<li>Interpret changes in the readings and name the likely cause.</li>",
+   "<li>Unawain ang mga pagbabago sa readings at tukuyin ang malamang na sanhi.</li>"
+  ],
+  [
+   "<li>Start up, shut down, and respond to alarms on the unit by procedure.</li>",
+   "<li>I-start up, i-shut down, at tumugon sa alarms ng unit ayon sa procedure.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Think of a patient whose blood pressure is taken at every visit. One reading tells the doctor little. A year of readings that creep upward, visit after visit, tells a story. The reverse osmosis unit is like that patient. It removes most of what is still dissolved in the water: salts, metals, and nearly all bacteria and endotoxin. You judge its health with a handful of readings.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Isipin ang pasyenteng kinukuhanan ng blood pressure sa bawat pagbisita. Kaunti lang ang sinasabi ng isang reading sa doktor. May kuwento ang isang taong readings na unti-unting tumataas, pagbisita kada pagbisita. Gaya ng pasyenteng iyon ang reverse osmosis unit. Tinatanggal nito ang karamihan ng natutunaw pa sa tubig: salts, metals, at halos lahat ng bacteria at endotoxin. Hinuhusgahan mo ang kalagayan nito gamit ang ilang reading.</div>"
+  ],
+  [
+   "<p>The picture has a limit. A patient can tell you how he feels. A membrane cannot, and it changes slowly, without symptoms, until it fails. Your work is to read the numbers the way a careful doctor reads a chart: always against last week and last month, never alone.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Kayang sabihin ng pasyente ang nararamdaman niya. Hindi iyon kaya ng membrane, at dahan-dahan itong nagbabago, nang walang sintomas, hanggang pumalya. Ang trabaho mo ay basahin ang mga numero gaya ng maingat na doktor na nagbabasa ng chart: laging ikumpara sa nakaraang linggo at buwan, hindi kailanman tingnan nang mag-isa.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Membrane</b>A rolled sheet with pores too small for most dissolved substances.</div><div class=\"tc-card\"><b>Product water</b>The clean water that passes through. Also called permeate.</div><div class=\"tc-card\"><b>Reject water</b>The concentrated stream carried away. Also called concentrate.</div><div class=\"tc-card\"><b>Percent rejection</b>How much of the dissolved salt the membrane stopped.</div><div class=\"tc-card\"><b>Percent recovery</b>How much of the feed water became product water.</div><div class=\"tc-card\"><b>Fouling</b>Dirt, organic matter, or bacteria coating the membrane.</div><div class=\"tc-card\"><b>Scaling</b>A crust of minerals on the membrane.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Membrane</b>Nakarolyong sheet na ang pores ay masyadong maliit para sa karamihan ng dissolved substances.</div><div class=\"tc-card\"><b>Product water</b>Ang malinis na tubig na nakakalusot. Tinatawag ding permeate.</div><div class=\"tc-card\"><b>Reject water</b>Ang concentrated na daloy na dinadala palayo. Tinatawag ding concentrate.</div><div class=\"tc-card\"><b>Percent rejection</b>Gaano karaming dissolved salt ang naharang ng membrane.</div><div class=\"tc-card\"><b>Percent recovery</b>Gaano karami sa feed water ang naging product water.</div><div class=\"tc-card\"><b>Fouling</b>Dumi, organic matter, o bacteria na bumabalot sa membrane.</div><div class=\"tc-card\"><b>Scaling</b>Crust ng minerals sa membrane.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: The numbers that drifted</h2>",
+   "<h2>Case: Ang mga numerong unti-unting nagbago</h2>"
+  ],
+  [
+   "<p>It is the last Saturday of the month, after the second shift. Ms. Grace Tolentino, 35, the water treatment technician, sits down with the reverse osmosis log to prepare the monthly summary for the chief technician, Mr. Arnel Bautista.</p>",
+   "<p>Huling Sabado ng buwan, pagkatapos ng ikalawang shift. Naupo ang water treatment technician na si Ms. Grace Tolentino, 35, kasama ang reverse osmosis log para ihanda ang monthly summary para sa chief technician na si Mr. Arnel Bautista.</p>"
+  ],
+  [
+   "<p>She notices that product water conductivity has crept up from 8 to 19 microsiemens per centimeter over the month, while the feed water has stayed near 400. No alarm has sounded, because the alarm is set at 30. Product flow has also fallen a little over the same weeks.</p>",
+   "<p>Napansin niyang unti-unting tumaas ang product water conductivity mula 8 hanggang 19 microsiemens per centimeter sa loob ng buwan, habang nanatili sa mga 400 ang feed water. Walang tumunog na alarm, dahil naka-set ito sa 30. Bahagya ring bumaba ang product flow sa parehong mga linggo.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What was the percent rejection at the start of the month, and what is it now?</li>",
+   "<li>Ano ang percent rejection sa simula ng buwan, at ano ito ngayon?</li>"
+  ],
+  [
+   "<li>No alarm has sounded. Is there anything to report?</li>",
+   "<li>Walang tumunog na alarm. May dapat bang i-report?</li>"
+  ],
+  [
+   "<li>What might be happening to the membrane?</li>",
+   "<li>Ano ang maaaring nangyayari sa membrane?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>How reverse osmosis works</h2>",
+   "<h2>Paano gumagana ang reverse osmosis</h2>"
+  ],
+  [
+   "<p>Separate salty water from pure water with a fine membrane, and water moves on its own toward the salty side. This is osmosis. Reverse osmosis uses a pump to push the other way: pressure forces water out of the salty side, through the membrane, and leaves the salts behind.</p>",
+   "<p>Paghiwalayin ang maalat na tubig at purong tubig gamit ang pinong membrane, at kusang lilipat ang tubig papunta sa maalat na panig. Ito ang osmosis. Gumagamit ng pump ang reverse osmosis para itulak sa kabilang direksyon: pinipilit ng pressure na lumabas ang tubig mula sa maalat na panig, dumaan sa membrane, at iwan ang salts.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 2.</b> Inside a spiral-wound membrane. Cutaway of a spiral-wound reverse osmosis membrane showing feed, product, and reject.</figcaption>",
+   "<figcaption><b>Figure 2.</b> Sa loob ng spiral-wound membrane. Cutaway ng spiral-wound reverse osmosis membrane na nagpapakita ng feed, product, at reject.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 3 &middot; Inside the reverse osmosis unit</p>",
+   "<p class=\"tc-viz-title\">Figure 3 &middot; Sa loob ng reverse osmosis unit</p>"
+  ],
+  [
+   "<li><b>Feed</b>Pretreated water enters.</li>",
+   "<li><b>Feed</b>Pumapasok ang pretreated water.</li>"
+  ],
+  [
+   "<li><b>Pump</b>Raises the pressure against the membrane.</li>",
+   "<li><b>Pump</b>Tinataasan ang pressure laban sa membrane.</li>"
+  ],
+  [
+   "<li><b>Membrane</b>Water passes; most salts, bacteria, and endotoxin do not.</li>",
+   "<li><b>Membrane</b>Nakakalusot ang tubig; karamihan ng salts, bacteria, at endotoxin ay hindi.</li>"
+  ],
+  [
+   "<li><b>Product</b>Clean water goes on to the loop.</li>",
+   "<li><b>Product</b>Tumutuloy ang malinis na tubig sa loop.</li>"
+  ],
+  [
+   "<li><b>Reject</b>Concentrated water goes to drain, or part of it is recycled.</li>",
+   "<li><b>Reject</b>Pumupunta sa drain ang concentrated water, o nire-recycle ang bahagi nito.</li>"
+  ],
+  [
+   "<figcaption><b>Figure 4.</b> Some systems pass the product water through a second set of membranes (dual pass) for higher purity. The principle at each pass is the same.</figcaption>",
+   "<figcaption><b>Figure 4.</b> Ipinapadaan ng ilang system ang product water sa ikalawang set ng membranes (dual pass) para sa mas mataas na purity. Pareho ang prinsipyo sa bawat pass.</figcaption>"
+  ],
+  [
+   "<p>A membrane is damaged by chlorine, plugged by scale and dirt, and fouled by bacteria. That is why the pretreatment stages matter so much. Temperature matters as well, because water moves through the membrane more slowly when it is cold: output falls by roughly 3 percent for each degree Celsius the feed water cools. The practical point is that a unit that keeps up in summer may fall short on a cold morning.</p>",
+   "<p>Napipinsala ng chlorine ang membrane, nababara ng scale at dumi, at nagkakaroon ng fouling dahil sa bacteria. Kaya napakahalaga ng pretreatment stages. Mahalaga rin ang temperatura, dahil mas mabagal dumaan ang tubig sa membrane kapag malamig: bumababa ang output nang mga 3 percent sa bawat degree Celsius na paglamig ng feed water. Ang praktikal na punto: puwedeng kulangin sa malamig na umaga ang unit na nakakaya ang demand sa tag-init.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>The readings that matter and what moves them</h2>",
+   "<h2>Ang mahahalagang reading at ano ang nagpapabago sa mga ito</h2>"
+  ],
+  [
+   "<p>A typical unit shows the readings below. Record all of them at the same time each day, with the system running steadily, so that each day can be compared fairly with the last.</p>",
+   "<p>Ipinapakita ng karaniwang unit ang readings sa ibaba. Itala ang lahat sa parehong oras araw-araw, habang steady ang takbo ng system, para patas na maikumpara ang bawat araw sa nakaraan.</p>"
+  ],
+  [
+   "<th>Reading</th>",
+   "<th>Reading</th>"
+  ],
+  [
+   "<th>What it tells you</th>",
+   "<th>Ano ang sinasabi nito sa iyo</th>"
+  ],
+  [
+   "<th>If it rises</th>",
+   "<th>Kung tumataas</th>"
+  ],
+  [
+   "<th>If it falls</th>",
+   "<th>Kung bumababa</th>"
+  ],
+  [
+   "<td>Feed pressure (before the pump)</td>",
+   "<td>Feed pressure (bago ang pump)</td>"
+  ],
+  [
+   "<td>Whether pretreatment is supplying enough water</td>",
+   "<td>Kung sapat ang tubig na sinu-supply ng pretreatment</td>"
+  ],
+  [
+   "<td>Rarely a problem</td>",
+   "<td>Bihirang maging problema</td>"
+  ],
+  [
+   "<td>Clogged prefilter, low supply, or a tank in backwash</td>",
+   "<td>Baradong prefilter, mababang supply, o tank na nagba-backwash</td>"
+  ],
+  [
+   "<td>Pump (membrane) pressure</td>",
+   "<td>Pump (membrane) pressure</td>"
+  ],
+  [
+   "<td>The push against the membrane</td>",
+   "<td>Ang tulak laban sa membrane</td>"
+  ],
+  [
+   "<td>Membrane fouling or scaling, colder water, or a reject valve closed down too far</td>",
+   "<td>Fouling o scaling ng membrane, mas malamig na tubig, o reject valve na sobrang isinara</td>"
+  ],
+  [
+   "<td>Pump wear, a leak, or low feed</td>",
+   "<td>Pagkaluma ng pump, tagas, o mababang feed</td>"
+  ],
+  [
+   "<td>Product flow</td>",
+   "<td>Product flow</td>"
+  ],
+  [
+   "<td>How much clean water is made</td>",
+   "<td>Gaano karaming malinis na tubig ang nagagawa</td>"
+  ],
+  [
+   "<td>Warmer water; or a damaged membrane letting too much through</td>",
+   "<td>Mas mainit na tubig; o sirang membrane na nagpapalusot ng sobra</td>"
+  ],
+  [
+   "<td>Fouling, scaling, colder water, low pressure</td>",
+   "<td>Fouling, scaling, mas malamig na tubig, mababang pressure</td>"
+  ],
+  [
+   "<td>Reject flow</td>",
+   "<td>Reject flow</td>"
+  ],
+  [
+   "<td>How much water carries the salts away</td>",
+   "<td>Gaano karaming tubig ang nagdadala ng salts palayo</td>"
+  ],
+  [
+   "<td>Less recovery; water wasted</td>",
+   "<td>Mas mababang recovery; nasasayang na tubig</td>"
+  ],
+  [
+   "<td>Risk of scaling; check the reject valve setting</td>",
+   "<td>Panganib ng scaling; i-check ang setting ng reject valve</td>"
+  ],
+  [
+   "<td>Feed conductivity</td>",
+   "<td>Feed conductivity</td>"
+  ],
+  [
+   "<td>The mineral load coming in</td>",
+   "<td>Ang mineral load na pumapasok</td>"
+  ],
+  [
+   "<td>Source change, or the softener passing brine</td>",
+   "<td>Pagbabago ng source, o softener na nagpapalusot ng brine</td>"
+  ],
+  [
+   "<td>Source change</td>",
+   "<td>Pagbabago ng source</td>"
+  ],
+  [
+   "<td>Product conductivity</td>",
+   "<td>Product conductivity</td>"
+  ],
+  [
+   "<td>The mineral load getting through</td>",
+   "<td>Ang mineral load na nakakalusot</td>"
+  ],
+  [
+   "<td>Membrane damage, a leaking seal, a higher feed load, warmer water</td>",
+   "<td>Pinsala sa membrane, tumatagas na seal, mas mataas na feed load, mas mainit na tubig</td>"
+  ],
+  [
+   "<td>Usually good; confirm that the sensor is working</td>",
+   "<td>Karaniwang mabuti; kumpirmahing gumagana ang sensor</td>"
+  ],
+  [
+   "<td>Feed temperature</td>",
+   "<td>Feed temperature</td>"
+  ],
+  [
+   "<td>Explains changes in flow</td>",
+   "<td>Ipinapaliwanag ang mga pagbabago sa flow</td>"
+  ],
+  [
+   "<td>More flow, slightly lower rejection</td>",
+   "<td>Mas maraming flow, bahagyang mas mababang rejection</td>"
+  ],
+  [
+   "<td>Less flow</td>",
+   "<td>Mas kaunting flow</td>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Always look at the temperature before you blame the membrane. A cold morning lowers product flow on a perfectly healthy unit.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Laging tingnan ang temperatura bago sisihin ang membrane. Pinapababa ng malamig na umaga ang product flow kahit maayos na maayos ang unit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Two calculations every technician should know</h2>",
+   "<h2>Dalawang kalkulasyon na dapat alam ng bawat technician</h2>"
+  ],
+  [
+   "<p>Conductivity measures how easily water carries electricity, and that depends on the salts dissolved in it. So conductivity is a convenient stand-in for the amount of dissolved material. Rejection tells you how well the membrane is separating. A healthy membrane usually rejects well over 90 percent; your system&rsquo;s manual gives the expected figure and the alarm point. Recovery tells you how hard the membrane is being worked. Push recovery too high and the salts concentrate on the reject side until they form scale.</p>",
+   "<p>Sinusukat ng conductivity kung gaano kadaling magdala ng kuryente ang tubig, at nakadepende iyon sa salts na natunaw dito. Kaya praktikal na panukat ng dami ng dissolved material ang conductivity. Sinasabi ng rejection kung gaano kahusay maghiwalay ang membrane. Karaniwang higit na mataas sa 90 percent ang rejection ng maayos na membrane; ibinibigay ng manual ng system mo ang inaasahang figure at alarm point. Sinasabi ng recovery kung gaano kabigat ang trabaho ng membrane. Itaas nang sobra ang recovery at magiging concentrated ang salts sa reject side hanggang bumuo ng scale.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 5.</b> Rejection and recovery. Formulas and worked examples for percent rejection and percent recovery.</figcaption>",
+   "<figcaption><b>Figure 5.</b> Rejection at recovery. Mga formula at halimbawa ng pagkalkula ng percent rejection at percent recovery.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 6.</b> Reading the changes. Four trend sketches for a reverse osmosis unit with likely causes.</figcaption>",
+   "<figcaption><b>Figure 6.</b> Pagbasa ng mga pagbabago. Apat na trend sketch para sa reverse osmosis unit kasama ang malamang na mga sanhi.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Reading the changes</p>",
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Pagbasa ng mga pagbabago</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Rejection falling</b>Membrane damage (often from chlorine), a leaking seal, or scaling. Report it even if no alarm has sounded.</div><div class=\"tc-card\"><b>Product flow falling</b>Fouling or scaling, colder feed water, or low pump pressure.</div><div class=\"tc-card\"><b>Feed-side pressure drop rising</b>The membrane or its prefilter is plugging.</div><div class=\"tc-card\"><b>Sudden change after service</b>Something was put back together incorrectly.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Bumababa ang rejection</b>Pinsala sa membrane (madalas mula sa chlorine), tumatagas na seal, o scaling. I-report kahit walang tumunog na alarm.</div><div class=\"tc-card\"><b>Bumababa ang product flow</b>Fouling o scaling, mas malamig na feed water, o mababang pump pressure.</div><div class=\"tc-card\"><b>Tumataas ang pressure drop sa feed side</b>Nababara ang membrane o ang prefilter nito.</div><div class=\"tc-card\"><b>Biglang pagbabago pagkatapos ng service</b>May hindi tamang pagkakabuo muli.</div></div>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Conductivity does not detect chlorine, chloramine, bacteria, or endotoxin. A perfect rejection figure never replaces the chlorine test or the monthly cultures.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Hindi nade-detect ng conductivity ang chlorine, chloramine, bacteria, o endotoxin. Hindi kailanman pinapalitan ng perpektong rejection figure ang chlorine test o buwanang cultures.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>Recognizing the pattern</h2>",
+   "<h2>Pagkilala sa pattern</h2>"
+  ],
+  [
+   "<p>A single reading can mislead you. The pattern across several readings points to the cause, the way a set of symptoms points to a diagnosis.</p>",
+   "<p>Puwede kang mailigaw ng iisang reading. Ang pattern sa ilang reading ang nagtuturo sa sanhi, gaya ng pagturo ng grupo ng sintomas sa diagnosis.</p>"
+  ],
+  [
+   "<th>Pattern</th>",
+   "<th>Pattern</th>"
+  ],
+  [
+   "<th>Most likely cause</th>",
+   "<th>Pinakamalamang na sanhi</th>"
+  ],
+  [
+   "<th>What usually follows</th>",
+   "<th>Karaniwang kasunod na gagawin</th>"
+  ],
+  [
+   "<td>Product flow falling slowly, pump pressure rising, rejection steady</td>",
+   "<td>Dahan-dahang bumababa ang product flow, tumataas ang pump pressure, steady ang rejection</td>"
+  ],
+  [
+   "<td>Fouling by particles or biological growth</td>",
+   "<td>Fouling dahil sa particles o biological growth</td>"
+  ],
+  [
+   "<td>Check the prefilters and pretreatment; membrane cleaning by the supplier</td>",
+   "<td>I-check ang prefilters at pretreatment; membrane cleaning ng supplier</td>"
+  ],
+  [
+   "<td>Product flow falling, rejection falling</td>",
+   "<td>Bumababa ang product flow, bumababa ang rejection</td>"
+  ],
+  [
+   "<td>Scaling from hardness</td>",
+   "<td>Scaling dahil sa hardness</td>"
+  ],
+  [
+   "<td>Check softener performance; cleaning with a descaling agent by the supplier</td>",
+   "<td>I-check ang softener performance; paglilinis gamit ang descaling agent ng supplier</td>"
+  ],
+  [
+   "<td>Product flow rising, rejection falling</td>",
+   "<td>Tumataas ang product flow, bumababa ang rejection</td>"
+  ],
+  [
+   "<td>Membrane damage, classically from chlorine</td>",
+   "<td>Pinsala sa membrane, karaniwang mula sa chlorine</td>"
+  ],
+  [
+   "<td>Check the chlorine logs; membrane replacement</td>",
+   "<td>I-check ang chlorine logs; pagpapalit ng membrane</td>"
+  ],
+  [
+   "<td>Sudden jump in product conductivity after service</td>",
+   "<td>Biglang pagtaas ng product conductivity pagkatapos ng service</td>"
+  ],
+  [
+   "<td>A seal or connector not seated</td>",
+   "<td>Hindi nakalapat nang maayos ang seal o connector</td>"
+  ],
+  [
+   "<td>Call the service provider back</td>",
+   "<td>Pabalikin ang service provider</td>"
+  ],
+  [
+   "<td>Everything changes together on one day</td>",
+   "<td>Sabay-sabay na nagbago ang lahat sa isang araw</td>"
+  ],
+  [
+   "<td>The feed water changed</td>",
+   "<td>Nagbago ang feed water</td>"
+  ],
+  [
+   "<td>Check the source; compare feed conductivity and temperature</td>",
+   "<td>I-check ang source; ikumpara ang feed conductivity at temperatura</td>"
+  ],
+  [
+   "<p>Membranes are cleaned or replaced by trained service staff, with chemicals and procedures specific to each membrane. Your part is to notice early, report with figures, and make sure the cause upstream is fixed. Otherwise the new membrane goes the same way as the old one.</p>",
+   "<p>Nililinis o pinapalitan ang membranes ng trained service staff, gamit ang chemicals at procedures na partikular sa bawat membrane. Ang bahagi mo ay mapansin nang maaga, mag-report kasama ang figures, at siguraduhing naayos ang sanhi sa upstream. Kung hindi, matutulad ang bagong membrane sa luma.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>Start-up, shutdown, and alarms</h2>",
+   "<h2>Start-up, shutdown, at alarms</h2>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 8 &middot; A routine start-up</p>",
+   "<p class=\"tc-viz-title\">Figure 8 &middot; Isang routine start-up</p>"
+  ],
+  [
+   "<li><b>Check pretreatment</b>Tanks in service, timers correct, valves in their normal positions.</li>",
+   "<li><b>I-check ang pretreatment</b>Nasa service ang tanks, tama ang timers, nasa normal na posisyon ang valves.</li>"
+  ],
+  [
+   "<li><b>Open the feed</b>Confirm that the feed pressure is adequate.</li>",
+   "<li><b>Buksan ang feed</b>Kumpirmahing sapat ang feed pressure.</li>"
+  ],
+  [
+   "<li><b>Start the unit</b>Many units flush to drain first; product is diverted until its quality is acceptable.</li>",
+   "<li><b>Paandarin ang unit</b>Maraming unit ang nagfa-flush muna sa drain; inililihis ang product hanggang maging acceptable ang quality nito.</li>"
+  ],
+  [
+   "<li><b>Wait for steady readings</b>Do not test or record during the first minutes.</li>",
+   "<li><b>Hintaying maging steady ang readings</b>Huwag mag-test o mag-record sa unang mga minuto.</li>"
+  ],
+  [
+   "<li><b>Record and compare</b>Today&rsquo;s readings against yesterday and last month.</li>",
+   "<li><b>Itala at ikumpara</b>Ang readings ngayon laban sa kahapon at nakaraang buwan.</li>"
+  ],
+  [
+   "<p>Many units flush themselves at intervals while idle, so that water does not stand against the membrane. A unit left switched off for days grows bacteria and may need disinfection before use. After any long shutdown, follow your procedure before the water goes to patients.</p>",
+   "<p>Maraming unit ang kusang nagfa-flush sa takdang interval habang idle, para hindi nakatigil ang tubig sa membrane. Tinutubuan ng bacteria ang unit na naiwang naka-off nang ilang araw at puwedeng mangailangan ng disinfection bago gamitin. Pagkatapos ng anumang mahabang shutdown, sundin ang procedure mo bago pumunta sa mga pasyente ang tubig.</p>"
+  ],
+  [
+   "<th>Alarm</th>",
+   "<th>Alarm</th>"
+  ],
+  [
+   "<th>What the unit usually does</th>",
+   "<th>Ang karaniwang ginagawa ng unit</th>"
+  ],
+  [
+   "<th>First checks</th>",
+   "<th>Mga unang check</th>"
+  ],
+  [
+   "<td>Low feed pressure</td>",
+   "<td>Mababang feed pressure</td>"
+  ],
+  [
+   "<td>Stops the pump to protect it</td>",
+   "<td>Inihihinto ang pump para protektahan ito</td>"
+  ],
+  [
+   "<td>Supply, prefilter pressure drop, a tank in backwash or regeneration, a closed valve</td>",
+   "<td>Supply, prefilter pressure drop, tank na nagba-backwash o nagre-regenerate, saradong valve</td>"
+  ],
+  [
+   "<td>High product conductivity</td>",
+   "<td>Mataas na product conductivity</td>"
+  ],
+  [
+   "<td>Diverts product to drain, or alarms</td>",
+   "<td>Inililihis ang product sa drain, o nag-a-alarm</td>"
+  ],
+  [
+   "<td>Feed conductivity, softener status, recent service, the rejection trend</td>",
+   "<td>Feed conductivity, softener status, kamakailang service, rejection trend</td>"
+  ],
+  [
+   "<td>High temperature</td>",
+   "<td>Mataas na temperatura</td>"
+  ],
+  [
+   "<td>Stops to protect the membrane</td>",
+   "<td>Humihinto para protektahan ang membrane</td>"
+  ],
+  [
+   "<td>Feed temperature; a pump running against a closed valve</td>",
+   "<td>Feed temperature; pump na tumatakbo laban sa saradong valve</td>"
+  ],
+  [
+   "<td>Low product flow or low pressure in the loop</td>",
+   "<td>Mababang product flow o mababang pressure sa loop</td>"
+  ],
+  [
+   "<td>Machines alarm for low water</td>",
+   "<td>Nag-a-alarm ang machines dahil sa kulang na tubig</td>"
+  ],
+  [
+   "<td>Demand at that moment, temperature, the product flow trend</td>",
+   "<td>Demand sa oras na iyon, temperatura, product flow trend</td>"
+  ],
+  [
+   "<td>Motor overload</td>",
+   "<td>Motor overload</td>"
+  ],
+  [
+   "<td>Pump trips</td>",
+   "<td>Nagti-trip ang pump</td>"
+  ],
+  [
+   "<td>Do not reset it again and again; report it for an electrical check</td>",
+   "<td>Huwag itong paulit-ulit na i-reset; i-report para sa electrical check</td>"
+  ],
+  [
+   "<figcaption><b>Figure 9.</b> In a dual-pass system each pass has its own readings. Record both, and calculate the rejection for each pass.</figcaption>",
+   "<figcaption><b>Figure 9.</b> Sa dual-pass system, may sariling readings ang bawat pass. Itala ang dalawa, at kalkulahin ang rejection para sa bawat pass.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>Not enough water at peak</h3>",
+   "<h3>Kulang ang tubig sa peak</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>On Monday mornings at 6:30, when every station starts at once, three or four machines alarm for low water pressure.</dd>",
+   "<dd>Tuwing Lunes ng umaga, 6:30, kapag sabay-sabay nagsisimula ang lahat ng station, tatlo o apat na machine ang nag-a-alarm para sa low water pressure.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>Demand is more than the system can deliver at that moment. The feed water may be colder, the membrane may be fouled, or a station may have been added.</dd>",
+   "<dd>Mas mataas ang demand kaysa sa kayang ibigay ng system sa oras na iyon. Puwedeng mas malamig ang feed water, may fouling sa membrane, o may nadagdag na station.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Record product flow and feed temperature at the time of the alarms, and report. Ask the charge nurse whether starts can be staggered while the cause is found.</dd>",
+   "<dd>Itala ang product flow at feed temperature sa oras ng alarms, at i-report. Itanong sa charge nurse kung puwedeng hindi sabay-sabay ang pagsisimula habang hinahanap ang sanhi.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>Capacity problems show first at peak demand.</dd>",
+   "<dd>Unang nakikita ang capacity problems sa peak demand.</dd>"
+  ],
+  [
+   "<h3>Rejection fell after the breakthrough</h3>",
+   "<h3>Bumaba ang rejection pagkatapos ng breakthrough</h3>"
+  ],
+  [
+   "<dd>A week after a chlorine breakthrough, percent rejection is three points lower than before it and has not recovered.</dd>",
+   "<dd>Isang linggo pagkatapos ng chlorine breakthrough, mas mababa ng tatlong puntos ang percent rejection kaysa bago nito at hindi pa bumabalik.</dd>"
+  ],
+  [
+   "<dd>Chlorine has probably damaged the membrane.</dd>",
+   "<dd>Malamang na napinsala ng chlorine ang membrane.</dd>"
+  ],
+  [
+   "<dd>Report it with the before-and-after figures. Expect that the membrane will need to be replaced.</dd>",
+   "<dd>I-report ito kasama ang figures bago at pagkatapos. Asahang kailangang palitan ang membrane.</dd>"
+  ],
+  [
+   "<dd>Each stage protects the next one. A carbon failure becomes a membrane failure.</dd>",
+   "<dd>Pinoprotektahan ng bawat stage ang kasunod. Ang carbon failure ay nagiging membrane failure.</dd>"
+  ],
+  [
+   "<h3>The reject line is hot</h3>",
+   "<h3>Mainit ang reject line</h3>"
+  ],
+  [
+   "<dd>At 9:15 during the first shift, the reverse osmosis pump housing is hot to the touch and much louder than usual.</dd>",
+   "<dd>Nang 9:15 sa unang shift, mainit hawakan ang reverse osmosis pump housing at mas maingay nang husto kaysa karaniwan.</dd>"
+  ],
+  [
+   "<dd>The pump may be running against a closed valve, or without enough feed water.</dd>",
+   "<dd>Puwedeng tumatakbo ang pump laban sa saradong valve, o kulang ang feed water.</dd>"
+  ],
+  [
+   "<dd>Follow the shutdown procedure. Check the valve positions and the feed pressure, and report before you restart.</dd>",
+   "<dd>Sundin ang shutdown procedure. I-check ang posisyon ng valves at feed pressure, at mag-report bago mag-restart.</dd>"
+  ],
+  [
+   "<dd>A pump that runs dry fails within minutes.</dd>",
+   "<dd>Pumapalya sa loob ng ilang minuto ang pump na tumatakbo nang walang tubig.</dd>"
+  ],
+  [
+   "<h3>Low flow on a cold morning</h3>",
+   "<h3>Mababang flow sa malamig na umaga</h3>"
+  ],
+  [
+   "<dd>On a cool January morning, product flow is a tenth lower than yesterday. Feed water temperature has dropped four degrees overnight.</dd>",
+   "<dd>Isang malamig na umaga ng Enero, mas mababa ng isang ikasampu ang product flow kaysa kahapon. Bumaba ng apat na degree ang feed water temperature sa magdamag.</dd>"
+  ],
+  [
+   "<dd>Cold water passes through the membrane more slowly. A fall of this size is about what the temperature change predicts.</dd>",
+   "<dd>Mas mabagal dumaan sa membrane ang malamig na tubig. Halos tugma sa inaasahan mula sa pagbabago ng temperatura ang ganitong laki ng pagbaba.</dd>"
+  ],
+  [
+   "<dd>Record both readings and the temperature. If flow recovers as the water warms through the day, there is no fault. If it does not, report it.</dd>",
+   "<dd>Itala ang parehong reading at ang temperatura. Kung bumalik ang flow habang umiinit ang tubig sa maghapon, walang sira. Kung hindi, i-report ito.</dd>"
+  ],
+  [
+   "<dd>Checking the temperature first prevents a needless service call, and it teaches you how your own system normally behaves.</dd>",
+   "<dd>Naiiwasan ng pag-check muna sa temperatura ang hindi kailangang service call, at natututuhan mo kung paano normal na gumagana ang sarili mong system.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Calculate rejection yourself now and then. Do not rely only on the display.</li><li>Compare today with last month, not only with yesterday.</li><li>Conductivity tells you nothing about chlorine or bacteria.</li><li>Walk the loop with the drawing once a year and mark everything that has changed.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Kalkulahin mo mismo ang rejection paminsan-minsan. Huwag umasa lang sa display.</li><li>Ikumpara ang ngayon sa nakaraang buwan, hindi lang sa kahapon.</li><li>Walang sinasabi ang conductivity tungkol sa chlorine o bacteria.</li><li>Libutin ang loop kasama ang drawing isang beses sa isang taon at markahan ang lahat ng nagbago.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: The numbers that drifted</h2>",
+   "<h2>Balik sa case: Ang mga numerong unti-unting nagbago</h2>"
+  ],
+  [
+   "<p><strong>The rejection, then and now.</strong> At the start of the month rejection was (400 &minus; 8) &divide; 400 = 98 percent. Now it is (400 &minus; 19) &divide; 400 = about 95 percent. The membrane is letting through more than twice as much salt as it did four weeks ago.</p>",
+   "<p><strong>Ang rejection, noon at ngayon.</strong> Sa simula ng buwan, ang rejection ay (400 &minus; 8) &divide; 400 = 98 percent. Ngayon, ito ay (400 &minus; 19) &divide; 400 = mga 95 percent. Higit sa doble na ang salts na pinapalusot ng membrane kumpara noong apat na linggo ang nakaraan.</p>"
+  ],
+  [
+   "<p><strong>Is there anything to report?</strong> Yes. The alarm has not sounded, but the trend is clear, and a clear trend is reportable. Tell Mr. Bautista, or whoever is responsible for the system, with the figures in front of you, and record that you told him. An alarm marks the point where the problem is already large; a trend lets the unit act while it is still small.</p>",
+   "<p><strong>May dapat bang i-report?</strong> Oo. Hindi pa tumunog ang alarm, pero malinaw ang trend, at dapat i-report ang malinaw na trend. Sabihan si Mr. Bautista, o kung sino ang responsable sa system, habang nasa harap mo ang figures, at itala na sinabihan mo siya. Minamarkahan ng alarm ang puntong malaki na ang problema; pinapayagan ng trend ang unit na kumilos habang maliit pa ito.</p>"
+  ],
+  [
+   "<p><strong>What might be happening to the membrane.</strong> Falling rejection together with falling flow suggests the membrane is scaling or fouling. Falling rejection on its own, especially after a chlorine breakthrough, suggests the membrane has been damaged. Finding the cause is for the responsible person and the service provider. Your part was to notice it three weeks before the alarm would have.</p>",
+   "<p><strong>Ano ang maaaring nangyayari sa membrane.</strong> Ang sabay na pagbaba ng rejection at flow ay nagpapahiwatig ng scaling o fouling sa membrane. Ang pagbaba ng rejection lang, lalo na pagkatapos ng chlorine breakthrough, ay nagpapahiwatig na napinsala ang membrane. Ang paghahanap ng sanhi ay para sa responsableng tao at service provider. Ang bahagi mo ay mapansin ito nang tatlong linggo bago pa sana tumunog ang alarm.</p>"
+  ]
+ ]
+}

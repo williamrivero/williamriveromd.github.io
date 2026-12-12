@@ -1,0 +1,673 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">The roller pump and why displayed flow can be untrue, the pressure sensors, the heparin syringe pump, and their checks.</p>",
+   "<p class=\"hero-sub\">Ang roller pump at bakit puwedeng hindi totoo ang displayed flow, ang pressure sensors, ang heparin syringe pump, at ang checks ng mga ito.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Explain how the roller pump moves blood, and what makes displayed flow differ from true flow.</li>",
+   "<li>Ipaliwanag kung paano nagpapadaloy ng dugo ang roller pump, at kung bakit naiiba ang displayed flow sa totoong flow.</li>"
+  ],
+  [
+   "<li>Interpret arterial, venous, and transmembrane pressures, and verify the sensors.</li>",
+   "<li>Bigyang-kahulugan ang arterial, venous, at transmembrane pressures, at i-verify ang sensors.</li>"
+  ],
+  [
+   "<li>Describe how the heparin syringe pump works and how its delivery is checked.</li>",
+   "<li>Ilarawan kung paano gumagana ang heparin syringe pump at paano chine-check ang delivery nito.</li>"
+  ],
+  [
+   "<li>Carry out blood-side checks at maintenance and troubleshoot common faults.</li>",
+   "<li>Gawin ang blood-side checks sa maintenance at i-troubleshoot ang karaniwang faults.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Think of a taxi meter. It does not measure the road. It counts the turns of the wheels and multiplies by the size of the tire. Put on a smaller tire, and the meter runs wrong while looking perfectly normal. The blood side of the machine works the same way. It looks simple: a pump, some tubing, and a few pressure readings. But the number the nurse trusts most, blood flow, is calculated, not measured, and it is only as true as the pump&rsquo;s adjustment and the tubing size it was told to use.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Isipin ang metro ng taxi. Hindi nito sinusukat ang kalsada. Binibilang nito ang ikot ng gulong at minumultiply sa laki ng gulong. Kapag mas maliit na gulong ang ikinabit, mali na ang takbo ng metro kahit mukhang normal na normal. Ganoon din ang blood side ng machine. Mukhang simple: isang pump, tubing, at ilang pressure readings. Pero ang numerong pinakapinagkakatiwalaan ng nurse, ang blood flow, ay kinukuwenta, hindi sinusukat, at kasingtotoo lang ito ng adjustment ng pump at ng tubing size na sinabihan itong gamitin.</div>"
+  ],
+  [
+   "<p>The picture has a limit. A passenger can check a taxi fare against a map. Nobody at the chair can check blood flow by looking at it. The error shows up weeks later as a lower dialysis dose, if anyone thinks to compare machines. This module covers the pump, the pressures, and the small syringe pump that delivers blood thinner. Module 7 covers the safety systems.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Puwedeng i-check ng pasahero ang pamasahe sa taxi gamit ang mapa. Walang nasa tabi ng chair ang makakapag-check ng blood flow sa pagtingin lang. Lumilitaw ang error ilang linggo pagkaraan bilang mas mababang dialysis dose, kung may makaisip na ikumpara ang machines. Sakop ng module na ito ang pump, pressures, at maliit na syringe pump na nagbibigay ng pampalabnaw ng dugo. Sakop ng Module 7 ang safety systems.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 1.</b> The blood circuit. This module follows the pump, the pressure monitoring points, and the heparin line.</figcaption>",
+   "<figcaption><b>Figure 1.</b> Ang blood circuit. Sinusundan ng module na ito ang pump, pressure monitoring points, at heparin line.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Roller pump</b>A pump whose rollers squeeze tubing to push blood forward.</div><div class=\"tc-card\"><b>Occlusion</b>How firmly the rollers squeeze the tubing.</div><div class=\"tc-card\"><b>Pump segment</b>The section of tubing inside the pump.</div><div class=\"tc-card\"><b>Arterial pressure</b>Pressure before the pump; normally negative.</div><div class=\"tc-card\"><b>Venous pressure</b>Pressure on the return side; normally positive.</div><div class=\"tc-card\"><b>Transducer protector</b>A filter that keeps blood out of the pressure sensor.</div><div class=\"tc-card\"><b>Syringe pump</b>A motor that pushes a syringe plunger at a set rate.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Roller pump</b>Pump na pinipisil ng rollers ang tubing para itulak ang dugo pasulong.</div><div class=\"tc-card\"><b>Occlusion</b>Gaano kahigpit pinipisil ng rollers ang tubing.</div><div class=\"tc-card\"><b>Pump segment</b>Bahagi ng tubing sa loob ng pump.</div><div class=\"tc-card\"><b>Arterial pressure</b>Pressure bago ang pump; karaniwang negative.</div><div class=\"tc-card\"><b>Venous pressure</b>Pressure sa return side; karaniwang positive.</div><div class=\"tc-card\"><b>Transducer protector</b>Filter na pumipigil sa dugo na pumasok sa pressure sensor.</div><div class=\"tc-card\"><b>Syringe pump</b>Motor na nagtutulak ng syringe plunger sa nakatakdang rate.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: Adequacy falling on one machine</h2>",
+   "<h2>Case: Bumababa ang adequacy sa isang machine</h2>"
+  ],
+  [
+   "<p>At the quarterly quality meeting, the attending nephrologist, Dr. Celia Navarro, raises a pattern she has followed for three months. Patients dialyzed on machine 5 have lower adequacy results than the same patients have on other machines. Their prescriptions, dialyzers, and treatment times are the same.</p>",
+   "<p>Sa quarterly quality meeting, ibinahagi ng attending nephrologist na si Dr. Celia Navarro ang pattern na tatlong buwan na niyang sinusubaybayan. Mas mababa ang adequacy results ng mga pasyenteng dini-dialyze sa machine 5 kaysa sa parehong mga pasyente kapag nasa ibang machines. Pareho ang prescriptions, dialyzers, at treatment times nila.</p>"
+  ],
+  [
+   "<p>Machine 5 shows the prescribed blood flow on its screen at every session. The biomedical technician, Mr. Efren Dizon, checks the service log. Machine 5 had its blood pump rotor replaced four months ago.</p>",
+   "<p>Ipinapakita ng Machine 5 ang prescribed blood flow sa screen nito sa bawat session. Chine-check ng biomedical technician na si Mr. Efren Dizon ang service log. Pinalitan ang blood pump rotor ng Machine 5 apat na buwan na ang nakaraan.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>Why might true blood flow differ from the displayed value?</li>",
+   "<li>Bakit maaaring iba ang totoong blood flow sa displayed value?</li>"
+  ],
+  [
+   "<li>What do you check on machine 5?</li>",
+   "<li>Ano ang iche-check mo sa machine 5?</li>"
+  ],
+  [
+   "<li>What would you say to the nephrologist while you investigate?</li>",
+   "<li>Ano ang sasabihin mo sa nephrologist habang nag-iimbestiga ka?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>The blood pump</h2>",
+   "<h2>Ang blood pump</h2>"
+  ],
+  [
+   "<p>The blood pump never touches blood. Its rollers press a thick section of tubing, the pump segment, against a curved track and push the blood ahead of them, the way you push toothpaste along a tube with your thumb. The flow shown on the screen is calculated from the pump speed and the tubing size. It is not measured directly.</p>",
+   "<p>Hindi kailanman humahawak sa dugo ang blood pump. Idinidiin ng rollers nito ang makapal na bahagi ng tubing, ang pump segment, sa curved track at itinutulak ang dugo sa unahan nito, tulad ng pagtulak mo ng toothpaste sa tube gamit ang hinlalaki. Kinukuwenta ang flow na ipinapakita sa screen mula sa pump speed at tubing size. Hindi ito direktang sinusukat.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> The blood circuit and its monitoring points. Hemodialysis blood circuit with pressure monitoring points, air trap, and venous clamp.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Ang blood circuit at monitoring points nito. Hemodialysis blood circuit na may pressure monitoring points, air trap, at venous clamp.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 4.</b> Inside the roller pump. Roller blood pump cutaway with correct, loose, and tight occlusion.</figcaption>",
+   "<figcaption><b>Figure 4.</b> Sa loob ng roller pump. Cutaway ng roller blood pump na may tama, maluwag, at mahigpit na occlusion.</figcaption>"
+  ],
+  [
+   "<p>That calculation is only as true as its inputs. Anything that changes how much blood each turn of the rollers really moves makes the display wrong, and the screen will not show the difference.</p>",
+   "<p>Kasingtotoo lang ng inputs ang kuwentang iyon. Anumang bumabago sa totoong dami ng dugong napapagalaw ng bawat ikot ng rollers ay nagpapamali sa display, at hindi ipapakita ng screen ang pagkakaiba.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 5 &middot; What makes displayed blood flow untrue</p>",
+   "<p class=\"tc-viz-title\">Figure 5 &middot; Ano ang nagpapamali sa displayed blood flow</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Wrong tubing size selected</b>The machine calculates flow for a different diameter.</div><div class=\"tc-card\"><b>Occlusion too loose</b>Blood slips back past the rollers, so the real flow is lower than shown.</div><div class=\"tc-card\"><b>Occlusion too tight</b>Red cells are crushed and the tubing wears.</div><div class=\"tc-card\"><b>Very negative arterial pressure</b>The pump segment partly collapses and delivers less than calculated.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Maling tubing size ang napili</b>Kinukuwenta ng machine ang flow para sa ibang diameter.</div><div class=\"tc-card\"><b>Sobrang luwag ng occlusion</b>Nakakalusot pabalik sa rollers ang dugo, kaya mas mababa ang totoong flow kaysa sa ipinapakita.</div><div class=\"tc-card\"><b>Sobrang higpit ng occlusion</b>Nadudurog ang red cells at napupudpod ang tubing.</div><div class=\"tc-card\"><b>Napaka-negative na arterial pressure</b>Bahagyang nagko-collapse ang pump segment at mas kaunti ang naibibigay kaysa sa nakuwenta.</div></div>"
+  ],
+  [
+   "<p>Checking pump speed and occlusion by the service manual is a standard maintenance task. So is checking the pump cover switch, which must stop the pump if the cover is opened.</p>",
+   "<p>Standard maintenance task ang pag-check ng pump speed at occlusion ayon sa service manual. Ganoon din ang pag-check ng pump cover switch, na dapat magpahinto sa pump kapag binuksan ang cover.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Checking the blood pump</h2>",
+   "<h2>Pag-check ng blood pump</h2>"
+  ],
+  [
+   "<p>Each check below tests one input to the flow calculation, or one part that changes how much blood each turn of the rotor really moves.</p>",
+   "<p>Bawat check sa ibaba ay sumusubok sa isang input ng flow calculation, o isang part na bumabago sa totoong dami ng dugong napapagalaw ng bawat ikot ng rotor.</p>"
+  ],
+  [
+   "<th>Check</th>",
+   "<th>I-check</th>"
+  ],
+  [
+   "<th>Method, in outline</th>",
+   "<th>Paraan, sa pangkalahatan</th>"
+  ],
+  [
+   "<th>Why</th>",
+   "<th>Bakit</th>"
+  ],
+  [
+   "<td>Tubing size configuration</td>",
+   "<td>Configuration ng tubing size</td>"
+  ],
+  [
+   "<td>Compare the setting with the pump segment actually used in the unit</td>",
+   "<td>Ikumpara ang setting sa pump segment na talagang ginagamit sa unit</td>"
+  ],
+  [
+   "<td>Flow is calculated from speed and tubing size</td>",
+   "<td>Kinukuwenta ang flow mula sa speed at tubing size</td>"
+  ],
+  [
+   "<td>Occlusion</td>",
+   "<td>Occlusion</td>"
+  ],
+  [
+   "<td>By the manual: commonly a pressure-holding or fluid-column test with the rotor stationary</td>",
+   "<td>Ayon sa manual: karaniwang pressure-holding o fluid-column test na hindi gumagalaw ang rotor</td>"
+  ],
+  [
+   "<td>Too loose lowers real flow; too tight damages blood and tubing</td>",
+   "<td>Pinapababa ng sobrang luwag ang totoong flow; sinisira ng sobrang higpit ang dugo at tubing</td>"
+  ],
+  [
+   "<td>Rotor speed</td>",
+   "<td>Bilis ng rotor</td>"
+  ],
+  [
+   "<td>Count revolutions against a timer, or use service mode, at set speeds</td>",
+   "<td>Bilangin ang ikot gamit ang timer, o gumamit ng service mode, sa nakatakdang speeds</td>"
+  ],
+  [
+   "<td>Confirms that the motor does what the display says</td>",
+   "<td>Kinukumpirma na ginagawa ng motor ang sinasabi ng display</td>"
+  ],
+  [
+   "<td>Flow delivery</td>",
+   "<td>Delivery ng flow</td>"
+  ],
+  [
+   "<td>Where the manual provides it, collect the fluid pumped in a set time</td>",
+   "<td>Kung may ganitong paraan sa manual, kolektahin ang fluid na nai-pump sa nakatakdang oras</td>"
+  ],
+  [
+   "<td>The direct test of displayed against true flow</td>",
+   "<td>Direktang test ng displayed flow laban sa totoong flow</td>"
+  ],
+  [
+   "<td>Rollers, springs, tubing guides</td>",
+   "<td>Rollers, springs, tubing guides</td>"
+  ],
+  [
+   "<td>Inspect for wear, flat spots, and weak springs</td>",
+   "<td>Suriin kung may wear, flat spots, at mahinang springs</td>"
+  ],
+  [
+   "<td>Worn parts change occlusion</td>",
+   "<td>Binabago ng pudpod na parts ang occlusion</td>"
+  ],
+  [
+   "<td>Cover switch</td>",
+   "<td>Cover switch</td>"
+  ],
+  [
+   "<td>Open the cover with the pump running</td>",
+   "<td>Buksan ang cover habang umaandar ang pump</td>"
+  ],
+  [
+   "<td>The pump must stop</td>",
+   "<td>Dapat huminto ang pump</td>"
+  ],
+  [
+   "<td>Hand crank</td>",
+   "<td>Hand crank</td>"
+  ],
+  [
+   "<td>Present, fits, and turns freely</td>",
+   "<td>Naroon, kasya, at malayang umiikot</td>"
+  ],
+  [
+   "<td>Needed to return blood if power fails</td>",
+   "<td>Kailangan para ibalik ang dugo kapag nawalan ng power</td>"
+  ],
+  [
+   "<p>Real flow also falls when the arterial pressure before the pump is very negative. The tubing partly collapses between roller passes, so each pass carries less. The cause is a clinical matter for the nurse, but it explains why a correctly calibrated pump can still deliver less than displayed when the access is poor.</p>",
+   "<p>Bumababa rin ang totoong flow kapag napaka-negative ng arterial pressure bago ang pump. Bahagyang nagko-collapse ang tubing sa pagitan ng mga daan ng roller, kaya mas kaunti ang nadadala ng bawat daan. Clinical matter para sa nurse ang sanhi, pero ipinapaliwanag nito kung bakit kahit tama ang calibration ng pump ay puwede pa ring mas kaunti ang ibigay kaysa sa display kapag mahina ang access.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Reading the pressures</h2>",
+   "<h2>Pagbasa ng pressures</h2>"
+  ],
+  [
+   "<p>Each pressure reading tells you about one stretch of the circuit. Read it by asking where it is measured and which way it has moved.</p>",
+   "<p>Bawat pressure reading ay nagsasabi tungkol sa isang bahagi ng circuit. Basahin ito sa pamamagitan ng pagtatanong kung saan ito sinusukat at saang direksyon ito gumalaw.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 6.</b> Reading the pressures. Three pressure gauges with what a change in each may mean.</figcaption>",
+   "<figcaption><b>Figure 6.</b> Pagbasa ng pressures. Tatlong pressure gauge kasama ang maaaring kahulugan ng pagbabago sa bawat isa.</figcaption>"
+  ],
+  [
+   "<th>Pressure</th>",
+   "<th>Pressure</th>"
+  ],
+  [
+   "<th>Where it is measured</th>",
+   "<th>Saan ito sinusukat</th>"
+  ],
+  [
+   "<th>Usual sign</th>",
+   "<th>Karaniwang sign</th>"
+  ],
+  [
+   "<th>What a change can mean</th>",
+   "<th>Ano ang maaaring ibig sabihin ng pagbabago</th>"
+  ],
+  [
+   "<td>Arterial (pre-pump)</td>",
+   "<td>Arterial (pre-pump)</td>"
+  ],
+  [
+   "<td>Between the patient and the blood pump</td>",
+   "<td>Sa pagitan ng pasyente at blood pump</td>"
+  ],
+  [
+   "<td>Negative</td>",
+   "<td>Negative</td>"
+  ],
+  [
+   "<td>More negative: poor flow from the access, a kink, or a clotting needle</td>",
+   "<td>Mas negative: mahinang flow mula sa access, tupi, o nagka-clot na karayom</td>"
+  ],
+  [
+   "<td>Venous</td>",
+   "<td>Venous</td>"
+  ],
+  [
+   "<td>At the venous chamber, after the dialyzer</td>",
+   "<td>Sa venous chamber, pagkatapos ng dialyzer</td>"
+  ],
+  [
+   "<td>Positive</td>",
+   "<td>Positive</td>"
+  ],
+  [
+   "<td>Higher: an obstruction on the return side. Lower: a disconnection, or the needle is out</td>",
+   "<td>Mas mataas: may bara sa return side. Mas mababa: may disconnection, o natanggal ang karayom</td>"
+  ],
+  [
+   "<td>Transmembrane</td>",
+   "<td>Transmembrane</td>"
+  ],
+  [
+   "<td>Calculated from the blood-side and dialysate-side pressures</td>",
+   "<td>Kinukuwenta mula sa blood-side at dialysate-side pressures</td>"
+  ],
+  [
+   "<td>Varies</td>",
+   "<td>Iba-iba</td>"
+  ],
+  [
+   "<td>Rising: membrane clotting or high fluid removal</td>",
+   "<td>Tumataas: nagka-clot ang membrane o mataas ang fluid removal</td>"
+  ],
+  [
+   "<p>The pressure sensors sit inside the machine. They connect to the blood tubing through small filters called transducer protectors, which keep blood out. A wet or blocked protector gives a false reading. Blood that gets past one contaminates the inside of the machine, and the machine then needs decontamination by the manual&rsquo;s method.</p>",
+   "<p>Nasa loob ng machine ang pressure sensors. Kumokonekta ang mga ito sa blood tubing sa pamamagitan ng maliliit na filters na tinatawag na transducer protectors, na humaharang sa dugo. Maling reading ang ibinibigay ng basa o baradong protector. Kino-contaminate ng dugong nakalusot dito ang loob ng machine, at kailangan nang i-decontaminate ang machine ayon sa paraan sa manual.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>Verifying the pressure sensors</h2>",
+   "<h2>Pag-verify ng pressure sensors</h2>"
+  ],
+  [
+   "<p>A pressure sensor can be wrong in two ways: at zero, or at the top of its range. A good verification checks both, in both directions.</p>",
+   "<p>Puwedeng mali ang pressure sensor sa dalawang paraan: sa zero, o sa tuktok ng range nito. Chine-check ng mahusay na verification ang pareho, sa parehong direksyon.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 7 &middot; A pressure verification</p>",
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Isang pressure verification</p>"
+  ],
+  [
+   "<li><b>Reference</b>A calibrated pressure meter with a valid certificate.</li>",
+   "<li><b>Reference</b>Calibrated pressure meter na may valid certificate.</li>"
+  ],
+  [
+   "<li><b>Zero</b>With the port open to air, the display should read zero.</li>",
+   "<li><b>Zero</b>Kapag bukas sa hangin ang port, dapat zero ang basa ng display.</li>"
+  ],
+  [
+   "<li><b>Apply pressure</b>Connect the reference and a syringe or hand pump to the port, by the manual.</li>",
+   "<li><b>Mag-apply ng pressure</b>Ikonekta ang reference at syringe o hand pump sa port, ayon sa manual.</li>"
+  ],
+  [
+   "<li><b>Compare</b>At several points across the range, positive and negative.</li>",
+   "<li><b>Ikumpara</b>Sa ilang points sa buong range, positive at negative.</li>"
+  ],
+  [
+   "<li><b>Decide</b>Within tolerance, record. Outside, calibrate by the manual and repeat.</li>",
+   "<li><b>Magpasya</b>Kung pasok sa tolerance, itala. Kung labas, i-calibrate ayon sa manual at ulitin.</li>"
+  ],
+  [
+   "<li><b>Prove alarms</b>Show that readings beyond the limits alarm and stop the pump.</li>",
+   "<li><b>Patunayan ang alarms</b>Ipakita na nag-a-alarm at pinapahinto ang pump ng readings na lampas sa limits.</li>"
+  ],
+  [
+   "<th>Finding</th>",
+   "<th>Natuklasan</th>"
+  ],
+  [
+   "<th>Meaning</th>",
+   "<th>Kahulugan</th>"
+  ],
+  [
+   "<td>Does not read zero when open to air</td>",
+   "<td>Hindi zero ang basa kapag bukas sa hangin</td>"
+  ],
+  [
+   "<td>Zero drift; recalibrate</td>",
+   "<td>Zero drift; i-recalibrate</td>"
+  ],
+  [
+   "<td>Correct at zero, wrong at higher pressures</td>",
+   "<td>Tama sa zero, mali sa mas mataas na pressures</td>"
+  ],
+  [
+   "<td>Gain error; recalibrate or replace</td>",
+   "<td>Gain error; i-recalibrate o palitan</td>"
+  ],
+  [
+   "<td>Slow to respond</td>",
+   "<td>Mabagal tumugon</td>"
+  ],
+  [
+   "<td>A blocked or wet internal protector or line</td>",
+   "<td>Barado o basang internal protector o line</td>"
+  ],
+  [
+   "<td>Reading drifts while pressure is held</td>",
+   "<td>Lumilihis ang reading habang pinapanatili ang pressure</td>"
+  ],
+  [
+   "<td>A leak in the line to the sensor</td>",
+   "<td>May tagas sa line papunta sa sensor</td>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>The heparin syringe pump</h2>",
+   "<h2>Ang heparin syringe pump</h2>"
+  ],
+  [
+   "<p>Many treatments use a small continuous dose of heparin to keep blood from clotting in the circuit. The machine&rsquo;s syringe pump pushes a syringe plunger at a rate the nurse sets. The rate on the display is calculated from how far the plunger travels and from the syringe&rsquo;s diameter. A wider syringe pushes out more for the same travel. So the pump must know exactly which syringe is fitted.</p>",
+   "<p>Maraming treatments ang gumagamit ng maliit at tuloy-tuloy na dose ng heparin para hindi mag-clot ang dugo sa circuit. Itinutulak ng syringe pump ng machine ang syringe plunger sa rate na sine-set ng nurse. Kinukuwenta ang rate sa display mula sa layo ng galaw ng plunger at sa diameter ng syringe. Mas marami ang inilalabas ng mas malapad na syringe sa parehong galaw. Kaya dapat alam ng pump kung aling syringe mismo ang nakakabit.</p>"
+  ],
+  [
+   "<td>The configured syringe brand and size match the syringes the unit buys</td>",
+   "<td>Tugma ang naka-configure na syringe brand at size sa syringes na binibili ng unit</td>"
+  ],
+  [
+   "<td>A different syringe diameter delivers a different volume for the same plunger travel</td>",
+   "<td>Ibang volume ang naibibigay ng ibang syringe diameter sa parehong galaw ng plunger</td>"
+  ],
+  [
+   "<td>Delivery accuracy: run at a set rate for a set time, and measure the volume delivered</td>",
+   "<td>Delivery accuracy: patakbuhin sa nakatakdang rate para sa nakatakdang oras, at sukatin ang volume na naibigay</td>"
+  ],
+  [
+   "<td>Confirms the drive</td>",
+   "<td>Kinukumpirma ang drive</td>"
+  ],
+  [
+   "<td>The holder and clamp grip the syringe firmly</td>",
+   "<td>Mahigpit na nakakapit ang holder at clamp sa syringe</td>"
+  ],
+  [
+   "<td>A loose syringe is not driven reliably</td>",
+   "<td>Hindi maaasahan ang pagpapatakbo sa maluwag na syringe</td>"
+  ],
+  [
+   "<td>End-of-syringe and blockage detection, by the manual</td>",
+   "<td>End-of-syringe at blockage detection, ayon sa manual</td>"
+  ],
+  [
+   "<td>The pump should alarm, not push silently against a blockage</td>",
+   "<td>Dapat mag-alarm ang pump, hindi tahimik na magtulak laban sa bara</td>"
+  ],
+  [
+   "<td>Stop time function</td>",
+   "<td>Function ng stop time</td>"
+  ],
+  [
+   "<td>The pump should stop before the end of treatment when set to</td>",
+   "<td>Dapat huminto ang pump bago matapos ang treatment kapag naka-set ito</td>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 6</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 6</div>"
+  ],
+  [
+   "<h2>Troubleshooting the blood side</h2>",
+   "<h2>Pag-troubleshoot ng blood side</h2>"
+  ],
+  [
+   "<p>Start with what the operators can see and what you can check without opening the machine. Move inward only when the simple checks pass.</p>",
+   "<p>Magsimula sa nakikita ng operators at sa kaya mong i-check nang hindi binubuksan ang machine. Pumasok lang sa loob kapag pumasa ang simpleng checks.</p>"
+  ],
+  [
+   "<th>Symptom</th>",
+   "<th>Sintomas</th>"
+  ],
+  [
+   "<th>Check first</th>",
+   "<th>Unang i-check</th>"
+  ],
+  [
+   "<th>Then</th>",
+   "<th>Pagkatapos</th>"
+  ],
+  [
+   "<td>Lower adequacy on one machine</td>",
+   "<td>Mas mababang adequacy sa isang machine</td>"
+  ],
+  [
+   "<td>Tubing size setting; occlusion</td>",
+   "<td>Setting ng tubing size; occlusion</td>"
+  ],
+  [
+   "<td>Rotor speed; delivery test; rollers and springs</td>",
+   "<td>Bilis ng rotor; delivery test; rollers at springs</td>"
+  ],
+  [
+   "<td>Pump noisy, or tubing walks out of the track</td>",
+   "<td>Maingay ang pump, o lumalabas sa track ang tubing</td>"
+  ],
+  [
+   "<td>Tubing loaded correctly; the correct segment</td>",
+   "<td>Tama ang pagkakalagay ng tubing; tamang segment</td>"
+  ],
+  [
+   "<td>Guides, rollers, rotor seating</td>",
+   "<td>Guides, rollers, pagkakaupo ng rotor</td>"
+  ],
+  [
+   "<td>Pressure reading stuck or sluggish</td>",
+   "<td>Nakapako o mabagal ang pressure reading</td>"
+  ],
+  [
+   "<td>External transducer protector wet</td>",
+   "<td>Basa ang external transducer protector</td>"
+  ],
+  [
+   "<td>Internal protector and line; sensor</td>",
+   "<td>Internal protector at line; sensor</td>"
+  ],
+  [
+   "<td>Frequent arterial or venous alarms on many patients on one machine</td>",
+   "<td>Madalas na arterial o venous alarms sa maraming pasyente sa isang machine</td>"
+  ],
+  [
+   "<td>Pressure verification</td>",
+   "<td>Pag-verify ng pressure</td>"
+  ],
+  [
+   "<td>Sensor; leaks in the sensor lines</td>",
+   "<td>Sensor; tagas sa sensor lines</td>"
+  ],
+  [
+   "<td>Circuits clotting more often on one machine</td>",
+   "<td>Mas madalas mag-clot ang circuits sa isang machine</td>"
+  ],
+  [
+   "<td>Heparin pump syringe configuration and delivery</td>",
+   "<td>Syringe configuration at delivery ng heparin pump</td>"
+  ],
+  [
+   "<td>Syringe holder; tell the nurse, as clinical causes are common</td>",
+   "<td>Syringe holder; sabihan ang nurse, dahil karaniwan ang clinical causes</td>"
+  ],
+  [
+   "<td>Pump does not stop when the cover is opened</td>",
+   "<td>Hindi humihinto ang pump kapag binubuksan ang cover</td>"
+  ],
+  [
+   "<td>Out of service immediately</td>",
+   "<td>Alisin agad sa service</td>"
+  ],
+  [
+   "<td>Switch, magnet, wiring</td>",
+   "<td>Switch, magnet, at wiring</td>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>Adequacy falling on one machine</h3>",
+   "<h3>Bumababa ang adequacy sa isang machine</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>At the monthly review, the nephrologist notes that patients dialyzed on machine 5 have lower adequacy results than patients on the other machines.</dd>",
+   "<dd>Sa monthly review, napansin ng nephrologist na mas mababa ang adequacy results ng mga pasyenteng dini-dialyze sa machine 5 kaysa sa mga pasyente sa ibang machines.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>The real blood flow may be lower than the display shows. Look for a wrong tubing size setting, loose occlusion, or worn rollers.</dd>",
+   "<dd>Puwedeng mas mababa ang totoong blood flow kaysa sa ipinapakita ng display. Hanapin kung mali ang tubing size setting, maluwag ang occlusion, o pudpod ang rollers.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Check the tubing size configuration, the pump occlusion, and the pump speed calibration, by the manual.</dd>",
+   "<dd>I-check ang tubing size configuration, pump occlusion, at pump speed calibration, ayon sa manual.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>Displayed blood flow is a calculation. If its inputs are wrong, every treatment on that machine falls short.</dd>",
+   "<dd>Kuwenta ang displayed blood flow. Kung mali ang inputs nito, kulang ang bawat treatment sa machine na iyon.</dd>"
+  ],
+  [
+   "<h3>Circuits clotting on one machine</h3>",
+   "<h3>Nagka-clot ang circuits sa isang machine</h3>"
+  ],
+  [
+   "<dd>Over one month, nurses report more clotted dialyzers on machine 9 than on any other machine.</dd>",
+   "<dd>Sa loob ng isang buwan, mas maraming clotted dialyzers ang nire-report ng nurses sa machine 9 kaysa sa alinmang ibang machine.</dd>"
+  ],
+  [
+   "<dd>Clinical causes are common. The heparin pump may also be delivering less than its setting, because the wrong syringe type is configured or the drive is slipping.</dd>",
+   "<dd>Karaniwan ang clinical causes. Puwede ring mas kaunti ang naibibigay ng heparin pump kaysa sa setting nito, dahil maling syringe type ang naka-configure o dumudulas ang drive.</dd>"
+  ],
+  [
+   "<dd>Check the configured syringe against the syringes actually in use, and test delivery by the manual. Report the result to the nurse.</dd>",
+   "<dd>I-check ang naka-configure na syringe laban sa syringes na talagang ginagamit, at i-test ang delivery ayon sa manual. I-report ang resulta sa nurse.</dd>"
+  ],
+  [
+   "<dd>A syringe pump is a medication device. Its accuracy is part of the treatment.</dd>",
+   "<dd>Medication device ang syringe pump. Bahagi ng treatment ang accuracy nito.</dd>"
+  ],
+  [
+   "<h3>A pressure line that fills with blood</h3>",
+   "<h3>Pressure line na napupuno ng dugo</h3>"
+  ],
+  [
+   "<dd>Three times this week, blood has risen up to the transducer protector on the venous line of the same machine.</dd>",
+   "<dd>Tatlong beses ngayong linggo na umakyat ang dugo hanggang sa transducer protector sa venous line ng parehong machine.</dd>"
+  ],
+  [
+   "<dd>A small leak in the internal pressure line or sensor lets air escape, so blood rises to take its place.</dd>",
+   "<dd>Pinapalabas ng maliit na tagas sa internal pressure line o sensor ang hangin, kaya umaakyat ang dugo para pumalit dito.</dd>"
+  ],
+  [
+   "<dd>Leak-test the line by the manual and repair it. Decontaminate if a protector was breached.</dd>",
+   "<dd>I-leak-test ang line ayon sa manual at i-repair ito. Mag-decontaminate kung may nalusutang protector.</dd>"
+  ],
+  [
+   "<dd>Operators blamed for wetting protectors are sometimes working with a faulty machine.</dd>",
+   "<dd>Minsan, sirang machine ang ginagamit ng operators na sinisisi sa pagkabasa ng protectors.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Displayed blood flow is calculated, not measured. Check its inputs.</li><li>After any pump work, set the occlusion and record it.</li><li>Verify pressures at zero and across the range, both positive and negative.</li><li>When the syringe supplier changes, check the configuration of every machine.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Kinukuwenta ang displayed blood flow, hindi sinusukat. I-check ang inputs nito.</li><li>Pagkatapos ng anumang trabaho sa pump, i-set ang occlusion at itala ito.</li><li>I-verify ang pressures sa zero at sa buong range, parehong positive at negative.</li><li>Kapag nagpalit ang syringe supplier, i-check ang configuration ng bawat machine.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: Adequacy falling on one machine</h2>",
+   "<h2>Balik sa case: Bumababa ang adequacy sa isang machine</h2>"
+  ],
+  [
+   "<p><strong>Why might true flow differ from the display?</strong> Displayed blood flow is calculated from pump speed and tubing size. After a rotor replacement, the occlusion may have been left too loose, the rollers or springs may be the wrong ones, or the tubing size setting may have been changed. Any of these lowers the true flow while the screen still shows the prescribed value. Lower blood flow means less cleaning, which is what Dr. Navarro&rsquo;s results show.</p>",
+   "<p><strong>Bakit maaaring iba ang totoong flow sa display?</strong> Kinukuwenta ang displayed blood flow mula sa pump speed at tubing size. Pagkatapos magpalit ng rotor, puwedeng naiwan na sobrang luwag ang occlusion, mali ang rollers o springs, o nabago ang tubing size setting. Alinman dito ay nagpapababa sa totoong flow habang prescribed value pa rin ang nasa screen. Mas mababang blood flow ang ibig sabihing mas kaunting paglilinis, na siyang ipinapakita ng results ni Dr. Navarro.</p>"
+  ],
+  [
+   "<p><strong>What to check on machine 5.</strong> Check the configured tubing size. Test occlusion by the manual. Verify the rotor speed, and do a delivery test if the manual provides one. Then read the service record from four months ago, to see whether occlusion was set and recorded after the rotor change.</p>",
+   "<p><strong>Ano ang iche-check sa machine 5.</strong> I-check ang naka-configure na tubing size. I-test ang occlusion ayon sa manual. I-verify ang rotor speed, at gumawa ng delivery test kung may nakasaad sa manual. Saka basahin ang service record mula apat na buwan na ang nakaraan, para makita kung na-set at naitala ang occlusion pagkatapos magpalit ng rotor.</p>"
+  ],
+  [
+   "<p><strong>What to tell the nephrologist.</strong> Tell Dr. Navarro that the pattern points to the machine and that machine 5 is out of service while you check. When you finish, report what you found, including the as-found figures, so that the clinical team can review the affected treatments. Reviewing the patients is her decision. Giving her accurate numbers is yours.</p>",
+   "<p><strong>Ano ang sasabihin sa nephrologist.</strong> Sabihin kay Dr. Navarro na nagtuturo sa machine ang pattern at out of service ang machine 5 habang chine-check mo. Kapag tapos ka na, i-report ang nakita mo, kasama ang as-found figures, para ma-review ng clinical team ang mga apektadong treatment. Desisyon niya ang pag-review sa mga pasyente. Sa iyo ang pagbibigay sa kanya ng accurate na mga numero.</p>"
+  ]
+ ]
+}

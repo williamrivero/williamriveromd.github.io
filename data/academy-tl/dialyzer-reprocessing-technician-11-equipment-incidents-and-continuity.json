@@ -1,0 +1,425 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">Reprocessor calibration, service boundaries, tracing dialyzers after a fault, reactions in patients, quarantine, and power or water failure.</p>",
+   "<p class=\"hero-sub\">Reprocessor calibration, service boundaries, pagtunton sa dialyzers pagkatapos ng fault, reactions sa mga pasyente, quarantine, at pagkawala ng kuryente o tubig.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Explain what daily reprocessor checks and periodic calibration prove, and what a failed check means for dialyzers already processed.</li>",
+   "<li>Ipaliwanag kung ano ang pinatutunayan ng daily reprocessor checks at periodic calibration, at kung ano ang ibig sabihin ng failed check para sa dialyzers na na-process na.</li>"
+  ],
+  [
+   "<li>Separate the operator&rsquo;s user checks from the biomedical technician&rsquo;s service work, and equipment return to service from dialyzer release.</li>",
+   "<li>Ihiwalay ang user checks ng operator sa service work ng biomedical technician, at ang equipment return to service sa dialyzer release.</li>"
+  ],
+  [
+   "<li>Trace every dialyzer processed since the last good check after an equipment fault.</li>",
+   "<li>Matunton ang bawat dialyzer na na-process mula sa huling good check pagkatapos ng equipment fault.</li>"
+  ],
+  [
+   "<li>Recognize a cluster of fever and chills during dialysis as a possible reprocessing or water event, and respond.</li>",
+   "<li>Kilalanin ang cluster ng lagnat at panginginig habang may dialysis bilang posibleng reprocessing o water event, at tumugon.</li>"
+  ],
+  [
+   "<li>Act in the first hour of a power, water or reprocessor failure, and know when reuse must stop.</li>",
+   "<li>Kumilos sa unang oras ng pagkawala ng kuryente, tubig o pagpalya ng reprocessor, at alamin kung kailan dapat itigil ang reuse.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>A weighing scale at the market that reads half a kilo heavy cheats every customer from the moment it went wrong, not only the one who noticed. Fixing the scale today does not refund yesterday&rsquo;s customers.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Ang timbangan sa palengke na sobra ng kalahating kilo ang basa ay nandaraya sa bawat customer mula nang magkamali ito, hindi lang sa nakapansin. Ang pag-aayos ng timbangan ngayon ay hindi nagbabalik ng pera sa customers kahapon.</div>"
+  ],
+  [
+   "<p>The picture has a limit. A market scale cheats people of money. A reprocessor that measures volume wrongly, or holds pressure falsely, passes dialyzers that should have failed, and those dialyzers have gone to patients. So a fault raises two questions: how to fix the machine, and which dialyzers were processed while it was wrong.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Pera ang nadadaya ng timbangan sa palengke. Ang reprocessor na mali ang sukat ng volume, o maling nagpapakitang napapanatili ang pressure, ay nagpapasa ng dialyzers na dapat bumagsak, at nakarating na ang mga dialyzer na iyon sa mga pasyente. Kaya may dalawang tanong kapag may fault: paano aayusin ang machine, at aling dialyzers ang na-process habang mali ito.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Daily check</b>The user check of the reprocessor at the start of each day, as its manual and the program set.</div><div class=\"tc-card\"><b>Calibration</b>Comparing the machine&rsquo;s readings with a reference and correcting them, by trained service staff.</div><div class=\"tc-card\"><b>Tag-out</b>Labeling equipment as out of service so nobody uses it.</div><div class=\"tc-card\"><b>Return to service</b>The service technician&rsquo;s documented decision that equipment works correctly after repair.</div><div class=\"tc-card\"><b>Trace-back</b>Identifying every dialyzer processed between the last good check and a fault.</div><div class=\"tc-card\"><b>Pyrogenic reaction</b>Fever, chills or rigors during dialysis, caused by bacterial products reaching the blood.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Daily check</b>User check ng reprocessor sa simula ng bawat araw, ayon sa manual nito at program.</div><div class=\"tc-card\"><b>Calibration</b>Pagkumpara ng readings ng machine sa reference at pagwawasto ng mga ito, ng trained service staff.</div><div class=\"tc-card\"><b>Tag-out</b>Paglalagay ng label sa equipment na out of service para walang gumamit nito.</div><div class=\"tc-card\"><b>Return to service</b>Documented decision ng service technician na gumagana nang tama ang equipment pagkatapos ng repair.</div><div class=\"tc-card\"><b>Trace-back</b>Pagtukoy sa bawat dialyzer na na-process sa pagitan ng huling good check at fault.</div><div class=\"tc-card\"><b>Pyrogenic reaction</b>Lagnat, chills o matinding panginginig habang may dialysis, na dulot ng bacterial products na nakakarating sa dugo.</div></div>"
+  ],
+  [
+   "<p>Most days the machine works and the checks pass. Your job is to prove that it worked, every day, and to stop and trace when it did not.</p>",
+   "<p>Karamihan ng araw ay gumagana ang machine at pumapasa ang checks. Trabaho mong patunayang gumana ito, araw-araw, at huminto at mag-trace kapag hindi.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: A week out of calibration</h2>",
+   "<h2>Case: Isang linggong out of calibration</h2>"
+  ],
+  [
+   "<p>On a Thursday at a unit in Iloilo, the biomedical technician, Mr. Ernesto Villanueva, performs the scheduled calibration of the reprocessor. He finds that its pressure sensor has been reading high. He compares it with his reference gauge and estimates that the error began after a power fluctuation the previous Thursday. In the past week, 84 dialyzers were processed on that reprocessor.</p>",
+   "<p>Noong Huwebes sa isang unit sa Iloilo, isinagawa ng biomedical technician na si Mr. Ernesto Villanueva ang scheduled calibration ng reprocessor. Nakita niyang mas mataas ang basa ng pressure sensor nito kaysa sa dapat. Ikinumpara niya ito sa reference gauge niya at tinantiyang nagsimula ang error pagkatapos ng power fluctuation noong nakaraang Huwebes. Sa nakaraang linggo, 84 dialyzer ang na-process sa reprocessor na iyon.</p>"
+  ],
+  [
+   "<p>Meanwhile, the head nurse mentions that two patients had chills in the first hour of treatment on Tuesday, both with reprocessed dialyzers. The daily checks in the log were all marked &ldquo;OK.&rdquo;</p>",
+   "<p>Samantala, nabanggit ng head nurse na dalawang pasyente ang nanginig sa unang oras ng treatment noong Martes, na parehong may reprocessed dialyzers. Lahat ng daily checks sa log ay may markang &ldquo;OK.&rdquo;</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What does a high-reading pressure sensor mean for the integrity tests done this week?</li>",
+   "<li>Ano ang ibig sabihin ng pressure sensor na mataas ang basa para sa integrity tests na ginawa ngayong linggo?</li>"
+  ],
+  [
+   "<li>Which dialyzers are affected, and what should happen to them?</li>",
+   "<li>Aling dialyzers ang apektado, at ano ang dapat mangyari sa mga ito?</li>"
+  ],
+  [
+   "<li>How are the Tuesday chills connected, and who must be told?</li>",
+   "<li>Paano konektado ang panginginig noong Martes, at sino ang dapat sabihan?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Daily checks and calibration</h2>",
+   "<h2>Daily checks at calibration</h2>"
+  ],
+  [
+   "<p>The Department of Health (DOH) licensing order lists daily reprocessor calibration among technician duties.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> In practice, the operator performs the user checks the reprocessor manual sets each day, and trained service staff perform periodic calibration against reference instruments.</p>",
+   "<p>Kabilang sa technician duties sa licensing order ng Department of Health (DOH) ang daily reprocessor calibration.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> Sa aktwal na trabaho, ginagawa araw-araw ng operator ang user checks na itinakda ng reprocessor manual, at trained service staff ang gumagawa ng periodic calibration laban sa reference instruments.</p>"
+  ],
+  [
+   "<th>What is checked</th>",
+   "<th>Ang chine-check</th>"
+  ],
+  [
+   "<th>Why it matters</th>",
+   "<th>Bakit ito mahalaga</th>"
+  ],
+  [
+   "<th>Who</th>",
+   "<th>Sino</th>"
+  ],
+  [
+   "<td>Self-test passed; alarms work</td>",
+   "<td>Pumasa sa self-test; gumagana ang alarms</td>"
+  ],
+  [
+   "<td>The machine can detect its own faults</td>",
+   "<td>Kayang matukoy ng machine ang sarili nitong faults</td>"
+  ],
+  [
+   "<td>Operator, daily</td>",
+   "<td>Operator, araw-araw</td>"
+  ],
+  [
+   "<td>Germicide and cleaning agent supply and lines</td>",
+   "<td>Supply at lines ng germicide at cleaning agent</td>"
+  ],
+  [
+   "<td>Prevents weak or missing chemicals</td>",
+   "<td>Pinipigilan ang mahina o nawawalang chemicals</td>"
+  ],
+  [
+   "<td>Volume and pressure measurement against a reference</td>",
+   "<td>Volume at pressure measurement laban sa reference</td>"
+  ],
+  [
+   "<td>total cell volume (TCV) and integrity results are only as good as these sensors</td>",
+   "<td>Nakadepende ang kalidad ng total cell volume (TCV) at integrity results sa sensors na ito</td>"
+  ],
+  [
+   "<td>Service technician, at the interval the manual sets</td>",
+   "<td>Service technician, sa interval na itinakda ng manual</td>"
+  ],
+  [
+   "<td>Water supply pressure and quality at the reprocessor</td>",
+   "<td>Water supply pressure at quality sa reprocessor</td>"
+  ],
+  [
+   "<td>Rinsing and dilution depend on it</td>",
+   "<td>Nakadepende rito ang rinsing at dilution</td>"
+  ],
+  [
+   "<td>Operator and water technician</td>",
+   "<td>Operator at water technician</td>"
+  ],
+  [
+   "<p>A check written as &ldquo;OK&rdquo; proves nothing unless it records what was checked and the reading. A daily check that would not detect the fault you care about is not a check of that fault.</p>",
+   "<p>Walang pinatutunayan ang check na nakasulat na &ldquo;OK&rdquo; maliban kung naka-record kung ano ang chine-check at ang reading. Ang daily check na hindi makakatukoy sa fault na inaalala mo ay hindi check para sa fault na iyon.</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Every TCV and integrity result depends on the sensors that measured it. Prove the sensors, or the results prove nothing.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Nakadepende ang bawat TCV at integrity result sa sensors na nagsukat nito. Patunayan ang sensors, kung hindi ay walang pinatutunayan ang results.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Who fixes, who releases</h2>",
+   "<h2>Sino ang nag-aayos, sino ang nagre-release</h2>"
+  ],
+  [
+   "<th>Task</th>",
+   "<th>Task</th>"
+  ],
+  [
+   "<th>Operator</th>",
+   "<th>Operator</th>"
+  ],
+  [
+   "<th>Biomedical technician</th>",
+   "<th>Biomedical technician</th>"
+  ],
+  [
+   "<td>User checks in the manual</td>",
+   "<td>User checks sa manual</td>"
+  ],
+  [
+   "<td>Yes</td>",
+   "<td>Oo</td>"
+  ],
+  [
+   "<td>Trains and audits</td>",
+   "<td>Nagte-train at nag-o-audit</td>"
+  ],
+  [
+   "<td>Opening panels, replacing sensors or boards</td>",
+   "<td>Pagbubukas ng panels, pagpapalit ng sensors o boards</td>"
+  ],
+  [
+   "<td>No</td>",
+   "<td>Hindi</td>"
+  ],
+  [
+   "<td>Yes, within service authorization</td>",
+   "<td>Oo, sa loob ng service authorization</td>"
+  ],
+  [
+   "<td>Calibration</td>",
+   "<td>Calibration</td>"
+  ],
+  [
+   "<td>Yes, with traceable reference instruments</td>",
+   "<td>Oo, gamit ang traceable reference instruments</td>"
+  ],
+  [
+   "<td>Returning the reprocessor to service</td>",
+   "<td>Pagbabalik sa service ng reprocessor</td>"
+  ],
+  [
+   "<td>Yes, after a documented performance check</td>",
+   "<td>Oo, pagkatapos ng documented performance check</td>"
+  ],
+  [
+   "<td>Releasing a patient&rsquo;s dialyzer</td>",
+   "<td>Pag-release ng dialyzer ng pasyente</td>"
+  ],
+  [
+   "<td>Yes, if authorized</td>",
+   "<td>Oo, kung awtorisado</td>"
+  ],
+  [
+   "<p>Two decisions are easy to confuse. &ldquo;The reprocessor works again&rdquo; is the biomedical technician&rsquo;s return to service. &ldquo;This dialyzer may be used&rdquo; is the operator&rsquo;s release under the program. A repaired machine does not release the dialyzers that passed through it while broken.</p>",
+   "<p>Madaling mapaghalo ang dalawang desisyon. Ang &ldquo;Gumagana na ulit ang reprocessor&rdquo; ay return to service ng biomedical technician. Ang &ldquo;Puwedeng gamitin ang dialyzer na ito&rdquo; ay release ng operator sa ilalim ng program. Hindi nire-release ng naayos na machine ang dialyzers na dumaan dito habang sira ito.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Tracing back after a fault</h2>",
+   "<h2>Pagtunton pabalik pagkatapos ng fault</h2>"
+  ],
+  [
+   "<figcaption><b>Figure 2.</b> After a fault, the question is not only what broke but which dialyzers were processed since the last good check.</figcaption>",
+   "<figcaption><b>Figure 2.</b> Pagkatapos ng fault, ang tanong ay hindi lang kung ano ang nasira kundi aling dialyzers ang na-process mula sa huling good check.</figcaption>"
+  ],
+  [
+   "<p>When a fault is found, find the last time the equipment was proven good: the last passed calibration or the last check that would have detected this fault. Every dialyzer processed between then and now is in question.</p>",
+   "<p>Kapag may nakitang fault, hanapin ang huling oras na napatunayang maayos ang equipment: ang huling passed calibration o huling check na makakatukoy sana sa fault na ito. May pagdududa sa bawat dialyzer na na-process mula noon hanggang ngayon.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 3 &middot; Trace-back</p>",
+   "<p class=\"tc-viz-title\">Figure 3 &middot; Pagtunton pabalik</p>"
+  ],
+  [
+   "<li><b>Fix the window</b>Last proven-good check to the time of discovery.</li>",
+   "<li><b>Itakda ang window</b>Mula sa huling check na napatunayang maayos hanggang sa oras ng pagkakatuklas.</li>"
+  ],
+  [
+   "<li><b>List</b>Every dialyzer processed on that equipment in the window, with patient, date and use.</li>",
+   "<li><b>Ilista</b>Bawat dialyzer na na-process sa equipment na iyon sa loob ng window, kasama ang pasyente, petsa at paggamit.</li>"
+  ],
+  [
+   "<li><b>Quarantine</b>Stored dialyzers from the window are held.</li>",
+   "<li><b>I-quarantine</b>Iho-hold ang stored dialyzers mula sa window.</li>"
+  ],
+  [
+   "<li><b>Assess</b>The medical director decides, with the biomedical and infection prevention leads, whether to reprocess, retest, or discard, and whether patients need review.</li>",
+   "<li><b>I-assess</b>Ang medical director, kasama ang biomedical at infection prevention leads, ang nagpapasya kung ire-reprocess, ire-retest, o idi-discard, at kung kailangan ng review ng mga pasyente.</li>"
+  ],
+  [
+   "<li><b>Notify</b>Nurses caring for affected patients; the medical director informs patients as the program and ethics require.</li>",
+   "<li><b>Ipaalam</b>Sa mga nurse na nag-aalaga sa apektadong mga pasyente; ipinapaalam ng medical director sa mga pasyente ayon sa program at ethics.</li>"
+  ],
+  [
+   "<li><b>Record</b>The fault, the window, the list, the decisions.</li>",
+   "<li><b>I-record</b>Ang fault, window, listahan, mga desisyon.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>After a fault, ask which dialyzers, not only what broke.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Pagkatapos ng fault, itanong kung aling dialyzers, hindi lang kung ano ang nasira.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>When patients react</h2>",
+   "<h2>Kapag may reaction ang mga pasyente</h2>"
+  ],
+  [
+   "<p>Fever, chills or rigors during dialysis, especially in the first hour and in more than one patient, may be a pyrogenic reaction from bacterial products in the water, the dialysis fluid or the dialyzer. Outbreak investigations have traced such clusters to reprocessing and water failures many times.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a>,<a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a>,<a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a></sup> Bloodstream infection can look the same at first.</p>",
+   "<p>Ang lagnat, chills o matinding panginginig habang may dialysis, lalo na sa unang oras at sa higit sa isang pasyente, ay posibleng pyrogenic reaction mula sa bacterial products sa tubig, dialysis fluid o dialyzer. Maraming beses nang natunton ng outbreak investigations ang ganitong clusters sa reprocessing at water failures.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a>,<a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a>,<a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a></sup> Puwedeng pareho ang hitsura ng bloodstream infection sa simula.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 4.</b> When something goes wrong: stop, protect, preserve, report, investigate, decide in writing.</figcaption>",
+   "<figcaption><b>Figure 4.</b> Kapag may problema: huminto, magprotekta, panatilihin ang ebidensya, mag-report, mag-imbestiga, magpasya nang nakasulat.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 5 &middot; What the reuse room does when patients react</p>",
+   "<p class=\"tc-viz-title\">Figure 5 &middot; Ang ginagawa ng reuse room kapag may reaction ang mga pasyente</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Tell</b>The nurse and head nurse are told at once; the physician treats the patient.</div><div class=\"tc-card\"><b>Keep</b>The dialyzer and blood lines from the reacting patient are kept, capped and labeled, not discarded, for possible testing.</div><div class=\"tc-card\"><b>Look</b>Check the processing records of the dialyzers involved, the germicide batch, the water log and the reprocessor checks for the same period.</div><div class=\"tc-card\"><b>Hold</b>If a common cause is plausible, stored dialyzers from the same run or batch are held.</div><div class=\"tc-card\"><b>Report</b>The infection prevention lead looks for a cluster; the Centers for Disease Control and Prevention (CDC) advises tracking pyrogenic reactions and investigating any rise.<sup class=\"nc-cite\"><a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a></sup></div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Sabihin</b>Sinasabihan agad ang nurse at head nurse; ginagamot ng physician ang pasyente.</div><div class=\"tc-card\"><b>Itabi</b>Itinatabi ang dialyzer at blood lines ng pasyenteng may reaction, na may takip at label, hindi itinatapon, para sa posibleng testing.</div><div class=\"tc-card\"><b>Tingnan</b>I-check ang processing records ng sangkot na dialyzers, germicide batch, water log at reprocessor checks para sa parehong panahon.</div><div class=\"tc-card\"><b>I-hold</b>Kung posibleng iisa ang sanhi, iho-hold ang stored dialyzers mula sa parehong run o batch.</div><div class=\"tc-card\"><b>I-report</b>Naghahanap ng cluster ang infection prevention lead; ipinapayo ng Centers for Disease Control and Prevention (CDC) ang pag-track ng pyrogenic reactions at pag-imbestiga sa anumang pagtaas.<sup class=\"nc-cite\"><a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a></sup></div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>When the power, water or reprocessor fails</h2>",
+   "<h2>Kapag nawala ang kuryente, tubig o pumalya ang reprocessor</h2>"
+  ],
+  [
+   "<p>Typhoons, floods and power interruptions are part of Philippine practice. The FDA advises that dialyzers should not be reused when reprocessing or required refrigeration facilities are not functioning.<sup class=\"nc-cite\"><a href=\"#ref-5\" data-ref=\"5\" aria-label=\"Reference 5\">5</a></sup></p>",
+   "<p>Bahagi ng practice sa Pilipinas ang bagyo, baha at power interruptions. Payo ng FDA na hindi dapat mag-reuse ng dialyzers kapag hindi gumagana ang reprocessing o required refrigeration facilities.<sup class=\"nc-cite\"><a href=\"#ref-5\" data-ref=\"5\" aria-label=\"Reference 5\">5</a></sup></p>"
+  ],
+  [
+   "<th>Failure</th>",
+   "<th>Failure</th>"
+  ],
+  [
+   "<th>First actions in the reuse room</th>",
+   "<th>Unang mga aksyon sa reuse room</th>"
+  ],
+  [
+   "<th>Before restarting</th>",
+   "<th>Bago magsimulang muli</th>"
+  ],
+  [
+   "<td>Power interruption during a run</td>",
+   "<td>Power interruption habang may run</td>"
+  ],
+  [
+   "<td>Note the time; dialyzers in an interrupted cycle are unproven and held</td>",
+   "<td>Itala ang oras; hindi pa napatunayan ang dialyzers sa interrupted cycle at iho-hold ang mga ito</td>"
+  ],
+  [
+   "<td>Reprocessor self-test and the checks the manual requires; consider whether the event could have shifted calibration</td>",
+   "<td>Reprocessor self-test at checks na kailangan ng manual; isaalang-alang kung posibleng nabago ng pangyayari ang calibration</td>"
+  ],
+  [
+   "<td>Water treatment failure or a failed water result</td>",
+   "<td>Water treatment failure o failed water result</td>"
+  ],
+  [
+   "<td>Stop processing; refrigerate used dialyzers within their limit, or discard per procedure</td>",
+   "<td>Itigil ang processing; i-refrigerate ang gamit nang dialyzers sa loob ng limit ng mga ito, o i-discard ayon sa procedure</td>"
+  ],
+  [
+   "<td>Water cleared in writing by the person responsible (Module 5)</td>",
+   "<td>Na-clear nang nakasulat ang tubig ng taong responsable (Module 5)</td>"
+  ],
+  [
+   "<td>Refrigeration failure</td>",
+   "<td>Refrigeration failure</td>"
+  ],
+  [
+   "<td>Note the time and temperature; used dialyzers past their limit are not processed</td>",
+   "<td>Itala ang oras at temperatura; hindi ipo-process ang gamit nang dialyzers na lampas na sa limit</td>"
+  ],
+  [
+   "<td>Refrigerator repaired and logging again</td>",
+   "<td>Naayos na ang refrigerator at may logging na ulit</td>"
+  ],
+  [
+   "<td>Reprocessor failure</td>",
+   "<td>Reprocessor failure</td>"
+  ],
+  [
+   "<td>Tag it out; patients receive new dialyzers</td>",
+   "<td>I-tag out ito; bagong dialyzers ang gagamitin ng mga pasyente</td>"
+  ],
+  [
+   "<td>Return to service in writing; trace-back if the fault may predate discovery</td>",
+   "<td>Return to service na nakasulat; mag-trace-back kung posibleng nagsimula ang fault bago pa ito natuklasan</td>"
+  ],
+  [
+   "<p>A unit continues to dialyze patients through these events, with new dialyzers. The continuity plan should say where extra dialyzers come from and who decides when reuse resumes.</p>",
+   "<p>Patuloy na nagda-dialysis ng mga pasyente ang unit sa ganitong mga pangyayari, gamit ang bagong dialyzers. Dapat sabihin ng continuity plan kung saan manggagaling ang dagdag na dialyzers at kung sino ang nagpapasya kung kailan magpapatuloy ang reuse.</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>When the system that proves a dialyzer is broken, reuse stops. Patients still get treatment, with new dialyzers.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Kapag sira ang system na nagpapatunay sa dialyzer, titigil ang reuse. Makakatanggap pa rin ng treatment ang mga pasyente, gamit ang bagong dialyzers.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: A week out of calibration</h2>",
+   "<h2>Balik sa case: Isang linggong out of calibration</h2>"
+  ],
+  [
+   "<p><strong>What does a high-reading pressure sensor mean?</strong> In a pressure-hold test, a leak shows as pressure falling. A sensor that reads high may make a leaking dialyzer appear to hold pressure. Integrity results from the past week cannot be trusted. The daily &ldquo;OK&rdquo; entries did not test the sensor against a reference, so they could not catch this fault.</p>",
+   "<p><strong>Ano ang ibig sabihin ng pressure sensor na mataas ang basa?</strong> Sa pressure-hold test, nakikita ang tagas bilang pagbaba ng pressure. Puwedeng palabasin ng sensor na mataas ang basa na napapanatili ng tumatagas na dialyzer ang pressure. Hindi mapagkakatiwalaan ang integrity results ng nakaraang linggo. Hindi sinubok ng daily &ldquo;OK&rdquo; entries ang sensor laban sa reference, kaya hindi nila mahuhuli ang fault na ito.</p>"
+  ],
+  [
+   "<p><strong>Which dialyzers?</strong> All 84 processed since the last proven-good check, from the previous Thursday&rsquo;s power event, or from the last calibration if the start is uncertain. Stored ones are quarantined. The medical director decides, with the biomedical and infection prevention leads, whether to retest on a verified machine or discard, and whether patients treated with them need review.</p>",
+   "<p><strong>Aling dialyzers?</strong> Lahat ng 84 na na-process mula sa huling check na napatunayang maayos, mula sa power event noong nakaraang Huwebes, o mula sa huling calibration kung hindi tiyak ang simula. Iku-quarantine ang mga naka-store. Ang medical director, kasama ang biomedical at infection prevention leads, ang nagpapasya kung ire-retest sa verified machine o idi-discard, at kung kailangan ng review ng mga pasyenteng nagamit ang mga ito.</p>"
+  ],
+  [
+   "<p><strong>The Tuesday chills?</strong> Two patients with chills in the first hour, both with reprocessed dialyzers, during a week when integrity results were unreliable, is a possible link. If their dialyzers were kept, they can be examined. The head nurse, the medical director and the infection prevention lead must know today, and the water and germicide records for the same days are checked. The reprocessor returns to service only after Mr. Villanueva documents its repair and performance.</p>",
+   "<p><strong>Ang panginginig noong Martes?</strong> Posibleng may ugnayan ang dalawang pasyenteng nanginig sa unang oras, na parehong may reprocessed dialyzers, sa linggong hindi mapagkakatiwalaan ang integrity results. Kung naitabi ang dialyzers nila, puwedeng suriin ang mga ito. Dapat makaalam ngayong araw ang head nurse, medical director at infection prevention lead, at iche-check ang water at germicide records para sa parehong mga araw. Babalik lang sa service ang reprocessor pagkatapos i-document ni Mr. Villanueva ang repair at performance nito.</p>"
+  ]
+ ]
+}

@@ -1,0 +1,593 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">How balancing systems and the ultrafiltration pump measure fluid removal, what transmembrane pressure tells you, and how accuracy is tested.</p>",
+   "<p class=\"hero-sub\">Paano sinusukat ng balancing systems at ultrafiltration pump ang fluid removal, ano ang sinasabi ng transmembrane pressure, at paano tine-test ang accuracy.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Explain how balancing systems keep dialysate in and out equal, and how ultrafiltration is measured.</li>",
+   "<li>Ipaliwanag kung paano pinapantay ng balancing systems ang papasok at palabas na dialysate, at paano sinusukat ang ultrafiltration.</li>"
+  ],
+  [
+   "<li>Explain transmembrane pressure and what changes it.</li>",
+   "<li>Ipaliwanag ang transmembrane pressure at kung ano ang nagpapabago rito.</li>"
+  ],
+  [
+   "<li>Outline the fluid balance test and the ultrafiltration accuracy check.</li>",
+   "<li>Ilarawan ang mga hakbang ng fluid balance test at ultrafiltration accuracy check.</li>"
+  ],
+  [
+   "<li>Recognize silent fluid errors from clinical and technical clues.</li>",
+   "<li>Kilalanin ang tahimik na fluid errors mula sa clinical at technical na mga palatandaan.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Think of a gasoline pump at a station that gives a little less than the meter shows. No buzzer sounds. Each customer loses only a little, every time, and nobody notices until someone fills a measured can. Of everything a dialysis machine does, fluid removal is the function where a small, steady error does the most harm with the least warning. A machine that removes 5 percent too little leaves every patient slightly overloaded. One that removes too much drops blood pressures. Neither one necessarily alarms.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Isipin ang gasoline pump sa gasolinahan na bahagyang mas kaunti ang ibinibigay kaysa sa ipinapakita ng meter. Walang buzzer na tumutunog. Kaunti lang ang nawawala sa bawat customer, tuwing nagpapakarga, at walang nakakapansin hanggang may magpakarga sa lalagyang may sukat. Sa lahat ng ginagawa ng dialysis machine, fluid removal ang function kung saan ang maliit at tuloy-tuloy na error ay nagdudulot ng pinakamaraming pinsala na may pinakakaunting babala. Ang machine na 5 percent na kulang ang inaalis ay nag-iiwan sa bawat pasyente na bahagyang overloaded. Ang sobrang mag-alis ay nagpapababa ng blood pressures. Hindi naman laging nag-a-alarm ang alinman.</div>"
+  ],
+  [
+   "<p>The picture has a limit. A short-changed motorist loses money. A patient on a machine that over-removes or under-removes loses fluid balance, at every session, on a heart and blood vessels that are already strained. The machine&rsquo;s accuracy here rests on a closed loop that must be free of leaks and air, and on one pump that must deliver exactly what it reports. Your measured can is the measuring cylinder.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Pera ang nawawala sa motorista na kulang ang naibigay. Fluid balance ang nawawala sa pasyenteng nasa machine na sobra o kulang mag-alis, sa bawat session, habang hirap na ang puso at blood vessels. Dito, nakasalalay ang accuracy ng machine sa closed loop na dapat walang tagas at hangin, at sa isang pump na dapat eksaktong ibigay ang nire-report nito. Ang measuring cylinder ang lalagyan mong may sukat.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Balancing system</b>The part that makes dialysate in equal dialysate out.</div><div class=\"tc-card\"><b>Ultrafiltration pump</b>The pump that removes the extra volume, which comes from the patient.</div><div class=\"tc-card\"><b>Closed loop</b>A circuit that cannot gain or lose fluid except through the ultrafiltration pump.</div><div class=\"tc-card\"><b>Transmembrane pressure</b>The pressure difference across the dialyzer membrane.</div><div class=\"tc-card\"><b>Ultrafiltration coefficient</b>How much water a dialyzer lets through for each unit of pressure.</div><div class=\"tc-card\"><b>Volumetric check</b>Measuring a pump&rsquo;s output by collecting it.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Balancing system</b>Bahaging nagpapantay sa papasok at palabas na dialysate.</div><div class=\"tc-card\"><b>Ultrafiltration pump</b>Pump na nag-aalis ng dagdag na volume, na nagmumula sa pasyente.</div><div class=\"tc-card\"><b>Closed loop</b>Circuit na hindi puwedeng madagdagan o mabawasan ng fluid maliban sa pamamagitan ng ultrafiltration pump.</div><div class=\"tc-card\"><b>Transmembrane pressure</b>Pagkakaiba ng pressure sa magkabilang panig ng dialyzer membrane.</div><div class=\"tc-card\"><b>Ultrafiltration coefficient</b>Gaano karaming tubig ang pinapadaan ng dialyzer sa bawat unit ng pressure.</div><div class=\"tc-card\"><b>Volumetric check</b>Pagsukat ng output ng pump sa pamamagitan ng pagkolekta nito.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: Patients finishing above their target weight</h2>",
+   "<h2>Case: Mga pasyenteng nagtatapos na lampas sa target weight</h2>"
+  ],
+  [
+   "<p>For two weeks, the nurses on the morning shift have been writing the same note. Patients treated on machine 7 finish about 300 to 400 grams above the weight expected from the fluid removal set on the screen. The charge nurse, Ms. Carmela Reyes, brings the weight sheets to the biomedical technician, Mr. Danilo Santiago, on a Friday afternoon.</p>",
+   "<p>Dalawang linggo nang pareho ang note na isinusulat ng nurses sa morning shift. Ang mga pasyenteng ginagamot sa machine 7 ay nagtatapos na mga 300 hanggang 400 grams na mas mabigat kaysa sa inaasahang timbang mula sa fluid removal na naka-set sa screen. Dinala ng charge nurse na si Ms. Carmela Reyes ang weight sheets sa biomedical technician na si Mr. Danilo Santiago noong Biyernes ng hapon.</p>"
+  ],
+  [
+   "<p>The other machines do not show this pattern. Machine 7 has given no alarms, and it has passed its self-test every day.</p>",
+   "<p>Wala ang pattern na ito sa ibang machines. Walang ibinigay na alarms ang Machine 7, at araw-araw itong pumasa sa self-test.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>Which part of the machine controls the accuracy of fluid removal?</li>",
+   "<li>Aling bahagi ng machine ang kumokontrol sa accuracy ng fluid removal?</li>"
+  ],
+  [
+   "<li>Why might the machine give no alarm?</li>",
+   "<li>Bakit maaaring walang alarm ang machine?</li>"
+  ],
+  [
+   "<li>What should happen to machine 7 today?</li>",
+   "<li>Ano ang dapat mangyari sa machine 7 ngayong araw?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Balancing and ultrafiltration</h2>",
+   "<h2>Balancing at ultrafiltration</h2>"
+  ],
+  [
+   "<p>The water removed from the patient must be accurate to within a small margin over a whole treatment. A small error repeated every minute of a treatment becomes a large one. Most machines reach this accuracy with a closed loop.</p>",
+   "<p>Dapat accurate sa loob ng maliit na margin ang tubig na inaalis sa pasyente sa buong treatment. Ang maliit na error na nauulit bawat minuto ng treatment ay lumalaki. Karamihan ng machines ay nakakamit ang accuracy na ito gamit ang closed loop.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 2.</b> The balancing chamber. Balancing chamber with equal volumes of fresh and used dialysate and a separate ultrafiltration pump.</figcaption>",
+   "<figcaption><b>Figure 2.</b> Ang balancing chamber. Balancing chamber na may pantay na volumes ng fresh at gamit nang dialysate at hiwalay na ultrafiltration pump.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> Silent errors. Three hidden causes of fluid removal error in a balancing loop.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Tahimik na errors. Tatlong nakatagong sanhi ng fluid removal error sa balancing loop.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 4.</b> Checking ultrafiltration accuracy. Four steps of a volumetric ultrafiltration accuracy check.</figcaption>",
+   "<figcaption><b>Figure 4.</b> Pag-check ng ultrafiltration accuracy. Apat na hakbang ng volumetric ultrafiltration accuracy check.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 5 &middot; How a balancing system measures fluid removal</p>",
+   "<p class=\"tc-viz-title\">Figure 5 &middot; Paano sinusukat ng balancing system ang fluid removal</p>"
+  ],
+  [
+   "<li><b>Equal in, equal out</b>A balancing chamber sends a set volume of fresh dialysate to the dialyzer and takes exactly the same volume of used dialysate back.</li>",
+   "<li><b>Pantay ang pasok at labas</b>Nagpapadala ang balancing chamber ng nakatakdang volume ng fresh dialysate sa dialyzer at kumukuha pabalik ng eksaktong parehong volume ng gamit nang dialysate.</li>"
+  ],
+  [
+   "<li><b>A closed loop</b>Because in equals out, the loop cannot gain or lose fluid by itself.</li>",
+   "<li><b>Closed loop</b>Dahil pantay ang pasok at labas, hindi kusang madadagdagan o mababawasan ng fluid ang loop.</li>"
+  ],
+  [
+   "<li><b>A separate pump</b>The ultrafiltration pump draws a measured extra volume out of the loop.</li>",
+   "<li><b>Hiwalay na pump</b>Humihigop ang ultrafiltration pump ng nasukat na dagdag na volume palabas ng loop.</li>"
+  ],
+  [
+   "<li><b>The only source</b>That extra volume can come only across the membrane, from the patient&rsquo;s blood.</li>",
+   "<li><b>Ang tanging pinagmumulan</b>Ang dagdag na volume na iyon ay maaari lang manggaling sa dugo ng pasyente, sa pagtawid sa membrane.</li>"
+  ],
+  [
+   "<p>Notice the condition in that formula. Three faults break it, and none of them is sure to cause an alarm: a small internal leak in the balancing system or its valves, an ultrafiltration pump that delivers slightly more or less than it reports, and air in the loop. For this reason service manuals include a fluid balance test and an ultrafiltration pump calibration, using a measuring cylinder or a calibrated scale. These are among the most important tests you perform.</p>",
+   "<p>Pansinin ang kondisyon sa formula na iyon. Tatlong fault ang sumisira rito, at wala sa mga ito ang siguradong magdudulot ng alarm: maliit na internal leak sa balancing system o valves nito, ultrafiltration pump na bahagyang sobra o kulang ang ibinibigay kaysa sa nire-report, at hangin sa loop. Kaya kasama sa service manuals ang fluid balance test at ultrafiltration pump calibration, gamit ang measuring cylinder o calibrated scale. Kabilang ang mga ito sa pinakamahalagang tests na ginagawa mo.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 6.</b> Why accuracy matters to the patient: removing more water than intended can drop blood pressure; removing less leaves the patient overloaded.</figcaption>",
+   "<figcaption><b>Figure 6.</b> Bakit mahalaga ang accuracy sa pasyente: puwedeng bumaba ang blood pressure kapag mas maraming tubig ang inalis kaysa sa nilalayon; naiiwang overloaded ang pasyente kapag mas kaunti ang inalis.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Two ways machines control fluid balance</h2>",
+   "<h2>Dalawang paraan ng pagkontrol ng machines sa fluid balance</h2>"
+  ],
+  [
+   "<p>Machines reach the same goal, dialysate in equal to dialysate out, in one of two ways. The difference matters to you, because each design fails quietly in its own way, and each has its own tests.</p>",
+   "<p>Pareho ang layunin ng machines, pantay na papasok at palabas na dialysate, gamit ang isa sa dalawang paraan. Mahalaga sa iyo ang pagkakaiba, dahil tahimik na pumapalya ang bawat design sa sarili nitong paraan, at may sarili itong tests.</p>"
+  ],
+  [
+   "<th>Balancing chambers</th>",
+   "<th>Balancing chambers</th>"
+  ],
+  [
+   "<th>Flow sensors</th>",
+   "<th>Flow sensors</th>"
+  ],
+  [
+   "<td>Principle</td>",
+   "<td>Prinsipyo</td>"
+  ],
+  [
+   "<td>Chambers of fixed volume, each divided by a flexible membrane, force equal volumes in and out</td>",
+   "<td>Pinipilit ng fixed-volume chambers, na bawat isa ay hinahati ng flexible membrane, na maging pantay ang papasok at palabas na volumes</td>"
+  ],
+  [
+   "<td>Sensors measure the flow going to the dialyzer and the flow coming back; the difference is the fluid removed</td>",
+   "<td>Sinusukat ng sensors ang flow papunta sa dialyzer at ang flow pabalik; ang pagkakaiba ang fluid na inalis</td>"
+  ],
+  [
+   "<td>Ultrafiltration</td>",
+   "<td>Ultrafiltration</td>"
+  ],
+  [
+   "<td>A separate pump removes a measured volume from the closed loop</td>",
+   "<td>Nag-aalis ang hiwalay na pump ng nasukat na volume mula sa closed loop</td>"
+  ],
+  [
+   "<td>The return pump is controlled so that the measured difference matches the target</td>",
+   "<td>Kinokontrol ang return pump para tumugma sa target ang nasukat na pagkakaiba</td>"
+  ],
+  [
+   "<td>Accuracy depends on</td>",
+   "<td>Nakadepende ang accuracy sa</td>"
+  ],
+  [
+   "<td>Tight valves, no air, and an accurate ultrafiltration pump</td>",
+   "<td>Mahigpit na valves, walang hangin, at accurate na ultrafiltration pump</td>"
+  ],
+  [
+   "<td>Matched, clean, calibrated sensors</td>",
+   "<td>Magkatugma, malinis, at calibrated na sensors</td>"
+  ],
+  [
+   "<td>Typical quiet failure</td>",
+   "<td>Karaniwang tahimik na pagpalya</td>"
+  ],
+  [
+   "<td>A valve that leaks slightly; air in a chamber</td>",
+   "<td>Valve na bahagyang tumatagas; hangin sa chamber</td>"
+  ],
+  [
+   "<td>One sensor drifting or coated</td>",
+   "<td>Isang sensor na lumilihis o may nakabalot na deposito</td>"
+  ],
+  [
+   "<p>Know which design each of your models uses. Both designs are disturbed by air, which is why degassing (Module 3) matters here. Both are also disturbed by leaks at the dialyzer connectors, which sit outside the machine but inside the loop.</p>",
+   "<p>Alamin kung aling design ang ginagamit ng bawat model mo. Parehong naaabala ng hangin ang dalawang design, kaya mahalaga rito ang degassing (Module 3). Pareho ring naaabala ng tagas sa dialyzer connectors, na nasa labas ng machine pero nasa loob ng loop.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Transmembrane pressure</h2>",
+   "<h2>Transmembrane pressure</h2>"
+  ],
+  [
+   "<p>Water crosses the dialyzer membrane for the same reason water seeps through a cloth when you squeeze it: pressure is higher on one side than the other. In the dialyzer, pressure is higher on the blood side than on the dialysate side. That difference is the transmembrane pressure (TMP).</p>",
+   "<p>Tumatawid ang tubig sa dialyzer membrane sa parehong dahilan na tumatagos ito sa tela kapag pinipiga mo: mas mataas ang pressure sa isang panig kaysa sa kabila. Sa dialyzer, mas mataas ang pressure sa blood side kaysa sa dialysate side. Ang pagkakaibang iyon ang transmembrane pressure (TMP).</p>"
+  ],
+  [
+   "<p>On a volumetric machine, the operator sets the volume to remove, and the machine produces whatever TMP is needed to remove it. So TMP is a result, not a setting, and a result carries information.</p>",
+   "<p>Sa volumetric machine, sine-set ng operator ang volume na aalisin, at gumagawa ang machine ng anumang TMP na kailangan para alisin iyon. Kaya resulta ang TMP, hindi setting, at may dalang impormasyon ang resulta.</p>"
+  ],
+  [
+   "<th>Observation</th>",
+   "<th>Obserbasyon</th>"
+  ],
+  [
+   "<th>Possible meaning</th>",
+   "<th>Posibleng kahulugan</th>"
+  ],
+  [
+   "<td>TMP rising steadily during a treatment</td>",
+   "<td>Tuloy-tuloy na tumataas ang TMP habang may treatment</td>"
+  ],
+  [
+   "<td>Fibers are clotting, so less membrane is available</td>",
+   "<td>Nagka-clot ang fibers, kaya mas kaunting membrane ang magagamit</td>"
+  ],
+  [
+   "<td>TMP high from the start</td>",
+   "<td>Mataas ang TMP mula sa simula</td>"
+  ],
+  [
+   "<td>A high fluid removal rate with a low-permeability dialyzer; a kinked dialysate line</td>",
+   "<td>Mataas na fluid removal rate na may low-permeability dialyzer; nakatuping dialysate line</td>"
+  ],
+  [
+   "<td>TMP near zero or negative with a high-permeability dialyzer</td>",
+   "<td>Halos zero o negative ang TMP na may high-permeability dialyzer</td>"
+  ],
+  [
+   "<td>Can be normal at low removal rates; fluid moves both ways within the dialyzer</td>",
+   "<td>Puwedeng normal sa mababang removal rates; gumagalaw ang fluid sa parehong direksyon sa loob ng dialyzer</td>"
+  ],
+  [
+   "<td>TMP alarm on several different patients on one machine</td>",
+   "<td>TMP alarm sa ilang magkakaibang pasyente sa isang machine</td>"
+  ],
+  [
+   "<td>A dialysate-side pressure sensor, or a restriction on the machine side</td>",
+   "<td>Dialysate-side pressure sensor, o restriction sa machine side</td>"
+  ],
+  [
+   "<figcaption><b>Figure 7.</b> Water leaves the blood through the fiber walls under pressure. Clotted fibers reduce the working membrane area, and the machine must raise the pressure to remove the same volume.</figcaption>",
+   "<figcaption><b>Figure 7.</b> Lumalabas ang tubig mula sa dugo sa fiber walls dahil sa pressure. Binabawasan ng clotted fibers ang gumaganang membrane area, at kailangang itaas ng machine ang pressure para maalis ang parehong volume.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>The fluid balance test and the ultrafiltration check</h2>",
+   "<h2>Ang fluid balance test at ultrafiltration check</h2>"
+  ],
+  [
+   "<p>The exact method is in each service manual. The principles are the same everywhere: first prove that the loop is tight, then measure what the pump really delivers.</p>",
+   "<p>Nasa bawat service manual ang eksaktong paraan. Pareho ang mga prinsipyo saanman: patunayan munang walang tagas ang loop, saka sukatin ang talagang ibinibigay ng pump.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 8 &middot; Fluid balance (tightness) test</p>",
+   "<p class=\"tc-viz-title\">Figure 8 &middot; Pagsubok ng fluid balance (tightness)</p>"
+  ],
+  [
+   "<li><b>Close the loop</b>A test connector replaces the dialyzer.</li>",
+   "<li><b>Isara ang loop</b>Test connector ang pumapalit sa dialyzer.</li>"
+  ],
+  [
+   "<li><b>Zero ultrafiltration</b>The ultrafiltration pump is off.</li>",
+   "<li><b>Zero ultrafiltration</b>Naka-off ang ultrafiltration pump.</li>"
+  ],
+  [
+   "<li><b>Pressurize</b>The loop is held at a set pressure.</li>",
+   "<li><b>Lagyan ng pressure</b>Pinapanatili ang loop sa nakatakdang pressure.</li>"
+  ],
+  [
+   "<li><b>Watch</b>The pressure should hold; fluid should neither appear nor disappear.</li>",
+   "<li><b>Bantayan</b>Dapat manatili ang pressure; walang fluid na dapat lumitaw o mawala.</li>"
+  ],
+  [
+   "<li><b>Interpret</b>A falling pressure or a changing level means a leak or air.</li>",
+   "<li><b>Bigyang-kahulugan</b>Ang bumababang pressure o nagbabagong level ay nangangahulugang may tagas o hangin.</li>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 9 &middot; Ultrafiltration accuracy check</p>",
+   "<p class=\"tc-viz-title\">Figure 9 &middot; Pag-check ng ultrafiltration accuracy</p>"
+  ],
+  [
+   "<li><b>Set</b>A known ultrafiltration rate for a known time.</li>",
+   "<li><b>I-set</b>Ang alam na ultrafiltration rate para sa alam na tagal.</li>"
+  ],
+  [
+   "<li><b>Collect</b>The pump&rsquo;s output, in a measuring cylinder or on a calibrated scale.</li>",
+   "<li><b>Kolektahin</b>Ang output ng pump, sa measuring cylinder o sa calibrated scale.</li>"
+  ],
+  [
+   "<li><b>Compare</b>The collected volume with the volume the machine reports.</li>",
+   "<li><b>Ikumpara</b>Ang nakolektang volume sa volume na nire-report ng machine.</li>"
+  ],
+  [
+   "<li><b>Decide</b>Within the manual&rsquo;s tolerance, record. Outside, calibrate or repair, then repeat.</li>",
+   "<li><b>Magpasya</b>Kung pasok sa tolerance ng manual, itala. Kung labas, i-calibrate o i-repair, saka ulitin.</li>"
+  ],
+  [
+   "<th>Good practice</th>",
+   "<th>Mahusay na practice</th>"
+  ],
+  [
+   "<th>Why</th>",
+   "<th>Bakit</th>"
+  ],
+  [
+   "<td>Use a cylinder or scale of known accuracy</td>",
+   "<td>Gumamit ng cylinder o scale na alam ang accuracy</td>"
+  ],
+  [
+   "<td>Your measuring device must be better than the tolerance you are checking</td>",
+   "<td>Dapat mas accurate ang measuring device mo kaysa sa tolerance na chine-check mo</td>"
+  ],
+  [
+   "<td>Read the cylinder at eye level, at the bottom of the curve</td>",
+   "<td>Basahin ang cylinder sa eye level, sa ilalim ng kurba</td>"
+  ],
+  [
+   "<td>Avoids reading error</td>",
+   "<td>Iniiwasan ang reading error</td>"
+  ],
+  [
+   "<td>Run long enough</td>",
+   "<td>Patakbuhin nang sapat ang tagal</td>"
+  ],
+  [
+   "<td>Short tests magnify small errors</td>",
+   "<td>Pinapalaki ng maiikling tests ang maliliit na errors</td>"
+  ],
+  [
+   "<td>Remove all air first</td>",
+   "<td>Alisin muna ang lahat ng hangin</td>"
+  ],
+  [
+   "<td>Air gives false results in both directions</td>",
+   "<td>Nagbibigay ng maling resulta ang hangin sa parehong direksyon</td>"
+  ],
+  [
+   "<td>Do the tightness test before the accuracy check</td>",
+   "<td>Gawin ang tightness test bago ang accuracy check</td>"
+  ],
+  [
+   "<td>A leaking loop makes pump calibration meaningless</td>",
+   "<td>Walang saysay ang pump calibration kung may tagas ang loop</td>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>Finding silent errors</h2>",
+   "<h2>Paghahanap ng tahimik na errors</h2>"
+  ],
+  [
+   "<p>A silent error gives no alarm, but it still leaves traces. Most of them are found by other people first, which is why you ask.</p>",
+   "<p>Walang alarm ang tahimik na error, pero nag-iiwan pa rin ito ng bakas. Karamihan ay unang nakikita ng ibang tao, kaya ka nagtatanong.</p>"
+  ],
+  [
+   "<th>Clue</th>",
+   "<th>Palatandaan</th>"
+  ],
+  [
+   "<th>Where it comes from</th>",
+   "<th>Saan ito nanggagaling</th>"
+  ],
+  [
+   "<th>What it suggests</th>",
+   "<th>Ano ang ipinahihiwatig nito</th>"
+  ],
+  [
+   "<td>Patients on one machine regularly finish above or below the expected weight</td>",
+   "<td>Regular na nagtatapos na lampas o kulang sa inaasahang timbang ang mga pasyente sa isang machine</td>"
+  ],
+  [
+   "<td>Nurses&rsquo; records</td>",
+   "<td>Records ng nurses</td>"
+  ],
+  [
+   "<td>An ultrafiltration pump or balance error on that machine</td>",
+   "<td>Error sa ultrafiltration pump o balance ng machine na iyon</td>"
+  ],
+  [
+   "<td>More low blood pressure episodes on one machine</td>",
+   "<td>Mas maraming low blood pressure episodes sa isang machine</td>"
+  ],
+  [
+   "<td>Nurses&rsquo; observations</td>",
+   "<td>Obserbasyon ng nurses</td>"
+  ],
+  [
+   "<td>Over-removal</td>",
+   "<td>Sobrang pag-alis</td>"
+  ],
+  [
+   "<td>Fluid on the floor or in the drip tray</td>",
+   "<td>Fluid sa sahig o sa drip tray</td>"
+  ],
+  [
+   "<td>Inspection</td>",
+   "<td>Inspeksyon</td>"
+  ],
+  [
+   "<td>A leak; find out whether it is inside the balanced loop</td>",
+   "<td>May tagas; alamin kung nasa loob ito ng balanced loop</td>"
+  ],
+  [
+   "<td>Wet dialyzer connectors</td>",
+   "<td>Basang dialyzer connectors</td>"
+  ],
+  [
+   "<td>Operators</td>",
+   "<td>Operators</td>"
+  ],
+  [
+   "<td>Worn seals on the connectors; air drawn in or fluid lost</td>",
+   "<td>Pudpod na seals sa connectors; may nahihigop na hangin o nawawalang fluid</td>"
+  ],
+  [
+   "<td>Bubbles in the dialysate lines</td>",
+   "<td>Bubbles sa dialysate lines</td>"
+  ],
+  [
+   "<td>A degassing fault; balance will be affected</td>",
+   "<td>Degassing fault; maaapektuhan ang balance</td>"
+  ],
+  [
+   "<td>The machine&rsquo;s own pressure-holding test fails intermittently</td>",
+   "<td>Paminsan-minsang bumabagsak ang sariling pressure-holding test ng machine</td>"
+  ],
+  [
+   "<td>Start-up test log</td>",
+   "<td>Log ng start-up test</td>"
+  ],
+  [
+   "<td>A marginal valve or seal</td>",
+   "<td>Valve o seal na halos pumapalya na</td>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Patient weights before and after treatment are an independent check on every machine, every day. Ask the nurses to tell you about any machine that seems to behave differently.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Independent check sa bawat machine, araw-araw, ang timbang ng pasyente bago at pagkatapos ng treatment. Hilingin sa nurses na sabihin sa iyo kung may machine na mukhang iba ang takbo.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>Leak under the machine</h3>",
+   "<h3>Tagas sa ilalim ng machine</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>Halfway through a session, a nurse points out a puddle of clear fluid spreading under a machine.</dd>",
+   "<dd>Kalagitnaan ng session, itinuro ng nurse ang naipong malinaw na fluid na kumakalat sa ilalim ng machine.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>A hydraulic connection is leaking. Depending on where it is, fluid balance may be affected.</dd>",
+   "<dd>May hydraulic connection na tumatagas. Depende sa lokasyon nito, puwedeng maapektuhan ang fluid balance.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Tell the nurse at once. The clinical team decides about the treatment. Afterward, find the leak, repair it, and run the fluid balance test.</dd>",
+   "<dd>Sabihan agad ang nurse. Ang clinical team ang nagpapasya tungkol sa treatment. Pagkatapos, hanapin ang tagas, i-repair, at patakbuhin ang fluid balance test.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>A leak inside the balancing loop means the machine&rsquo;s fluid removal figure is wrong.</dd>",
+   "<dd>Ang tagas sa loob ng balancing loop ay nangangahulugang mali ang fluid removal figure ng machine.</dd>"
+  ],
+  [
+   "<h3>More low blood pressure on one machine</h3>",
+   "<h3>Mas madalas na low blood pressure sa isang machine</h3>"
+  ],
+  [
+   "<dd>Over two weeks, nurses remark that patients on machine 2 &ldquo;always crash&rdquo; in the last hour.</dd>",
+   "<dd>Sa loob ng dalawang linggo, sinasabi ng nurses na ang mga pasyente sa machine 2 ay &ldquo;laging nagka-crash&rdquo; sa huling oras.</dd>"
+  ],
+  [
+   "<dd>It may be coincidence or the mix of patients. It may also be a machine that removes more fluid than it reports.</dd>",
+   "<dd>Puwedeng nagkataon lang o dahil sa halo ng mga pasyente. Puwede rin na mas maraming fluid ang inaalis ng machine kaysa sa nire-report nito.</dd>"
+  ],
+  [
+   "<dd>Take the report seriously. Run the tightness test and the ultrafiltration accuracy check, and tell the nurses the result either way.</dd>",
+   "<dd>Seryosohin ang report. Patakbuhin ang tightness test at ultrafiltration accuracy check, at sabihin sa nurses ang resulta anuman ito.</dd>"
+  ],
+  [
+   "<dd>Clinical staff notice patterns long before any alarm does.</dd>",
+   "<dd>Napapansin ng clinical staff ang mga pattern bago pa ang anumang alarm.</dd>"
+  ],
+  [
+   "<h3>Air after a connector seal change</h3>",
+   "<h3>Hangin pagkatapos magpalit ng connector seal</h3>"
+  ],
+  [
+   "<dd>Right after you replace a dialyzer connector seal, the machine fails its own pressure-holding test.</dd>",
+   "<dd>Pagkatapos na pagkatapos mong palitan ang dialyzer connector seal, bumagsak ang machine sa sarili nitong pressure-holding test.</dd>"
+  ],
+  [
+   "<dd>The seal is not seated, is the wrong size, or air was left in the loop.</dd>",
+   "<dd>Hindi nakaupo nang tama ang seal, mali ang size, o may naiwang hangin sa loop.</dd>"
+  ],
+  [
+   "<dd>Reseat the seal or replace it with the correct part, remove the air, and repeat the test before release.</dd>",
+   "<dd>Ipuwesto ulit ang seal o palitan ng tamang part, alisin ang hangin, at ulitin ang test bago i-release.</dd>"
+  ],
+  [
+   "<dd>Any work inside the balanced loop is followed by a tightness test, because a tiny leak there changes how much fluid the patient loses.</dd>",
+   "<dd>Anumang trabahong ginawa sa loob ng balanced loop ay sinusundan ng tightness test, dahil binabago ng napakaliit na tagas doon kung gaano karaming fluid ang nawawala sa pasyente.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Prove tightness first, then pump accuracy.</li><li>Read the measuring cylinder at eye level.</li><li>Ask the nurses which machines seem to leave patients heavy or light.</li><li>Replace dialyzer connector seals on schedule.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Patunayan muna ang tightness, saka ang pump accuracy.</li><li>Basahin ang measuring cylinder sa eye level.</li><li>Itanong sa nurses kung aling machines ang mukhang nag-iiwan sa pasyente na mabigat o magaan.</li><li>Palitan ang dialyzer connector seals ayon sa schedule.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: Patients finishing above their target weight</h2>",
+   "<h2>Balik sa case: Mga pasyenteng nagtatapos na lampas sa target weight</h2>"
+  ],
+  [
+   "<p><strong>Which part controls the accuracy of fluid removal?</strong> The balancing system and the ultrafiltration pump. Together they decide how much water leaves the patient.</p>",
+   "<p><strong>Aling bahagi ang kumokontrol sa accuracy ng fluid removal?</strong> Ang balancing system at ultrafiltration pump. Magkasama nilang tinutukoy kung gaano karaming tubig ang aalis sa pasyente.</p>"
+  ],
+  [
+   "<p><strong>Why might the machine give no alarm?</strong> A small leak in a balancing valve, or a pump that delivers a little less than it reports, produces an error that is too small and too steady to cross an alarm limit. The self-test checks that the protective functions respond. It does not check that the pump is perfectly calibrated. The pattern the nurses found, one machine and an error always in the same direction, is exactly the kind of evidence that points to a calibration problem.</p>",
+   "<p><strong>Bakit maaaring walang alarm ang machine?</strong> Ang maliit na tagas sa balancing valve, o pump na bahagyang kulang ang ibinibigay kaysa sa nire-report, ay gumagawa ng error na masyadong maliit at steady para lumampas sa alarm limit. Chine-check ng self-test kung tumutugon ang protective functions. Hindi nito chine-check kung eksaktong calibrated ang pump. Ang pattern na nakita ng nurses, isang machine at error na laging sa parehong direksyon, ay mismong uri ng ebidensyang nagtuturo sa calibration problem.</p>"
+  ],
+  [
+   "<p><strong>What should happen to machine 7 today?</strong> Take it out of service today. Run the fluid balance test and the ultrafiltration pump calibration in its service manual. Repair it if it fails, and release it only with documented results. Then thank Ms. Reyes and her nurses. Weights before and after treatment are an independent check on every machine in the unit, and theirs found a fault the machine could not see in itself.</p>",
+   "<p><strong>Ano ang dapat mangyari sa machine 7 ngayong araw?</strong> Alisin ito sa service ngayong araw. Patakbuhin ang fluid balance test at ultrafiltration pump calibration sa service manual nito. I-repair kung bumagsak, at i-release lang na may documented results. Pagkatapos, pasalamatan si Ms. Reyes at ang nurses niya. Independent check sa bawat machine sa unit ang mga timbang bago at pagkatapos ng treatment, at nakakita ang kanilang records ng fault na hindi makita ng machine sa sarili nito.</p>"
+  ]
+ ]
+}

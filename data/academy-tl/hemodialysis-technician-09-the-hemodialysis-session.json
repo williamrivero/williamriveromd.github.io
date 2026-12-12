@@ -1,0 +1,849 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">One treatment from arrival to station turnover: what to verify before, what to watch during, a chairside guide to every machine alarm, and how to finish and hand over.</p>",
+   "<p class=\"hero-sub\">Isang treatment mula pagdating hanggang station turnover: ano ang i-verify bago, ano ang babantayan habang tumatakbo, gabay sa bawat machine alarm sa upuan, at paano tapusin at mag-handoff.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Verify the patient’s identity, the current treatment order, and the pre-treatment measurements, and escalate any discrepancy before the affected setup goes ahead.</li>",
+   "<li>I-verify ang identity ng pasyente, kasalukuyang treatment order, at pre-treatment measurements, at i-escalate ang anumang hindi tugma bago ituloy ang apektadong setup.</li>"
+  ],
+  [
+   "<li>Describe the monitoring you are assigned during treatment, and report clinical or equipment changes promptly.</li>",
+   "<li>Ilarawan ang naka-assign mong monitoring habang may treatment, at i-report agad ang clinical o equipment changes.</li>"
+  ],
+  [
+   "<li>Explain your assigned responsibilities at the end of treatment and during station turnover.</li>",
+   "<li>Ipaliwanag ang naka-assign mong responsibilidad sa pagtatapos ng treatment at station turnover.</li>"
+  ],
+  [
+   "<li>Record observations, changes, and notifications, and give a structured handoff with check-back.</li>",
+   "<li>Itala ang observations, pagbabago, at notifications, at magbigay ng structured handoff na may check-back.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Every dialysis session has the same three parts, like a jeepney trip: boarding, the ride, and getting off. Before, you make sure that the right patient, the right order, and a ready machine have come together. During, you watch the patient and the machine and report changes. After, you record what happened, hand over, and reset the station.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Parehong tatlong bahagi ang bawat dialysis session, parang biyahe sa jeepney: pagsakay, biyahe, at pagbaba. Bago, tinitiyak mong nagsama ang tamang pasyente, tamang order, at handang machine. Habang tumatakbo, binabantayan mo ang pasyente at machine at nagre-report ng pagbabago. Pagkatapos, itinatala mo ang nangyari, nagha-handoff, at inihahanda ulit ang station.</div>"
+  ],
+  [
+   "<p>The picture has a limit. A trip you take every day invites shortcuts, and a dialysis session does not forgive them. Most errors happen when a step is skipped because the shift is busy. The sequence below exists so that a busy shift and a quiet one are run the same way.</p>",
+   "<p>May limitasyon ang paghahambing. Nakakatuksong mag-shortcut sa biyaheng araw-araw mong ginagawa, pero hindi nagpapatawad ang dialysis session. Karamihan ng errors ay nangyayari kapag may hakbang na nilaktawan dahil abala ang shift. Narito ang sequence sa ibaba para pareho ang takbo ng abala at tahimik na shift.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; One session at a glance</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Isang session sa isang tingin</p>"
+  ],
+  [
+   "<li><b>Arrive</b>Identify the patient with two identifiers.</li>",
+   "<li><b>Pagdating</b>Kilalanin ang pasyente gamit ang dalawang identifier.</li>"
+  ],
+  [
+   "<li><b>Measure</b>Weight and the assigned vital signs. Ask about new symptoms.</li>",
+   "<li><b>Sukatin</b>Timbang at naka-assign na vital signs. Magtanong tungkol sa bagong sintomas.</li>"
+  ],
+  [
+   "<li><b>Verify</b>The order, the dialyzer, the dialysate, and the machine checks.</li>",
+   "<li><b>I-verify</b>Order, dialyzer, dialysate, at machine checks.</li>"
+  ],
+  [
+   "<li><b>Treat</b>Observations on schedule. The access and lines stay in view.</li>",
+   "<li><b>Treatment</b>Observations ayon sa schedule. Mananatiling kita ang access at lines.</li>"
+  ],
+  [
+   "<li><b>Complete</b>The assigned measurements and records.</li>",
+   "<li><b>Kumpletuhin</b>Naka-assign na measurements at records.</li>"
+  ],
+  [
+   "<li><b>Turn over</b>Clear, clean, disinfect, and release the station.</li>",
+   "<li><b>Turnover</b>Iligpit, linisin, i-disinfect, at i-release ang station.</li>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Pre-treatment weight</b>Today&rsquo;s weight before dialysis, compared with the target weight.</div><div class=\"tc-card\"><b>Vital signs</b>Blood pressure, pulse, temperature, and breathing rate.</div><div class=\"tc-card\"><b>Intradialytic</b>During the dialysis treatment.</div><div class=\"tc-card\"><b>Delivered time</b>How long the treatment actually ran. It may be less than the time ordered.</div><div class=\"tc-card\"><b>Check-back</b>Repeating an instruction so that the person who gave it can confirm it.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Pre-treatment weight</b>Timbang ngayon bago ang dialysis, na ikinukumpara sa target weight.</div><div class=\"tc-card\"><b>Vital signs</b>Blood pressure, pulse, temperatura, at breathing rate.</div><div class=\"tc-card\"><b>Intradialytic</b>Habang may dialysis treatment.</div><div class=\"tc-card\"><b>Delivered time</b>Gaano katagal talagang tumakbo ang treatment. Maaaring mas maikli sa naka-order na oras.</div><div class=\"tc-card\"><b>Check-back</b>Pag-uulit ng instruction para makumpirma ng nagbigay nito.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: An unexpected pre-treatment weight</h2>",
+   "<h2>Case: Hindi inaasahang pre-treatment weight</h2>"
+  ],
+  [
+   "<p>It is Friday morning. Ms. Rosario Ramos, 66, steps on the scale before her session, and it reads <strong>71.8 kg</strong>. Her recent comparable pre-treatment weights were <strong>68.2–69.0 kg</strong>, and the chart shows her last post-treatment weight as <strong>67.9 kg</strong>. You check her identity, the scale units, and the measurement conditions, and weigh her again on the assigned scale. It again reads <strong>71.8 kg</strong>. Ms. Ramos says she feels well and has no new symptoms. The current order needs the nurse’s verification before setup continues.</p>",
+   "<p>Biyernes ng umaga. Tumuntong si Ms. Rosario Ramos, 66, sa timbangan bago ang session, at <strong>71.8 kg</strong> ang basa. Ang mga kamakailang maikukumparang pre-treatment weights niya ay <strong>68.2–69.0 kg</strong>, at nasa chart ang huling post-treatment weight na <strong>67.9 kg</strong>. Chine-check mo ang identity niya, units ng timbangan, at measurement conditions, at tinitimbang siya ulit sa assigned scale. <strong>71.8 kg</strong> ulit ang basa. Sinabi ni Ms. Ramos na maayos ang pakiramdam niya at walang bagong sintomas. Kailangan ng verification ng nurse ang kasalukuyang order bago magpatuloy ang setup.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What does the repeat measurement confirm, and what does it leave unanswered?</li>",
+   "<li>Ano ang kinukumpirma ng inulit na sukat, at ano ang hindi nito nasasagot?</li>"
+  ],
+  [
+   "<li>How will you report the finding to the dialysis nurse?</li>",
+   "<li>Paano mo ire-report ang finding sa dialysis nurse?</li>"
+  ],
+  [
+   "<li>Which decisions belong to the authorized clinical staff, and not to you?</li>",
+   "<li>Aling desisyon ang sa authorized clinical staff, at hindi sa iyo?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>One session, three phases</h2>",
+   "<h2>Isang session, tatlong yugto</h2>"
+  ],
+  [
+   "<p>Think of a session as a jeepney trip. Before the jeep moves, the right passengers board and the route is confirmed. During the ride, someone watches the road and passengers call out when something is wrong. At the end, everyone gets off safely, and the seat is cleaned before the next passenger. The picture has a limit. On a jeepney one driver decides everything. In a dialysis unit the decisions are divided, and knowing which ones are yours is half of the work.</p>",
+   "<p>Isipin ang session na parang biyahe sa jeepney. Bago umandar, sasakay ang tamang pasahero at kukumpirmahin ang ruta. Sa biyahe, may nagbabantay sa daan at nagsasabi ang pasahero kapag may mali. Sa dulo, ligtas na bababa ang lahat, at lilinisin ang upuan bago ang susunod na pasahero. May limitasyon ang paghahambing. Sa jeepney, isang driver ang nagpapasya ng lahat. Sa dialysis unit, hati ang desisyon, at kalahati ng trabaho ang pag-alam kung alin ang sa iyo.</p>"
+  ],
+  [
+   "<p>The session starts with identification and readiness checks, continues with monitoring during treatment, and ends with a completion review, a handoff, and safe station turnover. Philippine dialysis facility standards and the unit’s job descriptions set who is assigned to what and under whose supervision. The clinical team verifies the order, assesses the patient, decides whether treatment can go ahead, and handles any change in the prescription or in the patient’s condition. As a trainee, you practice the workflow in simulation and perform only verified, authorized tasks under supervision.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup></p>",
+   "<p>Nagsisimula ang session sa identification at readiness checks, nagpapatuloy sa monitoring habang may treatment, at nagtatapos sa completion review, handoff, at ligtas na station turnover. Philippine dialysis facility standards at job descriptions ng unit ang nagtatakda kung sino ang naka-assign sa ano at kaninong supervision. Clinical team ang nagve-verify ng order, nag-a-assess ng pasyente, nagpapasya kung itutuloy ang treatment, at humahawak ng anumang pagbabago sa prescription o kondisyon ng pasyente. Bilang trainee, pina-practice mo ang workflow sa simulation at verified, authorized tasks lang ang ginagawa sa ilalim ng supervision.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup></p>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> Shared workflow across three phases. The table provides a text equivalent. Follow your facility’s authorized task assignments.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Shared workflow sa tatlong yugto. Nasa table ang tekstong katumbas nito. Sundin ang authorized task assignments ng facility mo.</figcaption>"
+  ],
+  [
+   "<th>Phase</th>",
+   "<th>Yugto</th>"
+  ],
+  [
+   "<th>Technician’s assigned work</th>",
+   "<th>Naka-assign na trabaho ng technician</th>"
+  ],
+  [
+   "<th>Supervising nurse and clinical team</th>",
+   "<th>Supervising nurse at clinical team</th>"
+  ],
+  [
+   "<td><strong>Pre-treatment</strong></td>",
+   "<td><strong>Pre-treatment</strong></td>"
+  ],
+  [
+   "<td>Check identifiers, confirm the assigned measurements and that equipment is ready, and report any difference.</td>",
+   "<td>I-check ang identifiers, kumpirmahin ang naka-assign na measurements at kahandaan ng equipment, at i-report ang anumang diperensya.</td>"
+  ],
+  [
+   "<td>Assess the patient and access, reconcile the current order, and authorize the next steps.</td>",
+   "<td>I-assess ang pasyente at access, itugma ang kasalukuyang order, at i-authorize ang susunod na hakbang.</td>"
+  ],
+  [
+   "<td><strong>Intradialytic</strong></td>",
+   "<td><strong>Intradialytic</strong></td>"
+  ],
+  [
+   "<td>Make and record the assigned observations, and report symptoms, trends, hazards, or machine messages.</td>",
+   "<td>Gawin at itala ang naka-assign na observations, at i-report ang sintomas, trends, hazards, o machine messages.</td>"
+  ],
+  [
+   "<td>Evaluate each concern, direct the patient’s care, and confirm any change to the treatment plan.</td>",
+   "<td>Suriin ang bawat concern, gabayan ang care ng pasyente, at kumpirmahin ang anumang pagbabago sa treatment plan.</td>"
+  ],
+  [
+   "<td><strong>Post-treatment</strong></td>",
+   "<td><strong>Post-treatment</strong></td>"
+  ],
+  [
+   "<td>Take the assigned observations and measurements when it is appropriate, give the handoff, and complete turnover.</td>",
+   "<td>Kunin ang naka-assign na observations at measurements kapag angkop, mag-handoff, at kumpletuhin ang turnover.</td>"
+  ],
+  [
+   "<td>Judge whether treatment is complete and the patient is stable, and decide any follow-up or discharge needs.</td>",
+   "<td>Tukuyin kung tapos na ang treatment at stable ang pasyente, at pagpasyahan ang anumang follow-up o discharge needs.</td>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Pre-treatment · Verify before relying on the record</h2>",
+   "<h2>Pre-treatment · I-verify bago umasa sa record</h2>"
+  ],
+  [
+   "<figcaption><b>Figure 4.</b> Before treatment, the scale shows how much fluid has built up. An unexpected weight is checked and reported, never corrected by guesswork.</figcaption>",
+   "<figcaption><b>Figure 4.</b> Bago ang treatment, ipinapakita ng timbangan kung gaano karaming fluid ang naipon. Chine-check at nire-report ang hindi inaasahang timbang, hindi kailanman itinatama sa hula.</figcaption>"
+  ],
+  [
+   "<p>A record is only as good as its match to the person in the chair. Each step below closes one way the match can fail.</p>",
+   "<p>Maaasahan lang ang record kung tugma ito sa taong nasa upuan. Isinasara ng bawat hakbang sa ibaba ang isang paraan para pumalya ang pagtutugma.</p>"
+  ],
+  [
+   "<li><strong>Identify the patient.</strong> Match two facility-approved identifiers that belong only to this person against the record. Ask the patient to state them when possible, and use the approved alternative procedure when they cannot. A chair or station number tells you a location, not a person.</li>",
+   "<li><strong>Kilalanin ang pasyente.</strong> Itugma sa record ang dalawang facility-approved identifier na para lang sa taong ito. Hilinging sabihin ito ng pasyente kung kaya, at gamitin ang approved alternative procedure kung hindi. Lugar ang tinutukoy ng chair o station number, hindi tao.</li>"
+  ],
+  [
+   "<li><strong>Verify readiness.</strong> Within your assignment, check the station, the equipment, and any required release status. Confirm through the unit’s verification process that the patient record, the current order, and the approved setup agree. Time, dialyzer, dialysate, and fluid removal are examples of settings that may need verification.</li>",
+   "<li><strong>I-verify ang readiness.</strong> Sa loob ng assignment mo, i-check ang station, equipment, at anumang required release status. Kumpirmahin sa verification process ng unit na tugma ang patient record, kasalukuyang order, at approved setup. Time, dialyzer, dialysate, at fluid removal ang halimbawa ng settings na maaaring kailangang i-verify.</li>"
+  ],
+  [
+   "<li><strong>Collect assigned observations.</strong> Take the current weight and the assigned vital signs with approved technique. Ask about new symptoms and note what has changed. When a measurement is unexpected, confirm the patient’s identity, the units, the type of measurement, the equipment, and the conditions. Repeat it as directed, and report both the first and the repeat results under the unit procedure.</li>",
+   "<li><strong>Kunin ang naka-assign na observations.</strong> Kunin ang kasalukuyang timbang at naka-assign na vital signs gamit ang approved technique. Magtanong sa bagong sintomas at itala ang nagbago. Kapag hindi inaasahan ang sukat, kumpirmahin ang identity ng pasyente, units, type ng measurement, equipment, at conditions. Ulitin ayon sa instructions, at i-report ang unang resulta at inulit na resulta ayon sa unit procedure.</li>"
+  ],
+  [
+   "<li><strong>Hand off exceptions.</strong> Tell the supervising nurse promptly about any unresolved concern with the order, weight, symptoms, access, or equipment. Pause the affected setup until you are directed. Do not copy a previous treatment’s settings into today’s session without verification.</li>",
+   "<li><strong>I-hand off ang exceptions.</strong> Sabihan agad ang supervising nurse tungkol sa anumang hindi pa nalutas na concern sa order, timbang, sintomas, access, o equipment. I-pause ang apektadong setup hanggang may instruction. Huwag kopyahin ang settings ng nakaraang treatment sa session ngayon nang walang verification.</li>"
+  ],
+  [
+   "<p>The pre-treatment weight is an observation. Comparing it with the last post-treatment weight helps the clinical team judge how much fluid has been gained. The prescribed ultrafiltration (UF) goal reflects the authorized plan for today’s session.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a>,<a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a></sup></p>",
+   "<p>Observation ang pre-treatment weight. Nakakatulong ang paghahambing nito sa huling post-treatment weight para matukoy ng clinical team kung gaano karaming fluid ang nadagdag. Ipinapakita ng prescribed ultrafiltration (UF) goal ang authorized plan para sa session ngayon.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a>,<a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a></sup></p>"
+  ],
+  [
+   "<p><em>How to report it.</em> Give the nurse the first and repeat readings, their times, the earlier weights, what Ms. Ramos said about her symptoms, and the checks you made. Then make a clear request: ask the nurse to assess the discrepancy and to verify the current order before setup continues. The cause and the fluid removal plan belong to the clinical team.</p>",
+   "<p><em>Paano i-report.</em> Ibigay sa nurse ang una at inulit na readings, mga oras, naunang timbang, sinabi ni Ms. Ramos tungkol sa sintomas, at checks na ginawa mo. Saka magbigay ng malinaw na hiling: hilinging i-assess ng nurse ang hindi tugma at i-verify ang kasalukuyang order bago ituloy ang setup. Sa clinical team ang sanhi at fluid removal plan.</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Never copy the last session&rsquo;s settings into today&rsquo;s treatment. Orders change, and the patient in front of you may not weigh the same, or may not even be the same patient.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Huwag kailanman kopyahin ang settings ng huling session sa treatment ngayon. Nagbabago ang orders, at maaaring iba ang timbang ng pasyente sa harap mo, o hindi nga parehong pasyente.</div>"
+  ],
+  [
+   "<figcaption><b>Figure 5.</b> Checking an unexpected weight. Six-step check for an unexpected pre-treatment weight.</figcaption>",
+   "<figcaption><b>Figure 5.</b> Pag-check ng hindi inaasahang timbang. Anim na hakbang para sa hindi inaasahang pre-treatment weight.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Intradialytic · Compare readings with what you see</h2>",
+   "<h2>Intradialytic · Ikumpara ang readings sa nakikita mo</h2>"
+  ],
+  [
+   "<figcaption><b>Figure 6.</b> A fall in blood pressure is the most common problem during treatment. Early signs include dizziness, nausea, yawning, sweating, and cramps.</figcaption>",
+   "<figcaption><b>Figure 6.</b> Pagbaba ng blood pressure ang pinakakaraniwang problema habang may treatment. Kasama sa early signs ang pagkahilo, pagduduwal, paghikab, pagpapawis, at cramps.</figcaption>"
+  ],
+  [
+   "<p>Follow the facility’s observation schedule and your authorized role. At each assigned check, note what the patient says and how the patient looks, the vital signs, whether the access and lines are in view, and the machine readings or messages. Compare each with the earlier observations, and note the time and how far into the session you are. A worrying change needs a spoken report now, even if the charting is not yet due.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-5\" data-ref=\"5\" aria-label=\"Reference 5\">5</a></sup></p>",
+   "<p>Sundin ang observation schedule ng facility at authorized role mo. Sa bawat assigned check, itala ang sinasabi at itsura ng pasyente, vital signs, kung kita ang access at lines, at machine readings o messages. Ikumpara ang bawat isa sa naunang observations, at itala ang oras at gaano katagal na ang session. Ang nakababahalang pagbabago ay nangangailangan ng spoken report ngayon, kahit hindi pa oras ng charting.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-5\" data-ref=\"5\" aria-label=\"Reference 5\">5</a></sup></p>"
+  ],
+  [
+   "<th>Observation</th>",
+   "<th>Obserbasyon</th>"
+  ],
+  [
+   "<th>Action within assigned scope</th>",
+   "<th>Aksyon sa naka-assign na scope</th>"
+  ],
+  [
+   "<td>New dizziness or nausea, especially with a falling blood pressure</td>",
+   "<td>Bagong pagkahilo o pagduduwal, lalo na kung bumababa ang blood pressure</td>"
+  ],
+  [
+   "<td>Tell the dialysis nurse promptly, report the symptom and the readings, and follow the nurse’s directions.</td>",
+   "<td>Sabihan agad ang dialysis nurse, i-report ang sintomas at readings, at sundin ang directions ng nurse.</td>"
+  ],
+  [
+   "<td>Chest pain, severe breathlessness, unresponsiveness, heavy bleeding or visible dislodgement</td>",
+   "<td>Chest pain, matinding hirap sa paghinga, hindi pagtugon, malakas na pagdurugo o kitang dislodgement</td>"
+  ],
+  [
+   "<td>Call for help at once and activate the unit emergency pathway as required. Report the specific signs and where they are.</td>",
+   "<td>Humingi agad ng tulong at i-activate ang emergency pathway ng unit kung required. I-report ang specific signs at kung nasaan ang mga ito.</td>"
+  ],
+  [
+   "<td>Newly changed machine reading or alarm</td>",
+   "<td>Bagong pagbabago sa machine reading o alarm</td>"
+  ],
+  [
+   "<td>Look at the patient and the circuit from your assigned position, tell the nurse, and report the exact message. Follow the machine model’s and the unit’s procedures. Leave every protective function in place.</td>",
+   "<td>Tingnan ang pasyente at circuit mula sa assigned position mo, sabihan ang nurse, at i-report ang eksaktong message. Sundin ang procedures ng machine model at unit. Panatilihin ang bawat protective function.</td>"
+  ],
+  [
+   "<td>Unexplained timing, undocumented change or interruption</td>",
+   "<td>Hindi maipaliwanag na timing, hindi nakatalang pagbabago o pagkaantala</td>"
+  ],
+  [
+   "<td>Bring it to the nurse’s attention, and record the actual events and times in the approved record.</td>",
+   "<td>Ipaalam sa nurse, at itala ang aktwal na pangyayari at oras sa approved record.</td>"
+  ],
+  [
+   "<p><strong>Example.</strong> If Ms. Ramos later says she feels dizzy, tell the nurse when it began, her exact words, the assigned readings, and any change you can see. Do not try to explain the cause beyond your role. Dialysis pressure alarms can miss some blood loss outside the circuit, so keep the access in view as directed, and report what you see whether or not an alarm has sounded.<sup class=\"nc-cite\"><a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a>,<a href=\"#ref-5\" data-ref=\"5\" aria-label=\"Reference 5\">5</a></sup></p>",
+   "<p><strong>Halimbawa.</strong> Kung sabihin ni Ms. Ramos mamaya na nahihilo siya, sabihin sa nurse kung kailan nagsimula, eksaktong salita niya, assigned readings, at anumang pagbabagong nakikita mo. Huwag subukang ipaliwanag ang sanhi nang lampas sa role mo. Maaaring hindi mahuli ng dialysis pressure alarms ang ilang blood loss sa labas ng circuit, kaya panatilihing kita ang access ayon sa instructions, at i-report ang nakikita mo kahit tumunog man ang alarm o hindi.<sup class=\"nc-cite\"><a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a>,<a href=\"#ref-5\" data-ref=\"5\" aria-label=\"Reference 5\">5</a></sup></p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 7 &middot; What to look at on every round</p>",
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Ano ang titingnan sa bawat round</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>The patient</b>Awake? Comfortable? Any new symptom?</div><div class=\"tc-card\"><b>The access</b>Needles, tape, and connections in view and dry.</div><div class=\"tc-card\"><b>The lines</b>No kinks, and no blood where blood should not be.</div><div class=\"tc-card\"><b>The machine</b>Pressures and readings close to those of the last round.</div><div class=\"tc-card\"><b>The record</b>Entered at the time, with the real numbers.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Ang pasyente</b>Gising? Komportable? May bagong sintomas?</div><div class=\"tc-card\"><b>Ang access</b>Kita at tuyo ang mga karayom, tape, at connections.</div><div class=\"tc-card\"><b>Ang lines</b>Walang kink, at walang dugo kung saan hindi dapat may dugo.</div><div class=\"tc-card\"><b>Ang machine</b>Malapit sa huling round ang pressures at readings.</div><div class=\"tc-card\"><b>Ang record</b>Nailagay sa mismong oras, kasama ang totoong numero.</div></div>"
+  ],
+  [
+   "<figcaption><b>Figure 8.</b> What to look at on every round. Patient in a dialysis chair with five numbered things to check on each round.</figcaption>",
+   "<figcaption><b>Figure 8.</b> Ano ang titingnan sa bawat round. Pasyente sa dialysis chair na may limang numbered na bagay na iche-check sa bawat round.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; in practice</div>",
+   "<div class=\"section-tag\">Aralin &middot; sa aktwal na trabaho</div>"
+  ],
+  [
+   "<h2>A chairside guide to machine alarms</h2>",
+   "<h2>Gabay sa machine alarms sa tabi ng pasyente</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Think of a doorbell. It tells you that someone is at the door. It does not tell you who it is, or whether they are welcome. A machine alarm is the same: it tells you which sensor noticed a change, not what caused it and not whether the patient is safe. It is the machine asking a person to come and look.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Isipin ang doorbell. Sinasabi nitong may tao sa pinto. Hindi nito sinasabi kung sino, o kung welcome siya. Ganoon ang machine alarm: sinasabi kung aling sensor ang nakapansin ng pagbabago, hindi ang sanhi at hindi kung ligtas ang pasyente. Humihiling ang machine na may taong lumapit at tumingin.</div>"
+  ],
+  [
+   "<p>The picture has a limit. You can ignore a doorbell. You cannot ignore an alarm, and you cannot answer it from across the room. The order is always the same: patient first, access and lines second, machine screen third.</p>",
+   "<p>May limitasyon ang paghahambing. Puwedeng balewalain ang doorbell. Hindi puwedeng balewalain ang alarm, at hindi puwedeng sagutin mula sa kabilang dulo ng kuwarto. Laging pareho ang pagkakasunod: pasyente muna, access at lines pangalawa, machine screen pangatlo.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 9.</b> Every alarm: patient, lines, screen. Six-step alarm response that begins with the patient, then the access and lines, then the screen.</figcaption>",
+   "<figcaption><b>Figure 9.</b> Bawat alarm: pasyente, lines, screen. Anim na hakbang ng alarm response na nagsisimula sa pasyente, saka access at lines, saka screen.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 10 &middot; Every alarm, every time</p>",
+   "<p class=\"tc-viz-title\">Figure 10 &middot; Bawat alarm, bawat pagkakataon</p>"
+  ],
+  [
+   "<li><b>Look at the patient</b>Awake? Breathing comfortably? In pain? Bleeding?</li>",
+   "<li><b>Tingnan ang pasyente</b>Gising? Maayos ang paghinga? May sakit? Dumudugo?</li>"
+  ],
+  [
+   "<li><b>Look at the access and lines</b>Needles or catheter in place, connections tight, no kinks, no blood on the sheet or the floor.</li>",
+   "<li><b>Tingnan ang access at lines</b>Nasa lugar ang karayom o catheter, mahigpit ang connections, walang kink, walang dugo sa sheet o sahig.</li>"
+  ],
+  [
+   "<li><b>Read the alarm</b>Say the exact words on the screen.</li>",
+   "<li><b>Basahin ang alarm</b>Sabihin ang eksaktong salita sa screen.</li>"
+  ],
+  [
+   "<li><b>Mute, do not reset blindly</b>Muting the sound gives you time. Resetting before you find the cause restarts the hazard.</li>",
+   "<li><b>I-mute, huwag basta i-reset</b>Nagbibigay ng oras ang pag-mute ng tunog. Ibinabalik ang panganib ng pag-reset bago mahanap ang sanhi.</li>"
+  ],
+  [
+   "<li><b>Call the nurse</b>At once for any alarm on the list of urgent alarms below, and for any alarm you cannot explain.</li>",
+   "<li><b>Tawagin ang nurse</b>Agad para sa anumang alarm sa listahan ng urgent alarms sa ibaba, at anumang hindi mo maipaliwanag.</li>"
+  ],
+  [
+   "<li><b>Record</b>The time, the alarm, what was found, what was done, and by whom.</li>",
+   "<li><b>Itala</b>Oras, alarm, nakita, ginawa, at kung sino ang gumawa.</li>"
+  ],
+  [
+   "<th>Alarm</th>",
+   "<th>Alarm</th>"
+  ],
+  [
+   "<th>What the machine sensed</th>",
+   "<th>Ano ang na-detect ng machine</th>"
+  ],
+  [
+   "<th>Common causes</th>",
+   "<th>Karaniwang sanhi</th>"
+  ],
+  [
+   "<th>What to check first</th>",
+   "<th>Ano ang unang iche-check</th>"
+  ],
+  [
+   "<th>Urgency</th>",
+   "<th>Urgency</th>"
+  ],
+  [
+   "<td>Arterial pressure low (more negative)</td>",
+   "<td>Arterial pressure low (mas negative)</td>"
+  ],
+  [
+   "<td>The pump is pulling harder than blood is arriving</td>",
+   "<td>Mas malakas ang hila ng pump kaysa sa dumarating na dugo</td>"
+  ],
+  [
+   "<td>Kinked arterial line; needle against the vessel wall; the patient&rsquo;s arm bent; clotting needle or catheter; low blood pressure</td>",
+   "<td>Kinked arterial line; karayom na nakadikit sa vessel wall; nakabaluktot na braso ng pasyente; clotting sa karayom o catheter; mababang blood pressure</td>"
+  ],
+  [
+   "<td>Patient; arm position; the line from access to pump</td>",
+   "<td>Pasyente; posisyon ng braso; line mula access sa pump</td>"
+  ],
+  [
+   "<td>Call the nurse; the blood pump usually stops</td>",
+   "<td>Tawagin ang nurse; karaniwang humihinto ang blood pump</td>"
+  ],
+  [
+   "<td>Venous pressure high</td>",
+   "<td>Mataas na venous pressure</td>"
+  ],
+  [
+   "<td>Resistance to the returning blood</td>",
+   "<td>Resistance sa bumabalik na dugo</td>"
+  ],
+  [
+   "<td>Kinked venous line; clamp left on; clotting in the venous chamber or needle; needle out of position; swelling at the needle site</td>",
+   "<td>Kinked venous line; naiwang clamp; clotting sa venous chamber o karayom; karayom na wala sa posisyon; pamamaga sa needle site</td>"
+  ],
+  [
+   "<td>The access site for swelling or pain; the line from chamber to access</td>",
+   "<td>Access site para sa pamamaga o sakit; line mula chamber sa access</td>"
+  ],
+  [
+   "<td>Call the nurse; swelling at the site is urgent</td>",
+   "<td>Tawagin ang nurse; urgent ang pamamaga sa site</td>"
+  ],
+  [
+   "<td>Venous pressure low</td>",
+   "<td>Mababang venous pressure</td>"
+  ],
+  [
+   "<td>Less resistance than before</td>",
+   "<td>Mas kaunting resistance kaysa dati</td>"
+  ],
+  [
+   "<td>Line separated; needle slipped out; blood pump slowed or stopped; clotting before the venous sensor</td>",
+   "<td>Natanggal na line; karayom na dumulas palabas; bumagal o humintong blood pump; clotting bago ang venous sensor</td>"
+  ],
+  [
+   "<td><strong>Uncover the access. Look for blood.</strong></td>",
+   "<td><strong>Alisin ang takip ng access. Maghanap ng dugo.</strong></td>"
+  ],
+  [
+   "<td>Urgent. A dislodged needle may cause only a small pressure change</td>",
+   "<td>Urgent. Maaaring maliit lang ang pagbabago sa pressure kapag natanggal ang karayom</td>"
+  ],
+  [
+   "<td>Transmembrane pressure high</td>",
+   "<td>Mataas na transmembrane pressure</td>"
+  ],
+  [
+   "<td>A large pressure difference across the membrane</td>",
+   "<td>Malaking diperensya sa pressure sa magkabilang panig ng membrane</td>"
+  ],
+  [
+   "<td>Clotting dialyzer; high fluid removal rate; kinked dialysate or venous line</td>",
+   "<td>Clotting sa dialyzer; mataas na fluid removal rate; kinked dialysate o venous line</td>"
+  ],
+  [
+   "<td>Dialyzer color; lines</td>",
+   "<td>Kulay ng dialyzer; lines</td>"
+  ],
+  [
+   "<td>Call the nurse</td>",
+   "<td>Tawagin ang nurse</td>"
+  ],
+  [
+   "<td>Air detector</td>",
+   "<td>Air detector</td>"
+  ],
+  [
+   "<td>Air or foam in the venous line</td>",
+   "<td>Hangin o foam sa venous line</td>"
+  ],
+  [
+   "<td>Low venous chamber level; loose connection before the pump; empty saline bag; line not seated in the detector</td>",
+   "<td>Mababang venous chamber level; maluwag na connection bago ang pump; ubos na saline bag; line na hindi nakapuwesto sa detector</td>"
+  ],
+  [
+   "<td>Do not open the clamp. Look for where the air entered</td>",
+   "<td>Huwag buksan ang clamp. Hanapin kung saan pumasok ang hangin</td>"
+  ],
+  [
+   "<td>Urgent. The clamp stays closed until the nurse clears the air</td>",
+   "<td>Urgent. Nananatiling sarado ang clamp hanggang maalis ng nurse ang hangin</td>"
+  ],
+  [
+   "<td>Blood leak</td>",
+   "<td>Blood leak</td>"
+  ],
+  [
+   "<td>Blood, or something that looks like it, in the used dialysate</td>",
+   "<td>Dugo, o mukhang dugo, sa used dialysate</td>"
+  ],
+  [
+   "<td>Torn fibers; rarely air bubbles or a dirty sensor</td>",
+   "<td>Punit na fibers; bihirang air bubbles o maruming sensor</td>"
+  ],
+  [
+   "<td>The dialysate outflow line, for a pink tinge</td>",
+   "<td>Dialysate outflow line, kung may bahid na pink</td>"
+  ],
+  [
+   "<td>Urgent. The nurse confirms with a test strip and decides</td>",
+   "<td>Urgent. Kinukumpirma ng nurse gamit ang test strip at nagpapasya</td>"
+  ],
+  [
+   "<td>Conductivity</td>",
+   "<td>Conductivity</td>"
+  ],
+  [
+   "<td>Dialysate too weak or too strong</td>",
+   "<td>Masyadong mahina o matapang ang dialysate</td>"
+  ],
+  [
+   "<td>Empty or wrong concentrate; pick-up tube out of the fluid; crystals in a connector; low water supply</td>",
+   "<td>Ubos o maling concentrate; pick-up tube na wala sa fluid; crystals sa connector; mababang water supply</td>"
+  ],
+  [
+   "<td>Concentrate containers and tubes</td>",
+   "<td>Concentrate containers at tubes</td>"
+  ],
+  [
+   "<td>The machine goes to bypass. Call the nurse if it does not clear</td>",
+   "<td>Nagba-bypass ang machine. Tawagin ang nurse kung hindi mawala</td>"
+  ],
+  [
+   "<td>Temperature</td>",
+   "<td>Temperatura</td>"
+  ],
+  [
+   "<td>Dialysate too warm or too cool</td>",
+   "<td>Masyadong mainit o malamig ang dialysate</td>"
+  ],
+  [
+   "<td>Heater fault; cold water supply; low flow</td>",
+   "<td>Heater fault; malamig na water supply; mababang flow</td>"
+  ],
+  [
+   "<td>Nothing to adjust at the chair</td>",
+   "<td>Walang ia-adjust sa tabi ng pasyente</td>"
+  ],
+  [
+   "<td>The machine goes to bypass. Report it; biomedical check if it repeats</td>",
+   "<td>Nagba-bypass ang machine. I-report; biomedical check kung maulit</td>"
+  ],
+  [
+   "<td>Dialysate flow or water supply</td>",
+   "<td>Dialysate flow o water supply</td>"
+  ],
+  [
+   "<td>Not enough water or flow</td>",
+   "<td>Kulang na tubig o flow</td>"
+  ],
+  [
+   "<td>Water system problem; kinked inlet hose; closed wall valve</td>",
+   "<td>Problema sa water system; kinked inlet hose; saradong wall valve</td>"
+  ],
+  [
+   "<td>The other machines: one or several?</td>",
+   "<td>Ang ibang machines: isa o marami?</td>"
+  ],
+  [
+   "<td>Several machines at once means a water system problem: tell the nurse and the water technician</td>",
+   "<td>Kapag sabay-sabay sa ilang machine, problema sa water system: sabihan ang nurse at water technician</td>"
+  ],
+  [
+   "<td>Blood pump stopped or door open</td>",
+   "<td>Humintong blood pump o bukas na door</td>"
+  ],
+  [
+   "<td>Pump not turning</td>",
+   "<td>Hindi umiikot ang pump</td>"
+  ],
+  [
+   "<td>Door not latched; another alarm stopped it; power</td>",
+   "<td>Hindi naka-latch ang door; pinahinto ng ibang alarm; kuryente</td>"
+  ],
+  [
+   "<td>The other alarm on the screen</td>",
+   "<td>Ang ibang alarm sa screen</td>"
+  ],
+  [
+   "<td>Blood standing still clots within minutes. Call the nurse</td>",
+   "<td>Namumuo ang dugong nakatengga sa loob ng ilang minuto. Tawagin ang nurse</td>"
+  ],
+  [
+   "<td>Power failure</td>",
+   "<td>Power failure</td>"
+  ],
+  [
+   "<td>Mains supply lost</td>",
+   "<td>Nawala ang mains supply</td>"
+  ],
+  [
+   "<td>Outage; plug pulled; breaker tripped</td>",
+   "<td>Brownout; natanggal na plug; nag-trip na breaker</td>"
+  ],
+  [
+   "<td>The patient; whether the battery is running the blood pump</td>",
+   "<td>Ang pasyente; kung pinapatakbo ng battery ang blood pump</td>"
+  ],
+  [
+   "<td>Follow the unit&rsquo;s power failure procedure (Module 10)</td>",
+   "<td>Sundin ang power failure procedure ng unit (Module 10)</td>"
+  ],
+  [
+   "<td>Heparin pump</td>",
+   "<td>Heparin pump</td>"
+  ],
+  [
+   "<td>Syringe empty, blocked, or not seated</td>",
+   "<td>Ubos, barado, o hindi nakapuwestong syringe</td>"
+  ],
+  [
+   "<td>Empty syringe; clamped line</td>",
+   "<td>Ubos na syringe; naka-clamp na line</td>"
+  ],
+  [
+   "<td>The syringe and its line</td>",
+   "<td>Ang syringe at line nito</td>"
+  ],
+  [
+   "<td>Tell the nurse; medication is the nurse&rsquo;s responsibility</td>",
+   "<td>Sabihan ang nurse; responsibilidad ng nurse ang gamot</td>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 11 &middot; Urgent: call the nurse immediately</p>",
+   "<p class=\"tc-viz-title\">Figure 11 &middot; Urgent: tawagin agad ang nurse</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Any alarm with a patient who looks or feels unwell</b>The patient sets the urgency, not the screen.</div><div class=\"tc-card\"><b>Blood visible anywhere outside the circuit</b>Stop and call.</div><div class=\"tc-card\"><b>Air detector</b>Never open the clamp yourself.</div><div class=\"tc-card\"><b>Blood leak</b>Treat it as real until it is proven false.</div><div class=\"tc-card\"><b>Venous pressure that suddenly drops</b>Uncover the access.</div><div class=\"tc-card\"><b>An alarm that returns after reset</b>The cause has not been found.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Anumang alarm na may pasyenteng mukhang o nagsasabing masama ang pakiramdam</b>Pasyente ang nagtatakda ng urgency, hindi screen.</div><div class=\"tc-card\"><b>Dugong nakikita saanman sa labas ng circuit</b>Huminto at tumawag.</div><div class=\"tc-card\"><b>Air detector</b>Huwag kailanman ikaw mismo ang magbukas ng clamp.</div><div class=\"tc-card\"><b>Blood leak</b>Ituring na totoo hanggang mapatunayang false.</div><div class=\"tc-card\"><b>Venous pressure na biglang bumaba</b>Alisin ang takip ng access.</div><div class=\"tc-card\"><b>Alarm na bumabalik pagkatapos ng reset</b>Hindi pa nahanap ang sanhi.</div></div>"
+  ],
+  [
+   "<th>Unsafe habit</th>",
+   "<th>Hindi ligtas na habit</th>"
+  ],
+  [
+   "<th>Why it is dangerous</th>",
+   "<th>Bakit mapanganib</th>"
+  ],
+  [
+   "<td>Resetting an alarm without looking</td>",
+   "<td>Pag-reset ng alarm nang hindi tumitingin</td>"
+  ],
+  [
+   "<td>The pump restarts into the same problem</td>",
+   "<td>Nagre-restart ang pump sa parehong problema</td>"
+  ],
+  [
+   "<td>Widening pressure limits to stop a repeating alarm</td>",
+   "<td>Pagpapalawak ng pressure limits para huminto ang paulit-ulit na alarm</td>"
+  ],
+  [
+   "<td>The machine can no longer see the change it was warning about</td>",
+   "<td>Hindi na makita ng machine ang pagbabagong ibinababala nito</td>"
+  ],
+  [
+   "<td>Covering the access with a blanket</td>",
+   "<td>Pagtakip ng kumot sa access</td>"
+  ],
+  [
+   "<td>A dislodged needle bleeds unseen, and the venous alarm may not sound</td>",
+   "<td>Hindi nakikita ang pagdurugo ng natanggal na karayom, at maaaring hindi tumunog ang venous alarm</td>"
+  ],
+  [
+   "<td>Turning the alarm volume down</td>",
+   "<td>Paghina ng alarm volume</td>"
+  ],
+  [
+   "<td>Nobody hears it</td>",
+   "<td>Walang nakakarinig</td>"
+  ],
+  [
+   "<td>Telling the next shift nothing</td>",
+   "<td>Walang pagsasabi sa susunod na shift</td>"
+  ],
+  [
+   "<td>A machine with repeated unexplained alarms stays in use</td>",
+   "<td>Nananatiling ginagamit ang machine na may paulit-ulit na hindi maipaliwanag na alarms</td>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Your unit&rsquo;s policy sets what you may do at an alarm and what belongs to the nurse. In every unit, looking at the patient, calling for help, and reporting exactly what the screen says are the technician&rsquo;s job.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Policy ng unit mo ang nagtatakda ng puwede mong gawin sa alarm at kung ano ang sa nurse. Sa bawat unit, trabaho ng technician ang pagtingin sa pasyente, paghingi ng tulong, at pag-report ng eksaktong sinasabi ng screen.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>Completion, turnover and handoff</h2>",
+   "<h2>Pagtatapos, turnover at handoff</h2>"
+  ],
+  [
+   "<li><strong>Completion.</strong> Follow the nurse’s directions and your assigned unit steps. Handling the patient’s access, returning blood, disconnecting, and other clinical tasks belong to authorized staff with validated competencies. This module rehearses observation, measurement, and communication. It does not teach those procedures.</li>",
+   "<li><strong>Pagtatapos.</strong> Sundin ang directions ng nurse at naka-assign mong unit steps. Sa authorized staff na may validated competencies ang paghawak ng access, pagbabalik ng dugo, disconnection, at iba pang clinical tasks. Pinapa-practice ng module ang observation, measurement, at communication. Hindi nito itinuturo ang mga procedure na iyon.</li>"
+  ],
+  [
+   "<li><strong>Patient status.</strong> Report new symptoms, bleeding that has not stopped, or difficulty standing. Take the assigned post-treatment observations only when it is appropriate and safe to do so. The nurse confirms the patient’s condition and whether the patient may leave.</li>",
+   "<li><strong>Patient status.</strong> I-report ang bagong sintomas, pagdurugong hindi huminto, o hirap sa pagtayo. Kunin lang ang naka-assign na post-treatment observations kapag angkop at ligtas. Nurse ang nagkukumpirma ng kondisyon ng pasyente at kung puwede nang umalis.</li>"
+  ],
+  [
+   "<li><strong>Turnover.</strong> After the patient leaves, follow Module 5 and the approved checklist. Send used equipment and waste by the correct route. Confirm cleaning, disinfection, contact time, and station release before you lay out clean supplies for the next patient.</li>",
+   "<li><strong>Turnover.</strong> Pagkaalis ng pasyente, sundin ang Module 5 at approved checklist. Idala ang used equipment at basura sa tamang route. Kumpirmahin ang cleaning, disinfection, contact time, at station release bago maglatag ng clean supplies para sa susunod na pasyente.</li>"
+  ],
+  [
+   "<li><strong>Handoff.</strong> Report where the treatment stands, the relevant readings and trends, any events or interruptions, what was done, who has been told, and what follow-up is still open. Confirm who will take the next step.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-6\" data-ref=\"6\" aria-label=\"Reference 6\">6</a>,<a href=\"#ref-7\" data-ref=\"7\" aria-label=\"Reference 7\">7</a></sup></li>",
+   "<li><strong>Handoff.</strong> I-report ang estado ng treatment, kaugnay na readings at trends, anumang pangyayari o pagkaantala, ginawa, sino ang nasabihan, at follow-up na hindi pa tapos. Kumpirmahin kung sino ang gagawa ng susunod na hakbang.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-6\" data-ref=\"6\" aria-label=\"Reference 6\">6</a>,<a href=\"#ref-7\" data-ref=\"7\" aria-label=\"Reference 7\">7</a></sup></li>"
+  ],
+  [
+   "<li><strong>Situation.</strong> “Ms. Ramos’s measured pre-treatment weight is higher than her recent trend. I have paused setup.”</li>",
+   "<li><strong>Situation.</strong> “Mas mataas ang nasukat na pre-treatment weight ni Ms. Ramos kaysa sa recent trend niya. Ni-pause ko ang setup.”</li>"
+  ],
+  [
+   "<li><strong>Background.</strong> “Her last post-treatment weight was 67.9 kg. Her recent pre-treatment weights were 68.2 to 69.0 kg.”</li>",
+   "<li><strong>Background.</strong> “67.9 kg ang huling post-treatment weight niya. 68.2 hanggang 69.0 kg ang recent pre-treatment weights niya.”</li>"
+  ],
+  [
+   "<li><strong>Assessment within role.</strong> “Today’s weight and the repeat on the assigned scale were both 71.8 kg. I confirmed her identifiers, the scale units, and the measurement conditions. She reports no new symptoms.”</li>",
+   "<li><strong>Assessment sa loob ng role.</strong> “Parehong 71.8 kg ang timbang ngayon at inulit sa assigned scale. Kinumpirma ko ang identifiers niya, scale units, at measurement conditions. Wala siyang sinasabing bagong sintomas.”</li>"
+  ],
+  [
+   "<li><strong>Request.</strong> “Please assess the discrepancy and confirm the current order before setup continues.”</li>",
+   "<li><strong>Hiling.</strong> “Paki-assess po ang hindi tugma at pakikumpirma ang kasalukuyang order bago ituloy ang setup.”</li>"
+  ],
+  [
+   "<p>Notice what the handoff contains: the numbers with units, the checks already made, what has been paused, and one clear request. Use check-back to confirm the nurse’s instructions. Record the measured readings with units and times, the notification, and the directions you confirmed. Keep entries factual. Use the unit’s correction process; never replace an original entry without an audit trail. An incident report, when one is required, follows a separate facility process.<sup class=\"nc-cite\"><a href=\"#ref-8\" data-ref=\"8\" aria-label=\"Reference 8\">8</a></sup></p>",
+   "<p>Pansinin ang laman ng handoff: numero na may units, nagawa nang checks, ano ang naka-pause, at isang malinaw na hiling. Gamitin ang check-back para kumpirmahin ang instructions ng nurse. Itala ang measured readings na may units at oras, notification, at kinumpirmang directions. Panatilihing factual ang entries. Gamitin ang correction process ng unit; huwag kailanman palitan ang original entry nang walang audit trail. Hiwalay na facility process ang incident report kapag required.<sup class=\"nc-cite\"><a href=\"#ref-8\" data-ref=\"8\" aria-label=\"Reference 8\">8</a></sup></p>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>Venous pressure alarm</h3>",
+   "<h3>Venous pressure alarm</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>In the second hour, the venous pressure alarm sounds at station 5. The patient looks comfortable and is watching television.</dd>",
+   "<dd>Sa ikalawang oras, tumunog ang venous pressure alarm sa station 5. Mukhang komportable ang pasyente at nanonood ng television.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>Often the patient has bent the access arm or is lying on the line. Sometimes the needle has moved, or a clot is forming.</dd>",
+   "<dd>Madalas nakabaluktot ang access arm o nakahiga ang pasyente sa line. Minsan gumalaw ang karayom, o may nabubuong clot.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Look at the patient, the access, and the line from the needle to the machine. If a kink is obvious and correcting it is one of your assigned tasks, correct it; otherwise call the nurse. Never reset first and look later.</dd>",
+   "<dd>Tingnan ang pasyente, access, at line mula karayom hanggang machine. Kung halata ang kink at naka-assign sa iyo ang pagwawasto nito, itama; kung hindi, tawagin ang nurse. Huwag kailanman mag-reset muna at saka tumingin.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>The alarm tells you where to look. The cause may be harmless, or it may be the start of blood loss.</dd>",
+   "<dd>Sinasabi ng alarm kung saan titingin. Maaaring walang masama ang sanhi, o simula ito ng blood loss.</dd>"
+  ],
+  [
+   "<h3>&ldquo;I feel hot and I am yawning.&rdquo;</h3>",
+   "<h3>&ldquo;Naiinitan po ako at naghihikab.&rdquo;</h3>"
+  ],
+  [
+   "<dd>Two hours into treatment, a patient yawns again and again, says she feels warm, and looks pale.</dd>",
+   "<dd>Dalawang oras sa treatment, paulit-ulit na naghihikab ang pasyente, nagsasabing mainit ang pakiramdam, at mukhang maputla.</dd>"
+  ],
+  [
+   "<dd>These are common early signs of a falling blood pressure.</dd>",
+   "<dd>Karaniwang early signs ito ng bumababang blood pressure.</dd>"
+  ],
+  [
+   "<dd>Call the nurse now and stay with the patient. Do not change the machine settings.</dd>",
+   "<dd>Tawagin ang nurse ngayon at manatili sa pasyente. Huwag baguhin ang machine settings.</dd>"
+  ],
+  [
+   "<dd>Acting at the yawning stage prevents a collapse a few minutes later.</dd>",
+   "<dd>Ang pagkilos sa yugto ng paghikab ay nakakaiwas sa pagbagsak makalipas ang ilang minuto.</dd>"
+  ],
+  [
+   "<h3>A weight that cannot be right</h3>",
+   "<h3>Timbang na hindi maaaring tama</h3>"
+  ],
+  [
+   "<dd>At 07:00 the scale shows a patient 6 kg heavier than three days ago.</dd>",
+   "<dd>Nang 07:00, ipinakita ng timbangan na mas mabigat nang 6 kg ang pasyente kaysa tatlong araw na ang nakaraan.</dd>"
+  ],
+  [
+   "<dd>The patient may be holding a bag, wearing boots, or sitting in a different wheelchair. Or the weight may be real.</dd>",
+   "<dd>Maaaring may hawak na bag, may boots, o nakaupo sa ibang wheelchair ang pasyente. O maaaring totoo ang timbang.</dd>"
+  ],
+  [
+   "<dd>Check identity, remove the extras, weigh again as directed, and report both readings.</dd>",
+   "<dd>I-check ang identity, alisin ang mga dagdag na gamit, timbangin ulit ayon sa instructions, at i-report ang parehong reading.</dd>"
+  ],
+  [
+   "<dd>A wrong weight entered into the record can lead to far too much fluid being removed.</dd>",
+   "<dd>Maaaring humantong sa sobrang daming fluid removal ang maling timbang sa record.</dd>"
+  ],
+  [
+   "<h3>Yesterday&rsquo;s settings</h3>",
+   "<h3>Settings kahapon</h3>"
+  ],
+  [
+   "<dd>On Wednesday morning a coworker suggests copying Monday&rsquo;s treatment settings because &ldquo;her orders never change.&rdquo;</dd>",
+   "<dd>Miyerkules ng umaga, iminungkahi ng katrabaho na kopyahin ang treatment settings noong Lunes kasi &ldquo;hindi naman kailanman nagbabago ang orders niya.&rdquo;</dd>"
+  ],
+  [
+   "<dd>Orders do change, and the saved settings may belong to a different patient.</dd>",
+   "<dd>Nagbabago talaga ang orders, at maaaring sa ibang pasyente ang saved settings.</dd>"
+  ],
+  [
+   "<dd>Verify today&rsquo;s order with the nurse before anything is entered.</dd>",
+   "<dd>I-verify sa nurse ang order ngayon bago maglagay ng anuman.</dd>"
+  ],
+  [
+   "<dd>Errors from copying old settings forward are a known cause of wrong-treatment events.</dd>",
+   "<dd>Kilala nang sanhi ng wrong-treatment events ang errors sa pagkopya ng lumang settings sa kasalukuyan.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>On every round, look at the patient first, then the access, then the lines, then the machine, then the record.</li><li>Chart at the time you take the reading. Numbers written from memory at the end of the shift are guesses.</li><li>A patient who has gone quiet or sleepy needs a closer look, not less attention.</li><li>End every handoff with what is still open and who owns it.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Sa bawat round, pasyente muna ang tingnan, saka access, lines, machine, at record.</li><li>Mag-chart sa oras na kunin ang reading. Hula ang mga numerong isinulat mula sa memorya sa dulo ng shift.</li><li>Ang pasyenteng tumahimik o inantok ay kailangang tingnang mas mabuti, hindi bawasan ng atensyon.</li><li>Tapusin ang bawat handoff sa hindi pa tapos at kung sino ang may hawak nito.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: An unexpected pre-treatment weight</h2>",
+   "<h2>Balik sa case: Hindi inaasahang pre-treatment weight</h2>"
+  ],
+  [
+   "<p><strong>Case debrief.</strong> <em>What the repeat confirms.</em> The repeat shows that today’s pre-treatment weight is reproducible under the conditions you checked. It does not tell you why her weight is higher, and it does not authorize any change to fluid removal. The measured difference from her last post-treatment weight is <strong>3.9 kg</strong>.</p>",
+   "<p><strong>Case debrief.</strong> <em>Ano ang kinukumpirma ng pag-ulit.</em> Ipinapakita ng inulit na sukat na nauulit ang pre-treatment weight ngayon sa conditions na chine-check mo. Hindi nito sinasabi kung bakit mas mataas ang timbang niya, at hindi nito ina-authorize ang anumang pagbabago sa fluid removal. Ang nasukat na diperensya sa huling post-treatment weight niya ay <strong>3.9 kg</strong>.</p>"
+  ],
+  [
+   "<p style=\"margin:0;\"><strong>&#128680; Emergency quick cards:</strong> <a href=\"emergency-cards.html#leak\" style=\"color:var(--teal);font-weight:600;\">Blood leak alarm</a> &middot; <a href=\"emergency-cards.html#air-embolism\" style=\"color:var(--teal);font-weight:600;\">Air in the line</a>. One screen each, saved for use with no signal. Print a copy for the crash cart.</p>",
+   "<p style=\"margin:0;\"><strong>&#128680; Emergency quick cards:</strong> <a href=\"emergency-cards.html#leak\" style=\"color:var(--teal);font-weight:600;\">Blood leak alarm</a> &middot; <a href=\"emergency-cards.html#air-embolism\" style=\"color:var(--teal);font-weight:600;\">Hangin sa line</a>. Tig-isang screen, naka-save para magamit kahit walang signal. Mag-print ng kopya para sa crash cart.</p>"
+  ]
+ ]
+}

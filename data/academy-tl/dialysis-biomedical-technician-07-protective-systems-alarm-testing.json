@@ -1,0 +1,729 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">Single-fault safety, the air detector and clamp, the blood leak detector, how each is tested, and why none is ever bypassed.</p>",
+   "<p class=\"hero-sub\">Single-fault safety, ang air detector at clamp, ang blood leak detector, paano tine-test ang bawat isa, at bakit walang alinman dito ang bina-bypass kailanman.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Explain single-fault safety and why protective systems are independent of control systems.</li>",
+   "<li>Ipaliwanag ang single-fault safety at bakit independent ang protective systems sa control systems.</li>"
+  ],
+  [
+   "<li>Describe how the air detector, venous clamp, and blood leak detector work and fail.</li>",
+   "<li>Ilarawan kung paano gumagana at pumapalya ang air detector, venous clamp, at blood leak detector.</li>"
+  ],
+  [
+   "<li>Test each protective system by the manufacturer&rsquo;s method and document the result.</li>",
+   "<li>I-test ang bawat protective system ayon sa paraan ng manufacturer at i-document ang resulta.</li>"
+  ],
+  [
+   "<li>Explain why protective systems are never bypassed, and what to do when one cannot be made to pass.</li>",
+   "<li>Ipaliwanag kung bakit hindi kailanman bina-bypass ang protective systems, at ano ang gagawin kapag hindi mapapasa ang isa.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Think of the fire extinguisher on the wall of a carinderia. It hangs there for years and is never used. On the one night the cooking oil catches fire, it has to work in the first few seconds, and nobody will have time to read the label. A dialysis machine carries several such extinguishers. It is designed so that no single failure can harm the patient. For every quantity that could do harm, a second, independent system is watching, ready to stop the machine.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Isipin ang fire extinguisher sa dingding ng carinderia. Ilang taon itong nakasabit at hindi kailanman nagagamit. Sa isang gabing magliyab ang cooking oil, dapat gumana ito sa unang ilang segundo, at walang magkakaoras na basahin ang label. May ilang ganitong extinguisher ang dialysis machine. Dinisenyo ito para walang iisang pagpalya na makakapinsala sa pasyente. Sa bawat quantity na puwedeng makapinsala, may pangalawang independent system na nagbabantay, handang pahintuin ang machine.</div>"
+  ],
+  [
+   "<p>The picture has a limit. An extinguisher can be weighed and its gauge read at a glance. A protective system cannot be checked by looking at it. A dirty sensor, a weak clamp spring, or a misaligned tube looks exactly like a working one. These systems sit idle for months and are needed for one second. The only way to know they will work in that second is to test them, properly, on schedule.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Puwedeng timbangin ang extinguisher at basahin ang gauge nito sa isang tingin. Hindi mache-check ang protective system sa pagtingin lang. Kamukhang-kamukha ng gumagana ang maruming sensor, mahinang clamp spring, o tabinging tube. Ilang buwang hindi ginagamit ang mga sistemang ito at kailangan sa loob ng isang segundo. Ang tanging paraan para malaman na gagana ang mga ito sa segundong iyon ay i-test nang maayos, ayon sa schedule.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Protective system</b>A sensor plus an automatic action that stops a hazard without waiting for a person.</div><div class=\"tc-card\"><b>Single-fault safety</b>The rule that one failure alone must not harm the patient.</div><div class=\"tc-card\"><b>Safe state</b>What the machine does when it detects a hazard: stop the pump, close the clamp, go to bypass.</div><div class=\"tc-card\"><b>Alarm limit</b>The value at which an alarm triggers.</div><div class=\"tc-card\"><b>Functional test</b>Proving a system works by creating the condition it is meant to detect.</div><div class=\"tc-card\"><b>Bypassing</b>Disabling a protective system. Never done.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Protective system</b>Sensor kasama ang awtomatikong aksyon na pumipigil sa panganib nang hindi naghihintay ng tao.</div><div class=\"tc-card\"><b>Single-fault safety</b>Patakaran na hindi dapat makapinsala sa pasyente ang isang pagpalya lamang.</div><div class=\"tc-card\"><b>Safe state</b>Ginagawa ng machine kapag may nakitang panganib: ihinto ang pump, isara ang clamp, pumunta sa bypass.</div><div class=\"tc-card\"><b>Alarm limit</b>Value kung saan nagti-trigger ang alarm.</div><div class=\"tc-card\"><b>Functional test</b>Pagpapatunay na gumagana ang system sa paggawa ng kondisyong nilalayon nitong makita.</div><div class=\"tc-card\"><b>Bypassing</b>Pag-disable ng protective system. Hindi kailanman ginagawa.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: The alarm that did not sound</h2>",
+   "<h2>Case: Ang alarm na hindi tumunog</h2>"
+  ],
+  [
+   "<p>It is a Wednesday morning, and the unit is running its monthly air-alarm drill before the first patients arrive. The nurse, Ms. Rowena Villanueva, watches a training tubing set on machine 3. Several small bubbles move past the air detector. No alarm sounds.</p>",
+   "<p>Miyerkules ng umaga, at ginagawa ng unit ang monthly air-alarm drill bago dumating ang unang mga pasyente. Pinapanood ng nurse na si Ms. Rowena Villanueva ang training tubing set sa machine 3. May ilang maliliit na bubble na lumampas sa air detector. Walang tumunog na alarm.</p>"
+  ],
+  [
+   "<p>The venous chamber on this machine was seated by a new operator. The biomedical technician, Mr. Arnel Bautista, checks the service log. The machine&rsquo;s last preventive maintenance visit was eight months ago. The manual specifies six.</p>",
+   "<p>Bagong operator ang nagpuwesto ng venous chamber sa machine na ito. Chine-check ng biomedical technician na si Mr. Arnel Bautista ang service log. Walong buwan na ang nakalipas mula sa huling preventive maintenance visit ng machine. Anim ang nakatakda sa manual.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>Give two possible reasons the alarm did not sound.</li>",
+   "<li>Magbigay ng dalawang posibleng dahilan kung bakit hindi tumunog ang alarm.</li>"
+  ],
+  [
+   "<li>What is done with machine 3 now?</li>",
+   "<li>Ano ang gagawin sa machine 3 ngayon?</li>"
+  ],
+  [
+   "<li>What does the overdue maintenance visit have to do with it?</li>",
+   "<li>Ano ang kinalaman dito ng overdue na maintenance visit?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Control systems and protective systems</h2>",
+   "<h2>Control systems at protective systems</h2>"
+  ],
+  [
+   "<th>Hazard</th>",
+   "<th>Panganib</th>"
+  ],
+  [
+   "<th>Control system</th>",
+   "<th>Control system</th>"
+  ],
+  [
+   "<th>Independent protective system</th>",
+   "<th>Independent protective system</th>"
+  ],
+  [
+   "<th>Safe state</th>",
+   "<th>Safe state</th>"
+  ],
+  [
+   "<td>Dialysate too hot or too cold</td>",
+   "<td>Sobrang init o sobrang lamig na dialysate</td>"
+  ],
+  [
+   "<td>Heater controlled by a temperature sensor</td>",
+   "<td>Heater na kinokontrol ng temperature sensor</td>"
+  ],
+  [
+   "<td>Second temperature sensor</td>",
+   "<td>Pangalawang temperature sensor</td>"
+  ],
+  [
+   "<td>Bypass; alarm</td>",
+   "<td>Bypass; alarm</td>"
+  ],
+  [
+   "<td>Wrong dialysate composition</td>",
+   "<td>Maling composition ng dialysate</td>"
+  ],
+  [
+   "<td>Proportioning pumps</td>",
+   "<td>Proportioning pumps</td>"
+  ],
+  [
+   "<td>Protective conductivity cell</td>",
+   "<td>Protective conductivity cell</td>"
+  ],
+  [
+   "<td>Air entering the patient</td>",
+   "<td>Hangin na pumapasok sa pasyente</td>"
+  ],
+  [
+   "<td>Correct priming and level in the venous chamber</td>",
+   "<td>Tamang priming at level sa venous chamber</td>"
+  ],
+  [
+   "<td>Air detector with venous clamp</td>",
+   "<td>Air detector na may venous clamp</td>"
+  ],
+  [
+   "<td>Blood pump stops; clamp closes; alarm</td>",
+   "<td>Humihinto ang blood pump; nagsasara ang clamp; alarm</td>"
+  ],
+  [
+   "<td>Blood loss through the membrane</td>",
+   "<td>Pagkawala ng dugo sa membrane</td>"
+  ],
+  [
+   "<td>Dialyzer integrity</td>",
+   "<td>Integridad ng dialyzer</td>"
+  ],
+  [
+   "<td>Blood leak detector</td>",
+   "<td>Blood leak detector</td>"
+  ],
+  [
+   "<td>Alarm; blood pump and ultrafiltration stop as the manual describes</td>",
+   "<td>Alarm; humihinto ang blood pump at ultrafiltration ayon sa inilalarawan ng manual</td>"
+  ],
+  [
+   "<td>Blood loss to the environment</td>",
+   "<td>Pagkawala ng dugo papunta sa kapaligiran</td>"
+  ],
+  [
+   "<td>Secure connections</td>",
+   "<td>Secure na connections</td>"
+  ],
+  [
+   "<td>Venous pressure monitoring (limited), and the operator&rsquo;s eyes</td>",
+   "<td>Venous pressure monitoring (limitado), at ang mga mata ng operator</td>"
+  ],
+  [
+   "<td>Blood pump stops; alarm</td>",
+   "<td>Humihinto ang blood pump; alarm</td>"
+  ],
+  [
+   "<td>Wrong fluid removal</td>",
+   "<td>Maling fluid removal</td>"
+  ],
+  [
+   "<td>Balancing system and ultrafiltration pump</td>",
+   "<td>Balancing system at ultrafiltration pump</td>"
+  ],
+  [
+   "<td>Independent supervision of ultrafiltration, by design</td>",
+   "<td>Independent na pagbabantay sa ultrafiltration, ayon sa design</td>"
+  ],
+  [
+   "<td>Ultrafiltration stops; alarm</td>",
+   "<td>Humihinto ang ultrafiltration; alarm</td>"
+  ],
+  [
+   "<p>Read each row from left to right. The control system makes the treatment happen. The protective system watches the result with its own sensor and acts if the result goes wrong. The international standard for hemodialysis equipment requires these protective systems, and it requires that they be independent of the control systems they supervise.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> Independence is the point. If the heater&rsquo;s own sensor fails and reads low, the heater keeps heating; a second sensor that shares nothing with the first is what catches it. A failed sensor must not be able to both cause a hazard and hide it.</p>",
+   "<p>Basahin ang bawat row mula kaliwa pakanan. Ang control system ang nagpapatakbo ng treatment. Binabantayan ng protective system ang resulta gamit ang sarili nitong sensor at kumikilos kapag mali ang resulta. Hinihingi ng international standard para sa hemodialysis equipment ang mga protective system na ito, at hinihingi nitong independent ang mga ito sa control systems na binabantayan nila.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> Independence ang punto. Kung pumalya at mababa ang basa ng sariling sensor ng heater, patuloy itong magpapainit; pangalawang sensor na walang pinagsasaluhan sa una ang makakahuli rito. Hindi dapat kayang parehong magdulot ng panganib at magtago nito ang pumalyang sensor.</p>"
+  ],
+  [
+   "<p>Some limits are fixed by the manufacturer. Others, such as venous pressure limits, are set around the current reading by the machine or the operator. Your work is to verify the fixed ones and to prove that the adjustable ones respond. Where operators set them is not your decision.</p>",
+   "<p>Fixed mula sa manufacturer ang ilang limits. Ang iba, gaya ng venous pressure limits, ay sine-set sa paligid ng kasalukuyang reading ng machine o operator. Trabaho mong i-verify ang fixed limits at patunayang tumutugon ang adjustable ones. Hindi mo desisyon kung saan ise-set ng operators ang mga ito.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>The air detector and the venous clamp</h2>",
+   "<h2>Ang air detector at venous clamp</h2>"
+  ],
+  [
+   "<p>Air entering a vein can be fatal. Just below the venous chamber, the return line passes through an ultrasonic sensor. Sound travels well through blood and poorly through air, so a bubble changes the signal. When the sensor detects air above its limit, two things must happen at once: the blood pump stops, and a clamp closes on the return line.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>",
+   "<p>Puwedeng makamatay ang hangin na pumapasok sa ugat. Sa ibaba mismo ng venous chamber, dumadaan ang return line sa ultrasonic sensor. Madaling dumaan ang tunog sa dugo at mahirap sa hangin, kaya binabago ng bubble ang signal. Kapag nakakita ang sensor ng hangin na lampas sa limit nito, dalawang bagay ang dapat sabay na mangyari: humihinto ang blood pump, at nagsasara ang clamp sa return line.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>"
+  ],
+  [
+   "<figcaption><b>Figure 2.</b> The air protection chain. Air detector, blood pump stop, venous clamp, and alarm as a linked chain.</figcaption>",
+   "<figcaption><b>Figure 2.</b> Ang magkakaugnay na air protection. Air detector, paghinto ng blood pump, venous clamp, at alarm na magkakaugnay.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 3 &middot; The air protection chain</p>",
+   "<p class=\"tc-viz-title\">Figure 3 &middot; Ang magkakaugnay na air protection</p>"
+  ],
+  [
+   "<li><b>Sense</b>The ultrasonic detector sees air or foam.</li>",
+   "<li><b>Makadama</b>Nakikita ng ultrasonic detector ang hangin o foam.</li>"
+  ],
+  [
+   "<li><b>Stop</b>The blood pump halts.</li>",
+   "<li><b>Huminto</b>Humihinto ang blood pump.</li>"
+  ],
+  [
+   "<li><b>Clamp</b>The venous clamp closes the return line.</li>",
+   "<li><b>Mag-clamp</b>Isinasara ng venous clamp ang return line.</li>"
+  ],
+  [
+   "<li><b>Alarm</b>The operator is called.</li>",
+   "<li><b>Mag-alarm</b>Tinatawag ang operator.</li>"
+  ],
+  [
+   "<li><b>Resolve</b>The clinical team removes the air by its procedure before restarting.</li>",
+   "<li><b>Ayusin</b>Inaalis ng clinical team ang hangin ayon sa procedure nito bago muling simulan.</li>"
+  ],
+  [
+   "<p>Every link in this chain can fail on its own, and a failure in any one of them breaks the whole protection.</p>",
+   "<p>Puwedeng pumalya nang mag-isa ang bawat bahagi ng pagkakasunod na ito, at ang pagpalya ng alinman ay sumisira sa buong protection.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 4 &middot; Why the chain can fail</p>",
+   "<p class=\"tc-viz-title\">Figure 4 &middot; Bakit puwedeng pumalya ang pagkakasunod</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Tubing not seated</b>The line or chamber is not properly in the sensor.</div><div class=\"tc-card\"><b>Wrong tubing set</b>The sensor is set up for a different tube.</div><div class=\"tc-card\"><b>Sensor dirty or drifted</b>Gel, dried saline, or age.</div><div class=\"tc-card\"><b>Clamp weak</b>It closes but does not fully stop flow.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Hindi nakaupo ang tubing</b>Hindi maayos ang puwesto ng line o chamber sa sensor.</div><div class=\"tc-card\"><b>Maling tubing set</b>Naka-set up ang sensor para sa ibang tube.</div><div class=\"tc-card\"><b>Marumi o lumihis na sensor</b>Gel, tuyong saline, o katandaan.</div><div class=\"tc-card\"><b>Mahinang clamp</b>Nagsasara ito pero hindi lubusang napapahinto ang flow.</div></div>"
+  ],
+  [
+   "<p>You prove the chain with the service manual&rsquo;s test. Typically, you introduce a defined amount of air into a fluid-filled test line, then confirm three things: the detector sees it, the pump stops, and the clamp holds against a stated pressure.</p>",
+   "<p>Pinapatunayan mo ang pagkakasunod gamit ang test sa service manual. Karaniwan, nagpapasok ka ng takdang dami ng hangin sa test line na puno ng fluid, saka kinukumpirma ang tatlong bagay: nakikita ito ng detector, humihinto ang pump, at humahawak ang clamp laban sa nakasaad na pressure.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>The blood leak detector</h2>",
+   "<h2>Ang blood leak detector</h2>"
+  ],
+  [
+   "<p>If a fiber in the dialyzer breaks, blood enters the dialysate. On its way to the drain, the used dialysate passes through a beam of light. Blood absorbs or scatters that light, and the detector alarms and stops the treatment functions the manual describes.</p>",
+   "<p>Kapag naputol ang fiber sa dialyzer, pumapasok ang dugo sa dialysate. Habang papunta sa drain, dumadaan ang gamit nang dialysate sa sinag ng liwanag. Ina-absorb o ikinakalat ng dugo ang liwanag na iyon, at nag-a-alarm ang detector at pinapahinto ang treatment functions na inilalarawan ng manual.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 5.</b> The blood leak detector. Optical blood leak detector on the used dialysate line.</figcaption>",
+   "<figcaption><b>Figure 5.</b> Ang blood leak detector. Optical blood leak detector sa used dialysate line.</figcaption>"
+  ],
+  [
+   "<p>The same principle explains how the detector goes wrong. Air bubbles, scale, and dirt on the sensor window also block light. They can cause false alarms, or, worse, they can reduce the detector&rsquo;s sensitivity so that real blood is missed. At maintenance, you clean the detector and check its sensitivity.</p>",
+   "<p>Ipinapaliwanag din ng parehong prinsipyo kung paano nagkakaproblema ang detector. Hinaharangan din ng air bubbles, scale, at dumi sa sensor window ang liwanag. Puwede itong magdulot ng false alarms, o mas malala, bawasan ang sensitivity ng detector kaya hindi makita ang totoong dugo. Sa maintenance, nililinis mo ang detector at chine-check ang sensitivity nito.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 6.</b> A broken fiber lets blood into the dialysate that surrounds it. The blood leak detector looks for that blood in the used fluid.</figcaption>",
+   "<figcaption><b>Figure 6.</b> Pinapapasok ng sirang fiber ang dugo sa dialysate na nakapaligid dito. Hinahanap ng blood leak detector ang dugong iyon sa gamit nang fluid.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>What is tested, by whom, and when</h2>",
+   "<h2>Ano ang tine-test, sino ang gumagawa, at kailan</h2>"
+  ],
+  [
+   "<p>Three levels of testing protect the patient, and each proves something the others cannot. Notice the last column. The machine&rsquo;s own start-up test is useful, but it checks that circuits respond, not that a sensor can still see a bubble through the tubing in front of it.</p>",
+   "<p>Tatlong antas ng testing ang nagpoprotekta sa pasyente, at bawat isa ay may pinapatunayan na hindi kaya ng iba. Pansinin ang huling column. Kapaki-pakinabang ang sariling start-up test ng machine, pero chine-check nito kung tumutugon ang circuits, hindi kung nakikita pa ng sensor ang bubble sa tubing sa harap nito.</p>"
+  ],
+  [
+   "<th>Level</th>",
+   "<th>Antas</th>"
+  ],
+  [
+   "<th>Who</th>",
+   "<th>Sino</th>"
+  ],
+  [
+   "<th>When</th>",
+   "<th>Kailan</th>"
+  ],
+  [
+   "<th>What it proves</th>",
+   "<th>Ano ang pinapatunayan nito</th>"
+  ],
+  [
+   "<th>What it cannot prove</th>",
+   "<th>Ano ang hindi nito kayang patunayan</th>"
+  ],
+  [
+   "<td>Machine self-test</td>",
+   "<td>Self-test ng machine</td>"
+  ],
+  [
+   "<td>The machine</td>",
+   "<td>Ang machine</td>"
+  ],
+  [
+   "<td>Every start-up</td>",
+   "<td>Bawat start-up</td>"
+  ],
+  [
+   "<td>Alarms, sensors, and actuators respond electrically</td>",
+   "<td>Tumutugon sa kuryente ang alarms, sensors, at actuators</td>"
+  ],
+  [
+   "<td>That sensors are accurate or correctly aligned with the tubing</td>",
+   "<td>Na accurate ang sensors o tama ang alignment sa tubing</td>"
+  ],
+  [
+   "<td>Pre-treatment check</td>",
+   "<td>Check bago ang treatment</td>"
+  ],
+  [
+   "<td>The operator</td>",
+   "<td>Ang operator</td>"
+  ],
+  [
+   "<td>Every treatment</td>",
+   "<td>Bawat treatment</td>"
+  ],
+  [
+   "<td>Correct setup; lines seated; alarms can be heard</td>",
+   "<td>Tamang setup; nakaupo ang lines; naririnig ang alarms</td>"
+  ],
+  [
+   "<td>Sensor sensitivity</td>",
+   "<td>Sensitivity ng sensor</td>"
+  ],
+  [
+   "<td>Periodic functional test</td>",
+   "<td>Pana-panahong functional test</td>"
+  ],
+  [
+   "<td>The biomedical technician</td>",
+   "<td>Ang biomedical technician</td>"
+  ],
+  [
+   "<td>At each maintenance visit, and after related repairs</td>",
+   "<td>Sa bawat maintenance visit, at pagkatapos ng kaugnay na repairs</td>"
+  ],
+  [
+   "<td>Each protective system detects a defined condition and reaches its safe state</td>",
+   "<td>Nakikita ng bawat protective system ang takdang kondisyon at umaabot sa safe state nito</td>"
+  ],
+  [
+   "<td>Nothing about tomorrow, which is why there is a schedule</td>",
+   "<td>Walang pinapatunayan tungkol sa bukas, kaya may schedule</td>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 7 &middot; A functional test, any protective system</p>",
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Functional test, anumang protective system</p>"
+  ],
+  [
+   "<li><b>Read the method</b>The manual defines the test condition and the pass criteria.</li>",
+   "<li><b>Basahin ang paraan</b>Itinatakda ng manual ang test condition at pass criteria.</li>"
+  ],
+  [
+   "<li><b>Set up</b>Training tubing, test fluid, test fixtures. No patient.</li>",
+   "<li><b>Mag-set up</b>Training tubing, test fluid, test fixtures. Walang pasyente.</li>"
+  ],
+  [
+   "<li><b>Create the condition</b>A defined air volume, a test solution for the blood leak detector, an out-of-limit temperature or conductivity.</li>",
+   "<li><b>Gawin ang kondisyon</b>Takdang air volume, test solution para sa blood leak detector, out-of-limit temperature o conductivity.</li>"
+  ],
+  [
+   "<li><b>Observe three things</b>Does it sense, does it act, does it tell.</li>",
+   "<li><b>Obserbahan ang tatlong bagay</b>Nakakadama ba, kumikilos ba, nagsasabi ba.</li>"
+  ],
+  [
+   "<li><b>Measure where required</b>Clamp holding pressure, response time.</li>",
+   "<li><b>Sukatin kung kailangan</b>Clamp holding pressure, response time.</li>"
+  ],
+  [
+   "<li><b>Record</b>Pass or fail, values, date, your name, instruments used.</li>",
+   "<li><b>Itala</b>Pass o fail, values, petsa, pangalan mo, instruments na ginamit.</li>"
+  ],
+  [
+   "<th>System</th>",
+   "<th>System</th>"
+  ],
+  [
+   "<th>Typical test idea</th>",
+   "<th>Karaniwang ideya ng test</th>"
+  ],
+  [
+   "<th>Common reason for failing</th>",
+   "<th>Karaniwang dahilan ng pagbagsak</th>"
+  ],
+  [
+   "<td>Air detector</td>",
+   "<td>Air detector</td>"
+  ],
+  [
+   "<td>Introduce a defined bubble into a fluid-filled test line</td>",
+   "<td>Magpasok ng takdang bubble sa test line na puno ng fluid</td>"
+  ],
+  [
+   "<td>Dirty sensor, wrong tubing, misalignment</td>",
+   "<td>Maruming sensor, maling tubing, misalignment</td>"
+  ],
+  [
+   "<td>Venous clamp</td>",
+   "<td>Venous clamp</td>"
+  ],
+  [
+   "<td>With the clamp closed, apply pressure and confirm no flow</td>",
+   "<td>Habang sarado ang clamp, mag-apply ng pressure at kumpirmahing walang flow</td>"
+  ],
+  [
+   "<td>Weak spring or solenoid; worn jaw</td>",
+   "<td>Mahinang spring o solenoid; pudpod na jaw</td>"
+  ],
+  [
+   "<td>Pass a test solution or filter of defined strength</td>",
+   "<td>Magpadaan ng test solution o filter na may takdang strength</td>"
+  ],
+  [
+   "<td>Dirty window; drift</td>",
+   "<td>Maruming window; drift</td>"
+  ],
+  [
+   "<td>Temperature protection</td>",
+   "<td>Protection sa temperature</td>"
+  ],
+  [
+   "<td>Simulate or produce an over-limit temperature</td>",
+   "<td>I-simulate o gumawa ng over-limit temperature</td>"
+  ],
+  [
+   "<td>Sensor drift</td>",
+   "<td>Paglihis ng sensor</td>"
+  ],
+  [
+   "<td>Conductivity protection</td>",
+   "<td>Protection sa conductivity</td>"
+  ],
+  [
+   "<td>Remove a concentrate or simulate an out-of-limit reading</td>",
+   "<td>Alisin ang concentrate o i-simulate ang out-of-limit reading</td>"
+  ],
+  [
+   "<td>Scaled cell; valve stuck</td>",
+   "<td>Cell na may scale; naipit na valve</td>"
+  ],
+  [
+   "<td>Cover and door switches</td>",
+   "<td>Cover at door switches</td>"
+  ],
+  [
+   "<td>Open with the pump running</td>",
+   "<td>Buksan habang umaandar ang pump</td>"
+  ],
+  [
+   "<td>Misaligned or defeated switch</td>",
+   "<td>Tabingi o na-disable na switch</td>"
+  ],
+  [
+   "<td>Audible alarm</td>",
+   "<td>Naririnig na alarm</td>"
+  ],
+  [
+   "<td>Trigger any alarm</td>",
+   "<td>Mag-trigger ng anumang alarm</td>"
+  ],
+  [
+   "<td>Volume turned down; speaker failed</td>",
+   "<td>Hininaan ang volume; pumalya ang speaker</td>"
+  ],
+  [
+   "<td>Power failure alarm and battery</td>",
+   "<td>Power failure alarm at battery</td>"
+  ],
+  [
+   "<td>Unplug during operation, by the manual</td>",
+   "<td>I-unplug habang umaandar, ayon sa manual</td>"
+  ],
+  [
+   "<td>Aged battery</td>",
+   "<td>Lumang battery</td>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>Protective systems are only as good as their last test</h2>",
+   "<h2>Kasinghusay lang ng huling test ang protective systems</h2>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 8 &middot; Three questions for every protective system</p>",
+   "<p class=\"tc-viz-title\">Figure 8 &middot; Tatlong tanong para sa bawat protective system</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Does it sense?</b>Introduce the condition by the approved test method.</div><div class=\"tc-card\"><b>Does it act?</b>The pump stops, the clamp closes, or bypass switches.</div><div class=\"tc-card\"><b>Does it tell?</b>An audible and visible alarm.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Nakakadama ba?</b>Ipasok ang kondisyon gamit ang approved test method.</div><div class=\"tc-card\"><b>Kumikilos ba?</b>Humihinto ang pump, nagsasara ang clamp, o lumilipat ang bypass.</div><div class=\"tc-card\"><b>Nagsasabi ba?</b>Alarm na naririnig at nakikita.</div></div>"
+  ],
+  [
+   "<p>Machines test many of these functions themselves at start-up, and operators check them before each treatment. Your periodic tests go further, with defined test conditions and measuring instruments. The safety standard is built on one idea: no single fault should be able to harm the patient. An untested protective system is a hidden single fault, waiting for a second one.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a>,<a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>",
+   "<p>Marami sa mga function na ito ang tine-test mismo ng machines sa start-up, at chine-check ng operators bago ang bawat treatment. Mas malalim ang periodic tests mo, gamit ang takdang test conditions at measuring instruments. Nakabatay ang safety standard sa isang ideya: walang iisang fault na dapat makapinsala sa pasyente. Ang protective system na hindi na-test ay nakatagong single fault, na naghihintay ng pangalawa.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a>,<a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>"
+  ],
+  [
+   "<figcaption><b>Figure 9.</b> Sense, act, tell. Three questions for testing any protective system.</figcaption>",
+   "<figcaption><b>Figure 9.</b> Makadama, kumilos, magsabi. Tatlong tanong sa pag-test ng anumang protective system.</figcaption>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Never bypass, bridge, or disable a protective system to &ldquo;get through the shift.&rdquo; A machine with a protective system that cannot be made to work is out of service.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Huwag kailanman i-bypass, i-bridge, o i-disable ang protective system para &ldquo;mairaos ang shift.&rdquo; Out of service ang machine na may protective system na hindi mapagana.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 6</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 6</div>"
+  ],
+  [
+   "<h2>When a protective system fails its test</h2>",
+   "<h2>Kapag bumagsak sa test ang protective system</h2>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 10 &middot; If a test fails</p>",
+   "<p class=\"tc-viz-title\">Figure 10 &middot; Kung bumagsak ang test</p>"
+  ],
+  [
+   "<li><b>Stop</b>The machine stays out of service.</li>",
+   "<li><b>Huminto</b>Mananatiling out of service ang machine.</li>"
+  ],
+  [
+   "<li><b>Clean and reseat</b>Many failures are dirt or alignment.</li>",
+   "<li><b>Linisin at ipuwesto ulit</b>Dumi o alignment ang sanhi ng maraming pagpalya.</li>"
+  ],
+  [
+   "<li><b>Retest</b>By the same method.</li>",
+   "<li><b>I-retest</b>Gamit ang parehong paraan.</li>"
+  ],
+  [
+   "<li><b>Repair</b>Replace or adjust by the manual with approved parts.</li>",
+   "<li><b>I-repair</b>Palitan o i-adjust ayon sa manual gamit ang approved parts.</li>"
+  ],
+  [
+   "<li><b>Retest again</b>Then test anything else the repair disturbed.</li>",
+   "<li><b>I-retest ulit</b>Saka i-test ang anumang iba pang naapektuhan ng repair.</li>"
+  ],
+  [
+   "<li><b>Record</b>The failure, the cause, the fix, and the passing result.</li>",
+   "<li><b>Itala</b>Ang failure, sanhi, pag-aayos, at passing result.</li>"
+  ],
+  [
+   "<p>A failed test is the system doing its job: it showed you a weakness while no patient was connected. Follow the steps in order, and record the failure even when the retest passes.</p>",
+   "<p>Kapag bumagsak ang test, ginagawa ng system ang trabaho nito: ipinakita nito sa iyo ang kahinaan habang walang nakakonektang pasyente. Sundin ang mga hakbang sa pagkakasunod, at itala ang failure kahit pumasa ang retest.</p>"
+  ],
+  [
+   "<p>Nuisance alarms deserve the same seriousness. An alarm that sounds for no visible reason teaches staff to silence it without looking, and then a real event is missed. When operators report repeated false alarms, treat the report as a fault to be found.</p>",
+   "<p>Parehong seryoso ang pagtrato sa nuisance alarms. Ang alarm na tumutunog nang walang nakikitang dahilan ay nagtuturo sa staff na patahimikin ito nang hindi tumitingin, at pagkatapos ay may totoong event na hindi mapapansin. Kapag nag-report ang operators ng paulit-ulit na false alarms, ituring itong fault na kailangang hanapin.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>Repeated blood leak alarms, clear dialysate</h3>",
+   "<h3>Paulit-ulit na blood leak alarms, malinaw ang dialysate</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>Over one week, a machine gives blood leak alarms with several different dialyzers. Each time, the nurse checks the used dialysate and sees no blood.</dd>",
+   "<dd>Sa loob ng isang linggo, nagbibigay ang machine ng blood leak alarms sa ilang magkakaibang dialyzer. Sa bawat pagkakataon, chine-check ng nurse ang gamit nang dialysate at walang nakikitang dugo.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>The detector window is probably dirty or scaled, or air bubbles are passing through it.</dd>",
+   "<dd>Malamang marumi o may scale ang detector window, o may air bubbles na dumadaan dito.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Clean and check the detector by the manual, check the degassing stage, and verify sensitivity.</dd>",
+   "<dd>Linisin at i-check ang detector ayon sa manual, i-check ang degassing stage, at i-verify ang sensitivity.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>False alarms teach staff to ignore the alarm. Then a real leak is missed.</dd>",
+   "<dd>Tinuturuan ng false alarms ang staff na balewalain ang alarm. Pagkatapos, hindi napapansin ang totoong tagas.</dd>"
+  ],
+  [
+   "<h3>The clamp closes but blood moves</h3>",
+   "<h3>Nagsasara ang clamp pero gumagalaw ang dugo</h3>"
+  ],
+  [
+   "<dd>During a scheduled test, the venous clamp closes on the test line, but you watch fluid still creep past it.</dd>",
+   "<dd>Sa scheduled test, nagsasara ang venous clamp sa test line, pero nakikita mong may fluid pa ring dahan-dahang lumalampas dito.</dd>"
+  ],
+  [
+   "<dd>The clamp is weak, worn, or out of adjustment.</dd>",
+   "<dd>Mahina, pudpod, o hindi tama ang adjustment ng clamp.</dd>"
+  ],
+  [
+   "<dd>Fail the test. Repair or replace the clamp by the manual, and retest that it holds pressure.</dd>",
+   "<dd>I-mark na fail ang test. I-repair o palitan ang clamp ayon sa manual, at i-retest kung nahahawakan nito ang pressure.</dd>"
+  ],
+  [
+   "<dd>A clamp that does not close fully does not stop air.</dd>",
+   "<dd>Hindi napipigilan ng clamp na hindi lubusang nagsasara ang hangin.</dd>"
+  ],
+  [
+   "<h3>Pump cover switch bypassed</h3>",
+   "<h3>Na-bypass ang pump cover switch</h3>"
+  ],
+  [
+   "<dd>At an evening inspection, you find a strip of tape holding the blood pump cover switch closed.</dd>",
+   "<dd>Sa inspeksyon sa gabi, nakakita ka ng strip ng tape na humahawak sa blood pump cover switch para manatiling sarado.</dd>"
+  ],
+  [
+   "<dd>Someone defeated a safety switch to stop a nuisance alarm.</dd>",
+   "<dd>May nag-disable ng safety switch para patigilin ang nuisance alarm.</dd>"
+  ],
+  [
+   "<dd>Remove the machine from service, repair the switch or the cover, and report the event to the charge nurse.</dd>",
+   "<dd>Alisin sa service ang machine, i-repair ang switch o cover, at i-report ang pangyayari sa charge nurse.</dd>"
+  ],
+  [
+   "<dd>The cover switch protects fingers, and it stops the pump while tubing is being handled.</dd>",
+   "<dd>Pinoprotektahan ng cover switch ang mga daliri, at pinapahinto nito ang pump habang hinahawakan ang tubing.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Test protective systems with defined test conditions. Do not wait for a real event to find out.</li><li>Watch how operators load the tubing. Many &ldquo;machine faults&rdquo; start there.</li><li>A nuisance alarm is a fault to fix, not an alarm to silence.</li><li>Never leave a bridged, taped, or disabled safety device in place, even for one treatment.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>I-test ang protective systems gamit ang takdang test conditions. Huwag hintayin ang totoong event para malaman.</li><li>Panoorin kung paano nilalagay ng operators ang tubing. Maraming &ldquo;machine faults&rdquo; ang nagsisimula roon.</li><li>Ang nuisance alarm ay fault na dapat ayusin, hindi alarm na dapat patahimikin.</li><li>Huwag kailanman iwang naka-bridge, naka-tape, o disabled ang safety device, kahit para sa isang treatment.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: The alarm that did not sound</h2>",
+   "<h2>Balik sa case: Ang alarm na hindi tumunog</h2>"
+  ],
+  [
+   "<p><strong>Two possible reasons the alarm did not sound.</strong> Either the venous line or chamber was not seated correctly in the detector, or the detector itself has lost sensitivity. It is also possible that bubbles this small fall below the alarm limit by design, but testing must show that. It cannot be assumed.</p>",
+   "<p><strong>Dalawang posibleng dahilan kung bakit hindi tumunog ang alarm.</strong> Alinman sa hindi maayos na nakaupo ang venous line o chamber sa detector, o nawalan ng sensitivity ang detector mismo. Posible ring mas mababa sa alarm limit ayon sa design ang ganito kaliit na bubbles, pero dapat ipakita iyon ng testing. Hindi ito puwedeng ipagpalagay.</p>"
+  ],
+  [
+   "<p><strong>What is done with machine 3 now?</strong> Tag it out of service now. Mr. Bautista reseats a correct training set and runs the air detector and clamp test from the service manual. If the machine fails, he cleans, adjusts, or replaces the sensor and tests it again.</p>",
+   "<p><strong>Ano ang gagawin sa machine 3 ngayon?</strong> Lagyan na ito ngayon ng out-of-service tag. Ipuwesto ulit ni Mr. Bautista ang tamang training set at patakbuhin ang air detector at clamp test mula sa service manual. Kung bumagsak ang machine, lilinisin, ia-adjust, o papalitan niya ang sensor at ite-test ulit.</p>"
+  ],
+  [
+   "<p><strong>What does the overdue visit have to do with it?</strong> The periodic test is the one that would have found a drifting sensor. Bring the visit up to date, and report the gap to the chief technician and the charge nurse. Then show the operators again how to seat the chamber, so that the first possible cause cannot repeat.</p>",
+   "<p><strong>Ano ang kinalaman ng overdue na visit dito?</strong> Ang periodic test ang makakakita sana sa lumilihis na sensor. Gawin ang overdue na visit, at i-report ang puwang sa chief technician at charge nurse. Saka ipakita ulit sa operators kung paano ipuwesto ang chamber, para hindi na maulit ang unang posibleng sanhi.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Interactive case &middot; fictional</div>",
+   "<div class=\"section-tag\">Interactive case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Interactive case: The bubble that went through</h2>",
+   "<h2>Interactive case: Ang bubble na nakalusot</h2>"
+  ],
+  [
+   "<p>Work through a shift one decision at a time. The panel at the top changes with what you choose. After each choice you see why it is, or is not, the best move; after a weaker one you can try again or carry on and see where it leads. Your first choice at each step is scored. The score stays on this device and nothing is sent anywhere. In real practice, your unit&rsquo;s protocol and the people responsible for each decision come first.</p>",
+   "<p>Dumaan sa isang shift, isang desisyon sa bawat pagkakataon. Nagbabago ang panel sa itaas ayon sa pinili mo. Pagkatapos ng bawat pili, makikita mo kung bakit iyon ang pinakamainam na hakbang o hindi; pagkatapos ng mas mahinang pili, puwede kang sumubok ulit o magpatuloy at tingnan kung saan ito hahantong. May score ang unang pili mo sa bawat hakbang. Nananatili sa device na ito ang score at walang ipinapadala saanman. Sa aktwal na trabaho, nauuna ang protocol ng unit mo at ang mga taong responsable sa bawat desisyon.</p>"
+  ],
+  [
+   "<p style=\"padding:14px\">This interactive case needs JavaScript. The opening case and case review in this module cover the same ground.</p>",
+   "<p style=\"padding:14px\">Kailangan ng JavaScript ang interactive case na ito. Sakop ng opening case at case review sa module na ito ang parehong paksa.</p>"
+  ],
+  [
+   "<p style=\"margin:0;\"><strong>&#128680; Emergency quick cards:</strong> <a href=\"emergency-cards.html#leak\" style=\"color:var(--teal);font-weight:600;\">Blood leak alarm</a> &middot; <a href=\"emergency-cards.html#air-embolism\" style=\"color:var(--teal);font-weight:600;\">Air in the line</a>. One screen each, saved for use with no signal. Print a copy for the crash cart.</p>",
+   "<p style=\"margin:0;\"><strong>&#128680; Emergency quick cards:</strong> <a href=\"emergency-cards.html#leak\" style=\"color:var(--teal);font-weight:600;\">Blood leak alarm</a> &middot; <a href=\"emergency-cards.html#air-embolism\" style=\"color:var(--teal);font-weight:600;\">Hangin sa line</a>. Tig-isang screen, naka-save para magamit kahit walang signal. Mag-print ng kopya para sa crash cart.</p>"
+  ]
+ ]
+}

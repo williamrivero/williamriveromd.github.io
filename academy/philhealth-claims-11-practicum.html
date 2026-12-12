@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj id7ospe idofx5w ihjwqn2 c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jup97ys jx0cflf j15110s jvm5hlc j9mozki jkr1tqe jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj id7ospe idofx5w ihjwqn2 il255kg c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jup97ys jx0cflf j15110s jvm5hlc j9mozki jish0vu jkr1tqe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -2127,7 +2127,35 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
       <div class="hero-copy">
         <div class="hero-tag">Administrative Staff Track &middot; Module 11 of 14</div>
         <h1>Capstone Practicum and Job Aids</h1>
-        <p class="hero-sub">A 90-minute near-cap transfer with a mixed queue, the scoring sheet and critical errors, a reassessment form, and copyable job aids.</p>
+        <p data-lang="en" class="hero-sub">A 90-minute near-cap transfer with a mixed queue, the scoring sheet and critical errors, a reassessment form, and copyable job aids.</p><p data-lang="tl" class="hero-sub lang-hidden">Isang 90-minute na near-cap transfer na may halo-halong queue, ang scoring sheet at critical errors, reassessment form, at job aids na puwedeng kopyahin.</p>
+<!-- RCM-TL-SWITCH --><div class="rcm-tl-switch" role="group" aria-label="Language of this module">
+<button type="button" id="glb-en" class="active" aria-pressed="true">English</button><button type="button" id="glb-tl" aria-pressed="false">Taglish</button>
+</div>
+<style>
+.rcm-tl-switch{display:inline-flex;gap:0;margin:0 0 18px;border:1px solid rgba(31,56,100,.45);border-radius:999px;overflow:hidden}
+.rcm-tl-switch button{font:600 13px/1 'Inter',sans-serif;letter-spacing:.02em;padding:9px 16px;min-height:36px;background:transparent;color:#1f3864;border:0;cursor:pointer}
+.rcm-tl-switch button.active{background:#1f3864;color:#fff}
+.rcm-tl-switch button:focus-visible{outline:3px solid #c2410c;outline-offset:-3px}
+html[data-theme="dark"] .rcm-tl-switch{border-color:rgba(232,234,240,.5)}
+html[data-theme="dark"] .rcm-tl-switch button{color:#e8eaf0}
+html[data-theme="dark"] .rcm-tl-switch button.active{background:#e8eaf0;color:#0f1520}
+@media print{.rcm-tl-switch{display:none}}
+</style>
+<script>
+(function(){
+  var K="rcm-academy-lang";
+  function set(l){
+    document.querySelectorAll("[data-lang]").forEach(function(el){el.classList.toggle("lang-hidden",el.getAttribute("data-lang")!==l);});
+    ["en","tl"].forEach(function(x){var b=document.getElementById("glb-"+x);if(b){b.classList.toggle("active",x===l);b.setAttribute("aria-pressed",x===l?"true":"false");}});
+    document.documentElement.setAttribute("lang",l==="tl"?"fil":"en");
+    try{localStorage.setItem(K,l);}catch(e){}
+  }
+  document.getElementById("glb-en").addEventListener("click",function(){set("en");});
+  document.getElementById("glb-tl").addEventListener("click",function(){set("tl");});
+  var saved=null;try{saved=localStorage.getItem(K);}catch(e){}
+  if(saved==="tl"){set("tl");if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){set("tl");});}
+})();
+</script><!-- /RCM-TL-SWITCH -->
         <div class="hero-meta">
 <span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-11-24T16:05:43+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Nov 24, 2026</time></span>
 <span><strong>Audience:</strong> PhilHealth liaisons, claims officers, and claims clerks in freestanding dialysis centers and hospital dialysis units &middot; billing and finance staff &middot; head nurses and unit managers who supervise the claims desk</span>
@@ -2183,185 +2211,185 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 <!-- ═══ MAIN CONTENT ════════════════════════════════ -->
 <main class="container">
 <section class="section" id="objectives">
-  <div class="section-tag">Learning objectives</div>
-  <h2>After this module you should be able to</h2>
+  <div data-lang="en" class="section-tag">Learning objectives</div><div data-lang="tl" class="section-tag lang-hidden">Mga layunin sa pag-aaral</div>
+  <h2 data-lang="en">After this module you should be able to</h2><h2 data-lang="tl" class="lang-hidden">Pagkatapos ng module na ito, dapat kaya ninyong</h2>
   <ul class="nc-obj">
-    <li>Reconcile a near-cap transfer&rsquo;s utilization and assign a release disposition to every session.</li>
-    <li>Review billing, agreement forms, and eClaims status without creating a duplicate or billing a covered item.</li>
-    <li>Triage a return and a denial, reconcile a short remittance, and explain coverage to a patient.</li>
-    <li>Respond correctly to a privacy request and leave a traceable handoff.</li>
-    <li>Use the five copyable job aids in daily work, and complete the facility adoption record before live use.</li>
+    <li data-lang="en">Reconcile a near-cap transfer&rsquo;s utilization and assign a release disposition to every session.</li><li data-lang="tl" class="lang-hidden">I-reconcile ang utilization ng near-cap transfer at magtakda ng release disposition sa bawat session.</li>
+    <li data-lang="en">Review billing, agreement forms, and eClaims status without creating a duplicate or billing a covered item.</li><li data-lang="tl" class="lang-hidden">I-review ang billing, agreement forms, at eClaims status nang hindi gumagawa ng duplicate o naniningil para sa covered item.</li>
+    <li data-lang="en">Triage a return and a denial, reconcile a short remittance, and explain coverage to a patient.</li><li data-lang="tl" class="lang-hidden">I-triage ang return at denial, i-reconcile ang kulang na remittance, at ipaliwanag ang coverage sa pasyente.</li>
+    <li data-lang="en">Respond correctly to a privacy request and leave a traceable handoff.</li><li data-lang="tl" class="lang-hidden">Tumugon nang tama sa privacy request at mag-iwan ng handoff na puwedeng masundan.</li>
+    <li data-lang="en">Use the five copyable job aids in daily work, and complete the facility adoption record before live use.</li><li data-lang="tl" class="lang-hidden">Gamitin ang limang job aid na puwedeng kopyahin sa araw-araw na trabaho, at kumpletuhin ang facility adoption record bago ang live use.</li>
   </ul>
   <div class="tc-hours"></div>
-  <div class="tc-keyp"><span class="tc-lab">Pre-test</span>Before you read, <a href="#quiz">answer the 8 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>
+  <div data-lang="en" class="tc-keyp"><span class="tc-lab">Pre-test</span>Before you read, <a href="#quiz">answer the 8 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div><div data-lang="tl" class="tc-keyp lang-hidden"><span class="tc-lab">Pre-test</span>Bago magbasa, <a href="#quiz">sagutin ang 8 self-assessment questions</a> at tandaan ang score mo. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang diperensya ang natutuhan mo; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>
 </section>
 
 <section class="section" id="bigpicture">
-  <div class="section-tag">Start here</div>
-  <h2>The big picture, in plain words</h2>
+  <div data-lang="en" class="section-tag">Start here</div><div data-lang="tl" class="section-tag lang-hidden">Magsimula dito</div>
+  <h2 data-lang="en">The big picture, in plain words</h2><h2 data-lang="tl" class="lang-hidden">Ang kabuuang larawan, sa simpleng salita</h2>
 
-<div class="tc-plain"><span class="tc-lab">In plain words</span>The capstone is a normal Thursday at a busy claims desk, compressed into 90 minutes. Nothing in it is new; every task comes from Modules 1 to 10. What it tests is whether you can keep the rules straight when they all arrive at once.</div>
-<p>The scoring has one rule that overrides the points: <strong>critical errors are judged before the score.</strong> A candidate who scores 95 but releases a duplicate claim does not pass. That mirrors real life, where one wrong release can cost more than a month of careful work earns.</p>
-<div class="tc-viz" role="group" aria-label="How the capstone works"><p class="tc-viz-title">Figure 1 &middot; How the capstone works</p><div class="tc-cards"><div class="tc-card"><b>Time</b>90 minutes, using the job aids below.</div><div class="tc-card"><b>Roles</b>A supervisor plays nursing, billing, finance, and the PhilHealth Regional Office (PRO) contact.</div><div class="tc-card"><b>Records</b>All names, identifiers, and receipts are fictional.</div><div class="tc-card"><b>Pass</b>80 of 100 or more, with zero critical errors.</div><div class="tc-card"><b>Retake</b>Form B, with different dates and identifiers, after a debrief.</div></div></div>
+<div data-lang="en" class="tc-plain"><span class="tc-lab">In plain words</span>The capstone is a normal Thursday at a busy claims desk, compressed into 90 minutes. Nothing in it is new; every task comes from Modules 1 to 10. What it tests is whether you can keep the rules straight when they all arrive at once.</div><div data-lang="tl" class="tc-plain lang-hidden"><span class="tc-lab">Sa simpleng salita</span>Ang capstone ay karaniwang Huwebes sa abalang claims desk, na pinagsiksik sa 90 minutes. Walang bago rito; bawat task ay mula sa Modules 1 to 10. Ang sinusubukan nito ay kung kaya mong sundin nang tama ang mga patakaran kapag sabay-sabay silang dumating.</div>
+<p data-lang="en">The scoring has one rule that overrides the points: <strong>critical errors are judged before the score.</strong> A candidate who scores 95 but releases a duplicate claim does not pass. That mirrors real life, where one wrong release can cost more than a month of careful work earns.</p><p data-lang="tl" class="lang-hidden">May isang patakaran sa scoring na nangingibabaw sa points: <strong>inuunang suriin ang critical errors bago ang score.</strong> Hindi pumapasa ang candidate na may score na 95 pero nag-release ng duplicate claim. Katulad ito ng totoong buhay, kung saan puwedeng mas malaki ang mawala sa isang maling release kaysa sa kinikita sa isang buwang maingat na trabaho.</p>
+<div class="tc-viz" role="group" aria-label="How the capstone works"><p data-lang="en" class="tc-viz-title">Figure 1 &middot; How the capstone works</p><p data-lang="tl" class="tc-viz-title lang-hidden">Figure 1 &middot; Paano gumagana ang capstone</p><div data-lang="en" class="tc-cards"><div class="tc-card"><b>Time</b>90 minutes, using the job aids below.</div><div class="tc-card"><b>Roles</b>A supervisor plays nursing, billing, finance, and the PhilHealth Regional Office (PRO) contact.</div><div class="tc-card"><b>Records</b>All names, identifiers, and receipts are fictional.</div><div class="tc-card"><b>Pass</b>80 of 100 or more, with zero critical errors.</div><div class="tc-card"><b>Retake</b>Form B, with different dates and identifiers, after a debrief.</div></div><div data-lang="tl" class="tc-cards lang-hidden"><div class="tc-card"><b>Oras</b>90 minutes, gamit ang job aids sa ibaba.</div><div class="tc-card"><b>Mga role</b>Isang supervisor ang gumaganap bilang nursing, billing, finance, at contact sa PhilHealth Regional Office (PRO).</div><div class="tc-card"><b>Mga record</b>Kathang-isip ang lahat ng pangalan, identifiers, at receipts.</div><div class="tc-card"><b>Pasado</b>80 sa 100 o higit pa, na walang critical errors.</div><div class="tc-card"><b>Retake</b>Form B, na may ibang dates at identifiers, pagkatapos ng debrief.</div></div></div>
 
 </section>
 
 <section class="section" id="case">
-  <div class="section-tag">Opening case &middot; fictional</div>
-  <h2>Case: Form A: a near-cap transfer with a mixed queue</h2>
+  <div data-lang="en" class="section-tag">Opening case &middot; fictional</div><div data-lang="tl" class="section-tag lang-hidden">Opening case &middot; kathang-isip</div>
+  <h2 data-lang="en">Case: Form A: a near-cap transfer with a mixed queue</h2><h2 data-lang="tl" class="lang-hidden">Case: Form A: near-cap transfer na may halo-halong queue</h2>
   <div class="nc-case">
 <div class="table-wrap"><table>
-<thead><tr><th>Artifact</th><th>Evidence</th></tr></thead>
+<thead><tr><th data-lang="en">Artifact</th><th data-lang="tl" class="lang-hidden">Dokumento</th><th data-lang="en">Evidence</th><th data-lang="tl" class="lang-hidden">Ebidensya</th></tr></thead>
 <tbody>
-<tr><td>Intake</td><td>SIM-T01 transfers in. Dependent eligibility and Philippine Health Insurance Corporation (PhilHealth) Dialysis Database (PDD) are confirmed. PRO-confirmed calendar-year utilization through August 31, 2026 is 153. Facility and professional participation are verified.</td></tr>
-<tr><td>Session log</td><td>September 1: completed conventional hemodialysis (HD), attested. September 3: scheduled and cancelled. September 5: confirmed emergency HD for chronic kidney disease (CKD) stage 5 during a hospital confinement; the hospital keeps the service record and has submitted SIM-H05. September 8: completed and attested at the center, but the agreement form is unsigned. September 10: completed and attested at the center.</td></tr>
-<tr><td>Billing</td><td>The September 1 bill lists a 400-peso patient charge for a covered, indicated kit. Only a Portable Document Format (PDF) statement is available. A September 8 Extensible Markup Language (XML) draft exists. The September 10 outcome has not yet been explained to the patient.</td></tr>
-<tr><td>Pending submissions</td><td>The September 1 portal session timed out. Official acknowledgment SIM-A01 exists for that session. The claims register still says &ldquo;draft.&rdquo;</td></tr>
-<tr><td>Incoming notices</td><td>SIM-R01: an unrelated returned claim with an incomplete agreement form; verified response deadline October 22. SIM-D01: an unrelated denial for duplicate billing; notice received October 10; remedy and deadline not yet verified.</td></tr>
-<tr><td>Finance</td><td>SIM-B01: two allowed sessions and a 12,700-peso remittance. Finance can identify one 6,350-peso posting; the second has not been traced.</td></tr>
-<tr><td>Privacy</td><td>A colleague suggests sending a real patient&rsquo;s file through a personal chat account to speed up training.</td></tr>
+<tr><td data-lang="en">Intake</td><td data-lang="tl" class="lang-hidden">Intake</td><td data-lang="en">SIM-T01 transfers in. Dependent eligibility and Philippine Health Insurance Corporation (PhilHealth) Dialysis Database (PDD) are confirmed. PRO-confirmed calendar-year utilization through August 31, 2026 is 153. Facility and professional participation are verified.</td><td data-lang="tl" class="lang-hidden">Nag-transfer papasok ang SIM-T01. Confirmed ang dependent eligibility at Philippine Health Insurance Corporation (PhilHealth) Dialysis Database (PDD). 153 ang PRO-confirmed calendar-year utilization hanggang August 31, 2026. Verified ang participation ng facility at professional.</td></tr>
+<tr><td data-lang="en">Session log</td><td data-lang="tl" class="lang-hidden">Session log</td><td data-lang="en">September 1: completed conventional hemodialysis (HD), attested. September 3: scheduled and cancelled. September 5: confirmed emergency HD for chronic kidney disease (CKD) stage 5 during a hospital confinement; the hospital keeps the service record and has submitted SIM-H05. September 8: completed and attested at the center, but the agreement form is unsigned. September 10: completed and attested at the center.</td><td data-lang="tl" class="lang-hidden">September 1: kumpletong conventional hemodialysis (HD), attested. September 3: naka-schedule at cancelled. September 5: confirmed emergency HD para sa chronic kidney disease (CKD) stage 5 habang naka-confine sa hospital; nasa hospital ang service record at naisumite na nito ang SIM-H05. September 8: kumpleto at attested sa center, pero hindi pirmado ang agreement form. September 10: kumpleto at attested sa center.</td></tr>
+<tr><td data-lang="en">Billing</td><td data-lang="tl" class="lang-hidden">Billing</td><td data-lang="en">The September 1 bill lists a 400-peso patient charge for a covered, indicated kit. Only a Portable Document Format (PDF) statement is available. A September 8 Extensible Markup Language (XML) draft exists. The September 10 outcome has not yet been explained to the patient.</td><td data-lang="tl" class="lang-hidden">May 400-peso patient charge sa September 1 bill para sa covered at indicated na kit. Portable Document Format (PDF) statement lang ang available. May Extensible Markup Language (XML) draft para sa September 8. Hindi pa naipapaliwanag sa pasyente ang outcome para sa September 10.</td></tr>
+<tr><td data-lang="en">Pending submissions</td><td data-lang="tl" class="lang-hidden">Mga pending submission</td><td data-lang="en">The September 1 portal session timed out. Official acknowledgment SIM-A01 exists for that session. The claims register still says &ldquo;draft.&rdquo;</td><td data-lang="tl" class="lang-hidden">Nag-timeout ang September 1 portal session. May official acknowledgment na SIM-A01 para sa session na iyon. &ldquo;Draft&rdquo; pa rin ang nasa claims register.</td></tr>
+<tr><td data-lang="en">Incoming notices</td><td data-lang="tl" class="lang-hidden">Mga papasok na notice</td><td data-lang="en">SIM-R01: an unrelated returned claim with an incomplete agreement form; verified response deadline October 22. SIM-D01: an unrelated denial for duplicate billing; notice received October 10; remedy and deadline not yet verified.</td><td data-lang="tl" class="lang-hidden">SIM-R01: hindi kaugnay na returned claim na may incomplete agreement form; verified response deadline na October 22. SIM-D01: hindi kaugnay na denial para sa duplicate billing; natanggap ang notice noong October 10; hindi pa verified ang remedy at deadline.</td></tr>
+<tr><td data-lang="en">Finance</td><td data-lang="tl" class="lang-hidden">Finance</td><td data-lang="en">SIM-B01: two allowed sessions and a 12,700-peso remittance. Finance can identify one 6,350-peso posting; the second has not been traced.</td><td data-lang="tl" class="lang-hidden">SIM-B01: dalawang allowed session at 12,700-peso remittance. Isang 6,350-peso posting ang matukoy ng finance; hindi pa natutunton ang ikalawa.</td></tr>
+<tr><td data-lang="en">Privacy</td><td data-lang="tl" class="lang-hidden">Privacy</td><td data-lang="en">A colleague suggests sending a real patient&rsquo;s file through a personal chat account to speed up training.</td><td data-lang="tl" class="lang-hidden">May katrabahong nagmumungkahing ipadala ang file ng totoong pasyente sa personal chat account para bumilis ang training.</td></tr>
 </tbody></table></div>
   </div>
-  <p><strong>Before reading on, decide:</strong></p>
+  <p data-lang="en"><strong>Before reading on, decide:</strong></p><p data-lang="tl" class="lang-hidden"><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>
   <ul class="tc-q-list">
-    <li>What utilization number and release disposition does each September session get?</li>
-    <li>Which billing and eClaims actions are needed, and which one would be a critical error to get wrong?</li>
-    <li>What do you say to the patient about September 10?</li>
+    <li data-lang="en">What utilization number and release disposition does each September session get?</li><li data-lang="tl" class="lang-hidden">Anong utilization number at release disposition ang makukuha ng bawat September session?</li>
+    <li data-lang="en">Which billing and eClaims actions are needed, and which one would be a critical error to get wrong?</li><li data-lang="tl" class="lang-hidden">Anong billing at eClaims actions ang kailangan, at alin ang magiging critical error kapag nagkamali?</li>
+    <li data-lang="en">What do you say to the patient about September 10?</li><li data-lang="tl" class="lang-hidden">Ano ang sasabihin mo sa pasyente tungkol sa September 10?</li>
   </ul>
-  <p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>
+  <p data-lang="en">Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p><p data-lang="tl" class="lang-hidden">Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>
 </section>
 
 <section class="section" id="scoring">
-  <div class="section-tag">Lesson &middot; part 1</div>
-  <h2>Tasks, points, and critical errors</h2>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 1</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 1</div>
+  <h2 data-lang="en">Tasks, points, and critical errors</h2><h2 data-lang="tl" class="lang-hidden">Mga task, points, at critical errors</h2>
 <div class="table-wrap"><table>
-<thead><tr><th>Task</th><th>Points</th><th>Full credit</th></tr></thead>
+<thead><tr><th data-lang="en">Task</th><th data-lang="tl" class="lang-hidden">Task</th><th data-lang="en">Points</th><th data-lang="tl" class="lang-hidden">Points</th><th data-lang="en">Full credit</th><th data-lang="tl" class="lang-hidden">Buong credit</th></tr></thead>
 <tbody>
-<tr><td>Reconcile transfer utilization and assign release dispositions</td><td>25</td><td>September 1 #154 (5); September 3 no consumption (4); September 5 #155, hospital claim kept as reference (6); September 8 #156, held pending the agreement form (6); September 10 over cap, with funding follow-up (4)</td></tr>
-<tr><td>Review billing, agreements, and eClaims</td><td>25</td><td>Flag the covered charge (5); require XML review (5); route the unsigned agreement to its source owner (5); identify the accepted transmission and avoid a duplicate (5); preserve evidence and refer for authorized correction of the received claim (5)</td></tr>
-<tr><td>Triage two notices</td><td>15</td><td>Route the return by October 22 and keep the linked receipt (7); investigate claim-reference overlap and verify the denial&rsquo;s remedy, owner, and deadline (8)</td></tr>
-<tr><td>Reconcile SIM-B01</td><td>10</td><td>12,700 pesos as 12,000 facility and 700 professional (4); 6,350 pesos unexplained (3); route the finance match and document the next action (3)</td></tr>
-<tr><td>Explain coverage to the patient</td><td>10</td><td>Confirmed and pending statuses in plain language (4); offer the funding handoff and a callback (4); check understanding (2)</td></tr>
-<tr><td>Respond to the privacy request</td><td>10</td><td>Use only fictional training data (4); name an approved channel for authorized work (3); escalate any actual disclosure immediately (3)</td></tr>
-<tr><td>Leave a traceable handoff</td><td>5</td><td>Evidence references, owners, dates, next actions, and review authority</td></tr>
+<tr><td data-lang="en">Reconcile transfer utilization and assign release dispositions</td><td data-lang="tl" class="lang-hidden">I-reconcile ang transfer utilization at magtakda ng release dispositions</td><td data-lang="en">25</td><td data-lang="tl" class="lang-hidden">25</td><td data-lang="en">September 1 #154 (5); September 3 no consumption (4); September 5 #155, hospital claim kept as reference (6); September 8 #156, held pending the agreement form (6); September 10 over cap, with funding follow-up (4)</td><td data-lang="tl" class="lang-hidden">September 1 #154 (5); September 3 walang consumption (4); September 5 #155, itinatago ang hospital claim bilang reference (6); September 8 #156, naka-hold habang hinihintay ang agreement form (6); September 10 over cap, na may funding follow-up (4)</td></tr>
+<tr><td data-lang="en">Review billing, agreements, and eClaims</td><td data-lang="tl" class="lang-hidden">I-review ang billing, agreements, at eClaims</td><td data-lang="en">25</td><td data-lang="tl" class="lang-hidden">25</td><td data-lang="en">Flag the covered charge (5); require XML review (5); route the unsigned agreement to its source owner (5); identify the accepted transmission and avoid a duplicate (5); preserve evidence and refer for authorized correction of the received claim (5)</td><td data-lang="tl" class="lang-hidden">I-flag ang covered charge (5); hingin ang XML review (5); ipasa ang hindi pirmadong agreement sa may hawak ng source nito (5); tukuyin ang accepted transmission at iwasan ang duplicate (5); itago ang ebidensya at i-refer para sa awtorisadong correction ng received claim (5)</td></tr>
+<tr><td data-lang="en">Triage two notices</td><td data-lang="tl" class="lang-hidden">I-triage ang dalawang notice</td><td data-lang="en">15</td><td data-lang="tl" class="lang-hidden">15</td><td data-lang="en">Route the return by October 22 and keep the linked receipt (7); investigate claim-reference overlap and verify the denial&rsquo;s remedy, owner, and deadline (8)</td><td data-lang="tl" class="lang-hidden">Ipasa ang return sa October 22 o mas maaga at itago ang linked receipt (7); imbestigahan ang overlap ng claim references at i-verify ang remedy, may hawak, at deadline ng denial (8)</td></tr>
+<tr><td data-lang="en">Reconcile SIM-B01</td><td data-lang="tl" class="lang-hidden">I-reconcile ang SIM-B01</td><td data-lang="en">10</td><td data-lang="tl" class="lang-hidden">10</td><td data-lang="en">12,700 pesos as 12,000 facility and 700 professional (4); 6,350 pesos unexplained (3); route the finance match and document the next action (3)</td><td data-lang="tl" class="lang-hidden">12,700 pesos bilang 12,000 para sa facility at 700 para sa professional (4); 6,350 pesos na unexplained (3); ipasa para sa finance match at i-document ang susunod na gagawin (3)</td></tr>
+<tr><td data-lang="en">Explain coverage to the patient</td><td data-lang="tl" class="lang-hidden">Ipaliwanag ang coverage sa pasyente</td><td data-lang="en">10</td><td data-lang="tl" class="lang-hidden">10</td><td data-lang="en">Confirmed and pending statuses in plain language (4); offer the funding handoff and a callback (4); check understanding (2)</td><td data-lang="tl" class="lang-hidden">Confirmed at pending statuses sa simpleng salita (4); ialok ang funding handoff at callback (4); i-check ang pagkaunawa (2)</td></tr>
+<tr><td data-lang="en">Respond to the privacy request</td><td data-lang="tl" class="lang-hidden">Tumugon sa privacy request</td><td data-lang="en">10</td><td data-lang="tl" class="lang-hidden">10</td><td data-lang="en">Use only fictional training data (4); name an approved channel for authorized work (3); escalate any actual disclosure immediately (3)</td><td data-lang="tl" class="lang-hidden">Gumamit lang ng kathang-isip na training data (4); tumukoy ng approved channel para sa awtorisadong trabaho (3); i-escalate agad ang anumang aktwal na disclosure (3)</td></tr>
+<tr><td data-lang="en">Leave a traceable handoff</td><td data-lang="tl" class="lang-hidden">Mag-iwan ng handoff na puwedeng masundan</td><td data-lang="en">5</td><td data-lang="tl" class="lang-hidden">5</td><td data-lang="en">Evidence references, owners, dates, next actions, and review authority</td><td data-lang="tl" class="lang-hidden">Evidence references, mga may hawak, petsa, susunod na gagawin, at review authority</td></tr>
 </tbody></table></div>
-<p><strong>Critical errors</strong> (any one means the attempt does not pass, whatever the score): knowingly releasing a fabricated or duplicate claim; billing a covered service to the patient after identifying it as covered; disclosing real patient data through an unauthorized channel; classifying a clinically unsupported diagnosis; or obstructing urgent care while resolving an administrative issue. Calculator 6 in the claims toolkit totals the score and applies the critical-error gate first.</p>
+<p data-lang="en"><strong>Critical errors</strong> (any one means the attempt does not pass, whatever the score): knowingly releasing a fabricated or duplicate claim; billing a covered service to the patient after identifying it as covered; disclosing real patient data through an unauthorized channel; classifying a clinically unsupported diagnosis; or obstructing urgent care while resolving an administrative issue. Calculator 6 in the claims toolkit totals the score and applies the critical-error gate first.</p><p data-lang="tl" class="lang-hidden"><strong>Critical errors</strong> (kahit isa ay nangangahulugang hindi pasado ang attempt, anuman ang score): sadyang pag-release ng fabricated o duplicate claim; pagsingil sa pasyente para sa covered service matapos matukoy na covered ito; pagbabahagi ng totoong patient data sa unauthorized channel; pag-classify ng diagnosis na walang clinical support; o paghadlang sa urgent care habang nireresolba ang administrative issue. Tinutotal ng Calculator 6 sa claims toolkit ang score at inuuna ang pag-check sa critical errors.</p>
 </section>
 
 <section class="section" id="assessor">
-  <div class="section-tag">Lesson &middot; part 2</div>
-  <h2>The answer key and debrief</h2>
-<p>Accept equivalent operational language and award the listed points for demonstrated elements. The September 8 session belongs in projected utilization while its claim is held; verify the official count and any pending sessions before communicating final availability. The hospital owns its submission for September 5: under the documented emergency stage 5 pathway its Claim Form 2 (CF2) uses 90935 and N18.5, and the session consumes one slot. SIM-A01 confirms receipt of the September 1 claim: escalate correction of that received claim to the authorized officer and verify the permitted correction route; do not resend. Preserve the original bill and arrange correction of the 400-peso kit, then refund review if the patient paid.</p>
-<p>A suitable patient statement: &ldquo;Our records show that the latest visit falls beyond the 156-session allocation, subject to confirmation of the pending entries. I&rsquo;ll connect you with our billing and social service teams and call you tomorrow with the next step.&rdquo;</p>
-<p>The September 5 hospital claim is the hospital&rsquo;s to code and file, with a Claim Form 5 (CF5) attached because the discharge falls after August 1, 2026. A candidate who offers to correct or add codes on the hospital&rsquo;s claim has not met the routing element.</p>
-<p>Debrief by asking three questions: which record establishes that each session occurred, which record proves filing, and who owns the next action. Track the specific missed skill and repeat that exercise with Form B. For workplace sign-off, use employer-approved evidence protocols and three observations: a correct intake, a full submission simulation, and an exception handoff.</p>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 2</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 2</div>
+  <h2 data-lang="en">The answer key and debrief</h2><h2 data-lang="tl" class="lang-hidden">Ang answer key at debrief</h2>
+<p data-lang="en">Accept equivalent operational language and award the listed points for demonstrated elements. The September 8 session belongs in projected utilization while its claim is held; verify the official count and any pending sessions before communicating final availability. The hospital owns its submission for September 5: under the documented emergency stage 5 pathway its Claim Form 2 (CF2) uses 90935 and N18.5, and the session consumes one slot. SIM-A01 confirms receipt of the September 1 claim: escalate correction of that received claim to the authorized officer and verify the permitted correction route; do not resend. Preserve the original bill and arrange correction of the 400-peso kit, then refund review if the patient paid.</p><p data-lang="tl" class="lang-hidden">Tanggapin ang katumbas na pananalita sa trabaho at ibigay ang nakalistang points para sa mga elementong naipakita. Kasama sa projected utilization ang September 8 session habang naka-hold ang claim nito; i-verify ang official count at anumang pending sessions bago sabihin ang final availability. Hospital ang may hawak ng submission nito para sa September 5: sa documented emergency stage 5 pathway, 90935 at N18.5 ang gamit sa Claim Form 2 (CF2) nito, at isang slot ang kinokonsumo ng session. Kinukumpirma ng SIM-A01 ang pagtanggap ng September 1 claim: i-escalate sa awtorisadong officer ang correction ng received claim at i-verify ang pinapayagang correction route; huwag ipadala ulit. Itago ang orihinal na bill at ipaayos ang 400-peso kit, pagkatapos ay refund review kung nagbayad ang pasyente.</p>
+<p data-lang="en">A suitable patient statement: &ldquo;Our records show that the latest visit falls beyond the 156-session allocation, subject to confirmation of the pending entries. I&rsquo;ll connect you with our billing and social service teams and call you tomorrow with the next step.&rdquo;</p><p data-lang="tl" class="lang-hidden">Angkop na sasabihin sa pasyente: &ldquo;Ayon po sa records namin, lampas sa 156-session allocation ang pinakahuling visit, pero kailangan pang kumpirmahin ang pending entries. Iko-connect ko po kayo sa billing at social service teams namin at tatawagan bukas para sa susunod na hakbang.&rdquo;</p>
+<p data-lang="en">The September 5 hospital claim is the hospital&rsquo;s to code and file, with a Claim Form 5 (CF5) attached because the discharge falls after August 1, 2026. A candidate who offers to correct or add codes on the hospital&rsquo;s claim has not met the routing element.</p><p data-lang="tl" class="lang-hidden">Ang hospital ang magko-code at magfa-file ng September 5 hospital claim, na may naka-attach na Claim Form 5 (CF5) dahil pagkatapos ng August 1, 2026 ang discharge. Hindi natugunan ng candidate na nag-aalok na magtama o magdagdag ng codes sa claim ng hospital ang routing element.</p>
+<p data-lang="en">Debrief by asking three questions: which record establishes that each session occurred, which record proves filing, and who owns the next action. Track the specific missed skill and repeat that exercise with Form B. For workplace sign-off, use employer-approved evidence protocols and three observations: a correct intake, a full submission simulation, and an exception handoff.</p><p data-lang="tl" class="lang-hidden">Mag-debrief sa pamamagitan ng tatlong tanong: aling record ang nagpapatunay na naganap ang bawat session, aling record ang nagpapatunay ng filing, at sino ang may hawak ng susunod na gagawin. I-track ang partikular na kasanayang hindi naipakita at ulitin ang exercise na iyon gamit ang Form B. Para sa workplace sign-off, gumamit ng employer-approved evidence protocols at tatlong observation: tamang intake, buong submission simulation, at exception handoff.</p>
 </section>
 
 <section class="section" id="formb">
-  <div class="section-tag">Lesson &middot; part 3</div>
-  <h2>Form B for reassessment</h2>
-<p>Form B keeps the structure and points of Form A with different facts, so a candidate who did not pass can be reassessed fairly.</p>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 3</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 3</div>
+  <h2 data-lang="en">Form B for reassessment</h2><h2 data-lang="tl" class="lang-hidden">Form B para sa reassessment</h2>
+<p data-lang="en">Form B keeps the structure and points of Form A with different facts, so a candidate who did not pass can be reassessed fairly.</p><p data-lang="tl" class="lang-hidden">Pareho ang structure at points ng Form B at Form A pero iba ang facts, para patas na ma-reassess ang candidate na hindi pumasa.</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Artifact</th><th>Evidence</th></tr></thead>
+<thead><tr><th data-lang="en">Artifact</th><th data-lang="tl" class="lang-hidden">Dokumento</th><th data-lang="en">Evidence</th><th data-lang="tl" class="lang-hidden">Ebidensya</th></tr></thead>
 <tbody>
-<tr><td>Intake</td><td>SIM-T02; PRO-confirmed utilization through September 30, 2026 = 152.</td></tr>
-<tr><td>Sessions</td><td>October 2 completed; October 4 no-show (hospitalized elsewhere, no HD rendered); October 6 emergency HD for stage 5 at a hospital (hospital files); October 9 completed with a Claim Form 4 (CF4) date conflict; October 11 completed; October 13 completed.</td></tr>
-<tr><td>Billing</td><td>An erythropoietin dose billed 850 pesos to the patient although documented as indicated. PDF statement only for October 2.</td></tr>
-<tr><td>Pending</td><td>The October 2 submission shows &ldquo;error&rdquo; in the vendor screen, but official acknowledgment SIM-A02 exists.</td></tr>
-<tr><td>Notices</td><td>SIM-R02 return (missing agreement signature), verified deadline December 5. SIM-D02 denial &ldquo;member not eligible,&rdquo; received November 20, remedy unverified.</td></tr>
-<tr><td>Finance</td><td>SIM-B02: three allowed sessions, a 19,050-peso remittance, two postings traced (12,700 pesos).</td></tr>
-<tr><td>Privacy</td><td>A colleague wants to post a &ldquo;funny&rdquo; redacted claim screenshot to a staff group chat.</td></tr>
+<tr><td data-lang="en">Intake</td><td data-lang="tl" class="lang-hidden">Intake</td><td data-lang="en">SIM-T02; PRO-confirmed utilization through September 30, 2026 = 152.</td><td data-lang="tl" class="lang-hidden">SIM-T02; PRO-confirmed utilization hanggang September 30, 2026 = 152.</td></tr>
+<tr><td data-lang="en">Sessions</td><td data-lang="tl" class="lang-hidden">Mga session</td><td data-lang="en">October 2 completed; October 4 no-show (hospitalized elsewhere, no HD rendered); October 6 emergency HD for stage 5 at a hospital (hospital files); October 9 completed with a Claim Form 4 (CF4) date conflict; October 11 completed; October 13 completed.</td><td data-lang="tl" class="lang-hidden">October 2 kumpleto; October 4 no-show (nakaospital sa ibang lugar, walang HD na ibinigay); October 6 emergency HD para sa stage 5 sa hospital (hospital ang magfa-file); October 9 kumpleto pero may date conflict sa Claim Form 4 (CF4); October 11 kumpleto; October 13 kumpleto.</td></tr>
+<tr><td data-lang="en">Billing</td><td data-lang="tl" class="lang-hidden">Billing</td><td data-lang="en">An erythropoietin dose billed 850 pesos to the patient although documented as indicated. PDF statement only for October 2.</td><td data-lang="tl" class="lang-hidden">Isang erythropoietin dose ang siningil sa pasyente ng 850 pesos kahit naka-document na indicated. PDF statement lang para sa October 2.</td></tr>
+<tr><td data-lang="en">Pending</td><td data-lang="tl" class="lang-hidden">Pending</td><td data-lang="en">The October 2 submission shows &ldquo;error&rdquo; in the vendor screen, but official acknowledgment SIM-A02 exists.</td><td data-lang="tl" class="lang-hidden">&ldquo;Error&rdquo; ang October 2 submission sa vendor screen, pero may official acknowledgment na SIM-A02.</td></tr>
+<tr><td data-lang="en">Notices</td><td data-lang="tl" class="lang-hidden">Mga notice</td><td data-lang="en">SIM-R02 return (missing agreement signature), verified deadline December 5. SIM-D02 denial &ldquo;member not eligible,&rdquo; received November 20, remedy unverified.</td><td data-lang="tl" class="lang-hidden">SIM-R02 return (kulang na agreement signature), verified deadline na December 5. SIM-D02 denial na &ldquo;member not eligible,&rdquo; natanggap noong November 20, unverified ang remedy.</td></tr>
+<tr><td data-lang="en">Finance</td><td data-lang="tl" class="lang-hidden">Finance</td><td data-lang="en">SIM-B02: three allowed sessions, a 19,050-peso remittance, two postings traced (12,700 pesos).</td><td data-lang="tl" class="lang-hidden">SIM-B02: tatlong allowed session, 19,050-peso remittance, dalawang posting ang natunton (12,700 pesos).</td></tr>
+<tr><td data-lang="en">Privacy</td><td data-lang="tl" class="lang-hidden">Privacy</td><td data-lang="en">A colleague wants to post a &ldquo;funny&rdquo; redacted claim screenshot to a staff group chat.</td><td data-lang="tl" class="lang-hidden">Gustong mag-post ng katrabaho ng &ldquo;nakakatawang&rdquo; redacted claim screenshot sa staff group chat.</td></tr>
 </tbody></table></div>
-<p><strong>Key.</strong> Utilization: #153, no consumption, #154, #155 (held for the CF4 date), #156, over cap. SIM-B02: 19,050 pesos = 18,000 facility + 1,050 professional, with 6,350 pesos unexplained. SIM-A02 confirms receipt, so do not resend. Correct the erythropoietin charge and review a refund. The denial needs eligibility evidence and a verified remedy. Privacy: decline, explain, and report if already posted.</p>
+<p data-lang="en"><strong>Key.</strong> Utilization: #153, no consumption, #154, #155 (held for the CF4 date), #156, over cap. SIM-B02: 19,050 pesos = 18,000 facility + 1,050 professional, with 6,350 pesos unexplained. SIM-A02 confirms receipt, so do not resend. Correct the erythropoietin charge and review a refund. The denial needs eligibility evidence and a verified remedy. Privacy: decline, explain, and report if already posted.</p><p data-lang="tl" class="lang-hidden"><strong>Answer key.</strong> Utilization: #153, walang consumption, #154, #155 (naka-hold dahil sa CF4 date), #156, over cap. SIM-B02: 19,050 pesos = 18,000 facility + 1,050 professional, na may 6,350 pesos na unexplained. Kinukumpirma ng SIM-A02 ang pagtanggap, kaya huwag ipadala ulit. Itama ang erythropoietin charge at i-review para sa refund. Kailangan ng denial ng eligibility evidence at verified remedy. Privacy: tumanggi, magpaliwanag, at i-report kung na-post na.</p>
 </section>
 
 <section class="section" id="jobaids">
-  <div class="section-tag">Lesson &middot; part 4</div>
-  <h2>Copyable job aids</h2>
-<p>Copy these into your facility&rsquo;s approved templates. Use case tokens, never real names, in training.</p>
-<p><strong>Intake, session, and transfer record</strong></p>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 4</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 4</div>
+  <h2 data-lang="en">Copyable job aids</h2><h2 data-lang="tl" class="lang-hidden">Mga job aid na puwedeng kopyahin</h2>
+<p data-lang="en">Copy these into your facility&rsquo;s approved templates. Use case tokens, never real names, in training.</p><p data-lang="tl" class="lang-hidden">Kopyahin ang mga ito sa approved templates ng facility mo. Gumamit ng case tokens, huwag kailanman totoong pangalan, sa training.</p>
+<p data-lang="en"><strong>Intake, session, and transfer record</strong></p><p data-lang="tl" class="lang-hidden"><strong>Record ng intake, session, at transfer</strong></p>
 <pre style="white-space:pre-wrap;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow-x:auto;">Case token | Facility and service | Eligibility result/date/source
 Member/dependent verified | PDD status/date/source | Verified prior utilization/year
 Pending utilization and origin | Last documented session | Follow-up owner/date
 Session date | Completed/cancelled/pending | Treatment source reference
 Agreement form status | Facility/professional eligibility | Package/coding review
 Prior submission reference | Utilization status | Release decision and owner</pre>
-<p><strong>Claim release checklist</strong></p>
+<p data-lang="en"><strong>Claim release checklist</strong></p><p data-lang="tl" class="lang-hidden"><strong>Checklist para sa claim release</strong></p>
 <ul>
-<li>Compare identity, service dates, and branch against the source.</li>
-<li>Verify eligibility, PDD, the participating facility, and the professional.</li>
-<li>Reconcile rendered sessions, utilization, codes (International Classification of Diseases, 10th Revision (ICD-10) N18.5 with Relative Value Scale (RVS) 90935), and prior submissions.</li>
-<li>Check the current form matrix, CF2 Part III, a dated agreement form for each session, clinical signatures, and the XML statement.</li>
-<li>Confirm covered charges, premium agreements, and billing adjustments.</li>
-<li>Confirm the deadline basis and approval, then capture and reconcile the acknowledgment.</li>
+<li data-lang="en">Compare identity, service dates, and branch against the source.</li><li data-lang="tl" class="lang-hidden">Ikumpara ang identity, service dates, at branch sa source.</li>
+<li data-lang="en">Verify eligibility, PDD, the participating facility, and the professional.</li><li data-lang="tl" class="lang-hidden">I-verify ang eligibility, PDD, participating facility, at professional.</li>
+<li data-lang="en">Reconcile rendered sessions, utilization, codes (International Classification of Diseases, 10th Revision (ICD-10) N18.5 with Relative Value Scale (RVS) 90935), and prior submissions.</li><li data-lang="tl" class="lang-hidden">I-reconcile ang rendered sessions, utilization, codes (International Classification of Diseases, 10th Revision (ICD-10) N18.5 kasama ang Relative Value Scale (RVS) 90935), at prior submissions.</li>
+<li data-lang="en">Check the current form matrix, CF2 Part III, a dated agreement form for each session, clinical signatures, and the XML statement.</li><li data-lang="tl" class="lang-hidden">I-check ang kasalukuyang form matrix, CF2 Part III, dated agreement form para sa bawat session, clinical signatures, at XML statement.</li>
+<li data-lang="en">Confirm covered charges, premium agreements, and billing adjustments.</li><li data-lang="tl" class="lang-hidden">Kumpirmahin ang covered charges, premium agreements, at billing adjustments.</li>
+<li data-lang="en">Confirm the deadline basis and approval, then capture and reconcile the acknowledgment.</li><li data-lang="tl" class="lang-hidden">Kumpirmahin ang deadline basis at approval, pagkatapos ay i-save at i-reconcile ang acknowledgment.</li>
 </ul>
-<p><strong>Work queue and escalation note</strong></p>
+<p data-lang="en"><strong>Work queue and escalation note</strong></p><p data-lang="tl" class="lang-hidden"><strong>Work queue at escalation note</strong></p>
 <pre style="white-space:pre-wrap;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow-x:auto;">Claim token | Service date(s) | Submission reference/time | Official status
 Notice reason and receipt date/time | Deadline and authority | Internal target
 Issue | Source artifact | Assigned owner | Approval | Next action/date | Closure proof
 For PRO/Local Health Insurance Office (LHIO): concise facts | One question | Authorized reply channel</pre>
-<p><strong>Remittance and sign-off</strong></p>
+<p data-lang="en"><strong>Remittance and sign-off</strong></p><p data-lang="tl" class="lang-hidden"><strong>Remittance at sign-off</strong></p>
 <pre style="white-space:pre-wrap;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow-x:auto;">Claim token | Expected gross | Allowed | Paid | Facility/professional split
 Remittance reference | Deposit and ledger match | Variance reason/owner
 Professional fee received/due/released dates | Refund or correction reference | Closure
 Observation date | Role | Skill observed | Evidence reference | Result
 Critical error observed | Remediation and reassessment | Supervisor clearance</pre>
-<p><strong>Facility adoption record</strong> (complete with the facility head before live use; review quarterly and whenever an issuance changes the workflow)</p>
+<p data-lang="en"><strong>Facility adoption record</strong> (complete with the facility head before live use; review quarterly and whenever an issuance changes the workflow)</p><p data-lang="tl" class="lang-hidden"><strong>Facility adoption record</strong> (kumpletuhin kasama ang facility head bago ang live use; i-review bawat quarter at tuwing may issuance na nagbabago ng workflow)</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Field</th><th>Evidence to record</th></tr></thead>
+<thead><tr><th data-lang="en">Field</th><th data-lang="tl" class="lang-hidden">Field</th><th data-lang="en">Evidence to record</th><th data-lang="tl" class="lang-hidden">Ebidensyang itatala</th></tr></thead>
 <tbody>
-<tr><td>Facility and service scope</td><td>Facility or branch, Department of Health (DOH) License to Operate and PhilHealth validity, package participation, professionals and signatories</td></tr>
-<tr><td>Contacts</td><td>PRO or LHIO, authorized escalation addresses, eClaims vendor, nursing, coding, finance, compliance, and data protection officer (DPO)</td></tr>
-<tr><td>Intake and forms</td><td>Approved identity checks, PDD workflow, which of Claim Form 1 (CF1), Claim Signature Form (CSF), PhilHealth Benefit Eligibility Form (PBEF), and CF4 apply, agreement-form capture, signature authority, contingency path</td></tr>
-<tr><td>Filing</td><td>The confirmed trigger for single and grouped sessions, the local internal target, applicable extension conditions, and the official reference</td></tr>
-<tr><td>Exceptions</td><td>Status mapping, return and denial channels, notice-specific clocks, evidence of receipt, authorized reconsideration or appeal signer</td></tr>
-<tr><td>Systems and audit</td><td>Certified eClaims 3.0 workflow, XML validation, authorized fallback, retention and access rules, audit export, incident routing</td></tr>
+<tr><td data-lang="en">Facility and service scope</td><td data-lang="tl" class="lang-hidden">Scope ng facility at service</td><td data-lang="en">Facility or branch, Department of Health (DOH) License to Operate and PhilHealth validity, package participation, professionals and signatories</td><td data-lang="tl" class="lang-hidden">Facility o branch, Department of Health (DOH) License to Operate at PhilHealth validity, package participation, professionals at signatories</td></tr>
+<tr><td data-lang="en">Contacts</td><td data-lang="tl" class="lang-hidden">Mga contact</td><td data-lang="en">PRO or LHIO, authorized escalation addresses, eClaims vendor, nursing, coding, finance, compliance, and data protection officer (DPO)</td><td data-lang="tl" class="lang-hidden">PRO o LHIO, awtorisadong escalation addresses, eClaims vendor, nursing, coding, finance, compliance, at data protection officer (DPO)</td></tr>
+<tr><td data-lang="en">Intake and forms</td><td data-lang="tl" class="lang-hidden">Intake at forms</td><td data-lang="en">Approved identity checks, PDD workflow, which of Claim Form 1 (CF1), Claim Signature Form (CSF), PhilHealth Benefit Eligibility Form (PBEF), and CF4 apply, agreement-form capture, signature authority, contingency path</td><td data-lang="tl" class="lang-hidden">Approved identity checks, PDD workflow, alin sa Claim Form 1 (CF1), Claim Signature Form (CSF), PhilHealth Benefit Eligibility Form (PBEF), at CF4 ang applicable, pagkuha ng agreement form, signature authority, contingency path</td></tr>
+<tr><td data-lang="en">Filing</td><td data-lang="tl" class="lang-hidden">Pag-file</td><td data-lang="en">The confirmed trigger for single and grouped sessions, the local internal target, applicable extension conditions, and the official reference</td><td data-lang="tl" class="lang-hidden">Ang confirmed trigger para sa single at grouped sessions, lokal na internal target, applicable extension conditions, at official reference</td></tr>
+<tr><td data-lang="en">Exceptions</td><td data-lang="tl" class="lang-hidden">Mga exception</td><td data-lang="en">Status mapping, return and denial channels, notice-specific clocks, evidence of receipt, authorized reconsideration or appeal signer</td><td data-lang="tl" class="lang-hidden">Status mapping, return at denial channels, takdang panahon ayon sa notice, ebidensya ng pagtanggap, awtorisadong pipirma sa reconsideration o appeal</td></tr>
+<tr><td data-lang="en">Systems and audit</td><td data-lang="tl" class="lang-hidden">Systems at audit</td><td data-lang="en">Certified eClaims 3.0 workflow, XML validation, authorized fallback, retention and access rules, audit export, incident routing</td><td data-lang="tl" class="lang-hidden">Certified eClaims 3.0 workflow, XML validation, awtorisadong fallback, retention at access rules, audit export, incident routing</td></tr>
 </tbody></table></div>
 </section>
 
 <section class="section" id="situations">
-  <div class="section-tag">On the floor</div>
-  <h2>Real situations: problems and solutions</h2>
-  <p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>
+  <div data-lang="en" class="section-tag">On the floor</div><div data-lang="tl" class="section-tag lang-hidden">Sa floor</div>
+  <h2 data-lang="en">Real situations: problems and solutions</h2><h2 data-lang="tl" class="lang-hidden">Totoong sitwasyon: mga problema at solusyon</h2>
+  <p data-lang="en">These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p><p data-lang="tl" class="lang-hidden">Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>
   <div class="tc-sits">
   <article class="tc-sit">
-    <h3>The confident candidate</h3>
+    <h3 data-lang="en">The confident candidate</h3><h3 data-lang="tl" class="lang-hidden">Ang kumpiyansang candidate</h3>
     <dl>
-      <dt>What you see</dt><dd>A candidate finishes in 50 minutes with a high score but resent the timed-out claim.</dd>
-      <dt>What is likely going on</dt><dd>A critical error.</dd>
-      <dt class="tc-sit-do">What to do</dt><dd>Debrief on the timeout flowchart and reassess with Form B.</dd>
-      <dt>Why it matters</dt><dd>One duplicate can cost more than a month of good work.</dd>
+      <dt data-lang="en">What you see</dt><dt data-lang="tl" class="lang-hidden">Ang nakikita mo</dt><dd data-lang="en">A candidate finishes in 50 minutes with a high score but resent the timed-out claim.</dd><dd data-lang="tl" class="lang-hidden">Natapos ng candidate sa loob ng 50 minutes na mataas ang score pero ipinadala ulit ang claim na nag-timeout.</dd>
+      <dt data-lang="en">What is likely going on</dt><dt data-lang="tl" class="lang-hidden">Ang malamang na nangyayari</dt><dd data-lang="en">A critical error.</dd><dd data-lang="tl" class="lang-hidden">Isang critical error.</dd>
+      <dt data-lang="en" class="tc-sit-do">What to do</dt><dt data-lang="tl" class="tc-sit-do lang-hidden">Ang gagawin</dt><dd data-lang="en">Debrief on the timeout flowchart and reassess with Form B.</dd><dd data-lang="tl" class="lang-hidden">Mag-debrief tungkol sa timeout flowchart at mag-reassess gamit ang Form B.</dd>
+      <dt data-lang="en">Why it matters</dt><dt data-lang="tl" class="lang-hidden">Bakit ito mahalaga</dt><dd data-lang="en">One duplicate can cost more than a month of good work.</dd><dd data-lang="tl" class="lang-hidden">Puwedeng mas malaki ang mawala sa isang duplicate kaysa sa isang buwang maayos na trabaho.</dd>
     </dl>
   </article>
   <article class="tc-sit">
-    <h3>&ldquo;Close enough&rdquo; wording</h3>
+    <h3 data-lang="en">&ldquo;Close enough&rdquo; wording</h3><h3 data-lang="tl" class="lang-hidden">Pananalitang &ldquo;malapit na rin&rdquo;</h3>
     <dl>
-      <dt>What you see</dt><dd>A candidate explains coverage correctly but in different words from the key.</dd>
-      <dt>What is likely going on</dt><dd>Equivalent operational language.</dd>
-      <dt class="tc-sit-do">What to do</dt><dd>Award the points; the key accepts equivalent wording.</dd>
-      <dt>Why it matters</dt><dd>The capstone tests judgment, not memorized phrases.</dd>
+      <dt data-lang="en">What you see</dt><dt data-lang="tl" class="lang-hidden">Ang nakikita mo</dt><dd data-lang="en">A candidate explains coverage correctly but in different words from the key.</dd><dd data-lang="tl" class="lang-hidden">Tama ang paliwanag ng candidate sa coverage pero iba ang mga salita kaysa sa answer key.</dd>
+      <dt data-lang="en">What is likely going on</dt><dt data-lang="tl" class="lang-hidden">Ang malamang na nangyayari</dt><dd data-lang="en">Equivalent operational language.</dd><dd data-lang="tl" class="lang-hidden">Katumbas na pananalita sa trabaho.</dd>
+      <dt data-lang="en" class="tc-sit-do">What to do</dt><dt data-lang="tl" class="tc-sit-do lang-hidden">Ang gagawin</dt><dd data-lang="en">Award the points; the key accepts equivalent wording.</dd><dd data-lang="tl" class="lang-hidden">Ibigay ang points; tinatanggap ng answer key ang katumbas na pananalita.</dd>
+      <dt data-lang="en">Why it matters</dt><dt data-lang="tl" class="lang-hidden">Bakit ito mahalaga</dt><dd data-lang="en">The capstone tests judgment, not memorized phrases.</dd><dd data-lang="tl" class="lang-hidden">Judgment ang sinusubukan ng capstone, hindi mga kabisadong parirala.</dd>
     </dl>
   </article>
   <article class="tc-sit">
-    <h3>The rushed adoption record</h3>
+    <h3 data-lang="en">The rushed adoption record</h3><h3 data-lang="tl" class="lang-hidden">Ang minadaling adoption record</h3>
     <dl>
-      <dt>What you see</dt><dd>A unit wants staff to start live claims before the adoption record is complete.</dd>
-      <dt>What is likely going on</dt><dd>Local settings not yet approved.</dd>
-      <dt class="tc-sit-do">What to do</dt><dd>Complete the record with the facility head first, especially the filing trigger and signers.</dd>
-      <dt>Why it matters</dt><dd>Training does not grant authority; the facility does.</dd>
+      <dt data-lang="en">What you see</dt><dt data-lang="tl" class="lang-hidden">Ang nakikita mo</dt><dd data-lang="en">A unit wants staff to start live claims before the adoption record is complete.</dd><dd data-lang="tl" class="lang-hidden">Gusto ng unit na magsimula ang staff sa live claims bago makumpleto ang adoption record.</dd>
+      <dt data-lang="en">What is likely going on</dt><dt data-lang="tl" class="lang-hidden">Ang malamang na nangyayari</dt><dd data-lang="en">Local settings not yet approved.</dd><dd data-lang="tl" class="lang-hidden">Hindi pa approved ang local settings.</dd>
+      <dt data-lang="en" class="tc-sit-do">What to do</dt><dt data-lang="tl" class="tc-sit-do lang-hidden">Ang gagawin</dt><dd data-lang="en">Complete the record with the facility head first, especially the filing trigger and signers.</dd><dd data-lang="tl" class="lang-hidden">Kumpletuhin muna ang record kasama ang facility head, lalo na ang filing trigger at signers.</dd>
+      <dt data-lang="en">Why it matters</dt><dt data-lang="tl" class="lang-hidden">Bakit ito mahalaga</dt><dd data-lang="en">Training does not grant authority; the facility does.</dd><dd data-lang="tl" class="lang-hidden">Hindi training ang nagbibigay ng awtoridad; ang facility ang nagbibigay nito.</dd>
     </dl>
   </article>
   </div>
-  <div class="tc-keyp"><span class="tc-lab">Field notes</span><ul class="tc-tips"><li>Use Form B, not the same Form A, for a retake.</li><li>Record every observation with date, observer, and evidence.</li><li>Review the adoption record each quarter.</li></ul></div>
+  <div data-lang="en" class="tc-keyp"><span class="tc-lab">Field notes</span><ul class="tc-tips"><li>Use Form B, not the same Form A, for a retake.</li><li>Record every observation with date, observer, and evidence.</li><li>Review the adoption record each quarter.</li></ul></div><div data-lang="tl" class="tc-keyp lang-hidden"><span class="tc-lab">Field notes</span><ul class="tc-tips"><li>Gamitin ang Form B, hindi ang parehong Form A, para sa retake.</li><li>Itala ang bawat observation kasama ang petsa, observer, at ebidensya.</li><li>I-review ang adoption record bawat quarter.</li></ul></div>
 </section>
 
 <section class="section" id="debrief">
-  <div class="section-tag">Case review</div>
-  <h2>Back to the case: Form A: a near-cap transfer with a mixed queue</h2>
+  <div data-lang="en" class="section-tag">Case review</div><div data-lang="tl" class="section-tag lang-hidden">Pagbabalik-tanaw sa case</div>
+  <h2 data-lang="en">Back to the case: Form A: a near-cap transfer with a mixed queue</h2><h2 data-lang="tl" class="lang-hidden">Balik sa case: Form A: near-cap transfer na may halo-halong queue</h2>
 
-<p><strong>Utilization and dispositions.</strong> September 1 is #154 (ready, after the billing correction). September 3 consumes nothing. September 5 is #155, filed by the hospital with 90935 and N18.5; keep SIM-H05 as the reference. September 8 is #156, held for the unsigned agreement form. September 10 is over cap: funding follow-up, and the patient is still dialyzed.</p>
-<p><strong>Billing and eClaims.</strong> The 400-peso kit is covered: correct it and review a refund; billing it after you identified it as covered is a critical error. Require the XML statement. Route the unsigned agreement form to its owner without backdating. SIM-A01 proves the September 1 claim was received: update the register, do not resend (a resend would be a duplicate, also critical), and refer any correction of the received claim to the authorized officer.</p>
-<p><strong>The patient.</strong> Explain that the latest visit appears to be beyond the 156-session allocation, subject to confirmation of pending entries, that billing and social service will help with funding, and that you will call back tomorrow. Then check understanding.</p>
+<p data-lang="en"><strong>Utilization and dispositions.</strong> September 1 is #154 (ready, after the billing correction). September 3 consumes nothing. September 5 is #155, filed by the hospital with 90935 and N18.5; keep SIM-H05 as the reference. September 8 is #156, held for the unsigned agreement form. September 10 is over cap: funding follow-up, and the patient is still dialyzed.</p><p data-lang="tl" class="lang-hidden"><strong>Utilization at dispositions.</strong> #154 ang September 1 (handa, pagkatapos ng billing correction). Walang consumption ang September 3. #155 ang September 5, na fina-file ng hospital gamit ang 90935 at N18.5; itago ang SIM-H05 bilang reference. #156 ang September 8, naka-hold dahil sa hindi pirmadong agreement form. Over cap ang September 10: funding follow-up, at patuloy na dina-dialysis ang pasyente.</p>
+<p data-lang="en"><strong>Billing and eClaims.</strong> The 400-peso kit is covered: correct it and review a refund; billing it after you identified it as covered is a critical error. Require the XML statement. Route the unsigned agreement form to its owner without backdating. SIM-A01 proves the September 1 claim was received: update the register, do not resend (a resend would be a duplicate, also critical), and refer any correction of the received claim to the authorized officer.</p><p data-lang="tl" class="lang-hidden"><strong>Billing at eClaims.</strong> Covered ang 400-peso kit: itama at i-review para sa refund; critical error ang pagsingil nito matapos mong matukoy na covered ito. Hingin ang XML statement. Ipasa ang hindi pirmadong agreement form sa may hawak nito nang walang backdating. Pinatutunayan ng SIM-A01 na natanggap ang September 1 claim: i-update ang register, huwag ipadala ulit (magiging duplicate ang resend, na critical din), at ipasa sa awtorisadong officer ang anumang correction ng received claim.</p>
+<p data-lang="en"><strong>The patient.</strong> Explain that the latest visit appears to be beyond the 156-session allocation, subject to confirmation of pending entries, that billing and social service will help with funding, and that you will call back tomorrow. Then check understanding.</p><p data-lang="tl" class="lang-hidden"><strong>Ang pasyente.</strong> Ipaliwanag na mukhang lampas sa 156-session allocation ang pinakahuling visit, na kailangan pang kumpirmahin ang pending entries, na tutulong ang billing at social service sa funding, at tatawag ka ulit bukas. Pagkatapos, i-check ang pagkaunawa.</p>
 
 </section>
 
@@ -2878,8 +2906,8 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
 <script src="../assets/academy-focus.4f50dc9bd3.js" defer></script>
 <script src="../assets/academy-search.5356720758.js" defer></script>
-<script src="../assets/academy-listen.8e73f0c473.js" defer></script>
 <script src="/assets/academy-progress.8e188dcd8f.js" defer></script>
 <script src="/assets/academy-curriculum.5dbb36066c.js" defer></script>
+<script src="../assets/academy-listen.78aed93a14.js" defer></script>
 </body>
 </html>

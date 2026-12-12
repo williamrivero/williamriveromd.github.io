@@ -1,0 +1,565 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">The manifest, per-session agreement forms, the electronic statement of account, diagnosis and procedure codes, and what case rates and diagnosis-related groups mean for you.</p>",
+   "<p class=\"hero-sub\">Ang manifest, per-session agreement forms, electronic statement of account, diagnosis at procedure codes, at kung ano ang ibig sabihin para sa iyo ng case rates at diagnosis-related groups.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Build an indexed packet manifest with each item&rsquo;s applicability, source, owner, version, and status.</li>",
+   "<li>Gumawa ng indexed packet manifest na may applicability, source, may hawak, version, at status ng bawat item.</li>"
+  ],
+  [
+   "<li>Check that sessions, dates, signatures, and identifiers agree across Claim Form 2 (CF2), Claim Form 4 (CF4), the agreement forms, and the bill.</li>",
+   "<li>I-check na tugma ang sessions, dates, signatures, at identifiers sa Claim Form 2 (CF2), Claim Form 4 (CF4), agreement forms, at bill.</li>"
+  ],
+  [
+   "<li>Explain why the statement of account must be Extensible Markup Language (XML) and what happens to a Portable Document Format (PDF).</li>",
+   "<li>Ipaliwanag kung bakit dapat Extensible Markup Language (XML) ang statement of account at kung ano ang mangyayari sa Portable Document Format (PDF).</li>"
+  ],
+  [
+   "<li>Tell an International Classification of Diseases, 10th Revision (ICD-10) diagnosis code from a Relative Value Scale (RVS) procedure code, and avoid the US-code trap.</li>",
+   "<li>Ihiwalay ang International Classification of Diseases, 10th Revision (ICD-10) diagnosis code sa Relative Value Scale (RVS) procedure code, at iwasan ang pagkakamali sa paggamit ng US code.</li>"
+  ],
+  [
+   "<li>Explain in plain words how case rates differ from diagnosis-related groups, and what the Claim Form 5 (CF5) rule changes today.</li>",
+   "<li>Ipaliwanag sa simpleng salita ang kaibahan ng case rates at diagnosis-related groups, at kung ano ang binabago ngayon ng patakaran sa Claim Form 5 (CF5).</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 8 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 8 self-assessment questions</a> at tandaan ang score mo. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang diperensya ang natutuhan mo; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>A claim packet is a folder in which every page points back to where it came from. A reviewer should be able to pick any field, the patient&rsquo;s name, a session date, a total, and follow a thread to the one record it was copied from.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Ang claim packet ay folder kung saan bawat pahina ay may matutunton na pinagmulan. Dapat kayang pumili ng reviewer ng anumang field, pangalan ng pasyente, petsa ng session, o total, at sundan ito pabalik sa iisang record na pinagkopyahan nito.</div>"
+  ],
+  [
+   "<p>The picture has a limit: threads can be copied, but they cannot be invented. If a source is missing, the right response is to hold the packet and recover the source, not to fill the field. That is why a missing per-session agreement form stops a whole claim, and why a code chosen to fit a package, instead of the documentation, is a misrepresentation.</p>",
+   "<p>May limitasyon ang paghahambing: puwedeng kopyahin ang mga ugnayan, pero hindi puwedeng imbentuhin. Kung kulang ang source, ang tamang tugon ay i-hold ang packet at hanapin ang source, hindi punan ang field. Kaya pinatitigil ng kulang na per-session agreement form ang buong claim, at kaya maling paglalarawan ang code na pinili para magkasya sa package, sa halip na batay sa documentation.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 1.</b> Every field traces to a source. A missing per-session agreement breaks the chain and holds the packet; a PDF statement of account is returned.</figcaption>",
+   "<figcaption><b>Figure 1.</b> Bawat field ay matutunton sa source. Pinuputol ng kulang na per-session agreement ang ugnayan at hino-hold ang packet; ibinabalik ang PDF statement of account.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Manifest</b>The packet&rsquo;s table of contents: each item, whether it applies, its source, owner, version, and status.</div><div class=\"tc-card\"><b>CF2</b>Claim Form 2, with provider and service information, the codes, and hemodialysis consumption in Part III.</div><div class=\"tc-card\"><b>CF4</b>Claim Form 4, the clinical information form, where required.</div><div class=\"tc-card\"><b>electronic statement of account (eSOA)</b>Electronic statement of account, the bill sent as XML data.</div><div class=\"tc-card\"><b>ICD-10</b>The diagnosis code set Philippine Health Insurance Corporation (PhilHealth) uses, with Philippine modifications.</div><div class=\"tc-card\"><b>RVS</b>Relative Value Scale, PhilHealth&rsquo;s procedure codes.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Manifest</b>Ang table of contents ng packet: bawat item, kung applicable ito, ang source, may hawak, version, at status.</div><div class=\"tc-card\"><b>CF2</b>Claim Form 2, na may impormasyon sa provider at service, mga code, at hemodialysis consumption sa Part III.</div><div class=\"tc-card\"><b>CF4</b>Claim Form 4, ang clinical information form, kung kailangan.</div><div class=\"tc-card\"><b>electronic statement of account (eSOA)</b>Electronic statement of account, ang bill na ipinapadala bilang XML data.</div><div class=\"tc-card\"><b>ICD-10</b>Ang diagnosis code set na ginagamit ng Philippine Health Insurance Corporation (PhilHealth), na may Philippine modifications.</div><div class=\"tc-card\"><b>RVS</b>Relative Value Scale, ang procedure codes ng PhilHealth.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: Two sessions, one agreement, and a PDF</h2>",
+   "<h2>Case: Dalawang session, isang agreement, at isang PDF</h2>"
+  ],
+  [
+   "<p>The claim for Mr. Ramil Aquino (fictional, SIM-05) groups two completed sessions. The manifest shows one signed agreement form; the second is unsigned. The CF4 end date is one day later than the last session on CF2. The billing system produced only a PDF statement.</p>",
+   "<p>Pinagsama sa claim ni Mr. Ramil Aquino (kathang-isip, SIM-05) ang dalawang completed session. Isang pirmadong agreement form ang nasa manifest; hindi pirmado ang ikalawa. Isang araw na mas huli ang CF4 end date kaysa sa huling session sa CF2. PDF statement lang ang nagawa ng billing system.</p>"
+  ],
+  [
+   "<p>A new clerk has also typed &ldquo;N18.6 &mdash; end stage renal disease&rdquo; into the draft CF2, copied from a free coding website, because it &ldquo;sounded more correct&rdquo; for a patient on dialysis.</p>",
+   "<p>Nag-type rin ang bagong clerk ng &ldquo;N18.6 &mdash; end stage renal disease&rdquo; sa draft CF2, na kinopya mula sa libreng coding website, dahil &ldquo;mas mukhang tama&rdquo; ito para sa pasyenteng naka-dialysis.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What three corrections does this packet need, and who owns each?</li>",
+   "<li>Anong tatlong correction ang kailangan ng packet na ito, at sino ang may hawak ng bawat isa?</li>"
+  ],
+  [
+   "<li>Can the second agreement form be signed today with the session date?</li>",
+   "<li>Puwede bang pirmahan ngayon ang ikalawang agreement form gamit ang petsa ng session?</li>"
+  ],
+  [
+   "<li>What is wrong with N18.6, and what does the clerk need to learn?</li>",
+   "<li>Ano ang mali sa N18.6, at ano ang kailangang matutuhan ng clerk?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Building the packet</h2>",
+   "<h2>Pagbuo ng packet</h2>"
+  ],
+  [
+   "<p>List every item with its applicability, source, owner, version, and status. Check current official forms and your approved submission requirements. Claim Form 1 (CF1) or the Claim Signature Form (CSF) and the PhilHealth Benefit Eligibility Form (PBEF) support membership, eligibility, and attestations as your workflow prescribes. CF2 captures provider and service information, including hemodialysis consumption in Part III. CF4 records clinical information where required.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>",
+   "<p>Ilista ang bawat item kasama ang applicability, source, may hawak, version, at status nito. I-check ang kasalukuyang official forms at approved submission requirements mo. Sinusuportahan ng Claim Form 1 (CF1) o Claim Signature Form (CSF) at PhilHealth Benefit Eligibility Form (PBEF) ang membership, eligibility, at attestations ayon sa workflow mo. Kinukuha ng CF2 ang provider at service information, kasama ang hemodialysis consumption sa Part III. Itinatala ng CF4 ang clinical information kung kailangan.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>"
+  ],
+  [
+   "<p>For repetitive procedures, the general CF4 guidance allows one CF4 for a grouped filing, with dates consistent across CF4 and CF2; confirm the current package rules and exclusions first. Grouping never removes the per-session agreement form: Circular 2024-0023 calls for one for each treatment session.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup></p>",
+   "<p>Para sa repetitive procedures, pinapayagan ng general CF4 guidance ang isang CF4 para sa grouped filing, na may magkakatugmang petsa sa CF4 at CF2; kumpirmahin muna ang kasalukuyang package rules at exclusions. Hindi kailanman inaalis ng grouping ang per-session agreement form: kailangan ng Circular 2024-0023 ang isa para sa bawat treatment session.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup></p>"
+  ],
+  [
+   "<th>Item</th>",
+   "<th>Item</th>"
+  ],
+  [
+   "<th>Applies?</th>",
+   "<th>Applicable ba?</th>"
+  ],
+  [
+   "<th>Source</th>",
+   "<th>Source</th>"
+  ],
+  [
+   "<th>Owner</th>",
+   "<th>May hawak</th>"
+  ],
+  [
+   "<th>Version or date</th>",
+   "<th>Version o petsa</th>"
+  ],
+  [
+   "<th>Status</th>",
+   "<th>Status</th>"
+  ],
+  [
+   "<td>CF1 or CSF</td>",
+   "<td>CF1 o CSF</td>"
+  ],
+  [
+   "<td>Yes</td>",
+   "<td>Oo</td>"
+  ],
+  [
+   "<td>Intake record</td>",
+   "<td>Intake record</td>"
+  ],
+  [
+   "<td>Clerk</td>",
+   "<td>Clerk</td>"
+  ],
+  [
+   "<td>Current form</td>",
+   "<td>Kasalukuyang form</td>"
+  ],
+  [
+   "<td>Complete</td>",
+   "<td>Kumpleto</td>"
+  ],
+  [
+   "<td>CF2 (Part III consumption)</td>",
+   "<td>CF2 (Part III consumption)</td>"
+  ],
+  [
+   "<td>Session ledger</td>",
+   "<td>Session ledger</td>"
+  ],
+  [
+   "<td>Claims officer</td>",
+   "<td>Claims officer</td>"
+  ],
+  [
+   "<td>Check dates</td>",
+   "<td>I-check ang mga petsa</td>"
+  ],
+  [
+   "<td>CF4</td>",
+   "<td>CF4</td>"
+  ],
+  [
+   "<td>As required</td>",
+   "<td>Kung kailangan</td>"
+  ],
+  [
+   "<td>Clinical record</td>",
+   "<td>Clinical record</td>"
+  ],
+  [
+   "<td>Clinician or coder</td>",
+   "<td>Clinician o coder</td>"
+  ],
+  [
+   "<td>Date conflict</td>",
+   "<td>Hindi tugmang petsa</td>"
+  ],
+  [
+   "<td>Agreement form, session 1</td>",
+   "<td>Agreement form, para sa session 1</td>"
+  ],
+  [
+   "<td>Signed at session</td>",
+   "<td>Pinirmahan sa session</td>"
+  ],
+  [
+   "<td>Liaison or nurse</td>",
+   "<td>Liaison o nurse</td>"
+  ],
+  [
+   "<td>Annex A</td>",
+   "<td>Annex A</td>"
+  ],
+  [
+   "<td>Signed</td>",
+   "<td>Pirmado</td>"
+  ],
+  [
+   "<td>Agreement form, session 2</td>",
+   "<td>Agreement form, para sa session 2</td>"
+  ],
+  [
+   "<td>Unsigned: hold</td>",
+   "<td>Hindi pirmado: hold</td>"
+  ],
+  [
+   "<td>eSOA</td>",
+   "<td>eSOA</td>"
+  ],
+  [
+   "<td>Billing system</td>",
+   "<td>Billing system</td>"
+  ],
+  [
+   "<td>Billing</td>",
+   "<td>Billing</td>"
+  ],
+  [
+   "<td>XML</td>",
+   "<td>XML</td>"
+  ],
+  [
+   "<td>PDF only: hold</td>",
+   "<td>PDF lang: hold</td>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Why the bill must be XML</h2>",
+   "<h2>Bakit dapat XML ang bill</h2>"
+  ],
+  [
+   "<p>Structured data lets PhilHealth check claims automatically, field by field. The electronic statement of account has been required for case-rate claims with admission dates from May 31, 2025, and under eClaims 3.0 it must be XML.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a>,<a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a></sup> PhilHealth Advisory 2026-0022 states that a PDF statement of account is no longer accepted and the claim is returned to the facility for completion.<sup class=\"nc-cite\"><a href=\"#ref-5\" data-ref=\"5\" aria-label=\"Reference 5\">5</a></sup></p>",
+   "<p>Nagbibigay-daan ang structured data para awtomatikong ma-check ng PhilHealth ang claims, bawat field. Kailangan na ang electronic statement of account para sa case-rate claims na may admission dates mula May 31, 2025, at sa ilalim ng eClaims 3.0, dapat XML ito.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a>,<a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a></sup> Sinasabi ng PhilHealth Advisory 2026-0022 na hindi na tinatanggap ang PDF statement of account at ibinabalik ang claim sa facility para kumpletuhin.<sup class=\"nc-cite\"><a href=\"#ref-5\" data-ref=\"5\" aria-label=\"Reference 5\">5</a></sup></p>"
+  ],
+  [
+   "<p>The package rate and the statement total measure different things: the rate is what PhilHealth pays per session; the statement itemizes what the session cost. Confirm that the patient, dates, totals, deductions, and approved charges in the XML match the authoritative billing record, and review any line-level difference with billing. A PDF may still help local review; it is not the submission.</p>",
+   "<p>Magkaiba ang sinusukat ng package rate at statement total: ang rate ang binabayaran ng PhilHealth bawat session; iniisa-isa ng statement ang gastos sa session. Kumpirmahin na tugma ang pasyente, dates, totals, deductions, at approved charges sa XML sa opisyal na billing record, at i-review sa billing ang anumang diperensya sa bawat linya. Puwede pa ring makatulong ang PDF sa local review; hindi ito ang isinusumite.</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Never backdate. A record signed today carries today&rsquo;s date, and the correction trail shows when and by whom it was completed.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Huwag kailanman mag-backdate. Ang record na pinirmahan ngayon ay may petsa ngayon, at ipinapakita ng correction trail kung kailan at sino ang kumumpleto nito.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Diagnosis codes and procedure codes</h2>",
+   "<h2>Diagnosis codes at procedure codes</h2>"
+  ],
+  [
+   "<p>PhilHealth identifies medical conditions with the International Classification of Diseases, 10th Revision (ICD-10), and procedures with the Relative Value Scale (RVS).<sup class=\"nc-cite\"><a href=\"#ref-6\" data-ref=\"6\" aria-label=\"Reference 6\">6</a></sup> On a maintenance hemodialysis claim, the diagnosis is ICD-10 N18.5 (chronic kidney disease, stage 5) and the procedure is RVS 90935 (hemodialysis). They sit in different fields and are never interchangeable.</p>",
+   "<p>Ginagamit ng PhilHealth ang International Classification of Diseases, 10th Revision (ICD-10) para tukuyin ang medical conditions, at ang Relative Value Scale (RVS) para sa procedures.<sup class=\"nc-cite\"><a href=\"#ref-6\" data-ref=\"6\" aria-label=\"Reference 6\">6</a></sup> Sa maintenance hemodialysis claim, ang diagnosis ay ICD-10 N18.5 (chronic kidney disease, stage 5) at ang procedure ay RVS 90935 (hemodialysis). Nasa magkaibang field ang mga ito at hindi kailanman puwedeng pagpalitin.</p>"
+  ],
+  [
+   "<p><strong>The US-code trap.</strong> Many free coding websites use the United States version, ICD-10-CM, in which stage 5 disease that needs chronic dialysis is moved out of N18.5 into N18.6, &ldquo;end stage renal disease.&rdquo; PhilHealth&rsquo;s code set works the other way. PhilHealth deleted the old N18.0 &ldquo;end stage renal disease&rdquo; in the Philippine modifications, and end-stage kidney disease, including on dialysis, is coded N18.5.<sup class=\"nc-cite\"><a href=\"#ref-7\" data-ref=\"7\" aria-label=\"Reference 7\">7</a></sup> PhilHealth applies the updated ICD-10 list to claims, and claims with outdated codes are returned to the facility.<sup class=\"nc-cite\"><a href=\"#ref-8\" data-ref=\"8\" aria-label=\"Reference 8\">8</a></sup></p>",
+   "<p><strong>Ang pagkakamali sa paggamit ng US code.</strong> Maraming libreng coding website ang gumagamit ng United States version, ICD-10-CM, kung saan ang stage 5 disease na nangangailangan ng chronic dialysis ay inililipat mula N18.5 patungo sa N18.6, &ldquo;end stage renal disease.&rdquo; Kabaligtaran ang code set ng PhilHealth. Inalis ng PhilHealth ang lumang N18.0 &ldquo;end stage renal disease&rdquo; sa Philippine modifications, at N18.5 ang code para sa end-stage kidney disease, kasama ang naka-dialysis.<sup class=\"nc-cite\"><a href=\"#ref-7\" data-ref=\"7\" aria-label=\"Reference 7\">7</a></sup> Ginagamit ng PhilHealth ang updated ICD-10 list sa claims, at ibinabalik sa facility ang claims na may outdated codes.<sup class=\"nc-cite\"><a href=\"#ref-8\" data-ref=\"8\" aria-label=\"Reference 8\">8</a></sup></p>"
+  ],
+  [
+   "<th>Code</th>",
+   "<th>Code</th>"
+  ],
+  [
+   "<th>Meaning</th>",
+   "<th>Kahulugan</th>"
+  ],
+  [
+   "<th>Where you see it</th>",
+   "<th>Saan mo ito makikita</th>"
+  ],
+  [
+   "<td>N18.5</td>",
+   "<td>N18.5</td>"
+  ],
+  [
+   "<td>Chronic kidney disease, stage 5, including end-stage kidney disease on dialysis</td>",
+   "<td>Chronic kidney disease, stage 5, kasama ang end-stage kidney disease na naka-dialysis</td>"
+  ],
+  [
+   "<td>Every maintenance and emergency stage 5 hemodialysis claim</td>",
+   "<td>Bawat maintenance at emergency stage 5 hemodialysis claim</td>"
+  ],
+  [
+   "<td>90935 (RVS)</td>",
+   "<td>90935 (RVS)</td>"
+  ],
+  [
+   "<td>Hemodialysis procedure</td>",
+   "<td>Procedure na hemodialysis</td>"
+  ],
+  [
+   "<td>The procedure field of the hemodialysis claim</td>",
+   "<td>Ang procedure field ng hemodialysis claim</td>"
+  ],
+  [
+   "<td>N17.x</td>",
+   "<td>N17.x</td>"
+  ],
+  [
+   "<td>Acute kidney failure (subtypes .0, .1, .2, .8, .9)</td>",
+   "<td>Acute kidney failure (mga subtype na .0, .1, .2, .8, .9)</td>"
+  ],
+  [
+   "<td>Hospital acute kidney injury claims (Module 10)</td>",
+   "<td>Mga claim ng hospital para sa acute kidney injury (Module 10)</td>"
+  ],
+  [
+   "<td>Z49.x</td>",
+   "<td>Z49.x</td>"
+  ],
+  [
+   "<td>Care involving dialysis</td>",
+   "<td>Care na may dialysis</td>"
+  ],
+  [
+   "<td>Encounter coding in some hospital records; confirm local use</td>",
+   "<td>Encounter coding sa ilang hospital record; kumpirmahin ang lokal na paggamit</td>"
+  ],
+  [
+   "<td>Z99.2</td>",
+   "<td>Z99.2</td>"
+  ],
+  [
+   "<td>Dependence on renal dialysis</td>",
+   "<td>Pagdepende sa renal dialysis</td>"
+  ],
+  [
+   "<td>A status code on admissions of dialysis patients</td>",
+   "<td>Status code sa admissions ng dialysis patients</td>"
+  ],
+  [
+   "<td>Z94.0</td>",
+   "<td>Z94.0</td>"
+  ],
+  [
+   "<td>Kidney transplant status</td>",
+   "<td>Status na kidney transplant</td>"
+  ],
+  [
+   "<td>Transplant recipients (Module 10)</td>",
+   "<td>Mga transplant recipient (Module 10)</td>"
+  ],
+  [
+   "<td>E11.2 / I12 family</td>",
+   "<td>E11.2 / pamilya ng I12</td>"
+  ],
+  [
+   "<td>Diabetes with kidney complications; hypertensive kidney disease</td>",
+   "<td>Diabetes na may kidney complications; hypertensive kidney disease</td>"
+  ],
+  [
+   "<td>Common causes listed beside N18.5, sequenced by the coder</td>",
+   "<td>Mga karaniwang sanhi na nakalista sa tabi ng N18.5, na inaayos ang sequence ng coder</td>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>From case rates to diagnosis-related groups</h2>",
+   "<h2>Mula case rates patungong diagnosis-related groups</h2>"
+  ],
+  [
+   "<p>Under All Case Rates, PhilHealth pays a fixed amount for each specific illness or procedure, covering facility and professional fees.<sup class=\"nc-cite\"><a href=\"#ref-9\" data-ref=\"9\" aria-label=\"Reference 9\">9</a></sup> Two patients with the same case-rate code receive the same payment, even if one was far sicker. That is simple and predictable, but it can underpay complex cases and overpay simple ones.</p>",
+   "<p>Sa ilalim ng All Case Rates, nakapirming halaga ang ibinabayad ng PhilHealth sa bawat partikular na sakit o procedure, kasama ang facility at professional fees.<sup class=\"nc-cite\"><a href=\"#ref-9\" data-ref=\"9\" aria-label=\"Reference 9\">9</a></sup> Pareho ang bayad para sa dalawang pasyenteng may iisang case-rate code, kahit mas malala ang sakit ng isa. Simple at predictable iyon, pero puwedeng kulang ang bayad sa complex cases at sobra sa simple cases.</p>"
+  ],
+  [
+   "<p>PhilHealth is moving its <em>inpatient</em> payment from case rates to Philippine diagnosis-related groups (DRG). A DRG system sorts hospital cases into groups by the principal diagnosis, the other diagnoses, the procedures, and factors such as age, sex, and length of stay. A program called a grouper assigns each case to a group, and each group carries a relative weight. In DRG systems generally, payment is a base rate multiplied by the group&rsquo;s weight, and complications or other diagnoses can move a case into a heavier group. PhilHealth adopted its grouping algorithm from the Thai DRG.<sup class=\"nc-cite\"><a href=\"#ref-10\" data-ref=\"10\" aria-label=\"Reference 10\">10</a>,<a href=\"#ref-11\" data-ref=\"11\" aria-label=\"Reference 11\">11</a></sup></p>",
+   "<p>Inililipat ng PhilHealth ang bayad nito para sa <em>inpatient</em> mula case rates patungo sa Philippine diagnosis-related groups (DRG). Inaayos ng DRG system ang hospital cases sa mga grupo ayon sa principal diagnosis, ibang diagnoses, procedures, at mga salik gaya ng edad, sex, at haba ng stay. Isang program na tinatawag na grouper ang nag-aassign ng bawat case sa grupo, at bawat grupo ay may relative weight. Sa DRG systems sa pangkalahatan, ang bayad ay base rate na minumultiply sa weight ng grupo, at puwedeng ilipat ng complications o ibang diagnoses ang case sa grupong mas mataas ang weight. Inangkop ng PhilHealth ang grouping algorithm nito mula sa Thai DRG.<sup class=\"nc-cite\"><a href=\"#ref-10\" data-ref=\"10\" aria-label=\"Reference 10\">10</a>,<a href=\"#ref-11\" data-ref=\"11\" aria-label=\"Reference 11\">11</a></sup></p>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> From case rates to diagnosis-related groups. For now PhilHealth still pays case rates while it tests the groups; hospitals attach Claim Form 5 for inpatient discharges from August 1, 2026; the outpatient hemodialysis package is unchanged.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Mula case rates patungong diagnosis-related groups. Sa ngayon, case rates pa rin ang ibinabayad ng PhilHealth habang sinusubukan ang mga grupo; nag-aattach ang hospitals ng Claim Form 5 para sa inpatient discharges mula August 1, 2026; walang pagbabago sa outpatient hemodialysis package.</figcaption>"
+  ],
+  [
+   "<th>Setting</th>",
+   "<th>Lugar</th>"
+  ],
+  [
+   "<th>What changes now</th>",
+   "<th>Ano ang nagbabago ngayon</th>"
+  ],
+  [
+   "<th>What stays the same</th>",
+   "<th>Ano ang nananatiling pareho</th>"
+  ],
+  [
+   "<td>Freestanding hemodialysis center</td>",
+   "<td>Freestanding hemodialysis center</td>"
+  ],
+  [
+   "<td>Nothing in outpatient filing. The liaison should know that a patient&rsquo;s hospital confinement claim now needs a CF5, filed by the hospital.</td>",
+   "<td>Walang pagbabago sa outpatient filing. Dapat alam ng liaison na kailangan na ngayon ng CF5 ang hospital confinement claim ng pasyente, na fina-file ng hospital.</td>"
+  ],
+  [
+   "<td>Per-session package, CF2 with N18.5 and 90935, eSOA XML, per-session agreement form</td>",
+   "<td>Per-session package, CF2 na may N18.5 at 90935, eSOA XML, per-session agreement form</td>"
+  ],
+  [
+   "<td>Hospital unit, outpatient sessions</td>",
+   "<td>Hospital unit, mga outpatient session</td>"
+  ],
+  [
+   "<td>Same as freestanding</td>",
+   "<td>Pareho sa freestanding</td>"
+  ],
+  [
+   "<td>Hospital, inpatient cases</td>",
+   "<td>Hospital, mga inpatient case</td>"
+  ],
+  [
+   "<td>CF5 attached for every discharge from August 1, 2026; complete secondary diagnoses matter more</td>",
+   "<td>Naka-attach ang CF5 para sa bawat discharge mula August 1, 2026; mas mahalaga ang kumpletong secondary diagnoses</td>"
+  ],
+  [
+   "<td>An emergency stage 5 session still counts toward the 156 and is coded per the circular</td>",
+   "<td>Kasama pa rin sa 156 ang emergency stage 5 session at kino-code ayon sa circular</td>"
+  ],
+  [
+   "<p>Where it stands on November 24, 2026: hospitals are still paid by case rates, while their codes run through the grouper in parallel (shadow billing).<sup class=\"nc-cite\"><a href=\"#ref-10\" data-ref=\"10\" aria-label=\"Reference 10\">10</a></sup> For infirmaries and Level 1 to 3 hospitals, CF5 is a mandatory attachment for every patient discharged from August 1, 2026, and claims without a valid CF5 are not accepted.<sup class=\"nc-cite\"><a href=\"#ref-12\" data-ref=\"12\" aria-label=\"Reference 12\">12</a></sup> CF5 and the eSOA together supply the clinical and cost data used to build the group weights.<sup class=\"nc-cite\"><a href=\"#ref-13\" data-ref=\"13\" aria-label=\"Reference 13\">13</a></sup> The outpatient hemodialysis package is still paid per session; treat any change to it as unannounced until PhilHealth issues a circular.</p>",
+   "<p>Kalagayan noong November 24, 2026: case rates pa rin ang bayad sa hospitals, habang sabay na pinapadaan ang codes nila sa grouper (shadow billing).<sup class=\"nc-cite\"><a href=\"#ref-10\" data-ref=\"10\" aria-label=\"Reference 10\">10</a></sup> Para sa infirmaries at Level 1 to 3 hospitals, mandatory attachment ang CF5 para sa bawat pasyenteng na-discharge mula August 1, 2026, at hindi tinatanggap ang claims na walang valid CF5.<sup class=\"nc-cite\"><a href=\"#ref-12\" data-ref=\"12\" aria-label=\"Reference 12\">12</a></sup> Magkasamang nagbibigay ang CF5 at eSOA ng clinical at cost data na ginagamit sa pagbuo ng group weights.<sup class=\"nc-cite\"><a href=\"#ref-13\" data-ref=\"13\" aria-label=\"Reference 13\">13</a></sup> Per session pa rin ang bayad sa outpatient hemodialysis package; ituring na hindi pa announced ang anumang pagbabago rito hangga't walang circular mula sa PhilHealth.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>The helpful website</h3>",
+   "<h3>Ang website na mukhang nakakatulong</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>A coding site suggests N18.6 for dialysis patients.</dd>",
+   "<dd>Iminumungkahi ng coding site ang N18.6 para sa dialysis patients.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>A US ICD-10-CM code.</dd>",
+   "<dd>Isang US ICD-10-CM code.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Use N18.5 from PhilHealth&rsquo;s code set; route any doubt to the coder.</dd>",
+   "<dd>Gamitin ang N18.5 mula sa code set ng PhilHealth; ipasa sa coder ang anumang pag-aalinlangan.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>US codes cause returns here.</dd>",
+   "<dd>Nagdudulot ng returns dito ang US codes.</dd>"
+  ],
+  [
+   "<h3>The PDF that slipped through</h3>",
+   "<h3>Ang PDF na nakalusot</h3>"
+  ],
+  [
+   "<dd>A batch of five claims has PDF statements attached.</dd>",
+   "<dd>May PDF statements na naka-attach sa isang batch ng limang claim.</dd>"
+  ],
+  [
+   "<dd>A billing-system setting or a habit from before eClaims 3.0.</dd>",
+   "<dd>Isang setting ng billing system o nakasanayan bago ang eClaims 3.0.</dd>"
+  ],
+  [
+   "<dd>Hold the batch, regenerate XML from the approved system, and ask the vendor to block PDF attachments.</dd>",
+   "<dd>I-hold ang batch, gumawa ulit ng XML mula sa approved system, at hilingin sa vendor na i-block ang PDF attachments.</dd>"
+  ],
+  [
+   "<dd>PhilHealth returns PDF statements.</dd>",
+   "<dd>Ibinabalik ng PhilHealth ang PDF statements.</dd>"
+  ],
+  [
+   "<h3>The hospital that asks for help</h3>",
+   "<h3>Ang hospital na humihingi ng tulong</h3>"
+  ],
+  [
+   "<dd>A partner hospital asks your clerk to fill in its CF5.</dd>",
+   "<dd>Hinihiling ng partner hospital sa clerk mo na punan ang CF5 nito.</dd>"
+  ],
+  [
+   "<dd>A request outside your facility&rsquo;s authority.</dd>",
+   "<dd>Request na labas sa awtoridad ng facility mo.</dd>"
+  ],
+  [
+   "<dd>Decline politely; each facility completes its own forms from its own documentation. Share verified facts through the liaison.</dd>",
+   "<dd>Magalang na tumanggi; bawat facility ang kumukumpleto ng sariling forms mula sa sariling documentation. Ibahagi ang verified facts sa pamamagitan ng liaison.</dd>"
+  ],
+  [
+   "<dd>Coding another facility&rsquo;s claim can misrepresent its record.</dd>",
+   "<dd>Puwedeng mailarawan nang mali ang record ng ibang facility kapag ikaw ang nag-code ng claim nito.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Keep one approved code list at the desk and remove all others.</li><li>Check that every field traces to one named source.</li><li>Remember: the outpatient hemodialysis (HD) package is unchanged by the CF5 rule.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Magtabi ng isang approved code list sa desk at alisin ang lahat ng iba.</li><li>I-check na bawat field ay matutunton sa isang pinangalanang source.</li><li>Tandaan: hindi binabago ng patakaran sa CF5 ang outpatient hemodialysis (HD) package.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: Two sessions, one agreement, and a PDF</h2>",
+   "<h2>Balik sa case: Dalawang session, isang agreement, at isang PDF</h2>"
+  ],
+  [
+   "<p><strong>Three corrections.</strong> The clinician or coder verifies the CF4 end date against the source record and corrects it if needed. The authorized owner resolves the unsigned agreement form for session 2. Billing produces and validates the eSOA as XML from the approved system. Then compare the corrected packet with the session ledger before release.</p>",
+   "<p><strong>Tatlong correction.</strong> Vine-verify ng clinician o coder ang CF4 end date laban sa source record at itinatama kung kailangan. Nireresolba ng awtorisadong may hawak ang hindi pirmadong agreement form para sa session 2. Ginagawa at vina-validate ng billing ang eSOA bilang XML mula sa approved system. Pagkatapos, ikumpara ang corrected packet sa session ledger bago i-release.</p>"
+  ],
+  [
+   "<p><strong>No backdating.</strong> If the agreement was not signed at the session, it is completed now with today&rsquo;s date and a note explaining the late completion, following your standard operating procedure (SOP). A form signed today and dated last week misrepresents the record.</p>",
+   "<p><strong>Walang backdating.</strong> Kung hindi pinirmahan ang agreement sa session, kukumpletuhin ito ngayon gamit ang petsa ngayon at note na nagpapaliwanag ng late completion, ayon sa standard operating procedure (SOP) mo. Maling paglalarawan sa record ang form na pinirmahan ngayon pero pinetsahan noong nakaraang linggo.</p>"
+  ],
+  [
+   "<p><strong>N18.6.</strong> It belongs to the US ICD-10-CM. In PhilHealth&rsquo;s code set, end-stage kidney disease on dialysis is N18.5. Hold the draft, route the code to the coder, log the error for training, and take the website off the desk&rsquo;s reference list.</p>",
+   "<p><strong>N18.6.</strong> Para ito sa US ICD-10-CM. Sa code set ng PhilHealth, N18.5 ang end-stage kidney disease na naka-dialysis. I-hold ang draft, ipasa ang code sa coder, i-log ang error para sa training, at alisin ang website sa reference list ng desk.</p>"
+  ]
+ ]
+}

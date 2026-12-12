@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj id7ospe idofx5w ihjwqn2 c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jup97ys jx0cflf j15110s jvm5hlc j9mozki jkr1tqe jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj id7ospe idofx5w ihjwqn2 il255kg c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jup97ys jx0cflf j15110s jvm5hlc j9mozki jish0vu jkr1tqe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -2130,7 +2130,35 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
       <div class="hero-copy">
         <div class="hero-tag">Renal Technicians Track &middot; Reuse room &middot; Module 10 of 12</div>
         <h1>Disinfect, Store, Rinse and Hand Off</h1>
-        <p class="hero-sub">Germicide fill and contact time, storage and expiry, rinsing, presence and residual tests, and two-person verification with the nurse.</p>
+        <p data-lang="en" class="hero-sub">Germicide fill and contact time, storage and expiry, rinsing, presence and residual tests, and two-person verification with the nurse.</p><p data-lang="tl" class="hero-sub lang-hidden">Pagpuno ng germicide at contact time, storage at expiry, rinsing, presence at residual tests, at two-person verification kasama ang nurse.</p>
+<!-- RCM-TL-SWITCH --><div class="rcm-tl-switch" role="group" aria-label="Language of this module">
+<button type="button" id="glb-en" class="active" aria-pressed="true">English</button><button type="button" id="glb-tl" aria-pressed="false">Taglish</button>
+</div>
+<style>
+.rcm-tl-switch{display:inline-flex;gap:0;margin:0 0 18px;border:1px solid rgba(31,56,100,.45);border-radius:999px;overflow:hidden}
+.rcm-tl-switch button{font:600 13px/1 'Inter',sans-serif;letter-spacing:.02em;padding:9px 16px;min-height:36px;background:transparent;color:#1f3864;border:0;cursor:pointer}
+.rcm-tl-switch button.active{background:#1f3864;color:#fff}
+.rcm-tl-switch button:focus-visible{outline:3px solid #c2410c;outline-offset:-3px}
+html[data-theme="dark"] .rcm-tl-switch{border-color:rgba(232,234,240,.5)}
+html[data-theme="dark"] .rcm-tl-switch button{color:#e8eaf0}
+html[data-theme="dark"] .rcm-tl-switch button.active{background:#e8eaf0;color:#0f1520}
+@media print{.rcm-tl-switch{display:none}}
+</style>
+<script>
+(function(){
+  var K="rcm-academy-lang";
+  function set(l){
+    document.querySelectorAll("[data-lang]").forEach(function(el){el.classList.toggle("lang-hidden",el.getAttribute("data-lang")!==l);});
+    ["en","tl"].forEach(function(x){var b=document.getElementById("glb-"+x);if(b){b.classList.toggle("active",x===l);b.setAttribute("aria-pressed",x===l?"true":"false");}});
+    document.documentElement.setAttribute("lang",l==="tl"?"fil":"en");
+    try{localStorage.setItem(K,l);}catch(e){}
+  }
+  document.getElementById("glb-en").addEventListener("click",function(){set("en");});
+  document.getElementById("glb-tl").addEventListener("click",function(){set("tl");});
+  var saved=null;try{saved=localStorage.getItem(K);}catch(e){}
+  if(saved==="tl"){set("tl");if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){set("tl");});}
+})();
+</script><!-- /RCM-TL-SWITCH -->
         <div class="hero-meta">
 <span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-11-25T07:48:40+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Nov 25, 2026</time></span>
 <span class="hero-refcount"><strong><span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">2</span></span>
@@ -2187,111 +2215,111 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 <!-- ═══ MAIN CONTENT ════════════════════════════════ -->
 <main class="container">
 <section class="section" id="objectives">
-  <div class="section-tag">Learning objectives</div>
-  <h2>After this module you should be able to</h2>
+  <div data-lang="en" class="section-tag">Learning objectives</div><div data-lang="tl" class="section-tag lang-hidden">Mga layunin sa pag-aaral</div>
+  <h2 data-lang="en">After this module you should be able to</h2><h2 data-lang="tl" class="lang-hidden">Pagkatapos ng module na ito, dapat kaya ninyong</h2>
   <ul class="nc-obj">
-    <li>Explain why germicide must fill every space, stay for a minimum contact time, and be proven present.</li>
-    <li>Calculate the usable window from fill time, minimum contact time and maximum storage time, all taken from the instructions for use (IFU).</li>
-    <li>Store processed dialyzers so they stay identified, capped, filled and separate.</li>
-    <li>Explain why rinsing and a residual test protect the patient, and read the test exactly as its instructions require.</li>
-    <li>Hand off a dialyzer with two-person verification of identity, use number and test results.</li>
+    <li data-lang="en">Explain why germicide must fill every space, stay for a minimum contact time, and be proven present.</li><li data-lang="tl" class="lang-hidden">Ipaliwanag kung bakit dapat punuin ng germicide ang bawat espasyo, manatili sa minimum contact time, at mapatunayang naroon.</li>
+    <li data-lang="en">Calculate the usable window from fill time, minimum contact time and maximum storage time, all taken from the instructions for use (IFU).</li><li data-lang="tl" class="lang-hidden">Kalkulahin ang usable window mula sa fill time, minimum contact time at maximum storage time, na lahat ay mula sa instructions for use (IFU).</li>
+    <li data-lang="en">Store processed dialyzers so they stay identified, capped, filled and separate.</li><li data-lang="tl" class="lang-hidden">I-store ang processed dialyzers para manatiling may identity, may takip, puno at magkakahiwalay.</li>
+    <li data-lang="en">Explain why rinsing and a residual test protect the patient, and read the test exactly as its instructions require.</li><li data-lang="tl" class="lang-hidden">Ipaliwanag kung bakit pinoprotektahan ng rinsing at residual test ang pasyente, at basahin ang test nang eksakto ayon sa instructions nito.</li>
+    <li data-lang="en">Hand off a dialyzer with two-person verification of identity, use number and test results.</li><li data-lang="tl" class="lang-hidden">I-hand off ang dialyzer na may two-person verification ng identity, numero ng paggamit at test results.</li>
   </ul>
   <div class="tc-hours"><span class="nc-chip">Classroom 10 h</span><span class="nc-chip">Skills lab 8 h</span><span class="nc-chip">Supervised placement 48 h</span></div>
-  <div class="tc-keyp"><span class="tc-lab">Pre-test</span>Before you read, <a href="#quiz">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>
+  <div data-lang="en" class="tc-keyp"><span class="tc-lab">Pre-test</span>Before you read, <a href="#quiz">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div><div data-lang="tl" class="tc-keyp lang-hidden"><span class="tc-lab">Pre-test</span>Bago magbasa, <a href="#quiz">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>
 </section>
 
 <section class="section" id="bigpicture">
-  <div class="section-tag">Start here</div>
-  <h2>The big picture, in plain words</h2>
+  <div data-lang="en" class="section-tag">Start here</div><div data-lang="tl" class="section-tag lang-hidden">Magsimula dito</div>
+  <h2 data-lang="en">The big picture, in plain words</h2><h2 data-lang="tl" class="lang-hidden">Ang kabuuang larawan, sa simpleng salita</h2>
 
-<div class="tc-plain"><span class="tc-lab">In plain words</span>Pickling vegetables needs three things: the jar must be full of brine, it must sit long enough to work, and you eat it before it goes bad. And if the brine is too salty to eat, you rinse the vegetables first and taste before serving.</div>
-<p>The picture has a limit. Too much salt on a vegetable only spoils the taste. Germicide left in a dialyzer goes straight into the patient&rsquo;s blood. Germicide that did not reach every corner leaves bacteria alive. So each part of the pickling idea becomes a gate with a proof: full, long enough, not too long, rinsed, and tested before the blood touches it.</p>
-<div class="tc-viz" role="group" aria-label="Key terms for this module"><p class="tc-viz-title">Figure 1 &middot; Key terms for this module</p><div class="tc-cards"><div class="tc-card"><b>Fill</b>Filling the blood and dialysate compartments with germicide so no air pockets remain.</div><div class="tc-card"><b>Contact time</b>The minimum time the germicide must stay in the dialyzer to disinfect it.</div><div class="tc-card"><b>Expiry</b>The latest time the dialyzer may be used after processing, set by the IFU and the program.</div><div class="tc-card"><b>Presence test</b>A check that germicide is present in the filled dialyzer.</div><div class="tc-card"><b>Residual test</b>A check after rinsing that germicide has fallen below the safe threshold.</div><div class="tc-card"><b>Two-person verification</b>Two people independently reading the label against the patient record and confirming the results.</div></div></div>
-<p>The technician owns the fill, the storage and the record. The rinse and the residual test at the chair are done by whoever your program assigns, often the nurse. Either way, the patient is protected only if every gate is proven before the blood pump starts.</p>
+<div data-lang="en" class="tc-plain"><span class="tc-lab">In plain words</span>Pickling vegetables needs three things: the jar must be full of brine, it must sit long enough to work, and you eat it before it goes bad. And if the brine is too salty to eat, you rinse the vegetables first and taste before serving.</div><div data-lang="tl" class="tc-plain lang-hidden"><span class="tc-lab">Sa simpleng salita</span>Tatlo ang kailangan sa pag-aatsara ng gulay: dapat puno ng brine ang garapon, dapat nakababad nang sapat na tagal para umepekto, at kakainin mo ito bago masira. At kung sobrang alat ng brine para kainin, iri-rinse mo muna ang gulay at titikman bago ihain.</div>
+<p data-lang="en">The picture has a limit. Too much salt on a vegetable only spoils the taste. Germicide left in a dialyzer goes straight into the patient&rsquo;s blood. Germicide that did not reach every corner leaves bacteria alive. So each part of the pickling idea becomes a gate with a proof: full, long enough, not too long, rinsed, and tested before the blood touches it.</p><p data-lang="tl" class="lang-hidden">May limitasyon ang paghahambing na ito. Nasisira lang ang lasa ng gulay kapag sobrang alat. Ang germicide na naiwan sa dialyzer ay dumidiretso sa dugo ng pasyente. Ang germicide na hindi umabot sa bawat sulok ay nag-iiwan ng buhay na bacteria. Kaya bawat bahagi ng ideya ng pag-aatsara ay nagiging gate na may patunay: puno, sapat ang tagal, hindi sobrang tagal, na-rinse, at na-test bago dumikit dito ang dugo.</p>
+<div class="tc-viz" role="group" aria-label="Key terms for this module"><p data-lang="en" class="tc-viz-title">Figure 1 &middot; Key terms for this module</p><p data-lang="tl" class="tc-viz-title lang-hidden">Figure 1 &middot; Mahahalagang termino sa module na ito</p><div data-lang="en" class="tc-cards"><div class="tc-card"><b>Fill</b>Filling the blood and dialysate compartments with germicide so no air pockets remain.</div><div class="tc-card"><b>Contact time</b>The minimum time the germicide must stay in the dialyzer to disinfect it.</div><div class="tc-card"><b>Expiry</b>The latest time the dialyzer may be used after processing, set by the IFU and the program.</div><div class="tc-card"><b>Presence test</b>A check that germicide is present in the filled dialyzer.</div><div class="tc-card"><b>Residual test</b>A check after rinsing that germicide has fallen below the safe threshold.</div><div class="tc-card"><b>Two-person verification</b>Two people independently reading the label against the patient record and confirming the results.</div></div><div data-lang="tl" class="tc-cards lang-hidden"><div class="tc-card"><b>Fill</b>Pagpuno ng germicide sa blood at dialysate compartments para walang matirang air pockets.</div><div class="tc-card"><b>Contact time</b>Minimum na oras na dapat manatili ang germicide sa dialyzer para ma-disinfect ito.</div><div class="tc-card"><b>Expiry</b>Pinakahuling oras na puwedeng gamitin ang dialyzer pagkatapos ng processing, na itinakda ng IFU at program.</div><div class="tc-card"><b>Presence test</b>Check na may germicide sa napunong dialyzer.</div><div class="tc-card"><b>Residual test</b>Check pagkatapos ng rinsing na bumaba ang germicide sa mas mababa sa safe threshold.</div><div class="tc-card"><b>Two-person verification</b>Dalawang taong magkahiwalay na nagbabasa ng label laban sa patient record at nagkukumpirma ng results.</div></div></div>
+<p data-lang="en">The technician owns the fill, the storage and the record. The rinse and the residual test at the chair are done by whoever your program assigns, often the nurse. Either way, the patient is protected only if every gate is proven before the blood pump starts.</p><p data-lang="tl" class="lang-hidden">Responsable ang technician sa fill, storage at record. Ginagawa ang rinse at residual test sa chair ng sinumang itinalaga ng program mo, madalas ang nurse. Alinman dito, napoprotektahan lang ang pasyente kung napatunayan ang bawat gate bago magsimula ang blood pump.</p>
 
 </section>
 
 <section class="section" id="case">
-  <div class="section-tag">Opening case &middot; fictional</div>
-  <h2>Case: The strip at the wrong minute</h2>
+  <div data-lang="en" class="section-tag">Opening case &middot; fictional</div><div data-lang="tl" class="section-tag lang-hidden">Opening case &middot; kathang-isip</div>
+  <h2 data-lang="en">Case: The strip at the wrong minute</h2><h2 data-lang="tl" class="lang-hidden">Case: Ang strip sa maling minuto</h2>
   <div class="nc-case">
-<p>At 6:55 on a Tuesday, the nurse, Mr. Joel Ramos, is priming Mrs. Felicidad Navarro&rsquo;s reprocessed dialyzer for her 7:00 start. He finishes the rinse and dips the residual test strip. The strip instructions say to read the color at a fixed number of seconds after dipping. Busy with another alarm, he reads it after about two minutes. It shows a faint color he judges &ldquo;close enough to negative.&rdquo;</p>
-<p>The reprocessing technician, Ms. Mylene Torres, brings the next dialyzer and notices the strip on the tray. The dialyzer label shows it was filled with germicide 30 hours ago; the program&rsquo;s minimum contact time is shorter than that, and its maximum storage time is longer.</p>
+<p data-lang="en">At 6:55 on a Tuesday, the nurse, Mr. Joel Ramos, is priming Mrs. Felicidad Navarro&rsquo;s reprocessed dialyzer for her 7:00 start. He finishes the rinse and dips the residual test strip. The strip instructions say to read the color at a fixed number of seconds after dipping. Busy with another alarm, he reads it after about two minutes. It shows a faint color he judges &ldquo;close enough to negative.&rdquo;</p><p data-lang="tl" class="lang-hidden">Nang 6:55 ng Martes, pini-prime ng nurse na si Mr. Joel Ramos ang reprocessed dialyzer ni Mrs. Felicidad Navarro para sa pagsisimula niya nang 7:00. Tinapos niya ang rinse at isinawsaw ang residual test strip. Sinasabi ng strip instructions na basahin ang kulay sa itinakdang bilang ng segundo pagkatapos isawsaw. Dahil abala sa ibang alarm, binasa niya ito makalipas ang humigit-kumulang dalawang minuto. May mapusyaw itong kulay na itinuring niyang &ldquo;halos negative na.&rdquo;</p>
+<p data-lang="en">The reprocessing technician, Ms. Mylene Torres, brings the next dialyzer and notices the strip on the tray. The dialyzer label shows it was filled with germicide 30 hours ago; the program&rsquo;s minimum contact time is shorter than that, and its maximum storage time is longer.</p><p data-lang="tl" class="lang-hidden">Dinala ng reprocessing technician na si Ms. Mylene Torres ang susunod na dialyzer at napansin ang strip sa tray. Nasa label ng dialyzer na napuno ito ng germicide 30 oras na ang nakalipas; mas maikli rito ang minimum contact time ng program, at mas mahaba ang maximum storage time nito.</p>
   </div>
-  <p><strong>Before reading on, decide:</strong></p>
+  <p data-lang="en"><strong>Before reading on, decide:</strong></p><p data-lang="tl" class="lang-hidden"><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>
   <ul class="tc-q-list">
-    <li>Is this dialyzer proven safe to connect?</li>
-    <li>What should Ms. Torres say, and to whom?</li>
-    <li>What does the storage time on the label tell you?</li>
+    <li data-lang="en">Is this dialyzer proven safe to connect?</li><li data-lang="tl" class="lang-hidden">Napatunayan bang ligtas i-connect ang dialyzer na ito?</li>
+    <li data-lang="en">What should Ms. Torres say, and to whom?</li><li data-lang="tl" class="lang-hidden">Ano ang dapat sabihin ni Ms. Torres, at kanino?</li>
+    <li data-lang="en">What does the storage time on the label tell you?</li><li data-lang="tl" class="lang-hidden">Ano ang sinasabi sa iyo ng storage time sa label?</li>
   </ul>
-  <p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>
+  <p data-lang="en">Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p><p data-lang="tl" class="lang-hidden">Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>
 </section>
 
 <section class="section" id="fill">
-  <div class="section-tag">Lesson &middot; part 1</div>
-  <h2>Fill, contact time and proof of presence</h2>
-<p>Germicide works only where it touches. An air pocket in a header or a partly filled dialysate compartment is a place where bacteria survive. The reprocessor or the manual procedure fills both compartments until no air remains, then caps all four ports.</p>
-<p>Germicides also need time. Each product has a minimum contact time at a stated temperature, printed in its IFU and confirmed in your validated procedure. Before that time has passed, the dialyzer is not yet disinfected, even if it looks ready.</p>
-<p>A presence test on each filled dialyzer, where the program requires it, proves that germicide actually went in at adequate strength. The 1988 outbreak in Module 6 is the reason: stored dialyzers held from 0.9% to 4.2% of a germicide meant to be 2.5%.<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a></sup></p>
-<div class="tc-keyp"><span class="tc-lab">Remember</span>Full, capped, proven present, and left for at least the contact time. Until then, it is not disinfected.</div>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 1</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 1</div>
+  <h2 data-lang="en">Fill, contact time and proof of presence</h2><h2 data-lang="tl" class="lang-hidden">Fill, contact time at patunay ng presence</h2>
+<p data-lang="en">Germicide works only where it touches. An air pocket in a header or a partly filled dialysate compartment is a place where bacteria survive. The reprocessor or the manual procedure fills both compartments until no air remains, then caps all four ports.</p><p data-lang="tl" class="lang-hidden">Gumagana lang ang germicide kung saan ito dumidikit. Ang air pocket sa header o ang bahagyang punong dialysate compartment ay lugar kung saan nabubuhay ang bacteria. Pinupuno ng reprocessor o manual procedure ang parehong compartment hanggang walang hangin, saka tinatakpan ang lahat ng apat na port.</p>
+<p data-lang="en">Germicides also need time. Each product has a minimum contact time at a stated temperature, printed in its IFU and confirmed in your validated procedure. Before that time has passed, the dialyzer is not yet disinfected, even if it looks ready.</p><p data-lang="tl" class="lang-hidden">Kailangan din ng oras ang germicides. Bawat produkto ay may minimum contact time sa tinukoy na temperatura, na nakaprint sa IFU nito at kinumpirma sa validated procedure mo. Bago lumipas ang oras na iyon, hindi pa disinfected ang dialyzer, kahit mukhang handa na.</p>
+<p data-lang="en">A presence test on each filled dialyzer, where the program requires it, proves that germicide actually went in at adequate strength. The 1988 outbreak in Module 6 is the reason: stored dialyzers held from 0.9% to 4.2% of a germicide meant to be 2.5%.<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a></sup></p><p data-lang="tl" class="lang-hidden">Ang presence test sa bawat napunong dialyzer, kung kailangan sa program, ay nagpapatunay na talagang pumasok ang germicide sa sapat na tapang. Ang outbreak noong 1988 sa Module 6 ang dahilan: may 0.9% to 4.2% na germicide sa stored dialyzers na dapat ay 2.5%.<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a></sup></p>
+<div data-lang="en" class="tc-keyp"><span class="tc-lab">Remember</span>Full, capped, proven present, and left for at least the contact time. Until then, it is not disinfected.</div><div data-lang="tl" class="tc-keyp lang-hidden"><span class="tc-lab">Tandaan</span>Puno, may takip, napatunayang may germicide, at iniwan nang hindi bababa sa contact time. Hangga't hindi iyon natatapos, hindi pa ito disinfected.</div>
 </section>
 
 <section class="section" id="window">
-  <div class="section-tag">Lesson &middot; part 2</div>
-  <h2>Contact time, storage and expiry</h2>
-<figure class="tc-fig"><picture><img class="nc-fig-img" src="../images/dialyzer-reprocessing-technician-10-fill-contact-storage-expiry.webp" alt="A horizontal timeline from germicide fill through minimum contact time, a usable window, and an expiry point, with the dialyzer blocked from use before contact time and after expiry." width="1672" height="941" loading="lazy" decoding="async"></picture><figcaption><b>Figure 2.</b> The usable window opens after the minimum contact time and closes at expiry. Both times come from the instructions for use.</figcaption></figure>
-<p>Each processed dialyzer has a usable window. It opens when the minimum contact time has passed and closes at the maximum storage time. Both come from the germicide IFU, the dialyzer IFU and the program. Outside the window, the dialyzer is reprocessed or discarded as the procedure directs.</p>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 2</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 2</div>
+  <h2 data-lang="en">Contact time, storage and expiry</h2><h2 data-lang="tl" class="lang-hidden">Contact time, storage at expiry</h2>
+<figure class="tc-fig"><picture><img class="nc-fig-img" src="../images/dialyzer-reprocessing-technician-10-fill-contact-storage-expiry.webp" alt="A horizontal timeline from germicide fill through minimum contact time, a usable window, and an expiry point, with the dialyzer blocked from use before contact time and after expiry." width="1672" height="941" loading="lazy" decoding="async"></picture><figcaption data-lang="en"><b>Figure 2.</b> The usable window opens after the minimum contact time and closes at expiry. Both times come from the instructions for use.</figcaption><figcaption data-lang="tl" class="lang-hidden"><b>Figure 2.</b> Nagbubukas ang usable window pagkatapos ng minimum contact time at nagsasara sa expiry. Parehong oras ay mula sa instructions for use.</figcaption></figure>
+<p data-lang="en">Each processed dialyzer has a usable window. It opens when the minimum contact time has passed and closes at the maximum storage time. Both come from the germicide IFU, the dialyzer IFU and the program. Outside the window, the dialyzer is reprocessed or discarded as the procedure directs.</p><p data-lang="tl" class="lang-hidden">Bawat processed dialyzer ay may usable window. Nagbubukas ito kapag lumipas na ang minimum contact time at nagsasara sa maximum storage time. Parehong mula sa germicide IFU, dialyzer IFU at program. Sa labas ng window, ire-reprocess o idi-discard ang dialyzer ayon sa procedure.</p>
 <div class="tc-formula">Earliest use = fill time + minimum contact time &nbsp;&middot;&nbsp; Expiry = fill time + maximum storage time &nbsp;&middot;&nbsp; Example for training only, with made-up IFU values: filled Monday 14:00, contact 11 h, storage 30 days &rarr; earliest use Tuesday 01:00; expiry 30 days after Monday 14:00.</div>
-<p>Record the fill time on the label and in the log, to the minute. A dialyzer whose fill time is missing has no window, and is held.</p>
+<p data-lang="en">Record the fill time on the label and in the log, to the minute. A dialyzer whose fill time is missing has no window, and is held.</p><p data-lang="tl" class="lang-hidden">I-record ang fill time sa label at sa log, eksakto hanggang minuto. Walang window ang dialyzer na nawawala ang fill time, at iho-hold ito.</p>
 <div class="tc-stop"><span class="tc-lab">Stop and report</span>A dialyzer used before its contact time or after its expiry is outside the proven window. Do not release it.</div>
 </section>
 
 <section class="section" id="storage">
-  <div class="section-tag">Lesson &middot; part 3</div>
-  <h2>Storage that keeps it proven</h2>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 3</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 3</div>
+  <h2 data-lang="en">Storage that keeps it proven</h2><h2 data-lang="tl" class="lang-hidden">Storage na nagpapanatili ng patunay</h2>
 <div class="table-wrap"><table>
-<thead><tr><th>Storage rule</th><th>Why</th></tr></thead>
+<thead><tr><th data-lang="en">Storage rule</th><th data-lang="tl" class="lang-hidden">Patakaran sa storage</th><th data-lang="en">Why</th><th data-lang="tl" class="lang-hidden">Bakit</th></tr></thead>
 <tbody>
-<tr><td>Individual labeled position for each patient</td><td>Picks by label, not by location; Malaysian standards require individually labeled storage<sup class="nc-cite"><a href="#ref-2" data-ref="2" aria-label="Reference 2">2</a></sup></td></tr>
-<tr><td>Ports capped; dialyzer upright or as the procedure sets</td><td>Germicide stays in; contaminants stay out</td></tr>
-<tr><td>Within the temperature range the IFU sets, away from sunlight and heat</td><td>Some germicides break down with heat and light</td></tr>
-<tr><td>Separate from used dialyzers and from any dedicated hepatitis program&rsquo;s dialyzers</td><td>Clean and dirty never mix (Module 4)</td></tr>
-<tr><td>Daily check for leaks, missing caps, and expiry</td><td>A leaking dialyzer has lost its germicide and its proof</td></tr>
+<tr><td data-lang="en">Individual labeled position for each patient</td><td data-lang="tl" class="lang-hidden">Indibidwal na labeled position para sa bawat pasyente</td><td data-lang="en">Picks by label, not by location; Malaysian standards require individually labeled storage<sup class="nc-cite"><a href="#ref-2" data-ref="2" aria-label="Reference 2">2</a></sup></td><td data-lang="tl" class="lang-hidden">Pumipili ayon sa label, hindi sa lokasyon; kailangan ng Malaysian standards ang individually labeled storage<sup class="nc-cite"><a href="#ref-2" data-ref="2" aria-label="Reference 2">2</a></sup></td></tr>
+<tr><td data-lang="en">Ports capped; dialyzer upright or as the procedure sets</td><td data-lang="tl" class="lang-hidden">May takip ang ports; nakatayo ang dialyzer o ayon sa procedure</td><td data-lang="en">Germicide stays in; contaminants stay out</td><td data-lang="tl" class="lang-hidden">Nananatili sa loob ang germicide; nananatili sa labas ang contaminants</td></tr>
+<tr><td data-lang="en">Within the temperature range the IFU sets, away from sunlight and heat</td><td data-lang="tl" class="lang-hidden">Pasok sa temperature range ng IFU, malayo sa sikat ng araw at init</td><td data-lang="en">Some germicides break down with heat and light</td><td data-lang="tl" class="lang-hidden">Nasisisira ang ilang germicide sa init at liwanag</td></tr>
+<tr><td data-lang="en">Separate from used dialyzers and from any dedicated hepatitis program&rsquo;s dialyzers</td><td data-lang="tl" class="lang-hidden">Hiwalay sa gamit nang dialyzers at sa dialyzers ng anumang dedicated hepatitis program</td><td data-lang="en">Clean and dirty never mix (Module 4)</td><td data-lang="tl" class="lang-hidden">Hindi kailanman nagsasama ang malinis at marumi (Module 4)</td></tr>
+<tr><td data-lang="en">Daily check for leaks, missing caps, and expiry</td><td data-lang="tl" class="lang-hidden">Araw-araw na check para sa tagas, nawawalang caps, at expiry</td><td data-lang="en">A leaking dialyzer has lost its germicide and its proof</td><td data-lang="tl" class="lang-hidden">Nawala na ang germicide at patunay ng dialyzer na tumatagas</td></tr>
 </tbody></table></div>
 </section>
 
 <section class="section" id="rinse">
-  <div class="section-tag">Lesson &middot; part 4</div>
-  <h2>Rinse and residual test</h2>
-<p>Before the dialyzer meets blood, the germicide is rinsed out with the volume and method the procedure sets, usually during priming of the circuit. Then a residual test confirms that germicide has fallen below the safe threshold printed on the test kit and in the procedure. Germicide entering a patient&rsquo;s bloodstream is a chemical injury that the rinse and the residual test exist to prevent.</p>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 4</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 4</div>
+  <h2 data-lang="en">Rinse and residual test</h2><h2 data-lang="tl" class="lang-hidden">Rinse at residual test</h2>
+<p data-lang="en">Before the dialyzer meets blood, the germicide is rinsed out with the volume and method the procedure sets, usually during priming of the circuit. Then a residual test confirms that germicide has fallen below the safe threshold printed on the test kit and in the procedure. Germicide entering a patient&rsquo;s bloodstream is a chemical injury that the rinse and the residual test exist to prevent.</p><p data-lang="tl" class="lang-hidden">Bago dumikit ang dialyzer sa dugo, niri-rinse palabas ang germicide gamit ang volume at method na itinakda ng procedure, karaniwan habang pini-prime ang circuit. Pagkatapos, kinukumpirma ng residual test na bumaba ang germicide sa mas mababa sa safe threshold na nakaprint sa test kit at nasa procedure. Ang germicide na pumapasok sa bloodstream ng pasyente ay chemical injury na nilalayong pigilan ng rinse at residual test.</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Common error</th><th>Why it matters</th></tr></thead>
+<thead><tr><th data-lang="en">Common error</th><th data-lang="tl" class="lang-hidden">Karaniwang pagkakamali</th><th data-lang="en">Why it matters</th><th data-lang="tl" class="lang-hidden">Bakit ito mahalaga</th></tr></thead>
 <tbody>
-<tr><td>Reading the strip later or earlier than its instructions say</td><td>Colors keep changing; the result no longer means anything</td></tr>
-<tr><td>Using a strip for a different germicide</td><td>Each germicide needs its own test</td></tr>
-<tr><td>Using expired strips or strips stored open</td><td>They may not change color</td></tr>
-<tr><td>Testing at the wrong port or before the rinse is complete</td><td>The sample does not represent what reaches the blood</td></tr>
-<tr><td>Judging a faint color as &ldquo;close enough&rdquo;</td><td>A doubtful result is a failed result: rinse again as the procedure allows and retest</td></tr>
+<tr><td data-lang="en">Reading the strip later or earlier than its instructions say</td><td data-lang="tl" class="lang-hidden">Pagbabasa ng strip nang mas huli o mas maaga kaysa sa instructions nito</td><td data-lang="en">Colors keep changing; the result no longer means anything</td><td data-lang="tl" class="lang-hidden">Patuloy na nagbabago ang kulay; wala nang saysay ang result</td></tr>
+<tr><td data-lang="en">Using a strip for a different germicide</td><td data-lang="tl" class="lang-hidden">Paggamit ng strip para sa ibang germicide</td><td data-lang="en">Each germicide needs its own test</td><td data-lang="tl" class="lang-hidden">Kailangan ng bawat germicide ang sarili nitong test</td></tr>
+<tr><td data-lang="en">Using expired strips or strips stored open</td><td data-lang="tl" class="lang-hidden">Paggamit ng expired strips o strips na naka-store nang bukas</td><td data-lang="en">They may not change color</td><td data-lang="tl" class="lang-hidden">Posibleng hindi magbago ang kulay ng mga ito</td></tr>
+<tr><td data-lang="en">Testing at the wrong port or before the rinse is complete</td><td data-lang="tl" class="lang-hidden">Pag-test sa maling port o bago makumpleto ang rinse</td><td data-lang="en">The sample does not represent what reaches the blood</td><td data-lang="tl" class="lang-hidden">Hindi kinakatawan ng sample ang nakakarating sa dugo</td></tr>
+<tr><td data-lang="en">Judging a faint color as &ldquo;close enough&rdquo;</td><td data-lang="tl" class="lang-hidden">Pagturing sa mapusyaw na kulay na &ldquo;puwede na&rdquo;</td><td data-lang="en">A doubtful result is a failed result: rinse again as the procedure allows and retest</td><td data-lang="tl" class="lang-hidden">Ang result na may pagdududa ay failed result: mag-rinse ulit ayon sa pinapayagan ng procedure at mag-retest</td></tr>
 </tbody></table></div>
-<div class="tc-keyp"><span class="tc-lab">Remember</span>Read the residual test at the time its instructions set. A doubtful color is not a negative.</div>
+<div data-lang="en" class="tc-keyp"><span class="tc-lab">Remember</span>Read the residual test at the time its instructions set. A doubtful color is not a negative.</div><div data-lang="tl" class="tc-keyp lang-hidden"><span class="tc-lab">Tandaan</span>Basahin ang residual test sa oras na itinakda ng instructions nito. Ang kulay na may pagdududa ay hindi negative.</div>
 </section>
 
 <section class="section" id="handoff">
-  <div class="section-tag">Lesson &middot; part 5</div>
-  <h2>Two-person verification at the chair</h2>
-<figure class="tc-fig"><picture><img class="nc-fig-img" src="../images/dialyzer-reprocessing-technician-10-two-person-handoff.webp" alt="A nurse and a technician at a dialysis chair, each reading the dialyzer label aloud against the patient’s wristband and treatment record, with a residual test strip and a timer in view." width="1672" height="941" loading="lazy" decoding="async"></picture><figcaption><b>Figure 3.</b> Two people, two identifiers, one dialyzer. The residual test is read at the time the strip requires.</figcaption></figure>
-<div class="tc-viz" role="group" aria-label="Two-person verification"><p class="tc-viz-title">Figure 4 &middot; Two-person verification</p><ol class="tc-flow"><li><b>Identity</b>Both read the label aloud: full name and second identifier, matched to the patient&rsquo;s record and wristband or verbal confirmation.</li><li><b>History</b>Use number within the limit; processing date within the window.</li><li><b>Results</b>Volume, integrity and presence results recorded as passed.</li><li><b>Residual</b>Rinse complete; residual test read at the correct time and below threshold.</li><li><b>Sign</b>Both sign or initial the treatment record.</li></ol></div>
-<p>Two people catch errors that one person, rushed and sure, will miss. Each must check independently; a second person who only watches the first is not a second check.</p>
-<div class="tc-keyp"><span class="tc-lab">Remember</span>If either person is unsure, the dialyzer does not connect. A new dialyzer is always an option.</div>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 5</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 5</div>
+  <h2 data-lang="en">Two-person verification at the chair</h2><h2 data-lang="tl" class="lang-hidden">Two-person verification sa chair</h2>
+<figure class="tc-fig"><picture><img class="nc-fig-img" src="../images/dialyzer-reprocessing-technician-10-two-person-handoff.webp" alt="A nurse and a technician at a dialysis chair, each reading the dialyzer label aloud against the patient’s wristband and treatment record, with a residual test strip and a timer in view." width="1672" height="941" loading="lazy" decoding="async"></picture><figcaption data-lang="en"><b>Figure 3.</b> Two people, two identifiers, one dialyzer. The residual test is read at the time the strip requires.</figcaption><figcaption data-lang="tl" class="lang-hidden"><b>Figure 3.</b> Dalawang tao, dalawang identifier, isang dialyzer. Binabasa ang residual test sa oras na kailangan ng strip.</figcaption></figure>
+<div class="tc-viz" role="group" aria-label="Two-person verification"><p data-lang="en" class="tc-viz-title">Figure 4 &middot; Two-person verification</p><p data-lang="tl" class="tc-viz-title lang-hidden">Figure 4 &middot; Pag-verify ng dalawang tao</p><ol class="tc-flow"><li data-lang="en"><b>Identity</b>Both read the label aloud: full name and second identifier, matched to the patient&rsquo;s record and wristband or verbal confirmation.</li><li data-lang="tl" class="lang-hidden"><b>Identity</b>Parehong binabasa nang malakas ang label: buong pangalan at ikalawang identifier, na itinugma sa record ng pasyente at wristband o verbal confirmation.</li><li data-lang="en"><b>History</b>Use number within the limit; processing date within the window.</li><li data-lang="tl" class="lang-hidden"><b>History</b>Pasok sa limit ang numero ng paggamit; pasok sa window ang processing date.</li><li data-lang="en"><b>Results</b>Volume, integrity and presence results recorded as passed.</li><li data-lang="tl" class="lang-hidden"><b>Results</b>Naka-record na passed ang volume, integrity at presence results.</li><li data-lang="en"><b>Residual</b>Rinse complete; residual test read at the correct time and below threshold.</li><li data-lang="tl" class="lang-hidden"><b>Residual</b>Kumpleto ang rinse; nabasa ang residual test sa tamang oras at mas mababa sa threshold.</li><li data-lang="en"><b>Sign</b>Both sign or initial the treatment record.</li><li data-lang="tl" class="lang-hidden"><b>Pirma</b>Parehong pipirma o maglalagay ng initials sa treatment record.</li></ol></div>
+<p data-lang="en">Two people catch errors that one person, rushed and sure, will miss. Each must check independently; a second person who only watches the first is not a second check.</p><p data-lang="tl" class="lang-hidden">Nahuhuli ng dalawang tao ang errors na hindi mapapansin ng isang taong nagmamadali at sigurado sa sarili. Dapat magkahiwalay na mag-check ang bawat isa; ang ikalawang taong nanonood lang sa una ay hindi ikalawang check.</p>
+<div data-lang="en" class="tc-keyp"><span class="tc-lab">Remember</span>If either person is unsure, the dialyzer does not connect. A new dialyzer is always an option.</div><div data-lang="tl" class="tc-keyp lang-hidden"><span class="tc-lab">Tandaan</span>Kung hindi sigurado ang alinman sa dalawa, hindi iko-connect ang dialyzer. Laging opsyon ang bagong dialyzer.</div>
 </section>
 
 <section class="section" id="debrief">
-  <div class="section-tag">Case review</div>
-  <h2>Back to the case: The strip at the wrong minute</h2>
+  <div data-lang="en" class="section-tag">Case review</div><div data-lang="tl" class="section-tag lang-hidden">Pagbabalik-tanaw sa case</div>
+  <h2 data-lang="en">Back to the case: The strip at the wrong minute</h2><h2 data-lang="tl" class="lang-hidden">Balik sa case: Ang strip sa maling minuto</h2>
 
-<p><strong>Is the dialyzer proven safe?</strong> No. The residual strip was read at about two minutes instead of the time its instructions set, so the color means nothing, and a faint color is a doubtful result in any case. The fill time is inside the window: the contact time has passed and storage has not expired. That gate is proven. The residual gate is not.</p>
-<p><strong>What should Ms. Torres say?</strong> Politely and directly, to Mr. Ramos before connection: &ldquo;The strip was read late. Can we rinse again as the procedure allows and retest at the right time?&rdquo; If he disagrees, the charge nurse decides; the dialyzer is not connected while the result is doubtful. Speaking up across roles is part of the job (Module 1).</p>
-<p><strong>What does the storage time tell you?</strong> Thirty hours is after the minimum contact time and before the maximum storage, so the germicide has had time to work and the dialyzer is within its window. Had it been filled only two hours earlier, it would not yet be disinfected.</p>
+<p data-lang="en"><strong>Is the dialyzer proven safe?</strong> No. The residual strip was read at about two minutes instead of the time its instructions set, so the color means nothing, and a faint color is a doubtful result in any case. The fill time is inside the window: the contact time has passed and storage has not expired. That gate is proven. The residual gate is not.</p><p data-lang="tl" class="lang-hidden"><strong>Napatunayan bang ligtas ang dialyzer?</strong> Hindi. Binasa ang residual strip makalipas ang humigit-kumulang dalawang minuto sa halip na sa oras na itinakda ng instructions nito, kaya walang saysay ang kulay, at may pagdududa pa rin sa result kapag mapusyaw ang kulay. Pasok sa window ang fill time: lumipas na ang contact time at hindi pa expired ang storage. Napatunayan ang gate na iyon. Ang residual gate ay hindi.</p>
+<p data-lang="en"><strong>What should Ms. Torres say?</strong> Politely and directly, to Mr. Ramos before connection: &ldquo;The strip was read late. Can we rinse again as the procedure allows and retest at the right time?&rdquo; If he disagrees, the charge nurse decides; the dialyzer is not connected while the result is doubtful. Speaking up across roles is part of the job (Module 1).</p><p data-lang="tl" class="lang-hidden"><strong>Ano ang dapat sabihin ni Ms. Torres?</strong> Magalang at diretso, kay Mr. Ramos bago ang connection: &ldquo;Huli po nabasa ang strip. Puwede po ba tayong mag-rinse ulit ayon sa pinapayagan ng procedure at mag-retest sa tamang oras?&rdquo; Kung hindi siya sang-ayon, ang charge nurse ang magpapasya; hindi iko-connect ang dialyzer habang may pagdududa sa result. Bahagi ng trabaho ang pagsasalita kahit magkaiba ang role (Module 1).</p>
+<p data-lang="en"><strong>What does the storage time tell you?</strong> Thirty hours is after the minimum contact time and before the maximum storage, so the germicide has had time to work and the dialyzer is within its window. Had it been filled only two hours earlier, it would not yet be disinfected.</p><p data-lang="tl" class="lang-hidden"><strong>Ano ang sinasabi sa iyo ng storage time?</strong> Lampas sa minimum contact time at bago ang maximum storage ang tatlumpung oras, kaya nagkaroon ng oras ang germicide para gumana at pasok sa window ang dialyzer. Kung dalawang oras pa lang bago nito pinuno ang dialyzer, hindi pa ito disinfected.</p>
 
 </section>
 
@@ -2753,8 +2781,8 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
 <script src="../assets/academy-focus.4f50dc9bd3.js" defer></script>
 <script src="../assets/academy-search.5356720758.js" defer></script>
-<script src="../assets/academy-listen.8e73f0c473.js" defer></script>
 <script src="/assets/academy-progress.8e188dcd8f.js" defer></script>
 <script src="/assets/academy-curriculum.5dbb36066c.js" defer></script>
+<script src="../assets/academy-listen.78aed93a14.js" defer></script>
 </body>
 </html>

@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj id7ospe idofx5w ihjwqn2 c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jup97ys jx0cflf j15110s jvm5hlc j9mozki jkr1tqe jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj id7ospe idofx5w ihjwqn2 il255kg c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jup97ys jx0cflf j15110s jvm5hlc j9mozki jish0vu jkr1tqe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -2127,7 +2127,35 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
       <div class="hero-copy">
         <div class="hero-tag">Administrative Staff Track &middot; Module 4 of 14</div>
         <h1>Session Evidence, Utilization, and the Yearly Count</h1>
-        <p class="hero-sub">Proving a session happened, the one-row-per-encounter ledger, emergency sessions, shortened sessions, and the year boundary.</p>
+        <p data-lang="en" class="hero-sub">Proving a session happened, the one-row-per-encounter ledger, emergency sessions, shortened sessions, and the year boundary.</p><p data-lang="tl" class="hero-sub lang-hidden">Pagpapatunay na naganap ang session, ang ledger na isang row bawat encounter, emergency sessions, shortened sessions, at ang paglipat ng taon.</p>
+<!-- RCM-TL-SWITCH --><div class="rcm-tl-switch" role="group" aria-label="Language of this module">
+<button type="button" id="glb-en" class="active" aria-pressed="true">English</button><button type="button" id="glb-tl" aria-pressed="false">Taglish</button>
+</div>
+<style>
+.rcm-tl-switch{display:inline-flex;gap:0;margin:0 0 18px;border:1px solid rgba(31,56,100,.45);border-radius:999px;overflow:hidden}
+.rcm-tl-switch button{font:600 13px/1 'Inter',sans-serif;letter-spacing:.02em;padding:9px 16px;min-height:36px;background:transparent;color:#1f3864;border:0;cursor:pointer}
+.rcm-tl-switch button.active{background:#1f3864;color:#fff}
+.rcm-tl-switch button:focus-visible{outline:3px solid #c2410c;outline-offset:-3px}
+html[data-theme="dark"] .rcm-tl-switch{border-color:rgba(232,234,240,.5)}
+html[data-theme="dark"] .rcm-tl-switch button{color:#e8eaf0}
+html[data-theme="dark"] .rcm-tl-switch button.active{background:#e8eaf0;color:#0f1520}
+@media print{.rcm-tl-switch{display:none}}
+</style>
+<script>
+(function(){
+  var K="rcm-academy-lang";
+  function set(l){
+    document.querySelectorAll("[data-lang]").forEach(function(el){el.classList.toggle("lang-hidden",el.getAttribute("data-lang")!==l);});
+    ["en","tl"].forEach(function(x){var b=document.getElementById("glb-"+x);if(b){b.classList.toggle("active",x===l);b.setAttribute("aria-pressed",x===l?"true":"false");}});
+    document.documentElement.setAttribute("lang",l==="tl"?"fil":"en");
+    try{localStorage.setItem(K,l);}catch(e){}
+  }
+  document.getElementById("glb-en").addEventListener("click",function(){set("en");});
+  document.getElementById("glb-tl").addEventListener("click",function(){set("tl");});
+  var saved=null;try{saved=localStorage.getItem(K);}catch(e){}
+  if(saved==="tl"){set("tl");if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){set("tl");});}
+})();
+</script><!-- /RCM-TL-SWITCH -->
         <div class="hero-meta">
 <span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-11-24T16:05:32+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Nov 24, 2026</time></span>
 <span class="hero-refcount"><strong><span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">2</span></span>
@@ -2184,131 +2212,131 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 <!-- ═══ MAIN CONTENT ════════════════════════════════ -->
 <main class="container">
 <section class="section" id="objectives">
-  <div class="section-tag">Learning objectives</div>
-  <h2>After this module you should be able to</h2>
+  <div data-lang="en" class="section-tag">Learning objectives</div><div data-lang="tl" class="section-tag lang-hidden">Mga layunin sa pag-aaral</div>
+  <h2 data-lang="en">After this module you should be able to</h2><h2 data-lang="tl" class="lang-hidden">Pagkatapos ng module na ito, dapat kaya ninyong</h2>
   <ul class="nc-obj">
-    <li>Explain why a completed, attested treatment record, not a schedule, proves that a session happened.</li>
-    <li>Build one ledger row per encounter with its source, status, utilization number, and disposition.</li>
-    <li>Count emergency hemodialysis in chronic kidney disease stage 5 toward the 156, with the codes the circular specifies.</li>
-    <li>Route shortened, unattested, duplicate, over-cap, and year-boundary entries to their owners.</li>
-    <li>Project when a patient will reach the allocation and start the funding conversation early.</li>
+    <li data-lang="en">Explain why a completed, attested treatment record, not a schedule, proves that a session happened.</li><li data-lang="tl" class="lang-hidden">Ipaliwanag kung bakit ang kumpleto at attested na treatment record, hindi ang schedule, ang nagpapatunay na naganap ang session.</li>
+    <li data-lang="en">Build one ledger row per encounter with its source, status, utilization number, and disposition.</li><li data-lang="tl" class="lang-hidden">Gumawa ng isang ledger row bawat encounter kasama ang source, status, utilization number, at disposition nito.</li>
+    <li data-lang="en">Count emergency hemodialysis in chronic kidney disease stage 5 toward the 156, with the codes the circular specifies.</li><li data-lang="tl" class="lang-hidden">Isama ang emergency hemodialysis sa chronic kidney disease stage 5 sa bilang na 156, gamit ang codes na tinukoy ng circular.</li>
+    <li data-lang="en">Route shortened, unattested, duplicate, over-cap, and year-boundary entries to their owners.</li><li data-lang="tl" class="lang-hidden">Ipasa sa may hawak ang shortened, unattested, duplicate, over-cap, at year-boundary entries.</li>
+    <li data-lang="en">Project when a patient will reach the allocation and start the funding conversation early.</li><li data-lang="tl" class="lang-hidden">I-project kung kailan aabot ang pasyente sa allocation at simulan nang maaga ang pag-uusap tungkol sa funding.</li>
   </ul>
   <div class="tc-hours"></div>
-  <div class="tc-keyp"><span class="tc-lab">Pre-test</span>Before you read, <a href="#quiz">answer the 8 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>
+  <div data-lang="en" class="tc-keyp"><span class="tc-lab">Pre-test</span>Before you read, <a href="#quiz">answer the 8 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div><div data-lang="tl" class="tc-keyp lang-hidden"><span class="tc-lab">Pre-test</span>Bago magbasa, <a href="#quiz">sagutin ang 8 self-assessment questions</a> at tandaan ang score mo. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang diperensya ang natutuhan mo; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>
 </section>
 
 <section class="section" id="bigpicture">
-  <div class="section-tag">Start here</div>
-  <h2>The big picture, in plain words</h2>
+  <div data-lang="en" class="section-tag">Start here</div><div data-lang="tl" class="section-tag lang-hidden">Magsimula dito</div>
+  <h2 data-lang="en">The big picture, in plain words</h2><h2 data-lang="tl" class="lang-hidden">Ang kabuuang larawan, sa simpleng salita</h2>
 
-<div class="tc-plain"><span class="tc-lab">In plain words</span>A schedule is a promise; a signed treatment record is a receipt. The schedule says a patient was expected at 6 AM on Monday. Only the nurse&rsquo;s record says the patient came, was connected, and finished.</div>
-<p>The picture has a limit. A receipt shows a purchase was complete; a dialysis session can be partly done. Sessions are sometimes stopped early because of low blood pressure, cramps, a clotted circuit, or an access problem. A treatment shortened by ten minutes or more is associated with worse outcomes in a large US network, which is one reason the nurse records exactly what was delivered.<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a></sup> Claims staff never infer what was rendered from a machine log or a booking. They ask nursing.</p>
-<figure class="tc-fig"><picture><source srcset="../images/resp/philhealth-claims-04-did-the-session-happen-800.webp 800w, ../images/philhealth-claims-04-did-the-session-happen.webp 1792w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp"><img class="nc-fig-img" src="../images/philhealth-claims-04-did-the-session-happen.png" alt="An open ledger with six rows: completed and signed counts; emergency dialysis in stage 5 kidney failure counts; an unsigned agreement counts but the claim is held; a shortened session goes to nursing; scheduled-only and cancelled sessions do not count." width="1792" height="1024" loading="lazy" decoding="async"></picture><figcaption><b>Figure 1.</b> Did the session happen? Count sessions from the nurse&rsquo;s signed record, not the schedule.</figcaption></figure>
-<div class="tc-viz" role="group" aria-label="Key terms for this module"><p class="tc-viz-title">Figure 2 &middot; Key terms for this module</p><div class="tc-cards"><div class="tc-card"><b>Attested</b>Signed by the nurse or clinician who delivered the treatment.</div><div class="tc-card"><b>Encounter</b>One patient, one date, one service.</div><div class="tc-card"><b>Ledger</b>One row per encounter, linked to its source record.</div><div class="tc-card"><b>Utilization number</b>Where this session falls in the patient&rsquo;s 156 for the year.</div><div class="tc-card"><b>Over cap</b>A session beyond the year&rsquo;s allocation.</div><div class="tc-card"><b>Year boundary</b>Sessions near January 1, which start a new count.</div></div></div>
+<div data-lang="en" class="tc-plain"><span class="tc-lab">In plain words</span>A schedule is a promise; a signed treatment record is a receipt. The schedule says a patient was expected at 6 AM on Monday. Only the nurse&rsquo;s record says the patient came, was connected, and finished.</div><div data-lang="tl" class="tc-plain lang-hidden"><span class="tc-lab">Sa simpleng salita</span>Ang schedule ay pangako; ang pirmadong treatment record ay resibo. Sinasabi ng schedule na inaasahan ang pasyente sa 6 AM sa Lunes. Record lang ng nurse ang nagsasabing dumating ang pasyente, na-connect, at natapos.</div>
+<p data-lang="en">The picture has a limit. A receipt shows a purchase was complete; a dialysis session can be partly done. Sessions are sometimes stopped early because of low blood pressure, cramps, a clotted circuit, or an access problem. A treatment shortened by ten minutes or more is associated with worse outcomes in a large US network, which is one reason the nurse records exactly what was delivered.<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a></sup> Claims staff never infer what was rendered from a machine log or a booking. They ask nursing.</p><p data-lang="tl" class="lang-hidden">May limitasyon ang paghahambing. Ipinapakita ng resibo na kumpleto ang pagbili; puwedeng bahagya lang natapos ang dialysis session. Minsan maagang itinitigil ang sessions dahil sa low blood pressure, cramps, namuong dugo sa circuit, o access problem. Ang treatment na napaikli nang sampung minuto o higit pa ay kaugnay ng mas masamang outcomes sa isang malaking US network, na isang dahilan kung bakit eksaktong itinatala ng nurse ang naibigay.<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a></sup> Hindi kailanman ipinagpapalagay ng claims staff ang naibigay batay sa machine log o booking. Nagtatanong sila sa nursing.</p>
+<figure class="tc-fig"><picture><source srcset="../images/resp/philhealth-claims-04-did-the-session-happen-800.webp 800w, ../images/philhealth-claims-04-did-the-session-happen.webp 1792w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp"><img class="nc-fig-img" src="../images/philhealth-claims-04-did-the-session-happen.png" alt="An open ledger with six rows: completed and signed counts; emergency dialysis in stage 5 kidney failure counts; an unsigned agreement counts but the claim is held; a shortened session goes to nursing; scheduled-only and cancelled sessions do not count." width="1792" height="1024" loading="lazy" decoding="async"></picture><figcaption data-lang="en"><b>Figure 1.</b> Did the session happen? Count sessions from the nurse&rsquo;s signed record, not the schedule.</figcaption><figcaption data-lang="tl" class="lang-hidden"><b>Figure 1.</b> Naganap ba ang session? Bilangin ang sessions mula sa pirmadong record ng nurse, hindi sa schedule.</figcaption></figure>
+<div class="tc-viz" role="group" aria-label="Key terms for this module"><p data-lang="en" class="tc-viz-title">Figure 2 &middot; Key terms for this module</p><p data-lang="tl" class="tc-viz-title lang-hidden">Figure 2 &middot; Mahahalagang termino sa module na ito</p><div data-lang="en" class="tc-cards"><div class="tc-card"><b>Attested</b>Signed by the nurse or clinician who delivered the treatment.</div><div class="tc-card"><b>Encounter</b>One patient, one date, one service.</div><div class="tc-card"><b>Ledger</b>One row per encounter, linked to its source record.</div><div class="tc-card"><b>Utilization number</b>Where this session falls in the patient&rsquo;s 156 for the year.</div><div class="tc-card"><b>Over cap</b>A session beyond the year&rsquo;s allocation.</div><div class="tc-card"><b>Year boundary</b>Sessions near January 1, which start a new count.</div></div><div data-lang="tl" class="tc-cards lang-hidden"><div class="tc-card"><b>Attested</b>Pinirmahan ng nurse o clinician na nagbigay ng treatment.</div><div class="tc-card"><b>Encounter</b>Isang pasyente, isang petsa, isang service.</div><div class="tc-card"><b>Ledger</b>Isang row bawat encounter, naka-link sa source record nito.</div><div class="tc-card"><b>Utilization number</b>Kung pang-ilan ang session na ito sa 156 ng pasyente para sa taon.</div><div class="tc-card"><b>Over cap</b>Session na lampas sa allocation ng taon.</div><div class="tc-card"><b>Year boundary</b>Sessions na malapit sa January 1, na simula ng bagong bilang.</div></div></div>
 
 </section>
 
 <section class="section" id="case">
-  <div class="section-tag">Opening case &middot; fictional</div>
-  <h2>Case: Four rows near the cap</h2>
+  <div data-lang="en" class="section-tag">Opening case &middot; fictional</div><div data-lang="tl" class="section-tag lang-hidden">Opening case &middot; kathang-isip</div>
+  <h2 data-lang="en">Case: Four rows near the cap</h2><h2 data-lang="tl" class="lang-hidden">Case: Apat na row malapit sa cap</h2>
   <div class="nc-case">
-<p>Ms. Lorna Castillo (fictional, SIM-04) has 154 sessions verified by Philippine Health Insurance Corporation (PhilHealth) for this calendar year. Your ledger for the last two weeks shows four more rows: an emergency hemodialysis session during a hospital stay for chronic kidney disease stage 5, dated and documented by the hospital; a cancelled session because of a typhoon; a completed and signed conventional session at your unit; and one more completed and signed session four days later.</p>
-<p>The clerk also finds a 40-minute machine run on a fifth date with no nursing note at all.</p>
+<p data-lang="en">Ms. Lorna Castillo (fictional, SIM-04) has 154 sessions verified by Philippine Health Insurance Corporation (PhilHealth) for this calendar year. Your ledger for the last two weeks shows four more rows: an emergency hemodialysis session during a hospital stay for chronic kidney disease stage 5, dated and documented by the hospital; a cancelled session because of a typhoon; a completed and signed conventional session at your unit; and one more completed and signed session four days later.</p><p data-lang="tl" class="lang-hidden">May 154 sessions si Ms. Lorna Castillo (kathang-isip, SIM-04) na verified ng Philippine Health Insurance Corporation (PhilHealth) para sa calendar year na ito. May apat pang row sa ledger mo para sa huling dalawang linggo: isang emergency hemodialysis session habang nakaospital para sa chronic kidney disease stage 5, na may petsa at dokumentasyon mula sa hospital; isang cancelled session dahil sa bagyo; isang kumpleto at pirmadong conventional session sa unit mo; at isa pang kumpleto at pirmadong session makalipas ang apat na araw.</p>
+<p data-lang="en">The clerk also finds a 40-minute machine run on a fifth date with no nursing note at all.</p><p data-lang="tl" class="lang-hidden">Nakakita rin ang clerk ng 40-minute machine run sa ikalimang petsa na walang nursing note.</p>
   </div>
-  <p><strong>Before reading on, decide:</strong></p>
+  <p data-lang="en"><strong>Before reading on, decide:</strong></p><p data-lang="tl" class="lang-hidden"><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>
   <ul class="tc-q-list">
-    <li>What utilization number does each row get?</li>
-    <li>What do you do with the 40-minute machine run?</li>
-    <li>What has to happen for the last completed session, and when should that conversation have started?</li>
+    <li data-lang="en">What utilization number does each row get?</li><li data-lang="tl" class="lang-hidden">Anong utilization number ang makukuha ng bawat row?</li>
+    <li data-lang="en">What do you do with the 40-minute machine run?</li><li data-lang="tl" class="lang-hidden">Ano ang gagawin mo sa 40-minute machine run?</li>
+    <li data-lang="en">What has to happen for the last completed session, and when should that conversation have started?</li><li data-lang="tl" class="lang-hidden">Ano ang kailangang mangyari para sa huling completed session, at kailan dapat nagsimula ang pag-uusap na iyon?</li>
   </ul>
-  <p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>
+  <p data-lang="en">Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p><p data-lang="tl" class="lang-hidden">Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>
 </section>
 
 <section class="section" id="ledger">
-  <div class="section-tag">Lesson &middot; part 1</div>
-  <h2>One row per encounter</h2>
-<p>Start from completed, attested treatment records. A booking, a transport log, or a machine slot can help you <em>find</em> a record, but only nursing or clinical evidence establishes that treatment occurred. Build one ledger row per encounter, and compare each row against Claim Form 2 (CF2) Part III, the clinical record, the agreement form, and billing.</p>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 1</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 1</div>
+  <h2 data-lang="en">One row per encounter</h2><h2 data-lang="tl" class="lang-hidden">Isang row bawat encounter</h2>
+<p data-lang="en">Start from completed, attested treatment records. A booking, a transport log, or a machine slot can help you <em>find</em> a record, but only nursing or clinical evidence establishes that treatment occurred. Build one ledger row per encounter, and compare each row against Claim Form 2 (CF2) Part III, the clinical record, the agreement form, and billing.</p><p data-lang="tl" class="lang-hidden">Magsimula sa kumpleto at attested na treatment records. Makakatulong ang booking, transport log, o machine slot para <em>mahanap</em> mo ang record, pero nursing o clinical evidence lang ang nagpapatunay na naganap ang treatment. Gumawa ng isang ledger row bawat encounter, at ikumpara ang bawat row sa Claim Form 2 (CF2) Part III, clinical record, agreement form, at billing.</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Field</th><th>Example (fictional)</th></tr></thead>
+<thead><tr><th data-lang="en">Field</th><th data-lang="tl" class="lang-hidden">Field</th><th data-lang="en">Example (fictional)</th><th data-lang="tl" class="lang-hidden">Halimbawa (kathang-isip)</th></tr></thead>
 <tbody>
-<tr><td>Case token and date</td><td>SIM-04 &middot; November 12</td></tr>
-<tr><td>Site</td><td>This unit / hospital / other unit</td></tr>
-<tr><td>Status</td><td>Completed and attested / scheduled only / cancelled / emergency / shortened</td></tr>
-<tr><td>Source reference</td><td>Treatment sheet number or hospital record</td></tr>
-<tr><td>Utilization number</td><td>#155 of 156</td></tr>
-<tr><td>Agreement form</td><td>Signed / unsigned</td></tr>
-<tr><td>Disposition</td><td>Ready for review / hold (owner) / no consumption / over cap</td></tr>
+<tr><td data-lang="en">Case token and date</td><td data-lang="tl" class="lang-hidden">Case token at petsa</td><td data-lang="en">SIM-04 &middot; November 12</td><td data-lang="tl" class="lang-hidden">SIM-04 &middot; November 12</td></tr>
+<tr><td data-lang="en">Site</td><td data-lang="tl" class="lang-hidden">Lugar</td><td data-lang="en">This unit / hospital / other unit</td><td data-lang="tl" class="lang-hidden">Ang unit na ito / hospital / ibang unit</td></tr>
+<tr><td data-lang="en">Status</td><td data-lang="tl" class="lang-hidden">Status</td><td data-lang="en">Completed and attested / scheduled only / cancelled / emergency / shortened</td><td data-lang="tl" class="lang-hidden">Kumpleto at attested / naka-schedule lang / cancelled / emergency / shortened</td></tr>
+<tr><td data-lang="en">Source reference</td><td data-lang="tl" class="lang-hidden">Reference ng source</td><td data-lang="en">Treatment sheet number or hospital record</td><td data-lang="tl" class="lang-hidden">Numero ng treatment sheet o hospital record</td></tr>
+<tr><td data-lang="en">Utilization number</td><td data-lang="tl" class="lang-hidden">Utilization number</td><td data-lang="en">#155 of 156</td><td data-lang="tl" class="lang-hidden">#155 sa 156</td></tr>
+<tr><td data-lang="en">Agreement form</td><td data-lang="tl" class="lang-hidden">Agreement form</td><td data-lang="en">Signed / unsigned</td><td data-lang="tl" class="lang-hidden">Pirmado / hindi pirmado</td></tr>
+<tr><td data-lang="en">Disposition</td><td data-lang="tl" class="lang-hidden">Disposition</td><td data-lang="en">Ready for review / hold (owner) / no consumption / over cap</td><td data-lang="tl" class="lang-hidden">Handa para sa review / hold (may hawak) / walang consumption / over cap</td></tr>
 </tbody></table></div>
-<p>Before any row goes forward, search active and archived batches for the same patient, date, and service. Two rows on one date may be a duplicate, or two distinct services; the source records decide which. Calculator 2 in the claims toolkit flags same-date rows automatically.</p>
+<p data-lang="en">Before any row goes forward, search active and archived batches for the same patient, date, and service. Two rows on one date may be a duplicate, or two distinct services; the source records decide which. Calculator 2 in the claims toolkit flags same-date rows automatically.</p><p data-lang="tl" class="lang-hidden">Bago umusad ang anumang row, hanapin sa active at archived batches ang parehong pasyente, petsa, at service. Ang dalawang row sa isang petsa ay maaaring duplicate, o dalawang magkaibang service; source records ang nagtatakda kung alin. Awtomatikong fina-flag ng Calculator 2 sa claims toolkit ang rows na magkapareho ang petsa.</p>
 </section>
 
 <section class="section" id="emergency">
-  <div class="section-tag">Lesson &middot; part 2</div>
-  <h2>Emergency hemodialysis and the count</h2>
-<p>A patient with chronic kidney disease stage 5 who needs emergency hemodialysis, for example during a hospital stay, uses a session from the same allocation. For documented emergency hemodialysis in stage 5 disease, Circular 2024-0023 calls for the Relative Value Scale (RVS) procedure code 90935 with the diagnosis code N18.5 on CF2, and the session counts toward the 156.<sup class="nc-cite"><a href="#ref-2" data-ref="2" aria-label="Reference 2">2</a></sup> The facility that rendered the session files it; if that was a hospital, your unit records it as consumed and keeps the hospital&rsquo;s claim reference.</p>
-<p>Acute kidney injury is different. Dialysis for a sudden, possibly reversible injury goes through the hospital&rsquo;s own claim and coding review (Module 10), not the maintenance package. For eligible hospital confinement, transfusion, or catheter services in a stage 5 patient, check the separate filing rules in the circular and in each applicable package.</p>
-<div class="tc-keyp"><span class="tc-lab">Remember</span>The diagnosis on the record decides the pathway. Claims staff check that the codes match the documentation; they never choose the diagnosis.</div>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 2</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 2</div>
+  <h2 data-lang="en">Emergency hemodialysis and the count</h2><h2 data-lang="tl" class="lang-hidden">Emergency hemodialysis at ang bilang</h2>
+<p data-lang="en">A patient with chronic kidney disease stage 5 who needs emergency hemodialysis, for example during a hospital stay, uses a session from the same allocation. For documented emergency hemodialysis in stage 5 disease, Circular 2024-0023 calls for the Relative Value Scale (RVS) procedure code 90935 with the diagnosis code N18.5 on CF2, and the session counts toward the 156.<sup class="nc-cite"><a href="#ref-2" data-ref="2" aria-label="Reference 2">2</a></sup> The facility that rendered the session files it; if that was a hospital, your unit records it as consumed and keeps the hospital&rsquo;s claim reference.</p><p data-lang="tl" class="lang-hidden">Ang pasyenteng may chronic kidney disease stage 5 na nangangailangan ng emergency hemodialysis, halimbawa habang nakaospital, ay gumagamit ng session mula sa iisang allocation. Para sa documented emergency hemodialysis sa stage 5 disease, hinihingi ng Circular 2024-0023 ang Relative Value Scale (RVS) procedure code 90935 kasama ang diagnosis code N18.5 sa CF2, at kasama ang session sa bilang na 156.<sup class="nc-cite"><a href="#ref-2" data-ref="2" aria-label="Reference 2">2</a></sup> Ang facility na nagbigay ng session ang nagfa-file nito; kung hospital iyon, itinatala ng unit mo ito bilang consumed at itinatago ang claim reference ng hospital.</p>
+<p data-lang="en">Acute kidney injury is different. Dialysis for a sudden, possibly reversible injury goes through the hospital&rsquo;s own claim and coding review (Module 10), not the maintenance package. For eligible hospital confinement, transfusion, or catheter services in a stage 5 patient, check the separate filing rules in the circular and in each applicable package.</p><p data-lang="tl" class="lang-hidden">Iba ang acute kidney injury. Ang dialysis para sa biglaang injury na posibleng reversible ay dumaraan sa sariling claim at coding review ng hospital (Module 10), hindi sa maintenance package. Para sa eligible hospital confinement, transfusion, o catheter services sa stage 5 patient, i-check ang hiwalay na filing rules sa circular at sa bawat applicable package.</p>
+<div data-lang="en" class="tc-keyp"><span class="tc-lab">Remember</span>The diagnosis on the record decides the pathway. Claims staff check that the codes match the documentation; they never choose the diagnosis.</div><div data-lang="tl" class="tc-keyp lang-hidden"><span class="tc-lab">Tandaan</span>Ang diagnosis sa record ang nagtatakda ng pathway. Chine-check ng claims staff na tugma ang codes sa documentation; hindi sila kailanman pumipili ng diagnosis.</div>
 </section>
 
 <section class="section" id="count">
-  <div class="section-tag">Lesson &middot; part 3</div>
-  <h2>Counting toward the allocation</h2>
-<p>Counted sessions run in date order from the PhilHealth-confirmed prior total. Cancelled and scheduled-only entries consume nothing. Unattested and shortened sessions are <em>projected</em> to count but stay on hold until their owners resolve them. Any counted session beyond 156 is over the cap: it needs a funding plan, and the patient&rsquo;s treatment continues.</p>
-<figure class="tc-fig"><picture><source srcset="../images/resp/philhealth-claims-04-yearly-allocation-calendar-800.webp 800w, ../images/philhealth-claims-04-yearly-allocation-calendar.webp 1792w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp"><img class="nc-fig-img" src="../images/philhealth-claims-04-yearly-allocation-calendar.png" alt="A twelve-month grid of small session tiles, mostly teal, a few empty, one amber pending tile in November, and hatched tiles at the end of December beyond the allocation, with a liaison talking with a patient." width="1792" height="1024" loading="lazy" decoding="async"></picture><figcaption><b>Figure 3.</b> One calendar year of sessions. The allocation resets each January and unused sessions do not carry over. When it will run out, start the funding conversation early; treatment continues.</figcaption></figure>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 3</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 3</div>
+  <h2 data-lang="en">Counting toward the allocation</h2><h2 data-lang="tl" class="lang-hidden">Pagbilang patungo sa allocation</h2>
+<p data-lang="en">Counted sessions run in date order from the PhilHealth-confirmed prior total. Cancelled and scheduled-only entries consume nothing. Unattested and shortened sessions are <em>projected</em> to count but stay on hold until their owners resolve them. Any counted session beyond 156 is over the cap: it needs a funding plan, and the patient&rsquo;s treatment continues.</p><p data-lang="tl" class="lang-hidden">Sunod sa petsa ang counted sessions mula sa prior total na confirmed ng PhilHealth. Walang kinakain sa allocation ang cancelled at scheduled-only entries. Ang unattested at shortened sessions ay <em>inaasahang</em> kasama sa bilang pero naka-hold hanggang maresolba ng may hawak ang mga ito. Anumang counted session lampas sa 156 ay over cap: kailangan nito ng funding plan, at tuloy ang treatment ng pasyente.</p>
+<figure class="tc-fig"><picture><source srcset="../images/resp/philhealth-claims-04-yearly-allocation-calendar-800.webp 800w, ../images/philhealth-claims-04-yearly-allocation-calendar.webp 1792w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp"><img class="nc-fig-img" src="../images/philhealth-claims-04-yearly-allocation-calendar.png" alt="A twelve-month grid of small session tiles, mostly teal, a few empty, one amber pending tile in November, and hatched tiles at the end of December beyond the allocation, with a liaison talking with a patient." width="1792" height="1024" loading="lazy" decoding="async"></picture><figcaption data-lang="en"><b>Figure 3.</b> One calendar year of sessions. The allocation resets each January and unused sessions do not carry over. When it will run out, start the funding conversation early; treatment continues.</figcaption><figcaption data-lang="tl" class="lang-hidden"><b>Figure 3.</b> Isang calendar year ng sessions. Nagre-reset ang allocation tuwing January at hindi naililipat ang hindi nagamit na sessions. Kapag mauubos na ito, simulan nang maaga ang pag-uusap sa funding; tuloy ang treatment.</figcaption></figure>
 <div class="tc-formula"><strong>Projecting the last covered session.</strong> With R sessions remaining and three sessions a week, the allocation runs out on the date of the R-th future scheduled session. Example: 6 remaining, Monday-Wednesday-Friday from Monday, November 2 = sessions on November 2, 4, 6, 9, 11, and 13; the last covered session is Friday, November 13. Calculator 2 does this for any schedule.</div>
-<p>Sessions on December 31 count against the current year; a session on January 2 is #1 of the new year. For a transfer that straddles the year, confirm the reset with your PhilHealth Regional Office (PRO) in writing. Patients who needed extra sessions after a hospital stay, or who dialyzed elsewhere while traveling, are the ones who run short before December.</p>
+<p data-lang="en">Sessions on December 31 count against the current year; a session on January 2 is #1 of the new year. For a transfer that straddles the year, confirm the reset with your PhilHealth Regional Office (PRO) in writing. Patients who needed extra sessions after a hospital stay, or who dialyzed elsewhere while traveling, are the ones who run short before December.</p><p data-lang="tl" class="lang-hidden">Kasama sa kasalukuyang taon ang sessions sa December 31; ang session sa January 2 ay #1 ng bagong taon. Para sa transfer na tumatawid sa dalawang taon, kumpirmahin nang nakasulat ang reset sa PhilHealth Regional Office (PRO) mo. Ang mga pasyenteng nangailangan ng extra sessions pagkatapos maospital, o nag-dialysis sa ibang lugar habang bumibiyahe, ang nauubusan bago mag-December.</p>
 </section>
 
 <section class="section" id="funding">
-  <div class="section-tag">Lesson &middot; part 4</div>
-  <h2>Planning funding before the last session</h2>
-<p>When a patient will exhaust the allocation before year-end, the conversation belongs in October or November, not on the day of the first uncovered session. The liaison explains what is confirmed and what is pending, links the family with the facility&rsquo;s social service and funding options, and agrees a callback date. Funding questions are never a reason to skip or shorten a session.</p>
+  <div data-lang="en" class="section-tag">Lesson &middot; part 4</div><div data-lang="tl" class="section-tag lang-hidden">Aralin &middot; bahagi 4</div>
+  <h2 data-lang="en">Planning funding before the last session</h2><h2 data-lang="tl" class="lang-hidden">Pagpaplano ng funding bago ang huling session</h2>
+<p data-lang="en">When a patient will exhaust the allocation before year-end, the conversation belongs in October or November, not on the day of the first uncovered session. The liaison explains what is confirmed and what is pending, links the family with the facility&rsquo;s social service and funding options, and agrees a callback date. Funding questions are never a reason to skip or shorten a session.</p><p data-lang="tl" class="lang-hidden">Kapag mauubos ng pasyente ang allocation bago matapos ang taon, dapat mag-usap sa October o November, hindi sa araw ng unang uncovered session. Ipinapaliwanag ng liaison kung ano ang confirmed at pending, iniuugnay ang pamilya sa social service at funding options ng facility, at nakikipagkasundo sa callback date. Ang mga tanong sa funding ay hindi kailanman dahilan para laktawan o paikliin ang session.</p>
 <div class="tc-stop"><span class="tc-lab">Stop and call</span>A patient beyond the allocation is still dialyzed as prescribed. Route funding to billing and social service; never tell a patient a session is cancelled because it is not covered.</div>
 </section>
 
 <section class="section" id="situations">
-  <div class="section-tag">On the floor</div>
-  <h2>Real situations: problems and solutions</h2>
-  <p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>
+  <div data-lang="en" class="section-tag">On the floor</div><div data-lang="tl" class="section-tag lang-hidden">Sa floor</div>
+  <h2 data-lang="en">Real situations: problems and solutions</h2><h2 data-lang="tl" class="lang-hidden">Totoong sitwasyon: mga problema at solusyon</h2>
+  <p data-lang="en">These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p><p data-lang="tl" class="lang-hidden">Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>
   <div class="tc-sits">
   <article class="tc-sit">
-    <h3>The full chair that was empty</h3>
+    <h3 data-lang="en">The full chair that was empty</h3><h3 data-lang="tl" class="lang-hidden">Ang upuang mukhang okupado pero bakante</h3>
     <dl>
-      <dt>What you see</dt><dd>The schedule shows a patient on Monday; the nurse says he went to the emergency room instead.</dd>
-      <dt>What is likely going on</dt><dd>A scheduled session that was not rendered.</dd>
-      <dt class="tc-sit-do">What to do</dt><dd>Record it as no consumption and check whether a hospital rendered an emergency session.</dd>
-      <dt>Why it matters</dt><dd>Schedules are promises, not receipts.</dd>
+      <dt data-lang="en">What you see</dt><dt data-lang="tl" class="lang-hidden">Ang nakikita mo</dt><dd data-lang="en">The schedule shows a patient on Monday; the nurse says he went to the emergency room instead.</dd><dd data-lang="tl" class="lang-hidden">Nasa schedule ang pasyente sa Lunes; sabi ng nurse, sa emergency room siya pumunta.</dd>
+      <dt data-lang="en">What is likely going on</dt><dt data-lang="tl" class="lang-hidden">Ang malamang na nangyayari</dt><dd data-lang="en">A scheduled session that was not rendered.</dd><dd data-lang="tl" class="lang-hidden">Naka-schedule na session na hindi naibigay.</dd>
+      <dt data-lang="en" class="tc-sit-do">What to do</dt><dt data-lang="tl" class="tc-sit-do lang-hidden">Ang gagawin</dt><dd data-lang="en">Record it as no consumption and check whether a hospital rendered an emergency session.</dd><dd data-lang="tl" class="lang-hidden">Itala ito bilang walang consumption at i-check kung nagbigay ang hospital ng emergency session.</dd>
+      <dt data-lang="en">Why it matters</dt><dt data-lang="tl" class="lang-hidden">Bakit ito mahalaga</dt><dd data-lang="en">Schedules are promises, not receipts.</dd><dd data-lang="tl" class="lang-hidden">Pangako ang schedules, hindi resibo.</dd>
     </dl>
   </article>
   <article class="tc-sit">
-    <h3>Cramps at hour two</h3>
+    <h3 data-lang="en">Cramps at hour two</h3><h3 data-lang="tl" class="lang-hidden">Cramps sa ikalawang oras</h3>
     <dl>
-      <dt>What you see</dt><dd>A session ended 90 minutes early because of cramps and low blood pressure.</dd>
-      <dt>What is likely going on</dt><dd>A shortened session.</dd>
-      <dt class="tc-sit-do">What to do</dt><dd>Ask nursing to document what was delivered and why; hold until claimability is verified.</dd>
-      <dt>Why it matters</dt><dd>Shortened sessions matter clinically and administratively.</dd>
+      <dt data-lang="en">What you see</dt><dt data-lang="tl" class="lang-hidden">Ang nakikita mo</dt><dd data-lang="en">A session ended 90 minutes early because of cramps and low blood pressure.</dd><dd data-lang="tl" class="lang-hidden">Natapos nang 90 minutes na mas maaga ang session dahil sa cramps at low blood pressure.</dd>
+      <dt data-lang="en">What is likely going on</dt><dt data-lang="tl" class="lang-hidden">Ang malamang na nangyayari</dt><dd data-lang="en">A shortened session.</dd><dd data-lang="tl" class="lang-hidden">Session na napaikli.</dd>
+      <dt data-lang="en" class="tc-sit-do">What to do</dt><dt data-lang="tl" class="tc-sit-do lang-hidden">Ang gagawin</dt><dd data-lang="en">Ask nursing to document what was delivered and why; hold until claimability is verified.</dd><dd data-lang="tl" class="lang-hidden">Hilingin sa nursing na i-document ang naibigay at kung bakit; i-hold hanggang ma-verify ang claimability.</dd>
+      <dt data-lang="en">Why it matters</dt><dt data-lang="tl" class="lang-hidden">Bakit ito mahalaga</dt><dd data-lang="en">Shortened sessions matter clinically and administratively.</dd><dd data-lang="tl" class="lang-hidden">Mahalaga ang shortened sessions sa clinical at administrative na aspeto.</dd>
     </dl>
   </article>
   <article class="tc-sit">
-    <h3>November&rsquo;s worried family</h3>
+    <h3 data-lang="en">November&rsquo;s worried family</h3><h3 data-lang="tl" class="lang-hidden">Ang nag-aalalang pamilya sa November</h3>
     <dl>
-      <dt>What you see</dt><dd>A patient&rsquo;s count shows 148 on November 1.</dd>
-      <dt>What is likely going on</dt><dd>An allocation that will run out before year-end.</dd>
-      <dt class="tc-sit-do">What to do</dt><dd>Project the date, meet the family with billing and social service now, and agree a plan. Treatment continues.</dd>
-      <dt>Why it matters</dt><dd>Early conversations prevent panic in December.</dd>
+      <dt data-lang="en">What you see</dt><dt data-lang="tl" class="lang-hidden">Ang nakikita mo</dt><dd data-lang="en">A patient&rsquo;s count shows 148 on November 1.</dd><dd data-lang="tl" class="lang-hidden">148 ang bilang ng pasyente sa November 1.</dd>
+      <dt data-lang="en">What is likely going on</dt><dt data-lang="tl" class="lang-hidden">Ang malamang na nangyayari</dt><dd data-lang="en">An allocation that will run out before year-end.</dd><dd data-lang="tl" class="lang-hidden">Allocation na mauubos bago matapos ang taon.</dd>
+      <dt data-lang="en" class="tc-sit-do">What to do</dt><dt data-lang="tl" class="tc-sit-do lang-hidden">Ang gagawin</dt><dd data-lang="en">Project the date, meet the family with billing and social service now, and agree a plan. Treatment continues.</dd><dd data-lang="tl" class="lang-hidden">I-project ang petsa, kausapin ngayon ang pamilya kasama ang billing at social service, at magkasundo sa plano. Tuloy ang treatment.</dd>
+      <dt data-lang="en">Why it matters</dt><dt data-lang="tl" class="lang-hidden">Bakit ito mahalaga</dt><dd data-lang="en">Early conversations prevent panic in December.</dd><dd data-lang="tl" class="lang-hidden">Nakaiiwas sa panic sa December ang maagang pag-uusap.</dd>
     </dl>
   </article>
   </div>
-  <div class="tc-keyp"><span class="tc-lab">Field notes</span><ul class="tc-tips"><li>Search archived batches before releasing any row.</li><li>Run the allocation projection for every patient each October.</li><li>Keep the hospital&rsquo;s claim reference for every emergency session.</li></ul></div>
+  <div data-lang="en" class="tc-keyp"><span class="tc-lab">Field notes</span><ul class="tc-tips"><li>Search archived batches before releasing any row.</li><li>Run the allocation projection for every patient each October.</li><li>Keep the hospital&rsquo;s claim reference for every emergency session.</li></ul></div><div data-lang="tl" class="tc-keyp lang-hidden"><span class="tc-lab">Field notes</span><ul class="tc-tips"><li>Hanapin sa archived batches bago i-release ang anumang row.</li><li>Gawin ang allocation projection para sa bawat pasyente tuwing October.</li><li>Itago ang claim reference ng hospital para sa bawat emergency session.</li></ul></div>
 </section>
 
 <section class="section" id="debrief">
-  <div class="section-tag">Case review</div>
-  <h2>Back to the case: Four rows near the cap</h2>
+  <div data-lang="en" class="section-tag">Case review</div><div data-lang="tl" class="section-tag lang-hidden">Pagbabalik-tanaw sa case</div>
+  <h2 data-lang="en">Back to the case: Four rows near the cap</h2><h2 data-lang="tl" class="lang-hidden">Balik sa case: Apat na row malapit sa cap</h2>
 
-<p><strong>The numbers.</strong> The emergency session in stage 5 disease is #155, filed by the hospital with 90935 and N18.5; your unit records it as consumed and keeps the hospital&rsquo;s claim reference. The cancellation consumes nothing. The first completed session at your unit is #156. The next completed session is beyond the allocation: over cap, with funding follow-up. Check the emergency entry&rsquo;s codes and source before you rely on it.</p>
-<p><strong>The 40-minute run.</strong> Hold it. A machine log is not proof of treatment. Ask nursing what was rendered, and verify claimability against the applicable guidance.</p>
-<p><strong>The funding conversation.</strong> It should have started weeks earlier, when the projection showed the allocation running out. Start it now with the family, billing, and social service. Treatment continues.</p>
+<p data-lang="en"><strong>The numbers.</strong> The emergency session in stage 5 disease is #155, filed by the hospital with 90935 and N18.5; your unit records it as consumed and keeps the hospital&rsquo;s claim reference. The cancellation consumes nothing. The first completed session at your unit is #156. The next completed session is beyond the allocation: over cap, with funding follow-up. Check the emergency entry&rsquo;s codes and source before you rely on it.</p><p data-lang="tl" class="lang-hidden"><strong>Ang mga bilang.</strong> Ang emergency session sa stage 5 disease ay #155, na fina-file ng hospital gamit ang 90935 at N18.5; itinatala ng unit mo ito bilang consumed at itinatago ang claim reference ng hospital. Walang consumption ang cancellation. Ang unang completed session sa unit mo ay #156. Lampas sa allocation ang susunod na completed session: over cap, na may funding follow-up. I-check ang codes at source ng emergency entry bago umasa rito.</p>
+<p data-lang="en"><strong>The 40-minute run.</strong> Hold it. A machine log is not proof of treatment. Ask nursing what was rendered, and verify claimability against the applicable guidance.</p><p data-lang="tl" class="lang-hidden"><strong>Ang 40-minute run.</strong> I-hold ito. Hindi patunay ng treatment ang machine log. Itanong sa nursing kung ano ang naibigay, at i-verify ang claimability laban sa applicable guidance.</p>
+<p data-lang="en"><strong>The funding conversation.</strong> It should have started weeks earlier, when the projection showed the allocation running out. Start it now with the family, billing, and social service. Treatment continues.</p><p data-lang="tl" class="lang-hidden"><strong>Ang pag-uusap sa funding.</strong> Dapat nagsimula ito ilang linggo na ang nakalipas, nang ipakita ng projection na mauubos ang allocation. Simulan ito ngayon kasama ang pamilya, billing, at social service. Tuloy ang treatment.</p>
 
 </section>
 
@@ -2832,8 +2860,8 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
 <script src="../assets/academy-focus.4f50dc9bd3.js" defer></script>
 <script src="../assets/academy-search.5356720758.js" defer></script>
-<script src="../assets/academy-listen.8e73f0c473.js" defer></script>
 <script src="/assets/academy-progress.8e188dcd8f.js" defer></script>
 <script src="/assets/academy-curriculum.5dbb36066c.js" defer></script>
+<script src="../assets/academy-listen.78aed93a14.js" defer></script>
 </body>
 </html>

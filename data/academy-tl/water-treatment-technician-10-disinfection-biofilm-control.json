@@ -1,0 +1,617 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">How biofilm forms, heat and chemical methods, working out a dilution, a documented disinfection, and chemical safety.</p>",
+   "<p class=\"hero-sub\">Paano nabubuo ang biofilm, heat at chemical methods, pagkalkula ng dilution, nakadokumentong disinfection, at chemical safety.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Explain how biofilm forms and why disinfection is scheduled before counts rise.</li>",
+   "<li>Ipaliwanag kung paano nabubuo ang biofilm at kung bakit naka-schedule ang disinfection bago tumaas ang counts.</li>"
+  ],
+  [
+   "<li>Compare heat and chemical disinfection and prepare a correct dilution.</li>",
+   "<li>Ikumpara ang heat at chemical disinfection at maghanda ng tamang dilution.</li>"
+  ],
+  [
+   "<li>Carry out a chemical disinfection with proof of reach, dwell, and rinse.</li>",
+   "<li>Gumawa ng chemical disinfection na may patunay ng pag-abot, dwell, at rinse.</li>"
+  ],
+  [
+   "<li>Handle disinfectants safely and respond to a spill or exposure.</li>",
+   "<li>Hawakan nang ligtas ang disinfectants at tumugon sa spill o exposure.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Think of the inner pot of a rice cooker. Washed after every meal, it comes clean in a minute with soap and water. Left for a week, the rice at the bottom dries into a crust that soaking and scrubbing barely move, and sometimes the pot is ruined.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Isipin ang inner pot ng rice cooker. Kapag hinugasan pagkatapos ng bawat kain, malinis na ito sa isang minuto gamit ang sabon at tubig. Kapag pinabayaan nang isang linggo, natutuyo ang kanin sa ilalim at nagiging crust na halos hindi matanggal ng pagbabad at pagkuskos, at kung minsan ay nasisira na ang kaldero.</div>"
+  ],
+  [
+   "<p>The picture has a limit. You can see the crust in a pot. You cannot see biofilm in a loop; you learn about it only from culture results, weeks after it started. Disinfection is therefore not a cure for a contaminated system. It is routine housekeeping that keeps a clean system clean. Done on schedule, it is quick and uneventful. Done late, after biofilm has matured, it may not work at all, and parts of the system may have to be replaced.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Nakikita mo ang crust sa kaldero. Hindi mo nakikita ang biofilm sa loop; nalalaman mo lang ito sa culture results, ilang linggo matapos itong magsimula. Kaya hindi lunas sa kontaminadong system ang disinfection. Routine housekeeping ito na nagpapanatiling malinis sa malinis na system. Kapag ginawa ayon sa schedule, mabilis ito at walang aberya. Kapag huli na, matapos maging mature ang biofilm, puwedeng hindi na ito gumana, at kailangang palitan ang ilang bahagi ng system.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Biofilm</b>Bacteria attached to a surface in a protective slime.</div><div class=\"tc-card\"><b>Disinfectant</b>A chemical or heat treatment that kills microbes.</div><div class=\"tc-card\"><b>Dilution</b>Mixing a strong stock chemical with water to the working strength.</div><div class=\"tc-card\"><b>Dwell time</b>How long the disinfectant stays in the system.</div><div class=\"tc-card\"><b>Residual</b>Disinfectant remaining after the rinse.</div><div class=\"tc-card\"><b>Safety data sheet</b>The document listing a chemical&rsquo;s hazards and first aid.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Biofilm</b>Bacteria na nakakapit sa surface sa loob ng protective slime.</div><div class=\"tc-card\"><b>Disinfectant</b>Chemical o heat treatment na pumapatay ng microbes.</div><div class=\"tc-card\"><b>Dilution</b>Paghahalo ng matapang na stock chemical sa tubig para maging working strength.</div><div class=\"tc-card\"><b>Dwell time</b>Gaano katagal nananatili ang disinfectant sa system.</div><div class=\"tc-card\"><b>Residual</b>Disinfectant na natitira pagkatapos ng rinse.</div><div class=\"tc-card\"><b>Safety data sheet</b>Dokumentong naglilista ng hazards ng chemical at first aid.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: Chills on the Wednesday shift</h2>",
+   "<h2>Case: Panginginig sa shift ng Miyerkules</h2>"
+  ],
+  [
+   "<p>It is Wednesday, a little after 08:00. On the morning shift, three patients develop chills and a mild fever about an hour into treatment: Mr. Arnel Ramos, 58, at station 2, Mrs. Teresita Lim, 66, at station 6, and Mr. Jojo Pascual, 49, at station 9. The nurse, Ms. Liza Fernandez, finds no sign of an access infection in any of them, and she calls you to the floor.</p>",
+   "<p>Miyerkules, kaunti pagkalipas ng 08:00. Sa morning shift, tatlong pasyente ang nagkaroon ng panginginig at bahagyang lagnat mga isang oras mula nang magsimula ang treatment: si Mr. Arnel Ramos, 58, sa station 2, si Mrs. Teresita Lim, 66, sa station 6, at si Mr. Jojo Pascual, 49, sa station 9. Walang nakitang senyales ng access infection ang nurse na si Ms. Liza Fernandez sa alinman sa kanila, at tinawag ka niya sa floor.</p>"
+  ],
+  [
+   "<p>You check the file. The last monthly culture, two weeks ago, was 40 colony-forming units per milliliter at the end of the loop, up from 10 the month before. The loop disinfection due last week was postponed because the unit was busy.</p>",
+   "<p>Chine-check mo ang file. Ang huling monthly culture, dalawang linggo na ang nakaraan, ay 40 colony-forming units per milliliter sa dulo ng loop, mula sa 10 noong naunang buwan. Ipinagpaliban ang loop disinfection na dapat noong nakaraang linggo dahil abala ang unit.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What do these three patients share, and what does that point to?</li>",
+   "<li>Ano ang pare-pareho sa tatlong pasyenteng ito, at ano ang itinuturo nito?</li>"
+  ],
+  [
+   "<li>Was the last culture result acceptable, and did it already call for action?</li>",
+   "<li>Acceptable ba ang huling culture result, at kailangan na ba nitong aksyunan noon?</li>"
+  ],
+  [
+   "<li>What do you do in the next hour, and what is not your decision?</li>",
+   "<li>Ano ang gagawin mo sa susunod na oras, at ano ang hindi mo desisyon?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Where bacteria live in a water system</h2>",
+   "<h2>Saan naninirahan ang bacteria sa water system</h2>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 2 &middot; How biofilm forms</p>",
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Paano nabubuo ang biofilm</p>"
+  ],
+  [
+   "<li><b>Attachment</b>A few bacteria stick to a pipe wall or a joint.</li>",
+   "<li><b>Pagkapit</b>May ilang bacteria na dumidikit sa dingding ng tubo o joint.</li>"
+  ],
+  [
+   "<li><b>Growth</b>They multiply and build a protective slime around themselves.</li>",
+   "<li><b>Pagdami</b>Dumarami sila at bumubuo ng protective slime sa paligid nila.</li>"
+  ],
+  [
+   "<li><b>Maturity</b>The layer now resists disinfectant and sheds cells and endotoxin.</li>",
+   "<li><b>Pag-mature</b>Lumalaban na ngayon ang layer sa disinfectant at naglalabas ng cells at endotoxin.</li>"
+  ],
+  [
+   "<li><b>Spread</b>The shed bacteria settle farther along the loop and start again.</li>",
+   "<li><b>Pagkalat</b>Dumidikit ang nailabas na bacteria sa mas malayong bahagi ng loop at nagsisimula ulit.</li>"
+  ],
+  [
+   "<p>Biofilm forms fastest where the water is warm, where it stands still, or where the surface is rough: storage tanks, dead legs, old flexible hoses, the lines that connect machines to the loop, and bicarbonate concentrate containers. Once the layer is mature it is very hard to remove, because the slime shields the bacteria underneath. The strategy is therefore prevention: continuous flow, sound design, and regular disinfection before counts rise.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>",
+   "<p>Pinakamabilis mabuo ang biofilm kung saan mainit ang tubig, nakatigil ito, o magaspang ang surface: storage tanks, dead legs, lumang flexible hoses, mga linyang nagkokonekta ng machines sa loop, at bicarbonate concentrate containers. Kapag mature na ang layer, napakahirap na nitong tanggalin, dahil pinoprotektahan ng slime ang bacteria sa ilalim. Kaya prevention ang estratehiya: tuloy-tuloy na flow, maayos na design, at regular na disinfection bago tumaas ang counts.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> How biofilm forms. Four stages of biofilm forming on a pipe wall.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Paano nabubuo ang biofilm. Apat na stage ng pagbuo ng biofilm sa dingding ng tubo.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 4.</b> Stagnant branches are where biofilm starts. Short connections and continuous flow are your first defense.</figcaption>",
+   "<figcaption><b>Figure 4.</b> Sa mga branch na may nakatigil na tubig nagsisimula ang biofilm. Maikling connections at tuloy-tuloy na flow ang una mong depensa.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Choosing and scheduling the method</h2>",
+   "<h2>Pagpili at pag-schedule ng method</h2>"
+  ],
+  [
+   "<th>Heat</th>",
+   "<th>Heat</th>"
+  ],
+  [
+   "<th>Chemical</th>",
+   "<th>Chemical</th>"
+  ],
+  [
+   "<td>How it works</td>",
+   "<td>Paano ito gumagana</td>"
+  ],
+  [
+   "<td>Hot water is circulated through the loop for a set time</td>",
+   "<td>Pinapaikot ang mainit na tubig sa loop sa takdang oras</td>"
+  ],
+  [
+   "<td>A disinfectant is circulated and then left to dwell</td>",
+   "<td>Pinapaikot ang disinfectant at pagkatapos ay iniiwang mag-dwell</td>"
+  ],
+  [
+   "<td>Residue</td>",
+   "<td>Residue</td>"
+  ],
+  [
+   "<td>None</td>",
+   "<td>Wala</td>"
+  ],
+  [
+   "<td>It must be rinsed out and proven absent</td>",
+   "<td>Dapat banlawan ito palabas at patunayang wala na</td>"
+  ],
+  [
+   "<td>How often it can be done</td>",
+   "<td>Gaano kadalas puwedeng gawin</td>"
+  ],
+  [
+   "<td>Frequently, even daily or weekly, often automatically overnight</td>",
+   "<td>Madalas, kahit araw-araw o lingguhan, kadalasang automatic sa magdamag</td>"
+  ],
+  [
+   "<td>Less often; each cycle takes the system out of use for hours</td>",
+   "<td>Mas madalang; hindi magagamit ang system nang ilang oras sa bawat cycle</td>"
+  ],
+  [
+   "<td>Requirements</td>",
+   "<td>Mga kailangan</td>"
+  ],
+  [
+   "<td>Pipework, pumps, and fittings rated for the temperature</td>",
+   "<td>Mga tubo, pump, at fittings na rated para sa temperatura</td>"
+  ],
+  [
+   "<td>Compatible materials; protective equipment; test strips</td>",
+   "<td>Compatible na materials; protective equipment; test strips</td>"
+  ],
+  [
+   "<td>Typical agents</td>",
+   "<td>Karaniwang agents</td>"
+  ],
+  [
+   "<td>Hot water</td>",
+   "<td>Mainit na tubig</td>"
+  ],
+  [
+   "<td>Peracetic acid products; bleach (sodium hypochlorite); others as the manufacturer approves</td>",
+   "<td>Peracetic acid products; bleach (sodium hypochlorite); iba pa ayon sa aprubado ng manufacturer</td>"
+  ],
+  [
+   "<td>Watch out for</td>",
+   "<td>Bantayan ang</td>"
+  ],
+  [
+   "<td>Scalds; sections that do not reach temperature</td>",
+   "<td>Pagkapaso; mga section na hindi umaabot sa temperatura</td>"
+  ],
+  [
+   "<td>Membrane and metal damage from the wrong agent; residual; fumes</td>",
+   "<td>Pinsala sa membrane at metal dahil sa maling agent; residual; fumes</td>"
+  ],
+  [
+   "<p>The manufacturer&rsquo;s instructions state which method and which agents each part of the system tolerates. Bleach destroys many reverse osmosis membranes, so the membrane and the loop often have different procedures.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup></p>",
+   "<p>Nakasaad sa instructions ng manufacturer kung anong method at agents ang kaya ng bawat bahagi ng system. Sinisira ng bleach ang maraming reverse osmosis membrane, kaya madalas magkaiba ang procedure ng membrane at loop.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup></p>"
+  ],
+  [
+   "<p>Set the frequency from your unit&rsquo;s own culture results: often enough that counts never approach the action level. Many units disinfect the loop monthly and adjust from there. Your culture results are the test of the schedule. If counts are rising between disinfections, either the interval is too long or something is seeding the loop.</p>",
+   "<p>Ibatay ang dalas sa sariling culture results ng unit mo: sapat ang dalas para hindi kailanman lumapit sa action level ang counts. Maraming unit ang nagdi-disinfect ng loop buwanan at nag-a-adjust mula roon. Ang culture results mo ang pagsusulit ng schedule. Kung tumataas ang counts sa pagitan ng disinfections, masyadong mahaba ang interval o may nagpapakalat ng bacteria sa loop.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Working out a dilution</h2>",
+   "<h2>Pagkalkula ng dilution</h2>"
+  ],
+  [
+   "<p>Chemical disinfectants arrive as a concentrated stock. You dilute the stock to the working strength stated in the procedure. Too weak, and the disinfection fails without any sign. Too strong, and you risk damage to the system and a longer rinse. The arithmetic below is the same every time.</p>",
+   "<p>Dumarating ang chemical disinfectants bilang concentrated stock. Dini-dilute mo ang stock hanggang sa working strength na nakasaad sa procedure. Kapag masyadong mahina, pumapalya ang disinfection nang walang senyales. Kapag masyadong matapang, nanganganib mapinsala ang system at humaba ang rinse. Pareho sa bawat pagkakataon ang kalkulasyon sa ibaba.</p>"
+  ],
+  [
+   "<th>Check</th>",
+   "<th>Check</th>"
+  ],
+  [
+   "<th>Why</th>",
+   "<th>Bakit</th>"
+  ],
+  [
+   "<td>The strength printed on the stock container</td>",
+   "<td>Ang concentration na naka-print sa stock container</td>"
+  ],
+  [
+   "<td>Products with the same name come in different strengths</td>",
+   "<td>May magkakaibang concentration ang mga produktong pareho ang pangalan</td>"
+  ],
+  [
+   "<td>The expiry date and storage</td>",
+   "<td>Ang expiry date at pag-imbak</td>"
+  ],
+  [
+   "<td>Disinfectants lose strength with age, heat, and light</td>",
+   "<td>Humihina ang disinfectants dahil sa edad, init, at ilaw</td>"
+  ],
+  [
+   "<td>The system volume</td>",
+   "<td>Ang system volume</td>"
+  ],
+  [
+   "<td>The loop, tank, and hoses together; this figure should be written in the procedure</td>",
+   "<td>Pinagsamang loop, tank, at hoses; dapat nakasulat ang figure na ito sa procedure</td>"
+  ],
+  [
+   "<td>A test strip for concentration</td>",
+   "<td>Test strip para sa concentration</td>"
+  ],
+  [
+   "<td>It confirms the working strength was reached at the farthest point</td>",
+   "<td>Kinukumpirma nitong naabot ang working strength sa pinakamalayong punto</td>"
+  ],
+  [
+   "<td>A separate test strip for residual</td>",
+   "<td>Hiwalay na test strip para sa residual</td>"
+  ],
+  [
+   "<td>A concentration strip is not sensitive enough to prove the rinse</td>",
+   "<td>Hindi sapat ang sensitivity ng concentration strip para patunayan ang rinse</td>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Use two different strips: a high-range strip to prove the disinfectant arrived at full strength, and a low-range strip to prove it has gone.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Gumamit ng dalawang magkaibang strip: high-range strip para patunayang umabot ang disinfectant sa buong concentration, at low-range strip para patunayang wala na ito.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>Disinfecting the system</h2>",
+   "<h2>Pag-disinfect ng system</h2>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 5 &middot; Two ways to disinfect</p>",
+   "<p class=\"tc-viz-title\">Figure 5 &middot; Dalawang paraan ng disinfection</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Heat</b>Hot water is circulated through the loop for a set time. It leaves no chemical behind, so it can be done often. The system must be built to take the heat.</div><div class=\"tc-card\"><b>Chemical</b>A disinfectant such as peracetic acid or bleach is circulated and left to dwell. It must then be rinsed out completely, and a residual test must be negative.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Heat</b>Pinapaikot ang mainit na tubig sa loop sa takdang oras. Wala itong iniiwang chemical, kaya puwedeng gawin nang madalas. Dapat ginawa ang system para kayanin ang init.</div><div class=\"tc-card\"><b>Chemical</b>Pinapaikot at iniiwang mag-dwell ang disinfectant gaya ng peracetic acid o bleach. Pagkatapos, dapat lubusan itong banlawan palabas, at dapat negative ang residual test.</div></div>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 6 &middot; A chemical disinfection, in outline</p>",
+   "<p class=\"tc-viz-title\">Figure 6 &middot; Balangkas ng chemical disinfection</p>"
+  ],
+  [
+   "<li><b>Plan</b>No patients on dialysis. Post warning signs. Wear the protective equipment listed on the safety data sheet.</li>",
+   "<li><b>Magplano</b>Walang pasyenteng naka-dialysis. Magpaskil ng warning signs. Isuot ang protective equipment na nakalista sa safety data sheet.</li>"
+  ],
+  [
+   "<li><b>Dose</b>Add the amount the procedure states and circulate it.</li>",
+   "<li><b>Dose</b>Idagdag ang daming nakasaad sa procedure at ipaikot ito.</li>"
+  ],
+  [
+   "<li><b>Prove it arrived</b>Test for the disinfectant at the farthest point.</li>",
+   "<li><b>Patunayang umabot ito</b>I-test ang disinfectant sa pinakamalayong punto.</li>"
+  ],
+  [
+   "<li><b>Dwell</b>Leave it for the stated time.</li>",
+   "<li><b>Dwell</b>Iwan ito sa itinakdang oras.</li>"
+  ],
+  [
+   "<li><b>Rinse</b>Flush until the residual test is negative at every outlet.</li>",
+   "<li><b>Rinse</b>Mag-flush hanggang negative ang residual test sa bawat outlet.</li>"
+  ],
+  [
+   "<li><b>Record and release</b>Write down concentrations, times, test results, and names.</li>",
+   "<li><b>Itala at i-release</b>Isulat ang concentrations, oras, test results, at mga pangalan.</li>"
+  ],
+  [
+   "<p>Follow the manufacturer&rsquo;s instructions for your system. The wrong chemical, strength, or temperature can destroy membranes and pipework. Never mix bleach with acid products, because the mixture releases chlorine gas. The lines that connect each machine to the loop, and the machines themselves, are disinfected as part of the same program. A clean loop that feeds a dirty connector hose still delivers contaminated fluid.</p>",
+   "<p>Sundin ang instructions ng manufacturer para sa system mo. Kayang sirain ng maling chemical, concentration, o temperatura ang membranes at mga tubo. Huwag kailanman paghaluin ang bleach at acid products, dahil naglalabas ng chlorine gas ang halo. Dini-disinfect ang mga linyang nagkokonekta ng bawat machine sa loop, pati ang machines mismo, bilang bahagi ng parehong programa. Naghahatid pa rin ng kontaminadong fluid ang malinis na loop na nagsu-supply sa maruming connector hose.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 7.</b> Chemical disinfection, start to release. Six steps of a chemical disinfection ending with a negative residual test.</figcaption>",
+   "<figcaption><b>Figure 7.</b> Chemical disinfection, mula simula hanggang release. Anim na hakbang ng chemical disinfection na nagtatapos sa negative residual test.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 8.</b> Heat or chemical. Comparison of heat and chemical disinfection.</figcaption>",
+   "<figcaption><b>Figure 8.</b> Heat o chemical. Paghahambing ng heat at chemical disinfection.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>Troubleshooting a disinfection</h2>",
+   "<h2>Pag-troubleshoot ng disinfection</h2>"
+  ],
+  [
+   "<th>Problem</th>",
+   "<th>Problema</th>"
+  ],
+  [
+   "<th>Likely cause</th>",
+   "<th>Malamang na sanhi</th>"
+  ],
+  [
+   "<th>Action</th>",
+   "<th>Gagawin</th>"
+  ],
+  [
+   "<td>No disinfectant at the farthest point</td>",
+   "<td>Walang disinfectant sa pinakamalayong punto</td>"
+  ],
+  [
+   "<td>A closed valve, an air lock, too small a dose, or a pump not running</td>",
+   "<td>Saradong valve, air lock, masyadong maliit na dose, o hindi tumatakbong pump</td>"
+  ],
+  [
+   "<td>Do not start the dwell clock; find and correct the cause; confirm at every point</td>",
+   "<td>Huwag simulan ang dwell clock; hanapin at itama ang sanhi; kumpirmahin sa bawat punto</td>"
+  ],
+  [
+   "<td>Concentration low everywhere</td>",
+   "<td>Mababa ang concentration sa lahat ng lugar</td>"
+  ],
+  [
+   "<td>A dilution error, expired stock, or a system volume larger than assumed</td>",
+   "<td>Dilution error, expired na stock, o system volume na mas malaki kaysa inakala</td>"
+  ],
+  [
+   "<td>Recalculate; check the stock; add more by procedure and retest</td>",
+   "<td>Kalkulahin ulit; i-check ang stock; magdagdag ayon sa procedure at mag-retest</td>"
+  ],
+  [
+   "<td>Residual will not clear at one outlet</td>",
+   "<td>Hindi nawawala ang residual sa isang outlet</td>"
+  ],
+  [
+   "<td>A dead leg or a long hose holding disinfectant</td>",
+   "<td>Dead leg o mahabang hose na may naiwang disinfectant</td>"
+  ],
+  [
+   "<td>Flush that outlet longer; report the dead leg</td>",
+   "<td>I-flush nang mas matagal ang outlet na iyon; i-report ang dead leg</td>"
+  ],
+  [
+   "<td>Residual clears, then reappears</td>",
+   "<td>Nawawala ang residual, tapos bumabalik</td>"
+  ],
+  [
+   "<td>Disinfectant trapped in a tank, a filter housing, or a branch is washing out slowly</td>",
+   "<td>Dahan-dahang nahuhugasan palabas ang disinfectant na naipit sa tank, filter housing, o branch</td>"
+  ],
+  [
+   "<td>Keep rinsing; drain and rinse the tank or housing; retest every outlet</td>",
+   "<td>Ipagpatuloy ang rinse; i-drain at banlawan ang tank o housing; i-retest ang bawat outlet</td>"
+  ],
+  [
+   "<td>Counts back up within two weeks</td>",
+   "<td>Mataas na ulit ang counts sa loob ng dalawang linggo</td>"
+  ],
+  [
+   "<td>Mature biofilm, or a source such as a dead leg, a tank, old hoses, or the bicarbonate system</td>",
+   "<td>Mature na biofilm, o source gaya ng dead leg, tank, lumang hoses, o bicarbonate system</td>"
+  ],
+  [
+   "<td>Report; investigate the source; a different agent, repeated cycles, or replacement of parts may be needed</td>",
+   "<td>I-report; imbestigahan ang source; puwedeng kailanganin ang ibang agent, paulit-ulit na cycles, o pagpapalit ng mga piyesa</td>"
+  ],
+  [
+   "<td>Strong smell, coughing, sore eyes</td>",
+   "<td>Matapang na amoy, pag-ubo, mahapding mata</td>"
+  ],
+  [
+   "<td>Poor ventilation or a spill</td>",
+   "<td>Mahinang ventilation o spill</td>"
+  ],
+  [
+   "<td>Leave the area, ventilate, follow the safety data sheet, and report</td>",
+   "<td>Umalis sa lugar, magpahangin, sundin ang safety data sheet, at i-report</td>"
+  ],
+  [
+   "<p>Notice that the first row stops the clock. Dwell time counts only from the moment the disinfectant is proven at full strength at the farthest point. Time spent before that does not count, however long it was.</p>",
+   "<p>Pansinin na pinapahinto ng unang row ang orasan. Nagsisimula lang mabilang ang dwell time mula sa sandaling napatunayang nasa buong concentration ang disinfectant sa pinakamalayong punto. Hindi kasama ang oras bago iyon, gaano man kahaba.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 6</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 6</div>"
+  ],
+  [
+   "<h2>Working safely with chemicals</h2>",
+   "<h2>Ligtas na pagtatrabaho gamit ang chemicals</h2>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 9 &middot; Rules for the chemical store</p>",
+   "<p class=\"tc-viz-title\">Figure 9 &middot; Mga patakaran para sa chemical storage</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Read the safety data sheet</b>Do it before you first handle any product.</div><div class=\"tc-card\"><b>Wear what it says</b>Usually gloves, eye protection, and an apron; sometimes a respirator.</div><div class=\"tc-card\"><b>Never mix</b>Bleach with acid, or any two products, unless the procedure says so.</div><div class=\"tc-card\"><b>Label everything</b>Including spray bottles and transfer containers.</div><div class=\"tc-card\"><b>Ventilate</b>Keep the room aired during disinfection.</div><div class=\"tc-card\"><b>Know the eyewash</b>Find it before you need it.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Basahin ang safety data sheet</b>Gawin ito bago mo unang hawakan ang anumang produkto.</div><div class=\"tc-card\"><b>Isuot ang sinasabi nito</b>Karaniwang gloves, eye protection, at apron; kung minsan ay respirator.</div><div class=\"tc-card\"><b>Huwag kailanman maghalo</b>Ng bleach at acid, o anumang dalawang produkto, maliban kung sinabi ng procedure.</div><div class=\"tc-card\"><b>Lagyan ng label ang lahat</b>Kasama ang spray bottles at transfer containers.</div><div class=\"tc-card\"><b>Magpahangin</b>Panatilihing maaliwalas ang kuwarto habang nagdi-disinfect.</div><div class=\"tc-card\"><b>Alamin ang eyewash</b>Hanapin bago mo pa kailanganin.</div></div>"
+  ],
+  [
+   "<p>Salt, citric acid, peracetic acid, and bleach are common in a water room. Each is safe when handled as directed and harmful when it is not. If you spill one, report it and clean it up by the written method. Do not hose it into the drain.</p>",
+   "<p>Karaniwan sa water room ang salt, citric acid, peracetic acid, at bleach. Ligtas ang bawat isa kapag hinawakan ayon sa instructions at nakakapinsala kapag hindi. Kung may natapon, i-report at linisin ayon sa nakasulat na paraan. Huwag itong itulak sa drain gamit ang hose.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>Disinfectant did not reach the end</h3>",
+   "<h3>Hindi umabot ang disinfectant sa dulo</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>During a chemical disinfection on Sunday, the test strip at the farthest outlet, beside station 14, shows no disinfectant.</dd>",
+   "<dd>Habang may chemical disinfection noong Linggo, walang disinfectant na ipinakita ang test strip sa pinakamalayong outlet, sa tabi ng station 14.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>A valve is closed, the dose was too small, or the disinfectant was not circulated long enough.</dd>",
+   "<dd>May saradong valve, masyadong maliit ang dose, o hindi sapat ang tagal ng circulation ng disinfectant.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Do not start the dwell time. Find the cause, correct it, and confirm disinfectant at every point before the timing begins.</dd>",
+   "<dd>Huwag simulan ang dwell time. Hanapin ang sanhi, itama ito, at kumpirmahin ang disinfectant sa bawat punto bago simulan ang oras.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>A disinfection that misses part of the loop leaves a seed for bacteria to grow back.</dd>",
+   "<dd>Ang disinfection na may hindi naaabot na bahagi ng loop ay nag-iiwan ng pagsisimulan ng muling pagdami ng bacteria.</dd>"
+  ],
+  [
+   "<h3>A chemical splash</h3>",
+   "<h3>Tilamsik ng chemical</h3>"
+  ],
+  [
+   "<dd>During the Sunday disinfection, peracetic acid splashes onto a colleague&rsquo;s forearm as he disconnects a hose.</dd>",
+   "<dd>Sa disinfection noong Linggo, tumilamsik ang peracetic acid sa bisig ng katrabaho habang dini-disconnect niya ang hose.</dd>"
+  ],
+  [
+   "<dd>The chemical burns skin, and its vapor irritates the lungs.</dd>",
+   "<dd>Nakakapaso ng balat ang chemical, at nakaka-irritate sa baga ang singaw nito.</dd>"
+  ],
+  [
+   "<dd>Rinse with running water for the time stated on the safety data sheet, remove any contaminated clothing, and report the injury for medical assessment.</dd>",
+   "<dd>Banlawan ng dumadaloy na tubig sa tagal na nakasaad sa safety data sheet, tanggalin ang anumang kontaminadong damit, at i-report ang pinsala para sa medical assessment.</dd>"
+  ],
+  [
+   "<dd>First aid in the first minute decides how bad the injury will be.</dd>",
+   "<dd>Ang first aid sa unang minuto ang nagtatakda kung gaano kalala ang pinsala.</dd>"
+  ],
+  [
+   "<h3>Residual at one outlet</h3>",
+   "<h3>Residual sa isang outlet</h3>"
+  ],
+  [
+   "<dd>After rinsing, every outlet tests negative except the one in the isolation room, which stays faintly positive.</dd>",
+   "<dd>Pagkatapos ng rinse, negative ang bawat outlet maliban sa nasa isolation room, na nananatiling bahagyang positive.</dd>"
+  ],
+  [
+   "<dd>That branch is longer or has less flow, so disinfectant is still washing out of it.</dd>",
+   "<dd>Mas mahaba ang branch na iyon o mas kaunti ang flow, kaya nahuhugasan pa rin palabas ang disinfectant mula rito.</dd>"
+  ],
+  [
+   "<dd>Keep flushing that outlet and retest until it is negative. Do not release the system while any outlet is positive. Report the branch as a possible dead leg.</dd>",
+   "<dd>Patuloy na i-flush ang outlet na iyon at mag-retest hanggang maging negative. Huwag i-release ang system habang may anumang outlet na positive. I-report ang branch bilang posibleng dead leg.</dd>"
+  ],
+  [
+   "<dd>One missed outlet means one patient exposed to disinfectant.</dd>",
+   "<dd>Isang outlet na hindi na-check ay isang pasyenteng malalantad sa disinfectant.</dd>"
+  ],
+  [
+   "<h3>Disinfection postponed again</h3>",
+   "<h3>Ipinagpaliban ulit ang disinfection</h3>"
+  ],
+  [
+   "<dd>The monthly disinfection has been put off twice, because the unit ran extra shifts.</dd>",
+   "<dd>Dalawang beses nang ipinagpaliban ang monthly disinfection, dahil nagdagdag ng shifts ang unit.</dd>"
+  ],
+  [
+   "<dd>Counts are probably climbing, and biofilm is maturing.</dd>",
+   "<dd>Malamang na tumataas ang counts, at nagma-mature ang biofilm.</dd>"
+  ],
+  [
+   "<dd>Report the overdue status in writing and ask for a fixed slot. Bring the culture sampling forward.</dd>",
+   "<dd>I-report nang nakasulat na overdue na at humiling ng takdang slot. Agahan ang culture sampling.</dd>"
+  ],
+  [
+   "<dd>A disinfection that waits for a quiet day never happens.</dd>",
+   "<dd>Hindi kailanman nangyayari ang disinfection na naghihintay ng araw na hindi abala.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Disinfect on schedule, before the counts rise.</li><li>Check the strength printed on the stock container every time.</li><li>Use the high-range strip to prove the disinfectant arrived, and the residual strip to prove it has gone.</li><li>Never mix bleach and acid products.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Mag-disinfect ayon sa schedule, bago tumaas ang counts.</li><li>I-check ang concentration na naka-print sa stock container sa bawat pagkakataon.</li><li>Gamitin ang high-range strip para patunayang umabot ang disinfectant, at ang residual strip para patunayang wala na ito.</li><li>Huwag kailanman paghaluin ang bleach at acid products.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: Chills on the Wednesday shift</h2>",
+   "<h2>Balik sa case: Panginginig sa shift ng Miyerkules</h2>"
+  ],
+  [
+   "<p><strong>What the three patients share.</strong> They share a shift, and they share the same water and dialysate supply. Reactions in several patients at the same time point to something common to all of them, not to three separate infections. Tell the charge nurse immediately that the water system may be involved and that a disinfection was missed.</p>",
+   "<p><strong>Ano ang pare-pareho sa tatlong pasyente.</strong> Pareho sila ng shift, at pareho ang water at dialysate supply nila. Ang sabay-sabay na reactions sa ilang pasyente ay nagtuturo sa bagay na pare-pareho sa kanilang lahat, hindi sa tatlong magkahiwalay na infection. Sabihin agad sa charge nurse na puwedeng sangkot ang water system at may hindi nagawang disinfection.</p>"
+  ],
+  [
+   "<p><strong>Was the last culture acceptable?</strong> The number was, but the trend was not. The result of 40 colony-forming unit (CFU)/mL was under the limit of 100 and under a typical action level of 50. It had also quadrupled in a month. That rise, together with a postponed disinfection, called for action two weeks ago.</p>",
+   "<p><strong>Acceptable ba ang huling culture?</strong> Ang numero, oo, pero ang trend, hindi. Mas mababa sa limit na 100 at karaniwang action level na 50 ang resultang 40 colony-forming unit (CFU)/mL. Pero apat na beses din itong tumaas sa loob ng isang buwan. Ang pagtaas na iyon, kasama ang ipinagpalibang disinfection, ay nangangailangan na ng aksyon dalawang linggo na ang nakaraan.</p>"
+  ],
+  [
+   "<p><strong>What to do now, and what is not yours.</strong> Follow the direction of the nurse and the medical director. Collect water and dialysate samples for culture and endotoxin before any disinfection, so that the evidence of what patients were exposed to is not destroyed. Then disinfect and document the rinse. Whether treatments continue, stop, or move is a clinical decision, not yours. Finally, report the postponed disinfection as a system problem to be reviewed, because a unit that is busy will always find a reason to postpone it again.</p>",
+   "<p><strong>Ano ang gagawin ngayon, at ano ang hindi iyo.</strong> Sundin ang direksyon ng nurse at medical director. Kumuha ng water at dialysate samples para sa culture at endotoxin bago ang anumang disinfection, para hindi masira ang ebidensya ng exposure ng mga pasyente. Pagkatapos, mag-disinfect at i-document ang rinse. Clinical decision kung magpapatuloy, hihinto, o lilipat ang treatments, hindi sa iyo. Panghuli, i-report ang ipinagpalibang disinfection bilang problema sa sistema na dapat i-review, dahil laging makakahanap ng dahilan ang abalang unit para ipagpaliban itong muli.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Interactive case &middot; fictional</div>",
+   "<div class=\"section-tag\">Interactive case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Interactive case: Saturday night disinfection</h2>",
+   "<h2>Interactive case: Disinfection sa Sabado ng gabi</h2>"
+  ],
+  [
+   "<p>Work through a shift one decision at a time. The panel at the top changes with what you choose. After each choice you see why it is, or is not, the best move; after a weaker one you can try again or carry on and see where it leads. Your first choice at each step is scored. The score stays on this device and nothing is sent anywhere. In real practice, your unit&rsquo;s protocol and the people responsible for each decision come first.</p>",
+   "<p>Dumaan sa isang shift nang paisang desisyon. Nagbabago ang panel sa itaas ayon sa pinipili mo. Pagkatapos ng bawat pagpili, makikita mo kung bakit ito ang pinakamagandang hakbang o hindi; pagkatapos ng mas mahinang pagpili, puwede kang sumubok muli o magpatuloy para makita kung saan ito hahantong. May score ang una mong pagpili sa bawat hakbang. Nananatili sa device na ito ang score at walang ipinapadala saanman. Sa aktwal na trabaho, nauuna ang protocol ng unit mo at ang mga taong responsable sa bawat desisyon.</p>"
+  ],
+  [
+   "<p style=\"padding:14px\">This interactive case needs JavaScript. The opening case and case review in this module cover the same ground.</p>",
+   "<p style=\"padding:14px\">Kailangan ng JavaScript ang interactive case na ito. Pareho ang tinatalakay ng opening case at case review sa module na ito.</p>"
+  ]
+ ]
+}

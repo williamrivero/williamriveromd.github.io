@@ -1,0 +1,577 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">How dialysate is mixed and checked, how conductivity is measured and verified, what bypass does, and how to troubleshoot conductivity alarms.</p>",
+   "<p class=\"hero-sub\">Paano hinahalo at chine-check ang dialysate, paano sinusukat at vine-verify ang conductivity, ano ang ginagawa ng bypass, at paano i-troubleshoot ang conductivity alarms.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Explain how the machine proportions water and two concentrates, and why the concentrate system must match.</li>",
+   "<li>Ipaliwanag kung paano pinaghahalo ng machine ang tubig at dalawang concentrate sa tamang proportion, at bakit dapat tugma ang concentrate system.</li>"
+  ],
+  [
+   "<li>Explain how conductivity is measured, temperature-compensated, and independently protected.</li>",
+   "<li>Ipaliwanag kung paano sinusukat, kino-compensate para sa temperature, at hiwalay na pinoprotektahan ang conductivity.</li>"
+  ],
+  [
+   "<li>Verify conductivity against a reference meter and prove bypass.</li>",
+   "<li>I-verify ang conductivity gamit ang reference meter at patunayan ang bypass.</li>"
+  ],
+  [
+   "<li>Troubleshoot conductivity alarms, starting from shared and simple causes.</li>",
+   "<li>I-troubleshoot ang conductivity alarms, simula sa pinagsasaluhan at simpleng mga sanhi.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Think of the pharmacist at the corner botika who mixes a child&rsquo;s syrup from a powder. She adds water to the line on the bottle, shakes it, and checks the label before handing it over. At the mixing stage, the machine is that pharmacist. It combines water with an acid concentrate and a bicarbonate concentrate in exact proportion, then checks its own work by measuring how well the mixture conducts electricity. If the check fails, it sends the fluid to the drain instead of to the patient. Your work is to make sure that check is true.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Isipin ang pharmacist sa botika sa kanto na naghahalo ng syrup ng bata mula sa powder. Nagdadagdag siya ng tubig hanggang sa guhit sa bote, inaalog ito, at chine-check ang label bago iabot. Sa mixing stage, ang machine ang pharmacist na iyon. Pinagsasama nito ang tubig, acid concentrate, at bicarbonate concentrate sa eksaktong proportion, saka chine-check ang sariling trabaho sa pagsukat kung gaano kahusay mag-conduct ng kuryente ang mixture. Kung bumagsak sa check, dinadala nito ang fluid sa drain sa halip na sa pasyente. Trabaho mong tiyaking totoo ang check na iyon.</div>"
+  ],
+  [
+   "<p>The picture has a limit. The pharmacist reads the label and knows which medicine is in the bottle. The machine cannot read labels. Its check sees only the total amount of dissolved salt, so it trusts that the right concentrates were connected and that it was configured for them.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Binabasa ng pharmacist ang label at alam kung anong gamot ang nasa bote. Hindi nakakabasa ng labels ang machine. Kabuuang dami lang ng dissolved salt ang nakikita ng check nito, kaya umaasa itong tama ang concentrates na nakakonekta at naka-configure ito para sa mga iyon.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Proportioning</b>Mixing water and concentrates in a fixed ratio.</div><div class=\"tc-card\"><b>Concentrate system</b>The particular ratio a machine is configured for.</div><div class=\"tc-card\"><b>Conductivity cell</b>The sensor that measures conductivity.</div><div class=\"tc-card\"><b>Temperature compensation</b>Correcting a conductivity reading to a standard temperature.</div><div class=\"tc-card\"><b>Bypass</b>Diverting dialysate to the drain when it is not safe.</div><div class=\"tc-card\"><b>Reference meter</b>A calibrated conductivity meter used to check the machine.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Proportioning</b>Paghahalo ng tubig at concentrates sa fixed ratio.</div><div class=\"tc-card\"><b>Concentrate system</b>Partikular na ratio na naka-configure sa machine.</div><div class=\"tc-card\"><b>Conductivity cell</b>Sensor na sumusukat sa conductivity.</div><div class=\"tc-card\"><b>Temperature compensation</b>Pag-correct ng conductivity reading para sa standard temperature.</div><div class=\"tc-card\"><b>Bypass</b>Paglihis ng dialysate sa drain kapag hindi ito ligtas.</div><div class=\"tc-card\"><b>Reference meter</b>Calibrated conductivity meter na ginagamit pang-check ng machine.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: A machine from the other unit</h2>",
+   "<h2>Case: Machine mula sa kabilang unit</h2>"
+  ],
+  [
+   "<p>On a Thursday, one of the unit&rsquo;s machines breaks down. To cover the gap, a machine is borrowed from the network&rsquo;s other center. It is the same model, but that center uses a different brand of concentrate.</p>",
+   "<p>Huwebes, nasira ang isa sa machines ng unit. Para punan ang kakulangan, humiram ng machine mula sa kabilang center ng network. Pareho ang model, pero ibang brand ng concentrate ang ginagamit ng center na iyon.</p>"
+  ],
+  [
+   "<p>On its first treatment, at eight in the morning, the conductivity will not stabilize, and the machine goes in and out of bypass. The nurse, Ms. Angelica Torres, finds the biomedical technician, Mr. Rodel Castillo, and asks him to &ldquo;adjust the conductivity so it stops alarming.&rdquo;</p>",
+   "<p>Sa unang treatment nito, alas-otso ng umaga, hindi maging stable ang conductivity, at paulit-ulit na pumapasok at lumalabas sa bypass ang machine. Hinanap ng nurse na si Ms. Angelica Torres ang biomedical technician na si Mr. Rodel Castillo, at hiniling na &ldquo;i-adjust ang conductivity para tumigil sa pag-alarm.&rdquo;</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What is the most likely explanation?</li>",
+   "<li>Ano ang pinakamalamang na paliwanag?</li>"
+  ],
+  [
+   "<li>Why is adjusting the conductivity the wrong response?</li>",
+   "<li>Bakit maling tugon ang pag-adjust ng conductivity?</li>"
+  ],
+  [
+   "<li>What should be checked on any machine that moves between sites?</li>",
+   "<li>Ano ang dapat i-check sa anumang machine na inililipat sa pagitan ng sites?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Proportioning and conductivity</h2>",
+   "<h2>Proportioning at conductivity</h2>"
+  ],
+  [
+   "<p>Dialysate is made from three streams: treated water, acid concentrate, and bicarbonate concentrate. The machine mixes them in a fixed ratio, and that ratio depends on the concentrate system the machine is set up for. Ratio systems are not interchangeable. The concentrates must match the machine&rsquo;s configuration.</p>",
+   "<p>Ginagawa ang dialysate mula sa tatlong daloy: treated water, acid concentrate, at bicarbonate concentrate. Hinahalo ito ng machine sa fixed ratio, at nakadepende ang ratio na iyon sa concentrate system kung saan naka-set up ang machine. Hindi puwedeng pagpalitin ang ratio systems. Dapat tugma ang concentrates sa configuration ng machine.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 2.</b> Mixing and checking dialysate. Schematic of proportioning with control and protective conductivity cells.</figcaption>",
+   "<figcaption><b>Figure 2.</b> Paghahalo at pag-check ng dialysate. Schematic ng proportioning na may control at protective conductivity cells.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> The total, not the recipe. Two different concentrates producing the same conductivity reading.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Ang kabuuan, hindi ang recipe. Dalawang magkaibang concentrate na nagbibigay ng parehong conductivity reading.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 4 &middot; Two ways machines proportion</p>",
+   "<p class=\"tc-viz-title\">Figure 4 &middot; Dalawang paraan ng proportioning ng machines</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Fixed-volume (volumetric)</b>Pumps or chambers deliver set volumes of each stream. Conductivity is then a check on the result.</div><div class=\"tc-card\"><b>Conductivity feedback (servo)</b>Pumps are adjusted until conductivity reaches the target. A second, independent sensor guards against a fault in the first.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Fixed-volume (volumetric)</b>Nagbibigay ang pumps o chambers ng nakatakdang volumes ng bawat daloy. Saka ginagamit ang conductivity bilang check ng resulta.</div><div class=\"tc-card\"><b>Conductivity feedback (servo)</b>Ina-adjust ang pumps hanggang maabot ng conductivity ang target. Nagbabantay ang pangalawang independent sensor laban sa fault sa una.</div></div>"
+  ],
+  [
+   "<p>Why conductivity? Pure water carries almost no electricity. Every dissolved salt adds charged particles, and each one makes the fluid carry current a little better. Final dialysate usually reads around 13 to 15 millisiemens per centimeter, depending on the prescription.</p>",
+   "<p>Bakit conductivity? Halos walang kuryenteng dinadala ang pure water. Bawat dissolved salt ay nagdadagdag ng charged particles, at bawat isa ay bahagyang nagpapahusay sa pagdala ng current ng fluid. Karaniwang nasa 13 hanggang 15 millisiemens per centimeter ang basa ng final dialysate, depende sa prescription.</p>"
+  ],
+  [
+   "<p>The weakness follows from the same physics. Conductivity measures only the total. It cannot tell which salts are present, so a wrong concentrate can still produce a believable number. That is why operators read the label, and why your calibration of the sensor matters: all of the machine&rsquo;s confidence in its mix rests on that one measurement.</p>",
+   "<p>Mula rin sa parehong physics ang kahinaan nito. Kabuuan lang ang sinusukat ng conductivity. Hindi nito matukoy kung anong salts ang naroon, kaya puwede pa ring magbigay ng kapani-paniwalang numero ang maling concentrate. Kaya binabasa ng operators ang label, at kaya mahalaga ang calibration mo ng sensor: sa iisang sukat na iyon nakasalalay ang lahat ng tiwala ng machine sa halo nito.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 5.</b> What correct dialysate is for: its composition sets the direction and speed of exchange across the membrane. A machine that mixes wrongly changes the treatment.</figcaption>",
+   "<figcaption><b>Figure 5.</b> Para saan ang tamang dialysate: ang composition nito ang nagtatakda ng direksyon at bilis ng exchange sa membrane. Binabago ng machine na mali ang halo ang treatment.</figcaption>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>The conductivity alarm protects against a wrong total. It cannot protect against the wrong recipe. Check sensor accuracy against a reference meter, not against the machine&rsquo;s own display.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Nagpoprotekta ang conductivity alarm laban sa maling kabuuan. Hindi ito makakapagprotekta laban sa maling recipe. I-check ang sensor accuracy gamit ang reference meter, hindi ang sariling display ng machine.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>How conductivity is measured and compensated</h2>",
+   "<h2>Paano sinusukat at kino-compensate ang conductivity</h2>"
+  ],
+  [
+   "<p>A conductivity cell passes a small alternating current between electrodes in the fluid. The more dissolved ions there are, the more easily current flows. Two things besides the salt content also change the reading, and both matter to you.</p>",
+   "<p>Nagpapadaan ang conductivity cell ng maliit na alternating current sa pagitan ng electrodes sa fluid. Habang mas marami ang dissolved ions, mas madaling dumadaloy ang current. May dalawang bagay bukod sa salt content na nagbabago rin ng reading, at pareho itong mahalaga sa iyo.</p>"
+  ],
+  [
+   "<th>Influence</th>",
+   "<th>Nakakaimpluwensya</th>"
+  ],
+  [
+   "<th>Effect</th>",
+   "<th>Epekto</th>"
+  ],
+  [
+   "<th>Consequence for your work</th>",
+   "<th>Epekto sa trabaho mo</th>"
+  ],
+  [
+   "<td>Temperature</td>",
+   "<td>Temperatura</td>"
+  ],
+  [
+   "<td>Conductivity rises by roughly 2 percent for each degree Celsius</td>",
+   "<td>Tumataas ang conductivity nang humigit-kumulang 2 percent sa bawat degree Celsius</td>"
+  ],
+  [
+   "<td>Machines and meters correct the reading to a standard temperature. The machine and your reference meter must use the same reference temperature, or they will disagree while both are right</td>",
+   "<td>Kino-correct ng machines at meters ang reading para sa standard temperature. Dapat pareho ang reference temperature ng machine at reference meter mo, kung hindi ay hindi magtutugma ang mga ito kahit parehong tama</td>"
+  ],
+  [
+   "<td>Deposits and air on the electrodes</td>",
+   "<td>Deposits at hangin sa electrodes</td>"
+  ],
+  [
+   "<td>Scale or bubbles reduce the contact area and lower the reading</td>",
+   "<td>Binabawasan ng scale o bubbles ang contact area at pinapababa ang reading</td>"
+  ],
+  [
+   "<td>A scaled cell makes the machine add more concentrate than intended</td>",
+   "<td>Pinapadagdag ng cell na may scale ang machine ng concentrate nang higit sa nilalayon</td>"
+  ],
+  [
+   "<p>Why does temperature matter so much? Warm ions move faster through water, so the same fluid carries current more easily when it is warm. The worked example shows how large that effect is.</p>",
+   "<p>Bakit napakahalaga ng temperature? Mas mabilis gumalaw ang mainit na ions sa tubig, kaya mas madaling magdala ng current ang parehong fluid kapag mainit. Ipinapakita ng worked example kung gaano kalaki ang epektong iyon.</p>"
+  ],
+  [
+   "<p>Machines have at least two cells in the final dialysate: one that controls or monitors the mix, and an independent one that protects. Some machines also measure after the first concentrate is added, to check each stage. The flow diagram shows where each cell sits.</p>",
+   "<p>May hindi bababa sa dalawang cell ang machines sa final dialysate: isang kumokontrol o nagmo-monitor sa halo, at isang independent na nagpoprotekta. May ilang machines na sumusukat din pagkatapos idagdag ang unang concentrate, para i-check ang bawat stage. Ipinapakita ng flow diagram kung nasaan ang bawat cell.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Bypass: the safe state</h2>",
+   "<h2>Bypass: ang safe state</h2>"
+  ],
+  [
+   "<p>When conductivity or temperature leaves its limits, a valve sends the dialysate straight to the drain, so it never reaches the dialyzer. Blood keeps circulating, but no exchange takes place. This is bypass. It is the machine&rsquo;s way of saying, &ldquo;I do not trust this fluid.&rdquo;</p>",
+   "<p>Kapag lumabas sa limits ang conductivity o temperature, ipinapadala ng valve ang dialysate diretso sa drain, kaya hindi ito kailanman umaabot sa dialyzer. Patuloy ang circulation ng dugo, pero walang exchange na nagaganap. Ito ang bypass. Paraan ito ng machine ng pagsabing, &ldquo;Hindi ko pinagkakatiwalaan ang fluid na ito.&rdquo;</p>"
+  ],
+  [
+   "<figcaption><b>Figure 6.</b> Bypass: the safe state. Normal flow and bypass flow of dialysate compared.</figcaption>",
+   "<figcaption><b>Figure 6.</b> Bypass: ang safe state. Paghahambing ng normal flow at bypass flow ng dialysate.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 7 &middot; What happens in a conductivity alarm</p>",
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Ano ang nangyayari sa conductivity alarm</p>"
+  ],
+  [
+   "<li><b>Sensor detects</b>The reading is outside the alarm window.</li>",
+   "<li><b>Nakakakita ang sensor</b>Nasa labas ng alarm window ang reading.</li>"
+  ],
+  [
+   "<li><b>Bypass valve switches</b>Dialysate goes to the drain, not to the dialyzer.</li>",
+   "<li><b>Lumilipat ang bypass valve</b>Pumupunta sa drain ang dialysate, hindi sa dialyzer.</li>"
+  ],
+  [
+   "<li><b>Alarm sounds</b>The operator is alerted.</li>",
+   "<li><b>Tumutunog ang alarm</b>Naaalerto ang operator.</li>"
+  ],
+  [
+   "<li><b>Cause corrected</b>For example, an empty concentrate container is replaced.</li>",
+   "<li><b>Naitama ang sanhi</b>Halimbawa, napalitan ang walang laman na concentrate container.</li>"
+  ],
+  [
+   "<li><b>Reading stabilizes</b>Only then does dialysate return to the dialyzer.</li>",
+   "<li><b>Nagiging stable ang reading</b>Saka lang bumabalik ang dialysate sa dialyzer.</li>"
+  ],
+  [
+   "<p>When you test a machine, your work is to prove that this chain holds: that an out-of-range reading really does switch the valve. Use the method in the service manual.</p>",
+   "<p>Kapag tine-test mo ang machine, trabaho mong patunayan na gumagana ang pagkakasunod na ito: na talagang naililipat ng out-of-range reading ang valve. Gamitin ang paraan sa service manual.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>Verifying conductivity with a reference meter</h2>",
+   "<h2>Pag-verify ng conductivity gamit ang reference meter</h2>"
+  ],
+  [
+   "<p>A verification is only as good as the reference you compare against. Before you trust your meter to judge the machine, prove the meter itself.</p>",
+   "<p>Kasinghusay lang ng reference na pinaghahambingan mo ang verification. Bago pagkatiwalaan ang meter mo na humusga sa machine, patunayan muna ang meter mismo.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 8 &middot; A conductivity verification</p>",
+   "<p class=\"tc-viz-title\">Figure 8 &middot; Isang conductivity verification</p>"
+  ],
+  [
+   "<li><b>Reference</b>A calibrated meter, checked that day against standard solution.</li>",
+   "<li><b>Reference</b>Calibrated meter, na na-check sa standard solution sa araw na iyon.</li>"
+  ],
+  [
+   "<li><b>Match settings</b>The same reference temperature and units as the machine.</li>",
+   "<li><b>Itugma ang settings</b>Parehong reference temperature at units sa machine.</li>"
+  ],
+  [
+   "<li><b>Steady state</b>Correct concentrates connected; the machine stable in dialysis mode.</li>",
+   "<li><b>Steady state</b>Tamang concentrates ang nakakonekta; stable ang machine sa dialysis mode.</li>"
+  ],
+  [
+   "<li><b>Sample</b>From the point, and by the method, that the manual specifies; rinse the probe or cell with sample first.</li>",
+   "<li><b>Sample</b>Mula sa point, at sa paraang, itinakda ng manual; banlawan muna ang probe o cell gamit ang sample.</li>"
+  ],
+  [
+   "<li><b>Compare</b>The reference against the display, for each cell the manual lists.</li>",
+   "<li><b>Ikumpara</b>Ang reference sa display, para sa bawat cell na nakalista sa manual.</li>"
+  ],
+  [
+   "<li><b>Decide</b>Within tolerance, record. Outside, clean or descale, then calibrate by the manual and repeat.</li>",
+   "<li><b>Magpasya</b>Kung pasok sa tolerance, itala. Kung labas, linisin o i-descale, saka i-calibrate ayon sa manual at ulitin.</li>"
+  ],
+  [
+   "<th>Common error</th>",
+   "<th>Karaniwang error</th>"
+  ],
+  [
+   "<th>Result</th>",
+   "<th>Resulta</th>"
+  ],
+  [
+   "<td>Meter not checked against standard solution</td>",
+   "<td>Hindi na-check ang meter sa standard solution</td>"
+  ],
+  [
+   "<td>You may adjust a correct machine to match a wrong meter</td>",
+   "<td>Puwede mong ma-adjust ang tamang machine para tumugma sa maling meter</td>"
+  ],
+  [
+   "<td>Different reference temperatures</td>",
+   "<td>Magkaibang reference temperatures</td>"
+  ],
+  [
+   "<td>A false disagreement of several percent</td>",
+   "<td>Maling pagkakaiba na ilang percent</td>"
+  ],
+  [
+   "<td>Sample allowed to cool or sit</td>",
+   "<td>Hinayaang lumamig o nakatengga ang sample</td>"
+  ],
+  [
+   "<td>The reading drifts; bicarbonate dialysate loses carbon dioxide</td>",
+   "<td>Lumilihis ang reading; nawawalan ng carbon dioxide ang bicarbonate dialysate</td>"
+  ],
+  [
+   "<td>Probe not rinsed with sample</td>",
+   "<td>Hindi nabanlawan ng sample ang probe</td>"
+  ],
+  [
+   "<td>Carry-over from the last measurement</td>",
+   "<td>May carry-over mula sa huling pagsukat</td>"
+  ],
+  [
+   "<td>Measuring before the machine is stable</td>",
+   "<td>Pagsukat bago maging stable ang machine</td>"
+  ],
+  [
+   "<td>Meaningless numbers</td>",
+   "<td>Mga numerong walang saysay</td>"
+  ],
+  [
+   "<td>Wrong concentrate connected for the test</td>",
+   "<td>Maling concentrate ang nakakonekta para sa test</td>"
+  ],
+  [
+   "<td>The machine appears out of calibration when it is not</td>",
+   "<td>Mukhang out of calibration ang machine kahit hindi naman</td>"
+  ],
+  [
+   "<p>Once the reading is verified, prove the protection. By the manual&rsquo;s method, create an out-of-limit condition and confirm the alarm and bypass. Record the as-found and as-left values and the meter&rsquo;s identity.</p>",
+   "<p>Kapag na-verify na ang reading, patunayan ang protection. Gamit ang paraan sa manual, gumawa ng out-of-limit condition at kumpirmahin ang alarm at bypass. Itala ang as-found at as-left values at ang identity ng meter.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>Troubleshooting conductivity alarms</h2>",
+   "<h2>Pag-troubleshoot ng conductivity alarms</h2>"
+  ],
+  [
+   "<p>Read the pattern before you touch the machine. Who is affected, when it started, and which way the reading is off usually point to the cause.</p>",
+   "<p>Basahin ang pattern bago hawakan ang machine. Kung sino ang apektado, kailan nagsimula, at saang direksyon mali ang reading ang karaniwang nagtuturo sa sanhi.</p>"
+  ],
+  [
+   "<th>Pattern</th>",
+   "<th>Pattern</th>"
+  ],
+  [
+   "<th>Likely cause</th>",
+   "<th>Malamang na sanhi</th>"
+  ],
+  [
+   "<th>First checks</th>",
+   "<th>Mga unang check</th>"
+  ],
+  [
+   "<td>Several machines at once</td>",
+   "<td>Ilang machines nang sabay-sabay</td>"
+  ],
+  [
+   "<td>Shared concentrate supply or water</td>",
+   "<td>Pinagsasaluhang concentrate supply o tubig</td>"
+  ],
+  [
+   "<td>Central tank level, batch, valve; water alarms</td>",
+   "<td>Level ng central tank, batch, valve; water alarms</td>"
+  ],
+  [
+   "<td>One machine, just after a container change</td>",
+   "<td>Isang machine, pagkatapos lang magpalit ng container</td>"
+  ],
+  [
+   "<td>Pick-up tube out of the fluid, wrong product, or air drawn in</td>",
+   "<td>Wala sa fluid ang pick-up tube, maling product, o may nahihigop na hangin</td>"
+  ],
+  [
+   "<td>Container, label, pick-up tube and filter</td>",
+   "<td>Container, label, pick-up tube at filter</td>"
+  ],
+  [
+   "<td>One machine, low and unstable</td>",
+   "<td>Isang machine, mababa at hindi stable</td>"
+  ],
+  [
+   "<td>Air: poor degassing or a loose concentrate connector</td>",
+   "<td>Hangin: mahinang degassing o maluwag na concentrate connector</td>"
+  ],
+  [
+   "<td>Bubbles in the lines; connectors; degassing</td>",
+   "<td>Bubbles sa lines; connectors; degassing</td>"
+  ],
+  [
+   "<td>One machine, steadily off in one direction</td>",
+   "<td>Isang machine, tuloy-tuloy na lihis sa isang direksyon</td>"
+  ],
+  [
+   "<td>Concentrate pump wear, a scaled cell, or the wrong concentrate system configured</td>",
+   "<td>Wear ng concentrate pump, cell na may scale, o maling concentrate system ang naka-configure</td>"
+  ],
+  [
+   "<td>Verify with a reference; pump delivery test; configuration</td>",
+   "<td>I-verify gamit ang reference; pump delivery test; configuration</td>"
+  ],
+  [
+   "<td>Bicarbonate-stage conductivity low, final normal or high</td>",
+   "<td>Mababa ang bicarbonate-stage conductivity, normal o mataas ang final</td>"
+  ],
+  [
+   "<td>Bicarbonate supply weak or cartridge exhausted</td>",
+   "<td>Mahina ang bicarbonate supply o ubos na ang cartridge</td>"
+  ],
+  [
+   "<td>Cartridge or batch; bicarbonate pump</td>",
+   "<td>Cartridge o batch; bicarbonate pump</td>"
+  ],
+  [
+   "<td>Alarm appears after the machine was moved</td>",
+   "<td>Lumilitaw ang alarm pagkatapos ilipat ang machine</td>"
+  ],
+  [
+   "<td>Configuration does not match the concentrates at the new site</td>",
+   "<td>Hindi tugma ang configuration sa concentrates sa bagong site</td>"
+  ],
+  [
+   "<td>Configured concentrate system against the labels</td>",
+   "<td>I-check ang naka-configure na concentrate system laban sa labels</td>"
+  ],
+  [
+   "<td>Drifts over weeks, then alarms</td>",
+   "<td>Lumilihis sa loob ng ilang linggo, saka nag-a-alarm</td>"
+  ],
+  [
+   "<td>Scale building on cells and in pumps</td>",
+   "<td>Namumuong scale sa cells at sa pumps</td>"
+  ],
+  [
+   "<td>Descaling history</td>",
+   "<td>Descaling history</td>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>Conductivity wanders</h3>",
+   "<h3>Pabago-bago ang conductivity</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>Through the morning shift, one machine&rsquo;s conductivity reading drifts up and down by small amounts. Twice it crosses the limit and alarms.</dd>",
+   "<dd>Sa buong morning shift, bahagyang pataas-pababa ang conductivity reading ng isang machine. Dalawang beses itong lumampas sa limit at nag-alarm.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>The usual causes are air from poor degassing, a concentrate pick-up wand that is drawing air, or scale on the conductivity cell.</dd>",
+   "<dd>Ang karaniwang mga sanhi ay hangin mula sa mahinang degassing, concentrate pick-up wand na humihigop ng hangin, o scale sa conductivity cell.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Check the concentrate supply and connections first. Then look for bubbles in the dialysate lines. Then verify the cell against a reference meter.</dd>",
+   "<dd>I-check muna ang concentrate supply at connections. Saka maghanap ng bubbles sa dialysate lines. Saka i-verify ang cell gamit ang reference meter.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>Unstable conductivity means repeated bypass, and every bypass is lost treatment time.</dd>",
+   "<dd>Ang hindi stable na conductivity ay nangangahulugan ng paulit-ulit na bypass, at bawat bypass ay bawas sa treatment time.</dd>"
+  ],
+  [
+   "<h3>Meter and machine disagree by a fifth</h3>",
+   "<h3>Magkaiba nang isang-kalima ang meter at machine</h3>"
+  ],
+  [
+   "<dd>During a calibration round, your reference meter reads about a fifth higher than the machine on the same dialysate sample.</dd>",
+   "<dd>Sa calibration round, mga isang-kalima na mas mataas ang basa ng reference meter mo kaysa sa machine sa parehong dialysate sample.</dd>"
+  ],
+  [
+   "<dd>A difference that large is almost never a calibration error. The meter is probably set to no temperature compensation, or to different units.</dd>",
+   "<dd>Ang pagkakaibang ganoon kalaki ay halos hindi kailanman calibration error. Malamang naka-set ang meter na walang temperature compensation, o sa ibang units.</dd>"
+  ],
+  [
+   "<dd>Before you touch the machine, check the meter&rsquo;s compensation setting and units against the machine&rsquo;s, and check the meter in standard solution.</dd>",
+   "<dd>Bago mo galawin ang machine, i-check ang compensation setting at units ng meter laban sa machine, at i-check ang meter sa standard solution.</dd>"
+  ],
+  [
+   "<dd>Adjusting a correct machine to match a mis-set meter creates the very error you were trying to prevent.</dd>",
+   "<dd>Ang pag-adjust ng tamang machine para tumugma sa maling setting ng meter ay lumilikha ng mismong error na sinusubukan mong iwasan.</dd>"
+  ],
+  [
+   "<h3>Cartridge nearly empty</h3>",
+   "<h3>Halos ubos na ang cartridge</h3>"
+  ],
+  [
+   "<dd>In the fourth hour of a long treatment, the bicarbonate-stage conductivity drifts slowly down and the machine alarms.</dd>",
+   "<dd>Sa ikaapat na oras ng mahabang treatment, dahan-dahang bumababa ang bicarbonate-stage conductivity at nag-a-alarm ang machine.</dd>"
+  ],
+  [
+   "<dd>A powder cartridge is running out, or channeling, so that water passes through without dissolving enough powder.</dd>",
+   "<dd>Nauubos na ang powder cartridge, o may channeling, kaya dumadaan ang tubig nang hindi nakakatunaw ng sapat na powder.</dd>"
+  ],
+  [
+   "<dd>Tell the nurse; the cartridge is changed by the unit&rsquo;s procedure. If the alarm recurs with fresh cartridges, check the bicarbonate pump and the cartridge holder.</dd>",
+   "<dd>Sabihan ang nurse; pinapalitan ang cartridge ayon sa procedure ng unit. Kung maulit ang alarm sa bagong cartridges, i-check ang bicarbonate pump at cartridge holder.</dd>"
+  ],
+  [
+   "<dd>Not every conductivity alarm is a machine fault. Rule out the supply first.</dd>",
+   "<dd>Hindi lahat ng conductivity alarm ay machine fault. Alisin muna sa posibleng sanhi ang supply.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Check your reference meter in standard solution on the day you use it.</li><li>Match the reference temperature and the units before you compare readings.</li><li>Never calibrate to silence an alarm.</li><li>When a machine moves to another site, check its concentrate configuration.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>I-check ang reference meter mo sa standard solution sa araw na gagamitin mo ito.</li><li>Itugma ang reference temperature at units bago ikumpara ang readings.</li><li>Huwag kailanman mag-calibrate para patahimikin ang alarm.</li><li>Kapag inililipat ang machine sa ibang site, i-check ang concentrate configuration nito.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: A machine from the other unit</h2>",
+   "<h2>Balik sa case: Machine mula sa kabilang unit</h2>"
+  ],
+  [
+   "<p><strong>What is the most likely explanation?</strong> The machine is configured for the concentrate system used at the other center. With this center&rsquo;s concentrates, the fixed proportions produce a mixture the machine does not expect, so conductivity will not settle.</p>",
+   "<p><strong>Ano ang pinakamalamang na paliwanag?</strong> Naka-configure ang machine para sa concentrate system na gamit sa kabilang center. Sa concentrates ng center na ito, gumagawa ang fixed proportions ng halong hindi inaasahan ng machine, kaya hindi maging stable ang conductivity.</p>"
+  ],
+  [
+   "<p><strong>Why is adjusting the conductivity wrong?</strong> Adjusting the calibration to stop the alarm would teach the machine to accept dialysate of the wrong composition. That is exactly what the alarm exists to prevent. Mr. Castillo should explain this to Ms. Torres plainly. The machine comes off the floor, and the nurse arranges another machine for the patient. Mr. Castillo then checks the configured concentrate system against the labels in use here. He reconfigures it by the manual only if that is permitted and he is trained to do it. Then he verifies conductivity with a reference meter, proves bypass, disinfects, and records.</p>",
+   "<p><strong>Bakit mali ang pag-adjust ng conductivity?</strong> Ang pag-adjust ng calibration para tumigil ang alarm ay magtuturo sa machine na tanggapin ang dialysate na mali ang composition. Iyon mismo ang pinipigilan ng alarm. Dapat ipaliwanag ito ni Mr. Castillo kay Ms. Torres nang malinaw. Aalisin sa floor ang machine, at maghahanda ang nurse ng ibang machine para sa pasyente. Saka iche-check ni Mr. Castillo ang naka-configure na concentrate system laban sa labels na ginagamit dito. Ire-reconfigure niya ito ayon sa manual kung pinapayagan lang at trained siyang gawin ito. Saka niya ive-verify ang conductivity gamit ang reference meter, patutunayan ang bypass, idi-disinfect, at itatala.</p>"
+  ],
+  [
+   "<p><strong>What to check on any machine that moves between sites.</strong> The concentrate configuration, the hepatitis isolation status, the software version, the maintenance status, and that the machine is entered in the receiving unit&rsquo;s inventory.</p>",
+   "<p><strong>Ano ang iche-check sa anumang machine na inililipat sa pagitan ng sites.</strong> Ang concentrate configuration, hepatitis isolation status, software version, maintenance status, at kung nakatala ang machine sa inventory ng tumatanggap na unit.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Interactive case &middot; fictional</div>",
+   "<div class=\"section-tag\">Interactive case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Interactive case: Three machines in bypass</h2>",
+   "<h2>Interactive case: Tatlong machines na naka-bypass</h2>"
+  ],
+  [
+   "<p>Work through a shift one decision at a time. The panel at the top changes with what you choose. After each choice you see why it is, or is not, the best move; after a weaker one you can try again or carry on and see where it leads. Your first choice at each step is scored. The score stays on this device and nothing is sent anywhere. In real practice, your unit&rsquo;s protocol and the people responsible for each decision come first.</p>",
+   "<p>Dumaan sa isang shift, isang desisyon sa bawat pagkakataon. Nagbabago ang panel sa itaas ayon sa pinili mo. Pagkatapos ng bawat pili, makikita mo kung bakit iyon ang pinakamainam na hakbang o hindi; pagkatapos ng mas mahinang pili, puwede kang sumubok ulit o magpatuloy at tingnan kung saan ito hahantong. May score ang unang pili mo sa bawat hakbang. Nananatili sa device na ito ang score at walang ipinapadala saanman. Sa aktwal na trabaho, nauuna ang protocol ng unit mo at ang mga taong responsable sa bawat desisyon.</p>"
+  ],
+  [
+   "<p style=\"padding:14px\">This interactive case needs JavaScript. The opening case and case review in this module cover the same ground.</p>",
+   "<p style=\"padding:14px\">Kailangan ng JavaScript ang interactive case na ito. Sakop ng opening case at case review sa module na ito ang parehong paksa.</p>"
+  ]
+ ]
+}

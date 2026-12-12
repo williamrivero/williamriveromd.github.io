@@ -1,0 +1,449 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">Three verification checks, reading and renewing the letter of authorization, splitting a session among three payers, and a batch filed once with proof of receipt.</p>",
+   "<p class=\"hero-sub\">Tatlong verification check, pagbasa at pag-renew ng letter of authorization, paghahati ng session sa tatlong payer, at batch na isang beses na-file na may proof of receipt.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Verify health maintenance organization (HMO) membership, plan coverage, and the unit&rsquo;s accreditation as separate checks, with a reference for each.</li>",
+   "<li>I-verify ang health maintenance organization (HMO) membership, plan coverage, at accreditation ng unit bilang magkakahiwalay na check, na may reference para sa bawat isa.</li>"
+  ],
+  [
+   "<li>Request, read, and file a letter of authorization, and act correctly when it is pending, denied, capped, or expired.</li>",
+   "<li>Humingi, magbasa, at mag-file ng letter of authorization, at kumilos nang tama kapag pending, denied, capped, o expired ito.</li>"
+  ],
+  [
+   "<li>Split a session&rsquo;s charges among PhilHealth, the HMO, and the patient, with each line billed once.</li>",
+   "<li>Hatiin ang charges ng session sa PhilHealth, HMO, at pasyente, na isang beses lang sinisingil ang bawat linya.</li>"
+  ],
+  [
+   "<li>Assemble an HMO claim batch with a transmittal, control totals, and proof of receipt, filed once within the contract period.</li>",
+   "<li>Bumuo ng HMO claim batch na may transmittal, control totals, at proof of receipt, na isang beses na-file sa loob ng contract period.</li>"
+  ],
+  [
+   "<li>Keep a patient&rsquo;s treatment separate from an HMO approval problem.</li>",
+   "<li>Ihiwalay ang treatment ng pasyente sa problema sa HMO approval.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 8 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 8 self-assessment questions</a> at tandaan ang score mo. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang diperensya ang natutuhan mo; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>A letter of authorization (LOA) works like a hotel reservation confirmation. It has a number, a date range, and a spending limit. Show it at check-in and the bill goes to the company that booked the room, up to the limit. Arrive a day after the dates on it, or run up a bill past the limit, and the company will not pay the difference.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Ang letter of authorization (LOA) ay parang hotel reservation confirmation. May numero, date range, at spending limit ito. Ipakita sa check-in at mapupunta ang bill sa kumpanyang nag-book ng kuwarto, hanggang sa limit. Dumating ka isang araw pagkatapos ng mga petsa nito, o lumampas ang bill sa limit, at hindi babayaran ng kumpanya ang diperensya.</div>"
+  ],
+  [
+   "<p>The picture has a limit. A hotel can turn a guest away; a dialysis unit does not turn away a patient whose LOA has lapsed. The LOA decides who pays, never whether the session happens. It also does not decide what the patient needs: the treating team does. The LOA only records what the HMO agreed to pay for, for whom, for how long, and up to how much.</p>",
+   "<p>May limitasyon ang paghahambing. Puwedeng tanggihan ng hotel ang guest; hindi tinatanggihan ng dialysis unit ang pasyenteng nag-lapse ang LOA. Itinatakda ng LOA kung sino ang magbabayad, hindi kailanman kung matutuloy ang session. Hindi rin nito itinatakda ang kailangan ng pasyente: treating team ang gumagawa niyon. Itinatala lang ng LOA kung ano ang sinang-ayunang bayaran ng HMO, para kanino, gaano katagal, at hanggang magkano.</p>"
+  ],
+  [
+   "<p>Most HMO disallowances at a dialysis unit trace back to the first two minutes at the desk: a card not checked against the plan, an LOA that expired over the weekend, an approved amount lower than the bill, or a PhilHealth share left on the HMO&rsquo;s line. Your work in this module is to make those minutes count, then build a claim the HMO can pay without asking for anything more.</p>",
+   "<p>Karamihan ng HMO disallowances sa dialysis unit ay matutunton sa unang dalawang minuto sa desk: card na hindi na-check laban sa plan, LOA na nag-expire sa weekend, approved amount na mas mababa sa bill, o PhilHealth share na naiwan sa linya ng HMO. Trabaho mo sa module na ito na sulitin ang mga minutong iyon, pagkatapos ay bumuo ng claim na mababayaran ng HMO nang wala nang hinihingi pa.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 1.</b> Reading the letter of authorization. Check every field against the patient; renew before the last valid date. The session goes ahead either way.</figcaption>",
+   "<figcaption><b>Figure 1.</b> Pagbasa ng letter of authorization. I-check ang bawat field laban sa pasyente; i-renew bago ang huling valid date. Tuloy ang session anuman ang mangyari.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Verification</b>Confirming, with a reference number, that the member is active, the plan covers the service, and your unit is accredited.</div><div class=\"tc-card\"><b>Letter of authorization</b>The HMO&rsquo;s approval: a code, the member, the service, validity dates, and an approved amount.</div><div class=\"tc-card\"><b>Approved amount</b>The most the HMO will pay under that LOA.</div><div class=\"tc-card\"><b>Period LOA</b>One approval covering several sessions over a set period, when the contract allows it.</div><div class=\"tc-card\"><b>Transmittal</b>The list that goes with a claim batch: every claim, its amount, and the batch total.</div><div class=\"tc-card\"><b>Proof of receipt</b>The HMO&rsquo;s stamped copy, portal receipt, or email acknowledging the batch.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Verification</b>Pagkumpirma, na may reference number, na active ang member, covered ng plan ang service, at accredited ang unit mo.</div><div class=\"tc-card\"><b>Letter of authorization</b>Approval ng HMO: code, member, service, validity dates, at approved amount.</div><div class=\"tc-card\"><b>Approved amount</b>Ang pinakamalaking babayaran ng HMO sa ilalim ng LOA na iyon.</div><div class=\"tc-card\"><b>Period LOA</b>Isang approval na sumasakop sa ilang session sa takdang period, kapag pinapayagan ng kontrata.</div><div class=\"tc-card\"><b>Transmittal</b>Ang listahang kasama ng claim batch: bawat claim, halaga nito, at batch total.</div><div class=\"tc-card\"><b>Proof of receipt</b>Ang stamped copy, portal receipt, o email ng HMO na kumikilala sa pagtanggap ng batch.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: Monday, and the approval ended Friday</h2>",
+   "<h2>Case: Lunes na, at natapos ang approval noong Biyernes</h2>"
+  ],
+  [
+   "<p>Mrs. Teresita Ramos (fictional, SIM-13), 58, has maintenance hemodialysis (HD) every Monday, Wednesday, and Friday. Her employer&rsquo;s plan with &ldquo;Kalinga Care&rdquo; (a fictional HMO) pays the hemodiafiltration difference she chose with her nephrologist, under a period LOA. It is Monday, November 3. The clerk, Grace Villanueva, sees that the LOA&rsquo;s validity ended on Friday, October 31. Kalinga Care&rsquo;s portal is down. Mrs. Ramos is already being weighed at the scale, and the nurse is preparing her chair.</p>",
+   "<p>May maintenance hemodialysis (HD) si Mrs. Teresita Ramos (kathang-isip, SIM-13), 58, tuwing Lunes, Miyerkules, at Biyernes. Binabayaran ng employer plan niya sa &ldquo;Kalinga Care&rdquo; (kathang-isip na HMO) ang hemodiafiltration difference na pinili niya kasama ang nephrologist niya, sa ilalim ng period LOA. Lunes, November 3 ngayon. Nakita ng clerk na si Grace Villanueva na natapos ang validity ng LOA noong Biyernes, October 31. Down ang portal ng Kalinga Care. Tinitimbang na si Mrs. Ramos sa timbangan, at inihahanda na ng nurse ang upuan niya.</p>"
+  ],
+  [
+   "<p>Her bill per session has three parts: the PhilHealth package of 6,350 pesos, a 1,500-peso hemodiafiltration difference she agreed to in writing, and a 250-peso blanket rental she asked for that her plan does not cover.</p>",
+   "<p>May tatlong bahagi ang bill niya bawat session: ang PhilHealth package na 6,350 pesos, 1,500-peso hemodiafiltration difference na sinang-ayunan niya nang nakasulat, at 250-peso blanket rental na hiniling niya at hindi covered ng plan niya.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What happens to Mrs. Ramos&rsquo;s session this morning?</li>",
+   "<li>Ano ang mangyayari sa session ni Mrs. Ramos ngayong umaga?</li>"
+  ],
+  [
+   "<li>What do you do about the expired LOA, and what do you tell her?</li>",
+   "<li>Ano ang gagawin mo sa expired LOA, at ano ang sasabihin mo sa kanya?</li>"
+  ],
+  [
+   "<li>How is today&rsquo;s bill split, and which line is at risk?</li>",
+   "<li>Paano hahatiin ang bill ngayon, at aling linya ang nanganganib?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Three checks before the first session</h2>",
+   "<h2>Tatlong check bago ang unang session</h2>"
+  ],
+  [
+   "<p>In Module 2 you kept PhilHealth eligibility and dialysis-database registration as separate checks. HMO verification works the same way: three questions, three answers, three references. A yes to one never answers the others.</p>",
+   "<p>Sa Module 2, pinanatili mong magkahiwalay na check ang PhilHealth eligibility at dialysis-database registration. Ganoon din ang HMO verification: tatlong tanong, tatlong sagot, tatlong reference. Hindi kailanman sinasagot ng oo sa isa ang iba.</p>"
+  ],
+  [
+   "<th>Question</th>",
+   "<th>Tanong</th>"
+  ],
+  [
+   "<th>How you check</th>",
+   "<th>Paano mo chine-check</th>"
+  ],
+  [
+   "<th>What you record</th>",
+   "<th>Ang itinatala mo</th>"
+  ],
+  [
+   "<td>Is the member active today?</td>",
+   "<td>Active ba ang member ngayon?</td>"
+  ],
+  [
+   "<td>Card and a valid ID, then the HMO portal or hotline</td>",
+   "<td>Card at valid ID, pagkatapos HMO portal o hotline</td>"
+  ],
+  [
+   "<td>Coverage dates, reference number, time, and the agent&rsquo;s name if by phone</td>",
+   "<td>Coverage dates, reference number, oras, at pangalan ng agent kung sa telepono</td>"
+  ],
+  [
+   "<td>Does the plan cover this service here?</td>",
+   "<td>Covered ba ng plan ang service na ito rito?</td>"
+  ],
+  [
+   "<td>Plan benefits for outpatient dialysis or the premium item, the maximum benefit limit and what is left of it, and any exclusion</td>",
+   "<td>Plan benefits para sa outpatient dialysis o premium item, maximum benefit limit at natitira rito, at anumang exclusion</td>"
+  ],
+  [
+   "<td>Benefit, remaining limit, and the source of the answer</td>",
+   "<td>Benefit, natitirang limit, at source ng sagot</td>"
+  ],
+  [
+   "<td>Is your unit accredited with this HMO today?</td>",
+   "<td>Accredited ba ang unit mo sa HMO na ito ngayon?</td>"
+  ],
+  [
+   "<td>Your payer profile (Module 12)</td>",
+   "<td>Ang payer profile mo (Module 12)</td>"
+  ],
+  [
+   "<td>Agreement in force, and the date you checked</td>",
+   "<td>Umiiral na agreement, at petsa ng pag-check mo</td>"
+  ],
+  [
+   "<p>Repeat the checks whenever the year turns, the employer changes plans, the member changes jobs, or the PhilHealth allocation is about to run out. A plan that paid in March can end in April when an employer switches HMOs.</p>",
+   "<p>Ulitin ang checks tuwing bagong taon, nagpapalit ng plan ang employer, lumilipat ng trabaho ang member, o malapit nang maubos ang PhilHealth allocation. Puwedeng matapos sa April ang plan na nagbayad noong March kapag lumipat ng HMO ang employer.</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>A card is a question, not an answer. Verify membership, coverage, and accreditation separately, and write down where each answer came from.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Tanong ang card, hindi sagot. I-verify nang hiwalay ang membership, coverage, at accreditation, at isulat kung saan galing ang bawat sagot.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Reading and keeping the letter of authorization</h2>",
+   "<h2>Pagbasa at pag-iingat ng letter of authorization</h2>"
+  ],
+  [
+   "<p>Request the LOA through the channel your payer profile names, before the service when the contract requires it. When it arrives, read it against the patient in front of you, field by field:</p>",
+   "<p>Hingin ang LOA sa channel na nakasaad sa payer profile mo, bago ang service kapag kailangan ito ng kontrata. Kapag dumating, basahin ito laban sa pasyenteng nasa harap mo, bawat field:</p>"
+  ],
+  [
+   "<th>Field</th>",
+   "<th>Field</th>"
+  ],
+  [
+   "<th>Check</th>",
+   "<th>Check</th>"
+  ],
+  [
+   "<td>Member name and number</td>",
+   "<td>Pangalan at numero ng member</td>"
+  ],
+  [
+   "<td>Matches the card and the ID exactly</td>",
+   "<td>Eksaktong tugma sa card at ID</td>"
+  ],
+  [
+   "<td>Service</td>",
+   "<td>Service</td>"
+  ],
+  [
+   "<td>Matches what will be billed, for example the hemodiafiltration difference, not &ldquo;consultation&rdquo;</td>",
+   "<td>Tugma sa ibi-bill, halimbawa ang hemodiafiltration difference, hindi &ldquo;consultation&rdquo;</td>"
+  ],
+  [
+   "<td>Validity dates</td>",
+   "<td>Mga validity date</td>"
+  ],
+  [
+   "<td>Cover every session you will bill under it; note the last valid date in the schedule</td>",
+   "<td>Sakop ang bawat session na ibi-bill mo sa ilalim nito; itala ang huling valid date sa schedule</td>"
+  ],
+  [
+   "<td>Number of sessions or approved amount</td>",
+   "<td>Bilang ng sessions o approved amount</td>"
+  ],
+  [
+   "<td>Not lower than what you will bill; if it is, the excess is not the HMO&rsquo;s</td>",
+   "<td>Hindi mas mababa sa ibi-bill mo; kung mas mababa, hindi sagot ng HMO ang sobra</td>"
+  ],
+  [
+   "<td>Approval code</td>",
+   "<td>Approval code</td>"
+  ],
+  [
+   "<td>Copied exactly onto the claim</td>",
+   "<td>Eksaktong kinopya sa claim</td>"
+  ],
+  [
+   "<p><strong>When the LOA is pending, denied, capped, or expired.</strong> The session goes ahead. Tell the patient in plain words what is not yet approved and what your unit&rsquo;s payment policy says will happen if approval does not come. Record that conversation. Request the LOA, or its renewal, at once, and write down the time of each request and each answer. If the HMO is slow to act on a complete request, escalate through provider relations: the Insurance Commission treats failing to issue or deny an LOA within a reasonable time after the required documents are submitted as an unsound business act.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>",
+   "<p><strong>Kapag pending, denied, capped, o expired ang LOA.</strong> Tuloy ang session. Sabihin sa pasyente sa simpleng salita kung ano ang hindi pa approved at kung ano ang mangyayari ayon sa payment policy ng unit mo kung walang dumating na approval. Itala ang pag-uusap na iyon. Hingin agad ang LOA o renewal nito, at isulat ang oras ng bawat request at bawat sagot. Kung mabagal umaksyon ang HMO sa complete request, i-escalate sa provider relations: itinuturing ng Insurance Commission na unsound business act ang hindi pag-issue o pag-deny ng LOA sa makatwirang panahon matapos maisumite ang required documents.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>"
+  ],
+  [
+   "<p>Set reminders before every LOA&rsquo;s last valid date, the same way you set reminders before accreditation expires (Module 9). A period LOA that ends on a Friday is a Monday problem unless someone renewed it on Wednesday.</p>",
+   "<p>Magtakda ng reminders bago ang huling valid date ng bawat LOA, gaya ng pagtakda mo ng reminders bago mag-expire ang accreditation (Module 9). Ang period LOA na nagtatapos sa Biyernes ay problema sa Lunes maliban kung may nag-renew nito noong Miyerkules.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Splitting one session among three payers</h2>",
+   "<h2>Paghahati ng isang session sa tatlong payer</h2>"
+  ],
+  [
+   "<p>Build the statement line by line, and give each line one payer (Module 12). PhilHealth&rsquo;s package comes first. The HMO&rsquo;s line is limited by three things at once: what the contract allows, what the member&rsquo;s plan covers, and what the LOA approved. The patient&rsquo;s line holds only what neither covers and the patient agreed to.</p>",
+   "<p>Buuin ang statement bawat linya, at magtalaga ng isang payer sa bawat linya (Module 12). Nauuna ang PhilHealth package. Sabay na nililimitahan ng tatlong bagay ang linya ng HMO: kung ano ang pinapayagan ng kontrata, covered ng plan ng member, at approved ng LOA. Nasa linya lang ng pasyente ang hindi sakop ng pareho at sinang-ayunan ng pasyente.</p>"
+  ],
+  [
+   "<p>Calculator 7 in the claims toolkit does this split. It also subtracts the HMO line from the member&rsquo;s remaining maximum benefit limit, so you can see weeks ahead when the plan will run out and start the conversation with the patient and social service early.</p>",
+   "<p>Ginagawa ng Calculator 7 sa claims toolkit ang paghahating ito. Ibinabawas din nito ang HMO line sa natitirang maximum benefit limit ng member, para makita mo ilang linggo nang maaga kung kailan mauubos ang plan at maagang masimulan ang pag-uusap sa pasyente at social service.</p>"
+  ],
+  [
+   "<p>Two lines need special care. A covered, indicated item inside the PhilHealth package never goes on the HMO line or the patient line (Module 3). And the nephrologist&rsquo;s professional fee goes wherever the payer profile says: through the unit or billed directly by the doctor, never both.</p>",
+   "<p>Dalawang linya ang kailangang ingatan. Ang covered at indicated na item sa loob ng PhilHealth package ay hindi kailanman inilalagay sa HMO line o patient line (Module 3). At ang professional fee ng nephrologist ay napupunta kung saan nakasaad sa payer profile: sa pamamagitan ng unit o direktang ibi-bill ng doktor, hindi kailanman pareho.</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>The HMO line is the smallest of three numbers: what the contract allows, what the plan covers, and what the LOA approved.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Ang HMO line ang pinakamababa sa tatlong bilang: ang pinapayagan ng kontrata, covered ng plan, at approved ng LOA.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>Building and filing the HMO claim batch</h2>",
+   "<h2>Pagbuo at pag-file ng HMO claim batch</h2>"
+  ],
+  [
+   "<p>HMOs are usually billed in batches: one batch per HMO, per period, with a transmittal on top. The HMO checks the batch against its approvals line by line. Anything it cannot trace is deducted, so build the batch so every line traces to its source, as you did for PhilHealth in Module 5.</p>",
+   "<p>Karaniwang batches ang billing sa HMOs: isang batch bawat HMO, bawat period, na may transmittal sa ibabaw. Chine-check ng HMO ang batch laban sa approvals nito bawat linya. Ibinabawas ang anumang hindi nito matunton, kaya buuin ang batch na bawat linya ay matutunton sa source nito, gaya ng ginawa mo para sa PhilHealth sa Module 5.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> One batch, one transmittal, one proof of receipt. Every line traces to its source and is filed once.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Isang batch, isang transmittal, isang proof of receipt. Bawat linya ay matutunton sa source nito at isang beses na-file.</figcaption>"
+  ],
+  [
+   "<th>In every claim</th>",
+   "<th>Sa bawat claim</th>"
+  ],
+  [
+   "<th>Source</th>",
+   "<th>Source</th>"
+  ],
+  [
+   "<td>LOA copy or approval code, valid on each service date</td>",
+   "<td>LOA copy o approval code, valid sa bawat service date</td>"
+  ],
+  [
+   "<td>The LOA file</td>",
+   "<td>Ang LOA file</td>"
+  ],
+  [
+   "<td>Itemized statement showing the PhilHealth deduction, the HMO share, and the patient share</td>",
+   "<td>Itemized statement na nagpapakita ng PhilHealth deduction, HMO share, at patient share</td>"
+  ],
+  [
+   "<td>Billing system</td>",
+   "<td>Billing system</td>"
+  ],
+  [
+   "<td>Signed availment or claim form for each session, when the HMO requires it</td>",
+   "<td>Pirmadong availment o claim form para sa bawat session, kapag hinihingi ng HMO</td>"
+  ],
+  [
+   "<td>Signed at the session, never later</td>",
+   "<td>Pinirmahan sa session, hindi kailanman pagkatapos</td>"
+  ],
+  [
+   "<td>Treatment record or physician&rsquo;s certification, when the contract requires it</td>",
+   "<td>Treatment record o physician&rsquo;s certification, kapag kailangan ng kontrata</td>"
+  ],
+  [
+   "<td>Nursing and the nephrologist</td>",
+   "<td>Nursing at ang nephrologist</td>"
+  ],
+  [
+   "<p><strong>The transmittal</strong> lists every claim with the member, service dates, approval code, and amount, and ends with a control total: the number of claims and the batch amount. Keep a copy. <strong>Proof of receipt</strong> is the HMO&rsquo;s stamped transmittal, portal receipt, or acknowledgment email, with the date. Without it, you cannot prove you filed on time, and your aging clock has no start point (Module 14).</p>",
+   "<p><strong>Ang transmittal</strong> ay naglilista ng bawat claim kasama ang member, service dates, approval code, at amount, at nagtatapos sa control total: ang bilang ng claims at batch amount. Magtago ng kopya. <strong>Proof of receipt</strong> ang stamped transmittal, portal receipt, o acknowledgment email ng HMO, na may petsa. Kung wala ito, hindi mo mapapatunayang na-file mo sa oras, at walang simula ng bilang ang aging mo (Module 14).</p>"
+  ],
+  [
+   "<p>File within the contract&rsquo;s filing period, and set an internal target well before it, as you do for PhilHealth (Module 6). If you are not sure a batch arrived, ask the HMO for its status before you send it again. A batch sent twice creates duplicate claims, and duplicates are slow and awkward to unwind.</p>",
+   "<p>Mag-file sa loob ng filing period ng kontrata, at magtakda ng internal target na malayo bago ito, gaya ng ginagawa mo para sa PhilHealth (Module 6). Kung hindi ka sigurado kung dumating ang batch, itanong muna sa HMO ang status bago ipadala ulit. Gumagawa ng duplicate claims ang batch na dalawang beses naipadala, at mabagal at mahirap ayusin ang duplicates.</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>One batch, one transmittal, one proof of receipt, filed once, within the contract period.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Isang batch, isang transmittal, isang proof of receipt, isang beses na-file, sa loob ng contract period.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>The Friday expiry</h3>",
+   "<h3>Ang expiry sa Biyernes</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>A period LOA ends on a Friday; the patient&rsquo;s next session is Monday.</dd>",
+   "<dd>Nagtatapos sa Biyernes ang period LOA; sa Lunes ang susunod na session ng pasyente.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>A renewal that should have been requested midweek.</dd>",
+   "<dd>Renewal na dapat hiniling noong kalagitnaan ng linggo.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Treat Monday as planned, request the renewal at once, explain the payment policy, and set reminders before every last valid date.</dd>",
+   "<dd>Ituloy ang treatment sa Lunes ayon sa plano, hingin agad ang renewal, ipaliwanag ang payment policy, at magtakda ng reminders bago ang bawat huling valid date.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>Weekend gaps catch approvals as well as patients.</dd>",
+   "<dd>Naaapektuhan ng pagitan sa weekend ang approvals pati ang mga pasyente.</dd>"
+  ],
+  [
+   "<h3>The rounded-up bill</h3>",
+   "<h3>Ang bill na itinaas</h3>"
+  ],
+  [
+   "<dd>The HMO share is 1,500 pesos but the LOA approves 1,200; someone suggests billing 1,500 &ldquo;to see if they pay.&rdquo;</dd>",
+   "<dd>1,500 pesos ang HMO share pero 1,200 ang approved ng LOA; may nagmumungkahing mag-bill ng 1,500 &ldquo;para tingnan kung babayaran.&rdquo;</dd>"
+  ],
+  [
+   "<dd>A bill above the approval.</dd>",
+   "<dd>Bill na lampas sa approval.</dd>"
+  ],
+  [
+   "<dd>Bill the HMO 1,200 and handle the 300 under the patient&rsquo;s agreement and unit policy.</dd>",
+   "<dd>I-bill sa HMO ang 1,200 at asikasuhin ang 300 ayon sa agreement ng pasyente at policy ng unit.</dd>"
+  ],
+  [
+   "<dd>The excess will be disallowed and erodes trust.</dd>",
+   "<dd>Madi-disallow ang sobra at masisira ang tiwala.</dd>"
+  ],
+  [
+   "<h3>The batch that might not have arrived</h3>",
+   "<h3>Ang batch na maaaring hindi dumating</h3>"
+  ],
+  [
+   "<dd>A courier slip is missing and the HMO portal shows nothing.</dd>",
+   "<dd>Nawawala ang courier slip at walang nakikita sa HMO portal.</dd>"
+  ],
+  [
+   "<dd>Unknown receipt status.</dd>",
+   "<dd>Hindi alam ang receipt status.</dd>"
+  ],
+  [
+   "<dd>Ask the HMO for the batch status in writing before any resend; resend only on confirmation it was not received.</dd>",
+   "<dd>Hingin nang nakasulat sa HMO ang batch status bago ang anumang resend; ipadala lang ulit kapag nakumpirmang hindi ito natanggap.</dd>"
+  ],
+  [
+   "<dd>Duplicates take longer to fix than a delay.</dd>",
+   "<dd>Mas matagal ayusin ang duplicates kaysa sa delay.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Read every LOA field against the patient before the first session it covers.</li><li>Write the approval code exactly as issued.</li><li>Never let a patient sign a form for a session not yet done.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Basahin ang bawat LOA field laban sa pasyente bago ang unang session na sakop nito.</li><li>Isulat ang approval code nang eksakto sa pagkaka-issue.</li><li>Huwag kailanman papirmahin ang pasyente ng form para sa session na hindi pa nagagawa.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: Monday, and the approval ended Friday</h2>",
+   "<h2>Balik sa case: Lunes na, at natapos ang approval noong Biyernes</h2>"
+  ],
+  [
+   "<p><strong>The session.</strong> Mrs. Ramos is dialyzed this morning as planned. The expired LOA is a payment question for the desk, not a reason to delay her treatment.</p>",
+   "<p><strong>Ang session.</strong> Magda-dialysis si Mrs. Ramos ngayong umaga ayon sa plano. Ang expired LOA ay tanong sa bayad na para sa desk, hindi dahilan para maantala ang treatment niya.</p>"
+  ],
+  [
+   "<p><strong>The expired LOA.</strong> Request the renewal through Kalinga Care&rsquo;s backup channel in the payer profile (hotline or email) now, and record the time and reference. Tell Mrs. Ramos, in plain words, that her approval needs renewing, that her dialysis continues, and what your unit&rsquo;s policy says about today&rsquo;s hemodiafiltration difference if the renewal does not cover today. Record the conversation. Add a reminder before the next LOA&rsquo;s last valid date, and ask why the renewal was not requested last Wednesday.</p>",
+   "<p><strong>Ang expired LOA.</strong> Hingin ngayon ang renewal sa backup channel ng Kalinga Care sa payer profile (hotline o email), at itala ang oras at reference. Sabihin kay Mrs. Ramos sa simpleng salita na kailangang i-renew ang approval niya, na tuloy ang dialysis niya, at kung ano ang sinasabi ng policy ng unit mo tungkol sa hemodiafiltration difference ngayon kung hindi covered ng renewal ang araw na ito. Itala ang pag-uusap. Magdagdag ng reminder bago ang huling valid date ng susunod na LOA, at itanong kung bakit hindi hiniling ang renewal noong nakaraang Miyerkules.</p>"
+  ],
+  [
+   "<p><strong>The split.</strong> 6,350 pesos to PhilHealth, 1,500 pesos to Kalinga Care only if the renewed LOA covers November 3, and 250 pesos to Mrs. Ramos for the blanket she asked for. The 1,500-peso line is at risk: do not file it under the expired LOA.</p>",
+   "<p><strong>Ang hatian.</strong> 6,350 pesos sa PhilHealth, 1,500 pesos sa Kalinga Care kung sakop lang ng renewed LOA ang November 3, at 250 pesos kay Mrs. Ramos para sa kumot na hiniling niya. Nanganganib ang 1,500-peso line: huwag i-file sa ilalim ng expired LOA.</p>"
+  ]
+ ]
+}

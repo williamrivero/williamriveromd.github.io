@@ -1,0 +1,353 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">Labels, two identifiers, similar names, transport, and a use count that is never reset.</p>",
+   "<p class=\"hero-sub\">Labels, dalawang identifier, magkahawig na pangalan, transport, at use count na hindi kailanman nire-reset.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Explain why a wrong-patient dialyzer is a serious event, even when the dialyzer is clean.</li>",
+   "<li>Ipaliwanag kung bakit seryosong insidente ang dialyzer na napunta sa maling pasyente, kahit malinis ang dialyzer.</li>"
+  ],
+  [
+   "<li>Label a dialyzer with two identifiers and the fields the program requires, before its first use.</li>",
+   "<li>Lagyan ng label ang dialyzer gamit ang dalawang identifier at mga field na kailangan ng program, bago ang unang paggamit nito.</li>"
+  ],
+  [
+   "<li>Use two identifiers and read-back at every hand-over.</li>",
+   "<li>Gumamit ng dalawang identifier at read-back sa bawat hand-over.</li>"
+  ],
+  [
+   "<li>Recognize the risk of similar names and use the unit&rsquo;s alert system.</li>",
+   "<li>Kilalanin ang risk ng magkahawig na pangalan at gamitin ang alert system ng unit.</li>"
+  ],
+  [
+   "<li>Keep the use count and history continuous: never reset, never transfer a label.</li>",
+   "<li>Panatilihing tuloy-tuloy ang use count at history: huwag kailanman i-reset, huwag kailanman maglipat ng label.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Think of the claim stub at a shoe repair shop. You hand over your shoes, get a numbered stub, and the shop ties the same number to the shoes. When you return, the stub and the tag must match, or you walk out in someone else&rsquo;s shoes.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Isipin ang claim stub sa pagawaan ng sapatos. Ibinibigay mo ang sapatos mo, tumatanggap ng stub na may numero, at ikinakabit ng shop ang parehong numero sa sapatos. Pagbalik mo, dapat magtugma ang stub at tag, kung hindi ay sapatos ng iba ang suot mong lalabas.</div>"
+  ],
+  [
+   "<p>The picture has a limit. Shoes that are not yours are a nuisance. A dialyzer that is not yours carries traces of another person&rsquo;s blood and has been tested against another person&rsquo;s baseline. The United States federal rule restricts reuse to the same patient;<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> every program does. So identity is not one check. It is a chain of checks, and a break anywhere makes every later check meaningless.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Abala ang sapatos na hindi sa iyo. Ang dialyzer na hindi sa iyo ay may bakas ng dugo ng ibang tao at na-test laban sa baseline ng ibang tao. Nililimitahan ng United States federal rule ang reuse sa parehong pasyente lamang;<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> ganoon ang bawat program. Kaya hindi isang check lang ang identity. Sunod-sunod itong checks, at ang putol saanman ay nagpapawalang-saysay sa lahat ng kasunod na check.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Two identifiers</b>Two independent facts that identify a patient, such as full name and date of birth, or name and unit number.</div><div class=\"tc-card\"><b>Read-back</b>Repeating information aloud so the other person can confirm it.</div><div class=\"tc-card\"><b>Chain of custody</b>The record of every person who held the dialyzer, when, and what they checked.</div><div class=\"tc-card\"><b>Name alert</b>A marker the unit uses when two patients have similar names.</div><div class=\"tc-card\"><b>Use count</b>The number of treatments the dialyzer has been used for, including the first.</div><div class=\"tc-card\"><b>Traceability</b>Being able to follow one dialyzer&rsquo;s whole history from first use to discard.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Dalawang identifier</b>Dalawang independent na impormasyon na tumutukoy sa pasyente, gaya ng buong pangalan at petsa ng kapanganakan, o pangalan at unit number.</div><div class=\"tc-card\"><b>Read-back</b>Pag-uulit ng impormasyon nang malakas para makumpirma ito ng kausap.</div><div class=\"tc-card\"><b>Chain of custody</b>Record ng bawat taong humawak sa dialyzer, kung kailan, at kung ano ang chine-check nila.</div><div class=\"tc-card\"><b>Name alert</b>Marker na ginagamit ng unit kapag magkahawig ang pangalan ng dalawang pasyente.</div><div class=\"tc-card\"><b>Use count</b>Bilang ng treatments na pinaggamitan ng dialyzer, kasama ang una.</div><div class=\"tc-card\"><b>Traceability</b>Kakayahang sundan ang buong history ng isang dialyzer mula sa unang paggamit hanggang sa discard.</div></div>"
+  ],
+  [
+   "<p>Your job is to make it impossible for a dialyzer to reach the wrong patient without someone noticing, and to keep its history whole from first use to discard.</p>",
+   "<p>Trabaho mong tiyaking imposibleng makarating ang dialyzer sa maling pasyente nang walang nakakapansin, at panatilihing buo ang history nito mula sa unang paggamit hanggang sa discard.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: Two Santoses</h2>",
+   "<h2>Case: Dalawang Santos</h2>"
+  ],
+  [
+   "<p>At 11:40 on a Thursday, the reuse room at a unit in Batangas holds two processed dialyzers on the same shelf. One belongs to Mr. Ramon Santos, 61, on the 1 p.m. shift. The other belongs to Mr. Ramil Santos, 45, on the 5 p.m. shift. Both are the same model. Their labels are handwritten.</p>",
+   "<p>Nang 11:40 ng Huwebes, may dalawang processed dialyzer sa parehong shelf sa reuse room ng isang unit sa Batangas. Ang isa ay kay Mr. Ramon Santos, 61, sa 1 p.m. shift. Ang isa pa ay kay Mr. Ramil Santos, 45, sa 5 p.m. shift. Pareho ang model ng dalawa. Sulat-kamay ang labels nila.</p>"
+  ],
+  [
+   "<p>The relief technician, Mr. Paolo Garcia, is asked by a nurse to bring &ldquo;Santos&rsquo;s dialyzer&rdquo; for the 1 p.m. shift. He picks the one at the front of the shelf. The nurse is in a hurry and says she will check it at the chair.</p>",
+   "<p>Hiniling ng nurse sa relief technician na si Mr. Paolo Garcia na dalhin ang &ldquo;dialyzer ni Santos&rdquo; para sa 1 p.m. shift. Kinuha niya ang nasa harap ng shelf. Nagmamadali ang nurse at sinabing iche-check niya ito sa chair.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>Where can this chain break?</li>",
+   "<li>Saan puwedeng maputol ang chain na ito?</li>"
+  ],
+  [
+   "<li>What should Mr. Garcia do before the dialyzer leaves the room?</li>",
+   "<li>Ano ang dapat gawin ni Mr. Garcia bago lumabas ng room ang dialyzer?</li>"
+  ],
+  [
+   "<li>What could the unit change permanently?</li>",
+   "<li>Ano ang puwedeng permanenteng baguhin ng unit?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Why identity is the first gate</h2>",
+   "<h2>Bakit identity ang unang gate</h2>"
+  ],
+  [
+   "<p>A dialyzer used on the wrong patient exposes that patient to another person&rsquo;s blood residue and to any bloodborne virus that person carries. It also breaks every test result, because the volume test compares this dialyzer with its own baseline and the history belongs to someone else. Programs therefore treat a wrong-patient dialyzer as a serious event, report it, and assess the exposed patient for bloodborne infection.</p>",
+   "<p>Ang dialyzer na ginamit sa maling pasyente ay naglalantad sa pasyenteng iyon sa blood residue ng ibang tao at sa anumang bloodborne virus na dala ng taong iyon. Sinisira rin nito ang bawat test result, dahil ikinukumpara ng volume test ang dialyzer na ito sa sarili nitong baseline at sa ibang tao ang history. Kaya itinuturing ng programs na seryosong insidente ang wrong-patient dialyzer, nire-report ito, at ina-assess ang exposed na pasyente para sa bloodborne infection.</p>"
+  ],
+  [
+   "<p>Wrong-patient errors usually come from ordinary moments: similar names, a rushed hand-over, a label that is smudged, a dialyzer picked by position on a shelf. Each is preventable by a habit.</p>",
+   "<p>Karaniwang nagmumula ang wrong-patient errors sa ordinaryong pangyayari: magkahawig na pangalan, minadaling hand-over, label na nabura ang sulat, dialyzer na pinili ayon sa puwesto sa shelf. Bawat isa ay maiiwasan sa pamamagitan ng nakagawian.</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Identity is the first gate. If it fails, nothing else about the dialyzer matters.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Identity ang unang gate. Kung bagsak ito, wala nang saysay ang iba pang tungkol sa dialyzer.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>The label and what it carries</h2>",
+   "<h2>Ang label at ang laman nito</h2>"
+  ],
+  [
+   "<figcaption><b>Figure 2.</b> The label carries identity and history. It is checked at receiving, after processing, and at the chair.</figcaption>",
+   "<figcaption><b>Figure 2.</b> Dala ng label ang identity at history. Chine-check ito sa receiving, pagkatapos ng processing, at sa chair.</figcaption>"
+  ],
+  [
+   "<p>The label is applied before the first use, while the dialyzer is still sealed and the patient is present. It stays on the dialyzer until discard. The program decides the exact fields; most include these.</p>",
+   "<p>Ikinakabit ang label bago ang unang paggamit, habang sealed pa ang dialyzer at naroon ang pasyente. Nananatili ito sa dialyzer hanggang sa discard. Ang program ang nagtatakda ng eksaktong fields; kasama ang mga ito sa karamihan.</p>"
+  ],
+  [
+   "<th>Field</th>",
+   "<th>Field</th>"
+  ],
+  [
+   "<th>Why</th>",
+   "<th>Bakit</th>"
+  ],
+  [
+   "<td>Patient full name and a second identifier</td>",
+   "<td>Buong pangalan ng pasyente at ikalawang identifier</td>"
+  ],
+  [
+   "<td>Two identifiers prevent confusion between similar names</td>",
+   "<td>Pinipigilan ng dalawang identifier ang pagkalito sa magkahawig na pangalan</td>"
+  ],
+  [
+   "<td>Date of first use</td>",
+   "<td>Petsa ng unang paggamit</td>"
+  ],
+  [
+   "<td>Anchors the history and any time limit</td>",
+   "<td>Nagsisilbing batayan ng history at anumang time limit</td>"
+  ],
+  [
+   "<td>Use number, updated each cycle</td>",
+   "<td>Numero ng paggamit, ina-update sa bawat cycle</td>"
+  ],
+  [
+   "<td>Prevents a sixth use</td>",
+   "<td>Pinipigilan ang ikaanim na paggamit</td>"
+  ],
+  [
+   "<td>Date and time of the last processing</td>",
+   "<td>Petsa at oras ng huling processing</td>"
+  ],
+  [
+   "<td>Links to storage time and expiry</td>",
+   "<td>Nag-uugnay sa storage time at expiry</td>"
+  ],
+  [
+   "<td>Initials of the person who processed it</td>",
+   "<td>Initials ng taong nag-process nito</td>"
+  ],
+  [
+   "<td>Accountability and traceability</td>",
+   "<td>Accountability at traceability</td>"
+  ],
+  [
+   "<p>The federal rule in the United States requires labeling suitable for multiple reuse, and its surveyors check it.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> Labels must survive water and germicide; a label that fades is a label that fails. Do not write infection status on a label that other patients can read.</p>",
+   "<p>Kailangan sa federal rule sa United States ang labeling na angkop sa maraming reuse, at chine-check ito ng surveyors nila.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> Dapat tumagal ang labels sa tubig at germicide; ang label na kumukupas ay label na pumapalya. Huwag magsulat ng infection status sa label na nababasa ng ibang pasyente.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>The chain of custody</h2>",
+   "<h2>Ang chain of custody</h2>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> Chain of custody. Every hand-over has a person, a time and a check.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Chain of custody. Bawat hand-over ay may tao, oras at check.</figcaption>"
+  ],
+  [
+   "<p>Every time the dialyzer changes hands, the person giving and the person receiving check identity together. The record shows who, when and what was checked.</p>",
+   "<p>Sa bawat paglipat ng dialyzer sa ibang kamay, magkasamang chine-check ng nagbibigay at tumatanggap ang identity. Ipinapakita ng record kung sino, kailan at ano ang chine-check.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 4 &middot; One dialyzer, one day</p>",
+   "<p class=\"tc-viz-title\">Figure 4 &middot; Isang dialyzer, isang araw</p>"
+  ],
+  [
+   "<li><b>At the chair, end of treatment</b>Nurse confirms the label against the patient and closes the dialyzer for transport as the procedure directs.</li>",
+   "<li><b>Sa chair, sa dulo ng treatment</b>Kinukumpirma ng nurse ang label laban sa pasyente at isinasara ang dialyzer para sa transport ayon sa procedure.</li>"
+  ],
+  [
+   "<li><b>Transport</b>In a covered, leak-proof tray to the dirty receiving area, never with clean items.</li>",
+   "<li><b>Transport</b>Sa covered, leak-proof tray papunta sa dirty receiving area, hindi kailanman kasama ang malinis na items.</li>"
+  ],
+  [
+   "<li><b>Receiving</b>Technician checks label against the receiving log and the eligibility list; notes time received.</li>",
+   "<li><b>Receiving</b>Chine-check ng technician ang label laban sa receiving log at eligibility list; itinatala ang oras ng pagtanggap.</li>"
+  ],
+  [
+   "<li><b>Processing</b>Reprocessor record links to the dialyzer&rsquo;s identifier.</li>",
+   "<li><b>Processing</b>Naka-link ang reprocessor record sa identifier ng dialyzer.</li>"
+  ],
+  [
+   "<li><b>Storage</b>Placed in the patient&rsquo;s labeled slot, not by position or color alone.</li>",
+   "<li><b>Storage</b>Inilalagay sa labeled slot ng pasyente, hindi ayon lang sa puwesto o kulay.</li>"
+  ],
+  [
+   "<li><b>Release to the nurse</b>Two people read the label against the patient record and, at the chair, the wristband (Module 10).</li>",
+   "<li><b>Release sa nurse</b>Binabasa ng dalawang tao ang label laban sa patient record at, sa chair, sa wristband (Module 10).</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>Pick by label and two identifiers, never by shelf position. Read it back, every time.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Pumili ayon sa label at dalawang identifier, hindi kailanman ayon sa puwesto sa shelf. I-read back ito, sa bawat pagkakataon.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>Similar names and other traps</h2>",
+   "<h2>Magkahawig na pangalan at iba pang bitag</h2>"
+  ],
+  [
+   "<th>Trap</th>",
+   "<th>Bitag</th>"
+  ],
+  [
+   "<th>Habit that prevents it</th>",
+   "<th>Nakagawiang pumipigil dito</th>"
+  ],
+  [
+   "<td>Same or similar surnames, especially common Filipino surnames</td>",
+   "<td>Pareho o magkahawig na apelyido, lalo na ang karaniwang Filipino surnames</td>"
+  ],
+  [
+   "<td>Name alert marker on labels and records; separate storage positions; always two identifiers</td>",
+   "<td>Name alert marker sa labels at records; magkahiwalay na storage positions; laging dalawang identifier</td>"
+  ],
+  [
+   "<td>Same model of dialyzer</td>",
+   "<td>Parehong model ng dialyzer</td>"
+  ],
+  [
+   "<td>Never rely on model or color to identify</td>",
+   "<td>Huwag kailanman umasa sa model o kulay para matukoy ang identity</td>"
+  ],
+  [
+   "<td>Verbal requests such as &ldquo;Santos&rsquo;s dialyzer&rdquo;</td>",
+   "<td>Verbal requests gaya ng &ldquo;dialyzer ni Santos&rdquo;</td>"
+  ],
+  [
+   "<td>Ask for the full name and second identifier; read back</td>",
+   "<td>Hingin ang buong pangalan at ikalawang identifier; i-read back</td>"
+  ],
+  [
+   "<td>Handwritten, smudged labels</td>",
+   "<td>Sulat-kamay, naburang labels</td>"
+  ],
+  [
+   "<td>Printed or water-resistant labels; quarantine any unreadable label</td>",
+   "<td>Printed o water-resistant labels; i-quarantine ang anumang label na hindi mabasa</td>"
+  ],
+  [
+   "<td>Patients who change shift</td>",
+   "<td>Mga pasyenteng nagpapalit ng shift</td>"
+  ],
+  [
+   "<td>Update the storage map the same day</td>",
+   "<td>I-update ang storage map sa parehong araw</td>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>One continuous history</h2>",
+   "<h2>Isang tuloy-tuloy na history</h2>"
+  ],
+  [
+   "<p>The dialyzer&rsquo;s use count and history follow it from first use to discard. They are never reset, not after a failed cycle that was later passed, not after a repair of the record, and not after a transfer. A label is never moved from one dialyzer to another.</p>",
+   "<p>Sinusundan ng use count at history ng dialyzer ang dialyzer mula sa unang paggamit hanggang sa discard. Hindi kailanman nire-reset ang mga ito, hindi pagkatapos ng failed cycle na pumasa kalaunan, hindi pagkatapos ng pag-aayos sa record, at hindi pagkatapos ng transfer. Hindi kailanman inililipat ang label mula sa isang dialyzer papunta sa iba.</p>"
+  ],
+  [
+   "<p>If the history is broken, for example a missing processing record or two labels that disagree, the dialyzer cannot be traced. An untraceable dialyzer is discarded under the program&rsquo;s procedure, and the break is reported so the cause can be found.</p>",
+   "<p>Kung putol ang history, halimbawa may nawawalang processing record o dalawang label na hindi tugma, hindi matutunton ang dialyzer. Ang dialyzer na hindi matunton ay dini-discard sa ilalim ng procedure ng program, at nire-report ang putol para mahanap ang sanhi.</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>A history that is reset or patched from memory is not a history. When in doubt, discard and report.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Ang history na ni-reset o pinagdugtong mula sa memorya ay hindi history. Kapag may pagdududa, i-discard at i-report.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: Two Santoses</h2>",
+   "<h2>Balik sa case: Dalawang Santos</h2>"
+  ],
+  [
+   "<p><strong>Where can the chain break?</strong> At the verbal request (&ldquo;Santos&rdquo; without a first name or second identifier), at the pick (front of the shelf rather than by label), at the hand-over (the nurse defers checking to the chair), and at the chair if the check there is rushed too. Each break alone could deliver the wrong dialyzer.</p>",
+   "<p><strong>Saan puwedeng maputol ang chain?</strong> Sa verbal request (&ldquo;Santos&rdquo; na walang first name o ikalawang identifier), sa pagpili (harap ng shelf sa halip na ayon sa label), sa hand-over (ipinagpaliban ng nurse ang pag-check hanggang sa chair), at sa chair kung minadali rin ang check doon. Bawat putol, kahit mag-isa, ay puwedeng maghatid ng maling dialyzer.</p>"
+  ],
+  [
+   "<p><strong>What should Mr. Garcia do?</strong> Ask for the patient&rsquo;s full name and second identifier, find the dialyzer by its label, read the label aloud with the nurse against the patient record, and log the release time. If the labels are hard to read, he quarantines the doubtful dialyzer rather than guessing.</p>",
+   "<p><strong>Ano ang dapat gawin ni Mr. Garcia?</strong> Hingin ang buong pangalan at ikalawang identifier ng pasyente, hanapin ang dialyzer ayon sa label nito, basahin nang malakas ang label kasama ang nurse laban sa patient record, at i-log ang release time. Kung mahirap basahin ang labels, i-quarantine niya ang dialyzer na may pagdududa sa halip na manghula.</p>"
+  ],
+  [
+   "<p><strong>What could the unit change?</strong> A name alert for the two Santoses, separate storage positions on different shelves, printed water-resistant labels, and a rule that no dialyzer leaves the room without a two-person read-back. Changing one patient&rsquo;s shift would also separate them in time.</p>",
+   "<p><strong>Ano ang puwedeng baguhin ng unit?</strong> Name alert para sa dalawang Santos, magkahiwalay na storage positions sa magkaibang shelf, printed water-resistant labels, at patakarang walang dialyzer na lalabas ng room nang walang two-person read-back. Ang pagpapalit ng shift ng isang pasyente ay maghihiwalay rin sa oras nila.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Interactive case &middot; fictional</div>",
+   "<div class=\"section-tag\">Interactive case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Interactive case: The smudged label</h2>",
+   "<h2>Interactive case: Ang label na nabura ang sulat</h2>"
+  ],
+  [
+   "<p>Work through a shift one decision at a time. The panel at the top changes with what you choose. After each choice you see why it is, or is not, the best move; after a weaker one you can try again or carry on and see where it leads. Your first choice at each step is scored. The score stays on this device and nothing is sent anywhere. In real practice, your unit&rsquo;s protocol and the people responsible for each decision come first.</p>",
+   "<p>Dumaan sa isang shift nang paisa-isang desisyon. Nagbabago ang panel sa itaas ayon sa pinipili mo. Pagkatapos ng bawat pagpili, makikita mo kung bakit ito ang pinakamahusay na hakbang o kung bakit hindi; pagkatapos ng mas mahinang pagpili, puwede kang sumubok ulit o magpatuloy at tingnan kung saan ito hahantong. May score ang unang pinili mo sa bawat hakbang. Nananatili sa device na ito ang score at walang ipinapadala saanman. Sa aktwal na practice, nauuna ang protocol ng unit mo at ang mga taong responsable sa bawat desisyon.</p>"
+  ],
+  [
+   "<p style=\"padding:14px\">This interactive case needs JavaScript. The opening case and case review in this module cover the same ground.</p>",
+   "<p style=\"padding:14px\">Kailangan ng JavaScript sa interactive case na ito. Parehong paksa ang tinatalakay ng opening case at case review sa module na ito.</p>"
+  ]
+ ]
+}

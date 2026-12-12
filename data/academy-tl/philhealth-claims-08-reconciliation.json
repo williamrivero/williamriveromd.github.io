@@ -1,0 +1,353 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">The three-way match, the facility and professional-fee split, the release clock, and performance rates with fixed definitions.</p>",
+   "<p class=\"hero-sub\">Ang three-way match, hatian ng facility at professional fee, takdang panahon ng release, at performance rates na may pare-parehong kahulugan.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Match claim, remittance, and ledger evidence at claim level, and classify every variance.</li>",
+   "<li>Itugma ang claim, remittance, at ledger evidence sa antas ng bawat claim, at i-classify ang bawat variance.</li>"
+  ],
+  [
+   "<li>Calculate the expected allowed amount and its facility and professional-fee split.</li>",
+   "<li>Kuwentahin ang inaasahang allowed amount at hatian nito sa facility at professional fee.</li>"
+  ],
+  [
+   "<li>State when professional fees must be released and track disbursement evidence.</li>",
+   "<li>Sabihin kung kailan dapat i-release ang professional fees at i-track ang disbursement evidence.</li>"
+  ],
+  [
+   "<li>Compute first-pass acceptance, return, and denial rates with fixed, labeled definitions.</li>",
+   "<li>Kuwentahin ang first-pass acceptance, return, at denial rates gamit ang pare-pareho at may label na definitions.</li>"
+  ],
+  [
+   "<li>Explain why accurate reconciliation is part of keeping patients on dialysis.</li>",
+   "<li>Ipaliwanag kung bakit bahagi ng pagpapanatili ng dialysis ng pasyente ang tamang reconciliation.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 8 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 8 self-assessment questions</a> at tandaan ang score mo. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang diperensya ang natutuhan mo; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Reconciliation is checking your shopping receipt against the bag and your bank statement. Three records should tell the same story: what you claimed, what Philippine Health Insurance Corporation (PhilHealth) says it allowed and paid, and what finance actually posted. Any difference needs a reason and an owner.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Ang reconciliation ay pag-check ng shopping receipt mo laban sa laman ng bag at bank statement mo. Dapat pareho ang kuwento ng tatlong record: ang na-claim mo, ang sinasabi ng Philippine Health Insurance Corporation (PhilHealth) na allowed at binayaran nito, at ang talagang na-post ng finance. Kailangan ng dahilan at may hawak ang anumang diperensya.</div>"
+  ],
+  [
+   "<p>The picture has a limit: a missing grocery item is a small loss; a missing remittance is not. Hemodialysis was PhilHealth&rsquo;s top paid procedure in 2024, and its payments fund the unit that keeps patients alive: the machines, the nurses, the water system.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> A deposit that is never matched to its claims hides denials and underpayments until it is too late to act on them.</p>",
+   "<p>May limitasyon ang paghahambing: maliit na kawalan ang kulang na grocery item; hindi ganoon ang kulang na remittance. Hemodialysis ang procedure na may pinakamalaking bayad mula sa PhilHealth noong 2024, at pinopondohan ng mga bayad nito ang unit na nagpapanatiling buhay sa mga pasyente: ang machines, nurses, at water system.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> Itinatago ng deposit na hindi kailanman naitugma sa claims nito ang denials at underpayments hanggang huli na para aksyunan ang mga ito.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 1.</b> Three-way match, then the split. Give any unexplained difference an owner; release professional fees within one month of receiving reimbursement.</figcaption>",
+   "<figcaption><b>Figure 1.</b> Three-way match, pagkatapos ang hatian. Magtalaga ng may hawak sa anumang hindi maipaliwanag na diperensya; i-release ang professional fees sa loob ng isang buwan mula sa pagtanggap ng reimbursement.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Claimed</b>What the facility filed.</div><div class=\"tc-card\"><b>Allowed</b>What PhilHealth accepted for payment.</div><div class=\"tc-card\"><b>Paid</b>What actually arrived.</div><div class=\"tc-card\"><b>Outstanding</b>What is still expected.</div><div class=\"tc-card\"><b>Remittance</b>PhilHealth&rsquo;s detailed payment advice, claim by claim.</div><div class=\"tc-card\"><b>Professional fee</b>The 350-peso share of each session&rsquo;s package for the professional.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Claimed</b>Ang na-file ng facility.</div><div class=\"tc-card\"><b>Allowed</b>Ang tinanggap ng PhilHealth para bayaran.</div><div class=\"tc-card\"><b>Paid</b>Ang talagang dumating.</div><div class=\"tc-card\"><b>Outstanding</b>Ang inaasahan pa.</div><div class=\"tc-card\"><b>Remittance</b>Ang detalyadong payment advice ng PhilHealth, bawat claim.</div><div class=\"tc-card\"><b>Professional fee</b>Ang 350-peso share ng package ng bawat session para sa professional.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: One posting short</h2>",
+   "<h2>Case: Kulang ng isang posting</h2>"
+  ],
+  [
+   "<p>PhilHealth&rsquo;s remittance for SIM-08 shows two allowed hemodialysis sessions and a 12,700-peso payment. Finance can find only one 6,350-peso posting tied to the claim. Reimbursement was received on March 3. The nephrologist asks when to expect the professional fees.</p>",
+   "<p>May dalawang allowed hemodialysis sessions at 12,700-peso payment sa remittance ng PhilHealth para sa SIM-08. Isang 6,350-peso posting lang ang mahanap ng finance na naka-link sa claim. Natanggap ang reimbursement noong March 3. Nagtatanong ang nephrologist kung kailan aasahan ang professional fees.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What is the expected allowed amount and its split?</li>",
+   "<li>Ano ang inaasahang allowed amount at hatian nito?</li>"
+  ],
+  [
+   "<li>How do you classify the missing 6,350 pesos, and who owns it?</li>",
+   "<li>Paano mo ika-classify ang nawawalang 6,350 pesos, at sino ang may hawak nito?</li>"
+  ],
+  [
+   "<li>By when must the professional fees be released?</li>",
+   "<li>Hanggang kailan dapat i-release ang professional fees?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Matching claim, remittance, and ledger</h2>",
+   "<h2>Pagtutugma ng claim, remittance, at ledger</h2>"
+  ],
+  [
+   "<p>Match the claim reference, patient token, dates, and sessions across the claim register, the remittance detail, and the finance ledger. Separate claimed, allowed, paid, and outstanding amounts. Investigate unmatched or partial amounts, rejected sessions, accounting allocations, and batch posting delays, and record who owns each investigation and its next checkpoint.</p>",
+   "<p>Itugma ang claim reference, patient token, dates, at sessions sa claim register, remittance detail, at finance ledger. Ihiwalay ang claimed, allowed, paid, at outstanding amounts. Imbestigahan ang unmatched o partial amounts, rejected sessions, accounting allocations, at batch posting delays, at itala kung sino ang may hawak ng bawat imbestigasyon at ang susunod na checkpoint nito.</p>"
+  ],
+  [
+   "<p>A deposit alone never closes individual claims. One batch deposit can cover dozens of claims and some partial amounts; only the remittance lines and ledger postings show which.</p>",
+   "<p>Hindi kailanman nagsasara ng individual claims ang deposit lang. Puwedeng sakop ng isang batch deposit ang dose-dosenang claims at ilang partial amounts; remittance lines at ledger postings lang ang nagpapakita kung alin.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Releasing professional fees on time</h2>",
+   "<h2>Pag-release ng professional fees sa oras</h2>"
+  ],
+  [
+   "<p>Under Circular 2024-0023, the facility releases the professional fees to the affiliated professionals within one month from receipt of PhilHealth reimbursement.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> Finance records the disbursement evidence. Patient adjustments go through the approved refund or correction workflow, not through the professional-fee account.</p>",
+   "<p>Sa ilalim ng Circular 2024-0023, nire-release ng facility ang professional fees sa affiliated professionals sa loob ng isang buwan mula sa pagtanggap ng PhilHealth reimbursement.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> Itinatala ng finance ang disbursement evidence. Dumaraan ang patient adjustments sa approved refund o correction workflow, hindi sa professional-fee account.</p>"
+  ],
+  [
+   "<th>Field</th>",
+   "<th>Field</th>"
+  ],
+  [
+   "<th>Example (fictional)</th>",
+   "<th>Halimbawa (kathang-isip)</th>"
+  ],
+  [
+   "<td>Reimbursement received</td>",
+   "<td>Natanggap ang reimbursement</td>"
+  ],
+  [
+   "<td>March 3</td>",
+   "<td>March 3</td>"
+  ],
+  [
+   "<td>Professional-fee release due</td>",
+   "<td>Due date ng professional-fee release</td>"
+  ],
+  [
+   "<td>By April 3 (confirm your local counting convention)</td>",
+   "<td>Sa April 3 o mas maaga (kumpirmahin ang lokal na paraan ng pagbilang)</td>"
+  ],
+  [
+   "<td>Amount due</td>",
+   "<td>Halagang dapat bayaran</td>"
+  ],
+  [
+   "<td>350 pesos &times; allowed sessions</td>",
+   "<td>350 pesos &times; mga allowed session</td>"
+  ],
+  [
+   "<td>Released, by whom, evidence</td>",
+   "<td>Na-release, sino ang nag-release, ebidensya</td>"
+  ],
+  [
+   "<td>Finance; disbursement reference</td>",
+   "<td>Finance; reference ng disbursement</td>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Measuring the claims desk honestly</h2>",
+   "<h2>Tapat na pagsukat sa claims desk</h2>"
+  ],
+  [
+   "<p>Rates help a claims desk see whether its process is improving, but only if every month uses the same definitions. Label the cohort and the start point, and keep unsubmitted cases out of the rates (track them separately).</p>",
+   "<p>Nakakatulong ang rates para makita ng claims desk kung bumubuti ang proseso nito, pero kung pareho lang ang definitions bawat buwan. Lagyan ng label ang cohort at simula ng bilang, at huwag isama sa rates ang unsubmitted cases (i-track nang hiwalay).</p>"
+  ],
+  [
+   "<th>Rate</th>",
+   "<th>Rate</th>"
+  ],
+  [
+   "<th>Numerator</th>",
+   "<th>Numerator</th>"
+  ],
+  [
+   "<th>Denominator</th>",
+   "<th>Denominator</th>"
+  ],
+  [
+   "<td>First-pass acceptance</td>",
+   "<td>First-pass acceptance</td>"
+  ],
+  [
+   "<td>Claims paid without an initial return</td>",
+   "<td>Mga claim na nabayaran nang walang initial return</td>"
+  ],
+  [
+   "<td>Claims in the adjudicated cohort</td>",
+   "<td>Mga claim sa adjudicated cohort</td>"
+  ],
+  [
+   "<td>Return rate</td>",
+   "<td>Return rate</td>"
+  ],
+  [
+   "<td>Claims initially returned</td>",
+   "<td>Mga claim na unang ibinalik</td>"
+  ],
+  [
+   "<td>Claims with a first outcome in the cohort</td>",
+   "<td>Mga claim na may unang outcome sa cohort</td>"
+  ],
+  [
+   "<td>Denial rate</td>",
+   "<td>Denial rate</td>"
+  ],
+  [
+   "<td>Claims denied</td>",
+   "<td>Mga claim na na-deny</td>"
+  ],
+  [
+   "<td>Aging</td>",
+   "<td>Aging</td>"
+  ],
+  [
+   "<td>Open receivables in 0&ndash;30, 31&ndash;60, 61&ndash;90, and over 90 days</td>",
+   "<td>Open receivables sa 0&ndash;30, 31&ndash;60, 61&ndash;90, at lampas 90 days</td>"
+  ],
+  [
+   "<td>All open receivables, from a labeled start point</td>",
+   "<td>Lahat ng open receivables, mula sa simula ng bilang na may label</td>"
+  ],
+  [
+   "<p>Example: 120 claims in the cohort, 9 initially returned, 3 denied, and 106 paid on first pass give a return rate of 7.5%, a denial rate of 2.5%, and first-pass acceptance of 88.3%. Calculator 4 computes these and refuses a cohort whose parts add up to more than the whole.</p>",
+   "<p>Halimbawa: ang 120 claims sa cohort, 9 na unang ibinalik, 3 na na-deny, at 106 na nabayaran sa first pass ay nagbibigay ng return rate na 7.5%, denial rate na 2.5%, at first-pass acceptance na 88.3%. Kinukuwenta ng Calculator 4 ang mga ito at hindi tumatanggap ng cohort na mas malaki ang pinagsamang bahagi kaysa sa kabuuan.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>The round-number deposit</h3>",
+   "<h3>Ang deposit na bilog ang halaga</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>A deposit of 100,000 pesos arrives with no remittance attached.</dd>",
+   "<dd>Dumating ang deposit na 100,000 pesos na walang naka-attach na remittance.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>A batch payment without its detail.</dd>",
+   "<dd>Batch payment na walang detalye nito.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Request the remittance detail and match it claim by claim before posting anything as paid.</dd>",
+   "<dd>Hingin ang remittance detail at itugma bawat claim bago i-post ang anuman bilang paid.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>Deposits hide partial payments.</dd>",
+   "<dd>Naitatago ng deposits ang partial payments.</dd>"
+  ],
+  [
+   "<h3>The doctor who asks twice</h3>",
+   "<h3>Ang doktor na dalawang beses nagtanong</h3>"
+  ],
+  [
+   "<dd>A nephrologist asks again when professional fees will be released.</dd>",
+   "<dd>Nagtanong ulit ang nephrologist kung kailan ire-release ang professional fees.</dd>"
+  ],
+  [
+   "<dd>A release clock that is not tracked.</dd>",
+   "<dd>Takdang panahon ng release na hindi nata-track.</dd>"
+  ],
+  [
+   "<dd>Show the receipt date and the due date, and route the disbursement to finance.</dd>",
+   "<dd>Ipakita ang receipt date at due date, at ipasa ang disbursement sa finance.</dd>"
+  ],
+  [
+   "<dd>Release within one month of receipt.</dd>",
+   "<dd>I-release sa loob ng isang buwan mula sa pagtanggap.</dd>"
+  ],
+  [
+   "<h3>The month that looked better</h3>",
+   "<h3>Ang buwan na mukhang mas maganda</h3>"
+  ],
+  [
+   "<dd>The return rate fell from 10% to 4% after a definition changed.</dd>",
+   "<dd>Bumaba ang return rate mula 10% tungong 4% matapos magbago ang definition.</dd>"
+  ],
+  [
+   "<dd>A measurement artifact.</dd>",
+   "<dd>Epekto ng paraan ng pagsukat.</dd>"
+  ],
+  [
+   "<dd>Recompute both months with the same definition and start point.</dd>",
+   "<dd>Kuwentahin ulit ang parehong buwan gamit ang iisang definition at simula ng bilang.</dd>"
+  ],
+  [
+   "<dd>Only consistent definitions show real improvement.</dd>",
+   "<dd>Pare-parehong definitions lang ang nagpapakita ng totoong pagbuti.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Never close a claim on a deposit alone.</li><li>Label the aging start point on every report.</li><li>Track unsubmitted cases separately from the rates.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Huwag kailanman isara ang claim batay lang sa deposit.</li><li>Lagyan ng label ang simula ng aging sa bawat report.</li><li>I-track ang unsubmitted cases nang hiwalay sa rates.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: One posting short</h2>",
+   "<h2>Balik sa case: Kulang ng isang posting</h2>"
+  ],
+  [
+   "<p><strong>Expected amount.</strong> Two allowed sessions: 12,700 pesos, split 12,000 for the facility and 700 for professional fees.</p>",
+   "<p><strong>Inaasahang halaga.</strong> Dalawang allowed session: 12,700 pesos, na hinati sa 12,000 para sa facility at 700 para sa professional fees.</p>"
+  ],
+  [
+   "<p><strong>The missing posting.</strong> Classify the second 6,350 pesos as unexplained until confirmed. Match the remittance lines, the batch deposit, and the ledger postings, and assign a finance and claims follow-up with a date.</p>",
+   "<p><strong>Ang nawawalang posting.</strong> I-classify ang ikalawang 6,350 pesos bilang unexplained hanggang makumpirma. Itugma ang remittance lines, batch deposit, at ledger postings, at mag-assign ng finance at claims follow-up na may petsa.</p>"
+  ],
+  [
+   "<p><strong>Professional fees.</strong> Within one month of receiving reimbursement: by April 3, using your facility&rsquo;s counting convention. Finance records the disbursement evidence.</p>",
+   "<p><strong>Professional fees.</strong> Sa loob ng isang buwan mula sa pagtanggap ng reimbursement: sa April 3 o mas maaga, gamit ang paraan ng pagbilang ng facility mo. Itinatala ng finance ang disbursement evidence.</p>"
+  ]
+ ]
+}

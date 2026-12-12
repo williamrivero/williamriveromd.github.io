@@ -1,0 +1,629 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">Why patients are vulnerable, inspection and testing, the utilities at each station, and what happens when power fails.</p>",
+   "<p class=\"hero-sub\">Bakit madaling mapinsala ang mga pasyente, inspection at testing, utilities sa bawat station, at ano ang nangyayari kapag nawalan ng power.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Explain why dialysis patients are especially vulnerable to electrical faults.</li>",
+   "<li>Ipaliwanag kung bakit lalo nang madaling mapinsala ng electrical faults ang dialysis patients.</li>"
+  ],
+  [
+   "<li>Carry out a visual inspection and an electrical safety test in the correct order.</li>",
+   "<li>Magsagawa ng visual inspection at electrical safety test sa tamang pagkakasunod.</li>"
+  ],
+  [
+   "<li>Describe the utilities each station needs and how each can fail.</li>",
+   "<li>Ilarawan ang utilities na kailangan ng bawat station at paano puwedeng pumalya ang bawat isa.</li>"
+  ],
+  [
+   "<li>Work with the facility engineer on outlets, grounding, backup power, water, and drains.</li>",
+   "<li>Makipagtulungan sa facility engineer tungkol sa outlets, grounding, backup power, tubig, at drains.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Think of a new rice cooker plugged into an old, loose outlet with a tangle of extension cords behind it. The cooker may be in perfect condition, but the household is only as safe as the weakest connection in that chain. A dialysis machine is the same. It is safe only as part of a chain: the building&rsquo;s wiring, the wall outlet, the cord, and the machine&rsquo;s own protection. This module covers the periodic electrical test on the machine and the utilities at the station that the machine depends on: power, water, drain, and backup supply.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Isipin ang bagong rice cooker na nakasaksak sa luma at maluwag na outlet na may buhol-buhol na extension cords sa likod. Puwedeng perpekto ang kondisyon ng cooker, pero kasingligtas lang ng pinakamahinang koneksyon sa pagkakasunod na iyon ang bahay. Ganoon din ang dialysis machine. Ligtas lang ito bilang bahagi ng magkakaugnay na sistema: wiring ng building, wall outlet, cord, at sariling protection ng machine. Sakop ng module na ito ang periodic electrical test sa machine at ang utilities sa station na inaasahan nito: power, tubig, drain, at backup supply.</div>"
+  ],
+  [
+   "<p>The picture has a limit. A rice cooker touches dry hands for a moment. A dialysis machine is connected to a patient through blood and saline for hours, and a fault too small to notice at home can matter at the chair.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Sandali lang hinahawakan ng tuyong kamay ang rice cooker. Ilang oras nakakonekta ang dialysis machine sa pasyente sa pamamagitan ng dugo at saline, at ang fault na masyadong maliit para mapansin sa bahay ay puwedeng mahalaga sa chair.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Protective earth</b>The grounding path that carries fault current away from the case.</div><div class=\"tc-card\"><b>Leakage current</b>Small unwanted current flowing to earth or through a person.</div><div class=\"tc-card\"><b>Insulation</b>Material that keeps electricity in its intended path.</div><div class=\"tc-card\"><b>Electrical safety analyzer</b>The instrument that measures earth resistance and leakage.</div><div class=\"tc-card\"><b>Grounded outlet</b>A socket with a working earth connection.</div><div class=\"tc-card\"><b>Backup power</b>A generator or battery supply used when mains fails.</div><div class=\"tc-card\"><b>Air gap</b>A break between drain hose and drain that prevents backflow.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Protective earth</b>Grounding path na nagdadala ng fault current palayo sa case.</div><div class=\"tc-card\"><b>Leakage current</b>Maliit na hindi gustong current na dumadaloy sa earth o sa tao.</div><div class=\"tc-card\"><b>Insulation</b>Material na nagpapanatili sa kuryente sa nilalayong daan nito.</div><div class=\"tc-card\"><b>Electrical safety analyzer</b>Instrument na sumusukat sa earth resistance at leakage.</div><div class=\"tc-card\"><b>Grounded outlet</b>Socket na may gumaganang earth connection.</div><div class=\"tc-card\"><b>Backup power</b>Generator o battery supply na ginagamit kapag pumalya ang mains.</div><div class=\"tc-card\"><b>Air gap</b>Pagitan ng drain hose at drain na pumipigil sa backflow.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: A tingle from the machine case</h2>",
+   "<h2>Case: Bahagyang kuryente mula sa machine case</h2>"
+  ],
+  [
+   "<p>It is Thursday, 11:10 in the morning, between shifts. The nurse, Ms. Rowena Pascual, 34, comes to the workshop. While rinsing her hands at the station sink, she rested her other hand on the metal side of machine 8 and felt a slight tingle. The machine works normally and shows no alarms.</p>",
+   "<p>Huwebes, 11:10 ng umaga, sa pagitan ng shifts. Pumunta sa workshop ang nurse na si Ms. Rowena Pascual, 34. Habang binabanlawan niya ang kamay sa station sink, ipinatong niya ang kabilang kamay sa metal na gilid ng machine 8 at nakaramdam ng bahagyang kuryente. Normal na gumagana ang machine at walang alarms.</p>"
+  ],
+  [
+   "<p>You go to the station. Machine 8 is plugged into a multi-socket extension, because the wall outlet at that station &ldquo;has been loose for months.&rdquo; The schedule shows that a patient with a central venous catheter is due on machine 8 in an hour.</p>",
+   "<p>Pumunta ka sa station. Nakasaksak ang Machine 8 sa multi-socket extension, dahil ang wall outlet sa station na iyon ay &ldquo;ilang buwan nang maluwag.&rdquo; Ipinapakita ng schedule na may pasyenteng may central venous catheter na due sa machine 8 pagkalipas ng isang oras.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What does the tingle tell you?</li>",
+   "<li>Ano ang sinasabi sa iyo ng pakiramdam na nakuryente?</li>"
+  ],
+  [
+   "<li>What is done with the machine and the station right now, and whom do you tell?</li>",
+   "<li>Ano ang gagawin sa machine at station ngayon mismo, at sino ang sasabihan mo?</li>"
+  ],
+  [
+   "<li>Which two separate problems need fixing, and how do you keep them from returning?</li>",
+   "<li>Aling dalawang magkahiwalay na problema ang kailangang ayusin, at paano mo pipigilang bumalik ang mga ito?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Why dialysis patients are vulnerable</h2>",
+   "<h2>Bakit madaling mapinsala ang dialysis patients</h2>"
+  ],
+  [
+   "<p>Current that enters the body must pass through the skin, and dry skin resists electricity well. A dialysis patient has no such barrier at the access. The patient is connected to the machine by blood and saline, which conduct well, and some patients have a catheter whose tip lies close to the heart. A current too small for a healthy person to feel can then be dangerous. For this reason medical equipment is built with stricter limits than household appliances, and dialysis machines used with central venous catheters carry particular requirements.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup></p>",
+   "<p>Dapat dumaan sa balat ang current na pumapasok sa katawan, at mahusay lumaban sa kuryente ang tuyong balat. Walang ganoong harang ang dialysis patient sa access. Nakakonekta ang pasyente sa machine sa pamamagitan ng dugo at saline, na mahusay mag-conduct, at may ilang pasyente na may catheter na malapit sa puso ang dulo. Kaya puwedeng maging mapanganib ang current na masyadong maliit para maramdaman ng malusog na tao. Dahil dito, mas mahigpit ang limits sa paggawa ng medical equipment kaysa sa household appliances, at may partikular na requirements ang dialysis machines na ginagamit sa central venous catheters.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup></p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Layers of protection</p>",
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Mga layer ng protection</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Insulation</b>Keeps mains voltage inside the wiring.</div><div class=\"tc-card\"><b>Protective earth</b>Carries fault current away and blows the fuse.</div><div class=\"tc-card\"><b>Low leakage design</b>Limits the tiny currents that always flow.</div><div class=\"tc-card\"><b>Building protection</b>Grounded outlets and protective devices in the distribution board.</div><div class=\"tc-card\"><b>Inspection and testing</b>Finds a failed layer before a second one fails.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Insulation</b>Pinapanatili ang mains voltage sa loob ng wiring.</div><div class=\"tc-card\"><b>Protective earth</b>Dinadala ang fault current palayo at pinapuputok ang fuse.</div><div class=\"tc-card\"><b>Low leakage design</b>Nililimitahan ang maliliit na current na laging dumadaloy.</div><div class=\"tc-card\"><b>Building protection</b>Grounded outlets at protective devices sa distribution board.</div><div class=\"tc-card\"><b>Inspection at testing</b>Nakikita ang pumalyang layer bago pumalya ang pangalawa.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Why electrical safety is tested</h2>",
+   "<h2>Bakit tine-test ang electrical safety</h2>"
+  ],
+  [
+   "<p>Electric current follows the easiest path to earth. Dry skin is a poor path. A dialysis patient, however, is connected to the machine by blood and saline, which conduct electricity well, and may have a catheter whose tip lies close to the heart. In that situation, currents far too small to feel can be dangerous. Dialysis machines are therefore designed with a grounded metal case, insulated internal circuits, and strict limits on leakage current.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>",
+   "<p>Sinusundan ng electric current ang pinakamadaling daan papunta sa earth. Mahirap daanan ang tuyong balat. Pero nakakonekta ang dialysis patient sa machine sa pamamagitan ng dugo at saline, na mahusay mag-conduct ng kuryente, at puwedeng may catheter na malapit sa puso ang dulo. Sa ganoong sitwasyon, puwedeng maging mapanganib ang currents na napakaliit para maramdaman. Kaya dinisenyo ang dialysis machines na may grounded metal case, insulated internal circuits, at mahigpit na limits sa leakage current.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup></p>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> Protective earth: the path that saves. Fault current with an intact protective earth compared with a broken earth.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Protective earth: ang daang nagliligtas. Paghahambing ng fault current kapag buo ang protective earth at kapag putol ang earth.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 4.</b> An electrical safety test. Five-step electrical safety test.</figcaption>",
+   "<figcaption><b>Figure 4.</b> Isang electrical safety test. Limang hakbang ng electrical safety test.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 5 &middot; Two protections you test</p>",
+   "<p class=\"tc-viz-title\">Figure 5 &middot; Dalawang protection na tine-test mo</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Protective earth</b>If a live wire touches the case, the earth wire carries the current away and the fuse blows. A broken or corroded earth connection removes that protection without any sign.</div><div class=\"tc-card\"><b>Insulation and leakage</b>Insulation keeps mains voltage away from the case and the patient. As it ages or gets wet, more current leaks through it.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Protective earth</b>Kung dumikit ang live wire sa case, dinadala ng earth wire ang current palayo at napuputok ang fuse. Inaalis ng putol o kinakalawang na earth connection ang protection na iyon nang walang palatandaan.</div><div class=\"tc-card\"><b>Insulation at leakage</b>Inilalayo ng insulation ang mains voltage sa case at sa pasyente. Habang tumatanda o nababasa ito, mas maraming current ang tumatagas dito.</div></div>"
+  ],
+  [
+   "<p>Both protections can fail while the machine runs perfectly, so you cannot find these faults by watching a treatment. Periodic testing follows the international standard for recurrent tests, or the national rule that applies to your facility.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a></sup> You do the tests with an electrical safety analyzer: at the interval the manufacturer states, after any repair that could affect electrical safety, and after a machine has been dropped, flooded, or opened for major work.</p>",
+   "<p>Puwedeng pumalya ang parehong protection habang perpekto ang takbo ng machine, kaya hindi mo makikita ang faults na ito sa panonood ng treatment. Sinusunod ng periodic testing ang international standard para sa recurrent tests, o ang national rule na naaangkop sa facility mo.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a></sup> Ginagawa mo ang tests gamit ang electrical safety analyzer: sa interval na nakasaad sa manufacturer, pagkatapos ng anumang repair na puwedeng makaapekto sa electrical safety, at pagkatapos mabagsak, mabaha, o mabuksan ang machine para sa malaking trabaho.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 6 &middot; An electrical safety test, in outline</p>",
+   "<p class=\"tc-viz-title\">Figure 6 &middot; Pangkalahatang hakbang ng electrical safety test</p>"
+  ],
+  [
+   "<li><b>Inspect</b>Plug, cord, strain relief, case, and labels. Many faults are visible.</li>",
+   "<li><b>Inspeksyunin</b>Plug, cord, strain relief, case, at labels. Maraming faults ang nakikita.</li>"
+  ],
+  [
+   "<li><b>Protective earth resistance</b>Measure from the earth pin to exposed metal.</li>",
+   "<li><b>Protective earth resistance</b>Sukatin mula sa earth pin hanggang sa nakalantad na metal.</li>"
+  ],
+  [
+   "<li><b>Leakage current</b>Measure by the method the standard and the manual specify.</li>",
+   "<li><b>Leakage current</b>Sukatin ayon sa paraang itinakda ng standard at manual.</li>"
+  ],
+  [
+   "<li><b>Functional check</b>The machine works normally afterward.</li>",
+   "<li><b>Functional check</b>Normal na gumagana ang machine pagkatapos.</li>"
+  ],
+  [
+   "<li><b>Record</b>Values, limits, analyzer identity, pass or fail.</li>",
+   "<li><b>Itala</b>Values, limits, identity ng analyzer, pass o fail.</li>"
+  ],
+  [
+   "<p>For a machine with a detachable power cord, the recurrent-test standard gives a limit of 0.3 ohm for protective earth resistance. Leakage limits depend on the equipment class and the type of patient connection, so take them from the standard and the service manual, not from memory.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a></sup></p>",
+   "<p>Para sa machine na may detachable power cord, ang recurrent-test standard ay nagbibigay ng limit na 0.3 ohm para sa protective earth resistance. Nakadepende ang leakage limits sa equipment class at uri ng patient connection, kaya kunin ang mga ito sa standard at service manual, hindi sa memorya.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a></sup></p>"
+  ],
+  [
+   "<p>The socket matters as well. The earth wire in the cord is only useful if the outlet connects it to earth, so a perfect machine on an ungrounded outlet is not protected. Dialysis stations need correctly grounded outlets on suitably protected circuits. That is a matter for the facility&rsquo;s electrical engineer; your part is to notice and report.</p>",
+   "<p>Mahalaga rin ang socket. May silbi lang ang earth wire sa cord kung ikinokonekta ito ng outlet sa earth, kaya hindi protected ang perpektong machine sa ungrounded outlet. Kailangan ng dialysis stations ng tamang grounded outlets sa circuits na may angkop na protection. Usapin iyon para sa electrical engineer ng facility; ang bahagi mo ay pumansin at mag-report.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>Visual inspection comes first</h2>",
+   "<h2>Nauuna ang visual inspection</h2>"
+  ],
+  [
+   "<p>A large share of electrical safety failures can be seen before any meter is connected. A cracked plug or a taped cord is a fault already, and finding it by eye first saves time. Inspect in the same order every time.</p>",
+   "<p>Malaking bahagi ng electrical safety failures ang nakikita bago magkonekta ng anumang meter. Fault na ang bitak na plug o cord na may tape, at nakakatipid ng oras ang makita muna ito. Inspeksyunin sa parehong pagkakasunod tuwina.</p>"
+  ],
+  [
+   "<th>Item</th>",
+   "<th>Item</th>"
+  ],
+  [
+   "<th>Look for</th>",
+   "<th>Hanapin</th>"
+  ],
+  [
+   "<th>If found</th>",
+   "<th>Kung nakita</th>"
+  ],
+  [
+   "<td>Plug</td>",
+   "<td>Plug</td>"
+  ],
+  [
+   "<td>Cracks, bent or discolored pins, a missing or loose earth pin</td>",
+   "<td>Bitak, baluktot o nagbago ang kulay na pins, nawawala o maluwag na earth pin</td>"
+  ],
+  [
+   "<td>Replace it with the approved part, then test</td>",
+   "<td>Palitan ng approved part, saka i-test</td>"
+  ],
+  [
+   "<td>Cord</td>",
+   "<td>Cord</td>"
+  ],
+  [
+   "<td>Cuts, flattening, tape, stiffness, exposed inner wires at the ends</td>",
+   "<td>Mga hiwa, pagka-flat, tape, paninigas, nakalantad na inner wires sa mga dulo</td>"
+  ],
+  [
+   "<td>Replace; never tape</td>",
+   "<td>Palitan; huwag kailanman lagyan ng tape</td>"
+  ],
+  [
+   "<td>Strain relief</td>",
+   "<td>Strain relief</td>"
+  ],
+  [
+   "<td>Cord pulled out of its grip</td>",
+   "<td>Nahugot ang cord sa kapit nito</td>"
+  ],
+  [
+   "<td>Repair it, and check the internal connections</td>",
+   "<td>I-repair, at i-check ang internal connections</td>"
+  ],
+  [
+   "<td>Case and panels</td>",
+   "<td>Case at panels</td>"
+  ],
+  [
+   "<td>Cracks, missing screws, panels that do not close</td>",
+   "<td>Mga bitak, nawawalang screws, panels na hindi sumasara</td>"
+  ],
+  [
+   "<td>Repair before testing</td>",
+   "<td>I-repair bago mag-test</td>"
+  ],
+  [
+   "<td>Signs of fluid</td>",
+   "<td>Mga palatandaan ng fluid</td>"
+  ],
+  [
+   "<td>Water marks, corrosion, crystals inside or under the cabinet</td>",
+   "<td>Bakas ng tubig, corrosion, crystals sa loob o ilalim ng cabinet</td>"
+  ],
+  [
+   "<td>Find the leak, dry and clean, then test</td>",
+   "<td>Hanapin ang tagas, patuyuin at linisin, saka i-test</td>"
+  ],
+  [
+   "<td>Labels</td>",
+   "<td>Labels</td>"
+  ],
+  [
+   "<td>Rating plate and warnings legible</td>",
+   "<td>Nababasa ang rating plate at warnings</td>"
+  ],
+  [
+   "<td>Replace labels by the manual</td>",
+   "<td>Palitan ang labels ayon sa manual</td>"
+  ],
+  [
+   "<td>Accessories</td>",
+   "<td>Accessories</td>"
+  ],
+  [
+   "<td>Non-standard adapters or extension leads</td>",
+   "<td>Hindi standard na adapters o extension leads</td>"
+  ],
+  [
+   "<td>Remove them, and report</td>",
+   "<td>Alisin ang mga ito, at i-report</td>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Order of an electrical safety test</p>",
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Pagkakasunod ng electrical safety test</p>"
+  ],
+  [
+   "<li><b>Visual inspection</b>Fix what you find first.</li>",
+   "<li><b>Visual inspection</b>Ayusin muna ang nakita mo.</li>"
+  ],
+  [
+   "<li><b>Protective earth resistance</b>Earth pin to exposed metal, flexing the cord while measuring.</li>",
+   "<li><b>Protective earth resistance</b>Mula earth pin hanggang nakalantad na metal, binabaluktot ang cord habang sumusukat.</li>"
+  ],
+  [
+   "<li><b>Insulation or leakage tests</b>By the method the standard and the manual specify for this class of equipment.</li>",
+   "<li><b>Insulation o leakage tests</b>Ayon sa paraang itinakda ng standard at manual para sa class ng equipment na ito.</li>"
+  ],
+  [
+   "<li><b>Function check</b>The machine starts and runs normally.</li>",
+   "<li><b>Function check</b>Normal na nagsisimula at tumatakbo ang machine.</li>"
+  ],
+  [
+   "<li><b>Label and record</b>Date, results against limits, analyzer identity, next due date.</li>",
+   "<li><b>Lagyan ng label at itala</b>Petsa, results kumpara sa limits, identity ng analyzer, susunod na due date.</li>"
+  ],
+  [
+   "<p>The rating plate tells you the machine&rsquo;s protection class and the type of its patient connection, and the limits for leakage current depend on both. Take the limits from the standard and the service manual, and let the analyzer&rsquo;s automatic sequence apply them where it can. Flex the cord during the earth test. A broken strand inside the cord may touch its other end in one position and part in another, so a cord lying still can pass a test it would fail when a nurse moves the machine.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a></sup></p>",
+   "<p>Sinasabi ng rating plate ang protection class ng machine at ang uri ng patient connection nito, at nakadepende sa pareho ang limits para sa leakage current. Kunin ang limits sa standard at service manual, at hayaang i-apply ang mga ito ng automatic sequence ng analyzer kung kaya. Baluktutin ang cord habang nag-e-earth test. Ang putol na strand sa loob ng cord ay puwedeng dumikit sa kabilang dulo sa isang posisyon at humiwalay sa iba, kaya puwedeng pumasa ang cord na hindi gumagalaw sa test na babagsakan nito kapag inilipat ng nurse ang machine.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a></sup></p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>The utilities at each station</h2>",
+   "<h2>Ang utilities sa bawat station</h2>"
+  ],
+  [
+   "<th>Utility</th>",
+   "<th>Utility</th>"
+  ],
+  [
+   "<th>What the machine needs</th>",
+   "<th>Ano ang kailangan ng machine</th>"
+  ],
+  [
+   "<th>How it fails</th>",
+   "<th>Paano pumapalya</th>"
+  ],
+  [
+   "<th>Who fixes it</th>",
+   "<th>Sino ang nag-aayos nito</th>"
+  ],
+  [
+   "<td>Power outlet</td>",
+   "<td>Power outlet</td>"
+  ],
+  [
+   "<td>Correct voltage; a working earth; a circuit that can carry the heater&rsquo;s load</td>",
+   "<td>Tamang voltage; gumaganang earth; circuit na kayang dalhin ang load ng heater</td>"
+  ],
+  [
+   "<td>Loose socket; earth not connected; overloaded circuit tripping during heat disinfection</td>",
+   "<td>Maluwag na socket; hindi nakakonektang earth; overloaded circuit na nagti-trip sa heat disinfection</td>"
+  ],
+  [
+   "<td>Facility electrician</td>",
+   "<td>Electrician ng facility</td>"
+  ],
+  [
+   "<td>Treated water outlet</td>",
+   "<td>Treated water outlet</td>"
+  ],
+  [
+   "<td>Pressure and flow within the machine&rsquo;s stated range</td>",
+   "<td>Pressure at flow na pasok sa nakasaad na range ng machine</td>"
+  ],
+  [
+   "<td>Low pressure at peak demand; leaking connector; dead leg when the station is unused</td>",
+   "<td>Mababang pressure sa peak demand; tumatagas na connector; dead leg kapag hindi ginagamit ang station</td>"
+  ],
+  [
+   "<td>Water technician</td>",
+   "<td>Water technician</td>"
+  ],
+  [
+   "<td>Drain</td>",
+   "<td>Drain</td>"
+  ],
+  [
+   "<td>Free flow; an air gap</td>",
+   "<td>Malayang flow; air gap</td>"
+  ],
+  [
+   "<td>Blockage; hose submerged; backflow</td>",
+   "<td>Bara; nakalubog na hose; backflow</td>"
+  ],
+  [
+   "<td>Facility maintenance; you check the air gap</td>",
+   "<td>Facility maintenance; ikaw ang nagche-check ng air gap</td>"
+  ],
+  [
+   "<td>Central concentrate outlets, if fitted</td>",
+   "<td>Central concentrate outlets, kung nakakabit</td>"
+  ],
+  [
+   "<td>Correct formula; correct connector</td>",
+   "<td>Tamang formula; tamang connector</td>"
+  ],
+  [
+   "<td>Wrong line; crystals; leaks</td>",
+   "<td>Maling line; crystals; tagas</td>"
+  ],
+  [
+   "<td>Backup power</td>",
+   "<td>Backup power</td>"
+  ],
+  [
+   "<td>Enough capacity for what the plan says it supplies</td>",
+   "<td>Sapat na capacity para sa sinasabi ng plano na susuplayan nito</td>"
+  ],
+  [
+   "<td>Generator does not start; changeover delay; supplies lights only</td>",
+   "<td>Hindi umaandar ang generator; delay sa changeover; ilaw lang ang nasusuplayan</td>"
+  ],
+  [
+   "<td>Facility engineer</td>",
+   "<td>Facility engineer</td>"
+  ],
+  [
+   "<p>The machine draws on everything in this table, and a fault in any row reaches the patient through the machine. Outlets are tested, too. A simple outlet tester shows whether live, neutral, and earth are connected correctly. A qualified electrician measures earth quality and checks the protective devices in the distribution board. Keep a list of every station outlet with the date it was last verified.</p>",
+   "<p>Umaasa ang machine sa lahat ng nasa table na ito, at ang fault sa alinmang row ay umaabot sa pasyente sa pamamagitan ng machine. Tine-test din ang outlets. Ipinapakita ng simpleng outlet tester kung tama ang pagkakakonekta ng live, neutral, at earth. Sinusukat ng qualified electrician ang earth quality at chine-check ang protective devices sa distribution board. Magpanatili ng listahan ng bawat station outlet kasama ang petsa ng huling verification.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 8.</b> Utilities at the station. Station wall showing power, water, drain, and concentrate connections.</figcaption>",
+   "<figcaption><b>Figure 8.</b> Utilities sa station. Wall ng station na nagpapakita ng power, tubig, drain, at concentrate connections.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>What happens when the power fails</h2>",
+   "<h2>Ano ang nangyayari kapag nawalan ng power</h2>"
+  ],
+  [
+   "<p>A power failure gives you no time to read a manual. Know, before it happens, what each machine does on mains failure. It differs between models.</p>",
+   "<p>Walang oras magbasa ng manual kapag nawalan ng power. Alamin bago pa mangyari kung ano ang ginagawa ng bawat machine kapag nawalan ng mains. Iba-iba ito sa bawat model.</p>"
+  ],
+  [
+   "<th>Question</th>",
+   "<th>Tanong</th>"
+  ],
+  [
+   "<th>Where to find the answer</th>",
+   "<th>Saan makikita ang sagot</th>"
+  ],
+  [
+   "<td>Does the machine have an internal battery, and what does it keep running?</td>",
+   "<td>May internal battery ba ang machine, at ano ang pinapanatili nitong umaandar?</td>"
+  ],
+  [
+   "<td>Instructions for use. Commonly the blood pump, the air detector, and alarms for a limited time, so blood can be kept moving or returned; usually not the heater or dialysate preparation</td>",
+   "<td>Instructions for use. Karaniwan ang blood pump, air detector, at alarms sa limitadong oras, para patuloy na dumaloy o maibalik ang dugo; karaniwang hindi ang heater o dialysate preparation</td>"
+  ],
+  [
+   "<td>How long does the battery last, and when was it last tested?</td>",
+   "<td>Gaano katagal ang battery, at kailan ito huling na-test?</td>"
+  ],
+  [
+   "<td>Manual; your maintenance record</td>",
+   "<td>Manual; maintenance record mo</td>"
+  ],
+  [
+   "<td>Is there a hand crank for the blood pump?</td>",
+   "<td>May hand crank ba para sa blood pump?</td>"
+  ],
+  [
+   "<td>On the machine; check it is present at every visit</td>",
+   "<td>Sa machine; i-check na naroon ito sa bawat visit</td>"
+  ],
+  [
+   "<td>What does the generator supply, and how long is the changeover?</td>",
+   "<td>Ano ang sinusuplayan ng generator, at gaano katagal ang changeover?</td>"
+  ],
+  [
+   "<td>Facility engineer; the unit&rsquo;s contingency plan</td>",
+   "<td>Facility engineer; contingency plan ng unit</td>"
+  ],
+  [
+   "<td>Does the water system run on backup power?</td>",
+   "<td>Tumatakbo ba sa backup power ang water system?</td>"
+  ],
+  [
+   "<td>Water technician; contingency plan</td>",
+   "<td>Water technician; contingency plan</td>"
+  ],
+  [
+   "<td>Do machines restart correctly when power returns?</td>",
+   "<td>Tama ba ang pag-restart ng machines kapag bumalik ang power?</td>"
+  ],
+  [
+   "<td>Test it, by the manual, on an out-of-service machine</td>",
+   "<td>I-test ayon sa manual, sa out-of-service machine</td>"
+  ],
+  [
+   "<figcaption><b>Figure 9.</b> Typhoons, floods, and power cuts are regular events in the Philippines. Units plan for them in advance.</figcaption>",
+   "<figcaption><b>Figure 9.</b> Regular na nangyayari sa Pilipinas ang bagyo, baha, at pagkawala ng kuryente. Maagang nagpaplano ang units para sa mga ito.</figcaption>"
+  ],
+  [
+   "<p>Batteries age silently. A battery that runs the machine at start-up may not last the minutes that a real outage demands. Test each machine&rsquo;s battery at the interval in its manual by running on battery for the stated time, and replace it at the stated age even if it still seems to work. After any power event, ask the nurses how the machines behaved. That is free information about your batteries.</p>",
+   "<p>Tahimik na tumatanda ang batteries. Ang battery na nagpapatakbo sa machine sa start-up ay maaaring hindi tumagal sa mga minutong kailangan sa totoong outage. I-test ang battery ng bawat machine sa interval ng manual nito sa pagpapatakbo sa battery para sa nakasaad na oras, at palitan ito sa nakasaad na edad kahit mukhang gumagana pa. Pagkatapos ng anumang power event, itanong sa nurses kung paano kumilos ang machines. Libreng impormasyon iyon tungkol sa batteries mo.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>A cracked plug</h3>",
+   "<h3>Bitak na plug</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>While moving a machine to a new station, you notice a crack in the mains plug and a slightly bent earth pin.</dd>",
+   "<dd>Habang nililipat ang machine sa bagong station, napansin mo ang bitak sa mains plug at bahagyang baluktot na earth pin.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>The earth connection may be unreliable.</dd>",
+   "<dd>Maaaring hindi maaasahan ang earth connection.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Remove the machine from service, replace the plug or cord with the approved part, and run an electrical safety test.</dd>",
+   "<dd>Alisin sa service ang machine, palitan ang plug o cord ng approved part, at patakbuhin ang electrical safety test.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>Many electrical faults are found by looking, before any meter is connected.</dd>",
+   "<dd>Maraming electrical faults ang nakikita sa pagtingin, bago magkonekta ng anumang meter.</dd>"
+  ],
+  [
+   "<h3>An extension cord at the station</h3>",
+   "<h3>Extension cord sa station</h3>"
+  ],
+  [
+   "<dd>At station 9, a machine is plugged into a household extension cord because the wall outlet is loose.</dd>",
+   "<dd>Sa station 9, nakasaksak ang machine sa household extension cord dahil maluwag ang wall outlet.</dd>"
+  ],
+  [
+   "<dd>The extension may not be grounded, or rated for the load.</dd>",
+   "<dd>Puwedeng hindi grounded ang extension, o hindi rated para sa load.</dd>"
+  ],
+  [
+   "<dd>Report it to the charge nurse and the facility engineer. The machine belongs on a proper grounded outlet.</dd>",
+   "<dd>I-report sa charge nurse at facility engineer. Dapat nasa maayos na grounded outlet ang machine.</dd>"
+  ],
+  [
+   "<dd>A perfect machine on a bad outlet is not protected.</dd>",
+   "<dd>Hindi protected ang perpektong machine sa sirang outlet.</dd>"
+  ],
+  [
+   "<h3>Breaker trips during heat disinfection</h3>",
+   "<h3>Nagti-trip ang breaker sa heat disinfection</h3>"
+  ],
+  [
+   "<dd>At about ten at night, when all the machines start heat disinfection together, the circuit breaker for one row trips.</dd>",
+   "<dd>Mga alas-diyes ng gabi, kapag sabay-sabay nagsisimula ng heat disinfection ang lahat ng machines, nagti-trip ang circuit breaker para sa isang row.</dd>"
+  ],
+  [
+   "<dd>The combined load of the heaters exceeds what the circuit can carry.</dd>",
+   "<dd>Lampas sa kayang dalhin ng circuit ang pinagsamang load ng heaters.</dd>"
+  ],
+  [
+   "<dd>Report it to the facility engineer. Until the circuit is corrected, stagger the start times of disinfection. Check that every machine actually completed its program.</dd>",
+   "<dd>I-report sa facility engineer. Hangga't hindi pa naitatama ang circuit, paghiwa-hiwalayin ang start times ng disinfection. I-check na talagang natapos ng bawat machine ang program nito.</dd>"
+  ],
+  [
+   "<dd>A tripped breaker means machines that were not disinfected, and wiring that is running at its limit.</dd>",
+   "<dd>Ang nag-trip na breaker ay nangangahulugang may machines na hindi na-disinfect, at wiring na tumatakbo sa limit nito.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Inspect before you measure.</li><li>Flex the cord during the earth test.</li><li>No extension leads, and no adapters.</li><li>Know what the generator supplies before the power fails.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Mag-inspect bago magsukat.</li><li>Baluktutin ang cord habang nag-e-earth test.</li><li>Walang extension leads, at walang adapters.</li><li>Alamin kung ano ang sinusuplayan ng generator bago mawalan ng power.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: A tingle from the machine case</h2>",
+   "<h2>Balik sa case: Bahagyang kuryente mula sa machine case</h2>"
+  ],
+  [
+   "<p><strong>What the tingle tells you.</strong> Current is flowing from the machine&rsquo;s case through Ms. Pascual to the grounded tap. The case is not properly earthed, there is leakage inside the machine, or both. For a patient with a central venous catheter this is a serious hazard.</p>",
+   "<p><strong>Ano ang sinasabi ng pakiramdam na nakuryente.</strong> Dumadaloy ang current mula sa case ng machine, sa katawan ni Ms. Pascual, papunta sa grounded na gripo. Hindi maayos ang earth ng case, may leakage sa loob ng machine, o pareho. Seryosong panganib ito para sa pasyenteng may central venous catheter.</p>"
+  ],
+  [
+   "<p><strong>What happens right now, and whom you tell.</strong> Unplug machine 8 and tag it out of service, and do not use the station. Tell the charge nurse, who moves the patient to another station. The move is the nurse&rsquo;s decision; your part is to make sure no one connects a patient to machine 8 or that outlet.</p>",
+   "<p><strong>Ano ang mangyayari ngayon mismo, at sino ang sasabihan mo.</strong> I-unplug ang machine 8 at lagyan ng out-of-service tag, at huwag gamitin ang station. Sabihan ang charge nurse, na maglilipat sa pasyente sa ibang station. Desisyon ng nurse ang paglipat; ang bahagi mo ay tiyaking walang magkonekta ng pasyente sa machine 8 o sa outlet na iyon.</p>"
+  ],
+  [
+   "<p><strong>The two problems, and keeping them from returning.</strong> First, the machine: a visual inspection, then a full electrical safety test. Find the source of the leakage, often moisture or a damaged cord, and repair it. Second, the building: the electrician repairs and tests the loose wall outlet, and the extension lead is removed from the unit. Then ask how a loose outlet stayed unreported for months, and check the other stations.</p>",
+   "<p><strong>Ang dalawang problema, at pagpigil sa pagbabalik ng mga ito.</strong> Una, ang machine: visual inspection, saka buong electrical safety test. Hanapin ang pinagmumulan ng leakage, madalas moisture o sirang cord, at i-repair. Pangalawa, ang building: ire-repair at ite-test ng electrician ang maluwag na wall outlet, at aalisin ang extension lead sa unit. Saka itanong kung paano nanatiling hindi nai-report nang ilang buwan ang maluwag na outlet, at i-check ang ibang stations.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Interactive case &middot; fictional</div>",
+   "<div class=\"section-tag\">Interactive case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Interactive case: A tingle at station 12</h2>",
+   "<h2>Interactive case: Bahagyang kuryente sa station 12</h2>"
+  ],
+  [
+   "<p>Work through a shift one decision at a time. The panel at the top changes with what you choose. After each choice you see why it is, or is not, the best move; after a weaker one you can try again or carry on and see where it leads. Your first choice at each step is scored. The score stays on this device and nothing is sent anywhere. In real practice, your unit&rsquo;s protocol and the people responsible for each decision come first.</p>",
+   "<p>Dumaan sa isang shift, isang desisyon sa bawat pagkakataon. Nagbabago ang panel sa itaas ayon sa pinili mo. Pagkatapos ng bawat pili, makikita mo kung bakit iyon ang pinakamainam na hakbang o hindi; pagkatapos ng mas mahinang pili, puwede kang sumubok ulit o magpatuloy at tingnan kung saan ito hahantong. May score ang unang pili mo sa bawat hakbang. Nananatili sa device na ito ang score at walang ipinapadala saanman. Sa aktwal na trabaho, nauuna ang protocol ng unit mo at ang mga taong responsable sa bawat desisyon.</p>"
+  ],
+  [
+   "<p style=\"padding:14px\">This interactive case needs JavaScript. The opening case and case review in this module cover the same ground.</p>",
+   "<p style=\"padding:14px\">Kailangan ng JavaScript ang interactive case na ito. Sakop ng opening case at case review sa module na ito ang parehong paksa.</p>"
+  ]
+ ]
+}

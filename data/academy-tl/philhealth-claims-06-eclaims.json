@@ -1,0 +1,297 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">Single transmission, the official receipt, filing clocks and internal targets, extensions, and what to do when the portal times out.</p>",
+   "<p class=\"hero-sub\">Isang transmission, ang official receipt, filing periods at internal targets, extensions, at ang gagawin kapag nag-timeout ang portal.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Describe the eClaims 3.0 transition and what it means for every case-rate claim filed today.</li>",
+   "<li>Ilarawan ang paglipat sa eClaims 3.0 at kung ano ang ibig sabihin nito sa bawat case-rate claim na fina-file ngayon.</li>"
+  ],
+  [
+   "<li>Run a complete simulated transmission: validate, approve, send once, and capture the official receipt.</li>",
+   "<li>Gawin ang kumpletong simulated transmission: i-validate, aprubahan, ipadala nang isang beses, at i-save ang official receipt.</li>"
+  ],
+  [
+   "<li>Compute a filing deadline and an internal target from an approved trigger date, and record their basis.</li>",
+   "<li>Kuwentahin ang filing deadline at internal target mula sa approved trigger date, at itala ang batayan ng mga ito.</li>"
+  ],
+  [
+   "<li>Separate the filing, return-response, and appeal clocks, and verify each from its own source.</li>",
+   "<li>Ihiwalay ang filing, return-response, at appeal periods, at i-verify ang bawat isa mula sa sarili nitong source.</li>"
+  ],
+  [
+   "<li>Handle a portal timeout without creating a duplicate claim.</li>",
+   "<li>Asikasuhin ang portal timeout nang hindi gumagawa ng duplicate claim.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 8 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 8 self-assessment questions</a> at tandaan ang score mo. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang diperensya ang natutuhan mo; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>Filing a claim is like posting a registered letter. Dropping it in the box is not enough; what counts is the receipt with a number and a time stamp. Without the receipt, you cannot prove you sent it, and if you post it twice, someone has to sort out the duplicate.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Ang pag-file ng claim ay parang pagpapadala ng registered letter. Hindi sapat ang paghulog nito sa kahon; ang mahalaga ay ang resibong may numero at time stamp. Kung walang resibo, hindi mo mapapatunayang naipadala mo ito, at kung dalawang beses mo itong ipadala, may kailangang mag-ayos ng duplicate.</div>"
+  ],
+  [
+   "<p>The picture has a limit. A registered letter&rsquo;s receipt also proves it arrived. A transmission receipt proves only that Philippine Health Insurance Corporation (PhilHealth)&rsquo;s system received the claim at that stage. Whether it will be paid is a separate question, answered later by adjudication. Track the two separately.</p>",
+   "<p>May limitasyon ang paghahambing. Pinatutunayan din ng resibo ng registered letter na dumating ito. Pinatutunayan lang ng transmission receipt na natanggap ng system ng Philippine Health Insurance Corporation (PhilHealth) ang claim sa yugtong iyon. Hiwalay na tanong kung mababayaran ito, na masasagot kalaunan sa adjudication. I-track nang hiwalay ang dalawa.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>eClaims 3.0</b>PhilHealth&rsquo;s current electronic claims system; the only version accepted from July 1, 2026.</div><div class=\"tc-card\"><b>Transmission</b>Sending a released claim to PhilHealth, once.</div><div class=\"tc-card\"><b>Acknowledgment</b>The official receipt or claim reference, with a time stamp.</div><div class=\"tc-card\"><b>Filing trigger</b>The approved date from which the filing period is counted.</div><div class=\"tc-card\"><b>Internal target</b>Your own earlier date, which leaves time to fix problems.</div><div class=\"tc-card\"><b>Fortuitous event</b>A declared disaster for which PhilHealth may extend filing by advisory.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>eClaims 3.0</b>Ang kasalukuyang electronic claims system ng PhilHealth; ang tanging bersyong tinatanggap mula July 1, 2026.</div><div class=\"tc-card\"><b>Transmission</b>Pagpapadala ng released claim sa PhilHealth, nang isang beses.</div><div class=\"tc-card\"><b>Acknowledgment</b>Ang official receipt o claim reference, na may time stamp.</div><div class=\"tc-card\"><b>Filing trigger</b>Ang approved date na pinagsisimulan ng bilang ng filing period.</div><div class=\"tc-card\"><b>Internal target</b>Ang sarili mong mas maagang petsa, na nag-iiwan ng oras para ayusin ang mga problema.</div><div class=\"tc-card\"><b>Fortuitous event</b>Isang declared disaster na maaaring bigyan ng PhilHealth ng filing extension sa pamamagitan ng advisory.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: The screen that froze at 10:04</h2>",
+   "<h2>Case: Ang screen na nag-freeze sa 10:04</h2>"
+  ],
+  [
+   "<p>The claims officer, Mr. Noel Bautista, releases the claim for SIM-06 at 10:04 on a Tuesday. The screen freezes, then shows a timeout message. A message from the vendor&rsquo;s help desk suggests &ldquo;just upload it again.&rdquo; The approved filing trigger for this claim is September 1, and today is October 20.</p>",
+   "<p>Ni-release ng claims officer na si Mr. Noel Bautista ang claim para sa SIM-06 sa 10:04 ng Martes. Nag-freeze ang screen, pagkatapos ay lumabas ang timeout message. Iminumungkahi ng mensahe mula sa help desk ng vendor na &ldquo;i-upload na lang ulit.&rdquo; September 1 ang approved filing trigger ng claim na ito, at October 20 ngayon.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>What do you do, in order, before anything is sent again?</li>",
+   "<li>Ano ang gagawin mo, ayon sa pagkakasunod, bago may ipadala ulit?</li>"
+  ],
+  [
+   "<li>What is the filing deadline, and how much time is left?</li>",
+   "<li>Kailan ang filing deadline, at gaano karaming oras ang natitira?</li>"
+  ],
+  [
+   "<li>Where do you report the system problem, and what do you record?</li>",
+   "<li>Saan mo ire-report ang system problem, at ano ang itatala mo?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>The move to eClaims 3.0</h2>",
+   "<h2>Ang paglipat sa eClaims 3.0</h2>"
+  ],
+  [
+   "<p>The move to eClaims 3.0 happened in three steps. From April 1, 2026, claims under all case rates could be filed electronically only through eClaims 3.0, and lower versions were disabled at 11:59 PM on March 31.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> Claims submitted on lower versions from April 15 to June 30, 2026 were returned to the facility. From July 1, 2026, only eClaims 3.0 is operational and lower versions are decommissioned.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> Under 3.0, the statement of account must be Extensible Markup Language (XML).</p>",
+   "<p>Nangyari sa tatlong hakbang ang paglipat sa eClaims 3.0. Mula April 1, 2026, sa eClaims 3.0 na lang puwedeng i-file electronically ang claims sa ilalim ng all case rates, at na-disable ang lower versions sa 11:59 PM noong March 31.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> Ibinalik sa facility ang claims na isinumite sa lower versions mula April 15 hanggang June 30, 2026. Mula July 1, 2026, eClaims 3.0 lang ang operational at decommissioned na ang lower versions.<sup class=\"nc-cite\"><a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> Sa ilalim ng 3.0, dapat Extensible Markup Language (XML) ang statement of account.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 2 &middot; A clean transmission</p>",
+   "<p class=\"tc-viz-title\">Figure 2 &middot; Maayos na transmission</p>"
+  ],
+  [
+   "<li><b>1. Draft</b>From verified records only.</li>",
+   "<li><b>1. Mag-draft</b>Mula lang sa verified records.</li>"
+  ],
+  [
+   "<li><b>2. Validate</b>Run claim and XML validations and resolve exceptions.</li>",
+   "<li><b>2. I-validate</b>Patakbuhin ang claim at XML validations at ayusin ang exceptions.</li>"
+  ],
+  [
+   "<li><b>3. Approve</b>Release approval by the authorized officer.</li>",
+   "<li><b>3. Aprubahan</b>Release approval ng awtorisadong officer.</li>"
+  ],
+  [
+   "<li><b>4. Send once</b>Transmit through your certified system and individual authorized account.</li>",
+   "<li><b>4. Ipadala nang isang beses</b>I-transmit sa certified system mo at sariling awtorisadong account.</li>"
+  ],
+  [
+   "<li><b>5. Capture</b>Save the acknowledgment or claim reference with its time stamp.</li>",
+   "<li><b>5. I-save</b>Itago ang acknowledgment o claim reference kasama ang time stamp nito.</li>"
+  ],
+  [
+   "<li><b>6. Track</b>Follow adjudication separately.</li>",
+   "<li><b>6. I-track</b>Subaybayan nang hiwalay ang adjudication.</li>"
+  ],
+  [
+   "<p>Use your own authorized account, never a shared password. A transmission receipt is evidence of receipt at that stage, not payment.</p>",
+   "<p>Gamitin ang sarili mong awtorisadong account, huwag kailanman ang shared password. Ebidensya ng pagtanggap sa yugtong iyon ang transmission receipt, hindi ng bayad.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>Deadlines and internal targets</h2>",
+   "<h2>Mga deadline at internal target</h2>"
+  ],
+  [
+   "<p>By law, claims are filed within 60 calendar days; PhilHealth Circular 2025-0019 restates the period, and the hemodialysis circular applies a 60-day filing period to the package.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a>,<a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a></sup> The general statute counts from discharge; for repetitive procedures, the trigger for single and grouped sessions follows the package and claims guidance. Confirm the exact trigger with your PhilHealth Regional Office (PRO) and your facility standard operating procedure (SOP), then set an internal target well before the deadline so there is time to fix a problem.</p>",
+   "<p>Ayon sa batas, fina-file ang claims sa loob ng 60 calendar days; inuulit ng PhilHealth Circular 2025-0019 ang period, at ipinapatupad ng hemodialysis circular ang 60-day filing period sa package.<sup class=\"nc-cite\"><a href=\"#ref-3\" data-ref=\"3\" aria-label=\"Reference 3\">3</a>,<a href=\"#ref-4\" data-ref=\"4\" aria-label=\"Reference 4\">4</a></sup> Binibilang ng general statute mula sa discharge; para sa repetitive procedures, sumusunod sa package at claims guidance ang trigger para sa single at grouped sessions. Kumpirmahin ang eksaktong trigger sa PhilHealth Regional Office (PRO) mo at sa standard operating procedure (SOP) ng facility, pagkatapos ay magtakda ng internal target na malayo bago ang deadline para may oras ayusin ang problema.</p>"
+  ],
+  [
+   "<p><strong>Extensions.</strong> PhilHealth may extend filing for declared disasters by advisory; for example, it gave covered regions 120 days from discharge after Typhoon Kristine in 2024.<sup class=\"nc-cite\"><a href=\"#ref-5\" data-ref=\"5\" aria-label=\"Reference 5\">5</a></sup> Use an extension only with a dated advisory that names your region and dates, and record the advisory number with the recomputed deadline.</p>",
+   "<p><strong>Mga extension.</strong> Puwedeng mag-extend ng filing ang PhilHealth para sa declared disasters sa pamamagitan ng advisory; halimbawa, binigyan nito ang covered regions ng 120 days mula sa discharge pagkatapos ng Typhoon Kristine noong 2024.<sup class=\"nc-cite\"><a href=\"#ref-5\" data-ref=\"5\" aria-label=\"Reference 5\">5</a></sup> Gumamit lang ng extension kapag may dated advisory na tumutukoy sa region at mga petsa mo, at itala ang advisory number kasama ang muling kinuwentang deadline.</p>"
+  ],
+  [
+   "<p><strong>History, not a remedy.</strong> PhilHealth Circular 2025-0006 let facilities refile claims that had been denied for late filing between January 1, 2018 and December 31, 2024. That window ran from March 21 to September 21, 2025, and is closed. It never applied to routine new claims.<sup class=\"nc-cite\"><a href=\"#ref-6\" data-ref=\"6\" aria-label=\"Reference 6\">6</a>,<a href=\"#ref-7\" data-ref=\"7\" aria-label=\"Reference 7\">7</a></sup></p>",
+   "<p><strong>Kasaysayan, hindi remedyo.</strong> Pinayagan ng PhilHealth Circular 2025-0006 ang facilities na i-refile ang claims na na-deny dahil sa late filing sa pagitan ng January 1, 2018 at December 31, 2024. Mula March 21 hanggang September 21, 2025 ang window na iyon, at sarado na. Hindi ito kailanman naaangkop sa routine new claims.<sup class=\"nc-cite\"><a href=\"#ref-6\" data-ref=\"6\" aria-label=\"Reference 6\">6</a>,<a href=\"#ref-7\" data-ref=\"7\" aria-label=\"Reference 7\">7</a></sup></p>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> Three different clocks. Verify each from its own source, and set an internal target well before each deadline.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Tatlong magkaibang takdang panahon. I-verify ang bawat isa mula sa sarili nitong source, at magtakda ng internal target na malayo bago ang bawat deadline.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>When the portal times out</h2>",
+   "<h2>Kapag nag-timeout ang portal</h2>"
+  ],
+  [
+   "<p>After a timeout, the claim may have arrived or not. Sending it again without checking can create a duplicate, which is then denied, and may trigger audit questions about every claim in the batch.</p>",
+   "<p>Pagkatapos ng timeout, maaaring dumating ang claim o hindi. Ang pagpapadala ulit nang hindi nagche-check ay puwedeng gumawa ng duplicate, na made-deny, at puwedeng magdulot ng audit questions tungkol sa bawat claim sa batch.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 4.</b> Portal timed out? Never send the same claim twice. Check the official status before any retry.</figcaption>",
+   "<figcaption><b>Figure 4.</b> Nag-timeout ang portal? Huwag kailanman ipadala nang dalawang beses ang parehong claim. I-check ang official status bago ang anumang retry.</figcaption>"
+  ],
+  [
+   "<p>Since July 15, 2026, information technology requests from external stakeholders go through the PhilHealth Ticketing System.<sup class=\"nc-cite\"><a href=\"#ref-8\" data-ref=\"8\" aria-label=\"Reference 8\">8</a></sup> Record the vendor ticket, the PhilHealth ticket, the affected claims, and the service dates in your chronology. When a system problem threatens a deadline, ask your PRO early about the applicable procedure, in writing.</p>",
+   "<p>Mula July 15, 2026, dumaraan sa PhilHealth Ticketing System ang information technology requests mula sa external stakeholders.<sup class=\"nc-cite\"><a href=\"#ref-8\" data-ref=\"8\" aria-label=\"Reference 8\">8</a></sup> Itala ang vendor ticket, PhilHealth ticket, apektadong claims, at service dates sa chronology mo. Kapag nanganganib ang deadline dahil sa system problem, magtanong nang maaga sa PRO mo tungkol sa applicable procedure, nang nakasulat.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>The Friday deadline</h3>",
+   "<h3>Ang deadline sa Biyernes</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>Three claims reach day 58 of 60 on a Friday afternoon.</dd>",
+   "<dd>Tatlong claim ang nasa day 58 ng 60 sa hapon ng Biyernes.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>An internal target that was missed.</dd>",
+   "<dd>Internal target na hindi naabot.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Release what is ready today; escalate the rest with the claims lead; find out why the target failed.</dd>",
+   "<dd>I-release ngayon ang handa na; i-escalate ang iba sa claims lead; alamin kung bakit hindi naabot ang target.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>Weekends count as calendar days.</dd>",
+   "<dd>Kasama ang weekends sa calendar days.</dd>"
+  ],
+  [
+   "<h3>The vendor&rsquo;s shortcut</h3>",
+   "<h3>Ang shortcut ng vendor</h3>"
+  ],
+  [
+   "<dd>A vendor tells staff to resend any claim that shows an error.</dd>",
+   "<dd>Sinasabi ng vendor sa staff na ipadala ulit ang anumang claim na may error.</dd>"
+  ],
+  [
+   "<dd>Advice that can create duplicates.</dd>",
+   "<dd>Payo na puwedeng gumawa ng duplicates.</dd>"
+  ],
+  [
+   "<dd>Check official status first; follow the timeout flowchart; tell the vendor in writing.</dd>",
+   "<dd>I-check muna ang official status; sundin ang timeout flowchart; sabihan ang vendor nang nakasulat.</dd>"
+  ],
+  [
+   "<dd>Vendors explain screens; they do not decide resubmission.</dd>",
+   "<dd>Ipinapaliwanag ng vendors ang screens; hindi sila ang nagpapasya sa resubmission.</dd>"
+  ],
+  [
+   "<h3>The typhoon week</h3>",
+   "<h3>Ang linggo ng bagyo</h3>"
+  ],
+  [
+   "<dd>A typhoon closes the unit for three days near several deadlines.</dd>",
+   "<dd>Dahil sa bagyo, tatlong araw na nagsara ang unit malapit sa ilang deadline.</dd>"
+  ],
+  [
+   "<dd>A possible fortuitous-event extension.</dd>",
+   "<dd>Posibleng fortuitous-event extension.</dd>"
+  ],
+  [
+   "<dd>Watch for a PhilHealth advisory naming your region; record it and recompute deadlines only when it is issued.</dd>",
+   "<dd>Abangan ang PhilHealth advisory na tumutukoy sa region mo; itala ito at kuwentahin ulit ang deadlines kapag nailabas na ito.</dd>"
+  ],
+  [
+   "<dd>Extensions rest on a dated advisory.</dd>",
+   "<dd>Nakabatay sa dated advisory ang extensions.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Capture every acknowledgment in the register the same day.</li><li>Set internal targets at day 30 or earlier.</li><li>Log vendor and PhilHealth ticket numbers in the chronology.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>I-save ang bawat acknowledgment sa register sa araw ding iyon.</li><li>Magtakda ng internal targets sa day 30 o mas maaga.</li><li>I-log ang vendor at PhilHealth ticket numbers sa chronology.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: The screen that froze at 10:04</h2>",
+   "<h2>Balik sa case: Ang screen na nag-freeze sa 10:04</h2>"
+  ],
+  [
+   "<p><strong>In order.</strong> Save evidence of the attempt (the time and a screenshot). Check the portal and batch history for a receipt. If a receipt exists, stop: record it and do not resend. If you are still unsure, hold and escalate; do not resend. Only if authorized staff confirm that the claim was not accepted, make one authorized retry and capture the receipt. Ignore the vendor&rsquo;s &ldquo;just upload it again&rdquo; until the status is known.</p>",
+   "<p><strong>Ayon sa pagkakasunod.</strong> I-save ang ebidensya ng attempt (ang oras at screenshot). I-check ang portal at batch history para sa resibo. Kung may resibo, huminto: itala ito at huwag ipadala ulit. Kung hindi ka pa rin sigurado, i-hold at i-escalate; huwag ipadala ulit. Kapag kinumpirma lang ng awtorisadong staff na hindi tinanggap ang claim, gumawa ng isang awtorisadong retry at i-save ang resibo. Huwag sundin ang &ldquo;i-upload na lang ulit&rdquo; ng vendor hangga't hindi alam ang status.</p>"
+  ],
+  [
+   "<p><strong>The deadline.</strong> Day 60 from a September 1 trigger is October 31. On October 20 there are 11 days left, and the internal target (October 1) has already passed: escalate now.</p>",
+   "<p><strong>Ang deadline.</strong> October 31 ang day 60 mula sa September 1 trigger. Sa October 20, may 11 days na natitira, at lumipas na ang internal target (October 1): i-escalate na ngayon.</p>"
+  ],
+  [
+   "<p><strong>The report.</strong> Open a vendor ticket and a PhilHealth Ticketing System ticket, and record both numbers with the affected claim and service dates in the chronology. If the problem may cost the deadline, write to your PRO the same day.</p>",
+   "<p><strong>Ang report.</strong> Magbukas ng vendor ticket at PhilHealth Ticketing System ticket, at itala ang parehong numero kasama ang apektadong claim at service dates sa chronology. Kung maaaring hindi maabot ang deadline dahil sa problema, sumulat sa PRO mo sa araw ding iyon.</p>"
+  ]
+ ]
+}

@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj i6jbf7c irep30q ihjwqn2 c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jup97ys jx0cflf j15110s jvm5hlc j9mozki jkr1tqe jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj i6jbf7c irep30q ihjwqn2 il255kg c4zdziq jwvn5j4 j6z7rhe joa4zqd js9w7ak j2mnnv0 jup97ys jx0cflf j15110s jvm5hlc j9mozki jish0vu jkr1tqe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -2094,7 +2094,35 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
       <div class="hero-copy">
         <div class="hero-tag">Ancillary Staff Track &middot; Module 13 of 15</div>
         <h1>Supplies, Equipment and Technical Boundaries</h1>
-        <p class="hero-sub">Receiving, storing and moving supplies so they stay sealed, dry, in date and clean; first in, first out; why you never open, sort or tidy clinical supplies; and the technical boundaries around machines, power, water and concentrates, with exactly what to report when something looks wrong.</p>
+        <p data-lang="en" class="hero-sub">Receiving, storing and moving supplies so they stay sealed, dry, in date and clean; first in, first out; why you never open, sort or tidy clinical supplies; and the technical boundaries around machines, power, water and concentrates, with exactly what to report when something looks wrong.</p><p data-lang="tl" class="hero-sub lang-hidden">Pagtanggap, pag-iimbak at paglipat ng supplies para manatiling selyado, tuyo, hindi expired at malinis; first in, first out; bakit hindi mo kailanman binubuksan, pinag-uuri o inaayos ang clinical supplies; at ang technical boundaries sa machines, power, water at concentrates, kasama ang eksaktong ire-report kapag may mukhang mali.</p>
+<!-- RCM-TL-SWITCH --><div class="rcm-tl-switch" role="group" aria-label="Language of this module">
+<button type="button" id="glb-en" class="active" aria-pressed="true">English</button><button type="button" id="glb-tl" aria-pressed="false">Taglish</button>
+</div>
+<style>
+.rcm-tl-switch{display:inline-flex;gap:0;margin:0 0 18px;border:1px solid rgba(31,56,100,.45);border-radius:999px;overflow:hidden}
+.rcm-tl-switch button{font:600 13px/1 'Inter',sans-serif;letter-spacing:.02em;padding:9px 16px;min-height:36px;background:transparent;color:#1f3864;border:0;cursor:pointer}
+.rcm-tl-switch button.active{background:#1f3864;color:#fff}
+.rcm-tl-switch button:focus-visible{outline:3px solid #c2410c;outline-offset:-3px}
+html[data-theme="dark"] .rcm-tl-switch{border-color:rgba(232,234,240,.5)}
+html[data-theme="dark"] .rcm-tl-switch button{color:#e8eaf0}
+html[data-theme="dark"] .rcm-tl-switch button.active{background:#e8eaf0;color:#0f1520}
+@media print{.rcm-tl-switch{display:none}}
+</style>
+<script>
+(function(){
+  var K="rcm-academy-lang";
+  function set(l){
+    document.querySelectorAll("[data-lang]").forEach(function(el){el.classList.toggle("lang-hidden",el.getAttribute("data-lang")!==l);});
+    ["en","tl"].forEach(function(x){var b=document.getElementById("glb-"+x);if(b){b.classList.toggle("active",x===l);b.setAttribute("aria-pressed",x===l?"true":"false");}});
+    document.documentElement.setAttribute("lang",l==="tl"?"fil":"en");
+    try{localStorage.setItem(K,l);}catch(e){}
+  }
+  document.getElementById("glb-en").addEventListener("click",function(){set("en");});
+  document.getElementById("glb-tl").addEventListener("click",function(){set("tl");});
+  var saved=null;try{saved=localStorage.getItem(K);}catch(e){}
+  if(saved==="tl"){set("tl");if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){set("tl");});}
+})();
+</script><!-- /RCM-TL-SWITCH -->
         <div class="hero-meta">
 <span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-11-24T21:28:41+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Nov 24, 2026</time></span>
 <span class="hero-refcount"><strong><span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">2</span></span>
@@ -2148,92 +2176,95 @@ html[data-theme="dark"] .nc-nextprev.rca-pager{--pg-go:#f6a575;--pg-cur:#f6a575;
 <!-- ═══ MAIN CONTENT ════════════════════════════════ -->
 <main class="container">
 <section class="section" id="objectives">
-  <div class="section-tag">Learning objectives &middot; about 3 hours (2 guided, 1 practice) &middot; day 7 &middot; Both pathways</div>
-  <h2>After this module you should be able to</h2>
+  <div data-lang="en" class="section-tag">Learning objectives &middot; about 3 hours (2 guided, 1 practice) &middot; day 7 &middot; Both pathways</div><div data-lang="tl" class="section-tag lang-hidden">Mga layunin sa pag-aaral &middot; mga 3 oras (2 guided, 1 practice) &middot; araw 7 &middot; Parehong pathway</div>
+  <h2 data-lang="en">After this module you should be able to</h2><h2 data-lang="tl" class="lang-hidden">Pagkatapos ng module na ito, dapat kaya ninyong</h2>
   <ul class="nc-obj">
-    <li>Receive and store supplies so they stay sealed, dry, clean and within date, using first in, first out.</li>
-    <li>Recognize damaged, wet or expired supplies and set them aside for the stock owner.</li>
-    <li>Move heavy supplies using carts and safe lifting.</li>
-    <li>State the technical boundaries: machine controls, connections, power, water system, concentrates and reprocessing.</li>
-    <li>Report a machine, electrical or water fault quickly and clearly without touching the equipment.</li>
+    <li data-lang="en">Receive and store supplies so they stay sealed, dry, clean and within date, using first in, first out.</li><li data-lang="tl" class="lang-hidden">Tanggapin at itago ang supplies para manatiling selyado, tuyo, malinis at hindi expired, gamit ang first in, first out.</li>
+    <li data-lang="en">Recognize damaged, wet or expired supplies and set them aside for the stock owner.</li><li data-lang="tl" class="lang-hidden">Kilalanin ang sira, basa o expired na supplies at itabi para sa stock owner.</li>
+    <li data-lang="en">Move heavy supplies using carts and safe lifting.</li><li data-lang="tl" class="lang-hidden">Ilipat ang mabibigat na supplies gamit ang carts at ligtas na pagbuhat.</li>
+    <li data-lang="en">State the technical boundaries: machine controls, connections, power, water system, concentrates and reprocessing.</li><li data-lang="tl" class="lang-hidden">Sabihin ang technical boundaries: machine controls, connections, power, water system, concentrates at reprocessing.</li>
+    <li data-lang="en">Report a machine, electrical or water fault quickly and clearly without touching the equipment.</li><li data-lang="tl" class="lang-hidden">I-report nang mabilis at malinaw ang sira sa machine, electrical o water system nang hindi ginagalaw ang equipment.</li>
   </ul>
 </section>
 
 <section class="section" id="model">
-  <div class="section-tag">Intuition</div>
-  <h2>The sari-sari store shelf</h2>
-<p>A good sari-sari store owner puts new stock at the back and older stock in front, so nothing expires on the shelf. She keeps sacks of rice off the wet floor, closes the jars, and never sells a can that is dented and swollen. A dialysis unit&rsquo;s supply room works the same way, with one more rule: a sterile pack that got wet, crushed or opened is no longer sterile, however clean it looks.</p>
-<p>The picture has a limit. In a store, a mistake costs some pesos. In a dialysis unit, a contaminated or expired item can reach a patient&rsquo;s bloodstream.</p>
+  <div data-lang="en" class="section-tag">Intuition</div><div data-lang="tl" class="section-tag lang-hidden">Pag-unawa</div>
+  <h2 data-lang="en">The sari-sari store shelf</h2><h2 data-lang="tl" class="lang-hidden">Ang shelf ng sari-sari store</h2>
+<p data-lang="en">A good sari-sari store owner puts new stock at the back and older stock in front, so nothing expires on the shelf. She keeps sacks of rice off the wet floor, closes the jars, and never sells a can that is dented and swollen. A dialysis unit&rsquo;s supply room works the same way, with one more rule: a sterile pack that got wet, crushed or opened is no longer sterile, however clean it looks.</p><p data-lang="tl" class="lang-hidden">Inilalagay ng mahusay na may-ari ng sari-sari store ang bagong stock sa likod at mas luma sa harap, para walang ma-expire sa shelf. Iniaangat niya ang mga sako ng bigas mula sa basang sahig, isinasara ang mga garapon, at hindi kailanman nagbebenta ng yupi at umbok na lata. Ganoon din ang supply room ng dialysis unit, na may dagdag na rule: ang sterile pack na nabasa, nadurog o nabuksan ay hindi na sterile, gaano man kalinis tingnan.</p>
+<p data-lang="en">The picture has a limit. In a store, a mistake costs some pesos. In a dialysis unit, a contaminated or expired item can reach a patient&rsquo;s bloodstream.</p><p data-lang="tl" class="lang-hidden">May limitasyon ang paghahambing na ito. Sa tindahan, ilang piso ang halaga ng pagkakamali. Sa dialysis unit, puwedeng makarating sa bloodstream ng pasyente ang kontaminado o expired na item.</p>
 
 </section>
 
 <section class="section" id="storage">
-  <div class="section-tag">Practice</div>
-  <h2>Receiving and storing</h2>
+  <div data-lang="en" class="section-tag">Practice</div><div data-lang="tl" class="section-tag lang-hidden">Practice</div>
+  <h2 data-lang="en">Receiving and storing</h2><h2 data-lang="tl" class="lang-hidden">Pagtanggap at pag-iimbak</h2>
 <ul>
-<li><strong>Check on arrival.</strong> Count against the delivery list if assigned; look for crushed, wet, torn or opened boxes; report damage to the stock owner before signing anything.</li>
-<li><strong>Store off the floor and away from walls and ceilings,</strong> on shelves that can be cleaned, away from sinks, windows that leak, and the dirty utility room. Your unit will specify heights and distances.</li>
-<li><strong>First in, first out (FIFO).</strong> New stock behind, older stock in front, so the oldest dates are used first. Report items near their expiry date to the stock owner; do not throw them away yourself.</li>
-<li><strong>Heavy at waist height.</strong> Store concentrate cartons, saline cases and other heavy items between knee and shoulder height (Module 12).</li>
-<li><strong>Clean hands for clean supplies.</strong> Hand hygiene before handling clean stock; never bring a waste trolley or used items into the clean supply room (Module 5).</li>
-<li><strong>Do not open, split or repack</strong> sterile or clinical supplies, and do not &ldquo;tidy&rdquo; the nurses&rsquo; prepared trays.</li>
+<li data-lang="en"><strong>Check on arrival.</strong> Count against the delivery list if assigned; look for crushed, wet, torn or opened boxes; report damage to the stock owner before signing anything.</li><li data-lang="tl" class="lang-hidden"><strong>I-check pagdating.</strong> Bilangin ayon sa delivery list kung naka-assign; tingnan kung may nayupi, basa, punit o bukas na kahon; i-report ang sira sa stock owner bago pumirma ng anuman.</li>
+<li data-lang="en"><strong>Store off the floor and away from walls and ceilings,</strong> on shelves that can be cleaned, away from sinks, windows that leak, and the dirty utility room. Your unit will specify heights and distances.</li><li data-lang="tl" class="lang-hidden"><strong>Itago nang nakaangat sa sahig at malayo sa pader at kisame,</strong> sa shelves na nalilinis, malayo sa sinks, mga bintanang may tagas, at dirty utility room. Unit mo ang magtatakda ng taas at layo.</li>
+<li data-lang="en"><strong>First in, first out (FIFO).</strong> New stock behind, older stock in front, so the oldest dates are used first. Report items near their expiry date to the stock owner; do not throw them away yourself.</li><li data-lang="tl" class="lang-hidden"><strong>First in, first out (FIFO).</strong> Bagong stock sa likod, mas luma sa harap, para maunang magamit ang may pinakamatandang petsa. I-report sa stock owner ang items na malapit nang mag-expire; huwag ikaw mismo ang magtapon.</li>
+<li data-lang="en"><strong>Heavy at waist height.</strong> Store concentrate cartons, saline cases and other heavy items between knee and shoulder height (Module 12).</li><li data-lang="tl" class="lang-hidden"><strong>Mabigat sa taas ng baywang.</strong> Itago ang concentrate cartons, saline cases at ibang mabibigat na item sa pagitan ng taas ng tuhod at balikat (Module 12).</li>
+<li data-lang="en"><strong>Clean hands for clean supplies.</strong> Hand hygiene before handling clean stock; never bring a waste trolley or used items into the clean supply room (Module 5).</li><li data-lang="tl" class="lang-hidden"><strong>Malinis na kamay para sa malinis na supplies.</strong> Hand hygiene bago humawak ng clean stock; huwag kailanman magdala ng waste trolley o nagamit nang items sa clean supply room (Module 5).</li>
+<li data-lang="en"><strong>Do not open, split or repack</strong> sterile or clinical supplies, and do not &ldquo;tidy&rdquo; the nurses&rsquo; prepared trays.</li><li data-lang="tl" class="lang-hidden"><strong>Huwag buksan, hatiin o i-repack ang</strong> sterile o clinical supplies, at huwag &ldquo;ayusin&rdquo; ang inihanda nang trays ng nurses.</li>
 </ul>
 <div class="tc-stop"><span class="tc-lab">Set aside, label, report</span>A wet, crushed, torn, opened or expired package goes to a marked quarantine shelf or box, labeled &ldquo;Do not use,&rdquo; and the stock owner is told. Never decide to use it, and never discard it without telling anyone.</div>
-<figure class="nc-fig nc-fig-wide" id="fig-duss13-f1"><picture><source srcset="../images/resp/dialysis-unit-support-staff-13-fifo-and-quarantine-800.webp 800w, ../images/dialysis-unit-support-staff-13-fifo-and-quarantine.webp 1792w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp"><img class="nc-fig-img" src="../images/dialysis-unit-support-staff-13-fifo-and-quarantine.png" alt="Shelf diagram showing first-in-first-out rotation and a separate quarantine shelf for damaged items." width="1792" height="1024" loading="lazy" decoding="async"></picture><figcaption><p class="fig-desc">Use the oldest stock first and set aside damaged or wet items for the stock owner.</p></figcaption></figure>
+<figure class="nc-fig nc-fig-wide" id="fig-duss13-f1"><picture><source srcset="../images/resp/dialysis-unit-support-staff-13-fifo-and-quarantine-800.webp 800w, ../images/dialysis-unit-support-staff-13-fifo-and-quarantine.webp 1792w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp"><img class="nc-fig-img" src="../images/dialysis-unit-support-staff-13-fifo-and-quarantine.png" alt="Shelf diagram showing first-in-first-out rotation and a separate quarantine shelf for damaged items." width="1792" height="1024" loading="lazy" decoding="async"></picture><figcaption data-lang="en"><p class="fig-desc">Use the oldest stock first and set aside damaged or wet items for the stock owner.</p></figcaption><figcaption data-lang="tl" class="lang-hidden"><p class="fig-desc">Unahing gamitin ang pinakamatandang stock at itabi ang sira o basang items para sa stock owner.</p></figcaption></figure>
 </section>
 
 <section class="section" id="machines">
-  <div class="section-tag">Scope and safety</div>
-  <h2>Machines, power and water</h2>
-<p>A hemodialysis machine is a medical device connected to the patient&rsquo;s blood, to treated water from the wall, and to mains power. Clinical and biomedical staff own it. Even when it is not in use, it may be running its own disinfection cycle with hot water or chemicals inside.</p>
+  <div data-lang="en" class="section-tag">Scope and safety</div><div data-lang="tl" class="section-tag lang-hidden">Scope at kaligtasan</div>
+  <h2 data-lang="en">Machines, power and water</h2><h2 data-lang="tl" class="lang-hidden">Machines, power at tubig</h2>
+<p data-lang="en">A hemodialysis machine is a medical device connected to the patient&rsquo;s blood, to treated water from the wall, and to mains power. Clinical and biomedical staff own it. Even when it is not in use, it may be running its own disinfection cycle with hot water or chemicals inside.</p><p data-lang="tl" class="lang-hidden">Medical device ang hemodialysis machine na naka-connect sa dugo ng pasyente, sa treated water mula sa pader, at sa mains power. Clinical at biomedical staff ang may hawak nito. Kahit hindi ginagamit, maaaring nagpapatakbo ito ng sarili nitong disinfection cycle na may mainit na tubig o chemicals sa loob.</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Never</th><th>Why</th></tr></thead>
+<thead><tr><th data-lang="en">Never</th><th data-lang="tl" class="lang-hidden">Huwag kailanman</th><th data-lang="en">Why</th><th data-lang="tl" class="lang-hidden">Bakit</th></tr></thead>
 <tbody>
-<tr><td>Press buttons, touch screens, silence alarms, or open panels</td><td>Settings and alarms protect the patient</td></tr>
-<tr><td>Unplug a machine, move its power cord, or plug a floor polisher or kettle into its outlet</td><td>A machine may be running disinfection or be connected to a patient; overloading circuits can trip power to stations</td></tr>
-<tr><td>Disconnect, reconnect or move water or drain hoses, or concentrate lines</td><td>Leaks, contamination, chemical burns</td></tr>
-<tr><td>Move a machine unless assigned and trained</td><td>Damages hoses and connections</td></tr>
-<tr><td>Spray liquid onto screens, vents or electrical parts</td><td>Electrical hazard and damage; use only the assigned method for external surfaces</td></tr>
+<tr><td data-lang="en">Press buttons, touch screens, silence alarms, or open panels</td><td data-lang="tl" class="lang-hidden">Pumindot ng buttons, humawak ng screens, mag-silence ng alarms, o magbukas ng panels</td><td data-lang="en">Settings and alarms protect the patient</td><td data-lang="tl" class="lang-hidden">Pinoprotektahan ng settings at alarms ang pasyente</td></tr>
+<tr><td data-lang="en">Unplug a machine, move its power cord, or plug a floor polisher or kettle into its outlet</td><td data-lang="tl" class="lang-hidden">I-unplug ang machine, ilipat ang power cord nito, o isaksak ang floor polisher o kettle sa outlet nito</td><td data-lang="en">A machine may be running disinfection or be connected to a patient; overloading circuits can trip power to stations</td><td data-lang="tl" class="lang-hidden">Maaaring nagpapatakbo ng disinfection ang machine o naka-connect sa pasyente; puwedeng mawalan ng kuryente ang stations kapag na-overload ang circuits</td></tr>
+<tr><td data-lang="en">Disconnect, reconnect or move water or drain hoses, or concentrate lines</td><td data-lang="tl" class="lang-hidden">I-disconnect, i-reconnect o ilipat ang water o drain hoses, o concentrate lines</td><td data-lang="en">Leaks, contamination, chemical burns</td><td data-lang="tl" class="lang-hidden">Tagas, contamination, chemical burns</td></tr>
+<tr><td data-lang="en">Move a machine unless assigned and trained</td><td data-lang="tl" class="lang-hidden">Ilipat ang machine maliban kung naka-assign at trained</td><td data-lang="en">Damages hoses and connections</td><td data-lang="tl" class="lang-hidden">Nasisira ang hoses at connections</td></tr>
+<tr><td data-lang="en">Spray liquid onto screens, vents or electrical parts</td><td data-lang="tl" class="lang-hidden">Mag-spray ng liquid sa screens, vents o electrical parts</td><td data-lang="en">Electrical hazard and damage; use only the assigned method for external surfaces</td><td data-lang="tl" class="lang-hidden">Electrical hazard at pagkasira; gamitin lang ang naka-assign na method para sa external surfaces</td></tr>
 </tbody></table></div>
-<p>Water and electricity together are dangerous. If you see water spreading toward power outlets, cords or machines, keep people away, do not touch the equipment, and call the technician and nurse at once.</p>
-<figure class="nc-fig nc-fig-card" id="fig-duss13-f2"><picture><source srcset="../images/resp/dialysis-unit-support-staff-13-never-touch-machine-800.webp 800w, ../images/dialysis-unit-support-staff-13-never-touch-machine.webp 1024w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp"><img class="nc-fig-img" src="../images/dialysis-unit-support-staff-13-never-touch-machine.png" alt="Card showing a dialysis machine with controls, power, hoses and panels marked never touch, and housing only if assigned." width="1024" height="1024" loading="lazy" decoding="async"></picture><figcaption><p class="fig-desc">Machine controls, power, water lines and panels belong to clinical and technical staff; report faults immediately.</p></figcaption></figure>
+<p data-lang="en">Water and electricity together are dangerous. If you see water spreading toward power outlets, cords or machines, keep people away, do not touch the equipment, and call the technician and nurse at once.</p><p data-lang="tl" class="lang-hidden">Mapanganib kapag magkasama ang tubig at kuryente. Kung may tubig na kumakalat papunta sa power outlets, cords o machines, ilayo ang mga tao, huwag hawakan ang equipment, at tawagin agad ang technician at nurse.</p>
+<figure class="nc-fig nc-fig-card" id="fig-duss13-f2"><picture><source srcset="../images/resp/dialysis-unit-support-staff-13-never-touch-machine-800.webp 800w, ../images/dialysis-unit-support-staff-13-never-touch-machine.webp 1024w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp"><img class="nc-fig-img" src="../images/dialysis-unit-support-staff-13-never-touch-machine.png" alt="Card showing a dialysis machine with controls, power, hoses and panels marked never touch, and housing only if assigned." width="1024" height="1024" loading="lazy" decoding="async"></picture><figcaption data-lang="en"><p class="fig-desc">Machine controls, power, water lines and panels belong to clinical and technical staff; report faults immediately.</p></figcaption><figcaption data-lang="tl" class="lang-hidden"><p class="fig-desc">Sakop ng clinical at technical staff ang machine controls, power, water lines at panels; i-report agad ang mga sira.</p></figcaption></figure>
 </section>
 
 <section class="section" id="report">
-  <div class="section-tag">Practice</div>
-  <h2>Reporting a fault</h2>
-<p>You may be the first to notice that something is wrong. Report it the same way you report a patient concern: what, where, when, and stay if it is dangerous.</p>
-<div class="tc-cards">
+  <div data-lang="en" class="section-tag">Practice</div><div data-lang="tl" class="section-tag lang-hidden">Practice</div>
+  <h2 data-lang="en">Reporting a fault</h2><h2 data-lang="tl" class="lang-hidden">Pag-report ng sira</h2>
+<p data-lang="en">You may be the first to notice that something is wrong. Report it the same way you report a patient concern: what, where, when, and stay if it is dangerous.</p><p data-lang="tl" class="lang-hidden">Maaaring ikaw ang unang makapansin na may mali. I-report sa parehong paraan ng concern tungkol sa pasyente: ano, saan, kailan, at manatili kung mapanganib.</p>
+<div data-lang="en" class="tc-cards">
 <div class="tc-card"><b>Report immediately</b>Smoke, burning smell, sparks, a hot or damaged power cord; water or fluid leaking from a machine, wall box or ceiling; an alarm with no staff nearby; a strong chemical smell; a broken chair with a patient in it.</div>
 <div class="tc-card"><b>Report the same shift</b>Wobbly chair or table, torn chair cover, broken wheel or brake, flickering light, blocked sink, broken handrub dispenser, faulty call bell, damaged wall or floor.</div>
+</div><div data-lang="tl" class="tc-cards lang-hidden">
+<div class="tc-card"><b>I-report agad</b>Usok, amoy-sunog, sparks, mainit o sirang power cord; tubig o fluid na tumatagas mula sa machine, wall box o kisame; alarm na walang staff sa malapit; matapang na amoy ng chemical; sirang upuan na may pasyente.</div>
+<div class="tc-card"><b>I-report sa parehong shift</b>Umaalog na upuan o mesa, punit na chair cover, sirang gulong o brake, kumikislap na ilaw, baradong sink, sirang handrub dispenser, palyadong call bell, sirang pader o sahig.</div>
 </div>
-<p>Use the unit&rsquo;s fault log or repair request if one exists, and tell the person responsible. Do not try to repair anything yourself unless repair is in your written duties.</p>
+<p data-lang="en">Use the unit&rsquo;s fault log or repair request if one exists, and tell the person responsible. Do not try to repair anything yourself unless repair is in your written duties.</p><p data-lang="tl" class="lang-hidden">Gamitin ang fault log o repair request ng unit kung mayroon, at sabihan ang taong responsable. Huwag subukang mag-ayos ng anuman nang sarili mo maliban kung kasama ang repair sa nakasulat mong duties.</p>
 
 </section>
 
 <section class="section" id="boundaries">
-  <div class="section-tag">Scope</div>
-  <h2>Where technical work begins</h2>
-<p>Three areas belong entirely to trained technicians in separate Renal Care Academy pathways, and to licensed or designated staff: the <strong>water treatment system</strong> (testing, disinfection, filters, valves), <strong>concentrate preparation</strong> (mixing acid and bicarbonate solutions), and <strong>dialyzer reprocessing</strong> (cleaning and sterilizing filters for reuse). The Philippine Society of Nephrology guidelines treat water quality, equipment and reprocessing as areas needing qualified personnel and written procedures.<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a></sup> Your role is to keep out unless assigned, keep routes and floors around them safe, and report what you see.</p>
-<p>You may be asked to carry sealed concentrate containers or empty jugs; follow the waste plan for empties (Module 10) and lift safely (Module 12). Never pour, mix or decant concentrates.</p>
+  <div data-lang="en" class="section-tag">Scope</div><div data-lang="tl" class="section-tag lang-hidden">Scope</div>
+  <h2 data-lang="en">Where technical work begins</h2><h2 data-lang="tl" class="lang-hidden">Saan nagsisimula ang technical work</h2>
+<p data-lang="en">Three areas belong entirely to trained technicians in separate Renal Care Academy pathways, and to licensed or designated staff: the <strong>water treatment system</strong> (testing, disinfection, filters, valves), <strong>concentrate preparation</strong> (mixing acid and bicarbonate solutions), and <strong>dialyzer reprocessing</strong> (cleaning and sterilizing filters for reuse). The Philippine Society of Nephrology guidelines treat water quality, equipment and reprocessing as areas needing qualified personnel and written procedures.<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a></sup> Your role is to keep out unless assigned, keep routes and floors around them safe, and report what you see.</p><p data-lang="tl" class="lang-hidden">Tatlong area ang buong sakop ng trained technicians sa magkakahiwalay na Renal Care Academy pathways, at ng licensed o designated staff: ang <strong>water treatment system</strong> (testing, disinfection, filters, valves), <strong>concentrate preparation</strong> (pagtimpla ng acid at bicarbonate solutions), at <strong>dialyzer reprocessing</strong> (paglilinis at pag-sterilize ng filters para magamit ulit). Itinuturing ng Philippine Society of Nephrology guidelines ang water quality, equipment at reprocessing bilang areas na kailangan ng qualified personnel at nakasulat na procedures.<sup class="nc-cite"><a href="#ref-1" data-ref="1" aria-label="Reference 1">1</a></sup> Role mo ang huwag pumasok maliban kung naka-assign, panatilihing ligtas ang mga ruta at sahig sa paligid, at i-report ang nakikita mo.</p>
+<p data-lang="en">You may be asked to carry sealed concentrate containers or empty jugs; follow the waste plan for empties (Module 10) and lift safely (Module 12). Never pour, mix or decant concentrates.</p><p data-lang="tl" class="lang-hidden">Maaaring hilinging magdala ka ng sealed concentrate containers o empty jugs; sundin ang waste plan para sa walang laman (Module 10) at magbuhat nang ligtas (Module 12). Huwag kailanman magbuhos, maghalo o magsalin ng concentrates.</p>
 
 </section>
 
 <section class="section" id="case">
-  <div class="section-tag">Practice case &middot; synthetic</div>
-  <h2>Case: The wet box</h2>
+  <div data-lang="en" class="section-tag">Practice case &middot; synthetic</div><div data-lang="tl" class="section-tag lang-hidden">Practice case &middot; kathang-isip</div>
+  <h2 data-lang="en">Case: The wet box</h2><h2 data-lang="tl" class="lang-hidden">Case: Ang basang kahon</h2>
   <div class="nc-case">
-<p><strong>Monday, 6:30 a.m.</strong> After an overnight typhoon, Ramon opens the storeroom. A ceiling tile has leaked onto the top shelf. Several boxes of sterile dressing packs and bloodlines are damp on the outside. The first shift starts in thirty minutes and the nurse asks him to bring a box of bloodlines.</p>
+<p data-lang="en"><strong>Monday, 6:30 a.m.</strong> After an overnight typhoon, Ramon opens the storeroom. A ceiling tile has leaked onto the top shelf. Several boxes of sterile dressing packs and bloodlines are damp on the outside. The first shift starts in thirty minutes and the nurse asks him to bring a box of bloodlines.</p><p data-lang="tl" class="lang-hidden"><strong>Lunes, 6:30 a.m.</strong> Pagkatapos ng magdamag na bagyo, binuksan ni Ramon ang storeroom. Tumulo ang ceiling tile sa pinakamataas na shelf. Mamasa-masa sa labas ang ilang kahon ng sterile dressing packs at bloodlines. Magsisimula ang first shift sa loob ng tatlumpung minuto at hinihiling ng nurse na magdala siya ng isang kahon ng bloodlines.</p>
   </div>
-  <p>Before reading on, decide what you would notice, whom you would tell and what you would say, what you would do within your role, and what would make you call for help at once. Then compare with the debrief below.</p>
+  <p data-lang="en">Before reading on, decide what you would notice, whom you would tell and what you would say, what you would do within your role, and what would make you call for help at once. Then compare with the debrief below.</p><p data-lang="tl" class="lang-hidden">Bago magpatuloy sa pagbasa, pagpasyahan kung ano ang mapapansin mo, sino ang sasabihan mo at ano ang sasabihin, ano ang gagawin mo sa loob ng role mo, at ano ang dahilan para tumawag ka agad ng tulong. Saka ikumpara sa debrief sa ibaba.</p>
   <div class="nc-acte">
-    <div class="nc-acte-card"><h4>Notice</h4><div>Wet sterile and clinical packaging may be contaminated; a ceiling leak continues to threaten stock; first shift needs supplies.</div></div>
-    <div class="nc-acte-card"><h4>Communicate</h4><div>Tell the nurse which boxes are damp and that he will bring dry stock from the lower shelf; tell the stock owner and maintenance about the leak.</div></div>
-    <div class="nc-acte-card"><h4>Do</h4><div>Move dry stock out of the leak path with clean hands; set aside the damp boxes on a quarantine shelf labeled &ldquo;Do not use &ndash; wet&rdquo;; place a bucket and wet-floor sign; bring a dry, sealed box to the nurse.</div></div>
-    <div class="nc-acte-card"><h4>Escalate</h4><div>If dry stock is not enough for the day, the stock owner arranges emergency supply; the nurse decides about any items whose packaging is in doubt.</div></div>
+    <div class="nc-acte-card"><h4 data-lang="en">Notice</h4><h4 data-lang="tl" class="lang-hidden">Pansinin</h4><div>Wet sterile and clinical packaging may be contaminated; a ceiling leak continues to threaten stock; first shift needs supplies.</div></div>
+    <div class="nc-acte-card"><h4 data-lang="en">Communicate</h4><h4 data-lang="tl" class="lang-hidden">Makipag-usap</h4><div>Tell the nurse which boxes are damp and that he will bring dry stock from the lower shelf; tell the stock owner and maintenance about the leak.</div></div>
+    <div class="nc-acte-card"><h4 data-lang="en">Do</h4><h4 data-lang="tl" class="lang-hidden">Gawin</h4><div>Move dry stock out of the leak path with clean hands; set aside the damp boxes on a quarantine shelf labeled &ldquo;Do not use &ndash; wet&rdquo;; place a bucket and wet-floor sign; bring a dry, sealed box to the nurse.</div></div>
+    <div class="nc-acte-card"><h4 data-lang="en">Escalate</h4><h4 data-lang="tl" class="lang-hidden">I-escalate</h4><div>If dry stock is not enough for the day, the stock owner arranges emergency supply; the nurse decides about any items whose packaging is in doubt.</div></div>
   </div>
   <div class="tc-scene tn-outcome"><span class="tc-lab">How it played out &middot; fictional</span>
-<p>The nurse inspected the damp boxes and had the outer cartons removed: inner packs in sealed plastic were dry and usable after checking; paper-wrapped dressing packs were discarded. Maintenance fixed the tile by noon. The stock owner moved sterile items away from the top shelf for the rest of the rainy season.</p>
+<p data-lang="en">The nurse inspected the damp boxes and had the outer cartons removed: inner packs in sealed plastic were dry and usable after checking; paper-wrapped dressing packs were discarded. Maintenance fixed the tile by noon. The stock owner moved sterile items away from the top shelf for the rest of the rainy season.</p><p data-lang="tl" class="lang-hidden">Sinuri ng nurse ang mamasa-masang kahon at ipinatanggal ang outer cartons: tuyo at puwedeng gamitin pagkatapos i-check ang inner packs na nasa sealed plastic; itinapon ang paper-wrapped dressing packs. Naayos ng Maintenance ang tile pagsapit ng tanghali. Inilipat ng stock owner ang sterile items palayo sa pinakamataas na shelf hanggang matapos ang tag-ulan.</p>
   </div>
   <div class="nc-task"><strong>Documentation task.</strong> Write the quarantine label and the maintenance report.</div>
   <div class="tn-round"><span class="tc-lab">Second round &middot; what changes</span>A patient&rsquo;s relative offers to help carry boxes from the delivery truck into the storeroom.<br><strong>Submit:</strong> What you say and why, and how you move the boxes safely instead.</div>
@@ -2767,8 +2798,8 @@ function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } cat
 <script src="../assets/academy-skills.7759cd8ea4.js" defer></script>
 <script src="../assets/academy-focus.4f50dc9bd3.js" defer></script>
 <script src="../assets/academy-search.5356720758.js" defer></script>
-<script src="../assets/academy-listen.8e73f0c473.js" defer></script>
 <script src="/assets/academy-progress.8e188dcd8f.js" defer></script>
 <script src="/assets/academy-curriculum.5dbb36066c.js" defer></script>
+<script src="../assets/academy-listen.78aed93a14.js" defer></script>
 </body>
 </html>

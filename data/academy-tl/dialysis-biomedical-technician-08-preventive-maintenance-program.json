@@ -1,0 +1,593 @@
+{
+ "note": "Taglish, reading sections (tools/academy/apply_taglish.py)",
+ "blocks": [
+  [
+   "<p class=\"hero-sub\">The inventory, the maintenance calendar, a visit step by step, safety notices and software, and spare parts.</p>",
+   "<p class=\"hero-sub\">Ang inventory, maintenance calendar, sunod-sunod na hakbang ng visit, safety notices at software, at spare parts.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Learning objectives</div>",
+   "<div class=\"section-tag\">Mga layunin sa pag-aaral</div>"
+  ],
+  [
+   "<h2>After this module you should be able to</h2>",
+   "<h2>Pagkatapos ng module na ito, dapat kaya ninyong</h2>"
+  ],
+  [
+   "<li>Build and maintain an equipment inventory for a dialysis center.</li>",
+   "<li>Gumawa at magpanatili ng equipment inventory para sa dialysis center.</li>"
+  ],
+  [
+   "<li>Turn the manufacturer&rsquo;s maintenance schedule into a staggered calendar.</li>",
+   "<li>Gawing kalendaryong may magkakahiwalay na iskedyul ang maintenance schedule ng manufacturer.</li>"
+  ],
+  [
+   "<li>Carry out a preventive maintenance visit in a set order.</li>",
+   "<li>Isagawa ang preventive maintenance visit sa takdang pagkakasunod.</li>"
+  ],
+  [
+   "<li>Manage spare parts, safety notices, and software updates.</li>",
+   "<li>Pamahalaan ang spare parts, safety notices, at software updates.</li>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Before you read, <a href=\"#quiz\">answer the 5 self-assessment questions</a> and note your score. After the module, select <strong>New set of questions</strong> and compare. The difference is what you learned; the questions you still miss are what to reread.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Pre-test</span>Bago magbasa, <a href=\"#quiz\">sagutin ang 5 self-assessment questions</a> at tandaan ang score. Pagkatapos ng module, piliin ang <strong>New set of questions</strong> at ikumpara. Ang pagitan ng dalawa ang inyong natutunan; ang mga tanong na mali pa rin ang dapat basahin ulit.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Start here</div>",
+   "<div class=\"section-tag\">Magsimula dito</div>"
+  ],
+  [
+   "<h2>The big picture, in plain words</h2>",
+   "<h2>Ang kabuuang larawan, sa simpleng salita</h2>"
+  ],
+  [
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">In plain words</span>A jeepney operator with a fleet of ten does not wait for a vehicle to break down on EDSA. He keeps a list of every unit, knows when each one is due for its oil change and brake check, and sends them to the shop one or two at a time so the routes stay covered. Preventive maintenance on dialysis machines works the same way. You know every machine you are responsible for, visit each one on a schedule set by its maker, replace the parts that wear, and test what matters, whether or not anyone has complained.</div>",
+   "<div class=\"tc-plain\"><span class=\"tc-lab\">Sa simpleng salita</span>Ang jeepney operator na may sampung sasakyan ay hindi naghihintay na masiraan sa EDSA. May listahan siya ng bawat unit, alam kung kailan due ang bawat isa para sa oil change at brake check, at dinadala niya sa shop nang paisa-isa o dalawa para tuloy pa rin ang mga ruta. Ganoon din ang preventive maintenance ng dialysis machines. Kilala mo ang bawat machine na responsibilidad mo, binibisita ang bawat isa ayon sa schedule ng gumawa nito, pinapalitan ang parts na napupudpod, at tine-test ang mahalaga, may nagreklamo man o wala.</div>"
+  ],
+  [
+   "<p>The picture has a limit. A jeepney that breaks down costs a day&rsquo;s fares. A machine that fails during treatment affects a patient whose blood is outside the body. And many machine faults give no warning a driver would hear or feel. Preventive maintenance is the least dramatic part of the job and the part that prevents the most harm. A center that does it well has few emergencies.</p>",
+   "<p>May limitasyon ang paghahambing na ito. Isang araw na pamasahe ang nawawala sa nasirang jeepney. Ang machine na pumalya habang may treatment ay nakakaapekto sa pasyenteng nasa labas ng katawan ang dugo. At maraming machine faults ang walang babalang maririnig o mararamdaman ng driver. Preventive maintenance ang pinakatahimik na bahagi ng trabaho at ang pinakanakakaiwas sa pinsala. Kaunti ang emergencies sa center na mahusay gumawa nito.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Key terms for this module</p>",
+   "<p class=\"tc-viz-title\">Figure 1 &middot; Mahahalagang termino sa module na ito</p>"
+  ],
+  [
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Inventory</b>The list of every piece of equipment, with its identity and status.</div><div class=\"tc-card\"><b>Asset number</b>The center&rsquo;s own number for each item.</div><div class=\"tc-card\"><b>Maintenance interval</b>How often a visit is due, by months or operating hours.</div><div class=\"tc-card\"><b>Maintenance kit</b>The set of wearing parts replaced at a visit.</div><div class=\"tc-card\"><b>Safety notice</b>A manufacturer&rsquo;s formal warning requiring action.</div><div class=\"tc-card\"><b>Overdue</b>Past the due date. A reportable status.</div></div>",
+   "<div class=\"tc-cards\"><div class=\"tc-card\"><b>Inventory</b>Listahan ng bawat equipment, kasama ang identity at status nito.</div><div class=\"tc-card\"><b>Asset number</b>Sariling numero ng center para sa bawat item.</div><div class=\"tc-card\"><b>Maintenance interval</b>Gaano kadalas due ang visit, ayon sa buwan o operating hours.</div><div class=\"tc-card\"><b>Maintenance kit</b>Set ng napupudpod na parts na pinapalitan sa visit.</div><div class=\"tc-card\"><b>Safety notice</b>Pormal na babala ng manufacturer na nangangailangan ng aksyon.</div><div class=\"tc-card\"><b>Overdue</b>Lampas na sa due date. Status na dapat i-report.</div></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Opening case &middot; fictional</div>",
+   "<div class=\"section-tag\">Opening case &middot; kathang-isip</div>"
+  ],
+  [
+   "<h2>Case: Inspection month</h2>",
+   "<h2>Case: Buwan ng inspeksyon</h2>"
+  ],
+  [
+   "<p>It is a Monday morning in early August. You have just joined a center that has fourteen machines on a six-month maintenance interval. Going through the files, you find that nothing has been done since the last licensing inspection, eleven months ago. The next inspection is in three weeks.</p>",
+   "<p>Lunes ng umaga sa unang bahagi ng Agosto. Kakasali mo lang sa center na may labing-apat na machines sa six-month maintenance interval. Habang tinitingnan ang files, nakita mong walang nagawa mula sa huling licensing inspection, labing-isang buwan na ang nakaraan. Tatlong linggo na lang ang susunod na inspection.</p>"
+  ],
+  [
+   "<p>At the morning huddle, the chief technician, Mr. Rodel Mendoza, 51, proposes doing all fourteen machines in the two weeks before the inspector arrives. The unit will keep running its usual three shifts. The head nurse, Ms. Carmela Aquino, asks how many machines will be out at once.</p>",
+   "<p>Sa morning huddle, iminungkahi ng chief technician na si Mr. Rodel Mendoza, 51, na gawin ang lahat ng labing-apat na machines sa dalawang linggo bago dumating ang inspector. Patuloy ang karaniwang tatlong shift ng unit. Itinanong ng head nurse na si Ms. Carmela Aquino kung ilang machines ang sabay-sabay na hindi magagamit.</p>"
+  ],
+  [
+   "<p><strong>Before reading on, decide:</strong></p>",
+   "<p><strong>Bago magpatuloy sa pagbasa, magpasya:</strong></p>"
+  ],
+  [
+   "<li>How many visits were due in the past eleven months, and what does that make the status of every machine?</li>",
+   "<li>Ilang visits ang due sa nakaraang labing-isang buwan, at ano ang status ng bawat machine dahil dito?</li>"
+  ],
+  [
+   "<li>What are the risks of fourteen visits in two weeks?</li>",
+   "<li>Ano ang mga panganib ng labing-apat na visits sa loob ng dalawang linggo?</li>"
+  ],
+  [
+   "<li>What do you report now, and what would a sound plan look like from now on?</li>",
+   "<li>Ano ang ire-report mo ngayon, at ano ang maayos na plano mula ngayon?</li>"
+  ],
+  [
+   "<p>Keep your answers in mind. The lesson gives you what you need, and the case review near the end shows one sound response.</p>",
+   "<p>Tandaan ang inyong mga sagot. Nasa lesson ang lahat ng kailangan ninyo, at ipinapakita ng case review sa dulo ang isang maayos na tugon.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 1</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 1</div>"
+  ],
+  [
+   "<h2>Building a maintenance program</h2>",
+   "<h2>Pagbuo ng maintenance program</h2>"
+  ],
+  [
+   "<p>The World Health Organization describes a maintenance program as three linked parts: an inventory of every device, a schedule of inspection and preventive maintenance, and a system for corrective maintenance, all supported by records.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> The inventory tells you what you are responsible for, the schedule tells you when each item is due, and the records tie them together. For a dialysis machine, the content of each visit comes from the manufacturer: which parts are replaced at which interval, which checks are done, and which tests follow.</p>",
+   "<p>Inilalarawan ng World Health Organization ang maintenance program bilang tatlong magkakaugnay na bahagi: inventory ng bawat device, schedule ng inspection at preventive maintenance, at system para sa corrective maintenance, na lahat ay sinusuportahan ng records.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a></sup> Sinasabi ng inventory kung ano ang responsibilidad mo, sinasabi ng schedule kung kailan due ang bawat item, at pinag-uugnay ng records ang mga ito. Para sa dialysis machine, galing sa manufacturer ang laman ng bawat visit: aling parts ang pinapalitan sa bawat interval, aling checks ang ginagawa, at aling tests ang kasunod.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 2.</b> From manual to calendar. Six steps from the service manual to a maintenance calendar.</figcaption>",
+   "<figcaption><b>Figure 2.</b> Mula manual hanggang calendar. Anim na hakbang mula sa service manual hanggang sa maintenance calendar.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 3.</b> A staggered year. Year grid showing staggered maintenance visits for twelve machines.</figcaption>",
+   "<figcaption><b>Figure 3.</b> Taong may magkakahiwalay na iskedyul. Year grid na nagpapakita ng magkakahiwalay na maintenance visits para sa labindalawang machines.</figcaption>"
+  ],
+  [
+   "<figcaption><b>Figure 4.</b> What is in a maintenance kit. Typical contents of a preventive maintenance kit.</figcaption>",
+   "<figcaption><b>Figure 4.</b> Ano ang laman ng maintenance kit. Karaniwang laman ng preventive maintenance kit.</figcaption>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 5 &middot; From manual to calendar</p>",
+   "<p class=\"tc-viz-title\">Figure 5 &middot; Mula manual hanggang calendar</p>"
+  ],
+  [
+   "<li><b>List every machine</b>Model, serial number, location, and assignment.</li>",
+   "<li><b>Ilista ang bawat machine</b>Model, serial number, lokasyon, at assignment.</li>"
+  ],
+  [
+   "<li><b>Read the schedule</b>Intervals by months or operating hours, whichever comes first.</li>",
+   "<li><b>Basahin ang schedule</b>Intervals ayon sa buwan o operating hours, alinman ang mauna.</li>"
+  ],
+  [
+   "<li><b>Spread the work</b>Stagger visits so that only a few machines are out at a time.</li>",
+   "<li><b>Ikalat ang trabaho</b>Ihiwalay ang iskedyul ng visits para kaunti lang ang machines na hindi magagamit sa bawat pagkakataon.</li>"
+  ],
+  [
+   "<li><b>Stock the kits</b>Order maintenance kits and common spares ahead.</li>",
+   "<li><b>Mag-stock ng kits</b>Umorder nang maaga ng maintenance kits at common spares.</li>"
+  ],
+  [
+   "<li><b>Do and record</b>Complete each visit by the checklist.</li>",
+   "<li><b>Gawin at itala</b>Kumpletuhin ang bawat visit ayon sa checklist.</li>"
+  ],
+  [
+   "<li><b>Review</b>Track what is overdue, and why.</li>",
+   "<li><b>I-review</b>Subaybayan kung ano ang overdue, at bakit.</li>"
+  ],
+  [
+   "<p>Do the arithmetic. A center with twelve machines on a six-month interval has twenty-four visits a year, about one every two weeks. Planned that way, maintenance never competes with a full treatment schedule. Left until inspection month, it competes with every shift.</p>",
+   "<p>Kuwentahin. Ang center na may labindalawang machines sa six-month interval ay may dalawampu't apat na visits sa isang taon, mga isa kada dalawang linggo. Kapag ganoon ang plano, hindi kailanman nakikipag-agawan ang maintenance sa punong treatment schedule. Kapag iniwan hanggang inspection month, nakikipag-agawan ito sa bawat shift.</p>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Remember</span>An overdue preventive maintenance visit is a reportable risk, not an administrative detail. When one is overdue, tell the chief technician and the charge nurse, and record the reason.</div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Tandaan</span>Reportable risk ang overdue na preventive maintenance visit, hindi administrative detail. Kapag may overdue, sabihan ang chief technician at charge nurse, at itala ang dahilan.</div>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 2</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 2</div>"
+  ],
+  [
+   "<h2>The equipment inventory</h2>",
+   "<h2>Ang equipment inventory</h2>"
+  ],
+  [
+   "<p>You cannot maintain what you have not listed. A machine missing from the list has no due date, so no visit is ever scheduled for it, and nobody notices until something fails. The inventory is the foundation of the program and one of the first things an inspector asks for.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> Each field in it has a job.</p>",
+   "<p>Hindi mo mame-maintain ang hindi mo nailista. Walang due date ang machine na wala sa listahan, kaya walang visit na naiiskedyul para rito, at walang nakakapansin hanggang may pumalya. Inventory ang pundasyon ng program at isa sa unang hinihingi ng inspector.<sup class=\"nc-cite\"><a href=\"#ref-1\" data-ref=\"1\" aria-label=\"Reference 1\">1</a>,<a href=\"#ref-2\" data-ref=\"2\" aria-label=\"Reference 2\">2</a></sup> May silbi ang bawat field nito.</p>"
+  ],
+  [
+   "<th>Field</th>",
+   "<th>Field</th>"
+  ],
+  [
+   "<th>Why it is there</th>",
+   "<th>Bakit ito naroon</th>"
+  ],
+  [
+   "<td>Asset number, model, serial number</td>",
+   "<td>Asset number, model, at serial number</td>"
+  ],
+  [
+   "<td>Unique identity</td>",
+   "<td>Natatanging identity</td>"
+  ],
+  [
+   "<td>Location and station; hepatitis isolation assignment</td>",
+   "<td>Lokasyon at station; hepatitis isolation assignment</td>"
+  ],
+  [
+   "<td>Where it is now, and where it must stay</td>",
+   "<td>Nasaan ito ngayon, at saan ito dapat manatili</td>"
+  ],
+  [
+   "<td>Date installed; acceptance test reference</td>",
+   "<td>Petsa ng installation; reference ng acceptance test</td>"
+  ],
+  [
+   "<td>The start of its history</td>",
+   "<td>Simula ng history nito</td>"
+  ],
+  [
+   "<td>Software version</td>",
+   "<td>Software version</td>"
+  ],
+  [
+   "<td>Procedures and notices depend on it</td>",
+   "<td>Nakadepende rito ang procedures at notices</td>"
+  ],
+  [
+   "<td>Configured concentrate system and tubing set</td>",
+   "<td>Naka-configure na concentrate system at tubing set</td>"
+  ],
+  [
+   "<td>Must match the unit&rsquo;s supplies</td>",
+   "<td>Dapat tugma sa supplies ng unit</td>"
+  ],
+  [
+   "<td>Maintenance interval; last visit; next due</td>",
+   "<td>Maintenance interval; huling visit; susunod na due</td>"
+  ],
+  [
+   "<td>Drives the calendar</td>",
+   "<td>Nagdidikta ng calendar</td>"
+  ],
+  [
+   "<td>Operating hours at last visit</td>",
+   "<td>Operating hours sa huling visit</td>"
+  ],
+  [
+   "<td>For hour-based intervals</td>",
+   "<td>Para sa intervals na batay sa oras</td>"
+  ],
+  [
+   "<td>Electrical safety test: last and next due</td>",
+   "<td>Electrical safety test: huli at susunod na due</td>"
+  ],
+  [
+   "<td>A separate schedule in many centers</td>",
+   "<td>Hiwalay na schedule sa maraming centers</td>"
+  ],
+  [
+   "<td>Status: in service, out of service, on loan, retired</td>",
+   "<td>Status: in service, out of service, ipinahiram, retired</td>"
+  ],
+  [
+   "<td>So that nobody uses the wrong machine</td>",
+   "<td>Para walang gumamit ng maling machine</td>"
+  ],
+  [
+   "<p>The list covers more than dialysis machines. Include reverse osmosis units and water system components if they fall to you, reprocessing machines, the defibrillator, patient scales, blood pressure monitors, infusion pumps, and the test instruments themselves. Scales and blood pressure monitors look like simple equipment, but they drive clinical decisions: the weight decides how much fluid is removed, and the monitor catches low blood pressure. A scale reading two kilograms wrong is a treatment error.</p>",
+   "<p>Higit sa dialysis machines ang sakop ng listahan. Isama ang reverse osmosis units at water system components kung sakop mo ang mga ito, reprocessing machines, defibrillator, patient scales, blood pressure monitors, infusion pumps, at mismong test instruments. Mukhang simpleng equipment ang scales at blood pressure monitors, pero pinagbabatayan ang mga ito ng clinical decisions: ang timbang ang nagtatakda kung gaano karaming fluid ang aalisin, at ang monitor ang nakakakita ng low blood pressure. Treatment error ang timbangan na mali nang dalawang kilograms ang basa.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 3</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 3</div>"
+  ],
+  [
+   "<h2>A preventive maintenance visit, step by step</h2>",
+   "<h2>Preventive maintenance visit, hakbang-hakbang</h2>"
+  ],
+  [
+   "<p>A visit follows a fixed order for a reason. You decontaminate before you open anything, so you are not working in used dialysate. You record before you replace, so the history shows how the machine was performing. You test last, so the tests cover everything you touched.</p>",
+   "<p>May dahilan kung bakit fixed ang pagkakasunod ng visit. Nagde-decontaminate ka bago buksan ang anuman, para hindi ka nagtatrabaho sa gamit nang dialysate. Nagtatala ka bago magpalit, para makita sa history kung paano gumagana ang machine. Huli ang testing, para sakop ng tests ang lahat ng hinawakan mo.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 6 &middot; The order of a visit</p>",
+   "<p class=\"tc-viz-title\">Figure 6 &middot; Ang pagkakasunod ng visit</p>"
+  ],
+  [
+   "<li><b>Prepare</b>Confirm the machine is free. Check the kit, manual revision, safety notices, and test instruments.</li>",
+   "<li><b>Maghanda</b>Kumpirmahing walang gumagamit ng machine. I-check ang kit, manual revision, safety notices, at test instruments.</li>"
+  ],
+  [
+   "<li><b>Receive</b>Tag out. Ask operators about any problems. Read the alarm history if the machine keeps one.</li>",
+   "<li><b>Tanggapin</b>Lagyan ng out-of-service tag. Tanungin ang operators tungkol sa anumang problema. Basahin ang alarm history kung may itinatago ang machine.</li>"
+  ],
+  [
+   "<li><b>Decontaminate</b>Disinfection program and external wipe.</li>",
+   "<li><b>Mag-decontaminate</b>Disinfection program at pagpupunas sa labas.</li>"
+  ],
+  [
+   "<li><b>Inspect</b>Cabinet, hoses, connectors, cord, casters; look for leaks, scale, corrosion.</li>",
+   "<li><b>Inspeksyunin</b>Cabinet, hoses, connectors, cord, casters; hanapin ang tagas, scale, corrosion.</li>"
+  ],
+  [
+   "<li><b>Replace</b>Wearing parts from the kit, by the manual.</li>",
+   "<li><b>Palitan</b>Ang napupudpod na parts mula sa kit, ayon sa manual.</li>"
+  ],
+  [
+   "<li><b>Verify and calibrate</b>Temperature, conductivity, pressures, flows, ultrafiltration.</li>",
+   "<li><b>I-verify at i-calibrate</b>Temperature, conductivity, pressures, flows, ultrafiltration.</li>"
+  ],
+  [
+   "<li><b>Test protection</b>Each protective system.</li>",
+   "<li><b>I-test ang protection</b>Bawat protective system.</li>"
+  ],
+  [
+   "<li><b>Electrical safety</b>If due, or if the work affected it.</li>",
+   "<li><b>Electrical safety</b>Kung due, o kung naapektuhan ito ng trabaho.</li>"
+  ],
+  [
+   "<li><b>Finish</b>Disinfect, residual test, record, release to the charge nurse.</li>",
+   "<li><b>Tapusin</b>I-disinfect, residual test, itala, i-release sa charge nurse.</li>"
+  ],
+  [
+   "<th>Often skipped</th>",
+   "<th>Madalas nilalaktawan</th>"
+  ],
+  [
+   "<th>Why it matters</th>",
+   "<th>Bakit ito mahalaga</th>"
+  ],
+  [
+   "<td>Asking the operators first</td>",
+   "<td>Pagtatanong muna sa operators</td>"
+  ],
+  [
+   "<td>They know the intermittent problems that you will not see on the bench</td>",
+   "<td>Alam nila ang paputol-putol na problems na hindi mo makikita sa bench</td>"
+  ],
+  [
+   "<td>Recording as-found values before replacing or adjusting anything</td>",
+   "<td>Pagtatala ng as-found values bago palitan o i-adjust ang anuman</td>"
+  ],
+  [
+   "<td>It shows how the machine was performing for patients</td>",
+   "<td>Ipinapakita nito kung paano gumagana ang machine para sa mga pasyente</td>"
+  ],
+  [
+   "<td>Checking the battery</td>",
+   "<td>Pag-check ng battery</td>"
+  ],
+  [
+   "<td>It is needed only on the day the power fails, and it must work then</td>",
+   "<td>Kailangan lang ito sa araw na mawalan ng power, at dapat gumana ito noon</td>"
+  ],
+  [
+   "<td>Inlet and drain hoses</td>",
+   "<td>Inlet at drain hoses</td>"
+  ],
+  [
+   "<td>Old hoses harbor biofilm, and they split</td>",
+   "<td>Tinataguan ng biofilm ang lumang hoses, at nabibiyak ang mga ito</td>"
+  ],
+  [
+   "<td>Casters and brakes</td>",
+   "<td>Casters at brakes</td>"
+  ],
+  [
+   "<td>A machine that rolls can pull on the patient&rsquo;s lines</td>",
+   "<td>Puwedeng mahila ng machine na gumugulong ang lines ng pasyente</td>"
+  ],
+  [
+   "<td>Updating the inventory</td>",
+   "<td>Pag-update ng inventory</td>"
+  ],
+  [
+   "<td>The next due date is calculated from it</td>",
+   "<td>Dito kinukuwenta ang susunod na due date</td>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 4</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 4</div>"
+  ],
+  [
+   "<h2>Safety notices, recalls, and software updates</h2>",
+   "<h2>Safety notices, recalls, at software updates</h2>"
+  ],
+  [
+   "<p>A manufacturer keeps learning about its machines after they are sold, from the reports of the centers that use them. When it finds a problem, such as a part that fails early, a software error, or a procedure that needs to change, it issues a notice. A notice may ask for an inspection, a part change, or an update by a certain date. It protects your patients only if it reaches you and you act on it.</p>",
+   "<p>Patuloy na natututo ang manufacturer tungkol sa machines nito matapos maibenta, mula sa reports ng centers na gumagamit. Kapag may nakitang problema, gaya ng part na maagang pumapalya, software error, o procedure na kailangang baguhin, naglalabas ito ng notice. Puwedeng humingi ang notice ng inspection, pagpapalit ng part, o update bago ang takdang petsa. Mapoprotektahan lang nito ang mga pasyente mo kung umabot ito sa iyo at inaksyunan mo.</p>"
+  ],
+  [
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Handling a safety notice</p>",
+   "<p class=\"tc-viz-title\">Figure 7 &middot; Paghawak ng safety notice</p>"
+  ],
+  [
+   "<li><b>Receive</b>Make sure notices reach the technician, not only the purchasing office.</li>",
+   "<li><b>Tanggapin</b>Tiyaking umaabot ang notices sa technician, hindi lang sa purchasing office.</li>"
+  ],
+  [
+   "<li><b>Identify</b>Which of your machines are affected, by model, serial range, and software version.</li>",
+   "<li><b>Tukuyin</b>Alin sa machines mo ang apektado, ayon sa model, serial range, at software version.</li>"
+  ],
+  [
+   "<li><b>Act</b>Carry out the action by the stated date.</li>",
+   "<li><b>Kumilos</b>Gawin ang aksyon bago o sa nakasaad na petsa.</li>"
+  ],
+  [
+   "<li><b>Record</b>Per machine: notice reference, date done, by whom.</li>",
+   "<li><b>Itala</b>Sa bawat machine: notice reference, petsa ng pagkakagawa, sino ang gumawa.</li>"
+  ],
+  [
+   "<li><b>Inform</b>The chief technician, charge nurse, and medical director, especially if use must change meanwhile.</li>",
+   "<li><b>Ipaalam</b>Sa chief technician, charge nurse, at medical director, lalo na kung kailangang baguhin muna ang paggamit.</li>"
+  ],
+  [
+   "<li><b>Close</b>Return any acknowledgment the manufacturer requires.</li>",
+   "<li><b>Isara</b>Ibalik ang anumang acknowledgment na hinihingi ng manufacturer.</li>"
+  ],
+  [
+   "<p>Software updates change how a machine behaves, sometimes in ways no one sees until an alarm or a screen looks different. Install only versions supplied by the manufacturer for that model. Record the old and new versions, repeat the tests that the update instructions call for, and tell operators about any change they will see on the screen. Keep all machines of one model on the same version where you can. A nurse who moves between two machines of the same model expects them to behave alike; mixed versions confuse operators and technicians.</p>",
+   "<p>Binabago ng software updates ang kilos ng machine, minsan sa paraang walang nakakakita hanggang maiba ang alarm o screen. Mag-install lang ng versions na ibinigay ng manufacturer para sa model na iyon. Itala ang luma at bagong versions, ulitin ang tests na hinihingi ng update instructions, at sabihan ang operators tungkol sa anumang pagbabagong makikita nila sa screen. Panatilihin ang lahat ng machines ng isang model sa parehong version kung kaya. Inaasahan ng nurse na lumilipat sa dalawang machines na parehong model na pareho ang kilos ng mga ito; nakakalito sa operators at technicians ang magkakahalong versions.</p>"
+  ],
+  [
+   "<div class=\"section-tag\">Lesson &middot; part 5</div>",
+   "<div class=\"section-tag\">Aralin &middot; bahagi 5</div>"
+  ],
+  [
+   "<h2>Spare parts and downtime</h2>",
+   "<h2>Spare parts at downtime</h2>"
+  ],
+  [
+   "<th>Keep on site</th>",
+   "<th>Itabi sa site</th>"
+  ],
+  [
+   "<th>Reason</th>",
+   "<th>Dahilan</th>"
+  ],
+  [
+   "<td>Maintenance kits for visits due in the next quarter</td>",
+   "<td>Maintenance kits para sa visits na due sa susunod na quarter</td>"
+  ],
+  [
+   "<td>So that no visit is late for lack of parts</td>",
+   "<td>Para walang mahuling visit dahil kulang sa parts</td>"
+  ],
+  [
+   "<td>Fuses of every specified type</td>",
+   "<td>Fuses ng bawat itinakdang uri</td>"
+  ],
+  [
+   "<td>They are cheap, and the wrong one is dangerous</td>",
+   "<td>Mura ang mga ito, at mapanganib ang maling fuse</td>"
+  ],
+  [
+   "<td>Common seals, O-rings, and dialyzer connector seals</td>",
+   "<td>Karaniwang seals, O-rings, at dialyzer connector seals</td>"
+  ],
+  [
+   "<td>Small leaks are frequent</td>",
+   "<td>Madalas ang maliliit na tagas</td>"
+  ],
+  [
+   "<td>Transducer protectors and internal filters</td>",
+   "<td>Transducer protectors at internal filters</td>"
+  ],
+  [
+   "<td>They are replaced after contamination</td>",
+   "<td>Pinapalitan ang mga ito pagkatapos ng contamination</td>"
+  ],
+  [
+   "<td>They are replaced on schedule</td>",
+   "<td>Pinapalitan ang mga ito ayon sa schedule</td>"
+  ],
+  [
+   "<td>A few high-failure parts, chosen from your own repair history</td>",
+   "<td>Ilang madalas masirang parts, pinili mula sa sarili mong repair history</td>"
+  ],
+  [
+   "<td>They shorten downtime</td>",
+   "<td>Pinapaikli ng mga ito ang downtime</td>"
+  ],
+  [
+   "<td>Residual test strips and approved disinfectants</td>",
+   "<td>Residual test strips at approved disinfectants</td>"
+  ],
+  [
+   "<td>Without them, no machine can be released</td>",
+   "<td>Kung wala ang mga ito, walang machine na puwedeng i-release</td>"
+  ],
+  [
+   "<p>Buy parts from the manufacturer or its authorized distributor, store them as the label says, and use the oldest first. Then track downtime. For each fault, count the days from tagging out to release, and write down the reason for any wait. The reasons tell you where the program is weak. If most downtime is spent waiting for parts, the stock list needs changing. If it is spent waiting for a technician, the staffing or training does.</p>",
+   "<p>Bumili ng parts mula sa manufacturer o authorized distributor nito, i-store ayon sa label, at unahing gamitin ang pinakaluma. Saka subaybayan ang downtime. Sa bawat fault, bilangin ang araw mula paglalagay ng out-of-service tag hanggang release, at isulat ang dahilan ng anumang paghihintay. Sinasabi ng mga dahilan kung saan mahina ang program. Kung karamihan ng downtime ay paghihintay sa parts, kailangang baguhin ang stock list. Kung paghihintay sa technician, staffing o training ang kailangang baguhin.</p>"
+  ],
+  [
+   "<figcaption><b>Figure 8.</b> A few indicators, such as visits done on time and days out of service, show whether the program is keeping up.</figcaption>",
+   "<figcaption><b>Figure 8.</b> Ipinapakita ng ilang indicators, gaya ng visits na natapos sa oras at mga araw na out of service, kung nakakasabay ang program.</figcaption>"
+  ],
+  [
+   "<div class=\"section-tag\">On the floor</div>",
+   "<div class=\"section-tag\">Sa floor</div>"
+  ],
+  [
+   "<h2>Real situations: problems and solutions</h2>",
+   "<h2>Totoong sitwasyon: mga problema at solusyon</h2>"
+  ],
+  [
+   "<p>These are fictional but typical. For each one, cover the answer, decide what you would do, then compare. Where a step depends on local rules, your unit&rsquo;s procedure and your supervisor&rsquo;s direction come first.</p>",
+   "<p>Kathang-isip ang mga ito pero karaniwan. Sa bawat isa, takpan ang sagot, pagpasyahan kung ano ang gagawin mo, saka ikumpara. Kung nakadepende ang hakbang sa lokal na patakaran, mauuna ang procedure ng unit mo at ang direksyon ng supervisor mo.</p>"
+  ],
+  [
+   "<h3>Maintenance due, no kit</h3>",
+   "<h3>Due na ang maintenance, walang kit</h3>"
+  ],
+  [
+   "<dt>What you see</dt>",
+   "<dt>Ang nakikita mo</dt>"
+  ],
+  [
+   "<dd>On the first of the month, a machine reaches its maintenance interval. The maintenance kit is still at the supplier&rsquo;s warehouse.</dd>",
+   "<dd>Sa unang araw ng buwan, umabot ang machine sa maintenance interval nito. Nasa warehouse pa ng supplier ang maintenance kit.</dd>"
+  ],
+  [
+   "<dt>What is likely going on</dt>",
+   "<dt>Ang malamang na nangyayari</dt>"
+  ],
+  [
+   "<dd>The wearing parts are now past their planned life.</dd>",
+   "<dd>Lampas na ngayon sa planong buhay ng mga ito ang napupudpod na parts.</dd>"
+  ],
+  [
+   "<dt class=\"tc-sit-do\">What to do</dt>",
+   "<dt class=\"tc-sit-do\">Ang gagawin</dt>"
+  ],
+  [
+   "<dd>Report the overdue status in writing. Do the inspection and the tests that need no parts, and schedule the full visit for when the kit arrives.</dd>",
+   "<dd>I-report nang nakasulat ang overdue status. Gawin ang inspection at tests na hindi nangangailangan ng parts, at i-schedule ang buong visit para sa pagdating ng kit.</dd>"
+  ],
+  [
+   "<dt>Why it matters</dt>",
+   "<dt>Bakit ito mahalaga</dt>"
+  ],
+  [
+   "<dd>Hidden overdue maintenance is a risk that nobody chose. Once it is reported, it becomes a managed decision.</dd>",
+   "<dd>Ang nakatagong overdue maintenance ay panganib na walang pumili. Kapag na-report na, nagiging desisyong pinamamahalaan ito.</dd>"
+  ],
+  [
+   "<h3>A service report with no numbers</h3>",
+   "<h3>Service report na walang mga numero</h3>"
+  ],
+  [
+   "<dd>An outside engineer finishes a visit and leaves a report that says only &ldquo;preventive maintenance (PM) done, OK.&rdquo;</dd>",
+   "<dd>Natapos ng outside engineer ang visit at nag-iwan ng report na ang sabi lang ay &ldquo;preventive maintenance (PM) tapos na, OK.&rdquo;</dd>"
+  ],
+  [
+   "<dd>There is no evidence of what was checked or measured.</dd>",
+   "<dd>Walang ebidensya kung ano ang na-check o nasukat.</dd>"
+  ],
+  [
+   "<dd>Ask for the completed checklist, with readings, before you accept the machine back.</dd>",
+   "<dd>Hingin ang nakumpletong checklist, kasama ang readings, bago tanggapin pabalik ang machine.</dd>"
+  ],
+  [
+   "<dd>The center, not the contractor, answers to the inspector and to the patient.</dd>",
+   "<dd>Ang center, hindi ang contractor, ang sumasagot sa inspector at sa pasyente.</dd>"
+  ],
+  [
+   "<h3>The machine nobody listed</h3>",
+   "<h3>Ang machine na walang naglista</h3>"
+  ],
+  [
+   "<dd>During a Saturday audit you find a dialysis machine in the isolation room that does not appear in the inventory.</dd>",
+   "<dd>Sa audit noong Sabado, nakakita ka ng dialysis machine sa isolation room na wala sa inventory.</dd>"
+  ],
+  [
+   "<dd>It has no maintenance history, no scheduled visits, and no electrical safety record.</dd>",
+   "<dd>Wala itong maintenance history, scheduled visits, at electrical safety record.</dd>"
+  ],
+  [
+   "<dd>Add it to the inventory, tell the chief technician, and treat it as overdue. It needs a full visit and a safety test before further use, as the medical director directs.</dd>",
+   "<dd>Idagdag ito sa inventory, sabihan ang chief technician, at ituring na overdue. Kailangan nito ng buong visit at safety test bago muling gamitin, ayon sa direksyon ng medical director.</dd>"
+  ],
+  [
+   "<dd>Equipment outside the inventory is equipment outside the program.</dd>",
+   "<dd>Ang equipment na wala sa inventory ay equipment na wala sa program.</dd>"
+  ],
+  [
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Spread maintenance through the year so it never competes with a full schedule.</li><li>Put the calibration due date on every test instrument.</li><li>Always record the as-found value before the as-left value.</li><li>Review the list of overdue items each month with the chief technician.</li></ul></div>",
+   "<div class=\"tc-keyp\"><span class=\"tc-lab\">Field notes</span><ul class=\"tc-tips\"><li>Ikalat ang maintenance sa buong taon para hindi ito kailanman makipag-agawan sa punong schedule.</li><li>Ilagay ang calibration due date sa bawat test instrument.</li><li>Laging itala ang as-found value bago ang as-left value.</li><li>I-review ang listahan ng overdue items bawat buwan kasama ang chief technician.</li></ul></div>"
+  ],
+  [
+   "<div class=\"section-tag\">Case review</div>",
+   "<div class=\"section-tag\">Pagbabalik-tanaw sa case</div>"
+  ],
+  [
+   "<h2>Back to the case: Inspection month</h2>",
+   "<h2>Balik sa case: Buwan ng inspeksyon</h2>"
+  ],
+  [
+   "<p><strong>How many visits were due, and the status of every machine.</strong> About twenty-six. Fourteen machines on a six-month interval need about twenty-six visits in eleven months. None were done, so every machine is overdue, some by five months. That is a reportable status, not a paperwork gap.</p>",
+   "<p><strong>Ilang visits ang due, at ang status ng bawat machine.</strong> Mga dalawampu't anim. Labing-apat na machines sa six-month interval ay nangangailangan ng mga dalawampu't anim na visits sa labing-isang buwan. Walang nagawa, kaya overdue ang bawat machine, ang ilan ay limang buwan na. Status itong dapat i-report, hindi kakulangan lang sa papeles.</p>"
+  ],
+  [
+   "<p><strong>The risks of fourteen visits in two weeks.</strong> Rushed work, skipped tests, several machines out at once with shifts cancelled, and no kits or calibrated instruments ready. Ms. Aquino&rsquo;s question is the right one. The plan also produces records that all carry the same fortnight&rsquo;s dates, which tells an inspector exactly what happened.</p>",
+   "<p><strong>Mga panganib ng labing-apat na visits sa dalawang linggo.</strong> Minadaling trabaho, nilaktawang tests, ilang machines na sabay-sabay hindi magagamit at makakansela ang shifts, at walang nakahandang kits o calibrated instruments. Tama ang tanong ni Ms. Aquino. Gagawa rin ang plano ng records na lahat ay may petsa sa parehong dalawang linggo, na nagsasabi sa inspector kung ano mismo ang nangyari.</p>"
+  ],
+  [
+   "<p><strong>What to report now, and the plan from now on.</strong> The honest course is to report the overdue status to the medical director now. Prioritize machines by time since the last visit and by any reported problems, do as many properly as can be done without compromising treatment, and record truthfully. From now on, keep a calendar with two or three visits a month, order kits a quarter ahead, review an overdue list monthly, and put maintenance on the agenda of the quality meeting.</p>",
+   "<p><strong>Ano ang ire-report ngayon, at ang plano mula ngayon.</strong> Ang tapat na hakbang ay i-report ngayon ang overdue status sa medical director. Unahin ang machines ayon sa tagal mula sa huling visit at sa anumang nai-report na problems, gawin nang maayos ang pinakamaraming kaya nang hindi nakokompromiso ang treatment, at magtala nang tapat. Mula ngayon, magpanatili ng calendar na may dalawa o tatlong visits bawat buwan, umorder ng kits isang quarter nang maaga, i-review ang overdue list buwan-buwan, at isama ang maintenance sa agenda ng quality meeting.</p>"
+  ]
+ ]
+}
