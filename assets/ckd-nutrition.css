@@ -151,7 +151,7 @@ html[data-theme="dark"] .cnc-pill.done .cnc-n{color:#0b1a12}
 .cnc-sumlist li.done{border-color:var(--cn-ok)}.cnc-sumlist li.db,.cnc-sumlist li.part{border-color:var(--cn-warn)}.cnc-sumlist li.off{opacity:.6}
 .cnc-sumlist em{grid-column:2;font-style:normal;font-weight:600}
 @media (max-width:520px){.cnc-sumlist li{grid-template-columns:1fr}.cnc-sumlist em{grid-column:1}}
-@media print{.cnc-top,.cnc-next,.cnb-ask,#cnb-form,#cnc-barcode .cn-row,#cnc-ing .cn-row,.cn-drop,[aria-label="Samples"]{display:none!important}.cnc-check[hidden]{display:none!important}}
+@media print{.cnc-top,.cnc-next,.cnb-ask,#cnb-form,#cnb-find,#cnb-res,#cnc-barcode .cn-row,#cnc-ing .cn-row,.cn-drop,[aria-label="Samples"]{display:none!important}.cnc-check[hidden]{display:none!important}}
 /* camera sheet (assets/ckd-label-cam.js) */
 html.lc-open,html.lc-open body{overflow:hidden}
 .lc-sheet{position:fixed;inset:0;z-index:2147483000;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -179,3 +179,25 @@ html.lc-open,html.lc-open body{overflow:hidden}
 .lc-snap span{display:block;width:62px;height:62px;margin:auto;border-radius:50%;border:3px solid #000}
 .lc-snap[hidden]{visibility:hidden;display:block}
 .lc-review{grid-template-columns:1fr 1fr}.lc-use{background:#3E7B35!important}
+
+/* Barcode Check: search by name */
+.cnb-find{margin-top:14px;padding-top:12px;border-top:1px dashed var(--cn-bd)}
+.cnb-find input[type=search]{flex:1 1 200px;font:500 16px/1.2 Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid var(--cn-bd);border-radius:10px;background:transparent;color:inherit;min-height:44px}
+.cnb-ph{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:14.5px;min-height:36px;cursor:pointer}.cnb-ph input{width:18px;height:18px}
+ul.cnb-res{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px}
+.cnb-res li{display:flex;gap:6px;align-items:stretch;border:1px solid var(--cn-bd);border-radius:12px;overflow:hidden}
+.cnb-pick{flex:1;text-align:left;background:transparent;border:0;color:inherit;padding:10px 12px;cursor:pointer;font:inherit;min-height:48px}
+.cnb-pick b{display:block;font-size:15px;line-height:1.3}.cnb-pick span{display:block;font-size:13px;opacity:.75;margin-top:2px}
+.cnb-pick:hover,.cnb-pick:focus-visible{background:rgba(62,123,53,.08)}.cnb-pick.on{background:rgba(62,123,53,.14);box-shadow:inset 4px 0 0 var(--cn-ok)}
+.cnb-pick .cnb-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;opacity:1}
+.cnb-tags i{font-style:normal;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--cn-bd)}
+.cnb-tags i.y{border-color:var(--cn-ok);color:var(--cn-ok)}.cnb-tags i.y::before{content:"✓ "}.cnb-tags i.n{opacity:.55;text-decoration:line-through}
+.cnb-open{display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:600;white-space:nowrap;border-left:1px solid var(--cn-bd);text-decoration:none;color:var(--cn-ok)}
+/* Barcode Check: general food scores (Open Food Facts), kept apart from the kidney verdict */
+.cnb-gen{margin-top:12px;padding-top:10px;border-top:1px dashed var(--cn-bd)}.cnb-gen h4 small{font-weight:500;opacity:.7;margin-left:6px;font-size:12.5px}
+.cnb-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:6px}
+.cnb-sc{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;border:1px solid var(--cn-bd);border-radius:12px;padding:8px 10px}
+.cnb-sc .cnb-gr{grid-row:span 2;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font:800 20px/1 Inter,system-ui,sans-serif;color:#fff;background:#777}
+.cnb-sc b{font-size:14px;white-space:nowrap}.cnb-sc small{font-size:12px;opacity:.75;line-height:1.3}
+.ns-a .cnb-gr,.gs-ap .cnb-gr,.gs-a .cnb-gr,.nova-1 .cnb-gr{background:#1e8f4e}.ns-b .cnb-gr,.gs-b .cnb-gr,.nova-2 .cnb-gr{background:#7ab535}
+.ns-c .cnb-gr,.gs-c .cnb-gr{background:#e0b100;color:#222}.ns-d .cnb-gr,.gs-d .cnb-gr,.nova-3 .cnb-gr{background:#e07a12}.ns-e .cnb-gr,.gs-e .cnb-gr,.gs-f .cnb-gr,.nova-4 .cnb-gr{background:#c8372d}
