@@ -787,7 +787,9 @@
       box.innerHTML = '<p class="cn-sub" style="margin:6px 0 4px">' + r.hits.length + (r.n > r.hits.length ? ' of ' + r.n : '') + ' products. Pick the one that matches your pack' + (anyInfo ? ' (entries with more kidney data are listed first)' : '') + '.</p>' +
         '<ul class="cnb-res">' + r.hits.map(function (h) {
           var tags = h.info ? '<span class="cnb-tags">' + [['ing', 'ingredients'], ['na', 'sodium'], ['k', 'potassium'], ['p', 'phosphorus']].map(function (t) { return '<i class="' + (h.info[t[0]] ? 'y' : 'n') + '">' + t[1] + '</i>'; }).join('') + '</span>' : '';
-          return '<li>' + (h.img ? '<img class="cnb-thumb" src="' + esc(h.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<button type="button" class="cnb-pick" data-code="' + esc(h.code) + '"><b>' + esc(h.name || 'Unnamed product') + '</b><span>' + esc([h.brand, h.qty, h.code].filter(Boolean).join(' · ')) + '</span>' + tags + '</button>' +
+          // the pack photo sits inside the pick button, so tapping the photo loads the product like the rest of the tile
+          return '<li><button type="button" class="cnb-pick" aria-pressed="false" data-code="' + esc(h.code) + '">' + (h.img ? '<img class="cnb-thumb" src="' + esc(h.img) + '" alt="" loading="lazy" draggable="false" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+            '<span class="cnb-txt"><b>' + esc(h.name || 'Unnamed product') + '</b><span class="cnb-meta">' + esc([h.brand, h.qty, h.code].filter(Boolean).join(' · ')) + '</span>' + tags + '</span></button>' +
             '<a class="cnb-open" href="' + OFF + '/product/' + esc(h.code) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(h.name || h.code) + ' on Open Food Facts">Open page ↗</a></li>';
         }).join('') + '</ul><p class="cnb-attrib">Search results © Open Food Facts contributors, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>.' + (r.hits.some(function (h) { return h.img; }) ? ' ' + PHOTO_CREDIT : '') + '</p>';
       box.querySelectorAll('.cnb-pick').forEach(function (bt) {

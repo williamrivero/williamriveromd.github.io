@@ -186,13 +186,14 @@ html.lc-open,html.lc-open body{overflow:hidden}
 .cnb-ph{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:14.5px;min-height:36px;cursor:pointer}.cnb-ph input{width:18px;height:18px}
 ul.cnb-res{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px}
 .cnb-res li{display:flex;gap:6px;align-items:stretch;border:1px solid var(--cn-bd);border-radius:12px;overflow:hidden}
-.cnb-pick{flex:1;text-align:left;background:transparent;border:0;color:inherit;padding:10px 12px;cursor:pointer;font:inherit;min-height:48px}
-.cnb-pick b{display:block;font-size:15px;line-height:1.3}.cnb-pick span{display:block;font-size:13px;opacity:.75;margin-top:2px}
-.cnb-pick:hover,.cnb-pick:focus-visible{background:rgba(62,123,53,.08)}.cnb-pick.on{background:rgba(62,123,53,.14);box-shadow:inset 4px 0 0 var(--cn-ok)}
+.cnb-pick{flex:1;display:flex;align-items:center;gap:10px;min-width:0;text-align:left;background:transparent;border:0;color:inherit;padding:8px 12px 8px 8px;cursor:pointer;font:inherit;min-height:48px;-webkit-tap-highlight-color:rgba(62,123,53,.18);touch-action:manipulation}
+.cnb-txt{flex:1;min-width:0;padding-left:4px}
+.cnb-pick b{display:block;font-size:15px;line-height:1.3}.cnb-pick .cnb-meta{display:block;font-size:13px;opacity:.75;margin-top:2px}
+.cnb-pick:hover,.cnb-pick:focus-visible,.cnb-pick:active{background:rgba(62,123,53,.08)}.cnb-pick:focus-visible{outline:3px solid var(--cn-ok);outline-offset:-3px}.cnb-pick:hover .cnb-thumb{box-shadow:0 0 0 2px var(--cn-ok)}.cnb-pick.on{background:rgba(62,123,53,.14);box-shadow:inset 4px 0 0 var(--cn-ok)}
 .cnb-pick .cnb-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;opacity:1}
 .cnb-tags i{font-style:normal;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--cn-bd)}
 .cnb-tags i.y{border-color:var(--cn-ok);color:var(--cn-ok)}.cnb-tags i.y::before{content:"✓ "}.cnb-tags i.n{opacity:.55;text-decoration:line-through}
-.cnb-open{display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:600;white-space:nowrap;border-left:1px solid var(--cn-bd);text-decoration:none;color:var(--cn-ok)}
+.cnb-open{display:flex;align-items:center;min-height:44px;min-width:44px;padding:0 12px;font-size:13px;font-weight:600;white-space:nowrap;border-left:1px solid var(--cn-bd);text-decoration:none;color:var(--cn-ok)}
 /* Barcode Check: general food scores (Open Food Facts), kept apart from the kidney verdict */
 .cnb-gen{margin-top:12px;padding-top:10px;border-top:1px dashed var(--cn-bd)}.cnb-gen h4 small{font-weight:500;opacity:.7;margin-left:6px;font-size:12.5px}
 .cnb-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:6px}
@@ -202,7 +203,7 @@ ul.cnb-res{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px}
 .ns-a .cnb-gr,.gs-ap .cnb-gr,.gs-a .cnb-gr,.nova-1 .cnb-gr{background:#1e8f4e}.ns-b .cnb-gr,.gs-b .cnb-gr,.nova-2 .cnb-gr{background:#7ab535}
 .ns-c .cnb-gr,.gs-c .cnb-gr{background:#e0b100;color:#222}.ns-d .cnb-gr,.gs-d .cnb-gr,.nova-3 .cnb-gr{background:#e07a12}.ns-e .cnb-gr,.gs-e .cnb-gr,.gs-f .cnb-gr,.nova-4 .cnb-gr{background:#c8372d}
 /* Open Food Facts pack photos (CC BY-SA) */
-.cnb-thumb{width:64px;height:64px;object-fit:contain;background:#fff;align-self:center;margin-left:8px;border-radius:8px;flex:none}
+.cnb-thumb{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px;flex:none;pointer-events:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .cnb-photo{float:right;margin:0 0 8px 12px}.cnb-photo img{display:block;width:96px;height:96px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--cn-bd)}
 .cnb-prod::after{content:"";display:block;clear:both}
 @media print{.cnb-photo{display:none}}
