@@ -167,9 +167,9 @@ function ending(lt, T) {
 
 var scenes = [
   opening,
-  P('SET UP ONCE', ['Whose targets?'], 'The patient’s stage, dry weight and latest labs set a budget for one meal.',
-    [['Hemodialysis', 'the stage'], ['Dry weight 58 kg', 'dry weight'], ['Potassium 5.6 · Phosphorus 6.1', 'potassium and'], ['Budget per meal', 'a budget', 'info']],
-    [['prof', null, { cues: [['stage', 'the stage', 'notap'], ['wt', 'dry weight', 'notap'], ['k', 'potassium and', 'notap'], ['budget', 'a budget', 'lens']] }]]),
+  P('SET UP ONCE', ['Whose targets?'], 'The patient’s stage, dry weight and latest labs set their own targets for one meal.',
+    [['Hemodialysis', 'the stage'], ['Dry weight 58 kg', 'dry weight'], ['Potassium 5.6 · Phosphorus 6.1', 'potassium and'], ['Targets for one meal', 'own targets', 'info']],
+    [['prof', null, { cues: [['stage', 'the stage', 'notap'], ['wt', 'dry weight', 'notap'], ['k', 'potassium and', 'notap'], ['budget', 'own targets', 'lens']] }]]),
   P('HOW IT WORKS', ['Three checks,', 'any order'], 'Your targets now fit on one line: Judging for.',
     [['1  Barcode', 'Barcode,'], ['2  Ingredients', 'Ingredients,'], ['3  Nutrition Facts', 'Nutrition Facts.'], ['Skip what you don’t need', 'skip what', 'info']],
     [['checks', null, { cues: [['prof', 'Then run', 'notap'], ['bc', 'Barcode,', 'notap'], ['ing', 'Ingredients,', 'notap'], ['nf', 'Nutrition Facts.', 'notap']] }]], 360),
@@ -179,8 +179,8 @@ var scenes = [
   P('THE ANSWER', ['Answer first'], 'A sample product: real database values under a made-up name.',
     [['One verdict for this patient', 'one verdict', 'bad'], ['Then why, in three groups', 'the reasons', 'info']],
     [['answer', null, { cues: [['verdict', 'one verdict', 'lens'], ['kid', 'three short', 'notap'], ['ing', 'groups', 'notap']] }]]),
-  P('WHY · KIDNEY NUMBERS', ['Against the', 'meal budget'], null,
-    [['Sodium: 185% of budget', 'sodium is', 'bad'], ['Potassium: not on label', 'not listed', 'info'], ['Phosphorus: not on label', 'so they stay', 'info'], ['Unknown is never zero', 'never zero', 'warn']],
+  P('WHY · KIDNEY NUMBERS', ['Against the', 'patient’s targets'], null,
+    [['Sodium: 185% of the target', 'sodium is', 'bad'], ['Potassium: not on label', 'not listed', 'info'], ['Phosphorus: not on label', 'so they stay', 'info'], ['Unknown is never zero', 'never zero', 'warn']],
     [['answer', null, { from: 400, cues: [['na', 'sodium is', 'lens'], ['k', 'not listed', 'notap'], ['unk', 'never zero', 'notap']] }]], 330),
   P('WHY · INGREDIENTS', ['Additives,', 'for this patient'], 'Judged for hemodialysis.',
     [['Phosphate additives: Avoid', 'phosphate additives', 'bad'], ['Salt: Limit', 'marked avoid', 'warn'], ['Details for each one', 'Tap Details', 'info']],

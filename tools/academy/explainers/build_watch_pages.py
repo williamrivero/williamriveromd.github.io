@@ -94,7 +94,7 @@ VIDEOS = [
      "desc": "A walkthrough of Cibus, the Food Label Scanner on your phone: set whose targets, then three checks one at a "
              "time. The Barcode Check reads the barcode on the phone and, if you allow it, looks the product up in the Cibus "
              "database or Open Food Facts; the Ingredients Check flags phosphate, potassium and sodium additives and cancer "
-             "classifications; the Nutrition Facts Check judges one serving against the meal budget, with unknown never "
+             "classifications; the Nutrition Facts Check judges one serving against the patient's own targets for one meal, with unknown never "
              "counted as zero. Save, share, and install it to work with no signal. Free.",
      "tool": "/guides/ckd-label-scanner", "tool_label": "Open Cibus", "script": "cibus"},
     {"name": "nutrition-tools", "video": "/videos/tools/nutrition-tools-explainer.mp4",
@@ -621,7 +621,7 @@ def share_desc(v: dict, dur: str) -> str:
 CAPTION = {"renal-arcade": "Need a little break? The Renal Arcade has 13 free kidney-themed games for patients, families, the dialysis team, "
                            "students and doctors. No download. Play a little. Learn a little. Watch the 1-minute teaser:",
            "cibus": "Is this food safe for the kidneys? Cibus reads a food label on your phone: the barcode, the ingredients and the "
-                    "Nutrition Facts, judged against one patient's meal budget. Free, and it works with no signal. Watch the 2-minute explainer:"}
+                    "Nutrition Facts, judged against the patient's own targets for one meal. Free, and it works with no signal. Watch the 2-minute explainer:"}
 
 
 def share_text(v: dict, dur: str) -> str:
