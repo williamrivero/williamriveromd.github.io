@@ -597,6 +597,11 @@
     t = t.split('\n').map(function (l) {
       return /\b(fat|carbo\w*|protein|sugars?|fib(?:er|re))\b/i.test(l) && !/calor|energy|kcal/i.test(l) ? l.replace(/\b(\d{1,2})9\b(?!\s*(?:m?g|%))/g, '$1 g') : l;
     }).join('\n');
+    // keep ingredient-list numbers (E/INS codes such as "nitrite (250)") out of the nutrient values:
+    // blank the list's lines unless a line also carries a unit, as in a panel read side by side with it
+    t = t.replace(/((?:ingredients?|mga\s+sangkap|sangkap)\s*[:;.]\s*)([\s\S]{3,1500}?)(?=\n\s*\n|contains\b(?!\s*(?:\d|less|not more|one or more))|allergen|nutrition\s*(?:facts|information)|manufactured|distributed|best\s*before|$)/gi, function (m, head, body) {
+      return head + body.split('\n').map(function (l) { return /\d\s*(?:m?g|kcal|kj|%)\b/i.test(l) ? l : ''; }).join('\n');
+    });
     var res = { serving: null, servingG: null, servingsPerPack: null, per100: false, basis: 'serving',
       kcal: null, protein: null, fat: null, carb: null, sugar: null, sodium: null, potassium: null, phosphorus: null, notes: [] };
     var lower = t.toLowerCase();

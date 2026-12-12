@@ -213,5 +213,8 @@ ok(/not recognized/.test(N.targets({ stage: 'zz', weight: 60 }).notes.join()), '
 ok(N.parseLabel('Na 200mg').sodium === 200, 'label: Na');
 ['1 cup ginisang monggo', '1 bowl sinigang na baboy', '2 pcs turon', '1 cup laing', '1 cup champorado'].forEach(function (l) { const r = N.parseLine(l, F); ok(!r.food && r.flags.indexOf('dish') >= 0, 'cooked dish asks for ingredients: ' + l); });
 ok(N.parseLine('1 pack sinigang mix', F).food.id === 'sinigang_mix' && N.parseLine('1 cup monggo', F).food.id === 'monggo_dry', 'ingredient names still match');
+ok(N.parseLabel('Sangkap / INGREDIENTS: Pork, water, salt, sugar, sodium nitrite (250), spices.\n\nAllergen: soy').sugar === null, 'label: INS code in ingredient list is not a nutrient value');
+{ const a = N.parseLabel('INGREDIENTS: sugar, salt\nNutrition Facts\nSugars 3 g\nSodium 200 mg'); ok(a.sugar === 3 && a.sodium === 200 && a.ingredients === 'sugar, salt', 'label: panel after ingredients still read'); }
+{ const a = N.parseLabel('INGREDIENTS: wheat flour, sugar   Total Fat 10 g\nsalt, MSG (621)   Sodium 900 mg\n\nContains: wheat'); ok(a.sodium === 900 && a.fat === 10, 'label: side-by-side panel lines with units are kept'); }
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

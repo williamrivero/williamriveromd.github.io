@@ -152,6 +152,25 @@
         });
       }
       return next(0).then(function (b) {
+        return Promise.resolve(panelPass(b)).then(function (res) { return ingPass(b, res); });
+      });
+      // Ingredient list in its own column: a page read in rows mixes it with the panel beside it,
+      // so crop from the "Ingredients" word down (beside the panel, never across it) and read that alone.
+      function ingPass(b, res) {
+        var ib = b && ingBox(b.words, b.img);
+        if (!ib || !res) return res;
+        status('Reading the ingredient list…', 0.95);
+        var src = cv.full === cv ? b.img : (b.img.deg ? rotate(cv.full, b.img.deg) : cv.full), s = src.width / b.img.width;
+        var crop = cropCanvas(src, { x: ib.x * s, y: ib.y * s, w: ib.w * s, h: ib.h * s }, 2400);
+        return w.recognize(crop).then(function (r) {
+          var t = r.data.text || '', ing = N.parseLabel(t).ingredients;
+          if (!ing) return res;
+          res.ingText = ing;
+          res.text = (res.text || '') + '\n\n' + t;
+          return res;
+        });
+      }
+      function panelPass(b) {
         // Second look: crop to the nutrition panel (found from its own words), enlarge, and read it twice.
         // Curved cans and busy backgrounds read far better this way; values are then chosen by agreement.
         var box = panelBox(b && b.words, b && b.img);
@@ -170,7 +189,7 @@
             });
           });
         });
-      });
+      }
     }).then(function (best) {
       if (cv.full) cv.full.width = cv.full.height = 0;
       cv.width = cv.height = 0;
@@ -181,7 +200,9 @@
       var msg = ingOnly ? 'Read the ingredient list. No Nutrition Facts values were found in this picture: photograph the panel too, or type the values.'
         : best && best.n < 3 ? 'The photo was hard to read. Check every value below against the pack, or retake the photo flat, close and in good light.'
         : (readMsg || 'Read from a photo: check each value against the pack before relying on it.');
-      if (best && best.merged) fillParsed(best.merged, msg); else fillFrom($('cnl-text').value, msg);
+      if (best && best.merged) { if (best.ingText) best.merged.ingredients = best.ingText; fillParsed(best.merged, msg); }
+      else if (best && best.ingText) { var pp = N.parseLabel(best.text); pp.ingredients = best.ingText; fillParsed(pp, msg); }
+      else fillFrom($('cnl-text').value, msg);
     }).catch(function (e) { status(''); showMsg(e.message || String(e), 'warn'); });
   }
 
@@ -213,6 +234,27 @@
     if (box.h < box.w * 2) box.h = Math.min(img.height - box.y, box.w * 2.2);
     if (box.w < 40 || box.h < 40 || box.w * box.h > img.width * img.height * 0.85) return null; // already the whole photo
     return box;
+  }
+  // Box for the ingredient list: from its header word down; beside a panel it stops at the panel's edge.
+  // words that only a nutrition panel uses (sodium, potassium, protein also turn up in ingredient lists)
+  var PANEL_ONLY = /^(nutrition|facts|information|serving|servings|calories|carbohydrates?|cholesterol|saturated|daily|amount|energy)$/i;
+  function ingBox(words, img) {
+    if (!words || !img) return null;
+    var h = words.filter(function (x) { return x.confidence > 40 && /^(ingredients?|sangkap)$/i.test(String(x.text).replace(/[^A-Za-z]/g, '')); })[0];
+    if (!h) return null;
+    var hb = h.bbox, lh = Math.max(12, hb.y1 - hb.y0), x0 = 0, x1 = img.width, y1 = img.height;
+    // Nutrition-panel words beside the list (left, right) or below it bound the crop.
+    var pw = words.filter(function (x) { return x.confidence > 45 && PANEL_ONLY.test(String(x.text).replace(/[^A-Za-z]/g, '')) && x.bbox.y1 > hb.y0 - lh * 4; });
+    var left = pw.filter(function (x) { return x.bbox.x1 < hb.x0; }), right = pw.filter(function (x) { return x.bbox.x0 > hb.x1; });
+    if (left.length >= 2) x0 = Math.max(0, hb.x0 - lh);
+    if (right.length >= 2) x1 = Math.min.apply(null, right.map(function (x) { return x.bbox.x0; })) - lh;
+    if (left.length < 2 && right.length < 2) {
+      var below = pw.filter(function (x) { return x.bbox.y0 > hb.y1 + lh * 2; });
+      if (below.length >= 2) y1 = Math.min.apply(null, below.map(function (x) { return x.bbox.y0; })) - lh;
+    }
+    var box = { x: x0, y: Math.max(0, hb.y0 - lh), w: x1 - x0 };
+    box.h = y1 - box.y;
+    return box.w > 40 && box.h > 20 ? box : null;
   }
   function cropCanvas(img, b, long) {
     var k = Math.min(3, long / Math.max(b.w, b.h)), c = document.createElement('canvas');
