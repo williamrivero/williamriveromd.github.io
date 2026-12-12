@@ -52,21 +52,31 @@ def eligible(text: str) -> bool:
     return all(f'id="glb-{c}"' in text for c in ("en", "tl", "ceb", "kap"))
 
 
+# Academy modules with the English | Taglish switch (tools/academy/apply_taglish.py, RCM-TL-SWITCH markers) get the
+# float too (Dec 12 2026, Dr. Rivero), but their in-page switch stays visible: no lang-hdr-hide style there.
+def pair(text: str) -> bool:
+    return "<!-- RCM-TL-SWITCH -->" in text and 'id="glb-en"' in text and 'id="glb-tl"' in text
+
+
 def patch(text: str, tag: str) -> str:
     # Already current (one tag, one hide style, both exact): leave them where they are. Re-inserting them at the end of
     # <head>/<body> on every run made this script and patch_vignette_trim.py (which also appends to <head>) rewrite
     # ~200 guides back and forth within each run (Dec 5 2026 drift fix).
-    if (eligible(text) and [m.group(0).strip() for m in TAG_RE.finditer(text)] == [tag]
-            and [m.group(0).strip() for m in HIDE_RE.finditer(text)] == [HIDE]
-            and text.find(HIDE) < text.find("</head>")):
+    tags = [m.group(0).strip() for m in TAG_RE.finditer(text)]
+    hides = [m.group(0).strip() for m in HIDE_RE.finditer(text)]
+    if (eligible(text) and tags == [tag] and hides == [HIDE] and text.find(HIDE) < text.find("</head>")):
+        return text
+    if pair(text) and not eligible(text) and tags == [tag] and not hides:
         return text
     stripped = HIDE_RE.sub("", TAG_RE.sub("", text))
-    if not eligible(stripped):
+    if not (eligible(stripped) or pair(stripped)):
         return stripped
     i = stripped.rfind("</body>")
     if i < 0:
         return stripped
     out = stripped[:i] + tag + "\n" + stripped[i:]
+    if not eligible(stripped):
+        return out
     h = out.find("</head>")
     return out[:h] + HIDE + "\n" + out[h:] if h >= 0 else out
 
@@ -80,11 +90,12 @@ def main() -> None:
     write = not (a.check or a.dry_run)
     name = fingerprint(write)
     tag = f'<script src="../assets/{name}" defer></script>'
-    pages = [ROOT / "guides" / a.guide] if a.guide else sorted((ROOT / "guides").glob("*.html"))
+    pages = ([ROOT / "guides" / a.guide] if a.guide
+             else sorted((ROOT / "guides").glob("*.html")) + sorted((ROOT / "academy").glob("*.html")))
     changed = []
     for p in pages:
         t = p.read_text(encoding="utf-8")
-        if "lang-float" not in t and not eligible(t):
+        if "lang-float" not in t and not (eligible(t) or pair(t)):
             continue
         n = patch(t, tag)
         if n != t:

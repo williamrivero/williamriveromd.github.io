@@ -6,6 +6,9 @@
    It sits as the first item of the bottom-right .float-controls stack, directly above the theme button. It keeps no
    state of its own: a choice clicks the page's header chip (#glb-en … #glb-kap), so the page's setGuideLang, its saved
    language and the header chips stay the single source of truth; a MutationObserver mirrors the chips' "active" class.
+   Dec 12 2026, Dr. Rivero ("Still add floating widget for language. ENG, TAG on lower right of page"): pages with only
+   some of the chips (the 77 Academy modules with English | Taglish, #glb-en + #glb-tl) get the same button listing just
+   the languages the page has; a chip whose own text is "Taglish" is named Taglish in the menu.
    Edit this file, then run patch_lang_float.py (writes assets/lang-float.<hash>.js and repoints every page). */
 (function () {
   if (window.__rcmLangFloat) return;
@@ -15,7 +18,12 @@
   function chip(code) { return document.getElementById("glb-" + code); }
 
   function init() {
-    if (!chip("en") || !chip("kap") || document.querySelector(".rcm-lf")) return;
+    if (document.querySelector(".rcm-lf")) return;
+    LANGS = LANGS.filter(function (l) { return chip(l[0]); }).map(function (l) {
+      var own = (chip(l[0]).textContent || "").trim();
+      return /^taglish$/i.test(own) ? [l[0], l[1], "Taglish"] : l;
+    });
+    if (LANGS.length < 2 || LANGS[0][0] !== "en") return;
     var css = document.createElement("style");
     css.id = "rcm-lf-css";
     css.textContent =
