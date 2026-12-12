@@ -546,22 +546,25 @@
       "@media(max-width:640px){html body :is(.sch-tab,.pa-tab,.ca-tab,.at-tab,.dd-app-tab,.erd-tab){border-radius:12px!important}}",
       ".rcm-fw-theme{right:max(8px,env(safe-area-inset-right,0px))!important;bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 8px))!important}",
       "@media screen and (max-width:640px){",
-      "html{--rc-dock-h:56px;--rc-dock-offset:var(--rc-dock-pill-h,0px);--rc-dock-size:clamp(38px,10.5vw,44px)}",
+      "html{--rc-dock-h:56px;--rc-dock-offset:var(--rc-dock-pill-h,0px);--rc-dock-size:clamp(38px,10.5vw,44px);--rc-dock-sa:env(safe-area-inset-bottom,0px)}",
+      // a bottom bar under the dock (phone tab bar, calculator pill/result bar) already covers the iPhone home-indicator area,
+      // so the dock must not add it a second time (Dec 12 2026: a 34 px empty band under the dock buttons on iPhones)
+      "html.rcm-dock-lifted{--rc-dock-sa:0px}html.rcm-dock-lifted.rcm-tb-on .rcm-tb{box-shadow:none}",
       "html:has(body.rcm-tts-on){--rc-dock-offset:calc(var(--rcm-tts-h,86px) + var(--rc-dock-pill-h,0px))}",
-      "html:has(.rcm-dock-item) body{padding-bottom:calc(var(--rc-dock-h) + var(--rc-dock-offset) + 16px + env(safe-area-inset-bottom,0px))!important}",
-      "html body .rcm-dock{display:block;position:fixed;z-index:9989;left:0;right:0;bottom:var(--rc-dock-offset);height:calc(var(--rc-dock-h) + env(safe-area-inset-bottom,0px));background:var(--white,#fff);border-top:1px solid var(--border,#d8dee8);transition:transform .25s,opacity .25s;pointer-events:none}",
+      "html:has(.rcm-dock-item) body{padding-bottom:calc(var(--rc-dock-h) + var(--rc-dock-offset) + 16px + var(--rc-dock-sa))!important}",
+      "html body .rcm-dock{display:block;position:fixed;z-index:9989;left:0;right:0;bottom:var(--rc-dock-offset);height:calc(var(--rc-dock-h) + var(--rc-dock-sa));background:var(--white,#fff);border-top:1px solid var(--border,#d8dee8);transition:transform .25s,opacity .25s;pointer-events:none}",
       "html[data-theme~=dark] body .rcm-dock{background:#141c2a;border-color:#2a3548}",
       "html[data-shade=dim] body .rcm-dock{background:#141c2a!important;border-color:#2a3548!important}",
       "html[data-shade=epaper] body .rcm-dock{background:#fff;border-color:#000;box-shadow:none}",
-      "html body :is(#rcm-dock-control,.rcm-fw).rcm-dock-item{position:fixed!important;top:auto!important;bottom:calc(var(--rc-dock-offset) + 8px + env(safe-area-inset-bottom,0px))!important;margin:0!important;translate:none!important;transform:none!important;z-index:9990!important}",
+      "html body :is(#rcm-dock-control,.rcm-fw).rcm-dock-item{position:fixed!important;top:auto!important;bottom:calc(var(--rc-dock-offset) + 8px + var(--rc-dock-sa))!important;margin:0!important;translate:none!important;transform:none!important;z-index:9990!important}",
       "html body .rcm-dock-item:not(.float-controls):not(.float-controls-left):not(.ckd-widget),html body :is(.float-controls,.float-controls-left).rcm-dock-item .float-btn,html body .rcm-dock-item .ckd-widget-toggle{width:var(--rc-dock-size)!important;height:var(--rc-dock-size)!important;min-width:0!important;padding:0!important;box-sizing:border-box!important}",
       "html body :is(.float-controls,.float-controls-left).rcm-dock-item{display:flex;flex-direction:row!important;gap:8px!important;width:auto!important;height:var(--rc-dock-size)!important}",
       "html body .rcm-dock-item .sc-fab-text{display:none!important}html body .rcm-dock-item .rcm-lf,html body .rcm-dock-item .rcm-lf-main{width:var(--rc-dock-size)!important;height:var(--rc-dock-size)!important}html body .rcm-dock-item svg{width:20px!important;height:20px!important}",
       "html body .rcm-dock-item :is(.float-tooltip,.rcn-tip,.rcf-tip){top:auto!important;bottom:calc(100% + 8px)!important;left:0!important;right:auto!important;transform:none!important;max-width:calc(100vw - 40px);white-space:normal}",
       "html body .rcm-dock-right :is(.float-tooltip,.rcn-tip,.rcf-tip){left:auto!important;right:0!important}",
-      "html body :is(.rcn-drawer,#rc-theme-toast){bottom:calc(var(--rc-dock-offset) + var(--rc-dock-h) + 8px + env(safe-area-inset-bottom,0px))!important}",
+      "html body :is(.rcn-drawer,#rc-theme-toast){bottom:calc(var(--rc-dock-offset) + var(--rc-dock-h) + 8px + var(--rc-dock-sa))!important}",
       "html body .rcm-tts-bar{bottom:env(safe-area-inset-bottom,0px)!important}",
-      "html.rcm-fw-hide body:not(.rcm-tts-on) :is(#rcm-dock-control,.rcm-dock,.rcm-dock-item),html body.rcm-tts-playing :is(#rcm-dock-control,.rcm-dock,.rcm-dock-item){transform:translateY(calc(var(--rc-dock-h) + var(--rc-dock-offset) + env(safe-area-inset-bottom,0px)))!important;opacity:0!important;pointer-events:none!important}",
+      "html.rcm-fw-hide body:not(.rcm-tts-on) :is(#rcm-dock-control,.rcm-dock,.rcm-dock-item),html body.rcm-tts-playing :is(#rcm-dock-control,.rcm-dock,.rcm-dock-item){transform:translateY(calc(var(--rc-dock-h) + var(--rc-dock-offset) + var(--rc-dock-sa)))!important;opacity:0!important;pointer-events:none!important}",
       "}",
       "@media screen and (max-width:640px){html body :is(.sch-tab,.pa-tab,.ca-tab,.dd-app-tab).rcm-dock-item img{width:24px!important;height:24px!important}html body :is(.sch-tab,.pa-tab,.ca-tab,.dd-app-tab).rcm-dock-item span{display:none!important}}",
       ".rcm-dock{display:none}.rcm-dock[hidden]{display:none!important}.rcm-fw-duplicate{display:none!important}",
@@ -696,7 +699,7 @@
         [left,right].forEach(function(group,side){
           var x=0;
           group.forEach(function(e,gi){
-            e.style.setProperty('bottom','calc(var(--rc-dock-offset) + 8px + env(safe-area-inset-bottom,0px))','important');
+            e.style.setProperty('bottom','calc(var(--rc-dock-offset) + 8px + var(--rc-dock-sa))','important');
             e.style.setProperty(side?'right':'left','calc(var(--rc-edge) + '+x+'px)','important');
             e.style.setProperty(side?'left':'right','auto','important');
             x+=dockW[side][gi]+8;owned.push(e);
@@ -712,9 +715,10 @@
         });
         if(lift)H.style.setProperty('--rc-dock-pill-h',lift+'px');
         else H.style.removeProperty('--rc-dock-pill-h');
+        if(H.classList.contains('rcm-dock-lifted')!==!!lift)H.classList.toggle('rcm-dock-lifted',!!lift);
       } else {
         if(dockBar)dockBar.hidden=true;
-        H.style.removeProperty('--rc-dock-pill-h');
+        H.style.removeProperty('--rc-dock-pill-h');H.classList.remove('rcm-dock-lifted');
         // Print/view controls are the base; bookmarks and Focus follow with 12px gaps.
         left.sort(function(a,b){function rank(e){return e.matches('.print-btn,.float-controls,.float-controls-left')?0:e.matches('.dl-fab')?1:e.matches('.rcn-fab')?2:3;}return rank(a)-rank(b);});
         [left,right].forEach(function(group,side){var y=24,hs=group.map(function(e){return e.offsetHeight;});group.forEach(function(e,gi){e.dataset.rcmPositioned='1';e.style.setProperty(side?'right':'left','8px','important');e.style.setProperty(side?'left':'right','auto','important');e.style.setProperty('bottom',y+'px','important');y+=hs[gi]+12;owned.push(e);});});
