@@ -216,5 +216,8 @@ ok(N.parseLine('1 pack sinigang mix', F).food.id === 'sinigang_mix' && N.parseLi
 ok(N.parseLabel('Sangkap / INGREDIENTS: Pork, water, salt, sugar, sodium nitrite (250), spices.\n\nAllergen: soy').sugar === null, 'label: INS code in ingredient list is not a nutrient value');
 { const a = N.parseLabel('INGREDIENTS: sugar, salt\nNutrition Facts\nSugars 3 g\nSodium 200 mg'); ok(a.sugar === 3 && a.sodium === 200 && a.ingredients === 'sugar, salt', 'label: panel after ingredients still read'); }
 { const a = N.parseLabel('INGREDIENTS: wheat flour, sugar   Total Fat 10 g\nsalt, MSG (621)   Sodium 900 mg\n\nContains: wheat'); ok(a.sodium === 900 && a.fat === 10, 'label: side-by-side panel lines with units are kept'); }
+ok(N.parseLabel('Protein 7g\n\nINGREDIENTS\n\nPork, Water,\nSalt, Sodium Phosphates').ingredients === 'Pork, Water, Salt, Sodium Phosphates', 'label: header on its own line (white-on-dark panels)');
+ok(N.parseLabel('INGREDIENTS: NOODLES: WHEAT, SALT.\n\nSEASONING: SUGAR, MSG.\n\nCONTAINS: WHEAT').ingredients === 'NOODLES: WHEAT, SALT. SEASONING: SUGAR, MSG.', 'label: list continues past a blank line into SEASONING:');
+ok(N.parseLabel('No artificial ingredients\nSodium 200 mg').ingredients === null, 'label: the word ingredients in prose is not a header');
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

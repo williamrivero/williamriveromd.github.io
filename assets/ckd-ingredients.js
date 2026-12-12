@@ -303,7 +303,7 @@
   }
   // The ingredient list part of a label text (after "Ingredients:" / "Sangkap:"), else the whole text.
   function listPart(t) {
-    var m = /(?:^|[^a-z])(?:ingredients?|mga sangkap|sangkap)\s*[:;.]\s*/i.exec(t);
+    var m = /(?:^|[^a-z])(?:ingredients?|mga sangkap|sangkap)\s*[:;.]\s*/i.exec(t) || /(?:^|\n)[ \t]*(?:ingredients?|mga sangkap|sangkap)[ \t]*\n\s*/i.exec(t);
     var s = m ? t.slice(m.index + m[0].length) : t;
     var stop = /(?:^|\s)(?:allergens?(?: information)?\s*:|nutrition (?:facts|information)|manufactured (?:by|for)|distributed by|best before|expiry|store in)/i.exec(s);
     return { text: stop ? s.slice(0, stop.index) : s, found: !!m };

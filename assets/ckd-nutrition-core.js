@@ -599,7 +599,7 @@
     }).join('\n');
     // keep ingredient-list numbers (E/INS codes such as "nitrite (250)") out of the nutrient values:
     // blank the list's lines unless a line also carries a unit, as in a panel read side by side with it
-    t = t.replace(/((?:ingredients?|mga\s+sangkap|sangkap)\s*[:;.]\s*)([\s\S]{3,1500}?)(?=\n\s*\n|contains\b(?!\s*(?:\d|less|not more|one or more))|allergen|nutrition\s*(?:facts|information)|manufactured|distributed|best\s*before|$)/gi, function (m, head, body) {
+    t = t.replace(/((?:(?:ingredients?|mga\s+sangkap|sangkap)\s*[:;.]|(?:^|\n)[ \t]*(?:ingredients?|mga\s+sangkap|sangkap)[ \t]*(?=\n))\s*)([\s\S]{3,1500}?)(?=\n\s*\n(?![ \t]*(?!(?:contains|allergens?|nutrition|manufactured|distributed|store|net|best)\b)[A-Z][A-Za-z ]{2,24}:)|contains\b(?!\s*(?:\d|less|not more|one or more))|allergen|nutrition\s*(?:facts|information)|manufactured|distributed|best\s*before|$)/gi, function (m, head, body) {
       return head + body.split('\n').map(function (l) { return /\d\s*(?:m?g|kcal|kj|%)\b/i.test(l) ? l : ''; }).join('\n');
     });
     var res = { serving: null, servingG: null, servingsPerPack: null, per100: false, basis: 'serving',
@@ -692,7 +692,7 @@
       if (res.reference.child && res.reference.key === 'reni') res.notes.push('This label uses the children\'s reference (6–9 years); percentages were not converted');
     }
     // ingredient list
-    var ing = raw.match(/(?:ingredients?|mga\s+sangkap|sangkap)\s*[:;.]\s*([\s\S]{3,1500}?)(?:\n\s*\n|contains\b(?!\s*(?:\d|less|not more|one or more))|allergen|nutrition\s*(?:facts|information)|manufactured|distributed|best\s*before|$)/i);
+    var ing = raw.match(/(?:(?:ingredients?|mga\s+sangkap|sangkap)\s*[:;.]|(?:^|\n)[ \t]*(?:ingredients?|mga\s+sangkap|sangkap)[ \t]*(?=\n))\s*([\s\S]{3,1500}?)(?:\n\s*\n(?![ \t]*(?!(?:contains|allergens?|nutrition|manufactured|distributed|store|net|best)\b)[A-Z][A-Za-z ]{2,24}:)|contains\b(?!\s*(?:\d|less|not more|one or more))|allergen|nutrition\s*(?:facts|information)|manufactured|distributed|best\s*before|$)/i);
     res.ingredients = ing ? ing[1].replace(/\s+/g, ' ').replace(/\bsait\b/gi, 'salt').trim() : null;
     return res;
   }

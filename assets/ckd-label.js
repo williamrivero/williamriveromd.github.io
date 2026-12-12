@@ -60,19 +60,29 @@
     });
     return src.then(function (img) {
       var w = img.width, h = img.height, long = Math.max(w, h);
-      function draw(max, min) {
+      function draw(max, min, color) {
         var k = long > max ? max / long : (long < min ? min / long : 1);
         var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
         var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-        g.filter = 'grayscale(1) contrast(1.25)';
+        if (!color) g.filter = 'grayscale(1) contrast(1.25)';
         g.drawImage(img, 0, 0, c.width, c.height);
+        if (color) minChannel(c);
         return c;
       }
-      // a working copy for the first read, and a full-detail copy for the close-up of the panel
-      var c = draw(2400, 1600); c.full = long > 2400 ? draw(4200, 1600) : c;
+      // a working copy for the first read, and a full-detail copy for the close-up of the panel;
+      // plus a darkest-channel copy for text printed on colored packs (red on yellow, white on orange)
+      var c = draw(2400, 1600); c.full = long > 2400 ? draw(4200, 1600) : c; c.mc = draw(2400, 1600, true);
       if (img.close) img.close();
       return c;
     });
+  }
+  // Each pixel becomes its darkest color channel: a colored background turns light while dark text stays dark,
+  // and light text on a dark or colored panel turns dark-on-light once inverted (Tesseract handles that).
+  function minChannel(c) {
+    var g = c.getContext('2d'), id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+    for (var i = 0; i < d.length; i += 4) { var v = Math.min(d[i], d[i + 1], d[i + 2]); d[i] = d[i + 1] = d[i + 2] = v; }
+    g.putImageData(id, 0, 0);
+    return c;
   }
   function rotate(c, deg) {
     var r = document.createElement('canvas'), q = deg % 180 !== 0;
@@ -157,16 +167,58 @@
       // Ingredient list in its own column: a page read in rows mixes it with the panel beside it,
       // so crop from the "Ingredients" word down (beside the panel, never across it) and read that alone.
       function ingPass(b, res) {
-        var ib = b && ingBox(b.words, b.img);
-        if (!ib || !res) return res;
-        status('Reading the ingredient list…', 0.95);
+        if (!b || !res) return res;
+        var extra = [];
+        function cur() { return res.ingText || (res.merged ? res.merged.ingredients : N.parseLabel(res.text || '').ingredients) || ''; }
+        function take(t) {
+          var P = N.parseLabel(t || ''); extra.push(P);
+          if (P.ingredients && P.ingredients.length > (res.ingText || '').length && (!res.ingText || cur().length < 40)) res.ingText = P.ingredients;
+          if (P.ingredients) res.text = (res.text || '') + '\n\n' + t;
+        }
+        var tries = [], ib = ingBox(b.words, b.img);
         var src = cv.full === cv ? b.img : (b.img.deg ? rotate(cv.full, b.img.deg) : cv.full), s = src.width / b.img.width;
-        var crop = cropCanvas(src, { x: ib.x * s, y: ib.y * s, w: ib.w * s, h: ib.h * s }, 2400);
-        return w.recognize(crop).then(function (r) {
-          var t = r.data.text || '', ing = N.parseLabel(t).ingredients;
-          if (!ing) return res;
-          res.ingText = ing;
-          res.text = (res.text || '') + '\n\n' + t;
+        if (ib) tries.push({ img: function () { return cropCanvas(src, { x: ib.x * s, y: ib.y * s, w: ib.w * s, h: ib.h * s }, 2400); }, psm: '6', always: true });
+        // no usable list yet: read the whole label by its own layout (columns), then the darkest-channel copy
+        tries.push({ img: function () { return b.img; }, psm: '3' });
+        tries.push({ img: function () { return b.img.deg ? rotate(cv.mc, b.img.deg) : cv.mc; }, psm: '6' });
+        tries.push({ img: function () { return b.img.deg ? rotate(cv.mc, b.img.deg) : cv.mc; }, psm: '3' });
+        function step(i) {
+          if (i >= tries.length || (!tries[i].always && cur().length >= 40)) return Promise.resolve();
+          status('Reading the ingredient list…', 0.92 + i * 0.02);
+          return w.setParameters({ tessedit_pageseg_mode: tries[i].psm }).then(function () { return w.recognize(tries[i].img()); })
+            .then(function (r) { take(r.data.text); return step(i + 1); });
+        }
+        return step(0).then(function () { return w.setParameters({ tessedit_pageseg_mode: '6' }); }).then(function () {
+          // values the first passes missed: fill gaps only, never overrule a value already read
+          if (extra.length) {
+            var m = res.merged || N.parseLabel(res.text || '');
+            ['kcal', 'protein', 'fat', 'carb', 'sugar', 'sodium', 'potassium', 'phosphorus', 'servingG'].forEach(function (k) {
+              if (m[k] != null) return;
+              var got = extra.map(function (P) { return P[k]; }).filter(function (x) { return x != null; });
+              if (got.length >= 2 && got.every(function (x) { return x === got[0]; })) m[k] = got[0];
+            });
+            res.merged = m; res.n = found(m);
+          }
+          // Calories must roughly agree with fat, carbohydrate and protein (9-4-4). A misread such as "280" -> "2"
+          // is swapped for a reading from another pass that agrees, or left blank for the reader to type.
+          var mm = res.merged;
+          if (mm && mm.kcal != null && mm.fat != null && mm.carb != null && mm.protein != null) {
+            var est = 9 * mm.fat + 4 * mm.carb + 4 * mm.protein;
+            if (est > 20 && Math.abs(mm.kcal - est) > est * 0.5) {
+              var near = function (P) { return P.kcal != null && Math.abs(P.kcal - est) <= est * 0.25 ? P.kcal : null; };
+              var alt = extra.concat([N.parseLabel(res.text || '')]).map(near).filter(function (x) { return x != null; })[0];
+              var settle = function (a) {
+                mm.kcal = a == null ? null : a;
+                mm.notes = (mm.notes || []).concat([a == null ? 'Calories were left blank: the number read did not match the fat, carbohydrate and protein. Type it from the pack'
+                  : 'Calories re-checked against the fat, carbohydrate and protein']);
+                res.n = found(mm);
+                return res;
+              };
+              if (alt != null) return settle(alt);
+              // one more look with the darkest-channel copy, which often reads big colored numbers
+              return w.recognize(b.img.deg ? rotate(cv.mc, b.img.deg) : cv.mc).then(function (r) { return settle(near(N.parseLabel(r.data.text || ''))); });
+            }
+          }
           return res;
         });
       }
@@ -192,6 +244,7 @@
       }
     }).then(function (best) {
       if (cv.full) cv.full.width = cv.full.height = 0;
+      if (cv.mc) cv.mc.width = cv.mc.height = 0;
       cv.width = cv.height = 0;
       status('');
       $('cnl-text').value = best ? best.text : '';
