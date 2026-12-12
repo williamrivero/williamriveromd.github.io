@@ -116,5 +116,7 @@ html[data-theme="dark"] .cni-lv.note,html[data-theme="dark"] .cni-sum .note{back
 .cni-body ol{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--text-muted,#5a6577)}
 .cni-body ol a{color:inherit;word-break:break-word}
 .cni-foot{font-size:13.5px;line-height:1.5;color:var(--text-muted,#5a6577);margin:12px 0 0}
-@media print{.cni-item{break-inside:avoid}.cni-item>summary::after{content:""}.cni-item:not([open]) .cni-body{display:block}}
+.cni-prt{display:none}
+.cni-psum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px;font:600 14px/1.4 Manrope,system-ui,sans-serif}
+@media print{.cni-scr{display:none!important}.cni-prt{display:block!important;break-inside:avoid;page-break-inside:avoid}#ingredients,.cn-card#ingredients{break-inside:auto!important;page-break-inside:auto!important}.cni-prt .cni-body{display:block!important}.cni-lv,.cni-sum span,.cni-tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .cni-item>summary::after{order:1}.cni-found{order:2}

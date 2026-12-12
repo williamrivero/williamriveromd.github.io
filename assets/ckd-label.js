@@ -444,15 +444,20 @@
   }
   function itemHtml(it, ctxLabel) {
     var e = it.e, found = it.matches.slice(0, 6).join(', ') + (it.pos !== null && it.pos < 3 ? ' · among the first three ingredients' : '');
-    return '<details class="cni-item ' + it.level + '"><summary><span class="cni-lv ' + it.level + '">' + esc(it.levelName) + '</span><b>' + esc(e.name) + '</b>' +
+    var head = '<span class="cni-lv ' + it.level + '">' + esc(it.levelName) + '</span><b>' + esc(e.name) + '</b>' +
       (it.iarc ? '<span class="cni-tag">IARC ' + esc(it.iarc) + '</span>' : '') + (e.reg && /revoked|banned|removed|not permitted/i.test(e.reg) ? '<span class="cni-tag">Restricted abroad</span>' : '') +
-      '<span class="cni-found">Found: ' + esc(found) + (e.short ? ' · ' + esc(e.short) : '') + '</span></summary><div class="cni-body">' +
+      '<span class="cni-found">Found: ' + esc(found) + (e.short ? ' · ' + esc(e.short) : '') + '</span>';
+    var body = '<div class="cni-body">' +
       '<p><b>Why it matters.</b> ' + esc(e.why) + '</p>' +
       (it.ctxNote ? '<p><b>' + esc(e.cat === 'kidney' ? 'For ' + ctxLabel.toLowerCase().replace(/^ckd/, 'CKD') : 'For kidney patients') + '.</b> ' + esc(it.ctxNote) + '</p>' : '') +
       (it.iarc ? '<p><b>Cancer classification.</b> IARC ' + esc(IARC_MEANING[it.iarc]) + '. IARC rates how sure we are that something can cause cancer, not how much risk a normal serving carries.</p>' : '') +
       (e.reg ? '<p><b>Regulators.</b> ' + esc(e.reg) + '</p>' : '') +
       (e.names ? '<p><b>Names on labels.</b> ' + esc(e.names) + '</p>' : '') +
-      (e.src && e.src.length ? '<p style="margin:8px 0 0"><b>Sources</b></p>' + refList(e.src) : '') + '</div></details>';
+      (e.src && e.src.length ? '<p style="margin:8px 0 0"><b>Sources</b></p>' + refList(e.src) : '') + '</div>';
+    // Screen: folded <details>. Print: a plain copy, because Safari (iPhone, iPad, Mac) never prints the inside of a
+    // closed <details> and may not fire beforeprint, so the flags were missing from printed and saved pages.
+    return '<details class="cni-item cni-scr ' + it.level + '"><summary>' + head + '</summary>' + body + '</details>' +
+      '<div class="cni-item cni-prt ' + it.level + '"><div class="cni-psum">' + head + '</div>' + body + '</div>';
   }
   function renderIng() {
     var box = $('cnl-ingout'), txt = $('cnl-ing').value;
@@ -531,8 +536,8 @@
   $('cnl-fields').addEventListener('input', render);
   $('cnl-fields').addEventListener('change', render);
   $('cnl-ing').addEventListener('input', function () { render(); renderIng(); });
-  window.addEventListener('beforeprint', function () { root.querySelectorAll('.cni-item').forEach(function (d) { d.setAttribute('data-was', d.open ? '1' : ''); d.open = true; }); });
-  window.addEventListener('afterprint', function () { root.querySelectorAll('.cni-item').forEach(function (d) { d.open = d.getAttribute('data-was') === '1'; }); });
+  window.addEventListener('beforeprint', function () { root.querySelectorAll('details.cni-item').forEach(function (d) { d.setAttribute('data-was', d.open ? '1' : ''); d.open = true; }); });
+  window.addEventListener('afterprint', function () { root.querySelectorAll('details.cni-item').forEach(function (d) { d.open = d.getAttribute('data-was') === '1'; }); });
   renderIng();
   if (/^#ingredients?$/.test(location.hash)) setTimeout(function () { $('ingredients').scrollIntoView({ block: 'start' }); $('cnl-ing').focus({ preventScroll: true }); }, 300);
   $('cnl-print').addEventListener('click', function () { window.print(); });
