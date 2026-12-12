@@ -30,6 +30,7 @@
   ];
 
   var profile, worker = null, workerP = null, notes = [];
+  var lastNF = null, lastIng = null, foldU = {};   // the answer card's inputs; foldU = the reader's own open/fold choices
   var mode = 'nf';   // which check the photo or PDF being read belongs to: 'nf' (Nutrition Facts) or 'ing' (Ingredients)
 
   // ── OCR ──
@@ -387,6 +388,7 @@
     $('cnl-amtu').value = p.per100 ? 'g' : 'serving';
     $('cnl-fields').hidden = false;
     st.nf.src = anyVal() ? (src || 'typed') : null;
+    setColl('cnl-fieldbody', !/^(db|rcm|sample)$/.test(st.nf.src || ''));
     showMsg(msg || (found(p) ? '' : (p.ingredients ? 'No Nutrition Facts values were found; the ingredient list was read. Type the values from the pack if you have them.' : 'No nutrient values were found in that text. Type them from the pack below.')), 'warn');
     render(); renderIng(); paint();
   }
@@ -447,7 +449,7 @@
     var basis = $('cnl-basis').value, sg = val('cnl-sg'), amt = val('cnl-amt'), au = $('cnl-amtu').value;
     var vals = {}; FIELDS.forEach(function (f) { vals[f[0]] = val('cnl-' + f[0]); });
     var any = FIELDS.some(function (f) { return vals[f[0]] !== null; });
-    if (!any) { out.innerHTML = ''; return; }
+    if (!any) { out.innerHTML = ''; lastNF = null; return; }
     // factor from label basis to the amount eaten
     var factor = null, why = '';
     if (amt === null) amt = au === 'g' ? (sg || 100) : 1;
@@ -460,7 +462,7 @@
       else if (sg) factor = amt * sg / 100;
       else why = 'Enter the serving size in grams, or the grams eaten.';
     }
-    if (factor === null) { out.innerHTML = '<div class="cn-alert warn">' + esc(why) + '</div>'; return; }
+    if (factor === null) { out.innerHTML = '<div class="cn-alert warn">' + esc(why) + '</div>'; lastNF = null; return; }
     var e = {}; FIELDS.forEach(function (f) { e[f[0]] = vals[f[0]] === null ? null : vals[f[0]] * factor; });
     var adds = N.scanIngredients($('cnl-ing').value);
     var addP = adds.filter(function (a) { return a.kind === 'phosphorus'; }), addK = adds.filter(function (a) { return a.kind === 'potassium'; }), addNa = adds.filter(function (a) { return a.kind === 'sodium'; });
@@ -480,23 +482,29 @@
     if (addK.length && b.potassium && addK.some(function (a) { return /chloride|508|kcl/i.test(a.text); })) { reasons.push('Contains potassium chloride (salt substitute)'); bump('high'); }
     else if (addK.length && b.potassium) { reasons.push('Potassium additive in the ingredients'); bump('caution'); }
     var title = { ok: 'Fits this patient\'s meal budget', caution: 'Use with care: smaller amount or less often', high: 'Not a good fit for this patient', unknown: 'Not enough on the label to judge' }[worst];
+    lastNF = { worst: worst, title: title, reasons: reasons, amount: au === 'g' ? fmt(amt, 1) + ' g' : fmt(amt, 1) + ' serving' + (amt === 1 ? '' : 's'),
+      rows: [['sodium', 'Sodium'], ['potassium', 'Potassium'], ['phosphorus', 'Phosphorus']].map(function (x) {
+        var bud = b[x[0]], v = e[x[0]], r = bud ? N.rate(v, bud) : null;
+        return { name: x[1], value: v, budget: bud, level: r ? r.level : (v === null ? 'unknown' : 'info'), pct: r && r.pct !== null ? Math.round(r.pct) : null };
+      }) };
     var html = '<div class="cn-verdict ' + worst + '" role="status"><span class="cn-dot" aria-hidden="true"></span><div><h4>' + title + '</h4>' +
       '<p>For the amount eaten (' + (au === 'g' ? fmt(amt, 1) + ' g' : fmt(amt, 1) + ' serving' + (amt === 1 ? '' : 's')) + '), ' + esc(t.stageLabel) + (p.weight ? ', ' + fmt(p.weight, 1) + ' kg' : '') + '.</p>' +
       (reasons.length ? '<ul>' + reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
     var missK = 'Not on the label. Most Philippine labels do not list potassium; that does not mean zero.';
     var missP = 'Not on the label. Most labels do not list phosphorus; that does not mean zero.';
-    html += '<div class="cn-tiles">' +
+    html += '<h4 class="cnc-sub cx-only">Sodium, potassium and phosphorus <small>amount eaten vs. one meal\'s budget</small></h4><div class="cn-tiles">' +
       U.tile({ name: 'Sodium', value: e.sodium, unit: 'mg', budget: b.sodium, extra: addNa.length ? 'Also contains: ' + esc(addNa.map(function (a) { return a.text; }).join(', ')) : '' }) +
       U.tile({ name: 'Potassium', value: e.potassium, unit: 'mg', budget: b.potassium, noBudget: e.potassium === null ? missK : t.potassium.src,
         extra: e.potassium === null && b.potassium ? esc(missK) : (addK.length ? 'Potassium additive: ' + esc(addK.map(function (a) { return a.text; }).join(', ')) : '') }) +
       U.tile({ name: 'Phosphorus', value: e.phosphorus, unit: 'mg', budget: b.phosphorus, noBudget: e.phosphorus === null ? missP : t.phosphorus.src,
         extra: (e.phosphorus === null && b.phosphorus ? esc(missP) + ' ' : '') + (addP.length ? 'Phosphate additive: ' + esc(addP.map(function (a) { return a.text; }).join(', ')) : '') }) +
+      '</div>' + coll('cnl-more-nums', 'Protein, energy and carbohydrate', '<div class="cn-tiles">' +
       (N.STAGES[t.stage].dialysis
         ? U.tile({ name: 'Protein', value: e.protein, unit: 'g', budget: null, noBudget: b.proteinLo ? 'Dialysis goal: at least ' + fmt(b.proteinLo) + ' g per meal, from all foods together' : 'Enter weight for a protein goal' })
         : U.tile({ name: 'Protein', value: e.protein, unit: 'g', budget: b.proteinHi, budgetLabel: 'upper meal target', noBudget: 'Enter weight for a protein target' })) +
       U.tile({ name: 'Energy', value: e.kcal, unit: 'kcal', budget: null, noBudget: b.energyLo ? 'Meal share of 25–35 kcal/kg/day: ' + fmt(b.energyLo) + '–' + fmt(b.energyHi) + ' kcal' : 'Enter weight for an energy range' }) +
       U.tile({ name: 'Carbohydrate', value: e.carb, unit: 'g', budget: null, noBudget: e.sugar !== null ? 'Sugars ' + fmt(e.sugar, 1) + ' g' + (p.diabetes ? ' (diabetes: count these carbs)' : '') : (p.diabetes ? 'Diabetes: count these carbs' : 'For information') }) +
-      '</div>';
+      '</div>');
     if (notes.length) html += '<p class="cn-note">' + esc(notes.join('. ')) + '.</p>';
     out.innerHTML = html;
   }
@@ -525,19 +533,28 @@
   }
   function renderIng() {
     var box = $('cnl-ingout'), txt = $('cnl-ing').value;
-    if (!IG) { box.innerHTML = ''; return; }
-    if (!txt.trim()) { box.innerHTML = '<p class="cn-sub" style="margin:4px 0 0">Paste or type an ingredient list, or read a label photo or PDF above. Flags appear here.</p>'; return; }
+    if (!IG) { box.innerHTML = ''; lastIng = null; return; }
+    if (!txt.trim()) { lastIng = null; box.innerHTML = '<p class="cn-sub" style="margin:4px 0 0">Paste or type an ingredient list, or read a label photo or PDF above. Flags appear here.</p>'; return; }
     var p = profile.get(), r = IG.scan(/ingredients?\s*[:;.]|sangkap/i.test(txt) ? txt : 'Ingredients: ' + txt, { stage: p.stage, hyperkalemia: p.hyperkalemia });
     var cnt = { avoid: 0, limit: 0, note: 0 }; r.items.forEach(function (i) { cnt[i.level]++; });
+    lastIng = { cnt: cnt, ctx: r.ctxLabel, avoid: r.items.filter(function (i) { return i.level === 'avoid'; }).map(function (i) { return i.e.name; }),
+      limit: r.items.filter(function (i) { return i.level === 'limit'; }).map(function (i) { return i.e.name; }) };
     var html = '<p class="cn-sub" style="margin:0 0 6px">Judged for: <b>' + esc(r.ctxLabel) + '</b>' + (p.hyperkalemia ? ', with high potassium' : '') + ' (change it in the profile at the top).</p>';
     if (!r.items.length) {
       html += '<div class="cn-verdict ok"><span class="cn-dot" aria-hidden="true"></span><div><h4>Nothing on the watch list was recognized</h4><p>No phosphate, potassium or sodium additives, flagged herbs or classified additives were found in the list as read. OCR can miss words: compare with the pack. The amounts of sodium, potassium and phosphorus still matter (see the values above).</p></div></div>';
     } else {
       html += '<div class="cni-sum">' + ['avoid', 'limit', 'note'].filter(function (l) { return cnt[l]; }).map(function (l) { return '<span class="' + l + '">' + cnt[l] + ' ' + IG.LEVEL_NAME[l] + '</span>'; }).join('') + '</div>';
-      if (r.kidney.length) html += '<h4 class="cni-h">Kidney cautions<small>From kidney physiology, by stage: phosphate, potassium, sodium, aluminum, herbs.</small></h4>' + r.kidney.map(function (i) { return itemHtml(i, r.ctxLabel); }).join('');
-      if (r.general.length) html += '<h4 class="cni-h">General health and cancer flags<small>For everyone. A classification describes the strength of evidence, not the size of the risk.</small></h4>' + r.general.map(function (i) { return itemHtml(i, r.ctxLabel); }).join('');
+      var GH = { kidney: '<h4 class="cni-h">Kidney cautions<small>From kidney physiology, by stage: phosphate, potassium, sodium, aluminum, herbs.</small></h4>',
+        general: '<h4 class="cni-h">General health and cancer flags<small>For everyone. A classification describes the strength of evidence, not the size of the risk.</small></h4>' };
+      var main = '', more = '';
+      ['kidney', 'general'].forEach(function (g) {
+        var big = r[g].filter(function (i) { return i.level !== 'note'; }), small = r[g].filter(function (i) { return i.level === 'note'; });
+        if (big.length) main += GH[g] + big.map(function (i) { return itemHtml(i, r.ctxLabel); }).join('');
+        if (small.length) more += GH[g] + small.map(function (i) { return itemHtml(i, r.ctxLabel); }).join('');
+      });
+      html += main + (more ? coll('cni-more', cnt.note + ' more ' + (cnt.note === 1 ? 'thing' : 'things') + ' good to know', more, !main) : '');
     }
-    html += '<p class="cni-foot">An ingredient list shows what was added, in order by weight, not how much. It cannot show contaminants such as aflatoxin, acrylamide or heavy metals. Matching is by word and INS/E code, so check the pack itself. This is education to support a conversation with your nephrologist and renal dietitian, not individual advice.</p>';
+    html += coll('cni-about', 'What this check can and cannot see', '<p class="cni-foot">An ingredient list shows what was added, in order by weight, not how much. It cannot show contaminants such as aflatoxin, acrylamide or heavy metals. Matching is by word and INS/E code, so check the pack itself. This is education to support a conversation with your nephrologist and renal dietitian, not individual advice.</p>', false, 'cx-quiet');
     box.innerHTML = html;
   }
 
@@ -567,6 +584,7 @@
       (pr.ns ? tile('ns ns-' + pr.ns.toLowerCase(), pr.ns, 'Nutri-Score', 'Overall nutrition, A best to E worst') : '') +
       (pr.nova ? tile('nova nova-' + pr.nova, pr.nova, 'NOVA', NOVA_NAME[pr.nova]) : '') +
       (pr.gs ? tile('gs gs-' + pr.gs.replace('+', 'p').toLowerCase(), pr.gs, 'Green-Score', 'Environmental impact, A+ best to F worst') : '') + '</div>';
+    if (pr.nova) h += coll('cnb-nova', 'What is NOVA?', novaHtml(pr.nova), false, 'cx-nova-coll');
     if (pr.nova === 4 && pr.upf.length) h += '<p class="cn-sub" style="margin:6px 0 0"><b>Ultra-processing markers:</b> ' + esc(pr.upf.slice(0, 8).join(', ')) + '.</p>';
     else if (pr.adds.length) h += '<p class="cn-sub" style="margin:6px 0 0"><b>Additives listed:</b> ' + esc(pr.adds.slice(0, 10).join(', ')) + '.</p>';
     h += '<p class="cn-sub" style="margin:6px 0 0">These scores are for the general public and come from the database. They do not count potassium or phosphorus, so a product with a good Nutri-Score can still be wrong for kidney disease. The kidney verdict is in the Nutrition Facts Check, and the Ingredients Check names each additive.</p>';
@@ -640,7 +658,7 @@
       .then(function (r) { clearTimeout(t); return r.ok ? r.json() : null; })
       .then(function (j) { return j && j.found && j.label ? j.label : null; }, function () { clearTimeout(t); return null; });
   }
-  function fillFrom(pr, src, msg) {
+  function fillFromDb(pr, src, msg) {   // was a second fillFrom(), which replaced the text one: samples, Type values and Re-read failed
     var used = [], nV = FIELDS.filter(function (f) { return pr.vals[f[0]] != null; }).length;
     if (pr.ing && !st.ing.src) { setIng(pr.ing, src); used.push('Ingredients Check'); }
     if (nV && !st.nf.src) {
@@ -656,7 +674,7 @@
       var own = res[0], r = res[1], pr = r.p || null, html = '', urgent = false;
       if (own) {
         var nV = FIELDS.filter(function (f) { return own.vals[f[0]] != null; }).length;
-        var used = fillFrom(own, 'rcm', 'From the Cibus database (a label shared by a reader and reviewed by Renal Care Matters), not checked against this pack. Take a photo of the panel to confirm.');
+        var used = fillFromDb(own, 'rcm', 'From the Cibus database (a label shared by a reader and reviewed by Renal Care Matters), not checked against this pack. Take a photo of the panel to confirm.');
         html += '<div class="cnb-prod cnb-own"><span class="cnb-db own">Cibus database · reviewed ' + esc(own.reviewed) + '</span><h4>' + esc(own.name || 'Unnamed product') + '</h4>' +
           '<p class="cn-sub" style="margin:0">' + esc([own.brand, own.qty].filter(Boolean).join(' · ')) + '</p>' +
           '<ul class="cnb-has"><li class="' + (own.ing ? 'y' : 'n') + '">Ingredient list ' + (own.ing ? 'found' : 'missing') + '</li><li class="' + (nV >= 3 ? 'y' : 'n') + '">Nutrition values: ' + nV + ' of 8' + (own.vals.potassium == null ? ' (no potassium)' : '') + (own.vals.phosphorus == null ? ' (no phosphorus)' : '') + '</li></ul>' +
@@ -669,11 +687,11 @@
       if (pr && pr.img) attrib = attrib.replace('</p>', ' ' + PHOTO_CREDIT + ' Compare the photo with your pack: it may show an older design.</p>');
       if (!pr && !own) {
         bOut('<p class="cn-sub" style="margin:0"><b>Not in the Cibus database or Open Food Facts yet.</b> Many Philippine products are missing. Go on with the Ingredients Check and Nutrition Facts Check using photos of the pack. Afterwards you can share the label from the summary so the next person finds it.</p>');
-        paint(); nextUp('barcode', true); return;
+        paint(); nextUp('barcode', true); showAnswer(); return;
       }
       if (pr) {
         var hasIng = !!pr.ing, hasNf = pr.nVals >= 3;
-        var used2 = fillFrom(pr, 'db', 'From Open Food Facts, not checked against this pack. Take a photo of the panel to confirm.');
+        var used2 = fillFromDb(pr, 'db', 'From Open Food Facts, not checked against this pack. Take a photo of the panel to confirm.');
         var miss = [];
         if (!hasIng) miss.push('no ingredient list'); if (!hasNf) miss.push(pr.nVals ? 'only ' + pr.nVals + ' of 8 nutrition values' : 'no nutrition values');
         urgent = !own && !!miss.length;
@@ -685,7 +703,7 @@
           (pr.zeroed.length ? '<p class="cn-sub">The database lists ' + esc(pr.zeroed.join(' and ')) + ' as 0, which usually means nobody entered it. It is treated as unknown, not zero.</p>' : '') +
           (miss.length && !own ? '<p class="cn-sub"><b>Incomplete entry</b> (' + esc(miss.join(', ')) + '): photograph the pack for the missing part.</p>' : '') + scoresHtml(pr) + attrib + '</div>';
       } else if (r.err) html += '<p class="cn-sub">' + esc(r.err.message || String(r.err)) + '</p>';
-      bOut(html); paint(); nextUp('barcode', urgent);
+      bOut(html); paint(); nextUp('barcode', urgent); showAnswer();
     });
   }
   // ── Share a label with the Cibus database: only what the reader read from the pack, only with consent, reviewed before use ──
@@ -834,7 +852,7 @@
     return 'Done, ' + SRC_NAME[st[k].src];
   }
   function on() { return pref.order.filter(function (k) { return !pref.off[k]; }); }
-  function go(k) { var c = $('cnc-' + k); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); var h = c.querySelector('h3'); if (h) h.focus({ preventScroll: true }); } }
+  function go(k, opened) { if (!opened && $('cnc-' + k)) { foldU[k] = true; folds(); } var c = $('cnc-' + k); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); var h = c.querySelector('h3'); if (h) h.focus({ preventScroll: true }); } }
   // after a check finishes, point to the next one that is still open (the fallback after a barcode miss)
   function nextUp(k, urgent) {
     var list = on(), i = list.indexOf(k), nxt = list.slice(i + 1).concat(list.slice(0, i)).filter(function (x) { return x !== 'barcode' && stateOf(x) !== 'done'; })[0];
@@ -865,7 +883,7 @@
     var anyDb = isDb(st.ing.src) || isDb(st.nf.src);
     $('cnl-sumlist').innerHTML = rows.join('');
     $('cnl-sumnote').textContent = anyDb ? 'Some results come from a database (Open Food Facts or the Cibus database) and were not checked against this pack. Photograph the pack to confirm them.' : '';
-    shareUI();
+    shareUI(); folds(); answer();
     try { document.dispatchEvent(new CustomEvent('rcm-label-change', { detail: { barcode: st.barcode.code || null, product: st.barcode.product ? st.barcode.product.name : null, ing: st.ing.src, nf: st.nf.src } })); } catch (e) {}
   }
   function syncPrefUI() {
@@ -892,64 +910,197 @@
     });
   }
 
+  // ── Simple layout (Dec 12 2026, Dr. Rivero: "very straightforward" on phone and desktop) ──
+  // One answer card first (verdict, why in three short groups, one next step); each check folds to one line once it
+  // has a result; long notes sit in labeled folds. Folds are buttons, not <details>, so they always print.
+  function coll(id, label, body, open, cls) {
+    return '<div class="cx-coll' + (cls ? ' ' + cls : '') + '"><button type="button" class="cx-coll-t" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="' + id + '">' + label + '</button>' +
+      '<div class="cx-coll-b" id="' + id + '"' + (open ? '' : ' hidden') + '>' + body + '</div></div>';
+  }
+  // NOVA (Monteiro et al., University of São Paulo) explained for Filipino readers: processing, not nutrients
+  var NOVA = [
+    [1, 'Fresh or simply prepared', 'Food as it comes from the plant or animal, or only cleaned, dried, frozen, boiled or ground.', 'Rice, fresh fish such as bangus and galunggong, chicken, eggs, kangkong, malunggay, saba, monggo, fresh fruit, plain milk.'],
+    [2, 'Cooking ingredients', 'Used in the kitchen to cook group 1 foods; not eaten on their own.', 'Cooking oil, sugar, salt, vinegar (suka), butter, lard.'],
+    [3, 'Processed', 'Group 1 foods with salt, sugar, oil or vinegar added so they keep longer or taste better.', 'Tuyo, daing, salted egg (itlog na maalat), canned sardines, freshly baked pandesal, kesong puti, atchara.'],
+    [4, 'Ultra-processed', 'Made in factories from refined parts of foods plus additives you would not use at home, such as flavor enhancers, colors, emulsifiers and preservatives.', 'Instant noodles, hotdog, luncheon meat, canned corned beef, chichirya (chips), 3-in-1 coffee, powdered juice, soft drinks, packaged snack cakes.']
+  ];
+  function novaHtml(g) {
+    return '<div class="cx-nova"><p class="cx-nova-lead"><b>NOVA</b> sorts foods into four groups by <b>how much they are processed</b>, from 1 (fresh) to 4 (ultra-processed). It does not measure sodium, potassium or phosphorus.</p>' +
+      '<ol class="cx-nova-scale">' + NOVA.map(function (n) {
+        return '<li class="nv' + n[0] + (n[0] === g ? ' on' : '') + '"' + (n[0] === g ? ' aria-current="true"' : '') + '><span class="cx-nova-n" aria-hidden="true">' + n[0] + '</span><div><b>Group ' + n[0] + ': ' + n[1] + (n[0] === g ? ' <em>this product</em>' : '') + '</b>' +
+          '<p>' + n[2] + '</p><p class="cx-nova-eg">Examples: ' + n[3] + '</p></div></li>';
+      }).join('') + '</ol>' +
+      '<p class="cx-nova-kid"><b>For the kidneys:</b> NOVA is separate from the kidney verdict. A group 1 food can still be high in potassium (saba, monggo, buko juice). Group 4 foods are often salty, and many carry phosphate additives, which the body absorbs far more than the phosphorus in fresh food. Eating fewer ultra-processed foods is a good habit for everyone.</p></div>';
+  }
+  var LV_ICON = { ok: '✓', caution: '!', high: '✕', unknown: '?' };
+  function firstOpen() { return on().filter(function (k) { var s = stateOf(k); return s === 'todo' || (k === 'barcode' && st.barcode.code && st.barcode.state === 'read'); })[0]; }
+  function anyData() { return on().some(function (k) { var s = stateOf(k); return s !== 'todo' && s !== 'off'; }); }
+  function isOpen(k) {
+    if (k in foldU) return foldU[k];
+    var s = stateOf(k);
+    if (!anyData()) return k === on()[0];
+    if (k === 'barcode') return !!st.barcode.code && st.barcode.state === 'read';
+    if (s === 'todo') return k === firstOpen();
+    return s === 'done' && /^(photo|pdf|typed|sample)$/.test(st[k].src || '');
+  }
+  function folds() {
+    ['barcode', 'ing', 'nf'].forEach(function (k) {
+      var c = $('cnc-' + k); if (!c) return;
+      var open = isOpen(k), s = stateOf(k), t = c.querySelector('.cnc-tog'), line = c.querySelector('.cnc-line');
+      c.classList.toggle('cx-folded', !open); c.setAttribute('data-st', s);
+      if (t) { t.setAttribute('aria-expanded', open ? 'true' : 'false'); t.textContent = open ? 'Hide' : (s === 'todo' ? 'Start' : 'Open'); }
+      if (line) line.textContent = s === 'todo' ? '' : stateText(k);
+    });
+  }
+  function openCheck(k, focus) {
+    foldU[k] = true; folds();
+    if (focus !== false) go(k, true);
+  }
+  function nextAction() {
+    if (pref.off.nf !== 1 && isDb(st.nf.src)) return { k: 'nf', t: 'Check the pack: photograph the Nutrition Facts panel' };
+    if (pref.off.ing !== 1 && isDb(st.ing.src)) return { k: 'ing', t: 'Check the pack: photograph the ingredient list' };
+    var k = on().filter(function (x) { return stateOf(x) === 'todo'; })[0];
+    if (k) return { k: k, t: { barcode: 'Next: scan the barcode', ing: 'Next: check the ingredient list', nf: 'Next: check the Nutrition Facts panel' }[k] };
+    return { k: 'save', t: 'Save to my scans' };
+  }
+  function answer() {
+    var box = $('cnl-answer'); if (!box) return;
+    var has = anyData(); root.querySelector('.cx').classList.toggle('cx-has', has);
+    if (!has) { box.innerHTML = '<div class="cx-wait"><b>Your answer appears here</b><p>Start with any check below. The verdict, the reasons and what to do next show here.</p></div>'; box.className = 'cx-ans cx-empty'; return; }
+    var p = profile.get(), t = N.targets(p), pr = st.barcode.product, bs = st.barcode.state;
+    var rank = { ok: 0, info: 0, unknown: 1, caution: 1, low: 1, high: 2 };
+    // verdict: the Nutrition Facts verdict; an ingredient to avoid or limit can only make it stricter
+    var lv = 'unknown', title = '', sub = '';
+    if (lastNF) { lv = lastNF.worst === 'info' ? 'ok' : lastNF.worst; title = lastNF.title; }
+    if (lastIng) {
+      var il = lastIng.cnt.avoid ? 'high' : (lastIng.cnt.limit ? 'caution' : null);
+      if (!lastNF) {
+        lv = il || 'unknown';
+        title = lastIng.cnt.avoid ? 'Has an ingredient to avoid' : lastIng.cnt.limit ? 'Has ingredients to limit' : 'No flagged ingredients';
+        sub = 'Sodium, potassium and phosphorus amounts are not checked yet.';
+      } else if (il && rank[il] > rank[lv]) { lv = il; title = il === 'high' ? 'Not a good fit: an ingredient to avoid' : 'Use with care: ingredients to limit'; }
+    }
+    if (!lastNF && !lastIng) {
+      if (bs === 'found') { title = 'Product found'; sub = 'This entry has no label values yet. Run the other checks with photos of the pack.'; }
+      else if (bs === 'missing') { title = 'Not in any database yet'; sub = 'Photograph the pack: the ingredient list and the Nutrition Facts panel.'; }
+      else { title = 'Barcode read'; sub = 'Look it up, or go on with the photo checks.'; }
+    }
+    var dbUsed = isDb(st.ing.src) || isDb(st.nf.src);
+    var who = esc(t.stageLabel) + (p.weight ? ' · ' + fmt(p.weight, 1) + ' kg' : '') + (lastNF ? ' · ' + esc(lastNF.amount) : '');
+    var h = '';
+    if (pr && pr.name) h += '<div class="cx-prod">' + (pr.img ? '<img src="' + esc(pr.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+      '<div><b>' + esc(pr.name) + '</b><small>' + esc([pr.brand, pr.serving ? 'serving ' + pr.serving : pr.qty].filter(Boolean).join(' · ')) + '</small></div></div>';
+    h += '<div class="cx-verdict" role="status"><span class="cx-ico" aria-hidden="true">' + LV_ICON[lv] + '</span><div><p class="cx-k">For ' + who + '</p><p class="cx-h" role="heading" aria-level="3">' + esc(title) + '</p>' + (sub ? '<p class="cx-sub">' + esc(sub) + '</p>' : '') + '</div></div>';
+    if (dbUsed) h += '<p class="cx-db">From a database, not checked against this pack. Confirm with a photo.</p>';
+    // why, in three short groups
+    var g1, g2, g3;
+    if (lastNF) {
+      var worst1 = lastNF.rows.reduce(function (a, r) { return rank[r.level] > rank[a] ? r.level : a; }, 'ok');
+      g1 = { lv: worst1, body: '<div class="cx-chips">' + lastNF.rows.map(function (r) {
+        var txt = r.value === null ? 'not on label' : (r.budget ? r.pct + '% of budget' : fmt(r.value) + ' mg');
+        return '<span class="cx-chip ' + (r.budget || r.value === null ? r.level : 'info') + '"><b>' + r.name + '</b> ' + txt + '</span>';
+      }).join('') + '</div><p class="cx-note">' + (lastNF.rows.some(function (r) { return r.value === null; }) ? 'Not on the label means unknown, never zero. ' : '') + 'Budget = this patient\'s limit for one meal.</p>' };
+    } else g1 = { lv: 'todo', body: '<p class="cx-note">Not checked yet. The Nutrition Facts Check compares them with one meal\'s budget.</p>' };
+    if (lastIng) {
+      var c = lastIng.cnt, parts = [];
+      if (lastIng.avoid.length) parts.push('<b>Avoid:</b> ' + esc(lastIng.avoid.join(', ')));
+      if (lastIng.limit.length) parts.push('<b>Limit:</b> ' + esc(lastIng.limit.join(', ')));
+      g2 = { lv: c.avoid ? 'high' : c.limit ? 'caution' : 'ok', body: (c.avoid + c.limit + c.note ? '<div class="cx-chips">' + (c.avoid ? '<span class="cx-chip high">' + c.avoid + ' Avoid</span>' : '') + (c.limit ? '<span class="cx-chip caution">' + c.limit + ' Limit</span>' : '') + (c.note ? '<span class="cx-chip info">' + c.note + ' Good to know</span>' : '') + '</div>' : '') +
+        '<p class="cx-note">' + (parts.length ? parts.join('. ') + '.' : 'Nothing on the watch list was recognized.') + '</p>' };
+    } else g2 = { lv: 'todo', body: '<p class="cx-note">Not checked yet. The Ingredients Check flags phosphate, potassium and sodium additives.</p>' };
+    var nova = pr && pr.nova;
+    g3 = { lv: nova ? 'nv' + nova : 'todo', body: (nova ? '<div class="cx-chips"><span class="cx-chip nova nv' + nova + '"><b>NOVA ' + nova + '</b> ' + NOVA[nova - 1][1].toLowerCase() + '</span></div>'
+      : '<p class="cx-note">' + (bs === 'found' ? 'No NOVA group listed for this product yet.' : 'Known when the barcode finds the product in a database.') + '</p>') +
+      coll('cx-nova-a', 'What is NOVA?', novaHtml(nova || 0), false, 'cx-nova-coll') };
+    h += '<ul class="cx-why" aria-label="Why">' +
+      '<li class="cx-g lv-' + g1.lv + '"><div class="cx-gh"><span>Kidney numbers</span><button type="button" class="cn-linkbtn cn-noprint" data-cx="nf">' + (lastNF ? 'Details' : 'Check') + '</button></div>' + g1.body + '</li>' +
+      '<li class="cx-g lv-' + g2.lv + '"><div class="cx-gh"><span>Ingredients</span><button type="button" class="cn-linkbtn cn-noprint" data-cx="ing">' + (lastIng ? 'Details' : 'Check') + '</button></div>' + g2.body + '</li>' +
+      '<li class="cx-g lv-' + g3.lv + '"><div class="cx-gh"><span>Processing</span></div>' + g3.body + '</li></ul>';
+    var nx = nextAction();
+    h += '<div class="cx-next cn-noprint"><button type="button" class="cn-btn" data-cx="' + nx.k + '">' + esc(nx.t) + '</button></div>';
+    box.className = 'cx-ans lv-' + lv; box.innerHTML = h;
+  }
+  function showAnswer() {
+    var a = $('cnl-answer'); if (!a || !anyData()) return;
+    var r = a.getBoundingClientRect();
+    if (r.top < 60 || r.top > innerHeight * 0.6) a.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   // ── UI ──
   function numField(id, label, unit) {
     return '<div class="cn-field"><label for="cnl-' + id + '">' + label + ' <span class="cn-hint">(' + unit + ')</span></label><input id="cnl-' + id + '" type="number" inputmode="decimal" min="0" step="any" placeholder="Not on label"></div>';
   }
-  function head(k, title, sub) { return '<div class="cnc-head"><span class="cnc-n" aria-hidden="true"></span><div><h3 tabindex="-1">' + title + '</h3><p class="cn-sub">' + sub + '</p></div></div>'; }
+  function head(k, title, sub) { return '<div class="cnc-head"><span class="cnc-n" aria-hidden="true"></span><div class="cnc-ht"><h3 tabindex="-1">' + title + '</h3><p class="cnc-line"></p><p class="cn-sub cnc-desc">' + sub + '</p></div>' +
+    '<button type="button" class="cnc-tog cn-noprint" data-tog="' + k + '" aria-expanded="true" aria-controls="cnc-body-' + k + '">Hide</button></div><div class="cnc-body" id="cnc-body-' + k + '">'; }
   var camBtn = CAM && CAM.supported();
   root.innerHTML =
-    '<div class="cn-tool">' +
-    '<div class="cn-card" id="cnl-prof"></div>' +
-    '<div class="cn-card cnc-top"><h3>Three checks, one at a time</h3><p class="cn-sub">Point the camera at one thing per check: the barcode, then the ingredient list, then the Nutrition Facts panel. Skip any you don\'t need.</p>' +
-    '<nav class="cnc-nav" id="cnc-nav" aria-label="Checks"></nav>' +
+    '<div class="cn-tool cx"><div class="cx-grid">' +
+    '<div class="cn-card cx-prof" id="cnl-prof"></div>' +
+    '<aside class="cx-side" aria-label="Answer"><div id="cnl-answer" class="cx-ans" aria-live="polite"></div>' +
+    '<div class="cn-card cnc-sum" id="cnl-sum"><h3>Save, share or print</h3><ul class="cnc-sumlist" id="cnl-sumlist"></ul><p class="cn-note" id="cnl-sumnote"></p>' +
+    '<div id="cnl-share" class="cn-noprint"></div><div class="cn-row cn-noprint"><button type="button" class="cn-btn cn-ghost" id="cnl-print">Print</button><button type="button" class="cn-btn cn-ghost" id="cnl-clear">Start a new product</button></div></div></aside>' +
+    '<div class="cn-card cnc-top"><h3>The three checks</h3><p class="cn-sub">One photo per check: the barcode, the ingredient list, the Nutrition Facts panel. Do them in any order; skip what you don\'t need.</p>' +
+    '<nav class="cnc-nav" id="cnc-nav" aria-label="Checks" hidden></nav>' +
     '<details class="cn-fold" id="cnc-prefs"><summary>Choose your checks</summary><p class="cn-sub" style="margin:8px 0">Turn checks on or off and set their order. Saved on this device.</p><ol class="cnc-order"></ol>' +
     '<div class="cn-field" style="max-width:420px"><label for="cnc-lookup">Online lookup and search (Open Food Facts)</label><select id="cnc-lookup"><option value="ask">Ask me each time</option><option value="yes">Always look up</option><option value="no">Never look up</option></select>' +
     '<p class="cn-hint" style="margin:6px 0 0">Only the barcode number, or the words you search, are sent. Your profile, photos and results never leave this device.</p></div></details></div>' +
     '<div id="cnc-list">' +
     // Barcode Check
     '<div class="cn-card cnc-check" id="cnc-barcode">' + head('barcode', 'Barcode Check', 'Reads the barcode on this device, or finds the product by name. If you allow it, Cibus looks the product up in Open Food Facts.') +
-    '<div class="cn-row">' + (camBtn ? '<button type="button" class="cn-btn" id="cnb-scan">Scan barcode</button>' : '') +
-    '<label class="cn-btn' + (camBtn ? ' cn-ghost' : '') + '" for="cnb-file">Photo of the barcode</label><input id="cnb-file" type="file" accept="image/*"' + (camBtn ? '' : ' capture="environment"') + ' hidden></div>' +
-    '<form class="cn-row cnb-type" id="cnb-form"><label class="cn-lab" for="cnb-code">Or type the number</label><input id="cnb-code" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="e.g. 4800016644344"><button type="submit" class="cn-btn cn-ghost">Use</button></form>' +
-    '<form class="cnb-find" id="cnb-find" role="search"><label class="cn-lab" for="cnb-q">No barcode? Search by name</label><div class="cn-row" style="margin:6px 0 0"><input id="cnb-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="e.g. lucky me beef"><button type="submit" class="cn-btn cn-ghost">Search</button></div>' +
-    '<label class="cnb-ph"><input type="checkbox" id="cnb-ph" checked> Philippine products only</label><p class="cn-hint" style="margin:4px 0 0">The words you type are sent to Open Food Facts; nothing else.</p></form><div id="cnb-res" aria-live="polite"></div>' +
-    '<div id="cnb-msg"></div><div id="cnb-out" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div>' +
+    '<div class="cn-row cx-main-act">' + (camBtn ? '<button type="button" class="cn-btn" id="cnb-scan">Scan barcode</button>' : '<label class="cn-btn" for="cnb-file">Photo of the barcode</label>') + '</div>' +
+    coll('cnb-more', 'Type the number' + (camBtn ? ' or use a photo' : ''), (camBtn ? '<div class="cn-row"><label class="cn-btn cn-ghost" for="cnb-file">Photo of the barcode</label></div>' : '') +
+      '<form class="cn-row cnb-type" id="cnb-form"><label class="cn-lab" for="cnb-code">Barcode number</label><input id="cnb-code" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="e.g. 4800016644344"><button type="submit" class="cn-btn cn-ghost">Use</button></form>', false, 'cx-np') +
+    '<input id="cnb-file" type="file" accept="image/*"' + (camBtn ? '' : ' capture="environment"') + ' hidden>' +
+    coll('cnb-name', 'No barcode? Search by name', '<form class="cnb-find" id="cnb-find" role="search"><label class="cn-lab" for="cnb-q">Product name</label><div class="cn-row" style="margin:6px 0 0"><input id="cnb-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="e.g. lucky me beef"><button type="submit" class="cn-btn cn-ghost">Search</button></div>' +
+    '<label class="cnb-ph"><input type="checkbox" id="cnb-ph" checked> Philippine products only</label><p class="cn-hint" style="margin:4px 0 0">The words you type are sent to Open Food Facts; nothing else.</p></form>', false, 'cx-np') + '<div id="cnb-res" aria-live="polite"></div>' +
+    '<div id="cnb-msg"></div><div id="cnb-out" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div></div>' +
     // Ingredients Check
     '<div class="cn-card cnc-check" id="cnc-ing"><div id="ingredients">' + head('ing', 'Ingredients Check', 'Flags phosphate, potassium and sodium additives, kidney-harming herbs, and additives with a cancer classification or regulator warning. Photograph only the ingredient list, or paste it (Filipino names such as toyo, patis, bagoong and vetsin are recognized).') +
     '<div class="cn-row">' + (camBtn ? '<button type="button" class="cn-btn" id="cni-snap">Photograph the list</button>' : '<label class="cn-btn" for="cni-cam">Photograph the list</label>') +
     '<label class="cn-btn cn-ghost" for="cni-file">Choose photo or PDF</label>' +
     '<input id="cni-cam" type="file" accept="image/*" capture="environment" hidden><input id="cni-file" type="file" accept="image/*,application/pdf,.pdf" hidden></div>' +
     '<div class="cn-progress" id="cni-status" hidden role="status"><span></span><div class="cn-bar"><i></i></div></div><div id="cni-msg"></div>' +
-    '<div class="cn-field"><label for="cnl-ing">Ingredient list</label><textarea id="cnl-ing" class="cni-ta" rows="4" spellcheck="false" placeholder="e.g. Pork, water, salt, sodium phosphate, sodium nitrite (250), potassium lactate"></textarea></div>' +
-    '<div id="cnl-ingout" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div></div>' +
+    coll('cni-list', 'See, type or paste the ingredient list', '<div class="cn-field"><label for="cnl-ing">Ingredient list</label><textarea id="cnl-ing" class="cni-ta" rows="4" spellcheck="false" placeholder="e.g. Pork, water, salt, sodium phosphate, sodium nitrite (250), potassium lactate"></textarea></div>') +
+    '<div id="cnl-ingout" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div></div></div>' +
     // Nutrition Facts Check
     '<div class="cn-card cnc-check" id="cnc-nf">' + head('nf', 'Nutrition Facts Check', 'Reads the Nutrition Facts panel and judges the amount eaten against this patient\'s meal budget. Photograph only the panel, flat and close, or choose a PDF. The text is read on this device; nothing is uploaded.') +
     '<div class="cn-drop" id="cnl-drop" tabindex="0" role="button" aria-label="Choose or drop a Nutrition Facts photo or PDF"><b>Drop a Nutrition Facts photo or PDF here</b><span>or</span>' +
     '<div class="cn-row" style="justify-content:center;margin:0">' + (camBtn ? '<button type="button" class="cn-btn" id="cnl-snap">Photograph the panel</button>' : '<label class="cn-btn" for="cnl-cam">Photograph the panel</label>') + '<label class="cn-btn cn-ghost" for="cnl-file">Choose photo or PDF</label></div>' +
     '<input id="cnl-cam" type="file" accept="image/*" capture="environment" hidden><input id="cnl-file" type="file" accept="image/*,application/pdf,.pdf" hidden></div>' +
     '<div class="cn-progress" id="cnl-status" hidden role="status"><span></span><div class="cn-bar"><i></i></div></div>' +
-    '<div class="cn-row" role="group" aria-label="Samples"><span class="cn-lab">Try a sample:</span>' + Object.keys(SAMPLES).map(function (k) { return '<button type="button" class="cn-chip" data-sample="' + k + '">' + esc(SAMPLES[k][0].replace(' (sample)', '')) + '</button>'; }).join('') +
-    '<button type="button" class="cn-chip" id="cnl-manual">Type values instead</button></div>' +
+    '<div class="cn-row cx-alt"><button type="button" class="cn-linkbtn" id="cnl-manual">Type the values instead</button></div>' +
+    coll('cnl-samples', 'Try a sample label', '<div class="cn-row" role="group" aria-label="Samples">' + Object.keys(SAMPLES).map(function (k) { return '<button type="button" class="cn-chip" data-sample="' + k + '">' + esc(SAMPLES[k][0].replace(' (sample)', '')) + '</button>'; }).join('') + '</div>', false, 'cx-quiet cx-np') +
     '<div id="cnl-msg"></div>' +
     '<details id="cnl-textbox" class="cn-fold"><summary>Text read from the label (edit and re-read)</summary><textarea id="cnl-text" spellcheck="false" rows="7"></textarea>' +
     '<div class="cn-row"><button type="button" class="cn-btn cn-ghost" id="cnl-reparse">Re-read this text</button></div></details>' +
-    '<div id="cnl-fields" hidden><h4 class="cnc-sub">Check the values against the pack</h4><p class="cn-sub">Leave a box empty when the label does not list it. Empty means unknown, never zero.</p>' +
+    '<div id="cnl-fields" hidden><div class="cx-coll cx-vals"><button type="button" class="cx-coll-t" aria-expanded="true" aria-controls="cnl-fieldbody">Check the values against the pack</button><div class="cx-coll-b" id="cnl-fieldbody"><p class="cn-sub">Leave a box empty when the label does not list it. Empty means unknown, never zero.</p>' +
     '<div class="cn-grid">' +
     '<div class="cn-field"><label for="cnl-basis">Label values are</label><select id="cnl-basis"><option value="serving">Per serving</option><option value="100g">Per 100 g or 100 mL</option></select></div>' +
     '<div class="cn-field"><label for="cnl-sg">Serving size <span class="cn-hint">(g or mL)</span></label><input id="cnl-sg" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 55"></div>' +
     '<div class="cn-field"><label for="cnl-amt">Amount eaten</label><input id="cnl-amt" type="number" inputmode="decimal" min="0" step="any" value="1"></div>' +
     '<div class="cn-field"><label for="cnl-amtu">Unit</label><select id="cnl-amtu"><option value="serving">Servings</option><option value="g">Grams or mL</option></select></div>' +
-    '</div><div class="cn-grid" style="margin-top:12px">' + FIELDS.map(function (f) { return numField(f[0], f[1], f[2]); }).join('') + '</div></div>' +
-    '<div id="cnl-out" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div>' +
+    '</div><div class="cn-grid" style="margin-top:12px">' + FIELDS.map(function (f) { return numField(f[0], f[1], f[2]); }).join('') + '</div></div></div></div>' +
+    '<div id="cnl-out" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div></div>' +
     '</div>' +
-    // Summary
-    '<div class="cn-card cnc-sum" id="cnl-sum"><h3>Summary</h3><ul class="cnc-sumlist" id="cnl-sumlist"></ul><p class="cn-note" id="cnl-sumnote"></p>' +
-    '<div id="cnl-share" class="cn-noprint"></div><div class="cn-row cn-noprint"><button type="button" class="cn-btn cn-ghost" id="cnl-print">Print</button><button type="button" class="cn-btn cn-ghost" id="cnl-clear">Start a new product</button></div></div>' +
+    '</div>' +
     '<p class="cn-disclaimer">An educational check for clinicians, dietitians and patients, not a prescription or individual advice. Photo reading can misread numbers, and database entries can be out of date: compare every value with the pack. Confirm the plan with the nephrologist and renal dietitian.</p>' +
     '</div>';
 
-  profile = U.profileCard($('cnl-prof'), function () { render(); renderIng(); paint(); });
+  profile = U.profileCard($('cnl-prof'), function () { render(); renderIng(); paint(); }, { compact: true });
+  // folds, fold toggles and the answer card's buttons (one listener for the whole tool)
+  function setColl(id, open) { var b = root.querySelector('[aria-controls="' + id + '"]'), x = $(id); if (!b || !x) return; b.setAttribute('aria-expanded', open ? 'true' : 'false'); x.hidden = !open; }
+  root.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.cx-coll-t, .cnc-tog, [data-cx], .cx-folded .cnc-head');
+    if (!t || !root.contains(t)) return;
+    if (t.classList.contains('cx-coll-t')) { setColl(t.getAttribute('aria-controls'), t.getAttribute('aria-expanded') !== 'true'); return; }
+    if (t.classList.contains('cnc-tog') || t.classList.contains('cnc-head')) {
+      var k = t.getAttribute('data-tog') || t.closest('.cnc-check').id.replace('cnc-', ''); foldU[k] = !isOpen(k); folds();
+      if (foldU[k]) go(k, true); return;
+    }
+    var g = t.getAttribute('data-cx');
+    if (g === 'save') { var sv = $('cibus-save'), s2 = $('cnl-sum'); (sv || s2).scrollIntoView({ behavior: 'smooth', block: 'center' }); var inp = sv && sv.querySelector('input'); if (inp) inp.focus({ preventScroll: true }); }
+    else openCheck(g);
+  });
   function pick(input, m) { input.addEventListener('change', function () { if (input.files && input.files[0]) readImage(input.files[0], m); input.value = ''; }); }
   pick($('cnl-cam'), 'nf'); pick($('cnl-file'), 'nf'); pick($('cni-cam'), 'ing'); pick($('cni-file'), 'ing');
   $('cnb-file').addEventListener('change', function () { var f = this.files && this.files[0]; if (f) readBarcodeFile(f); this.value = ''; });
@@ -996,13 +1147,13 @@
   window.addEventListener('beforeprint', function () { root.querySelectorAll('details.cni-item').forEach(function (d) { d.setAttribute('data-was', d.open ? '1' : ''); d.open = true; }); });
   window.addEventListener('afterprint', function () { root.querySelectorAll('details.cni-item').forEach(function (d) { d.open = d.getAttribute('data-was') === '1'; }); });
   syncPrefUI(); renderIng(); paint();
-  if (/^#ingredients?$/.test(location.hash)) setTimeout(function () { $('cnc-ing').scrollIntoView({ block: 'start' }); $('cnl-ing').focus({ preventScroll: true }); }, 300);
+  if (/^#ingredients?$/.test(location.hash)) setTimeout(function () { openCheck('ing', false); setColl('cni-list', true); $('cnc-ing').scrollIntoView({ block: 'start' }); $('cnl-ing').focus({ preventScroll: true }); }, 300);
   $('cnl-print').addEventListener('click', function () { window.print(); });
   $('cnl-clear').addEventListener('click', function () {
     $('cnl-text').value = ''; $('cnl-ing').value = ''; $('cnb-code').value = ''; $('cnb-q').value = ''; $('cnb-res').innerHTML = ''; bOut(''); msgFor('barcode', ''); msgFor('ing', '');
     $('cnl-fields').querySelectorAll('input,textarea').forEach(function (x) { x.value = ''; });
     $('cnl-amt').value = 1; $('cnl-amtu').value = 'serving'; $('cnl-basis').value = 'serving'; $('cnl-fields').hidden = true; $('cnl-out').innerHTML = ''; showMsg('');
-    st = { barcode: { src: null }, ing: { src: null }, nf: { src: null } };
+    st = { barcode: { src: null }, ing: { src: null }, nf: { src: null } }; foldU = {};
     root.querySelectorAll('.cnc-next').forEach(function (x) { x.innerHTML = ''; });
     renderIng(); paint(); go(on()[0]);
   });

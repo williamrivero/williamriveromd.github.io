@@ -10,7 +10,8 @@
     ['g5', 'CKD G5, not on dialysis (eGFR <15)'], ['hd', 'Hemodialysis'], ['pd', 'Peritoneal dialysis'], ['tx', 'Kidney transplant'], ['none', 'No CKD']];
 
   /* profileCard(host, onChange): renders the "Whose targets?" card. */
-  function profileCard(host, onChange) {
+  function profileCard(host, onChange, opts) {
+    opts = opts || {};   // opts.compact (Label Scanner / Cibus, Dec 12 2026): once set, one summary line; the meal budget folds
     var saved = N.loadProfile();
     var p = saved ? saved.p : { stage: 'g3a', sex: 'F' };
     var editing = !saved;
@@ -22,6 +23,28 @@
       var t = N.targets(p), b = N.mealBudget(t);
       var late = ['g3a', 'g3b', 'g4', 'g5'].indexOf(p.stage) >= 0;
       var html = '<h3>Whose targets?</h3>';
+      if (!editing && opts.compact) {
+        html = '<div class="cn-prof-line"><span class="cn-prof-for">Judging for</span><b>' + esc(t.stageLabel) + '</b>' +
+          (p.weight ? '<span>' + fmt(p.weight, 1) + ' kg</span>' : '') + (p.serumK ? '<span>K ' + esc(p.serumK) + '</span>' : '') +
+          (p.serumP ? '<span>P ' + esc(p.serumP) + ' mg/dL</span>' : '') + (p.diabetes ? '<span>Diabetes</span>' : '') +
+          '<button type="button" class="cn-linkbtn cn-noprint" id="cnp-edit">Change</button></div>' +
+          '<div class="cx-coll cn-prof-more"><button type="button" class="cx-coll-t" aria-expanded="false" aria-controls="cnp-budget">Budget for one meal</button><div class="cx-coll-b" id="cnp-budget" hidden>' +
+          '<div class="cn-budget" aria-label="Budget for one meal">' +
+          '<div>Sodium<b>≤ ' + fmt(b.sodium) + ' mg</b></div>' +
+          '<div>Potassium<b>' + (b.potassium ? '≤ ' + fmt(b.potassium) + ' mg' : 'Not restricted') + '</b></div>' +
+          '<div>Phosphorus<b>' + (b.phosphorus ? '≤ ' + fmt(b.phosphorus) + ' mg' : 'Not restricted') + '</b></div>' +
+          '<div>Protein<b>' + (b.proteinHi ? (Math.round(b.proteinLo) === Math.round(b.proteinHi) ? '≈ ' : fmt(b.proteinLo) + '–') + fmt(b.proteinHi) + ' g' : 'Enter weight') + '</b></div>' +
+          (b.fluid ? '<div>Fluid<b>≤ ' + fmt(b.fluid) + ' mL</b></div>' : '') + '</div>' +
+          '<p class="cn-src">One meal = 30% of the day (three meals and a snack). Sodium: ' + esc(t.sodium.src) + '. Potassium: ' + esc(t.potassium.src) + '. Phosphorus: ' + esc(t.phosphorus.src) + '. Protein: ' + esc(t.protein.src) + (t.weightBasis.kg ? ' (' + esc(t.weightBasis.note) + ')' : '') + '.</p>' +
+          '<div class="cn-row cn-noprint">' + (saved ? '<button type="button" class="cn-btn cn-ghost" id="cnp-clear">Forget on this device</button>' : '') +
+          '<a class="cn-hint" href="/guides/calc-ckd-nutrition-rx">Full prescription: Nutrition Prescription Calculator</a></div></div></div>';
+        host.classList.add('cn-prof-compact');
+        host.innerHTML = html;
+        host.querySelector('#cnp-edit').addEventListener('click', function () { editing = true; render(); });
+        if (host.querySelector('#cnp-clear')) host.querySelector('#cnp-clear').addEventListener('click', function () { N.clearProfile(); saved = null; editing = true; render(); });
+        return;
+      }
+      host.classList.remove('cn-prof-compact');
       if (!editing) {
         html += '<div class="cn-prof-sum"><span><b>' + esc(t.stageLabel) + '</b></span>' +
           (p.weight ? '<span>Weight <b>' + fmt(p.weight, 1) + ' kg</b></span>' : '') +
