@@ -62,7 +62,7 @@
     review:      { label: "Feedback",    hint: "Rate the site, tell us what to improve",           icon: '<path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 6L12 16.6l-5.3 2.9 1.2-6-4.5-4.1 6-.7z"/>' }
   };
   // wide = full-width row card; others pair up two per row
-  var APPS = [["Schola", "/academy/", "schola"], ["Dosis", "/drugs/", "dosis"], ["Imago", "/guides/nephrology-atlas", "imago"], ["Paratus", "/paratus/", "paratus"]];
+  var APPS = [["Schola", "/academy/", "schola"], ["Dosis", "/drugs/", "dosis"], ["Imago", "/guides/nephrology-atlas", "imago"], ["Paratus", "/paratus/", "paratus"], ["Cibus", "/guides/ckd-label-scanner", "cibus"]];   // Cibus = the Food Label Scanner app (Dec 12 2026)
   var GROUPS = [
     { id: "base",    title: "Orient",  items: [["home", 1]] },
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
