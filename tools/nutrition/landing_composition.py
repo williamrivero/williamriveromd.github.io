@@ -133,7 +133,7 @@ PAGES = {
         rows=["Sodium", "Potassium", "Phosphorus", "Protein", "Fluid"],
     ),
     "label": dict(
-        file="guides/ckd-label-scanner.html", kind="label",
+        file="guides/ckd-label-scanner.html", kind="label", video="cibus",
         eyebrow="Nutrition · CKD · Label scanner", reel_name="Labels",
         actions=[("#scanner", "Scan a label", True), ("calc-ckd-nutrition-rx.html", "Set the patient’s targets", False)],
         panel_top="Label scan · one serving", panel_aria="Label scan: sample labels read and judged against one patient’s meal budget",
@@ -170,7 +170,8 @@ def original(s):
 
 def render(s, c):
     sys.path.insert(0, str(ROOT)); import explainer_embed as xe   # one cartoon explainer for all three tools (Dec 8 2026)
-    xpl = xe.embed("nutrition-tools", "nutrition-tools-explainer")
+    vid = c.get("video", "nutrition-tools")   # the Label Scanner shows its own Cibus explainer (Dec 12 2026)
+    xpl = xe.embed(vid, vid + "-explainer")
     h1, desc, meta = original(s)
     h1 = c.get("h1", h1)
     css = re.search(r'<style id="rcm-share-slot-css">.*?</style>', s, re.S)   # patch_share_slot.py's sizing, kept

@@ -88,6 +88,15 @@ VIDEOS = [
              "context, the color badges and interpretations panel by panel, the derived calculations, the PDF report card, and "
              "comparing reports from different dates in a lab flow sheet. Decision support, not a diagnosis. Free.",
      "tool": "/guides/lab-interpreter-guide", "tool_label": "Open the Lab Interpreter", "script": "lab-interpreter"},
+    {"name": "cibus", "video": "/videos/tools/cibus-explainer.mp4",
+     "poster": "videos/tools/cibus-explainer.jpg",
+     "title": "Meet Cibus, the Food Label Scanner",
+     "desc": "A walkthrough of Cibus, the Food Label Scanner on your phone: set whose targets, then three checks one at a "
+             "time. The Barcode Check reads the barcode on the phone and, if you allow it, looks the product up in the Cibus "
+             "database or Open Food Facts; the Ingredients Check flags phosphate, potassium and sodium additives and cancer "
+             "classifications; the Nutrition Facts Check judges one serving against the meal budget, with unknown never "
+             "counted as zero. Save, share, and install it to work with no signal. Free.",
+     "tool": "/guides/ckd-label-scanner", "tool_label": "Open Cibus", "script": "cibus"},
     {"name": "nutrition-tools", "video": "/videos/tools/nutrition-tools-explainer.mp4",
      "poster": "videos/tools/nutrition-tools-explainer.jpg",
      "title": "How to use the Nutrition Tools: a cartoon explainer",
@@ -242,8 +251,8 @@ GROUPS = [
      ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),
     ("Drug Index and Dosis", "Finding a medicine, checking interactions and building a medicine schedule.",
      ["drug-index", "interaction-checker", "med-scheduler"]),
-    ("Clinical tools: Renal Rx Check, Lab Interpreter and Nutrition Tools", "Checking a prescription for the kidney, reading a lab report, and setting and checking a CKD diet.",
-     ["rx-check", "lab-interpreter", "nutrition-tools"]),
+    ("Clinical tools: Renal Rx Check, Lab Interpreter, Nutrition Tools and Cibus", "Checking a prescription for the kidney, reading a lab report, setting and checking a CKD diet, and scanning a food label.",
+     ["rx-check", "lab-interpreter", "nutrition-tools", "cibus"]),
     ("Calculators and Calculo", "Clinical calculators across every specialty, online or offline.", ["calculo"]),
     ("Handouts and medicines at home", "How to use the printable handouts, and how to inject EPO and insulin at home, step by step.",
      ["handouts", "epo-injection", "insulin-injection"]),
@@ -581,6 +590,7 @@ SHARE = {
     "guides": ("Find a plain-language kidney guide in English, Tagalog, Cebuano or Kapampangan, with definitions you can tap.", "patients and families"),
     "rx-check": ("Check a whole prescription for the kidney before you prescribe: reviewed doses, graded interactions and herbs.", "clinicians"),
     "lab-interpreter": ("Read a lab report against guideline targets in minutes, from a PDF or a photo, and compare visits in one flow sheet.", "clinicians"),
+    "cibus": ("Scan a food's barcode, ingredients and Nutrition Facts on your phone and see what they mean for the kidneys.", "patients and clinicians"),
     "nutrition-tools": ("Set a CKD patient's daily nutrition targets, then check a Filipino recipe or a food label against them.", "clinicians and dietitians"),
     "handouts": ("Find a printable handout to fill in and bring to every visit, from Filipino-kitchen food guides to emergency plans.", None),
     "epo-injection": ("Learn how to inject EPO safely at home, from the blood pressure check to cold storage and when to call your team.", None),
@@ -609,7 +619,9 @@ def share_desc(v: dict, dur: str) -> str:
 
 # Social caption written for a promo video instead of the "<title> — <description>" message (Dec 12 2026, William).
 CAPTION = {"renal-arcade": "Need a little break? The Renal Arcade has 13 free kidney-themed games for patients, families, the dialysis team, "
-                           "students and doctors. No download. Play a little. Learn a little. Watch the 1-minute teaser:"}
+                           "students and doctors. No download. Play a little. Learn a little. Watch the 1-minute teaser:",
+           "cibus": "Is this food safe for the kidneys? Cibus reads a food label on your phone: the barcode, the ingredients and the "
+                    "Nutrition Facts, judged against one patient's meal budget. Free, and it works with no signal. Watch the 2-minute explainer:"}
 
 
 def share_text(v: dict, dur: str) -> str:
