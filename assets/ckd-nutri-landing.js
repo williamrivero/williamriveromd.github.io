@@ -196,6 +196,11 @@
     });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else setTimeout(start, 0);
+  // Start only after every deferred script has run: the tools' samples (ckd-label.js, the recipe analyzer) load AFTER this
+  // file, and a setTimeout at readyState 'interactive' could fire between deferred scripts, leaving the panel on its empty
+  // placeholder (seen live Dec 12 2026). DOMContentLoaded fires after all deferred scripts; load is the fallback.
+  var booted = false;
+  function boot() { if (booted || !window.RCMNutri) return; booted = true; start(); }
+  if (document.readyState === 'complete') setTimeout(boot, 0);
+  else { document.addEventListener('DOMContentLoaded', boot); window.addEventListener('load', boot); }
 })();
