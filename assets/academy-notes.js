@@ -396,6 +396,7 @@
     '<div class="rcn-list" tabindex="-1"></div>' +
     '<div class="rcn-other"></div>' +
     '<div class="rcn-actions">' +
+    '<button type="button" data-act="resume" class="rcn-primary" hidden>Pick up where you left off</button>' +
     '<button type="button" data-act="printpage" class="rcn-primary">Print this module</button>' +
     '<button type="button" data-act="md">Export notes (.md)</button>' +
     '<button type="button" data-act="print">Print my notes</button>' +
@@ -491,7 +492,15 @@
     return false;
   }
 
-  function openDrawer() { closePop(); hideBar(); drawer.classList.add('rcn-show'); renderList(); list.focus({ preventScroll: true }); }
+  function openDrawer() {
+    closePop(); hideBar();
+    var rb = drawer.querySelector('[data-act="resume"]');     // brings back an auto-hidden resume prompt (Dec 12 2026)
+    if (rb) {
+      rb.hidden = !pendingResume;
+      if (pendingResume) rb.textContent = pendingResume.label === 'Continue' ? 'Continue where you left off' : 'Pick up where you left off';
+    }
+    drawer.classList.add('rcn-show'); renderList(); list.focus({ preventScroll: true });
+  }
   function closeDrawer() { drawer.classList.remove('rcn-show'); }
   drawer.querySelector('.rcn-x').addEventListener('click', closeDrawer);
 
@@ -581,6 +590,7 @@
     if (!b) return;
     var act = b.getAttribute('data-act');
     if (act === 'printpage') { closeDrawer(); setTimeout(function () { window.print(); }, 250); return; }
+    if (act === 'resume') { var pr = pendingResume; pendingResume = null; closeDrawer(); if (pr) pr.onGo(); return; }
     if (act === 'md') { if (!notes.length) return toast('No notes on this page yet.'); download('my-notes-' + slug() + '.md', 'text/markdown', toMarkdown()); }
     else if (act === 'print') { if (!notes.length) return toast('No notes on this page yet.'); printNotes(); }
     else if (act === 'backup') backup();
@@ -594,7 +604,7 @@
         }
       } catch (e) {}
       userScrolled = false;
-      resumeBar.classList.remove('rcn-show');
+      hideResume(); pendingResume = null;
       toast('Reading positions forgotten in every module. Notes and bookmarks are kept.');
     }
     else if (act === 'clear') {
@@ -777,20 +787,53 @@
   resumeBar.setAttribute('role', 'region');
   resumeBar.setAttribute('aria-label', 'Resume reading');
   document.body.appendChild(resumeBar);
+  /* Idle auto-hide (Dr. Rivero, Dec 12 2026: "auto hide ... if there is no interaction"): the prompt fades and
+     slides away after RESUME_IDLE_MS with no interaction. Hovering, focusing or touching it pauses the timer; the
+     clock only runs while the page is visible. Auto-hiding does not mark the spot dismissed, and the bookmarks /
+     notes drawer offers "Pick up where you left off" until the reader goes there or dismisses it. */
+  var RESUME_IDLE_MS = 9000, pendingResume = null, rsTimer = 0, rsLeft = 0, rsSince = 0, rsHeld = false;
+  function hideResume(auto) {
+    clearTimeout(rsTimer); rsTimer = 0;
+    resumeBar.classList.toggle('rcn-auto', !!auto);
+    resumeBar.classList.remove('rcn-show');
+  }
+  function rsRun() {
+    clearTimeout(rsTimer); rsTimer = 0;
+    if (rsHeld || !resumeBar.classList.contains('rcn-show') || document.visibilityState === 'hidden') return;
+    rsSince = Date.now();
+    rsTimer = setTimeout(function () {
+      if (resumeBar.contains(document.activeElement)) return;     // never pull it from under keyboard focus
+      hideResume(true);
+    }, rsLeft);
+  }
+  function rsPause() {
+    if (rsTimer) { rsLeft = Math.max(0, rsLeft - (Date.now() - rsSince)); clearTimeout(rsTimer); rsTimer = 0; }
+  }
+  function rsHold() { rsHeld = true; rsPause(); }
+  function rsRelease() { rsHeld = false; rsLeft = Math.max(rsLeft, 4000); rsRun(); }
+  resumeBar.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') rsHold(); });
+  resumeBar.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !resumeBar.contains(document.activeElement)) rsRelease(); });
+  resumeBar.addEventListener('focusin', rsHold);
+  resumeBar.addEventListener('focusout', function (e) { if (!resumeBar.contains(e.relatedTarget) && !(matchMedia('(hover:hover)').matches && resumeBar.matches(':hover'))) rsRelease(); });
+  resumeBar.addEventListener('touchstart', function () { rsHold(); setTimeout(rsRelease, 1500); }, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') rsPause(); else rsRun(); });
   function showResume(html, onGo, label, onDismiss) {
     resumeBar.innerHTML = '<div class="rcn-rs-txt">' + html + '</div>' +
       '<button type="button" class="rcn-rs-go">' + (label || 'Resume') + '</button>' +
       '<button type="button" class="rcn-x rcn-rs-x" aria-label="Dismiss">×</button>';
+    pendingResume = { onGo: onGo, label: label || 'Resume' };
+    resumeBar.classList.remove('rcn-auto');
     resumeBar.classList.add('rcn-show');
-    resumeBar.querySelector('.rcn-rs-go').addEventListener('click', function () { resumeBar.classList.remove('rcn-show'); onGo(); });
+    rsHeld = false; rsLeft = RESUME_IDLE_MS; rsRun();
+    resumeBar.querySelector('.rcn-rs-go').addEventListener('click', function () { hideResume(); pendingResume = null; onGo(); });
     resumeBar.querySelector('.rcn-rs-x').addEventListener('click', function () {
-      resumeBar.classList.remove('rcn-show');
+      hideResume(); pendingResume = null;
       if (onDismiss) onDismiss();          // dismissed: do not offer this spot again until the learner reads further
     });
     var start = window.pageYOffset;
     window.addEventListener('scroll', function hide() {
       if (Math.abs(window.pageYOffset - start) > window.innerHeight * 1.5) {
-        resumeBar.classList.remove('rcn-show');
+        hideResume(true);
         window.removeEventListener('scroll', hide);
       }
     }, { passive: true });
@@ -887,6 +930,10 @@
     '.rcn-bm-x{border:0;background:none;color:#6b7686;font-size:20px;line-height:1;padding:0 4px}' +
     '.rcn-resume{position:fixed;z-index:100000;left:50%;bottom:22px;transform:translate(-50%,24px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;background:#1F3864;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 12px 36px rgba(15,30,46,.35);width:max-content;max-width:min(94vw,560px);transition:opacity .2s,transform .2s}' +
     '.rcn-resume.rcn-show{opacity:1;transform:translate(-50%,0);pointer-events:auto}' +
+    '.rcn-resume.rcn-auto{transition:opacity .6s ease,transform .6s ease}' +
+    /* sit above the bottom dock and phone tab bar instead of covering them (Dec 12 2026) */
+    'html:has(.rcm-dock-item) .rcn-resume{bottom:calc(var(--rc-dock-offset,0px) + var(--rc-dock-h,56px) + 10px + var(--rc-dock-sa,0px))}' +
+    '@media (prefers-reduced-motion:reduce){.rcn-resume,.rcn-resume.rcn-auto{transform:translate(-50%,0);transition:opacity .2s linear}}' +
     '.rcn-rs-txt{display:flex;flex-direction:column;min-width:0}.rcn-rs-txt b{font-weight:700}.rcn-rs-txt span{font-size:12.5px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.rcn-rs-go{border:0;background:#C55A11;color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;flex:none}' +
     '.rcn-resume .rcn-x{color:#fff;opacity:.85}' +
