@@ -46,3 +46,5 @@ html[data-shade=epaper] :is(.at-hero,.at-count-section,.at-visual){background:#f
 .at-hero .at-section-footer{position:relative;z-index:1;isolation:isolate;background:#102a37;display:flow-root}
 html[data-shade=epaper] .at-hero .at-section-footer{background:#fff}
 @media print{.at-hero .at-section-footer{background:#fff}}
+/* Dark/Dim: the section pages keep the light --teal and have no --muted, so the role cards fell to ~2:1 (contrast audit Dec 12 2026) */
+html[data-theme="dark"] .at-scenarios{--teal:#5fc0b3;--muted:#a3b2c2}

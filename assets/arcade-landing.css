@@ -18,3 +18,5 @@ html[data-shade="epaper"] .al-hero,html[data-shade="epaper"] .al-counts{backgrou
 .al-share:active{background:rgba(217,232,237,.14)}
 @media (hover:hover) and (pointer:fine){.al-share:hover{background:rgba(217,232,237,.12);border-color:#d9e8ed}}
 html[data-shade="epaper"] .al-share{border-color:#555;background:transparent}
+/* E-paper: #al-title etc. are ID selectors, so the E-paper #111 rule above lost and they stayed white on white (contrast audit Dec 12 2026) */
+html[data-shade="epaper"] .al-selector :is(#al-title,#al-description,#al-category-link){color:#111}
