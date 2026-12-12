@@ -367,7 +367,8 @@
   // Where each check's data came from: photo, pdf, typed, sample, db (Open Food Facts, not checked against this pack).
   var st = { barcode: { src: null }, ing: { src: null }, nf: { src: null } };
   var CHECK_NAME = { barcode: 'Barcode Check', ing: 'Ingredients Check', nf: 'Nutrition Facts Check' };
-  var SRC_NAME = { photo: 'from a photo', pdf: 'from a PDF', typed: 'typed in', sample: 'sample label', db: 'from Open Food Facts, not checked against this pack' };
+  var SRC_NAME = { photo: 'from a photo', pdf: 'from a PDF', typed: 'typed in', sample: 'sample label', db: 'from Open Food Facts, not checked against this pack', rcm: 'from the Cibus database (reviewed), not checked against this pack' };
+  function isDb(src) { return src === 'db' || src === 'rcm'; }
   function msgFor(m, text, kind, html) {
     var box = $({ ing: 'cni-msg', barcode: 'cnb-msg' }[m] || 'cnl-msg');
     box.innerHTML = text || html ? '<div class="cn-alert ' + (kind || 'warn') + '">' + (text ? esc(text) : '') + (html || '') + '</div>' : '';
@@ -409,7 +410,7 @@
       nextUp('ing');
       return;
     }
-    var before = st.nf.src === 'db' ? vals() : null, hadIng = !!$('cnl-ing').value.trim();
+    var before = isDb(st.nf.src) ? vals() : null, hadIng = !!$('cnl-ing').value.trim();
     fillParsed(p, msg, true, src);
     var extra = '';
     if (before) {
@@ -619,7 +620,7 @@
     if (pref.lookup !== 'no' && navigator.onLine === false) { st.barcode.state = 'error'; bOut('<p class="cn-sub" style="margin:0">Barcode <b>' + esc(code) + '</b> read. You are offline, so it was not looked up. Go on with the photo checks; they work offline.</p>'); paint(); nextUp('barcode', true); return; }
     if (pref.lookup === 'yes') return doLookup(code);
     if (pref.lookup === 'no') { bOut('<p class="cn-sub" style="margin:0">Barcode <b>' + esc(code) + '</b> read. Online lookup is off, so nothing was sent. You can turn it on under <b>Choose your checks</b>.</p>'); nextUp('barcode'); return; }
-    bOut('<div class="cnb-ask" role="group" aria-label="Look up this barcode online?"><p><b>Look up barcode ' + esc(code) + ' in Open Food Facts?</b> Only the barcode number is sent. Your profile, photos and results stay on this device.</p>' +
+    bOut('<div class="cnb-ask" role="group" aria-label="Look up this barcode online?"><p><b>Look up barcode ' + esc(code) + '?</b> Only the barcode number is sent, to the Cibus database and Open Food Facts. Your profile, photos and results stay on this device.</p>' +
       '<div class="cn-row"><button type="button" class="cn-btn" data-lk="once">Look it up</button><button type="button" class="cn-btn cn-ghost" data-lk="yes">Always look up</button><button type="button" class="cn-btn cn-ghost" data-lk="no">Don\'t look up</button></div></div>');
     $('cnb-out').querySelectorAll('[data-lk]').forEach(function (bt) {
       bt.addEventListener('click', function () {
@@ -631,35 +632,110 @@
     });
   }
   function bOut(h) { $('cnb-out').innerHTML = h; }
+  // the shared Cibus database (labels readers shared and Dr. Rivero approved): same origin, barcode number only
+  function ownLabel(code) {
+    if (navigator.onLine === false || !window.fetch) return Promise.resolve(null);
+    var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+    return fetch('/api/cibus?code=' + code, { signal: ctl && ctl.signal, credentials: 'omit' })
+      .then(function (r) { clearTimeout(t); return r.ok ? r.json() : null; })
+      .then(function (j) { return j && j.found && j.label ? j.label : null; }, function () { clearTimeout(t); return null; });
+  }
+  function fillFrom(pr, src, msg) {
+    var used = [], nV = FIELDS.filter(function (f) { return pr.vals[f[0]] != null; }).length;
+    if (pr.ing && !st.ing.src) { setIng(pr.ing, src); used.push('Ingredients Check'); }
+    if (nV && !st.nf.src) {
+      fillParsed({ notes: [], per100: pr.per100, servingG: pr.servingG, kcal: pr.vals.kcal, protein: pr.vals.protein, sodium: pr.vals.sodium, potassium: pr.vals.potassium,
+        phosphorus: pr.vals.phosphorus, carb: pr.vals.carb, sugar: pr.vals.sugar, fat: pr.vals.fat }, msg, true, src);
+      used.push('Nutrition Facts Check');
+    }
+    return used;
+  }
   function doLookup(code) {
-    bOut('<p class="cn-sub" style="margin:0">Looking up ' + esc(code) + ' in Open Food Facts…</p>');
-    lookup(code).then(function (r) {
-      var pr = r.p; st.barcode.product = pr; st.barcode.state = pr ? 'found' : 'missing';
+    bOut('<p class="cn-sub" style="margin:0">Looking up ' + esc(code) + '…</p>');
+    Promise.all([ownLabel(code), lookup(code).then(function (r) { return r; }, function (e) { return { err: e }; })]).then(function (res) {
+      var own = res[0], r = res[1], pr = r.p || null, html = '', urgent = false;
+      if (own) {
+        var nV = FIELDS.filter(function (f) { return own.vals[f[0]] != null; }).length;
+        var used = fillFrom(own, 'rcm', 'From the Cibus database (a label shared by a reader and reviewed by Renal Care Matters), not checked against this pack. Take a photo of the panel to confirm.');
+        html += '<div class="cnb-prod cnb-own"><span class="cnb-db own">Cibus database · reviewed ' + esc(own.reviewed) + '</span><h4>' + esc(own.name || 'Unnamed product') + '</h4>' +
+          '<p class="cn-sub" style="margin:0">' + esc([own.brand, own.qty].filter(Boolean).join(' · ')) + '</p>' +
+          '<ul class="cnb-has"><li class="' + (own.ing ? 'y' : 'n') + '">Ingredient list ' + (own.ing ? 'found' : 'missing') + '</li><li class="' + (nV >= 3 ? 'y' : 'n') + '">Nutrition values: ' + nV + ' of 8' + (own.vals.potassium == null ? ' (no potassium)' : '') + (own.vals.phosphorus == null ? ' (no phosphorus)' : '') + '</li></ul>' +
+          (used.length ? '<p class="cn-sub">Filled in: ' + esc(used.join(' and ')) + '. A reader read this from the pack and Renal Care Matters reviewed it, but packs change: confirm with a photo.</p>' : '<p class="cn-sub">Your own photo readings are kept.</p>') + '</div>';
+      }
+      if (r.err && !own) { st.barcode.state = 'error'; bOut('<p class="cn-sub" style="margin:0">' + esc(r.err.message || String(r.err)) + '</p>'); paint(); nextUp('barcode'); return; }
+      st.barcode.product = pr && own ? Object.assign({}, pr, { name: own.name || pr.name, brand: own.brand || pr.brand, qty: own.qty || pr.qty }) : pr || (own ? { name: own.name, brand: own.brand, qty: own.qty, ns: null, nova: null, gs: null } : null);
+      st.barcode.state = st.barcode.product ? 'found' : 'missing';
       var link = OFF + '/product/' + code, attrib = '<p class="cnb-attrib">Product data © Open Food Facts contributors, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. <a href="' + link + '" target="_blank" rel="noopener">See this product on Open Food Facts</a>.</p>';
       if (pr && pr.img) attrib = attrib.replace('</p>', ' ' + PHOTO_CREDIT + ' Compare the photo with your pack: it may show an older design.</p>');
-      if (!pr) {
-        bOut('<p class="cn-sub" style="margin:0"><b>Not in Open Food Facts yet.</b> Many Philippine products are missing. Go on with the Ingredients Check and Nutrition Facts Check using photos of the pack. (Anyone can add a product at <a href="' + OFF + '" target="_blank" rel="noopener">openfoodfacts.org</a>.)</p>');
+      if (!pr && !own) {
+        bOut('<p class="cn-sub" style="margin:0"><b>Not in the Cibus database or Open Food Facts yet.</b> Many Philippine products are missing. Go on with the Ingredients Check and Nutrition Facts Check using photos of the pack. Afterwards you can share the label from the summary so the next person finds it.</p>');
         paint(); nextUp('barcode', true); return;
       }
-      var hasIng = !!pr.ing, hasNf = pr.nVals >= 3;
-      var used = [];
-      if (hasIng && !st.ing.src) { setIng(pr.ing, 'db'); used.push('Ingredients Check'); }
-      if (pr.nVals && !st.nf.src) {
-        fillParsed({ notes: [], per100: pr.per100, servingG: pr.servingG, kcal: pr.vals.kcal, protein: pr.vals.protein, sodium: pr.vals.sodium, potassium: pr.vals.potassium,
-          phosphorus: pr.vals.phosphorus, carb: pr.vals.carb, sugar: pr.vals.sugar, fat: pr.vals.fat }, 'From Open Food Facts, not checked against this pack. Take a photo of the panel to confirm.', true, 'db');
-        used.push('Nutrition Facts Check');
-      }
-      var miss = [];
-      if (!hasIng) miss.push('no ingredient list'); if (!hasNf) miss.push(pr.nVals ? 'only ' + pr.nVals + ' of 8 nutrition values' : 'no nutrition values');
-      bOut('<div class="cnb-prod">' + (pr.img ? '<a class="cnb-photo" href="' + esc(pr.imgBig || pr.img) + '" target="_blank" rel="noopener"><img src="' + esc(pr.img) + '" alt="Front of the pack as photographed by an Open Food Facts contributor" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>' : '') +
-        '<span class="cnb-db">From database, not checked against this pack</span><h4>' + esc(pr.name || 'Unnamed product') + '</h4>' +
-        '<p class="cn-sub" style="margin:0">' + esc([pr.brand, pr.qty].filter(Boolean).join(' · ')) + (pr.serving ? ' · serving ' + esc(pr.serving) : '') + '</p>' +
-        '<ul class="cnb-has"><li class="' + (hasIng ? 'y' : 'n') + '">Ingredient list ' + (hasIng ? 'found' : 'missing') + '</li><li class="' + (hasNf ? 'y' : 'n') + '">Nutrition values: ' + pr.nVals + ' of 8' + (pr.vals.potassium == null ? ' (no potassium)' : '') + (pr.vals.phosphorus == null ? ' (no phosphorus)' : '') + '</li></ul>' +
-        (used.length ? '<p class="cn-sub">Filled in: ' + esc(used.join(' and ')) + '. Packs change and entries have mistakes, so confirm each with a photo of the pack.</p>' : '<p class="cn-sub">Your own photo readings are kept; the database did not replace them.</p>') +
-        (pr.zeroed.length ? '<p class="cn-sub">The database lists ' + esc(pr.zeroed.join(' and ')) + ' as 0, which usually means nobody entered it. It is treated as unknown, not zero.</p>' : '') +
-        (miss.length ? '<p class="cn-sub"><b>Incomplete entry</b> (' + esc(miss.join(', ')) + '): photograph the pack for the missing part.</p>' : '') + scoresHtml(pr) + attrib + '</div>');
-      paint(); nextUp('barcode', !!miss.length);
-    }).catch(function (e) { st.barcode.state = 'error'; bOut('<p class="cn-sub" style="margin:0">' + esc(e.message || String(e)) + '</p>'); paint(); nextUp('barcode'); });
+      if (pr) {
+        var hasIng = !!pr.ing, hasNf = pr.nVals >= 3;
+        var used2 = fillFrom(pr, 'db', 'From Open Food Facts, not checked against this pack. Take a photo of the panel to confirm.');
+        var miss = [];
+        if (!hasIng) miss.push('no ingredient list'); if (!hasNf) miss.push(pr.nVals ? 'only ' + pr.nVals + ' of 8 nutrition values' : 'no nutrition values');
+        urgent = !own && !!miss.length;
+        html += '<div class="cnb-prod">' + (pr.img ? '<a class="cnb-photo" href="' + esc(pr.imgBig || pr.img) + '" target="_blank" rel="noopener"><img src="' + esc(pr.img) + '" alt="Front of the pack as photographed by an Open Food Facts contributor" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>' : '') +
+          '<span class="cnb-db">Open Food Facts · not checked against this pack</span><h4>' + esc(pr.name || 'Unnamed product') + '</h4>' +
+          '<p class="cn-sub" style="margin:0">' + esc([pr.brand, pr.qty].filter(Boolean).join(' · ')) + (pr.serving ? ' · serving ' + esc(pr.serving) : '') + '</p>' +
+          '<ul class="cnb-has"><li class="' + (hasIng ? 'y' : 'n') + '">Ingredient list ' + (hasIng ? 'found' : 'missing') + '</li><li class="' + (hasNf ? 'y' : 'n') + '">Nutrition values: ' + pr.nVals + ' of 8' + (pr.vals.potassium == null ? ' (no potassium)' : '') + (pr.vals.phosphorus == null ? ' (no phosphorus)' : '') + '</li></ul>' +
+          (used2.length ? '<p class="cn-sub">Filled in: ' + esc(used2.join(' and ')) + '. Packs change and entries have mistakes, so confirm each with a photo of the pack.</p>' : (own ? '<p class="cn-sub">The Cibus database values are used; this entry is shown for its scores and photo.</p>' : '<p class="cn-sub">Your own photo readings are kept; the database did not replace them.</p>')) +
+          (pr.zeroed.length ? '<p class="cn-sub">The database lists ' + esc(pr.zeroed.join(' and ')) + ' as 0, which usually means nobody entered it. It is treated as unknown, not zero.</p>' : '') +
+          (miss.length && !own ? '<p class="cn-sub"><b>Incomplete entry</b> (' + esc(miss.join(', ')) + '): photograph the pack for the missing part.</p>' : '') + scoresHtml(pr) + attrib + '</div>';
+      } else if (r.err) html += '<p class="cn-sub">' + esc(r.err.message || String(r.err)) + '</p>';
+      bOut(html); paint(); nextUp('barcode', urgent);
+    });
+  }
+  // ── Share a label with the Cibus database: only what the reader read from the pack, only with consent, reviewed before use ──
+  var shared = {};
+  function shareable() {
+    var c = st.barcode.code, okS = /^(photo|pdf|typed)$/;
+    return !!c && (okS.test(st.ing.src || '') || okS.test(st.nf.src || '')) && !shared[c];
+  }
+  function shareUI() {
+    var box = $('cnl-share'); if (!box) return;
+    if (!shareable()) { if (!shared[st.barcode.code]) box.innerHTML = ''; return; }
+    if (box.dataset.code === st.barcode.code && box.innerHTML) return;
+    box.dataset.code = st.barcode.code;
+    box.innerHTML = '<button type="button" class="cn-btn cn-ghost" id="cnl-sharebtn">Share this label with the Cibus database</button>';
+    $('cnl-sharebtn').addEventListener('click', openShare);
+  }
+  function openShare() {
+    var box = $('cnl-share'), pr = st.barcode.product || {}, okS = /^(photo|pdf|typed)$/;
+    var sendIng = okS.test(st.ing.src || ''), sendNf = okS.test(st.nf.src || '');
+    box.innerHTML = '<form class="cnl-shareform" id="cnl-shareform"><h4 class="cnc-sub">Share this label</h4>' +
+      '<p class="cn-sub">Help the next person who scans barcode <b>' + esc(st.barcode.code) + '</b>. Renal Care Matters checks each label before anyone else sees it.</p>' +
+      '<div class="cn-grid"><div class="cn-field"><label for="cs-name">Product name</label><input id="cs-name" maxlength="120" required value="' + esc(pr.name || '') + '" placeholder="e.g. Beef na Beef instant mami"></div>' +
+      '<div class="cn-field"><label for="cs-brand">Brand</label><input id="cs-brand" maxlength="80" value="' + esc(pr.brand || '') + '"></div>' +
+      '<div class="cn-field"><label for="cs-qty">Pack size</label><input id="cs-qty" maxlength="40" value="' + esc(pr.qty || '') + '" placeholder="e.g. 55 g"></div></div>' +
+      '<p class="cn-sub" style="margin:8px 0 4px">What is sent: the barcode, these names, ' + [sendIng ? 'the ingredient list' : '', sendNf ? 'the Nutrition Facts values' : ''].filter(Boolean).join(' and ') + ', as they now read on this page. Correct anything misread first. No photo, profile or patient detail is sent.</p>' +
+      '<label class="cnb-ph"><input type="checkbox" id="cs-ok"> I read these from the pack myself and agree to share them</label>' +
+      '<input type="text" name="website" id="cs-hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
+      '<div class="cn-row"><button type="submit" class="cn-btn">Send for review</button><button type="button" class="cn-btn cn-ghost" id="cs-cancel">Cancel</button></div><div id="cs-msg" aria-live="polite"></div></form>';
+    var t0 = Date.now();
+    $('cs-cancel').addEventListener('click', function () { box.innerHTML = ''; box.dataset.code = ''; shareUI(); });
+    $('cnl-shareform').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var m = $('cs-msg');
+      if (!$('cs-ok').checked) { m.innerHTML = '<p class="cn-sub">Tick the box to agree first.</p>'; return; }
+      if (navigator.onLine === false) { m.innerHTML = '<p class="cn-sub">You are offline. Share it when you are back online.</p>'; return; }
+      var v = vals(), body = { code: st.barcode.code, name: $('cs-name').value.trim(), brand: $('cs-brand').value.trim(), qty: $('cs-qty').value.trim(),
+        consent: true, website: $('cs-hp').value, elapsed: Date.now() - t0,
+        src_ing: sendIng ? st.ing.src : null, ingredients: sendIng ? $('cnl-ing').value.trim() : '',
+        src_nf: sendNf ? st.nf.src : null, per100: $('cnl-basis').value === '100g', serving_g: $('cnl-sg').value === '' ? null : +$('cnl-sg').value, vals: {} };
+      if (sendNf) FIELDS.forEach(function (f) { body.vals[f[0]] = v[f[0]]; });
+      var btn = e.submitter || $('cnl-shareform').querySelector('[type=submit]'); btn.disabled = true;
+      fetch('/api/cibus', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit' })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+        .then(function (r) {
+          if (r.j.ok) { shared[st.barcode.code] = 1; box.innerHTML = '<p class="cn-sub cnl-shared">Thank you. The label was sent for review. Once approved, anyone who scans this barcode gets it.</p>'; return; }
+          btn.disabled = false;
+          var why = { name: 'Type the product name.', empty: 'There is not enough to share yet: read the ingredient list or at least three nutrition values.', value: 'One of the values looks wrong (' + (r.j.field || '') + '). Check it against the pack.', limit: 'You have shared many labels today. Please try again tomorrow.', queue_full: 'Many labels are waiting for review. Please try again in a few days.', too_fast: 'Please try again.', not_configured: 'Sharing is not available yet.' }[r.j.error];
+          m.innerHTML = '<p class="cn-sub">' + esc(why || 'It could not be sent. Please try again later.') + '</p>';
+        }, function () { btn.disabled = false; m.innerHTML = '<p class="cn-sub">It could not be sent. Check the connection and try again.</p>'; });
+    });
   }
   // ── Search by name: the typed words go to Open Food Facts (full-text search is Search-a-licious; the legacy
   // /cgi/search.pl is the fallback). Their limit is 10 searches a minute per address and no search-as-you-type,
@@ -741,7 +817,7 @@
   function stateOf(k) {
     if (pref.off[k]) return 'off';
     if (k === 'barcode') return st.barcode.code ? (st.barcode.state === 'found' ? 'done' : 'part') : 'todo';
-    var src = st[k].src; return !src ? 'todo' : (src === 'db' ? 'db' : 'done');
+    var src = st[k].src; return !src ? 'todo' : (isDb(src) ? 'db' : 'done');
   }
   function stateText(k) {
     var s = stateOf(k);
@@ -750,7 +826,7 @@
     if (k === 'barcode') {
       var b = st.barcode, pr = b.product;
       if (b.state === 'found') return 'Found: ' + (pr.name || 'product') + (pr.brand ? ' (' + pr.brand + ')' : '') + ([pr.ns ? 'Nutri-Score ' + pr.ns : '', pr.nova ? 'NOVA ' + pr.nova : '', pr.gs ? 'Green-Score ' + pr.gs : ''].filter(Boolean).length ? '; ' + [pr.ns ? 'Nutri-Score ' + pr.ns : '', pr.nova ? 'NOVA ' + pr.nova : '', pr.gs ? 'Green-Score ' + pr.gs : ''].filter(Boolean).join(', ') : '');
-      if (b.state === 'missing') return 'Barcode ' + b.code + ': not in Open Food Facts';
+      if (b.state === 'missing') return 'Barcode ' + b.code + ': not in the Cibus database or Open Food Facts';
       return 'Barcode ' + b.code + (pref.lookup === 'no' ? ' read (lookup off)' : ' read');
     }
     return 'Done, ' + SRC_NAME[st[k].src];
@@ -784,9 +860,10 @@
       if (k === 'ing' && s !== 'todo' && s !== 'off') res = ig ? ig.textContent.replace(/(\d)/g, ' $1').replace(/^\s+/, '').replace(/([a-z])(\s\d)/g, '$1 ·$2') : (igOk ? 'Nothing on the watch list' : '');
       return '<li class="' + s + '"><b>' + CHECK_NAME[k] + '</b><span>' + esc(stateText(k)) + '</span>' + (res ? '<em>' + esc(res) + '</em>' : '') + '</li>';
     });
-    var anyDb = st.ing.src === 'db' || st.nf.src === 'db';
+    var anyDb = isDb(st.ing.src) || isDb(st.nf.src);
     $('cnl-sumlist').innerHTML = rows.join('');
-    $('cnl-sumnote').textContent = anyDb ? 'Some results come from the Open Food Facts database and were not checked against this pack. Photograph the pack to confirm them.' : '';
+    $('cnl-sumnote').textContent = anyDb ? 'Some results come from a database (Open Food Facts or the Cibus database) and were not checked against this pack. Photograph the pack to confirm them.' : '';
+    shareUI();
     try { document.dispatchEvent(new CustomEvent('rcm-label-change', { detail: { barcode: st.barcode.code || null, product: st.barcode.product ? st.barcode.product.name : null, ing: st.ing.src, nf: st.nf.src } })); } catch (e) {}
   }
   function syncPrefUI() {
@@ -866,7 +943,7 @@
     '</div>' +
     // Summary
     '<div class="cn-card cnc-sum" id="cnl-sum"><h3>Summary</h3><ul class="cnc-sumlist" id="cnl-sumlist"></ul><p class="cn-note" id="cnl-sumnote"></p>' +
-    '<div class="cn-row cn-noprint"><button type="button" class="cn-btn cn-ghost" id="cnl-print">Print</button><button type="button" class="cn-btn cn-ghost" id="cnl-clear">Start a new product</button></div></div>' +
+    '<div id="cnl-share" class="cn-noprint"></div><div class="cn-row cn-noprint"><button type="button" class="cn-btn cn-ghost" id="cnl-print">Print</button><button type="button" class="cn-btn cn-ghost" id="cnl-clear">Start a new product</button></div></div>' +
     '<p class="cn-disclaimer">An educational check for clinicians, dietitians and patients, not a prescription or individual advice. Photo reading can misread numbers, and database entries can be out of date: compare every value with the pack. Confirm the plan with the nephrologist and renal dietitian.</p>' +
     '</div>';
 
