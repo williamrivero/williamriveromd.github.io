@@ -560,11 +560,16 @@
       kcal: num(n['energy-kcal' + k]), protein: num(n['proteins' + k]), carb: num(n['carbohydrates' + k]), sugar: num(n['sugars' + k]), fat: num(n['fat' + k]),
       sodium: g2mg(n['sodium' + k]), potassium: g2mg(n['potassium' + k]), phosphorus: g2mg(n['phosphorus' + k])
     };
+    // a database 0 for potassium or phosphorus is almost always a blank someone filled with 0 (e.g. noodles with
+    // sodium polyphosphate listed at 0 mg phosphorus): treat it as unknown, never as zero
+    var zeroed = [];
+    ['potassium', 'phosphorus'].forEach(function (x) { if (v[x] === 0) { v[x] = null; zeroed.push(x); } });
     if (v.kcal == null && n['energy' + k] != null && (n['energy_unit'] === 'kJ' || !n['energy-kcal' + k])) v.kcal = Math.round(+n['energy' + k] / 4.184);
     var ing = (pr.ingredients_text_en || pr.ingredients_text || '').trim();
     return {
       name: (pr.product_name_en || pr.product_name || pr.generic_name || '').trim(), brand: String(pr.brands || '').split(',')[0].trim(),
       qty: pr.quantity || '', serving: pr.serving_size || '', per100: !per, servingG: sq, vals: v, ing: ing,
+      zeroed: zeroed, ns: /^[a-e]$/i.test(pr.nutriscore_grade || '') ? pr.nutriscore_grade.toUpperCase() : null, nova: pr.nova_group || null,
       nVals: FIELDS.filter(function (f) { return v[f[0]] != null; }).length, edited: pr.last_modified_t ? new Date(pr.last_modified_t * 1000) : null
     };
   }
@@ -575,7 +580,7 @@
     if (navigator.onLine === false) return Promise.reject(new Error('You are offline, so the barcode could not be looked up. Go on with the photo checks; they work offline.'));
     lookups.push(now);
     var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
-    var fields = 'code,product_name,product_name_en,generic_name,brands,quantity,serving_size,serving_quantity,ingredients_text,ingredients_text_en,nutriments,last_modified_t';
+    var fields = 'code,product_name,product_name_en,generic_name,brands,quantity,serving_size,serving_quantity,ingredients_text,ingredients_text_en,nutriments,nutriscore_grade,nova_group,last_modified_t';
     // only the barcode number leaves the device (no profile, no photo); the app name lets Open Food Facts see who is asking
     return fetch(OFF + '/api/v2/product/' + code + '.json?fields=' + fields + '&app_name=Cibus&app_version=1', { signal: ctl && ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
       .then(function (r) { clearTimeout(t); if (r.status === 404) return { status: 0 }; if (!r.ok) throw new Error('Open Food Facts did not answer (' + r.status + '). Go on with the photo checks.'); return r.json(); })
@@ -627,6 +632,8 @@
         '<p class="cn-sub" style="margin:0">' + esc([pr.brand, pr.qty].filter(Boolean).join(' · ')) + (pr.serving ? ' · serving ' + esc(pr.serving) : '') + '</p>' +
         '<ul class="cnb-has"><li class="' + (hasIng ? 'y' : 'n') + '">Ingredient list ' + (hasIng ? 'found' : 'missing') + '</li><li class="' + (hasNf ? 'y' : 'n') + '">Nutrition values: ' + pr.nVals + ' of 8' + (pr.vals.potassium == null ? ' (no potassium)' : '') + (pr.vals.phosphorus == null ? ' (no phosphorus)' : '') + '</li></ul>' +
         (used.length ? '<p class="cn-sub">Filled in: ' + esc(used.join(' and ')) + '. Packs change and entries have mistakes, so confirm each with a photo of the pack.</p>' : '<p class="cn-sub">Your own photo readings are kept; the database did not replace them.</p>') +
+        (pr.zeroed.length ? '<p class="cn-sub">The database lists ' + esc(pr.zeroed.join(' and ')) + ' as 0, which usually means nobody entered it. It is treated as unknown, not zero.</p>' : '') +
+        (pr.ns || pr.nova ? '<p class="cn-sub">General scores on Open Food Facts: ' + esc([pr.ns ? 'Nutri-Score ' + pr.ns : '', pr.nova ? 'NOVA ' + pr.nova + (+pr.nova === 4 ? ' (ultra-processed)' : '') : ''].filter(Boolean).join(', ')) + '. These are for the general public, not for kidney disease; the kidney verdict is in the Nutrition Facts Check.</p>' : '') +
         (miss.length ? '<p class="cn-sub"><b>Incomplete entry</b> (' + esc(miss.join(', ')) + '): photograph the pack for the missing part.</p>' : '') + attrib + '</div>');
       paint(); nextUp('barcode', !!miss.length);
     }).catch(function (e) { st.barcode.state = 'error'; bOut('<p class="cn-sub" style="margin:0">' + esc(e.message || String(e)) + '</p>'); paint(); nextUp('barcode'); });
