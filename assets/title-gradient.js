@@ -1,7 +1,7 @@
-/* Contrast-aware gradients for page, section, and card titles. */
+/* Contrast-aware gradient for hero (page) titles only: h1. Section and card titles keep their own colors (William, Dec 12 2026). */
 (() => {
   'use strict';
-  const selector = 'h1,h2,h3,h4,h5,h6,[role="heading"],.glm-title,.bkf-name,.bkf-title,.rca-card-title,.rr-card-title';
+  const selector = 'h1';
   const rgb = value => value.match(/[\d.]+/g)?.map(Number);
   const brightness = c => .2126*c[0]+.7152*c[1]+.0722*c[2];
   function tone(title) {
@@ -24,7 +24,8 @@
   function apply(nodes) {
     nodes.forEach(el=>el.removeAttribute('data-rcm-title-tone'));
     const tones=nodes.map(tone);
-    nodes.forEach((el,i)=>el.dataset.rcmTitleTone=tones[i]);
+    const shadows=nodes.map(el=>getComputedStyle(el).textShadow!=='none');
+    nodes.forEach((el,i)=>{el.dataset.rcmTitleTone=tones[i];if(shadows[i])el.dataset.rcmTitleShadow='';});
   }
   apply([...document.querySelectorAll(selector)]);
   new MutationObserver(()=>apply([...document.querySelectorAll(selector)])).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-shade']});
