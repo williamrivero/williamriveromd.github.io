@@ -738,8 +738,8 @@
         }, function () { btn.disabled = false; m.innerHTML = '<p class="cn-sub">It could not be sent. Check the connection and try again.</p>'; });
     });
   }
-  // ── Search by name: the typed words go to Open Food Facts (full-text search is Search-a-licious; the legacy
-  // /cgi/search.pl is the fallback). Their limit is 10 searches a minute per address and no search-as-you-type,
+  // ── Search by name: the typed words go to Open Food Facts (Search-a-licious, through our /api/cibus/search;
+  // the old /cgi/search.pl now needs an OFF login). Their limit is 10 searches a minute per address and no search-as-you-type,
   // so a search runs only on submit and Cibus stays at 6 a minute. Picking a result reads that product by its number.
   var searches = [], scache = {}, SRCH = 'https://search.openfoodfacts.org/search';
   var SFIELDS = 'code,product_name,product_name_en,brands,quantity,countries_tags,ingredients_text,ingredients_text_en,nutriments,image_front_thumb_url,image_front_small_url';
@@ -758,17 +758,16 @@
     if (searches.length >= 6) return Promise.reject(new Error('Many searches in the last minute. Wait a moment and try again (Open Food Facts limits how often each phone can search).'));
     if (navigator.onLine === false) return Promise.reject(new Error('You are offline, so search is not available. The barcode and photo checks still work.'));
     searches.push(now);
-    function get(url) {
-      var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    function get(url, ms) {
+      var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 10000);
       return fetch(url, { signal: ctl && ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
         .then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }, function (e) { clearTimeout(t); throw e; });
     }
     var sq = q.replace(/["\\:()]/g, ' ').trim();
-    var a = SRCH + '?q=' + encodeURIComponent(sq + (ph ? ' countries_tags:"en:philippines"' : '')) + '&langs=en&page_size=20&fields=' + SFIELDS;
-    var b = OFF + '/cgi/search.pl?search_terms=' + encodeURIComponent(sq) + '&search_simple=1&action=process&json=1&page_size=20&fields=' + SFIELDS +
-      (ph ? '&tagtype_0=countries&tag_contains_0=contains&tag_0=philippines' : '') + '&app_name=Cibus&app_version=1';
-    return get(a).then(function (j) { if (!j || !Array.isArray(j.hits)) throw new Error('bad'); return { list: j.hits, n: j.count }; })
-      .catch(function () { return get(b).then(function (j) { if (!j || !Array.isArray(j.products)) throw new Error('bad'); return { list: j.products, n: j.count }; }); })
+    var a = SRCH + '?q=' + encodeURIComponent(sq + (ph ? ' countries:"en:philippines"' : '')) + '&langs=en&page_size=20&fields=' + SFIELDS;  // field is 'countries' (countries_tags -> 400)
+    // our server first (proper User-Agent, cached, no CORS trouble), then Open Food Facts directly
+    return get('/api/cibus/search?q=' + encodeURIComponent(sq) + (ph ? '&ph=1' : ''), 22000).then(function (j) { if (!j || !Array.isArray(j.list)) throw new Error('bad'); return { list: j.list, n: j.n }; })
+      .catch(function () { return get(a).then(function (j) { if (!j || !Array.isArray(j.hits)) throw new Error('bad'); return { list: j.hits, n: j.count }; }); })
       .then(function (r) {
         var seen = {}, hits = r.list.map(hitOf).filter(function (h) { if (!/^\d{8,14}$/.test(h.code) || seen[h.code]) return false; seen[h.code] = 1; return true; });
         // entries with more kidney data first (the database often holds several copies of one product)
