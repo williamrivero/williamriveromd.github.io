@@ -712,6 +712,7 @@
       '<div class="cn-field"><label for="cs-qty">Pack size</label><input id="cs-qty" maxlength="40" value="' + esc(pr.qty || '') + '" placeholder="e.g. 55 g"></div></div>' +
       '<p class="cn-sub" style="margin:8px 0 4px">What is sent: the barcode, these names, ' + [sendIng ? 'the ingredient list' : '', sendNf ? 'the Nutrition Facts values' : ''].filter(Boolean).join(' and ') + ', as they now read on this page. Correct anything misread first. No photo, profile or patient detail is sent.</p>' +
       '<label class="cnb-ph"><input type="checkbox" id="cs-ok"> I read these from the pack myself and agree to share them</label>' +
+      '<label class="cnb-ph"><input type="checkbox" id="cs-off"> Also add it to Open Food Facts, the free public food database, after review (it becomes public there under their open license)</label>' +
       '<input type="text" name="website" id="cs-hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">' +
       '<div class="cn-row"><button type="submit" class="cn-btn">Send for review</button><button type="button" class="cn-btn cn-ghost" id="cs-cancel">Cancel</button></div><div id="cs-msg" aria-live="polite"></div></form>';
     var t0 = Date.now();
@@ -722,7 +723,7 @@
       if (!$('cs-ok').checked) { m.innerHTML = '<p class="cn-sub">Tick the box to agree first.</p>'; return; }
       if (navigator.onLine === false) { m.innerHTML = '<p class="cn-sub">You are offline. Share it when you are back online.</p>'; return; }
       var v = vals(), body = { code: st.barcode.code, name: $('cs-name').value.trim(), brand: $('cs-brand').value.trim(), qty: $('cs-qty').value.trim(),
-        consent: true, website: $('cs-hp').value, elapsed: Date.now() - t0,
+        consent: true, off_ok: $('cs-off').checked, website: $('cs-hp').value, elapsed: Date.now() - t0,
         src_ing: sendIng ? st.ing.src : null, ingredients: sendIng ? $('cnl-ing').value.trim() : '',
         src_nf: sendNf ? st.nf.src : null, per100: $('cnl-basis').value === '100g', serving_g: $('cnl-sg').value === '' ? null : +$('cnl-sg').value, vals: {} };
       if (sendNf) FIELDS.forEach(function (f) { body.vals[f[0]] = v[f[0]]; });

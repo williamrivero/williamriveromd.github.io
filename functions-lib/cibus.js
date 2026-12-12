@@ -20,6 +20,13 @@ export async function cibusDb(env) {
     ingredients TEXT, src_nf TEXT, src_ing TEXT, note TEXT,
     status TEXT NOT NULL DEFAULT 'pending', reviewed TEXT, iph TEXT)`).run();
   await env.REVIEWS_DB.prepare('CREATE INDEX IF NOT EXISTS cibus_labels_code ON cibus_labels(code, status)').run();
+  // Dec 12 2026: optional second consent to add the approved label to Open Food Facts
+  const info = await env.REVIEWS_DB.prepare('PRAGMA table_info(cibus_labels)').all();
+  const have = new Set((info.results || []).map((r) => r.name));
+  for (const [name, type] of [['off_ok', 'INTEGER NOT NULL DEFAULT 0'], ['off_status', 'TEXT'], ['off_at', 'TEXT']]) {
+    if (have.has(name)) continue;
+    try { await env.REVIEWS_DB.prepare(`ALTER TABLE cibus_labels ADD COLUMN ${name} ${type}`).run(); } catch (e) { /* a concurrent request added it */ }
+  }
   return env.REVIEWS_DB;
 }
 
@@ -48,4 +55,44 @@ export function publicRow(r) {
   for (const k of NUM) v[k] = r[k] == null ? null : r[k];
   return { code: r.code, name: r.name || '', brand: r.brand || '', qty: r.qty || '', servingG: r.serving_g, per100: !!r.per100,
     vals: v, ing: r.ingredients || '', reviewed: (r.reviewed || r.created || '').slice(0, 10) };
+}
+
+// ── Open Food Facts contribution (only for labels whose sharer ticked the second box, only after approval) ──
+// Uses one app account (Cloudflare secrets OFF_USER, OFF_PASSWORD), as Open Food Facts asks of apps. Only fields that
+// are EMPTY on Open Food Facts are sent, so a reader's label never overwrites someone else's entry. Returns a short status.
+const OFF_HOST = 'https://world.openfoodfacts.org';
+const OFF_NUT = { kcal: ['energy-kcal', 'kcal', 1], protein: ['proteins', 'g', 1], carb: ['carbohydrates', 'g', 1], sugar: ['sugars', 'g', 1], fat: ['fat', 'g', 1],
+  sodium: ['sodium', 'mg', 1], potassium: ['potassium', 'mg', 1], phosphorus: ['phosphorus', 'mg', 1] };
+
+export async function sendToOff(env, row) {
+  if (!env.OFF_USER || !env.OFF_PASSWORD) return 'not_set_up';
+  const ua = 'Cibus/1.0 (renalcarematters.com)';
+  let cur = {};
+  try {
+    const r = await fetch(`${OFF_HOST}/api/v2/product/${row.code}.json?fields=product_name,brands,quantity,serving_size,ingredients_text,nutriments`, { headers: { 'user-agent': ua }, signal: AbortSignal.timeout(10000) });
+    if (r.ok) { const j = await r.json(); if (j && j.status === 1 && j.product) cur = j.product; }
+    else if (r.status !== 404) return 'off_read_' + r.status;
+  } catch (e) { return 'off_unreachable'; }
+  const n = cur.nutriments || {};
+  const f = new URLSearchParams({ code: row.code, user_id: env.OFF_USER, password: env.OFF_PASSWORD,
+    app_name: 'Cibus', app_version: '1', comment: 'Label read from the pack by a Cibus reader (renalcarematters.com) and reviewed before sending' });
+  let added = 0;
+  const put = (k, v) => { if (v != null && v !== '') { f.set(k, String(v)); added++; } };
+  if (!cur.product_name) put('product_name', row.name);
+  if (!cur.brands) put('brands', row.brand);
+  if (!cur.quantity) put('quantity', row.qty);
+  if (row.ingredients && !cur.ingredients_text) { put('ingredients_text_en', row.ingredients); f.set('lang', 'en'); }
+  const anyNut = Object.keys(n).some((k) => /_(100g|serving)$/.test(k));
+  if (!anyNut && Object.keys(OFF_NUT).some((k) => row[k] != null)) {
+    f.set('nutrition_data_per', row.per100 ? '100g' : 'serving');
+    if (!row.per100 && row.serving_g && !cur.serving_size) put('serving_size', row.serving_g + ' g');
+    for (const [k, [off, unit]] of Object.entries(OFF_NUT)) if (row[k] != null) { put('nutriment_' + off, row[k]); f.set('nutriment_' + off + '_unit', unit); }
+  }
+  if (!added) return 'nothing_missing';
+  f.set('add_countries', 'Philippines');
+  try {
+    const r = await fetch(`${OFF_HOST}/cgi/product_jqm2.pl`, { method: 'POST', headers: { 'user-agent': ua, 'content-type': 'application/x-www-form-urlencoded' }, body: f, signal: AbortSignal.timeout(15000) });
+    const j = await r.json().catch(() => ({}));
+    return r.ok && j.status === 1 ? 'sent' : 'off_error_' + (j.status_verbose || r.status);
+  } catch (e) { return 'off_unreachable'; }
 }

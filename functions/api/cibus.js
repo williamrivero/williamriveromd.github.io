@@ -48,15 +48,16 @@ export async function onRequestPost(context) {
   if ((mine && mine.n) >= 20) return json({ error: 'limit' }, 429);
   const waiting = await d.prepare("SELECT COUNT(*) AS n FROM cibus_labels WHERE status='pending'").first();
   if ((waiting && waiting.n) >= 300) return json({ error: 'queue_full' }, 429);
-  await d.prepare(`INSERT INTO cibus_labels (code, name, brand, qty, serving_g, per100, ${NUM.join(', ')}, ingredients, src_nf, src_ing, iph)
-    VALUES (?,?,?,?,?,?,${NUM.map(() => '?').join(',')},?,?,?,?)`)
-    .bind(code, name, brand || null, qty || null, srcNf ? sg : null, b.per100 && srcNf ? 1 : 0, ...NUM.map((k) => vals[k]), ingredients || null, srcNf, srcIng, iph).run();
+  await d.prepare(`INSERT INTO cibus_labels (code, name, brand, qty, serving_g, per100, ${NUM.join(', ')}, ingredients, src_nf, src_ing, iph, off_ok)
+    VALUES (?,?,?,?,?,?,${NUM.map(() => '?').join(',')},?,?,?,?,?)`)
+    .bind(code, name, brand || null, qty || null, srcNf ? sg : null, b.per100 && srcNf ? 1 : 0, ...NUM.map((k) => vals[k]), ingredients || null, srcNf, srcIng, iph, b.off_ok === true ? 1 : 0).run();
   sendAlert(context, 'Cibus label to review: ' + name, [
     'A reader shared a food label with the Cibus database. It is not visible to others until you approve it.',
     'Product: ' + name + (brand ? ' (' + brand + ')' : '') + (qty ? ', ' + qty : ''),
     'Barcode: ' + code,
     'Nutrition values: ' + nVals + ' of 8' + (srcNf ? ' (' + srcNf + ')' : ''),
     'Ingredient list: ' + (ingredients ? 'yes (' + srcIng + ')' : 'no'),
+    'Also add to Open Food Facts after approval: ' + (b.off_ok === true ? 'yes' : 'no'),
     'Review: https://renalcarematters.com/cibus-admin',
   ]);
   return json({ ok: true });

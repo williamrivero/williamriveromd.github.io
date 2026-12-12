@@ -1,7 +1,9 @@
 // Admin API for shared Cibus labels (header Authorization: Bearer <REVIEWS_ADMIN_TOKEN>, the same key as /review-admin)
 // GET  /api/cibus/admin?status=pending|approved|rejected|all -> labels with same_code (other labels for that barcode)
-// POST /api/cibus/admin {ids:[...], action:"approve"|"reject"|"delete"}  or  {id, action:"edit", fields:{...}}
-import { json, clean, cibusDb, numOrNull, NUM } from '../../../functions-lib/cibus.js';
+// POST /api/cibus/admin {ids:[...], action:"approve"|"reject"|"delete"|"off"}  or  {id, action:"edit", fields:{...}}
+// approve also sends the label to Open Food Facts when its sharer consented (off_ok) and OFF_USER/OFF_PASSWORD are set;
+// "off" retries that send. The result is stored in off_status.
+import { json, clean, cibusDb, numOrNull, NUM, sendToOff } from '../../../functions-lib/cibus.js';
 import { authorized } from '../../../functions-lib/reviews.js';
 
 const ACTIONS = {
@@ -25,7 +27,7 @@ export async function onRequestGet({ request, env }) {
   return json({ items: (rows.results || []).map(({ iph, ...r }) => r), counts: Object.fromEntries((counts.results || []).map((r) => [r.status, r.n])) });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!authorized(request, env)) return json({ error: 'unauthorized' }, 401);
   const d = await cibusDb(env);
   if (!d) return json({ error: 'not_configured' }, 503);
@@ -44,9 +46,27 @@ export async function onRequestPost({ request, env }) {
     await d.prepare(`UPDATE cibus_labels SET ${set.join(', ')} WHERE id=?`).bind(...args, id).run();
     return json({ ok: true });
   }
-  const sql = b && ACTIONS[b.action];
   const ids = b && Array.isArray(b.ids) ? b.ids.map(Number).filter(Number.isInteger).slice(0, 200) : [];
+  if (b && b.action === 'off' && ids.length) {
+    const row = await d.prepare("SELECT * FROM cibus_labels WHERE id=? AND status='approved' AND off_ok=1").bind(ids[0]).first();
+    if (!row) return json({ error: 'not_allowed' }, 400);
+    const st = await sendToOff(env, row);
+    await d.prepare("UPDATE cibus_labels SET off_status=?, off_at=datetime('now') WHERE id=?").bind(st, row.id).run();
+    return json({ ok: true, off: st });
+  }
+  const sql = b && ACTIONS[b.action];
   if (!sql || !ids.length) return json({ error: 'bad_request' }, 400);
   await d.batch(ids.map((id) => d.prepare(sql).bind(id)));
-  return json({ ok: true, n: ids.length });
+  let off = null;
+  if (b.action === 'approve') {
+    const rows = (await d.prepare(`SELECT * FROM cibus_labels WHERE off_ok=1 AND (off_status IS NULL OR off_status<>'sent') AND id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results || [];
+    const results = [];
+    for (const row of rows.slice(0, 10)) {
+      const st = await sendToOff(env, row);
+      results.push(st);
+      await d.prepare("UPDATE cibus_labels SET off_status=?, off_at=datetime('now') WHERE id=?").bind(st, row.id).run();
+    }
+    if (results.length) off = results.join(', ');
+  }
+  return json({ ok: true, n: ids.length, off });
 }

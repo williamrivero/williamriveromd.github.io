@@ -68,7 +68,7 @@
   </div>
   <div id="app" hidden>
     <div class="msg" id="msg"></div>
-    <p class="meta" style="margin-top:0">Readers share labels they read from the pack themselves. Nobody else sees a label until you approve it; then anyone who scans that barcode gets it, marked "reviewed by Renal Care Matters". Fix a misread number or word first, then approve. The newest approved label for a barcode is the one shown.</p>
+    <p class="meta" style="margin-top:0">Readers share labels they read from the pack themselves. Nobody else sees a label until you approve it; then anyone who scans that barcode gets it, marked "reviewed by Renal Care Matters". Fix a misread number or word first, then approve. The newest approved label for a barcode is the one shown. When the reader also agreed to Open Food Facts, approving sends the fields that are still empty there (needs OFF_USER and OFF_PASSWORD in Cloudflare).</p>
     <div class="tabs" id="tabs">
       <button data-s="pending" class="on">Pending</button><button data-s="approved">Approved</button><button data-s="rejected">Rejected</button><button data-s="all">All</button>
     </div>
@@ -103,6 +103,7 @@
     L.innerHTML = items.map(function (it) {
       var chips = '<span class="chip st-' + esc(it.status) + '">' + esc(it.status) + '</span>';
       if (it.same_code) chips += ' <span class="chip warn">' + it.same_code + ' other label' + (it.same_code > 1 ? 's' : '') + ' for this barcode</span>';
+      if (it.off_ok) chips += ' <span class="chip' + (it.off_status === 'sent' ? ' st-approved' : '') + '">Open Food Facts: ' + esc(it.off_status ? ({ sent: 'added', nothing_missing: 'already complete there', not_set_up: 'account not set up' }[it.off_status] || it.off_status) : 'consented, sent on approval') + '</span>';
       if (it.same_conn > 5) chips += ' <span class="chip warn">Same connection ×' + it.same_conn + '</span>';
       return '<div class="card ed" data-id="' + it.id + '"><div class="top"><span class="code">' + esc(it.code) + '</span>' + chips +
         '<span class="meta">Shared ' + esc((it.created || "").slice(0, 16)) + ' · values ' + esc(it.src_nf || "none") + ' · ingredients ' + esc(it.src_ing || "none") + '</span>' +
@@ -117,6 +118,7 @@
         '<label class="lbl" style="margin-top:8px">Private note</label><input type="text" data-f="note" value="' + esc(it.note) + '">' +
         '<div class="acts"><button class="ok" data-a="approve">Save and approve</button><button data-a="save">Save</button>' +
         (it.status !== "rejected" ? '<button class="warn" data-a="reject">Reject</button>' : '<button data-a="pending">Back to pending</button>') +
+        (it.off_ok && it.status === 'approved' && it.off_status !== 'sent' ? '<button data-a="off">Send to Open Food Facts</button>' : '') +
         '<button class="danger" data-a="delete">Delete</button></div></div>';
     }).join("");
   }
@@ -134,7 +136,7 @@
     p.then(function (r) {
       if (!r.j.ok) throw new Error(r.j.field ? "Check the " + r.j.field + " value." : "Couldn't save.");
       return a === "save" ? r : api("POST", { action: a, ids: [id] });
-    }).then(function (r) { if (!r.j.ok) throw new Error("Couldn't update."); say(a === "save" ? "Saved." : a === "approve" ? "Approved. Readers who scan " + card.querySelector(".code").textContent + " now get this label." : "Done."); load(); })
+    }).then(function (r) { if (!r.j.ok) throw new Error("Couldn't update."); var off = r.j.off ? " Open Food Facts: " + r.j.off + "." : ""; say((a === "save" ? "Saved." : a === "approve" ? "Approved. Readers who scan " + card.querySelector(".code").textContent + " now get this label." : "Done.") + off); load(); })
       .catch(function (err) { b.disabled = false; say(err.message, true); });
   });
   document.getElementById("tabs").addEventListener("click", function (e) {
