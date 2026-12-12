@@ -204,12 +204,30 @@ def guide_glossary_acronyms(html):
     return out
 
 
+# Clock words: "PM" is also preventive maintenance and "AM" can be an initialism, but after a
+# number or time ("9 PM", "11:59 PM", "5:30&nbsp;AM") they are the time of day, never an
+# acronym to expand (Dec 12 2026: generators wrote "11:59 preventive maintenance (PM)").
+CLOCK_WORDS = {"AM", "PM"}
+
+
+def clock_guard(acro):
+    """Extra fixed-width lookbehinds that stop AM/PM matching right after a number or time.
+    Append it in front of the acronym in any regex that finds an acronym to expand."""
+    if acro not in CLOCK_WORDS:
+        return ""
+    return r"(?<!\d)(?<!\d )(?<!\d\u00a0)(?<!\d&nbsp;)(?<!\d&#160;)"
+
+
+def acro_re(acro, before=r"(?<![A-Za-z0-9₀-₉])", after=r"s?(?![A-Za-z0-9₀-₉])"):
+    """Token pattern for an acronym, with the clock guard for AM/PM."""
+    return before + clock_guard(acro) + re.escape(acro) + after
+
+
 def first_use_expanded(text, acro):
     """True if `acro`'s first appearance in text carries a parenthetical either order."""
-    tok = re.escape(acro)
     # Match the acronym as a token, allowing a plural 's' (CVCs, KPIs, PIPs) — the
     # negative lookbehind still anchors the start so "SCr" won't match "SC".
-    m = re.search(r'(?<![A-Za-z0-9₀-₉])' + tok + r's?(?![A-Za-z0-9₀-₉])', text)
+    m = re.search(acro_re(acro), text)
     if not m:
         return None  # not present in content
     i, j = m.start(), m.end()
@@ -243,7 +261,7 @@ def audit_guide(path):
             continue
         present.append(a)
         if not r:
-            m = re.search(r'(?<![A-Za-z0-9₀-₉])' + re.escape(a) + r's?(?![A-Za-z0-9₀-₉])', text)
+            m = re.search(acro_re(a), text)
             ctx = text[max(0, m.start() - 45):m.start() + len(a) + 20].strip() if m else ''
             violations.append((a, ctx))
     return present, violations

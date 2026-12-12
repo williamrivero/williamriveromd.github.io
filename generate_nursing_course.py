@@ -19,6 +19,7 @@ from tools.link_safety import strip_missing_links
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools" / "academy"))
 from tile_img import tile, TILE_CSS  # noqa: E402  (module-tile thumbnails)
+import audit_acronym_expansion as AUD  # noqa: E402  (clock_guard: never expand AM/PM after a time)
 
 ROOT = Path(__file__).resolve().parent
 GUIDES = ROOT / "guides"
@@ -222,7 +223,7 @@ def abbr_used(body_html):
     txt = visible_text(body_html)
     used = []
     for tok in ABBR:
-        if re.search(r"(?<![A-Za-z0-9\-])" + re.escape(tok) + r"(?![A-Za-z0-9])", txt):
+        if re.search(r"(?<![A-Za-z0-9\-])" + AUD.clock_guard(tok) + re.escape(tok) + r"(?![A-Za-z0-9])", txt):
             used.append(tok)
     return sorted(used, key=str.lower)
 
@@ -238,7 +239,7 @@ def auto_expand(body_html, page):
         exp = ABBR[tok][0]
         if re.search(re.escape(f"({tok})"), txt) or re.search(re.escape(tok) + r"\s*\(", txt):
             continue
-        pat = re.compile(r"(?<![A-Za-z0-9\-])" + re.escape(tok) + r"(?![A-Za-z0-9])")
+        pat = re.compile(r"(?<![A-Za-z0-9\-])" + AUD.clock_guard(tok) + re.escape(tok) + r"(?![A-Za-z0-9])")
         parts = re.split(r"(<[^>]+>)", body_html)
         done, depth = False, 0
         for i, seg in enumerate(parts):

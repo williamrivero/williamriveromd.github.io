@@ -263,7 +263,7 @@ def expand(body_html, page):
         if not exp:
             err(f"{page}: no expansion known for {a}")
             continue
-        pat = re.compile(r"(?<![A-Za-z0-9])" + re.escape(a) + r"(s?)(?![A-Za-z0-9])")
+        pat = re.compile(r"(?<![A-Za-z0-9])" + AUD.clock_guard(a) + re.escape(a) + r"(s?)(?![A-Za-z0-9])")
         parts = re.split(r"(<[^>]+>)", body_html)
         depth, done = 0, False
         for i, seg in enumerate(parts):

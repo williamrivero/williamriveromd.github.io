@@ -64,7 +64,7 @@ SKIP_CLOSE = re.compile(r"</(h[1-4]|button|summary|svg|title|script|style)>", re
 
 
 def expand_first(body, tok, exp):
-    pat = re.compile(r"(?<![A-Za-z0-9\-])" + re.escape(tok) + r"(?![A-Za-z0-9\-])")
+    pat = re.compile(r"(?<![A-Za-z0-9\-])" + AUD.clock_guard(tok) + re.escape(tok) + r"(?![A-Za-z0-9\-])")
     parts = re.split(r"(<[^>]+>)", body)
     depth = 0
     for i, seg in enumerate(parts):
