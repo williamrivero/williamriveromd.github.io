@@ -575,7 +575,30 @@
       ".rcm-fw{transition:opacity .25s,transform .25s}",
       "@media (max-width:640px){html.rcm-fw-hide .rcm-fw{opacity:0!important;pointer-events:none!important}}",
       "html.rcm-fw-hide .calc-nav-pill{opacity:0!important;pointer-events:none!important;transition:opacity .25s}",
-      "@media (prefers-reduced-motion:reduce){.rcm-fw{transition:none}}"
+      "@media (prefers-reduced-motion:reduce){.rcm-fw{transition:none}}",
+      // Design checklist polish (Dr. Rivero, Dec 12 2026: "I don't want my vibe-coded website to look vibe-coded").
+      // 1. Never remove the focus ring: a keyboard focus ring on every link, button and control, even where a page or a
+      //    shared script set outline:none and relied on a faint tint. Mouse and touch clicks do not show it (:focus-visible).
+      ":root{--rc-ring:#1a6b72}html[data-theme=dark]{--rc-ring:#8fd3d8}html[data-shade=epaper]{--rc-ring:#000}",
+      "html body :is(a[href],button,summary,[role=button],[role=tab],[role=link],[role=menuitem],[role=option],[role=switch],[role=checkbox],[role=radio],video[controls],[tabindex]:not([tabindex='-1'])):focus-visible{outline:2px solid var(--rc-ring)!important;outline-offset:2px!important}",
+      "html body .site-header :is(a[href],button,[role=button]):focus-visible,html body .rcm-nav-panel :is(a[href],button):focus-visible,html body .rcm-dp :is(a[href],button):focus-visible{outline-color:#ecd08a!important}",
+      // 2. Slashed zeros in code, so 0 and O never look alike.
+      //    Manrope and Inter body fonts have no slashed zero, so code uses the system monospace (SF Mono / Menlo / Consolas
+      //    all draw 0 with a slash or dot) at the size of the text around it.
+      "html body :is(code,kbd,samp,pre){font-family:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace!important;font-variant-numeric:slashed-zero;font-feature-settings:'zero' 1}",
+      "html body :is(code,kbd,samp){font-size:.92em}",
+      // 3. Highlights stick out a little past the text (search results, study highlights); the negative margin keeps the
+      //    words where they were.
+      "mark,.rcn-hl{padding:.08em .24em!important;margin:0 -.24em!important;border-radius:.25em!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}",
+      // 4. Button labels never wrap: these rows wrap the buttons instead, or the label shrinks a little on small phones.
+      ".hp-btns .hp-btn{white-space:nowrap;flex:1 1 auto;justify-content:center}",
+      ".rcm-share-big{white-space:nowrap}@media (max-width:400px){.rcm-share-big{padding:0 8px;letter-spacing:.03em}}",
+      ".reset-bar .clear-btn{white-space:nowrap;flex:none}",
+      ".cv-sh button{white-space:nowrap;max-width:100%}@media (max-width:400px){.cv-sh button{font-size:min(16px,4.2vw)!important}}",
+      // 5. Hang opening quote marks outside the text edge. Safari does it natively; elsewhere site-nav.js wraps the mark
+      //    in .rcm-hq (hangQuotes below), and Safari then skips the margin so it never hangs twice.
+      "body{hanging-punctuation:first}",
+      ".rcm-hq{margin-left:-.42em}@supports (hanging-punctuation:first){.rcm-hq{margin-left:0}}"
     ].join("");
   }
   // Back-to-top on every lengthy page (Dr. Rivero, Dec 6 2026: "For all lengthy pages ... apply the floating widget to go
@@ -1396,5 +1419,52 @@
     n.src = "/assets/__NAV_AIDS__";
     n.defer = true;
     document.head.appendChild(n);
+  })();
+  // Hanging quote marks (Dr. Rivero's design checklist, Dec 12 2026): an opening quote at the start of a left-aligned
+  // quote, paragraph, list item or caption is wrapped in .rcm-hq, which hangs it just outside the text edge (frameCss).
+  // Each language span of a translated block is handled, so switching language keeps the hang. Runs once after parsing.
+  (function () {
+    var Q = /^[\u201C\u2018"'\u00AB]/;
+    var SEL = "blockquote,q,p,li,figcaption,dd,.pull-quote,.quote-block,.axq-quote,.author-quote,.dec-quote,.myth-claim,.script-line";
+    function firstText(el) {
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), t;
+      while ((t = w.nextNode())) { if (/\S/.test(t.nodeValue)) return t; }
+      return null;
+    }
+    function atStart(t, start) {               // only blank text before the quote, through inline wrappers
+      for (var n = t; n && n !== start; n = n.parentNode) {
+        for (var ps = n.previousSibling; ps; ps = ps.previousSibling) {
+          if (ps.nodeType !== 3 || /\S/.test(ps.nodeValue)) return false;
+        }
+        if (n !== t && n.nodeType === 1 && !/^inline/.test(getComputedStyle(n).display)) return false;
+      }
+      return true;
+    }
+    function hang(start) {
+      if (!Q.test((start.textContent || "").replace(/^\s+/, ""))) return;
+      var t = firstText(start);
+      if (!t) return;
+      var v = t.nodeValue, i = v.search(/\S/), p = t.parentNode;
+      if (!Q.test(v.charAt(i)) || p.classList.contains("rcm-hq") || p.closest("button,a,label,.site-header,nav,header,code,pre,svg")) return;
+      if (!atStart(t, start)) return;
+      var al = getComputedStyle(start).textAlign;
+      if (al === "center" || al === "right" || al === "end") return;
+      var span = document.createElement("span");
+      span.className = "rcm-hq";
+      span.textContent = v.charAt(i);
+      t.nodeValue = v.slice(i + 1);
+      p.insertBefore(span, t);
+    }
+    function run() {
+      var els = document.querySelectorAll(SEL), k, el, langs, j;
+      for (k = 0; k < els.length; k++) {
+        el = els[k];
+        if (el.querySelector(SEL)) continue;
+        langs = el.querySelectorAll(":scope > [data-lang]");
+        if (langs.length) { for (j = 0; j < langs.length; j++) hang(langs[j]); }
+        else hang(el);
+      }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   })();
 })();

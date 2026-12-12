@@ -7,6 +7,10 @@ writes a JPEG copy to images/og/<stem>.jpg (1200 x 630 when the source is ~1.91:
 the source aspect at <= 1200 px wide), at or under 300 KB, then points og:image and
 twitter:image at it and sets og:image:width / og:image:height / og:image:type.
 
+Also (Dec 12 2026, design checklist "add meta tags and a preview image"): an og:image in WebP or SVG gets the
+same JPEG copy whatever its size, because WhatsApp, Viber, LinkedIn and older Messenger builds show no preview card
+for those formats (about 310 calculator, Academy and About pages pointed at images/hero-cat-*.webp).
+
 Idempotent: pages already pointing at images/og/*.jpg are skipped.
 
   python3 patch_og_images.py                      # all pages (root, guides/, downloads/)
@@ -20,6 +24,8 @@ from PIL import Image
 SITE = "https://renalcarematters.com/"
 LIMIT = 300 * 1024
 OUT_DIR = "images/og"
+CALC_FALLBACK = "assets/calculators-landing-og.png"
+SKIP = {"guides/symptom-checker.html"}   # its widget data is stamped with the page's hash (tools/symptom_checker)
 
 
 def convert(src):
@@ -59,20 +65,35 @@ def set_meta(s, prop, val, attr="property"):
 
 
 def patch(path, dry):
+    if path in SKIP:
+        return None
     s = open(path, encoding="utf-8").read()
-    m = re.search(r'<meta property="og:image" content="' + re.escape(SITE) + r'([^"?#]+)[^"]*">', s)
+    m = re.search(r'<meta property="og:image" content="' + re.escape(SITE) + r'([^"?#]+)[^"]*"\s*/?>', s)
     if not m:
         return None
     rel = m.group(1)
-    if rel.startswith(OUT_DIR + "/") or not os.path.exists(rel) or os.path.getsize(rel) <= LIMIT:
+    if rel.startswith(OUT_DIR + "/") and rel.lower().endswith(".jpg"):
         return None
+    forced = False
+    if not os.path.exists(rel):
+        # a calculator pointing at a category picture that does not exist (hero-cat-internal / -lifestyle, Dec 12 2026)
+        # shows no preview at all: fall back to the calculators library's own share card
+        if os.path.basename(path).startswith("calc-") and os.path.exists(CALC_FALLBACK):
+            rel, forced = CALC_FALLBACK, True
+        else:
+            return None
+    if not forced and os.path.getsize(rel) <= LIMIT and not rel.lower().endswith((".webp", ".svg")):
+        return None
+    if rel.lower().endswith(".svg"):
+        return None          # Pillow cannot rasterize SVG; listed by --dry-run for a hand-made card
+
     if dry:
         return (path, rel, "(dry run)")
     new = convert(rel)
     w, h = Image.open(new).size
     url = SITE + new
-    s2 = re.sub(r'(<meta property="og:image" content=")[^"]*(">)', rf"\g<1>{url}\g<2>", s, count=1)
-    s2 = re.sub(r'(<meta (?:name|property)="twitter:image" content=")[^"]*(">)', rf"\g<1>{url}\g<2>", s2)
+    s2 = re.sub(r'(<meta property="og:image" content=")[^"]*("\s*/?>)', rf"\g<1>{url}\g<2>", s, count=1)
+    s2 = re.sub(r'(<meta (?:name|property)="twitter:image" content=")[^"]*("\s*/?>)', rf"\g<1>{url}\g<2>", s2)
     s2 = set_meta(s2, "og:image:type", "image/jpeg")
     s2 = set_meta(s2, "og:image:height", str(h))
     s2 = set_meta(s2, "og:image:width", str(w))
@@ -90,7 +111,8 @@ def main():
     if a.image:
         print(convert(a.image))
         return
-    files = [f"guides/{a.guide}"] if a.guide else sorted(glob.glob("*.html") + glob.glob("guides/*.html") + glob.glob("downloads/*.html"))
+    files = [f"guides/{a.guide}"] if a.guide else sorted(glob.glob("*.html") + glob.glob("guides/*.html") + glob.glob("downloads/*.html")
+                                                                    + glob.glob("academy/*.html") + glob.glob("about/*.html") + glob.glob("paratus/*.html"))
     n = 0
     for f in files:
         r = patch(f, a.dry_run)
