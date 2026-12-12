@@ -598,7 +598,24 @@
       // 5. Hang opening quote marks outside the text edge. Safari does it natively; elsewhere site-nav.js wraps the mark
       //    in .rcm-hq (hangQuotes below), and Safari then skips the margin so it never hangs twice.
       "body{hanging-punctuation:first}",
-      ".rcm-hq{margin-left:-.42em}@supports (hanging-punctuation:first){.rcm-hq{margin-left:0}}"
+      ".rcm-hq{margin-left:-.42em}@supports (hanging-punctuation:first){.rcm-hq{margin-left:0}}",
+      // Batch 2, approved Dec 13 2026 (Dr. Rivero: "Both"): one teal/navy family from the Care Loop colors, and fewer lines.
+      ':root:not([data-theme=dark]){--teal:#00756d!important;--teal-mid:#008c82!important;--teal-light:#e4f3f1!important;--navy:#0c2452!important;--rc-ring:#00756d}',
+      'html[data-theme=dark]:is(:has(main.container .section),:has(#gi-toolbar)){--teal:#2aa89d!important;--teal-mid:#2aa89d!important}',
+      'html:has(main.container .section) .section{border-bottom:0!important}',
+      'html:has(main.container .section) .section+.section{padding-top:24px!important}',
+      'html:has(main.container .section) .alert{border-left:0!important;border-radius:12px!important}',
+      'html:has(main.container .section) .section table:not(.heat-map) td{border-left:0!important;border-bottom:0!important}',
+      'html:has(main.container .section) .section table:not(.heat-map) tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--teal) 5%,transparent)}',
+      'html:has(main.container .section) :is(.nutrition-card,.as-card,.calc-card,.symptom-item,.related-card){border-color:transparent!important;background:color-mix(in srgb,var(--teal) 5%,var(--white,#fff))!important}',
+      'html:has(#gi-toolbar) a.guide-tile:not(#rcx1):not(#rcx2):not(#rcx3){border:0!important;background:color-mix(in srgb,var(--cat-color,#00756d) 5%,#fff)!important}',
+      'html:has(#gi-toolbar) a.guide-tile:not(#rcx1):not(#rcx2):not(#rcx3):hover{background:color-mix(in srgb,var(--cat-color,#00756d) 10%,#fff)!important}',
+      'html[data-theme=dark]:has(#gi-toolbar) a.guide-tile:not(#rcx1):not(#rcx2):not(#rcx3){background:#212d43!important}',
+      'html[data-theme=dark]:has(#gi-toolbar) a.guide-tile:not(#rcx1):not(#rcx2):not(#rcx3):hover{background:#283650!important}',
+      'html:has(#gi-toolbar) :is(.section-header,.meta-tag){border-color:transparent!important}',
+      'html:has(#gi-toolbar) :is(.lib-nc,.pathway-tile){border-color:transparent!important}',
+      'html:has(#gi-toolbar) .lib-tool{border:0!important;background:color-mix(in srgb,var(--teal) 6%,#fff)!important}',
+      'html[data-theme=dark]:has(#gi-toolbar) .lib-tool{background:#1a2535!important}'
     ].join("");
   }
   // Back-to-top on every lengthy page (Dr. Rivero, Dec 6 2026: "For all lengthy pages ... apply the floating widget to go
