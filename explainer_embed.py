@@ -50,7 +50,7 @@ VIDEOS = {
     "insulin-injection": ("/videos/handouts/insulin-injection-explainer.mp4", "How to inject insulin: pen and syringe", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
     "rx-check": ("/videos/tools/rx-check-explainer.mp4", "How to use Renal Rx Check", "2 min 37 s", "2:37", "#0e4a50", "#8fd3d8"),   # Dec 8 2026
     "lab-interpreter": ("/videos/tools/lab-interpreter-explainer.mp4", "How to use the Lab Interpreter", "2 min 12 s", "2:12", "#0e4a50", "#8fd3d8"),
-    "cibus": ("/videos/tools/cibus-explainer.mp4", "Meet Cibus, the Food Label Scanner", "1 min 45 s", "1:45", "#3E7B35", "#9ed68f"),   # Dec 12 2026 app explainer
+    "cibus": ("/videos/tools/cibus-explainer.mp4", "Meet Cibus, the Food Label Scanner", "1 min 48 s", "1:48", "#3E7B35", "#9ed68f"),   # Dec 12 2026 app explainer
     "nutrition-tools": ("/videos/tools/nutrition-tools-explainer.mp4", "How to use the Nutrition Tools", "2 min 46 s", "2:46", "#2e6b3e", "#8fd19e"),
     "megacode-shared-monitor": ("/videos/academy/megacode-shared-monitor-explainer.mp4", "The shared monitor display", "59 s", "0:59", "#0e4a50", "#8fd3d8"),
 }
@@ -158,7 +158,7 @@ def transcript(name: str) -> str:
 
 
 # Re-recorded videos keep their file names, so their URLs carry a version (video, poster and captions refresh together).
-MEDIA_V = {"kidney-care": "c72d5e36a3", "rx-check": "eb21f62c6f", "handouts": "37bef1046c"}   # rx-check + handouts re-cut Dec 8 2026
+MEDIA_V = {"kidney-care": "c72d5e36a3", "rx-check": "eb21f62c6f", "handouts": "37bef1046c", "cibus": "164864903c"}   # rx-check + handouts re-cut Dec 8 2026; cibus re-cut Dec 12 2026 (simple layout)
 
 
 def media_url(name: str, url: str) -> str:

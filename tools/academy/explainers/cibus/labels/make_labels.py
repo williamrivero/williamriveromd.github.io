@@ -39,7 +39,7 @@ photo(OUTD+'/panel_flat.png',OUTD+'/panel_photo.jpg',(900,1200),1.5)
 photo(OUTD+'/ing_flat.png',OUTD+'/ing_photo.jpg',(900,1200),-1.2)
 import barcode
 from barcode.writer import ImageWriter
-barcode.get('ean13', '480777060004', writer=ImageWriter()).save(OUTD + '/bc', options={'module_width': 0.5, 'module_height': 22, 'font_size': 14, 'text_distance': 6, 'quiet_zone': 4})
+barcode.get('ean13', '480777060004' if os.environ.get('CIBUS_REAL') == '1' else '480000000555', writer=ImageWriter()).save(OUTD + '/bc', options={'module_width': 0.5, 'module_height': 22, 'font_size': 14, 'text_distance': 6, 'quiet_zone': 4})
 b = Image.open(OUTD + '/bc.png').convert('RGB'); bg = Image.new('RGB', (900, 1200), '#c9a227'); d = ImageDraw.Draw(bg)
 for i in range(0, 1200, 40): d.rectangle([0, i, 900, i + 18], fill='#d4ad35')
 card = Image.new('RGB', (b.width + 60, b.height + 60), 'white'); card.paste(b, (30, 30))
