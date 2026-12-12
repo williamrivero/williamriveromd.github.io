@@ -291,3 +291,9 @@ html[data-theme~="dark"] .cv-fbar input { background: #1a2535; }
 @media (max-width: 640px) { .cv-fbar { display: none; } }
 @media (prefers-reduced-motion: reduce) { .cv-fbar, .cv-fbar-on .cv-fbar { transition: none; } }
 @media print { .cv-fbar { display: none !important; } }
+/* Group headings read as headings, not items (Dec 13 2026, Dr. Rivero): no dot, outdented past the item dots,
+   group color, more space above. */
+.cv-index .cf-subhead, .cv-index aside.calc-filter .cf-subhead { margin: 22px 0 6px 0; padding: 0 2px; font: 800 11.5px/1.2 Inter, system-ui, sans-serif; letter-spacing: .09em; }
+.cv-index .cf-subhead, .cv-index .calc-filter .cf-subhead[data-g="g1"] { color: var(--cv-g1); }
+.cv-index .cf-subhead::before { content: none; display: none; }
+.cv-index .calc-filter .cf-subhead[data-g="g2"] { color: var(--cv-g2); } .cv-index .calc-filter .cf-subhead[data-g="g3"] { color: var(--cv-g3); } .cv-index .calc-filter .cf-subhead[data-g="g4"] { color: var(--cv-g4); }
