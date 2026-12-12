@@ -568,17 +568,24 @@ def shell(course, fname, title, desc, keywords, hero_tag, h1, sub, audience, nav
     pub = published(fname)
     pub_meta = f'\n<meta property="article:published_time" content="{pub}">' if pub else ""
     og_img = None
-    for cand in (f"images/og/{slug}-og.jpg", f"images/og/{slug}-vignette-hero.jpg", f"images/{slug}-vignette-hero.png",
-                 f"images/og/{course.hub}-vignette-hero.jpg", f"images/{course.hub}-vignette-hero.png",
-                 "images/hero-cat-dialysis.webp"):
-        if (ROOT / cand).exists():
-            og_img = f"{SITE}/{cand}"
-            break
+    from tools.academy.track_card import track_card, card_url
+    _card = track_card(slug, course.hub)  # branded track card first for the hub, pretest, trainer, final exam
+    if _card:
+        og_img = _card
+    else:
+        for cand in (f"images/og/{slug}-og.jpg", f"images/og/{slug}-vignette-hero.jpg", f"images/{slug}-vignette-hero.png",
+                     f"images/og/{course.hub}-vignette-hero.jpg", f"images/{course.hub}-vignette-hero.png",
+                     "images/hero-cat-dialysis.webp"):
+            if (ROOT / cand).exists():
+                og_img = f"{SITE}/{cand}"
+                break
+        if og_img and ("vignette-hero" in og_img and not og_img.split('/')[-1].startswith(slug) or og_img.endswith('hero-cat-dialysis.webp')):
+            og_img = card_url(course.hub) or og_img  # module without its own picture: the track card
     og_tags = ""
     if og_img:
         og_tags = (f'\n<meta property="og:image" content="{og_img}">\n<meta property="og:image:alt" content="{html.escape(title)}">'
                    f'\n<meta name="twitter:image" content="{og_img}">')
-        if og_img.endswith("-og.jpg"):      # dedicated 1200 x 630 share card (images/og/<slug>-og.jpg)
+        if og_img.endswith("-og.jpg") or "/images/og/academy/" in og_img:      # dedicated 1200 x 630 share card (images/og/<slug>-og.jpg)
             og_tags += ('\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
                         '\n<meta property="og:image:type" content="image/jpeg">')
     ld = {

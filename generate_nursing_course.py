@@ -546,21 +546,28 @@ def shell(fname, title, desc, keywords, hero_tag, h1, sub, audience, nav, pre_ma
     pub = existing_published(fname)
     pub_meta = f'\n<meta property="article:published_time" content="{pub}">' if pub else ""
     og_img = None
+    from tools.academy.track_card import track_card, card_url
+    _card = track_card(slug, COURSE['hub_slug'])  # branded track card first for the hub, pretest, trainer, final exam
     # share image: this page's hero (patch_og_images.py writes the <=300 KB JPEG into images/og/),
     # else the Module 12 team picture for the hub and educator page, else the dialysis category image
     team = f"{COURSE['hub_slug']}-12-philippine-practice-quality-capstone-vignette-hero"
     # a dedicated 1200 x 630 share card (images/og/<slug>-og.jpg, HDN image plan, Nov 26 2026) wins over the
     # square hero, which Facebook, LinkedIn and X crop to 1.91:1
-    for cand in (f"images/og/{slug}-og.jpg", f"images/og/{slug}-vignette-hero.jpg", f"images/{slug}-vignette-hero.png",
-                 f"images/og/{team}.jpg", f"images/{team}.png", "images/hero-cat-dialysis.webp"):
-        if (ROOT / cand).exists():
-            og_img = f"{SITE}/{cand}"
-            break
+    if _card:
+        og_img = _card
+    else:
+        for cand in (f"images/og/{slug}-og.jpg", f"images/og/{slug}-vignette-hero.jpg", f"images/{slug}-vignette-hero.png",
+                     f"images/og/{team}.jpg", f"images/{team}.png", "images/hero-cat-dialysis.webp"):
+            if (ROOT / cand).exists():
+                og_img = f"{SITE}/{cand}"
+                break
+        if og_img and ("vignette-hero" in og_img and not og_img.split('/')[-1].startswith(slug) or og_img.endswith('hero-cat-dialysis.webp')):
+            og_img = card_url(COURSE['hub_slug']) or og_img  # module without its own picture: the track card
     og_tags = ""
     if og_img:
         og_tags = (f'\n<meta property="og:image" content="{og_img}">\n<meta property="og:image:alt" content="{html.escape(title)}">'
                    f'\n<meta name="twitter:image" content="{og_img}">')
-        if og_img.endswith("-og.jpg"):
+        if og_img.endswith("-og.jpg") or "/images/og/academy/" in og_img:
             og_tags += ('\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
                         '\n<meta property="og:image:type" content="image/jpeg">')
     ld = {
