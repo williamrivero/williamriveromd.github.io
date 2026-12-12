@@ -553,6 +553,9 @@
   function g2mg(x) { return x == null || x === '' || !isFinite(+x) ? null : Math.round(+x * 1000); }
   function num(x) { return x == null || x === '' || !isFinite(+x) ? null : Math.round(+x * 10) / 10; }
   // 'en:e102' -> 'E102', 'en:flavour-enhancer' -> 'flavour enhancer'
+  // pack photos are hotlinked from Open Food Facts (CC BY-SA), only after the reader allowed lookups; https only
+  function imgUrl(u) { u = String(u || ''); return /^https:\/\/(images|static)\.openfoodfacts\.org\/[\w\/.\-]+\.(jpe?g|png|webp)$/i.test(u) ? u : ''; }
+  var PHOTO_CREDIT = 'Pack photos © Open Food Facts contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.en" target="_blank" rel="noopener">CC BY-SA 3.0</a>.';
   function tagName(t) { t = String(t || '').replace(/^[a-z]{2}:/, ''); return /^e\d/.test(t) ? t.toUpperCase() : t.replace(/-/g, ' ').replace(/flavour/g, 'flavor').replace(/colour/g, 'color'); }
   // General food scores from Open Food Facts (Nutri-Score, NOVA, Green-Score): shown beside, never inside, the kidney verdict
   var NOVA_NAME = { 1: 'unprocessed or minimally processed', 2: 'processed culinary ingredient', 3: 'processed food', 4: 'ultra-processed food' };
@@ -588,7 +591,7 @@
       zeroed: zeroed, ns: /^[a-e]$/i.test(pr.nutriscore_grade || '') ? pr.nutriscore_grade.toUpperCase() : null, nova: /^[1-4]$/.test(String(pr.nova_group || '')) ? +pr.nova_group : null,
       gs: (function (g) { return /^(a\+|[a-f])$/i.test(g || '') ? g.toUpperCase() : null; })(pr.environmental_score_grade || pr.ecoscore_grade),
       upf: (function (m) { m = m && m['4']; return Array.isArray(m) ? m.map(function (x) { return tagName(x && x[1]); }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }) : []; })(pr.nova_groups_markers),
-      adds: (pr.additives_tags || []).map(tagName).filter(Boolean),
+      adds: (pr.additives_tags || []).map(tagName).filter(Boolean), img: imgUrl(pr.image_front_small_url), imgBig: imgUrl(pr.image_front_url),
       nVals: FIELDS.filter(function (f) { return v[f[0]] != null; }).length, edited: pr.last_modified_t ? new Date(pr.last_modified_t * 1000) : null
     };
   }
@@ -599,7 +602,7 @@
     if (navigator.onLine === false) return Promise.reject(new Error('You are offline, so the barcode could not be looked up. Go on with the photo checks; they work offline.'));
     lookups.push(now);
     var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
-    var fields = 'code,product_name,product_name_en,generic_name,brands,quantity,serving_size,serving_quantity,ingredients_text,ingredients_text_en,nutriments,nutriscore_grade,nova_group,nova_groups_markers,environmental_score_grade,ecoscore_grade,additives_tags,last_modified_t';
+    var fields = 'code,product_name,product_name_en,generic_name,brands,quantity,serving_size,serving_quantity,ingredients_text,ingredients_text_en,nutriments,nutriscore_grade,nova_group,nova_groups_markers,environmental_score_grade,ecoscore_grade,additives_tags,image_front_small_url,image_front_url,last_modified_t';
     // only the barcode number leaves the device (no profile, no photo); the app name lets Open Food Facts see who is asking
     return fetch(OFF + '/api/v2/product/' + code + '.json?fields=' + fields + '&app_name=Cibus&app_version=1', { signal: ctl && ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
       .then(function (r) { clearTimeout(t); if (r.status === 404) return { status: 0 }; if (!r.ok) throw new Error('Open Food Facts did not answer (' + r.status + '). Go on with the photo checks.'); return r.json(); })
@@ -633,6 +636,7 @@
     lookup(code).then(function (r) {
       var pr = r.p; st.barcode.product = pr; st.barcode.state = pr ? 'found' : 'missing';
       var link = OFF + '/product/' + code, attrib = '<p class="cnb-attrib">Product data © Open Food Facts contributors, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. <a href="' + link + '" target="_blank" rel="noopener">See this product on Open Food Facts</a>.</p>';
+      if (pr && pr.img) attrib = attrib.replace('</p>', ' ' + PHOTO_CREDIT + ' Compare the photo with your pack: it may show an older design.</p>');
       if (!pr) {
         bOut('<p class="cn-sub" style="margin:0"><b>Not in Open Food Facts yet.</b> Many Philippine products are missing. Go on with the Ingredients Check and Nutrition Facts Check using photos of the pack. (Anyone can add a product at <a href="' + OFF + '" target="_blank" rel="noopener">openfoodfacts.org</a>.)</p>');
         paint(); nextUp('barcode', true); return;
@@ -647,7 +651,8 @@
       }
       var miss = [];
       if (!hasIng) miss.push('no ingredient list'); if (!hasNf) miss.push(pr.nVals ? 'only ' + pr.nVals + ' of 8 nutrition values' : 'no nutrition values');
-      bOut('<div class="cnb-prod"><span class="cnb-db">From database, not checked against this pack</span><h4>' + esc(pr.name || 'Unnamed product') + '</h4>' +
+      bOut('<div class="cnb-prod">' + (pr.img ? '<a class="cnb-photo" href="' + esc(pr.imgBig || pr.img) + '" target="_blank" rel="noopener"><img src="' + esc(pr.img) + '" alt="Front of the pack as photographed by an Open Food Facts contributor" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>' : '') +
+        '<span class="cnb-db">From database, not checked against this pack</span><h4>' + esc(pr.name || 'Unnamed product') + '</h4>' +
         '<p class="cn-sub" style="margin:0">' + esc([pr.brand, pr.qty].filter(Boolean).join(' · ')) + (pr.serving ? ' · serving ' + esc(pr.serving) : '') + '</p>' +
         '<ul class="cnb-has"><li class="' + (hasIng ? 'y' : 'n') + '">Ingredient list ' + (hasIng ? 'found' : 'missing') + '</li><li class="' + (hasNf ? 'y' : 'n') + '">Nutrition values: ' + pr.nVals + ' of 8' + (pr.vals.potassium == null ? ' (no potassium)' : '') + (pr.vals.phosphorus == null ? ' (no phosphorus)' : '') + '</li></ul>' +
         (used.length ? '<p class="cn-sub">Filled in: ' + esc(used.join(' and ')) + '. Packs change and entries have mistakes, so confirm each with a photo of the pack.</p>' : '<p class="cn-sub">Your own photo readings are kept; the database did not replace them.</p>') +
@@ -660,14 +665,14 @@
   // /cgi/search.pl is the fallback). Their limit is 10 searches a minute per address and no search-as-you-type,
   // so a search runs only on submit and Cibus stays at 6 a minute. Picking a result reads that product by its number.
   var searches = [], scache = {}, SRCH = 'https://search.openfoodfacts.org/search';
-  var SFIELDS = 'code,product_name,product_name_en,brands,quantity,countries_tags,ingredients_text,ingredients_text_en,nutriments';
+  var SFIELDS = 'code,product_name,product_name_en,brands,quantity,countries_tags,ingredients_text,ingredients_text_en,nutriments,image_front_thumb_url,image_front_small_url';
   function hitOf(h) {
     var n = h.nutriments, ing = h.ingredients_text_en || h.ingredients_text;
     var name = h.product_name_en || h.product_name; if (name && typeof name === 'object') name = name.en || name.main || Object.keys(name).map(function (k) { return name[k]; })[0];
     var br = h.brands; if (Array.isArray(br)) br = br.join(', ');
     var info = n ? { ing: !!(ing && String(ing).trim()), k: n.potassium_100g > 0 || n.potassium_serving > 0, p: n.phosphorus_100g > 0 || n.phosphorus_serving > 0, na: n.sodium_100g != null || n.sodium_serving != null } : null;
     return { code: String(h.code || ''), name: String(name || '').trim(), brand: String(br || '').split(',')[0].trim(), qty: String(h.quantity || ''),
-      ph: (h.countries_tags || []).indexOf('en:philippines') >= 0, info: info };
+      ph: (h.countries_tags || []).indexOf('en:philippines') >= 0, info: info, img: imgUrl(h.image_front_small_url || h.image_front_thumb_url) };
   }
   function searchOff(q, ph) {
     var key = (ph ? 'ph:' : 'all:') + q.toLowerCase();
@@ -706,9 +711,9 @@
       box.innerHTML = '<p class="cn-sub" style="margin:6px 0 4px">' + r.hits.length + (r.n > r.hits.length ? ' of ' + r.n : '') + ' products. Pick the one that matches your pack' + (anyInfo ? ' (entries with more kidney data are listed first)' : '') + '.</p>' +
         '<ul class="cnb-res">' + r.hits.map(function (h) {
           var tags = h.info ? '<span class="cnb-tags">' + [['ing', 'ingredients'], ['na', 'sodium'], ['k', 'potassium'], ['p', 'phosphorus']].map(function (t) { return '<i class="' + (h.info[t[0]] ? 'y' : 'n') + '">' + t[1] + '</i>'; }).join('') + '</span>' : '';
-          return '<li><button type="button" class="cnb-pick" data-code="' + esc(h.code) + '"><b>' + esc(h.name || 'Unnamed product') + '</b><span>' + esc([h.brand, h.qty, h.code].filter(Boolean).join(' · ')) + '</span>' + tags + '</button>' +
+          return '<li>' + (h.img ? '<img class="cnb-thumb" src="' + esc(h.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<button type="button" class="cnb-pick" data-code="' + esc(h.code) + '"><b>' + esc(h.name || 'Unnamed product') + '</b><span>' + esc([h.brand, h.qty, h.code].filter(Boolean).join(' · ')) + '</span>' + tags + '</button>' +
             '<a class="cnb-open" href="' + OFF + '/product/' + esc(h.code) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(h.name || h.code) + ' on Open Food Facts">Open page ↗</a></li>';
-        }).join('') + '</ul><p class="cnb-attrib">Search results © Open Food Facts contributors, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>.</p>';
+        }).join('') + '</ul><p class="cnb-attrib">Search results © Open Food Facts contributors, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>.' + (r.hits.some(function (h) { return h.img; }) ? ' ' + PHOTO_CREDIT : '') + '</p>';
       box.querySelectorAll('.cnb-pick').forEach(function (bt) {
         bt.addEventListener('click', function () {
           var code = bt.dataset.code; $('cnb-code').value = code;
