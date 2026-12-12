@@ -4,7 +4,7 @@
   if (window.rcmHeroEffects) return;
   window.rcmHeroEffects = true;
   const style = document.createElement('link');
-  style.rel = 'stylesheet'; style.href = '/assets/rcm-hero-effects.css?v=4-master';
+  style.rel = 'stylesheet'; style.href = '/assets/rcm-hero-effects.css?v=5-master';
   document.head.append(style);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');

@@ -197,7 +197,7 @@ body>main{background:linear-gradient(180deg,rgba(4,20,36,.02) 0,rgba(4,20,36,.55
 
 /* Light stays within each creature: asynchronous bioluminescent pulses. */
 .creature-button .aura{display:none!important}
-.comb-creature,.rose-creature,.amber-creature{filter:brightness(.72) saturate(.9);animation:creature-undulate 7s ease-in-out infinite alternate,ethereal-pulse 9s ease-in-out infinite}
+.comb-creature,.rose-creature,.amber-creature{filter:brightness(.86) saturate(.95);animation:creature-undulate 7s ease-in-out infinite alternate,ethereal-pulse 9s ease-in-out infinite}
 .rose-creature{animation-duration:8s,11s;animation-delay:-2s,-4s}
 .amber-creature{animation-duration:7.5s,10s;animation-delay:-4s,-7s}
 .comb-body .rib{animation:light-ripple 4.8s ease-in-out infinite!important;filter:drop-shadow(0 0 3px currentColor)}
@@ -214,9 +214,9 @@ body>main{background:linear-gradient(180deg,rgba(4,20,36,.02) 0,rgba(4,20,36,.55
 .about-swimmer .jelly-core{animation:core-pulse 5.5s ease-in-out infinite}
 .about-swimmer .comb{animation:light-ripple 4.8s ease-in-out infinite}.about-swimmer .c2{animation-delay:-1.2s}.about-swimmer .c3{animation-delay:-2.4s}.about-swimmer .c4{animation-delay:-3.6s}
 .about-swimmer .tendril{animation:about-tendril 7s ease-in-out infinite alternate,thread-glimmer 6s ease-in-out infinite}
-@keyframes ethereal-pulse{0%,100%{filter:brightness(.64) saturate(.82)}24%{filter:brightness(.86) saturate(1.05)}42%{filter:brightness(1.38) saturate(1.35)}61%{filter:brightness(.75) saturate(.9)}78%{filter:brightness(1.12) saturate(1.18)}}
-@keyframes light-ripple{0%,100%{opacity:.28;filter:brightness(.72)}28%{opacity:.62;filter:brightness(1.1)}48%{opacity:1;filter:brightness(1.65)}68%{opacity:.42;filter:brightness(.85)}}
-@keyframes core-pulse{0%,100%{opacity:.22;filter:brightness(.75)}42%{opacity:.88;filter:brightness(1.8)}70%{opacity:.36;filter:brightness(.95)}}
+@keyframes ethereal-pulse{0%,100%{opacity:.72}24%{opacity:.84}42%{opacity:1}61%{opacity:.78}78%{opacity:.92}}
+@keyframes light-ripple{0%,100%{opacity:.24}28%{opacity:.6}48%{opacity:1}68%{opacity:.38}}
+@keyframes core-pulse{0%,100%{opacity:.18}42%{opacity:1}70%{opacity:.32}}
 @keyframes thread-glimmer{0%,100%{opacity:.28}36%{opacity:.8}57%{opacity:.42}79%{opacity:.93}}
 @media(prefers-reduced-motion:reduce){.comb-creature,.rose-creature,.amber-creature,.comb-body .rib,.comb-body .nucleus,.jelly-creature .bell:before,.jelly-creature .petal,.jelly-creature .thread,.about-swimmer .jelly-bell,.about-swimmer .jelly-core,.about-swimmer .comb,.about-swimmer .tendril{animation:none!important;filter:none!important;opacity:.7}}
 
@@ -291,7 +291,7 @@ body > header.site-header.rcm-nav{background:transparent!important;box-shadow:no
 <script defer src="/assets/title-gradient.js?v=3"></script>
 </head><body><header class="site-header ocean-sky-ready">
   <a href="/" class="brand">Renal Care Matters</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about" class="is-current" aria-current="page">ABOUT</a></nav><script src="/assets/site-nav.bf840e9877.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about" class="is-current" aria-current="page">ABOUT</a></nav><script src="/assets/site-nav.2d3d0248fd.js"></script>
 </header><svg class="sea-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><symbol id="sea-fish" viewBox="0 0 120 70"><path d="M14 35C35 8 77 9 97 35 77 61 35 62 14 35Z"/><path d="M93 35 119 11v48L93 35Z"/><circle cx="36" cy="29" r="3" fill="#09283b"/></symbol><symbol id="sea-ray" viewBox="0 0 180 90"><path d="M5 46C43 45 55 10 90 25c35-15 47 20 85 21-26 4-42 29-85 20C47 75 31 50 5 46Z"/><path d="M90 60c-3 12-5 19-2 29" fill="none" stroke="currentColor" stroke-width="3"/></symbol><symbol id="sea-jelly" viewBox="0 0 100 130"><path d="M9 61C10 21 29 5 50 5s40 16 41 56c-22 8-60 8-82 0Z"/><path d="M25 65c-7 22 9 32 1 60m16-57c-6 18 5 31 0 58m16-58c6 18-5 31 0 58m16-61c7 22-9 32-1 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol></svg><main><div class="ocean-creatures" aria-hidden="true"><svg class="ocean-fish" viewBox="0 0 120 70"><use href="#sea-fish"/></svg><svg class="ocean-jelly" viewBox="0 0 100 130"><use href="#sea-jelly"/></svg><svg class="ocean-ray" viewBox="0 0 180 90"><use href="#sea-ray"/></svg></div><section class="hero">  <div class="about-hero-anim" aria-hidden="true">
     <span class="rha-orb rha-orb--teal"></span>
     <span class="rha-orb rha-orb--gold"></span>

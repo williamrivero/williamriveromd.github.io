@@ -615,7 +615,23 @@
       'html:has(#gi-toolbar) :is(.section-header,.meta-tag){border-color:transparent!important}',
       'html:has(#gi-toolbar) :is(.lib-nc,.pathway-tile){border-color:transparent!important}',
       'html:has(#gi-toolbar) .lib-tool{border:0!important;background:color-mix(in srgb,var(--teal) 6%,#fff)!important}',
-      'html[data-theme=dark]:has(#gi-toolbar) .lib-tool{background:#1a2535!important}'
+      'html[data-theme=dark]:has(#gi-toolbar) .lib-tool{background:#1a2535!important}',
+      // Tinted shadows (checklist): shadows on the colored landing heroes take the hero's own dark hue, not gray-black.
+      'html .glf .glm-slide{box-shadow:0 18px 35px rgba(1,26,30,.55)}',
+      'html .cl-scene.rcm-fx-visual{box-shadow:0 28px 80px rgba(1,26,30,.32)}',
+      'html .bkf-page.bkf-l{box-shadow:inset -18px 0 22px -14px rgba(3,18,32,.3)}',
+      'html .bkf-page.bkf-r{box-shadow:inset 18px 0 22px -14px rgba(3,18,32,.3)}',
+      'html .rx-paper{box-shadow:0 18px 40px rgba(3,20,30,.42),inset 0 0 0 1px rgba(3,20,30,.07)}',
+      'html .wl-visual.wlsr{box-shadow:0 25px 70px rgba(3,16,32,.36)}',
+      'html .wlsr .wlsr-screen{box-shadow:0 0 0 6px #050c15,0 18px 44px rgba(3,14,30,.5)}',
+      'html .hl-preview{box-shadow:0 24px 70px rgba(1,30,32,.16)}',
+      'html .hl-paper{box-shadow:12px 14px 0 -4px #8ab8af28,24px 26px 0 -8px #8ab8af12,0 24px 40px rgba(1,30,32,.42)}',
+      // No thin small text (checklist): the physiology tour's body weight is 300; its small labels and notes read at 400.
+      'html'+TOUR+' :is(.cap-num,.cap-tag,label,.egfr-gfr-unit,.egfr-live-head,.egfr-metric-unit,.egfr-elapsed,p,.egfr-disclaimer,.dr-creds,a,.dr-qr-label,.scroll-cue,.rcf-mod,.rcf-hint){font-weight:400}',
+      // svh (checklist): video and Journal Club image lightboxes size to the small viewport so phone toolbars never crop them.
+      '@supports (height:100svh){html #vid-lb .vlb-body{width:min(95vw,1280px,calc((100svh - 190px) * 16 / 9))}html .lb-img{max-height:72svh}@media (max-width:600px){html .lb-img{max-height:58svh}}html:has(link[rel=canonical][href^="https://renalcarematters.com/journal-club/"]) #img-lb .lb-img{max-height:calc(100svh - 80px)}@media (max-width:600px){html #vid-lb .vlb-body{width:100vw}}@media (max-height:500px) and (orientation:landscape){html #vid-lb .vlb-body{width:min(100vw,calc(100svh * 16 / 9))}html #vid-lb video{max-height:100svh}}}',
+      // Eased fades (checklist): thumbnail fade masks ease in instead of a straight two-stop ramp.
+      ':is(.related-card-thumb,.lc-thumb,.latest-thumb){-webkit-mask-image:linear-gradient(to right,transparent,rgba(0,0,0,.04) 9%,rgba(0,0,0,.15) 18%,rgba(0,0,0,.33) 27%,rgba(0,0,0,.55) 36%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.93) 52%,#000 58%)!important;mask-image:linear-gradient(to right,transparent,rgba(0,0,0,.04) 9%,rgba(0,0,0,.15) 18%,rgba(0,0,0,.33) 27%,rgba(0,0,0,.55) 36%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.93) 52%,#000 58%)!important}'
     ].join("");
   }
   // Back-to-top on every lengthy page (Dr. Rivero, Dec 6 2026: "For all lengthy pages ... apply the floating widget to go

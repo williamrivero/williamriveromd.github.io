@@ -70,7 +70,7 @@ EXISTING_ENTRY_RE = re.compile(
 )
 
 # Files that exist on disk but must never appear in the sitemap.
-EXCLUDE_NAMES = {"404.html"}
+EXCLUDE_NAMES = {"404.html", "dialysis-access-diagrams.html"}  # diagram snippet file, not a page
 # iCloud Documents sync clones files as "name 2.html"; .gitignore drops them
 # from the repo, but a local run would otherwise list them in the sitemap.
 ICLOUD_CLONE_RE = re.compile(r" \d+\.html$")
