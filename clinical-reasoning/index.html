@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','i3gx01e ibc58lz iv5cxiw cv7qkg1 cfc755q jwvn5j4 j6z7rhe joa4zqd');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','ibc58lz ihtd981 cv7qkg1 cfc755q jwvn5j4 j6z7rhe joa4zqd');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -58,7 +58,6 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Renal Rounds", "description": "Unfolding Philippine nephrology rounds cases for the kidney team: physicians, nurses, dialysis technicians, dietitians and pharmacists. Practice decisions, compare reasoning, and connect evidence to the patient in front of you.", "url": "https://renalcarematters.com/clinical-reasoning/", "inLanguage": "en", "datePublished": "2026-12-06T13:27:28+08:00", "dateModified": "2026-12-10", "publisher": {"@type": "Organization", "name": "Renal Care Matters", "url": "https://renalcarematters.com", "logo": "https://renalcarematters.com/brand/care-loop-v2/master/rcm-horizontal-color.svg"}}</script>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
-<style id="hx-title-css">/* hx-title: landing-page title (hero_title.py, Nov 30 2026) */.w-hero.rr-hero h1{font:800 clamp(40px,5.2vw,64px)/1.04 Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;text-wrap:balance;max-width:none!important;color:#1f3864!important}.w-hero.rr-hero h1 em{font-style:normal!important;font-weight:800;padding-bottom:.06em;background:linear-gradient(100deg,#071b42,#24647a 45%,#006e66);-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent}.w-hero.rr-hero h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#006e66)}@media (max-width:760px){.w-hero.rr-hero h1{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}@media print{.w-hero.rr-hero h1 em{-webkit-text-fill-color:currentColor;background:none!important}.w-hero.rr-hero h1::after{display:none}}html[data-theme~="dark"] .w-hero.rr-hero h1 em{background-image:linear-gradient(100deg,#d6c8f5,#81d8c8 45%,#b5e4d8);-webkit-background-clip:text;background-clip:text}html[data-theme~="dark"] .w-hero.rr-hero h1{color:#fff!important}</style>
 </head><body class="rr-page rr-landing">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><a class="brand" href="/">EXPLORE</a><nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/normal-kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.a936c73890.js"></script></header>
@@ -91,7 +90,7 @@ html[data-theme~="dark"] .xpl-t{color:var(--xpl-ac-d);}
 @media print{.xpl{display:none!important;}}
 #vid-lb{display:none;position:fixed;inset:0;z-index:100050;background:rgba(0,0,0,.93);flex-direction:column;align-items:center;justify-content:center;padding:20px 16px 16px;box-sizing:border-box;cursor:pointer;opacity:0;transition:opacity .22s ease;}
 #vid-lb.open{display:flex;} #vid-lb.shown{opacity:1;}
-#vid-lb .vlb-body{width:min(95vw,1280px,calc((100vh - 190px) * 16 / 9));cursor:default;transform-origin:0 0;}
+#vid-lb .vlb-body{width:min(95vw,1280px,calc((100svh - 190px) * 16 / 9));cursor:default;transform-origin:0 0;}
 #vid-lb video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px;box-shadow:0 8px 48px rgba(0,0,0,.7);}
 #vid-lb .vlb-cap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:0;padding:12px 16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-top:none;border-radius:0 0 8px 8px;}
 #vid-lb .vlb-t{flex:1 1 200px;color:rgba(255,255,255,.92);font:700 15px/1.3 Inter,system-ui,sans-serif;}
@@ -101,7 +100,7 @@ html[data-theme~="dark"] .xpl-t{color:var(--xpl-ac-d);}
 #vid-lb .vlb-close:hover{background:rgba(255,255,255,.28);}
 #vid-lb .vlb-hint{margin:14px 0 0;color:rgba(255,255,255,.4);font:500 11px Inter,system-ui,sans-serif;text-align:center;letter-spacing:.02em;pointer-events:none;}
 @media (max-width:600px){#vid-lb{padding:64px 0 12px;justify-content:center;}#vid-lb .vlb-body{width:100vw;}#vid-lb video{border-radius:0;}#vid-lb .vlb-cap{border-radius:0;border-left:0;border-right:0;}}
-@media (max-height:500px) and (orientation:landscape){#vid-lb{padding:0;}#vid-lb .vlb-body{width:min(100vw,calc(100vh * 16 / 9));}#vid-lb video{border-radius:0;max-height:100vh;}#vid-lb .vlb-cap,#vid-lb .vlb-hint{display:none;}#vid-lb .vlb-close{top:8px;right:8px;}}
+@media (max-height:500px) and (orientation:landscape){#vid-lb{padding:0;}#vid-lb .vlb-body{width:min(100vw,calc(100svh * 16 / 9));}#vid-lb video{border-radius:0;max-height:100svh;}#vid-lb .vlb-cap,#vid-lb .vlb-hint{display:none;}#vid-lb .vlb-close{top:8px;right:8px;}}
 @media (prefers-reduced-motion:reduce){#vid-lb{transition:none;}.xpl-thumb img,.xpl-play{transition:none;}}
 @media print{#vid-lb{display:none!important;}}
 html.vlb-lock,html.vlb-lock body{overflow:hidden!important;}
