@@ -574,7 +574,7 @@ function ruleM(m){var r=rule(m.s);if(!isCa(m.s))return r;var C=caCfg(),u=caUse(m
   o.meal=p.meal;delete o.tod;o.evid={note:p.note,by:C.by,cites:p.cites};o.use=p.label;return o;}
 function addMed(s,o){if(!validSlug(s)||!BY[s])return false;o=o||{};
   if(o.parts){if(!o.parts.length)return false;return o.parts.map(function(p){return addMed(s,p);}).every(Boolean);}
-var row={s:s,dose:o.dose||'',freq:o.freq||'od',slot:o.slot||'',note:o.note||'',use:o.use||''};
+var row={s:s,dose:o.dose||'',freq:o.freq||'od',slot:o.slot||'',note:o.note||'',use:o.use||''};if(o.qty)row.qty=o.qty;if(o.sup)row.sup=o.sup;
 if(o.src){row.src=String(o.src).slice(0,160);row.chk=false;if(MEDS.some(function(m){return m.s===s&&m.dose===row.dose&&m.freq===row.freq&&m.slot===row.slot;}))return true;}
 MEDS.push(row);paintList();return true;}
 function paintList(){var box=$('ms-list');
@@ -620,6 +620,17 @@ document.addEventListener('click',function(e){if(!e.target.closest('.dd-ix-add')
 /* ── paste: medicine name + dose + frequency from the sig ── */
 function dict(){if(DICT)return DICT;DICT={};var mx=1;IDX.forEach(function(d){function put(x,w){var k=nrm(x);if(k.length<4)return;if(!DICT[k]||w>DICT[k].w)DICT[k]={s:d.s,w:w};mx=Math.max(mx,k.split(' ').length);}
   put(d.n,3);(d.y||[]).forEach(function(y){put(y,2);});(d.b||[]).forEach(function(b){put(b,1);});});DICT.__mx=Math.min(mx,6);return DICT;}
+/* supply on the prescription: "#30" (quantity dispensed), "for 7 days", "x 2 weeks", "60 tablets/30 days"; used for reminder length */
+function supply(line){var o={},m=String(line||'').match(/#\s*(\d{1,4})\b/);if(m&&+m[1]>0)o.qty=+m[1];
+  var d=String(line||'').match(/\b(?:for|x|×)\s*(\d{1,3})\s*(days?|d|weeks?|wks?|months?|mos?)\b/i)||String(line||'').match(/\/\s*(\d{1,3})\s*(days?|weeks?|months?)\b/i);
+  if(d&&+d[1]>0){var n=+d[1],u=d[2].toLowerCase();o.sup=/^w/.test(u)?n*7:/^mo/.test(u)?n*30:n;}
+  var q2=String(line||'').match(/(\d{1,4})\s*(?:tabs?|tablets?|caps?|capsules?)\s*\/\s*\d/i);if(q2&&!o.qty)o.qty=+q2[1];
+  return o;}
+function withSupply(o,line){var sp=supply(line);
+  if(o.parts&&o.parts.length){var per=o.parts.reduce(function(a,p){var x=/(\d+(?:\.\d+)?)\s*(?:tab|cap)$/.exec(p.dose||'');return a+(x?+x[1]:0);},0);
+    o.parts.forEach(function(p){if(sp.sup)p.sup=sp.sup;else if(sp.qty&&per>0)p.sup=Math.floor(sp.qty/per);});}
+  else{if(sp.qty)o.qty=sp.qty;if(sp.sup)o.sup=sp.sup;}
+  return o;}
 function sig(line){var L=line.toLowerCase(),o={freq:'od',slot:''};
   var st=line.match(/(\d+(?:,\d{3})*(?:\.\d+)?\s*(?:mg|mcg|µg|g|iu|units?|u|ml|meq)(?:\s*\/\s*\d+(?:\.\d+)?\s*(?:mg|mcg|ml))?)/i),qt=line.match(/((?:\d+(?:\.\d+)?|½|1\/2|one|two|half)\s*(?:tabs?|tablets?|caps?|capsules?|sachets?|puffs?|drops?|ml|units?))/i);
   o.dose=[st&&st[1],qt&&qt[1]].filter(Boolean).join(', ');
@@ -668,7 +679,7 @@ $('dd-ix-parse').addEventListener('click',function(){var D=dict(),added=[],miss=
   items.forEach(function(it){var line=it.line,f=it.f;
     if(file!=null&&!DOSE.test(line))return;
     /* the dispensed quantity ("#30", "#30 (thirty) tablets") is not the dose */
-    var o=sig(line.replace(/#\s*\d+(\s*\([a-z ]+\))?(\s*(tabs?|tablets?|caps?|capsules?))?/gi,' '));if(file!=null){o.src=line.trim().replace(/\s+/g,' ');if(o.parts)o.parts.forEach(function(p){p.src=o.src;});}
+    var o=withSupply(sig(line.replace(/#\s*\d+(\s*\([a-z ]+\))?(\s*(tabs?|tablets?|caps?|capsules?))?/gi,' ')),line);if(file!=null){o.src=line.trim().replace(/\s+/g,' ');if(o.parts)o.parts.forEach(function(p){p.src=o.src;});}
     if(f){if(addMed(f,o))added.push(nm(f));else miss.push(line.trim().slice(0,80)+' (no valid positive dose)');}else if(/[a-z]{3}/i.test(line))miss.push(line.trim().slice(0,40));});
   $('dd-ix-pmsg').textContent=(added.length?'Read '+added.length+': '+added.join(', ')+'. '+(file!=null?'Check each one in step 3. ':'Check the dose and frequency columns. '):(file!=null?'No medicines with a dose were found in the file. Type them in the box or add them one by one. ':''))+(miss.length?'Not recognized: '+miss.join('; ')+'.':'');
   if(file!=null&&added.length){var rh=$('ms-review-h');if(rh){rh.scrollIntoView({behavior:'smooth',block:'start'});rh.focus({preventScroll:true});}}});
@@ -893,6 +904,14 @@ function build(){var R=routine(),out=$('ms-out');
     '<section class="mss-pcs" id="mss-pc">'+(function(){var p=pillTable(PCN,true);return '<h2>Pill count <span>for '+PCN+' days</span></h2>'+p.html+'<p class="mss-pcb">'+p.burden+'</p>';})()+'</section>'+
     '<section id="mss-interactions" hidden><h2>Interaction and spacing review</h2>'+ (hardList+softList+otherList?'<ul>'+hardList+softList+otherList+'</ul>':'<p>No interactions identified in the reviewed lists. This does not exclude all possible interactions.</p>')+'</section><footer class="mss-foot"><p>Take each medicine at the time shown and tick the box when taken. Do not stop or change a medicine without asking your doctor. <span class="mss-src">Med Scheduler · renalcarematters.com</span></p></footer></div>';
   out.innerHTML=h+sheet;
+  /* hand the finished schedule to the calendar-reminder builder (assets/med-scheduler-reminders.js); no names or patient details */
+  try{var labOf=function(P,t){if(P.T.POST===t)return 'after dialysis';for(var kk in P.T)if(P.T[kk]===t&&SLOTNAME[kk]&&!R.skip[kk]&&!(kk==='PB'&&R.skip.B)&&!(kk==='PD'&&R.skip.D))return SLOTNAME[kk];return '';};
+    var planOut=function(P,days,hd){return {days:days,hd:hd,b:P.T.B,post:hd?P.T.POST:null,t:MEDS.map(function(m,k){return P.pl[k]?P.pl[k].t.map(function(t){return [t,labOf(P,t)];}):[];})};};
+    var nonHD=[0,1,2,3,4,5,6].filter(function(d){return !hdOn||R.days.indexOf(d)<0;});
+    var RD={v:1,hd:!!hdOn,hdDays:hdOn?R.days.slice():[],meds:MEDS.map(function(m,k){var r=ruleM(m),q=qty(m);
+        return {name:nm(m.s),dose:m.dose||'',freq:m.freq,how:how(m),note:m.note||'',unit:!!(r&&r.hd==='unit'),qty:m.qty||null,sup:m.sup||null,per:q.known?q.n:null,pend:!!(DAILY[m.freq]&&!P0.pl[k])};}),
+      plans:(nonHD.length?[planOut(P0,nonHD,false)]:[]).concat(HDPLANS.map(function(g){return planOut(g.P,g.days.slice(),true);}))};
+    window.rcmMedSchedule=RD;document.dispatchEvent(new CustomEvent('rcm-ms-built',{detail:RD}));}catch(e){if(window.console)console.warn('reminders',e);}
   function syncSheet(){if(!$('ms-patient'))return;var fields=[['Patient','patient'],['Date of birth','dob'],['Sex','sex'],['Patient ID','patient-id'],['Clinician','clinician'],['Clinic / hospital','clinic'],['Clinic contact','contact'],['Instructions','instructions']];
     $('mss-details').innerHTML=fields.map(function(f){var field=$('ms-'+f[1]),v=field?field.value.trim():'';return v?'<p><b>'+f[0]+':</b> '+esc(v).replace(/\n/g,'<br>')+'</p>':'';}).join('');
     $('mss-interactions').hidden=!($('ms-print-interactions')&&$('ms-print-interactions').checked);
@@ -914,7 +933,7 @@ load().then(function(){restoreRoutine();paintHD();
   function hxDrop(){try{localStorage.removeItem('rcm-ms-handoff');}catch(e){}try{sessionStorage.removeItem('rcm-ms-handoff');}catch(e){}}
   function hxLoad(hx){hxDrop();
     if(hx.dx==='hd'){var hr=root.querySelector('input[name=ms-dx][value=hd]');if(hr){hr.checked=true;paintHD();}}
-    MEDS=[];var ok=[],left=[];hx.rx.forEach(function(it){var l=String(it.l||'').replace(/;/g,',');if(validSlug(it.s)&&BY[it.s]&&addMed(it.s,sig(l))){ok.push(nm(it.s));if(it.n)MEDS.forEach(function(m){if(m.s===it.s)m.note=(m.note?m.note+'; ':'')+String(it.n).slice(0,200);});}else left.push(l);});
+    MEDS=[];var ok=[],left=[];hx.rx.forEach(function(it){var l=String(it.l||'').replace(/;/g,',');if(validSlug(it.s)&&BY[it.s]&&addMed(it.s,withSupply(sig(l.replace(/#\s*\d+/g,' ')),l))){ok.push(nm(it.s));if(it.n)MEDS.forEach(function(m){if(m.s===it.s)m.note=(m.note?m.note+'; ':'')+String(it.n).slice(0,200);});}else left.push(l);});
     paintList();if(left.length)$('dd-ix-ta').value=left.join('\n');
     $('dd-ix-pmsg').textContent='From Renal Rx Check: added '+ok.length+' medicine'+(ok.length===1?'':'s')+' with the doses you confirmed there. Check each dose and frequency, then build the schedule.'+(left.length?' Not added (in the box above): '+left.join('; ')+'.':'');
     var mh=$('dd-ms-m-h');if(mh)setTimeout(function(){mh.scrollIntoView({block:'start'});},50);}
