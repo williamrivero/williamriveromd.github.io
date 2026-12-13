@@ -1105,7 +1105,20 @@
   pick($('cnl-cam'), 'nf'); pick($('cnl-file'), 'nf'); pick($('cni-cam'), 'ing'); pick($('cni-file'), 'ing');
   $('cnb-file').addEventListener('change', function () { var f = this.files && this.files[0]; if (f) readBarcodeFile(f); this.value = ''; });
   $('cnb-form').addEventListener('submit', function (e) { e.preventDefault(); gotCode($('cnb-code').value, 'typed'); });
-  $('cnb-find').addEventListener('submit', function (e) { e.preventDefault(); doSearch(); });
+  // Search starts from the button, Enter/Return, or the phone keyboard's Go/Search key; one run per press.
+  var lastFind = { q: '', t: 0 };
+  function startFind(e) {
+    if (e) e.preventDefault();
+    var q = $('cnb-q').value.trim() + '|' + $('cnb-ph').checked, now = Date.now();
+    if (q === lastFind.q && now - lastFind.t < 800) return;
+    lastFind = { q: q, t: now };
+    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('cnb-q').blur();
+    doSearch();
+  }
+  $('cnb-find').addEventListener('submit', startFind);
+  $('cnb-q').addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.keyCode === 13) && !e.isComposing) startFind(e);
+  });
   function shoot(m, btn) {
     CAM.open({ mode: m, returnFocus: btn,
       onCode: function (code) { gotCode(code, 'scan'); },
