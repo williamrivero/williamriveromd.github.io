@@ -6516,7 +6516,7 @@ def scheduler_page() -> str:
 <div id="ms-out" class="dd-ms-out" aria-live="polite"></div>
 <script src="/assets/med-scheduler-import.js?v=4" defer></script>
 <script src="/assets/med-scheduler-clinician.js?v=2" defer></script>
-<script src="/assets/med-scheduler-reminders.js?v=1" defer></script>
+<script src="/assets/med-scheduler-reminders.js?v=2" defer></script>
 <script src="/assets/patient-profile.js?v=1" defer></script>
 <section class="dd-ix-about no-print" aria-labelledby="ms-about-h">
 <h2 id="ms-about-h">How the schedule is built</h2>

@@ -1,4 +1,4 @@
-/* Med Scheduler phone reminders: build a schedule in jsdom, then parse the calendar file with ical.js.
+/* Med Scheduler Medication Reminder: build a schedule in jsdom, then parse the calendar file with ical.js.
    Run: node tests/med-scheduler-reminders.cjs   (needs jsdom and ical.js: npm i jsdom ical.js) */
 const {JSDOM}=require('jsdom');
 const ICAL=require('ical.js');

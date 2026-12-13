@@ -1,4 +1,4 @@
-/* Med Scheduler: medication intake reminders as a calendar file (.ics, RFC 5545).
+/* Med Scheduler: Medication Reminder, intake reminders as a calendar file (.ics, RFC 5545).
    Reads the finished schedule that drugdb.js hands over (event "rcm-ms-built", window.rcmMedSchedule).
    Everything happens in the browser: nothing is uploaded, and the file holds no patient name or details.
    Reminders last as long as the supply: "#30" or "for 7 days" on the prescription when it says, otherwise the
@@ -96,7 +96,7 @@
       if (m.freq === 'monthly') add({ f: 'm' }, b, 'once a month', k);
     });
     var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Renal Care Matters//Med Scheduler//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-      'X-WR-CALNAME:Medication reminders'];
+      'X-WR-CALNAME:Medication Reminder'];
     var dtstamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
     var n = 0, events = 0, perDay = {};
     function event(first, mins, rrule, summary, desc) {
@@ -183,7 +183,7 @@
     }).join('');
     var sec = document.createElement('section');
     sec.className = 'dd-ix-card dd-msr no-print'; sec.id = 'ms-remind'; sec.setAttribute('aria-labelledby', 'ms-remind-h');
-    sec.innerHTML = '<h3 id="ms-remind-h">Phone reminders</h3>' +
+    sec.innerHTML = '<h3 id="ms-remind-h">Medication Reminder</h3>' +
       '<p>Add an alarm at each dose time to the patient\'s phone calendar (iPhone, Android, Google or Outlook). Dialysis-day doses repeat on the dialysis days only. The reminders last as long as the supply, then a refill-and-review reminder comes 3 days before the end. The file holds no patient name or details, and it is made on this device; nothing is uploaded.</p>' +
       '<div class="dd-msr-row"><label>First day of reminders <input type="date" id="ms-remind-start" value="' + isoDate(today) + '"></label></div>' +
       '<fieldset class="dd-msr-len"><legend>How long, when the prescription does not give the quantity or days</legend>' +
@@ -192,7 +192,7 @@
       '<table class="dd-msr-tab"><thead><tr><th>Medicine</th><th>Reminders for</th><th>Last reminder</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<label class="dd-check"><input type="checkbox" id="ms-remind-private"' + (P.priv ? ' checked' : '') + '> Private titles: the alarm says "Medicine time" instead of the medicine names (names stay inside the event)</label>' +
       '<p class="dd-msr-sum" id="ms-remind-sum" role="status"></p>' +
-      '<div class="dd-ix-btns"><button type="button" class="dd-btn" id="ms-remind-dl">Download calendar reminders (.ics)</button> ' +
+      '<div class="dd-ix-btns"><button type="button" class="dd-btn" id="ms-remind-dl">Download Medication Reminder (.ics)</button> ' +
       '<button type="button" class="dd-btn dd-btn-ghost" id="ms-remind-share" hidden>Share to the patient\'s phone</button></div>' +
       '<details class="dd-msr-help"><summary>How to add the reminders</summary><ul>' +
       '<li><strong>iPhone or iPad:</strong> open the file (from Safari, Mail, Viber or Files) and tap <em>Add All</em>. Choose a calendar named, for example, "Medicines" so the reminders are easy to find and remove later.</li>' +
@@ -246,7 +246,7 @@
     } catch (e) { }
     share.addEventListener('click', function () {
       var f = file();
-      navigator.share({ files: [new File([f.blob], f.name, { type: 'text/calendar' })], title: 'Medication reminders' }).catch(function () { });
+      navigator.share({ files: [new File([f.blob], f.name, { type: 'text/calendar' })], title: 'Medication Reminder' }).catch(function () { });
     });
     paint();
   }
