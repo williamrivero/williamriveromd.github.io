@@ -245,6 +245,9 @@
     ".rsn-host .rsn-ic svg{width:21px;height:21px}",
     ".rsn-host .rsn-tx{display:flex;flex-direction:column;gap:3px;min-width:0}",
     ".rsn-host .rsn-nl{font:700 15.5px/1.2 " + F + ";letter-spacing:.005em}",
+    // Card titles and sub-link pills carry their own color: the homepage's "#iceberg-library a{color:inherit}" (an id
+    // rule, so it beats .rsn-host a.rsn-card) made them inherit the light header's dark ink on the navy panel (Dec 13 2026).
+    ".rsn-host a.rsn-card .rsn-nl,.rsn-host a.rsn-trk>span{color:#fff}",
     ".rsn-host .rsn-beta{display:inline-block;margin-left:7px;padding:1px 7px;border:1px solid #a9c4ff;border-radius:999px;color:#d6e2ff;font:800 10px/1.5 " + F + ";letter-spacing:.08em;text-transform:uppercase;vertical-align:2px}",
     ".rsn-host .rsn-nh{font:500 12.5px/1.35 Manrope," + F + ";color:rgba(255,255,255,.74)}",
     ".rsn-host a.rsn-card[aria-current]{background:linear-gradient(135deg,rgba(227,194,106,.16),rgba(227,194,106,.05));border-color:rgba(227,194,106,.6)}",

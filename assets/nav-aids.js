@@ -43,6 +43,8 @@
     calc: '<svg ' + SV + '><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
     tool: '<svg ' + SV + '><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
     back: '<svg ' + SV + '><path d="M19 12H5M11 5l-7 7 7 7"/></svg>',
+    a2hs: '<svg ' + SV + '><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+    fwd: '<svg ' + SV + '><path d="M5 12h14M13 5l7 7-7 7"/></svg>',
     home: '<svg ' + SV + '><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>'
   };
 
@@ -187,7 +189,12 @@
     "html.rcm-tb-on body.rcm-tts-on .rcm-tb{display:none}}",
     ".rcm-tb button,.rcm-tb a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:rgba(255,255,255,.82);",
     "font:600 11px/1 " + F + ";text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}",
-    ".rcm-tb span{white-space:nowrap}.rcm-tb [aria-disabled=true]{opacity:.38;cursor:default}",
+    ".rcm-a2-s{padding:12px 4px}.rcm-a2-s span{display:block}.rcm-a2-s .rcm-yp-t{font:500 15px/1.45 " + M + ";margin-top:3px}",
+    ".rcm-a2-done{display:block;width:100%;min-height:48px;margin-top:14px;border:0;border-radius:12px;background:#1f3864;color:#fff;font:700 15px/1 " + F + ";cursor:pointer}",
+    "html[data-theme~=dark] .rcm-a2-done{background:#e3c26a;color:#1f2a44}html[data-shade=epaper] .rcm-a2-done{background:#000;color:#fff}",
+    ".rcm-tb span{white-space:nowrap}.rcm-tb .rcm-tb-nav{flex:1.4 1 0;min-width:0;display:flex}.rcm-tb .rcm-tb-nav>*{flex:1 1 0;min-width:44px}",
+    ".rcm-tb .rcm-tb-nav>*+*{box-shadow:inset 1px 0 0 rgba(255,255,255,.14)}html[data-shade=epaper] .rcm-tb .rcm-tb-nav>*+*{box-shadow:inset 1px 0 0 #000}",
+    "@media (max-width:359px){.rcm-tb .rcm-tb-nav span{font-size:10px}}.rcm-tb [aria-disabled=true]{opacity:.38;cursor:default}",
     ".rcm-tb .rcm-tb-2l{font-size:10px;line-height:1.1;text-align:center;white-space:normal;max-width:68px}.rcm-tb svg{width:22px;height:22px}.rcm-tb .on{color:#e3c26a}.rcm-tb :focus-visible{outline:2px solid #e3c26a;outline-offset:-4px;border-radius:10px}",
     "html[data-shade=epaper] .rcm-tb{background:#fff;border-top:1px solid #000}html[data-shade=epaper] .rcm-tb :is(a,button){color:#000}",
     "@media (prefers-reduced-motion:reduce){.rcm-tb{transition:none!important}}"
@@ -478,35 +485,77 @@
    * Google, a shared link, a fresh app launch) the slot becomes Home, and on the home page itself it is greyed out.
    * Shown in installed apps (standalone) too, where there is no browser Back at all. (Dr. Rivero chose this layout, "A",
    * over Back, Home, Tools, Saved, This page.) */
+  /* Dec 13 2026 (Dr. Rivero: "If forward nav can fit maybe we can add that too"): the first slot is a split Back | Forward
+   * pair, 1.4 slots wide so each half keeps a 44 px+ target. Where the browser has the Navigation API (Chrome, Edge,
+   * recent Safari) it says exactly whether a previous / next entry on this site exists; elsewhere Back falls back to the
+   * same-origin referrer and Forward stays enabled (history.forward() does nothing when there is no next page). */
+  // iPhone and iPad browsers (Safari, and Chrome on iOS) already show Back and Forward in their own bottom toolbar, so
+  // there the slot is Home instead (Dr. Rivero, Dec 13 2026: "It might appear redundant on iphones"). Installed apps
+  // (Home Screen, standalone) have no browser toolbar, so they keep Back | Forward.
+  var STANDALONE = false; try { STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) {}
+  var IOS = /iP(hone|od|ad)/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var NATIVE_NAV = IOS && !STANDALONE;
+  // There the slot offers "Add to Home" (Dr. Rivero: "Maybe bookmark? Or add to home?"; Saved already keeps pages):
+  // iOS has no install prompt, so it opens the steps. "I've added it" (localStorage rcm-a2hs) turns the slot into Home.
+  var NAV = (function () { try { return W.navigation && W.navigation.currentEntry ? W.navigation : null; } catch (e) { return null; } })();
   function canGoBack() {
+    if (NAV) { try { return NAV.currentEntry.index > 0; } catch (e) {} }
     try { var r = D.referrer; return !!r && new URL(r).origin === location.origin && history.length > 1 && r !== location.href; } catch (e) { return false; }
+  }
+  function canGoFwd() {
+    if (NAV) { try { return NAV.currentEntry.index < NAV.entries().length - 1; } catch (e) {} }
+    return true;
+  }
+  function navSlot() {
+    var back = canGoBack(), fwd = canGoFwd();
+    return (back ? '<button type="button" data-t="back" aria-label="Back to the previous page">' + I.back + "<span>Back</span></button>"
+      : HOME ? '<button type="button" data-t="back" aria-disabled="true" aria-label="Back (no previous page on this site)">' + I.back + "<span>Back</span></button>"
+      : '<a href="/" data-t="home" aria-label="Home (no previous page on this site)">' + I.home + "<span>Home</span></a>") +
+      '<button type="button" data-t="fwd"' + (fwd ? ' aria-label="Forward to the next page"' : ' aria-disabled="true" aria-label="Forward (no next page)"') + ">" + I.fwd + "<span>Forward</span></button>";
   }
   function tabBar() {
     if (H.classList.contains("calc-v2") || D.querySelector(".cv-bbar,.calc-nav-pill,.sch-bar,.pa-bar,.ca-bar") || D.getElementById("why-free")) return;
-    var tools = null;
+    var tools = null, a2 = null;
     var TOOLS = [["/guides/calculators", "Calculators", "More than 250 clinical calculators"], ["/drugs/", "Drug Index", "Philippine medicines, kidney dosing"],
       ["/drugs/interactions", "Interaction Analyzer", "Check a prescription for interactions"], ["/guides/lab-interpreter-guide", "Lab Interpreter", "What your lab numbers mean"],
       ["/guides/calculators#nutrition", "Nutrition Tools", "Diet prescription, recipes, food labels"], ["/guides/symptom-checker", "Symptom Checker", "When should you worry?"],
       ["/kidney-care/", "Kidney Care Finder", "Dialysis and kidney care near you"]];
     var bar = D.createElement("div");
     bar.className = "rcm-tb"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Quick links");
-    var hand = /^\/downloads\//.test(path), back = canGoBack();
-    var first = back ? '<button type="button" data-t="back" aria-label="Back to the previous page">' + I.back + "<span>Back</span></button>"
-      : HOME ? '<button type="button" data-t="back" aria-disabled="true" aria-label="Back (no previous page on this site)">' + I.back + "<span>Back</span></button>"
-      : '<a href="/" data-t="home" aria-label="Home (no previous page on this site)">' + I.home + "<span>Home</span></a>";
-    bar.innerHTML = first +
+    var hand = /^\/downloads\//.test(path);
+    function homeSlot() { return '<a href="/" data-t="home"' + (HOME ? ' class="on" aria-current="page"' : "") + ">" + I.home + "<span>Home</span></a>"; }
+    bar.innerHTML = (NATIVE_NAV ? (get("rcm-a2hs", 0) ? homeSlot() : '<button type="button" data-t="a2hs" aria-haspopup="dialog">' + I.a2hs + "<span>Add to Home</span></button>")
+      : '<div class="rcm-tb-nav">' + navSlot() + "</div>") +
       '<button type="button" data-t="tools" aria-haspopup="dialog">' + I.tools + "<span>Tools</span></button>" +
       '<a href="/downloads/" aria-label="Handouts &amp; Booklets"' + (hand ? ' class="on" aria-current="page"' : "") + ">" + I.doc + '<span>Handouts</span></a>' +
       '<button type="button" data-t="saved" aria-haspopup="dialog">' + I.mark + "<span>Saved</span></button>";
     D.body.appendChild(bar);
     H.classList.add("rcm-tb-on");
-    // coming back from the bfcache: the page is the same, but whether Back still leads somewhere on the site is not
-    W.addEventListener("pageshow", function (e) { if (e.persisted) { var b0 = bar.querySelector("[data-t=back]"); if (b0 && !canGoBack() && !b0.hasAttribute("aria-disabled")) b0.setAttribute("aria-disabled", "true"); } });
+    // the pair can change without a reload: back/forward cache restores, and in-page (#section) entries
+    var navBox = bar.querySelector(".rcm-tb-nav");
+    function refresh() { if (!navBox) return; var h = navSlot(); if (navBox.innerHTML !== h) navBox.innerHTML = h; }
+    W.addEventListener("pageshow", function (e) { if (e.persisted) refresh(); });
+    W.addEventListener("hashchange", refresh);
+    if (NAV) try { NAV.addEventListener("currententrychange", refresh); } catch (e) {}
     bar.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button[data-t]"); if (!b) return;
       var t = b.getAttribute("data-t");
-      if (t === "back") { if (b.getAttribute("aria-disabled") !== "true") history.back(); }
+      if (t === "back" || t === "fwd") { if (b.getAttribute("aria-disabled") !== "true") { if (t === "back") history.back(); else history.forward(); } }
       else if (t === "saved") openYp();
+      else if (t === "a2hs") {
+        if (!a2) a2 = sheet("rcm-yp", "Add to Home Screen");
+        var bx = a2.querySelector(".rcm-yp-box");
+        var STEPS = [["Step 1", "Tap the Share button (a square with an arrow). In Safari it is in the bottom toolbar, or under the ••• button on newer iPhones."],
+          ["Step 2", "Scroll down and tap “Add to Home Screen”."], ["Step 3", "Tap Add. Renal Care Matters now opens from its own icon."]];
+        bx.innerHTML = topRow("Add to Home Screen") + "<ul>" + STEPS.map(function (x) {
+          return '<li><div class="rcm-a2-s"><span class="rcm-yp-k">' + x[0] + '</span><span class="rcm-yp-t">' + esc(x[1]) + "</span></div></li>";
+        }).join("") + '</ul><button type="button" class="rcm-a2-done">I’ve added it</button>';
+        wireClose(a2);
+        bx.querySelector(".rcm-a2-done").addEventListener("click", function () {
+          put("rcm-a2hs", 1); var sl = bar.querySelector("[data-t=a2hs]"); if (sl) sl.outerHTML = homeSlot(); closeSheet(a2);
+        });
+        openSheet(a2);
+      }
       else if (t === "tools") {
         if (!tools) tools = sheet("rcm-yp", "Tools");
         var box = tools.querySelector(".rcm-yp-box");
