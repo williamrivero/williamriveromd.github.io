@@ -572,6 +572,22 @@
       "@media screen and (max-width:640px){html.cv-tf .cv-bbar{right:var(--rc-edge)!important;padding-right:0!important}}",
       "@media(prefers-reduced-motion:reduce){html body :is(.rcm-dock,.rcm-dock-item){transition:none!important}}",
       "@media print{html body .rcm-dock{display:none!important}}",
+      // "This page" sheet (one bottom bar on phones, Dec 13 2026)
+      "html.rcm-pg body .rcm-dock{display:none!important}",
+      "html.rcm-pg:has(.rcm-dock-item) body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}",
+      "html.rcm-pg body .erd-tab.rcm-dock-item span{display:none!important}html.rcm-pg body :is(#rcm-dock-control,.rcm-fw,.rcm-dock-item).rcm-dock-item{z-index:9996!important;transition:opacity .18s,visibility .18s!important}",
+      "html.rcm-pg:not(.rcm-pg-open) body .rcm-dock-item{opacity:0!important;visibility:hidden!important;pointer-events:none!important}",
+      ".rcm-pg-sheet,.rcm-pg-scrim{display:none}",
+      "html.rcm-pg-open .rcm-pg-scrim{display:block;position:fixed;inset:0;z-index:9993;background:rgba(3,14,30,.45)}",
+      "html.rcm-pg-open .rcm-pg-sheet{display:block;position:fixed;left:8px;right:8px;z-index:9994;background:var(--white,#fff);border:1px solid var(--border,#d8dee8);border-radius:18px;box-shadow:0 -10px 30px rgba(12,36,82,.18)}",
+      "html[data-theme~=dark] .rcm-pg-sheet{background:#1a2535!important;border-color:#2c3a52!important;box-shadow:0 -10px 30px rgba(3,14,30,.55)!important}",
+      "html[data-shade=epaper] .rcm-pg-sheet{background:#fff!important;border-color:#000!important;box-shadow:none!important}",
+      ".rcm-pg-h{position:absolute;left:16px;top:13px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted,#5a6578)}",
+      "html[data-theme~=dark] .rcm-pg-h{color:#9ba6b8}",
+      ".rcm-pg-l{position:absolute;text-align:center;font:600 12px/1.2 Inter,system-ui,sans-serif;color:var(--text,#1e2a38);white-space:nowrap}",
+      "html[data-theme~=dark] .rcm-pg-l{color:#e8eaf0}html[data-shade=epaper] .rcm-pg-l{color:#000}",
+      ".rcm-tb [data-t=page][hidden]{display:none!important}html.rcm-pg-open .rcm-tb{z-index:9995!important}",
+      "@media print{.rcm-pg-sheet,.rcm-pg-scrim{display:none!important}}",
       ".rcm-fw{transition:opacity .25s,transform .25s}",
       "@media (max-width:640px){html.rcm-fw-hide .rcm-fw{opacity:0!important;pointer-events:none!important}}",
       "html.rcm-fw-hide .calc-nav-pill{opacity:0!important;pointer-events:none!important;transition:opacity .25s}",
@@ -629,7 +645,7 @@
       // No thin small text (checklist): the physiology tour's body weight is 300; its small labels and notes read at 400.
       'html'+TOUR+' :is(.cap-num,.cap-tag,label,.egfr-gfr-unit,.egfr-live-head,.egfr-metric-unit,.egfr-elapsed,p,.egfr-disclaimer,.dr-creds,a,.dr-qr-label,.scroll-cue,.rcf-mod,.rcf-hint){font-weight:400}',
       // svh (checklist): video and Journal Club image lightboxes size to the small viewport so phone toolbars never crop them.
-      '@supports (height:100svh){html #vid-lb .vlb-body{width:min(95vw,1280px,calc((100svh - 190px) * 16 / 9))}html .lb-img{max-height:72svh}@media (max-width:600px){html .lb-img{max-height:58svh}}html:has(link[rel=canonical][href^="https://renalcarematters.com/journal-club/"]) #img-lb .lb-img{max-height:calc(100svh - 80px)}@media (max-width:600px){html #vid-lb .vlb-body{width:100vw}}@media (max-height:500px) and (orientation:landscape){html #vid-lb .vlb-body{width:min(100vw,calc(100svh * 16 / 9))}html #vid-lb video{max-height:100svh}}}',
+      '@supports (height:100svh){html #rx-lb img{max-height:100svh}html :is(.hp-thumbs,.hp-side){max-height:calc(100svh - 150px)}@media (min-width:601px){html :is(.rx-list,.va-list):not(.atl-drw){max-height:calc(100svh - 24px)}html:has(.asb-scope) .atlas-sidebar:not(.atl-drw){max-height:calc(100svh - var(--asb-top,56px) - 104px)!important}html:has(.asb-scope) :is(.rx-list,.va-list,.m3-list):not(.atl-drw){max-height:calc(100svh - var(--asb-top,0px) - 92px)!important}}html #vid-lb .vlb-body{width:min(95vw,1280px,calc((100svh - 190px) * 16 / 9))}html .lb-img{max-height:72svh}@media (max-width:600px){html .lb-img{max-height:58svh}}html:has(link[rel=canonical][href^="https://renalcarematters.com/journal-club/"]) #img-lb .lb-img{max-height:calc(100svh - 80px)}@media (max-width:600px){html #vid-lb .vlb-body{width:100vw}}@media (max-height:500px) and (orientation:landscape){html #vid-lb .vlb-body{width:min(100vw,calc(100svh * 16 / 9))}html #vid-lb video{max-height:100svh}}}',
       // Eased fades (checklist): thumbnail fade masks ease in instead of a straight two-stop ramp.
       ':is(.related-card-thumb,.lc-thumb,.latest-thumb){-webkit-mask-image:linear-gradient(to right,transparent,rgba(0,0,0,.04) 9%,rgba(0,0,0,.15) 18%,rgba(0,0,0,.33) 27%,rgba(0,0,0,.55) 36%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.93) 52%,#000 58%)!important;mask-image:linear-gradient(to right,transparent,rgba(0,0,0,.04) 9%,rgba(0,0,0,.15) 18%,rgba(0,0,0,.33) 27%,rgba(0,0,0,.55) 36%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.93) 52%,#000 58%)!important}'
     ].join("");
@@ -718,6 +734,62 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tag); else tag();
     // One owner for phone positions and both tablet margin columns.
     var owned = [], dockBar;
+    // One bottom bar on phones (Dec 13 2026, Dr. Rivero chose "Build it"): where the phone tab bar (nav-aids.js) shows,
+    // the page tools leave the dock and sit in a "This page" sheet opened from the tab bar, so the reader keeps ~56 px.
+    var pgSheet, pgScrim, pgBtn, pgLabels = [];
+    var PG_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>';
+    function pgName(e) {
+      if (e.matches('.float-controls')) return e.querySelector('.rcm-lf') ? 'Language · Look' : 'Appearance';
+      var M = [['.rcf-fab','Focus'],['.print-btn','Print'],['.dl-fab','Download'],['.scroll-top-btn','Top'],['.sc-fab','Symptom check'],['.rcm-srch-fab','Search'],
+        ['.sch-tab','Schola'],['.erd-tab','Emergency'],['.pa-tab','Paratus'],['.ca-tab','Calculo'],['.dd-app-tab','Dosis'],['.ckd-widget','CKD Live'],['.rcm-fw-theme,.atl-theme','Appearance'],['.rcm-lf-solo','Language']];
+      for (var i = 0; i < M.length; i++) if (e.matches(M[i][0])) return M[i][1];
+      if (e.matches('.rcn-fab')) return /note/i.test(e.getAttribute('aria-label') || '') ? 'Notes' : 'Bookmarks';
+      return (e.getAttribute('aria-label') || e.title || '').split(/[,(]/)[0].trim().slice(0, 18);
+    }
+    function pgOpen(on) {
+      H.classList.toggle('rcm-pg-open', on);
+      if (pgBtn) { pgBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); pgBtn.classList.toggle('on', on); }
+      if (on && pgSheet) setTimeout(function () { var f = owned.filter(function (e) { return e.offsetParent !== null || getComputedStyle(e).position === 'fixed'; })[0]; f = f && (f.matches('button,a') ? f : f.querySelector('button,a')); if (f) f.focus({ preventScroll: true }); }, 200);
+    }
+    function pageSheet(items) {
+      var tb = document.querySelector('.rcm-tb'), use = !!(tb && items.length && getComputedStyle(tb).display !== 'none' && getComputedStyle(tb).position === 'fixed');
+      H.classList.toggle('rcm-pg', use);
+      if (!use) { H.classList.remove('rcm-pg-open'); if (pgBtn) pgBtn.hidden = true; pgLabels.forEach(function (l) { l.remove(); }); pgLabels = []; return; }
+      if (!pgBtn || !tb.contains(pgBtn)) {
+        pgBtn = document.createElement('button'); pgBtn.type = 'button'; pgBtn.setAttribute('data-t', 'page'); pgBtn.setAttribute('aria-expanded', 'false');
+        pgBtn.setAttribute('aria-controls', 'rcm-pg-sheet'); pgBtn.innerHTML = PG_ICON + '<span>This page</span>';
+        var menu = tb.querySelector('[data-t=menu]'); tb.insertBefore(pgBtn, menu || null);
+        pgBtn.addEventListener('click', function () { pgOpen(!H.classList.contains('rcm-pg-open')); });
+      }
+      pgBtn.hidden = false;
+      if (!pgSheet) {
+        pgScrim = document.createElement('div'); pgScrim.className = 'rcm-pg-scrim'; document.body.appendChild(pgScrim);
+        pgScrim.addEventListener('click', function () { pgOpen(false); });
+        pgSheet = document.createElement('div'); pgSheet.id = 'rcm-pg-sheet'; pgSheet.className = 'rcm-pg-sheet'; pgSheet.setAttribute('role', 'group'); pgSheet.setAttribute('aria-label', 'Tools for this page');
+        pgSheet.innerHTML = '<div class="rcm-pg-h">On this page</div>'; document.body.appendChild(pgSheet);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && H.classList.contains('rcm-pg-open')) { pgOpen(false); if (pgBtn) pgBtn.focus(); } });
+        // a tap on a page tool closes the sheet, except the language and appearance group, which opens its own choices above itself
+        document.addEventListener('click', function (e) { if (!H.classList.contains('rcm-pg-open')) return; var it = e.target.closest && e.target.closest('.rcm-dock-item'); if (it && !it.matches('.float-controls')) setTimeout(function () { pgOpen(false); }, 0); }, true);
+      }
+      pgLabels.forEach(function (l) { l.remove(); }); pgLabels = [];
+      var size = items[0].offsetHeight || 44, pad = 16, colW = Math.floor((innerWidth - 16 - 2 * pad) / 4), rowH = size + 30;
+      var col = 0, row = 0, cells = [];
+      items.forEach(function (e) {
+        var span = Math.min(4, Math.max(1, Math.ceil((e.offsetWidth + 12) / colW)));
+        if (col + span > 4) { col = 0; row++; }
+        cells.push([e, col, row, span]); col += span;
+      });
+      var rows = row + 1, base = tb.offsetHeight + 8, top = 38;
+      pgSheet.style.height = (top + rows * rowH + 8) + 'px'; pgSheet.style.bottom = base + 'px';
+      cells.forEach(function (c) {
+        var e = c[0], x = 8 + pad + c[1] * colW + (c[3] * colW - e.offsetWidth) / 2, yb = base + 8 + (rows - 1 - c[2]) * rowH + 24;
+        e.style.setProperty('left', Math.round(x) + 'px', 'important'); e.style.setProperty('right', 'auto', 'important');
+        e.style.setProperty('bottom', yb + 'px', 'important');
+        var l = document.createElement('span'); l.className = 'rcm-pg-l'; l.setAttribute('aria-hidden', 'true'); l.textContent = pgName(e);
+        l.style.left = (pad + c[1] * colW) + 'px'; l.style.width = (c[3] * colW) + 'px'; l.style.bottom = ((rows - 1 - c[2]) * rowH + 8) + 'px';
+        pgSheet.appendChild(l); pgLabels.push(l);
+      });
+    }
     // Coalesce every trigger (load timers, resize, body class changes, observers) into one run per frame:
     // each run reads layout, so back-to-back calls forced a reflow each (742 ms on a guide, Dec 9 2026).
     var stackQueued = 0;
@@ -736,7 +808,7 @@
           if (c.display !== 'none' && c.position === 'fixed' && e.offsetWidth && !left.includes(e) && !right.includes(e)) list.push(e);
         });
       }
-      add(left,'.rcf-fab'); add(left,'.rcn-fab'); add(left,'.print-btn'); add(left,'.dl-fab'); if(matchMedia('(max-width:640px)').matches)add(left,'.sch-tab,.pa-tab,.ca-tab,.dd-app-tab'); add(left,'.float-controls-left'); add(left,'.ckd-widget');
+      add(left,'.rcf-fab'); add(left,'.rcn-fab'); add(left,'.print-btn'); add(left,'.dl-fab'); if(matchMedia('(max-width:640px)').matches){add(left,'.sch-tab,.pa-tab,.ca-tab,.dd-app-tab');var tbOn=document.querySelector('.rcm-tb');if(tbOn&&getComputedStyle(tbOn).display!=='none')add(left,'.erd-tab');} add(left,'.float-controls-left'); add(left,'.ckd-widget');
       var floatGroups=[].slice.call(document.querySelectorAll('.float-controls'));
       if(matchMedia('(max-width:640px)').matches)floatGroups.sort(function(a,b){return Number(!!a.querySelector('.rcm-lf'))-Number(!!b.querySelector('.rcm-lf'));});
       floatGroups.forEach(function(e){
@@ -761,6 +833,7 @@
             x+=dockW[side][gi]+8;owned.push(e);
           });
         });
+        pageSheet(left.concat(right));
         var bottomChrome=document.querySelectorAll('.calc-nav-pill,.cv-out.cv-barred,.cv-bbar,.rcm-tb'), lift=0;
         bottomChrome.forEach(function(e){
           var c=getComputedStyle(e);
@@ -773,6 +846,7 @@
         else H.style.removeProperty('--rc-dock-pill-h');
         if(H.classList.contains('rcm-dock-lifted')!==!!lift)H.classList.toggle('rcm-dock-lifted',!!lift);
       } else {
+        pageSheet([]);
         if(dockBar)dockBar.hidden=true;
         H.style.removeProperty('--rc-dock-pill-h');H.classList.remove('rcm-dock-lifted');
         // Print/view controls are the base; bookmarks and Focus follow with 12px gaps.

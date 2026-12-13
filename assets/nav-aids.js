@@ -482,7 +482,7 @@
     var hand = /^\/downloads\//.test(path);
     bar.innerHTML = '<button type="button" data-t="search">' + I.search + "<span>Search</span></button>" +
       '<button type="button" data-t="tools" aria-haspopup="dialog">' + I.tools + "<span>Tools</span></button>" +
-      '<a href="/downloads/"' + (hand ? ' class="on" aria-current="page"' : "") + ">" + I.doc + '<span class="rcm-tb-2l">Handouts &amp; Booklets</span></a>' +
+      '<a href="/downloads/" aria-label="Handouts &amp; Booklets"' + (hand ? ' class="on" aria-current="page"' : "") + ">" + I.doc + '<span>Handouts</span></a>' +
       '<button type="button" data-t="saved" aria-haspopup="dialog">' + I.mark + "<span>Saved</span></button>" +
       '<button type="button" data-t="menu">' + I.menu + "<span>Menu</span></button>";
     D.body.appendChild(bar);
