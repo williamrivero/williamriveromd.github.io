@@ -85,6 +85,17 @@ Then rerun `python3 tools/drugdb/build_prices.py` (it reads any `dpri_*.tsv`) an
 `python3 tools/drugdb/build_drug_availability.py` (the "PH" chips in the guides now show the 2026 median, else the
 2021 reference). A future edition: export to `dpri_<year>.tsv` with the same columns.
 
+## `price-caps.json`: legal maximum retail and wholesale prices (Dec 13 2026)
+
+The DPRI 2026 booklet (PDF pages 29-30) prints the "List of Medicines under Maximum Wholesale Price (MWP) and Maximum
+Retail Price (MRP)": 46 preparations, including tacrolimus prolonged-release, sirolimus, mycophenolic acid,
+azathioprine, ciclosporin oral solution and sevelamer 800 mg tablets. `tools/drugdb/build_price_caps.py --extract
+<booklet.pdf>` writes `tools/drugdb/sources/mrp_2026.tsv`; `python3 tools/drugdb/build_price_caps.py` matches it to
+generics (30 generics; basiliximab and naloxone + oxycodone have no page) and writes `data/drugs/price-caps.json`.
+`generate_drug_pages.py` shows a "Price-capped" box (`price_cap_html`) in the pricing section with the MRP and MWP
+per listed preparation; other strengths and forms are not covered. Booklet copy on Dr. Rivero's Mac:
+`~/Downloads/Research and References/Drug References/Resources/2026-DOH-Drug-Price-Reference-Index.pdf`.
+
 ## Documents that need a Philippine connection
 
 | What | URL | Status from GitHub Actions / sandbox |

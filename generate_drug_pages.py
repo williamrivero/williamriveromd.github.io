@@ -2999,6 +2999,7 @@ class Ctx:
         self.pnf_meta, self.pnf = unwrap(load_json(data_dir / "pnf.json", {}))
         self.price_meta, self.prices = unwrap(load_json(data_dir / "prices.json", {}))
         self.retail_meta, self.retail = unwrap(load_json(data_dir / "prices-retail.json", {}))
+        self.cap_meta, self.caps = unwrap(load_json(data_dir / "price-caps.json", {}))   # MRP/MWP list (Dec 13 2026)
         ph = load_json(data_dir / "pharmacies.json", []) or []
         ph = ph if isinstance(ph, list) else ph.get("pharmacies", [])
         self.pharmacies = []
@@ -3886,6 +3887,35 @@ def scpwd_callout(name: str, price, what: str, vat: str, shelf: bool) -> str:
             f'<small>{pf}</small></div><a class="dd-scpwd-go" href="{esc(link)}">Compute SC/PWD price</a></div>')
 
 
+CAP_CSS = ("<style id=\"dd-cap-css\">.dd-cap{margin:6px 0 18px;padding:14px 16px 12px;border:1px solid rgba(157,23,77,.3);"
+           "border-left:5px solid #9d174d;border-radius:12px;background:rgba(157,23,77,.05)}.dd-cap-h{display:flex;align-items:center;"
+           "gap:10px;flex-wrap:wrap;margin:0 0 6px}.dd-cap-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;"
+           "border-radius:999px;background:#9d174d;color:#fff;font:800 12.5px/1.2 'Inter',sans-serif;letter-spacing:.04em;"
+           "text-transform:uppercase}.dd-cap-badge svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;"
+           "stroke-linejoin:round}.dd-cap-h strong{font:800 15.5px/1.3 'Inter',sans-serif;color:#6b0f34}.dd-cap p{margin:0 0 8px;"
+           "font-size:14.5px;line-height:1.5}.dd-cap .table-wrap{margin:6px 0 8px}.dd-cap td.dd-cap-mrp{font-weight:700}"
+           "html[data-theme~=\"dark\"] .dd-cap{background:rgba(244,114,182,.07);border-color:rgba(244,114,182,.3);border-left-color:#f472b6}"
+           "html[data-theme~=\"dark\"] .dd-cap-h strong{color:#f9a8d4}html[data-theme~=\"dark\"] .dd-cap-badge{background:#831843}"
+           "</style>")
+CAP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.1 8 9 4.6-.9 8-4.5 8-9V6z"/><path d="M8.5 12.5h7"/></svg>'
+
+
+def price_cap_html(caps: list) -> str:
+    """Legal maximum retail price box (DOH MRP/MWP list in the DPRI 2026 booklet; Dec 13 2026, Dr. Rivero)."""
+    rows = "".join(f'<tr><td>{esc(e.get("product"))}</td><td class="dd-cap-mrp">{esc(peso(e.get("mrp")))}</td>'
+                   f'<td>{esc(peso(e.get("mwp")))}</td></tr>' for e in sorted(caps, key=lambda e: (_num(ws(e.get("product"))), ws(e.get("product")))))
+    src = ws(caps[0].get("source"))
+    when = us_date_str(caps[0].get("source_date"))
+    return (CAP_CSS + '<div class="dd-cap"><div class="dd-cap-h"><span class="dd-cap-badge">' + CAP_ICON + 'Price-capped</span>'
+            '<strong>Legal maximum retail price</strong></div>'
+            '<p>The DOH sets a maximum retail price (MRP) for the preparations below. A drugstore may not charge more than this '
+            'per unit. Senior citizen and PWD discounts still apply on top of it.</p>'
+            '<div class="table-wrap"><table class="drug-table"><thead><tr><th>Preparation</th><th>Maximum retail price (PHP)</th>'
+            f'<th>Maximum wholesale price (PHP)</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            '<p class="dd-note">Other strengths and forms of this medicine are not covered. Charged more? Report it to the DOH '
+            'or the FDA. Source: ' + _linkify_source(src) + (f', as of {esc(when)}' if when else '') + '.</p></div>')
+
+
 def render_price_block(slug, g, ctx: Ctx, vat: str = "unsure") -> str:
     """vat: the SC/PWD calculator's "VAT-exempt for everyone?" prefill (yes | no | unsure) from the FDA VAT-exempt flag."""
     parts = []
@@ -3928,6 +3958,9 @@ def render_price_block(slug, g, ctx: Ctx, vat: str = "unsure") -> str:
                      f'<th>Preparation</th><th>Price (PHP)</th><th>Unit</th><th>Type</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
                      + (f'<p class="dd-note">{esc(" ".join(notes))}</p>' if notes else "")
                      + f'<p class="dd-note">These are government procurement and reimbursement references, not retail prices. Sources:</p><ul class="dd-note dd-srclist">{src_html}</ul>')
+    caps = [e for e in _entries(ctx.caps.get(slug)) if isinstance(e, dict) and isinstance(e.get("mrp"), (int, float))]
+    if caps:
+        parts.append(price_cap_html(caps))
     # Formulary (PNF / PhilHealth GAMOT)
     pnf = ctx.pnf.get(slug)
     if isinstance(pnf, dict) and (pnf.get("in_pnf") or pnf.get("listed") or pnf.get("philhealth_gamot") is not None):
@@ -3993,7 +4026,9 @@ def render_price_block(slug, g, ctx: Ctx, vat: str = "unsure") -> str:
         parts.append(f'<h3>Check availability</h3><div class="dd-pharm">{"".join(btns)}</div>')
     if not parts:
         return ""
-    has_price = bool(re_all) or any(_dpri_prefill(e) is not None or e.get("price_low") is not None for e in pe)
+    has_price = bool(re_all) or any(_dpri_prefill(e) is not None or e.get("price_low") is not None for e in pe) or bool(caps)
+    if caps and first is None:   # no shelf or DPRI price: start the SC/PWD calculator at the legal maximum
+        first = (ws(caps[0].get("product")), caps[0]["mrp"], "legal maximum retail price", False)
     if has_price:   # every page that shows a price gets the SC/PWD box first (Dec 2 2026, Dr. Rivero)
         if first is None:
             first = (g["name"], None, "", False)
