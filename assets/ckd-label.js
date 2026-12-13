@@ -367,6 +367,7 @@
   // ── fields ──
   // Where each check's data came from: photo, pdf, typed, sample, db (Open Food Facts, not checked against this pack).
   var st = { barcode: { src: null }, ing: { src: null }, nf: { src: null } };
+  var newProduct = function () { return ''; };   // set near the end (clears the previous product)
   var CHECK_NAME = { barcode: 'Barcode Check', ing: 'Ingredients Check', nf: 'Nutrition Facts Check' };
   var SRC_NAME = { photo: 'from a photo', pdf: 'from a PDF', typed: 'typed in', sample: 'sample label', db: 'from Open Food Facts, not checked against this pack', rcm: 'from the Cibus database (reviewed), not checked against this pack' };
   function isDb(src) { return src === 'db' || src === 'rcm'; }
@@ -632,8 +633,10 @@
     code = String(code || '').replace(/\D/g, '');
     $('cnb-code').value = code;
     if (!CAM || !CAM.validCode(code)) { msgFor('barcode', 'That number does not look like a product barcode (8, 12 or 13 digits with a valid last digit). Check it against the pack.'); return; }
+    var note = newProduct(code); $('cnb-code').value = code;
+    $('cnb-res').querySelectorAll('.cnb-pick').forEach(function (x) { var y = x.dataset.code === code; x.classList.toggle('on', y); x.setAttribute('aria-pressed', y ? 'true' : 'false'); });
     st.barcode = { src: how || 'typed', code: code, product: null, state: 'read' };
-    msgFor('barcode', '');
+    msgFor('barcode', note);
     paint();
     if (pref.lookup !== 'no' && navigator.onLine === false) { st.barcode.state = 'error'; bOut('<p class="cn-sub" style="margin:0">Barcode <b>' + esc(code) + '</b> read. You are offline, so it was not looked up. Go on with the photo checks; they work offline.</p>'); paint(); nextUp('barcode', true); return; }
     if (pref.lookup === 'yes') return doLookup(code);
@@ -812,9 +815,9 @@
         }).join('') + '</ul><p class="cnb-attrib">Search results © Open Food Facts contributors, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>.' + (r.hits.some(function (h) { return h.img; }) ? ' ' + PHOTO_CREDIT : '') + '</p>';
       box.querySelectorAll('.cnb-pick').forEach(function (bt) {
         bt.addEventListener('click', function () {
-          var code = bt.dataset.code; $('cnb-code').value = code;
+          var code = bt.dataset.code, note = newProduct(code); $('cnb-code').value = code;
           box.querySelectorAll('.cnb-pick').forEach(function (x) { x.classList.toggle('on', x === bt); x.setAttribute('aria-pressed', x === bt ? 'true' : 'false'); });
-          st.barcode = { src: 'search', code: code, product: null, state: 'read' }; msgFor('barcode', ''); paint();
+          st.barcode = { src: 'search', code: code, product: null, state: 'read' }; msgFor('barcode', note); paint();
           doLookup(code);
           $('cnb-out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
@@ -1162,14 +1165,25 @@
   syncPrefUI(); renderIng(); paint();
   if (/^#ingredients?$/.test(location.hash)) setTimeout(function () { openCheck('ing', false); setColl('cni-list', true); $('cnc-ing').scrollIntoView({ block: 'start' }); $('cnl-ing').focus({ preventScroll: true }); }, 300);
   $('cnl-print').addEventListener('click', function () { window.print(); });
-  $('cnl-clear').addEventListener('click', function () {
-    $('cnl-text').value = ''; $('cnl-ing').value = ''; $('cnb-code').value = ''; $('cnb-q').value = ''; $('cnb-res').innerHTML = ''; bOut(''); msgFor('barcode', ''); msgFor('ing', '');
+  // Clear the current product. keepSearch leaves the name-search box and its results, so a reader can pick another one.
+  function clearProduct(keepSearch) {
+    $('cnl-text').value = ''; $('cnl-ing').value = ''; $('cnb-code').value = ''; if (!keepSearch) { $('cnb-q').value = ''; $('cnb-res').innerHTML = ''; } bOut(''); msgFor('barcode', ''); msgFor('ing', '');
     $('cnl-fields').querySelectorAll('input,textarea').forEach(function (x) { x.value = ''; });
     $('cnl-amt').value = 1; $('cnl-amtu').value = 'serving'; $('cnl-basis').value = 'serving'; $('cnl-fields').hidden = true; $('cnl-out').innerHTML = ''; showMsg('');
     st = { barcode: { src: null }, ing: { src: null }, nf: { src: null } }; foldU = {};
     root.querySelectorAll('.cnc-next').forEach(function (x) { x.innerHTML = ''; });
-    renderIng(); paint(); go(on()[0]);
-  });
+    renderIng(); paint();
+  }
+  $('cnl-clear').addEventListener('click', function () { clearProduct(false); go(on()[0]); });
+  // A different product (another search pick or barcode) starts fresh, as if "Start a new product" was pressed.
+  // Returns a short note when values the reader typed by hand were cleared, else ''.
+  newProduct = function (code) {
+    if (!st.barcode.code && !st.ing.src && !st.nf.src) return '';
+    if (code && st.barcode.code === code) return '';
+    var typed = st.nf.src === 'typed' || st.ing.src === 'typed';
+    clearProduct(true);
+    return typed ? 'The values you typed for the previous product were cleared.' : '';
+  };
   // for the Cibus app (assets/cibus-app.js): refill a saved scan, read the current one
   window.RCMLabelState = { get: function () { return { barcode: st.barcode.code || null, product: st.barcode.product ? { name: st.barcode.product.name, brand: st.barcode.product.brand } : null, ing: st.ing.src, nf: st.nf.src, order: on() }; },
     set: function (o) { if (!o) return; if (o.barcode) { st.barcode = { src: 'saved', code: o.barcode, product: o.product || null, state: o.product ? 'found' : 'read' }; $('cnb-code').value = o.barcode; }
