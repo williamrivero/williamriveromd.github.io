@@ -47,6 +47,11 @@ def academy_names():
 
 
 def rewrite(text, name, names):
+    # Emergency Quick Cards live in academy/, not guides/. Older published copies
+    # were rewritten to ../guides/emergency-cards.html before the standalone page
+    # was included in the Academy page-name set.
+    text = re.sub(r'href="\.\./guides/emergency-cards\.html(?=[#?"])',
+                  'href="emergency-cards.html', text)
     for n in names:
         slug = n[:-5]
         new = f"{SITE}/academy/" if n == LANDING else f"{SITE}/academy/{slug}"
@@ -58,6 +63,8 @@ def rewrite(text, name, names):
         target, rest = m.group(2), m.group(3) or ""
         if target == LANDING:
             return f'{m.group(1)}="./{rest}"' if rest else f'{m.group(1)}="./"'
+        if target == "emergency-cards.html":
+            return m.group(0)
         if target in names:
             return m.group(0)
         return f'{m.group(1)}="../guides/{target}{rest}"'
