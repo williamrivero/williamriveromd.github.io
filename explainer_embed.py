@@ -158,7 +158,7 @@ def transcript(name: str) -> str:
 
 
 # Re-recorded videos keep their file names, so their URLs carry a version (video, poster and captions refresh together).
-MEDIA_V = {"kidney-care": "c72d5e36a3", "rx-check": "eb21f62c6f", "handouts": "37bef1046c", "cibus": "fbe1de0334"}   # rx-check + handouts re-cut Dec 8 2026; cibus re-cut Dec 12 2026 (simple layout)
+MEDIA_V = {"kidney-care": "c72d5e36a3", "rx-check": "eb21f62c6f", "handouts": "37bef1046c", "cibus": "29fe14feb4"}   # rx-check + handouts re-cut Dec 8 2026; cibus re-cut Dec 12 2026 (simple layout)
 
 
 def media_url(name: str, url: str) -> str:

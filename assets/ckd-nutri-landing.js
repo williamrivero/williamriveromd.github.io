@@ -90,7 +90,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function pad(n) { return String(n).padStart(2, '0'); }
   function f(v, d) { if (v === null || v === undefined || isNaN(v)) return '—'; var m = Math.pow(10, d || 0); return (Math.round(v * m) / m).toLocaleString('en-US'); }
-  var WORD = { ok: 'Within budget', caution: 'Above budget', high: 'Well above', low: 'Well below goal', unknown: 'Not on label', info: 'For information' };
+  var WORD = { ok: 'Within target', caution: 'Above target', high: 'Well above', low: 'Well below goal', unknown: 'Not on label', info: 'For information' };
   var MINW = { ok: 'Meets goal', caution: 'Below goal', low: 'Well below goal' };
   var RANK = { high: 4, low: 4, caution: 3, unknown: 2, ok: 1, info: 0, min: 0 };
   function patientLine(p) {
@@ -100,7 +100,7 @@
   function judged(name, v, unit, budget, isMin, unknown, budgetWord) {
     var rt = N0().rate(v, budget, isMin), s = rt.level, b = isMin ? (MINW[s] || WORD[s]) : WORD[s];
     if (v !== null && unknown && s === 'ok') b = 'At least';
-    return { n: name, sub: rt.pct !== null ? Math.round(rt.pct) + '% of ' + (budgetWord || 'meal budget') : '', v: v === null ? 'Not listed' : (unknown ? '≥ ' : '') + f(v), u: v === null ? '' : unit, s: s, b: b, pct: rt.pct, raw: v, budget: budget };
+    return { n: name, sub: rt.pct !== null ? Math.round(rt.pct) + '% of ' + (budgetWord || 'target for one meal') : '', v: v === null ? 'Not listed' : (unknown ? '≥ ' : '') + f(v), u: v === null ? '' : unit, s: s, b: b, pct: rt.pct, raw: v, budget: budget };
   }
   function worstOf(rows) { return rows.slice().sort(function (a, b) { return (RANK[b.s] || 0) - (RANK[a.s] || 0); })[0]; }
 
@@ -155,9 +155,9 @@
           var best = r.lines.filter(function (l) { return !l.skip && l.nut && l.nut[key] !== null; }).sort(function (a, c) { return c.nut[key] - a.nut[key]; })[0];
           if (best) src = ' Most of it comes from “' + esc(best.raw) + '”.';
         } else src = ' Eat the solids and take only a few spoonfuls of sabaw.';
-        reading = '<b>' + esc(top.n) + ' ' + top.v + ' ' + top.u + ' · ' + esc(top.b) + '.</b> ' + Math.round(top.pct) + '% of this patient’s ' + f(top.budget) + ' ' + top.u + ' meal budget per serving.' + src;
+        reading = '<b>' + esc(top.n) + ' ' + top.v + ' ' + top.u + ' · ' + esc(top.b) + '.</b> ' + Math.round(top.pct) + '% of this patient’s ' + f(top.budget) + ' ' + top.u + ' target for one meal, per serving.' + src;
       } else {
-        reading = '<b>Fits this patient’s meal budget.</b> Sodium ' + na.v + ' mg, potassium ' + kk.v + ' mg and phosphorus ' + pp.v + ' mg per serving.';
+        reading = '<b>Fits this patient’s targets for one meal.</b> Sodium ' + na.v + ' mg, potassium ' + kk.v + ' mg and phosphorus ' + pp.v + ' mg per serving.';
       }
       return { label: e[0], desc: 'Serves ' + e[1] + '. Per serving, for a fictional 58 kg woman on hemodialysis with high potassium and phosphorus.',
         head: 'SERVES ' + e[1] + ' · ' + who, rows: rows, reading: reading, chip: '[data-ex="' + k + '"]' };
@@ -182,14 +182,14 @@
       var rows = [na, kk, pp, pr, ad];
       var top = worstOf([na, kk, pp]), parts = [];
       if (top && (top.s === 'high' || top.s === 'caution'))
-        parts.push('<b>' + esc(top.n) + ' ' + top.v + ' ' + top.u + ' · ' + esc(top.b) + '.</b> ' + Math.round(top.pct) + '% of this patient’s ' + f(top.budget) + ' ' + top.u + ' meal budget in one serving.');
+        parts.push('<b>' + esc(top.n) + ' ' + top.v + ' ' + top.u + ' · ' + esc(top.b) + '.</b> ' + Math.round(top.pct) + '% of this patient’s ' + f(top.budget) + ' ' + top.u + ' target for one meal, in one serving.');
       if (L.phosphorus === null && aP.length)
         parts.push((parts.length ? '' : '<b>Phosphorus is not on the label, but it is not zero.</b> ') + 'The ingredients list ' + esc(aP.map(function (a) { return a.text; }).slice(0, 2).join(' and ')) + (parts.length ? ', so phosphorus is not zero even though the label leaves it out.' : ': phosphate additives are absorbed almost completely.'));
       else if (L.potassium === null && aK.length)
         parts.push((parts.length ? '' : '<b>Potassium is not on the label, but it is not zero.</b> ') + 'The ingredients list ' + esc(aK[0].text) + (parts.length ? ', so potassium is not zero even though the label leaves it out.' : '.'));
       if (!parts.length) parts.push(L.potassium === null || L.phosphorus === null
         ? '<b>Sodium fits; potassium and phosphorus are unknown.</b> They are not on the label, so the scanner does not count them as zero.'
-        : '<b>Fits this patient’s meal budget.</b> One serving: sodium ' + na.v + ' mg, potassium ' + kk.v + ' mg.');
+        : '<b>Fits this patient’s targets for one meal.</b> One serving: sodium ' + na.v + ' mg, potassium ' + kk.v + ' mg.');
       var reading = parts.join(' ');
       return { label: e[0].replace(/ \(sample\)$/, ''), desc: 'Sample label' + (L.serving ? ', serving ' + L.serving : '') + '. One serving, for a fictional 58 kg woman on hemodialysis.',
         head: (L.servingG ? 'SERVING ' + L.servingG + (/ml/i.test(L.serving || '') ? ' ML' : ' G') + ' · ' : '') + who, rows: rows, reading: reading, chip: '[data-sample="' + k + '"]' };

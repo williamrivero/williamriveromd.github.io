@@ -473,15 +473,15 @@
     [['sodium', 'Sodium', b.sodium], ['potassium', 'Potassium', b.potassium], ['phosphorus', 'Phosphorus', b.phosphorus]].forEach(function (x) {
       if (!x[2]) return;
       var lv = N.rate(e[x[0]], x[2]).level;
-      if (lv === 'high') reasons.push(x[1] + ' is ' + Math.round(e[x[0]] / x[2] * 100) + '% of this patient\'s meal budget');
-      else if (lv === 'caution') reasons.push(x[1] + ' is above the meal budget (' + Math.round(e[x[0]] / x[2] * 100) + '%)');
+      if (lv === 'high') reasons.push(x[1] + ' is ' + Math.round(e[x[0]] / x[2] * 100) + '% of this patient\'s target for one meal');
+      else if (lv === 'caution') reasons.push(x[1] + ' is above this patient\'s target for one meal (' + Math.round(e[x[0]] / x[2] * 100) + '%)');
       else if (lv === 'unknown') reasons.push(x[1] + ' is not on the label, so it cannot be judged');
       bump(lv);
     });
     if (addP.length && b.phosphorus) { reasons.push('Phosphate additive in the ingredients: absorbed far more than natural phosphorus'); bump(e.phosphorus === null ? 'high' : 'caution'); }
     if (addK.length && b.potassium && addK.some(function (a) { return /chloride|508|kcl/i.test(a.text); })) { reasons.push('Contains potassium chloride (salt substitute)'); bump('high'); }
     else if (addK.length && b.potassium) { reasons.push('Potassium additive in the ingredients'); bump('caution'); }
-    var title = { ok: 'Fits this patient\'s meal budget', caution: 'Use with care: smaller amount or less often', high: 'Not a good fit for this patient', unknown: 'Not enough on the label to judge' }[worst];
+    var title = { ok: 'Fits this patient\'s targets for one meal', caution: 'Use with care: smaller amount or less often', high: 'Not a good fit for this patient', unknown: 'Not enough on the label to judge' }[worst];
     lastNF = { worst: worst, title: title, reasons: reasons, amount: au === 'g' ? fmt(amt, 1) + ' g' : fmt(amt, 1) + ' serving' + (amt === 1 ? '' : 's'),
       rows: [['sodium', 'Sodium'], ['potassium', 'Potassium'], ['phosphorus', 'Phosphorus']].map(function (x) {
         var bud = b[x[0]], v = e[x[0]], r = bud ? N.rate(v, bud) : null;
@@ -492,7 +492,7 @@
       (reasons.length ? '<ul>' + reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
     var missK = 'Not on the label. Most Philippine labels do not list potassium; that does not mean zero.';
     var missP = 'Not on the label. Most labels do not list phosphorus; that does not mean zero.';
-    html += '<h4 class="cnc-sub cx-only">Sodium, potassium and phosphorus <small>amount eaten vs. one meal\'s budget</small></h4><div class="cn-tiles">' +
+    html += '<h4 class="cnc-sub cx-only">Sodium, potassium and phosphorus <small>amount eaten vs. the patient\'s targets for one meal</small></h4><div class="cn-tiles">' +
       U.tile({ name: 'Sodium', value: e.sodium, unit: 'mg', budget: b.sodium, extra: addNa.length ? 'Also contains: ' + esc(addNa.map(function (a) { return a.text; }).join(', ')) : '' }) +
       U.tile({ name: 'Potassium', value: e.potassium, unit: 'mg', budget: b.potassium, noBudget: e.potassium === null ? missK : t.potassium.src,
         extra: e.potassium === null && b.potassium ? esc(missK) : (addK.length ? 'Potassium additive: ' + esc(addK.map(function (a) { return a.text; }).join(', ')) : '') }) +
@@ -997,10 +997,10 @@
     if (lastNF) {
       var worst1 = lastNF.rows.reduce(function (a, r) { return rank[r.level] > rank[a] ? r.level : a; }, 'ok');
       g1 = { lv: worst1, body: '<div class="cx-chips">' + lastNF.rows.map(function (r) {
-        var txt = r.value === null ? 'not on label' : (r.budget ? r.pct + '% of budget' : fmt(r.value) + ' mg');
+        var txt = r.value === null ? 'not on label' : (r.budget ? r.pct + '% of target' : fmt(r.value) + ' mg');
         return '<span class="cx-chip ' + (r.budget || r.value === null ? r.level : 'info') + '"><b>' + r.name + '</b> ' + txt + '</span>';
-      }).join('') + '</div><p class="cx-note">' + (lastNF.rows.some(function (r) { return r.value === null; }) ? 'Not on the label means unknown, never zero. ' : '') + 'Budget = this patient\'s limit for one meal.</p>' };
-    } else g1 = { lv: 'todo', body: '<p class="cx-note">Not checked yet. The Nutrition Facts Check compares them with one meal\'s budget.</p>' };
+      }).join('') + '</div><p class="cx-note">' + (lastNF.rows.some(function (r) { return r.value === null; }) ? 'Not on the label means unknown, never zero. ' : '') + 'Target = this patient\'s limit for one meal.</p>' };
+    } else g1 = { lv: 'todo', body: '<p class="cx-note">Not checked yet. The Nutrition Facts Check compares them with the patient\'s targets for one meal.</p>' };
     if (lastIng) {
       var c = lastIng.cnt, parts = [];
       if (lastIng.avoid.length) parts.push('<b>Avoid:</b> ' + esc(lastIng.avoid.join(', ')));
@@ -1063,7 +1063,7 @@
     coll('cni-list', 'See, type or paste the ingredient list', '<div class="cn-field"><label for="cnl-ing">Ingredient list</label><textarea id="cnl-ing" class="cni-ta" rows="4" spellcheck="false" placeholder="e.g. Pork, water, salt, sodium phosphate, sodium nitrite (250), potassium lactate"></textarea></div>') +
     '<div id="cnl-ingout" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div></div></div>' +
     // Nutrition Facts Check
-    '<div class="cn-card cnc-check" id="cnc-nf">' + head('nf', 'Nutrition Facts Check', 'Reads the Nutrition Facts panel and judges the amount eaten against this patient\'s meal budget. Photograph only the panel, flat and close, or choose a PDF. The text is read on this device; nothing is uploaded.') +
+    '<div class="cn-card cnc-check" id="cnc-nf">' + head('nf', 'Nutrition Facts Check', 'Reads the Nutrition Facts panel and judges the amount eaten against this patient\'s own targets for one meal. Photograph only the panel, flat and close, or choose a PDF. The text is read on this device; nothing is uploaded.') +
     '<div class="cn-drop" id="cnl-drop" tabindex="0" role="button" aria-label="Choose or drop a Nutrition Facts photo or PDF"><b>Drop a Nutrition Facts photo or PDF here</b><span>or</span>' +
     '<div class="cn-row" style="justify-content:center;margin:0">' + (camBtn ? '<button type="button" class="cn-btn" id="cnl-snap">Photograph the panel</button>' : '<label class="cn-btn" for="cnl-cam">Photograph the panel</label>') + '<label class="cn-btn cn-ghost" for="cnl-file">Choose photo or PDF</label></div>' +
     '<input id="cnl-cam" type="file" accept="image/*" capture="environment" hidden><input id="cnl-file" type="file" accept="image/*,application/pdf,.pdf" hidden></div>' +

@@ -28,8 +28,8 @@
           (p.weight ? '<span>' + fmt(p.weight, 1) + ' kg</span>' : '') + (p.serumK ? '<span>K ' + esc(p.serumK) + '</span>' : '') +
           (p.serumP ? '<span>P ' + esc(p.serumP) + ' mg/dL</span>' : '') + (p.diabetes ? '<span>Diabetes</span>' : '') +
           '<button type="button" class="cn-linkbtn cn-noprint" id="cnp-edit">Change</button></div>' +
-          '<div class="cx-coll cn-prof-more"><button type="button" class="cx-coll-t" aria-expanded="false" aria-controls="cnp-budget">Budget for one meal</button><div class="cx-coll-b" id="cnp-budget" hidden>' +
-          '<div class="cn-budget" aria-label="Budget for one meal">' +
+          '<div class="cx-coll cn-prof-more"><button type="button" class="cx-coll-t" aria-expanded="false" aria-controls="cnp-budget">Targets for one meal</button><div class="cx-coll-b" id="cnp-budget" hidden>' +
+          '<div class="cn-budget" aria-label="Targets for one meal">' +
           '<div>Sodium<b>≤ ' + fmt(b.sodium) + ' mg</b></div>' +
           '<div>Potassium<b>' + (b.potassium ? '≤ ' + fmt(b.potassium) + ' mg' : 'Not restricted') + '</b></div>' +
           '<div>Phosphorus<b>' + (b.phosphorus ? '≤ ' + fmt(b.phosphorus) + ' mg' : 'Not restricted') + '</b></div>' +
@@ -52,7 +52,7 @@
           (p.serumP ? '<span>Serum P <b>' + esc(p.serumP) + ' mg/dL</b></span>' : '') +
           (p.diabetes ? '<span><b>Diabetes</b></span>' : '') + '</div>';
       } else {
-        html += '<p class="cn-sub">Enter the patient\'s stage and, if you have them, weight and the latest serum potassium and phosphorus. The tool then judges food against that patient\'s per-meal budget.</p>' +
+        html += '<p class="cn-sub">Enter the patient\'s stage and, if you have them, weight and the latest serum potassium and phosphorus. The tool then judges food against that patient\'s own targets for one meal.</p>' +
           '<div class="cn-grid">' +
           '<div class="cn-field"><label for="cnp-stage">CKD stage or dialysis</label><select id="cnp-stage">' + stageSel() + '</select></div>' +
           '<div class="cn-field"><label for="cnp-wt">Weight, kg (dry weight on dialysis)</label><input id="cnp-wt" type="number" inputmode="decimal" min="25" max="250" step="0.1" placeholder="e.g. 58" value="' + esc(p.weight || '') + '"></div>' +
@@ -66,7 +66,7 @@
           '<div class="cn-row"><label class="cn-check"><input type="checkbox" id="cnp-dm"' + (p.diabetes ? ' checked' : '') + '> Diabetes</label>' +
           '<label class="cn-check"><input type="checkbox" id="cnp-save"' + (saved || !('save' in p) ? ' checked' : '') + '> Remember on this device (stays in this browser only)</label></div>';
       }
-      html += '<div class="cn-budget" aria-label="Budget for one meal">' +
+      html += '<div class="cn-budget" aria-label="Targets for one meal">' +
         '<div>Sodium per meal<b>≤ ' + fmt(b.sodium) + ' mg</b></div>' +
         '<div>Potassium per meal<b>' + (b.potassium ? '≤ ' + fmt(b.potassium) + ' mg' : 'Not restricted') + '</b></div>' +
         '<div>Phosphorus per meal<b>' + (b.phosphorus ? '≤ ' + fmt(b.phosphorus) + ' mg' : 'Not restricted') + '</b></div>' +
@@ -104,7 +104,7 @@
   }
 
   var MIN_WORD = { ok: 'Meets goal', caution: 'Below goal', low: 'Well below goal' };
-  var LEVEL_WORD = { ok: 'Within budget', caution: 'Above budget', high: 'Well above', low: 'Low', unknown: 'Unknown', info: 'For information' };
+  var LEVEL_WORD = { ok: 'Within target', caution: 'Above target', high: 'Well above', low: 'Low', unknown: 'Unknown', info: 'For information' };
 
   /* tile({name, value, unit, budget, isMin, unknownNote, budgetLabel, extra}) */
   function tile(o) {
@@ -115,7 +115,7 @@
     var v = o.value === null ? 'Not known' : fmt(o.value, o.unit === 'g' ? 1 : 0) + ' <small>' + o.unit + '</small>';
     return '<div class="cn-tile ' + lvl + '"><div class="n"><span>' + esc(o.name) + '</span><span class="cn-tag ' + lvl + '">' + (o.value !== null && o.unknownNote && r.level === 'ok' ? 'At least' : (o.isMin ? MIN_WORD[r.level] || LEVEL_WORD[r.level] : LEVEL_WORD[r.level])) + '</span></div>' +
       '<div class="v">' + (o.value !== null && o.unknownNote ? '≥ ' : '') + v + '</div>' +
-      (o.budget ? '<div class="cn-bar" aria-hidden="true"><i style="width:' + pct.toFixed(0) + '%"></i></div><div class="b">' + (r.pct !== null ? Math.round(r.pct) + '% of ' : '') + (o.budgetLabel || 'meal budget') + ' (' + fmt(o.budget, o.unit === 'g' ? 1 : 0) + ' ' + o.unit + ')</div>'
+      (o.budget ? '<div class="cn-bar" aria-hidden="true"><i style="width:' + pct.toFixed(0) + '%"></i></div><div class="b">' + (r.pct !== null ? Math.round(r.pct) + '% of ' : '') + (o.budgetLabel || 'target for one meal') + ' (' + fmt(o.budget, o.unit === 'g' ? 1 : 0) + ' ' + o.unit + ')</div>'
         : '<div class="b">' + esc(o.noBudget || 'No restriction set for this patient') + '</div>') +
       (o.unknownNote ? '<div class="b" style="margin-top:4px">' + esc(o.unknownNote) + '</div>' : '') +
       (o.extra ? '<div class="b" style="margin-top:4px">' + o.extra + '</div>' : '') + '</div>';
