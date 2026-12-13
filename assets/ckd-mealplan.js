@@ -109,6 +109,359 @@
   ];
   ['arroz-caldo', 'lugaw-itlog'].forEach(function (id) { D.filter(function (d) { return d.id === id; })[0].lugaw = true; });
 
+  // ───────────────────────── Cuisines (Dec 13 2026) ─────────────────────────
+  // William: "I have non-Filipino patients", then "also include regional Filipino cuisines".
+  // Every dish has a cuisine (c). No c = Filipino (the original library, unchanged). '*' = fits
+  // any cuisine (plain fruit, crackers, simple sandwiches). A regional Filipino cuisine adds its
+  // own dishes to the Filipino ones and favors them; an international cuisine uses its own
+  // dishes plus the '*' ones, and borrows Filipino dishes only when a slot would be empty after
+  // the patient's allergies, texture and protein limits (shown as "Also fits" in the notes).
+  // A 4th item field is the display name (e.g. toyo shown as "soy sauce", upo as "bottle gourd").
+  // Role d = a fixed side or sauce that is shown and counted but not scaled or leached
+  // (gata, dal, beans, hummus, yogurt sauce, bagoong).
+  var CUISINES = {
+    ph: { label: 'Filipino (all regions)', group: 'Filipino', porridge: 'lugaw', sauce: 'patis', starchEx: '½ cup rice or 1 pandesal', lpEx: 'low-protein rice or more sotanghon, sago and cassava', energyEx: 'oil, sago, sotanghon, cassava',
+      cautions: [
+        'Patis, toyo, bagoong and seasoning mixes (sinigang mix, bouillon cubes, MSG) carry most of the sodium: 1 tbsp of patis is about 1,400 mg.',
+        'Dried and salted fish (tuyo, daing, tinapa), canned meats, hotdogs, tocino and longganisa are high in sodium; most processed meats also carry phosphate additives.',
+        'Malunggay, saluyot, kalabasa, gabi, saba, langka, avocado and buko juice are high in potassium. Upo, sayote, pechay, cabbage and sitaw, leached, are the lighter choices.',
+        'Never eat balimbing (star fruit) or kamias: both are very high in oxalate and can injure the kidneys, and star fruit is also toxic to the brain in kidney disease.'
+      ] },
+    tagalog: { label: 'Tagalog (Metro Manila, Southern Tagalog)', group: 'Filipino', base: 'ph',
+      cautions: [
+        'Sinigang mix, bouillon cubes and patis carry most of the sodium: sour the soup with fresh sampalok or calamansi.',
+        'Batangas lomi, sinaing na tulingan, tapa and tocino are high in sodium.',
+        'Bulalo and pares: the fatty beef broth adds fat and fluid. Eat the lean meat and vegetables and leave most of the broth.',
+        'Kamias and balimbing, used in some pinangat and sinaing recipes, are very high in oxalate: never use them.'
+      ] },
+    ilocano: { label: 'Ilocano', group: 'Filipino', base: 'ph',
+      cautions: [
+        'Bagoong isda (monamon) is the main salt in pinakbet and dinengdeng: use ½ tsp for the whole pot, or add it after the patient\'s portion is served.',
+        'Bagnet, Vigan longganisa and Ilocos empanada are high in sodium and fat; store-bought longganisa usually carries phosphate additives.',
+        'Saluyot, malunggay and kalabasa in dinengdeng are high in potassium: use upo, patola, sitaw and talong, leached.',
+        'Igado and pinapaitan (organ meats) are high in purines and phosphorus.'
+      ] },
+    kapampangan: { label: 'Kapampangan', group: 'Filipino', base: 'ph',
+      cautions: [
+        'Buro (fermented rice with fish or shrimp) is very salty: a teaspoon for flavor, not a side dish.',
+        'Sisig, chicharon and tocino are high in sodium and fat: homemade chicken versions are used here.',
+        'Kare-kare: the peanut sauce adds potassium and phosphorus and the bagoong adds sodium. Keep both small.',
+        'Pindang and store-bought tocino carry curing salts and phosphate additives.'
+      ] },
+    bicolano: { label: 'Bicolano', group: 'Filipino', base: 'ph',
+      cautions: [
+        'Laing and pinangat use taro leaves (natong), which are very high in potassium (about 650 mg per 100 g raw): avoid them when potassium is limited.',
+        'Gata (coconut milk) adds potassium, phosphorus and saturated fat: keep it to 2 to 3 tbsp per serving, as in the dishes shown.',
+        'Kalabasa and gabi in ginataan dishes are high in potassium: small portions, leached.',
+        'Dried fish and bagoong served with gata dishes add sodium.'
+      ] },
+    cebuano: { label: 'Cebuano / Visayan', group: 'Filipino', base: 'ph',
+      cautions: [
+        'Danggit, buwad (dried fish) and chorizo Bisaya are very high in sodium; dried fish is also high in phosphorus.',
+        'Lechon: the skin and sauce carry most of the sodium and fat. A small piece of lean meat now and then is the safer choice.',
+        'Utan Bisaya often uses alugbati, malunggay and kalabasa, which are high in potassium: use upo, okra and sitaw, leached.',
+        'Puso (hanging rice) counts as rice in the portions shown.'
+      ] },
+    ilonggo: { label: 'Ilonggo (Hiligaynon)', group: 'Filipino', base: 'ph',
+      cautions: [
+        'Batchoy: the broth, chicharon topping and organ meats are high in sodium, purines and phosphorus. Use lean meat, eat half the broth and skip the chicharon.',
+        'KBL (kadyos, baboy, langka): kadyos (pigeon peas) and langka are high in potassium, and kadyos in phosphorus. Avoid it when either is limited.',
+        'Binakol uses buko juice as the broth, which is high in potassium: use plain water or home-made broth.',
+        'Inasal: the chicken oil and soy-calamansi dip add sodium. Use calamansi alone or ½ tsp of soy sauce.'
+      ] },
+    waray: { label: 'Waray', group: 'Filipino', base: 'ph',
+      cautions: [
+        'Kinilaw uses raw fish: only very fresh fish from a trusted source, and never after a kidney transplant or on medicines that lower immunity.',
+        'Binagol and moron (taro, cacao and coconut sweets) are high in potassium and sugar: a small piece on special days.',
+        'Tinuom and sinanglay are good steamed choices; keep gata to 2 to 3 tbsp per serving.',
+        'Bulad (dried fish) and salted shrimp add sodium.'
+      ] },
+    moro: { label: 'Mindanao Muslim (Maranao, Maguindanaon, Tausug), halal', group: 'Filipino', base: 'ph', halal: true,
+      cautions: [
+        'Palapa is often salted: use a teaspoon, and make it at home without added salt.',
+        'Burnt coconut (tiyula itum), grated coconut and gata add potassium and phosphorus: keep to the small amounts shown.',
+        'Durian and marang are high in potassium (durian is about 440 mg per 100 g).',
+        'No pork (halal). During Ramadan, ask the care team how to split the meals between suhoor and iftar, especially on dialysis days.'
+      ] },
+    chinese: { label: 'Chinese', group: 'International', porridge: 'congee', sauce: 'soy', starchEx: '½ cup rice', lpEx: 'low-protein rice or more rice noodles and glass noodles', energyEx: 'oil, rice noodles, glass noodles',
+      cautions: [
+        'Soy sauce, oyster sauce, hoisin, chili bean paste and MSG carry most of the sodium: 1 tbsp of soy sauce is about 880 mg.',
+        'Preserved vegetables (zha cai), salted duck eggs, century eggs, fermented tofu and Chinese sausage (lap cheong) are very high in sodium.',
+        'Long-simmered soups add fluid. Many herbal remedies are unsafe in kidney disease (some contain aristolochic acid): check every herbal product with the nephrologist.',
+        'Never eat star fruit (yang tao): it can be fatal in kidney disease.'
+      ] },
+    japanese: { label: 'Japanese', group: 'International', porridge: 'okayu', sauce: 'soy', starchEx: '½ cup rice or 1 small onigiri', lpEx: 'low-protein rice', energyEx: 'oil, rice',
+      cautions: [
+        'Miso, soy sauce, dashi granules and tsukemono (pickles) carry most of the sodium: 1 tbsp of miso is about 630 mg. Miso soup once a day at most, half a bowl.',
+        'Umeboshi, salted salmon, mentaiko and instant ramen are very high in sodium.',
+        'Seaweed (kombu, wakame, hijiki) is high in potassium and iodine, and hijiki can contain inorganic arsenic: keep seaweed small.',
+        'Natto and edamame are high in potassium and phosphorus; tofu is the lighter soy choice.'
+      ] },
+    korean: { label: 'Korean', group: 'International', porridge: 'juk', sauce: 'soy', starchEx: '½ cup rice', lpEx: 'low-protein rice or more dangmyeon (glass noodles)', energyEx: 'oil, rice, dangmyeon',
+      cautions: [
+        'Kimchi, jangajji (pickles), gochujang, doenjang and ganjang (soy sauce) carry most of the sodium: a few pieces of kimchi, rinsed, and season after serving.',
+        'Guk, jjigae and tang (soups and stews) add sodium and fluid: eat the solids and leave most of the broth.',
+        'Banchan add up: count every small dish, especially jeotgal (salted seafood) and seasoned seaweed.',
+        'Spinach namul, potato, sweet potato and seaweed are high in potassium; bean sprouts, radish, zucchini and cabbage are lighter choices.'
+      ] },
+    indian: { label: 'Indian / South Asian', group: 'International', porridge: 'kanji', sauce: 'salt', starchEx: '½ cup rice or 1 chapati', lpEx: 'low-protein rice or more sabudana (sago)', energyEx: 'oil, ghee, rice, sabudana',
+      cautions: [
+        'Achar (pickles), papad, chutneys, namkeen and ready masala mixes are high in sodium.',
+        'Dal, rajma, chana and other pulses are high in potassium and phosphorus: keep to the portions shown (about ¼ to ½ cup cooked).',
+        'Aloo (potato), palak (spinach), tomato-heavy gravies, coconut water and dried fruit are high in potassium.',
+        'Paneer, milk and curd add phosphorus (tofu stands in for paneer here). Ayurvedic and other herbal medicines can contain heavy metals: check each one with the nephrologist.'
+      ] },
+    western: { label: 'Western / American', group: 'International', porridge: 'rice porridge', sauce: 'salt', starchEx: '1 slice of bread or ½ cup rice', lpEx: 'low-protein bread or pasta', energyEx: 'oil, unsalted butter, white bread, pasta',
+      cautions: [
+        'Deli meats, bacon, ham, sausages, hot dogs, canned soups and frozen meals are high in sodium, and many carry phosphate additives (look for "phos" on the ingredient list).',
+        'Cheese, milk and processed cheese are high in phosphorus; cola drinks carry phosphoric acid.',
+        'Potatoes, tomatoes and tomato sauce, bananas, oranges, avocado and dried fruit are high in potassium.',
+        'Restaurant and fast-food meals can carry a full day of sodium. "Lite salt" and salt substitutes are potassium chloride: avoid them.'
+      ] },
+    mediterranean: { label: 'Mediterranean', group: 'International', porridge: 'rice porridge', sauce: 'salt', starchEx: '1 slice of bread or ½ cup couscous', lpEx: 'low-protein bread or pasta', energyEx: 'olive oil, bread, pasta, couscous',
+      cautions: [
+        'Olives, feta, cured meats (prosciutto, salami), anchovies and capers are very high in sodium.',
+        'Tomato sauce, legumes (chickpeas, lentils, beans), nuts and dried fruit are high in potassium; legumes and nuts are also high in phosphorus.',
+        'Cheese (feta, halloumi, parmesan) is high in phosphorus and sodium: a little for flavor only.',
+        'Olive oil, fish, white bread, pasta and most vegetables suit a kidney diet: olive oil is how the plan reaches the energy target.'
+      ] },
+    middle_eastern: { label: 'Middle Eastern, halal', group: 'International', halal: true, porridge: 'rice porridge', sauce: 'salt', starchEx: '½ pita or ½ cup rice', lpEx: 'low-protein bread or more rice', energyEx: 'olive oil, pita, rice, bulgur',
+      cautions: [
+        'Pickles (torshi, kabees), olives, white cheese and salted za\'atar mixes are high in sodium.',
+        'Dates, dried apricots, figs and other dried fruit are very high in potassium.',
+        'Hummus, tahini, falafel and lentil dishes add potassium and phosphorus: about 2 tbsp of hummus is a kidney-friendly portion.',
+        'No pork (halal). During Ramadan, ask the care team how to split the meals between suhoor and iftar, especially on dialysis days.'
+      ] },
+    latin: { label: 'Latin American / Mexican', group: 'International', porridge: 'rice porridge', sauce: 'salt', starchEx: '1 corn tortilla or ½ cup rice', lpEx: 'low-protein bread or more rice and yuca', energyEx: 'oil, corn tortillas, rice, yuca',
+      cautions: [
+        'Beans, avocado and guacamole, plantains, tomatoes and tropical fruit juices are high in potassium; beans are also high in phosphorus.',
+        'Canned beans, salsas, bouillon (consomé) powder, queso, chorizo and cured meats are high in sodium.',
+        'Corn tortillas are a lower-sodium starch than flour tortillas.',
+        'Cola and other dark sodas carry phosphoric acid; agua fresca with little sugar is a better drink, counted as fluid.'
+      ] }
+  };
+  var CUISINE_ORDER = ['ph', 'tagalog', 'ilocano', 'kapampangan', 'bicolano', 'cebuano', 'ilonggo', 'waray', 'moro', 'chinese', 'japanese', 'korean', 'indian', 'western', 'mediterranean', 'middle_eastern', 'latin'];
+  function cuisineOf(id) {
+    var c = CUISINES[id] || CUISINES.ph, o = {};
+    var base = c.base ? CUISINES[c.base] : null;
+    for (var k in (base || {})) o[k] = base[k];
+    for (var k2 in c) o[k2] = c[k2];
+    o.id = CUISINES[id] ? id : 'ph';
+    o.cautionsAll = base ? c.cautions.concat(base.cautions.slice(-1)) : c.cautions; // regional + the star fruit / kamias warning
+    return o;
+  }
+
+  // Dishes for the other cuisines. Same format as above; c = cuisine id, tx = highest texture level (see TXMAX).
+  var CD = [
+    // ── Tagalog ──
+    { id: 'tag-pinangat-isda', c: 'tagalog', n: 'Pinangat na isda (fish simmered with tomato and calamansi, no kamias)', t: 'M', cost: 2, tx: 3, fl: 60, i: [['rice_ck', 158, 's'], ['tilapia', 90, 'p'], ['tomato', 50, 'v'], ['onion', 15, 'x'], ['ginger', 5, 'x'], ['calamansi', 5, 'x'], ['oil', 3, 'o']] },
+    { id: 'tag-bulanglang', c: 'tagalog', n: 'Bulanglang (Batangas vegetable soup) with grilled fish', t: 'M', cost: 2, tx: 1, fl: 150, i: [['rice_ck', 158, 's'], ['tilapia', 70, 'p', 'fish (raw weight)'], ['upo', 60, 'v'], ['okra', 20, 'v'], ['sitaw', 30, 'v'], ['kalabasa', 20, 'v'], ['tomato', 20, 'v'], ['onion', 10, 'x'], ['oil', 2, 'o']], note: 'No malunggay or alugbati when potassium is limited.' },
+    { id: 'tag-pancit-habhab', c: 'tagalog', n: 'Pancit habhab, lighter (miki with chicken and vegetables)', t: 'M', cost: 1, tx: 1, i: [['canton', 65, 's', 'dry miki noodles'], ['chicken_breast', 50, 'p'], ['cabbage', 50, 'v'], ['carrot', 20, 'v'], ['sayote', 30, 'v'], ['garlic', 3, 'x'], ['onion', 10, 'x'], ['toyo', 4, 'x'], ['vinegar', 5, 'x'], ['oil', 7, 'o']] },
+    { id: 'tag-beef-tapa', c: 'tagalog', n: 'Homemade beef tapa with garlic rice and tomato', t: 'B', cost: 3, tx: 1, i: [['rice_ck', 150, 's'], ['beef', 50, 'p', 'lean beef (raw weight)'], ['garlic', 6, 'x'], ['vinegar', 8, 'x'], ['toyo', 3, 'x'], ['oil', 5, 'o'], ['tomato', 30, 'v']], note: 'Store-bought tapa is cured with salt and phosphates; marinate fresh beef in vinegar, garlic and pepper.' },
+
+    // ── Ilocano ──
+    { id: 'ilo-poqui', c: 'ilocano', n: 'Poqui-poqui (grilled eggplant with egg and tomato)', t: 'M', cost: 1, tx: 2, i: [['rice_ck', 158, 's'], ['talong', 120, 'v'], ['egg', 50, 'p'], ['tomato', 30, 'v'], ['onion', 15, 'x'], ['garlic', 3, 'x'], ['oil', 6, 'o']] },
+    { id: 'ilo-poqui-b', c: 'ilocano', n: 'Poqui-poqui with rice (breakfast)', t: 'B', cost: 1, tx: 2, tags: ['lp'], i: [['rice_ck', 150, 's'], ['talong', 100, 'v'], ['egg', 25, 'p'], ['tomato', 30, 'v'], ['onion', 10, 'x'], ['oil', 6, 'o']] },
+    { id: 'ilo-pinakbet', c: 'ilocano', n: 'Pinakbet with grilled fish (little bagoong)', t: 'M', cost: 2, tx: 1, i: [['rice_ck', 158, 's'], ['tilapia', 70, 'p', 'fish (raw weight)'], ['talong', 40, 'v'], ['ampalaya', 30, 'v'], ['sitaw', 30, 'v'], ['okra', 20, 'v'], ['kalabasa', 30, 'v'], ['tomato', 20, 'v'], ['bagoong_isda', 3, 'd', 'bagoong isda'], ['garlic', 3, 'x'], ['oil', 5, 'o']], note: 'Use ½ tsp bagoong for the whole pot, or add it after the patient\'s portion is served.' },
+    { id: 'ilo-dinengdeng', c: 'ilocano', n: 'Dinengdeng (upo, patola, sitaw) with grilled fish', t: 'M', cost: 2, tx: 1, fl: 150, i: [['rice_ck', 158, 's'], ['tilapia', 70, 'p', 'fish (raw weight)'], ['upo', 60, 'v'], ['patola', 40, 'v'], ['sitaw', 30, 'v'], ['bagoong_isda', 3, 'd', 'bagoong isda'], ['onion', 10, 'x'], ['oil', 2, 'o']], note: 'No saluyot or malunggay when potassium is limited.' },
+    { id: 'ilo-chicken-longganisa', c: 'ilocano', n: 'Homemade chicken longganisa (Vigan-style garlic) with garlic rice', t: 'B', cost: 1, tx: 2, i: [['rice_ck', 150, 's'], ['chicken_thigh', 60, 'p', 'ground chicken (raw weight)'], ['garlic', 6, 'x'], ['vinegar', 8, 'x'], ['oil', 5, 'o'], ['tomato', 30, 'v']], note: 'Store-bought Vigan longganisa is very salty and usually carries phosphate additives.' },
+
+    // ── Kapampangan ──
+    { id: 'kap-sisig-chicken', c: 'kapampangan', n: 'Chicken sisig, lighter (no mayonnaise or chicharon)', t: 'M', cost: 1, tx: 2, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p'], ['onion', 30, 'v'], ['calamansi', 10, 'x'], ['chili', 2, 'x'], ['garlic', 3, 'x'], ['oil', 5, 'o']] },
+    { id: 'kap-bringhe', c: 'kapampangan', n: 'Bringhe (rice with chicken, turmeric and a little gata)', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's', 'cooked rice (malagkit in the original)'], ['chicken_breast', 70, 'p'], ['coconut_milk', 40, 'd', 'gata'], ['bell_pepper', 20, 'v'], ['spices_dried', 1, 'x'], ['garlic', 3, 'x'], ['onion', 10, 'x'], ['oil', 3, 'o']] },
+    { id: 'kap-kare-kare', c: 'kapampangan', n: 'Kare-kare, lighter (lean beef, vegetables, little peanut sauce)', t: 'M', cost: 3, tx: 1, i: [['rice_ck', 158, 's'], ['beef', 60, 'p', 'lean beef (raw weight)'], ['pechay', 40, 'v'], ['sitaw', 30, 'v'], ['talong', 40, 'v'], ['peanut_butter', 10, 'd', 'peanut butter for the sauce'], ['garlic', 3, 'x'], ['onion', 10, 'x'], ['oil', 3, 'o']], note: 'Bagoong on the side: ½ tsp at most.' },
+    { id: 'kap-chicken-tocino', c: 'kapampangan', n: 'Homemade chicken tocino with rice and tomato', t: 'B', cost: 1, tx: 2, tags: ['sweet'], i: [['rice_ck', 150, 's'], ['chicken_breast', 60, 'p'], ['sugar', 6, 'x'], ['garlic', 3, 'x'], ['oil', 5, 'o'], ['tomato', 30, 'v']], note: 'Store-bought tocino carries curing salts and phosphate additives.' },
+
+    // ── Bicolano ──
+    { id: 'bic-express', c: 'bicolano', n: 'Bicol express, lighter (lean pork, sitaw, a little gata)', t: 'M', cost: 2, tx: 1, i: [['rice_ck', 158, 's'], ['pork', 55, 'p'], ['sitaw', 50, 'v'], ['coconut_milk', 40, 'd', 'gata'], ['chili', 5, 'x'], ['garlic', 3, 'x'], ['onion', 10, 'x'], ['oil', 3, 'o']] },
+    { id: 'bic-ginataang-isda', c: 'bicolano', n: 'Ginataang tilapia with pechay (light gata)', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['tilapia', 90, 'p'], ['pechay', 50, 'v'], ['coconut_milk', 40, 'd', 'gata'], ['ginger', 5, 'x'], ['garlic', 3, 'x'], ['onion', 10, 'x'], ['oil', 2, 'o']] },
+    { id: 'bic-sitaw-kalabasa', c: 'bicolano', n: 'Ginataang sitaw at kalabasa with tokwa', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's'], ['tofu', 60, 'p'], ['sitaw', 50, 'v'], ['kalabasa', 40, 'v'], ['coconut_milk', 40, 'd', 'gata'], ['garlic', 3, 'x'], ['onion', 10, 'x'], ['oil', 2, 'o']] },
+    { id: 'bic-ginataang-upo', c: 'bicolano', n: 'Ginataang upo with sili (a low-potassium stand-in for laing)', t: 'M', cost: 1, tx: 3, tags: ['lp'], i: [['rice_ck', 158, 's'], ['upo', 120, 'v'], ['coconut_milk', 30, 'd', 'gata'], ['egg', 15, 'p'], ['chili', 2, 'x'], ['garlic', 3, 'x'], ['oil', 4, 'o']] },
+
+    // ── Cebuano / Visayan ──
+    { id: 'ceb-sinugba', c: 'cebuano', n: 'Sinugbang isda with puso and cucumber', t: 'M', cost: 2, tx: 1, i: [['rice_ck', 158, 's', 'puso (cooked rice)'], ['tilapia', 90, 'p', 'fish (raw weight)'], ['cucumber', 60, 'v'], ['calamansi', 5, 'x'], ['vinegar', 5, 'x'], ['oil', 3, 'o']] },
+    { id: 'ceb-tinolang-isda', c: 'cebuano', n: 'Tinolang isda (ginger fish soup with tomato and upo)', t: 'M', cost: 2, tx: 3, fl: 150, i: [['rice_ck', 158, 's'], ['tilapia', 90, 'p', 'fish (raw weight)'], ['upo', 70, 'v'], ['tomato', 30, 'v'], ['ginger', 10, 'x'], ['lemongrass', 5, 'x'], ['green_onion', 5, 'x'], ['oil', 2, 'o']], note: 'No malunggay leaves when potassium is limited.' },
+    { id: 'ceb-humba', c: 'cebuano', n: 'Humba, lighter (lean pork, less soy) with ginisang upo', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['pork', 60, 'p'], ['toyo', 5, 'x'], ['sugar', 4, 'x'], ['vinegar', 8, 'x'], ['garlic', 3, 'x'], ['upo', 80, 'v'], ['oil', 3, 'o']], note: 'No tausi (salted black beans) or pork fat.' },
+    { id: 'ceb-utan-bisaya', c: 'cebuano', n: 'Utan Bisaya (upo, okra, sitaw) with grilled fish', t: 'M', cost: 2, tx: 1, fl: 150, i: [['rice_ck', 158, 's'], ['tilapia', 70, 'p', 'fish (raw weight)'], ['upo', 50, 'v'], ['okra', 30, 'v'], ['sitaw', 30, 'v'], ['tomato', 20, 'v'], ['onion', 10, 'x'], ['ginger', 5, 'x'], ['oil', 2, 'o']] },
+    { id: 'vis-suman', c: ['cebuano', 'ilonggo', 'waray'], n: 'Plain suman (sticky rice cake), small', t: 'S', cost: 1, tx: 0, tags: ['lp', 'sweet'], i: [['rice_ck', 80, 's', 'suman (glutinous rice)'], ['coconut_milk', 15, 'd', 'gata'], ['sugar', 5, 'x']] },
+
+    // ── Ilonggo ──
+    { id: 'ilg-batchoy', c: 'ilonggo', n: 'La Paz batchoy, lighter (lean pork and chicken, no offal, half the broth)', t: 'M', cost: 1, tx: 1, fl: 150, i: [['canton', 55, 's', 'dry miki noodles'], ['pork', 30, 'p'], ['chicken_breast', 30, 'p'], ['napa', 40, 'v'], ['green_onion', 5, 'x'], ['garlic', 5, 'x'], ['oil', 5, 'o']], note: 'No chicharon crumbs or bouillon; drink only half the broth.' },
+    { id: 'ilg-laswa', c: 'ilonggo', n: 'Laswa (vegetable soup) with grilled fish', t: 'M', cost: 2, tx: 1, fl: 150, i: [['rice_ck', 158, 's'], ['tilapia', 70, 'p', 'fish (raw weight)'], ['okra', 30, 'v'], ['upo', 50, 'v'], ['sitaw', 30, 'v'], ['kalabasa', 20, 'v'], ['onion', 10, 'x'], ['oil', 2, 'o']], note: 'No alugbati or saluyot when potassium is limited.' },
+    { id: 'ilg-molo', c: 'ilonggo', n: 'Pancit molo (chicken dumpling soup)', t: 'M', cost: 1, tx: 1, fl: 200, i: [['wrappers', 40, 's', 'molo wrappers'], ['chicken_breast', 60, 'p', 'ground chicken (raw weight)'], ['carrot', 15, 'v'], ['napa', 40, 'v'], ['green_onion', 5, 'x'], ['garlic', 5, 'x'], ['onion', 10, 'x'], ['oil', 3, 'o']] },
+
+    // ── Waray ──
+    { id: 'war-tinuom', c: 'waray', n: 'Tinuom na manok (chicken steamed in banana leaves with ginger and tanglad)', t: 'M', cost: 1, tx: 3, fl: 100, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p'], ['sayote', 60, 'v'], ['tomato', 20, 'v'], ['ginger', 8, 'x'], ['lemongrass', 5, 'x'], ['onion', 15, 'x'], ['oil', 2, 'o']] },
+    { id: 'war-sinanglay', c: 'waray', n: 'Sinanglay na tilapia (wrapped in pechay, light gata)', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['tilapia', 90, 'p'], ['pechay', 50, 'v'], ['coconut_milk', 40, 'd', 'gata'], ['tomato', 20, 'v'], ['ginger', 5, 'x'], ['onion', 10, 'x']] },
+    { id: 'war-kinilaw', c: 'waray', n: 'Kinilaw na isda (fresh fish in vinegar) with cucumber', t: 'M', cost: 2, tx: 0, i: [['rice_ck', 158, 's'], ['tilapia', 80, 'p', 'very fresh fish (raw weight)'], ['cucumber', 60, 'v'], ['vinegar', 20, 'x'], ['ginger', 5, 'x'], ['onion', 15, 'x'], ['calamansi', 5, 'x'], ['oil', 4, 'o']], note: 'Raw fish: skip it after a kidney transplant or on medicines that lower immunity.' },
+
+    // ── Mindanao Muslim (halal) ──
+    { id: 'mor-pastil', c: 'moro', n: 'Pastil (rice in banana leaf with shredded chicken)', t: 'B', cost: 1, tx: 2, i: [['rice_ck', 150, 's'], ['chicken_breast', 60, 'p'], ['onion', 10, 'x'], ['garlic', 3, 'x'], ['oil', 5, 'o'], ['cucumber', 40, 'v']] },
+    { id: 'mor-pastil-m', c: 'moro', n: 'Pastil with sayote on the side', t: 'M', cost: 1, tx: 2, i: [['rice_ck', 158, 's'], ['chicken_breast', 70, 'p'], ['sayote', 80, 'v'], ['onion', 10, 'x'], ['garlic', 3, 'x'], ['oil', 6, 'o']] },
+    { id: 'mor-satti', c: 'moro', n: 'Satti, lighter (chicken skewers with ta\'mu rice, small portion of sauce)', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's', 'ta\'mu (rice cakes)'], ['chicken_thigh', 90, 'p'], ['tomato', 20, 'v'], ['spices_dried', 2, 'x'], ['chili', 2, 'x'], ['onion', 10, 'x'], ['oil', 6, 'o']] },
+    { id: 'mor-piaparan', c: 'moro', n: 'Piaparan a manok (chicken with grated coconut and turmeric)', t: 'M', cost: 1, tx: 2, i: [['rice_ck', 158, 's'], ['chicken_breast', 80, 'p'], ['coconut_meat', 15, 'd', 'grated coconut'], ['sayote', 60, 'v'], ['spices_dried', 1, 'x'], ['ginger', 5, 'x'], ['onion', 15, 'x'], ['chili', 2, 'x'], ['oil', 3, 'o']] },
+    { id: 'mor-tiyula-itum', c: 'moro', n: 'Tiyula itum, lighter (lean beef soup with burnt coconut)', t: 'M', cost: 3, tx: 3, fl: 150, i: [['rice_ck', 158, 's'], ['beef', 60, 'p', 'lean beef (raw weight)'], ['coconut_meat', 10, 'd', 'burnt coconut (kirimpis)'], ['ginger', 5, 'x'], ['lemongrass', 5, 'x'], ['spices_dried', 1, 'x'], ['onion', 10, 'x'], ['oil', 2, 'o']] },
+    { id: 'mor-rendang', c: 'moro', n: 'Beef rendang, lean and lighter on gata', t: 'M', cost: 3, tx: 3, i: [['rice_ck', 158, 's'], ['beef', 60, 'p', 'lean beef (raw weight)'], ['coconut_milk', 40, 'd', 'gata'], ['lemongrass', 5, 'x'], ['ginger', 5, 'x'], ['garlic', 3, 'x'], ['chili', 3, 'x'], ['spices_dried', 2, 'x'], ['oil', 3, 'o'], ['upo', 60, 'v']] },
+    { id: 'mor-kiyuning-fish', c: 'moro', n: 'Grilled fish with kiyuning (turmeric rice) and cucumber', t: 'M', cost: 2, tx: 1, i: [['rice_ck', 158, 's', 'kiyuning (turmeric rice)'], ['tilapia', 90, 'p', 'fish (raw weight)'], ['cucumber', 50, 'v'], ['spices_dried', 1, 'x'], ['calamansi', 5, 'x'], ['oil', 5, 'o']] },
+
+    // ── Chinese ──
+    { id: 'cn-congee-egg', c: 'chinese', n: 'Rice congee with egg and scallion', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, i: [['rice_ck', 130, 's'], ['egg', 50, 'p'], ['ginger', 5, 'x'], ['green_onion', 5, 'x'], ['oil', 3, 'o']] },
+    { id: 'cn-congee-fish', c: 'chinese', n: 'Fish congee with ginger', t: 'B', cost: 2, tx: 3, lugaw: true, fl: 220, i: [['rice_ck', 130, 's'], ['tilapia', 50, 'p', 'white fish (raw weight)'], ['ginger', 5, 'x'], ['green_onion', 5, 'x'], ['oil', 3, 'o']] },
+    { id: 'cn-tomato-egg', c: 'chinese', n: 'Tomato and egg stir-fry with rice', t: 'B', cost: 1, tx: 2, i: [['rice_ck', 150, 's'], ['egg', 50, 'p'], ['tomato', 60, 'v'], ['green_onion', 5, 'x'], ['oil', 5, 'o']] },
+    { id: 'cn-noodle-soup', c: 'chinese', n: 'Noodle soup with chicken and bok choy', t: 'B', cost: 1, tx: 1, fl: 200, i: [['canton', 40, 's', 'dry egg noodles'], ['chicken_breast', 40, 'p'], ['pechay', 50, 'v', 'bok choy'], ['ginger', 3, 'x'], ['toyo', 3, 'x', 'soy sauce'], ['oil', 3, 'o']], note: 'Home-made broth, no bouillon; leave some of the soup.' },
+    { id: 'cn-napa-egg-b', c: 'chinese', n: 'Rice with stir-fried napa cabbage and egg ribbons', t: 'B', cost: 1, tx: 3, tags: ['lp'], i: [['rice_ck', 150, 's'], ['napa', 100, 'v', 'napa cabbage'], ['egg', 25, 'p'], ['garlic', 3, 'x'], ['oil', 6, 'o']] },
+    { id: 'cn-steamed-fish', c: 'chinese', n: 'Steamed fish with ginger and scallion, bok choy', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['tilapia', 90, 'p', 'white fish (raw weight)'], ['ginger', 8, 'x'], ['green_onion', 8, 'x'], ['toyo', 5, 'x', 'soy sauce'], ['pechay', 80, 'v', 'bok choy'], ['oil', 5, 'o']] },
+    { id: 'cn-chicken-broccoli', c: 'chinese', n: 'Chicken and broccoli stir-fry (light sauce)', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's'], ['chicken_breast', 80, 'p'], ['broccoli', 70, 'v'], ['garlic', 3, 'x'], ['ginger', 3, 'x'], ['toyo', 4, 'x', 'soy sauce'], ['oil', 6, 'o']] },
+    { id: 'cn-chicken-cabbage', c: 'chinese', n: 'Chicken and cabbage stir-fry', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['chicken_thigh', 80, 'p'], ['cabbage', 90, 'v'], ['garlic', 3, 'x'], ['toyo', 3, 'x', 'soy sauce'], ['oil', 6, 'o']] },
+    { id: 'cn-braised-tofu', c: 'chinese', n: 'Home-style braised tofu with a little minced pork (no chili bean paste)', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['tofu', 90, 'p'], ['pork', 30, 'p', 'minced pork (raw weight)'], ['green_onion', 5, 'x'], ['garlic', 3, 'x'], ['ginger', 3, 'x'], ['toyo', 4, 'x', 'soy sauce'], ['oil', 6, 'o']] },
+    { id: 'cn-beef-pepper', c: 'chinese', n: 'Beef with bell pepper and onion', t: 'M', cost: 3, tx: 1, i: [['rice_ck', 158, 's'], ['beef', 60, 'p', 'lean beef (raw weight)'], ['bell_pepper', 50, 'v'], ['onion', 30, 'v'], ['garlic', 3, 'x'], ['toyo', 4, 'x', 'soy sauce'], ['oil', 6, 'o']] },
+    { id: 'cn-egg-foo-young', c: 'chinese', n: 'Egg foo young with bean sprouts', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's'], ['egg', 75, 'p'], ['togue', 60, 'v', 'bean sprouts'], ['green_onion', 5, 'x'], ['oil', 8, 'o']] },
+    { id: 'cn-lo-mein', c: 'chinese', n: 'Chicken lo mein with cabbage and carrots', t: 'M', cost: 1, tx: 1, i: [['canton', 65, 's', 'dry egg noodles'], ['chicken_breast', 50, 'p'], ['cabbage', 50, 'v'], ['carrot', 20, 'v'], ['garlic', 3, 'x'], ['toyo', 5, 'x', 'soy sauce'], ['oil', 7, 'o']] },
+    { id: 'cn-winter-melon', c: 'chinese', n: 'Winter melon soup with pork slices', t: 'M', cost: 2, tx: 3, fl: 150, i: [['rice_ck', 158, 's'], ['pork', 50, 'p'], ['upo', 120, 'v', 'winter melon or bottle gourd'], ['ginger', 5, 'x'], ['oil', 3, 'o']] },
+    { id: 'cn-veg-rice-noodles', c: 'chinese', n: 'Stir-fried rice noodles with vegetables', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['bihon', 60, 's', 'dry rice noodles'], ['cabbage', 60, 'v'], ['carrot', 20, 'v'], ['togue', 40, 'v', 'bean sprouts'], ['egg', 15, 'p'], ['garlic', 3, 'x'], ['toyo', 3, 'x', 'soy sauce'], ['oil', 9, 'o']] },
+    { id: 'cn-napa-glass', c: 'chinese', n: 'Napa cabbage with glass noodles and rice', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['rice_ck', 100, 's'], ['sotanghon', 30, 's', 'dry glass noodles'], ['napa', 100, 'v', 'napa cabbage'], ['tofu', 20, 'p'], ['garlic', 3, 'x'], ['oil', 8, 'o']] },
+    { id: 'cn-garlic-bokchoy', c: 'chinese', n: 'Rice with garlic bok choy and egg', t: 'M', cost: 1, tx: 3, tags: ['lp'], i: [['rice_ck', 158, 's'], ['pechay', 100, 'v', 'bok choy'], ['egg', 15, 'p'], ['garlic', 5, 'x'], ['oil', 7, 'o']] },
+    { id: 'cn-ps-congee', c: 'chinese', n: 'Small bowl of congee with egg', t: 'PS', cost: 1, tx: 3, lugaw: true, fl: 150, i: [['rice_ck', 80, 's'], ['egg', 50, 'p'], ['ginger', 3, 'x']] },
+
+    // ── Japanese ──
+    { id: 'jp-tamago-rice', c: 'japanese', n: 'Rice with tamagoyaki and cucumber', t: 'B', cost: 1, tx: 1, i: [['rice_ck', 150, 's'], ['egg', 75, 'p'], ['oil', 3, 'o'], ['cucumber', 50, 'v']] },
+    { id: 'jp-salmon-b', c: 'japanese', n: 'Grilled salmon with rice and cabbage ohitashi', t: 'B', cost: 3, tx: 1, i: [['rice_ck', 150, 's'], ['salmon', 50, 'p'], ['cabbage', 60, 'v'], ['toyo', 2, 'x', 'soy sauce'], ['oil', 2, 'o']] },
+    { id: 'jp-okayu', c: 'japanese', n: 'Okayu (rice porridge) with egg', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, i: [['rice_ck', 130, 's'], ['egg', 50, 'p'], ['green_onion', 5, 'x'], ['oil', 3, 'o']] },
+    { id: 'jp-onigiri-b', c: 'japanese', n: 'Onigiri (rice balls) with cucumber sunomono', t: 'B', cost: 1, tx: 0, tags: ['lp'], i: [['rice_ck', 170, 's'], ['cucumber', 80, 'v'], ['vinegar', 10, 'x'], ['sesame_seeds', 2, 'x'], ['oil', 3, 'o']] },
+    { id: 'jp-teriyaki', c: 'japanese', n: 'Chicken teriyaki (light sauce) with cabbage', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p'], ['toyo', 6, 'x', 'soy sauce'], ['sugar', 3, 'x'], ['ginger', 3, 'x'], ['cabbage', 80, 'v'], ['oil', 5, 'o']] },
+    { id: 'jp-oyakodon', c: 'japanese', n: 'Oyakodon (chicken and egg rice bowl)', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['chicken_breast', 50, 'p'], ['egg', 50, 'p'], ['onion', 40, 'v'], ['toyo', 5, 'x', 'soy sauce'], ['sugar', 2, 'x'], ['oil', 3, 'o']], note: 'Simmer in water with a little soy sauce, not instant dashi granules.' },
+    { id: 'jp-salmon-daikon', c: 'japanese', n: 'Grilled salmon with daikon and rice', t: 'M', cost: 3, tx: 1, i: [['rice_ck', 158, 's'], ['salmon', 70, 'p'], ['labanos', 60, 'v', 'daikon'], ['toyo', 2, 'x', 'soy sauce'], ['oil', 2, 'o']] },
+    { id: 'jp-tofu-steak', c: 'japanese', n: 'Tofu steak with ginger-soy and green beans', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's'], ['tofu', 110, 'p'], ['baguio_beans', 70, 'v', 'green beans'], ['ginger', 3, 'x'], ['toyo', 4, 'x', 'soy sauce'], ['oil', 7, 'o']] },
+    { id: 'jp-shogayaki', c: 'japanese', n: 'Shogayaki (ginger pork) with cabbage', t: 'M', cost: 2, tx: 1, i: [['rice_ck', 158, 's'], ['pork', 60, 'p'], ['ginger', 8, 'x'], ['toyo', 5, 'x', 'soy sauce'], ['onion', 20, 'v'], ['cabbage', 70, 'v'], ['oil', 5, 'o']] },
+    { id: 'jp-soba', c: 'japanese', n: 'Warm soba with chicken and napa cabbage', t: 'M', cost: 1, tx: 1, fl: 150, i: [['soba_ck', 200, 's', 'cooked soba'], ['chicken_breast', 50, 'p'], ['napa', 50, 'v', 'napa cabbage'], ['green_onion', 10, 'x'], ['toyo', 5, 'x', 'soy sauce'], ['oil', 3, 'o']], note: 'Drink only part of the broth.' },
+    { id: 'jp-nabe', c: 'japanese', n: 'Chicken and napa nabe (hot pot) with rice', t: 'M', cost: 1, tx: 3, fl: 150, i: [['rice_ck', 158, 's'], ['chicken_thigh', 70, 'p'], ['tofu', 40, 'p'], ['napa', 80, 'v', 'napa cabbage'], ['mushroom', 20, 'v'], ['ginger', 3, 'x'], ['toyo', 4, 'x', 'soy sauce'], ['oil', 2, 'o']], note: 'Eat the solids; leave most of the broth.' },
+    { id: 'jp-nitsuke', c: 'japanese', n: 'Nitsuke (simmered white fish) with daikon', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['tilapia', 90, 'p', 'white fish (raw weight)'], ['labanos', 60, 'v', 'daikon'], ['ginger', 5, 'x'], ['toyo', 6, 'x', 'soy sauce'], ['sugar', 3, 'x'], ['oil', 2, 'o']] },
+    { id: 'jp-yasai-itame', c: 'japanese', n: 'Rice with yasai itame (stir-fried vegetables)', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['rice_ck', 158, 's'], ['cabbage', 70, 'v'], ['togue', 40, 'v', 'bean sprouts'], ['carrot', 20, 'v'], ['egg', 15, 'p'], ['toyo', 3, 'x', 'soy sauce'], ['oil', 9, 'o']] },
+    { id: 'jp-soba-daikon', c: 'japanese', n: 'Soba with grated daikon and stir-fried cabbage', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['soba_ck', 220, 's', 'cooked soba'], ['labanos', 40, 'v', 'daikon'], ['cabbage', 60, 'v'], ['green_onion', 5, 'x'], ['toyo', 5, 'x', 'soy sauce'], ['oil', 6, 'o']] },
+    { id: 'jp-onigiri-s', c: 'japanese', n: 'Small onigiri (rice ball)', t: 'S', cost: 1, tx: 0, tags: ['lp'], i: [['rice_ck', 90, 's'], ['sesame_seeds', 1, 'x']] },
+    { id: 'jp-ps-onigiri-egg', c: 'japanese', n: 'Small onigiri with tamagoyaki', t: 'PS', cost: 1, tx: 0, i: [['rice_ck', 80, 's'], ['egg', 50, 'p']] },
+
+    // ── Korean ──
+    { id: 'kr-juk', c: 'korean', n: 'Dak-juk (chicken rice porridge)', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, i: [['rice_ck', 130, 's'], ['chicken_breast', 50, 'p'], ['green_onion', 5, 'x'], ['garlic', 3, 'x'], ['oil', 3, 'o', 'sesame oil']] },
+    { id: 'kr-gyeranjjim', c: 'korean', n: 'Gyeran-jjim (steamed egg) with rice and cucumber', t: 'B', cost: 1, tx: 2, fl: 40, i: [['rice_ck', 150, 's'], ['egg', 75, 'p'], ['green_onion', 5, 'x'], ['cucumber', 50, 'v'], ['oil', 3, 'o', 'sesame oil']] },
+    { id: 'kr-toast', c: 'korean', n: 'Korean street toast (egg and cabbage)', t: 'B', cost: 1, tx: 0, i: [['bread_white', 56, 's'], ['egg', 50, 'p'], ['cabbage', 40, 'v'], ['butter_unsalted', 5, 'o']] },
+    { id: 'kr-sprouts-rice', c: 'korean', n: 'Rice with kongnamul (bean sprout namul) and egg', t: 'B', cost: 1, tx: 1, tags: ['lp'], i: [['rice_ck', 150, 's'], ['togue', 80, 'v', 'bean sprouts'], ['egg', 25, 'p'], ['garlic', 3, 'x'], ['oil', 6, 'o', 'sesame oil'], ['sesame_seeds', 2, 'x']] },
+    { id: 'kr-bulgogi', c: 'korean', n: 'Bulgogi (light marinade) with lettuce wraps', t: 'M', cost: 3, tx: 1, i: [['rice_ck', 158, 's'], ['beef', 70, 'p', 'lean beef (raw weight)'], ['onion', 30, 'v'], ['lettuce', 40, 'v'], ['toyo', 6, 'x', 'soy sauce'], ['sugar', 3, 'x'], ['garlic', 5, 'x'], ['oil', 5, 'o', 'sesame oil']], note: 'No ssamjang, or ½ tsp at most.' },
+    { id: 'kr-dak-bulgogi', c: 'korean', n: 'Chicken bulgogi with cabbage', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p'], ['cabbage', 70, 'v'], ['toyo', 5, 'x', 'soy sauce'], ['garlic', 5, 'x'], ['ginger', 3, 'x'], ['oil', 5, 'o', 'sesame oil']] },
+    { id: 'kr-bibimbap', c: 'korean', n: 'Bibimbap with namul and egg (little gochujang)', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's'], ['egg', 50, 'p'], ['tofu', 40, 'p'], ['togue', 40, 'v', 'bean sprouts'], ['carrot', 20, 'v'], ['zucchini', 40, 'v'], ['garlic', 3, 'x'], ['oil', 6, 'o', 'sesame oil'], ['sesame_seeds', 2, 'x']], note: 'Gochujang: ½ tsp at most. No spinach namul when potassium is limited.' },
+    { id: 'kr-dubu-jorim', c: 'korean', n: 'Dubu-jorim (braised tofu) with zucchini', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['tofu', 120, 'p'], ['zucchini', 60, 'v'], ['toyo', 5, 'x', 'soy sauce'], ['garlic', 3, 'x'], ['green_onion', 5, 'x'], ['oil', 6, 'o']] },
+    { id: 'kr-godeungeo', c: 'korean', n: 'Godeungeo-gui (grilled mackerel) with radish salad', t: 'M', cost: 2, tx: 0, i: [['rice_ck', 158, 's'], ['mackerel', 80, 'p'], ['labanos', 60, 'v', 'Korean radish'], ['vinegar', 5, 'x'], ['oil', 3, 'o']], note: 'Fresh mackerel, not the salted kind.' },
+    { id: 'kr-japchae', c: 'korean', n: 'Japchae (glass noodles) with beef and vegetables', t: 'M', cost: 3, tx: 1, i: [['sotanghon', 60, 's', 'dry dangmyeon (glass noodles)'], ['beef', 40, 'p', 'lean beef (raw weight)'], ['carrot', 20, 'v'], ['onion', 20, 'v'], ['pechay', 40, 'v', 'bok choy'], ['mushroom', 20, 'v'], ['toyo', 6, 'x', 'soy sauce'], ['sugar', 3, 'x'], ['oil', 9, 'o', 'sesame oil'], ['sesame_seeds', 2, 'x']] },
+    { id: 'kr-japchae-veg', c: 'korean', n: 'Vegetable japchae', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['sotanghon', 60, 's', 'dry dangmyeon (glass noodles)'], ['carrot', 20, 'v'], ['onion', 20, 'v'], ['pechay', 40, 'v', 'bok choy'], ['mushroom', 20, 'v'], ['egg', 15, 'p'], ['toyo', 4, 'x', 'soy sauce'], ['oil', 10, 'o', 'sesame oil']] },
+    { id: 'kr-baeksuk', c: 'korean', n: 'Dak-baeksuk (garlic chicken soup) with rice', t: 'M', cost: 1, tx: 3, fl: 200, i: [['rice_ck', 158, 's'], ['chicken_breast', 80, 'p'], ['garlic', 8, 'x'], ['ginger', 5, 'x'], ['green_onion', 8, 'x'], ['oil', 2, 'o']], note: 'No salt at the table; leave most of the broth.' },
+    { id: 'kr-musaengchae', c: 'korean', n: 'Rice with musaengchae (radish salad) and egg strips', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['rice_ck', 158, 's'], ['labanos', 80, 'v', 'Korean radish'], ['vinegar', 5, 'x'], ['egg', 15, 'p'], ['oil', 6, 'o', 'sesame oil']] },
+    { id: 'kr-hobak-pork', c: 'korean', n: 'Hobak-bokkeum (zucchini) with pork', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['pork', 55, 'p'], ['zucchini', 90, 'v'], ['garlic', 3, 'x'], ['green_onion', 5, 'x'], ['oil', 5, 'o']] },
+    { id: 'kr-ps-jumeokbap', c: 'korean', n: 'Jumeokbap (rice ball) with egg', t: 'PS', cost: 1, tx: 0, i: [['rice_ck', 80, 's'], ['egg', 50, 'p'], ['sesame_seeds', 1, 'x']] },
+
+    // ── Indian / South Asian ──
+    { id: 'in-upma-egg', c: 'indian', n: 'Vegetable upma with a boiled egg', t: 'B', cost: 1, tx: 1, i: [['semolina', 45, 's', 'dry semolina (rava)'], ['carrot', 20, 'v'], ['baguio_beans', 20, 'v', 'green beans'], ['onion', 15, 'x'], ['egg', 50, 'p'], ['oil', 6, 'o']] },
+    { id: 'in-upma', c: 'indian', n: 'Vegetable upma', t: 'B', cost: 1, tx: 1, tags: ['lp'], i: [['semolina', 50, 's', 'dry semolina (rava)'], ['carrot', 20, 'v'], ['baguio_beans', 20, 'v', 'green beans'], ['onion', 15, 'x'], ['oil', 7, 'o']] },
+    { id: 'in-egg-bhurji', c: 'indian', n: 'Egg bhurji with chapati', t: 'B', cost: 1, tx: 0, i: [['chapati', 80, 's'], ['egg', 75, 'p'], ['onion', 20, 'x'], ['tomato', 30, 'v'], ['chili', 2, 'x'], ['spices_dried', 1, 'x'], ['oil', 5, 'o']] },
+    { id: 'in-curd-rice', c: 'indian', n: 'Curd rice with cucumber', t: 'B', cost: 1, tx: 3, i: [['rice_ck', 150, 's'], ['yogurt', 80, 'p', 'plain curd (yogurt)'], ['cucumber', 40, 'v'], ['ginger', 3, 'x'], ['oil', 3, 'o', 'oil for tempering']] },
+    { id: 'in-chicken-curry', c: 'indian', n: 'Home-style chicken curry (light on tomato) with rice', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p'], ['onion', 30, 'v'], ['tomato', 30, 'v'], ['garlic', 3, 'x'], ['ginger', 3, 'x'], ['spices_dried', 2, 'x'], ['oil', 7, 'o']], note: 'No coconut milk or cream; spices are fine.' },
+    { id: 'in-tandoori', c: 'indian', n: 'Tandoori-style chicken with chapati and cucumber', t: 'M', cost: 1, tx: 0, i: [['chapati', 80, 's'], ['chicken_breast', 90, 'p'], ['yogurt', 20, 'd', 'yogurt marinade'], ['cucumber', 60, 'v'], ['spices_dried', 2, 'x'], ['lemon', 5, 'x'], ['oil', 4, 'o']] },
+    { id: 'in-fish-curry', c: 'indian', n: 'Fish curry with a little coconut milk, with rice', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['tilapia', 90, 'p', 'fish (raw weight)'], ['coconut_milk', 40, 'd', 'coconut milk'], ['onion', 20, 'v'], ['tomato', 20, 'v'], ['ginger', 3, 'x'], ['garlic', 3, 'x'], ['tamarind', 5, 'x'], ['spices_dried', 2, 'x'], ['oil', 4, 'o']] },
+    { id: 'in-dal-rice', c: 'indian', n: 'Dal with rice and cabbage poriyal', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['lentils_ck', 80, 'p', 'cooked dal'], ['cabbage', 70, 'v'], ['tomato', 20, 'v'], ['onion', 10, 'x'], ['garlic', 3, 'x'], ['spices_dried', 1, 'x'], ['oil', 7, 'o']], note: 'Dal is high in potassium and phosphorus: keep to the portion shown.' },
+    { id: 'in-egg-curry', c: 'indian', n: 'Egg curry with rice', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['egg', 75, 'p'], ['onion', 30, 'v'], ['tomato', 30, 'v'], ['garlic', 3, 'x'], ['ginger', 3, 'x'], ['spices_dried', 2, 'x'], ['oil', 7, 'o']] },
+    { id: 'in-lamb-curry', c: 'indian', n: 'Lean mutton or lamb curry with rice', t: 'M', cost: 3, tx: 3, i: [['rice_ck', 158, 's'], ['lamb', 70, 'p'], ['onion', 30, 'v'], ['tomato', 20, 'v'], ['garlic', 3, 'x'], ['ginger', 3, 'x'], ['spices_dried', 2, 'x'], ['oil', 6, 'o']] },
+    { id: 'in-tofu-capsicum', c: 'indian', n: 'Tofu and capsicum masala with chapati', t: 'M', cost: 1, tx: 0, i: [['chapati', 80, 's'], ['tofu', 100, 'p', 'tofu (in place of paneer)'], ['bell_pepper', 50, 'v', 'capsicum'], ['onion', 20, 'v'], ['tomato', 20, 'v'], ['spices_dried', 2, 'x'], ['oil', 7, 'o']], note: 'Ask the dietitian before using paneer: it is higher in phosphorus and saturated fat.' },
+    { id: 'in-lauki', c: 'indian', n: 'Lauki (bottle gourd) sabzi with chapati', t: 'M', cost: 1, tx: 0, tags: ['lp'], i: [['chapati', 80, 's'], ['upo', 150, 'v', 'lauki (bottle gourd)'], ['tomato', 20, 'v'], ['onion', 15, 'x'], ['spices_dried', 1, 'x'], ['oil', 8, 'o']] },
+    { id: 'in-poriyal', c: 'indian', n: 'Rice with cabbage poriyal and a little dal', t: 'M', cost: 1, tx: 3, tags: ['lp'], i: [['rice_ck', 158, 's'], ['cabbage', 120, 'v'], ['lentils_ck', 20, 'd', 'cooked dal'], ['spices_dried', 1, 'x'], ['oil', 8, 'o']] },
+    { id: 'in-bhindi', c: 'indian', n: 'Bhindi (okra) sabzi with rice', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['rice_ck', 158, 's'], ['okra', 100, 'v', 'bhindi (okra)'], ['onion', 15, 'x'], ['spices_dried', 1, 'x'], ['oil', 8, 'o']] },
+    { id: 'in-chapati-ghee', c: 'indian', n: 'Chapati with a little ghee', t: 'S', cost: 1, tx: 0, tags: ['lp'], i: [['chapati', 40, 's'], ['ghee', 4, 'o']] },
+    { id: 'in-ps-egg-chapati', c: 'indian', n: 'Chapati with a boiled egg', t: 'PS', cost: 1, tx: 0, i: [['chapati', 40, 's'], ['egg', 50, 'p']] },
+    { id: 'in-ps-curd-rice', c: 'indian', n: 'Small curd rice', t: 'PS', cost: 1, tx: 3, i: [['rice_ck', 80, 's'], ['yogurt', 100, 'p', 'plain curd (yogurt)']] },
+
+    // ── Western / American ──
+    { id: 'we-eggs-toast', c: 'western', n: 'Scrambled eggs on toast with tomato slices', t: 'B', cost: 1, tx: 0, i: [['bread_white', 56, 's'], ['egg', 75, 'p'], ['butter_unsalted', 5, 'o'], ['tomato', 40, 'v']] },
+    { id: 'we-breakfast-wrap', c: 'western', n: 'Egg and pepper breakfast wrap', t: 'B', cost: 1, tx: 0, i: [['tortilla_flour', 45, 's'], ['egg', 50, 'p'], ['bell_pepper', 30, 'v'], ['oil', 4, 'o']] },
+    { id: 'we-toast-apple', c: 'western', n: 'Toast with unsalted butter and apple slices', t: 'B', cost: 1, tx: 0, tags: ['lp'], i: [['bread_white', 56, 's'], ['butter_unsalted', 6, 'o'], ['apple', 80, 'f']] },
+    { id: 'we-roast-chicken', c: 'western', n: 'Roast chicken with rice and green beans', t: 'M', cost: 1, tx: 2, i: [['rice_ck', 158, 's'], ['chicken_breast', 90, 'p'], ['baguio_beans', 80, 'v', 'green beans'], ['garlic', 3, 'x'], ['herbs_fresh', 2, 'x'], ['oil', 6, 'o', 'olive oil']] },
+    { id: 'we-turkey-sandwich', c: 'western', n: 'Fresh roast turkey sandwich with lettuce and cucumber (not deli meat)', t: 'M', cost: 2, tx: 0, i: [['bread_white', 84, 's'], ['turkey', 70, 'p', 'fresh turkey breast (raw weight)'], ['lettuce', 30, 'v'], ['cucumber', 40, 'v'], ['butter_unsalted', 5, 'o']], note: 'Deli turkey and ham carry sodium and phosphate additives: roast fresh meat instead.' },
+    { id: 'we-pasta-chicken', c: 'western', n: 'Pasta with chicken, zucchini and garlic olive oil', t: 'M', cost: 1, tx: 1, i: [['spaghetti', 70, 's', 'dry pasta'], ['chicken_breast', 60, 'p'], ['zucchini', 80, 'v'], ['garlic', 5, 'x'], ['herbs_fresh', 2, 'x'], ['oil', 9, 'o', 'olive oil']] },
+    { id: 'we-baked-cod', c: 'western', n: 'Baked cod with lemon, rice and carrots', t: 'M', cost: 3, tx: 3, i: [['rice_ck', 158, 's'], ['cod', 100, 'p'], ['carrot', 60, 'v'], ['lemon', 5, 'x'], ['herbs_fresh', 2, 'x'], ['oil', 6, 'o']] },
+    { id: 'we-burger', c: 'western', n: 'Homemade lean beef burger on a bun with lettuce and onion', t: 'M', cost: 3, tx: 0, i: [['bread_white', 60, 's', 'burger bun'], ['beef', 80, 'p', 'lean ground beef (raw weight)'], ['lettuce', 20, 'v'], ['onion', 20, 'v'], ['tomato', 20, 'v'], ['oil', 3, 'o']], note: 'No cheese or pickles; ketchup and mustard 1 tsp each at most.' },
+    { id: 'we-chicken-salad', c: 'western', n: 'Grilled chicken salad with a dinner roll', t: 'M', cost: 1, tx: 0, i: [['pandesal', 60, 's'], ['chicken_breast', 90, 'p'], ['lettuce', 60, 'v'], ['cucumber', 40, 'v'], ['bell_pepper', 20, 'v'], ['vinegar', 8, 'x'], ['oil', 8, 'o', 'olive oil']] },
+    { id: 'we-pork-loin', c: 'western', n: 'Pan-seared pork loin with rice and steamed cabbage', t: 'M', cost: 2, tx: 2, i: [['rice_ck', 158, 's'], ['pork', 80, 'p', 'pork loin (raw weight)'], ['cabbage', 80, 'v'], ['garlic', 3, 'x'], ['oil', 6, 'o']] },
+    { id: 'we-chicken-noodle-soup', c: 'western', n: 'Chicken noodle soup (homemade, no bouillon)', t: 'M', cost: 1, tx: 1, fl: 250, i: [['spaghetti', 50, 's', 'dry egg noodles or pasta'], ['chicken_breast', 70, 'p'], ['carrot', 30, 'v'], ['celery', 20, 'v'], ['onion', 15, 'x'], ['oil', 3, 'o']] },
+    { id: 'we-primavera', c: 'western', n: 'Pasta primavera (olive oil, no cheese)', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['spaghetti', 70, 's', 'dry pasta'], ['zucchini', 60, 'v'], ['bell_pepper', 30, 'v'], ['garlic', 5, 'x'], ['herbs_fresh', 2, 'x'], ['oil', 10, 'o', 'olive oil']] },
+    { id: 'we-rice-pilaf', c: 'western', n: 'Rice pilaf with green beans', t: 'M', cost: 1, tx: 2, tags: ['lp'], i: [['rice_ck', 158, 's'], ['baguio_beans', 80, 'v', 'green beans'], ['onion', 10, 'x'], ['egg', 15, 'p'], ['oil', 9, 'o']] },
+    { id: 'we-toast-snack', c: ['western', 'mediterranean'], n: 'Toast with unsalted butter', t: 'S', cost: 1, tx: 0, tags: ['lp'], i: [['bread_white', 28, 's'], ['butter_unsalted', 5, 'o']] },
+
+    // ── Mediterranean ──
+    { id: 'med-yogurt-apple', c: 'mediterranean', n: 'Plain yogurt with apple and toast', t: 'B', cost: 1, tx: 0, i: [['yogurt', 120, 'p', 'plain yogurt'], ['bread_white', 28, 's'], ['apple', 60, 'f']] },
+    { id: 'med-herb-omelet', c: 'mediterranean', n: 'Herb omelet with toast and cucumber', t: 'B', cost: 1, tx: 0, i: [['bread_white', 56, 's'], ['egg', 75, 'p'], ['herbs_fresh', 3, 'x'], ['cucumber', 50, 'v'], ['oil', 5, 'o', 'olive oil']] },
+    { id: 'med-bread-oil', c: 'mediterranean', n: 'Bread with olive oil, cucumber and tomato', t: 'B', cost: 1, tx: 0, tags: ['lp'], i: [['bread_white', 70, 's'], ['oil', 8, 'o', 'olive oil'], ['cucumber', 60, 'v'], ['tomato', 30, 'v']] },
+    { id: 'med-fish-couscous', c: 'mediterranean', n: 'Grilled white fish with couscous and zucchini', t: 'M', cost: 2, tx: 2, i: [['couscous_ck', 150, 's'], ['tilapia', 90, 'p', 'white fish (raw weight)'], ['zucchini', 80, 'v'], ['lemon', 5, 'x'], ['garlic', 3, 'x'], ['oil', 8, 'o', 'olive oil']] },
+    { id: 'med-souvlaki', c: 'mediterranean', n: 'Chicken souvlaki with pita and tzatziki', t: 'M', cost: 1, tx: 0, i: [['pita', 60, 's'], ['chicken_breast', 90, 'p'], ['yogurt', 30, 'd', 'yogurt (tzatziki)'], ['cucumber', 50, 'v'], ['lemon', 5, 'x'], ['garlic', 3, 'x'], ['spices_dried', 1, 'x'], ['oil', 6, 'o', 'olive oil']] },
+    { id: 'med-shrimp-pasta', c: 'mediterranean', n: 'Garlic shrimp pasta with zucchini', t: 'M', cost: 3, tx: 1, i: [['spaghetti', 70, 's', 'dry pasta'], ['shrimp', 70, 'p'], ['zucchini', 50, 'v'], ['garlic', 6, 'x'], ['herbs_fresh', 2, 'x'], ['oil', 10, 'o', 'olive oil']] },
+    { id: 'med-lemon-chicken', c: 'mediterranean', n: 'Lemon-herb chicken with rice and green beans', t: 'M', cost: 1, tx: 2, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p'], ['baguio_beans', 70, 'v', 'green beans'], ['lemon', 8, 'x'], ['garlic', 3, 'x'], ['herbs_fresh', 2, 'x'], ['oil', 6, 'o', 'olive oil']] },
+    { id: 'med-eggplant-chicken', c: 'mediterranean', n: 'Eggplant and chicken bake with bulgur', t: 'M', cost: 1, tx: 2, i: [['bulgur_ck', 150, 's'], ['chicken_breast', 70, 'p'], ['talong', 100, 'v', 'eggplant'], ['tomato', 40, 'v'], ['onion', 20, 'x'], ['garlic', 3, 'x'], ['oil', 8, 'o', 'olive oil']] },
+    { id: 'med-salmon-couscous', c: 'mediterranean', n: 'Baked salmon with couscous and cucumber salad', t: 'M', cost: 3, tx: 2, i: [['couscous_ck', 150, 's'], ['salmon', 70, 'p'], ['cucumber', 60, 'v'], ['lemon', 5, 'x'], ['herbs_fresh', 2, 'x'], ['oil', 3, 'o', 'olive oil']] },
+    { id: 'med-lentil-soup', c: 'mediterranean', n: 'Lentil soup (small bowl) with bread', t: 'M', cost: 1, tx: 0, fl: 150, i: [['bread_white', 56, 's'], ['lentils_ck', 80, 'p', 'cooked lentils'], ['carrot', 20, 'v'], ['celery', 15, 'v'], ['onion', 15, 'x'], ['lemon', 5, 'x'], ['oil', 6, 'o', 'olive oil']], note: 'Lentils are high in potassium and phosphorus: keep to the portion shown.' },
+    { id: 'med-bulgur-pilaf', c: 'mediterranean', n: 'Bulgur pilaf with zucchini', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['bulgur_ck', 200, 's'], ['zucchini', 80, 'v'], ['onion', 15, 'x'], ['egg', 15, 'p'], ['oil', 9, 'o', 'olive oil']] },
+    { id: 'med-aglio-olio', c: 'mediterranean', n: 'Pasta aglio e olio with zucchini', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['spaghetti', 70, 's', 'dry pasta'], ['zucchini', 80, 'v'], ['garlic', 6, 'x'], ['herbs_fresh', 2, 'x'], ['chili', 1, 'x'], ['oil', 10, 'o', 'olive oil']] },
+    { id: 'med-ps-yogurt-toast', c: 'mediterranean', n: 'Plain yogurt with toast', t: 'PS', cost: 1, tx: 0, i: [['yogurt', 120, 'p', 'plain yogurt'], ['bread_white', 28, 's']] },
+
+    // ── Middle Eastern (halal) ──
+    { id: 'me-egg-pita', c: 'middle_eastern', n: 'Boiled eggs with pita, cucumber and tomato', t: 'B', cost: 1, tx: 0, i: [['pita', 60, 's'], ['egg', 75, 'p'], ['cucumber', 60, 'v'], ['tomato', 30, 'v'], ['oil', 4, 'o', 'olive oil']] },
+    { id: 'me-shakshuka', c: 'middle_eastern', n: 'Shakshuka (eggs in a light tomato-pepper sauce) with pita', t: 'B', cost: 1, tx: 0, i: [['pita', 60, 's'], ['egg', 75, 'p'], ['tomato', 80, 'v'], ['bell_pepper', 40, 'v'], ['onion', 20, 'x'], ['garlic', 3, 'x'], ['spices_dried', 1, 'x'], ['oil', 6, 'o', 'olive oil']], note: 'Tomato is moderately high in potassium: keep the sauce to the portion shown.' },
+    { id: 'me-labneh', c: 'middle_eastern', n: 'Labneh-style yogurt with pita and cucumber', t: 'B', cost: 1, tx: 0, i: [['pita', 60, 's'], ['yogurt', 120, 'p', 'plain yogurt or labneh'], ['cucumber', 50, 'v'], ['herbs_fresh', 1, 'x'], ['oil', 5, 'o', 'olive oil']] },
+    { id: 'me-zaatar-pita', c: 'middle_eastern', n: 'Pita with olive oil, za\'atar and cucumber', t: 'B', cost: 1, tx: 0, tags: ['lp'], i: [['pita', 60, 's'], ['oil', 8, 'o', 'olive oil'], ['spices_dried', 2, 'x'], ['cucumber', 60, 'v']], note: 'Choose za\'atar without added salt.' },
+    { id: 'me-shawarma', c: 'middle_eastern', n: 'Chicken shawarma plate with rice, salad and garlic yogurt', t: 'M', cost: 1, tx: 2, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p'], ['cucumber', 50, 'v'], ['tomato', 20, 'v'], ['yogurt', 20, 'd', 'garlic yogurt sauce'], ['garlic', 3, 'x'], ['spices_dried', 2, 'x'], ['lemon', 5, 'x'], ['oil', 6, 'o', 'olive oil']] },
+    { id: 'me-kofta', c: 'middle_eastern', n: 'Lamb kofta with rice and grilled zucchini', t: 'M', cost: 3, tx: 1, i: [['rice_ck', 158, 's'], ['lamb', 80, 'p', 'lean ground lamb (raw weight)'], ['onion', 15, 'x'], ['herbs_fresh', 3, 'x'], ['spices_dried', 1, 'x'], ['zucchini', 80, 'v'], ['oil', 5, 'o', 'olive oil']] },
+    { id: 'me-sayadieh', c: 'middle_eastern', n: 'Sayadieh-style fish with spiced rice and onions', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['tilapia', 90, 'p', 'white fish (raw weight)'], ['onion', 40, 'v'], ['spices_dried', 2, 'x'], ['lemon', 5, 'x'], ['oil', 7, 'o', 'olive oil']] },
+    { id: 'me-chicken-bulgur', c: 'middle_eastern', n: 'Chicken and bulgur pilaf with green beans', t: 'M', cost: 1, tx: 2, i: [['bulgur_ck', 180, 's'], ['chicken_breast', 80, 'p'], ['baguio_beans', 60, 'v', 'green beans'], ['onion', 15, 'x'], ['spices_dried', 1, 'x'], ['oil', 7, 'o', 'olive oil']] },
+    { id: 'me-mujadara', c: 'middle_eastern', n: 'Mujadara (rice and lentils) with onions and cucumber salad', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['rice_ck', 130, 's'], ['lentils_ck', 60, 'p', 'cooked lentils'], ['onion', 40, 'v'], ['cucumber', 50, 'v'], ['spices_dried', 1, 'x'], ['oil', 9, 'o', 'olive oil']], note: 'Lentils are high in potassium and phosphorus: keep to the portion shown.' },
+    { id: 'me-kousa', c: 'middle_eastern', n: 'Kousa mahshi (zucchini stuffed with rice and beef)', t: 'M', cost: 3, tx: 3, i: [['rice_ck', 100, 's'], ['zucchini', 150, 'v'], ['beef', 40, 'p', 'lean ground beef (raw weight)'], ['tomato', 30, 'v'], ['spices_dried', 1, 'x'], ['oil', 6, 'o', 'olive oil']] },
+    { id: 'me-fattoush', c: 'middle_eastern', n: 'Fattoush salad with toasted pita and a little chicken', t: 'M', cost: 1, tx: 0, tags: ['lp'], i: [['pita', 60, 's'], ['lettuce', 60, 'v'], ['cucumber', 60, 'v'], ['tomato', 30, 'v'], ['chicken_breast', 20, 'p'], ['lemon', 8, 'x'], ['herbs_fresh', 3, 'x'], ['oil', 10, 'o', 'olive oil']], note: 'Sumac is fine; skip ready-salted dressings.' },
+    { id: 'me-vermicelli-rice', c: 'middle_eastern', n: 'Vermicelli rice with green beans in a light tomato sauce', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['rice_ck', 158, 's'], ['baguio_beans', 80, 'v', 'green beans'], ['tomato', 30, 'v'], ['onion', 15, 'x'], ['spices_dried', 1, 'x'], ['oil', 9, 'o', 'olive oil']] },
+    { id: 'me-hummus-cucumber', c: ['middle_eastern', 'mediterranean'], n: 'Hummus (2 tbsp) with cucumber sticks', t: 'S', cost: 1, tx: 0, tags: ['lp'], i: [['hummus', 30, 'd', 'hummus'], ['cucumber', 80, 'v']] },
+    { id: 'me-ps-pita-egg', c: 'middle_eastern', n: 'Half pita with a boiled egg', t: 'PS', cost: 1, tx: 0, i: [['pita', 30, 's'], ['egg', 50, 'p']] },
+
+    // ── Latin American / Mexican ──
+    { id: 'la-huevos', c: 'latin', n: 'Huevos a la mexicana with corn tortillas', t: 'B', cost: 1, tx: 0, i: [['tortilla_corn', 52, 's'], ['egg', 75, 'p'], ['tomato', 40, 'v'], ['onion', 20, 'x'], ['chili', 3, 'x'], ['oil', 5, 'o']] },
+    { id: 'la-breakfast-tacos', c: 'latin', n: 'Breakfast tacos with egg and a few black beans', t: 'B', cost: 1, tx: 0, i: [['tortilla_corn', 52, 's'], ['egg', 50, 'p'], ['black_beans_ck', 30, 'd', 'cooked black beans'], ['tomato', 20, 'v'], ['oil', 4, 'o']] },
+    { id: 'la-toast-papaya', c: 'latin', n: 'Toast with butter and papaya', t: 'B', cost: 1, tx: 0, tags: ['lp'], i: [['bread_white', 56, 's'], ['butter_unsalted', 5, 'o'], ['papaya_ripe', 100, 'f']] },
+    { id: 'la-arroz-pollo', c: 'latin', n: 'Arroz con pollo (chicken and rice)', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p'], ['bell_pepper', 30, 'v'], ['tomato', 20, 'v'], ['onion', 20, 'x'], ['garlic', 3, 'x'], ['spices_dried', 1, 'x'], ['oil', 6, 'o']], note: 'No bouillon or sazón packets: they are mostly salt and MSG.' },
+    { id: 'la-chicken-tacos', c: 'latin', n: 'Chicken tinga tacos (light tomato) with cabbage', t: 'M', cost: 1, tx: 0, i: [['tortilla_corn', 78, 's'], ['chicken_breast', 80, 'p'], ['tomato', 40, 'v'], ['onion', 20, 'x'], ['chili', 2, 'x'], ['cabbage', 50, 'v'], ['oil', 5, 'o']] },
+    { id: 'la-fish-tacos', c: 'latin', n: 'Grilled fish tacos with cabbage slaw and lime', t: 'M', cost: 2, tx: 0, i: [['tortilla_corn', 78, 's'], ['tilapia', 90, 'p', 'white fish (raw weight)'], ['cabbage', 60, 'v'], ['calamansi', 5, 'x', 'lime juice'], ['chili', 1, 'x'], ['oil', 5, 'o']] },
+    { id: 'la-carne-asada', c: 'latin', n: 'Carne asada with rice and grilled onions', t: 'M', cost: 3, tx: 1, i: [['rice_ck', 158, 's'], ['beef', 70, 'p', 'lean beef (raw weight)'], ['onion', 40, 'v'], ['calamansi', 5, 'x', 'lime juice'], ['garlic', 3, 'x'], ['oil', 5, 'o']] },
+    { id: 'la-rice-beans-egg', c: 'latin', n: 'Rice with a small portion of black beans and a fried egg', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['black_beans_ck', 50, 'd', 'cooked black beans'], ['egg', 50, 'p'], ['onion', 10, 'x'], ['oil', 6, 'o']], note: 'Beans are high in potassium and phosphorus: keep to the portion shown.' },
+    { id: 'la-caldo-pollo', c: 'latin', n: 'Caldo de pollo (chicken soup) with chayote and carrot', t: 'M', cost: 1, tx: 3, fl: 200, i: [['rice_ck', 130, 's'], ['chicken_breast', 80, 'p'], ['sayote', 80, 'v', 'chayote'], ['carrot', 30, 'v'], ['onion', 15, 'x'], ['garlic', 3, 'x'], ['herbs_fresh', 2, 'x'], ['oil', 2, 'o']] },
+    { id: 'la-calabacitas', c: 'latin', n: 'Pork with calabacitas (zucchini and corn) and rice', t: 'M', cost: 2, tx: 1, i: [['rice_ck', 158, 's'], ['pork', 60, 'p'], ['zucchini', 80, 'v'], ['corn', 30, 'v'], ['tomato', 20, 'v'], ['onion', 15, 'x'], ['oil', 5, 'o']] },
+    { id: 'la-yuca-mojo', c: 'latin', n: 'Yuca con mojo with sautéed cabbage', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['cassava', 150, 's', 'yuca (cassava)'], ['cabbage', 100, 'v'], ['onion', 20, 'x'], ['garlic', 5, 'x'], ['calamansi', 5, 'x', 'lime or sour orange juice'], ['egg', 15, 'p'], ['oil', 9, 'o']] },
+    { id: 'la-arroz-verduras', c: 'latin', n: 'Mexican-style rice with zucchini and carrots', t: 'M', cost: 1, tx: 3, tags: ['lp'], i: [['rice_ck', 158, 's'], ['zucchini', 70, 'v'], ['carrot', 20, 'v'], ['tomato', 20, 'v'], ['onion', 10, 'x'], ['oil', 9, 'o']] },
+    { id: 'la-jicama', c: 'latin', n: 'Jícama sticks with lime', t: 'S', cost: 1, tx: 0, tags: ['lp'], i: [['singkamas', 120, 'v', 'jícama'], ['calamansi', 5, 'x', 'lime juice']] },
+    { id: 'la-ps-egg-taco', c: 'latin', n: 'Egg taco', t: 'PS', cost: 1, tx: 0, i: [['tortilla_corn', 26, 's'], ['egg', 50, 'p']] },
+    // Low-protein energy for very low-protein diets (the Filipino list uses sotanghon, sago and cassava)
+    { id: 'intl-tapioca', c: ['chinese', 'japanese', 'korean', 'indian', 'western', 'mediterranean', 'middle_eastern', 'latin'], n: 'Tapioca pearls in light syrup (made with water, not milk)', t: 'S', cost: 1, tx: 0, fl: 150, tags: ['lp', 'sweet'], i: [['sago', 25, 's', 'dry tapioca pearls'], ['sugar', 10, 'x']] },
+    { id: 'cn-congee-plain', c: 'chinese', n: 'Plain congee with scallion and ginger', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, tags: ['lp'], i: [['rice_ck', 150, 's'], ['ginger', 5, 'x'], ['green_onion', 5, 'x'], ['oil', 5, 'o']] },
+    { id: 'cn-glass-noodle-soup', c: 'chinese', n: 'Glass noodle soup with napa cabbage', t: 'M', cost: 1, tx: 1, fl: 150, tags: ['lp'], i: [['sotanghon', 60, 's', 'dry glass noodles'], ['napa', 80, 'v', 'napa cabbage'], ['carrot', 20, 'v'], ['egg', 15, 'p'], ['garlic', 3, 'x'], ['oil', 8, 'o']] },
+    { id: 'jp-okayu-plain', c: 'japanese', n: 'Plain okayu (rice porridge) with green onion', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, tags: ['lp'], i: [['rice_ck', 150, 's'], ['green_onion', 5, 'x'], ['oil', 5, 'o']] },
+    { id: 'jp-harusame', c: 'japanese', n: 'Harusame salad (glass noodles, cucumber, carrot) with rice', t: 'M', cost: 1, tx: 0, tags: ['lp'], i: [['rice_ck', 100, 's'], ['sotanghon', 40, 's', 'dry harusame (glass noodles)'], ['cucumber', 60, 'v'], ['carrot', 20, 'v'], ['egg', 15, 'p'], ['vinegar', 10, 'x'], ['oil', 8, 'o', 'sesame oil']] },
+    { id: 'kr-juk-plain', c: 'korean', n: 'Plain juk (rice porridge) with sesame', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, tags: ['lp'], i: [['rice_ck', 150, 's'], ['sesame_seeds', 2, 'x'], ['oil', 5, 'o', 'sesame oil']] },
+    { id: 'in-sabudana', c: 'indian', n: 'Sabudana khichdi (sago with cumin and a little potato)', t: 'B', cost: 1, tx: 1, tags: ['lp'], i: [['sago', 50, 's', 'dry sabudana (sago)'], ['potato', 40, 'v'], ['chili', 2, 'x'], ['spices_dried', 1, 'x'], ['oil', 9, 'o']], note: 'No peanuts when potassium or phosphorus is limited.' },
+    { id: 'we-rice-veg-soup', c: ['western', 'mediterranean'], n: 'Rice and vegetable soup (no bouillon)', t: 'M', cost: 1, tx: 1, fl: 200, tags: ['lp'], i: [['rice_ck', 158, 's'], ['carrot', 30, 'v'], ['celery', 20, 'v'], ['zucchini', 50, 'v'], ['onion', 15, 'x'], ['egg', 15, 'p'], ['oil', 9, 'o', 'olive oil']] },
+    { id: 'me-rice-zucchini', c: 'middle_eastern', n: 'Rice with sautéed zucchini and onion', t: 'M', cost: 1, tx: 3, tags: ['lp'], i: [['rice_ck', 158, 's'], ['zucchini', 100, 'v'], ['onion', 20, 'x'], ['spices_dried', 1, 'x'], ['oil', 9, 'o', 'olive oil']] },
+    { id: 'la-yuca-b', c: 'latin', n: 'Boiled yuca with sautéed onions', t: 'B', cost: 1, tx: 1, tags: ['lp'], i: [['cassava', 120, 's', 'yuca (cassava)'], ['onion', 30, 'v'], ['egg', 15, 'p'], ['oil', 7, 'o']] },
+    { id: 'intl-rice-porridge', c: ['western', 'mediterranean', 'middle_eastern'], n: 'Rice porridge with cinnamon and apple (no milk)', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 200, tags: ['lp', 'sweet'], i: [['rice_ck', 150, 's'], ['apple', 60, 'f'], ['sugar', 5, 'x'], ['butter_unsalted', 5, 'o']] },
+    { id: 'la-arroz-huevo', c: 'latin', n: 'Arroz con huevo (rice with a fried egg and fresh salsa)', t: 'B', cost: 1, tx: 2, i: [['rice_ck', 150, 's'], ['egg', 50, 'p'], ['tomato', 30, 'v'], ['onion', 10, 'x'], ['oil', 5, 'o']] },
+    { id: 'la-pan-huevo', c: 'latin', n: 'Pan con huevo (bread with scrambled egg and tomato)', t: 'B', cost: 1, tx: 0, i: [['bread_white', 56, 's'], ['egg', 75, 'p'], ['tomato', 30, 'v'], ['oil', 4, 'o']] },
+    { id: 'la-ps-arroz-pollo', c: 'latin', n: 'Small rice with shredded chicken', t: 'PS', cost: 1, tx: 3, i: [['rice_ck', 80, 's'], ['chicken_breast', 40, 'p'], ['onion', 5, 'x']] },
+    { id: 'la-ps-chicken-taco', c: 'latin', n: 'Chicken taco', t: 'PS', cost: 1, tx: 0, i: [['tortilla_corn', 26, 's'], ['chicken_breast', 40, 'p']] }
+  ];
+  // Plain fruit, crackers and simple sandwiches fit every cuisine
+  ['oatmeal-apple', 'apple', 'pinya', 'pakwan', 'papaya', 'ubas', 'mangga', 'skyflakes', 'ps-eggwhite-sandwich', 'ps-chicken-sandwich', 'ps-egg-crackers', 'ps-egg-custard'].forEach(function (id) { D.filter(function (d) { return d.id === id; })[0].c = '*'; });
+  // Chicken inasal is an Ilonggo dish already in the Filipino list: favor it for Ilonggo too
+  D.filter(function (d) { return d.id === 'inasal'; })[0].c = ['ph', 'ilonggo'];
+  D = D.concat(CD);
+
   // ───────────────────────── Food texture (IDDSI levels) ─────────────────────────
   // Highest texture-modified level a dish can be prepared at: 0 regular only, 1 soft and
   // bite-sized (IDDSI 6), 2 minced and moist (IDDSI 5), 3 pureed (IDDSI 4). Dishes with
@@ -126,6 +479,7 @@
     'ps-tokwa-rice': 3,
     'kamote-mash': 3, 'lugaw-snack': 3, 'ps-egg-custard': 3, 'ps-eggwhite-lugaw': 3
   };
+  CD.forEach(function (d) { if (d.tx) TXMAX[d.id] = d.tx; });
   var TEXTURES = {
     regular: { level: 0, label: 'Regular' },
     soft: { level: 1, label: 'Soft and bite-sized (IDDSI 6)' },
@@ -145,7 +499,7 @@
     var c = {}; for (var k in d) c[k] = d[k];
     var swapped = false;
     c.i = d.i.map(function (it) { if (TXSUB[it[0]]) { swapped = true; return [TXSUB[it[0]], it[1], it[2]]; } return it; });
-    if (swapped) c.n = d.n.replace(/cucumber-tomato salad|cucumber/i, 'soft-cooked sayote');
+    if (swapped) c.n = d.n.replace(/cucumber-tomato salad|cucumber/i, EN ? 'soft-cooked chayote' : 'soft-cooked sayote');
     if (d.id === 'apple') c.n = L >= 3 ? 'Applesauce (peeled, cooked)' : 'Stewed apple (peeled)';
     if (d.id === 'oatmeal-apple') c.n = L >= 3 ? 'Smooth oatmeal with applesauce' : 'Oatmeal with stewed apple';
     return c;
@@ -153,16 +507,17 @@
 
   // Allergen and preference tags, derived from foods so a dish cannot be mislabeled.
   var FOOD_TAGS = {
-    fish: ['tilapia', 'bangus', 'galunggong', 'mackerel', 'tuna', 'salmon', 'patis', 'tinapa', 'tuyo', 'dilis', 'sardines_oil', 'sardines_tomato', 'tuna_water', 'tuna_oil', 'bagoong_isda', 'fishball'],
+    fish: ['cod', 'tilapia', 'bangus', 'galunggong', 'mackerel', 'tuna', 'salmon', 'patis', 'tinapa', 'tuyo', 'dilis', 'sardines_oil', 'sardines_tomato', 'tuna_water', 'tuna_oil', 'bagoong_isda', 'fishball'],
     shellfish: ['shrimp', 'squid', 'crab', 'mussels', 'clams', 'bagoong', 'oyster_sauce'],
     egg: ['egg', 'egg_white', 'egg_yolk', 'duck_egg', 'quail_egg', 'mayonnaise'],
-    dairy: ['milk', 'evap', 'condensed', 'milk_powder', 'cream', 'cheddar', 'cheese_process', 'butter', 'butter_unsalted', 'yogurt', 'parmesan', 'buttermilk'],
+    dairy: ['milk', 'evap', 'condensed', 'milk_powder', 'cream', 'cheddar', 'cheese_process', 'butter', 'butter_unsalted', 'yogurt', 'parmesan', 'buttermilk', 'ghee'],
     nuts: ['peanuts', 'peanut_butter', 'walnuts', 'pecans', 'pine_nuts'],
-    soy: ['tofu', 'toyo', 'toyo_low'],
-    gluten: ['pandesal', 'bread_white', 'bread_wheat', 'flour', 'spaghetti', 'misua', 'canton', 'wrappers', 'bread_crumbs', 'crackers', 'toyo', 'toyo_low', 'barley', 'oats'],
+    soy: ['tofu', 'toyo', 'toyo_low', 'miso'],
+    gluten: ['pandesal', 'bread_white', 'bread_wheat', 'flour', 'spaghetti', 'misua', 'canton', 'wrappers', 'bread_crumbs', 'crackers', 'toyo', 'toyo_low', 'barley', 'oats', 'tortilla_flour', 'pita', 'chapati', 'bulgur_ck', 'couscous_ck', 'soba_ck', 'semolina'],
     pork: ['pork', 'ground_pork', 'pork_belly', 'pork_hock', 'pork_liver', 'longganisa', 'tocino', 'chorizo', 'bacon', 'ham', 'chicharon', 'luncheon', 'hotdog'],
     beef: ['beef', 'ground_beef', 'beef_shank', 'oxtail', 'tripe', 'corned_beef', 'tapa'],
-    chicken: ['chicken', 'chicken_breast', 'chicken_thigh', 'chicken_wing', 'chicken_liver', 'chicken_gizzard', 'chicken_skin']
+    chicken: ['chicken', 'chicken_breast', 'chicken_thigh', 'chicken_wing', 'chicken_liver', 'chicken_gizzard', 'chicken_skin'],
+    othermeat: ['lamb', 'turkey']
   };
   var MEAT = ['pork', 'beef', 'chicken'];
   var HIGH_PURINE = ['chicken_liver', 'pork_liver', 'tinapa', 'dilis', 'sardines_oil', 'sardines_tomato', 'mussels', 'shrimp', 'mackerel'];
@@ -219,29 +574,37 @@
     if (best[0] === 1) { w += 1; best = FRAC[0]; }
     return (w ? String(w) : '') + best[1] || '0';
   }
-  var PIECE_FOODS = { egg: 'egg', egg_white: 'egg white', pandesal: 'pandesal', bread_white: 'slice bread' };
-  var CUP_FOODS = ['rice_ck', 'sayote', 'upo', 'cabbage', 'pechay', 'napa', 'sitaw', 'talong', 'ampalaya', 'labanos', 'pineapple', 'watermelon', 'papaya_ripe', 'grapes', 'singkamas', 'mango'];
+  var PIECE_FOODS = { egg: 'egg', egg_white: 'egg white', pandesal: 'pandesal', bread_white: 'slice bread', tortilla_corn: 'corn tortilla', tortilla_flour: 'flour tortilla', pita: 'pita', chapati: 'chapati' };
+  var TBSP_FOODS = ['coconut_milk', 'peanut_butter', 'hummus', 'coconut_meat', 'bagoong_isda', 'miso', 'lentils_ck', 'black_beans_ck', 'yogurt'];
+  var CUP_FOODS = ['rice_ck', 'sayote', 'upo', 'cabbage', 'pechay', 'napa', 'sitaw', 'talong', 'ampalaya', 'labanos', 'pineapple', 'watermelon', 'papaya_ripe', 'grapes', 'singkamas', 'mango', 'couscous_ck', 'bulgur_ck', 'soba_ck'];
   function measure(id, g) {
     var f = BY_ID[id];
     if (PIECE_FOODS[id]) {
       var per = id === 'bread_white' ? f.portions.slice : f.portions.pc;
-      var n = g / per, lbl = PIECE_FOODS[id];
-      var txt = frac(Math.round(n * 2) / 2);
-      return txt + ' ' + lbl + (n > 1.25 && lbl.slice(-1) !== 's' ? 's' : '');
+      var n = g / per, lbl = EN && id === 'pandesal' ? 'dinner roll' : PIECE_FOODS[id];
+      var txt = frac(Math.round(n * 2) / 2), many = n > 1.25;
+      if (id === 'bread_white') return txt + (many ? ' slices' : ' slice') + ' of bread';
+      return txt + ' ' + lbl + (many && lbl.slice(-1) !== 's' ? 's' : '');
     }
     if (CUP_FOODS.indexOf(id) >= 0 && f.portions.cup) {
       return frac(Math.round(g / f.portions.cup * 4) / 4) + ' cup';
     }
-    if (id === 'oil' || id === 'butter_unsalted') return frac(Math.round(g / 4.5 * 2) / 2) + ' tsp';
+    if (TBSP_FOODS.indexOf(id) >= 0 && f.portions.tbsp && g < 60) return g < f.portions.tbsp * 0.4 ? frac(Math.max(0.25, Math.round(g / (f.portions.tbsp / 3) * 4) / 4)) + ' tsp' : frac(Math.round(g / f.portions.tbsp * 2) / 2) + ' tbsp';
+    if (id === 'oil' || id === 'butter_unsalted' || id === 'ghee') return frac(Math.round(g / 4.5 * 2) / 2) + ' tsp';
     if (id === 'toyo' || id === 'vinegar' || id === 'calamansi' || id === 'sugar' || id === 'brown_sugar') return frac(Math.round(g / 5 * 2) / 2) + ' tsp';
     return Math.round(g) + ' g';
   }
+  // Filipino food names in Filipino plans; English names for the international cuisines
+  var EN = false;
+  var EN_NAMES = { toyo: 'soy sauce', napa: 'napa cabbage', tofu: 'tofu', pechay: 'bok choy', upo: 'bottle gourd', sayote: 'chayote', talong: 'eggplant', sitaw: 'long beans', ampalaya: 'bitter melon', labanos: 'radish', singkamas: 'jícama', calamansi: 'lime juice', sotanghon: 'dry glass noodles', bihon: 'dry rice noodles', spaghetti: 'dry pasta', canton: 'dry egg noodles', sago: 'dry tapioca pearls', kamote: 'sweet potato', cassava: 'cassava', monggo_dry: 'dry mung beans', patis: 'fish sauce' };
+  function itemName(it) { return PIECE_FOODS[it.id] ? '' : (it.lab || shortName(it.id)); }
   function shortName(id) {
     var f = BY_ID[id];
-    var names = { rice_ck: 'cooked rice', toyo: 'toyo', butter_unsalted: 'unsalted butter', oil: 'oil', chicken_breast: 'chicken breast (raw weight)', chicken_thigh: 'chicken thigh (raw weight)', pork: 'lean pork (raw weight)', beef: 'lean beef (raw weight)', tilapia: 'tilapia (raw weight)', bangus: 'bangus (raw weight)', galunggong: 'galunggong (raw weight)', tofu: 'tokwa', monggo_dry: 'dry monggo', sotanghon: 'dry sotanghon', bihon: 'dry bihon', spaghetti: 'dry macaroni', oats: 'rolled oats', egg_white: '', egg: '', pandesal: '', bread_white: '', crackers: 'crackers', cassava: 'cassava', kamote: 'kamote', sago: 'dry sago', papaya_ripe: 'ripe papaya', napa: 'pechay Baguio' };
+    if (EN && EN_NAMES[id]) return EN_NAMES[id];
+    var names = { rice_ck: 'cooked rice', toyo: 'toyo', butter_unsalted: 'unsalted butter', oil: 'oil', chicken_breast: 'chicken breast (raw weight)', chicken_thigh: 'chicken thigh (raw weight)', pork: 'lean pork (raw weight)', beef: 'lean beef (raw weight)', tilapia: 'tilapia (raw weight)', bangus: 'bangus (raw weight)', galunggong: 'galunggong (raw weight)', tofu: 'tokwa', monggo_dry: 'dry monggo', sotanghon: 'dry sotanghon', bihon: 'dry bihon', spaghetti: 'dry macaroni', oats: 'rolled oats', egg_white: '', egg: '', pandesal: '', bread_white: '', tortilla_corn: '', tortilla_flour: '', pita: '', chapati: '', yogurt: 'plain yogurt', couscous_ck: 'cooked couscous', bulgur_ck: 'cooked bulgur', soba_ck: 'cooked soba', semolina: 'dry semolina', lentils_ck: 'cooked lentils', black_beans_ck: 'cooked black beans', lamb: 'lean lamb (raw weight)', turkey: 'turkey breast (raw weight)', cod: 'cod (raw weight)', crackers: 'crackers', cassava: 'cassava', kamote: 'kamote', sago: 'dry sago', papaya_ripe: 'ripe papaya', napa: 'pechay Baguio' };
     if (names[id] !== undefined) return names[id];
     var nm = f.name.replace(/,.*$/, ''), par = nm.match(/\(([^)\/]+)\)$/);
-    if (par && !/e\.g\./.test(par[1])) return par[1].toLowerCase();
+    if (par && !EN && !/e\.g\./.test(par[1])) return par[1].toLowerCase();
     return nm.replace(/\s*\(.*\)$/, '').toLowerCase();
   }
 
@@ -282,6 +645,9 @@
     var avoid = {};
     (p.avoid || []).forEach(function (a) { avoid[a] = true; });
     if (avoid.vegetarian) { avoid.pork = avoid.beef = avoid.chicken = avoid.fish = avoid.shellfish = true; }
+    s.cuisine = CUISINES[p.cuisine] ? p.cuisine : 'ph';
+    s.cu = cuisineOf(s.cuisine);
+    if (s.cu.halal) avoid.pork = true;
     s.avoid = avoid;
     s.purine = !!p.purine;
     s.texture = TEXTURES[p.texture] ? p.texture : 'regular';
@@ -294,6 +660,7 @@
     var t = dishTags(d);
     if (t.blocked) return false;
     for (var a in s.avoid) if (s.avoid[a] && t[a]) return false;
+    if (s.avoid.vegetarian && t.othermeat) return false; // lamb, turkey (kept out of the avoid keys so Filipino weeks keep their seed)
     if (s.purine && t.purine) return false;
     if (s.dm && d.tags && d.tags.indexOf('sweet') >= 0) return false;
     if (s.budget === 'tight' && d.cost >= 3) return false;
@@ -309,7 +676,7 @@
   // Scale protein foods toward the slot's protein target, then starch toward its energy
   // target (respecting the diabetes carbohydrate cap), then round to household measures.
   function portion(d, tgt, s) {
-    var items = d.i.map(function (it) { return { id: it[0], g: it[1], role: it[2] }; });
+    var items = d.i.map(function (it) { return { id: it[0], g: it[1], role: it[2], lab: it[3] }; });
     function nut() { return sum(items.map(function (it) { return { n: itemNut(it.id, it.g, s.leach && it.role === 'v') }; })); }
     var sF = 1, pF = 1, oF = 1;
     var pMax = s.lowProt ? 1.0 : 1.6, pMin = s.lowProt ? 0 : 0.4;
@@ -355,7 +722,7 @@
   }
 
   function mealFrom(d, items, s, slot) {
-    var withN = items.map(function (it) { var n = itemNut(it.id, it.g, s.leach && it.role === 'v'); return { id: it.id, g: it.g, role: it.role, n: n }; });
+    var withN = items.map(function (it) { var n = itemNut(it.id, it.g, s.leach && it.role === 'v'); return { id: it.id, g: it.g, role: it.role, lab: it.lab, n: n }; });
     var tot = sum(withN);
     tot.fluid = (d.fl || 0) * (items.filter(function (it) { return it.role === 's'; }).length ? 1 : 1);
     var notes = [];
@@ -366,20 +733,20 @@
       if (s.tex >= 2 && rice && !d.lugaw) add += Math.round(rice * 120 / 158 / 10) * 10;
       if (s.tex >= 3 && (d.t === 'B' || d.t === 'M')) add += 60;
       tot.fluid += add;
-      if (add && s.fluid) notes.push((s.tex >= 3 ? 'Lugaw and blending liquid' : 'Rice cooked as lugaw') + ': about ' + add + ' mL more fluid.');
+      if (add && s.fluid) notes.push((s.tex >= 3 ? cap(s.cu.porridge) + ' and blending liquid' : 'Rice cooked as ' + s.cu.porridge) + ': about ' + add + ' mL more fluid.');
       if (s.tex >= 3 && /sayote|cabbage|pechay|upo|talong|sitaw|ampalaya/.test(d.i.map(function (it) { return it[0]; }).join(' '))) notes.push('Blend the vegetables smooth, with the meat or on their own.');
     }
     if (d.note && s.k) notes.push(d.note);
     if (s.leach && items.some(function (it) { return it.role === 'v' && BY_ID[it.id].leach; })) notes.push('Leach the vegetables: cut, soak 2 hours, boil in fresh water, drain.');
-    if (d.fl && s.fluid) notes.push('The ' + (d.lugaw ? 'lugaw' : d.fl >= 200 ? 'soup' : 'broth') + ' counts as about ' + d.fl + ' mL of fluid.');
+    if (d.fl && s.fluid) notes.push('The ' + (d.lugaw ? s.cu.porridge : d.t === 'S' ? (d.i.some(function (it) { return it[2] === 'f'; }) ? 'fruit' : 'drink') : d.fl >= 200 ? 'soup' : 'broth') + ' counts as about ' + d.fl + ' mL of fluid.');
     if (slot.dialysis && slot.session === 'night') notes.push('Eat it early in the night session, not near the end, if the unit allows food; keep it light so sleep comes easily after the run. Skip it if blood pressure tends to drop during dialysis.');
     else if (slot.dialysis) notes.push('Eat early in the session or right after it, if the unit allows food. Skip it if blood pressure tends to drop during dialysis.');
     if (slot.early) notes.push('Eat about 1 to 2 hours before leaving for dialysis, a regular-sized meal but not a heavy one, so nothing large is digesting during the run.');
     if (slot.dialysis && s.p) notes.push('Take the phosphate binder with this snack.');
     return {
       slot: slot.key, slotType: slot.type, slotLabel: slot.label, dishId: d.id, name: d.n,
-      items: withN.map(function (it) { var nm = shortName(it.id), m = measure(it.id, it.g); return { id: it.id, grams: it.g, role: it.role, text: (m + (nm ? ' ' + nm : '')).trim() }; }),
-      text: withN.filter(function (it) { return it.role !== 'x' || SHOW_X.indexOf(it.id) >= 0; }).map(function (it) { var nm = shortName(it.id); return (measure(it.id, it.g) + (nm ? ' ' + nm : '')).trim(); }).join(' · '),
+      items: withN.map(function (it) { var nm = itemName(it), m = measure(it.id, it.g); return { id: it.id, grams: it.g, role: it.role, lab: it.lab, text: (m + (nm ? ' ' + nm : '')).trim() }; }),
+      text: withN.filter(function (it) { return it.role !== 'x' || SHOW_X.indexOf(it.id) >= 0; }).map(function (it) { var nm = itemName(it); return (measure(it.id, it.g) + (nm ? ' ' + nm : '')).trim(); }).join(' · '),
       nut: tot, notes: notes
     };
   }
@@ -430,13 +797,26 @@
     };
   }
 
+  function dishCuisines(d) { return [].concat(d.c || 'ph'); }
+  function fitsCuisine(d, s) { var c = dishCuisines(d); return c.indexOf('*') >= 0 || c.indexOf(s.cuisine) >= 0 || (!!s.cu.base && c.indexOf(s.cu.base) >= 0); }
+  // Regional Filipino dishes are favored for their region; borrowed Filipino dishes (international
+  // cuisine with too few dishes left after the patient's limits) are a last resort.
+  function cuisinePen(d, s) {
+    if (s.cuisine === 'ph') return 0;
+    var c = dishCuisines(d);
+    if (c.indexOf(s.cuisine) >= 0) return s.cu.base ? -0.7 : 0;
+    return fitsCuisine(d, s) ? 0 : 1.2;
+  }
   function candidates(type, s) {
-    return D.filter(function (d) {
+    var pool = D.filter(function (d) {
       if (d.t !== type) return false;
       if (s.tex ? (TXMAX[d.id] || 0) < s.tex : d.txOnly) return false;
       if (!allowed(d, s)) return false;
       return true;
-    }).map(function (d) { return texDish(d, s.tex); });
+    });
+    var own = pool.filter(function (d) { return fitsCuisine(d, s); });
+    if (!s.cu.base && s.cuisine !== 'ph' && own.length < (type === 'M' ? 4 : 2)) own = own.concat(pool.filter(function (d) { return !fitsCuisine(d, s) && dishCuisines(d).indexOf('ph') >= 0; }));
+    return own.map(function (d) { return texDish(d, s.tex); });
   }
 
   // Per-day settings: dialysis days get top-of-range protein and, when allowed, a timed potassium allowance.
@@ -461,7 +841,8 @@
     foods();
     opts = opts || {};
     var s = settings(profile);
-    var seed = hash(JSON.stringify([profile && profile.seedKey || '', s.kcal | 0, s.prot | 0, s.k, s.p, s.mode, Object.keys(s.avoid).sort(), s.hdDays, s.budget].concat(s.tex ? [s.tex] : []))) ^ (opts.seed || 0);
+    EN = s.cu.group === 'International';
+    var seed = hash(JSON.stringify([profile && profile.seedKey || '', s.kcal | 0, s.prot | 0, s.k, s.p, s.mode, Object.keys(s.avoid).sort(), s.hdDays, s.budget].concat(s.tex ? [s.tex] : []).concat(s.cuisine !== 'ph' ? [s.cuisine] : []))) ^ (opts.seed || 0);
     var R = rng(seed);
     var overrides = opts.overrides || {};
     var recent = {}; // slot key -> [dish ids of previous 2 days]
@@ -486,6 +867,8 @@
           var mainP = (d.i.filter(function (it) { return it[2] === 'p'; })[0] || [])[0];
           if (mainP && usedProt[mainP] && sl.type === 'M') pen += 0.4;
           if (usedDish[d.id]) pen += 1.5;
+          pen += cuisinePen(d, sd);
+          if (!sd.lowProt && d.c && d.c !== '*' && d.tags && d.tags.indexOf('lp') >= 0) pen += 0.3; // low-protein dishes of the other cuisines: mainly for LPD/VLPD
           pen += 0.25 * (weekUse[d.id] || 0);
           return { d: d, m: m, pen: pen + R() * 0.25 };
         }).sort(function (a, b) { return a.pen - b.pen; });
@@ -548,7 +931,7 @@
     var withN = m.items.map(function (it) { return { n: itemNut(it.id, it.grams, s.leach && it.role === 'v') }; });
     var fl = m.nut.fluid;
     m.nut = sum(withN); m.nut.fluid = fl;
-    m.items.forEach(function (it) { var nm = shortName(it.id); it.text = (measure(it.id, it.grams) + (nm ? ' ' + nm : '')).trim(); });
+    m.items.forEach(function (it) { var nm = itemName(it); it.text = (measure(it.id, it.grams) + (nm ? ' ' + nm : '')).trim(); });
     m.text = m.items.filter(function (it) { return it.role !== 'x' || SHOW_X.indexOf(it.id) >= 0; }).map(function (it) { return it.text; }).join(' · ');
   }
 
@@ -560,36 +943,40 @@
     });
     var seasonMg = Math.max(0, Math.round((s.na - t.sodium) / 50) * 50);
     var flags = [];
-    if (s.kcalLo && t.kcal < s.kcalLo - 25) flags.push({ level: 'warn', key: 'kcal', text: 'Energy about ' + Math.round(s.kcalLo - t.kcal) + ' kcal below the target. Add a starch snack (for example ½ cup rice or 1 pandesal)' + (s.dm ? ' and keep carbohydrate per meal within the limit.' : '.') });
+    if (s.kcalLo && t.kcal < s.kcalLo - 25) flags.push({ level: 'warn', key: 'kcal', text: 'Energy about ' + Math.round(s.kcalLo - t.kcal) + ' kcal below the target. Add a starch snack (for example ' + s.cu.starchEx + ')' + (s.dm ? ' and keep carbohydrate per meal within the limit.' : '.') });
     if (s.kcalHi && t.kcal > s.kcalHi + 50) flags.push({ level: 'warn', key: 'kcal', text: 'Energy about ' + Math.round(t.kcal - s.kcalHi) + ' kcal above the target: use the smaller rice portion.' });
     if (s.protLo && t.protein < s.protLo - 3) flags.push({ level: 'warn', key: 'protein', text: 'Protein ' + Math.round(s.protLo - t.protein) + ' g below the target.' });
-    if (s.protHi && t.protein > s.protHi + 3) flags.push({ level: s.lowProt ? 'high' : 'warn', key: 'protein', text: 'Protein ' + Math.round(t.protein - s.protHi) + ' g above the target' + (s.lowProt ? ': rice and vegetables alone carry this much protein. Ask the dietitian about low-protein rice or more sotanghon, sago and cassava.' : '.') });
+    if (s.protHi && t.protein > s.protHi + 3) flags.push({ level: s.lowProt ? 'high' : 'warn', key: 'protein', text: 'Protein ' + Math.round(t.protein - s.protHi) + ' g above the target' + (s.lowProt ? ': rice and vegetables alone carry this much protein. Ask the dietitian about ' + s.cu.lpEx + '.' : '.') });
     if (s.kDay && t.potassium > s.kDay) flags.push({ level: 'high', key: 'potassium', text: 'Potassium ' + Math.round(t.potassium - s.kDay) + ' mg above the limit: swap the highest-potassium meal.' });
     if (s.p && t.phosphorus > s.p) flags.push({ level: 'high', key: 'phosphorus', text: 'Phosphorus ' + Math.round(t.phosphorus - s.p) + ' mg above the limit: take binders with meals as prescribed.' });
-    if (t.sodium > s.na) flags.push({ level: 'high', key: 'sodium', text: 'Sodium from food alone is above the limit: no added salt, patis or toyo today.' });
-    if (s.fluid && t.fluid > s.fluid * 0.6) flags.push({ level: 'warn', key: 'fluid', text: (s.tex >= 2 ? 'Soups, lugaw and blending liquid use ' : 'Soups use ') + '' + Math.round(t.fluid) + ' of ' + s.fluid + ' mL: drink less water today.' });
+    if (t.sodium > s.na) flags.push({ level: 'high', key: 'sodium', text: 'Sodium from food alone is above the limit: no added ' + sauceWords(s) + ' today.' });
+    if (s.fluid && t.fluid > s.fluid * 0.6) flags.push({ level: 'warn', key: 'fluid', text: (s.tex >= 2 ? 'Soups, ' + s.cu.porridge + ' and blending liquid use ' : 'Soups use ') + '' + Math.round(t.fluid) + ' of ' + s.fluid + ' mL: drink less water today.' });
     var carbOver = s.dm ? meals.filter(function (m) { var main = m.slotType === 'B' || m.slotType === 'M'; return m.nut.carb > (main ? s.carbMeal : s.carbSnack) + 5; }) : [];
     if (carbOver.length) flags.push({ level: 'warn', key: 'carb', text: 'Carbohydrate is above the per-meal limit at ' + carbOver.map(function (m) { return m.slotLabel.toLowerCase(); }).join(', ') + '.' });
     return {
       index: di, label: DAYS[di], dialysis: s.hdDays.indexOf(di) >= 0, meals: meals,
       limits: { potassium: s.kDay, kAllow: s.kAllow, kSlots: s.kSlots, protein: Math.round(s.prot), longGap: s.longGapDay === di },
       totals: { kcal: Math.round(t.kcal), protein: Math.round(t.protein), carb: Math.round(t.carb), sodium: Math.round(t.sodium), potassium: Math.round(t.potassium), phosphorus: Math.round(t.phosphorus), fluid: Math.round(t.fluid), unknown: t.unknown },
-      seasoning: { sodiumMg: seasonMg, text: seasoningText(seasonMg) },
+      seasoning: { sodiumMg: seasonMg, text: seasoningText(seasonMg, s) },
       flags: flags
     };
   }
 
   // Sodium left for cooking, in household terms (USDA: salt 2,325 mg/tsp, patis ~1,410 mg/tbsp, low-sodium toyo ~575 mg/tbsp)
-  function seasoningText(mg) {
-    if (mg < 200) return 'No room for added salt, patis or toyo today.';
-    var saltTsp = mg / 2325;
-    return 'About ' + mg.toLocaleString('en-US') + ' mg sodium left for cooking: roughly ' + frac(Math.max(0.25, Math.floor(saltTsp * 4) / 4)) + ' tsp salt, or ' + frac(Math.max(0.5, Math.floor(mg / 1410 * 2) / 2)) + ' tbsp patis, for the whole day. Serve the patient\'s portion before the family\'s seasoning goes in.';
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function sauceWords(s) { var w = s && s.cu ? s.cu.sauce : 'patis'; return w === 'patis' ? 'salt, patis or toyo' : w === 'soy' ? 'salt or soy sauce' : 'salt'; }
+  function seasoningText(mg, s) {
+    if (mg < 200) return 'No room for added ' + sauceWords(s) + ' today.';
+    var saltTsp = mg / 2325, w = s && s.cu ? s.cu.sauce : 'patis', alt = '';
+    if (w === 'patis') alt = ', or ' + frac(Math.max(0.5, Math.floor(mg / 1410 * 2) / 2)) + ' tbsp patis';
+    if (w === 'soy') { var soyTbsp = BY_ID.toyo.per100.sodium * BY_ID.toyo.portions.tbsp / 100; alt = ', or ' + frac(Math.max(0.5, Math.floor(mg / soyTbsp * 2) / 2)) + ' tbsp soy sauce'; }
+    return 'About ' + mg.toLocaleString('en-US') + ' mg sodium left for cooking: roughly ' + frac(Math.max(0.25, Math.floor(saltTsp * 4) / 4)) + ' tsp salt' + alt + ', for the whole day. Serve the patient\'s portion before the family\'s seasoning goes in.';
   }
 
   function weekFlags(days, s) {
     var out = [];
     var short = days.filter(function (d) { return d.flags.some(function (f) { return f.key === 'kcal' && /below/.test(f.text); }); }).length;
-    if (short >= 4) out.push('Energy falls short on ' + short + ' of 7 days with these limits. Ask the dietitian about energy-dense, low-potassium foods (oil, sago, sotanghon, cassava).');
+    if (short >= 4) out.push('Energy falls short on ' + short + ' of 7 days with these limits. Ask the dietitian about energy-dense, low-potassium foods (' + s.cu.energyEx + ').');
     return out;
   }
 
@@ -685,6 +1072,6 @@
     };
   }
 
-  root.RCMMealPlan = { build: build, feeding: feeding, FORMULAS: FORMULAS, TEXTURES: TEXTURES, TXMAX: TXMAX, settings: settings, DISHES: D, dishTags: function (d) { foods(); return dishTags(d); }, allowed: function (d, p) { foods(); return allowed(d, settings(p)); }, DAYS: DAYS };
+  root.RCMMealPlan = { CUISINES: CUISINES, CUISINE_ORDER: CUISINE_ORDER, cuisine: cuisineOf, build: build, feeding: feeding, FORMULAS: FORMULAS, TEXTURES: TEXTURES, TXMAX: TXMAX, settings: settings, DISHES: D, dishTags: function (d) { foods(); return dishTags(d); }, allowed: function (d, p) { foods(); return allowed(d, settings(p)); }, DAYS: DAYS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.RCMMealPlan;
 })(typeof window !== 'undefined' ? window : globalThis);

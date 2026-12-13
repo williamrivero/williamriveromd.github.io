@@ -145,5 +145,40 @@ ok(NW.days.every(d => d.meals.every(m => m.slotType)), 'every meal carries its s
 const AMW = MP.build(HD, { seed: 7 });
 ok(AMW.days[1].meals.map(m => m.dishId).join() === MP.build(HD, { seed: 7 }).days[1].meals.map(m => m.dishId).join(), 'morning weeks unchanged and repeatable');
 
+// Cuisines (Dec 13 2026): every cuisine fills a full week inside the limits; halal has no pork;
+// international plans use English food names; regional Filipino plans include regional dishes.
+const dishC = id => [].concat(MP.DISHES.find(x => x.id === id).c || 'ph');
+ok(MP.CUISINE_ORDER.length === 17 && MP.CUISINE_ORDER[0] === 'ph', '17 cuisines, Filipino first (default)');
+ok(JSON.stringify(MP.build(HD)) === JSON.stringify(MP.build(Object.assign({ cuisine: 'ph' }, HD))), 'Filipino is the default cuisine');
+const FIL_WORDS = /\b(kamatis|sibuyas|bawang|luya|pakwan|pinya|tokwa|pechay Baguio|dry sotanghon|dry bihon|repolyo)\b/;
+MP.CUISINE_ORDER.forEach(cu => {
+  const C = MP.cuisine(cu);
+  ok(C.cautionsAll.length >= 4, cu + ': kidney cautions listed');
+  [HD, { energy: { lo: 1700, hi: 2100 }, protein: { lo: 50, hi: 60 }, sodiumMax: 2000, potassiumMax: 2500, phosphorusMax: 900 }].forEach((P, pi) => {
+    const wk = MP.build(Object.assign({ cuisine: cu }, P));
+    wk.days.forEach(d => {
+      ok(d.meals.length === 5, cu + ' ' + pi + ' ' + d.label + ': five meals');
+      ok(!d.flags.some(f => f.key === 'potassium' || f.key === 'sodium'), cu + ' ' + pi + ' ' + d.label + ': potassium and sodium within limits');
+      ok(!d.flags.some(f => f.key === 'phosphorus' && /\d+/.test(f.text) && +f.text.match(/\d+/)[0] > 120), cu + ' ' + pi + ' ' + d.label + ': phosphorus within ~12% of the limit');
+      d.meals.forEach(m => {
+        const t = MP.dishTags(MP.DISHES.find(x => x.id === m.dishId));
+        if (C.halal) ok(!t.pork, cu + ': no pork (' + m.name + ')');
+        if (C.group === 'International') ok(!FIL_WORDS.test(m.text), cu + ': English food names (' + m.text + ')');
+        const c = dishC(m.dishId);
+        if (C.group === 'International') ok(c.includes(cu) || c.includes('*'), cu + ' ' + pi + ': dish fits the cuisine (' + m.dishId + ')');
+      });
+    });
+    const own = wk.days.reduce((n, d) => n + d.meals.filter(m => dishC(m.dishId).includes(cu)).length, 0);
+    if (cu !== 'ph') ok(own >= (C.base ? 4 : 18), cu + ' ' + pi + ': enough dishes of this cuisine (' + own + ')');
+  });
+});
+ok(/soy sauce/.test(MP.build(Object.assign({ cuisine: 'japanese' }, HD)).days[0].seasoning.text), 'Japanese seasoning line uses soy sauce');
+ok(!/patis/.test(MP.build(Object.assign({ cuisine: 'indian' }, HD)).days[0].seasoning.text), 'Indian seasoning line has no patis');
+ok(MP.allowed(MP.DISHES.find(d => d.id === 'me-kofta'), { cuisine: 'middle_eastern' }) && !MP.allowed(MP.DISHES.find(d => d.id === 'cn-winter-melon'), { cuisine: 'middle_eastern' }), 'halal cuisine removes pork dishes');
+ok(!MP.allowed(MP.DISHES.find(d => d.id === 'me-kofta'), { avoid: ['vegetarian'] }), 'vegetarian removes lamb and turkey dishes');
+// Texture-modified diet still fills the week for an international cuisine (borrowing Filipino dishes if needed)
+const txw = MP.build({ energy: { lo: 1600, hi: 2000 }, protein: { lo: 55, hi: 70 }, sodiumMax: 2000, potassiumMax: 2500, texture: 'pureed', cuisine: 'western' });
+txw.days.forEach(d => { ok(d.meals.length === 5, 'pureed western: five meals'); d.meals.forEach(m => ok((MP.TXMAX[m.dishId] || 0) >= 3, 'pureed western: ' + m.dishId + ' can be pureed')); });
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -2374,6 +2374,11 @@ html[data-theme="dark"] .mp-flag.high{color:#fca5a5;}
 .mp-notes-list li{font-size:11.5px;color:var(--text-mid);padding:4px 0 4px 14px;line-height:1.55;position:relative;}
 .mp-notes-list li::before{content:'•';color:var(--teal);font-weight:700;position:absolute;left:0;top:4px;}
 @media(max-width:600px){.mp-notes-list{grid-template-columns:1fr;}}
+.mp-notes-list li.mp-cu{grid-column:1/-1;}
+.mp-cu-list{list-style:none;padding:4px 0 0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:0 28px;}
+.mp-cu-list li{padding:2px 0 2px 14px;}
+.mp-cu-list li::before{content:'–';color:var(--teal);}
+@media(max-width:600px){.mp-cu-list{grid-template-columns:1fr;}}
 html[data-theme="dark"] .mp-day-header{background:#1a2535;}
 html[data-theme="dark"] .mp-day-header .mp-day-label{color:#e8eaf0;}
 html[data-theme="dark"] .mp-day{border-color:#2a3548;}
@@ -3019,6 +3024,33 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <select id="mp-session"><option value="am">Morning</option><option value="pm">Afternoon</option><option value="night">Night shift</option></select>
 </div>
 </fieldset>
+<div class="form-group" style="margin:0;max-width:320px;">
+<label for="mp-cuisine" style="font-size:12px;">Cuisine</label>
+<select id="mp-cuisine">
+<optgroup label="Filipino">
+<option value="ph" selected>Filipino (all regions)</option>
+<option value="tagalog">Tagalog (Metro Manila, Southern Tagalog)</option>
+<option value="ilocano">Ilocano</option>
+<option value="kapampangan">Kapampangan</option>
+<option value="bicolano">Bicolano</option>
+<option value="cebuano">Cebuano / Visayan</option>
+<option value="ilonggo">Ilonggo (Hiligaynon)</option>
+<option value="waray">Waray</option>
+<option value="moro">Mindanao Muslim (Maranao, Maguindanaon, Tausug), halal</option>
+</optgroup>
+<optgroup label="International">
+<option value="chinese">Chinese</option>
+<option value="japanese">Japanese</option>
+<option value="korean">Korean</option>
+<option value="indian">Indian / South Asian</option>
+<option value="western">Western / American</option>
+<option value="mediterranean">Mediterranean</option>
+<option value="middle_eastern">Middle Eastern, halal</option>
+<option value="latin">Latin American / Mexican</option>
+</optgroup>
+</select>
+<div class="hint">Dishes, food names and kidney cautions follow the cuisine. Regional choices add their own dishes to the Filipino ones. Halal choices leave out pork.</div>
+</div>
 <div class="form-group" style="margin:0;max-width:260px;">
 <label for="mp-budget" style="font-size:12px;">Food budget</label>
 <select id="mp-budget"><option value="moderate">Moderate</option><option value="tight">Tight (no beef or pricier fish)</option><option value="flexible">Flexible</option></select>
@@ -4245,7 +4277,7 @@ function _doExportDietPDF(logo) {
   if (mp && mp.style.display !== 'none' && wk) {
     K.ensure(999); // start the attachment on a fresh page (running header included)
     K.section('Attachment: 7-day meal plan', null, 40);
-    K.para('Built from this prescription with the site\u2019s food table. Each day shows its totals; follow each day as a whole. Meat and fish are raw weights; rice is cooked.', {size:7.6, color:C.muted, after:3});
+    K.para('Cuisine: ' + window.RCMMealPlan.cuisine(wk.settings.cuisine).label + '. Built from this prescription with the site\u2019s food table. Each day shows its totals; follow each day as a whole. Meat and fish are raw weights; rice is cooked.', {size:7.6, color:C.muted, after:3});
     if (wk.settings.tex) K.para('Texture: ' + window.RCMMealPlan.TEXTURES[wk.settings.texture].label + '. ' + ({1:'Cook until a fork mashes it; pieces no bigger than 1.5 cm; no bones, skin or crusts.',2:'Mince solids to 4 mm, moisten with sauce; rice as thick lugaw (counted as fluid).',3:'Blend each dish with about \u00bc cup broth until smooth; rice as blended lugaw (counted as fluid).'})[wk.settings.tex] + ' Liquids at the thickness the speech-language pathologist prescribed.', {size:7.6, after:3});
     var slotKeys = ['B','AM','L','PM','D'], slotNames = ['Breakfast','AM snack','Lunch','PM snack','Dinner'], rows = [];
     var f0 = function(n){ return Math.round(n).toLocaleString('en-US'); };
@@ -4268,11 +4300,14 @@ function _doExportDietPDF(logo) {
     K.list([
       '<b>Daily totals count.</b> Each day is portioned to the targets above; mixing meals from different days changes the totals.',
       '<b>Weights.</b> Meat and fish are raw weights (cooked is about three quarters). 1 cup cooked rice is about 158 g. Cooking oil is counted.',
-      '<b>Salt, patis, toyo.</b> Sodium left for cooking: ' + wk.days[0].seasoning.text.replace(/^About /,'about ') + ' No salt substitutes (potassium chloride).',
+      '<b>' + ({patis:'Salt, patis, toyo', soy:'Salt, soy sauce', salt:'Salt'})[window.RCMMealPlan.cuisine(st.cuisine).sauce] + '.</b> Sodium left for cooking: ' + wk.days[0].seasoning.text.replace(/^About /,'about ') + ' No salt substitutes (potassium chloride).',
       st.k ? '<b>Leaching</b> for the potassium limit: soak cut vegetables 2 hours or more, drain, boil in fresh water, drain again. Totals assume leached vegetables.' : '<b>Vegetables</b> need no leaching at the current potassium level; recheck with each lab panel.',
       st.hdDays.length ? '<b>Dialysis days</b> aim for the top of the protein range, with a protein snack early in or right after the session (binder with it)' + (st.session === 'night' ? '; on the night shift, an early lighter dinner 1 to 2 hours before leaving replaces the afternoon snack, the protein snack comes early in the run, and nothing heavy is eaten during it, so sleep comes easily afterward' : '') + (wk.days.some(function(d){ return d.limits.kAllow; }) ? '; mid-week sessions allow about ' + st.kExtra + ' mg more potassium before or during the run only (expert opinion), never before the long gap.' : '.') : '<b>Snacks</b> can be moved within the day without changing the total.',
       '<b>A draft for the care team, not a prescription.</b> The renal dietitian adjusts portions to laboratory results and weight trends.'
     ], {cols:2, size:7});
+    var CUp = window.RCMMealPlan.cuisine(st.cuisine);
+    K.section(CUp.label + ' kitchen: kidney cautions', null, 20);
+    K.list(CUp.cautionsAll, {cols:2, size:7});
   }
 
   // ── references ──
@@ -4951,6 +4986,7 @@ function buildMealPlan(p){
     proteinMode: p.kaMode==='vlpd' ? 'vlpd' : (p.kaMode==='lpd' ? 'lpd' : 'standard'),
     hdDays: hdDays, session: (document.getElementById('mp-session')||{}).value || 'am',
     budget: (document.getElementById('mp-budget')||{}).value || 'moderate',
+    cuisine: (document.getElementById('mp-cuisine')||{}).value || 'ph',
     avoid: avoid, purine: p.huc, otherAvoid: p.otherAllergies,
     texture: (document.getElementById('mp-texture')||{}).value || 'regular', dialysis: !!(p.isHD || p.isPD),
     seedKey: [p.stage, Math.round(p.kcalMin), Math.round(p.protMin)].join('|')
@@ -5118,7 +5154,8 @@ function renderMealPlan(focusDay, focusSlot){
   if(tex === 'clearliq') return renderClearLiquid();
   s.feed = null;
   const TXL = { regular:'', soft:' · Soft and bite-sized (IDDSI 6)', minced:' · Minced and moist (IDDSI 5)', pureed:' · Pureed (IDDSI 4)' };
-  mpSetHead('Personalized draft', 'Sample 7-Day Meal Plan based on Daily Nutrition Prescription', 'Portions weighed against this prescription · Filipino foods · Daily totals shown' + TXL[tex]);
+  const CU = window.RCMMealPlan.cuisine(s.prof.cuisine || 'ph');
+  mpSetHead('Personalized draft', 'Sample 7-Day Meal Plan based on Daily Nutrition Prescription', 'Portions weighed against this prescription · ' + (CU.id === 'ph' ? 'Filipino' : CU.label.replace(/, halal$/,'')) + ' foods · Daily totals shown' + TXL[tex]);
   const p = s.extra, prof = s.prof;
   const week = window.RCMMealPlan.build(prof, s.opts); s.week = week;
   const fmt = n => Math.round(n).toLocaleString('en-US');
@@ -5163,10 +5200,11 @@ function renderMealPlan(focusDay, focusSlot){
       <li><strong>Built from this prescription.</strong> Every portion is weighed against the targets above using the site's food table (USDA values). Each day shows its own totals; anything that misses a target is flagged in amber or red.</li>
       <li><strong>Follow each day as a whole.</strong> Use <em>Swap</em> to change a meal: the replacement is re-portioned to fit the same targets. <em>New week</em> makes a different week with the same rules.</li>
       <li><strong>Weights.</strong> Meat and fish are raw weights (cooked is about three quarters). Rice is cooked rice; 1 cup is about 158 g. Cooking oil is counted: when rice is capped (diabetes) or potassium is tight, extra oil is how the plan reaches the energy target.</li>
-      <li><strong>Salt, patis and toyo.</strong> Each day shows how much sodium is left for cooking. Cook with the family, but serve the patient's portion before the seasoning goes in. No salt substitutes (they are potassium chloride).</li>
+      <li><strong>${({patis:'Salt, patis and toyo', soy:'Salt and soy sauce', salt:'Salt'})[CU.sauce]}.</strong> Each day shows how much sodium is left for cooking. Cook with the family, but serve the patient's portion before the seasoning goes in. No salt substitutes (they are potassium chloride).</li>
+      <li class="mp-cu"><strong>${esc(CU.label)} kitchen: kidney cautions.</strong><ul class="mp-cu-list">${CU.cautionsAll.map(c => `<li>${esc(c)}</li>`).join('')}</ul></li>
       ${st.k ? `<li><strong>Leaching</strong> for the potassium limit: peel and cut vegetables, soak at least 2 hours, drain, boil in fresh water and drain again (lowers potassium by about 30–50%). The totals already assume leached vegetables.</li>` : ''}
       ${st.hdDays.length ? `<li><strong>Dialysis days</strong> (${st.hdDays.map(i => window.RCMMealPlan.DAYS[i].slice(0,3)).join(', ')}): protein is set to the top of the range, with a protein snack early in the session or right after it. Dialysis breaks down muscle protein and loses amino acids into the dialysate; eating during the session restores the balance (Ikizler 2002; Pupim 2006; ISRNM consensus 2018). Skip food during the session if blood pressure tends to drop.${st.session === 'night' ? ' <strong>Night shift:</strong> on dialysis days the afternoon snack becomes an early, lighter dinner 1 to 2 hours before leaving, and the dinner slot becomes the protein snack, eaten early in the run. No heavy meal during dialysis, and nothing large to digest at bedtime, so sleep comes soon after getting home. Medicines usually taken at night may need new times on dialysis days: ask the unit.' : ''}</li>` : ''}
-      ${st.fluid ? `<li><strong>Fluid.</strong> The ${fmt(st.fluid)} mL daily allowance includes soup, lugaw and juicy fruit. When soup is on the menu, drink less water that day.</li>` : ''}
+      ${st.fluid ? `<li><strong>Fluid.</strong> The ${fmt(st.fluid)} mL daily allowance includes soup, ${CU.porridge} and juicy fruit. When soup is on the menu, drink less water that day.</li>` : ''}
       ${st.tex ? `<li><strong>${window.RCMMealPlan.TEXTURES[st.texture].label}.</strong> ${({1:'Cook until a fork mashes it; cut into pieces no bigger than 1.5 cm; no bones, skin or crusts. Bread, crackers, bony fish, grilled meat and fibrous or juicy-mixed fruit are left out.',2:'Mince solids to 4 mm and moisten with sauce; no runny liquid on the plate. Rice is cooked as thick lugaw (½ cup extra water per cup of rice), counted as fluid.',3:'Blend each dish with about ¼ cup broth or cooking liquid until smooth, with no lumps; rice is blended lugaw. Blending liquid and lugaw are counted as fluid.'})[st.tex]} Give drinks and broth at the thickness the speech-language pathologist prescribed (thin soup with pieces is a mixed consistency and a choking risk). The texture comes from the swallowing assessment; the dietitian or speech-language pathologist reviews it.</li>` : ''}
       ${st.dm ? `<li><strong>Diabetes.</strong> Carbohydrate is spread across the day: up to ${st.carbMeal} g per meal and ${st.carbSnack} g per snack, with no sweetened drinks. Check blood sugar as advised.</li>` : ''}
       ${p.huc ? '<li><strong>Hyperuricemia / gout:</strong> high-purine foods (organ meats, tinapa, sardines, shellfish, mackerel) are left out. Avoid alcohol and sugary drinks; discuss urate-lowering therapy with your nephrologist.</li>' : ''}
@@ -5186,6 +5224,7 @@ function renderMealPlan(focusDay, focusSlot){
   if(p.otherAllergies) tagsHtml += tag('⚠ Also avoids: ' + esc(p.otherAllergies));
   if(st.dm) tagsHtml += tag('Diabetes: carbs per meal', true);
   if(st.hdDays.length) tagsHtml += tag('Dialysis ' + st.hdDays.map(i => window.RCMMealPlan.DAYS[i].slice(0,3)).join('/'), true);
+  if(CU.id !== 'ph') tagsHtml += tag('🍽 ' + esc(CU.label), true);
   if(st.budget==='tight') tagsHtml += tag('₱ Tight budget');
   if(st.tex) tagsHtml += tag(window.RCMMealPlan.TEXTURES[st.texture].label.replace(/ \(.*\)/,''), true);
   if(p.huc) tagsHtml += tag('🔴 Low-purine', true);
@@ -5400,7 +5439,7 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 })();
 </script>
 <script src="/assets/ckd-nutrition-core.js?v=9" defer></script>
-<script src="/assets/ckd-foods.js?v=2" defer></script>
-<script src="/assets/ckd-mealplan.js?v=3" defer></script>
+<script src="/assets/ckd-foods.js?v=3" defer></script>
+<script src="/assets/ckd-mealplan.js?v=4" defer></script>
 </body>
 </html>
