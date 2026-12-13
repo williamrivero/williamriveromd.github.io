@@ -635,6 +635,37 @@
       'html:has(#gi-toolbar) :is(.lib-nc,.pathway-tile){border-color:transparent!important}',
       'html:has(#gi-toolbar) .lib-tool{border:0!important;background:color-mix(in srgb,var(--teal) 6%,#fff)!important}',
       'html[data-theme=dark]:has(#gi-toolbar) .lib-tool{background:#1a2535!important}',
+      // Contrast fixes, Dec 13 2026 (Dr. Rivero: check every component's contrast in Light, Dim, Dark and E-paper; fix
+      // through CSS, no layout change). Colors only. Measured with a Playwright sweep of all guides (WCAG AA: 4.5:1 text,
+      // 3:1 large text).
+      // 1. Related-guide cards: Batch 2 gave them a pale tint, but the older guides still paint the title white and the
+      //    tag mint, so 226 guides had white-on-white titles in Light and E-paper.
+      'html:has(main.container .section) .related-card{color:var(--text-mid,#2c3a4a)!important}',
+      'html:has(main.container .section) .related-card :is(.related-card-title,h3,h4,strong,b){color:var(--text,#1e2a38)!important}',
+      'html:has(main.container .section) .related-card .related-card-tag{color:var(--teal,#00756d)!important}',
+      'html[data-theme~=dark]:has(main.container .section) .related-card{color:#c0cad8!important}',
+      'html[data-theme~=dark]:has(main.container .section) .related-card :is(.related-card-title,h3,h4,strong,b){color:#e8eaf0!important}',
+      'html[data-theme~=dark]:has(main.container .section) .related-card .related-card-tag{color:#7fd8cb!important}',
+      // 2. White text on a teal chip or button in Dark and Dim: the dark-mode teal is bright (it is a text color there),
+      //    so white on it fell to 2.9:1. These components take a deep teal instead. Only the --teal variable changes,
+      //    so a chip in another color keeps its own color.
+      'html[data-theme~=dark] :is(.calc-card-icon,.step-num,.algo-step-num,.mechanism-num,.mech-num,.mech-n,.risk-num,.anl-num,.iief-num,.tk-num,.domain-num,.pill-num,.pill-icon,.tl-dot,.new-badge,.spec-badge,.dim-badge,.ln-wt-badge,.bar-value,.print-btn,.dl-fab,.c3-head,.supp-card-head,.stat-card,.sp-teal,.pill-teal,thead th,' +
+        '.calc-btn:not([class*=ghost]):not(.secondary):not(.reset),.calc-run,.btn-primary,.po-btn-primary,.tx-btn-primary,.ob-btn-primary,.tb-btn.primary,.tb-btn:not(.ghost),.prom-calc-btn,.mhs-btn-print,.quiz-btn:not(.qz-retake),.tool-btn.go,.tool-btn:not(.reset),.rx-print-btn,.ipss-btn-print,.hout-dl-btn,.vlog-btn-print,.nt-calc-btn,.sw-btn,.upload-btn:not(.upload-btn-alt),.cta-btn:not(.secondary),' +
+        ':is(.prom-tab-btn,.po-tab,.tx-tab,.hd-tab,.ex-tab,.ob-tab,.ln-tab,.mhs-tab-btn):is(.active,[aria-selected=true]),.ln-pill.sel){--teal:#0f5f63;--teal-mid:#0f5f63}',
+      // 3. Gold accent words in hero titles and subtitles stay bright on the dark hero.
+      'html[data-theme~=dark] .hero .hero-sub em,html[data-theme~=dark] .hero h1 em{color:#e2b95f}',
+      // 4. Stat cards on a teal panel in Light and E-paper: the panel goes one step deeper so the gold number (3:1) and the
+      //    white label and source (4.5:1) read.
+      'html:not([data-theme~=dark]) .stat-card{--teal:#005650}',
+      'html:not([data-theme~=dark]) .stat-card .stat-source{color:rgba(255,255,255,.78)!important}',
+      // 5. Figure captions inside a figure that stays white in Dark keep dark text.
+      'html[data-theme~=dark] .illus-wrap-light :is(figcaption,.fig-desc,dt,dd,figcaption p,figcaption span){color:#2a3548!important}',
+      // 6. Navy headings that the dark token swap never reached.
+      'html[data-theme~=dark] details.glossary-acc :is(h4,h4 span){color:#e8eaf0!important}',
+      // 7. Links with no color of their own (browser blue #0000ee) on dark panels.
+      ':where(html[data-theme~=dark]) :where(a:link,a:visited){color:#8ab4f8}',
+      // 8. E-paper: section heroes force near-black text, but the explainer card's Share button keeps its colored fill.
+      'html[data-shade=epaper] .xpl .xpl-share,html[data-shade=epaper] .xpl .xpl-share *{color:#fff!important;-webkit-text-fill-color:#fff!important}',
       // Tinted shadows (checklist): shadows on the colored landing heroes take the hero's own dark hue, not gray-black.
       'html .glf .glm-slide{box-shadow:0 18px 35px rgba(1,26,30,.55)}',
       'html .cl-scene.rcm-fx-visual{box-shadow:0 28px 80px rgba(1,26,30,.32)}',
