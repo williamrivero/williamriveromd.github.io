@@ -2,6 +2,20 @@
    on-device progress. Vanilla JS, no network requests: answers never leave
    the browser. Loaded with `defer` on the course hub and module pages. */
 (function () {
+  // Taglish modules (Dec 13 2026): messages this script writes come in both languages, as data-lang spans that the
+  // page's English | Taglish switch toggles; pages without the switch get plain English text as before.
+  function say(node, en, tl) {
+    if (!document.getElementById('glb-tl')) { node.textContent = en; return; }
+    node.textContent = '';
+    var tlOn = document.documentElement.getAttribute('lang') === 'fil';
+    [['en', en], ['tl', tl]].forEach(function (x) {
+      var s = document.createElement('span');
+      s.setAttribute('data-lang', x[0]);
+      if ((x[0] === 'tl') !== tlOn) s.className = 'lang-hidden';
+      s.textContent = x[1];
+      node.appendChild(s);
+    });
+  }
   'use strict';
   var KEY = (document.documentElement && document.documentElement.getAttribute('data-nc-store')) || 'rcm-nursing-progress';  /* per-course key via <html data-nc-store> */
 
@@ -86,7 +100,7 @@
         });
         Array.prototype.forEach.call(q.querySelectorAll('input'), function (i) { i.disabled = false; });
         var qn = q.querySelector('.nc-qn');
-        if (qn) qn.textContent = 'Question ' + (idx + 1) + ' of ' + pick.length;
+        if (qn) say(qn, 'Question ' + (idx + 1) + ' of ' + pick.length, 'Tanong ' + (idx + 1) + ' sa ' + pick.length);
         q.setAttribute('data-shown', String(idx + 1));
         if (anchor) form.insertBefore(q, anchor);
       });
@@ -104,7 +118,8 @@
         unanswered.forEach(function (q) { q.classList.add('nc-missing'); });
         var nums = unanswered.map(function (q) { return q.getAttribute('data-shown'); }).join(', ');
         result.className = 'nc-result nc-result-warn';
-        result.textContent = 'Please answer every question before checking. Not yet answered: question ' + nums + '.';
+        say(result, 'Please answer every question before checking. Not yet answered: question ' + nums + '.',
+          'Sagutin muna ang lahat ng tanong bago i-check. Wala pang sagot: tanong ' + nums + '.');
         var first = unanswered[0].querySelector('input');
         if (first) first.focus();
         return;
@@ -123,9 +138,10 @@
           opt.classList.toggle('nc-opt-correct', isCorrect);
           opt.classList.toggle('nc-opt-chosen-wrong', inp.checked && !isCorrect);
           if (verdict) {
-            verdict.textContent = isCorrect
-              ? (inp.checked ? 'Correct. You chose the best answer.' : 'This is the best answer.')
-              : (inp.checked ? 'Your answer. Not the best answer.' : '');
+            if (isCorrect && inp.checked) say(verdict, 'Correct. You chose the best answer.', 'Tama. Napili mo ang pinakamahusay na sagot.');
+            else if (isCorrect) say(verdict, 'This is the best answer.', 'Ito ang pinakamahusay na sagot.');
+            else if (inp.checked) say(verdict, 'Your answer. Not the best answer.', 'Sagot mo. Hindi ito ang pinakamahusay na sagot.');
+            else verdict.textContent = '';
           }
           var rat = opt.querySelector('.nc-rat');
           if (rat) rat.hidden = false;
@@ -136,10 +152,13 @@
       result.className = 'nc-result nc-result-done';
       result.innerHTML = '';
       var strong = document.createElement('strong');
-      strong.textContent = 'Self-assessment complete: ' + score + ' of ' + total + ' best answers.';
+      say(strong, 'Self-assessment complete: ' + score + ' of ' + total + ' best answers.',
+        'Tapos na ang self-assessment: ' + score + ' sa ' + total + ' ang pinakamahusay na sagot.');
       var p = document.createElement('span');
-      p.textContent = ' Read the rationale under every option, including the ones you did not choose. ' +
-        'This score records self-study only; practice competencies are observed and signed off by a preceptor.';
+      say(p, ' Read the rationale under every option, including the ones you did not choose. ' +
+        'This score records self-study only; practice competencies are observed and signed off by a preceptor.',
+        ' Basahin ang paliwanag sa ilalim ng bawat pagpipilian, kasama ang mga hindi mo pinili. ' +
+        'Ang score na ito ay para sa self-study lamang; ang practice competencies ay inoobserbahan at pinipirmahan ng preceptor.');
       result.appendChild(strong); result.appendChild(p);
       var passMark = parseInt(form.getAttribute('data-pass'), 10);
       if (passMark) {
@@ -148,12 +167,15 @@
         var passed = score >= passMark;
         if (form.hasAttribute('data-critical-pass') && critMissed > 0) {
           passed = false;
-          line.textContent = 'Not yet passed (' + score + ' of ' + total + '), because ' + critMissed + (critMissed === 1 ? ' safety-critical question was' : ' safety-critical questions were') +
-            ' missed. A safety-critical answer must be right even when the total is high. Review that module, then try a new set.';
+          say(line, 'Not yet passed (' + score + ' of ' + total + '), because ' + critMissed + (critMissed === 1 ? ' safety-critical question was' : ' safety-critical questions were') +
+            ' missed. A safety-critical answer must be right even when the total is high. Review that module, then try a new set.',
+            'Hindi pa pasado (' + score + ' sa ' + total + '), dahil ' + critMissed + ' safety-critical na tanong ang mali. ' +
+            'Dapat tama ang safety-critical na sagot kahit mataas ang kabuuan. Balikan ang module na iyon, saka sumubok ng bagong set.');
         } else
-        line.textContent = passed
-          ? 'Passed (' + score + ' of ' + total + '; pass mark ' + passMark + '). Your self-study is complete. Simulation and workplace competency are assessed separately.'
-          : 'Not yet passed (' + score + ' of ' + total + '; pass mark ' + passMark + '). Review the modules for the questions you missed, then try a new set.';
+        if (passed) say(line, 'Passed (' + score + ' of ' + total + '; pass mark ' + passMark + '). Your self-study is complete. Simulation and workplace competency are assessed separately.',
+          'Pasado (' + score + ' sa ' + total + '; pass mark ' + passMark + '). Tapos na ang iyong self-study. Hiwalay na sinusuri ang simulation at workplace competency.');
+        else say(line, 'Not yet passed (' + score + ' of ' + total + '; pass mark ' + passMark + '). Review the modules for the questions you missed, then try a new set.',
+          'Hindi pa pasado (' + score + ' sa ' + total + '; pass mark ' + passMark + '). Balikan ang mga module ng mga tanong na mali, saka sumubok ng bagong set.');
         result.classList.add(passed ? 'nc-result-pass' : 'nc-result-fail');
         result.appendChild(line);
       }
@@ -164,7 +186,7 @@
         s.optin = true; s.modules = s.modules || {};
         s.modules[form.getAttribute('data-module')] = { score: score, total: total, date: new Date().toISOString().slice(0, 10) };
         if (!writeStore(s)) {
-          p.textContent += ' (Progress could not be saved in this browser.)';
+          p.appendChild(document.createTextNode(' (Progress could not be saved in this browser.)'));
         }
       }
     });
@@ -195,7 +217,8 @@
         var st = readStore();
         if (remember && st && st.optin) remember.checked = true;
         result.className = 'nc-result';
-        result.textContent = 'A new set of ' + questions.length + ' questions has been drawn from the bank.';
+        say(result, 'A new set of ' + questions.length + ' questions has been drawn from the bank.',
+          'Bagong set ng ' + questions.length + ' tanong ang kinuha mula sa question bank.');
         submit.hidden = false; retry.hidden = true;
         var first = questions[0] && questions[0].querySelector('input[type="radio"]');
         if (first) first.focus();

@@ -34,11 +34,12 @@ OUT = ROOT / "audio" / "tl"
 VOICES = {"blessica": "fil-PH-BlessicaNeural", "angelo": "fil-PH-AngeloNeural"}
 META = '<meta name="rcm-listen-tl" content="/audio/tl/" data-voice="%s">'
 # One Tag voice per track (Dr. Rivero, Dec 12 2026): Angelo for the technician tracks, Blessica for support staff and
-# PhilHealth & HMO claims. Pages not listed here get both voices.
+# PhilHealth & HMO claims. Pages not listed here get both voices. Dec 13 2026 (William's decision card): the support staff
+# and claims tracks offer BOTH (Blessica first, the default; Angelo second).
 TRACK_VOICE = {
     "hemodialysis-technician": "angelo", "water-treatment-technician": "angelo",
     "dialysis-biomedical-technician": "angelo", "dialyzer-reprocessing-technician": "angelo",
-    "dialysis-unit-support-staff": "blessica", "philhealth-claims": "blessica",
+    "dialysis-unit-support-staff": "blessica,angelo", "philhealth-claims": "blessica,angelo",
 }
 
 
@@ -47,7 +48,7 @@ def voices_for(rel):
     stem = Path(rel).stem
     m = _re.match(r"(.+?)-\d\d-", stem)
     v = TRACK_VOICE.get(m.group(1)) if m else None
-    return [v] if v else list(VOICES)
+    return v.split(",") if v else list(VOICES)
 FORMAT = "audio-24khz-48kbitrate-mono-mp3"
 SILENCE = Path(__file__).with_name("silence-300ms.mp3")
 

@@ -78,12 +78,41 @@ def track_name(hub_text):
     return html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else ""
 
 
+def strip_tl(html):
+    """Drop inline Taglish copies (<span data-lang="tl" ...>, Dec 13 2026); the pre-test bank stays English."""
+    out, pos = [], 0
+    for m in re.finditer(r'<span data-lang="tl"[^>]*>', html):
+        if m.start() < pos:
+            continue
+        depth, j = 0, m.start()
+        for t in re.finditer(r"<(/?)span\b[^>]*>", html[m.start():]):
+            depth += -1 if t.group(1) else 1
+            if depth == 0:
+                j = m.start() + t.end()
+                break
+        out.append(html[pos:m.start()])
+        pos = j
+    out.append(html[pos:])
+    html = "".join(out)
+    while True:                                          # unwrap the English span, keep its content
+        m = re.search(r'<span data-lang="en">', html)
+        if not m:
+            return html
+        depth = 0
+        for t in re.finditer(r"<(/?)span\b[^>]*>", html[m.start():]):
+            depth += -1 if t.group(1) else 1
+            if depth == 0:
+                a, b = m.start() + t.start(), m.start() + t.end()
+                break
+        html = html[:m.start()] + html[m.end():a] + html[b:]
+
+
 def bank(text, fname):
     """The module's self-assessment bank: [[stem_html, [[option_html, correct, rationale_html], ...]], ...]."""
     i = text.find('id="nc-quiz"')
     if i < 0:
         return []
-    form = text[i:text.find("</form>", i)]
+    form = strip_tl(text[i:text.find("</form>", i)])
     out = []
     for fs in re.findall(r'<fieldset class="nc-q".*?</fieldset>', form, re.S):
         leg = re.search(r"<legend>(.*?)</legend>", fs, re.S)

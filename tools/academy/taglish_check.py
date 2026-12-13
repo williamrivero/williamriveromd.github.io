@@ -39,7 +39,8 @@ def problems(en, tl):
 def check(path):
     d = json.loads(Path(path).read_text(encoding="utf-8"))
     bad = 0
-    for i, (en, tl) in enumerate(d["blocks"]):
+    for i, b in enumerate(d["blocks"]):
+        en, tl = b[0], b[1]
         p = problems(en, tl)
         if p:
             bad += 1
@@ -62,7 +63,7 @@ def main():
         if a[0] == "--merge" and ok:
             dest = Path(a[2]) / f.name
             cur = json.loads(dest.read_text(encoding="utf-8")) if dest.exists() else {"note": "Taglish, reading sections (tools/academy/apply_taglish.py)", "blocks": []}
-            have = {e for e, _ in cur["blocks"]}
+            have = {b[0] for b in cur["blocks"]}
             cur["blocks"] += [b for b in d["blocks"] if b[0] not in have]
             dest.write_text(json.dumps(cur, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print(f"  merged into {dest}")

@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj irep30q i4tcorr iaa9978 jwvn5j4 j6z7rhe jx0cflf j15110s jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj irep30q i4tcorr i58mrib izn7k1k c29uixt jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -55,12 +55,12 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:description" content="Your spaced-repetition review deck: the self-assessment questions you missed come back after 1, 3, 7, 14 and 30 days until they stick. Stored only on your device.">
 <meta property="og:url" content="https://renalcarematters.com/academy/review-deck">
 <meta property="og:locale" content="en_PH">
-<meta property="og:image" content="https://renalcarematters.com/images/og/academy/academy-index.4ab6a084b6.jpg">
+<meta property="og:image" content="https://renalcarematters.com/images/og/academy/academy-landing.jpg?v=efc6493bf4">
 <meta property="og:image:alt" content="Renal Care Academy: Training for Dialysis and Nephrology Staff">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
-<meta name="twitter:image" content="https://renalcarematters.com/images/og/academy/academy-index.4ab6a084b6.jpg">
+<meta name="twitter:image" content="https://renalcarematters.com/images/og/academy/academy-landing.jpg?v=efc6493bf4">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Review deck · Renal Care Academy">
 <meta name="twitter:description" content="Your spaced-repetition review deck: the self-assessment questions you missed come back after 1, 3, 7, 14 and 30 days until they stick. Stored only on your device.">
@@ -2015,6 +2015,7 @@ html[data-theme="dark"] .acad-hero .hero-tagline{color:#a9e3d6;}
 .acad-track[data-family="technicians"]{--fam:#c55a11;}
 .acad-track[data-family="ancillary"]{--fam:#2e6b3e;}
 .acad-track[data-family="administrative"]{--fam:#4b3280;}
+.acad-track[data-family="patients"]{--fam:#9d174d;}
 .acad-track[data-family] .acad-track-ico{background:var(--fam);}
 .acad-track.acad-subtrack[data-family]{border-left-color:var(--fam);}
 .acad-track[data-family]:hover{background:#fff;box-shadow:inset 0 3px 0 var(--fam),0 8px 22px rgba(18,58,54,.14);}
@@ -2025,6 +2026,8 @@ html[data-theme="dark"] .acad-hero .hero-tagline{color:#a9e3d6;}
 .acad-col[data-family="technicians"]{--fam:#c55a11;}
 .acad-col[data-family="ancillary"]{--fam:#2e6b3e;}
 .acad-col[data-family="administrative"]{--fam:#4b3280;}
+.acad-col[data-family="patients"]{--fam:#9d174d;}
+.acad-col-stack{display:flex;flex-direction:column;gap:14px;min-width:0;}
 .acad-col-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 0 2px;padding:0 2px 6px;
   border-bottom:3px solid var(--fam);font:700 .74rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#17312e;}
 .acad-col-h small{font-weight:600;letter-spacing:0;color:#3d635e;}
@@ -2044,7 +2047,7 @@ html[data-theme="dark"] .acad-hero .hero-tagline{color:#a9e3d6;}
   .acad-cols .acad-track-t strong{font-size:clamp(.72rem,1.5cqi,.95rem);line-height:1.22;}
   .acad-cols .acad-track-t small{font-size:clamp(.63rem,1.2cqi,.8rem);}
   .acad-cols .acad-track[data-family] .acad-track-ico{width:30%;height:auto;aspect-ratio:1;right:-5%;bottom:-12%;}}
-@media (max-width:900px){.acad-tracks.acad-cols{grid-template-columns:1fr;gap:16px;}
+@media (max-width:900px){.acad-tracks.acad-cols{grid-template-columns:1fr;gap:16px;}.acad-col-stack{gap:16px;}
   .acad-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;}.acad-col-h{grid-column:1/-1;}}
 html[data-theme="dark"] .acad-track[data-family]{background:color-mix(in srgb,var(--fam) 16%,transparent);box-shadow:inset 0 3px 0 var(--fam);}
 html[data-theme="dark"] .acad-track[data-family]:hover{background:color-mix(in srgb,var(--fam) 26%,transparent);box-shadow:inset 0 3px 0 var(--fam);}
@@ -2053,6 +2056,7 @@ html[data-theme="dark"] [data-family="physicians"]{--fam:#7d9be0;}
 html[data-theme="dark"] [data-family="technicians"]{--fam:#f08a4b;}
 html[data-theme="dark"] [data-family="ancillary"]{--fam:#5fbf7a;}
 html[data-theme="dark"] [data-family="administrative"]{--fam:#a48bdc;}
+html[data-theme="dark"] [data-family="patients"]{--fam:#f08cb5;}
 html[data-theme="dark"] .acad-track[data-family] .acad-track-ico{background:color-mix(in srgb,var(--fam) 55%,#0b1a24);}
 html[data-theme="dark"] .acad-cols .acad-track[data-family] .acad-track-ico{background:none;color:color-mix(in srgb,var(--fam) 60%,#fff);opacity:.2;}
 html[data-theme="dark"] .acad-col-h{color:#eef7f4;}
@@ -2072,6 +2076,10 @@ html[data-theme="dark"] .acad-col-h small{color:rgba(232,246,241,.74);}
 <meta name="apple-mobile-web-app-title" content="Schola">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- /SCHOLA-HEAD -->
+<style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}body .hero.acad-hero{animation:none!important;isolation:isolate}</style>
+<style id="hx-title-css">/* hx-title: landing-page title (hero_title.py, Nov 30 2026) */body .hero.acad-hero h1{font:800 clamp(40px,5.2vw,64px)/1.04 Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;white-space:nowrap;max-width:none!important;color:#123a36!important}body .hero.acad-hero h1 br{display:none}body .hero.acad-hero h1 em{font-style:normal!important;font-weight:800;padding-bottom:.06em;background:linear-gradient(100deg,#7a5200,#b8860b 45%,#1a6b72);-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent}body .hero.acad-hero h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#1a6b72)}@media (max-width:760px){body .hero.acad-hero h1{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}@media print{body .hero.acad-hero h1 em{-webkit-text-fill-color:currentColor;background:none!important}body .hero.acad-hero h1::after{display:none}}html[data-theme~="dark"] body .hero.acad-hero h1 em{background-image:linear-gradient(100deg,#f3d27a,#e0a43a 45%,#7fd6c4);-webkit-background-clip:text;background-clip:text}html[data-theme~="dark"] body .hero.acad-hero h1{color:#fff!important}</style>
+<link rel="stylesheet" href="/assets/academy-landing.css?v=37c9397ebc">
+<script defer src="/assets/academy-landing.js?v=37ab8bcddf"></script>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
 </head>
@@ -2164,9 +2172,6 @@ function toggleDark() {
 const GLANG_KEY = 'wgmr-lang';
 function setGuideLang(lang) { try { localStorage.setItem(GLANG_KEY, lang); } catch (e) {} }
 </script>
-<script src="../assets/academy-review.14cd00cfe9.js" defer></script>
-<script src="../assets/academy-notes.c17567facf.js" defer></script>
-<script src="../assets/schola.f20e38559a.js" defer></script>
-<script src="../assets/academy-search.5356720758.js" defer></script>
+<script src="../assets/academy-review.772f560198.js" defer></script>
 </body>
 </html>

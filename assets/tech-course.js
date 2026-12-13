@@ -2,6 +2,20 @@
    on-device progress. Vanilla JS, no network requests: answers never leave
    the browser. Loaded with `defer` on the course hub and module pages. */
 (function () {
+  // Taglish modules (Dec 13 2026): messages this script writes come in both languages, as data-lang spans that the
+  // page's English | Taglish switch toggles; pages without the switch get plain English text as before.
+  function say(node, en, tl) {
+    if (!document.getElementById('glb-tl')) { node.textContent = en; return; }
+    node.textContent = '';
+    var tlOn = document.documentElement.getAttribute('lang') === 'fil';
+    [['en', en], ['tl', tl]].forEach(function (x) {
+      var s = document.createElement('span');
+      s.setAttribute('data-lang', x[0]);
+      if ((x[0] === 'tl') !== tlOn) s.className = 'lang-hidden';
+      s.textContent = x[1];
+      node.appendChild(s);
+    });
+  }
   'use strict';
   var KEY = 'rcm-course-' + (document.body.getAttribute('data-course') || 'tech') + '-progress';
 
@@ -89,7 +103,7 @@
         });
         Array.prototype.forEach.call(q.querySelectorAll('input'), function (i) { i.disabled = false; });
         var qn = q.querySelector('.nc-qn');
-        if (qn) qn.textContent = 'Question ' + (idx + 1) + ' of ' + pick.length;
+        if (qn) say(qn, 'Question ' + (idx + 1) + ' of ' + pick.length, 'Tanong ' + (idx + 1) + ' sa ' + pick.length);
         q.setAttribute('data-shown', String(idx + 1));
         if (anchor) form.insertBefore(q, anchor);
       });
@@ -107,7 +121,8 @@
         unanswered.forEach(function (q) { q.classList.add('nc-missing'); });
         var nums = unanswered.map(function (q) { return q.getAttribute('data-shown'); }).join(', ');
         result.className = 'nc-result nc-result-warn';
-        result.textContent = 'Please answer every question before checking. Not yet answered: question ' + nums + '.';
+        say(result, 'Please answer every question before checking. Not yet answered: question ' + nums + '.',
+          'Sagutin muna ang lahat ng tanong bago i-check. Wala pang sagot: tanong ' + nums + '.');
         var first = unanswered[0].querySelector('input');
         if (first) first.focus();
         return;
@@ -125,9 +140,10 @@
           opt.classList.toggle('nc-opt-correct', isCorrect);
           opt.classList.toggle('nc-opt-chosen-wrong', inp.checked && !isCorrect);
           if (verdict) {
-            verdict.textContent = isCorrect
-              ? (inp.checked ? 'Correct. You chose the best answer.' : 'This is the best answer.')
-              : (inp.checked ? 'Your answer. Not the best answer.' : '');
+            if (isCorrect && inp.checked) say(verdict, 'Correct. You chose the best answer.', 'Tama. Napili mo ang pinakamahusay na sagot.');
+            else if (isCorrect) say(verdict, 'This is the best answer.', 'Ito ang pinakamahusay na sagot.');
+            else if (inp.checked) say(verdict, 'Your answer. Not the best answer.', 'Sagot mo. Hindi ito ang pinakamahusay na sagot.');
+            else verdict.textContent = '';
           }
           var rat = opt.querySelector('.nc-rat');
           if (rat) rat.hidden = false;
@@ -138,10 +154,13 @@
       result.className = 'nc-result nc-result-done';
       result.innerHTML = '';
       var strong = document.createElement('strong');
-      strong.textContent = 'Self-assessment complete: ' + score + ' of ' + total + ' best answers.';
+      say(strong, 'Self-assessment complete: ' + score + ' of ' + total + ' best answers.',
+        'Tapos na ang self-assessment: ' + score + ' sa ' + total + ' ang pinakamahusay na sagot.');
       var p = document.createElement('span');
-      p.textContent = ' Read the explanation under each best answer, including for the questions you got right. ' +
-        'This score records self-study only; practice competencies are observed and signed off by a preceptor.';
+      say(p, ' Read the explanation under each best answer, including for the questions you got right. ' +
+        'This score records self-study only; practice competencies are observed and signed off by a preceptor.',
+        ' Basahin ang paliwanag sa ilalim ng bawat pinakamahusay na sagot, kasama ang mga tanong na tama ang sagot mo. ' +
+        'Ang score na ito ay para sa self-study lamang; ang practice competencies ay inoobserbahan at pinipirmahan ng preceptor.');
       result.appendChild(strong); result.appendChild(p);
       submit.hidden = true; retry.hidden = false;
       result.focus();
@@ -150,7 +169,7 @@
         s.optin = true; s.modules = s.modules || {};
         s.modules[form.getAttribute('data-module')] = { score: score, total: total, date: new Date().toISOString().slice(0, 10) };
         if (!writeStore(s)) {
-          p.textContent += ' (Progress could not be saved in this browser.)';
+          p.appendChild(document.createTextNode(' (Progress could not be saved in this browser.)'));
         }
       }
     });
@@ -181,7 +200,8 @@
         var st = readStore();
         if (remember && st && st.optin) remember.checked = true;
         result.className = 'nc-result';
-        result.textContent = 'A new set of ' + questions.length + ' questions has been drawn from the bank.';
+        say(result, 'A new set of ' + questions.length + ' questions has been drawn from the bank.',
+          'Bagong set ng ' + questions.length + ' tanong ang kinuha mula sa question bank.');
         submit.hidden = false; retry.hidden = true;
         var first = questions[0] && questions[0].querySelector('input[type="radio"]');
         if (first) first.focus();

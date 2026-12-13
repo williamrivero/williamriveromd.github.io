@@ -10,7 +10,10 @@ the Listen player can drive it) and a tiny script that remembers the choice (loc
 player offers the Tag voices (Blessica, Angelo) once tools/tts/build_tl_audio.py has made the audio and added
 <meta name="rcm-listen-tl"> to the page.
 
-JSON: {"blocks": [[english_outer_html, taglish_outer_html], ...]}. An English block that is no longer on the page (the
+JSON: {"blocks": [[english_outer_html, taglish_outer_html], ...]}. A third item "inline" (phase 2, Dec 13 2026: quiz
+stems, answer choices and rationales, skills/competency checklists) keeps ONE element and puts both languages inside it:
+    <label for="q1a"><span data-lang="en">English</span><span data-lang="tl" class="lang-hidden">Taglish</span></label>
+A leading <span class="nc-qn"> (question number, rewritten by tech-course.js) stays outside both spans. An English block that is no longer on the page (the
 generator text changed) is reported as stale and left untranslated.
 
     python3 tools/academy/apply_taglish.py            # apply to every page with a JSON file
@@ -83,9 +86,50 @@ def element_end(text, start):
     raise ValueError("unclosed element")
 
 
+QN = re.compile(r'^\s*<span class="nc-qn">.*?</span>', re.S)
+
+
+def split_el(outer):
+    """(head, lead, inner, tail) of a single element; lead = a leading nc-qn span."""
+    h = outer.index(">") + 1
+    t = outer.rindex("</")
+    inner = outer[h:t]
+    m = QN.match(inner)
+    lead = m.group(0) if m else ""
+    return outer[:h], lead, inner[len(lead):], outer[t:]
+
+
+def inline_pair(en, tl):
+    h, lead, inner, tail = split_el(en)
+    _, _, tinner, _ = split_el(tl)
+    return (h + lead + '<span data-lang="en">' + inner + '</span><span data-lang="tl" class="lang-hidden">'
+            + tinner + "</span>" + tail)
+
+
+def apply_inline(text, en, tl):
+    new = inline_pair(en, tl)
+    if new in text:
+        return text, True
+    h, lead, inner, tail = split_el(en)
+    old_start = h + lead + '<span data-lang="en">' + inner + '</span><span data-lang="tl" class="lang-hidden">'
+    i = text.find(old_start)
+    if i >= 0:                                                          # earlier Taglish: replace it
+        j = text.index(tail, element_end(text, i + len(old_start) - len('<span data-lang="tl" class="lang-hidden">')))
+        return text[:i] + new + text[j + len(tail):], True
+    if en in text:
+        return text.replace(en, new), True
+    return text, False
+
+
 def apply(text, blocks):
     stale = []
-    for en, tl in blocks:
+    for b in blocks:
+        en, tl = b[0], b[1]
+        if len(b) > 2 and b[2] == "inline":
+            text, ok = apply_inline(text, en, tl)
+            if not ok:
+                stale.append(en)
+            continue
         en_t = tag(en, "en")
         while en_t in text:                                             # remove an earlier copy (the Taglish may have changed)
             i = text.index(en_t) + len(en_t)

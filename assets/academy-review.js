@@ -34,7 +34,14 @@
   function dueAt(box) { return today0() + BOXES[Math.min(box, BOXES.length) - 1] * DAY; }
   function isDue(c) { return c.due <= today0() + DAY - 1; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function txt(n) { return n ? (n.textContent || "").replace(/\s+/g, " ").trim() : ""; }
+  function txt(n) {
+    if (!n) return "";
+    if (n.querySelector && n.querySelector('[data-lang="tl"]')) {   // Taglish copy inside (Dec 13 2026): keep the English
+      n = n.cloneNode(true);
+      Array.prototype.forEach.call(n.querySelectorAll('[data-lang="tl"]'), function (x) { x.remove(); });
+    }
+    return (n.textContent || "").replace(/\s+/g, " ").trim();
+  }
   function fmtDate(t) { return new Date(t).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); }
   function counts(d) {
     var n = 0, due = 0, next = 0, byBox = [0, 0, 0, 0, 0];
