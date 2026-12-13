@@ -34,7 +34,7 @@
   // Icon tiles in category colors (Dr. Rivero chose this style, Nov 26 2026).
   // Groups (Dr. Rivero, Nov 28 2026): HOME · LEARN (Academy with its tracks, Physiology, Atlas, Emergency Readiness with 4 links) ·
   // BROADEN (Guides, curated topics: New, Updated and one link per audience) · ASSESS (Drug Index: Monographs,
-  // Interaction Analyzer, Med Scheduler; Calculators; renamed from REVIEW Dec 8 2026) · EXPLORE (Handouts, moved here Dec 8 2026; Videos = /watch/) · REVIEW (new Dec 8 2026: About, What's new = /updates, Feedback = /review).
+  // Interaction Analyzer, Med Scheduler; Calculators; renamed from REVIEW Dec 8 2026) · EXPLORE (Handouts, moved here Dec 8 2026) · REVIEW (new Dec 8 2026: About, What's new = /updates, Feedback = /review, Help; How-to videos = /watch/, moved from Explore Dec 13 2026).
   // Colors: Learn teal, Broaden purple, Assess orange; Orient/Connect gold.
   var ITEMS = {
     reasoning: { label: "Renal Rounds", hint: "Work through a case, one decision at a time", icon: '<path d="M4 4h10v16H4zM14 8h6v12h-6M7 8h4M7 12h4M7 16h4M17 12h1M17 16h1"/>' },
@@ -56,7 +56,7 @@
     whyfree:     { label: "Why it's free", hint: "A word from the author on funding, ties and accuracy", icon: '<path d="M4 4h16v13H8l-4 4z"/><path d="M8 8h8M8 12h6"/>' },
     about:       { label: "About",       hint: "Clinics, schedules and appointments", icon: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>' },
     emergency:   { label: "Emergency Readiness", hint: "Resuscitation and disaster training, quick cards", icon: '<path d="M2.5 12.5h4l2-5 3.5 10 2.5-7 1.5 2h5.5"/>' },
-    videos:      { label: "Videos",      hint: "Short how-to explainers for every tool",     icon: '<rect x="2.8" y="5" width="18.4" height="14" rx="2.4"/><path d="M10 9.2v5.6l4.8-2.8z"/>' },
+    videos:      { label: "How-to videos", hint: "Short explainers that show how to use each tool",     icon: '<rect x="2.8" y="5" width="18.4" height="14" rx="2.4"/><path d="M10 9.2v5.6l4.8-2.8z"/>' },
     updates:     { label: "What's new",  hint: "Site updates and new features",              icon: '<path d="M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>' },
     help:        { label: "Help",        hint: "How do I...? Short answers, videos, report a problem", icon: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 4"/><path d="M12 17.3h.01" stroke-width="2.6"/>' },   // Help page (Dr. Rivero, Dec 11 2026)
     review:      { label: "Feedback",    hint: "Rate the site, tell us what to improve",           icon: '<path d="M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 6L12 16.6l-5.3 2.9 1.2-6-4.5-4.1 6-.7z"/>' }
@@ -68,8 +68,8 @@
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1], ["reasoning", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Assess",  items: [["drugs", 1], ["rxcheck", 1], ["calculators", 1], ["labs", 1], ["nutrition", 1]] },   // Renal Rx Check back in the menu (Dr. Rivero, Dec 8 2026)   // Renamed Review -> Assess and Handouts moved to Explore (Dr. Rivero, Dec 8 2026)
-    { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1], ["videos", 1]] },   // Kidney Care Finder is available from every Explore menu.
-    { id: "feedback", title: "Review", items: [["about", 1], ["updates", 1], ["review", 1], ["help", 1]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
+    { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1]] },   // Kidney Care Finder is available from every Explore menu. Videos moved to Review as How-to videos (Dr. Rivero, Dec 13 2026)
+    { id: "feedback", title: "Review", items: [["about", 1], ["updates", 1], ["review", 1], ["help", 1], ["videos", 1]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
   ];
 
   function keyOf(href) {
@@ -1315,7 +1315,7 @@
       academy: "#0e7490", journal: "#6b46c1", pages: "#1f3864" };
     var LIMIT = { drugs: 5, academy: 4 };
     var QUICK = [["Guides", "/guides/", "guides"], ["Handouts & Booklets", "/downloads/", "handouts"], ["Calculators", "/guides/calculators", "tools"],
-      ["Drug Index", "/drugs/", "drugs"], ["Videos", "/watch/", "videos"], ["Academy", "/academy/", "academy"], ["Journal Club", "/journal-club/", "journal"]];
+      ["Drug Index", "/drugs/", "drugs"], ["How-to videos", "/watch/", "videos"], ["Academy", "/academy/", "academy"], ["Journal Club", "/journal-club/", "journal"]];
     var ov = null, inp, res, data = null, loading = null, items = [], sel = -1, lastFocus = null, expanded = {}, rq = 0;
 
     function fold(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, ""); }

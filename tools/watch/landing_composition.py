@@ -124,7 +124,7 @@ def render(groups):
 <section class="wl-hero" aria-labelledby="wl-title">
  <div class="wl-grid">
   <div class="wl-copy">
-   <p class="wl-eyebrow">Explore · How-to videos</p>
+   <p class="wl-eyebrow">Review · How-to videos</p>
    <h1 id="wl-title">See it once. <em>Use it with confidence.</em></h1>
    <div class="wl-reel">
     <div class="wl-reel-top"><span>Explore <span id="wl-position">01 / {len(groups):02}</span></span>

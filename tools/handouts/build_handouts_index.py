@@ -625,7 +625,7 @@ def landing(rows) -> str:
 <div class="ho-rel">
 <a href="/guides/"><b>Guides</b><span>The full library: every handout&rsquo;s guide, in English, Tagalog, Cebuano and Kapampangan.</span></a>
 <a href="/academy/patients-care-partners"><b>Patients &amp; Care Partners</b><span>The Renal Care Academy track for patients and families, with printable worksheets.</span></a>
-<a href="/watch/"><b>Videos</b><span>Short cartoon explainers for the tools on this site.</span></a>
+<a href="/watch/"><b>How-to videos</b><span>Short cartoon explainers for the tools on this site.</span></a>
 </div></section>"""
 
     body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, late, feat, browse, FILTER_JS, how, clin, made, related]) + "\n</main>"

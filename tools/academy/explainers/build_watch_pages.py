@@ -705,7 +705,7 @@ def watch_page(v: dict, dur: str) -> str:
     tr_block = f'<details class="w-tr"><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else ""
     captions = f'<track kind="captions" src="{html.escape(caption_src)}" srclang="en" label="English">' if v.get("captions") else ""
     body = f"""<section class="w-hero"><div class="in">
-<div class="w-crumb"><a href="/watch/">Videos</a><span aria-hidden="true">›</span><span>{v.get("kind", "Cartoon explainer")}</span></div>
+<div class="w-crumb"><a href="/watch/">How-to videos</a><span aria-hidden="true">›</span><span>{v.get("kind", "Cartoon explainer")}</span></div>
 <span class="w-tag">Video · {dur}</span>
 <h1>{title}</h1>
 <p class="w-lead">{desc}</p>
@@ -875,7 +875,7 @@ def build_index(durs: dict) -> None:
 <meta name="twitter:image:alt" content="How-to videos: frames from the cartoon explainers">
 <script type="application/ld+json">{jsonld}</script>"""
     page_body = f"""<section class="w-hero vi-anim"><div class="w-float" aria-hidden="true"></div><div class="in">
-<span class="w-tag">Videos</span>
+<span class="w-tag">How-to videos</span>
 <h1>{title.rsplit(" ", 1)[0]} <em>{title.rsplit(" ", 1)[1]}</em></h1>
 <p class="w-lead">Short cartoon explainers that show how to use the free tools on this site. Tap a video to play it here. Each one also has its own page to share, and a button that opens the tool.</p>
 <div class="w-stats"><span class="w-stat"><b>{len(by)}</b> videos</span><span class="w-stat"><b>{round(secs / 60)}</b> minutes in all</span><span class="w-stat">Each with a transcript</span></div>
