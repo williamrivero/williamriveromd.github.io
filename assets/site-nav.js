@@ -688,7 +688,27 @@
       // svh (checklist): video and Journal Club image lightboxes size to the small viewport so phone toolbars never crop them.
       '@supports (height:100svh){html #rx-lb img{max-height:100svh}html :is(.hp-thumbs,.hp-side){max-height:calc(100svh - 150px)}@media (min-width:601px){html :is(.rx-list,.va-list):not(.atl-drw){max-height:calc(100svh - 24px)}html:has(.asb-scope) .atlas-sidebar:not(.atl-drw){max-height:calc(100svh - var(--asb-top,56px) - 104px)!important}html:has(.asb-scope) :is(.rx-list,.va-list,.m3-list):not(.atl-drw){max-height:calc(100svh - var(--asb-top,0px) - 92px)!important}}html #vid-lb .vlb-body{width:min(95vw,1280px,calc((100svh - 190px) * 16 / 9))}html .lb-img{max-height:72svh}@media (max-width:600px){html .lb-img{max-height:58svh}}html:has(link[rel=canonical][href^="https://renalcarematters.com/journal-club/"]) #img-lb .lb-img{max-height:calc(100svh - 80px)}@media (max-width:600px){html #vid-lb .vlb-body{width:100vw}}@media (max-height:500px) and (orientation:landscape){html #vid-lb .vlb-body{width:min(100vw,calc(100svh * 16 / 9))}html #vid-lb video{max-height:100svh}}}',
       // Eased fades (checklist): thumbnail fade masks ease in instead of a straight two-stop ramp.
-      ':is(.related-card-thumb,.lc-thumb,.latest-thumb){-webkit-mask-image:linear-gradient(to right,transparent,rgba(0,0,0,.04) 9%,rgba(0,0,0,.15) 18%,rgba(0,0,0,.33) 27%,rgba(0,0,0,.55) 36%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.93) 52%,#000 58%)!important;mask-image:linear-gradient(to right,transparent,rgba(0,0,0,.04) 9%,rgba(0,0,0,.15) 18%,rgba(0,0,0,.33) 27%,rgba(0,0,0,.55) 36%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.93) 52%,#000 58%)!important}'
+      ':is(.related-card-thumb,.lc-thumb,.latest-thumb){-webkit-mask-image:linear-gradient(to right,transparent,rgba(0,0,0,.04) 9%,rgba(0,0,0,.15) 18%,rgba(0,0,0,.33) 27%,rgba(0,0,0,.55) 36%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.93) 52%,#000 58%)!important;mask-image:linear-gradient(to right,transparent,rgba(0,0,0,.04) 9%,rgba(0,0,0,.15) 18%,rgba(0,0,0,.33) 27%,rgba(0,0,0,.55) 36%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.93) 52%,#000 58%)!important}',
+      // Balanced table columns (Dec 13 2026, Dr. Rivero: "some tables have very narrow columns (1st column) with others very wide").
+      // Auto layout gave a short-text column a sliver (one word per line) while a long-text column took the rest, and 15
+      // guides kept their first column on one line (nowrap), so it took up to 2/3 of the table. Every column now has a floor
+      // (the first a little wider), long words wrap instead of spilling, and on phones a table too wide for the floors
+      // scrolls sideways in its own box (.rcm-tscroll / the guides' phone rule) instead of chopping words. Calculator units
+      // and heat maps keep their own layouts; tables of 7+ columns get a smaller floor so they still fit a tablet.
+      'html body table:not(.heat-map):not(:is(.calc-wrap,.calc-card,[data-calc-unit],.cv-cols) table) :is(td,th){overflow-wrap:break-word}',
+      'html body table:not(.heat-map):not(:is(.calc-wrap,.calc-card,[data-calc-unit],.cv-cols) table) tr:not(:has(>:nth-child(7)))>:is(td,th){min-width:6.5em}',
+      'html body table:not(.heat-map):not(:is(.calc-wrap,.calc-card,[data-calc-unit],.cv-cols) table) tr:has(>:nth-child(2)):not(:has(>:nth-child(7)))>:is(td,th):first-child{min-width:8.5em;white-space:normal}',
+      'html body table:not(.heat-map):not(:is(.calc-wrap,.calc-card,[data-calc-unit],.cv-cols) table) tr:has(>:nth-child(7))>:is(td,th){min-width:5em}',
+      '@media (max-width:640px){html body table:not(.heat-map):not(:is(.calc-wrap,.calc-card,[data-calc-unit],.cv-cols) table) tr:not(:has(>:nth-child(7)))>:is(td,th){min-width:7.5em}}',
+      // Green Nephrology review on iPad (Dec 13 2026, Dr. Rivero agreed): (1) Related guides fill each row, so an odd last card
+      // is not left alone beside an empty slot; (2) justified text inside narrow cards and columns opened gaps and hyphen splits,
+      // so it is left-aligned there (long section paragraphs stay justified); (3) the footer reading list (.rcm-refs-list) is
+      // left-aligned with one source per line; (4) figure captions inherit the caption's own
+      // centered alignment instead of the section's justify, with a small inset so the first letter clears the image edge.
+      'html:not(#rcx1):not(#rcx2) body .guide-footer p.rcm-refs-list{text-align:left!important;max-width:none}',
+      'html body .related-guides :is(.related-grid,.related-cards){display:flex!important;flex-wrap:wrap}html body .related-guides :is(.related-grid,.related-cards)>*{flex:1 1 240px;min-width:0}',
+      'html body .section :is([class*=card],[class*=-col]>*,[class*=grid]>*,[class*=-row]>*,.br,.step-body,.alert-body) p{text-align:left;hyphens:manual;-webkit-hyphens:manual}',
+      ':where(main,.container,section) figure>figcaption{padding-left:.6em;padding-right:.6em}html body :is(.section,figure) figure>figcaption p,html body .section figcaption p{text-align:inherit;hyphens:manual;-webkit-hyphens:manual}',
     ].join("");
   }
   // Back-to-top on every lengthy page (Dr. Rivero, Dec 6 2026: "For all lengthy pages ... apply the floating widget to go

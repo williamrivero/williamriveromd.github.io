@@ -169,7 +169,8 @@
     ".rcm-keep h2{font:800 22px/1.2 " + F + "!important;margin:0 0 4px!important;color:var(--navy,#1f3864)}",
     "html[data-theme~=dark] .rcm-keep h2{color:#e8eaf0}",
     ".rcm-keep>p{margin:0 0 14px!important;color:var(--text-mid,#3d4a5c);font:500 15px/1.5 " + M + "!important;text-align:left!important}",
-    ".rcm-keep-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}",
+    // auto-fit (Dec 13 2026, Dr. Rivero on iPad: one card sat small and pinned left): the cards share the row
+    ".rcm-keep-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}",
     ".rcm-keep a{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--rc-card-bd,#d8dee8);border-radius:14px;background:var(--white,#fff);color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}",
     ".rcm-keep a:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,30,60,.1)}",
     ".rcm-keep i{flex:0 0 36px;width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}",
