@@ -25,7 +25,6 @@
   var HOME = path === "/";
   var noindex = !!D.querySelector('meta[name="robots"][content*="noindex"]');
   var is404 = /^Page not found/.test(D.title || "") || !!D.getElementById("nf-css");
-  var app = false; try { app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) {}
   function get(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -42,7 +41,9 @@
     x: '<svg ' + SV + '><path d="M6 6l12 12M18 6 6 18"/></svg>',
     video: '<svg ' + SV + '><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m10 9 5 3-5 3z"/></svg>',
     calc: '<svg ' + SV + '><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
-    tool: '<svg ' + SV + '><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>'
+    tool: '<svg ' + SV + '><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>',
+    back: '<svg ' + SV + '><path d="M19 12H5M11 5l-7 7 7 7"/></svg>',
+    home: '<svg ' + SV + '><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>'
   };
 
   /* ---------- page identity ---------- */
@@ -186,6 +187,7 @@
     "html.rcm-tb-on body.rcm-tts-on .rcm-tb{display:none}}",
     ".rcm-tb button,.rcm-tb a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:rgba(255,255,255,.82);",
     "font:600 11px/1 " + F + ";text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}",
+    ".rcm-tb span{white-space:nowrap}.rcm-tb [aria-disabled=true]{opacity:.38;cursor:default}",
     ".rcm-tb .rcm-tb-2l{font-size:10px;line-height:1.1;text-align:center;white-space:normal;max-width:68px}.rcm-tb svg{width:22px;height:22px}.rcm-tb .on{color:#e3c26a}.rcm-tb :focus-visible{outline:2px solid #e3c26a;outline-offset:-4px;border-radius:10px}",
     "html[data-shade=epaper] .rcm-tb{background:#fff;border-top:1px solid #000}html[data-shade=epaper] .rcm-tb :is(a,button){color:#000}",
     "@media (prefers-reduced-motion:reduce){.rcm-tb{transition:none!important}}"
@@ -469,9 +471,18 @@
     if (W.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
   }
 
-  /* ---------- 6. phone tab bar ---------- */
+  /* ---------- 6. phone tab bar ----------
+   * Dec 13 2026 (Dr. Rivero, testing on Android + iPhone): Search and Menu duplicated the top bar, and Chrome on Android
+   * shows no Back button. The bar is now Back, Tools, Handouts, Saved and, where the page has page tools, "This page"
+   * (added by site-nav.js). Back = history.back() when the previous page was on this site; when it was not (arrived from
+   * Google, a shared link, a fresh app launch) the slot becomes Home, and on the home page itself it is greyed out.
+   * Shown in installed apps (standalone) too, where there is no browser Back at all. (Dr. Rivero chose this layout, "A",
+   * over Back, Home, Tools, Saved, This page.) */
+  function canGoBack() {
+    try { var r = D.referrer; return !!r && new URL(r).origin === location.origin && history.length > 1 && r !== location.href; } catch (e) { return false; }
+  }
   function tabBar() {
-    if (app || H.classList.contains("calc-v2") || D.querySelector(".cv-bbar,.calc-nav-pill,.sch-bar,.pa-bar,.ca-bar") || D.getElementById("why-free")) return;
+    if (H.classList.contains("calc-v2") || D.querySelector(".cv-bbar,.calc-nav-pill,.sch-bar,.pa-bar,.ca-bar") || D.getElementById("why-free")) return;
     var tools = null;
     var TOOLS = [["/guides/calculators", "Calculators", "More than 250 clinical calculators"], ["/drugs/", "Drug Index", "Philippine medicines, kidney dosing"],
       ["/drugs/interactions", "Interaction Analyzer", "Check a prescription for interactions"], ["/guides/lab-interpreter-guide", "Lab Interpreter", "What your lab numbers mean"],
@@ -479,20 +490,23 @@
       ["/kidney-care/", "Kidney Care Finder", "Dialysis and kidney care near you"]];
     var bar = D.createElement("div");
     bar.className = "rcm-tb"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Quick links");
-    var hand = /^\/downloads\//.test(path);
-    bar.innerHTML = '<button type="button" data-t="search">' + I.search + "<span>Search</span></button>" +
+    var hand = /^\/downloads\//.test(path), back = canGoBack();
+    var first = back ? '<button type="button" data-t="back" aria-label="Back to the previous page">' + I.back + "<span>Back</span></button>"
+      : HOME ? '<button type="button" data-t="back" aria-disabled="true" aria-label="Back (no previous page on this site)">' + I.back + "<span>Back</span></button>"
+      : '<a href="/" data-t="home" aria-label="Home (no previous page on this site)">' + I.home + "<span>Home</span></a>";
+    bar.innerHTML = first +
       '<button type="button" data-t="tools" aria-haspopup="dialog">' + I.tools + "<span>Tools</span></button>" +
       '<a href="/downloads/" aria-label="Handouts &amp; Booklets"' + (hand ? ' class="on" aria-current="page"' : "") + ">" + I.doc + '<span>Handouts</span></a>' +
-      '<button type="button" data-t="saved" aria-haspopup="dialog">' + I.mark + "<span>Saved</span></button>" +
-      '<button type="button" data-t="menu">' + I.menu + "<span>Menu</span></button>";
+      '<button type="button" data-t="saved" aria-haspopup="dialog">' + I.mark + "<span>Saved</span></button>";
     D.body.appendChild(bar);
     H.classList.add("rcm-tb-on");
+    // coming back from the bfcache: the page is the same, but whether Back still leads somewhere on the site is not
+    W.addEventListener("pageshow", function (e) { if (e.persisted) { var b0 = bar.querySelector("[data-t=back]"); if (b0 && !canGoBack() && !b0.hasAttribute("aria-disabled")) b0.setAttribute("aria-disabled", "true"); } });
     bar.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button[data-t]"); if (!b) return;
       var t = b.getAttribute("data-t");
-      if (t === "search") { if (W.rcmSearch) W.rcmSearch.open(); else location.href = "/guides/"; }
+      if (t === "back") { if (b.getAttribute("aria-disabled") !== "true") history.back(); }
       else if (t === "saved") openYp();
-      else if (t === "menu") { var m = header.querySelector(".rcm-nav-btn"); if (m) { W.scrollTo({ top: 0 }); m.click(); } else location.href = "/"; }
       else if (t === "tools") {
         if (!tools) tools = sheet("rcm-yp", "Tools");
         var box = tools.querySelector(".rcm-yp-box");
