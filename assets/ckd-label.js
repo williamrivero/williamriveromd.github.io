@@ -686,7 +686,7 @@
       var link = OFF + '/product/' + code, attrib = '<p class="cnb-attrib">Product data © Open Food Facts contributors, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>. <a href="' + link + '" target="_blank" rel="noopener">See this product on Open Food Facts</a>.</p>';
       if (pr && pr.img) attrib = attrib.replace('</p>', ' ' + PHOTO_CREDIT + ' Compare the photo with your pack: it may show an older design.</p>');
       if (!pr && !own) {
-        bOut('<p class="cn-sub" style="margin:0"><b>Not in the Cibus database or Open Food Facts yet.</b> Many Philippine products are missing. Go on with the Ingredients Check and Nutrition Facts Check using photos of the pack. Afterwards you can share the label from the summary so the next person finds it.</p>');
+        bOut('<p class="cn-sub" style="margin:0"><b>Not in the Cibus database or Open Food Facts yet.</b> Many products sold in the Philippines, local and imported, are missing. Go on with the Ingredients Check and Nutrition Facts Check using photos of the pack. Afterwards you can share the label from the summary so the next person finds it.</p>');
         paint(); nextUp('barcode', true); showAnswer(); return;
       }
       if (pr) {
@@ -800,7 +800,7 @@
     if (pref.lookup === 'no') { box.innerHTML = '<p class="cn-sub" style="margin:6px 0 0">Online lookup is off, so nothing was sent. Turn it on under <b>Choose your checks</b> to search Open Food Facts.</p>'; return; }
     box.innerHTML = '<p class="cn-sub" style="margin:6px 0 0">Searching Open Food Facts for “' + esc(q) + '”…</p>';
     searchOff(q, ph).then(function (r) {
-      if (!r.hits.length) { box.innerHTML = '<p class="cn-sub" style="margin:6px 0 0">No match' + (ph ? ' among Philippine products' : '') + '. ' + (ph ? 'Untick <b>Philippine products only</b> to search everywhere, or try' : 'Try') + ' fewer words, or scan the barcode.</p>'; return; }
+      if (!r.hits.length) { box.innerHTML = '<p class="cn-sub" style="margin:6px 0 0">No match' + (ph ? ' among products sold in the Philippines' : '') + '. ' + (ph ? 'Untick <b>Sold in the Philippines</b> to search other countries too, or try' : 'Try') + ' fewer words, or scan the barcode.</p>'; return; }
       var anyInfo = r.hits.some(function (h) { return h.info; });
       box.innerHTML = '<p class="cn-sub" style="margin:6px 0 4px">' + r.hits.length + (r.n > r.hits.length ? ' of ' + r.n : '') + ' products. Pick the one that matches your pack' + (anyInfo ? ' (entries with more kidney data are listed first)' : '') + '.</p>' +
         '<ul class="cnb-res">' + r.hits.map(function (h) {
@@ -1052,7 +1052,7 @@
       '<form class="cn-row cnb-type" id="cnb-form"><label class="cn-lab" for="cnb-code">Barcode number</label><input id="cnb-code" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="e.g. 4800016644344"><button type="submit" class="cn-btn cn-ghost">Use</button></form>', false, 'cx-np') +
     '<input id="cnb-file" type="file" accept="image/*"' + (camBtn ? '' : ' capture="environment"') + ' hidden>' +
     coll('cnb-name', 'No barcode? Search by name', '<form class="cnb-find" id="cnb-find" role="search"><label class="cn-lab" for="cnb-q">Product name</label><div class="cn-row" style="margin:6px 0 0"><input id="cnb-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="e.g. lucky me beef"><button type="submit" class="cn-btn cn-ghost">Search</button></div>' +
-    '<label class="cnb-ph"><input type="checkbox" id="cnb-ph" checked> Philippine products only</label><p class="cn-hint" style="margin:4px 0 0">The words you type are sent to Open Food Facts; nothing else.</p></form>', false, 'cx-np') + '<div id="cnb-res" aria-live="polite"></div>' +
+    '<label class="cnb-ph"><input type="checkbox" id="cnb-ph" checked> Sold in the Philippines (local and imported)</label><p class="cn-hint" style="margin:4px 0 0">The words you type are sent to Open Food Facts; nothing else.</p></form>', false, 'cx-np') + '<div id="cnb-res" aria-live="polite"></div>' +
     '<div id="cnb-msg"></div><div id="cnb-out" aria-live="polite"></div><div class="cnc-next cn-noprint"></div></div></div>' +
     // Ingredients Check
     '<div class="cn-card cnc-check" id="cnc-ing"><div id="ingredients">' + head('ing', 'Ingredients Check', 'Flags phosphate, potassium and sodium additives, kidney-harming herbs, and additives with a cancer classification or regulator warning. Photograph only the ingredient list, or paste it (Filipino names such as toyo, patis, bagoong and vetsin are recognized).') +
