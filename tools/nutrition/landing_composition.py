@@ -98,7 +98,7 @@ CALC_PATIENTS = [
 
 PAGES = {
     "calc": dict(
-        file="guides/calc-ckd-nutrition-rx.html", kind="calc", h1="CKD Nutrition Calculator &amp; <em>Meal Planner</em>",
+        file="guides/calc-ckd-nutrition-rx.html", kind="calc", video="nutrition-rx", h1="CKD Nutrition Calculator &amp; <em>Meal Planner</em>",
         eyebrow="Nutrition · CKD · Calculator and meal planner", reel_name="Patients",
         actions=[("#calculator", "Open the calculator", True), ("ckd-recipe-analyzer.html", "Check a recipe", False)],
         panel_top="Prescription · per meal", panel_aria="Prescription to meal budget: sample patients run through the calculator",
