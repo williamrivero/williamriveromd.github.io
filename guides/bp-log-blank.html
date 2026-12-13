@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj i4k7pu8 jwvn5j4');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj i4k7pu8 i9oo3ep jwvn5j4');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -1919,6 +1919,20 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
+<style id="rcm-contrast-fix">
+/* Contrast fixes, Dec 13 2026: colors only, measured in Light, Dim, Dark and E-paper (WCAG AA). */
+html:not([data-theme~="dark"]) .avg-row span.avg-tag{color:#0c1622!important}
+html[data-theme~="dark"] .avg-row span.avg-tag{color:#0c1622!important}
+html[data-theme~="dark"] .avg-row td.avg-label{color:#929fb5!important}
+html[data-theme~="dark"] .bp-log td.day-cell{color:#929fb5!important}
+html[data-theme~="dark"] .instr-col div.instr-heading{color:#929fb5!important}
+html[data-theme~="dark"] .target-item span.target-label{color:#d5888a!important}
+html[data-theme~="dark"] .target-item span.target-val{color:#929fb5!important}
+html[data-theme~="dark"] .targets-box div.targets-title{color:#929fb5!important}
+html[data-theme~="dark"] .toolbar-actions button.tb-btn{color:#0c1622!important}
+html[data-theme~="dark"] .page-outer .page :is(td.ampm-cell,.pt-field label,.legend-item){color:#3a4556!important}
+html[data-theme~="dark"] .page-outer .page .legend-item span.abbr{color:#0f5f63!important}
+</style>
 </head>
 <body>
 

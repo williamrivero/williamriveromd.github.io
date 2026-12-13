@@ -2408,13 +2408,17 @@ html[data-theme="dark"] .calc-card-arrow { color: #5dcdd5; }
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
+<style id="rcm-contrast-fix">
+/* Contrast fixes, Dec 13 2026: colors only, measured in Light, Dim, Dark and E-paper (WCAG AA). */
+html:not([data-theme~="dark"]) div.section-tag{color:#6b5c29!important}
+</style>
 </head>
 <body class="physician-mode single-mode">
 
 <!-- ═══ SITE HEADER ══════════════════════════════════════════════════════ -->
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.eca736028d.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.088472433f.js"></script>
 </header>
 
 <!-- ═══ HERO ═════════════════════════════════════════════════════════════ -->

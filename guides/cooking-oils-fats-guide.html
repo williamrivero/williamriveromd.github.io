@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj ic99m5f ioufmcy jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jup97ys j9mozki jx0cflf jkr1tqe jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ic99m5f ioufmcy i2wf5u8 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jup97ys j9mozki jx0cflf jkr1tqe jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -2006,12 +2006,39 @@ html[data-theme="dark"] .callout.c-orange{background:#2a1a0e!important;}
 html[data-theme="dark"] .callout.c-navy h4{color:#9fb4dc!important;}
 html[data-theme="dark"] :is(.alert,.callout,.info-box) :is(p,li,span,td){color:#dde3eb!important;}
 </style>
+<style id="rcm-contrast-fix">
+/* Contrast fixes, Dec 13 2026: colors only, measured in Light, Dim, Dark and E-paper (WCAG AA). */
+html:not([data-theme~="dark"]) .acc-right span.acc-arr{color:#5d646d!important}
+html:not([data-theme~="dark"]) .badge span{color:#8d4616!important}
+html:not([data-theme~="dark"]) .callout-body span{color:#8d4616!important}
+html:not([data-theme~="dark"]) .chk-hdr div.chk-hdr-icon{color:#e6eaee!important}
+html:not([data-theme~="dark"]) .chk-hdr p{color:#e8f0f2!important}
+html:not([data-theme~="dark"]) .dt small{color:#8d4616!important}
+html:not([data-theme~="dark"]) .dt span.rcm-gl{color:#8d4616!important}
+html:not([data-theme~="dark"]) .ltip span.rcm-hq{color:#a7adb5!important}
+html:not([data-theme~="dark"]) .ltip strong{color:#a7adb5!important}
+html:not([data-theme~="dark"]) .pc span{color:#8d4616!important}
+html[data-theme~="dark"] .chk-hdr div.chk-hdr-icon{color:#222b37!important}
+html[data-theme~="dark"] .chk-hdr h3{color:#0c1622!important}
+html[data-theme~="dark"] .chk-hdr p{color:#0c1622!important}
+html[data-theme~="dark"] .dt small{color:#d49062!important}
+html[data-theme~="dark"] .dt span.rcm-gl{color:#d49062!important}
+html[data-theme~="dark"] .g2 div.pc{background:#2a313e!important;border-color:#2a3548!important}
+html[data-theme~="dark"] .g2 div.pc{background:#2b313d!important;border-color:#2a3548!important}
+html[data-theme~="dark"] .kt span.km{color:#9da9bd!important}
+html[data-theme~="dark"] .mt-lg div{color:#8896ae!important}
+html[data-theme~="dark"] .rt-btn span{color:#8896ae!important}
+html[data-theme~="dark"] .tab-nav button.tab-btn{color:#8896ae!important}
+html[data-theme~="dark"] button.rt-btn{color:#8896ae!important}
+html[data-theme~="dark"] .acc button.acc-btn :is(.acc-sub,.acc-arr){color:#4a5568!important}
+html[data-theme~="dark"] .g3 .card :is(h4,p,p span,p strong,p em){color:#2a3548!important}
+</style>
 </head>
 <body class="single-mode">
 
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.eca736028d.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.088472433f.js"></script>
 </header>
 <section class="hero">
 <div class="container">

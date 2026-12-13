@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj i79xcv3 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jqol95t jkr1tqe j9mozki jx0cflf');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj i79xcv3 i1omcni jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak j9mozki jx0cflf jkr1tqe jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -1875,6 +1875,10 @@ html[data-theme="dark"] .calc-card{background:rgba(26,107,114,.16);border-color:
 <script defer src="/assets/title-gradient.js?v=3"></script>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
 <script type="application/ld+json" id="rcm-crumbs-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://renalcarematters.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://renalcarematters.com/guides/"},{"@type":"ListItem","position":3,"name":"Dialysis","item":"https://renalcarematters.com/guides/#sec-dialysis"},{"@type":"ListItem","position":4,"name":"HD Prescription, Adequacy & Technique","item":"https://renalcarematters.com/guides/#dial-hd"},{"@type":"ListItem","position":5,"name":"Dialysis Adequacy — Is Your Dialysis Really Working?","item":"https://renalcarematters.com/guides/dialysis-adequacy"}]}</script>
+<style id="rcm-contrast-fix">
+/* Contrast fixes, Dec 13 2026: colors only, measured in Light, Dim, Dark and E-paper (WCAG AA). */
+html[data-theme~="dark"] .lab-table span.target-badge{color:#b89757!important}
+</style>
 </head>
 <body>
 <script>/* pre-paint physician-mode restore — class applied before first paint, zero CLS.
@@ -1889,7 +1893,7 @@ try{(function(){var v=localStorage.getItem('wgmr-mode-adequacy');if(v===null){va
 
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.eca736028d.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.088472433f.js"></script>
 </header>
 <div class="audience-tabs">
   <div class="tabs-inner">

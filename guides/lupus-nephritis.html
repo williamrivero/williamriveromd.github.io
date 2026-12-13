@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj iq0vufj iioajh3 iz3bdw3 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak j9mozki jx0cflf jkr1tqe jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj iq0vufj iioajh3 i6avnwe iz3bdw3 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak j9mozki jx0cflf jkr1tqe jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -1904,6 +1904,24 @@ html[data-theme="dark"] .alert{border-color:#2a3548!important;}
 html[data-theme="dark"] :is(.alert,.callout,.info-box) :is(p,li,span,td){color:#dde3eb!important;}
 </style>
 <script type="application/ld+json" id="rcm-crumbs-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://renalcarematters.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://renalcarematters.com/guides/"},{"@type":"ListItem","position":3,"name":"Nephrology & Kidney Disease","item":"https://renalcarematters.com/guides/#sec-nephrology"},{"@type":"ListItem","position":4,"name":"Glomerular, Genetic, Stone & Other Kidney Diseases","item":"https://renalcarematters.com/guides/#neph-glomerular"},{"@type":"ListItem","position":5,"name":"Lupus Nephritis — When Your Immune System Attacks Your Kidneys","item":"https://renalcarematters.com/guides/lupus-nephritis"}]}</script>
+<style id="rcm-contrast-fix">
+/* Contrast fixes, Dec 13 2026: colors only, measured in Light, Dim, Dark and E-paper (WCAG AA). */
+html:not([data-theme~="dark"]) .ln-score-panel div.ln-interp{color:#535b68!important}
+html[data-theme~="dark"] #ln-pga-pills button.ln-pill{color:#dde3eb!important}
+html[data-theme~="dark"] .ln-calc-actions button{background:#2b333f!important;border-color:#2a3548!important}
+html[data-theme~="dark"] .ln-calc-actions button{color:#dde3eb!important}
+html[data-theme~="dark"] .ln-group-hdr span.ln-group-hdr-name{color:#929fb5!important}
+html[data-theme~="dark"] .ln-panel button.ln-pill{background:#2b333f!important;border-color:#2a3548!important}
+html[data-theme~="dark"] .ln-panel div.ln-score-panel{background:#2b333f!important;border-color:#2a3548!important}
+html[data-theme~="dark"] .ln-score-panel div.ln-interp{background:#2a323e!important;border-color:#2a3548!important}
+html[data-theme~="dark"] .ln-score-panel div.ln-interp{color:#dde3eb!important}
+html[data-theme~="dark"] .ln-score-panel span{color:#dde3eb!important}
+html[data-theme~="dark"] .ln-score-row span.ln-score-label{color:#dde3eb!important}
+html[data-theme~="dark"] .ln-score-row span.ln-score-num{color:#dde3eb!important}
+html[data-theme~="dark"] .ln-tabs button.ln-tab{background:#2b333f!important;border-color:#2a3548!important}
+html[data-theme~="dark"] .ln-tabs button.ln-tab{color:#dde3eb!important}
+html[data-theme~="dark"] .prognosis span{color:#bd9e63!important}
+</style>
 </head>
 <body>
 <script>/* pre-paint physician-mode restore — class applied before first paint, zero CLS.
@@ -1918,7 +1936,7 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.eca736028d.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.088472433f.js"></script>
 </header>
 <div class="audience-tabs">
   <div class="tabs-inner">

@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj ighfmb6 iz3bdw3 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jup97ys jqol95t jkr1tqe j9mozki jx0cflf');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ighfmb6 i4qgcoi iz3bdw3 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jup97ys j9mozki jx0cflf jkr1tqe jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -2408,13 +2408,33 @@ html[data-theme="dark"] .calc-card-arrow { color: #5dcdd5; }
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
+<style id="rcm-contrast-fix">
+/* Contrast fixes, Dec 13 2026: colors only, measured in Light, Dim, Dark and E-paper (WCAG AA). */
+html:not([data-theme~="dark"]) .calc-card-title span.calc-card-new{color:#0c1622!important}
+html:not([data-theme~="dark"]) .checklist h4{color:#555c64!important}
+html:not([data-theme~="dark"]) .eag-val em{color:#a7adb5!important}
+html:not([data-theme~="dark"]) .gtab span.tag{color:#644f15!important}
+html:not([data-theme~="dark"]) .tag span.rcm-gl{color:#844217!important}
+html:not([data-theme~="dark"]) div.section-tag{color:#6b5c29!important}
+html[data-theme~="dark"] .calc-card-title span.calc-card-new{color:#0c1622!important}
+html[data-theme~="dark"] .deselect li{color:#be9395!important}
+html[data-theme~="dark"] .deselect span.rcm-gl{color:#be9395!important}
+html[data-theme~="dark"] .eag-val sup.cite{color:#84cac6!important}
+html[data-theme~="dark"] .gtab span.tag{color:#cdc3a7!important}
+html[data-theme~="dark"] .phen-list li{color:#8eac9d!important}
+html[data-theme~="dark"] .phen-list span.rcm-gl{color:#8eac9d!important}
+html[data-theme~="dark"] .pit span.pit-tag{color:#0c1622!important}
+html[data-theme~="dark"] .rx-body div.rx-guard{color:#b49484!important}
+html[data-theme~="dark"] .rx-guard span.rcm-gl{color:#b49484!important}
+html[data-theme~="dark"] .tag span.rcm-gl{color:#d99f79!important}
+</style>
 </head>
 <body class="physician-mode single-mode">
 
 <!-- ═══ SITE HEADER ══════════════════════════════════════════════════════ -->
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.eca736028d.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.088472433f.js"></script>
 </header>
 
 <!-- ═══ HERO ═════════════════════════════════════════════════════════════ -->

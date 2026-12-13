@@ -666,6 +666,13 @@
       ':where(html[data-theme~=dark]) :where(a:link,a:visited){color:#8ab4f8}',
       // 8. E-paper: section heroes force near-black text, but the explainer card's Share button keeps its colored fill.
       'html[data-shade=epaper] .xpl .xpl-share,html[data-shade=epaper] .xpl .xpl-share *{color:#fff!important;-webkit-text-fill-color:#fff!important}',
+      //    Other panels that keep a dark fill in E-paper: the lab tools' hero meta box and reel arrows turn white like the
+      //    rest of their hero; the Atlas video durations and the Listen button keep white text.
+      'html[data-shade=epaper] :is(.lil-hero,.cnh-hero) .hero-meta,html[data-shade=epaper] :is(.lil-hero,.cnh-hero) .hero-meta :is(time,span,a),html[data-shade=epaper] :is(.lil-controls,.cnh-controls) button{background:#fff!important;border-color:#555!important}',
+      'html[data-shade=epaper] .vr-item .vr-thumb .vr-len,html[data-shade=epaper] .rcm-tts-row button.rcm-tts-ui,html[data-shade=epaper] .rcm-tts-row button.rcm-tts-ui *{color:#fff!important;-webkit-text-fill-color:#fff!important}',
+      'html[data-shade=epaper] .pl-copy .hero-tag{color:#111!important}',
+      // 9. Navy byline text (Published, Read time, References) on the heroes that stay dark in Light.
+      'html:not([data-theme~=dark]) :is(.pl-copy,.msl-intro-strip,.pl-layout) .hero-meta :is(time,strong,span,a),html:not([data-theme~=dark]) .msl-intro-strip .dd-crumb{color:#c9d8e4!important}',
       // Tinted shadows (checklist): shadows on the colored landing heroes take the hero's own dark hue, not gray-black.
       'html .glf .glm-slide{box-shadow:0 18px 35px rgba(1,26,30,.55)}',
       'html .cl-scene.rcm-fx-visual{box-shadow:0 28px 80px rgba(1,26,30,.32)}',
