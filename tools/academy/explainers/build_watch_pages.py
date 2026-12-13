@@ -147,9 +147,9 @@ VIDEOS = [
      "script": "megacode-shared-monitor"},
     {"name": "med-scheduler", "video": "/videos/dosis/med-scheduler-explainer.mp4",
      "poster": "videos/dosis/med-scheduler-explainer.jpg",
-     "title": "Med Scheduler: a cartoon explainer",
-     "desc": "Turn a long prescription into one clear daily timetable around meals, bedtime and dialysis days. "
-             "Free in Dosis, the Drug Index on renalcarematters.com. For clinicians.",
+     "title": "Med Scheduler: how it works",
+     "desc": "Drop in a prescription PDF or photo, check each medicine, and get one clear daily timetable around meals, bedtime "
+             "and dialysis days, with phone alarms that last as long as the supply. Free in Dosis, the Drug Index on renalcarematters.com. For clinicians.",
      "tool": "/drugs/med-scheduler", "tool_label": "Open the Med Scheduler", "script": "med-scheduler"},
     {"name": "calculo", "video": "/videos/calculo/calculo-explainer.mp4",
      "poster": "videos/calculo/calculo-explainer.jpg",
@@ -605,7 +605,7 @@ SHARE = {
     "epo-injection": ("Learn how to inject EPO safely at home, from the blood pressure check to cold storage and when to call your team.", None),
     "insulin-injection": ("Learn how to inject insulin with a pen or a vial and syringe, and how to store it and handle low blood sugar.", "patients and care partners"),
     "megacode-shared-monitor": ("Run a megacode with a live bedside monitor on a second screen, and change rhythms with one tap.", "dialysis teams"),
-    "med-scheduler": ("Turn a long prescription into one clear daily timetable around meals and dialysis days, with the reason for each time.", "clinicians"),
+    "med-scheduler": ("Drop in a prescription, check each medicine, and get one clear timetable around meals and dialysis days, with phone alarms that last as long as the supply.", "clinicians"),
     "calculo": ("Find the right clinical calculator, see its formula and sources, and keep them working with no signal.", "clinicians"),
     "study-tools": ("Get more from every Academy module: search, Focus mode, Listen, notes, the review deck and the certificate.", "Academy learners"),
     "emergency-readiness": ("Know where to find the right emergency card, course or drill when a code, a power failure or a typhoon strikes.", "dialysis teams"),
