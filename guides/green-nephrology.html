@@ -1776,7 +1776,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 html[data-theme="dark"] .alert-amber,html[data-theme="dark"] .alert-orange{background:#2a1f0a;}
 /* Clinician-specific */
   .algo-card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:24px 28px;margin:24px 0;}
-.alert,.feature-card,.calc-wrap,.algo-card{border:1px solid #999!important;background:white!important;}
+@media print{.alert,.feature-card,.calc-wrap,.algo-card{border:1px solid #999!important;background:white!important;}}
 html[data-theme="dark"] .feature-card,html[data-theme="dark"] .checklist,html[data-theme="dark"] .calc-wrap,html[data-theme="dark"] .algo-card{background:#141c2a;border-color:#2a3548;}
 .algo-content{flex:1;font-size:14.5px;line-height:1.65;color:var(--text-mid);}
 .algo-content strong{color:var(--navy);}
@@ -2055,6 +2055,16 @@ html[data-theme="dark"] .calc-row input,html[data-theme="dark"] .calc-row select
 <script defer src="/assets/title-gradient.js?v=3"></script>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
 <script type="application/ld+json" id="rcm-crumbs-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://renalcarematters.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://renalcarematters.com/guides/"},{"@type":"ListItem","position":3,"name":"Advanced & Emerging Topics","item":"https://renalcarematters.com/guides/#sec-advanced"},{"@type":"ListItem","position":4,"name":"Green Nephrology 2026 — How Sustainable Kidney Care Begins Before Dialysis","item":"https://renalcarematters.com/guides/green-nephrology"}]}</script>
+<style id="rcm-dark-callouts">
+/* Dark/Dim: keep callout boxes readable (Dec 13 2026) */
+html[data-theme="dark"] .alert-teal{background:#0e2f32!important;}
+html[data-theme="dark"] .alert-amber,html[data-theme="dark"] .alert-orange{background:#2a1f0a!important;}
+html[data-theme="dark"] .alert-green{background:#0e2a1c!important;}
+html[data-theme="dark"] .alert-red{background:#2a1515!important;}
+html[data-theme="dark"] .alert-purple{background:#1a1030!important;}
+html[data-theme="dark"] .alert{border-color:#2a3548!important;}
+html[data-theme="dark"] :is(.alert,.callout,.info-box) :is(p,li,span,td){color:#dde3eb!important;}
+</style>
 </head>
 <body>
 <header class="site-header">
