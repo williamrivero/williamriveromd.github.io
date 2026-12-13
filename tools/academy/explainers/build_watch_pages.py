@@ -100,7 +100,7 @@ VIDEOS = [
     {"name": "nutrition-rx", "video": "/videos/tools/nutrition-rx-explainer.mp4",
      "poster": "videos/tools/nutrition-rx-explainer.jpg",
      "title": "How to use the CKD Nutrition Calculator & Meal Planner",
-     "desc": "A walkthrough of the CKD Nutrition Calculator & Meal Planner with a renal dietitian guide: the patient profile, "
+     "desc": "A walkthrough of the CKD Nutrition Calculator & Meal Planner: the patient profile, "
              "the protein strategy, clinical modifiers and allergies, 19 cuisines (Filipino, eight regional Filipino kitchens and "
              "international ones), dialysis days, budget and food texture, the daily targets and mineral limits, the Diet Prescription "
              "Summary, the 7-day meal plan with Swap and New week, and the signed PDF. Fictional patient. Free.",

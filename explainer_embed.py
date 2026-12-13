@@ -51,7 +51,7 @@ VIDEOS = {
     "rx-check": ("/videos/tools/rx-check-explainer.mp4", "How to use Renal Rx Check", "2 min 37 s", "2:37", "#0e4a50", "#8fd3d8"),   # Dec 8 2026
     "lab-interpreter": ("/videos/tools/lab-interpreter-explainer.mp4", "How to use the Lab Interpreter", "2 min 12 s", "2:12", "#0e4a50", "#8fd3d8"),
     "cibus": ("/videos/tools/cibus-explainer.mp4", "Meet Cibus, the Food Label Scanner", "1 min 50 s", "1:50", "#3E7B35", "#9ed68f"),   # Dec 12 2026 app explainer
-    "nutrition-rx": ("/videos/tools/nutrition-rx-explainer.mp4", "How to use the CKD Nutrition Calculator & Meal Planner", "2 min 55 s", "2:55", "#2e6b3e", "#8fd19e"),   # Dec 13 2026, nutritionist guide
+    "nutrition-rx": ("/videos/tools/nutrition-rx-explainer.mp4", "How to use the CKD Nutrition Calculator & Meal Planner", "2 min 54 s", "2:54", "#2e6b3e", "#8fd19e"),   # Dec 13 2026, cartoon guide
     "nutrition-tools": ("/videos/tools/nutrition-tools-explainer.mp4", "How to use the Nutrition Tools", "2 min 46 s", "2:46", "#2e6b3e", "#8fd19e"),
     "megacode-shared-monitor": ("/videos/academy/megacode-shared-monitor-explainer.mp4", "The shared monitor display", "59 s", "0:59", "#0e4a50", "#8fd3d8"),
 }
