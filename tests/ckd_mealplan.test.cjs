@@ -148,7 +148,7 @@ ok(AMW.days[1].meals.map(m => m.dishId).join() === MP.build(HD, { seed: 7 }).day
 // Cuisines (Dec 13 2026): every cuisine fills a full week inside the limits; halal has no pork;
 // international plans use English food names; regional Filipino plans include regional dishes.
 const dishC = id => [].concat(MP.DISHES.find(x => x.id === id).c || 'ph');
-ok(MP.CUISINE_ORDER.length === 17 && MP.CUISINE_ORDER[0] === 'ph', '17 cuisines, Filipino first (default)');
+ok(MP.CUISINE_ORDER.length === 19 && MP.CUISINE_ORDER[0] === 'ph', '19 cuisines, Filipino first (default)');
 ok(JSON.stringify(MP.build(HD)) === JSON.stringify(MP.build(Object.assign({ cuisine: 'ph' }, HD))), 'Filipino is the default cuisine');
 const FIL_WORDS = /\b(kamatis|sibuyas|bawang|luya|pakwan|pinya|tokwa|pechay Baguio|dry sotanghon|dry bihon|repolyo)\b/;
 MP.CUISINE_ORDER.forEach(cu => {
@@ -174,6 +174,7 @@ MP.CUISINE_ORDER.forEach(cu => {
 });
 ok(/soy sauce/.test(MP.build(Object.assign({ cuisine: 'japanese' }, HD)).days[0].seasoning.text), 'Japanese seasoning line uses soy sauce');
 ok(!/patis/.test(MP.build(Object.assign({ cuisine: 'indian' }, HD)).days[0].seasoning.text), 'Indian seasoning line has no patis');
+ok(/fish sauce/.test(MP.build(Object.assign({ cuisine: 'thai' }, HD)).days[0].seasoning.text), 'Thai seasoning line uses fish sauce');
 ok(MP.allowed(MP.DISHES.find(d => d.id === 'me-kofta'), { cuisine: 'middle_eastern' }) && !MP.allowed(MP.DISHES.find(d => d.id === 'cn-winter-melon'), { cuisine: 'middle_eastern' }), 'halal cuisine removes pork dishes');
 ok(!MP.allowed(MP.DISHES.find(d => d.id === 'me-kofta'), { avoid: ['vegetarian'] }), 'vegetarian removes lamb and turkey dishes');
 // Texture-modified diet still fills the week for an international cuisine (borrowing Filipino dishes if needed)

@@ -3042,6 +3042,8 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <option value="chinese">Chinese</option>
 <option value="japanese">Japanese</option>
 <option value="korean">Korean</option>
+<option value="thai">Thai</option>
+<option value="vietnamese">Vietnamese</option>
 <option value="indian">Indian / South Asian</option>
 <option value="western">Western / American</option>
 <option value="mediterranean">Mediterranean</option>
@@ -4300,7 +4302,7 @@ function _doExportDietPDF(logo) {
     K.list([
       '<b>Daily totals count.</b> Each day is portioned to the targets above; mixing meals from different days changes the totals.',
       '<b>Weights.</b> Meat and fish are raw weights (cooked is about three quarters). 1 cup cooked rice is about 158 g. Cooking oil is counted.',
-      '<b>' + ({patis:'Salt, patis, toyo', soy:'Salt, soy sauce', salt:'Salt'})[window.RCMMealPlan.cuisine(st.cuisine).sauce] + '.</b> Sodium left for cooking: ' + wk.days[0].seasoning.text.replace(/^About /,'about ') + ' No salt substitutes (potassium chloride).',
+      '<b>' + ({patis:'Salt, patis, toyo', soy:'Salt, soy sauce', fish:'Salt, fish sauce', salt:'Salt'})[window.RCMMealPlan.cuisine(st.cuisine).sauce] + '.</b> Sodium left for cooking: ' + wk.days[0].seasoning.text.replace(/^About /,'about ') + ' No salt substitutes (potassium chloride).',
       st.k ? '<b>Leaching</b> for the potassium limit: soak cut vegetables 2 hours or more, drain, boil in fresh water, drain again. Totals assume leached vegetables.' : '<b>Vegetables</b> need no leaching at the current potassium level; recheck with each lab panel.',
       st.hdDays.length ? '<b>Dialysis days</b> aim for the top of the protein range, with a protein snack early in or right after the session (binder with it)' + (st.session === 'night' ? '; on the night shift, an early lighter dinner 1 to 2 hours before leaving replaces the afternoon snack, the protein snack comes early in the run, and nothing heavy is eaten during it, so sleep comes easily afterward' : '') + (wk.days.some(function(d){ return d.limits.kAllow; }) ? '; mid-week sessions allow about ' + st.kExtra + ' mg more potassium before or during the run only (expert opinion), never before the long gap.' : '.') : '<b>Snacks</b> can be moved within the day without changing the total.',
       '<b>A draft for the care team, not a prescription.</b> The renal dietitian adjusts portions to laboratory results and weight trends.'
@@ -5200,7 +5202,7 @@ function renderMealPlan(focusDay, focusSlot){
       <li><strong>Built from this prescription.</strong> Every portion is weighed against the targets above using the site's food table (USDA values). Each day shows its own totals; anything that misses a target is flagged in amber or red.</li>
       <li><strong>Follow each day as a whole.</strong> Use <em>Swap</em> to change a meal: the replacement is re-portioned to fit the same targets. <em>New week</em> makes a different week with the same rules.</li>
       <li><strong>Weights.</strong> Meat and fish are raw weights (cooked is about three quarters). Rice is cooked rice; 1 cup is about 158 g. Cooking oil is counted: when rice is capped (diabetes) or potassium is tight, extra oil is how the plan reaches the energy target.</li>
-      <li><strong>${({patis:'Salt, patis and toyo', soy:'Salt and soy sauce', salt:'Salt'})[CU.sauce]}.</strong> Each day shows how much sodium is left for cooking. Cook with the family, but serve the patient's portion before the seasoning goes in. No salt substitutes (they are potassium chloride).</li>
+      <li><strong>${({patis:'Salt, patis and toyo', soy:'Salt and soy sauce', fish:'Salt and fish sauce', salt:'Salt'})[CU.sauce]}.</strong> Each day shows how much sodium is left for cooking. Cook with the family, but serve the patient's portion before the seasoning goes in. No salt substitutes (they are potassium chloride).</li>
       <li class="mp-cu"><strong>${esc(CU.label)} kitchen: kidney cautions.</strong><ul class="mp-cu-list">${CU.cautionsAll.map(c => `<li>${esc(c)}</li>`).join('')}</ul></li>
       ${st.k ? `<li><strong>Leaching</strong> for the potassium limit: peel and cut vegetables, soak at least 2 hours, drain, boil in fresh water and drain again (lowers potassium by about 30–50%). The totals already assume leached vegetables.</li>` : ''}
       ${st.hdDays.length ? `<li><strong>Dialysis days</strong> (${st.hdDays.map(i => window.RCMMealPlan.DAYS[i].slice(0,3)).join(', ')}): protein is set to the top of the range, with a protein snack early in the session or right after it. Dialysis breaks down muscle protein and loses amino acids into the dialysate; eating during the session restores the balance (Ikizler 2002; Pupim 2006; ISRNM consensus 2018). Skip food during the session if blood pressure tends to drop.${st.session === 'night' ? ' <strong>Night shift:</strong> on dialysis days the afternoon snack becomes an early, lighter dinner 1 to 2 hours before leaving, and the dinner slot becomes the protein snack, eaten early in the run. No heavy meal during dialysis, and nothing large to digest at bedtime, so sleep comes soon after getting home. Medicines usually taken at night may need new times on dialysis days: ask the unit.' : ''}</li>` : ''}
@@ -5440,6 +5442,6 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
 </script>
 <script src="/assets/ckd-nutrition-core.js?v=9" defer></script>
 <script src="/assets/ckd-foods.js?v=3" defer></script>
-<script src="/assets/ckd-mealplan.js?v=4" defer></script>
+<script src="/assets/ckd-mealplan.js?v=5" defer></script>
 </body>
 </html>

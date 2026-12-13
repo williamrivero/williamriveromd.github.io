@@ -183,6 +183,20 @@
         'Durian and marang are high in potassium (durian is about 440 mg per 100 g).',
         'No pork (halal). During Ramadan, ask the care team how to split the meals between suhoor and iftar, especially on dialysis days.'
       ] },
+    thai: { label: 'Thai', group: 'International', porridge: 'jok', sauce: 'fish', starchEx: '½ cup rice', lpEx: 'low-protein rice or more rice noodles and glass noodles', energyEx: 'oil, rice noodles, glass noodles',
+      cautions: [
+        'Nam pla (fish sauce), kapi (shrimp paste), oyster sauce, seasoning sauces and MSG carry most of the sodium: 1 tbsp of fish sauce is about 1,400 mg.',
+        'Coconut-milk curries add potassium, phosphorus and saturated fat; nam prik, som tam with salted crab, and pickled vegetables add sodium.',
+        'Tamarind paste, morning glory (pak boong), coconut water and durian are high in potassium.',
+        'Never eat star fruit (ma fueang): it can be fatal in kidney disease.'
+      ] },
+    vietnamese: { label: 'Vietnamese', group: 'International', porridge: 'chao', sauce: 'fish', starchEx: '½ cup rice', lpEx: 'low-protein rice or more rice vermicelli and glass noodles', energyEx: 'oil, rice vermicelli, glass noodles',
+      cautions: [
+        'Nuoc mam (fish sauce), nuoc cham, mam tom (shrimp paste) and pho broth seasoning carry most of the sodium: dip lightly and drink only part of the broth.',
+        'Pho, bun and canh soups add fluid: a large bowl can use much of the day\'s fluid allowance.',
+        'Taro stem, avocado smoothies (sinh to bo), coconut water and bananas are high in potassium.',
+        'Never use star fruit (khe), sometimes added to canh chua: it can be fatal in kidney disease. Dua chua (pickles), cha lua and lap xuong are high in sodium.'
+      ] },
     chinese: { label: 'Chinese', group: 'International', porridge: 'congee', sauce: 'soy', starchEx: '½ cup rice', lpEx: 'low-protein rice or more rice noodles and glass noodles', energyEx: 'oil, rice noodles, glass noodles',
       cautions: [
         'Soy sauce, oyster sauce, hoisin, chili bean paste and MSG carry most of the sodium: 1 tbsp of soy sauce is about 880 mg.',
@@ -240,7 +254,7 @@
         'Cola and other dark sodas carry phosphoric acid; agua fresca with little sugar is a better drink, counted as fluid.'
       ] }
   };
-  var CUISINE_ORDER = ['ph', 'tagalog', 'ilocano', 'kapampangan', 'bicolano', 'cebuano', 'ilonggo', 'waray', 'moro', 'chinese', 'japanese', 'korean', 'indian', 'western', 'mediterranean', 'middle_eastern', 'latin'];
+  var CUISINE_ORDER = ['ph', 'tagalog', 'ilocano', 'kapampangan', 'bicolano', 'cebuano', 'ilonggo', 'waray', 'moro', 'chinese', 'japanese', 'korean', 'thai', 'vietnamese', 'indian', 'western', 'mediterranean', 'middle_eastern', 'latin'];
   function cuisineOf(id) {
     var c = CUISINES[id] || CUISINES.ph, o = {};
     var base = c.base ? CUISINES[c.base] : null;
@@ -358,6 +372,40 @@
     { id: 'kr-hobak-pork', c: 'korean', n: 'Hobak-bokkeum (zucchini) with pork', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['pork', 55, 'p'], ['zucchini', 90, 'v'], ['garlic', 3, 'x'], ['green_onion', 5, 'x'], ['oil', 5, 'o']] },
     { id: 'kr-ps-jumeokbap', c: 'korean', n: 'Jumeokbap (rice ball) with egg', t: 'PS', cost: 1, tx: 0, i: [['rice_ck', 80, 's'], ['egg', 50, 'p'], ['sesame_seeds', 1, 'x']] },
 
+    // ── Thai ──
+    { id: 'th-jok', c: 'thai', n: 'Jok (rice porridge) with chicken and ginger', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, i: [['rice_ck', 130, 's'], ['chicken_breast', 50, 'p'], ['ginger', 5, 'x'], ['green_onion', 5, 'x'], ['oil', 3, 'o']] },
+    { id: 'th-khao-tom', c: 'thai', n: 'Khao tom (rice soup) with fish', t: 'B', cost: 2, tx: 3, lugaw: true, fl: 220, i: [['rice_ck', 130, 's'], ['tilapia', 50, 'p', 'white fish (raw weight)'], ['garlic', 3, 'x'], ['herbs_fresh', 2, 'x'], ['oil', 4, 'o']] },
+    { id: 'th-kai-jiao', c: 'thai', n: 'Kai jiao (Thai omelet) with rice and cucumber', t: 'B', cost: 1, tx: 1, i: [['rice_ck', 150, 's'], ['egg', 75, 'p'], ['patis', 2, 'x', 'fish sauce'], ['cucumber', 50, 'v'], ['oil', 6, 'o']] },
+    { id: 'th-jok-plain', c: 'thai', n: 'Plain jok with ginger and fried garlic', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, tags: ['lp'], i: [['rice_ck', 150, 's'], ['ginger', 5, 'x'], ['garlic', 5, 'x'], ['oil', 6, 'o']] },
+    { id: 'th-krapow', c: 'thai', n: 'Gai pad krapow (holy basil chicken, light sauce) with rice and cucumber', t: 'M', cost: 1, tx: 2, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p', 'minced chicken (raw weight)'], ['herbs_fresh', 3, 'x'], ['garlic', 5, 'x'], ['chili', 2, 'x'], ['patis', 3, 'x', 'fish sauce'], ['cucumber', 50, 'v'], ['oil', 6, 'o']], note: 'Fish sauce and oyster sauce ½ tsp each at most.' },
+    { id: 'th-gaeng-jued', c: 'thai', n: 'Gaeng jued (clear soup) with tofu, napa cabbage and minced pork', t: 'M', cost: 1, tx: 3, fl: 150, i: [['rice_ck', 158, 's'], ['tofu', 60, 'p'], ['pork', 30, 'p', 'minced pork (raw weight)'], ['napa', 80, 'v', 'napa cabbage'], ['garlic', 3, 'x'], ['green_onion', 5, 'x'], ['oil', 3, 'o']] },
+    { id: 'th-pla-neung', c: 'thai', n: 'Pla neung manao (steamed fish with lime and garlic) with rice', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['tilapia', 90, 'p', 'white fish (raw weight)'], ['calamansi', 10, 'x', 'lime juice'], ['garlic', 5, 'x'], ['chili', 2, 'x'], ['patis', 3, 'x', 'fish sauce'], ['cabbage', 70, 'v'], ['oil', 4, 'o']] },
+    { id: 'th-pad-thai', c: 'thai', n: 'Pad thai, lighter (rice noodles, egg, tofu, bean sprouts; no peanuts)', t: 'M', cost: 1, tx: 1, i: [['bihon', 70, 's', 'dry rice noodles'], ['egg', 50, 'p'], ['tofu', 40, 'p'], ['togue', 50, 'v', 'bean sprouts'], ['green_onion', 5, 'x'], ['tamarind', 5, 'x'], ['patis', 3, 'x', 'fish sauce'], ['sugar', 3, 'x'], ['oil', 9, 'o']] },
+    { id: 'th-green-curry', c: 'thai', n: 'Green curry, lighter (chicken, eggplant, a little coconut milk) with rice', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['chicken_breast', 80, 'p'], ['talong', 60, 'v', 'eggplant'], ['coconut_milk', 40, 'd', 'coconut milk'], ['herbs_fresh', 2, 'x'], ['patis', 2, 'x', 'fish sauce'], ['oil', 3, 'o']], note: 'Use 1 tsp curry paste: store-bought pastes are salty.' },
+    { id: 'th-gai-yang', c: 'thai', n: 'Gai yang (grilled chicken) with rice and cucumber', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p'], ['garlic', 5, 'x'], ['lemongrass', 3, 'x'], ['cucumber', 60, 'v'], ['oil', 5, 'o']], note: 'Sweet chili sauce or jaew: 1 tsp at most.' },
+    { id: 'th-pad-pak', c: 'thai', n: 'Pad pak (stir-fried cabbage and carrots) with rice and egg', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['rice_ck', 158, 's'], ['cabbage', 90, 'v'], ['carrot', 20, 'v'], ['egg', 15, 'p'], ['garlic', 5, 'x'], ['patis', 2, 'x', 'fish sauce'], ['oil', 9, 'o']] },
+    { id: 'th-yum-woonsen', c: 'thai', n: 'Yum woon sen (glass noodle salad) with rice', t: 'M', cost: 1, tx: 0, tags: ['lp'], i: [['rice_ck', 100, 's'], ['sotanghon', 40, 's', 'dry glass noodles'], ['cucumber', 50, 'v'], ['tomato', 20, 'v'], ['onion', 10, 'x'], ['egg', 15, 'p'], ['calamansi', 8, 'x', 'lime juice'], ['oil', 8, 'o']] },
+    { id: 'th-tofu-pad-pak', c: 'thai', n: 'Stir-fried tofu with cabbage and carrots (soy sauce, no fish sauce)', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's'], ['tofu', 110, 'p'], ['cabbage', 70, 'v'], ['carrot', 20, 'v'], ['garlic', 5, 'x'], ['toyo', 4, 'x', 'soy sauce'], ['oil', 7, 'o']] },
+    { id: 'th-jok-tofu', c: 'thai', n: 'Jok (rice porridge) with soft tofu and ginger', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, i: [['rice_ck', 130, 's'], ['tofu', 70, 'p'], ['ginger', 5, 'x'], ['green_onion', 5, 'x'], ['oil', 3, 'o']] },
+    { id: 'th-egg-tofu-curry', c: 'thai', n: 'Yellow curry with tofu and eggplant, light coconut milk, with rice', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['tofu', 90, 'p'], ['talong', 60, 'v', 'eggplant'], ['coconut_milk', 40, 'd', 'coconut milk'], ['spices_dried', 1, 'x'], ['oil', 3, 'o']], note: 'Use 1 tsp curry paste: store-bought pastes are salty.' },
+    { id: 'th-ps-jok', c: 'thai', n: 'Small jok with egg', t: 'PS', cost: 1, tx: 3, lugaw: true, fl: 150, i: [['rice_ck', 80, 's'], ['egg', 50, 'p'], ['ginger', 3, 'x']] },
+
+    // ── Vietnamese ──
+    { id: 'vn-pho-ga', c: 'vietnamese', n: 'Pho ga (chicken pho), half the broth', t: 'B', cost: 1, tx: 1, fl: 200, i: [['bihon', 50, 's', 'dry rice noodles'], ['chicken_breast', 50, 'p'], ['togue', 30, 'v', 'bean sprouts'], ['herbs_fresh', 3, 'x'], ['ginger', 3, 'x'], ['onion', 10, 'x'], ['calamansi', 5, 'x', 'lime juice']], note: 'Home-made broth, no bouillon; skip the hoisin and fish sauce at the table.' },
+    { id: 'vn-chao-ga', c: 'vietnamese', n: 'Chao ga (chicken rice porridge)', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, i: [['rice_ck', 130, 's'], ['chicken_breast', 50, 'p'], ['ginger', 5, 'x'], ['green_onion', 5, 'x'], ['oil', 3, 'o']] },
+    { id: 'vn-banh-mi-trung', c: 'vietnamese', n: 'Banh mi trung (egg baguette) with cucumber', t: 'B', cost: 1, tx: 0, i: [['bread_white', 56, 's'], ['egg', 75, 'p'], ['cucumber', 40, 'v'], ['herbs_fresh', 2, 'x'], ['oil', 4, 'o']], note: 'No pate, cha lua or Maggi seasoning: they are high in sodium and phosphate additives.' },
+    { id: 'vn-su-su', c: 'vietnamese', n: 'Rice with garlic stir-fried chayote and egg', t: 'B', cost: 1, tx: 3, tags: ['lp'], i: [['rice_ck', 150, 's'], ['sayote', 100, 'v', 'chayote (su su)'], ['egg', 15, 'p'], ['garlic', 5, 'x'], ['oil', 7, 'o']] },
+    { id: 'vn-bun-thit-nuong', c: 'vietnamese', n: 'Bun thit nuong (grilled pork on rice vermicelli with salad)', t: 'M', cost: 2, tx: 0, i: [['bihon', 65, 's', 'dry rice vermicelli'], ['pork', 60, 'p'], ['lettuce', 40, 'v'], ['cucumber', 40, 'v'], ['herbs_fresh', 3, 'x'], ['patis', 4, 'x', 'fish sauce (nuoc cham)'], ['sugar', 3, 'x'], ['oil', 5, 'o']], note: 'Nuoc cham: 1 tbsp to dip, not poured over.' },
+    { id: 'vn-com-ga', c: 'vietnamese', n: 'Com ga (chicken rice) with cucumber', t: 'M', cost: 1, tx: 2, i: [['rice_ck', 158, 's'], ['chicken_breast', 90, 'p'], ['ginger', 5, 'x'], ['cucumber', 50, 'v'], ['herbs_fresh', 2, 'x'], ['oil', 5, 'o']] },
+    { id: 'vn-ca-kho', c: 'vietnamese', n: 'Ca kho, lighter (braised fish, little fish sauce) with rice and cabbage', t: 'M', cost: 2, tx: 3, i: [['rice_ck', 158, 's'], ['tilapia', 90, 'p', 'fish (raw weight)'], ['patis', 4, 'x', 'fish sauce'], ['sugar', 3, 'x'], ['garlic', 3, 'x'], ['cabbage', 70, 'v'], ['oil', 4, 'o']] },
+    { id: 'vn-canh-chua', c: 'vietnamese', n: 'Canh chua, lighter (sour fish soup with tomato and bean sprouts; no star fruit or taro stem)', t: 'M', cost: 2, tx: 1, fl: 150, i: [['rice_ck', 158, 's'], ['tilapia', 80, 'p', 'fish (raw weight)'], ['tomato', 30, 'v'], ['togue', 30, 'v', 'bean sprouts'], ['pineapple', 30, 'f'], ['tamarind', 5, 'x'], ['herbs_fresh', 2, 'x'], ['oil', 3, 'o']] },
+    { id: 'vn-ga-xao-sa', c: 'vietnamese', n: 'Ga xao sa ot (lemongrass chili chicken) with rice', t: 'M', cost: 1, tx: 1, i: [['rice_ck', 158, 's'], ['chicken_thigh', 90, 'p'], ['lemongrass', 5, 'x'], ['chili', 2, 'x'], ['onion', 20, 'v'], ['patis', 3, 'x', 'fish sauce'], ['oil', 6, 'o'], ['cabbage', 50, 'v']] },
+    { id: 'vn-dau-hu-sot-ca', c: 'vietnamese', n: 'Dau hu sot ca (tofu in light tomato sauce) with rice', t: 'M', cost: 1, tx: 3, i: [['rice_ck', 158, 's'], ['tofu', 120, 'p'], ['tomato', 50, 'v'], ['green_onion', 5, 'x'], ['patis', 2, 'x', 'fish sauce'], ['oil', 7, 'o']] },
+    { id: 'vn-bo-luc-lac', c: 'vietnamese', n: 'Bo luc lac (shaking beef) with lettuce and rice', t: 'M', cost: 3, tx: 1, i: [['rice_ck', 158, 's'], ['beef', 70, 'p', 'lean beef (raw weight)'], ['onion', 30, 'v'], ['lettuce', 40, 'v'], ['garlic', 5, 'x'], ['toyo', 4, 'x', 'soy sauce'], ['oil', 6, 'o']] },
+    { id: 'vn-bun-chay', c: 'vietnamese', n: 'Bun chay (rice vermicelli with vegetables and a little tofu)', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['bihon', 65, 's', 'dry rice vermicelli'], ['lettuce', 40, 'v'], ['cucumber', 40, 'v'], ['carrot', 20, 'v'], ['tofu', 25, 'p'], ['herbs_fresh', 3, 'x'], ['oil', 9, 'o']] },
+    { id: 'vn-mien-xao', c: 'vietnamese', n: 'Mien xao (stir-fried glass noodles with cabbage)', t: 'M', cost: 1, tx: 1, tags: ['lp'], i: [['sotanghon', 60, 's', 'dry glass noodles (mien)'], ['cabbage', 70, 'v'], ['carrot', 20, 'v'], ['egg', 15, 'p'], ['garlic', 3, 'x'], ['oil', 10, 'o']] },
+    { id: 'vn-ps-com-ga', c: 'vietnamese', n: 'Small chicken rice', t: 'PS', cost: 1, tx: 2, i: [['rice_ck', 80, 's'], ['chicken_breast', 40, 'p'], ['ginger', 3, 'x']] },
+
     // ── Indian / South Asian ──
     { id: 'in-upma-egg', c: 'indian', n: 'Vegetable upma with a boiled egg', t: 'B', cost: 1, tx: 1, i: [['semolina', 45, 's', 'dry semolina (rava)'], ['carrot', 20, 'v'], ['baguio_beans', 20, 'v', 'green beans'], ['onion', 15, 'x'], ['egg', 50, 'p'], ['oil', 6, 'o']] },
     { id: 'in-upma', c: 'indian', n: 'Vegetable upma', t: 'B', cost: 1, tx: 1, tags: ['lp'], i: [['semolina', 50, 's', 'dry semolina (rava)'], ['carrot', 20, 'v'], ['baguio_beans', 20, 'v', 'green beans'], ['onion', 15, 'x'], ['oil', 7, 'o']] },
@@ -440,7 +488,7 @@
     { id: 'la-jicama', c: 'latin', n: 'Jícama sticks with lime', t: 'S', cost: 1, tx: 0, tags: ['lp'], i: [['singkamas', 120, 'v', 'jícama'], ['calamansi', 5, 'x', 'lime juice']] },
     { id: 'la-ps-egg-taco', c: 'latin', n: 'Egg taco', t: 'PS', cost: 1, tx: 0, i: [['tortilla_corn', 26, 's'], ['egg', 50, 'p']] },
     // Low-protein energy for very low-protein diets (the Filipino list uses sotanghon, sago and cassava)
-    { id: 'intl-tapioca', c: ['chinese', 'japanese', 'korean', 'indian', 'western', 'mediterranean', 'middle_eastern', 'latin'], n: 'Tapioca pearls in light syrup (made with water, not milk)', t: 'S', cost: 1, tx: 0, fl: 150, tags: ['lp', 'sweet'], i: [['sago', 25, 's', 'dry tapioca pearls'], ['sugar', 10, 'x']] },
+    { id: 'intl-tapioca', c: ['chinese', 'japanese', 'korean', 'thai', 'vietnamese', 'indian', 'western', 'mediterranean', 'middle_eastern', 'latin'], n: 'Tapioca pearls in light syrup (made with water, not milk)', t: 'S', cost: 1, tx: 0, fl: 150, tags: ['lp', 'sweet'], i: [['sago', 25, 's', 'dry tapioca pearls'], ['sugar', 10, 'x']] },
     { id: 'cn-congee-plain', c: 'chinese', n: 'Plain congee with scallion and ginger', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, tags: ['lp'], i: [['rice_ck', 150, 's'], ['ginger', 5, 'x'], ['green_onion', 5, 'x'], ['oil', 5, 'o']] },
     { id: 'cn-glass-noodle-soup', c: 'chinese', n: 'Glass noodle soup with napa cabbage', t: 'M', cost: 1, tx: 1, fl: 150, tags: ['lp'], i: [['sotanghon', 60, 's', 'dry glass noodles'], ['napa', 80, 'v', 'napa cabbage'], ['carrot', 20, 'v'], ['egg', 15, 'p'], ['garlic', 3, 'x'], ['oil', 8, 'o']] },
     { id: 'jp-okayu-plain', c: 'japanese', n: 'Plain okayu (rice porridge) with green onion', t: 'B', cost: 1, tx: 3, lugaw: true, fl: 220, tags: ['lp'], i: [['rice_ck', 150, 's'], ['green_onion', 5, 'x'], ['oil', 5, 'o']] },
@@ -964,11 +1012,11 @@
 
   // Sodium left for cooking, in household terms (USDA: salt 2,325 mg/tsp, patis ~1,410 mg/tbsp, low-sodium toyo ~575 mg/tbsp)
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
-  function sauceWords(s) { var w = s && s.cu ? s.cu.sauce : 'patis'; return w === 'patis' ? 'salt, patis or toyo' : w === 'soy' ? 'salt or soy sauce' : 'salt'; }
+  function sauceWords(s) { var w = s && s.cu ? s.cu.sauce : 'patis'; return w === 'patis' ? 'salt, patis or toyo' : w === 'soy' ? 'salt or soy sauce' : w === 'fish' ? 'salt or fish sauce' : 'salt'; }
   function seasoningText(mg, s) {
     if (mg < 200) return 'No room for added ' + sauceWords(s) + ' today.';
     var saltTsp = mg / 2325, w = s && s.cu ? s.cu.sauce : 'patis', alt = '';
-    if (w === 'patis') alt = ', or ' + frac(Math.max(0.5, Math.floor(mg / 1410 * 2) / 2)) + ' tbsp patis';
+    if (w === 'patis' || w === 'fish') alt = ', or ' + frac(Math.max(0.5, Math.floor(mg / 1410 * 2) / 2)) + ' tbsp ' + (w === 'fish' ? 'fish sauce' : 'patis');
     if (w === 'soy') { var soyTbsp = BY_ID.toyo.per100.sodium * BY_ID.toyo.portions.tbsp / 100; alt = ', or ' + frac(Math.max(0.5, Math.floor(mg / soyTbsp * 2) / 2)) + ' tbsp soy sauce'; }
     return 'About ' + mg.toLocaleString('en-US') + ' mg sodium left for cooking: roughly ' + frac(Math.max(0.25, Math.floor(saltTsp * 4) / 4)) + ' tsp salt' + alt + ', for the whole day. Serve the patient\'s portion before the family\'s seasoning goes in.';
   }
