@@ -321,7 +321,8 @@ def build(d):
     wf_total = wf["totals"]["adult"] + wf["totals"]["peds"]
     wf_unknown = wf["unspecified"]["adult"] + wf["unspecified"]["peds"]
     wf_abroad = wf["abroad"]["adult"] + wf["abroad"]["peds"]
-    wf_nat_pm = round(1e6 * wf_total / wf["national_pop"], 1)
+    wf_in_ph = wf_total - wf_abroad
+    wf_nat_pm = round(1e6 * wf_in_ph / wf["national_pop"], 1)
     ncr = wrows[0]
     rest_n = sum(r["total"] for r in wrows[1:])
     rest_pop = sum(r["pop"] for r in wrows[1:])
@@ -347,7 +348,7 @@ def build(d):
         [[esc(r["name"]), r["adult"], r["peds"], r["total"], n(r["pop"]), f'{r["pm"]:g}'] for r in wrows]
         + [["Abroad", wf["abroad"]["adult"], wf["abroad"]["peds"], wf_abroad, "", ""],
            ["Region not stated", wf["unspecified"]["adult"], wf["unspecified"]["peds"], wf_unknown, "", ""],
-           ["<b>Philippines</b>", f'<b>{wf["totals"]["adult"]}</b>', f'<b>{wf["totals"]["peds"]}</b>', f'<b>{n(wf_total)}</b>',
+           ["<b>Philippines (excluding abroad)</b>", f'<b>{wf["totals"]["adult"] - wf["abroad"]["adult"]}</b>', f'<b>{wf["totals"]["peds"] - wf["abroad"]["peds"]}</b>', f'<b>{n(wf_in_ph)}</b>',
             f'<b>{n(wf["national_pop"])}</b>', f'<b>{wf_nat_pm:g}</b>']])
     g_ncr = story(f"{ncr_x}×",
         f"as many nephrologists per million people in Metro Manila ({ncr['pm']:g}) as in the rest of the country ({rest_pm:g})",
@@ -385,7 +386,7 @@ def build(d):
         "nat_pop_m": f'{wf["national_pop"] / 1e6:,.1f} million',
         "src_psn": src_link(d, "psn_nephrologists_2026").replace(">Source: Philippine Society of Nephrology<", ">Source: Philippine Society of Nephrology, 2026<"),
         "src_popcen": src_link(d, "psa_popcen_2024"),
-        "wf_total_s": n(wf_total), "wf_adult": n(wf["totals"]["adult"]), "wf_peds": wf["totals"]["peds"],
+        "wf_total_s": n(wf_total), "wf_in_ph_s": n(wf_in_ph), "wf_adult": n(wf["totals"]["adult"]), "wf_peds": wf["totals"]["peds"],
         "barmm_pop": f'{barmm["pop"] / 1e6:,.1f} million', "neg_vi": n(neg["to_vi"]), "neg_vii": n(neg["to_vii"]),
         "peds_none_s": ", ".join(short(r["name"]) for r in peds_none),
         "wf_unknown_pct": round(100 * wf_unknown / wf_total),
@@ -692,7 +693,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="sub">The Philippine Society of Nephrology (PSN) counts {wf_total_s} nephrologists in 2026: {wf_adult} adult and {wf_peds} pediatric. Set against each region's population, they are concentrated in Metro Manila, and some regions have very few or none.</p>
     <div class="hs-stories">{g_ncr}{g_share}</div>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>{wf_nat_pm}</b><span>nephrologists per million Filipinos ({wf_total_s} for {nat_pop_m} people)</span></div>
+      <div class="hs-kpi k"><b>{wf_nat_pm}</b><span>nephrologists per million Filipinos ({wf_in_ph_s} practicing in the country, for {nat_pop_m} people)</span></div>
       <div class="hs-kpi k"><b>{ncr[pm]}</b><span>per million in Metro Manila, against {rest_pm} per million everywhere else</span></div>
       <div class="hs-kpi k"><b>0</b><span>nephrologists listed in BARMM, home to {barmm_pop} people</span></div>
       <div class="hs-kpi"><b>{wf_peds}</b><span>pediatric nephrologists for the whole country; none listed in {peds_none_s} or BARMM</span></div>
