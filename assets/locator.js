@@ -303,6 +303,19 @@
       return c;
     });
   }
+  // Weather, transport, places to stay and "Near this center" live inside the card's details section. Loading a
+  // listing's full details (YAKAP, GAMOT, TB-DOTS, laboratories, blood, ambulance) rewrote that section and dropped
+  // them (William, Dec 14 2026: "the same types of information ... in other facility types"); keep them across the rewrite.
+  function keepCardSlots(slot, apply) {
+    var trips = Array.from(slot.querySelectorAll(".lc-weather-card:not(.lc-weather-near),.lc-transport-card,.lc-lodging-card")).filter(function(node) { return !node.closest("details.lc-near-item"); });
+    var near = slot.querySelector(".lc-expanded-context");
+    if (near && !near.childNodes.length) near = null;
+    trips.forEach(function(node) { node.remove(); }); if (near) near.remove();
+    apply();
+    var fresh = slot.querySelector(".lc-expanded-context");
+    if (near) { if (fresh) fresh.replaceWith(near); else slot.appendChild(near); fresh = near; }
+    trips.forEach(function(node) { if (fresh) fresh.before(node); else slot.appendChild(node); });
+  }
   function hydrateDetails(c) {
     if (!c._pending) return;
     c._detailError = false;
@@ -310,7 +323,7 @@
       document.querySelectorAll('[data-detail-id="' + c.id + '"]').forEach(function(slot) {
         var template = document.createElement("template"); template.innerHTML = optionalCard(c);
         var replacement = template.content.querySelector('[data-detail-id]');
-        if (replacement) slot.replaceChildren.apply(slot, Array.from(replacement.childNodes));
+        if (replacement) keepCardSlots(slot, function() { slot.replaceChildren.apply(slot, Array.from(replacement.childNodes)); });
       });
       document.querySelectorAll('[data-panel-actions="' + c.id + '"]').forEach(function(slot) { slot.outerHTML = panelActions(c); });
       document.querySelectorAll('[data-panel-actions="' + c.id + '"]').forEach(function(slot) { var header = slot.previousElementSibling; if (header && header.matches('.lc-panel-header')) header = header.querySelector('.lc-facility-header'); if (header && header.matches('.lc-facility-header')) { var expanded = header.closest('.lc-expanded-dialog'), favoriteFocus = header.contains(document.activeElement) && document.activeElement.matches("[data-favorite-id]"); header.outerHTML = editorialHeader(c); if (favoriteFocus) { var restoredHeader = slot.previousElementSibling; if (restoredHeader && restoredHeader.matches(".lc-panel-header")) restoredHeader = restoredHeader.querySelector(".lc-facility-header"); var star = restoredHeader && restoredHeader.querySelector("[data-favorite-id]"); if (star) star.focus({preventScroll:true}); } if (expanded) expanded.querySelector('.lc-cn').id = 'lc-expanded-name'; } });
@@ -319,7 +332,7 @@
     }).catch(function() {
       c._detailError = true; cardTemplates.clear();
       document.querySelectorAll('[data-panel-actions="' + c.id + '"]').forEach(function(slot) { slot.outerHTML = panelActions(c); });
-      document.querySelectorAll('[data-detail-id="' + c.id + '"]').forEach(function(slot) { slot.innerHTML = '<p role="status">Details couldn&#39;t load. Try again</p><button type="button" class="lc-btn" data-act="retry-details" data-id="' + esc(c.id) + '">Retry</button>'; });
+      document.querySelectorAll('[data-detail-id="' + c.id + '"]').forEach(function(slot) { keepCardSlots(slot, function() { slot.innerHTML = '<p role="status">Details couldn&#39;t load. Try again</p><button type="button" class="lc-btn" data-act="retry-details" data-id="' + esc(c.id) + '">Retry</button>'; }); });
     });
   }
   function firstRegion() {
@@ -1616,7 +1629,7 @@
   function collapseExpanded() { var back = history.state && (history.state.lcExpanded || history.state.lcTile); pendingExpandClose = !!back; setExpanded(false, true); if (window.lcSyncDrawers) window.lcSyncDrawers(); if (back) history.back(); }
   function loadExpandedContext(c) {
     var types = ["yakap","gamot"].concat(state.tbdots || (c.zp || []).some(function(p) { return p.indexOf("kt") === 0; }) ? ["tbdots"] : []).concat(faEnabled ? ["assist-local"] : []);
-    var related = services(c).indexOf("kt") >= 0 ? ["laboratories","blood"] : services(c).some(function(t) { return t === "hd" || t === "pd"; }) ? ["laboratories","hospitals"] : [];
+    var related = services(c).indexOf("kt") >= 0 ? ["laboratories","blood"] : ["laboratories","hospitals"]; // every facility type lists nearby hospitals and laboratories (Dec 14 2026)
     types = types.concat(related);
     Promise.all(types.map(function(type) { return Promise.resolve(loadType(type,{lng:c.x,lat:c.y})).then(function() { return NHFR_TYPES.indexOf(type) >= 0 ? loadNeededRegions(type,{lng:c.x,lat:c.y}) : null; }); })).then(function() {
       if (state.selected !== c.id) return;
@@ -1636,7 +1649,7 @@
       }).sort(function(a,b) { return located(c) && located(a) && located(b) ? km(c,a)-km(c,b) : 0; }).filter(function(record,i,rows) { return NHFR_TYPES.indexOf(record._type) < 0 || rows.slice(0,i).filter(function(r) { return r._type === record._type; }).length < 3; }).map(function(record) {
         // Each nearby listing starts folded (William, Dec 7 2026): kind, name and distance; tap to open the full card.
         var kind = (record._type === 'assist-local' || NHFR_TYPES.indexOf(record._type) >= 0 ? 'Near this center: ' : ((record.facility_id && record.facility_id === c.facility_id) || record._publishedAddress && fold(record._publishedAddress) === fold(c.s) ? 'Same facility: ' : 'Possible match: ')) + TYPE_NAMES[record._type];
-        var dist = located(c) && located(record) ? km(c,record) : null;
+        var dist = located(c) && located(record) && isPrecise(c) && isPrecise(record) ? km(c,record) : null; // town or barangay centers would read "0 m away"
         return '<details class="lc-grp lc-near-item"><summary><span class="lc-near-kind">' + esc(kind.replace(/^Near this center: /, '')) + '</span><span class="lc-near-name">' + esc(displayName(record)) + '</span>' + (dist != null ? '<span class="lc-near-dist">' + (dist < 1 ? Math.round(dist * 1000) + ' m' : dist.toFixed(1) + ' km') + ' away</span>' : '') + '</summary>' + optionalCard(record).replace(/<div class="lc-cardtop">.*?<\/div>/, "").replace(/<label for="lc-home-city">[\s\S]*?<div id="lc-home-results"><\/div>/, "") + (CFG.places && record._type === "hospitals" ? '<div class="lc-grp lc-weather-card lc-weather-near" hidden data-wid="' + esc(record.id) + '" data-x="' + (located(record) ? record.x : "") + '" data-y="' + (located(record) ? record.y : "") + '"></div>' : '') + '</details>';
       }).join("") + (faEnabled ? '<section class="lc-grp"><h3>Depends on where you live</h3><p>Assistance eligibility follows your own home city or municipality, which may differ from this center’s location.</p><button type="button" class="lc-linkbtn" data-act="home-lookup">Choose your city or municipality</button></section>' : '');
       var detailIds = new Set(Array.from(slot.querySelectorAll("[data-detail-id]")).map(function(node) { return node.dataset.detailId; }));
@@ -2821,7 +2834,7 @@
           "). It may have closed, changed its name or not renewed its accreditation. Search the list below for clinics nearby.</p>";
       }
     }
-    if (m && !BYID[m[1]] && (/^[a-f0-9]{8}$/.test(m[1]) || /^nhfr-/.test(m[1]) && !NHFR_TYPES.some(function(t) { return state[t]; }))) {
+    if (m && !BYID[m[1]] && (/^[a-f0-9]{8}$/.test(m[1]) || /^doh25-/.test(m[1]) || /^nhfr-/.test(m[1]) && !NHFR_TYPES.some(function(t) { return state[t]; }))) {
       Promise.all(["hd","pd","kt"].map(function(t) { return loadType(t); })).then(revealDirect);
     } else if (m && !BYID[m[1]]) {
       var nhfrActive = NHFR_TYPES.filter(function(type) { return state[type]; });

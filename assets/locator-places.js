@@ -291,7 +291,7 @@
   function fillCard(slot) {
     slot.hidden = false; slot.replaceChildren(el("h3", "Places to stay nearby"));
     if ((card.q !== "facility" && card.q !== "building") || card.x == null || card.y == null) {
-      slot.appendChild(el("p", "Confirm the center's exact location to look for places to stay nearby.", "lc-small")); return;
+      slot.appendChild(el("p", card.x == null || card.y == null ? "No map location for this listing yet, so places to stay cannot be listed." : "Places to stay are listed only when the exact location is confirmed.", "lc-small")); return;
     }
     var have = stays[card.id];
     if (!have) {
@@ -357,7 +357,7 @@
   // slot = .lc-weather-card (the open card) or .lc-weather-near (a hospital row under "Near this center", William Dec 7 2026:
   // filled only when the reader opens that row; sends the hospital's public map position, never the reader's).
   function fillWeather(slot, rec, noun) {
-    rec = rec || card; noun = noun || "center";
+    rec = rec || card; noun = noun || (rec._type && !/^(hd|pd|kt)$/.test(rec._type) ? "facility" : "center");
     slot.hidden = false; var wh = el("h3"); wh.innerHTML = '<span aria-hidden="true">☀</span> Weather at this ' + noun; slot.replaceChildren(wh);
     if (rec.x == null || rec.y == null) { slot.appendChild(el("p", "No map location for this " + noun + " yet.", "lc-small")); return; }
     var w = weather[rec.id];

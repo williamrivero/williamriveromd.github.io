@@ -27,7 +27,7 @@
     slot.hidden = false;
     slot.replaceChildren(el("h3", "Nearby transport"));
     if (card.q !== "facility" && card.q !== "building") {
-      slot.appendChild(el("p", "Confirm the center's exact location to check nearby transport.", "lc-small")); return;
+      slot.appendChild(el("p", card.x == null || card.y == null ? "No map location for this listing yet, so nearby transport cannot be listed." : "Nearby transport is listed only when the exact location is confirmed.", "lc-small")); return;
     }
     if (!nearby) {
       var button = el("button", "Check nearby transport", "lc-btn"); button.type = "button";
