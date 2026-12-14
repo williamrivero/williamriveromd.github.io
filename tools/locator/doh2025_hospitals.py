@@ -27,7 +27,25 @@ def records():
     return out
 
 
+STATIONS = ROOT / 'data/locator/doh-2025-station-counts.json'
+
+
+def apply_stations(clinics):
+    """Station counts from the DOH 2025 list for Finder HD records that are the same hospital."""
+    by_id = {c['id']: c for c in clinics}
+    for s in json.loads(STATIONS.read_text(encoding='utf-8'))['centers']:
+        c = by_id[s['id']]
+        assert isinstance(s['stations'], int) and s['stations'] > 0 and not c.get('supplied_by'), s['id']
+        c['doh_2025_stations'] = {'stations': s['stations'], 'year': 2025}
+    # Newer station counts reported for supplied units keep their own number; carry the note naming both sources.
+    for s in json.loads((ROOT / 'data/locator/supplied-centers.json').read_text(encoding='utf-8'))['centers']:
+        if s.get('stations_note') and s['id'] in by_id:
+            by_id[s['id']]['stations_note'] = s['stations_note']
+    return clinics
+
+
 def append(clinics):
+    apply_stations(clinics)
     ids = {c['id'] for c in clinics}
     for c in records():
         assert c['id'] not in ids, c['id']
@@ -46,6 +64,7 @@ def apply_current():
     for r in new:
         enrich(r)
     clinics += new
+    apply_stations(clinics)
     meta = data['meta']
     meta['count'] = len(clinics)
     meta['precision'] = dict(__import__('collections').Counter(c['q'] for c in clinics))
